@@ -641,6 +641,10 @@ Décisions : ADR 0024. Code : `apps/desktop`.
   TOTP. La fiche sait qu'un secret porte un TOTP par `History` (champ 12).
 - Elle envoie `AppPoll` (§ 18) toutes les deux secondes, et `ShowApp` à son démarrage : si
   une autre instance écoute, elle s'arrête aussitôt.
+- Depuis la version 16, elle tient plusieurs coffres : un lien par coffre inscrit, un coffre
+  actif auquel s'adressent les requêtes ci-dessus, un sélecteur, une recherche commune et
+  l'état de chaque coffre dans la zone de notification (§ 25.10). Ce qui est dit ici d'« un »
+  noyau vaut pour celui du coffre actif.
 
 ## 14. Points ouverts
 
@@ -2153,10 +2157,10 @@ suite cryptographique ne changent pas. Code : `crates/hirzla-core/src/registry.r
 (registre), `client/router.rs` (aiguillage), `client/creation.rs` (création),
 `transport.rs`, `daemon.rs`, `service.rs` ; `apps/cli`.
 
-L'application de poste, l'extension, l'hôte natif, l'application Android et `sdk/go`
-n'apprennent pas l'aiguillage dans cette étape : ils parlent au point de connexion par défaut
-(§ 2) et lancent le noyau sans argument, comme avant. Le § 25.5 dit comment la ligne de
-commande cohabite avec eux.
+L'application de poste sait l'aiguillage depuis la troisième étape (§ 25.10). L'extension,
+l'hôte natif, l'application Android et `sdk/go` ne le savent pas encore : ils parlent au
+point de connexion par défaut (§ 2) et lancent le noyau sans argument, comme avant. Le
+§ 25.5 dit comment les clients qui savent l'aiguillage cohabitent avec eux.
 
 ### 25.1 Registre des coffres
 
@@ -2445,3 +2449,106 @@ sans `--vault-id` (§ 25.3), avec trois différences :
 
 Journal : rien de nouveau hors `vault_refused reason=exists` ; ni alias, ni chemin, ni
 identifiant.
+
+### 25.10 Application de poste
+
+Troisième étape de l'ADR 0085. Code : `apps/desktop/src-tauri/src/vaults.rs` (coffres de
+l'appareil, coffre actif, création), `link.rs`, `tray.rs` ; `ui/js/coffres.js`. Aucune
+opération nouvelle de l'API locale : l'application parle à chaque noyau avec les opérations
+existantes.
+
+**Aiguillage.** Avec `HIRZLA_SOCKET` ou `HIRZLA_VAULT` dans son environnement, l'application
+se comporte **comme avant** : un seul noyau, registre ni lu ni écrit (§ 25.5, point 1).
+Sinon elle lit le registre (adoption comprise, § 25.5) et tient **un lien par coffre
+inscrit**, à la route de ce coffre. Chaque lien vérifie son noyau comme au § 25.5 (`Status`
+accepté, puis `VaultInfo` égal à l'entrée du registre) ; un noyau qui sert un autre coffre
+n'est pas utilisé.
+
+**Coffre actif.** Les commandes de la vue web (§ 13) s'adressent toutes au noyau du
+**coffre actif** : une connexion ne parle qu'à un coffre, aucun identifiant de coffre ne
+voyage dans les messages. Au démarrage, le coffre actif est le coffre par défaut du
+registre, sinon le premier. Le **sélecteur de coffre** en change ; l'application efface
+alors de la vue web tout ce que l'ancien coffre y montrait, sans le verrouiller.
+
+**Connexion et durcissement.** Au démarrage, l'application joint le noyau de **chaque**
+coffre inscrit, en le lançant au besoin (le coffre y reste verrouillé), en parallèle et
+12 secondes au plus ; elle ne se durcit (§ 9) qu'ensuite, et seulement si un noyau au moins
+l'a acceptée. Sans coffre inscrit, elle se durcit après avoir joint son premier noyau.
+Ensuite :
+
+| Système | Après le durcissement |
+| --- | --- |
+| Windows, macOS | Un lien se reconnecte et un nouveau noyau se joint comme avant |
+| Linux | Le processus durci masque son exécutable : **aucun nouveau noyau ne peut plus le reconnaître** (§ 3.3). Un coffre dont le noyau n'a pas été joint au démarrage, ou s'est arrêté depuis, demande de redémarrer l'application ; **ajouter un coffre depuis l'application y est refusé**, avec ce motif (`hirzla coffres creer`, puis redémarrage). Voir le point ouvert 1 |
+
+Un lien dont le noyau s'est arrêté après avoir été joint ne le relance pas (comme avant,
+§ 13) : l'application le dit pour ce coffre seulement.
+
+**État de chaque coffre.** Pour le sélecteur et la zone de notification, l'application
+demande `Status` à chaque noyau, en parallèle, 2 secondes au plus chacun : `ouvert`,
+`verrouillé`, `fichier absent`, `noyau arrêté` (ou injoignable), `ne répond pas`. Un noyau
+qui ne répond pas, ou occupé par une requête longue, est marqué tel quel et **ne retarde ni
+la liste ni l'usage des autres coffres** : aucun appel à un noyau n'en attend un autre.
+`Status` ne compte pas comme une activité (§ 6).
+
+**Recherche commune.** La recherche de l'application envoie `List` (avec la requête) à
+chaque coffre **ouvert**, en parallèle, 3 secondes au plus ; elle n'en déverrouille aucun.
+Chaque résultat porte l'alias de son coffre. Ouvrir un résultat d'un autre coffre rend ce
+coffre actif. Les résultats sont des données d'index, comme pour la liste (§ 1) ;
+l'application les affiche côte à côte, **aucun secret ne passe d'un noyau à un autre**. Un
+coffre qui ne répond pas dans le délai est signalé, les autres résultats sont affichés.
+
+**Verrouillage.** « Verrouiller » envoie `Lock` au noyau du coffre actif ; chaque coffre du
+sélecteur a son propre bouton ; « Tout verrouiller » envoie `Lock` à chaque noyau joint.
+« Quitter » verrouille tous les coffres (§ 13). Le déverrouillage reste celui de **chaque**
+coffre, un à la fois, par ses méthodes (ADR 0085 § 5) : aucun mot de passe n'ouvre deux
+coffres, aucun n'est gardé pour un autre coffre.
+
+**Gestion des coffres** (registre, § 25.1) :
+
+| Action | Effet |
+| --- | --- |
+| Créer un coffre | § 25.9, voie `Init`. Alias, mot de passe maître d'au moins 12 caractères, confirmé |
+| Rejoindre un serveur | § 25.9, voie `Init` puis `ServerJoin` (lien d'invitation) |
+| Rejoindre mon compte | § 25.9, voie de l'enrôlement (§ 15.11, côté N) : le code de contrôle est affiché, `DeviceEnrolWait` toutes les 2 secondes, l'empreinte du membre est affichée et confirmée, puis le mot de passe maître |
+| Renommer | Change l'alias dans le registre |
+| Coffre par défaut | Change `default` dans le registre |
+| Retirer | `Shutdown` au noyau du coffre, puis retrait de l'entrée. **Le fichier n'est pas effacé** : l'interface le dit et donne son chemin |
+
+Le coffre créé est verrouillé à son propre noyau (§ 25.9, étape 6) ; il devient le coffre
+actif et l'application montre son écran de déverrouillage. À chaque saisie d'un alias,
+l'interface dit : « Ce nom est lisible sans déverrouiller le coffre. »
+
+**Zone de notification** (§ 18). L'ADR 0085 § 4 y demande l'état de chaque coffre ; le menu
+n'est donc plus fait de trois entrées fixes (ADR 0071 § 1) :
+
+- « Ouvrir Hirzla » ;
+- quand l'appareil tient plusieurs coffres, une ligne par coffre, « alias : état » ; la
+  choisir montre la fenêtre sur ce coffre. L'alias est, par définition, lisible sans
+  déverrouiller (§ 25.1) ; **aucun titre de secret, nom de casier ni compteur** n'y paraît,
+  comme avant ;
+- « Verrouiller » (un coffre) ou « Tout verrouiller » (plusieurs) ;
+- « Quitter ».
+
+L'infobulle reste un texte fixe, sans alias : « Hirzla », « Hirzla : coffre verrouillé »,
+« Hirzla : coffre ouvert », et avec plusieurs coffres « Hirzla : coffres verrouillés »,
+« Hirzla : un coffre au moins est ouvert ». L'icône est en couleur dès qu'un coffre est
+ouvert.
+
+**Appel de la fenêtre** (§ 18). L'application envoie `AppPoll` à chaque noyau joint, toutes
+les deux secondes : un appel reçu par n'importe lequel montre la fenêtre. À son démarrage,
+elle envoie `ShowApp` à chaque noyau en marche des coffres inscrits, sans en lancer aucun ;
+si une application écoute l'un d'eux, elle s'arrête.
+
+**Événements du système** (Linux, ADR 0033) : `SystemEvent` est envoyé à chaque noyau joint.
+
+Points ouverts :
+
+1. **Linux, processus durci** : l'application ne peut ni ajouter un coffre ni rejoindre un
+   noyau relancé sans redémarrer. Lever cette limite demande un choix de sécurité (rendre le
+   processus vidable le temps d'une connexion, ou une autre preuve d'identité du client),
+   donc un ADR.
+2. **Coffre actif au démarrage** : le coffre par défaut ; le dernier coffre utilisé n'est
+   pas mémorisé.
+3. **Inscrire un fichier de coffre existant** depuis l'application : par la ligne de
+   commande seulement (`coffres ajouter`).
