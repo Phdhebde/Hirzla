@@ -96,6 +96,27 @@ Une tâche n'est finie que si ces quatre commandes passent.
 - **Interface** : suis `brand/README.md`. Vouvoiement, ton factuel, vocabulaire maison
   (scellé/descellé, verrouillé/ouvert, casier, bail).
 
+## Gestion de projet (Linear)
+
+Le suivi se fait dans Linear, espace `hirzla`, équipe `HIR`. Les issues GitHub ne servent pas.
+
+- **Un ticket par travail.** Toute PR se rattache à au moins un ticket. Pas de ticket : en
+  créer un avant de commencer.
+- **Base** : toute branche part de `dev` et sa PR vise `dev`. Seule la PR de version va de
+  `dev` à `main`.
+- **Branche** : type Conventional Commits, puis identifiant du ticket, puis description courte :
+  `feat/hir-12-coffre-lie-au-poste`. L'identifiant dans le nom suffit à lier la PR.
+- **Corps de PR** : `Closes HIR-12` (le ticket passe à Done à la fusion) ou `Refs HIR-12`
+  (lien sans fermeture).
+- **Statuts** : Backlog → Todo → In Progress → In Review (PR ouverte) → Done (fusion dans `dev`).
+- **Projets** : un projet par ADR ou par lot livrable. Un ADR au statut « proposé » a son
+  ticket avec le libellé `ADR`, assigné au mainteneur qui le tranche.
+- **Libellés** : un type (`Bug`, `Feature`, `Improvement`), les zones touchées (`crypto`,
+  `vault`, `sync`, `access`, `keystore`, `audit`, `core`, `cli`, `server`, `desktop`,
+  `mobile`, `extension`, `docs`, `ci`), et au besoin `ADR`, `Sécurité`, `Release`.
+- **Cycles** de deux semaines, du lundi au dimanche. Un ticket commencé entre dans le cycle
+  en cours.
+
 ## Vocabulaire
 
 Voir `docs/glossaire.md`. Les termes y sont fixés en français et en anglais : utilise
