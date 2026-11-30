@@ -5,7 +5,7 @@
 
 import { api } from "./api.js";
 import { AutoType, loadAutoType } from "./autotype.js";
-import { announce, byId, h, showError } from "./dom.js";
+import { announce, byId, h, icon, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
 import { HomeView } from "./home.js";
 import { Palette } from "./palette.js";
@@ -201,6 +201,8 @@ const palette = new Palette({
   },
   actions: () => [
     { label: "Nouveau secret", icon: "plus", keys: "Ctrl N", run: () => newSecret() },
+    { label: "Accueil", icon: "accueil", run: () => goTo("accueil") },
+    { label: "Importer des secrets", icon: "fichier", run: () => openSettings("reglages-import") },
     { label: "Générateur de mots de passe", icon: "generateur", keys: "Ctrl G", run: () => goTo("generateur") },
     { label: "Serveur", icon: "serveur", run: () => goTo("serveur") },
     { label: "Réglages", icon: "reglages", run: () => goTo("reglages") },
@@ -474,6 +476,7 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
       await poll();
     } else if (!onGlobalError(err)) {
       showError(error, err.message);
+      refused(pw);
       wait = err.retry_after_s ?? 0;
     }
   } finally {
@@ -558,7 +561,7 @@ async function offerHardware() {
   }
   box.hidden = !hardwareMethod;
   if (!hardwareMethod) return;
-  byId("deverrouillage-materiel-bouton").textContent = HARDWARE_LABELS[hardwareMethod.kind];
+  hardwareLabel(/** @type {HTMLButtonElement} */ (byId("deverrouillage-materiel-bouton")), hardwareMethod.kind);
   byId("deverrouillage-pin-champ").hidden = !hardwareMethod.needs_pin;
   (hardwareMethod.needs_pin ? byId("deverrouillage-pin") : byId("deverrouillage-materiel-bouton")).focus();
 }
@@ -595,9 +598,40 @@ byId("deverrouillage-materiel-bouton").addEventListener("click", async () => {
   } finally {
     pin.value = "";
     button.disabled = false;
-    button.textContent = HARDWARE_LABELS[method.kind];
+    hardwareLabel(button, method.kind);
   }
 });
+
+/**
+ * The hardware button: the method's icon and its name.
+ * @param {HTMLButtonElement} button
+ * @param {string} kind
+ */
+function hardwareLabel(button, kind) {
+  button.replaceChildren(icon(kind === "fido2" ? "cle" : "empreinte"), HARDWARE_LABELS[kind]);
+}
+
+/**
+ * A refused master password: the field shakes once (rare, and it says « no » where the eye
+ * is) and keeps the alert colour until typed in again. No movement when motion is reduced.
+ * @param {HTMLInputElement} field
+ */
+function refused(field) {
+  field.classList.add("refusee");
+  field.addEventListener("input", () => field.classList.remove("refusee"), { once: true });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  (field.closest(".saisie-groupe") ?? field).animate(
+    [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-7px)" },
+      { transform: "translateX(6px)" },
+      { transform: "translateX(-4px)" },
+      { transform: "translateX(2px)" },
+      { transform: "translateX(0)" },
+    ],
+    { duration: 360, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+  );
+}
 
 // --- Recovery kit (ADR 0034) -----------------------------------------------------------
 
