@@ -286,7 +286,11 @@ async function poll() {
     }
     if (s.state === "unlocked") {
       settings.render(s);
-      byId("etat-coffre-texte").textContent = `Ouvert · verrouillage après ${duration(s.auto_lock_s)}`;
+      // The delay goes away in a narrow window (CSS); the title keeps the whole state.
+      const delay = `verrouillage après ${duration(s.auto_lock_s)}`;
+      byId("etat-coffre-texte").textContent = "Ouvert";
+      byId("etat-coffre-delai").textContent = ` · ${delay}`;
+      byId("etat-coffre").title = `Coffre ouvert, ${delay}`;
     }
   } catch (e) {
     const err = /** @type {ApiError} */ (e);
