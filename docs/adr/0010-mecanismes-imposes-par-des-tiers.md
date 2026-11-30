@@ -4,7 +4,7 @@
 - Date : 2026-11-13
 
 > Numéro 0010 : le 0009 est réservé à l'ADR des bibliothèques cryptographiques (étape 2 de
-> `PROMPTS.md`).
+> `docs/PROMPTS.md`).
 
 ## Contexte
 

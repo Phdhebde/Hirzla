@@ -5,7 +5,7 @@
 
 ## Contexte
 
-L'étape 2 de `PROMPTS.md` implémente l'établissement de clé hybride de la suite V1 :
+L'étape 2 de `docs/PROMPTS.md` implémente l'établissement de clé hybride de la suite V1 :
 ECDH P-384 + ML-KEM-1024, combinés par HKDF-SHA-512 (`docs/crypto.md`, ADR 0002).
 `CLAUDE.md` interdit toute cryptographie maison et demande un ADR avant d'ajouter une
 dépendance qui manipule des secrets ou contient du `unsafe`. `crypto.md` exige deux

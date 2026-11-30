@@ -1,6 +1,6 @@
 # Format du coffre `.hirzla` — spécification v3
 
-- Statut : proposé pour relecture (étape 1 de `PROMPTS.md`)
+- Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
 - `FORMAT_VERSION` : 3. Les versions 1 et 2 restent lisibles (§ 5.3, ADR 0067, ADR 0076).
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
   opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076.

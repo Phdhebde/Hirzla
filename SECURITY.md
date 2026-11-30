@@ -2,9 +2,9 @@
 
 ## Signaler une vulnérabilité
 
-N'ouvrez pas de ticket public. Utilisez le signalement privé de GitHub
-(onglet *Security* › *Report a vulnerability*) ou l'adresse de contact sécurité du projet
-[À COMPLÉTER].
+N'ouvrez pas de ticket public. Utilisez le signalement privé de GitHub :
+[signaler une vulnérabilité](https://github.com/Phdhebde/Hirzla/security/advisories/new)
+(onglet *Security* › *Report a vulnerability*).
 
 Indiquez la version, le système, les étapes de reproduction et l'impact estimé.
 Nous accusons réception sous 3 jours ouvrés.
@@ -34,4 +34,5 @@ clé du noyau.
 
 ## Versions suivies
 
-Avant la version 1.0, seule la dernière version publiée reçoit des correctifs.
+Seule la dernière version publiée reçoit des correctifs de sécurité. Mettez à jour avant de
+signaler un problème.

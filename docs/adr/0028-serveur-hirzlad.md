@@ -5,7 +5,7 @@
 
 ## Contexte
 
-L'étape 11 de `PROMPTS.md` construit `hirzlad` : relais du § 11 de `sync-protocol.md`,
+L'étape 11 de `docs/PROMPTS.md` construit `hirzlad` : relais du § 11 de `sync-protocol.md`,
 annuaire des clés et registre de transparence, attributions et politiques, enrôlement, journal
 d'audit, TLS 1.3 hybride, administration séparée, stockage chiffré sous la clé racine, sceau par
 quorum, un seul binaire sans appel sortant. L'ADR 0003 (serveur aveugle) et l'ADR 0022
