@@ -715,9 +715,39 @@ function openSettings(section) {
   showView("reglages");
   markNav("reglages", null);
   const heading = byId(section);
+  const group = heading.closest(".groupe-reglages");
+  if (group) showSettingsGroup(group.id.slice("reglages-".length));
   heading.setAttribute("tabindex", "-1");
   heading.scrollIntoView({ block: "start" });
   heading.focus({ preventScroll: true });
+}
+
+/**
+ * Shows one category of the settings (tabs: Général, Sécurité, Données).
+ * @param {string} name
+ */
+function showSettingsGroup(name) {
+  for (const tab of document.querySelectorAll(".onglets-reglages [role=tab]")) {
+    const on = tab.getAttribute("data-groupe") === name;
+    tab.setAttribute("aria-selected", String(on));
+    tab.setAttribute("tabindex", on ? "0" : "-1");
+    byId(`reglages-${tab.getAttribute("data-groupe")}`).hidden = !on;
+  }
+}
+{
+  const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll(".onglets-reglages [role=tab]")]);
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => showSettingsGroup(tab.getAttribute("data-groupe") ?? "general"));
+    // Arrows move between the tabs, as a tab list does.
+    tab.addEventListener("keydown", (ev) => {
+      const step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      ev.preventDefault();
+      const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+      showSettingsGroup(next.getAttribute("data-groupe") ?? "general");
+      next.focus();
+    });
+  }
 }
 
 // Typing in the search, or going down from it, from another view shows the list it filters.

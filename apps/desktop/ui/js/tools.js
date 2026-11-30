@@ -39,6 +39,17 @@ const METHOD_NAMES = {
   unknown: "Méthode inconnue",
 };
 
+/** Icon of each method in the list of the settings. */
+/** @type {Record<string, string>} */
+const METHOD_ICONS = {
+  password: "secret",
+  hello: "empreinte",
+  touchid: "empreinte",
+  fido2: "cle",
+  recovery: "fichier",
+  tpm: "serveur",
+};
+
 /** What the system asks for, by method. */
 /** @type {Record<string, string>} */
 const METHOD_GESTURES = {
@@ -490,15 +501,27 @@ export class SettingsView {
     const last = m.methods[m.methods.length - 1];
     const classical = (/** @type {string} */ k) => k === "hello" || k === "touchid";
     const hardware = (/** @type {string} */ k) => k === "hello" || k === "touchid" || k === "fido2";
+    // Each method says plainly whether it opens the vault on this workstation.
     byId("methodes-liste").replaceChildren(
       ...m.methods.map((method) => {
-        const notes = [];
-        if (hardware(method.kind) && !method.usable) notes.push("indisponible sur ce poste");
-        if (method.needs_pin) notes.push("code PIN");
-        const label = h("span", {
-          text: METHOD_NAMES[method.kind] + (notes.length ? ` (${notes.join(", ")})` : ""),
-        });
-        const row = h("li", { class: "ligne-application" }, [label]);
+        const ready = hardware(method.kind) && method.usable;
+        const state = method.kind === "password"
+          ? h("span", { class: "methode-etat", text: "Toujours valable" })
+          : !hardware(method.kind)
+            ? h("span", { class: "methode-etat", text: "Active" })
+            : ready
+              ? h("span", { class: "methode-etat methode-prete" }, [
+                  icon("coche"),
+                  method.needs_pin ? "Prête sur ce poste, avec son code PIN" : "Prête sur ce poste",
+                ])
+              : h("span", { class: "methode-etat methode-indisponible" }, [
+                  h("span", { class: "forme forme-triangle", "aria-hidden": "true" }),
+                  "Indisponible sur ce poste",
+                ]);
+        const row = h("li", { class: `methode${ready ? " prete" : ""}` }, [
+          h("span", { class: "vignette", "aria-hidden": "true" }, [icon(METHOD_ICONS[method.kind] ?? "secret")]),
+          h("span", { class: "methode-texte" }, [h("strong", { text: METHOD_NAMES[method.kind] }), state]),
+        ]);
         if (hardware(method.kind) && method === last) {
           const remove = h("button", { class: "bouton bouton-secondaire bouton-petit bouton-danger", type: "button", text: "Retirer" });
           remove.addEventListener("click", () => void this.removeMethod(method));
@@ -507,10 +530,18 @@ export class SettingsView {
         return row;
       }),
     );
+    const quick = m.methods.filter((x) => hardware(x.kind) && x.usable).map((x) => METHOD_NAMES[x.kind]);
+    byId("methodes-resume").textContent = quick.length
+      ? `${quick.join(" et ")} ${quick.length > 1 ? "ouvrent" : "ouvre"} ce coffre. Au prochain verrouillage, l'écran d'ouverture ${quick.length > 1 ? "les" : "le"} proposera en premier.`
+      : "Seul le mot de passe maître ouvre ce coffre sur ce poste.";
+    byId("methodes-resume").classList.toggle("actif", quick.length > 0);
     // The toggle shows where Windows Hello or Touch ID can be added, or once turned on.
     byId("methodes-classiques").hidden = !this.classicalAllowed && !m.enrollable.some(classical);
     /** @type {HTMLInputElement} */ (byId("reglage-classiques")).checked = this.classicalAllowed;
-    const offered = m.enrollable.filter((k) => this.classicalAllowed || !classical(k));
+    // Windows Hello and Touch ID are one per workstation: once added, no « Ajouter » for them.
+    const offered = m.enrollable.filter(
+      (k) => (this.classicalAllowed || !classical(k)) && !(classical(k) && m.methods.some((x) => x.kind === k)),
+    );
     byId("methodes-ajouter").replaceChildren(
       ...offered.map((kind) => {
         const b = h("button", { class: "bouton bouton-secondaire", type: "button", text: `Ajouter ${METHOD_NAMES[kind]}…` });

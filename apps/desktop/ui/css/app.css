@@ -399,17 +399,17 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .barre .etat-delai { margin-left: -8px; }  /* cancels the gap of .etat: one word space only */
 .recherche .saisie { flex: 1; min-width: 0; }
 .navigation {
-  grid-area: nav; padding: 16px 12px; border-right: 1px solid var(--hz-bordure);
-  display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+  grid-area: nav; padding: 20px 14px 24px; border-right: 1px solid var(--hz-bordure);
+  display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
 }
 .nav-titre {
   font-family: var(--hz-font-titre); font-size: 13px; font-weight: 500;
-  letter-spacing: 0; color: var(--hz-texte-secondaire); margin: 16px 10px 4px;
+  letter-spacing: 0; color: var(--hz-texte-secondaire); margin: 22px 12px 6px;
 }
 .nav-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .nav-lien {
   width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--hz-texte);
-  background: transparent; border: 0; border-radius: var(--hz-rayon-petit); padding: 0 10px; min-height: 34px; cursor: pointer;
+  background: transparent; border: 0; border-radius: 10px; padding: 0 12px; min-height: 36px; cursor: pointer;
   display: flex; align-items: center; gap: 10px;
 }
 .nav-lien .icone { color: var(--hz-texte-secondaire); }
@@ -573,14 +573,33 @@ button.lien:hover { color: var(--hz-texte); }
 .entete-generateur .titre-section { flex: 1 1 200px; margin: 0; }
 .segments {
   display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
-  background: var(--hz-surface); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon);
+  background: var(--hz-surface-2); border: 0; border-radius: 999px;
 }
 .segment {
-  min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--hz-rayon-petit); background: none;
+  min-height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: none;
   color: var(--hz-texte); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .segment:hover { background: var(--hz-survol, var(--hz-fond)); }
-.segment[aria-pressed="true"] { background: var(--hz-texte); color: var(--hz-surface); font-weight: 600; }
+.segment[aria-pressed="true"], .segment[aria-selected="true"] { background: var(--hz-principal); color: var(--hz-principal-texte); }
+
+/* Settings: a title with its categories, then the cards of the category shown. */
+.entete-reglages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.groupe-reglages { display: flex; flex-direction: column; gap: 16px; }
+/* Unlock methods: one line each, its state in words and shape; the summary above says what
+   opens the vault next time. */
+.methodes-resume { margin: 0; padding: 12px 14px; border-radius: var(--hz-rayon); background: var(--hz-surface-2); }
+.methodes-resume.actif { background: var(--hz-scelle-fond); color: var(--hz-scelle); }
+.methodes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.methode { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+.methode + .methode { border-top: 1px solid var(--hz-bordure); }
+.methode .vignette { color: var(--hz-texte); }
+.methode.prete .vignette { background: var(--hz-scelle-fond); color: var(--hz-scelle); }
+.methode-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.methode-texte strong { font-weight: 500; }
+.methode-etat { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--hz-texte-secondaire); }
+.methode-etat .icone { width: 14px; height: 14px; }
+.methode-prete { color: var(--hz-scelle); }
+.methode-indisponible { color: var(--hz-alerte); }
 .colonnes-generateur { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .colonnes-generateur .colonne { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .colonnes-generateur .carte { display: flex; flex-direction: column; gap: 14px; margin: 0; }
@@ -817,14 +836,19 @@ button.lien:hover { color: var(--hz-texte); }
 /* Folders of a locker (ADR 0076): a nested list under the locker, foldable. */
 .nav-dossiers { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 2px; }
 .nav-dossiers[hidden] { display: none; }
-.nav-ligne { display: flex; align-items: center; gap: 2px; }
+/* The fold arrow sits at the end of the line: the icons of lockers and folders stay in the
+   column of the other links. */
+.nav-ligne { position: relative; display: flex; align-items: center; }
 .nav-ligne > .nav-lien { flex: 1; min-width: 0; }
+.nav-ligne:has(> .nav-replier:not(.nav-replier-vide)) > .nav-lien { padding-right: 32px; }
+.navigation > .nav-titre:first-child { margin-top: 4px; }
 .nav-replier {
-  flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--hz-rayon-petit);
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--hz-rayon-petit);
   background: transparent; color: var(--hz-texte-secondaire); cursor: pointer; font: inherit; font-size: 11px; line-height: 1;
 }
 .nav-replier:hover { background: var(--hz-survol); }
-.nav-replier-vide { visibility: hidden; }
+.nav-replier-vide { display: none; }
 .entete-dossier { flex-direction: column; align-items: flex-start; }
 .entete-dossier p { margin: 0; }
 

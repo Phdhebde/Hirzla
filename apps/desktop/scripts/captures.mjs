@@ -262,11 +262,12 @@ for (const theme of only && only !== "self" ? [] : ["clair", "sombre"]) {
 
   // Settings, then an import.
   await p.click("[data-vue='reglages']");
-  await p.waitForSelector("#reglage-durcissement tr");
+  await p.waitForSelector("#reglage-durcissement tr", { state: "attached" });
   await shot(p, "08-reglages", theme);
   await p.evaluate(() => document.querySelector("#reglages-poste").scrollIntoView({ block: "start" }));
   await shot(p, "08b-reglages-sur-ce-poste", theme);
   // Unlock methods: Windows Hello behind its toggle, then the warning (ADR 0075 § 4).
+  await p.click("#onglet-securite");
   await p.evaluate(() => document.querySelector("#reglages-methodes").scrollIntoView({ block: "start" }));
   await p.waitForSelector("#methodes-classiques:not([hidden])");
   if ((await p.locator("#methodes-ajouter button", { hasText: "Windows Hello" }).count()) !== 0) {
@@ -281,6 +282,7 @@ for (const theme of only && only !== "self" ? [] : ["clair", "sombre"]) {
   await p.click("#classiques-autoriser");
   await p.waitForSelector("#dialogue-classiques:not([open])", { state: "attached" });
   await p.waitForSelector("#methodes-ajouter button:has-text('Windows Hello')");
+  await p.click("#onglet-donnees");
   await p.click("#import-csv");
   await p.waitForSelector("#import-resultat:not([hidden])");
   await p.evaluate(() => document.querySelector("#import-resultat").scrollIntoView({ block: "end" }));
@@ -304,6 +306,7 @@ for (const theme of only && only !== "self" ? [] : ["clair", "sombre"]) {
 
   // Vault settings, password change and recovery kit.
   await p.waitForFunction(() => document.querySelector("#reglage-auto").value === "300");
+  await p.click("#onglet-securite");
   await p.evaluate(() => document.querySelector("#reglages-coffre").scrollIntoView({ block: "start" }));
   await shot(p, "12-reglages-du-coffre", theme);
   await p.selectOption("#reglage-auto", "600");
