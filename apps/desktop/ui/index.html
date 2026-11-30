@@ -1111,7 +1111,17 @@
         <div class="saisie-groupe">
           <input id="secret-mdp" class="saisie saisie-mono" type="password" maxlength="4096" autocomplete="off" spellcheck="false">
           <button id="secret-mdp-voir" class="bouton bouton-secondaire" type="button" aria-pressed="false" aria-controls="secret-mdp">Afficher</button>
-          <button id="secret-mdp-generer" class="bouton bouton-secondaire" type="button">Générer</button>
+          <button id="secret-mdp-generer" class="bouton bouton-secondaire" type="button" aria-expanded="false" aria-controls="generateur-rapide">Générer</button>
+        </div>
+        <!-- The generator, under the field: a value from a profile, then « Utiliser » fills the field. -->
+        <div id="generateur-rapide" class="generateur-rapide" hidden>
+          <output id="generateur-rapide-valeur" class="valeur-secrete generateur-rapide-valeur" aria-live="polite"></output>
+          <p id="generateur-rapide-force" class="aide"></p>
+          <div id="generateur-rapide-profils" class="pastilles" role="group" aria-label="Profil du générateur"></div>
+          <div class="ligne-actions">
+            <button id="generateur-rapide-autre" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg>Autre valeur</button>
+            <button id="generateur-rapide-utiliser" class="bouton bouton-principal bouton-petit" type="button">Utiliser</button>
+          </div>
         </div>
         <p id="secret-mdp-aide" class="aide" hidden>Laissez vide pour garder le mot de passe actuel.</p>
         <label id="secret-mdp-effacer-case" class="case" hidden><input type="checkbox" id="secret-mdp-effacer"> Effacer le mot de passe actuel</label>

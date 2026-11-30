@@ -13,7 +13,7 @@ import { confirmDialog } from "./vault.js";
 
 /** Names of the built-in profiles, by identifier of the core. */
 /** @type {Record<string, string>} */
-const PROFILE_NAMES = {
+export const PROFILE_NAMES = {
   defaut: "Par défaut",
   "longue-duree": "Longue durée, 256 bits",
   "site-capricieux": "Site capricieux",

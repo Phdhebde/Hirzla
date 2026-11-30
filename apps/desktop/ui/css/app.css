@@ -587,6 +587,16 @@ button.lien:hover { color: var(--hz-texte); }
 /* Settings: a title with its categories, then the cards of the category shown. */
 .entete-reglages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .groupe-reglages { display: flex; flex-direction: column; gap: 16px; }
+/* Generator under the password field of the secret form. */
+.generateur-rapide {
+  display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 14px;
+  border-radius: var(--hz-rayon); background: var(--hz-surface-2);
+}
+.generateur-rapide:not([hidden]) { transition: opacity 180ms var(--hz-ease-out), transform 180ms var(--hz-ease-out); }
+@starting-style { .generateur-rapide:not([hidden]) { opacity: 0; transform: translateY(-4px); } }
+.generateur-rapide-valeur { font-size: 16px; overflow-wrap: anywhere; min-height: 1.5em; }
+.generateur-rapide .aide { margin: 0; }
+.generateur-rapide .ligne-actions { justify-content: flex-end; }
 /* Unlock methods: one line each, its state in words and shape; the summary above says what
    opens the vault next time. */
 .methodes-resume { margin: 0; padding: 12px 14px; border-radius: var(--hz-rayon); background: var(--hz-surface-2); }
@@ -798,6 +808,7 @@ button.lien:hover { color: var(--hz-texte); }
   .choix-carte:active, .carte-secret:active, .carte-casier:active { transform: none; }
   .carte-demarrer-action:hover .icone { transform: none; }
   @starting-style { .etape:not([hidden]) { transform: none; } }
+  @starting-style { .generateur-rapide:not([hidden]) { transform: none; } }
 }
 
 /* Governance: invitation link, approvals, quarantine (ADR 0044 to 0046). */
