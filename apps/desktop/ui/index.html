@@ -1296,7 +1296,7 @@
   </dialog>
 
   <!-- Members and roles of a shared locker. -->
-  <dialog id="dialogue-membres" class="dialogue dialogue-large" aria-labelledby="membres-titre">
+  <dialog id="dialogue-membres" class="dialogue dialogue-tiroir" aria-labelledby="membres-titre">
     <form id="form-membres" method="dialog" novalidate>
       <h2 id="membres-titre" class="titre-carte">Membres</h2>
       <p id="membres-role" class="texte-secondaire"></p>
@@ -1305,9 +1305,9 @@
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
-      <table class="tableau tableau-membres">
-        <thead><tr><th scope="col">Membre</th><th scope="col">Rôle</th><th scope="col">Empreinte de sa clé</th><th scope="col"><span class="visuellement-cache">Actions</span></th></tr></thead>
-        <tbody id="membres-lignes"></tbody>
+      <table class="tableau tableau-membres" role="table">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Membre</th><th scope="col" role="columnheader">Rôle</th><th scope="col" role="columnheader">Empreinte de sa clé</th><th scope="col" role="columnheader"><span class="visuellement-cache">Actions</span></th></tr></thead>
+        <tbody id="membres-lignes" role="rowgroup"></tbody>
       </table>
       <fieldset id="membres-ajout" class="encadre ajout-membre">
         <legend class="champ-libelle">Ajouter un membre</legend>
@@ -1321,7 +1321,8 @@
           </div>
           <label class="champ">
             <span class="champ-libelle">Rôle</span>
-            <select id="ajout-role" class="saisie"></select>
+            <select id="ajout-role" class="saisie" aria-describedby="ajout-role-aide"></select>
+            <span id="ajout-role-aide" class="aide"></span>
           </label>
         </div>
         <ul id="ajout-resultats" class="demandes" aria-label="Membres trouvés"></ul>

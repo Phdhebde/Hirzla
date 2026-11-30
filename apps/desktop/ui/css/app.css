@@ -693,6 +693,29 @@ button.lien:hover { color: var(--hz-texte); }
   .dialogue[open]::backdrop { opacity: 0; }
 }
 .palette, .palette::backdrop { transition: none; }
+/* A side panel (members of a locker): it slides in from the right edge, over the list it
+   belongs to, with the drawer curve; it leaves the same way, faster. */
+.dialogue-tiroir {
+  position: fixed; inset: 0 0 0 auto; margin: 0; height: 100%; max-height: 100%;
+  width: min(680px, 100%); max-width: 100%; border-radius: 20px 0 0 20px; border-width: 0 0 0 1px;
+  overflow-y: auto; transition: transform 320ms var(--hz-ease-tiroir), overlay 320ms allow-discrete, display 320ms allow-discrete;
+}
+.dialogue-tiroir:not([open]) { opacity: 1; transform: translateX(100%); transition-duration: 220ms; }
+@starting-style { .dialogue-tiroir[open] { opacity: 1; transform: translateX(100%); } }
+/* In the side panel, each member is a block: name and role side by side, the key's
+   fingerprint below, the actions at the bottom, wrapping. The headers stay for screen
+   readers only. */
+.dialogue-tiroir .tableau-membres, .dialogue-tiroir .tableau-membres tbody { display: block; }
+.dialogue-tiroir .tableau-membres thead {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.dialogue-tiroir .tableau-membres tbody tr {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 20px;
+  padding: 16px 0; border-bottom: 1px solid var(--hz-bordure);
+}
+.dialogue-tiroir .tableau-membres td { display: block; padding: 0; border: 0; min-width: 0; }
+.dialogue-tiroir .tableau-membres .membre-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dialogue-tiroir .tableau-membres .membre-actions .bouton { white-space: normal; text-align: left; }
 .dialogue form { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
 
 /* Server mode. */
@@ -809,6 +832,8 @@ button.lien:hover { color: var(--hz-texte); }
   .carte-demarrer-action:hover .icone { transform: none; }
   @starting-style { .etape:not([hidden]) { transform: none; } }
   @starting-style { .generateur-rapide:not([hidden]) { transform: none; } }
+  .dialogue-tiroir, .dialogue-tiroir:not([open]) { transform: none; }
+  @starting-style { .dialogue-tiroir[open] { transform: none; opacity: 0; } }
 }
 
 /* Governance: invitation link, approvals, quarantine (ADR 0044 to 0046). */
