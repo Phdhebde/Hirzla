@@ -1,6 +1,6 @@
 # Protocole de synchronisation — spécification v1
 
-- Statut : proposé pour relecture (étape 1 de `PROMPTS.md`)
+- Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
 - Documents liés : `docs/format.md` (structures et encodage), `docs/crypto.md`,
   `docs/roles.md`, ADR 0003, 0004, 0005, 0008, 0011.
 
@@ -1323,7 +1323,7 @@ l'implémentation ; les suivants restent ouverts.
 35. **Appairage direct (§ 13.2)** : messages, transcription et vérification du pair codés ;
     la couche réseau (TLS 1.3 + exportateur, mDNS) n'est pas implémentée, faute de dépendance
     réseau validée.
-36. **« Instantanés chiffrés » (`PROMPTS.md`, étape 9)** : non retenus ; l'implémentation suit
+36. **« Instantanés chiffrés » (`docs/PROMPTS.md`, étape 9)** : non retenus ; l'implémentation suit
     la compaction par élagage du § 10.
 
 ### Ajouts du lot gouvernance (ADR 0044 à 0048)

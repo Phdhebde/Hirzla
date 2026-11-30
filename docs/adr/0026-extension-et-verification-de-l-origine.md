@@ -9,7 +9,7 @@
 L'étape 8 livre l'extension (Firefox et Chromium, Manifest V3). Elle doit remplir un
 identifiant seulement sur le domaine exact enregistré, jamais dans un cadre d'une autre
 origine, jamais sans geste de l'utilisateur, avec des permissions minimales, sans stocker de
-secret ni de clé (`PROMPTS.md`, étape 8 ; `modele-de-menace.md`, hameçonnage ; cible de
+secret ni de clé (`docs/PROMPTS.md`, étape 8 ; `modele-de-menace.md`, hameçonnage ; cible de
 sécurité, F10 et H7).
 
 L'extension vit à côté du contenu web : c'est la pièce la plus exposée. Le noyau est la seule

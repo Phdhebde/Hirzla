@@ -1,4 +1,4 @@
-//! `hirzla-desktop` — the desktop application, mode Self (`PROMPTS.md`, step 7).
+//! `hirzla-desktop` — the desktop application, mode Self (`docs/PROMPTS.md`, step 7).
 //!
 //! A client of the core, like the command line (ADR 0007, `docs/api-locale.md`): it holds
 //! no key. The Rust process talks to `hirzla-core` over the authenticated local channel;

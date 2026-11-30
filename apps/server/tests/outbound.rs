@@ -1,4 +1,4 @@
-//! `hirzlad` opens no outbound connection (`CLAUDE.md` rule 7, `PROMPTS.md` step 11).
+//! `hirzlad` opens no outbound connection (`CLAUDE.md` rule 7, `docs/PROMPTS.md` step 11).
 //!
 //! Method: the real binary runs under `strace -f`, which records every `connect`, `sendto`,
 //! `sendmsg`, `sendmmsg` and `accept` system call of the process and all its threads. The test drives a

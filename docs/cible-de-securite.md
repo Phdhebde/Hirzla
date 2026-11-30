@@ -1,7 +1,7 @@
 # Cible de sécurité — Hirzla 1.0 (brouillon v2)
 
 > Document d'entrée d'une évaluation CSPN (Certification de sécurité de premier niveau), puis
-> d'une qualification. Brouillon v1 rédigé à l'étape 1 de `PROMPTS.md` avant le code ; **v2
+> d'une qualification. Brouillon v1 rédigé à l'étape 1 de `docs/PROMPTS.md` avant le code ; **v2
 > (2026-11-15) réalignée sur le code** de la branche `dev` : mode Serveur branché (ADR 0032,
 > 0040, 0041), kit de recouvrement à quorum (0034), verrouillage sur veille (0033), import
 > KDBX (0025), signature des clients et mises à jour hors ligne signées (0042, 0043).

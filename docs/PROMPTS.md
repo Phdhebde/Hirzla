@@ -1,5 +1,9 @@
 # Prompts de lancement
 
+> Document historique : les prompts qui ont servi à construire Hirzla, étape par étape, avec
+> Claude Code (jalons 1 et 2). Il est gardé pour la traçabilité des décisions ; il ne décrit pas
+> l'état actuel du produit. Pour cela, voir le [README](../README.md) et `docs/architecture.md`.
+
 Ces prompts se donnent à Claude Code, dans le dépôt `hirzla`, **un par session et dans
 l'ordre**. Chacun se termine par une demande de fusion que vous relisez avant de passer au
 suivant.

@@ -1,7 +1,7 @@
 //! A simulator of the Hornn control plane, and of the world around an agent: an owner, a
 //! blind user, an auditor, a relay standing in for `hirzlad`, an SSH target.
 //!
-//! Hornn's code is not available (`PROMPTS.md`, step 13): every behaviour below is an
+//! Hornn's code is not available (`docs/PROMPTS.md`, step 13): every behaviour below is an
 //! assumption listed in `docs/integration-hornn.md` § 7, numbered H1 to H10 there.
 #![allow(
     dead_code,

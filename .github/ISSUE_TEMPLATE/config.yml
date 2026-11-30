@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Signaler une vulnérabilité / Report a vulnerability
+    url: https://github.com/Phdhebde/Hirzla/security/advisories/new
+    about: Signalement privé. N'ouvrez jamais de ticket public pour une faille. / Private report, never a public issue.
+  - name: Documentation et questions fréquentes
+    url: https://phdhebde.github.io/Hirzla/aide/faq/
+    about: Installation, utilisation et administration du serveur.
