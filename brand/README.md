@@ -32,9 +32,31 @@ Variables dans `tokens.css` et `tokens.json`. À retenir :
 
 ## Typographies
 
-Space Grotesk pour les titres, Inter pour le texte, JetBrains Mono pour toute valeur que l'on
-recopie (secrets, empreintes, chemins, commandes). Les trois sont sous licence OFL et doivent
-être **embarquées** dans l'application : aucun chargement depuis un CDN.
+Dans l'application, une seule famille pour toute l'interface : **Space Grotesk** (titres, texte,
+boutons), en graisse 400 ou 500 ; 600 est réservé au logotype. **JetBrains Mono** pour toute valeur
+que l'on recopie (secrets, empreintes, chemins, commandes). **Inter** reste la police du texte
+long des documents et du site. Les trois sont sous licence OFL et doivent être **embarquées** dans
+l'application : aucun chargement depuis un CDN.
+
+Pas de titres de section en capitales espacées : casse normale, 13 px, texte secondaire.
+
+## Interface
+
+- **Surfaces plates.** Fond blanc en thème clair, Fonte en thème sombre, sans carte bordée autour
+  des listes ni des fiches : l'espace sépare, un trait fin seulement entre colonnes. Les gris
+  pleins (`--hz-surface-2`) servent aux champs de recherche, aux disques d'icône et aux cartes.
+- **Boutons en pilule.** L'action principale d'une zone est une pilule Fonte à texte Givre
+  (inversée en thème sombre), une seule par zone. Les autres actions sont des pilules à contour de
+  la couleur du texte, ou des pilules grises pleines à côté d'une action principale. Les boutons
+  d'icône sont des disques gris.
+- **La Braise n'est pas une couleur de bouton.** Elle marque le logo, les états (point d'un coffre
+  ouvert, favoris) et les liens (Braise foncée sur fond clair). La sélection et le survol sont
+  en gris neutre, jamais teintés.
+- **Rayons.** Pilules pour les boutons, filtres et étiquettes ; 12 px pour les cartes ; 20 px pour
+  les dialogues ; disques pour les vignettes.
+- **Mouvement.** Courbes et durées dans `apps/desktop/ui/css/app.css` (`--hz-ease-*`) : réponse
+  immédiate à l'appui, rien d'animé sur ce que le clavier déclenche, mouvement retiré quand le
+  système demande moins d'animations.
 
 ## Ton
 

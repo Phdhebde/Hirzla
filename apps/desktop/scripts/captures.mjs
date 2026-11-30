@@ -79,7 +79,7 @@ async function page(theme, state, server, vaults) {
 }
 
 async function shot(p, name, theme) {
-  await p.waitForTimeout(150);
+  await p.waitForTimeout(250);
   const file = join(out, `${name}-${theme}.png`);
   await p.screenshot({ path: file });
   shots.push(file);
@@ -186,8 +186,8 @@ for (const theme of only && only !== "self" ? [] : ["clair", "sombre"]) {
 
   // Connections: the record of an SSH connection through a jump host, then an RDP one.
   await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
-  await p.click("[data-filtre='type:connexion']");
-  await p.waitForFunction(() => document.getElementById("liste-titre")?.textContent === "Connexions");
+  await p.click("#filtres-types [data-type='connexion']");
+  await p.waitForSelector("#filtres-types [data-type='connexion'][aria-pressed='true']");
   await p.click("#opt-00000000000000000000000000000016");
   await p.waitForSelector("#fiche-champs .chaine");
   await shot(p, "06b-connexion-ssh", theme);

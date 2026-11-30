@@ -1,62 +1,77 @@
 /* Hirzla — desktop application. Colours come from tokens.css (copy of brand/tokens.css,
    checked identical by the tests); this file only derives the interface from them. */
 
-/* Manual theme choice (Réglages): same values as tokens.css, forced either way. */
-:root[data-theme="light"] {
-  --hz-fond: var(--hz-givre);
+/* Visual direction (2026-11 redesign): flat white surfaces, one geometric typeface (Space
+   Grotesk) for the whole interface, near-black pill buttons, neutral grey for selection and
+   hover. Braise stays an accent: the logo, state marks, links. Colours come from tokens.css
+   (copy of brand/tokens.css, checked identical by the tests); this file derives the rest. */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --hz-fond: #FFFFFF;
   --hz-surface: #FFFFFF;
+  --hz-surface-2: #F4F5F6;   /* grey fills: cards, search, icon buttons */
+  --hz-survol: #F0F2F3;
+  --hz-selection: #EAEDEE;
+  --hz-selection-texte: var(--hz-fonte);
   --hz-texte: var(--hz-fonte);
   --hz-texte-secondaire: var(--hz-acier);
-  --hz-bordure: var(--hz-trait);
+  --hz-bordure: #E6E9EB;
   --hz-lien: var(--hz-braise-foncee);
-}
-:root[data-theme="dark"] {
-  --hz-fond: var(--hz-fonte);
-  --hz-surface: var(--hz-ardoise);
-  --hz-texte: var(--hz-givre);
-  --hz-texte-secondaire: var(--hz-brume);
-  --hz-bordure: var(--hz-acier);
-  --hz-lien: var(--hz-braise);
-}
-
-/* Derived values, light by default. In the dark theme the borders and the state colours of
-   tokens.css are too strong on Fonte (Acier borders outweigh the content, light state
-   backgrounds glare): the interface derives quieter ones, same hues, same shapes. */
-:root {
-  color-scheme: light;
-  --hz-survol: #EEF1F3;
-  --hz-selection: var(--hz-ouvert-fond);
-  --hz-selection-texte: var(--hz-ouvert);
-  --hz-surface-2: #FFFFFF;
+  --hz-principal: var(--hz-fonte);
+  --hz-principal-texte: var(--hz-givre);
+  --hz-principal-survol: #000000;
   --hz-focus: var(--hz-fonte);
   --hz-symbole: url("../img/hirzla-symbole-fond-clair.svg");
-  --hz-rayon: 8px;
-  --hz-rayon-petit: 6px;
+  --hz-rayon: 12px;
+  --hz-rayon-petit: 8px;
+  /* Motion: strong curves, short durations. Ease-out for what enters or answers a press,
+     ease-in-out for what moves on screen, the drawer curve for side panels. */
+  --hz-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hz-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hz-ease-tiroir: cubic-bezier(0.32, 0.72, 0, 1);
 }
+/* Dark: Fonte everywhere, the same flat structure; state colours quieter than tokens.css,
+   whose light backgrounds glare on Fonte (same hues, same shapes). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --hz-survol: #2B3236;
-    --hz-selection: #3D2C22;
-    --hz-selection-texte: #F5B08A;
-    --hz-surface-2: #262C30;
+    --hz-fond: var(--hz-fonte);
+    --hz-surface: var(--hz-fonte);
+    --hz-surface-2: #23292D;
+    --hz-survol: #262C30;
+    --hz-selection: #2C3338;
+    --hz-selection-texte: var(--hz-givre);
+    --hz-texte: var(--hz-givre);
+    --hz-texte-secondaire: var(--hz-brume);
+    --hz-bordure: #30373C;
+    --hz-lien: var(--hz-braise);
+    --hz-principal: var(--hz-givre);
+    --hz-principal-texte: var(--hz-fonte);
+    --hz-principal-survol: #FFFFFF;
     --hz-focus: var(--hz-givre);
     --hz-symbole: url("../img/hirzla-symbole-fond-sombre.svg");
-    --hz-bordure: #434C52;
     --hz-scelle: #8FD6B1;  --hz-scelle-fond: #1E3A2E;
     --hz-ouvert: #F5B08A;  --hz-ouvert-fond: #45291A;
     --hz-alerte: #F3A6A1;  --hz-alerte-fond: #4A2220;
-}
+  }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --hz-survol: #2B3236;
-  --hz-selection: #3D2C22;
-  --hz-selection-texte: #F5B08A;
-  --hz-surface-2: #262C30;
+  --hz-fond: var(--hz-fonte);
+  --hz-surface: var(--hz-fonte);
+  --hz-surface-2: #23292D;
+  --hz-survol: #262C30;
+  --hz-selection: #2C3338;
+  --hz-selection-texte: var(--hz-givre);
+  --hz-texte: var(--hz-givre);
+  --hz-texte-secondaire: var(--hz-brume);
+  --hz-bordure: #30373C;
+  --hz-lien: var(--hz-braise);
+  --hz-principal: var(--hz-givre);
+  --hz-principal-texte: var(--hz-fonte);
+  --hz-principal-survol: #FFFFFF;
   --hz-focus: var(--hz-givre);
   --hz-symbole: url("../img/hirzla-symbole-fond-sombre.svg");
-  --hz-bordure: #434C52;
   --hz-scelle: #8FD6B1;  --hz-scelle-fond: #1E3A2E;
   --hz-ouvert: #F5B08A;  --hz-ouvert-fond: #45291A;
   --hz-alerte: #F3A6A1;  --hz-alerte-fond: #4A2220;
@@ -68,13 +83,15 @@ body {
   margin: 0;
   background: var(--hz-fond);
   color: var(--hz-texte);
-  font-family: var(--hz-font-texte);
+  /* One typeface for the whole interface, as Cloaked does: Space Grotesk (brand titles),
+     JetBrains Mono for every value one copies. */
+  font-family: var(--hz-font-titre);
   font-size: 14px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
-h1, h2, h3 { font-family: var(--hz-font-titre); font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--hz-font-titre); font-weight: 500; margin: 0; letter-spacing: -0.02em; }
 p { margin: 0; }
 .mono, code { font-family: var(--hz-font-mono); }
 .texte-secondaire { color: var(--hz-texte-secondaire); }
@@ -160,14 +177,12 @@ p { margin: 0; }
 
 /* Fields. */
 .champ { display: flex; flex-direction: column; gap: 6px; }
-.champ-libelle { font-size: 13px; font-weight: 600; color: var(--hz-texte); }
+.champ-libelle { font-size: 13px; font-weight: 500; color: var(--hz-texte); }
 .saisie {
   font: inherit; color: var(--hz-texte); background: var(--hz-surface);
-  border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon-petit);
-  padding: 9px 11px; min-height: 40px; width: 100%;
+  border: 1px solid var(--hz-bordure); border-radius: 10px;
+  padding: 9px 12px; min-height: 40px; width: 100%;
 }
-:root[data-theme="dark"] .saisie { background: var(--hz-fonte); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .saisie { background: var(--hz-fonte); } }
 .saisie:hover { border-color: var(--hz-texte-secondaire); }
 .saisie-mono { font-family: var(--hz-font-mono); }
 textarea.saisie { resize: vertical; }
@@ -187,24 +202,31 @@ textarea.saisie { resize: vertical; }
 
 /* Buttons. Text on Braise is always Fonte. */
 .bouton {
-  font: inherit; font-weight: 600; font-size: 14px; border-radius: var(--hz-rayon-petit);
-  padding: 7px 14px; min-height: 38px; cursor: pointer; border: 1px solid transparent;
+  font: inherit; font-weight: 500; font-size: 14px; border-radius: 999px;
+  padding: 7px 16px; min-height: 38px; cursor: pointer; border: 1.5px solid transparent;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 160ms var(--hz-ease-out);
 }
+/* A press answers at once: the button gives way a little. */
+.bouton:active:not(:disabled) { transform: scale(0.97); }
 .bouton:disabled { opacity: 0.5; cursor: not-allowed; }
-.bouton-principal { background: var(--hz-braise); color: var(--hz-fonte); }
-.bouton-principal:hover:not(:disabled) { background: #F28A59; }
-.bouton-secondaire { background: transparent; color: var(--hz-texte); border-color: var(--hz-bordure); }
+.bouton.copie { color: var(--hz-scelle); }
+/* Main action: a near-black pill (Givre in the dark theme). Others: a pill outlined in the
+   text colour. Braise is not a button colour. */
+.bouton-principal { background: var(--hz-principal); color: var(--hz-principal-texte); }
+.bouton-principal:hover:not(:disabled) { background: var(--hz-principal-survol); }
+.bouton-secondaire { background: transparent; color: var(--hz-texte); border-color: var(--hz-texte); }
 .bouton-secondaire:hover:not(:disabled) { background: var(--hz-survol); }
 .bouton-danger { color: var(--hz-alerte); }
+/* Icon buttons: a grey disc, no outline. */
 .bouton-icone {
-  background: transparent; color: var(--hz-texte); border-color: var(--hz-bordure);
+  background: var(--hz-surface-2); color: var(--hz-texte); border-color: transparent;
   width: 38px; padding: 0; flex: none;
 }
-.bouton-icone:hover:not(:disabled) { background: var(--hz-survol); }
+.bouton-icone:hover:not(:disabled) { background: var(--hz-selection); }
 #fiche-favori[aria-pressed="true"] { color: var(--hz-lien); }
 #fiche-favori[aria-pressed="true"] .icone { fill: currentColor; }
-.bouton-discret { border-color: transparent; color: var(--hz-texte-secondaire); width: 34px; min-height: 34px; }
+.bouton-discret { background: transparent; border-color: transparent; color: var(--hz-texte-secondaire); width: 34px; min-height: 34px; }
 .bouton-discret:hover:not(:disabled) { color: var(--hz-texte); }
 
 /* Icons: strokes in the text colour, from the sprite of index.html. */
@@ -214,10 +236,10 @@ textarea.saisie { resize: vertical; }
 }
 .icone-pleine { fill: currentColor; }
 .vignette {
-  width: 34px; height: 34px; flex: none; border-radius: var(--hz-rayon); display: grid; place-items: center;
-  background: var(--hz-fond); color: var(--hz-texte-secondaire);
+  width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--hz-surface-2); color: var(--hz-texte-secondaire);
 }
-.vignette-grande { width: 46px; height: 46px; border: 1px solid var(--hz-bordure); background: var(--hz-surface-2); }
+.vignette-grande { width: 48px; height: 48px; color: var(--hz-texte); }
 .vignette-grande .icone { width: 22px; height: 22px; }
 .touche {
   font-family: var(--hz-font-mono); font-size: 11.5px; line-height: 1.4; padding: 1px 6px; white-space: nowrap;
@@ -265,24 +287,25 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .barre .symbole { width: 26px; height: 26px; }
 .barre .logotype { font-size: 16px; }
 .recherche {
-  flex: 1 1 200px; min-width: 180px; max-width: 520px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; min-height: 38px;
-  background: var(--hz-fond); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon);
+  flex: 1 1 200px; min-width: 180px; max-width: 520px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; min-height: 38px;
+  background: var(--hz-surface-2); border: 1px solid transparent; border-radius: 999px;
   color: var(--hz-texte-secondaire);
 }
 .recherche:focus-within { outline: 2px solid var(--hz-focus); outline-offset: 1px; }
 .recherche .saisie, .recherche .saisie:hover {
   min-height: 34px; padding: 4px 0; border: 0; background: transparent; outline: none;
 }
-.barre .etat { margin-left: auto; white-space: nowrap; }
+#bouton-nouveau { flex: none; }
+.barre .etat { margin-left: auto; white-space: nowrap; background: transparent; color: var(--hz-texte-secondaire); padding: 0; }
+.barre .etat .forme { color: var(--hz-braise); }
 .recherche .saisie { flex: 1; min-width: 0; }
 .navigation {
   grid-area: nav; padding: 16px 12px; border-right: 1px solid var(--hz-bordure);
   display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
 }
-.navigation > .bouton-large { margin-bottom: 6px; }
 .nav-titre {
-  font-family: var(--hz-font-texte); font-size: 11px; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.08em; color: var(--hz-texte-secondaire); margin: 12px 10px 2px;
+  font-family: var(--hz-font-titre); font-size: 13px; font-weight: 500;
+  letter-spacing: 0; color: var(--hz-texte-secondaire); margin: 16px 10px 4px;
 }
 .nav-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .nav-lien {
@@ -293,7 +316,7 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .nav-lien .icone { color: var(--hz-texte-secondaire); }
 .nav-lien .nav-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-lien:hover { background: var(--hz-survol); }
-.nav-lien[aria-current="page"] { background: var(--hz-selection); font-weight: 600; }
+.nav-lien[aria-current="page"] { background: var(--hz-selection); font-weight: 500; }
 .nav-lien[aria-current="page"] .icone { color: var(--hz-selection-texte); }
 .nav-lien .compte { margin-left: auto; color: var(--hz-texte-secondaire); font-size: 12px; font-weight: 400; }
 
@@ -304,10 +327,10 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .vue-secrets { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
 .colonne-liste {
   border-right: 1px solid var(--hz-bordure); display: flex; flex-direction: column; min-height: 0;
-  background: var(--hz-surface-2);
+  background: var(--hz-surface);
 }
 .entete-liste { display: flex; align-items: baseline; gap: 8px; padding: 16px 18px 10px; }
-.entete-liste .titre-section { font-size: 17px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entete-liste .titre-section { font-size: 22px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .compte-liste { color: var(--hz-texte-secondaire); font-size: 13px; }
 .liste-secrets { list-style: none; margin: 0; padding: 0 8px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1px; }
 /* Focus is shown on the active item (aria-activedescendant), not around the whole list. */
@@ -317,12 +340,25 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
   padding: 7px 10px; min-height: 52px; border-radius: var(--hz-rayon); cursor: pointer;
 }
 .element:hover { background: var(--hz-survol); }
-/* The selected secret is tinted; the keyboard position is outlined: two different signs. */
+/* The selected secret is tinted; the keyboard position is outlined, only when the keyboard
+   drives the list (a click selects without drawing a second sign). */
 .element[aria-selected="true"] { background: var(--hz-selection); }
 .element[aria-selected="true"] .vignette { background: var(--hz-surface); color: var(--hz-selection-texte); }
-.element.actif { outline: 2px solid var(--hz-focus); outline-offset: -2px; }
+.liste-secrets:focus-visible .element.actif { outline: 2px solid var(--hz-focus); outline-offset: -2px; }
+
+/* Type chips above the list: narrow the place shown to one type. Neutral, not Braise. */
+.filtres { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 12px; }
+.filtre {
+  font: inherit; font-size: 12.5px; font-weight: 500; min-height: 28px; padding: 3px 10px;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border: 1.5px solid var(--hz-texte); border-radius: 999px; background: transparent; color: var(--hz-texte);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.filtre:hover { color: var(--hz-texte); background: var(--hz-survol); }
+.filtre[aria-pressed="true"] { background: var(--hz-principal); border-color: var(--hz-principal); color: var(--hz-principal-texte); }
+.filtre-compte { font-variant-numeric: tabular-nums; opacity: 0.7; }
 .element .vignette { grid-row: span 2; }
-.element-titre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.element-titre { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .element-sous { color: var(--hz-texte-secondaire); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 2; }
 .element-favori { color: var(--hz-lien); grid-row: span 2; display: grid; }
 .element-favori .icone { width: 14px; height: 14px; }
@@ -334,25 +370,42 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .fiche-identite { flex: 1 1 220px; min-width: 0; }
 .fiche-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .fiche-principales { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-.fiche-principales .bouton { min-height: 42px; padding: 8px 16px; gap: 8px; }
+.fiche-principales .bouton { min-height: 38px; padding: 7px 14px; gap: 8px; }
+/* Beside the main copy, the other actions of a record are grey pills: one strong button. */
+.fiche-principales .bouton-secondaire { background: var(--hz-surface-2); border-color: transparent; }
+.fiche-principales .bouton-secondaire:hover:not(:disabled) { background: var(--hz-selection); }
 .surtitre { font-size: 12px; color: var(--hz-texte-secondaire); }
-.titre-fiche { font-size: 22px; overflow-wrap: anywhere; }
+.titre-fiche { font-size: 30px; font-weight: 400; overflow-wrap: anywhere; }
 /* One card for all the fields of a secret, a line between two fields. */
-.champs-fiche {
-  margin: 0; display: flex; flex-direction: column;
-  background: var(--hz-surface-2); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon);
-}
+.champs-fiche { margin: 8px 0 0; display: flex; flex-direction: column; }
 .champs-fiche:empty { display: none; }
+/* A field: its label in a grey column on the left, the value, its actions on the right. No
+   card, no rules between fields: space separates them. */
 .champ-fiche {
-  display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  padding: 8px 10px 8px 16px; min-height: 52px;
+  position: relative; display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center;
+  gap: 4px 16px; padding: 8px 0; min-height: 48px;
 }
-.champ-fiche + .champ-fiche { border-top: 1px solid var(--hz-bordure); }
 .champ-fiche dt { font-size: 13px; color: var(--hz-texte-secondaire); }
-.champ-fiche .etat { font-size: 12px; padding: 2px 8px; }
 .champ-fiche dd { margin: 0; overflow-wrap: anywhere; }
+/* The state of a field is a quiet mark next to its value: shape and word, no pill. */
+.champ-fiche .etat { font-size: 12px; padding: 0; gap: 6px; background: transparent; }
+.champ-fiche .etat .forme { width: 7px; height: 7px; }
 .valeur-avec-etat { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .champ-fiche .actions-champ { display: flex; gap: 2px; justify-content: flex-end; }
+/* With a mouse, the actions of a field show on hover or focus, and stay while it is revealed
+   or just copied. Always shown on touch screens. */
+@media (hover: hover) and (pointer: fine) {
+  .champ-fiche .actions-champ { opacity: 0; transition: opacity 120ms ease; }
+  .champ-fiche:hover .actions-champ, .champ-fiche:focus-within .actions-champ,
+  .champ-fiche.descelle .actions-champ, .champ-fiche .actions-champ:has(.copie) { opacity: 1; }
+}
+/* Revealed: a line along the bottom of the row empties until the value is sealed again. */
+.scellement-reste {
+  position: absolute; left: 146px; right: 0; bottom: 0; height: 2px; border-radius: 1px;
+  background: var(--hz-ouvert); transform-origin: left; transform: scaleX(0); opacity: 0;
+  transition: opacity 150ms ease; pointer-events: none;
+}
+.champ-fiche.descelle .scellement-reste { opacity: 0.8; }
 
 /* Menu of the secondary actions of a record. */
 .menu { position: relative; }
@@ -362,7 +415,9 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
   position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 220px; padding: 4px;
   display: flex; flex-direction: column;
   background: var(--hz-surface); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon);
+  transform-origin: top right; transition: opacity 150ms var(--hz-ease-out), transform 150ms var(--hz-ease-out);
 }
+@starting-style { .menu[open] .menu-liste { opacity: 0; transform: scale(0.97) translateY(-2px); } }
 .menu-action {
   font: inherit; font-size: 14px; text-align: left; color: var(--hz-texte); background: transparent; border: 0;
   border-radius: var(--hz-rayon-petit); padding: 0 10px; min-height: 36px; cursor: pointer;
@@ -395,8 +450,8 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .totp-bientot .totp-minuteur { color: var(--hz-alerte); }
 @media (prefers-reduced-motion: reduce) { .totp-anneau-arc { transition: none; } }
 .etiquette {
-  display: inline-block; padding: 2px 8px; margin: 2px 6px 2px 0; border-radius: var(--hz-rayon-petit); font-size: 13px;
-  border: 1px solid var(--hz-bordure);
+  display: inline-block; padding: 2px 10px; margin: 2px 6px 2px 0; border-radius: 999px; font-size: 13px;
+  border: 1px solid transparent; background: var(--hz-surface-2);
 }
 /* Record of a connection: links to a key and to jump hosts. */
 .chaine { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -453,8 +508,10 @@ button.lien:hover { color: var(--hz-texte); }
 .jauge-cible { position: absolute; top: 0; left: 50%; width: 2px; height: 18px; background: var(--hz-texte); }
 .jauge-echelle { display: flex; justify-content: space-between; gap: 12px; margin: -6px 0 0; font-size: 12px; }
 .jauge-echelle strong { color: var(--hz-texte); }
-.tableau-robustesse { grid-template-columns: minmax(0, 1fr) auto; }
-.tableau-robustesse dd { text-align: right; font-weight: 600; white-space: nowrap; }
+/* The value column may shrink and its values wrap: a long draw (« 70 caractères, 24 tirages… »)
+   must not push the other values out of the card. */
+.tableau-robustesse { grid-template-columns: minmax(9em, 1fr) minmax(0, max-content); }
+.tableau-robustesse dd { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
 .tableau-robustesse dd.mono { font-weight: 400; font-size: 13px; }
 .pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
 .pastille {
@@ -462,7 +519,7 @@ button.lien:hover { color: var(--hz-texte); }
   background: var(--hz-surface); color: var(--hz-texte); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .pastille:hover { border-color: var(--hz-texte-secondaire); }
-.pastille[aria-pressed="true"] { border-color: var(--hz-texte); box-shadow: inset 0 0 0 1px var(--hz-texte); background: var(--hz-ouvert-fond); font-weight: 600; }
+.pastille[aria-pressed="true"] { border-color: var(--hz-texte); box-shadow: inset 0 0 0 1px var(--hz-texte); background: var(--hz-selection); font-weight: 500; }
 .panneau-mode { display: flex; flex-direction: column; gap: 16px; }
 .saisie-nombre { width: 76px; text-align: center; font-family: var(--hz-font-mono); }
 .familles { display: flex; flex-direction: column; }
@@ -486,11 +543,24 @@ button.lien:hover { color: var(--hz-texte); }
 
 /* Dialogs. */
 .dialogue {
-  border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon); padding: 0;
+  border: 1px solid var(--hz-bordure); border-radius: 20px; padding: 0;
   background: var(--hz-surface); color: var(--hz-texte); width: min(600px, calc(100% - 32px));
 }
 .dialogue-etroit { width: min(460px, calc(100% - 32px)); }
 .dialogue::backdrop { background: rgba(27, 32, 35, 0.55); }
+/* Dialogs come in from slightly smaller, centred (not anchored to a trigger), and leave
+   faster than they come. The palette is opened from the keyboard all day: no motion. */
+.dialogue, .dialogue::backdrop {
+  transition: opacity 200ms var(--hz-ease-out), transform 200ms var(--hz-ease-out),
+    overlay 200ms allow-discrete, display 200ms allow-discrete;
+}
+.dialogue:not([open]) { opacity: 0; transform: scale(0.96); transition-duration: 150ms; }
+.dialogue:not([open])::backdrop { opacity: 0; transition-duration: 150ms; }
+@starting-style {
+  .dialogue[open] { opacity: 0; transform: scale(0.96); }
+  .dialogue[open]::backdrop { opacity: 0; }
+}
+.palette, .palette::backdrop { transition: none; }
 .dialogue form { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
 
 /* Server mode. */
@@ -572,18 +642,26 @@ button.lien:hover { color: var(--hz-texte); }
 .annonce {
   background: var(--hz-fonte); color: var(--hz-givre); padding: 10px 16px; border-radius: var(--hz-rayon-petit);
   font-size: 14px; border: 1px solid var(--hz-acier);
+  transition: opacity 300ms var(--hz-ease-out), transform 300ms var(--hz-ease-out);
 }
+@starting-style { .annonce { opacity: 0; transform: translateY(8px); } }
+.annonce.sortie { opacity: 0; transform: translateY(4px); transition-duration: 150ms; }
 
 @media (max-width: 980px) {
   .coffre { grid-template-columns: 200px minmax(0, 1fr); }
   .barre .marque { width: auto; }
   .barre .logotype { display: none; }
-  .champ-fiche { grid-template-columns: minmax(0, 1fr); }
-  .champ-fiche .actions-champ { justify-content: flex-start; }
   .grille-ajout { grid-template-columns: minmax(0, 1fr); }
 }
+/* Reduced motion: nothing moves or scales; fades and colour changes stay, they help to
+   follow what changed. */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  .bouton:active:not(:disabled) { transform: none; }
+  .dialogue, .dialogue:not([open]), .menu-liste, .annonce, .annonce.sortie { transform: none; }
+  @starting-style {
+    .dialogue[open], .menu[open] .menu-liste, .annonce { transform: none; }
+  }
+  .scellement-reste { display: none; }
 }
 
 /* Governance: invitation link, approvals, quarantine (ADR 0044 to 0046). */

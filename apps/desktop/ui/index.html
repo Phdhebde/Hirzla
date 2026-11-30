@@ -35,6 +35,7 @@
     <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
     <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
     <symbol id="i-copier" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V4h11"/></symbol>
+    <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
     <symbol id="i-oeil-barre" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM4 4l16 16"/></symbol>
     <symbol id="i-verrou" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
@@ -152,6 +153,7 @@
                spellcheck="false" maxlength="256">
         <button id="bouton-palette" class="touche" type="button" title="Aller à un secret ou à une action (Ctrl+K)">Ctrl K</button>
       </div>
+      <button id="bouton-nouveau" class="bouton bouton-principal" type="button" title="Nouveau secret (Ctrl+N)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Nouveau secret</button>
       <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span id="etat-coffre-texte">Coffre ouvert</span></p>
       <button id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
               title="Voir l'état de la connexion au serveur"></button>
@@ -171,19 +173,11 @@
     </div>
 
     <nav class="navigation" aria-label="Sections">
-      <button id="bouton-nouveau" class="bouton bouton-principal bouton-large" type="button" title="Nouveau secret (Ctrl+N)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Nouveau secret</button>
       <h2 class="nav-titre">Coffre</h2>
       <ul class="nav-liste">
         <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="tous" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span class="nav-nom">Tous les secrets</span><span class="compte" id="compte-tous" aria-hidden="true"></span></button></li>
         <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="favoris"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span class="nav-nom">Favoris</span><span class="compte" id="compte-favoris" aria-hidden="true"></span></button></li>
         <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="corbeille"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span class="nav-nom">Corbeille</span></button></li>
-      </ul>
-      <h2 class="nav-titre" id="titre-types">Types</h2>
-      <ul class="nav-liste" aria-labelledby="titre-types">
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="type:password"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-identifiant"/></svg><span class="nav-nom">Mots de passe</span><span class="compte" id="compte-password" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="type:ssh_key"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cle"/></svg><span class="nav-nom">Clés SSH</span><span class="compte" id="compte-ssh_key" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="type:connexion"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg><span class="nav-nom">Connexions</span><span class="compte" id="compte-connexion" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="type:note"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-note"/></svg><span class="nav-nom">Notes</span><span class="compte" id="compte-note" aria-hidden="true"></span></button></li>
       </ul>
       <h2 class="nav-titre" id="titre-casiers">Casiers</h2>
       <ul id="liste-casiers" class="nav-liste" aria-labelledby="titre-casiers"></ul>
@@ -202,6 +196,13 @@
         <div class="entete-liste">
           <h1 id="liste-titre" class="titre-section" tabindex="-1">Tous les secrets</h1>
           <span id="liste-compte" class="compte-liste"></span>
+        </div>
+        <div id="filtres-types" class="filtres" role="group" aria-label="Type de secret">
+          <button class="filtre" type="button" data-type="" aria-pressed="true">Tout <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="password">Mots de passe <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="ssh_key">Clés SSH <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="connexion">Connexions <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="note">Notes <span class="filtre-compte"></span></button>
         </div>
         <div id="liste-casier-partage" class="entete-casier" hidden>
           <p id="liste-casier-role" class="texte-secondaire"></p>
