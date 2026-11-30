@@ -3,7 +3,7 @@
 Ce document fixe comment l'agent gateway de Hornn utilise un secret de Hirzla **sans que
 l'utilisateur le voie** : le membre machine, l'autorisation de session signée par Hornn, le rôle
 `BlindUser`, l'agent de rotation et le SDK Go. Il liste les hypothèses faites sur Hornn, dont le
-code n'était pas disponible (étape 13 de `PROMPTS.md`), et ce que Hornn doit changer.
+code n'était pas disponible (étape 13 de `docs/PROMPTS.md`), et ce que Hornn doit changer.
 
 Code : `crates/hirzla-crypto` (domaine de signature), `crates/hirzla-access` (module `hornn`),
 `crates/hirzla-core` (module `agent`), `sdk/go`. Décisions : ADR 0030 (transport SSH de la

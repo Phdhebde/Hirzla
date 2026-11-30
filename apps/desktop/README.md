@@ -1,7 +1,7 @@
 # Application de poste
 
 Application Tauri 2 pour Windows, Linux et macOS, modes Self et Serveur (étape 7 de
-`PROMPTS.md`).
+`docs/PROMPTS.md`).
 Décisions : ADR 0024 (coquille et interface), ADR 0025 (import KeePass), ADR 0033
 (verrouillage à la mise en veille et au verrouillage de session), ADR 0034 (kit de
 recouvrement), ADR 0041 (écrans du mode Serveur). Livraison : `docs/livraison.md`.

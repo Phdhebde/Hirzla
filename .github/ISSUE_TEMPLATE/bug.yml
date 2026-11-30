@@ -1,0 +1,68 @@
+name: Signaler un bogue / Bug report
+description: Un comportement inattendu de l'application, de la ligne de commande, de l'extension ou du serveur.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème. Une **faille de sécurité** ne se
+        signale pas ici : utilisez le [signalement privé](https://github.com/Phdhebde/Hirzla/security/advisories/new).
+
+        **Ne collez jamais** de mot de passe, de secret, de clé, de kit de recouvrement ni de
+        fichier `.hirzla` dans ce ticket.
+  - type: input
+    id: version
+    attributes:
+      label: Version de Hirzla
+      description: "`hirzla --version` ou Réglages › À propos."
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: composant
+    attributes:
+      label: Composant
+      options:
+        - Application de poste
+        - Ligne de commande (hirzla)
+        - Extension navigateur
+        - Serveur (hirzlad)
+        - Installation ou mise à jour
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: systeme
+    attributes:
+      label: Système
+      placeholder: "Windows 11 23H2, macOS 15, Ubuntu 24.04, Firefox 133…"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Self (poste seul)
+        - Serveur
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir le coffre
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu et résultat obtenu
+    validations:
+      required: true
+  - type: textarea
+    id: journaux
+    attributes:
+      label: Message d'erreur ou journal
+      description: Relisez-le avant de le coller et retirez tout ce qui vous semble sensible.
+      render: text

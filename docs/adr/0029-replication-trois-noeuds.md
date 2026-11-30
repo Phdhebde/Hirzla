@@ -6,7 +6,7 @@
 ## Contexte
 
 `architecture.md` promet : trois nœuds `hirzlad` tolèrent une panne, cinq en tolèrent deux, un
-nœud seul est supporté. `PROMPTS.md` (étape 11, point 5) demande l'approche avant toute
+nœud seul est supporté. `docs/PROMPTS.md` (étape 11, point 5) demande l'approche avant toute
 implémentation.
 
 Ce que la réplication doit préserver :
