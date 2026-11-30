@@ -37,6 +37,7 @@ export class Palette {
     this.list = byId("palette-liste");
     /** @type {{ entry?: Entry, action?: PaletteAction, vault?: { id: string, alias: string } }[]} */
     this.rows = [];
+    this.query = "";
     this.active = 0;
     this.timer = 0;
     this.serial = 0;
@@ -104,6 +105,7 @@ export class Palette {
     const actions = this.hooks.actions().filter((a) => !needle || a.label.toLocaleLowerCase("fr").includes(needle));
     // Without a query, favourites come first; actions always follow the secrets.
     if (!query) entries.sort((a, b) => Number(b.favorite) - Number(a.favorite));
+    this.query = query;
     this.rows = [
       ...entries.slice(0, MAX_ROWS).map((entry) => ({ entry })),
       ...elsewhere.flatMap((m) => m.entries.map((entry) => ({ entry, vault: { id: m.vault, alias: m.alias } }))),
@@ -118,45 +120,69 @@ export class Palette {
     this.list.hidden = this.rows.length === 0;
     // With several vaults, every secret carries the name of its vault.
     const here = this.hooks.vaultName();
-    this.list.replaceChildren(
-      ...this.rows.map((row, i) => {
-        const e = row.entry;
-        const a = row.action;
-        const where = row.vault?.alias ?? here;
-        const li = h(
-          "li",
-          { id: `palette-${i}`, class: "palette-ligne", role: "option", "aria-selected": i === this.active ? "true" : "false" },
-          e
-            ? [
-                h("span", { class: "vignette", "aria-hidden": "true" }, [icon(this.hooks.iconOf(e.kind))]),
-                h("span", { class: "palette-texte" }, [
-                  h("span", { class: "element-titre", text: e.title }),
-                  h("span", { class: "element-sous", text: e.username || e.hosts[0] || "" }),
-                ]),
-                where !== null ? h("span", { class: "etiquette palette-coffre", text: where }) : null,
-              ]
-            : [
-                h("span", { class: "vignette vignette-action", "aria-hidden": "true" }, [icon(a?.icon ?? "secret")]),
-                h("span", { class: "palette-texte" }, [h("span", { class: "element-titre", text: a?.label ?? "" })]),
-                a?.keys ? h("span", { class: "touche", "aria-hidden": "true", text: a.keys }) : null,
-              ],
-        );
-        li.addEventListener("click", () => {
-          this.active = i;
-          this.run(false);
-        });
-        return li;
-      }),
-    );
+    // Rows come in groups, each under a small title: favourites (nothing typed), secrets,
+    // each other vault, actions. Titles are not options: the arrows skip them.
+    /** @param {{ entry?: Entry, action?: PaletteAction, vault?: { id: string, alias: string } }} row */
+    const groupOf = (row) =>
+      row.action ? "Actions"
+        : row.vault ? `Coffre « ${row.vault.alias} »`
+          : !this.query && row.entry?.favorite ? "Favoris" : "Secrets";
+    /** @type {HTMLElement[]} */
+    const items = [];
+    let last = "";
+    for (const [i, row] of this.rows.entries()) {
+      const group = groupOf(row);
+      if (group !== last) {
+        items.push(h("li", { class: "palette-groupe", role: "presentation", text: group }));
+        last = group;
+      }
+      items.push(this.renderRow(row, i, here));
+    }
+    this.list.replaceChildren(...items);
     if (this.rows.length > 0) this.input.setAttribute("aria-activedescendant", `palette-${this.active}`);
     else this.input.removeAttribute("aria-activedescendant");
+  }
+
+  /**
+   * @param {{ entry?: Entry, action?: PaletteAction, vault?: { id: string, alias: string } }} row
+   * @param {number} i
+   * @param {string | null} here
+   * @returns {HTMLElement}
+   */
+  renderRow(row, i, here) {
+    const e = row.entry;
+    const a = row.action;
+    const where = row.vault?.alias ?? here;
+    const li = h(
+      "li",
+      { id: `palette-${i}`, class: "palette-ligne", role: "option", "aria-selected": i === this.active ? "true" : "false" },
+      e
+        ? [
+            h("span", { class: "vignette", "aria-hidden": "true" }, [icon(this.hooks.iconOf(e.kind))]),
+            h("span", { class: "palette-texte" }, [
+              h("span", { class: "element-titre", text: e.title }),
+              h("span", { class: "element-sous", text: e.username || e.hosts[0] || "" }),
+            ]),
+            where !== null ? h("span", { class: "etiquette palette-coffre", text: where }) : null,
+          ]
+        : [
+            h("span", { class: "vignette vignette-action", "aria-hidden": "true" }, [icon(a?.icon ?? "secret")]),
+            h("span", { class: "palette-texte" }, [h("span", { class: "element-titre", text: a?.label ?? "" })]),
+            a?.keys ? h("span", { class: "touche", "aria-hidden": "true", text: a.keys }) : null,
+          ],
+    );
+    li.addEventListener("click", () => {
+      this.active = i;
+      this.run(false);
+    });
+    return li;
   }
 
   /** @param {number} i */
   move(i) {
     if (this.rows.length === 0) return;
     this.active = Math.max(0, Math.min(i, this.rows.length - 1));
-    for (const [n, li] of [...this.list.children].entries()) {
+    for (const [n, li] of [...this.list.querySelectorAll("[role=option]")].entries()) {
       li.setAttribute("aria-selected", n === this.active ? "true" : "false");
     }
     this.input.setAttribute("aria-activedescendant", `palette-${this.active}`);
