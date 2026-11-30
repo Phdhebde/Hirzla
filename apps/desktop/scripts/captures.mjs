@@ -87,9 +87,28 @@ async function shot(p, name, theme) {
 
 for (const theme of only && only !== "self" ? [] : ["clair", "sombre"]) {
   // First launch.
+  // Onboarding: welcome, master password, recovery kit, first secrets, then the home view.
   let p = await page(theme, "absent");
-  await p.waitForSelector("#ecran-creation:not([hidden])");
-  await shot(p, "01-creation-du-coffre", theme);
+  await p.waitForSelector("#ecran-creation:not([hidden]) [data-etape='bienvenue']:not([hidden])");
+  await shot(p, "01-bienvenue", theme);
+  await p.click("#parcours-commencer");
+  await p.waitForSelector("[data-etape='mot-de-passe']:not([hidden])");
+  await p.keyboard.type("cheval agrafe batterie");
+  await shot(p, "01b-creation-du-coffre", theme);
+  await p.fill("#creation-confirmation", "cheval agrafe batterie");
+  await p.click("#form-creation button[type=submit]");
+  await p.waitForSelector("[data-etape='recouvrement']:not([hidden])");
+  await shot(p, "01c-parcours-recouvrement", theme);
+  await p.click("#parcours-kit");
+  await p.waitForSelector("#parcours-kit-suite:not([hidden])");
+  await shot(p, "01d-parcours-kit-cree", theme);
+  await p.click("#parcours-kit-suite");
+  await p.waitForSelector("[data-etape='pret']:not([hidden])");
+  await shot(p, "01e-parcours-pret", theme);
+  await p.click("#parcours-ouvrir");
+  await p.waitForSelector("#vue-accueil:not([hidden])");
+  await p.waitForFunction(() => document.getElementById("accueil-resume")?.textContent !== "");
+  await shot(p, "01f-accueil-nouveau-coffre", theme);
   await p.close();
 
   // Unlock, with a refused password.
@@ -104,7 +123,10 @@ for (const theme of only && only !== "self" ? [] : ["clair", "sombre"]) {
   await p.keyboard.type("démonstration");
   await p.keyboard.press("Enter");
   await p.waitForSelector("#ecran-coffre:not([hidden])");
-  await p.waitForSelector("#liste-secrets li");
+  // The vault opens on its home view.
+  await p.waitForSelector("#vue-accueil:not([hidden]) #accueil-favoris li");
+  await shot(p, "02b-accueil", theme);
+  await p.waitForSelector("#liste-secrets li", { state: "attached" });
   // From the search field, arrow down into the list, then select.
   await p.keyboard.press("ArrowDown");
   await p.keyboard.press("ArrowDown");
@@ -625,7 +647,8 @@ for (const theme of only && only !== "coffres" ? [] : ["clair", "sombre"]) {
   ];
   const p = await page(theme, "unlocked", undefined, vaults);
   await p.waitForSelector("#coffres:not([hidden]) [data-coffre]");
-  await p.waitForSelector("#liste-secrets li");
+  await p.waitForSelector("#vue-accueil:not([hidden])");
+  await p.waitForSelector("#liste-secrets li", { state: "attached" });
   if ((await p.$$("#coffres [data-coffre]")).length !== 3) errors.push(`${theme} : la barre ne montre pas les trois coffres`);
   if ((await p.getAttribute("#coffres [aria-current='true']", "title")) !== "Coffre « Personnel » : ouvert") {
     errors.push(`${theme} : le coffre affiché n'est pas marqué dans la barre`);

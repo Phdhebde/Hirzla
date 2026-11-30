@@ -41,6 +41,8 @@
     <symbol id="i-verrou" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
     <symbol id="i-recherche" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+    <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
     <symbol id="i-historique" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4l3 2"/></symbol>
     <symbol id="i-membres" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></symbol>
@@ -70,35 +72,99 @@
     </div>
   </main>
 
-  <!-- First launch: create the vault. -->
+  <!-- First launch (onboarding): welcome, master password, recovery kit, then the first
+       secrets. Each step is a section; app.js shows one at a time. -->
   <main id="ecran-creation" class="ecran ecran-centre" data-ecran="creation" hidden>
-    <form id="form-creation" class="carte carte-etroite" novalidate>
-      <div class="marque marque-grande">
-        <span class="symbole" aria-hidden="true"></span>
-        <span class="logotype">HIRZLA</span>
-      </div>
-      <h1 class="titre-ecran" tabindex="-1">Créer votre coffre</h1>
-      <p class="texte-secondaire">Le coffre est chiffré sur ce poste par une suite hybride, classique et
-        post-quantique. Choisissez un mot de passe maître : lui seul l'ouvre, et il ne peut pas être récupéré.</p>
-      <label class="champ">
-        <span class="champ-libelle">Mot de passe maître</span>
-        <input id="creation-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
-               spellcheck="false" required minlength="12" maxlength="1024" aria-describedby="creation-aide">
-      </label>
-      <label class="champ">
-        <span class="champ-libelle">Confirmation</span>
-        <input id="creation-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
-               spellcheck="false" required minlength="12" maxlength="1024">
-      </label>
-      <p id="creation-aide" class="aide">Au moins 12 caractères. Une phrase de plusieurs mots est plus facile à retenir
-        et plus difficile à deviner.</p>
-      <div id="creation-erreur" class="alerte" role="alert" hidden>
-        <span class="forme forme-triangle" aria-hidden="true"></span>
-        <p></p>
-      </div>
-      <button class="bouton bouton-principal bouton-large" type="submit">Créer le coffre</button>
-      <p class="aide">La création calibre le chiffrement sur ce poste : comptez quelques secondes.</p>
-    </form>
+    <div class="parcours">
+      <ol class="parcours-etapes" aria-label="Étapes de la création">
+        <li data-pour="bienvenue">Bienvenue</li>
+        <li data-pour="mot-de-passe">Mot de passe</li>
+        <li data-pour="recouvrement">Recouvrement</li>
+        <li data-pour="pret">Premiers secrets</li>
+      </ol>
+
+      <section class="etape" data-etape="bienvenue" aria-labelledby="bienvenue-titre">
+        <span class="symbole symbole-accueil" aria-hidden="true"></span>
+        <h1 id="bienvenue-titre" class="titre-etape" tabindex="-1">Bienvenue dans Hirzla</h1>
+        <p class="texte-secondaire">Un coffre-fort pour vos mots de passe, clés SSH et codes à usage unique. Il vit
+          sur ce poste, et vous seul l'ouvrez.</p>
+        <ul class="atouts">
+          <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-casier"/></svg></span>
+            <span><strong>Chiffré sur ce poste</strong>
+            <span class="texte-secondaire">Une suite hybride, classique et post-quantique, scelle chaque secret.</span></span></li>
+          <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-verrou"/></svg></span>
+            <span><strong>Une seule clé : votre mot de passe maître</strong>
+            <span class="texte-secondaire">Personne ne peut le réinitialiser, pas même l'éditeur.</span></span></li>
+          <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-serveur"/></svg></span>
+            <span><strong>Rien ne quitte ce poste</strong>
+            <span class="texte-secondaire">Sans serveur configuré, aucun envoi réseau.</span></span></li>
+        </ul>
+        <button id="parcours-commencer" class="bouton bouton-principal bouton-large" type="button">Créer mon coffre</button>
+      </section>
+
+      <form id="form-creation" class="etape" data-etape="mot-de-passe" aria-labelledby="creation-titre" novalidate hidden>
+        <button class="lien parcours-retour" type="button" data-vers="bienvenue">Retour</button>
+        <h1 id="creation-titre" class="titre-etape" tabindex="-1">Choisissez votre mot de passe maître</h1>
+        <p class="texte-secondaire">C'est le seul mot de passe à retenir. Il ne peut pas être récupéré : sans lui, seul
+          un kit de recouvrement rouvre le coffre.</p>
+        <label class="champ">
+          <span class="champ-libelle">Mot de passe maître</span>
+          <input id="creation-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
+                 spellcheck="false" required minlength="12" maxlength="1024" aria-describedby="creation-criteres creation-aide">
+        </label>
+        <label class="champ">
+          <span class="champ-libelle">Confirmation</span>
+          <input id="creation-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
+                 spellcheck="false" required minlength="12" maxlength="1024">
+        </label>
+        <ul id="creation-criteres" class="criteres">
+          <li data-critere="longueur">Au moins 12 caractères</li>
+          <li data-critere="identiques">Les deux saisies sont identiques</li>
+        </ul>
+        <p id="creation-aide" class="aide">Une phrase de plusieurs mots est plus facile à retenir et plus difficile à
+          deviner.</p>
+        <div id="creation-erreur" class="alerte" role="alert" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p></p>
+        </div>
+        <button class="bouton bouton-principal bouton-large" type="submit">Créer le coffre</button>
+        <p class="aide">La création calibre le chiffrement sur ce poste : comptez quelques secondes.</p>
+      </form>
+
+      <section class="etape" data-etape="recouvrement" aria-labelledby="parcours-kit-titre" hidden>
+        <p class="etat etat-ouvert"><span class="forme forme-rond" aria-hidden="true"></span>Coffre créé. Il est ouvert.</p>
+        <h1 id="parcours-kit-titre" class="titre-etape" tabindex="-1">Prévoyez l'oubli du mot de passe maître</h1>
+        <p class="texte-secondaire">Le kit de recouvrement partage une clé de secours en 3 parts ; 2 d'entre elles
+          rouvrent le coffre. Remettez chaque part à une personne de confiance différente : une part seule ne révèle
+          rien.</p>
+        <div id="parcours-kit-erreur" class="alerte" role="alert" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p></p>
+        </div>
+        <div id="parcours-kit-resultat" class="encadre" role="status" hidden></div>
+        <button id="parcours-kit" class="bouton bouton-principal bouton-large" type="button">Créer le kit de recouvrement…</button>
+        <button id="parcours-kit-suite" class="bouton bouton-principal bouton-large" type="button" hidden>Continuer</button>
+        <button id="parcours-kit-passer" class="lien parcours-passer" type="button">Plus tard, depuis les réglages</button>
+      </section>
+
+      <section class="etape" data-etape="pret" aria-labelledby="parcours-pret-titre" hidden>
+        <h1 id="parcours-pret-titre" class="titre-etape" tabindex="-1">Votre coffre est prêt</h1>
+        <p class="texte-secondaire">Ajoutez vos premiers secrets, ou reprenez ceux d'un autre gestionnaire.</p>
+        <div class="choix">
+          <button id="parcours-importer" class="choix-carte" type="button">
+            <span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-fichier"/></svg></span>
+            <span><strong>Importer</strong>
+            <span class="texte-secondaire">Bitwarden, Chrome, Firefox, KeePass…</span></span>
+          </button>
+          <button id="parcours-ajouter" class="choix-carte" type="button">
+            <span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-plus"/></svg></span>
+            <span><strong>Créer un premier secret</strong>
+            <span class="texte-secondaire">Un mot de passe, une clé SSH, une note.</span></span>
+          </button>
+        </div>
+        <button id="parcours-ouvrir" class="bouton bouton-secondaire bouton-large" type="button">Ouvrir mon coffre</button>
+      </section>
+    </div>
   </main>
 
   <!-- Unlock. -->
@@ -175,7 +241,8 @@
     <nav class="navigation" aria-label="Sections">
       <h2 class="nav-titre">Coffre</h2>
       <ul class="nav-liste">
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="tous" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span class="nav-nom">Tous les secrets</span><span class="compte" id="compte-tous" aria-hidden="true"></span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="accueil" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-accueil"/></svg><span class="nav-nom">Accueil</span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="tous"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span class="nav-nom">Tous les secrets</span><span class="compte" id="compte-tous" aria-hidden="true"></span></button></li>
         <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="favoris"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span class="nav-nom">Favoris</span><span class="compte" id="compte-favoris" aria-hidden="true"></span></button></li>
         <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="corbeille"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span class="nav-nom">Corbeille</span></button></li>
       </ul>
@@ -190,8 +257,51 @@
       </ul>
     </nav>
 
+    <!-- Home: where the vault opens. Getting started (until done or hidden), favourites,
+         lockers. Built by home.js from the listing; nothing secret is shown here. -->
+    <main id="vue-accueil" class="vue vue-page vue-large accueil" data-vue="accueil">
+      <header class="accueil-entete">
+        <h1 id="accueil-titre" class="titre-accueil" tabindex="-1">Bonjour</h1>
+        <p id="accueil-resume" class="texte-secondaire"></p>
+      </header>
+
+      <section id="accueil-demarrer" class="accueil-bloc" aria-labelledby="accueil-demarrer-titre" hidden>
+        <div class="accueil-bloc-entete">
+          <h2 id="accueil-demarrer-titre" class="titre-bloc">Bien démarrer</h2>
+          <span id="accueil-progression" class="texte-secondaire"></span>
+          <button id="accueil-masquer" class="lien accueil-masquer" type="button">Masquer</button>
+        </div>
+        <ul id="accueil-etapes" class="cartes-demarrer"></ul>
+      </section>
+
+      <section id="accueil-vide" class="accueil-vide" aria-labelledby="accueil-vide-titre" hidden>
+        <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-secret"/></svg></span>
+        <h2 id="accueil-vide-titre" class="titre-bloc">Votre coffre est vide</h2>
+        <p class="texte-secondaire">Créez un premier secret, ou importez ceux d'un autre gestionnaire.</p>
+        <div class="ligne-actions">
+          <button id="accueil-vide-creer" class="bouton bouton-principal" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Nouveau secret</button>
+          <button id="accueil-vide-importer" class="bouton bouton-secondaire" type="button">Importer…</button>
+        </div>
+      </section>
+
+      <section id="accueil-favoris-bloc" class="accueil-bloc" aria-labelledby="accueil-favoris-titre" hidden>
+        <div class="accueil-bloc-entete">
+          <h2 id="accueil-favoris-titre" class="titre-bloc">Favoris</h2>
+          <button id="accueil-favoris-tout" class="lien" type="button">Tout voir</button>
+        </div>
+        <ul id="accueil-favoris" class="cartes-secrets"></ul>
+      </section>
+
+      <section id="accueil-casiers-bloc" class="accueil-bloc" aria-labelledby="accueil-casiers-titre" hidden>
+        <div class="accueil-bloc-entete">
+          <h2 id="accueil-casiers-titre" class="titre-bloc">Casiers</h2>
+        </div>
+        <ul id="accueil-casiers" class="cartes-casiers"></ul>
+      </section>
+    </main>
+
     <!-- Secrets: list and record. -->
-    <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets">
+    <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets" hidden>
       <section class="colonne-liste" aria-labelledby="liste-titre">
         <div class="entete-liste">
           <h1 id="liste-titre" class="titre-section" tabindex="-1">Tous les secrets</h1>

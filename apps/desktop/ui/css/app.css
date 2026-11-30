@@ -142,29 +142,126 @@ p { margin: 0; }
   background: var(--hz-fond);
 }
 
-/* Screens before the vault is open: the brand on Fonte on the left (reference version of the
-   logo), the form on the right. The panel goes away in a narrow window. */
+/* Screens before the vault is open: one centred column on the plain background, the symbol
+   above the title (no brand panel: the screen is the form). */
 .ecran-centre {
-  min-height: 100%; display: grid; grid-template-columns: minmax(260px, 36%) minmax(0, 1fr);
-  align-items: center; justify-items: center; background: var(--hz-surface);
+  min-height: 100%; display: grid; place-items: center; padding: 48px 24px; background: var(--hz-fond);
 }
-.ecran-centre::before {
-  content: ""; align-self: stretch; justify-self: stretch;
-  background: var(--hz-fonte) url("../img/hirzla-symbole-fond-sombre.svg") center / min(180px, 50%) no-repeat;
-}
-.ecran-centre > .carte { border: 0; background: transparent; margin: 32px; }
-.ecran-centre .marque-grande { justify-content: flex-start; }
-.ecran-centre .marque-grande .symbole { width: 32px; height: 32px; }
-.ecran-centre .marque-grande .logotype { font-size: 18px; }
-.ecran-centre .titre-ecran { text-align: left; font-size: 28px; }
-.ecran-centre .carte-etroite > .texte-secondaire, .ecran-centre .carte-etroite > .etat { align-self: flex-start; text-align: left; }
+.ecran-centre > .carte { border: 0; background: transparent; padding: 0; width: min(420px, 100%); }
+.ecran-centre .marque-grande { flex-direction: column; gap: 14px; margin-bottom: 4px; }
+.ecran-centre .marque-grande .symbole { width: 48px; height: 48px; }
+.ecran-centre .marque-grande .logotype { display: none; }
+.ecran-centre .titre-ecran { font-size: 28px; }
+.ecran-centre .carte-etroite > .etat { align-self: center; }
 .ecran-centre .saisie { min-height: 46px; }
 .ecran-centre .bouton-icone { width: 46px; min-height: 46px; }
 .ecran-centre .bouton-large { min-height: 46px; font-size: 15px; }
-@media (max-width: 760px) {
-  .ecran-centre { grid-template-columns: minmax(0, 1fr); }
-  .ecran-centre::before { display: none; }
+
+/* Onboarding: steps in a line above, one step shown. */
+.parcours { width: min(460px, 100%); display: flex; flex-direction: column; gap: 32px; }
+.parcours-etapes {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  font-size: 12px; color: var(--hz-texte-secondaire);
 }
+.parcours-etapes li { display: flex; flex-direction: column; gap: 8px; }
+.parcours-etapes li::before {
+  content: ""; height: 3px; border-radius: 2px; background: var(--hz-bordure);
+  transition: background-color 200ms ease;
+}
+.parcours-etapes li.faite::before, .parcours-etapes li[aria-current="step"]::before { background: var(--hz-texte); }
+.parcours-etapes li[aria-current="step"] { color: var(--hz-texte); font-weight: 500; }
+.etape { display: flex; flex-direction: column; gap: 16px; }
+/* A step comes in from slightly below; nothing moves when motion is reduced. */
+.etape:not([hidden]) { transition: opacity 250ms var(--hz-ease-out), transform 250ms var(--hz-ease-out); }
+@starting-style { .etape:not([hidden]) { opacity: 0; transform: translateY(6px); } }
+.titre-etape { font-size: 30px; line-height: 1.15; }
+.symbole-accueil { width: 56px; height: 56px; }
+.etape .parcours-retour, .etape .parcours-passer { color: var(--hz-texte-secondaire); text-decoration: none; }
+.etape .parcours-retour { align-self: flex-start; padding: 0; }
+.etape .parcours-passer { align-self: center; }
+.etape .parcours-retour:hover, .etape .parcours-passer:hover { color: var(--hz-texte); }
+.etape > .etat { align-self: flex-start; background: transparent; padding: 0; }
+/* Headings focused by the script (for screen readers) draw no ring. */
+.titre-etape:focus, .titre-accueil:focus { outline: none; }
+.atouts { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.atouts li { display: flex; gap: 14px; align-items: flex-start; }
+.atouts li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.atouts strong { font-weight: 500; }
+.atouts .vignette { color: var(--hz-texte); }
+/* Criteria of the master password: a disc that fills when met. */
+.criteres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--hz-texte-secondaire); }
+.criteres li { display: flex; align-items: center; gap: 8px; transition: color 150ms ease; }
+.criteres li::before {
+  content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; flex: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.criteres li.rempli { color: var(--hz-scelle); }
+.criteres li.rempli::before { background: currentColor; }
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choix-carte {
+  font: inherit; color: var(--hz-texte); text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 14px; padding: 18px; min-height: 150px;
+  border: 1.5px solid transparent; border-radius: var(--hz-rayon); background: var(--hz-surface-2);
+  transition: border-color 150ms ease, transform 160ms var(--hz-ease-out);
+}
+.choix-carte:hover { border-color: var(--hz-texte); }
+.choix-carte:active { transform: scale(0.98); }
+.choix-carte > span:last-child { display: flex; flex-direction: column; gap: 4px; }
+.choix-carte strong { font-weight: 500; font-size: 15px; }
+.choix-carte .vignette { background: var(--hz-fond); color: var(--hz-texte); }
+@media (max-width: 520px) { .choix { grid-template-columns: 1fr; } }
+
+/* Home view: a greeting, then blocks of cards on the plain background. */
+.accueil { gap: 40px; padding-top: 40px; }
+.accueil-entete { display: flex; flex-direction: column; gap: 6px; }
+.titre-accueil { font-size: 40px; font-weight: 400; letter-spacing: -0.03em; }
+.accueil-bloc { display: flex; flex-direction: column; gap: 16px; }
+.accueil-bloc-entete { display: flex; align-items: baseline; gap: 12px; }
+.titre-bloc { font-size: 20px; }
+.accueil-bloc-entete .lien { margin-left: auto; padding: 0; color: var(--hz-texte-secondaire); text-decoration: none; }
+.accueil-bloc-entete .lien:hover { color: var(--hz-texte); }
+.cartes-demarrer, .cartes-secrets, .cartes-casiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cartes-demarrer { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.carte-demarrer {
+  display: flex; flex-direction: column; gap: 8px; padding: 18px; min-height: 190px;
+  border-radius: var(--hz-rayon); background: var(--hz-surface-2);
+}
+.carte-demarrer .vignette { background: var(--hz-fond); color: var(--hz-texte); margin-bottom: 6px; }
+.carte-demarrer-titre { font-weight: 500; font-size: 15px; }
+.carte-demarrer .carte-demarrer-action {
+  margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  color: var(--hz-texte); text-decoration: none; font-weight: 500; font-size: 14px; padding: 4px 0;
+}
+.carte-demarrer-action .icone { width: 15px; height: 15px; transition: transform 160ms var(--hz-ease-out); }
+.carte-demarrer-action:hover .icone { transform: translateX(3px); }
+.carte-demarrer.fait { opacity: 0.55; }
+.carte-demarrer.fait .vignette { color: var(--hz-scelle); }
+.carte-demarrer-action:disabled { cursor: default; color: var(--hz-texte-secondaire); }
+.cartes-secrets { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.carte-secret, .carte-casier {
+  width: 100%; font: inherit; color: var(--hz-texte); cursor: pointer; text-align: center;
+  border: 1.5px solid transparent; border-radius: var(--hz-rayon); background: var(--hz-surface-2);
+  transition: border-color 150ms ease, transform 160ms var(--hz-ease-out);
+}
+.carte-secret:hover, .carte-casier:hover { border-color: var(--hz-texte); }
+.carte-secret:active, .carte-casier:active { transform: scale(0.98); }
+.carte-secret { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 14px 18px; min-height: 160px; }
+.carte-secret .vignette-carte { width: 52px; height: 52px; background: var(--hz-fond); color: var(--hz-texte); margin-bottom: 10px; }
+.carte-secret .vignette-carte .icone { width: 22px; height: 22px; }
+.carte-secret-titre, .carte-secret-sous { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carte-secret-titre { font-weight: 500; }
+.carte-secret-sous { font-size: 12.5px; color: var(--hz-texte-secondaire); }
+.cartes-casiers { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.carte-casier { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; }
+.carte-casier .vignette { background: var(--hz-fond); color: var(--hz-texte); }
+.carte-casier-texte { display: flex; flex-direction: column; min-width: 0; }
+.carte-casier-nom { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accueil-vide {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  padding: 48px 24px; border-radius: var(--hz-rayon); background: var(--hz-surface-2);
+}
+.accueil-vide .vignette-grande { background: var(--hz-fond); }
+
 .carte {
   background: var(--hz-surface); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon);
   padding: 24px; display: flex; flex-direction: column; gap: 16px;
@@ -510,8 +607,8 @@ button.lien:hover { color: var(--hz-texte); }
 .jauge-echelle strong { color: var(--hz-texte); }
 /* The value column may shrink and its values wrap: a long draw (« 70 caractères, 24 tirages… »)
    must not push the other values out of the card. */
-.tableau-robustesse { grid-template-columns: minmax(9em, 1fr) minmax(0, max-content); }
-.tableau-robustesse dd { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.tableau-etat.tableau-robustesse { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tableau-robustesse dd { text-align: right; font-weight: 500; overflow-wrap: break-word; }
 .tableau-robustesse dd.mono { font-weight: 400; font-size: 13px; }
 .pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
 .pastille {
@@ -662,6 +759,9 @@ button.lien:hover { color: var(--hz-texte); }
     .dialogue[open], .menu[open] .menu-liste, .annonce { transform: none; }
   }
   .scellement-reste { display: none; }
+  .choix-carte:active, .carte-secret:active, .carte-casier:active { transform: none; }
+  .carte-demarrer-action:hover .icone { transform: none; }
+  @starting-style { .etape:not([hidden]) { transform: none; } }
 }
 
 /* Governance: invitation link, approvals, quarantine (ADR 0044 to 0046). */

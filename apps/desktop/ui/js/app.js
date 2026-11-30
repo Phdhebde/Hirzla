@@ -7,6 +7,7 @@ import { api } from "./api.js";
 import { AutoType, loadAutoType } from "./autotype.js";
 import { announce, byId, h, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
+import { HomeView } from "./home.js";
 import { Palette } from "./palette.js";
 import { applyTheme, loadPrefs } from "./prefs.js";
 import { ROLE_NAMES, ServerView, WRITING_ROLES } from "./server.js";
@@ -25,6 +26,8 @@ applyTheme(prefs.theme);
 let status = null;
 let userLocked = false;
 let pollTimer = 0;
+/** The vault was just created and the onboarding goes on: the open vault waits for it. */
+let onboarding = false;
 
 const SCREENS = ["attente", "creation", "deverrouillage", "coffre"];
 
@@ -34,7 +37,7 @@ function showScreen(name) {
     byId(`ecran-${s}`).hidden = s !== name;
   }
   const heading = /** @type {HTMLElement | null} */ (byId(`ecran-${name}`).querySelector("[tabindex='-1']"));
-  if (name === "creation") byId("creation-mdp").focus();
+  if (name === "creation") showStep("bienvenue");
   else if (name === "deverrouillage") byId("deverrouillage-mdp").focus();
   else if (name === "coffre") byId("recherche").focus();
   else heading?.focus();
@@ -207,9 +210,28 @@ const palette = new Palette({
 byId("bouton-palette").addEventListener("click", () => palette.open());
 const settings = new SettingsView(prefs, onGlobalError, () => void vault.refresh());
 
+const home = new HomeView(prefs, {
+  openSecret: (entry) => {
+    showView("secrets");
+    markNav("secrets", "tous");
+    void vault.reveal(entry);
+  },
+  openList: (filter) => {
+    showView("secrets");
+    markNav("secrets", filter);
+    vault.setFilter(filter);
+    byId("liste-titre").focus();
+  },
+  openSettings: (section) => openSettings(section),
+  openServer: () => goTo("serveur"),
+  newSecret: () => newSecret(),
+  onError: onGlobalError,
+});
+
 /** Forgets everything the vault showed. */
 function wipe() {
   vault.wipe();
+  home.wipe();
   palette.close();
   generator.wipe();
   for (const d of document.querySelectorAll("dialog[open]")) {
@@ -246,6 +268,7 @@ async function poll() {
       wipe();
       showScreen("creation");
     } else if (s.state === "locked" && currentScreen() !== "deverrouillage") {
+      onboarding = false;
       wipe();
       if (before === "unlocked" && !userLocked) {
         showError(
@@ -257,12 +280,9 @@ async function poll() {
       showScreen("deverrouillage");
       void offerRecovery();
       void offerHardware();
-    } else if (s.state === "unlocked" && currentScreen() !== "coffre") {
+    } else if (s.state === "unlocked" && currentScreen() !== "coffre" && !onboarding) {
       showError(byId("deverrouillage-erreur"), null);
-      showScreen("coffre");
-      showView("secrets");
-      await vault.refresh();
-      await server.refresh();
+      await openVault();
     }
     if (s.state === "unlocked") {
       settings.render(s);
@@ -314,8 +334,9 @@ byId("form-creation").addEventListener("submit", async (ev) => {
     await api.createVault(pw.value, confirm.value);
     pw.value = "";
     confirm.value = "";
-    announce("Coffre créé. Il est ouvert.");
-    await poll();
+    onboarding = true;
+    // The step says it (« Coffre créé. Il est ouvert. »), read with its heading.
+    showStep("recouvrement");
   } catch (e) {
     const err = /** @type {ApiError} */ (e);
     if (!onGlobalError(err)) showError(error, err.message);
@@ -324,8 +345,104 @@ byId("form-creation").addEventListener("submit", async (ev) => {
     confirm.value = "";
     button.disabled = false;
     button.textContent = "Créer le coffre";
+    checkCriteria();
   }
 });
+
+// --- Onboarding ------------------------------------------------------------------------
+
+const STEPS = ["bienvenue", "mot-de-passe", "recouvrement", "pret"];
+
+/**
+ * Shows one step of the onboarding, marks it and the ones before in the progress line.
+ * @param {string} name
+ */
+function showStep(name) {
+  const screen = byId("ecran-creation");
+  for (const step of screen.querySelectorAll("[data-etape]")) {
+    /** @type {HTMLElement} */ (step).hidden = step.getAttribute("data-etape") !== name;
+  }
+  const at = STEPS.indexOf(name);
+  for (const li of screen.querySelectorAll(".parcours-etapes li")) {
+    const i = STEPS.indexOf(li.getAttribute("data-pour") ?? "");
+    li.classList.toggle("faite", i < at);
+    if (i === at) li.setAttribute("aria-current", "step");
+    else li.removeAttribute("aria-current");
+  }
+  if (name === "mot-de-passe") byId("creation-mdp").focus();
+  else /** @type {HTMLElement | null} */ (screen.querySelector(`[data-etape="${name}"] h1`))?.focus();
+}
+
+/** The criteria of the master password, ticked as they are met (nothing is sent). */
+function checkCriteria() {
+  const pw = /** @type {HTMLInputElement} */ (byId("creation-mdp")).value;
+  const confirm = /** @type {HTMLInputElement} */ (byId("creation-confirmation")).value;
+  const met = { longueur: [...pw].length >= 12, identiques: pw.length > 0 && pw === confirm };
+  for (const li of byId("creation-criteres").querySelectorAll("[data-critere]")) {
+    li.classList.toggle("rempli", met[/** @type {"longueur" | "identiques"} */ (li.getAttribute("data-critere"))]);
+  }
+}
+byId("creation-mdp").addEventListener("input", checkCriteria);
+byId("creation-confirmation").addEventListener("input", checkCriteria);
+byId("parcours-commencer").addEventListener("click", () => showStep("mot-de-passe"));
+for (const back of document.querySelectorAll(".parcours-retour")) {
+  back.addEventListener("click", () => showStep(back.getAttribute("data-vers") ?? "bienvenue"));
+}
+
+// The recovery kit, with the defaults of the settings: 3 parts, 2 needed.
+byId("parcours-kit").addEventListener("click", async () => {
+  const button = /** @type {HTMLButtonElement} */ (byId("parcours-kit"));
+  const error = byId("parcours-kit-erreur");
+  const box = byId("parcours-kit-resultat");
+  showError(error, null);
+  button.disabled = true;
+  try {
+    const made = await api.createRecoveryKit(2, 3);
+    box.replaceChildren(
+      h("p", { text: `Kit ${made.kit} créé : ${made.threshold} parts sur ${made.count} rouvrent le coffre.` }),
+      h("p", { text: `Parts écrites dans ${made.folder} :` }),
+      h("ul", { class: "liste-puces mono" }, made.files.map((f) => h("li", { text: f }))),
+      h("p", { text: "Remettez chaque part à une personne différente, puis effacez-les de ce dossier." }),
+    );
+    box.hidden = false;
+    button.hidden = true;
+    byId("parcours-kit-passer").hidden = true;
+    byId("parcours-kit-suite").hidden = false;
+    byId("parcours-kit-suite").focus();
+  } catch (e) {
+    const err = /** @type {ApiError} */ (e);
+    if (err.code !== "cancelled" && !onGlobalError(err)) showError(error, err.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+byId("parcours-kit-suite").addEventListener("click", () => showStep("pret"));
+byId("parcours-kit-passer").addEventListener("click", () => showStep("pret"));
+
+/**
+ * Ends the onboarding: the vault opens on its home view, then does what was chosen.
+ * @param {() => void} [then]
+ */
+async function finishOnboarding(then) {
+  onboarding = false;
+  for (const id of ["parcours-kit-resultat", "parcours-kit-suite"]) byId(id).hidden = true;
+  byId("parcours-kit-resultat").replaceChildren();
+  for (const id of ["parcours-kit", "parcours-kit-passer"]) byId(id).hidden = false;
+  await openVault();
+  then?.();
+}
+byId("parcours-ouvrir").addEventListener("click", () => void finishOnboarding());
+byId("parcours-ajouter").addEventListener("click", () => void finishOnboarding(() => newSecret()));
+byId("parcours-importer").addEventListener("click", () => void finishOnboarding(() => openSettings("reglages-import")));
+
+/** Shows the open vault on its home view. */
+async function openVault() {
+  showScreen("coffre");
+  showView("accueil");
+  markNav("accueil", null);
+  await vault.refresh();
+  await server.refresh();
+}
 
 // --- Unlock ----------------------------------------------------------------------------
 
@@ -572,7 +689,7 @@ document.addEventListener("click", (ev) => {
 
 /** @param {string} view */
 function showView(view) {
-  for (const v of ["secrets", "generateur", "serveur", "reglages"]) {
+  for (const v of ["accueil", "secrets", "generateur", "serveur", "reglages"]) {
     byId(`vue-${v}`).hidden = v !== view;
   }
   if (view === "serveur") {
@@ -583,6 +700,35 @@ function showView(view) {
   if (view === "reglages" && status) settings.render(status);
   if (view === "reglages") void settings.load();
   if (view === "generateur") void generator.open();
+  if (view === "accueil") void home.refresh();
+}
+
+/**
+ * Shows a section of the settings, by the id of its heading.
+ * @param {string} section
+ */
+function openSettings(section) {
+  showView("reglages");
+  markNav("reglages", null);
+  const heading = byId(section);
+  heading.setAttribute("tabindex", "-1");
+  heading.scrollIntoView({ block: "start" });
+  heading.focus({ preventScroll: true });
+}
+
+// Typing in the search, or going down from it, from another view shows the list it filters.
+// Capture phase: before the list's own handlers, which need the list shown.
+for (const type of ["input", "keydown"]) {
+  byId("recherche").addEventListener(
+    type,
+    (ev) => {
+      if (type === "keydown" && /** @type {KeyboardEvent} */ (ev).key !== "ArrowDown") return;
+      if (!byId("vue-secrets").hidden) return;
+      showView("secrets");
+      markNav("secrets", vault.filter);
+    },
+    true,
+  );
 }
 
 /** @param {string} view @param {string | null} filter */
