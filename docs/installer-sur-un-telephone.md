@@ -31,7 +31,7 @@ Commun : Rust (https://rustup.rs) et le dépôt cloné.
    `sdkmanager "ndk;27.1.12297006" "platform-tools" "platforms;android-34"`.
 2. `cargo install cargo-ndk` et `cargo install tauri-cli --version '^2'`.
 3. Ailleurs qu'aux emplacements par défaut : `ANDROID_HOME`, `NDK_HOME` et `JAVA_HOME`
-   (JDK 17).
+   (JDK 17 ou plus).
 
 ## Préparer le téléphone (une fois)
 

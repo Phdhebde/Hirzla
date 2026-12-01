@@ -33,7 +33,7 @@ fail() {
 
 [ -d "$ANDROID_HOME/platform-tools" ] || fail "SDK Android introuvable : ANDROID_HOME=$ANDROID_HOME."
 [ -d "$NDK_HOME" ] || fail "NDK introuvable : NDK_HOME=$NDK_HOME (sdkmanager \"ndk;27.1.12297006\")."
-[ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ] || fail "JDK 17 introuvable : installez Android Studio, ou donnez JAVA_HOME."
+[ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ] || fail "JDK introuvable (17 ou plus) : installez Android Studio, ou donnez JAVA_HOME."
 command -v cargo-ndk >/dev/null || fail "cargo-ndk manque : « cargo install cargo-ndk »."
 command -v cargo-tauri >/dev/null || fail "Tauri CLI manque : « cargo install tauri-cli --version '^2' »."
 
