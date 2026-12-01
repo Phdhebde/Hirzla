@@ -209,6 +209,21 @@ pub struct IdentityDto {
     name: Option<String>,
 }
 
+/// A device of the member (`MemberDevices`): public data, for a lost or stolen device to
+/// be found and revoked.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct MemberDeviceDto {
+    device: String,
+    this_device: bool,
+    revoked: bool,
+    /// Inscription in the key log, milliseconds since 1970 (server time, indicative).
+    logged_ms: Option<u64>,
+    /// The code the device showed while joining the account (`sync-protocol.md` § 14).
+    enrol_code: Option<String>,
+    /// Lockers held here where it is active (hex identifiers): what it could read.
+    lockers: Vec<String>,
+}
+
 /// Outcome of joining.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct JoinedDto {
@@ -898,8 +913,29 @@ impl AppState {
         self.call_server(&request).map(drop)
     }
 
-    /// Revokes another device of the member, from the alert « appareil inconnu inscrit à
-    /// votre nom » (ADR 0059). Returns the number of lockers where the revocation was
+    /// The devices of the member as this device knows them, this one first (`MemberDevices`).
+    ///
+    /// # Errors
+    /// [`DesktopError`].
+    pub fn member_devices(&self) -> Result<Vec<MemberDeviceDto>, DesktopError> {
+        let ServerReply::Devices(devices) = self.call_server(&ServerRequest::MemberDevices)? else {
+            return Err(DesktopError::Protocol);
+        };
+        Ok(devices
+            .into_iter()
+            .map(|d| MemberDeviceDto {
+                device: hex(&d.device),
+                this_device: d.this_device,
+                revoked: d.revoked,
+                logged_ms: d.logged_ms,
+                enrol_code: d.enrol_code,
+                lockers: d.lockers.iter().map(|l| hex(l)).collect(),
+            })
+            .collect())
+    }
+
+    /// Revokes another device of the member, lost, stolen or unknown (« appareil inconnu
+    /// inscrit à votre nom », ADR 0059). Returns the number of lockers where the revocation was
     /// published.
     ///
     /// # Errors
@@ -1454,6 +1490,12 @@ pub fn grant_role(
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn revoke_role(state: State<'_>, locker: String, member: String) -> Result<(), DesktopError> {
     state.revoke_role(&locker, &member)
+}
+
+/// See [`AppState::member_devices`].
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn member_devices(state: State<'_>) -> Result<Vec<MemberDeviceDto>, DesktopError> {
+    state.member_devices()
 }
 
 /// See [`AppState::revoke_device`].

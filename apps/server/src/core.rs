@@ -874,6 +874,13 @@ impl Core {
         DeviceCert::from_value(&cbor::decode(bytes).ok()?).ok()
     }
 
+    /// The revocation of a device as inscribed in the key log (entry kind 3), if any.
+    fn revocation_of(&self, member: &Id16, device: &Id16) -> Option<DeviceRevocation> {
+        let h = self.keylog.directory().device(member, device)?.revocation?;
+        let bytes = self.keylog.object(&h)?;
+        DeviceRevocation::from_value(&cbor::decode(bytes).ok()?).ok()
+    }
+
     fn revoked_in_log(&self, member: &Id16, device: &Id16) -> bool {
         self.keylog
             .directory()
@@ -1137,9 +1144,6 @@ impl Core {
                 return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
             }
         };
-        if self.revoked_in_log(&member, &device) {
-            return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
-        }
         let t = proto::transcript(
             &s.exporter,
             &client_nonce,
@@ -1159,6 +1163,25 @@ impl Core {
             .is_ok();
         if !sig_ok {
             return self.auth_failed(s, m.req, device, AuthFailure::BadSignature);
+        }
+        // A revoked device that proved it holds its key gets its own revocation back, signed
+        // by the member key, so that it can erase its shared lockers (ADR 0089); anyone else
+        // keeps getting code 3. The revocation is already public to the members (key log).
+        if let Some(rev) = self.revocation_of(&member, &device) {
+            s.closed = true;
+            self.audit(Event::AuthenticationFailed {
+                device: Some(did(&device)),
+                ip: s.ip,
+                reason: AuthFailure::Revoked,
+            })?;
+            return Ok(vec![Message::new(
+                kind::DEVICE_REVOKED_NOTICE,
+                m.req,
+                proto::revoked_notice_value(&rev),
+            )]);
+        }
+        if self.revoked_in_log(&member, &device) {
+            return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
         }
         // The device must be present and not revoked in the personal locker (§ 11.3); the
         // first device of an account, before its personal locker exists, may create it.
@@ -1400,6 +1423,51 @@ impl Core {
                     .map_err(|_| ServerError::Storage)?;
                 Ok(vec![Message::new(
                     kind::MEMBER_PROFILE_RESULT,
+                    req,
+                    proto::index_value(index),
+                )])
+            }
+            kind::POST_REVOCATION => {
+                // A revocation of a device of the member of the session, signed by the member
+                // key, posted to the key log when no locker carries the device (ADR 0066).
+                // The server inscribes what it would have inscribed at the first
+                // `DeviceRemove`, and refuses the sessions of the device from now on.
+                let rev = proto::read_post_revocation(&m.body)?;
+                if rev.member != member || rev.device == device {
+                    return err(code::ACCESS);
+                }
+                let Some(entry) = self.keylog.directory().device(&member, &rev.device) else {
+                    return err(code::ACCESS);
+                };
+                if let Some(h) = entry.revocation {
+                    // Already revoked: the rank of the entry, nothing more is inscribed.
+                    let index = self.keylog.index_of(&h).ok_or(ServerError::Storage)?;
+                    return Ok(vec![Message::new(
+                        kind::REVOCATION_POSTED,
+                        req,
+                        proto::index_value(index),
+                    )]);
+                }
+                let Some(keys) = self.registered(&member) else {
+                    return err(code::ACCESS);
+                };
+                if rev.verify(keys).is_err() {
+                    return err(code::SIGNATURE);
+                }
+                self.store.append(&Record::Revocation {
+                    rev: rev.clone(),
+                    logged_ms: now,
+                })?;
+                let index = self
+                    .keylog
+                    .append_revocation(&rev, now)
+                    .map_err(|_| ServerError::Storage)?;
+                self.audit(Event::DeviceRevoked {
+                    member: mid(&rev.member),
+                    device: did(&rev.device),
+                })?;
+                Ok(vec![Message::new(
+                    kind::REVOCATION_POSTED,
                     req,
                     proto::index_value(index),
                 )])

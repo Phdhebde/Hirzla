@@ -90,6 +90,14 @@ pub mod kind {
     pub const KEYLOG_OBJECT: u64 = 65;
     pub const GET_KEYLOG_CONSISTENCY: u64 = 66;
     pub const KEYLOG_CONSISTENCY: u64 = 67;
+    /// `PostRevocation` (`transparence.md` § 4, ADR 0066): a device revocation posted to the
+    /// key log when no locker carries the device.
+    pub const POST_REVOCATION: u64 = 68;
+    /// `RevocationPosted`: the rank of the entry of kind 3.
+    pub const REVOCATION_POSTED: u64 = 69;
+    /// `DeviceRevokedNotice` (ADR 0089): answers `Auth` of a revoked device, once its
+    /// signature is verified, with its own revocation; the session is then closed.
+    pub const DEVICE_REVOKED_NOTICE: u64 = 70;
     // Administration channel (ADR 0028), never accepted on the device port.
     pub const ADMIN_STATUS: u64 = 100;
     pub const ADMIN_STATUS_RESULT: u64 = 101;
@@ -1408,6 +1416,37 @@ pub fn keylog_consistency_value(path: &[[u8; 48]], head: Value) -> Value {
         ),
         (2, head),
     ])
+}
+
+/// `PostRevocation` (68) body (ADR 0066).
+#[must_use]
+pub fn post_revocation_value(rev: &DeviceRevocation) -> Value {
+    Value::map(vec![(1, rev.to_value())])
+}
+
+/// `DeviceRevokedNotice` (70) body (ADR 0089): the same shape as `PostRevocation`.
+#[must_use]
+pub fn revoked_notice_value(rev: &DeviceRevocation) -> Value {
+    post_revocation_value(rev)
+}
+
+/// Reads a `DeviceRevokedNotice` (70) body. Nothing in it is trusted: the device checks the
+/// revocation against the member key it holds before acting on it.
+///
+/// # Errors
+/// [`NetError::Malformed`].
+pub fn read_revoked_notice(v: &Value) -> Result<DeviceRevocation, NetError> {
+    read_post_revocation(v)
+}
+
+/// Reads a `PostRevocation` (68) body. The answer, `RevocationPosted` (69), is read by
+/// [`read_index`].
+///
+/// # Errors
+/// [`NetError::Malformed`].
+pub fn read_post_revocation(v: &Value) -> Result<DeviceRevocation, NetError> {
+    let f = Fields::new(v, &[1])?;
+    Ok(DeviceRevocation::from_value(f.req(1)?)?)
 }
 
 // -----------------------------------------------------------------------------------------

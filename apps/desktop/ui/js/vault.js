@@ -34,7 +34,7 @@ const TYPE_ICONS = /** @type {Record<string, string>} */ ({
   unknown: "secret",
 });
 
-/** Types that have their own filter in the navigation, with the kinds each one gathers. */
+/** Types the list can be narrowed to (chips above the list), with the kinds each one gathers. */
 const TYPE_FILTERS = /** @type {Record<string, string[]>} */ ({
   password: ["password", "totp"],
   ssh_key: ["ssh_key"],
@@ -105,6 +105,8 @@ export class VaultView {
     /** @type {Entry[]} */
     this.shown = [];
     this.filter = "tous";
+    /** @type {string | null} Type the list is narrowed to, within the place shown (a key of TYPE_FILTERS). */
+    this.kind = null;
     this.query = "";
     /** @type {string | null} */
     this.selectedId = null;
@@ -124,6 +126,15 @@ export class VaultView {
       this.markActive();
     });
     this.list.addEventListener("blur", () => this.markActive());
+
+    byId("filtres-types").addEventListener("click", (e) => {
+      const chip = /** @type {HTMLElement} */ (e.target).closest("[data-type]");
+      if (!chip) return;
+      const kind = chip.getAttribute("data-type") || null;
+      if (kind === this.kind) return;
+      this.kind = kind;
+      this.renderList();
+    });
 
     const search = /** @type {HTMLInputElement} */ (byId("recherche"));
     search.addEventListener("input", () => {
@@ -234,6 +245,7 @@ export class VaultView {
    */
   async reveal(entry) {
     this.filter = "tous";
+    this.kind = null;
     this.query = "";
     /** @type {HTMLInputElement} */ (byId("recherche")).value = "";
     this.selectedId = null;
@@ -247,6 +259,7 @@ export class VaultView {
   /** @param {string} filter */
   setFilter(filter) {
     this.filter = filter;
+    this.kind = null;
     this.selectedId = null;
     void this.refresh();
   }
@@ -270,9 +283,9 @@ export class VaultView {
     byId("fiche-champs").replaceChildren();
     byId("fiche-principales").replaceChildren();
     byId("fiche-icone").replaceChildren();
-    for (const id of ["compte-tous", "compte-favoris", ...Object.keys(TYPE_FILTERS).map((t) => `compte-${t}`)]) {
-      byId(id).textContent = "";
-    }
+    for (const id of ["compte-tous", "compte-favoris"]) byId(id).textContent = "";
+    for (const count of byId("filtres-types").querySelectorAll(".filtre-compte")) count.textContent = "";
+    this.kind = null;
     byId("fiche-titre").textContent = "";
     byId("fiche-contenu").hidden = true;
     byId("fiche-vide").hidden = false;
@@ -322,9 +335,6 @@ export class VaultView {
     const live = this.entries.filter((e) => !e.trash);
     byId("compte-tous").textContent = String(live.length);
     byId("compte-favoris").textContent = String(live.filter((e) => e.favorite).length);
-    for (const [t, kinds] of Object.entries(TYPE_FILTERS)) {
-      byId(`compte-${t}`).textContent = String(live.filter((e) => kinds.includes(e.kind)).length);
-    }
   }
 
   renderLockers() {
@@ -453,10 +463,6 @@ export class VaultView {
   filterTitle() {
     if (this.filter === "favoris") return "Favoris";
     if (this.filter === "corbeille") return "Corbeille";
-    if (this.filter === "type:password") return "Mots de passe";
-    if (this.filter === "type:ssh_key") return "Clés SSH";
-    if (this.filter === "type:connexion") return "Connexions";
-    if (this.filter === "type:note") return "Notes";
     if (this.filter.startsWith("casier:")) {
       const id = this.filter.slice("casier:".length);
       return this.lockers.find((l) => l.id === id)?.name ?? "Casier";
@@ -468,11 +474,10 @@ export class VaultView {
 
   renderList() {
     const f = this.filter;
-    this.shown = this.entries.filter((e) => {
+    const place = this.entries.filter((e) => {
       if (f === "corbeille") return e.trash;
       if (e.trash) return false;
       if (f === "favoris") return e.favorite;
-      if (f.startsWith("type:")) return (TYPE_FILTERS[f.slice("type:".length)] ?? []).includes(e.kind);
       // A locker lists the secrets of its root; a folder, those it holds directly (ADR 0076).
       if (f.startsWith("casier:")) {
         return e.locker === f.slice("casier:".length) && this.trees.folderOf(e.locker, e.id) === null;
@@ -483,6 +488,9 @@ export class VaultView {
       }
       return true;
     });
+    this.renderKinds(place);
+    const kinds = this.kind ? (TYPE_FILTERS[this.kind] ?? []) : null;
+    this.shown = kinds ? place.filter((e) => kinds.includes(e.kind)) : place;
     byId("liste-titre").textContent = this.filterTitle();
     this.renderLockerHeader();
     const n = this.shown.length;
@@ -493,6 +501,8 @@ export class VaultView {
     if (n === 0) {
       empty.textContent = this.query
         ? "Aucun secret ne correspond à cette recherche."
+        : this.kind && place.length > 0
+          ? "Aucun secret de ce type ici."
         : f === "corbeille"
           ? "La corbeille est vide."
           : f === "favoris"
@@ -527,6 +537,24 @@ export class VaultView {
     }
     this.markActive();
     this.renderRecord();
+  }
+
+  /**
+   * Chips of the types above the list: the number of each type in the place shown, the
+   * chosen one pressed. Types absent from the place are left out, the chosen one excepted.
+   * @param {Entry[]} place
+   */
+  renderKinds(place) {
+    const box = byId("filtres-types");
+    box.hidden = place.length === 0 && !this.kind;
+    for (const chip of box.querySelectorAll("[data-type]")) {
+      const t = chip.getAttribute("data-type") ?? "";
+      const n = t ? place.filter((e) => (TYPE_FILTERS[t] ?? []).includes(e.kind)).length : place.length;
+      const count = chip.querySelector(".filtre-compte");
+      if (count) count.textContent = String(n);
+      chip.setAttribute("aria-pressed", String((this.kind ?? "") === t));
+      /** @type {HTMLElement} */ (chip).hidden = t !== "" && n === 0 && this.kind !== t;
+    }
   }
 
   /**
@@ -680,7 +708,7 @@ export class VaultView {
           icon("copier"),
           `Copier ${label === "Contenu" ? "le contenu" : label === "Mot de passe" ? "le mot de passe" : "la clé publique"}`,
         ]);
-        b.addEventListener("click", () => void this.copy(ref, field, label));
+        b.addEventListener("click", () => void this.copy(ref, field, label, b));
         main.append(b);
       }
       if (entry.kind === "password" && entry.username) {
@@ -688,7 +716,7 @@ export class VaultView {
           icon("copier"),
           "Copier l'identifiant",
         ]);
-        u.addEventListener("click", () => void this.copy(ref, "username", "Identifiant"));
+        u.addEventListener("click", () => void this.copy(ref, "username", "Identifiant", u));
         main.append(u);
       }
       if (totp) main.append(this.totpCopyButton(ref, "bouton-secondaire"));
@@ -783,14 +811,18 @@ export class VaultView {
    */
   totpCopyButton(ref, style) {
     const b = h("button", { class: `bouton ${style}`, type: "button" }, [icon("totp"), "Copier le code TOTP"]);
-    b.addEventListener("click", () => void this.copyTotp(ref));
+    b.addEventListener("click", () => void this.copyTotp(ref, b));
     return b;
   }
 
-  /** @param {import("./api.js").SecretRef} ref */
-  async copyTotp(ref) {
+  /**
+   * @param {import("./api.js").SecretRef} ref
+   * @param {HTMLElement} [button]
+   */
+  async copyTotp(ref, button) {
     try {
       const s = await api.totpCopy(ref, false);
+      if (button) confirmCopy(button);
       announce(`Code TOTP copié. Le presse-papiers sera effacé dans ${s} s.`);
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
@@ -813,7 +845,7 @@ export class VaultView {
     const left = h("span", { class: "totp-reste", "aria-hidden": "true" });
     const meta = h("span", { class: "decompte" });
     const copy = iconButton("copier", "Copier le code TOTP");
-    copy.addEventListener("click", () => void this.copyTotp(ref));
+    copy.addEventListener("click", () => void this.copyTotp(ref, copy));
     const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: "Code TOTP" }),
       h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, meta]), h("span", { class: "totp-minuteur" }, [ring.svg, left])]),
@@ -898,7 +930,7 @@ export class VaultView {
     if (!entry.trash) {
       if (card.has_password) {
         const b = h("button", { class: "bouton bouton-principal", type: "button" }, [icon("copier"), "Copier le mot de passe"]);
-        b.addEventListener("click", () => void this.copy(ref, "password", "Mot de passe"));
+        b.addEventListener("click", () => void this.copy(ref, "password", "Mot de passe", b));
         main.append(b);
       }
       if (card.username) {
@@ -906,7 +938,7 @@ export class VaultView {
           icon("copier"),
           "Copier l'identifiant",
         ]);
-        u.addEventListener("click", () => void this.copy(ref, "username", "Identifiant"));
+        u.addEventListener("click", () => void this.copy(ref, "username", "Identifiant", u));
         main.append(u);
       }
       /** @type {import("./api.js").TypedWhat[]} */
@@ -987,6 +1019,7 @@ export class VaultView {
   showSecret(id) {
     if (!this.shown.some((e) => e.id === id)) {
       this.filter = "tous";
+      this.kind = null;
       this.hooks.onFilter("tous");
       this.renderList();
     }
@@ -1002,7 +1035,7 @@ export class VaultView {
    */
   plainField(label, value, ref, field) {
     const copy = iconButton("copier", `Copier : ${label.toLowerCase()}`);
-    copy.addEventListener("click", () => void this.copy(ref, field, label));
+    copy.addEventListener("click", () => void this.copy(ref, field, label, copy));
     return h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
       h("dd", { class: "valeur-secrete", text: value }),
@@ -1029,6 +1062,8 @@ export class VaultView {
     const reveal = iconButton("oeil", revealLabel);
     reveal.setAttribute("aria-pressed", "false");
     const copy = iconButton("copier", `Copier : ${label.toLowerCase()}`);
+    // A line along the bottom of the row that empties until the value is sealed again.
+    const rest = h("span", { class: "scellement-reste", "aria-hidden": "true" });
 
     let timer = 0;
     let left = 0;
@@ -1037,6 +1072,9 @@ export class VaultView {
       timer = 0;
       value.textContent = mask();
       value.classList.add("valeur-masquee");
+      settle(value);
+      row.classList.remove("descelle");
+      rest.style.transition = "none";
       countdown.textContent = "";
       setIconButton(reveal, "oeil", revealLabel);
       reveal.setAttribute("aria-pressed", "false");
@@ -1074,6 +1112,13 @@ export class VaultView {
       shape.className = "etat etat-ouvert";
       shape.replaceChildren(h("span", { class: "forme forme-rond", "aria-hidden": "true" }), "Descellé");
       left = this.hooks.revealSeconds();
+      settle(value);
+      row.classList.add("descelle");
+      rest.style.transition = "none";
+      rest.style.transform = "scaleX(1)";
+      void rest.getBoundingClientRect();
+      rest.style.transition = `transform ${left}s linear`;
+      rest.style.transform = "scaleX(0)";
       countdown.textContent = `Masqué dans ${left} s`;
       this.hiders.add(hide);
       timer = window.setInterval(() => {
@@ -1082,10 +1127,10 @@ export class VaultView {
         else countdown.textContent = `Masqué dans ${left} s`;
       }, 1000);
     });
-    copy.addEventListener("click", () => void this.copy(ref, field, label));
+    copy.addEventListener("click", () => void this.copy(ref, field, label, copy));
     const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
-      h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, countdown]), shape]),
+      h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, countdown]), shape, rest]),
       h("dd", { class: "actions-champ" }, [reveal, copy]),
     ]);
     return row;
@@ -1095,10 +1140,12 @@ export class VaultView {
    * @param {import("./api.js").SecretRef} ref
    * @param {FieldName} field
    * @param {string} label
+   * @param {HTMLElement} [button]  The button pressed: its icon turns into a tick for a moment.
    */
-  async copy(ref, field, label) {
+  async copy(ref, field, label, button) {
     try {
       const s = await api.copyField(ref, field);
+      if (button) confirmCopy(button);
       announce(`${label} copié. Le presse-papiers sera effacé dans ${s} s.`);
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
@@ -1407,6 +1454,53 @@ function iconButton(name, label) {
   const b = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-icone bouton-discret", type: "button" }));
   setIconButton(b, name, label);
   return b;
+}
+
+/**
+ * A value that changes in place (masked ↔ revealed) settles from a slight blur, so the two
+ * states blend instead of swapping abruptly. Opacity only when motion is reduced.
+ * @param {Element} el
+ */
+function settle(el) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.animate(
+    still ? [{ opacity: 0.4 }, { opacity: 1 }] : [{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0)" }],
+    { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+  );
+}
+
+/**
+ * Feedback of a copy on the button pressed: its icon becomes a tick, then comes back. The
+ * swap is blurred so that it reads as one icon changing, not two icons trading places.
+ * @param {HTMLElement} button
+ */
+export function confirmCopy(button) {
+  const use = button.querySelector("svg use");
+  if (!use) return;
+  const svg = use.closest("svg");
+  if (!svg) return;
+  const back = button.dataset.iconeCopie ?? use.getAttribute("href") ?? "#i-copier";
+  button.dataset.iconeCopie = back;
+  clearTimeout(Number(button.dataset.minuteurCopie ?? 0));
+  const swap = (/** @type {string} */ href) => {
+    use.setAttribute("href", href);
+    button.classList.toggle("copie", href === "#i-coche");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    svg.animate(
+      [
+        { opacity: 0.3, filter: "blur(2px)", transform: "scale(0.85)" },
+        { opacity: 1, filter: "blur(0)", transform: "scale(1)" },
+      ],
+      { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+  };
+  swap("#i-coche");
+  button.dataset.minuteurCopie = String(
+    window.setTimeout(() => {
+      swap(back);
+      delete button.dataset.iconeCopie;
+    }, 1600),
+  );
 }
 
 /**

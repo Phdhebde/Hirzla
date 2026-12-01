@@ -46,6 +46,8 @@ l'anglais dans le code.
 | Clé du membre | `MemberKey` | Clé de signature qui identifie un membre et certifie ses appareils |
 | Certificat d'appareil | `DeviceCert` | Clés publiques d'un appareil, signées par la clé du membre |
 | Révocation d'appareil | `DeviceRevocation` | Retrait définitif d'un appareil, signé par la clé du membre |
+| Avis de révocation | `DeviceRevokedNotice` | Message du serveur qui remet à un appareil révoqué sa propre révocation, à `Auth` (ADR 0089) |
+| Effacement à la révocation | `RevocationErase` | Retrait, par l'appareil lui-même, de ses casiers partagés une fois sa révocation vérifiée ; le casier personnel est gardé (ADR 0089) |
 | Appareil de certification | `CertificationDevice` | Appareil qui détient la clé privée du membre |
 | Accord | `Approval` | Signature d'un propriétaire jointe à une action à plusieurs |
 | Quorum | `Quorum` | Nombre de propriétaires requis pour retirer un propriétaire plus ancien |

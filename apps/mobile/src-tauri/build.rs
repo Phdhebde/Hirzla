@@ -22,6 +22,7 @@ const COMMANDS: &[&str] = &[
     "enrol_finish",
     "enrol_cancel",
     "server_sync",
+    "device_code",
     "autofill_request",
     "autofill_fill",
     "autofill_cancel",

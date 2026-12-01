@@ -496,7 +496,20 @@ fn run(args: &Args) -> Result<(), String> {
                 VaultState::Locked => {}
             }
             let password = term::read_secret("Mot de passe maître : ", false, MAX_PASSWORD)?;
-            call(&mut c, &Request::Unlock { password })?;
+            match c.call(&Request::Unlock { password }) {
+                Ok(_) => {}
+                // A vault bound to a device whose hardware is not here (ADR 0087).
+                Err(ClientError::Refused(e)) if e.code == ErrorCode::Unsupported => {
+                    return Err(
+                        "ce coffre est lié à un autre appareil, ou sa clé matérielle \
+                                a disparu (réinitialisation) : le mot de passe seul ne l'ouvre \
+                                pas. Ouvrez-le avec le kit de recouvrement \
+                                (« hirzla recovery unlock »)."
+                            .into(),
+                    );
+                }
+                Err(e) => return Err(client_message(&e)),
+            }
             let s = status(&mut c)?;
             say(&format!(
                 "Coffre ouvert. Verrouillage automatique après {} s d'inactivité.",
@@ -672,6 +685,7 @@ fn run(args: &Args) -> Result<(), String> {
         Command::Quorum(command) => server::run_quorum(&session, command),
         Command::Quarantine(command) => server::run_quarantine(&session, command),
         Command::DeviceRevoke(command) => server::run_device_revoke(&session, command),
+        Command::DeviceList => server::run_device_list(&session),
         Command::DeviceEnrol(command) => server::run_device_enrol(&session, command),
         Command::History {
             name,

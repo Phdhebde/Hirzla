@@ -252,8 +252,16 @@ pub fn server_message(code: ServerCode) -> String {
             impossible. Vérifiez l'adresse et le réseau, puis réessayez. Vos secrets restent \
             disponibles sur ce poste."
             .into(),
-        ServerCode::ServerRefused(3) => "Le serveur ne reconnaît pas votre compte. \
-            Transmettez votre identité à son administrateur, puis synchronisez."
+        // Code 3 says neither « revoked » nor « unknown » (`sync-protocol.md` § 11.7): both
+        // causes are named.
+        ServerCode::ServerRefused(3) => "Le serveur refuse ce poste. Si votre compte n'existe \
+            pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si \
+            ce poste a été révoqué depuis un autre de vos appareils, c'est définitif : il ne \
+            recevra plus rien."
+            .into(),
+        ServerCode::DeviceRevoked => "Ce poste a été révoqué depuis un autre de vos appareils. \
+            Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour \
+            les retrouver, ajoutez ce poste à votre compte comme un nouvel appareil."
             .into(),
         ServerCode::ServerRefused(4) => "Accès perdu : le serveur ne vous sert plus ce casier. \
             Demandez l'accès à son propriétaire."
@@ -330,6 +338,10 @@ pub fn method_message(code: MethodCode) -> String {
         MethodCode::PinRequired => "Code PIN de la clé de sécurité requis ou incorrect.".into(),
         MethodCode::PinBlocked => "La clé de sécurité est bloquée après trop de codes PIN \
             erronés. Ouvrez le coffre avec le mot de passe maître."
+            .into(),
+        MethodCode::RecoveryRequired => "Ce coffre n'a pas de kit de recouvrement : lié à ce \
+            poste, il serait perdu avec lui. Créez d'abord un kit, ou confirmez que vous \
+            acceptez ce risque."
             .into(),
         MethodCode::ClassicalFactorNotAccepted => "Windows Hello et Touch ID sont désactivés \
             par défaut. Autorisez-les dans Réglages › Déverrouillage, après avoir lu \
@@ -421,6 +433,7 @@ mod tests {
             ServerCode::ServerRefused(3),
             ServerCode::ServerRefused(4),
             ServerCode::ServerRefused(7),
+            ServerCode::DeviceRevoked,
             ServerCode::Forbidden,
             ServerCode::UnknownMember,
             ServerCode::KeyLogRejected,

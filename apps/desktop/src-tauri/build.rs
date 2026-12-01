@@ -76,6 +76,7 @@ const COMMANDS: &[&str] = &[
     "grant_role",
     "revoke_role",
     "revoke_device",
+    "member_devices",
     "server_join_link",
     "quorum_prepare",
     "quorum_inspect",

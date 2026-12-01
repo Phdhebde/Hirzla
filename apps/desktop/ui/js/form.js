@@ -9,6 +9,7 @@
 
 import { api } from "./api.js";
 import { announce, byId, h, showError } from "./dom.js";
+import { PROFILE_NAMES } from "./tools.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp"} FormKind */
@@ -132,7 +133,15 @@ export class SecretForm {
       show.textContent = visible ? "Afficher" : "Masquer";
       show.setAttribute("aria-pressed", visible ? "false" : "true");
     });
-    byId("secret-mdp-generer").addEventListener("click", () => void this.generate());
+    byId("secret-mdp-generer").addEventListener("click", () => void this.toggleGenerator());
+    byId("generateur-rapide-autre").addEventListener("click", () => void this.generate());
+    byId("generateur-rapide-utiliser").addEventListener("click", () => this.useGenerated());
+    /** @type {{ id: string, target_bits: number, spec: any }[] | null} Profiles of the generator, read once. */
+    this.profiles = null;
+    /** @type {any} Spec of the profile chosen in the panel. */
+    this.spec = null;
+    /** The value shown in the panel, until used or the panel closes. */
+    this.generated = "";
     // An empty input keeps the current value: clearing it takes an explicit choice.
     for (const [box, input] of /** @type {[HTMLInputElement, HTMLInputElement | HTMLTextAreaElement][]} */ ([
       [this.clearPassword, this.password],
@@ -321,17 +330,85 @@ export class SecretForm {
     byId("secret-mdp-voir").textContent = "Afficher";
     byId("secret-mdp-voir").setAttribute("aria-pressed", "false");
     this.favorite.checked = false;
+    this.closeGenerator();
     showError(this.error, null);
   }
 
+  /** Opens or closes the generator under the password field. */
+  async toggleGenerator() {
+    const panel = byId("generateur-rapide");
+    if (!panel.hidden) {
+      this.closeGenerator();
+      return;
+    }
+    if (!this.profiles) {
+      try {
+        this.profiles = await api.generatorProfiles();
+      } catch (e) {
+        const err = /** @type {import("./api.js").ApiError} */ (e);
+        if (!this.hooks.onError(err)) showError(this.error, err.message);
+        return;
+      }
+      byId("generateur-rapide-profils").replaceChildren(
+        ...this.profiles.map((p) => {
+          const b = h("button", { class: "pastille", type: "button", "data-profil": p.id, "aria-pressed": "false", text: PROFILE_NAMES[p.id] ?? p.id });
+          b.addEventListener("click", () => {
+            this.chooseProfile(p.id);
+            void this.generate();
+          });
+          return b;
+        }),
+      );
+    }
+    if (!this.spec && this.profiles[0]) this.chooseProfile(this.profiles[0].id);
+    panel.hidden = false;
+    byId("secret-mdp-generer").setAttribute("aria-expanded", "true");
+    await this.generate();
+  }
+
+  /** @param {string} id */
+  chooseProfile(id) {
+    this.spec = this.profiles?.find((p) => p.id === id)?.spec ?? null;
+    for (const b of byId("generateur-rapide-profils").querySelectorAll("[data-profil]")) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-profil") === id));
+    }
+  }
+
+  /** A value of the chosen profile, shown in the panel with its strength. */
   async generate() {
+    if (!this.spec) return;
     try {
-      this.password.value = await api.generate({ length: 24, lower: true, upper: true, digits: true, symbols: true });
-      announce("Mot de passe généré.");
+      const r = await api.generateWith(this.spec, 1);
+      this.generated = r.values[0] ?? "";
+      const out = byId("generateur-rapide-valeur");
+      out.textContent = this.generated;
+      out.animate([{ opacity: 0.4, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0)" }], {
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      });
+      byId("generateur-rapide-force").textContent = `${Math.floor(r.strength.entropy_millibits / 1000)} bits d'entropie`;
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.hooks.onError(err)) showError(this.error, err.message);
     }
+  }
+
+  /** Puts the value shown into the password field and closes the panel. */
+  useGenerated() {
+    if (!this.generated) return;
+    this.password.value = this.generated;
+    this.closeGenerator();
+    announce("Mot de passe généré.");
+    this.password.focus();
+  }
+
+  /** Closes the panel and forgets the value it showed. */
+  closeGenerator() {
+    byId("generateur-rapide").hidden = true;
+    byId("secret-mdp-generer").setAttribute("aria-expanded", "false");
+    byId("generateur-rapide-valeur").textContent = "";
+    byId("generateur-rapide-force").textContent = "";
+    this.generated = "";
   }
 
   /** Asks the application for a private key file: the page only learns its name. */

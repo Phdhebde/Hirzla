@@ -33,6 +33,10 @@ pub enum NetError {
     /// Input/output failure.
     #[error("input/output failure")]
     Io(#[from] std::io::Error),
+    /// The server answered `Auth` with a revocation of this device (`DeviceRevokedNotice`,
+    /// ADR 0089). Not verified here: the caller checks it against the member key.
+    #[error("device revocation received")]
+    Revoked(Box<crate::control::DeviceRevocation>),
 }
 
 impl From<hirzla_vault::cbor::CborError> for NetError {

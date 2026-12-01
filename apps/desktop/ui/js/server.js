@@ -36,6 +36,16 @@ export const ROLE_NAMES = /** @type {Record<RoleName, string>} */ ({
   auditor: "Auditeur",
 });
 
+/** What each role may do in a locker, in one line (docs/roles.md), shown under the choice. */
+export const ROLE_HINTS = /** @type {Record<RoleName, string>} */ ({
+  owner: "Lit, écrit, partage, change ou retire les rôles et règle le quorum.",
+  manager: "Lit, écrit et partage aux éditeurs, lecteurs et auditeurs ; ne change ni ne retire aucun rôle.",
+  editor: "Lit et écrit les secrets du casier.",
+  reader: "Lit les secrets du casier, sans les modifier.",
+  blind_user: "Utilise les secrets par le bastion Hornn, sans jamais en voir la valeur.",
+  auditor: "Voit le journal du casier, sans aucune valeur.",
+});
+
 /** Roles that may write secrets in a shared locker. */
 export const WRITING_ROLES = /** @type {RoleName[]} */ (["owner", "manager", "editor"]);
 
@@ -450,31 +460,120 @@ export class ServerView {
     this.render();
     this.hooks.onStatus(this.status);
     if (this.timer === null) this.schedule();
-    if (this.status?.joined && this.status.verified) await this.approvals.load();
+    if (this.status?.joined && this.status.verified) {
+      await this.approvals.load();
+      await this.loadDevices();
+    }
   }
 
   /**
    * Revokes an unknown device of the member, from its alert (ADR 0059): signed by the member
    * key on this device, published in every locker where the device appears.
    * @param {string} device
+   * @param {string[]} [lockers] lockers it could read (`MemberDevices`): their secrets are
+   *   listed afterwards, to be changed.
    */
-  async revokeDevice(device) {
+  async revokeDevice(device, lockers = []) {
     const ok = await confirmDialog(
       "Révoquer cet appareil ?",
       `L'appareil ${device.slice(0, 8)}… ne pourra plus lire les nouvelles versions de vos casiers. ` +
         "La révocation est signée par votre clé de membre, publiée dans chaque casier où il figure, dont la clé tourne. " +
-        "Elle est définitive. Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles.",
+        "Elle est définitive. À sa prochaine connexion, l'appareil effacera ses casiers partagés ; hors ligne ou modifié, " +
+        "il ne le fera pas. Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles.",
       "Révoquer",
     );
     if (!ok) return;
     try {
-      const lockers = await api.revokeDevice(device);
-      announce(`Appareil révoqué dans ${count(lockers, "casier", "casiers")}. Leur clé a tourné.`, 6000);
+      const n = await api.revokeDevice(device);
+      announce(`Appareil révoqué dans ${count(n, "casier", "casiers")}. Leur clé a tourné.`, 6000);
+      await this.showSecretsToChange(device, lockers);
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (!this.hooks.onError(err)) announce(REVOKE_DEVICE_REFUSALS[err.code] ?? err.message, 8000);
     }
     await this.refresh();
+  }
+
+  /**
+   * The devices of the member (`MemberDevices`): this one first, then the active ones, the
+   * revoked ones last. Another active device can be revoked from its row: a lost or stolen
+   * phone.
+   */
+  async loadDevices() {
+    /** @type {Awaited<ReturnType<typeof api.memberDevices>>} */
+    let devices;
+    try {
+      devices = await api.memberDevices();
+    } catch (e) {
+      const err = /** @type {ApiError} */ (e);
+      if (!this.hooks.onError(err)) announce(err.message, 6000);
+      return;
+    }
+    byId("appareils-lignes").replaceChildren(
+      ...devices.map((d) => {
+        const shape = d.revoked ? "forme-triangle" : d.this_device ? "forme-carre" : "forme-rond";
+        const title = d.this_device ? "Ce poste" : `Appareil ${d.device.slice(0, 8)}`;
+        const details = [
+          d.logged_ms ? `inscrit ${when(d.logged_ms)}` : "pas encore au registre de ce poste",
+          d.revoked ? "révoqué" : count(d.lockers.length, "casier", "casiers"),
+        ];
+        /** @type {HTMLButtonElement | null} */
+        let revoke = null;
+        if (!d.this_device && !d.revoked) {
+          revoke = /** @type {HTMLButtonElement} */ (
+            h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: "Révoquer" })
+          );
+          revoke.addEventListener("click", () => void this.revokeDevice(d.device, d.lockers));
+        }
+        return h("li", { class: d.revoked ? "appareil appareil-revoque" : "appareil" }, [
+          h("span", { class: `forme ${shape}`, "aria-hidden": "true" }),
+          h("div", { class: "appareil-texte" }, [
+            h("p", { class: "appareil-titre", text: title }),
+            h("p", { class: "appareil-details" }, [
+              d.enrol_code ? h("span", { class: "mono", text: grouped(d.enrol_code) }) : null,
+              d.enrol_code ? " · " : null,
+              details.join(" · "),
+            ]),
+          ]),
+          revoke,
+        ]);
+      }),
+    );
+  }
+
+  /**
+   * After a revocation: the secrets of the lockers the device could read, to be changed on
+   * their targets. Titles only, from the listing of this vault.
+   * @param {string} device @param {string[]} lockers
+   */
+  async showSecretsToChange(device, lockers) {
+    const box = byId("appareils-a-changer");
+    if (lockers.length === 0) {
+      box.hidden = true;
+      return;
+    }
+    /** @type {Awaited<ReturnType<typeof api.list>>} */
+    let listing;
+    try {
+      listing = await api.list("", false);
+    } catch {
+      box.hidden = true;
+      return;
+    }
+    const names = new Map(listing.lockers.map((l) => [l.id, l.name]));
+    const items = listing.entries.filter((e) => lockers.includes(e.locker));
+    byId("appareils-a-changer-titre").textContent =
+      `${count(items.length, "secret à changer", "secrets à changer")} : l'appareil ${device.slice(0, 8)} lisait ` +
+      `${count(lockers.length, "casier", "casiers")}.`;
+    byId("appareils-a-changer-liste").replaceChildren(
+      ...items.map((e) =>
+        h("li", {}, [
+          h("span", { class: "a-changer-titre", text: e.title }),
+          h("span", { class: "a-changer-casier", text: names.get(e.locker) ?? "" }),
+        ]),
+      ),
+    );
+    box.hidden = false;
   }
 
   async loadIdentity() {
@@ -521,6 +620,7 @@ export class ServerView {
     byId("serveur-confirmer").hidden = !joined || verified;
     for (const id of ["serveur-connexion", "serveur-registre", "serveur-casiers", "serveur-accords"]) byId(id).hidden = !verified;
     byId("serveur-appareil").hidden = !verified;
+    byId("serveur-appareils").hidden = !verified;
     byId("bouton-synchroniser").hidden = !verified;
     byId("bouton-casier-partage").hidden = !verified;
     /** @type {HTMLButtonElement} */ (byId("bouton-synchroniser")).disabled = this.syncing;
@@ -816,7 +916,14 @@ export class ServerView {
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (this.hooks.onError(err)) return;
-      this.syncError = err;
+      if (err.code === "device_revoked") {
+        // Revoked from another device (ADR 0089): the shared lockers are gone, the vault is
+        // back to the Self mode; said once, then the screen shows the server as not joined.
+        announce(err.message, 12000);
+        this.syncError = null;
+      } else {
+        this.syncError = err;
+      }
     } finally {
       this.syncing = false;
     }
@@ -923,6 +1030,19 @@ class MembersDialog {
       this.onPrepare(locker, "policy", null);
     });
     this.dialog.addEventListener("close", () => this.wipe());
+    // A click on the backdrop, left of the panel, closes it: it holds no typing to lose
+    // (the search field only finds; nothing is sent until "Ajouter").
+    this.dialog.addEventListener("click", (e) => {
+      if (e.target !== this.dialog || this.busy) return;
+      if (e.clientX < this.dialog.getBoundingClientRect().left) this.dialog.close();
+    });
+    byId("ajout-role").addEventListener("change", () => this.showRoleHint());
+  }
+
+  /** The line under the role chosen for a new member: what it may do. */
+  showRoleHint() {
+    const role = /** @type {RoleName} */ (/** @type {HTMLSelectElement} */ (byId("ajout-role")).value);
+    byId("ajout-role-aide").textContent = ROLE_HINTS[role] ?? "";
   }
 
   wipe() {
@@ -980,6 +1100,7 @@ class MembersDialog {
         : [h("option", { value: "", text: "Aucun rôle attribuable" })]),
     );
     if (m.grantable.includes("reader")) select.value = "reader";
+    this.showRoleHint();
     fieldset.disabled = m.grantable.length === 0;
     const help = byId("ajout-aide");
     if (m.grant_refusal) {
@@ -1065,7 +1186,10 @@ class MembersDialog {
     };
     if (x.remove_refusal === "quorum") prepare("owner_removal", "Demander l'accord pour le retirer…");
     if (x.change_refusal === "quorum") prepare("owner_role_change", "Demander l'accord pour changer son rôle…");
-    return h("tr", {}, [who, role, fp, h("td", {}, [remove, why, ...ask])]);
+    // Explicit roles: in the side panel the table is laid out as blocks, and keeps its meaning.
+    const row = h("tr", { role: "row" }, [who, role, fp, h("td", { class: "membre-actions" }, [remove, why, ...ask])]);
+    for (const cell of row.children) cell.setAttribute("role", "cell");
+    return row;
   }
 
   /**

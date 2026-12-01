@@ -674,6 +674,11 @@ appareil compromis, ou une copie de coffre utilisée sur deux postes.
   auteur sans rôle) ne crée pas d'époque, mais sa `DeviceRevocation`, si elle est signée par
   la clé du membre, retire quand même l'appareil (§ 9.4, ADR 0023).
 - Le serveur refuse les sessions de `d` dès que la révocation est publiée dans le casier personnel.
+- Un appareil qui ne figure dans aucun casier tenu par l'émetteur n'a pas de porteur : la
+  révocation est alors déposée directement au registre par `PostRevocation`
+  (`transparence.md` § 4, ADR 0066). Le serveur l'inscrit (kind 3) et refuse dès lors les
+  sessions de `d` ; les autres postes ne lui enveloppent plus aucune clé
+  (`transparence.md` § 6.2), et la publient dans un casier s'ils l'y voient (§ 6.5).
 
 ## 10. Compaction
 
@@ -795,6 +800,15 @@ autre session ne vaut rien.
   le casier personnel. Le certificat doit être signé par la clé du membre que le serveur a
   enregistrée à la création du compte. L'appareil doit être présent (`DeviceAdd`) et non
   révoqué dans le casier personnel. `cert` n'est utile qu'au premier contact.
+- **Appareil révoqué** (ADR 0089) : si le registre des clés porte une révocation de
+  l'appareil (entrée kind 3), le serveur vérifie d'abord `sig` ; signature fausse : erreur 3.
+  Signature juste : il répond `DeviceRevokedNotice` (70) avec cette révocation, signée par la
+  clé du membre, et ferme la session. Seul l'appareil qui prouve détenir sa clé la reçoit ;
+  tout autre refus reste l'erreur 3. Le poste ne s'y fie qu'après l'avoir vérifiée lui-même
+  (même membre, même appareil, signature de la clé du membre qu'il détient) ; il efface alors
+  ses casiers partagés et son rattachement au serveur, et garde son casier personnel. Une
+  révocation qui ne se vérifie pas vaut l'erreur 3 : rien n'est effacé. Un poste antérieur
+  reçoit un type inconnu et coupe la session : rien n'est effacé non plus.
 - Version : le serveur choisit la plus haute version commune. Sans version commune : erreur.
 
 `LockerCursor` = `{1: locker_id, 2: head_seq (dernier server_seq), 3: my_seq (dernier seq de
@@ -836,7 +850,8 @@ appareil. `PeerVector` = `{1: device, 2: vector (array<VectorEntry>)}`. Tableaux
 | 35 à 38 | Courrier des accords | | § 11.12 (ADR 0070) |
 | 40 | `Error` | S → P | `{1: code (uint)}` |
 | 50 à 53 | Profils de membre | | § 11.11 (ADR 0069) |
-| 60 à 67 | Registre de transparence | | `transparence.md` § 4 |
+| 60 à 69 | Registre de transparence | | `transparence.md` § 4 |
+| 70 | `DeviceRevokedNotice` | S → P | `{1: revocation (DeviceRevocation)}`, en réponse à `Auth` d'un appareil révoqué (§ 11.3, ADR 0089) |
 | 41 | `Ping` / 42 `Pong` | Les deux | `{}` |
 | 43 | `Bye` | Les deux | `{}` |
 

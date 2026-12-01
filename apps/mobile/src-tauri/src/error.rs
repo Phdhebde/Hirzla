@@ -185,18 +185,28 @@ fn server_message(code: ServerCode) -> String {
         ServerCode::FingerprintMismatch => "Le serveur ne présente pas la clé annoncée par le \
             lien. N'allez pas plus loin et prévenez l'administrateur."
             .into(),
-        ServerCode::ServerUnreachable => {
-            "Serveur injoignable : vérifiez le réseau du téléphone.".into()
-        }
+        ServerCode::ServerUnreachable => "Serveur injoignable : le téléphone n'atteint pas le \
+            serveur de votre compte. Vérifiez le réseau, et le VPN de votre organisation s'il en \
+            faut un. Vos secrets restent lisibles sur ce téléphone."
+            .into(),
         ServerCode::ServerRefused(4) => "Ce serveur ne permet pas encore l'enrôlement d'un \
             appareil : il doit être mis à jour."
             .into(),
-        ServerCode::ServerRefused(3) => "Le serveur ne reconnaît pas cet appareil.".into(),
+        // Code 3 says neither « revoked » nor « unknown » (`sync-protocol.md` § 11.7): both
+        // causes are named.
+        ServerCode::ServerRefused(3) => "Le serveur refuse cet appareil. S'il a été révoqué \
+            depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien, et les \
+            secrets déjà présents restent sur ce téléphone. Sinon, prévenez votre administrateur."
+            .into(),
         ServerCode::ServerRefused(c) => format!("Le serveur a refusé la demande (code {c})."),
         ServerCode::ApprovalInvalid => "Le paquet reçu ne se vérifie pas : recommencez \
             l'enrôlement."
             .into(),
         ServerCode::NotJoined => "Aucun serveur n'est rattaché à ce coffre.".into(),
+        ServerCode::DeviceRevoked => "Cet appareil a été révoqué depuis un autre de vos \
+            appareils. Les casiers partagés en ont été effacés ; votre casier personnel est \
+            gardé."
+            .into(),
         ServerCode::KeyLogRejected => "Registre des clés suspect : la synchronisation est \
             arrêtée. Prévenez votre administrateur de sécurité."
             .into(),

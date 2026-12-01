@@ -870,7 +870,8 @@ Détails :
    Ce n'est qu'une indication : `RoleGrant` et `RoleRevoke` refont le contrôle avant d'émettre.
    Un casier dont le serveur a retiré l'accès donne le motif 4 partout.
 10. **`DeviceRevoke`** (ADR 0059) — révoque un **autre appareil du membre**, depuis un appareil
-    de certification : la réponse à l'alerte 2 « appareil inconnu inscrit à votre nom ». La
+    de certification : la réponse à l'alerte 2 « appareil inconnu inscrit à votre nom », ou à
+    un appareil perdu ou volé retrouvé dans `MemberDevices` (§ 15.11). La
     clé du membre signe la `DeviceRevocation` (`format.md` § 3.6) à l'intérieur du coffre ; le
     noyau émet une `DeviceRemove` (nouvelle époque, `sync-protocol.md` § 9.7) dans chaque
     casier tenu ici que le serveur sert encore, où le membre a un rôle et où l'appareil est
@@ -879,10 +880,12 @@ Détails :
     ordre : `NotJoined` ; `NotFound` pour l'appareil du poste, un appareil inconnu du poste ou
     d'un autre membre ; `AlreadyRevoked` si l'appareil est déjà révoqué (registre local ou
     casier tenu ici) ; `Forbidden` si le poste n'a pas la clé du membre (pas un appareil de
-    certification) ; `KeyLogRejected` si le registre est suspect ; `Unsupported` si aucun
-    casier tenu ici ne porte l'appareil (rien n'est signé : le noyau ne tient pas de casier
-    personnel sur le serveur) ; `LockerFrozen` si tous les casiers porteurs sont gelés (un
-    casier gelé parmi d'autres est laissé de côté).
+    certification) ; `KeyLogRejected` si le registre est suspect ; `LockerFrozen` si tous les
+    casiers porteurs sont gelés (un casier gelé parmi d'autres est laissé de côté).
+    Si **aucun casier tenu ici ne porte l'appareil** (cas courant d'un appareil pirate qui n'a
+    encore reçu aucune clé), le noyau dépose la révocation au registre par `PostRevocation`
+    (`transparence.md` § 4, ADR 0066) et rend `{1: 0}` ; un serveur qui ne connaît pas ce
+    message donne `Unsupported`, et rien n'est inscrit.
 
 Une opération réseau qui a déjà émis puis perd la connexion garde l'opération dans la réplique
 et l'annexe : elle part à la synchronisation suivante (« à envoyer » de `ServerStatus`).
@@ -921,6 +924,17 @@ casiers partagés, sans changer leurs messages :
 | 91 | `QuorumNotMet` | Les accords recueillis ne suffisent pas | `{1: comptés uint, 2: requis uint}` |
 | 92 | `LockerFrozen` | Casier gelé : une révocation annoncée n'a pas été reçue | — |
 | 93 | `InvitationInvalid` | Lien d'invitation mal formé, altéré ou d'une version inconnue | — |
+| 94 | `DeviceRevoked` | Cet appareil a été révoqué depuis un autre appareil du membre ; sa révocation, reçue à `Auth` et vérifiée avec la clé du membre, a fait effacer ses casiers partagés et son rattachement au serveur (ADR 0089, `sync-protocol.md` § 11.3) | — |
+
+**`DeviceRevoked`** (94) — rendu par toute requête qui ouvre une session (`ServerSync` en
+pratique) quand le serveur remet à l'appareil sa propre révocation. Le noyau la vérifie (même
+membre, même appareil, signature de la clé du membre que le coffre détient) ; vérifiée, il
+retire de la mémoire et du disque l'annexe du mode Serveur : casiers partagés, leurs clés,
+leurs opérations en attente ou en quarantaine, registre local, rattachement. Le coffre, ses
+méthodes de déverrouillage et son casier personnel restent ; `ServerStatus` dit ensuite « non
+rattaché ». Une révocation qui ne se vérifie pas rend `ServerRefused` `{1: 3}` et n'efface
+rien. Si l'annexe ne peut pas être supprimée du disque : `Internal` ; la session suivante
+recevra de nouveau la révocation et refera l'effacement.
 
 Les codes généraux 1, 2, 3, 4, 5, 7, 11, 13, 14, 16 et 17 gardent leur sens. Aucun message ne
 contient de secret, de clé ni de détail cryptographique.
@@ -970,6 +984,7 @@ aucun autre client de la version 4 n'existe.
 | `accord repondre ID refuser` | `QuorumInbox`, `QuorumRespond` |
 | `quarantaine CASIER` | `QuarantineList` |
 | `quarantaine CASIER accepter OP…`, `… rejeter OP…` | `QuarantineDecide` |
+| `appareil liste` | `MemberDevices` |
 | `appareil revoquer APPAREIL [--oui]` | `DeviceRevoke` (sans `--oui`, confirmation « oui » au terminal ; sans terminal, `--oui` exigé) |
 | `serveur invitation` | `ServerInvitation` (le lien, et son code QR quand la sortie est un terminal) |
 | `appareil ajouter CODE` | `DeviceEnrolFetch`, puis confirmation « oui » au terminal après l'empreinte du membre, `DeviceEnrolApprove`, puis `DeviceEnrolComplete` toutes les 2 secondes pendant 10 minutes au plus |
@@ -1774,10 +1789,11 @@ journalisé. `Status` n'annonce pas la version 12 : un client la découvre en l'
 | Nom | Encodage |
 | --- | --- |
 | Méthode | `{1: rang uint (0 à 7), 2: kind uint, 3: utilisable ici bool, 4: PIN à demander bool}` |
-| `kind` | 1 mot de passe, 2 TPM, 3 Secure Enclave (Touch ID), 4 FIDO2, 5 Windows Hello, 6 kit de recouvrement, 7 Android Keystore (`format.md` § 4.2) |
+| `kind` | 1 mot de passe, 2 TPM, 3 Secure Enclave (Touch ID), 4 FIDO2, 5 Windows Hello, 6 kit de recouvrement, 7 Android Keystore, 8 mot de passe lié au poste (`format.md` § 4.2, § 4.2.2) |
 | PIN | `tstr` de 1 à 63 octets (CTAP 2.1) |
 
-« Utilisable ici » : le mot de passe toujours ; une méthode matérielle quand ce poste a le
+« Utilisable ici » : le mot de passe toujours ; la méthode liée (8) quand le matériel de ce
+poste tient la clé qu'elle nomme ; une méthode matérielle quand ce poste a le
 facteur de ce type, disponible maintenant, et lit son `keystore_blob`. « PIN à demander » : le
 client doit demander le PIN de la clé de sécurité et le transmettre (FIDO2 sous Linux et
 macOS) ; sous Windows, le système le demande lui-même.
@@ -1786,10 +1802,12 @@ macOS) ; sous Windows, le système le demande lui-même.
 
 | Code | Nom | Coffre | Arguments | Résultat |
 | --- | --- | --- | --- | --- |
-| 160 | `UnlockMethods` | existant, ouvert ou non | — | `{1: [méthode], 2: [kind enrôlable sur ce poste]}` |
+| 160 | `UnlockMethods` | existant, ouvert ou non | — | `{1: [méthode], 2: [kind enrôlable sur ce poste], 3?: lié bool, 4?: liable ici bool}` |
 | 161 | `EnrollMethod` | ouvert | `{1: kind (3, 4, 5 ou 7), 2: mot de passe maître tstr, 3?: PIN, 4?: risque classique accepté bool}` | `{1: rang}` |
 | 162 | `UnlockWithMethod` | verrouillé | `{1: rang, 2?: PIN}` | — |
 | 163 | `RemoveMethod` | ouvert | `{1: rang}` | — |
+| 164 | `BindToDevice` | ouvert | `{1: mot de passe maître tstr, 2?: sans kit accepté bool}` | — |
+| 165 | `Unbind` | ouvert | `{1: mot de passe maître tstr}` | — |
 
 - `UnlockMethods` lit l'en-tête en clair quand le coffre est verrouillé ; aucun geste.
 - `EnrollMethod` : frein (§ 6) ; coffre ouvert ; pour Windows Hello (5) et Touch ID (3),
@@ -1812,6 +1830,23 @@ macOS) ; sous Windows, le système le demande lui-même.
 - `RemoveMethod` : la dernière méthode seulement (`Unsupported` sinon) ; le mot de passe et le
   kit (`InvalidInput`) ne se retirent pas ici. La clé Windows Hello ou Android Keystore est
   ensuite supprimée du système.
+- `BindToDevice` (ADR 0087, `format.md` § 4.2.2) : frein ; coffre ouvert et non lié
+  (`Unsupported` sinon) ; ce poste doit pouvoir lier (Secure Enclave, Android Keystore :
+  `MethodUnavailable` sinon) ; **un kit de recouvrement présent, ou la clé 2 à `true`**, sinon
+  `RecoveryRequired`, avant la vérification du mot de passe ; puis mot de passe maître (un
+  mot de passe faux compte comme un échec de déverrouillage), création de la clé matérielle
+  **sans geste**, et réécriture de l'en-tête : la méthode liée remplace le mot de passe au rang
+  0 et le fichier passe en version 4. Un lien sans kit s'écrit au journal
+  `kind=bound_without_recovery`.
+- `Unbind` : frein ; coffre ouvert et lié (`Unsupported` sinon) ; mot de passe maître et
+  matériel de ce poste ; la méthode du mot de passe revient au rang 0, la clé matérielle est
+  supprimée du système quand elle y vit (Android Keystore).
+- **Coffre lié** : `Unlock` (2) avec le mot de passe ouvre le coffre lié, le noyau demandant
+  au matériel de ce poste son matériau sans geste ; si ce matériel manque ou ne tient pas la
+  clé (autre poste, réinitialisation), `Unsupported`, et le client propose le kit de
+  recouvrement. `ChangePassword` (63) et `EnrollMethod` vérifient le mot de passe de même. Une
+  ouverture par le kit impose un nouveau mot de passe, écrit **délié** : le client propose de
+  lier de nouveau.
 - Le geste se fait **hors du verrou du noyau** (comme l'import KeePass) : les autres clients et
   le verrouillage automatique continuent. Un seul geste à la fois : une seconde demande qui en
   exige un reçoit `Busy`. Le système abandonne après 60 s.
@@ -1826,6 +1861,7 @@ macOS) ; sous Windows, le système le demande lui-même.
 | 163 | `PinRequired` | PIN absent ou faux ; le nombre d'essais restants n'est pas donné |
 | 164 | `PinBlocked` | Clé de sécurité bloquée |
 | 165 | `ClassicalFactorNotAccepted` | Ajout de Windows Hello ou Touch ID sans l'acceptation explicite du risque post-quantique résiduel (clé 4 d'`EnrollMethod`) ; le client affiche l'avertissement et fait confirmer |
+| 166 | `RecoveryRequired` | `BindToDevice` sans kit de recouvrement et sans l'acceptation explicite de perdre le coffre avec le poste (clé 2) ; le client propose de créer un kit, ou fait confirmer |
 
 Les codes généraux gardent leur sens : `UnlockFailed` (mot de passe maître faux, refus du
 matériel, en-tête altéré), `Throttled` avec `{1: secondes}`, `Locked`, `AlreadyUnlocked`,
@@ -1844,6 +1880,8 @@ Une méthode Windows Hello ou Touch ID déjà enrôlée continue d'ouvrir le cof
 | `methods` | `UnlockMethods` |
 | `methods add hello\|touchid\|fido2` | `EnrollMethod` (mot de passe maître redemandé sans écho ; PIN demandé si le noyau répond `PinRequired`). `hello` et `touchid` exigent `--accepter-risque-classique` : sans elle, l'avertissement s'affiche et la commande échoue sans rien demander |
 | `methods remove RANG` | `RemoveMethod` |
+| `methods bind [--sans-kit]` | `BindToDevice` (mot de passe redemandé sans écho ; `--sans-kit` accepte de perdre le coffre avec le poste quand il n'a pas de kit) |
+| `methods unbind` | `Unbind` (mot de passe redemandé sans écho) |
 | `unlock --materiel [RANG]` | `Status`, `UnlockMethods`, `UnlockWithMethod` (sans rang : la première méthode matérielle utilisable), `Status` |
 
 ### 21.6 Points ouverts
@@ -2052,7 +2090,7 @@ toutes lettres. Réponses : `credential`, `clientData`, `attestation`, `authData
 le nom du code (`verification_required`, `credential_excluded`, `algorithm_unsupported`,
 `invalid_input`…).
 
-### 15.11 Enrôlement d'un appareil par le serveur (opérations 190 à 196)
+### 15.11 Enrôlement d'un appareil par le serveur (opérations 190 à 198)
 
 Décision : ADR 0081 (`sync-protocol.md` § 14). Le nouvel appareil N n'a pas de coffre ; ses
 opérations (190 à 193) sont servies sans coffre ouvert. Celles de l'appareil de
@@ -2068,6 +2106,7 @@ certification E (194 à 196) exigent un coffre ouvert et un serveur rattaché et
 | 195 | `DeviceEnrolApprove` | E | oui | `{1: appareil}` | — |
 | 196 | `DeviceEnrolComplete` | E | oui | `{1: appareil}` | `{1?: casiers uint}`, absente tant que N ne s'est pas authentifié |
 | 197 | `ServerInvitation` | E (ou tout appareil rattaché) | non | — | `{1: lien d'invitation, sur une ligne}` |
+| 198 | `MemberDevices` | tout appareil rattaché | non | — | `{1: [appareil du membre]}` |
 
 Détails :
 
@@ -2108,6 +2147,26 @@ Détails :
    vérifié (adresse, AC du site, empreinte) ; il ne contient aucun secret. L'application de
    poste et la ligne de commande l'affichent aussi en code QR, à lire avec l'appareil photo du
    téléphone, qui le colle ensuite dans « Rejoindre mon compte ».
+8. **`MemberDevices`** — les appareils du membre tels que cet appareil les connaît, pour
+   retrouver un téléphone perdu ou volé et le révoquer par `DeviceRevoke` (§ 15.3, ADR 0059).
+   Serveur non rattaché : `NotJoined`. Sans réseau : l'état de la dernière synchronisation,
+   lu dans le registre des clés local (inscriptions et révocations du membre) et dans les
+   casiers tenus ici (appareils actifs et leurs certificats). Un appareil du membre est
+   `{1: appareil bstr(16), 2: cet appareil bool, 3: révoqué bool, 4?: inscrit uint (ms),
+   5?: émis uint (ms), 6?: code d'enrôlement tstr(20), 7: [casier]}` :
+   - 2 : l'appareil de ce noyau, toujours présent ;
+   - 3 : révoqué au registre ou dans un casier tenu ici ;
+   - 4 : heure indicative du serveur à l'inscription du certificat au registre, absente si le
+     registre local ne l'a pas encore ;
+   - 5 : heure indicative d'émission du certificat, et 6 : le code que l'appareil affichait
+     en rejoignant le compte (`sync-protocol.md` § 14, calculé sur son identifiant et ses
+     clés publiques), présents seulement si un casier tenu ici porte le certificat (ou pour
+     cet appareil) ; ce n'est pas le code de contrôle de `ServerIdentity` ;
+   - 7 : casiers tenus ici où l'appareil est actif, c'est-à-dire ce qu'il a pu lire : après
+     sa révocation, l'interface propose la liste de leurs secrets à changer.
+
+   Ordre : cet appareil, puis les appareils actifs par inscription, les révoqués en dernier.
+   Données publiques seulement ; le résultat ne dit rien des appareils des autres membres.
 
 ## 24. Adresses et étiquettes d'un secret (version 15)
 

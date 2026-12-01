@@ -36,6 +36,12 @@ pub(crate) fn server_message(code: ServerCode) -> String {
         ServerCode::ServerUnreachable => {
             "serveur injoignable, ou connexion sécurisée impossible.".into()
         }
+        ServerCode::DeviceRevoked => "cet appareil a été révoqué depuis un autre de vos \
+            appareils : ses casiers partagés en ont été effacés, son casier personnel est gardé."
+            .into(),
+        ServerCode::ServerRefused(3) => "le serveur refuse cet appareil : compte pas encore créé, \
+            ou appareil révoqué depuis un autre de vos appareils (définitif)."
+            .into(),
         ServerCode::ServerRefused(c) => format!("le serveur a refusé la demande (code {c})."),
         ServerCode::Forbidden => "votre rôle dans ce casier ne permet pas cette action.".into(),
         ServerCode::UnknownMember => "membre inconnu du serveur.".into(),
@@ -635,6 +641,45 @@ pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), Stri
     }
 }
 
+/// `appareil liste`: the devices of the member as this device knows them (`MemberDevices`),
+/// to find a lost or stolen phone and revoke it.
+pub fn run_device_list(session: &Session) -> Result<(), String> {
+    let mut c = session.connect(false)?;
+    let ServerReply::Devices(devices) = call_server(&mut c, &ServerRequest::MemberDevices)? else {
+        return bad_reply();
+    };
+    for d in &devices {
+        let state = if d.this_device {
+            "cet appareil"
+        } else if d.revoked {
+            "révoqué"
+        } else {
+            "actif"
+        };
+        let code = d
+            .enrol_code
+            .as_deref()
+            .map(grouped)
+            .unwrap_or_else(|| "—".into());
+        let when = d
+            .logged_ms
+            .map(|t| format!("inscrit le {}", crate::selfmode::date(t)))
+            .unwrap_or_else(|| "pas encore au registre local".into());
+        say(&format!(
+            "{}  {state:<12}  {code}  {when}  {} casier(s)",
+            hex(&d.device),
+            d.lockers.len()
+        ));
+    }
+    if devices.iter().any(|d| !d.this_device && !d.revoked) {
+        note(
+            "Le code est celui que l'appareil affichait en rejoignant votre compte. Pour un \
+             appareil perdu ou volé : hirzla appareil revoquer IDENTIFIANT.",
+        );
+    }
+    Ok(())
+}
+
 /// `appareil revoquer APPAREIL [--oui]` (ADR 0059): the member key of this device signs
 /// the revocation, published in every locker where the device appears.
 pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Result<(), String> {
@@ -646,7 +691,9 @@ pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Re
         note(&format!(
             "L'appareil {} ne pourra plus lire les nouvelles versions de vos casiers. La \
              révocation est signée par votre clé de membre, publiée dans chaque casier où il \
-             figure, dont la clé tourne. Elle est définitive.",
+             figure, dont la clé tourne. Elle est définitive. À sa prochaine connexion, il \
+             effacera ses casiers partagés ; hors ligne ou modifié, il ne le fera pas : \
+             changez quand même les mots de passe sensibles.",
             hex(&device)
         ));
         if !confirm("Révoquer cet appareil ? Tapez « oui » pour confirmer : ")? {

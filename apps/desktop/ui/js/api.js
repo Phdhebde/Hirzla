@@ -346,6 +346,8 @@ export const api = {
   revokeRole: (locker, member) => call("revoke_role", { locker, member }),
   /** @param {string} device @returns {Promise<number>} Lockers where the revocation was published (ADR 0059). */
   revokeDevice: (device) => call("revoke_device", { device }),
+  /** @returns {Promise<Array<{ device: string, this_device: boolean, revoked: boolean, logged_ms: number | null, enrol_code: string | null, lockers: string[] }>>} */
+  memberDevices: () => call("member_devices"),
   /** @returns {Promise<{ link: string, size: number, modules: string }>} */
   serverInvitation: () => call("server_invitation"),
   /** @param {string} code @returns {Promise<{ fingerprint: string, device: string }>} */

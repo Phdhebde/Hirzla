@@ -1,98 +1,400 @@
-/* Hirzla Android — mobile screens (ADR 0080 § 8). Tokens: tokens.css (brand/README.md). */
+/* Hirzla Android — mobile screens (ADR 0080 § 8). Colours come from tokens.css (copy of
+   brand/tokens.css); this file derives the interface from them, as the desktop application
+   does (apps/desktop/ui/css/app.css, brand/README.md § Interface).
+
+   Direction: flat surfaces (white, Fonte in the dark theme), Space Grotesk for the whole
+   interface, near-black pill buttons, grey discs for icon buttons. Braise is an accent only:
+   the logo and the state marks. Actions sit at the bottom of the screen, within reach of the
+   thumb. Motion: a press answers at once; nothing animates on what is used all day long
+   (screens, list, search); the confirmation slides in and leaves faster than it came. */
+
+:root {
+  color-scheme: light;
+  --hz-fond: #FFFFFF;
+  --hz-surface: #FFFFFF;
+  --hz-surface-2: #F4F5F6;   /* grey fills: groups, search, fields, icon buttons */
+  --hz-appui: #EAEDEE;       /* a row or a disc under the finger */
+  --hz-texte: var(--hz-fonte);
+  --hz-texte-secondaire: var(--hz-acier);
+  --hz-bordure: #E6E9EB;
+  --hz-lien: var(--hz-braise-foncee);
+  --hz-principal: var(--hz-fonte);
+  --hz-principal-texte: var(--hz-givre);
+  --hz-focus: var(--hz-fonte);
+  --hz-symbole: url("../img/hirzla-symbole-fond-clair.svg");
+  --hz-rayon: 12px;
+  --hz-rayon-groupe: 16px;
+  --hz-marge: 20px;
+  --hz-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hz-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --hz-ease-tiroir: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Dark: Fonte everywhere, the same flat structure; state colours quieter than tokens.css,
+   whose light backgrounds glare on Fonte (same hues, same shapes). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --hz-fond: var(--hz-fonte);
+    --hz-surface: var(--hz-fonte);
+    --hz-surface-2: #23292D;
+    --hz-appui: #2C3338;
+    --hz-texte: var(--hz-givre);
+    --hz-texte-secondaire: var(--hz-brume);
+    --hz-bordure: #30373C;
+    --hz-lien: var(--hz-braise);
+    --hz-principal: var(--hz-givre);
+    --hz-principal-texte: var(--hz-fonte);
+    --hz-focus: var(--hz-givre);
+    --hz-symbole: url("../img/hirzla-symbole-fond-sombre.svg");
+    --hz-scelle: #8FD6B1;  --hz-scelle-fond: #1E3A2E;
+    --hz-ouvert: #F5B08A;  --hz-ouvert-fond: #45291A;
+    --hz-alerte: #F3A6A1;  --hz-alerte-fond: #4A2220;
+  }
+}
+
+/* ---- Base ---------------------------------------------------------------------------- */
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; min-height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--hz-fond);
   color: var(--hz-texte);
-  font: 16px/1.45 var(--hz-font-texte);
+  font: 400 16px/1.45 var(--hz-font-titre);
   -webkit-tap-highlight-color: transparent;
+  /* The web view must not bounce or refresh under the finger: this is an application. */
+  overscroll-behavior: none;
 }
 [hidden] { display: none !important; }
-h1 { font: 600 1.4rem/1.2 var(--hz-font-titre); margin: .5rem 0; display: flex; align-items: center; gap: .5rem; }
+.visuellement-cache {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+h1, h2, p { margin: 0; }
+.grand-titre { font: 500 1.75rem/1.15 var(--hz-font-titre); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.titre-centre { font: 500 1.375rem/1.2 var(--hz-font-titre); display: inline-flex; align-items: center; gap: 10px; }
+h2 { font: 500 1.0625rem/1.3 var(--hz-font-titre); }
+.secondaire { color: var(--hz-texte-secondaire); }
+.mono { font-family: var(--hz-font-mono); }
+/* Text the user does not mean to select: buttons and labels under a long press. */
+button, .libelle, .etat, .barre { -webkit-user-select: none; user-select: none; }
+
+/* ---- Screens --------------------------------------------------------------------------- */
 .ecran {
-  min-height: 100%;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  padding:
+    max(12px, env(safe-area-inset-top)) var(--hz-marge)
+    max(20px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 16px;
 }
-.ecran-centre { display: flex; flex-direction: column; justify-content: center; }
-.pile { display: flex; flex-direction: column; gap: 14px; }
+/* A form fills the screen: its fields at the top, its actions at the bottom. */
+.formulaire { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.pile { display: flex; flex-direction: column; gap: 16px; }
+.haut {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 32px 0;
+}
+.bas { display: flex; flex-direction: column; gap: 10px; }
+.bas > .bouton { width: 100%; }
+.ecran-centre .bas { min-height: 52px; }
+.bas-fixe { margin-top: auto; }
+
 .marque { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.symbole { width: 40px; height: 40px; }
-.logotype { font: 600 1.25rem var(--hz-font-titre); letter-spacing: .18em; }
-.secondaire { color: var(--hz-texte-secondaire); margin: 0; }
-.centre { text-align: center; padding: 24px 0; }
-.champ { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; color: var(--hz-texte-secondaire); }
-input {
-  font: 1rem var(--hz-font-texte);
-  color: var(--hz-texte);
-  background: var(--hz-surface);
-  border: 1px solid var(--hz-bordure);
-  border-radius: 10px;
-  padding: 12px 14px;
-  width: 100%;
+.symbole {
+  width: 36px; height: 36px; flex: none;
+  background: var(--hz-symbole) center / contain no-repeat;
 }
-input[type="password"], .mono { font-family: var(--hz-font-mono); }
-textarea { resize: vertical; }
-select, textarea {
-  font: 1rem var(--hz-font-texte);
-  color: var(--hz-texte);
-  background: var(--hz-surface);
-  border: 1px solid var(--hz-bordure);
-  border-radius: 10px;
-  padding: 12px 14px;
-  width: 100%;
-}
-textarea { font-family: var(--hz-font-mono); font-size: .85rem; }
-.code { font-size: 1.5rem; letter-spacing: .08em; text-align: center; margin: 8px 0; overflow-wrap: anywhere; }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--hz-braise); outline-offset: 1px; }
-.bouton {
-  font: 500 1rem var(--hz-font-texte);
-  color: var(--hz-texte);
-  background: var(--hz-surface);
-  border: 1px solid var(--hz-bordure);
-  border-radius: 10px;
-  padding: 12px 16px;
-  min-height: 48px;
-}
-.bouton:disabled { opacity: .5; }
-.bouton-principal { background: var(--hz-braise); border-color: var(--hz-braise); color: var(--hz-fonte); }
-.bouton-discret { background: transparent; border-color: transparent; padding: 8px 10px; color: var(--hz-lien); }
-.erreur {
-  margin: 0; padding: 10px 12px; border-radius: 10px;
-  background: var(--hz-alerte-fond); color: var(--hz-alerte);
-}
-.barre { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+.symbole-grand { width: 72px; height: 72px; margin-bottom: 8px; }
+.logotype { font: 600 1.125rem var(--hz-font-titre); letter-spacing: .06em; }
+
+/* ---- Bars ------------------------------------------------------------------------------ */
+.barre { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .espace { flex: 1; }
-.etat { display: inline-flex; align-items: center; gap: 6px; color: var(--hz-texte-secondaire); font-size: .9rem; }
-.forme { display: inline-block; width: 10px; height: 10px; }
-.forme-carre { background: var(--hz-scelle); }
-.forme-rond { background: var(--hz-braise); border-radius: 50%; }
-.recherche { margin-bottom: 12px; }
-.liste { list-style: none; margin: 0; padding: 0 0 88px; }
-.liste-courte { padding-bottom: 0; }
-.liste li {
-  background: var(--hz-surface);
-  border: 1px solid var(--hz-bordure);
-  border-radius: 12px;
-  margin-bottom: 8px;
-}
-.liste button {
-  all: unset; display: block; width: 100%; padding: 12px 14px; box-sizing: border-box;
-}
-.liste .titre { display: block; font-weight: 600; }
-.liste .sous-titre { display: block; color: var(--hz-texte-secondaire); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flottant { position: fixed; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
-.ligne-champ {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--hz-surface); border: 1px solid var(--hz-bordure); border-radius: 12px; padding: 10px 12px;
-}
-.ligne-champ > div { flex: 1; min-width: 0; }
-.libelle { display: block; font-size: .8rem; color: var(--hz-texte-secondaire); }
-.valeur { display: block; overflow-wrap: anywhere; }
-.annonce {
-  position: fixed; left: 16px; right: 16px; bottom: max(84px, env(safe-area-inset-bottom));
-  background: var(--hz-ardoise); color: var(--hz-givre); border-radius: 10px; padding: 12px 14px; z-index: 10;
+.etat { display: inline-flex; align-items: center; gap: 6px; color: var(--hz-texte-secondaire); font-size: .875rem; }
+.entete-collant {
+  position: sticky; top: 0; z-index: 2;
+  margin: calc(-1 * max(12px, env(safe-area-inset-top))) calc(-1 * var(--hz-marge)) 0;
+  padding: max(12px, env(safe-area-inset-top)) var(--hz-marge) 8px;
+  background: var(--hz-fond);
+  display: flex; flex-direction: column; gap: 12px;
 }
 
-/* The name of the active vault in the bar (ADR 0085): chosen by the user, up to 64 bytes. */
-.coffre-nom { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#ecran-coffres .liste { margin: 12px 0; }
+/* ---- State shapes: square sealed, round open, triangle alert --------------------------- */
+.forme { display: inline-block; width: 10px; height: 10px; flex: none; }
+.forme-carre { background: var(--hz-scelle); border-radius: 2px; }
+.forme-rond { background: var(--hz-braise); border-radius: 50%; }
+.forme-triangle { background: var(--hz-alerte); clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 12px; height: 11px; }
+
+/* ---- Fields ---------------------------------------------------------------------------- */
+.champ { display: flex; flex-direction: column; gap: 8px; }
+.champ > span:first-child { font-size: .875rem; color: var(--hz-texte-secondaire); }
+.champ small { font-size: .8125rem; color: var(--hz-texte-secondaire); }
+.saisie {
+  /* 16 px at least: Android must not zoom on the field. */
+  font: 400 1rem var(--hz-font-titre);
+  color: var(--hz-texte);
+  background: var(--hz-surface-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--hz-rayon);
+  padding: 13px 14px;
+  min-height: 52px;
+  width: 100%;
+  appearance: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.saisie::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
+.saisie:focus { outline: none; border-color: var(--hz-focus); background: var(--hz-surface); }
+.saisie-mono { font-family: var(--hz-font-mono); }
+textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
+.saisie-groupe { display: flex; gap: 8px; }
+.saisie-groupe .saisie { flex: 1; min-width: 0; }
+
+.recherche {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--hz-surface-2); border-radius: 999px; padding: 0 16px; min-height: 48px;
+  color: var(--hz-texte-secondaire);
+}
+.recherche input {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none; padding: 12px 0;
+  font: 400 1rem var(--hz-font-titre); color: var(--hz-texte); appearance: none;
+}
+.recherche input::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
+.recherche input::-webkit-search-cancel-button { appearance: none; }
+.recherche:focus-within { box-shadow: inset 0 0 0 1.5px var(--hz-focus); }
+#ecran-remplir .recherche { margin-top: 8px; }
+
+.erreur {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 12px 14px; border-radius: var(--hz-rayon);
+  background: var(--hz-alerte-fond); color: var(--hz-alerte); font-size: .9375rem;
+}
+.erreur::before {
+  content: ""; flex: none; width: 11px; height: 10px; background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ---- Buttons --------------------------------------------------------------------------- */
+.bouton {
+  font: 500 1rem var(--hz-font-titre);
+  border-radius: 999px; border: 1.5px solid transparent;
+  padding: 12px 22px; min-height: 52px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--hz-texte); background: transparent;
+  transition: background-color 120ms ease, color 120ms ease, transform 160ms var(--hz-ease-out);
+  touch-action: manipulation;
+}
+/* A press answers at once: the button gives way a little. */
+.bouton:active:not(:disabled) { transform: scale(0.97); }
+.bouton:disabled { opacity: .5; }
+.bouton:focus-visible { outline: 2px solid var(--hz-focus); outline-offset: 2px; }
+/* One main action per zone: a near-black pill (Givre in the dark theme). Braise is not a
+   button colour. */
+.bouton-principal { background: var(--hz-principal); color: var(--hz-principal-texte); }
+.bouton-secondaire { border-color: var(--hz-texte); }
+.bouton-secondaire:active:not(:disabled) { background: var(--hz-surface-2); }
+.bouton-texte { color: var(--hz-texte-secondaire); min-height: 44px; padding: 8px 12px; font-size: .9375rem; }
+.bouton-texte:active:not(:disabled) { color: var(--hz-texte); }
+.bouton-danger { color: var(--hz-alerte); }
+/* Icon buttons: a grey disc, 44 px, the size of a finger. */
+.bouton-icone {
+  background: var(--hz-surface-2); width: 44px; min-height: 44px; height: 44px; padding: 0; flex: none;
+}
+.bouton-icone:active:not(:disabled) { background: var(--hz-appui); transform: scale(0.94); }
+.bouton-envoyer { width: 52px; height: 52px; background: var(--hz-principal); color: var(--hz-principal-texte); }
+.bouton-envoyer:active:not(:disabled) { background: var(--hz-principal); }
+/* With the fingerprint offered, it is the main action: the password arrow steps back to grey. */
+#ouverture-empreinte:not([hidden]) ~ .saisie-groupe .bouton-envoyer { background: var(--hz-surface-2); color: var(--hz-texte); }
+#ouverture-empreinte:not([hidden]) ~ .saisie-groupe .bouton-envoyer:active:not(:disabled) { background: var(--hz-appui); }
+/* A small grey pill: the active vault in the bar. */
+.bouton-puce {
+  background: var(--hz-surface-2); min-height: 32px; padding: 4px 12px; font-size: .875rem;
+}
+.bouton-puce:active:not(:disabled) { background: var(--hz-appui); }
+.coffre-nom { min-width: 0; max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+/* The main action of the list floats above it, at the right, where the thumb rests. */
+.flottant {
+  position: fixed; z-index: 3;
+  right: var(--hz-marge); bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  min-height: 56px; padding: 14px 24px 14px 20px;
+  box-shadow: 0 6px 20px rgb(27 32 35 / .22);
+}
+/* Copied: the icon becomes a check, in the sealed colour, for a moment. */
+.bouton.copie { color: var(--hz-scelle); }
+
+/* Icons: strokes in the text colour, from the sprite of index.html. */
+.icone {
+  width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.vignette {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--hz-surface-2); color: var(--hz-texte-secondaire);
+  font: 500 1rem var(--hz-font-titre); text-transform: uppercase;
+}
+.vignette-grande { width: 64px; height: 64px; font-size: 1.5rem; }
+.vignette-grande .icone { width: 26px; height: 26px; }
+
+/* ---- Lists ------------------------------------------------------------------------------ */
+.liste { list-style: none; margin: 0 calc(-1 * var(--hz-marge) + 8px); padding: 0 0 104px; }
+.liste-courte { padding-bottom: 0; }
+.liste button {
+  all: unset; box-sizing: border-box; width: 100%;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 12px; min-height: 64px; border-radius: var(--hz-rayon);
+  -webkit-user-select: none; user-select: none;
+  /* No movement on a row: the list is used all day long. Only the background answers. */
+  transition: background-color 120ms ease;
+}
+.liste button:active { background: var(--hz-surface-2); }
+.liste button:focus-visible { outline: 2px solid var(--hz-focus); outline-offset: -2px; }
+.liste .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.liste .titre { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.liste .sous-titre {
+  color: var(--hz-texte-secondaire); font-size: .875rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.liste .chevron { color: var(--hz-texte-secondaire); width: 18px; height: 18px; }
+#ecran-coffres .liste { margin-top: 4px; margin-bottom: 4px; }
+.vide { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 56px 24px; }
+.vide .vignette { margin-bottom: 10px; }
+.vide p:not(.secondaire) { font-weight: 500; }
+
+/* ---- One secret -------------------------------------------------------------------------- */
+.fiche-tete { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 0 4px; }
+.fiche-tete .vignette { margin-bottom: 6px; color: var(--hz-texte); }
+#detail-hotes { overflow-wrap: anywhere; }
+.groupe {
+  background: var(--hz-surface-2); border-radius: var(--hz-rayon-groupe); padding: 4px 16px;
+}
+.ligne-champ { display: flex; align-items: center; gap: 8px; padding: 14px 0; min-height: 72px; }
+.ligne-champ + .ligne-champ { border-top: 1px solid var(--hz-bordure); }
+.ligne-champ > div { flex: 1; min-width: 0; }
+/* On a grey group, the discs take the page colour. */
+.groupe .bouton-icone { background: var(--hz-fond); }
+.groupe .bouton-icone:active:not(:disabled) { background: var(--hz-appui); }
+.libelle { display: block; font-size: .8125rem; color: var(--hz-texte-secondaire); margin-bottom: 2px; }
+.valeur { display: block; overflow-wrap: anywhere; font-size: .9375rem; }
+
+/* ---- Settings ------------------------------------------------------------------------------ */
+.groupe-reglage { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.groupe-tete { display: flex; gap: 14px; align-items: center; }
+.groupe-tete .vignette { background: var(--hz-fond); color: var(--hz-texte); }
+.groupe-tete p { font-size: .875rem; }
+.groupe-reglage .saisie { background: var(--hz-fond); }
+.groupe-reglage .saisie:focus { background: var(--hz-fond); }
+.groupe-reglage .bouton { width: 100%; }
+
+/* ---- Joining ----------------------------------------------------------------------------------- */
+.code {
+  font-size: 1.5rem; letter-spacing: .06em; text-align: center; overflow-wrap: anywhere;
+  background: var(--hz-surface-2); border-radius: var(--hz-rayon-groupe); padding: 20px 16px;
+}
+#rejoindre-empreinte-valeur { font-size: 1.0625rem; line-height: 1.7; }
+.code-ligne {
+  background: var(--hz-surface-2); border-radius: var(--hz-rayon); padding: 12px 14px;
+  font-size: .9375rem; overflow-wrap: anywhere;
+}
+.attente { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.attente::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  border: 2px solid var(--hz-bordure); border-top-color: var(--hz-texte);
+  animation: tourne 700ms linear infinite;
+}
+@keyframes tourne { to { rotate: 360deg; } }
+/* Synchronising: the arrows turn until the server answers; the disc stays full, not faded. */
+.bouton-icone.en-cours:disabled { opacity: 1; }
+.bouton-icone.en-cours .icone { animation: tourne 800ms linear infinite; }
+
+/* ---- Confirmation ------------------------------------------------------------------------------ */
+/* Slides in from the bottom edge it lives on, and leaves faster than it came. A transition,
+   not keyframes: a second message retargets the first instead of restarting it. */
+.annonce {
+  position: fixed; z-index: 10;
+  left: var(--hz-marge); right: var(--hz-marge);
+  bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+  background: var(--hz-principal); color: var(--hz-principal-texte);
+  border-radius: 14px; padding: 14px 16px; font-size: .9375rem;
+  box-shadow: 0 8px 24px rgb(27 32 35 / .2);
+  opacity: 0; transform: translateY(12px) scale(0.98); pointer-events: none;
+  transition: opacity 180ms ease, transform 200ms var(--hz-ease-out);
+}
+.annonce.visible {
+  opacity: 1; transform: none;
+  transition: opacity 240ms ease, transform 360ms var(--hz-ease-tiroir);
+}
+
+/* Less motion asked: colours stay, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .bouton:active:not(:disabled), .bouton-icone:active:not(:disabled) { transform: none; }
+  .annonce, .annonce.visible { transform: none; }
+  .attente::before, .bouton-icone.en-cours .icone { animation-duration: 2s; }
+}
+
+/* Joining an account: where the user stands, at the same height on every step. */
+.etape { font-size: .875rem; color: var(--hz-texte-secondaire); }
+.barre .bouton-icone + .etape { margin-left: 6px; }
+
+/* ---- A choice field that opens a sheet ----------------------------------------------------- */
+.choix-bouton {
+  display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+  padding: 10px 14px 10px 10px; min-height: 60px;
+  transition: background-color 120ms ease, transform 160ms var(--hz-ease-out);
+}
+.choix-bouton:active { background: var(--hz-appui); transform: scale(0.98); }
+.choix-bouton:focus-visible { outline: 2px solid var(--hz-focus); outline-offset: 2px; }
+.choix-bouton > .icone { color: var(--hz-texte-secondaire); }
+.choix-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.choix-texte > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choix-texte small { font-size: .8125rem; color: var(--hz-texte-secondaire); }
+.vignette-petite { width: 36px; height: 36px; background: var(--hz-fond); color: var(--hz-texte); }
+.vignette-petite .icone { width: 18px; height: 18px; }
+
+/* ---- Sheet ------------------------------------------------------------------------------------ */
+/* Enters on the drawer curve, slower than it leaves; transitions, so a close during the
+   opening reverses from where the panel is. While the finger drags, JS sets the transform. */
+.feuille { position: fixed; inset: 0; z-index: 20; }
+.feuille-fond {
+  position: absolute; inset: 0; background: rgb(12 15 17 / .45);
+  opacity: 0; transition: opacity 200ms ease;
+}
+.feuille-panneau {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--hz-fond); border-radius: 24px 24px 0 0;
+  padding: 10px var(--hz-marge) max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  display: flex; flex-direction: column; gap: 6px;
+  transform: translateY(100%);
+  transition: transform 240ms var(--hz-ease-out);
+  box-shadow: 0 -8px 32px rgb(12 15 17 / .18);
+  /* The finger drags the sheet, the browser does not pan it. A long list scrolls instead,
+     and the sheet is then dragged by its handle and title only. */
+  touch-action: none;
+}
+.feuille-panneau.defile { touch-action: pan-y; }
+.feuille-panneau.defile :is(.feuille-poignee, h2, #feuille-aide) { touch-action: none; }
+.feuille.ouverte .feuille-fond { opacity: 1; transition-duration: 320ms; }
+.feuille.ouverte .feuille-panneau { transform: none; transition: transform 420ms var(--hz-ease-tiroir); }
+.feuille.glisse .feuille-panneau, .feuille.glisse .feuille-fond { transition: none; }
+.feuille-poignee {
+  width: 40px; height: 4px; border-radius: 2px; background: var(--hz-bordure);
+  margin: 0 auto 10px; flex: none;
+}
+.feuille h2 { font-size: 1.25rem; }
+.feuille .liste { margin-top: 10px; }
+.feuille .liste button[aria-selected="true"] .titre { font-weight: 600; }
+.feuille .coche { color: var(--hz-texte); width: 22px; height: 22px; }
+@media (prefers-color-scheme: dark) {
+  .feuille-panneau { background: var(--hz-surface-2); }
+  .feuille .vignette { background: var(--hz-fonte); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feuille-panneau, .feuille.ouverte .feuille-panneau { transform: none; transition: opacity 200ms ease; opacity: 0; }
+  .feuille.ouverte .feuille-panneau { opacity: 1; }
+}
+/* The focus given back after the sheet closes is not a typing focus: no outline for the finger. */
+.choix-bouton:focus:not(:focus-visible) { border-color: transparent; background: var(--hz-surface-2); }
+
+/* The server could not be reached: alert colours and the triangle, a tap tries again. */
+.puce-alerte { background: var(--hz-alerte-fond); color: var(--hz-alerte); gap: 6px; white-space: nowrap; flex: none; }
+.puce-alerte:active:not(:disabled) { background: var(--hz-alerte-fond); }
+.puce-alerte .forme-triangle { width: 10px; height: 9px; }
+/* The chip says more than "Open", which goes without saying on the list: it takes its place. */
+.barre:has(#liste-hors-ligne:not([hidden])) .etat { display: none; }

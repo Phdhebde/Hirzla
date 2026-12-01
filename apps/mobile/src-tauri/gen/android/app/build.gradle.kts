@@ -104,6 +104,10 @@ val buildCore = tasks.register<Exec>("buildHirzlaCore") {
         "-o", "apps/mobile/src-tauri/gen/android/app/src/main/jniLibs",
         "build", "--release", "-p", "hirzla-mobile-core",
     )
+    // Declared, so that Gradle snapshots the library cargo just wrote: undeclared, the merge
+    // could package the previous one (seen on 2026-12-01). Cargo decides what to rebuild.
+    outputs.dir(file("src/main/jniLibs/arm64-v8a"))
+    outputs.upToDateWhen { false }
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
     .configureEach { dependsOn(buildCore) }

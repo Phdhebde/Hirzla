@@ -57,7 +57,11 @@ export function announce(text, ms = 4000) {
   const region = byId("annonces");
   const item = h("div", { class: "annonce", text });
   region.append(item);
-  setTimeout(() => item.remove(), ms);
+  setTimeout(() => {
+    // Leaves faster than it came, then goes away.
+    item.classList.add("sortie");
+    setTimeout(() => item.remove(), 150);
+  }, ms);
 }
 
 /**

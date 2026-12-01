@@ -1863,12 +1863,6 @@ fn an_unknown_device_is_revoked_from_its_alert() {
     assert_eq!(revoke(alice, [0x77; 16]), not_found);
     // Bob cannot revoke Alice's device: only her member key signs its revocation.
     assert_eq!(revoke(bob, p), not_found);
-    // The device is in no locker held by Alice yet: nowhere to publish the revocation.
-    assert_eq!(
-        revoke(alice, p),
-        Err(ServerCode::General(ErrorCode::Unsupported))
-    );
-
     // Bob shares his locker with Alice: the grant envelopes the key for both her devices.
     grant(bob, locker, alice.id, Role::Reader, None).unwrap();
     let alice_id = alice.id;
@@ -1910,6 +1904,67 @@ fn an_unknown_device_is_revoked_from_its_alert() {
     // Already revoked, also after a restart (from the annex and the key log).
     alice.restart();
     assert_eq!(revoke(alice, p), Err(ServerCode::AlreadyRevoked));
+}
+
+/// ADR 0066: a device certified with the member key, in no locker held by the member (it has
+/// received no key yet), is revoked from its alert: the revocation goes to the key log
+/// directly (`PostRevocation`). The server refuses its sessions, and nobody envelopes a key
+/// for it afterwards.
+#[test]
+fn a_device_in_no_locker_is_revoked_through_the_key_log() {
+    let tmp = tempdir();
+    let (server, mut m, locker) = joined(tmp.path(), &["bob", "alice"]);
+    let [bob, alice] = &mut m[..] else {
+        unreachable!()
+    };
+    alice.core.handle(Request::Lock).unwrap();
+    let pirate = pirate_device(alice);
+    let p = pirate.device_id();
+    assert_eq!(session_lockers(&server, &pirate), Some(Vec::new()));
+    alice
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap();
+    alice.sync();
+    assert!(alerts(alice)
+        .iter()
+        .any(|a| a.kind == AlertKind::UnknownOwnDevice && a.device == Some(p)));
+
+    // Bob still cannot revoke it: only Alice's member key signs its revocation.
+    assert_eq!(
+        bob.server(ServerRequest::DeviceRevoke { device: p }),
+        Err(ServerCode::General(ErrorCode::NotFound))
+    );
+    let revoke = |m: &mut Member| m.server(ServerRequest::DeviceRevoke { device: p });
+    assert_eq!(revoke(alice), Ok(ServerReply::DeviceRevoked { lockers: 0 }));
+    // Her own revocation is expected in the key log: no « révocation inconnue ».
+    assert!(!alerts(alice)
+        .iter()
+        .any(|a| a.kind == AlertKind::UnknownOwnRevocation));
+    assert_eq!(revoke(alice), Err(ServerCode::AlreadyRevoked));
+    // The server refuses the sessions of the revoked device.
+    assert_eq!(session_lockers(&server, &pirate), None);
+
+    // Bob shares his locker with Alice: only her own device receives the key.
+    grant(bob, locker, alice.id, Role::Reader, None).unwrap();
+    let alice_id = alice.id;
+    match bob.server(ServerRequest::LockerMembers { locker }).unwrap() {
+        ServerReply::Members { members, .. } => {
+            let a = members.iter().find(|x| x.member == alice_id).unwrap();
+            assert_eq!(a.devices, 1);
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+    alice.sync();
+    // Still revoked, without an alert, after a restart.
+    alice.restart();
+    assert_eq!(revoke(alice), Err(ServerCode::AlreadyRevoked));
+    alice.sync();
+    assert!(!alerts(alice)
+        .iter()
+        .any(|a| a.kind == AlertKind::UnknownOwnRevocation));
 }
 
 /// Replaces the local key log (key 5, `format.md` § 15.2) of `m`'s annex with the one of
@@ -2802,4 +2857,104 @@ fn a_second_device_is_enrolled_through_the_server() {
     alice.sync();
     phone.sync();
     assert_eq!(phone.password(travail, s2).unwrap(), "vpn-secret");
+
+    // Alice lists her devices (`MemberDevices`): this one first, then the phone, with the
+    // control code it showed while joining, inscribed and active in both lockers.
+    let devices = |m: &mut Member| match m.server(ServerRequest::MemberDevices).unwrap() {
+        ServerReply::Devices(d) => d,
+        other => panic!("devices expected, got {other:?}"),
+    };
+    let list = devices(&mut alice);
+    assert_eq!(list.len(), 2, "{list:?}");
+    assert!(list[0].this_device && !list[0].revoked);
+    assert!(list[0].enrol_code.is_some() && list[0].logged_ms.is_some());
+    let p = &list[1];
+    assert_eq!(p.device, device);
+    assert!(!p.this_device && !p.revoked);
+    assert_eq!(
+        p.enrol_code.as_deref(),
+        Some(code.replace(char::is_whitespace, "").as_str())
+    );
+    assert!(p.logged_ms.is_some() && p.issued_ms.is_some());
+    assert_eq!(p.lockers.len(), 2);
+    assert!(p.lockers.contains(&famille) && p.lockers.contains(&travail));
+    // The phone sees the same two devices, itself first.
+    let from_phone = devices(&mut phone);
+    assert_eq!(from_phone.len(), 2);
+    assert!(from_phone[0].this_device && from_phone[0].device == device);
+
+    // The phone keeps a secret of its own, in its personal locker.
+    let lockers_of = |m: &mut Member| match m
+        .core
+        .handle(Request::List {
+            query: None,
+            include_trash: false,
+        })
+        .unwrap()
+    {
+        Reply::List { lockers, .. } => lockers,
+        other => panic!("list expected, got {other:?}"),
+    };
+    let phone_personal = lockers_of(&mut phone)
+        .into_iter()
+        .find(|l| l.personal)
+        .unwrap()
+        .id;
+    let own = phone
+        .create(phone_personal, "Code du portail", "1234-portail")
+        .unwrap();
+
+    // The phone was stolen: Alice revokes it from her list. It is then listed as revoked,
+    // last, and what Alice writes afterwards no longer reaches it.
+    assert_eq!(
+        alice
+            .server(ServerRequest::DeviceRevoke { device })
+            .unwrap(),
+        ServerReply::DeviceRevoked { lockers: 2 }
+    );
+    let list = devices(&mut alice);
+    let last = list.last().unwrap();
+    assert_eq!(last.device, device);
+    assert!(last.revoked);
+    assert!(last.lockers.is_empty());
+    assert_eq!(
+        alice.server(ServerRequest::DeviceRevoke { device }),
+        Err(ServerCode::AlreadyRevoked)
+    );
+    let after = alice
+        .create(famille, "Après le vol", "nouveau-secret")
+        .unwrap();
+    alice.sync();
+
+    // At its next session the phone gets its revocation, signed by Alice's member key,
+    // verifies it, and erases its shared lockers (ADR 0089): what it read is gone from it,
+    // what Alice wrote afterwards never reached it. Its personal locker is kept, and the
+    // vault is back to the Self mode.
+    assert_eq!(
+        phone.server(ServerRequest::ServerSync),
+        Err(ServerCode::DeviceRevoked)
+    );
+    assert!(phone.password(famille, secret).is_err());
+    assert!(phone.password(travail, s2).is_err());
+    assert!(phone.password(famille, after).is_err());
+    assert_eq!(phone.password(phone_personal, own).unwrap(), "1234-portail");
+    assert!(lockers_of(&mut phone).iter().all(|l| l.personal));
+    match phone.server(ServerRequest::ServerStatus).unwrap() {
+        ServerReply::Status {
+            server, lockers, ..
+        } => {
+            assert!(server.is_none() && lockers.is_empty());
+        }
+        other => panic!("status expected, got {other:?}"),
+    }
+    assert_eq!(
+        phone.server(ServerRequest::ServerSync),
+        Err(ServerCode::NotJoined)
+    );
+    // Also after a restart: nothing of the shared lockers comes back.
+    phone.restart();
+    assert!(phone.password(famille, secret).is_err());
+    assert_eq!(phone.password(phone_personal, own).unwrap(), "1234-portail");
+    // Alice is not affected.
+    assert_eq!(alice.password(famille, after).unwrap(), "nouveau-secret");
 }
