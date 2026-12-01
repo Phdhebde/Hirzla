@@ -5,8 +5,10 @@
 
 use hirzla_core::client::Client;
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
+use hirzla_core::proto::ErrorReply;
 use hirzla_core::proto::{Reply, Request};
 use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
+use hirzla_core::totp::proto::{TotpReply, TotpRequest};
 
 use crate::error::MobileError;
 
@@ -48,5 +50,15 @@ impl CoreLink {
         self.client
             .call_methods(request)?
             .map_err(|(code, _)| MobileError::Method(code))
+    }
+
+    /// Sends a request of the TOTP family (`docs/api-locale.md`, ADR 0078).
+    ///
+    /// # Errors
+    /// [`MobileError`]; a refusal is [`MobileError::Refused`].
+    pub fn call_totp(&mut self, request: &TotpRequest) -> Result<TotpReply, MobileError> {
+        self.client
+            .call_totp(request)?
+            .map_err(|code| MobileError::Refused(ErrorReply::new(code)))
     }
 }

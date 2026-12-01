@@ -10,6 +10,16 @@ enum Phase: Equatable, Sendable {
     case unlocked
 }
 
+/// Where an enrolment of this iPhone stands (ADR 0081, four steps as on Android).
+enum EnrolStep: Equatable, Sendable {
+    /// Step 2: the code to type on the computer; waiting for its answer.
+    case code(String)
+    /// Step 3: the member fingerprint to compare with the computer's.
+    case compare(fingerprint: String)
+    /// Step 4: the master password of the vault to create.
+    case password(fingerprint: String)
+}
+
 /// The state of the interface and every action it offers. It holds no key: index data, and the
 /// one value revealed on demand, for as long as a screen shows it.
 @MainActor
@@ -18,6 +28,12 @@ final class AppModel {
     private(set) var phase: Phase = .starting
     private(set) var status: VaultStatus?
     private(set) var entries: [SecretEntry] = []
+    /// The registered vaults (ADR 0085).
+    private(set) var vaults: [VaultInfo] = []
+    /// The enrolment in progress, if any.
+    private(set) var enrolment: EnrolStep?
+    /// When the shared lockers were last synchronised.
+    private(set) var syncedAt: Date?
     /// The last refusal, in French, for a banner.
     var message: String?
     private(set) var busy = false
@@ -83,6 +99,7 @@ final class AppModel {
             return
         }
         self.status = status
+        if let list = try? await core.listVaults() { vaults = list }
         switch status.state {
         case .absent: phase = .absent
         case .locked: phase = .locked; entries = []
@@ -90,6 +107,128 @@ final class AppModel {
             phase = .unlocked
             await search()
         }
+    }
+
+    // MARK: Vaults (ADR 0085)
+
+    /// Makes `vault` the active one; its core starts when needed.
+    func select(_ vault: VaultInfo) async {
+        guard !vault.active else { return }
+        query = ""
+        entries = []
+        if await run({ () async throws(CoreError) in try await core.selectVault(vault.id) }) != nil {
+            await refresh()
+        }
+    }
+
+    /// One more vault, named `alias`, locked once created; it becomes the active one.
+    @discardableResult
+    func createAnother(alias: String, password: String, confirmation: String) async -> Bool {
+        let alias = alias.trimmingCharacters(in: .whitespaces)
+        guard !alias.isEmpty else {
+            message = "Donnez un nom au coffre."
+            return false
+        }
+        let done = await run { () async throws(CoreError) in
+            try await core.create(password: password, confirmation: confirmation, alias: alias)
+        } != nil
+        if done { await refresh() }
+        return done
+    }
+
+    /// Erases the active vault from this iPhone (ADR 0091, `docs/api-locale.md` § 26), once
+    /// the screen held the first confirmation back 5 seconds. The second confirmation is
+    /// `password`, or Face ID / Touch ID when `nil`: the vault is locked, then opened again.
+    /// The other vault, if any, becomes the active one.
+    @discardableResult
+    func eraseVault(password: String?) async -> Bool {
+        let done = await run { () async throws(CoreError) in
+            try await core.eraseVault(password: password)
+        } != nil
+        guard done else {
+            // Nothing was erased, but the vault was locked by the second confirmation. The
+            // sheet stays to try again; the state is read once it closes (`erasureClosed`).
+            if let refusal = message { message = "\(refusal) Rien n'a été supprimé." }
+            return false
+        }
+        entries = []
+        query = ""
+        syncedAt = nil
+        await refresh()
+        return true
+    }
+
+    /// The erasure sheet closed without erasing: the vault it locked is shown as such.
+    func erasureClosed() async {
+        let refusal = message
+        await refresh()
+        message = refusal
+    }
+
+    // MARK: Server (ADR 0081)
+
+    /// Step 1: the invitation link. With registered vaults, the vault to come is one more.
+    func enrolStart(link: String, alias: String?) async {
+        let link = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !link.isEmpty else {
+            message = "Collez le lien d'invitation."
+            return
+        }
+        if let code = await run({ () async throws(CoreError) in
+            try await core.enrolStart(link: link, alias: alias)
+        }) {
+            enrolment = .code(code)
+        }
+    }
+
+    /// Step 2: asks once whether the computer answered. The view calls it every few seconds.
+    func enrolPoll() async {
+        guard case .code = enrolment else { return }
+        if let answer = await run({ () async throws(CoreError) in try await core.enrolWait() }),
+            let fingerprint = answer
+        {
+            enrolment = .compare(fingerprint: fingerprint)
+        }
+    }
+
+    /// Step 3: the fingerprints are identical.
+    func enrolConfirm() {
+        if case .compare(let fingerprint) = enrolment { enrolment = .password(fingerprint: fingerprint) }
+    }
+
+    /// Step 4: creates the vault, joins, synchronises.
+    @discardableResult
+    func enrolFinish(password: String, confirmation: String) async -> Bool {
+        guard case .password(let fingerprint) = enrolment else { return false }
+        let done = await run { () async throws(CoreError) in
+            try await core.enrolFinish(password: password, confirmation: confirmation, fingerprint: fingerprint)
+        } != nil
+        if done {
+            enrolment = nil
+            syncedAt = now()
+            await refresh()
+        }
+        return done
+    }
+
+    /// Abandons the enrolment; nothing stays.
+    func enrolCancel() async {
+        enrolment = nil
+        await run { () async throws(CoreError) in try await core.enrolCancel() }
+        await refresh()
+    }
+
+    /// Synchronises the shared lockers of the open vault, when it is joined to a server.
+    func sync() async {
+        guard phase == .unlocked, status?.joined == true else { return }
+        if await run({ () async throws(CoreError) in try await core.serverSync() }) != nil {
+            syncedAt = now()
+            await search()
+        }
+    }
+
+    func deviceCode() async -> String? {
+        await run { () async throws(CoreError) in try await core.deviceCode() } ?? nil
     }
 
     /// The application left the screen: the time is noted. The system may suspend the core
@@ -100,7 +239,11 @@ final class AppModel {
 
     /// The application is back: the vault is locked if it stayed away longer than the vault's
     /// automatic lock delay (ADR 0033), and the state read again.
+    ///
+    /// Only after the background: the application is also briefly inactive under a system sheet
+    /// (Face ID), which needs no refresh.
     func didBecomeActive() async {
+        guard backgroundSince != nil else { return }
         defer { backgroundSince = nil }
         if let since = backgroundSince, phase == .unlocked,
             now().timeIntervalSince(since) >= TimeInterval(status?.autoLockS ?? 0)
@@ -108,7 +251,10 @@ final class AppModel {
             await lock()
             return
         }
-        if phase != .starting { await refresh() }
+        if phase != .starting {
+            await refresh()
+            await sync()
+        }
     }
 
     // MARK: Vault
@@ -149,8 +295,9 @@ final class AppModel {
         await refresh()
     }
 
+    /// Locks every vault whose core runs.
     func lock() async {
-        await run { () async throws(CoreError) in try await core.lock() }
+        await run { () async throws(CoreError) in try await core.lockAll() }
         entries = []
         await refresh()
     }

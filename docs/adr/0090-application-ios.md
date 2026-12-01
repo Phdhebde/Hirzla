@@ -161,6 +161,35 @@ surfaces plates, pilules.
 - CI : tâche « iOS (simulateur) », simulateur allégé par `simslim`.
 - À la main : test I1 de `keystore-prototypes.md` (Face ID sur un iPhone).
 
+### 8. Second lot : plusieurs coffres, enrôlement, mode Serveur (2026-12-01)
+
+Ce que l'ADR 0085 (étape 5) et l'ADR 0081 décident pour Android s'applique à l'iPhone, avec
+ces adaptations :
+
+- **Un fil par emplacement de noyau** au lieu d'un processus : `run_ios(répertoire,
+  emplacement, démarrage)` accepte les trois démarrages de `api-locale.md` § 25.13 (`first`,
+  coffre inscrit, provisoire). Un emplacement dont le fil tourne ignore un nouveau démarrage,
+  comme un service Android déjà lancé.
+- **Arrêt d'un noyau** (`Shutdown`, noyau provisoire quitté par son client) : sur iOS, le
+  noyau verrouille, libère son point de connexion et son fil se termine ; le processus, qui est
+  celui de l'application, continue (`process::exit` est réservé aux autres systèmes). Le fil
+  du verrouillage automatique ne garde plus le noyau en vie.
+- **Code partagé** : le registre, les emplacements, la création d'un coffre de plus et
+  l'enrôlement d'Android (`vaults.rs`, `link.rs`, `error.rs`) sont extraits dans la crate
+  `apps/mobile/vaults` (`hirzla-mobile-vaults`, sans `unsafe`, sans Tauri), utilisée par les
+  deux applications. Aucun changement de comportement pour Android.
+- **Mode Serveur** : le client du noyau (TLS 1.3 hybride, en Rust) joint le serveur
+  configuré ; aucune connexion d'URLSession, aucune exception à App Transport Security.
+  `NSLocalNetworkUsageDescription` couvre un serveur sur le réseau local. Synchronisation au
+  premier plan et au retour dans l'application, pas en arrière-plan (comme Android, ADR 0080
+  § 5).
+- **Interface** : sélecteur de coffres (nom du coffre actif, forme et couleur de son état),
+  nouveau coffre, enrôlement en quatre étapes (lien, code, empreinte comparée, mot de passe),
+  section Serveur des réglages (code de l'appareil pour le retrouver et le révoquer).
+
+Restent hors de ce lot : la saisie automatique (extension d'authentification, processus du
+système, à trancher par un ADR) et les clés d'accès.
+
 ## Conséquences
 
 - Un membre de plus dans l'espace de travail (`apps/ios/core`), compilé aussi sur le poste pour

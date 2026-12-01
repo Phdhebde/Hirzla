@@ -474,6 +474,13 @@ impl Drop for Listener {
     }
 }
 
+/// iOS: releases `endpoint` when its core stops; its listening loop then ends, and a new core
+/// may listen there.
+#[cfg(target_os = "ios")]
+pub fn release(endpoint: &Endpoint) {
+    in_process::unregister(&endpoint.path);
+}
+
 /// iOS (ADR 0090 § 2): the endpoints of the cores of this process. A socket path is limited to
 /// 104 bytes on Apple systems, and the container of an iOS application is longer than that;
 /// the core and its client share the process anyway. So an endpoint is a name in this table,

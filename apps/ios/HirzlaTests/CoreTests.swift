@@ -40,7 +40,24 @@ import Testing
             status
                 == VaultStatus(
                     state: .locked, biometrics: true, canEnrolBiometrics: true, clipboardClearS: 30,
-                    autoLockS: 120))
+                    autoLockS: 120, joined: false, alias: "principal", vaults: 1))
+    }
+
+    @Test func optionalRepliesDecodeNullAsNil() async throws {
+        transport.reply("enrol_wait", #"{"ok":null}"#)
+        #expect(try await core.enrolWait() == nil)
+        transport.replace("enrol_wait", #"{"ok":"SHA-256 ab:cd"}"#)
+        #expect(try await core.enrolWait() == "SHA-256 ab:cd")
+        transport.reply("device_code", #"{"ok":null}"#)
+        #expect(try await core.deviceCode() == nil)
+    }
+
+    @Test func aVaultIsCreatedWithItsAliasOrNone() async throws {
+        transport.reply("create", Replies.done)
+        try await core.create(password: "p", confirmation: "p")
+        try await core.create(password: "p", confirmation: "p", alias: "Travail")
+        #expect(transport.request(0)["alias"] is NSNull)
+        #expect(transport.request(1)["alias"] as? String == "Travail")
     }
 
     @Test func refusalsCarryTheirCodeAndFrenchMessage() async {

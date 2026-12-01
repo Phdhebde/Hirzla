@@ -43,6 +43,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [SpaceGrotesk-wght.ttf, JetBrainsMono-wght.ttf]
         NSFaceIDUsageDescription: "Hirzla utilise Face ID pour ouvrir le coffre sur cet iPhone."
+        # A server of the organisation may be on the local network (ADR 0081).
+        NSLocalNetworkUsageDescription: "Hirzla joint le serveur de votre organisation lorsqu'il est sur le réseau local."
         # Export compliance: Hirzla encrypts with its own suite (declared at distribution, ADR 0090
         # decision 4). No exception to App Transport Security: no outgoing connection (rule 7).
         ITSAppUsesNonExemptEncryption: true

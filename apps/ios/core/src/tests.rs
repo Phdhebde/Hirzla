@@ -8,16 +8,22 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::os::unix::fs::DirBuilderExt;
+use std::collections::BTreeMap;
+use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 
-use hirzla_core::transport::Endpoint;
+use hirzla_core::registry;
+use hirzla_core::slots::{SlotLayout, SlotStart};
+use hirzla_mobile_vaults::error::MobileError;
+use hirzla_mobile_vaults::vaults::Platform;
 use serde_json::{json, Value};
 
 use crate::bridge::Bridge;
 
 const MASTER: &str = "Mot-de-passe-du-coffre-iphone-71b2";
+const SECOND: &str = "Mot-de-passe-du-coffre-pro-0c44";
 
 fn core_exe() -> PathBuf {
     static BUILT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
@@ -42,49 +48,92 @@ fn core_exe() -> PathBuf {
         .clone()
 }
 
-/// A core of its own, stopped with the test.
-struct Phone {
-    _dir: tempfile::TempDir,
-    core: Child,
-    bridge: Bridge,
+/// The iPhone on the host: where iOS runs a core on a thread per slot, this platform runs
+/// `hirzla-core` in a process per slot, with the arguments that give the same core, in a
+/// private temporary directory laid out as the application's.
+struct Processes {
+    dir: tempfile::TempDir,
+    cores: Mutex<BTreeMap<u8, Child>>,
 }
 
-impl Drop for Phone {
-    fn drop(&mut self) {
-        let _ = self.core.kill();
-        let _ = self.core.wait();
+impl Processes {
+    fn new() -> Processes {
+        // A short base: a socket path must fit in 104 bytes on macOS.
+        let base = std::fs::canonicalize("/tmp").unwrap();
+        let dir = tempfile::tempdir_in(base).unwrap();
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        std::fs::DirBuilder::new()
+            .mode(0o700)
+            .create(dir.path().join("files"))
+            .unwrap();
+        Processes {
+            dir,
+            cores: Mutex::new(BTreeMap::new()),
+        }
     }
 }
 
+impl Drop for Processes {
+    fn drop(&mut self) {
+        for core in self.cores.lock().unwrap().values_mut() {
+            let _ = core.kill();
+            let _ = core.wait();
+        }
+    }
+}
+
+impl Platform for Processes {
+    fn files_dir(&self) -> Result<PathBuf, MobileError> {
+        Ok(self.dir.path().join("files"))
+    }
+
+    fn start_core(&self, slot: u8, start: &SlotStart) -> Result<(), MobileError> {
+        let mut cores = self.cores.lock().unwrap();
+        if let Some(core) = cores.get_mut(&slot) {
+            if matches!(core.try_wait(), Ok(None)) {
+                return Ok(());
+            }
+        }
+        let layout = SlotLayout::resolve(&self.dir.path().join("files")).unwrap();
+        let _ = std::fs::DirBuilder::new()
+            .mode(0o700)
+            .create(layout.core_dir());
+        let mut cmd = Command::new(core_exe());
+        cmd.arg("--socket")
+            .arg(layout.endpoint(slot, start).unwrap().display())
+            .arg("--vault")
+            .arg(layout.vault(slot).unwrap())
+            .arg("--log")
+            .arg(layout.log(slot).unwrap())
+            .arg("--allow-exe")
+            .arg(std::env::current_exe().unwrap());
+        match start {
+            SlotStart::First => {}
+            SlotStart::Vault(id) => {
+                cmd.args(["--vault-id", &registry::id_hex(id)]);
+            }
+            SlotStart::New => {
+                cmd.arg("--provisional");
+            }
+        }
+        let core = cmd
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|_| MobileError::Native)?;
+        cores.insert(slot, core);
+        Ok(())
+    }
+}
+
+struct Phone {
+    bridge: Bridge<Processes>,
+}
+
 fn phone() -> Phone {
-    let dir = tempfile::Builder::new().prefix("hz").tempdir().unwrap();
-    let root = std::fs::canonicalize(dir.path()).unwrap();
-    let core_dir = root.join("core");
-    std::fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&core_dir)
-        .unwrap();
-    let socket = core_dir.join("core.sock");
-    let core = Command::new(core_exe())
-        .arg("--socket")
-        .arg(&socket)
-        .arg("--vault")
-        .arg(root.join("coffre.hirzla"))
-        .arg("--log")
-        .arg(core_dir.join("core.log"))
-        .arg("--allow-exe")
-        .arg(std::env::current_exe().unwrap())
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .unwrap();
-    let bridge = Bridge::new(Endpoint::parse(socket.as_os_str()).unwrap());
-    bridge.wait_for_core().unwrap();
     Phone {
-        _dir: dir,
-        core,
-        bridge,
+        bridge: Bridge::new(Processes::new()),
     }
 }
 
@@ -272,4 +321,127 @@ fn biometrics_are_refused_without_the_method() {
     );
     // Removing what is not there is not an error.
     p.ok(&json!({"cmd": "remove_biometrics"}));
+}
+
+#[test]
+fn one_more_vault_is_registered_locked_and_selected_by_identifier() {
+    let p = phone();
+    p.ok(&json!({"cmd": "create", "password": MASTER, "confirmation": MASTER}));
+    p.ok(
+        &json!({"cmd": "create_login", "title": "Perso", "username": null,
+                 "password": "a", "url": null, "notes": null}),
+    );
+    let status = p.ok(&json!({"cmd": "status"}));
+    assert_eq!(status["vaults"], 1);
+    assert_eq!(status["alias"], "principal");
+
+    p.ok(
+        &json!({"cmd": "create", "password": SECOND, "confirmation": SECOND,
+                 "alias": "Travail"}),
+    );
+    let vaults = p.ok(&json!({"cmd": "list_vaults"}));
+    let vaults = vaults.as_array().unwrap();
+    assert_eq!(vaults.len(), 2);
+    let work = vaults.iter().find(|v| v["alias"] == "Travail").unwrap();
+    let first = vaults.iter().find(|v| v["alias"] == "principal").unwrap();
+    // The new vault is the active one, locked; the first one stayed open.
+    assert_eq!(
+        (work["state"].as_str(), work["active"].as_bool()),
+        (Some("locked"), Some(true))
+    );
+    assert_eq!(first["state"], "unlocked");
+    assert_eq!(p.state(), "locked");
+    assert_eq!(
+        p.error(&json!({"cmd": "unlock", "password": MASTER})),
+        "unlock_failed"
+    );
+    p.ok(&json!({"cmd": "unlock", "password": SECOND}));
+    // Each vault its own secrets.
+    assert!(p.ok(&json!({"cmd": "list"})).as_array().unwrap().is_empty());
+    assert_eq!(p.ok(&json!({"cmd": "status"}))["alias"], "Travail");
+    // Back to the first vault, by its identifier: still open, with its secret.
+    p.ok(&json!({"cmd": "select_vault", "vault": first["id"]}));
+    assert_eq!(p.ok(&json!({"cmd": "list"}))[0]["title"], "Perso");
+
+    p.ok(&json!({"cmd": "lock_all"}));
+    for v in p.ok(&json!({"cmd": "list_vaults"})).as_array().unwrap() {
+        assert_eq!(v["state"], "locked", "{v}");
+    }
+    assert_eq!(
+        p.error(&json!({"cmd": "select_vault", "vault": "00000000000000000000000000000000"})),
+        "unknown_vault"
+    );
+    assert_eq!(
+        p.error(&json!({"cmd": "select_vault", "vault": "pas-hexa"})),
+        "invalid"
+    );
+}
+
+#[test]
+fn server_commands_without_a_server() {
+    let p = phone();
+    p.ok(&json!({"cmd": "create", "password": MASTER, "confirmation": MASTER}));
+    assert_eq!(p.ok(&json!({"cmd": "status"}))["joined"], false);
+    assert_eq!(p.ok(&json!({"cmd": "device_code"})), Value::Null);
+    assert_eq!(p.error(&json!({"cmd": "server_sync"})), "not_joined");
+    // A malformed invitation link is refused before anything is created.
+    let code = p.error(&json!({"cmd": "enrol_start", "link": "pas un lien"}));
+    assert_ne!(code, "invalid_command");
+    assert_eq!(
+        p.ok(&json!({"cmd": "list_vaults"}))
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    p.ok(&json!({"cmd": "enrol_cancel"}));
+}
+
+/// `erase_vault` (ADR 0091, § 26): a wrong master password erases nothing; the right one
+/// erases the active vault, and the other vault becomes the active one.
+#[test]
+fn erase_vault_asks_the_master_password_again() {
+    let p = phone();
+    p.ok(&json!({"cmd": "create", "password": MASTER, "confirmation": MASTER}));
+    p.ok(
+        &json!({"cmd": "create_login", "title": "Perso", "username": null,
+                 "password": "a", "url": null, "notes": null}),
+    );
+    p.ok(
+        &json!({"cmd": "create", "password": SECOND, "confirmation": SECOND,
+                 "alias": "Travail"}),
+    );
+    assert_eq!(p.ok(&json!({"cmd": "status"}))["alias"], "Travail");
+
+    // Wrong password: refused, the vault stays, locked.
+    assert_eq!(
+        p.error(&json!({"cmd": "erase_vault", "password": MASTER})),
+        "unlock_failed"
+    );
+    assert_eq!(
+        p.ok(&json!({"cmd": "list_vaults"}))
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(p.state(), "locked");
+    // No biometrics enrolled: refused.
+    assert_ne!(p.error(&json!({"cmd": "erase_vault"})), "invalid_command");
+    assert_eq!(
+        p.ok(&json!({"cmd": "list_vaults"}))
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+
+    p.ok(&json!({"cmd": "erase_vault", "password": SECOND}));
+    let vaults = p.ok(&json!({"cmd": "list_vaults"}));
+    let vaults = vaults.as_array().unwrap();
+    assert_eq!(vaults.len(), 1);
+    assert_eq!(vaults[0]["alias"], "principal");
+    assert_eq!(vaults[0]["active"], true);
+    assert_eq!(p.ok(&json!({"cmd": "status"}))["alias"], "principal");
+    assert_eq!(p.ok(&json!({"cmd": "list"}))[0]["title"], "Perso");
 }

@@ -1,0 +1,22 @@
+[package]
+name = "hirzla-mobile-vaults"
+description = "The vaults of a phone (ADR 0085, step 5), shared by the Android (ADR 0080) and iOS (ADR 0090) applications: registry, one core per vault, enrolment. Holds no key."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hirzla-core = { path = "../../../crates/hirzla-core" }
+hirzla-vault = { path = "../../../crates/hirzla-vault" }
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+zeroize = { version = "1.8", features = ["serde"] }
+
+[dev-dependencies]
+# Private temporary directories for the end-to-end tests with real cores.
+tempfile = "3.27.0"

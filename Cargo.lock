@@ -2076,6 +2076,7 @@ version = "2.0.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-mobile-vaults",
  "hirzla-vault",
  "serde",
  "serde_json",
@@ -2110,13 +2111,12 @@ version = "2.0.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-mobile-vaults",
  "hirzla-vault",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
- "tempfile",
- "thiserror 2.0.21",
  "zeroize",
 ]
 
@@ -2127,6 +2127,18 @@ dependencies = [
  "hirzla-core",
  "hirzla-keystore",
  "jni",
+]
+
+[[package]]
+name = "hirzla-mobile-vaults"
+version = "2.0.0"
+dependencies = [
+ "hirzla-core",
+ "hirzla-vault",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "zeroize",
 ]
 
 [[package]]

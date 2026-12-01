@@ -57,6 +57,10 @@ final class Core: Sendable {
         if let error = envelope.error { throw error }
         if let value = envelope.ok { return value }
         if let nothing = Nothing() as? T { return nothing }
+        // `ok: null` is the answer of an optional reply.
+        if let none = (T.self as? any ExpressibleByNilLiteral.Type)?.init(nilLiteral: ()) as? T {
+            return none
+        }
         throw CoreError.undecodable
     }
 
@@ -90,8 +94,69 @@ final class Core: Sendable {
         try await send("status")
     }
 
-    func create(password: String, confirmation: String) async throws(CoreError) {
-        try await done("create", ["password": .string(password), "confirmation": .string(confirmation)])
+    /// Creates a vault: the first one stays open, one more (named `alias`) is locked.
+    func create(password: String, confirmation: String, alias: String? = nil) async throws(CoreError) {
+        try await done(
+            "create",
+            [
+                "password": .string(password), "confirmation": .string(confirmation),
+                "alias": alias.map(JSONValue.string) ?? .null,
+            ])
+    }
+
+    // MARK: Vaults (ADR 0085)
+
+    func listVaults() async throws(CoreError) -> [VaultInfo] {
+        try await send("list_vaults")
+    }
+
+    func selectVault(_ id: String) async throws(CoreError) {
+        try await done("select_vault", ["vault": .string(id)])
+    }
+
+    func lockAll() async throws(CoreError) {
+        try await done("lock_all")
+    }
+
+    /// Erases the active vault (ADR 0091): the core locks it, has it opened again by
+    /// `password`, or by Face ID / Touch ID when `nil`, then erases it.
+    func eraseVault(password: String?) async throws(CoreError) {
+        try await done("erase_vault", ["password": password.map(JSONValue.string) ?? .null])
+    }
+
+    // MARK: Server (ADR 0081)
+
+    /// Starts the enrolment with an invitation link: the code to type on the computer.
+    func enrolStart(link: String, alias: String?) async throws(CoreError) -> String {
+        try await send("enrol_start", ["link": .string(link), "alias": alias.map(JSONValue.string) ?? .null])
+    }
+
+    /// The member fingerprint once the computer answered, `nil` while waiting.
+    func enrolWait() async throws(CoreError) -> String? {
+        try await send("enrol_wait", as: Optional<String>.self)
+    }
+
+    func enrolFinish(password: String, confirmation: String, fingerprint: String) async throws(CoreError) {
+        try await done(
+            "enrol_finish",
+            [
+                "password": .string(password), "confirmation": .string(confirmation),
+                "fingerprint": .string(fingerprint),
+            ])
+    }
+
+    func enrolCancel() async throws(CoreError) {
+        try await done("enrol_cancel")
+    }
+
+    /// Synchronises the shared lockers: how many.
+    func serverSync() async throws(CoreError) -> Int {
+        try await send("server_sync")
+    }
+
+    /// The code this iPhone showed while joining, `nil` when no server is joined.
+    func deviceCode() async throws(CoreError) -> String? {
+        try await send("device_code", as: Optional<String>.self)
     }
 
     func unlock(password: String) async throws(CoreError) {

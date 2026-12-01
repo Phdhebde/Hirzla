@@ -114,7 +114,7 @@ impl Serialize for MobileError {
             ),
             MobileError::Invalid(m) => ("invalid", (*m).into(), None),
             MobileError::Protocol => ("protocol", "Réponse du noyau non conforme.".into(), None),
-            MobileError::Native => ("native", "Erreur du système Android.".into(), None),
+            MobileError::Native => ("native", "Erreur du système du téléphone.".into(), None),
             MobileError::Registry => (
                 "registry",
                 "La liste des coffres de ce téléphone est illisible ou altérée.".into(),

@@ -133,6 +133,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var enrolling = false
     @State private var password = ""
+    @State private var erasing = false
 
     var body: some View {
         NavigationStack {
@@ -174,11 +175,18 @@ struct SettingsView: View {
                         "Le mot de passe maître reste toujours valable. Face ID ou Touch ID ouvre le coffre sur cet iPhone seulement ; un changement de la biométrie de l'appareil le désactive."
                     )
                 }
+                ServerSection()
                 Section {
                     LabeledContent("Verrouillage automatique", value: "\(model.status?.autoLockS ?? 0) s")
                     LabeledContent("Effacement du presse-papiers", value: "\(model.status?.clipboardClearS ?? 0) s")
                 } header: {
                     Text("Coffre").font(Theme.ui(13)).textCase(nil)
+                }
+                Section {
+                    Button("Supprimer ce coffre…", role: .destructive) { erasing = true }
+                        .accessibilityIdentifier("settings.erase")
+                } footer: {
+                    Text("Efface le coffre et ses secrets de cet iPhone.")
                 }
                 Section {
                     LabeledContent("Version", value: Bundle.main.version)
@@ -193,8 +201,102 @@ struct SettingsView: View {
             .navigationTitle("Réglages")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Fermer") { dismiss() } }
+            .sheet(isPresented: $erasing) {
+                EraseVaultView { dismiss() }
+            }
         }
         .onDisappear { password = "" }
+    }
+}
+
+/// Erasing the active vault (ADR 0091, `docs/api-locale.md` § 26.2): what is lost, a button
+/// held back 5 seconds, then the master password or Face ID / Touch ID.
+struct EraseVaultView: View {
+    /// Seconds the first confirmation is held back.
+    static let delay = 5
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    /// Called once the vault is erased.
+    let erased: () -> Void
+    @State private var remaining = EraseVaultView.delay
+    @State private var confirmed = false
+    @State private var done = false
+    @State private var password = ""
+
+    private var name: String { model.status?.alias.map { "« \($0) »" } ?? "ce coffre" }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let message = model.message {
+                    MessageBanner(text: message).listRowBackground(Color.clear)
+                }
+                Section {
+                    Text(
+                        "Le coffre \(name) et tous ses secrets seront effacés de cet iPhone, avec la clé de Face ID ou Touch ID. Sans sauvegarde ni autre appareil, ils ne pourront pas être récupérés."
+                    )
+                    if model.status?.joined == true {
+                        Text(
+                            "Cet iPhone reste inscrit au serveur. Sur votre poste, ouvrez Serveur › Vos appareils et révoquez-le, pour que les casiers partagés changent de clé."
+                        )
+                        .foregroundStyle(Theme.secondary)
+                    }
+                }
+                if !confirmed {
+                    Section {
+                        Button(remaining > 0 ? "Supprimer (\(remaining))" : "Supprimer", role: .destructive) {
+                            confirmed = true
+                        }
+                        .disabled(remaining > 0)
+                        .accessibilityIdentifier("erase.confirm")
+                    }
+                } else {
+                    Section {
+                        MasterField(label: "Mot de passe maître", text: $password, identifier: "erase.password")
+                        Button("Supprimer avec le mot de passe", role: .destructive) {
+                            Task { await erase(password: password) }
+                        }
+                        .disabled(password.isEmpty || model.busy)
+                        .accessibilityIdentifier("erase.withPassword")
+                        if model.canUnlockWithBiometrics, let biometry = model.biometryName {
+                            Button("Supprimer avec \(biometry)", role: .destructive) {
+                                Task { await erase(password: nil) }
+                            }
+                            .disabled(model.busy)
+                        }
+                    } header: {
+                        Text("Confirmez avec le mot de passe maître").font(Theme.ui(13)).textCase(nil)
+                    } footer: {
+                        Text("Le coffre est verrouillé pendant cette confirmation. Annuler ne supprime rien.")
+                    }
+                }
+            }
+            .navigationTitle("Supprimer le coffre")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Annuler") { dismiss() } }
+        }
+        .task {
+            // The first confirmation is held back: the count on the button.
+            while remaining > 0 {
+                try? await Task.sleep(for: .seconds(1))
+                remaining -= 1
+            }
+        }
+        .onDisappear {
+            password = ""
+            if !done { Task { await model.erasureClosed() } }
+        }
+    }
+
+    private func erase(password: String?) async {
+        let done = await model.eraseVault(password: password)
+        self.password = ""
+        self.done = done
+        if done {
+            dismiss()
+            erased()
+        }
     }
 }
 

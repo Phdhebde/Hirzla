@@ -17,10 +17,9 @@
 #![deny(unsafe_code)]
 
 pub mod commands;
-pub mod error;
-pub mod link;
 pub mod native;
-pub mod vaults;
+// Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
+pub use hirzla_mobile_vaults::{error, link, vaults};
 
 /// Whether the web view may show `url`: only the application's own pages, served by Tauri
 /// (`http(s)://tauri.localhost` on Android, `tauri://localhost` elsewhere).

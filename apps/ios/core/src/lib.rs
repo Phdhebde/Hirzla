@@ -26,20 +26,24 @@ pub mod error;
 #[allow(unsafe_code)]
 mod ffi;
 
+use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock, PoisonError};
 
+use hirzla_core::slots::SlotStart;
+use hirzla_mobile_vaults::error::MobileError;
+use hirzla_mobile_vaults::vaults::Platform;
 use serde::Deserialize;
 use zeroize::Zeroizing;
 
 use crate::bridge::{error_reply, ok_reply, Bridge};
 use crate::error::IosError;
 
-/// The bridge to the core of this process, once started.
-static APP: OnceLock<Bridge> = OnceLock::new();
-/// Held while the core starts: one start at a time. A failed start may be tried again.
+/// The bridge to the vaults of this process, once started.
+static APP: OnceLock<Bridge<Threads>> = OnceLock::new();
+/// Held while the bridge starts: one start at a time. A failed start may be tried again.
 static STARTING: Mutex<()> = Mutex::new(());
 
-/// The start command, the only one before the core runs.
+/// The start command, the only one before the bridge exists.
 #[derive(Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case", deny_unknown_fields)]
 enum Boot {
@@ -61,50 +65,77 @@ pub fn call(input: &[u8]) -> Zeroizing<Vec<u8>> {
 fn start(dir: &str) -> Result<Zeroizing<Vec<u8>>, IosError> {
     let _starting = STARTING.lock().unwrap_or_else(PoisonError::into_inner);
     if APP.get().is_none() {
-        let bridge = start_core(std::path::Path::new(dir))?;
-        let _ = APP.set(bridge);
+        let threads = Threads::new(PathBuf::from(dir))?;
+        let _ = APP.set(Bridge::new(threads));
     }
     ok_reply(&())
 }
 
-/// Starts the core on its own thread and waits until it listens.
-#[cfg(target_os = "ios")]
-fn start_core(dir: &std::path::Path) -> Result<Bridge, IosError> {
-    use hirzla_core::slots::{SlotLayout, SlotStart};
+/// The cores of this process (ADR 0090 § 2): one thread per core slot, as Android has one
+/// process per slot (`docs/api-locale.md` § 25.13). A slot whose thread still runs ignores a
+/// new start, as a started Android service does; a core that stopped (`Shutdown`, a
+/// provisional core left by its client) ends its thread and frees its slot.
+pub struct Threads {
+    dir: PathBuf,
+    running: Mutex<Vec<(u8, std::thread::JoinHandle<()>)>>,
+}
 
-    let failed = |m: &str| IosError::CoreFailed(m.to_owned());
-    if !dir.is_absolute() {
-        return Err(failed("répertoire de l'application invalide."));
-    }
-    std::fs::create_dir_all(dir).map_err(|_| failed("répertoire de l'application illisible."))?;
-    let layout =
-        SlotLayout::resolve(dir).map_err(|_| failed("répertoire de l'application illisible."))?;
-    let endpoint = layout
-        .endpoint(0, &SlotStart::First)
-        .map_err(|_| failed("point de connexion invalide."))?;
-    let (tx, rx) = std::sync::mpsc::channel();
-    let dir = dir.to_owned();
-    std::thread::Builder::new()
-        .name("hirzla-core".to_owned())
-        .spawn(move || {
-            if let Err(message) = hirzla_core::daemon::run_ios(&dir) {
-                let _ = tx.send(message);
-            }
+impl Threads {
+    fn new(dir: PathBuf) -> Result<Threads, IosError> {
+        let failed = |m: &str| IosError::CoreFailed(m.to_owned());
+        if !dir.is_absolute() {
+            return Err(failed("répertoire de l'application invalide."));
+        }
+        std::fs::create_dir_all(&dir)
+            .map_err(|_| failed("répertoire de l'application illisible."))?;
+        Ok(Threads {
+            dir,
+            running: Mutex::new(Vec::new()),
         })
-        .map_err(|_| failed("fil du noyau impossible à créer."))?;
-    let bridge = Bridge::new(endpoint);
-    match bridge.wait_for_core() {
-        Ok(()) => Ok(bridge),
-        Err(e) => Err(rx.try_recv().map(IosError::CoreFailed).unwrap_or(e)),
     }
 }
 
-/// Elsewhere the core runs in its own process: the tests drive [`Bridge`] directly.
+impl Platform for Threads {
+    fn files_dir(&self) -> Result<PathBuf, MobileError> {
+        Ok(self.dir.clone())
+    }
+
+    fn start_core(&self, slot: u8, start: &SlotStart) -> Result<(), MobileError> {
+        let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
+        running.retain(|(_, thread)| !thread.is_finished());
+        if running.iter().any(|(s, _)| *s == slot) {
+            return Ok(());
+        }
+        let thread = spawn_core(self.dir.clone(), slot, *start)?;
+        running.push((slot, thread));
+        Ok(())
+    }
+}
+
+#[cfg(target_os = "ios")]
+fn spawn_core(
+    dir: PathBuf,
+    slot: u8,
+    start: SlotStart,
+) -> Result<std::thread::JoinHandle<()>, MobileError> {
+    std::thread::Builder::new()
+        .name(format!("hirzla-core-{slot}"))
+        .spawn(move || {
+            // A core that cannot start leaves its slot free; the bridge reports the core
+            // as not answering after its wait.
+            let _ = hirzla_core::daemon::run_ios(&dir, slot, &start);
+        })
+        .map_err(|_| MobileError::Native)
+}
+
+/// Elsewhere a core runs in its own process: the tests use a platform of their own.
 #[cfg(not(target_os = "ios"))]
-fn start_core(_dir: &std::path::Path) -> Result<Bridge, IosError> {
-    Err(IosError::Invalid(
-        "Démarrage du noyau intégré : iOS seulement.",
-    ))
+fn spawn_core(
+    _dir: PathBuf,
+    _slot: u8,
+    _start: SlotStart,
+) -> Result<std::thread::JoinHandle<()>, MobileError> {
+    Err(MobileError::Native)
 }
 
 #[cfg(all(test, unix))]

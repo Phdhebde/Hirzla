@@ -69,13 +69,6 @@ mod tests {
     }
 
     #[test]
-    fn a_command_before_start_is_refused_in_json() {
-        let out = round_trip(br#"{"cmd":"status"}"#);
-        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
-        assert_eq!(v["error"]["code"], "core");
-    }
-
-    #[test]
     fn null_empty_and_garbage_inputs_answer_an_error() {
         let b = hirzla_call(std::ptr::null(), 10);
         // SAFETY: as above.
@@ -94,9 +87,9 @@ mod tests {
     }
 
     #[test]
-    fn the_embedded_start_is_ios_only() {
+    fn a_relative_directory_is_refused() {
         let v: serde_json::Value =
-            serde_json::from_slice(&round_trip(br#"{"cmd":"start","dir":"/tmp/x"}"#)).unwrap();
-        assert!(v["error"].is_object());
+            serde_json::from_slice(&round_trip(br#"{"cmd":"start","dir":"relatif"}"#)).unwrap();
+        assert_eq!(v["error"]["code"], "core");
     }
 }

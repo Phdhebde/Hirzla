@@ -18,6 +18,24 @@ struct VaultStatus: Decodable, Equatable, Sendable {
     var clipboardClearS: Int
     /// Automatic lock delay, seconds.
     var autoLockS: Int
+    /// A server is joined: shared lockers are synchronised.
+    var joined: Bool
+    /// Local name of the active vault; `nil` before a vault is registered.
+    var alias: String?
+    /// How many vaults are registered.
+    var vaults: Int
+}
+
+/// A registered vault (ADR 0085). Its name is no secret: it is readable while locked.
+struct VaultInfo: Decodable, Identifiable, Equatable, Sendable {
+    var id: String
+    var alias: String
+    var `default`: Bool
+    var active: Bool
+    /// `locked` or `unlocked`.
+    var state: String
+
+    var isOpen: Bool { state == "unlocked" }
 }
 
 /// A secret of the list: index data only, never the password.

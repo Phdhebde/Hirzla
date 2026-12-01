@@ -4,11 +4,14 @@
 use hirzla_core::client::ClientError;
 use hirzla_core::methods::proto::MethodCode;
 use hirzla_core::proto::{ErrorCode, ErrorReply};
+use hirzla_mobile_vaults::error::MobileError;
 use serde::Serialize;
 
 /// Why a command of the interface failed.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug)]
 pub enum IosError {
+    /// A refusal of the vaults layer shared with Android (registry, enrolment, server).
+    Mobile(MobileError),
     /// The core does not answer.
     CoreNotRunning,
     /// The core could not start; its message, in French, carries no secret.
@@ -23,6 +26,19 @@ pub enum IosError {
     Invalid(&'static str),
     /// The core answered something unexpected.
     Protocol,
+}
+
+impl From<MobileError> for IosError {
+    fn from(e: MobileError) -> Self {
+        match e {
+            MobileError::Refused(r) => IosError::Refused(r),
+            MobileError::Method(c) => IosError::Method(c),
+            MobileError::Invalid(m) => IosError::Invalid(m),
+            MobileError::Protocol => IosError::Protocol,
+            MobileError::CoreNotRunning => IosError::CoreNotRunning,
+            other => IosError::Mobile(other),
+        }
+    }
 }
 
 impl From<ClientError> for IosError {
@@ -48,6 +64,18 @@ impl IosError {
     #[must_use]
     pub fn wire(&self) -> Wire {
         let (code, message, retry_after_s) = match self {
+            IosError::Mobile(e) => {
+                // The French message of the shared layer, as Android shows it.
+                let v = serde_json::to_value(e).unwrap_or_default();
+                return Wire {
+                    code: mobile_code(e),
+                    message: v["message"]
+                        .as_str()
+                        .unwrap_or("Le noyau a refusé la demande.")
+                        .to_owned(),
+                    retry_after_s: v["retry_after_s"].as_u64(),
+                };
+            }
             IosError::CoreNotRunning => (
                 "core",
                 "Le noyau Hirzla ne répond pas. Fermez l'application puis rouvrez-la.".into(),
@@ -65,6 +93,19 @@ impl IosError {
             message,
             retry_after_s,
         }
+    }
+}
+
+/// The stable code of a refusal of the shared layer.
+fn mobile_code(e: &MobileError) -> &'static str {
+    match e {
+        MobileError::Server(c) => c.name(),
+        MobileError::Registry => "registry",
+        MobileError::VaultMissing => "vault_missing",
+        MobileError::WrongVault => "wrong_vault",
+        MobileError::UnknownVault => "unknown_vault",
+        MobileError::NoFingerprint => "fingerprint",
+        _ => "native",
     }
 }
 

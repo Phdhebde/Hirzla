@@ -46,10 +46,13 @@ struct MasterField: View {
     let label: String
     @Binding var text: String
     var identifier: String
+    /// A new master password: no content type, so that the system's password AutoFill neither
+    /// offers a strong password nor takes the field over.
+    var creating = false
 
     var body: some View {
         SecureField(label, text: $text)
-            .textContentType(.password)
+            .textContentType(creating ? nil : .password)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .font(Theme.mono(17))
@@ -64,6 +67,7 @@ struct CreateVaultView: View {
     @Environment(AppModel.self) private var model
     @State private var password = ""
     @State private var confirmation = ""
+    @State private var enrolling = false
 
     var body: some View {
         ScrollView {
@@ -74,8 +78,8 @@ struct CreateVaultView: View {
                     "Le coffre est chiffré sur cet iPhone par votre mot de passe maître. Hirzla ne peut pas le retrouver : choisissez-en un d'au moins 12 caractères et gardez-le."
                 )
                 .font(Theme.ui(16)).foregroundStyle(Theme.secondary)
-                MasterField(label: "Mot de passe maître", text: $password, identifier: "create.password")
-                MasterField(label: "Confirmation", text: $confirmation, identifier: "create.confirmation")
+                MasterField(label: "Mot de passe maître", text: $password, identifier: "create.password", creating: true)
+                MasterField(label: "Confirmation", text: $confirmation, identifier: "create.confirmation", creating: true)
                 if let message = model.message { MessageBanner(text: message) }
                 Button {
                     Task {
@@ -90,9 +94,15 @@ struct CreateVaultView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(model.busy || password.isEmpty)
                 .accessibilityIdentifier("create.submit")
+                Button("Rejoindre mon compte") { enrolling = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("create.join")
+                Text("Votre organisation utilise un serveur Hirzla : rejoignez votre compte avec le lien d'invitation.")
+                    .font(Theme.ui(14)).foregroundStyle(Theme.secondary)
             }
             .padding(24)
         }
+        .sheet(isPresented: $enrolling) { EnrolView() }
     }
 }
 
@@ -100,16 +110,29 @@ struct CreateVaultView: View {
 struct UnlockView: View {
     @Environment(AppModel.self) private var model
     @State private var password = ""
+    @State private var creatingVault = false
+    @State private var enrolling = false
     @FocusState private var focused: Bool
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                LogoMark(size: 64).padding(.top, 48)
+                HStack {
+                    LogoMark(size: 64)
+                    Spacer()
+                    if model.vaults.count > 1 {
+                        VaultSwitcher(creating: $creatingVault, enrolling: $enrolling)
+                    }
+                }
+                .padding(.top, 48)
                 HStack(spacing: 8) {
                     Rectangle().fill(Theme.text).frame(width: 10, height: 10)
                         .accessibilityHidden(true)
                     Text("Le coffre est verrouillé.").font(Theme.ui(28, .medium, relativeTo: .largeTitle))
+                }
+                if model.vaults.count > 1, let alias = model.status?.alias {
+                    Text(alias).font(Theme.ui(17)).foregroundStyle(Theme.secondary)
+                        .accessibilityIdentifier("unlock.alias")
                 }
                 MasterField(label: "Mot de passe maître", text: $password, identifier: "unlock.password")
                     .focused($focused)
@@ -134,9 +157,11 @@ struct UnlockView: View {
             }
             .padding(24)
         }
-        .task {
+        .task(id: model.status?.alias) {
             if model.canUnlockWithBiometrics { await model.unlockWithBiometrics() } else { focused = true }
         }
+        .sheet(isPresented: $creatingVault) { NewVaultView() }
+        .sheet(isPresented: $enrolling) { EnrolView() }
         .onDisappear { password = "" }
     }
 

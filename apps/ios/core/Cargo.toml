@@ -20,6 +20,8 @@ crate-type = ["staticlib", "rlib"]
 hirzla-core = { path = "../../../crates/hirzla-core" }
 hirzla-crypto = { path = "../../../crates/hirzla-crypto" }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }
+# The vaults of a phone, shared with Android (ADR 0085, 0090).
+hirzla-mobile-vaults = { path = "../../mobile/vaults" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 zeroize = { version = "1.8", features = ["serde"] }

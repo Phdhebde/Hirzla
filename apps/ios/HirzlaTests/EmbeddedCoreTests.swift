@@ -110,4 +110,30 @@ import Testing
         }
         #expect(try await core.status().state == .unlocked)
     }
+
+    /// ADR 0085 on iOS: one more vault has its own core thread and its own password.
+    @Test func oneMoreVaultRunsOnItsOwnThread() async throws {
+        let core = try await Self.ready()
+        let before = try await core.listVaults()
+        if !before.contains(where: { $0.alias == "Seconde" }) {
+            try await core.create(password: "Mot-de-passe-second-coffre", confirmation: "Mot-de-passe-second-coffre", alias: "Seconde")
+        }
+        let vaults = try await core.listVaults()
+        let second = try #require(vaults.first { $0.alias == "Seconde" })
+        let first = try #require(vaults.first { $0.alias == "principal" })
+        try await core.selectVault(second.id)
+        #expect(try await core.status().alias == "Seconde")
+        if try await core.status().state == .locked {
+            try await core.unlock(password: "Mot-de-passe-second-coffre")
+        }
+        #expect(try await core.list(query: "routeur").isEmpty)
+        try await core.lockAll()
+        #expect(try await core.listVaults().allSatisfy { !$0.isOpen })
+        // Back to the first one, which the other tests expect open.
+        try await core.selectVault(first.id)
+        try await core.unlock(password: Self.master)
+        #expect(try await core.status().alias == "principal")
+        // The second vault's file, in its own slot.
+        #expect(FileManager.default.fileExists(atPath: Self.directory.appendingPathComponent("coffre-1.hirzla").path))
+    }
 }

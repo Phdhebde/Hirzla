@@ -5,6 +5,8 @@ struct VaultView: View {
     @Environment(AppModel.self) private var model
     @State private var adding = false
     @State private var settings = false
+    @State private var creatingVault = false
+    @State private var enrolling = false
 
     var body: some View {
         @Bindable var model = model
@@ -31,8 +33,12 @@ struct VaultView: View {
             }
             .searchable(text: $model.query, prompt: "Rechercher")
             .onChange(of: model.query) { Task { await model.search() } }
-            .refreshable { await model.search() }
-            .navigationTitle("Coffre")
+            .refreshable {
+                await model.sync()
+                await model.search()
+            }
+            .navigationTitle(model.status?.alias ?? "Coffre")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: SecretEntry.self) { SecretDetailView(entry: $0) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -43,6 +49,9 @@ struct VaultView: View {
                     }
                     .accessibilityIdentifier("vault.lock")
                 }
+                ToolbarItem(placement: .principal) {
+                    VaultSwitcher(creating: $creatingVault, enrolling: $enrolling)
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { settings = true } label: { Label("Réglages", systemImage: "gearshape") }
                         .accessibilityIdentifier("vault.settings")
@@ -52,6 +61,8 @@ struct VaultView: View {
             }
             .sheet(isPresented: $adding) { LoginFormView(editing: nil) }
             .sheet(isPresented: $settings) { SettingsView() }
+            .sheet(isPresented: $creatingVault) { NewVaultView() }
+            .sheet(isPresented: $enrolling) { EnrolView() }
         }
     }
 }

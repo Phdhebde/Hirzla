@@ -3,21 +3,24 @@
 //!
 //! Every argument is deserialised into a strict type (unknown fields refused) and checked
 //! before reaching the core. The interface receives index data (titles, user names, hosts) or
-//! the one field it asked for; never a key. The core is reached as any client reaches it: a
-//! connection to its endpoint, admitted by the core's gate.
+//! the one field it asked for; never a key. Each vault has its own core (ADR 0085, one thread
+//! each on iOS), reached as any client reaches it: a connection to its endpoint, admitted by
+//! the core's gate. Which core, and when it starts, is the business of
+//! [`hirzla_mobile_vaults::vaults::Vaults`], shared with Android.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
 
-use hirzla_core::client::Client;
 use hirzla_core::methods::proto::{MethodCode, MethodReply, MethodRequest};
 use hirzla_core::proto::{
     classes, ApiValue, ListEntry, Reply, Request, Selector, SetChanges, VaultState, MAX_PASSWORD,
     MAX_QUERY, MAX_TEXT,
 };
 use hirzla_core::registry::{id_hex, parse_id_hex};
+use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
-use hirzla_core::transport::Endpoint;
+use hirzla_mobile_vaults::error::MobileError;
+use hirzla_mobile_vaults::link::CoreLink;
+use hirzla_mobile_vaults::vaults::{vault_id, Platform, VaultDto, Vaults};
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
 use serde::{Deserialize, Serialize};
@@ -32,8 +35,8 @@ pub const KIND_IOS_KEYCHAIN: u8 = 9;
 pub const MIN_MASTER_CHARS: usize = 12;
 /// Longest URL of a login, bytes.
 const MAX_URL: usize = 2048;
-/// Longest wait for the core to listen after the application started it.
-const START_WAIT: Duration = Duration::from_secs(10);
+/// Longest invitation link, bytes.
+const MAX_LINK: usize = 128 * 1024;
 /// Bytes reserved for a reply before it is written, so that the buffer holding a revealed
 /// value is not reallocated (and an unerased copy left behind) while it is written.
 const REPLY_RESERVE: usize = 16 * 1024;
@@ -46,13 +49,61 @@ const REPLY_RESERVE: usize = 16 * 1024;
 pub enum Command {
     /// State of the vault and of Face ID / Touch ID.
     Status {},
-    /// Create the vault, then leave it unlocked.
+    /// Create a Self vault: the first one stays open; one more, named `alias`, is locked
+    /// once created (`docs/api-locale.md` § 25.13).
     Create {
         /// Master password.
         password: Zeroizing<String>,
         /// The same, typed again.
         confirmation: Zeroizing<String>,
+        /// Local name of one more vault; ignored for the first.
+        #[serde(default)]
+        alias: Option<String>,
     },
+    /// The registered vaults and their state.
+    ListVaults {},
+    /// Make a vault the active one: every other command talks to its core.
+    SelectVault {
+        /// Identifier, hexadecimal.
+        vault: String,
+    },
+    /// Lock every vault whose core runs.
+    LockAll {},
+    /// Erase the active vault from this iPhone (`docs/api-locale.md` § 26, ADR 0091), after
+    /// the first confirmation the screen held for 5 seconds. The second one: the vault is
+    /// locked, then opened again by the master password, or by Face ID / Touch ID when
+    /// `password` is absent.
+    EraseVault {
+        /// Master password; absent: Face ID or Touch ID.
+        #[serde(default)]
+        password: Option<Zeroizing<String>>,
+    },
+    /// Start the enrolment of this iPhone with an invitation link (ADR 0081): the code to
+    /// type on the certification device.
+    EnrolStart {
+        /// The invitation link.
+        link: String,
+        /// Local name of the vault to come, when the iPhone already holds one.
+        #[serde(default)]
+        alias: Option<String>,
+    },
+    /// Look once for the enrolment package: the member fingerprint once it arrived.
+    EnrolWait {},
+    /// Create the vault with the identity received, join and synchronise.
+    EnrolFinish {
+        /// Master password of the vault to create.
+        password: Zeroizing<String>,
+        /// The same, typed again.
+        confirmation: Zeroizing<String>,
+        /// The member fingerprint the user confirmed.
+        fingerprint: String,
+    },
+    /// Abandon the enrolment in progress.
+    EnrolCancel {},
+    /// Synchronise the shared lockers of the active vault: how many.
+    ServerSync {},
+    /// The code this iPhone showed while joining, to find it in the device list of a computer.
+    DeviceCode {},
     /// Unlock with the master password.
     Unlock {
         /// Master password.
@@ -172,6 +223,12 @@ pub struct StatusDto {
     pub clipboard_clear_s: u64,
     /// Automatic lock delay, seconds.
     pub auto_lock_s: u64,
+    /// A server is joined (shared lockers are synchronised).
+    pub joined: bool,
+    /// Local name of the active vault; `None` before a vault is registered.
+    pub alias: Option<String>,
+    /// How many vaults are registered.
+    pub vaults: usize,
 }
 
 /// A secret of the list (index data only). No `Debug`: it holds the title and user name.
@@ -213,11 +270,10 @@ struct CreatedDto {
     id: String,
 }
 
-/// The connection to the core of the application, opened on demand and opened again once
-/// when the core closed it.
-pub struct Bridge {
-    endpoint: Endpoint,
-    link: Mutex<Option<Client>>,
+/// The vaults of the iPhone and the system that starts their cores.
+pub struct Bridge<P: Platform> {
+    platform: P,
+    vaults: Mutex<Vaults>,
 }
 
 fn guard<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -308,70 +364,35 @@ pub fn error_reply(e: &IosError) -> Zeroizing<Vec<u8>> {
     )
 }
 
-impl Bridge {
-    /// A bridge to the core listening on `endpoint`.
+impl<P: Platform> Bridge<P> {
+    /// The bridge to the vaults of `platform`; nothing is started before a command needs it.
     #[must_use]
-    pub fn new(endpoint: Endpoint) -> Bridge {
+    pub fn new(platform: P) -> Bridge<P> {
         Bridge {
-            endpoint,
-            link: Mutex::new(None),
+            platform,
+            vaults: Mutex::new(Vaults::default()),
         }
     }
 
-    /// Waits until the core listens (it was just started on its thread), up to 10 seconds.
-    ///
-    /// # Errors
-    /// [`IosError::CoreNotRunning`] when it never does.
-    pub fn wait_for_core(&self) -> Result<(), IosError> {
-        let started = Instant::now();
-        loop {
-            match Client::connect(&self.endpoint, None) {
-                Ok(client) => {
-                    *guard(&self.link) = Some(client);
-                    return Ok(());
-                }
-                Err(_) if started.elapsed() < START_WAIT => {
-                    std::thread::sleep(Duration::from_millis(50));
-                }
-                Err(_) => return Err(IosError::CoreNotRunning),
-            }
-        }
-    }
-
-    /// Runs `f` on the connection; opens it again once if the core closed it.
-    fn with_client<T>(
-        &self,
-        f: impl Fn(&mut Client) -> Result<T, hirzla_core::client::ClientError>,
-    ) -> Result<T, IosError> {
-        let mut link = guard(&self.link);
-        for attempt in 0..2 {
-            if link.is_none() {
-                *link = Some(Client::connect(&self.endpoint, None)?);
-            }
-            let Some(client) = link.as_mut() else {
-                return Err(IosError::CoreNotRunning);
-            };
-            match f(client) {
-                Ok(v) => return Ok(v),
-                Err(hirzla_core::client::ClientError::Io(_)) if attempt == 0 => *link = None,
-                Err(e) => return Err(e.into()),
-            }
-        }
-        Err(IosError::CoreNotRunning)
+    /// Runs `f` on the core of the active vault, started when needed.
+    fn with<T>(&self, f: impl Fn(&mut CoreLink) -> Result<T, MobileError>) -> Result<T, IosError> {
+        Ok(guard(&self.vaults).with(&self.platform, None, f)?)
     }
 
     fn call(&self, r: &Request) -> Result<Reply, IosError> {
-        self.with_client(|c| c.call(r))
+        self.with(|l| l.call(r))
     }
 
     fn call_methods(&self, r: &MethodRequest) -> Result<MethodReply, IosError> {
-        self.with_client(|c| c.call_methods(r))?
-            .map_err(|(code, _)| IosError::Method(code))
+        self.with(|l| l.call_methods(r))
     }
 
     fn call_totp(&self, r: &TotpRequest) -> Result<TotpReply, IosError> {
-        self.with_client(|c| c.call_totp(r))?
-            .map_err(IosError::Totp)
+        self.with(|l| l.call_totp(r))
+    }
+
+    fn call_server(&self, r: &ServerRequest) -> Result<ServerReply, IosError> {
+        self.with(|l| l.call_server(r))
     }
 
     /// Rank of the Face ID / Touch ID method, and whether this device can enrol it.
@@ -413,15 +434,86 @@ impl Bridge {
             Command::Create {
                 password,
                 confirmation,
+                alias,
             } => {
                 check_new_master(&password, &confirmation)?;
                 drop(confirmation);
-                self.call(&Request::Init {
-                    password,
-                    kdf: None,
-                })?;
+                guard(&self.vaults).create(&self.platform, alias.as_deref(), &password, None)?;
                 ok_reply(&())
             }
+            Command::ListVaults {} => {
+                let list: Vec<VaultDto> = guard(&self.vaults).list(&self.platform)?;
+                ok_reply(&list)
+            }
+            Command::SelectVault { vault } => {
+                guard(&self.vaults).select(&self.platform, vault_id(&vault)?)?;
+                ok_reply(&())
+            }
+            Command::LockAll {} => {
+                guard(&self.vaults).lock_all(&self.platform)?;
+                ok_reply(&())
+            }
+            Command::EraseVault { password } => {
+                if let Some(p) = &password {
+                    check_master(p)?;
+                }
+                // The second confirmation: the vault opened again moments before.
+                self.call(&Request::Lock)?;
+                match password {
+                    Some(password) => {
+                        self.call(&Request::Unlock { password })?;
+                    }
+                    None => {
+                        let (rank, _) = self.biometrics()?;
+                        let rank = rank.ok_or(IosError::Method(MethodCode::Unavailable))?;
+                        self.call_methods(&MethodRequest::UnlockWithMethod { rank, pin: None })?;
+                    }
+                }
+                guard(&self.vaults).erase(&self.platform)?;
+                ok_reply(&())
+            }
+            Command::EnrolStart { link, alias } => {
+                if link.len() > MAX_LINK {
+                    return Err(IosError::Invalid("Lien trop long."));
+                }
+                let code =
+                    guard(&self.vaults).enrol_start(&self.platform, alias.as_deref(), &link)?;
+                ok_reply(&code)
+            }
+            Command::EnrolWait {} => {
+                let fingerprint = guard(&self.vaults).enrol_wait(&self.platform)?;
+                ok_reply(&fingerprint)
+            }
+            Command::EnrolFinish {
+                password,
+                confirmation,
+                fingerprint,
+            } => {
+                check_new_master(&password, &confirmation)?;
+                drop(confirmation);
+                guard(&self.vaults).enrol_finish(&self.platform, &password, &fingerprint, None)?;
+                ok_reply(&())
+            }
+            Command::EnrolCancel {} => {
+                guard(&self.vaults).enrol_cancel(&self.platform)?;
+                ok_reply(&())
+            }
+            Command::ServerSync {} => match self.call_server(&ServerRequest::ServerSync)? {
+                ServerReply::Synced(r) => ok_reply(&(r.len() as u64)),
+                _ => Err(IosError::Protocol),
+            },
+            Command::DeviceCode {} => match self.call_server(&ServerRequest::MemberDevices) {
+                Ok(ServerReply::Devices(d)) => ok_reply(
+                    &d.into_iter()
+                        .find(|x| x.this_device)
+                        .and_then(|x| x.enrol_code),
+                ),
+                Ok(_) => Err(IosError::Protocol),
+                Err(IosError::Mobile(MobileError::Server(ServerCode::NotJoined))) => {
+                    ok_reply(&None::<String>)
+                }
+                Err(e) => Err(e),
+            },
             Command::Unlock { password } => {
                 check_master(&password)?;
                 self.call(&Request::Unlock { password })?;
@@ -532,6 +624,21 @@ impl Bridge {
                 (rank.is_some(), can)
             }
         };
+        let joined = info.state == VaultState::Unlocked
+            && matches!(
+                self.call_server(&ServerRequest::ServerStatus)?,
+                ServerReply::Status {
+                    server: Some(_),
+                    ..
+                }
+            );
+        let (alias, vaults) = {
+            let mut v = guard(&self.vaults);
+            (
+                v.active(&self.platform)?.map(|(_, alias)| alias),
+                v.count(&self.platform)?,
+            )
+        };
         Ok(StatusDto {
             state: match info.state {
                 VaultState::Absent => "absent",
@@ -542,6 +649,9 @@ impl Bridge {
             can_enrol_biometrics,
             clipboard_clear_s: info.clipboard_clear_s,
             auto_lock_s: info.auto_lock_s,
+            joined,
+            alias,
+            vaults,
         })
     }
 

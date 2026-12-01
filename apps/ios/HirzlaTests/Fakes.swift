@@ -76,10 +76,14 @@ final class Clock: Sendable {
 
 enum Replies {
     static func status(
-        _ state: String, biometrics: Bool = false, canEnrol: Bool = false, autoLock: Int = 300
+        _ state: String, biometrics: Bool = false, canEnrol: Bool = false, autoLock: Int = 300,
+        joined: Bool = false, alias: String = "principal", vaults: Int = 1
     ) -> String {
-        #"{"ok":{"state":"\#(state)","biometrics":\#(biometrics),"can_enrol_biometrics":\#(canEnrol),"clipboard_clear_s":30,"auto_lock_s":\#(autoLock)}}"#
+        #"{"ok":{"state":"\#(state)","biometrics":\#(biometrics),"can_enrol_biometrics":\#(canEnrol),"clipboard_clear_s":30,"auto_lock_s":\#(autoLock),"joined":\#(joined),"alias":"\#(alias)","vaults":\#(vaults)}}"#
     }
+
+    static let vaults =
+        #"{"ok":[{"id":"aa","alias":"principal","default":true,"active":true,"state":"unlocked"},{"id":"bb","alias":"Travail","default":false,"active":false,"state":"locked"}]}"#
 
     static let done = #"{"ok":null}"#
     static let entries =

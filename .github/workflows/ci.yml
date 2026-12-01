@@ -155,7 +155,7 @@ jobs:
         run: >-
           ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           cargo ndk -t arm64-v8a -P 34 clippy -p hirzla-keystore -p hirzla-core -p hirzla-crypto
-          -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-mobile-core -p hirzla-mobile -- -D warnings
+          -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-mobile-core -p hirzla-mobile-vaults -p hirzla-mobile -- -D warnings
 
   # iOS (ADR 0090): the core and the bridge for iPhone, then the Swift application in the
   # simulator: unit tests, the real core on its thread through the C bridge, interface tests.
@@ -177,7 +177,7 @@ jobs:
       - name: Clippy (iPhone)
         run: >-
           cargo clippy --locked --target aarch64-apple-ios -p hirzla-keystore -p hirzla-core
-          -p hirzla-crypto -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-ios -- -D warnings
+          -p hirzla-crypto -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-mobile-vaults -p hirzla-ios -- -D warnings
       - name: Core for the simulator
         run: scripts/build-core.sh simulator
       - name: Tools
