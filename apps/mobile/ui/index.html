@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <!-- The content security policy is set by Tauri (tauri.conf.json, app.security.csp):
        no network, no inline script or style, nothing outside the application. -->
   <title>Hirzla</title>
@@ -12,234 +13,330 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <div id="annonce" class="annonce" role="status" aria-live="polite" hidden></div>
+  <!-- Icons: one sprite, referenced by <use>; no image file, no inline style. Same strokes as
+       the desktop application (apps/desktop/ui/index.html). -->
+  <svg class="visuellement-cache" aria-hidden="true" focusable="false">
+    <symbol id="i-retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-bas" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-recherche" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-copier" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V4h11"/></symbol>
+    <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
+    <symbol id="i-oeil-barre" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM4 4l16 16"/></symbol>
+    <symbol id="i-verrou" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+    <symbol id="i-synchro" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></symbol>
+    <symbol id="i-empreinte" viewBox="0 0 24 24"><path d="M7 7.5a7 7 0 0 1 10 0M5 11a7 7 0 0 1 14 0v2M8.5 20c-.4-1.2-.5-2.5-.5-4v-4a4 4 0 0 1 8 0v3M12 12v4c0 1.6.4 3 1 4.3M16 18.5c.2.5.3 1 .5 1.5"/></symbol>
+    <symbol id="i-casier" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+    <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+  </svg>
+
+  <div id="annonce" class="annonce" role="status" aria-live="polite"></div>
 
   <!-- Loading, and a core that cannot be reached. -->
   <main id="ecran-attente" class="ecran ecran-centre">
-    <div class="marque"><img src="img/hirzla-symbole-fond-sombre.svg" alt="" class="symbole"><span class="logotype">HIRZLA</span></div>
-    <p id="attente-texte" class="secondaire">Connexion au noyau…</p>
-    <button id="attente-reessayer" class="bouton" type="button" hidden>Réessayer</button>
+    <div class="haut">
+      <span class="symbole symbole-grand" aria-hidden="true"></span>
+      <p id="attente-texte" class="secondaire">Connexion au noyau…</p>
+    </div>
+    <div class="bas">
+      <button id="attente-reessayer" class="bouton bouton-principal" type="button" hidden>Réessayer</button>
+    </div>
   </main>
 
   <!-- First launch: create the vault. -->
-  <main id="ecran-creation" class="ecran ecran-centre" hidden>
-    <form id="form-creation" class="pile" novalidate>
-      <div class="marque"><img src="img/hirzla-symbole-fond-sombre.svg" alt="" class="symbole"><span class="logotype">HIRZLA</span></div>
-      <h1>Créer votre coffre</h1>
-      <p class="secondaire">Le coffre est chiffré sur ce téléphone par une suite hybride, classique et
-        post-quantique. Choisissez un mot de passe maître : lui seul l'ouvre, il ne peut pas être récupéré.</p>
-      <label class="champ"><span>Mot de passe maître (12 caractères au moins)</span>
-        <input id="creation-mdp" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <label class="champ"><span>Confirmation</span>
-        <input id="creation-confirmation" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <p class="erreur" hidden></p>
-      <button class="bouton bouton-principal" type="submit">Créer le coffre</button>
-      <button id="creation-rejoindre" class="bouton" type="button">Rejoindre mon compte (déjà un poste Hirzla)</button>
+  <main id="ecran-creation" class="ecran" hidden>
+    <form id="form-creation" class="formulaire" novalidate>
+      <div class="pile">
+        <div class="marque"><span class="symbole" aria-hidden="true"></span><span class="logotype">HIRZLA</span></div>
+        <h1 class="grand-titre">Créer votre coffre</h1>
+        <p class="secondaire">Le coffre est chiffré sur ce téléphone par une suite hybride, classique et
+          post-quantique. Choisissez un mot de passe maître : lui seul l'ouvre, il ne peut pas être récupéré.</p>
+        <label class="champ"><span>Mot de passe maître</span>
+          <input id="creation-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024">
+          <small>12 caractères au moins.</small></label>
+        <label class="champ"><span>Confirmation</span>
+          <input id="creation-confirmation" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button class="bouton bouton-principal" type="submit">Créer le coffre</button>
+        <button id="creation-rejoindre" class="bouton bouton-texte" type="button">J'ai déjà un poste Hirzla : rejoindre mon compte</button>
+      </div>
     </form>
   </main>
 
   <!-- Enrolment of this phone as a device of an existing account (ADR 0081). -->
-  <main id="ecran-rejoindre" class="ecran ecran-centre" hidden>
-    <form id="form-lien" class="pile" novalidate>
-      <h1>Rejoindre mon compte</h1>
-      <p class="secondaire">Ce téléphone devient un appareil de votre compte : il reçoit vos casiers partagés.
-        Collez le lien d'invitation du serveur (il commence par « hirzla-invitation: »).</p>
-      <label class="champ"><span>Lien d'invitation</span>
-        <textarea id="lien-saisie" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
-      <p class="erreur" hidden></p>
-      <button class="bouton bouton-principal" type="submit">Continuer</button>
-      <button id="lien-retour" class="bouton" type="button">Retour</button>
+  <main id="ecran-rejoindre" class="ecran" hidden>
+    <form id="form-lien" class="formulaire" novalidate>
+      <div class="pile">
+        <header class="barre">
+          <button id="lien-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
+          <span class="etape">Étape 1 sur 4</span>
+        </header>
+        <h1 class="grand-titre">Rejoindre mon compte</h1>
+        <p class="secondaire">Ce téléphone devient un appareil de votre compte : il reçoit vos casiers partagés.
+          Collez le lien d'invitation du serveur (il commence par « hirzla-invitation: »).</p>
+        <label class="champ"><span>Lien d'invitation</span>
+          <textarea id="lien-saisie" class="saisie saisie-mono" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button class="bouton bouton-principal" type="submit">Continuer</button>
+      </div>
     </form>
-    <div id="rejoindre-code" class="pile" hidden>
-      <h1>Code de ce téléphone</h1>
-      <p class="secondaire">Sur votre poste, ouvrez Serveur › Ajouter un appareil (ou « hirzla appareil ajouter ») et
-        saisissez ce code. Il expire dans 10 minutes. Gardez ce téléphone allumé, Hirzla à l'écran, jusqu'à la fin.</p>
-      <p id="rejoindre-code-valeur" class="code mono"></p>
-      <p id="rejoindre-attente" class="secondaire" role="status">En attente du poste…</p>
-      <p class="erreur" hidden></p>
-      <button id="rejoindre-annuler" class="bouton" type="button">Annuler</button>
+    <div id="rejoindre-code" class="formulaire" hidden>
+      <div class="pile">
+        <header class="barre"><span class="etape">Étape 2 sur 4</span></header>
+        <h1 class="grand-titre">Code de ce téléphone</h1>
+        <p class="secondaire">Sur votre poste, ouvrez Serveur › Ajouter un appareil (ou « hirzla appareil ajouter ») et
+          saisissez ce code. Il expire dans 10 minutes. Gardez ce téléphone allumé, Hirzla à l'écran, jusqu'à la fin.</p>
+        <p id="rejoindre-code-valeur" class="code mono"></p>
+        <p id="rejoindre-attente" class="secondaire attente" role="status">En attente du poste…</p>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button id="rejoindre-annuler" class="bouton bouton-secondaire" type="button">Annuler</button>
+      </div>
     </div>
-    <div id="rejoindre-empreinte" class="pile" hidden>
-      <h1>Comparez l'empreinte</h1>
-      <p class="secondaire">Le poste affiche l'empreinte de votre clé de membre. Elle doit être identique, caractère
-        par caractère. Sinon, n'allez pas plus loin : quelqu'un s'interpose.</p>
-      <p id="rejoindre-empreinte-valeur" class="code mono"></p>
-      <button id="rejoindre-identique" class="bouton bouton-principal" type="button">Identique</button>
-      <button id="rejoindre-different" class="bouton" type="button">Différente : abandonner</button>
+    <div id="rejoindre-empreinte" class="formulaire" hidden>
+      <div class="pile">
+        <header class="barre"><span class="etape">Étape 3 sur 4</span></header>
+        <h1 class="grand-titre">Comparez l'empreinte</h1>
+        <p class="secondaire">Le poste affiche l'empreinte de votre clé de membre. Elle doit être identique, caractère
+          par caractère. Sinon, n'allez pas plus loin : quelqu'un s'interpose.</p>
+        <p id="rejoindre-empreinte-valeur" class="code mono"></p>
+      </div>
+      <div class="bas">
+        <button id="rejoindre-identique" class="bouton bouton-principal" type="button">Identique</button>
+        <button id="rejoindre-different" class="bouton bouton-danger" type="button">Différente : abandonner</button>
+      </div>
     </div>
-    <form id="form-rejoindre-mdp" class="pile" novalidate hidden>
-      <h1>Mot de passe de ce téléphone</h1>
-      <p class="secondaire">Il ouvre le coffre de ce téléphone seulement. Il peut différer de celui du poste ; il ne
-        peut pas être récupéré.</p>
-      <label class="champ"><span>Mot de passe maître (12 caractères au moins)</span>
-        <input id="rejoindre-mdp" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <label class="champ"><span>Confirmation</span>
-        <input id="rejoindre-confirmation" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <p class="erreur" hidden></p>
-      <button class="bouton bouton-principal" type="submit">Créer le coffre et synchroniser</button>
+    <form id="form-rejoindre-mdp" class="formulaire" novalidate hidden>
+      <div class="pile">
+        <header class="barre"><span class="etape">Étape 4 sur 4</span></header>
+        <h1 class="grand-titre">Mot de passe de ce téléphone</h1>
+        <p class="secondaire">Il ouvre le coffre de ce téléphone seulement. Il peut différer de celui du poste ; il ne
+          peut pas être récupéré.</p>
+        <label class="champ"><span>Mot de passe maître</span>
+          <input id="rejoindre-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024">
+          <small>12 caractères au moins.</small></label>
+        <label class="champ"><span>Confirmation</span>
+          <input id="rejoindre-confirmation" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button class="bouton bouton-principal" type="submit">Créer le coffre et synchroniser</button>
+      </div>
     </form>
   </main>
 
-  <!-- The vault is locked. -->
-  <main id="ecran-ouverture" class="ecran ecran-centre" hidden>
-    <form id="form-ouverture" class="pile" novalidate>
-      <div class="marque"><img src="img/hirzla-symbole-fond-sombre.svg" alt="" class="symbole"><span class="logotype">HIRZLA</span></div>
-      <h1><span class="forme forme-carre" aria-hidden="true"></span> Coffre verrouillé</h1>
-      <p id="ouverture-coffre" class="secondaire" hidden></p>
-      <button id="ouverture-empreinte" class="bouton bouton-principal" type="button" hidden>Ouvrir avec l'empreinte</button>
-      <label class="champ"><span>Mot de passe maître</span>
-        <input id="ouverture-mdp" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <p class="erreur" hidden></p>
-      <button class="bouton" type="submit">Ouvrir</button>
-      <button id="ouverture-coffres" class="bouton bouton-discret" type="button">Coffres</button>
+  <!-- The vault is locked: the brand above, the actions within reach of the thumb. -->
+  <main id="ecran-ouverture" class="ecran" hidden>
+    <form id="form-ouverture" class="formulaire" novalidate>
+      <div class="haut">
+        <span class="symbole symbole-grand" aria-hidden="true"></span>
+        <h1 class="titre-centre"><span class="forme forme-carre" aria-hidden="true"></span> Coffre verrouillé</h1>
+        <p id="ouverture-coffre" class="secondaire" hidden></p>
+      </div>
+      <div class="bas">
+        <button id="ouverture-empreinte" class="bouton bouton-principal" type="button" hidden>
+          <svg class="icone"><use href="#i-empreinte"/></svg>Ouvrir avec l'empreinte</button>
+        <div class="saisie-groupe">
+          <input id="ouverture-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="Mot de passe maître" aria-label="Mot de passe maître">
+          <button class="bouton bouton-icone bouton-envoyer" type="submit" aria-label="Ouvrir"><svg class="icone"><use href="#i-chevron"/></svg></button>
+        </div>
+        <p class="erreur" hidden></p>
+        <button id="ouverture-coffres" class="bouton bouton-texte" type="button">Changer de coffre</button>
+      </div>
     </form>
   </main>
 
   <!-- The vaults of this phone (ADR 0085): choose the active one, add one, lock them all. -->
   <main id="ecran-coffres" class="ecran" hidden>
     <header class="barre">
-      <button id="coffres-retour" class="bouton bouton-discret" type="button">‹ Retour</button>
+      <button id="coffres-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
     </header>
-    <h1>Coffres</h1>
+    <h1 class="grand-titre">Coffres</h1>
     <p class="secondaire">Chaque coffre a son mot de passe et s'ouvre seul. Un coffre que vous n'ouvrez pas reste
       verrouillé.</p>
     <ul id="coffres-liste" class="liste liste-courte"></ul>
-    <div class="pile">
-      <button id="coffres-ajouter" class="bouton" type="button">Ajouter un coffre</button>
-      <button id="coffres-verrouiller" class="bouton" type="button">Tout verrouiller</button>
+    <div class="bas bas-fixe">
+      <button id="coffres-ajouter" class="bouton bouton-principal" type="button"><svg class="icone"><use href="#i-plus"/></svg>Ajouter un coffre</button>
+      <button id="coffres-verrouiller" class="bouton bouton-secondaire" type="button"><svg class="icone"><use href="#i-verrou"/></svg>Tout verrouiller</button>
     </div>
   </main>
 
   <!-- One more vault: a name, then a new vault or an existing account. -->
   <main id="ecran-nouveau" class="ecran" hidden>
-    <header class="barre">
-      <button id="nouveau-retour" class="bouton bouton-discret" type="button">‹ Annuler</button>
-    </header>
-    <form id="form-nouveau" class="pile" novalidate>
-      <h1>Ajouter un coffre</h1>
-      <label class="champ"><span>Nom du coffre</span>
-        <input id="nouveau-nom" type="text" autocomplete="off" spellcheck="false" maxlength="64"></label>
-      <p class="secondaire">Ce nom reste sur ce téléphone. Il est lisible sans déverrouiller le coffre : évitez
-        d'y mettre ce que vous ne voulez pas montrer.</p>
-      <label class="champ"><span>Mot de passe maître (12 caractères au moins)</span>
-        <input id="nouveau-mdp" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <label class="champ"><span>Confirmation</span>
-        <input id="nouveau-confirmation" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
-      <p class="erreur" hidden></p>
-      <button class="bouton bouton-principal" type="submit">Créer le coffre</button>
-      <button id="nouveau-rejoindre" class="bouton" type="button">Rejoindre un compte à la place (lien d'invitation)</button>
+    <form id="form-nouveau" class="formulaire" novalidate>
+      <div class="pile">
+        <header class="barre">
+          <button id="nouveau-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+        </header>
+        <h1 class="grand-titre">Ajouter un coffre</h1>
+        <label class="champ"><span>Nom du coffre</span>
+          <input id="nouveau-nom" class="saisie" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+          <small>Ce nom reste sur ce téléphone. Il est lisible sans déverrouiller le coffre : évitez
+            d'y mettre ce que vous ne voulez pas montrer.</small></label>
+        <label class="champ"><span>Mot de passe maître</span>
+          <input id="nouveau-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024">
+          <small>12 caractères au moins.</small></label>
+        <label class="champ"><span>Confirmation</span>
+          <input id="nouveau-confirmation" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button class="bouton bouton-principal" type="submit">Créer le coffre</button>
+        <button id="nouveau-rejoindre" class="bouton bouton-texte" type="button">Rejoindre un compte à la place</button>
+      </div>
     </form>
   </main>
 
-  <!-- The vault is open: the list. -->
-  <main id="ecran-liste" class="ecran" hidden>
-    <header class="barre">
-      <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> Ouvert</span>
-      <button id="liste-coffre" class="bouton bouton-discret coffre-nom" type="button" hidden></button>
-      <span class="espace"></span>
-      <button id="liste-synchroniser" class="bouton bouton-discret" type="button" hidden>Synchroniser</button>
-      <button id="liste-reglages" class="bouton bouton-discret" type="button">Réglages</button>
-      <button id="liste-verrouiller" class="bouton bouton-discret" type="button">Verrouiller</button>
-    </header>
-    <input id="liste-recherche" class="recherche" type="search" placeholder="Rechercher" autocomplete="off" spellcheck="false" maxlength="1024">
+  <!-- The vault is open: the list. The bar and the search stay at the top while it scrolls. -->
+  <main id="ecran-liste" class="ecran ecran-liste" hidden>
+    <div class="entete-collant">
+      <header class="barre">
+        <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> Ouvert</span>
+        <button id="liste-coffre" class="bouton bouton-puce coffre-nom" type="button" hidden></button>
+        <span class="espace"></span>
+        <button id="liste-synchroniser" class="bouton bouton-icone" type="button" aria-label="Synchroniser" hidden><svg class="icone"><use href="#i-synchro"/></svg></button>
+        <button id="liste-reglages" class="bouton bouton-icone" type="button" aria-label="Réglages"><svg class="icone"><use href="#i-reglages"/></svg></button>
+        <button id="liste-verrouiller" class="bouton bouton-icone" type="button" aria-label="Verrouiller"><svg class="icone"><use href="#i-verrou"/></svg></button>
+      </header>
+      <label class="recherche">
+        <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
+        <input id="liste-recherche" type="search" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off" spellcheck="false" maxlength="1024">
+      </label>
+    </div>
     <ul id="liste" class="liste"></ul>
-    <p id="liste-vide" class="secondaire centre" hidden>Aucun secret.</p>
-    <button id="liste-ajouter" class="bouton bouton-principal flottant" type="button">Ajouter</button>
+    <div id="liste-vide" class="vide" hidden>
+      <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-verrou"/></svg></span>
+      <p>Aucun secret.</p>
+      <p class="secondaire">Ajoutez votre premier identifiant, ou modifiez la recherche.</p>
+    </div>
+    <button id="liste-ajouter" class="bouton bouton-principal flottant" type="button"><svg class="icone"><use href="#i-plus"/></svg>Ajouter</button>
   </main>
 
   <!-- Autofill (ADR 0080 § 6): another application asks Hirzla to fill its form. -->
   <main id="ecran-remplir" class="ecran" hidden>
     <header class="barre">
-      <button id="remplir-annuler" class="bouton bouton-discret" type="button">‹ Annuler</button>
+      <button id="remplir-annuler" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
     </header>
     <div id="remplir-choix" class="pile">
-      <h1>Remplir dans <span id="remplir-app"></span></h1>
-      <p id="remplir-cible" class="secondaire"></p>
+      <div class="fiche-tete">
+        <h1 class="grand-titre">Remplir dans <span id="remplir-app"></span></h1>
+        <p id="remplir-cible" class="secondaire"></p>
+      </div>
       <p id="remplir-aucun" class="secondaire" hidden>Aucun secret n'est enregistré pour cette adresse. Cherchez-en un
         ci-dessous.</p>
       <ul id="remplir-correspondances" class="liste liste-courte"></ul>
-      <input id="remplir-recherche" class="recherche" type="search" placeholder="Rechercher un autre secret" autocomplete="off" spellcheck="false" maxlength="1024">
-      <ul id="remplir-resultats" class="liste"></ul>
+      <label class="recherche">
+        <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
+        <input id="remplir-recherche" type="search" placeholder="Rechercher un autre secret" aria-label="Rechercher un autre secret" autocomplete="off" spellcheck="false" maxlength="1024">
+      </label>
+      <ul id="remplir-resultats" class="liste liste-courte"></ul>
     </div>
-    <div id="remplir-confirmation" class="pile" hidden>
-      <h1>Confirmez la saisie</h1>
-      <p id="remplir-avertissement"></p>
-      <p id="remplir-avertissement-cible" class="secondaire mono"></p>
-      <p class="secondaire">Vérifiez que c'est bien l'application ou le site attendu : Hirzla ne peut pas le
-        vérifier pour vous.</p>
-      <p class="erreur" hidden></p>
-      <button id="remplir-confirmer" class="bouton bouton-principal" type="button">Remplir</button>
-      <button id="remplir-retour" class="bouton" type="button">Choisir un autre secret</button>
+    <div id="remplir-confirmation" class="formulaire" hidden>
+      <div class="pile">
+        <h1 class="grand-titre"><span class="forme forme-triangle" aria-hidden="true"></span> Confirmez la saisie</h1>
+        <p id="remplir-avertissement"></p>
+        <p id="remplir-avertissement-cible" class="code-ligne mono"></p>
+        <p class="secondaire">Vérifiez que c'est bien l'application ou le site attendu : Hirzla ne peut pas le
+          vérifier pour vous.</p>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button id="remplir-confirmer" class="bouton bouton-principal" type="button">Remplir</button>
+        <button id="remplir-retour" class="bouton bouton-secondaire" type="button">Choisir un autre secret</button>
+      </div>
     </div>
   </main>
 
-  <!-- One secret. -->
+  <!-- One secret: who it is for, then one row per field with its actions at the right. -->
   <main id="ecran-detail" class="ecran" hidden>
     <header class="barre">
-      <button id="detail-retour" class="bouton bouton-discret" type="button">‹ Retour</button>
+      <button id="detail-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
     </header>
-    <h1 id="detail-titre"></h1>
-    <p id="detail-hotes" class="secondaire"></p>
-    <section class="pile">
+    <div class="fiche-tete">
+      <span id="detail-vignette" class="vignette vignette-grande" aria-hidden="true"></span>
+      <h1 id="detail-titre" class="grand-titre"></h1>
+      <p id="detail-hotes" class="secondaire"></p>
+    </div>
+    <section class="groupe">
       <div class="ligne-champ">
         <div><span class="libelle">Identifiant</span><span id="detail-identifiant" class="valeur mono"></span></div>
-        <button id="detail-copier-identifiant" class="bouton" type="button">Copier</button>
+        <button id="detail-copier-identifiant" class="bouton bouton-icone" type="button" aria-label="Copier l'identifiant"><svg class="icone"><use href="#i-copier"/></svg></button>
       </div>
       <div class="ligne-champ">
         <div><span class="libelle">Mot de passe</span><span id="detail-mdp" class="valeur mono">••••••••••••</span></div>
-        <button id="detail-afficher" class="bouton" type="button">Afficher</button>
-        <button id="detail-copier-mdp" class="bouton" type="button">Copier</button>
+        <button id="detail-afficher" class="bouton bouton-icone" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icone"><use href="#i-oeil"/></svg></button>
+        <button id="detail-copier-mdp" class="bouton bouton-icone" type="button" aria-label="Copier le mot de passe"><svg class="icone"><use href="#i-copier"/></svg></button>
       </div>
     </section>
   </main>
 
   <!-- New login. -->
   <main id="ecran-ajout" class="ecran" hidden>
-    <header class="barre">
-      <button id="ajout-retour" class="bouton bouton-discret" type="button">‹ Annuler</button>
-    </header>
-    <form id="form-ajout" class="pile" novalidate>
-      <h1>Nouvel identifiant</h1>
-      <label class="champ"><span>Titre</span><input id="ajout-titre" type="text" autocomplete="off" maxlength="1024"></label>
-      <label class="champ"><span>Identifiant</span><input id="ajout-identifiant" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096"></label>
-      <label class="champ"><span>Mot de passe</span><input id="ajout-mdp" type="password" autocomplete="off" spellcheck="false" maxlength="4096"></label>
-      <label class="champ"><span>Adresse</span><input id="ajout-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048"></label>
-      <label class="champ"><span>Casier</span><select id="ajout-casier"></select></label>
-      <p class="erreur" hidden></p>
-      <button class="bouton bouton-principal" type="submit">Enregistrer</button>
+    <form id="form-ajout" class="formulaire" novalidate>
+      <div class="pile">
+        <header class="barre">
+          <button id="ajout-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+        </header>
+        <h1 class="grand-titre">Nouvel identifiant</h1>
+        <label class="champ"><span>Titre</span><input id="ajout-titre" class="saisie" type="text" autocomplete="off" maxlength="1024"></label>
+        <label class="champ"><span>Identifiant</span><input id="ajout-identifiant" class="saisie" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096"></label>
+        <label class="champ"><span>Mot de passe</span><input id="ajout-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="4096"></label>
+        <label class="champ"><span>Adresse</span><input id="ajout-url" class="saisie" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="exemple.fr"></label>
+        <label class="champ"><span>Casier</span><span class="choix"><select id="ajout-casier" class="saisie"></select><svg class="icone" aria-hidden="true"><use href="#i-bas"/></svg></span></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button class="bouton bouton-principal" type="submit">Enregistrer</button>
+      </div>
     </form>
   </main>
 
-  <!-- Settings: the fingerprint and autofill. -->
+  <!-- Settings: the fingerprint, autofill and the vaults, one group each. -->
   <main id="ecran-reglages" class="ecran" hidden>
     <header class="barre">
-      <button id="reglages-retour" class="bouton bouton-discret" type="button">‹ Retour</button>
+      <button id="reglages-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
     </header>
-    <form id="form-empreinte" class="pile" novalidate>
-      <h1>Empreinte</h1>
-      <p id="empreinte-etat" class="secondaire"></p>
+    <h1 class="grand-titre">Réglages</h1>
+    <form id="form-empreinte" class="groupe groupe-reglage" novalidate>
+      <div class="groupe-tete">
+        <span class="vignette" aria-hidden="true"><svg class="icone"><use href="#i-empreinte"/></svg></span>
+        <div><h2>Empreinte</h2><p id="empreinte-etat" class="secondaire"></p></div>
+      </div>
       <div id="empreinte-ajout" class="pile">
         <p class="secondaire">L'empreinte ouvre le coffre grâce à une clé gardée dans la puce sécurisée
           du téléphone (StrongBox). Le mot de passe maître reste nécessaire pour l'ajouter, et ouvre toujours le coffre.</p>
         <label class="champ"><span>Mot de passe maître</span>
-          <input id="empreinte-mdp" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
+          <input id="empreinte-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
         <p class="erreur" hidden></p>
         <button class="bouton bouton-principal" type="submit">Ajouter l'empreinte</button>
       </div>
     </form>
-    <section class="pile">
-      <h1>Saisie automatique</h1>
-      <p id="saisie-etat" class="secondaire"></p>
+    <section class="groupe groupe-reglage">
+      <div class="groupe-tete">
+        <span class="vignette" aria-hidden="true"><svg class="icone"><use href="#i-clavier"/></svg></span>
+        <div><h2>Saisie automatique</h2><p id="saisie-etat" class="secondaire"></p></div>
+      </div>
       <p class="secondaire">Dans un formulaire de connexion, Android propose « Remplir avec Hirzla ». Hirzla s'ouvre,
         vous choisissez le secret, et vous revenez au formulaire rempli. Dans Chrome, activez aussi « Saisie
         automatique à l'aide d'un autre service » dans les réglages du navigateur.</p>
-      <button id="saisie-activer" class="bouton" type="button">Choisir Hirzla dans les réglages d'Android</button>
+      <button id="saisie-activer" class="bouton bouton-secondaire" type="button">Choisir Hirzla dans les réglages d'Android</button>
     </section>
-    <section class="pile">
-      <h1>Coffres</h1>
-      <p class="secondaire">Ce téléphone peut tenir plusieurs coffres côte à côte, par exemple le vôtre et celui
+    <section class="groupe groupe-reglage">
+      <div class="groupe-tete">
+        <span class="vignette" aria-hidden="true"><svg class="icone"><use href="#i-casier"/></svg></span>
+        <div><h2>Coffres</h2><p class="secondaire">Plusieurs coffres côte à côte.</p></div>
+      </div>
+      <p class="secondaire">Ce téléphone peut tenir plusieurs coffres, par exemple le vôtre et celui
         d'un compte rejoint. Chacun garde son mot de passe et ses règles.</p>
-      <button id="reglages-coffres" class="bouton" type="button">Gérer les coffres</button>
+      <button id="reglages-coffres" class="bouton bouton-secondaire" type="button">Gérer les coffres</button>
     </section>
   </main>
 </body>
