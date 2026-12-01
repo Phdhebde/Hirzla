@@ -18,6 +18,15 @@ enum JSONValue: Encodable, Sendable {
     }
 }
 
+/// A reply that may be `null`: its value then.
+protocol OptionalReply {
+    static var absent: Self { get }
+}
+
+extension Optional: OptionalReply {
+    static var absent: Optional { nil }
+}
+
 /// The typed client of the core (`apps/ios/core/src/bridge.rs`). Every call runs off the main
 /// thread: unlocking derives Argon2id, and Face ID waits for the user.
 final class Core: Sendable {
@@ -57,8 +66,9 @@ final class Core: Sendable {
         if let error = envelope.error { throw error }
         if let value = envelope.ok { return value }
         if let nothing = Nothing() as? T { return nothing }
-        // `ok: null` is the answer of an optional reply.
-        if let none = (T.self as? any ExpressibleByNilLiteral.Type)?.init(nilLiteral: ()) as? T {
+        // `ok: null` is the answer of an optional reply. Not through `ExpressibleByNilLiteral`:
+        // the optimiser of Swift 6.3 crashes on that cast once `send` is specialised (release).
+        if let optional = T.self as? any OptionalReply.Type, let none = optional.absent as? T {
             return none
         }
         throw CoreError.undecodable
