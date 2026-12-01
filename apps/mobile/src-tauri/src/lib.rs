@@ -54,6 +54,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::list_vaults,
             commands::select_vault,
             commands::lock_all,
+            commands::erase_vault,
             commands::create_vault,
             commands::unlock,
             commands::unlock_fingerprint,

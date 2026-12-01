@@ -34,6 +34,9 @@ pub const CORE_VERSION: &str = env!("CARGO_PKG_VERSION");
 const FREE_FAILURES: u32 = 3;
 /// Longest wait imposed after failed unlocks.
 const MAX_THROTTLE: Duration = Duration::from_secs(300);
+/// How long after the vault was opened `VaultErase` is accepted (ADR 0091): the client locks
+/// it and has the user open it again just before.
+pub const ERASE_WINDOW: Duration = Duration::from_secs(60);
 /// Wanted duration of one Argon2id derivation when the vault is created.
 const CALIBRATION_TARGET: Duration = Duration::from_secs(1);
 /// Most memory the calibration may choose, KiB (1 GiB).
@@ -87,6 +90,15 @@ pub struct Core {
     /// The registered vault this core was started for (`--vault-id`, `docs/api-locale.md`
     /// § 25.3): any other vault at the path is refused, and no vault is ever created.
     expected_vault: Option<Id16>,
+}
+
+/// Deletes the file at `path`; nothing there is no error. `Internal` otherwise.
+fn remove_if_present(path: &Path) -> Result<(), ErrorReply> {
+    match std::fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(_) => Err(ErrorReply::new(ErrorCode::Internal)),
+    }
 }
 
 /// Why the file at `path` is not the vault `expected`, read from its clear header without
@@ -659,6 +671,7 @@ impl Core {
                 self.lock(LockReason::Shutdown);
                 Ok(Reply::Done)
             }
+            Request::VaultErase { vault } => self.erase(&vault),
             Request::List {
                 query,
                 include_trash,
@@ -833,6 +846,41 @@ impl Core {
         self.last_activity = Instant::now();
         self.verified_at = Some(self.last_activity);
         self.log.record(Event::Unlocked);
+        Ok(Reply::Done)
+    }
+
+    /// `VaultErase` (`docs/api-locale.md` § 26.1, ADR 0091): forgets the hardware keys of the
+    /// vault's methods, locks it, then deletes its server annex and its file. The daemon
+    /// stops the core after a success.
+    fn erase(&mut self, id: &Id16) -> Result<Reply, ErrorReply> {
+        let Some(vault) = self.vault.as_ref() else {
+            return Err(ErrorReply::new(if self.config.vault_path.exists() {
+                ErrorCode::Locked
+            } else {
+                ErrorCode::NoVault
+            }));
+        };
+        if vault.vault_id() != *id {
+            return Err(ErrorReply::new(ErrorCode::NotFound));
+        }
+        let fresh = self
+            .verified_at
+            .is_some_and(|t| Instant::now().saturating_duration_since(t) < ERASE_WINDOW);
+        if !fresh {
+            // The proof is stale: the client must have the user open the vault again.
+            self.lock(LockReason::Request);
+            return Err(ErrorReply::new(ErrorCode::Locked));
+        }
+        self.forget_hardware_keys();
+        self.lock(LockReason::Erase);
+        let annex = crate::server_mode::annex_path(&self.config.vault_path);
+        let mut annex_tmp = annex.clone().into_os_string();
+        annex_tmp.push(".tmp");
+        for path in [annex.as_path(), Path::new(&annex_tmp)] {
+            remove_if_present(path)?;
+        }
+        remove_if_present(&self.config.vault_path)?;
+        self.log.record(Event::VaultErased);
         Ok(Reply::Done)
     }
 

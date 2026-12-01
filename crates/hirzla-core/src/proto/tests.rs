@@ -984,10 +984,55 @@ fn set_changes_are_the_difference() {
     assert!(SetChanges::between(&l(&["a"]), &l(&["a"]), &[], &[]).is_empty());
 }
 
+/// `VaultErase` (version 17, ADR 0091, `docs/api-locale.md` § 26.1).
+#[test]
+fn vault_erase_is_version_17() {
+    assert_eq!(PROTOCOL_VERSION, 17);
+    assert!(SUPPORTED_VERSIONS.contains(&ERASE_VERSION));
+    let erase = Request::VaultErase { vault: [0x5a; 16] };
+    let b = erase.encode(3).unwrap();
+    assert!(Request::decode_versioned(&b).unwrap() == (3, 17, erase.clone()));
+    round_trip(&erase);
+    // It names the vault: no argument, an empty map, a short identifier or an unknown key
+    // are refused.
+    let short = versioned(
+        17,
+        Op::VaultErase,
+        Value::map(vec![(1, Value::bytes(&[1u8; 15]))]),
+    );
+    let extra = versioned(
+        17,
+        Op::VaultErase,
+        Value::map(vec![(1, Value::bytes(&[1u8; 16])), (2, Value::Bool(true))]),
+    );
+    let empty = versioned(17, Op::VaultErase, Value::map(vec![]));
+    for b in [short, extra, empty] {
+        assert_ne!(refused(&b).1, ErrorCode::UnknownOperation);
+    }
+    let bare = encode_map(vec![
+        (1, Value::Uint(17)),
+        (2, Value::Uint(3)),
+        (3, Value::Uint(Op::VaultErase as u64)),
+    ]);
+    assert_eq!(refused(&bare), (3, ErrorCode::Malformed));
+    // Earlier versions do not know it.
+    for v in [1, 2, 7, 8, 15, 16] {
+        let b = encode_map(vec![
+            (1, Value::Uint(v)),
+            (2, Value::Uint(3)),
+            (3, Value::Uint(Op::VaultErase as u64)),
+            (4, Value::map(vec![(1, Value::bytes(&[1u8; 16]))])),
+        ]);
+        assert_eq!(refused(&b), (3, ErrorCode::UnknownOperation));
+    }
+    // The reply carries nothing.
+    reply_round_trip(Op::VaultErase, Ok(Reply::Done));
+}
+
 /// `VaultInfo` (version 16, ADR 0085, `docs/api-locale.md` § 25.4).
 #[test]
 fn vault_info_is_version_16() {
-    assert_eq!(PROTOCOL_VERSION, 16);
+    const { assert!(PROTOCOL_VERSION >= 16) };
     assert!(SUPPORTED_VERSIONS.contains(&VAULT_INFO_VERSION));
     let b = Request::VaultInfo.encode(3).unwrap();
     assert!(Request::decode_versioned(&b).unwrap() == (3, 16, Request::VaultInfo));

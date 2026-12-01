@@ -1063,6 +1063,15 @@
           </div>
         </div>
       </section>
+      <!-- Erase the vault shown (ADR 0091): two confirmations in the dialog. -->
+      <section class="carte" aria-labelledby="reglages-suppression">
+        <h2 id="reglages-suppression" class="titre-carte">Supprimer ce coffre</h2>
+        <p class="texte-secondaire">Efface de ce poste le coffre affiché, tous ses secrets et les clés de ses
+          méthodes de déverrouillage. Sans sauvegarde ni autre appareil, ils ne pourront pas être récupérés.</p>
+        <div class="ligne-actions">
+          <button id="suppression-ouvrir" class="bouton bouton-secondaire bouton-danger" type="button">Supprimer ce coffre…</button>
+        </div>
+      </section>
       </div>
     </main>
   </div>
@@ -1194,6 +1203,41 @@
       <div class="ligne-actions ligne-actions-fin">
         <button class="bouton bouton-secondaire" value="non" autofocus>Annuler</button>
         <button id="confirmation-oui" class="bouton bouton-principal" value="oui"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Erasing the vault shown (ADR 0091, § 26.2): what is lost, a button held back 5 seconds,
+       then the master password or a hardware method. -->
+  <dialog id="dialogue-suppression" class="dialogue dialogue-etroit" aria-labelledby="suppression-titre" aria-describedby="suppression-texte">
+    <form id="form-suppression" method="dialog" novalidate>
+      <h2 id="suppression-titre" class="titre-carte">Supprimer ce coffre</h2>
+      <p id="suppression-texte">Le coffre et tous ses secrets seront effacés de ce poste, avec les clés de ses
+        méthodes de déverrouillage. Sans sauvegarde ni autre appareil, ils ne pourront pas être récupérés.</p>
+      <p id="suppression-serveur" class="texte-secondaire" hidden>Ce poste reste inscrit au serveur. Révoquez-le
+        depuis un autre appareil de certification (Serveur › Vos appareils) pour que les casiers partagés changent
+        de clé.</p>
+      <div id="suppression-preuve" hidden>
+        <label class="champ">
+          <span class="champ-libelle">Mot de passe maître</span>
+          <input id="suppression-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
+                 maxlength="1024">
+        </label>
+        <label id="suppression-champ-pin" class="champ" hidden>
+          <span class="champ-libelle">Code PIN de la clé de sécurité</span>
+          <input id="suppression-pin" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
+                 maxlength="63">
+        </label>
+        <div id="suppression-methodes" class="ligne-actions"></div>
+      </div>
+      <div id="suppression-erreur" class="alerte" role="alert" hidden>
+        <span class="forme forme-triangle" aria-hidden="true"></span>
+        <p></p>
+      </div>
+      <div class="ligne-actions ligne-actions-fin">
+        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button id="suppression-confirmer" class="bouton bouton-secondaire bouton-danger" type="button" disabled>Supprimer</button>
+        <button id="suppression-valider" class="bouton bouton-secondaire bouton-danger" type="submit" hidden>Supprimer avec le mot de passe</button>
       </div>
     </form>
   </dialog>

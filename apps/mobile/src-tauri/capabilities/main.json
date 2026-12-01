@@ -8,6 +8,7 @@
     "allow-list-vaults",
     "allow-select-vault",
     "allow-lock-all",
+    "allow-erase-vault",
     "allow-create-vault",
     "allow-unlock",
     "allow-unlock-fingerprint",

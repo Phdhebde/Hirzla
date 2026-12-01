@@ -1303,7 +1303,8 @@ fn serve(
                 (id, version, Err(ErrorReply::new(code)), false)
             }
             Ok((id, version, request)) => {
-                let shutdown = request.op() == Op::Shutdown;
+                // An erased vault leaves nothing for its core to serve (ADR 0091).
+                let shutdown = matches!(request.op(), Op::Shutdown | Op::VaultErase);
                 let result = core
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)

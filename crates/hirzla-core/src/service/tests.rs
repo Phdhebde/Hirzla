@@ -942,3 +942,57 @@ fn a_core_refuses_a_vault_that_is_not_the_one_expected() {
         .unwrap();
     assert_eq!(vault_info(&mut plain).unwrap().vault_id, id_b);
 }
+
+/// `VaultErase` (version 17, ADR 0091, `docs/api-locale.md` § 26.1): refused on a locked
+/// vault, for another vault, and after the window of a fresh proof; otherwise the vault and
+/// its server annex are deleted, and the log says so without naming them.
+#[test]
+fn erase_deletes_the_vault_on_a_fresh_proof_only() {
+    let dir = tempdir();
+    let (mut c, sink) = core(dir.path(), None);
+    let erase = |c: &mut Core, vault| c.handle(Request::VaultErase { vault });
+    assert_eq!(code(erase(&mut c, [1; 16])), ErrorCode::NoVault);
+    c.handle(Request::Init {
+        password: z(PASSWORD),
+        kdf: floor(),
+    })
+    .unwrap();
+    create(&mut c, TITLE, SECRET);
+    let id = c.vault.as_ref().unwrap().vault_id();
+    let path = c.config.vault_path.clone();
+    let annex = crate::server_mode::annex_path(&path);
+    std::fs::write(&annex, b"annexe").unwrap();
+
+    // Another vault: refused, nothing changes.
+    assert_eq!(code(erase(&mut c, [1; 16])), ErrorCode::NotFound);
+    assert!(c.is_unlocked());
+
+    // A stale proof: the vault is locked and must be opened again.
+    c.verified_at = Some(Instant::now() - ERASE_WINDOW - Duration::from_secs(1));
+    assert_eq!(code(erase(&mut c, id)), ErrorCode::Locked);
+    assert!(!c.is_unlocked());
+    assert!(path.exists());
+    // Locked: refused.
+    assert_eq!(code(erase(&mut c, id)), ErrorCode::Locked);
+
+    // Opened again moments ago: erased, annex included.
+    c.handle(Request::Unlock {
+        password: z(PASSWORD),
+    })
+    .unwrap();
+    assert!(matches!(erase(&mut c, id), Ok(Reply::Done)));
+    assert!(!c.is_unlocked());
+    assert!(!path.exists());
+    assert!(!annex.exists());
+    assert_eq!(status(&mut c).state, VaultState::Absent);
+    assert_eq!(code(erase(&mut c, id)), ErrorCode::NoVault);
+
+    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    assert!(log.contains("event=locked reason=erase"));
+    assert!(log.contains("event=vault_erased"));
+    assert!(log.contains("op=vault_erase"));
+    for leak in [TITLE, SECRET, PASSWORD, &crate::registry::id_hex(&id)] {
+        assert!(!log.contains(leak));
+    }
+    assert!(!log.contains(&*path.to_string_lossy()));
+}

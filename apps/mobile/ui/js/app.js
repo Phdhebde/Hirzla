@@ -12,7 +12,7 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages", "suppression"];
 
 /** @param {string} nom */
 function montrer(nom) {
@@ -1000,6 +1000,88 @@ $("form-empreinte").addEventListener("submit", (ev) => {
     annoncer("Empreinte ajoutée.");
     await afficherListe();
   });
+});
+
+// ---- Erasing the vault shown (ADR 0091, docs/api-locale.md § 26.2) ------------------------
+
+/** Seconds the first confirmation is held back. */
+const ATTENTE_SUPPRESSION = 5;
+/** @type {number | undefined} */
+let decompte;
+
+function quitterSuppression() {
+  clearInterval(decompte);
+  input("suppression-mdp").value = "";
+}
+
+$("reglages-supprimer").addEventListener("click", () => {
+  if (!etat) return;
+  const confirmer = /** @type {HTMLButtonElement} */ ($("suppression-confirmer"));
+  $("suppression-titre").textContent = etat.alias ? `Supprimer « ${etat.alias} »` : "Supprimer ce coffre";
+  $("suppression-serveur").hidden = !etat.joined;
+  $("suppression-preuve").hidden = true;
+  $("suppression-boutons").hidden = true;
+  $("suppression-empreinte").hidden = !etat.fingerprint;
+  input("suppression-mdp").value = "";
+  erreur($("form-suppression"), null);
+  // First confirmation: held back 5 seconds, the count on the button.
+  let reste = ATTENTE_SUPPRESSION;
+  confirmer.hidden = false;
+  confirmer.disabled = true;
+  confirmer.textContent = `Supprimer (${reste})`;
+  clearInterval(decompte);
+  decompte = setInterval(() => {
+    reste -= 1;
+    if (reste > 0) {
+      confirmer.textContent = `Supprimer (${reste})`;
+      return;
+    }
+    clearInterval(decompte);
+    confirmer.textContent = "Supprimer";
+    confirmer.disabled = false;
+  }, 1000);
+  montrer("suppression");
+});
+
+// Second confirmation: the master password or the fingerprint.
+$("suppression-confirmer").addEventListener("click", () => {
+  $("suppression-confirmer").hidden = true;
+  $("suppression-preuve").hidden = false;
+  $("suppression-boutons").hidden = false;
+  input("suppression-mdp").focus();
+});
+
+/** @param {string | null} motDePasse */
+function supprimer(motDePasse) {
+  const form = /** @type {HTMLFormElement} */ ($("form-suppression"));
+  occupe(form, async () => {
+    await invoke("erase_vault", { password: motDePasse });
+    quitterSuppression();
+    casiers = [];
+    courant = null;
+    synchronise = false;
+    $("liste").replaceChildren();
+    annoncer("Coffre supprimé de ce téléphone.");
+    await demarrer();
+  });
+}
+
+$("form-suppression").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const mdp = input("suppression-mdp").value;
+  if (!mdp) {
+    erreur($("form-suppression"), { message: "Saisissez le mot de passe maître." });
+    return;
+  }
+  supprimer(mdp);
+});
+
+$("suppression-empreinte").addEventListener("click", () => supprimer(null));
+
+$("suppression-retour").addEventListener("click", () => {
+  quitterSuppression();
+  // The vault may have been locked by the second confirmation.
+  void demarrer();
 });
 
 // Back to the front: the core may have locked the vault, or been stopped by the system.

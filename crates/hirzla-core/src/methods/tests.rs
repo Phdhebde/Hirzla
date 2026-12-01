@@ -18,7 +18,7 @@ use super::proto::{
 };
 use super::service::{run_gesture, MethodRefusal, Prepared};
 use crate::events::{LockReason, Log};
-use crate::proto::{ErrorCode, KdfParams, Request};
+use crate::proto::{ErrorCode, KdfParams, Reply, Request};
 use crate::service::{Config, Core};
 
 const PASSWORD: &str = "maître-mot-de-passe-de-test";
@@ -995,4 +995,28 @@ fn bind_and_unbind_round_trip_on_the_wire() {
         MethodReply::decode(MethodOp::BindToDevice, &frame).unwrap(),
         (9, Err((MethodCode::RecoveryRequired, None)))
     );
+}
+
+/// `VaultErase` (ADR 0091): the hardware keys of the vault's methods are deleted from the
+/// system with the vault, opened by a method or by the password.
+#[test]
+fn erase_forgets_the_hardware_keys() {
+    let mut f = fixture();
+    f.core.handle_methods(enrol(5, None)).unwrap();
+    f.core.handle_methods(enrol(3, None)).unwrap();
+    assert_eq!(f.hello.key_count(), 1);
+    assert_eq!(f.enclave.key_count(), 1);
+    let id = f.core.vault.as_ref().unwrap().vault_id();
+    // The proof: the vault opened again by a method.
+    lock(&mut f.core);
+    f.core.handle_methods(unlock(1, None)).unwrap();
+    assert!(matches!(
+        f.core.handle(Request::VaultErase { vault: id }),
+        Ok(Reply::Done)
+    ));
+    assert_eq!(f.hello.key_count(), 0);
+    assert_eq!(f.enclave.key_count(), 0);
+    assert!(!f.core.config.vault_path.exists());
+    let log = String::from_utf8(f.sink.0.lock().unwrap().clone()).unwrap();
+    assert!(log.contains("event=vault_erased"));
 }

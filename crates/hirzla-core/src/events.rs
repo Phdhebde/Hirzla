@@ -90,6 +90,8 @@ pub enum LockReason {
     Sleep,
     /// The user session was locked (ADR 0033).
     SessionLock,
+    /// The vault is being erased (ADR 0091).
+    Erase,
 }
 
 /// An event of the log.
@@ -127,6 +129,8 @@ pub enum Event {
     BadMessage,
     /// The vault was created.
     VaultCreated,
+    /// The vault was erased from this device (ADR 0091). Neither alias, path nor identifier.
+    VaultErased,
     /// The vault was unlocked.
     Unlocked,
     /// An unlock failed.
@@ -285,6 +289,7 @@ impl Event {
             ),
             Event::BadMessage => write!(out, "event=bad_message"),
             Event::VaultCreated => write!(out, "event=vault_created"),
+            Event::VaultErased => write!(out, "event=vault_erased"),
             Event::Unlocked => write!(out, "event=unlocked"),
             Event::UnlockFailed { failures } => {
                 write!(out, "event=unlock_failed failures={failures}")
@@ -298,6 +303,7 @@ impl Event {
                     LockReason::Shutdown => "shutdown",
                     LockReason::Sleep => "sleep",
                     LockReason::SessionLock => "session_lock",
+                    LockReason::Erase => "erase",
                 }
             ),
             Event::VaultRefused { reason } => {
@@ -428,6 +434,7 @@ mod tests {
             Event::ConnectionAccepted { pid: Some(7) },
             Event::BadMessage,
             Event::VaultCreated,
+            Event::VaultErased,
             Event::Unlocked,
             Event::UnlockFailed { failures: 3 },
             Event::Stopped,

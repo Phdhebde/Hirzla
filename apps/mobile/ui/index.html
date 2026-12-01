@@ -32,6 +32,7 @@
     <symbol id="i-casier" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
     <symbol id="i-telephone" viewBox="0 0 24 24"><path d="M7.5 3h9v18h-9zM11 17.5h2"/></symbol>
     <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+    <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
   </svg>
 
   <div id="annonce" class="annonce" role="status" aria-live="polite"></div>
@@ -350,6 +351,14 @@
         d'un compte rejoint. Chacun garde son mot de passe et ses règles.</p>
       <button id="reglages-coffres" class="bouton bouton-secondaire" type="button">Gérer les coffres</button>
     </section>
+    <!-- Erase the vault shown (ADR 0091): two confirmations on the next screen. -->
+    <section class="groupe groupe-reglage">
+      <div class="groupe-tete">
+        <span class="vignette vignette-danger" aria-hidden="true"><svg class="icone"><use href="#i-corbeille"/></svg></span>
+        <div><h2>Supprimer ce coffre</h2><p class="secondaire">Efface le coffre et ses secrets de ce téléphone.</p></div>
+      </div>
+      <button id="reglages-supprimer" class="bouton bouton-danger" type="button">Supprimer ce coffre…</button>
+    </section>
     <!-- This phone in the device list of a computer: to revoke it if it is lost or stolen. -->
     <section id="reglages-appareil" class="groupe groupe-reglage" hidden>
       <div class="groupe-tete">
@@ -360,6 +369,36 @@
       <p class="secondaire">S'il est perdu ou volé : sur votre poste, ouvrez Serveur › Vos appareils, retrouvez
         ce code et révoquez l'appareil. Il ne lira plus les nouvelles versions de vos casiers.</p>
     </section>
+  </main>
+
+  <!-- Erasing the vault shown (ADR 0091, § 26): what is lost, a button held back 5 seconds,
+       then the master password or the fingerprint. -->
+  <main id="ecran-suppression" class="ecran" hidden>
+    <form id="form-suppression" class="formulaire" novalidate>
+      <div class="haut">
+        <header class="barre">
+          <button id="suppression-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
+        </header>
+        <h1 id="suppression-titre" class="grand-titre">Supprimer ce coffre</h1>
+        <p class="secondaire">Le coffre et tous ses secrets seront effacés de ce téléphone, avec la clé de
+          l'empreinte. Sans sauvegarde ni autre appareil, ils ne pourront pas être récupérés.</p>
+        <p id="suppression-serveur" class="secondaire" hidden>Ce téléphone reste inscrit au serveur. Sur votre
+          poste, ouvrez Serveur › Vos appareils et révoquez-le, pour que les casiers partagés changent de clé.</p>
+        <div id="suppression-preuve" class="pile" hidden>
+          <label class="champ"><span>Mot de passe maître</span>
+            <input id="suppression-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="1024"></label>
+        </div>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button id="suppression-confirmer" class="bouton bouton-danger" type="button" disabled>Supprimer</button>
+        <div id="suppression-boutons" class="pile" hidden>
+          <button id="suppression-empreinte" class="bouton bouton-danger" type="button" hidden>
+            <svg class="icone"><use href="#i-empreinte"/></svg>Supprimer avec l'empreinte</button>
+          <button class="bouton bouton-danger" type="submit">Supprimer avec le mot de passe</button>
+        </div>
+      </div>
+    </form>
   </main>
 
   <!-- A sheet from the bottom: one choice among a few, a tap chooses and closes. It follows the

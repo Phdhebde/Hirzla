@@ -118,6 +118,8 @@ impl ClientProfile {
                 // Only the desktop application takes the call for its window.
                 | Request::AppPoll
                 | Request::AutoTyped { .. }
+                // Erasing a vault is for the applications only (ADR 0091).
+                | Request::VaultErase { .. }
                 | Request::Shutdown => false,
             },
         }
@@ -429,6 +431,7 @@ mod tests {
                 purge: false,
             },
             Request::Shutdown,
+            Request::VaultErase { vault: [4; 16] },
             create(None, SecretType::Password, vec![]),
             create(None, SecretType::Note, vec![z("https://a.example")]),
             create(

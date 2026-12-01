@@ -1,17 +1,21 @@
 //! `hirzla coffres` (`docs/api-locale.md` § 25.6, ADR 0085): the vault registry of this
-//! device. The commands here start no core and ask for no password; they read the registry,
-//! and for the listing ask each running core which vault it serves. Creating a vault is in
-//! [`crate::vault_new`].
+//! device. The commands here start no core and ask for no password, except `supprimer`
+//! (§ 26, ADR 0091); they read the registry, and for the listing ask each running core which
+//! vault it serves. Creating a vault is in [`crate::vault_new`].
 
-use std::io::Write;
+use std::io::{BufRead, IsTerminal, Write};
+use std::time::Duration;
 
 use hirzla_core::client::router::{Route, RouteError, VaultRouter};
 use hirzla_core::client::{Client, ClientError};
-use hirzla_core::proto::{Reply, Request, VaultMode, VaultState};
+use hirzla_core::proto::{Reply, Request, VaultMode, VaultState, MAX_PASSWORD};
 use hirzla_core::registry::{RegistryError, VaultEntry, VaultRegistry};
 
 use crate::args::{Args, VaultsCommand};
-use crate::{expected_core, hex, registry_message, route_message, say};
+use crate::{client_message, expected_core, hex, registry_message, route_message, say, term};
+
+/// How long the first confirmation of `coffres supprimer` is held back (ADR 0091).
+const ERASE_DELAY: Duration = Duration::from_secs(5);
 
 /// What the alias of a vault is: said at registration, since it is stored in the clear.
 pub(crate) const ALIAS_NOTICE: &str = "Ce nom est lisible sans déverrouiller le coffre.";
@@ -135,8 +139,78 @@ fn stop_core(router: &VaultRouter, entry: &VaultEntry, args: &Args) -> Result<bo
     }
 }
 
+/// `coffres supprimer ALIAS` (`docs/api-locale.md` § 26.3): the warning, 5 seconds, the
+/// alias typed again, then the master password; the core erases the vault, which then
+/// leaves the registry.
+fn erase(args: &Args, alias: &str) -> Result<(), String> {
+    if !term::interactive() || !std::io::stderr().is_terminal() {
+        return Err(
+            "« coffres supprimer » demande une confirmation au terminal : rien n'a été supprimé."
+                .to_owned(),
+        );
+    }
+    let router = router()?;
+    let entry = load(&router)?
+        .find(alias)
+        .cloned()
+        .ok_or_else(|| registry_message(RegistryError::UnknownAlias))?;
+    let route = router.route_of(&entry).map_err(|e| route_message(&e))?;
+    let mut client = route
+        .connect_or_start(&expected_core(args)?, crate::START_TIMEOUT)
+        .map_err(|e| route_message(&e))?;
+    let _ = hirzla_keystore::platform::harden_process();
+    let call = |client: &mut Client, r: &Request| client.call(r).map_err(|e| client_message(&e));
+    let (vault_id, server) = match call(&mut client, &Request::VaultInfo)? {
+        Reply::VaultInfo(info) => (info.vault_id, info.mode == Some(VaultMode::Server)),
+        _ => return Err("réponse inattendue du noyau.".to_owned()),
+    };
+    let alias = entry.alias.as_str();
+    eprintln!(
+        "Le coffre « {alias} » ({}) et tous ses secrets seront effacés de cet appareil, avec \
+         les clés de ses méthodes de déverrouillage. Sans sauvegarde ni autre appareil, ils \
+         ne pourront pas être récupérés.",
+        entry.path.display()
+    );
+    if server {
+        eprintln!("{SERVER_NOTICE}");
+    }
+    eprintln!("Attendez {} secondes…", ERASE_DELAY.as_secs());
+    std::thread::sleep(ERASE_DELAY);
+    eprint!("Tapez le nom du coffre pour confirmer : ");
+    let _ = std::io::stderr().flush();
+    let mut typed = String::new();
+    std::io::stdin()
+        .lock()
+        .read_line(&mut typed)
+        .map_err(|_| "lecture du terminal impossible.".to_owned())?;
+    if typed.trim_end_matches(['\r', '\n']) != alias {
+        return Err("le nom saisi diffère : rien n'a été supprimé.".to_owned());
+    }
+    // The second confirmation: the vault locked, then opened again by the master password.
+    call(&mut client, &Request::Lock)?;
+    let password = term::read_secret("Mot de passe maître : ", false, MAX_PASSWORD)?;
+    call(&mut client, &Request::Unlock { password })?;
+    call(&mut client, &Request::VaultErase { vault: vault_id })?;
+    let mut registry = load(&router)?;
+    registry
+        .forget_erased(&vault_id)
+        .map_err(registry_message)?;
+    save(&router, &registry)?;
+    say(&format!("Coffre « {alias} » supprimé de cet appareil."));
+    if server {
+        say(SERVER_NOTICE);
+    }
+    Ok(())
+}
+
+/// What a vault attached to a server leaves behind once erased (ADR 0091, part A.7).
+const SERVER_NOTICE: &str = "Cet appareil reste inscrit au serveur. Révoquez-le depuis un \
+     appareil de certification (« hirzla appareil revoquer ») pour que les casiers partagés \
+     changent de clé.";
+
 pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
     match command {
+        VaultsCommand::Erase { alias } => erase(args, alias),
         VaultsCommand::List => list(args),
         VaultsCommand::Create { .. } | VaultsCommand::Join { .. } | VaultsCommand::Enrol { .. } => {
             crate::vault_new::run(args, command)

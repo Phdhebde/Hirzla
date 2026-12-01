@@ -93,6 +93,12 @@ impl SoftwareFactor {
         self.state().keys.clear();
     }
 
+    /// How many keys the simulated system holds.
+    #[must_use]
+    pub fn key_count(&self) -> usize {
+        self.state().keys.len()
+    }
+
     /// How many gestures were asked for.
     #[must_use]
     pub fn gestures(&self) -> u32 {

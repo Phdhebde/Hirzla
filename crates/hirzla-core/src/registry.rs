@@ -451,6 +451,21 @@ impl VaultRegistry {
         Ok(entry)
     }
 
+    /// Removes the erased vault `vault_id` from the registry (`docs/api-locale.md` § 26.2,
+    /// ADR 0091). If it was the default vault, the first remaining one by rank becomes the
+    /// default. An identifier absent from the registry changes nothing.
+    ///
+    /// # Errors
+    /// None today; kept for the rules of § 25.1.
+    pub fn forget_erased(&mut self, vault_id: &Id16) -> Result<(), RegistryError> {
+        let was_default = self.default == Some(*vault_id);
+        self.vaults.retain(|e| e.vault_id != *vault_id);
+        if was_default {
+            self.default = self.vaults.first().map(|e| e.vault_id);
+        }
+        self.check()
+    }
+
     /// The rules of § 25.1 that hold between entries.
     fn check(&self) -> Result<(), RegistryError> {
         if self.vaults.len() > MAX_VAULTS {

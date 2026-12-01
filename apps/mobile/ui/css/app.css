@@ -193,6 +193,8 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .bouton-texte { color: var(--hz-texte-secondaire); min-height: 44px; padding: 8px 12px; font-size: .9375rem; }
 .bouton-texte:active:not(:disabled) { color: var(--hz-texte); }
 .bouton-danger { color: var(--hz-alerte); }
+.bouton-danger:disabled { opacity: 0.5; }
+.vignette-danger { color: var(--hz-alerte); }
 /* Icon buttons: a grey disc, 44 px, the size of a finger. */
 .bouton-icone {
   background: var(--hz-surface-2); width: 44px; min-height: 44px; height: 44px; padding: 0; flex: none;

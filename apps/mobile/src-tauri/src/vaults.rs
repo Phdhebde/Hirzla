@@ -442,6 +442,49 @@ impl Vaults {
         Ok(())
     }
 
+    /// Erases the active vault (`docs/api-locale.md` § 26, ADR 0091), on a phone without
+    /// registered vault the vault of slot 0. The interface has locked it and had the user
+    /// open it again moments before: the core refuses otherwise (`Locked`). The core deletes
+    /// the file, its annex and the hardware keys of its methods, then stops; the vault then
+    /// leaves the registry, and the default vault becomes the active one.
+    ///
+    /// # Errors
+    /// [`MobileError`]: the refusal of the core, or [`MobileError::Registry`] when the
+    /// registry cannot be written after the erasure.
+    pub fn erase(&mut self, platform: &dyn Platform) -> Result<(), MobileError> {
+        self.sync(platform)?;
+        let target = self.active;
+        let vault_id = self.with(platform, target, |l| match l.call(&Request::VaultInfo)? {
+            Reply::VaultInfo(info) => Ok(info.vault_id),
+            _ => Err(MobileError::Protocol),
+        })?;
+        if target.is_some_and(|t| t != vault_id) {
+            return Err(MobileError::WrongVault);
+        }
+        self.with(platform, target, |l| {
+            l.call(&Request::VaultErase { vault: vault_id }).map(drop)
+        })?;
+        // The core stopped: its connection goes.
+        if let Some(v) = self
+            .vaults
+            .iter_mut()
+            .find(|v| v.entry.vault_id == vault_id)
+        {
+            v.link = None;
+        }
+        self.first = None;
+        if target.is_some() {
+            let layout = self.layout(platform)?;
+            let router = Vaults::router(&layout);
+            let mut registry = router.registry()?;
+            registry.forget_erased(&vault_id)?;
+            router.save(&registry)?;
+        }
+        self.active = None;
+        self.synced = false;
+        self.sync(platform)
+    }
+
     /// The secrets of `origin` in every **open** vault (ADR 0080 § 6.1): `Match` is sent to
     /// each core that runs. A locked vault is neither started nor unlocked.
     ///

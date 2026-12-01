@@ -12,6 +12,7 @@
 use hirzla_core::methods::proto::{
     is_classical_kind, MethodEntry, MethodReply, MethodRequest, MAX_PIN,
 };
+use hirzla_core::proto::{Reply, Request};
 use serde::Serialize;
 use zeroize::Zeroizing;
 
@@ -219,6 +220,67 @@ pub fn unlock_with_method(
     pin: Option<Zeroizing<String>>,
 ) -> Result<(), DesktopError> {
     state.unlock_with_method(rank, pin)
+}
+
+impl AppState {
+    /// Erases the active vault from this workstation (`docs/api-locale.md` § 26, ADR 0091),
+    /// once the interface held the first confirmation back 5 seconds. The second
+    /// confirmation: the vault is locked, then opened again by `password`, or by the
+    /// hardware method at `rank` (with the `pin` of a security key); the core erases only a
+    /// vault opened moments before. The vault then leaves the registry.
+    ///
+    /// # Errors
+    /// [`DesktopError`]: a refused proof leaves the vault locked.
+    pub fn erase_vault(
+        &self,
+        password: Option<Zeroizing<String>>,
+        rank: Option<u8>,
+        pin: Option<Zeroizing<String>>,
+    ) -> Result<(), DesktopError> {
+        if let Some(p) = &password {
+            check_master(p)?;
+        }
+        let pin = check_pin(pin)?;
+        self.forget();
+        let id =
+            self.vaults.with_active(|link| {
+                link.call(&Request::Lock)?;
+                match (password, rank) {
+                    (Some(password), None) => {
+                        link.call(&Request::Unlock { password })?;
+                    }
+                    (None, Some(rank)) => {
+                        link.call_methods(&MethodRequest::UnlockWithMethod { rank, pin })?;
+                    }
+                    _ => return Err(DesktopError::Invalid(
+                        "Confirmez avec le mot de passe maître ou une méthode de déverrouillage.",
+                    )),
+                }
+                let id = match link.call(&Request::VaultInfo)? {
+                    Reply::VaultInfo(info) => info.vault_id,
+                    _ => return Err(DesktopError::Protocol),
+                };
+                link.call(&Request::VaultErase { vault: id })?;
+                // The core stopped: the next call must not reach for it.
+                link.disconnect();
+                Ok(id)
+            })?;
+        self.vaults.forget_erased(&id)
+    }
+}
+
+/// See [`AppState::erase_vault`].
+///
+/// # Errors
+/// [`DesktopError`].
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn erase_vault(
+    state: State<'_>,
+    password: Option<Zeroizing<String>>,
+    rank: Option<u8>,
+    pin: Option<Zeroizing<String>>,
+) -> Result<(), DesktopError> {
+    state.erase_vault(password, rank, pin)
 }
 
 /// See [`AppState::remove_method`].

@@ -8,6 +8,7 @@ const COMMANDS: &[&str] = &[
     "list_vaults",
     "select_vault",
     "lock_all",
+    "erase_vault",
     "create_vault",
     "unlock",
     "unlock_fingerprint",

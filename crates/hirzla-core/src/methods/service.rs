@@ -614,6 +614,18 @@ impl Core {
 
     /// Deletes the device-bound key `key` from this system when it lives there (Android
     /// Keystore). Best effort.
+    /// Forgets the hardware key of every method of the vault's header, the device-bound key
+    /// included, at best: a factor absent from this build or a refusal of the system does not
+    /// stop the erasure of the vault (ADR 0091).
+    pub(crate) fn forget_hardware_keys(&self) {
+        let Ok(methods) = hirzla_vault::unlock_methods(&self.config.vault_path) else {
+            return;
+        };
+        for key in methods.iter().filter_map(|m| m.hardware.as_ref()) {
+            self.forget_bound_key(key);
+        }
+    }
+
     pub(crate) fn forget_bound_key(&self, key: &HardwareKey) {
         let k = key_ref(key);
         if let Some(f) = self.factor(k.kind().number()) {

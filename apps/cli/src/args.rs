@@ -198,6 +198,9 @@ Plusieurs coffres sur cet appareil (chacun a son noyau et se déverrouille seul)
   coffres defaut ALIAS    Choisit le coffre des commandes sans --coffre.
   coffres retirer ALIAS   Arrête le noyau du coffre et le retire de la liste. Son fichier
                           n'est pas effacé.
+  coffres supprimer ALIAS Efface le coffre de cet appareil : fichier, annexe et clés de ses
+                          méthodes. Demande d'attendre 5 secondes, de retaper l'alias, puis
+                          le mot de passe maître. Exige un terminal.
 
 Mises à jour hors ligne (sans réseau ni noyau) :
   mise-a-jour verifier FICHIER
@@ -373,6 +376,8 @@ pub enum VaultsCommand {
     Default { alias: String },
     /// Stop the core of a vault and remove it from the registry; its file is kept.
     Remove { alias: String },
+    /// Erase a vault from this device, after two confirmations (ADR 0091).
+    Erase { alias: String },
 }
 
 /// A command on shared lockers (`docs/api-locale.md` § 15.6).
@@ -1915,6 +1920,12 @@ fn parse_with(
                         alias: arg(1, "l'ALIAS du coffre")?,
                     }
                 }
+                Some("supprimer") => {
+                    at_most(2)?;
+                    VaultsCommand::Erase {
+                        alias: arg(1, "l'ALIAS du coffre")?,
+                    }
+                }
                 Some(_) => {
                     return Err(format!("sous-commande de « coffres » inconnue.\n\n{USAGE}"))
                 }
@@ -2112,6 +2123,12 @@ mod tests {
                 alias: "perso".to_owned(),
             }
         );
+        assert_eq!(
+            v(&["coffres", "supprimer", "perso"]),
+            VaultsCommand::Erase {
+                alias: "perso".to_owned(),
+            }
+        );
         // Creation through a provisional core (§ 25.9).
         assert_eq!(
             v(&["coffres", "creer", "Client X"]),
@@ -2212,6 +2229,9 @@ mod tests {
             &["coffres", "--defaut"],
             &["coffres", "retirer", "perso", "--defaut"],
             &["coffres", "retirer", "perso", "--purger"],
+            &["coffres", "supprimer"],
+            &["coffres", "supprimer", "a", "b"],
+            &["coffres", "supprimer", "perso", "--oui"],
         ] {
             assert!(pe(bad, &[]).is_err(), "{bad:?}");
         }

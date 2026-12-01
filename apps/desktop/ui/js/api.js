@@ -296,6 +296,9 @@ export const api = {
   unlockWithMethod: (rank, pin) => call("unlock_with_method", { rank, pin }),
   /** @param {number} rank @returns {Promise<void>} */
   removeMethod: (rank) => call("remove_unlock_method", { rank }),
+  // Erasing the active vault (ADR 0091): the master password, or a hardware method.
+  /** @param {string | null} password @param {number | null} rank @param {string | null} pin @returns {Promise<void>} */
+  eraseVault: (password, rank, pin) => call("erase_vault", { password, rank, pin }),
   // Windows Hello and Touch ID, off by default (ADR 0075 § 4); kept on this workstation.
   /** @returns {Promise<boolean>} */
   classicalUnlock: () => call("get_classical_unlock"),
