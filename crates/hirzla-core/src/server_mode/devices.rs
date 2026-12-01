@@ -12,20 +12,96 @@
 //!   stolen member key, which has not received any key yet) has its revocation posted to the
 //!   key log directly, by `PostRevocation` (ADR 0066, `transparence.md` § 4).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use hirzla_access::keylog::revocation_object;
+use hirzla_access::keylog::{revocation_object, EntryKind};
 use hirzla_sync::control::DeviceRevocation;
 use hirzla_sync::net::proto::code;
 use hirzla_sync::net::NetError;
 use hirzla_vault::model::Id16;
 use hirzla_vault::{Vault, VaultError};
 
-use super::proto::{ServerCode, ServerReply};
+use super::proto::{MemberDevice, ServerCode, ServerReply};
 use super::{emit_error, general, internal, net, read_log, write_log, ServerMode};
 use crate::proto::ErrorCode;
 
 impl ServerMode {
+    /// `MemberDevices` (198): the devices of the member as this device knows them, from the
+    /// local key log (inscriptions and revocations) and from the lockers held here (active
+    /// devices and their certificates). No network: as of the last synchronisation. This
+    /// device first, then the active devices by inscription, the revoked ones last.
+    ///
+    /// # Errors
+    /// [`ServerCode::NotJoined`].
+    pub(super) fn member_devices(&self) -> Result<ServerReply, ServerCode> {
+        let me = self.me();
+        let j = self.joined()?;
+        let mut found: BTreeMap<Id16, MemberDevice> = BTreeMap::new();
+        let entry = |found: &mut BTreeMap<Id16, MemberDevice>, device: Id16| {
+            found.entry(device).or_insert_with(|| MemberDevice {
+                device,
+                this_device: device == me.device,
+                revoked: false,
+                logged_ms: None,
+                issued_ms: None,
+                enrol_code: None,
+                lockers: 0,
+            });
+        };
+        let known = |found: &mut BTreeMap<Id16, MemberDevice>,
+                     cert: &hirzla_vault::model::DeviceCert| {
+            entry(found, cert.device);
+            if let Some(d) = found.get_mut(&cert.device) {
+                if d.enrol_code.is_none() {
+                    d.enrol_code =
+                        hirzla_sync::enrol::control_code(&cert.device, &cert.sig, &cert.kem).ok();
+                    d.issued_ms = Some(cert.issued_ms);
+                }
+            }
+        };
+        known(&mut found, self.device.cert());
+        for e in read_log(&j.keylog.monitor)?.entries() {
+            let Some(device) = e.device.filter(|_| e.member == me.member) else {
+                continue;
+            };
+            entry(&mut found, device);
+            if let Some(d) = found.get_mut(&device) {
+                match e.kind {
+                    EntryKind::DeviceCert => d.logged_ms = Some(e.logged_ms),
+                    EntryKind::DeviceRevocation => d.revoked = true,
+                    _ => {}
+                }
+            }
+        }
+        for s in j.lockers.values() {
+            let Some(a) = s.replica.authorization() else {
+                continue;
+            };
+            let state = a.access().state();
+            if let Some(m) = state.member(&me.member) {
+                for cert in m.devices.values() {
+                    known(&mut found, cert);
+                    if let Some(d) = found.get_mut(&cert.device) {
+                        d.lockers += 1;
+                    }
+                }
+            }
+            for d in found.values_mut() {
+                d.revoked |= state.is_revoked(&me.member, &d.device);
+            }
+        }
+        let mut devices: Vec<MemberDevice> = found.into_values().collect();
+        devices.sort_by_key(|d| {
+            (
+                !d.this_device,
+                d.revoked,
+                d.logged_ms.unwrap_or(u64::MAX),
+                d.device,
+            )
+        });
+        Ok(ServerReply::Devices(devices))
+    }
+
     /// `DeviceRevoke` (49).
     ///
     /// # Errors

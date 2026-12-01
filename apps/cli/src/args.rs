@@ -167,9 +167,12 @@ Mode Serveur :
   quarantaine CASIER [accepter|rejeter OP…]
                           Opérations en quarantaine d'un casier ; les accepte ou les
                           rejette (propriétaires).
+  appareil liste          Vos appareils : identifiant, code affiché en rejoignant le
+                          compte, date d'inscription, révoqué ou non. Pour retrouver un
+                          téléphone perdu ou volé.
   appareil revoquer APPAREIL [--oui]
-                          Révoque un autre appareil inscrit à votre nom (alerte « appareil
-                          inconnu »), depuis un appareil de certification. Définitif.
+                          Révoque un autre appareil inscrit à votre nom (perdu, volé ou
+                          inconnu), depuis un appareil de certification. Définitif.
                           --oui : sans demande de confirmation.
   appareil ajouter CODE   Ajoute un nouvel appareil à votre compte (téléphone) : CODE est
                           le code affiché par l'appareil. Depuis un appareil de
@@ -577,6 +580,8 @@ pub enum Command {
     Quorum(QuorumCommand),
     Quarantine(QuarantineCommand),
     DeviceRevoke(DeviceRevokeCommand),
+    /// `appareil liste`.
+    DeviceList,
     DeviceEnrol(DeviceEnrolCommand),
     /// `coffres …` (ADR 0085).
     Vaults(VaultsCommand),
@@ -1794,6 +1799,12 @@ fn parse_with(
         "appareil" => {
             max_positional(2)?;
             match positional.first().map(String::as_str) {
+                Some("liste") => {
+                    if positional.len() > 1 {
+                        return Err("« appareil liste » ne prend pas d'argument.".to_owned());
+                    }
+                    Command::DeviceList
+                }
                 Some("revoquer") => Command::DeviceRevoke(DeviceRevokeCommand {
                     device: positional.get(1).cloned().ok_or_else(|| {
                         "« appareil revoquer » attend l'identifiant de l'APPAREIL.".to_owned()
@@ -2810,6 +2821,11 @@ mod tests {
         );
         assert!(p(&["appareil", "revoquer"]).is_err());
         assert!(p(&["appareil", "retirer", &d]).is_err());
+        assert_eq!(
+            p(&["appareil", "liste"]).unwrap().command,
+            Command::DeviceList
+        );
+        assert!(p(&["appareil", "liste", &d]).is_err());
         assert!(p(&["appareil", "revoquer", &d, "x"]).is_err());
         assert!(p(&["appareil", "revoquer", &d, "--empreinte", "E"]).is_err());
         assert!(p(&["casier", "membres", "x", "--oui"]).is_err());

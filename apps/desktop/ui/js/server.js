@@ -460,7 +460,10 @@ export class ServerView {
     this.render();
     this.hooks.onStatus(this.status);
     if (this.timer === null) this.schedule();
-    if (this.status?.joined && this.status.verified) await this.approvals.load();
+    if (this.status?.joined && this.status.verified) {
+      await this.approvals.load();
+      await this.loadDevices();
+    }
   }
 
   /**
@@ -485,6 +488,53 @@ export class ServerView {
       if (!this.hooks.onError(err)) announce(REVOKE_DEVICE_REFUSALS[err.code] ?? err.message, 8000);
     }
     await this.refresh();
+  }
+
+  /**
+   * The devices of the member (`MemberDevices`): this one first, then the active ones, the
+   * revoked ones last. Another active device can be revoked from its row: a lost or stolen
+   * phone.
+   */
+  async loadDevices() {
+    /** @type {Awaited<ReturnType<typeof api.memberDevices>>} */
+    let devices;
+    try {
+      devices = await api.memberDevices();
+    } catch (e) {
+      const err = /** @type {ApiError} */ (e);
+      if (!this.hooks.onError(err)) announce(err.message, 6000);
+      return;
+    }
+    byId("appareils-lignes").replaceChildren(
+      ...devices.map((d) => {
+        const shape = d.revoked ? "forme-triangle" : d.this_device ? "forme-carre" : "forme-rond";
+        const title = d.this_device ? "Ce poste" : `Appareil ${d.device.slice(0, 8)}`;
+        const details = [
+          d.logged_ms ? `inscrit ${when(d.logged_ms)}` : "pas encore au registre de ce poste",
+          d.revoked ? "révoqué" : count(d.lockers, "casier", "casiers"),
+        ];
+        /** @type {HTMLButtonElement | null} */
+        let revoke = null;
+        if (!d.this_device && !d.revoked) {
+          revoke = /** @type {HTMLButtonElement} */ (
+            h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: "Révoquer" })
+          );
+          revoke.addEventListener("click", () => void this.revokeDevice(d.device));
+        }
+        return h("li", { class: d.revoked ? "appareil appareil-revoque" : "appareil" }, [
+          h("span", { class: `forme ${shape}`, "aria-hidden": "true" }),
+          h("div", { class: "appareil-texte" }, [
+            h("p", { class: "appareil-titre", text: title }),
+            h("p", { class: "appareil-details" }, [
+              d.enrol_code ? h("span", { class: "mono", text: grouped(d.enrol_code) }) : null,
+              d.enrol_code ? " · " : null,
+              details.join(" · "),
+            ]),
+          ]),
+          revoke,
+        ]);
+      }),
+    );
   }
 
   async loadIdentity() {
@@ -531,6 +581,7 @@ export class ServerView {
     byId("serveur-confirmer").hidden = !joined || verified;
     for (const id of ["serveur-connexion", "serveur-registre", "serveur-casiers", "serveur-accords"]) byId(id).hidden = !verified;
     byId("serveur-appareil").hidden = !verified;
+    byId("serveur-appareils").hidden = !verified;
     byId("bouton-synchroniser").hidden = !verified;
     byId("bouton-casier-partage").hidden = !verified;
     /** @type {HTMLButtonElement} */ (byId("bouton-synchroniser")).disabled = this.syncing;

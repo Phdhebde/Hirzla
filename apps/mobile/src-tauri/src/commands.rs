@@ -777,6 +777,27 @@ pub async fn server_sync(state: State<'_>, native: NativeState<'_>) -> Result<u6
     }
 }
 
+/// The code this phone showed while joining the account (`MemberDevices`, this device):
+/// the way to find it in the device list of a computer, to revoke it if it is lost or
+/// stolen. `None` when the vault is not joined to a server.
+#[tauri::command]
+pub async fn device_code(
+    state: State<'_>,
+    native: NativeState<'_>,
+) -> Result<Option<String>, MobileError> {
+    match state.call_server(&native, &ServerRequest::MemberDevices) {
+        Ok(ServerReply::Devices(d)) => Ok(d
+            .into_iter()
+            .find(|x| x.this_device)
+            .and_then(|x| x.enrol_code)),
+        Ok(_) => Err(MobileError::Protocol),
+        Err(MobileError::Server(hirzla_core::server_mode::proto::ServerCode::NotJoined)) => {
+            Ok(None)
+        }
+        Err(e) => Err(e),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]

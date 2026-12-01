@@ -30,7 +30,14 @@
   ];
   // Server mode: a joined server and its shared lockers (all made up). The captures change
   // this state through window.__HIRZLA_MOCK_SERVER__.
-  const S = Object.assign(
+  /** Devices of the member (`member_devices`); `revoke_device` marks one revoked. */
+const DEVICES = [
+  { device: "4f3a9c1e7b2d6a8f0c1e2d3b4a5f6e7d", this_device: true, revoked: false, logged_ms: Date.UTC(2026, 10, 18, 9, 12), enrol_code: "TV7LQBY2AEZJ5BJTTCVQ", lockers: 2 },
+  { device: "a81c55e0d94b2f3716c0e8b9a2d4f610", this_device: false, revoked: false, logged_ms: Date.UTC(2026, 11, 1, 10, 41), enrol_code: "RW7LUTA7K5OLAXWYJ7QJ", lockers: 2 },
+  { device: "0b9e2d7c4a1f8e3d6c5b4a3928170615", this_device: false, revoked: true, logged_ms: Date.UTC(2026, 10, 2, 16, 5), enrol_code: null, lockers: 0 },
+];
+
+const S = Object.assign(
     { joined: false, verified: false, synced: false, ca: false, lastSync: null, failSync: null, unreachable: false, suspect: false, alerts: [], lost: false, senior: false, quarantine: false, frozen: false, requests: [] },
     cfg.server || {},
   );
@@ -645,11 +652,21 @@
       if (i >= 0) list.splice(i, 1);
     },
     revoke_device: (a) => {
+      const listed = DEVICES.find((d) => d.device === a.device && !d.this_device);
+      if (listed) {
+        if (listed.revoked) return refuse("already_revoked", "Cet appareil est déjà révoqué.");
+        const n = listed.lockers;
+        listed.revoked = true;
+        listed.lockers = 0;
+        return n;
+      }
       const i = S.alerts.findIndex((x) => x.kind === "unknown_device" && x.device === a.device);
       if (i < 0) return refuse("not_found", "Appareil introuvable sur ce poste. Synchronisez, puis réessayez.");
       S.alerts.splice(i, 1);
       return 1;
     },
+    // `MemberDevices`: this computer, the phone that joined the account, an old revoked one.
+    member_devices: () => DEVICES.map((d) => ({ ...d })),
     server_join_link: (a) => {
       const link = (a.link || "").replace(/\s/g, "");
       if (!link.startsWith("hirzla-invitation:") || link.includes("XX")) return refuse("invitation_invalid", SERVER_MSG.invitation_invalid);

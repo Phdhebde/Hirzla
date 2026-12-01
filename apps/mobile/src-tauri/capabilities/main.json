@@ -22,6 +22,7 @@
     "allow-enrol-finish",
     "allow-enrol-cancel",
     "allow-server-sync",
+    "allow-device-code",
     "allow-autofill-request",
     "allow-autofill-fill",
     "allow-autofill-cancel",

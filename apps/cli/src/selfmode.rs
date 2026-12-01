@@ -130,7 +130,7 @@ pub fn import_kdbx(session: &Session, file: &Path, key_file: Option<&Path>) -> R
     Ok(())
 }
 
-fn date(wall_ms: u64) -> String {
+pub(crate) fn date(wall_ms: u64) -> String {
     // Days since 1970-01-01 to a civil date (proleptic Gregorian), UTC.
     let secs = wall_ms / 1000;
     let days = i64::try_from(secs / 86_400).unwrap_or(0);

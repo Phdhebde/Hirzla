@@ -117,10 +117,12 @@ pub enum ServerOp {
     DeviceEnrolComplete = 196,
     /// The invitation link of the joined server, for a new device (ADR 0081).
     ServerInvitation = 197,
+    /// The devices of the member, for a stolen or lost one to be revoked (ADR 0059).
+    MemberDevices = 198,
 }
 
 impl ServerOp {
-    const ALL: [ServerOp; 33] = [
+    const ALL: [ServerOp; 34] = [
         ServerOp::ServerStatus,
         ServerOp::ServerIdentity,
         ServerOp::ServerJoin,
@@ -154,6 +156,7 @@ impl ServerOp {
         ServerOp::DeviceEnrolApprove,
         ServerOp::DeviceEnrolComplete,
         ServerOp::ServerInvitation,
+        ServerOp::MemberDevices,
     ];
 
     /// The operation from its number.
@@ -199,6 +202,7 @@ impl ServerOp {
             ServerOp::DeviceEnrolApprove => "device_enrol_approve",
             ServerOp::DeviceEnrolComplete => "device_enrol_complete",
             ServerOp::ServerInvitation => "server_invitation",
+            ServerOp::MemberDevices => "member_devices",
         }
     }
 }
@@ -475,6 +479,29 @@ pub enum ServerRequest {
     },
     /// 197.
     ServerInvitation,
+    /// 198.
+    MemberDevices,
+}
+
+/// A device of the member, as this device knows it: from the key log and from the lockers
+/// held here (`MemberDevices`, `docs/api-locale.md` § 15.11). Public data only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MemberDevice {
+    /// Identifier.
+    pub device: Id16,
+    /// The device this core runs on.
+    pub this_device: bool,
+    /// Revoked, in the key log or in a locker held here.
+    pub revoked: bool,
+    /// Indicative server time of its inscription in the key log, if inscribed.
+    pub logged_ms: Option<u64>,
+    /// Indicative issue time of its certificate, if a locker held here carries it.
+    pub issued_ms: Option<u64>,
+    /// Its enrolment code (`sync-protocol.md` § 14): the code a new device shows while it
+    /// joins, from its identifier and public keys; if its certificate is known here.
+    pub enrol_code: Option<String>,
+    /// Lockers held here where it is active.
+    pub lockers: u64,
 }
 
 /// An action that takes approvals (`sync-protocol.md` § 7.7, `ApprovalRequest.action`).
@@ -690,6 +717,7 @@ impl std::fmt::Debug for ServerReply {
             Self::EnrolPeer { .. } => "EnrolPeer",
             Self::EnrolCompleted(_) => "EnrolCompleted",
             Self::Invitation(_) => "Invitation",
+            Self::Devices(_) => "Devices",
         };
         f.debug_struct(name).finish_non_exhaustive()
     }
@@ -1046,6 +1074,8 @@ pub enum ServerReply {
     EnrolCompleted(Option<u64>),
     /// 197: the invitation link, `hirzla-invitation:…`, on one line.
     Invitation(String),
+    /// 198: the devices of the member, this device first.
+    Devices(Vec<MemberDevice>),
 }
 
 /// Whether `frame` is a request of the server mode: its operation code (key 3) is in
@@ -1137,6 +1167,7 @@ impl ServerRequest {
             ServerRequest::DeviceEnrolApprove { .. } => ServerOp::DeviceEnrolApprove,
             ServerRequest::DeviceEnrolComplete { .. } => ServerOp::DeviceEnrolComplete,
             ServerRequest::ServerInvitation => ServerOp::ServerInvitation,
+            ServerRequest::MemberDevices => ServerOp::MemberDevices,
         }
     }
 
@@ -1148,7 +1179,8 @@ impl ServerRequest {
             | ServerRequest::QuorumInbox
             | ServerRequest::DeviceEnrolWait
             | ServerRequest::DeviceEnrolCancel
-            | ServerRequest::ServerInvitation => None,
+            | ServerRequest::ServerInvitation
+            | ServerRequest::MemberDevices => None,
             ServerRequest::DeviceEnrolStart { link } => {
                 Some(Value::map(vec![(1, Value::text(link))]))
             }
@@ -1342,6 +1374,7 @@ impl ServerRequest {
             ServerOp::DeviceEnrolWait => none(ServerRequest::DeviceEnrolWait),
             ServerOp::DeviceEnrolCancel => none(ServerRequest::DeviceEnrolCancel),
             ServerOp::ServerInvitation => none(ServerRequest::ServerInvitation),
+            ServerOp::MemberDevices => none(ServerRequest::MemberDevices),
             ServerOp::DeviceEnrolStart => {
                 let f = m(Fields::new(args()?, &[1]))?;
                 Ok(ServerRequest::DeviceEnrolStart {
@@ -1897,6 +1930,41 @@ fn quarantined_value(q: &QuarantinedOp) -> Value {
     Value::map(e)
 }
 
+fn member_device_value(d: &MemberDevice) -> Value {
+    let mut e = vec![
+        (1, Value::bytes(&d.device)),
+        (2, Value::Bool(d.this_device)),
+        (3, Value::Bool(d.revoked)),
+    ];
+    if let Some(t) = d.logged_ms {
+        e.push((4, Value::Uint(t)));
+    }
+    if let Some(t) = d.issued_ms {
+        e.push((5, Value::Uint(t)));
+    }
+    if let Some(c) = &d.enrol_code {
+        e.push((6, Value::text(c)));
+    }
+    e.push((7, Value::Uint(d.lockers)));
+    Value::map(e)
+}
+
+fn member_device_from(v: &Value) -> Result<MemberDevice, cbor::CborError> {
+    let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7])?;
+    Ok(MemberDevice {
+        device: fixed::<16>(f.req(1)?)?,
+        this_device: boolean(f.req(2)?)?,
+        revoked: boolean(f.req(3)?)?,
+        logged_ms: f.opt(4).map(uint).transpose()?,
+        issued_ms: f.opt(5).map(uint).transpose()?,
+        enrol_code: f
+            .opt(6)
+            .map(|t| text_max(t, 64).map(str::to_owned))
+            .transpose()?,
+        lockers: uint(f.req(7)?)?,
+    })
+}
+
 fn quarantined_from(v: &Value) -> Result<QuarantinedOp, cbor::CborError> {
     let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])?;
     Ok(QuarantinedOp {
@@ -1998,6 +2066,10 @@ impl ServerReply {
             )),
             ServerReply::EnrolCode(code) => Some(Value::map(vec![(1, Value::text(code))])),
             ServerReply::Invitation(link) => Some(Value::map(vec![(1, Value::text(link))])),
+            ServerReply::Devices(d) => Some(Value::map(vec![(
+                1,
+                Value::Array(d.iter().map(member_device_value).collect()),
+            )])),
             ServerReply::EnrolState(fp) => {
                 let mut e = Vec::new();
                 opt_text(&mut e, 1, fp.as_deref());
@@ -2288,6 +2360,18 @@ impl ServerReply {
                 let b = Fields::new(body()?, &[1]).map_err(bad)?;
                 ServerReply::Invitation(text(b.req(1).map_err(bad)?, MAX_TEXT)?)
             }
+            ServerOp::MemberDevices => {
+                let b = Fields::new(body()?, &[1]).map_err(bad)?;
+                ServerReply::Devices(
+                    b.req(1)
+                        .and_then(|x| array_max(x, MAX_LIST))
+                        .map_err(bad)?
+                        .iter()
+                        .map(member_device_from)
+                        .collect::<Result<_, _>>()
+                        .map_err(bad)?,
+                )
+            }
             ServerOp::DeviceEnrolComplete => {
                 let b = Fields::new(body()?, &[1]).map_err(bad)?;
                 ServerReply::EnrolCompleted(b.opt(1).map(uint).transpose().map_err(bad)?)
@@ -2492,6 +2576,7 @@ mod tests {
             ServerRequest::DeviceEnrolApprove { device: [3; 16] },
             ServerRequest::DeviceEnrolComplete { device: [3; 16] },
             ServerRequest::ServerInvitation,
+            ServerRequest::MemberDevices,
         ] {
             assert!(round(&r) == r, "{r:?}");
         }
@@ -2756,6 +2841,30 @@ mod tests {
     fn replies_round_trip() {
         let replies = [
             (ServerOp::RoleRevoke, ServerReply::Done),
+            (
+                ServerOp::MemberDevices,
+                ServerReply::Devices(vec![
+                    MemberDevice {
+                        device: [1; 16],
+                        this_device: true,
+                        revoked: false,
+                        logged_ms: Some(1_700_000_000_000),
+                        issued_ms: Some(1_699_999_999_000),
+                        enrol_code: Some("ABCDEFGHIJKLMNOPQRST".into()),
+                        lockers: 2,
+                    },
+                    MemberDevice {
+                        device: [2; 16],
+                        this_device: false,
+                        revoked: true,
+                        logged_ms: None,
+                        issued_ms: None,
+                        enrol_code: None,
+                        lockers: 0,
+                    },
+                ]),
+            ),
+            (ServerOp::MemberDevices, ServerReply::Devices(vec![])),
             (
                 ServerOp::DeviceRevoke,
                 ServerReply::DeviceRevoked { lockers: 2 },

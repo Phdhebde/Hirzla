@@ -2857,4 +2857,52 @@ fn a_second_device_is_enrolled_through_the_server() {
     alice.sync();
     phone.sync();
     assert_eq!(phone.password(travail, s2).unwrap(), "vpn-secret");
+
+    // Alice lists her devices (`MemberDevices`): this one first, then the phone, with the
+    // control code it showed while joining, inscribed and active in both lockers.
+    let devices = |m: &mut Member| match m.server(ServerRequest::MemberDevices).unwrap() {
+        ServerReply::Devices(d) => d,
+        other => panic!("devices expected, got {other:?}"),
+    };
+    let list = devices(&mut alice);
+    assert_eq!(list.len(), 2, "{list:?}");
+    assert!(list[0].this_device && !list[0].revoked);
+    assert!(list[0].enrol_code.is_some() && list[0].logged_ms.is_some());
+    let p = &list[1];
+    assert_eq!(p.device, device);
+    assert!(!p.this_device && !p.revoked);
+    assert_eq!(
+        p.enrol_code.as_deref(),
+        Some(code.replace(char::is_whitespace, "").as_str())
+    );
+    assert!(p.logged_ms.is_some() && p.issued_ms.is_some());
+    assert_eq!(p.lockers, 2);
+    // The phone sees the same two devices, itself first.
+    let from_phone = devices(&mut phone);
+    assert_eq!(from_phone.len(), 2);
+    assert!(from_phone[0].this_device && from_phone[0].device == device);
+
+    // The phone was stolen: Alice revokes it from her list. It is then listed as revoked,
+    // last, and what Alice writes afterwards no longer reaches it.
+    assert_eq!(
+        alice
+            .server(ServerRequest::DeviceRevoke { device })
+            .unwrap(),
+        ServerReply::DeviceRevoked { lockers: 2 }
+    );
+    let list = devices(&mut alice);
+    let last = list.last().unwrap();
+    assert_eq!(last.device, device);
+    assert!(last.revoked);
+    assert_eq!(last.lockers, 0);
+    assert_eq!(
+        alice.server(ServerRequest::DeviceRevoke { device }),
+        Err(ServerCode::AlreadyRevoked)
+    );
+    let after = alice
+        .create(famille, "Après le vol", "nouveau-secret")
+        .unwrap();
+    alice.sync();
+    let _ = phone.server(ServerRequest::ServerSync);
+    assert!(phone.password(famille, after).is_err());
 }

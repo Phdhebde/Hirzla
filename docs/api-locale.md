@@ -870,7 +870,8 @@ Détails :
    Ce n'est qu'une indication : `RoleGrant` et `RoleRevoke` refont le contrôle avant d'émettre.
    Un casier dont le serveur a retiré l'accès donne le motif 4 partout.
 10. **`DeviceRevoke`** (ADR 0059) — révoque un **autre appareil du membre**, depuis un appareil
-    de certification : la réponse à l'alerte 2 « appareil inconnu inscrit à votre nom ». La
+    de certification : la réponse à l'alerte 2 « appareil inconnu inscrit à votre nom », ou à
+    un appareil perdu ou volé retrouvé dans `MemberDevices` (§ 15.11). La
     clé du membre signe la `DeviceRevocation` (`format.md` § 3.6) à l'intérieur du coffre ; le
     noyau émet une `DeviceRemove` (nouvelle époque, `sync-protocol.md` § 9.7) dans chaque
     casier tenu ici que le serveur sert encore, où le membre a un rôle et où l'appareil est
@@ -972,6 +973,7 @@ aucun autre client de la version 4 n'existe.
 | `accord repondre ID refuser` | `QuorumInbox`, `QuorumRespond` |
 | `quarantaine CASIER` | `QuarantineList` |
 | `quarantaine CASIER accepter OP…`, `… rejeter OP…` | `QuarantineDecide` |
+| `appareil liste` | `MemberDevices` |
 | `appareil revoquer APPAREIL [--oui]` | `DeviceRevoke` (sans `--oui`, confirmation « oui » au terminal ; sans terminal, `--oui` exigé) |
 | `serveur invitation` | `ServerInvitation` (le lien, et son code QR quand la sortie est un terminal) |
 | `appareil ajouter CODE` | `DeviceEnrolFetch`, puis confirmation « oui » au terminal après l'empreinte du membre, `DeviceEnrolApprove`, puis `DeviceEnrolComplete` toutes les 2 secondes pendant 10 minutes au plus |
@@ -2077,7 +2079,7 @@ toutes lettres. Réponses : `credential`, `clientData`, `attestation`, `authData
 le nom du code (`verification_required`, `credential_excluded`, `algorithm_unsupported`,
 `invalid_input`…).
 
-### 15.11 Enrôlement d'un appareil par le serveur (opérations 190 à 196)
+### 15.11 Enrôlement d'un appareil par le serveur (opérations 190 à 198)
 
 Décision : ADR 0081 (`sync-protocol.md` § 14). Le nouvel appareil N n'a pas de coffre ; ses
 opérations (190 à 193) sont servies sans coffre ouvert. Celles de l'appareil de
@@ -2093,6 +2095,7 @@ certification E (194 à 196) exigent un coffre ouvert et un serveur rattaché et
 | 195 | `DeviceEnrolApprove` | E | oui | `{1: appareil}` | — |
 | 196 | `DeviceEnrolComplete` | E | oui | `{1: appareil}` | `{1?: casiers uint}`, absente tant que N ne s'est pas authentifié |
 | 197 | `ServerInvitation` | E (ou tout appareil rattaché) | non | — | `{1: lien d'invitation, sur une ligne}` |
+| 198 | `MemberDevices` | tout appareil rattaché | non | — | `{1: [appareil du membre]}` |
 
 Détails :
 
@@ -2133,6 +2136,25 @@ Détails :
    vérifié (adresse, AC du site, empreinte) ; il ne contient aucun secret. L'application de
    poste et la ligne de commande l'affichent aussi en code QR, à lire avec l'appareil photo du
    téléphone, qui le colle ensuite dans « Rejoindre mon compte ».
+8. **`MemberDevices`** — les appareils du membre tels que cet appareil les connaît, pour
+   retrouver un téléphone perdu ou volé et le révoquer par `DeviceRevoke` (§ 15.3, ADR 0059).
+   Serveur non rattaché : `NotJoined`. Sans réseau : l'état de la dernière synchronisation,
+   lu dans le registre des clés local (inscriptions et révocations du membre) et dans les
+   casiers tenus ici (appareils actifs et leurs certificats). Un appareil du membre est
+   `{1: appareil bstr(16), 2: cet appareil bool, 3: révoqué bool, 4?: inscrit uint (ms),
+   5?: émis uint (ms), 6?: code d'enrôlement tstr(20), 7: casiers uint}` :
+   - 2 : l'appareil de ce noyau, toujours présent ;
+   - 3 : révoqué au registre ou dans un casier tenu ici ;
+   - 4 : heure indicative du serveur à l'inscription du certificat au registre, absente si le
+     registre local ne l'a pas encore ;
+   - 5 : heure indicative d'émission du certificat, et 6 : le code que l'appareil affichait
+     en rejoignant le compte (`sync-protocol.md` § 14, calculé sur son identifiant et ses
+     clés publiques), présents seulement si un casier tenu ici porte le certificat (ou pour
+     cet appareil) ; ce n'est pas le code de contrôle de `ServerIdentity` ;
+   - 7 : casiers tenus ici où l'appareil est actif.
+
+   Ordre : cet appareil, puis les appareils actifs par inscription, les révoqués en dernier.
+   Données publiques seulement ; le résultat ne dit rien des appareils des autres membres.
 
 ## 24. Adresses et étiquettes d'un secret (version 15)
 

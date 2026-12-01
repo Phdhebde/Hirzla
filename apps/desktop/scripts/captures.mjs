@@ -417,6 +417,15 @@ for (const theme of only && only !== "serveur" ? [] : ["clair", "sombre"]) {
   await p.waitForSelector("#serveur-casiers tbody tr");
   await quiet(p);
   await shot(p, "20-serveur-synchronise", theme);
+
+  // The devices of the member: this computer, the phone that joined, an old revoked one.
+  await p.waitForSelector("#appareils-lignes li");
+  const appareils = p.locator("#serveur-appareils");
+  await appareils.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(250);
+  const fileAppareils = join(out, `20b-vos-appareils-${theme}.png`);
+  await appareils.screenshot({ path: fileAppareils });
+  shots.push(fileAppareils);
   await p.close();
 
   // Shared lockers in the list, distinguished; the record of one.

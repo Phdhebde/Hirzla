@@ -708,6 +708,7 @@ $("liste-reglages").addEventListener("click", async () => {
       : "Ce téléphone ne permet pas l'empreinte : il faut la puce StrongBox et une empreinte enregistrée dans les réglages d'Android.";
   $("empreinte-ajout").hidden = etat.fingerprint || !etat.can_enrol;
   await afficherSaisie();
+  await afficherAppareil();
   montrer("reglages");
 });
 
@@ -956,6 +957,19 @@ async function afficherSaisie() {
     $("saisie-etat").textContent = message(e);
     bouton.hidden = true;
   }
+}
+
+/** The code of this phone, for a computer to find it in its device list (lost, stolen). */
+async function afficherAppareil() {
+  /** @type {string | null} */
+  let code = null;
+  try {
+    code = await invoke("device_code");
+  } catch {
+    // Not joined, or the core is busy: the group stays hidden.
+  }
+  $("reglages-appareil-code").textContent = code ? grouper(code) : "";
+  $("reglages-appareil").hidden = !code;
 }
 
 $("saisie-activer").addEventListener("click", async () => {

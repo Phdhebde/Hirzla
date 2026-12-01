@@ -30,6 +30,7 @@
     <symbol id="i-synchro" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></symbol>
     <symbol id="i-empreinte" viewBox="0 0 24 24"><path d="M7 7.5a7 7 0 0 1 10 0M5 11a7 7 0 0 1 14 0v2M8.5 20c-.4-1.2-.5-2.5-.5-4v-4a4 4 0 0 1 8 0v3M12 12v4c0 1.6.4 3 1 4.3M16 18.5c.2.5.3 1 .5 1.5"/></symbol>
     <symbol id="i-casier" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+    <symbol id="i-telephone" viewBox="0 0 24 24"><path d="M7.5 3h9v18h-9zM11 17.5h2"/></symbol>
     <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
   </svg>
 
@@ -348,6 +349,16 @@
       <p class="secondaire">Ce téléphone peut tenir plusieurs coffres, par exemple le vôtre et celui
         d'un compte rejoint. Chacun garde son mot de passe et ses règles.</p>
       <button id="reglages-coffres" class="bouton bouton-secondaire" type="button">Gérer les coffres</button>
+    </section>
+    <!-- This phone in the device list of a computer: to revoke it if it is lost or stolen. -->
+    <section id="reglages-appareil" class="groupe groupe-reglage" hidden>
+      <div class="groupe-tete">
+        <span class="vignette" aria-hidden="true"><svg class="icone"><use href="#i-telephone"/></svg></span>
+        <div><h2>Cet appareil</h2><p class="secondaire">Le code affiché en rejoignant votre compte.</p></div>
+      </div>
+      <p id="reglages-appareil-code" class="code-ligne mono"></p>
+      <p class="secondaire">S'il est perdu ou volé : sur votre poste, ouvrez Serveur › Vos appareils, retrouvez
+        ce code et révoquez l'appareil. Il ne lira plus les nouvelles versions de vos casiers.</p>
     </section>
   </main>
 

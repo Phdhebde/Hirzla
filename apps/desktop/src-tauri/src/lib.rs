@@ -171,6 +171,7 @@ pub fn run() -> Result<(), tauri::Error> {
             servermode::grant_role,
             servermode::revoke_role,
             servermode::revoke_device,
+            servermode::member_devices,
             servermode::server_join_link,
             servermode::quorum_prepare,
             servermode::quorum_inspect,

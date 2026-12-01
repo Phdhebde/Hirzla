@@ -68,6 +68,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::enrol_finish,
             commands::enrol_cancel,
             commands::server_sync,
+            commands::device_code,
             commands::autofill_request,
             commands::autofill_fill,
             commands::autofill_cancel,

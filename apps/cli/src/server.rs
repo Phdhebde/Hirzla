@@ -635,6 +635,45 @@ pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), Stri
     }
 }
 
+/// `appareil liste`: the devices of the member as this device knows them (`MemberDevices`),
+/// to find a lost or stolen phone and revoke it.
+pub fn run_device_list(session: &Session) -> Result<(), String> {
+    let mut c = session.connect(false)?;
+    let ServerReply::Devices(devices) = call_server(&mut c, &ServerRequest::MemberDevices)? else {
+        return bad_reply();
+    };
+    for d in &devices {
+        let state = if d.this_device {
+            "cet appareil"
+        } else if d.revoked {
+            "révoqué"
+        } else {
+            "actif"
+        };
+        let code = d
+            .enrol_code
+            .as_deref()
+            .map(grouped)
+            .unwrap_or_else(|| "—".into());
+        let when = d
+            .logged_ms
+            .map(|t| format!("inscrit le {}", crate::selfmode::date(t)))
+            .unwrap_or_else(|| "pas encore au registre local".into());
+        say(&format!(
+            "{}  {state:<12}  {code}  {when}  {} casier(s)",
+            hex(&d.device),
+            d.lockers
+        ));
+    }
+    if devices.iter().any(|d| !d.this_device && !d.revoked) {
+        note(
+            "Le code est celui que l'appareil affichait en rejoignant votre compte. Pour un \
+             appareil perdu ou volé : hirzla appareil revoquer IDENTIFIANT.",
+        );
+    }
+    Ok(())
+}
+
 /// `appareil revoquer APPAREIL [--oui]` (ADR 0059): the member key of this device signs
 /// the revocation, published in every locker where the device appears.
 pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Result<(), String> {

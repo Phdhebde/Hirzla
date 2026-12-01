@@ -899,3 +899,19 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 /* QR code of the invitation link (ADR 0081): black on white whatever the theme. */
 .code-qr { background: #fff; padding: 12px; width: min(360px, 100%); margin: 8px 0; border-radius: 8px; }
 .code-qr svg { display: block; width: 100%; height: auto; }
+
+/* The devices of the member (server view): a row each, its state shape, its enrolment code
+   and inscription date, « Révoquer » at the right for another active device. */
+.appareils { list-style: none; margin: 0; padding: 0; }
+.appareil { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hz-bordure); }
+.appareil:last-child { border-bottom: 0; }
+.appareil .forme { flex: none; }
+.appareil-texte { flex: 1; min-width: 0; }
+.appareil-titre { margin: 0; font-weight: 500; }
+.appareil-details { margin: 2px 0 0; font-size: 13px; color: var(--hz-texte-secondaire); overflow-wrap: anywhere; }
+/* State shapes in their colours: this computer sealed, another device open, a revoked one
+   in alert. */
+.appareil .forme-carre { background: var(--hz-scelle); }
+.appareil .forme-rond { background: var(--hz-braise); }
+.appareil .forme-triangle { background: var(--hz-texte-secondaire); }
+.appareil-revoque .appareil-titre { color: var(--hz-texte-secondaire); text-decoration: line-through; }

@@ -938,6 +938,7 @@ impl ServerMode {
             ServerRequest::DeviceEnrolApprove { device } => self.enrol_approve(vault, device),
             ServerRequest::DeviceEnrolComplete { device } => self.enrol_complete(vault, device),
             ServerRequest::ServerInvitation => self.invitation(),
+            ServerRequest::MemberDevices => self.member_devices(),
             // The new device has no vault: the core answers these itself.
             ServerRequest::DeviceEnrolStart { .. }
             | ServerRequest::DeviceEnrolWait
