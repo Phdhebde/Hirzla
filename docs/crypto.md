@@ -278,7 +278,7 @@ Règles :
 ## Bibliothèques pressenties
 
 `aws-lc-rs` (socle), `libcrux` ou RustCrypto (seconde implémentation pour tests croisés),
-`rustls`, `zeroize`, `secrecy`, `subtle`. À confirmer à l'étape 2 de `PROMPTS.md`.
+`rustls`, `zeroize`, `secrecy`, `subtle`. À confirmer à l'étape 2 de `docs/PROMPTS.md`.
 
 ## Règles d'implémentation
 

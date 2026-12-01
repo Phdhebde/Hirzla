@@ -1,6 +1,6 @@
 # Registre de transparence des clés — spécification v1
 
-- Statut : proposé pour relecture (étape 10 de `PROMPTS.md`)
+- Statut : proposé pour relecture (étape 10 de `docs/PROMPTS.md`)
 - Documents liés : ADR 0008 (transparence des clés), ADR 0019 (construction du registre),
   ADR 0011 (clés par appareil), `docs/format.md` (§ 2 encodage, § 3 objets),
   `docs/sync-protocol.md` (§ 7, § 9, § 11, § 14), `docs/roles.md`, `docs/modele-de-menace.md`.

@@ -36,6 +36,16 @@ export const ROLE_NAMES = /** @type {Record<RoleName, string>} */ ({
   auditor: "Auditeur",
 });
 
+/** What each role may do in a locker, in one line (docs/roles.md), shown under the choice. */
+export const ROLE_HINTS = /** @type {Record<RoleName, string>} */ ({
+  owner: "Lit, écrit, partage, change ou retire les rôles et règle le quorum.",
+  manager: "Lit, écrit et partage aux éditeurs, lecteurs et auditeurs ; ne change ni ne retire aucun rôle.",
+  editor: "Lit et écrit les secrets du casier.",
+  reader: "Lit les secrets du casier, sans les modifier.",
+  blind_user: "Utilise les secrets par le bastion Hornn, sans jamais en voir la valeur.",
+  auditor: "Voit le journal du casier, sans aucune valeur.",
+});
+
 /** Roles that may write secrets in a shared locker. */
 export const WRITING_ROLES = /** @type {RoleName[]} */ (["owner", "manager", "editor"]);
 
@@ -923,6 +933,13 @@ class MembersDialog {
       this.onPrepare(locker, "policy", null);
     });
     this.dialog.addEventListener("close", () => this.wipe());
+    byId("ajout-role").addEventListener("change", () => this.showRoleHint());
+  }
+
+  /** The line under the role chosen for a new member: what it may do. */
+  showRoleHint() {
+    const role = /** @type {RoleName} */ (/** @type {HTMLSelectElement} */ (byId("ajout-role")).value);
+    byId("ajout-role-aide").textContent = ROLE_HINTS[role] ?? "";
   }
 
   wipe() {
@@ -980,6 +997,7 @@ class MembersDialog {
         : [h("option", { value: "", text: "Aucun rôle attribuable" })]),
     );
     if (m.grantable.includes("reader")) select.value = "reader";
+    this.showRoleHint();
     fieldset.disabled = m.grantable.length === 0;
     const help = byId("ajout-aide");
     if (m.grant_refusal) {
@@ -1065,7 +1083,10 @@ class MembersDialog {
     };
     if (x.remove_refusal === "quorum") prepare("owner_removal", "Demander l'accord pour le retirer…");
     if (x.change_refusal === "quorum") prepare("owner_role_change", "Demander l'accord pour changer son rôle…");
-    return h("tr", {}, [who, role, fp, h("td", {}, [remove, why, ...ask])]);
+    // Explicit roles: in the side panel the table is laid out as blocks, and keeps its meaning.
+    const row = h("tr", { role: "row" }, [who, role, fp, h("td", { class: "membre-actions" }, [remove, why, ...ask])]);
+    for (const cell of row.children) cell.setAttribute("role", "cell");
+    return row;
   }
 
   /**

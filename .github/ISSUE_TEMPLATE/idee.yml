@@ -1,0 +1,25 @@
+name: Proposer une amélioration / Feature request
+description: Une fonction qui manque ou un usage mal couvert.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Ce que vous cherchez à faire, et pourquoi c'est difficile aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Ce que vous proposez
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Ce que vous faites en attendant
+  - type: markdown
+    attributes:
+      value: |
+        Un changement du format du coffre, du protocole de synchronisation, de la suite
+        cryptographique ou du modèle de rôles passe d'abord par une décision écrite (ADR,
+        `docs/adr/`). Il peut donc prendre plus de temps.

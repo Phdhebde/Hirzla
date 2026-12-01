@@ -1,22 +1,39 @@
 <p align="center">
-  <img src="brand/logo/hirzla-symbole-fond-clair.svg" alt="" width="72" height="72">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/hirzla-symbole-fond-sombre.svg">
+    <img src="brand/logo/hirzla-symbole-fond-clair.svg" alt="" width="88" height="88">
+  </picture>
 </p>
 
-# Hirzla
+<h1 align="center">Hirzla</h1>
 
-**Coffre-fort de mots de passe post-quantique, libre et gratuit, pour Windows, macOS et Linux.**
-Seul sur un poste, ou relié à un serveur qui ne peut rien lire.
+<p align="center">
+  <strong>Coffre-fort de mots de passe post-quantique, libre et gratuit, pour Windows, macOS et Linux.</strong><br>
+  Seul sur un poste, ou relié à un serveur qui ne peut rien lire.
+</p>
 
-[Site et documentation](https://phdhebde.github.io/Hirzla/) ·
-[Télécharger](https://github.com/Phdhebde/Hirzla/releases) ·
-[Installer](https://phdhebde.github.io/Hirzla/installer/) ·
-[Questions fréquentes](https://phdhebde.github.io/Hirzla/aide/faq/) ·
-[Notes de version](CHANGELOG.md)
+<p align="center">
+  <a href="https://phdhebde.github.io/Hirzla/">Site et documentation</a> ·
+  <a href="https://github.com/Phdhebde/Hirzla/releases/latest">Télécharger</a> ·
+  <a href="https://phdhebde.github.io/Hirzla/installer/">Installer</a> ·
+  <a href="https://phdhebde.github.io/Hirzla/aide/faq/">Questions fréquentes</a> ·
+  <a href="CHANGELOG.md">Notes de version</a>
+</p>
 
-[![CI](https://github.com/Phdhebde/Hirzla/actions/workflows/ci.yml/badge.svg)](https://github.com/Phdhebde/Hirzla/actions/workflows/ci.yml)
-[![Licence AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-1B2023)](LICENSING.md)
+<p align="center">
+  <a href="https://github.com/Phdhebde/Hirzla/releases/latest"><img src="https://img.shields.io/github/v/release/Phdhebde/Hirzla?label=version&color=EF753C" alt="Dernière version"></a>
+  <a href="https://github.com/Phdhebde/Hirzla/actions/workflows/ci.yml"><img src="https://github.com/Phdhebde/Hirzla/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSING.md"><img src="https://img.shields.io/badge/licence-AGPL--3.0-1B2023" alt="Licence AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-30373C" alt="Windows, macOS, Linux">
+  <img src="https://img.shields.io/badge/Rust-30373C?logo=rust&logoColor=white" alt="Écrit en Rust">
+</p>
 
-![Fenêtre principale de Hirzla : la liste des secrets et la fiche d'un mot de passe scellé](website/docs/assets/captures/liste-et-fiche-clair.webp)
+<p align="center"><strong>Français</strong> · <a href="README.en.md">English</a></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/docs/assets/captures/liste-et-fiche-sombre.webp">
+  <img src="website/docs/assets/captures/liste-et-fiche-clair.webp" alt="Fenêtre principale de Hirzla : la liste des secrets et la fiche d'un mot de passe scellé">
+</picture>
 
 Hirzla garde vos mots de passe, identifiants et notes dans un coffre chiffré sur votre poste.
 Il n'y a ni compte, ni abonnement, ni télémétrie : le logiciel fonctionne sans réseau. Une
@@ -42,21 +59,22 @@ puisse lire un seul secret.
   compilation reproductible sous Linux.
 - **Écrit en Rust**, interface Tauri, sans cryptographie maison.
 
-## Ce que contient la version 1
+## Ce que fait Hirzla
 
 | | |
 | --- | --- |
-| Application de poste | Windows, macOS, Linux, en français : casiers, recherche, favoris, historique, corbeille, générateur |
+| Application de poste | Windows, macOS, Linux, en français : casiers et dossiers, recherche, favoris, historique, corbeille, générateur |
+| Secrets | Mots de passe, notes, codes TOTP, clés d'accès (passkeys), connexions SSH et RDP |
+| Déverrouillage | Mot de passe maître, Windows Hello, Touch ID, clé de sécurité FIDO2 |
+| Plusieurs coffres | Jusqu'à 16 coffres par appareil, un noyau isolé par coffre |
 | Ligne de commande | `hirzla`, mêmes fonctions que l'application |
 | Extension | Firefox et navigateurs Chromium, remplissage à la demande sur le site exact |
-| Import | KeePass (KDBX 4) et CSV |
+| Import et export | KeePass (KDBX 4) et CSV ; export chiffré d'un casier |
 | Recouvrement | Kit à parts : un nombre choisi de parts rouvre le coffre |
 | Serveur | `hirzlad` : synchronisation, casiers partagés, rôles, accords à plusieurs, registre de transparence des clés, journal d'audit |
 
-Dans la version 1, le coffre s'ouvre par le **mot de passe maître**. Le déverrouillage par le
-matériel (Windows Hello, Touch ID, puce TPM, clé FIDO2) est prévu pour la version 1.1. Les
-fichiers publiés et les limites de chaque version sont dans les
-[notes de version](CHANGELOG.md).
+Les fichiers publiés, les nouveautés et les limites de chaque version sont dans les
+[notes de version](CHANGELOG.md). Une application Android est en développement.
 
 ## Installer
 

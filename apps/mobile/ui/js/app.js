@@ -40,13 +40,66 @@ function erreur(form, e) {
 
 /** @type {number | undefined} */
 let annonceMinuteur;
-/** @param {string} texte */
+/** A short confirmation at the bottom of the screen; it slides in and leaves on its own.
+ * @param {string} texte */
 function annoncer(texte) {
   const a = $("annonce");
   a.textContent = texte;
-  a.hidden = false;
+  a.classList.add("visible");
   clearTimeout(annonceMinuteur);
-  annonceMinuteur = setTimeout(() => (a.hidden = true), 3000);
+  annonceMinuteur = setTimeout(() => a.classList.remove("visible"), 3200);
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+/** An icon of the sprite of index.html. @param {string} nom @param {string} [classe] */
+function icone(nom, classe) {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", classe ? `icone ${classe}` : "icone");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG, "use");
+  use.setAttribute("href", `#i-${nom}`);
+  svg.append(use);
+  return svg;
+}
+
+/** Points the icon of a button to another symbol of the sprite. @param {HTMLElement} b @param {string} nom */
+function changerIcone(b, nom) {
+  b.querySelector("use")?.setAttribute("href", `#i-${nom}`);
+}
+
+/** The first letter of a title, for its disc: a whole character, even outside the BMP.
+ * @param {string} titre */
+const initiale = (titre) => (Array.from(titre.trim())[0] ?? "").toLocaleUpperCase("fr");
+
+/** A row of a list: a disc, a title and a line under it, a chevron.
+ * @param {Node} disque @param {string} titre @param {string} sousTitre @param {() => void} choisir */
+function ligne(disque, titre, sousTitre, choisir) {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button";
+  const texte = document.createElement("span");
+  texte.className = "texte";
+  const t = document.createElement("span");
+  t.className = "titre";
+  t.textContent = titre;
+  const s = document.createElement("span");
+  s.className = "sous-titre";
+  s.textContent = sousTitre;
+  s.hidden = !sousTitre;
+  texte.append(t, s);
+  b.append(disque, texte, icone("chevron", "chevron"));
+  b.addEventListener("click", choisir);
+  li.append(b);
+  return li;
+}
+
+/** @param {string} titre */
+function vignette(titre) {
+  const v = document.createElement("span");
+  v.className = "vignette";
+  v.setAttribute("aria-hidden", "true");
+  v.textContent = initiale(titre);
+  return v;
 }
 
 /** Runs `f` with the form's submit button disabled. @param {HTMLFormElement} form @param {() => Promise<void>} f */
@@ -119,7 +172,13 @@ async function demarrer() {
 /** Synchronises the shared lockers, then reloads the list. @param {boolean} dire */
 async function synchroniser(dire) {
   const b = /** @type {HTMLButtonElement} */ ($("liste-synchroniser"));
+  // Already running (the one at opening, or a second tap): one at a time.
+  if (b.classList.contains("en-cours")) return;
   b.disabled = true;
+  // The server may take a while (up to the core's timeout when it is unreachable): the
+  // icon turns until the answer, so the tap is never left without a sign.
+  b.classList.add("en-cours");
+  b.setAttribute("aria-busy", "true");
   try {
     const n = await invoke("server_sync");
     if (dire) annoncer(`${n} casier(s) partagé(s) synchronisé(s).`);
@@ -128,6 +187,8 @@ async function synchroniser(dire) {
     annoncer(message(e));
   } finally {
     b.disabled = false;
+    b.classList.remove("en-cours");
+    b.removeAttribute("aria-busy");
   }
 }
 
@@ -149,21 +210,10 @@ let remplirMinuteur;
 /** A row of a list of secrets; a proposal of another vault says which one.
  * @param {Proposition} e @param {(e: Proposition) => void} choisir */
 function ligneSecret(e, choisir) {
-  const li = document.createElement("li");
-  const b = document.createElement("button");
-  b.type = "button";
-  const t = document.createElement("span");
-  t.className = "titre";
-  t.textContent = e.title;
-  const s = document.createElement("span");
-  s.className = "sous-titre";
   const casier = casiers.find((c) => c.id === e.locker);
   const coffre = e.alias && etat && etat.vaults > 1 ? `Coffre ${e.alias}` : null;
-  s.textContent = [e.username, e.hosts[0], casier && !casier.personal ? casier.name : null, coffre].filter(Boolean).join(" · ");
-  b.append(t, s);
-  b.addEventListener("click", () => choisir(e));
-  li.append(b);
-  return li;
+  const sous = [e.username, e.hosts[0], casier && !casier.personal ? casier.name : null, coffre].filter(Boolean).join(" · ");
+  return ligne(vignette(e.title), e.title, sous, () => choisir(e));
 }
 
 /** Shows the form to fill, if Hirzla was opened for one. @returns {Promise<boolean>} */
@@ -443,23 +493,17 @@ async function afficherCoffres() {
   const ul = $("coffres-liste");
   ul.replaceChildren();
   for (const c of coffres) {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button";
-    const t = document.createElement("span");
-    t.className = "titre";
-    t.textContent = c.alias;
-    const s = document.createElement("span");
-    s.className = "sous-titre";
-    s.textContent = [
-      c.state === "unlocked" ? "Ouvert" : "Verrouillé",
-      c.active ? "affiché" : null,
-      c.default ? "par défaut" : null,
-    ].filter(Boolean).join(" · ");
-    b.append(t, s);
-    b.addEventListener("click", () => void choisirCoffre(c));
-    li.append(b);
-    ul.append(li);
+    // The disc carries the state by its shape: a round open vault, a square locked one.
+    const ouvert = c.state === "unlocked";
+    const disque = document.createElement("span");
+    disque.className = "vignette";
+    disque.setAttribute("aria-hidden", "true");
+    const forme = document.createElement("span");
+    forme.className = ouvert ? "forme forme-rond" : "forme forme-carre";
+    disque.append(forme);
+    const sous = [ouvert ? "Ouvert" : "Verrouillé", c.active ? "affiché" : null, c.default ? "par défaut" : null]
+      .filter(Boolean).join(" · ");
+    ul.append(ligne(disque, c.alias, sous, () => void choisirCoffre(c)));
   }
   // Nothing to choose or to lock without a registered vault; the first vault comes first.
   /** @type {HTMLButtonElement} */ ($("coffres-ajouter")).hidden = coffres.length === 0;
@@ -601,11 +645,38 @@ $("liste-ajouter").addEventListener("click", () => {
   for (const c of casiers) {
     const o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.personal ? `${c.name} (ce téléphone seulement)` : `${c.name} (partagé)`;
+    o.textContent = c.name;
     select.append(o);
   }
+  montrerCasier();
+  /** @type {HTMLButtonElement} */ ($("ajout-casier-bouton")).disabled = casiers.length < 2;
   erreur($("form-ajout"), null);
   montrer("ajout");
+});
+
+/** @param {Casier} c */
+const portee = (c) => (c.personal ? "Ce téléphone seulement" : "Partagé");
+
+/** Shows the chosen locker in its field. */
+function montrerCasier() {
+  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
+  const c = casiers.find((k) => k.id === select.value);
+  $("ajout-casier-valeur").textContent = c ? c.name : "—";
+  $("ajout-casier-portee").textContent = c ? portee(c) : "";
+}
+
+$("ajout-casier-bouton").addEventListener("click", () => {
+  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
+  ouvrirFeuille(
+    "Casier",
+    "Où ranger ce secret. Un casier partagé est aussi lu par les autres membres qui y ont accès.",
+    casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c), icone: "casier" })),
+    select.value,
+    (v) => {
+      select.value = v;
+      montrerCasier();
+    },
+  );
 });
 
 $("liste-reglages").addEventListener("click", async () => {
@@ -639,14 +710,17 @@ function afficherDetail(e) {
   $("detail-titre").textContent = e.title;
   $("detail-hotes").textContent = e.hosts.join(", ");
   $("detail-identifiant").textContent = e.username ?? "—";
-  $("detail-mdp").textContent = "••••••••••••";
-  $("detail-afficher").textContent = "Afficher";
+  $("detail-vignette").textContent = initiale(e.title);
+  masquer();
   montrer("detail");
 }
 
 function masquer() {
+  const b = $("detail-afficher");
   $("detail-mdp").textContent = "••••••••••••";
-  $("detail-afficher").textContent = "Afficher";
+  b.setAttribute("aria-pressed", "false");
+  b.setAttribute("aria-label", "Afficher le mot de passe");
+  changerIcone(b, "oeil");
 }
 
 $("detail-retour").addEventListener("click", () => {
@@ -657,7 +731,8 @@ $("detail-retour").addEventListener("click", () => {
 
 $("detail-afficher").addEventListener("click", async () => {
   if (!courant) return;
-  if ($("detail-afficher").textContent === "Masquer") {
+  const b = $("detail-afficher");
+  if (b.getAttribute("aria-pressed") === "true") {
     masquer();
     return;
   }
@@ -667,28 +742,41 @@ $("detail-afficher").addEventListener("click", async () => {
       field: "password",
     });
     $("detail-mdp").textContent = v;
-    $("detail-afficher").textContent = "Masquer";
+    b.setAttribute("aria-pressed", "true");
+    b.setAttribute("aria-label", "Masquer le mot de passe");
+    changerIcone(b, "oeil-barre");
   } catch (e) {
     annoncer(message(e));
   }
 });
 
-/** @param {"username" | "password"} field */
-async function copier(field) {
+/** @type {Map<HTMLElement, number>} */
+const copieMinuteurs = new Map();
+
+/** @param {"username" | "password"} field @param {HTMLElement} b */
+async function copier(field, b) {
   if (!courant) return;
   try {
     const delai = await invoke("copy_field", {
       target: { locker: courant.locker, id: courant.id },
       field,
     });
+    // The button itself says it worked: a check for a moment, then the copy icon again.
+    b.classList.add("copie");
+    changerIcone(b, "coche");
+    clearTimeout(copieMinuteurs.get(b));
+    copieMinuteurs.set(b, setTimeout(() => {
+      b.classList.remove("copie");
+      changerIcone(b, "copier");
+    }, 1600));
     annoncer(`Copié. Effacé du presse-papiers dans ${delai} s.`);
   } catch (e) {
     annoncer(message(e));
   }
 }
 
-$("detail-copier-identifiant").addEventListener("click", () => copier("username"));
-$("detail-copier-mdp").addEventListener("click", () => copier("password"));
+$("detail-copier-identifiant").addEventListener("click", () => copier("username", $("detail-copier-identifiant")));
+$("detail-copier-mdp").addEventListener("click", () => copier("password", $("detail-copier-mdp")));
 
 // ---- New login -----------------------------------------------------------------------
 
@@ -712,6 +800,133 @@ $("form-ajout").addEventListener("submit", (ev) => {
     await afficherListe();
   });
 });
+
+// ---- Sheet: one choice among a few --------------------------------------------------------
+
+/** @typedef {{ valeur: string, titre: string, sousTitre: string, icone: string }} Option */
+
+let feuilleOuverte = false;
+/** Whether the sheet put an entry in the history, for the back gesture to close it. */
+let feuilleHistorique = false;
+/** The element that had the focus, given back on close. @type {HTMLElement | null} */
+let feuilleRetour = null;
+
+/** @param {string} titre @param {string} aide @param {Option[]} options @param {string} actuelle
+ * @param {(valeur: string) => void} choisir */
+function ouvrirFeuille(titre, aide, options, actuelle, choisir) {
+  const f = $("feuille");
+  $("feuille-titre").textContent = titre;
+  $("feuille-aide").textContent = aide;
+  const ul = $("feuille-liste");
+  ul.replaceChildren();
+  for (const o of options) {
+    const d = document.createElement("span");
+    d.className = "vignette";
+    d.setAttribute("aria-hidden", "true");
+    d.append(icone(o.icone));
+    const li = ligne(d, o.titre, o.sousTitre, () => {
+      choisir(o.valeur);
+      fermerFeuille(false);
+    });
+    const b = /** @type {HTMLButtonElement} */ (li.firstChild);
+    const choisi = o.valeur === actuelle;
+    b.setAttribute("role", "option");
+    b.setAttribute("aria-selected", String(choisi));
+    // The chosen one carries a check where the others have nothing.
+    b.lastChild?.remove();
+    if (choisi) b.append(icone("coche", "coche"));
+    ul.append(li);
+  }
+  feuilleRetour = /** @type {HTMLElement | null} */ (document.activeElement);
+  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
+  panneau.style.transform = "";
+  f.hidden = false;
+  // The closed position must be laid out before the class moves the panel up.
+  void panneau.offsetHeight;
+  panneau.classList.toggle("defile", panneau.scrollHeight > panneau.clientHeight);
+  f.classList.add("ouverte");
+  feuilleOuverte = true;
+  if (!feuilleHistorique) {
+    history.pushState({ feuille: true }, "");
+    feuilleHistorique = true;
+  }
+  /** @type {HTMLElement | null} */ (ul.querySelector('[aria-selected="true"]') ?? ul.querySelector("button"))?.focus({ preventScroll: true });
+}
+
+/** @param {boolean} parHistorique closed by the back gesture: the history entry is gone. */
+function fermerFeuille(parHistorique) {
+  if (!feuilleOuverte) return;
+  feuilleOuverte = false;
+  const f = $("feuille");
+  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
+  f.classList.remove("ouverte", "glisse");
+  panneau.style.transform = "";
+  const fin = () => {
+    if (!feuilleOuverte) f.hidden = true;
+  };
+  panneau.addEventListener("transitionend", fin, { once: true });
+  // No transition to wait for (reduced motion, hidden page): hide anyway.
+  setTimeout(fin, 320);
+  if (feuilleHistorique) {
+    feuilleHistorique = false;
+    if (!parHistorique) history.back();
+  }
+  feuilleRetour?.focus({ preventScroll: true });
+}
+
+window.addEventListener("popstate", () => {
+  if (feuilleOuverte) {
+    feuilleHistorique = false;
+    fermerFeuille(true);
+  }
+});
+$("feuille").querySelector(".feuille-fond")?.addEventListener("click", () => fermerFeuille(false));
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && feuilleOuverte) fermerFeuille(false);
+});
+
+// Dragging the sheet down: it follows the finger 1:1, closes past a third of its height or on
+// a quick flick, and comes back otherwise. Upwards it resists (friction, not a wall).
+{
+  const f = $("feuille");
+  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
+  /** @type {{ id: number, y0: number, t0: number, dy: number } | null} */
+  let geste = null;
+  panneau.addEventListener("pointerdown", (ev) => {
+    // One finger only, and only when the content is at its top (else it is a scroll).
+    if (geste || !feuilleOuverte || panneau.scrollTop > 0) return;
+    geste = { id: ev.pointerId, y0: ev.clientY, t0: performance.now(), dy: 0 };
+  });
+  panneau.addEventListener("pointermove", (ev) => {
+    if (!geste || ev.pointerId !== geste.id) return;
+    const dy = ev.clientY - geste.y0;
+    if (!f.classList.contains("glisse")) {
+      // A few pixels before deciding it is a drag: a tap on a row stays a tap.
+      if (Math.abs(dy) < 6) return;
+      f.classList.add("glisse");
+      panneau.setPointerCapture(ev.pointerId);
+    }
+    geste.dy = dy;
+    const y = dy >= 0 ? dy : -Math.sqrt(-dy) * 2;
+    panneau.style.transform = `translateY(${y}px)`;
+  });
+  const lacher = (/** @type {PointerEvent} */ ev) => {
+    if (!geste || ev.pointerId !== geste.id) return;
+    const { dy, t0 } = geste;
+    geste = null;
+    if (!f.classList.contains("glisse")) return;
+    const vitesse = dy / Math.max(1, performance.now() - t0);
+    f.classList.remove("glisse");
+    if (dy > panneau.offsetHeight / 3 || (dy > 10 && vitesse > 0.11)) {
+      panneau.style.transform = "";
+      fermerFeuille(false);
+    } else {
+      panneau.style.transform = "";
+    }
+  };
+  panneau.addEventListener("pointerup", lacher);
+  panneau.addEventListener("pointercancel", lacher);
+}
 
 // ---- Settings: fingerprint, autofill -------------------------------------------------
 

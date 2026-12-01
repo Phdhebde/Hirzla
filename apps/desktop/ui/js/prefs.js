@@ -1,17 +1,17 @@
 // @ts-check
-// Display preferences of this window (never a secret): theme, reveal delay and interval of
-// the background synchronisation (ADR 0048). Kept in the web view's local storage when
+// Display preferences of this window (never a secret): theme, reveal delay, interval of the
+// background synchronisation (ADR 0048) and whether « Bien démarrer » is hidden on the home view. Kept in the web view's local storage when
 // available; defaults otherwise.
 
 const KEY = "hirzla.preferences";
 
-/** @typedef {{ theme: "systeme" | "clair" | "sombre", reveal_s: number, sync_min: number }} Prefs */
+/** @typedef {{ theme: "systeme" | "clair" | "sombre", reveal_s: number, sync_min: number, start_hidden: boolean }} Prefs */
 
 /** Intervals of the background synchronisation, in minutes; 0 turns it off. */
 export const SYNC_MINUTES = [0, 1, 5, 15, 60];
 
 /** @type {Prefs} */
-const DEFAULTS = { theme: "systeme", reveal_s: 15, sync_min: 5 };
+const DEFAULTS = { theme: "systeme", reveal_s: 15, sync_min: 5, start_hidden: false };
 
 /** @returns {Prefs} */
 export function loadPrefs() {
@@ -22,7 +22,8 @@ export function loadPrefs() {
     const theme = ["systeme", "clair", "sombre"].includes(p.theme) ? p.theme : DEFAULTS.theme;
     const reveal_s = [5, 10, 15, 30].includes(p.reveal_s) ? p.reveal_s : DEFAULTS.reveal_s;
     const sync_min = SYNC_MINUTES.includes(p.sync_min) ? p.sync_min : DEFAULTS.sync_min;
-    return { theme, reveal_s, sync_min };
+    const start_hidden = p.start_hidden === true;
+    return { theme, reveal_s, sync_min, start_hidden };
   } catch {
     return { ...DEFAULTS };
   }

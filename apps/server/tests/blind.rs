@@ -1,4 +1,4 @@
-//! Acceptance criterion of step 11 (`PROMPTS.md`): an attacker who gets **all the storage**
+//! Acceptance criterion of step 11 (`docs/PROMPTS.md`): an attacker who gets **all the storage**
 //! of the server, **all its memory** (every structure of the process, the server's own keys
 //! included) **and its root key** can unseal no secret and cannot forge a grant that a poste
 //! accepts.
