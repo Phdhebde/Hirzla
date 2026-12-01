@@ -478,7 +478,8 @@ export class ServerView {
       "Révoquer cet appareil ?",
       `L'appareil ${device.slice(0, 8)}… ne pourra plus lire les nouvelles versions de vos casiers. ` +
         "La révocation est signée par votre clé de membre, publiée dans chaque casier où il figure, dont la clé tourne. " +
-        "Elle est définitive. Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles.",
+        "Elle est définitive. À sa prochaine connexion, l'appareil effacera ses casiers partagés ; hors ligne ou modifié, " +
+        "il ne le fera pas. Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles.",
       "Révoquer",
     );
     if (!ok) return;
@@ -915,7 +916,14 @@ export class ServerView {
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (this.hooks.onError(err)) return;
-      this.syncError = err;
+      if (err.code === "device_revoked") {
+        // Revoked from another device (ADR 0089): the shared lockers are gone, the vault is
+        // back to the Self mode; said once, then the screen shows the server as not joined.
+        announce(err.message, 12000);
+        this.syncError = null;
+      } else {
+        this.syncError = err;
+      }
     } finally {
       this.syncing = false;
     }

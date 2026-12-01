@@ -2883,6 +2883,27 @@ fn a_second_device_is_enrolled_through_the_server() {
     assert_eq!(from_phone.len(), 2);
     assert!(from_phone[0].this_device && from_phone[0].device == device);
 
+    // The phone keeps a secret of its own, in its personal locker.
+    let lockers_of = |m: &mut Member| match m
+        .core
+        .handle(Request::List {
+            query: None,
+            include_trash: false,
+        })
+        .unwrap()
+    {
+        Reply::List { lockers, .. } => lockers,
+        other => panic!("list expected, got {other:?}"),
+    };
+    let phone_personal = lockers_of(&mut phone)
+        .into_iter()
+        .find(|l| l.personal)
+        .unwrap()
+        .id;
+    let own = phone
+        .create(phone_personal, "Code du portail", "1234-portail")
+        .unwrap();
+
     // The phone was stolen: Alice revokes it from her list. It is then listed as revoked,
     // last, and what Alice writes afterwards no longer reaches it.
     assert_eq!(
@@ -2904,6 +2925,36 @@ fn a_second_device_is_enrolled_through_the_server() {
         .create(famille, "Après le vol", "nouveau-secret")
         .unwrap();
     alice.sync();
-    let _ = phone.server(ServerRequest::ServerSync);
+
+    // At its next session the phone gets its revocation, signed by Alice's member key,
+    // verifies it, and erases its shared lockers (ADR 0089): what it read is gone from it,
+    // what Alice wrote afterwards never reached it. Its personal locker is kept, and the
+    // vault is back to the Self mode.
+    assert_eq!(
+        phone.server(ServerRequest::ServerSync),
+        Err(ServerCode::DeviceRevoked)
+    );
+    assert!(phone.password(famille, secret).is_err());
+    assert!(phone.password(travail, s2).is_err());
     assert!(phone.password(famille, after).is_err());
+    assert_eq!(phone.password(phone_personal, own).unwrap(), "1234-portail");
+    assert!(lockers_of(&mut phone).iter().all(|l| l.personal));
+    match phone.server(ServerRequest::ServerStatus).unwrap() {
+        ServerReply::Status {
+            server, lockers, ..
+        } => {
+            assert!(server.is_none() && lockers.is_empty());
+        }
+        other => panic!("status expected, got {other:?}"),
+    }
+    assert_eq!(
+        phone.server(ServerRequest::ServerSync),
+        Err(ServerCode::NotJoined)
+    );
+    // Also after a restart: nothing of the shared lockers comes back.
+    phone.restart();
+    assert!(phone.password(famille, secret).is_err());
+    assert_eq!(phone.password(phone_personal, own).unwrap(), "1234-portail");
+    // Alice is not affected.
+    assert_eq!(alice.password(famille, after).unwrap(), "nouveau-secret");
 }

@@ -423,14 +423,15 @@ fn enrolment_of_a_second_device() {
     assert_eq!(mk.devices.len(), 2);
     nc.bye().unwrap();
 
-    // E revokes N: N's sessions are refused from now on.
+    // E revokes N: N's sessions are refused from now on. N, which proves it holds its key,
+    // gets its own revocation back instead of code 3 (ADR 0089).
     personal
         .device_remove(alice.revoke(&n.device_id()))
         .unwrap();
     ec.sync(&mut personal, &mut cp).unwrap();
     assert!(matches!(
         server.try_connect(&n),
-        Err(ServerError::Refused(c)) if c == code::AUTH
+        Err(ServerError::Revoked(r)) if r.device == n.device_id() && r.member == alice.id()
     ));
     let mk = ec.member_keys(&alice.id()).unwrap();
     assert_eq!(mk.devices.len(), 1);

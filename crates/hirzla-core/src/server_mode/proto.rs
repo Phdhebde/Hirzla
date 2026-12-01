@@ -241,6 +241,9 @@ pub enum ServerCode {
     LockerFrozen,
     /// 93: invitation link malformed, altered or of an unknown version (ADR 0046).
     InvitationInvalid,
+    /// 94: this device was revoked from another device of the member; its revocation was
+    /// verified against the member key and its shared lockers were erased (ADR 0089).
+    DeviceRevoked,
 }
 
 impl ServerCode {
@@ -263,6 +266,7 @@ impl ServerCode {
             ServerCode::QuorumNotMet(..) => 91,
             ServerCode::LockerFrozen => 92,
             ServerCode::InvitationInvalid => 93,
+            ServerCode::DeviceRevoked => 94,
         }
     }
 
@@ -285,6 +289,7 @@ impl ServerCode {
             ServerCode::QuorumNotMet(..) => "quorum_not_met",
             ServerCode::LockerFrozen => "locker_frozen",
             ServerCode::InvitationInvalid => "invitation_invalid",
+            ServerCode::DeviceRevoked => "device_revoked",
         }
     }
 }

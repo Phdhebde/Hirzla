@@ -180,6 +180,12 @@ impl Client {
                 cert: present_cert.then(|| device.cert().clone()),
             };
             let m = c.request(kind::AUTH, auth.to_value())?;
+            if m.kind == kind::DEVICE_REVOKED_NOTICE {
+                // This device was revoked (ADR 0089): the revocation goes up unverified.
+                return Err(NetError::Revoked(Box::new(proto::read_revoked_notice(
+                    &m.body,
+                )?)));
+            }
             if m.kind != kind::AUTH_OK {
                 return Err(NetError::Protocol);
             }

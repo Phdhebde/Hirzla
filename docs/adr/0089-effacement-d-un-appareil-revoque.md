@@ -99,7 +99,9 @@ L'effacement ne demande pas de déchiffrer les secrets : il retire des fichiers 
 est fait par le noyau avant toute réponse à l'interface ; la requête en cours échoue avec un
 refus dédié (`DeviceRevoked`), et l'interface affiche « Cet appareil a été révoqué depuis un
 autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est
-gardé. » Le journal du noyau inscrit `event=revoked_erased` (sans identifiant de secret).
+gardé. » Le journal du noyau l'inscrit comme toute requête, avec le résultat
+`device_revoked` (`event=server_request op=server_sync result=device_revoked`), sans
+identifiant de secret.
 
 ### 4. Quand l'appareil le découvre
 

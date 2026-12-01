@@ -93,15 +93,25 @@ fn a_member_posts_the_revocation_of_a_device_that_no_locker_carries() {
     let (_, again, _) = bc.keylog(0).unwrap();
     assert_eq!(again.len(), entries.len());
 
-    // The revoked device cannot open a session any more, also after a restart.
-    assert!(server.try_connect(&pirate).is_err());
+    // The revoked device cannot open a session any more, also after a restart. Having
+    // proved it holds its key, it gets its own revocation back, signed by the member key
+    // (`DeviceRevokedNotice`, ADR 0089), and nothing else.
+    let notice = |server: &Server| match server.try_connect(&pirate) {
+        Err(NetError::Revoked(r)) => *r,
+        Err(other) => panic!("expected the revocation notice, got {other:?}"),
+        Ok(_) => panic!("a revoked device opened a session"),
+    };
+    let got = notice(&server);
+    assert_eq!((got.member, got.device), (rev.member, p));
+    assert!(got.verify(&pirate.member_keys().clone()).is_ok());
     drop(ac);
     drop(bc);
     server.running.stop();
     let pki2 = tmp.path().join("pki2");
     std::fs::create_dir_all(&pki2).unwrap();
     let server = Server::start(Pki::new(&pki2), &data);
-    assert!(server.try_connect(&pirate).is_err());
+    let after_restart = notice(&server);
+    assert_eq!(after_restart.device, p);
     let mut ac = server.connect(&a_dev);
     let (_, kept, _) = ac.keylog(0).unwrap();
     assert_eq!(kept, entries);

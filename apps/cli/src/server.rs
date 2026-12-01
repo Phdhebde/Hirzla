@@ -36,6 +36,9 @@ pub(crate) fn server_message(code: ServerCode) -> String {
         ServerCode::ServerUnreachable => {
             "serveur injoignable, ou connexion sécurisée impossible.".into()
         }
+        ServerCode::DeviceRevoked => "cet appareil a été révoqué depuis un autre de vos \
+            appareils : ses casiers partagés en ont été effacés, son casier personnel est gardé."
+            .into(),
         ServerCode::ServerRefused(3) => "le serveur refuse cet appareil : compte pas encore créé, \
             ou appareil révoqué depuis un autre de vos appareils (définitif)."
             .into(),
@@ -688,7 +691,9 @@ pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Re
         note(&format!(
             "L'appareil {} ne pourra plus lire les nouvelles versions de vos casiers. La \
              révocation est signée par votre clé de membre, publiée dans chaque casier où il \
-             figure, dont la clé tourne. Elle est définitive.",
+             figure, dont la clé tourne. Elle est définitive. À sa prochaine connexion, il \
+             effacera ses casiers partagés ; hors ligne ou modifié, il ne le fera pas : \
+             changez quand même les mots de passe sensibles.",
             hex(&device)
         ));
         if !confirm("Révoquer cet appareil ? Tapez « oui » pour confirmer : ")? {

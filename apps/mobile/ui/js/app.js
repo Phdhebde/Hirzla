@@ -193,6 +193,15 @@ async function synchroniser(dire) {
   } catch (e) {
     // Unreachable: the bar says so until a synchronisation succeeds, a tap tries again.
     $("liste-hors-ligne").hidden = !injoignable(e);
+    if (e && typeof e === "object" && "code" in e && e.code === "device_revoked") {
+      // Revoked from another device (ADR 0089): its shared lockers are erased; the list is
+      // shown again without them, and the synchronisation is gone with the server.
+      annoncer(message(e), 10000);
+      $("liste-hors-ligne").hidden = true;
+      synchronise = false;
+      void demarrer();
+      return;
+    }
     signaler(e);
   } finally {
     b.disabled = false;

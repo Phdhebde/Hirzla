@@ -203,6 +203,10 @@ fn server_message(code: ServerCode) -> String {
             l'enrôlement."
             .into(),
         ServerCode::NotJoined => "Aucun serveur n'est rattaché à ce coffre.".into(),
+        ServerCode::DeviceRevoked => "Cet appareil a été révoqué depuis un autre de vos \
+            appareils. Les casiers partagés en ont été effacés ; votre casier personnel est \
+            gardé."
+            .into(),
         ServerCode::KeyLogRejected => "Registre des clés suspect : la synchronisation est \
             arrêtée. Prévenez votre administrateur de sécurité."
             .into(),

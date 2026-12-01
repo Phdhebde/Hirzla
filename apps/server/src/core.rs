@@ -874,6 +874,13 @@ impl Core {
         DeviceCert::from_value(&cbor::decode(bytes).ok()?).ok()
     }
 
+    /// The revocation of a device as inscribed in the key log (entry kind 3), if any.
+    fn revocation_of(&self, member: &Id16, device: &Id16) -> Option<DeviceRevocation> {
+        let h = self.keylog.directory().device(member, device)?.revocation?;
+        let bytes = self.keylog.object(&h)?;
+        DeviceRevocation::from_value(&cbor::decode(bytes).ok()?).ok()
+    }
+
     fn revoked_in_log(&self, member: &Id16, device: &Id16) -> bool {
         self.keylog
             .directory()
@@ -1137,9 +1144,6 @@ impl Core {
                 return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
             }
         };
-        if self.revoked_in_log(&member, &device) {
-            return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
-        }
         let t = proto::transcript(
             &s.exporter,
             &client_nonce,
@@ -1159,6 +1163,25 @@ impl Core {
             .is_ok();
         if !sig_ok {
             return self.auth_failed(s, m.req, device, AuthFailure::BadSignature);
+        }
+        // A revoked device that proved it holds its key gets its own revocation back, signed
+        // by the member key, so that it can erase its shared lockers (ADR 0089); anyone else
+        // keeps getting code 3. The revocation is already public to the members (key log).
+        if let Some(rev) = self.revocation_of(&member, &device) {
+            s.closed = true;
+            self.audit(Event::AuthenticationFailed {
+                device: Some(did(&device)),
+                ip: s.ip,
+                reason: AuthFailure::Revoked,
+            })?;
+            return Ok(vec![Message::new(
+                kind::DEVICE_REVOKED_NOTICE,
+                m.req,
+                proto::revoked_notice_value(&rev),
+            )]);
+        }
+        if self.revoked_in_log(&member, &device) {
+            return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
         }
         // The device must be present and not revoked in the personal locker (§ 11.3); the
         // first device of an account, before its personal locker exists, may create it.

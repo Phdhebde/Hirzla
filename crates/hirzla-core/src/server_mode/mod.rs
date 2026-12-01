@@ -303,6 +303,9 @@ pub struct ServerMode {
     enrol_fetched: Option<hirzla_sync::enrol::EnrolRequest>,
     /// Certificate issued to a new device, waiting for its first authentication.
     enrol_issued: Option<hirzla_vault::model::DeviceCert>,
+    /// A revocation of this device received at `Auth` (ADR 0089), not verified yet: checked
+    /// against the member key by [`ServerMode::handle`] before anything is erased.
+    revoked_notice: std::sync::Mutex<Option<hirzla_access::control::DeviceRevocation>>,
 }
 
 /// Wall clock, milliseconds since 1970 (0 before).
@@ -417,6 +420,7 @@ impl ServerMode {
             seen: BTreeMap::new(),
             enrol_fetched: None,
             enrol_issued: None,
+            revoked_notice: std::sync::Mutex::new(None),
         };
         match std::fs::symlink_metadata(&mode.annex) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(mode),
@@ -848,9 +852,17 @@ impl ServerMode {
         }
         let address = parse_address(&j.info.url).ok_or(general(ErrorCode::Corrupt))?;
         let pinned = VerifyingKey::from_bytes(&j.info.server_key).map_err(corrupt)?;
-        let client = self
-            .connect_to(&address, &j.roots, |k| k == &pinned, &Who::Device)
-            .map_err(net)?;
+        let client = match self.connect_to(&address, &j.roots, |k| k == &pinned, &Who::Device) {
+            Ok(c) => c,
+            // Kept for `handle`, which verifies it and erases (ADR 0089).
+            Err(NetError::Revoked(rev)) => {
+                if let Ok(mut slot) = self.revoked_notice.lock() {
+                    *slot = Some(*rev);
+                }
+                return Err(ServerCode::DeviceRevoked);
+            }
+            Err(e) => return Err(net(e)),
+        };
         if client.server_id != j.info.server_id {
             return Err(ServerCode::ServerUnreachable);
         }
@@ -878,6 +890,54 @@ impl ServerMode {
     /// # Errors
     /// The [`ServerCode`] of § 15.5.
     pub fn handle(
+        &mut self,
+        vault: &Vault,
+        request: ServerRequest,
+    ) -> Result<ServerReply, ServerCode> {
+        match self.dispatch(vault, request) {
+            Err(ServerCode::DeviceRevoked) => Err(self.on_revoked()),
+            other => other,
+        }
+    }
+
+    /// A revocation of this device came with `Auth` (ADR 0089). It is acted upon only if it
+    /// names this member and this device and verifies with the member key this vault holds:
+    /// the server, which does not hold that key, cannot make one. Then the shared lockers,
+    /// their keys and the attachment to the server are erased, in memory and on disk; the
+    /// vault and its personal locker are kept. Anything else is a plain refusal (code 3),
+    /// and nothing is erased.
+    fn on_revoked(&mut self) -> ServerCode {
+        let rev = self
+            .revoked_notice
+            .lock()
+            .ok()
+            .and_then(|mut slot| slot.take());
+        let me = self.me();
+        let genuine = rev.is_some_and(|r| {
+            devices::revokes_this_device(&r, &me.member, &me.device, self.device.member_keys())
+        });
+        if !genuine {
+            return ServerCode::ServerRefused(hirzla_sync::net::proto::code::AUTH);
+        }
+        self.joined = None;
+        self.last_sync_ms = None;
+        self.seen.clear();
+        self.enrol_fetched = None;
+        self.enrol_issued = None;
+        let mut tmp = self.annex.as_os_str().to_owned();
+        tmp.push(".tmp");
+        let _ = std::fs::remove_file(PathBuf::from(tmp));
+        match std::fs::remove_file(&self.annex) {
+            Ok(()) => ServerCode::DeviceRevoked,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => ServerCode::DeviceRevoked,
+            // Gone from memory, still on disk: an internal error, not « revoked ». At the next
+            // opening the annex comes back, its next session gets the revocation again, and
+            // the erasure is tried again.
+            Err(_) => ServerCode::General(ErrorCode::Internal),
+        }
+    }
+
+    fn dispatch(
         &mut self,
         vault: &Vault,
         request: ServerRequest,

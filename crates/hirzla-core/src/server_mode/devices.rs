@@ -25,6 +25,18 @@ use super::proto::{MemberDevice, ServerCode, ServerReply};
 use super::{emit_error, general, internal, net, read_log, write_log, ServerMode};
 use crate::proto::ErrorCode;
 
+/// Whether `rev` is a genuine revocation of this device (ADR 0089): it names this member and
+/// this device, and verifies with the member key this vault holds. Only then are the shared
+/// lockers erased; the server, which does not hold the member's private key, cannot make one.
+pub(super) fn revokes_this_device(
+    rev: &DeviceRevocation,
+    member: &Id16,
+    device: &Id16,
+    keys: &hirzla_vault::model::MemberKeys,
+) -> bool {
+    rev.member == *member && rev.device == *device && rev.verify(keys).is_ok()
+}
+
 impl ServerMode {
     /// `MemberDevices` (198): the devices of the member as this device knows them, from the
     /// local key log (inscriptions and revocations) and from the lockers held here (active
@@ -268,5 +280,63 @@ impl ServerMode {
             })
             .map(|(id, _)| *id)
             .collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+    use super::revokes_this_device;
+    use hirzla_sync::testing::TestMember;
+
+    /// Only a revocation of this very device, signed by this member's key, erases (ADR 0089);
+    /// every other one is refused and nothing is erased.
+    #[test]
+    fn only_a_genuine_revocation_of_this_device_erases() {
+        let alice = TestMember::new();
+        let mallory = TestMember::new();
+        let phone = [7; 16];
+        let other = [8; 16];
+        let keys = &alice.keys;
+        let member = &alice.keys.member;
+
+        assert!(revokes_this_device(
+            &alice.revoke(&phone),
+            member,
+            &phone,
+            keys
+        ));
+        // Another device of the same member.
+        assert!(!revokes_this_device(
+            &alice.revoke(&other),
+            member,
+            &phone,
+            keys
+        ));
+        // Signed by another member, for this device identifier.
+        assert!(!revokes_this_device(
+            &mallory.revoke(&phone),
+            member,
+            &phone,
+            keys
+        ));
+        // Another member's revocation, relabelled with this member: the signature fails.
+        let mut relabelled = mallory.revoke(&phone);
+        relabelled.member = *member;
+        assert!(!revokes_this_device(&relabelled, member, &phone, keys));
+        // Signature altered.
+        let mut altered = alice.revoke(&phone);
+        if let Some(b) = altered.issuer_sig.last_mut() {
+            *b ^= 1;
+        }
+        assert!(!revokes_this_device(&altered, member, &phone, keys));
+        // Signature missing.
+        let mut unsigned = alice.revoke(&phone);
+        unsigned.issuer_sig.clear();
+        assert!(!revokes_this_device(&unsigned, member, &phone, keys));
+        // Body altered after signing (time).
+        let mut redated = alice.revoke(&phone);
+        redated.revoked_ms += 1;
+        assert!(!revokes_this_device(&redated, member, &phone, keys));
     }
 }

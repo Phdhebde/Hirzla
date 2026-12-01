@@ -924,6 +924,17 @@ casiers partagés, sans changer leurs messages :
 | 91 | `QuorumNotMet` | Les accords recueillis ne suffisent pas | `{1: comptés uint, 2: requis uint}` |
 | 92 | `LockerFrozen` | Casier gelé : une révocation annoncée n'a pas été reçue | — |
 | 93 | `InvitationInvalid` | Lien d'invitation mal formé, altéré ou d'une version inconnue | — |
+| 94 | `DeviceRevoked` | Cet appareil a été révoqué depuis un autre appareil du membre ; sa révocation, reçue à `Auth` et vérifiée avec la clé du membre, a fait effacer ses casiers partagés et son rattachement au serveur (ADR 0089, `sync-protocol.md` § 11.3) | — |
+
+**`DeviceRevoked`** (94) — rendu par toute requête qui ouvre une session (`ServerSync` en
+pratique) quand le serveur remet à l'appareil sa propre révocation. Le noyau la vérifie (même
+membre, même appareil, signature de la clé du membre que le coffre détient) ; vérifiée, il
+retire de la mémoire et du disque l'annexe du mode Serveur : casiers partagés, leurs clés,
+leurs opérations en attente ou en quarantaine, registre local, rattachement. Le coffre, ses
+méthodes de déverrouillage et son casier personnel restent ; `ServerStatus` dit ensuite « non
+rattaché ». Une révocation qui ne se vérifie pas rend `ServerRefused` `{1: 3}` et n'efface
+rien. Si l'annexe ne peut pas être supprimée du disque : `Internal` ; la session suivante
+recevra de nouveau la révocation et refera l'effacement.
 
 Les codes généraux 1, 2, 3, 4, 5, 7, 11, 13, 14, 16 et 17 gardent leur sens. Aucun message ne
 contient de secret, de clé ni de détail cryptographique.
