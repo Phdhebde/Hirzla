@@ -32,7 +32,14 @@ fn core_exe() -> PathBuf {
             let me = std::env::current_exe().unwrap();
             let dir = me
                 .ancestors()
-                .find(|d| d.file_name().and_then(|n| n.to_str()) == Some("deps"))
+                // `deps` in the classic layout, `build/<crate>/<hash>/out` with a separate build
+                // directory (the CI): either way, the profile directory is its parent.
+                .find(|d| {
+                    matches!(
+                        d.file_name().and_then(|n| n.to_str()),
+                        Some("deps" | "build")
+                    )
+                })
                 .and_then(std::path::Path::parent)
                 .expect("test executable outside the target directory");
             let path = dir.join("hirzla-core");
@@ -75,7 +82,12 @@ impl Processes {
 
 impl Drop for Processes {
     fn drop(&mut self) {
-        for core in self.cores.lock().unwrap().values_mut() {
+        // A test that panicked while holding the lock must still stop its cores, not abort.
+        let mut cores = self
+            .cores
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for core in cores.values_mut() {
             let _ = core.kill();
             let _ = core.wait();
         }
