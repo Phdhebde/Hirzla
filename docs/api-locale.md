@@ -1823,6 +1823,9 @@ macOS) ; sous Windows, le système le demande lui-même.
   `BiometricPrompt` **avant** d'envoyer `EnrollMethod` ou `UnlockWithMethod`, et le noyau
   calcule le HMAC dans les 5 secondes qui suivent. Passé ce délai, `MethodCancelled`. La clé 4
   est ignorée : la méthode n'est pas classique seulement.
+- Trousseau iOS (9, ADR 0090 § 4) : le noyau tourne dans le processus de l'application ; la
+  lecture de l'élément affiche elle-même la feuille Face ID ou Touch ID du système. La clé 4
+  est ignorée : l'oracle est symétrique. Remplacée sur place comme Android Keystore.
 - `UnlockWithMethod` : frein ; méthode lue dans l'en-tête en clair ; geste ; ouverture avec
   tous les contrôles de `format.md` § 5.3. Un refus du matériel ou une ouverture qui échoue
   comptent comme un échec de déverrouillage (même frein que le mot de passe) ; une
