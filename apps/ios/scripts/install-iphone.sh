@@ -11,6 +11,9 @@
 #   `app.hirzla.ios.yourname`. The vault lives in the application's container: changing the
 #   identifier installs another application, with another vault.
 # - HIRZLA_DEVICE: the iPhone, by name or identifier, when several are plugged in.
+# - HIRZLA_SIMULATOR: a simulator name or identifier instead of an iPhone, to rehearse the
+#   installation without one: the same release build, for the simulator, unsigned
+#   (HIRZLA_TEAM is then not needed), installed and launched with simctl.
 #
 # The build is a release build: it starts on an iPhone (ADR 0090 § 2) and its Argon2id runs at
 # full speed. Installing again keeps the vault; deleting the application deletes it.
@@ -20,6 +23,7 @@ ios=$(cd "$(dirname "$0")/.." && pwd)
 team=${HIRZLA_TEAM:-}
 bundle=${HIRZLA_BUNDLE_ID:-app.hirzla.ios}
 wanted=${HIRZLA_DEVICE:-}
+simulator=${HIRZLA_SIMULATOR:-}
 
 fail() {
   echo "install-iphone : $*" >&2
@@ -30,6 +34,44 @@ fail() {
 command -v xcodebuild >/dev/null || fail "Xcode est absent (App Store), puis « sudo xcode-select -s /Applications/Xcode.app »."
 command -v xcodegen >/dev/null || fail "XcodeGen est absent : « brew install xcodegen »."
 command -v cargo >/dev/null || fail "Rust est absent : https://rustup.rs."
+if [ -n "$simulator" ]; then
+  udid=$(xcrun simctl list devices available -j | python3 -I -c '
+import json, sys
+wanted = sys.argv[1]
+for runtime, devices in json.load(sys.stdin)["devices"].items():
+    if "iOS" not in runtime:
+        continue
+    for d in devices:
+        if wanted in (d["name"], d["udid"]):
+            print(d["udid"])
+            sys.exit(0)
+sys.exit(1)' "$simulator") || fail "simulateur « $simulator » introuvable (« xcrun simctl list devices »)."
+  echo "Simulateur : $simulator ($udid)"
+  cd "$ios"
+  echo "1/3 Noyau (Rust, release)…"
+  scripts/build-core.sh simulator >/dev/null
+  echo "2/3 Application (Xcode, release, simulateur, sans signature)…"
+  xcodegen generate --quiet
+  xcodebuild build \
+    -project Hirzla.xcodeproj \
+    -scheme Hirzla \
+    -configuration Release \
+    -sdk iphonesimulator \
+    -destination "id=$udid" \
+    -derivedDataPath build/simulator \
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+    PRODUCT_BUNDLE_IDENTIFIER="$bundle" \
+    -quiet || fail "la construction a échoué."
+  echo "3/3 Installation…"
+  xcrun simctl boot "$udid" 2>/dev/null || true
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl install "$udid" "$ios/build/simulator/Build/Products/Release-iphonesimulator/Hirzla.app"
+  xcrun simctl launch "$udid" "$bundle" >/dev/null
+  open -a Simulator --args -CurrentDeviceUDID "$udid" 2>/dev/null || true
+  echo "Hirzla est installé et lancé sur le simulateur « $simulator »."
+  exit 0
+fi
+
 [ -n "$team" ] || fail "HIRZLA_TEAM manque : l'identifiant de votre équipe Apple (Xcode › Réglages › Comptes)."
 
 # The iPhone: a physical device paired with this Mac, not a simulator.

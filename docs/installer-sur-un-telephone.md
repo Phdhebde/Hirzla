@@ -56,6 +56,10 @@ HIRZLA_TEAM=ABCDE12345 apps/ios/scripts/install-iphone.sh
 apps/mobile/scripts/install-android.sh
 ```
 
+Sans iPhone, la même construction (release) se répète sur un simulateur, sans compte Apple :
+`HIRZLA_SIMULATOR="iPhone 17e" apps/ios/scripts/install-iphone.sh`. Les tests de bout en
+bout la pilotent ensuite : `cd apps/ios/e2e && npm run test:e2e:release`.
+
 Plusieurs téléphones branchés : nommez celui à viser avec `HIRZLA_DEVICE` (nom ou
 identifiant pour l'iPhone, numéro de série d'`adb devices` pour Android).
 

@@ -6,7 +6,15 @@ export const MASTER = 'Mot-de-passe-e2e-3c7a-suppression';
 /** The master password of one more vault. */
 export const SECOND = 'Mot-de-passe-e2e-88e0-second-coffre';
 
-export const test = base.extend<{}, { installed: void }>({
+export const test = base.extend<{ fresh: void }, { installed: void }>({
+  // Every test from cleared data: the release build keeps its vault between launches.
+  fresh: [
+    async ({ app }, use) => {
+      await app.clearState();
+      await use();
+    },
+    { auto: true },
+  ],
   // The build of `npm run build:app`, installed again once per worker: never a stale one.
   installed: [
     async ({ device }, use) => {
