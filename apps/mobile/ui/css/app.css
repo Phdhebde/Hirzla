@@ -146,9 +146,6 @@ button, .libelle, .etat, .barre { -webkit-user-select: none; user-select: none; 
 textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .saisie-groupe { display: flex; gap: 8px; }
 .saisie-groupe .saisie { flex: 1; min-width: 0; }
-.choix { position: relative; display: block; }
-.choix select { padding-right: 44px; }
-.choix .icone { position: absolute; right: 14px; top: 50%; translate: 0 -50%; pointer-events: none; color: var(--hz-texte-secondaire); }
 
 .recherche {
   display: flex; align-items: center; gap: 10px;
@@ -334,3 +331,63 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 /* Joining an account: where the user stands, at the same height on every step. */
 .etape { font-size: .875rem; color: var(--hz-texte-secondaire); }
 .barre .bouton-icone + .etape { margin-left: 6px; }
+
+/* ---- A choice field that opens a sheet ----------------------------------------------------- */
+.choix-bouton {
+  display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+  padding: 10px 14px 10px 10px; min-height: 60px;
+  transition: background-color 120ms ease, transform 160ms var(--hz-ease-out);
+}
+.choix-bouton:active { background: var(--hz-appui); transform: scale(0.98); }
+.choix-bouton:focus-visible { outline: 2px solid var(--hz-focus); outline-offset: 2px; }
+.choix-bouton > .icone { color: var(--hz-texte-secondaire); }
+.choix-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.choix-texte > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choix-texte small { font-size: .8125rem; color: var(--hz-texte-secondaire); }
+.vignette-petite { width: 36px; height: 36px; background: var(--hz-fond); color: var(--hz-texte); }
+.vignette-petite .icone { width: 18px; height: 18px; }
+
+/* ---- Sheet ------------------------------------------------------------------------------------ */
+/* Enters on the drawer curve, slower than it leaves; transitions, so a close during the
+   opening reverses from where the panel is. While the finger drags, JS sets the transform. */
+.feuille { position: fixed; inset: 0; z-index: 20; }
+.feuille-fond {
+  position: absolute; inset: 0; background: rgb(12 15 17 / .45);
+  opacity: 0; transition: opacity 200ms ease;
+}
+.feuille-panneau {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--hz-fond); border-radius: 24px 24px 0 0;
+  padding: 10px var(--hz-marge) max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  display: flex; flex-direction: column; gap: 6px;
+  transform: translateY(100%);
+  transition: transform 240ms var(--hz-ease-out);
+  box-shadow: 0 -8px 32px rgb(12 15 17 / .18);
+  /* The finger drags the sheet, the browser does not pan it. A long list scrolls instead,
+     and the sheet is then dragged by its handle and title only. */
+  touch-action: none;
+}
+.feuille-panneau.defile { touch-action: pan-y; }
+.feuille-panneau.defile :is(.feuille-poignee, h2, #feuille-aide) { touch-action: none; }
+.feuille.ouverte .feuille-fond { opacity: 1; transition-duration: 320ms; }
+.feuille.ouverte .feuille-panneau { transform: none; transition: transform 420ms var(--hz-ease-tiroir); }
+.feuille.glisse .feuille-panneau, .feuille.glisse .feuille-fond { transition: none; }
+.feuille-poignee {
+  width: 40px; height: 4px; border-radius: 2px; background: var(--hz-bordure);
+  margin: 0 auto 10px; flex: none;
+}
+.feuille h2 { font-size: 1.25rem; }
+.feuille .liste { margin-top: 10px; }
+.feuille .liste button[aria-selected="true"] .titre { font-weight: 600; }
+.feuille .coche { color: var(--hz-texte); width: 22px; height: 22px; }
+@media (prefers-color-scheme: dark) {
+  .feuille-panneau { background: var(--hz-surface-2); }
+  .feuille .vignette { background: var(--hz-fonte); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feuille-panneau, .feuille.ouverte .feuille-panneau { transform: none; transition: opacity 200ms ease; opacity: 0; }
+  .feuille.ouverte .feuille-panneau { opacity: 1; }
+}
+/* The focus given back after the sheet closes is not a typing focus: no outline for the finger. */
+.choix-bouton:focus:not(:focus-visible) { border-color: transparent; background: var(--hz-surface-2); }

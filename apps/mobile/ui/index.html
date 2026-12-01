@@ -290,7 +290,15 @@
         <label class="champ"><span>Identifiant</span><input id="ajout-identifiant" class="saisie" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096"></label>
         <label class="champ"><span>Mot de passe</span><input id="ajout-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="4096"></label>
         <label class="champ"><span>Adresse</span><input id="ajout-url" class="saisie" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="exemple.fr"></label>
-        <label class="champ"><span>Casier</span><span class="choix"><select id="ajout-casier" class="saisie"></select><svg class="icone" aria-hidden="true"><use href="#i-bas"/></svg></span></label>
+        <!-- The locker: a sheet from the bottom, not the system's select (its value stays in
+             the hidden select, which the form reads). -->
+        <div class="champ"><span id="ajout-casier-libelle">Casier</span>
+          <select id="ajout-casier" hidden aria-hidden="true" tabindex="-1"></select>
+          <button id="ajout-casier-bouton" class="saisie choix-bouton" type="button" aria-haspopup="dialog" aria-labelledby="ajout-casier-libelle ajout-casier-valeur">
+            <span class="vignette vignette-petite" aria-hidden="true"><svg class="icone"><use href="#i-casier"/></svg></span>
+            <span class="choix-texte"><span id="ajout-casier-valeur"></span><small id="ajout-casier-portee"></small></span>
+            <svg class="icone" aria-hidden="true"><use href="#i-bas"/></svg>
+          </button></div>
         <p class="erreur" hidden></p>
       </div>
       <div class="bas">
@@ -339,5 +347,17 @@
       <button id="reglages-coffres" class="bouton bouton-secondaire" type="button">Gérer les coffres</button>
     </section>
   </main>
+
+  <!-- A sheet from the bottom: one choice among a few, a tap chooses and closes. It follows the
+       finger down and closes on a flick, on the backdrop, or with the back gesture. -->
+  <div id="feuille" class="feuille" hidden>
+    <div class="feuille-fond"></div>
+    <div class="feuille-panneau" role="dialog" aria-modal="true" aria-labelledby="feuille-titre">
+      <div class="feuille-poignee" aria-hidden="true"></div>
+      <h2 id="feuille-titre"></h2>
+      <p id="feuille-aide" class="secondaire"></p>
+      <ul id="feuille-liste" class="liste liste-courte" role="listbox" aria-labelledby="feuille-titre"></ul>
+    </div>
+  </div>
 </body>
 </html>

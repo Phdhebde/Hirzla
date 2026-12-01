@@ -645,11 +645,38 @@ $("liste-ajouter").addEventListener("click", () => {
   for (const c of casiers) {
     const o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.personal ? `${c.name} (ce téléphone seulement)` : `${c.name} (partagé)`;
+    o.textContent = c.name;
     select.append(o);
   }
+  montrerCasier();
+  /** @type {HTMLButtonElement} */ ($("ajout-casier-bouton")).disabled = casiers.length < 2;
   erreur($("form-ajout"), null);
   montrer("ajout");
+});
+
+/** @param {Casier} c */
+const portee = (c) => (c.personal ? "Ce téléphone seulement" : "Partagé");
+
+/** Shows the chosen locker in its field. */
+function montrerCasier() {
+  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
+  const c = casiers.find((k) => k.id === select.value);
+  $("ajout-casier-valeur").textContent = c ? c.name : "—";
+  $("ajout-casier-portee").textContent = c ? portee(c) : "";
+}
+
+$("ajout-casier-bouton").addEventListener("click", () => {
+  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
+  ouvrirFeuille(
+    "Casier",
+    "Où ranger ce secret. Un casier partagé est aussi lu par les autres membres qui y ont accès.",
+    casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c), icone: "casier" })),
+    select.value,
+    (v) => {
+      select.value = v;
+      montrerCasier();
+    },
+  );
 });
 
 $("liste-reglages").addEventListener("click", async () => {
@@ -773,6 +800,133 @@ $("form-ajout").addEventListener("submit", (ev) => {
     await afficherListe();
   });
 });
+
+// ---- Sheet: one choice among a few --------------------------------------------------------
+
+/** @typedef {{ valeur: string, titre: string, sousTitre: string, icone: string }} Option */
+
+let feuilleOuverte = false;
+/** Whether the sheet put an entry in the history, for the back gesture to close it. */
+let feuilleHistorique = false;
+/** The element that had the focus, given back on close. @type {HTMLElement | null} */
+let feuilleRetour = null;
+
+/** @param {string} titre @param {string} aide @param {Option[]} options @param {string} actuelle
+ * @param {(valeur: string) => void} choisir */
+function ouvrirFeuille(titre, aide, options, actuelle, choisir) {
+  const f = $("feuille");
+  $("feuille-titre").textContent = titre;
+  $("feuille-aide").textContent = aide;
+  const ul = $("feuille-liste");
+  ul.replaceChildren();
+  for (const o of options) {
+    const d = document.createElement("span");
+    d.className = "vignette";
+    d.setAttribute("aria-hidden", "true");
+    d.append(icone(o.icone));
+    const li = ligne(d, o.titre, o.sousTitre, () => {
+      choisir(o.valeur);
+      fermerFeuille(false);
+    });
+    const b = /** @type {HTMLButtonElement} */ (li.firstChild);
+    const choisi = o.valeur === actuelle;
+    b.setAttribute("role", "option");
+    b.setAttribute("aria-selected", String(choisi));
+    // The chosen one carries a check where the others have nothing.
+    b.lastChild?.remove();
+    if (choisi) b.append(icone("coche", "coche"));
+    ul.append(li);
+  }
+  feuilleRetour = /** @type {HTMLElement | null} */ (document.activeElement);
+  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
+  panneau.style.transform = "";
+  f.hidden = false;
+  // The closed position must be laid out before the class moves the panel up.
+  void panneau.offsetHeight;
+  panneau.classList.toggle("defile", panneau.scrollHeight > panneau.clientHeight);
+  f.classList.add("ouverte");
+  feuilleOuverte = true;
+  if (!feuilleHistorique) {
+    history.pushState({ feuille: true }, "");
+    feuilleHistorique = true;
+  }
+  /** @type {HTMLElement | null} */ (ul.querySelector('[aria-selected="true"]') ?? ul.querySelector("button"))?.focus({ preventScroll: true });
+}
+
+/** @param {boolean} parHistorique closed by the back gesture: the history entry is gone. */
+function fermerFeuille(parHistorique) {
+  if (!feuilleOuverte) return;
+  feuilleOuverte = false;
+  const f = $("feuille");
+  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
+  f.classList.remove("ouverte", "glisse");
+  panneau.style.transform = "";
+  const fin = () => {
+    if (!feuilleOuverte) f.hidden = true;
+  };
+  panneau.addEventListener("transitionend", fin, { once: true });
+  // No transition to wait for (reduced motion, hidden page): hide anyway.
+  setTimeout(fin, 320);
+  if (feuilleHistorique) {
+    feuilleHistorique = false;
+    if (!parHistorique) history.back();
+  }
+  feuilleRetour?.focus({ preventScroll: true });
+}
+
+window.addEventListener("popstate", () => {
+  if (feuilleOuverte) {
+    feuilleHistorique = false;
+    fermerFeuille(true);
+  }
+});
+$("feuille").querySelector(".feuille-fond")?.addEventListener("click", () => fermerFeuille(false));
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && feuilleOuverte) fermerFeuille(false);
+});
+
+// Dragging the sheet down: it follows the finger 1:1, closes past a third of its height or on
+// a quick flick, and comes back otherwise. Upwards it resists (friction, not a wall).
+{
+  const f = $("feuille");
+  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
+  /** @type {{ id: number, y0: number, t0: number, dy: number } | null} */
+  let geste = null;
+  panneau.addEventListener("pointerdown", (ev) => {
+    // One finger only, and only when the content is at its top (else it is a scroll).
+    if (geste || !feuilleOuverte || panneau.scrollTop > 0) return;
+    geste = { id: ev.pointerId, y0: ev.clientY, t0: performance.now(), dy: 0 };
+  });
+  panneau.addEventListener("pointermove", (ev) => {
+    if (!geste || ev.pointerId !== geste.id) return;
+    const dy = ev.clientY - geste.y0;
+    if (!f.classList.contains("glisse")) {
+      // A few pixels before deciding it is a drag: a tap on a row stays a tap.
+      if (Math.abs(dy) < 6) return;
+      f.classList.add("glisse");
+      panneau.setPointerCapture(ev.pointerId);
+    }
+    geste.dy = dy;
+    const y = dy >= 0 ? dy : -Math.sqrt(-dy) * 2;
+    panneau.style.transform = `translateY(${y}px)`;
+  });
+  const lacher = (/** @type {PointerEvent} */ ev) => {
+    if (!geste || ev.pointerId !== geste.id) return;
+    const { dy, t0 } = geste;
+    geste = null;
+    if (!f.classList.contains("glisse")) return;
+    const vitesse = dy / Math.max(1, performance.now() - t0);
+    f.classList.remove("glisse");
+    if (dy > panneau.offsetHeight / 3 || (dy > 10 && vitesse > 0.11)) {
+      panneau.style.transform = "";
+      fermerFeuille(false);
+    } else {
+      panneau.style.transform = "";
+    }
+  };
+  panneau.addEventListener("pointerup", lacher);
+  panneau.addEventListener("pointercancel", lacher);
+}
 
 // ---- Settings: fingerprint, autofill -------------------------------------------------
 
