@@ -1,0 +1,152 @@
+import Foundation
+
+/// A JSON value of a command.
+enum JSONValue: Encodable, Sendable {
+    case string(String)
+    case int(Int)
+    case bool(Bool)
+    case null
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .string(let s): try c.encode(s)
+        case .int(let i): try c.encode(i)
+        case .bool(let b): try c.encode(b)
+        case .null: try c.encodeNil()
+        }
+    }
+}
+
+/// The typed client of the core (`apps/ios/core/src/bridge.rs`). Every call runs off the main
+/// thread: unlocking derives Argon2id, and Face ID waits for the user.
+final class Core: Sendable {
+    private let transport: any CoreTransport
+
+    init(transport: any CoreTransport = FFITransport()) {
+        self.transport = transport
+    }
+
+    private struct Envelope<T: Decodable>: Decodable {
+        var ok: T?
+        var error: CoreError?
+    }
+
+    /// Sends `command` and decodes the `ok` of the reply as `T`.
+    func send<T: Decodable & Sendable>(
+        _ command: String, _ fields: [String: JSONValue] = [:], as type: T.Type = T.self
+    ) async throws(CoreError) -> T {
+        var body = fields
+        body["cmd"] = .string(command)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard var request = try? encoder.encode(body) else { throw CoreError.undecodable }
+        let transport = self.transport
+        let sent = request
+        var reply = await Task.detached(priority: .userInitiated) {
+            var copy = sent
+            return transport.roundTrip(&copy)
+        }.value
+        request.wipe()
+        defer { reply.wipe() }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let envelope = try? decoder.decode(Envelope<T>.self, from: reply) else {
+            throw CoreError.undecodable
+        }
+        if let error = envelope.error { throw error }
+        if let value = envelope.ok { return value }
+        if let nothing = Nothing() as? T { return nothing }
+        throw CoreError.undecodable
+    }
+
+    private func done(_ command: String, _ fields: [String: JSONValue] = [:]) async throws(CoreError) {
+        _ = try await send(command, fields, as: Nothing.self)
+    }
+
+    private static func target(_ entry: SecretEntry) -> [String: JSONValue] {
+        ["locker": .string(entry.locker), "id": .string(entry.id)]
+    }
+
+    private static func optional(_ s: String) -> JSONValue {
+        s.isEmpty ? .null : .string(s)
+    }
+
+    private static func login(_ d: LoginDraft) -> [String: JSONValue] {
+        [
+            "title": .string(d.title), "username": optional(d.username),
+            "password": optional(d.password), "url": optional(d.url), "notes": optional(d.notes),
+        ]
+    }
+
+    // MARK: Commands
+
+    /// Starts the core on its thread, in the application's private directory.
+    func start(directory: URL) async throws(CoreError) {
+        try await done("start", ["dir": .string(directory.path)])
+    }
+
+    func status() async throws(CoreError) -> VaultStatus {
+        try await send("status")
+    }
+
+    func create(password: String, confirmation: String) async throws(CoreError) {
+        try await done("create", ["password": .string(password), "confirmation": .string(confirmation)])
+    }
+
+    func unlock(password: String) async throws(CoreError) {
+        try await done("unlock", ["password": .string(password)])
+    }
+
+    func unlockWithBiometrics() async throws(CoreError) {
+        try await done("unlock_biometrics")
+    }
+
+    func enrolBiometrics(password: String) async throws(CoreError) {
+        _ = try await send("enrol_biometrics", ["password": .string(password)], as: Int.self)
+    }
+
+    func removeBiometrics() async throws(CoreError) {
+        try await done("remove_biometrics")
+    }
+
+    func lock() async throws(CoreError) {
+        try await done("lock")
+    }
+
+    func list(query: String) async throws(CoreError) -> [SecretEntry] {
+        try await send("list", ["query": Self.optional(query)])
+    }
+
+    func reveal(_ entry: SecretEntry, field: SecretField) async throws(CoreError) -> String {
+        var fields = Self.target(entry)
+        fields["field"] = .string(field.rawValue)
+        return try await send("reveal", fields)
+    }
+
+    func createLogin(_ draft: LoginDraft) async throws(CoreError) -> CreatedSecret {
+        try await send("create_login", Self.login(draft))
+    }
+
+    func updateLogin(_ entry: SecretEntry, _ draft: LoginDraft) async throws(CoreError) {
+        try await done("update_login", Self.login(draft).merging(Self.target(entry)) { a, _ in a })
+    }
+
+    func delete(_ entry: SecretEntry) async throws(CoreError) {
+        try await done("delete", Self.target(entry))
+    }
+
+    func generate(length: Int, symbols: Bool) async throws(CoreError) -> String {
+        try await send("generate", ["length": .int(length), "symbols": .bool(symbols)])
+    }
+
+    func totp(_ entry: SecretEntry) async throws(CoreError) -> TotpCode {
+        try await send("totp", Self.target(entry))
+    }
+
+    func setTotp(_ entry: SecretEntry, input: String) async throws(CoreError) {
+        var fields = Self.target(entry)
+        fields["input"] = .string(input)
+        try await done("set_totp", fields)
+    }
+}

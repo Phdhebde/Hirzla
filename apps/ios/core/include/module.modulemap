@@ -1,0 +1,4 @@
+module HirzlaCore {
+    header "hirzla.h"
+    export *
+}

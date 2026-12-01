@@ -1,0 +1,85 @@
+# Hirzla for iOS (ADR 0090). Generate the Xcode project with `xcodegen generate` after
+# `scripts/build-core.sh`; the generated `Hirzla.xcodeproj` is not committed.
+name: Hirzla
+options:
+  bundleIdPrefix: app.hirzla
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # A free Apple account signs for a device (ADR 0090, decision 4); the simulator needs none.
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Hirzla:
+    type: application
+    platform: iOS
+    sources:
+      - path: Hirzla
+      - path: ../mobile/ui/fonts/SpaceGrotesk-wght.ttf
+        buildPhase: resources
+      - path: ../mobile/ui/fonts/JetBrainsMono-wght.ttf
+        buildPhase: resources
+    dependencies:
+      - framework: build/HirzlaCore.xcframework
+        embed: false
+      - sdk: Security.framework
+      - sdk: LocalAuthentication.framework
+    info:
+      path: Hirzla/Info.plist
+      properties:
+        CFBundleDisplayName: Hirzla
+        CFBundleDevelopmentRegion: fr
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [SpaceGrotesk-wght.ttf, JetBrainsMono-wght.ttf]
+        NSFaceIDUsageDescription: "Hirzla utilise Face ID pour ouvrir le coffre sur cet iPhone."
+        # Export compliance: Hirzla encrypts with its own suite (declared at distribution, ADR 0090
+        # decision 4). No exception to App Transport Security: no outgoing connection (rule 7).
+        ITSAppUsesNonExemptEncryption: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.hirzla.ios
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # libhirzla_ios.a is a Rust static library: its system libraries.
+        OTHER_LDFLAGS: ["-lc++", "-lresolv"]
+  HirzlaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HirzlaTests]
+    dependencies:
+      - target: Hirzla
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.hirzla.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+  HirzlaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [HirzlaUITests]
+    dependencies:
+      - target: Hirzla
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.hirzla.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Hirzla
+schemes:
+  Hirzla:
+    build:
+      targets:
+        Hirzla: all
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets: [HirzlaTests, HirzlaUITests]

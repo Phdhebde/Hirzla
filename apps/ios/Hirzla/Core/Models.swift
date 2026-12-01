@@ -1,0 +1,73 @@
+import Foundation
+
+/// State of the vault, as the core reports it.
+enum VaultState: String, Decodable, Sendable {
+    case absent
+    case locked
+    case unlocked
+}
+
+/// The first screen's facts: the vault, Face ID / Touch ID, the delays of the vault.
+struct VaultStatus: Decodable, Equatable, Sendable {
+    var state: VaultState
+    /// Face ID / Touch ID is enrolled and usable.
+    var biometrics: Bool
+    /// The core can enrol it on this device.
+    var canEnrolBiometrics: Bool
+    /// Clipboard clearing delay, seconds.
+    var clipboardClearS: Int
+    /// Automatic lock delay, seconds.
+    var autoLockS: Int
+}
+
+/// A secret of the list: index data only, never the password.
+struct SecretEntry: Decodable, Identifiable, Hashable, Sendable {
+    var locker: String
+    var id: String
+    var title: String
+    var username: String?
+    var hosts: [String]
+    var favorite: Bool
+}
+
+/// The fields the interface may read.
+enum SecretField: String, Sendable {
+    case username
+    case password
+    case notes
+}
+
+/// A TOTP code and its time window.
+struct TotpCode: Decodable, Equatable, Sendable {
+    var code: String
+    var secondsLeft: Int
+    var period: Int
+}
+
+/// The identifiers of a created secret.
+struct CreatedSecret: Decodable, Equatable, Sendable {
+    var locker: String
+    var id: String
+}
+
+/// A login being written. The interface clears it once sent.
+struct LoginDraft: Equatable, Sendable {
+    var title = ""
+    var username = ""
+    var password = ""
+    var url = ""
+    var notes = ""
+}
+
+/// A refusal of the core or of the bridge: a stable code and a French message.
+struct CoreError: Error, Equatable, Sendable, Decodable {
+    var code: String
+    var message: String
+    var retryAfterS: Int?
+
+    static let undecodable = CoreError(
+        code: "protocol", message: "Réponse du noyau illisible.", retryAfterS: nil)
+}
+
+/// A reply without content.
+struct Nothing: Decodable, Equatable, Sendable {}
