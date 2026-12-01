@@ -48,7 +48,14 @@ Les simulateurs sont allégés par `simslim` (`simslim watch` sur le poste de d�
 
 ## Installer sur un iPhone
 
-Premier lot : avec un compte Apple gratuit (ADR 0090, décision 4).
+Premier lot : avec un compte Apple gratuit (ADR 0090, décision 4). Procédure complète, iPhone
+branché : `docs/installer-sur-un-telephone.md`, en une commande :
+
+```sh
+HIRZLA_TEAM=ABCDE12345 apps/ios/scripts/install-iphone.sh
+```
+
+À la main, depuis Xcode :
 
 1. `apps/ios/scripts/build-core.sh` (iPhone et simulateur), puis `xcodegen generate`.
 2. Ouvrir `Hirzla.xcodeproj`, cible Hirzla › Signing & Capabilities : choisir votre équipe

@@ -16,6 +16,10 @@ certificat de l'APK n'est pas écrit).
 
 ## Construire et installer (Pixel branché, débogage USB autorisé)
 
+En une commande, avec la vérification du poste et du téléphone :
+`apps/mobile/scripts/install-android.sh` (procédure complète :
+`docs/installer-sur-un-telephone.md`). Les étapes qu'il enchaîne :
+
 ```sh
 export ANDROID_HOME=/chemin/vers/android-sdk
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006" NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
