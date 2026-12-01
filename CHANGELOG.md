@@ -8,6 +8,70 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [2.1.0] — 2026-12-01
+
+### Appareil perdu ou volé
+
+- **« Vos appareils »** (Réglages, partie Serveur de l'application ; `hirzla appareil liste`
+  en ligne de commande) : chaque appareil de votre compte, avec sa date d'inscription, son
+  code d'enrôlement, les casiers qu'il peut lire et s'il est révoqué. Un téléphone perdu se
+  retrouve et se révoque depuis cette liste.
+- **Secrets à changer** : après une révocation, l'application liste les secrets que
+  l'appareil révoqué pouvait lire. La révocation empêche de lire ce qui est écrit ensuite ;
+  elle ne retire pas ce qu'il a déjà lu.
+- **Effacement à la révocation (ADR 0089)** : à sa prochaine connexion, un appareil révoqué
+  reçoit sa révocation, la vérifie avec la clé de membre qu'il détient, puis efface ses
+  casiers partagés et son rattachement au serveur. Son casier personnel et le coffre sont
+  gardés. C'est une mesure coopérative : un appareil qui reste hors ligne, ou un client
+  modifié, ne l'applique pas. Changez quand même les mots de passe sensibles. Un serveur ne
+  peut pas déclencher cet effacement : sans révocation signée par la clé de membre, rien
+  n'est effacé.
+- Un appareil volé avec la clé de membre, et présent dans aucun casier, se révoque lui aussi
+  (ADR 0066, `PostRevocation`).
+- Un refus du serveur à la connexion nomme ses deux causes possibles (appareil révoqué ou
+  inconnu) sans dire laquelle, comme le veut le protocole.
+
+### Coffre lié au poste (ADR 0087)
+
+- Mode facultatif où le mot de passe seul n'ouvre plus le coffre : il faut aussi une clé
+  gardée par le matériel de l'appareil (Secure Enclave sur macOS, puce de sécurité Android).
+  Une copie du fichier devient bien plus coûteuse à attaquer hors de l'appareil, même avec
+  le mot de passe. En ligne de commande : `hirzla methods bind` et `unbind`. L'application
+  ne le propose pas encore.
+- Format du coffre version 4 pour un coffre lié seulement ; un nouveau coffre reste en
+  version 3.
+
+### Application de poste
+
+- Nouvelle présentation : surfaces planes, boutons en pastille, pastilles de type, accueil
+  et prise en main en quatre étapes.
+- Réglages en trois catégories ; méthodes de déverrouillage avec un état lisible.
+- Palette de commandes groupée ; générateur sous le champ du mot de passe.
+- Les membres d'un casier s'affichent dans un panneau latéral, avec ce que chaque rôle
+  permet. Le panneau se ferme d'un clic à côté, et la page ne défile plus sous un dialogue.
+
+### Serveur `hirzlad`
+
+- Message de protocole 70 (`DeviceRevokedNotice`) : remis seulement à un appareil révoqué qui
+  prouve détenir sa clé ; tout autre reçoit le refus habituel. La version du protocole ne
+  change pas. **Mettez à jour le serveur** pour que l'effacement à la révocation fonctionne :
+  un serveur 2.0 continue de refuser l'appareil sans rien lui faire effacer.
+- API locale, famille Serveur : opération `MemberDevices` (198), code `device_revoked` (94).
+
+### Application Android (en développement, hors livraison)
+
+- Écrans refaits sur le modèle de l'application de poste ; choix du casier dans une
+  feuille du bas ; « Vos appareils » et code d'enrôlement dans les réglages.
+- Une synchronisation qui échoue dit pourquoi (serveur injoignable, hors ligne).
+- Bibliothèques natives alignées sur les pages de 16 Ko (Android 15 et suivants).
+- Elle ne fait pas partie des fichiers de cette version.
+
+### Limites connues
+
+- Le retrait d'un membre d'un casier (départ d'un employé) n'efface pas encore le casier de
+  ses appareils (ADR 0089, point ouvert).
+- Le numéro unique d'API locale par livraison (ADR 0088) n'est pas encore appliqué.
+
 ## [2.0.0] — 2026-11-26
 
 ### Plusieurs coffres par appareil (ADR 0085)
