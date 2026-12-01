@@ -1,6 +1,6 @@
 # ADR 0089 — Effacement d'un appareil révoqué
 
-- Statut : proposé
+- Statut : accepté (2026-12-01, décisions du mainteneur ci-dessous)
 - Date : 2026-12-01
 
 ## Contexte
@@ -40,10 +40,10 @@ Trois contraintes cadrent toute réponse :
   exploitable »). Effacer sur ce seul refus donnerait à un serveur malveillant, ou à une
   panne, le pouvoir de faire effacer les données d'un appareil légitime.
 
-## Décision proposée
+## Décision
 
-Un appareil révoqué efface de lui-même le coffre concerné **quand, et seulement quand, il a
-vérifié sa propre révocation signée par la clé de membre**. C'est une mesure coopérative :
+Un appareil révoqué efface de lui-même **les casiers partagés** du coffre concerné **quand, et
+seulement quand, il a vérifié sa propre révocation signée par la clé de membre**. C'est une mesure coopérative :
 elle réduit l'exposition dans le cas courant (téléphone volé allumé, qui se reconnecte), elle
 ne remplace pas le changement des mots de passe exposés.
 
@@ -67,7 +67,7 @@ répond un nouveau message au lieu du code 3 :
 
 | Type | Nom | Sens | Contenu |
 | --- | --- | --- | --- |
-| à fixer (bloc 70) | `DeviceRevokedNotice` | S → P | `{1: revocation (DeviceRevocation)}` |
+| 70 | `DeviceRevokedNotice` | S → P | `{1: revocation (DeviceRevocation)}` |
 
 et ferme la session. Seul l'appareil révoqué, qui prouve détenir sa clé, reçoit sa propre
 révocation ; un tiers qui ne présente qu'un identifiant d'appareil reçoit toujours le code 3.
@@ -75,25 +75,31 @@ La révocation est déjà publique pour les membres (registre de transparence) :
 l'appareil concerné n'apprend rien de nouveau à personne. Un serveur antérieur continue de
 répondre le code 3 : rien n'est effacé.
 
-Changement de `sync-protocol.md` § 11 (nouveau type) et de `transparence.md` § 4 ; numéro de
-version du protocole à relever.
+Changement de `sync-protocol.md` § 11 (type 70). La version du protocole ne change pas, comme
+pour `PostRevocation` (ADR 0066) : un client antérieur qui reçoit un type inconnu coupe la
+session, ce qui revient au refus d'aujourd'hui, et n'efface rien.
 
-### 3. Ce qui est effacé
+### 3. Ce qui est effacé : les casiers partagés, pas le casier personnel
 
 Pour le seul coffre révoqué (les autres coffres de l'appareil, ADR 0085, ne sont pas touchés) :
 
-- le fichier du coffre, son annexe du mode Serveur et ses sauvegardes locales ;
-- la clé matérielle du coffre (StrongBox, Secure Enclave, TPM), et le cas échéant celle du
-  coffre lié au poste (ADR 0087) ;
-- son entrée au registre des coffres de l'appareil.
+- **effacés** : les casiers partagés tenus par l'appareil, leurs clés, leurs opérations en
+  attente ou en quarantaine, et le rattachement au serveur (l'annexe du mode Serveur et ses
+  sauvegardes locales) : l'appareil revient au mode Self ;
+- **gardés** : le coffre lui-même, son mot de passe maître, ses méthodes de déverrouillage et
+  son **casier personnel**.
 
-L'effacement ne demande pas de déchiffrer : il porte sur les fichiers et les clés. Il est fait
-par le noyau, avant toute réponse à l'interface, puis l'interface affiche « Cet appareil a été
-révoqué depuis un autre de vos appareils. Son coffre a été effacé. » Le journal du noyau
-inscrit `event=revoked_erased` (sans identifiant de secret).
+Raison (décision du mainteneur) : en entreprise, les casiers partagés sont les données de
+l'organisation, que la révocation doit retirer de l'appareil ; le casier personnel est celui de
+la personne, et l'organisation n'a pas à l'effacer. Un particulier qui révoque son propre
+téléphone garde ainsi ce qui n'existait que sur lui. Le casier personnel reste protégé par le
+chiffrement du coffre (mot de passe maître, puce de l'appareil, coffre lié au poste).
 
-Point à trancher (§ Points ouverts, 1) : effacer tout le coffre, casier personnel de
-l'appareil compris, ou seulement les casiers partagés.
+L'effacement ne demande pas de déchiffrer les secrets : il retire des fichiers et des clés. Il
+est fait par le noyau avant toute réponse à l'interface ; la requête en cours échoue avec un
+refus dédié (`DeviceRevoked`), et l'interface affiche « Cet appareil a été révoqué depuis un
+autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est
+gardé. » Le journal du noyau inscrit `event=revoked_erased` (sans identifiant de secret).
 
 ### 4. Quand l'appareil le découvre
 
@@ -103,10 +109,17 @@ voleur qui garde l'appareil hors ligne, ou qui utilise un client modifié, n'est
 d'où le caractère coopératif de la mesure, et la liste des secrets à changer proposée au membre
 après chaque révocation (`MemberDevices`, champ 7).
 
-### 5. Tous les clients
+### 5. Tous les clients, dès le premier lot
 
-Android d'abord (cas du téléphone volé), puis le poste et la ligne de commande avec le même
-noyau. L'extension et l'hôte natif n'ont pas de coffre propre.
+L'effacement est fait par le noyau, commun au téléphone, au poste et à la ligne de commande :
+tous l'ont dès le premier lot. Seuls les messages diffèrent. L'extension et l'hôte natif n'ont
+pas de coffre propre.
+
+### 6. Confirmation de « Révoquer »
+
+La confirmation dit, en plus de ce qu'elle dit aujourd'hui : « À sa prochaine connexion,
+l'appareil effacera ses casiers partagés. Hors ligne ou modifié, il ne le fera pas : changez
+quand même les mots de passe sensibles. »
 
 ## Conséquences
 
@@ -114,10 +127,9 @@ noyau. L'extension et l'hôte natif n'ont pas de coffre propre.
   ne garde que ce qu'il a lu ou copié avant.
 - Un serveur malveillant ou défaillant ne peut pas déclencher d'effacement ; il peut seulement
   l'empêcher (en retenant la révocation), ce qui revient à l'état actuel.
-- Une révocation par erreur efface un appareil légitime. La révocation est déjà définitive
-  (l'appareil ne peut plus se synchroniser) ; l'effacement rend aussi définitive la perte de ce
-  qui n'existait que sur lui (casier personnel de l'appareil, si on l'efface). La confirmation
-  de « Révoquer » doit le dire.
+- Une révocation par erreur retire les casiers partagés d'un appareil légitime. Rien n'est
+  perdu : ils restent sur le serveur et sur les autres appareils, et le casier personnel est
+  gardé ; l'appareil se réenrôle comme un nouvel appareil.
 - Nouveau message de protocole : tests de bout en bout (appareil révoqué effacé ; serveur qui
   retient la révocation : rien n'est effacé ; révocation d'un autre appareil ou mal signée :
   rien n'est effacé ; serveur antérieur : code 3, rien n'est effacé), tests négatifs du
@@ -132,6 +144,8 @@ noyau. L'extension et l'hôte natif n'ont pas de coffre propre.
 - **Garder à l'appareil révoqué la lecture du registre** (`GetKeyLog`, `GetKeyLogObject`) pour
   qu'il y cherche sa révocation : élargit ce qu'un appareil révoqué peut faire auprès du
   serveur, pour le même résultat que le § 2.
+- **Effacer tout le coffre**, casier personnel compris : retire à la personne des données qui
+  ne sont qu'à elle, ce que l'organisation n'a pas à faire (décision du mainteneur, § 3).
 - **Effacement poussé par le serveur** (notification) : aucun canal sans service tiers
   (ADR 0080) ; et un ordre du serveur n'est pas une preuve.
 - **Effacement après une durée sans synchronisation** (« homme mort ») : efface un appareil
@@ -139,17 +153,22 @@ noyau. L'extension et l'hôte natif n'ont pas de coffre propre.
 - **Ne rien faire** : laisse le cas le plus courant, téléphone volé allumé, sans réponse ; la
   liste des secrets à changer reste nécessaire mais ne retire rien de l'appareil.
 
+## Décisions du mainteneur (2026-12-01)
+
+1. **Périmètre** : les casiers partagés seulement, en pensant au cas d'une entreprise ; le
+   casier personnel est gardé (§ 3).
+2. **Message** : type 70, sans changement de version du protocole (§ 2).
+3. **Clients** : tous dès le premier lot, puisque c'est le noyau qui efface (§ 5).
+4. **Confirmation** : elle mentionne l'effacement à la prochaine connexion et ses limites (§ 6).
+
 ## Points ouverts
 
-1. **Périmètre** : tout le coffre révoqué (recommandé : l'appareil est présumé compromis, et
-   son casier personnel est lisible par le voleur comme le reste), ou seulement les casiers
-   partagés.
-2. **Numéro du message** et relèvement de la version du protocole (`sync-protocol.md` § 11).
-3. **Poste et ligne de commande** : même règle dès le premier lot, ou Android seul d'abord.
-4. **Texte de la confirmation de « Révoquer »** : mentionner l'effacement à la prochaine
-   connexion, et son caractère non garanti.
+1. **Retrait d'un membre d'un casier** (départ d'un employé) : ses appareils gardent aussi leur
+   copie du casier retiré. Le même principe s'appliquerait (effacer le casier sur preuve
+   vérifiée, ici l'opération `Revoke` signée par un propriétaire), à décider dans un ADR
+   séparé.
 
-## Vocabulaire proposé
+## Vocabulaire
 
 - « Effacement à la révocation » (*revocation erase*) : ce mécanisme.
 - « Avis de révocation » (`DeviceRevokedNotice`) : le message du § 2.
