@@ -1,6 +1,7 @@
 //! Hardware unlock factors (ADR 0075): Windows Hello, Touch ID (Secure Enclave), FIDO2
 //! `hmac-secret` with WebAuthn PRF semantics; on Android, a StrongBox HMAC key usable for a few
-//! seconds after a fingerprint (ADR 0080).
+//! seconds after a fingerprint (ADR 0080); on iOS, a keychain item behind Face ID or Touch ID
+//! (ADR 0090).
 //!
 //! A factor asks the system for a user gesture and releases **material**: a deterministic
 //! function of a key that never leaves the hardware and of public data kept in the vault's
@@ -29,6 +30,9 @@ mod secure_enclave;
 #[cfg(target_os = "android")]
 mod android_keystore;
 
+#[cfg(target_os = "ios")]
+mod ios_keychain;
+
 #[cfg(all(feature = "fido2-hid", any(target_os = "linux", target_os = "macos")))]
 mod fido2_hid;
 
@@ -48,15 +52,18 @@ pub enum FactorKind {
     WindowsHello = 5,
     /// Android Keystore: StrongBox HMAC after a fingerprint (`kind` 7, ADR 0080).
     AndroidKeystore = 7,
+    /// iOS keychain: an item behind Face ID or Touch ID (`kind` 9, ADR 0090).
+    IosKeychain = 9,
 }
 
 impl FactorKind {
     /// Every kind, in method-number order.
-    pub const ALL: [FactorKind; 4] = [
+    pub const ALL: [FactorKind; 5] = [
         FactorKind::SecureEnclave,
         FactorKind::Fido2,
         FactorKind::WindowsHello,
         FactorKind::AndroidKeystore,
+        FactorKind::IosKeychain,
     ];
 
     /// The unlock method `kind`.
@@ -79,6 +86,7 @@ impl FactorKind {
             FactorKind::Fido2 => "fido",
             FactorKind::WindowsHello => "hello",
             FactorKind::AndroidKeystore => "android",
+            FactorKind::IosKeychain => "ios",
         }
     }
 }
@@ -115,6 +123,11 @@ pub enum KeyRef {
         /// The challenge whose HMAC is the material.
         challenge: [u8; 32],
     },
+    /// An item of the iOS keychain, behind Face ID or Touch ID.
+    IosKeychain {
+        /// Its account name.
+        account: String,
+    },
 }
 
 impl KeyRef {
@@ -126,6 +139,7 @@ impl KeyRef {
             KeyRef::SecureEnclave { .. } => FactorKind::SecureEnclave,
             KeyRef::Fido2 { .. } => FactorKind::Fido2,
             KeyRef::AndroidKeystore { .. } => FactorKind::AndroidKeystore,
+            KeyRef::IosKeychain { .. } => FactorKind::IosKeychain,
         }
     }
 }
@@ -315,11 +329,18 @@ pub fn system_factors() -> Vec<Arc<dyn UnlockFactor>> {
     factors.push(Arc::new(fido2_hid::HidFido2));
     #[cfg(target_os = "android")]
     factors.push(Arc::new(android_keystore::AndroidKeystore));
+    #[cfg(target_os = "ios")]
+    factors.push(Arc::new(ios_keychain::IosKeychain));
     factors
 }
 
 /// Lowercase hexadecimal, for key names.
-#[cfg(any(windows, target_os = "android", feature = "test-software"))]
+#[cfg(any(
+    windows,
+    target_os = "android",
+    target_os = "ios",
+    feature = "test-software"
+))]
 fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
     bytes.iter().fold(String::new(), |mut s, b| {
@@ -347,6 +368,12 @@ fn android_bound_alias(vault_id: &[u8; 16]) -> String {
     format!("hirzla-bound-{}", hex(vault_id))
 }
 
+/// Account name of the iOS keychain item of a vault (`docs/format.md` § 4.2.1).
+#[cfg(any(target_os = "ios", feature = "test-software"))]
+fn ios_keychain_account(vault_id: &[u8; 16]) -> String {
+    format!("hirzla-{}", hex(vault_id))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -357,12 +384,14 @@ mod tests {
         assert_eq!(FactorKind::Fido2.number(), 4);
         assert_eq!(FactorKind::WindowsHello.number(), 5);
         assert_eq!(FactorKind::AndroidKeystore.number(), 7);
+        assert_eq!(FactorKind::IosKeychain.number(), 9);
         for k in FactorKind::ALL {
             assert_eq!(FactorKind::from_number(k.number()), Some(k));
         }
         assert_eq!(FactorKind::from_number(1), None);
         assert_eq!(FactorKind::from_number(2), None);
         assert_eq!(FactorKind::from_number(6), None);
+        assert_eq!(FactorKind::from_number(8), None);
     }
 
     #[test]

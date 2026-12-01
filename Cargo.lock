@@ -2071,6 +2071,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "hirzla-ios"
+version = "2.0.0"
+dependencies = [
+ "hirzla-core",
+ "hirzla-crypto",
+ "hirzla-vault",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zeroize",
+]
+
+[[package]]
 name = "hirzla-keystore"
 version = "2.0.0"
 dependencies = [

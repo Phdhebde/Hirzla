@@ -6,6 +6,10 @@
 //! - `apps/mobile/core`: the exported JNI entry point of the core;
 //! - `apps/mobile/src-tauri`: the module holding `#[tauri::mobile_entry_point]`, whose
 //!   expansion is the JNI glue of Tauri, wry and tao.
+//!
+//! A third one, for iOS (ADR 0090, decision 2): `apps/ios/core` denies it at its root and
+//! allows it on the module `ffi` only, which exports the two C functions of `hirzla.h`; every
+//! `unsafe` block there follows a `// SAFETY:` comment.
 
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic)]
@@ -30,6 +34,13 @@ const JNI_ENTRIES: [(&str, &[&str]); 2] = [
         &["mod entry {", "#[tauri::mobile_entry_point]", "fn main() {"],
     ),
 ];
+
+/// The iOS exception (ADR 0090): package, its module allowed `unsafe`, the functions it exports.
+const IOS_FFI: (&str, &str, [&str; 2]) = (
+    "apps/ios/core",
+    "src/ffi.rs",
+    ["hirzla_call", "hirzla_buffer_free"],
+);
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -90,7 +101,7 @@ fn every_crate_root_but_the_keystore_forbids_unsafe_code() {
     assert!(members.len() >= 9, "members not found: {members:?}");
     let mut missing = Vec::new();
     for m in &members {
-        if m == EXEMPT || JNI_ENTRIES.iter().any(|(e, _)| m == e) {
+        if m == EXEMPT || m == IOS_FFI.0 || JNI_ENTRIES.iter().any(|(e, _)| m == e) {
             continue;
         }
         let roots = crate_roots(&root.join(m));
@@ -199,4 +210,103 @@ fn the_interface_entry_module_holds_only_the_entry_point() {
         "no nested module in `entry`"
     );
     assert!(!body.contains("unsafe"), "no `unsafe` written in `entry`");
+}
+
+/// The comment lines just above line `i`.
+fn comment_above<'a, 'b>(lines: &'b [&'a str], i: usize) -> impl Iterator<Item = &'a str> + 'b {
+    lines[..i]
+        .iter()
+        .rev()
+        .copied()
+        .take_while(|p| p.starts_with("//"))
+}
+
+#[test]
+fn the_ios_bridge_allows_unsafe_in_its_ffi_module_only() {
+    let (package, module, exports) = IOS_FFI;
+    let root = workspace_root();
+    assert!(
+        members(&root).iter().any(|m| m == package),
+        "{package} not a member"
+    );
+    let dir = root.join(package);
+    assert_eq!(crate_roots(&dir), vec![dir.join("src/lib.rs")], "{package}");
+    let ffi = dir.join(module);
+    for file in sources(&dir.join("src")) {
+        let text = fs::read_to_string(&file).unwrap().replace("\r\n", "\n");
+        let lines: Vec<&str> = text.lines().map(str::trim).collect();
+        let is_root = file == dir.join("src/lib.rs");
+        if is_root {
+            assert!(
+                lines.contains(&"#![deny(unsafe_code)]"),
+                "{package} must deny `unsafe_code` at its root"
+            );
+        }
+        let mut allows = 0;
+        let mut exported = Vec::new();
+        for (i, l) in lines.iter().enumerate() {
+            let code = l.split("//").next().unwrap_or("");
+            if code.contains("allow(unsafe_code)") {
+                allows += 1;
+                assert!(
+                    is_root,
+                    "`unsafe_code` allowed outside the root of {package}"
+                );
+                assert_eq!(*l, "#[allow(unsafe_code)]", "only an item-level allow");
+                assert_eq!(
+                    lines.get(i + 1).copied(),
+                    Some("mod ffi;"),
+                    "the allow covers `ffi` only"
+                );
+                assert!(
+                    comment_above(&lines, i).any(|p| p.starts_with("// SAFETY:")),
+                    "the allow in {package} must follow a `// SAFETY:` comment"
+                );
+            }
+            let writes_unsafe = code.contains("unsafe {")
+                || code.contains("unsafe fn")
+                || code.contains("unsafe impl")
+                || code.contains("unsafe(");
+            if file != ffi {
+                assert!(
+                    !writes_unsafe,
+                    "`unsafe` outside `ffi` in {}: {l}",
+                    file.display()
+                );
+                assert!(!code.contains("no_mangle"), "export outside `ffi`: {l}");
+                continue;
+            }
+            if writes_unsafe {
+                assert!(
+                    code.contains("unsafe {"),
+                    "only `unsafe` blocks in `ffi`: {l}"
+                );
+                // Each block follows its own comment, on the lines just above.
+                assert!(
+                    comment_above(&lines, i).any(|p| p.starts_with("// SAFETY:")),
+                    "`unsafe` block without its `// SAFETY:` comment in `ffi`: {l}"
+                );
+            }
+            if code.contains("#[no_mangle]") {
+                let next = lines.get(i + 1).copied().unwrap_or("");
+                let name = next
+                    .strip_prefix("pub extern \"C\" fn ")
+                    .and_then(|r| r.split('(').next())
+                    .unwrap_or_else(|| panic!("an export must be `pub extern \"C\" fn`: {next}"));
+                exported.push(name.to_owned());
+            }
+        }
+        if is_root {
+            assert_eq!(
+                allows, 1,
+                "exactly one `#[allow(unsafe_code)]` in {package}"
+            );
+        }
+        if file == ffi {
+            assert_eq!(
+                exported, exports,
+                "the exports of `ffi` are those of hirzla.h"
+            );
+        }
+    }
 }

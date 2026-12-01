@@ -14,8 +14,8 @@ use hirzla_crypto::util::{constant_time_eq, random_array, sha384};
 use zeroize::Zeroizing;
 
 use super::{
-    android_bound_alias, android_key_alias, hello_key_name, FactorError, FactorKind, Gesture,
-    KeyRef, Material, UnlockFactor,
+    android_bound_alias, android_key_alias, hello_key_name, ios_keychain_account, FactorError,
+    FactorKind, Gesture, KeyRef, Material, UnlockFactor,
 };
 
 /// PIN tries before the fake security key blocks.
@@ -143,6 +143,7 @@ fn split(key: &KeyRef) -> (Vec<u8>, Vec<u8>) {
         KeyRef::AndroidKeystore { alias, challenge } => {
             (alias.as_bytes().to_vec(), challenge.to_vec())
         }
+        KeyRef::IosKeychain { account } => (account.as_bytes().to_vec(), Vec::new()),
     }
 }
 
@@ -193,6 +194,9 @@ impl UnlockFactor for SoftwareFactor {
             FactorKind::AndroidKeystore => KeyRef::AndroidKeystore {
                 alias: android_key_alias(&gesture.vault_id),
                 challenge: random()?,
+            },
+            FactorKind::IosKeychain => KeyRef::IosKeychain {
+                account: ios_keychain_account(&gesture.vault_id),
             },
         };
         let (identity, input) = split(&key);

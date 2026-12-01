@@ -78,6 +78,9 @@ fn key_ref(key: &HardwareKey) -> KeyRef {
             alias: alias.clone(),
             challenge: *challenge,
         },
+        HardwareKey::IosKeychain { account } => KeyRef::IosKeychain {
+            account: account.clone(),
+        },
     }
 }
 
@@ -105,6 +108,9 @@ fn hardware_key(key: &KeyRef) -> HardwareKey {
         KeyRef::AndroidKeystore { alias, challenge } => HardwareKey::AndroidKeystore {
             alias: alias.clone(),
             challenge: *challenge,
+        },
+        KeyRef::IosKeychain { account } => HardwareKey::IosKeychain {
+            account: account.clone(),
         },
     }
 }

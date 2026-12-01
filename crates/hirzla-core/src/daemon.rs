@@ -18,7 +18,7 @@ use hirzla_vault::model::Id16;
 
 use crate::agent::proto::{is_agent_request, AgentCode, AgentReply, AgentRequest};
 use crate::agent::service::{AgentConfig, AgentService};
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "ios"))]
 use crate::auth::authorize_same_app;
 use crate::auth::{authorize_client_profile, AllowList, ClientProfile};
 use crate::codesign::{self, ClientSignatures, SignatureMode};
@@ -63,8 +63,10 @@ pub enum ClientPolicy {
     /// The executables of the allow lists, signed as the build requires (ADR 0015, 0042).
     Executables,
     /// Android (ADR 0080 § 2): the processes of this application's UID, whatever their
-    /// executable. Only on Android: anywhere else it would admit every program of the user.
-    #[cfg(target_os = "android")]
+    /// executable. iOS (ADR 0090 § 2): the application's own process, the only one that can
+    /// reach a socket in its sandboxed container. Only there: anywhere else it would admit
+    /// every program of the user.
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     SameApp,
 }
 
@@ -418,6 +420,60 @@ pub fn run_android(
     run(&options, hardening, &log)
 }
 
+/// Entry point of the core on iOS (ADR 0090 § 2), called on a thread of the application's
+/// process with its private directory (`Library/Application Support`, excluded from backups
+/// by the application). One vault, in slot 0 ([`crate::slots`]): the vault file, the endpoint
+/// and the log are derived from it. The core admits the processes of the application's
+/// sandbox. Returns only if the core cannot start.
+///
+/// Unlike Android, a delivery build starts: iOS refuses to run code that is not signed for this
+/// application, and the client is the core's own process (ADR 0090 § 2).
+///
+/// # Errors
+/// A message in French.
+#[cfg(target_os = "ios")]
+pub fn run_ios(files_dir: &std::path::Path) -> Result<(), String> {
+    use crate::slots::{SlotLayout, SlotStart};
+
+    let hardening = platform::harden_process_without_memory_lock();
+    let layout = SlotLayout::resolve(files_dir)
+        .map_err(|_| "répertoire de l'application illisible.".to_owned())?;
+    let no_slot = || "emplacement de noyau invalide.".to_owned();
+    let options = Options {
+        clients: ClientPolicy::SameApp,
+        endpoint: layout
+            .endpoint(0, &SlotStart::First)
+            .map_err(|_| "point de connexion invalide.".to_owned())?,
+        vault: layout.vault(0).ok_or_else(no_slot)?,
+        vault_id: None,
+        provisional: false,
+        log: Some(layout.log(0).ok_or_else(no_slot)?),
+        allow: None,
+        allow_browser: None,
+        auto_lock: None,
+        hornn: None,
+        client_signatures: SignatureMode::Off,
+        publisher_key: None,
+        client_manifest: None,
+    };
+    // The listener refuses a directory open to others, and the umask of an iOS application
+    // is 022: create it 0700 here, before the log needs it.
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        let dir = layout.core_dir();
+        if !dir.is_dir() {
+            std::fs::DirBuilder::new()
+                .mode(0o700)
+                .create(&dir)
+                .map_err(|_| "répertoire du noyau illisible.".to_owned())?;
+        }
+    }
+    let log = open_log(options.log.as_ref())
+        .map(|l| Arc::new(Log::new(l)))
+        .map_err(|_| "impossible d'ouvrir le journal.".to_owned())?;
+    run(&options, hardening, &log)
+}
+
 /// How the listening loop admits a client: the allow lists and the signatures, or the
 /// application's UID on Android.
 enum Gate {
@@ -426,7 +482,7 @@ enum Gate {
         browser: AllowList,
         signatures: ClientSignatures,
     },
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     SameApp,
 }
 
@@ -443,7 +499,7 @@ impl Gate {
                 signatures.check(peer)?;
                 Ok(profile)
             }
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_os = "ios"))]
             Gate::SameApp => authorize_same_app(peer),
         }
     }
@@ -451,7 +507,7 @@ impl Gate {
     fn signatures_required(&self) -> bool {
         match self {
             Gate::Executables { signatures, .. } => signatures.mode() == SignatureMode::Required,
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_os = "ios"))]
             Gate::SameApp => false,
         }
     }
@@ -502,7 +558,7 @@ pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Res
             },
             signatures: client_signatures(options, &me()?)?,
         },
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         ClientPolicy::SameApp => Gate::SameApp,
     };
     let agent = match &options.hornn {

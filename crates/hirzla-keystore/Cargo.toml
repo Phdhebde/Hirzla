@@ -63,6 +63,12 @@ thiserror = "2.0"
 jni = { version = "0.21.1", default-features = false }
 subtle = "2.6.1"
 
+# ADR 0090 § 4: the iOS keychain (an item behind Face ID or Touch ID), through the safe
+# interface of the crate already used on macOS; `subtle` for the read-back check.
+[target.'cfg(target_os = "ios")'.dependencies]
+security-framework = "3.7.0"
+subtle = "2.6.1"
+
 # ADR 0014. Secure Enclave, only ever combined with the master password (decision 1).
 # OSX_10_15: the data protection keychain, the only one that holds enclave keys.
 # security-framework-sys: `SecKeyCreateWithData`, which has no safe wrapper.

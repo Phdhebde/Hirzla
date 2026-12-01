@@ -748,6 +748,39 @@ fn android_keystore_needs_no_acknowledgement_and_opens() {
         .contains("event=unlock_method op=enroll_method kind=android result=ok"));
 }
 
+/// ADR 0090 § 4: the iOS keychain (kind 9) is a symmetric oracle, not classical only. It is
+/// enrolled without the acknowledgement, replaced in place, opens the vault, and its blob holds
+/// the account name only.
+#[test]
+fn ios_keychain_needs_no_acknowledgement_and_opens() {
+    let mut f = fixture();
+    let ios = Arc::new(SoftwareFactor::new(FactorKind::IosKeychain));
+    let factors: Vec<Arc<dyn UnlockFactor>> = vec![f.fido.clone(), ios.clone()];
+    f.core.set_unlock_factors(factors);
+    assert!(!super::proto::is_classical_kind(9));
+    assert_eq!(
+        f.core.handle_methods(enrol_unacknowledged(9)).unwrap(),
+        MethodReply::Enrolled { rank: 1 }
+    );
+    // Re-enrolling (new biometrics) keeps its rank.
+    assert_eq!(
+        f.core.handle_methods(enrol_unacknowledged(9)).unwrap(),
+        MethodReply::Enrolled { rank: 1 }
+    );
+    assert_eq!(ios.gestures(), 2);
+    lock(&mut f.core);
+    f.core.handle_methods(unlock(1, None)).unwrap();
+    assert!(f
+        .sink
+        .text()
+        .contains("event=unlock_method op=enroll_method kind=ios result=ok"));
+    // The method is removed without the gesture.
+    f.core
+        .handle_methods(MethodRequest::RemoveMethod { rank: 1 })
+        .unwrap();
+    assert_eq!(ios.gestures(), 3);
+}
+
 // -----------------------------------------------------------------------------------------
 // Device-bound mode (ADR 0087)
 // -----------------------------------------------------------------------------------------

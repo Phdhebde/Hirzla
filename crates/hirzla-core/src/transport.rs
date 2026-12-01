@@ -9,8 +9,10 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::time::Duration;
 
+#[cfg(all(unix, not(target_os = "ios")))]
+use std::os::unix::net::UnixListener;
 #[cfg(unix)]
-use std::os::unix::net::{UnixListener, UnixStream};
+use std::os::unix::net::UnixStream;
 
 use hirzla_keystore::platform;
 use hirzla_vault::model::Id16;
@@ -342,8 +344,12 @@ impl Write for Connection {
 
 /// The listening end, owned by the core.
 pub struct Listener {
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "ios")))]
     inner: UnixListener,
+    /// iOS (ADR 0090 § 2): the core runs in the application's process; its clients hand it
+    /// one end of a socket pair instead of connecting to a file.
+    #[cfg(target_os = "ios")]
+    inner: std::sync::mpsc::Receiver<UnixStream>,
     #[cfg(unix)]
     path: PathBuf,
     #[cfg(windows)]
@@ -369,7 +375,7 @@ impl Listener {
     pub fn bind(endpoint: &Endpoint) -> Result<Listener, TransportError> {
         #[cfg(unix)]
         {
-            use std::os::unix::fs::{FileTypeExt, PermissionsExt};
+            use std::os::unix::fs::FileTypeExt;
             let path = endpoint.path.clone();
             let dir = path.parent().ok_or(TransportError::Unsafe)?;
             ensure_private_dir(dir)?;
@@ -386,9 +392,18 @@ impl Listener {
                 Err(e) if e.kind() == io::ErrorKind::NotFound => {}
                 Err(e) => return Err(e.into()),
             }
-            let inner = UnixListener::bind(&path)?;
-            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
-            Ok(Listener { inner, path })
+            #[cfg(not(target_os = "ios"))]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let inner = UnixListener::bind(&path)?;
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
+                Ok(Listener { inner, path })
+            }
+            #[cfg(target_os = "ios")]
+            {
+                let inner = in_process::register(&path)?;
+                Ok(Listener { inner, path })
+            }
         }
         #[cfg(windows)]
         {
@@ -414,9 +429,18 @@ impl Listener {
     /// # Errors
     /// A system error.
     pub fn accept(&mut self) -> io::Result<(Connection, PeerIdentity)> {
-        #[cfg(unix)]
+        #[cfg(all(unix, not(target_os = "ios")))]
         {
             let (stream, _) = self.inner.accept()?;
+            let peer = peer_of(&stream);
+            Ok((Connection { stream }, peer))
+        }
+        #[cfg(target_os = "ios")]
+        {
+            let stream = self
+                .inner
+                .recv()
+                .map_err(|_| io::Error::from(io::ErrorKind::BrokenPipe))?;
             let peer = peer_of(&stream);
             Ok((Connection { stream }, peer))
         }
@@ -443,7 +467,59 @@ impl Listener {
 #[cfg(unix)]
 impl Drop for Listener {
     fn drop(&mut self) {
+        #[cfg(not(target_os = "ios"))]
         let _ = std::fs::remove_file(&self.path);
+        #[cfg(target_os = "ios")]
+        in_process::unregister(&self.path);
+    }
+}
+
+/// iOS (ADR 0090 § 2): the endpoints of the cores of this process. A socket path is limited to
+/// 104 bytes on Apple systems, and the container of an iOS application is longer than that;
+/// the core and its client share the process anyway. So an endpoint is a name in this table,
+/// and a connection is a socket pair whose server end is handed to the core: no file, and no
+/// other process can reach it. The peer is still read from the kernel (`getpeereid`).
+#[cfg(target_os = "ios")]
+mod in_process {
+    use std::collections::HashMap;
+    use std::os::unix::net::UnixStream;
+    use std::path::{Path, PathBuf};
+    use std::sync::mpsc::{channel, Receiver, Sender};
+    use std::sync::{Mutex, PoisonError};
+
+    use super::TransportError;
+
+    static ENDPOINTS: Mutex<Option<HashMap<PathBuf, Sender<UnixStream>>>> = Mutex::new(None);
+
+    fn with<T>(f: impl FnOnce(&mut HashMap<PathBuf, Sender<UnixStream>>) -> T) -> T {
+        let mut guard = ENDPOINTS.lock().unwrap_or_else(PoisonError::into_inner);
+        f(guard.get_or_insert_with(HashMap::new))
+    }
+
+    /// Listens on `path`; refused while another core of this process listens there.
+    pub(super) fn register(path: &Path) -> Result<Receiver<UnixStream>, TransportError> {
+        with(|table| {
+            if table.contains_key(path) {
+                return Err(TransportError::InUse);
+            }
+            let (tx, rx) = channel();
+            table.insert(path.to_owned(), tx);
+            Ok(rx)
+        })
+    }
+
+    pub(super) fn unregister(path: &Path) {
+        with(|table| table.remove(path));
+    }
+
+    /// A new connection to the core listening on `path`.
+    pub(super) fn connect(path: &Path) -> Result<UnixStream, TransportError> {
+        with(|table| {
+            let tx = table.get(path).ok_or(TransportError::NotRunning)?;
+            let (client, server) = UnixStream::pair()?;
+            tx.send(server).map_err(|_| TransportError::NotRunning)?;
+            Ok(client)
+        })
     }
 }
 
@@ -464,6 +540,9 @@ pub fn connect(endpoint: &Endpoint) -> Result<(Connection, PeerIdentity), Transp
     {
         let dir = endpoint.path.parent().ok_or(TransportError::Unsafe)?;
         check_private_dir(dir)?;
+        #[cfg(target_os = "ios")]
+        let stream = in_process::connect(&endpoint.path)?;
+        #[cfg(not(target_os = "ios"))]
         let stream = match UnixStream::connect(&endpoint.path) {
             Ok(s) => s,
             Err(e)
