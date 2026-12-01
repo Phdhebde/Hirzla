@@ -185,9 +185,10 @@ fn server_message(code: ServerCode) -> String {
         ServerCode::FingerprintMismatch => "Le serveur ne présente pas la clé annoncée par le \
             lien. N'allez pas plus loin et prévenez l'administrateur."
             .into(),
-        ServerCode::ServerUnreachable => {
-            "Serveur injoignable : vérifiez le réseau du téléphone.".into()
-        }
+        ServerCode::ServerUnreachable => "Serveur injoignable : le téléphone n'atteint pas le \
+            serveur de votre compte. Vérifiez le réseau, et le VPN de votre organisation s'il en \
+            faut un. Vos secrets restent lisibles sur ce téléphone."
+            .into(),
         ServerCode::ServerRefused(4) => "Ce serveur ne permet pas encore l'enrôlement d'un \
             appareil : il doit être mis à jour."
             .into(),

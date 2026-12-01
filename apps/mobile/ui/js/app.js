@@ -42,13 +42,19 @@ function erreur(form, e) {
 let annonceMinuteur;
 /** A short confirmation at the bottom of the screen; it slides in and leaves on its own.
  * @param {string} texte */
-function annoncer(texte) {
+function annoncer(texte, duree = 3200) {
   const a = $("annonce");
   a.textContent = texte;
   a.classList.add("visible");
   clearTimeout(annonceMinuteur);
-  annonceMinuteur = setTimeout(() => a.classList.remove("visible"), 3200);
+  annonceMinuteur = setTimeout(() => a.classList.remove("visible"), duree);
 }
+
+/** A refusal: longer on screen than a confirmation, it has more to say. @param {unknown} e */
+const signaler = (e) => annoncer(message(e), 6000);
+
+/** @param {unknown} e */
+const injoignable = (e) => !!e && typeof e === "object" && "code" in e && e.code === "server_unreachable";
 
 const SVG = "http://www.w3.org/2000/svg";
 /** An icon of the sprite of index.html. @param {string} nom @param {string} [classe] */
@@ -181,10 +187,13 @@ async function synchroniser(dire) {
   b.setAttribute("aria-busy", "true");
   try {
     const n = await invoke("server_sync");
+    $("liste-hors-ligne").hidden = true;
     if (dire) annoncer(`${n} casier(s) partagé(s) synchronisé(s).`);
     if (!$("ecran-liste").hidden) await chargerListe();
   } catch (e) {
-    annoncer(message(e));
+    // Unreachable: the bar says so until a synchronisation succeeds, a tap tries again.
+    $("liste-hors-ligne").hidden = !injoignable(e);
+    signaler(e);
   } finally {
     b.disabled = false;
     b.classList.remove("en-cours");
@@ -193,6 +202,7 @@ async function synchroniser(dire) {
 }
 
 $("liste-synchroniser").addEventListener("click", () => void synchroniser(true));
+$("liste-hors-ligne").addEventListener("click", () => void synchroniser(true));
 
 // ---- Autofill (ADR 0080 § 6) -------------------------------------------------------------
 
@@ -525,6 +535,7 @@ async function choisirCoffre(c) {
   casiers = [];
   courant = null;
   synchronise = false;
+  $("liste-hors-ligne").hidden = true;
   await demarrer();
 }
 
@@ -635,6 +646,7 @@ $("liste-verrouiller").addEventListener("click", async () => {
   }
   input("liste-recherche").value = "";
   synchronise = false;
+  $("liste-hors-ligne").hidden = true;
   await demarrer();
 });
 

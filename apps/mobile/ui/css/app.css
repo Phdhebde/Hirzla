@@ -391,3 +391,10 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 }
 /* The focus given back after the sheet closes is not a typing focus: no outline for the finger. */
 .choix-bouton:focus:not(:focus-visible) { border-color: transparent; background: var(--hz-surface-2); }
+
+/* The server could not be reached: alert colours and the triangle, a tap tries again. */
+.puce-alerte { background: var(--hz-alerte-fond); color: var(--hz-alerte); gap: 6px; white-space: nowrap; flex: none; }
+.puce-alerte:active:not(:disabled) { background: var(--hz-alerte-fond); }
+.puce-alerte .forme-triangle { width: 10px; height: 9px; }
+/* The chip says more than "Open", which goes without saying on the list: it takes its place. */
+.barre:has(#liste-hors-ligne:not([hidden])) .etat { display: none; }
