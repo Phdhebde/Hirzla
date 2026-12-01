@@ -27,6 +27,22 @@ xcodebuild test -project Hirzla.xcodeproj -scheme Hirzla \
 Le pont Rust se teste aussi sur le Mac, contre un vrai `hirzla-core` :
 `cargo test -p hirzla-ios`.
 
+### Tests de bout en bout (e2e)
+
+`e2e/` pilote l'application sur un simulateur avec [e2e](https://e2e.com) (Apache-2.0),
+en tests **scriptés seulement** : aucun modèle n'est configuré, rien ne sort du poste
+(règle 7). Chaque lancement prend un coffre neuf (`-hirzla-ui-test`, build de débogage), sur
+le simulateur dédié « Hirzla e2e » : jamais celui qu'on utilise à la main.
+
+```sh
+cd apps/ios/e2e
+npm install
+npm run simulator    # crée « Hirzla e2e » (iPhone 17) s'il n'existe pas
+npm run build:app    # noyau, projet Xcode, Hirzla.app de débogage sous build/e2e
+npx e2e doctor
+npm run test:e2e     # traces et captures sous e2e/.e2e/results
+```
+
 Les simulateurs sont allégés par `simslim` (`simslim watch` sur le poste de développement,
 `simslim on` en CI). Si un test a besoin d'un service coupé : `simslim enable <udid> <catégorie>`.
 
