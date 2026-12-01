@@ -493,6 +493,39 @@ impl Vaults {
         Ok(out)
     }
 
+    /// The vault `id` was erased by its core (ADR 0091): it leaves the registry, the default
+    /// vault going to the first remaining one if it was the default, and the links follow.
+    /// Outside the registry, nothing to do.
+    ///
+    /// # Errors
+    /// [`DesktopError::Registry`] when the registry cannot be read or written.
+    pub fn forget_erased(&self, id: &Id16) -> Result<(), DesktopError> {
+        let mut inner = guard(&self.inner);
+        if let Some(routing) = &inner.routing {
+            let mut registry = routing
+                .router
+                .registry()
+                .map_err(|_| DesktopError::Registry)?;
+            registry
+                .forget_erased(id)
+                .map_err(|_| DesktopError::Registry)?;
+            routing
+                .router
+                .save(&registry)
+                .map_err(|_| DesktopError::Registry)?;
+        }
+        // The default vault becomes the active one.
+        inner.active = usize::MAX;
+        self.sync(&mut inner);
+        Ok(())
+    }
+
+    /// The vaults as last seen, without asking any core: for the tests.
+    #[cfg(test)]
+    fn list_without_status(&self) -> Vec<VaultDto> {
+        self.links(false).into_iter().map(|h| h.vault).collect()
+    }
+
     /// Locks every vault. Errors are ignored: each core locks by itself after its delay.
     pub fn lock_all(&self) {
         for Handle { link, .. } in self.links(false) {
@@ -669,5 +702,39 @@ mod tests {
         vaults.sync(&mut inner);
         assert!(inner.slots.is_empty());
         assert_eq!(inner.failure, Some(DesktopError::Registry));
+    }
+
+    /// An erased vault leaves the registry and its link goes; the first remaining vault
+    /// becomes the default and the active one (ADR 0091). Nothing is connected here.
+    #[test]
+    fn an_erased_vault_leaves_the_registry_and_the_default_follows() {
+        let dir = private_dir();
+        let router = VaultRouter::new(dir.path().join("coffres"), None);
+        let mut registry = hirzla_core::registry::VaultRegistry::new();
+        registry
+            .add([1; 16], &dir.path().join("a.hirzla"), "perso")
+            .unwrap();
+        registry
+            .add([2; 16], &dir.path().join("b.hirzla"), "client")
+            .unwrap();
+        router.save(&registry).unwrap();
+        let vaults = Vaults::routed(router, PathBuf::from("hirzla-core"), false, false);
+        {
+            let mut inner = guard(&vaults.inner);
+            vaults.sync(&mut inner);
+            inner.joined = true;
+            assert_eq!(inner.slots.len(), 2);
+        }
+        // The default vault is erased while the other one is shown.
+        vaults.select(&registry::id_hex(&[2; 16])).unwrap();
+        vaults.forget_erased(&[1; 16]).unwrap();
+        let list = vaults.list_without_status();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].alias(), "client");
+        assert!(list[0].is_active());
+        assert!(list[0].default);
+        let saved =
+            hirzla_core::registry::VaultRegistry::load(&dir.path().join("coffres")).unwrap();
+        assert_eq!(saved.default_id(), Some([2; 16]));
     }
 }

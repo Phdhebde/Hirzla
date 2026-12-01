@@ -42,7 +42,7 @@ use zeroize::Zeroizing;
 use args::{Args, Command};
 
 /// How long to wait for a core just started.
-const START_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const START_TIMEOUT: Duration = Duration::from_secs(10);
 /// Clipboard delay when the core gives none.
 const DEFAULT_CLEAR_S: u64 = 30;
 

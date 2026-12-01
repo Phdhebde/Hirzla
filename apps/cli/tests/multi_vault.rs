@@ -464,6 +464,11 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
         format!("{SECRET_A}\n")
     );
 
+    // Erasing a vault asks for a terminal (ADR 0091): without one, nothing is erased.
+    let err = fails(&s.run(&["coffres", "supprimer", "client"], Some(MASTER_B)));
+    assert!(err.contains("rien n'a été supprimé"), "{err}");
+    assert!(b.is_file());
+
     // Removing a vault stops its core and keeps its file.
     let removed = ok(&s.run(&["coffres", "retirer", "client"], None));
     assert!(removed.contains("retiré de la liste"), "{removed}");

@@ -56,6 +56,7 @@
     "allow-enroll-unlock-method",
     "allow-unlock-with-method",
     "allow-remove-unlock-method",
+    "allow-erase-vault",
     "allow-get-classical-unlock",
     "allow-set-classical-unlock",
     "allow-choose-kdbx-file",

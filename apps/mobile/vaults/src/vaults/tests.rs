@@ -468,3 +468,52 @@ fn a_registry_entry_outside_the_slots_refuses_the_registry() {
     // Nothing was started for it.
     assert_eq!(station.asked().len(), asked);
 }
+
+/// Erasing a vault (ADR 0091, § 26): refused while it is locked; once opened again, its file
+/// goes, its core stops, it leaves the registry and the default vault becomes the active
+/// one. The last vault erased leaves an empty phone.
+#[test]
+fn an_erased_vault_leaves_the_phone() {
+    let station = Station::new();
+    let layout = station.layout();
+    let mut vaults = Vaults::default();
+    vaults.create(&station, None, &z(MASTER_A), KDF).unwrap();
+    add_login(&mut vaults, &station, "Banque personnelle");
+    vaults
+        .create(&station, Some("Client X"), &z(MASTER_B), KDF)
+        .unwrap();
+    let file_b = layout.vault(1).unwrap();
+    assert!(file_b.is_file());
+
+    // The active vault is « Client X », locked: no proof, no erasure.
+    assert!(matches!(
+        vaults.erase(&station),
+        Err(MobileError::Refused(e)) if e.code == hirzla_core::proto::ErrorCode::Locked
+    ));
+    assert!(file_b.is_file());
+
+    // Opened again: erased.
+    unlock(&mut vaults, &station, MASTER_B);
+    vaults.erase(&station).unwrap();
+    assert!(!file_b.exists());
+    let list = vaults.list(&station).unwrap();
+    assert_eq!(list.len(), 1);
+    let principal = row(&list, registry::ADOPTED_ALIAS);
+    assert!(principal.active && principal.default);
+    // Its core stopped by itself.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while station.running(1) && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert!(!station.running(1));
+    // The other vault is untouched.
+    assert_eq!(titles(&mut vaults, &station), vec!["Banque personnelle"]);
+
+    // The last vault: lock, open again, erase.
+    vaults.lock_all(&station).unwrap();
+    unlock(&mut vaults, &station, MASTER_A);
+    vaults.erase(&station).unwrap();
+    assert!(!layout.vault(0).unwrap().exists());
+    assert!(vaults.list(&station).unwrap().is_empty());
+    assert!(VaultRegistry::load(&layout.registry()).unwrap().is_empty());
+}

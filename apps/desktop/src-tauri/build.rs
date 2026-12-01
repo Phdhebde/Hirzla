@@ -54,6 +54,7 @@ const COMMANDS: &[&str] = &[
     "enroll_unlock_method",
     "unlock_with_method",
     "remove_unlock_method",
+    "erase_vault",
     "get_classical_unlock",
     "set_classical_unlock",
     "choose_kdbx_file",

@@ -326,7 +326,7 @@ impl UnlockMethod {
 
     fn from_value(v: &Value) -> Result<Self, CborError> {
         let f = Fields::new(v, &[1, 2, 3])?;
-        let kind = u8::try_from(uint_in(f.req(1)?, 1..=8)?).map_err(|_| CborError::Malformed)?;
+        let kind = u8::try_from(uint_in(f.req(1)?, 1..=9)?).map_err(|_| CborError::Malformed)?;
         let params = if kind == UNLOCK_RECOVERY {
             let p = Fields::new(f.req(2)?, &[1, 2, 3, 4])?;
             let small = |v: &Value, lo: u8| -> Result<u8, CborError> {

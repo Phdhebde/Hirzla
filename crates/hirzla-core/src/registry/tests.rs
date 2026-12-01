@@ -719,3 +719,24 @@ fn identifiers_are_written_in_lower_case_hexadecimal() {
     id[15] = 0x0f;
     assert_eq!(id_hex(&id), "ab00000000000000000000000000000f");
 }
+
+/// An erased vault leaves the registry (ADR 0091); if it was the default vault, the first
+/// remaining one by rank takes its place.
+#[test]
+fn an_erased_vault_leaves_and_hands_over_the_default() {
+    let mut registry = registry_of(3);
+    registry.set_default("coffre-1").unwrap();
+    // Not the default: the default stays.
+    registry.forget_erased(&[3; 16]).unwrap();
+    assert_eq!(registry.default_id(), Some([2; 16]));
+    // The default: the first remaining one by rank.
+    registry.forget_erased(&[2; 16]).unwrap();
+    assert_eq!(registry.default_id(), Some([1; 16]));
+    assert_eq!(registry.vaults().len(), 1);
+    // Unknown: nothing changes.
+    registry.forget_erased(&[9; 16]).unwrap();
+    assert_eq!(registry.vaults().len(), 1);
+    registry.forget_erased(&[1; 16]).unwrap();
+    assert!(registry.is_empty());
+    assert_eq!(registry.default_id(), None);
+}

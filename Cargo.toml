@@ -20,6 +20,11 @@ members = [
     "apps/mobile/core",
     # Android (ADR 0080 § 8): the interface, Tauri 2; its JNI glue is the second exception.
     "apps/mobile/src-tauri",
+    # The vaults of a phone, shared by Android and iOS (ADR 0085, 0090).
+    "apps/mobile/vaults",
+    # iOS (ADR 0090): the core on a thread of the application and its C bridge, the third
+    # exception to rule 6.
+    "apps/ios/core",
 ]
 # Fuzz targets live outside the workspace (nightly, cargo-fuzz).
 exclude = ["fuzz"]

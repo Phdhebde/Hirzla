@@ -29,6 +29,9 @@ const FAMILIES = /** @type {const} */ (["minuscules", "majuscules", "chiffres", 
 
 /** Names of the unlock methods (ADR 0075). */
 /** @type {Record<string, string>} */
+/** Seconds the first confirmation of an erasure is held back (ADR 0091). */
+const ERASE_DELAY_S = 5;
+
 const METHOD_NAMES = {
   password: "Mot de passe maître",
   hello: "Windows Hello",
@@ -386,11 +389,26 @@ export class SettingsView {
    * @param {Prefs} prefs
    * @param {(e: import("./api.js").ApiError) => boolean} onError
    * @param {() => void} onImported
+   * @param {() => void} onErased  The erasure dialog closed: the active vault may be erased or locked.
    */
-  constructor(prefs, onError, onImported) {
+  constructor(prefs, onError, onImported, onErased) {
     this.prefs = prefs;
     this.onError = onError;
     this.onImported = onImported;
+    this.onErased = onErased;
+    /** @type {number | undefined} */
+    this.eraseCountdown = undefined;
+    byId("suppression-ouvrir").addEventListener("click", () => void this.openErase());
+    byId("suppression-confirmer").addEventListener("click", () => this.askEraseProof());
+    byId("form-suppression").addEventListener("submit", (e) => {
+      e.preventDefault();
+      void this.erase(null);
+    });
+    byId("dialogue-suppression").addEventListener("close", () => {
+      this.wipeErase();
+      // The vault the confirmation may have locked is shown as such.
+      this.onErased();
+    });
     for (const r of document.querySelectorAll('input[name="theme"]')) {
       const radio = /** @type {HTMLInputElement} */ (r);
       radio.checked = radio.value === prefs.theme;
@@ -642,6 +660,109 @@ export class SettingsView {
       button.disabled = false;
       button.textContent = "Ajouter";
     }
+  }
+
+  /** Erasing the active vault (ADR 0091): the warning, a button held back 5 seconds. */
+  async openErase() {
+    this.wipeErase();
+    const dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-suppression"));
+    /** @type {import("./api.js").UnlockMethod[]} */
+    let methods = [];
+    try {
+      const [vaults, server, m] = await Promise.all([
+        api.listVaults(),
+        api.serverStatus().catch(() => null),
+        api.unlockMethods().catch(() => null),
+      ]);
+      const alias = vaults.find((v) => v.active)?.alias;
+      byId("suppression-titre").textContent = alias ? `Supprimer « ${alias} »` : "Supprimer ce coffre";
+      byId("suppression-serveur").hidden = !server?.joined;
+      const hardware = (/** @type {string} */ k) => k === "hello" || k === "touchid" || k === "fido2";
+      methods = (m?.methods ?? []).filter((x) => hardware(x.kind) && x.usable);
+    } catch (e) {
+      const err = /** @type {import("./api.js").ApiError} */ (e);
+      if (!this.onError(err)) announce(err.message, 6000);
+      return;
+    }
+    byId("suppression-methodes").replaceChildren(
+      ...methods.map((method) => {
+        const b = h("button", {
+          class: "bouton bouton-secondaire bouton-danger",
+          type: "button",
+          text: `Supprimer avec ${METHOD_NAMES[method.kind]}`,
+        });
+        b.addEventListener("click", () => void this.erase(method));
+        return b;
+      }),
+    );
+    byId("suppression-champ-pin").hidden = !methods.some((x) => x.needs_pin);
+    const confirm = /** @type {HTMLButtonElement} */ (byId("suppression-confirmer"));
+    let left = ERASE_DELAY_S;
+    confirm.disabled = true;
+    confirm.textContent = `Supprimer (${left})`;
+    this.eraseCountdown = window.setInterval(() => {
+      left -= 1;
+      if (left > 0) {
+        confirm.textContent = `Supprimer (${left})`;
+        return;
+      }
+      clearInterval(this.eraseCountdown);
+      confirm.textContent = "Supprimer";
+      confirm.disabled = false;
+    }, 1000);
+    dialog.showModal();
+  }
+
+  /** The second confirmation: the master password or a hardware method. */
+  askEraseProof() {
+    byId("suppression-confirmer").hidden = true;
+    byId("suppression-preuve").hidden = false;
+    byId("suppression-valider").hidden = false;
+    byId("suppression-mdp").focus();
+  }
+
+  /** @param {import("./api.js").UnlockMethod | null} method */
+  async erase(method) {
+    const password = /** @type {HTMLInputElement} */ (byId("suppression-mdp"));
+    const pin = /** @type {HTMLInputElement} */ (byId("suppression-pin"));
+    const error = byId("suppression-erreur");
+    if (!method && !password.value) {
+      showError(error, "Saisissez le mot de passe maître.");
+      password.focus();
+      return;
+    }
+    showError(error, null);
+    const buttons = byId("dialogue-suppression").querySelectorAll("button");
+    buttons.forEach((b) => (/** @type {HTMLButtonElement} */ (b).disabled = true));
+    try {
+      await api.eraseVault(
+        method ? null : password.value,
+        method ? method.rank : null,
+        method?.needs_pin ? pin.value : null,
+      );
+      /** @type {HTMLDialogElement} */ (byId("dialogue-suppression")).close();
+      // Closing the dialog shows the default vault, or the creation screen.
+      announce("Coffre supprimé de ce poste.");
+    } catch (e) {
+      const err = /** @type {import("./api.js").ApiError} */ (e);
+      // The vault was locked by the second confirmation: the refusal is said here, the
+      // dialog stays to try again.
+      showError(error, `${err.message} Rien n'a été supprimé.`);
+    } finally {
+      password.value = "";
+      pin.value = "";
+      buttons.forEach((b) => (/** @type {HTMLButtonElement} */ (b).disabled = false));
+    }
+  }
+
+  wipeErase() {
+    clearInterval(this.eraseCountdown);
+    /** @type {HTMLInputElement} */ (byId("suppression-mdp")).value = "";
+    /** @type {HTMLInputElement} */ (byId("suppression-pin")).value = "";
+    byId("suppression-confirmer").hidden = false;
+    byId("suppression-preuve").hidden = true;
+    byId("suppression-valider").hidden = true;
+    showError(byId("suppression-erreur"), null);
   }
 
   /** @param {import("./api.js").UnlockMethod} method */

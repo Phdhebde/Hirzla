@@ -18,7 +18,7 @@ use hirzla_vault::model::Id16;
 
 use crate::agent::proto::{is_agent_request, AgentCode, AgentReply, AgentRequest};
 use crate::agent::service::{AgentConfig, AgentService};
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "ios"))]
 use crate::auth::authorize_same_app;
 use crate::auth::{authorize_client_profile, AllowList, ClientProfile};
 use crate::codesign::{self, ClientSignatures, SignatureMode};
@@ -63,8 +63,10 @@ pub enum ClientPolicy {
     /// The executables of the allow lists, signed as the build requires (ADR 0015, 0042).
     Executables,
     /// Android (ADR 0080 § 2): the processes of this application's UID, whatever their
-    /// executable. Only on Android: anywhere else it would admit every program of the user.
-    #[cfg(target_os = "android")]
+    /// executable. iOS (ADR 0090 § 2): the application's own process, the only one that can
+    /// reach a socket in its sandboxed container. Only there: anywhere else it would admit
+    /// every program of the user.
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     SameApp,
 }
 
@@ -418,6 +420,71 @@ pub fn run_android(
     run(&options, hardening, &log)
 }
 
+/// Entry point of a core on iOS (ADR 0090 § 2), called on a thread of the application's
+/// process with its private directory (`Library/Application Support/Hirzla`, excluded from
+/// backups by the application), the core slot and how to start it (`docs/api-locale.md`
+/// § 25.13, as on Android: one core per vault). The core derives everything from its slot
+/// ([`crate::slots`]) and admits the processes of the application's sandbox. Returns when the
+/// core stops (`Shutdown`, a provisional core left by its client), or if it cannot start.
+///
+/// Unlike Android, a delivery build starts: iOS refuses to run code that is not signed for this
+/// application, and the client is the core's own process (ADR 0090 § 2).
+///
+/// # Errors
+/// A message in French.
+#[cfg(target_os = "ios")]
+pub fn run_ios(
+    files_dir: &std::path::Path,
+    slot: u8,
+    start: &crate::slots::SlotStart,
+) -> Result<(), String> {
+    use crate::slots::{SlotLayout, SlotStart};
+
+    let hardening = platform::harden_process_without_memory_lock();
+    let layout = SlotLayout::resolve(files_dir)
+        .map_err(|_| "répertoire de l'application illisible.".to_owned())?;
+    let no_slot = || "emplacement de noyau invalide.".to_owned();
+    if matches!(start, SlotStart::First) && slot != 0 {
+        return Err(no_slot());
+    }
+    let options = Options {
+        clients: ClientPolicy::SameApp,
+        endpoint: layout
+            .endpoint(slot, start)
+            .map_err(|_| "point de connexion invalide.".to_owned())?,
+        vault: layout.vault(slot).ok_or_else(no_slot)?,
+        vault_id: match start {
+            SlotStart::Vault(id) => Some(*id),
+            SlotStart::First | SlotStart::New => None,
+        },
+        provisional: matches!(start, SlotStart::New),
+        log: Some(layout.log(slot).ok_or_else(no_slot)?),
+        allow: None,
+        allow_browser: None,
+        auto_lock: None,
+        hornn: None,
+        client_signatures: SignatureMode::Off,
+        publisher_key: None,
+        client_manifest: None,
+    };
+    // The listener refuses a directory open to others, and the umask of an iOS application
+    // is 022: create it 0700 here, before the log needs it.
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        let dir = layout.core_dir();
+        if !dir.is_dir() {
+            std::fs::DirBuilder::new()
+                .mode(0o700)
+                .create(&dir)
+                .map_err(|_| "répertoire du noyau illisible.".to_owned())?;
+        }
+    }
+    let log = open_log(options.log.as_ref())
+        .map(|l| Arc::new(Log::new(l)))
+        .map_err(|_| "impossible d'ouvrir le journal.".to_owned())?;
+    run(&options, hardening, &log)
+}
+
 /// How the listening loop admits a client: the allow lists and the signatures, or the
 /// application's UID on Android.
 enum Gate {
@@ -426,7 +493,7 @@ enum Gate {
         browser: AllowList,
         signatures: ClientSignatures,
     },
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     SameApp,
 }
 
@@ -443,7 +510,7 @@ impl Gate {
                 signatures.check(peer)?;
                 Ok(profile)
             }
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_os = "ios"))]
             Gate::SameApp => authorize_same_app(peer),
         }
     }
@@ -451,7 +518,7 @@ impl Gate {
     fn signatures_required(&self) -> bool {
         match self {
             Gate::Executables { signatures, .. } => signatures.mode() == SignatureMode::Required,
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_os = "ios"))]
             Gate::SameApp => false,
         }
     }
@@ -459,10 +526,13 @@ impl Gate {
 
 /// Removes the socket of a stopping core (Unix); nothing to do on Windows.
 fn cleanup(endpoint: &Endpoint) {
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "ios")))]
     {
         let _ = std::fs::remove_file(endpoint.display());
     }
+    // iOS: the endpoint is released; the listening loop then ends (ADR 0090 § 2).
+    #[cfg(target_os = "ios")]
+    crate::transport::release(endpoint);
     #[cfg(windows)]
     {
         let _ = endpoint;
@@ -470,13 +540,20 @@ fn cleanup(endpoint: &Endpoint) {
 }
 
 /// Stops the core without a `Shutdown` request, with the same effects: the vault locked, the
-/// socket removed.
-fn stop(core: &Mutex<Core>, log: &Log, endpoint: &Endpoint) -> ! {
+/// socket removed, the process ended. On iOS, where several cores share the application's
+/// process (ADR 0090 § 2), the endpoint is released and the core's thread ends instead.
+fn stop(core: &Mutex<Core>, log: &Log, endpoint: &Endpoint) {
     core.lock()
         .unwrap_or_else(PoisonError::into_inner)
         .lock(LockReason::Shutdown);
     log.record(Event::Stopped);
     cleanup(endpoint);
+    end_process();
+}
+
+/// Ends the process of a core that stopped; on iOS, the application lives on.
+fn end_process() {
+    #[cfg(not(target_os = "ios"))]
     std::process::exit(0);
 }
 
@@ -502,7 +579,7 @@ pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Res
             },
             signatures: client_signatures(options, &me()?)?,
         },
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         ClientPolicy::SameApp => Gate::SameApp,
     };
     let agent = match &options.hornn {
@@ -608,9 +685,12 @@ pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Res
     }
 
     {
-        let core = Arc::clone(&core);
+        // Weak: on iOS a stopped core is dropped while the process lives on, and its tick
+        // ends with it.
+        let core = Arc::downgrade(&core);
         std::thread::spawn(move || loop {
             std::thread::sleep(TICK);
+            let Some(core) = core.upgrade() else { return };
             core.lock()
                 .unwrap_or_else(PoisonError::into_inner)
                 .tick(Instant::now());
@@ -642,6 +722,10 @@ pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Res
     loop {
         let (conn, peer) = match listener.accept() {
             Ok(x) => x,
+            // iOS: the endpoint was released by `stop` or `Shutdown`; the core's thread ends.
+            #[cfg(target_os = "ios")]
+            Err(_) => return Ok(()),
+            #[cfg(not(target_os = "ios"))]
             Err(_) => {
                 std::thread::sleep(Duration::from_millis(50));
                 continue;
@@ -1247,7 +1331,8 @@ fn serve(
                 (id, version, Err(ErrorReply::new(code)), false)
             }
             Ok((id, version, request)) => {
-                let shutdown = request.op() == Op::Shutdown;
+                // An erased vault leaves nothing for its core to serve (ADR 0091).
+                let shutdown = matches!(request.op(), Op::Shutdown | Op::VaultErase);
                 let result = core
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)
@@ -1271,7 +1356,8 @@ fn serve(
             conn.finish();
             log.record(Event::Stopped);
             cleanup(endpoint);
-            std::process::exit(0);
+            end_process();
+            return;
         }
     }
     conn.finish();

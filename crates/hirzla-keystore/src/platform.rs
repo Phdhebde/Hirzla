@@ -44,10 +44,22 @@ pub use linux::*;
 #[cfg(target_os = "android")]
 pub mod android;
 
+// The peer of a Unix socket, read the same way on macOS and iOS.
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+mod apple;
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub use apple::*;
+
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
 pub use macos::*;
+
+// iOS (ADR 0090): the core in the application's process.
+#[cfg(target_os = "ios")]
+mod ios;
+#[cfg(target_os = "ios")]
+pub use ios::*;
 
 #[cfg(windows)]
 mod windows;

@@ -16,14 +16,16 @@ use zeroize::Zeroizing;
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 16;
+pub const PROTOCOL_VERSION: u64 = 17;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
 /// belong to families of operations with their own code ranges.
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16];
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).
 pub const VAULT_INFO_VERSION: u64 = 16;
+/// First version that knows `VaultErase` (ADR 0091).
+pub const ERASE_VERSION: u64 = 17;
 /// Longest server address in a `VaultInfo` reply, in bytes (`docs/format.md` § 5.5).
 pub const MAX_SERVER_ADDRESS: usize = 2048;
 /// Largest frame accepted, in bytes (length prefix excluded).
@@ -174,6 +176,8 @@ pub enum Op {
     ReadSets = 15,
     /// Identifier, mode and server of the vault this core serves (version 16, ADR 0085).
     VaultInfo = 16,
+    /// Erase the vault this core serves, then stop (version 17, ADR 0091).
+    VaultErase = 17,
     /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
     ShowApp = 130,
     /// The desktop application asks whether its window was called for (version 8, ADR 0071).
@@ -183,7 +187,7 @@ pub enum Op {
 }
 
 impl Op {
-    const ALL: [Op; 19] = [
+    const ALL: [Op; 20] = [
         Op::Status,
         Op::Init,
         Op::Unlock,
@@ -200,6 +204,7 @@ impl Op {
         Op::GenerateWith,
         Op::ReadSets,
         Op::VaultInfo,
+        Op::VaultErase,
         Op::ShowApp,
         Op::AppPoll,
         Op::AutoTyped,
@@ -231,6 +236,7 @@ impl Op {
             Op::GenerateWith => "generate_with",
             Op::ReadSets => "read_sets",
             Op::VaultInfo => "vault_info",
+            Op::VaultErase => "vault_erase",
             Op::ShowApp => "show_app",
             Op::AppPoll => "app_poll",
             Op::AutoTyped => "auto_typed",
@@ -247,6 +253,7 @@ impl Op {
             Op::ShowApp | Op::AppPoll | Op::AutoTyped => 8,
             Op::ReadSets => SETS_VERSION,
             Op::VaultInfo => VAULT_INFO_VERSION,
+            Op::VaultErase => ERASE_VERSION,
             _ => 1,
         }
     }
@@ -511,6 +518,12 @@ pub enum Request {
     /// Which vault this core serves: its identifier and, once open, its mode and server
     /// (v16, ADR 0085). Carries nothing.
     VaultInfo,
+    /// Erase the vault this core serves, then stop (v17, ADR 0091): only if it is `vault`
+    /// and was opened moments ago.
+    VaultErase {
+        /// The vault the user chose.
+        vault: Id16,
+    },
 }
 
 /// What the desktop application typed into another application (ADR 0072).
@@ -643,6 +656,7 @@ impl Request {
             Request::AppPoll => Op::AppPoll,
             Request::AutoTyped { .. } => Op::AutoTyped,
             Request::VaultInfo => Op::VaultInfo,
+            Request::VaultErase { .. } => Op::VaultErase,
         }
     }
 
@@ -665,6 +679,7 @@ impl Request {
             | Request::ShowApp
             | Request::AppPoll
             | Request::VaultInfo => None,
+            Request::VaultErase { vault } => Some(Value::map(vec![(1, Value::bytes(vault))])),
             Request::AutoTyped { what, terminal } => Some(Value::map(vec![
                 (1, Value::Uint(*what as u64)),
                 (2, Value::Bool(*terminal)),
@@ -853,6 +868,12 @@ impl Request {
             Op::ShowApp => none(Request::ShowApp),
             Op::AppPoll => none(Request::AppPoll),
             Op::VaultInfo => none(Request::VaultInfo),
+            Op::VaultErase => {
+                let f = fields(args()?, &[1])?;
+                Ok(Request::VaultErase {
+                    vault: id16(f.req(1).map_err(|_| ErrorCode::Malformed)?)?,
+                })
+            }
             Op::AutoTyped => {
                 let f = fields(args()?, &[1, 2])?;
                 let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
@@ -1488,6 +1509,7 @@ impl Reply {
             | Op::Update
             | Op::Delete
             | Op::Shutdown
+            | Op::VaultErase
             | Op::AutoTyped => {
                 if body.is_some() {
                     return Err(ErrorCode::Malformed);

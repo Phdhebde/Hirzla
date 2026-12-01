@@ -124,7 +124,8 @@ Propriétés distinctives :
 
 - L'interface graphique et l'extension, sauf le canal local, le profil navigateur et le
   contrôle d'origine. Une faille d'affichage n'expose que le secret affiché (ADR 0007).
-- Les applications mobiles, l'offre hébergée mutualisée, les informations classifiées.
+- Les applications mobiles (Android, ADR 0080 ; iOS, ADR 0090, dont le noyau tourne dans le
+  processus de l'application), l'offre hébergée mutualisée, les informations classifiées.
 - Le bastion Hornn, le SIEM, l'agent de rotation et son transport SSH (ADR 0030, 0031).
 - La grappe de trois nœuds (ADR 0029), le sceau par HSM ou TPM (interfaces sans
   implémentation).

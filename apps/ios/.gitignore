@@ -1,0 +1,5 @@
+# Generated: `scripts/build-core.sh` and `xcodegen generate`.
+/build/
+/Hirzla.xcodeproj/
+/Hirzla/Info.plist
+/DerivedData/

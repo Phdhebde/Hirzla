@@ -562,6 +562,23 @@ const S = Object.assign(
     },
     unlock_with_method: () => delay(undefined).then(() => { state = "unlocked"; }),
     remove_unlock_method: (a) => { methods.splice(a.rank, 1); },
+    // Erasing the active vault (ADR 0091): the vault is locked first, then the proof.
+    erase_vault: (a) => {
+      state = "locked";
+      if (a.password !== null && a.password !== "démonstration") {
+        return refuse("unlock_failed", "Refusé : mot de passe maître incorrect, réponse refusée par le matériel, ou coffre altéré.");
+      }
+      const names = cfg.vaults || [];
+      if (names.length > 1) {
+        names.splice(activeVault, 1);
+        activeVault = 0;
+        state = names[0].state || "locked";
+      } else {
+        cfg.vaults = [];
+        state = "absent";
+      }
+      return delay(undefined);
+    },
     choose_kdbx_file: () => { kdbxKey = null; return "Personnel.kdbx"; },
     choose_kdbx_key_file: () => { kdbxKey = "Personnel.keyx"; return kdbxKey; },
     clear_kdbx_key_file: () => { kdbxKey = null; },

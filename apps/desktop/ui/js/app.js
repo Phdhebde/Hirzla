@@ -210,7 +210,19 @@ const palette = new Palette({
   ],
 });
 byId("bouton-palette").addEventListener("click", () => palette.open());
-const settings = new SettingsView(prefs, onGlobalError, () => void vault.refresh());
+const settings = new SettingsView(
+  prefs,
+  onGlobalError,
+  () => void vault.refresh(),
+  // The active vault was erased (ADR 0091): the default vault is shown, or the creation.
+  () => {
+    userLocked = true;
+    resetWaiting();
+    showWaiting(null);
+    void vaultBar.refresh();
+    void poll();
+  },
+);
 
 const home = new HomeView(prefs, {
   openSecret: (entry) => {
@@ -265,6 +277,12 @@ async function poll() {
   try {
     const s = await api.status();
     const before = status?.state;
+    // The second confirmation of an erasure locks the vault (ADR 0091): a refused proof
+    // keeps the dialog open to try again; the lock screen comes once it is closed.
+    if (/** @type {HTMLDialogElement} */ (byId("dialogue-suppression")).open) {
+      pollTimer = window.setTimeout(() => void poll(), POLL_MS);
+      return;
+    }
     status = s;
     if (s.state === "absent" && currentScreen() !== "creation") {
       wipe();

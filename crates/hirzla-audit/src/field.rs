@@ -538,6 +538,8 @@ code_enum!(
         Recovery = 6, "recovery";
         /// Android Keystore: StrongBox HMAC after a fingerprint (ADR 0080).
         AndroidKeystore = 7, "android_keystore";
+        /// iOS keychain: an item behind Face ID or Touch ID (ADR 0090).
+        IosKeychain = 9, "ios_keychain";
     }
 );
 

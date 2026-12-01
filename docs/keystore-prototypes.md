@@ -256,3 +256,22 @@ Vérifier :
 - après l'ajout ou le retrait d'une empreinte (Paramètres › Sécurité), la méthode devient
   « n'existe plus » et le mot de passe ouvre le coffre ;
 - sur un appareil sans StrongBox, la méthode n'est pas proposée.
+
+### I1 — Face ID ou Touch ID sur iPhone (trousseau, ADR 0090)
+
+Sur un iPhone avec un code et Face ID ou Touch ID configurés, l'application installée avec un
+compte Apple gratuit (`apps/ios/README.md`), coffre de test. Le facteur est compilé et vérifié
+par Clippy en CI (tâche « iOS (simulateur) ») ; sa logique côté noyau est testée avec le facteur
+simulé, et l'échec de l'enrôlement sans biométrie dans le simulateur.
+
+1. Réglages › Déverrouillage › « Activer Face ID » : mot de passe maître, puis le visage.
+2. Verrouiller, puis « Ouvrir avec Face ID ».
+
+Vérifier :
+
+- annuler la feuille Face ID donne « annulé », sans échec compté ;
+- après l'ajout d'une apparence ou d'une empreinte (Réglages de l'iPhone), la méthode devient
+  « invalidée » et le mot de passe ouvre le coffre ;
+- retirer le code de l'iPhone rend la méthode invalide ;
+- une sauvegarde chiffrée de l'iPhone restaurée sur un autre appareil ne contient ni le coffre
+  ni l'élément du trousseau.

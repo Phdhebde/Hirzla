@@ -455,6 +455,43 @@ pub async fn enroll_fingerprint(
     }
 }
 
+/// Erases the active vault from this phone (`docs/api-locale.md` § 26, ADR 0091), after the
+/// first confirmation the screen held for 5 seconds. The second one: the vault is locked,
+/// then opened again by the master password, or by the fingerprint when `password` is
+/// absent; the core erases only a vault opened moments ago. Its file, its annex and its
+/// StrongBox key go; it leaves the registry.
+#[tauri::command]
+pub async fn erase_vault(
+    state: State<'_>,
+    native: NativeState<'_>,
+    password: Option<Zeroizing<String>>,
+) -> Result<(), MobileError> {
+    if let Some(p) = &password {
+        check_master(p)?;
+    }
+    state.call(&native, &Request::Lock)?;
+    match password {
+        Some(password) => {
+            state.call(&native, &Request::Unlock { password })?;
+        }
+        None => {
+            let (rank, _) = state.fingerprint(&native)?;
+            let rank = rank.ok_or(MobileError::Method(
+                hirzla_core::methods::proto::MethodCode::Unavailable,
+            ))?;
+            native.authenticate(
+                "Supprimer le coffre",
+                "Posez votre doigt pour confirmer la suppression du coffre.",
+            )?;
+            state.call_methods(
+                &native,
+                &MethodRequest::UnlockWithMethod { rank, pin: None },
+            )?;
+        }
+    }
+    guard(&state.vaults).erase(&*native)
+}
+
 /// Locks the vault.
 #[tauri::command]
 pub async fn lock(state: State<'_>, native: NativeState<'_>) -> Result<(), MobileError> {

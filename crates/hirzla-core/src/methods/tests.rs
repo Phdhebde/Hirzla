@@ -18,7 +18,7 @@ use super::proto::{
 };
 use super::service::{run_gesture, MethodRefusal, Prepared};
 use crate::events::{LockReason, Log};
-use crate::proto::{ErrorCode, KdfParams, Request};
+use crate::proto::{ErrorCode, KdfParams, Reply, Request};
 use crate::service::{Config, Core};
 
 const PASSWORD: &str = "maître-mot-de-passe-de-test";
@@ -748,6 +748,39 @@ fn android_keystore_needs_no_acknowledgement_and_opens() {
         .contains("event=unlock_method op=enroll_method kind=android result=ok"));
 }
 
+/// ADR 0090 § 4: the iOS keychain (kind 9) is a symmetric oracle, not classical only. It is
+/// enrolled without the acknowledgement, replaced in place, opens the vault, and its blob holds
+/// the account name only.
+#[test]
+fn ios_keychain_needs_no_acknowledgement_and_opens() {
+    let mut f = fixture();
+    let ios = Arc::new(SoftwareFactor::new(FactorKind::IosKeychain));
+    let factors: Vec<Arc<dyn UnlockFactor>> = vec![f.fido.clone(), ios.clone()];
+    f.core.set_unlock_factors(factors);
+    assert!(!super::proto::is_classical_kind(9));
+    assert_eq!(
+        f.core.handle_methods(enrol_unacknowledged(9)).unwrap(),
+        MethodReply::Enrolled { rank: 1 }
+    );
+    // Re-enrolling (new biometrics) keeps its rank.
+    assert_eq!(
+        f.core.handle_methods(enrol_unacknowledged(9)).unwrap(),
+        MethodReply::Enrolled { rank: 1 }
+    );
+    assert_eq!(ios.gestures(), 2);
+    lock(&mut f.core);
+    f.core.handle_methods(unlock(1, None)).unwrap();
+    assert!(f
+        .sink
+        .text()
+        .contains("event=unlock_method op=enroll_method kind=ios result=ok"));
+    // The method is removed without the gesture.
+    f.core
+        .handle_methods(MethodRequest::RemoveMethod { rank: 1 })
+        .unwrap();
+    assert_eq!(ios.gestures(), 3);
+}
+
 // -----------------------------------------------------------------------------------------
 // Device-bound mode (ADR 0087)
 // -----------------------------------------------------------------------------------------
@@ -962,4 +995,28 @@ fn bind_and_unbind_round_trip_on_the_wire() {
         MethodReply::decode(MethodOp::BindToDevice, &frame).unwrap(),
         (9, Err((MethodCode::RecoveryRequired, None)))
     );
+}
+
+/// `VaultErase` (ADR 0091): the hardware keys of the vault's methods are deleted from the
+/// system with the vault, opened by a method or by the password.
+#[test]
+fn erase_forgets_the_hardware_keys() {
+    let mut f = fixture();
+    f.core.handle_methods(enrol(5, None)).unwrap();
+    f.core.handle_methods(enrol(3, None)).unwrap();
+    assert_eq!(f.hello.key_count(), 1);
+    assert_eq!(f.enclave.key_count(), 1);
+    let id = f.core.vault.as_ref().unwrap().vault_id();
+    // The proof: the vault opened again by a method.
+    lock(&mut f.core);
+    f.core.handle_methods(unlock(1, None)).unwrap();
+    assert!(matches!(
+        f.core.handle(Request::VaultErase { vault: id }),
+        Ok(Reply::Done)
+    ));
+    assert_eq!(f.hello.key_count(), 0);
+    assert_eq!(f.enclave.key_count(), 0);
+    assert!(!f.core.config.vault_path.exists());
+    let log = String::from_utf8(f.sink.0.lock().unwrap().clone()).unwrap();
+    assert!(log.contains("event=vault_erased"));
 }

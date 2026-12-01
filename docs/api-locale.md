@@ -265,6 +265,7 @@ secret non purgé (corbeille comprise).
 | 14 | `GenerateWith` (v7) | non | réglages du générateur (§ 6.2) | `{1: valeur, 2: entropie en millibits, 3?: taille de l'ensemble}` |
 | 15 | `ReadSets` (v15) | ouvert | `{1: sélecteur}` | `{1: [url], 2: [étiquette]}` (§ 24) |
 | 16 | `VaultInfo` (v16) | présent | — | `{1: vault_id, 2?: mode, 3?: serveur}` (§ 25.4) |
+| 17 | `VaultErase` (v17) | ouvert depuis moins de 60 s | `{1: vault_id bstr(16)}` | — (le noyau efface le coffre, répond, puis s'arrête ; § 26) |
 
 Détails :
 
@@ -492,7 +493,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **16** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **17** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 17 ajoute `VaultErase` (17) (§ 26, ADR 0091). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 17 que pour `VaultErase` ; un noyau plus ancien répond `UnsupportedVersion`, et le client dit que ce noyau ne sait pas supprimer un coffre.
 - La version 16 ajoute `VaultInfo` (16) (§ 25.4, ADR 0085). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 16 que pour `VaultInfo`.
 - La version 15 ajoute `ReadSets` (15) et les clés 4 à 7 d'`Update` (§ 24, ADR 0082). Elle ne change rien aux autres opérations. Un client n'envoie un `Update` en version 15 que s'il porte l'une de ces clés ; sinon, en version 1.
 - La version 14 porte les clés d'accès (§ 23, ADR 0079) : opérations 180 à 182, erreurs 185 à 187, profils complet **et navigateur**. Elle a sa propre plage et n'est pas annoncée par `Status`.
@@ -1823,6 +1825,9 @@ macOS) ; sous Windows, le système le demande lui-même.
   `BiometricPrompt` **avant** d'envoyer `EnrollMethod` ou `UnlockWithMethod`, et le noyau
   calcule le HMAC dans les 5 secondes qui suivent. Passé ce délai, `MethodCancelled`. La clé 4
   est ignorée : la méthode n'est pas classique seulement.
+- Trousseau iOS (9, ADR 0090 § 4) : le noyau tourne dans le processus de l'application ; la
+  lecture de l'élément affiche elle-même la feuille Face ID ou Touch ID du système. La clé 4
+  est ignorée : l'oracle est symétrique. Remplacée sur place comme Android Keystore.
 - `UnlockWithMethod` : frein ; méthode lue dans l'en-tête en clair ; geste ; ouverture avec
   tous les contrôles de `format.md` § 5.3. Un refus du matériel ou une ouverture qui échoue
   comptent comme un échec de déverrouillage (même frein que le mot de passe) ; une
@@ -2388,6 +2393,7 @@ Option globale : `--coffre ALIAS` (ou `HIRZLA_COFFRE`).
 | `coffres renommer ALIAS NOUVEL_ALIAS` | Change l'alias | — |
 | `coffres defaut ALIAS` | Choisit le coffre par défaut | — |
 | `coffres retirer ALIAS` | Arrête le noyau du coffre s'il tourne, puis retire l'entrée. **N'efface pas le fichier** ; s'il était le coffre par défaut, il n'y en a plus | `Shutdown` |
+| `coffres supprimer ALIAS` | **Efface** le coffre (§ 26) : avertissement, 5 secondes d'attente, alias à retaper, mot de passe maître ; puis retire l'entrée. Exige un terminal | `Status`, `VaultInfo`, `Lock`, `Unlock`, `VaultErase` |
 
 - `coffres` ne lance aucun noyau et ne demande aucun mot de passe.
 - `ajouter` refuse : un fichier absent ou qui n'est pas un coffre, un 17ᵉ coffre, un alias
@@ -2757,10 +2763,87 @@ verrouillé n'est ni lancé ni ouvert d'office. La recherche manuelle d'un autre
 porte sur le coffre actif. Rien d'autre ne change : avertissement, liste des navigateurs,
 pas d'enregistrement depuis un formulaire.
 
-**Hors de ce lot.** Renommer un coffre, le retirer et choisir le coffre par défaut : pas
-encore dans l'application (retirer devra aussi effacer le fichier, son annexe et la clé
-StrongBox du coffre, puisque rien d'autre n'y donne accès sur un téléphone). La copie entre
+**Supprimer un coffre** : § 26 (ADR 0091). **Hors de ce lot.** Renommer un coffre, le
+retirer sans l'effacer et choisir le coffre par défaut : pas encore dans l'application. La copie entre
 coffres (ADR 0085 § 6). Le contrôle du certificat de l'APK par le noyau (ADR 0080 § 2), qui
 reste à écrire pour une version de livraison.
 
 Journal : rien de nouveau ; ni alias, ni chemin, ni identifiant.
+
+## 26. Supprimer un coffre (version 17)
+
+Décision : ADR 0091, partie A (acceptée). Le noyau du coffre l'efface lui-même sur une preuve
+fraîche de l'utilisateur ; le client retire ensuite l'entrée du registre. La désinscription
+d'un appareil du serveur (partie B) n'est pas spécifiée : un coffre Serveur supprimé laisse
+l'appareil inscrit. Code : `crates/hirzla-core/src/service.rs` (`erase`), `daemon.rs` (arrêt),
+`apps/cli/src/vaults.rs`, `apps/desktop`, `apps/mobile/vaults`, `apps/mobile/src-tauri`,
+`apps/ios`.
+
+### 26.1 `VaultErase` (17)
+
+Requête : `{1: vault_id bstr(16)}`, en version 17. Profil complet seulement ; le profil
+navigateur reçoit `Unauthorized`. Le noyau vérifie, dans cet ordre :
+
+1. un coffre au chemin du noyau, sinon `NoVault` ; ouvert, sinon `Locked` ;
+2. `vault_id` est celui du coffre ouvert, sinon `NotFound` ;
+3. le coffre a été ouvert (`Unlock`, `UnlockWithMethod`, ou `Init`) **il y a moins de
+   60 secondes**, sinon `Locked` après l'avoir verrouillé : le client doit refaire la preuve.
+
+Puis il efface :
+
+1. les clés matérielles : celle de chaque méthode de l'en-tête (`format.md` § 4.2) et la clé
+   de liaison au poste (ADR 0087), par le facteur de leur `kind`, au mieux : un facteur absent
+   ou un refus du système n'arrête pas la suppression ;
+2. il verrouille le coffre (`Locked`, raison `erase`) ;
+3. l'annexe `<coffre>.serveur` et `<coffre>.serveur.tmp`, s'ils existent ;
+4. le fichier du coffre.
+
+Un échec de suppression aux étapes 3 ou 4 répond `Internal` ; le coffre reste verrouillé et
+le noyau continue. Sinon le noyau répond (corps absent), puis **s'arrête** comme après
+`Shutdown` (§ 6) : point de connexion libéré, processus terminé (fil terminé sous iOS).
+
+Journal : `vault_erased` (aucun champ), après l'étape 4 ; ni alias, ni chemin, ni identifiant.
+
+### 26.2 Parcours d'un client
+
+Le même sur tous les clients :
+
+1. **Première confirmation.** Le client nomme le coffre (alias) et dit ce qui sera perdu :
+   « Le coffre et tous ses secrets seront effacés de cet appareil. Sans sauvegarde ni autre
+   appareil, ils ne pourront pas être récupérés. » Pour un coffre en mode Serveur
+   (`VaultInfo` clé 2), il ajoute : « Cet appareil reste inscrit au serveur. Révoquez-le
+   depuis un appareil de certification pour que les casiers partagés changent de clé. »
+   L'action de confirmation reste **inactive 5 secondes**, avec un décompte.
+2. **Seconde confirmation.** Le client envoie `Lock`, puis demande le mot de passe maître
+   (`Unlock`) ou une méthode inscrite et utilisable (`UnlockWithMethod`, § 21). Un échec suit
+   les règles habituelles (`UnlockFailed`, `Throttled`) et laisse le coffre verrouillé.
+3. Aussitôt après : `VaultErase` avec l'identifiant du coffre (lu par `VaultInfo`).
+4. Le client retire l'entrée du registre (§ 25.1). Si c'était le coffre par défaut et
+   qu'il en reste, le premier par rang devient le coffre par défaut. Le coffre par défaut
+   devient l'actif ; sans coffre restant, le client revient à l'écran de création.
+
+Annuler à l'étape 1 ou 2 ne change rien, sauf que le coffre est verrouillé après l'étape 2.
+Un refus à l'étape 2 laisse l'écran de confirmation ouvert, avec « Rien n'a été supprimé », pour
+réessayer ; l'écran de verrouillage ne vient qu'à sa fermeture.
+
+### 26.3 Par client
+
+- **Ligne de commande** (§ 25.6) : `hirzla coffres supprimer ALIAS`. Elle exige un terminal.
+  Elle affiche l'avertissement, attend 5 secondes, demande de **retaper l'alias** (première
+  confirmation), puis le mot de passe maître (seconde confirmation). Un noyau arrêté est
+  lancé comme pour toute commande. Sans terminal : refus, code de sortie 2.
+- **Application de poste** (§ 25.10) : « Supprimer ce coffre… » dans les réglages du coffre
+  actif. La seconde confirmation propose le mot de passe et chaque méthode utilisable
+  (Windows Hello, Touch ID, clé FIDO2). Commande Tauri `erase_vault`.
+- **Application Android** (§ 25.13) : écran « Coffres », action « Supprimer » d'un coffre.
+  La seconde confirmation propose le mot de passe et l'empreinte (StrongBox). L'emplacement
+  du coffre redevient libre une fois son fichier effacé et l'entrée retirée. Le noyau de
+  l'emplacement s'arrête ; le service Android se termine avec lui.
+- **Application iOS** (ADR 0090) : écran « Coffres », action « Supprimer ». La seconde
+  confirmation propose le mot de passe et Face ID ou Touch ID (`kind` 9). Le fil du noyau
+  s'arrête.
+
+### 26.4 Ce qui ne change pas
+
+Le format du coffre, l'annexe, le protocole de synchronisation et le serveur. `coffres
+retirer` garde son sens : retirer l'entrée sans effacer le fichier.

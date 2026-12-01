@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "e2e": "^0.26.0",
+    "@e2e-dev/mobile": "^0.13.0",
+    "@e2e-dev/core": "^0.26.0"
+  },
+  "scripts": {
+    "build:app": "scripts/build-app.sh",
+    "simulator": "xcrun simctl list devices | grep -q 'Hirzla e2e' || xcrun simctl create 'Hirzla e2e' 'iPhone 17'",
+    "test:e2e": "e2e run",
+    "test:e2e:release": "e2e run --config e2e.release.config.ts"
+  },
+  "name": "hirzla-ios-e2e",
+  "description": "Tests de bout en bout de l'application iOS Hirzla avec e2e (https://e2e.com), scriptés, sans modèle."
+}

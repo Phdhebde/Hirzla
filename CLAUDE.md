@@ -25,7 +25,8 @@ toucher à un module.
 6. **`unsafe` est interdit** hors de `hirzla-keystore` (accès au matériel). Chaque bloc y est
    justifié par un commentaire `// SAFETY:`. Seules exceptions, pour Android (ADR 0080,
    décisions 6 et 7) : le point d'entrée JNI de `apps/mobile/core` et le module `entry` de
-   `apps/mobile/src-tauri` (glue JNI de Tauri), vérifiés par `hirzla-keystore/tests/unsafe_policy.rs`.
+   `apps/mobile/src-tauri` (glue JNI de Tauri) ; pour iOS (ADR 0090, décision 2) : le module
+   `ffi` de `apps/ios/core` (ABI C de `hirzla.h`). Vérifiées par `hirzla-keystore/tests/unsafe_policy.rs`.
 7. **Aucun appel réseau sortant** non configuré : pas de télémétrie, pas de CDN, pas de
    vérification en ligne. Le produit doit fonctionner en réseau isolé.
 8. **Le format et le protocole sont spécifiés avant d'être codés** (`docs/format.md`,
@@ -55,6 +56,7 @@ Dans ces cas : propose un ADR (copie `docs/adr/0000-modele.md`), n'implémente p
 | `apps/server` | `hirzlad`, serveur aveugle. |
 | `apps/desktop` | Application Tauri 2. |
 | `apps/mobile` | Application Android (ADR 0080) : `src-tauri` (interface Tauri 2 et couche Kotlin dans `gen/android`), `core` (bibliothèque du noyau pour le service `:core`). |
+| `apps/ios` | Application iOS native (ADR 0090) : `core` (noyau sur un fil de l'application et pont C), `Hirzla` (SwiftUI), projet XcodeGen. |
 | `apps/extension` | Extension navigateur. |
 | `apps/native-host` | `hirzla-native-host`, hôte de messagerie native de l'extension (client du noyau, profil navigateur). |
 | `apps/release-signer` | `hirzla-signer`, outil de l'éditeur : clé d'éditeur, manifeste des clients, paquets de mise à jour (jamais livré aux postes, ADR 0043). |

@@ -155,7 +155,58 @@ jobs:
         run: >-
           ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           cargo ndk -t arm64-v8a -P 34 clippy -p hirzla-keystore -p hirzla-core -p hirzla-crypto
-          -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-mobile-core -p hirzla-mobile -- -D warnings
+          -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-mobile-core -p hirzla-mobile-vaults -p hirzla-mobile -- -D warnings
+
+  # iOS (ADR 0090): the core and the bridge for iPhone, then the Swift application in the
+  # simulator: unit tests, the real core on its thread through the C bridge, interface tests.
+  # The bridge's own end-to-end tests run on the host in the macOS `check` job.
+  ios:
+    name: iOS (simulator)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup toolchain install && rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy (iPhone)
+        run: >-
+          cargo clippy --locked --target aarch64-apple-ios -p hirzla-keystore -p hirzla-core
+          -p hirzla-crypto -p hirzla-vault -p hirzla-access -p hirzla-sync -p hirzla-mobile-vaults -p hirzla-ios -- -D warnings
+      - name: Core for the simulator
+        run: scripts/build-core.sh simulator
+      - name: Tools
+        # XcodeGen generates the project; simslim stops the simulator's unneeded daemons.
+        run: brew install xcodegen mobai-app/tap/simslim
+      - name: Xcode project
+        run: xcodegen generate
+      - name: Simulator
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available -j \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          simslim on "$udid" --no-reboot || echo "simslim unavailable: stock simulator"
+      - name: Tests
+        run: >-
+          set -o pipefail &&
+          xcodebuild test -project Hirzla.xcodeproj -scheme Hirzla
+          -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath DerivedData
+          -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: apps/ios/TestResults.xcresult
+          retention-days: 7
 
   # Interface of the desktop application: type check of the JavaScript (no build step, the
   # checked files are the shipped ones) and fingerprints of the embedded fonts.

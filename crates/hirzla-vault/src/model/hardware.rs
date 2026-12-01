@@ -1,5 +1,5 @@
 //! The `keystore_blob` of the hardware unlock methods (`docs/format.md` § 4.2.1, ADR 0075,
-//! ADR 0080 for the Android Keystore):
+//! ADR 0080 for the Android Keystore, ADR 0090 for the iOS keychain):
 //! what the core keeps in the clear header to ask the system for the method's material again.
 //!
 //! Public by construction: the header is read before any key is available. None of these
@@ -15,6 +15,8 @@ pub const UNLOCK_FIDO2: u8 = 4;
 pub const UNLOCK_WINDOWS_HELLO: u8 = 5;
 /// Kind of the Android Keystore (StrongBox HMAC after a fingerprint) method (ADR 0080).
 pub const UNLOCK_ANDROID_KEYSTORE: u8 = 7;
+/// Kind of the iOS keychain (item behind Face ID or Touch ID) method (ADR 0090).
+pub const UNLOCK_IOS_KEYCHAIN: u8 = 9;
 
 /// Version of the `keystore_blob` encoding.
 const BLOB_VERSION: u64 = 1;
@@ -22,6 +24,8 @@ const BLOB_VERSION: u64 = 1;
 pub const MAX_HELLO_NAME: usize = 128;
 /// Longest Android Keystore alias, bytes.
 pub const MAX_ANDROID_ALIAS: usize = 128;
+/// Longest iOS keychain account name, bytes.
+pub const MAX_IOS_ACCOUNT: usize = 128;
 /// Longest enclave-wrapped key reference, bytes.
 pub const MAX_ENCLAVE_KEY: usize = 4096;
 /// Length of an uncompressed P-256 public key (`04 ‖ X ‖ Y`).
@@ -61,6 +65,13 @@ pub enum HardwareKey {
         /// Random challenge whose HMAC is the material.
         challenge: [u8; 32],
     },
+    /// iOS keychain (`kind` 9): a generic password item of this application, readable only
+    /// after Face ID or Touch ID with the biometrics enrolled at creation; its 32 bytes are the
+    /// material.
+    IosKeychain {
+        /// Account name of the item.
+        account: String,
+    },
 }
 
 impl core::fmt::Debug for HardwareKey {
@@ -79,6 +90,7 @@ impl HardwareKey {
             HardwareKey::SecureEnclave { .. } => UNLOCK_SECURE_ENCLAVE,
             HardwareKey::Fido2 { .. } => UNLOCK_FIDO2,
             HardwareKey::AndroidKeystore { .. } => UNLOCK_ANDROID_KEYSTORE,
+            HardwareKey::IosKeychain { .. } => UNLOCK_IOS_KEYCHAIN,
         }
     }
 
@@ -120,6 +132,12 @@ impl HardwareKey {
                     return Err(CborError::Malformed);
                 }
                 vec![(2, Value::text(alias)), (3, Value::bytes(challenge))]
+            }
+            HardwareKey::IosKeychain { account } => {
+                if account.is_empty() || account.len() > MAX_IOS_ACCOUNT {
+                    return Err(CborError::Malformed);
+                }
+                vec![(2, Value::text(account))]
             }
         };
         let mut entries = vec![(1, Value::Uint(BLOB_VERSION))];
@@ -172,18 +190,31 @@ impl HardwareKey {
                     challenge: fixed::<32>(f.req(3)?)?,
                 })
             }
+            UNLOCK_IOS_KEYCHAIN => {
+                let account = text_max(f.req(2)?, MAX_IOS_ACCOUNT)?;
+                if account.is_empty() || f.opt(3).is_some() {
+                    return Err(CborError::Malformed);
+                }
+                Ok(HardwareKey::IosKeychain {
+                    account: account.to_owned(),
+                })
+            }
             _ => Err(CborError::Malformed),
         }
     }
 }
 
-/// Whether `kind` is a hardware method this build knows how to describe (ADR 0075, 0080). The TPM
+/// Whether `kind` is a hardware method this build knows how to describe (ADR 0075, 0080, 0090). The TPM
 /// (`kind` 2) is not: no blob is specified for it yet.
 #[must_use]
 pub fn is_hardware_kind(kind: u8) -> bool {
     matches!(
         kind,
-        UNLOCK_SECURE_ENCLAVE | UNLOCK_FIDO2 | UNLOCK_WINDOWS_HELLO | UNLOCK_ANDROID_KEYSTORE
+        UNLOCK_SECURE_ENCLAVE
+            | UNLOCK_FIDO2
+            | UNLOCK_WINDOWS_HELLO
+            | UNLOCK_ANDROID_KEYSTORE
+            | UNLOCK_IOS_KEYCHAIN
     )
 }
 
@@ -210,6 +241,9 @@ mod tests {
                 alias: "hirzla-000102030405060708090a0b0c0d0e0f".to_owned(),
                 challenge: [5; 32],
             },
+            HardwareKey::IosKeychain {
+                account: "hirzla-000102030405060708090a0b0c0d0e0f".to_owned(),
+            },
         ]
     }
 
@@ -223,6 +257,28 @@ mod tests {
         assert!(!is_hardware_kind(1));
         assert!(!is_hardware_kind(2));
         assert!(!is_hardware_kind(6));
+        assert!(!is_hardware_kind(8));
+    }
+
+    #[test]
+    fn the_ios_keychain_blob_has_no_third_key() {
+        let enc = |entries: Vec<(u64, Value)>| cbor::encode(&Value::map(entries)).unwrap();
+        // Shaped like an Android blob: refused as a keychain blob.
+        let b = enc(vec![
+            (1, Value::Uint(1)),
+            (2, Value::text("hirzla-00")),
+            (3, Value::bytes(&[0u8; 32])),
+        ]);
+        assert!(HardwareKey::decode(UNLOCK_IOS_KEYCHAIN, &b).is_err());
+        // Empty or too long account.
+        for account in [String::new(), "a".repeat(MAX_IOS_ACCOUNT + 1)] {
+            let b = enc(vec![(1, Value::Uint(1)), (2, Value::text(&account))]);
+            assert!(HardwareKey::decode(UNLOCK_IOS_KEYCHAIN, &b).is_err());
+            assert!(HardwareKey::IosKeychain { account }.encode().is_err());
+        }
+        // An Android blob is not a keychain blob, nor the reverse.
+        let ios = samples()[4].encode().unwrap();
+        assert!(HardwareKey::decode(UNLOCK_ANDROID_KEYSTORE, &ios).is_err());
     }
 
     #[test]
