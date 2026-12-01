@@ -2823,6 +2823,8 @@ Le même sur tous les clients :
    devient l'actif ; sans coffre restant, le client revient à l'écran de création.
 
 Annuler à l'étape 1 ou 2 ne change rien, sauf que le coffre est verrouillé après l'étape 2.
+Un refus à l'étape 2 laisse l'écran de confirmation ouvert, avec « Rien n'a été supprimé », pour
+réessayer ; l'écran de verrouillage ne vient qu'à sa fermeture.
 
 ### 26.3 Par client
 

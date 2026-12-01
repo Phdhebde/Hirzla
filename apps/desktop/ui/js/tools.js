@@ -389,7 +389,7 @@ export class SettingsView {
    * @param {Prefs} prefs
    * @param {(e: import("./api.js").ApiError) => boolean} onError
    * @param {() => void} onImported
-   * @param {() => void} onErased  The active vault was erased.
+   * @param {() => void} onErased  The erasure dialog closed: the active vault may be erased or locked.
    */
   constructor(prefs, onError, onImported, onErased) {
     this.prefs = prefs;
@@ -404,7 +404,11 @@ export class SettingsView {
       e.preventDefault();
       void this.erase(null);
     });
-    byId("dialogue-suppression").addEventListener("close", () => this.wipeErase());
+    byId("dialogue-suppression").addEventListener("close", () => {
+      this.wipeErase();
+      // The vault the confirmation may have locked is shown as such.
+      this.onErased();
+    });
     for (const r of document.querySelectorAll('input[name="theme"]')) {
       const radio = /** @type {HTMLInputElement} */ (r);
       radio.checked = radio.value === prefs.theme;
@@ -737,12 +741,13 @@ export class SettingsView {
         method?.needs_pin ? pin.value : null,
       );
       /** @type {HTMLDialogElement} */ (byId("dialogue-suppression")).close();
+      // Closing the dialog shows the default vault, or the creation screen.
       announce("Coffre supprimé de ce poste.");
-      this.onErased();
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
-      // The vault was locked by the second confirmation: the refusal is said here.
-      showError(error, err.message);
+      // The vault was locked by the second confirmation: the refusal is said here, the
+      // dialog stays to try again.
+      showError(error, `${err.message} Rien n'a été supprimé.`);
     } finally {
       password.value = "";
       pin.value = "";

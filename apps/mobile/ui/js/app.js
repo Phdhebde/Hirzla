@@ -1055,7 +1055,12 @@ $("suppression-confirmer").addEventListener("click", () => {
 function supprimer(motDePasse) {
   const form = /** @type {HTMLFormElement} */ ($("form-suppression"));
   occupe(form, async () => {
-    await invoke("erase_vault", { password: motDePasse });
+    try {
+      await invoke("erase_vault", { password: motDePasse });
+    } catch (e) {
+      // The vault was locked by this confirmation; the screen stays to try again.
+      throw { message: `${message(e)} Rien n'a été supprimé.` };
+    }
     quitterSuppression();
     casiers = [];
     courant = null;
@@ -1090,6 +1095,8 @@ document.addEventListener("visibilitychange", () => {
   if (!$("ecran-rejoindre").hidden) return;
   // Nor while naming one more vault, for the same reason.
   if (!$("ecran-nouveau").hidden) return;
+  // Nor under the fingerprint prompt of an erasure: its refusal stays on screen.
+  if (!$("ecran-suppression").hidden) return;
   if (document.visibilityState === "visible") demarrer();
   else masquer();
 });

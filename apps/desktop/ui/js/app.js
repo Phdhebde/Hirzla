@@ -277,6 +277,12 @@ async function poll() {
   try {
     const s = await api.status();
     const before = status?.state;
+    // The second confirmation of an erasure locks the vault (ADR 0091): a refused proof
+    // keeps the dialog open to try again; the lock screen comes once it is closed.
+    if (/** @type {HTMLDialogElement} */ (byId("dialogue-suppression")).open) {
+      pollTimer = window.setTimeout(() => void poll(), POLL_MS);
+      return;
+    }
     status = s;
     if (s.state === "absent" && currentScreen() !== "creation") {
       wipe();
