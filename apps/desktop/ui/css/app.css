@@ -680,6 +680,10 @@ button.lien:hover { color: var(--hz-texte); }
 }
 .dialogue-etroit { width: min(460px, calc(100% - 32px)); }
 .dialogue::backdrop { background: rgba(27, 32, 35, 0.55); }
+/* While a dialog is open, the page under it does not scroll, and a dialog that scrolls does
+   not hand the scroll over to the page when it reaches its end. */
+html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
+.dialogue { overscroll-behavior: contain; }
 /* Dialogs come in from slightly smaller, centred (not anchored to a trigger), and leave
    faster than they come. The palette is opened from the keyboard all day: no motion. */
 .dialogue, .dialogue::backdrop {

@@ -933,6 +933,12 @@ class MembersDialog {
       this.onPrepare(locker, "policy", null);
     });
     this.dialog.addEventListener("close", () => this.wipe());
+    // A click on the backdrop, left of the panel, closes it: it holds no typing to lose
+    // (the search field only finds; nothing is sent until "Ajouter").
+    this.dialog.addEventListener("click", (e) => {
+      if (e.target !== this.dialog || this.busy) return;
+      if (e.clientX < this.dialog.getBoundingClientRect().left) this.dialog.close();
+    });
     byId("ajout-role").addEventListener("change", () => this.showRoleHint());
   }
 
