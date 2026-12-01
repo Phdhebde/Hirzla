@@ -2142,7 +2142,7 @@ Détails :
    lu dans le registre des clés local (inscriptions et révocations du membre) et dans les
    casiers tenus ici (appareils actifs et leurs certificats). Un appareil du membre est
    `{1: appareil bstr(16), 2: cet appareil bool, 3: révoqué bool, 4?: inscrit uint (ms),
-   5?: émis uint (ms), 6?: code d'enrôlement tstr(20), 7: casiers uint}` :
+   5?: émis uint (ms), 6?: code d'enrôlement tstr(20), 7: [casier]}` :
    - 2 : l'appareil de ce noyau, toujours présent ;
    - 3 : révoqué au registre ou dans un casier tenu ici ;
    - 4 : heure indicative du serveur à l'inscription du certificat au registre, absente si le
@@ -2151,7 +2151,8 @@ Détails :
      en rejoignant le compte (`sync-protocol.md` § 14, calculé sur son identifiant et ses
      clés publiques), présents seulement si un casier tenu ici porte le certificat (ou pour
      cet appareil) ; ce n'est pas le code de contrôle de `ServerIdentity` ;
-   - 7 : casiers tenus ici où l'appareil est actif.
+   - 7 : casiers tenus ici où l'appareil est actif, c'est-à-dire ce qu'il a pu lire : après
+     sa révocation, l'interface propose la liste de leurs secrets à changer.
 
    Ordre : cet appareil, puis les appareils actifs par inscription, les révoqués en dernier.
    Données publiques seulement ; le résultat ne dit rien des appareils des autres membres.

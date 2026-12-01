@@ -915,3 +915,9 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .appareil .forme-rond { background: var(--hz-braise); }
 .appareil .forme-triangle { background: var(--hz-texte-secondaire); }
 .appareil-revoque .appareil-titre { color: var(--hz-texte-secondaire); text-decoration: line-through; }
+/* After a revocation: the secrets the revoked device could read, title and locker. */
+#appareils-a-changer { margin-top: 12px; }
+.a-changer { list-style: none; margin: 8px 0 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.a-changer li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--hz-bordure); font-size: 14px; }
+.a-changer li:last-child { border-bottom: 0; }
+.a-changer-casier { color: var(--hz-texte-secondaire); flex: none; }

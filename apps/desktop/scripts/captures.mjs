@@ -426,6 +426,17 @@ for (const theme of only && only !== "serveur" ? [] : ["clair", "sombre"]) {
   const fileAppareils = join(out, `20b-vos-appareils-${theme}.png`);
   await appareils.screenshot({ path: fileAppareils });
   shots.push(fileAppareils);
+
+  // The phone was stolen: revoked from its row, then the secrets it could read, to change.
+  await p.click("#appareils-lignes li:nth-child(2) .bouton-danger");
+  await p.waitForSelector("#dialogue-confirmation[open]");
+  await p.click("#confirmation-oui");
+  await p.waitForSelector("#appareils-a-changer:not([hidden])");
+  await appareils.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(300);
+  const fileRevoque = join(out, `20c-appareil-revoque-${theme}.png`);
+  await appareils.screenshot({ path: fileRevoque });
+  shots.push(fileRevoque);
   await p.close();
 
   // Shared lockers in the list, distinguished; the record of one.

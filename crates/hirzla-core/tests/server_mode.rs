@@ -2876,7 +2876,8 @@ fn a_second_device_is_enrolled_through_the_server() {
         Some(code.replace(char::is_whitespace, "").as_str())
     );
     assert!(p.logged_ms.is_some() && p.issued_ms.is_some());
-    assert_eq!(p.lockers, 2);
+    assert_eq!(p.lockers.len(), 2);
+    assert!(p.lockers.contains(&famille) && p.lockers.contains(&travail));
     // The phone sees the same two devices, itself first.
     let from_phone = devices(&mut phone);
     assert_eq!(from_phone.len(), 2);
@@ -2894,7 +2895,7 @@ fn a_second_device_is_enrolled_through_the_server() {
     let last = list.last().unwrap();
     assert_eq!(last.device, device);
     assert!(last.revoked);
-    assert_eq!(last.lockers, 0);
+    assert!(last.lockers.is_empty());
     assert_eq!(
         alice.server(ServerRequest::DeviceRevoke { device }),
         Err(ServerCode::AlreadyRevoked)

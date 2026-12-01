@@ -36,6 +36,9 @@ pub(crate) fn server_message(code: ServerCode) -> String {
         ServerCode::ServerUnreachable => {
             "serveur injoignable, ou connexion sécurisée impossible.".into()
         }
+        ServerCode::ServerRefused(3) => "le serveur refuse cet appareil : compte pas encore créé, \
+            ou appareil révoqué depuis un autre de vos appareils (définitif)."
+            .into(),
         ServerCode::ServerRefused(c) => format!("le serveur a refusé la demande (code {c})."),
         ServerCode::Forbidden => "votre rôle dans ce casier ne permet pas cette action.".into(),
         ServerCode::UnknownMember => "membre inconnu du serveur.".into(),
@@ -662,7 +665,7 @@ pub fn run_device_list(session: &Session) -> Result<(), String> {
         say(&format!(
             "{}  {state:<12}  {code}  {when}  {} casier(s)",
             hex(&d.device),
-            d.lockers
+            d.lockers.len()
         ));
     }
     if devices.iter().any(|d| !d.this_device && !d.revoked) {

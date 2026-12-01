@@ -470,8 +470,10 @@ export class ServerView {
    * Revokes an unknown device of the member, from its alert (ADR 0059): signed by the member
    * key on this device, published in every locker where the device appears.
    * @param {string} device
+   * @param {string[]} [lockers] lockers it could read (`MemberDevices`): their secrets are
+   *   listed afterwards, to be changed.
    */
-  async revokeDevice(device) {
+  async revokeDevice(device, lockers = []) {
     const ok = await confirmDialog(
       "Révoquer cet appareil ?",
       `L'appareil ${device.slice(0, 8)}… ne pourra plus lire les nouvelles versions de vos casiers. ` +
@@ -481,8 +483,9 @@ export class ServerView {
     );
     if (!ok) return;
     try {
-      const lockers = await api.revokeDevice(device);
-      announce(`Appareil révoqué dans ${count(lockers, "casier", "casiers")}. Leur clé a tourné.`, 6000);
+      const n = await api.revokeDevice(device);
+      announce(`Appareil révoqué dans ${count(n, "casier", "casiers")}. Leur clé a tourné.`, 6000);
+      await this.showSecretsToChange(device, lockers);
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (!this.hooks.onError(err)) announce(REVOKE_DEVICE_REFUSALS[err.code] ?? err.message, 8000);
@@ -511,7 +514,7 @@ export class ServerView {
         const title = d.this_device ? "Ce poste" : `Appareil ${d.device.slice(0, 8)}`;
         const details = [
           d.logged_ms ? `inscrit ${when(d.logged_ms)}` : "pas encore au registre de ce poste",
-          d.revoked ? "révoqué" : count(d.lockers, "casier", "casiers"),
+          d.revoked ? "révoqué" : count(d.lockers.length, "casier", "casiers"),
         ];
         /** @type {HTMLButtonElement | null} */
         let revoke = null;
@@ -519,7 +522,7 @@ export class ServerView {
           revoke = /** @type {HTMLButtonElement} */ (
             h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: "Révoquer" })
           );
-          revoke.addEventListener("click", () => void this.revokeDevice(d.device));
+          revoke.addEventListener("click", () => void this.revokeDevice(d.device, d.lockers));
         }
         return h("li", { class: d.revoked ? "appareil appareil-revoque" : "appareil" }, [
           h("span", { class: `forme ${shape}`, "aria-hidden": "true" }),
@@ -535,6 +538,41 @@ export class ServerView {
         ]);
       }),
     );
+  }
+
+  /**
+   * After a revocation: the secrets of the lockers the device could read, to be changed on
+   * their targets. Titles only, from the listing of this vault.
+   * @param {string} device @param {string[]} lockers
+   */
+  async showSecretsToChange(device, lockers) {
+    const box = byId("appareils-a-changer");
+    if (lockers.length === 0) {
+      box.hidden = true;
+      return;
+    }
+    /** @type {Awaited<ReturnType<typeof api.list>>} */
+    let listing;
+    try {
+      listing = await api.list("", false);
+    } catch {
+      box.hidden = true;
+      return;
+    }
+    const names = new Map(listing.lockers.map((l) => [l.id, l.name]));
+    const items = listing.entries.filter((e) => lockers.includes(e.locker));
+    byId("appareils-a-changer-titre").textContent =
+      `${count(items.length, "secret à changer", "secrets à changer")} : l'appareil ${device.slice(0, 8)} lisait ` +
+      `${count(lockers.length, "casier", "casiers")}.`;
+    byId("appareils-a-changer-liste").replaceChildren(
+      ...items.map((e) =>
+        h("li", {}, [
+          h("span", { class: "a-changer-titre", text: e.title }),
+          h("span", { class: "a-changer-casier", text: names.get(e.locker) ?? "" }),
+        ]),
+      ),
+    );
+    box.hidden = false;
   }
 
   async loadIdentity() {

@@ -45,7 +45,7 @@ impl ServerMode {
                 logged_ms: None,
                 issued_ms: None,
                 enrol_code: None,
-                lockers: 0,
+                lockers: Vec::new(),
             });
         };
         let known = |found: &mut BTreeMap<Id16, MemberDevice>,
@@ -73,7 +73,7 @@ impl ServerMode {
                 }
             }
         }
-        for s in j.lockers.values() {
+        for (id, s) in &j.lockers {
             let Some(a) = s.replica.authorization() else {
                 continue;
             };
@@ -82,7 +82,7 @@ impl ServerMode {
                 for cert in m.devices.values() {
                     known(&mut found, cert);
                     if let Some(d) = found.get_mut(&cert.device) {
-                        d.lockers += 1;
+                        d.lockers.push(*id);
                     }
                 }
             }

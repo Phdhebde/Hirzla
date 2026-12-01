@@ -500,8 +500,9 @@ pub struct MemberDevice {
     /// Its enrolment code (`sync-protocol.md` § 14): the code a new device shows while it
     /// joins, from its identifier and public keys; if its certificate is known here.
     pub enrol_code: Option<String>,
-    /// Lockers held here where it is active.
-    pub lockers: u64,
+    /// Lockers held here where it is active: what it could read, and so the secrets to
+    /// change once it is revoked.
+    pub lockers: Vec<Id16>,
 }
 
 /// An action that takes approvals (`sync-protocol.md` § 7.7, `ApprovalRequest.action`).
@@ -1945,7 +1946,10 @@ fn member_device_value(d: &MemberDevice) -> Value {
     if let Some(c) = &d.enrol_code {
         e.push((6, Value::text(c)));
     }
-    e.push((7, Value::Uint(d.lockers)));
+    e.push((
+        7,
+        Value::Array(d.lockers.iter().map(|l| Value::bytes(l)).collect()),
+    ));
     Value::map(e)
 }
 
@@ -1961,7 +1965,10 @@ fn member_device_from(v: &Value) -> Result<MemberDevice, cbor::CborError> {
             .opt(6)
             .map(|t| text_max(t, 64).map(str::to_owned))
             .transpose()?,
-        lockers: uint(f.req(7)?)?,
+        lockers: array_max(f.req(7)?, MAX_LIST)?
+            .iter()
+            .map(fixed::<16>)
+            .collect::<Result<_, _>>()?,
     })
 }
 
@@ -2851,7 +2858,7 @@ mod tests {
                         logged_ms: Some(1_700_000_000_000),
                         issued_ms: Some(1_699_999_999_000),
                         enrol_code: Some("ABCDEFGHIJKLMNOPQRST".into()),
-                        lockers: 2,
+                        lockers: vec![[5; 16], [6; 16]],
                     },
                     MemberDevice {
                         device: [2; 16],
@@ -2860,7 +2867,7 @@ mod tests {
                         logged_ms: None,
                         issued_ms: None,
                         enrol_code: None,
-                        lockers: 0,
+                        lockers: vec![],
                     },
                 ]),
             ),

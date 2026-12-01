@@ -192,7 +192,12 @@ fn server_message(code: ServerCode) -> String {
         ServerCode::ServerRefused(4) => "Ce serveur ne permet pas encore l'enrôlement d'un \
             appareil : il doit être mis à jour."
             .into(),
-        ServerCode::ServerRefused(3) => "Le serveur ne reconnaît pas cet appareil.".into(),
+        // Code 3 says neither « revoked » nor « unknown » (`sync-protocol.md` § 11.7): both
+        // causes are named.
+        ServerCode::ServerRefused(3) => "Le serveur refuse cet appareil. S'il a été révoqué \
+            depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien, et les \
+            secrets déjà présents restent sur ce téléphone. Sinon, prévenez votre administrateur."
+            .into(),
         ServerCode::ServerRefused(c) => format!("Le serveur a refusé la demande (code {c})."),
         ServerCode::ApprovalInvalid => "Le paquet reçu ne se vérifie pas : recommencez \
             l'enrôlement."

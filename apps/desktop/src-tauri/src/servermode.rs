@@ -220,8 +220,8 @@ pub struct MemberDeviceDto {
     logged_ms: Option<u64>,
     /// The code the device showed while joining the account (`sync-protocol.md` § 14).
     enrol_code: Option<String>,
-    /// Lockers held here where it is active.
-    lockers: u64,
+    /// Lockers held here where it is active (hex identifiers): what it could read.
+    lockers: Vec<String>,
 }
 
 /// Outcome of joining.
@@ -929,7 +929,7 @@ impl AppState {
                 revoked: d.revoked,
                 logged_ms: d.logged_ms,
                 enrol_code: d.enrol_code,
-                lockers: d.lockers,
+                lockers: d.lockers.iter().map(|l| hex(l)).collect(),
             })
             .collect())
     }
