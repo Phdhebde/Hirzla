@@ -122,7 +122,10 @@ fn a_container_beyond_the_budget_is_refused_before_its_items_are_read() {
     assert_eq!(decode_bounded(&bytes, 700).err(), Some(CborError::Limit));
     assert_eq!(decode(&bytes).err(), Some(CborError::Malformed));
     bytes.extend(std::iter::repeat_n(0x00, 300));
-    assert_eq!(decode_bounded(&bytes, 904).unwrap(), decode(&bytes).unwrap());
+    assert_eq!(
+        decode_bounded(&bytes, 904).unwrap(),
+        decode(&bytes).unwrap()
+    );
     assert_eq!(decode_bounded(&bytes, 903).err(), Some(CborError::Limit));
 }
 
