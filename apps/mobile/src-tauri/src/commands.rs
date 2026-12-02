@@ -9,8 +9,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
 use hirzla_core::proto::{
-    ApiValue, ErrorCode, ListEntry, Reply, Request, Selector, Typed, VaultState, MAX_PASSWORD,
-    MAX_QUERY, MAX_TEXT,
+    ApiValue, ErrorCode, ListEntry, Reply, Request, Selector, SetChanges, Typed, VaultState,
+    MAX_PASSWORD, MAX_QUERY, MAX_TEXT,
 };
 use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
 use hirzla_vault::model::Id16;
@@ -706,6 +706,10 @@ pub async fn autofill_request(
 /// application, needs `confirmed`: the user read the warning that names the secret and the
 /// application (ADR 0072 § 3). `vault` names the vault of a proposed secret; without it, the
 /// secret is one of the active vault. The web view never sees the values.
+///
+/// With `remember`, a confirmed fill of a web form then adds the exact origin of the form to
+/// the URLs of the secret (ADR 0092 § 2), so that the next fill of that host proposes it.
+/// The fill does not depend on it: the answer says only whether the origin is now stored.
 #[tauri::command]
 pub async fn autofill_fill(
     state: State<'_>,
@@ -713,7 +717,8 @@ pub async fn autofill_fill(
     target: SecretRef,
     vault: Option<String>,
     confirmed: bool,
-) -> Result<(), MobileError> {
+    remember: bool,
+) -> Result<bool, MobileError> {
     let vault = vault.as_deref().map(vaults::vault_id).transpose()?;
     let form = native.autofill_pending()?.ok_or(MobileError::Invalid(
         "Aucune demande de saisie automatique en cours.",
@@ -721,7 +726,8 @@ pub async fn autofill_fill(
     let Selector::Id { locker, id } = target.selector()? else {
         return Err(MobileError::Protocol);
     };
-    let registered = match autofill_origin(&form) {
+    let origin = autofill_origin(&form);
+    let registered = match &origin {
         Some(origin) => match state.with_vault(&native, vault, |l| {
             l.call(&Request::Fill {
                 locker,
@@ -741,6 +747,7 @@ pub async fn autofill_fill(
         },
         None => None,
     };
+    let already = registered.is_some();
     let (username, password) = match registered {
         Some(pair) => pair,
         None if !confirmed => {
@@ -778,6 +785,46 @@ pub async fn autofill_fill(
             terminal: false,
         })
     });
+    match origin {
+        // Already registered for this host: nothing to store.
+        _ if already => Ok(true),
+        Some(origin) if remember && confirmed => {
+            Ok(remember_origin(&state, &native, vault, &target, &origin).is_ok())
+        }
+        _ => Ok(false),
+    }
+}
+
+/// Adds `origin` to the URLs of `target` (ADR 0092 § 2), unless it is there already. Sends
+/// only the difference, as `api-locale.md` § 24.1 asks: an URL added elsewhere is kept.
+fn remember_origin(
+    state: &AppState,
+    native: &Native<tauri::Wry>,
+    vault: Option<Id16>,
+    target: &SecretRef,
+    origin: &str,
+) -> Result<(), MobileError> {
+    let selector = target.selector()?;
+    let read = Request::ReadSets {
+        selector: selector.clone(),
+    };
+    let urls = match state.with_vault(native, vault, |l| l.call(&read))? {
+        Reply::Sets { urls, .. } => urls,
+        _ => return Err(MobileError::Protocol),
+    };
+    if urls.iter().any(|u| u.as_str() == origin) {
+        return Ok(());
+    }
+    let update = Request::Update {
+        selector,
+        set: Vec::new(),
+        clear: Vec::new(),
+        sets: SetChanges {
+            add_urls: vec![Zeroizing::new(origin.to_owned())],
+            ..SetChanges::default()
+        },
+    };
+    state.with_vault(native, vault, |l| l.call(&update))?;
     Ok(())
 }
 

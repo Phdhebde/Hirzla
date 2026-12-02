@@ -400,3 +400,8 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .puce-alerte .forme-triangle { width: 10px; height: 9px; }
 /* The chip says more than "Open", which goes without saying on the list: it takes its place. */
 .barre:has(#liste-hors-ligne:not([hidden])) .etat { display: none; }
+
+/* Checkbox on the fill confirmation (ADR 0092). */
+.case { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.case input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--hz-braise-foncee); }
+.case[hidden] { display: none; }

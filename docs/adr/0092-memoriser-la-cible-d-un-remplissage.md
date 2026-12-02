@@ -72,6 +72,17 @@ Pour un site, enregistrer ajoute l'origine `https://<hôte>` aux `urls` du secre
   secret sur cet hôte.
 - L'utilisateur voit l'URL ajoutée dans la fiche du secret et peut la retirer.
 
+#### 2.1 Précisions apportées au codage (2026-12-02, HIR-34)
+
+- L'interface Android ne connaît ni le droit d'écriture sur un casier partagé ni le nombre
+  d'URL du secret : la case s'affiche donc pour tout site. Un refus du noyau (lecture seule,
+  32 URL) donne seulement « La cible n'a pas été enregistrée pour ce secret. », et le
+  formulaire reste rempli.
+- L'application lit d'abord les URL du secret (`ReadSets`) et n'envoie l'ajout que si
+  l'origine n'y est pas déjà, en différence (`api-locale.md` § 24.1, point 4).
+- Hirzla rend la main au formulaire dès le remplissage : le message d'échec s'affiche dans
+  Hirzla et peut passer avant que l'utilisateur y revienne.
+
 ### 3. Application : un nouvel ensemble `apps` (format v5)
 
 Pour une application, enregistrer range une **liaison d'application** dans le secret. Le
