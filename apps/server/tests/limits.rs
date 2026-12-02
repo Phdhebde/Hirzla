@@ -1,7 +1,8 @@
 //! Connection bounds of `hirzlad` (ADR 0051, internal review R1): ceilings per source and in
 //! total, refused at once before any TLS work; total handshake deadline; deadline to
-//! authenticate on the device port. Frame ceiling before authentication and quota of
-//! attachment chunks per locker (ADR 0092).
+//! authenticate on the device port. Frame ceiling before authentication, quota of
+//! attachment chunks per locker and exclusive use of the data directory (ADR 0092,
+//! internal review R12, R14 and R15).
 
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic, missing_docs)]
@@ -308,7 +309,11 @@ fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
         .running
         .with_core(|c| c.chunk_bytes(&locker))
         .unwrap();
-    assert_eq!(held, 3 * CHUNK as u64, "the sealed bytes of each chunk, once");
+    assert_eq!(
+        held,
+        3 * CHUNK as u64,
+        "the sealed bytes of each chunk, once"
+    );
     // Beyond the quota.
     assert_eq!(
         refusal(bc.request(kind::PUT_CHUNK, put(&locker, &a2, 1, 4))),
@@ -346,5 +351,27 @@ fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
     let back = bc
         .request(kind::GET_CHUNK, proto::get_chunk_value(&locker, &a1, 1))
         .unwrap();
-    assert_eq!(proto::read_blob(&back.body, MAX_FRAME).unwrap(), vec![1; CHUNK]);
+    assert_eq!(
+        proto::read_blob(&back.body, MAX_FRAME).unwrap(),
+        vec![1; CHUNK]
+    );
+}
+
+/// A second server on the same data directory is refused while the first runs, and starts
+/// once the first has stopped (ADR 0092).
+#[test]
+fn a_data_directory_serves_one_process_at_a_time() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = init_data(&tmp.path().join("data"));
+    let pki = Pki::new(tmp.path());
+    let first = hirzla_server::net::start(common::config(&pki, &data)).unwrap();
+    match hirzla_server::net::start(common::config(&pki, &data)) {
+        Err(hirzla_server::ServerError::Config(_)) => {}
+        Err(e) => panic!("expected a configuration error, got {e:?}"),
+        Ok(_) => panic!("a second server started on the same directory"),
+    }
+    first.stop();
+    hirzla_server::net::start(common::config(&pki, &data))
+        .unwrap()
+        .stop();
 }

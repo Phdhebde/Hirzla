@@ -35,7 +35,7 @@ use crate::proto::{
     self, code, kind, AdminStatus, FrameBuffer, Message, ALPN, EXPORTER_LABEL, EXPORTER_LEN,
 };
 use crate::seal::{SealProvider, Unsealer};
-use crate::store::SealHeader;
+use crate::store::{DirLock, SealHeader};
 use crate::ServerError;
 
 /// Total deadline of the TLS handshake.
@@ -208,6 +208,9 @@ pub struct Config {
 }
 
 struct Shared {
+    /// Exclusive use of the data directory, for as long as a listener or a connection may
+    /// touch it (ADR 0092).
+    _lock: DirLock,
     dir: PathBuf,
     header: SealHeader,
     late_retention: LateRetention,
@@ -233,18 +236,22 @@ pub struct Running {
 }
 
 impl Running {
-    /// Stops accepting and waits for the listeners.
+    /// Stops accepting, waits for the listeners, then for the connections to end: on return,
+    /// nothing touches the data directory any more and its lock is released.
     pub fn stop(self) {
         self.shared.stop.store(true, Ordering::SeqCst);
-        for t in self.threads {
-            let _ = t.join();
-        }
+        self.wait();
     }
 
-    /// Blocks until the listeners end.
+    /// Blocks until the listeners end, then until the connections end (each one sees the
+    /// stop flag within [`POLL`], or its deadlines).
     pub fn wait(self) {
         for t in self.threads {
             let _ = t.join();
+        }
+        let shared = self.shared;
+        while Arc::strong_count(&shared) > 1 {
+            std::thread::sleep(Duration::from_millis(10));
         }
     }
 
@@ -271,9 +278,9 @@ pub fn start(config: Config) -> Result<Running, ServerError> {
 /// Binds both ports and starts serving, sealed, with the given bounds.
 ///
 /// # Errors
-/// [`ServerError::Config`] if both ports are the same or a bound is zero
-/// ([`Limits::validate`]),
-/// [`ServerError::Io`], header errors.
+/// [`ServerError::Config`] if both ports are the same, a bound is zero
+/// ([`Limits::validate`]) or the data directory is in use by another process
+/// ([`DirLock`]), [`ServerError::Io`], header errors.
 pub fn start_with_limits(
     config: Config,
     device_limits: Limits,
@@ -286,9 +293,11 @@ pub fn start_with_limits(
             "the administration port must differ from the device port",
         ));
     }
+    let lock = DirLock::acquire(&config.data_dir)?;
     let header = SealHeader::read(&config.data_dir)?;
     let dealer = header.dealer.clone().ok_or(ServerError::SealUnavailable)?;
     let shared = Arc::new(Shared {
+        _lock: lock,
         dir: config.data_dir.clone(),
         header,
         late_retention: config.late_retention,

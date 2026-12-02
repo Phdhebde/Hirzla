@@ -36,7 +36,7 @@ use hirzla_access::Role;
 use hirzla_crypto::sign::{DeviceDomain, DeviceSigningKey};
 use hirzla_crypto::sym::{self, SealedBox, SymmetricKey};
 use hirzla_server::seal::{SealProvider, ShamirSeal};
-use hirzla_server::store::{Record, SealHeader, Store};
+use hirzla_server::store::{Record, SealHeader, Store, LOCK_FILE};
 use hirzla_sync::testing::TestMember;
 use hirzla_sync::{AccessAuthorizer, OpStatus};
 use hirzla_vault::cbor::{self, Value};
@@ -87,6 +87,9 @@ fn copy_tree(from: &Path, to: &Path) {
         let dst = to.join(p.file_name().unwrap());
         if p.is_dir() {
             copy_tree(&p, &dst);
+        } else if p.file_name() == Some(std::ffi::OsStr::new(LOCK_FILE)) {
+            // Locked by the running server (unreadable on Windows) and always empty.
+            assert_eq!(std::fs::metadata(&p).unwrap().len(), 0);
         } else {
             std::fs::copy(&p, &dst).unwrap();
         }

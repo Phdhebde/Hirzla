@@ -42,6 +42,8 @@ use crate::ServerError;
 const HEADER_FILE: &str = "hirzlad.seal";
 const RECORDS_FILE: &str = "records.log";
 const REWRITE_FILE: &str = "records.log.tmp";
+/// Empty file whose exclusive advisory lock marks the directory in use (ADR 0092).
+pub const LOCK_FILE: &str = "hirzlad.lock";
 /// Version of the data directory written (ADR 0040, 0047, 0069). Older versions are opened
 /// and upgraded when the first record of a later version is written.
 pub const STORE_VERSION: u64 = 5;
@@ -637,6 +639,38 @@ fn read_records(
     Ok((records, pos))
 }
 
+/// Exclusive use of a data directory by one process (ADR 0092): an advisory lock on
+/// [`LOCK_FILE`], held until the value is dropped (or the process ends, whatever the way).
+/// Two `hirzlad` on the same directory would both append to `records.log` under the same
+/// ranks; the second is refused instead.
+#[derive(Debug)]
+pub struct DirLock {
+    _file: File,
+}
+
+impl DirLock {
+    /// Takes the lock of `dir`, which must exist, without waiting.
+    ///
+    /// # Errors
+    /// [`ServerError::Config`] if another process (or another [`DirLock`]) holds it,
+    /// [`ServerError::Io`].
+    pub fn acquire(dir: &Path) -> Result<DirLock, ServerError> {
+        let file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(dir.join(LOCK_FILE))?;
+        match file.try_lock() {
+            Ok(()) => Ok(DirLock { _file: file }),
+            Err(fs::TryLockError::WouldBlock) => Err(ServerError::Config(
+                "the data directory is in use by another hirzlad process",
+            )),
+            Err(fs::TryLockError::Error(e)) => Err(ServerError::Io(e)),
+        }
+    }
+}
+
 /// The open storage.
 pub struct Store {
     dir: PathBuf,
@@ -652,14 +686,15 @@ impl Store {
     /// Returns the header.
     ///
     /// # Errors
-    /// [`ServerError::Config`] if the directory already holds a server, [`ServerError::Io`],
-    /// [`ServerError::Crypto`].
+    /// [`ServerError::Config`] if the directory already holds a server or is in use
+    /// ([`DirLock`]), [`ServerError::Io`], [`ServerError::Crypto`].
     pub fn init(
         dir: &Path,
         provider: &dyn SealProvider,
         dealer: Option<VerifyingKey>,
     ) -> Result<SealHeader, ServerError> {
         fs::create_dir_all(dir)?;
+        let _lock = DirLock::acquire(dir)?;
         if dir.join(HEADER_FILE).exists() {
             return Err(ServerError::Config(
                 "the data directory already holds a server",
@@ -1015,5 +1050,26 @@ mod tests {
         let header = Store::init(dir.path(), &setup.seal, Some(setup.dealer.clone())).unwrap();
         assert!(other.seal.unwrap(&header.wrapped_storage_key).is_err());
         assert!(Store::init(dir.path(), &setup.seal, None).is_err());
+    }
+
+    #[test]
+    fn a_data_directory_in_use_is_refused_until_released() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = DirLock::acquire(dir.path()).unwrap();
+        assert!(matches!(
+            DirLock::acquire(dir.path()),
+            Err(ServerError::Config(_))
+        ));
+        // `init` takes the lock too: nothing is written while another process holds it.
+        let setup = ShamirSeal::generate(2, 3).unwrap();
+        assert!(matches!(
+            Store::init(dir.path(), &setup.seal, None),
+            Err(ServerError::Config(_))
+        ));
+        assert!(!dir.path().join(HEADER_FILE).exists());
+        drop(first);
+        let again = DirLock::acquire(dir.path()).unwrap();
+        drop(again);
+        Store::init(dir.path(), &setup.seal, None).unwrap();
     }
 }
