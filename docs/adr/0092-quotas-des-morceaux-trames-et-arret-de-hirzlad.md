@@ -1,7 +1,8 @@
 # ADR 0092 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
 
 - Statut : proposé (points 1 à 3, 6 et 7 implémentés, à confirmer par le mainteneur ;
-  points 4 et 5, et l'événement d'audit du point 7, à trancher)
+  points 4 et 5, la limite d'éléments par opération du point 6 et l'événement d'audit du
+  point 7, à trancher)
 - Date : 2026-12-02
 
 ## Contexte
@@ -183,6 +184,15 @@ demanderait l'option B avec une exception écrite à la règle 6.
   `FrameBuffer::next_message`).
 - `Message::decode` ne copie plus le corps du message : il le sort de la valeur décodée, ce
   qui évite de doubler la mémoire tenue.
+- **À trancher : les opérations portées par `Push` (R19).** Le budget compte une opération
+  pour un seul élément, une chaîne d'octets. Le serveur décode ensuite chaque opération avec
+  `Operation::decode` (`check_and_store`, étape 1, avant tout contrôle d'accès), donc avec
+  `cbor::decode` sans budget, sur 4 Mio au plus (`MAX_OPERATION_LEN`). Une opération faite
+  d'entiers d'un octet se décode en 4,2 millions d'éléments au plus, soit de l'ordre de 130 à
+  200 Mo le temps du décodage (estimation à la lecture du code, non mesurée). Ce décodage se
+  fait sous le verrou du noyau : une opération à la fois, pendant laquelle les autres
+  connexions attendent. Le borner demande une limite d'éléments par opération, donc une
+  limite du format (`format.md` § 7.1) : non implémenté.
 
 ### 7. File bornée des événements d'administration pendant le scellement (implémenté)
 
@@ -228,7 +238,8 @@ demanderait l'option B avec une exception écrite à la règle 6.
   le serveur tourne ; il est toujours vide.
 - Un appareil authentifié ne fait plus construire au serveur plus de 2^19 éléments par trame ;
   un serveur hostile, pas plus de `MAX_FRAME / 3` à un appareil. Aucun message légitime n'est
-  refusé : chaque type a déjà une borne par tableau qui le tient sous le budget.
+  refusé : chaque type a déjà une borne par tableau qui le tient sous le budget. Le contenu
+  des opérations d'un `Push`, décodé ensuite, n'entre pas dans ce budget (point 6, R19).
 - Pendant le scellement, des échecs de connexion d'administration au-delà de 256 ne sont plus
   journalisés un à un : seul leur nombre est donné à l'opérateur. Un attaquant peut donc
   masquer les échecs suivants dans le journal signé (pas dans la sortie de l'opérateur) ; les
