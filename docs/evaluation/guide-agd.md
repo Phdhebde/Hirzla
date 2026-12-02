@@ -149,11 +149,11 @@ hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
   s'arrête (code 2) avant de lire les clés et d'ouvrir les ports. Au démarrage, il affiche les
   bornes appliquées sur la sortie d'erreur (`bounds: devices … ; administration …`).
 - Avant de s'authentifier, un appareil ne peut envoyer que des trames de 64 Kio au plus ; le
-  port d'administration, 128 Kio (ADR 0092). Au-delà, la connexion est coupée.
+  port d'administration, 128 Kio (ADR 0093). Au-delà, la connexion est coupée.
 - Quotas par casier, non réglables : 1 000 000 opérations et 4 Gio d'opérations, plus 4 Gio
-  de morceaux de fichiers joints comptés à part (ADR 0092). Au-delà, le poste reçoit le
+  de morceaux de fichiers joints comptés à part (ADR 0093). Au-delà, le poste reçoit le
   code 8 (quota dépassé). Le serveur ne retire pas encore les morceaux des fichiers joints
-  supprimés (ADR 0092, point 4) : surveiller la taille du répertoire de données.
+  supprimés (ADR 0093, point 4) : surveiller la taille du répertoire de données.
 - Un répertoire de données ne sert qu'un processus : `hirzlad serve` et `hirzlad init` y
   prennent un verrou exclusif (fichier vide `hirzlad.lock`, à ne pas supprimer pendant que le
   serveur tourne). Un second `hirzlad` sur le même `--data` s'arrête aussitôt avec « the data
@@ -215,7 +215,7 @@ hirzla serveur sync
   `SIGTERM` ou `SIGINT` (arrêt par systemd, Ctrl-C) arrêtent le processus aussitôt, sans perte :
   chaque enregistrement et chaque événement d'audit est écrit sur disque avant la réponse, un
   enregistrement déchiré est coupé au démarrage suivant, et le poste renvoie une demande
-  restée sans réponse. Le serveur redémarre **scellé** dans les deux cas (ADR 0092, point 5).
+  restée sans réponse. Le serveur redémarre **scellé** dans les deux cas (ADR 0093, point 5).
 - Journal d'audit : vérifier régulièrement l'export avec `hirzla-audit-verify` et la clé du
   serveur épinglée par l'auditeur.
 

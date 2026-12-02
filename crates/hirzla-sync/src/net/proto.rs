@@ -231,7 +231,7 @@ pub fn read_message<R: Read>(r: &mut R) -> Result<Message, NetError> {
 ///
 /// A frame whose announced length is above the buffer's limit is refused as soon as its
 /// length prefix arrives, before its body is buffered. The limit is [`MAX_FRAME`] by
-/// default; a server lowers it while the peer is not authenticated (ADR 0092).
+/// default; a server lowers it while the peer is not authenticated (ADR 0093).
 #[derive(Debug)]
 pub struct FrameBuffer {
     buf: Vec<u8>,
