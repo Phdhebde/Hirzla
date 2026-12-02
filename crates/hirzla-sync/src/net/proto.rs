@@ -228,12 +228,45 @@ pub fn read_message<R: Read>(r: &mut R) -> Result<Message, NetError> {
 }
 
 /// Accumulates bytes read without blocking and cuts them into frames.
-#[derive(Debug, Default)]
+///
+/// A frame whose announced length is above the buffer's limit is refused as soon as its
+/// length prefix arrives, before its body is buffered. The limit is [`MAX_FRAME`] by
+/// default; a server lowers it while the peer is not authenticated (ADR 0092).
+#[derive(Debug)]
 pub struct FrameBuffer {
     buf: Vec<u8>,
+    limit: usize,
+}
+
+impl Default for FrameBuffer {
+    fn default() -> Self {
+        FrameBuffer::with_limit(MAX_FRAME)
+    }
 }
 
 impl FrameBuffer {
+    /// An empty buffer that refuses any frame longer than `limit` bytes (length prefix
+    /// excluded). A limit above [`MAX_FRAME`] is lowered to it.
+    #[must_use]
+    pub fn with_limit(limit: usize) -> Self {
+        FrameBuffer {
+            buf: Vec::new(),
+            limit: limit.min(MAX_FRAME),
+        }
+    }
+
+    /// Changes the limit for the frames not yet cut, for example once the peer has
+    /// authenticated. A limit above [`MAX_FRAME`] is lowered to it.
+    pub fn set_limit(&mut self, limit: usize) {
+        self.limit = limit.min(MAX_FRAME);
+    }
+
+    /// The current limit.
+    #[must_use]
+    pub fn limit(&self) -> usize {
+        self.limit
+    }
+
     /// Adds bytes read from the stream.
     pub fn extend(&mut self, bytes: &[u8]) {
         self.buf.extend_from_slice(bytes);
@@ -250,7 +283,7 @@ impl FrameBuffer {
         let mut len = [0u8; 4];
         len.copy_from_slice(head);
         let len = usize::try_from(u32::from_be_bytes(len)).map_err(|_| NetError::Malformed)?;
-        if len > MAX_FRAME {
+        if len > self.limit {
             return Err(NetError::Malformed);
         }
         if self.buf.len() < 4 + len {
@@ -1564,6 +1597,29 @@ mod tests {
         let mut fb = FrameBuffer::default();
         fb.extend(&u32::MAX.to_be_bytes());
         assert!(fb.next_message().is_err());
+    }
+
+    #[test]
+    fn a_frame_above_the_buffer_limit_is_refused_from_its_prefix() {
+        let small = Message::new(kind::PING, 1, empty()).to_frame().unwrap();
+        let mut fb = FrameBuffer::with_limit(small.len() - 4);
+        fb.extend(&small);
+        assert!(fb.next_message().unwrap().is_some());
+        // Only the length prefix has arrived: refused before any body is buffered.
+        let mut fb = FrameBuffer::with_limit(1024);
+        fb.extend(&1025u32.to_be_bytes());
+        assert!(fb.next_message().is_err());
+        let mut fb = FrameBuffer::with_limit(1024);
+        fb.extend(&1024u32.to_be_bytes());
+        assert!(fb.next_message().unwrap().is_none());
+        // Raised after authentication, never above the protocol ceiling.
+        let mut fb = FrameBuffer::with_limit(1024);
+        fb.set_limit(usize::MAX);
+        assert_eq!(fb.limit(), MAX_FRAME);
+        fb.extend(&1025u32.to_be_bytes());
+        assert!(fb.next_message().unwrap().is_none());
+        assert_eq!(FrameBuffer::default().limit(), MAX_FRAME);
+        assert_eq!(FrameBuffer::with_limit(usize::MAX).limit(), MAX_FRAME);
     }
 
     #[test]
