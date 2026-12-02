@@ -1,14 +1,16 @@
 # ADR 0092 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
 
 - Statut : proposé (points 1 à 3, 6 et 7 implémentés, à confirmer par le mainteneur ;
-  points 4 et 5 et la limite d'éléments par opération du point 6 à trancher ; événement
-  d'audit du point 7 décidé par le mainteneur le 2026-12-02)
+  points 4 et 5 et le contenu scellé du point 6 à trancher ; limite d'éléments par
+  opération du point 6 et événement d'audit du point 7 décidés par le mainteneur le
+  2026-12-02)
 - Date : 2026-12-02
 
 ## Contexte
 
-Une revue de sécurité de `hirzlad` (tickets HIR-24, HIR-25 et HIR-29,
-`docs/evaluation/revue-interne.md`, R12 à R18) relève sept défauts :
+Une revue de sécurité de `hirzlad` (tickets HIR-24, HIR-25, HIR-29 et HIR-31,
+`docs/evaluation/revue-interne.md`, R12 à R20) relève sept défauts, puis deux autres à la
+relecture du correctif du sixième (R19 et R20, point 6 de la décision) :
 
 1. **Morceaux sans quota (R12).** `PutChunk` range chaque morceau de fichier joint dans le
    journal et en mémoire sans borne. Les quotas du § 11.8, point 6, de `sync-protocol.md`
@@ -184,15 +186,32 @@ demanderait l'option B avec une exception écrite à la règle 6.
   `FrameBuffer::next_message`).
 - `Message::decode` ne copie plus le corps du message : il le sort de la valeur décodée, ce
   qui évite de doubler la mémoire tenue.
-- **À trancher : les opérations portées par `Push` (R19).** Le budget compte une opération
-  pour un seul élément, une chaîne d'octets. Le serveur décode ensuite chaque opération avec
-  `Operation::decode` (`check_and_store`, étape 1, avant tout contrôle d'accès), donc avec
-  `cbor::decode` sans budget, sur 4 Mio au plus (`MAX_OPERATION_LEN`). Une opération faite
-  d'entiers d'un octet se décode en 4,2 millions d'éléments au plus, soit de l'ordre de 130 à
-  200 Mo le temps du décodage (estimation à la lecture du code, non mesurée). Ce décodage se
-  fait sous le verrou du noyau : une opération à la fois, pendant laquelle les autres
-  connexions attendent. Le borner demande une limite d'éléments par opération, donc une
-  limite du format (`format.md` § 7.1) : non implémenté.
+- **Limite d'éléments par opération (R19, décidé par le mainteneur le 2026-12-02,
+  implémenté).** Le budget des trames compte une opération d'un `Push` pour un seul élément,
+  une chaîne d'octets. Le serveur la décodait ensuite avec `Operation::decode` sans budget
+  (`check_and_store`, étape 1, avant tout contrôle d'accès), sous le verrou du noyau ; les
+  appareils du casier la décodent de même quand ils la reçoivent. 4 Mio d'entiers d'un octet
+  font 4,2 millions d'éléments, de l'ordre de 130 à 200 Mo (estimation à la lecture du code,
+  non mesurée). Une opération se décode désormais en au plus **2^19 éléments**
+  (`MAX_OPERATION_ITEMS`), règle du format (`format.md` § 7.1) appliquée dans
+  `Operation::decode`, donc par le serveur et par les appareils. Le pire cas tombe vers
+  30 Mo (estimation).
+  - Plus grandes opérations légitimes, mesurées (test
+    `the_largest_control_bodies_fit_the_item_budget_of_an_operation`) : `Compact` et
+    `QuarantineAccept` de 65 536 identifiants, 65 573 éléments ; `QuarantineReject`, 65 575 ;
+    `Rotate` de 2 000 enveloppes et 4 096 époques enveloppées (3,96 Mio), 63 095 ;
+    `EnvelopeAdd` de 2 200 enveloppes (3,97 Mio), 19 837. La limite laisse une marge de 8.
+  - `FORMAT_VERSION` ne change pas : aucun appareil n'a pu écrire une opération au-delà de
+    la limite, donc aucun coffre ni journal existant n'est refusé.
+- **À trancher : le contenu scellé d'une opération (R20).** Une fois descellé, le contenu
+  (`SealedPayload`, jusqu'à 4 Mio) est décodé par chaque appareil du casier avec
+  `cbor::decode` sans budget. Un membre qui a le droit d'écrire dans un casier partagé peut
+  donc faire tenir de l'ordre de 130 à 200 Mo à chaque appareil qui lit son opération
+  (estimation, non mesurée) ; le serveur, qui ne descelle rien, n'est pas concerné. La limite
+  de 2^19 ne convient pas telle quelle : le passé causal d'une `Compact` qui remplit une
+  opération atteint, d'après le format de `PrunedPast`, de l'ordre de 540 000 éléments
+  (calcul, non mesuré). Il faut une limite propre, par exemple 2^20, et la vérifier sur les
+  plus grands `SecretBody` et `CompactPast` légitimes : non implémenté.
 
 ### 7. File bornée des événements d'administration pendant le scellement (implémenté)
 
@@ -240,7 +259,9 @@ demanderait l'option B avec une exception écrite à la règle 6.
 - Un appareil authentifié ne fait plus construire au serveur plus de 2^19 éléments par trame ;
   un serveur hostile, pas plus de `MAX_FRAME / 3` à un appareil. Aucun message légitime n'est
   refusé : chaque type a déjà une borne par tableau qui le tient sous le budget. Le contenu
-  des opérations d'un `Push`, décodé ensuite, n'entre pas dans ce budget (point 6, R19).
+  des opérations d'un `Push`, décodé ensuite, a sa propre limite : 2^19 éléments par
+  opération, pour le serveur comme pour les appareils (point 6, R19). Le contenu scellé,
+  que seuls les appareils décodent, n'est pas encore borné (R20).
 - Pendant le scellement, des échecs de connexion d'administration au-delà de 256 ne sont plus
   journalisés un à un : le journal signé en porte le nombre (`admin_events_dropped`), pas
   l'adresse source de chacun. Les connexions réussies restent journalisées jusqu'à 256.
@@ -258,7 +279,9 @@ demanderait l'option B avec une exception écrite à la règle 6.
   `a_large_input_over_the_budget_is_refused_quickly`,
   `the_budget_admits_exactly_the_items_of_a_value` (`hirzla-vault`),
   `a_frame_over_the_item_budget_is_refused_before_it_is_built`,
-  `the_largest_legitimate_messages_fit_the_item_budgets` (`hirzla-sync`), cible de fuzz
+  `the_largest_legitimate_messages_fit_the_item_budgets` (`hirzla-sync`),
+  `an_operation_over_the_item_budget_is_refused` (`hirzla-vault`),
+  `the_largest_control_bodies_fit_the_item_budget_of_an_operation` (`hirzla-access`), cible de fuzz
   `decode_sync_message` (les deux budgets et `FrameBuffer`) ; point 7 :
   `the_sealed_queue_is_bounded_and_counts_what_it_drops` (`apps/server/src/net.rs`).
 
