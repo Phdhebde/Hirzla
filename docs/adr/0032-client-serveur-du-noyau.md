@@ -120,6 +120,8 @@ sont rejoints (genèse épinglée à la seule `LockerCreate` reçue, ADR 0018).
   aucune clé ni code n'est ajouté, et sans serveur rien ne change. `Delete` avec `purger` est
   `Unsupported` dans un casier partagé (la purge par opération n'est pas encore exposée).
   `Match` et `Fill` (profil navigateur) ne voient pas les casiers partagés dans ce lot.
+  *Amendé par l'ADR 0092 § 5 (2026-12-02) : ils les parcourent désormais, avec les mêmes
+  règles.*
 
 ### 9. Concurrence
 

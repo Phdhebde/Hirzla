@@ -3,7 +3,7 @@
 - Statut : **accepté** (2026-12-02, par le mainteneur)
 - Date : 2026-12-02
 - Ticket : HIR-32
-- Amende : ADR 0080 § 6.1 (« l'association n'est pas encore rangée dans le
+- Amende : ADR 0032 § 8 (§ 5 ci-dessous) ; ADR 0080 § 6.1 (« l'association n'est pas encore rangée dans le
   secret ») ; `format.md` § 5.3, § 8.3 et § 10 (format v5) ; `api-locale.md` § 10 (nouvelle
   version) et § 25.13
 - Ne change pas : ADR 0026 (comparaison exacte des hôtes), `modele-de-menace.md` F10
@@ -142,6 +142,36 @@ l'avertissement.
   (ADR 0080 § 6.1).
 - Le serveur reste aveugle : `urls` et `apps` sont dans le chiffré du secret (règle 3).
 - Aucun appel sortant : pas de Digital Asset Links (règle 7).
+
+### 5. Casiers partagés dans `Match` et `Fill` (ajouté le 2026-12-02, HIR-35)
+
+Constaté au premier essai de la partie site : le secret Instagram du mainteneur est dans un
+casier partagé, et il contient déjà `https://www.instagram.com`. Il n'est pourtant jamais
+proposé, parce que `Match` et `Fill` ne parcourent que les casiers personnels (ADR 0032 § 8,
+« dans ce lot »). La mémorisation de la cible ne sert donc à rien pour un secret partagé.
+
+**Décision (mainteneur, 2026-12-02) : `Match` et `Fill` parcourent aussi les casiers
+partagés lisibles**, sur la copie du serveur, comme `List` et `Read` le font déjà :
+
+- mêmes règles : hôte exact, origine `https` canonique, secret actif de type mot de passe ;
+- `Fill` sur un secret partagé lit la version fusionnée de la copie locale, comme `Read` ;
+- aucune clé, aucune opération, aucun code d'erreur nouveau : pas de nouvelle version de
+  l'API ;
+- le profil navigateur, donc l'extension, en profite : il obtient un secret partagé, et
+  seulement pour l'origine exacte qu'il nomme, ce qu'il obtient déjà d'un secret personnel.
+
+Ce que voit un membre retiré d'un casier ne change pas : il garde ce qu'il avait lu avant son
+retrait, comme dans `List` et `Read`, et ne lit rien de ce qui est écrit après (rotation de
+la clé de casier, F2).
+
+### 6. Changer de coffre depuis l'écran « Remplir » (ajouté le 2026-12-02, HIR-36)
+
+Le téléphone peut tenir plusieurs coffres (ADR 0085). Les correspondances couvrent tous les
+coffres **ouverts**, et la recherche ne porte que sur le coffre affiché. Sur l'écran
+« Remplir dans … », la puce du coffre affiché ouvre la liste des coffres : l'utilisateur en
+choisit un autre, le déverrouille si besoin, et revient à la **même** demande pour y chercher
+un secret. La règle de l'avertissement ne change pas : un secret qui n'est pas enregistré pour
+la cible demande toujours la confirmation.
 
 ## Conséquences
 
