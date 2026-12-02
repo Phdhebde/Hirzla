@@ -1,19 +1,21 @@
 //! Connection bounds of `hirzlad` (ADR 0051, internal review R1): ceilings per source and in
 //! total, refused at once before any TLS work; total handshake deadline; deadline to
-//! authenticate on the device port.
+//! authenticate on the device port. Frame ceiling before authentication (ADR 0092).
 
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic, missing_docs)]
 
 mod common;
 
-use std::io::{ErrorKind, Read};
+use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
 
 use common::{init_data, Pki, Server, SERVER_NAME};
-use hirzla_server::net::Limits;
+use hirzla_server::net::{Limits, PREAUTH_MAX_FRAME};
+use hirzla_server::proto::{self, kind, Auth, Hello, Message, MAX_FRAME};
 use hirzla_sync::net::client::connect_tls;
+use hirzla_sync::testing::TestMember;
 
 /// What a read on a connection says within `wait`.
 #[derive(Debug, PartialEq, Eq)]
@@ -155,4 +157,57 @@ fn zero_ceiling_is_a_configuration_error() {
         ..Limits::DEVICE
     };
     assert!(hirzla_server::net::start_with_limits(config, zero, Limits::ADMIN).is_err());
+}
+
+/// A `Hello`, then a length prefix above the ceiling before authentication: the server cuts
+/// the connection without waiting for the body. A prefix at the ceiling is waited for.
+#[test]
+fn a_large_frame_before_auth_cuts_the_connection() {
+    let (_tmp, s) = server(Limits::DEVICE, Limits::ADMIN);
+    let device = TestMember::new().device();
+    let hello = Hello {
+        versions: vec![proto::VERSION],
+        member: device.member_id(),
+        device: device.device_id(),
+        nonce: [7; 32],
+    };
+    let hello = Message::new(kind::HELLO, 1, hello.to_value());
+
+    for (len, expected) in [
+        (PREAUTH_MAX_FRAME + 1, Fate::Closed),
+        (MAX_FRAME, Fate::Closed),
+        (PREAUTH_MAX_FRAME, Fate::Open),
+    ] {
+        let mut tls = connect_tls(s.running.addr, SERVER_NAME, &s.device_tls).unwrap();
+        proto::write_message(&mut tls, &hello).unwrap();
+        let ack = proto::read_message(&mut tls).unwrap();
+        assert_eq!(ack.kind, kind::HELLO_ACK);
+        let len = u32::try_from(len).unwrap();
+        tls.write_all(&len.to_be_bytes()).unwrap();
+        tls.write_all(&[0xa0; 1024]).unwrap();
+        tls.flush().unwrap();
+        tls.sock
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        assert_eq!(fate(&mut tls), expected, "frame of {len} bytes");
+    }
+}
+
+/// The ceiling before authentication leaves room for the largest message allowed then:
+/// `Auth` with its certificate.
+#[test]
+fn the_ceiling_before_auth_holds_an_auth_with_its_certificate() {
+    let device = TestMember::new().device();
+    let auth = Auth {
+        sig: device.sign_session(&[1; 200]).unwrap(),
+        cert: Some(device.cert().clone()),
+    };
+    let frame = Message::new(kind::AUTH, u64::MAX, auth.to_value())
+        .to_frame()
+        .unwrap();
+    assert!(
+        frame.len() * 3 <= PREAUTH_MAX_FRAME,
+        "{} bytes leave too little margin",
+        frame.len()
+    );
 }

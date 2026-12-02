@@ -46,6 +46,15 @@ const POLL: Duration = Duration::from_millis(50);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// Longest pause of the accept loop after repeated `accept` errors.
 const ACCEPT_BACKOFF_MAX: Duration = Duration::from_secs(1);
+/// Largest frame a device may send before its `Auth` is accepted (ADR 0092). The messages
+/// allowed then are `Hello`, `Auth`, `MailboxGet`, `MailboxPut` (blob of 8 KiB at most),
+/// `Ping` and `Bye`; the largest is `Auth` with its `DeviceCert`, about 14 KiB. Above it,
+/// the connection is cut before the body is buffered: a thousand unauthenticated
+/// connections pin at most 64 MiB instead of 16 GiB.
+pub const PREAUTH_MAX_FRAME: usize = 64 * 1024;
+/// Largest frame on the administration port (ADR 0092): the largest message is a seal share
+/// (64 KiB at most) or the member keys of a new account.
+pub const ADMIN_MAX_FRAME: usize = 128 * 1024;
 
 /// Bounds of one port (ADR 0051). Beyond a ceiling, a new connection is closed at once.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -425,7 +434,8 @@ fn device_connection(
     let accepted = Instant::now();
     let (mut s, ip, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
     let mut session = Session::new(ip, exporter);
-    let mut fb = FrameBuffer::default();
+    // Small frames only until the device has proved its key (ADR 0092).
+    let mut fb = FrameBuffer::with_limit(PREAUTH_MAX_FRAME);
     let mut last = Instant::now();
     loop {
         if shared.stop.load(Ordering::SeqCst) || last.elapsed() > IDLE_TIMEOUT {
@@ -452,6 +462,9 @@ fn device_connection(
             }
             if session.closed() {
                 return Ok(());
+            }
+            if session.device().is_some() {
+                fb.set_limit(proto::MAX_FRAME);
             }
         }
         let spontaneous = {
@@ -600,7 +613,7 @@ fn admin_connection(
             ip,
         },
     )?;
-    let mut fb = FrameBuffer::default();
+    let mut fb = FrameBuffer::with_limit(ADMIN_MAX_FRAME);
     let mut last = Instant::now();
     loop {
         if shared.stop.load(Ordering::SeqCst) || last.elapsed() > IDLE_TIMEOUT {
