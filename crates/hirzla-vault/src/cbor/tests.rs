@@ -71,6 +71,87 @@ fn huge_declared_lengths_do_not_allocate() {
     assert!(decode(&hex("5bffffffffffffffff")).is_err());
 }
 
+/// Number of items of a value, as [`decode_bounded`] counts them.
+fn items(v: &Value) -> usize {
+    1 + match v {
+        Value::Array(a) => a.iter().map(items).sum(),
+        Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+        _ => 0,
+    }
+}
+
+#[test]
+fn the_item_budget_counts_every_item() {
+    // [0, [1, 2], {1: null}]: 1 + 1 + (1 + 2) + (1 + 2) = 8 items.
+    let bytes = hex("8300820102a101f6");
+    let v = decode(&bytes).unwrap();
+    assert_eq!(items(&v), 8);
+    assert_eq!(decode_bounded(&bytes, 8).unwrap(), v);
+    assert_eq!(decode_bounded(&bytes, 7).err(), Some(CborError::Limit));
+    assert_eq!(decode_bounded(&bytes, 0).err(), Some(CborError::Limit));
+    assert_eq!(decode_bounded(&hex("00"), 1).unwrap(), Value::Uint(0));
+}
+
+#[test]
+fn a_container_beyond_the_budget_is_refused_before_its_items_are_read() {
+    // An array announcing 2^20 items, none of them present: refused for the budget (Limit),
+    // not for the truncation (Malformed), so before anything is read or allocated for them.
+    assert_eq!(
+        decode_bounded(&hex("9a00100000"), 1000).err(),
+        Some(CborError::Limit)
+    );
+    assert_eq!(
+        decode_bounded(&hex("ba00100000"), 1000).err(),
+        Some(CborError::Limit)
+    );
+    // Without the budget, the same input is refused only for its truncation.
+    assert_eq!(decode(&hex("9a00100000")).err(), Some(CborError::Malformed));
+    // A map of n entries needs 2n items: 500 entries do not fit in 999.
+    assert_eq!(
+        decode_bounded(&hex("ba000001f4"), 999).err(),
+        Some(CborError::Limit)
+    );
+    // Counting goes on across siblings: three arrays of 300 integers (904 items in all) in a
+    // budget of 700. The third is refused from its header, although its items are missing.
+    let mut bytes = vec![0x83];
+    for _ in 0..2 {
+        bytes.extend_from_slice(&[0x99, 0x01, 0x2c]);
+        bytes.extend(std::iter::repeat_n(0x00, 300));
+    }
+    bytes.extend_from_slice(&[0x99, 0x01, 0x2c]);
+    assert_eq!(decode_bounded(&bytes, 700).err(), Some(CborError::Limit));
+    assert_eq!(decode(&bytes).err(), Some(CborError::Malformed));
+    bytes.extend(std::iter::repeat_n(0x00, 300));
+    assert_eq!(decode_bounded(&bytes, 904).unwrap(), decode(&bytes).unwrap());
+    assert_eq!(decode_bounded(&bytes, 903).err(), Some(CborError::Limit));
+}
+
+#[test]
+fn a_large_input_over_the_budget_is_refused_quickly() {
+    // 15 arrays of 2^20 one-byte integers (about 15 MiB): fully decoded, about 1 GiB of
+    // values. With a budget of 2^19 items, refused after half of the first array.
+    let frame = |leaf: u8| {
+        let mut bytes = vec![0x8f];
+        for _ in 0..15 {
+            bytes.extend_from_slice(&[0x9a, 0x00, 0x10, 0x00, 0x00]);
+            bytes.extend(std::iter::repeat_n(leaf, 1 << 20));
+        }
+        bytes
+    };
+    let started = std::time::Instant::now();
+    assert_eq!(
+        decode_bounded(&frame(0x00), 1 << 19).err(),
+        Some(CborError::Limit)
+    );
+    // The same shape with empty arrays as leaves.
+    assert_eq!(
+        decode_bounded(&frame(0x80), 1 << 19).err(),
+        Some(CborError::Limit)
+    );
+    // Generous bound: even an unoptimised build stops long before decoding 15 Mi items.
+    assert!(started.elapsed() < std::time::Duration::from_secs(10));
+}
+
 fn arb_value() -> impl Strategy<Value = Value> {
     let leaf = prop_oneof![
         any::<u64>().prop_map(Value::Uint),
@@ -103,7 +184,16 @@ proptest! {
     }
 
     #[test]
+    fn the_budget_admits_exactly_the_items_of_a_value(v in arb_value()) {
+        let bytes = encode(&v).unwrap();
+        let n = items(&v);
+        prop_assert_eq!(decode_bounded(&bytes, n).unwrap(), decode(&bytes).unwrap());
+        prop_assert_eq!(decode_bounded(&bytes, n - 1).err(), Some(CborError::Limit));
+    }
+
+    #[test]
     fn decoding_arbitrary_bytes_never_panics(bytes in proptest::collection::vec(any::<u8>(), 0..64)) {
         let _ = decode(&bytes);
+        let _ = decode_bounded(&bytes, 8);
     }
 }
