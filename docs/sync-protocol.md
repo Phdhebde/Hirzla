@@ -926,7 +926,8 @@ Les erreurs ne donnent aucun détail exploitable.
 
 À chaque `Push`, le serveur vérifie :
 
-1. le décodage canonique, la taille, `v`, une suite autorisée ;
+1. le décodage canonique, la taille et le nombre d'éléments (`format.md` § 7.1), `v`, une
+   suite autorisée ;
 2. la signature, avec la clé de l'appareil auteur, certifiée par la clé du membre ;
 3. `ref.member` = membre de la session, et l'appareil auteur non révoqué ;
 4. la contiguïté de la chaîne d'appareil (codes 5 et 6) ;

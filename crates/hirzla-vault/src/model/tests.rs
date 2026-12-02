@@ -82,6 +82,52 @@ fn operation_structure_rules() {
     assert!(Operation::decode(&bad.encode().unwrap()).is_err());
 }
 
+/// Items of a value, as the budget of `cbor::decode_bounded` counts them.
+fn items(v: &Value) -> usize {
+    1 + match v {
+        Value::Array(a) => a.iter().map(items).sum(),
+        Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+        _ => 0,
+    }
+}
+
+#[test]
+fn an_operation_over_the_item_budget_is_refused() {
+    let r = OpRef {
+        member: [1; 16],
+        device: [2; 16],
+        seq: 1,
+    };
+    let with = |n: usize| Operation {
+        suite: 1,
+        locker_id: [3; 16],
+        opref: r,
+        prev: None,
+        class: CLASS_CONTROL,
+        epoch: r,
+        control: Some(Value::Array(vec![Value::Uint(0); n])),
+        sealed: vec![1, 2, 3],
+        sig: vec![0; lens::SIGNATURE],
+    };
+    // Items of the operation around its control body: the body is an array of `n` integers.
+    let around = items(&cbor::decode(&with(0).encode().unwrap()).unwrap());
+    let fits = MAX_OPERATION_ITEMS - around;
+    let op = with(fits);
+    assert_eq!(Operation::decode(&op.encode().unwrap()).unwrap(), op);
+    assert_eq!(
+        Operation::decode(&with(fits + 1).encode().unwrap()).err(),
+        Some(CborError::Limit)
+    );
+    // The size limit alone lets megabytes of one-byte integers through to the decoder:
+    // three arrays of 2^20, refused here from the header of the first one.
+    let flood = Value::Array(vec![Value::Array(vec![Value::Uint(0); 1 << 20]); 3]);
+    let mut op = with(0);
+    op.control = Some(flood);
+    let bytes = op.encode().unwrap();
+    assert!(bytes.len() <= MAX_OPERATION_LEN);
+    assert_eq!(Operation::decode(&bytes).err(), Some(CborError::Limit));
+}
+
 #[test]
 fn payload_dependencies_must_be_sorted() {
     let p = SealedPayload {
