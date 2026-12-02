@@ -22,8 +22,41 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
+  # Which jobs this run needs (.github/scripts/ci-scope.py): a pull request runs only the jobs
+  # whose application, or a crate it depends on, changed. A push to main runs everything.
+  # A skipped job counts as passed for a required check.
+  changes:
+    name: scope
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.scope.outputs.rust }}
+      packages: ${{ steps.scope.outputs.packages }}
+      tpm: ${{ steps.scope.outputs.tpm }}
+      fido2: ${{ steps.scope.outputs.fido2 }}
+      android: ${{ steps.scope.outputs.android }}
+      ios: ${{ steps.scope.outputs.ios }}
+      desktop_ui: ${{ steps.scope.outputs.desktop_ui }}
+      extension: ${{ steps.scope.outputs.extension }}
+      reproducible: ${{ steps.scope.outputs.reproducible }}
+      deny: ${{ steps.scope.outputs.deny }}
+      go: ${{ steps.scope.outputs.go }}
+    steps:
+      # The merge commit of a pull request and its first parent, the tip of the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: scope
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 .github/scripts/ci-scope.py HEAD^1 HEAD
+          else
+            python3 .github/scripts/ci-scope.py --all
+          fi
+
   check:
     name: ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -70,17 +103,19 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy ${{ needs.changes.outputs.packages }} --all-targets -- -D warnings
       - name: Tests
         env:
           # Linux: the outbound-connection test of hirzlad must run, not skip.
           HIRZLA_REQUIRE_STRACE: ${{ runner.os == 'Linux' && '1' || '0' }}
-        run: cargo test --workspace --no-fail-fast
+        run: cargo test ${{ needs.changes.outputs.packages }} --no-fail-fast
 
   # TPM 2.0 prototype (ADR 0014) against swtpm, the software TPM. Real chips are tested by
   # hand (docs/keystore-prototypes.md).
   tpm-swtpm:
     name: TPM prototype (swtpm)
+    needs: changes
+    if: needs.changes.outputs.tpm == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -110,6 +145,8 @@ jobs:
   # (docs/keystore-prototypes.md, test F2).
   fido2-hid:
     name: FIDO2 HID (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.fido2 == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -141,6 +178,8 @@ jobs:
   # tested by hand on a Pixel (docs/keystore-prototypes.md, test A1).
   android:
     name: Android (arm64)
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -162,6 +201,8 @@ jobs:
   # The bridge's own end-to-end tests run on the host in the macOS `check` job.
   ios:
     name: iOS (simulator)
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
     defaults:
@@ -212,6 +253,8 @@ jobs:
   # checked files are the shipped ones) and fingerprints of the embedded fonts.
   desktop-ui:
     name: desktop interface
+    needs: changes
+    if: needs.changes.outputs.desktop_ui == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -233,6 +276,8 @@ jobs:
   # Chromium (Playwright, new headless mode) against the real native host and core.
   extension:
     name: browser extension
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -266,6 +311,8 @@ jobs:
   # beyond the toolchain and Python's standard library; nothing downloaded after the fetch.
   reproducible:
     name: reproducible build (Linux)
+    needs: changes
+    if: needs.changes.outputs.reproducible == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -300,6 +347,8 @@ jobs:
 
   deny:
     name: cargo-deny
+    needs: changes
+    if: needs.changes.outputs.deny == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -308,6 +357,8 @@ jobs:
   # Go SDK of the Hornn agent gateway (step 13): no cryptography, no dependency.
   go-sdk:
     name: Go SDK (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
