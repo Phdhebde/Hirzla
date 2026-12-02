@@ -24,7 +24,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use hirzla_audit::field::AccountId;
+use hirzla_audit::field::{AccountId, Count};
 use hirzla_audit::Event;
 use hirzla_crypto::util::sha384;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
@@ -511,8 +511,8 @@ pub const MAX_SEALED_FAILED_LOGINS: usize = 256;
 pub const MAX_SEALED_OTHER_EVENTS: usize = 256;
 
 /// Administration events waiting for the audit log to open, bounded. Beyond a bound, an
-/// event is dropped and counted; the count is given to the operator at unseal (the audit
-/// catalogue has no event to carry it, ADR 0092, point 7).
+/// event is dropped and counted; the count is recorded at unseal as `admin_events_dropped`,
+/// after the events kept (ADR 0092, point 7).
 #[derive(Debug, Default)]
 struct SealedQueue {
     events: Vec<Event>,
@@ -536,10 +536,16 @@ impl SealedQueue {
         }
     }
 
-    /// The events kept, oldest first, and the number dropped; empties the queue.
-    fn take(&mut self) -> (Vec<Event>, u64) {
-        let taken = std::mem::take(self);
-        (taken.events, taken.dropped)
+    /// The events to record, oldest first: those kept, then `admin_events_dropped` with the
+    /// number dropped, if any. Empties the queue.
+    fn take(&mut self) -> Vec<Event> {
+        let mut taken = std::mem::take(self);
+        if taken.dropped > 0 {
+            taken.events.push(Event::AdminEventsDropped {
+                count: Count(taken.dropped),
+            });
+        }
+        taken.events
     }
 }
 
@@ -564,17 +570,11 @@ fn unseal(shared: &Shared, share: &[u8]) -> Result<(), ServerError> {
     let storage = seal.unwrap(&shared.header.wrapped_storage_key)?;
     drop(seal);
     let mut core = Core::open(&shared.dir, &shared.header, storage, shared.late_retention)?;
-    let (events, dropped) = lock(&shared.pending_admin)?.take();
+    let events = lock(&shared.pending_admin)?.take();
     for e in events {
         core.audit_admin(e)?;
     }
     *lock(&shared.core)? = Some(core);
-    if dropped > 0 {
-        // Operator output, like the rest of `hirzlad` (standard error).
-        eprintln!(
-            "hirzlad: {dropped} administration events seen while sealed were not recorded in the audit log (queue full)"
-        );
-    }
     Ok(())
 }
 
@@ -729,16 +729,20 @@ mod tests {
         );
         q.push(login.clone());
         q.push(Event::AdminLoginFailed { ip });
-        let (events, dropped) = q.take();
-        assert_eq!(events.len(), 512);
-        assert_eq!(dropped, 10_000 - 256 + 2);
-        assert_eq!(events.last(), Some(&login));
-        // Emptied: counting starts again.
-        let (events, dropped) = q.take();
-        assert!(events.is_empty());
-        assert_eq!(dropped, 0);
+        // The events kept, in order, then what was lost.
+        let events = q.take();
+        assert_eq!(events.len(), 513);
+        assert_eq!(events[511], login);
+        assert_eq!(
+            events[512],
+            Event::AdminEventsDropped {
+                count: Count(10_000 - 256 + 2)
+            }
+        );
+        // Emptied: counting starts again, and nothing dropped writes no such event.
+        assert!(q.take().is_empty());
         q.push(Event::AdminLoginFailed { ip });
-        assert_eq!(q.take().0.len(), 1);
+        assert_eq!(q.take(), vec![Event::AdminLoginFailed { ip }]);
     }
 
     #[test]

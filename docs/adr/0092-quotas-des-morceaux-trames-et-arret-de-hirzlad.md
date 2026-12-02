@@ -1,8 +1,8 @@
 # ADR 0092 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
 
 - Statut : proposé (points 1 à 3, 6 et 7 implémentés, à confirmer par le mainteneur ;
-  points 4 et 5, la limite d'éléments par opération du point 6 et l'événement d'audit du
-  point 7, à trancher)
+  points 4 et 5 et la limite d'éléments par opération du point 6 à trancher ; événement
+  d'audit du point 7 décidé par le mainteneur le 2026-12-02)
 - Date : 2026-12-02
 
 ## Contexte
@@ -45,7 +45,7 @@ Une revue de sécurité de `hirzlad` (tickets HIR-24, HIR-25 et HIR-29,
 Les défauts 1, 3, 4, 6 et 7 se corrigent sans toucher au format du coffre, au format
 d'audit, à la suite cryptographique ni au modèle de rôles : ils sont implémentés (décision,
 points 1, 2, 3, 6 et 7). Les défauts 2 et 5 demandent une décision (points 4 et 5) : ils ne
-le sont pas. Le point 7 laisse ouvert l'ajout d'un événement au catalogue d'audit.
+le sont pas. Le point 7 ajoute un événement au catalogue d'audit.
 
 ## Décision
 
@@ -202,21 +202,22 @@ demanderait l'option B avec une exception écrite à la règle 6.
   Deux bornes séparées, pour qu'un flot d'échecs ne chasse pas les connexions des
   dépositaires : un sceau a 255 parts au plus, donc 256 couvre une connexion de chacun.
 - Au-delà, l'événement est abandonné et compté. Au descellement, les événements gardés sont
-  écrits dans l'ordre, puis le nombre d'événements abandonnés est donné sur la sortie de
-  l'opérateur (erreur standard, comme le reste de `hirzlad`) : « N administration events seen
-  while sealed were not recorded in the audit log (queue full) ».
-- Le descellement écrit et synchronise au plus 512 événements, quelle que soit la durée du
+  écrits dans l'ordre, puis, si la file a débordé, un événement `admin_events_dropped` porte
+  le nombre d'événements abandonnés.
+- Le descellement écrit et synchronise au plus 513 événements, quelle que soit la durée du
   scellement : moins d'une seconde à quelques secondes selon le disque.
 - La file tient au plus 512 événements de quelques dizaines d'octets.
-- **À trancher : un événement d'audit pour la perte.** Aucun événement du catalogue
-  (`evenements.md` § 4) ne peut porter « N événements d'administration non enregistrés
-  pendant le scellement » : `log_resumed` compte les entrées non couvertes du journal, pas
-  des événements jamais écrits. L'ajouter (par exemple `admin_events_dropped`, code 45 dans
-  la plage réservée de § 4.5, champ 2 `count` : `Count`, gravité avertissement) change le
-  catalogue et le format d'audit : il demande une décision et un numéro de version. En
-  attendant, la perte n'est visible que dans la sortie de l'opérateur, pas dans le journal
-  signé. Recommandation : l'ajouter, et l'écrire au descellement juste après les événements
-  gardés.
+- **Événement d'audit pour la perte (décidé).** Aucun événement du catalogue ne pouvait
+  porter « N événements d'administration non enregistrés pendant le scellement » :
+  `log_resumed` compte les entrées non couvertes du journal, pas des événements jamais
+  écrits. Le catalogue gagne `admin_events_dropped`, code 45 (`evenements.md` § 4.5), origine
+  serveur, gravité avertissement, champ 2 `count` : `Count`. La perte est ainsi inscrite dans
+  le journal signé ; le serveur n'écrit rien d'autre sur sa sortie.
+- **Version du fichier de journal.** Elle reste 1, comme pour l'ajout de la méthode
+  `android_keystore` (ADR 0080) : le code 45 sort de la plage réservée, l'encodage des entrées
+  ne change pas. Un vérificateur antérieur refuse un journal qui contient cet événement (code
+  inconnu, `evenements.md` § 6.1) : il faut le `hirzla-audit-verify` de la même version que
+  le serveur. Un journal sans débordement reste lisible par les deux.
 
 ## Conséquences
 
@@ -241,9 +242,10 @@ demanderait l'option B avec une exception écrite à la règle 6.
   refusé : chaque type a déjà une borne par tableau qui le tient sous le budget. Le contenu
   des opérations d'un `Push`, décodé ensuite, n'entre pas dans ce budget (point 6, R19).
 - Pendant le scellement, des échecs de connexion d'administration au-delà de 256 ne sont plus
-  journalisés un à un : seul leur nombre est donné à l'opérateur. Un attaquant peut donc
-  masquer les échecs suivants dans le journal signé (pas dans la sortie de l'opérateur) ; les
-  connexions réussies restent journalisées jusqu'à 256.
+  journalisés un à un : le journal signé en porte le nombre (`admin_events_dropped`), pas
+  l'adresse source de chacun. Les connexions réussies restent journalisées jusqu'à 256.
+- Un journal du serveur qui contient `admin_events_dropped` demande un vérificateur de cette
+  version ou d'une version ultérieure.
 - Tests : `apps/server/tests/limits.rs`
   (`attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart`,
   `a_large_frame_before_auth_cuts_the_connection`,
