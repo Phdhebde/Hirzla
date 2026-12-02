@@ -133,6 +133,8 @@ function montrerCoffre() {
   $("ouverture-coffre").hidden = !plusieurs;
   $("liste-coffre").textContent = nom;
   $("liste-coffre").hidden = !plusieurs;
+  $("remplir-coffre").textContent = nom;
+  $("remplir-coffre").hidden = !plusieurs;
   // Without a registered vault there is nothing to choose: the first vault comes first.
   $("ouverture-coffres").hidden = !etat || etat.vaults < 1;
 }
@@ -565,6 +567,9 @@ async function choisirCoffre(c) {
 
 $("ouverture-coffres").addEventListener("click", () => void afficherCoffres());
 $("liste-coffre").addEventListener("click", () => void afficherCoffres());
+// The autofill request stays open while another vault is chosen and opened: `demarrer` comes
+// back to it once that vault is open.
+$("remplir-coffre").addEventListener("click", () => void afficherCoffres());
 $("reglages-coffres").addEventListener("click", () => void afficherCoffres());
 $("coffres-retour").addEventListener("click", () => void demarrer());
 

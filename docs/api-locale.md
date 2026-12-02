@@ -313,12 +313,14 @@ Détails :
     contient que l'hôte demandé (pas les autres hôtes du secret) et `étiquettes` est vide.
     Liste vide si rien ne correspond. Aucun rapprochement :
     ni sous-domaine, ni domaine parent, ni « www. », ni domaine enregistrable, ni casse ou
-    Unicode autre que la forme ASCII de l'index.
+    Unicode autre que la forme ASCII de l'index. Les casiers partagés lisibles en font partie
+    (§ 15.4, ADR 0092 § 5).
 12. **`Fill`** (v2) — l'identifiant (s'il existe) et le mot de passe d'**un** secret, **si et
     seulement si** il est actif, de type mot de passe, et que l'hôte de l'origine figure
     exactement dans ses `hosts`. Sinon `NotFound`, sans dire lequel de ces points manque (un
     client ne peut pas apprendre par `Fill` qu'un secret existe hors de son origine). Pas de
-    mot de passe : `NotFound`.
+    mot de passe : `NotFound`. Un secret d'un casier partagé est lu dans la copie du serveur,
+    comme `Read` (§ 15.4).
 
 ### 6.2 Générateur complet (v7)
 
@@ -906,7 +908,11 @@ casiers partagés, sans changer leurs messages :
   locale, appliquée tout de suite, envoyée à la synchronisation suivante. Sans droit d'écriture
   dans le casier : `InvalidInput`, sans dire pourquoi (`Unauthorized` désigne le client, pas le
   membre). `Delete` avec `purger` : `Unsupported`.
-- `Match` et `Fill` ne voient pas les casiers partagés dans cette version.
+- `Match` et `Fill` parcourent aussi les casiers partagés lisibles, avec les mêmes règles
+  (hôte exact, `https`, secret actif de type mot de passe), sur la copie du serveur comme
+  `List` et `Read` (ADR 0092 § 5). Le profil navigateur obtient donc un secret partagé, et
+  seulement pour l'origine exacte qu'il nomme. Jusqu'à la version 2.1.0, ils ne les voyaient
+  pas.
 
 ### 15.5 Erreurs
 

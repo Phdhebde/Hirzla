@@ -696,6 +696,98 @@ fn two_members_share_a_locker_then_one_is_removed() {
     assert_eq!(seen.as_deref(), Some("ancien-mot-de-passe"));
 }
 
+fn matched(m: &mut Member, origin: &str) -> Vec<(Id16, Id16)> {
+    match m.core.handle(Request::Match {
+        origin: origin.to_owned(),
+    }) {
+        Ok(Reply::Matches(entries)) => entries.iter().map(|e| (e.locker, e.id)).collect(),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn filled_password(
+    m: &mut Member,
+    (locker, id): (Id16, Id16),
+    origin: &str,
+) -> Result<String, ErrorCode> {
+    match m.core.handle(Request::Fill {
+        locker,
+        id,
+        origin: origin.to_owned(),
+    }) {
+        Ok(Reply::Filled { password, .. }) => Ok(password.to_string()),
+        Ok(other) => panic!("unexpected {other:?}"),
+        Err(e) => Err(e.code),
+    }
+}
+
+/// `Match` and `Fill` see the readable shared lockers (ADR 0092 § 5), with the same rules as
+/// the personal ones: exact host, active secret.
+#[test]
+fn a_shared_secret_is_matched_and_filled_on_its_exact_host() {
+    let tmp = tempdir();
+    let (_server, mut members, locker) = joined(tmp.path(), &["alice", "bob"]);
+    let bob_id = members[1].id;
+    let bob_fp = members[1].fingerprint.clone();
+    let alice = &mut members[0];
+    let Reply::Created { id: secret, .. } = alice
+        .core
+        .handle(Request::Create {
+            locker: Some(locker),
+            secret_type: SecretType::Password,
+            fields: vec![
+                (Field::Title, ApiValue::Text(z("Instagram"))),
+                (Field::Username, ApiValue::Text(z("moi"))),
+                (Field::Password, ApiValue::Text(z("mot-de-passe-partage"))),
+            ],
+            urls: vec![z("https://www.instagram.com/accounts/login/")],
+            tags: Vec::new(),
+        })
+        .unwrap()
+    else {
+        panic!("created expected");
+    };
+    grant(alice, locker, bob_id, Role::Reader, Some(&bob_fp)).unwrap();
+    assert!(alice.sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+
+    for m in members.iter_mut() {
+        // The exact host only: neither the parent domain nor another subdomain.
+        assert_eq!(
+            matched(m, "https://www.instagram.com"),
+            vec![(locker, secret)]
+        );
+        assert!(matched(m, "https://instagram.com").is_empty());
+        assert!(matched(m, "https://help.instagram.com").is_empty());
+        assert_eq!(
+            filled_password(m, (locker, secret), "https://www.instagram.com").unwrap(),
+            "mot-de-passe-partage"
+        );
+        assert_eq!(
+            filled_password(m, (locker, secret), "https://instagram.com"),
+            Err(ErrorCode::NotFound)
+        );
+    }
+
+    // In the trash: neither matched nor filled, here nor after synchronisation.
+    members[0]
+        .core
+        .handle(Request::Delete {
+            selector: Selector::Id { locker, id: secret },
+            purge: false,
+        })
+        .unwrap();
+    assert!(members[0].sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+    for m in members.iter_mut() {
+        assert!(matched(m, "https://www.instagram.com").is_empty());
+        assert_eq!(
+            filled_password(m, (locker, secret), "https://www.instagram.com"),
+            Err(ErrorCode::NotFound)
+        );
+    }
+}
+
 /// Refusals: unexpected server fingerprint (nothing stored), requests before joining,
 /// unknown member, locker unknown, browser-only errors kept for the vault.
 #[test]
