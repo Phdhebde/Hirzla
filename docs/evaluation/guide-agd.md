@@ -148,6 +148,17 @@ hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
   supérieure au total ou une option inconnue est une erreur de configuration : `hirzlad`
   s'arrête (code 2) avant de lire les clés et d'ouvrir les ports. Au démarrage, il affiche les
   bornes appliquées sur la sortie d'erreur (`bounds: devices … ; administration …`).
+- Avant de s'authentifier, un appareil ne peut envoyer que des trames de 64 Kio au plus ; le
+  port d'administration, 128 Kio (ADR 0092). Au-delà, la connexion est coupée.
+- Quotas par casier, non réglables : 1 000 000 opérations et 4 Gio d'opérations, plus 4 Gio
+  de morceaux de fichiers joints comptés à part (ADR 0092). Au-delà, le poste reçoit le
+  code 8 (quota dépassé). Le serveur ne retire pas encore les morceaux des fichiers joints
+  supprimés (ADR 0092, point 4) : surveiller la taille du répertoire de données.
+- Un répertoire de données ne sert qu'un processus : `hirzlad serve` et `hirzlad init` y
+  prennent un verrou exclusif (fichier vide `hirzlad.lock`, à ne pas supprimer pendant que le
+  serveur tourne). Un second `hirzlad` sur le même `--data` s'arrête aussitôt avec « the data
+  directory is in use by another hirzlad process ». Le système rend le verrou à la fin du
+  processus, même après un plantage : il n'y a rien à nettoyer à la main.
 - Les écritures d'un membre déjà retiré (opérations tardives) sont gardées 30 jours, puis
   effacées (ADR 0047). `--late-retention-days` change cette durée, de 8 à 365 jours : choisir
   une valeur **supérieure au plus long délai de quarantaine** réglé dans les casiers du site
@@ -200,6 +211,11 @@ hirzla serveur sync
 
 - Sauvegarder le répertoire de données de `hirzlad` (il est scellé) ; une restauration est
   détectée par les postes qui ont vu un état plus récent (registre suspect).
+- Arrêt : `hirzlad admin arreter` arrête proprement (les connexions finissent leur demande).
+  `SIGTERM` ou `SIGINT` (arrêt par systemd, Ctrl-C) arrêtent le processus aussitôt, sans perte :
+  chaque enregistrement et chaque événement d'audit est écrit sur disque avant la réponse, un
+  enregistrement déchiré est coupé au démarrage suivant, et le poste renvoie une demande
+  restée sans réponse. Le serveur redémarre **scellé** dans les deux cas (ADR 0092, point 5).
 - Journal d'audit : vérifier régulièrement l'export avec `hirzla-audit-verify` et la clé du
   serveur épinglée par l'auditeur.
 
