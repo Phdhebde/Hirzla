@@ -27,6 +27,27 @@ pub const ALPN: &[u8] = b"hirzla/1";
 pub const VERSION: u64 = 1;
 /// Largest frame (§ 11.2).
 pub const MAX_FRAME: usize = 16 * 1024 * 1024;
+/// Most CBOR items a frame sent to the server may decode to, containers and map keys
+/// included (§ 11.2, ADR 0092). Counted while decoding: a frame over it is refused before its
+/// value is built.
+///
+/// The largest legitimate message a device sends is a `Subscribe` of 65,536 lockers:
+/// 327,689 items. Every other request is far below (`Push`: 64 operations as byte strings,
+/// under 100 items; administration messages: 128 KiB frames). 2^19 leaves a margin of 1.6.
+///
+/// Worst case, measured (ADR 0092): while a frame is decoded and checked, the server holds
+/// at most about 115 MB for it, its 16 MiB of bytes included (a 32-byte `Value` per item, the
+/// slack of the vectors, the copy of the strings, and the re-encoding of each map entry for
+/// the canonical check). Without the budget, about 1 GiB.
+pub const MAX_ITEMS_TO_SERVER: usize = 1 << 19;
+/// Most CBOR items a frame sent by the server may decode to (§ 11.2, ADR 0092).
+///
+/// The largest legitimate answer is an `AuthOk` that fills a frame: each `LockerCursor`
+/// takes at least 23 bytes for 7 items, so a 16 MiB frame holds at most about 5.1 million
+/// items, below `MAX_FRAME / 3` (5,592,405). The budget therefore never refuses an answer the
+/// server can send. A device reading a hostile server holds at most about 270 MB for one
+/// frame (measured, ADR 0092), instead of about 1 GiB.
+pub const MAX_ITEMS_FROM_SERVER: usize = MAX_FRAME / 3;
 /// Largest encoded operation (`format.md` § 7.1).
 pub const MAX_OP: usize = 4 * 1024 * 1024;
 /// Most operations in one `Push` (§ 11.5).
@@ -182,22 +203,31 @@ impl Message {
         Ok(out)
     }
 
-    /// Strict decoding of a frame body (without its length prefix).
+    /// Strict decoding of a frame body (without its length prefix) that holds at most
+    /// `max_items` CBOR items: [`MAX_ITEMS_TO_SERVER`] for a frame a server reads,
+    /// [`MAX_ITEMS_FROM_SERVER`] for a frame a device reads.
     ///
     /// # Errors
-    /// [`NetError::Malformed`].
-    pub fn decode(bytes: &[u8]) -> Result<Self, NetError> {
-        let v = cbor::decode(bytes)?;
-        let f = Fields::new(&v, &[1, 2, 3])?;
-        let body = f.req(3)?.clone();
-        if !matches!(body, Value::Map(_)) {
+    /// [`NetError::Malformed`], also above the budget.
+    pub fn decode(bytes: &[u8], max_items: usize) -> Result<Self, NetError> {
+        let mut v = cbor::decode_bounded(bytes, max_items)?;
+        let (kind, req) = {
+            let f = Fields::new(&v, &[1, 2, 3])?;
+            if !matches!(f.req(3)?, Value::Map(_)) {
+                return Err(NetError::Malformed);
+            }
+            (uint(f.req(1)?)?, uint(f.req(2)?)?)
+        };
+        // Take the body out instead of cloning it: a copy would double the memory held.
+        let Value::Map(entries) = &mut v else {
             return Err(NetError::Malformed);
-        }
-        Ok(Message {
-            kind: uint(f.req(1)?)?,
-            req: uint(f.req(2)?)?,
-            body,
-        })
+        };
+        let body = entries
+            .iter_mut()
+            .find(|(k, _)| *k == Value::Uint(3))
+            .map(|(_, b)| std::mem::replace(b, Value::Null))
+            .ok_or(NetError::Malformed)?;
+        Ok(Message { kind, req, body })
     }
 }
 
@@ -211,7 +241,8 @@ pub fn write_message<W: Write>(w: &mut W, m: &Message) -> Result<(), NetError> {
     Ok(())
 }
 
-/// Reads one frame, blocking.
+/// Reads one frame sent by the server, blocking. Its body holds at most
+/// [`MAX_ITEMS_FROM_SERVER`] items.
 ///
 /// # Errors
 /// [`NetError::Io`] or [`NetError::Malformed`].
@@ -224,14 +255,16 @@ pub fn read_message<R: Read>(r: &mut R) -> Result<Message, NetError> {
     }
     let mut buf = vec![0u8; len];
     r.read_exact(&mut buf)?;
-    Message::decode(&buf)
+    Message::decode(&buf, MAX_ITEMS_FROM_SERVER)
 }
 
 /// Accumulates bytes read without blocking and cuts them into frames.
 ///
-/// A frame whose announced length is above the buffer's limit is refused as soon as its
-/// length prefix arrives, before its body is buffered. The limit is [`MAX_FRAME`] by
-/// default; a server lowers it while the peer is not authenticated (ADR 0092).
+/// This is how a server reads the frames of its peers. A frame whose announced length is
+/// above the buffer's limit is refused as soon as its length prefix arrives, before its body
+/// is buffered. The limit is [`MAX_FRAME`] by default; a server lowers it while the peer is
+/// not authenticated (ADR 0092). A frame body that holds more than [`MAX_ITEMS_TO_SERVER`]
+/// CBOR items is refused while it is decoded.
 #[derive(Debug)]
 pub struct FrameBuffer {
     buf: Vec<u8>,
@@ -289,7 +322,7 @@ impl FrameBuffer {
         if self.buf.len() < 4 + len {
             return Ok(None);
         }
-        let m = Message::decode(&self.buf[4..4 + len]);
+        let m = Message::decode(&self.buf[4..4 + len], MAX_ITEMS_TO_SERVER);
         // The frame may carry a seal share: wipe it before the remaining bytes move over it,
         // and wipe the tail the move leaves behind in the capacity.
         self.buf[..4 + len].zeroize();
@@ -1620,6 +1653,145 @@ mod tests {
         assert!(fb.next_message().unwrap().is_none());
         assert_eq!(FrameBuffer::default().limit(), MAX_FRAME);
         assert_eq!(FrameBuffer::with_limit(usize::MAX).limit(), MAX_FRAME);
+    }
+
+    /// A frame whose body is `{1: [[0, 0, …], …]}`, one inner array of one-byte integers per
+    /// length, built byte by byte (no `Value`): what an attacker sends. It holds
+    /// `9 + lens.len() + sum(lens)` items: the message, its three keys, two integers, the body
+    /// map, its key, the outer array, then the inner arrays and their integers.
+    fn frame_of_integers(lens: &[u32]) -> Vec<u8> {
+        // Fewer than 24 inner arrays: the outer header is one byte.
+        let outer = 0x80 | u8::try_from(lens.len()).unwrap();
+        assert!(outer < 0x98);
+        let mut body = vec![0xa3, 0x01, 0x0c, 0x02, 0x01, 0x03, 0xa1, 0x01, outer];
+        for n in lens {
+            // A four-byte length is canonical from 2^16.
+            assert!(*n >= 1 << 16);
+            body.push(0x9a);
+            body.extend_from_slice(&n.to_be_bytes());
+            body.extend(std::iter::repeat_n(0x00, *n as usize));
+        }
+        let mut frame = u32::try_from(body.len()).unwrap().to_be_bytes().to_vec();
+        frame.extend_from_slice(&body);
+        frame
+    }
+
+    #[test]
+    fn a_frame_over_the_item_budget_is_refused_before_it_is_built() {
+        let fits = u32::try_from(MAX_ITEMS_TO_SERVER - 10).unwrap();
+        let mut fb = FrameBuffer::default();
+        fb.extend(&frame_of_integers(&[fits]));
+        assert_eq!(fb.next_message().unwrap().unwrap().kind, kind::PUSH);
+        let mut fb = FrameBuffer::default();
+        fb.extend(&frame_of_integers(&[fits + 1]));
+        assert!(fb.next_message().is_err());
+        // About 15 MiB of one-byte integers: about 1 GiB of values if decoded. Refused from
+        // the header of the first inner array, before any integer is read, so quickly even
+        // unoptimised.
+        let started = std::time::Instant::now();
+        let mut fb = FrameBuffer::default();
+        fb.extend(&frame_of_integers(&[1 << 20; 15]));
+        assert!(fb.next_message().is_err());
+        assert!(started.elapsed() < std::time::Duration::from_secs(10));
+        // The budget of a device reading the server is larger (see the `AuthOk` case of
+        // `the_largest_legitimate_messages_fit_the_item_budgets`), and still a budget.
+        const { assert!(MAX_ITEMS_TO_SERVER < MAX_ITEMS_FROM_SERVER) };
+        const { assert!(MAX_ITEMS_FROM_SERVER < MAX_FRAME) };
+    }
+
+    /// Items of a value, as the budget counts them.
+    fn items(v: &Value) -> usize {
+        1 + match v {
+            Value::Array(a) => a.iter().map(items).sum(),
+            Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+            _ => 0,
+        }
+    }
+
+    /// Decodes `m` as a server reads it, and returns its number of items.
+    fn as_server_reads(m: &Message) -> usize {
+        let mut fb = FrameBuffer::default();
+        fb.extend(&m.to_frame().unwrap());
+        let back = fb.next_message().unwrap().unwrap();
+        assert_eq!(&back, m);
+        items(&Value::map(vec![
+            (1, Value::Uint(m.kind)),
+            (2, Value::Uint(m.req)),
+            (3, m.body.clone()),
+        ]))
+    }
+
+    #[test]
+    fn the_largest_legitimate_messages_fit_the_item_budgets() {
+        // Subscribe: 65,536 lockers, the largest request.
+        let lockers: Vec<(Id16, u64)> = (0..65_536u32)
+            .map(|i| {
+                let mut l = [0; 16];
+                l[..4].copy_from_slice(&i.to_be_bytes());
+                (l, u64::MAX)
+            })
+            .collect();
+        let m = Message::new(kind::SUBSCRIBE, u64::MAX, subscribe_value(&lockers));
+        assert_eq!(read_subscribe(&m.body).unwrap().len(), 65_536);
+        let n = as_server_reads(&m);
+        assert_eq!(n, 327_689);
+        assert!(n <= MAX_ITEMS_TO_SERVER);
+        // Push: 64 operations, each one item whatever its size.
+        let ops = vec![vec![7u8; 16]; MAX_PUSH_OPS];
+        let m = Message::new(kind::PUSH, 1, push_value(&ops));
+        assert!(as_server_reads(&m) < 100);
+        // Ops: 1,000 stubs, the largest form of an item (17 items each).
+        let stub = OpItem::Stub {
+            server_seq: Some(u64::MAX),
+            stub: crate::wire::Stub {
+                op_id: [1; 48],
+                opref: hirzla_vault::model::OpRef {
+                    member: [2; 16],
+                    device: [3; 16],
+                    seq: 2,
+                },
+                prev: Some([4; 48]),
+            },
+        };
+        let ops = Ops {
+            locker: [5; 16],
+            items: vec![stub; 1000],
+            more: true,
+        };
+        let m = Message::new(kind::OPS, 1, ops.to_value());
+        let frame = m.to_frame().unwrap();
+        let back = read_message(&mut frame.as_slice()).unwrap();
+        assert_eq!(Ops::from_value(&back.body).unwrap(), ops);
+        assert!(items(&m.body) < 20_000);
+        // AuthOk: the largest answer. A `LockerCursor` encodes in 23 bytes at least, for 7
+        // items: an AuthOk that fills a frame stays within the budget of the device.
+        let cursor = |head_seq| LockerCursor {
+            locker: [6; 16],
+            head_seq,
+            my_seq: 0,
+        };
+        let smallest = AuthOk {
+            lockers: vec![cursor(0)],
+            server_time_ms: 0,
+        }
+        .to_value();
+        let f = Fields::new(&smallest, &[1, 2]).unwrap();
+        let one = array_max(f.req(1).unwrap(), 1).unwrap();
+        assert_eq!(cbor::encode(&one[0]).unwrap().len(), 23);
+        assert_eq!(items(&one[0]), 7);
+        const { assert!(7 * (MAX_FRAME / 23) + 16 <= MAX_ITEMS_FROM_SERVER) };
+        // 100,000 lockers: over the budget of the server, within that of the device.
+        let ok = AuthOk {
+            lockers: (0..100_000).map(cursor).collect(),
+            server_time_ms: u64::MAX,
+        };
+        let m = Message::new(kind::AUTH_OK, 1, ok.to_value());
+        let frame = m.to_frame().unwrap();
+        let back = read_message(&mut frame.as_slice()).unwrap();
+        assert_eq!(AuthOk::from_value(&back.body).unwrap(), ok);
+        let mut fb = FrameBuffer::default();
+        fb.extend(&frame);
+        assert!(fb.next_message().is_err());
     }
 
     #[test]
