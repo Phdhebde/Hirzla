@@ -217,7 +217,7 @@ struct Shared {
     core: Mutex<Option<Core>>,
     unsealer: Mutex<Unsealer>,
     /// Administration events seen while sealed, recorded once the audit log opens.
-    pending_admin: Mutex<Vec<Event>>,
+    pending_admin: Mutex<SealedQueue>,
     stop: AtomicBool,
 }
 
@@ -303,7 +303,7 @@ pub fn start_with_limits(
         late_retention: config.late_retention,
         core: Mutex::new(None),
         unsealer: Mutex::new(Unsealer::new(dealer)),
-        pending_admin: Mutex::new(Vec::new()),
+        pending_admin: Mutex::new(SealedQueue::default()),
         stop: AtomicBool::new(false),
     });
     let device = TcpListener::bind(config.listen)?;
@@ -500,6 +500,49 @@ fn status(shared: &Shared) -> Result<AdminStatus, ServerError> {
     })
 }
 
+/// Most failed administration logins kept while sealed (ADR 0092). Anyone who reaches the
+/// administration port makes one by failing the handshake, with no certificate: unbounded,
+/// the queue would grow for as long as the server stays sealed, and the unseal, which writes
+/// and syncs each event, would take as long in proportion.
+pub const MAX_SEALED_FAILED_LOGINS: usize = 256;
+/// Most other administration events kept while sealed: successful logins, which need a
+/// certificate of the administration CA. 256 covers one login of each custodian (a seal has
+/// 255 shares at most) without letting failed logins crowd them out.
+pub const MAX_SEALED_OTHER_EVENTS: usize = 256;
+
+/// Administration events waiting for the audit log to open, bounded. Beyond a bound, an
+/// event is dropped and counted; the count is given to the operator at unseal (the audit
+/// catalogue has no event to carry it, ADR 0092, point 7).
+#[derive(Debug, Default)]
+struct SealedQueue {
+    events: Vec<Event>,
+    failed: usize,
+    dropped: u64,
+}
+
+impl SealedQueue {
+    fn push(&mut self, e: Event) {
+        let failed = matches!(e, Event::AdminLoginFailed { .. });
+        let kept = if failed {
+            self.failed < MAX_SEALED_FAILED_LOGINS
+        } else {
+            self.events.len() - self.failed < MAX_SEALED_OTHER_EVENTS
+        };
+        if kept {
+            self.failed += usize::from(failed);
+            self.events.push(e);
+        } else {
+            self.dropped = self.dropped.saturating_add(1);
+        }
+    }
+
+    /// The events kept, oldest first, and the number dropped; empties the queue.
+    fn take(&mut self) -> (Vec<Event>, u64) {
+        let taken = std::mem::take(self);
+        (taken.events, taken.dropped)
+    }
+}
+
 fn admin_event(shared: &Shared, e: Event) -> Result<(), ServerError> {
     let mut g = lock(&shared.core)?;
     match g.as_mut() {
@@ -521,10 +564,17 @@ fn unseal(shared: &Shared, share: &[u8]) -> Result<(), ServerError> {
     let storage = seal.unwrap(&shared.header.wrapped_storage_key)?;
     drop(seal);
     let mut core = Core::open(&shared.dir, &shared.header, storage, shared.late_retention)?;
-    for e in lock(&shared.pending_admin)?.drain(..) {
+    let (events, dropped) = lock(&shared.pending_admin)?.take();
+    for e in events {
         core.audit_admin(e)?;
     }
     *lock(&shared.core)? = Some(core);
+    if dropped > 0 {
+        // Operator output, like the rest of `hirzlad` (standard error).
+        eprintln!(
+            "hirzlad: {dropped} administration events seen while sealed were not recorded in the audit log (queue full)"
+        );
+    }
     Ok(())
 }
 
@@ -654,6 +704,41 @@ mod tests {
             max_per_source: per,
             ..Limits::DEVICE
         }
+    }
+
+    #[test]
+    fn the_sealed_queue_is_bounded_and_counts_what_it_drops() {
+        let ip: IpAddr = "192.0.2.9".parse().unwrap();
+        let login = Event::AdminLogin {
+            account: AccountId::from_bytes([1; 16]),
+            ip,
+        };
+        let mut q = SealedQueue::default();
+        // A flood of failed handshakes, then the custodians log in.
+        for _ in 0..10_000 {
+            q.push(Event::AdminLoginFailed { ip });
+        }
+        assert_eq!(q.events.len(), MAX_SEALED_FAILED_LOGINS);
+        for _ in 0..MAX_SEALED_OTHER_EVENTS {
+            q.push(login.clone());
+        }
+        assert_eq!(
+            q.events.len(),
+            MAX_SEALED_FAILED_LOGINS + MAX_SEALED_OTHER_EVENTS,
+            "the failures did not crowd out the logins"
+        );
+        q.push(login.clone());
+        q.push(Event::AdminLoginFailed { ip });
+        let (events, dropped) = q.take();
+        assert_eq!(events.len(), 512);
+        assert_eq!(dropped, 10_000 - 256 + 2);
+        assert_eq!(events.last(), Some(&login));
+        // Emptied: counting starts again.
+        let (events, dropped) = q.take();
+        assert!(events.is_empty());
+        assert_eq!(dropped, 0);
+        q.push(Event::AdminLoginFailed { ip });
+        assert_eq!(q.take().0.len(), 1);
     }
 
     #[test]
