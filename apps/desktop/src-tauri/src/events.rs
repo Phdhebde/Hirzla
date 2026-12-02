@@ -148,8 +148,9 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
             let context = glib::MainContext::new();
             let _ = context.with_thread_default(|| {
                 let report = move |kind| {
-                    // A locked or absent vault, or a core that went away: nothing to do.
-                    let _ = app.state::<AppState>().system_event(kind);
+                    // To the core of every vault (`docs/api-locale.md` § 25.10). A locked or
+                    // absent vault, or a core that went away: nothing to do.
+                    app.state::<AppState>().system_event_all(kind);
                 };
                 let connections = subscribe(report);
                 if !connections.is_empty() {

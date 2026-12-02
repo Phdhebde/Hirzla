@@ -22,6 +22,8 @@ use crate::clipboard::SecretClipboard;
 use crate::error::DesktopError;
 use crate::import::{self, ImportReport};
 use crate::link::CoreLink;
+use crate::vaults::VaultSet;
+use hirzla_core::client::creation::VaultCreation;
 
 /// Shortest master password accepted when creating a vault, in characters.
 pub const MIN_MASTER_CHARS: usize = 12;
@@ -31,7 +33,11 @@ const MAX_TAG: usize = 128;
 
 /// State shared by the commands.
 pub struct AppState {
-    link: Mutex<Result<CoreLink, DesktopError>>,
+    /// The vaults of this device and the link to the core of each ([`crate::vaults`]).
+    pub(crate) vaults: Mutex<VaultSet>,
+    /// A vault being created through its provisional core, between two commands of an
+    /// enrolment ([`crate::vaults`]). It holds no password.
+    pub(crate) creation: Mutex<Option<VaultCreation>>,
     pub(crate) clipboard: SecretClipboard,
     generated: Mutex<Option<Zeroizing<String>>>,
     /// Values of the last batch of the generator screen ([`crate::generator`]).
@@ -63,11 +69,19 @@ pub(crate) fn guard<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl AppState {
-    /// State around `link`.
+    /// State around one `link`, outside the vault registry: a single core, as before the
+    /// registry existed.
     #[must_use]
     pub fn new(link: Result<CoreLink, DesktopError>) -> AppState {
+        AppState::over(VaultSet::single(link))
+    }
+
+    /// State over a set of vaults.
+    #[must_use]
+    pub fn over(vaults: VaultSet) -> AppState {
         AppState {
-            link: Mutex::new(link),
+            vaults: Mutex::new(vaults),
+            creation: Mutex::new(None),
             clipboard: SecretClipboard::default(),
             generated: Mutex::new(None),
             generated_batch: Mutex::new(Vec::new()),
@@ -83,15 +97,15 @@ impl AppState {
         }
     }
 
-    /// Runs `f` with the link to the core.
+    /// Runs `f` with the link to the core of the active vault. The set of vaults is not
+    /// held meanwhile: a long request to one core never blocks the others.
     pub(crate) fn with_link<T>(
         &self,
         f: impl FnOnce(&mut CoreLink) -> Result<T, DesktopError>,
     ) -> Result<T, DesktopError> {
-        match &mut *guard(&self.link) {
-            Ok(link) => f(link),
-            Err(e) => Err(e.clone()),
-        }
+        let link = self.active_link()?;
+        let mut link = guard(&link);
+        f(&mut link)
     }
 
     fn call(&self, request: &Request) -> Result<Reply, DesktopError> {
@@ -108,8 +122,8 @@ impl AppState {
         guard(&self.generated_batch).clear();
     }
 
-    /// Asks the core whether the window was called for (`AppPoll`, ADR 0071), and takes the
-    /// call.
+    /// Asks the core of the active vault whether the window was called for (`AppPoll`,
+    /// ADR 0071), and takes the call.
     ///
     /// # Errors
     /// [`DesktopError`].
@@ -120,11 +134,11 @@ impl AppState {
         }
     }
 
-    /// On exit: lock the vault and clear the clipboard. Errors are ignored: the core locks
-    /// by itself after its delay.
+    /// On exit: lock every vault, give up a creation in progress and clear the clipboard.
+    /// Errors are ignored: each core locks by itself after its delay.
     pub fn shutdown(&self) {
-        self.forget();
-        let _ = self.call(&Request::Lock);
+        *guard(&self.creation) = None;
+        self.lock_all();
     }
 }
 
@@ -316,6 +330,14 @@ pub struct EntryDto {
     tags: Vec<Zeroizing<String>>,
     favorite: bool,
     trash: bool,
+}
+
+impl EntryDto {
+    /// Title of the secret.
+    #[must_use]
+    pub fn title(&self) -> &str {
+        &self.title
+    }
 }
 
 impl From<ListEntry> for EntryDto {
@@ -568,6 +590,21 @@ impl SecretChanges {
     }
 }
 
+/// Checks the master password of a vault to create: bounded, at least
+/// [`MIN_MASTER_CHARS`] characters, typed twice alike.
+pub(crate) fn check_new_master(password: &str, confirmation: &str) -> Result<(), DesktopError> {
+    check_master(password)?;
+    if password.chars().count() < MIN_MASTER_CHARS {
+        return Err(DesktopError::Invalid(
+            "Le mot de passe maître doit compter au moins 12 caractères.",
+        ));
+    }
+    if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
+        return Err(DesktopError::Mismatch);
+    }
+    Ok(())
+}
+
 pub(crate) fn check_master(password: &str) -> Result<(), DesktopError> {
     if password.is_empty() || password.len() > MAX_PASSWORD {
         return Err(DesktopError::Invalid(
@@ -603,15 +640,7 @@ impl AppState {
         password: Zeroizing<String>,
         confirmation: Zeroizing<String>,
     ) -> Result<(), DesktopError> {
-        check_master(&password)?;
-        if password.chars().count() < MIN_MASTER_CHARS {
-            return Err(DesktopError::Invalid(
-                "Le mot de passe maître doit compter au moins 12 caractères.",
-            ));
-        }
-        if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
-            return Err(DesktopError::Mismatch);
-        }
+        check_new_master(&password, &confirmation)?;
         drop(confirmation);
         self.call(&Request::Init {
             password,

@@ -9,9 +9,11 @@
 //! then asks the user to restart the application ([`DesktopError::CoreLost`]).
 
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
+use hirzla_core::client::router::{spawn_core, Route, RouteError};
 use hirzla_core::client::{sibling_core, Client, ClientError};
 use hirzla_core::connections::proto::{ConnectionReply, ConnectionRequest};
 use hirzla_core::folders::proto::{FolderReply, FolderRequest};
@@ -27,46 +29,58 @@ use hirzla_keystore::platform::HardeningReport;
 use crate::error::DesktopError;
 
 /// How long to wait for a core just started.
-const START_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const START_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Where the core is and how to treat this process.
 #[derive(Debug, Clone)]
 pub struct LinkConfig {
-    /// Endpoint of the core.
-    pub endpoint: Endpoint,
+    /// Where the core listens, how it is started and, for a registered vault, the vault it
+    /// must serve (`docs/api-locale.md` § 25.5).
+    pub route: Route,
     /// Expected core executable (also the one started when none runs).
     pub core: PathBuf,
     /// Start the core when none runs.
     pub start_core: bool,
     /// Harden this process after the first accepted request.
     pub harden: bool,
-    /// `--socket` given to a core started by this process (none: the core's own default,
-    /// or `HIRZLA_SOCKET` inherited from this process).
-    pub socket_arg: Option<std::ffi::OsString>,
 }
 
 impl LinkConfig {
-    /// The default configuration: the user's endpoint, `hirzla-core` next to this executable,
-    /// started on demand, process hardened.
+    /// The configuration outside the vault registry, as before it existed: the user's
+    /// endpoint (or `HIRZLA_SOCKET`), `hirzla-core` next to this executable, started on
+    /// demand without argument, process hardened.
     ///
     /// # Errors
     /// [`DesktopError::CoreNotRunning`] when the endpoint or the executable cannot be found.
     pub fn for_this_process() -> Result<LinkConfig, DesktopError> {
         // Same environment as the command line and the core (which inherits it when this
         // process starts it): `HIRZLA_SOCKET`, `HIRZLA_VAULT`.
-        let endpoint = match std::env::var_os("HIRZLA_SOCKET") {
-            Some(s) => Endpoint::parse(&s).map_err(|_| DesktopError::UntrustedCore)?,
-            None => Endpoint::default_for_user().map_err(|_| DesktopError::CoreNotRunning)?,
+        let (endpoint, default) = match std::env::var_os("HIRZLA_SOCKET") {
+            Some(s) => (
+                Endpoint::parse(&s).map_err(|_| DesktopError::UntrustedCore)?,
+                false,
+            ),
+            None => (
+                Endpoint::default_for_user().map_err(|_| DesktopError::CoreNotRunning)?,
+                true,
+            ),
         };
-        let exe = std::env::current_exe().map_err(|_| DesktopError::CoreNotRunning)?;
         Ok(LinkConfig {
-            endpoint,
-            core: sibling_core(&exe),
+            route: Route::unregistered(endpoint, default, Vec::new()),
+            core: this_core()?,
             start_core: true,
             harden: true,
-            socket_arg: None,
         })
     }
+}
+
+/// `hirzla-core` next to this executable.
+///
+/// # Errors
+/// [`DesktopError::CoreNotRunning`] when this executable cannot be found.
+pub fn this_core() -> Result<PathBuf, DesktopError> {
+    let exe = std::env::current_exe().map_err(|_| DesktopError::CoreNotRunning)?;
+    Ok(sibling_core(&exe))
 }
 
 /// Asks a running core to bring the window of the application already started to the front
@@ -75,7 +89,7 @@ impl LinkConfig {
 /// trace. One more try after a second if the core had just received the same call.
 #[must_use]
 pub fn another_instance_shown(config: &LinkConfig) -> bool {
-    let Ok(mut client) = Client::connect(&config.endpoint, Some(&config.core)) else {
+    let Ok(mut client) = Client::connect(&config.route.endpoint, Some(&config.core)) else {
         return false;
     };
     for attempt in 0..2 {
@@ -90,11 +104,75 @@ pub fn another_instance_shown(config: &LinkConfig) -> bool {
     false
 }
 
+/// Hardening of this process (no core dump, no tracing), shared by every link to a core.
+///
+/// A link asks for it once a core has accepted this process. While it is **held**, the
+/// request is only remembered: the application holds it until it has tried the core of
+/// every registered vault (`docs/api-locale.md` § 25.10), since on Linux a hardened process
+/// hides its executable from the cores it connects to afterwards.
+#[derive(Debug, Default)]
+pub struct ProcessHardening {
+    held: AtomicBool,
+    wanted: AtomicBool,
+    report: OnceLock<HardeningReport>,
+}
+
+impl ProcessHardening {
+    /// Not hardened, not held.
+    #[must_use]
+    pub fn new() -> Arc<ProcessHardening> {
+        Arc::new(ProcessHardening::default())
+    }
+
+    /// Defers hardening until [`ProcessHardening::release`].
+    pub fn hold(&self) {
+        self.held.store(true, Ordering::SeqCst);
+    }
+
+    /// Ends the deferral, and hardens now if a core accepted this process meanwhile.
+    pub fn release(&self) {
+        self.held.store(false, Ordering::SeqCst);
+        if self.wanted.load(Ordering::SeqCst) {
+            self.apply();
+        }
+    }
+
+    /// A core accepted this process: hardens it, now or at the release.
+    fn accepted(&self) {
+        self.wanted.store(true, Ordering::SeqCst);
+        if !self.held.load(Ordering::SeqCst) {
+            self.apply();
+        }
+    }
+
+    fn apply(&self) {
+        // Not `harden_process`: locking all memory of a process that hosts a web engine
+        // would pin gigabytes of reserved address space and get it killed.
+        self.report
+            .get_or_init(hirzla_keystore::platform::harden_process_without_memory_lock);
+    }
+
+    /// What hardening this process obtained, once it is hardened.
+    #[must_use]
+    pub fn report(&self) -> Option<HardeningReport> {
+        self.report.get().copied()
+    }
+
+    /// Whether this process can no longer be recognised by a core it is not connected to
+    /// yet: hardened, on Linux, where a non-dumpable process hides its executable.
+    #[must_use]
+    pub fn blocks_new_connections(&self) -> bool {
+        cfg!(target_os = "linux") && self.report.get().is_some()
+    }
+}
+
 /// A link to the core, connected on demand.
 pub struct CoreLink {
     config: LinkConfig,
     client: Option<Client>,
-    hardening: Option<HardeningReport>,
+    hardening: Arc<ProcessHardening>,
+    /// This link reached its core once: a core that stopped since is not started again.
+    connected_once: bool,
 }
 
 /// Requests that may be sent again on a new connection when the old one broke: they change
@@ -102,7 +180,7 @@ pub struct CoreLink {
 fn is_idempotent(op: Op) -> bool {
     matches!(
         op,
-        Op::Status | Op::List | Op::Read | Op::Generate | Op::Lock | Op::AppPoll
+        Op::Status | Op::List | Op::Read | Op::Generate | Op::Lock | Op::AppPoll | Op::VaultInfo
     )
 }
 
@@ -127,28 +205,52 @@ fn is_idempotent_server(op: ServerOp) -> bool {
 }
 
 impl CoreLink {
-    /// A link not yet connected.
+    /// A link not yet connected, which hardens this process by itself once accepted.
     #[must_use]
     pub fn new(config: LinkConfig) -> CoreLink {
+        CoreLink::sharing(config, ProcessHardening::new())
+    }
+
+    /// A link not yet connected, one of several: they share the hardening of this process.
+    #[must_use]
+    pub fn sharing(config: LinkConfig, hardening: Arc<ProcessHardening>) -> CoreLink {
         CoreLink {
             config,
             client: None,
-            hardening: None,
+            hardening,
+            connected_once: false,
         }
     }
 
     /// What hardening this process obtained, once it is hardened.
     #[must_use]
     pub fn hardening(&self) -> Option<HardeningReport> {
-        self.hardening
+        self.hardening.report()
+    }
+
+    /// Where the core of this link is, and how this process treats it.
+    #[must_use]
+    pub fn config(&self) -> &LinkConfig {
+        &self.config
+    }
+
+    /// Whether this link holds a connection to its core.
+    #[must_use]
+    pub fn is_connected(&self) -> bool {
+        self.client.is_some()
     }
 
     /// Connects (starting the core if allowed and needed), then waits for the core to accept
-    /// this process with one `Status`, then hardens this process once.
+    /// this process with one `Status`, checks that it serves the vault of this link, then
+    /// asks for the hardening of this process.
     fn connect(&mut self) -> Result<Client, DesktopError> {
+        // Hardened on Linux, this process would only be refused: nothing is tried.
+        if self.hardening.blocks_new_connections() {
+            return Err(DesktopError::CoreLost);
+        }
         let mut client = match self.try_connect() {
             Ok(c) => c,
-            Err(ClientError::NotRunning) if self.config.start_core && self.hardening.is_none() => {
+            Err(ClientError::NotRunning) if self.config.start_core && !self.connected_once => {
                 self.start_core()?;
                 let deadline = Instant::now() + START_TIMEOUT;
                 loop {
@@ -167,41 +269,38 @@ impl CoreLink {
             Ok(_) => {}
             Err(e) => return Err(self.connection_error(e)),
         }
-        if self.config.harden && self.hardening.is_none() {
-            // Not `harden_process`: locking all memory of a process that hosts a web engine
-            // would pin gigabytes of reserved address space and get it killed.
-            self.hardening = Some(hirzla_keystore::platform::harden_process_without_memory_lock());
+        // Nothing else is sent to a core that serves another vault (§ 25.5).
+        self.config.route.verify(&mut client).map_err(|e| match e {
+            RouteError::Client(e) => self.connection_error(e),
+            other => DesktopError::from(other),
+        })?;
+        self.connected_once = true;
+        if self.config.harden {
+            self.hardening.accepted();
         }
         Ok(client)
     }
 
     fn try_connect(&self) -> Result<Client, ClientError> {
-        Client::connect(&self.config.endpoint, Some(&self.config.core))
+        Client::connect(&self.config.route.endpoint, Some(&self.config.core))
     }
 
-    /// A connection error after this process was hardened on Linux cannot be repaired from
-    /// here: the core can no longer read this executable.
+    /// A core that stopped after this link reached it is not started again: the user is
+    /// told ([`DesktopError::CoreLost`]).
     fn connection_error(&self, e: ClientError) -> DesktopError {
-        let hidden = cfg!(target_os = "linux") && self.hardening.is_some();
         match e {
-            ClientError::Refused(r) if hidden && r.code == ErrorCode::Unauthorized => {
-                DesktopError::CoreLost
-            }
-            ClientError::NotRunning if self.hardening.is_some() => DesktopError::CoreLost,
+            ClientError::NotRunning if self.connected_once => DesktopError::CoreLost,
             e => e.into(),
         }
     }
 
     fn start_core(&self) -> Result<(), DesktopError> {
-        let mut cmd = Command::new(&self.config.core);
-        if let Some(s) = &self.config.socket_arg {
-            cmd.arg("--socket").arg(s);
+        // A registered vault whose file is gone, or is another vault, is said as such: its
+        // core would stop before listening (§ 25.3).
+        if let Some(entry) = &self.config.route.entry {
+            entry.check_file().map_err(DesktopError::Registry)?;
         }
-        cmd.stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
-        detach(&mut cmd);
-        cmd.spawn()
+        spawn_core(&self.config.core, &self.config.route.start_args)
             .map(drop)
             .map_err(|_| DesktopError::CoreNotRunning)
     }
@@ -476,20 +575,20 @@ impl CoreLink {
     pub fn disconnect(&mut self) {
         self.client = None;
     }
-}
 
-/// Starts `cmd` in its own process group, so that the core outlives the application.
-fn detach(cmd: &mut Command) {
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        cmd.process_group(0);
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP.
-        cmd.creation_flags(0x0000_0008 | 0x0000_0200);
+    /// Stops the core of this link if one runs (`Shutdown`); none is started for it.
+    ///
+    /// # Errors
+    /// [`DesktopError`] when a core runs there and cannot be asked: it is left alone.
+    pub fn stop_core(&mut self) -> Result<(), DesktopError> {
+        let start = std::mem::replace(&mut self.config.start_core, false);
+        let result = self.call(&Request::Shutdown);
+        self.config.start_core = start;
+        self.client = None;
+        match result {
+            Ok(_) | Err(DesktopError::CoreNotRunning | DesktopError::CoreLost) => Ok(()),
+            Err(e) => Err(e),
+        }
     }
 }
 

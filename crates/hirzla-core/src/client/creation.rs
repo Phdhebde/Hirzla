@@ -108,7 +108,7 @@ impl VaultCreation {
         core: &Path,
         timeout: Duration,
     ) -> Result<VaultCreation, CreationError> {
-        let endpoint = Endpoint::provisional().map_err(|_| RouteError::NoEndpoint)?;
+        let endpoint = router.provisional_endpoint()?;
         VaultCreation::begin_at(router, alias, path, core, endpoint, timeout)
     }
 

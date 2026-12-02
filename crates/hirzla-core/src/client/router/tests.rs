@@ -273,3 +273,48 @@ fn a_registered_vault_without_its_file_is_not_started() {
         other => panic!("{:?}", other.err()),
     }
 }
+
+/// With a base endpoint, the default endpoint, the endpoints of the vaults and the
+/// provisional ones are all named next to it: nothing of the default place of the user.
+#[test]
+fn a_base_endpoint_names_every_other_endpoint() {
+    let s = Station::new();
+    #[cfg(unix)]
+    let raw = s.dir.path().join("core.sock").into_os_string();
+    #[cfg(windows)]
+    let raw =
+        std::ffi::OsString::from(format!(r"\\.\pipe\hirzla-test-base-{}", std::process::id()));
+    let base = Endpoint::parse(&raw).unwrap();
+    let router = s.router.clone().with_base_endpoint(base.clone());
+    assert_eq!(router.default_endpoint().unwrap(), base);
+
+    // The vault of the default location keeps the base endpoint itself.
+    create_vault(&s.default_vault());
+    let route = router.route(None).unwrap();
+    assert!(route.default_endpoint);
+    assert_eq!(route.endpoint, base);
+
+    // Another vault listens next to it, under its identifier.
+    let other = s.dir.path().join("autre.hirzla");
+    let id = create_vault(&other);
+    let mut registry = router.registry().unwrap();
+    registry.add_file(&other, "autre").unwrap();
+    router.save(&registry).unwrap();
+    let route = router.route(Some("autre")).unwrap();
+    assert_eq!(route.endpoint, base.of_vault(&id));
+    assert_ne!(route.endpoint, Endpoint::for_vault(&id).unwrap());
+    assert!(route
+        .start_args
+        .contains(&OsString::from(route.endpoint.display())));
+
+    let provisional = router.provisional_endpoint().unwrap();
+    assert_ne!(provisional, base);
+    assert_ne!(provisional, router.provisional_endpoint().unwrap());
+    #[cfg(windows)]
+    assert!(provisional.display().starts_with(&base.display()));
+    #[cfg(unix)]
+    assert_eq!(
+        std::path::Path::new(&provisional.display()).parent(),
+        Some(s.dir.path())
+    );
+}

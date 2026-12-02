@@ -249,6 +249,8 @@ impl Route {
 pub struct VaultRouter {
     registry_path: PathBuf,
     default_vault: Option<PathBuf>,
+    /// The default endpoint the others are derived from; the one of the user when absent.
+    base: Option<Endpoint>,
 }
 
 /// Whether two paths name the same file: compared once resolved when both exist, as written
@@ -269,6 +271,7 @@ impl VaultRouter {
         Some(VaultRouter {
             registry_path: registry::default_path()?,
             default_vault: crate::daemon::default_vault_path(),
+            base: None,
         })
     }
 
@@ -279,7 +282,39 @@ impl VaultRouter {
         VaultRouter {
             registry_path,
             default_vault,
+            base: None,
         }
+    }
+
+    /// The same routing with `base` as its default endpoint: the endpoints of the vaults
+    /// and the provisional ones are then named next to it, not next to the default endpoint
+    /// of the user. For an installation, or a test, that keeps its cores in a place of its
+    /// own.
+    #[must_use]
+    pub fn with_base_endpoint(mut self, base: Endpoint) -> VaultRouter {
+        self.base = Some(base);
+        self
+    }
+
+    /// The default endpoint of this routing.
+    ///
+    /// # Errors
+    /// [`RouteError::NoEndpoint`].
+    pub fn default_endpoint(&self) -> Result<Endpoint, RouteError> {
+        match &self.base {
+            Some(base) => Ok(base.clone()),
+            None => Endpoint::default_for_user().map_err(|_| RouteError::NoEndpoint),
+        }
+    }
+
+    /// A provisional endpoint of this routing, for the creation of a vault (§ 25.9).
+    ///
+    /// # Errors
+    /// [`RouteError::NoEndpoint`].
+    pub fn provisional_endpoint(&self) -> Result<Endpoint, RouteError> {
+        self.default_endpoint()?
+            .provisional_sibling()
+            .map_err(|_| RouteError::NoEndpoint)
     }
 
     /// The registry file.
@@ -342,8 +377,11 @@ impl VaultRouter {
         let entry = match alias {
             Some(alias) => registry.find(alias).ok_or(RouteError::UnknownAlias)?,
             None if registry.is_empty() => {
-                let endpoint = Endpoint::default_for_user().map_err(|_| RouteError::NoEndpoint)?;
-                return Ok(Route::unregistered(endpoint, true, Vec::new()));
+                return Ok(Route::unregistered(
+                    self.default_endpoint()?,
+                    true,
+                    Vec::new(),
+                ));
             }
             None => registry.default_entry().ok_or(RouteError::NoDefault)?,
         };
@@ -362,12 +400,12 @@ impl VaultRouter {
             .default_vault
             .as_deref()
             .is_some_and(|d| same_file(d, &entry.path));
+        let base = self.default_endpoint()?;
         let endpoint = if default_endpoint {
-            Endpoint::default_for_user()
+            base
         } else {
-            Endpoint::for_vault(&entry.vault_id)
-        }
-        .map_err(|_| RouteError::NoEndpoint)?;
+            base.of_vault(&entry.vault_id)
+        };
         Ok(Route::registered(entry, endpoint, default_endpoint))
     }
 }

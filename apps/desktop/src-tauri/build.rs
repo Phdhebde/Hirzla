@@ -104,6 +104,20 @@ const COMMANDS: &[&str] = &[
     "auto_type_cancel",
     "auto_type_trusted",
     "auto_type_forget",
+    "list_vaults",
+    "select_vault",
+    "lock_vault",
+    "lock_all_vaults",
+    "search_vaults",
+    "rename_vault",
+    "set_default_vault",
+    "remove_vault",
+    "add_vault_create",
+    "add_vault_join",
+    "add_vault_enrol_start",
+    "add_vault_enrol_wait",
+    "add_vault_enrol_finish",
+    "add_vault_enrol_cancel",
 ];
 
 fn main() {

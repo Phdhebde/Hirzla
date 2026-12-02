@@ -27,6 +27,8 @@
 //! - [`prefs`]: what belongs to this workstation, in a local file (ADR 0071);
 //! - [`tray`]: notification area icon, window that closes without locking, and the call
 //!   for the window through the core (local API version 8, ADR 0071);
+//! - [`vaults`]: the vaults of this device, one core each, the active vault, the common
+//!   search and the creation of a vault of more (local API version 16, ADR 0085);
 //! - `events` (Linux): sleep and session lock reported to the core (ADR 0033).
 
 #![forbid(unsafe_code)]
@@ -50,9 +52,12 @@ pub mod selfmode;
 pub mod servermode;
 pub mod totp;
 pub mod tray;
+pub mod vaults;
 
 use commands::AppState;
+use hirzla_core::client::router::VaultRouter;
 use link::{CoreLink, LinkConfig};
+use vaults::VaultSet;
 
 /// Whether the web view may show `url`: only the application's own pages, served by Tauri
 /// (`tauri://localhost` on Linux and macOS, `http(s)://tauri.localhost` on Windows).
@@ -73,20 +78,45 @@ fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .build()
 }
 
+/// The state the application starts with, or `None` when another instance listens and was
+/// asked to show its window.
+///
+/// With `HIRZLA_SOCKET` or `HIRZLA_VAULT` in the environment, or when the configuration
+/// directory of the user is unknown: a single core outside the vault registry, as before it
+/// existed. Otherwise: the vaults of the registry, one core each (ADR 0085,
+/// `docs/api-locale.md` § 25.10).
+fn initial_state() -> Option<AppState> {
+    let outside_registry = ["HIRZLA_SOCKET", "HIRZLA_VAULT"]
+        .iter()
+        .any(|v| std::env::var_os(v).is_some());
+    let device = match (outside_registry, VaultRouter::for_user(), link::this_core()) {
+        (false, Some(router), Ok(core)) => Some(VaultSet::for_device(router, core, true, true)),
+        _ => None,
+    };
+    match device {
+        Some(vaults) => (!vaults.another_instance_shown()).then(|| AppState::over(vaults)),
+        None => {
+            let config = LinkConfig::for_this_process();
+            if config.as_ref().is_ok_and(link::another_instance_shown) {
+                return None;
+            }
+            Some(AppState::new(config.map(CoreLink::new)))
+        }
+    }
+}
+
 /// Starts the application.
 ///
 /// # Errors
 /// A failure of the window system or of the web view.
 pub fn run() -> Result<(), tauri::Error> {
-    let config = LinkConfig::for_this_process();
     // A second start only brings the first one's window to the front (ADR 0071).
-    if config.as_ref().is_ok_and(link::another_instance_shown) {
+    let Some(state) = initial_state() else {
         return Ok(());
-    }
-    let link = config.map(CoreLink::new);
+    };
     let app = tauri::Builder::default()
         .plugin(navigation_guard())
-        .manage(AppState::new(link))
+        .manage(state)
         .manage(tray::TrayState::default())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -191,6 +221,20 @@ pub fn run() -> Result<(), tauri::Error> {
             servermode::device_enrol_complete,
             tray::get_preferences,
             tray::set_preferences,
+            vaults::list_vaults,
+            vaults::select_vault,
+            vaults::lock_vault,
+            vaults::lock_all_vaults,
+            vaults::search_vaults,
+            vaults::rename_vault,
+            vaults::set_default_vault,
+            vaults::remove_vault,
+            vaults::add_vault_create,
+            vaults::add_vault_join,
+            vaults::add_vault_enrol_start,
+            vaults::add_vault_enrol_wait,
+            vaults::add_vault_enrol_finish,
+            vaults::add_vault_enrol_cancel,
             autotype::auto_type_available,
             autotype::auto_type_prepare,
             autotype::auto_type_confirm,

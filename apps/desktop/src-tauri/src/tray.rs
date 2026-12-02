@@ -1,18 +1,22 @@
 //! Notification area icon and window that closes without locking (ADR 0071).
 //!
-//! - The icon carries a menu of three fixed entries. No title, locker name or count ever
-//!   reaches the menu or the tooltip: both are drawn by the system, outside the web view.
+//! - The icon carries a menu of three fixed entries and, when the device holds several
+//!   vaults, one line per vault with its alias and its state (ADR 0085 § 4,
+//!   `docs/api-locale.md` § 25.10). The alias is readable without unlocking by definition;
+//!   no title, locker name or count ever reaches the menu, and the tooltip names no vault:
+//!   both are drawn by the system, outside the web view.
 //! - Closing the window hides it and reloads the page, so that nothing revealed, typed or
 //!   opened stays in it. The vault stays open until its inactivity delay, a sleep, a session
 //!   lock (ADR 0033), « Verrouiller » or « Quitter ».
-//! - A thread asks the core every two seconds whether the window was called for (`AppPoll`):
-//!   the extension's « Ouvrir Hirzla » and a second start of the application both go through
-//!   the core's `ShowApp`, which is what makes this the only instance.
+//! - A thread asks every core every two seconds whether the window was called for
+//!   (`AppPoll`): the extension's « Ouvrir Hirzla » and a second start of the application
+//!   both go through a core's `ShowApp`, which is what makes this the only instance.
 //!
 //! Without a notification area (GNOME without an extension), or with the preference off,
 //! closing the window stops the application and locks the vault, as before (ADR 0024).
 
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use tauri::image::Image;
@@ -31,43 +35,113 @@ const WINDOW: &str = "main";
 /// after the last one.
 const POLL: Duration = Duration::from_secs(2);
 
-/// The entries of the menu, identifier and label: all of them, fixed.
-pub const MENU: [(&str, &str); 3] = [
-    ("open", "Ouvrir Hirzla"),
-    ("lock", "Verrouiller"),
-    ("quit", "Quitter"),
-];
+/// Identifiers of the fixed entries of the menu.
+const OPEN: &str = "open";
+const LOCK: &str = "lock";
+const QUIT: &str = "quit";
+/// Prefix of the identifier of the entry of one vault, followed by the vault identifier.
+const VAULT_PREFIX: &str = "vault:";
 
-/// What the icon shows of the vault.
+/// One vault as the icon shows it: its identifier, its alias (readable without unlocking,
+/// by definition) and its state. Never a title, a locker name or a count.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VaultLine {
+    /// Vault identifier, hexadecimal.
+    pub id: String,
+    /// Alias of the vault.
+    pub alias: String,
+    /// State, as in [`crate::vaults::VaultDto`].
+    pub state: &'static str,
+}
+
+impl VaultLine {
+    /// The state in the words of the interface.
+    #[must_use]
+    pub fn state_label(&self) -> &'static str {
+        match self.state {
+            "unlocked" => "ouvert",
+            "locked" => "verrouillé",
+            "absent" => "fichier absent",
+            "stopped" => "noyau arrêté",
+            "busy" => "ne répond pas",
+            _ => "injoignable",
+        }
+    }
+}
+
+/// The entries of the menu, identifier and label (`docs/api-locale.md` § 25.10): « Ouvrir
+/// Hirzla », one line per vault when the device holds several, « Verrouiller » or « Tout
+/// verrouiller », « Quitter ».
+#[must_use]
+pub fn menu_entries(vaults: &[VaultLine]) -> Vec<(String, String)> {
+    let mut entries = vec![(OPEN.to_owned(), "Ouvrir Hirzla".to_owned())];
+    let several = vaults.len() > 1;
+    if several {
+        entries.extend(vaults.iter().map(|v| {
+            (
+                format!("{VAULT_PREFIX}{}", v.id),
+                format!("{} : {}", v.alias, v.state_label()),
+            )
+        }));
+    }
+    entries.push((
+        LOCK.to_owned(),
+        if several {
+            "Tout verrouiller"
+        } else {
+            "Verrouiller"
+        }
+        .to_owned(),
+    ));
+    entries.push((QUIT.to_owned(), "Quitter".to_owned()));
+    entries
+}
+
+/// What the icon shows of the vaults.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Shown {
     /// Not known yet, or no vault.
-    Unknown = 0,
-    /// Locked.
-    Locked = 1,
-    /// Open.
-    Open = 2,
+    Unknown,
+    /// The vault is locked; with several vaults, none is open.
+    Locked {
+        /// The device holds several vaults.
+        several: bool,
+    },
+    /// The vault is open; with several vaults, one at least.
+    Open {
+        /// The device holds several vaults.
+        several: bool,
+    },
 }
 
 impl Shown {
-    /// From the `state` of [`crate::commands::StatusDto`].
+    /// From the states of the vaults.
     #[must_use]
-    pub fn from_state(state: &str) -> Shown {
-        match state {
-            "unlocked" => Shown::Open,
-            "locked" => Shown::Locked,
-            _ => Shown::Unknown,
+    pub fn of(vaults: &[VaultLine]) -> Shown {
+        let several = vaults.len() > 1;
+        if vaults.iter().any(|v| v.state == "unlocked") {
+            Shown::Open { several }
+        } else if vaults.iter().any(|v| v.state == "locked") {
+            Shown::Locked { several }
+        } else {
+            Shown::Unknown
         }
     }
 
-    /// The tooltip: a fixed text, never anything from the vault.
+    /// The tooltip: a fixed text, never an alias nor anything from a vault.
     #[must_use]
     pub fn tooltip(self) -> &'static str {
         match self {
             Shown::Unknown => "Hirzla",
-            Shown::Locked => "Hirzla : coffre verrouillé",
-            Shown::Open => "Hirzla : coffre ouvert",
+            Shown::Locked { several: false } => "Hirzla : coffre verrouillé",
+            Shown::Locked { several: true } => "Hirzla : coffres verrouillés",
+            Shown::Open { several: false } => "Hirzla : coffre ouvert",
+            Shown::Open { several: true } => "Hirzla : un coffre au moins est ouvert",
         }
+    }
+
+    fn is_open(self) -> bool {
+        matches!(self, Shown::Open { .. })
     }
 }
 
@@ -76,8 +150,8 @@ impl Shown {
 pub struct TrayState {
     /// The icon is installed: closing the window hides it.
     active: AtomicBool,
-    /// What the icon shows ([`Shown`]).
-    shown: AtomicU8,
+    /// What the icon and its menu show now.
+    shown: Mutex<Vec<VaultLine>>,
 }
 
 impl TrayState {
@@ -108,9 +182,10 @@ pub fn greyed(rgba: &[u8]) -> Vec<u8> {
 
 fn icon_for<R: Runtime>(app: &AppHandle<R>, shown: Shown) -> Option<Image<'static>> {
     let base = app.default_window_icon()?;
-    let rgba = match shown {
-        Shown::Open => base.rgba().to_vec(),
-        Shown::Locked | Shown::Unknown => greyed(base.rgba()),
+    let rgba = if shown.is_open() {
+        base.rgba().to_vec()
+    } else {
+        greyed(base.rgba())
     };
     Some(Image::new_owned(rgba, base.width(), base.height()))
 }
@@ -192,12 +267,33 @@ pub fn on_close_requested<R: Runtime>(app: &AppHandle<R>) -> bool {
     true
 }
 
-fn refresh<R: Runtime>(app: &AppHandle<R>, shown: Shown) {
+fn build_menu<R: Runtime>(
+    app: &AppHandle<R>,
+    vaults: &[VaultLine],
+) -> tauri::Result<tauri::menu::Menu<R>> {
+    let mut menu = MenuBuilder::new(app);
+    for (id, label) in menu_entries(vaults) {
+        menu = menu.item(&MenuItemBuilder::with_id(id, label).build(app)?);
+    }
+    menu.build()
+}
+
+/// Shows `vaults` on the icon: its menu, its tooltip and its colour. Nothing is redrawn
+/// when nothing changed. Must run on the main thread.
+fn refresh<R: Runtime>(app: &AppHandle<R>, vaults: Vec<VaultLine>) {
     let state = app.state::<TrayState>();
-    if state.shown.swap(shown as u8, Ordering::SeqCst) == shown as u8 {
-        return;
+    {
+        let mut shown = guard(&state.shown);
+        if *shown == vaults {
+            return;
+        }
+        shown.clone_from(&vaults);
     }
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        let shown = Shown::of(&vaults);
+        if let Ok(menu) = build_menu(app, &vaults) {
+            let _ = tray.set_menu(Some(menu));
+        }
         let _ = tray.set_icon(icon_for(app, shown));
         let _ = tray.set_tooltip(Some(shown.tooltip()));
     }
@@ -205,21 +301,28 @@ fn refresh<R: Runtime>(app: &AppHandle<R>, shown: Shown) {
 
 fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
     match id {
-        "open" => show_window(app),
-        "lock" => {
-            // Off the main thread: the core may be busy with a long request.
+        OPEN => show_window(app),
+        LOCK => {
+            // Off the main thread: a core may be busy with a long request.
             let app = app.clone();
             let _ = std::thread::Builder::new()
                 .name("tray-lock".into())
-                .spawn(move || {
-                    if app.state::<AppState>().lock().is_ok() {
-                        let handle = app.clone();
-                        let _ = app.run_on_main_thread(move || refresh(&handle, Shown::Locked));
-                    }
-                });
+                .spawn(move || app.state::<AppState>().lock_all());
         }
-        "quit" => app.exit(0),
-        _ => {}
+        QUIT => app.exit(0),
+        other => {
+            let Some(vault) = other.strip_prefix(VAULT_PREFIX) else {
+                return;
+            };
+            // The window comes back on that vault, on a fresh page: nothing the previous
+            // vault showed stays in it.
+            if app.state::<AppState>().select_vault(vault).is_ok() {
+                if let Some(w) = app.get_webview_window(WINDOW) {
+                    let _ = w.reload();
+                }
+                show_window(app);
+            }
+        }
     }
 }
 
@@ -232,14 +335,10 @@ pub fn install<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     if state.is_active() {
         return Ok(());
     }
-    let mut menu = MenuBuilder::new(app);
-    for (id, label) in MENU {
-        menu = menu.item(&MenuItemBuilder::with_id(id, label).build(app)?);
-    }
     let shown = Shown::Unknown;
     let mut tray = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip(shown.tooltip())
-        .menu(&menu.build()?)
+        .menu(&build_menu(app, &[])?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
         .on_tray_icon_event(|tray, event| {
@@ -256,7 +355,7 @@ pub fn install<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         tray = tray.icon(icon);
     }
     tray.build(app)?;
-    state.shown.store(shown as u8, Ordering::SeqCst);
+    guard(&state.shown).clear();
     state.active.store(true, Ordering::SeqCst);
     Ok(())
 }
@@ -281,8 +380,30 @@ fn apply<R: Runtime>(app: &AppHandle<R>, keep_in_tray: bool) {
     }
 }
 
+/// The vaults as the icon shows them, from the state of each core; and whether the active
+/// vault is open.
+fn lines(state: &AppState) -> (Vec<VaultLine>, bool) {
+    let Ok(overview) = state.vaults() else {
+        return (Vec::new(), false);
+    };
+    let active_open = overview
+        .vaults()
+        .iter()
+        .any(|v| v.is_active() && v.state() == "unlocked");
+    let lines = overview
+        .vaults()
+        .iter()
+        .map(|v| VaultLine {
+            id: v.id().to_owned(),
+            alias: v.alias().to_owned(),
+            state: v.state(),
+        })
+        .collect();
+    (lines, active_open)
+}
+
 /// At start: loads the preferences, installs the icon if they ask for it, and starts the
-/// thread that asks the core whether the window was called for.
+/// thread that asks every core whether the window was called for.
 pub fn start<R: Runtime>(app: &AppHandle<R>) {
     if let Ok(dir) = app.path().app_config_dir() {
         *guard(&app.state::<AppState>().prefs) = PrefsStore::load(&dir);
@@ -295,14 +416,15 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
         .spawn(move || loop {
             std::thread::sleep(POLL);
             let state = app.state::<AppState>();
-            let called = state.app_poll().unwrap_or(false);
-            // Also clears this process's clipboard copy once the vault is locked.
-            let shown = state
-                .status()
-                .map_or(Shown::Unknown, |s| Shown::from_state(s.state()));
+            let called = state.poll_all();
+            let (vaults, active_open) = lines(&state);
+            // This process's clipboard copy does not outlive the open vault it came from.
+            if !active_open {
+                state.forget();
+            }
             let handle = app.clone();
             let _ = app.run_on_main_thread(move || {
-                refresh(&handle, shown);
+                refresh(&handle, vaults);
                 if called {
                     show_window(&handle);
                 }
@@ -360,20 +482,98 @@ pub fn set_preferences<R: Runtime>(
 mod tests {
     use super::*;
 
-    /// ADR 0071: three fixed entries, and fixed tooltips.
-    #[test]
-    fn menu_and_tooltips_are_fixed_texts() {
-        assert_eq!(
-            MENU.map(|(_, label)| label),
-            ["Ouvrir Hirzla", "Verrouiller", "Quitter"]
-        );
-        assert_eq!(Shown::from_state("unlocked"), Shown::Open);
-        assert_eq!(Shown::from_state("locked"), Shown::Locked);
-        assert_eq!(Shown::from_state("absent"), Shown::Unknown);
-        assert_eq!(Shown::from_state("anything"), Shown::Unknown);
-        for s in [Shown::Unknown, Shown::Locked, Shown::Open] {
-            assert!(s.tooltip().starts_with("Hirzla"));
+    fn line(id: &str, alias: &str, state: &'static str) -> VaultLine {
+        VaultLine {
+            id: id.to_owned(),
+            alias: alias.to_owned(),
+            state,
         }
+    }
+
+    fn labels(vaults: &[VaultLine]) -> Vec<String> {
+        menu_entries(vaults).into_iter().map(|(_, l)| l).collect()
+    }
+
+    /// One vault, or none: the three fixed entries of ADR 0071, and no alias anywhere.
+    #[test]
+    fn a_single_vault_keeps_the_three_fixed_entries() {
+        for vaults in [vec![], vec![line("aa", "Client secret", "unlocked")]] {
+            assert_eq!(
+                labels(&vaults),
+                ["Ouvrir Hirzla", "Verrouiller", "Quitter"],
+                "{vaults:?}"
+            );
+        }
+        assert_eq!(Shown::of(&[]), Shown::Unknown);
+        assert_eq!(
+            Shown::of(&[line("aa", "x", "unlocked")]),
+            Shown::Open { several: false }
+        );
+        assert_eq!(
+            Shown::of(&[line("aa", "x", "locked")]),
+            Shown::Locked { several: false }
+        );
+        assert_eq!(Shown::of(&[line("aa", "x", "absent")]), Shown::Unknown);
+        assert_eq!(Shown::of(&[line("aa", "x", "stopped")]), Shown::Unknown);
+    }
+
+    /// Several vaults (`docs/api-locale.md` § 25.10): one line per vault with its alias and
+    /// its state, each with the identifier of its vault, and « Tout verrouiller ».
+    #[test]
+    fn several_vaults_have_one_line_each() {
+        let vaults = [
+            line("aa", "perso", "unlocked"),
+            line("bb", "Client X", "locked"),
+            line("cc", "société", "busy"),
+            line("dd", "ancien", "stopped"),
+            line("ee", "perdu", "absent"),
+            line("ff", "autre", "unreachable"),
+        ];
+        let entries = menu_entries(&vaults);
+        assert_eq!(
+            entries.iter().map(|(_, l)| l.as_str()).collect::<Vec<_>>(),
+            [
+                "Ouvrir Hirzla",
+                "perso : ouvert",
+                "Client X : verrouillé",
+                "société : ne répond pas",
+                "ancien : noyau arrêté",
+                "perdu : fichier absent",
+                "autre : injoignable",
+                "Tout verrouiller",
+                "Quitter"
+            ]
+        );
+        assert_eq!(entries[1].0, "vault:aa");
+        assert_eq!(entries[2].0, "vault:bb");
+        // One open vault is enough for the coloured icon; none open, the grey one.
+        assert_eq!(Shown::of(&vaults), Shown::Open { several: true });
+        assert_eq!(Shown::of(&vaults[1..]), Shown::Locked { several: true });
+        assert!(Shown::of(&vaults).is_open());
+        assert!(!Shown::of(&vaults[1..]).is_open());
+    }
+
+    /// The tooltip is one of five fixed texts: it names no vault.
+    #[test]
+    fn tooltips_are_fixed_texts() {
+        let all = [
+            Shown::Unknown,
+            Shown::Locked { several: false },
+            Shown::Locked { several: true },
+            Shown::Open { several: false },
+            Shown::Open { several: true },
+        ];
+        let texts: Vec<&str> = all.iter().map(|s| s.tooltip()).collect();
+        assert_eq!(
+            texts,
+            [
+                "Hirzla",
+                "Hirzla : coffre verrouillé",
+                "Hirzla : coffres verrouillés",
+                "Hirzla : coffre ouvert",
+                "Hirzla : un coffre au moins est ouvert"
+            ]
+        );
     }
 
     #[test]

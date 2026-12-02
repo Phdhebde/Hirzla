@@ -218,6 +218,16 @@ pub struct JoinedDto {
     account: bool,
 }
 
+impl JoinedDto {
+    pub(crate) fn new(fingerprint: String, verified: bool, account: bool) -> JoinedDto {
+        JoinedDto {
+            fingerprint,
+            verified,
+            account,
+        }
+    }
+}
+
 /// What one synchronisation did for one locker.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct SyncDto {
@@ -593,7 +603,7 @@ fn locker_arg(typed: &str) -> Result<Id16, DesktopError> {
 
 /// A pasted text object (`sync-protocol.md` § 11.10): its kind is checked by its prefix, the
 /// core checks the rest.
-fn text_arg(typed: &str, prefix: &str) -> Result<String, DesktopError> {
+pub(crate) fn text_arg(typed: &str, prefix: &str) -> Result<String, DesktopError> {
     let t: String = typed.chars().filter(|c| !c.is_whitespace()).collect();
     if t.len() > MAX_TEXT || !t.starts_with(prefix) {
         return Err(DesktopError::Invalid(match prefix {

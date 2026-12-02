@@ -105,6 +105,20 @@
     "allow-auto-type-confirm",
     "allow-auto-type-cancel",
     "allow-auto-type-trusted",
-    "allow-auto-type-forget"
+    "allow-auto-type-forget",
+    "allow-list-vaults",
+    "allow-select-vault",
+    "allow-lock-vault",
+    "allow-lock-all-vaults",
+    "allow-search-vaults",
+    "allow-rename-vault",
+    "allow-set-default-vault",
+    "allow-remove-vault",
+    "allow-add-vault-create",
+    "allow-add-vault-join",
+    "allow-add-vault-enrol-start",
+    "allow-add-vault-enrol-wait",
+    "allow-add-vault-enrol-finish",
+    "allow-add-vault-enrol-cancel"
   ]
 }

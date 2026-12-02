@@ -101,20 +101,14 @@ impl Endpoint {
     /// # Errors
     /// [`TransportError::Io`] if the user cannot be identified (Windows).
     pub fn for_vault(vault_id: &Id16) -> Result<Endpoint, TransportError> {
-        let id = crate::registry::id_hex(vault_id);
-        let default = Endpoint::default_for_user()?;
-        #[cfg(unix)]
-        {
-            Ok(Endpoint {
-                path: default.path.with_file_name(format!("core-{id}.sock")),
-            })
-        }
-        #[cfg(windows)]
-        {
-            Ok(Endpoint {
-                name: format!("{}-{id}", default.name),
-            })
-        }
+        Ok(Endpoint::default_for_user()?.of_vault(vault_id))
+    }
+
+    /// [`Endpoint::for_vault`] next to this endpoint instead of the default one of the user:
+    /// for an installation, or a test, that keeps its cores in a place of its own.
+    #[must_use]
+    pub fn of_vault(&self, vault_id: &Id16) -> Endpoint {
+        self.sibling(&crate::registry::id_hex(vault_id))
     }
 
     /// A provisional endpoint (`docs/api-locale.md` § 25.9): where a provisional core listens
@@ -127,21 +121,35 @@ impl Endpoint {
     /// [`TransportError::Io`] if the user cannot be identified (Windows) or the generator
     /// fails.
     pub fn provisional() -> Result<Endpoint, TransportError> {
+        Endpoint::default_for_user()?.provisional_sibling()
+    }
+
+    /// [`Endpoint::provisional`] next to this endpoint instead of the default one of the
+    /// user.
+    ///
+    /// # Errors
+    /// [`TransportError::Io`] if the system generator fails.
+    pub fn provisional_sibling(&self) -> Result<Endpoint, TransportError> {
         let tag = hirzla_crypto::util::random_array::<8>()
             .map(|bytes| crate::registry::hex(&bytes))
             .map_err(|_| TransportError::Io(io::ErrorKind::Other.into()))?;
-        let default = Endpoint::default_for_user()?;
+        Ok(self.sibling(&format!("new-{tag}")))
+    }
+
+    /// The endpoint named after `part` next to this one, taken as a default endpoint:
+    /// `core-<part>.sock` in its directory on Unix, `<name>-<part>` on Windows.
+    fn sibling(&self, part: &str) -> Endpoint {
         #[cfg(unix)]
         {
-            Ok(Endpoint {
-                path: default.path.with_file_name(format!("core-new-{tag}.sock")),
-            })
+            Endpoint {
+                path: self.path.with_file_name(format!("core-{part}.sock")),
+            }
         }
         #[cfg(windows)]
         {
-            Ok(Endpoint {
-                name: format!("{}-new-{tag}", default.name),
-            })
+            Endpoint {
+                name: format!("{}-{part}", self.name),
+            }
         }
     }
 

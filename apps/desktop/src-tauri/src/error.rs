@@ -1,10 +1,13 @@
 //! Errors shown to the interface. Each one carries a stable code and a French message for
 //! the user; none carries a secret, a path or a cryptographic cause.
 
+use hirzla_core::client::creation::CreationError;
+use hirzla_core::client::router::RouteError;
 use hirzla_core::client::ClientError;
 use hirzla_core::locker_export::proto::ExportCode;
 use hirzla_core::methods::proto::MethodCode;
 use hirzla_core::proto::{ErrorCode, ErrorReply};
+use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::SelfCode;
 use hirzla_core::server_mode::proto::ServerCode;
 use serde::ser::SerializeStruct;
@@ -55,6 +58,20 @@ pub enum DesktopError {
     /// The core refused an export request (`docs/api-locale.md` § 19.3).
     #[error("the core refused the export request: {}", .0.name())]
     Export(ExportCode),
+    /// The vault registry, an alias or a vault file is refused (`docs/api-locale.md` § 25.1).
+    #[error("the vault registry refused: {0}")]
+    Registry(RegistryError),
+    /// The core listening serves another vault than the one of this link: nothing else was
+    /// sent to it.
+    #[error("the core serves another vault")]
+    WrongVault,
+    /// The core of this vault is busy with another request, or does not answer.
+    #[error("the core of this vault is busy or does not answer")]
+    VaultBusy,
+    /// This process is hardened and, on Linux, cannot be recognised by a new core: the
+    /// application must be restarted (`docs/api-locale.md` § 25.10).
+    #[error("the application must be restarted to reach a new core")]
+    RestartNeeded,
 }
 
 impl DesktopError {
@@ -78,6 +95,10 @@ impl DesktopError {
             DesktopError::Server(c) => c.name(),
             DesktopError::Method(c) => c.name(),
             DesktopError::Export(c) => c.name(),
+            DesktopError::Registry(_) => "registry",
+            DesktopError::WrongVault => "wrong_vault",
+            DesktopError::VaultBusy => "vault_busy",
+            DesktopError::RestartNeeded => "restart_needed",
         }
     }
 
@@ -106,6 +127,17 @@ impl DesktopError {
             DesktopError::Server(c) => server_message(*c),
             DesktopError::Method(c) => method_message(*c),
             DesktopError::Export(c) => crate::locker_export::message(*c),
+            DesktopError::Registry(e) => registry_message(*e).into(),
+            DesktopError::WrongVault => "Le noyau à l'écoute sert un autre coffre que celui \
+                demandé. Rien d'autre ne lui a été envoyé."
+                .into(),
+            DesktopError::VaultBusy => "Ce coffre est occupé par une autre demande, ou son \
+                noyau ne répond pas. Réessayez."
+                .into(),
+            DesktopError::RestartNeeded => "Sous Linux, Hirzla ne peut plus joindre un nouveau \
+                noyau une fois démarré. Ajoutez le coffre avec la ligne de commande \
+                (« hirzla coffres creer NOM »), puis redémarrez l'application."
+                .into(),
         }
     }
 
@@ -201,6 +233,68 @@ impl From<ClientError> for DesktopError {
             ClientError::Protocol => DesktopError::Protocol,
             ClientError::Io(_) => DesktopError::Connection,
         }
+    }
+}
+
+impl From<RouteError> for DesktopError {
+    fn from(e: RouteError) -> Self {
+        match e {
+            RouteError::Registry(e) => DesktopError::Registry(e),
+            RouteError::UnknownAlias | RouteError::NoDefault => {
+                DesktopError::Registry(RegistryError::UnknownAlias)
+            }
+            RouteError::NoEndpoint | RouteError::CoreNotStarted => DesktopError::CoreNotRunning,
+            RouteError::WrongVault => DesktopError::WrongVault,
+            RouteError::Client(e) => e.into(),
+        }
+    }
+}
+
+impl From<CreationError> for DesktopError {
+    fn from(e: CreationError) -> Self {
+        match e {
+            CreationError::Route(e) => e.into(),
+            CreationError::FileExists => DesktopError::Invalid(
+                "Un fichier existe déjà à l'emplacement du coffre : rien n'a été créé.",
+            ),
+            CreationError::NoLocation => {
+                DesktopError::Invalid("L'emplacement des coffres de ce poste est introuvable.")
+            }
+            CreationError::NotCreated => DesktopError::Invalid("Aucun coffre n'a été créé."),
+            // The file is kept; the registry says why it refused.
+            CreationError::NotRegistered { error, .. } => DesktopError::Registry(error),
+        }
+    }
+}
+
+/// French message for a refusal of the vault registry (`docs/api-locale.md` § 25.1).
+#[must_use]
+pub fn registry_message(e: RegistryError) -> &'static str {
+    match e {
+        RegistryError::Malformed => {
+            "La liste des coffres de ce poste est illisible ou altérée. Elle n'a pas été modifiée."
+        }
+        RegistryError::SymlinkInPath => {
+            "Le chemin de la liste des coffres passe par un lien symbolique : refusé."
+        }
+        RegistryError::NotPrivate => {
+            "La liste des coffres n'est pas réservée à votre compte : refusée."
+        }
+        RegistryError::TooManyVaults => "Ce poste tient déjà 16 coffres, le maximum.",
+        RegistryError::InvalidAlias => {
+            "Nom de coffre refusé : 1 à 64 octets, sans caractère de contrôle ni espace en tête \
+             ou en fin."
+        }
+        RegistryError::InvalidPath => "Chemin du coffre refusé.",
+        RegistryError::DuplicateAlias => "Un coffre porte déjà ce nom.",
+        RegistryError::DuplicateVault => "Ce coffre est déjà inscrit.",
+        RegistryError::UnknownAlias => "Ce coffre n'est plus dans la liste des coffres.",
+        RegistryError::NoVault => "Le fichier de ce coffre est introuvable.",
+        RegistryError::NotAVault => "Le fichier de ce coffre n'est pas un coffre Hirzla lisible.",
+        RegistryError::VaultMismatch => {
+            "Le fichier à cet emplacement n'est plus le coffre inscrit : refusé."
+        }
+        RegistryError::Io => "La liste des coffres n'a pas pu être lue ou écrite.",
     }
 }
 
