@@ -1,13 +1,13 @@
 # ADR 0092 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
 
-- Statut : proposé (points 1 à 3 implémentés, à confirmer par le mainteneur ; points 4 et 5
-  à trancher)
+- Statut : proposé (points 1 à 3, 6 et 7 implémentés, à confirmer par le mainteneur ;
+  points 4 et 5, et l'événement d'audit du point 7, à trancher)
 - Date : 2026-12-02
 
 ## Contexte
 
-Une revue de sécurité de `hirzlad` (ticket HIR-24, `docs/evaluation/revue-interne.md`,
-R12 à R16) relève cinq défauts :
+Une revue de sécurité de `hirzlad` (tickets HIR-24, HIR-25 et HIR-29,
+`docs/evaluation/revue-interne.md`, R12 à R18) relève sept défauts :
 
 1. **Morceaux sans quota (R12).** `PutChunk` range chaque morceau de fichier joint dans le
    journal et en mémoire sans borne. Les quotas du § 11.8, point 6, de `sync-protocol.md`
@@ -26,9 +26,25 @@ R12 à R16) relève cinq défauts :
    d'arrêt. La bibliothèque standard n'a pas d'interface de signaux ; toute caisse de signaux
    apporte de l'`unsafe` et une dépendance, que `CLAUDE.md` demande de soumettre d'abord.
 
-Les points 1, 3 et 4 se corrigent sans toucher au format, au protocole, à la suite
-cryptographique ni au modèle de rôles : ils sont implémentés. Les points 2 et 5 demandent une
-décision : ils ne le sont pas.
+6. **Décodage d'une trame sans budget (R17).** `cbor::decode` construit une `Value` par
+   élément (32 octets, plus la marge des vecteurs), puis la réencode pour vérifier la forme
+   canonique. Les seules bornes étaient la profondeur (16) et 2^20 éléments par tableau ou
+   map, rien sur le total. Mesuré sur une construction non optimisée : une trame de 15 Mio
+   faite de tableaux de 2^20 entiers d'un octet (ou de tableaux vides imbriqués) est acceptée
+   comme canonique par `Message::decode` et porte le processus à environ 1 Gio ; deux
+   connexions, 1,9 Gio. Avant `Auth`, le plafond de 64 Kio du point 2 ferme la porte ; après,
+   un appareil authentifié envoie des trames de 16 Mio, sur 32 connexions par source.
+7. **File d'événements d'administration sans borne pendant le scellement (R18).** Tant que le
+   noyau est scellé, `admin_event` met chaque événement d'administration dans une file en
+   mémoire, écrite dans le journal d'audit au descellement, un événement synchronisé à la
+   fois. Quiconque atteint le port d'administration, sans certificat client, fait échouer la
+   poignée de main autant de fois qu'il veut : la file grandit sans fin et le descellement
+   s'allonge d'autant.
+
+Les défauts 1, 3, 4, 6 et 7 se corrigent sans toucher au format du coffre, au format
+d'audit, à la suite cryptographique ni au modèle de rôles : ils sont implémentés (décision,
+points 1, 2, 3, 6 et 7). Les défauts 2 et 5 demandent une décision (points 4 et 5) : ils ne
+le sont pas. Le point 7 laisse ouvert l'ajout d'un événement au catalogue d'audit.
 
 ## Décision
 
@@ -119,6 +135,79 @@ idempotentes, § 11.6). Le journal d'audit n'a pas d'événement d'arrêt : le d
 arrêt propre. À reconsidérer si le catalogue d'événements gagne un événement d'arrêt signé, qui
 demanderait l'option B avec une exception écrite à la règle 6.
 
+### 6. Budget d'éléments par trame (implémenté)
+
+- Une trame du protocole se décode en un nombre borné d'**éléments CBOR** : chaque entier,
+  chaîne, booléen, `null`, tableau et map compte pour un, une entrée de map pour deux (clé et
+  valeur). C'est une limite du protocole sur les trames (`sync-protocol.md` § 11.2), comme
+  leur taille.
+- Les éléments sont comptés **pendant** la lecture, et un tableau ou une map qui annonce plus
+  d'éléments qu'il n'en reste au budget est refusé dès son en-tête, avant toute allocation
+  pour lui : une trame au-delà est refusée sans que sa valeur soit construite (test
+  `a_large_input_over_the_budget_is_refused_quickly`, trame de 15 Mio refusée dès le premier
+  en-tête).
+- Deux budgets, selon le sens :
+
+  | Sens | Constante | Budget | Plus grand message légitime |
+  | --- | --- | --- | --- |
+  | Vers le serveur (appareil, administrateur) | `MAX_ITEMS_TO_SERVER` | 2^19 = 524 288 | `Subscribe` de 65 536 casiers : 327 689 éléments (marge 1,6). `Push` (64 opérations en chaînes d'octets) : moins de 100 ; administration : trames de 128 Kio |
+  | Du serveur vers l'appareil | `MAX_ITEMS_FROM_SERVER` | `MAX_FRAME / 3` = 5 592 405 | `AuthOk` qui remplit une trame : un `LockerCursor` fait au moins 23 octets pour 7 éléments, donc au plus 5,1 millions d'éléments dans 16 Mio. `Ops` (1 000 éléments, 17 au plus chacun) : moins de 20 000 ; `KeyLogEntries` (10 000 entrées en chaînes d'octets) : environ 10 000 ; `MemberKeysResult` (1 024 certificats et 1 024 révocations) : quelques dizaines de milliers |
+
+  Le budget du sens serveur vers appareil ne refuse donc aucune réponse que le serveur peut
+  envoyer : la taille de trame limite déjà `AuthOk` en dessous de lui. Un budget unique de
+  2^19 aurait refusé un `AuthOk` de plus de 74 000 casiers, qu'un serveur honnête envoie si
+  d'autres membres ajoutent quelqu'un à autant de casiers.
+- Pire cas mesuré (construction non optimisée, empreinte mémoire maximale du processus, la
+  trame de 16 Mio comprise) :
+
+  | Lecteur | Forme la plus coûteuse trouvée | Mémoire |
+  | --- | --- | --- |
+  | Serveur, `MAX_ITEMS_TO_SERVER` | map de 131 000 entrées dont chaque valeur est une map d'une chaîne de 118 octets | environ 115 Mo (114 196 984 octets) |
+  | Serveur, autres formes | 524 000 entiers : 21 Mo ; map de 262 000 entiers : 45 Mo ; une chaîne de 16 Mio : 68 Mo | |
+  | Appareil, `MAX_ITEMS_FROM_SERVER` | six maps de 466 000 entrées | environ 270 Mo |
+  | Avant le budget | tableaux de 2^20 entiers d'un octet, 15 Mio | environ 1 Gio |
+
+  Pour un appareil authentifié avec 32 connexions par source, cela fait au plus environ
+  3,7 Go au lieu de 32 Gio. Le reste du coût tient à la taille de trame (la trame, la copie
+  des chaînes dans la valeur, le réencodage canonique : environ quatre fois la trame, même
+  pour une seule chaîne de 16 Mio) ; le réduire demanderait des trames plus petites ou moins
+  de connexions par source (ADR 0051), pas un budget d'éléments.
+- **Vérification canonique des maps.** `write_value` encode chaque clé et chaque valeur d'une
+  map dans son propre tampon, puis trie. Avec le budget, ce coût est borné : une map de
+  262 000 entrées (le maximum sous 2^19) coûte 45 Mo contre 21 Mo pour un tableau du même
+  nombre d'éléments, et le tri porte sur au plus 2^18 paires. Ce n'est plus un problème de
+  mémoire ; le réécrire (comparaison en flux sans réencodage) n'est pas fait.
+- Le format du coffre ne change pas : `cbor::decode` garde son comportement (aucun budget),
+  pour tous ses appelants. Le budget passe par une nouvelle entrée, `cbor::decode_bounded`,
+  utilisée seulement sur le chemin réseau (`Message::decode`, `read_message`,
+  `FrameBuffer::next_message`).
+- `Message::decode` ne copie plus le corps du message : il le sort de la valeur décodée, ce
+  qui évite de doubler la mémoire tenue.
+
+### 7. File bornée des événements d'administration pendant le scellement (implémenté)
+
+- Tant que le serveur est scellé, la file garde au plus **256** `admin_login_failed`
+  (`MAX_SEALED_FAILED_LOGINS`) et **256** autres événements (`MAX_SEALED_OTHER_EVENTS`, des
+  `admin_login`, qui exigent un certificat de l'autorité d'administration) : 512 en tout.
+  Deux bornes séparées, pour qu'un flot d'échecs ne chasse pas les connexions des
+  dépositaires : un sceau a 255 parts au plus, donc 256 couvre une connexion de chacun.
+- Au-delà, l'événement est abandonné et compté. Au descellement, les événements gardés sont
+  écrits dans l'ordre, puis le nombre d'événements abandonnés est donné sur la sortie de
+  l'opérateur (erreur standard, comme le reste de `hirzlad`) : « N administration events seen
+  while sealed were not recorded in the audit log (queue full) ».
+- Le descellement écrit et synchronise au plus 512 événements, quelle que soit la durée du
+  scellement : moins d'une seconde à quelques secondes selon le disque.
+- La file tient au plus 512 événements de quelques dizaines d'octets.
+- **À trancher : un événement d'audit pour la perte.** Aucun événement du catalogue
+  (`evenements.md` § 4) ne peut porter « N événements d'administration non enregistrés
+  pendant le scellement » : `log_resumed` compte les entrées non couvertes du journal, pas
+  des événements jamais écrits. L'ajouter (par exemple `admin_events_dropped`, code 45 dans
+  la plage réservée de § 4.5, champ 2 `count` : `Count`, gravité avertissement) change le
+  catalogue et le format d'audit : il demande une décision et un numéro de version. En
+  attendant, la perte n'est visible que dans la sortie de l'opérateur, pas dans le journal
+  signé. Recommandation : l'ajouter, et l'écrire au descellement juste après les événements
+  gardés.
+
 ## Conséquences
 
 - Un lecteur d'un casier ne peut plus remplir le serveur par des morceaux : il en range au
@@ -137,15 +226,41 @@ demanderait l'option B avec une exception écrite à la règle 6.
 - Le verrou est consultatif : un outil tiers qui écrit dans le répertoire sans le prendre
   n'est pas arrêté. Sous Windows, `hirzlad.lock` est illisible par un autre processus tant que
   le serveur tourne ; il est toujours vide.
+- Un appareil authentifié ne fait plus construire au serveur plus de 2^19 éléments par trame ;
+  un serveur hostile, pas plus de `MAX_FRAME / 3` à un appareil. Aucun message légitime n'est
+  refusé : chaque type a déjà une borne par tableau qui le tient sous le budget.
+- Pendant le scellement, des échecs de connexion d'administration au-delà de 256 ne sont plus
+  journalisés un à un : seul leur nombre est donné à l'opérateur. Un attaquant peut donc
+  masquer les échecs suivants dans le journal signé (pas dans la sortie de l'opérateur) ; les
+  connexions réussies restent journalisées jusqu'à 256.
 - Tests : `apps/server/tests/limits.rs`
   (`attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart`,
   `a_large_frame_before_auth_cuts_the_connection`,
   `the_ceiling_before_auth_holds_an_auth_with_its_certificate`,
   `a_data_directory_serves_one_process_at_a_time`), test unitaire
   `a_data_directory_in_use_is_refused_until_released` (`store.rs`),
-  `a_frame_above_the_buffer_limit_is_refused_from_its_prefix` (`hirzla-sync`).
+  `a_frame_above_the_buffer_limit_is_refused_from_its_prefix` (`hirzla-sync`) ;
+  point 6 : `the_item_budget_counts_every_item`,
+  `a_container_beyond_the_budget_is_refused_before_its_items_are_read`,
+  `a_large_input_over_the_budget_is_refused_quickly`,
+  `the_budget_admits_exactly_the_items_of_a_value` (`hirzla-vault`),
+  `a_frame_over_the_item_budget_is_refused_before_it_is_built`,
+  `the_largest_legitimate_messages_fit_the_item_budgets` (`hirzla-sync`), cible de fuzz
+  `decode_sync_message` (les deux budgets et `FrameBuffer`) ; point 7 :
+  `the_sealed_queue_is_bounded_and_counts_what_it_drops` (`apps/server/src/net.rs`).
 
 ## Alternatives écartées
+
+- **Budget d'éléments dans `cbor::decode` lui-même** : changerait ce que le format du coffre
+  accepte (un fichier local peut légitimement dépasser 2^19 éléments). Le budget reste propre
+  au réseau.
+- **Budget unique dans les deux sens** : 2^19 refuserait un `AuthOk` légitime de plus de
+  74 000 casiers ; 5,6 millions laisserait au serveur un coût de 270 Mo par trame.
+- **Compter après le décodage** : la mémoire serait déjà prise.
+- **File d'administration sans borne mais sans synchronisation par événement** : réduit la
+  durée du descellement, pas la mémoire.
+- **Une seule borne pour toute la file** : un flot d'échecs la remplirait avant que les
+  dépositaires se connectent, et leurs `admin_login` seraient perdus.
 
 - **Compter les morceaux dans le quota du journal** (`QUOTA_BYTES`) : plus simple, mais un
   `Reader` qui remplit le quota empêche les rédacteurs d'écrire des secrets.

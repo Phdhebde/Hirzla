@@ -127,7 +127,12 @@ hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
 - Le port d'administration est distinct et exige un certificat client signé par
   `--admin-client-ca` ; l'exposer sur une interface d'administration seulement.
 - Le serveur démarre **scellé** : les dépositaires remettent leurs parts par le port
-  d'administration jusqu'au quorum (`hirzlad admin desceller`, ci-dessous).
+  d'administration jusqu'au quorum (`hirzlad admin desceller`, ci-dessous). Les connexions
+  d'administration vues pendant le scellement sont journalisées au descellement, au plus 256
+  échecs et 256 réussites ; au-delà, `hirzlad` écrit sur sa sortie d'erreur le nombre
+  d'événements non journalisés (« … administration events seen while sealed were not
+  recorded … ») : à relever, c'est le signe d'essais répétés sur le port d'administration
+  (ADR 0092, point 7).
 - Chaque port est borné (ADR 0051) : 1 024 connexions simultanées sur le port des appareils
   dont 32 par source (adresse IPv4 ou préfixe IPv6 /64), 16 dont 4 par source sur le port
   d'administration ; poignée de main TLS en 10 s au plus ; un appareil doit s'authentifier

@@ -775,6 +775,13 @@ vecteur qui couvre la `Compact` (§ 13).
   serveur n'accepte que 64 Kio par trame (le plus grand message permis alors est `Auth` avec
   son certificat, environ 14 Kio) ; son port d'administration, 128 Kio (ADR 0092). Une trame
   plus grande coupe la connexion dès l'arrivée de son préfixe de longueur.
+- Nombre d'éléments CBOR d'une trame (chaque entier, chaîne, booléen, `null`, tableau et map
+  compte pour un, une entrée de map pour deux) : au plus 2^19 (524 288) dans une trame envoyée
+  au serveur, au plus 5 592 405 (16 Mio / 3) dans une trame envoyée par le serveur. Le plus
+  grand message légitime vers le serveur, `Subscribe` de 65 536 casiers, en compte 327 689 ;
+  dans l'autre sens, un `AuthOk` qui remplit une trame en compte au plus 5,1 millions. Le
+  lecteur compte les éléments pendant le décodage et refuse la trame (connexion coupée côté
+  serveur) dès que le budget est dépassé, sans construire sa valeur (ADR 0092, point 6).
 - `Message` = `{1: type (uint), 2: req (uint), 3: body (map)}`. `req` relie une réponse à sa
   demande. `req = 0` marque un message spontané du serveur.
 - Après `AuthOk`, un message spontané peut arriver à tout moment, y compris entre une demande
