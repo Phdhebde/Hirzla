@@ -159,6 +159,12 @@ Un journal refuse un événement d'une autre origine, à l'émission comme à la
 | 42 | `account_created` | S | notice | 2 `account` ; 3 `member` |
 | 43 | `account_disabled` | S | notice | 2 `account` ; 3 `member` |
 | 44 | `policy_changed` | S | notice | 2 `account` ; 3 `policy` : `PolicyKind` |
+| 45 | `admin_events_dropped` | S | avertissement | 2 `count` : `Count` (événements d'administration vus pendant le scellement et non enregistrés, la file d'attente étant pleine ; ADR 0092, point 7) |
+
+Tant que le serveur est scellé, son journal est fermé : les `admin_login` et
+`admin_login_failed` attendent dans une file bornée (256 de chaque) et sont écrits au
+descellement, avec l'heure du descellement. `admin_events_dropped` les suit quand la file a
+débordé, et seulement dans ce cas.
 
 ### 4.6 Le journal lui-même
 
@@ -186,7 +192,7 @@ Un journal refuse un événement d'une autre origine, à l'émission comme à la
 | `ExportFormat` | 1 `native`, 2 `json`, 3 `cef`, 4 `syslog` |
 
 Un code inconnu, une clé inconnue, un champ obligatoire absent ou une longueur inattendue est
-refusé. Les codes 4 à 9, 15 à 19, 26 à 29, 36 à 39, 45 à 49 et 55 et plus sont réservés.
+refusé. Les codes 4 à 9, 15 à 19, 26 à 29, 36 à 39, 46 à 49 et 55 et plus sont réservés.
 
 ## 5. Fichier de journal
 
