@@ -1,4 +1,4 @@
-# ADR 0092 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
+# ADR 0093 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
 
 - Statut : proposé (points 1 à 3, 6 et 7 implémentés, à confirmer par le mainteneur ;
   points 4 et 5 et le contenu scellé du point 6 à trancher ; limite d'éléments par

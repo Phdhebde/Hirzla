@@ -7,7 +7,7 @@
 //! duplicated map key, trailing bytes — is refused.
 //!
 //! [`decode_bounded`] also caps the total number of items an input may decode to, counted as
-//! they are read: a peer cannot make a small input expand into a large [`Value`] (ADR 0092).
+//! they are read: a peer cannot make a small input expand into a large [`Value`] (ADR 0093).
 //!
 //! Decoded strings and byte strings may hold secrets: a [`Value`] erases them when dropped.
 

@@ -42,7 +42,7 @@ use crate::ServerError;
 const HEADER_FILE: &str = "hirzlad.seal";
 const RECORDS_FILE: &str = "records.log";
 const REWRITE_FILE: &str = "records.log.tmp";
-/// Empty file whose exclusive advisory lock marks the directory in use (ADR 0092).
+/// Empty file whose exclusive advisory lock marks the directory in use (ADR 0093).
 pub const LOCK_FILE: &str = "hirzlad.lock";
 /// Version of the data directory written (ADR 0040, 0047, 0069). Older versions are opened
 /// and upgraded when the first record of a later version is written.
@@ -639,7 +639,7 @@ fn read_records(
     Ok((records, pos))
 }
 
-/// Exclusive use of a data directory by one process (ADR 0092): an advisory lock on
+/// Exclusive use of a data directory by one process (ADR 0093): an advisory lock on
 /// [`LOCK_FILE`], held until the value is dropped (or the process ends, whatever the way).
 /// Two `hirzlad` on the same directory would both append to `records.log` under the same
 /// ranks; the second is refused instead.

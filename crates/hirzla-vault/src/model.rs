@@ -36,7 +36,7 @@ pub mod lens {
 /// Largest encoded operation (§ 7.1).
 pub const MAX_OPERATION_LEN: usize = 4 * 1024 * 1024;
 /// Most CBOR items an encoded operation may decode to, containers and map keys included
-/// (§ 7.1, ADR 0092, point 6). Its sealed content is one of them: a byte string.
+/// (§ 7.1, ADR 0093, point 6). Its sealed content is one of them: a byte string.
 ///
 /// Without it, 4 MiB of one-byte integers decode to 4.2 million values, about forty times
 /// the memory of the operation, for whoever reads it: the server, before any access check,

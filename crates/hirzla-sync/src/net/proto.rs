@@ -28,25 +28,25 @@ pub const VERSION: u64 = 1;
 /// Largest frame (§ 11.2).
 pub const MAX_FRAME: usize = 16 * 1024 * 1024;
 /// Most CBOR items a frame sent to the server may decode to, containers and map keys
-/// included (§ 11.2, ADR 0092). Counted while decoding: a frame over it is refused before its
+/// included (§ 11.2, ADR 0093). Counted while decoding: a frame over it is refused before its
 /// value is built.
 ///
 /// The largest legitimate message a device sends is a `Subscribe` of 65,536 lockers:
 /// 327,689 items. Every other request is far below (`Push`: 64 operations as byte strings,
 /// under 100 items; administration messages: 128 KiB frames). 2^19 leaves a margin of 1.6.
 ///
-/// Worst case, measured (ADR 0092): while a frame is decoded and checked, the server holds
+/// Worst case, measured (ADR 0093): while a frame is decoded and checked, the server holds
 /// at most about 115 MB for it, its 16 MiB of bytes included (a 32-byte `Value` per item, the
 /// slack of the vectors, the copy of the strings, and the re-encoding of each map entry for
 /// the canonical check). Without the budget, about 1 GiB.
 pub const MAX_ITEMS_TO_SERVER: usize = 1 << 19;
-/// Most CBOR items a frame sent by the server may decode to (§ 11.2, ADR 0092).
+/// Most CBOR items a frame sent by the server may decode to (§ 11.2, ADR 0093).
 ///
 /// The largest legitimate answer is an `AuthOk` that fills a frame: each `LockerCursor`
 /// takes at least 23 bytes for 7 items, so a 16 MiB frame holds at most about 5.1 million
 /// items, below `MAX_FRAME / 3` (5,592,405). The budget therefore never refuses an answer the
 /// server can send. A device reading a hostile server holds at most about 270 MB for one
-/// frame (measured, ADR 0092), instead of about 1 GiB.
+/// frame (measured, ADR 0093), instead of about 1 GiB.
 pub const MAX_ITEMS_FROM_SERVER: usize = MAX_FRAME / 3;
 /// Largest encoded operation (`format.md` § 7.1).
 pub const MAX_OP: usize = 4 * 1024 * 1024;
@@ -263,7 +263,7 @@ pub fn read_message<R: Read>(r: &mut R) -> Result<Message, NetError> {
 /// This is how a server reads the frames of its peers. A frame whose announced length is
 /// above the buffer's limit is refused as soon as its length prefix arrives, before its body
 /// is buffered. The limit is [`MAX_FRAME`] by default; a server lowers it while the peer is
-/// not authenticated (ADR 0092). A frame body that holds more than [`MAX_ITEMS_TO_SERVER`]
+/// not authenticated (ADR 0093). A frame body that holds more than [`MAX_ITEMS_TO_SERVER`]
 /// CBOR items is refused while it is decoded.
 #[derive(Debug)]
 pub struct FrameBuffer {

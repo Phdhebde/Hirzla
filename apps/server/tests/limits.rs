@@ -1,7 +1,7 @@
 //! Connection bounds of `hirzlad` (ADR 0051, internal review R1): ceilings per source and in
 //! total, refused at once before any TLS work; total handshake deadline; deadline to
 //! authenticate on the device port. Frame ceiling before authentication, quota of
-//! attachment chunks per locker and exclusive use of the data directory (ADR 0092,
+//! attachment chunks per locker and exclusive use of the data directory (ADR 0093,
 //! internal review R12, R14 and R15).
 
 #![forbid(unsafe_code)]
@@ -358,7 +358,7 @@ fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
 }
 
 /// A second server on the same data directory is refused while the first runs, and starts
-/// once the first has stopped (ADR 0092).
+/// once the first has stopped (ADR 0093).
 #[test]
 fn a_data_directory_serves_one_process_at_a_time() {
     let tmp = tempfile::tempdir().unwrap();

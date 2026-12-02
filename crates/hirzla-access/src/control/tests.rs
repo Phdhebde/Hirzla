@@ -373,7 +373,7 @@ fn items(v: &Value) -> usize {
 }
 
 /// The largest clear bodies an honest device writes, each inside a signed-size operation:
-/// they decode, and stay far below the item budget of an operation (ADR 0092, point 6).
+/// they decode, and stay far below the item budget of an operation (ADR 0093, point 6).
 #[test]
 fn the_largest_control_bodies_fit_the_item_budget_of_an_operation() {
     use hirzla_vault::model::{Operation, CLASS_CONTROL, MAX_OPERATION_ITEMS, MAX_OPERATION_LEN};

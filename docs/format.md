@@ -848,7 +848,7 @@ structure. `sync-protocol.md` donne sa sémantique : validation, autorisations, 
 - Nombre d'éléments CBOR : au plus 2^19 (524 288). Chaque entier, chaîne, booléen, `null`,
   tableau et map compte pour un, une entrée de map pour deux ; `sealed` compte pour un seul
   élément, son contenu n'est pas compté ici. Le lecteur compte pendant le décodage et refuse
-  l'opération (`Limit`) dès que la limite est dépassée, sans construire sa valeur (ADR 0092,
+  l'opération (`Limit`) dès que la limite est dépassée, sans construire sa valeur (ADR 0093,
   point 6). La plus grande opération qu'un appareil écrit en compte 65 575 (`QuarantineReject`
   de 65 536 identifiants) : aucun coffre existant n'est touché et `FORMAT_VERSION` ne change
   pas.

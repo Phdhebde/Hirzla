@@ -46,13 +46,13 @@ const POLL: Duration = Duration::from_millis(50);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// Longest pause of the accept loop after repeated `accept` errors.
 const ACCEPT_BACKOFF_MAX: Duration = Duration::from_secs(1);
-/// Largest frame a device may send before its `Auth` is accepted (ADR 0092). The messages
+/// Largest frame a device may send before its `Auth` is accepted (ADR 0093). The messages
 /// allowed then are `Hello`, `Auth`, `MailboxGet`, `MailboxPut` (blob of 8 KiB at most),
 /// `Ping` and `Bye`; the largest is `Auth` with its `DeviceCert`, about 14 KiB. Above it,
 /// the connection is cut before the body is buffered: a thousand unauthenticated
 /// connections pin at most 64 MiB instead of 16 GiB.
 pub const PREAUTH_MAX_FRAME: usize = 64 * 1024;
-/// Largest frame on the administration port (ADR 0092): the largest message is a seal share
+/// Largest frame on the administration port (ADR 0093): the largest message is a seal share
 /// (64 KiB at most) or the member keys of a new account.
 pub const ADMIN_MAX_FRAME: usize = 128 * 1024;
 
@@ -209,7 +209,7 @@ pub struct Config {
 
 struct Shared {
     /// Exclusive use of the data directory, for as long as a listener or a connection may
-    /// touch it (ADR 0092).
+    /// touch it (ADR 0093).
     _lock: DirLock,
     dir: PathBuf,
     header: SealHeader,
@@ -443,7 +443,7 @@ fn device_connection(
     let accepted = Instant::now();
     let (mut s, ip, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
     let mut session = Session::new(ip, exporter);
-    // Small frames only until the device has proved its key (ADR 0092).
+    // Small frames only until the device has proved its key (ADR 0093).
     let mut fb = FrameBuffer::with_limit(PREAUTH_MAX_FRAME);
     let mut last = Instant::now();
     loop {
@@ -500,7 +500,7 @@ fn status(shared: &Shared) -> Result<AdminStatus, ServerError> {
     })
 }
 
-/// Most failed administration logins kept while sealed (ADR 0092). Anyone who reaches the
+/// Most failed administration logins kept while sealed (ADR 0093). Anyone who reaches the
 /// administration port makes one by failing the handshake, with no certificate: unbounded,
 /// the queue would grow for as long as the server stays sealed, and the unseal, which writes
 /// and syncs each event, would take as long in proportion.
@@ -512,7 +512,7 @@ pub const MAX_SEALED_OTHER_EVENTS: usize = 256;
 
 /// Administration events waiting for the audit log to open, bounded. Beyond a bound, an
 /// event is dropped and counted; the count is recorded at unseal as `admin_events_dropped`,
-/// after the events kept (ADR 0092, point 7).
+/// after the events kept (ADR 0093, point 7).
 #[derive(Debug, Default)]
 struct SealedQueue {
     events: Vec<Event>,

@@ -159,7 +159,7 @@ Un journal refuse un événement d'une autre origine, à l'émission comme à la
 | 42 | `account_created` | S | notice | 2 `account` ; 3 `member` |
 | 43 | `account_disabled` | S | notice | 2 `account` ; 3 `member` |
 | 44 | `policy_changed` | S | notice | 2 `account` ; 3 `policy` : `PolicyKind` |
-| 45 | `admin_events_dropped` | S | avertissement | 2 `count` : `Count` (événements d'administration vus pendant le scellement et non enregistrés, la file d'attente étant pleine ; ADR 0092, point 7) |
+| 45 | `admin_events_dropped` | S | avertissement | 2 `count` : `Count` (événements d'administration vus pendant le scellement et non enregistrés, la file d'attente étant pleine ; ADR 0093, point 7) |
 
 Tant que le serveur est scellé, son journal est fermé : les `admin_login` et
 `admin_login_failed` attendent dans une file bornée (256 de chaque) et sont écrits au
