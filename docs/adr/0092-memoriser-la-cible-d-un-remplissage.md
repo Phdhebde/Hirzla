@@ -1,9 +1,9 @@
 # ADR 0092 — Mémoriser la cible d'un remplissage confirmé
 
-- Statut : proposé
+- Statut : **accepté** (2026-12-02, par le mainteneur)
 - Date : 2026-12-02
 - Ticket : HIR-32
-- Amende si accepté : ADR 0080 § 6.1 (« l'association n'est pas encore rangée dans le
+- Amende : ADR 0080 § 6.1 (« l'association n'est pas encore rangée dans le
   secret ») ; `format.md` § 5.3, § 8.3 et § 10 (format v5) ; `api-locale.md` § 10 (nouvelle
   version) et § 25.13
 - Ne change pas : ADR 0026 (comparaison exacte des hôtes), `modele-de-menace.md` F10
