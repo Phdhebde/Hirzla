@@ -1021,6 +1021,15 @@ Ensuite :
 - **Interface d'administration** : port distinct, certificat client, messages 100 à 107
   (`AdminStatus`, `AdminStatusResult`, `AdminUnseal`, `AdminCreateAccount`, `AdminAccount`,
   `AdminCheckpoint`, `AdminCheckpointResult`, `AdminShutdown`), refusés sur le port des postes.
+- **Enregistrement du casier de politique** (ADR 0086 § 2.1, `hirzlad admin
+  casier-de-politique`) : messages d'administration 108 `AdminPolicyLocker`
+  `{1: locker (ID16), 2: fingerprint (tstr(20))}` et 109 `AdminPolicyLockerResult`
+  `{1: locker (ID16), 2: create_op (OpId)}`. Le serveur cherche la `LockerCreate` du casier et
+  compare l'empreinte (`format.md` § 5.5) en temps constant. Refus : code 4 si le casier est
+  inconnu ou personnel, code 7 si l'empreinte ne correspond pas, code 6 si un casier de
+  politique est déjà enregistré (un second enregistrement est toujours refusé, même pour le
+  même casier). L'enregistrement est un enregistrement scellé du journal du serveur (répertoire
+  de données version 6), recopié en clair dans l'en-tête pour `hirzlad invitation`.
 - ~~`Ack` est vérifié puis ignoré, `Stable` n'est jamais envoyé~~ : compaction stable mise en
   œuvre (ADR 0040). Le serveur enregistre chaque `Ack` d'un appareil lecteur pour une
   `Compact` connue du casier : un accusé d'un appareil qui ne lit pas le casier est refusé
