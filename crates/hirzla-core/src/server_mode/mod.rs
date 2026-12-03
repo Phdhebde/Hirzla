@@ -2077,6 +2077,53 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::panic)]
     use super::*;
 
+    /// Pending requests in the annex (`format.md` § 15.2, key 6): action 5 carries its rules
+    /// (key 11) from version 6 only, and no other action carries any.
+    #[test]
+    fn pending_requests_of_action_5_need_version_6_and_their_rules() {
+        use hirzla_access::org_policy::{OrgRules, Rules};
+        let rules = OrgRules {
+            by_kind: [(
+                2,
+                Rules {
+                    export: Some(false),
+                    ..Rules::default()
+                },
+            )]
+            .into(),
+        };
+        let request = |action, detail, rules| PendingRequest {
+            locker: [1; 16],
+            action,
+            target: None,
+            detail,
+            approvals: Vec::new(),
+            created_ms: 5,
+            sent_ms: None,
+            recipients: Vec::new(),
+            declined: Vec::new(),
+            rules,
+        };
+        let one = |r: PendingRequest| governance::encode_requests(&[([2; 16], r)].into());
+        let corrupt = Some(general(ErrorCode::Corrupt));
+
+        let ok = one(request(QuorumAction::OrgPolicy, None, Some(rules.clone())));
+        let back = governance::decode_requests(&ok, 6).unwrap();
+        assert_eq!(back[&[2; 16]].rules.as_ref(), Some(&rules));
+        // Before version 6, action 5 does not exist.
+        assert_eq!(governance::decode_requests(&ok, 5).err(), corrupt);
+        // Action 5 without its rules, rules on another action: refused.
+        let bare = one(request(QuorumAction::OrgPolicy, None, None));
+        assert_eq!(governance::decode_requests(&bare, 6).err(), corrupt);
+        let stray = one(request(QuorumAction::Policy, Some(3), Some(rules)));
+        assert_eq!(governance::decode_requests(&stray, 6).err(), corrupt);
+        // A request of another action keeps its form in version 6.
+        let policy = one(request(QuorumAction::Policy, Some(3), None));
+        assert!(governance::decode_requests(&policy, 6).unwrap()[&[2; 16]]
+            .rules
+            .is_none());
+    }
+
     #[test]
     fn addresses_are_parsed_strictly() {
         assert_eq!(
