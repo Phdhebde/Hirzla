@@ -46,7 +46,7 @@ pub fn kind_from_name(name: &str) -> Option<u8> {
     }
 }
 
-fn kind_label(kind: u8) -> &'static str {
+pub(crate) fn kind_label(kind: u8) -> &'static str {
     match kind {
         1 => "mot de passe maître",
         2 => "TPM",

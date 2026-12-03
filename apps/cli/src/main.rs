@@ -12,6 +12,7 @@ mod connections;
 mod folders;
 mod locker_export;
 mod methods;
+mod org;
 mod selfmode;
 mod server;
 mod term;
@@ -700,6 +701,7 @@ fn run(args: &Args) -> Result<(), String> {
         Command::Locker(command) => server::run_locker(&session, command),
         Command::Quorum(command) => server::run_quorum(&session, command),
         Command::Quarantine(command) => server::run_quarantine(&session, command),
+        Command::Org(command) => org::run(&session, command),
         Command::DeviceRevoke(command) => server::run_device_revoke(&session, command),
         Command::DeviceList => server::run_device_list(&session),
         Command::DeviceEnrol(command) => server::run_device_enrol(&session, command),

@@ -139,7 +139,7 @@ fn role_by_name(name: &str) -> Result<Role, String> {
     }
 }
 
-fn member_arg(typed: &str) -> Result<Id16, String> {
+pub(crate) fn member_arg(typed: &str) -> Result<Id16, String> {
     id_arg(typed, "MEMBRE")
 }
 
