@@ -132,6 +132,10 @@ pub mod kind {
     pub const ADMIN_CHECKPOINT: u64 = 105;
     pub const ADMIN_CHECKPOINT_RESULT: u64 = 106;
     pub const ADMIN_SHUTDOWN: u64 = 107;
+    /// `AdminPolicyLocker` (ADR 0086 § 2.1): registers the policy locker, once.
+    pub const ADMIN_POLICY_LOCKER: u64 = 108;
+    /// `AdminPolicyLockerResult`: the registered designation.
+    pub const ADMIN_POLICY_LOCKER_RESULT: u64 = 109;
 }
 
 /// Error codes (§ 11.7). They give no exploitable detail.
@@ -1629,6 +1633,29 @@ pub fn account_value(account: &Id16, index: u64) -> Value {
 pub fn read_account(v: &Value) -> Result<(Id16, u64), NetError> {
     let f = Fields::new(v, &[1, 2])?;
     Ok((id(f.req(1)?)?, uint(f.req(2)?)?))
+}
+
+/// `AdminPolicyLocker` (108) body: the locker and the fingerprint the owner gave
+/// (`format.md` § 5.5), which its `LockerCreate` must give back.
+#[must_use]
+pub fn admin_policy_locker_value(locker: &Id16, fingerprint: &str) -> Value {
+    Value::map(vec![
+        (1, Value::bytes(locker)),
+        (2, Value::text(fingerprint)),
+    ])
+}
+
+/// Reads an `AdminPolicyLocker` (108) body.
+///
+/// # Errors
+/// [`NetError::Malformed`], also for a fingerprint that is not 20 base32 characters.
+pub fn read_admin_policy_locker(v: &Value) -> Result<(Id16, String), NetError> {
+    let f = Fields::new(v, &[1, 2])?;
+    let fingerprint = cbor::text_max(f.req(2)?, crate::text::FINGERPRINT_LEN)?;
+    if !crate::text::is_fingerprint(fingerprint) {
+        return Err(NetError::Malformed);
+    }
+    Ok((id(f.req(1)?)?, fingerprint.to_owned()))
 }
 
 /// An empty body.
