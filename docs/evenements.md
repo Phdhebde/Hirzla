@@ -136,6 +136,8 @@ Un journal refuse un événement d'une autre origine, à l'émission comme à la
 | 23 | `device_added` | S | notice | 2 `member` ; 3 `device` ; 4 `key` : `KeyFingerprint` |
 | 24 | `device_revoked` | S | notice | 2 `member` ; 3 `device` |
 | 25 | `quorum_changed` | S | notice | 2 `locker` ; 3 `quorum` : `Count` |
+| 26 | `account_kind_set` | S | notice | 2 `member` ; 3 `kind` : `AccountKind` ; 4 `not_after_ms` : `Count?` (échéance, millisecondes depuis 1970) ; 5 `by` : `MemberId` (`AccountPut` acceptée dans le casier de politique, ADR 0086) |
+| 27 | `org_policy_changed` | S | notice | 2 `locker` ; 3 `by` : `MemberId` (`OrgPolicy` acceptée dans le casier de politique, ADR 0086 ; les règles ne sont pas recopiées, elles restent dans l'opération) |
 
 ### 4.4 Usage sur un appareil (journal de l'appareil)
 
@@ -183,7 +185,8 @@ débordé, et seulement dans ce cas.
 | `Role` | 1 `owner`, 2 `manager`, 3 `editor`, 4 `reader`, 5 `blind_user`, 6 `auditor` (codes de `sync-protocol.md` § 7.1) |
 | `AuthFailure` | 1 `bad_signature`, 2 `unknown_device`, 3 `revoked`, 4 `expired`, 5 `bad_certificate`, 6 `protocol` |
 | `OpClass` | 1 `data`, 2 `control` |
-| `ControlKind` | Codes de `sync-protocol.md` § 7.2 : 10 `locker_create` à 18 `policy`, 20 `device_add`, 21 `device_remove` |
+| `ControlKind` | Codes de `sync-protocol.md` § 7.2 : 10 `locker_create` à 18 `policy`, 20 `device_add`, 21 `device_remove`, 35 `account_put`, 36 `org_policy` |
+| `AccountKind` | 1 `internal`, 2 `contractor`, 3 `machine` (ADR 0086) |
 | `RejectReason` | 1 `bad_signature`, 2 `not_authorized`, 3 `broken_chain`, 4 `malformed`, 5 `unknown_locker`, 6 `quota` |
 | `UnlockMethod` | 1 `password`, 2 `tpm`, 3 `secure_enclave`, 4 `fido2`, 5 `windows_hello` (codes de `format.md` § 4.2), 6 `recovery`, 7 `android_keystore` |
 | `LockCause` | 1 `user`, 2 `idle`, 3 `session_locked`, 4 `shutdown` |
@@ -192,7 +195,7 @@ débordé, et seulement dans ce cas.
 | `ExportFormat` | 1 `native`, 2 `json`, 3 `cef`, 4 `syslog` |
 
 Un code inconnu, une clé inconnue, un champ obligatoire absent ou une longueur inattendue est
-refusé. Les codes 4 à 9, 15 à 19, 26 à 29, 36 à 39, 46 à 49 et 55 et plus sont réservés.
+refusé. Les codes 4 à 9, 15 à 19, 28 à 29, 36 à 39, 46 à 49 et 55 et plus sont réservés.
 
 ## 5. Fichier de journal
 

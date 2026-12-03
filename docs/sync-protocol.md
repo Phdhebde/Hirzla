@@ -195,7 +195,9 @@ Codes de rôle :
 | 32 | `GroupBind` | 2 `group` : `ID16` ; 3 `role` : `uint` | Selon le rôle (`roles.md`) |
 | 33 | `SecretRole` | 2 `secret` : `ID16` ; 3 `member` : `ID16` ; 4 `role` : `uint` | `Owner`, `Manager` (`roles.md`) |
 | 34 | `Checkpoint` | 2 `head` : `KeyLogHead` | Tout appareil lecteur (`transparence.md` § 3.6) |
-| 35 à 39 | Réservés | | |
+| 35 | `AccountPut` | 2 `member` : `ID16` ; 3 `account_kind` : `uint` ; 4 `not_after_ms` : `uint?` | `Owner`, casier de politique seulement (§ 7.3, ADR 0086) |
+| 36 | `OrgPolicy` | 2 `request_id` : `ID16` ; 3 `approvals` ; 4 `rules` : `map<uint, Rules>` | `Owner`, avec le quorum en vigueur, casier de politique seulement (§ 7.3, ADR 0086) |
+| 37 à 39 | Réservés | | |
 
 `EpochWrap` = `{1: epoch (OpRef), 2: wrap (bstr(40))}` : AES-256-KW-pad de l'ancienne clé de
 casier sous la nouvelle. Une nouvelle époque emballe **toutes** les époques têtes de l'arbre
@@ -259,6 +261,28 @@ cette règle, le serveur pourrait injecter une seconde racine avec son propre cr
   appareil, pour l'époque courante. Sinon `envelopes` est vide.
 
 **`DeviceRemove`** : § 9.7.
+
+**`AccountPut`** et **`OrgPolicy`** (ADR 0086) :
+
+- Interdites dans un casier personnel. Dans un casier partagé, leur validité ne dépend pas de
+  l'épinglage, pour que leur statut soit le même sur tous les postes (§ 6). Seules celles du
+  **casier de politique** épinglé (`format.md` § 5.5, `ServerInfo` clé 5) ont un effet ; le
+  poste signale celles qu'il trouve dans un autre casier et le noyau refuse d'en émettre.
+- `AccountPut` : `account_kind` vaut 1 (interne), 2 (prestataire) ou 3 (machine) ;
+  `not_after_ms` est absent pour un compte interne. Émetteur : un `Owner`. Le membre visé n'a
+  pas à tenir de rôle dans le casier. Effet : registre ; pour un membre, l'`AccountPut`
+  acceptée la plus grande dans l'ordre total l'emporte.
+- `OrgPolicy` : mêmes règles de quorum et d'accords joints que `Policy` (§ 9.2, § 7.7),
+  `approvals` obligatoire et éventuellement vide. `rules` a pour clés des `account_kind`,
+  triées, sans doublon ; chaque valeur est une map `Rules` (ADR 0086 § 3) dont les clés 1 à
+  10 sont décodées strictement : type et bornes du tableau de l'ADR. Un `account_kind` hors
+  de 1 à 3, ou une clé de `Rules` hors de 1 à 10, laisse l'opération **valide** pour le calcul
+  d'autorisation, par exception au décodage strict (le statut
+  doit rester le même sur tous les postes) ; c'est le noyau qui, à l'application, refuse
+  d'ouvrir le coffre (ADR 0086 § 3). L'`OrgPolicy` acceptée la plus grande dans l'ordre total
+  remplace la précédente.
+- Un poste antérieur à ces types les rejette à l'étape 8 : aucune autre opération n'en
+  dépend pour sa validité.
 
 **`Compact`** : § 10.
 
@@ -802,6 +826,10 @@ autre session ne vaut rien.
 | 3 | `Auth` (3) | Poste → serveur | `{1: sig, 2: cert (DeviceCert)?}`. `sig` signe `"hirzla/v1/device-auth"` ‖ `0x00` ‖ `CBOR(transcript)` avec la clé de l'appareil |
 | 4 | `AuthOk` (4) | Serveur → poste | `{1: lockers (array<LockerCursor>), 2: server_time_ms}` |
 
+- **Compte échu** (ADR 0086 § 1) : un compte dont l'`AccountPut` en vigueur dans le casier de
+  politique enregistré porte un `not_after_ms` passé à l'horloge du serveur reçoit l'erreur 3,
+  comme toute autre authentification refusée.
+
 - **Clé du serveur** : au premier contact, le poste l'épingle (`format.md` § 5.5). Si le lien
   d'invitation porte une empreinte, le poste la compare lui-même. Sinon il affiche l'empreinte
   pour une comparaison hors bande. Ensuite, toute autre clé fait couper la session sans rien
@@ -862,8 +890,15 @@ appareil. `PeerVector` = `{1: device, 2: vector (array<VectorEntry>)}`. Tableaux
 | 50 à 53 | Profils de membre | | § 11.11 (ADR 0069) |
 | 60 à 69 | Registre de transparence | | `transparence.md` § 4 |
 | 70 | `DeviceRevokedNotice` | S → P | `{1: revocation (DeviceRevocation)}`, en réponse à `Auth` d'un appareil révoqué (§ 11.3, ADR 0089) |
+| 71 | `GetPolicyLocker` | P → S | `{}`, après `AuthOk` (ADR 0086 § 2.1) |
+| 72 | `PolicyLockerInfo` | S → P | `{1: locker (ID16), 2: create_op (OpId)}`, ou `{}` si aucun casier de politique n'est enregistré |
 | 41 | `Ping` / 42 `Pong` | Les deux | `{}` |
 | 43 | `Bye` | Les deux | `{}` |
+
+`PolicyLockerInfo` : le poste épingle la désignation au premier contact et l'applique aussitôt ;
+une désignation différente d'un casier déjà épinglé est refusée et signalée (ADR 0086 § 2.1).
+Un serveur antérieur répond `Error` 1 à `GetPolicyLocker` : le poste le traite comme `{}`,
+sans couper la session.
 
 `MemberKeysResult` : le poste épingle `keys` au premier contact, ou vérifie l'égalité avec la
 clé épinglée (`format.md` § 5.9). Il vérifie chaque certificat et chaque révocation avec cette
@@ -1015,19 +1050,22 @@ saisie), contrôle juste, objet canonique sans clé inconnue. Au plus 96 Kio de 
 | `hirzla-demande:` | Demande d'accord (§ 7.8) |
 | `hirzla-accord:` | Accord (§ 7.8) |
 
-**Lien d'invitation**, version 1 :
+**Lien d'invitation**, versions 1 et 2 :
 
 | Clé | Nom | Type | Contraintes |
 | --- | --- | --- | --- |
-| 1 | `v` | `uint` | `1` ; une autre valeur fait refuser le lien |
+| 1 | `v` | `uint` | `1` ou `2` ; une autre valeur fait refuser le lien |
 | 2 | `address` | `tstr` | `hirzla://hôte[:port]` (`api-locale.md` § 15.2) |
 | 3 | `tls_roots` | `bstr` | Certificats PEM de l'AC du site, ≤ 64 Kio |
 | 4 | `fingerprint` | `tstr` | Empreinte de la clé du serveur (`format.md` § 3.1), 20 caractères, obligatoire |
+| 5 | `policy_locker` | `{1: locker (ID16), 2: create_op (OpId)}` | Version 2 seulement, et alors obligatoire : casier de politique (ADR 0086 § 2.1) |
 
 Le poste qui reçoit un lien le traite exactement comme les trois champs séparés **avec**
 empreinte : il compare la clé reçue dans `HelloAck` à l'empreinte avant d'envoyer `Auth`
 (§ 11.3). `hirzlad invitation` produit le lien à partir de l'en-tête en clair de son
-répertoire de données.
+répertoire de données : version 2 si un casier de politique est enregistré, version 1 sinon ou
+avec `--v1`. Le poste épingle `policy_locker` comme une réponse `PolicyLockerInfo` (§ 11.5) et
+affiche son empreinte pour la confirmation hors bande (ADR 0086 § 2.1).
 
 ### 11.11 Profils de membre et annuaire (ADR 0069)
 

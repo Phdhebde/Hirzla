@@ -1,15 +1,17 @@
-# Format du coffre `.hirzla` — spécification v4
+# Format du coffre `.hirzla` — spécification v5
 
 - Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
-- `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087).
-  Les versions 1 à 3 restent lisibles (§ 5.3, ADR 0067, ADR 0076).
+- `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087),
+  5 pour un coffre qui a épinglé un casier de politique (§ 5.5, ADR 0086).
+  Les versions 1 à 4 restent lisibles (§ 5.3, ADR 0067, ADR 0076).
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
   opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076.
 
 La version 2 ajoute les connexions SSH et RDP : types de secret 7 et 8, champs 50 à 55, lien
 de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier : clé 3 de
 `LockerBody`, champ 4 de `SecretBody`, clés optionnelles de l'index (§ 7.5, § 8.2, § 10). La
-version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). Tout le
+version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). La version 5
+ajoute le casier de politique épinglé, clé 5 de `ServerInfo` (§ 5.5, ADR 0086). Tout le
 reste est celui de la version 1. Les étiquettes
 `hirzla/v1/…` (§ 2.5) nomment la génération du schéma cryptographique, qui ne change pas.
 
@@ -143,6 +145,7 @@ Ordre total des `Stamp` : `lamport`, puis `member` en octets, puis `device` en o
 | `hirzla/v1/device-revoke` | Signature d'une révocation d'appareil | § 3.6 |
 | `hirzla/v1/member-profile` | Signature d'un profil de membre (nom affiché) | § 3.7 |
 | `hirzla/v1/contacts` | AAD, clés épinglées | § 5.9 |
+| `hirzla/v1/policy-locker` | Empreinte du casier de politique (ADR 0086) | § 5.5 |
 | `hirzla/v1/approval` | Signature d'un accord de validation à plusieurs | `sync-protocol.md` |
 | `hirzla/v1/op` | Signature d'une opération | § 7.1 |
 | `hirzla/v1/op-payload` | AAD, contenu scellé d'une opération | § 7.2 |
@@ -676,14 +679,15 @@ Dans cet ordre. Le premier échec arrête l'ouverture.
 Un fichier dont `format_version` est inconnu est refusé, même plus récent. Un `user_version`
 différent du `format_version` de l'en-tête est refusé (`Corrupt`).
 
-**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087).** Un lecteur v4 ouvre les
-fichiers v1 à v4, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
+**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0086).** Un lecteur v5
+ouvre les fichiers v1 à v5, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
 reste dans sa version tant qu'aucun objet d'une version plus récente n'y est écrit :
 
 - objets v2 : secret de type 7 ou 8 (§ 8.1) ;
 - objets v3 : `LockerBody` qui porte des dossiers (§ 7.5), version de secret qui porte le
   champ `folder` (§ 8.2) ;
-- objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2).
+- objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2) ;
+- objet v5 : `ServerInfo` qui porte la clé 5 `policy_locker` (§ 5.5).
 
 Le rédacteur monte le fichier **dans la transaction** qui écrit le premier de ces objets, à la
 version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3) : il
@@ -745,6 +749,24 @@ Leur intégrité est vérifiée dès le déverrouillage (étape 7 du § 5.3).
 | 2 | `server_id` | `ID16` | |
 | 3 | `server_key` | `SigPublicKey` | Clé de signature du serveur, épinglée au premier contact |
 | 4 | `server_key_verified` | `bool` | `true` après comparaison hors bande de l'empreinte (§ 5.9) |
+| 5 | `policy_locker` | `PolicyLockerPin?` | Casier de politique épinglé (ADR 0086 § 2.1). Objet v5 |
+
+`PolicyLockerPin` :
+
+| Clé | Nom | Type | Contraintes |
+| --- | --- | --- | --- |
+| 1 | `locker` | `ID16` | Identifiant du casier de politique |
+| 2 | `create_op` | `OpId` | `op_id` de sa `LockerCreate` ; la `LockerCreate` reçue doit le redonner, sinon le casier est refusé |
+| 3 | `verified` | `bool` | `true` après comparaison hors bande de l'empreinte du casier |
+
+Empreinte du casier de politique : les 20 premiers caractères de
+`base32(SHA-384(CBOR({1: "hirzla/v1/policy-locker", 2: locker, 3: create_op})))` (RFC 4648,
+sans bourrage), comme l'empreinte d'un membre (§ 3.1).
+
+- La clé 5 s'écrit au premier contact qui désigne un casier (`sync-protocol.md` § 11.5,
+  § 11.10), dans la transaction qui monte le fichier en v5. Elle ne change plus ensuite, sauf
+  `verified`, qui passe de `false` à `true` et jamais en sens inverse.
+- Absente en mode Self.
 
 ### 5.6 Réglages
 
@@ -803,6 +825,9 @@ Règles :
 - L'interface signale tout membre non vérifié au moment de lui attribuer un rôle.
 - La clé du serveur suit les mêmes règles (`ServerInfo`, § 5.5). Son empreinte figure dans le
   lien d'invitation et se compare hors bande.
+- Le casier de politique aussi (`ServerInfo` clé 5, ADR 0086) : une désignation différente
+  est refusée et signalée ; son empreinte se compare hors bande avec celle que donnent un
+  propriétaire de l'organisation ou l'administrateur du serveur.
 
 ## 6. Ce qui reste en clair
 

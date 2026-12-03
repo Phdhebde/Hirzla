@@ -1,7 +1,13 @@
 # ADR 0086 — Types de compte, politique d'organisation, appareils d'approbation
 
-- Statut : proposé
-- Date : 2026-11-24
+- Statut : **accepté** (2026-12-03, décisions du mainteneur, voir « Décisions du mainteneur »).
+  Lot A (types de compte, casier de politique, règles 1 à 5, 9 et 10) : spécifié, à coder.
+  Lot B (appareils d'approbation, règles 6 à 8) : accepté sur le principe, spécifié et livré
+  avec l'ADR 0084.
+- Date : 2026-11-24 ; révisé le 2026-12-03
+- Amende : `roles.md` (casier d'organisation, types de compte) ; `sync-protocol.md` § 7.2,
+  § 7.3, § 11.5, § 11.10 ; `format.md` § 5.5 (version 5) ; `api-locale.md` § 27 (version 18) ;
+  ADR 0085 § 6 (copie entre coffres)
 
 ## Contexte
 
@@ -25,11 +31,19 @@ descellement, et laisser l'organisation décider si l'accord est exigé. La list
 d'un membre ne peut pas porter cette information : le casier personnel n'est pas synchronisé
 (ADR 0081), chaque appareil a le sien.
 
+Constat fait à la relecture (2026-12-03) : `roles.md` dit que l'identifiant du casier
+d'organisation est « épinglé à l'enrôlement, avec la clé du serveur ». Ni `format.md` § 5.5,
+ni le paquet d'enrôlement, ni le code ne le gardent. Aucun appareil ne sait donc aujourd'hui
+quel casier est celui de l'organisation. Le casier de politique ne peut pas être désigné par
+lui ; il a sa propre désignation (§ 2.1).
+
 ## Décision
 
 **Un compte a un type, signé par les propriétaires de l'organisation. Une politique
-d'organisation, signée de même, s'impose aux coffres rattachés, par type de compte. Chaque
-membre désigne ses appareils d'approbation par un objet signé de sa clé de membre.**
+d'organisation, signée de même, s'impose aux coffres rattachés, par type de compte. Les deux
+vivent dans un casier de politique, que chaque appareil épingle et que l'utilisateur confirme
+hors bande. Chaque membre désigne ses appareils d'approbation par un objet signé de sa clé de
+membre (lot B).**
 
 ### 1. Type de compte (`AccountKind`)
 
@@ -39,20 +53,27 @@ membre désigne ses appareils d'approbation par un objet signé de sa clé de me
 | 2 | Prestataire | Personne extérieure, mission bornée |
 | 3 | Machine | Agent (Hornn, rotation), ADR 0031 |
 
-- Le type est fixé par une opération de contrôle **`AccountPut`** :
-  `{1: kind = 35, 2: member (ID16), 3: account_kind, 4: not_after_ms (uint)?}`, émise par un
-  `Owner` du casier de politique (point 2). La plus grande dans l'ordre total l'emporte, par
-  membre. `not_after_ms` n'est permis que pour un prestataire ou une machine.
+- Le type est fixé par une opération de contrôle **`AccountPut`** (35) du casier de politique :
+  `{1: kind = 35, 2: member (ID16), 3: account_kind (uint), 4: not_after_ms (uint)?}`, émise
+  par un `Owner` de ce casier. Pour un même membre, l'`AccountPut` acceptée la plus grande dans
+  l'ordre total l'emporte. `not_after_ms` n'est permis que pour un prestataire ou une machine.
 - **Sans `AccountPut`, un compte est traité comme prestataire sans échéance** : le type le
-  plus strict. À la migration, un propriétaire publie les `AccountPut` des comptes existants ;
-  l'interface le propose en un geste.
+  plus strict. Un appareil qui n'a pas encore épinglé de casier de politique, ou qui n'y a pas
+  encore de rôle, applique aussi les règles du type prestataire (§ 3, « Règles en l'absence
+  de politique ») et l'interface dit « Politique de l'organisation pas encore reçue ».
 - La création d'un compte garde ses deux temps : l'administrateur inscrit la clé de membre
   (`hirzlad admin creer-compte`, inchangé), puis un propriétaire de l'organisation publie le
-  type. L'administrateur seul ne peut ni choisir ni changer un type.
-- **Échéance** : passé `not_after_ms`, le serveur refuse les sessions du compte, et le noyau
-  de ses appareils verrouille le coffre et refuse de l'ouvrir. Les propriétaires des casiers
-  où il tient un rôle reçoivent la proposition de `Revoke`. Seul le `Revoke` (rotation de la
-  clé) retire réellement l'accès : l'échéance n'efface pas ce qui a été lu.
+  type. L'administrateur seul ne peut ni choisir ni changer un type. L'interface du
+  propriétaire publie, en un geste, l'`AccountPut` et le `Grant` de `Reader` du compte dans le
+  casier de politique (deux opérations).
+- **Migration** : à la création du casier de politique, l'interface propose de publier en un
+  geste les `AccountPut` et les `Grant` de tous les comptes de l'annuaire (ADR 0069), avec le
+  type « interne » par défaut, chacun modifiable avant l'envoi.
+- **Échéance** : passé `not_after_ms`, le serveur refuse les sessions du compte (erreur 3,
+  sans détail), et le noyau de ses appareils verrouille le coffre et refuse de l'ouvrir. Les
+  propriétaires des casiers où il tient un rôle reçoivent la proposition de `Revoke`. Seul le
+  `Revoke` (rotation de la clé) retire réellement l'accès : l'échéance n'efface pas ce qui a
+  été lu. L'heure qui fait foi est au § 3.2.
 - **Machine** : un appareil qui émet un `Grant` refuse d'attribuer `Owner` ou `Manager` à un
   compte machine, et un poste qui reçoit un tel `Grant` le signale. Le contrôle reste local,
   comme dans l'ADR 0031 : le rendre global ferait dépendre la validité d'un casier d'un autre
@@ -64,16 +85,51 @@ Le type des comptes et la politique doivent être vérifiables par **chaque** ap
 y compris celui d'un prestataire qui n'a aucun rôle dans le casier d'organisation, et ne
 doivent pas pouvoir être fabriqués par le serveur.
 
-- L'organisation gagne un **casier de politique** : un casier partagé ordinaire, dont
-  l'identifiant est épinglé à l'enrôlement avec la clé du serveur et le casier d'organisation
-  (lien d'invitation, version 2).
-- Ses `Owner` sont les propriétaires de l'organisation. **Chaque compte y est `Reader`** :
-  l'attribution est faite avec l'`AccountPut` du compte. Il ne contient aucun secret.
-- Il porte les `AccountPut` (35) et les `OrgPolicy` (36). Toutes les règles existantes s'y
-  appliquent sans changement : signature par appareil, ordre total, ancienneté, quorum,
-  quarantaine (`sync-protocol.md` § 9). Aucune règle nouvelle du calcul d'autorisation.
+- L'organisation gagne un **casier de politique**, séparé du casier d'organisation : un
+  casier partagé ordinaire, qui ne contient aucun secret.
+- Ses `Owner` sont les propriétaires de l'organisation. **Chaque compte y est `Reader`.**
+- Il porte les `AccountPut` (35) et les `OrgPolicy` (36). Ces deux opérations n'ont d'effet
+  que dans le casier de politique épinglé ; ailleurs, le noyau refuse de les émettre et le
+  poste qui en reçoit le signale. Leur validité, elle, ne dépend pas de l'épinglage, pour que
+  leur statut reste le même sur tous les postes (`sync-protocol.md` § 7.3). Toutes
+  les règles existantes s'y appliquent sans changement : signature par appareil, ordre total,
+  ancienneté, quorum, quarantaine (`sync-protocol.md` § 9). Aucune règle nouvelle du calcul
+  d'autorisation.
 - Ce qu'un prestataire y apprend : la liste des comptes et leur type. L'annuaire (ADR 0069)
   lui donne déjà les noms affichés. Il n'y voit ni les groupes ni les casiers.
+- Le noyau refuse d'y émettre un `SecretPut` (il n'y a pas de secret à y ranger) ; un
+  `SecretPut` reçu n'est pas rejeté, pour la même raison de statut commun, mais signalé. Le nom
+  du casier (`LockerMetaPut`) reste permis.
+
+#### 2.1 Désignation, épinglage et confirmation
+
+1. **Création** : un propriétaire de l'organisation crée le casier depuis son poste
+   (`LockerCreate` ordinaire, puis `Grant` d'`Owner` aux autres propriétaires). Son interface
+   affiche l'**empreinte du casier de politique** : les 20 premiers caractères de
+   `base32(SHA-384(CBOR({1: "hirzla/v1/policy-locker", 2: locker_id, 3: op_id})))`, `op_id`
+   étant celui de sa `LockerCreate`. Même construction et même longueur que l'empreinte d'un
+   membre (`format.md` § 3.1), sur un objet différent.
+2. **Enregistrement** : l'administrateur du serveur l'enregistre une seule fois,
+   `hirzlad admin casier-de-politique OPTIONS --casier ID --empreinte EMPREINTE`. `hirzlad`
+   vérifie que le casier existe et que sa `LockerCreate` redonne l'empreinte. Un second
+   enregistrement est refusé : changer de casier de politique, c'est changer d'organisation.
+3. **Transport** : le lien d'invitation version 2 porte `{1: locker_id, 2: op_id}`
+   (`sync-protocol.md` § 11.10). Un appareil déjà enrôlé le demande après `AuthOk`
+   (`GetPolicyLocker`, message 71, § 11.5). Un serveur antérieur répond « message mal formé »
+   (erreur 1) : le poste en conclut qu'il n'y a pas de casier de politique.
+4. **Épinglage** : à la première désignation reçue, le poste l'épingle dans l'identité du
+   coffre (`format.md` § 5.5, `ServerInfo` clé 5) et **l'applique aussitôt**. Une désignation
+   différente reçue ensuite est refusée et signalée ; l'épinglage ne change jamais.
+5. **Confirmation hors bande** : le poste affiche l'empreinte, marquée « non vérifiée »,
+   jusqu'à ce que l'utilisateur la compare à celle que lui donne un propriétaire ou
+   l'administrateur (même parcours que l'empreinte de la clé du serveur, `format.md` § 5.9).
+   La confirmation passe le champ `verified` à `true`.
+
+Le poste applique la politique **avant** la confirmation : un faux casier ne peut qu'être plus
+souple ou plus strict que le vrai. Plus souple, il ne fait pas pire que l'absence de
+politique ; plus strict (fausse échéance), il ne fait que ce que le serveur peut déjà faire en
+refusant les sessions. La confirmation sert à **détecter** la substitution, que l'interface
+signale tant qu'elle n'est pas faite.
 
 ### 3. Politique d'organisation (`OrgPolicy`)
 
@@ -82,36 +138,69 @@ le quorum en vigueur** de ce casier, comme `Policy` (accords joints, § 7.7) :
 
 `{1: kind = 36, 2: request_id, 3: approvals, 4: rules (map<account_kind, Rules>)}`
 
+La `OrgPolicy` acceptée la plus grande dans l'ordre total remplace entièrement la précédente.
+Un type absent de `rules` suit les règles en l'absence de politique.
+
 `Rules`, toutes les clés optionnelles (absente = pas de contrainte) :
 
-| Clé | Nom | Type | Sens |
-| --- | --- | --- | --- |
-| 1 | `auto_lock_max_s` | `uint` (30 à 86 400) | Délai de verrouillage maximal |
-| 2 | `lock_on_sleep` | `bool` | `true` : verrouillage à la veille imposé |
-| 3 | `lock_on_session_lock` | `bool` | `true` : verrouillage avec la session imposé |
-| 4 | `unlock_methods` | `array<uint>` | Méthodes de déverrouillage permises (`format.md` § 4.2) |
-| 5 | `clipboard_clear_max_s` | `uint` (5 à 600) | Délai maximal avant effacement du presse-papiers |
-| 6 | `approval` | `uint` | 0 non exigé, 1 exigé pour tous les casiers partagés (ADR 0084) |
-| 7 | `approver_distinct` | `bool` | `true` : l'accord vient d'un **autre** appareil que le demandeur |
-| 8 | `grace_max_s` | `uint` (0 à 3 600) | Durée maximale de la fenêtre de grâce (ADR 0084) |
-| 9 | `cross_vault_copy` | `bool` | `true` : copie vers un autre coffre permise (ADR 0085) |
-| 10 | `export` | `bool` | `false` : export chiffré d'un casier (ADR 0077) refusé |
+| Clé | Nom | Type | Sens | Lot |
+| --- | --- | --- | --- | --- |
+| 1 | `auto_lock_max_s` | `uint` (30 à 86 400) | Délai de verrouillage maximal | A |
+| 2 | `lock_on_sleep` | `bool` | `true` : verrouillage à la veille imposé | A |
+| 3 | `lock_on_session_lock` | `bool` | `true` : verrouillage avec la session imposé | A |
+| 4 | `unlock_methods` | `array<uint>` | Méthodes de déverrouillage permises (`format.md` § 4.2) | A |
+| 5 | `clipboard_clear_max_s` | `uint` (5 à 600) | Délai maximal avant effacement du presse-papiers | A |
+| 6 | `approval` | `uint` | 0 non exigé, 1 exigé pour tous les casiers partagés (ADR 0084) | B |
+| 7 | `approver_distinct` | `bool` | `true` : l'accord vient d'un **autre** appareil que le demandeur | B |
+| 8 | `grace_max_s` | `uint` (0 à 3 600) | Durée maximale de la fenêtre de grâce (ADR 0084) | B |
+| 9 | `cross_vault_copy` | `bool` | `true` : copie vers un autre coffre permise (ADR 0085) | A |
+| 10 | `export` | `bool` | `false` : export chiffré d'un casier (ADR 0077) refusé | A |
 
-- **Valeurs par défaut, sans `OrgPolicy`** : `approval = 1`, `approver_distinct = false`,
-  `grace_max_s = 300`, `cross_vault_copy = false` ; le reste sans contrainte.
+- **Règles en l'absence de politique** (aucune `OrgPolicy`, type absent, ou poste sans casier
+  de politique épinglé) : `cross_vault_copy = false` ; le reste sans contrainte. Les valeurs
+  par défaut des clés 6 à 8 (`approval = 1`, `approver_distinct = false`, `grace_max_s = 300`)
+  sont fixées par le lot B et ne s'appliquent pas avant lui.
+- **Lot A** : un poste du lot A qui lit une clé 6, 7 ou 8 la conserve sans l'appliquer et
+  l'interface dit « règle d'accord pas encore prise en charge par cette version ». C'est la
+  seule exception à la règle de refus ci-dessous : ces clés sont connues et spécifiées.
 - **Règle d'application** : le noyau applique, pour chaque réglage, le plus strict entre le
   réglage local du coffre et la règle du type de son compte. Un réglage local plus souple que
   la règle est ramené à la règle, et l'interface le montre grisé avec la mention « imposé par
-  l'organisation ».
+  l'organisation ». Le réglage local n'est pas réécrit : il reprend effet si la règle tombe.
+- **Méthodes de déverrouillage** : le mot de passe maître (`kind = 1`) et le kit de
+  recouvrement (`kind = 6`) restent toujours permis, sinon une politique pourrait rendre un
+  coffre inouvrable. Une méthode inscrite hors de la liste devient inutilisable (le noyau
+  répond `MethodUnavailable`) sans être effacée ; l'inscription d'une telle méthode est
+  refusée (`PolicyEnforced`).
 - La politique vaut pour tout le coffre (un coffre = un serveur, ADR 0085). Une règle plus
   stricte par casier n'est pas dans ce lot.
 - **Limite, à dire dans l'interface et la cible de sécurité** : la politique est signée et
   vérifiée, mais c'est le noyau du poste qui l'applique. Un client modifié l'ignore. Seul
   l'accord par un autre appareil (ADR 0084) tient sans la bonne volonté du poste.
-- Une politique que le poste ne sait pas lire (clé inconnue) verrouille le coffre : refus
-  prudent, jamais d'application partielle.
+- Une politique que le poste ne sait pas lire (clé inconnue, type de compte inconnu, valeur
+  hors bornes) verrouille le coffre et en refuse l'ouverture, avec le message « La politique
+  de votre organisation demande une version plus récente de Hirzla » : refus prudent, jamais
+  d'application partielle.
 
-### 4. Appareils d'approbation (`ApproverSet`)
+#### 3.1 Mode Self
+
+Sans organisation, il n'y a ni casier de politique ni type de compte : seuls les réglages
+locaux existent.
+
+#### 3.2 Heure de l'échéance
+
+- Le serveur juge l'échéance à son horloge.
+- Le noyau du poste juge à l'**heure du serveur estimée** : la dernière `server_time_ms` reçue
+  dans `AuthOk`, plus le temps écoulé depuis sur une horloge monotone. Après un redémarrage
+  sans nouveau contact, l'horloge monotone repart de zéro : l'estimation est alors le maximum
+  entre la dernière heure du serveur connue et l'horloge locale. Reculer l'horloge locale ne
+  fait donc jamais revenir avant la dernière heure du serveur connue.
+- La dernière heure du serveur est gardée dans l'annexe du mode Serveur (ADR 0040).
+- **Limite** : un poste qui ne se reconnecte jamais et dont l'horloge locale est reculée ne
+  verrouille pas à la date exacte. Seuls le refus de session par le serveur et le `Revoke`
+  tiennent dans ce cas.
+
+### 4. Appareils d'approbation (`ApproverSet`) — lot B
 
 - Objet signé par la **clé du membre**, sur le modèle du profil de membre (ADR 0069) :
   `{1: v = 1, 2: member, 3: seq (≥ 1), 4: devices (array<ID16>, 1 à 4, ordonné)}`, signature
@@ -125,31 +214,46 @@ le quorum en vigueur** de ce casier, comme `Policy` (accords joints, § 7.7) :
 - Un appareil d'approbation doit avoir une méthode de déverrouillage matérielle avec geste de
   l'utilisateur (ADR 0075, ADR 0080). L'appareil le déclare ; rien ne le prouve à distance.
 - Changer la liste se fait sur un appareil de certification. Si la politique exige l'accord,
-  le changement exige lui-même l'accord d'un appareil d'approbation en place, sauf s'il n'en
-  reste aucun (point ouvert 2).
+  le changement exige lui-même l'accord d'un appareil d'approbation en place.
+- **Perte de tous les appareils d'approbation** : la clé du membre publie une nouvelle liste,
+  **contresignée par un `Owner` du casier de politique** ; l'ancienne liste est révoquée par la
+  même publication. Sans contresignature, une nouvelle liste n'est pas acceptée tant qu'un
+  appareil de l'ancienne reste actif.
 - Les autres membres lisent cet objet pour savoir à quels appareils envelopper la clé
   d'accord d'un casier (ADR 0084). Ils le vérifient contre le registre, comme une clé.
+- Encodage de la contresignature, numéros et tests : spécifiés avec l'ADR 0084.
 
 ### 5. Ce que le serveur apprend
 
-Le type de chaque compte, l'échéance d'un prestataire, la politique, et quels appareils d'un
-membre approuvent : tout cela est en clair pour lui (opérations de contrôle, registre). Il
-connaissait déjà les comptes, les rôles et les appareils. Il ne peut ni fabriquer un type, ni
-assouplir une politique, ni désigner un appareil d'approbation : il lui manque les signatures.
-Il peut **retenir** une opération ; la surveillance datée (ADR 0045) s'étend au casier de
-politique.
+Le type de chaque compte, l'échéance d'un prestataire, la politique, et (lot B) quels
+appareils d'un membre approuvent : tout cela est en clair pour lui (opérations de contrôle,
+registre). Il connaissait déjà les comptes, les rôles et les appareils. Il ne peut ni
+fabriquer un type, ni assouplir une politique, ni désigner un appareil d'approbation : il lui
+manque les signatures. Il peut **retenir** une opération ou taire la désignation du casier de
+politique ; la surveillance datée (ADR 0045) s'étend au casier de politique, et un poste sans
+casier épinglé le dit.
 
 ### 6. Compatibilité
 
-- **Protocole** : opérations de contrôle 35 et 36 (plage réservée 35 à 39), entrée de registre
-  7, lien d'invitation version 2. Un numéro de version de protocole nouveau.
-- **Format** : l'identité du coffre gagne l'identifiant du casier de politique ; nouvelle
-  version du format (`format.md` § 5.5).
-- **`hirzlad`** : refus des sessions d'un compte échu ; nouvelle version du répertoire de
-  données.
-- **API locale** : lecture de la politique appliquée et du type du compte, gestion des
-  appareils d'approbation, publication d'un type et d'une politique.
-- Aucune primitive nouvelle : un domaine de signature de plus.
+- **Protocole** : ajout compatible dans la version 1, comme les messages 35 à 38 et 50 à 53.
+  Opérations de contrôle 35 et 36 (plage réservée 35 à 39) ; messages 71 et 72 ; lien
+  d'invitation version 2. Un poste antérieur rejette les opérations 35 et 36 à l'étape 8 :
+  elles ne vivent que dans le casier de politique, qu'il ne connaît pas, et aucune autre
+  opération n'en dépend pour sa validité. Un poste antérieur refuse un lien version 2 ;
+  `hirzlad invitation --v1` produit encore un lien version 1, sans casier de politique.
+- **Format** : `ServerInfo` gagne la clé 5 `policy_locker` ; objet de la version 5
+  (`format.md` § 5.3, § 5.5). Le coffre monte en version 5 dans la transaction qui épingle.
+- **`hirzlad`** : répertoire de données version 6 (enregistrement du casier de politique) ;
+  refus des sessions d'un compte échu, journalisé `authentication_failed` raison 4 `expired` ;
+  commande `admin casier-de-politique`.
+- **Journal d'audit** : événements 26 `account_kind_set` et 27 `org_policy_changed`, liste
+  fermée `AccountKind`, `ControlKind` 35 et 36 (`evenements.md`). `hirzla-audit-verify` doit
+  être mis à jour en même temps que le serveur.
+- **API locale** : version 18 (`api-locale.md` § 27) : lecture de la politique appliquée et du
+  type du compte, création et confirmation du casier de politique, publication d'un type et
+  d'une politique. Les appareils d'approbation viennent avec le lot B.
+- Aucune primitive nouvelle : un domaine d'empreinte de plus (lot A), un domaine de signature
+  de plus (lot B).
 
 ## Conséquences
 
@@ -160,6 +264,10 @@ politique.
 - Créer un compte demande un propriétaire de l'organisation en plus de l'administrateur :
   plus lent, mais c'est ce qui empêche le serveur de choisir un type.
 - Le marquage « machine » existe enfin ; le contrôle de ses rôles reste local.
+- La copie entre coffres (ADR 0085 § 6) devient possible, quand la politique la permet.
+- Chaque poste fait une comparaison d'empreinte de plus à l'arrivée dans une organisation.
+- L'écart de `roles.md` sur l'épinglage du casier d'organisation est corrigé dans le texte ;
+  épingler réellement ce casier reste à décider (hors de ce lot).
 - À surveiller : un prestataire dont l'échéance passe pendant qu'il est hors ligne garde sa
   réplique lisible jusqu'à la rotation ; le coût d'un `Grant` de `Reader` par compte dans le
   casier de politique (taille du journal pour une grande organisation).
@@ -179,24 +287,46 @@ politique.
 - **Politique signée par la clé du serveur** : contraire à l'esprit de la règle 3 ; le serveur
   pourrait désactiver l'accord ou permettre la copie.
 - **Appareils d'approbation dans le casier personnel** : il n'est pas synchronisé (ADR 0081).
+- **Désigner le casier de politique par une opération du casier d'organisation** : ce casier
+  n'est épinglé nulle part (constat du contexte).
+- **Épinglage par le serveur seul, sans confirmation** : un serveur compromis avant le premier
+  contact substituerait un faux casier sans que rien ne le montre.
+- **N'appliquer la politique qu'après confirmation** : un prestataire qui ne confirme jamais y
+  échapperait.
+- **Livrer l'accord d'appareil (clés 6 à 8) dans le même lot** : la valeur par défaut
+  `approval = 1` exigerait, dès la mise à jour, un accord que l'ADR 0084, non tranché, ne sait
+  pas encore donner.
+
+## Décisions du mainteneur (2026-12-03)
+
+1. **Casier de politique séparé** du casier d'organisation (ancien point ouvert 1).
+2. **Perte de tous les appareils d'approbation** : contresignature d'un `Owner` du casier de
+   politique et révocation de l'ancienne liste (ancien point ouvert 2, lot B).
+3. **Échéance** : heure du serveur estimée, jamais l'horloge locale seule (§ 3.2, ancien
+   point ouvert 3).
+4. **Mode Self** : aucune politique (§ 3.1, ancien point ouvert 4).
+5. **Deux lots** : A (types, casier de politique, règles 1 à 5, 9, 10), B (appareils
+   d'approbation, règles 6 à 8) livré avec l'ADR 0084.
+6. **Compte sans accès au casier de politique** : règles du type prestataire, montré par
+   l'interface (§ 1).
+7. **Désignation du casier de politique** : transportée par le serveur, épinglée au premier
+   contact et **confirmée hors bande par l'utilisateur** (§ 2.1).
 
 ## Points ouverts
 
-1. **Casier de politique ou casier d'organisation** : le casier séparé protège les groupes de
-   la vue des prestataires, au prix de deux listes de propriétaires. À confirmer.
-2. **Perte de tous les appareils d'approbation** : la clé du membre peut publier une nouvelle
-   liste, mais qui prouve que ce n'est pas un voleur du poste ? Proposition : un propriétaire
-   du casier de politique contresigne, et l'ancien ensemble est révoqué.
-3. **Échéance et horloge** : le serveur juge l'échéance à son horloge ; le noyau du poste, à
-   l'heure du serveur reçue dans `AuthOk`, jamais à l'horloge locale seule.
-4. **Politique en mode Self** : sans organisation, seuls les réglages locaux existent.
+1. Épingler aussi le casier d'organisation (groupes), pour que `roles.md` dise vrai : hors de
+   ce lot, à proposer dans un ADR.
+2. Lot B : encodage de la contresignature d'`ApproverSet`, numéros et tests (avec l'ADR 0084).
 
-## Vocabulaire proposé (à inscrire dans `glossaire.md` à l'acceptation)
+## Vocabulaire
+
+Inscrit dans `glossaire.md` le 2026-12-03.
 
 | Français | Code | Sens |
 | --- | --- | --- |
 | Type de compte | `AccountKind` | Interne, prestataire ou machine ; signé par un propriétaire de l'organisation |
 | Casier de politique | `PolicyLocker` | Casier sans secret où chaque compte est lecteur ; porte les types et la politique |
 | Politique d'organisation | `OrgPolicy` | Règles imposées aux coffres rattachés, par type de compte |
+| Échéance | `NotAfter` | Date après laquelle un compte prestataire ou machine n'ouvre plus de session |
 | Appareil d'approbation | `ApproverDevice` | Appareil d'un membre qui donne l'accord avant un descellement |
 | Liste d'approbation | `ApproverSet` | Appareils d'approbation d'un membre, ordonnés, signés par sa clé |

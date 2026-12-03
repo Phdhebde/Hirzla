@@ -107,13 +107,37 @@ secret marqué critique exigera un champ de marquage dans le format : reporté (
 | Casier | `LockerCreate`, `Grant`, `Revoke` | Le tableau du début de ce document |
 | Secret | `SecretRole` (33) | Étendre ou retirer le droit d'**écrire** un secret à un membre lecteur du casier |
 
-- Le casier d'organisation est un casier partagé ordinaire. Son identifiant est épinglé à
-  l'enrôlement, avec la clé du serveur. Un rôle d'organisation ne donne aucun droit dans un
-  autre casier : il n'y a pas d'héritage implicite (ADR 0020).
+- Le casier d'organisation est un casier partagé ordinaire. Un rôle d'organisation ne donne
+  aucun droit dans un autre casier : il n'y a pas d'héritage implicite (ADR 0020). Son
+  identifiant n'est pas encore épinglé par les postes (constat de l'ADR 0086) : l'épingler,
+  avec la clé du serveur, reste à décider.
+- Le **casier de politique** est distinct du casier d'organisation : il porte les types de
+  compte et la politique d'organisation (§ « Types de compte », ADR 0086).
 - Un droit par secret ne restreint jamais la lecture : qui a la clé du casier lit tous ses
   secrets. Pour partager un seul secret, on le place dans un casier dédié.
 - L'administrateur du serveur n'est pas un rôle porté par une clé : il gère les comptes et les
   politiques du serveur, jamais un casier.
+
+### Types de compte et politique d'organisation (ADR 0086)
+
+Un compte est **interne**, **prestataire** ou **machine**. Le type est fixé par une
+`AccountPut` (35) d'un `Owner` du casier de politique, où chaque compte est `Reader` ; sans
+elle, un compte est traité comme prestataire sans échéance. Un prestataire ou une machine peut
+avoir une **échéance** : passé cette date, le serveur refuse ses sessions et le noyau de ses
+appareils refuse d'ouvrir le coffre ; seul le `Revoke` retire réellement l'accès.
+
+La **politique d'organisation** (`OrgPolicy`, 36), signée par les `Owner` du casier de
+politique avec le quorum en vigueur, fixe par type de compte : délai de verrouillage maximal,
+verrouillage à la veille et avec la session, méthodes de déverrouillage permises, délai
+d'effacement du presse-papiers, copie entre coffres et export d'un casier. Le noyau applique le
+plus strict entre la règle et le réglage local. Un client modifié peut l'ignorer : c'est une
+règle de client honnête, pas une frontière de sécurité.
+
+Un compte machine ne reçoit jamais `Owner` ni `Manager` : contrôle local de l'appareil qui
+émet le `Grant` (ADR 0031).
+
+L'administrateur du serveur inscrit les comptes et enregistre le casier de politique ; il ne
+choisit ni un type ni une règle.
 
 ### Groupes
 
