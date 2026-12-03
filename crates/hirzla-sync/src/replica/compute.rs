@@ -1020,17 +1020,26 @@ impl<A: Authorizer> Replica<A> {
         let Some(request_id) = c.request_id() else {
             return Err(RejectReason::TypeRule);
         };
-        let (action, target, detail) = match c {
-            ControlBody::Revoke(r) => (SensitiveAction::OwnerRemoval, Some(r.member), None),
+        let (action, target, detail, rules_hash) = match c {
+            ControlBody::Revoke(r) => (SensitiveAction::OwnerRemoval, Some(r.member), None, None),
             ControlBody::Grant(g) => (
                 SensitiveAction::OwnerRoleChange,
                 Some(g.member.member),
                 Some(g.role.code()),
+                None,
             ),
             ControlBody::Policy(p) => (
                 SensitiveAction::Policy,
                 None,
                 Some(u64::from(p.owner_removal_quorum)),
+                None,
+            ),
+            // Approvals of an `OrgPolicy` sign the hash of its rules (§ 7.7, action 5).
+            ControlBody::OrgPolicy(p) => (
+                SensitiveAction::OrgPolicy,
+                None,
+                None,
+                Some(p.rules.hash().map_err(|_| RejectReason::Malformed)?),
             ),
             _ => return Err(RejectReason::TypeRule),
         };
@@ -1048,6 +1057,7 @@ impl<A: Authorizer> Replica<A> {
                 issuer: op.opref.member,
                 approver_member: a.member,
                 approver_device: a.device,
+                rules_hash,
             };
             let signed = self.certs.get(&(a.member, a.device)).is_some_and(|l| {
                 l.iter()
