@@ -9,7 +9,7 @@ use hirzla_core::org::proto::{
     RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS,
 };
 use hirzla_core::proto::ErrorCode;
-use hirzla_core::server_mode::proto::ServerCode;
+use hirzla_core::server_mode::proto::{QuorumAction, ServerCode};
 
 use crate::args::OrgCommand;
 use crate::server::{bad_reply, grouped, member_arg, note, server_message};
@@ -280,7 +280,26 @@ fn policy_lines(v: &PolicyView) -> Vec<String> {
             names.join(", ")
         ));
     }
+    if !v.alerts.is_empty() {
+        out.push("Alertes :".into());
+        out.extend(v.alerts.iter().map(|a| format!("  {}", alert_text(*a))));
+    }
     out
+}
+
+/// An alert of § 27.1, in French.
+fn alert_text(code: u64) -> String {
+    match code {
+        1 => "le serveur ou un lien désigne un autre casier de politique que celui épinglé : \
+              désignation refusée. Prévenez l'administrateur du serveur."
+            .into(),
+        2 => "un type de compte ou une politique a été publié dans un autre casier que le \
+              casier de politique : sans effet ici."
+            .into(),
+        3 => "le casier de politique contient un secret : il ne devrait en contenir aucun.".into(),
+        4 => "un compte machine est propriétaire ou gestionnaire d'un casier.".into(),
+        n => format!("alerte inconnue ({n})."),
+    }
 }
 
 fn account_line(a: &AccountInfo) -> String {
@@ -293,6 +312,12 @@ fn account_line(a: &AccountInfo) -> String {
     }
     if !a.reader {
         line.push_str("  (sans rôle dans le casier de politique : ne reçoit pas la politique)");
+    }
+    if a.expired {
+        line.push_str(
+            "  (échéance passée : retirez ce compte des casiers où il a un rôle, « hirzla \
+             casier retirer »)",
+        );
     }
     line
 }
@@ -343,6 +368,28 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
                 say(&account_line(a));
             }
         }
+        OrgCommand::Propose { file } => {
+            let rules = read_rules(file)?;
+            let OrgReply::Request(q) =
+                call(&mut c, command, &OrgRequest::OrgPolicyPropose { rules })?
+            else {
+                return bad_reply();
+            };
+            if q.action != QuorumAction::OrgPolicy {
+                return bad_reply();
+            }
+            note(&format!(
+                "Demande {} préparée : changement de la politique de l'organisation.\n\
+                 Transmettez le texte ci-dessous à {} autre(s) propriétaire(s) du casier de \
+                 politique (ou « hirzla accord envoyer {} ») ; ils le signent avec « hirzla \
+                 accord signer ». Ensuite : « hirzla accord ajouter » et « hirzla accord \
+                 appliquer ».",
+                hex(&q.request[..4]),
+                q.required.saturating_sub(1),
+                hex(&q.request[..4]),
+            ));
+            say(&q.offer);
+        }
         OrgCommand::Kind {
             member,
             kind,
@@ -379,6 +426,22 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Reads the rules of `hirzla organisation proposer FICHIER`.
+fn read_rules(path: &std::path::Path) -> Result<hirzla_core::org::proto::OrgRules, String> {
+    use std::io::Read;
+    let shown = path.display();
+    let mut text = String::new();
+    std::fs::File::open(path)
+        .map_err(|_| format!("lecture de {shown} impossible."))?
+        .take(crate::policy_file::MAX_FILE + 1)
+        .read_to_string(&mut text)
+        .map_err(|_| format!("{shown} n'est pas un texte UTF-8 lisible."))?;
+    if text.len() as u64 > crate::policy_file::MAX_FILE {
+        return Err(format!("{shown} est trop grand (64 Kio au plus)."));
+    }
+    crate::policy_file::parse(&text).map_err(|e| format!("{shown}, {e}"))
 }
 
 #[cfg(test)]

@@ -13,6 +13,7 @@ mod folders;
 mod locker_export;
 mod methods;
 mod org;
+mod policy_file;
 mod selfmode;
 mod server;
 mod term;

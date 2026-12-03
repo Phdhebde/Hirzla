@@ -189,6 +189,10 @@ Organisation (mode Serveur) :
   organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
                           Donne son type à un compte. --echeance : AAAA-MM-JJ (fin du jour,
                           UTC) ou AAAA-MM-JJTHH:MMZ, prestataire ou machine seulement.
+  organisation proposer FICHIER
+                          Prépare une politique (une section par type : [interne],
+                          [prestataire], [machine] ; lignes « clé = valeur ») et écrit la
+                          demande à faire signer par d'autres propriétaires.
   stop                    Verrouille le coffre et arrête le noyau.
 
 Plusieurs coffres sur cet appareil (chacun a son noyau et se déverrouille seul) :
@@ -299,6 +303,8 @@ pub enum OrgCommand {
         kind: String,
         deadline: Option<String>,
     },
+    /// 205: proposes the rules of a file, for the quorum.
+    Propose { file: PathBuf },
 }
 
 /// What a quorum request does (`docs/api-locale.md` § 15.8).
@@ -1876,6 +1882,12 @@ fn parse_with(
                         deadline: one("--echeance")?,
                     }
                 }
+                "proposer" => {
+                    max_positional(2)?;
+                    OrgCommand::Propose {
+                        file: PathBuf::from(arg(1, "le FICHIER des règles")?),
+                    }
+                }
                 _ => {
                     return Err(format!(
                         "sous-commande de « organisation » inconnue.\n\n{USAGE}"
@@ -2341,6 +2353,12 @@ mod tests {
         );
         assert_eq!(o(&["organisation", "comptes"]), OrgCommand::Accounts);
         assert_eq!(
+            o(&["organisation", "proposer", "regles.txt"]),
+            OrgCommand::Propose {
+                file: PathBuf::from("regles.txt")
+            }
+        );
+        assert_eq!(
             o(&[
                 "organisation",
                 "type",
@@ -2363,6 +2381,8 @@ mod tests {
             &["organisation", "type", "ab"],
             &["organisation", "comptes", "--echeance", "2027-01-01"],
             &["organisation", "type", "ab", "machine", "--oui"],
+            &["organisation", "proposer"],
+            &["organisation", "proposer", "a", "b"],
         ] {
             assert!(p(bad).is_err(), "{bad:?}");
         }
