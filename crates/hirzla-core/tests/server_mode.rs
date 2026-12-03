@@ -3391,6 +3391,43 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
     assert_eq!(session_lockers(&server, &carol.device()), None);
     dave.core.handle(Request::Lock).unwrap();
     assert!(session_lockers(&server, &dave.device()).is_some());
+    // The owners see her account expired.
+    let OrgReply::Accounts(accounts) = org(alice, OrgRequest::AccountKindList).unwrap() else {
+        panic!("accounts expected");
+    };
+    let expired: Vec<Id16> = accounts
+        .iter()
+        .filter(|a| a.expired)
+        .map(|a| a.member)
+        .collect();
+    assert_eq!(expired, vec![ids.2]);
+
+    // Alice extends the deadline: at the opening, once the password is verified, Carol's core
+    // synchronises the policy locker alone, reads the extension and opens the vault.
+    let later = now_ms() + 3_600_000;
+    set_kind(alice, ids.2, AccountKind::Contractor, Some(later)).unwrap();
+    let racine_cursor = |m: &mut Member| {
+        m.status()
+            .into_iter()
+            .find(|l| l.id == racine)
+            .map(|l| l.cursor)
+    };
+    alice
+        .create(racine, "Écrit pendant l'échéance", "x")
+        .unwrap();
+    alice.sync();
+    carol
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap();
+    assert!(carol.core.is_unlocked());
+    assert_eq!(view(carol).not_after_ms, Some(later));
+    // No other locker was touched: what Alice wrote meanwhile comes with the next sync.
+    let before = racine_cursor(carol);
+    carol.sync();
+    assert!(racine_cursor(carol) > before);
 }
 
 /// A kind this version does not know, written by another client: the operation is valid
@@ -3398,10 +3435,11 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
 #[test]
 fn an_unknown_account_kind_keeps_the_vault_closed() {
     let tmp = tempdir();
-    let (server, mut m, _) = joined(tmp.path(), &["alice", "carol"]);
+    let (server, mut m, racine) = joined(tmp.path(), &["alice", "carol"]);
     let [alice, carol] = &mut m[..] else {
         unreachable!()
     };
+    grant(alice, racine, carol.id, Role::Reader, None).unwrap();
     let OrgReply::Created(d) = org(alice, OrgRequest::PolicyLockerCreate).unwrap() else {
         panic!("designation expected");
     };
@@ -3435,6 +3473,30 @@ fn an_unknown_account_kind_keeps_the_vault_closed() {
     .unwrap();
     let mut cursor = 0;
     c.sync(&mut r, &mut cursor).unwrap();
+    assert!(view(carol).alerts.is_empty());
+
+    // What a device signals without rejecting anything (ADR 0086 § 1, § 2): a secret in the
+    // policy locker (3), Alice herself made a machine while she owns lockers (4), an
+    // `AccountPut` in another locker (2).
+    r.put_secret(
+        None,
+        SecretType::Password,
+        hirzla_vault::secret::SecretEdit {
+            set: vec![(Field::Title, FieldValue::Text(z("Égaré")))],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    r.account_put(alice.id, 3, None).unwrap();
+    c.sync(&mut r, &mut cursor).unwrap();
+    let mut other = Replica::join(Arc::clone(&dev), AccessAuthorizer, racine, None);
+    let mut other_cursor = 0;
+    c.sync(&mut other, &mut other_cursor).unwrap();
+    other.account_put(carol.id, 2, None).unwrap();
+    c.sync(&mut other, &mut other_cursor).unwrap();
+    carol.sync();
+    assert_eq!(view(carol).alerts, vec![2, 3, 4]);
+
     r.account_put(carol.id, 9, None).unwrap();
     c.sync(&mut r, &mut cursor).unwrap();
     let _ = c.bye();
@@ -3448,4 +3510,36 @@ fn an_unknown_account_kind_keeps_the_vault_closed() {
         })
         .unwrap_err();
     assert_eq!(e.code, ErrorCode::PolicyUnreadable);
+
+    // Erin joins with a link that designates another policy locker: she pins it, and the
+    // server's designation, different, is refused and signalled (alert 1).
+    let mut erin = Member::new(tmp.path(), "erin");
+    server.register(&erin.member_keys);
+    alice
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap();
+    let fingerprint = server_fingerprint(alice);
+    let link = Invitation {
+        address: server.url(),
+        roots: server.ca_pem.clone(),
+        fingerprint,
+        policy_locker: Some(hirzla_sync::text::PolicyLockerRef {
+            locker: [0x77; 16],
+            create_op: [0x66; 48],
+        }),
+    }
+    .encode()
+    .unwrap();
+    erin.server(ServerRequest::ServerJoinLink { link }).unwrap();
+    assert_eq!(
+        view(&mut erin).designation.map(|p| p.locker),
+        Some([0x77; 16])
+    );
+    erin.sync();
+    let v = view(&mut erin);
+    assert_eq!(v.designation.map(|p| p.locker), Some([0x77; 16]));
+    assert_eq!(v.alerts, vec![1]);
 }

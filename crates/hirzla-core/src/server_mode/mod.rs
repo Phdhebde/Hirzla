@@ -318,6 +318,8 @@ pub struct ServerMode {
     /// What the organisation policy did since the core last asked (local log, `docs/api-locale.md`
     /// § 27.4).
     notes: Vec<policy::Note>,
+    /// A designation other than the pinned one was received (alert 1, ADR 0086 § 2.1).
+    other_designation: bool,
 }
 
 /// Wall clock, milliseconds since 1970 (0 before).
@@ -435,6 +437,7 @@ impl ServerMode {
             revoked_notice: std::sync::Mutex::new(None),
             time_seen: std::sync::Mutex::new(None),
             notes: Vec::new(),
+            other_designation: false,
         };
         match std::fs::symlink_metadata(&mode.annex) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(mode),

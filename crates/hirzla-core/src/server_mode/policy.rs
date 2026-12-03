@@ -25,7 +25,10 @@ use zeroize::Zeroizing;
 
 use super::proto::{QuorumAction, QuorumState, ServerCode, ServerReply};
 use super::{general, internal, ServerMode, Shared};
-use crate::org::proto::{AccountInfo, Designation};
+use crate::org::proto::{
+    AccountInfo, Designation, ALERT_MACHINE_OWNER, ALERT_OTHER_DESIGNATION,
+    ALERT_POLICY_OP_ELSEWHERE, ALERT_SECRET_IN_POLICY_LOCKER,
+};
 use crate::proto::ErrorCode;
 
 /// Name of the policy locker created here (`LockerMetaPut`, changeable afterwards).
@@ -56,6 +59,8 @@ pub(crate) struct OrgState {
     /// Whether this version reads the policy and the account kind: otherwise the vault is
     /// not opened (§ 3).
     pub readable: bool,
+    /// Alerts in force (`docs/api-locale.md` § 27.1), sorted.
+    pub alerts: Vec<u64>,
 }
 
 impl ServerMode {
@@ -129,6 +134,7 @@ impl ServerMode {
                 rules: default_rules(),
                 received: false,
                 readable: true,
+                alerts: self.alerts(),
             }));
         };
         let account = state.accounts().get(&me);
@@ -150,7 +156,56 @@ impl ServerMode {
             rules,
             received: policy.is_some(),
             readable,
+            alerts: self.alerts(),
         }))
+    }
+
+    /// What this device signals (ADR 0086 § 1, § 2, § 2.1; `docs/api-locale.md` § 27.4): the
+    /// operations in cause keep their status, nothing is rejected.
+    fn alerts(&self) -> Vec<u64> {
+        let mut out = BTreeSet::new();
+        if self.other_designation {
+            out.insert(ALERT_OTHER_DESIGNATION);
+        }
+        let Some(j) = &self.joined else {
+            return Vec::new();
+        };
+        let pinned = j.info.policy_locker.as_ref().map(|p| p.locker);
+        let machines: BTreeSet<Id16> = self
+            .policy_shared()
+            .and_then(|(_, s)| s.replica.authorization())
+            .map(|a| {
+                a.access()
+                    .state()
+                    .accounts()
+                    .iter()
+                    .filter(|(_, e)| e.account_kind == AccountKind::Machine.code())
+                    .map(|(m, _)| *m)
+                    .collect()
+            })
+            .unwrap_or_default();
+        for (id, s) in &j.lockers {
+            let Some(a) = s.replica.authorization() else {
+                continue;
+            };
+            let state = a.access().state();
+            if Some(*id) == pinned {
+                if !s.replica.secrets().is_empty() {
+                    out.insert(ALERT_SECRET_IN_POLICY_LOCKER);
+                }
+            } else if pinned.is_some()
+                && (!state.accounts().is_empty() || state.org_policy().is_some())
+            {
+                out.insert(ALERT_POLICY_OP_ELSEWHERE);
+            }
+            if state
+                .members_with_roles()
+                .any(|(m, r)| matches!(r, Role::Owner | Role::Manager) && machines.contains(m))
+            {
+                out.insert(ALERT_MACHINE_OWNER);
+            }
+        }
+        out.into_iter().collect()
     }
 
     /// A designation received from the server or an invitation link (ADR 0086 § 2.1, point
@@ -165,13 +220,18 @@ impl ServerMode {
             return Ok(());
         };
         let j = self.joined.as_ref().ok_or(ServerCode::NotJoined)?;
-        if j.info.policy_locker.is_some() {
-            // Pinned already: the same one changes nothing, another one is refused.
+        if let Some(p) = &j.info.policy_locker {
+            // Pinned already: the same one changes nothing, another one is refused and
+            // signalled (alert 1).
+            if (p.locker, p.create_op) != (d.locker, d.create_op) {
+                self.other_designation = true;
+            }
             return Ok(());
         }
         // A replica already held for that locker must be of the designated creation.
         if let Some(s) = j.lockers.get(&d.locker) {
             if s.replica.genesis().is_some_and(|g| g != d.create_op) {
+                self.other_designation = true;
                 return Ok(());
             }
         }
@@ -331,6 +391,7 @@ impl ServerMode {
     /// locker.
     pub(crate) fn account_kind_list(&self) -> Result<Vec<AccountInfo>, ServerCode> {
         let unauthorized = general(ErrorCode::Unauthorized);
+        let now = self.estimated_server_time();
         let (_, s) = self.policy_shared().ok_or(unauthorized)?;
         let state = s
             .replica
@@ -348,6 +409,7 @@ impl ServerMode {
                     not_after_ms: e.not_after_ms,
                     name: None,
                     reader: state.role(m).is_some(),
+                    expired: e.not_after_ms.is_some_and(|t| now > t),
                 },
             );
         }
@@ -358,6 +420,7 @@ impl ServerMode {
                 not_after_ms: None,
                 name: None,
                 reader: true,
+                expired: false,
             });
         }
         let mut out = Vec::with_capacity(members.len());
@@ -383,6 +446,28 @@ impl ServerMode {
             None,
             Some(rules),
         )
+    }
+
+    /// Synchronises the pinned policy locker alone (`docs/api-locale.md` § 27.4): at the
+    /// opening of a vault whose deadline has passed, to read a deadline extended since. No
+    /// other locker is touched; the key log is brought up to date first, as at each session.
+    pub(crate) fn sync_policy_locker(&mut self, vault: &Vault) -> Result<(), ServerCode> {
+        let locker = self
+            .policy_shared()
+            .map(|(p, _)| p.locker)
+            .ok_or(general(ErrorCode::Unauthorized))?;
+        let mut client = self.session()?;
+        self.update_keylog(vault, &mut client)?;
+        let now = (self.clock)();
+        let j = self.joined.as_mut().ok_or(ServerCode::NotJoined)?;
+        let s = j
+            .lockers
+            .get_mut(&locker)
+            .ok_or(general(ErrorCode::Unauthorized))?;
+        let synced = super::sync_locker(&mut client, s, now);
+        let _ = client.bye();
+        self.save(vault)?;
+        synced.map(drop)
     }
 
     /// Whether `locker` is the pinned policy locker.

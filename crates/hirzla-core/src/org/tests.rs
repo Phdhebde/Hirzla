@@ -110,6 +110,7 @@ fn every_reply_round_trips() {
         ],
         received: true,
         not_applied: vec![6],
+        alerts: vec![1, 4],
     };
     let accounts = vec![
         AccountInfo {
@@ -118,6 +119,7 @@ fn every_reply_round_trips() {
             not_after_ms: None,
             name: Some(Zeroizing::new("Alice".to_owned())),
             reader: true,
+            expired: false,
         },
         AccountInfo {
             member: [2; 16],
@@ -125,6 +127,7 @@ fn every_reply_round_trips() {
             not_after_ms: Some(5),
             name: None,
             reader: false,
+            expired: true,
         },
     ];
     let quorum = QuorumState {

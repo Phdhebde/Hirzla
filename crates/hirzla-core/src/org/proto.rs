@@ -32,6 +32,17 @@ pub const MAX_ACCOUNTS: usize = 65_536;
 const MAX_FORCED: usize = 5;
 /// Most keys of `Rules` known and not applied yet.
 const MAX_NOT_APPLIED: usize = 16;
+/// Most alerts at once.
+const MAX_ALERTS: usize = 16;
+
+/// Alert 1: a designation other than the pinned one was received and refused (§ 27.1).
+pub const ALERT_OTHER_DESIGNATION: u64 = 1;
+/// Alert 2: an `AccountPut` or an `OrgPolicy` accepted in another locker than the pinned one.
+pub const ALERT_POLICY_OP_ELSEWHERE: u64 = 2;
+/// Alert 3: a secret in the policy locker.
+pub const ALERT_SECRET_IN_POLICY_LOCKER: u64 = 3;
+/// Alert 4: a machine account `Owner` or `Manager` of a locker held here.
+pub const ALERT_MACHINE_OWNER: u64 = 4;
 
 /// Organisation policy operation codes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -146,6 +157,8 @@ pub struct PolicyView {
     pub received: bool,
     /// Keys of `Rules` known and not applied yet (6 to 8 in lot A).
     pub not_applied: Vec<u64>,
+    /// Alerts in force, sorted, without duplicates (§ 27.1).
+    pub alerts: Vec<u64>,
 }
 
 /// An account of the policy locker (§ 27.2, operation 204).
@@ -161,6 +174,8 @@ pub struct AccountInfo {
     pub name: Option<Zeroizing<String>>,
     /// Whether it holds a role in the policy locker.
     pub reader: bool,
+    /// Whether its deadline has passed, at the server's estimated time.
+    pub expired: bool,
 }
 
 impl std::fmt::Debug for AccountInfo {
@@ -169,6 +184,7 @@ impl std::fmt::Debug for AccountInfo {
         f.debug_struct("AccountInfo")
             .field("account_kind", &self.account_kind)
             .field("reader", &self.reader)
+            .field("expired", &self.expired)
             .finish_non_exhaustive()
     }
 }
@@ -413,11 +429,12 @@ fn account_value(a: &AccountInfo) -> Value {
         e.push((4, Value::text(n)));
     }
     e.push((5, Value::Bool(a.reader)));
+    e.push((6, Value::Bool(a.expired)));
     Value::map(e)
 }
 
 fn account_from(v: &Value) -> Result<AccountInfo, cbor::CborError> {
-    let f = Fields::new(v, &[1, 2, 3, 4, 5])?;
+    let f = Fields::new(v, &[1, 2, 3, 4, 5, 6])?;
     Ok(AccountInfo {
         member: fixed::<16>(f.req(1)?)?,
         account_kind: uint(f.req(2)?)?,
@@ -427,6 +444,7 @@ fn account_from(v: &Value) -> Result<AccountInfo, cbor::CborError> {
             .map(|n| text_max(n, MAX_NAME).map(|s| Zeroizing::new(s.to_owned())))
             .transpose()?,
         reader: boolean(f.req(5)?)?,
+        expired: boolean(f.req(6)?)?,
     })
 }
 
@@ -448,6 +466,10 @@ impl OrgReply {
                 e.push((
                     7,
                     Value::Array(p.not_applied.iter().map(|k| Value::Uint(*k)).collect()),
+                ));
+                e.push((
+                    8,
+                    Value::Array(p.alerts.iter().map(|k| Value::Uint(*k)).collect()),
                 ));
                 Some(Value::map(e))
             }
@@ -516,7 +538,8 @@ impl OrgReply {
                 OrgReply::Done
             }
             OrgOp::OrgPolicyRead => {
-                let b = Fields::new(f.req(4).map_err(bad)?, &[1, 2, 3, 4, 5, 6, 7]).map_err(bad)?;
+                let b =
+                    Fields::new(f.req(4).map_err(bad)?, &[1, 2, 3, 4, 5, 6, 7, 8]).map_err(bad)?;
                 OrgReply::Policy(PolicyView {
                     designation: b.opt(1).map(designation_from).transpose().map_err(bad)?,
                     account_kind: b.req(2).and_then(uint).map_err(bad)?,
@@ -530,6 +553,12 @@ impl OrgReply {
                         .map_err(bad)?,
                     received: b.req(6).and_then(boolean).map_err(bad)?,
                     not_applied: array_max(b.req(7).map_err(bad)?, MAX_NOT_APPLIED)
+                        .map_err(bad)?
+                        .iter()
+                        .map(uint)
+                        .collect::<Result<_, _>>()
+                        .map_err(bad)?,
+                    alerts: array_max(b.req(8).map_err(bad)?, MAX_ALERTS)
                         .map_err(bad)?
                         .iter()
                         .map(uint)

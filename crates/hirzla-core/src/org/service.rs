@@ -86,6 +86,18 @@ impl Core {
     /// # Errors
     /// `AccountExpired` (with the deadline) or `PolicyUnreadable`; the vault is then locked.
     pub(crate) fn apply_policy(&mut self) -> Result<(), ErrorReply> {
+        self.apply_policy_with(false)
+    }
+
+    /// [`Core::apply_policy`] at the opening of the vault, the factor verified: a deadline
+    /// passed makes the core synchronise the policy locker alone, then judge again
+    /// (`docs/api-locale.md` § 27.4, ADR 0086 decision 15). The core answers nothing else
+    /// meanwhile: the caller holds it.
+    pub(crate) fn apply_policy_at_opening(&mut self) -> Result<(), ErrorReply> {
+        self.apply_policy_with(true)
+    }
+
+    fn apply_policy_with(&mut self, refresh: bool) -> Result<(), ErrorReply> {
         let Some(server) = self.server() else {
             // Mode Self, or an annex that does not load: local settings only (§ 3.1).
             self.policy = None;
@@ -112,10 +124,24 @@ impl Core {
             return Err(ErrorReply::new(ErrorCode::PolicyUnreadable));
         }
         if let Some(t) = p.not_after_ms.filter(|t| now > *t) {
+            if refresh {
+                // Best effort: unreachable or refused (the server refuses an expired account),
+                // the deadline stands.
+                let _ = self.with_server(|vault, server| server.sync_policy_locker(vault));
+                return self.apply_policy_with(false);
+            }
             self.log.record(Event::AccountExpired);
             self.lock(LockReason::Policy);
             return Err(ErrorReply::with_detail(ErrorCode::AccountExpired, t));
         }
+        let alerts = p.alerts.clone();
+        for kind in alerts.iter().filter(|k| !self.alerts_logged.contains(k)) {
+            self.log.record(Event::OrgAlert { kind: *kind });
+        }
+        self.alerts_logged = alerts;
+        let Some(p) = &self.policy else {
+            return Ok(());
+        };
         let keys = applied_keys(&p.rules);
         if self.policy_logged != Some(keys) {
             self.policy_logged = Some(keys);
@@ -185,6 +211,7 @@ impl Core {
                         not_after_ms: state.not_after_ms,
                         rules: state.rules,
                         received: state.received,
+                        alerts: state.alerts,
                     })
                 })?;
                 Ok(OrgReply::Policy(view))

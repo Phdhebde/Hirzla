@@ -95,6 +95,8 @@ pub struct Core {
     pub(crate) policy: Option<crate::server_mode::OrgState>,
     /// Keys of `Rules` applied, as last logged (`org_policy_applied`).
     pub(crate) policy_logged: Option<u16>,
+    /// Organisation alerts in force, as last logged (`org_alert`).
+    pub(crate) alerts_logged: Vec<u64>,
 }
 
 /// Deletes the file at `path`; nothing there is no error. `Internal` otherwise.
@@ -257,6 +259,7 @@ impl Core {
             expected_vault: None,
             policy: None,
             policy_logged: None,
+            alerts_logged: Vec::new(),
         }
     }
 
@@ -341,6 +344,7 @@ impl Core {
         self.verified_at = None;
         self.policy = None;
         self.policy_logged = None;
+        self.alerts_logged.clear();
         if let Some(v) = self.vault.take() {
             v.close();
             self.log.record(Event::Locked { reason });
@@ -450,7 +454,8 @@ impl Core {
         self.log.record(Event::Unlocked);
         // The organisation policy applies at once; an expired account or a policy this
         // version cannot read locks the vault again (ADR 0086, `docs/api-locale.md` § 27.3).
-        self.apply_policy()
+        // A deadline passed is checked once more against the policy locker alone (§ 27.4).
+        self.apply_policy_at_opening()
     }
 
     /// Answers one request and logs its outcome (operation and result code only).

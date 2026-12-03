@@ -280,6 +280,11 @@ pub enum Event {
     PolicyLockerPinned,
     /// The fingerprint of the policy locker was confirmed.
     PolicyLockerConfirmed,
+    /// An organisation alert appeared (`docs/api-locale.md` § 27.1): its code only.
+    OrgAlert {
+        /// Code of the alert.
+        kind: u64,
+    },
 }
 
 impl Event {
@@ -403,6 +408,7 @@ impl Event {
             Event::PolicyUnreadable => write!(out, "event=policy_unreadable"),
             Event::PolicyLockerPinned => write!(out, "event=policy_locker_pinned"),
             Event::PolicyLockerConfirmed => write!(out, "event=policy_locker_confirmed"),
+            Event::OrgAlert { kind } => write!(out, "event=org_alert kind={kind}"),
         };
     }
 
@@ -530,6 +536,8 @@ mod tests {
             Event::PolicyUnreadable,
             Event::PolicyLockerPinned,
             Event::PolicyLockerConfirmed,
+            Event::OrgAlert { kind: 1 },
+            Event::OrgAlert { kind: 4 },
         ]);
         for op in OrgOp::ALL {
             for result in [
