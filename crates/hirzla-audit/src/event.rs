@@ -394,6 +394,12 @@ events! {
         /// Policy family.
         policy: PolicyKind = 3,
     }
+    /// Administration events seen while the server was sealed were not recorded: the queue
+    /// that holds them until the log opens was full (ADR 0093, point 7).
+    AdminEventsDropped = 45, "admin_events_dropped", Server, Warning {
+        /// Number of events not recorded.
+        count: Count = 2,
+    }
 
     // --- The log itself ----------------------------------------------------------------
     /// First entry of every log.

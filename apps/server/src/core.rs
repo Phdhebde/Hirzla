@@ -57,6 +57,10 @@ pub const MAIL_PER_DEVICE: usize = 256;
 const QUOTA_OPS: u64 = 1_000_000;
 /// Quota: most bytes in one locker journal.
 const QUOTA_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+/// Quota: most bytes of sealed attachment chunks held for one locker (`sync-protocol.md`
+/// § 11.8, point 6). Counted apart from the journal, so that a reader who fills it cannot
+/// stop the writers of the locker from pushing operations.
+pub const QUOTA_CHUNK_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 /// A device that has not authenticated for this long is not waited for by a compaction
 /// (`sync-protocol.md` § 10.2, step 5; § 16, point 15): 90 days.
 pub const INACTIVE_MS: u64 = 90 * 24 * 3600 * 1000;
@@ -272,6 +276,11 @@ pub struct Core {
     /// Sealed approval mails held for each recipient device, oldest first (ADR 0070).
     mail: BTreeMap<Id16, Vec<HeldMail>>,
     chunks: BTreeMap<(Id16, Id16, u64), (u64, Vec<u8>)>,
+    /// Bytes of sealed chunks held for each locker, against [`QUOTA_CHUNK_BYTES`]; rebuilt
+    /// from the journal at every start.
+    chunk_bytes: BTreeMap<Id16, u64>,
+    /// The chunk quota in force: [`QUOTA_CHUNK_BYTES`], lowered by the tests.
+    chunk_quota: u64,
     /// Last authentication (or inscription) of each device, for the inactivity rule.
     seen: BTreeMap<(Id16, Id16), u64>,
     /// Bytes of bodies pruned in memory and still in the journal on disk.
@@ -354,6 +363,8 @@ impl Core {
             preauth: VecDeque::new(),
             mail: BTreeMap::new(),
             chunks: BTreeMap::new(),
+            chunk_bytes: BTreeMap::new(),
+            chunk_quota: QUOTA_CHUNK_BYTES,
             seen: BTreeMap::new(),
             purgeable: 0,
             late_seen: BTreeMap::new(),
@@ -614,8 +625,14 @@ impl Core {
                 chunks,
                 sealed,
             } => {
-                self.chunks
-                    .insert((locker, attachment, chunk), (chunks, sealed));
+                let size = sealed.len() as u64;
+                if self
+                    .chunks
+                    .insert((locker, attachment, chunk), (chunks, sealed))
+                    .is_none()
+                {
+                    *self.chunk_bytes.entry(locker).or_default() += size;
+                }
             }
             Record::Ack {
                 locker,
@@ -1296,6 +1313,14 @@ impl Core {
         ))
     }
 
+    /// The number of chunks the chunks already held of an attachment announce, if any.
+    fn attachment_total(&self, locker: &Id16, attachment: &Id16) -> Option<u64> {
+        self.chunks
+            .range((*locker, *attachment, 0)..=(*locker, *attachment, u64::MAX))
+            .next()
+            .map(|(_, (n, _))| *n)
+    }
+
     fn on_ready(
         &mut self,
         s: &mut Session,
@@ -1365,6 +1390,20 @@ impl Core {
                 if self.chunks.contains_key(&k) {
                     return Ok(Vec::new());
                 }
+                // Every chunk of one attachment announces the same total (`format.md` § 8.4
+                // binds it in the AAD): another total is refused.
+                if self
+                    .attachment_total(&c.locker, &c.attachment)
+                    .is_some_and(|n| n != c.chunks)
+                {
+                    return err(code::MALFORMED);
+                }
+                // 6. Quotas (§ 11.8): chunks are counted per locker, apart from the journal.
+                let size = c.sealed.len() as u64;
+                let held = self.chunk_bytes.get(&c.locker).copied().unwrap_or(0);
+                if held.saturating_add(size) > self.chunk_quota {
+                    return err(code::QUOTA);
+                }
                 self.store.append(&Record::Chunk {
                     locker: c.locker,
                     attachment: c.attachment,
@@ -1373,6 +1412,7 @@ impl Core {
                     sealed: c.sealed.clone(),
                 })?;
                 self.chunks.insert(k, (c.chunks, c.sealed));
+                *self.chunk_bytes.entry(c.locker).or_default() += size;
                 Ok(Vec::new())
             }
             kind::GET_CHUNK => {
@@ -2169,6 +2209,20 @@ impl Core {
         let _ = self.keylog.append_locker_revoke(locker, member, op_id, now);
     }
 
+    /// Bytes of sealed attachment chunks held for a locker, counted against the chunk quota
+    /// (tests, administration).
+    #[must_use]
+    pub fn chunk_bytes(&self, locker: &Id16) -> u64 {
+        self.chunk_bytes.get(locker).copied().unwrap_or(0)
+    }
+
+    /// Lowers the chunk quota of every locker, for the tests that reach it; in memory only,
+    /// the next start is back to [`QUOTA_CHUNK_BYTES`].
+    #[doc(hidden)]
+    pub fn set_chunk_quota_for_tests(&mut self, bytes: u64) {
+        self.chunk_quota = bytes;
+    }
+
     /// Operations of a locker served as stubs after a stable compaction (tests,
     /// administration).
     #[must_use]
@@ -2179,7 +2233,8 @@ impl Core {
     }
 
     /// A digest of the logical state: journals (ranks, identifiers, stubs, `late`),
-    /// compactions (acknowledgements, stability), key log, accounts and device activity.
+    /// compactions (acknowledgements, stability), attachment chunks and their count per
+    /// locker, key log, accounts and device activity.
     /// Independent of what still waits on disk for the deferred purge: two servers with the
     /// same digest serve the same answers (tests of restarts).
     #[doc(hidden)]
@@ -2215,6 +2270,17 @@ impl Core {
                     out.extend_from_slice(d);
                 }
             }
+        }
+        for ((l, a, i), (n, b)) in &self.chunks {
+            out.extend_from_slice(l);
+            out.extend_from_slice(a);
+            out.extend_from_slice(&i.to_be_bytes());
+            out.extend_from_slice(&n.to_be_bytes());
+            out.extend_from_slice(&sha384(b));
+        }
+        for (l, n) in &self.chunk_bytes {
+            out.extend_from_slice(l);
+            out.extend_from_slice(&n.to_be_bytes());
         }
         for (to, q) in &self.mail {
             out.extend_from_slice(to);

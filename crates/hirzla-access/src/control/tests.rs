@@ -363,6 +363,106 @@ fn non_canonical_encoding_is_refused() {
     assert!(ControlBody::decode(&long).is_err());
 }
 
+/// Items of a value, as the budget of `cbor::decode_bounded` counts them.
+fn items(v: &Value) -> usize {
+    1 + match v {
+        Value::Array(a) => a.iter().map(items).sum(),
+        Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+        _ => 0,
+    }
+}
+
+/// The largest clear bodies an honest device writes, each inside a signed-size operation:
+/// they decode, and stay far below the item budget of an operation (ADR 0093, point 6).
+#[test]
+fn the_largest_control_bodies_fit_the_item_budget_of_an_operation() {
+    use hirzla_vault::model::{Operation, CLASS_CONTROL, MAX_OPERATION_ITEMS, MAX_OPERATION_LEN};
+
+    let r = OpRef {
+        member: [1; 16],
+        device: [2; 16],
+        seq: 1,
+    };
+    let operation = |body: &ControlBody| Operation {
+        suite: 1,
+        locker_id: [3; 16],
+        opref: r,
+        prev: None,
+        class: CLASS_CONTROL,
+        epoch: r,
+        control: Some(body.to_value().unwrap()),
+        sealed: vec![7; 4096],
+        sig: vec![0; lens::SIGNATURE],
+    };
+    let ids = |n: usize| -> Vec<OpId> {
+        (0..n)
+            .map(|i| {
+                let mut id = [0; 48];
+                id[..8].copy_from_slice(&(i as u64).to_be_bytes());
+                id
+            })
+            .collect()
+    };
+    let id16 = |i: usize| {
+        let mut id = [0; 16];
+        id[..8].copy_from_slice(&(i as u64).to_be_bytes());
+        id
+    };
+    let envelopes = |n: usize| -> Vec<KeyEnvelopeEntry> {
+        (0..n)
+            .map(|i| KeyEnvelopeEntry {
+                member: id16(i),
+                device: [2; 16],
+                recipient_key: [3; 48],
+                envelope: vec![4; lens::KEY_ENVELOPE],
+            })
+            .collect()
+    };
+    let wraps = |n: usize| -> Vec<EpochWrap> {
+        (0..n)
+            .map(|i| EpochWrap {
+                epoch: OpRef {
+                    member: [1; 16],
+                    device: [2; 16],
+                    seq: 1 + i as u64,
+                },
+                wrap: [0xAB; lens::WRAPPED_KEY],
+            })
+            .collect()
+    };
+    // What fits in 4 MiB beside the wrapped epochs: an envelope takes about 1.8 KiB.
+    let many_envelopes = 2000;
+    let bodies = [
+        ControlBody::Compact(ids(MAX_OP_IDS)),
+        ControlBody::QuarantineAccept(ids(MAX_OP_IDS)),
+        ControlBody::QuarantineReject {
+            ops: ids(MAX_OP_IDS),
+            auto: false,
+        },
+        ControlBody::EnvelopeAdd(envelopes(many_envelopes + 200)),
+        ControlBody::Rotate(Rotate {
+            envelopes: envelopes(many_envelopes),
+            prev: wraps(MAX_PREV),
+        }),
+    ];
+    let mut largest = 0;
+    for body in &bodies {
+        let op = operation(body);
+        let bytes = op.encode().unwrap();
+        assert!(bytes.len() <= MAX_OPERATION_LEN, "{} bytes", bytes.len());
+        // More than 3 MiB: these bodies fill an operation.
+        assert!(bytes.len() > 3 * 1024 * 1024, "{} bytes", bytes.len());
+        let back = Operation::decode(&bytes).unwrap();
+        assert_eq!(
+            &ControlBody::from_value(back.control.as_ref().unwrap()).unwrap(),
+            body
+        );
+        largest = largest.max(items(&cbor::decode(&bytes).unwrap()));
+    }
+    assert!(largest < 80_000, "{largest} items");
+    const { assert!(80_000 * 6 < MAX_OPERATION_ITEMS) };
+}
+
 #[test]
 fn oversized_arrays_are_refused() {
     let many = Value::Array(vec![Value::bytes(&[1; 48]); MAX_OP_IDS + 1]);

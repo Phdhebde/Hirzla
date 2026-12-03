@@ -28,7 +28,7 @@ use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_server::client::{AdminClient, Client, Identity};
 use hirzla_server::net::{self, Running};
 use hirzla_server::seal::ShamirSeal;
-use hirzla_server::store::Store;
+use hirzla_server::store::{Store, LOCK_FILE};
 use hirzla_server::tls;
 use hirzla_sync::text::{ApprovalOffer, ApprovalToken, Invitation};
 use hirzla_sync::wire::OpItem;
@@ -238,10 +238,22 @@ fn copy_tree(from: &Path, to: &Path) {
         let dst = to.join(p.file_name().unwrap());
         if p.is_dir() {
             copy_tree(&p, &dst);
-        } else {
+        } else if !is_lock_file(&p) {
+            // The lock is not part of a backup: the server that starts on the copy makes
+            // its own.
             std::fs::copy(&p, &dst).unwrap();
         }
     }
+}
+
+/// Whether `p` is the lock of a data directory, which the tests that read a running server's
+/// files leave aside: Windows refuses to read a locked file. It is always empty.
+fn is_lock_file(p: &Path) -> bool {
+    if p.file_name() != Some(std::ffi::OsStr::new(LOCK_FILE)) {
+        return false;
+    }
+    assert_eq!(std::fs::metadata(p).unwrap().len(), 0);
+    true
 }
 
 // -----------------------------------------------------------------------------------------
@@ -2729,7 +2741,7 @@ fn folders_of_a_shared_locker_synchronise() {
             let p = e.unwrap().path();
             if p.is_dir() {
                 todo.push(p);
-            } else {
+            } else if !is_lock_file(&p) {
                 stored.extend(std::fs::read(&p).unwrap());
             }
         }

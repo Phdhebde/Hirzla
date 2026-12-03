@@ -54,6 +54,9 @@ Chaque port (appareils, administration) est borné par un `net::Limits` :
 - Le plafond global reste une ressource partagée : une attaque distribuée peut toujours
   empêcher de nouveaux postes de se connecter tant qu'elle dure. Le filtrage en amont
   (pare-feu, limitation de débit réseau) reste recommandé par le guide.
+- Mise à jour (ADR 0093) : une connexion non authentifiée ne peut plus retenir une trame de
+  16 Mio ; le plafond est de 64 Kio par trame jusqu'à l'`Auth` acceptée, soit au plus 64 Mio
+  pour 1 024 connexions.
 - Tests : `apps/server/tests/limits.rs` (plafond par source, plafond global, poignée de main
   muette coupée à l'échéance, appareil non authentifié déconnecté, valeur nulle refusée) et
   tests unitaires de `net.rs` (compte des places, IPv6 /64, temporisation).

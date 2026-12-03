@@ -24,7 +24,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use hirzla_audit::field::AccountId;
+use hirzla_audit::field::{AccountId, Count};
 use hirzla_audit::Event;
 use hirzla_crypto::util::sha384;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
@@ -35,7 +35,7 @@ use crate::proto::{
     self, code, kind, AdminStatus, FrameBuffer, Message, ALPN, EXPORTER_LABEL, EXPORTER_LEN,
 };
 use crate::seal::{SealProvider, Unsealer};
-use crate::store::SealHeader;
+use crate::store::{DirLock, SealHeader};
 use crate::ServerError;
 
 /// Total deadline of the TLS handshake.
@@ -46,6 +46,15 @@ const POLL: Duration = Duration::from_millis(50);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// Longest pause of the accept loop after repeated `accept` errors.
 const ACCEPT_BACKOFF_MAX: Duration = Duration::from_secs(1);
+/// Largest frame a device may send before its `Auth` is accepted (ADR 0093). The messages
+/// allowed then are `Hello`, `Auth`, `MailboxGet`, `MailboxPut` (blob of 8 KiB at most),
+/// `Ping` and `Bye`; the largest is `Auth` with its `DeviceCert`, about 14 KiB. Above it,
+/// the connection is cut before the body is buffered: a thousand unauthenticated
+/// connections pin at most 64 MiB instead of 16 GiB.
+pub const PREAUTH_MAX_FRAME: usize = 64 * 1024;
+/// Largest frame on the administration port (ADR 0093): the largest message is a seal share
+/// (64 KiB at most) or the member keys of a new account.
+pub const ADMIN_MAX_FRAME: usize = 128 * 1024;
 
 /// Bounds of one port (ADR 0051). Beyond a ceiling, a new connection is closed at once.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -199,13 +208,16 @@ pub struct Config {
 }
 
 struct Shared {
+    /// Exclusive use of the data directory, for as long as a listener or a connection may
+    /// touch it (ADR 0093).
+    _lock: DirLock,
     dir: PathBuf,
     header: SealHeader,
     late_retention: LateRetention,
     core: Mutex<Option<Core>>,
     unsealer: Mutex<Unsealer>,
     /// Administration events seen while sealed, recorded once the audit log opens.
-    pending_admin: Mutex<Vec<Event>>,
+    pending_admin: Mutex<SealedQueue>,
     stop: AtomicBool,
 }
 
@@ -224,18 +236,22 @@ pub struct Running {
 }
 
 impl Running {
-    /// Stops accepting and waits for the listeners.
+    /// Stops accepting, waits for the listeners, then for the connections to end: on return,
+    /// nothing touches the data directory any more and its lock is released.
     pub fn stop(self) {
         self.shared.stop.store(true, Ordering::SeqCst);
-        for t in self.threads {
-            let _ = t.join();
-        }
+        self.wait();
     }
 
-    /// Blocks until the listeners end.
+    /// Blocks until the listeners end, then until the connections end (each one sees the
+    /// stop flag within [`POLL`], or its deadlines).
     pub fn wait(self) {
         for t in self.threads {
             let _ = t.join();
+        }
+        let shared = self.shared;
+        while Arc::strong_count(&shared) > 1 {
+            std::thread::sleep(Duration::from_millis(10));
         }
     }
 
@@ -262,9 +278,9 @@ pub fn start(config: Config) -> Result<Running, ServerError> {
 /// Binds both ports and starts serving, sealed, with the given bounds.
 ///
 /// # Errors
-/// [`ServerError::Config`] if both ports are the same or a bound is zero
-/// ([`Limits::validate`]),
-/// [`ServerError::Io`], header errors.
+/// [`ServerError::Config`] if both ports are the same, a bound is zero
+/// ([`Limits::validate`]) or the data directory is in use by another process
+/// ([`DirLock`]), [`ServerError::Io`], header errors.
 pub fn start_with_limits(
     config: Config,
     device_limits: Limits,
@@ -277,15 +293,17 @@ pub fn start_with_limits(
             "the administration port must differ from the device port",
         ));
     }
+    let lock = DirLock::acquire(&config.data_dir)?;
     let header = SealHeader::read(&config.data_dir)?;
     let dealer = header.dealer.clone().ok_or(ServerError::SealUnavailable)?;
     let shared = Arc::new(Shared {
+        _lock: lock,
         dir: config.data_dir.clone(),
         header,
         late_retention: config.late_retention,
         core: Mutex::new(None),
         unsealer: Mutex::new(Unsealer::new(dealer)),
-        pending_admin: Mutex::new(Vec::new()),
+        pending_admin: Mutex::new(SealedQueue::default()),
         stop: AtomicBool::new(false),
     });
     let device = TcpListener::bind(config.listen)?;
@@ -425,7 +443,8 @@ fn device_connection(
     let accepted = Instant::now();
     let (mut s, ip, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
     let mut session = Session::new(ip, exporter);
-    let mut fb = FrameBuffer::default();
+    // Small frames only until the device has proved its key (ADR 0093).
+    let mut fb = FrameBuffer::with_limit(PREAUTH_MAX_FRAME);
     let mut last = Instant::now();
     loop {
         if shared.stop.load(Ordering::SeqCst) || last.elapsed() > IDLE_TIMEOUT {
@@ -453,6 +472,9 @@ fn device_connection(
             if session.closed() {
                 return Ok(());
             }
+            if session.device().is_some() {
+                fb.set_limit(proto::MAX_FRAME);
+            }
         }
         let spontaneous = {
             let mut g = lock(&shared.core)?;
@@ -478,6 +500,55 @@ fn status(shared: &Shared) -> Result<AdminStatus, ServerError> {
     })
 }
 
+/// Most failed administration logins kept while sealed (ADR 0093). Anyone who reaches the
+/// administration port makes one by failing the handshake, with no certificate: unbounded,
+/// the queue would grow for as long as the server stays sealed, and the unseal, which writes
+/// and syncs each event, would take as long in proportion.
+pub const MAX_SEALED_FAILED_LOGINS: usize = 256;
+/// Most other administration events kept while sealed: successful logins, which need a
+/// certificate of the administration CA. 256 covers one login of each custodian (a seal has
+/// 255 shares at most) without letting failed logins crowd them out.
+pub const MAX_SEALED_OTHER_EVENTS: usize = 256;
+
+/// Administration events waiting for the audit log to open, bounded. Beyond a bound, an
+/// event is dropped and counted; the count is recorded at unseal as `admin_events_dropped`,
+/// after the events kept (ADR 0093, point 7).
+#[derive(Debug, Default)]
+struct SealedQueue {
+    events: Vec<Event>,
+    failed: usize,
+    dropped: u64,
+}
+
+impl SealedQueue {
+    fn push(&mut self, e: Event) {
+        let failed = matches!(e, Event::AdminLoginFailed { .. });
+        let kept = if failed {
+            self.failed < MAX_SEALED_FAILED_LOGINS
+        } else {
+            self.events.len() - self.failed < MAX_SEALED_OTHER_EVENTS
+        };
+        if kept {
+            self.failed += usize::from(failed);
+            self.events.push(e);
+        } else {
+            self.dropped = self.dropped.saturating_add(1);
+        }
+    }
+
+    /// The events to record, oldest first: those kept, then `admin_events_dropped` with the
+    /// number dropped, if any. Empties the queue.
+    fn take(&mut self) -> Vec<Event> {
+        let mut taken = std::mem::take(self);
+        if taken.dropped > 0 {
+            taken.events.push(Event::AdminEventsDropped {
+                count: Count(taken.dropped),
+            });
+        }
+        taken.events
+    }
+}
+
 fn admin_event(shared: &Shared, e: Event) -> Result<(), ServerError> {
     let mut g = lock(&shared.core)?;
     match g.as_mut() {
@@ -499,7 +570,8 @@ fn unseal(shared: &Shared, share: &[u8]) -> Result<(), ServerError> {
     let storage = seal.unwrap(&shared.header.wrapped_storage_key)?;
     drop(seal);
     let mut core = Core::open(&shared.dir, &shared.header, storage, shared.late_retention)?;
-    for e in lock(&shared.pending_admin)?.drain(..) {
+    let events = lock(&shared.pending_admin)?.take();
+    for e in events {
         core.audit_admin(e)?;
     }
     *lock(&shared.core)? = Some(core);
@@ -600,7 +672,7 @@ fn admin_connection(
             ip,
         },
     )?;
-    let mut fb = FrameBuffer::default();
+    let mut fb = FrameBuffer::with_limit(ADMIN_MAX_FRAME);
     let mut last = Instant::now();
     loop {
         if shared.stop.load(Ordering::SeqCst) || last.elapsed() > IDLE_TIMEOUT {
@@ -632,6 +704,45 @@ mod tests {
             max_per_source: per,
             ..Limits::DEVICE
         }
+    }
+
+    #[test]
+    fn the_sealed_queue_is_bounded_and_counts_what_it_drops() {
+        let ip: IpAddr = "192.0.2.9".parse().unwrap();
+        let login = Event::AdminLogin {
+            account: AccountId::from_bytes([1; 16]),
+            ip,
+        };
+        let mut q = SealedQueue::default();
+        // A flood of failed handshakes, then the custodians log in.
+        for _ in 0..10_000 {
+            q.push(Event::AdminLoginFailed { ip });
+        }
+        assert_eq!(q.events.len(), MAX_SEALED_FAILED_LOGINS);
+        for _ in 0..MAX_SEALED_OTHER_EVENTS {
+            q.push(login.clone());
+        }
+        assert_eq!(
+            q.events.len(),
+            MAX_SEALED_FAILED_LOGINS + MAX_SEALED_OTHER_EVENTS,
+            "the failures did not crowd out the logins"
+        );
+        q.push(login.clone());
+        q.push(Event::AdminLoginFailed { ip });
+        // The events kept, in order, then what was lost.
+        let events = q.take();
+        assert_eq!(events.len(), 513);
+        assert_eq!(events[511], login);
+        assert_eq!(
+            events[512],
+            Event::AdminEventsDropped {
+                count: Count(10_000 - 256 + 2)
+            }
+        );
+        // Emptied: counting starts again, and nothing dropped writes no such event.
+        assert!(q.take().is_empty());
+        q.push(Event::AdminLoginFailed { ip });
+        assert_eq!(q.take(), vec![Event::AdminLoginFailed { ip }]);
     }
 
     #[test]

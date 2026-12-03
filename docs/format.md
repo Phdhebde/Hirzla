@@ -845,6 +845,13 @@ structure. `sync-protocol.md` donne sa sémantique : validation, autorisations, 
   signature de l'**appareil** `ref.device`, telle que la donne son certificat (§ 3.6).
 - `op_id = SHA-384(CBOR(Operation complète))`.
 - Taille encodée maximale : 4 Mio.
+- Nombre d'éléments CBOR : au plus 2^19 (524 288). Chaque entier, chaîne, booléen, `null`,
+  tableau et map compte pour un, une entrée de map pour deux ; `sealed` compte pour un seul
+  élément, son contenu n'est pas compté ici. Le lecteur compte pendant le décodage et refuse
+  l'opération (`Limit`) dès que la limite est dépassée, sans construire sa valeur (ADR 0093,
+  point 6). La plus grande opération qu'un appareil écrit en compte 65 575 (`QuarantineReject`
+  de 65 536 identifiants) : aucun coffre existant n'est touché et `FORMAT_VERSION` ne change
+  pas.
 - `operations.body` stocke les octets reçus, jamais un réencodage.
 
 ### 7.2 Contenu scellé (`SealedPayload`)
