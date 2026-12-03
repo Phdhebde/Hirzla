@@ -8,6 +8,94 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [2.2.0] — 2026-12-03
+
+### Serveur `hirzlad` : limites de ressources (ADR 0093)
+
+Correctifs issus d'une revue de sécurité interne du serveur (`docs/evaluation/revue-interne.md`,
+R12 à R20). Aucun ne touche au chiffrement : ils bornent ce qu'un pair peut faire consommer
+au serveur. **Mettez à jour le serveur.**
+
+- **Morceaux de fichiers joints** : un casier garde au plus 4 Gio de morceaux, comptés à
+  part de son journal. Au-delà, l'envoi d'un fichier joint est refusé (code 8) ; les
+  écritures de secrets continuent. Ce compte n'existait pas.
+- **Avant l'authentification** : une trame qui annonce plus de 64 Kio coupe la connexion
+  avant que son corps soit lu (128 Kio sur le port d'administration). Une connexion non
+  authentifiée pouvait jusque-là faire retenir 16 Mio au serveur.
+- **Décodage borné** : une trame reçue d'un appareil se décode en 2^19 éléments CBOR au
+  plus, et une opération aussi. La limite par opération est une règle de format
+  (`format.md` § 7.1), appliquée par le serveur et par les appareils ; `FORMAT_VERSION` ne
+  change pas. Les plus grandes opérations légitimes comptent moins de 80 000 éléments.
+- **Un seul `hirzlad` par répertoire de données** : `serve` et `init` prennent un verrou
+  exclusif sur le fichier vide `hirzlad.lock`. Un second processus sur le même répertoire
+  est refusé au démarrage. Ne supprimez pas ce fichier pendant que le serveur tourne.
+- **Serveur scellé** : la file des événements d'administration vus avant le descellement
+  est bornée. Ce qui dépasse est compté, puis consigné au journal d'audit par le nouvel
+  événement `admin_events_dropped` (code 45, `docs/evenements.md` § 4.5).
+- **`hirzla-audit-verify`** : une version antérieure refuse un journal qui contient
+  l'événement 45. Mettez l'outil à jour en même temps que le serveur.
+- La version du protocole de synchronisation ne change pas.
+
+### Supprimer un coffre de l'appareil (ADR 0091, partie A)
+
+- L'application de poste, la ligne de commande (`hirzla coffres supprimer ALIAS`),
+  l'application Android et l'application iOS suppriment un coffre de l'appareil : fichier
+  du coffre, annexe du mode Serveur, clés matérielles de ses méthodes de déverrouillage.
+- Le noyau n'efface que si le coffre vient d'être rouvert, depuis moins de 60 secondes, par
+  le mot de passe maître ou une méthode inscrite. Un refus de cette preuve n'efface rien et
+  laisse la confirmation ouverte.
+- La suppression retire l'accès par l'application. Elle ne réécrit pas le fichier : elle ne
+  garantit pas l'effacement physique sur un SSD ou un système de fichiers journalisé.
+- **Coffre relié à un serveur** : l'appareil reste inscrit au serveur et dans les casiers.
+  Révoquez-le depuis un autre appareil pour que les casiers partagés changent de clé.
+- API locale : opération `VaultErase` (17), version 17 (`api-locale.md` § 26), profil
+  complet seulement.
+
+### Remplissage automatique (ADR 0092)
+
+- **Casiers partagés** : un secret d'un casier partagé lisible, enregistré pour l'hôte
+  exact, est maintenant proposé au remplissage. Seuls les casiers personnels l'étaient.
+  Les règles restent les mêmes : hôte exact, origine `https`, secret actif.
+- **Android** : la confirmation d'un remplissage propose, case cochée par défaut, d'ajouter
+  l'origine `https` du formulaire aux adresses du secret choisi. Le remplissage suivant de
+  cet hôte propose le secret directement. Aucun changement de format ni d'API.
+- **Android** : l'écran « Remplir » permet de changer de coffre, de l'ouvrir et de revenir à
+  la même demande.
+
+### Application iOS (en développement, hors livraison, ADR 0090)
+
+- Application native SwiftUI sur le noyau embarqué : création et ouverture d'un coffre,
+  Face ID, liste, révélation, copie, codes TOTP, modification.
+- Plusieurs coffres, enrôlement d'un appareil, mode Serveur et synchronisation, comme sur
+  Android. Les coffres d'un téléphone sont gérés par une bibliothèque commune aux deux
+  applications.
+- Méthode de déverrouillage par le trousseau iOS (type 9).
+- Elle ne fait pas partie des fichiers de cette version.
+
+### Applications mobiles : installation
+
+- `docs/installer-sur-un-telephone.md` décrit l'installation sur un iPhone ou un téléphone
+  Android, avec un script pour chacun (`apps/ios/scripts/install-iphone.sh`,
+  `apps/mobile/scripts/install-android.sh`). L'application Android reste hors livraison.
+
+### Dépendances
+
+- `pin-project-lite` 0.2.19. Les versions 0.2.14 à 0.2.18 ont été retirées de crates.io le
+  2 décembre 2026 : la macro acceptait des déclarations que `pin-project` refuse.
+
+### Limites connues
+
+- Les morceaux d'un fichier joint retiré d'un secret ne sont pas encore effacés du serveur ;
+  le quota de 4 Gio par casier borne leur croissance (ADR 0093, point 4, à trancher).
+- Le contenu scellé d'une opération est encore décodé sans limite d'éléments par les
+  appareils du casier : un membre qui peut y écrire peut leur faire consommer de la mémoire
+  (revue interne, R20).
+- `hirzlad` s'arrête aussitôt sur `SIGTERM`, sans événement d'arrêt au journal d'audit
+  (ADR 0093, point 5, à trancher). Les écritures déjà acquittées ne sont pas perdues.
+- Le départ d'un appareil du serveur à la suppression d'un coffre (ADR 0091, partie B) et
+  l'association d'un secret à une application Android (ADR 0092, § 3) ne sont pas codés.
+- Le numéro unique d'API locale par livraison (ADR 0088) n'est pas encore appliqué.
+
 ## [2.1.0] — 2026-12-01
 
 ### Appareil perdu ou volé
