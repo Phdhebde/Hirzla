@@ -38,6 +38,7 @@ pub mod folders;
 pub mod generator;
 pub mod locker_export;
 pub mod methods;
+pub mod org;
 pub mod origin;
 pub mod passkey;
 pub mod proto;

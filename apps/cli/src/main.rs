@@ -109,6 +109,22 @@ fn refusal_message(e: &ErrorReply) -> String {
         ErrorCode::Busy => "le noyau est occupé. Réessayez.".into(),
         ErrorCode::Corrupt => "le coffre est corrompu ou a été modifié.".into(),
         ErrorCode::Internal => "erreur interne du noyau.".into(),
+        ErrorCode::PolicyEnforced => {
+            "refusé par la politique de l'organisation (« hirzla organisation politique »).".into()
+        }
+        ErrorCode::AccountExpired => match e.detail {
+            Some(t) => format!(
+                "votre compte a atteint son échéance le {} : le coffre reste fermé. Demandez \
+                 une prolongation à un propriétaire du casier de politique de l'organisation.",
+                selfmode::date(t)
+            ),
+            None => "votre compte a atteint son échéance : le coffre reste fermé. Demandez une \
+                 prolongation à un propriétaire du casier de politique de l'organisation."
+                .into(),
+        },
+        ErrorCode::PolicyUnreadable => "la politique de l'organisation n'est pas lisible par \
+             cette version de Hirzla : le coffre reste fermé. Mettez Hirzla à jour."
+            .into(),
     }
 }
 

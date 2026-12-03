@@ -105,6 +105,7 @@ fn method_message(code: MethodCode, retry_after_s: Option<u64>) -> String {
             code,
             retry_after_s,
             versions: Vec::new(),
+            detail: retry_after_s,
         }),
         MethodCode::Unavailable => "cette méthode n'est pas disponible sur ce poste (matériel \
              absent, système trop ancien ou prise en charge non compilée)."

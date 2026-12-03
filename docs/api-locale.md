@@ -452,12 +452,15 @@ identifiant de secret, ni chemin).
 | `bad_message` | — |
 | `vault_created`, `unlocked`, `stopped` | — |
 | `unlock_failed` | `failures` |
-| `locked` | `reason` (`request`, `inactivity`, `shutdown`) |
+| `locked` | `reason` (`request`, `inactivity`, `shutdown` ; `policy` : échéance du compte passée ou politique illisible, § 27.4) |
 | `auto_type` | `what` (`username`, `password`, `username_and_password`, `other`), `target` (`terminal`, `application`) ; § 18.1 |
 | `agent_request` | `op` (nom de l'opération agent), `result` (`ok`, nom de l'erreur ou motif de refus d'une autorisation, § 13) |
 | `server_request` | `op` (nom de l'opération du mode Serveur), `result` (`ok` ou nom de l'erreur, § 15) |
 | `totp_request` | `op` (`totp_code`, `totp_set`, `totp_clear`, `totp_create`), `result` (`ok` ou nom de l'erreur, § 22) ; jamais un code |
 | `vault_refused` | `reason` (`absent`, `unreadable`, `id_mismatch`) : le fichier du coffre n'est pas celui que le noyau a été lancé pour servir (§ 25.3) ; `reason=exists` : un noyau provisoire a trouvé un fichier là où il devait créer un coffre (§ 25.9) ; jamais un identifiant ni un chemin |
+| `org_request` | `op` (nom de l'opération 200 à 205), `result` (`ok` ou nom de l'erreur, § 27) |
+| `org_policy_applied` | `keys` : ensemble des clés de `Rules` appliquées, en bits (bit `k` pour la clé `k`) ; écrit quand cet ensemble change, jamais une valeur (§ 27.4) |
+| `account_expired`, `policy_unreadable`, `policy_locker_pinned`, `policy_locker_confirmed` | — ; jamais d'identifiant de casier ni d'empreinte (§ 27.4) |
 
 Tests : un test parcourt tous les événements et vérifie la forme des valeurs ; les tests de bout
 en bout cherchent dans le journal réel le mot de passe maître, les secrets et les titres
@@ -2911,8 +2914,8 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   `EnrollMethod` d'une telle méthode répond `PolicyEnforced`. Le mot de passe (`kind = 1`) et
   le kit de recouvrement (`kind = 6`) restent permis.
 - Échéance : heure du serveur estimée (ADR 0086 § 3.2) ; la dernière heure du serveur est gardée dans l'annexe du mode Serveur (`format.md` § 15.2, clé 10).
-- Journal local du noyau (§ 25.7) : `org_policy_applied` (clés de `Rules` appliquées, sans
-  valeur locale), `account_expired`, `policy_unreadable`, `policy_locker_pinned`,
+- Journal local du noyau (§ 8) : `org_policy_applied` (clés de `Rules` appliquées, en bits,
+  sans valeur locale), `account_expired`, `policy_unreadable`, `policy_locker_pinned`,
   `policy_locker_confirmed` ; jamais d'identifiant de casier ni d'empreinte.
 
 ### 27.5 Par client

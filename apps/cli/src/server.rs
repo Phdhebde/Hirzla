@@ -840,6 +840,7 @@ fn action_line(
             "quorum de propriétaires porté à {}",
             detail.unwrap_or_default()
         ),
+        QuorumAction::OrgPolicy => "changement de la politique de l'organisation".to_owned(),
     }
 }
 

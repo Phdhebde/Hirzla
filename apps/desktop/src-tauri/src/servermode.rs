@@ -326,6 +326,8 @@ pub enum QuorumActionName {
     OwnerRoleChange,
     /// Quorum change.
     Policy,
+    /// Organisation policy change (ADR 0086; its screens come with HIR-39).
+    OrgPolicy,
 }
 
 impl From<QuorumAction> for QuorumActionName {
@@ -334,6 +336,7 @@ impl From<QuorumAction> for QuorumActionName {
             QuorumAction::OwnerRemoval => QuorumActionName::OwnerRemoval,
             QuorumAction::OwnerRoleChange => QuorumActionName::OwnerRoleChange,
             QuorumAction::Policy => QuorumActionName::Policy,
+            QuorumAction::OrgPolicy => QuorumActionName::OrgPolicy,
         }
     }
 }
@@ -452,7 +455,7 @@ fn detail_names(action: QuorumAction, detail: Option<u64>) -> (Option<RoleName>,
     match action {
         QuorumAction::OwnerRoleChange => (detail.and_then(Role::from_code).map(Into::into), None),
         QuorumAction::Policy => (None, detail),
-        QuorumAction::OwnerRemoval => (None, None),
+        QuorumAction::OwnerRemoval | QuorumAction::OrgPolicy => (None, None),
     }
 }
 
@@ -991,6 +994,13 @@ impl AppState {
                 role.map(|r| Role::from(r).code()),
             ),
             QuorumActionName::Policy => (QuorumAction::Policy, quorum),
+            // Prepared with its rules by `OrgPolicyPropose` (`docs/api-locale.md` § 27.2),
+            // which this application does not offer yet (HIR-39).
+            QuorumActionName::OrgPolicy => {
+                return Err(DesktopError::Invalid(
+                    "Une politique d'organisation se propose avec « hirzla organisation ».",
+                ))
+            }
         };
         match self.call_server(&ServerRequest::QuorumPrepare {
             locker,

@@ -519,6 +519,9 @@ pub enum QuorumAction {
     OwnerRoleChange = 2,
     /// 3: change the quorum.
     Policy = 3,
+    /// 5: change the organisation policy (`OrgPolicy`, ADR 0086 § 3). 4 is the local export
+    /// gate, never a quorum action.
+    OrgPolicy = 5,
 }
 
 impl QuorumAction {
@@ -529,6 +532,7 @@ impl QuorumAction {
             QuorumAction::OwnerRemoval,
             QuorumAction::OwnerRoleChange,
             QuorumAction::Policy,
+            QuorumAction::OrgPolicy,
         ]
         .into_iter()
         .find(|a| *a as u64 == n)
@@ -1810,7 +1814,57 @@ fn opt_uint(e: &mut Vec<(u64, Value)>, k: u64, v: Option<u64>) {
     }
 }
 
-fn quorum_value(q: &QuorumState) -> Value {
+/// Details of a refusal (`docs/api-locale.md` § 15.5), in a reply of `version`.
+pub(crate) fn code_details(c: ServerCode, version: u64) -> Option<Value> {
+    match c {
+        ServerCode::ServerRefused(code) => Some(Value::map(vec![(1, Value::Uint(code))])),
+        ServerCode::QuorumNotMet(counted, required) => Some(Value::map(vec![
+            (1, Value::Uint(counted)),
+            (2, Value::Uint(required)),
+        ])),
+        ServerCode::General(ErrorCode::UnsupportedVersion) => Some(Value::map(vec![(
+            2,
+            Value::Array(vec![Value::Uint(version)]),
+        )])),
+        _ => None,
+    }
+}
+
+/// The refusal of status `status` with its details (client side).
+///
+/// # Errors
+/// [`ErrorCode::Malformed`].
+pub(crate) fn code_from(status: u64, body: Option<&Value>) -> Result<ServerCode, ErrorCode> {
+    let bad = |_| ErrorCode::Malformed;
+    Ok(match status {
+        40 => ServerCode::NotJoined,
+        41 => ServerCode::AlreadyJoined,
+        42 => ServerCode::ServerUnverified,
+        43 => ServerCode::FingerprintMismatch,
+        44 => ServerCode::ServerUnreachable,
+        45 => {
+            let d = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1]).map_err(bad)?;
+            ServerCode::ServerRefused(d.req(1).and_then(uint).map_err(bad)?)
+        }
+        46 => ServerCode::Forbidden,
+        47 => ServerCode::UnknownMember,
+        48 => ServerCode::KeyLogRejected,
+        49 => ServerCode::AlreadyRevoked,
+        90 => ServerCode::ApprovalInvalid,
+        91 => {
+            let d = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1, 2]).map_err(bad)?;
+            ServerCode::QuorumNotMet(
+                d.req(1).and_then(uint).map_err(bad)?,
+                d.req(2).and_then(uint).map_err(bad)?,
+            )
+        }
+        92 => ServerCode::LockerFrozen,
+        93 => ServerCode::InvitationInvalid,
+        n => ServerCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
+    })
+}
+
+pub(crate) fn quorum_value(q: &QuorumState) -> Value {
     let mut e = vec![
         (1, Value::bytes(&q.request)),
         (2, Value::bytes(&q.locker)),
@@ -1894,7 +1948,7 @@ fn action_from(v: &Value) -> Result<QuorumAction, cbor::CborError> {
     QuorumAction::from_u64(uint(v)?).ok_or(cbor::CborError::Malformed)
 }
 
-fn quorum_from(v: &Value) -> Result<QuorumState, cbor::CborError> {
+pub(crate) fn quorum_from(v: &Value) -> Result<QuorumState, cbor::CborError> {
     let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])?;
     Ok(QuorumState {
         request: fixed::<16>(f.req(1)?)?,
@@ -2192,26 +2246,8 @@ impl ServerReply {
             }
             Err(c) => {
                 e.push((3, Value::Uint(c.status())));
-                match c {
-                    ServerCode::ServerRefused(code) => {
-                        e.push((4, Value::map(vec![(1, Value::Uint(*code))])));
-                    }
-                    ServerCode::QuorumNotMet(counted, required) => {
-                        e.push((
-                            4,
-                            Value::map(vec![
-                                (1, Value::Uint(*counted)),
-                                (2, Value::Uint(*required)),
-                            ]),
-                        ));
-                    }
-                    ServerCode::General(ErrorCode::UnsupportedVersion) => {
-                        e.push((
-                            4,
-                            Value::map(vec![(2, Value::Array(vec![Value::Uint(SERVER_VERSION)]))]),
-                        ));
-                    }
-                    _ => {}
+                if let Some(d) = code_details(*c, SERVER_VERSION) {
+                    e.push((4, d));
                 }
             }
         }
@@ -2238,33 +2274,7 @@ impl ServerReply {
             return Err(ErrorCode::Malformed);
         }
         if status != 0 {
-            let code = match status {
-                40 => ServerCode::NotJoined,
-                41 => ServerCode::AlreadyJoined,
-                42 => ServerCode::ServerUnverified,
-                43 => ServerCode::FingerprintMismatch,
-                44 => ServerCode::ServerUnreachable,
-                45 => {
-                    let d = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1]).map_err(bad)?;
-                    ServerCode::ServerRefused(d.req(1).and_then(uint).map_err(bad)?)
-                }
-                46 => ServerCode::Forbidden,
-                47 => ServerCode::UnknownMember,
-                48 => ServerCode::KeyLogRejected,
-                49 => ServerCode::AlreadyRevoked,
-                90 => ServerCode::ApprovalInvalid,
-                91 => {
-                    let d = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1, 2]).map_err(bad)?;
-                    ServerCode::QuorumNotMet(
-                        d.req(1).and_then(uint).map_err(bad)?,
-                        d.req(2).and_then(uint).map_err(bad)?,
-                    )
-                }
-                92 => ServerCode::LockerFrozen,
-                93 => ServerCode::InvitationInvalid,
-                n => ServerCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
-            };
-            return Ok((id, Err(code)));
+            return Ok((id, Err(code_from(status, body)?)));
         }
         let body = || body.ok_or(ErrorCode::Malformed);
         let text = |v: &Value, max| text_max(v, max).map(str::to_owned).map_err(bad);
