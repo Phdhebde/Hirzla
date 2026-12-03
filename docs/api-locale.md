@@ -496,7 +496,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 ## 10. Versions
 
 - Version actuelle : **18** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
-- La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 4. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
+- La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 5. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
 - La version 17 ajoute `VaultErase` (17) (§ 26, ADR 0091). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 17 que pour `VaultErase` ; un noyau plus ancien répond `UnsupportedVersion`, et le client dit que ce noyau ne sait pas supprimer un coffre.
 - La version 16 ajoute `VaultInfo` (16) (§ 25.4, ADR 0085). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 16 que pour `VaultInfo`.
 - La version 15 ajoute `ReadSets` (15) et les clés 4 à 7 d'`Update` (§ 24, ADR 0082). Elle ne change rien aux autres opérations. Un client n'envoie un `Update` en version 15 que s'il porte l'une de ces clés ; sinon, en version 1.
@@ -2871,7 +2871,7 @@ navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serv
 | Règles | map `Rules` de l'ADR 0086 § 3, mêmes clés, types et bornes |
 | Désignation | `{1: casier bstr(16), 2: empreinte tstr(20), 3: vérifiée bool}` ; empreinte : `format.md` § 5.5 |
 | Réglage imposé | `{1: clé de Rules uint, 2: valeur locale, 3: valeur appliquée}` : un réglage local ramené à la règle |
-| Action d'accord | valeur **4** ajoutée au type du § 15.2 : changement de la politique d'organisation (`OrgPolicy`) |
+| Action d'accord | valeur **5** ajoutée au type du § 15.2 : changement de la politique d'organisation (`OrgPolicy`, `sync-protocol.md` § 7.7) ; 4 reste le contrôle local d'export |
 
 ### 27.2 Opérations
 
@@ -2882,7 +2882,7 @@ navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serv
 | 202 | `PolicyLockerConfirm` | non | `{1: empreinte}` | — : passe `verified` à `true` si l'empreinte est égale (comparaison à temps constant), sinon `InvalidInput` |
 | 203 | `AccountKindSet` | oui | `{1: membre, 2: type de compte, 3?: échéance uint (ms)}` | — : publie l'`AccountPut`, puis le `Grant` de `Reader` si le membre n'a pas de rôle dans le casier de politique |
 | 204 | `AccountKindList` | non | — | `{1: [{1: membre, 2: type de compte, 3?: échéance uint, 4?: nom affiché, 5: lecteur bool}]}` : comptes connus du casier de politique ; 5 `false` si le `Grant` manque |
-| 205 | `OrgPolicyPropose` | oui | `{1: {type de compte: règles}}` | état d'une demande (§ 15.2) : prépare une `OrgPolicy` ; le quorum se réunit par `QuorumSend`, `QuorumInbox` et `QuorumRespond` (§ 15), action 4 |
+| 205 | `OrgPolicyPropose` | oui | `{1: {type de compte: règles}}` | état d'une demande (§ 15.2) : prépare une `OrgPolicy` ; le quorum se réunit par `QuorumSend`, `QuorumInbox` et `QuorumRespond` (§ 15), action 5 ; la demande porte les règles proposées (`sync-protocol.md` § 7.8, clé 9) |
 
 - 201, 203 et 205 exigent que le membre courant soit `Owner` du casier de politique (201 : qu'il
   n'y en ait pas encore d'épinglé) ; sinon `Unauthorized`.
@@ -2910,7 +2910,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
 - Une méthode inscrite hors de `unlock_methods` répond `MethodUnavailable` (§ 21) ;
   `EnrollMethod` d'une telle méthode répond `PolicyEnforced`. Le mot de passe (`kind = 1`) et
   le kit de recouvrement (`kind = 6`) restent permis.
-- Échéance : heure du serveur estimée (ADR 0086 § 3.2), gardée dans l'annexe du mode Serveur.
+- Échéance : heure du serveur estimée (ADR 0086 § 3.2) ; la dernière heure du serveur est gardée dans l'annexe du mode Serveur (`format.md` § 15.2, clé 10).
 - Journal local du noyau (§ 25.7) : `org_policy_applied` (clés de `Rules` appliquées, sans
   valeur locale), `account_expired`, `policy_unreadable`, `policy_locker_pinned`,
   `policy_locker_confirmed` ; jamais d'identifiant de casier ni d'empreinte.

@@ -1,17 +1,17 @@
-# Format du coffre `.hirzla` — spécification v5
+# Format du coffre `.hirzla` — spécification v4
 
 - Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
-- `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087),
-  5 pour un coffre qui a épinglé un casier de politique (§ 5.5, ADR 0086).
-  Les versions 1 à 4 restent lisibles (§ 5.3, ADR 0067, ADR 0076).
+- `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087).
+  Les versions 1 à 3 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
+  épinglé (ADR 0086) vit dans l'annexe du mode Serveur (§ 15, version 6), pas dans le coffre :
+  il ne change pas `FORMAT_VERSION`.
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
   opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076.
 
 La version 2 ajoute les connexions SSH et RDP : types de secret 7 et 8, champs 50 à 55, lien
 de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier : clé 3 de
 `LockerBody`, champ 4 de `SecretBody`, clés optionnelles de l'index (§ 7.5, § 8.2, § 10). La
-version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). La version 5
-ajoute le casier de politique épinglé, clé 5 de `ServerInfo` (§ 5.5, ADR 0086). Tout le
+version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). Tout le
 reste est celui de la version 1. Les étiquettes
 `hirzla/v1/…` (§ 2.5) nomment la génération du schéma cryptographique, qui ne change pas.
 
@@ -679,15 +679,14 @@ Dans cet ordre. Le premier échec arrête l'ouverture.
 Un fichier dont `format_version` est inconnu est refusé, même plus récent. Un `user_version`
 différent du `format_version` de l'en-tête est refusé (`Corrupt`).
 
-**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0086).** Un lecteur v5
-ouvre les fichiers v1 à v5, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
+**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087).** Un lecteur v4
+ouvre les fichiers v1 à v4, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
 reste dans sa version tant qu'aucun objet d'une version plus récente n'y est écrit :
 
 - objets v2 : secret de type 7 ou 8 (§ 8.1) ;
 - objets v3 : `LockerBody` qui porte des dossiers (§ 7.5), version de secret qui porte le
   champ `folder` (§ 8.2) ;
-- objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2) ;
-- objet v5 : `ServerInfo` qui porte la clé 5 `policy_locker` (§ 5.5).
+- objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2).
 
 Le rédacteur monte le fichier **dans la transaction** qui écrit le premier de ces objets, à la
 version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3) : il
@@ -749,7 +748,7 @@ Leur intégrité est vérifiée dès le déverrouillage (étape 7 du § 5.3).
 | 2 | `server_id` | `ID16` | |
 | 3 | `server_key` | `SigPublicKey` | Clé de signature du serveur, épinglée au premier contact |
 | 4 | `server_key_verified` | `bool` | `true` après comparaison hors bande de l'empreinte (§ 5.9) |
-| 5 | `policy_locker` | `PolicyLockerPin?` | Casier de politique épinglé (ADR 0086 § 2.1). Objet v5 |
+| 5 | `policy_locker` | `PolicyLockerPin?` | Casier de politique épinglé (ADR 0086 § 2.1). Seulement dans le `ServerInfo` de l'annexe du mode Serveur (§ 15.2, version 6) |
 
 `PolicyLockerPin` :
 
@@ -764,8 +763,11 @@ Empreinte du casier de politique : les 20 premiers caractères de
 sans bourrage), comme l'empreinte d'un membre (§ 3.1).
 
 - La clé 5 s'écrit au premier contact qui désigne un casier (`sync-protocol.md` § 11.5,
-  § 11.10), dans la transaction qui monte le fichier en v5. Elle ne change plus ensuite, sauf
-  `verified`, qui passe de `false` à `true` et jamais en sens inverse.
+  § 11.10), dans l'écriture de l'annexe qui la passe en version 6 (§ 15.2). Elle ne change plus
+  ensuite, sauf `verified`, qui passe de `false` à `true` et jamais en sens inverse.
+- Tant que le `ServerInfo` du mode Serveur est gardé dans l'annexe (ADR 0032), la clé 5 n'y
+  figure que là ; le `ServerInfo` de `identity.box` ne la porte pas, et le coffre ne change
+  pas de version (décision du mainteneur, 2026-12-03).
 - Absente en mode Self.
 
 ### 5.6 Réglages
@@ -1464,13 +1466,14 @@ Décisions prises seul pendant la rédaction. Chacune est à confirmer ou à cor
     rebond limité à une connexion SSH ; alphabet de `host` sans zone IPv6. La préférence
     « ouvrir avec » et l'usage de la clé par un agent SSH ne sont pas dans le format.
 
-## 15. Fichier annexe du mode Serveur (v5)
+## 15. Fichier annexe du mode Serveur (v6)
 
 Version 2 : ADR 0040 (registre de transparence local, passé élagué, souches, compaction
 stable). Version 3 : ADR 0044 (demandes d'accord en cours) et ADR 0045 (surveillance datée :
 révocations retenues, inscriptions, opérations retenues). Version 4 : ADR 0069 (noms
 affichés, empreintes comparées). Version 5 : ADR 0070 (boîte de réception et file d'envoi
-du courrier des accords).
+du courrier des accords). Version 6 : ADR 0086 (casier de politique épinglé, clé 5 de
+`ServerInfo` ; dernière heure du serveur ; règles d'une demande `OrgPolicy` en cours).
 
 Décision : ADR 0032 (accepté). En attendant que le coffre range lui-même les opérations des
 casiers partagés (tables `operations`, `sync_state`, `contacts`, `identity.mode = 1`), le noyau
@@ -1494,8 +1497,8 @@ sous Unix ; chemin sans lien symbolique, comme le coffre (§ 5.3, étape 1).
 
 | Clé | Nom | Type | Contraintes |
 | --- | --- | --- | --- |
-| 1 | `v` | `uint` | `5` écrit ; `1` à `4` encore lus |
-| 2 | `server` | `ServerInfo` | § 5.5 : adresse, `server_id`, clé épinglée, vérifiée |
+| 1 | `v` | `uint` | `6` écrit ; `1` à `5` encore lus |
+| 2 | `server` | `ServerInfo` | § 5.5 : adresse, `server_id`, clé épinglée, vérifiée ; v6 : clé 5 `policy_locker` (ADR 0086) |
 | 3 | `tls_roots` | `bstr` | ≤ 64 Kio, certificats PEM de l'AC qui signe le certificat TLS du serveur |
 | 4 | `lockers` | `array<LockerState>` | ≤ 256, triés par `locker_id`, sans doublon |
 | 5 | `keylog` | `KeyLogState` | Requis à partir de la v2, absent en v1 |
@@ -1503,10 +1506,13 @@ sous Unix ; chemin sans lien symbolique, comme le coffre (§ 5.3, étape 1).
 | 7 | `watch` | `Watch` | v3 : surveillance datée (ADR 0045) |
 | 8 | `profiles` | `Profiles` | v4 : noms affichés et empreintes comparées (ADR 0069) |
 | 9 | `courier` | `Courier` | v5 : demandes reçues et paquets à envoyer (ADR 0070) |
+| 10 | `server_time` | `{1: server_time_ms uint}?` | v6 : dernière `server_time_ms` reçue dans `AuthOk` (ADR 0086 § 3.2) ; absente avant le premier `AuthOk` |
 
 Une annexe v1 ou v2 n'a pas les clés 6 et 7 : aucune demande, surveillance vide. Une annexe
 v1 à v3 n'a pas la clé 8 : aucun nom, aucune empreinte comparée. Une annexe v1 à v4 n'a pas
-la clé 9 : boîte de réception et file d'envoi vides.
+la clé 9 : boîte de réception et file d'envoi vides. Une annexe v1 à v5 n'a ni la clé 5 de
+`ServerInfo` ni la clé 10 : aucun casier de politique épinglé, aucune heure du serveur connue.
+Une clé 5 de `ServerInfo` ou une clé 10 dans une annexe v1 à v5 est refusée (`Corrupt`).
 
 `Courier` :
 
@@ -1532,7 +1538,7 @@ dans le registre local. Une empreinte de `verified` ne vaut que pour la clé qu'
 | --- | --- | --- | --- |
 | 1 | `locker_id` | `ID16` | Un casier de `lockers` |
 | 2 | `request_id` | `ID16` | |
-| 3 | `action` | `uint` | 1, 2 ou 3 (`sync-protocol.md` § 7.7) |
+| 3 | `action` | `uint` | 1, 2, 3 ou 5 (`sync-protocol.md` § 7.7) ; 5 en v6 seulement |
 | 4 | `target` | `ID16?` | Présent si et seulement si `action` vaut 1 ou 2 |
 | 5 | `detail` | `uint?` | Présent si et seulement si `action` vaut 2 ou 3 |
 | 6 | `approvals` | `array<Approval>` | Accords vérifiés à leur ajout, au plus 15, triés par membre, un par membre |
@@ -1540,6 +1546,7 @@ dans le registre local. Une empreinte de `verified` ne vaut que pour la clé qu'
 | 8 | `sent_ms` | `uint?` | v5 : heure murale du dernier `QuorumSend` (ADR 0070) |
 | 9 | `recipients` | `array<[member, device]>` | v5 : appareils servis par le courrier (leurres de la cible compris), au plus 256, triés, sans doublon ; absent : aucun |
 | 10 | `declined` | `array<ID16>` | v5 : propriétaires qui ont refusé par le courrier, au plus 15, triés, sans doublon ; absent : aucun |
+| 11 | `rules` | `map<uint, Rules>` | v6 : règles proposées d'une `OrgPolicy` (ADR 0086 § 3), présentes si et seulement si `action` vaut 5 ; même décodage que la clé 4 de `OrgPolicy` (`sync-protocol.md` § 7.3) |
 
 `Watch` :
 

@@ -6,7 +6,8 @@
   avec l'ADR 0084.
 - Date : 2026-11-24 ; révisé le 2026-12-03
 - Amende : `roles.md` (casier d'organisation, types de compte) ; `sync-protocol.md` § 7.2,
-  § 7.3, § 11.5, § 11.10 ; `format.md` § 5.5 (version 5) ; `api-locale.md` § 27 (version 18) ;
+  § 7.3, § 7.7, § 7.8, § 11.5, § 11.10 ; `format.md` § 5.5, § 15 (annexe version 6) ;
+  `api-locale.md` § 27 (version 18) ;
   ADR 0085 § 6 (copie entre coffres)
 
 ## Contexte
@@ -117,8 +118,9 @@ doivent pas pouvoir être fabriqués par le serveur.
    (`sync-protocol.md` § 11.10). Un appareil déjà enrôlé le demande après `AuthOk`
    (`GetPolicyLocker`, message 71, § 11.5). Un serveur antérieur répond « message mal formé »
    (erreur 1) : le poste en conclut qu'il n'y a pas de casier de politique.
-4. **Épinglage** : à la première désignation reçue, le poste l'épingle dans l'identité du
-   coffre (`format.md` § 5.5, `ServerInfo` clé 5) et **l'applique aussitôt**. Une désignation
+4. **Épinglage** : à la première désignation reçue, le poste l'épingle dans le `ServerInfo` de
+   l'annexe du mode Serveur (`format.md` § 5.5, clé 5, et § 15.2, annexe version 6) et
+   **l'applique aussitôt**. Une désignation
    différente reçue ensuite est refusée et signalée ; l'épinglage ne change jamais.
 5. **Confirmation hors bande** : le poste affiche l'empreinte, marquée « non vérifiée »,
    jusqu'à ce que l'utilisateur la compare à celle que lui donne un propriétaire ou
@@ -134,7 +136,10 @@ signale tant qu'elle n'est pas faite.
 ### 3. Politique d'organisation (`OrgPolicy`)
 
 Opération de contrôle **`OrgPolicy`** (36), émise par un `Owner` du casier de politique **avec
-le quorum en vigueur** de ce casier, comme `Policy` (accords joints, § 7.7) :
+le quorum en vigueur** de ce casier, comme `Policy` (accords joints, § 7.7). Les accords sont
+ceux de l'action 5 `org_policy` : chacun signe l'empreinte des règles (`rules_hash`,
+`sync-protocol.md` § 7.7), et la demande en texte porte les règles pour que l'approbateur les
+affiche (§ 7.8) :
 
 `{1: kind = 36, 2: request_id, 3: approvals, 4: rules (map<account_kind, Rules>)}`
 
@@ -148,7 +153,7 @@ Un type absent de `rules` suit les règles en l'absence de politique.
 | 1 | `auto_lock_max_s` | `uint` (30 à 86 400) | Délai de verrouillage maximal | A |
 | 2 | `lock_on_sleep` | `bool` | `true` : verrouillage à la veille imposé | A |
 | 3 | `lock_on_session_lock` | `bool` | `true` : verrouillage avec la session imposé | A |
-| 4 | `unlock_methods` | `array<uint>` | Méthodes de déverrouillage permises (`format.md` § 4.2) | A |
+| 4 | `unlock_methods` | `array<uint>` (1 à 16, triés, sans doublon) | Méthodes de déverrouillage permises (`format.md` § 4.2) ; un code inconnu est ignoré | A |
 | 5 | `clipboard_clear_max_s` | `uint` (5 à 600) | Délai maximal avant effacement du presse-papiers | A |
 | 6 | `approval` | `uint` | 0 non exigé, 1 exigé pour tous les casiers partagés (ADR 0084) | B |
 | 7 | `approver_distinct` | `bool` | `true` : l'accord vient d'un **autre** appareil que le demandeur | B |
@@ -195,7 +200,8 @@ locaux existent.
   sans nouveau contact, l'horloge monotone repart de zéro : l'estimation est alors le maximum
   entre la dernière heure du serveur connue et l'horloge locale. Reculer l'horloge locale ne
   fait donc jamais revenir avant la dernière heure du serveur connue.
-- La dernière heure du serveur est gardée dans l'annexe du mode Serveur (ADR 0040).
+- La dernière heure du serveur est gardée dans l'annexe du mode Serveur (ADR 0040 ;
+  `format.md` § 15.2, clé 10).
 - **Limite** : un poste qui ne se reconnecte jamais et dont l'horloge locale est reculée ne
   verrouille pas à la date exacte. Seuls le refus de session par le serveur et le `Revoke`
   tiennent dans ce cas.
@@ -241,8 +247,10 @@ casier épinglé le dit.
   elles ne vivent que dans le casier de politique, qu'il ne connaît pas, et aucune autre
   opération n'en dépend pour sa validité. Un poste antérieur refuse un lien version 2 ;
   `hirzlad invitation --v1` produit encore un lien version 1, sans casier de politique.
-- **Format** : `ServerInfo` gagne la clé 5 `policy_locker` ; objet de la version 5
-  (`format.md` § 5.3, § 5.5). Le coffre monte en version 5 dans la transaction qui épingle.
+- **Format** : `ServerInfo` gagne la clé 5 `policy_locker`, écrite seulement dans l'annexe du
+  mode Serveur, qui passe en version 6 (`format.md` § 5.5, § 15.2) avec la dernière heure du
+  serveur (clé 10) et les règles d'une demande `OrgPolicy` en cours (`PendingRequest` clé 11).
+  Le coffre lui-même ne change pas de version.
 - **`hirzlad`** : répertoire de données version 6 (enregistrement du casier de politique) ;
   refus des sessions d'un compte échu, journalisé `authentication_failed` raison 4 `expired` ;
   commande `admin casier-de-politique`.
@@ -311,6 +319,20 @@ casier épinglé le dit.
    l'interface (§ 1).
 7. **Désignation du casier de politique** : transportée par le serveur, épinglée au premier
    contact et **confirmée hors bande par l'utilisateur** (§ 2.1).
+
+Précisions du mainteneur à l'implémentation du lot A (2026-12-03) :
+
+8. **Accords d'une `OrgPolicy`** : action d'accord 5 `org_policy` (4 est le contrôle local
+   d'export) ; `ApprovalRequest` clé 9 `rules_hash` = `SHA-384(CBOR(rules))`, `ApprovalOffer`
+   clé 9 `rules`. Une `OrgPolicy` dont les règles ne redonnent pas `rules_hash` est rejetée.
+9. **Épinglage dans l'annexe** : la clé 5 de `ServerInfo` vit dans l'annexe du mode Serveur
+   (version 6), là où le noyau garde `ServerInfo` ; pas de coffre version 5.
+10. **Annexe version 6** : clé 10 `server_time` ; `PendingRequest` clé 11 `rules`.
+11. **Type de compte inconnu** : un `account_kind` inconnu laisse `AccountPut` valide (avec ou
+    sans `not_after_ms`) ; le poste dont le compte a un type inconnu refuse d'ouvrir
+    (`PolicyUnreadable`).
+12. **`unlock_methods`** : 1 à 16 éléments, triés, sans doublon ; un code inconnu est valide et
+    ignoré à l'application.
 
 ## Points ouverts
 

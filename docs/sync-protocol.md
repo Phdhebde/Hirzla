@@ -269,18 +269,24 @@ cette règle, le serveur pourrait injecter une seconde racine avec son propre cr
   **casier de politique** épinglé (`format.md` § 5.5, `ServerInfo` clé 5) ont un effet ; le
   poste signale celles qu'il trouve dans un autre casier et le noyau refuse d'en émettre.
 - `AccountPut` : `account_kind` vaut 1 (interne), 2 (prestataire) ou 3 (machine) ;
-  `not_after_ms` est absent pour un compte interne. Émetteur : un `Owner`. Le membre visé n'a
+  `not_after_ms` est absent pour un compte interne (présent : mal formé). Un `account_kind`
+  inconnu (0, ou plus grand que 3) laisse l'opération **valide**, `not_after_ms` compris, par
+  la même exception que `OrgPolicy` ci-dessous ; le poste dont le compte a un type inconnu
+  refuse d'ouvrir le coffre (ADR 0086 § 3). Émetteur : un `Owner`. Le membre visé n'a
   pas à tenir de rôle dans le casier. Effet : registre ; pour un membre, l'`AccountPut`
   acceptée la plus grande dans l'ordre total l'emporte.
 - `OrgPolicy` : mêmes règles de quorum et d'accords joints que `Policy` (§ 9.2, § 7.7),
   `approvals` obligatoire et éventuellement vide. `rules` a pour clés des `account_kind`,
   triées, sans doublon ; chaque valeur est une map `Rules` (ADR 0086 § 3) dont les clés 1 à
-  10 sont décodées strictement : type et bornes du tableau de l'ADR. Un `account_kind` hors
+  10 sont décodées strictement : type et bornes du tableau de l'ADR ; `unlock_methods` (clé 4)
+  compte 1 à 16 éléments, triés, sans doublon, et un code de méthode inconnu y est valide
+  (ignoré à l'application, la liste ne fait que permettre). Un `account_kind` hors
   de 1 à 3, ou une clé de `Rules` hors de 1 à 10, laisse l'opération **valide** pour le calcul
   d'autorisation, par exception au décodage strict (le statut
   doit rester le même sur tous les postes) ; c'est le noyau qui, à l'application, refuse
   d'ouvrir le coffre (ADR 0086 § 3). L'`OrgPolicy` acceptée la plus grande dans l'ordre total
-  remplace la précédente.
+  remplace la précédente. Ses accords sont ceux de l'action 5 (§ 7.7) : chacun porte
+  `rules_hash`, l'empreinte de sa clé 4.
 - Un poste antérieur à ces types les rejette à l'étape 8 : aucune autre opération n'en
   dépend pour sa validité.
 
@@ -370,18 +376,21 @@ client modifié de la cible apprend seulement qu'une demande la concerne peut-ê
 | --- | --- | --- | --- |
 | 1 | `locker_id` | `ID16` | |
 | 2 | `request_id` | `ID16` | Aléa tiré par l'initiateur, égal au champ de l'opération |
-| 3 | `action` | `uint` | 1 retrait d'un `Owner`, 2 changement de rôle d'un `Owner`, 3 politique |
+| 3 | `action` | `uint` | 1 retrait d'un `Owner`, 2 changement de rôle d'un `Owner`, 3 politique, 5 politique d'organisation (`OrgPolicy`, ADR 0086) ; 4 est le contrôle local d'export (`roles.md`), jamais joint à une opération |
 | 4 | `target` | `ID16?` | Membre visé (actions 1 et 2) |
-| 5 | `detail` | `uint?` | Nouveau rôle (action 2) ou nouveau quorum (action 3) |
+| 5 | `detail` | `uint?` | Nouveau rôle (action 2) ou nouveau quorum (action 3) ; absent pour l'action 5 |
 | 6 | `issuer` | `ID16` | Membre qui publiera l'opération |
 | 7 | `approver_member` | `ID16` | Égal à `Approval.member` |
 | 8 | `approver_device` | `ID16` | Égal à `Approval.device` |
+| 9 | `rules_hash` | `bstr(48)?` | `SHA-384(CBOR(rules))`, `rules` étant la clé 4 de l'`OrgPolicy` ; présent si et seulement si `action` vaut 5 |
 
 Règles :
 
 - L'appareil signataire a un certificat valide dans `S(past(op))`, non révoqué.
 - Un membre ne compte qu'une fois. L'initiateur compte pour un, sans accord joint.
 - Un `request_id` ne sert qu'une fois par casier. Une seconde opération qui le reprend est rejetée.
+- Action 5 : un accord ne vaut que pour les règles dont il porte l'empreinte. Une `OrgPolicy`
+  dont les règles ne redonnent pas `rules_hash` a des accords invalides : elle est rejetée.
 - La demande circule par tout canal : courrier scellé du serveur (§ 11.12), réseau local,
   fichier, copier-coller. Elle ne contient aucun secret. L'appareil de l'approbateur affiche
   ce qu'il signe.
@@ -399,11 +408,12 @@ le courrier du § 11.12 (ADR 0070), jamais en clair.
 | 1 | `v` | `uint` | `1` |
 | 2 | `locker_id` | `ID16` | |
 | 3 | `request_id` | `ID16` | Aléa de l'initiateur |
-| 4 | `action` | `uint` | 1, 2 ou 3 (`ApprovalRequest.action`) |
+| 4 | `action` | `uint` | 1, 2, 3 ou 5 (`ApprovalRequest.action`) |
 | 5 | `target` | `ID16?` | Présent si et seulement si `action` vaut 1 ou 2 |
 | 6 | `detail` | `uint?` | Présent si et seulement si `action` vaut 2 (rôle, 2 à 6) ou 3 (quorum, 2 à 16) |
 | 7 | `issuer` | `ID16` | Membre initiateur |
 | 8 | `issuer_device` | `ID16` | Appareil initiateur |
+| 9 | `rules` | `map<uint, Rules>?` | Présent si et seulement si `action` vaut 5 : les règles proposées, décodées comme la clé 4 de `OrgPolicy` (§ 7.3) ; l'approbateur les affiche et signe leur empreinte (`rules_hash`, § 7.7) |
 
 Ni nom de casier ni secret : l'approbateur lit le nom dans sa propre réplique.
 
@@ -426,8 +436,8 @@ Règles du poste :
   il le vérifie aussitôt (signature par le certificat actif de l'approbateur dans son état,
   approbateur `Owner`, ni cible ni initiateur, membre pas encore compté). Un accord refusé
   n'est pas gardé.
-- Quand les accords suffisent (§ 9.2), l'initiateur publie l'opération (`Revoke`, `Grant` ou
-  `Policy`) avec `request_id` et `approvals` ; la demande est alors retirée et son
+- Quand les accords suffisent (§ 9.2), l'initiateur publie l'opération (`Revoke`, `Grant`,
+  `Policy` ou `OrgPolicy`) avec `request_id` et `approvals` ; la demande est alors retirée et son
   `request_id` ne resservira pas.
 
 ## 8. Fusion
