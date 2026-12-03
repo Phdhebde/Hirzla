@@ -595,6 +595,74 @@ pub struct MemberPrivate {
 /// Longest server address, in bytes (§ 5.5).
 pub const MAX_SERVER_URL: usize = 2048;
 
+/// Label of the policy locker fingerprint (§ 2.5, § 5.5, ADR 0086).
+pub const POLICY_LOCKER_LABEL: &str = "hirzla/v1/policy-locker";
+
+/// Length of a policy locker fingerprint, in characters (§ 5.5, as § 3.1).
+pub const POLICY_LOCKER_FINGERPRINT_LEN: usize = 20;
+
+/// The pinned policy locker (§ 5.5, `ServerInfo` key 5, ADR 0086 § 2.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PolicyLockerPin {
+    /// Policy locker.
+    pub locker: Id16,
+    /// `op_id` of its `LockerCreate`.
+    pub create_op: OpId,
+    /// `true` after the out-of-band comparison of the fingerprint.
+    pub verified: bool,
+}
+
+impl PolicyLockerPin {
+    /// Canonical value.
+    #[must_use]
+    pub fn to_value(&self) -> Value {
+        Value::map(vec![
+            (1, Value::bytes(&self.locker)),
+            (2, Value::bytes(&self.create_op)),
+            (3, Value::Bool(self.verified)),
+        ])
+    }
+
+    /// Strict decoding.
+    ///
+    /// # Errors
+    /// [`CborError`].
+    pub fn from_value(v: &Value) -> Result<Self, CborError> {
+        let f = Fields::new(v, &[1, 2, 3])?;
+        Ok(PolicyLockerPin {
+            locker: id(f.req(1)?)?,
+            create_op: fixed::<48>(f.req(2)?)?,
+            verified: boolean(f.req(3)?)?,
+        })
+    }
+
+    /// Fingerprint of the policy locker (§ 5.5).
+    ///
+    /// # Errors
+    /// [`CborError`] if the object cannot be encoded.
+    pub fn fingerprint(&self) -> Result<String, CborError> {
+        policy_locker_fingerprint(&self.locker, &self.create_op)
+    }
+}
+
+/// Fingerprint of a policy locker (§ 5.5): the first 20 characters of
+/// `base32(SHA-384(CBOR({1: "hirzla/v1/policy-locker", 2: locker, 3: create_op})))`,
+/// RFC 4648 without padding, upper case.
+///
+/// # Errors
+/// [`CborError`] if the object cannot be encoded.
+pub fn policy_locker_fingerprint(locker: &Id16, create_op: &OpId) -> Result<String, CborError> {
+    let object = cbor::encode(&Value::map(vec![
+        (1, Value::text(POLICY_LOCKER_LABEL)),
+        (2, Value::bytes(locker)),
+        (3, Value::bytes(create_op)),
+    ]))?;
+    let hash = hirzla_crypto::util::sha384(&object);
+    let mut text = data_encoding::BASE32_NOPAD.encode(&hash);
+    text.truncate(POLICY_LOCKER_FINGERPRINT_LEN);
+    Ok(text)
+}
+
 /// Server of a vault in server mode.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ServerInfo {
@@ -606,31 +674,52 @@ pub struct ServerInfo {
     pub server_key: Vec<u8>,
     /// Fingerprint checked out of band.
     pub server_key_verified: bool,
+    /// Pinned policy locker (key 5): only in the server-mode annex, version 6 (§ 5.5, § 15.2).
+    pub policy_locker: Option<PolicyLockerPin>,
 }
 
 impl ServerInfo {
     /// Canonical value (§ 5.5).
     #[must_use]
     pub fn to_value(&self) -> Value {
-        Value::map(vec![
+        let mut e = vec![
             (1, Value::text(&self.url)),
             (2, Value::bytes(&self.server_id)),
             (3, Value::bytes(&self.server_key)),
             (4, Value::Bool(self.server_key_verified)),
-        ])
+        ];
+        if let Some(p) = &self.policy_locker {
+            e.push((5, p.to_value()));
+        }
+        Value::map(e)
     }
 
-    /// Strict decoding (§ 5.5).
+    /// Strict decoding (§ 5.5), without key 5: the form of `identity.box` and of an annex
+    /// before version 6.
     ///
     /// # Errors
     /// [`CborError`].
     pub fn from_value(v: &Value) -> Result<Self, CborError> {
-        let s = Fields::new(v, &[1, 2, 3, 4])?;
+        Self::decode_with(v, false)
+    }
+
+    /// Strict decoding (§ 5.5), key 5 allowed: the form of an annex version 6 (§ 15.2).
+    ///
+    /// # Errors
+    /// [`CborError`].
+    pub fn from_value_with_pin(v: &Value) -> Result<Self, CborError> {
+        Self::decode_with(v, true)
+    }
+
+    fn decode_with(v: &Value, pin: bool) -> Result<Self, CborError> {
+        let allowed: &[u64] = if pin { &[1, 2, 3, 4, 5] } else { &[1, 2, 3, 4] };
+        let s = Fields::new(v, allowed)?;
         Ok(ServerInfo {
             url: text_max(s.req(1)?, MAX_SERVER_URL)?.to_owned(),
             server_id: id(s.req(2)?)?,
             server_key: bytes_exact(s.req(3)?, lens::SIG_PUBLIC)?,
             server_key_verified: boolean(s.req(4)?)?,
+            policy_locker: s.opt(5).map(PolicyLockerPin::from_value).transpose()?,
         })
     }
 }
@@ -699,6 +788,10 @@ impl Identity {
             ));
         }
         if let Some(s) = &self.server {
+            // Key 5 lives only in the server-mode annex (§ 5.5).
+            if s.policy_locker.is_some() {
+                return Err(CborError::Malformed);
+            }
             entries.push((8, s.to_value()));
         }
         cbor::encode(&Value::map(entries))

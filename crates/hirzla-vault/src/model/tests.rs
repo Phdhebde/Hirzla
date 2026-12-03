@@ -156,3 +156,112 @@ fn payload_dependencies_must_be_sorted() {
     .unwrap();
     assert!(SealedPayload::decode(&unsorted).is_err());
 }
+
+fn server_info(pin: Option<PolicyLockerPin>) -> ServerInfo {
+    ServerInfo {
+        url: "hirzla://serveur.example:7443".to_owned(),
+        server_id: [1; 16],
+        server_key: vec![2; lens::SIG_PUBLIC],
+        server_key_verified: true,
+        policy_locker: pin,
+    }
+}
+
+#[test]
+fn policy_locker_pin_lives_only_in_the_annex_form() {
+    let pin = PolicyLockerPin {
+        locker: [3; 16],
+        create_op: [4; 48],
+        verified: false,
+    };
+    let with = server_info(Some(pin.clone()));
+    let v = with.to_value();
+    assert_eq!(ServerInfo::from_value_with_pin(&v).unwrap(), with);
+    // The identity form (and an annex before version 6) refuses key 5.
+    assert!(ServerInfo::from_value(&v).is_err());
+    let without = server_info(None);
+    assert_eq!(
+        ServerInfo::from_value(&without.to_value()).unwrap(),
+        without
+    );
+    assert_eq!(
+        ServerInfo::from_value_with_pin(&without.to_value()).unwrap(),
+        without
+    );
+    // Unknown key, wrong lengths, wrong types in the pin.
+    for bad in [
+        Value::map(vec![
+            (1, Value::bytes(&[3; 16])),
+            (2, Value::bytes(&[4; 48])),
+            (3, Value::Bool(true)),
+            (4, Value::Uint(0)),
+        ]),
+        Value::map(vec![
+            (1, Value::bytes(&[3; 15])),
+            (2, Value::bytes(&[4; 48])),
+            (3, Value::Bool(true)),
+        ]),
+        Value::map(vec![
+            (1, Value::bytes(&[3; 16])),
+            (2, Value::bytes(&[4; 47])),
+            (3, Value::Bool(true)),
+        ]),
+        Value::map(vec![
+            (1, Value::bytes(&[3; 16])),
+            (2, Value::bytes(&[4; 48])),
+        ]),
+        Value::map(vec![
+            (1, Value::bytes(&[3; 16])),
+            (2, Value::bytes(&[4; 48])),
+            (3, Value::Uint(1)),
+        ]),
+    ] {
+        assert!(PolicyLockerPin::from_value(&bad).is_err());
+    }
+}
+
+#[test]
+fn policy_locker_fingerprint_is_twenty_base32_characters_bound_to_both_ids() {
+    let a = policy_locker_fingerprint(&[1; 16], &[2; 48]).unwrap();
+    assert_eq!(a.len(), POLICY_LOCKER_FINGERPRINT_LEN);
+    assert!(a
+        .bytes()
+        .all(|b| b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".contains(&b)));
+    assert_ne!(a, policy_locker_fingerprint(&[1; 16], &[3; 48]).unwrap());
+    assert_ne!(a, policy_locker_fingerprint(&[9; 16], &[2; 48]).unwrap());
+    let pin = PolicyLockerPin {
+        locker: [1; 16],
+        create_op: [2; 48],
+        verified: true,
+    };
+    assert_eq!(pin.fingerprint().unwrap(), a);
+}
+
+proptest::proptest! {
+    /// Any decodable pin re-encodes to the same value; decoding never panics.
+    #[test]
+    fn policy_locker_pin_decoding(
+        locker in proptest::collection::vec(proptest::prelude::any::<u8>(), 14..18),
+        op in proptest::collection::vec(proptest::prelude::any::<u8>(), 46..50),
+        verified in proptest::prelude::any::<bool>(),
+        extra in proptest::option::of(4u64..8),
+    ) {
+        let mut e = vec![
+            (1, Value::Bytes(locker.clone())),
+            (2, Value::Bytes(op.clone())),
+            (3, Value::Bool(verified)),
+        ];
+        if let Some(k) = extra {
+            e.push((k, Value::Uint(0)));
+        }
+        let v = Value::map(e);
+        let r = PolicyLockerPin::from_value(&v);
+        proptest::prop_assert_eq!(
+            r.is_ok(),
+            locker.len() == 16 && op.len() == 48 && extra.is_none()
+        );
+        if let Ok(pin) = r {
+            proptest::prop_assert_eq!(cbor::encode(&pin.to_value()).unwrap(), cbor::encode(&v).unwrap());
+        }
+    }
+}
