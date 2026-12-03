@@ -334,6 +334,19 @@ Précisions du mainteneur à l'implémentation du lot A (2026-12-03) :
 12. **`unlock_methods`** : 1 à 16 éléments, triés, sans doublon ; un code inconnu est valide et
     ignoré à l'application.
 
+Précisions du mainteneur (2026-12-04) :
+
+13. **Signalement** : « signalé » se lit dans la clé 8 `alertes` de `OrgPolicyRead`
+    (`api-locale.md` § 27.1, codes 1 à 4) et dans l'événement de journal `org_alert` ; la
+    proposition de `Revoke` d'un compte échu s'appuie sur le drapeau `expiré` de
+    `AccountKindList`.
+14. **Codes d'erreur** : 201, 203 et 205 répondent aussi les codes du mode Serveur.
+15. **Échéance prolongée** : à l'ouverture d'un coffre dont l'échéance est passée, le noyau,
+    une fois le facteur vérifié, synchronise le seul casier de politique puis réévalue ; sinon
+    une prolongation ne parviendrait jamais au poste (§ 1, « Échéance »).
+16. **Fichier de `hirzla organisation proposer`** : texte, une section par type, lignes
+    `clé = valeur`, parseur strict (`api-locale.md` § 27.5). Aucune dépendance.
+
 ## Points ouverts
 
 1. Épingler aussi le casier d'organisation (groupes), pour que `roles.md` dise vrai : hors de
