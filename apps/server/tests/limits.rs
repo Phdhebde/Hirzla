@@ -1,19 +1,29 @@
 //! Connection bounds of `hirzlad` (ADR 0051, internal review R1): ceilings per source and in
 //! total, refused at once before any TLS work; total handshake deadline; deadline to
-//! authenticate on the device port.
+//! authenticate on the device port. Frame ceiling before authentication, quota of
+//! attachment chunks per locker and exclusive use of the data directory (ADR 0093,
+//! internal review R12, R14 and R15).
 
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic, missing_docs)]
 
 mod common;
 
-use std::io::{ErrorKind, Read};
+use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::{init_data, Pki, Server, SERVER_NAME};
-use hirzla_server::net::Limits;
+use common::{init_data, Pki, Server, R, SERVER_NAME};
+use hirzla_access::Role;
+use hirzla_server::client::{Client, NetError};
+use hirzla_server::net::{Limits, PREAUTH_MAX_FRAME};
+use hirzla_server::proto::{self, code, kind, Auth, Hello, Message, PutChunk, MAX_FRAME};
 use hirzla_sync::net::client::connect_tls;
+use hirzla_sync::testing::TestMember;
+use hirzla_sync::AccessAuthorizer;
+use hirzla_vault::model::Id16;
+use hirzla_vault::secret::{Field, FieldValue, SecretEdit, SecretType};
 
 /// What a read on a connection says within `wait`.
 #[derive(Debug, PartialEq, Eq)]
@@ -155,4 +165,213 @@ fn zero_ceiling_is_a_configuration_error() {
         ..Limits::DEVICE
     };
     assert!(hirzla_server::net::start_with_limits(config, zero, Limits::ADMIN).is_err());
+}
+
+/// A `Hello`, then a length prefix above the ceiling before authentication: the server cuts
+/// the connection without waiting for the body. A prefix at the ceiling is waited for.
+#[test]
+fn a_large_frame_before_auth_cuts_the_connection() {
+    let (_tmp, s) = server(Limits::DEVICE, Limits::ADMIN);
+    let device = TestMember::new().device();
+    let hello = Hello {
+        versions: vec![proto::VERSION],
+        member: device.member_id(),
+        device: device.device_id(),
+        nonce: [7; 32],
+    };
+    let hello = Message::new(kind::HELLO, 1, hello.to_value());
+
+    for (len, expected) in [
+        (PREAUTH_MAX_FRAME + 1, Fate::Closed),
+        (MAX_FRAME, Fate::Closed),
+        (PREAUTH_MAX_FRAME, Fate::Open),
+    ] {
+        let mut tls = connect_tls(s.running.addr, SERVER_NAME, &s.device_tls).unwrap();
+        proto::write_message(&mut tls, &hello).unwrap();
+        let ack = proto::read_message(&mut tls).unwrap();
+        assert_eq!(ack.kind, kind::HELLO_ACK);
+        let len = u32::try_from(len).unwrap();
+        tls.write_all(&len.to_be_bytes()).unwrap();
+        tls.write_all(&[0xa0; 1024]).unwrap();
+        tls.flush().unwrap();
+        tls.sock
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        assert_eq!(fate(&mut tls), expected, "frame of {len} bytes");
+    }
+}
+
+/// The ceiling before authentication leaves room for the largest message allowed then:
+/// `Auth` with its certificate.
+#[test]
+fn the_ceiling_before_auth_holds_an_auth_with_its_certificate() {
+    let device = TestMember::new().device();
+    let auth = Auth {
+        sig: device.sign_session(&[1; 200]).unwrap(),
+        cert: Some(device.cert().clone()),
+    };
+    let frame = Message::new(kind::AUTH, u64::MAX, auth.to_value())
+        .to_frame()
+        .unwrap();
+    assert!(
+        frame.len() * 3 <= PREAUTH_MAX_FRAME,
+        "{} bytes leave too little margin",
+        frame.len()
+    );
+}
+
+fn edit(password: &str) -> SecretEdit {
+    SecretEdit {
+        set: vec![
+            (Field::Title, FieldValue::text("Routeur")),
+            (Field::Password, FieldValue::text(password)),
+        ],
+        ..SecretEdit::default()
+    }
+}
+
+fn refusal(r: Result<Message, NetError>) -> u64 {
+    match r {
+        Err(NetError::Refused(c)) => c,
+        other => panic!("expected a refusal, got {other:?}"),
+    }
+}
+
+/// Size of a test chunk: above the frame ceiling before authentication, so that an
+/// authenticated session is seen to take the full frame size.
+const CHUNK: usize = 96 * 1024;
+
+fn put(locker: &Id16, attachment: &Id16, chunk: u64, chunks: u64) -> hirzla_vault::cbor::Value {
+    PutChunk {
+        locker: *locker,
+        attachment: *attachment,
+        chunk,
+        chunks,
+        sealed: vec![u8::try_from(chunk).unwrap(); CHUNK],
+    }
+    .to_value()
+}
+
+/// A chunk the server keeps: `PutChunk` has no answer, `Ping` proves it was processed.
+fn put_ok(c: &mut Client, locker: &Id16, attachment: &Id16, chunk: u64, chunks: u64) {
+    c.send(kind::PUT_CHUNK, put(locker, attachment, chunk, chunks))
+        .unwrap();
+    c.ping().unwrap();
+}
+
+/// A reader of a locker fills its chunk quota: the next chunk is refused with code 8, a
+/// chunk announcing another total for the same attachment with code 1; the writers still
+/// push operations (separate quota); the count survives a restart.
+#[test]
+fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = init_data(&tmp.path().join("data"));
+    let pki_dir = tmp.path().join("pki");
+    std::fs::create_dir_all(&pki_dir).unwrap();
+    let server = Server::start(Pki::new(&pki_dir), &data);
+    let (alice, bob) = (TestMember::new(), TestMember::new());
+    server.register(&alice);
+    server.register(&bob);
+    let (a_dev, b_dev) = (alice.device(), bob.device());
+    server.connect(&b_dev).bye().unwrap();
+
+    let mut ac = server.connect(&a_dev);
+    let mut ra = R::create_locker(Arc::clone(&a_dev), AccessAuthorizer, false, "Équipe").unwrap();
+    let locker = ra.locker_id();
+    let mk = ac.member_keys(&bob.id()).unwrap();
+    ra.grant_with_proof(
+        bob.keys.clone(),
+        Role::Reader,
+        mk.devices,
+        None,
+        mk.keylog_proof,
+    )
+    .unwrap();
+    let mut ca = 0;
+    ac.sync(&mut ra, &mut ca).unwrap();
+
+    let quota = 3 * (CHUNK as u64 + 8);
+    server
+        .running
+        .with_core(|c| c.set_chunk_quota_for_tests(quota))
+        .unwrap();
+    let mut bc = server.connect(&b_dev);
+    let (a1, a2) = ([0xa1; 16], [0xa2; 16]);
+    put_ok(&mut bc, &locker, &a1, 0, 2);
+    // Another total for the same attachment.
+    assert_eq!(
+        refusal(bc.request(kind::PUT_CHUNK, put(&locker, &a1, 1, 3))),
+        code::MALFORMED
+    );
+    put_ok(&mut bc, &locker, &a1, 1, 2);
+    put_ok(&mut bc, &locker, &a2, 0, 4);
+    let held = server
+        .running
+        .with_core(|c| c.chunk_bytes(&locker))
+        .unwrap();
+    assert_eq!(
+        held,
+        3 * CHUNK as u64,
+        "the sealed bytes of each chunk, once"
+    );
+    // Beyond the quota.
+    assert_eq!(
+        refusal(bc.request(kind::PUT_CHUNK, put(&locker, &a2, 1, 4))),
+        code::QUOTA
+    );
+    // A chunk already held is not counted twice.
+    put_ok(&mut bc, &locker, &a1, 0, 2);
+    // The chunks do not take the place of the operations.
+    ra.put_secret(None, SecretType::Password, edit("v0"))
+        .unwrap();
+    ac.sync(&mut ra, &mut ca).unwrap();
+    ac.bye().unwrap();
+    bc.bye().unwrap();
+
+    let before = server.running.with_core(|c| c.state_digest()).unwrap();
+    server.running.stop();
+    let pki_dir = tmp.path().join("pki2");
+    std::fs::create_dir_all(&pki_dir).unwrap();
+    let server = Server::start(Pki::new(&pki_dir), &data);
+    let (after, again) = server
+        .running
+        .with_core(|c| (c.state_digest(), c.chunk_bytes(&locker)))
+        .unwrap();
+    assert_eq!(before, after, "same state after a restart");
+    assert_eq!(again, held, "the count is rebuilt from the journal");
+    server
+        .running
+        .with_core(|c| c.set_chunk_quota_for_tests(quota))
+        .unwrap();
+    let mut bc = server.connect(&b_dev);
+    assert_eq!(
+        refusal(bc.request(kind::PUT_CHUNK, put(&locker, &a2, 1, 4))),
+        code::QUOTA
+    );
+    let back = bc
+        .request(kind::GET_CHUNK, proto::get_chunk_value(&locker, &a1, 1))
+        .unwrap();
+    assert_eq!(
+        proto::read_blob(&back.body, MAX_FRAME).unwrap(),
+        vec![1; CHUNK]
+    );
+}
+
+/// A second server on the same data directory is refused while the first runs, and starts
+/// once the first has stopped (ADR 0093).
+#[test]
+fn a_data_directory_serves_one_process_at_a_time() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = init_data(&tmp.path().join("data"));
+    let pki = Pki::new(tmp.path());
+    let first = hirzla_server::net::start(common::config(&pki, &data)).unwrap();
+    match hirzla_server::net::start(common::config(&pki, &data)) {
+        Err(hirzla_server::ServerError::Config(_)) => {}
+        Err(e) => panic!("expected a configuration error, got {e:?}"),
+        Ok(_) => panic!("a second server started on the same directory"),
+    }
+    first.stop();
+    hirzla_server::net::start(common::config(&pki, &data))
+        .unwrap()
+        .stop();
 }

@@ -133,6 +133,8 @@ function montrerCoffre() {
   $("ouverture-coffre").hidden = !plusieurs;
   $("liste-coffre").textContent = nom;
   $("liste-coffre").hidden = !plusieurs;
+  $("remplir-coffre").textContent = nom;
+  $("remplir-coffre").hidden = !plusieurs;
   // Without a registered vault there is nothing to choose: the first vault comes first.
   $("ouverture-coffres").hidden = !etat || etat.vaults < 1;
 }
@@ -288,6 +290,11 @@ function confirmerRemplir(e) {
   $("remplir-avertissement").textContent =
     `Hirzla va remplir l'identifiant et le mot de passe de « ${e.title} » dans « ${demande.app} ».`;
   $("remplir-avertissement-cible").textContent = demande.domain ?? demande.package;
+  // A site can be stored in the secret, by its exact host (ADR 0092 § 2); an application
+  // not yet (§ 3).
+  $("remplir-memoriser").hidden = !demande.domain;
+  $("remplir-memoriser-texte").textContent = demande.domain ? `Enregistrer ${demande.domain} pour ce secret` : "";
+  input("remplir-memoriser-case").checked = true;
   erreur($("remplir-confirmation"), null);
   $("remplir-choix").hidden = true;
   $("remplir-confirmation").hidden = false;
@@ -296,13 +303,23 @@ function confirmerRemplir(e) {
 
 /** @param {Proposition} e @param {boolean} confirme */
 async function remplir(e, confirme) {
+  const memoriser = confirme && !!demande?.domain && input("remplir-memoriser-case").checked;
+  /** @type {boolean} */
+  let enregistre;
   try {
-    await invoke("autofill_fill", { target: { locker: e.locker, id: e.id }, vault: e.vault ?? null, confirmed: confirme });
+    enregistre = await invoke("autofill_fill", {
+      target: { locker: e.locker, id: e.id },
+      vault: e.vault ?? null,
+      confirmed: confirme,
+      remember: memoriser,
+    });
   } catch (err) {
     if (confirme) erreur($("remplir-confirmation"), err);
     else annoncer(message(err));
     return;
   }
+  // The form is filled either way: only the storing failed (read-only shared locker, 32 URLs).
+  if (memoriser && !enregistre) annoncer("La cible n'a pas été enregistrée pour ce secret.");
   // Hirzla left the front; the next time it shows, it is the list again.
   demande = null;
   aRemplir = null;
@@ -550,6 +567,9 @@ async function choisirCoffre(c) {
 
 $("ouverture-coffres").addEventListener("click", () => void afficherCoffres());
 $("liste-coffre").addEventListener("click", () => void afficherCoffres());
+// The autofill request stays open while another vault is chosen and opened: `demarrer` comes
+// back to it once that vault is open.
+$("remplir-coffre").addEventListener("click", () => void afficherCoffres());
 $("reglages-coffres").addEventListener("click", () => void afficherCoffres());
 $("coffres-retour").addEventListener("click", () => void demarrer());
 

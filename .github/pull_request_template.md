@@ -1,3 +1,7 @@
+## Ticket
+
+<!-- Closes HIR-XX (ferme le ticket à la fusion) ou Refs HIR-XX. -->
+
 ## Objet
 
 <!-- Ce que change cette demande de fusion, et pourquoi. Citez l'ADR concerné. -->

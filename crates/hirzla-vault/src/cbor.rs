@@ -6,6 +6,9 @@
 //! [`encode`] and compares the bytes. Any difference — non-shortest integer, unsorted or
 //! duplicated map key, trailing bytes — is refused.
 //!
+//! [`decode_bounded`] also caps the total number of items an input may decode to, counted as
+//! they are read: a peer cannot make a small input expand into a large [`Value`] (ADR 0093).
+//!
 //! Decoded strings and byte strings may hold secrets: a [`Value`] erases them when dropped.
 
 use cbor4ii::core::dec::{Decode, Read};
@@ -180,8 +183,24 @@ pub fn encode(v: &Value) -> Result<Zeroizing<Vec<u8>>, CborError> {
 /// # Errors
 /// See [`CborError`].
 pub fn decode(bytes: &[u8]) -> Result<Value, CborError> {
+    decode_bounded(bytes, usize::MAX)
+}
+
+/// Decodes `bytes` like [`decode`], refusing any input that holds more than `max_items` data
+/// items in all (every integer, string, boolean, `null`, array and map counts as one, a map
+/// entry as two).
+///
+/// Items are counted as they are read, and an array or map whose announced length exceeds
+/// what remains of the budget is refused before anything is allocated for it: at most
+/// `max_items` items are ever built, whatever the input. [`decode`] is this function with no
+/// budget.
+///
+/// # Errors
+/// [`CborError::Limit`] above the budget; otherwise see [`CborError`].
+pub fn decode_bounded(bytes: &[u8], max_items: usize) -> Result<Value, CborError> {
     let mut r = SliceReader::new(bytes);
-    let v = read_value(&mut r, 0)?;
+    let mut budget = max_items;
+    let v = read_value(&mut r, 0, &mut budget)?;
     if !peek(&mut r)?.is_empty() {
         return Err(CborError::NonCanonical);
     }
@@ -197,10 +216,21 @@ fn peek<'a>(r: &mut SliceReader<'a>) -> Result<Vec<u8>, CborError> {
     Ok(reference.as_ref().to_vec())
 }
 
-fn read_value(r: &mut SliceReader<'_>, depth: usize) -> Result<Value, CborError> {
+/// Takes `n` items from the budget, or refuses.
+fn spend(budget: &mut usize, n: usize) -> Result<(), CborError> {
+    *budget = budget.checked_sub(n).ok_or(CborError::Limit)?;
+    Ok(())
+}
+
+fn read_value(
+    r: &mut SliceReader<'_>,
+    depth: usize,
+    budget: &mut usize,
+) -> Result<Value, CborError> {
     if depth > MAX_DEPTH {
         return Err(CborError::Limit);
     }
+    spend(budget, 1)?;
     let first = match peek(r)?.first() {
         Some(b) => *b,
         None => return Err(CborError::Malformed),
@@ -222,12 +252,12 @@ fn read_value(r: &mut SliceReader<'_>, depth: usize) -> Result<Value, CborError>
             let len = types::Array::len(r)
                 .map_err(m)?
                 .ok_or(CborError::Indefinite)?;
-            if len > MAX_ITEMS {
+            if len > MAX_ITEMS || len > *budget {
                 return Err(CborError::Limit);
             }
             let mut items = Vec::with_capacity(len.min(64));
             for _ in 0..len {
-                items.push(read_value(r, depth + 1)?);
+                items.push(read_value(r, depth + 1, budget)?);
             }
             Ok(Value::Array(items))
         }
@@ -235,13 +265,13 @@ fn read_value(r: &mut SliceReader<'_>, depth: usize) -> Result<Value, CborError>
             let len = types::Map::len(r)
                 .map_err(m)?
                 .ok_or(CborError::Indefinite)?;
-            if len > MAX_ITEMS {
+            if len > MAX_ITEMS || len.saturating_mul(2) > *budget {
                 return Err(CborError::Limit);
             }
             let mut entries = Vec::with_capacity(len.min(64));
             for _ in 0..len {
-                let k = read_value(r, depth + 1)?;
-                let v = read_value(r, depth + 1)?;
+                let k = read_value(r, depth + 1, budget)?;
+                let v = read_value(r, depth + 1, budget)?;
                 entries.push((k, v));
             }
             Ok(Value::Map(entries))

@@ -1,14 +1,16 @@
 //! Messages of the synchronisation protocol (`docs/sync-protocol.md` § 11), as `hirzlad` reads
-//! them from a device and as the core reads them from the server: the frame, then every body
+//! them from a device (`FrameBuffer`, item budget `MAX_ITEMS_TO_SERVER`) and as the core reads
+//! them from the server (`read_message`, `MAX_ITEMS_FROM_SERVER`): the frame, then every body
 //! decoder. Must never panic.
 #![no_main]
 
 use hirzla_sync::net::proto::{
     read_account, read_ack, read_blob, read_create_account, read_find_members, read_get_chunk,
-    read_get_keylog_proof, read_id, read_index, read_mail_get, read_mail_put,
-    read_mail_put_result, read_mailbox_put, read_message, read_object_hash, read_pair, read_push,
-    read_push_result, read_subscribe, AdminStatus, Auth, AuthOk, Hello, HelloAck, KeyLogEntries,
+    read_get_keylog_proof, read_id, read_index, read_mail_get, read_mail_put, read_mail_put_result,
+    read_mailbox_put, read_message, read_object_hash, read_pair, read_push, read_push_result,
+    read_subscribe, AdminStatus, Auth, AuthOk, FrameBuffer, Hello, HelloAck, KeyLogEntries,
     MailItems, MemberKeysResult, MembersFound, Message, Ops, Pull, PutChunk, Receipt,
+    MAX_ITEMS_FROM_SERVER, MAX_ITEMS_TO_SERVER,
 };
 use hirzla_vault::cbor::Value;
 use libfuzzer_sys::fuzz_target;
@@ -60,7 +62,14 @@ fn bodies(v: &Value) {
 fuzz_target!(|data: &[u8]| {
     let _ = hirzla_sync::mail::read_header(data);
     let _ = hirzla_sync::mail::MailContent::decode(data);
-    if let Ok(m) = Message::decode(data) {
+    for budget in [MAX_ITEMS_TO_SERVER, MAX_ITEMS_FROM_SERVER, 16] {
+        if let Ok(m) = Message::decode(data, budget) {
+            bodies(&m.body);
+        }
+    }
+    let mut fb = FrameBuffer::default();
+    fb.extend(data);
+    while let Ok(Some(m)) = fb.next_message() {
         bodies(&m.body);
     }
     let mut r = data;

@@ -771,7 +771,17 @@ vecteur qui couvre la `Compact` (§ 13).
 ### 11.2 Trames
 
 - Une trame = longueur sur 4 octets gros-boutiste, puis un message CBOR canonique.
-- Taille maximale d'une trame : 16 Mio.
+- Taille maximale d'une trame : 16 Mio. Avant que l'`Auth` de l'appareil soit acceptée, le
+  serveur n'accepte que 64 Kio par trame (le plus grand message permis alors est `Auth` avec
+  son certificat, environ 14 Kio) ; son port d'administration, 128 Kio (ADR 0093). Une trame
+  plus grande coupe la connexion dès l'arrivée de son préfixe de longueur.
+- Nombre d'éléments CBOR d'une trame (chaque entier, chaîne, booléen, `null`, tableau et map
+  compte pour un, une entrée de map pour deux) : au plus 2^19 (524 288) dans une trame envoyée
+  au serveur, au plus 5 592 405 (16 Mio / 3) dans une trame envoyée par le serveur. Le plus
+  grand message légitime vers le serveur, `Subscribe` de 65 536 casiers, en compte 327 689 ;
+  dans l'autre sens, un `AuthOk` qui remplit une trame en compte au plus 5,1 millions. Le
+  lecteur compte les éléments pendant le décodage et refuse la trame (connexion coupée côté
+  serveur) dès que le budget est dépassé, sans construire sa valeur (ADR 0093, point 6).
 - `Message` = `{1: type (uint), 2: req (uint), 3: body (map)}`. `req` relie une réponse à sa
   demande. `req = 0` marque un message spontané du serveur.
 - Après `AuthOk`, un message spontané peut arriver à tout moment, y compris entre une demande
@@ -916,13 +926,22 @@ Les erreurs ne donnent aucun détail exploitable.
 
 À chaque `Push`, le serveur vérifie :
 
-1. le décodage canonique, la taille, `v`, une suite autorisée ;
+1. le décodage canonique, la taille et le nombre d'éléments (`format.md` § 7.1), `v`, une
+   suite autorisée ;
 2. la signature, avec la clé de l'appareil auteur, certifiée par la clé du membre ;
 3. `ref.member` = membre de la session, et l'appareil auteur non révoqué ;
 4. la contiguïté de la chaîne d'appareil (codes 5 et 6) ;
 5. le droit de l'auteur dans **son** état, calculé dans l'ordre de réception à partir des
    corps de contrôle en clair ;
-6. les quotas.
+6. les quotas, par casier : au plus 1 000 000 opérations et 4 Gio d'opérations encodées dans
+   son journal (refus : code 8).
+
+Les morceaux de fichiers joints (`PutChunk`) ont leur propre quota par casier, compté à part
+du journal : 4 Gio de morceaux scellés (champ `box`), chaque morceau une fois ; au-delà, code 8
+(ADR 0093). Un lecteur qui le remplit ne bloque donc pas les écritures de secrets. Le compte
+est reconstruit au démarrage du serveur. Un morceau qui annonce un nombre total de morceaux
+différent de celui des morceaux déjà gardés du même fichier joint est refusé (code 1). Le
+serveur ne retire aucun morceau ; la règle de retrait est à trancher (ADR 0093, point 4).
 
 Ensuite :
 

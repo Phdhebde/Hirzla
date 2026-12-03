@@ -35,6 +35,16 @@ pub mod lens {
 
 /// Largest encoded operation (§ 7.1).
 pub const MAX_OPERATION_LEN: usize = 4 * 1024 * 1024;
+/// Most CBOR items an encoded operation may decode to, containers and map keys included
+/// (§ 7.1, ADR 0093, point 6). Its sealed content is one of them: a byte string.
+///
+/// Without it, 4 MiB of one-byte integers decode to 4.2 million values, about forty times
+/// the memory of the operation, for whoever reads it: the server, before any access check,
+/// and every device of the locker. The largest clear bodies stay far below: 65,536
+/// operation identifiers (`Compact`, quarantine decisions), or the key envelopes and wrapped
+/// epochs that fit in 4 MiB, under 80,000 items with the envelope of the operation
+/// (`hirzla-access`, test `the_largest_control_bodies_fit_the_item_budget_of_an_operation`).
+pub const MAX_OPERATION_ITEMS: usize = 1 << 19;
 /// Most dependencies of an operation (§ 7.2).
 pub const MAX_DEPS: usize = 256;
 
@@ -901,7 +911,7 @@ impl Operation {
         if bytes.len() > MAX_OPERATION_LEN {
             return Err(CborError::Limit);
         }
-        let v = cbor::decode(bytes)?;
+        let v = cbor::decode_bounded(bytes, MAX_OPERATION_ITEMS)?;
         let f = Fields::new(&v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])?;
         uint_in(f.req(1)?, 1..=1)?;
         let suite = uint(f.req(2)?)?;

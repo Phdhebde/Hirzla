@@ -1036,27 +1036,37 @@ impl Core {
         }
     }
 
-    /// Active password secrets whose hosts contain exactly the host of `origin`
-    /// (`docs/api-locale.md` § 6, `Match`).
+    /// Active password secrets whose hosts contain exactly the host of `origin`, in the
+    /// personal lockers and in the readable shared lockers (`docs/api-locale.md` § 6, `Match`;
+    /// § 15.4; ADR 0092 § 5).
     fn matches(&mut self, origin: &str) -> Result<Reply, ErrorReply> {
         let vault = self.vault()?;
         let host = origin_host(origin).ok_or_else(|| ErrorReply::new(ErrorCode::InvalidInput))?;
-        let mut entries = Vec::new();
+        let mut raw: Vec<(Id16, IndexEntry)> = Vec::new();
         for l in vault.lockers() {
             for e in vault.list(l.id).map_err(vault_error)? {
-                if e.state == SecretState::Active
-                    && e.secret_type == SecretType::Password
-                    && e.hosts.contains(&host)
-                {
-                    // Only what the browser needs: neither the secret's other hosts nor its
-                    // tags (docs/api-locale.md § 6, `Match`).
-                    let mut entry = list_entry(l.id, &e);
-                    entry.hosts = vec![host.clone()];
-                    entry.tags = Vec::new();
-                    entries.push(entry);
+                raw.push((l.id, e));
+            }
+        }
+        if let Some(server) = self.server() {
+            for (l, _) in server.lockers() {
+                for e in server.entries(&l) {
+                    raw.push((l, e));
                 }
             }
         }
+        let mut entries: Vec<ListEntry> = raw
+            .iter()
+            .filter(|(_, e)| fillable(e, &host))
+            .map(|(l, e)| {
+                // Only what the browser needs: neither the secret's other hosts nor its
+                // tags (docs/api-locale.md § 6, `Match`).
+                let mut entry = list_entry(*l, e);
+                entry.hosts = vec![host.clone()];
+                entry.tags = Vec::new();
+                entry
+            })
+            .collect();
         entries.sort_by(|a, b| {
             a.title
                 .chars()
@@ -1068,35 +1078,32 @@ impl Core {
     }
 
     /// User name and password of one secret, only if it is an active password secret whose
-    /// hosts contain exactly the host of `origin` (`docs/api-locale.md` § 6, `Fill`). Every
-    /// other case is `NotFound`, without saying which condition failed.
+    /// hosts contain exactly the host of `origin` (`docs/api-locale.md` § 6, `Fill`). A secret
+    /// of a shared locker is read in the server's copy, as `Read` does (§ 15.4, ADR 0092 § 5).
+    /// Every other case is `NotFound`, without saying which condition failed.
     fn fill(&mut self, locker: Id16, id: Id16, origin: &str) -> Result<Reply, ErrorReply> {
-        let vault = self.vault()?;
+        self.vault()?;
         let host = origin_host(origin).ok_or_else(|| ErrorReply::new(ErrorCode::InvalidInput))?;
         let not_found = || ErrorReply::new(ErrorCode::NotFound);
-        let eligible = vault
+        let eligible = |e: &IndexEntry| e.secret_id == id && fillable(e, &host);
+        if self.is_shared(&locker) {
+            let server = self.server().ok_or_else(not_found)?;
+            if !server.entries(&locker).iter().any(eligible) {
+                return Err(not_found());
+            }
+            return filled(server.read(&locker, &id).ok_or_else(not_found)?);
+        }
+        let vault = self.vault()?;
+        if !vault
             .list(locker)
             .map_err(|_| not_found())?
             .iter()
-            .any(|e| {
-                e.secret_id == id
-                    && e.state == SecretState::Active
-                    && e.secret_type == SecretType::Password
-                    && e.hosts.contains(&host)
-            });
-        if !eligible {
+            .any(eligible)
+        {
             return Err(not_found());
         }
         let body = vault.read_secret(locker, id).map_err(vault_error)?;
-        let text = |f: Field| match body.fields.get(&f).map(|e| &e.value) {
-            Some(FieldValue::Text(t)) => Some(t.clone()),
-            _ => None,
-        };
-        let password = text(Field::Password).ok_or_else(not_found)?;
-        Ok(Reply::Filled {
-            username: text(Field::Username),
-            password,
-        })
+        filled(&body)
     }
 
     fn read(&mut self, selector: &Selector, field: Field) -> Result<Reply, ErrorReply> {
@@ -1137,6 +1144,27 @@ impl Core {
 }
 
 /// The value of one field of a secret (`Read`).
+/// Whether a secret can be filled on `host`: active, of type password, registered for exactly
+/// that host (`docs/api-locale.md` § 6, `Match` and `Fill`).
+fn fillable(e: &IndexEntry, host: &String) -> bool {
+    e.state == SecretState::Active
+        && e.secret_type == SecretType::Password
+        && e.hosts.contains(host)
+}
+
+/// The answer of `Fill`: the user name if any, and the password, which must exist.
+fn filled(body: &SecretBody) -> Result<Reply, ErrorReply> {
+    let text = |f: Field| match body.fields.get(&f).map(|e| &e.value) {
+        Some(FieldValue::Text(t)) => Some(t.clone()),
+        _ => None,
+    };
+    let password = text(Field::Password).ok_or_else(|| ErrorReply::new(ErrorCode::NotFound))?;
+    Ok(Reply::Filled {
+        username: text(Field::Username),
+        password,
+    })
+}
+
 fn field_reply(body: &SecretBody, field: Field) -> Result<Reply, ErrorReply> {
     let entry = body
         .fields
