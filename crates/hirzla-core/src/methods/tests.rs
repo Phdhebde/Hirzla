@@ -676,7 +676,14 @@ fn the_log_holds_no_secret() {
     let log = f.sink.text();
     assert!(log.contains("event=unlock_method op=enroll_method kind=fido result=ok"));
     assert!(log.contains("event=unlock_method op=unlock_with_method kind=fido result=ok"));
-    assert!(!log.contains(PIN));
+    // The timestamp of a line is a number of milliseconds, which may hold the four digits
+    // of the PIN by chance: everything but `ts=` is searched.
+    let fields: String = log
+        .lines()
+        .flat_map(|l| l.split(' ').filter(|w| !w.starts_with("ts=")))
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(!fields.contains(PIN));
     assert!(!log.contains(PASSWORD));
     assert!(!format!("{:?}", enrol(4, Some(PIN))).contains(PIN));
 }
