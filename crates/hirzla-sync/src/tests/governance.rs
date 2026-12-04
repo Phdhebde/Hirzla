@@ -55,6 +55,7 @@ fn build() -> Scenario {
                 issuer: ids[issuer],
                 approver_member: ids[by],
                 approver_device: w.devices[by].device_id(),
+                rules_hash: None,
             },
         )
         .unwrap()

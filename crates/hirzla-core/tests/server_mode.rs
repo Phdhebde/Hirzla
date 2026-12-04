@@ -1340,6 +1340,7 @@ fn quorum_removes_the_senior_owner() {
                 issuer: ids.1,
                 approver_member: ids.3,
                 approver_device: device.device_id(),
+                rules_hash: None,
             })
             .unwrap(),
     }
@@ -1756,6 +1757,7 @@ fn invitation_link() {
             address: server.url(),
             roots: server.ca_pem.clone(),
             fingerprint: fingerprint.to_owned(),
+            policy_locker: None,
         }
         .encode()
         .unwrap()
@@ -3061,4 +3063,483 @@ fn a_second_device_is_enrolled_through_the_server() {
     assert_eq!(phone.password(phone_personal, own).unwrap(), "1234-portail");
     // Alice is not affected.
     assert_eq!(alice.password(famille, after).unwrap(), "nouveau-secret");
+}
+
+// -----------------------------------------------------------------------------------------
+// Organisation policy (ADR 0086, lot A; `docs/api-locale.md` § 27)
+// -----------------------------------------------------------------------------------------
+
+use hirzla_access::org_policy::{AccountKind, OrgRules, Rules, RULE_AUTO_LOCK_MAX};
+use hirzla_core::org::proto::{OrgReply, OrgRequest, PolicyView};
+
+fn org(m: &mut Member, r: OrgRequest) -> Result<OrgReply, ServerCode> {
+    m.core.handle_org(r)
+}
+
+fn view(m: &mut Member) -> PolicyView {
+    match org(m, OrgRequest::OrgPolicyRead) {
+        Ok(OrgReply::Policy(v)) => v,
+        other => panic!("policy expected, got {other:?}"),
+    }
+}
+
+fn set_kind(
+    by: &mut Member,
+    member: Id16,
+    account_kind: AccountKind,
+    not_after_ms: Option<u64>,
+) -> Result<OrgReply, ServerCode> {
+    org(
+        by,
+        OrgRequest::AccountKindSet {
+            member,
+            account_kind,
+            not_after_ms,
+        },
+    )
+}
+
+fn refused<T>(code: ErrorCode) -> Result<T, ServerCode> {
+    Err(ServerCode::General(code))
+}
+
+fn now_ms() -> u64 {
+    u64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis(),
+    )
+    .unwrap()
+}
+
+/// Encrypted export of `locker`, through the export service (`docs/api-locale.md` § 25).
+fn export(m: &mut Member, locker: Id16, dir: &Path) -> Result<(), ErrorCode> {
+    use hirzla_core::locker_export::proto::{ExportCode, ExportRequest};
+    use hirzla_core::locker_export::service::serve;
+    use hirzla_vault::export::ExportCost;
+    let core = std::mem::replace(
+        &mut m.core,
+        Core::new(
+            config(&m.vault),
+            Arc::new(Log::new(Box::new(std::io::sink()))),
+        ),
+    );
+    let lock = std::sync::Mutex::new(core);
+    let result = serve(
+        || lock.lock().unwrap(),
+        ExportRequest::LockerExport {
+            locker,
+            path: dir.join("casier.hirzla-export").display().to_string(),
+            password: Some(z("une phrase choisie assez longue")),
+        },
+        ExportCost {
+            m_kib: MIN_M_KIB,
+            t: MIN_T,
+            p: 1,
+        },
+    );
+    m.core = lock.into_inner().unwrap();
+    match result {
+        Ok(_) => Ok(()),
+        Err(ExportCode::General(c)) => Err(c),
+        Err(other) => panic!("unexpected {other:?}"),
+    }
+}
+
+/// Alice creates the policy locker, the administrator registers it; Carol (contractor) and
+/// Dave (machine) receive it at their next synchronisation, Carol confirms its fingerprint.
+/// The policy proposed by Alice and approved by Bob reaches Carol: her settings come down,
+/// the export is refused. Then her deadline passes: the vault locks, refuses to open, and
+/// the server refuses her session. Every refusal on the way.
+#[test]
+fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
+    let tmp = tempdir();
+    let (server, mut m, racine) = joined(tmp.path(), &["alice", "bob", "carol", "dave"]);
+    let [alice, bob, carol, dave] = &mut m[..] else {
+        unreachable!()
+    };
+    let ids = (alice.id, bob.id, carol.id, dave.id);
+    grant(alice, racine, ids.2, Role::Editor, None).unwrap();
+    carol.sync();
+    carol.create(racine, "Accès", "mot-de-passe").unwrap();
+
+    // No policy locker: the rules of a contractor without policy, nothing constrains.
+    let v = view(carol);
+    assert_eq!(
+        (v.designation.is_some(), v.account_kind, v.received),
+        (false, AccountKind::Contractor.code(), false)
+    );
+    assert_eq!(v.rules, hirzla_access::org_policy::default_rules());
+    assert!(v.forced.is_empty());
+    assert_eq!(
+        org(alice, OrgRequest::AccountKindList),
+        refused(ErrorCode::Unauthorized)
+    );
+    assert_eq!(
+        set_kind(alice, ids.2, AccountKind::Contractor, None),
+        refused(ErrorCode::Unauthorized)
+    );
+
+    // Alice creates it, pinned at once and verified; a second one is refused.
+    let OrgReply::Created(d) = org(alice, OrgRequest::PolicyLockerCreate).unwrap() else {
+        panic!("designation expected");
+    };
+    assert!(d.verified);
+    assert_eq!(
+        org(alice, OrgRequest::PolicyLockerCreate),
+        refused(ErrorCode::Unauthorized)
+    );
+    assert_eq!(view(alice).designation, Some(d.clone()));
+    // Nothing is written in it but the operations of § 27.
+    assert_eq!(
+        alice.create(d.locker, "Note", "valeur"),
+        Err(ErrorCode::InvalidInput)
+    );
+    // The server does not designate it yet: Bob, synchronised, has nothing pinned.
+    bob.sync();
+    assert_eq!(view(bob).designation, None);
+
+    // The administrator registers it with its fingerprint; a wrong fingerprint is refused.
+    let mut wrong = d.fingerprint.clone().into_bytes();
+    wrong[0] = if wrong[0] == b'A' { b'B' } else { b'A' };
+    let wrong = String::from_utf8(wrong).unwrap();
+    assert!(server
+        .admin()
+        .register_policy_locker(&d.locker, &wrong)
+        .is_err());
+    server
+        .admin()
+        .register_policy_locker(&d.locker, &d.fingerprint)
+        .unwrap();
+
+    // Bob becomes an owner there (the policy takes a quorum of two). Carol is a contractor
+    // until a deadline, Dave a machine: each is granted `Reader` there with its kind.
+    grant(alice, d.locker, ids.1, Role::Owner, None).unwrap();
+    let deadline = now_ms() + 3_600_000;
+    set_kind(alice, ids.0, AccountKind::Internal, None).unwrap();
+    set_kind(alice, ids.2, AccountKind::Contractor, Some(deadline)).unwrap();
+    set_kind(alice, ids.3, AccountKind::Machine, None).unwrap();
+    // A machine is never an owner nor a manager, of any locker.
+    assert_eq!(
+        grant(alice, racine, ids.3, Role::Owner, None),
+        refused(ErrorCode::InvalidInput)
+    );
+    assert_eq!(
+        grant(alice, racine, ids.3, Role::Manager, None),
+        refused(ErrorCode::InvalidInput)
+    );
+    grant(alice, racine, ids.3, Role::Reader, None).unwrap();
+    let OrgReply::Accounts(accounts) = org(alice, OrgRequest::AccountKindList).unwrap() else {
+        panic!("accounts expected");
+    };
+    let kinds: Vec<(Id16, u64, Option<u64>, bool)> = accounts
+        .iter()
+        .map(|a| (a.member, a.account_kind, a.not_after_ms, a.reader))
+        .collect();
+    let mut expected = vec![
+        (ids.0, 1, None, true),
+        (ids.1, 2, None, true),
+        (ids.2, 2, Some(deadline), true),
+        (ids.3, 3, None, true),
+    ];
+    expected.sort();
+    assert_eq!(kinds, expected);
+
+    // Carol synchronises: the server's designation is pinned, not verified yet.
+    carol.sync();
+    dave.sync();
+    let v = view(carol);
+    let pinned = v.designation.clone().unwrap();
+    assert_eq!(
+        (pinned.locker, &pinned.fingerprint, pinned.verified),
+        (d.locker, &d.fingerprint, false)
+    );
+    assert_eq!(
+        (v.account_kind, v.not_after_ms, v.received),
+        (2, Some(deadline), false)
+    );
+    assert_eq!(view(dave).account_kind, 3);
+    // A reader of the policy locker acts on nothing there.
+    assert_eq!(
+        set_kind(carol, ids.2, AccountKind::Internal, None),
+        refused(ErrorCode::Unauthorized)
+    );
+    assert_eq!(
+        org(carol, OrgRequest::PolicyLockerCreate),
+        refused(ErrorCode::Unauthorized)
+    );
+    // The fingerprint compared out of band: a wrong one is refused, the right one confirms.
+    assert_eq!(
+        org(
+            carol,
+            OrgRequest::PolicyLockerConfirm {
+                fingerprint: wrong.clone()
+            }
+        ),
+        refused(ErrorCode::InvalidInput)
+    );
+    assert!(!view(carol).designation.unwrap().verified);
+    org(
+        carol,
+        OrgRequest::PolicyLockerConfirm {
+            fingerprint: d.fingerprint.to_lowercase(),
+        },
+    )
+    .unwrap();
+    assert!(view(carol).designation.unwrap().verified);
+
+    // Alice proposes a policy; alone she does not meet the quorum, Bob approves.
+    let rules = OrgRules {
+        by_kind: [(
+            2,
+            Rules {
+                auto_lock_max_s: Some(60),
+                clipboard_clear_max_s: Some(10),
+                export: Some(false),
+                approval: Some(1),
+                ..Rules::default()
+            },
+        )]
+        .into(),
+    };
+    let OrgReply::Request(q) = org(
+        alice,
+        OrgRequest::OrgPolicyPropose {
+            rules: rules.clone(),
+        },
+    )
+    .unwrap() else {
+        panic!("request expected");
+    };
+    assert_eq!(
+        (q.action, q.locker, q.required),
+        (QuorumAction::OrgPolicy, d.locker, 2)
+    );
+    assert_eq!(
+        alice.server(ServerRequest::QuorumApply { request: q.request }),
+        Err(ServerCode::QuorumNotMet(1, 2))
+    );
+    assert_eq!(
+        org(carol, OrgRequest::OrgPolicyPropose { rules }),
+        refused(ErrorCode::Unauthorized)
+    );
+    bob.sync();
+    // Carol is only a reader there: she cannot approve.
+    assert_eq!(approve(carol, &q.offer), Err(ServerCode::Forbidden));
+    let token = approve(bob, &q.offer).unwrap();
+    collect(alice, &token).unwrap();
+    alice
+        .server(ServerRequest::QuorumApply { request: q.request })
+        .unwrap();
+
+    // Carol synchronises: the rules of her kind apply, her local settings are not changed.
+    carol.sync();
+    let v = view(carol);
+    assert!(v.received);
+    assert_eq!(v.rules.auto_lock_max_s, Some(60));
+    assert_eq!(v.not_applied, vec![6]);
+    assert_eq!(
+        v.forced.iter().map(|f| f.key).collect::<Vec<_>>(),
+        vec![RULE_AUTO_LOCK_MAX, 5]
+    );
+    assert_eq!(
+        carol.core.auto_lock_delay(),
+        std::time::Duration::from_secs(60)
+    );
+    assert_eq!(carol.core.clipboard_clear_s(), 10);
+    assert_eq!(
+        export(carol, racine, tmp.path()),
+        Err(ErrorCode::PolicyEnforced)
+    );
+    // An internal account, without rules for its kind, keeps its own settings; an account
+    // without `AccountPut` is a contractor (Bob).
+    bob.sync();
+    assert_eq!(
+        bob.core.auto_lock_delay(),
+        std::time::Duration::from_secs(60)
+    );
+    assert!(alice.core.auto_lock_delay() > std::time::Duration::from_secs(60));
+    // Restarted, the pin and the policy come back from the annex.
+    carol.restart();
+    assert_eq!(
+        carol.core.auto_lock_delay(),
+        std::time::Duration::from_secs(60)
+    );
+    assert!(view(carol).designation.unwrap().verified);
+
+    // Alice brings the deadline close; once it passes, Carol's vault locks at the next tick.
+    let soon = now_ms() + 2_500;
+    set_kind(alice, ids.2, AccountKind::Contractor, Some(soon)).unwrap();
+    carol.sync();
+    assert!(carol.core.is_unlocked());
+    while now_ms() <= soon + 200 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    carol.core.tick(std::time::Instant::now());
+    assert!(!carol.core.is_unlocked());
+    // It no longer opens, and says until when the account ran.
+    let e = carol
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap_err();
+    assert_eq!((e.code, e.detail), (ErrorCode::AccountExpired, Some(soon)));
+    assert!(!carol.core.is_unlocked());
+    // The server refuses her session too; Dave's still opens.
+    assert_eq!(session_lockers(&server, &carol.device()), None);
+    dave.core.handle(Request::Lock).unwrap();
+    assert!(session_lockers(&server, &dave.device()).is_some());
+    // The owners see her account expired.
+    let OrgReply::Accounts(accounts) = org(alice, OrgRequest::AccountKindList).unwrap() else {
+        panic!("accounts expected");
+    };
+    let expired: Vec<Id16> = accounts
+        .iter()
+        .filter(|a| a.expired)
+        .map(|a| a.member)
+        .collect();
+    assert_eq!(expired, vec![ids.2]);
+
+    // Alice extends the deadline: at the opening, once the password is verified, Carol's core
+    // synchronises the policy locker alone, reads the extension and opens the vault.
+    let later = now_ms() + 3_600_000;
+    set_kind(alice, ids.2, AccountKind::Contractor, Some(later)).unwrap();
+    let racine_cursor = |m: &mut Member| {
+        m.status()
+            .into_iter()
+            .find(|l| l.id == racine)
+            .map(|l| l.cursor)
+    };
+    alice
+        .create(racine, "Écrit pendant l'échéance", "x")
+        .unwrap();
+    alice.sync();
+    carol
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap();
+    assert!(carol.core.is_unlocked());
+    assert_eq!(view(carol).not_after_ms, Some(later));
+    // No other locker was touched: what Alice wrote meanwhile comes with the next sync.
+    let before = racine_cursor(carol);
+    carol.sync();
+    assert!(racine_cursor(carol) > before);
+}
+
+/// A kind this version does not know, written by another client: the operation is valid
+/// (ADR 0086 § 1), but the device it reaches does not open the vault (`PolicyUnreadable`).
+#[test]
+fn an_unknown_account_kind_keeps_the_vault_closed() {
+    let tmp = tempdir();
+    let (server, mut m, racine) = joined(tmp.path(), &["alice", "carol"]);
+    let [alice, carol] = &mut m[..] else {
+        unreachable!()
+    };
+    grant(alice, racine, carol.id, Role::Reader, None).unwrap();
+    let OrgReply::Created(d) = org(alice, OrgRequest::PolicyLockerCreate).unwrap() else {
+        panic!("designation expected");
+    };
+    let create_op = server
+        .admin()
+        .register_policy_locker(&d.locker, &d.fingerprint)
+        .unwrap();
+    set_kind(alice, carol.id, AccountKind::Contractor, None).unwrap();
+    carol.sync();
+    assert_eq!(view(carol).designation.map(|p| p.locker), Some(d.locker));
+
+    // Another client of Alice's writes kind 9 for Carol.
+    alice.core.handle(Request::Lock).unwrap();
+    let dev = Arc::new(alice.device());
+    let mut r = Replica::join(
+        Arc::clone(&dev),
+        AccessAuthorizer,
+        d.locker,
+        Some(create_op),
+    );
+    let mut c = Client::connect(
+        server.running.addr,
+        SERVER_NAME,
+        &server.device_tls,
+        None,
+        &Identity::Device {
+            device: &dev,
+            present_cert: true,
+        },
+    )
+    .unwrap();
+    let mut cursor = 0;
+    c.sync(&mut r, &mut cursor).unwrap();
+    assert!(view(carol).alerts.is_empty());
+
+    // What a device signals without rejecting anything (ADR 0086 § 1, § 2): a secret in the
+    // policy locker (3), Alice herself made a machine while she owns lockers (4), an
+    // `AccountPut` in another locker (2).
+    r.put_secret(
+        None,
+        SecretType::Password,
+        hirzla_vault::secret::SecretEdit {
+            set: vec![(Field::Title, FieldValue::Text(z("Égaré")))],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    r.account_put(alice.id, 3, None).unwrap();
+    c.sync(&mut r, &mut cursor).unwrap();
+    let mut other = Replica::join(Arc::clone(&dev), AccessAuthorizer, racine, None);
+    let mut other_cursor = 0;
+    c.sync(&mut other, &mut other_cursor).unwrap();
+    other.account_put(carol.id, 2, None).unwrap();
+    c.sync(&mut other, &mut other_cursor).unwrap();
+    carol.sync();
+    assert_eq!(view(carol).alerts, vec![2, 3, 4]);
+
+    r.account_put(carol.id, 9, None).unwrap();
+    c.sync(&mut r, &mut cursor).unwrap();
+    let _ = c.bye();
+
+    carol.server(ServerRequest::ServerSync).unwrap();
+    assert!(!carol.core.is_unlocked());
+    let e = carol
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap_err();
+    assert_eq!(e.code, ErrorCode::PolicyUnreadable);
+
+    // Erin joins with a link that designates another policy locker: she pins it, and the
+    // server's designation, different, is refused and signalled (alert 1).
+    let mut erin = Member::new(tmp.path(), "erin");
+    server.register(&erin.member_keys);
+    alice
+        .core
+        .handle(Request::Unlock {
+            password: z(PASSWORD),
+        })
+        .unwrap();
+    let fingerprint = server_fingerprint(alice);
+    let link = Invitation {
+        address: server.url(),
+        roots: server.ca_pem.clone(),
+        fingerprint,
+        policy_locker: Some(hirzla_sync::text::PolicyLockerRef {
+            locker: [0x77; 16],
+            create_op: [0x66; 48],
+        }),
+    }
+    .encode()
+    .unwrap();
+    erin.server(ServerRequest::ServerJoinLink { link }).unwrap();
+    assert_eq!(
+        view(&mut erin).designation.map(|p| p.locker),
+        Some([0x77; 16])
+    );
+    erin.sync();
+    let v = view(&mut erin);
+    assert_eq!(v.designation.map(|p| p.locker), Some([0x77; 16]));
+    assert_eq!(v.alerts, vec![1]);
 }

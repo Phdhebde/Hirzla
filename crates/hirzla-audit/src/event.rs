@@ -7,9 +7,9 @@ use std::net::IpAddr;
 
 use crate::cbor::{self, Fields, Value};
 use crate::field::{
-    put, take, AccountId, AuditField, AuthFailure, ControlKind, Count, DeviceId, EntryHash,
-    ExportFormat, Field, KeyFingerprint, LockCause, LockerId, LogId, MemberId, OpClass, OpId,
-    PolicyKind, RejectReason, Role, SecretId, UnlockMethod, UsageAction,
+    put, take, AccountId, AccountKind, AuditField, AuthFailure, ControlKind, Count, DeviceId,
+    EntryHash, ExportFormat, Field, KeyFingerprint, LockCause, LockerId, LogId, MemberId, OpClass,
+    OpId, PolicyKind, RejectReason, Role, SecretId, UnlockMethod, UsageAction,
 };
 use crate::Error;
 
@@ -302,6 +302,25 @@ events! {
         locker: LockerId = 2,
         /// New quorum.
         quorum: Count = 3,
+    }
+    /// An `AccountPut` was accepted in the policy locker (ADR 0086).
+    AccountKindSet = 26, "account_kind_set", Server, Notice {
+        /// Member.
+        member: MemberId = 2,
+        /// Account kind.
+        kind: AccountKind = 3,
+        /// Deadline, milliseconds since 1970.
+        not_after_ms: Option<Count> = 4,
+        /// Member who published it.
+        by: MemberId = 5,
+    }
+    /// An `OrgPolicy` was accepted in the policy locker (ADR 0086). The rules are not copied:
+    /// they stay in the operation.
+    OrgPolicyChanged = 27, "org_policy_changed", Server, Notice {
+        /// Policy locker.
+        locker: LockerId = 2,
+        /// Member who published it.
+        by: MemberId = 3,
     }
 
     // --- Use on a device (device log) --------------------------------------------------

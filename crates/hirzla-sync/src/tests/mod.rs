@@ -12,6 +12,7 @@ mod governance;
 mod keylog;
 mod network;
 mod persistence;
+mod policy_locker;
 mod refusals;
 mod revocation;
 mod support;

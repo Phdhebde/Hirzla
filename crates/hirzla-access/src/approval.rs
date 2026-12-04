@@ -2,7 +2,7 @@
 //! plusieurs »).
 //!
 //! An approval is a device signature over an `ApprovalRequest`, joined to the operation before
-//! it is published. Actions 1 to 3 are checked by every device while computing the
+//! it is published. Actions 1 to 3 and 5 are checked by every device while computing the
 //! authorisation state ([`crate::authz`]). Action 4, exporting a locker, is a local gate:
 //! [`check_local_quorum`].
 
@@ -26,6 +26,8 @@ pub enum SensitiveAction {
     Policy,
     /// 4: export a locker (local gate, ADR 0020).
     LockerExport,
+    /// 5: change the organisation policy (`OrgPolicy`, ADR 0086).
+    OrgPolicy,
 }
 
 impl SensitiveAction {
@@ -37,6 +39,20 @@ impl SensitiveAction {
             SensitiveAction::OwnerRoleChange => 2,
             SensitiveAction::Policy => 3,
             SensitiveAction::LockerExport => 4,
+            SensitiveAction::OrgPolicy => 5,
+        }
+    }
+
+    /// Action of a wire code.
+    #[must_use]
+    pub const fn from_code(code: u64) -> Option<SensitiveAction> {
+        match code {
+            1 => Some(SensitiveAction::OwnerRemoval),
+            2 => Some(SensitiveAction::OwnerRoleChange),
+            3 => Some(SensitiveAction::Policy),
+            4 => Some(SensitiveAction::LockerExport),
+            5 => Some(SensitiveAction::OrgPolicy),
+            _ => None,
         }
     }
 }
@@ -60,6 +76,8 @@ pub struct ApprovalRequest {
     pub approver_member: Id16,
     /// Approving device.
     pub approver_device: Id16,
+    /// `SHA-384(CBOR(rules))` of the `OrgPolicy` (action 5 only, key 9).
+    pub rules_hash: Option<[u8; 48]>,
 }
 
 impl ApprovalRequest {
@@ -82,6 +100,9 @@ impl ApprovalRequest {
         e.push((6, Value::bytes(&self.issuer)));
         e.push((7, Value::bytes(&self.approver_member)));
         e.push((8, Value::bytes(&self.approver_device)));
+        if let Some(h) = &self.rules_hash {
+            e.push((9, Value::bytes(h)));
+        }
         Ok(cbor::encode(&Value::map(e))?.to_vec())
     }
 
@@ -160,6 +181,7 @@ pub fn check_local_quorum(
         issuer: requester,
         approver_member: requester,
         approver_device: [0; 16],
+        rules_hash: None,
     };
     let mut counted: BTreeSet<Id16> = BTreeSet::new();
     if owners.iter().any(|(m, _)| *m == requester) {

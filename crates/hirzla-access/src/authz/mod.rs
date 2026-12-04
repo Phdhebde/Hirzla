@@ -32,7 +32,9 @@ use hirzla_crypto::util::sha384;
 use hirzla_vault::model::{DeviceCert, Id16, KeyEnvelopeEntry, MemberKeys, OpId, OpRef};
 
 pub use causality::{Causality, Dag};
-pub use state::{Action, Author, EpochInfo, LockerState, MemberEntry, OrderKey};
+pub use state::{
+    AccountEntry, Action, Author, EpochInfo, LockerState, MemberEntry, OrderKey, OrgPolicyEntry,
+};
 
 use crate::approval::{verify_approval, ApprovalRequest, SensitiveAction};
 use crate::control::{key_id, verify_device_cert, Approval, ControlBody, EpochWrap};
@@ -673,6 +675,7 @@ impl Engine<'_> {
                                 SensitiveAction::OwnerRoleChange,
                                 Some(target),
                                 Some(g.role.code()),
+                                None,
                             )
                         });
                         (Action::ChangeRole { target, to: g.role }, approval)
@@ -734,6 +737,7 @@ impl Engine<'_> {
                 let approval = (current == Role::Owner).then_some((
                     SensitiveAction::OwnerRemoval,
                     Some(r.member),
+                    None,
                     None,
                 ));
                 let approvers = self.approvals(
@@ -799,6 +803,7 @@ impl Engine<'_> {
                         SensitiveAction::Policy,
                         None,
                         Some(u64::from(p.owner_removal_quorum)),
+                        None,
                     )),
                     request_ids,
                 )?;
@@ -846,6 +851,22 @@ impl Engine<'_> {
                 s.authorize(author, &Action::SetSecretRole { member: r.member }, &none)?
             }
             ControlBody::Checkpoint(_) => s.authorize(author, &Action::Checkpoint, &none)?,
+            // Valid whether or not this locker is the pinned policy locker: only their effect
+            // depends on the pin (`sync-protocol.md` § 7.3).
+            ControlBody::AccountPut(_) => s.authorize(author, &Action::PutAccount, &none)?,
+            ControlBody::OrgPolicy(p) => {
+                let rules_hash = p.rules.hash().map_err(|_| Denial::Invalid)?;
+                let approvers = self.approvals(
+                    o,
+                    s,
+                    Some(p.request_id),
+                    &p.approvals,
+                    Some((SensitiveAction::OrgPolicy, None, None, Some(rules_hash))),
+                    request_ids,
+                )?;
+                s.authorize(author, &Action::SetOrgPolicy, &approvers)?;
+                outcome.request_id = Some(p.request_id);
+            }
         }
         Ok(outcome)
     }
@@ -892,7 +913,7 @@ impl Engine<'_> {
         s: &LockerState,
         request_id: Option<Id16>,
         approvals: &[Approval],
-        action: Option<(SensitiveAction, Option<Id16>, Option<u64>)>,
+        action: Option<SensitiveTarget>,
         used: &BTreeSet<Id16>,
     ) -> Result<BTreeSet<Id16>, Denial> {
         if let Some(id) = request_id {
@@ -904,7 +925,7 @@ impl Engine<'_> {
         if approvals.is_empty() {
             return Ok(approvers);
         }
-        let Some((action, target, detail)) = action else {
+        let Some((action, target, detail, rules_hash)) = action else {
             return Err(Denial::UnexpectedApprovals);
         };
         let request_id = request_id.ok_or(Denial::RequestId)?;
@@ -924,6 +945,7 @@ impl Engine<'_> {
                 issuer: o.opref.member,
                 approver_member: a.member,
                 approver_device: a.device,
+                rules_hash,
             };
             let bytes = request.encode().map_err(|_| Denial::InvalidApproval)?;
             let ok = self.cached(b"approval", &[&cert.sig, &bytes, &a.sig], || {
@@ -936,6 +958,10 @@ impl Engine<'_> {
         Ok(approvers)
     }
 }
+
+/// The sensitive action an operation performs, with its target, detail and rules hash
+/// (`ApprovalRequest` keys 3, 4, 5 and 9).
+type SensitiveTarget = (SensitiveAction, Option<Id16>, Option<u64>, Option<[u8; 48]>);
 
 #[derive(Debug, Default)]
 struct Outcome {
@@ -1081,6 +1107,25 @@ fn apply(s: &mut LockerState, o: &ControlOp) {
                 s.secret_roles.remove(&(r.secret, r.member));
             }
         },
+        ControlBody::AccountPut(a) => {
+            // Applied in total order: the greatest accepted `AccountPut` wins.
+            s.accounts.insert(
+                a.member,
+                AccountEntry {
+                    account_kind: a.account_kind,
+                    not_after_ms: a.not_after_ms,
+                    op_id: o.op_id,
+                    by: o.opref.member,
+                },
+            );
+        }
+        ControlBody::OrgPolicy(p) => {
+            s.org_policy = Some(OrgPolicyEntry {
+                rules: p.rules.clone(),
+                op_id: o.op_id,
+                by: o.opref.member,
+            });
+        }
         ControlBody::QuarantineAccept(_)
         | ControlBody::QuarantineReject { .. }
         | ControlBody::Compact(_)

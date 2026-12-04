@@ -30,7 +30,7 @@ use hirzla_crypto::util::sha384;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use zeroize::{Zeroize, Zeroizing};
 
-use crate::core::{Core, LateRetention, Session};
+use crate::core::{Core, LateRetention, PolicyLockerRefusal, Session};
 use crate::proto::{
     self, code, kind, AdminStatus, FrameBuffer, Message, ALPN, EXPORTER_LABEL, EXPORTER_LEN,
 };
@@ -606,6 +606,26 @@ fn admin_handle(shared: &Shared, m: &Message) -> Result<Message, ServerError> {
                 ),
                 Err(ServerError::Config(_) | ServerError::Malformed) => {
                     Message::error(req, code::ACCESS)
+                }
+                Err(_) => Message::error(req, code::UNAVAILABLE),
+            }
+        }
+        kind::ADMIN_POLICY_LOCKER => {
+            let (locker, fingerprint) = proto::read_admin_policy_locker(&m.body)?;
+            let mut g = lock(&shared.core)?;
+            let Some(core) = g.as_mut() else {
+                return Ok(Message::error(req, code::UNAVAILABLE));
+            };
+            match core.register_policy_locker(&locker, &fingerprint) {
+                Ok(Ok(designation)) => Message::new(
+                    kind::ADMIN_POLICY_LOCKER_RESULT,
+                    req,
+                    proto::policy_locker_info_value(Some(&designation)),
+                ),
+                Ok(Err(PolicyLockerRefusal::UnknownLocker)) => Message::error(req, code::ACCESS),
+                Ok(Err(PolicyLockerRefusal::AlreadyRegistered)) => Message::error(req, code::FORK),
+                Ok(Err(PolicyLockerRefusal::FingerprintMismatch)) => {
+                    Message::error(req, code::SIGNATURE)
                 }
                 Err(_) => Message::error(req, code::UNAVAILABLE),
             }

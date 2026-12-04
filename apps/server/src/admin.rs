@@ -5,6 +5,7 @@
 //! hirzlad admin etat              OPTIONS
 //! hirzlad admin desceller         OPTIONS --part FICHIER
 //! hirzlad admin creer-compte      OPTIONS --membre FICHIER [--empreinte EMPREINTE]
+//! hirzlad admin casier-de-politique OPTIONS --casier ID --empreinte EMPREINTE
 //! hirzlad admin point-de-controle OPTIONS --sortie FICHIER
 //! hirzlad admin arreter           OPTIONS
 //!
@@ -20,6 +21,9 @@
 //! - `creer-compte`: the **public** member keys exported by `hirzla serveur identite
 //!   --sortie`. Their fingerprint is shown, and compared to `--empreinte` when given, so that
 //!   the administrator checks the file out of band before the account exists.
+//! - `casier-de-politique`: the identifier of the policy locker and the fingerprint an owner of
+//!   the organisation gave out of band (ADR 0086 § 2.1). Public; the server checks that the
+//!   `LockerCreate` it holds gives back the fingerprint, and accepts one registration only.
 //! - `point-de-controle`: a signed audit checkpoint, public.
 //!
 //! The server is named by its IP address only: a name would need a resolver, an outbound
@@ -46,6 +50,10 @@ pub const USAGE: &str = "usage :
   hirzlad admin creer-compte      OPTIONS --membre FICHIER [--empreinte EMPREINTE]
         Crée le compte d'un membre à partir de sa clé publique (« hirzla serveur
         identite --sortie »). Avec --empreinte, refuse une clé d'une autre empreinte.
+  hirzlad admin casier-de-politique OPTIONS --casier ID --empreinte EMPREINTE
+        Enregistre le casier de politique de l'organisation, une seule fois : identifiant
+        (32 caractères hexadécimaux) et empreinte donnés par un propriétaire de
+        l'organisation (« hirzla organisation creer-politique »).
   hirzlad admin point-de-controle OPTIONS --sortie FICHIER
         Fait signer un point de contrôle du journal d'audit et l'écrit dans FICHIER.
   hirzlad admin arreter           OPTIONS
@@ -80,6 +88,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "etat" | "arreter" => &[],
         "desceller" => &["part"],
         "creer-compte" => &["membre", "empreinte"],
+        "casier-de-politique" => &["casier", "empreinte"],
         "point-de-controle" => &["sortie"],
         _ => return Err(format!("commande inconnue : {command}.\n{USAGE}")),
     };
@@ -118,6 +127,22 @@ pub fn run(args: &[String]) -> Result<String, String> {
                 hex(&keys.member),
                 grouped(&fp),
                 hex(&account),
+            ))
+        }
+        "casier-de-politique" => {
+            let locker = locker_id(get(&o, "casier")?)?;
+            let fp = normalise(get(&o, "empreinte")?).ok_or_else(|| {
+                "empreinte non valide : 20 caractères (lettres A à Z, chiffres 2 à 7).".to_owned()
+            })?;
+            let mut c = connect(&o)?;
+            c.register_policy_locker(&locker, &fp)
+                .map_err(|e| refused(&e, "casier"))?;
+            Ok(format!(
+                "Casier de politique enregistré.\nCasier : {}\nEmpreinte : {}\nLes liens \
+                 d'invitation (« hirzlad invitation ») le portent désormais ; les postes déjà \
+                 enrôlés l'apprennent à leur prochaine synchronisation.",
+                hex(&locker),
+                grouped(&fp)
             ))
         }
         "point-de-controle" => {
@@ -196,6 +221,19 @@ fn refused(e: &ServerError, what: &str) -> String {
         }
         (ServerError::Refused(code::ACCESS), "compte") => {
             "compte refusé : clé de membre non valide ou déjà inscrite.".to_owned()
+        }
+        (ServerError::Refused(code::ACCESS), "casier") => {
+            "casier refusé : aucun casier partagé de cet identifiant sur ce serveur.".to_owned()
+        }
+        (ServerError::Refused(code::SIGNATURE), "casier") => {
+            "empreinte différente : ce casier ne redonne pas cette empreinte. Rien n'a été \
+             enregistré ; vérifiez l'empreinte avec le propriétaire."
+                .to_owned()
+        }
+        (ServerError::Refused(code::FORK), "casier") => {
+            "un casier de politique est déjà enregistré : il ne change jamais (changer de \
+             casier, c'est changer d'organisation)."
+                .to_owned()
         }
         (ServerError::Refused(code::UNAVAILABLE), "part") => {
             "le serveur n'a pas pu se desceller (stockage indisponible).".to_owned()
@@ -294,6 +332,24 @@ fn normalise(typed: &str) -> Option<String> {
         .map(|c| c.to_ascii_uppercase())
         .collect();
     (s.len() == FINGERPRINT_LEN && s.bytes().all(|b| BASE32.contains(&b))).then_some(s)
+}
+
+/// A locker identifier typed as 32 hexadecimal characters (spaces and hyphens ignored).
+fn locker_id(typed: &str) -> Result<[u8; 16], String> {
+    let digits: Vec<u8> = typed
+        .bytes()
+        .filter(|b| !b.is_ascii_whitespace() && *b != b'-')
+        .collect();
+    let bad = || "identifiant de casier non valide : 32 caractères hexadécimaux.".to_owned();
+    if digits.len() != 32 {
+        return Err(bad());
+    }
+    let mut out = [0u8; 16];
+    for (i, pair) in digits.chunks(2).enumerate() {
+        let text = std::str::from_utf8(pair).map_err(|_| bad())?;
+        out[i] = u8::from_str_radix(text, 16).map_err(|_| bad())?;
+    }
+    Ok(out)
 }
 
 fn grouped(fp: &str) -> String {

@@ -40,6 +40,9 @@ use crate::proto::{
 use crate::store::{Record, SealHeader, Store};
 use crate::view::{refuses, LockerView};
 use crate::ServerError;
+use hirzla_audit::field::AccountKind as AuditAccountKind;
+use hirzla_sync::text::PolicyLockerRef;
+use hirzla_vault::model::policy_locker_fingerprint;
 
 /// Mailbox retention (§ 11.5): 10 minutes.
 const MAILBOX_TTL_MS: u64 = 10 * 60 * 1000;
@@ -295,7 +298,20 @@ pub struct Core {
     stable_feed: VecDeque<StableNote>,
     /// Rank of the next entry of `stable_feed`.
     stable_rank: u64,
+    /// The registered policy locker (ADR 0086 § 2.1), at most one for the life of the server.
+    policy_locker: Option<PolicyLockerRef>,
     clock: fn() -> u64,
+}
+
+/// Why the administrator's registration of the policy locker was refused (ADR 0086 § 2.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PolicyLockerRefusal {
+    /// A policy locker is already registered: changing it is changing organisation.
+    AlreadyRegistered,
+    /// No shared locker of this identifier on the server.
+    UnknownLocker,
+    /// Its `LockerCreate` does not give back the fingerprint.
+    FingerprintMismatch,
 }
 
 /// A sealed approval mail held for its recipient device (ADR 0070).
@@ -371,6 +387,7 @@ impl Core {
             late_retention,
             stable_feed: VecDeque::new(),
             stable_rank: 0,
+            policy_locker: None,
             clock: now_ms,
         };
         for r in records {
@@ -592,6 +609,12 @@ impl Core {
             }
             Record::MailDone { to, mail_id } => {
                 self.drop_mail(&to, &mail_id);
+            }
+            Record::PolicyLocker { designation, .. } => {
+                if self.policy_locker.is_some() {
+                    return Err(ServerError::Storage);
+                }
+                self.policy_locker = Some(designation);
             }
             Record::Op {
                 locker,
@@ -1006,6 +1029,58 @@ impl Core {
         Ok((account, index))
     }
 
+    /// The registered policy locker, if any (ADR 0086 § 2.1).
+    #[must_use]
+    pub fn policy_locker(&self) -> Option<PolicyLockerRef> {
+        self.policy_locker
+    }
+
+    /// Registers the policy locker (`hirzlad admin casier-de-politique`, ADR 0086 § 2.1): the
+    /// locker must be a shared locker held here whose `LockerCreate` gives back `fingerprint`
+    /// (`format.md` § 5.5). Once only.
+    ///
+    /// # Errors
+    /// `Ok(Err(_))` for a refusal; [`ServerError::Storage`] or [`ServerError::Io`].
+    pub fn register_policy_locker(
+        &mut self,
+        locker: &Id16,
+        fingerprint: &str,
+    ) -> Result<Result<PolicyLockerRef, PolicyLockerRefusal>, ServerError> {
+        if self.policy_locker.is_some() {
+            return Ok(Err(PolicyLockerRefusal::AlreadyRegistered));
+        }
+        let Some(l) = self.lockers.get(locker) else {
+            return Ok(Err(PolicyLockerRefusal::UnknownLocker));
+        };
+        if l.view.personal() {
+            return Ok(Err(PolicyLockerRefusal::UnknownLocker));
+        }
+        let create_op = l.view.genesis();
+        let expected = policy_locker_fingerprint(locker, &create_op)?;
+        if !hirzla_crypto::util::constant_time_eq(expected.as_bytes(), fingerprint.as_bytes()) {
+            return Ok(Err(PolicyLockerRefusal::FingerprintMismatch));
+        }
+        let designation = PolicyLockerRef {
+            locker: *locker,
+            create_op,
+        };
+        let now = (self.clock)();
+        self.store.register_policy_locker(designation, now)?;
+        self.policy_locker = Some(designation);
+        Ok(Ok(designation))
+    }
+
+    /// Deadline of the account of `member` in the registered policy locker, as the server's
+    /// view holds it (ADR 0086 § 1).
+    fn not_after(&self, member: &Id16) -> Option<u64> {
+        let pl = self.policy_locker?;
+        self.lockers
+            .get(&pl.locker)?
+            .view
+            .account(member)?
+            .not_after_ms
+    }
+
     /// Records an administration event (login of an administrator).
     ///
     /// # Errors
@@ -1199,6 +1274,11 @@ impl Core {
         }
         if self.revoked_in_log(&member, &device) {
             return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
+        }
+        // An account past its deadline opens no session (ADR 0086 § 1), judged at the
+        // server's clock; code 3, without detail.
+        if self.not_after(&member).is_some_and(|t| now > t) {
+            return self.auth_failed(s, m.req, device, AuthFailure::Expired);
         }
         // The device must be present and not revoked in the personal locker (§ 11.3); the
         // first device of an account, before its personal locker exists, may create it.
@@ -1510,6 +1590,14 @@ impl Core {
                     kind::REVOCATION_POSTED,
                     req,
                     proto::index_value(index),
+                )])
+            }
+            kind::GET_POLICY_LOCKER => {
+                proto::read_get_policy_locker(&m.body)?;
+                Ok(vec![Message::new(
+                    kind::POLICY_LOCKER_INFO,
+                    req,
+                    proto::policy_locker_info_value(self.policy_locker.as_ref()),
                 )])
             }
             kind::FIND_MEMBERS => {
@@ -2137,6 +2225,26 @@ impl Core {
                 locker: lid(&locker),
                 quorum: Count(u64::from(p.owner_removal_quorum)),
             })?,
+            // Only in the registered policy locker do they mean something (ADR 0086). An
+            // unknown kind is valid but has no name in the closed list: no event.
+            ControlBody::AccountPut(a)
+                if self.policy_locker.is_some_and(|p| p.locker == locker) =>
+            {
+                if let Some(kind) = AuditAccountKind::from_code(a.account_kind) {
+                    self.audit(Event::AccountKindSet {
+                        member: mid(&a.member),
+                        kind,
+                        not_after_ms: a.not_after_ms.map(Count),
+                        by: mid(&by),
+                    })?;
+                }
+            }
+            ControlBody::OrgPolicy(_) if self.policy_locker.is_some_and(|p| p.locker == locker) => {
+                self.audit(Event::OrgPolicyChanged {
+                    locker: lid(&locker),
+                    by: mid(&by),
+                })?;
+            }
             _ => {}
         }
         Ok(())

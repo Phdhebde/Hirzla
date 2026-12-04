@@ -119,6 +119,10 @@ pub mod kind {
     /// `DeviceRevokedNotice` (ADR 0089): answers `Auth` of a revoked device, once its
     /// signature is verified, with its own revocation; the session is then closed.
     pub const DEVICE_REVOKED_NOTICE: u64 = 70;
+    /// `GetPolicyLocker` (ADR 0086 § 2.1): `{}`, after `AuthOk`.
+    pub const GET_POLICY_LOCKER: u64 = 71;
+    /// `PolicyLockerInfo` (ADR 0086 § 2.1): the registered policy locker, or `{}`.
+    pub const POLICY_LOCKER_INFO: u64 = 72;
     // Administration channel (ADR 0028), never accepted on the device port.
     pub const ADMIN_STATUS: u64 = 100;
     pub const ADMIN_STATUS_RESULT: u64 = 101;
@@ -128,6 +132,10 @@ pub mod kind {
     pub const ADMIN_CHECKPOINT: u64 = 105;
     pub const ADMIN_CHECKPOINT_RESULT: u64 = 106;
     pub const ADMIN_SHUTDOWN: u64 = 107;
+    /// `AdminPolicyLocker` (ADR 0086 § 2.1): registers the policy locker, once.
+    pub const ADMIN_POLICY_LOCKER: u64 = 108;
+    /// `AdminPolicyLockerResult`: the registered designation.
+    pub const ADMIN_POLICY_LOCKER_RESULT: u64 = 109;
 }
 
 /// Error codes (§ 11.7). They give no exploitable detail.
@@ -1505,6 +1513,40 @@ pub fn read_revoked_notice(v: &Value) -> Result<DeviceRevocation, NetError> {
     read_post_revocation(v)
 }
 
+pub use crate::text::PolicyLockerRef;
+
+/// `GetPolicyLocker` (71) body: `{}`.
+#[must_use]
+pub fn get_policy_locker_value() -> Value {
+    Value::Map(Vec::new())
+}
+
+/// Reads a `GetPolicyLocker` (71) body: an empty map, nothing else.
+///
+/// # Errors
+/// [`NetError::Malformed`].
+pub fn read_get_policy_locker(v: &Value) -> Result<(), NetError> {
+    Fields::new(v, &[])?;
+    Ok(())
+}
+
+/// `PolicyLockerInfo` (72) body: the designation, or `{}` when none is registered.
+#[must_use]
+pub fn policy_locker_info_value(designation: Option<&PolicyLockerRef>) -> Value {
+    designation.map_or_else(|| Value::Map(Vec::new()), PolicyLockerRef::to_value)
+}
+
+/// Reads a `PolicyLockerInfo` (72) body: `{1: locker, 2: create_op}` or `{}`.
+///
+/// # Errors
+/// [`NetError::Malformed`].
+pub fn read_policy_locker_info(v: &Value) -> Result<Option<PolicyLockerRef>, NetError> {
+    match v {
+        Value::Map(m) if m.is_empty() => Ok(None),
+        _ => Ok(Some(PolicyLockerRef::from_value(v)?)),
+    }
+}
+
 /// Reads a `PostRevocation` (68) body. The answer, `RevocationPosted` (69), is read by
 /// [`read_index`].
 ///
@@ -1593,6 +1635,29 @@ pub fn read_account(v: &Value) -> Result<(Id16, u64), NetError> {
     Ok((id(f.req(1)?)?, uint(f.req(2)?)?))
 }
 
+/// `AdminPolicyLocker` (108) body: the locker and the fingerprint the owner gave
+/// (`format.md` § 5.5), which its `LockerCreate` must give back.
+#[must_use]
+pub fn admin_policy_locker_value(locker: &Id16, fingerprint: &str) -> Value {
+    Value::map(vec![
+        (1, Value::bytes(locker)),
+        (2, Value::text(fingerprint)),
+    ])
+}
+
+/// Reads an `AdminPolicyLocker` (108) body.
+///
+/// # Errors
+/// [`NetError::Malformed`], also for a fingerprint that is not 20 base32 characters.
+pub fn read_admin_policy_locker(v: &Value) -> Result<(Id16, String), NetError> {
+    let f = Fields::new(v, &[1, 2])?;
+    let fingerprint = cbor::text_max(f.req(2)?, crate::text::FINGERPRINT_LEN)?;
+    if !crate::text::is_fingerprint(fingerprint) {
+        return Err(NetError::Malformed);
+    }
+    Ok((id(f.req(1)?)?, fingerprint.to_owned()))
+}
+
 /// An empty body.
 #[must_use]
 pub fn empty() -> Value {
@@ -1603,6 +1668,39 @@ pub fn empty() -> Value {
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
+
+    #[test]
+    fn policy_locker_messages() {
+        assert!(read_get_policy_locker(&get_policy_locker_value()).is_ok());
+        assert!(read_get_policy_locker(&Value::map(vec![(1, Value::Uint(0))])).is_err());
+        assert_eq!(
+            read_policy_locker_info(&policy_locker_info_value(None)).unwrap(),
+            None
+        );
+        let d = PolicyLockerRef {
+            locker: [1; 16],
+            create_op: [2; 48],
+        };
+        assert_eq!(
+            read_policy_locker_info(&policy_locker_info_value(Some(&d))).unwrap(),
+            Some(d)
+        );
+        for bad in [
+            Value::map(vec![(1, Value::bytes(&[1; 16]))]),
+            Value::map(vec![
+                (1, Value::bytes(&[1; 16])),
+                (2, Value::bytes(&[2; 16])),
+            ]),
+            Value::map(vec![
+                (1, Value::bytes(&[1; 16])),
+                (2, Value::bytes(&[2; 48])),
+                (3, Value::Null),
+            ]),
+            Value::Array(vec![]),
+        ] {
+            assert!(read_policy_locker_info(&bad).is_err());
+        }
+    }
 
     #[test]
     fn frame_round_trip_and_partial_reads() {

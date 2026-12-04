@@ -177,6 +177,22 @@ Mode Serveur :
   appareil ajouter CODE   Ajoute un nouvel appareil à votre compte (téléphone) : CODE est
                           le code affiché par l'appareil. Depuis un appareil de
                           certification rattaché au serveur.
+Organisation (mode Serveur) :
+  organisation politique  Politique appliquée à ce coffre : type du compte, échéance,
+                          casier de politique, règles et réglages ramenés.
+  organisation creer-politique
+                          Crée le casier de politique de l'organisation (une fois). Donnez
+                          son empreinte à l'administrateur du serveur, qui l'enregistre.
+  organisation confirmer EMPREINTE
+                          Confirme l'empreinte du casier de politique, comparée hors bande.
+  organisation comptes    Comptes du casier de politique et leurs types (propriétaires).
+  organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
+                          Donne son type à un compte. --echeance : AAAA-MM-JJ (fin du jour,
+                          UTC) ou AAAA-MM-JJTHH:MMZ, prestataire ou machine seulement.
+  organisation proposer FICHIER
+                          Prépare une politique (une section par type : [interne],
+                          [prestataire], [machine] ; lignes « clé = valeur ») et écrit la
+                          demande à faire signer par d'autres propriétaires.
   stop                    Verrouille le coffre et arrête le noyau.
 
 Plusieurs coffres sur cet appareil (chacun a son noyau et se déverrouille seul) :
@@ -268,6 +284,27 @@ pub enum ServerCommand {
         member: String,
         fingerprint: String,
     },
+}
+
+/// `hirzla organisation` (`docs/api-locale.md` § 27.5, ADR 0086).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OrgCommand {
+    /// 200: the policy applied to this vault.
+    Policy,
+    /// 201: creates the policy locker.
+    CreatePolicyLocker,
+    /// 202: confirms the fingerprint of the pinned policy locker.
+    Confirm { fingerprint: String },
+    /// 204: the accounts of the policy locker.
+    Accounts,
+    /// 203: sets the kind of an account, with its deadline.
+    Kind {
+        member: String,
+        kind: String,
+        deadline: Option<String>,
+    },
+    /// 205: proposes the rules of a file, for the quorum.
+    Propose { file: PathBuf },
 }
 
 /// What a quorum request does (`docs/api-locale.md` § 15.8).
@@ -584,6 +621,8 @@ pub enum Command {
     Locker(LockerCommand),
     Quorum(QuorumCommand),
     Quarantine(QuarantineCommand),
+    /// `organisation …` (`docs/api-locale.md` § 27.5, ADR 0086).
+    Org(OrgCommand),
     DeviceRevoke(DeviceRevokeCommand),
     /// `appareil liste`.
     DeviceList,
@@ -918,6 +957,7 @@ fn parse_with(
         "--titre",
         "--effacer",
         "--publique",
+        "--echeance",
         "--mode",
         "--profil",
         "--min",
@@ -997,6 +1037,7 @@ fn parse_with(
         "serveur" => &["--sortie", "--ac", "--empreinte"],
         "casier" => &["--empreinte", "--mot-de-passe", "--nom"],
         "appareil" => &["--oui"],
+        "organisation" => &["--echeance"],
         "coffres" => &["--defaut", "--kdf-memory", "--kdf-passes", "--kdf-lanes"],
         "mise-a-jour" => &["--repertoire", "--cle-editeur"],
         "rm" => &["--purger", "--id"],
@@ -1801,6 +1842,60 @@ fn parse_with(
             };
             Command::Quarantine(QuarantineCommand { locker, decide })
         }
+        "organisation" => {
+            let sub = positional.first().map(String::as_str).unwrap_or_default();
+            let arg = |i: usize, what: &str| -> Result<String, String> {
+                positional
+                    .get(i)
+                    .cloned()
+                    .ok_or_else(|| format!("« organisation {sub} » attend {what}."))
+            };
+            if sub != "type" && has("--echeance") {
+                return Err(format!(
+                    "option inconnue pour « organisation {sub} » : --echeance"
+                ));
+            }
+            let sub_command = match sub {
+                "politique" => {
+                    max_positional(1)?;
+                    OrgCommand::Policy
+                }
+                "creer-politique" => {
+                    max_positional(1)?;
+                    OrgCommand::CreatePolicyLocker
+                }
+                "confirmer" => {
+                    max_positional(2)?;
+                    OrgCommand::Confirm {
+                        fingerprint: arg(1, "l'EMPREINTE du casier de politique")?,
+                    }
+                }
+                "comptes" => {
+                    max_positional(1)?;
+                    OrgCommand::Accounts
+                }
+                "type" => {
+                    max_positional(3)?;
+                    OrgCommand::Kind {
+                        member: arg(1, "le MEMBRE et son TYPE")?,
+                        kind: arg(2, "le MEMBRE et son TYPE")?,
+                        deadline: one("--echeance")?,
+                    }
+                }
+                "proposer" => {
+                    max_positional(2)?;
+                    OrgCommand::Propose {
+                        file: PathBuf::from(arg(1, "le FICHIER des règles")?),
+                    }
+                }
+                _ => {
+                    return Err(format!(
+                        "sous-commande de « organisation » inconnue.\n\n{USAGE}"
+                    ))
+                }
+            };
+            Command::Org(sub_command)
+        }
         "appareil" => {
             max_positional(2)?;
             match positional.first().map(String::as_str) {
@@ -2239,6 +2334,60 @@ mod tests {
         let a = pe(&["--coffre", "perso", "coffres"], &[]).unwrap();
         assert_eq!(a.command, Command::Vaults(VaultsCommand::List));
     }
+    #[test]
+    fn parses_organisation() {
+        let o = |a: &[&str]| match p(a).unwrap().command {
+            Command::Org(c) => c,
+            other => panic!("unexpected {other:?}"),
+        };
+        assert_eq!(o(&["organisation", "politique"]), OrgCommand::Policy);
+        assert_eq!(
+            o(&["organisation", "creer-politique"]),
+            OrgCommand::CreatePolicyLocker
+        );
+        assert_eq!(
+            o(&["organisation", "confirmer", "ABCDE"]),
+            OrgCommand::Confirm {
+                fingerprint: "ABCDE".into()
+            }
+        );
+        assert_eq!(o(&["organisation", "comptes"]), OrgCommand::Accounts);
+        assert_eq!(
+            o(&["organisation", "proposer", "regles.txt"]),
+            OrgCommand::Propose {
+                file: PathBuf::from("regles.txt")
+            }
+        );
+        assert_eq!(
+            o(&[
+                "organisation",
+                "type",
+                "ab",
+                "prestataire",
+                "--echeance",
+                "2027-06-30"
+            ]),
+            OrgCommand::Kind {
+                member: "ab".into(),
+                kind: "prestataire".into(),
+                deadline: Some("2027-06-30".into()),
+            }
+        );
+        for bad in [
+            &["organisation"][..],
+            &["organisation", "inconnue"],
+            &["organisation", "politique", "x"],
+            &["organisation", "confirmer"],
+            &["organisation", "type", "ab"],
+            &["organisation", "comptes", "--echeance", "2027-01-01"],
+            &["organisation", "type", "ab", "machine", "--oui"],
+            &["organisation", "proposer"],
+            &["organisation", "proposer", "a", "b"],
+        ] {
+            assert!(p(bad).is_err(), "{bad:?}");
+        }
+    }
+
     #[test]
     fn parses_totp() {
         let t = |a: &[&str]| match p(a).unwrap().command {

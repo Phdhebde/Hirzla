@@ -418,6 +418,16 @@ impl ExportReply {
                         Value::map(vec![(2, Value::Array(vec![Value::Uint(EXPORT_VERSION)]))]),
                     ));
                 }
+                // The rule that refused (`docs/api-locale.md` § 27.3): `export`, key 10.
+                if *c == ExportCode::General(ErrorCode::PolicyEnforced) {
+                    e.push((
+                        4,
+                        Value::map(vec![(
+                            1,
+                            Value::Uint(hirzla_access::org_policy::RULE_EXPORT),
+                        )]),
+                    ));
+                }
             }
         }
         cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)

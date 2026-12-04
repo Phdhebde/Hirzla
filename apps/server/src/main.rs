@@ -4,13 +4,13 @@
 //!
 //! ```text
 //! hirzlad init  --data DIR --threshold T --shares N --shares-out DIR
-//! hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM
+//! hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 //! hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM
 //!               --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM
 //!               [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS]
 //!               [--admin-max-connections N] [--admin-max-per-source N]
 //!               [--late-retention-days DAYS]
-//! hirzlad admin etat|desceller|creer-compte|point-de-controle|arreter OPTIONS
+//! hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter OPTIONS
 //! ```
 //!
 //! One self-contained binary: no runtime dependency, no configuration service, no outbound
@@ -39,13 +39,15 @@ use hirzla_sync::text::{fingerprint, Invitation};
 
 const USAGE: &str = "usage:
   hirzlad init  --data DIR --threshold T --shares N --shares-out DIR
-  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM
+  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
+                (version 2 with the policy locker once registered; --v1: version 1 without it)
   hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM \\
                 --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM \\
                 [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS] \\
                 [--admin-max-connections N] [--admin-max-per-source N] \\
                 [--late-retention-days DAYS]   (8 to 365, default 30)
-  hirzlad admin etat|desceller|creer-compte|point-de-controle|arreter …  (hirzlad admin aide)
+  hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter …
+                (hirzlad admin aide)
   hirzlad --version";
 
 fn hex(b: &[u8]) -> String {
@@ -118,10 +120,11 @@ fn init(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     Ok(())
 }
 
-/// Writes the invitation link (`sync-protocol.md` § 11.10, ADR 0046) on standard output:
-/// the address, the site CA and the fingerprint of the server key, read from the clear
-/// header of the data directory without unsealing it.
-fn invitation(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
+/// Writes the invitation link (`sync-protocol.md` § 11.10, ADR 0046, ADR 0086) on standard
+/// output: the address, the site CA and the fingerprint of the server key, read from the clear
+/// header of the data directory without unsealing it; version 2 with the registered policy
+/// locker, version 1 without one or with `--v1`.
+fn invitation(o: &BTreeMap<String, String>, v1: bool) -> Result<(), ServerError> {
     let header = SealHeader::read(Path::new(get(o, "data")?))?;
     let address = get(o, "address")?;
     let ok = address
@@ -137,6 +140,7 @@ fn invitation(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
         address: address.to_owned(),
         roots,
         fingerprint: fingerprint(header.server_key.as_bytes()),
+        policy_locker: if v1 { None } else { header.policy_locker },
     }
     .encode()
     .map_err(|_| ServerError::Config("the CA is too large for a link"))?;
@@ -304,7 +308,12 @@ fn main() -> ExitCode {
             Ok(())
         }
         Some("init") => options(&args[1..]).and_then(|o| init(&o)),
-        Some("invitation") => options(&args[1..]).and_then(|o| invitation(&o)),
+        Some("invitation") => {
+            // `--v1` is the one flag without a value.
+            let v1 = args[1..].iter().any(|a| a == "--v1");
+            let rest: Vec<String> = args[1..].iter().filter(|a| *a != "--v1").cloned().collect();
+            options(&rest).and_then(|o| invitation(&o, v1))
+        }
         Some("serve") => options(&args[1..]).and_then(|o| serve(&o)),
         // Administration tool (ADR 0053): French messages, its own exit codes.
         Some("admin") => {

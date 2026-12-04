@@ -148,6 +148,7 @@ fn unknown_or_missing_fields_are_refused() {
                 Event::DecoyTriggered { .. } => f.name == "secret" || f.name == "ip",
                 Event::LogStarted { .. } => true,
                 Event::AuditViewed { .. } => f.name == "member" || f.name == "account",
+                Event::AccountKindSet { .. } => f.name == "not_after_ms",
                 _ => false,
             };
             assert_eq!(result.is_ok(), optional, "{kind:?} without {}", f.name);

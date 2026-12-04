@@ -7,7 +7,7 @@ use std::sync::Arc;
 use hirzla_sync::net::client::{connect_tls, Tls};
 pub use hirzla_sync::net::client::{Client, Identity};
 pub use hirzla_sync::net::NetError;
-use hirzla_vault::model::{Id16, MemberKeys};
+use hirzla_vault::model::{Id16, MemberKeys, OpId};
 use rustls::ClientConfig;
 
 use crate::proto::{self, kind, AdminStatus, Message};
@@ -73,6 +73,25 @@ impl AdminClient {
             proto::create_account_value(keys),
         )?;
         Ok(proto::read_account(&m.body)?)
+    }
+
+    /// Registers the policy locker (ADR 0086 § 2.1); returns its `LockerCreate` identifier.
+    ///
+    /// # Errors
+    /// [`ServerError::Refused`]: 4 unknown locker, 6 already registered, 7 other fingerprint.
+    pub fn register_policy_locker(
+        &mut self,
+        locker: &Id16,
+        fingerprint: &str,
+    ) -> Result<OpId, ServerError> {
+        let m = self.request(
+            kind::ADMIN_POLICY_LOCKER,
+            proto::admin_policy_locker_value(locker, fingerprint),
+        )?;
+        proto::read_policy_locker_info(&m.body)?
+            .filter(|d| d.locker == *locker)
+            .map(|d| d.create_op)
+            .ok_or(ServerError::Malformed)
     }
 
     /// Stops the server gracefully.

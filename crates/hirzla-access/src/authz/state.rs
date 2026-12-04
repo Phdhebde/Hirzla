@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use hirzla_vault::model::{DeviceCert, Id16, MemberKeys, OpId, OpRef};
 
 use crate::control::DEFAULT_QUORUM;
+use crate::org_policy::OrgRules;
 use crate::role::{Role, SecretWrite};
 use crate::Denial;
 
@@ -52,6 +53,10 @@ pub enum Action {
     Compact,
     /// Change the quorum (`Policy`).
     SetPolicy,
+    /// Set the kind of an account (`AccountPut`, ADR 0086).
+    PutAccount,
+    /// Change the organisation policy (`OrgPolicy`, ADR 0086): with the quorum, like `Policy`.
+    SetOrgPolicy,
     /// Accept or reject a quarantined operation.
     DecideQuarantine,
     /// Add a device of `member` (`DeviceAdd`).
@@ -100,6 +105,30 @@ pub struct EpochInfo {
     pub wraps: Vec<OpRef>,
 }
 
+/// The kind of an account, from the greatest accepted `AccountPut` in total order (ADR 0086).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountEntry {
+    /// Account kind code (may be unknown to this version).
+    pub account_kind: u64,
+    /// Deadline, milliseconds since 1970.
+    pub not_after_ms: Option<u64>,
+    /// The `AccountPut` in force.
+    pub op_id: OpId,
+    /// Its author.
+    pub by: Id16,
+}
+
+/// The organisation policy in force: the greatest accepted `OrgPolicy` (ADR 0086).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrgPolicyEntry {
+    /// Rules per account kind.
+    pub rules: OrgRules,
+    /// The `OrgPolicy` in force.
+    pub op_id: OpId,
+    /// Its author.
+    pub by: Id16,
+}
+
 /// `S(X)`: the authorisation state computed from a set of accepted control operations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LockerState {
@@ -112,6 +141,8 @@ pub struct LockerState {
     pub(crate) groups: BTreeMap<Id16, Vec<Id16>>,
     pub(crate) bindings: BTreeMap<Id16, Role>,
     pub(crate) secret_roles: BTreeMap<(Id16, Id16), SecretWrite>,
+    pub(crate) accounts: BTreeMap<Id16, AccountEntry>,
+    pub(crate) org_policy: Option<OrgPolicyEntry>,
 }
 
 impl Default for LockerState {
@@ -126,6 +157,8 @@ impl Default for LockerState {
             groups: BTreeMap::new(),
             bindings: BTreeMap::new(),
             secret_roles: BTreeMap::new(),
+            accounts: BTreeMap::new(),
+            org_policy: None,
         }
     }
 }
@@ -315,6 +348,19 @@ impl LockerState {
         self.secret_roles.get(&(*secret, *member)).copied()
     }
 
+    /// Account kinds set in this locker (`AccountPut`); they only take effect in the pinned
+    /// policy locker (ADR 0086).
+    #[must_use]
+    pub fn accounts(&self) -> &BTreeMap<Id16, AccountEntry> {
+        &self.accounts
+    }
+
+    /// The organisation policy in force in this locker, if any.
+    #[must_use]
+    pub fn org_policy(&self) -> Option<&OrgPolicyEntry> {
+        self.org_policy.as_ref()
+    }
+
     fn quorum_met(&self, author: &Id16, target: Option<&Id16>, approvers: &BTreeSet<Id16>) -> bool {
         let count = approvers
             .iter()
@@ -424,7 +470,11 @@ impl LockerState {
                 }
             }
             Action::RepairEnvelope { own_devices_only } => need(role.writes() || own_devices_only),
-            Action::SetPolicy => {
+            Action::PutAccount => {
+                not_personal()?;
+                need(role == Role::Owner)
+            }
+            Action::SetPolicy | Action::SetOrgPolicy => {
                 not_personal()?;
                 need(role == Role::Owner)?;
                 if self.quorum_met(&author.member, None, approvers) {

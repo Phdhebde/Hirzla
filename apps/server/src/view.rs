@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 
 use hirzla_access::authz::{
-    compute, AuthzState, Causality, ControlOp, ControlStatus, LockerContext,
+    compute, AccountEntry, AuthzState, Causality, ControlOp, ControlStatus, LockerContext,
 };
 use hirzla_access::control::ControlBody;
 use hirzla_access::{Denial, Role};
@@ -145,6 +145,19 @@ impl LockerView {
     #[must_use]
     pub fn active(&self, member: &Id16, device: &Id16) -> bool {
         self.state.state().active_device(member, device).is_some()
+    }
+
+    /// `op_id` of the pinned `LockerCreate`.
+    #[must_use]
+    pub fn genesis(&self) -> OpId {
+        self.ctx.genesis
+    }
+
+    /// The kind of an account set in this locker (`AccountPut`, ADR 0086), as the server's
+    /// view holds it.
+    #[must_use]
+    pub fn account(&self, member: &Id16) -> Option<&AccountEntry> {
+        self.state.state().accounts().get(member)
     }
 
     /// Whether this is a personal locker.

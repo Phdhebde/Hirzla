@@ -508,6 +508,12 @@ impl MethodReply {
                         4,
                         Value::map(vec![(1, Value::Uint(retry_after_s.unwrap_or(1)))]),
                     )),
+                    // The key of `Rules` or the deadline (`docs/api-locale.md` § 27.3).
+                    MethodCode::General(ErrorCode::PolicyEnforced | ErrorCode::AccountExpired) => {
+                        if let Some(d) = retry_after_s {
+                            e.push((4, Value::map(vec![(1, Value::Uint(d))])));
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -537,7 +543,14 @@ impl MethodReply {
         if status != 0 {
             let code = MethodCode::from_status(status).ok_or(ErrorCode::Malformed)?;
             let retry = match (code, body) {
-                (MethodCode::General(ErrorCode::Throttled), Some(b)) => {
+                (
+                    MethodCode::General(
+                        ErrorCode::Throttled
+                        | ErrorCode::PolicyEnforced
+                        | ErrorCode::AccountExpired,
+                    ),
+                    Some(b),
+                ) => {
                     let d = Fields::new(b, &[1]).map_err(bad)?;
                     Some(d.req(1).and_then(uint).map_err(bad)?)
                 }

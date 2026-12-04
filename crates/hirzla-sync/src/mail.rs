@@ -353,6 +353,7 @@ mod tests {
             detail: None,
             issuer: [4; 16],
             issuer_device: [5; 16],
+            rules: None,
         }
         .encode()
         .unwrap()
