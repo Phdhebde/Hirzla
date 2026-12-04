@@ -768,6 +768,15 @@ impl ServerMode {
         // The state may have moved with the key log: check again before emitting.
         self.ensure_writable(&locker)?;
         quorum_check(self)?;
+        // A machine account is not left `Manager` by a role change either (ADR 0086 § 1),
+        // the same local control as `grant`.
+        if p.action == QuorumAction::OwnerRoleChange
+            && p.detail.and_then(Role::from_code) == Some(Role::Manager)
+            && p.target.and_then(|t| self.account_kind_of(&t))
+                == Some(hirzla_access::org_policy::AccountKind::Machine.code())
+        {
+            return Err(general(ErrorCode::InvalidInput));
+        }
         let now = self.now();
         let s = self.shared_mut(&locker)?;
         let joined = Some((request, p.approvals.clone()));

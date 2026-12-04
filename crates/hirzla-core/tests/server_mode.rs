@@ -3543,3 +3543,89 @@ fn an_unknown_account_kind_keeps_the_vault_closed() {
     assert_eq!(v.designation.map(|p| p.locker), Some([0x77; 16]));
     assert_eq!(v.alerts, vec![1]);
 }
+
+/// A server that refuses the pinned policy locker to a device does not loosen what that
+/// device has read there (ADR 0086 § 5): the rules, the export refusal and the deadline stay,
+/// also after a restart. The refusal is obtained here by removing Carol from the policy
+/// locker, whose `Revoke` the server no longer serves her.
+#[test]
+fn a_refused_policy_locker_keeps_the_policy() {
+    let tmp = tempdir();
+    let (server, mut m, racine) = joined(tmp.path(), &["alice", "bob", "carol"]);
+    let [alice, bob, carol] = &mut m[..] else {
+        unreachable!()
+    };
+    grant(alice, racine, carol.id, Role::Editor, None).unwrap();
+    let OrgReply::Created(d) = org(alice, OrgRequest::PolicyLockerCreate).unwrap() else {
+        panic!("designation expected");
+    };
+    server
+        .admin()
+        .register_policy_locker(&d.locker, &d.fingerprint)
+        .unwrap();
+    // The policy takes a quorum of two: Bob owns the policy locker too.
+    grant(alice, d.locker, bob.id, Role::Owner, None).unwrap();
+    let deadline = now_ms() + 3_600_000;
+    set_kind(alice, carol.id, AccountKind::Contractor, Some(deadline)).unwrap();
+    let rules = OrgRules {
+        by_kind: [(
+            2,
+            Rules {
+                auto_lock_max_s: Some(60),
+                export: Some(false),
+                ..Rules::default()
+            },
+        )]
+        .into(),
+    };
+    let OrgReply::Request(q) = org(alice, OrgRequest::OrgPolicyPropose { rules }).unwrap() else {
+        panic!("request expected");
+    };
+    bob.sync();
+    let token = approve(bob, &q.offer).unwrap();
+    collect(alice, &token).unwrap();
+    alice
+        .server(ServerRequest::QuorumApply { request: q.request })
+        .unwrap();
+    carol.sync();
+    let before = view(carol);
+    assert!(before.received);
+    assert_eq!(before.not_after_ms, Some(deadline));
+    assert_eq!(before.rules.auto_lock_max_s, Some(60));
+
+    assert_eq!(
+        alice.server(ServerRequest::RoleRevoke {
+            locker: d.locker,
+            member: carol.id
+        }),
+        Ok(ServerReply::Done)
+    );
+    alice.sync();
+    let reports = carol.sync();
+    assert!(
+        !reports
+            .iter()
+            .find(|r| r.locker == d.locker)
+            .unwrap()
+            .access,
+        "the server refuses the policy locker"
+    );
+
+    let kept = |carol: &mut Member| {
+        let v = view(carol);
+        assert!(v.received);
+        assert_eq!(v.not_after_ms, Some(deadline));
+        assert_eq!(v.rules, before.rules);
+        assert_eq!(
+            carol.core.auto_lock_delay(),
+            std::time::Duration::from_secs(60)
+        );
+        assert_eq!(
+            export(carol, racine, tmp.path()),
+            Err(ErrorCode::PolicyEnforced)
+        );
+    };
+    kept(carol);
+    carol.restart();
+    kept(carol);
+}

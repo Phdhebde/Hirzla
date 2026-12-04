@@ -48,7 +48,7 @@ pub(crate) enum Note {
 pub(crate) struct OrgState {
     /// The pinned policy locker.
     pub designation: Option<Designation>,
-    /// The account kind, as published (2 without `AccountPut`, or without access).
+    /// The account kind, as published (2 without `AccountPut`, or without a role there).
     pub account_kind: u64,
     /// The deadline.
     pub not_after_ms: Option<u64>,
@@ -119,9 +119,11 @@ impl ServerMode {
         }
         let designation = self.designation()?;
         let me = self.device.member_id();
+        // The signed state alone decides. A server that refuses the pinned policy locker
+        // (`access` false) removes nothing of what this device has verified: it cannot
+        // loosen a policy (ADR 0086 § 5).
         let state = self
             .policy_shared()
-            .filter(|(_, s)| s.access)
             .and_then(|(_, s)| s.replica.authorization())
             .map(|a| a.access().state())
             .filter(|st| st.role(&me).is_some());

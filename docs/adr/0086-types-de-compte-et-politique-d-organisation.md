@@ -346,6 +346,15 @@ Précisions du mainteneur (2026-12-04) :
     une prolongation ne parviendrait jamais au poste (§ 1, « Échéance »).
 16. **Fichier de `hirzla organisation proposer`** : texte, une section par type, lignes
     `clé = valeur`, parseur strict (`api-locale.md` § 27.5). Aucune dépendance.
+17. **Refus du serveur sur le casier de politique** : un poste qui tient un rôle dans le
+    casier épinglé garde le type, l'échéance et les règles lus dans sa réplique quand le
+    serveur lui refuse ce casier (erreur 4). Le repli sur les règles du type prestataire (§ 1,
+    décision 6) ne vaut que sans casier épinglé ou sans rôle dans la réplique : un refus n'est
+    pas signé, et le serveur n'assouplit pas une politique (§ 5). Conséquence : un compte
+    retiré du casier de politique, à qui le serveur ne sert plus le `Revoke`, garde la
+    dernière politique reçue.
+18. **Machine et quorum** : le contrôle local qui refuse `Owner` ou `Manager` à un compte
+    machine vaut aussi pour le changement de rôle d'un `Owner` appliqué par quorum.
 
 ## Points ouverts
 

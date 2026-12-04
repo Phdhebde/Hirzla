@@ -2893,7 +2893,8 @@ navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serv
   n'y en ait pas encore d'épinglé) ; sinon `Unauthorized`.
 - 201, 203 et 205 répondent aussi les codes du mode Serveur (§ 15.5).
 - 203 refuse `Owner` ou `Manager` pour un compte machine dans tout `RoleGrant` ultérieur
-  (`InvalidInput`), et une échéance pour un compte interne.
+  (`InvalidInput`), et une échéance pour un compte interne. `QuorumApply` d'un changement de
+  rôle qui laisserait `Manager` un compte machine répond aussi `InvalidInput`.
 
 ### 27.3 Erreurs
 
@@ -2912,6 +2913,10 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
 - À chaque ouverture et après chaque synchronisation du casier de politique, le noyau calcule
   les règles du type du compte et applique le plus strict entre elles et les réglages locaux
   (§ 6 réglages ; ADR 0086 § 3). Le réglage local n'est pas réécrit.
+- Le type, l'échéance et les règles se lisent dans la réplique du casier épinglé tant que le
+  membre courant y tient un rôle. Un refus du serveur sur ce casier (erreur 4,
+  `sync-protocol.md`) n'y change rien : la dernière politique lue reste appliquée (ADR 0086
+  § 5, décision 17).
 - `LockerExport` (§ 19) répond `PolicyEnforced` si `export` vaut `false`.
 - Une méthode inscrite hors de `unlock_methods` répond `MethodUnavailable` (§ 21) ;
   `EnrollMethod` d'une telle méthode répond `PolicyEnforced`. Le mot de passe (`kind = 1`) et
