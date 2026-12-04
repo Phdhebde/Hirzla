@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths-ignore: ["docs/**", "website/**", "brand/**", "**/*.md"]
   pull_request:
     paths-ignore: ["docs/**", "website/**", "brand/**", "**/*.md"]
@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels its previous run; runs on main always finish.
+# A new push to a pull request cancels its previous run; runs on main and dev always finish.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -22,9 +22,10 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
-  # Which jobs this run needs (.github/scripts/ci-scope.py): a pull request runs only the jobs
-  # whose application, or a crate it depends on, changed. A push to main runs everything.
-  # A skipped job counts as passed for a required check.
+  # Which jobs this run needs (.github/scripts/ci-scope.py): a pull request into dev runs only
+  # the jobs whose application, or a crate it depends on, changed. A push to dev or main, and
+  # the release pull request into main, run everything: whatever reaches dev and whatever ships
+  # has passed every job, though a skipped job counts as passed for a required check.
   changes:
     name: scope
     runs-on: ubuntu-latest
@@ -46,8 +47,11 @@ jobs:
         with:
           fetch-depth: 2
       - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
+          if [ "$EVENT" = pull_request ] && [ "$BASE" != main ]; then
             python3 .github/scripts/ci-scope.py HEAD^1 HEAD
           else
             python3 .github/scripts/ci-scope.py --all
