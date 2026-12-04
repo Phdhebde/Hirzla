@@ -73,11 +73,11 @@ jobs:
         run: |
           rustup toolchain install
           rustup show
-      # Dependencies only (Cargo home and target/deps). Saved from main alone: pull requests
-      # restore it and never write one.
+      # Dependencies only (Cargo home and target/deps). Saved from main and dev alone: a pull
+      # request restores the cache of its base branch (dev) or of main, and never writes one.
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
       # aws-lc-rs builds the AWS-LC C library (ADR 0009): CMake on every OS,
       # NASM for the x86-64 assembly on Windows.
       - name: CMake
@@ -127,7 +127,7 @@ jobs:
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
       - name: Build tools and swtpm
         run: sudo rm -f /var/lib/man-db/auto-update && sudo apt-get update && sudo apt-get install -y cmake libssl-dev swtpm swtpm-tools
       - name: tpm2-tss
@@ -162,7 +162,7 @@ jobs:
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
       - name: CMake
         uses: jwlawson/actions-setup-cmake@v2
         with:
@@ -191,7 +191,7 @@ jobs:
         run: rustup toolchain install && rustup target add aarch64-linux-android
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
       - name: cargo-ndk
         run: cargo install cargo-ndk --locked --version 4.1.2
       - name: Clippy
@@ -218,7 +218,7 @@ jobs:
         run: rustup toolchain install && rustup target add aarch64-apple-ios aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
       - name: Clippy (iPhone)
         run: >-
           cargo clippy --locked --target aarch64-apple-ios -p hirzla-keystore -p hirzla-core
@@ -292,7 +292,7 @@ jobs:
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
       - name: Build tools
         run: sudo rm -f /var/lib/man-db/auto-update && sudo apt-get update && sudo apt-get install -y cmake libclang-dev libssl-dev
       - uses: actions/setup-node@v4
