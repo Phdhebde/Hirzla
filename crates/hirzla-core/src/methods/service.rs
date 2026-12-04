@@ -38,7 +38,7 @@ const MAX_METHODS: usize = 8;
 pub type MethodRefusal = (MethodCode, Option<u64>);
 
 fn general(e: ErrorReply) -> MethodRefusal {
-    (MethodCode::General(e.code), e.retry_after_s)
+    (MethodCode::General(e.code), e.retry_after_s.or(e.detail))
 }
 
 fn verr(e: VaultError) -> MethodRefusal {
@@ -371,6 +371,13 @@ impl Core {
         if is_classical_kind(kind) && !accept_classical_risk {
             return Err(Err(method(MethodCode::ClassicalFactorNotAccepted)));
         }
+        // A method the organisation does not allow is not enrolled (ADR 0086 § 3).
+        if !self.method_allowed(kind) {
+            return Err(Err((
+                MethodCode::General(ErrorCode::PolicyEnforced),
+                Some(hirzla_access::org_policy::RULE_UNLOCK_METHODS),
+            )));
+        }
         match self.verify_master(password) {
             Ok(()) => {}
             Err(VaultError::Unlock) => {
@@ -554,7 +561,17 @@ impl Core {
         }
         match Vault::open_with_hardware(&self.config.vault_path, rank, key, material.as_bytes()) {
             Ok(v) => {
+                let kind = v
+                    .unlock_methods()
+                    .ok()
+                    .and_then(|m| m.get(rank).map(|m| m.kind));
                 self.opened(v).map_err(general)?;
+                // A method outside the organisation's list opens nothing (ADR 0086 § 3): the
+                // policy is read once the vault is open, which closes it again.
+                if !kind.is_some_and(|k| self.method_allowed(k)) {
+                    self.lock(crate::events::LockReason::Policy);
+                    return Err(method(MethodCode::Unavailable));
+                }
                 Ok(MethodReply::Done)
             }
             Err(VaultError::Unlock) => {

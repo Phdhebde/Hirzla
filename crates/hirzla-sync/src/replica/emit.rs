@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use hirzla_access::org_policy::OrgRules;
 use hirzla_access::Role;
 use hirzla_crypto::sym::SymmetricKey;
 use hirzla_crypto::util::random_array;
@@ -22,8 +23,8 @@ use crate::authz::{AuthorizationState, Authorizer};
 use crate::codec::{copy_key, seal_epoch_wrap};
 use crate::compact::{compact_past_value, MAX_PRUNED};
 use crate::control::{
-    Approval, ControlBody, DeviceAdd, DeviceRemove, DeviceRevocation, EpochWrap, Grant,
-    LockerCreate, Policy, Revoke, Rotate,
+    AccountPut, Approval, ControlBody, DeviceAdd, DeviceRemove, DeviceRevocation, EpochWrap, Grant,
+    LockerCreate, OrgPolicy, Policy, Revoke, Rotate,
 };
 use crate::device::{envelope_for, LocalDevice};
 use crate::op::{seal_and_sign, OpDraft};
@@ -700,6 +701,47 @@ impl<A: Authorizer> Replica<A> {
                 owner_removal_quorum,
                 request_id,
                 approvals,
+            }),
+            None,
+        )
+    }
+
+    /// `AccountPut` (35, ADR 0086): the kind of an account, in the policy locker. Whether
+    /// this locker is the pinned policy locker is the caller's check (`hirzla-core`).
+    ///
+    /// # Errors
+    /// [`SyncError::NoCurrentEpoch`] or a cryptographic failure.
+    pub fn account_put(
+        &mut self,
+        member: Id16,
+        account_kind: u64,
+        not_after_ms: Option<u64>,
+    ) -> Result<OpId, SyncError> {
+        self.emit_control(
+            ControlBody::AccountPut(AccountPut {
+                member,
+                account_kind,
+                not_after_ms,
+            }),
+            None,
+        )
+    }
+
+    /// `OrgPolicy` (36, ADR 0086), with the approvals of action 5 gathered beforehand.
+    ///
+    /// # Errors
+    /// [`SyncError::NoCurrentEpoch`] or a cryptographic failure.
+    pub fn org_policy(
+        &mut self,
+        request_id: Id16,
+        approvals: Vec<Approval>,
+        rules: OrgRules,
+    ) -> Result<OpId, SyncError> {
+        self.emit_control(
+            ControlBody::OrgPolicy(OrgPolicy {
+                request_id,
+                approvals,
+                rules,
             }),
             None,
         )

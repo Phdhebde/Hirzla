@@ -164,6 +164,7 @@ fn approval(w: &World, approver: usize, request_id: [u8; 16], target: OpId) -> A
             issuer: w.members[1].id(),
             approver_member: dev.member_id(),
             approver_device: dev.device_id(),
+            rules_hash: None,
         },
     )
     .unwrap()

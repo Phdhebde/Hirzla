@@ -165,6 +165,7 @@ fn cases() -> Vec<(&'static str, Vec<u8>)> {
                 issuer: [0xA1; 16],
                 approver_member: [0xA2; 16],
                 approver_device: [0xD2; 16],
+                rules_hash: None,
             }
             .encode()
             .unwrap(),
@@ -180,6 +181,7 @@ fn cases() -> Vec<(&'static str, Vec<u8>)> {
                 issuer: [0xA1; 16],
                 approver_member: [0xA2; 16],
                 approver_device: [0xD2; 16],
+                rules_hash: None,
             }
             .encode()
             .unwrap(),
@@ -195,6 +197,7 @@ fn cases() -> Vec<(&'static str, Vec<u8>)> {
                 issuer: [0xA1; 16],
                 approver_member: [0xA2; 16],
                 approver_device: [0xD2; 16],
+                rules_hash: None,
             }
             .encode()
             .unwrap(),

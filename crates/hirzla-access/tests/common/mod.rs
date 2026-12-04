@@ -503,6 +503,7 @@ pub fn approvals(
                 issuer,
                 approver_member: d.member,
                 approver_device: d.device,
+                rules_hash: None,
             }
             .approve(&d.sign)
             .unwrap()

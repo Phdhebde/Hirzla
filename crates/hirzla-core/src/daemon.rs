@@ -29,6 +29,7 @@ use crate::locker_export::proto::{is_export_request, ExportCode, ExportReply, Ex
 use crate::locker_export::service as export_service;
 use crate::methods::proto::{is_method_request, MethodCode, MethodReply, MethodRequest};
 use crate::methods::service::{run_gesture, Prepared};
+use crate::org::proto::{is_org_request, OrgReply, OrgRequest};
 use crate::passkey::proto::{is_passkey_request, PasskeyReply, PasskeyRequest};
 use crate::proto::{
     read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Op, Reply, Request,
@@ -1132,6 +1133,42 @@ fn serve_export(
     write_frame(conn, &body).is_ok()
 }
 
+/// Answers an organisation policy request (`docs/api-locale.md` § 27). The browser profile
+/// is refused. Returns `false` if the connection must close.
+fn serve_org(
+    conn: &mut Connection,
+    core: &Mutex<Core>,
+    log: &Log,
+    frame: &[u8],
+    profile: ClientProfile,
+) -> bool {
+    let (id, result) = match OrgRequest::decode(frame) {
+        Ok((id, request)) if profile != ClientProfile::Full => {
+            let code = ServerCode::General(ErrorCode::Unauthorized);
+            log.record(Event::OrgRequest {
+                op: request.op(),
+                result: code.name(),
+            });
+            (id, Err(code))
+        }
+        Ok((id, request)) => (
+            id,
+            core.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .handle_org(request),
+        ),
+        Err((id, code)) => {
+            log.record(Event::BadMessage);
+            (id, Err(code))
+        }
+    };
+    let Ok(body) = OrgReply::encode(id, &result) else {
+        return false;
+    };
+    drop(result);
+    write_frame(conn, &body).is_ok()
+}
+
 /// Answers a folder request (`docs/api-locale.md` § 20). The browser profile is refused
 /// (§ 20.1). Returns `false` if the connection must close.
 fn serve_folder(
@@ -1290,6 +1327,12 @@ fn serve(
         }
         if is_export_request(&frame) {
             if serve_export(&mut conn, core, log, &frame, profile) {
+                continue;
+            }
+            break;
+        }
+        if is_org_request(&frame) {
+            if serve_org(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;

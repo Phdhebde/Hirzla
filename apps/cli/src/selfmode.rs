@@ -25,6 +25,7 @@ fn self_message(code: SelfCode, retry_after_s: Option<u64>) -> String {
             code,
             retry_after_s,
             versions: Vec::new(),
+            detail: retry_after_s,
         }),
         SelfCode::ImportUnsupported => "base KeePass non prise en charge : seules les bases \
              KDBX 3.1 et 4 (AES-KDF, Argon2d ou Argon2id ; AES-256 ou ChaCha20) protégées par \

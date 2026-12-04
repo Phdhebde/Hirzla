@@ -452,12 +452,16 @@ identifiant de secret, ni chemin).
 | `bad_message` | — |
 | `vault_created`, `unlocked`, `stopped` | — |
 | `unlock_failed` | `failures` |
-| `locked` | `reason` (`request`, `inactivity`, `shutdown`) |
+| `locked` | `reason` (`request`, `inactivity`, `shutdown` ; `policy` : échéance du compte passée ou politique illisible, § 27.4) |
 | `auto_type` | `what` (`username`, `password`, `username_and_password`, `other`), `target` (`terminal`, `application`) ; § 18.1 |
 | `agent_request` | `op` (nom de l'opération agent), `result` (`ok`, nom de l'erreur ou motif de refus d'une autorisation, § 13) |
 | `server_request` | `op` (nom de l'opération du mode Serveur), `result` (`ok` ou nom de l'erreur, § 15) |
 | `totp_request` | `op` (`totp_code`, `totp_set`, `totp_clear`, `totp_create`), `result` (`ok` ou nom de l'erreur, § 22) ; jamais un code |
 | `vault_refused` | `reason` (`absent`, `unreadable`, `id_mismatch`) : le fichier du coffre n'est pas celui que le noyau a été lancé pour servir (§ 25.3) ; `reason=exists` : un noyau provisoire a trouvé un fichier là où il devait créer un coffre (§ 25.9) ; jamais un identifiant ni un chemin |
+| `org_request` | `op` (nom de l'opération 200 à 205), `result` (`ok` ou nom de l'erreur, § 27) |
+| `org_policy_applied` | `keys` : ensemble des clés de `Rules` appliquées, en bits (bit `k` pour la clé `k`) ; écrit quand cet ensemble change, jamais une valeur (§ 27.4) |
+| `org_alert` | `kind` (code de l'alerte, § 27.1) ; écrit quand l'alerte apparaît |
+| `account_expired`, `policy_unreadable`, `policy_locker_pinned`, `policy_locker_confirmed` | — ; jamais d'identifiant de casier ni d'empreinte (§ 27.4) |
 
 Tests : un test parcourt tous les événements et vérifie la forme des valeurs ; les tests de bout
 en bout cherchent dans le journal réel le mot de passe maître, les secrets et les titres
@@ -495,7 +499,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **17** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **18** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 5. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
 - La version 17 ajoute `VaultErase` (17) (§ 26, ADR 0091). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 17 que pour `VaultErase` ; un noyau plus ancien répond `UnsupportedVersion`, et le client dit que ce noyau ne sait pas supprimer un coffre.
 - La version 16 ajoute `VaultInfo` (16) (§ 25.4, ADR 0085). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 16 que pour `VaultInfo`.
 - La version 15 ajoute `ReadSets` (15) et les clés 4 à 7 d'`Update` (§ 24, ADR 0082). Elle ne change rien aux autres opérations. Un client n'envoie un `Update` en version 15 que s'il porte l'une de ces clés ; sinon, en version 1.
@@ -2853,3 +2858,128 @@ réessayer ; l'écran de verrouillage ne vient qu'à sa fermeture.
 
 Le format du coffre, l'annexe, le protocole de synchronisation et le serveur. `coffres
 retirer` garde son sens : retirer l'entrée sans effacer le fichier.
+
+## 27. Politique d'organisation (version 18)
+
+Décision : ADR 0086 (accepté), lot A. Types de compte, casier de politique et règles 1 à 5, 9
+et 10. Les appareils d'approbation et les règles 6 à 8 viennent avec l'ADR 0084 (lot B).
+Opérations **200 à 205**, erreurs **200 à 202**, profil complet seulement (le profil
+navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serveur
+(`Locked`, `NoVault` ; en mode Self : `Unsupported`).
+
+### 27.1 Types
+
+| Nom | Encodage |
+| --- | --- |
+| Type de compte | `uint` : 1 interne, 2 prestataire, 3 machine (`sync-protocol.md` § 7.3) |
+| Règles | map `Rules` de l'ADR 0086 § 3, mêmes clés, types et bornes |
+| Désignation | `{1: casier bstr(16), 2: empreinte tstr(20), 3: vérifiée bool}` ; empreinte : `format.md` § 5.5 |
+| Réglage imposé | `{1: clé de Rules uint, 2: valeur locale, 3: valeur appliquée}` : un réglage local ramené à la règle |
+| Alerte | `uint` : 1 désignation différente du casier épinglé reçue (refusée) ; 2 `AccountPut` ou `OrgPolicy` acceptée dans un autre casier que le casier épinglé ; 3 secret dans le casier de politique ; 4 compte machine `Owner` ou `Manager` d'un casier tenu ici (ADR 0086 § 1, § 2, § 2.1). Un code inconnu est à afficher comme « alerte inconnue » |
+| Action d'accord | valeur **5** ajoutée au type du § 15.2 : changement de la politique d'organisation (`OrgPolicy`, `sync-protocol.md` § 7.7) ; 4 reste le contrôle local d'export |
+
+### 27.2 Opérations
+
+| Code | Nom | Réseau | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 200 | `OrgPolicyRead` | non | — | `{1?: désignation, 2: type de compte, 3?: échéance uint (ms), 4: règles appliquées, 5: [réglage imposé], 6: politique reçue bool, 7: [clé de Rules uint], 8: [alerte]}` ; 1 absent sans casier épinglé ; 6 `false` tant qu'aucune `OrgPolicy` n'est lue (règles du type prestataire, ADR 0086 § 1) ; 7 : clés connues mais pas encore appliquées (6 à 8 au lot A) ; 8 : alertes en cours, triées, sans doublon (§ 27.4) |
+| 201 | `PolicyLockerCreate` | oui | — | `{1: désignation}` : crée le casier de politique (`LockerCreate`), le membre courant en est `Owner` ; l'empreinte est à donner à l'administrateur |
+| 202 | `PolicyLockerConfirm` | non | `{1: empreinte}` | — : passe `verified` à `true` si l'empreinte est égale (comparaison à temps constant), sinon `InvalidInput` |
+| 203 | `AccountKindSet` | oui | `{1: membre, 2: type de compte, 3?: échéance uint (ms)}` | — : publie l'`AccountPut`, puis le `Grant` de `Reader` si le membre n'a pas de rôle dans le casier de politique |
+| 204 | `AccountKindList` | non | — | `{1: [{1: membre, 2: type de compte, 3?: échéance uint, 4?: nom affiché, 5: lecteur bool, 6: expiré bool}]}` : comptes connus du casier de politique ; 5 `false` si le `Grant` manque ; 6 `true` si l'échéance est passée à l'heure du serveur estimée : l'interface propose aux propriétaires le `Revoke` du compte dans les casiers où il tient un rôle (ADR 0086 § 1) |
+| 205 | `OrgPolicyPropose` | oui | `{1: {type de compte: règles}}` | état d'une demande (§ 15.2) : prépare une `OrgPolicy` ; le quorum se réunit par `QuorumSend`, `QuorumInbox` et `QuorumRespond` (§ 15), action 5 ; la demande porte les règles proposées (`sync-protocol.md` § 7.8, clé 9) |
+
+- 201, 203 et 205 exigent que le membre courant soit `Owner` du casier de politique (201 : qu'il
+  n'y en ait pas encore d'épinglé) ; sinon `Unauthorized`.
+- 201, 203 et 205 répondent aussi les codes du mode Serveur (§ 15.5).
+- 203 refuse `Owner` ou `Manager` pour un compte machine dans tout `RoleGrant` ultérieur
+  (`InvalidInput`), et une échéance pour un compte interne.
+
+### 27.3 Erreurs
+
+| Code | Nom | Sens | Détails (`body`) |
+| --- | --- | --- | --- |
+| 200 | `PolicyEnforced` | Refusé par la politique de l'organisation (export, copie entre coffres, inscription d'une méthode non permise) | `{1: clé de Rules uint}` |
+| 201 | `AccountExpired` | Échéance du compte passée : coffre verrouillé, ouverture refusée | `{1: échéance uint (ms)}` |
+| 202 | `PolicyUnreadable` | Politique illisible par cette version : coffre verrouillé, ouverture refusée | — |
+
+`AccountExpired` et `PolicyUnreadable` répondent aussi à `Unlock` et `UnlockWithMethod`
+(versions 1 et 12) : c'est le seul cas où ces opérations renvoient un code d'une version plus
+récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir le coffre.
+
+### 27.4 Application par le noyau
+
+- À chaque ouverture et après chaque synchronisation du casier de politique, le noyau calcule
+  les règles du type du compte et applique le plus strict entre elles et les réglages locaux
+  (§ 6 réglages ; ADR 0086 § 3). Le réglage local n'est pas réécrit.
+- `LockerExport` (§ 19) répond `PolicyEnforced` si `export` vaut `false`.
+- Une méthode inscrite hors de `unlock_methods` répond `MethodUnavailable` (§ 21) ;
+  `EnrollMethod` d'une telle méthode répond `PolicyEnforced`. Le mot de passe (`kind = 1`) et
+  le kit de recouvrement (`kind = 6`) restent permis.
+- Échéance : heure du serveur estimée (ADR 0086 § 3.2) ; la dernière heure du serveur est gardée dans l'annexe du mode Serveur (`format.md` § 15.2, clé 10).
+- Échéance passée à l'ouverture : quand `Unlock` ou `UnlockWithMethod` (versions 1 et 12)
+  aboutirait à `AccountExpired`, le noyau, une fois le facteur vérifié, synchronise le **seul**
+  casier de politique (session, registre des clés, `Pull` et `Push` de ce casier), puis
+  réévalue. Aucune autre opération n'est servie pendant ce temps et aucun autre casier n'est
+  touché. Une échéance prolongée entre-temps ouvre le coffre ; sinon (échéance toujours passée,
+  serveur injoignable, session refusée), le coffre reste verrouillé et l'opération répond
+  `AccountExpired`. Un verrouillage en cours de session (tick) ne synchronise pas.
+- Alertes (clé 8 de `OrgPolicyRead`) : calculées à chaque lecture depuis les répliques tenues
+  ici (2 à 4) ; l'alerte 1 est notée à la réception d'une désignation différente (`GetPolicyLocker`
+  ou lien d'invitation) et vaut jusqu'au verrouillage du coffre ; chaque synchronisation la
+  note de nouveau. L'alerte 2 n'existe qu'avec un casier
+  épinglé. Les opérations en cause gardent leur statut (ADR 0086 § 2) : l'alerte ne rejette
+  rien.
+- Journal local du noyau (§ 8) : `org_policy_applied` (clés de `Rules` appliquées, en bits,
+  sans valeur locale), `account_expired`, `policy_unreadable`, `policy_locker_pinned`,
+  `policy_locker_confirmed`, `org_alert` (code de l'alerte, à son apparition) ; jamais
+  d'identifiant de casier ni d'empreinte.
+
+### 27.5 Par client
+
+- **Ligne de commande** : `hirzla organisation politique` (200),
+  `hirzla organisation creer-politique` (201), `hirzla organisation confirmer EMPREINTE` (202),
+  `hirzla organisation comptes` (204), `hirzla organisation type MEMBRE TYPE [--echeance DATE]`
+  (203), `hirzla organisation proposer FICHIER` (205).
+
+  Le FICHIER de `proposer` est un texte UTF-8, une section par type de compte, chacune suivie
+  de lignes `clé = valeur` :
+
+  ```text
+  # Les lignes vides et celles qui commencent par « # » sont ignorées.
+  [prestataire]
+  verrouillage_max = 300
+  verrouillage_veille = oui
+  methodes = mot-de-passe, fido2, kit
+  export = non
+
+  [interne]
+  verrouillage_max = 900
+  ```
+
+  | Section | Type |
+  | --- | --- |
+  | `[interne]` | 1 |
+  | `[prestataire]` | 2 |
+  | `[machine]` | 3 |
+
+  | Clé | Règle (`Rules`) | Valeur |
+  | --- | --- | --- |
+  | `verrouillage_max` | 1 | secondes, 30 à 86 400 |
+  | `verrouillage_veille` | 2 | `oui` ou `non` |
+  | `verrouillage_session` | 3 | `oui` ou `non` |
+  | `methodes` | 4 | 1 à 16 noms séparés par des virgules, sans doublon : `mot-de-passe` (1), `tpm` (2), `touchid` (3), `fido2` (4), `hello` (5), `kit` (6), `empreinte-android` (7), `poste` (8) |
+  | `presse_papiers_max` | 5 | secondes, 5 à 600 |
+  | `approbation` | 6 | `0` ou `1` |
+  | `approbateur_distinct` | 7 | `oui` ou `non` |
+  | `grace_max` | 8 | secondes, 0 à 3 600 |
+  | `copie_entre_coffres` | 9 | `oui` ou `non` |
+  | `export` | 10 | `oui` ou `non` |
+
+  Le parseur est strict : une section, une clé ou une valeur inconnue, une valeur hors bornes,
+  une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans
+  section sont refusés avec le numéro de la ligne ; rien n'est envoyé. Une section vide est
+  permise (aucune contrainte pour ce type). Un type absent du fichier n'a pas de règles.
+- **Application de poste, Android, iOS** : réglages ramenés grisés, « Imposé par
+  l'organisation » ; écran « Organisation » (type du compte, échéance, empreinte du casier de
+  politique et confirmation) ; pour un `Owner`, gestion des types et de la politique.

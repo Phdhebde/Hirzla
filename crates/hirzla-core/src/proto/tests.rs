@@ -387,7 +387,20 @@ fn every_reply_round_trips() {
             code: ErrorCode::Throttled,
             retry_after_s: Some(4),
             versions: vec![],
+            detail: None,
         }),
+    );
+    // Version 18 refusals answer `Unlock` too, with their detail (§ 27.3).
+    reply_round_trip(
+        Op::Unlock,
+        Err(ErrorReply::with_detail(
+            ErrorCode::AccountExpired,
+            1_700_000_000_000,
+        )),
+    );
+    reply_round_trip(
+        Op::Unlock,
+        Err(ErrorReply::new(ErrorCode::PolicyUnreadable)),
     );
     reply_round_trip(
         Op::Status,
@@ -987,7 +1000,6 @@ fn set_changes_are_the_difference() {
 /// `VaultErase` (version 17, ADR 0091, `docs/api-locale.md` § 26.1).
 #[test]
 fn vault_erase_is_version_17() {
-    assert_eq!(PROTOCOL_VERSION, 17);
     assert!(SUPPORTED_VERSIONS.contains(&ERASE_VERSION));
     let erase = Request::VaultErase { vault: [0x5a; 16] };
     let b = erase.encode(3).unwrap();
@@ -1105,4 +1117,24 @@ fn vault_info_is_version_16() {
     ] {
         assert!(Reply::decode(Op::VaultInfo, &reply(body)).is_err());
     }
+}
+
+/// Version 18 (ADR 0086, `docs/api-locale.md` § 10, § 27): announced by `Status`, and its
+/// refusals 200 to 202 are general codes.
+#[test]
+fn version_18_is_announced_with_its_codes() {
+    assert_eq!(PROTOCOL_VERSION, 18);
+    assert_eq!(SUPPORTED_VERSIONS, &[1, 2, 7, 8, 15, 16, 17, 18]);
+    for (n, c) in [
+        (200, ErrorCode::PolicyEnforced),
+        (201, ErrorCode::AccountExpired),
+        (202, ErrorCode::PolicyUnreadable),
+    ] {
+        assert_eq!(ErrorCode::from_u64(n), Some(c));
+        assert_eq!(c as u64, n);
+    }
+    reply_round_trip(
+        Op::Unlock,
+        Err(ErrorReply::with_detail(ErrorCode::PolicyEnforced, 10)),
+    );
 }

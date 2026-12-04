@@ -386,6 +386,7 @@ fn reused_request_id() {
                 issuer: alice,
                 approver_member: bob,
                 approver_device: dev.device_id(),
+                rules_hash: None,
             },
         )
         .unwrap()
@@ -416,6 +417,7 @@ fn approvals_bad_signature_and_non_owner() {
         issuer: alice,
         approver_member: m,
         approver_device: d,
+        rules_hash: None,
     };
     // Signed for another quorum than the operation carries.
     let bob_dev = Arc::clone(&w.devices[1]);

@@ -14,6 +14,7 @@ use crate::connections::proto::ConnectionOp;
 use crate::folders::proto::FolderOp;
 use crate::locker_export::proto::ExportOp;
 use crate::methods::proto::MethodOp;
+use crate::org::proto::OrgOp;
 use crate::passkey::proto::PasskeyOp;
 use crate::proto::{ErrorCode, Op, Typed};
 use crate::selfmode::proto::SelfOp;
@@ -92,6 +93,9 @@ pub enum LockReason {
     SessionLock,
     /// The vault is being erased (ADR 0091).
     Erase,
+    /// The organisation policy: the account's deadline passed, or the policy cannot be read
+    /// by this version (ADR 0086).
+    Policy,
 }
 
 /// An event of the log.
@@ -254,6 +258,33 @@ pub enum Event {
         /// Outcome.
         result: &'static str,
     },
+    /// An organisation policy request was answered (`docs/api-locale.md` § 27).
+    OrgRequest {
+        /// Operation.
+        op: OrgOp,
+        /// Outcome: `ok` or the name of the error.
+        result: &'static str,
+    },
+    /// The organisation policy applies to the open vault (§ 27.4): the keys of `Rules` that
+    /// constrain it, as a bit set (bit `k` for key `k`), never a value.
+    OrgPolicyApplied {
+        /// Keys applied.
+        keys: u16,
+    },
+    /// The account's deadline passed: the vault is locked and not opened.
+    AccountExpired,
+    /// The organisation policy cannot be read by this version: the vault is locked and not
+    /// opened.
+    PolicyUnreadable,
+    /// A policy locker was pinned (neither its identifier nor its fingerprint).
+    PolicyLockerPinned,
+    /// The fingerprint of the policy locker was confirmed.
+    PolicyLockerConfirmed,
+    /// An organisation alert appeared (`docs/api-locale.md` § 27.1): its code only.
+    OrgAlert {
+        /// Code of the alert.
+        kind: u64,
+    },
 }
 
 impl Event {
@@ -304,6 +335,7 @@ impl Event {
                     LockReason::Sleep => "sleep",
                     LockReason::SessionLock => "session_lock",
                     LockReason::Erase => "erase",
+                    LockReason::Policy => "policy",
                 }
             ),
             Event::VaultRefused { reason } => {
@@ -368,6 +400,15 @@ impl Event {
             Event::ServerRequest { op, result } => {
                 write!(out, "event=server_request op={} result={result}", op.name())
             }
+            Event::OrgRequest { op, result } => {
+                write!(out, "event=org_request op={} result={result}", op.name())
+            }
+            Event::OrgPolicyApplied { keys } => write!(out, "event=org_policy_applied keys={keys}"),
+            Event::AccountExpired => write!(out, "event=account_expired"),
+            Event::PolicyUnreadable => write!(out, "event=policy_unreadable"),
+            Event::PolicyLockerPinned => write!(out, "event=policy_locker_pinned"),
+            Event::PolicyLockerConfirmed => write!(out, "event=policy_locker_confirmed"),
+            Event::OrgAlert { kind } => write!(out, "event=org_alert kind={kind}"),
         };
     }
 
@@ -481,8 +522,32 @@ mod tests {
             LockReason::Shutdown,
             LockReason::Sleep,
             LockReason::SessionLock,
+            LockReason::Erase,
+            LockReason::Policy,
         ] {
             events.push(Event::Locked { reason });
+        }
+        events.extend([
+            Event::OrgPolicyApplied { keys: 0 },
+            Event::OrgPolicyApplied {
+                keys: 0b110_0011_1110,
+            },
+            Event::AccountExpired,
+            Event::PolicyUnreadable,
+            Event::PolicyLockerPinned,
+            Event::PolicyLockerConfirmed,
+            Event::OrgAlert { kind: 1 },
+            Event::OrgAlert { kind: 4 },
+        ]);
+        for op in OrgOp::ALL {
+            for result in [
+                "ok",
+                "unauthorized",
+                "policy_enforced",
+                "server_unreachable",
+            ] {
+                events.push(Event::OrgRequest { op, result });
+            }
         }
         for reason in [
             VaultRefusal::Absent,
@@ -495,7 +560,7 @@ mod tests {
         for n in 1..=16 {
             let op = Op::from_u64(n).unwrap_or(Op::Status);
             events.push(Event::Request { op, error: None });
-            for c in 1..=17 {
+            for c in (1..=17).chain(200..=202) {
                 events.push(Event::Request {
                     op,
                     error: ErrorCode::from_u64(c),

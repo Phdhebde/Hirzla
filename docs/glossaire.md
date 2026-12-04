@@ -75,3 +75,10 @@ l'anglais dans le code.
 | Aiguillage | `VaultRouter` | Partie du client qui trouve, lance et vérifie le noyau d'un coffre (ADR 0085) |
 | Emplacement de noyau | `CoreSlot` | Sur Android, l'un des seize processus déclarés d'avance, qui sert au plus un coffre (ADR 0085, étape 5) |
 | Coffre actif | `ActiveVault` | Dans une application, le coffre que visent les commandes de l'écran en cours (ADR 0085) |
+| Type de compte | `AccountKind` | Interne, prestataire ou machine ; signé par un propriétaire de l'organisation dans le casier de politique (ADR 0086) |
+| Casier de politique | `PolicyLocker` | Casier sans secret où chaque compte est lecteur ; porte les types de compte et la politique d'organisation ; épinglé par chaque poste et confirmé hors bande (ADR 0086) |
+| Politique d'organisation | `OrgPolicy` | Règles imposées aux coffres rattachés, par type de compte ; le noyau applique le plus strict entre elles et les réglages locaux (ADR 0086) |
+| Échéance | `NotAfter` | Date après laquelle un compte prestataire ou machine n'ouvre plus de session ni son coffre (ADR 0086) |
+| Imposé par l'organisation | `PolicyEnforced` | Réglage local ramené à la règle de la politique, ou action refusée par elle (ADR 0086) |
+| Appareil d'approbation | `ApproverDevice` | Appareil d'un membre qui donne l'accord avant un descellement (ADR 0084, ADR 0086 lot B) |
+| Liste d'approbation | `ApproverSet` | Appareils d'approbation d'un membre, ordonnés, signés par sa clé (ADR 0086 lot B) |

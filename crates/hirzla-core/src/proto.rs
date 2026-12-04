@@ -16,10 +16,11 @@ use zeroize::Zeroizing;
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 17;
+pub const PROTOCOL_VERSION: u64 = 18;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
-/// belong to families of operations with their own code ranges.
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17];
+/// belong to families of operations with their own code ranges. Version 18 carries the
+/// organisation policy (operations 200 to 205, `crate::org`).
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).
@@ -87,10 +88,19 @@ pub enum ErrorCode {
     Corrupt = 16,
     /// Internal failure.
     Internal = 17,
+    /// Refused by the organisation policy (version 18, ADR 0086): the key of `Rules` in the
+    /// details.
+    PolicyEnforced = 200,
+    /// The account's deadline has passed (version 18): the vault stays locked; the deadline
+    /// in the details.
+    AccountExpired = 201,
+    /// The organisation policy cannot be read by this version (version 18): the vault stays
+    /// locked.
+    PolicyUnreadable = 202,
 }
 
 impl ErrorCode {
-    const ALL: [ErrorCode; 17] = [
+    const ALL: [ErrorCode; 20] = [
         ErrorCode::Malformed,
         ErrorCode::UnsupportedVersion,
         ErrorCode::UnknownOperation,
@@ -108,6 +118,9 @@ impl ErrorCode {
         ErrorCode::Busy,
         ErrorCode::Corrupt,
         ErrorCode::Internal,
+        ErrorCode::PolicyEnforced,
+        ErrorCode::AccountExpired,
+        ErrorCode::PolicyUnreadable,
     ];
 
     /// The code from its number.
@@ -137,6 +150,9 @@ impl ErrorCode {
             ErrorCode::Busy => "busy",
             ErrorCode::Corrupt => "corrupt",
             ErrorCode::Internal => "internal",
+            ErrorCode::PolicyEnforced => "policy_enforced",
+            ErrorCode::AccountExpired => "account_expired",
+            ErrorCode::PolicyUnreadable => "policy_unreadable",
         }
     }
 }
@@ -1219,6 +1235,9 @@ pub struct ErrorReply {
     pub retry_after_s: Option<u64>,
     /// For [`ErrorCode::UnsupportedVersion`]: versions the core speaks.
     pub versions: Vec<u64>,
+    /// For [`ErrorCode::PolicyEnforced`]: the key of `Rules`; for
+    /// [`ErrorCode::AccountExpired`]: the deadline, milliseconds (`docs/api-locale.md` § 27.3).
+    pub detail: Option<u64>,
 }
 
 impl ErrorReply {
@@ -1234,6 +1253,16 @@ impl ErrorReply {
             code,
             retry_after_s: None,
             versions,
+            detail: None,
+        }
+    }
+
+    /// A refusal with its detail (§ 27.3).
+    #[must_use]
+    pub fn with_detail(code: ErrorCode, detail: u64) -> ErrorReply {
+        ErrorReply {
+            detail: Some(detail),
+            ..ErrorReply::new(code)
         }
     }
 }
@@ -1444,7 +1473,9 @@ impl Reply {
             Err(e) => {
                 m.push((3, Value::Uint(e.code as u64)));
                 let mut d = Vec::new();
-                if let Some(s) = e.retry_after_s {
+                // Key 1: the wait of `Throttled`, the key of `PolicyEnforced` or the deadline
+                // of `AccountExpired` (§ 7, § 27.3).
+                if let Some(s) = e.retry_after_s.or(e.detail) {
                     d.push((1, Value::Uint(s)));
                 }
                 if !e.versions.is_empty() {
@@ -1483,14 +1514,20 @@ impl Reply {
                 code,
                 retry_after_s: None,
                 versions: Vec::new(),
+                detail: None,
             };
             if let Some(b) = body {
                 let d = fields(b, &[1, 2])?;
-                e.retry_after_s = d
+                let first = d
                     .opt(1)
                     .map(uint)
                     .transpose()
                     .map_err(|_| ErrorCode::Malformed)?;
+                if matches!(code, ErrorCode::PolicyEnforced | ErrorCode::AccountExpired) {
+                    e.detail = first;
+                } else {
+                    e.retry_after_s = first;
+                }
                 if let Some(vs) = d.opt(2) {
                     e.versions = array_max(vs, 16)
                         .map_err(|_| ErrorCode::Malformed)?

@@ -12,6 +12,8 @@ mod connections;
 mod folders;
 mod locker_export;
 mod methods;
+mod org;
+mod policy_file;
 mod selfmode;
 mod server;
 mod term;
@@ -109,6 +111,22 @@ fn refusal_message(e: &ErrorReply) -> String {
         ErrorCode::Busy => "le noyau est occupé. Réessayez.".into(),
         ErrorCode::Corrupt => "le coffre est corrompu ou a été modifié.".into(),
         ErrorCode::Internal => "erreur interne du noyau.".into(),
+        ErrorCode::PolicyEnforced => {
+            "refusé par la politique de l'organisation (« hirzla organisation politique »).".into()
+        }
+        ErrorCode::AccountExpired => match e.detail {
+            Some(t) => format!(
+                "votre compte a atteint son échéance le {} : le coffre reste fermé. Demandez \
+                 une prolongation à un propriétaire du casier de politique de l'organisation.",
+                selfmode::date(t)
+            ),
+            None => "votre compte a atteint son échéance : le coffre reste fermé. Demandez une \
+                 prolongation à un propriétaire du casier de politique de l'organisation."
+                .into(),
+        },
+        ErrorCode::PolicyUnreadable => "la politique de l'organisation n'est pas lisible par \
+             cette version de Hirzla : le coffre reste fermé. Mettez Hirzla à jour."
+            .into(),
     }
 }
 
@@ -684,6 +702,7 @@ fn run(args: &Args) -> Result<(), String> {
         Command::Locker(command) => server::run_locker(&session, command),
         Command::Quorum(command) => server::run_quorum(&session, command),
         Command::Quarantine(command) => server::run_quarantine(&session, command),
+        Command::Org(command) => org::run(&session, command),
         Command::DeviceRevoke(command) => server::run_device_revoke(&session, command),
         Command::DeviceList => server::run_device_list(&session),
         Command::DeviceEnrol(command) => server::run_device_enrol(&session, command),
