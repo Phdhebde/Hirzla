@@ -82,6 +82,71 @@ export function sanitizeVaults(vaults) {
   return out;
 }
 
+/** Longest locker or folder name shown, in UTF-16 units. */
+const MAX_NAME = 512;
+/** Deepest folder path shown (the core allows 32 levels). */
+const MAX_DEPTH = 32;
+
+/**
+ * Keeps only well-formed lockers from the host's answer to `targets` (`api-locale.md` § 28):
+ * where a login or a passkey may be saved, each with its folders.
+ * @param {unknown} lockers
+ * @returns {{locker: string, name: string, personal: boolean, folders: {folder: string, name: string, parent: string | null}[]}[]}
+ */
+export function sanitizeTargets(lockers) {
+  if (!Array.isArray(lockers)) return [];
+  const out = [];
+  for (const l of lockers) {
+    if (!l || typeof l !== 'object') continue;
+    if (typeof l.locker !== 'string' || !HEX32.test(l.locker)) continue;
+    if (typeof l.name !== 'string' || l.name === '' || l.name.length > MAX_NAME) continue;
+    if (out.some((o) => o.locker === l.locker)) continue;
+    const folders = [];
+    for (const f of Array.isArray(l.folders) ? l.folders : []) {
+      if (!f || typeof f !== 'object') continue;
+      if (typeof f.folder !== 'string' || !HEX32.test(f.folder)) continue;
+      if (typeof f.name !== 'string' || f.name === '' || f.name.length > MAX_NAME) continue;
+      // No parent (absent, or null once sanitized): at the root of the locker.
+      const root = f.parent === undefined || f.parent === null;
+      if (!root && (typeof f.parent !== 'string' || !HEX32.test(f.parent))) continue;
+      if (folders.some((o) => o.folder === f.folder)) continue;
+      folders.push({ folder: f.folder, name: f.name, parent: f.parent ?? null });
+    }
+    out.push({ locker: l.locker, name: l.name, personal: l.personal === true, folders });
+  }
+  return out;
+}
+
+/**
+ * The folders of a locker in the order of its tree (each folder followed by its
+ * sub-folders, siblings in the core's order), with their path for display:
+ * « Banques / Pro ». A folder whose parent is unknown is shown at the root.
+ * @param {{folder: string, name: string, parent: string | null}[]} folders
+ * @returns {{folder: string, label: string, depth: number}[]}
+ */
+export function folderPaths(folders) {
+  const known = new Set(folders.map((f) => f.folder));
+  const parentOf = (f) => (f.parent !== null && known.has(f.parent) && f.parent !== f.folder ? f.parent : null);
+  const out = [];
+  const seen = new Set();
+  const walk = (parent, prefix, depth) => {
+    if (depth >= MAX_DEPTH) return;
+    for (const f of folders) {
+      if (seen.has(f.folder) || parentOf(f) !== parent) continue;
+      seen.add(f.folder);
+      const label = prefix === '' ? f.name : `${prefix} / ${f.name}`;
+      out.push({ folder: f.folder, label, depth });
+      walk(f.folder, label, depth + 1);
+    }
+  };
+  walk(null, '', 0);
+  // Folders in a cycle, or too deep: still offered, at the root.
+  for (const f of folders) {
+    if (!seen.has(f.folder)) out.push({ folder: f.folder, label: f.name, depth: 0 });
+  }
+  return out;
+}
+
 /**
  * Whether a login with this user name already exists among `entries` (the extension does not
  * replace a saved password: that is done in the application).
@@ -121,6 +186,7 @@ const MESSAGES = {
   exists: 'Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l’application.',
   too_large: 'Réponse trop volumineuse.',
   unknown_vault: 'Ce coffre n’est plus inscrit sur ce poste. Rouvrez Hirzla.',
+  unsupported_version: 'Le noyau Hirzla de ce poste est trop ancien pour cette opération. Mettez Hirzla à jour.',
 };
 
 /**

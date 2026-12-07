@@ -330,6 +330,42 @@ test('generator: saved for its exact origin first, then filled into the page', a
   await page.close();
 });
 
+test('destinations: a login saved into a chosen folder of the personal locker', async () => {
+  let r = hirzla(['dossier', 'creer', 'Achats/Web']);
+  assert.equal(r.status, 0, r.stderr);
+  const targets = await extPage.evaluate(async () => (await import('./lib/actions.js')).saveTargets());
+  assert.equal(targets.ok, true);
+  const personal = targets.lockers.find((l) => l.personal);
+  assert.ok(personal, JSON.stringify(targets));
+  const web = personal.folders.find((f) => f.name === 'Web');
+  assert.ok(web && web.parent === personal.folders.find((f) => f.name === 'Achats').folder);
+  const saved = await extPage.evaluate(
+    async ({ locker, folder }) =>
+      (await import('./lib/actions.js')).saveLogin(
+        'https://store.test',
+        { title: 'Magasin', username: 'max', password: 'Mot-de-passe-range-9b1' },
+        { locker, folder },
+      ),
+    { locker: personal.locker, folder: web.folder },
+  );
+  assert.deepEqual(saved, { ok: true });
+  r = hirzla(['dossier', 'liste']);
+  assert.equal(r.status, 0, r.stderr);
+  // « Web » now holds one secret.
+  assert.match(r.stdout, /Web[^\n]*1/, r.stdout);
+  // A folder the core does not know: refused, nothing saved.
+  const bad = await extPage.evaluate(
+    async ({ locker }) =>
+      (await import('./lib/actions.js')).saveLogin(
+        'https://store.test',
+        { title: 'Magasin', username: 'autre', password: 'x' },
+        { locker, folder: 'ff'.repeat(16) },
+      ),
+    { locker: personal.locker },
+  );
+  assert.deepEqual(bad, { ok: false, error: 'invalid_input' });
+});
+
 test('the browser profile cannot list, read or unlock: only what the host exposes', async () => {
   for (const type of ['list', 'read', 'unlock', 'init', 'delete', 'update', 'shutdown']) {
     assert.deepEqual(await ask({ type }), { ok: false, error: 'bad_request' }, type);
@@ -445,6 +481,33 @@ test('passkeys: a site registers one after consent, then signs in with it', asyn
     createHash('sha256').update(fromB64u(signed.clientData)).digest(),
   ]);
   assert.equal(crypto.verify('sha256', message, key, fromB64u(signed.signature)), true);
+  await page.close();
+});
+
+test('passkeys: the consent window puts a new key into the chosen folder', async () => {
+  const r = hirzla(['dossier', 'creer', 'Clés']);
+  assert.equal(r.status, 0, r.stderr);
+  const { page } = await openWrapped('https://forge.test/passkey');
+  const created = await withConsent(
+    page,
+    () => window.register(),
+    async (win) => {
+      await win.locator('#use:not([hidden])').waitFor();
+      await win.locator('#create-where:not([hidden])').waitFor();
+      assert.equal(await win.locator('#create-locker option:checked').textContent(), 'Personnel');
+      assert.deepEqual(await win.locator('#create-folder option').allTextContents(), [
+        'Racine du casier',
+        'Achats',
+        'Achats / Web',
+        'Clés',
+      ]);
+      await win.locator('#create-folder').selectOption({ label: 'Clés' });
+      await win.locator('#use').click();
+    },
+  );
+  assert.equal(created.isCredential, true);
+  const list = hirzla(['dossier', 'liste']);
+  assert.match(list.stdout, /Clés[^\n]*1/, list.stdout);
   await page.close();
 });
 
