@@ -463,6 +463,35 @@ test('passkeys: closing the consent window refuses; a subdomain is offered the k
   await page.close();
 });
 
+test('passkeys: a tab opened before the mode is turned on gets the scripts, once', async () => {
+  await extPage.evaluate(async () => (await import('./lib/passkey-mode.js')).unregisterScripts());
+  const { page } = await open('https://login.forge.test/passkey');
+  assert.equal(await page.evaluate(() => navigator.credentials.get.toString().includes('[native code]')), true);
+  await passkeyModeOn();
+  // The popup and the background script may both inject: the page is wrapped only once.
+  for (let i = 0; i < 2; i += 1) {
+    await extPage.evaluate(async () => (await import('./lib/passkey-mode.js')).injectOpenTabs());
+  }
+  assert.equal(await page.evaluate(() => navigator.credentials.get.toString().includes('[native code]')), false);
+  let windows = 0;
+  const count = (p) => {
+    if (p.url().includes('/passkey.html')) windows += 1;
+  };
+  context.on('page', count);
+  const name = await withConsent(
+    page,
+    () => window.refused(),
+    async (win) => {
+      await win.locator('#accounts button').first().waitFor();
+      await win.locator('#cancel').click();
+    },
+  );
+  context.off('page', count);
+  assert.equal(name, 'NotAllowedError');
+  assert.equal(windows, 1);
+  await page.close();
+});
+
 test('locking from the extension; nothing is filled while locked', async () => {
   assert.deepEqual(await ask({ type: 'lock' }), { ok: true });
   const { page, url } = await open('https://bank.test/login');

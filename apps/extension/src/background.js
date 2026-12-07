@@ -9,10 +9,9 @@
 // window.
 
 import { ask, api } from './lib/actions.js';
+import { injectOpenTabs, permissionGranted, registerScripts, scriptsRegistered, unregisterScripts } from './lib/passkey-mode.js';
 import {
-  CONTENT_SCRIPTS,
   ORIGINS,
-  SCRIPT_IDS,
   createMessage,
   domErrorFor,
   effectiveRpId,
@@ -124,6 +123,9 @@ async function answer(p, choice, index) {
 
 /** A request relayed from a page. Resolves with what the page script expects. */
 async function fromPage(message, sender) {
+  // A page loaded while the mode was on keeps its scripts after the mode is turned off:
+  // its requests go to the browser's own authenticator.
+  if (!(await scriptsRegistered())) return { fallback: true };
   const origin = senderOrigin(sender);
   if (!origin) return { fallback: true };
   const publicKey = revive(message.publicKey);
@@ -198,26 +200,25 @@ api.windows.onRemoved.addListener((windowId) => {
 
 /** The mode is on only while both the permission and the scripts are there. */
 async function reconcile() {
-  let granted = false;
-  try {
-    granted = await api.permissions.contains({ origins: ORIGINS });
-  } catch {
-    granted = false;
+  if (!(await permissionGranted())) {
+    await unregisterScripts();
+    return;
   }
-  const registered = await api.scripting
-    .getRegisteredContentScripts({ ids: SCRIPT_IDS })
-    .catch(() => []);
-  if (!granted && registered.length > 0) {
-    await api.scripting.unregisterContentScripts({ ids: registered.map((s) => s.id) }).catch(() => {});
-  } else if (granted && registered.length > 0 && registered.length < SCRIPT_IDS.length) {
-    await api.scripting.unregisterContentScripts({ ids: registered.map((s) => s.id) }).catch(() => {});
-    await api.scripting.registerContentScripts(CONTENT_SCRIPTS).catch(() => {});
-  }
+  // Granted: the scripts must be there too. The popup registers them after the browser's
+  // prompt, but the prompt often closes the popup before it can.
+  await registerScripts();
 }
 
 // The user can take the permission back in the browser's settings: the mode goes off.
 api.permissions.onRemoved?.addListener(() => {
   reconcile();
+});
+// The permission is granted only by the user, from the popup's "Activer": the mode goes on,
+// in the tabs already open too.
+api.permissions.onAdded?.addListener(async (granted) => {
+  if (!granted?.origins?.some((o) => ORIGINS.includes(o))) return;
+  await registerScripts();
+  await injectOpenTabs();
 });
 api.runtime.onStartup?.addListener(() => {
   reconcile();

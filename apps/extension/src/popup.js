@@ -15,7 +15,8 @@ import {
   useGeneratedForTab,
 } from './lib/actions.js';
 import { messageFor } from './lib/decide.js';
-import { CONTENT_SCRIPTS, ORIGINS, SCRIPT_IDS } from './lib/passkey.js';
+import { ORIGINS } from './lib/passkey.js';
+import { injectOpenTabs, passkeyModeOn, registerScripts, unregisterScripts } from './lib/passkey-mode.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -171,17 +172,6 @@ async function refresh() {
   if (r.entries.length === 0) sayText('Aucun identifiant enregistré pour ce site exact.');
 }
 
-/** Whether the passkey mode is on: permission granted and scripts registered. */
-async function passkeysOn() {
-  try {
-    const granted = await api.permissions.contains({ origins: ORIGINS });
-    const scripts = await api.scripting.getRegisteredContentScripts({ ids: SCRIPT_IDS });
-    return granted && scripts.length === SCRIPT_IDS.length;
-  } catch {
-    return false;
-  }
-}
-
 function showPasskeys(on) {
   $('passkeys-toggle').textContent = on ? 'Désactiver' : 'Activer';
   $('passkeys-state').textContent = on
@@ -193,18 +183,19 @@ function showPasskeys(on) {
 async function togglePasskeys() {
   const button = $('passkeys-toggle');
   button.disabled = true;
-  try {
-    if (await passkeysOn()) {
-      await api.scripting.unregisterContentScripts({ ids: SCRIPT_IDS }).catch(() => {});
-      await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
-    } else {
-      await api.scripting.unregisterContentScripts({ ids: SCRIPT_IDS }).catch(() => {});
-      await api.scripting.registerContentScripts(CONTENT_SCRIPTS);
-    }
-  } catch {
-    sayText('Les clés d’accès n’ont pas pu être activées.');
+  const wasOn = await passkeyModeOn();
+  if (wasOn) {
+    await unregisterScripts();
+    await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
+  } else {
+    // The background script does the same as soon as the permission is granted, in case
+    // the browser's prompt closed this popup.
+    await registerScripts();
+    await injectOpenTabs();
   }
-  showPasskeys(await passkeysOn());
+  const on = await passkeyModeOn();
+  showPasskeys(on);
+  if (!wasOn && !on) sayText('Les clés d’accès n’ont pas pu être activées.');
   button.disabled = false;
 }
 
@@ -273,7 +264,7 @@ async function main() {
       togglePasskeys();
     }
   });
-  showPasskeys(await passkeysOn());
+  showPasskeys(await passkeyModeOn());
 
   $('lock').addEventListener('click', async () => {
     const r = await lockVault();

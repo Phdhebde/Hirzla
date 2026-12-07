@@ -7,6 +7,10 @@
   const api = globalThis.browser ?? globalThis.chrome;
   const CHANNEL = 'hirzla-passkey';
   if (window.top !== window) return;
+  // Injected again into an open tab when the mode is turned on: relay only once. This
+  // world is the extension's own, the page cannot set the mark.
+  if (globalThis.hirzlaPasskeyRelay) return;
+  globalThis.hirzlaPasskeyRelay = true;
 
   window.addEventListener('message', (ev) => {
     const d = ev.data;
