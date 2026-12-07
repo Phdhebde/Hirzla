@@ -96,9 +96,10 @@ vous avez un compte de test.
       pas enregistré) → aucun identifiant proposé.
 - [ ] Page en `http` → « Hirzla ne remplit que les pages servies en https. »
 - [ ] Coffre verrouillé → la fenêtre le dit ; rien n'est rempli.
-- [ ] **Générateur › Utiliser sur cette page** sur un formulaire de création de compte → le
-      mot de passe va dans les champs « nouveau mot de passe », puis l'enregistrement est
-      proposé une fois.
+- [ ] **Générateur › Utiliser sur cette page** sur un formulaire de création de compte →
+      l'enregistrement est proposé d'abord ; **Enregistrer et remplir** enregistre
+      l'identifiant, puis met le mot de passe dans les champs « nouveau mot de passe ».
+      Un second enregistrement est refusé et rien n'est rempli.
 - [ ] Manifeste de l'hôte absent ou identifiant d'extension faux → « L'hôte Hirzla n'est pas
       installé ».
 
