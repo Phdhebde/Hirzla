@@ -1751,6 +1751,32 @@ impl ServerMode {
             .collect()
     }
 
+    /// Whether this device may create a secret in the shared locker `locker`: the same
+    /// checks as [`ServerMode::write`] for a new secret (`docs/api-locale.md` § 28).
+    #[must_use]
+    pub fn writable(&self, locker: &Id16) -> bool {
+        let Some(j) = self.joined.as_ref() else {
+            return false;
+        };
+        if self.is_policy_locker(locker)
+            || self
+                .frozen_lockers(self.now())
+                .map_or(true, |f| f.contains(locker))
+        {
+            return false;
+        }
+        let me = self.me();
+        j.lockers.get(locker).is_some_and(|s| {
+            s.access
+                && s.replica.authorization().is_some_and(|a| {
+                    a.access()
+                        .state()
+                        .role(&me.member)
+                        .is_some_and(Role::writes)
+                })
+        })
+    }
+
     /// Whether `locker` is a shared locker of this server mode.
     #[must_use]
     pub fn holds(&self, locker: &Id16) -> bool {

@@ -23,7 +23,8 @@ fn server_code(c: ServerCode) -> ErrorCode {
 }
 
 /// The reply form of a tree and of the entries of its locker.
-fn locker_tree(locker: Id16, tree: &FolderTree, entries: &[IndexEntry]) -> LockerTree {
+/// The active folders of a shown tree, by name without case, then identifier.
+pub(crate) fn wire_folders(tree: &FolderTree) -> Vec<WireFolder> {
     let mut folders: Vec<WireFolder> = tree
         .iter()
         .map(|(id, f)| WireFolder {
@@ -39,6 +40,11 @@ fn locker_tree(locker: Id16, tree: &FolderTree, entries: &[IndexEntry]) -> Locke
             .cmp(b.name.chars().flat_map(char::to_lowercase))
             .then(a.id.cmp(&b.id))
     });
+    folders
+}
+
+fn locker_tree(locker: Id16, tree: &FolderTree, entries: &[IndexEntry]) -> LockerTree {
+    let folders = wire_folders(tree);
     let mut placements: Vec<(Id16, Id16)> = entries
         .iter()
         .filter(|e| e.state != SecretState::Purged)

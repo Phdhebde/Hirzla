@@ -278,6 +278,97 @@ fn save_creates_a_password_secret_bound_to_the_origin() {
     }
 }
 
+/// Version 19 (`api-locale.md` § 28): the destinations, then a save into one of them.
+#[test]
+fn targets_then_save_into_a_locker_and_folder() {
+    use hirzla_core::folders::proto::WireFolder;
+    let mut fake = Fake {
+        reply: Some(Ok(Reply::SaveTargets(vec![
+            SaveTarget {
+                locker: [1; 16],
+                name: z("Personnel"),
+                personal: true,
+                folders: vec![
+                    WireFolder {
+                        id: [5; 16],
+                        name: z("Banques \"pro\""),
+                        parent: None,
+                    },
+                    WireFolder {
+                        id: [6; 16],
+                        name: z("Sous"),
+                        parent: Some([5; 16]),
+                    },
+                ],
+            },
+            SaveTarget {
+                locker: [3; 16],
+                name: z("Équipe"),
+                personal: false,
+                folders: vec![],
+            },
+        ]))),
+        ..Fake::default()
+    };
+    let out = run(&mut fake, r#"{"type":"targets"}"#);
+    assert_eq!(
+        out,
+        concat!(
+            r#"{"ok":true,"lockers":[{"locker":"01010101010101010101010101010101","name":"Personnel","personal":true,"folders":["#,
+            r#"{"folder":"05050505050505050505050505050505","name":"Banques \"pro\""},"#,
+            r#"{"folder":"06060606060606060606060606060606","name":"Sous","parent":"05050505050505050505050505050505"}]},"#,
+            r#"{"locker":"03030303030303030303030303030303","name":"Équipe","personal":false,"folders":[]}]}"#
+        )
+    );
+    assert!(matches!(fake.seen[..], [Request::SaveTargets]));
+
+    let mut fake = Fake {
+        reply: Some(Ok(Reply::Created {
+            locker: [3; 16],
+            id: [2; 16],
+        })),
+        ..Fake::default()
+    };
+    let out = run(
+        &mut fake,
+        r#"{"type":"save","origin":"https://bank.example","password":"pw","locker":"03030303030303030303030303030303","folder":"05050505050505050505050505050505"}"#,
+    );
+    assert_eq!(out, r#"{"ok":true}"#);
+    match &fake.seen[..] {
+        [Request::CreateIn {
+            locker,
+            folder,
+            secret_type: SecretType::Password,
+            urls,
+            ..
+        }] => {
+            assert_eq!(*locker, [3; 16]);
+            assert_eq!(*folder, Some([5; 16]));
+            assert_eq!(urls[0].as_str(), "https://bank.example");
+        }
+        other => panic!("{other:?}"),
+    }
+    // A folder without its locker, or a malformed identifier: refused by the host.
+    for bad in [
+        r#"{"type":"save","origin":"https://bank.example","password":"pw","folder":"05050505050505050505050505050505"}"#,
+        r#"{"type":"save","origin":"https://bank.example","password":"pw","locker":"0303"}"#,
+        r#"{"type":"targets","extra":1}"#,
+    ] {
+        let mut fake = Fake::default();
+        assert_eq!(run(&mut fake, bad), r#"{"ok":false,"error":"bad_request"}"#);
+        assert!(fake.seen.is_empty());
+    }
+    // An older core: the refusal is named.
+    let mut fake = Fake {
+        reply: Some(Err(ErrorReply::new(ErrorCode::UnsupportedVersion))),
+        ..Fake::default()
+    };
+    assert_eq!(
+        run(&mut fake, r#"{"type":"targets"}"#),
+        r#"{"ok":false,"error":"unsupported_version"}"#
+    );
+}
+
 #[test]
 fn generate_asks_the_core() {
     let mut fake = Fake {
@@ -391,6 +482,8 @@ mod passkeys {
             exclude: vec![vec![1], vec![2]],
             uv: UserVerification::Required,
             rp_name: Some(z("Exemple")),
+            locker: None,
+            folder: None,
         }));
         assert!(fake.passkeys == vec![expected]);
     }

@@ -15,6 +15,10 @@ use crate::proto::{ErrorCode, MAX_ITEMS, MAX_ORIGIN};
 
 /// Version of the protocol that carries the passkey operations.
 pub const PASSKEY_VERSION: u64 = 14;
+/// Version in which `PasskeyCreate` also names the locker and the folder (§ 28.2).
+pub const PASSKEY_TARGET_VERSION: u64 = 19;
+/// Versions of the passkey operations this build accepts.
+pub const PASSKEY_VERSIONS: [u64; 2] = [PASSKEY_VERSION, PASSKEY_TARGET_VERSION];
 /// Operation and error codes reserved for passkeys.
 pub const PASSKEY_OPS: std::ops::RangeInclusive<u64> = 180..=189;
 /// Longest relying party identifier.
@@ -172,6 +176,10 @@ pub struct CreateArgs {
     pub uv: UserVerification,
     /// `rp.name`.
     pub rp_name: Option<Zeroizing<String>>,
+    /// Locker to create it in (version 19); the personal locker when absent.
+    pub locker: Option<Id16>,
+    /// Folder of that locker (version 19); its root when absent.
+    pub folder: Option<Id16>,
 }
 
 /// A passkey request.
@@ -360,6 +368,17 @@ impl PasskeyRequest {
         }
     }
 
+    /// The version it is sent in: 19 only for a creation that names its locker.
+    #[must_use]
+    pub fn version(&self) -> u64 {
+        match self {
+            PasskeyRequest::Create(a) if a.locker.is_some() || a.folder.is_some() => {
+                PASSKEY_TARGET_VERSION
+            }
+            _ => PASSKEY_VERSION,
+        }
+    }
+
     fn args(&self) -> Value {
         match self {
             PasskeyRequest::Create(a) => {
@@ -383,6 +402,12 @@ impl PasskeyRequest {
                 }
                 if let Some(n) = &a.rp_name {
                     e.push((10, Value::text(n)));
+                }
+                if let Some(l) = &a.locker {
+                    e.push((11, Value::bytes(l)));
+                }
+                if let Some(f) = &a.folder {
+                    e.push((12, Value::bytes(f)));
                 }
                 Value::map(e)
             }
@@ -421,7 +446,7 @@ impl PasskeyRequest {
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
         cbor::encode(&Value::map(vec![
-            (1, Value::Uint(PASSKEY_VERSION)),
+            (1, Value::Uint(self.version())),
             (2, Value::Uint(id)),
             (3, Value::Uint(self.op() as u64)),
             (4, self.args()),
@@ -435,23 +460,47 @@ impl PasskeyRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, PasskeyRequest), (u64, ErrorCode)> {
+        Self::decode_versioned(frame)
+            .map(|(id, _, r)| (id, r))
+            .map_err(|(id, _, c)| (id, c))
+    }
+
+    /// Like [`PasskeyRequest::decode`], also returning the version the reply carries: the
+    /// request's, or 14 when it could not be read or is not supported.
+    ///
+    /// # Errors
+    /// `(id, version, code)`.
+    pub fn decode_versioned(
+        frame: &[u8],
+    ) -> Result<(u64, u64, PasskeyRequest), (u64, u64, ErrorCode)> {
+        let at = |v: u64| move |(id, c): (u64, ErrorCode)| (id, v, c);
+        let (id, version, r) = Self::decode_inner(frame).map_err(at(PASSKEY_VERSION))?;
+        let r = r.map_err(at(version))?;
+        Ok((id, version, r))
+    }
+
+    #[allow(clippy::type_complexity)]
+    fn decode_inner(
+        frame: &[u8],
+    ) -> Result<(u64, u64, Result<PasskeyRequest, (u64, ErrorCode)>), (u64, ErrorCode)> {
         let malformed = ErrorCode::Malformed;
         let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
         let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
         let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
         let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != PASSKEY_VERSION {
+        if !PASSKEY_VERSIONS.contains(&version) {
             return Err((id, ErrorCode::UnsupportedVersion));
         }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op = PasskeyOp::from_u64(op).ok_or((id, ErrorCode::UnknownOperation))?;
-        let args = f.opt(4).ok_or((id, malformed))?;
-        Self::decode_args(op, args)
-            .map(|r| (id, r))
-            .map_err(|_| (id, malformed))
+        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed));
+        let op = op.and_then(|op| PasskeyOp::from_u64(op).ok_or((id, ErrorCode::UnknownOperation)));
+        let request = op.and_then(|op| {
+            let args = f.opt(4).ok_or((id, malformed))?;
+            Self::decode_args(op, version, args).map_err(|_| (id, malformed))
+        });
+        Ok((id, version, request))
     }
 
-    fn decode_args(op: PasskeyOp, args: &Value) -> R<PasskeyRequest> {
+    fn decode_args(op: PasskeyOp, version: u64, args: &Value) -> R<PasskeyRequest> {
         let origin = |f: &Fields<'_>| {
             f.req(1)
                 .and_then(|o| text_max(o, MAX_ORIGIN))
@@ -464,7 +513,18 @@ impl PasskeyRequest {
         };
         match op {
             PasskeyOp::PasskeyCreate => {
-                let f = Fields::new(args, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])?;
+                let keys: &[u64] = if version >= PASSKEY_TARGET_VERSION {
+                    &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                } else {
+                    &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+                };
+                let f = Fields::new(args, keys)?;
+                let locker = f.opt(11).map(fixed::<16>).transpose()?;
+                let folder = f.opt(12).map(fixed::<16>).transpose()?;
+                // A folder belongs to a locker: it is never named alone.
+                if folder.is_some() && locker.is_none() {
+                    return Err(cbor::CborError::Malformed);
+                }
                 let algorithms = array_max(f.req(7)?, MAX_ALGORITHMS)?
                     .iter()
                     .map(signed)
@@ -487,6 +547,8 @@ impl PasskeyRequest {
                         .unwrap_or_default(),
                     uv: uv_from(f.req(9)?)?,
                     rp_name: f.opt(10).map(short).transpose()?,
+                    locker,
+                    folder,
                 })))
             }
             PasskeyOp::PasskeyCandidates => {
@@ -573,7 +635,22 @@ impl PasskeyReply {
         id: u64,
         result: &Result<PasskeyReply, PasskeyCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(PASSKEY_VERSION)), (2, Value::Uint(id))];
+        Self::encode_versioned(PASSKEY_VERSION, id, result)
+    }
+
+    /// Encodes a reply to a request of `version` (14 or 19).
+    ///
+    /// # Errors
+    /// [`ErrorCode::Internal`], also for a version that is not one of the passkey versions.
+    pub fn encode_versioned(
+        version: u64,
+        id: u64,
+        result: &Result<PasskeyReply, PasskeyCode>,
+    ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
+        if !PASSKEY_VERSIONS.contains(&version) {
+            return Err(ErrorCode::Internal);
+        }
+        let mut e = vec![(1, Value::Uint(version)), (2, Value::Uint(id))];
         match result {
             Ok(r) => {
                 e.push((3, Value::Uint(0)));
@@ -584,7 +661,12 @@ impl PasskeyReply {
                 if *c == PasskeyCode::General(ErrorCode::UnsupportedVersion) {
                     e.push((
                         4,
-                        Value::map(vec![(2, Value::Array(vec![Value::Uint(PASSKEY_VERSION)]))]),
+                        Value::map(vec![(
+                            2,
+                            Value::Array(
+                                PASSKEY_VERSIONS.iter().map(|v| Value::Uint(*v)).collect(),
+                            ),
+                        )]),
                     ));
                 }
             }
@@ -610,7 +692,7 @@ impl PasskeyReply {
             let code = PasskeyCode::from_status(status).ok_or(ErrorCode::Malformed)?;
             return Ok((id, Err(code)));
         }
-        if version != PASSKEY_VERSION {
+        if !PASSKEY_VERSIONS.contains(&version) {
             return Err(ErrorCode::Malformed);
         }
         let body = f.opt(4).ok_or(ErrorCode::Malformed)?;

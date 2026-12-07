@@ -103,6 +103,8 @@ fn create_args(algorithms: Vec<i64>) -> CreateArgs {
         exclude: Vec::new(),
         uv: UserVerification::Preferred,
         rp_name: Some(z("Forge Exemple")),
+        locker: None,
+        folder: None,
     }
 }
 
@@ -574,4 +576,102 @@ fn the_log_names_neither_the_site_nor_the_account() {
     // Debug shows the operation only.
     let r = PasskeyRequest::Create(Box::new(create_args(vec![-7])));
     assert_eq!(format!("{r:?}"), "PasskeyRequest::passkey_create");
+}
+
+/// Version 19 (HIR-44, `docs/api-locale.md` § 28.2): a creation may name its locker and
+/// folder; versions 14 and 19 are both served, each answered in its own version.
+#[test]
+fn version_19_names_the_locker_and_the_folder() {
+    use crate::folders::proto::{FolderReply, FolderRequest};
+    let with = |locker, folder| {
+        let mut a = create_args(vec![-7]);
+        a.locker = locker;
+        a.folder = folder;
+        PasskeyRequest::Create(Box::new(a))
+    };
+    // The plain request stays in version 14; a destination takes version 19.
+    assert_eq!(with(None, None).version(), PASSKEY_VERSION);
+    let named = with(Some([3; 16]), Some([4; 16]));
+    assert_eq!(named.version(), 19);
+    round_trip(&named);
+    round_trip(&with(Some([3; 16]), None));
+    let (_, v, _) = PasskeyRequest::decode_versioned(&named.encode(5).unwrap()).unwrap();
+    assert_eq!(v, 19);
+    // Keys 11 and 12 do not exist in version 14; a folder needs its locker.
+    let keyed = |version, keys: Vec<(u64, Value)>| {
+        let mut m = vec![
+            (1, Value::text(ORIGIN)),
+            (2, Value::text(RP_ID)),
+            (3, Value::bytes(&[0x11; 32])),
+            (4, Value::bytes(&[0xa5; 16])),
+            (5, Value::text(USER)),
+            (7, Value::Array(vec![Value::int(-7)])),
+            (9, Value::Uint(2)),
+        ];
+        m.extend(keys);
+        frame(version, 180, Value::map(m))
+    };
+    let locker = || (11, Value::bytes(&[3u8; 16]));
+    let folder = || (12, Value::bytes(&[4u8; 16]));
+    assert!(PasskeyRequest::decode(&keyed(19, vec![locker(), folder()])).is_ok());
+    assert!(PasskeyRequest::decode(&keyed(14, vec![])).is_ok());
+    for bad in [keyed(14, vec![locker()]), keyed(19, vec![folder()])] {
+        assert_eq!(
+            PasskeyRequest::decode(&bad).err().map(|e| e.1),
+            Some(ErrorCode::Malformed)
+        );
+    }
+    // A reply in version 19 decodes; another version is refused at encoding.
+    let r = Ok(PasskeyReply::Candidates(vec![]));
+    let f = PasskeyReply::encode_versioned(19, 4, &r).unwrap();
+    assert!(
+        PasskeyReply::decode(PasskeyOp::PasskeyCandidates, &f)
+            .unwrap()
+            .1
+            == r
+    );
+    assert!(PasskeyReply::encode_versioned(15, 4, &r).is_err());
+
+    // In the vault: into a folder of the personal locker.
+    let dir = tempdir();
+    let (mut c, _) = open_core(dir.path());
+    let personal = match c.handle(Request::SaveTargets).unwrap() {
+        Reply::SaveTargets(t) => t[0].locker,
+        other => panic!("unexpected {other:?}"),
+    };
+    let folder = match c
+        .handle_folder(FolderRequest::Create {
+            locker: personal,
+            name: z("Clés"),
+            parent: None,
+        })
+        .unwrap()
+    {
+        FolderReply::Created(id) => id,
+        other => panic!("unexpected {other:?}"),
+    };
+    let mut a = create_args(vec![-7]);
+    a.locker = Some(personal);
+    a.folder = Some(folder);
+    let created = create(&mut c, a).unwrap();
+    assert_eq!(created.locker, personal);
+    let placed = match c
+        .handle_folder(FolderRequest::Tree {
+            locker: Some(personal),
+        })
+        .unwrap()
+    {
+        FolderReply::Trees(t) => t[0].placements.clone(),
+        other => panic!("unexpected {other:?}"),
+    };
+    assert!(placed.contains(&(created.id, folder)));
+    // A folder that is not there: refused, nothing created.
+    let mut a = create_args(vec![-7]);
+    a.locker = Some(personal);
+    a.folder = Some([9; 16]);
+    a.user_id = vec![1; 8];
+    assert_eq!(
+        create(&mut c, a).err(),
+        Some(PasskeyCode::General(ErrorCode::InvalidInput))
+    );
 }
