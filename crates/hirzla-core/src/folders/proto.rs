@@ -15,7 +15,7 @@ pub const FOLDER_OPS: std::ops::RangeInclusive<u64> = 150..=159;
 /// Longest folder name on the wire; the vault refuses more than 255 bytes.
 const MAX_NAME: usize = 4096;
 /// Most folders and placements in one locker of a reply.
-const MAX_ITEMS: usize = 1 << 20;
+pub(crate) const MAX_ITEMS: usize = 1 << 20;
 /// Most lockers in a reply.
 const MAX_LOCKERS: usize = 1 << 16;
 
@@ -351,18 +351,27 @@ impl FolderRequest {
     }
 }
 
+/// A folder as the protocol carries it (§ 20.2), also in `SaveTargets` (§ 28).
+pub(crate) fn folder_value(f: &WireFolder) -> Value {
+    let mut e = vec![(1, Value::bytes(&f.id)), (2, Value::text(&f.name))];
+    if let Some(p) = &f.parent {
+        e.push((3, Value::bytes(p)));
+    }
+    Value::map(e)
+}
+
+/// The folder of [`folder_value`].
+pub(crate) fn folder_from(x: &Value) -> Result<WireFolder, cbor::CborError> {
+    let g = Fields::new(x, &[1, 2, 3])?;
+    Ok(WireFolder {
+        id: fixed::<16>(g.req(1)?)?,
+        name: name_from(g.req(2)?)?,
+        parent: g.opt(3).map(fixed::<16>).transpose()?,
+    })
+}
+
 fn tree_value(t: &LockerTree) -> Value {
-    let folders = t
-        .folders
-        .iter()
-        .map(|f| {
-            let mut e = vec![(1, Value::bytes(&f.id)), (2, Value::text(&f.name))];
-            if let Some(p) = &f.parent {
-                e.push((3, Value::bytes(p)));
-            }
-            Value::map(e)
-        })
-        .collect();
+    let folders = t.folders.iter().map(folder_value).collect();
     let placements = t
         .placements
         .iter()
@@ -379,14 +388,7 @@ fn tree_from(v: &Value) -> Result<LockerTree, cbor::CborError> {
     let f = Fields::new(v, &[1, 2, 3])?;
     let folders = array_max(f.req(2)?, MAX_ITEMS)?
         .iter()
-        .map(|x| {
-            let g = Fields::new(x, &[1, 2, 3])?;
-            Ok(WireFolder {
-                id: fixed::<16>(g.req(1)?)?,
-                name: name_from(g.req(2)?)?,
-                parent: g.opt(3).map(fixed::<16>).transpose()?,
-            })
-        })
+        .map(folder_from)
         .collect::<Result<_, cbor::CborError>>()?;
     let placements = array_max(f.req(3)?, MAX_ITEMS)?
         .iter()

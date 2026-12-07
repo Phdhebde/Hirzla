@@ -20,8 +20,8 @@ use crate::events::{Event, LockReason, Log, VaultRefusal};
 use crate::generator;
 use crate::origin::origin_host;
 use crate::proto::{
-    ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, LockerEntry, Reply, Request, Selector,
-    StatusInfo, VaultInfo, VaultMode, VaultState, SUPPORTED_VERSIONS,
+    ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, LockerEntry, Reply, Request, SaveTarget,
+    Selector, StatusInfo, VaultInfo, VaultMode, VaultState, SUPPORTED_VERSIONS,
 };
 use crate::selfmode::proto::SystemEventKind;
 use crate::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
@@ -757,27 +757,17 @@ impl Core {
             } => {
                 let vault = self.vault()?;
                 let locker = locker.unwrap_or_else(|| vault.personal_locker());
-                let shared = self.is_shared(&locker);
-                let mut edit = SecretEdit {
-                    set: fields
-                        .into_iter()
-                        .map(|(f, v)| (f, to_field_value(v)))
-                        .collect(),
-                    ..SecretEdit::default()
-                };
-                edit.add
-                    .extend(urls.into_iter().map(|u| (SetKind::Urls, SetValue::Text(u))));
-                edit.add
-                    .extend(tags.into_iter().map(|t| (SetKind::Tags, SetValue::Text(t))));
-                let id = if shared {
-                    self.write_shared(&locker, None, secret_type, edit)?
-                } else {
-                    self.vault()?
-                        .create_secret(locker, secret_type, edit)
-                        .map_err(vault_error)?
-                };
-                Ok(Reply::Created { locker, id })
+                self.create(locker, None, secret_type, fields, urls, tags)
             }
+            Request::CreateIn {
+                locker,
+                folder,
+                secret_type,
+                fields,
+                urls,
+                tags,
+            } => self.create(locker, folder, secret_type, fields, urls, tags),
+            Request::SaveTargets => self.save_targets(),
             Request::Update {
                 selector,
                 set,
@@ -991,6 +981,114 @@ impl Core {
             }
             _ => Vault::open(path, password),
         }
+    }
+
+    /// `Create` and `CreateIn` (§ 6, § 28): a new secret in `locker`, in `folder` when given.
+    fn create(
+        &mut self,
+        locker: Id16,
+        folder: Option<Id16>,
+        secret_type: SecretType,
+        fields: Vec<(Field, ApiValue)>,
+        urls: Vec<Zeroizing<String>>,
+        tags: Vec<Zeroizing<String>>,
+    ) -> Result<Reply, ErrorReply> {
+        self.vault()?;
+        let shared = self.is_shared(&locker);
+        let mut edit = SecretEdit {
+            set: fields
+                .into_iter()
+                .map(|(f, v)| (f, to_field_value(v)))
+                .collect(),
+            ..SecretEdit::default()
+        };
+        edit.add
+            .extend(urls.into_iter().map(|u| (SetKind::Urls, SetValue::Text(u))));
+        edit.add
+            .extend(tags.into_iter().map(|t| (SetKind::Tags, SetValue::Text(t))));
+        self.put_in_folder(&locker, folder, &mut edit)
+            .map_err(ErrorReply::new)?;
+        let id = if shared {
+            self.write_shared(&locker, None, secret_type, edit)?
+        } else {
+            self.vault()?
+                .create_secret(locker, secret_type, edit)
+                .map_err(vault_error)?
+        };
+        Ok(Reply::Created { locker, id })
+    }
+
+    /// Puts a new secret in `folder` of `locker` (§ 28): an active folder of that locker, or
+    /// `InvalidInput`. The vault checks its own lockers again when it writes.
+    pub(crate) fn put_in_folder(
+        &mut self,
+        locker: &Id16,
+        folder: Option<Id16>,
+        edit: &mut SecretEdit,
+    ) -> Result<(), ErrorCode> {
+        let Some(f) = folder else {
+            return Ok(());
+        };
+        let known = if self.is_shared(locker) {
+            self.server()
+                .and_then(|s| s.folder_tree(locker))
+                .is_some_and(|t| t.contains(&f))
+        } else {
+            self.vault()
+                .map_err(|e| e.code)?
+                .folder_tree(*locker)
+                .is_ok_and(|t| t.contains(&f))
+        };
+        if !known {
+            return Err(ErrorCode::InvalidInput);
+        }
+        edit.set.push((Field::Folder, FieldValue::Folder(Some(f))));
+        Ok(())
+    }
+
+    /// `SaveTargets` (§ 28): the lockers this device may create a secret in, with their
+    /// active folders. The personal locker first, then the vault's other lockers, then the
+    /// shared lockers whose name is readable and where the member writes.
+    fn save_targets(&mut self) -> Result<Reply, ErrorReply> {
+        let by_name = |a: &SaveTarget, b: &SaveTarget| {
+            a.name
+                .chars()
+                .flat_map(char::to_lowercase)
+                .cmp(b.name.chars().flat_map(char::to_lowercase))
+                .then(a.locker.cmp(&b.locker))
+        };
+        let vault = self.vault()?;
+        let mut own = Vec::new();
+        for l in vault.lockers() {
+            let tree = vault.folder_tree(l.id).map_err(vault_error)?;
+            own.push(SaveTarget {
+                locker: l.id,
+                name: l.name,
+                personal: l.personal,
+                folders: crate::folders::service::wire_folders(&tree),
+            });
+        }
+        own.sort_by(|a, b| b.personal.cmp(&a.personal).then_with(|| by_name(a, b)));
+        let mut shared = Vec::new();
+        if let Some(server) = self.server() {
+            for (id, name) in server.lockers() {
+                if !server.writable(&id) {
+                    continue;
+                }
+                let Some(tree) = server.folder_tree(&id) else {
+                    continue;
+                };
+                shared.push(SaveTarget {
+                    locker: id,
+                    name,
+                    personal: false,
+                    folders: crate::folders::service::wire_folders(&tree),
+                });
+            }
+        }
+        shared.sort_by(by_name);
+        own.extend(shared);
+        Ok(Reply::SaveTargets(own))
     }
 
     fn list(&mut self, query: Option<&str>, include_trash: bool) -> Result<Reply, ErrorReply> {

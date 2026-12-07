@@ -263,17 +263,16 @@ impl Core {
         if a.user_name.is_empty() {
             set.retain(|(f, _)| *f != Field::Username);
         }
-        // Always the personal locker (ADR 0079 § 4).
-        let locker = self.target_locker(None).map_err(general)?;
+        // The personal locker, unless the request names one (version 19, § 28.2).
+        let locker = self.target_locker(a.locker).map_err(general)?;
+        let mut edit = SecretEdit {
+            set,
+            ..SecretEdit::default()
+        };
+        self.put_in_folder(&locker, a.folder, &mut edit)
+            .map_err(general)?;
         let id = self
-            .create_in(
-                locker,
-                SecretType::Passkey,
-                SecretEdit {
-                    set,
-                    ..SecretEdit::default()
-                },
-            )
+            .create_in(locker, SecretType::Passkey, edit)
             .map_err(general)?;
         let authenticator_data = wa::authenticator_data(
             &a.rp_id,

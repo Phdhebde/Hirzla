@@ -102,7 +102,7 @@ noyau d'après son exécutable, jamais d'après un message :
 | Profil | Exécutables | Opérations permises |
 | --- | --- | --- |
 | complet | la liste d'autorisation ci-dessus, sauf les exécutables du profil navigateur | toutes |
-| navigateur | `hirzla-native-host` à côté du noyau ; `--allow-browser-exe CHEMIN` (répétable) remplace cette liste ; quand `--allow-exe` est donné sans `--allow-browser-exe`, la liste est vide | `Status`, `Lock`, `Generate`, `GenerateWith`, `ShowApp`, `VaultInfo` (réponse réduite à `vault_id`, § 25.4), `Match`, `Fill`, et `Create` d'un secret de type mot de passe portant au moins une URL, dans le casier personnel |
+| navigateur | `hirzla-native-host` à côté du noyau ; `--allow-browser-exe CHEMIN` (répétable) remplace cette liste ; quand `--allow-exe` est donné sans `--allow-browser-exe`, la liste est vide | `Status`, `Lock`, `Generate`, `GenerateWith`, `ShowApp`, `VaultInfo` (réponse réduite à `vault_id`, § 25.4), `Match`, `Fill`, `Create` d'un secret de type mot de passe portant au moins une URL, dans le casier personnel, et en v19 `SaveTargets` et `CreateIn` d'un tel secret, dans un casier où le poste écrit (§ 28) |
 
 **Signature du client** (ADR 0042, 0063). En plus du chemin, le noyau peut exiger que
 l'exécutable du client soit signé. Ce qui est vérifié est **fixé à la compilation**, jamais
@@ -499,7 +499,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **18** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **19** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
 - La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 5. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
 - La version 17 ajoute `VaultErase` (17) (§ 26, ADR 0091). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 17 que pour `VaultErase` ; un noyau plus ancien répond `UnsupportedVersion`, et le client dit que ce noyau ne sait pas supprimer un coffre.
 - La version 16 ajoute `VaultInfo` (16) (§ 25.4, ADR 0085). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 16 que pour `VaultInfo`.
@@ -2041,7 +2042,7 @@ champ 44 répond `Unsupported` (§ 5.3).
 ### 23.1 Aiguillage et profils
 
 Une requête dont l'opération est dans 180 à 189 va aux clés d'accès ; elle doit porter
-`v = 14`, sinon `UnsupportedVersion` avec `{2: [14]}`. Les trois opérations sont permises au
+`v = 14` ou `v = 19` (§ 28.2), sinon `UnsupportedVersion` avec `{2: [14, 19]}`. Les trois opérations sont permises au
 profil complet **et au profil navigateur** : le noyau vérifie lui-même le `rp_id` contre
 l'origine (§ 23.3).
 
@@ -2072,7 +2073,7 @@ propres limites (§ 8.3 de `format.md`), au-delà `InvalidInput`.
 4. **Création** : premier algorithme admis (−7, −8) dans l'ordre du site, sinon
    `AlgorithmUnsupported` (187) ; une clé du coffre pour ce `rp_id` dont l'identifiant est
    dans la liste 8 : `CredentialExcluded` (186). Le secret est créé dans le casier
-   personnel : titre `rp.name` (sinon `rp_id`), champ 10 `user.name`, champs 40 à 45 et 47
+   personnel, ou en version 19 dans le casier et le dossier demandés (§ 28.2) : titre `rp.name` (sinon `rp_id`), champ 10 `user.name`, champs 40 à 45 et 47
    (vrai) ; le champ 46 n'est pas écrit. Attestation `none`, AAGUID de Hirzla.
 5. **Candidats** : clés actives de type 4 dont le champ 40 est exactement le `rp_id` ; avec
    la liste 3, celles dont l'identifiant y figure ; sans elle, celles qui sont
@@ -2988,3 +2989,72 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
 - **Application de poste, Android, iOS** : réglages ramenés grisés, « Imposé par
   l'organisation » ; écran « Organisation » (type du compte, échéance, empreinte du casier de
   politique et confirmation) ; pour un `Owner`, gestion des types et de la politique.
+
+## 28. Destination d'un enregistrement depuis le navigateur (version 19)
+
+Ticket : HIR-44 (décision du mainteneur, sans ADR, 2026-12-07). Le profil navigateur ne
+créait que dans le casier personnel, à sa racine (§ 3.1, § 23.3). Avec la **version 19**,
+l'extension peut choisir le casier et le dossier où elle enregistre un identifiant ou crée
+une clé d'accès. Deux opérations générales s'ajoutent, et deux clés à `PasskeyCreate`.
+
+**Ce que le profil navigateur apprend de plus** : les noms des casiers où ce poste peut
+écrire et les noms de leurs dossiers. Il ne voit toujours ni la liste des secrets, ni leurs
+champs, ni les casiers en lecture seule. Une extension ou un hôte compromis peut donc lire
+cette arborescence, et déposer un identifiant dans un casier partagé où le membre écrit.
+
+### 28.1 Opérations
+
+| Code | Nom | Coffre | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 18 | `SaveTargets` (v19) | ouvert | — | `{1: [{1: casier bstr(16), 2: nom tstr, 3: personnel bool, 4: [dossier]}]}` |
+| 19 | `CreateIn` (v19) | ouvert | `{1: casier bstr(16), 2?: dossier bstr(16), 3: type, 4: {champ: valeur}, 5?: [url], 6?: [étiquette]}` | `{1: casier, 2: secret}` (comme `Create`) |
+
+Dossier : le type du § 20.2 (`{1: id, 2: nom, 3?: parent}`).
+
+1. **`SaveTargets`** — les casiers où ce poste peut créer un secret, avec leurs dossiers
+   actifs (triés comme `FolderTree`). Ordre : le casier personnel, les autres casiers du
+   coffre, puis les casiers partagés dont le nom est lisible, chaque groupe trié par nom sans
+   casse. Un casier partagé n'y figure que si le rôle du membre écrit (`Editor` et plus), si
+   l'appareil y a accès, s'il n'est pas gelé (§ 15.4) et si ce n'est pas le casier de
+   politique (§ 27).
+2. **`CreateIn`** — `Create` (7) dans un casier et, en option, un dossier donnés. Les mêmes
+   règles et les mêmes limites s'appliquent. Le dossier doit être actif dans ce casier, sinon
+   `InvalidInput` ; un casier inconnu : `NotFound` ; un casier partagé où le membre n'écrit
+   pas : `InvalidInput` (§ 15.4). Le dossier est écrit dans la même version que le secret
+   (champ `folder`, `format.md` § 7.5).
+3. **Profils** — les deux opérations sont permises au profil complet et au profil
+   navigateur. Pour le profil navigateur, `CreateIn` ne crée qu'un secret de type mot de
+   passe portant au moins une URL ; `Create` reste limité au casier personnel.
+4. **Version** — un client n'envoie la version 19 que pour ces deux opérations. Un noyau plus
+   ancien répond `UnsupportedVersion` ; l'extension enregistre alors dans le casier
+   personnel, sans proposer de choix.
+5. **Journal** — `op=save_targets` et `op=create_in`, avec le résultat seulement : jamais un
+   nom de casier ou de dossier.
+
+### 28.2 Clés d'accès : `PasskeyCreate` en version 19
+
+Les opérations 180 à 182 acceptent `v = 14` ou `v = 19` ; la réponse porte la version de la
+requête. En version 19 seulement, `PasskeyCreate` accepte deux clés de plus :
+`11?: casier bstr(16)` et `12?: dossier bstr(16)` (12 exige 11). Sans elles, la clé d'accès
+va dans le casier personnel, à la racine (§ 23.3, règle 4). Avec elles, mêmes vérifications
+que `CreateIn`. Les clés 11 et 12 en version 14 : `Malformed`.
+
+### 28.3 Hôte natif
+
+- `targets` (`vault?`) : `SaveTargets`. Réponse
+  `{"ok":true,"lockers":[{"locker":H,"name":N,"personal":B,"folders":[{"folder":H,"name":N,"parent":H?}]}]}`
+  (identifiants en hexadécimal).
+- `save` accepte `locker` et `folder` (hexadécimal) : avec `locker`, l'hôte envoie
+  `CreateIn` ; sans, `Create` comme avant. `folder` exige `locker`.
+- `passkey_create` accepte `locker` et `folder` de la même façon, et passe alors en
+  version 19.
+- Un noyau qui ne connaît pas la version 19 : `unsupported_version`.
+
+### 28.4 Extension
+
+- Formulaire « Nouvel identifiant » (enregistrement d'une saisie ou d'un mot de passe
+  généré) : listes « Casier » et « Dossier », remplies par `targets` du coffre choisi. Le
+  casier personnel, à la racine, est choisi par défaut.
+- Fenêtre de consentement d'une création de clé d'accès : les mêmes listes.
+- `targets` refusé (noyau ancien, coffre verrouillé) : pas de liste, enregistrement dans le
+  casier personnel comme avant.

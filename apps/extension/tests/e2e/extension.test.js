@@ -297,30 +297,29 @@ test('hidden decoy fields around a visible form stay empty', async () => {
   await page.close();
 });
 
-test('generator, then proposal to save the new login for its exact origin', async () => {
+test('generator: saved for its exact origin first, then filled into the page', async () => {
   const { page, url } = await open('https://shop.test/signup');
   await page.fill('#user', 'max@shop.test');
   const gen = await extPage.evaluate(async () => (await import('./lib/actions.js')).generate(24, true));
   assert.equal(gen.ok, true);
   assert.equal([...gen.password].length, 24);
+  // Before saving: the user name typed so far, and nothing written in the page.
+  const ready = await action('prepareGeneratedForTab', url);
+  assert.deepEqual(ready, { ok: true, origin: 'https://shop.test', title: 'shop.test', username: 'max@shop.test' });
+  assert.equal(await page.locator('#pass').inputValue(), '');
+  const save = (login) =>
+    extPage.evaluate(
+      async ({ origin, login }) => (await import('./lib/actions.js')).saveLogin(origin, login),
+      { origin: ready.origin, login },
+    );
+  const login = { title: ready.title, username: ready.username, password: gen.password };
+  assert.deepEqual(await save(login), { ok: true });
+  // Saved once only.
+  assert.deepEqual(await save(login), { ok: false, error: 'exists' });
   const used = await action('useGeneratedForTab', url, gen.password);
   assert.deepEqual(used, { ok: true, origin: 'https://shop.test', title: 'shop.test', username: 'max@shop.test' });
   assert.equal(await page.locator('#pass').inputValue(), gen.password);
   assert.equal(await page.locator('#pass2').inputValue(), gen.password);
-  const read = await action('readLoginForTab', url);
-  assert.equal(read.password, gen.password);
-  assert.equal(read.username, 'max@shop.test');
-  const saved = await extPage.evaluate(
-    async ({ origin, login }) => (await import('./lib/actions.js')).saveLogin(origin, login),
-    { origin: read.origin, login: { title: read.title, username: read.username, password: read.password } },
-  );
-  assert.deepEqual(saved, { ok: true });
-  // Saved once only.
-  const again = await extPage.evaluate(
-    async ({ origin, login }) => (await import('./lib/actions.js')).saveLogin(origin, login),
-    { origin: read.origin, login: { title: read.title, username: read.username, password: read.password } },
-  );
-  assert.deepEqual(again, { ok: false, error: 'exists' });
   const list = await action('listForTab', url);
   assert.deepEqual(
     list.entries.map((e) => [e.title, e.username]),
@@ -329,6 +328,42 @@ test('generator, then proposal to save the new login for its exact origin', asyn
   // Not offered anywhere else.
   assert.deepEqual((await action('listForTab', (await open('https://bank.test/login')).url)).entries.length, 1);
   await page.close();
+});
+
+test('destinations: a login saved into a chosen folder of the personal locker', async () => {
+  let r = hirzla(['dossier', 'creer', 'Achats/Web']);
+  assert.equal(r.status, 0, r.stderr);
+  const targets = await extPage.evaluate(async () => (await import('./lib/actions.js')).saveTargets());
+  assert.equal(targets.ok, true);
+  const personal = targets.lockers.find((l) => l.personal);
+  assert.ok(personal, JSON.stringify(targets));
+  const web = personal.folders.find((f) => f.name === 'Web');
+  assert.ok(web && web.parent === personal.folders.find((f) => f.name === 'Achats').folder);
+  const saved = await extPage.evaluate(
+    async ({ locker, folder }) =>
+      (await import('./lib/actions.js')).saveLogin(
+        'https://store.test',
+        { title: 'Magasin', username: 'max', password: 'Mot-de-passe-range-9b1' },
+        { locker, folder },
+      ),
+    { locker: personal.locker, folder: web.folder },
+  );
+  assert.deepEqual(saved, { ok: true });
+  r = hirzla(['dossier', 'liste']);
+  assert.equal(r.status, 0, r.stderr);
+  // « Web » now holds one secret.
+  assert.match(r.stdout, /Web[^\n]*1/, r.stdout);
+  // A folder the core does not know: refused, nothing saved.
+  const bad = await extPage.evaluate(
+    async ({ locker }) =>
+      (await import('./lib/actions.js')).saveLogin(
+        'https://store.test',
+        { title: 'Magasin', username: 'autre', password: 'x' },
+        { locker, folder: 'ff'.repeat(16) },
+      ),
+    { locker: personal.locker },
+  );
+  assert.deepEqual(bad, { ok: false, error: 'invalid_input' });
 });
 
 test('the browser profile cannot list, read or unlock: only what the host exposes', async () => {
@@ -446,6 +481,33 @@ test('passkeys: a site registers one after consent, then signs in with it', asyn
     createHash('sha256').update(fromB64u(signed.clientData)).digest(),
   ]);
   assert.equal(crypto.verify('sha256', message, key, fromB64u(signed.signature)), true);
+  await page.close();
+});
+
+test('passkeys: the consent window puts a new key into the chosen folder', async () => {
+  const r = hirzla(['dossier', 'creer', 'Clés']);
+  assert.equal(r.status, 0, r.stderr);
+  const { page } = await openWrapped('https://forge.test/passkey');
+  const created = await withConsent(
+    page,
+    () => window.register(),
+    async (win) => {
+      await win.locator('#use:not([hidden])').waitFor();
+      await win.locator('#create-where:not([hidden])').waitFor();
+      assert.equal(await win.locator('#create-locker option:checked').textContent(), 'Personnel');
+      assert.deepEqual(await win.locator('#create-folder option').allTextContents(), [
+        'Racine du casier',
+        'Achats',
+        'Achats / Web',
+        'Clés',
+      ]);
+      await win.locator('#create-folder').selectOption({ label: 'Clés' });
+      await win.locator('#use').click();
+    },
+  );
+  assert.equal(created.isCredential, true);
+  const list = hirzla(['dossier', 'liste']);
+  assert.match(list.stdout, /Clés[^\n]*1/, list.stdout);
   await page.close();
 });
 

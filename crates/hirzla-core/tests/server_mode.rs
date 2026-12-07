@@ -800,6 +800,90 @@ fn a_shared_secret_is_matched_and_filled_on_its_exact_host() {
     }
 }
 
+/// Destination of a new secret (version 19, HIR-44, `docs/api-locale.md` § 28): a shared
+/// locker is offered to the members who write in it, with its folders, and a reader can
+/// neither see it as a destination nor create in it.
+#[test]
+fn save_targets_offer_shared_lockers_to_writers_only() {
+    let tmp = tempdir();
+    let (_server, mut members, locker) = joined(tmp.path(), &["alice", "bob"]);
+    let bob_id = members[1].id;
+    let bob_fp = members[1].fingerprint.clone();
+    let targets = |m: &mut Member| match m.core.handle(Request::SaveTargets).unwrap() {
+        Reply::SaveTargets(t) => t,
+        other => panic!("unexpected {other:?}"),
+    };
+    let create_in = |m: &mut Member, folder| {
+        m.core.handle(Request::CreateIn {
+            locker,
+            folder,
+            secret_type: SecretType::Password,
+            fields: vec![
+                (Field::Title, ApiValue::Text(z("Boutique"))),
+                (Field::Password, ApiValue::Text(z("mot-de-passe-partage"))),
+            ],
+            urls: vec![z("https://shop.example")],
+            tags: Vec::new(),
+        })
+    };
+    let alice = &mut members[0];
+    let folder = match alice
+        .core
+        .handle_folder(FolderRequest::Create {
+            locker,
+            name: z("Achats"),
+            parent: None,
+        })
+        .unwrap()
+    {
+        FolderReply::Created(id) => id,
+        other => panic!("unexpected {other:?}"),
+    };
+    // The personal locker first, then the shared one with its folder.
+    let t = targets(alice);
+    assert!(t[0].personal);
+    let shared = t.iter().find(|x| x.locker == locker).unwrap();
+    assert!(!shared.personal);
+    assert!(shared.folders.iter().any(|f| f.id == folder));
+    let Reply::Created { id, .. } = create_in(alice, Some(folder)).unwrap() else {
+        panic!("created expected");
+    };
+    let placed = match alice
+        .core
+        .handle_folder(FolderRequest::Tree {
+            locker: Some(locker),
+        })
+        .unwrap()
+    {
+        FolderReply::Trees(t) => t[0].placements.clone(),
+        other => panic!("unexpected {other:?}"),
+    };
+    assert!(placed.contains(&(id, folder)));
+    assert_eq!(
+        create_in(alice, Some([9; 16])).unwrap_err().code,
+        ErrorCode::InvalidInput
+    );
+
+    grant(alice, locker, bob_id, Role::Reader, Some(&bob_fp)).unwrap();
+    assert!(alice.sync().iter().all(|r| r.refused == 0));
+    let bob = &mut members[1];
+    bob.sync();
+    assert!(bob
+        .core
+        .handle(Request::List {
+            query: None,
+            include_trash: false
+        })
+        .is_ok());
+    let t = targets(bob);
+    assert!(t.iter().all(|x| x.locker != locker));
+    assert!(t.iter().any(|x| x.personal));
+    assert_eq!(
+        create_in(bob, None).unwrap_err().code,
+        ErrorCode::InvalidInput
+    );
+}
+
 /// Refusals: unexpected server fingerprint (nothing stored), requests before joining,
 /// unknown member, locker unknown, browser-only errors kept for the vault.
 #[test]

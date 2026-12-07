@@ -1078,19 +1078,20 @@ fn serve_totp(
 /// browser profiles are served: the core checks the relying party against the origin
 /// itself. Returns `false` if the connection must close.
 fn serve_passkey(conn: &mut Connection, core: &Mutex<Core>, log: &Log, frame: &[u8]) -> bool {
-    let (id, result) = match PasskeyRequest::decode(frame) {
-        Ok((id, request)) => (
+    let (id, version, result) = match PasskeyRequest::decode_versioned(frame) {
+        Ok((id, version, request)) => (
             id,
+            version,
             core.lock()
                 .unwrap_or_else(PoisonError::into_inner)
                 .handle_passkey(request),
         ),
-        Err((id, code)) => {
+        Err((id, version, code)) => {
             log.record(Event::BadMessage);
-            (id, Err(code.into()))
+            (id, version, Err(code.into()))
         }
     };
-    let Ok(body) = PasskeyReply::encode(id, &result) else {
+    let Ok(body) = PasskeyReply::encode_versioned(version, id, &result) else {
         return false;
     };
     drop(result);

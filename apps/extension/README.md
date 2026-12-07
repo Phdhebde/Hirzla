@@ -118,7 +118,8 @@ d'un autre type : `bad_request` (ADR 0027).
 | `{"type":"status"}` | `{"ok":true,"state":"absent"\|"locked"\|"unlocked"}` | `Status` |
 | `{"type":"match","origin":O}` | `{"ok":true,"entries":[{"locker","id","title","username"?}],"truncated":bool}` | `Match` |
 | `{"type":"fill","origin":O,"locker":L,"id":I}` | `{"ok":true,"username"?,"password"}` | `Fill` |
-| `{"type":"save","origin":O,"password":P,"username"?,"title"?}` | `{"ok":true}` | `Create` (type mot de passe, URL = `O`, casier personnel, titre par défaut : l'hôte) |
+| `{"type":"save","origin":O,"password":P,"username"?,"title"?,"locker"?,"folder"?}` | `{"ok":true}` | `Create` (type mot de passe, URL = `O`, casier personnel, titre par défaut : l'hôte) ; avec `locker` (et `folder`), `CreateIn` (v19, `api-locale.md` § 28) |
+| `{"type":"targets"}` | `{"ok":true,"lockers":[{"locker","name","personal","folders":[{"folder","name","parent"?}]}]}` | `SaveTargets` (v19) : casiers où le poste écrit, et leurs dossiers |
 | `{"type":"generate","length"?:8..128,"symbols"?:bool}` | `{"ok":true,"password"}` | `Generate` (20 caractères, toutes classes par défaut) |
 | `{"type":"lock"}` | `{"ok":true}` | `Lock` |
 | `{"type":"show"}` | `{"ok":true}`, ou `no_app` si aucune application n'écoute | `ShowApp` (ADR 0071) : l'hôte ne lance aucun exécutable |

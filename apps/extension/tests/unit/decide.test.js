@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import {
   alreadySaved,
   checkInjection,
+  folderPaths,
   messageFor,
   sanitizeEntries,
+  sanitizeTargets,
   sanitizeVaults,
 } from '../../src/lib/decide.js';
 
@@ -110,4 +112,72 @@ test('every error has a French message, unknown codes a generic one', () => {
   }
   assert.equal(messageFor('__proto__'), 'Opération impossible.');
   assert.equal(messageFor('<script>'), 'Opération impossible.');
+});
+
+const L1 = '01'.repeat(16);
+const L2 = '02'.repeat(16);
+const F1 = 'a1'.repeat(16);
+const F2 = 'a2'.repeat(16);
+const F3 = 'a3'.repeat(16);
+
+test('save destinations: only well-formed lockers and folders are kept', () => {
+  const got = sanitizeTargets([
+    {
+      locker: L1,
+      name: 'Personnel',
+      personal: true,
+      folders: [
+        { folder: F1, name: 'Banques' },
+        { folder: F2, name: 'Pro', parent: F1 },
+        { folder: 'zz', name: 'Mal formé' },
+        { folder: F3, name: '' },
+        { folder: F1, name: 'Doublon' },
+        { folder: F3, name: 'Parent faux', parent: 7 },
+      ],
+    },
+    { locker: L2, name: 'Équipe', folders: 'non' },
+    { locker: L1, name: 'Doublon', folders: [] },
+    { locker: 'L2', name: 'x' },
+    { locker: L2, name: '' },
+    null,
+  ]);
+  assert.deepEqual(got, [
+    {
+      locker: L1,
+      name: 'Personnel',
+      personal: true,
+      folders: [
+        { folder: F1, name: 'Banques', parent: null },
+        { folder: F2, name: 'Pro', parent: F1 },
+      ],
+    },
+    { locker: L2, name: 'Équipe', personal: false, folders: [] },
+  ]);
+  assert.deepEqual(sanitizeTargets('x'), []);
+  // Sanitizing again keeps the same lockers (the consent window gets them sanitized).
+  assert.deepEqual(sanitizeTargets(got), got);
+});
+
+test('folder paths follow the tree; an unknown parent or a cycle shows at the root', () => {
+  assert.deepEqual(
+    folderPaths([
+      { folder: F2, name: 'Pro', parent: F1 },
+      { folder: F1, name: 'Banques', parent: null },
+      { folder: F3, name: 'Seul', parent: '0f'.repeat(16) },
+    ]),
+    [
+      { folder: F1, label: 'Banques', depth: 0 },
+      { folder: F2, label: 'Banques / Pro', depth: 1 },
+      { folder: F3, label: 'Seul', depth: 0 },
+    ],
+  );
+  const cycle = folderPaths([
+    { folder: F1, name: 'A', parent: F2 },
+    { folder: F2, name: 'B', parent: F1 },
+  ]);
+  assert.deepEqual(cycle.map((f) => f.folder).sort(), [F1, F2].sort());
+});
+
+test('an older core is named', () => {
+  assert.match(messageFor('unsupported_version'), /trop ancien/);
 });

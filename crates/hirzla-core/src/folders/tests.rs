@@ -362,3 +362,90 @@ fn a_locked_or_absent_vault_refuses() {
         .text()
         .contains("event=folder_request op=folder_tree result=locked"));
 }
+
+// -----------------------------------------------------------------------------------------
+// Destination of a new secret (version 19, HIR-44, `docs/api-locale.md` § 28)
+// -----------------------------------------------------------------------------------------
+
+fn create_in(
+    c: &mut Core,
+    locker: Id16,
+    folder: Option<Id16>,
+    title: &str,
+) -> Result<(Id16, Id16), ErrorCode> {
+    match c.handle(Request::CreateIn {
+        locker,
+        folder,
+        secret_type: SecretType::Password,
+        fields: vec![
+            (Field::Title, ApiValue::Text(z(title))),
+            (Field::Password, ApiValue::Text(z("mot-de-passe-genere"))),
+        ],
+        urls: vec![z("https://shop.example")],
+        tags: Vec::new(),
+    }) {
+        Ok(Reply::Created { locker, id }) => Ok((locker, id)),
+        Ok(other) => panic!("unexpected {other:?}"),
+        Err(e) => Err(e.code),
+    }
+}
+
+#[test]
+fn save_targets_list_the_lockers_and_their_folders() {
+    let dir = tempdir();
+    let (mut c, sink) = open_core(dir.path());
+    let (personal, _) = note(&mut c, "Note");
+    let banks = mkdir(&mut c, personal, FOLDER_NAME, None).unwrap();
+    let pro = mkdir(&mut c, personal, "Pro", Some(banks)).unwrap();
+    let Reply::SaveTargets(targets) = c.handle(Request::SaveTargets).unwrap() else {
+        panic!("unexpected reply");
+    };
+    assert_eq!(targets.len(), 1);
+    let t = &targets[0];
+    assert_eq!(t.locker, personal);
+    assert!(t.personal);
+    assert_eq!(t.name.as_str(), "Personnel");
+    let shown = tree(&mut c, personal).folders;
+    assert!(t.folders == shown);
+    assert!(t
+        .folders
+        .iter()
+        .any(|f| f.id == pro && f.parent == Some(banks)));
+    assert!(!sink.text().contains(FOLDER_NAME));
+}
+
+#[test]
+fn create_in_puts_the_secret_in_its_folder_at_once() {
+    let dir = tempdir();
+    let (mut c, sink) = open_core(dir.path());
+    let (personal, _) = note(&mut c, "Note");
+    let folder = mkdir(&mut c, personal, FOLDER_NAME, None).unwrap();
+    let (locker, id) = create_in(&mut c, personal, Some(folder), "Boutique").unwrap();
+    assert_eq!(locker, personal);
+    assert!(tree(&mut c, personal).placements.contains(&(id, folder)));
+    // At the root without a folder.
+    let (_, root) = create_in(&mut c, personal, None, "Racine").unwrap();
+    assert!(!tree(&mut c, personal)
+        .placements
+        .iter()
+        .any(|(s, _)| *s == root));
+    // A folder that is not one of this locker's, or a locker this vault does not hold.
+    assert_eq!(
+        create_in(&mut c, personal, Some([9; 16]), "Ailleurs"),
+        Err(ErrorCode::InvalidInput)
+    );
+    assert!(create_in(&mut c, [8; 16], None, "Inconnu").is_err());
+    // A deleted folder is no destination.
+    c.handle_folder(FolderRequest::Delete {
+        locker: personal,
+        folder,
+    })
+    .unwrap();
+    assert_eq!(
+        create_in(&mut c, personal, Some(folder), "Supprime"),
+        Err(ErrorCode::InvalidInput)
+    );
+    let log = sink.text();
+    assert!(log.contains("op=create_in"));
+    assert!(!log.contains(FOLDER_NAME) && !log.contains("Boutique"));
+}

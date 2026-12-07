@@ -108,6 +108,11 @@ impl ClientProfile {
                     urls,
                     ..
                 } => locker.is_none() && *secret_type == SecretType::Password && !urls.is_empty(),
+                // Version 19 (§ 28): where to put it, in a locker this device writes.
+                Request::SaveTargets => true,
+                Request::CreateIn {
+                    secret_type, urls, ..
+                } => *secret_type == SecretType::Password && !urls.is_empty(),
                 Request::Init { .. }
                 | Request::Unlock { .. }
                 | Request::List { .. }
@@ -378,6 +383,14 @@ mod tests {
                 tags: vec![],
             }
         };
+        let create_in = |t: SecretType, urls: Vec<Zeroizing<String>>| Request::CreateIn {
+            locker: [3; 16],
+            folder: Some([4; 16]),
+            secret_type: t,
+            fields: vec![(Field::Title, ApiValue::Text(z("t")))],
+            urls,
+            tags: vec![],
+        };
         let allowed = [
             Request::Status,
             Request::Lock,
@@ -399,6 +412,8 @@ mod tests {
                 origin: "https://a.example".into(),
             },
             create(None, SecretType::Password, vec![z("https://a.example")]),
+            Request::SaveTargets,
+            create_in(SecretType::Password, vec![z("https://a.example")]),
         ];
         let refused = [
             Request::AppPoll,
@@ -439,6 +454,8 @@ mod tests {
                 SecretType::Password,
                 vec![z("https://a.example")],
             ),
+            create_in(SecretType::Password, vec![]),
+            create_in(SecretType::Note, vec![z("https://a.example")]),
         ];
         for r in &allowed {
             assert!(ClientProfile::Browser.permits(r), "{r:?}");
