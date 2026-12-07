@@ -296,7 +296,10 @@ Désactivées par défaut. **Activer** dans la fenêtre Hirzla (section « Clés
 2. l'extension enregistre deux scripts, dans le cadre principal seulement :
    `passkey-page.js` (monde de la page) remplace `navigator.credentials.create` et `get`
    pour les demandes `publicKey`, `passkey-relay.js` (monde isolé) relaie vers
-   `background.js` ;
+   `background.js`. Les onglets `https` déjà ouverts les reçoivent aussi
+   (`scripting.executeScript`), une seule fois par page. Si la demande du navigateur ferme
+   la fenêtre Hirzla, `background.js` enregistre les scripts dès que l'accès est accordé
+   (`permissions.onAdded`) ;
 3. à chaque création ou connexion, une fenêtre de Hirzla (`passkey.html`) montre le site, tel
    que le navigateur le donne, et le ou les comptes ; rien n'est demandé au noyau avant un
    clic. « Utiliser un autre appareil » rend la main à l'authentificateur du navigateur ;
