@@ -38,9 +38,9 @@
         <label>Titre <input id="save-title" type="text" maxlength="512" autocomplete="off" /></label>
         <label>Identifiant <input id="save-username" type="text" maxlength="1024" autocomplete="off" /></label>
         <label id="save-vault-field" hidden>Coffre <select id="save-vault"></select></label>
-        <p class="hint">Le mot de passe saisi dans la page sera enregistré pour <code id="save-origin"></code> uniquement.</p>
+        <p class="hint"><span id="save-what">Le mot de passe saisi dans la page sera enregistré</span> pour <code id="save-origin"></code> uniquement.</p>
         <div class="row">
-          <button type="submit" class="primary">Enregistrer</button>
+          <button id="save-submit" type="submit" class="primary">Enregistrer</button>
           <button id="save-cancel" type="button">Annuler</button>
         </div>
       </form>

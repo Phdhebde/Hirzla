@@ -7,7 +7,7 @@
 // hidden, transparent, off the page, tiny, clipped or covered by another element.
 
 /**
- * @param {'inspect' | 'fill' | 'read' | 'new_password'} action
+ * @param {'inspect' | 'fill' | 'read' | 'username' | 'new_password'} action
  * @param {string} expectedOrigin
  * @param {{username?: string | null, password?: string} | null} data
  */
@@ -119,6 +119,11 @@ export function pageAgent(action, expectedOrigin, data) {
       if (pw.value === '') return { ...base, ok: false, reason: 'no_password' };
       const user = usernameFor(pw);
       return { ...base, ok: true, username: user ? user.value : null, password: pw.value };
+    }
+    case 'username': {
+      // Before a generated password is saved: the user name typed so far, nothing written.
+      const user = usernameFor(pw);
+      return { ...base, ok: true, username: user ? user.value : null };
     }
     case 'new_password': {
       if (!data || typeof data.password !== 'string') return { ...base, ok: false, reason: 'inject' };

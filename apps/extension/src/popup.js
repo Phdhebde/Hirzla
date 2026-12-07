@@ -9,6 +9,7 @@ import {
   generate,
   listForTab,
   lockVault,
+  prepareGeneratedForTab,
   showApp,
   readLoginForTab,
   saveLogin,
@@ -106,8 +107,17 @@ function openVaults() {
   return vaults.filter((v) => v.state === 'unlocked').sort((a, b) => Number(b.target) - Number(a.target));
 }
 
-function openSaveForm(login) {
-  pending = { origin: login.origin, password: login.password };
+/**
+ * The save form. A login read from the page is saved as is; a generated password is saved
+ * first, then filled into the page (`generated`): a click in the page closes the popup, and
+ * a password filled but not saved would be lost.
+ */
+function openSaveForm(login, generated = false) {
+  pending = { origin: login.origin, password: login.password, generated };
+  $('save-what').textContent = generated
+    ? 'Le mot de passe généré sera enregistré, puis rempli dans la page,'
+    : 'Le mot de passe saisi dans la page sera enregistré';
+  $('save-submit').textContent = generated ? 'Enregistrer et remplir' : 'Enregistrer';
   $('save-title').value = login.title ?? '';
   $('save-username').value = login.username ?? '';
   $('save-origin').textContent = login.origin;
@@ -222,17 +232,27 @@ async function main() {
     ev.preventDefault();
     if (!pending) return;
     const chosen = $('save-vault-field').hidden ? '' : $('save-vault').value;
+    const { origin: to, password, generated } = pending;
+    $('save-submit').disabled = true;
     const r = await saveLogin(
-      pending.origin,
+      to,
       {
         title: $('save-title').value.trim(),
         username: $('save-username').value.trim() || null,
-        password: pending.password,
+        password,
       },
       chosen ? { vault: chosen } : null,
     );
-    closeSaveForm();
+    $('save-submit').disabled = false;
+    // Refused (already saved, locked…): the form stays, nothing is filled.
     if (!r.ok) return say(r.error);
+    closeSaveForm();
+    if (generated) {
+      const used = await useGeneratedForTab(tab, password);
+      await refresh();
+      if (!used.ok) return sayText(`Identifiant enregistré, mais pas rempli : ${messageFor(used.error)}`);
+      return sayText('Identifiant enregistré et rempli dans la page.');
+    }
     await refresh();
     sayText('Identifiant enregistré.');
   });
@@ -249,9 +269,9 @@ async function main() {
 
   $('gen-use').addEventListener('click', async () => {
     const password = $('gen-value').textContent;
-    const r = await useGeneratedForTab(tab, password);
+    const r = await prepareGeneratedForTab(tab);
     if (!r.ok) return say(r.error);
-    openSaveForm({ ...r, password });
+    openSaveForm({ ...r, password }, true);
   });
 
   $('open-app').addEventListener('click', async () => {
