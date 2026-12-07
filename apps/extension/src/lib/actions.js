@@ -128,6 +128,23 @@ export async function readLoginForTab(tab) {
   };
 }
 
+/**
+ * Before a generated password is saved then used: checks that the page of `tab` has a
+ * visible password field and reads the user name typed so far. Nothing is written.
+ */
+export async function prepareGeneratedForTab(tab) {
+  const origin = tabOrigin(tab);
+  if (!origin) return { ok: false, error: 'unsupported_page' };
+  const r = await runInMainFrame(tab.id, origin, 'username');
+  if (!r.ok) return { ok: false, error: r.reason };
+  return {
+    ok: true,
+    origin,
+    title: hostOf(origin),
+    username: typeof r.value.username === 'string' && r.value.username !== '' ? r.value.username : null,
+  };
+}
+
 /** Puts a generated password into the new-password fields of the page of `tab`. */
 export async function useGeneratedForTab(tab, password) {
   const origin = tabOrigin(tab);

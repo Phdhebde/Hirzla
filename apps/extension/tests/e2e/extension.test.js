@@ -297,30 +297,29 @@ test('hidden decoy fields around a visible form stay empty', async () => {
   await page.close();
 });
 
-test('generator, then proposal to save the new login for its exact origin', async () => {
+test('generator: saved for its exact origin first, then filled into the page', async () => {
   const { page, url } = await open('https://shop.test/signup');
   await page.fill('#user', 'max@shop.test');
   const gen = await extPage.evaluate(async () => (await import('./lib/actions.js')).generate(24, true));
   assert.equal(gen.ok, true);
   assert.equal([...gen.password].length, 24);
+  // Before saving: the user name typed so far, and nothing written in the page.
+  const ready = await action('prepareGeneratedForTab', url);
+  assert.deepEqual(ready, { ok: true, origin: 'https://shop.test', title: 'shop.test', username: 'max@shop.test' });
+  assert.equal(await page.locator('#pass').inputValue(), '');
+  const save = (login) =>
+    extPage.evaluate(
+      async ({ origin, login }) => (await import('./lib/actions.js')).saveLogin(origin, login),
+      { origin: ready.origin, login },
+    );
+  const login = { title: ready.title, username: ready.username, password: gen.password };
+  assert.deepEqual(await save(login), { ok: true });
+  // Saved once only.
+  assert.deepEqual(await save(login), { ok: false, error: 'exists' });
   const used = await action('useGeneratedForTab', url, gen.password);
   assert.deepEqual(used, { ok: true, origin: 'https://shop.test', title: 'shop.test', username: 'max@shop.test' });
   assert.equal(await page.locator('#pass').inputValue(), gen.password);
   assert.equal(await page.locator('#pass2').inputValue(), gen.password);
-  const read = await action('readLoginForTab', url);
-  assert.equal(read.password, gen.password);
-  assert.equal(read.username, 'max@shop.test');
-  const saved = await extPage.evaluate(
-    async ({ origin, login }) => (await import('./lib/actions.js')).saveLogin(origin, login),
-    { origin: read.origin, login: { title: read.title, username: read.username, password: read.password } },
-  );
-  assert.deepEqual(saved, { ok: true });
-  // Saved once only.
-  const again = await extPage.evaluate(
-    async ({ origin, login }) => (await import('./lib/actions.js')).saveLogin(origin, login),
-    { origin: read.origin, login: { title: read.title, username: read.username, password: read.password } },
-  );
-  assert.deepEqual(again, { ok: false, error: 'exists' });
   const list = await action('listForTab', url);
   assert.deepEqual(
     list.entries.map((e) => [e.title, e.username]),
