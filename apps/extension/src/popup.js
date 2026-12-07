@@ -13,8 +13,10 @@ import {
   showApp,
   readLoginForTab,
   saveLogin,
+  saveTargets,
   useGeneratedForTab,
 } from './lib/actions.js';
+import { bindDestination } from './lib/destination.js';
 import { messageFor } from './lib/decide.js';
 import { CONTENT_SCRIPTS, ORIGINS, SCRIPT_IDS } from './lib/passkey.js';
 
@@ -26,6 +28,8 @@ let origin = null;
 let vaults = [];
 /** Login waiting for the user's confirmation; dropped on save or cancel. */
 let pending = null;
+/** The locker and folder chosen in the save form, or null when none is offered. */
+let destination = () => null;
 
 function show(id, on = true) {
   $(id).hidden = !on;
@@ -132,12 +136,36 @@ function openSaveForm(login, generated = false) {
     }),
   );
   show('save-vault-field', choices.length > 0);
+  $('save-vault').onchange = () => loadDestinations();
+  loadDestinations();
   show('save');
   show('actions', false);
 }
 
+/** The vault chosen in the save form, or '' when no choice is offered. */
+function chosenVault() {
+  return $('save-vault-field').hidden ? '' : $('save-vault').value;
+}
+
+/**
+ * The lockers and folders of the vault chosen in the save form. Without them (older core,
+ * refusal), no list: the login goes to the personal locker, as before.
+ */
+async function loadDestinations() {
+  destination = () => null;
+  show('save-where', false);
+  const vault = chosenVault();
+  const r = await saveTargets(vault ? { vault } : null);
+  // The form may have been closed, or another vault chosen, meanwhile.
+  if (!pending || chosenVault() !== vault || !r.ok || r.lockers.length === 0) return;
+  destination = bindDestination($('save-locker'), $('save-folder'), r.lockers);
+  show('save-where');
+}
+
 function closeSaveForm() {
   pending = null;
+  destination = () => null;
+  show('save-where', false);
   $('save').reset();
   show('save', false);
   show('actions', origin !== null);
@@ -231,7 +259,7 @@ async function main() {
   $('save').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (!pending) return;
-    const chosen = $('save-vault-field').hidden ? '' : $('save-vault').value;
+    const chosen = chosenVault();
     const { origin: to, password, generated } = pending;
     $('save-submit').disabled = true;
     const r = await saveLogin(
@@ -241,7 +269,7 @@ async function main() {
         username: $('save-username').value.trim() || null,
         password,
       },
-      chosen ? { vault: chosen } : null,
+      { ...(chosen ? { vault: chosen } : {}), ...(destination() ?? {}) },
     );
     $('save-submit').disabled = false;
     // Refused (already saved, locked…): the form stays, nothing is filled.

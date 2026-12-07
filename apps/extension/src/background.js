@@ -8,7 +8,7 @@
 // Nothing is stored: a pending request lives in memory until the user answers or closes the
 // window.
 
-import { ask, api } from './lib/actions.js';
+import { ask, api, saveTargets } from './lib/actions.js';
 import {
   CONTENT_SCRIPTS,
   ORIGINS,
@@ -48,12 +48,17 @@ async function details(p) {
   const base = { kind: p.kind, origin: p.origin, rpId: p.rpId };
   if (p.kind === 'create') {
     const status = await ask({ type: 'status' });
+    const error = !status.ok ? status.error : status.state === 'unlocked' ? null : status.state === 'absent' ? 'no_vault' : 'locked';
+    // Where the key may go (`api-locale.md` § 28); an older core: the personal locker.
+    const targets = error ? null : await saveTargets();
+    p.targets = targets?.ok ? targets.lockers : [];
     return {
       ...base,
       rpName: p.request.rpName,
       userName: p.request.userName,
       displayName: p.request.displayName,
-      error: !status.ok ? status.error : status.state === 'unlocked' ? null : status.state === 'absent' ? 'no_vault' : 'locked',
+      targets: p.targets,
+      error,
     };
   }
   const found = await candidatesFor(p);
@@ -78,8 +83,20 @@ function settle(p, result) {
   p.resolve(result);
 }
 
+/**
+ * The locker and folder the consent window chose, if they are among those offered: never a
+ * destination the core did not propose.
+ */
+function chosenDestination(p, where) {
+  if (!where || typeof where !== 'object' || typeof where.locker !== 'string') return null;
+  const t = (p.targets ?? []).find((x) => x.locker === where.locker);
+  if (!t) return null;
+  if (typeof where.folder !== 'string') return { locker: t.locker };
+  return t.folders.some((f) => f.folder === where.folder) ? { locker: t.locker, folder: where.folder } : null;
+}
+
 /** The user's choice in the consent window: does the work, returns what the window shows. */
-async function answer(p, choice, index) {
+async function answer(p, choice, index, where) {
   if (choice === 'cancel') {
     settle(p, { error: 'NotAllowedError' });
     return { done: true };
@@ -91,7 +108,12 @@ async function answer(p, choice, index) {
   if (choice !== 'use') return { done: false, error: 'bad_request' };
   let reply;
   if (p.kind === 'create') {
-    reply = await ask(createMessage(p.origin, p.request));
+    const m = createMessage(p.origin, p.request);
+    const dest = chosenDestination(p, where);
+    // The personal locker at its root is the default: no destination, any core takes it.
+    const personal = (p.targets ?? []).find((t) => t.personal);
+    if (dest && !(dest.locker === personal?.locker && dest.folder === undefined)) Object.assign(m, dest);
+    reply = await ask(m);
   } else {
     const c = p.candidates?.[index];
     if (!c) return { done: false, error: 'bad_request' };
@@ -178,7 +200,7 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     } else if (message.consent === 'details') {
       work = details(p);
     } else if (message.consent === 'answer') {
-      work = answer(p, message.choice, Number(message.index));
+      work = answer(p, message.choice, Number(message.index), message.where);
     } else if (message.consent === 'ping') {
       // Keeps the background script alive while the window is open.
       work = Promise.resolve({ done: false });

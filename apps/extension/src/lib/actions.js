@@ -5,7 +5,7 @@
 // Secrets only transit: a password received from the host is handed to the page and the
 // reference dropped; nothing is written to extension storage (no storage permission).
 
-import { checkInjection, sanitizeEntries, sanitizeVaults, alreadySaved } from './decide.js';
+import { checkInjection, sanitizeEntries, sanitizeTargets, sanitizeVaults, alreadySaved } from './decide.js';
 import { originOfUrl, hostOf } from './origin.js';
 import { pageAgent } from './page.js';
 
@@ -160,12 +160,24 @@ export async function useGeneratedForTab(tab, password) {
 }
 
 /**
+ * The lockers a login may be saved in, with their folders (`api-locale.md` § 28), in the
+ * vault of `where` or the destination vault. An older core answers `unsupported_version`.
+ * @param {{vault: string} | null} [where]
+ */
+export async function saveTargets(where = null) {
+  const r = await ask(inVault({ type: 'targets' }, where));
+  if (!r.ok) return r;
+  return { ok: true, lockers: sanitizeTargets(r.lockers) };
+}
+
+/**
  * Saves a new login for `origin`, unless one with the same user name already exists there.
  * With several vaults, `where` names the vault to save into: the check and the save are for
- * that vault only.
+ * that vault only. `where.locker` and `where.folder` name the locker and the folder; without
+ * them, the personal locker, at its root.
  * @param {string} origin
  * @param {{title?: string, username: string | null, password: string}} login
- * @param {{vault: string} | null} [where]
+ * @param {{vault?: string, locker?: string, folder?: string} | null} [where]
  */
 export async function saveLogin(origin, login, where = null) {
   if (!originOfUrl(origin)) return { ok: false, error: 'unsupported_page' };
@@ -174,6 +186,10 @@ export async function saveLogin(origin, login, where = null) {
   if (!found.ok) return found;
   if (alreadySaved(sanitizeEntries(found.entries), login.username)) return { ok: false, error: 'exists' };
   const message = inVault({ type: 'save', origin, password: login.password }, where);
+  if (where && typeof where.locker === 'string') {
+    message.locker = where.locker;
+    if (typeof where.folder === 'string') message.folder = where.folder;
+  }
   if (login.title) message.title = login.title;
   if (login.username) message.username = login.username;
   return ask(message);
