@@ -478,6 +478,14 @@ pub struct SetsDto {
     tags: Vec<Zeroizing<String>>,
 }
 
+impl SetsDto {
+    /// URLs of the secret, in the vault's order.
+    #[must_use]
+    pub fn urls(&self) -> &[Zeroizing<String>] {
+        &self.urls
+    }
+}
+
 /// Checks a list of URLs or tags to add or remove, and drops repeated elements.
 fn checked_changes(
     items: Vec<Zeroizing<String>>,

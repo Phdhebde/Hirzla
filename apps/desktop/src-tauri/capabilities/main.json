@@ -16,6 +16,7 @@
     "allow-create-secret",
     "allow-update-secret",
     "allow-secret-sets",
+    "allow-open-site",
     "allow-delete-secret",
     "allow-generate-password",
     "allow-copy-generated",

@@ -304,6 +304,14 @@ const S = Object.assign(
       if (!e) return refuse("not_found", "Secret ou champ introuvable.");
       return { urls: ["password", "totp"].includes(e.kind) ? urlsOf(e) : [], tags: [...e.tags] };
     },
+    open_site: (a) => {
+      const e = entries.find((x) => x.id === a.target.id);
+      if (!e) return refuse("not_found", "Secret ou champ introuvable.");
+      const urls = ["password", "totp"].includes(e.kind) ? urlsOf(e) : [];
+      // The application keeps the first http or https address (browser.rs); the mock, the first one.
+      if (urls.length === 0) return refuse("no_web_address", "Ce secret n'a aucune adresse web à ouvrir.");
+      (window.__HIRZLA_MOCK_OPENED__ ||= []).push(urls[0]);
+    },
     delete_secret: (a) => {
       const i = entries.findIndex((x) => x.id === a.target.id);
       if (i >= 0) { if (a.purge) entries.splice(i, 1); else entries[i].trash = true; }
