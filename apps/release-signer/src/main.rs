@@ -344,7 +344,9 @@ fn notice(p: &Parsed) -> Result<(), String> {
         let name = file_name(path)?;
         let kind = InstallerKind::from_name(&name)
             .filter(|_| valid_installer_name(&name))
-            .ok_or_else(|| format!("{name} : nom d'installeur non permis (.msi, .pkg, .deb, .rpm)."))?;
+            .ok_or_else(|| {
+                format!("{name} : nom d'installeur non permis (.msi, .pkg, .deb, .rpm).")
+            })?;
         let e = update::entry_for(&name, path, false)
             .map_err(|_| format!("{} illisible.", path.display()))?;
         installers.push(Installer {
@@ -395,7 +397,10 @@ fn check_installers(n: &Notice, dir: &Path) -> Result<(), String> {
         let found = update::entry_for(&i.name, &dir.join(&i.name), false)
             .map_err(|_| format!("{} : absent du dossier ou illisible.", i.name))?;
         if found.size != i.size || found.sha384 != i.sha384 {
-            return Err(format!("{} : le fichier du dossier diffère de l'avis.", i.name));
+            return Err(format!(
+                "{} : le fichier du dossier diffère de l'avis.",
+                i.name
+            ));
         }
     }
     Ok(())
@@ -410,7 +415,10 @@ fn verify_notice_file(p: &Parsed, keys: &PublisherKeys, file: &Path) -> Result<(
         let expected =
             Version::parse(&expected).ok_or_else(|| "--version attend X.Y.Z.".to_owned())?;
         if n.version != expected {
-            return Err(format!("refusé : version {} au lieu de {expected}.", n.version));
+            return Err(format!(
+                "refusé : version {} au lieu de {expected}.",
+                n.version
+            ));
         }
     }
     if let Some(expected) = p.text("--plateforme")? {

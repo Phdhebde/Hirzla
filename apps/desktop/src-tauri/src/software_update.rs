@@ -18,8 +18,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use hirzla_core::org::proto::UpdateSource;
 use hirzla_core::release::notice::{
-    assess, notice_file_name, verify_notice, Assessment, Installer, InstallerCheck,
-    InstallerKind, Notice, MAX_NOTICE_FILE,
+    assess, notice_file_name, verify_notice, Assessment, Installer, InstallerCheck, InstallerKind,
+    Notice, MAX_NOTICE_FILE,
 };
 use hirzla_core::release::{current_platform, PublisherKeys, ReleaseError, Version};
 use serde::{Deserialize, Serialize};
@@ -406,7 +406,10 @@ impl UpdateError {
 
 fn fetch_notice(agent: &ureq::Agent, source: &str) -> Result<Vec<u8>, UpdateError> {
     let url = format!("{source}{}", notice_file_name(&current_platform()));
-    let mut response = agent.get(&url).call().map_err(|_| UpdateError::Unreachable)?;
+    let mut response = agent
+        .get(&url)
+        .call()
+        .map_err(|_| UpdateError::Unreachable)?;
     let limit = MAX_NOTICE_FILE as u64 + 1;
     let mut bytes = Vec::new();
     response
@@ -432,7 +435,10 @@ fn download(
     let target = dir.join(&installer.name);
     let partial = dir.join(format!("{}.partiel", installer.name));
     let url = format!("{source}{}", installer.name);
-    let mut response = agent.get(&url).call().map_err(|_| UpdateError::Unreachable)?;
+    let mut response = agent
+        .get(&url)
+        .call()
+        .map_err(|_| UpdateError::Unreachable)?;
     let mut reader = response
         .body_mut()
         .with_config()
@@ -443,11 +449,15 @@ fn download(
         let mut check = InstallerCheck::new(installer);
         let mut buf = vec![0u8; 64 * 1024];
         loop {
-            let n = reader.read(&mut buf).map_err(|_| UpdateError::Unreachable)?;
+            let n = reader
+                .read(&mut buf)
+                .map_err(|_| UpdateError::Unreachable)?;
             if n == 0 {
                 break;
             }
-            check.update(&buf[..n]).map_err(|_| UpdateError::Installer)?;
+            check
+                .update(&buf[..n])
+                .map_err(|_| UpdateError::Installer)?;
             file.write_all(&buf[..n]).map_err(|_| UpdateError::Io)?;
         }
         check.finish().map_err(|_| UpdateError::Installer)?;
@@ -467,7 +477,8 @@ fn launch_installer(path: &Path) -> Result<(), UpdateError> {
     #[cfg(target_os = "windows")]
     let mut c = {
         let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-        let mut c = std::process::Command::new(Path::new(&root).join("System32").join("msiexec.exe"));
+        let mut c =
+            std::process::Command::new(Path::new(&root).join("System32").join("msiexec.exe"));
         c.arg("/i").arg(path).arg("/passive");
         c
     };
@@ -636,7 +647,10 @@ impl UpdateManager {
             Effective::Forbidden { by, conflict } => ("interdite", *by, *conflict, None),
             Effective::Active { source, by } => ("active", *by, false, Some(source.clone())),
         };
-        let expired = matches!(inner.last, Last::Failed(UpdateError::Notice(ReleaseError::Expired)));
+        let expired = matches!(
+            inner.last,
+            Last::Failed(UpdateError::Notice(ReleaseError::Expired))
+        );
         let silent = source.is_some()
             && inner.stored.last_check_ms.is_some()
             && (expired
@@ -794,7 +808,9 @@ impl UpdateManager {
         let (source, installer, dir) = {
             let mut inner = guard(&self.0);
             let Some(source) = Self::effective(&inner).source().map(str::to_owned) else {
-                return Err(DesktopError::Invalid("Aucune source de mise à jour active."));
+                return Err(DesktopError::Invalid(
+                    "Aucune source de mise à jour active.",
+                ));
             };
             let Last::Available(notice) = &inner.last else {
                 return Err(DesktopError::Invalid("Aucune nouvelle version connue."));
@@ -816,8 +832,8 @@ impl UpdateManager {
             inner.busy = true;
             (source, installer, dir)
         };
-        let result = download(&agent(), &source, &installer, &dir)
-            .and_then(|path| launch_installer(&path));
+        let result =
+            download(&agent(), &source, &installer, &dir).and_then(|path| launch_installer(&path));
         let mut inner = guard(&self.0);
         inner.busy = false;
         if let Err(e) = result {

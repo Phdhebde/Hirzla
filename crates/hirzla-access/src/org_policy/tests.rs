@@ -296,9 +296,11 @@ fn update_source_rule_is_strict() {
         Some(UpdateSource::Forbidden)
     );
     assert_eq!(
-        decode_rule(Value::text("https://github.com/Phdhebde/Hirzla/releases/latest/download/"))
-            .unwrap()
-            .update_source,
+        decode_rule(Value::text(
+            "https://github.com/Phdhebde/Hirzla/releases/latest/download/"
+        ))
+        .unwrap()
+        .update_source,
         Some(UpdateSource::Imposed(
             "https://github.com/Phdhebde/Hirzla/releases/latest/download/".to_owned()
         ))

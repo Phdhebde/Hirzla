@@ -330,9 +330,11 @@ fn signs_and_verifies_a_release_notice() {
         &a("--publique"),
         &p("autre.pub"),
     ]));
-    assert!(!run(&[&a("verifier"), &a("--publique"), &p("autre.pub"), &avis])
-        .status
-        .success());
+    assert!(
+        !run(&[&a("verifier"), &a("--publique"), &p("autre.pub"), &avis])
+            .status
+            .success()
+    );
     // A name that is not an installer is refused at signing.
     fs::write(p("setup.exe"), b"x").unwrap();
     assert!(!run(&[

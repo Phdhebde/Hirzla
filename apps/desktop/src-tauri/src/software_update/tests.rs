@@ -86,7 +86,10 @@ fn between_vaults_a_prohibition_or_a_disagreement_forbids() {
 
 #[test]
 fn a_damaged_administration_file_never_turns_a_source_on() {
-    assert_eq!(parse_admin(&format!("# parc\nsource = {ORG}\n")), imposed(ORG));
+    assert_eq!(
+        parse_admin(&format!("# parc\nsource = {ORG}\n")),
+        imposed(ORG)
+    );
     assert_eq!(parse_admin("source = aucune"), Rule::Forbidden);
     for bad in [
         "",

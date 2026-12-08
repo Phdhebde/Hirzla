@@ -113,7 +113,8 @@ pub fn valid_update_source(s: &str) -> bool {
     };
     (MIN_UPDATE_SOURCE..=MAX_UPDATE_SOURCE).contains(&s.len())
         && s.ends_with('/')
-        && s.bytes().all(|b| b.is_ascii_graphic() && !matches!(b, b'"' | b'?' | b'#'))
+        && s.bytes()
+            .all(|b| b.is_ascii_graphic() && !matches!(b, b'"' | b'?' | b'#'))
         && !rest.starts_with(['/', '@', ':'])
 }
 

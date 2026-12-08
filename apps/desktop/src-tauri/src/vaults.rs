@@ -18,8 +18,8 @@ use std::sync::{Arc, Mutex};
 
 use hirzla_core::client::router::{Route, VaultRouter};
 use hirzla_core::proto::{ErrorCode, Reply, Request, VaultState, MAX_QUERY};
-use hirzla_core::server_mode::proto::ServerCode;
 use hirzla_core::registry::{self, VaultEntry};
+use hirzla_core::server_mode::proto::ServerCode;
 use hirzla_core::transport::Endpoint;
 use hirzla_vault::model::Id16;
 use serde::Serialize;
@@ -547,9 +547,7 @@ impl Vaults {
     /// mode Self), nothing for a vault locked, busy or unreachable, whose last known rule
     /// stays in force.
     #[must_use]
-    pub fn update_rules(
-        &self,
-    ) -> Vec<(String, Option<hirzla_core::org::proto::UpdateSource>)> {
+    pub fn update_rules(&self) -> Vec<(String, Option<hirzla_core::org::proto::UpdateSource>)> {
         use hirzla_core::org::proto::OrgReply;
         let mut out = Vec::new();
         for Handle { vault, link, .. } in self.links(false) {
