@@ -1,5 +1,5 @@
-//! `hirzla-signer` — the publisher's signing tool (ADR 0042, 0043; `docs/livraison.md` § 7
-//! and § 8). It runs on the publisher's offline signing station, never on a workstation and
+//! `hirzla-signer` — the publisher's signing tool (ADR 0042, 0043, 0094; `docs/livraison.md`
+//! § 7, § 8 and § 8.1). It runs on the publisher's offline signing station, never on a workstation and
 //! never on a CI agent: it holds the private publisher key.
 //!
 //! The private key file holds the encoded private key (82 bytes) followed by the encoded
@@ -14,6 +14,10 @@ use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use hirzla_core::release::notice::{
+    sign_notice, valid_installer_name, verify_notice, Installer, InstallerKind, Notice,
+    MAX_NOTICE_FILE,
+};
 use hirzla_core::release::update::{verify_package, write_package, PackageInput};
 use hirzla_core::release::{
     allowed_names, current_platform, load_client_manifest, sign, update, Kind, Manifest,
@@ -34,12 +38,17 @@ Usage : hirzla-signer COMMANDE [ARGUMENTS]
         Signe le manifeste des clients (empreintes SHA-384 des exécutables installés).
   paquet --cle FICHIER --version X.Y.Z [--plateforme P] --sortie FICHIER FICHIER…
         Construit et signe un paquet de mise à jour hors ligne.
+  avis --cle FICHIER --version X.Y.Z [--plateforme P] [--validite-jours N] --sortie FICHIER
+       INSTALLEUR…
+        Signe l'avis de version (ADR 0094) : empreintes SHA-384 des installeurs (.msi, .pkg,
+        .deb, .rpm), émis maintenant, valable N jours (180 par défaut, 365 au plus).
   verifier (--publique FICHIER | --cles-hex HEX[,HEX…]) [--version X.Y.Z] [--plateforme P]
-           [--executables DOSSIER] FICHIER
-        Vérifie un manifeste des clients ou un paquet de mise à jour. --cles-hex prend la
-        valeur de HIRZLA_PUBLISHER_KEYS (une clé suffit). --version et --plateforme exigent
-        ces valeurs. --executables (manifeste seulement) exige que le dossier et le manifeste
-        nomment les mêmes exécutables, de même taille et de même empreinte.
+           [--executables DOSSIER | --installeurs DOSSIER] FICHIER
+        Vérifie un manifeste des clients, un paquet de mise à jour ou un avis de version.
+        --cles-hex prend la valeur de HIRZLA_PUBLISHER_KEYS (une clé suffit). --version et
+        --plateforme exigent ces valeurs. --executables (manifeste seulement) exige que le
+        dossier et le manifeste nomment les mêmes exécutables, de même taille et de même
+        empreinte ; --installeurs (avis seulement), de même pour les installeurs.
 
 Plateforme par défaut : celle de cet outil (par exemple linux-x86_64).";
 
@@ -125,6 +134,16 @@ fn run(args: Vec<OsString>) -> Result<(), String> {
             rest,
             &["--cle", "--version", "--plateforme", "--sortie"],
         )?),
+        Some("avis") => notice(&Parsed::new(
+            rest,
+            &[
+                "--cle",
+                "--version",
+                "--plateforme",
+                "--validite-jours",
+                "--sortie",
+            ],
+        )?),
         Some("verifier") => verify(&Parsed::new(
             rest,
             &[
@@ -133,6 +152,7 @@ fn run(args: Vec<OsString>) -> Result<(), String> {
                 "--version",
                 "--plateforme",
                 "--executables",
+                "--installeurs",
             ],
         )?),
         Some("-h" | "--help" | "aide") => Err(USAGE.to_owned()),
@@ -303,6 +323,120 @@ fn package(p: &Parsed) -> Result<(), String> {
     }
 }
 
+const DAY_MS: u64 = 24 * 3600 * 1000;
+
+fn notice(p: &Parsed) -> Result<(), String> {
+    let key = read_private(p.req("--cle")?)?;
+    let (version, platform) = version_and_platform(p)?;
+    let days = match p.text("--validite-jours")? {
+        None => 180,
+        Some(d) => d
+            .parse::<u64>()
+            .ok()
+            .filter(|d| (1..=365).contains(d))
+            .ok_or_else(|| "--validite-jours attend un nombre de 1 à 365.".to_owned())?,
+    };
+    if p.positional.is_empty() {
+        return Err("indiquez au moins un INSTALLEUR.".to_owned());
+    }
+    let mut installers = Vec::new();
+    for path in &p.positional {
+        let name = file_name(path)?;
+        let kind = InstallerKind::from_name(&name)
+            .filter(|_| valid_installer_name(&name))
+            .ok_or_else(|| format!("{name} : nom d'installeur non permis (.msi, .pkg, .deb, .rpm)."))?;
+        let e = update::entry_for(&name, path, false)
+            .map_err(|_| format!("{} illisible.", path.display()))?;
+        installers.push(Installer {
+            name,
+            size: e.size,
+            sha384: e.sha384,
+            kind,
+        });
+    }
+    installers.sort_by(|a, b| a.name.cmp(&b.name));
+    let issued_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()
+        .and_then(|d| u64::try_from(d.as_millis()).ok())
+        .ok_or_else(|| "horloge du poste invalide.".to_owned())?;
+    let n = Notice {
+        version,
+        platform,
+        issued_ms,
+        expires_ms: issued_ms + days * DAY_MS,
+        installers,
+    };
+    let bytes = sign_notice(&n, &key).map_err(|e| format!("avis refusé : {e}."))?;
+    let mut f = create_new(p.req("--sortie")?, false)?;
+    f.write_all(&bytes)
+        .and_then(|()| f.sync_all())
+        .map_err(|_| "écriture de l'avis impossible.".to_owned())?;
+    say(&format!(
+        "Avis de version {} pour {} signé ({} installeurs, valable {days} jours).",
+        n.version,
+        n.platform,
+        n.installers.len()
+    ));
+    Ok(())
+}
+
+fn read_notice(file: &Path, keys: &PublisherKeys) -> Result<Notice, String> {
+    let mut bytes = Vec::new();
+    File::open(file)
+        .and_then(|f| f.take(MAX_NOTICE_FILE as u64 + 1).read_to_end(&mut bytes))
+        .map_err(|_| "fichier illisible.".to_owned())?;
+    verify_notice(&bytes, keys).map_err(|e| format!("refusé : {e}."))
+}
+
+/// Checks that each installer of `n` is in `dir` with its size and SHA-384 (public data).
+fn check_installers(n: &Notice, dir: &Path) -> Result<(), String> {
+    for i in &n.installers {
+        let found = update::entry_for(&i.name, &dir.join(&i.name), false)
+            .map_err(|_| format!("{} : absent du dossier ou illisible.", i.name))?;
+        if found.size != i.size || found.sha384 != i.sha384 {
+            return Err(format!("{} : le fichier du dossier diffère de l'avis.", i.name));
+        }
+    }
+    Ok(())
+}
+
+fn verify_notice_file(p: &Parsed, keys: &PublisherKeys, file: &Path) -> Result<(), String> {
+    if p.opt("--executables").is_some() {
+        return Err("--executables ne s'applique qu'à un manifeste des clients.".to_owned());
+    }
+    let n = read_notice(file, keys)?;
+    if let Some(expected) = p.text("--version")? {
+        let expected =
+            Version::parse(&expected).ok_or_else(|| "--version attend X.Y.Z.".to_owned())?;
+        if n.version != expected {
+            return Err(format!("refusé : version {} au lieu de {expected}.", n.version));
+        }
+    }
+    if let Some(expected) = p.text("--plateforme")? {
+        if n.platform != expected {
+            return Err(format!(
+                "refusé : plateforme {} au lieu de {expected}.",
+                n.platform
+            ));
+        }
+    }
+    if let Some(dir) = p.opt("--installeurs") {
+        check_installers(&n, dir).map_err(|e| format!("refusé : {e}"))?;
+    }
+    say(&format!(
+        "Avis de version {} pour {} : authentique, valable jusqu'à {} ms.",
+        n.version, n.platform, n.expires_ms
+    ));
+    for i in &n.installers {
+        say(&format!("  {}  {} octets", i.name, i.size));
+    }
+    if p.opt("--installeurs").is_some() {
+        say("Les installeurs du dossier sont ceux de l'avis.");
+    }
+    Ok(())
+}
+
 fn verify_keys(p: &Parsed) -> Result<PublisherKeys, String> {
     match (p.opt("--publique"), p.text("--cles-hex")?) {
         (Some(path), None) => Ok(PublisherKeys::new(vec![read_public(path)?])),
@@ -355,6 +489,12 @@ fn verify(p: &Parsed) -> Result<(), String> {
     File::open(file)
         .and_then(|mut f| f.read_exact(&mut head))
         .map_err(|_| "fichier illisible ou trop court.".to_owned())?;
+    if head[..6] == MAGIC[..] && head[6] == b'V' {
+        return verify_notice_file(p, &keys, file);
+    }
+    if p.opt("--installeurs").is_some() {
+        return Err("--installeurs ne s'applique qu'à un avis de version.".to_owned());
+    }
     let is_manifest = head[..6] == MAGIC[..] && head[6] == b'C';
     let (what, m) = if is_manifest {
         ("Manifeste des clients", load_client_manifest(file, &keys))
