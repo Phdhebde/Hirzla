@@ -8,7 +8,8 @@ pub use hirzla_access::org_policy::{
     AccountKind, OrgRules, Rules, APPROVAL_RANGE, AUTO_LOCK_RANGE, CLIPBOARD_RANGE, GRACE_RANGE,
     MAX_UNLOCK_METHODS, RULE_APPROVAL, RULE_APPROVER_DISTINCT, RULE_AUTO_LOCK_MAX,
     RULE_CLIPBOARD_CLEAR_MAX, RULE_CROSS_VAULT_COPY, RULE_EXPORT, RULE_GRACE_MAX,
-    RULE_LOCK_ON_SESSION_LOCK, RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS,
+    RULE_LOCK_ON_SESSION_LOCK, RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS, RULE_UPDATE_SOURCE,
+    UpdateSource,
 };
 use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, Fields, Value};
 use hirzla_vault::model::Id16;

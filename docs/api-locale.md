@@ -2964,6 +2964,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   verrouillage_veille = oui
   methodes = mot-de-passe, fido2, kit
   export = non
+  source_maj = https://maj.exemple.fr/hirzla/
 
   [interne]
   verrouillage_max = 900
@@ -2987,6 +2988,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   | `grace_max` | 8 | secondes, 0 à 3 600 |
   | `copie_entre_coffres` | 9 | `oui` ou `non` |
   | `export` | 10 | `oui` ou `non` |
+  | `source_maj` | 11 | `aucune` (recherche de mise à jour interdite) ou adresse `https://` qui finit par `/` (source imposée), ADR 0094 |
 
   Le parseur est strict : une section, une clé ou une valeur inconnue, une valeur hors bornes,
   une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans

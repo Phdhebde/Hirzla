@@ -39,6 +39,9 @@ fn message(e: ReleaseError) -> String {
         ReleaseError::AppBundle => {
             "installation dans une application macOS (.app) refusée : utilisez l'image disque."
         }
+        // Release notices only (ADR 0094): never returned for a package.
+        ReleaseError::Expired => "avis de version expiré.",
+        ReleaseError::Replayed => "avis de version plus ancien qu'un avis déjà accepté.",
         ReleaseError::Internal => "erreur interne.",
     }
     .to_owned()
