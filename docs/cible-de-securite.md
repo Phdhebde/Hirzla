@@ -389,6 +389,15 @@ Authenticode et Apple facultatives ; dépendances
 figées (`Cargo.lock`, `cargo deny`) ; exécutables Linux compilés de façon reproductible et
 nomenclature logicielle CycloneDX publiée avec chaque livraison (ADR 0056).
 
+Mise à jour depuis une source configurée (ADR 0094) : désactivée par défaut, imposée ou
+interdite par la politique d'organisation ou par un fichier d'administration ; avis de
+version signé par la clé d'éditeur (type `V`), vérifié avant décodage, expiration et date
+d'émission croissante contre le gel, installeur haché en flux et comparé à temps constant
+avant tout lancement. Le téléchargement se fait dans l'application de bureau, jamais dans le
+noyau. **Risque accepté** : l'avis est signé dans la CI (ADR 0073, 0094) ; une fuite du secret
+de la clé d'éditeur permettrait de faire installer un installeur piégé aux postes dont la
+source est active.
+
 - **Code** : `hirzla-core::release`, `hirzla-core::release::update`, `hirzla-core::codesign` ;
   `hirzla-keystore::platform::code_signature` ; `apps/cli/src/update.rs` ;
   `apps/release-signer` (outil de l'éditeur).
