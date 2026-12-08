@@ -17,7 +17,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use hirzla_core::client::router::{Route, VaultRouter};
-use hirzla_core::proto::{Reply, Request, VaultState, MAX_QUERY};
+use hirzla_core::proto::{ErrorCode, Reply, Request, VaultState, MAX_QUERY};
+use hirzla_core::server_mode::proto::ServerCode;
 use hirzla_core::registry::{self, VaultEntry};
 use hirzla_core::transport::Endpoint;
 use hirzla_vault::model::Id16;
@@ -531,6 +532,41 @@ impl Vaults {
         for Handle { link, .. } in self.links(false) {
             let _ = guard(&link).call(&Request::Lock);
         }
+    }
+
+    /// Locks and stops every core (`Shutdown`), before an installer replaces their
+    /// executables (ADR 0094 point 7). Errors are ignored: a core already stopped is fine.
+    pub fn stop_all(&self) {
+        for Handle { link, .. } in self.links(false) {
+            let _ = guard(&link).call(&Request::Shutdown);
+        }
+    }
+
+    /// The update source rule of each vault that answers (ADR 0094 point 11), by vault
+    /// identifier: `Some(rule)` when the core read its policy (`None` inside: no rule, or
+    /// mode Self), nothing for a vault locked, busy or unreachable, whose last known rule
+    /// stays in force.
+    #[must_use]
+    pub fn update_rules(
+        &self,
+    ) -> Vec<(String, Option<hirzla_core::org::proto::UpdateSource>)> {
+        use hirzla_core::org::proto::OrgReply;
+        let mut out = Vec::new();
+        for Handle { vault, link, .. } in self.links(false) {
+            let Ok(mut link) = link.try_lock() else {
+                continue;
+            };
+            match link.read_org_policy() {
+                Ok(Ok(OrgReply::Policy(view))) => {
+                    out.push((vault.id, view.rules.update_source.clone()));
+                }
+                Ok(Err(ServerCode::General(ErrorCode::Unsupported))) => {
+                    out.push((vault.id, None));
+                }
+                _ => {}
+            }
+        }
+        out
     }
 
     /// Asks every core whether the window was called for (`AppPoll`, ADR 0071), and takes

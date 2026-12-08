@@ -254,7 +254,7 @@
       <ul class="nav-liste">
         <li><button class="nav-lien" type="button" data-vue="generateur" title="Générateur (Ctrl+G)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg><span class="nav-nom">Générateur</span></button></li>
         <li><button class="nav-lien" type="button" data-vue="serveur"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-serveur"/></svg><span class="nav-nom">Serveur</span><span class="compte compte-alerte" id="compte-serveur" hidden></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-reglages"/></svg><span class="nav-nom">Réglages</span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-reglages"/></svg><span class="nav-nom">Réglages</span><span class="compte" id="compte-maj" title="Une nouvelle version de Hirzla est disponible" hidden>Mise à jour</span></button></li>
       </ul>
     </nav>
 
@@ -855,6 +855,35 @@
           </div>
         </div>
         <div id="reglages-poste-erreur" class="alerte" role="alert" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p></p>
+        </div>
+      </section>
+      <!-- ADR 0094: update from a configured source, off by default. -->
+      <section class="carte" aria-labelledby="reglages-maj">
+        <h2 id="reglages-maj" class="titre-carte">Mise à jour</h2>
+        <p id="maj-etat" aria-live="polite"></p>
+        <p id="maj-fixee" class="aide" hidden></p>
+        <form id="form-maj" novalidate>
+          <label class="case"><input type="checkbox" id="maj-active" aria-describedby="maj-aide"> Rechercher les
+            nouvelles versions</label>
+          <label class="champ">
+            <span class="champ-libelle">Source de mise à jour</span>
+            <input id="maj-source" class="saisie mono" type="text" maxlength="512" autocomplete="off"
+              spellcheck="false" inputmode="url">
+          </label>
+          <p id="maj-aide" class="aide">Désactivé, Hirzla ne contacte aucun serveur. Activé, il lit l'avis de version
+            de cette adresse au démarrage puis une fois par jour, sans envoyer d'identifiant. Un installeur n'est lancé
+            qu'après vérification de la signature de l'éditeur de Hirzla, et seulement si vous le demandez.</p>
+          <div class="ligne-actions">
+            <button id="maj-enregistrer" class="bouton bouton-secondaire" type="submit">Enregistrer</button>
+          </div>
+        </form>
+        <div class="ligne-actions">
+          <button id="maj-rechercher" class="bouton bouton-secondaire" type="button">Rechercher maintenant</button>
+          <button id="maj-installer" class="bouton bouton-principal" type="button" hidden></button>
+        </div>
+        <div id="maj-erreur" class="alerte" role="alert" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
           <p></p>
         </div>

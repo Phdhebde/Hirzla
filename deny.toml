@@ -20,6 +20,14 @@ confidence-threshold = 0.9
 crate = "target-lexicon"
 allow = ["Apache-2.0 WITH LLVM-exception"]
 
+# webpki-root-certs: Mozilla's root certificates as data, Community Data License Agreement
+# Permissive 2.0 (permissive, for data). Declared by rustls-platform-verifier (ADR 0094) for
+# the systems without a certificate store it can read; not linked on Linux, Windows, macOS
+# or Android (`cargo tree --target …`). Allowed for this crate only.
+[[licenses.exceptions]]
+crate = "webpki-root-certs"
+allow = ["CDLA-Permissive-2.0"]
+
 # clipboard-win and its dependency error-code: Windows clipboard of arboard (ADR 0016),
 # Boost Software License 1.0 (permissive, OSI-approved). Allowed for these crates only.
 [[licenses.exceptions]]

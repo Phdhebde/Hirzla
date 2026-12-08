@@ -44,6 +44,13 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2.0"
 zeroize = { version = "1.8", features = ["serde"] }
+# ADR 0094: update from a configured source. HTTPS client without its defaults (no
+# cookies, no compression, no bundled roots): rustls with the aws-lc-rs provider already used
+# by the synchronisation, and the system's certificate store (rustls-platform-verifier, which
+# holds unsafe for the system APIs), so that an internal mirror works without a setting.
+# Network only when a source is active; the core never links it.
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "std"] }
 # ADR 0016: same clipboard crate as the command line, with history and cloud exclusion.
 arboard = { version = "3.7.0", default-features = false }
 

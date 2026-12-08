@@ -12,6 +12,7 @@ import { Palette } from "./palette.js";
 import { applyTheme, loadPrefs } from "./prefs.js";
 import { ROLE_NAMES, ServerView, WRITING_ROLES } from "./server.js";
 import { GeneratorView, SettingsView } from "./tools.js";
+import { UpdateView } from "./update.js";
 import { VaultView } from "./vault.js";
 import { VaultBar } from "./vaults.js";
 
@@ -223,6 +224,10 @@ const settings = new SettingsView(
     void poll();
   },
 );
+
+// ADR 0094: the « Mise à jour » card, and the mark on « Réglages » when a version is known.
+const update = new UpdateView(onGlobalError);
+update.watch();
 
 const home = new HomeView(prefs, {
   openSecret: (entry) => {
@@ -754,7 +759,10 @@ function showView(view) {
   }
   if (view !== "generateur") generator.wipe();
   if (view === "reglages" && status) settings.render(status);
-  if (view === "reglages") void settings.load();
+  if (view === "reglages") {
+    void settings.load();
+    void update.load();
+  }
   if (view === "generateur") void generator.open();
   if (view === "accueil") void home.refresh();
 }
