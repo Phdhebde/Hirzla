@@ -36,36 +36,46 @@ un **avis de version** signé par la clé d'éditeur. L'application le vérifie,
 l'installeur qu'il désigne, contrôle son empreinte, puis lance l'installeur du système. Le
 noyau ne participe à rien de tout cela.
 
-1. **Activation.** Rien ne part sur le réseau tant que l'utilisateur, ou l'administrateur du
-   poste, n'a pas renseigné une source. Une source est une adresse `https://` de base, par
-   exemple `https://github.com/Phdhebde/Hirzla/releases/latest/download/` (proposée dans le
-   réglage, pas active) ou un miroir interne. L'administrateur peut fixer la source, ou
-   l'interdire, par une valeur de l'installeur (propriété MSI `HIRZLA_SOURCE_MAJ`, fichier de
-   configuration en lecture seule sous macOS et Linux). Le réglage de l'utilisateur ne peut
-   pas lever une interdiction.
-2. **Quand.** Au démarrage de l'application, puis au plus une fois par 24 h, et sur le bouton
+1. **Activation.** Rien ne part sur le réseau tant que la recherche de mise à jour n'est pas
+   activée. Une source est une adresse `https://` de base. Le réglage est **prérempli** avec
+   `https://github.com/Phdhebde/Hirzla/releases/latest/download/` (décision du mainteneur,
+   2026-12-08), mais l'interrupteur reste éteint : il faut un geste de l'utilisateur pour
+   l'activer. L'adresse peut être remplacée par un miroir interne.
+2. **Qui décide de la source**, du plus fort au plus faible :
+   1. **la politique d'organisation** (ADR 0086), en mode Serveur : l'organisation **impose**
+      la source de ses postes, ou **interdit** la recherche de mise à jour (décision du
+      mainteneur, 2026-12-08). Une source imposée est active sans geste de l'utilisateur, qui
+      ne peut ni la changer ni l'éteindre ; une interdiction éteint la recherche et masque le
+      réglage. La règle voyage avec la politique d'organisation, donc signée comme elle ;
+   2. **l'installeur du poste** (propriété MSI `HIRZLA_SOURCE_MAJ`, fichier de configuration
+      en lecture seule sous macOS et Linux) : même effet, pour un parc sans mode Serveur ;
+   3. **l'utilisateur**, dans les réglages, quand rien au-dessus ne fixe la source.
+
+   Le serveur reste aveugle (règle 3) : il transporte la règle de la politique, il ne
+   télécharge ni ne sert lui-même l'installeur, sauf s'il est désigné comme miroir.
+3. **Quand.** Au démarrage de l'application, puis au plus une fois par 24 h, et sur le bouton
    « Rechercher une mise à jour ». La requête est un `GET` de
    `<source>/hirzla-avis-<plateforme>.avis`, sans cookie, sans identifiant de poste ni de
    coffre, avec un `User-Agent` fixe (`Hirzla`) qui ne donne pas la version. Le proxy est
    celui du réglage de la source, sinon aucun.
-3. **Avis de version** (nouveau type d'enveloppe, détail à ajouter au § 8 de
+4. **Avis de version** (nouveau type d'enveloppe, détail à ajouter au § 8 de
    `docs/livraison.md` avant tout code) : même enveloppe que le paquet de l'ADR 0043, type
    `V`, domaine de signature `hirzla/v1/release-notice`. Manifeste en CBOR déterministe :
    version du produit, plateforme, date d'émission, date d'expiration, et la liste des
    installeurs de cette plateforme (nom de fichier, taille, SHA-384, type `msi`, `pkg`,
    `deb` ou `rpm`). Bornes : avis ≤ 64 Kio, 8 installeurs, 1 Gio par installeur.
-4. **Vérification de l'avis**, dans l'application, avec les clés publiques compilées
+5. **Vérification de l'avis**, dans l'application, avec les clés publiques compilées
    (`HIRZLA_PUBLISHER_KEYS`, ADR 0043 point 6) : les deux composantes de la signature,
    plateforme égale à celle du poste, version strictement supérieure à la version installée
    (sinon : « à jour »), date d'expiration non dépassée. Contre le gel : l'application retient
    la plus grande date d'émission déjà vue et refuse un avis plus ancien ; un avis expiré, ou
    l'absence de réponse pendant 30 jours, s'affiche comme « source de mise à jour muette
    depuis le … », jamais comme « à jour ».
-5. **Téléchargement.** L'installeur désigné est lu à la même source, écrit dans un
+6. **Téléchargement.** L'installeur désigné est lu à la même source, écrit dans un
    répertoire privé de l'utilisateur, haché en flux (SHA-384) et comparé à temps constant à
    l'avis, taille exacte comprise. Un écart efface le fichier et s'affiche comme un refus.
    Rien n'est exécuté avant cette vérification.
-6. **Installation.** Toujours par l'installeur du système, sur un geste de l'utilisateur
+7. **Installation.** Toujours par l'installeur du système, sur un geste de l'utilisateur
    (« Installer et redémarrer ») :
    - Windows : l'application verrouille les coffres, arrête le noyau, lance
      `msiexec /i <fichier> /passive` et se ferme. L'invite UAC reste celle du système ;
@@ -74,16 +84,16 @@ noyau ne participe à rien de tout cela.
    - Linux : pas d'installation par l'application. Elle signale la version et l'empreinte, et
      renvoie au gestionnaire de paquets (§ 8 de `livraison.md` : on n'écrase pas des fichiers
      suivis par `dpkg` ou `rpm`).
-7. **Qui fait le réseau.** Le processus de l'application de bureau, jamais le noyau. Il ne
+8. **Qui fait le réseau.** Le processus de l'application de bureau, jamais le noyau. Il ne
    détient aucune clé et ne reçoit du noyau rien qui concerne la mise à jour. La pile TLS est
    `rustls` avec `aws-lc-rs`, déjà présente pour la synchronisation. Il faut un client HTTP
    minimal : son choix est une **nouvelle dépendance réseau**, à justifier et à faire passer
    par `cargo deny` dans le ticket d'implémentation.
-8. **Signature de l'avis.** L'avis est produit par `hirzla-signer` (nouvelle sous-commande
+9. **Signature de l'avis.** L'avis est produit par `hirzla-signer` (nouvelle sous-commande
    `avis`) dans le job `manifests` de `livraison.yml`, avec la clé d'éditeur, comme le
    manifeste des clients (ADR 0073). Il porte les empreintes des installeurs **après** leur
    signature Authenticode : le job qui le produit passe donc après `authenticode-msi`.
-9. **Réseau isolé.** Sans source, rien ne change. Le paquet hors ligne de l'ADR 0043 reste
+10. **Réseau isolé.** Sans source, rien ne change. Le paquet hors ligne de l'ADR 0043 reste
    la voie des postes isolés et le MSI celle des installations initiales et des retours en
    arrière.
 
@@ -93,7 +103,7 @@ noyau ne participe à rien de tout cela.
   page des versions ni vérifier `SHA256SUMS` à la main. L'installeur est vérifié par la clé
   d'éditeur hybride, que les fichiers Windows soient signés Authenticode ou non.
 - Une source compromise, ou un attaquant sur le réseau, peut au pire priver le poste de
-  mises à jour. L'application le signale (point 4). Pour installer un fichier piégé, il lui
+  mises à jour. L'application le signale (point 5). Pour installer un fichier piégé, il lui
   faut la clé d'éditeur.
 - **La clé d'éditeur en CI signe désormais aussi ce qui sera exécuté avec les droits
   d'administrateur.** Le risque accepté par l'ADR 0073 s'étend : une fuite du secret
@@ -112,10 +122,11 @@ noyau ne participe à rien de tout cela.
 1. **Clé de l'avis** : la clé d'éditeur en CI (simple, mais elle étend le risque de
    l'ADR 0073 à du code exécuté en administrateur) ou une **seconde clé**, gardée hors ligne,
    réservée aux avis, signée à la main à chaque version (un geste de plus par version) ?
-2. **Source proposée** : préremplir l'adresse GitHub dans le réglage (un clic pour
-   l'activer), ou laisser le champ vide ?
-3. **Politique d'organisation** (ADR 0086) : faut-il qu'une organisation en mode Serveur
-   puisse imposer ou interdire la source de ses postes, en plus de l'installeur ?
+
+Tranché le 2026-12-08 : adresse GitHub préremplie (point 1) ; l'organisation impose ou
+interdit la source (point 2). La règle de politique demande d'étendre le format de la
+politique d'organisation de l'ADR 0086 (champ, version du format), à spécifier dans
+`docs/format.md` avant tout code.
 
 ## Alternatives écartées
 
