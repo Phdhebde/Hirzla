@@ -1,0 +1,175 @@
+---
+title: Feature status, version by version
+description: Every feature of the Hirzla password manager, with the version that introduced it, what is coming, what is not yet built and the known limitations.
+---
+
+# Feature status, version by version
+
+For each Hirzla feature, this page states whether it is available and since which version,
+whether it is coming in the next version, or whether it does not exist yet. It is based on
+the code and the published files of version **2.2.0** (3 December 2026).
+
+## How to read the statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Available (vX.Y)** | Present in the published files since version X.Y |
+| **Next version** | Implemented on the development branch (`dev`), not in 2.2.0 |
+| **Not yet available** | Specified (ADR or specification), not yet implemented or not yet integrated |
+| **In development** | Implemented, but not among the published files (Android and iOS apps) |
+
+The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 and 2.2.0. Version 2.0.0
+was never published: the features described in its release notes arrived with **2.1.0**,
+and the table shows this as “v2.1, 2.0 notes”.
+
+## Vault and secrets
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Encrypted local vault, master password | Available (v1.0) | Argon2id calibrated on the workstation |
+| Four-step creation flow, “Bien démarrer” (*Getting started*) home screen | Available (v2.1) | |
+| Password type, Note type | Available (v1.0) | |
+| SSH and RDP connections (storage) | Available (v1.0) | The release notes list them under 1.1.0, but the 1.0.0 files contain them. Hirzla does not open the session |
+| SSH key (from an OpenSSH file) | Available (v1.0) | The private key is never returned; cannot be edited after creation |
+| TOTP codes (two-factor authentication) | Available (v1.1) | “Code TOTP” (*TOTP code*) type, or TOTP attached to a password |
+| Web addresses and tags editable after creation | Available (v1.2) | |
+| “Clé d'accès” (*Passkey*) entry | Available (v1.2) | Created by the extension only |
+| Attachments: display, add, download | Not yet available | Imported from KeePass or a locker export, then only counted; no interface or command |
+| Favourites, bin, version history and restore | Available (v1.0) | |
+| Search, ++ctrl+k++ palette | Available (v1.0) | Palette grouped in v2.1 |
+| ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ shortcuts | Available (v1.0) | ++cmd++ on macOS |
+| Folders in lockers | Available (v1.1) | Fixed in v1.1.2 (“Erreur inattendue” (*Unexpected error*) on click) |
+| Personal locker | Available (v1.0) | The application neither creates nor renames non-shared lockers |
+| Generator: five modes (characters, passphrase, pronounceable, PIN code, template) and five profiles | Available (v1.0) | Quick generator below the password field in v2.1 |
+| CSV import (KeePass, KeePassXC, Bitwarden, Firefox, Chrome, spreadsheets) | Available (v1.0) | Always into the personal locker |
+| KeePass KDBX 4 import | Available (v1.0) | KDBX 3.1 and key file since v1.1 |
+| Encrypted export of a locker (`.hirzla-export`) and import | Available (v1.1) | Vault lockers only |
+| Recovery kit (*t* of *n* shares) | Available (v1.0) | |
+| Changing the master password | Available (v1.0) | |
+| Settings in three tabs (Général, Sécurité, Données (*General, Security, Data*)) | Available (v2.1) | |
+| Several vaults on one device: tabs, shared palette | Available (v2.1, 2.0 notes) | Up to 16 vaults, one core per vault |
+| Several vaults: register, rename, remove, choose the default vault | Available (v2.1, 2.0 notes) | From the command line only (`hirzla coffres`) |
+| Delete a vault from the device | Available (v2.2) | Application and `hirzla coffres supprimer` |
+| Copy a secret from one vault to another | Not yet available | No specification of the copy itself |
+
+## Unlocking and workstation protection
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Automatic locking, on sleep and when the session is locked | Available (v1.0) | 5 min by default; on Linux, sleep is detected by the application |
+| Clipboard cleared after a delay, excluded from history and the cloud | Available (v1.0) | 30 s by default, if it has not changed |
+| Windows Hello, Touch ID | Available (v1.1) | Disabled by default (classical cryptography); Touch ID fixed in v1.1.1 |
+| FIDO2 security key (`hmac-secret`) | Available (v1.1) | Windows, macOS, Linux; fixed on Windows 11 in v1.1.2 |
+| Device-bound vault (Secure Enclave) | Available (v2.1) | macOS, from the command line only (`hirzla methods bind`); the 2.2.0 application shows it as “Méthode inconnue” (*Unknown method*) (fixed in the next version) |
+| TPM chip | Not yet available | Specified (ADR 0014, 0052), prototype not among the published files |
+| Notification area | Available (v1.0) | State of each vault and “Tout verrouiller” (*Lock all*) in v2.1 |
+| Reduced-size unlock window | Not yet available | Specified (ADR 0071 § 3) |
+| Autofill in an application | Available (v1.0) | Windows and Linux X11 only |
+| Autofill on macOS | Not yet available | Specified (ADR 0072) |
+| Autofill of a TOTP code | Not yet available | Specified (ADR 0072 § 3) |
+| Isolated, hardened core (tracing and memory dumps forbidden) | Available (v1.0) | Locked memory on Linux only, if the `memlock` limit allows it |
+
+## Browser
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Firefox and Chromium extension: on-demand filling on the exact `https` site | Available (v1.0) | Manual installation (see [Extension](../installer/extension.md)) |
+| Save the credentials entered in a page | Available (v1.0) | Never replaces existing credentials |
+| Extension generator | Available (v1.0) | Length and symbols only |
+| Passkeys | Available (v1.2) | Disabled by default; ES256 or Ed25519 |
+| Credentials and passkeys from every unlocked vault | Available (v2.1, 2.0 notes) | |
+| Credentials from shared lockers offered for filling | Available (v2.2) | |
+| Choice of locker and folder when saving (credentials and passkey) | Next version | |
+| “Enregistrer et remplir” (*Save and fill*) for a generated password | Next version | |
+| Reliable passkey activation when the browser closes the window | Next version | |
+| Extension in the stores, signed Firefox package, native host installed by the installer | Not yet available | None of these exists today |
+
+## Server mode, user side
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Join a server via an invitation link or via address and fingerprint | Available (v1.0) | |
+| Manual and automatic synchronisation, offline first | Available (v1.0) | Every 5 min by default |
+| Shared lockers, six roles, members, owner quorum | Available (v1.0) | |
+| Approvals between owners, carried by the server or by copy | Available (v1.0) | |
+| Quarantine, write freeze, key transparency log | Available (v1.0) | |
+| Member display names, fingerprint comparison | Available (v1.0) | |
+| Revoke your own device from an alert | Available (v1.0) | |
+| Add a device to your account (enrolment) | Available (v2.1, 2.0 notes) | On a workstation, the joining device goes through `hirzla coffres enroler` |
+| “Vos appareils” (*Your devices*), revocation, list of secrets to change | Available (v2.1) | |
+| Erasure of shared lockers from a revoked device | Available (v2.1) | Cooperative measure: a device that stays offline does not apply it |
+| Account types and organisation policy | Next version | From the command line only (`hirzla organisation`) |
+| “Organisation” screens in the application | Not yet available | Specified (`docs/api-locale.md` § 27.5, in French) |
+| Groups and per-secret rights | Not yet available | Specified (ADR 0020), with no interface or command |
+| Locker log visible to the Auditor | Not yet available | No screen |
+| Device approval before unsealing | Not yet available | ADR 0084 with “proposed” status |
+| Erase a locker on a removed member's devices | Not yet available | Open point in ADR 0089 |
+| Leave the server when deleting the vault | Not yet available | ADR 0091, part B |
+| Encrypted export of a shared locker | Not yet available | Refused by the core |
+
+## `hirzlad` server
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Blind server: synchronisation relay, key directory | Available (v1.0) | Linux x86-64 |
+| Quorum seal (Shamir), unsealing, administration port | Available (v1.0) | `hirzlad admin` |
+| Accounts and invitation link | Available (v1.0) | |
+| Chained, signed audit log, export to file, `hirzla-audit-verify` | Available (v1.0) | |
+| Connection limits, configurable retention of late operations | Available (v1.0) | |
+| Resource quotas, `hirzlad.lock` lock | Available (v2.2) | |
+| Version 2 invitation link, policy locker | Next version | A 2.2.0 workstation refuses a v2 link |
+| Syslog TLS transport to a SIEM | Not yet available | Specified (ADR 0022); only the format exists |
+| Three-node replication | Not yet available | Specified (ADR 0029); a single node |
+| HSM or TPM seal | Not yet available | Interface only (ADR 0028) |
+
+## Installation and updates
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Windows x64 MSI, macOS Apple Silicon `.pkg`, Linux x86-64 deb and rpm | Available (v1.0) | See [Download](../installer/index.md) |
+| Command-line archive and server archive (Linux x86-64) | Available (v1.0) | |
+| Homebrew (cask) | Available (v1.1.1) | |
+| `SHA256SUMS`, Sigstore provenance, CycloneDX bills of materials | Available (v1.0) | |
+| Executables manifest signed with the publisher key | Available (v1.0) | Verified by the core and by each client |
+| Offline update command (`hirzla mise-a-jour`) | Available (v1.0) | No `.hirzla-maj` package published to date |
+| Update from a configured source | Not yet available | ADR 0094, not yet integrated into the code |
+| AGPL-3.0-or-later licence only, with no commercial option | In force in the repository since 12 December 2026; files 1.0.0 to 2.2.0 still state the dual licence | ADR 0095; see [Licence](../aide/licence.md) |
+
+## Mobile apps
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Android app | In development | Not among the published files (ADR 0080) |
+| iOS app | In development | Not among the published files (ADR 0090) |
+
+!!! note "In development"
+    Not among the published files: the Android and iOS apps are built from source, on a
+    developer's workstation. See [Hirzla on a phone](../installer/telephones.md).
+
+## Known limitations
+
+!!! warning "Limitation"
+    These limitations apply to 2.2.0. They are taken from the release notes and from what the
+    code shows.
+
+- **Installer signing**: no Authenticode on Windows, no Apple signature on macOS. SmartScreen
+  and Gatekeeper display warnings during installation. The GPG signature of `SHA256SUMS` is
+  attached to 1.0.0 only.
+- **No AppImage** has ever been published. Linux: deb, rpm or the command-line archive.
+- **Architectures**: no Windows ARM64, no Intel Macs, no Linux on ARM.
+- **Extension**: no filling inside a frame, a shadow DOM or an `http` page; no updating of
+  an existing password; no TOTP code entry. Firefox is not covered by the automated tests.
+- **Removing a member**: their devices keep their copy of the lockers they were removed
+  from. Change the passwords they may have read.
+- **Erasure on revocation**: cooperative; a device that stays offline, or a modified client,
+  does not apply it.
+- **Deleting a vault**: physical erasure on an SSD is not guaranteed; a vault connected to a
+  server remains registered with the server.
+- **Server**: the chunks of a removed attachment are not yet erased (4 GiB quota per locker);
+  `hirzlad` stops immediately on `SIGTERM`, with no shutdown event in the log; no command
+  deletes an account.
+- **Unique local API number per release** (ADR 0088): not yet enforced.
+- **Windows Hello and Touch ID** rely on classical cryptography: this is why they are
+  disabled by default.
+
+For security limitations, see [Threat model and limitations](../securite/modele-de-menace.md).

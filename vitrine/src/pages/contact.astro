@@ -2,9 +2,13 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { CONTACT_EMAIL, ADVISORY_URL, REPO_URL, docs } from '../config';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 const page = { '@type': 'ContactPage', name: 'Contacter Hirzla', url: 'https://hirzla.fr/contact/' };
 ---
-<Base title="Contact" description="Contacter l’éditeur de Hirzla par courriel, signaler une vulnérabilité en privé ou un bug sur GitHub." crumbs={[{ name: 'Contact', href: '/contact/' }]} jsonLd={[page]}>
+<Base route="contact" title="Contact" description="Contacter l’éditeur de Hirzla par courriel, signaler une vulnérabilité en privé ou un bug sur GitHub." crumbs={[{ name: 'Contact', href: '/contact/' }]} jsonLd={[page]}>
   <PageHeader title="Contacter Hirzla" lead="Écrivez à l’éditeur par courriel. Il n’y a pas de formulaire : ce site n’a pas de serveur pour en recevoir." />
   <section class="section sans-trait">
     <div class="conteneur grille grille-3">
@@ -23,7 +27,7 @@ const page = { '@type': 'ContactPage', name: 'Contacter Hirzla', url: 'https://h
         <h2 class="h3">Un bug, une demande</h2>
         <p class="texte-secondaire">Sur GitHub, avec le modèle de ticket qui correspond. Consultez d’abord la FAQ et le dépannage.</p>
         <p class="boutons"><a class="bouton bouton-contour" href={`${REPO_URL}/issues/new/choose`}>Ouvrir un ticket</a></p>
-        <p class="petit"><a href="/faq/">Questions fréquentes</a> · <a href={docs('/aide/depannage/')}>Dépannage</a></p>
+        <p class="petit"><a href="/faq/">Questions fréquentes</a> · <a href={docs('/aide/depannage/', lang)}>Dépannage</a></p>
       </div>
     </div>
   </section>

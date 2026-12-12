@@ -5,6 +5,8 @@
  */
 import data from '../data/release.json';
 import { DOWNLOAD_PREFIX, docs } from '../config';
+import { LANG_INFO, type Lang } from '../i18n/langs';
+import { t } from '../i18n/ui';
 
 export interface Asset {
   name: string;
@@ -52,95 +54,47 @@ export interface Target {
 
 const v = '\\d+\\.\\d+\\.\\d+';
 
-export const TARGETS: Target[] = [
-  {
-    id: 'windows',
-    os: 'windows',
-    title: 'Windows 10 et 11',
-    subtitle: 'Installeur MSI, x64',
-    pattern: new RegExp(`^Hirzla_${v}_x64_fr-FR\\.msi$`),
-    guide: { href: docs('/installer/windows/'), label: 'Guide d’installation sous Windows' },
-  },
-  {
-    id: 'macos',
-    os: 'macos',
-    title: 'macOS 11 et suivants',
-    subtitle: 'Paquet .pkg, Mac à puce Apple',
-    pattern: new RegExp(`^Hirzla_${v}_aarch64\\.pkg$`),
-    guide: { href: docs('/installer/macos/'), label: 'Guide d’installation sous macOS' },
-    notes: ['Les Mac à processeur Intel ne sont pas pris en charge : aucun paquet x86-64 n’est publié.'],
-  },
-  {
-    id: 'deb',
-    os: 'linux',
-    title: 'Debian, Ubuntu',
-    subtitle: 'Paquet .deb, x86-64',
-    pattern: new RegExp(`^Hirzla_${v}_amd64\\.deb$`),
-    guide: { href: docs('/installer/linux/'), label: 'Guide d’installation sous Linux' },
-  },
-  {
-    id: 'rpm',
-    os: 'linux',
-    title: 'Fedora, RHEL, openSUSE',
-    subtitle: 'Paquet .rpm, x86-64',
-    pattern: new RegExp(`^Hirzla-${v}-1\\.x86_64\\.rpm$`),
-    guide: { href: docs('/installer/linux/'), label: 'Guide d’installation sous Linux' },
-  },
-  {
-    id: 'cli',
-    os: 'linux',
-    title: 'Ligne de commande Linux',
-    subtitle: 'hirzla, archive .tar.gz, x86-64',
-    pattern: new RegExp(`^hirzla-cli-${v}-linux-x86_64\\.tar\\.gz$`),
-    guide: { href: docs('/utiliser/ligne-de-commande/'), label: 'Utiliser la ligne de commande' },
-  },
-  {
-    id: 'extension',
-    os: 'any',
-    title: 'Extension de navigateur',
-    subtitle: 'Firefox 128 et suivants, navigateurs Chromium',
-    pattern: new RegExp(`^hirzla-extension-${v}\\.zip$`),
-    guide: { href: docs('/installer/extension/'), label: 'Installer l’extension' },
-    notes: [
-      'Pas encore publiée sur les boutiques de Mozilla et de Chrome : installation manuelle, puis déclaration de l’hôte natif.',
-    ],
-  },
-  {
-    id: 'server',
-    os: 'linux',
-    title: 'Serveur hirzlad',
-    subtitle: 'Linux x86-64, archive .tar.gz',
-    pattern: new RegExp(`^hirzlad-${v}-linux-x86_64\\.tar\\.gz$`),
-    guide: { href: docs('/administrer/'), label: 'Installer le serveur' },
-  },
-];
+const DEV_PHONE = 'https://github.com/Phdhebde/Hirzla/blob/main/docs/installer-sur-un-telephone.md';
 
-export const MOBILE_TARGETS: Target[] = [
-  {
-    id: 'android',
-    os: 'android',
-    title: 'Android',
-    subtitle: 'À venir',
+/** Release files to download, with their texts in a language. */
+export function targetsFor(lang: Lang): Target[] {
+  const tx = t(lang).targets;
+  const target = (id: string, os: Os, pattern: RegExp, docPath: string): Target => {
+    const x = tx[id]!;
+    return {
+      id, os, title: x.title, subtitle: x.subtitle, pattern,
+      guide: { href: docs(docPath, lang), label: x.guide },
+      ...(x.notes ? { notes: x.notes } : {}),
+    };
+  };
+  return [
+    target('windows', 'windows', new RegExp(`^Hirzla_${v}_x64_fr-FR\\.msi$`), '/installer/windows/'),
+    target('macos', 'macos', new RegExp(`^Hirzla_${v}_aarch64\\.pkg$`), '/installer/macos/'),
+    target('deb', 'linux', new RegExp(`^Hirzla_${v}_amd64\\.deb$`), '/installer/linux/'),
+    target('rpm', 'linux', new RegExp(`^Hirzla-${v}-1\\.x86_64\\.rpm$`), '/installer/linux/'),
+    target('cli', 'linux', new RegExp(`^hirzla-cli-${v}-linux-x86_64\\.tar\\.gz$`), '/utiliser/ligne-de-commande/'),
+    target('extension', 'any', new RegExp(`^hirzla-extension-${v}\\.zip$`), '/installer/extension/'),
+    target('server', 'linux', new RegExp(`^hirzlad-${v}-linux-x86_64\\.tar\\.gz$`), '/administrer/'),
+  ];
+}
+
+/** Mobile apps: in development, no file and no store listing yet. */
+export function mobileTargetsFor(lang: Lang): Target[] {
+  const tx = t(lang).targets;
+  return (['android', 'ios'] as const).map((id) => ({
+    id,
+    os: id,
+    title: tx[id]!.title,
+    subtitle: tx[id]!.subtitle,
     pattern: /^$/,
     upcoming: true,
-    guide: {
-      href: 'https://github.com/Phdhebde/Hirzla/blob/main/docs/installer-sur-un-telephone.md',
-      label: 'Installation de développement depuis les sources',
-    },
-  },
-  {
-    id: 'ios',
-    os: 'ios',
-    title: 'iPhone (iOS)',
-    subtitle: 'À venir',
-    pattern: /^$/,
-    upcoming: true,
-    guide: {
-      href: 'https://github.com/Phdhebde/Hirzla/blob/main/docs/installer-sur-un-telephone.md',
-      label: 'Installation de développement depuis les sources',
-    },
-  },
-];
+    guide: { href: DEV_PHONE, label: tx[id]!.guide },
+  }));
+}
+
+/** French texts (kept for the existing French pages). */
+export const TARGETS: Target[] = targetsFor('fr');
+export const MOBILE_TARGETS: Target[] = mobileTargetsFor('fr');
 
 export function findAsset(pattern: RegExp): Asset | undefined {
   return release.assets.find((a) => pattern.test(a.name));
@@ -157,12 +111,14 @@ export const verification = {
   manifests: findAssets(/^hirzla-clients-.+\.manifest$/),
 };
 
-export function formatSize(bytes: number): string {
-  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
-  if (bytes >= 1_000) return `${Math.round(bytes / 1_000).toLocaleString('fr-FR')} Ko`;
-  return `${bytes} octets`;
+export function formatSize(bytes: number, lang: Lang = 'fr'): string {
+  const { locale } = LANG_INFO[lang];
+  const u = t(lang).size;
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toLocaleString(locale, { maximumFractionDigits: 1 })} ${u.mb}`;
+  if (bytes >= 1_000) return `${Math.round(bytes / 1_000).toLocaleString(locale)} ${u.kb}`;
+  return `${bytes} ${u.bytes}`;
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+export function formatDate(iso: string | Date, lang: Lang = 'fr'): string {
+  return new Date(iso).toLocaleDateString(LANG_INFO[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 }

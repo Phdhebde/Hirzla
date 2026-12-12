@@ -21,7 +21,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   compressHTML: true,
   i18n: {
-    locales: ['fr', 'en'],
+    locales: ['fr', 'en', 'es', 'it', 'de'],
     defaultLocale: 'fr',
     routing: { prefixDefaultLocale: false },
   },

@@ -10,12 +10,12 @@
   "scripts": {
     "release": "node scripts/fetch-release.mjs",
     "dev": "astro dev",
-    "build": "node scripts/fetch-release.mjs && astro build && node scripts/postbuild.mjs",
-    "build:offline": "astro build && node scripts/postbuild.mjs",
+    "build": "node scripts/fetch-release.mjs && astro build && node --experimental-strip-types scripts/postbuild.mjs",
+    "build:offline": "astro build && node --experimental-strip-types scripts/postbuild.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "size": "node scripts/check-size.mjs",
-    "check:dist": "node scripts/check-dist.mjs",
+    "check:dist": "node --experimental-strip-types scripts/check-dist.mjs",
     "test:unit": "node --test --experimental-strip-types tests/unit/*.test.ts",
     "test:e2e": "playwright test",
     "poster": "node scripts/render-poster.mjs"

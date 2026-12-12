@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { ADVISORY_URL, CONTACT_EMAIL, repoFile } from '../../config';
 ---
-<Base title="Signaler une vulnérabilité" description="Signaler une vulnérabilité de Hirzla en privé, par l’avis de sécurité GitHub : périmètre, informations à fournir, délai d’accusé de réception."
+<Base route="signaler" title="Signaler une vulnérabilité" description="Signaler une vulnérabilité de Hirzla en privé, par l’avis de sécurité GitHub : périmètre, informations à fournir, délai d’accusé de réception."
   crumbs={[{ name: 'Sécurité', href: '/securite/' }, { name: 'Signaler une vulnérabilité', href: '/securite/signaler/' }]}>
   <PageHeader title="Signaler une vulnérabilité"
     lead="Signalez une vulnérabilité en privé, par le signalement de sécurité de GitHub. N’ouvrez pas de ticket public : il exposerait les utilisateurs avant qu’un correctif existe.">

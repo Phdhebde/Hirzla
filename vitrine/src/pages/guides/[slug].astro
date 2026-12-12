@@ -1,87 +1,13 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import { abs, PUBLISHER_ID } from '../../lib/schema';
+/** Guides in fr (/guides/<slug>/): only the guides of this language. */
+import GuidePage from '../../components/guides/GuidePage.astro';
+import { allGuides, guideLang, guideSlug, type Guide } from '../../lib/guides';
 
 export async function getStaticPaths() {
-  const guides = await getCollection('guides');
-  return guides.map((g) => ({ params: { slug: g.id }, props: { guide: g, all: guides } }));
+  const all = await allGuides();
+  return all.filter((g) => guideLang(g) === 'fr').map((g) => ({ params: { slug: guideSlug(g) }, props: { guide: g, all } }));
 }
-interface Props { guide: CollectionEntry<'guides'>; all: CollectionEntry<'guides'>[] }
+interface Props { guide: Guide; all: Guide[] }
 const { guide, all } = Astro.props;
-const { Content, headings } = await render(guide);
-const d = guide.data;
-const fmt = (x: Date) => x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
-const iso = (x: Date) => x.toISOString().slice(0, 10);
-const related = d.related.map((s) => all.find((g) => g.id === s)).filter((g): g is CollectionEntry<'guides'> => !!g);
-const toc = headings.filter((h) => h.depth === 2);
-const url = `/guides/${guide.id}/`;
-const article = {
-  '@type': 'Article',
-  headline: d.h1,
-  description: d.description,
-  datePublished: iso(d.datePublished),
-  dateModified: iso(d.dateModified),
-  inLanguage: 'fr-FR',
-  author: { '@id': PUBLISHER_ID },
-  publisher: { '@id': PUBLISHER_ID },
-  mainEntityOfPage: abs(url),
-  image: abs('/og.png'),
-  about: { '@id': abs('/#logiciel') },
-};
 ---
-<Base title={d.title} description={d.description} ogType="article"
-  crumbs={[{ name: 'Guides', href: '/guides/' }, { name: d.title, href: url }]} jsonLd={[article]}>
-  <article class="guide">
-    <header class="conteneur guide-tete">
-      <p class="surtitre">Guide</p>
-      <h1>{d.h1}</h1>
-      <p class="reponse">{d.answer}</p>
-      <p class="petit texte-secondaire">
-        Publié le <time datetime={iso(d.datePublished)}>{fmt(d.datePublished)}</time>
-        {iso(d.dateModified) !== iso(d.datePublished) && <> · mis à jour le <time datetime={iso(d.dateModified)}>{fmt(d.dateModified)}</time></>}
-      </p>
-    </header>
-    <div class="conteneur guide-corps">
-      {toc.length > 2 && (
-        <nav class="sommaire" aria-label="Sommaire du guide">
-          <p class="sommaire-titre">Sommaire</p>
-          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-        </nav>
-      )}
-      <div class="prose">
-        <Content />
-        {d.sources.length > 0 && (
-          <section aria-labelledby="sources">
-            <h2 id="sources">Sources</h2>
-            <ul>{d.sources.map((s) => <li><a href={s.href}>{s.label}</a></li>)}</ul>
-          </section>
-        )}
-        <aside class="encadre liens-produit" aria-label="Aller plus loin avec Hirzla">
-          <p><strong>Aller plus loin avec Hirzla</strong></p>
-          <ul>{d.productLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-        </aside>
-        {related.length > 0 && (
-          <nav aria-labelledby="voisins">
-            <h2 id="voisins">Guides voisins</h2>
-            <ul>{related.map((g) => <li><a href={`/guides/${g.id}/`}>{g.data.h1}</a></li>)}</ul>
-          </nav>
-        )}
-      </div>
-    </div>
-  </article>
-</Base>
-<style>
-  .guide-tete { padding-block: 1.5rem 1rem; }
-  .guide-tete h1 { max-width: 24ch; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.3rem); }
-  .reponse { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); max-width: 46rem; line-height: 1.55; }
-  .guide-corps { display: grid; gap: 2.5rem; padding-bottom: 4rem; }
-  @media (min-width: 70rem) { .guide-corps { grid-template-columns: 15rem minmax(0, 1fr); } .sommaire { position: sticky; top: calc(var(--hz-entete) + 1.5rem); align-self: start; } }
-  .sommaire { font-size: 0.92rem; }
-  .sommaire-titre { font-family: var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.5rem; }
-  .sommaire ol { padding-left: 1.1rem; margin: 0; display: grid; gap: 0.4rem; }
-  .sommaire a { color: var(--hz-texte); text-decoration: none; }
-  .sommaire a:hover { text-decoration: underline; }
-  .liens-produit ul { margin-bottom: 0; }
-  .prose :global(table) { display: block; overflow-x: auto; }
-</style>
+<GuidePage guide={guide} all={all} />

@@ -1,0 +1,74 @@
+---
+title: Scorciatoie da tastiera
+description: "Tutte le scorciatoie da tastiera di Hirzla: palette Ctrl+K, ricerca, nuovo segreto, blocco, generatore, elenco ed estensione del browser."
+---
+
+# Scorciatoie da tastiera
+
+Hirzla si può usare da tastiera. Questa pagina elenca le scorciatoie dell'applicazione desktop
+2.2.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
+
+## Cassaforte sbloccata
+
+Queste scorciatoie valgono quando la cassaforte è sbloccata e non è visualizzata alcuna finestra
+di dialogo.
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++ctrl+k++ | Apre la palette «Rechercher un secret ou une action» (*Cerca un segreto o un'azione*) |
+| ++ctrl+f++ | Mostra l'elenco e posiziona il cursore in «Filtrer la liste» (*Filtra l'elenco*) |
+| ++ctrl+n++ | Apre «Nouveau secret» (*Nuovo segreto*) |
+| ++ctrl+l++ | Blocca la cassaforte |
+| ++ctrl+g++ | Apre il generatore |
+
+## Ricerca
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++escape++ | Svuota la ricerca |
+| ++arrow-down++ | Passa dalla ricerca all'elenco |
+
+Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
+
+## Elenco dei segreti
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++arrow-up++, ++arrow-down++ | Segreto precedente, segreto successivo |
+| ++home++ | Primo segreto |
+| ++end++ | Ultimo segreto |
+| ++enter++ | Passa alla scheda del segreto selezionato |
+
+## Palette
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++arrow-up++, ++arrow-down++ | Seleziona un risultato |
+| ++enter++ | Apre il segreto, o avvia l'azione |
+| ++ctrl+enter++ | Copia la password del segreto selezionato |
+| ++escape++ | Chiude la palette |
+
+## Scheda, finestre di dialogo e impostazioni
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++escape++ (menu **⋯** aperto) | Chiude il menu «Autres actions» (*Altre azioni*) |
+| ++escape++ (finestra di dialogo aperta) | Chiude la finestra di dialogo senza salvare |
+| ++arrow-left++, ++arrow-right++ (schede di **Réglages**, *Impostazioni*) | Passa da una scheda all'altra: Général, Sécurité, Données (*Generale, Sicurezza, Dati*) |
+| ++tab++ | Passa al campo o al pulsante successivo |
+
+## Estensione del browser
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++alt+shift+h++ | «Ouvrir Hirzla sur cette page» (*Apri Hirzla in questa pagina*): apre la finestra dell'estensione |
+
+Il browser permette di cambiare questa scorciatoia: in Firefox, in `about:addons`, menu
+dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
+
+## Che cosa non ha una scorciatoia
+
+Nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
+usare l'icona dell'area di notifica, o **Saisir dans une application…** (*Digita in
+un'applicazione…*) sulla scheda (vedere [Compilazione automatica](saisie-automatique.md)). Hirzla
+non aggiunge menu contestuali, tranne nei campi di testo.

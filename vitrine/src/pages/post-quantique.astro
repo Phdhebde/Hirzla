@@ -4,6 +4,10 @@ import PageHeader from '../components/PageHeader.astro';
 import Cta from '../components/Cta.astro';
 import { docs, repoFile } from '../config';
 import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const title = 'Gestionnaire de mots de passe post-quantique';
 const description =
@@ -48,7 +52,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={title} description={description} crumbs={[{ name: 'Post-quantique', href: path }]} jsonLd={jsonLd}>
+<Base route="postQuantique" title={title} description={description} crumbs={[{ name: 'Post-quantique', href: path }]} jsonLd={jsonLd}>
   <PageHeader
     eyebrow="Post-quantique"
     title="Un gestionnaire de mots de passe post-quantique : ce qui est couvert, ce qui ne l’est pas"
@@ -159,7 +163,7 @@ const jsonLd = [
         votre session ouverte et qui disposerait plus tard d’un ordinateur quantique pourrait ouvrir une copie du coffre prise
         ce jour-là. Elles sont donc <strong>désactivées par défaut</strong> : vous pouvez les activer dans les réglages, après
         un avertissement qui explique ce risque. Le mot de passe maître et les clés <a href="/glossaire/#fido2">FIDO2</a>
-        (extension <code>hmac-secret</code>, symétrique) n’ont pas ce risque (<a href={docs('/utiliser/deverrouillage/')}>déverrouillage</a>).
+        (extension <code>hmac-secret</code>, symétrique) n’ont pas ce risque (<a href={docs('/utiliser/deverrouillage/', lang)}>déverrouillage</a>).
       </p>
 
       <h2>Et le chiffrement symétrique ?</h2>
@@ -180,7 +184,7 @@ const jsonLd = [
         Pour la vue complète de la sécurité (noyau isolé, serveur aveugle, chaîne de livraison), lisez la page
         <a href="/securite/">sécurité</a>. Pour la suite détaillée, le
         <a href={repoFile('docs/crypto.md')}>dossier cryptographique</a> du dépôt et la page de documentation
-        <a href={docs('/decouvrir/post-quantique/')}>chiffrement post-quantique</a>. Pour la place des autres gestionnaires
+        <a href={docs('/decouvrir/post-quantique/', lang)}>chiffrement post-quantique</a>. Pour la place des autres gestionnaires
         sur ce point, voir le <a href="/comparatif/">comparatif</a>.
       </p>
     </div>

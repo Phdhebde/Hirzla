@@ -1,0 +1,103 @@
+---
+title: Códigos TOTP de doble autenticación
+description: "Sustituya su aplicación de autenticación por Hirzla: añada un código TOTP de doble autenticación, muéstrelo y cópielo."
+---
+
+# Códigos TOTP (doble autenticación)
+
+Hirzla calcula los códigos de un solo uso de 6 a 8 cifras que piden los sitios protegidos con una
+doble autenticación TOTP, en lugar de una aplicación de autenticación. La clave del TOTP permanece
+sellada en la bóveda: solo se muestra el código. Disponible desde la versión 1.1.0.
+
+## Añadir un TOTP a una contraseña
+
+1. En el sitio, active la doble autenticación. Debajo del código QR, elija la introducción manual:
+   el sitio da una clave secreta (en base32) o una dirección que empieza por `otpauth://totp/`.
+2. En Hirzla, abra la contraseña del sitio y haga clic en **Modifier** (*Modificar*).
+3. Pegue la clave o la dirección en **Double authentification (TOTP)** (*Doble autenticación,
+   TOTP*) y haga clic en **Enregistrer** (*Guardar*).
+4. Dé al sitio el código que aparece en la ficha para terminar la activación.
+
+Hirzla no lee códigos QR: use siempre la introducción manual.
+
+## Crear un código TOTP independiente
+
+Para una cuenta cuya contraseña no está en Hirzla, cree un secreto de tipo **Code TOTP** (*Código
+TOTP*): **Nouveau secret** (*Nuevo secreto*), tipo **Code TOTP** y, luego, «Titre» (*Título*),
+«Identifiant» (*Usuario*), **Double authentification (TOTP)** y, si lo desea, direcciones web,
+etiquetas y notas.
+
+## Leer y copiar el código
+
+La ficha muestra el código en grupos de cifras, un anillo que se vacía hasta el cambio, los
+segundos restantes y, luego, el emisor, el número de cifras y el periodo («6 chiffres · toutes les
+30 s», *6 cifras · cada 30 s*), y el algoritmo si no es SHA-1. El código cambia solo en cada
+periodo.
+
+**Copier le code TOTP** (*Copiar el código TOTP*) lo copia: «Code TOTP copié. Le presse-papiers
+sera effacé dans 30 s.» (*Código TOTP copiado. El portapapeles se borrará en 30 s.*). En una
+contraseña, este botón sigue a **Copier le mot de passe** (*Copiar la contraseña*) y **Copier
+l'identifiant** (*Copiar el usuario*); en un secreto de tipo Código TOTP, es la acción principal.
+
+![Ficha de una contraseña con su código TOTP, el anillo y los segundos restantes](/assets/captures/code-totp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ficha de una contraseña con su código TOTP, el anillo y los segundos restantes](/assets/captures/code-totp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+![Ficha de un secreto de tipo Código TOTP: código de 8 cifras en SHA-256](/assets/captures/secret-totp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ficha de un secreto de tipo Código TOTP: código de 8 cifras en SHA-256](/assets/captures/secret-totp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+Mostrar un código no retrasa el bloqueo automático de la bóveda.
+
+## Sustituir o retirar un TOTP
+
+Abra el secreto y, luego, **Modifier**. El campo **Double authentification (TOTP)** está vacío: la
+clave actual nunca se vuelve a mostrar.
+
+- Déjelo vacío para conservar el TOTP actual.
+- Pegue una clave o dirección nueva para sustituirlo.
+- Marque **Retirer le TOTP actuel** (*Quitar el TOTP actual*) para eliminarlo.
+
+## Qué se admite
+
+| Elemento | Admitido |
+| --- | --- |
+| Entrada | Dirección `otpauth://totp/…`, o clave base32 de al menos 16 caracteres (se ignoran espacios y guiones) |
+| Cifras | 6 a 8 |
+| Periodo | 15 a 300 segundos |
+| Algoritmo | HMAC-SHA-1, SHA-256, SHA-512 |
+| Rechazados | Códigos HOTP (con contador), códigos Steam |
+
+Una entrada que no tiene la forma correcta se rechaza antes de guardar: «Collez l'adresse
+« otpauth://totp/… » ou la clé secrète en base32 (au moins 16 caractères) donnée par le site.»
+(*Pegue la dirección «otpauth://totp/…» o la clave secreta en base32, de al menos 16 caracteres,
+que da el sitio.*).
+
+![Formulario de modificación con el mensaje de rechazo de una clave TOTP mal formada](/assets/captures/totp-refuse-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Formulario de modificación con el mensaje de rechazo de una clave TOTP mal formada](/assets/captures/totp-refuse-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+Los TOTP importados de una base de KeePass se pueden usar tal cual; los que Hirzla no sabe
+convertir se indican en el informe de importación. Consulte [Importar](importer.md).
+
+## Conviene saber
+
+- El código lo calcula el núcleo según la RFC 6238. La clave nunca sale del núcleo; un código
+  nunca se registra en un log.
+- Guardar la contraseña y el TOTP en la misma bóveda es práctico, pero reúne los dos factores en
+  el mismo lugar: quien desbloquee la bóveda tendrá ambos. Para sus cuentas más sensibles, puede
+  guardar el TOTP en otro lugar o usar una llave de seguridad de hardware.
+
+!!! warning "Limitación"
+    La extensión de navegador no rellena los códigos TOTP, y el autocompletado en las
+    aplicaciones no los escribe: copie el código y luego péguelo.
+
+## En la línea de comandos
+
+```sh
+hirzla totp "Messagerie Proton"            # copia el código actual
+hirzla totp "Messagerie Proton" --suivant  # el código del periodo siguiente
+hirzla totp "Messagerie Proton" --definir  # añade o sustituye (clave escrita sin eco)
+hirzla totp "Messagerie Proton" --retirer
+hirzla totp "Forge logicielle" --creer --identifiant marie
+```
+
+Consulte [Secretos, TOTP, conexiones, generador](../cli/secrets.md) y el
+[ADR 0078](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0078-codes-totp.md) (en francés).

@@ -4,21 +4,15 @@
  * layer and the other still holds the secret. One-shot animation when scrolled into view
  * (under 5 s, never loops), replay button; fully readable without animation.
  */
+import { langFromPath } from '../i18n/langs';
+import { t } from '../i18n/ui';
+
 interface Props { id?: string }
 const { id = 'schema-couches' } = Astro.props;
+const L = t(langFromPath(Astro.url.pathname)).layers;
 const scenarios = [
-  {
-    key: 'classique',
-    titre: 'Un ordinateur quantique casse la couche classique',
-    casse: 'ext',
-    texte: 'ECDH P-384 et ECDSA P-384 tombent. ML-KEM-1024 et ML-DSA-87 tiennent : le secret reste scellé.',
-  },
-  {
-    key: 'pq',
-    titre: 'Une faille est trouvée dans un algorithme post-quantique',
-    casse: 'int',
-    texte: 'ML-KEM-1024 ou ML-DSA-87 tombe. ECDH et ECDSA P-384 tiennent : le secret reste scellé.',
-  },
+  { key: 'classique', titre: L.classicalTitle, casse: 'ext', texte: L.classicalText },
+  { key: 'pq', titre: L.pqTitle, casse: 'int', texte: L.pqText },
 ];
 // Hexagon helpers (pointy-top), in a 200×200 box.
 const hex = (r: number) =>
@@ -50,12 +44,12 @@ const hex = (r: number) =>
       </figure>
     ))}
   </div>
-  <ul class="legende" aria-label="Légende">
-    <li><span class="pastille pastille-ext" aria-hidden="true"></span>Couche classique : ECDH P-384, ECDSA P-384</li>
-    <li><span class="pastille pastille-int" aria-hidden="true"></span>Couche post-quantique : ML-KEM-1024, ML-DSA-87</li>
-    <li><span class="pastille pastille-noyau" aria-hidden="true"></span>Le secret</li>
+  <ul class="legende" aria-label={L.legend}>
+    <li><span class="pastille pastille-ext" aria-hidden="true"></span>{L.classicalLayer}</li>
+    <li><span class="pastille pastille-int" aria-hidden="true"></span>{L.pqLayer}</li>
+    <li><span class="pastille pastille-noyau" aria-hidden="true"></span>{L.secret}</li>
   </ul>
-  <button type="button" class="bouton bouton-gris bouton-petit rejouer" data-rejouer={id}>Rejouer l’animation</button>
+  <button type="button" class="bouton bouton-gris bouton-petit rejouer" data-rejouer={id}>{L.replay}</button>
 </div>
 
 <style>
