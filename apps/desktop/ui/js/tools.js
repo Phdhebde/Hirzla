@@ -39,6 +39,7 @@ const METHOD_NAMES = {
   fido2: "Clé de sécurité FIDO2",
   recovery: "Kit de recouvrement",
   tpm: "TPM",
+  bound: "Coffre lié au poste",
   unknown: "Méthode inconnue",
 };
 
@@ -51,6 +52,7 @@ const METHOD_ICONS = {
   fido2: "cle",
   recovery: "fichier",
   tpm: "serveur",
+  bound: "cle",
 };
 
 /** What the system asks for, by method. */

@@ -1130,7 +1130,9 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
                  lire ni la signer.\n{}",
                 state_line(&q)
             ));
-            note("Les accords arrivent à vos prochaines synchronisations (« hirzla sync »).");
+            note(
+                "Les accords arrivent à vos prochaines synchronisations (« hirzla serveur sync »).",
+            );
             Ok(())
         }
         QuorumCommand::Inbox => {
