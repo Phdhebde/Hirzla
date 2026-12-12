@@ -1,61 +1,76 @@
 ---
-title: Remettre un casier à un collègue
-description: Exporter un casier de Hirzla dans un fichier chiffré et le remettre à un collègue, sans serveur - phrase de passe, transmission par un autre canal, import comme nouveau casier.
+title: Exporter un casier chiffré
+description: Remettre une copie chiffrée d'un casier Hirzla à un collègue sans serveur, protégée par une phrase de passe, et importer un export de casier reçu.
 ---
 
-# Remettre un casier à un collègue
+# Exporter un casier chiffré
 
-Sans serveur, vous pouvez remettre une **copie chiffrée d'un casier** à un collègue. Il
-l'importe dans son propre coffre, où elle devient un **nouveau casier**, sous ses propres clés.
-Disponible à partir de la version 1.1.
-
-C'est une copie ponctuelle : elle ne se synchronise pas. Les changements faits ensuite, chez
-vous ou chez lui, restent de chaque côté. Pour travailler à plusieurs sur les mêmes secrets,
-utilisez un [casier partagé](partager.md).
+L'export chiffré produit une copie d'un casier de votre coffre dans un seul fichier, scellé
+par le noyau sous un mot de passe d'export. Un collègue l'importe dans son propre coffre, sans
+serveur. Disponible depuis la version 1.1.0 (ADR 0077), dans l'application et en ligne de
+commande. Hirzla n'a pas d'export en clair.
 
 ## Exporter
 
-Dans **Réglages › Export chiffré d'un casier** :
+1. Ouvrez **Réglages › Données › Export chiffré d'un casier**.
+2. Choisissez le **Casier**.
+3. Sous **Mot de passe de l'export**, gardez **Phrase de passe tirée par Hirzla (huit mots,
+   recommandé)**, ou choisissez **Mot de passe choisi** et saisissez-le deux fois (16
+   caractères au moins, dont 8 différents).
+4. Cliquez sur **Exporter…** et choisissez où enregistrer le fichier `.hirzla-export`.
+5. Le résultat affiche le chemin du fichier, le nombre de secrets et de pièces jointes, puis,
+   pour une phrase tirée, « Phrase de passe de l'export, affichée une seule fois : ». Notez-la
+   ou cliquez sur **Copier**.
 
-1. Choisissez le casier.
-2. Laissez **Phrase de passe tirée par Hirzla** (recommandé), ou choisissez un mot de passe
-   d'au moins 16 caractères, saisi deux fois.
-3. Cliquez sur **Exporter…**, puis choisissez où enregistrer le fichier `.hirzla-export`.
-4. La phrase de passe s'affiche **une seule fois**. Copiez-la, ou notez-la.
+La phrase tirée compte huit mots de la liste française du générateur, séparés par des tirets.
+Elle n'est affichée qu'une fois : Hirzla ne la garde pas.
+
+!!! warning "Transmettez le mot de passe par un autre canal"
+    Quiconque détient le fichier et son mot de passe lit tout le casier. Envoyez le fichier
+    d'un côté (clé USB, messagerie) et le mot de passe de l'autre (de vive voix, par téléphone).
+
+### Ce que contient l'export
 
 | Exporté | Non exporté |
 | --- | --- |
-| Les secrets actifs du casier, tous leurs champs, leurs fichiers joints | La corbeille et l'historique des versions |
-| Le nom, la description, la couleur et l'icône du casier | Vos clés, votre identité, vos autres casiers |
-| Les liens entre secrets du casier (clé SSH, rebond) | Les liens vers un autre casier (retirés et comptés) |
-| Les dossiers, recréés à l'import (16 niveaux au plus) | Les dossiers supprimés et les dossiers vides |
+| La valeur actuelle de chaque secret actif, avec tous ses champs : mots de passe, notes, TOTP, clés SSH, clés d'accès, champs personnalisés | Les secrets à la corbeille |
+| Les fichiers joints | L'historique des versions |
+| Les étiquettes, les adresses et le dossier de chaque secret | Les membres, les rôles et les règles d'un casier |
+| Les liens entre secrets du même casier (clé SSH d'une connexion, rebond) | Les liens vers un secret d'un autre casier, retirés et comptés |
+| Le nom, la description, la couleur et l'icône du casier | Toute clé, tout identifiant, le journal des opérations |
 
-!!! warning "Le fichier et son mot de passe valent le casier"
-    - Transmettez le mot de passe **par un autre canal** que le fichier : de vive voix, par
-      téléphone, en main propre. Jamais dans le même courriel.
-    - Quiconque détient les deux lit tout le casier, **sans limite de temps**. Une copie remise
-      ne se reprend pas : si l'un ou l'autre fuit, changez les secrets concernés.
-    - Supprimez le fichier une fois l'import confirmé par votre collègue.
+## Importer un export reçu
 
-Les casiers partagés d'un serveur ne s'exportent pas dans cette version.
+1. Ouvrez **Réglages › Données › Importer** et cliquez sur **Importer un export de casier…**.
+2. Cliquez sur **Choisir le fichier…**.
+3. Saisissez le **Mot de passe de l'export**. Donnez au besoin un **Nom du nouveau casier
+   (facultatif)** ; sinon, le nom de l'export est repris.
+4. Cliquez sur **Importer**. L'application annonce « Nouveau casier créé : N secret(s), N
+   pièce(s) jointe(s). ».
 
-## Importer
-
-Dans **Réglages › Importer** :
-
-1. Cliquez sur **Importer un export de casier…**
-2. **Choisir le fichier…**, puis saisissez le mot de passe reçu.
-3. Donnez un nom au nouveau casier si vous le souhaitez, puis cliquez sur **Importer**.
-
-Le noyau vérifie le fichier entier avant d'écrire quoi que ce soit : un fichier altéré, ou un
-mot de passe faux, n'écrit rien. Importer deux fois le même fichier crée deux casiers.
+Le noyau vérifie le fichier entier avant d'écrire quoi que ce soit : un fichier altéré ou un
+mauvais mot de passe n'écrit rien. L'import crée toujours un **nouveau casier**, avec de
+nouvelles clés, et recrée ses dossiers. Rien n'est fusionné avec vos casiers existants :
+importer deux fois le même fichier donne deux casiers.
 
 ## En ligne de commande
 
 ```sh
-hirzla casier exporter Personnel equipe.hirzla-export         # phrase tirée, sur la sortie d'erreur
-hirzla casier exporter Personnel equipe.hirzla-export --mot-de-passe
-hirzla casier importer equipe.hirzla-export --nom "Reçu d'Alice"
+hirzla casier exporter Famille famille.hirzla-export                  # phrase de passe tirée
+hirzla casier exporter Famille famille.hirzla-export --mot-de-passe   # mot de passe choisi
+hirzla casier importer famille.hirzla-export --nom "Famille (copie)"
 ```
 
-Le mot de passe est toujours demandé sans écho : il n'apparaît jamais dans les arguments.
+Avec la phrase tirée, la CLI l'affiche une seule fois sur la sortie d'erreur. Voir
+[Secrets en ligne de commande](../cli/secrets.md).
+
+## Limites
+
+!!! warning "Limite"
+    - Un fichier remis ne se révoque pas : retirer plus tard l'accès à un collègue ne lui
+      reprend pas sa copie. Elle ne se synchronise pas non plus : les changements faits
+      ensuite n'y figurent pas.
+    - Les **casiers partagés** d'un serveur ne s'exportent pas encore. La liste **Casier**
+      les propose, mais le noyau refuse l'export. Seuls les casiers du coffre (casier
+      personnel et casiers importés) s'exportent.
+    - Un casier importé est un casier du coffre, jamais un casier partagé du serveur.

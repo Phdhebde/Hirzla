@@ -1,125 +1,102 @@
 ---
-title: Télécharger et vérifier Hirzla
-description: Télécharger Hirzla pour Windows, macOS et Linux depuis GitHub Releases, puis vérifier les installeurs - empreintes SHA-256 signées en GPG et provenance de compilation Sigstore.
+title: Télécharger Hirzla
+description: "Télécharger le gestionnaire de mots de passe Hirzla 2.2.0 pour Windows, macOS et Linux : fichiers publiés, architectures prises en charge, vérification."
 ---
 
-# Télécharger et vérifier Hirzla
+# Télécharger Hirzla
 
-Hirzla est gratuit. Les fichiers de chaque version sont publiés sur la page
-[Releases du dépôt GitHub](https://github.com/Phdhebde/Hirzla/releases). Il n'y a pas de
-compte à créer.
+Hirzla se télécharge depuis la page des versions du dépôt GitHub, sans compte ni
+inscription. La version actuelle est la **2.2.0**, publiée le 3 décembre 2026. Choisissez le
+fichier de votre système, vérifiez-le, puis suivez la page d'installation correspondante.
 
-Hirzla ne fait **aucun appel réseau** de lui-même : l'installation, le premier démarrage et
-l'usage en mode Self fonctionnent sur un poste débranché.
+[Ouvrir la page de la dernière version](https://github.com/Phdhebde/Hirzla/releases/latest){ .md-button .md-button--primary }
 
-## 1. Choisir le fichier
+## Choisir le fichier
 
-| Système | Fichier | Guide |
-| --- | --- | --- |
-| Windows 10 et 11 (x64) | `Hirzla_<version>_x64_fr-FR.msi` | [Windows](windows.md) |
-| macOS 11 et suivants | paquet d'installation `.pkg` | [macOS](macos.md) |
-| Debian, Ubuntu (x86-64) | `Hirzla_<version>_amd64.deb` | [Linux](linux.md) |
-| Fedora, RHEL, openSUSE (x86-64) | `Hirzla-<version>-1.x86_64.rpm` | [Linux](linux.md) |
-| Autres Linux (x86-64) | `Hirzla_<version>_amd64.AppImage` | [Linux](linux.md) |
-| Ligne de commande seule, Linux | `hirzla-cli-<version>-linux-x86_64.tar.gz` | [Ligne de commande](../utiliser/ligne-de-commande.md) |
-| Serveur `hirzlad`, Linux | `hirzlad-<version>-linux-x86_64.tar.gz` | [Installer le serveur](../administrer/index.md) |
-| Extension Firefox et Chromium | `hirzla-extension-<version>.zip` | [Extension](extension.md) |
+| Système | Fichier | Architecture | Installation |
+| --- | --- | --- | --- |
+| Windows 10 et 11 | `Hirzla_2.2.0_x64_fr-FR.msi` | x64 | [Windows](windows.md) |
+| macOS 11 et suivants | `Hirzla_2.2.0_aarch64.pkg` | Apple Silicon (M1 et suivants) | [macOS](macos.md) |
+| Debian, Ubuntu | `Hirzla_2.2.0_amd64.deb` | x86-64 | [Linux](linux.md) |
+| Fedora et autres distributions rpm | `Hirzla-2.2.0-1.x86_64.rpm` | x86-64 | [Linux](linux.md) |
+| Linux, ligne de commande seule | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` | x86-64 | [Linux](linux.md#archive-de-la-ligne-de-commande) |
+| Extension Firefox et Chromium | `hirzla-extension-2.2.0.zip` | toutes | [Extension](extension.md) |
+| Serveur `hirzlad` | `hirzlad-2.2.0-linux-x86_64.tar.gz` | Linux x86-64 | [Administrer](../administrer/installer.md) |
 
-Téléchargez aussi `SHA256SUMS` et `SHA256SUMS.asc` : ils servent à la vérification.
+!!! warning "Limite"
+    Il n'existe ni AppImage, ni version pour Mac Intel, ni version Windows ARM64, ni paquet
+    Linux ARM. Les applications Android et iOS ne font pas partie des fichiers publiés (voir
+    [Hirzla sur un téléphone](telephones.md)).
 
-!!! info "Selon la version"
-    La page de chaque version liste les fichiers réellement publiés et ses limites connues.
-    Si un fichier de ce tableau n'y figure pas, il n'est pas encore disponible pour cette
-    version.
+Sous macOS, Hirzla s'installe aussi par Homebrew : voir [macOS](macos.md#avec-homebrew).
 
-## 2. Vérifier avant d'installer
+## Les autres fichiers de la version
 
-Faites ces vérifications avant d'installer, surtout pour un poste sensible. Elles ne demandent
-aucun compte et peuvent se faire sur un autre poste que celui qui sera équipé.
+Chaque version publie aussi des fichiers qui servent à la vérifier :
 
-### Empreintes signées par GPG
+| Fichier | Rôle |
+| --- | --- |
+| `SHA256SUMS` | Empreinte SHA-256 de chaque autre fichier de la version |
+| `hirzla-clients-windows-x86_64.manifest`, `-macos-aarch64`, `-linux-x86_64` | Manifeste des exécutables, signé par la clé d'éditeur de Hirzla. Une copie est installée avec Hirzla, et le noyau refuse de démarrer si elle ne correspond pas |
+| `*.cdx.json` (16 fichiers) | Nomenclatures CycloneDX : la liste des composants de chaque exécutable |
 
-1. Récupérez la clé GPG de livraison (`hirzla-livraison.asc`) et comparez son empreinte avec
-   celle publiée dans
-   [SECURITY.md](https://github.com/Phdhebde/Hirzla/blob/main/SECURITY.md), par un canal que
-   vous jugez sûr :
+Une attestation de provenance Sigstore accompagne aussi les fichiers ; elle se consulte sur
+GitHub (voir [Vérifier un téléchargement](../securite/verifier.md)).
+
+## Vérifier le fichier téléchargé
+
+Vérifiez au moins l'empreinte avant d'installer. Téléchargez `SHA256SUMS` dans le même
+dossier que votre fichier, puis :
+
+=== "Linux"
 
     ```sh
-    gpg --import hirzla-livraison.asc
-    gpg --fingerprint "Hirzla Release Signing"
+    sha256sum -c --ignore-missing SHA256SUMS
     ```
 
-2. Vérifiez la signature du fichier d'empreintes, puis les empreintes des fichiers
-   téléchargés :
+    La ligne de votre fichier doit se terminer par `OK`.
 
-    === "Linux"
+=== "macOS"
 
-        ```sh
-        gpg --verify SHA256SUMS.asc SHA256SUMS
-        sha256sum -c --ignore-missing SHA256SUMS
-        ```
+    ```sh
+    shasum -a 256 Hirzla_2.2.0_aarch64.pkg
+    grep Hirzla_2.2.0_aarch64.pkg SHA256SUMS
+    ```
 
-    === "macOS"
+    Les deux empreintes doivent être identiques.
 
-        ```sh
-        gpg --verify SHA256SUMS.asc SHA256SUMS
-        shasum -a 256 -c --ignore-missing SHA256SUMS
-        ```
+=== "Windows"
 
-    === "Windows"
+    ```powershell
+    Get-FileHash .\Hirzla_2.2.0_x64_fr-FR.msi -Algorithm SHA256
+    Select-String Hirzla_2.2.0_x64_fr-FR.msi .\SHA256SUMS
+    ```
 
-        ```powershell
-        gpg --verify SHA256SUMS.asc SHA256SUMS
-        Get-FileHash .\Hirzla_<version>_x64_fr-FR.msi -Algorithm SHA256
-        ```
+    Les deux empreintes doivent être identiques (PowerShell les affiche en majuscules).
 
-        `gpg` est fourni par Gpg4win. Comparez l'empreinte affichée par `Get-FileHash` avec
-        la ligne du MSI dans `SHA256SUMS`.
+!!! warning "Limite"
+    Depuis la 1.1.0, `SHA256SUMS` n'est plus accompagné d'une signature GPG
+    (`SHA256SUMS.asc`), et la clé GPG de livraison n'est pas publiée. L'empreinte prouve que
+    le fichier n'a pas été abîmé ; pour aller plus loin (provenance Sigstore, manifeste
+    signé, compilation reproductible), suivez [Vérifier un téléchargement](../securite/verifier.md).
 
-Attendu : « Bonne signature de "Hirzla Release Signing" » (ou « Good signature »), puis `OK`
-pour chaque fichier présent. Un avertissement « cette clé n'est pas certifiée par une signature
-de confiance » est normal si vous n'avez pas signé la clé vous-même. Ce qui compte est que
-l'empreinte affichée soit celle de `SECURITY.md`.
+## Ce que contient l'installation
 
-### Provenance de compilation
-
-Chaque installeur porte une attestation Sigstore qui le relie à sa compilation sur GitHub.
-Avec la ligne de commande `gh` :
-
-```sh
-gh attestation verify Hirzla_<version>_amd64.deb --repo Phdhebde/Hirzla
-```
-
-Attendu : « Verification succeeded! ». Cette vérification demande un accès réseau à GitHub :
-faites-la sur un poste connecté, puis transportez le fichier vérifié.
-
-### Clé d'éditeur
-
-Vous n'avez rien à faire. La clé d'éditeur hybride (ECDSA P-384 + ML-DSA-87) signe le
-manifeste des exécutables installés. Elle est compilée dans le noyau, qui refuse de démarrer
-si le manifeste posé à côté de lui ne vérifie pas avec elle.
-
-## 3. Installer
-
-Suivez le guide de votre système : [Windows](windows.md), [macOS](macos.md) ou
-[Linux](linux.md).
-
-Chaque installeur dépose quatre exécutables **dans le même répertoire**, avec le manifeste
-`hirzla-clients.manifest` :
+Les installeurs (MSI, `.pkg`, deb, rpm) posent quatre exécutables et le manifeste :
 
 | Exécutable | Rôle |
 | --- | --- |
-| `hirzla-desktop` | L'application |
-| `hirzla-core` | Le noyau, seul à voir vos clés |
+| `hirzla-desktop` | L'application de poste |
+| `hirzla-core` | Le noyau, seul processus qui détient les clés ; l'application le démarre |
 | `hirzla` | La ligne de commande |
-| `hirzla-native-host` | L'hôte de l'extension de navigateur |
+| `hirzla-native-host` | Le relais entre l'extension de navigateur et le noyau |
+| `hirzla-clients.manifest` | La liste signée de ces exécutables, que le noyau vérifie |
 
-!!! warning "Ne déplacez aucun de ces fichiers"
-    Le noyau ne parle qu'aux programmes Hirzla signés placés à côté de lui, et chaque programme
-    vérifie le noyau voisin. Un exécutable déplacé ou remplacé est refusé.
+L'archive de la ligne de commande contient les mêmes fichiers, sauf `hirzla-desktop`.
+Gardez ces fichiers ensemble : le noyau n'accepte que des clients situés à côté de lui.
 
-## 4. Ensuite
+## Et ensuite
 
-- [Premiers pas](../utiliser/index.md) : créer votre coffre.
-- [Extension de navigateur](extension.md).
-- [Rejoindre un serveur](../utiliser/rejoindre-un-serveur.md), si votre organisation en a un.
+1. Installez Hirzla : [Windows](windows.md), [macOS](macos.md) ou [Linux](linux.md).
+2. Créez votre coffre : [Premiers pas](../utiliser/index.md).
+3. Ajoutez, si vous le souhaitez, l'[extension de navigateur](extension.md).

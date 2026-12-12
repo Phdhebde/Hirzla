@@ -1,49 +1,69 @@
-# Site public de Hirzla
+# Documentation publique de Hirzla
 
-Présentation, fonctionnement, installation et utilisation, pour les utilisateurs et les
-administrateurs. Les spécifications et les ADR restent dans `docs/`, à la racine du dépôt.
+La documentation des utilisateurs, des équipes, des administrateurs de `hirzlad`, des
+évaluateurs et des contributeurs. Les spécifications et les ADR restent dans `docs/`, à la
+racine du dépôt ; la présentation commerciale est sur la vitrine <https://hirzla.fr> (autre
+site, dossier `vitrine/`).
 
 Le site est construit par [Zensical](https://zensical.org) et publié sur GitHub Pages :
-<https://docs.hirzla.fr/>.
+<https://docs.hirzla.fr/> (français, complet) et <https://docs.hirzla.fr/en/> (résumé en anglais).
 
 ## Construire en local
 
 ```sh
 cd website
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/zensical serve                       # aperçu sur http://localhost:8000
-.venv/bin/zensical build --clean && python3 scripts/postbuild.py   # site complet dans site/
+.venv/bin/zensical serve                       # aperçu du site français sur http://localhost:8000
+# Site complet, tel que publié, dans site/ :
+.venv/bin/zensical build --clean
+(cd en && ../.venv/bin/zensical build --clean) && cp -r en/site site/en
+python3 scripts/postbuild.py
 ```
+
+Le résumé anglais se construit après le site français : il lui emprunte sa feuille de style,
+ses typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/…`).
 
 ## Organisation
 
 | Chemin | Rôle |
 | --- | --- |
-| `zensical.toml` | Configuration : navigation, thème, extensions |
-| `docs/` | Pages en Markdown, une par sujet |
+| `zensical.toml` | Configuration du site français : navigation, thème, extensions, version publiée (`[project.extra]`) |
+| `docs/` | Pages en Markdown, une par tâche ou par question |
 | `docs/assets/` | Logo, typographies de la charte (OFL), captures d'écran, image de partage |
 | `docs/stylesheets/hirzla.css` | Habillage selon `brand/` |
-| `overrides/main.html` | Métadonnées de partage et données structurées (schema.org) |
+| `en/` | Résumé en anglais : `en/zensical.toml` et `en/docs/` |
+| `overrides/main.html` | Métadonnées de partage et données structurées (schema.org), pour les deux langues |
 | `scripts/postbuild.py` | Écrit `llms.txt`, `llms-full.txt` et les données structurées de la FAQ |
-| `docs/robots.txt` | Robots, adresse du plan du site |
+| `docs/robots.txt` | Robots, adresses des plans du site |
 
-## Règles
+## Règles de rédaction
 
-- Le site suit `brand/README.md` : vouvoiement, ton factuel, vocabulaire de `docs/glossaire.md`.
-  On n'écrit pas « certifié » ni « inviolable ».
-- Chaque page porte un `title` et une `description` (une phrase, 150 à 200 caractères) dans son
-  en-tête : ils servent aux moteurs de recherche et à `llms.txt`.
-- Aucune ressource tierce : typographies et images sont servies par le site, sans CDN. Le flux
-  « Site » le vérifie.
+- **Le dépôt fait foi.** Ne décrivez comme disponible que ce qui est dans une version publiée.
+  Le reste porte un encadré : `!!! info "Prochaine version"` (sur `dev`, pas encore publié),
+  `!!! warning "Pas encore disponible"` (spécifié, non codé), `!!! note "En développement"`
+  (Android, iOS), `!!! warning "Limite"` (limite connue). La page
+  `docs/decouvrir/fonctions.md` tient l'état de chaque fonction : mettez-la à jour à chaque version.
+- Le site suit `brand/README.md` : vouvoiement, ton factuel, vocabulaire de `docs/glossaire.md`,
+  libellés de l'interface exacts et en gras. Jamais « certifié », « qualifié », « inviolable »,
+  ni conformité à un référentiel. Pas de tiret cadratin.
+- Chaque page porte un `title` et une `description` (une phrase de 120 à 160 caractères, entre
+  guillemets si elle contient « : ») : ils servent aux moteurs de recherche et à `llms.txt`.
+- Aucune ressource tierce : typographies et images sont servies par le site, sans CDN (pas de
+  Mermaid, que le thème chargerait depuis unpkg). Le flux « Site » le vérifie.
 - Une question de la FAQ est un titre de niveau 3 terminé par « ? », suivi d'une réponse
-  courte qui se suffit à elle-même : elle alimente les données structurées.
-- Ne décrivez que ce qui est livré. Ce qui est prévu est dit comme tel, avec sa version.
+  courte qui se suffit à elle-même : elle alimente les données structurées `FAQPage`.
+- Captures : `apps/desktop/scripts/captures.mjs` les produit contre le faux noyau ; convertissez-les
+  en WebP de 1600 px de large dans `docs/assets/captures/` (paire `-clair` / `-sombre`).
+- Contact public : contact@hirzla.fr.
+
+## À chaque version
+
+1. `[project.extra] version` et `date_version` dans `zensical.toml` et `en/zensical.toml`.
+2. `docs/decouvrir/fonctions.md` : les lignes « Prochaine version » passent en « Disponible ».
+3. Les encadrés « Prochaine version » des autres pages (`grep -rn "Prochaine version" docs`).
 
 ## Publication
 
-Le flux `.github/workflows/site.yml` construit le site à chaque changement de `website/` et le
-publie depuis `main`. À faire une fois, par un administrateur du dépôt : **Settings › Pages ›
-Build and deployment › Source : GitHub Actions**.
-
-Si le site change d'adresse (nom de domaine), mettez à jour `site_url` dans `zensical.toml` et
-l'adresse du plan du site dans `docs/robots.txt`.
+Le flux `.github/workflows/site.yml` construit les deux langues à chaque changement de
+`website/` et publie depuis `main`. Le domaine `docs.hirzla.fr` se règle dans **Settings ›
+Pages › Custom domain** (pas de fichier `CNAME`), avec **Source : GitHub Actions**.

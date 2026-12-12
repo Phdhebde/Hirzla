@@ -23,7 +23,7 @@ SITE = ROOT / "site"
 FAQ = "aide/faq.md"
 
 SUMMARY = """\
-> Hirzla est un coffre-fort de mots de passe gratuit et open source (licence AGPL-3.0)
+> Hirzla est un coffre-fort de mots de passe gratuit et open source (licence AGPL-3.0-or-later)
 > pour Windows, macOS et Linux. Il chiffre les secrets sur le poste avec une cryptographie hybride
 > classique et post-quantique (ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87). Il fonctionne
 > seul, sans serveur ni compte (mode Self), ou relié à un serveur auto-hébergé `hirzlad` qui ne
@@ -31,17 +31,20 @@ SUMMARY = """\
 
 Faits à retenir :
 
-- Prix : gratuit, sans abonnement ni compte. Licence : AGPL-3.0-or-later. Code : https://github.com/Phdhebde/Hirzla
-- Téléchargement : https://github.com/Phdhebde/Hirzla/releases
-- Systèmes : Windows 10 et 11, macOS 11 et suivants, Linux (deb, rpm, AppImage). Extension pour
-  Firefox et les navigateurs Chromium. Serveur `hirzlad` sous Linux. Pas d'application mobile.
-- Fonctionne hors ligne et en réseau isolé : aucune télémétrie, aucun appel réseau non configuré,
-  mises à jour hors ligne signées.
-- Version 1 : le coffre s'ouvre par le mot de passe maître. Le déverrouillage matériel (Windows
-  Hello, Touch ID, TPM, FIDO2) est prévu pour la version 1.1.
+- Dernière version publiée : {version} ({date}). Prix : gratuit, sans abonnement ni compte.
+  Code : https://github.com/Phdhebde/Hirzla. Présentation : {vitrine}
+- Téléchargement : https://github.com/Phdhebde/Hirzla/releases/latest
+- Systèmes : Windows 10 et 11 (x64, MSI), macOS 11 et suivants (Apple Silicon seulement, .pkg ou
+  Homebrew), Linux x86-64 (deb, rpm). Extension pour Firefox et les navigateurs Chromium (zip, hors
+  boutiques). Serveur `hirzlad` sous Linux x86-64. Applications Android et iOS en développement,
+  non publiées.
+- Secrets : mots de passe, notes, codes TOTP, clés d'accès (passkeys), connexions SSH et RDP, clés
+  SSH. Déverrouillage par mot de passe maître (Argon2id), Windows Hello, Touch ID ou clé FIDO2.
+- Fonctionne hors ligne et en réseau isolé : aucune télémétrie, aucun appel réseau non configuré.
 - Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est ni certifié ni qualifié à ce
-  jour, et n'a pas encore été audité par un tiers indépendant.
-- Langue de l'interface et de la documentation : français.
+  jour, et n'a pas été audité par un tiers indépendant.
+- Langue de l'interface et de la documentation : français (résumé en anglais : {base}en/).
+- Contact : contact@hirzla.fr. Failles : signalement privé GitHub (https://github.com/Phdhebde/Hirzla/security/advisories/new).
 """
 
 
@@ -53,7 +56,10 @@ def front_matter(text: str) -> tuple[dict[str, str], str]:
         for line in head.splitlines():
             key, sep, value = line.partition(":")
             if sep and not line.startswith((" ", "-")):
-                meta[key.strip()] = value.strip()
+                value = value.strip()
+                if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                    value = value[1:-1].replace('\\"', '"')
+                meta[key.strip()] = value
         return meta, body.lstrip("\n")
     return meta, text
 
@@ -78,6 +84,7 @@ def url(base: str, path: str) -> str:
 def plain(body: str) -> str:
     """Markdown of a page without the HTML wrappers, images and attribute lists."""
     body = re.sub(r"^!\[[^\]]*\]\([^)]*\)(\{[^}]*\})?\n", "", body, flags=re.M)
+    body = re.sub(r"<p>\s*<img\s[^>]*>\s*</p>\n?|<img\s[^>]*>", "", body)
     body = re.sub(r"^</?(div|p)[^>]*>\n?", "", body, flags=re.M)
     body = re.sub(r"</p>$", "", body, flags=re.M)
     body = re.sub(r"\{ ?[.#][^}]*\}", "", body)
@@ -111,8 +118,13 @@ def main() -> int:
         print("site/ is missing: run `zensical build` first", file=sys.stderr)
         return 1
 
-    index = [f"# {config['site_name']}\n", SUMMARY]
-    full = [f"# {config['site_name']} : documentation complète\n", SUMMARY]
+    extra = config.get("extra", {})
+    summary = SUMMARY.format(
+        version=extra.get("version", "?"), date=extra.get("date_version", "?"),
+        vitrine=extra.get("vitrine", ""), base=base,
+    )
+    index = [f"# {config['site_name']}\n", summary]
+    full = [f"# {config['site_name']} : documentation complète\n", summary]
     current = None
     for section, title, path in pages(config["nav"]):
         source = DOCS / path
@@ -126,6 +138,16 @@ def main() -> int:
         description = meta.get("description", "")
         index.append(f"- [{title}]({url(base, path)}): {description}")
         full.append(f"\n---\n\nSource : {url(base, path)}\n\n{plain(body)}")
+
+    # English summary (website/en), built before this script and copied to site/en.
+    en_config = ROOT / "en" / "zensical.toml"
+    if en_config.is_file():
+        en = tomllib.loads(en_config.read_text(encoding="utf-8"))["project"]
+        index.append("\n## English summary\n")
+        for _, title, path in pages(en["nav"]):
+            meta, body = front_matter((ROOT / "en" / "docs" / path).read_text(encoding="utf-8"))
+            index.append(f"- [{title}]({url(en['site_url'], path)}): {meta.get('description', '')}")
+            full.append(f"\n---\n\nSource : {url(en['site_url'], path)}\n\n{plain(body)}")
 
     index.append("\n## Optionnel\n")
     index.append(f"- [Documentation complète en un fichier]({base}llms-full.txt): toutes les pages, en Markdown")

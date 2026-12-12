@@ -55,8 +55,8 @@ puisse lire un seul secret.
   appel réseau non configuré, mises à jour hors ligne signées.
 - **Noyau isolé.** Les clés vivent dans un seul processus. L'application, l'extension et la
   ligne de commande ne reçoivent que le secret demandé.
-- **Vérifiable.** Empreintes signées, provenance de compilation, nomenclatures logicielles,
-  compilation reproductible sous Linux.
+- **Vérifiable.** Empreintes `SHA256SUMS`, provenance de compilation Sigstore, manifeste des
+  clients signé par la clé d'éditeur, nomenclatures logicielles, exécutables Linux reproductibles.
 - **Écrit en Rust**, interface Tauri, sans cryptographie maison.
 
 ## Ce que fait Hirzla
@@ -74,13 +74,14 @@ puisse lire un seul secret.
 | Serveur | `hirzlad` : synchronisation, casiers partagés, rôles, accords à plusieurs, registre de transparence des clés, journal d'audit |
 
 Les fichiers publiés, les nouveautés et les limites de chaque version sont dans les
-[notes de version](CHANGELOG.md). Une application Android est en développement.
+[notes de version](CHANGELOG.md). Des applications Android et iOS sont en développement, hors des fichiers publiés.
 
 ## Installer
 
 1. Téléchargez l'installeur de votre système sur la page
    [Releases](https://github.com/Phdhebde/Hirzla/releases).
-2. Vérifiez-le : empreintes `SHA256SUMS` signées en GPG et provenance de compilation.
+2. Vérifiez-le : empreintes `SHA256SUMS` et provenance de compilation
+   ([marche à suivre](https://docs.hirzla.fr/securite/verifier/)).
 3. Installez, puis créez votre coffre.
 
 | Système | Fichier | Guide |

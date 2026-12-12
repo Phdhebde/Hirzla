@@ -1,0 +1,105 @@
+# English summary of the Hirzla documentation, built in en/site/, copied to site/en/ after the French site
+# (which serves the shared stylesheet and fonts). The full documentation is in French.
+
+[project]
+site_name = "Hirzla"
+site_url = "https://docs.hirzla.fr/en/"
+site_description = "Hirzla is a free, open source password manager for Windows, macOS and Linux, with hybrid post-quantum encryption. Works alone, offline, or with a self-hosted server that cannot read anything."
+site_author = "Hirzla project"
+copyright = "Hirzla is free software under the AGPL-3.0-or-later licence. Designed following ANSSI recommendations; neither certified nor qualified to date."
+
+repo_url = "https://github.com/Phdhebde/Hirzla"
+repo_name = "Phdhebde/Hirzla"
+
+docs_dir = "docs"
+site_dir = "site"
+
+extra_css = ["../stylesheets/hirzla.css"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Overview" = "overview.md" },
+  { "Install" = "install.md" },
+  { "Security" = [
+    { "How Hirzla protects your secrets" = "security.md" },
+    { "Post-quantum cryptography" = "cryptography.md" },
+    { "Verify a download" = "verify.md" },
+  ] },
+  { "Self-hosted server" = "server.md" },
+  { "FAQ" = "faq.md" },
+]
+
+[project.theme]
+language = "en"
+custom_dir = "../overrides"
+logo = "assets/logo/hirzla-symbole-fond-clair.svg"
+favicon = "assets/logo/hirzla-symbole-petit-fond-clair.svg"
+# Brand fonts are served by the French site (stylesheets/hirzla.css): no CDN.
+font = false
+features = [
+    "content.code.copy",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.extra]
+version = "2.2.0"
+date_version = "2026-12-03"
+vitrine = "https://hirzla.fr/"
+alternate = [
+  { name = "Français", link = "/", lang = "fr" },
+  { name = "English (summary)", link = "/en/", lang = "en" },
+]
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/Phdhebde/Hirzla"
+name = "Hirzla on GitHub"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true

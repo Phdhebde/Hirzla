@@ -3,3 +3,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://docs.hirzla.fr/sitemap.xml
+Sitemap: https://docs.hirzla.fr/en/sitemap.xml
