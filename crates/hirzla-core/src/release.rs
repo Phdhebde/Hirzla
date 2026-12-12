@@ -1,21 +1,24 @@
 //! Documents signed by the publisher key (ADR 0042, 0043; `docs/livraison.md` § 7 and § 8):
 //! the manifest of the client executables, checked by the core and its clients on every
-//! system (ADR 0055, 0063), and the offline update package, checked and applied by
-//! `hirzla mise-a-jour`.
+//! system (ADR 0055, 0063), the offline update package, checked and applied by
+//! `hirzla mise-a-jour`, and the release notice read by the desktop application from a
+//! configured update source (ADR 0094, [`notice`]).
 //!
-//! Both share one envelope:
+//! All three share one envelope:
 //!
 //! ```text
-//! header (8)  = "HIRZLA" ‖ kind ('C' or 'U') ‖ format version (0x01)
+//! header (8)  = "HIRZLA" ‖ kind ('C', 'U' or 'V') ‖ format version (0x01)
 //! length (4)  = length of the manifest, big-endian, 1 to 65 536
 //! manifest    = deterministic CBOR (`docs/format.md` § 2.1)
 //! signature   = hybrid signature (4 725) of header ‖ length ‖ manifest,
-//!               domain hirzla/v1/client-manifest or hirzla/v1/update-package
+//!               domain hirzla/v1/client-manifest, hirzla/v1/update-package or
+//!               hirzla/v1/release-notice
 //! payload     = update package only: the files, in manifest order, nothing after
 //! ```
 //!
 //! Nothing here holds a secret: public keys, hashes and executables only. Nothing here
-//! reaches the network.
+//! reaches the network: the desktop application fetches the notice and the installer, then
+//! hands their bytes to this module.
 
 use std::fmt;
 use std::io::Read;
@@ -28,6 +31,7 @@ use hirzla_crypto::sign::{
 use hirzla_crypto::util::SHA384_LEN;
 use hirzla_vault::cbor::{self, Fields, Value};
 
+pub mod notice;
 pub mod update;
 
 #[cfg(test)]
@@ -77,6 +81,8 @@ pub enum Kind {
     ClientManifest,
     /// An offline update package (ADR 0043).
     UpdatePackage,
+    /// A release notice (ADR 0094): its manifest is a [`notice::Notice`], not a [`Manifest`].
+    ReleaseNotice,
 }
 
 impl Kind {
@@ -84,6 +90,7 @@ impl Kind {
         match self {
             Kind::ClientManifest => b'C',
             Kind::UpdatePackage => b'U',
+            Kind::ReleaseNotice => b'V',
         }
     }
 
@@ -91,6 +98,7 @@ impl Kind {
         match self {
             Kind::ClientManifest => PublisherDomain::ClientManifest,
             Kind::UpdatePackage => PublisherDomain::UpdatePackage,
+            Kind::ReleaseNotice => PublisherDomain::ReleaseNotice,
         }
     }
 }
@@ -136,6 +144,12 @@ pub enum ReleaseError {
     /// executables).
     #[error("installation inside an application bundle")]
     AppBundle,
+    /// The release notice has expired.
+    #[error("release notice expired")]
+    Expired,
+    /// The release notice is older than one already accepted on this device (replay).
+    #[error("release notice older than one already accepted")]
+    Replayed,
     /// The signing library failed.
     #[error("internal error")]
     Internal,
@@ -238,7 +252,7 @@ pub fn allowed_names(kind: Kind, platform: &str) -> Vec<String> {
     names
 }
 
-fn valid_platform(p: &str) -> bool {
+pub(crate) fn valid_platform(p: &str) -> bool {
     !p.is_empty()
         && p.len() <= MAX_PLATFORM
         && p.bytes()
@@ -251,7 +265,7 @@ impl Manifest {
     /// # Errors
     /// [`ReleaseError`].
     pub fn check(&self, kind: Kind) -> Result<(), ReleaseError> {
-        if !valid_platform(&self.platform) {
+        if kind == Kind::ReleaseNotice || !valid_platform(&self.platform) {
             return Err(ReleaseError::Malformed);
         }
         if self.files.is_empty() {
@@ -478,7 +492,12 @@ pub fn sign(
     key: &PublisherSigningKey,
 ) -> Result<Vec<u8>, ReleaseError> {
     manifest.check(kind)?;
-    let mut out = signed_part(kind, &manifest.encode()?)?;
+    sign_body(kind, &manifest.encode()?, key)
+}
+
+/// Header, length, `body` and its signature for a document of `kind`.
+fn sign_body(kind: Kind, body: &[u8], key: &PublisherSigningKey) -> Result<Vec<u8>, ReleaseError> {
+    let mut out = signed_part(kind, body)?;
     let sig = key
         .sign(kind.domain(), &out)
         .map_err(|_| ReleaseError::Internal)?;
@@ -507,6 +526,18 @@ pub fn read_signed(
     kind: Kind,
     keys: &PublisherKeys,
 ) -> Result<Manifest, ReleaseError> {
+    let body = read_verified_body(r, kind, keys)?;
+    Manifest::decode(&body, kind)
+}
+
+/// Reads the envelope of a document of `kind` from `r` and verifies its signature with
+/// `keys`. Returns the signed manifest bytes, not decoded yet; reads nothing past the
+/// signature.
+fn read_verified_body(
+    r: &mut impl Read,
+    kind: Kind,
+    keys: &PublisherKeys,
+) -> Result<Vec<u8>, ReleaseError> {
     if keys.is_empty() {
         return Err(ReleaseError::NoPublisherKey);
     }
@@ -530,7 +561,7 @@ pub fn read_signed(
     if !keys.verify(kind, &signed, &sig) {
         return Err(ReleaseError::Signature);
     }
-    Manifest::decode(&body, kind)
+    Ok(body)
 }
 
 /// Verifies a complete client manifest file (ADR 0042): nothing may follow the signature.

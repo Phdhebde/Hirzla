@@ -251,6 +251,12 @@ const S = Object.assign(
   const urlsById = new Map();
   const urlsOf = (e) => urlsById.get(e.id) ?? (e.kind === "connection" ? [] : e.hosts.map((x) => `https://${x}/`));
   const hostOf = (u) => { try { return new URL(u).hostname; } catch { return null; } };
+  const updateState = Object.assign({
+    state: "eteinte", decided_by: "utilisateur", conflict: false, source: null, user_enabled: false,
+    user_source: "https://github.com/Phdhebde/Hirzla/releases/latest/download/", editable: true,
+    installed: "2.2.0", last_check_ms: null, last_ok_ms: null, silent: false, available: null,
+    installable: false, up_to_date: false, busy: false, error: null,
+  }, cfg.update || {});
   const refuse = (code, message) => Promise.reject({ code, message, retry_after_s: null });
   const delay = (v) => new Promise((r) => setTimeout(() => r(v), 30));
   const handlers = {
@@ -298,6 +304,21 @@ const S = Object.assign(
           e.tags = [...new Set(e.tags.filter((t) => !(c.remove_tags || []).includes(t)).concat(c.add_tags || []))].sort();
         }
       }
+    },
+    // ADR 0094. window.__HIRZLA_MOCK__.update may preset the status (available, decided_by…).
+    update_status: () => ({ ...updateState }),
+    update_settings: (a) => {
+      if (!updateState.editable) return refuse("invalid", "La source de mise à jour est fixée par votre organisation ou votre administrateur.");
+      if (!/^https:\/\/[^\s"?#]+\/$/.test(a.source)) return refuse("invalid", "Adresse de source refusée : elle doit commencer par https:// et finir par /, sans espace, ? ni #.");
+      Object.assign(updateState, { user_enabled: a.enabled, user_source: a.source, state: a.enabled ? "active" : "eteinte", source: a.enabled ? a.source : null });
+      return { ...updateState };
+    },
+    update_check: () => {
+      if (updateState.state === "active") Object.assign(updateState, { last_check_ms: Date.now(), last_ok_ms: Date.now(), up_to_date: !updateState.available });
+      return { ...updateState };
+    },
+    update_install: () => {
+      window.__HIRZLA_MOCK_INSTALLED__ = updateState.available;
     },
     secret_sets: (a) => {
       const e = entries.find((x) => x.id === a.target.id);

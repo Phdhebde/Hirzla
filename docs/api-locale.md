@@ -2890,6 +2890,12 @@ navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serv
 | 204 | `AccountKindList` | non | — | `{1: [{1: membre, 2: type de compte, 3?: échéance uint, 4?: nom affiché, 5: lecteur bool, 6: expiré bool}]}` : comptes connus du casier de politique ; 5 `false` si le `Grant` manque ; 6 `true` si l'échéance est passée à l'heure du serveur estimée : l'interface propose aux propriétaires le `Revoke` du compte dans les casiers où il tient un rôle (ADR 0086 § 1) |
 | 205 | `OrgPolicyPropose` | oui | `{1: {type de compte: règles}}` | état d'une demande (§ 15.2) : prépare une `OrgPolicy` ; le quorum se réunit par `QuorumSend`, `QuorumInbox` et `QuorumRespond` (§ 15), action 5 ; la demande porte les règles proposées (`sync-protocol.md` § 7.8, clé 9) |
 
+- **Règle 11 `update_source`** (ADR 0094) : elle passe dans les règles appliquées (clé 4
+  de 200) et dans les règles proposées (205) comme les autres, sans nouvelle version du
+  protocole : l'encodage des règles reste la map `Rules`. Elle ne touche aucun réglage du
+  coffre et n'entre jamais dans les réglages imposés (clé 5) : c'est l'application de bureau
+  qui l'applique (ADR 0094 point 11). Un noyau antérieur à l'ADR 0094 la tient pour une clé
+  inconnue et répond `PolicyUnreadable`.
 - 201, 203 et 205 exigent que le membre courant soit `Owner` du casier de politique (201 : qu'il
   n'y en ait pas encore d'épinglé) ; sinon `Unauthorized`.
 - 201, 203 et 205 répondent aussi les codes du mode Serveur (§ 15.5).
@@ -2958,6 +2964,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   verrouillage_veille = oui
   methodes = mot-de-passe, fido2, kit
   export = non
+  source_maj = https://maj.exemple.fr/hirzla/
 
   [interne]
   verrouillage_max = 900
@@ -2981,6 +2988,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   | `grace_max` | 8 | secondes, 0 à 3 600 |
   | `copie_entre_coffres` | 9 | `oui` ou `non` |
   | `export` | 10 | `oui` ou `non` |
+  | `source_maj` | 11 | `aucune` (recherche de mise à jour interdite) ou adresse `https://` qui finit par `/` (source imposée), ADR 0094 |
 
   Le parseur est strict : une section, une clé ou une valeur inconnue, une valeur hors bornes,
   une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans

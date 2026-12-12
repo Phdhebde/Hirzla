@@ -4,9 +4,9 @@
 use hirzla_core::client::Client;
 use hirzla_core::org::proto::{
     AccountInfo, AccountKind, Designation, OrgReply, OrgRequest, PolicyView, Rules, SettingValue,
-    RULE_APPROVAL, RULE_APPROVER_DISTINCT, RULE_AUTO_LOCK_MAX, RULE_CLIPBOARD_CLEAR_MAX,
-    RULE_CROSS_VAULT_COPY, RULE_EXPORT, RULE_GRACE_MAX, RULE_LOCK_ON_SESSION_LOCK,
-    RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS,
+    UpdateSource, RULE_APPROVAL, RULE_APPROVER_DISTINCT, RULE_AUTO_LOCK_MAX,
+    RULE_CLIPBOARD_CLEAR_MAX, RULE_CROSS_VAULT_COPY, RULE_EXPORT, RULE_GRACE_MAX,
+    RULE_LOCK_ON_SESSION_LOCK, RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS, RULE_UPDATE_SOURCE,
 };
 use hirzla_core::proto::ErrorCode;
 use hirzla_core::server_mode::proto::{QuorumAction, ServerCode};
@@ -28,6 +28,7 @@ fn rule_label(key: u64) -> &'static str {
         RULE_GRACE_MAX => "délai de grâce",
         RULE_CROSS_VAULT_COPY => "copie entre coffres",
         RULE_EXPORT => "export de casier",
+        RULE_UPDATE_SOURCE => "source de mise à jour",
         _ => "règle inconnue",
     }
 }
@@ -229,6 +230,14 @@ fn rule_lines(r: &Rules) -> Vec<String> {
     }
     if let Some(b) = r.export {
         line(RULE_EXPORT, if b { "permis" } else { "interdit" }.into());
+    }
+    match &r.update_source {
+        Some(UpdateSource::Forbidden) => line(
+            RULE_UPDATE_SOURCE,
+            "recherche de mise à jour interdite".into(),
+        ),
+        Some(UpdateSource::Imposed(s)) => line(RULE_UPDATE_SOURCE, format!("imposée, {s}")),
+        None => {}
     }
     out
 }

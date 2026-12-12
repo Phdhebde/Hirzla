@@ -50,6 +50,7 @@ pub mod methods;
 pub mod prefs;
 pub mod selfmode;
 pub mod servermode;
+pub mod software_update;
 pub mod totp;
 pub mod tray;
 pub mod vaults;
@@ -90,6 +91,7 @@ pub fn run() -> Result<(), tauri::Error> {
         .plugin(navigation_guard())
         .manage(AppState::with_vaults(vaults))
         .manage(tray::TrayState::default())
+        .manage(software_update::UpdateManager::default())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 use tauri::Manager;
@@ -204,11 +206,16 @@ pub fn run() -> Result<(), tauri::Error> {
             autotype::auto_type_cancel,
             autotype::auto_type_trusted,
             autotype::auto_type_forget,
+            software_update::update_status,
+            software_update::update_settings,
+            software_update::update_check,
+            software_update::update_install,
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]
             events::start(app.handle());
             tray::start(app.handle());
+            software_update::start(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())?;
