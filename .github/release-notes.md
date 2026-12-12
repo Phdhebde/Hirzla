@@ -67,5 +67,5 @@ installeur ne télécharge quoi que ce soit ; l'application fonctionne en résea
 
 ## Licence
 
-Hirzla est distribué sous GNU AGPL 3.0 ou ultérieure (`LICENSE`), ou sous licence commerciale
-accordée par l'auteur pour qui ne peut pas respecter l'AGPL (`LICENSING.md`).
+Hirzla est un logiciel libre distribué sous GNU AGPL 3.0 ou ultérieure (`LICENSE`,
+`LICENSING.md`).
