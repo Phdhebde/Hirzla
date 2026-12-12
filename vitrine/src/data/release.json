@@ -1,0 +1,173 @@
+{
+  "fetchedAt": "2026-12-12T10:37:48.204Z",
+  "tag": "v2.2.0",
+  "version": "2.2.0",
+  "name": "Hirzla 2.2.0",
+  "publishedAt": "2026-12-03T11:08:59Z",
+  "htmlUrl": "https://github.com/Phdhebde/Hirzla/releases/tag/v2.2.0",
+  "hasAsc": false,
+  "assets": [
+    {
+      "name": "desktop.npm.cdx.json",
+      "size": 1741,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/desktop.npm.cdx.json",
+      "sha256": "638e9a2a7980f59ea113792a6f4631813347881a9f835d6dbd951aa410ce2638"
+    },
+    {
+      "name": "extension.npm.cdx.json",
+      "size": 2676,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/extension.npm.cdx.json",
+      "sha256": "0951c9d0b7760e7b9a4ed09d9befe3a878c3728cd1ade2252ee7ece772ca4a9f"
+    },
+    {
+      "name": "Hirzla_2.2.0_aarch64.pkg",
+      "size": 12674362,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/Hirzla_2.2.0_aarch64.pkg",
+      "sha256": "1c87b2f7f0dc87e1ebcafb36fa5563ec4314a75b75463c6089d64cec11894e3b"
+    },
+    {
+      "name": "Hirzla_2.2.0_amd64.deb",
+      "size": 14359910,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/Hirzla_2.2.0_amd64.deb",
+      "sha256": "250ced3f8e4dddca2a15e6d56349cdd92301a85c852ce3974fef173c63b85c18"
+    },
+    {
+      "name": "Hirzla_2.2.0_x64_fr-FR.msi",
+      "size": 11821056,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/Hirzla_2.2.0_x64_fr-FR.msi",
+      "sha256": "9f0517c7f201309ca4a8d3f432997be213373b81b32e881b63e418b9301b5289"
+    },
+    {
+      "name": "Hirzla-2.2.0-1.x86_64.rpm",
+      "size": 14362668,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/Hirzla-2.2.0-1.x86_64.rpm",
+      "sha256": "2b941c3e698304bc35a2d8c74358175b0e51fbfd6d2a93005fc38a9fd821f5ed"
+    },
+    {
+      "name": "hirzla-audit-linux-x86_64.cdx.json",
+      "size": 25309,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-audit-linux-x86_64.cdx.json",
+      "sha256": "a988794aeca4b6dd342394edf1c93f43782df7b0292b64734ffb923d9eb02648"
+    },
+    {
+      "name": "hirzla-cli-2.2.0-linux-x86_64.tar.gz",
+      "size": 8670026,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-cli-2.2.0-linux-x86_64.tar.gz",
+      "sha256": "3adc446a9897ab0dd8e83d8fba65f7cdee9c40e03939b666b6896a8e1cd8af6c"
+    },
+    {
+      "name": "hirzla-cli-linux-x86_64.cdx.json",
+      "size": 72735,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-cli-linux-x86_64.cdx.json",
+      "sha256": "424cb6ef442bf538ec635de2c0e7c58878b80853024bed477262997dc7c1d8d3"
+    },
+    {
+      "name": "hirzla-cli-macos-aarch64.cdx.json",
+      "size": 72679,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-cli-macos-aarch64.cdx.json",
+      "sha256": "bf752f6e005507b91666a15135a4a5ce75b7c42b95ae87fa87584e92247a141c"
+    },
+    {
+      "name": "hirzla-cli-windows-x86_64.cdx.json",
+      "size": 74401,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-cli-windows-x86_64.cdx.json",
+      "sha256": "f243f0c3a5ec07c14946c50740e5184b67661c0a39b2abf8e06df06e4b8f07b6"
+    },
+    {
+      "name": "hirzla-clients-linux-x86_64.manifest",
+      "size": 5056,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-clients-linux-x86_64.manifest",
+      "sha256": "f3cf26d569b4d15a34ef0db30c0bdb21aabc1c1d16b1e2df2682803d8e2b645d"
+    },
+    {
+      "name": "hirzla-clients-macos-aarch64.manifest",
+      "size": 5057,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-clients-macos-aarch64.manifest",
+      "sha256": "aa8e81cd47bb257f0815effca068397ce0c3e89a2234c7d7d065887beab99b26"
+    },
+    {
+      "name": "hirzla-clients-windows-x86_64.manifest",
+      "size": 5074,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-clients-windows-x86_64.manifest",
+      "sha256": "eaf64b9d3e60ddb2d76e5b3213e2d0c7c5dbf39b5efeb6f5a2c6cb758fe6207b"
+    },
+    {
+      "name": "hirzla-core-linux-x86_64.cdx.json",
+      "size": 90569,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-core-linux-x86_64.cdx.json",
+      "sha256": "5c2d7abbda424d8cf8ed9bd8baf99c91a3e2efc94380bc9f40d20e34aa67cb92"
+    },
+    {
+      "name": "hirzla-core-macos-aarch64.cdx.json",
+      "size": 90203,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-core-macos-aarch64.cdx.json",
+      "sha256": "4ad506df0ca9cd18b26d86a235bfe7b21a962e037865f03bd206e8c139a02009"
+    },
+    {
+      "name": "hirzla-core-windows-x86_64.cdx.json",
+      "size": 70440,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-core-windows-x86_64.cdx.json",
+      "sha256": "b55a4e35646284e4901c86a841e34205987e999d504e9fe0400c559a3bcfc694"
+    },
+    {
+      "name": "hirzla-desktop-linux-x86_64.cdx.json",
+      "size": 161273,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-desktop-linux-x86_64.cdx.json",
+      "sha256": "1efd0cfa45e834536858ff8df31b950a86b87ae64199fca854614b6927edd414"
+    },
+    {
+      "name": "hirzla-desktop-macos-aarch64.cdx.json",
+      "size": 137943,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-desktop-macos-aarch64.cdx.json",
+      "sha256": "963af22fd80ea5b13ac3f6f3eff898e3b5c30a75d29a546f8210375f1da1cce2"
+    },
+    {
+      "name": "hirzla-desktop-windows-x86_64.cdx.json",
+      "size": 137638,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-desktop-windows-x86_64.cdx.json",
+      "sha256": "5a68fa02cb284efffae6bdda60bc83ebf231d8266923e072392f21338aaf00f3"
+    },
+    {
+      "name": "hirzla-extension-2.2.0.zip",
+      "size": 35157,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-extension-2.2.0.zip",
+      "sha256": "eaddacfdcf8f69f0d807594fc20db08d29950d4f7db986086ccb236eee30b7bf"
+    },
+    {
+      "name": "hirzla-native-host-linux-x86_64.cdx.json",
+      "size": 67883,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-native-host-linux-x86_64.cdx.json",
+      "sha256": "2f1c4484b36e5eef2499a2e0a1f3e0ea4bccf9cd933aaadc8e5c3fc869d09718"
+    },
+    {
+      "name": "hirzla-native-host-macos-aarch64.cdx.json",
+      "size": 66832,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-native-host-macos-aarch64.cdx.json",
+      "sha256": "da6a9d04c7de98e1c553e1a0b2e83266d7f91ffb54a26d5a5e975d4dd2634e0c"
+    },
+    {
+      "name": "hirzla-native-host-windows-x86_64.cdx.json",
+      "size": 71070,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-native-host-windows-x86_64.cdx.json",
+      "sha256": "5d193e38ae8c9b63c761498de05345989a023cf8e1d3af26446ea8329a94731e"
+    },
+    {
+      "name": "hirzla-server-linux-x86_64.cdx.json",
+      "size": 61683,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzla-server-linux-x86_64.cdx.json",
+      "sha256": "a8934aaafcf978bc79d5bc5582d7644d81a7eff1f099bf66c88560a6e469937b"
+    },
+    {
+      "name": "hirzlad-2.2.0-linux-x86_64.tar.gz",
+      "size": 3163061,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/hirzlad-2.2.0-linux-x86_64.tar.gz",
+      "sha256": "f48ad3c3493904c192a67e4c786e183f241b39144cb60be8e4dba5840033dd8a"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 2591,
+      "url": "https://github.com/Phdhebde/Hirzla/releases/download/v2.2.0/SHA256SUMS",
+      "sha256": "d6d331b493ddd8b79f47fc31e0a7ba84c43fe17cb136c3dcfe45aa74087e70d6"
+    }
+  ]
+}

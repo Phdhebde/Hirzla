@@ -14,7 +14,7 @@ use hirzla_core::client::ClientError;
 use hirzla_core::origin::origin_host;
 use hirzla_core::passkey::proto::{PasskeyCode, PasskeyReply, PasskeyRequest};
 use hirzla_core::proto::{
-    classes, ApiValue, ListEntry, Reply, Request, VaultState, GENERATE_LENGTH,
+    classes, ApiValue, ListEntry, Reply, Request, SaveTarget, VaultState, GENERATE_LENGTH,
 };
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
@@ -112,7 +112,13 @@ pub enum HostRequest {
         username: Option<Zeroizing<String>>,
         /// Password.
         password: Zeroizing<String>,
+        /// Locker (`api-locale.md` § 28); the personal locker when absent.
+        locker: Option<Id16>,
+        /// Folder of that locker; its root when absent.
+        folder: Option<Id16>,
     },
+    /// The lockers a login may be saved in, with their folders (§ 28).
+    Targets,
     /// Generate a password.
     Generate {
         /// Length.
@@ -136,6 +142,7 @@ impl std::fmt::Debug for HostRequest {
             HostRequest::Match { .. } => "HostRequest::Match",
             HostRequest::Fill { .. } => "HostRequest::Fill",
             HostRequest::Save { .. } => "HostRequest::Save",
+            HostRequest::Targets => "HostRequest::Targets",
             HostRequest::Generate { .. } => "HostRequest::Generate",
             HostRequest::Lock => "HostRequest::Lock",
             HostRequest::Show => "HostRequest::Show",
@@ -183,6 +190,21 @@ pub(crate) fn origin(o: &Object) -> Result<String, HostError> {
     let t = text(o, "origin")?.ok_or(HostError::BadRequest)?;
     origin_host(t).ok_or(HostError::InvalidOrigin)?;
     Ok(t.as_str().to_owned())
+}
+
+/// `locker` and `folder` of a message that may name where to save (`api-locale.md` § 28):
+/// both optional, a folder only with its locker.
+pub(crate) fn destination_of(o: &Object) -> Result<(Option<Id16>, Option<Id16>), HostError> {
+    let opt = |key: &str| match o.get(key) {
+        None => Ok(None),
+        Some(_) => id16(o, key).map(Some),
+    };
+    let locker = opt("locker")?;
+    let folder = opt("folder")?;
+    if folder.is_some() && locker.is_none() {
+        return Err(HostError::BadRequest);
+    }
+    Ok((locker, folder))
 }
 
 pub(crate) fn id16(o: &Object, key: &str) -> Result<Id16, HostError> {
@@ -237,10 +259,12 @@ pub fn parse_message(input: &[u8]) -> Result<(Option<Id16>, HostRequest), HostEr
     };
     let kind = text(&o, "type")?.ok_or(HostError::BadRequest)?;
     let keys: &[&str] = match kind.as_str() {
-        "status" | "lock" | "show" => &["type", "vault"],
+        "status" | "lock" | "show" | "targets" => &["type", "vault"],
         "match" => &["type", "vault", "origin"],
         "fill" => &["type", "vault", "origin", "locker", "id"],
-        "save" => &["type", "vault", "origin", "title", "username", "password"],
+        "save" => &[
+            "type", "vault", "origin", "title", "username", "password", "locker", "folder",
+        ],
         "generate" => &["type", "vault", "length", "symbols"],
         k if k.starts_with("passkey_") => {
             return crate::passkey::parse(k, &o).map(|r| (vault, HostRequest::Passkey(r)));
@@ -254,6 +278,7 @@ pub fn parse_message(input: &[u8]) -> Result<(Option<Id16>, HostRequest), HostEr
         "status" => HostRequest::Status,
         "lock" => HostRequest::Lock,
         "show" => HostRequest::Show,
+        "targets" => HostRequest::Targets,
         "match" => HostRequest::Match {
             origin: origin(&o)?,
         },
@@ -267,11 +292,14 @@ pub fn parse_message(input: &[u8]) -> Result<(Option<Id16>, HostRequest), HostEr
             if password.is_empty() || password.len() > MAX_PASSWORD {
                 return Err(HostError::InvalidInput);
             }
+            let (locker, folder) = destination_of(&o)?;
             HostRequest::Save {
                 origin: origin(&o)?,
                 title: bounded(text(&o, "title")?, MAX_TITLE)?,
                 username: bounded(text(&o, "username")?, MAX_USERNAME)?,
                 password: password.clone(),
+                locker,
+                folder,
             }
         }
         _ => {
@@ -374,6 +402,51 @@ fn entries_json(entries: &[(Option<&VaultTag>, ListEntry)]) -> Zeroizing<String>
             "false"
         })
         .raw("}");
+    w.finish()
+}
+
+/// `targets`: `{"ok":true,"lockers":[{"locker","name","personal","folders":[…]}]}`.
+fn targets_json(targets: &[SaveTarget]) -> Zeroizing<String> {
+    let capacity = 64
+        + targets
+            .iter()
+            .map(|t| {
+                96 + encoded_len(t.name.len())
+                    + t.folders
+                        .iter()
+                        .map(|f| 128 + encoded_len(f.name.len()))
+                        .sum::<usize>()
+            })
+            .sum::<usize>();
+    let mut w = Writer::with_capacity(capacity);
+    w.raw("{\"ok\":true,\"lockers\":[");
+    for (i, t) in targets.iter().enumerate() {
+        if i > 0 {
+            w.raw(",");
+        }
+        w.raw("{\"locker\":")
+            .string(&hex(&t.locker))
+            .raw(",\"name\":")
+            .string(&t.name)
+            .raw(",\"personal\":")
+            .raw(if t.personal { "true" } else { "false" })
+            .raw(",\"folders\":[");
+        for (k, f) in t.folders.iter().enumerate() {
+            if k > 0 {
+                w.raw(",");
+            }
+            w.raw("{\"folder\":")
+                .string(&hex(&f.id))
+                .raw(",\"name\":")
+                .string(&f.name);
+            if let Some(p) = &f.parent {
+                w.raw(",\"parent\":").string(&hex(p));
+            }
+            w.raw("}");
+        }
+        w.raw("]}");
+    }
+    w.raw("]}");
     w.finish()
 }
 
@@ -666,11 +739,18 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
                 Err(e) => client_error(&e),
             }
         }
+        HostRequest::Targets => match core.call(&Request::SaveTargets) {
+            Ok(Reply::SaveTargets(targets)) => targets_json(&targets),
+            Ok(_) => error_json("core_error"),
+            Err(e) => client_error(&e),
+        },
         HostRequest::Save {
             origin,
             title,
             username,
             password,
+            locker,
+            folder,
         } => {
             let title = match title {
                 Some(t) => t,
@@ -683,12 +763,24 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
             if let Some(u) = username {
                 fields.push((Field::Username, ApiValue::Text(u)));
             }
-            let request = Request::Create {
-                locker: None,
-                secret_type: SecretType::Password,
-                fields,
-                urls: vec![Zeroizing::new(origin)],
-                tags: vec![],
+            let urls = vec![Zeroizing::new(origin)];
+            // Without a destination, the request of before: an older core still takes it.
+            let request = match locker {
+                Some(locker) => Request::CreateIn {
+                    locker,
+                    folder,
+                    secret_type: SecretType::Password,
+                    fields,
+                    urls,
+                    tags: vec![],
+                },
+                None => Request::Create {
+                    locker: None,
+                    secret_type: SecretType::Password,
+                    fields,
+                    urls,
+                    tags: vec![],
+                },
             };
             match core.call(&request) {
                 Ok(Reply::Created { .. }) => ok_json(),

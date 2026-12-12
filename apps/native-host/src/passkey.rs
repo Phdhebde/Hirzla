@@ -16,8 +16,8 @@ use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::host::{
-    client_error, error_json, hex, id16, listed, tag_json, tag_len, target, CoreLink, HostError,
-    VaultCore, VaultTag,
+    client_error, destination_of, error_json, hex, id16, listed, tag_json, tag_len, target,
+    CoreLink, HostError, VaultCore, VaultTag,
 };
 use crate::host::{origin, text};
 use crate::json::{encoded_len, Object, Writer};
@@ -131,6 +131,8 @@ pub fn parse(kind: &str, o: &Object) -> Result<PasskeyRequest, HostError> {
             "algs",
             "exclude",
             "uv",
+            "locker",
+            "folder",
         ],
         _ => return Err(HostError::BadRequest),
     };
@@ -153,18 +155,23 @@ pub fn parse(kind: &str, o: &Object) -> Result<PasskeyRequest, HostError> {
             id: id16(o, "id")?,
             uv: uv(o)?,
         },
-        _ => PasskeyRequest::Create(Box::new(CreateArgs {
-            origin,
-            rp_id,
-            challenge: b64(required(o, "challenge")?, CHALLENGE_LEN)?,
-            user_id: b64(required(o, "userId")?, 1..=MAX_USER_ID)?,
-            user_name: name(o, "userName")?.unwrap_or_default(),
-            display_name: name(o, "displayName")?,
-            algorithms: algorithms(o)?,
-            exclude: id_list(o, "exclude")?,
-            uv: uv(o)?,
-            rp_name: name(o, "rpName")?,
-        })),
+        _ => {
+            let (locker, folder) = destination_of(o)?;
+            PasskeyRequest::Create(Box::new(CreateArgs {
+                origin,
+                rp_id,
+                challenge: b64(required(o, "challenge")?, CHALLENGE_LEN)?,
+                user_id: b64(required(o, "userId")?, 1..=MAX_USER_ID)?,
+                user_name: name(o, "userName")?.unwrap_or_default(),
+                display_name: name(o, "displayName")?,
+                algorithms: algorithms(o)?,
+                exclude: id_list(o, "exclude")?,
+                uv: uv(o)?,
+                rp_name: name(o, "rpName")?,
+                locker,
+                folder,
+            }))
+        }
     })
 }
 

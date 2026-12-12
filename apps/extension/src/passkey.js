@@ -4,10 +4,14 @@
 // are set with textContent only.
 
 import { api } from './lib/actions.js';
+import { sanitizeTargets } from './lib/decide.js';
+import { bindDestination } from './lib/destination.js';
 import { passkeyMessage } from './lib/passkey.js';
 
 const $ = (id) => document.getElementById(id);
 const request = new URLSearchParams(window.location.search).get('r');
+/** The locker and folder chosen for a new key, or null when none is offered. */
+let destination = () => null;
 
 function show(id, on = true) {
   $(id).hidden = !on;
@@ -30,7 +34,8 @@ async function send(message) {
 
 async function choose(choice, index) {
   for (const b of document.querySelectorAll('button')) b.disabled = true;
-  const r = await send({ consent: 'answer', choice, index });
+  const where = choice === 'use' ? destination() : null;
+  const r = await send({ consent: 'answer', choice, index, ...(where ? { where } : {}) });
   if (r?.done) {
     window.close();
     return;
@@ -98,6 +103,9 @@ async function load() {
     $('heading').textContent = 'Nouvelle clé d’accès';
     $('create-name').textContent = d.rpName || d.rpId;
     $('create-user').textContent = d.userName || d.displayName || '';
+    const targets = sanitizeTargets(d.targets);
+    destination = targets.length > 0 ? bindDestination($('create-locker'), $('create-folder'), targets) : () => null;
+    show('create-where', targets.length > 0);
     show('create', !d.error);
     show('use', !d.error);
     if (!d.error) $('use').focus();

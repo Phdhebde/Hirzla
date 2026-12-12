@@ -1,94 +1,137 @@
 ---
 title: Installer Hirzla sous Linux
-description: Installer le gestionnaire de mots de passe Hirzla sous Debian, Ubuntu, Fedora, RHEL, openSUSE (deb, rpm) ou en AppImage - mémoire verrouillée, emplacement du coffre, désinstallation.
+description: "Installer le gestionnaire de mots de passe Hirzla sous Linux x86-64 : paquet deb ou rpm, WebKitGTK 4.1, glibc 2.34, archive de la ligne de commande."
 ---
 
 # Installer Hirzla sous Linux
 
-Pour les distributions x86-64. Commencez par [télécharger et vérifier](index.md) le fichier
-de votre distribution.
+Hirzla s'installe sous Linux **x86-64** par un paquet deb (Debian, Ubuntu) ou rpm (Fedora et
+distributions rpm). Les exécutables demandent la **glibc 2.34** ou plus récente et
+**WebKitGTK 4.1** : en pratique Ubuntu 22.04, Debian 12 et leurs successeurs. Pour un poste
+sans interface graphique, une archive contient la seule ligne de commande.
 
-!!! tip "Préférez le paquet deb ou rpm"
-    Les exécutables sont alors posés par root dans `/usr/bin`, un répertoire que vous ne pouvez
-    pas modifier sans droits d'administrateur. L'AppImage n'offre pas cette protection.
+!!! warning "Limite"
+    Aucune AppImage n'est publiée, et il n'existe pas de paquet pour les processeurs ARM.
+    Les paquets ne sont pas signés en GPG, et ne sont pas distribués par un dépôt de paquets :
+    vérifiez le fichier téléchargé ([Télécharger](index.md#verifier-le-fichier-telecharge)).
 
-## Installer
+## Dépendances
+
+Les paquets déclarent ces dépendances, que le gestionnaire de paquets installe depuis les
+dépôts de la distribution (ou de son miroir interne) :
+
+| Paquet deb | Bibliothèque rpm | Rôle |
+| --- | --- | --- |
+| `libwebkit2gtk-4.1-0` | `libwebkit2gtk-4.1.so.0` | Moteur d'affichage de l'application |
+| `libgtk-3-0` | `libgtk-3.so.0` | Fenêtres |
+| `libayatana-appindicator3-1` | `libayatana-appindicator3.so.1` | Icône dans la zone de notification |
+| `libudev1` | `libudev.so.1` | Clés de sécurité FIDO2 en USB |
+
+Sur RHEL et openSUSE, la disponibilité de WebKitGTK 4.1 et d'`ayatana-appindicator` n'a pas
+été vérifiée.
+
+## Installer le paquet
 
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_<version>_amd64.deb
+    sudo apt install ./Hirzla_2.2.0_amd64.deb
     ```
 
-    WebKitGTK 4.1 et GTK 3 sont tirés du dépôt de la distribution, ou de son miroir interne.
+    Le `./` est nécessaire : il indique à `apt` un fichier local.
 
-    Désinstaller : `sudo apt remove hirzla`.
-
-=== "Fedora, RHEL, openSUSE"
+=== "Fedora et distributions rpm"
 
     ```sh
-    sudo dnf install ./Hirzla-<version>-1.x86_64.rpm      # ou zypper install
+    sudo dnf install ./Hirzla-2.2.0-1.x86_64.rpm
     ```
 
-    Désinstaller : `sudo dnf remove hirzla`.
+    Sous openSUSE : `sudo zypper install ./Hirzla-2.2.0-1.x86_64.rpm`. Le paquet n'est pas
+    signé en GPG : `rpm -K` ne signale que des empreintes, pas de signature.
 
-=== "AppImage"
+Le paquet s'appelle `hirzla`. Il pose :
+
+| Élément | Emplacement |
+| --- | --- |
+| Exécutables `hirzla-desktop`, `hirzla-core`, `hirzla`, `hirzla-native-host` | `/usr/bin/` |
+| Manifeste des exécutables | `/usr/bin/hirzla-clients.manifest` |
+| Raccourci de l'application | `/usr/share/applications/Hirzla.desktop` |
+
+Le paquet n'exécute aucun script à l'installation, ne déclare pas l'hôte natif de l'extension
+et n'installe aucun service.
+
+Lancez **Hirzla** depuis le menu des applications, ou `hirzla-desktop` dans un terminal.
+L'écran **Bienvenue dans Hirzla** s'affiche : cliquez sur **Créer mon coffre** et suivez
+[Premiers pas](../utiliser/index.md).
+
+![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+Le coffre est créé dans `~/.local/share/hirzla/coffre.hirzla` (ou
+`$XDG_DATA_HOME/hirzla/coffre.hirzla` si cette variable est définie).
+
+## Archive de la ligne de commande
+
+Pour un serveur, un poste sans interface graphique ou une distribution sans paquet adapté,
+`hirzla-cli-2.2.0-linux-x86_64.tar.gz` contient :
+
+| Fichier | Rôle |
+| --- | --- |
+| `hirzla` | La ligne de commande |
+| `hirzla-core` | Le noyau |
+| `hirzla-native-host` | L'hôte natif de l'extension |
+| `hirzla-clients.manifest` | Le manifeste signé des exécutables |
+| `native-host-manifests/chromium.json`, `firefox.json` | Modèles de déclaration de l'hôte natif |
+| `LICENSE`, `NOTICE` | Licence et mentions |
+
+1. Décompressez l'archive dans un dossier que vous seul (ou root) pouvez modifier, par
+   exemple :
 
     ```sh
-    chmod +x Hirzla_<version>_amd64.AppImage
-    ./Hirzla_<version>_amd64.AppImage
+    sudo mkdir -p /opt/hirzla
+    sudo tar -xzf hirzla-cli-2.2.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
-    Gardez le fichier dans un répertoire que vous seul pouvez modifier. Désinstaller :
-    supprimez le fichier.
+2. Gardez `hirzla`, `hirzla-core`, `hirzla-native-host` et `hirzla-clients.manifest` **dans
+   le même dossier** : le noyau ne démarre qu'avec son manifeste à côté de lui, et n'accepte
+   que des clients situés à côté de lui.
+3. Créez le coffre : `/opt/hirzla/hirzla init`. Voir [Ligne de commande](../cli/index.md).
 
-    L'AppImage n'est publiée que si ses exécutables sont identiques à ceux du manifeste signé
-    de la version. Si elle manque sur la page de la version, utilisez le paquet deb ou rpm.
+L'archive ne contient pas l'application de poste. La glibc 2.34 reste nécessaire.
 
-La désinstallation ne supprime pas votre coffre.
+## Zone de notification
+
+L'icône Hirzla s'affiche dans la zone de notification si le bureau en a une. GNOME n'en a pas
+sans extension (par exemple « AppIndicator ») : dans ce cas, fermer la fenêtre verrouille le
+coffre et arrête l'application, ce que Hirzla vous signale.
 
 ## Verrouiller la mémoire du noyau
 
 Pour qu'aucun secret ne puisse être écrit dans le fichier d'échange, le noyau verrouille sa
-mémoire quand la limite `memlock` de votre compte le permet. Le plus simple est de le lancer
-par une unité systemd utilisateur :
-
-```ini
-# ~/.config/systemd/user/hirzla-core.service
-[Unit]
-Description=Noyau Hirzla
-
-[Service]
-ExecStart=/usr/bin/hirzla-core
-LimitMEMLOCK=infinity
-LimitCORE=0
-NoNewPrivileges=yes
-PrivateTmp=yes
-
-[Install]
-WantedBy=default.target
-```
-
-`LimitMEMLOCK=infinity` dans une unité utilisateur demande que le gestionnaire utilisateur
-l'autorise (`DefaultLimitMEMLOCK=infinity` dans `/etc/systemd/user.conf`, ou limite du compte
-relevée). Vérifiez ensuite :
+mémoire quand la limite `memlock` de votre compte le permet. Relevez cette limite (par
+exemple `DefaultLimitMEMLOCK=infinity` dans `/etc/systemd/user.conf`, ou une ligne `memlock`
+dans `/etc/security/limits.conf`), rouvrez votre session, puis ouvrez le coffre et vérifiez :
 
 ```sh
 hirzla status
 ```
 
-Attendu : « Mémoire verrouillée : appliqué ».
+Attendu : « Mémoire verrouillée : appliqué ». Sous Windows et macOS, la mémoire du noyau
+n'est pas verrouillée (voir [Modèle de menace et limites](../securite/modele-de-menace.md)).
 
-## Puce TPM et clé FIDO2
+## Clé de sécurité FIDO2
 
-Ni la puce TPM ni une clé FIDO2 ne servent au déverrouillage dans la version 1 : c'est prévu
-pour la version 1.1. Le coffre s'ouvre par le mot de passe maître.
+Une clé de sécurité FIDO2 qui gère l'extension `hmac-secret` peut ouvrir le coffre
+(**Réglages › Sécurité › Déverrouillage**). Selon la distribution, l'accès à une clé USB peut demander une règle
+udev de la distribution ou du fabricant. La puce TPM n'est pas utilisée. Voir
+[Verrouiller et déverrouiller](../utiliser/deverrouillage.md).
 
-## Où est le coffre ?
+## Saisie automatique
 
-`~/.local/share/hirzla/coffre.hirzla`, ou `$XDG_DATA_HOME/hirzla/coffre.hirzla`.
+La saisie automatique dans une autre application fonctionne sous X11. Sous Wayland sans
+serveur X joignable, le bouton **Saisir dans une application…** n'apparaît pas.
 
-## Ensuite
+## Désinstaller
 
-[Premiers pas](../utiliser/index.md){ .md-button .md-button--primary }
-[Extension de navigateur](extension.md){ .md-button }
+`sudo apt remove hirzla` ou `sudo dnf remove hirzla`. Votre coffre n'est pas supprimé : voir
+[Désinstaller Hirzla](desinstaller.md).

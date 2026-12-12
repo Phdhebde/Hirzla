@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cta from '../components/Cta.astro';
+import { docs, repoFile } from '../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+
+const title = 'Gestionnaire de mots de passe post-quantique';
+const description =
+  'Ce que Hirzla protège en post-quantique hybride (ML-KEM-1024, ML-DSA-87) : partage, signatures, rôles, mises à jour. Et ce qui reste classique.';
+const path = '/post-quantique/';
+
+const FIPS203 = 'https://csrc.nist.gov/pubs/fips/203/final';
+const FIPS204 = 'https://csrc.nist.gov/pubs/fips/204/final';
+const RFC9106 = 'https://www.rfc-editor.org/rfc/rfc9106';
+
+const suite = [
+  { fonction: 'Établissement de clé', mecanisme: 'ECDH P-384 + ML-KEM-1024, combinés par HKDF-SHA-512', ref: 'FIPS 203', href: FIPS203 },
+  { fonction: 'Signature', mecanisme: 'ECDSA P-384 + ML-DSA-87, les deux doivent vérifier', ref: 'FIPS 204', href: FIPS204 },
+  { fonction: 'Chiffrement des secrets', mecanisme: 'AES-256-GCM, une clé par version de secret', ref: 'NIST SP 800-38D' },
+  { fonction: 'Mot de passe maître', mecanisme: 'Argon2id, 64 Mio minimum, calibré par poste', ref: 'RFC 9106', href: RFC9106 },
+];
+
+const couvert = [
+  { quoi: 'Partage des casiers', comment: 'La clé d’un casier est chiffrée pour chaque membre et chaque appareil en ECDH P-384 + ML-KEM-1024.' },
+  { quoi: 'Signature de chaque opération', comment: 'Chaque modification synchronisée est signée en ECDSA P-384 + ML-DSA-87.' },
+  { quoi: 'Attribution des rôles', comment: 'Les rôles sont des attributions signées en hybride par un propriétaire du casier.' },
+  { quoi: 'Registre de transparence', comment: 'Les inscriptions et révocations de clés sont signées en hybride.' },
+  { quoi: 'Manifeste des clients', comment: 'Le noyau vérifie la signature hybride de la clé d’éditeur et refuse de démarrer sinon.' },
+  { quoi: 'Paquets de mise à jour', comment: 'Un paquet .hirzla-maj est signé en hybride ; il est refusé si une des deux signatures échoue.' },
+  { quoi: 'Kit de recouvrement', comment: 'Les parts de Shamir sont signées en hybride et vérifiées avant usage.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: 'fr-FR',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+    citation: [FIPS203, FIPS204, RFC9106],
+  },
+];
+---
+<Base title={title} description={description} crumbs={[{ name: 'Post-quantique', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Post-quantique"
+    title="Un gestionnaire de mots de passe post-quantique : ce qui est couvert, ce qui ne l’est pas"
+    lead="Hirzla est un gestionnaire de mots de passe post-quantique hybride : partout où il utilise une clé publique pour protéger vos données, il combine un algorithme classique (P-384) et un algorithme post-quantique normalisé par le NIST (ML-KEM-1024, ML-DSA-87). Il faut casser les deux. Quelques mécanismes restent classiques, et cette page les nomme."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Pourquoi un gestionnaire de mots de passe a besoin du post-quantique</h2>
+      <p>
+        Un ordinateur quantique assez puissant casserait les algorithmes à clé publique d’aujourd’hui, RSA et courbes
+        elliptiques. Il n’existe pas encore, mais un attaquant peut copier dès maintenant des données chiffrées et attendre :
+        c’est l’attaque <a href="/glossaire/#enregistrer-maintenant-dechiffrer-plus-tard">enregistrer maintenant, déchiffrer
+        plus tard</a>. Un mot de passe d’administration ou une clé d’accès peut garder sa valeur des années ; un coffre copié
+        aujourd’hui doit tenir demain. Le guide <a href="/guides/ordinateur-quantique-et-mots-de-passe/">ordinateur quantique
+        et mots de passe</a> explique la menace en détail.
+      </p>
+
+      <h2>Pourquoi hybride ?</h2>
+      <p>
+        Les algorithmes post-quantiques sont récents. Si l’un d’eux révélait une faiblesse, l’algorithme classique protégerait
+        encore vos secrets ; si un ordinateur quantique cassait l’algorithme classique, l’algorithme post-quantique les
+        protégerait. C’est l’approche que recommande l’ANSSI pour la transition. Hirzla n’utilise jamais ML-KEM ou ML-DSA
+        seul, ni une courbe seule, pour protéger une donnée. Il n’implémente aucun de ces algorithmes lui-même : il les prend
+        dans AWS-LC, par <code>aws-lc-rs</code>, et les teste avec les vecteurs officiels du NIST.
+      </p>
+    </div>
+
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Suite cryptographique V1 (<code>SuiteId 0x0001</code>)</caption>
+          <thead>
+            <tr><th scope="col">Fonction</th><th scope="col">Mécanisme</th><th scope="col">Référence</th></tr>
+          </thead>
+          <tbody>
+            {suite.map((s) => (
+              <tr>
+                <th scope="row">{s.fonction}</th>
+                <td>{s.mecanisme}</td>
+                <td>{s.href ? <a href={s.href} rel="noopener">{s.ref}</a> : s.ref}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <p>
+        ML-KEM est normalisé par la publication <a href={FIPS203} rel="noopener">FIPS 203</a> du NIST et ML-DSA par la
+        <a href={FIPS204} rel="noopener">FIPS 204</a>, toutes deux du 13 août 2024. Hirzla retient leurs jeux de paramètres
+        les plus élevés, ML-KEM-1024 et ML-DSA-87, avec la courbe P-384 en face. Chaque objet chiffré ou signé porte son
+        identifiant de suite : une suite peut être remplacée plus tard sans rendre les anciens coffres illisibles. Les
+        définitions courtes sont au glossaire : <a href="/glossaire/#ml-kem">ML-KEM</a>,
+        <a href="/glossaire/#ml-dsa">ML-DSA</a>, <a href="/glossaire/#hybride">hybride</a>.
+      </p>
+
+      <h2>Qu’est-ce qui est protégé en post-quantique ?</h2>
+      <p>
+        Tout ce que Hirzla protège lui-même par une clé publique, pas seulement la connexion au serveur. Le contenu est chiffré
+        de bout en bout avant de quitter le poste : un serveur compromis, ou une copie du trafic, ne livre que des blocs
+        chiffrés sous la suite hybride.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Ce que couvre la suite hybride</caption>
+          <thead>
+            <tr><th scope="col">Élément</th><th scope="col">Protection</th></tr>
+          </thead>
+          <tbody>
+            {couvert.map((c) => (
+              <tr><th scope="row">{c.quoi}</th><td>{c.comment}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <h2>Qu’est-ce qui reste classique, et pourquoi ?</h2>
+      <p>
+        Trois éléments ne sont pas couverts par la suite hybride. Ils sont déclarés dans le
+        <a href={repoFile('docs/modele-de-menace.md')}>modèle de menace</a> comme risques résiduels ou exceptions.
+      </p>
+      <h3>Le canal TLS en ML-KEM-768</h3>
+      <p>
+        La connexion entre un poste et le serveur <code>hirzlad</code> passe en TLS 1.3 avec un échange de clé hybride,
+        <code>X25519MLKEM768</code>, faute de groupe hybride P-384 avec ML-KEM-1024 dans les bibliothèques publiées. Ce canal
+        n’est qu’une première couche : le contenu qu’il transporte est déjà chiffré de bout en bout en ML-KEM-1024 hybride.
+        Il ne protège plus que des métadonnées.
+      </p>
+      <h3>Les mécanismes imposés par des tiers</h3>
+      <p>
+        Les codes <a href="/glossaire/#totp">TOTP</a> reposent sur HMAC (RFC 6238), les <a href="/glossaire/#passkey">clés
+        d’accès</a> sur ECDSA P-256 ou Ed25519, les clés SSH sur Ed25519 ou ECDSA. C’est le site ou le serveur qui choisit
+        l’algorithme : Hirzla ne peut pas le rendre hybride. Ces mécanismes ne protègent aucune donnée Hirzla ; ils servent au
+        protocole du service tiers. Leur stockage, lui, est scellé dans le coffre comme tout autre secret. Décision détaillée
+        dans l’<a href={repoFile('docs/adr/0010-mecanismes-imposes-par-des-tiers.md')}>ADR 0010</a> ; le guide
+        <a href="/guides/totp-et-passkeys/">TOTP et passkeys</a> explique leur usage.
+      </p>
+      <h3>Windows Hello et Touch ID</h3>
+      <p>
+        Ces méthodes de déverrouillage s’appuient sur une cryptographie classique du système (RSA pour Windows Hello, P-256
+        pour la Secure Enclave), sans variante post-quantique disponible. Un adversaire qui aurait lu une clé publique dans
+        votre session ouverte et qui disposerait plus tard d’un ordinateur quantique pourrait ouvrir une copie du coffre prise
+        ce jour-là. Elles sont donc <strong>désactivées par défaut</strong> : vous pouvez les activer dans les réglages, après
+        un avertissement qui explique ce risque. Le mot de passe maître et les clés <a href="/glossaire/#fido2">FIDO2</a>
+        (extension <code>hmac-secret</code>, symétrique) n’ont pas ce risque (<a href={docs('/utiliser/deverrouillage/')}>déverrouillage</a>).
+      </p>
+
+      <h2>Et le chiffrement symétrique ?</h2>
+      <p>
+        Les secrets eux-mêmes sont chiffrés en AES-256-GCM, et le mot de passe maître est dérivé par
+        <a href="/glossaire/#argon2id">Argon2id</a>. Les algorithmes symétriques ne sont pas menacés comme les algorithmes à
+        clé publique : la protection d’un coffre copié repose alors sur la robustesse du mot de passe maître. Le guide
+        <a href="/guides/creer-un-mot-de-passe-maitre/">créer un mot de passe maître</a> aide à le choisir.
+      </p>
+
+      <h2>Ce que Hirzla ne prétend pas</h2>
+      <ul>
+        <li>Aucun audit externe indépendant n’a encore porté sur cette implémentation. L’évaluation CSPN est visée, pas obtenue.</li>
+        <li>Conçu selon les recommandations de l’ANSSI. Ni certifié ni qualifié à ce jour.</li>
+        <li>Le post-quantique ne protège pas d’un poste compromis pendant que le coffre est ouvert : un logiciel malveillant lit ce que vous lisez.</li>
+      </ul>
+      <p>
+        Pour la vue complète de la sécurité (noyau isolé, serveur aveugle, chaîne de livraison), lisez la page
+        <a href="/securite/">sécurité</a>. Pour la suite détaillée, le
+        <a href={repoFile('docs/crypto.md')}>dossier cryptographique</a> du dépôt et la page de documentation
+        <a href={docs('/decouvrir/post-quantique/')}>chiffrement post-quantique</a>. Pour la place des autres gestionnaires
+        sur ce point, voir le <a href="/comparatif/">comparatif</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Protégez vos secrets pour la durée"
+    text="Hybride classique et post-quantique, gratuit, sans compte. Windows, macOS et Linux."
+    primary={{ href: '/telecharger/', label: 'Télécharger Hirzla' }}
+    secondary={{ href: '/securite/', label: 'Toute la sécurité' }}
+  />
+</Base>

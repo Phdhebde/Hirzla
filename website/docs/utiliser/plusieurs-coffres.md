@@ -1,80 +1,91 @@
 ---
-title: Plusieurs coffres sur un appareil
-description: Tenir plusieurs coffres Hirzla côte à côte sur un même poste - le vôtre et celui de chaque organisation ou client, chacun avec son mot de passe, son serveur et son propre processus noyau.
+title: Plusieurs coffres sur un poste
+description: "Tenir jusqu'à 16 coffres-forts de mots de passe Hirzla sur un poste : un onglet par coffre dans l'application, création et gestion en ligne de commande."
 ---
 
-# Plusieurs coffres sur un appareil
+# Plusieurs coffres sur un poste
 
-À partir de la version 2.0, un appareil tient jusqu'à **16 coffres** côte à côte : votre
-coffre personnel, celui de votre organisation, celui de chaque client si vous êtes
-prestataire. Si un seul coffre vous suffit, rien ne change et vous n'avez rien à faire.
+Un poste peut tenir jusqu'à **16 coffres** Hirzla, chacun avec son fichier, son mot de passe
+maître, ses méthodes de déverrouillage et son propre noyau. Un coffre fonctionne seul (mode
+Self) ou relié à **un** serveur : plusieurs coffres permettent donc de séparer un coffre
+personnel d'un coffre par organisation ou par client. Disponible depuis la version 2.1.0
+(ADR 0085 ; annoncé dans les notes de la 2.0.0, qui n'a pas été publiée).
 
-## Ce que cela garantit
+L'application affiche et ouvre les coffres inscrits. Les inscrire, les renommer ou les retirer
+de la liste se fait en ligne de commande.
 
-- **Chaque coffre est indépendant.** Il a son mot de passe maître, ses méthodes de
-  déverrouillage, son serveur (ou aucun) et ses règles. Il se verrouille et s'ouvre seul :
-  aucun coffre n'en ouvre un autre.
-- **Un processus noyau par coffre.** Les clés d'un coffre ne partagent jamais la mémoire
-  d'un autre.
-- **Des identités sans lien.** Les coffres de deux serveurs utilisent des clés différentes :
-  deux serveurs ne peuvent pas reconnaître en vous la même personne.
+## Ce que fait l'application
 
-!!! warning "Le nom d'un coffre se lit sans le déverrouiller"
-    Chaque coffre porte un **alias**, que vous choisissez. Il est rangé en clair sur
-    l'appareil, pour nommer un coffre verrouillé. Un alias « Client X » révèle donc cette
-    relation à qui lit votre disque : choisissez-le en conséquence.
+Dès que deux coffres sont inscrits, une barre d'onglets **Coffres** apparaît en haut de la
+fenêtre, un onglet par coffre, nommé par son alias. Une forme indique l'état de chaque coffre :
+ouvert, verrouillé, à créer, indisponible.
 
-## Ajouter un coffre
+![Barre d'onglets de trois coffres au-dessus de l'application](../assets/captures/plusieurs-coffres-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Barre d'onglets de trois coffres au-dessus de l'application](../assets/captures/plusieurs-coffres-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Les coffres se gèrent avec la [ligne de commande](ligne-de-commande.md). Le mot de passe
-maître du nouveau coffre est demandé au terminal.
+| Action | Dans l'application |
+| --- | --- |
+| Passer d'un coffre à l'autre | Cliquez sur son onglet. Changer d'onglet n'ouvre ni ne verrouille rien : l'affichage est effacé, puis l'état du coffre choisi s'affiche. |
+| Ouvrir ou verrouiller un coffre | Sur son onglet, comme un coffre seul : chaque coffre a son mot de passe et son délai de verrouillage. |
+| Créer le fichier d'un coffre inscrit « à créer » | Son onglet affiche le parcours de création. |
+| Chercher dans tous les coffres ouverts | ++ctrl+k++ : la palette groupe les résultats des autres coffres ouverts sous « Coffre « alias » ». Choisir un résultat bascule sur l'onglet de ce coffre. |
+| Tout verrouiller | Menu de la zone de notification › **Tout verrouiller**. Le menu liste aussi chaque coffre et son état. |
+| Supprimer le coffre affiché | **Réglages › Données › Supprimer ce coffre…** (depuis 2.2.0). Voir [Supprimer un coffre](supprimer-un-coffre.md). |
 
-```sh
-hirzla coffres                          # les coffres de cet appareil et leur état
-hirzla coffres creer Perso              # crée un coffre local (mode Self)
-hirzla coffres rejoindre ClientX LIEN   # crée un coffre et un nouveau compte sur un serveur
-hirzla coffres enroler ClientX LIEN     # ajoute cet appareil à un compte que vous avez déjà
-```
+![Palette Ctrl+K : résultats du coffre affiché et d'un autre coffre ouvert](../assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Palette Ctrl+K : résultats du coffre affiché et d'un autre coffre ouvert](../assets/captures/recherche-commune-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-`LIEN` est le lien d'invitation remis par l'administrateur du serveur
-([rejoindre un serveur](rejoindre-un-serveur.md)). Utilisez `rejoindre` pour un premier
-appareil sur ce serveur, `enroler` pour un appareil de plus.
+L'extension de navigateur interroge chaque coffre ouvert et marque chaque identifiant
+« Coffre : alias ». Un coffre verrouillé n'est jamais interrogé. Voir
+[Remplir et enregistrer dans le navigateur](navigateur.md).
 
-Un coffre qui vient d'être créé est **verrouillé** : ouvrez-le avec son mot de passe.
+## Ce qui passe par la ligne de commande
 
-Votre coffre d'origine est inscrit de lui-même sous l'alias `principal`.
+Inscrire un coffre de plus, le renommer, changer le coffre par défaut ou le retirer de la liste
+ne se fait pas dans l'application 2.2.0 :
 
-## Choisir le coffre
+| Commande | Effet |
+| --- | --- |
+| `hirzla coffres` | Liste les coffres inscrits, leur état, leur mode (Self ou Serveur) et leur chemin. |
+| `hirzla coffres creer ALIAS [FICHIER]` | Crée un nouveau coffre et l'inscrit. Sans fichier, il est placé à côté du coffre par défaut. Il reste verrouillé. |
+| `hirzla coffres ajouter ALIAS FICHIER` | Inscrit un fichier de coffre existant (copié d'un autre poste, restauré d'une sauvegarde). |
+| `hirzla coffres rejoindre ALIAS LIEN` | Crée un coffre directement relié au serveur du lien d'invitation, pour un nouveau compte. |
+| `hirzla coffres enroler ALIAS LIEN` | Crée un coffre comme nouvel appareil de votre compte sur un serveur. Voir [Vos appareils](../equipe/appareils.md). |
+| `hirzla coffres renommer ALIAS NOUVEL_ALIAS` | Change l'alias. |
+| `hirzla coffres defaut ALIAS` | Choisit le coffre des commandes lancées sans `--coffre`. |
+| `hirzla coffres retirer ALIAS` | Arrête son noyau et le retire de la liste. Le fichier est gardé. |
+| `hirzla coffres supprimer ALIAS` | Efface le coffre de ce poste (depuis 2.2.0). |
 
-- **Application** : dès que deux coffres sont inscrits, un onglet par coffre apparaît en
-  haut de la fenêtre et choisit le coffre affiché. La palette (++ctrl+k++) cherche aussi
-  dans les autres coffres ouverts et indique le coffre de chaque résultat. L'icône de la zone de
-  notification montre l'état de chaque coffre et propose **Tout verrouiller**.
-- **Extension de navigateur** : sur une page de connexion, chaque coffre **ouvert** propose
-  ses identifiants, marqués du nom de leur coffre. À l'enregistrement d'un nouvel
-  identifiant, vous choisissez le coffre. Un coffre verrouillé n'est jamais ouvert à votre
-  place.
-- **Ligne de commande** : `--coffre ALIAS` choisit le coffre d'une commande ; sans cette
-  option, c'est le coffre par défaut.
-
-```sh
-hirzla --coffre ClientX unlock
-hirzla --coffre ClientX ls
-hirzla coffres defaut Perso             # change le coffre par défaut
-```
-
-## Renommer ou retirer un coffre
+Les options `--defaut` de `creer`, `ajouter`, `rejoindre` et `enroler` en font le coffre par
+défaut. Toute autre commande vise un coffre avec `--coffre ALIAS` ou la variable
+`HIRZLA_COFFRE` :
 
 ```sh
-hirzla coffres renommer ClientX "Client X (2027)"
-hirzla coffres retirer ClientX
+hirzla coffres creer client-mairie
+hirzla --coffre client-mairie unlock
+hirzla --coffre client-mairie ls
 ```
 
-`retirer` arrête le noyau du coffre et l'enlève de la liste. **Le fichier du coffre n'est
-pas effacé** : à la fin d'une mission, supprimez-le vous-même si vous ne devez plus le
-garder. `hirzla coffres` indique l'emplacement de chaque fichier.
+L'application voit le nouveau coffre dès qu'il est inscrit. Voir
+[Coffres, déverrouillage, recouvrement](../cli/coffre.md) pour le détail des commandes.
 
-## Ce qui n'existe pas encore
+## Où sont les coffres
 
-- Créer, renommer ou retirer un coffre depuis l'application : ligne de commande seulement.
-- Copier un secret d'un coffre à l'autre.
+L'alias de chaque coffre est lisible sans le déverrouiller : choisissez un nom qui ne révèle
+rien de sensible.
+
+| Système | Liste des coffres | Coffre par défaut |
+| --- | --- | --- |
+| Windows | `%APPDATA%\Hirzla\coffres` | `%APPDATA%\Hirzla\coffre.hirzla` |
+| macOS | `~/Library/Application Support/Hirzla/coffres` | `~/Library/Application Support/Hirzla/coffre.hirzla` |
+| Linux | `~/.config/hirzla/coffres` | `~/.local/share/hirzla/coffre.hirzla` |
+
+## Limites
+
+!!! warning "Limite"
+    - Aucune copie ni aucun déplacement de secret d'un coffre à l'autre. Passez par un
+      [export de casier](exporter-un-casier.md), qui crée un nouveau casier dans le coffre
+      d'arrivée.
+    - Un coffre est relié à un seul serveur. Pour deux organisations, tenez deux coffres.
+    - Inscrire, renommer, choisir le coffre par défaut et retirer de la liste : en ligne de
+      commande seulement.

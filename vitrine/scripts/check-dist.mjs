@@ -1,0 +1,149 @@
+// Checks the built site (dist/) against the security, privacy and SEO rules of the site.
+// Fails (exit 1) on any violation. `--production` also fails while a «À REMPLIR» legal field
+// is left (used by the deployment job).
+//
+//  - no inline script (JSON-LD data blocks excepted), no inline style, no event handler attribute;
+//  - no third-party resource: everything a page loads comes from the site itself;
+//  - scripts: no cookie, no storage but the theme key, no network call but api.github.com;
+//  - download links only under https://github.com/Phdhebde/Hirzla/releases/download/;
+//  - one h1, a unique <title> ≤ 60 characters and a unique description ≤ 155 per page;
+//  - no "http://" link.
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const production = process.argv.includes('--production');
+const errors = [];
+const warnings = [];
+const err = (f, m) => errors.push(`${f}: ${m}`);
+
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(p)));
+    else out.push(p);
+  }
+  return out;
+}
+const files = await walk(dist);
+const rel = (f) => path.relative(dist, f).split(path.sep).join('/');
+const html = files.filter((f) => f.endsWith('.html'));
+const js = files.filter((f) => /\.(m?js)$/.test(f));
+const css = files.filter((f) => f.endsWith('.css'));
+
+const DOWNLOAD_PREFIX = 'https://github.com/Phdhebde/Hirzla/releases/download/';
+const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const titles = new Map();
+const descs = new Map();
+const linkDomains = new Map();
+let todo = 0;
+
+for (const f of html) {
+  const s = await readFile(f, 'utf8');
+  const r = rel(f);
+
+  // Inline scripts and styles.
+  for (const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    const attrs = m[1];
+    if (/type="application\/ld\+json"/.test(attrs)) {
+      try { JSON.parse(m[2]); } catch { err(r, 'invalid JSON-LD'); }
+      continue;
+    }
+    if (!/\bsrc="/.test(attrs)) err(r, 'inline <script>');
+    else if (m[2].trim()) err(r, '<script src> with inline content');
+    const src = /\bsrc="([^"]+)"/.exec(attrs)?.[1] ?? '';
+    if (/^(https?:)?\/\//.test(src)) err(r, `third-party script ${src}`);
+  }
+  if (/<style[\s>]/.test(s)) err(r, 'inline <style>');
+  if (/\sstyle="/.test(s)) err(r, 'style="" attribute');
+  if (/\son[a-z]+="/i.test(s.replace(/<script[\s\S]*?<\/script>/g, ''))) err(r, 'event handler attribute');
+  if (/javascript:/i.test(s)) err(r, 'javascript: URL');
+  if (/<iframe|<object|<embed/i.test(s)) err(r, 'embedded third-party frame or object');
+
+  // Loaded resources must be local.
+  for (const m of s.matchAll(/<(link|img|source|video|audio|track|image|use)\b[^>]*>/g)) {
+    const tag = m[0];
+    if (/^<link/.test(tag) && /rel="(canonical|alternate)"/.test(tag)) continue;
+    for (const a of tag.matchAll(/\b(?:src|href|srcset|poster|xlink:href)="([^"]+)"/g)) {
+      const v = a[1];
+      if (/(^|,\s*)(https?:)?\/\//.test(v)) err(r, `third-party resource in ${tag.slice(0, 60)}…`);
+      if (/^data:/.test(v)) err(r, `data: URI in ${tag.slice(0, 40)}`);
+    }
+  }
+  if (/<meta[^>]+http-equiv="refresh"/i.test(s)) err(r, 'meta refresh');
+
+  // Links.
+  for (const m of s.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+    const href = decode(m[1]);
+    if (href.startsWith('http://')) err(r, `insecure link ${href}`);
+    if (href.includes('/releases/download/') && !href.startsWith(DOWNLOAD_PREFIX)) err(r, `download link outside the releases: ${href}`);
+    if (/^https:\/\//.test(href)) {
+      const host = new URL(href).host;
+      linkDomains.set(host, (linkDomains.get(host) ?? 0) + 1);
+    }
+  }
+
+  // SEO basics (404/500 excepted from uniqueness).
+  const h1 = (s.match(/<h1[\s>]/g) ?? []).length;
+  if (h1 !== 1) err(r, `${h1} h1 elements`);
+  if (!/<html lang="(fr|en)"/.test(s)) err(r, 'missing lang');
+  const title = decode(/<title>([\s\S]*?)<\/title>/.exec(s)?.[1] ?? '');
+  const desc = decode(/<meta name="description" content="([^"]*)"/.exec(s)?.[1] ?? '');
+  if (!title) err(r, 'missing <title>');
+  if (title.length > 60) err(r, `title ${title.length} > 60: ${title}`);
+  if (!desc) err(r, 'missing description');
+  if (desc.length > 155) err(r, `description ${desc.length} > 155`);
+  if (!/^(404|500)\.html$/.test(r)) {
+    if (titles.has(title)) err(r, `duplicate title with ${titles.get(title)}`);
+    if (descs.has(desc)) err(r, `duplicate description with ${descs.get(desc)}`);
+    titles.set(title, r);
+    descs.set(desc, r);
+  }
+  if (!/<link rel="canonical" href="https:\/\/hirzla\.fr\//.test(s)) err(r, 'missing canonical');
+
+  const n = (s.match(/À REMPLIR/g) ?? []).length;
+  if (n) { todo += n; warnings.push(`${r}: ${n} «À REMPLIR»`); }
+}
+
+// Stylesheets: no remote import, font or image.
+for (const f of css) {
+  const s = await readFile(f, 'utf8');
+  if (/@import\s+(url\()?["']?(https?:)?\/\//.test(s)) err(rel(f), 'remote @import');
+  if (/url\(\s*["']?(https?:)?\/\//.test(s)) err(rel(f), 'remote url()');
+}
+
+// Scripts: storage, cookies, network.
+const ALLOWED_URLS = [
+  /^https:\/\/api\.github\.com\/repos\/Phdhebde\/Hirzla\/releases\/latest$/,
+  /^https:\/\/github\.com\/Phdhebde\/Hirzla\/releases\/$/,
+  /^http:\/\/www\.w3\.org\//, // XML namespaces used by three.js (no request)
+];
+for (const f of js) {
+  const s = await readFile(f, 'utf8');
+  const r = rel(f);
+  if (/document\.cookie|cookieStore/.test(s)) err(r, 'cookie access');
+  if (/sessionStorage|indexedDB|openDatabase|caches\.open|serviceWorker\.register/.test(s)) err(r, 'storage other than the theme');
+  for (const m of s.matchAll(/localStorage\.(setItem|getItem|removeItem)\(\s*["'`]?([\w$-]*)/g)) {
+    // The key is a literal "hirzla-theme" or a constant holding it.
+    if (m[2] !== 'hirzla-theme' && !new RegExp(`\\b${m[2]}\\s*=\\s*["'\`]hirzla-theme["'\`]`).test(s)) err(r, `localStorage key ${m[2]}`);
+  }
+  if (/\b(eval|new Function)\s*\(/.test(s)) err(r, 'eval / new Function');
+  if (/navigator\.sendBeacon|new WebSocket|new EventSource|importScripts/.test(s)) err(r, 'network API other than fetch');
+  for (const m of s.matchAll(/["'`](https?:\/\/[^"'`\s]+)["'`]/g)) {
+    if (!ALLOWED_URLS.some((re) => re.test(m[1]))) err(r, `URL in script: ${m[1]}`);
+  }
+}
+
+// Report.
+console.log(`[check-dist] ${html.length} pages, ${js.length} scripts, ${css.length} stylesheets`);
+console.log(`[check-dist] external link domains: ${[...linkDomains.keys()].sort().join(', ')}`);
+for (const w of warnings) console.warn(`::warning::${w}`);
+if (production && todo) errors.push(`${todo} «À REMPLIR» field(s) left: complete src/data/legal.ts before going live`);
+if (errors.length) {
+  for (const e of errors) console.error(`::error::${e}`);
+  console.error(`[check-dist] ${errors.length} problem(s)`);
+  process.exit(1);
+}
+console.log('[check-dist] OK');

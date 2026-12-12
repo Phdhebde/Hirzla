@@ -39,6 +39,7 @@ fn control_bodies() -> Vec<ControlBody> {
         issuer: w.members[0].id(),
         approver_member: w.members[1].id(),
         approver_device: w.devices[1].device_id(),
+        rules_hash: None,
     };
     let a = approve(&w.devices[1], &req).unwrap();
     w.replicas[0].policy(3, rid, vec![a]).unwrap();

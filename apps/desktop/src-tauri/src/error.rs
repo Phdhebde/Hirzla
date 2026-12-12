@@ -160,6 +160,7 @@ impl DesktopError {
                 code,
                 retry_after_s,
                 versions: Vec::new(),
+                detail: retry_after_s,
             }),
             other => DesktopError::Method(other),
         }
@@ -173,11 +174,11 @@ impl DesktopError {
                 code,
                 retry_after_s,
                 versions: Vec::new(),
+                detail: retry_after_s,
             }),
             SelfCode::ImportUnsupported => DesktopError::Import(
-                "Base KeePass non prise en charge : seules les bases KDBX 4 (Argon2d ou \
-                 Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont \
-                 importées.",
+                "Base KeePass non prise en charge : seules les bases KDBX 3.1 et KDBX 4, \
+                 protégées par un mot de passe, un fichier clé ou les deux, sont importées.",
             ),
             SelfCode::ImportKeyRejected => DesktopError::Import(
                 "Mot de passe ou fichier clé de la base KeePass incorrect, ou base altérée.",
@@ -385,6 +386,13 @@ pub fn refusal_message(e: &ErrorReply) -> String {
         ErrorCode::Busy => "Le noyau est occupé. Réessayez.".into(),
         ErrorCode::Corrupt => "Le coffre est corrompu ou a été modifié.".into(),
         ErrorCode::Internal => "Erreur interne du noyau.".into(),
+        ErrorCode::PolicyEnforced => "Refusé par la politique de l'organisation.".into(),
+        ErrorCode::AccountExpired => "Votre compte a atteint son échéance : le coffre reste \
+             fermé. Demandez une prolongation à un propriétaire de l'organisation."
+            .into(),
+        ErrorCode::PolicyUnreadable => "La politique de l'organisation n'est pas lisible par \
+             cette version de Hirzla : le coffre reste fermé. Mettez Hirzla à jour."
+            .into(),
     }
 }
 

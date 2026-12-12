@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { ADVISORY_URL, CONTACT_EMAIL, repoFile } from '../../config';
+---
+<Base title="Signaler une vulnérabilité" description="Signaler une vulnérabilité de Hirzla en privé, par l’avis de sécurité GitHub : périmètre, informations à fournir, délai d’accusé de réception."
+  crumbs={[{ name: 'Sécurité', href: '/securite/' }, { name: 'Signaler une vulnérabilité', href: '/securite/signaler/' }]}>
+  <PageHeader title="Signaler une vulnérabilité"
+    lead="Signalez une vulnérabilité en privé, par le signalement de sécurité de GitHub. N’ouvrez pas de ticket public : il exposerait les utilisateurs avant qu’un correctif existe.">
+    <p class="boutons"><a class="bouton bouton-principal" href={ADVISORY_URL}>Signaler une vulnérabilité sur GitHub</a></p>
+  </PageHeader>
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <h2>Comment faire</h2>
+      <ol>
+        <li>Ouvrez le <a href={ADVISORY_URL}>formulaire de signalement privé</a> du dépôt (onglet <em>Security</em> › <em>Report a vulnerability</em>). Un compte GitHub est nécessaire.</li>
+        <li>Indiquez la version, le système, les étapes de reproduction et l’impact estimé.</li>
+        <li>Nous accusons réception sous 3 jours ouvrés.</li>
+      </ol>
+      <p>Sans compte GitHub, écrivez à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> en indiquant seulement que vous avez une vulnérabilité à signaler ; un canal privé vous sera proposé. N’envoyez pas le détail en clair par courriel.</p>
+
+      <h2>Périmètre</h2>
+      <p>Tout ce qui permet de lire un secret sans y être autorisé, d’usurper un rôle, de falsifier le journal d’audit, de faire accepter une clé publique non légitime, ou de faire sortir une clé du noyau.</p>
+      <p>Seule la dernière version publiée reçoit des correctifs de sécurité : vérifiez le problème sur la <a href="/telecharger/">dernière version</a> avant de le signaler.</p>
+
+      <h2>Clés de l’éditeur</h2>
+      <p>Les clés qui servent à vérifier les livraisons (clé d’éditeur hybride, provenance de compilation) sont publiées dans <a href={repoFile('SECURITY.md')}>SECURITY.md</a>.</p>
+
+      <h2>Fichier security.txt</h2>
+      <p>Ces informations sont aussi publiées au format standard RFC 9116 : <a href="/.well-known/security.txt"><code>/.well-known/security.txt</code></a>.</p>
+    </div>
+  </div>
+</Base>

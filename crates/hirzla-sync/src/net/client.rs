@@ -397,6 +397,21 @@ impl Client {
         }
     }
 
+    /// `GetPolicyLocker` (71, ADR 0086 § 2.1): the policy locker the server designates, if
+    /// any. A server older than ADR 0086 answers `Error` 1 (malformed): no policy locker, the
+    /// session goes on. Nothing in the answer is trusted: the caller pins it at first contact
+    /// and refuses any other designation afterwards.
+    ///
+    /// # Errors
+    /// [`NetError::Refused`] on another error code, I/O errors.
+    pub fn policy_locker(&mut self) -> Result<Option<proto::PolicyLockerRef>, NetError> {
+        match self.request(kind::GET_POLICY_LOCKER, proto::get_policy_locker_value()) {
+            Ok(m) => proto::read_policy_locker_info(&m.body),
+            Err(NetError::Refused(1)) => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
     /// `GetMemberKeys` (§ 11.5).
     ///
     /// # Errors

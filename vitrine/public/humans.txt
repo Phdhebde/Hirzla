@@ -1,0 +1,10 @@
+/* TEAM */
+Éditeur : Max (https://github.com/Phdhebde)
+Contact : contact@hirzla.fr
+
+/* SITE */
+Langue : français
+Technique : Astro (sortie statique), three.js, TypeScript
+Typographies : Space Grotesk, Inter, JetBrains Mono (SIL Open Font License)
+Hébergement : OVHcloud
+Code source : https://github.com/Phdhebde/Hirzla/tree/main/vitrine

@@ -20,24 +20,26 @@
   {% set titre = page.meta.title_seo if page.meta and page.meta.title_seo else (page.meta.title if page.meta and page.meta.title else page.title) %}
   {% set racine = config.site_url %}
   {% set accueil = page.canonical_url == racine %}
-  {% set image = racine ~ "assets/hirzla-partage.png" %}
+  {% set en = config.theme.language == "en" %}
+  {% set langue = "en-GB" if en else "fr-FR" %}
+  {% set image = "https://docs.hirzla.fr/assets/hirzla-partage.png" %}
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#1B2023">
   <meta property="og:type" content="{{ 'website' if accueil else 'article' }}">
   <meta property="og:site_name" content="Hirzla">
-  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale" content="{{ 'en_GB' if en else 'fr_FR' }}">
   <meta property="og:title" content="{{ titre | striptags }}">
   <meta property="og:description" content="{{ description }}">
   <meta property="og:url" content="{{ page.canonical_url }}">
   <meta property="og:image" content="{{ image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Hirzla, coffre-fort de mots de passe post-quantique, libre et gratuit">
+  <meta property="og:image:alt" content="{{ 'Hirzla, free post-quantum password manager' if en else 'Hirzla, coffre-fort de mots de passe post-quantique, libre et gratuit' }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ titre | striptags }}">
   <meta name="twitter:description" content="{{ description }}">
   <meta name="twitter:image" content="{{ image }}">
-  <link rel="alternate" type="text/plain" href="{{ racine }}llms.txt" title="Résumé du site pour les assistants (llms.txt)">
+  <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/llms.txt" title="llms.txt">
   {% if accueil %}
   <script type="application/ld+json">
   {
@@ -49,20 +51,22 @@
         "url": "{{ racine }}",
         "name": "Hirzla",
         "description": {{ config.site_description | tojson }},
-        "inLanguage": "fr-FR"
+        "inLanguage": "{{ langue }}"
       },
       {
         "@type": "SoftwareApplication",
         "@id": "{{ racine }}#logiciel",
         "name": "Hirzla",
         "description": {{ config.site_description | tojson }},
-        "url": "{{ racine }}",
+        "url": "https://docs.hirzla.fr/",
         "image": "{{ image }}",
         "applicationCategory": "SecurityApplication",
-        "applicationSubCategory": "Gestionnaire de mots de passe",
-        "operatingSystem": "Windows 10, Windows 11, macOS, Linux",
-        "softwareVersion": "1.0.0",
-        "inLanguage": "fr-FR",
+        "applicationSubCategory": "{{ 'Password manager' if en else 'Gestionnaire de mots de passe' }}",
+        "operatingSystem": "Windows 10, Windows 11 (x64), macOS 11+ (Apple Silicon), Linux (x86-64)",
+        "softwareVersion": "{{ config.extra.version }}",
+        "datePublished": "{{ config.extra.date_version }}",
+        "sameAs": ["{{ config.extra.vitrine }}", "https://github.com/Phdhebde/Hirzla"],
+        "inLanguage": "{{ langue }}",
         "isAccessibleForFree": true,
         "license": "https://www.gnu.org/licenses/agpl-3.0.html",
         "codeRepository": "https://github.com/Phdhebde/Hirzla",
@@ -70,17 +74,31 @@
         "releaseNotes": "https://github.com/Phdhebde/Hirzla/releases",
         "softwareHelp": "{{ racine }}installer/",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-        "featureList": [
-          "Chiffrement de bout en bout sur le poste",
-          "Chiffrement post-quantique hybride : ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87",
+        "featureList": {% if en %}[
+          "End-to-end encryption on the device, in an isolated core process",
+          "Hybrid post-quantum cryptography: ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87",
+          "Self mode: local vault, no server, no account",
+          "Server mode: self-hosted blind server, shared lockers, roles, quorum approvals, audit log",
+          "Works on air-gapped networks, no telemetry",
+          "TOTP codes, passkeys, SSH and RDP connections",
+          "Unlock with Windows Hello, Touch ID or a FIDO2 key",
+          "Password and passphrase generator",
+          "KeePass (KDBX) and CSV import, encrypted locker export",
+          "Firefox and Chromium extension, command line",
+          "Up to 16 vaults per device"
+        ]{% else %}[
+          "Chiffrement de bout en bout sur le poste, dans un noyau isolé",
+          "Cryptographie post-quantique hybride : ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87",
           "Mode Self : coffre local, sans serveur ni compte",
-          "Mode Serveur : casiers partagés, rôles, synchronisation, journal d'audit",
-          "Serveur aveugle auto-hébergé",
+          "Mode Serveur : serveur aveugle auto-hébergé, casiers partagés, rôles, accords à quorum, journal d'audit",
           "Fonctionne en réseau isolé, sans télémétrie",
-          "Import KeePass (KDBX) et CSV",
-          "Extension Firefox et Chromium",
-          "Ligne de commande"
-        ]
+          "Codes TOTP, clés d'accès (passkeys), connexions SSH et RDP",
+          "Déverrouillage par Windows Hello, Touch ID ou clé FIDO2",
+          "Générateur de mots de passe et de phrases de passe",
+          "Import KeePass (KDBX) et CSV, export chiffré d'un casier",
+          "Extension Firefox et Chromium, ligne de commande",
+          "Jusqu'à 16 coffres par appareil"
+        ]{% endif %}
       }
     ]
   }
@@ -93,7 +111,7 @@
     "headline": {{ titre | striptags | tojson }},
     "description": {{ description | tojson }},
     "url": "{{ page.canonical_url }}",
-    "inLanguage": "fr-FR",
+    "inLanguage": "{{ langue }}",
     "image": "{{ image }}",
     "isPartOf": { "@id": "{{ racine }}#site" },
     "about": { "@id": "{{ racine }}#logiciel" }

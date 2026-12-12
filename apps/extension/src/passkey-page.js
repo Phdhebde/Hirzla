@@ -9,6 +9,10 @@
   const creds = globalThis.navigator?.credentials;
   if (!creds || typeof creds.create !== 'function' || typeof creds.get !== 'function') return;
   if (typeof PublicKeyCredential !== 'function') return;
+  // Injected again into an open tab when the mode is turned on: wrap only once.
+  const MARK = Symbol.for('hirzla-passkey');
+  if (creds[MARK]) return;
+  Object.defineProperty(creds, MARK, { value: true });
 
   const CHANNEL = 'hirzla-passkey';
   const browserCreate = creds.create.bind(creds);

@@ -63,6 +63,7 @@ Dans ces cas : propose un ADR (copie `docs/adr/0000-modele.md`), n'implémente p
 | `sdk/go` | Client pour l'agent gateway Hornn. |
 | `docs/` | Spécifications, ADR, cible de sécurité. |
 | `website/` | Site public (Zensical, GitHub Pages) : présentation, installation, utilisation. Pas de spécification. |
+| `vitrine/` | Site vitrine hirzla.fr (Astro statique, OVHcloud) : présentation, sécurité, téléchargement, guides. Renvoie à `website/` pour les procédures. |
 | `brand/` | Logo, couleurs, typographies. |
 
 Sens des dépendances : `crypto` ← `vault` ← `access` ← `sync` ← `core` ← `apps/*` ; `crypto` ← `audit` ← `apps/server`

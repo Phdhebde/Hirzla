@@ -13,19 +13,24 @@ use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
 use zeroize::Zeroizing;
 
+use crate::folders::proto::{folder_from, folder_value, WireFolder, MAX_ITEMS as FOLDER_ITEMS};
+
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 17;
+pub const PROTOCOL_VERSION: u64 = 19;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
-/// belong to families of operations with their own code ranges.
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17];
+/// belong to families of operations with their own code ranges. Version 18 carries the
+/// organisation policy (operations 200 to 205, `crate::org`).
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).
 pub const VAULT_INFO_VERSION: u64 = 16;
 /// First version that knows `VaultErase` (ADR 0091).
 pub const ERASE_VERSION: u64 = 17;
+/// First version that knows `SaveTargets` and `CreateIn` (HIR-44, § 28).
+pub const TARGETS_VERSION: u64 = 19;
 /// Longest server address in a `VaultInfo` reply, in bytes (`docs/format.md` § 5.5).
 pub const MAX_SERVER_ADDRESS: usize = 2048;
 /// Largest frame accepted, in bytes (length prefix excluded).
@@ -45,6 +50,8 @@ pub const MAX_ITEMS: usize = 64;
 /// Shortest and longest password of the `Generate` operation (`GenerateWith` has its own
 /// bounds, in [`crate::generator`]).
 pub const GENERATE_LENGTH: std::ops::RangeInclusive<u64> = 8..=128;
+/// Most lockers in a `SaveTargets` reply.
+const MAX_TARGETS: usize = 4096;
 /// Longest core version string.
 const MAX_VERSION_TEXT: usize = 64;
 /// Most entries in a listing reply.
@@ -87,10 +94,19 @@ pub enum ErrorCode {
     Corrupt = 16,
     /// Internal failure.
     Internal = 17,
+    /// Refused by the organisation policy (version 18, ADR 0086): the key of `Rules` in the
+    /// details.
+    PolicyEnforced = 200,
+    /// The account's deadline has passed (version 18): the vault stays locked; the deadline
+    /// in the details.
+    AccountExpired = 201,
+    /// The organisation policy cannot be read by this version (version 18): the vault stays
+    /// locked.
+    PolicyUnreadable = 202,
 }
 
 impl ErrorCode {
-    const ALL: [ErrorCode; 17] = [
+    const ALL: [ErrorCode; 20] = [
         ErrorCode::Malformed,
         ErrorCode::UnsupportedVersion,
         ErrorCode::UnknownOperation,
@@ -108,6 +124,9 @@ impl ErrorCode {
         ErrorCode::Busy,
         ErrorCode::Corrupt,
         ErrorCode::Internal,
+        ErrorCode::PolicyEnforced,
+        ErrorCode::AccountExpired,
+        ErrorCode::PolicyUnreadable,
     ];
 
     /// The code from its number.
@@ -137,6 +156,9 @@ impl ErrorCode {
             ErrorCode::Busy => "busy",
             ErrorCode::Corrupt => "corrupt",
             ErrorCode::Internal => "internal",
+            ErrorCode::PolicyEnforced => "policy_enforced",
+            ErrorCode::AccountExpired => "account_expired",
+            ErrorCode::PolicyUnreadable => "policy_unreadable",
         }
     }
 }
@@ -178,6 +200,10 @@ pub enum Op {
     VaultInfo = 16,
     /// Erase the vault this core serves, then stop (version 17, ADR 0091).
     VaultErase = 17,
+    /// Lockers a secret may be created in, with their folders (version 19, § 28).
+    SaveTargets = 18,
+    /// Create a secret in a given locker and folder (version 19, § 28).
+    CreateIn = 19,
     /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
     ShowApp = 130,
     /// The desktop application asks whether its window was called for (version 8, ADR 0071).
@@ -187,7 +213,7 @@ pub enum Op {
 }
 
 impl Op {
-    const ALL: [Op; 20] = [
+    const ALL: [Op; 22] = [
         Op::Status,
         Op::Init,
         Op::Unlock,
@@ -205,6 +231,8 @@ impl Op {
         Op::ReadSets,
         Op::VaultInfo,
         Op::VaultErase,
+        Op::SaveTargets,
+        Op::CreateIn,
         Op::ShowApp,
         Op::AppPoll,
         Op::AutoTyped,
@@ -237,6 +265,8 @@ impl Op {
             Op::ReadSets => "read_sets",
             Op::VaultInfo => "vault_info",
             Op::VaultErase => "vault_erase",
+            Op::SaveTargets => "save_targets",
+            Op::CreateIn => "create_in",
             Op::ShowApp => "show_app",
             Op::AppPoll => "app_poll",
             Op::AutoTyped => "auto_typed",
@@ -254,6 +284,7 @@ impl Op {
             Op::ReadSets => SETS_VERSION,
             Op::VaultInfo => VAULT_INFO_VERSION,
             Op::VaultErase => ERASE_VERSION,
+            Op::SaveTargets | Op::CreateIn => TARGETS_VERSION,
             _ => 1,
         }
     }
@@ -451,6 +482,23 @@ pub enum Request {
         /// Tags.
         tags: Vec<Zeroizing<String>>,
     },
+    /// Create a secret in a given locker and, optionally, folder (version 19).
+    CreateIn {
+        /// Locker.
+        locker: Id16,
+        /// Folder; the root of the locker when absent.
+        folder: Option<Id16>,
+        /// Type.
+        secret_type: SecretType,
+        /// Fields (a title at least).
+        fields: Vec<(Field, ApiValue)>,
+        /// URLs.
+        urls: Vec<Zeroizing<String>>,
+        /// Tags.
+        tags: Vec<Zeroizing<String>>,
+    },
+    /// Lockers a secret may be created in, with their folders (version 19).
+    SaveTargets,
     /// Change a secret.
     Update {
         /// The secret.
@@ -657,6 +705,8 @@ impl Request {
             Request::AutoTyped { .. } => Op::AutoTyped,
             Request::VaultInfo => Op::VaultInfo,
             Request::VaultErase { .. } => Op::VaultErase,
+            Request::CreateIn { .. } => Op::CreateIn,
+            Request::SaveTargets => Op::SaveTargets,
         }
     }
 
@@ -678,7 +728,8 @@ impl Request {
             | Request::Shutdown
             | Request::ShowApp
             | Request::AppPoll
-            | Request::VaultInfo => None,
+            | Request::VaultInfo
+            | Request::SaveTargets => None,
             Request::VaultErase { vault } => Some(Value::map(vec![(1, Value::bytes(vault))])),
             Request::AutoTyped { what, terminal } => Some(Value::map(vec![
                 (1, Value::Uint(*what as u64)),
@@ -734,6 +785,28 @@ impl Request {
                 }
                 if !tags.is_empty() {
                     m.push((5, texts(tags)));
+                }
+                Some(Value::map(m))
+            }
+            Request::CreateIn {
+                locker,
+                folder,
+                secret_type,
+                fields,
+                urls,
+                tags,
+            } => {
+                let mut m = vec![(1, Value::bytes(locker))];
+                if let Some(f) = folder {
+                    m.push((2, Value::bytes(f)));
+                }
+                m.push((3, Value::Uint(*secret_type as u64)));
+                m.push((4, field_map(fields)));
+                if !urls.is_empty() {
+                    m.push((5, texts(urls)));
+                }
+                if !tags.is_empty() {
+                    m.push((6, texts(tags)));
                 }
                 Some(Value::map(m))
             }
@@ -868,6 +941,7 @@ impl Request {
             Op::ShowApp => none(Request::ShowApp),
             Op::AppPoll => none(Request::AppPoll),
             Op::VaultInfo => none(Request::VaultInfo),
+            Op::SaveTargets => none(Request::SaveTargets),
             Op::VaultErase => {
                 let f = fields(args()?, &[1])?;
                 Ok(Request::VaultErase {
@@ -941,6 +1015,24 @@ impl Request {
                 let tags = f.opt(5).map(text_list).transpose()?.unwrap_or_default();
                 Ok(Request::Create {
                     locker,
+                    secret_type,
+                    fields,
+                    urls,
+                    tags,
+                })
+            }
+            Op::CreateIn => {
+                let f = fields(args()?, &[1, 2, 3, 4, 5, 6])?;
+                let locker = id16(f.req(1).map_err(|_| ErrorCode::Malformed)?)?;
+                let folder = f.opt(2).map(id16).transpose()?;
+                let t = f.req(3).and_then(uint).map_err(|_| ErrorCode::Malformed)?;
+                let secret_type = creatable_type_from_u64(t).ok_or(ErrorCode::Unsupported)?;
+                let fields = field_values(f.req(4).map_err(|_| ErrorCode::Malformed)?)?;
+                let urls = f.opt(5).map(text_list).transpose()?.unwrap_or_default();
+                let tags = f.opt(6).map(text_list).transpose()?.unwrap_or_default();
+                Ok(Request::CreateIn {
+                    locker,
+                    folder,
                     secret_type,
                     fields,
                     urls,
@@ -1189,6 +1281,21 @@ pub enum Reply {
     },
     /// The vault this core serves (v16).
     VaultInfo(VaultInfo),
+    /// Lockers a secret may be created in, with their folders (v19).
+    SaveTargets(Vec<SaveTarget>),
+}
+
+/// A locker a secret may be created in, with its active folders (§ 28).
+#[derive(Clone, PartialEq, Eq)]
+pub struct SaveTarget {
+    /// Locker.
+    pub locker: Id16,
+    /// Its name.
+    pub name: Zeroizing<String>,
+    /// Whether it is the personal locker.
+    pub personal: bool,
+    /// Its active folders, sorted as `FolderTree` sorts them.
+    pub folders: Vec<WireFolder>,
 }
 
 impl std::fmt::Debug for Reply {
@@ -1206,6 +1313,7 @@ impl std::fmt::Debug for Reply {
             Reply::Flag(_) => "Reply::Flag",
             Reply::Sets { .. } => "Reply::Sets",
             Reply::VaultInfo(_) => "Reply::VaultInfo",
+            Reply::SaveTargets(_) => "Reply::SaveTargets",
         })
     }
 }
@@ -1219,6 +1327,9 @@ pub struct ErrorReply {
     pub retry_after_s: Option<u64>,
     /// For [`ErrorCode::UnsupportedVersion`]: versions the core speaks.
     pub versions: Vec<u64>,
+    /// For [`ErrorCode::PolicyEnforced`]: the key of `Rules`; for
+    /// [`ErrorCode::AccountExpired`]: the deadline, milliseconds (`docs/api-locale.md` § 27.3).
+    pub detail: Option<u64>,
 }
 
 impl ErrorReply {
@@ -1234,6 +1345,16 @@ impl ErrorReply {
             code,
             retry_after_s: None,
             versions,
+            detail: None,
+        }
+    }
+
+    /// A refusal with its detail (§ 27.3).
+    #[must_use]
+    pub fn with_detail(code: ErrorCode, detail: u64) -> ErrorReply {
+        ErrorReply {
+            detail: Some(detail),
+            ..ErrorReply::new(code)
         }
     }
 }
@@ -1391,6 +1512,25 @@ impl Reply {
                 }
                 Some(Value::map(m))
             }
+            Reply::SaveTargets(targets) => Some(Value::map(vec![(
+                1,
+                Value::Array(
+                    targets
+                        .iter()
+                        .map(|t| {
+                            Value::map(vec![
+                                (1, Value::bytes(&t.locker)),
+                                (2, Value::text(&t.name)),
+                                (3, Value::Bool(t.personal)),
+                                (
+                                    4,
+                                    Value::Array(t.folders.iter().map(folder_value).collect()),
+                                ),
+                            ])
+                        })
+                        .collect(),
+                ),
+            )])),
         }
     }
 
@@ -1402,6 +1542,7 @@ impl Reply {
             Reply::Flag(_) => 8,
             Reply::Sets { .. } => SETS_VERSION,
             Reply::VaultInfo(_) => VAULT_INFO_VERSION,
+            Reply::SaveTargets(_) => TARGETS_VERSION,
             _ => 1,
         }
     }
@@ -1444,7 +1585,9 @@ impl Reply {
             Err(e) => {
                 m.push((3, Value::Uint(e.code as u64)));
                 let mut d = Vec::new();
-                if let Some(s) = e.retry_after_s {
+                // Key 1: the wait of `Throttled`, the key of `PolicyEnforced` or the deadline
+                // of `AccountExpired` (§ 7, § 27.3).
+                if let Some(s) = e.retry_after_s.or(e.detail) {
                     d.push((1, Value::Uint(s)));
                 }
                 if !e.versions.is_empty() {
@@ -1483,14 +1626,20 @@ impl Reply {
                 code,
                 retry_after_s: None,
                 versions: Vec::new(),
+                detail: None,
             };
             if let Some(b) = body {
                 let d = fields(b, &[1, 2])?;
-                e.retry_after_s = d
+                let first = d
                     .opt(1)
                     .map(uint)
                     .transpose()
                     .map_err(|_| ErrorCode::Malformed)?;
+                if matches!(code, ErrorCode::PolicyEnforced | ErrorCode::AccountExpired) {
+                    e.detail = first;
+                } else {
+                    e.retry_after_s = first;
+                }
                 if let Some(vs) = d.opt(2) {
                     e.versions = array_max(vs, 16)
                         .map_err(|_| ErrorCode::Malformed)?
@@ -1572,7 +1721,30 @@ impl Reply {
                     other => ApiValue::Text(text(other, MAX_TEXT)?),
                 })
             }
-            Op::Create => {
+            Op::SaveTargets => {
+                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                let items = array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_TARGETS)
+                    .map_err(|_| ErrorCode::Malformed)?;
+                let targets = items
+                    .iter()
+                    .map(|t| {
+                        let g = fields(t, &[1, 2, 3, 4])?;
+                        let req = |k| g.req(k).map_err(|_| ErrorCode::Malformed);
+                        Ok(SaveTarget {
+                            locker: id16(req(1)?)?,
+                            name: text(req(2)?, MAX_TEXT)?,
+                            personal: boolean(req(3)?).map_err(|_| ErrorCode::Malformed)?,
+                            folders: array_max(req(4)?, FOLDER_ITEMS)
+                                .map_err(|_| ErrorCode::Malformed)?
+                                .iter()
+                                .map(|f| folder_from(f).map_err(|_| ErrorCode::Malformed))
+                                .collect::<Result<_, ErrorCode>>()?,
+                        })
+                    })
+                    .collect::<Result<_, ErrorCode>>()?;
+                Reply::SaveTargets(targets)
+            }
+            Op::Create | Op::CreateIn => {
                 let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
                 let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
                 Reply::Created {

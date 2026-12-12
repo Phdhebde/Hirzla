@@ -10,6 +10,48 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Types de compte et politique d'organisation (ADR 0086, lot A)
+
+- Un compte peut être typé (interne, prestataire, machine) et une organisation peut
+  imposer, par un **casier de politique** signé à quorum, des règles à ses postes : délai de
+  verrouillage et durée du presse-papiers plafonnés, méthodes de déverrouillage interdites,
+  export interdit, échéance d'un compte. Le serveur ne peut pas assouplir une politique : un
+  refus de sa part ne rend pas au poste des règles plus lâches.
+- Ligne de commande seulement : `hirzla organisation politique`, `creer-politique`,
+  `confirmer`, `comptes`, `type`, `proposer FICHIER`. L'application de poste n'a pas encore
+  d'écran pour ces fonctions.
+- Un compte échu est refusé à l'authentification par le serveur ; à l'ouverture, le poste
+  synchronise d'abord le casier de politique pour tenir compte d'une échéance prolongée.
+- Serveur : `hirzlad admin casier-de-politique`, lien d'invitation version 2 (`invitation --v1`
+  pour l'ancien format), événements d'audit 26 (`account_kind_set`) et 27
+  (`org_policy_changed`).
+- **Le répertoire de données du serveur passe en version 6** à l'enregistrement du casier de
+  politique (dès `init` pour un nouveau serveur). Ce passage est sans retour : un `hirzlad`
+  2.2.0 ou antérieur refuse ensuite ce répertoire. Sauvegardez-le avant la mise à jour.
+- API locale version 18 (`docs/api-locale.md` § 27).
+
+### Extension
+
+- Enregistrer un identifiant ou créer une clé d'accès propose maintenant le **casier** et le
+  **dossier** de destination : le casier personnel, ou un casier partagé où vous écrivez
+  (API locale version 19 : `SaveTargets`, `CreateIn`). Un noyau plus ancien enregistre dans
+  le casier personnel, comme avant.
+- Un mot de passe généré dans l'extension est enregistré **avant** d'être rempli
+  (« Enregistrer et remplir ») : un clic dans la page fermait la fenêtre et le mot de passe
+  n'était gardé nulle part.
+- Le mode clés d'accès s'active même quand l'invite d'autorisation du navigateur ferme la
+  fenêtre de l'extension, et atteint les onglets `https` déjà ouverts.
+
+### Corrections
+
+- `hirzla-audit-verify --known-checkpoint` accepte le fichier écrit par
+  `hirzlad admin point-de-controle`.
+- Application : le coffre lié au poste (ADR 0087) s'affiche « Coffre lié au poste » dans
+  Réglages › Déverrouillage, et non plus « Méthode inconnue ».
+- Import KeePass : le message d'erreur décrit les bases réellement acceptées (KDBX 3.1 et 4,
+  avec ou sans fichier clé).
+- Ligne de commande : après `accord envoyer`, le conseil donné est `hirzla serveur sync`.
+
 ### Licence
 
 - Hirzla est distribué sous GNU AGPL 3.0 ou ultérieure **seule** (`AGPL-3.0-or-later`). La
@@ -17,6 +59,16 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   ADR 0095, qui remplace l'ADR 0074). Rien ne change pour l'usage, le déploiement ni la
   redistribution, déjà régis par l'AGPL.
 - L'accord de contribution reste demandé ; son texte passe en version 1.1 (`CLA.md`).
+
+### Documentation
+
+- Nouveau site de documentation, <https://docs.hirzla.fr/>, réécrit à partir du code, avec un
+  résumé en anglais. Les notes de version ne promettent plus de signature GPG de `SHA256SUMS`
+  tant que la clé de livraison n'est pas publiée : seule la 1.0.0 en porte une.
+
+### Dépendances
+
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649 et RUSTSEC-2026-0650).
 
 ## [2.2.0] — 2026-12-03
 
@@ -468,8 +520,9 @@ pour Linux, extension Firefox et Chromium.
   `hirzla accord envoyer`, `accord recues`, `accord repondre`).
 - Sceau du serveur à quorum, descellement et administration par un port distinct à
   certificat client (`hirzlad admin`, ADR 0053) ; bornes de connexion réglables (ADR 0051).
-- Journal d'audit chaîné et signé, export CEF et syslog TLS, vérification hors ligne par
-  `hirzla-audit-verify` (ADR 0021, 0022).
+- Journal d'audit chaîné et signé, export CEF, JSON et syslog par `hirzla-audit-verify`,
+  vérification hors ligne (ADR 0021). Le transport syslog TLS vers un SIEM (ADR 0022) n'est
+  pas encore codé.
 - Membre machine et autorisations de session pour le bastion Hornn, client Go sans
   cryptographie (ADR 0031, `sdk/go`).
 

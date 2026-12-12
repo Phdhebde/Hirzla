@@ -289,6 +289,11 @@ contrôle les droits avant d'émettre (ADR 0032, point 6) ; `hirzlad` filtre en 
   (`crates/hirzla-core/tests/server_mode.rs`) ; `refusals` (`apps/server/tests/e2e.rs`).
 - **Limite** : les accords à plusieurs (quorum) ne sont pas exposés par l'API locale ; une
   action qui exige un quorum est refusée (`Forbidden`, ADR 0032 point 6).
+- **Limite** (ADR 0086, à coder) : la politique d'organisation (délais de verrouillage,
+  méthodes permises, export, copie entre coffres) et l'échéance d'un compte sont signées et
+  vérifiées, mais appliquées par le noyau du poste : un client modifié les ignore. L'échéance
+  tient côté serveur (refus de session) ; hors ligne, le poste la juge à la dernière heure du
+  serveur connue. Seul le `Revoke` retire l'accès à ce qui a déjà été lu.
 
 ### F3 — Protection des clés au repos
 

@@ -96,6 +96,7 @@ pub fn refusal(code: ErrorCode) -> DesktopError {
             code,
             retry_after_s: None,
             versions: Vec::new(),
+            detail: None,
         })
     }
 }

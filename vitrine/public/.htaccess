@@ -1,0 +1,81 @@
+# Hirzla — site vitrine, Apache on the OVHcloud free hosting (mod_rewrite, mod_headers,
+# mod_deflate, mod_expires, mod_mime). Static site only: no PHP, no server code.
+# After each deployment, the workflow checks these headers with `curl -sI` (vitrine/README.md).
+
+Options -Indexes -MultiViews
+ServerSignature Off
+AddDefaultCharset utf-8
+DirectoryIndex index.html
+
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+
+# ---- Redirections: http → https, www → apex (301) --------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # OVH sets X-Forwarded-Proto behind its front end; HTTPS is set when TLS ends on Apache.
+  RewriteCond %{HTTP_HOST} ^www\.hirzla\.fr$ [NC]
+  RewriteRule ^ https://hirzla.fr%{REQUEST_URI} [L,R=301]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://hirzla.fr%{REQUEST_URI} [L,R=301]
+  # Never serve dot files except /.well-known/.
+  RewriteRule (^|/)\.(?!well-known/) - [F]
+</IfModule>
+
+# ---- MIME types ----------------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+  AddType application/ld+json .jsonld
+  AddType text/javascript .js .mjs
+  AddType text/plain .txt
+  AddType application/xml .xml
+  AddCharset utf-8 .html .css .js .txt .xml .webmanifest .json .svg
+</IfModule>
+
+# ---- Security headers ----------------------------------------------------------------
+<IfModule mod_headers.c>
+  # HSTS: starts at 5 minutes while docs.hirzla.fr and every subdomain are checked over
+  # HTTPS; then raise to max-age=31536000 (one year). No "preload" without the publisher's
+  # agreement. Procedure in vitrine/README.md, section "HSTS".
+  Header always set Strict-Transport-Security "max-age=300; includeSubDomains"
+
+  # api.github.com: only for the "Vérifier une version plus récente" button of
+  # /telecharger/, on click. Nothing else leaves the site.
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "accelerometer=(self), camera=(), display-capture=(), geolocation=(), gyroscope=(self), hid=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=(), browsing-topics=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  Header always unset X-Powered-By
+  Header unset ETag
+
+  # Cache: fingerprinted build files are immutable; HTML and the rest stay short.
+  <FilesMatch "\.(html|xml|txt|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|png|svg|ico|avif|webp|js|css)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
+FileETag None
+
+# /_astro/ holds only fingerprinted files: a year, immutable (see _astro/.htaccess).
+
+# ---- Compression ---------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/ld+json application/manifest+json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>

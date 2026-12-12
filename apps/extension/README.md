@@ -118,7 +118,8 @@ d'un autre type : `bad_request` (ADR 0027).
 | `{"type":"status"}` | `{"ok":true,"state":"absent"\|"locked"\|"unlocked"}` | `Status` |
 | `{"type":"match","origin":O}` | `{"ok":true,"entries":[{"locker","id","title","username"?}],"truncated":bool}` | `Match` |
 | `{"type":"fill","origin":O,"locker":L,"id":I}` | `{"ok":true,"username"?,"password"}` | `Fill` |
-| `{"type":"save","origin":O,"password":P,"username"?,"title"?}` | `{"ok":true}` | `Create` (type mot de passe, URL = `O`, casier personnel, titre par défaut : l'hôte) |
+| `{"type":"save","origin":O,"password":P,"username"?,"title"?,"locker"?,"folder"?}` | `{"ok":true}` | `Create` (type mot de passe, URL = `O`, casier personnel, titre par défaut : l'hôte) ; avec `locker` (et `folder`), `CreateIn` (v19, `api-locale.md` § 28) |
+| `{"type":"targets"}` | `{"ok":true,"lockers":[{"locker","name","personal","folders":[{"folder","name","parent"?}]}]}` | `SaveTargets` (v19) : casiers où le poste écrit, et leurs dossiers |
 | `{"type":"generate","length"?:8..128,"symbols"?:bool}` | `{"ok":true,"password"}` | `Generate` (20 caractères, toutes classes par défaut) |
 | `{"type":"lock"}` | `{"ok":true}` | `Lock` |
 | `{"type":"show"}` | `{"ok":true}`, ou `no_app` si aucune application n'écoute | `ShowApp` (ADR 0071) : l'hôte ne lance aucun exécutable |
@@ -295,7 +296,10 @@ Désactivées par défaut. **Activer** dans la fenêtre Hirzla (section « Clés
 2. l'extension enregistre deux scripts, dans le cadre principal seulement :
    `passkey-page.js` (monde de la page) remplace `navigator.credentials.create` et `get`
    pour les demandes `publicKey`, `passkey-relay.js` (monde isolé) relaie vers
-   `background.js` ;
+   `background.js`. Les onglets `https` déjà ouverts les reçoivent aussi
+   (`scripting.executeScript`), une seule fois par page. Si la demande du navigateur ferme
+   la fenêtre Hirzla, `background.js` enregistre les scripts dès que l'accès est accordé
+   (`permissions.onAdded`) ;
 3. à chaque création ou connexion, une fenêtre de Hirzla (`passkey.html`) montre le site, tel
    que le navigateur le donne, et le ou les comptes ; rien n'est demandé au noyau avant un
    clic. « Utiliser un autre appareil » rend la main à l'authentificateur du navigateur ;

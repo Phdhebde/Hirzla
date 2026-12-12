@@ -24,6 +24,7 @@ mod courier;
 mod devices;
 pub mod enrol;
 mod governance;
+mod policy;
 mod profiles;
 pub mod proto;
 
@@ -68,8 +69,8 @@ use crate::proto::ErrorCode;
 pub type SharedReplica = Replica<AccessAuthorizer>;
 
 /// Version of the annex file written (`format.md` § 15.2, ADR 0040, ADR 0044, ADR 0045,
-/// ADR 0069, ADR 0070). Versions 1 to 4 are still read.
-const ANNEX_VERSION: u64 = 5;
+/// ADR 0069, ADR 0070, ADR 0086). Versions 1 to 5 are still read.
+const ANNEX_VERSION: u64 = 6;
 /// Most elements of each list of the dated watch (`format.md` § 15.2).
 const MAX_WATCH: usize = 100_000;
 /// The delays of `transparence.md` § 6.4 and § 6.5: one hour.
@@ -147,6 +148,7 @@ fn net(e: NetError) -> ServerCode {
 }
 
 pub use hirzla_sync::text::fingerprint;
+pub(crate) use policy::{Note as PolicyNote, OrgState};
 
 /// A parsed server address `hirzla://host[:port]`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -244,6 +246,8 @@ struct PendingRequest {
     recipients: Vec<(Id16, Id16)>,
     /// Owners who declined it, sorted.
     declined: Vec<Id16>,
+    /// Rules proposed, for an `OrgPolicy` request (action 5) only (ADR 0086).
+    rules: Option<hirzla_access::org_policy::OrgRules>,
 }
 
 /// The dated watch of the key log (ADR 0045, `format.md` § 15.2, key 7).
@@ -272,6 +276,8 @@ struct Joined {
     profiles: profiles::Profiles,
     /// Requests received and mails to send through the server (ADR 0070).
     courier: courier::Courier,
+    /// Last `server_time_ms` received in `AuthOk` (ADR 0086 § 3.2, annex key 10).
+    server_time_ms: Option<u64>,
 }
 
 /// A locked monitor: a poisoned lock (panic while updating) counts as a corrupt state.
@@ -306,6 +312,14 @@ pub struct ServerMode {
     /// A revocation of this device received at `Auth` (ADR 0089), not verified yet: checked
     /// against the member key by [`ServerMode::handle`] before anything is erased.
     revoked_notice: std::sync::Mutex<Option<hirzla_access::control::DeviceRevocation>>,
+    /// The last `server_time_ms` of `AuthOk` in this session of the core, with the monotonic
+    /// instant it arrived (ADR 0086 § 3.2): the server's estimated time.
+    time_seen: std::sync::Mutex<Option<(u64, std::time::Instant)>>,
+    /// What the organisation policy did since the core last asked (local log, `docs/api-locale.md`
+    /// § 27.4).
+    notes: Vec<policy::Note>,
+    /// A designation other than the pinned one was received (alert 1, ADR 0086 § 2.1).
+    other_designation: bool,
 }
 
 /// Wall clock, milliseconds since 1970 (0 before).
@@ -421,6 +435,9 @@ impl ServerMode {
             enrol_fetched: None,
             enrol_issued: None,
             revoked_notice: std::sync::Mutex::new(None),
+            time_seen: std::sync::Mutex::new(None),
+            notes: Vec::new(),
+            other_designation: false,
         };
         match std::fs::symlink_metadata(&mode.annex) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(mode),
@@ -554,9 +571,24 @@ impl ServerMode {
 
     fn decode(&self, content: &[u8]) -> Result<Joined, ServerCode> {
         let v = cbor::decode(content).map_err(corrupt)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4, 5, 6, 7, 8, 9]).map_err(corrupt)?;
+        let f = Fields::new(&v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map_err(corrupt)?;
         let version = uint_in(f.req(1).map_err(corrupt)?, 1..=ANNEX_VERSION).map_err(corrupt)?;
-        let info = ServerInfo::from_value(f.req(2).map_err(corrupt)?).map_err(corrupt)?;
+        // Version 6 (ADR 0086): the pinned policy locker (key 5 of `ServerInfo`) and the last
+        // server time (key 10); refused before.
+        let info = if version >= 6 {
+            ServerInfo::from_value_with_pin(f.req(2).map_err(corrupt)?)
+        } else {
+            ServerInfo::from_value(f.req(2).map_err(corrupt)?)
+        }
+        .map_err(corrupt)?;
+        let server_time_ms = match (version, f.opt(10)) {
+            (_, None) => None,
+            (6, Some(t)) => {
+                let g = Fields::new(t, &[1]).map_err(corrupt)?;
+                Some(cbor::uint(g.req(1).map_err(corrupt)?).map_err(corrupt)?)
+            }
+            _ => return Err(general(ErrorCode::Corrupt)),
+        };
         let roots = bytes_max(f.req(3).map_err(corrupt)?, MAX_ROOTS)
             .map_err(corrupt)?
             .to_vec();
@@ -564,14 +596,14 @@ impl ServerMode {
         // Version 1 kept no key log: it starts empty and is filled at the next session.
         let keylog = match (version, f.opt(5)) {
             (1, None) => self.new_keylog(&info)?,
-            (2..=5, Some(k)) => self.decode_keylog(&info, k)?,
+            (2..=6, Some(k)) => self.decode_keylog(&info, k)?,
             _ => return Err(general(ErrorCode::Corrupt)),
         };
         // Version 3 (ADR 0044, ADR 0045): pending requests and the dated watch.
         let (requests, watch) = match (version, f.opt(6), f.opt(7)) {
             (1 | 2, None, None) => (BTreeMap::new(), Watch::default()),
-            (3..=5, Some(r), Some(w)) => (
-                governance::decode_requests(r)?,
+            (3..=6, Some(r), Some(w)) => (
+                governance::decode_requests(r, version)?,
                 governance::decode_watch(w)?,
             ),
             _ => return Err(general(ErrorCode::Corrupt)),
@@ -579,13 +611,13 @@ impl ServerMode {
         // Version 4 (ADR 0069): display names and compared fingerprints.
         let profiles = match (version, f.opt(8)) {
             (1..=3, None) => profiles::Profiles::default(),
-            (4 | 5, Some(p)) => profiles::Profiles::from_value(p)?,
+            (4..=6, Some(p)) => profiles::Profiles::from_value(p)?,
             _ => return Err(general(ErrorCode::Corrupt)),
         };
         // Version 5 (ADR 0070): inbox and outbox of the courier.
         let courier = match (version, f.opt(9)) {
             (1..=4, None) => courier::Courier::default(),
-            (5, Some(c)) => courier::Courier::from_value(c)?,
+            (5 | 6, Some(c)) => courier::Courier::from_value(c)?,
             _ => return Err(general(ErrorCode::Corrupt)),
         };
         let locker_keys: &[u64] = if version == 1 {
@@ -707,10 +739,18 @@ impl ServerMode {
             watch,
             profiles,
             courier,
+            server_time_ms,
         })
     }
 
-    fn encode(joined: &Joined) -> Result<Zeroizing<Vec<u8>>, ServerCode> {
+    /// The server time of the last `AuthOk` of this session of the core, if any.
+    fn seen_server_time(&self) -> Result<Option<u64>, ServerCode> {
+        Ok(self.time_seen.lock().map_err(internal)?.map(|(t, _)| t))
+    }
+
+    /// Encodes the annex; `seen` is the server time of the last `AuthOk`: the latest of it and
+    /// the one kept is written, never an older one.
+    fn encode(joined: &Joined, seen: Option<u64>) -> Result<Zeroizing<Vec<u8>>, ServerCode> {
         let mut lockers = Vec::new();
         for (id, s) in &joined.lockers {
             let mut e = vec![(1, Value::bytes(id))];
@@ -756,7 +796,7 @@ impl ServerMode {
             ));
             lockers.push(Value::map(e));
         }
-        cbor::encode(&Value::map(vec![
+        let mut state = vec![
             (1, Value::Uint(ANNEX_VERSION)),
             (2, joined.info.to_value()),
             (3, Value::bytes(&joined.roots)),
@@ -766,8 +806,11 @@ impl ServerMode {
             (7, governance::encode_watch(&joined.watch)),
             (8, joined.profiles.to_value()),
             (9, joined.courier.to_value()),
-        ]))
-        .map_err(internal)
+        ];
+        if let Some(t) = joined.server_time_ms.max(seen) {
+            state.push((10, Value::map(vec![(1, Value::Uint(t))])));
+        }
+        cbor::encode(&Value::map(state)).map_err(internal)
     }
 
     /// Writes the annex atomically (temporary file, then rename), `0600` on Unix.
@@ -776,7 +819,7 @@ impl ServerMode {
             return Ok(());
         };
         let sealed = vault
-            .seal_server_state(&Self::encode(joined)?)
+            .seal_server_state(&Self::encode(joined, self.seen_server_time()?)?)
             .map_err(internal)?;
         let mut tmp = self.annex.as_os_str().to_owned();
         tmp.push(".tmp");
@@ -796,6 +839,11 @@ impl ServerMode {
             f.sync_all().map_err(internal)?;
         }
         std::fs::rename(&tmp, &self.annex).map_err(internal)
+    }
+
+    /// Whether a server is joined.
+    pub(crate) fn is_joined(&self) -> bool {
+        self.joined.is_some()
     }
 
     /// The address of the server this vault is attached to, if any (`VaultInfo`,
@@ -865,6 +913,11 @@ impl ServerMode {
         };
         if client.server_id != j.info.server_id {
             return Err(ServerCode::ServerUnreachable);
+        }
+        if let Some(a) = &client.auth {
+            if let Ok(mut seen) = self.time_seen.lock() {
+                *seen = Some((a.server_time_ms, std::time::Instant::now()));
+            }
         }
         Ok(client)
     }
@@ -1110,6 +1163,7 @@ impl ServerMode {
             server_id: client.server_id,
             server_key: client.server_key.as_bytes().to_vec(),
             server_key_verified: expected.is_some(),
+            policy_locker: None,
         };
         let _ = client.bye();
         let fp = fingerprint(&info.server_key);
@@ -1124,6 +1178,7 @@ impl ServerMode {
             watch: Watch::default(),
             profiles: profiles::Profiles::default(),
             courier: courier::Courier::default(),
+            server_time_ms: None,
         });
         self.save(vault)?;
         let account = if verified { self.try_auth()? } else { false };
@@ -1157,6 +1212,10 @@ impl ServerMode {
     fn sync(&mut self, vault: &Vault) -> Result<ServerReply, ServerCode> {
         let mut client = self.session()?;
         self.update_keylog(vault, &mut client)?;
+        // The policy locker the server designates (ADR 0086 § 2.1): pinned at the first one,
+        // before the lockers listed by `AuthOk` get a replica without a pinned creation.
+        let designation = client.policy_locker().map_err(net)?;
+        self.note_designation(vault, designation)?;
         let listed: Vec<Id16> = client
             .auth
             .as_ref()
@@ -1518,6 +1577,14 @@ impl ServerMode {
             },
             None => Action::GrantNew(role),
         };
+        // A machine account never becomes `Owner` or `Manager` from here (ADR 0086 § 1):
+        // a local control, like ADR 0031's.
+        let machine = hirzla_access::org_policy::AccountKind::Machine.code();
+        if matches!(role, Role::Owner | Role::Manager)
+            && self.account_kind_of(&member) == Some(machine)
+        {
+            return Err(general(ErrorCode::InvalidInput));
+        }
         self.check(&locker, &action)?;
         self.ensure_writable(&locker)?;
         if let Some(e) = &present {
@@ -1684,6 +1751,32 @@ impl ServerMode {
             .collect()
     }
 
+    /// Whether this device may create a secret in the shared locker `locker`: the same
+    /// checks as [`ServerMode::write`] for a new secret (`docs/api-locale.md` § 28).
+    #[must_use]
+    pub fn writable(&self, locker: &Id16) -> bool {
+        let Some(j) = self.joined.as_ref() else {
+            return false;
+        };
+        if self.is_policy_locker(locker)
+            || self
+                .frozen_lockers(self.now())
+                .map_or(true, |f| f.contains(locker))
+        {
+            return false;
+        }
+        let me = self.me();
+        j.lockers.get(locker).is_some_and(|s| {
+            s.access
+                && s.replica.authorization().is_some_and(|a| {
+                    a.access()
+                        .state()
+                        .role(&me.member)
+                        .is_some_and(Role::writes)
+                })
+        })
+    }
+
     /// Whether `locker` is a shared locker of this server mode.
     #[must_use]
     pub fn holds(&self, locker: &Id16) -> bool {
@@ -1731,6 +1824,10 @@ impl ServerMode {
         let me = self.me();
         if self.joined.is_some() && self.frozen_lockers(self.now())?.contains(locker) {
             // Read-only until the announced removal arrives (`transparence.md` § 6.5).
+            return Err(general(ErrorCode::InvalidInput));
+        }
+        // The policy locker holds no secret (ADR 0086 § 2): nothing is put there from here.
+        if self.is_policy_locker(locker) {
             return Err(general(ErrorCode::InvalidInput));
         }
         let j = self.joined.as_mut().ok_or(general(ErrorCode::NotFound))?;
@@ -2008,6 +2105,53 @@ fn apply_stable(s: &mut Shared, c: &OpId) {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::panic)]
     use super::*;
+
+    /// Pending requests in the annex (`format.md` § 15.2, key 6): action 5 carries its rules
+    /// (key 11) from version 6 only, and no other action carries any.
+    #[test]
+    fn pending_requests_of_action_5_need_version_6_and_their_rules() {
+        use hirzla_access::org_policy::{OrgRules, Rules};
+        let rules = OrgRules {
+            by_kind: [(
+                2,
+                Rules {
+                    export: Some(false),
+                    ..Rules::default()
+                },
+            )]
+            .into(),
+        };
+        let request = |action, detail, rules| PendingRequest {
+            locker: [1; 16],
+            action,
+            target: None,
+            detail,
+            approvals: Vec::new(),
+            created_ms: 5,
+            sent_ms: None,
+            recipients: Vec::new(),
+            declined: Vec::new(),
+            rules,
+        };
+        let one = |r: PendingRequest| governance::encode_requests(&[([2; 16], r)].into());
+        let corrupt = Some(general(ErrorCode::Corrupt));
+
+        let ok = one(request(QuorumAction::OrgPolicy, None, Some(rules.clone())));
+        let back = governance::decode_requests(&ok, 6).unwrap();
+        assert_eq!(back[&[2; 16]].rules.as_ref(), Some(&rules));
+        // Before version 6, action 5 does not exist.
+        assert_eq!(governance::decode_requests(&ok, 5).err(), corrupt);
+        // Action 5 without its rules, rules on another action: refused.
+        let bare = one(request(QuorumAction::OrgPolicy, None, None));
+        assert_eq!(governance::decode_requests(&bare, 6).err(), corrupt);
+        let stray = one(request(QuorumAction::Policy, Some(3), Some(rules)));
+        assert_eq!(governance::decode_requests(&stray, 6).err(), corrupt);
+        // A request of another action keeps its form in version 6.
+        let policy = one(request(QuorumAction::Policy, Some(3), None));
+        assert!(governance::decode_requests(&policy, 6).unwrap()[&[2; 16]]
+            .rules
+            .is_none());
+    }
 
     #[test]
     fn addresses_are_parsed_strictly() {

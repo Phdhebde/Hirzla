@@ -102,7 +102,7 @@ noyau d'après son exécutable, jamais d'après un message :
 | Profil | Exécutables | Opérations permises |
 | --- | --- | --- |
 | complet | la liste d'autorisation ci-dessus, sauf les exécutables du profil navigateur | toutes |
-| navigateur | `hirzla-native-host` à côté du noyau ; `--allow-browser-exe CHEMIN` (répétable) remplace cette liste ; quand `--allow-exe` est donné sans `--allow-browser-exe`, la liste est vide | `Status`, `Lock`, `Generate`, `GenerateWith`, `ShowApp`, `VaultInfo` (réponse réduite à `vault_id`, § 25.4), `Match`, `Fill`, et `Create` d'un secret de type mot de passe portant au moins une URL, dans le casier personnel |
+| navigateur | `hirzla-native-host` à côté du noyau ; `--allow-browser-exe CHEMIN` (répétable) remplace cette liste ; quand `--allow-exe` est donné sans `--allow-browser-exe`, la liste est vide | `Status`, `Lock`, `Generate`, `GenerateWith`, `ShowApp`, `VaultInfo` (réponse réduite à `vault_id`, § 25.4), `Match`, `Fill`, `Create` d'un secret de type mot de passe portant au moins une URL, dans le casier personnel, et en v19 `SaveTargets` et `CreateIn` d'un tel secret, dans un casier où le poste écrit (§ 28) |
 
 **Signature du client** (ADR 0042, 0063). En plus du chemin, le noyau peut exiger que
 l'exécutable du client soit signé. Ce qui est vérifié est **fixé à la compilation**, jamais
@@ -452,12 +452,16 @@ identifiant de secret, ni chemin).
 | `bad_message` | — |
 | `vault_created`, `unlocked`, `stopped` | — |
 | `unlock_failed` | `failures` |
-| `locked` | `reason` (`request`, `inactivity`, `shutdown`) |
+| `locked` | `reason` (`request`, `inactivity`, `shutdown` ; `policy` : échéance du compte passée ou politique illisible, § 27.4) |
 | `auto_type` | `what` (`username`, `password`, `username_and_password`, `other`), `target` (`terminal`, `application`) ; § 18.1 |
 | `agent_request` | `op` (nom de l'opération agent), `result` (`ok`, nom de l'erreur ou motif de refus d'une autorisation, § 13) |
 | `server_request` | `op` (nom de l'opération du mode Serveur), `result` (`ok` ou nom de l'erreur, § 15) |
 | `totp_request` | `op` (`totp_code`, `totp_set`, `totp_clear`, `totp_create`), `result` (`ok` ou nom de l'erreur, § 22) ; jamais un code |
 | `vault_refused` | `reason` (`absent`, `unreadable`, `id_mismatch`) : le fichier du coffre n'est pas celui que le noyau a été lancé pour servir (§ 25.3) ; `reason=exists` : un noyau provisoire a trouvé un fichier là où il devait créer un coffre (§ 25.9) ; jamais un identifiant ni un chemin |
+| `org_request` | `op` (nom de l'opération 200 à 205), `result` (`ok` ou nom de l'erreur, § 27) |
+| `org_policy_applied` | `keys` : ensemble des clés de `Rules` appliquées, en bits (bit `k` pour la clé `k`) ; écrit quand cet ensemble change, jamais une valeur (§ 27.4) |
+| `org_alert` | `kind` (code de l'alerte, § 27.1) ; écrit quand l'alerte apparaît |
+| `account_expired`, `policy_unreadable`, `policy_locker_pinned`, `policy_locker_confirmed` | — ; jamais d'identifiant de casier ni d'empreinte (§ 27.4) |
 
 Tests : un test parcourt tous les événements et vérifie la forme des valeurs ; les tests de bout
 en bout cherchent dans le journal réel le mot de passe maître, les secrets et les titres
@@ -495,7 +499,9 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **17** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **19** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
+- La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 5. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
 - La version 17 ajoute `VaultErase` (17) (§ 26, ADR 0091). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 17 que pour `VaultErase` ; un noyau plus ancien répond `UnsupportedVersion`, et le client dit que ce noyau ne sait pas supprimer un coffre.
 - La version 16 ajoute `VaultInfo` (16) (§ 25.4, ADR 0085). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 16 que pour `VaultInfo`.
 - La version 15 ajoute `ReadSets` (15) et les clés 4 à 7 d'`Update` (§ 24, ADR 0082). Elle ne change rien aux autres opérations. Un client n'envoie un `Update` en version 15 que s'il porte l'une de ces clés ; sinon, en version 1.
@@ -2036,7 +2042,7 @@ champ 44 répond `Unsupported` (§ 5.3).
 ### 23.1 Aiguillage et profils
 
 Une requête dont l'opération est dans 180 à 189 va aux clés d'accès ; elle doit porter
-`v = 14`, sinon `UnsupportedVersion` avec `{2: [14]}`. Les trois opérations sont permises au
+`v = 14` ou `v = 19` (§ 28.2), sinon `UnsupportedVersion` avec `{2: [14, 19]}`. Les trois opérations sont permises au
 profil complet **et au profil navigateur** : le noyau vérifie lui-même le `rp_id` contre
 l'origine (§ 23.3).
 
@@ -2067,7 +2073,7 @@ propres limites (§ 8.3 de `format.md`), au-delà `InvalidInput`.
 4. **Création** : premier algorithme admis (−7, −8) dans l'ordre du site, sinon
    `AlgorithmUnsupported` (187) ; une clé du coffre pour ce `rp_id` dont l'identifiant est
    dans la liste 8 : `CredentialExcluded` (186). Le secret est créé dans le casier
-   personnel : titre `rp.name` (sinon `rp_id`), champ 10 `user.name`, champs 40 à 45 et 47
+   personnel, ou en version 19 dans le casier et le dossier demandés (§ 28.2) : titre `rp.name` (sinon `rp_id`), champ 10 `user.name`, champs 40 à 45 et 47
    (vrai) ; le champ 46 n'est pas écrit. Attestation `none`, AAGUID de Hirzla.
 5. **Candidats** : clés actives de type 4 dont le champ 40 est exactement le `rp_id` ; avec
    la liste 3, celles dont l'identifiant y figure ; sans elle, celles qui sont
@@ -2853,3 +2859,202 @@ réessayer ; l'écran de verrouillage ne vient qu'à sa fermeture.
 
 Le format du coffre, l'annexe, le protocole de synchronisation et le serveur. `coffres
 retirer` garde son sens : retirer l'entrée sans effacer le fichier.
+
+## 27. Politique d'organisation (version 18)
+
+Décision : ADR 0086 (accepté), lot A. Types de compte, casier de politique et règles 1 à 5, 9
+et 10. Les appareils d'approbation et les règles 6 à 8 viennent avec l'ADR 0084 (lot B).
+Opérations **200 à 205**, erreurs **200 à 202**, profil complet seulement (le profil
+navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serveur
+(`Locked`, `NoVault` ; en mode Self : `Unsupported`).
+
+### 27.1 Types
+
+| Nom | Encodage |
+| --- | --- |
+| Type de compte | `uint` : 1 interne, 2 prestataire, 3 machine (`sync-protocol.md` § 7.3) |
+| Règles | map `Rules` de l'ADR 0086 § 3, mêmes clés, types et bornes |
+| Désignation | `{1: casier bstr(16), 2: empreinte tstr(20), 3: vérifiée bool}` ; empreinte : `format.md` § 5.5 |
+| Réglage imposé | `{1: clé de Rules uint, 2: valeur locale, 3: valeur appliquée}` : un réglage local ramené à la règle |
+| Alerte | `uint` : 1 désignation différente du casier épinglé reçue (refusée) ; 2 `AccountPut` ou `OrgPolicy` acceptée dans un autre casier que le casier épinglé ; 3 secret dans le casier de politique ; 4 compte machine `Owner` ou `Manager` d'un casier tenu ici (ADR 0086 § 1, § 2, § 2.1). Un code inconnu est à afficher comme « alerte inconnue » |
+| Action d'accord | valeur **5** ajoutée au type du § 15.2 : changement de la politique d'organisation (`OrgPolicy`, `sync-protocol.md` § 7.7) ; 4 reste le contrôle local d'export |
+
+### 27.2 Opérations
+
+| Code | Nom | Réseau | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 200 | `OrgPolicyRead` | non | — | `{1?: désignation, 2: type de compte, 3?: échéance uint (ms), 4: règles appliquées, 5: [réglage imposé], 6: politique reçue bool, 7: [clé de Rules uint], 8: [alerte]}` ; 1 absent sans casier épinglé ; 6 `false` tant qu'aucune `OrgPolicy` n'est lue (règles du type prestataire, ADR 0086 § 1) ; 7 : clés connues mais pas encore appliquées (6 à 8 au lot A) ; 8 : alertes en cours, triées, sans doublon (§ 27.4) |
+| 201 | `PolicyLockerCreate` | oui | — | `{1: désignation}` : crée le casier de politique (`LockerCreate`), le membre courant en est `Owner` ; l'empreinte est à donner à l'administrateur |
+| 202 | `PolicyLockerConfirm` | non | `{1: empreinte}` | — : passe `verified` à `true` si l'empreinte est égale (comparaison à temps constant), sinon `InvalidInput` |
+| 203 | `AccountKindSet` | oui | `{1: membre, 2: type de compte, 3?: échéance uint (ms)}` | — : publie l'`AccountPut`, puis le `Grant` de `Reader` si le membre n'a pas de rôle dans le casier de politique |
+| 204 | `AccountKindList` | non | — | `{1: [{1: membre, 2: type de compte, 3?: échéance uint, 4?: nom affiché, 5: lecteur bool, 6: expiré bool}]}` : comptes connus du casier de politique ; 5 `false` si le `Grant` manque ; 6 `true` si l'échéance est passée à l'heure du serveur estimée : l'interface propose aux propriétaires le `Revoke` du compte dans les casiers où il tient un rôle (ADR 0086 § 1) |
+| 205 | `OrgPolicyPropose` | oui | `{1: {type de compte: règles}}` | état d'une demande (§ 15.2) : prépare une `OrgPolicy` ; le quorum se réunit par `QuorumSend`, `QuorumInbox` et `QuorumRespond` (§ 15), action 5 ; la demande porte les règles proposées (`sync-protocol.md` § 7.8, clé 9) |
+
+- 201, 203 et 205 exigent que le membre courant soit `Owner` du casier de politique (201 : qu'il
+  n'y en ait pas encore d'épinglé) ; sinon `Unauthorized`.
+- 201, 203 et 205 répondent aussi les codes du mode Serveur (§ 15.5).
+- 203 refuse `Owner` ou `Manager` pour un compte machine dans tout `RoleGrant` ultérieur
+  (`InvalidInput`), et une échéance pour un compte interne. `QuorumApply` d'un changement de
+  rôle qui laisserait `Manager` un compte machine répond aussi `InvalidInput`.
+
+### 27.3 Erreurs
+
+| Code | Nom | Sens | Détails (`body`) |
+| --- | --- | --- | --- |
+| 200 | `PolicyEnforced` | Refusé par la politique de l'organisation (export, copie entre coffres, inscription d'une méthode non permise) | `{1: clé de Rules uint}` |
+| 201 | `AccountExpired` | Échéance du compte passée : coffre verrouillé, ouverture refusée | `{1: échéance uint (ms)}` |
+| 202 | `PolicyUnreadable` | Politique illisible par cette version : coffre verrouillé, ouverture refusée | — |
+
+`AccountExpired` et `PolicyUnreadable` répondent aussi à `Unlock` et `UnlockWithMethod`
+(versions 1 et 12) : c'est le seul cas où ces opérations renvoient un code d'une version plus
+récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir le coffre.
+
+### 27.4 Application par le noyau
+
+- À chaque ouverture et après chaque synchronisation du casier de politique, le noyau calcule
+  les règles du type du compte et applique le plus strict entre elles et les réglages locaux
+  (§ 6 réglages ; ADR 0086 § 3). Le réglage local n'est pas réécrit.
+- Le type, l'échéance et les règles se lisent dans la réplique du casier épinglé tant que le
+  membre courant y tient un rôle. Un refus du serveur sur ce casier (erreur 4,
+  `sync-protocol.md`) n'y change rien : la dernière politique lue reste appliquée (ADR 0086
+  § 5, décision 17).
+- `LockerExport` (§ 19) répond `PolicyEnforced` si `export` vaut `false`.
+- Une méthode inscrite hors de `unlock_methods` répond `MethodUnavailable` (§ 21) ;
+  `EnrollMethod` d'une telle méthode répond `PolicyEnforced`. Le mot de passe (`kind = 1`) et
+  le kit de recouvrement (`kind = 6`) restent permis.
+- Échéance : heure du serveur estimée (ADR 0086 § 3.2) ; la dernière heure du serveur est gardée dans l'annexe du mode Serveur (`format.md` § 15.2, clé 10).
+- Échéance passée à l'ouverture : quand `Unlock` ou `UnlockWithMethod` (versions 1 et 12)
+  aboutirait à `AccountExpired`, le noyau, une fois le facteur vérifié, synchronise le **seul**
+  casier de politique (session, registre des clés, `Pull` et `Push` de ce casier), puis
+  réévalue. Aucune autre opération n'est servie pendant ce temps et aucun autre casier n'est
+  touché. Une échéance prolongée entre-temps ouvre le coffre ; sinon (échéance toujours passée,
+  serveur injoignable, session refusée), le coffre reste verrouillé et l'opération répond
+  `AccountExpired`. Un verrouillage en cours de session (tick) ne synchronise pas.
+- Alertes (clé 8 de `OrgPolicyRead`) : calculées à chaque lecture depuis les répliques tenues
+  ici (2 à 4) ; l'alerte 1 est notée à la réception d'une désignation différente (`GetPolicyLocker`
+  ou lien d'invitation) et vaut jusqu'au verrouillage du coffre ; chaque synchronisation la
+  note de nouveau. L'alerte 2 n'existe qu'avec un casier
+  épinglé. Les opérations en cause gardent leur statut (ADR 0086 § 2) : l'alerte ne rejette
+  rien.
+- Journal local du noyau (§ 8) : `org_policy_applied` (clés de `Rules` appliquées, en bits,
+  sans valeur locale), `account_expired`, `policy_unreadable`, `policy_locker_pinned`,
+  `policy_locker_confirmed`, `org_alert` (code de l'alerte, à son apparition) ; jamais
+  d'identifiant de casier ni d'empreinte.
+
+### 27.5 Par client
+
+- **Ligne de commande** : `hirzla organisation politique` (200),
+  `hirzla organisation creer-politique` (201), `hirzla organisation confirmer EMPREINTE` (202),
+  `hirzla organisation comptes` (204), `hirzla organisation type MEMBRE TYPE [--echeance DATE]`
+  (203), `hirzla organisation proposer FICHIER` (205).
+
+  Le FICHIER de `proposer` est un texte UTF-8, une section par type de compte, chacune suivie
+  de lignes `clé = valeur` :
+
+  ```text
+  # Les lignes vides et celles qui commencent par « # » sont ignorées.
+  [prestataire]
+  verrouillage_max = 300
+  verrouillage_veille = oui
+  methodes = mot-de-passe, fido2, kit
+  export = non
+
+  [interne]
+  verrouillage_max = 900
+  ```
+
+  | Section | Type |
+  | --- | --- |
+  | `[interne]` | 1 |
+  | `[prestataire]` | 2 |
+  | `[machine]` | 3 |
+
+  | Clé | Règle (`Rules`) | Valeur |
+  | --- | --- | --- |
+  | `verrouillage_max` | 1 | secondes, 30 à 86 400 |
+  | `verrouillage_veille` | 2 | `oui` ou `non` |
+  | `verrouillage_session` | 3 | `oui` ou `non` |
+  | `methodes` | 4 | 1 à 16 noms séparés par des virgules, sans doublon : `mot-de-passe` (1), `tpm` (2), `touchid` (3), `fido2` (4), `hello` (5), `kit` (6), `empreinte-android` (7), `poste` (8) |
+  | `presse_papiers_max` | 5 | secondes, 5 à 600 |
+  | `approbation` | 6 | `0` ou `1` |
+  | `approbateur_distinct` | 7 | `oui` ou `non` |
+  | `grace_max` | 8 | secondes, 0 à 3 600 |
+  | `copie_entre_coffres` | 9 | `oui` ou `non` |
+  | `export` | 10 | `oui` ou `non` |
+
+  Le parseur est strict : une section, une clé ou une valeur inconnue, une valeur hors bornes,
+  une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans
+  section sont refusés avec le numéro de la ligne ; rien n'est envoyé. Une section vide est
+  permise (aucune contrainte pour ce type). Un type absent du fichier n'a pas de règles.
+- **Application de poste, Android, iOS** : réglages ramenés grisés, « Imposé par
+  l'organisation » ; écran « Organisation » (type du compte, échéance, empreinte du casier de
+  politique et confirmation) ; pour un `Owner`, gestion des types et de la politique.
+
+## 28. Destination d'un enregistrement depuis le navigateur (version 19)
+
+Ticket : HIR-44 (décision du mainteneur, sans ADR, 2026-12-07). Le profil navigateur ne
+créait que dans le casier personnel, à sa racine (§ 3.1, § 23.3). Avec la **version 19**,
+l'extension peut choisir le casier et le dossier où elle enregistre un identifiant ou crée
+une clé d'accès. Deux opérations générales s'ajoutent, et deux clés à `PasskeyCreate`.
+
+**Ce que le profil navigateur apprend de plus** : les noms des casiers où ce poste peut
+écrire et les noms de leurs dossiers. Il ne voit toujours ni la liste des secrets, ni leurs
+champs, ni les casiers en lecture seule. Une extension ou un hôte compromis peut donc lire
+cette arborescence, et déposer un identifiant dans un casier partagé où le membre écrit.
+
+### 28.1 Opérations
+
+| Code | Nom | Coffre | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 18 | `SaveTargets` (v19) | ouvert | — | `{1: [{1: casier bstr(16), 2: nom tstr, 3: personnel bool, 4: [dossier]}]}` |
+| 19 | `CreateIn` (v19) | ouvert | `{1: casier bstr(16), 2?: dossier bstr(16), 3: type, 4: {champ: valeur}, 5?: [url], 6?: [étiquette]}` | `{1: casier, 2: secret}` (comme `Create`) |
+
+Dossier : le type du § 20.2 (`{1: id, 2: nom, 3?: parent}`).
+
+1. **`SaveTargets`** — les casiers où ce poste peut créer un secret, avec leurs dossiers
+   actifs (triés comme `FolderTree`). Ordre : le casier personnel, les autres casiers du
+   coffre, puis les casiers partagés dont le nom est lisible, chaque groupe trié par nom sans
+   casse. Un casier partagé n'y figure que si le rôle du membre écrit (`Editor` et plus), si
+   l'appareil y a accès, s'il n'est pas gelé (§ 15.4) et si ce n'est pas le casier de
+   politique (§ 27).
+2. **`CreateIn`** — `Create` (7) dans un casier et, en option, un dossier donnés. Les mêmes
+   règles et les mêmes limites s'appliquent. Le dossier doit être actif dans ce casier, sinon
+   `InvalidInput` ; un casier inconnu : `NotFound` ; un casier partagé où le membre n'écrit
+   pas : `InvalidInput` (§ 15.4). Le dossier est écrit dans la même version que le secret
+   (champ `folder`, `format.md` § 7.5).
+3. **Profils** — les deux opérations sont permises au profil complet et au profil
+   navigateur. Pour le profil navigateur, `CreateIn` ne crée qu'un secret de type mot de
+   passe portant au moins une URL ; `Create` reste limité au casier personnel.
+4. **Version** — un client n'envoie la version 19 que pour ces deux opérations. Un noyau plus
+   ancien répond `UnsupportedVersion` ; l'extension enregistre alors dans le casier
+   personnel, sans proposer de choix.
+5. **Journal** — `op=save_targets` et `op=create_in`, avec le résultat seulement : jamais un
+   nom de casier ou de dossier.
+
+### 28.2 Clés d'accès : `PasskeyCreate` en version 19
+
+Les opérations 180 à 182 acceptent `v = 14` ou `v = 19` ; la réponse porte la version de la
+requête. En version 19 seulement, `PasskeyCreate` accepte deux clés de plus :
+`11?: casier bstr(16)` et `12?: dossier bstr(16)` (12 exige 11). Sans elles, la clé d'accès
+va dans le casier personnel, à la racine (§ 23.3, règle 4). Avec elles, mêmes vérifications
+que `CreateIn`. Les clés 11 et 12 en version 14 : `Malformed`.
+
+### 28.3 Hôte natif
+
+- `targets` (`vault?`) : `SaveTargets`. Réponse
+  `{"ok":true,"lockers":[{"locker":H,"name":N,"personal":B,"folders":[{"folder":H,"name":N,"parent":H?}]}]}`
+  (identifiants en hexadécimal).
+- `save` accepte `locker` et `folder` (hexadécimal) : avec `locker`, l'hôte envoie
+  `CreateIn` ; sans, `Create` comme avant. `folder` exige `locker`.
+- `passkey_create` accepte `locker` et `folder` de la même façon, et passe alors en
+  version 19.
+- Un noyau qui ne connaît pas la version 19 : `unsupported_version`.
+
+### 28.4 Extension
+
+- Formulaire « Nouvel identifiant » (enregistrement d'une saisie ou d'un mot de passe
+  généré) : listes « Casier » et « Dossier », remplies par `targets` du coffre choisi. Le
+  casier personnel, à la racine, est choisi par défaut.
+- Fenêtre de consentement d'une création de clé d'accès : les mêmes listes.
+- `targets` refusé (noyau ancien, coffre verrouillé) : pas de liste, enregistrement dans le
+  casier personnel comme avant.

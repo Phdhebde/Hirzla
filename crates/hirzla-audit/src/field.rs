@@ -500,6 +500,22 @@ code_enum!(
         DeviceAdd = 20, "device_add";
         /// `DeviceRemove`.
         DeviceRemove = 21, "device_remove";
+        /// `AccountPut` (ADR 0086).
+        AccountPut = 35, "account_put";
+        /// `OrgPolicy` (ADR 0086).
+        OrgPolicy = 36, "org_policy";
+    }
+);
+
+code_enum!(
+    /// Kind of an account (ADR 0086).
+    AccountKind {
+        /// Member of the organisation.
+        Internal = 1, "internal";
+        /// Outside person, bounded mission.
+        Contractor = 2, "contractor";
+        /// Agent.
+        Machine = 3, "machine";
     }
 );
 

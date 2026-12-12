@@ -387,7 +387,20 @@ fn every_reply_round_trips() {
             code: ErrorCode::Throttled,
             retry_after_s: Some(4),
             versions: vec![],
+            detail: None,
         }),
+    );
+    // Version 18 refusals answer `Unlock` too, with their detail (§ 27.3).
+    reply_round_trip(
+        Op::Unlock,
+        Err(ErrorReply::with_detail(
+            ErrorCode::AccountExpired,
+            1_700_000_000_000,
+        )),
+    );
+    reply_round_trip(
+        Op::Unlock,
+        Err(ErrorReply::new(ErrorCode::PolicyUnreadable)),
     );
     reply_round_trip(
         Op::Status,
@@ -987,7 +1000,6 @@ fn set_changes_are_the_difference() {
 /// `VaultErase` (version 17, ADR 0091, `docs/api-locale.md` § 26.1).
 #[test]
 fn vault_erase_is_version_17() {
-    assert_eq!(PROTOCOL_VERSION, 17);
     assert!(SUPPORTED_VERSIONS.contains(&ERASE_VERSION));
     let erase = Request::VaultErase { vault: [0x5a; 16] };
     let b = erase.encode(3).unwrap();
@@ -1105,4 +1117,112 @@ fn vault_info_is_version_16() {
     ] {
         assert!(Reply::decode(Op::VaultInfo, &reply(body)).is_err());
     }
+}
+
+/// Version 18 (ADR 0086, `docs/api-locale.md` § 10, § 27): announced by `Status`, and its
+/// refusals 200 to 202 are general codes.
+#[test]
+fn version_18_is_announced_with_its_codes() {
+    assert_eq!(PROTOCOL_VERSION, 19);
+    assert_eq!(SUPPORTED_VERSIONS, &[1, 2, 7, 8, 15, 16, 17, 18, 19]);
+    for (n, c) in [
+        (200, ErrorCode::PolicyEnforced),
+        (201, ErrorCode::AccountExpired),
+        (202, ErrorCode::PolicyUnreadable),
+    ] {
+        assert_eq!(ErrorCode::from_u64(n), Some(c));
+        assert_eq!(c as u64, n);
+    }
+    reply_round_trip(
+        Op::Unlock,
+        Err(ErrorReply::with_detail(ErrorCode::PolicyEnforced, 10)),
+    );
+}
+
+/// `SaveTargets` and `CreateIn` (version 19, HIR-44, `docs/api-locale.md` § 28).
+#[test]
+fn save_targets_and_create_in_are_version_19() {
+    assert!(SUPPORTED_VERSIONS.contains(&TARGETS_VERSION));
+    let z = |t: &str| Zeroizing::new(t.to_owned());
+    let create_in = |folder| Request::CreateIn {
+        locker: [3; 16],
+        folder,
+        secret_type: SecretType::Password,
+        fields: vec![
+            (Field::Title, ApiValue::Text(z("Banque"))),
+            (Field::Password, ApiValue::Text(z("s3cret"))),
+        ],
+        urls: vec![z("https://bank.example")],
+        tags: vec![],
+    };
+    for r in [
+        Request::SaveTargets,
+        create_in(None),
+        create_in(Some([4; 16])),
+    ] {
+        let b = r.encode(3).unwrap();
+        let (_, v, back) = Request::decode_versioned(&b).unwrap();
+        assert_eq!(v, 19);
+        assert!(back == r, "{r:?}");
+    }
+    // Earlier versions do not know them.
+    for v in [1, 2, 7, 8, 15, 16, 17, 18] {
+        for op in [Op::SaveTargets, Op::CreateIn] {
+            let b = encode_map(vec![
+                (1, Value::Uint(v)),
+                (2, Value::Uint(3)),
+                (3, Value::Uint(op as u64)),
+            ]);
+            assert_eq!(refused(&b), (3, ErrorCode::UnknownOperation));
+        }
+    }
+    // `CreateIn` names its locker; `SaveTargets` takes no argument.
+    let no_locker = versioned(
+        19,
+        Op::CreateIn,
+        Value::map(vec![
+            (3, Value::Uint(SecretType::Password as u64)),
+            (4, Value::map(vec![(1, Value::text("t"))])),
+        ]),
+    );
+    assert_eq!(refused(&no_locker), (3, ErrorCode::Malformed));
+    let with_args = versioned(19, Op::SaveTargets, Value::map(vec![]));
+    assert_eq!(refused(&with_args), (3, ErrorCode::Malformed));
+    // The reply: lockers with their folders, nested or not.
+    reply_round_trip(
+        Op::SaveTargets,
+        Ok(Reply::SaveTargets(vec![
+            SaveTarget {
+                locker: [1; 16],
+                name: z("Personnel"),
+                personal: true,
+                folders: vec![
+                    WireFolder {
+                        id: [5; 16],
+                        name: z("Banques"),
+                        parent: None,
+                    },
+                    WireFolder {
+                        id: [6; 16],
+                        name: z("Pro"),
+                        parent: Some([5; 16]),
+                    },
+                ],
+            },
+            SaveTarget {
+                locker: [2; 16],
+                name: z("Équipe"),
+                personal: false,
+                folders: vec![],
+            },
+        ])),
+    );
+    reply_round_trip(Op::SaveTargets, Ok(Reply::SaveTargets(vec![])));
+    reply_round_trip(
+        Op::CreateIn,
+        Ok(Reply::Created {
+            locker: [3; 16],
+            id: [7; 16],
+        }),
+    );
 }

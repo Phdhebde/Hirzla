@@ -10,10 +10,11 @@
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine as _;
 use hirzla_crypto::util::sha384;
-use hirzla_vault::cbor::{self, bytes_max, fixed, text_max, uint_in, Fields, Value};
-use hirzla_vault::model::Id16;
+use hirzla_vault::cbor::{self, bytes_max, fixed, text_max, uint_in, CborError, Fields, Value};
+use hirzla_vault::model::{Id16, OpId};
 
 use crate::control::Approval;
+use hirzla_access::org_policy::OrgRules;
 
 /// Prefix of an invitation link.
 pub const INVITATION_PREFIX: &str = "hirzla-invitation:";
@@ -139,7 +140,41 @@ fn bad<T, E>(_: E) -> Result<T, TextError> {
 // Invitation link (§ 11.10)
 // -----------------------------------------------------------------------------------------
 
-/// An invitation link, version 1: address, site CA and server fingerprint.
+/// Designation of the policy locker (`PolicyLockerInfo` keys 1 and 2, invitation link key 5,
+/// ADR 0086 § 2.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PolicyLockerRef {
+    /// Policy locker.
+    pub locker: Id16,
+    /// `op_id` of its `LockerCreate`.
+    pub create_op: OpId,
+}
+
+impl PolicyLockerRef {
+    /// Canonical value `{1: locker, 2: create_op}`.
+    #[must_use]
+    pub fn to_value(&self) -> Value {
+        Value::map(vec![
+            (1, Value::bytes(&self.locker)),
+            (2, Value::bytes(&self.create_op)),
+        ])
+    }
+
+    /// Strict decoding of `{1: locker, 2: create_op}`.
+    ///
+    /// # Errors
+    /// [`CborError`].
+    pub fn from_value(v: &Value) -> Result<Self, CborError> {
+        let f = Fields::new(v, &[1, 2])?;
+        Ok(PolicyLockerRef {
+            locker: fixed::<16>(f.req(1)?)?,
+            create_op: fixed::<48>(f.req(2)?)?,
+        })
+    }
+}
+
+/// An invitation link: address, site CA and server fingerprint (version 1), and the policy
+/// locker (version 2, ADR 0086).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Invitation {
     /// `hirzla://host[:port]`, as given (the core parses it strictly).
@@ -148,6 +183,8 @@ pub struct Invitation {
     pub roots: Vec<u8>,
     /// Fingerprint of the server key, upper case.
     pub fingerprint: String,
+    /// Policy locker (key 5): present in a version 2 link, and only there.
+    pub policy_locker: Option<PolicyLockerRef>,
 }
 
 impl Invitation {
@@ -164,26 +201,38 @@ impl Invitation {
         {
             return Err(TextError);
         }
-        wrap(
-            INVITATION_PREFIX,
-            &Value::map(vec![
-                (1, Value::Uint(1)),
-                (2, Value::text(&self.address)),
-                (3, Value::bytes(&self.roots)),
-                (4, Value::text(&self.fingerprint)),
-            ]),
-        )
+        let mut e = vec![
+            (
+                1,
+                Value::Uint(if self.policy_locker.is_some() { 2 } else { 1 }),
+            ),
+            (2, Value::text(&self.address)),
+            (3, Value::bytes(&self.roots)),
+            (4, Value::text(&self.fingerprint)),
+        ];
+        if let Some(p) = &self.policy_locker {
+            e.push((5, p.to_value()));
+        }
+        wrap(INVITATION_PREFIX, &Value::map(e))
     }
 
-    /// Decodes a link. A version other than 1, a missing field or a malformed fingerprint
-    /// refuses it.
+    /// Decodes a link. A version other than 1 or 2, a missing field, a malformed fingerprint,
+    /// a policy locker in a version 1 link or none in a version 2 link refuses it.
     ///
     /// # Errors
     /// [`TextError`].
     pub fn decode(text: &str) -> Result<Invitation, TextError> {
         let v = unwrap(INVITATION_PREFIX, text)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).or_else(bad)?;
-        uint_in(f.req(1).or_else(bad)?, 1..=1).or_else(bad)?;
+        let f = Fields::new(&v, &[1, 2, 3, 4, 5]).or_else(bad)?;
+        let version = uint_in(f.req(1).or_else(bad)?, 1..=2).or_else(bad)?;
+        let policy_locker = f
+            .opt(5)
+            .map(PolicyLockerRef::from_value)
+            .transpose()
+            .or_else(bad)?;
+        if (version == 2) != policy_locker.is_some() {
+            return Err(TextError);
+        }
         let address = text_max(f.req(2).or_else(bad)?, MAX_ADDRESS).or_else(bad)?;
         let roots = bytes_max(f.req(3).or_else(bad)?, MAX_ROOTS).or_else(bad)?;
         let fingerprint = text_max(f.req(4).or_else(bad)?, FINGERPRINT_LEN).or_else(bad)?;
@@ -194,6 +243,7 @@ impl Invitation {
             address: address.to_owned(),
             roots: roots.to_vec(),
             fingerprint: fingerprint.to_owned(),
+            policy_locker,
         })
     }
 }
@@ -209,7 +259,7 @@ pub struct ApprovalOffer {
     pub locker_id: Id16,
     /// Random identifier of the initiator.
     pub request_id: Id16,
-    /// Action code: 1, 2 or 3 (`ApprovalRequest.action`).
+    /// Action code: 1, 2, 3 or 5 (`ApprovalRequest.action`).
     pub action: u64,
     /// Member targeted (actions 1 and 2).
     pub target: Option<Id16>,
@@ -219,14 +269,17 @@ pub struct ApprovalOffer {
     pub issuer: Id16,
     /// Initiating device.
     pub issuer_device: Id16,
+    /// Proposed rules of an `OrgPolicy` (key 9, action 5 only, ADR 0086).
+    pub rules: Option<OrgRules>,
 }
 
-/// Whether the target and detail fit the action (§ 7.8).
-fn shape_ok(action: u64, target: Option<&Id16>, detail: Option<u64>) -> bool {
-    match (action, target, detail) {
-        (1, Some(_), None) => true,
-        (2, Some(_), Some(d)) => (2..=6).contains(&d),
-        (3, None, Some(d)) => (2..=16).contains(&d),
+/// Whether the target, detail and rules fit the action (§ 7.8).
+fn shape_ok(action: u64, target: Option<&Id16>, detail: Option<u64>, rules: bool) -> bool {
+    match (action, target, detail, rules) {
+        (1, Some(_), None, false) => true,
+        (2, Some(_), Some(d), false) => (2..=6).contains(&d),
+        (3, None, Some(d), false) => (2..=16).contains(&d),
+        (5, None, None, true) => true,
         _ => false,
     }
 }
@@ -237,7 +290,12 @@ impl ApprovalOffer {
     /// # Errors
     /// [`TextError`] if the fields do not fit the action.
     pub fn encode(&self) -> Result<String, TextError> {
-        if !shape_ok(self.action, self.target.as_ref(), self.detail) {
+        if !shape_ok(
+            self.action,
+            self.target.as_ref(),
+            self.detail,
+            self.rules.is_some(),
+        ) {
             return Err(TextError);
         }
         let mut e = vec![
@@ -254,6 +312,9 @@ impl ApprovalOffer {
         }
         e.push((7, Value::bytes(&self.issuer)));
         e.push((8, Value::bytes(&self.issuer_device)));
+        if let Some(rules) = &self.rules {
+            e.push((9, rules.to_value()));
+        }
         wrap(OFFER_PREFIX, &Value::map(e))
     }
 
@@ -263,12 +324,17 @@ impl ApprovalOffer {
     /// [`TextError`].
     pub fn decode(text: &str) -> Result<ApprovalOffer, TextError> {
         let v = unwrap(OFFER_PREFIX, text)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4, 5, 6, 7, 8]).or_else(bad)?;
+        let f = Fields::new(&v, &[1, 2, 3, 4, 5, 6, 7, 8, 9]).or_else(bad)?;
         uint_in(f.req(1).or_else(bad)?, 1..=1).or_else(bad)?;
+        let action = uint_in(f.req(4).or_else(bad)?, 1..=5).or_else(bad)?;
+        if action == 4 {
+            // Action 4 is the local export gate: it never circulates.
+            return Err(TextError);
+        }
         let offer = ApprovalOffer {
             locker_id: fixed::<16>(f.req(2).or_else(bad)?).or_else(bad)?,
             request_id: fixed::<16>(f.req(3).or_else(bad)?).or_else(bad)?,
-            action: uint_in(f.req(4).or_else(bad)?, 1..=3).or_else(bad)?,
+            action,
             target: f.opt(5).map(fixed::<16>).transpose().or_else(bad)?,
             detail: f
                 .opt(6)
@@ -277,8 +343,18 @@ impl ApprovalOffer {
                 .or_else(bad)?,
             issuer: fixed::<16>(f.req(7).or_else(bad)?).or_else(bad)?,
             issuer_device: fixed::<16>(f.req(8).or_else(bad)?).or_else(bad)?,
+            rules: f
+                .opt(9)
+                .map(OrgRules::from_value)
+                .transpose()
+                .or_else(bad)?,
         };
-        if !shape_ok(offer.action, offer.target.as_ref(), offer.detail) {
+        if !shape_ok(
+            offer.action,
+            offer.target.as_ref(),
+            offer.detail,
+            offer.rules.is_some(),
+        ) {
             return Err(TextError);
         }
         Ok(offer)
@@ -342,6 +418,7 @@ mod tests {
             address: "hirzla://hirzlad.exemple:7443".into(),
             roots: b"-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n".to_vec(),
             fingerprint: fingerprint(b"server key"),
+            policy_locker: None,
         }
     }
 
@@ -436,6 +513,7 @@ mod tests {
             detail: Some(2),
             issuer: [4; 16],
             issuer_device: [5; 16],
+            rules: None,
         };
         let t = o.encode().unwrap();
         assert_eq!(kind_of(&t), Some(TextKind::Offer));
@@ -474,6 +552,125 @@ mod tests {
         let s = tok.encode().unwrap();
         assert_eq!(kind_of(&s), Some(TextKind::Token));
         assert_eq!(ApprovalToken::decode(&s).unwrap(), tok);
+    }
+
+    #[test]
+    fn invitation_version_two_carries_the_policy_locker() {
+        let mut i = invitation();
+        i.policy_locker = Some(PolicyLockerRef {
+            locker: [8; 16],
+            create_op: [9; 48],
+        });
+        let link = i.encode().unwrap();
+        assert_eq!(Invitation::decode(&link).unwrap(), i);
+        let v = unwrap(INVITATION_PREFIX, &link).unwrap();
+        let Value::Map(m) = &v else {
+            panic!("not a map")
+        };
+        assert!(m.contains(&(Value::Uint(1), Value::Uint(2))));
+        // Version 2 without key 5, version 1 with key 5, version 3: refused.
+        let base = invitation();
+        let bad = |version: u64, with: bool| {
+            let mut e = vec![
+                (1, Value::Uint(version)),
+                (2, Value::text(&base.address)),
+                (3, Value::bytes(&base.roots)),
+                (4, Value::text(&base.fingerprint)),
+            ];
+            if with {
+                e.push((5, i.policy_locker.unwrap().to_value()));
+            }
+            wrap(INVITATION_PREFIX, &Value::map(e)).unwrap()
+        };
+        assert!(Invitation::decode(&bad(2, false)).is_err());
+        assert!(Invitation::decode(&bad(1, true)).is_err());
+        assert!(Invitation::decode(&bad(3, true)).is_err());
+        assert!(Invitation::decode(&bad(1, false)).is_ok());
+        // A malformed designation.
+        let mut e = vec![
+            (1, Value::Uint(2)),
+            (2, Value::text(&base.address)),
+            (3, Value::bytes(&base.roots)),
+            (4, Value::text(&base.fingerprint)),
+        ];
+        e.push((
+            5,
+            Value::map(vec![
+                (1, Value::bytes(&[8; 16])),
+                (2, Value::bytes(&[9; 47])),
+            ]),
+        ));
+        let t = wrap(INVITATION_PREFIX, &Value::map(e)).unwrap();
+        assert!(Invitation::decode(&t).is_err());
+    }
+
+    #[test]
+    fn offers_of_an_org_policy_carry_the_rules() {
+        use hirzla_access::org_policy::{OrgRules, Rules};
+        let mut rules = OrgRules::default();
+        rules.by_kind.insert(
+            2,
+            Rules {
+                export: Some(false),
+                ..Rules::default()
+            },
+        );
+        let o = ApprovalOffer {
+            locker_id: [1; 16],
+            request_id: [2; 16],
+            action: 5,
+            target: None,
+            detail: None,
+            issuer: [4; 16],
+            issuer_device: [5; 16],
+            rules: Some(rules.clone()),
+        };
+        let t = o.encode().unwrap();
+        assert_eq!(ApprovalOffer::decode(&t).unwrap(), o);
+        for (action, target, detail, with_rules) in [
+            (5, None, None, false),
+            (5, Some([3; 16]), None, true),
+            (5, None, Some(2), true),
+            (3, None, Some(2), true),
+            (4, None, None, false),
+            (4, None, None, true),
+        ] {
+            let bad = ApprovalOffer {
+                action,
+                target,
+                detail,
+                rules: with_rules.then(|| rules.clone()),
+                ..o.clone()
+            };
+            assert!(bad.encode().is_err(), "{action}");
+        }
+        // Action 4 never decodes, even well formed.
+        let v = Value::map(vec![
+            (1, Value::Uint(1)),
+            (2, Value::bytes(&[1; 16])),
+            (3, Value::bytes(&[2; 16])),
+            (4, Value::Uint(4)),
+            (7, Value::bytes(&[4; 16])),
+            (8, Value::bytes(&[5; 16])),
+        ]);
+        assert!(ApprovalOffer::decode(&wrap(OFFER_PREFIX, &v).unwrap()).is_err());
+    }
+
+    /// The policy locker fingerprint of `hirzla-vault` is the key fingerprint of § 3.1 over
+    /// the encoded object: two independent base32 encoders agree.
+    #[test]
+    fn policy_locker_fingerprint_matches_the_fingerprint_construction() {
+        let (locker, op) = ([7u8; 16], [3u8; 48]);
+        let object = cbor::encode(&Value::map(vec![
+            (1, Value::text("hirzla/v1/policy-locker")),
+            (2, Value::bytes(&locker)),
+            (3, Value::bytes(&op)),
+        ]))
+        .unwrap();
+        assert_eq!(
+            hirzla_vault::model::policy_locker_fingerprint(&locker, &op).unwrap(),
+            fingerprint(&object)
+        );
     }
 
     #[test]

@@ -29,6 +29,8 @@ fn kind_name(kind: u8) -> &'static str {
         4 => "fido2",
         5 => "hello",
         6 => "recovery",
+        // The vault is bound to this device (ADR 0087): set and removed from the command line.
+        8 => "bound",
         _ => "unknown",
     }
 }
@@ -327,6 +329,7 @@ mod tests {
         assert_eq!(json["needs_pin"], true);
         assert_eq!(kind_name(1), "password");
         assert_eq!(kind_name(6), "recovery");
+        assert_eq!(kind_name(8), "bound");
         assert_eq!(kind_name(99), "unknown");
     }
 

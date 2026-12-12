@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://phdhebde.github.io/Hirzla/">Site et documentation</a> ·
+  <a href="https://docs.hirzla.fr/">Site et documentation</a> ·
   <a href="https://github.com/Phdhebde/Hirzla/releases/latest">Télécharger</a> ·
-  <a href="https://phdhebde.github.io/Hirzla/installer/">Installer</a> ·
-  <a href="https://phdhebde.github.io/Hirzla/aide/faq/">Questions fréquentes</a> ·
+  <a href="https://docs.hirzla.fr/installer/">Installer</a> ·
+  <a href="https://docs.hirzla.fr/aide/faq/">Questions fréquentes</a> ·
   <a href="CHANGELOG.md">Notes de version</a>
 </p>
 
@@ -55,8 +55,8 @@ puisse lire un seul secret.
   appel réseau non configuré, mises à jour hors ligne signées.
 - **Noyau isolé.** Les clés vivent dans un seul processus. L'application, l'extension et la
   ligne de commande ne reçoivent que le secret demandé.
-- **Vérifiable.** Empreintes signées, provenance de compilation, nomenclatures logicielles,
-  compilation reproductible sous Linux.
+- **Vérifiable.** Empreintes `SHA256SUMS`, provenance de compilation Sigstore, manifeste des
+  clients signé par la clé d'éditeur, nomenclatures logicielles, exécutables Linux reproductibles.
 - **Écrit en Rust**, interface Tauri, sans cryptographie maison.
 
 ## Ce que fait Hirzla
@@ -74,31 +74,32 @@ puisse lire un seul secret.
 | Serveur | `hirzlad` : synchronisation, casiers partagés, rôles, accords à plusieurs, registre de transparence des clés, journal d'audit |
 
 Les fichiers publiés, les nouveautés et les limites de chaque version sont dans les
-[notes de version](CHANGELOG.md). Une application Android est en développement.
+[notes de version](CHANGELOG.md). Des applications Android et iOS sont en développement, hors des fichiers publiés.
 
 ## Installer
 
 1. Téléchargez l'installeur de votre système sur la page
    [Releases](https://github.com/Phdhebde/Hirzla/releases).
-2. Vérifiez-le : empreintes `SHA256SUMS` signées en GPG et provenance de compilation.
+2. Vérifiez-le : empreintes `SHA256SUMS` et provenance de compilation
+   ([marche à suivre](https://docs.hirzla.fr/securite/verifier/)).
 3. Installez, puis créez votre coffre.
 
 | Système | Fichier | Guide |
 | --- | --- | --- |
-| Windows 10 et 11 | `Hirzla_<version>_x64_fr-FR.msi` | [Windows](https://phdhebde.github.io/Hirzla/installer/windows/) |
-| macOS 11 et suivants | paquet `.pkg` | [macOS](https://phdhebde.github.io/Hirzla/installer/macos/) |
-| Debian, Ubuntu | `Hirzla_<version>_amd64.deb` | [Linux](https://phdhebde.github.io/Hirzla/installer/linux/) |
-| Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` | [Linux](https://phdhebde.github.io/Hirzla/installer/linux/) |
+| Windows 10 et 11 | `Hirzla_<version>_x64_fr-FR.msi` | [Windows](https://docs.hirzla.fr/installer/windows/) |
+| macOS 11 et suivants | paquet `.pkg` | [macOS](https://docs.hirzla.fr/installer/macos/) |
+| Debian, Ubuntu | `Hirzla_<version>_amd64.deb` | [Linux](https://docs.hirzla.fr/installer/linux/) |
+| Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` | [Linux](https://docs.hirzla.fr/installer/linux/) |
 
 Le détail, hors ligne compris, est dans le [guide d'installation](docs/installation.md).
 
 ## Documentation
 
-Pour les utilisateurs et les administrateurs, le [site](https://phdhebde.github.io/Hirzla/) :
-[présentation](https://phdhebde.github.io/Hirzla/decouvrir/),
-[installation](https://phdhebde.github.io/Hirzla/installer/),
-[utilisation](https://phdhebde.github.io/Hirzla/utiliser/),
-[administration du serveur](https://phdhebde.github.io/Hirzla/administrer/).
+Pour les utilisateurs et les administrateurs, le [site](https://docs.hirzla.fr/) :
+[présentation](https://docs.hirzla.fr/decouvrir/),
+[installation](https://docs.hirzla.fr/installer/),
+[utilisation](https://docs.hirzla.fr/utiliser/),
+[administration du serveur](https://docs.hirzla.fr/administrer/).
 Ses sources sont dans [`website/`](website/).
 
 Pour les développeurs et les évaluateurs, les spécifications :
@@ -133,7 +134,7 @@ Windows. Les installeurs se construisent avec la CLI Tauri : voir
 [docs/livraison.md](docs/livraison.md) § 2. Une compilation de développement n'exige pas la
 signature des clients ; une version de livraison, si (`livraison.md` § 7).
 
-Le site se construit à part : voir [`website/README.md`](website/README.md).
+Le site se construit à part : voir [`website/README.md`](website/README.md). Le site vitrine [hirzla.fr](https://hirzla.fr) se construit aussi à part : voir [`vitrine/README.md`](vitrine/README.md).
 
 ## Contribuer
 
@@ -143,6 +144,10 @@ ou de la suite cryptographique passe d'abord par un ADR.
 ## Sécurité
 
 Pour signaler une vulnérabilité, voir [SECURITY.md](SECURITY.md). N'ouvrez pas de ticket public.
+
+## Contact
+
+Pour tout le reste (presse, partenariats, questions sur la licence) : contact@hirzla.fr.
 
 Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est ni certifié ni qualifié à ce jour.
 

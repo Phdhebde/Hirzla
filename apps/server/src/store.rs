@@ -32,6 +32,7 @@ use hirzla_access::profile::MemberProfile;
 use hirzla_crypto::sign::{ServerSigningKey, VerifyingKey};
 use hirzla_crypto::sym::{self, SealedBox, SymmetricKey};
 use hirzla_sync::control::DeviceRevocation;
+use hirzla_sync::text::PolicyLockerRef;
 use hirzla_sync::wire::Stub;
 use hirzla_vault::cbor::{self, bytes_max, fixed, uint, Fields, Value};
 use hirzla_vault::model::{DeviceCert, Id16, MemberKeys, OpId};
@@ -44,9 +45,9 @@ const RECORDS_FILE: &str = "records.log";
 const REWRITE_FILE: &str = "records.log.tmp";
 /// Empty file whose exclusive advisory lock marks the directory in use (ADR 0093).
 pub const LOCK_FILE: &str = "hirzlad.lock";
-/// Version of the data directory written (ADR 0040, 0047, 0069). Older versions are opened
-/// and upgraded when the first record of a later version is written.
-pub const STORE_VERSION: u64 = 5;
+/// Version of the data directory written (ADR 0040, 0047, 0069, 0070, 0086). Older versions
+/// are opened and upgraded when the first record of a later version is written.
+pub const STORE_VERSION: u64 = 6;
 /// Largest record (an operation of 4 MiB plus its framing).
 const MAX_RECORD: usize = 8 * 1024 * 1024;
 
@@ -65,8 +66,13 @@ pub struct SealHeader {
     pub server_key: VerifyingKey,
     /// Server signing key, sealed under the storage key.
     pub sealed_server_key: Vec<u8>,
-    /// Version of the directory: 1 (ADR 0028), 2 (ADR 0040), 3 (ADR 0047) or 4 (ADR 0069).
+    /// Version of the directory: 1 (ADR 0028), 2 (ADR 0040), 3 (ADR 0047), 4 (ADR 0069),
+    /// 5 (ADR 0070) or 6 (ADR 0086).
     pub version: u64,
+    /// Registered policy locker (key 8, version 6, ADR 0086 § 2.1): a clear copy for
+    /// `hirzlad invitation`, which reads the header without unsealing. The sealed
+    /// [`Record::PolicyLocker`] is what the server serves.
+    pub policy_locker: Option<PolicyLockerRef>,
 }
 
 fn aad(label: &str, server_id: &Id16, index: Option<u64>) -> Result<Vec<u8>, ServerError> {
@@ -79,7 +85,7 @@ fn aad(label: &str, server_id: &Id16, index: Option<u64>) -> Result<Vec<u8>, Ser
 
 impl SealHeader {
     fn to_value(&self) -> Value {
-        Value::map(vec![
+        let mut e = vec![
             (1, Value::Uint(self.version)),
             (2, Value::bytes(&self.server_id)),
             (3, Value::Uint(self.seal.code())),
@@ -92,13 +98,21 @@ impl SealHeader {
             (5, Value::bytes(&self.wrapped_storage_key)),
             (6, Value::bytes(self.server_key.as_bytes())),
             (7, Value::bytes(&self.sealed_server_key)),
-        ])
+        ];
+        if let Some(p) = &self.policy_locker {
+            e.push((8, p.to_value()));
+        }
+        Value::map(e)
     }
 
     fn from_value(v: &Value) -> Result<Self, ServerError> {
-        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7])?;
+        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8])?;
         let version = uint(f.req(1)?)?;
         if !(1..=STORE_VERSION).contains(&version) {
+            return Err(ServerError::Malformed);
+        }
+        let policy_locker = f.opt(8).map(PolicyLockerRef::from_value).transpose()?;
+        if policy_locker.is_some() && version < 6 {
             return Err(ServerError::Malformed);
         }
         let dealer = match f.req(4)? {
@@ -113,6 +127,7 @@ impl SealHeader {
             server_key: VerifyingKey::from_bytes(bytes_max(f.req(6)?, 8192)?)?,
             sealed_server_key: bytes_max(f.req(7)?, 16 * 1024)?.to_vec(),
             version,
+            policy_locker,
         })
     }
 
@@ -275,6 +290,14 @@ pub enum Record {
         /// Mail identifier.
         mail_id: Id16,
     },
+    /// The policy locker registered by the administrator (ADR 0086 § 2.1), once for the
+    /// life of the server.
+    PolicyLocker {
+        /// Its designation.
+        designation: PolicyLockerRef,
+        /// Registration time.
+        logged_ms: u64,
+    },
     /// A sealed chunk of an attachment.
     Chunk {
         /// Locker.
@@ -419,6 +442,14 @@ impl Record {
                 (2, Value::bytes(to)),
                 (3, Value::bytes(mail_id)),
             ]),
+            Record::PolicyLocker {
+                designation,
+                logged_ms,
+            } => Value::map(vec![
+                (1, Value::Uint(15)),
+                (2, designation.to_value()),
+                (3, Value::Uint(*logged_ms)),
+            ]),
         }
     }
 
@@ -432,6 +463,7 @@ impl Record {
             Record::LateSeen { .. } => 3,
             Record::Profile { .. } => 4,
             Record::Mail { .. } | Record::MailDone { .. } => 5,
+            Record::PolicyLocker { .. } => 6,
             _ => 1,
         }
     }
@@ -559,6 +591,13 @@ impl Record {
                 Record::MailDone {
                     to: fixed::<16>(f.req(2)?)?,
                     mail_id: fixed::<16>(f.req(3)?)?,
+                }
+            }
+            15 => {
+                let f = Fields::new(v, &[1, 2, 3])?;
+                Record::PolicyLocker {
+                    designation: PolicyLockerRef::from_value(f.req(2)?)?,
+                    logged_ms: uint(f.req(3)?)?,
                 }
             }
             _ => return Err(ServerError::Malformed),
@@ -717,6 +756,7 @@ impl Store {
             server_key: server_key.verifying_key().clone(),
             sealed_server_key: sealed.as_bytes().to_vec(),
             version: STORE_VERSION,
+            policy_locker: None,
         };
         let enc = cbor::encode(&header.to_value())?;
         let mut f = OpenOptions::new()
@@ -822,6 +862,27 @@ impl Store {
             .append(true)
             .open(self.dir.join(RECORDS_FILE))?;
         self.next = records.len() as u64;
+        Ok(())
+    }
+
+    /// Records the policy locker (ADR 0086 § 2.1): the sealed record first, then the clear
+    /// copy in the header for `hirzlad invitation`.
+    ///
+    /// # Errors
+    /// [`ServerError::Storage`] or [`ServerError::Io`].
+    pub fn register_policy_locker(
+        &mut self,
+        designation: PolicyLockerRef,
+        now: u64,
+    ) -> Result<(), ServerError> {
+        self.append(&Record::PolicyLocker {
+            designation,
+            logged_ms: now,
+        })?;
+        let mut h = self.header.clone();
+        h.policy_locker = Some(designation);
+        h.write(&self.dir)?;
+        self.header = h;
         Ok(())
     }
 

@@ -35,6 +35,8 @@ pub struct Enrolling {
     server_fingerprint: String,
     code: String,
     received: Option<Enrolment>,
+    /// Policy locker designated by an invitation link version 2 (ADR 0086 § 2.1).
+    policy_locker: Option<hirzla_sync::text::PolicyLockerRef>,
 }
 
 /// Opens a session as a device being enrolled (`Hello` only), checking the server key
@@ -122,6 +124,7 @@ impl Enrolling {
                 server_fingerprint,
                 code,
                 received: None,
+                policy_locker: inv.policy_locker,
             },
             reply,
         ))
@@ -207,6 +210,7 @@ impl Enrolling {
             roots: self.roots,
             server_fingerprint: self.server_fingerprint,
             issuer: received.issuer,
+            policy_locker: self.policy_locker,
         })
     }
 }
@@ -231,6 +235,8 @@ pub struct Enrolled {
     pub server_fingerprint: String,
     /// Certificate of the certification device that enrolled this one.
     pub issuer: DeviceCert,
+    /// Policy locker designated by the invitation, pinned at join (ADR 0086 § 2.1).
+    pub policy_locker: Option<hirzla_sync::text::PolicyLockerRef>,
 }
 
 impl ServerMode {
@@ -247,12 +253,13 @@ impl ServerMode {
         roots: Vec<u8>,
         server_fingerprint: &str,
         issuer: &DeviceCert,
+        policy_locker: Option<hirzla_sync::text::PolicyLockerRef>,
     ) -> Result<(), ServerCode> {
         self.join(vault, url, roots, Some(server_fingerprint))?;
         write_log(&self.joined()?.keylog.monitor)?
             .expect_own_device(issuer)
             .map_err(internal)?;
-        Ok(())
+        self.note_designation(vault, policy_locker)
     }
 
     /// `DeviceEnrolFetch` (134): the keys dropped at the rendezvous of `typed`, checked
@@ -405,10 +412,17 @@ impl ServerMode {
         if !j.info.server_key_verified {
             return Err(ServerCode::ServerUnverified);
         }
+        // Version 2 with the pinned policy locker (ADR 0086 § 2.1), version 1 without.
         let link = Invitation {
             address: j.info.url.clone(),
             roots: j.roots.clone(),
             fingerprint: fingerprint(&j.info.server_key),
+            policy_locker: j.info.policy_locker.as_ref().map(|p| {
+                hirzla_sync::text::PolicyLockerRef {
+                    locker: p.locker,
+                    create_op: p.create_op,
+                }
+            }),
         }
         .encode()
         .map_err(internal)?;

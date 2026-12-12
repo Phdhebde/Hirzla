@@ -13,7 +13,7 @@ ici par leur seul nom.
 | macOS 11 et suivants | Paquet d'installation (ADR 0065) | `Hirzla_<version>_<arch>.pkg`, construit par `.github/scripts/macos-pkg.sh` à partir de `macos/Hirzla.app` |
 | Debian, Ubuntu | Paquet deb | `deb/Hirzla_<version>_amd64.deb` |
 | Fedora, RHEL, openSUSE | Paquet rpm | `rpm/Hirzla-<version>-1.x86_64.rpm` |
-| Autres Linux | AppImage | `appimage/Hirzla_<version>_amd64.AppImage` |
+| Autres Linux | AppImage, écartée par le flux si linuxdeploy a modifié un exécutable ; c'est arrivé à chaque version, aucune AppImage n'est publiée à ce jour | `appimage/Hirzla_<version>_amd64.AppImage` |
 
 Chaque installeur dépose **quatre exécutables et le manifeste des clients dans le même
 répertoire** : `hirzla-desktop` (l'application), `hirzla-core` (le noyau), `hirzla` (la ligne

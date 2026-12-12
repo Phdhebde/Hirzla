@@ -9,13 +9,17 @@ import {
   generate,
   listForTab,
   lockVault,
+  prepareGeneratedForTab,
   showApp,
   readLoginForTab,
   saveLogin,
+  saveTargets,
   useGeneratedForTab,
 } from './lib/actions.js';
+import { bindDestination } from './lib/destination.js';
 import { messageFor } from './lib/decide.js';
-import { CONTENT_SCRIPTS, ORIGINS, SCRIPT_IDS } from './lib/passkey.js';
+import { ORIGINS } from './lib/passkey.js';
+import { injectOpenTabs, passkeyModeOn, registerScripts, unregisterScripts } from './lib/passkey-mode.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,6 +29,8 @@ let origin = null;
 let vaults = [];
 /** Login waiting for the user's confirmation; dropped on save or cancel. */
 let pending = null;
+/** The locker and folder chosen in the save form, or null when none is offered. */
+let destination = () => null;
 
 function show(id, on = true) {
   $(id).hidden = !on;
@@ -106,8 +112,17 @@ function openVaults() {
   return vaults.filter((v) => v.state === 'unlocked').sort((a, b) => Number(b.target) - Number(a.target));
 }
 
-function openSaveForm(login) {
-  pending = { origin: login.origin, password: login.password };
+/**
+ * The save form. A login read from the page is saved as is; a generated password is saved
+ * first, then filled into the page (`generated`): a click in the page closes the popup, and
+ * a password filled but not saved would be lost.
+ */
+function openSaveForm(login, generated = false) {
+  pending = { origin: login.origin, password: login.password, generated };
+  $('save-what').textContent = generated
+    ? 'Le mot de passe généré sera enregistré, puis rempli dans la page,'
+    : 'Le mot de passe saisi dans la page sera enregistré';
+  $('save-submit').textContent = generated ? 'Enregistrer et remplir' : 'Enregistrer';
   $('save-title').value = login.title ?? '';
   $('save-username').value = login.username ?? '';
   $('save-origin').textContent = login.origin;
@@ -122,12 +137,36 @@ function openSaveForm(login) {
     }),
   );
   show('save-vault-field', choices.length > 0);
+  $('save-vault').onchange = () => loadDestinations();
+  loadDestinations();
   show('save');
   show('actions', false);
 }
 
+/** The vault chosen in the save form, or '' when no choice is offered. */
+function chosenVault() {
+  return $('save-vault-field').hidden ? '' : $('save-vault').value;
+}
+
+/**
+ * The lockers and folders of the vault chosen in the save form. Without them (older core,
+ * refusal), no list: the login goes to the personal locker, as before.
+ */
+async function loadDestinations() {
+  destination = () => null;
+  show('save-where', false);
+  const vault = chosenVault();
+  const r = await saveTargets(vault ? { vault } : null);
+  // The form may have been closed, or another vault chosen, meanwhile.
+  if (!pending || chosenVault() !== vault || !r.ok || r.lockers.length === 0) return;
+  destination = bindDestination($('save-locker'), $('save-folder'), r.lockers);
+  show('save-where');
+}
+
 function closeSaveForm() {
   pending = null;
+  destination = () => null;
+  show('save-where', false);
   $('save').reset();
   show('save', false);
   show('actions', origin !== null);
@@ -171,17 +210,6 @@ async function refresh() {
   if (r.entries.length === 0) sayText('Aucun identifiant enregistré pour ce site exact.');
 }
 
-/** Whether the passkey mode is on: permission granted and scripts registered. */
-async function passkeysOn() {
-  try {
-    const granted = await api.permissions.contains({ origins: ORIGINS });
-    const scripts = await api.scripting.getRegisteredContentScripts({ ids: SCRIPT_IDS });
-    return granted && scripts.length === SCRIPT_IDS.length;
-  } catch {
-    return false;
-  }
-}
-
 function showPasskeys(on) {
   $('passkeys-toggle').textContent = on ? 'Désactiver' : 'Activer';
   $('passkeys-state').textContent = on
@@ -193,18 +221,19 @@ function showPasskeys(on) {
 async function togglePasskeys() {
   const button = $('passkeys-toggle');
   button.disabled = true;
-  try {
-    if (await passkeysOn()) {
-      await api.scripting.unregisterContentScripts({ ids: SCRIPT_IDS }).catch(() => {});
-      await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
-    } else {
-      await api.scripting.unregisterContentScripts({ ids: SCRIPT_IDS }).catch(() => {});
-      await api.scripting.registerContentScripts(CONTENT_SCRIPTS);
-    }
-  } catch {
-    sayText('Les clés d’accès n’ont pas pu être activées.');
+  const wasOn = await passkeyModeOn();
+  if (wasOn) {
+    await unregisterScripts();
+    await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
+  } else {
+    // The background script does the same as soon as the permission is granted, in case
+    // the browser's prompt closed this popup.
+    await registerScripts();
+    await injectOpenTabs();
   }
-  showPasskeys(await passkeysOn());
+  const on = await passkeyModeOn();
+  showPasskeys(on);
+  if (!wasOn && !on) sayText('Les clés d’accès n’ont pas pu être activées.');
   button.disabled = false;
 }
 
@@ -221,18 +250,28 @@ async function main() {
   $('save').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (!pending) return;
-    const chosen = $('save-vault-field').hidden ? '' : $('save-vault').value;
+    const chosen = chosenVault();
+    const { origin: to, password, generated } = pending;
+    $('save-submit').disabled = true;
     const r = await saveLogin(
-      pending.origin,
+      to,
       {
         title: $('save-title').value.trim(),
         username: $('save-username').value.trim() || null,
-        password: pending.password,
+        password,
       },
-      chosen ? { vault: chosen } : null,
+      { ...(chosen ? { vault: chosen } : {}), ...(destination() ?? {}) },
     );
-    closeSaveForm();
+    $('save-submit').disabled = false;
+    // Refused (already saved, locked…): the form stays, nothing is filled.
     if (!r.ok) return say(r.error);
+    closeSaveForm();
+    if (generated) {
+      const used = await useGeneratedForTab(tab, password);
+      await refresh();
+      if (!used.ok) return sayText(`Identifiant enregistré, mais pas rempli : ${messageFor(used.error)}`);
+      return sayText('Identifiant enregistré et rempli dans la page.');
+    }
     await refresh();
     sayText('Identifiant enregistré.');
   });
@@ -249,9 +288,9 @@ async function main() {
 
   $('gen-use').addEventListener('click', async () => {
     const password = $('gen-value').textContent;
-    const r = await useGeneratedForTab(tab, password);
+    const r = await prepareGeneratedForTab(tab);
     if (!r.ok) return say(r.error);
-    openSaveForm({ ...r, password });
+    openSaveForm({ ...r, password }, true);
   });
 
   $('open-app').addEventListener('click', async () => {
@@ -273,7 +312,7 @@ async function main() {
       togglePasskeys();
     }
   });
-  showPasskeys(await passkeysOn());
+  showPasskeys(await passkeyModeOn());
 
   $('lock').addEventListener('click', async () => {
     const r = await lockVault();

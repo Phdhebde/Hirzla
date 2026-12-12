@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SchemaServeur from '../components/SchemaServeur.astro';
+import Capture from '../components/Capture.astro';
+import CarteTelechargement from '../components/CarteTelechargement.astro';
+import Cta from '../components/Cta.astro';
+import { TARGETS } from '../lib/release';
+import { docs, repoFile } from '../config';
+import { abs, SOFTWARE_ID } from '../lib/schema';
+
+const roles = [
+  ['Propriétaire', 'Oui', 'Oui', 'Oui', 'Oui'],
+  ['Gestionnaire', 'Oui', 'Oui', 'Oui', 'Non'],
+  ['Éditeur', 'Oui', 'Oui', 'Non', 'Non'],
+  ['Lecteur', 'Oui', 'Non', 'Non', 'Non'],
+  ['Auditeur', 'Non', 'Non', 'Non', 'Non (voit le journal, sans valeur)'],
+];
+
+const gouvernance = [
+  ['Quorum', 'Seul un propriétaire plus ancien agit seul. Retirer un propriétaire plus ancien exige l’accord de plusieurs propriétaires : deux par défaut.'],
+  ['Quarantaine', 'Une écriture concurrente d’une révocation n’est ni appliquée ni diffusée : elle attend la décision d’un propriétaire, et elle est rejetée par défaut après un délai.'],
+  ['Casier gelé', 'Si le registre annonce le retrait d’un membre mais que le serveur ne transmet pas la révocation dans l’heure, chaque poste gèle ses écritures dans ce casier. La lecture continue ; le gel se lève dès que la révocation arrive. Un serveur ne peut donc pas retenir un retrait en silence.'],
+  ['Accords à plusieurs', 'Une action sensible porte les signatures des propriétaires qui l’approuvent. Le serveur transporte les demandes sans pouvoir désigner qui les reçoit.'],
+];
+
+const prerequis = [
+  ['Système', 'Linux x86-64'],
+  ['Fichier', 'hirzlad-<version>-linux-x86_64.tar.gz, vérifié comme les installeurs'],
+  ['Réseau', 'Une adresse IP joignable par les postes (port 7443 par défaut) et une interface d’administration séparée'],
+  ['Certificats', 'Un certificat TLS du serveur émis par l’autorité de votre site, un certificat pour le port d’administration, une autorité pour les certificats clients des administrateurs'],
+  ['Dépositaires', 'Des personnes de confiance qui garderont les parts du sceau, par exemple trois'],
+  ['Accès sortant', 'Aucun : hirzlad n’ouvre aucune connexion sortante'],
+];
+
+const server = TARGETS.find((t) => t.id === 'server')!;
+const page = { '@type': 'WebPage', name: 'Mode Serveur de Hirzla : hirzlad', url: abs('/serveur/'), about: { '@id': SOFTWARE_ID }, inLanguage: 'fr-FR' };
+---
+<Base title="Mode Serveur : hirzlad, serveur aveugle"
+  description="hirzlad, le serveur auto-hébergé de Hirzla : casiers partagés, droits portés par des clés, quorum, registre de transparence et journal d’audit."
+  crumbs={[{ name: 'Mode Serveur', href: '/serveur/' }]} jsonLd={[page]}>
+  <PageHeader eyebrow="Pour les équipes et les organisations" title="Un serveur qui partage vos secrets sans pouvoir les lire"
+    lead="hirzlad est le serveur auto-hébergé de Hirzla. Il synchronise les postes et partage des casiers entre membres, avec des droits par rôle et un journal d’audit. Il est aveugle : il ne reçoit, ne stocke et ne journalise aucun secret en clair ni aucune clé capable d’en déchiffrer un.">
+    <p class="boutons">
+      <a class="bouton bouton-principal" href={docs('/administrer/')}>Installer le serveur</a>
+      <a class="bouton bouton-contour" href="#telecharger-hirzlad">Télécharger hirzlad</a>
+    </p>
+  </PageHeader>
+
+  <section class="section sans-trait" aria-labelledby="t-aveugle">
+    <div class="conteneur aveugle-grille">
+      <div>
+        <h2 id="t-aveugle">Un serveur aveugle</h2>
+        <p class="chapeau">Chaque modification est une opération chiffrée et signée par le poste qui l’écrit. Le serveur la range, l’ordonne et la redistribue. Il sait qu’une opération existe, pas ce qu’elle contient.</p>
+        <ul class="liste-points">
+          <li>Un administrateur du serveur, ou un attaquant qui le compromet, ne peut ni lire un secret ni s’attribuer un accès.</li>
+          <li>La connexion est protégée deux fois : par TLS 1.3 jusqu’au serveur, et par le chiffrement de bout en bout du contenu.</li>
+          <li>Le serveur connaît des métadonnées : identifiants opaques, tailles, heures de connexion. Aucun contenu, aucun nom de casier.</li>
+        </ul>
+      </div>
+      <SchemaServeur />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-droits">
+    <div class="conteneur">
+      <h2 id="t-droits">Les droits sont des clés</h2>
+      <p class="chapeau">
+        Donner accès à un casier, c’est chiffrer la clé du casier pour les appareils de la personne.
+        Le poste du propriétaire le fait lui-même, après avoir vérifié la clé publique du destinataire
+        dans le registre de transparence. Le serveur transporte cette enveloppe sans pouvoir l’ouvrir,
+        et ne peut pas accorder un droit à sa place.
+      </p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Les rôles d’un casier</caption>
+          <thead><tr><th scope="col">Rôle</th><th scope="col">Lire</th><th scope="col">Écrire</th><th scope="col">Partager</th><th scope="col">Gérer les rôles</th></tr></thead>
+          <tbody>{roles.map(([r, ...c]) => <tr><th scope="row">{r}</th>{c.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="texte-secondaire">L’administrateur du serveur gère les comptes et les invitations. Il n’a accès à aucun casier.</p>
+      <Capture name="membres-proprietaire" alt="Panneau des membres d’un casier partagé, vu par un propriétaire, avec le rôle de chaque membre" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-gouvernance">
+    <div class="conteneur">
+      <h2 id="t-gouvernance">Une gouvernance qui résiste à un seul compte compromis</h2>
+      <div class="grille grille-2">
+        {gouvernance.map(([t, d]) => <div class="carte apparait"><h3>{t}</h3><p class="texte-secondaire">{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-grille" aria-labelledby="t-traces">
+    <div class="conteneur grille grille-2">
+      <div>
+        <h2 id="t-traces">Registre de transparence et journal d’audit</h2>
+        <h3>Registre de transparence des clés</h3>
+        <p class="texte-secondaire">
+          Les clés publiques des membres et de leurs appareils sont inscrites dans un registre en ajout
+          seul. Chaque poste en garde la tête. Un serveur qui substitue une clé, montre des vues
+          différentes à chacun ou revient à une sauvegarde est détecté : le registre devient « suspect »
+          et le partage s’arrête. Un appareil inconnu inscrit à votre nom déclenche une alerte.
+        </p>
+        <h3>Journal d’audit</h3>
+        <p class="texte-secondaire">
+          Le serveur tient un journal chaîné et signé (SHA3-256), exportable vers l’outil de
+          supervision du site par syslog TLS. Il ne contient aucune valeur de secret. Un auditeur peut
+          le consulter sans lire un seul secret.
+        </p>
+      </div>
+      <div>
+        <h3>Révocation d’un appareil</h3>
+        <p class="texte-secondaire">
+          Un appareil perdu se révoque seul, sans toucher aux autres appareils de la personne. Les clés
+          des casiers qu’il pouvait lire changent ; à sa prochaine connexion, l’appareil révoqué vérifie
+          sa révocation et efface ses casiers partagés. La révocation n’efface pas ce qu’il a déjà lu :
+          l’application liste les secrets à changer.
+        </p>
+        <h3>Hors ligne d’abord</h3>
+        <p class="texte-secondaire">
+          Chaque poste garde un coffre complet et travaille sans réseau. Les modifications se fusionnent
+          à la reconnexion, de façon déterministe, sans conflit à résoudre à la main. Une panne du
+          serveur n’arrête personne.
+        </p>
+        <h3>Sceau partagé entre dépositaires</h3>
+        <p class="texte-secondaire">
+          La clé racine du serveur est protégée par un sceau partagé entre des dépositaires. Au
+          démarrage, le serveur reste scellé jusqu’à ce qu’un quorum de parts lui soit remis. Ces parts
+          n’ouvrent aucun secret d’utilisateur.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-deployer">
+    <div class="conteneur">
+      <h2 id="t-deployer">Déployer hirzlad chez vous</h2>
+      <p class="chapeau">hirzlad s’installe sur votre propre machine Linux, sans service tiers ni connexion sortante. Le port d’administration est distinct et exige un certificat client.</p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Prérequis, d’après le <a href={docs('/administrer/')}>guide d’administration</a></caption>
+          <tbody>{prerequis.map(([k, v = '']) => <tr><th scope="row">{k}</th><td>{k === 'Fichier' ? <><code>{v.split(',')[0]}</code>,{v.split(',').slice(1).join(',')}</> : v}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="grille grille-2 deployer">
+        <div id="telecharger-hirzlad"><CarteTelechargement target={server} /></div>
+        <div class="carte">
+          <h3>Guides d’administration</h3>
+          <ul class="liste-points">
+            <li><a href={docs('/administrer/')}>Installer le serveur : sceau, certificats, démarrage</a></li>
+            <li><a href={docs('/administrer/comptes/')}>Créer les comptes et inviter les postes</a></li>
+            <li><a href={docs('/administrer/exploitation/')}>Exploiter le serveur : sauvegarde, journal, mises à jour</a></li>
+            <li><a href={docs('/utiliser/rejoindre-un-serveur/')}>Rejoindre un serveur, côté utilisateur</a></li>
+            <li><a href={repoFile('docs/evaluation/guide-agd.md')}>Guide d’administration complet (configuration évaluée)</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="petit texte-secondaire">Licence : déployer hirzlad non modifié dans votre organisation ne demande aucune formalité. <a href="/licence/">Ce que permet l’AGPL</a>.</p>
+    </div>
+  </section>
+
+  <Cta title="Équipez votre organisation." text="Un serveur aveugle, sur votre infrastructure, sans abonnement."
+    primary={{ href: docs('/administrer/'), label: 'Installer le serveur' }}
+    secondary={{ href: '/entreprise/', label: 'Hirzla pour les entreprises' }} />
+</Base>
+
+<style>
+  .aveugle-grille { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 64rem) { .aveugle-grille { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
+  .liste-points { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+  .tableau { margin-block: 1.5rem; }
+  h3 { margin-top: 1.5rem; }
+  .deployer { margin-top: 2rem; align-items: start; }
+  .deployer h3 { margin-top: 0; }
+</style>

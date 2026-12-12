@@ -36,13 +36,14 @@ ML-DSA-87). Le noyau refuse de démarrer sans lui. Sous macOS, le paquet `.pkg` 
 
 ## Vérifier un téléchargement
 
+Marche à suivre complète : <https://docs.hirzla.fr/securite/verifier/>.
+
 1. Empreintes : `sha256sum -c SHA256SUMS --ignore-missing`.
-2. Signature des empreintes, avec la clé GPG de livraison publiée dans `SECURITY.md` :
-   `gpg --verify SHA256SUMS.asc SHA256SUMS`.
-3. Provenance de compilation (Sigstore) :
+2. Provenance de compilation (Sigstore) :
    `gh attestation verify FICHIER --repo Phdhebde/Hirzla`.
-4. Manifeste des clients, avec la clé publique d'éditeur publiée dans `SECURITY.md` :
-   `hirzla-signer verifier --publique editeur.pub hirzla-clients-linux-x86_64.manifest`.
+3. Manifeste des clients, avec la clé d'éditeur `docs/cles/hirzla-editeur.hex` du dépôt (outil
+   `hirzla-signer`, compilé depuis les sources de cette version) :
+   `hirzla-signer verifier --cles-hex "$(tr -d '\n' < docs/cles/hirzla-editeur.hex)" --version {{VERSION}} --plateforme linux-x86_64 hirzla-clients-linux-x86_64.manifest`.
 
 ## Avertissements à l'installation
 

@@ -1,0 +1,101 @@
+---
+/**
+ * "Il faut casser les deux": two scenarios side by side. In each, an attack breaks one
+ * layer and the other still holds the secret. One-shot animation when scrolled into view
+ * (under 5 s, never loops), replay button; fully readable without animation.
+ */
+interface Props { id?: string }
+const { id = 'schema-couches' } = Astro.props;
+const scenarios = [
+  {
+    key: 'classique',
+    titre: 'Un ordinateur quantique casse la couche classique',
+    casse: 'ext',
+    texte: 'ECDH P-384 et ECDSA P-384 tombent. ML-KEM-1024 et ML-DSA-87 tiennent : le secret reste scellé.',
+  },
+  {
+    key: 'pq',
+    titre: 'Une faille est trouvée dans un algorithme post-quantique',
+    casse: 'int',
+    texte: 'ML-KEM-1024 ou ML-DSA-87 tombe. ECDH et ECDSA P-384 tiennent : le secret reste scellé.',
+  },
+];
+// Hexagon helpers (pointy-top), in a 200×200 box.
+const hex = (r: number) =>
+  [0, 1, 2, 3, 4, 5].map((k) => {
+    const a = Math.PI / 2 - (k * Math.PI) / 3;
+    return `${(100 + r * Math.cos(a)).toFixed(2)},${(100 - r * Math.sin(a)).toFixed(2)}`;
+  }).join(' ');
+---
+<div class="couches" id={id} data-joue>
+  <div class="couches-grille">
+    {scenarios.map((s) => (
+      <figure class:list={['scenario', `casse-${s.casse}`]}>
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby={`${id}-${s.key}-t`}>
+          <title id={`${id}-${s.key}-t`}>{s.titre}. {s.texte}</title>
+          <g class="attaque" aria-hidden="true">
+            <line class="faisceau" x1="8" y1="100" x2={s.casse === 'ext' ? 128 : 150} y2="100" />
+            <circle class="impact" cx={s.casse === 'ext' ? 128 : 150} cy="100" r="5" />
+          </g>
+          <g transform="translate(120 0)">
+            <polygon class:list={['couche', 'couche-ext', { cassee: s.casse === 'ext' }]} points={hex(84)} />
+            <polygon class:list={['couche', 'couche-int', { cassee: s.casse === 'int' }]} points={hex(56)} />
+            <polygon class="noyau" points={hex(22)} />
+          </g>
+        </svg>
+        <figcaption>
+          <strong>{s.titre}</strong>
+          <span>{s.texte}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <ul class="legende" aria-label="Légende">
+    <li><span class="pastille pastille-ext" aria-hidden="true"></span>Couche classique : ECDH P-384, ECDSA P-384</li>
+    <li><span class="pastille pastille-int" aria-hidden="true"></span>Couche post-quantique : ML-KEM-1024, ML-DSA-87</li>
+    <li><span class="pastille pastille-noyau" aria-hidden="true"></span>Le secret</li>
+  </ul>
+  <button type="button" class="bouton bouton-gris bouton-petit rejouer" data-rejouer={id}>Rejouer l’animation</button>
+</div>
+
+<style>
+  .couches { position: relative; }
+  .couches-grille { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .scenario { margin: 0; background: var(--hz-surface-2); border-radius: var(--hz-rayon); padding: 1.25rem; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  figcaption { display: grid; gap: 0.35rem; margin-top: 0.75rem; }
+  figcaption strong { font-family: var(--hz-font-titre); font-weight: 500; font-size: 1.05rem; }
+  figcaption span { color: var(--hz-texte-secondaire); font-size: 0.95rem; }
+
+  .couche { fill: none; stroke-width: 9; stroke-linejoin: miter; }
+  .couche-ext { stroke: var(--hz-texte); }
+  .couche-int { stroke: var(--hz-repere); }
+  .noyau { fill: var(--hz-braise); }
+  .faisceau { stroke: var(--hz-alerte); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 7; }
+  .impact { fill: var(--hz-alerte); }
+  /* Final state (also the no-animation state): the broken layer is dashed and faded. */
+  .cassee { stroke-dasharray: 10 12; opacity: 0.38; }
+
+  .legende { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.92rem; color: var(--hz-texte-secondaire); }
+  .legende li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .pastille { width: 0.85rem; height: 0.85rem; display: inline-block; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .pastille-ext { background: var(--hz-texte); }
+  .pastille-int { background: var(--hz-repere); }
+  .pastille-noyau { background: var(--hz-braise); }
+  .rejouer { margin-top: 1rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .couches:not(.joue) .faisceau { stroke-dashoffset: 0; opacity: 0; }
+    :global(.js) .couches:not(.joue) .impact { opacity: 0; }
+    :global(.js) .couches:not(.joue) .cassee { stroke-dasharray: none; opacity: 1; }
+    .couches.joue .faisceau { animation: tir 1.2s var(--hz-ease-out) both; }
+    .couches.joue .impact { animation: impact 1.6s var(--hz-ease-out) both; }
+    .couches.joue .cassee { animation: casse 2.6s var(--hz-ease-out) both; }
+    .couches.joue .casse-int .faisceau, .couches.joue .casse-int .impact, .couches.joue .casse-int .cassee { animation-delay: 0.9s; }
+    .couches.joue .noyau { animation: tient 3.4s ease both; }
+  }
+  @keyframes tir { from { opacity: 0; transform: translateX(-40px); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes impact { 0%, 55% { opacity: 0; r: 2; } 70% { opacity: 1; r: 11; } to { opacity: 1; r: 5; } }
+  @keyframes casse { 0%, 45% { stroke-dasharray: 600 0; opacity: 1; } to { stroke-dasharray: 10 12; opacity: 0.38; } }
+  @keyframes tient { 0%, 60% { opacity: 1; } 75% { opacity: 0.7; } to { opacity: 1; } }
+</style>

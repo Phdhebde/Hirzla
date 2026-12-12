@@ -8,11 +8,10 @@
 // Nothing is stored: a pending request lives in memory until the user answers or closes the
 // window.
 
-import { ask, api } from './lib/actions.js';
+import { ask, api, saveTargets } from './lib/actions.js';
+import { injectOpenTabs, permissionGranted, registerScripts, scriptsRegistered, unregisterScripts } from './lib/passkey-mode.js';
 import {
-  CONTENT_SCRIPTS,
   ORIGINS,
-  SCRIPT_IDS,
   createMessage,
   domErrorFor,
   effectiveRpId,
@@ -48,12 +47,17 @@ async function details(p) {
   const base = { kind: p.kind, origin: p.origin, rpId: p.rpId };
   if (p.kind === 'create') {
     const status = await ask({ type: 'status' });
+    const error = !status.ok ? status.error : status.state === 'unlocked' ? null : status.state === 'absent' ? 'no_vault' : 'locked';
+    // Where the key may go (`api-locale.md` § 28); an older core: the personal locker.
+    const targets = error ? null : await saveTargets();
+    p.targets = targets?.ok ? targets.lockers : [];
     return {
       ...base,
       rpName: p.request.rpName,
       userName: p.request.userName,
       displayName: p.request.displayName,
-      error: !status.ok ? status.error : status.state === 'unlocked' ? null : status.state === 'absent' ? 'no_vault' : 'locked',
+      targets: p.targets,
+      error,
     };
   }
   const found = await candidatesFor(p);
@@ -78,8 +82,20 @@ function settle(p, result) {
   p.resolve(result);
 }
 
+/**
+ * The locker and folder the consent window chose, if they are among those offered: never a
+ * destination the core did not propose.
+ */
+function chosenDestination(p, where) {
+  if (!where || typeof where !== 'object' || typeof where.locker !== 'string') return null;
+  const t = (p.targets ?? []).find((x) => x.locker === where.locker);
+  if (!t) return null;
+  if (typeof where.folder !== 'string') return { locker: t.locker };
+  return t.folders.some((f) => f.folder === where.folder) ? { locker: t.locker, folder: where.folder } : null;
+}
+
 /** The user's choice in the consent window: does the work, returns what the window shows. */
-async function answer(p, choice, index) {
+async function answer(p, choice, index, where) {
   if (choice === 'cancel') {
     settle(p, { error: 'NotAllowedError' });
     return { done: true };
@@ -91,7 +107,12 @@ async function answer(p, choice, index) {
   if (choice !== 'use') return { done: false, error: 'bad_request' };
   let reply;
   if (p.kind === 'create') {
-    reply = await ask(createMessage(p.origin, p.request));
+    const m = createMessage(p.origin, p.request);
+    const dest = chosenDestination(p, where);
+    // The personal locker at its root is the default: no destination, any core takes it.
+    const personal = (p.targets ?? []).find((t) => t.personal);
+    if (dest && !(dest.locker === personal?.locker && dest.folder === undefined)) Object.assign(m, dest);
+    reply = await ask(m);
   } else {
     const c = p.candidates?.[index];
     if (!c) return { done: false, error: 'bad_request' };
@@ -124,6 +145,9 @@ async function answer(p, choice, index) {
 
 /** A request relayed from a page. Resolves with what the page script expects. */
 async function fromPage(message, sender) {
+  // A page loaded while the mode was on keeps its scripts after the mode is turned off:
+  // its requests go to the browser's own authenticator.
+  if (!(await scriptsRegistered())) return { fallback: true };
   const origin = senderOrigin(sender);
   if (!origin) return { fallback: true };
   const publicKey = revive(message.publicKey);
@@ -178,7 +202,7 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     } else if (message.consent === 'details') {
       work = details(p);
     } else if (message.consent === 'answer') {
-      work = answer(p, message.choice, Number(message.index));
+      work = answer(p, message.choice, Number(message.index), message.where);
     } else if (message.consent === 'ping') {
       // Keeps the background script alive while the window is open.
       work = Promise.resolve({ done: false });
@@ -198,26 +222,25 @@ api.windows.onRemoved.addListener((windowId) => {
 
 /** The mode is on only while both the permission and the scripts are there. */
 async function reconcile() {
-  let granted = false;
-  try {
-    granted = await api.permissions.contains({ origins: ORIGINS });
-  } catch {
-    granted = false;
+  if (!(await permissionGranted())) {
+    await unregisterScripts();
+    return;
   }
-  const registered = await api.scripting
-    .getRegisteredContentScripts({ ids: SCRIPT_IDS })
-    .catch(() => []);
-  if (!granted && registered.length > 0) {
-    await api.scripting.unregisterContentScripts({ ids: registered.map((s) => s.id) }).catch(() => {});
-  } else if (granted && registered.length > 0 && registered.length < SCRIPT_IDS.length) {
-    await api.scripting.unregisterContentScripts({ ids: registered.map((s) => s.id) }).catch(() => {});
-    await api.scripting.registerContentScripts(CONTENT_SCRIPTS).catch(() => {});
-  }
+  // Granted: the scripts must be there too. The popup registers them after the browser's
+  // prompt, but the prompt often closes the popup before it can.
+  await registerScripts();
 }
 
 // The user can take the permission back in the browser's settings: the mode goes off.
 api.permissions.onRemoved?.addListener(() => {
   reconcile();
+});
+// The permission is granted only by the user, from the popup's "Activer": the mode goes on,
+// in the tabs already open too.
+api.permissions.onAdded?.addListener(async (granted) => {
+  if (!granted?.origins?.some((o) => ORIGINS.includes(o))) return;
+  await registerScripts();
+  await injectOpenTabs();
 });
 api.runtime.onStartup?.addListener(() => {
   reconcile();

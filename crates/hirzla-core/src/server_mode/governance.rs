@@ -16,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use hirzla_access::approval::{verify_approval, ApprovalRequest, SensitiveAction};
 use hirzla_access::authz::Action;
 use hirzla_access::keylog::{device_cert_object, EntryKind};
+use hirzla_access::org_policy::OrgRules;
 use hirzla_access::{Denial, Role};
 use hirzla_sync::control::Approval;
 use hirzla_sync::replica::QuarantineCause;
@@ -86,17 +87,26 @@ pub(super) fn encode_requests(requests: &BTreeMap<Id16, PendingRequest>) -> Valu
                     10,
                     Value::Array(r.declined.iter().map(|m| Value::bytes(m)).collect()),
                 ));
+                // Version 6 (ADR 0086): the rules of an `OrgPolicy` request.
+                if let Some(rules) = &r.rules {
+                    e.push((11, rules.to_value()));
+                }
                 Value::map(e)
             })
             .collect(),
     )
 }
 
-pub(super) fn decode_requests(v: &Value) -> Result<BTreeMap<Id16, PendingRequest>, ServerCode> {
+/// Decodes the pending requests of an annex of `version`: action 5 and key 11 only from
+/// version 6 (`format.md` § 15.2).
+pub(super) fn decode_requests(
+    v: &Value,
+    version: u64,
+) -> Result<BTreeMap<Id16, PendingRequest>, ServerCode> {
     let mut out = BTreeMap::new();
     let mut last: Option<Id16> = None;
     for r in array_max(v, MAX_REQUESTS).map_err(corrupt)? {
-        let f = Fields::new(r, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map_err(corrupt)?;
+        let f = Fields::new(r, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).map_err(corrupt)?;
         let id = fixed::<16>(f.req(2).map_err(corrupt)?).map_err(corrupt)?;
         if last.is_some_and(|l| l >= id) {
             return Err(general(ErrorCode::Corrupt));
@@ -106,7 +116,14 @@ pub(super) fn decode_requests(v: &Value) -> Result<BTreeMap<Id16, PendingRequest
             .ok_or(general(ErrorCode::Corrupt))?;
         let target = f.opt(4).map(fixed::<16>).transpose().map_err(corrupt)?;
         let detail = f.opt(5).map(uint).transpose().map_err(corrupt)?;
-        if !shape_ok(action, target.as_ref(), detail) {
+        let rules = f
+            .opt(11)
+            .map(OrgRules::from_value)
+            .transpose()
+            .map_err(corrupt)?;
+        if !shape_ok(action, target.as_ref(), detail, rules.is_some())
+            || (version < 6 && action == QuorumAction::OrgPolicy)
+        {
             return Err(general(ErrorCode::Corrupt));
         }
         let approvals: Vec<Approval> = array_max(f.req(6).map_err(corrupt)?, MAX_APPROVALS)
@@ -159,6 +176,7 @@ pub(super) fn decode_requests(v: &Value) -> Result<BTreeMap<Id16, PendingRequest
                 sent_ms: f.opt(8).map(uint).transpose().map_err(corrupt)?,
                 recipients,
                 declined,
+                rules,
             },
         );
     }
@@ -341,16 +359,24 @@ pub(super) fn note_pending(w: &mut Watch, s: &Shared, now: u64) {
 // Approvals
 // -----------------------------------------------------------------------------------------
 
-/// Whether the target and detail fit the action (`sync-protocol.md` § 7.8).
-fn shape_ok(action: QuorumAction, target: Option<&Id16>, detail: Option<u64>) -> bool {
-    match (action, target, detail) {
-        (QuorumAction::OwnerRemoval, Some(_), None) => true,
-        (QuorumAction::OwnerRoleChange, Some(_), Some(r)) => {
+/// Whether the target, detail and rules fit the action (`sync-protocol.md` § 7.8): rules
+/// present if and only if the action is 5.
+fn shape_ok(action: QuorumAction, target: Option<&Id16>, detail: Option<u64>, rules: bool) -> bool {
+    match (action, target, detail, rules) {
+        (QuorumAction::OwnerRemoval, Some(_), None, false) => true,
+        (QuorumAction::OwnerRoleChange, Some(_), Some(r), false) => {
             Role::from_code(r).is_some_and(|r| r != Role::Owner)
         }
-        (QuorumAction::Policy, None, Some(q)) => (2..=16).contains(&q),
+        (QuorumAction::Policy, None, Some(q), false) => (2..=16).contains(&q),
+        (QuorumAction::OrgPolicy, None, None, true) => true,
         _ => false,
     }
+}
+
+/// `rules_hash` of an approval (`sync-protocol.md` § 7.7, key 9): present if and only if the
+/// request carries rules.
+fn rules_hash(rules: Option<&OrgRules>) -> Result<Option<[u8; 48]>, ServerCode> {
+    rules.map(OrgRules::hash).transpose().map_err(internal)
 }
 
 fn sensitive(action: QuorumAction) -> SensitiveAction {
@@ -358,6 +384,7 @@ fn sensitive(action: QuorumAction) -> SensitiveAction {
         QuorumAction::OwnerRemoval => SensitiveAction::OwnerRemoval,
         QuorumAction::OwnerRoleChange => SensitiveAction::OwnerRoleChange,
         QuorumAction::Policy => SensitiveAction::Policy,
+        QuorumAction::OrgPolicy => SensitiveAction::OrgPolicy,
     }
 }
 
@@ -370,6 +397,7 @@ fn action_of(action: QuorumAction, target: Option<Id16>, detail: Option<u64>) ->
             to: Role::from_code(detail?)?,
         }),
         QuorumAction::Policy => Some(Action::SetPolicy),
+        QuorumAction::OrgPolicy => Some(Action::SetOrgPolicy),
     }
 }
 
@@ -395,6 +423,7 @@ impl ServerMode {
             detail: p.detail,
             issuer: self.device.member_id(),
             issuer_device: self.device.device_id(),
+            rules: p.rules.clone(),
         }
         .encode()
         .map_err(internal)
@@ -429,7 +458,8 @@ impl ServerMode {
         })
     }
 
-    /// `QuorumPrepare` (`docs/api-locale.md` § 15.8, ADR 0044).
+    /// `QuorumPrepare` (`docs/api-locale.md` § 15.8, ADR 0044). Action 5 needs rules: it is
+    /// prepared by `OrgPolicyPropose` (§ 27.2), never here.
     pub(super) fn quorum_prepare(
         &mut self,
         vault: &Vault,
@@ -438,7 +468,22 @@ impl ServerMode {
         target: Option<Id16>,
         detail: Option<u64>,
     ) -> Result<ServerReply, ServerCode> {
-        if !shape_ok(action, target.as_ref(), detail) {
+        self.prepare_request(vault, locker, action, target, detail, None)
+            .map(ServerReply::Request)
+    }
+
+    /// Prepares an approval request and keeps it in the annex (`QuorumPrepare`,
+    /// `OrgPolicyPropose`).
+    pub(super) fn prepare_request(
+        &mut self,
+        vault: &Vault,
+        locker: Id16,
+        action: QuorumAction,
+        target: Option<Id16>,
+        detail: Option<u64>,
+        rules: Option<OrgRules>,
+    ) -> Result<QuorumState, ServerCode> {
+        if !shape_ok(action, target.as_ref(), detail, rules.is_some()) {
             return Err(general(ErrorCode::InvalidInput));
         }
         let me = self.me();
@@ -492,6 +537,7 @@ impl ServerMode {
             sent_ms: None,
             recipients: Vec::new(),
             declined: Vec::new(),
+            rules,
         };
         let state = self.quorum_state(request, &p)?;
         self.joined
@@ -500,7 +546,7 @@ impl ServerMode {
             .requests
             .insert(request, p);
         self.save(vault)?;
-        Ok(ServerReply::Request(state))
+        Ok(state)
     }
 
     /// Whether the current member may sign `offer` (`sync-protocol.md` § 7.8).
@@ -512,7 +558,12 @@ impl ServerMode {
             .get(&offer.locker_id)
             .ok_or(general(ErrorCode::NotFound))?;
         let action = QuorumAction::from_u64(offer.action).ok_or(ServerCode::ApprovalInvalid)?;
-        if !shape_ok(action, offer.target.as_ref(), offer.detail) {
+        if !shape_ok(
+            action,
+            offer.target.as_ref(),
+            offer.detail,
+            offer.rules.is_some(),
+        ) {
             return Err(ServerCode::ApprovalInvalid);
         }
         let state = s
@@ -588,6 +639,7 @@ impl ServerMode {
             issuer: offer.issuer,
             approver_member: me.member,
             approver_device: me.device,
+            rules_hash: rules_hash(offer.rules.as_ref())?,
         };
         let approval = self.device.approve(&request).map_err(internal)?;
         let token = ApprovalToken {
@@ -655,6 +707,7 @@ impl ServerMode {
             issuer: me.member,
             approver_member: a.member,
             approver_device: a.device,
+            rules_hash: rules_hash(p.rules.as_ref())?,
         };
         verify_approval(a, &request, cert).map_err(|_| bad)?;
         let mut p = p.clone();
@@ -715,6 +768,15 @@ impl ServerMode {
         // The state may have moved with the key log: check again before emitting.
         self.ensure_writable(&locker)?;
         quorum_check(self)?;
+        // A machine account is not left `Manager` by a role change either (ADR 0086 § 1),
+        // the same local control as `grant`.
+        if p.action == QuorumAction::OwnerRoleChange
+            && p.detail.and_then(Role::from_code) == Some(Role::Manager)
+            && p.target.and_then(|t| self.account_kind_of(&t))
+                == Some(hirzla_access::org_policy::AccountKind::Machine.code())
+        {
+            return Err(general(ErrorCode::InvalidInput));
+        }
         let now = self.now();
         let s = self.shared_mut(&locker)?;
         let joined = Some((request, p.approvals.clone()));
@@ -747,6 +809,13 @@ impl ServerMode {
                     .ok_or(general(ErrorCode::InvalidInput))?;
                 s.replica
                     .policy(q, request, p.approvals.clone())
+                    .map_err(emit)?;
+                None
+            }
+            QuorumAction::OrgPolicy => {
+                let rules = p.rules.clone().ok_or(general(ErrorCode::InvalidInput))?;
+                s.replica
+                    .org_policy(request, p.approvals.clone(), rules)
                     .map_err(emit)?;
                 None
             }
@@ -1091,6 +1160,9 @@ impl ServerMode {
         {
             return Err(ServerCode::InvitationInvalid);
         }
-        self.join(vault, &inv.address, inv.roots, Some(&fp))
+        let reply = self.join(vault, &inv.address, inv.roots, Some(&fp))?;
+        // A link version 2 designates the policy locker: pinned now (ADR 0086 § 2.1).
+        self.note_designation(vault, inv.policy_locker)?;
+        Ok(reply)
     }
 }

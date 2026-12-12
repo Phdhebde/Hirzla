@@ -1,0 +1,27 @@
+---
+/** Closing call to action: one primary pill per zone (Fonte / Givre), the rest outlined. */
+interface Props { title?: string; text?: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } }
+const {
+  title = 'Essayez Hirzla',
+  text = 'Gratuit, sans compte, sans télémétrie. Windows, macOS et Linux.',
+  primary = { href: '/telecharger/', label: 'Télécharger' },
+  secondary = { href: '/securite/', label: 'Comprendre la sécurité' },
+} = Astro.props;
+---
+<section class="cta section">
+  <div class="conteneur cta-boite">
+    <div>
+      <h2>{title}</h2>
+      <p class="texte-secondaire">{text}</p>
+    </div>
+    <div class="boutons">
+      <a class="bouton bouton-principal" href={primary.href}>{primary.label}</a>
+      <a class="bouton bouton-contour" href={secondary.href}>{secondary.label}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-boite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
+  h2 { margin-bottom: 0.35rem; }
+  p { margin: 0; }
+</style>

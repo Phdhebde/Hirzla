@@ -223,6 +223,14 @@ fn export_to<G: DerefMut<Target = Core>>(
     password: Option<Zeroizing<String>>,
     cost: ExportCost,
 ) -> Result<ExportReply, ExportCode> {
+    // Refused by the organisation policy (`export = false`, ADR 0086 § 3), before anything.
+    {
+        let mut core = lock();
+        core.vault().map_err(|e| ExportCode::General(e.code))?;
+        if !core.export_allowed() {
+            return Err(ExportCode::General(ErrorCode::PolicyEnforced));
+        }
+    }
     let path = check_new_path(path)?;
     let (password, drawn) = export_password(password)?;
     let (content, stats) = lock().export_prepare(locker)?;

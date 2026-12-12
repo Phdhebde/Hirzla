@@ -139,7 +139,7 @@ fn role_by_name(name: &str) -> Result<Role, String> {
     }
 }
 
-fn member_arg(typed: &str) -> Result<Id16, String> {
+pub(crate) fn member_arg(typed: &str) -> Result<Id16, String> {
     id_arg(typed, "MEMBRE")
 }
 
@@ -840,6 +840,7 @@ fn action_line(
             "quorum de propriétaires porté à {}",
             detail.unwrap_or_default()
         ),
+        QuorumAction::OrgPolicy => "changement de la politique de l'organisation".to_owned(),
     }
 }
 
@@ -1129,7 +1130,9 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
                  lire ni la signer.\n{}",
                 state_line(&q)
             ));
-            note("Les accords arrivent à vos prochaines synchronisations (« hirzla sync »).");
+            note(
+                "Les accords arrivent à vos prochaines synchronisations (« hirzla serveur sync »).",
+            );
             Ok(())
         }
         QuorumCommand::Inbox => {

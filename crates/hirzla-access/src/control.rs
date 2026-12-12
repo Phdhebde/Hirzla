@@ -1,5 +1,6 @@
 //! Control bodies of `docs/sync-protocol.md` § 7 (and kinds 31 to 34 of `docs/roles.md` and
-//! `docs/transparence.md`), with their canonical encoding and strict decoding.
+//! `docs/transparence.md`, 35 and 36 of ADR 0086), with their canonical encoding and strict
+//! decoding.
 //!
 //! These are the clear `ControlBody` of a control operation (`format.md` § 7.1, key 8). The
 //! envelope of the operation itself (`Operation`) belongs to `hirzla-vault` and
@@ -15,6 +16,7 @@ use hirzla_vault::cbor::{
 use hirzla_vault::model::{lens, DeviceCert, Id16, KeyEnvelopeEntry, MemberKeys, OpId, OpRef};
 
 use crate::keylog::KeyLogHead;
+use crate::org_policy::{AccountKind, OrgRules};
 use crate::role::{Role, SecretWrite};
 use crate::AccessError;
 
@@ -48,6 +50,10 @@ pub const KIND_GROUP_BIND: u64 = 32;
 pub const KIND_SECRET_ROLE: u64 = 33;
 /// Control kind `Checkpoint` (`transparence.md` § 3.6).
 pub const KIND_CHECKPOINT: u64 = 34;
+/// Control kind `AccountPut` (ADR 0086).
+pub const KIND_ACCOUNT_PUT: u64 = 35;
+/// Control kind `OrgPolicy` (ADR 0086).
+pub const KIND_ORG_POLICY: u64 = 36;
 
 /// Most envelopes in one operation.
 pub const MAX_ENVELOPES: usize = 100_000;
@@ -477,6 +483,37 @@ pub struct SecretRole {
     pub role: Option<SecretWrite>,
 }
 
+/// `AccountPut` (35): the kind of an account, in the policy locker (ADR 0086 § 1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountPut {
+    /// Member concerned; it need not hold a role in the locker.
+    pub member: Id16,
+    /// Account kind code. A code this version does not know leaves the operation valid
+    /// (`sync-protocol.md` § 7.3); [`AccountPut::kind`] is then `None`.
+    pub account_kind: u64,
+    /// Deadline, milliseconds since 1970; never for an internal account.
+    pub not_after_ms: Option<u64>,
+}
+
+impl AccountPut {
+    /// The account kind, if this version knows it.
+    #[must_use]
+    pub fn kind(&self) -> Option<AccountKind> {
+        AccountKind::from_code(self.account_kind)
+    }
+}
+
+/// `OrgPolicy` (36): the organisation policy, in the policy locker (ADR 0086 § 3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrgPolicy {
+    /// Request identifier.
+    pub request_id: Id16,
+    /// Approvals (action 5, bound to the rules by `rules_hash`), possibly empty.
+    pub approvals: Vec<Approval>,
+    /// Rules per account kind.
+    pub rules: OrgRules,
+}
+
 /// A clear control body.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ControlBody {
@@ -515,6 +552,10 @@ pub enum ControlBody {
     SecretRole(SecretRole),
     /// 34.
     Checkpoint(KeyLogHead),
+    /// 35.
+    AccountPut(AccountPut),
+    /// 36.
+    OrgPolicy(OrgPolicy),
 }
 
 impl ControlBody {
@@ -537,6 +578,8 @@ impl ControlBody {
             ControlBody::GroupBind(_) => KIND_GROUP_BIND,
             ControlBody::SecretRole(_) => KIND_SECRET_ROLE,
             ControlBody::Checkpoint(_) => KIND_CHECKPOINT,
+            ControlBody::AccountPut(_) => KIND_ACCOUNT_PUT,
+            ControlBody::OrgPolicy(_) => KIND_ORG_POLICY,
         }
     }
 
@@ -559,6 +602,7 @@ impl ControlBody {
             ControlBody::Grant(g) => g.approvals.as_deref().unwrap_or(&[]),
             ControlBody::Revoke(r) => r.approvals.as_deref().unwrap_or(&[]),
             ControlBody::Policy(p) => &p.approvals,
+            ControlBody::OrgPolicy(p) => &p.approvals,
             _ => &[],
         }
     }
@@ -597,6 +641,7 @@ impl ControlBody {
             ControlBody::Grant(g) => g.request_id,
             ControlBody::Revoke(r) => r.request_id,
             ControlBody::Policy(p) => Some(p.request_id),
+            ControlBody::OrgPolicy(p) => Some(p.request_id),
             _ => None,
         }
     }
@@ -690,6 +735,18 @@ impl ControlBody {
                 e.push((4, Value::Uint(s.role.map_or(0, SecretWrite::code))));
             }
             ControlBody::Checkpoint(h) => e.push((2, h.to_value())),
+            ControlBody::AccountPut(a) => {
+                e.push((2, Value::bytes(&a.member)));
+                e.push((3, Value::Uint(a.account_kind)));
+                if let Some(t) = a.not_after_ms {
+                    e.push((4, Value::Uint(t)));
+                }
+            }
+            ControlBody::OrgPolicy(p) => {
+                e.push((2, Value::bytes(&p.request_id)));
+                e.push((3, approvals_value(&p.approvals)));
+                e.push((4, p.rules.to_value()));
+            }
         }
         Ok(Value::map(e))
     }
@@ -869,6 +926,31 @@ impl ControlBody {
                 let f = Fields::new(v, &[1, 2])?;
                 kind_is(&f, kind)?;
                 ControlBody::Checkpoint(KeyLogHead::from_value(f.req(2)?)?)
+            }
+            KIND_ACCOUNT_PUT => {
+                let f = Fields::new(v, &[1, 2, 3, 4])?;
+                kind_is(&f, kind)?;
+                let account_kind = uint(f.req(3)?)?;
+                let not_after_ms = f.opt(4).map(uint).transpose()?;
+                // Never a deadline for an internal account; an unknown kind keeps its deadline
+                // (`sync-protocol.md` § 7.3).
+                if account_kind == AccountKind::Internal.code() && not_after_ms.is_some() {
+                    return Err(AccessError::Malformed);
+                }
+                ControlBody::AccountPut(AccountPut {
+                    member: id(f.req(2)?)?,
+                    account_kind,
+                    not_after_ms,
+                })
+            }
+            KIND_ORG_POLICY => {
+                let f = Fields::new(v, &[1, 2, 3, 4])?;
+                kind_is(&f, kind)?;
+                ControlBody::OrgPolicy(OrgPolicy {
+                    request_id: id(f.req(2)?)?,
+                    approvals: decode_approvals(f.req(3)?, true)?,
+                    rules: OrgRules::from_value(f.req(4)?)?,
+                })
             }
             _ => return Err(AccessError::Malformed),
         })

@@ -46,7 +46,7 @@ pub fn kind_from_name(name: &str) -> Option<u8> {
     }
 }
 
-fn kind_label(kind: u8) -> &'static str {
+pub(crate) fn kind_label(kind: u8) -> &'static str {
     match kind {
         1 => "mot de passe maître",
         2 => "TPM",
@@ -105,6 +105,7 @@ fn method_message(code: MethodCode, retry_after_s: Option<u64>) -> String {
             code,
             retry_after_s,
             versions: Vec::new(),
+            detail: retry_after_s,
         }),
         MethodCode::Unavailable => "cette méthode n'est pas disponible sur ce poste (matériel \
              absent, système trop ancien ou prise en charge non compilée)."

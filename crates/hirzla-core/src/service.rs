@@ -20,8 +20,8 @@ use crate::events::{Event, LockReason, Log, VaultRefusal};
 use crate::generator;
 use crate::origin::origin_host;
 use crate::proto::{
-    ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, LockerEntry, Reply, Request, Selector,
-    StatusInfo, VaultInfo, VaultMode, VaultState, SUPPORTED_VERSIONS,
+    ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, LockerEntry, Reply, Request, SaveTarget,
+    Selector, StatusInfo, VaultInfo, VaultMode, VaultState, SUPPORTED_VERSIONS,
 };
 use crate::selfmode::proto::SystemEventKind;
 use crate::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
@@ -90,6 +90,13 @@ pub struct Core {
     /// The registered vault this core was started for (`--vault-id`, `docs/api-locale.md`
     /// § 25.3): any other vault at the path is refused, and no vault is ever created.
     expected_vault: Option<Id16>,
+    /// The organisation policy applied to the open vault (ADR 0086), computed at each opening
+    /// and after each server mode request; `None` in mode Self or while locked.
+    pub(crate) policy: Option<crate::server_mode::OrgState>,
+    /// Keys of `Rules` applied, as last logged (`org_policy_applied`).
+    pub(crate) policy_logged: Option<u16>,
+    /// Organisation alerts in force, as last logged (`org_alert`).
+    pub(crate) alerts_logged: Vec<u64>,
 }
 
 /// Deletes the file at `path`; nothing there is no error. `Internal` otherwise.
@@ -250,6 +257,9 @@ impl Core {
             verified_at: None,
             enrolling: None,
             expected_vault: None,
+            policy: None,
+            policy_logged: None,
+            alerts_logged: Vec::new(),
         }
     }
 
@@ -295,22 +305,46 @@ impl Core {
     /// back to the default, `docs/api-locale.md` § 6.4).
     #[must_use]
     pub fn auto_lock_delay(&self) -> Duration {
-        if let Some(d) = self.config.auto_lock {
-            return d;
-        }
-        let s = self.settings().auto_lock_s;
-        let s = if s == 0 {
-            Settings::default().auto_lock_s
+        let local = if let Some(d) = self.config.auto_lock {
+            d
         } else {
-            s
+            let s = self.settings().auto_lock_s;
+            let s = if s == 0 {
+                Settings::default().auto_lock_s
+            } else {
+                s
+            };
+            Duration::from_secs(s)
         };
-        Duration::from_secs(s)
+        // The stricter of the local setting and the organisation's rule (ADR 0086 § 3).
+        match self.rules().and_then(|r| r.auto_lock_max_s) {
+            Some(max) => local.min(Duration::from_secs(max)),
+            None => local,
+        }
+    }
+
+    /// The rules of the organisation policy applied to the open vault, if any.
+    pub(crate) fn rules(&self) -> Option<&hirzla_access::org_policy::Rules> {
+        self.policy.as_ref().map(|p| &p.rules)
+    }
+
+    /// The clipboard clearing delay in force: the stricter of the setting and the rule.
+    #[must_use]
+    pub fn clipboard_clear_s(&self) -> u64 {
+        let local = self.settings().clipboard_clear_s;
+        match self.rules().and_then(|r| r.clipboard_clear_max_s) {
+            Some(max) => local.min(max),
+            None => local,
+        }
     }
 
     /// Locks the vault: every key and unsealed index fragment is erased as it is dropped.
     pub fn lock(&mut self, reason: LockReason) {
         self.server = None;
         self.verified_at = None;
+        self.policy = None;
+        self.policy_logged = None;
+        self.alerts_logged.clear();
         if let Some(v) = self.vault.take() {
             v.close();
             self.log.record(Event::Locked { reason });
@@ -339,6 +373,10 @@ impl Core {
         {
             self.lock(LockReason::Inactivity);
         }
+        // The account's deadline, at the server's estimated time (ADR 0086 § 3.2).
+        if self.vault.is_some() && self.deadline_passed().is_some() {
+            let _ = self.apply_policy();
+        }
     }
 
     /// The system sleeps or locks the session: locks the vault if its settings say so.
@@ -348,9 +386,17 @@ impl Core {
             return false;
         };
         let s = vault.settings();
+        // A rule `true` imposes the lock whatever the local setting (ADR 0086 § 3).
+        let rules = self.rules();
         let (wanted, reason) = match kind {
-            SystemEventKind::Sleep => (s.lock_on_sleep, LockReason::Sleep),
-            SystemEventKind::SessionLock => (s.lock_on_session_lock, LockReason::SessionLock),
+            SystemEventKind::Sleep => (
+                s.lock_on_sleep || rules.and_then(|r| r.lock_on_sleep) == Some(true),
+                LockReason::Sleep,
+            ),
+            SystemEventKind::SessionLock => (
+                s.lock_on_session_lock || rules.and_then(|r| r.lock_on_session_lock) == Some(true),
+                LockReason::SessionLock,
+            ),
         };
         if wanted {
             self.lock(reason);
@@ -368,6 +414,7 @@ impl Core {
                     code: ErrorCode::Throttled,
                     retry_after_s: Some(wait.as_secs() + u64::from(wait.subsec_nanos() > 0)),
                     versions: Vec::new(),
+                    detail: None,
                 });
             }
         }
@@ -405,7 +452,10 @@ impl Core {
         self.last_activity = Instant::now();
         self.verified_at = Some(self.last_activity);
         self.log.record(Event::Unlocked);
-        Ok(())
+        // The organisation policy applies at once; an expired account or a policy this
+        // version cannot read locks the vault again (ADR 0086, `docs/api-locale.md` § 27.3).
+        // A deadline passed is checked once more against the policy locker alone (§ 27.4).
+        self.apply_policy_at_opening()
     }
 
     /// Answers one request and logs its outcome (operation and result code only).
@@ -424,6 +474,10 @@ impl Core {
     pub fn handle_server(&mut self, request: ServerRequest) -> Result<ServerReply, ServerCode> {
         let op = request.op();
         let result = self.dispatch_server(request);
+        // What the server brought may change the policy, the kind or the deadline.
+        if self.vault.is_some() {
+            let _ = self.apply_policy();
+        }
         self.log.record(Event::ServerRequest {
             op,
             result: result.as_ref().map_or_else(|c| c.name(), |_| "ok"),
@@ -545,6 +599,7 @@ impl Core {
                     enrolled.roots,
                     &enrolled.server_fingerprint,
                     &enrolled.issuer,
+                    enrolled.policy_locker,
                 )?;
                 // Shared lockers arrive once the certification device added this one.
                 let _ = server.handle(vault, ServerRequest::ServerSync);
@@ -576,6 +631,21 @@ impl Core {
                 }
                 self.server = Some(loaded);
             }
+        }
+    }
+
+    /// Runs `f` with the open vault and its server mode (`Locked`, `NoVault`, or the error of
+    /// the annex otherwise).
+    pub(crate) fn with_server<R>(
+        &mut self,
+        f: impl FnOnce(&Vault, &mut ServerMode) -> Result<R, ServerCode>,
+    ) -> Result<R, ServerCode> {
+        self.vault().map_err(|e| ServerCode::General(e.code))?;
+        self.load_server();
+        match (self.vault.as_ref(), self.server.as_mut()) {
+            (Some(vault), Some(Ok(server))) => f(vault, server),
+            (_, Some(Err(code))) => Err(*code),
+            _ => Err(ServerCode::General(ErrorCode::Internal)),
         }
     }
 
@@ -687,27 +757,17 @@ impl Core {
             } => {
                 let vault = self.vault()?;
                 let locker = locker.unwrap_or_else(|| vault.personal_locker());
-                let shared = self.is_shared(&locker);
-                let mut edit = SecretEdit {
-                    set: fields
-                        .into_iter()
-                        .map(|(f, v)| (f, to_field_value(v)))
-                        .collect(),
-                    ..SecretEdit::default()
-                };
-                edit.add
-                    .extend(urls.into_iter().map(|u| (SetKind::Urls, SetValue::Text(u))));
-                edit.add
-                    .extend(tags.into_iter().map(|t| (SetKind::Tags, SetValue::Text(t))));
-                let id = if shared {
-                    self.write_shared(&locker, None, secret_type, edit)?
-                } else {
-                    self.vault()?
-                        .create_secret(locker, secret_type, edit)
-                        .map_err(vault_error)?
-                };
-                Ok(Reply::Created { locker, id })
+                self.create(locker, None, secret_type, fields, urls, tags)
             }
+            Request::CreateIn {
+                locker,
+                folder,
+                secret_type,
+                fields,
+                urls,
+                tags,
+            } => self.create(locker, folder, secret_type, fields, urls, tags),
+            Request::SaveTargets => self.save_targets(),
             Request::Update {
                 selector,
                 set,
@@ -776,7 +836,7 @@ impl Core {
                 VaultState::Absent
             },
             auto_lock_s: self.auto_lock_delay().as_secs(),
-            clipboard_clear_s: self.settings().clipboard_clear_s,
+            clipboard_clear_s: self.clipboard_clear_s(),
             hardening: self.config.hardening,
             core_version: CORE_VERSION.to_owned(),
             versions: SUPPORTED_VERSIONS.to_vec(),
@@ -921,6 +981,114 @@ impl Core {
             }
             _ => Vault::open(path, password),
         }
+    }
+
+    /// `Create` and `CreateIn` (§ 6, § 28): a new secret in `locker`, in `folder` when given.
+    fn create(
+        &mut self,
+        locker: Id16,
+        folder: Option<Id16>,
+        secret_type: SecretType,
+        fields: Vec<(Field, ApiValue)>,
+        urls: Vec<Zeroizing<String>>,
+        tags: Vec<Zeroizing<String>>,
+    ) -> Result<Reply, ErrorReply> {
+        self.vault()?;
+        let shared = self.is_shared(&locker);
+        let mut edit = SecretEdit {
+            set: fields
+                .into_iter()
+                .map(|(f, v)| (f, to_field_value(v)))
+                .collect(),
+            ..SecretEdit::default()
+        };
+        edit.add
+            .extend(urls.into_iter().map(|u| (SetKind::Urls, SetValue::Text(u))));
+        edit.add
+            .extend(tags.into_iter().map(|t| (SetKind::Tags, SetValue::Text(t))));
+        self.put_in_folder(&locker, folder, &mut edit)
+            .map_err(ErrorReply::new)?;
+        let id = if shared {
+            self.write_shared(&locker, None, secret_type, edit)?
+        } else {
+            self.vault()?
+                .create_secret(locker, secret_type, edit)
+                .map_err(vault_error)?
+        };
+        Ok(Reply::Created { locker, id })
+    }
+
+    /// Puts a new secret in `folder` of `locker` (§ 28): an active folder of that locker, or
+    /// `InvalidInput`. The vault checks its own lockers again when it writes.
+    pub(crate) fn put_in_folder(
+        &mut self,
+        locker: &Id16,
+        folder: Option<Id16>,
+        edit: &mut SecretEdit,
+    ) -> Result<(), ErrorCode> {
+        let Some(f) = folder else {
+            return Ok(());
+        };
+        let known = if self.is_shared(locker) {
+            self.server()
+                .and_then(|s| s.folder_tree(locker))
+                .is_some_and(|t| t.contains(&f))
+        } else {
+            self.vault()
+                .map_err(|e| e.code)?
+                .folder_tree(*locker)
+                .is_ok_and(|t| t.contains(&f))
+        };
+        if !known {
+            return Err(ErrorCode::InvalidInput);
+        }
+        edit.set.push((Field::Folder, FieldValue::Folder(Some(f))));
+        Ok(())
+    }
+
+    /// `SaveTargets` (§ 28): the lockers this device may create a secret in, with their
+    /// active folders. The personal locker first, then the vault's other lockers, then the
+    /// shared lockers whose name is readable and where the member writes.
+    fn save_targets(&mut self) -> Result<Reply, ErrorReply> {
+        let by_name = |a: &SaveTarget, b: &SaveTarget| {
+            a.name
+                .chars()
+                .flat_map(char::to_lowercase)
+                .cmp(b.name.chars().flat_map(char::to_lowercase))
+                .then(a.locker.cmp(&b.locker))
+        };
+        let vault = self.vault()?;
+        let mut own = Vec::new();
+        for l in vault.lockers() {
+            let tree = vault.folder_tree(l.id).map_err(vault_error)?;
+            own.push(SaveTarget {
+                locker: l.id,
+                name: l.name,
+                personal: l.personal,
+                folders: crate::folders::service::wire_folders(&tree),
+            });
+        }
+        own.sort_by(|a, b| b.personal.cmp(&a.personal).then_with(|| by_name(a, b)));
+        let mut shared = Vec::new();
+        if let Some(server) = self.server() {
+            for (id, name) in server.lockers() {
+                if !server.writable(&id) {
+                    continue;
+                }
+                let Some(tree) = server.folder_tree(&id) else {
+                    continue;
+                };
+                shared.push(SaveTarget {
+                    locker: id,
+                    name,
+                    personal: false,
+                    folders: crate::folders::service::wire_folders(&tree),
+                });
+            }
+        }
+        shared.sort_by(by_name);
+        own.extend(shared);
+        Ok(Reply::SaveTargets(own))
     }
 
     fn list(&mut self, query: Option<&str>, include_trash: bool) -> Result<Reply, ErrorReply> {

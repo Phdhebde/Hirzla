@@ -115,7 +115,8 @@ toujours faux, car seul le cadre principal est servi (ADR 0026 § 2).
 Règles :
 
 - **Profils** : les trois opérations sont permises au profil navigateur et au profil complet.
-- **Création** : toujours dans le casier personnel. Titre du secret : `rp.name`, sinon le
+- **Création** : dans le casier personnel (depuis la version 19, le casier et le dossier
+  choisis dans la fenêtre de consentement : `api-locale.md` § 28, HIR-44). Titre du secret : `rp.name`, sinon le
   `rp_id`. Identifiant du compte (champ 10) : `user.name`.
 - **Candidats** : clés actives de type 4 dont le `rp_id` est exactement celui demandé. Avec
   une liste d'identifiants autorisés, seulement celles-là. Sans liste, toutes, puisqu'elles

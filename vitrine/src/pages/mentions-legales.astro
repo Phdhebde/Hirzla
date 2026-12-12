@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Champ from '../components/Champ.astro';
+import { CONTACT_EMAIL, REPO_URL, repoFile } from '../config';
+---
+<Base title="Mentions légales" description="Mentions légales du site hirzla.fr : éditeur, directeur de la publication, hébergeur, propriété intellectuelle et crédits."
+  crumbs={[{ name: 'Mentions légales', href: '/mentions-legales/' }]}>
+  <PageHeader title="Mentions légales" lead="Informations exigées par l’article 6 III de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN)." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <h2>Éditeur du site</h2>
+      <p>Le site hirzla.fr est édité par une personne physique :</p>
+      <ul>
+        <li>Nom : <Champ k="editeurNom" /></li>
+        <li>Adresse : <Champ k="editeurAdresse" /></li>
+        <li>Téléphone : <Champ k="editeurTelephone" /></li>
+        <li>Courriel : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        <li>SIREN : <Champ k="editeurSiren" /></li>
+      </ul>
+      <p>Directeur de la publication : <Champ k="directeurPublication" />.</p>
+
+      <h2>Hébergement</h2>
+      <p>
+        Le site est hébergé par <strong>OVH SAS</strong>, société par actions simplifiée immatriculée au
+        RCS de Lille Métropole sous le numéro 424 761 419, 2 rue Kellermann, 59100 Roubaix, France.
+        Téléphone : 1007. Site : <a href="https://www.ovhcloud.com/fr/">www.ovhcloud.com</a>.
+      </p>
+      <p>
+        La documentation du logiciel est hébergée par GitHub Inc. (GitHub Pages). Le code source et les
+        fichiers téléchargeables sont hébergés par GitHub Inc., 88 Colin P. Kelly Jr. Street, San
+        Francisco, CA 94107, États-Unis, sur <a href={REPO_URL}>github.com/Phdhebde/Hirzla</a>.
+      </p>
+
+      <h2>Propriété intellectuelle</h2>
+      <ul>
+        <li>
+          Le logiciel Hirzla et le code de ce site sont distribués sous licence
+          <a href="/licence/">GNU Affero General Public License 3.0 ou ultérieure</a> (AGPL-3.0-or-later).
+        </li>
+        <li>Nom, logo et charte graphique : <Champ k="marque" /> La licence du logiciel ne concède aucun droit sur le nom « Hirzla », son logo ni sa charte (<a href={repoFile('LICENSING.md')}>LICENSING.md</a>).</li>
+        <li>Les captures d’écran montrent l’application Hirzla réelle.</li>
+      </ul>
+
+      <h2>Crédits</h2>
+      <ul>
+        <li>Typographies Space Grotesk, Inter et JetBrains Mono, sous SIL Open Font License 1.1, servies depuis ce site : <a href="/fonts/LICENCE-space-grotesk.txt">licence Space Grotesk</a>, <a href="/fonts/LICENCE-inter.txt">licence Inter</a>, <a href="/fonts/LICENCE-jetbrains-mono.txt">licence JetBrains Mono</a>.</li>
+        <li>Scène 3D : <a href="https://threejs.org/">three.js</a>, licence MIT.</li>
+        <li>Construction du site : <a href="https://astro.build/">Astro</a>, licence MIT ; images optimisées par sharp (Apache 2.0).</li>
+        <li>Liste de mots du générateur : liste française de BIP-39, licence MIT, accents retirés.</li>
+      </ul>
+
+      <h2>Données personnelles</h2>
+      <p>Ce site ne dépose aucun cookie et n’utilise aucun traceur. Voir la <a href="/confidentialite/">politique de confidentialité</a>.</p>
+
+      <h2>Signaler un contenu</h2>
+      <p>Pour signaler un contenu ou une erreur : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Pour une vulnérabilité du logiciel : <a href="/securite/signaler/">signaler une vulnérabilité</a>.</p>
+    </div>
+  </div>
+</Base>

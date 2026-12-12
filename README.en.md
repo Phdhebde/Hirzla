@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://phdhebde.github.io/Hirzla/">Website and docs (French)</a> ·
+  <a href="https://docs.hirzla.fr/en/">Docs (English summary)</a> ·
+  <a href="https://docs.hirzla.fr/">Full docs (French)</a> ·
   <a href="https://github.com/Phdhebde/Hirzla/releases/latest">Download</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="CHANGELOG.md">Release notes (French)</a>
@@ -56,7 +57,8 @@ English-speaking readers.
   without conflicts. No unconfigured outbound call; signed offline updates.
 - **Isolated core.** Keys live in a single process (`hirzla-core`). The app, the browser
   extension and the CLI only receive the secret they asked for.
-- **Verifiable.** Signed checksums, build provenance, SBOMs, reproducible Linux builds.
+- **Verifiable.** `SHA256SUMS` checksums, Sigstore build provenance, publisher-signed client
+  manifest, SBOMs, reproducible Linux executables.
 - **Written in Rust**, Tauri 2 interface, no home-made cryptography: primitives come from
   audited libraries (AWS-LC).
 
@@ -74,13 +76,13 @@ English-speaking readers.
 | Recovery | Shared-secret recovery kit: a chosen number of shares reopens the vault |
 | Server | `hirzlad`: sync, shared lockers, roles, multi-party approvals, key transparency log, audit log |
 
-An Android app is in development.
+Android and iOS apps are in development and not part of the published files.
 
 ## Install
 
 Download the installer for your system from the
 [latest release](https://github.com/Phdhebde/Hirzla/releases/latest), then check it against
-the GPG-signed `SHA256SUMS` and the build provenance.
+`SHA256SUMS` and the build provenance ([how to](https://docs.hirzla.fr/en/verify/)).
 
 | System | File |
 | --- | --- |
@@ -89,7 +91,8 @@ the GPG-signed `SHA256SUMS` and the build provenance.
 | Debian, Ubuntu | `Hirzla_<version>_amd64.deb` |
 | Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` |
 
-Step-by-step guides (in French) are on the [website](https://phdhebde.github.io/Hirzla/installer/).
+An [English install guide](https://docs.hirzla.fr/en/install/) summarises the step-by-step
+guides (in French) on the [docs site](https://docs.hirzla.fr/installer/).
 
 ## Build from source
 
@@ -118,6 +121,10 @@ with an ADR. Contributions require signing the contributor agreement ([CLA.md](C
 To report a vulnerability, use GitHub's
 [private vulnerability reporting](https://github.com/Phdhebde/Hirzla/security/advisories/new).
 Do not open a public issue. Details in [SECURITY.md](SECURITY.md).
+
+## Contact
+
+For anything else (press, partnerships, licensing questions): contact@hirzla.fr.
 
 Hirzla is designed following ANSSI (French national cybersecurity agency) recommendations. It
 is not certified or qualified at this time.

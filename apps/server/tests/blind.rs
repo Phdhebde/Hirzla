@@ -114,6 +114,10 @@ fn record_bytes(r: &Record, out: &mut Vec<u8>) {
         Record::Profile { profile, .. } => out.extend(profile.encode().unwrap()),
         Record::Mail { mail, .. } => out.extend(mail),
         Record::MailDone { mail_id, .. } => out.extend(mail_id),
+        Record::PolicyLocker { designation, .. } => {
+            out.extend(designation.locker);
+            out.extend(designation.create_op);
+        }
     }
 }
 
