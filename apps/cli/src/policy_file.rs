@@ -56,10 +56,11 @@ fn seconds(v: &str, range: &std::ops::RangeInclusive<u64>) -> Result<u64, String
         .flatten()
         .filter(|n| range.contains(n));
     n.ok_or_else(|| {
-        format!(
-            "valeur refusée : {v} (secondes, de {} à {}).",
-            range.start(),
-            range.end()
+        tr!(
+            "policy.bad_seconds",
+            value = v,
+            min = range.start(),
+            max = range.end()
         )
     })
 }
@@ -68,25 +69,20 @@ fn yes_no(v: &str) -> Result<bool, String> {
     match v {
         "oui" => Ok(true),
         "non" => Ok(false),
-        _ => Err(format!("valeur refusée : {v} (oui ou non).")),
+        _ => Err(tr!("policy.bad_yes_no", value = v)),
     }
 }
 
 fn methods(v: &str) -> Result<Vec<u64>, String> {
     let mut out = BTreeSet::new();
     for name in v.split(',').map(str::trim) {
-        let code = method(name).ok_or_else(|| {
-            format!(
-                "méthode inconnue : « {name} ». Méthodes : mot-de-passe, tpm, touchid, fido2, \
-                 hello, kit, empreinte-android, poste."
-            )
-        })?;
+        let code = method(name).ok_or_else(|| tr!("policy.unknown_method", name = name))?;
         if !out.insert(code) {
-            return Err(format!("méthode en double : {name}."));
+            return Err(tr!("policy.duplicate_method", name = name));
         }
     }
     if out.len() > MAX_UNLOCK_METHODS {
-        return Err(format!("{MAX_UNLOCK_METHODS} méthodes au plus."));
+        return Err(tr!("policy.too_many_methods", max = MAX_UNLOCK_METHODS));
     }
     Ok(out.into_iter().collect())
 }
@@ -102,7 +98,7 @@ fn set(r: &mut Rules, key: &str, v: &str) -> Result<(), String> {
             let a = match v {
                 "0" => 0,
                 "1" => 1,
-                _ => return Err(format!("valeur refusée : {v} (0 ou 1).")),
+                _ => return Err(tr!("policy.bad_approval", value = v)),
             };
             debug_assert!(APPROVAL_RANGE.contains(&a));
             r.approval = Some(a);
@@ -111,7 +107,7 @@ fn set(r: &mut Rules, key: &str, v: &str) -> Result<(), String> {
         "grace_max" => r.grace_max_s = Some(seconds(v, &GRACE_RANGE)?),
         "copie_entre_coffres" => r.cross_vault_copy = Some(yes_no(v)?),
         "export" => r.export = Some(yes_no(v)?),
-        _ => return Err(format!("clé inconnue : « {key} ».")),
+        _ => return Err(tr!("policy.unknown_key", key = key)),
     }
     Ok(())
 }
@@ -119,51 +115,45 @@ fn set(r: &mut Rules, key: &str, v: &str) -> Result<(), String> {
 /// Reads the rules of the file.
 ///
 /// # Errors
-/// The first line refused, with its number and why, in French.
+/// The first line refused, with its number and why, in the language of the interface.
 pub fn parse(text: &str) -> Result<OrgRules, String> {
     let mut by_kind: BTreeMap<u64, Rules> = BTreeMap::new();
     let mut current: Option<(u64, BTreeSet<&str>)> = None;
     for (i, raw) in text.lines().enumerate() {
-        let at = |why: String| format!("ligne {} : {why}", i + 1);
+        let at = |why: String| tr!("policy.at_line", line = i + 1, why = why);
         let line = raw.trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
         if let Some(name) = line.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
-            let kind = section(name).ok_or_else(|| {
-                at(format!(
-                    "section inconnue : [{name}]. Sections : [interne], [prestataire], [machine]."
-                ))
-            })?;
+            let kind =
+                section(name).ok_or_else(|| at(tr!("policy.unknown_section", name = name)))?;
             if by_kind.insert(kind.code(), Rules::default()).is_some() {
-                return Err(at(format!("section en double : [{name}].")));
+                return Err(at(tr!("policy.duplicate_section", name = name)));
             }
             current = Some((kind.code(), BTreeSet::new()));
             continue;
         }
         let (key, value) = line
             .split_once('=')
-            .ok_or_else(|| at("ligne sans « = » : « clé = valeur » attendu.".into()))?;
+            .ok_or_else(|| at(tr!("policy.no_equals")))?;
         let (key, value) = (key.trim(), value.trim());
-        let (kind, seen) = current.as_mut().ok_or_else(|| {
-            at("clé hors section : commencez par [prestataire], par exemple.".into())
-        })?;
+        let (kind, seen) = current
+            .as_mut()
+            .ok_or_else(|| at(tr!("policy.outside_section")))?;
         if !KEYS.contains(&key) {
-            return Err(at(format!("clé inconnue : « {key} ».")));
+            return Err(at(tr!("policy.unknown_key", key = key)));
         }
         if !seen.insert(key) {
-            return Err(at(format!("clé en double dans la section : {key}.")));
+            return Err(at(tr!("policy.duplicate_key", key = key)));
         }
         let rules = by_kind
             .get_mut(kind)
-            .ok_or_else(|| at("section perdue.".into()))?;
+            .ok_or_else(|| at(tr!("policy.lost_section")))?;
         set(rules, key, value).map_err(at)?;
     }
     if by_kind.is_empty() {
-        return Err(
-            "aucune section : le fichier doit contenir [interne], [prestataire] ou [machine]."
-                .into(),
-        );
+        return Err(tr!("policy.no_section"));
     }
     Ok(OrgRules { by_kind })
 }

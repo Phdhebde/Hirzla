@@ -13,7 +13,7 @@ use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 
 use crate::args::{Args, VaultsCommand};
 use crate::server::{bad_reply, call_server, confirm, grouped, note, server_message, text_arg};
-use crate::vaults::{router, ALIAS_NOTICE};
+use crate::vaults::{alias_notice, router};
 use crate::{
     call, client_message, expected_core, registry_message, route_message, say, term, START_TIMEOUT,
 };
@@ -26,16 +26,13 @@ const ENROL_POLLS: u32 = 300;
 fn creation_message(e: &CreationError) -> String {
     match e {
         CreationError::Route(e) => route_message(e),
-        CreationError::FileExists => "un fichier existe déjà à cet emplacement : rien n'a été \
-             créé. Pour inscrire un coffre existant : « hirzla coffres ajouter ALIAS FICHIER »."
-            .into(),
-        CreationError::NoLocation => "emplacement du coffre introuvable : précisez FICHIER.".into(),
-        CreationError::NotCreated => "aucun coffre n'a été créé.".into(),
-        CreationError::NotRegistered { error, path } => format!(
-            "le coffre est créé, mais il n'a pas pu être inscrit : {} Son fichier est \
-             gardé : {}. Inscrivez-le avec « hirzla coffres ajouter ALIAS FICHIER ».",
-            registry_message(*error),
-            path.display()
+        CreationError::FileExists => tr!("vault_new.file_exists"),
+        CreationError::NoLocation => tr!("vault_new.no_location"),
+        CreationError::NotCreated => tr!("vault_new.not_created"),
+        CreationError::NotRegistered { error, path } => tr!(
+            "vault_new.not_registered",
+            reason = registry_message(*error),
+            path = path.display()
         ),
     }
 }
@@ -43,19 +40,10 @@ fn creation_message(e: &CreationError) -> String {
 /// Refusals of the enrolment of this device (§ 15.11, operations 190 to 192).
 fn enrol_message(code: ServerCode) -> String {
     match code {
-        ServerCode::FingerprintMismatch => "l'empreinte ne correspond pas : celle du serveur \
-             diffère de celle du lien, ou celle du membre de celle que vous avez confirmée. \
-             Rien n'a été créé."
-            .into(),
-        ServerCode::ServerRefused(_) => "le serveur a refusé l'enrôlement : il ne le prend \
-             peut-être pas en charge (version antérieure)."
-            .into(),
-        ServerCode::ApprovalInvalid => "le paquet reçu de l'appareil de certification n'est \
-             pas valide : recommencez l'enrôlement."
-            .into(),
-        ServerCode::General(ErrorCode::NotFound) => {
-            "aucun enrôlement en cours, ou paquet pas encore reçu : recommencez.".into()
-        }
+        ServerCode::FingerprintMismatch => tr!("vault_new.enrol_fingerprint"),
+        ServerCode::ServerRefused(_) => tr!("vault_new.enrol_refused"),
+        ServerCode::ApprovalInvalid => tr!("vault_new.enrol_invalid"),
+        ServerCode::General(ErrorCode::NotFound) => tr!("vault_new.enrol_none"),
         other => server_message(other),
     }
 }
@@ -86,21 +74,21 @@ fn begin(args: &Args, alias: &str, file: Option<&Path>) -> Result<VaultCreation,
 fn finish(creation: VaultCreation, default: bool) -> Result<(), String> {
     let created = creation.finish(default).map_err(|e| creation_message(&e))?;
     let alias = created.entry.alias.as_str();
-    say(&format!(
-        "Coffre « {alias} » créé et inscrit : {}\n{ALIAS_NOTICE}",
-        created.entry.path.display()
+    say(&tr!(
+        "vault_new.created",
+        alias = alias,
+        path = created.entry.path.display()
     ));
+    say(&alias_notice());
     if created.default {
-        say("C'est le coffre par défaut.");
+        say(&tr!("vaults.is_default"));
     }
-    say(&format!(
-        "Il est verrouillé. Ouvrez-le avec « hirzla --coffre \"{alias}\" unlock »."
-    ));
+    say(&tr!("vault_new.locked", alias = alias));
     Ok(())
 }
 
 fn master_password() -> Result<zeroize::Zeroizing<String>, String> {
-    term::read_secret("Nouveau mot de passe maître : ", true, MAX_PASSWORD)
+    term::read_secret(&tr!("prompt.new_master"), true, MAX_PASSWORD)
 }
 
 fn kdf_params(kdf: Option<(u32, u32, u32)>) -> Option<KdfParams> {
@@ -152,25 +140,21 @@ fn join(
             account,
             ..
         }) => {
-            say(&format!(
-                "Serveur rattaché par le lien d'invitation. Empreinte vérifiée : {}.",
-                grouped(&fingerprint)
+            say(&tr!(
+                "vault_new.joined",
+                fingerprint = grouped(&fingerprint)
             ));
             if account {
-                say("Le serveur reconnaît votre compte.");
+                say(&tr!("vault_new.account_known"));
             } else {
-                say(&format!(
-                    "Le serveur ne connaît pas encore votre compte. Ouvrez le coffre, \
-                     transmettez le fichier de\n« hirzla --coffre \"{alias}\" serveur identite \
-                     --sortie FICHIER » à son administrateur, puis lancez « serveur sync »."
-                ));
+                say(&tr!("vault_new.account_unknown", alias = alias));
             }
             Ok(())
         }
         Ok(_) => bad_reply(),
         Err(message) => Err(format!(
-            "{message}\nLe coffre « {alias} » est créé et inscrit, sans serveur. Ouvrez-le, \
-             puis rattachez-le avec « hirzla --coffre \"{alias}\" serveur rejoindre LIEN »."
+            "{message}\n{}",
+            tr!("vault_new.join_failed", alias = alias)
         )),
     }
 }
@@ -183,7 +167,7 @@ fn enrol(
     default: bool,
 ) -> Result<(), String> {
     if !term::interactive() {
-        return Err("l'enrôlement d'un appareil se confirme au terminal.".into());
+        return Err(tr!("vault_new.enrol_terminal"));
     }
     let link = text_arg(link)?;
     let mut creation = begin(args, alias, file)?;
@@ -198,12 +182,7 @@ fn enrol(
     else {
         return bad_reply();
     };
-    note(&format!(
-        "Code de contrôle de cet appareil : {}\nSur un appareil déjà rattaché à votre compte, \
-         lancez « hirzla appareil ajouter CODE » (ou Hirzla › Ajouter un appareil) et tapez ce \
-         code. Attente, 10 minutes au plus…",
-        grouped(&code)
-    ));
+    note(&tr!("vault_new.enrol_code", code = grouped(&code)));
     let mut fingerprint = None;
     for _ in 0..ENROL_POLLS {
         match ask(&mut creation, &ServerRequest::DeviceEnrolWait)? {
@@ -217,17 +196,15 @@ fn enrol(
     }
     let Some(fingerprint) = fingerprint else {
         let _ = ask(&mut creation, &ServerRequest::DeviceEnrolCancel);
-        return Err("aucun appareil n'a certifié celui-ci en 10 minutes : recommencez.".into());
+        return Err(tr!("vault_new.enrol_timeout"));
     };
-    note(&format!(
-        "Empreinte de votre clé de membre : {}\nComparez-la, caractère par caractère, avec \
-         celle qu'affiche l'appareil de certification. Si elles diffèrent, n'allez pas plus \
-         loin.",
-        grouped(&fingerprint)
+    note(&tr!(
+        "vault_new.enrol_fingerprint_check",
+        fingerprint = grouped(&fingerprint)
     ));
-    if !confirm("Les deux empreintes sont identiques ? Tapez « oui » pour confirmer : ")? {
+    if !confirm(&tr!("prompt.same_fingerprints"))? {
         let _ = ask(&mut creation, &ServerRequest::DeviceEnrolCancel);
-        say("Enrôlement abandonné. Rien n'a été créé.");
+        say(&tr!("vault_new.enrol_abandoned"));
         return Ok(());
     }
     let password = master_password()?;
@@ -247,13 +224,12 @@ fn enrol(
     finish(creation, default)?;
     match finished {
         Ok(_) => {
-            say("Appareil enrôlé : le coffre est rattaché à votre compte et synchronisé.");
+            say(&tr!("vault_new.enrolled"));
             Ok(())
         }
         Err(message) => Err(format!(
-            "{message}\nLe coffre « {alias} » est créé et inscrit, mais son rattachement n'a \
-             pas abouti. Ouvrez-le, puis refaites-le avec « hirzla --coffre \"{alias}\" serveur \
-             rejoindre LIEN »."
+            "{message}\n{}",
+            tr!("vault_new.enrol_failed", alias = alias)
         )),
     }
 }

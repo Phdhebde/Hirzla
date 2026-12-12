@@ -1995,6 +1995,7 @@ dependencies = [
  "arboard",
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-keystore",
  "hirzla-vault",
  "qrcodegen",
