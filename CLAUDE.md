@@ -69,8 +69,8 @@ Dans ces cas : propose un ADR (copie `docs/adr/0000-modele.md`), n'implémente p
 
 Sens des dépendances : `crypto` ← `vault` ← `access` ← `sync` ← `core` ← `apps/*` ; `crypto` ← `audit` ← `apps/server`
 (`access` réutilise le CBOR canonique et les structures de `vault`, ADR 0020).
-`hirzla-crypto` ne dépend d'aucun autre module du dépôt. `hirzla-i18n` non plus ; seuls le noyau
-et les applications l'utilisent.
+`hirzla-crypto` ne dépend d'aucun autre module du dépôt. `hirzla-i18n` non plus ; seuls le noyau,
+les applications et le binaire `hirzla-audit-verify` (fonctionnalité `verify-cli`) l'utilisent.
 
 Tout texte d'interface existe dans les cinq langues (fr, en, es, it, de) avant la fusion :
 catalogues et lexique dans l'ADR 0096 et `docs/lexique-traduction.md`.
