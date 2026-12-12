@@ -160,6 +160,7 @@ Un type absent de `rules` suit les règles en l'absence de politique.
 | 8 | `grace_max_s` | `uint` (0 à 3 600) | Durée maximale de la fenêtre de grâce (ADR 0084) | B |
 | 9 | `cross_vault_copy` | `bool` | `true` : copie vers un autre coffre permise (ADR 0085) | A |
 | 10 | `export` | `bool` | `false` : export chiffré d'un casier (ADR 0077) refusé | A |
+| 11 | `update_source` | `tstr` (vide, ou adresse `https://` de 8 à 512 octets finissant par `/`) | Vide : recherche de mise à jour interdite ; sinon source imposée (ADR 0094 point 11). Remplace le réglage local, sans notion de « plus strict » | ADR 0094 |
 
 - **Règles en l'absence de politique** (aucune `OrgPolicy`, type absent, ou poste sans casier
   de politique épinglé) : `cross_vault_copy = false` ; le reste sans contrainte. Les valeurs
