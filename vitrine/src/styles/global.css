@@ -37,6 +37,28 @@
   src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
 }
 
+/* Metric-adjusted local fallbacks: text keeps its place while the web fonts load (CLS). */
+@font-face {
+  font-family: "Inter repli";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica"), local("Arimo");
+  size-adjust: 107.1%;
+  ascent-override: 90.4%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Space Grotesk repli";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica"), local("Arimo");
+  size-adjust: 104%;
+  ascent-override: 94.6%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+:root {
+  --hz-font-texte: "Inter", "Inter repli", system-ui, sans-serif;
+  --hz-font-titre: "Space Grotesk", "Space Grotesk repli", system-ui, sans-serif;
+}
+
 /* ---- Themes ------------------------------------------------------------------------- */
 /* Dark (Fonte) is the reference; light follows the system or the manual switch. */
 :root, :root[data-theme="dark"] {
