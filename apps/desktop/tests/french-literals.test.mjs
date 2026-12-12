@@ -1,4 +1,4 @@
-// The interface outside server mode takes every visible text from the catalogs (ADR 0096).
+// The interface takes every visible text from the catalogs (ADR 0096).
 // Fails when a string literal of these modules still looks like French: an accented letter or
 // a common French word (except in lowercase identifiers without spaces, such as element ids:
 // the markup's ids are French). Comments are not literals and are ignored. A literal that matches but
@@ -13,8 +13,8 @@ import ts from "typescript";
 
 const js = fileURLToPath(new URL("../ui/js/", import.meta.url));
 
-// server.js belongs to server mode; i18n.js holds the languages' own names (« Français »).
-const FILES = ["api.js", "app.js", "autotype.js", "dom.js", "folders.js", "form.js", "home.js", "palette.js", "prefs.js", "tools.js", "vault.js", "vaults.js"];
+// i18n.js holds the languages' own names (« Français »).
+const FILES = ["api.js", "app.js", "autotype.js", "dom.js", "folders.js", "form.js", "home.js", "palette.js", "prefs.js", "server.js", "tools.js", "vault.js", "vaults.js"];
 
 /** Literals that look French but are not shown: `file: [literal, …]`. */
 const ALLOWED = {
