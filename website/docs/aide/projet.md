@@ -28,6 +28,12 @@ N'ouvrez pas de ticket public. Utilisez le signalement privé de GitHub : onglet
 du dépôt, puis **Report a vulnerability**. La marche à suivre et les clés de l'éditeur sont dans
 [SECURITY.md](https://github.com/Phdhebde/Hirzla/blob/main/SECURITY.md).
 
+Sans compte GitHub, écrivez à **contact@hirzla.fr** avec « Sécurité » dans l'objet.
+
+## Contact
+
+Pour toute autre question (presse, partenariats, licence) : **contact@hirzla.fr**.
+
 ## Documentation technique
 
 Ce site s'adresse aux utilisateurs et aux administrateurs. Les spécifications sont dans le

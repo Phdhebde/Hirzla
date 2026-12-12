@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://phdhebde.github.io/Hirzla/">Site et documentation</a> ·
+  <a href="https://docs.hirzla.fr/">Site et documentation</a> ·
   <a href="https://github.com/Phdhebde/Hirzla/releases/latest">Télécharger</a> ·
-  <a href="https://phdhebde.github.io/Hirzla/installer/">Installer</a> ·
-  <a href="https://phdhebde.github.io/Hirzla/aide/faq/">Questions fréquentes</a> ·
+  <a href="https://docs.hirzla.fr/installer/">Installer</a> ·
+  <a href="https://docs.hirzla.fr/aide/faq/">Questions fréquentes</a> ·
   <a href="CHANGELOG.md">Notes de version</a>
 </p>
 
@@ -85,20 +85,20 @@ Les fichiers publiés, les nouveautés et les limites de chaque version sont dan
 
 | Système | Fichier | Guide |
 | --- | --- | --- |
-| Windows 10 et 11 | `Hirzla_<version>_x64_fr-FR.msi` | [Windows](https://phdhebde.github.io/Hirzla/installer/windows/) |
-| macOS 11 et suivants | paquet `.pkg` | [macOS](https://phdhebde.github.io/Hirzla/installer/macos/) |
-| Debian, Ubuntu | `Hirzla_<version>_amd64.deb` | [Linux](https://phdhebde.github.io/Hirzla/installer/linux/) |
-| Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` | [Linux](https://phdhebde.github.io/Hirzla/installer/linux/) |
+| Windows 10 et 11 | `Hirzla_<version>_x64_fr-FR.msi` | [Windows](https://docs.hirzla.fr/installer/windows/) |
+| macOS 11 et suivants | paquet `.pkg` | [macOS](https://docs.hirzla.fr/installer/macos/) |
+| Debian, Ubuntu | `Hirzla_<version>_amd64.deb` | [Linux](https://docs.hirzla.fr/installer/linux/) |
+| Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` | [Linux](https://docs.hirzla.fr/installer/linux/) |
 
 Le détail, hors ligne compris, est dans le [guide d'installation](docs/installation.md).
 
 ## Documentation
 
-Pour les utilisateurs et les administrateurs, le [site](https://phdhebde.github.io/Hirzla/) :
-[présentation](https://phdhebde.github.io/Hirzla/decouvrir/),
-[installation](https://phdhebde.github.io/Hirzla/installer/),
-[utilisation](https://phdhebde.github.io/Hirzla/utiliser/),
-[administration du serveur](https://phdhebde.github.io/Hirzla/administrer/).
+Pour les utilisateurs et les administrateurs, le [site](https://docs.hirzla.fr/) :
+[présentation](https://docs.hirzla.fr/decouvrir/),
+[installation](https://docs.hirzla.fr/installer/),
+[utilisation](https://docs.hirzla.fr/utiliser/),
+[administration du serveur](https://docs.hirzla.fr/administrer/).
 Ses sources sont dans [`website/`](website/).
 
 Pour les développeurs et les évaluateurs, les spécifications :
@@ -143,6 +143,10 @@ ou de la suite cryptographique passe d'abord par un ADR.
 ## Sécurité
 
 Pour signaler une vulnérabilité, voir [SECURITY.md](SECURITY.md). N'ouvrez pas de ticket public.
+
+## Contact
+
+Pour tout le reste (presse, partenariats, questions sur la licence) : contact@hirzla.fr.
 
 Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est ni certifié ni qualifié à ce jour.
 

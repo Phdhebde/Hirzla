@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://phdhebde.github.io/Hirzla/">Website and docs (French)</a> ·
+  <a href="https://docs.hirzla.fr/">Website and docs (French)</a> ·
   <a href="https://github.com/Phdhebde/Hirzla/releases/latest">Download</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="CHANGELOG.md">Release notes (French)</a>
@@ -89,7 +89,7 @@ the GPG-signed `SHA256SUMS` and the build provenance.
 | Debian, Ubuntu | `Hirzla_<version>_amd64.deb` |
 | Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` |
 
-Step-by-step guides (in French) are on the [website](https://phdhebde.github.io/Hirzla/installer/).
+Step-by-step guides (in French) are on the [website](https://docs.hirzla.fr/installer/).
 
 ## Build from source
 
@@ -118,6 +118,10 @@ with an ADR. Contributions require signing the contributor agreement ([CLA.md](C
 To report a vulnerability, use GitHub's
 [private vulnerability reporting](https://github.com/Phdhebde/Hirzla/security/advisories/new).
 Do not open a public issue. Details in [SECURITY.md](SECURITY.md).
+
+## Contact
+
+For anything else (press, partnerships, licensing questions): contact@hirzla.fr.
 
 Hirzla is designed following ANSSI (French national cybersecurity agency) recommendations. It
 is not certified or qualified at this time.
