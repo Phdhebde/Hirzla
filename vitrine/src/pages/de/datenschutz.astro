@@ -1,0 +1,153 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Champ from '../../components/Champ.astro';
+import { CONTACT_EMAIL } from '../../config';
+import { LEGAL } from '../../data/legal';
+import { langFromPath } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+/** German rendering of LEGAL.dureeJournauxOvh, shown only while the French value is unchanged. */
+const DUREE_FR = 'Durée fixée par OVHcloud, hébergeur ; l’éditeur n’en conserve pas de copie';
+const DUREE_DE = 'Von OVHcloud als Hosting-Anbieter festgelegte Dauer; der Herausgeber bewahrt keine Kopie auf';
+const dureeDe = LEGAL.dureeJournauxOvh.value === DUREE_FR ? DUREE_DE : null;
+
+const traitements = [
+  {
+    quoi: 'Technische Protokolle des Hosting-Anbieters',
+    donnees: 'IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Antwortcode, Browser (User-Agent)',
+    finalite: 'Betrieb und Sicherheit der Website (Missbrauchsabwehr, Fehleranalyse)',
+    base: 'Berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO): die Website betreiben und schützen',
+    duree: 'dureeJournauxOvh',
+    destinataires: 'OVH SAS (Frankreich), Hosting-Anbieter',
+  },
+  {
+    quoi: 'An ' + CONTACT_EMAIL + ' gesendete E-Mails',
+    donnees: 'E-Mail-Adresse, Name, falls angegeben, Inhalt der Nachricht',
+    finalite: 'Ihre Anfrage beantworten',
+    base: 'Berechtigtes Interesse: Personen antworten, die schreiben',
+    duree: 'Für die Dauer des Austauschs, danach Löschung innerhalb von 12 Monaten nach der letzten Nachricht, sofern keine gesetzliche Pflicht besteht',
+    destinataires: 'Der Herausgeber; der E-Mail-Anbieter von contact@hirzla.fr',
+  },
+  {
+    quoi: 'Schaltfläche „Nach einer neueren Version suchen“ (Download-Seite)',
+    donnees: 'IP-Adresse und technische Header Ihres Browsers, an GitHub gesendet',
+    finalite: 'Feststellen, ob eine neuere als die angezeigte Version veröffentlicht ist',
+    base: 'Ihre Anfrage: Die Abfrage wird nur gesendet, wenn Sie auf die Schaltfläche klicken',
+    duree: 'Gemäß der Richtlinie von GitHub; der Herausgeber speichert nichts',
+    destinataires: 'GitHub Inc. (USA)',
+  },
+  {
+    quoi: 'Herunterladen einer Datei',
+    donnees: 'IP-Adresse und technische Header, an GitHub gesendet, das die Datei ausliefert',
+    finalite: 'Ihnen die angeforderte Datei bereitstellen',
+    base: 'Ihre Anfrage, durch Klick auf einen Download-Link',
+    duree: 'Gemäß der Richtlinie von GitHub; der Herausgeber speichert nichts',
+    destinataires: 'GitHub Inc. (USA)',
+  },
+] as const;
+---
+<Base route="confidentialite" title="Datenschutzerklärung" description="hirzla.fr setzt keine Cookies und verwendet keine Tracker. Verarbeitete Daten, Rechtsgrundlagen, Speicherdauer, Empfänger und Ihre Rechte."
+  crumbs={[{ name: 'Datenschutz', href: path('confidentialite', lang) }]}>
+  <PageHeader title="Datenschutzerklärung"
+    lead="Diese Website setzt keine Cookies, verwendet keine Tracker und lädt keine Ressourcen von Dritten. Verarbeitet werden nur die technischen Protokolle des Hosting-Anbieters, wie bei jeder Website." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{t(lang).legalNotice}</p>
+      <p class="petit texte-secondaire">Letzte Aktualisierung: 12. Dezember 2026.</p>
+
+      <h2 id="cookies">Cookies und Tracker</h2>
+      <p>
+        <strong>Diese Website setzt keine Cookies.</strong> Sie verwendet keine Reichweitenmessung, kein
+        Tracking-Pixel, keine Social-Media-Schaltfläche, kein eingebettetes Video, keinen Captcha-Dienst
+        und keine Schrift oder Bibliothek, die von einer anderen Website geladen wird. Deshalb erscheint
+        kein Einwilligungsbanner.
+      </p>
+      <p>
+        Nur eine einzige Information wird in Ihrem Browser gespeichert, und nur, wenn Sie die
+        Design-Schaltfläche verwenden: Ihre Wahl zwischen hellem und dunklem Design, im lokalen Speicher
+        (<code>localStorage</code>, Schlüssel <code>hirzla-theme</code>). Sie verlässt Ihren Browser nie,
+        dient nur dazu, das gewählte Design anzuzeigen, und erfordert keine Einwilligung, da sie für den
+        von Ihnen angeforderten Dienst unbedingt erforderlich ist (Leitlinien der CNIL, der französischen
+        Datenschutzbehörde, zu Cookies und anderen Trackern; Artikel 82 des französischen Gesetzes
+        „Informatique et Libertés“). Um sie zu löschen, kehren Sie zum automatischen Design zurück oder
+        löschen Sie die Websitedaten in Ihrem Browser.
+      </p>
+      <p>
+        Der <a href={href('generateur', lang)}>Passwort-Generator</a> läuft vollständig in Ihrem
+        Browser: Nichts von dem, was er erzeugt, wird gesendet oder gespeichert.
+      </p>
+      <p>
+        Sollte eines Tages eine Reichweitenmessung hinzukommen, würde sie auf dieser Website gehostet und
+        so konfiguriert, dass sie nach den Bedingungen der CNIL von der Einwilligungspflicht befreit ist;
+        andernfalls würde sie erst nach Ihrer ausdrücklichen Zustimmung arbeiten, mit einer Ablehnung, die
+        ebenso einfach ist wie die Zustimmung, und diese Seite würde vorher aktualisiert.
+      </p>
+
+      <h2 id="traitements">Verarbeitete Daten</h2>
+      <div class="tableau" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Verarbeitung</th><th scope="col">Daten</th><th scope="col">Zweck</th><th scope="col">Rechtsgrundlage</th><th scope="col">Dauer</th><th scope="col">Empfänger</th></tr></thead>
+          <tbody>
+            {traitements.map((row) => (
+              <tr>
+                <th scope="row">{row.quoi}</th><td>{row.donnees}</td><td>{row.finalite}</td><td>{row.base}</td>
+                <td>{row.duree === 'dureeJournauxOvh' ? (dureeDe ?? <Champ k="dureeJournauxOvh" />) : row.duree}</td>
+                <td>{row.destinataires}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Es werden keine Daten verkauft, weitergegeben oder zu Werbezwecken genutzt. Kein Profiling, keine automatisierte Entscheidung.</p>
+
+      <h2 id="transferts">Übermittlungen außerhalb der Europäischen Union</h2>
+      <p>
+        Die Website wird in Frankreich von OVH SAS gehostet. Die herunterladbaren Dateien und die
+        Dokumentation werden von GitHub Inc. in den USA ausgeliefert: Wenn Sie auf einen Download-Link,
+        auf die Schaltfläche „Nach einer neueren Version suchen“ oder auf einen Link zur Dokumentation
+        klicken, wendet sich Ihr Browser direkt an GitHub, dessen
+        <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung</a>
+        gilt. GitHub erklärt, diese Übermittlungen auf das EU-US-Datenschutzrahmenabkommen (Data Privacy
+        Framework) und auf die Standardvertragsklauseln der Europäischen Kommission zu stützen. Durch den
+        bloßen Besuch dieser Website wird nichts an GitHub gesendet.
+      </p>
+
+      <h2 id="logiciel">Und die Software Hirzla?</h2>
+      <p>
+        Die Software Hirzla übermittelt keine Daten an den Herausgeber oder an irgendjemanden sonst: kein
+        Konto, keine Telemetrie, keine Online-Suche nach Updates. Im Server-Modus verbindet sie sich nur
+        mit dem Server Ihrer Organisation, den Sie selbst eingerichtet haben, und dieser Server erhält nur
+        verschlüsselte Daten, die er nicht lesen kann. Diese Website und die Software sind zwei
+        verschiedene Dinge.
+      </p>
+
+      <h2 id="responsable">Verantwortlicher</h2>
+      <p>Verantwortlicher für die Verarbeitung: <Champ k="responsableTraitement" />, Herausgeber der Website, erreichbar unter <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+
+      <h2 id="droits">Ihre Rechte</h2>
+      <p>
+        Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+        Widerspruch, nach Maßgabe der Artikel 15 bis 21 DSGVO. Um diese Rechte auszuüben, schreiben Sie an
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Sie erhalten innerhalb eines Monats eine
+        Antwort. Geben Sie bei den technischen Protokollen Datum und Uhrzeit Ihres Besuchs sowie Ihre
+        IP-Adresse an, ohne die sie nicht gefunden werden können.
+      </p>
+      <p>
+        Wenn Sie der Ansicht sind, dass Ihre Rechte nicht gewahrt werden, können Sie eine Beschwerde bei
+        der Commission nationale de l’informatique et des libertés (CNIL), 3 place de Fontenoy, TSA 80715,
+        75334 Paris Cedex 07, Frankreich, einreichen oder online unter
+        <a href="https://www.cnil.fr/fr/plaintes">cnil.fr/fr/plaintes</a> {t(lang).inFrench}.
+      </p>
+    </div>
+  </div>
+</Base>
+<style>
+  .tableau table { font-size: 0.88rem; min-width: 52rem; }
+  .prose { max-width: 64rem; }
+  .prose p, .prose h2 { max-width: var(--hz-largeur-texte); }
+</style>

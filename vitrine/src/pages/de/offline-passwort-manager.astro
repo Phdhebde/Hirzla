@@ -1,0 +1,160 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path as routePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+/** Guide in this language when it exists, otherwise the French guide. */
+const guideFiles = Object.keys(import.meta.glob('/src/content/guides/**/*.md', { query: '?raw', import: 'default' }));
+const guide = (fr: string, slug: string) =>
+  guideFiles.includes(`/src/content/guides/${lang}/${slug}.md`) ? `${routePath('guides', lang)}${slug}/` : `/guides/${fr}/`;
+
+const title = 'Offline-Passwort-Manager ohne Cloud';
+const description =
+  'Hirzla funktioniert ohne Internet und ohne Cloud: kein Konto, keine Telemetrie, isoliertes Netzwerk möglich, signierte Offline-Updates, interner Server.';
+const path = routePath('horsLigne', lang);
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="horsLigne" title={title} description={description} crumbs={[{ name: 'Offline', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Ohne Cloud"
+    title="Ein Offline-Passwort-Manager, ohne Konto und ohne Cloud"
+    lead="Hirzla ist ein Passwort-Manager, der vollständig offline funktioniert. Im Self-Modus ist Ihr Tresor eine verschlüsselte Datei auf Ihrem Rechner: kein Konto, keine Telemetrie, keine offene Verbindung. Er lässt sich auf einem vom Netzwerk isolierten Rechner nutzen und ohne Internet aktualisieren."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Was bedeutet „offline“ bei Hirzla?</h2>
+      <p>
+        Hirzla baut keine Netzwerkverbindung auf, die Sie nicht konfiguriert haben. Keine Telemetrie, kein Laden von
+        einem CDN, keine Lizenzprüfung, keine Suche nach Updates. Die einzige mögliche ausgehende Verbindung ist die zu
+        einem Server <code>hirzlad</code>, mit dem Sie selbst den Tresor verbunden haben. Ohne Server gibt es keine.
+        Die <a href={repoFile('docs/evaluation/revue-interne.md')}>interne Sicherheitsüberprüfung</a> {inFrench} hat den
+        Code nach jedem Netzwerk-Client und jeder Namensauflösung durchsucht, um das zu prüfen.
+      </p>
+      <p>
+        Konkret sprechen die Anwendung, die Befehlszeile <code>hirzla</code> und die Browsererweiterung über einen
+        authentifizierten lokalen Kanal auf dem Rechner mit dem Kern. Das Entsperren per Master-Passwort (Argon2id), per
+        FIDO2-Schlüssel, per Windows Hello oder per Touch ID erfolgt lokal. TOTP-Codes, Passkeys sowie SSH- und
+        RDP-Verbindungen liegen im selben Tresor.
+      </p>
+
+      <h2>Für wen?</h2>
+      <ul>
+        <li>Sie möchten Ihre Passwörter keinem Onlinedienst anvertrauen und kein weiteres Konto anlegen.</li>
+        <li>Sie arbeiten an einem Rechner, der nicht kommunizieren darf: isoliertes Netzwerk, Industrieanlage, Administrationsarbeitsplatz.</li>
+        <li>Sie möchten genau wissen, wo Ihre Geheimnisse liegen: in einer Datei, auf einer Festplatte unter Ihrer Kontrolle.</li>
+      </ul>
+      <p>
+        Der Ratgeber <a href={guide('ou-stocker-ses-mots-de-passe', 'wo-passwoerter-speichern')}>Wo Passwörter speichern</a>
+        vergleicht lokale und Online-Lösungen mit ihren jeweiligen Vorteilen.
+      </p>
+
+      <h2>Wie installiert und aktualisiert man einen Rechner ohne Internet?</h2>
+      <p>
+        Laden Sie die Dateien auf einem verbundenen Rechner herunter, prüfen Sie sie und übertragen Sie sie dann auf einem
+        Wechseldatenträger. Die Prüfungen erfordern kein Konto und können auf einem anderen Rechner erfolgen als dem, auf
+        dem installiert wird: Prüfsummen in <code>SHA256SUMS</code> und Sigstore-Provenienz-Attestierung
+        (<a href={docs('/installer/', lang)}>Hirzla herunterladen und prüfen</a>).
+      </p>
+      <p>
+        Hirzla sucht nie online nach Updates: Sie entscheiden, wann Sie aktualisieren. Es gibt drei Wege: das neue
+        Installationsprogramm unter Windows und macOS, das deb- oder rpm-Paket unter Linux (zum Beispiel aus dem internen
+        Paket-Repository Ihrer Organisation) oder ein Offline-Paket <code>.hirzla-maj</code>. Dieses Paket ist mit dem
+        Herausgeberschlüssel hybrid signiert; ein verändertes Paket, eines von einem anderen Herausgeber oder eines mit
+        gleicher oder älterer Version wird abgelehnt, und nichts wird verändert. Die Seite jeder Version listet die
+        tatsächlich veröffentlichten Dateien auf. Anleitung:
+        <a href={docs('/installer/mise-a-jour/', lang)}>Hirzla aktualisieren</a>.
+      </p>
+      <p>
+        Ein Update rührt den Tresor nicht an. Beim Start prüft der Kern das mit dem Herausgeberschlüssel signierte
+        Manifest der Clients und verweigert den Start, wenn es sich nicht verifizieren lässt: Ein auf dem Rechner
+        ersetztes Programm wird ohne jede Online-Prüfung erkannt.
+      </p>
+
+      <h2>Und wenn mehrere Personen Geheimnisse teilen müssen?</h2>
+      <p>
+        Der Server-Modus verbindet die Rechner mit einem Server <code>hirzlad</code>, den Sie selbst unter Linux hosten.
+        Er kann vollständig intern bleiben: <code>hirzlad</code> baut keine ausgehende Verbindung auf und wird über eine
+        IP-Adresse angesprochen, um nicht von einer Namensauflösung abzuhängen. Jeder Rechner behält seinen vollständigen
+        Tresor: Sie lesen und ändern Ihre Geheimnisse ohne Netzwerk, und die Änderungen werden bei der erneuten
+        Verbindung zusammengeführt, ohne Konflikte, die von Hand zu lösen wären. Der Server ist blind: Er speichert
+        verschlüsselte Blöcke, ohne einen Schlüssel, der sie öffnen könnte. Siehe <a href={href('serveur', lang)}>Server-Modus</a>.
+      </p>
+
+      <h2>Wo liegen die Grenzen?</h2>
+      <div class="encadre">
+        <p>
+          Offline bewahrt niemand an Ihrer Stelle eine Kopie Ihrer Geheimnisse auf. Für Sicherungen und dafür, das
+          Master-Passwort nicht zu vergessen, sind Sie selbst verantwortlich.
+        </p>
+      </div>
+      <ul>
+        <li>
+          <strong>Sichern Sie den Tresor.</strong> Er ist eine einzige Datei, <code>coffre.hirzla</code>. Kopieren Sie sie
+          mit Ihren üblichen Sicherungen: Sie ist verschlüsselt, eine Kopie ist ohne das Master-Passwort oder das
+          Wiederherstellungskit unbrauchbar. Eine verlorene Festplatte ohne Sicherung bedeutet einen verlorenen Tresor.
+        </li>
+        <li>
+          <strong>Erstellen Sie ein <a href={`${href('glossaire', lang)}#kit-de-recouvrement`}>Wiederherstellungskit</a>.</strong>
+          Niemand kann Ihr Master-Passwort zurücksetzen, nicht einmal der Herausgeber. Das Kit teilt einen
+          Notfallschlüssel in Anteile (2 bis 16) auf, die Vertrauenspersonen übergeben werden; eine gewählte Anzahl davon
+          öffnet den Tresor wieder, ein einzelner Anteil verrät nichts
+          (<a href={docs('/utiliser/recouvrement/', lang)}>Sicherung und Wiederherstellung</a>).
+        </li>
+        <li>
+          <strong>Vorerst kein Zugriff vom Telefon aus.</strong> Die Apps für Android und iOS sind in Entwicklung, noch
+          nicht veröffentlicht, und es gibt keine Weboberfläche.
+        </li>
+        <li>
+          <strong>Manuelle Updates.</strong> Ohne automatische Suche müssen Sie selbst neue Versionen und ihre Korrekturen
+          verfolgen, zum Beispiel im <a href={repoFile('CHANGELOG.md')}>Änderungsprotokoll</a> {inFrench}.
+        </li>
+      </ul>
+      <p>
+        Ein starkes Master-Passwort bleibt der Schutz eines kopierten Tresors: Der Ratgeber
+        <a href={guide('creer-un-mot-de-passe-maitre', 'master-passwort-erstellen')}>Master-Passwort erstellen</a> erklärt,
+        wie man es wählt, und der <a href={href('generateur', lang)}>Passwort-Generator</a> funktioniert ebenfalls, ohne
+        etwas zu senden.
+      </p>
+
+      <h2>Heute offline, morgen geschützt</h2>
+      <p>
+        Ein lokaler Tresor ist dem Netzwerk nicht ausgesetzt, aber eine Kopie kann immer gestohlen werden. Der Tresor ist
+        mit AES-256-GCM verschlüsselt, und seine Schlüssel zum Teilen und Signieren sind hybrid, klassisch und
+        postquantensicher: Eine heute erstellte Kopie bleibt gegenüber einem künftigen Quantencomputer geschützt. Siehe
+        <a href={href('postQuantique', lang)}>postquantensicherer Passwort-Manager</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Ein Tresor, der bei Ihnen bleibt"
+    text="Kostenlos, ohne Konto, ohne Telemetrie. Dateien prüfen, übertragen, installieren."
+    primary={{ href: href('telecharger', lang), label: 'Hirzla herunterladen' }}
+    secondary={{ href: docs('/installer/mise-a-jour/', lang), label: 'Offline-Updates' }}
+  />
+</Base>

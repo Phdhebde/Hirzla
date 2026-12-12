@@ -1,0 +1,192 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path as routePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+/** Guide in this language when it exists, otherwise the French guide. */
+const guideFiles = Object.keys(import.meta.glob('/src/content/guides/**/*.md', { query: '?raw', import: 'default' }));
+const guide = (fr: string, slug: string) =>
+  guideFiles.includes(`/src/content/guides/${lang}/${slug}.md`) ? `${routePath('guides', lang)}${slug}/` : `/guides/${fr}/`;
+const glossaire = (id: string) => `${href('glossaire', lang)}#${id}`;
+
+const title = 'Passwort-Manager für Unternehmen';
+const description =
+  'Passwörter in der Organisation teilen, ohne sie Dritten anzuvertrauen: selbst gehosteter, blinder Hirzla-Server, Rollen, Quorum, Audit-Protokoll ins SIEM.';
+const path = routePath('entreprise', lang);
+
+const besoins = [
+  { besoin: 'Die Geheimnisse auf der eigenen Infrastruktur behalten', reponse: 'Selbst gehosteter Server hirzlad unter Linux x86-64, ganz ohne ausgehende Verbindung.' },
+  { besoin: 'Den Hoster nicht zur Schwachstelle für Datenlecks machen', reponse: 'Blinder Server: Er besitzt keinen Schlüssel, mit dem er ein Geheimnis entsiegeln könnte.' },
+  { besoin: 'Wissen, wer worauf Zugriff hat', reponse: 'Fünf Rollen pro Schließfach, von dessen Eigentümern zugewiesen und signiert.' },
+  { besoin: 'Verhindern, dass eine einzelne Person ein Schließfach an sich reißt', reponse: 'Quorum zum Entfernen eines dienstälteren Eigentümers, Quarantäne, Einfrieren des Schließfachs.' },
+  { besoin: 'Nachvollziehbarkeit für die interne Revision', reponse: 'Verkettetes und signiertes Protokoll ohne Werte von Geheimnissen, per TLS-Syslog in Ihr SIEM exportiert.' },
+  { besoin: 'Auf einen verlorenen Rechner oder ein Ausscheiden reagieren', reponse: 'Widerruf eines einzelnen Geräts oder Entfernen eines Mitglieds, mit Rotation der Schließfachschlüssel.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="entreprise" title={title} description={description} crumbs={[{ name: 'Unternehmen', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Organisationen"
+    title="Passwörter in einer Organisation teilen, ohne sie Dritten anzuvertrauen"
+    lead="Mit Hirzla kann eine Organisation Passwörter zwischen Teams auf ihrer eigenen Infrastruktur teilen. Der Server-Modus verbindet die Rechner mit einem Server hirzlad, den Sie selbst hosten und der kein Geheimnis lesen kann. Die Software ist frei und kostenlos, ohne Lizenz pro Nutzer."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Das zu lösende Problem</h2>
+      <p>
+        In einem Team landen geteilte Zugangsdaten oft in einer Tabelle, einer Nachricht oder einem Onlinedienst, dessen
+        Betreiber faktisch eine verwertbare Kopie besitzt. Ein Team-Passwort-Manager muss drei Fragen beantworten: Wo
+        liegen die Geheimnisse, wer kann sie lesen, und was geschieht, wenn jemand ausscheidet oder ein Rechner verloren
+        geht? Hirzla beantwortet sie mit Kryptografie statt mit Vertrauen in einen Administrator.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Anforderungen einer Organisation und die Antwort von Hirzla</caption>
+          <thead>
+            <tr><th scope="col">Anforderung</th><th scope="col">Antwort</th></tr>
+          </thead>
+          <tbody>
+            {besoins.map((b) => (
+              <tr><th scope="row">{b.besoin}</th><td>{b.reponse}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <h2>Wie werden die Rechte garantiert?</h2>
+      <p>
+        In Hirzla ist ein Recht ein Schlüssel. Zugriff auf ein Schließfach zu gewähren heißt, den Schlüssel dieses
+        Schließfachs für die Person zu verschlüsseln, vom Rechner eines Eigentümers aus. Der Server kann das weder an
+        seiner Stelle tun noch sich selbst ein Recht verschaffen. Der Administrator des Servers legt die Konten an,
+        entsiegelt und sichert den Server und sieht das Audit-Protokoll ein; er liest kein Geheimnis, fügt sich keinem
+        Schließfach hinzu und setzt kein Master-Passwort zurück
+        (<a href={docs('/administrer/comptes/', lang)}>Konten und Einladungen</a>).
+      </p>
+      <p>
+        Jedes Schließfach hat seine Rollen: Eigentümer, Verwalter, Bearbeiter, Leser und Prüfer, wobei Letzterer das
+        Protokoll ohne jeden Wert sieht. Nur ein dienstälterer Eigentümer handelt allein; einen dienstälteren Eigentümer
+        zu entfernen, erfordert ein <a href={glossaire('quorum')}>Quorum</a>, standardmäßig zwei. Operationen, die mit
+        einem Widerruf konkurrieren, werden in <a href={glossaire('quarantaine')}>Quarantäne</a> gestellt. Ein
+        <a href={glossaire('registre-de-transparence')}>Transparenzprotokoll</a> der Schlüssel, an das nur angefügt
+        werden kann, erkennt einen ausgetauschten Schlüssel oder einen aus einer alten Sicherung wiederhergestellten
+        Server und warnt ein Mitglied, wenn ein unbekanntes Gerät auf seinen Namen eingetragen wird. Der Ratgeber
+        <a href={guide('partager-des-mots-de-passe-en-equipe', 'passwoerter-im-team-teilen')}>Passwörter im Team teilen</a>
+        beschreibt diese Praktiken im Detail.
+      </p>
+
+      <h2>Ausscheiden, verlorene Rechner, Nachvollziehbarkeit</h2>
+      <ul>
+        <li>
+          <strong>Verlorener Rechner</strong>: Ein Gerät wird einzeln widerrufen, ohne das Mitglied zu entfernen; die
+          Schlüssel der betroffenen Schließfächer werden rotiert. Seit Version 2.1.0 löscht ein widerrufenes Gerät, das
+          sich wieder verbindet, von selbst seine Kopien der geteilten Schließfächer (kooperatives Löschen: Ein Gerät, das
+          offline bleibt, behält seine verschlüsselte Kopie).
+        </li>
+        <li>
+          <strong>Ausscheiden</strong>: Die Eigentümer entfernen das Mitglied aus jedem Schließfach, wodurch der
+          Schlüssel des Schließfachs erneuert wird. Ändern Sie danach die Passwörter, die es lesen konnte: Wer lesen
+          konnte, konnte auch kopieren.
+        </li>
+        <li>
+          <strong>Audit</strong>: Der Server führt ein verkettetes und signiertes
+          <a href={glossaire('journal-d-audit')}>Audit-Protokoll</a> (SHA3-256), das im CEF-Format per TLS-Syslog in
+          Ihr SIEM exportiert und offline mit dem angehefteten Serverschlüssel geprüft werden kann
+          (<a href={docs('/administrer/exploitation/', lang)}>den Server betreiben</a>).
+        </li>
+      </ul>
+
+      <h2>Betrieb: Was der Server verlangt</h2>
+      <p>
+        <code>hirzlad</code> läuft unter Linux x86-64, lauscht standardmäßig auf Port 7443 und trennt einen
+        Verwaltungsport ab, der durch ein Client-Zertifikat geschützt ist. Er wird über eine IP-Adresse angesprochen und
+        baut keine ausgehende Verbindung auf: Er kann in einem Netzwerk ohne Internetzugang betrieben werden. Sein
+        Wurzelschlüssel ist versiegelt und zwischen Treuhändern geteilt: Zum Entsiegeln beim Start ist ein Quorum von
+        Anteilen nötig. Diese Anteile öffnen kein Geheimnis eines Nutzers. Voraussetzungen und Vorgehen stehen in der
+        Dokumentation <a href={docs('/administrer/', lang)}>den Server installieren</a>; die Produktdetails auf der Seite
+        <a href={href('serveur', lang)}>Server-Modus</a>.
+      </p>
+      <p>
+        Für die Rechner wird Hirzla als MSI für Windows 10 und 11, als deb- und rpm-Paket für Linux und als
+        <code>.pkg</code> für macOS auf Apple-Chips ausgeliefert. Updates werden nie online gesucht: neues
+        Installationsprogramm, internes Paket-Repository oder signiertes Offline-Paket
+        (<a href={docs('/installer/mise-a-jour/', lang)}>Hirzla aktualisieren</a>). Die Installationsprogramme tragen
+        noch keine Authenticode- oder Apple-Signatur: Planen Sie die SmartScreen- bzw. Gatekeeper-Warnung in Ihrem
+        Verteilungsverfahren ein.
+      </p>
+
+      <h2>Lizenz: intern ohne Formalitäten einsetzen</h2>
+      <p>
+        Hirzla steht unter der AGPL-3.0-or-later, seiner einzigen Lizenz, kostenlos für alle. Eine Organisation, die
+        <code>hirzlad</code> und die Rechner unverändert für ihre Teams installiert, kann dies ohne Formalitäten tun.
+        Wenn Sie das Programm ändern, bieten Sie Ihren Nutzern den Quellcode Ihrer Version an; wenn Sie sie Dritten
+        anbieten, veröffentlichen Sie ihn unter der AGPL. Ihre Konfigurationsdateien, Rollen und Richtlinien sind keine
+        Änderungen (<a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a> {inFrench}, Seite
+        <a href={href('licence', lang)}>Lizenz</a>).
+      </p>
+
+      <h2>Wie steht es um die Evaluierung?</h2>
+      <p>
+        Entwickelt nach den Empfehlungen der ANSSI (die französische Cybersicherheitsbehörde). Bislang weder zertifiziert
+        noch qualifiziert. Unterlagen für eine CSPN-Evaluierung sind in Vorbereitung, mit einem öffentlichen
+        <a href={repoFile('docs/cible-de-securite.md')}>Sicherheitsziel</a> {inFrench}: Die Evaluierung wird angestrebt,
+        ist aber nicht erreicht. Hirzla hat noch kein unabhängiges externes Audit. Es beansprucht die Konformität mit
+        keinem Regelwerk; der Ratgeber
+        <a href={guide('recommandations-anssi-cnil', 'anssi-cnil-empfehlungen')}>Empfehlungen der ANSSI und der CNIL</a>
+        fasst zusammen, was diese französischen Behörden für Passwörter raten.
+      </p>
+      <p>
+        Hirzla gehört zur Produktfamilie Hornn (PAM-Bastion). Eine
+        <a href={repoFile('docs/integration-hornn.md')}>Integrationsspezifikation</a> {inFrench} beschreibt, wie der
+        Agent der Bastion ein Geheimnis aus Hirzla verwendet, ohne dass der Nutzer es sieht.
+      </p>
+
+      <h2>Was Sie vor der Wahl wissen sollten</h2>
+      <ul>
+        <li>Keine veröffentlichte mobile App: Android und iOS sind in Entwicklung.</li>
+        <li>Keine Weboberfläche: Jedes Mitglied nutzt die Desktop-Anwendung, die Befehlszeile oder die Erweiterung.</li>
+        <li>{t(lang).appInFrench}</li>
+        <li>Der Server kennt Metadaten: Kennungen, aufgefüllte Größen, Verbindungszeiten, Graph der Operationen. Niemals einen Inhalt oder den Namen eines Schließfachs.</li>
+        <li>Sie betreiben den Server: Sicherungen, Zertifikate und die Verwahrung der Anteile des Siegels liegen in Ihrer Verantwortung.</li>
+      </ul>
+      <p>
+        Um Hirzla im Vergleich mit den Team-Angeboten von Bitwarden, 1Password oder Proton Pass einzuordnen, lesen Sie den
+        <a href={href('comparatif', lang)}>Vergleich</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Testen Sie den Server-Modus bei sich"
+    text="Ein Linux-Server, einige Rechner, Treuhänder für das Siegel: alles kostenlos und dokumentiert."
+    primary={{ href: href('serveur', lang), label: 'Den Server-Modus entdecken' }}
+    secondary={{ href: href('contact', lang), label: 'Kontakt aufnehmen' }}
+  />
+</Base>

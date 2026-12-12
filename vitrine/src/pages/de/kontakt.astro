@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { CONTACT_EMAIL, ADVISORY_URL, REPO_URL, docs } from '../../config';
+import { abs } from '../../lib/schema';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const here = path('contact', lang);
+const page = { '@type': 'ContactPage', name: 'Hirzla kontaktieren', url: abs(here), inLanguage: LANG_INFO[lang].schema };
+---
+<Base route="contact" title="Kontakt" description="Den Herausgeber von Hirzla per E-Mail kontaktieren, eine Sicherheitslücke vertraulich melden oder einen Fehler auf GitHub melden." crumbs={[{ name: 'Kontakt', href: here }]} jsonLd={[page]}>
+  <PageHeader title="Hirzla kontaktieren" lead="Schreiben Sie dem Herausgeber eine E-Mail. Ein Kontaktformular gibt es nicht: Diese Website hat keinen Server, der es empfangen könnte." />
+  <section class="section sans-trait">
+    <div class="conteneur grille grille-3">
+      <div class="carte">
+        <h2 class="h3">Eine Frage, Presse, eine Partnerschaft</h2>
+        <p class="texte-secondaire">Per E-Mail, auf Französisch oder Englisch.</p>
+        <p class="boutons"><a class="bouton bouton-principal" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+      </div>
+      <div class="carte">
+        <h2 class="h3">Eine Sicherheitslücke</h2>
+        <p class="texte-secondaire">Immer vertraulich, über die Sicherheitsmeldung von GitHub. Nie über ein öffentliches Ticket.</p>
+        <p class="boutons"><a class="bouton bouton-contour" href={ADVISORY_URL}>Vertraulich melden</a></p>
+        <p class="petit"><a href={href('signaler', lang)}>So melden Sie eine Sicherheitslücke</a></p>
+      </div>
+      <div class="carte">
+        <h2 class="h3">Ein Fehler, ein Wunsch</h2>
+        <p class="texte-secondaire">Auf GitHub, mit der passenden Ticketvorlage. Lesen Sie zuerst die FAQ und die Fehlerbehebung.</p>
+        <p class="boutons"><a class="bouton bouton-contour" href={`${REPO_URL}/issues/new/choose`}>Ticket eröffnen</a></p>
+        <p class="petit"><a href={href('faq', lang)}>Häufige Fragen</a> · <a href={docs('/aide/depannage/', lang)}>Fehlerbehebung</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>.h3 { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); } .boutons { margin-top: 1rem; } .carte .bouton { overflow-wrap: anywhere; }</style>

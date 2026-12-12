@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID } from '../../lib/schema';
+import { glossaryFor, type GlossaryEntry } from '../../data/glossaire';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const GLOSSAIRE = glossaryFor(lang);
+const byId = new Map(GLOSSAIRE.map((e) => [e.id, e]));
+
+function letterOf(term: string): string {
+  return term.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
+}
+
+const groups: { letter: string; entries: GlossaryEntry[] }[] = [];
+for (const entry of GLOSSAIRE) {
+  const letter = letterOf(entry.term);
+  const last = groups[groups.length - 1];
+  if (last && last.letter === letter) last.entries.push(entry);
+  else groups.push({ letter, entries: [entry] });
+}
+
+const here = path('glossaire', lang);
+const SET_ID = abs(`${here}#glossaire`);
+const termSet = {
+  '@type': 'DefinedTermSet',
+  '@id': SET_ID,
+  name: 'Glosario de contraseñas y cifrado',
+  url: abs(here),
+  inLanguage: LANG_INFO[lang].schema,
+  dateModified: '2026-12-12',
+  publisher: { '@id': PUBLISHER_ID },
+  hasDefinedTerm: GLOSSAIRE.map((e) => ({
+    '@type': 'DefinedTerm',
+    '@id': abs(`${here}#${e.id}`),
+    name: e.term,
+    ...(e.aka?.length ? { alternateName: e.aka } : {}),
+    description: e.hirzla ? `${e.definition} ${e.hirzla}` : e.definition,
+    url: abs(`${here}#${e.id}`),
+    termCode: e.id,
+    inDefinedTermSet: { '@id': SET_ID },
+  })),
+};
+---
+<Base route="glossaire"
+  title="Glosario de contraseñas y cifrado"
+  description="Definiciones sencillas: ML-KEM, Argon2id, cifrado de extremo a extremo, passkey, TOTP, frase de contraseña, poscuántico y su papel en Hirzla."
+  crumbs={[{ name: 'Glosario', href: here }]}
+  jsonLd={[termSet]}
+>
+  <PageHeader
+    eyebrow="Glosario"
+    title="Glosario de contraseñas y cifrado"
+    lead="Este glosario define en una a tres frases los términos de la seguridad de las contraseñas y de la criptografía poscuántica y, cuando resulta útil, precisa cómo se aplica cada uno en Hirzla."
+  />
+
+  <section class="section-serree sans-trait">
+    <nav class="conteneur" aria-labelledby="index-lettres">
+      <h2 id="index-lettres" class="index-titre">Índice alfabético</h2>
+      <ul class="lettres">
+        {groups.map((g) => (
+          <li><a href={`#lettre-${g.letter.toLowerCase()}`}>{g.letter}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+
+  <section class="section glossaire">
+    <div class="conteneur-texte">
+      {groups.map((g) => (
+        <div class="groupe">
+          <h2 id={`lettre-${g.letter.toLowerCase()}`} class="lettre">{g.letter}</h2>
+          <dl>
+            {g.entries.map((e) => (
+              <div class="entree">
+                <dt id={e.id}>
+                  <a class="ancre" href={`#${e.id}`}>{e.term}</a>
+                  {e.aka?.length ? <span class="aka texte-secondaire"> ({e.aka.join(', ')})</span> : null}
+                </dt>
+                <dd>
+                  <p>{e.definition}</p>
+                  {e.hirzla && <p class="hirzla"><strong>En Hirzla:</strong> {e.hirzla}</p>}
+                  {e.see?.length ? (
+                    <p class="voir petit texte-secondaire">
+                      Véase también:{' '}
+                      {e.see.filter((id) => byId.has(id)).map((id, i, arr) => (
+                        <>
+                          <a href={`#${id}`}>{byId.get(id)?.term}</a>{i < arr.length - 1 ? ', ' : ''}
+                        </>
+                      ))}
+                    </p>
+                  ) : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-serree">
+    <div class="conteneur-texte">
+      <p class="texte-secondaire">
+        El vocabulario propio de la aplicación también se define en el
+        <a href={docs('/aide/glossaire/', lang)}>glosario de la documentación</a>, y el glosario completo, con los nombres
+        usados en el código, en <a href={repoFile('docs/glossaire.md')}>docs/glossaire.md</a> {t(lang).inFrench}. Las respuestas a las
+        preguntas habituales están en las <a href={href('faq', lang)}>preguntas frecuentes</a>. Definiciones verificadas el 12 de diciembre de 2026.
+      </p>
+    </div>
+  </section>
+
+  <Cta />
+</Base>
+
+<style>
+  .index-titre { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.75rem; color: var(--hz-texte-secondaire); }
+  .lettres { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+  .lettres a {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.5rem; min-height: 2.5rem; border-radius: 999px;
+    background: var(--hz-surface-2); color: var(--hz-texte); text-decoration: none; font-weight: 500;
+  }
+  .lettres a:hover, .lettres a:focus-visible { background: var(--hz-survol); }
+  .groupe + .groupe { margin-top: 2.5rem; }
+  .lettre { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); margin-bottom: 0.5rem; scroll-margin-top: 5rem; }
+  dl { margin: 0; }
+  .entree { padding-block: 1.1rem; border-top: 1px solid var(--hz-bordure); }
+  dt { font-weight: 600; font-size: 1.1rem; scroll-margin-top: 5rem; }
+  .aka { font-weight: 400; font-size: 0.95rem; }
+  .ancre { color: inherit; text-decoration: none; }
+  .ancre:hover, .ancre:focus-visible { text-decoration: underline; }
+  dd { margin: 0.4rem 0 0; }
+  dd p { margin: 0 0 0.5rem; }
+  dd p:last-child { margin-bottom: 0; }
+</style>
