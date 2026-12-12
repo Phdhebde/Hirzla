@@ -162,7 +162,7 @@ contrôle. N'ouvre aucune connexion et n'écrit que sur ses sorties standard.
 | --- | --- | --- |
 | `--key FICHIER` | oui | Clé de vérification du gardien : 2 691 octets bruts ou en hexadécimal. Son SHA-384 est affiché dans le résumé ([obtenir la clé du serveur](audit.md)). |
 | `--keeper GARDIEN` | non | Gardien attendu : `server` (par défaut) ou `device`. |
-| `--known-checkpoint FICHIER` | non, répétable | Point de contrôle conservé hors du journal (CBOR brut ou hexadécimal, ou champ `cbor` de l'export JSON). Le fichier de `hirzlad admin point-de-controle` doit d'abord perdre ses deux premiers octets ([Journal d'audit](audit.md)). |
+| `--known-checkpoint FICHIER` | non, répétable | Point de contrôle conservé hors du journal (CBOR brut ou hexadécimal, ou champ `cbor` de l'export JSON). En 2.2.0, le fichier de `hirzlad admin point-de-controle` doit d'abord perdre ses deux premiers octets ([Journal d'audit](audit.md)) ; la prochaine version l'accepte tel quel. |
 | `--known-head SEQ:HEX` | non, répétable | Tête connue d'une source de confiance (SIEM) : numéro de séquence et hachage de 32 octets en hexadécimal. |
 | `--scope-locker HEX` | non, répétable | Ne garde que les événements de ce casier (16 octets en hexadécimal) ; les autres sont masqués, la chaîne reste vérifiable. |
 | `--export FORMAT` | non | `json`, `cef`, `syslog` ou `native`. Après vérification, écrit le journal sur la sortie standard dans ce format ; le résumé passe sur la sortie d'erreur. |

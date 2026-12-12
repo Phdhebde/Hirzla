@@ -148,7 +148,8 @@ point de contrôle passé doit se retrouver dans le journal.
     Le fichier écrit par `hirzlad admin point-de-controle` commence par deux octets d'enveloppe
     (`82 02`) que `--known-checkpoint` n'accepte pas : passé tel quel, il produit
     `Journal invalide : fichier mal formé ou non canonique.` Retirez ces deux octets
-    (`tail -c +3`, ou le script ci-dessus) avant de le passer à l'option.
+    (`tail -c +3`, ou le script ci-dessus) avant de le passer à l'option. La prochaine version
+    de `hirzla-audit-verify` accepte le fichier tel quel.
 
 ## Exporter vers un SIEM
 
