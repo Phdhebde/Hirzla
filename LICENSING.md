@@ -4,7 +4,8 @@ Hirzla est un logiciel libre distribué sous la **GNU Affero General Public Lice
 version 3 ou ultérieure** (`AGPL-3.0-or-later`). C'est sa seule licence, la même pour tous,
 gratuitement : texte complet dans [LICENSE](LICENSE).
 
-Titulaire des droits : Max, éditeur en nom propre (voir [NOTICE](NOTICE)). La décision et ses
+Titulaire des droits : Max, éditeur en nom propre (voir [NOTICE](NOTICE)). Questions sur la
+licence : contact@hirzla.fr. La décision et ses
 raisons sont dans l'ADR 0095 (`docs/adr/0095-licence-agpl-seule.md`), qui remplace l'ADR 0074.
 
 > Cette page résume la licence pour vous aider. Elle n'est pas un avis juridique et ne
@@ -70,5 +71,5 @@ distribute Hirzla, or let users interact over a network with a *modified* versio
 
 Running an unmodified `hirzlad` inside your organisation requires no formality. Commits
 published under Apache-2.0 before 2026-11-17 remain available under Apache-2.0 to those who
-obtained them. Contributions require signing the contributor licence agreement
+obtained them. Licensing questions: contact@hirzla.fr. Contributions require signing the contributor licence agreement
 ([CLA.md](CLA.md)). This summary is not legal advice.

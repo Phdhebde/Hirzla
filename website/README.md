@@ -4,7 +4,7 @@ Présentation, fonctionnement, installation et utilisation, pour les utilisateur
 administrateurs. Les spécifications et les ADR restent dans `docs/`, à la racine du dépôt.
 
 Le site est construit par [Zensical](https://zensical.org) et publié sur GitHub Pages :
-<https://phdhebde.github.io/Hirzla/>.
+<https://docs.hirzla.fr/>.
 
 ## Construire en local
 

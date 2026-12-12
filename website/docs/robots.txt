@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://phdhebde.github.io/Hirzla/sitemap.xml
+Sitemap: https://docs.hirzla.fr/sitemap.xml
