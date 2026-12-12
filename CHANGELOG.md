@@ -8,6 +8,16 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [Non publié]
+
+### Licence
+
+- Hirzla est distribué sous GNU AGPL 3.0 ou ultérieure **seule** (`AGPL-3.0-or-later`). La
+  licence particulière que l'auteur proposait en option est retirée (`LICENSING.md`,
+  ADR 0095, qui remplace l'ADR 0074). Rien ne change pour l'usage, le déploiement ni la
+  redistribution, déjà régis par l'AGPL.
+- L'accord de contribution reste demandé ; son texte passe en version 1.1 (`CLA.md`).
+
 ## [2.2.0] — 2026-12-03
 
 ### Serveur `hirzlad` : limites de ressources (ADR 0093)

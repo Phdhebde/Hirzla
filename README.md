@@ -148,14 +148,10 @@ Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est ni certifié ni
 
 ## Licence
 
-Double licence :
+Hirzla est un logiciel libre sous **GNU AGPL 3.0 ou ultérieure** (`AGPL-3.0-or-later`), la
+même licence pour tous : voir [LICENSE](LICENSE) et [NOTICE](NOTICE).
 
-- **GNU AGPL 3.0 ou ultérieure** (`AGPL-3.0-or-later`), pour tous : voir [LICENSE](LICENSE)
-  et [NOTICE](NOTICE) ;
-- **licence commerciale** accordée par l'auteur, pour qui ne peut pas respecter l'AGPL
-  (intégration dans un produit fermé, service en réseau modifié sans publication du code).
-
-Explications et contact : [LICENSING.md](LICENSING.md). Les contributions demandent la
-signature de l'accord de contribution ([CLA.md](CLA.md), voir [CONTRIBUTING.md](CONTRIBUTING.md)).
-Choix et raisons : ADR 0074, qui remplace l'ADR 0062. Les commits publiés avant ce changement
+Explications : [LICENSING.md](LICENSING.md). Les contributions demandent la signature de
+l'accord de contribution ([CLA.md](CLA.md), voir [CONTRIBUTING.md](CONTRIBUTING.md)).
+Choix et raisons : ADR 0095, qui remplace l'ADR 0074. Les commits publiés avant le 2026-11-17
 restent disponibles sous Apache 2.0.
