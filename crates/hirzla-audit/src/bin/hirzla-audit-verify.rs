@@ -29,8 +29,9 @@ Options :
   --key <fichier>               Clé de vérification du gardien (2 691 octets bruts ou en
                                 hexadécimal). Comparez son empreinte hors bande.
   --keeper server|device        Gardien attendu (défaut : server).
-  --known-checkpoint <fichier>  Point de contrôle conservé hors du journal (CBOR brut ou
-                                hexadécimal, champ « cbor » de l'export JSON). Répétable.
+  --known-checkpoint <fichier>  Point de contrôle conservé hors du journal : fichier de
+                                « hirzlad admin point-de-controle », ou champ « cbor » de
+                                l'export JSON (CBOR brut ou hexadécimal). Répétable.
   --known-head <seq>:<hex>      Tête connue d'une source de confiance (SIEM). Répétable.
   --scope-locker <hex>          N'exporter que les événements de ce casier ; les autres sont
                                 masqués, la chaîne reste vérifiable. Répétable.
@@ -176,6 +177,18 @@ fn parse_args(raw: Vec<OsString>) -> Result<Args, Failure> {
     })
 }
 
+/// A checkpoint kept outside the log: bare (field « cbor » of the JSON export) or as the
+/// record written by `hirzlad admin point-de-controle`.
+fn known_checkpoint(bytes: &[u8]) -> Result<Checkpoint, Error> {
+    match Checkpoint::from_bytes(bytes) {
+        Ok(cp) => Ok(cp),
+        Err(bare) => match Record::from_bytes(bytes) {
+            Ok(Record::Checkpoint(cp)) => Ok(cp),
+            _ => Err(bare),
+        },
+    }
+}
+
 fn run(args: &Args) -> Result<(), Failure> {
     let key_bytes = read_binary_or_hex(&args.key, Some(VERIFYING_KEY_LEN))?;
     let key =
@@ -183,7 +196,7 @@ fn run(args: &Args) -> Result<(), Failure> {
     let mut known = args.known_heads.clone();
     for path in &args.known_checkpoints {
         let bytes = read_binary_or_hex(path, None)?;
-        let cp = Checkpoint::from_bytes(&bytes).map_err(Failure::Invalid)?;
+        let cp = known_checkpoint(&bytes).map_err(Failure::Invalid)?;
         known.push(KnownHead::from_checkpoint(&cp, &key, args.keeper).map_err(Failure::Invalid)?);
     }
     let log = std::fs::read(&args.log).map_err(|_| usage("journal illisible"))?;
