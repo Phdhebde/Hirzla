@@ -21,7 +21,7 @@ di essere implementati; un cambiamento di formato passa per un ADR e un numero d
 
 | Documento | Contenuto |
 | --- | --- |
-| [Formato della cassaforte](https://github.com/Phdhebde/Hirzla/blob/main/docs/format.md) | Il file `.hirzla`: intestazione, metodi di sblocco, gerarchia delle chiavi, scomparti, segreti, cartelle, operazioni, codifica CBOR canonica, limiti. `FORMAT_VERSION` vale 3 per una cassaforte nuova, 4 per una cassaforte legata alla postazione. |
+| [Formato della cassaforte](https://github.com/Phdhebde/Hirzla/blob/main/docs/format.md) | Il file `.hirzla`: intestazione, metodi di sblocco, gerarchia delle chiavi, armadietti, segreti, cartelle, operazioni, codifica CBOR canonica, limiti. `FORMAT_VERSION` vale 3 per una cassaforte nuova, 4 per una cassaforte legata alla postazione. |
 | [Protocollo di sincronizzazione](https://github.com/Phdhebde/Hirzla/blob/main/docs/sync-protocol.md) | Messaggi tra la postazione e `hirzlad`, autenticazione legata alla sessione TLS, unione deterministica, compattazione, revoca, registrazione di un dispositivo. |
 | [API locale del nucleo](https://github.com/Phdhebde/Hirzla/blob/main/docs/api-locale.md) | Il canale tra i client (applicazione, CLI, host nativo) e `hirzla-core`: frame, operazioni, codici di errore, profili. Il numero nell'intestazione del documento non è quello dell'ultima versione dell'API: ogni sezione indica la versione che l'ha introdotta. |
 | [Registro di trasparenza](https://github.com/Phdhebde/Hirzla/blob/main/docs/transparence.md) | Il registro delle chiavi pubbliche in sola aggiunta: albero di Merkle, teste firmate, prove, ciò che ogni postazione verifica e gli avvisi che emette. |
@@ -35,7 +35,7 @@ di essere implementati; un cambiamento di formato passa per un ADR e un numero d
 | [Crittografia](https://github.com/Phdhebde/Hirzla/blob/main/docs/crypto.md) | Suite ibrida V1 (P-384 con ML-KEM-1024, P-384 con ML-DSA-87, AES-256-GCM, HKDF-SHA-512, Argon2id), combinatore ibrido, separazione dei domini, gerarchia delle chiavi. |
 | [Modello di minaccia](https://github.com/Phdhebde/Hirzla/blob/main/docs/modele-de-menace.md) | Risorse, attaccanti, ciò che è protetto e ciò che non lo è. Riepilogo pubblico: [Modello di minaccia e limiti](../securite/modele-de-menace.md). |
 | [Traguardo di sicurezza](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md) | Bozza v2 del documento di ingresso di una valutazione CSPN: perimetro, ipotesi, minacce, funzioni di sicurezza. Hirzla non è né certificato né qualificato. |
-| [Ruoli e diritti](https://github.com/Phdhebde/Hirzla/blob/main/docs/roles.md) | I sei ruoli, i tre livelli (organizzazione, scomparto, segreto), i gruppi, e la loro traduzione in chiavi e firme. |
+| [Ruoli e diritti](https://github.com/Phdhebde/Hirzla/blob/main/docs/roles.md) | I sei ruoli, i tre livelli (organizzazione, armadietto, segreto), i gruppi, e la loro traduzione in chiavi e firme. |
 | [Architettura](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md) | Componenti, flussi e confini di fiducia. Riepilogo: [Architettura del codice](architecture.md). |
 
 ## Valutazione { #evaluation }

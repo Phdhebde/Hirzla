@@ -63,7 +63,7 @@ cuotas.
 | Operaciones tardías (escritas por un miembro o un dispositivo ya retirado) | Cuerpo conservado 30 días; después deja de servirse y se borra en la siguiente reescritura del registro | `--late-retention-days`: de 8 a 365 días, escrito solo con cifras (ADR 0047, ADR 0058) |
 | Cuerpos de las operaciones podadas tras una compactación estable | Se borran con la reescritura completa del registro, al desellar y en cuanto haya 64 MiB por purgar | Ninguno (ADR 0040) |
 | Dispositivo inactivo | Una compactación deja de esperarlo tras 90 días sin conexión | Ninguno |
-| Paquetes de inscripción de un nuevo dispositivo | 10 minutos; 8 KiB por paquete, 256 en total | Ninguno |
+| Paquetes de registro de un nuevo dispositivo | 10 minutos; 8 KiB por paquete, 256 en total | Ninguno |
 
 Elija un `--late-retention-days` **más largo que el plazo de cuarentena más largo** configurado
 en sus casilleros (7 días por defecto). El servidor no puede leer ese plazo, sellado en los

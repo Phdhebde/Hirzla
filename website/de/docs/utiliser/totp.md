@@ -89,7 +89,7 @@ umwandeln kann, werden im Importbericht gemeldet. Siehe [Importieren](importer.m
   anderswo aufbewahren oder einen Hardware-Sicherheitsschlüssel verwenden.
 
 !!! warning "Einschränkung"
-    Die Browsererweiterung füllt keine TOTP-Codes aus, und das automatische Ausfüllen in
+    Die Browsererweiterung füllt keine TOTP-Codes aus, und Auto-Type in
     Anwendungen tippt sie nicht: Kopieren Sie den Code und fügen Sie ihn dann ein.
 
 ## Auf der Befehlszeile { #en-ligne-de-commande }

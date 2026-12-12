@@ -59,11 +59,11 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 | `--data DIR` | sì | Directory dei dati. Viene letta solo l'intestazione in chiaro: né dissigillo né lock; utilizzabile con il server in funzione. |
 | `--address hirzla://HOST[:PORT]` | sì | Indirizzo fornito alle postazioni. Nome DNS o IP; senza `/`, `@`, `?`, `#`. Senza porta, la postazione usa la 7443. |
 | `--ca PEM` | sì | Certificato dell'autorità che ha emesso il certificato della porta dei dispositivi, al massimo 64 KiB. |
-| `--v1` | no | Prossima versione: forza un link versione 1, senza scomparto dei criteri, per le postazioni 2.2.0 o precedenti. |
+| `--v1` | no | Prossima versione: forza un link versione 1, senza armadietto dei criteri, per le postazioni 2.2.0 o precedenti. |
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0): link
-    versione 2 non appena uno scomparto dei criteri è registrato, e opzione `--v1`.
+    versione 2 non appena un armadietto dei criteri è registrato, e opzione `--v1`.
 
 ### `hirzlad serve` { #hirzlad-serve }
 
@@ -128,7 +128,7 @@ sullo standard error; codice 0 in caso di successo, 1 in caso di rifiuto (`erreu
 | `creer-compte` | `--membre FICHIER` (al massimo 64 KiB), `--empreinte E` (facoltativa, consigliata) | sì | Iscrive la chiave di membro esportata da `hirzla serveur identite --sortie`. Con `--empreinte`, confronta prima l'impronta (20 caratteri base32, spazi e trattini ignorati) e rifiuta senza creare nulla se non coincide. |
 | `point-de-controle` | `--sortie FICHIER` (mai sovrascritto) | sì | Fa firmare un punto di controllo del registro di audit, lo iscrive nel registro e lo scrive nel file. |
 | `arreter` | nessuna | no | Arresto ordinato: gli ascolti cessano, le connessioni terminano, il processo esce. |
-| `casier-de-politique` | `--casier ID` (32 caratteri esadecimali), `--empreinte E` | sì | Prossima versione. Registra una sola volta lo scomparto dei criteri dell'organizzazione. |
+| `casier-de-politique` | `--casier ID` (32 caratteri esadecimali), `--empreinte E` | sì | Prossima versione. Registra una sola volta l'armadietto dei criteri dell'organizzazione. |
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0): comando
@@ -165,7 +165,7 @@ controllo. Non apre alcuna connessione e scrive solo sui propri output standard.
 | `--keeper GARDIEN` | no | Custode atteso: `server` (predefinito) o `device`. |
 | `--known-checkpoint FICHIER` | no, ripetibile | Punto di controllo conservato fuori dal registro (CBOR grezzo o esadecimale, o campo `cbor` dell'esportazione JSON). In 2.2.0, il file di `hirzlad admin point-de-controle` deve prima perdere i suoi primi due byte ([Registro di audit](audit.md)); la prossima versione lo accetta così com'è. |
 | `--known-head SEQ:HEX` | no, ripetibile | Testa nota proveniente da una fonte di fiducia (SIEM): numero di sequenza e hash di 32 byte in esadecimale. |
-| `--scope-locker HEX` | no, ripetibile | Conserva solo gli eventi di questo scomparto (16 byte in esadecimale); gli altri sono mascherati, la catena resta verificabile. |
+| `--scope-locker HEX` | no, ripetibile | Conserva solo gli eventi di questo armadietto (16 byte in esadecimale); gli altri sono mascherati, la catena resta verificabile. |
 | `--export FORMAT` | no | `json`, `cef`, `syslog` o `native`. Dopo la verifica, scrive il registro sullo standard output in questo formato; il riepilogo passa sullo standard error. |
 | `--syslog-host NOM` | no | Campo HOSTNAME dei messaggi syslog, `-` per impostazione predefinita. |
 | `-h`, `--help` | no | Mostra l'aiuto. |

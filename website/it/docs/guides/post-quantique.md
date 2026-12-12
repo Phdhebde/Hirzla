@@ -32,7 +32,7 @@ pubblica. È proprio ciò che un attaccante paziente ha interesse a conservare.
 
 | Funzione | Classico | Post-quantistico | Combinazione |
 | --- | --- | --- | --- |
-| Scambio di chiavi (condivisione di uno scomparto, esportazione, approvazioni) | ECDH P-384 | **ML-KEM-1024** (FIPS 203) | I due segreti, i due testi cifrati e la chiave del destinatario entrano in una derivazione HKDF-SHA-512: ritrovare la chiave richiede di violarli entrambi. |
+| Scambio di chiavi (condivisione di un armadietto, esportazione, approvazioni) | ECDH P-384 | **ML-KEM-1024** (FIPS 203) | I due segreti, i due testi cifrati e la chiave del destinatario entrano in una derivazione HKDF-SHA-512: ritrovare la chiave richiede di violarli entrambi. |
 | Firma (operazioni, ruoli, dispositivi, registro, aggiornamenti) | ECDSA P-384 | **ML-DSA-87** (FIPS 204) | Le due firme vengono sempre verificate e devono essere entrambe valide. |
 
 ML-KEM-1024 e ML-DSA-87 sono le varianti con il livello di sicurezza più alto delle norme
@@ -53,8 +53,8 @@ transizione.
 I Suoi segreti sono cifrati in **AES-256-GCM**, e la cassaforte locale è protetta dalla Sua
 password principale elaborata da **Argon2id**. Questi meccanismi simmetrici non sono minacciati
 allo stesso modo: l'algoritmo di Grover dimezza, in bit, il margine di una chiave simmetrica, e
-una chiave di 256 bit conserva un margine ampio. La cassaforte e l'esportazione di uno
-scomparto resistono quindi a un avversario quantistico perché sono simmetriche a 256 bit, non
+una chiave di 256 bit conserva un margine ampio. La cassaforte e l'esportazione di un
+armadietto resistono quindi a un avversario quantistico perché sono simmetriche a 256 bit, non
 grazie all'ibrido.
 
 ## Ciò che non è post-quantistico { #ce-qui-nest-pas-post-quantique }
@@ -82,7 +82,7 @@ disponibile nella libreria scelta.
 ## E in modalità Self, senza server? { #et-en-mode-self-sans-serveur }
 
 In modalità Self, nulla circola in rete: il rischio «raccogli ora» riguarda soprattutto una
-copia del file della cassaforte o di un'esportazione di scomparto, protette da una cifratura
+copia del file della cassaforte o di un'esportazione di armadietto, protette da una cifratura
 simmetrica a 256 bit e dalla Sua password. La qualità della
 [password principale](mot-de-passe-maitre.md) conta allora più dell'ibrido.
 

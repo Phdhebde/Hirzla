@@ -41,7 +41,7 @@ Todo lo que permita:
 - extraer una clave del núcleo.
 
 Las limitaciones ya declaradas (véase [Modelo de amenazas y limitaciones](modele-de-menace.md)),
-por ejemplo un equipo comprometido mientras la bóveda está abierta, no son vulnerabilidades en sí
+por ejemplo un equipo comprometido mientras la bóveda está desbloqueada, no son vulnerabilidades en sí
 mismas. Un medio de agravarlas o de eludirlas sí lo es.
 
 ## Versiones con soporte { #versions-prises-en-charge }

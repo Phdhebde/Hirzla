@@ -74,7 +74,7 @@ De una base KDBX, Hirzla conserva casi todo lo que contiene una entrada, y lleva
 | Archivos adjuntos | Archivos adjuntos, cifrados en el casillero |
 | Referencias entre entradas (`{REF:…@I:…}`) | Sustituidas por el valor al que apuntan |
 | TOTP (KeePassXC `otp`, KeePass 2 `TimeOtp-*`, KeeTrayTOTP) | Códigos TOTP utilizables en Hirzla |
-| Caducidad, autocompletado, HOTP, TOTP de Steam | Guardados tal cual en campos personalizados |
+| Caducidad, escritura automática, HOTP, TOTP de Steam | Guardados tal cual en campos personalizados |
 | Historial de las entradas, papelera de KeePass | No importados, contabilizados en el informe |
 
 Dos límites que conviene conocer: Hirzla no calcula ni los códigos **HOTP** (con contador) ni los códigos **Steam**. Esos valores permanecen en la entrada, como campo sensible, pero no generan ningún código.
@@ -105,9 +105,9 @@ En un disco SSD, el borrado «seguro» de un archivo aislado no está garantizad
 Una migración solo termina cuando la herramienta antigua deja de ser la referencia. Unos pocos pasos sencillos evitan sorpresas desagradables:
 
 - **Compruebe algunas entradas** al azar: identificador, contraseña, dirección, TOTP.
-- **Cree un kit de recuperación** repartido en partes, para no depender de una sola contraseña maestra (consulte la [documentación sobre la recuperación](https://docs.hirzla.fr/es/utiliser/recouvrement/)).
+- **Cree un kit de recuperación** repartido en fragmentos, para no depender de una sola contraseña maestra (consulte la [documentación sobre la recuperación](https://docs.hirzla.fr/es/utiliser/recouvrement/)).
 - **Conserve la base antigua unos días**, el tiempo de validar la migración, y después bórrela. Para un servicio en línea como Bitwarden, decida si cierra la cuenta o si la vacía.
-- **Desactive el guardado de contraseñas en el navegador**; si no, seguirá proponiendo valores antiguos. El autocompletado pasa entonces por la [extensión de Hirzla](https://docs.hirzla.fr/es/installer/extension/), que solo rellena cuando usted lo pide y únicamente en la dirección exacta registrada.
+- **Desactive el guardado de contraseñas en el navegador**; si no, seguirá proponiendo valores antiguos. El autorrelleno pasa entonces por la [extensión de Hirzla](https://docs.hirzla.fr/es/installer/extension/), que solo rellena cuando usted lo pide y únicamente en la dirección exacta registrada.
 - **Aproveche para sustituir las contraseñas débiles o reutilizadas.** La ANSSI (la agencia nacional de ciberseguridad de Francia) recomienda una contraseña distinta para cada servicio (recomendación R33 de su guía sobre la autenticación); el [generador de contraseñas](/es/generador-de-contrasenas/) le ayuda a conseguirlo.
 
 ## Lo que conviene saber antes de cambiar de herramienta

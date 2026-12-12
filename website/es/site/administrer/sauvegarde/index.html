@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -3713,9 +3713,9 @@ duraderas.</p>
 <p><code>hirzlad.lock</code> es un archivo de bloqueo vacío: no hace falta copiarlo, <code>hirzlad</code> lo vuelve a
 crear. <code>records.log.tmp</code>, si existe, es una reescritura en curso: <code>hirzlad</code> lo elimina al
 arrancar.</p>
-<p><strong>Las partes del sello no forman parte de la copia de seguridad.</strong> Permanecen en manos de los
-depositarios. Sin el quórum de partes, una copia de seguridad no puede desellarse; con las partes
-y la copia reunidas, cualquiera puede desellar el servidor. No las almacene nunca juntas.</p>
+<p><strong>Los fragmentos del sello no forman parte de la copia de seguridad.</strong> Permanecen en manos de los
+depositarios. Sin el quórum de fragmentos, una copia de seguridad no puede desellarse; con los fragmentos
+y la copia reunidos, cualquiera puede desellar el servidor. No los almacene nunca juntos.</p>
 <h2 id="obtenir-une-copie-coherente">Obtener una copia coherente<a class="headerlink" href="#obtenir-une-copie-coherente" title="Permanent link">&para;</a></h2>
 <p><code>hirzlad</code> reescribe <code>records.log</code> por completo al desellar y en cuanto hay 64 MiB por purgar
 (archivo temporal y después renombrado), y escribe <code>hirzlad.seal</code> del mismo modo. Una copia en

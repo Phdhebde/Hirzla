@@ -21,10 +21,10 @@ Aktuelle Version: **2.2.0** (3. Dezember 2026). Produktvorstellung und Kontakt:
 
 | Art des Geheimnisses | Beispiele |
 | --- | --- |
-| Passwort | Benutzername, Passwort, Webadressen, zugeordneter TOTP-Code, Etiketten, Notizen |
+| Passwort | Benutzername, Passwort, Webadressen, zugeordneter TOTP-Code, Schlagwörter, Notizen |
 | TOTP-Code | Zwei-Faktor-Authentifizierung (RFC 6238), eingegeben über `otpauth://` oder Base32-Schlüssel |
 | Notiz | Versiegelter Text |
-| SSH-Verbindung, RDP-Verbindung | Host, Port, Benutzername, Domäne, Sprung-Host, Fingerabdruck des Hosts |
+| SSH-Verbindung, RDP-Verbindung | Host, Port, Benutzername, Domäne, Sprunghost, Host-Fingerabdruck |
 | SSH-Schlüssel | Privater OpenSSH-Schlüssel, vom Kern nie herausgegeben; öffentlicher Schlüssel kopierbar |
 | Passkey | Von der Browsererweiterung erstellt und verwendet; der private Schlüssel verlässt den Kern nicht |
 
@@ -33,7 +33,7 @@ darin in **Ordnern** abgelegt. Favoriten, Suche, Versionsverlauf und Papierkorb 
 
 ## Was Hirzla für Sie tut { #ce-que-hirzla-fait-pour-vous }
 
-- Er **generiert** Passwörter, Passphrasen, PIN-Codes und Werte nach einer Vorlage, jeweils mit
+- Er **generiert** Passwörter, Passphrasen, PIN-Codes und Werte nach einem Muster, jeweils mit
   Angabe der Entropie.
 - Er **füllt** Ihre Zugangsdaten in Firefox und Chromium-Browsern aus, auf Anforderung und nur
   auf der exakt gespeicherten `https`-Website.

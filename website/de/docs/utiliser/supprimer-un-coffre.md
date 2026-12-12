@@ -61,7 +61,7 @@ entfernt und seine Datei **behält**. Siehe [Mehrere Tresore](plusieurs-coffres.
 | Von Hirzla gelöscht | Nicht gelöscht |
 | --- | --- |
 | Die Tresordatei | Anderswo angefertigte Kopien: Sicherungen, Exporte, Dateisynchronisierung (OneDrive, Dropbox, Nextcloud …) |
-| Die Hardware-Schlüssel seiner Methoden (Windows Hello, Touch ID, FIDO2-Schlüssel, Bindung an den Rechner) | An Dritte übergebene Teile des Wiederherstellungskits (ohne die Datei öffnen sie nichts mehr) |
+| Die Hardware-Schlüssel seiner Methoden (Windows Hello, Touch ID, FIDO2-Schlüssel, Bindung an den Rechner) | An Dritte übergebene Anteile des Wiederherstellungskits (ohne die Datei öffnen sie nichts mehr) |
 | Der Anhang für den Server-Modus und die lokale Kopie der geteilten Schließfächer | Die Registrierung des Geräts auf dem Server (siehe unten) |
 | Der Eintrag des Tresors in der Liste der Tresore | |
 
@@ -69,7 +69,7 @@ entfernt und seine Datei **behält**. Siehe [Mehrere Tresore](plusieurs-coffres.
     Hirzla löscht die Datei, ohne sie zu überschreiben. Auf einer SSD oder einem
     Journaling-Dateisystem garantiert das Überschreiben mit Nullen nichts: Blöcke der alten Datei
     können auf dem Datenträger lesbar bleiben. Sie bleiben verschlüsselt und lassen sich nur mit
-    dem Master-Passwort oder t Teilen des Kits öffnen. Für einen Datenträger, der vernichtet
+    dem Master-Passwort oder t Anteilen des Kits öffnen. Für einen Datenträger, der vernichtet
     werden soll, verschlüsseln Sie die gesamte Festplatte (BitLocker, FileVault, LUKS) und löschen
     Sie sie mit den Werkzeugen des Systems.
 

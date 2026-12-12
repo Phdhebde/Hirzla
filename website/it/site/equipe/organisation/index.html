@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1901,7 +1901,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2048,7 +2048,7 @@
   <a href="#casier-de-politique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Scomparto del criterio
+        Armadietto del criterio
       </span>
     </span>
   </a>
@@ -2231,7 +2231,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3559,7 +3559,7 @@
   <a href="#casier-de-politique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Scomparto del criterio
+        Armadietto del criterio
       </span>
     </span>
   </a>
@@ -3757,25 +3757,25 @@ organisation».</em>).</p>
   né le regole.</li>
 <li><strong>Scadenza</strong>: superata la data, il server rifiuta le sessioni dell'account, e la cassaforte dei
   suoi dispositivi si blocca e rifiuta di sbloccarsi. Solo la rimozione del membro dai suoi
-  scomparti (la chiave ruota) gli revoca davvero l'accesso: la scadenza non cancella ciò che ha
+  armadietti (la chiave ruota) gli revoca davvero l'accesso: la scadenza non cancella ciò che ha
   già letto.</li>
 </ul>
-<h2 id="casier-de-politique">Scomparto del criterio<a class="headerlink" href="#casier-de-politique" title="Permanent link">&para;</a></h2>
-<p>I tipi e il criterio risiedono in uno <strong>scomparto del criterio</strong>: uno scomparto condiviso senza
+<h2 id="casier-de-politique">Armadietto del criterio<a class="headerlink" href="#casier-de-politique" title="Permanent link">&para;</a></h2>
+<p>I tipi e il criterio risiedono in uno <strong>armadietto del criterio</strong>: un armadietto condiviso senza
 segreti, i cui proprietari sono quelli dell'organizzazione, e in cui ogni account è Lettore.</p>
 <ol>
 <li>Un proprietario lo crea con <code>hirzla organisation creer-politique</code>. Il comando mostra il suo
    identificativo e la sua <strong>impronta</strong>.</li>
 <li>L'amministratore del server lo registra una sola volta:
    <code>hirzlad admin casier-de-politique --casier ID --empreinte EMPREINTE</code>.</li>
-<li>Ogni postazione lo riceve e lo <strong>fissa</strong> al primo contatto; un altro scomparto del criterio
+<li>Ogni postazione lo riceve e lo <strong>fissa</strong> al primo contatto; un altro armadietto del criterio
    ricevuto in seguito viene rifiutato.</li>
 <li>Ogni utente confronta l'impronta con un proprietario o con l'amministratore, attraverso un
    altro canale, poi la conferma: <code>hirzla organisation confirmer EMPREINTE</code>.</li>
 </ol>
 <h2 id="regles-de-la-politique">Regole del criterio<a class="headerlink" href="#regles-de-la-politique" title="Permanent link">&para;</a></h2>
 <p>Un criterio fissa regole per tipo di account. Viene proposto da un proprietario e deve raccogliere
-il quorum dei proprietari dello scomparto del criterio, come le altre
+il quorum dei proprietari dell'armadietto del criterio, come le altre
 <a href="../accords/">approvazioni</a>.</p>
 <table>
 <thead>
@@ -3818,7 +3818,7 @@ il quorum dei proprietari dello scomparto del criterio, come le altre
 </tr>
 <tr>
 <td><code>export</code></td>
-<td>Esportazione cifrata di uno scomparto</td>
+<td>Esportazione cifrata di un armadietto</td>
 <td><code>oui</code> o <code>non</code></td>
 </tr>
 </tbody>
@@ -3866,15 +3866,15 @@ il quorum dei proprietari dello scomparto del criterio, come le altre
 <tbody>
 <tr>
 <td><code>hirzla organisation politique</code></td>
-<td>Mostra il criterio applicato a questa cassaforte: tipo di account, scadenza, scomparto del criterio, regole, impostazioni applicate.</td>
+<td>Mostra il criterio applicato a questa cassaforte: tipo di account, scadenza, armadietto del criterio, regole, impostazioni applicate.</td>
 </tr>
 <tr>
 <td><code>hirzla organisation creer-politique</code></td>
-<td>Crea lo scomparto del criterio (una sola volta) e mostra identificativo e impronta.</td>
+<td>Crea l'armadietto del criterio (una sola volta) e mostra identificativo e impronta.</td>
 </tr>
 <tr>
 <td><code>hirzla organisation confirmer EMPREINTE</code></td>
-<td>Conferma l'impronta dello scomparto del criterio, confrontata fuori banda.</td>
+<td>Conferma l'impronta dell'armadietto del criterio, confrontata fuori banda.</td>
 </tr>
 <tr>
 <td><code>hirzla organisation comptes</code></td>
@@ -3892,7 +3892,7 @@ il quorum dei proprietari dello scomparto del criterio, come le altre
 </table>
 <p>Vedere <a href="../../cli/serveur/">Server, dispositivi, approvazioni</a>.</p>
 <h2 id="compatibilite">Compatibilità<a class="headerlink" href="#compatibilite" title="Permanent link">&para;</a></h2>
-<p>Una volta registrato lo scomparto del criterio, <code>hirzlad</code> produce link di invito versione 2, che
+<p>Una volta registrato l'armadietto del criterio, <code>hirzlad</code> produce link di invito versione 2, che
 Hirzla 2.2.0 rifiuta. L'amministratore può ancora produrre un link della versione precedente con
 <code>hirzlad invitation --v1</code>.</p>
 <h2 id="limites">Limitazioni<a class="headerlink" href="#limites" title="Permanent link">&para;</a></h2>

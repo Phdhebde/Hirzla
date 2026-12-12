@@ -97,7 +97,7 @@ Der Generator von Hirzla bietet fünf Modi, damit Sie für jeden Zweck die passe
 | Passphrase | Wörter der französischen BIP-39-Liste, ohne Akzente | 3 bis 32 Wörter | 11 |
 | Aussprechbar | Silben aus Konsonant und Vokal, in Dreiergruppen, getrennt durch `-` | 4 bis 128 Silben | 6,4 (85 Silben) |
 | PIN | Ziffern | 4 bis 12 Ziffern | 3,32 |
-| Vorlage | Eine Position pro Zeichen der Vorlage (`a`, `A`, `9`, `#`, `*`) | höchstens 256 Byte | Je nach Position |
+| Muster | Eine Position pro Zeichen des Musters (`a`, `A`, `9`, `#`, `*`) | höchstens 256 Byte | Je nach Position |
 
 Einige nützliche Details:
 

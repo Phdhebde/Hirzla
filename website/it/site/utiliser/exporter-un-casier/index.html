@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Consegnare a un collega una copia cifrata di uno scomparto Hirzla senza server, protetta da una passphrase, e importare un&#x27;esportazione ricevuta.">
+        <meta name="description" content="Consegnare a un collega una copia cifrata di un armadietto Hirzla senza server, protetta da una passphrase, e importare un&#x27;esportazione ricevuta.">
       
       
         <meta name="author" content="Progetto Hirzla">
@@ -44,7 +44,7 @@
     
   
   
-    <title>Esportare uno scomparto cifrato · Hirzla</title>
+    <title>Esportare un armadietto cifrato · Hirzla</title>
   
 
     
@@ -104,16 +104,16 @@
   <link rel="alternate" hreflang="de" href="https://docs.hirzla.fr/de/utiliser/exporter-un-casier/">
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/utiliser/exporter-un-casier/">
-  <meta property="og:title" content="Esportare uno scomparto cifrato">
-  <meta property="og:description" content="Consegnare a un collega una copia cifrata di uno scomparto Hirzla senza server, protetta da una passphrase, e importare un'esportazione ricevuta.">
+  <meta property="og:title" content="Esportare un armadietto cifrato">
+  <meta property="og:description" content="Consegnare a un collega una copia cifrata di un armadietto Hirzla senza server, protetta da una passphrase, e importare un'esportazione ricevuta.">
   <meta property="og:url" content="https://docs.hirzla.fr/it/utiliser/exporter-un-casier/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Hirzla, gestore di password post-quantistico, libero e gratuito">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Esportare uno scomparto cifrato">
-  <meta name="twitter:description" content="Consegnare a un collega una copia cifrata di uno scomparto Hirzla senza server, protetta da una passphrase, e importare un'esportazione ricevuta.">
+  <meta name="twitter:title" content="Esportare un armadietto cifrato">
+  <meta name="twitter:description" content="Consegnare a un collega una copia cifrata di un armadietto Hirzla senza server, protetta da una passphrase, e importare un'esportazione ricevuta.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/it/llms.txt" title="llms.txt">
   
@@ -121,8 +121,8 @@
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "Esportare uno scomparto cifrato",
-    "description": "Consegnare a un collega una copia cifrata di uno scomparto Hirzla senza server, protetta da una passphrase, e importare un\u0027esportazione ricevuta.",
+    "headline": "Esportare un armadietto cifrato",
+    "description": "Consegnare a un collega una copia cifrata di un armadietto Hirzla senza server, protetta da una passphrase, e importare un\u0027esportazione ricevuta.",
     "url": "https://docs.hirzla.fr/it/utiliser/exporter-un-casier/",
     "inLanguage": "it-IT",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -188,7 +188,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Esportare uno scomparto cifrato
+              Esportare un armadietto cifrato
             
           </span>
         </div>
@@ -1412,7 +1412,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1574,7 +1574,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1637,7 +1637,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1654,7 +1654,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -2009,7 +2009,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2226,7 +2226,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3719,16 +3719,16 @@
   
 
 
-<h1 id="esportare-uno-scomparto-cifrato">Esportare uno scomparto cifrato<a class="headerlink" href="#esportare-uno-scomparto-cifrato" title="Permanent link">&para;</a></h1>
-<p>L'esportazione cifrata produce una copia di uno scomparto della cassaforte in un unico file,
+<h1 id="esportare-un-armadietto-cifrato">Esportare un armadietto cifrato<a class="headerlink" href="#esportare-un-armadietto-cifrato" title="Permanent link">&para;</a></h1>
+<p>L'esportazione cifrata produce una copia di un armadietto della cassaforte in un unico file,
 sigillato dal nucleo con una password di esportazione. Un collega lo importa nella propria
 cassaforte, senza server. Disponibile dalla versione 1.1.0 (ADR 0077), nell'applicazione e da riga
 di comando. Hirzla non ha un'esportazione in chiaro.</p>
 <h2 id="exporter">Esportare<a class="headerlink" href="#exporter" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Aprire <strong>Réglages › Données › Export chiffré d'un casier</strong> (<em>Impostazioni › Dati ›
-   Esportazione cifrata di uno scomparto</em>).</li>
-<li>Scegliere il <strong>Casier</strong> (<em>Scomparto</em>).</li>
+   Esportazione cifrata di un armadietto</em>).</li>
+<li>Scegliere il <strong>Casier</strong> (<em>Armadietto</em>).</li>
 <li>Sotto <strong>Mot de passe de l'export</strong> (<em>Password dell'esportazione</em>), mantenere <strong>Phrase de passe
    tirée par Hirzla (huit mots, recommandé)</strong> (<em>Passphrase estratta da Hirzla, otto parole,
    consigliato</em>), oppure scegliere <strong>Mot de passe choisi</strong> (<em>Password scelta</em>) e inserirla due
@@ -3742,7 +3742,7 @@ di comando. Hirzla non ha un'esportazione in chiaro.</p>
 trattini. Viene mostrata una sola volta: Hirzla non la conserva.</p>
 <div class="admonition warning">
 <p class="admonition-title">Trasmettere la password tramite un altro canale</p>
-<p>Chiunque possieda il file e la sua password legge tutto lo scomparto. Inviare il file da una
+<p>Chiunque possieda il file e la sua password legge tutto l'armadietto. Inviare il file da una
 parte (chiavetta USB, posta elettronica) e la password dall'altra (a voce, per telefono).</p>
 </div>
 <h3 id="ce-que-contient-lexport">Che cosa contiene l'esportazione<a class="headerlink" href="#ce-que-contient-lexport" title="Permanent link">&para;</a></h3>
@@ -3764,14 +3764,14 @@ parte (chiavetta USB, posta elettronica) e la password dall'altra (a voce, per t
 </tr>
 <tr>
 <td>Le etichette, gli indirizzi e la cartella di ogni segreto</td>
-<td>I membri, i ruoli e le regole di uno scomparto</td>
+<td>I membri, i ruoli e le regole di un armadietto</td>
 </tr>
 <tr>
-<td>I collegamenti tra segreti dello stesso scomparto (chiave SSH di una connessione, jump host)</td>
-<td>I collegamenti verso un segreto di un altro scomparto, rimossi e conteggiati</td>
+<td>I collegamenti tra segreti dello stesso armadietto (chiave SSH di una connessione, host di salto)</td>
+<td>I collegamenti verso un segreto di un altro armadietto, rimossi e conteggiati</td>
 </tr>
 <tr>
-<td>Il nome, la descrizione, il colore e l'icona dello scomparto</td>
+<td>Il nome, la descrizione, il colore e l'icona dell'armadietto</td>
 <td>Qualsiasi chiave, qualsiasi nome utente, il registro delle operazioni</td>
 </tr>
 </tbody>
@@ -3779,18 +3779,18 @@ parte (chiavetta USB, posta elettronica) e la password dall'altra (a voce, per t
 <h2 id="importer-un-export-recu">Importare un'esportazione ricevuta<a class="headerlink" href="#importer-un-export-recu" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Aprire <strong>Réglages › Données › Importer</strong> (<em>Impostazioni › Dati › Importa</em>) e fare clic su
-   <strong>Importer un export de casier…</strong> (<em>Importa un'esportazione di scomparto…</em>).</li>
+   <strong>Importer un export de casier…</strong> (<em>Importa un'esportazione di armadietto…</em>).</li>
 <li>Fare clic su <strong>Choisir le fichier…</strong> (<em>Scegli il file…</em>).</li>
 <li>Inserire il <strong>Mot de passe de l'export</strong>. Indicare se necessario un <strong>Nom du nouveau casier
-   (facultatif)</strong> (<em>Nome del nuovo scomparto, facoltativo</em>); altrimenti viene ripreso il nome
+   (facultatif)</strong> (<em>Nome del nuovo armadietto, facoltativo</em>); altrimenti viene ripreso il nome
    dell'esportazione.</li>
 <li>Fare clic su <strong>Importer</strong> (<em>Importa</em>). L'applicazione annuncia «Nouveau casier créé : N
-   secret(s), N pièce(s) jointe(s).» (<em>Nuovo scomparto creato: N segreti, N allegati.</em>).</li>
+   secret(s), N pièce(s) jointe(s).» (<em>Nuovo armadietto creato: N segreti, N allegati.</em>).</li>
 </ol>
 <p>Il nucleo verifica l'intero file prima di scrivere qualsiasi cosa: un file alterato o una
-password errata non scrivono nulla. L'importazione crea sempre un <strong>nuovo scomparto</strong>, con nuove
-chiavi, e ne ricrea le cartelle. Nulla viene unito agli scomparti esistenti: importare due volte
-lo stesso file produce due scomparti.</p>
+password errata non scrivono nulla. L'importazione crea sempre un <strong>nuovo armadietto</strong>, con nuove
+chiavi, e ne ricrea le cartelle. Nulla viene unito agli armadietti esistenti: importare due volte
+lo stesso file produce due armadietti.</p>
 <h2 id="en-ligne-de-commande">Da riga di comando<a class="headerlink" href="#en-ligne-de-commande" title="Permanent link">&para;</a></h2>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>hirzla<span class="w"> </span>casier<span class="w"> </span>exporter<span class="w"> </span>Famille<span class="w"> </span>famille.hirzla-export<span class="w">                  </span><span class="c1"># passphrase estratta</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>hirzla<span class="w"> </span>casier<span class="w"> </span>exporter<span class="w"> </span>Famille<span class="w"> </span>famille.hirzla-export<span class="w"> </span>--mot-de-passe<span class="w">   </span><span class="c1"># password scelta</span>
@@ -3804,10 +3804,10 @@ lo stesso file produce due scomparti.</p>
 <ul>
 <li>Un file consegnato non si può revocare: togliere in seguito l'accesso a un collega non gli
   sottrae la sua copia. Non si sincronizza nemmeno: le modifiche fatte dopo non vi figurano.</li>
-<li>Gli <strong>scomparti condivisi</strong> di un server non si possono ancora esportare. L'elenco
+<li>Gli <strong>armadietti condivisi</strong> di un server non si possono ancora esportare. L'elenco
   <strong>Casier</strong> li propone, ma il nucleo rifiuta l'esportazione. Si possono esportare solo gli
-  scomparti della cassaforte (scomparto personale e scomparti importati).</li>
-<li>Uno scomparto importato è uno scomparto della cassaforte, mai uno scomparto condiviso del
+  armadietti della cassaforte (armadietto personale e armadietti importati).</li>
+<li>Un armadietto importato è un armadietto della cassaforte, mai un armadietto condiviso del
   server.</li>
 </ul>
 </div>

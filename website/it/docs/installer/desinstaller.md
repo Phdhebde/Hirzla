@@ -21,8 +21,8 @@ su ciascun sistema, poi che cosa resta e dove.
   che una semplice eliminazione del file non fa. Vedere
   [Eliminare una cassaforte](../utiliser/supprimer-un-coffre.md).
 - **La Sua cassaforte è collegata a un server?** Il dispositivo resta registrato sul server e
-  negli scomparti condivisi. Lo revochi da un altro dei Suoi dispositivi (**Serveur › Vos
-  appareils** (*Server › I Suoi dispositivi*)) affinché gli scomparti cambino chiave. Vedere
+  negli armadietti condivisi. Lo revochi da un altro dei Suoi dispositivi (**Serveur › Vos
+  appareils** (*Server › I Suoi dispositivi*)) affinché gli armadietti cambino chiave. Vedere
   [I Suoi dispositivi](../equipe/appareils.md).
 
 !!! warning "Limitazione"
@@ -86,7 +86,7 @@ quando queste variabili sono definite. Il motore di visualizzazione dell'applica
 anche i propri dati (tema, durata di visualizzazione di un segreto mostrato), in una cartella
 che prende il nome da `app.hirzla.desktop`, senza segreti.
 
-Le quote di un kit di recupero e i file di esportazione di scomparto (`.hirzla-export`) si
+I frammenti di un kit di recupero e i file di esportazione di armadietto (`.hirzla-export`) si
 trovano dove li ha salvati.
 
 ## Cancellare tutto { #tout-effacer }

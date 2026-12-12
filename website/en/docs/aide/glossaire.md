@@ -26,12 +26,12 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Version | Version | `Version` | Complete state of a secret at a given moment; the history keeps the previous versions. |
 | Lease | Bail | `Lease` | Temporary access to a secret. |
 | Passphrase | Phrase de passe | `Passphrase` | Words drawn at random from a list, separated; one of the generator's modes. |
-| Template | Modèle | `Template` | Pattern that sets the kind of character at each position of a generated value (letter, digit, symbol). |
-| Generation profile | Profil de génération | `Profile` | Named generator settings, for example « Site capricieux » (*Fussy site*). |
-| SSH connection | Connexion SSH | `SshConnection` | Secret that describes SSH access: host, port, account, password or linked key, jump host, host fingerprint. |
+| Pattern | Modèle | `Template` | Sequence of characters that sets the kind of character at each position of a generated value (letter, digit, symbol). |
+| Generator profile | Profil de génération | `Profile` | Named generator settings, for example « Site capricieux » (*Fussy site*). |
+| SSH connection | Connexion SSH | `SshConnection` | Secret that describes SSH access: host, port, account, password or linked key, jump host, host key fingerprint. |
 | RDP connection | Connexion RDP | `RdpConnection` | Secret that describes Remote Desktop access: host, port, domain, account, password, jump host. |
 | Jump host | Rebond | `Jump` | SSH connection through which another connection passes (bastion). |
-| Host fingerprint | Empreinte de l'hôte | `HostKey` | SHA-256 fingerprint of an SSH host's key or of an RDP server's certificate. |
+| Host key fingerprint | Empreinte de l'hôte | `HostKey` | SHA-256 fingerprint of an SSH host's key or of an RDP server's certificate. |
 | Secret link | Lien de secret | `SecretLink` | Reference from one secret to another; it grants no permission and can be broken. |
 
 ## Workstation, core and unlocking { #poste-noyau-et-deverrouillage }
@@ -40,7 +40,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | --- | --- | --- | --- |
 | Core | Noyau | `Core` | The `hirzla-core` process, the only one that holds the keys. The application, the extension and the command line talk to it without seeing its keys. |
 | Device | Appareil | `Device` | A computer or phone enrolled by a member. |
-| Device key | Clé du poste | `DeviceKey` | Key that opens the local vault. Each unlocking method (password, Windows Hello, Touch ID, FIDO2 key, kit) wraps it in its own way. |
+| Device key | Clé du poste | `DeviceKey` | Key that opens the local vault. Each unlock method (password, Windows Hello, Touch ID, FIDO2 key, kit) wraps it in its own way. |
 | Recovery kit | Kit de recouvrement | `RecoveryKit` | Backup shares of a vault in Self mode; a minimum number of shares reopens the vault and requires a new master password. |
 | Trustee | Dépositaire | `Trustee` | Person who holds a recovery share. |
 | Vault registry | Registre des coffres | `VaultRegistry` | Local list of a device's vaults, with no key or secret. |
@@ -61,7 +61,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Member key | Clé du membre | `MemberKey` | Signing key that identifies a member and certifies their devices. |
 | Device certificate | Certificat d'appareil | `DeviceCert` | Public keys of a device, signed with the member key. |
 | Certification device | Appareil de certification | `CertificationDevice` | Device that holds the member's private key; only this device adds or revokes devices. |
-| Enrolment | Enrôlement | `Enrolment` | Adding a device to a member. |
+| Enrollment | Enrôlement | `Enrolment` | Adding a device to a member. |
 | Device revocation | Révocation d'appareil | `DeviceRevocation` | Permanent removal of a device, signed with the member key. |
 | Revocation notice | Avis de révocation | `DeviceRevokedNotice` | Server message that hands a revoked device its own revocation. |
 | Erasure on revocation | Effacement à la révocation | `RevocationErase` | Removal, by the device itself, of its shared lockers once its revocation has been verified; the personal locker is kept. |
@@ -85,7 +85,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Policy locker | Casier de politique | `PolicyLocker` | Locker with no secrets that carries the account types and the organisation policy. |
 | Organisation policy | Politique d'organisation | `OrgPolicy` | Rules imposed on joined vaults, by account type. |
 | Expiry date | Échéance | `NotAfter` | Date after which a contractor or machine account can no longer open a session or its vault. |
-| Enforced by the organisation | Imposé par l'organisation | `PolicyEnforced` | Setting brought back to the policy's rule, or action refused by it. |
+| Enforced by your organisation | Imposé par l'organisation | `PolicyEnforced` | Setting brought back to the policy's rule, or action refused by it. |
 | Approver device | Appareil d'approbation | `ApproverDevice` | A member's device that gives its approval before an unsealing. Specified, not yet implemented. |
 | Approver list | Liste d'approbation | `ApproverSet` | A member's approver devices, ordered and signed. Specified, not yet implemented. |
 

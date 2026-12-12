@@ -54,13 +54,13 @@ El directorio de datos (`--data`) contiene todo el estado del servidor:
 `hirzlad` crea sus archivos con la máscara de permisos vigente: ejecútelo con una máscara `077`
 (véase la unidad systemd más abajo).
 
-## 3. Inicializar el servidor y generar las partes { #3-initialiser-le-serveur-et-produire-les-parts }
+## 3. Inicializar el servidor y generar los fragmentos { #3-initialiser-le-serveur-et-produire-les-parts }
 
 La inicialización genera la clave raíz del servidor y la reparte entre **depositarios**: hacen
 falta `--threshold` de entre `--shares` para desellar el servidor. Elija estos números antes de
 empezar ([Sello, depositarios y desellado](sceau.md)). Solo se hace una vez.
 
-1. Cree una carpeta en memoria para las partes, para que no toquen el disco:
+1. Cree una carpeta en memoria para los fragmentos, para que no toquen el disco:
 
     ```sh
     sudo install -d -m 0700 -o hirzlad -g hirzlad /run/hirzlad-parts
@@ -93,11 +93,11 @@ empezar ([Sello, depositarios y desellado](sceau.md)). Solo se hace una vez.
 5. Borre la carpeta: `sudo rm -r /run/hirzlad-parts`.
 
 `init` rechaza un directorio que ya contiene un servidor. Se rechaza un umbral inferior a 2 o
-superior al número de partes; el número de partes llega hasta 255.
+superior al número de fragmentos; el número de fragmentos llega hasta 255.
 
-!!! warning "Las partes están en claro"
+!!! warning "Los fragmentos están en claro"
     Un archivo `share-N.bin` no está protegido por contraseña. Cualquiera que reúna el umbral de
-    partes y una copia del directorio de datos puede desellar el servidor. Las partes no abren
+    fragmentos y una copia del directorio de datos puede desellar el servidor. Los fragmentos no abren
     ningún secreto de usuario, pero exponen los metadatos que el servidor mantiene sellados.
 
 ## 4. Preparar los certificados TLS { #4-preparer-les-certificats-tls }

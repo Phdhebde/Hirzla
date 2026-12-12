@@ -68,13 +68,13 @@ Da un database KDBX, Hirzla riprende quasi tutto ciò che contiene una voce, e c
 | Elemento KeePass | In Hirzla |
 | --- | --- |
 | Titolo, nome utente, password, indirizzo, note | Ripresi (una voce senza password ma con un nome utente viene conservata) |
-| Tag | Tag |
-| Gruppi | Cartelle dello scomparto, nella stessa posizione |
+| Tag | Etichette |
+| Gruppi | Cartelle dell’armadietto, nella stessa posizione |
 | Campi personalizzati | Ripresi, riservati se erano protetti |
-| Allegati | File allegati, cifrati nello scomparto |
+| Allegati | File allegati, cifrati nell’armadietto |
 | Riferimenti tra voci (`{REF:…@I:…}`) | Sostituiti dal valore a cui puntano |
 | TOTP (KeePassXC `otp`, KeePass 2 `TimeOtp-*`, KeeTrayTOTP) | Codici TOTP utilizzabili in Hirzla |
-| Scadenza, compilazione automatica, HOTP, TOTP Steam | Conservati così come sono in campi personalizzati |
+| Scadenza, digitazione automatica, HOTP, TOTP Steam | Conservati così come sono in campi personalizzati |
 | Cronologia delle voci, cestino di KeePass | Non importati, conteggiati nel resoconto |
 
 Due limiti da conoscere: Hirzla non calcola né i codici **HOTP** (a contatore) né i codici **Steam**. Questi valori restano nella voce, in un campo riservato, ma non producono codici.
@@ -83,7 +83,7 @@ Due limiti da conoscere: Hirzla non calcola né i codici **HOTP** (a contatore) 
 
 Un CSV contiene solo colonne semplici: titolo, nome utente, password, indirizzo, note, gruppo o cartella, e a volte preferito e tipo. Hirzla riprende queste colonne, con tre differenze rispetto all’importazione KDBX:
 
-- **Le cartelle o i gruppi diventano tag**, non cartelle. Potrà sistemare i segreti in cartelle in un secondo momento.
+- **Le cartelle o i gruppi diventano etichette**, non cartelle. Potrà sistemare i segreti in cartelle in un secondo momento.
 - **I codici TOTP di un CSV non vengono importati.** Se il Suo export contiene una colonna TOTP (è il caso di Bitwarden, con `login_totp`), il resoconto indica quante righe ne avevano uno. Dovrà aggiungere questi TOTP a mano, incollando la chiave o l’indirizzo `otpauth://` nella scheda del segreto (veda la nostra guida sui [codici TOTP e le passkey](/it/guide/totp-e-passkey/)).
 - **Gli allegati, la cronologia e le passkey non passano attraverso un CSV**, qualunque sia il gestore di origine. È un limite del formato stesso.
 
@@ -105,7 +105,7 @@ Su un disco SSD, la cancellazione «sicura» di un singolo file non è garantita
 Una migrazione è conclusa solo quando il vecchio strumento non è più il riferimento. Alcuni semplici passaggi evitano brutte sorprese:
 
 - **Verifichi alcune voci** a caso: nome utente, password, indirizzo, TOTP.
-- **Crei un kit di recupero** in parti, per non dipendere da un’unica password principale (veda la [documentazione sul recupero](https://docs.hirzla.fr/it/utiliser/recouvrement/)).
+- **Crei un kit di recupero** in frammenti, per non dipendere da un’unica password principale (veda la [documentazione sul recupero](https://docs.hirzla.fr/it/utiliser/recouvrement/)).
 - **Conservi il vecchio database per qualche giorno**, il tempo di convalidare la migrazione, poi lo elimini. Per un servizio online come Bitwarden, decida se chiudere l’account o svuotarlo.
 - **Disattivi il salvataggio delle password nel browser**, altrimenti continuerà a proporre vecchi valori. La compilazione passa allora dall’[estensione Hirzla](https://docs.hirzla.fr/it/installer/extension/), che compila solo su richiesta e solo sull’indirizzo esatto salvato.
 - **Ne approfitti per sostituire le password deboli o riutilizzate.** L’ANSSI (l’agenzia nazionale francese per la cybersicurezza) raccomanda una password diversa per ogni servizio (raccomandazione R33 della sua guida sull’autenticazione); il [generatore di password](/it/generatore-di-password/) La aiuta a farlo.

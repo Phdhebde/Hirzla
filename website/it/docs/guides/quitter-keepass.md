@@ -7,7 +7,7 @@ description: "Passare da KeePass o KeePassXC a Hirzla: importazione diretta di u
 
 Hirzla importa direttamente un database KeePass o KeePassXC (file `.kdbx`, formati KDBX 3.1 e
 4): il nucleo legge e decifra il database da sé, crea un segreto per ogni voce nel Suo
-scomparto personale, ricrea i Suoi gruppi come cartelle e conserva gli allegati. Non è
+armadietto personale, ricrea i Suoi gruppi come cartelle e conserva gli allegati. Non è
 necessario passare da un'esportazione CSV in chiaro. Questa pagina spiega come procedere e che
 cosa viene ripreso.
 
@@ -20,7 +20,7 @@ aggiunge:
   [Perché il post-quantistico](post-quantique.md));
 - un nucleo isolato: l'interfaccia, l'estensione e la riga di comando non vedono mai le
   chiavi;
-- un server `hirzlad` self-hosted e cieco per condividere scomparti in team
+- un server `hirzlad` self-hosted e cieco per condividere armadietti in team
   ([modalità Server](../decouvrir/modes.md));
 - un'estensione del browser che compila solo sull'origine esatta, in https.
 
@@ -67,7 +67,7 @@ secondo le Sue esigenze.
 | Nome utente, password | Nome utente, password |
 | URL | Indirizzo web, usato dall'estensione per la compilazione |
 | Note | Note |
-| Gruppo | **Cartella** dello scomparto personale, con la stessa struttura |
+| Gruppo | **Cartella** dell'armadietto personale, con la stessa struttura |
 | Etichette (tag) | Etichette |
 | Campi personalizzati | Campi personalizzati, protetti se lo erano in KeePass |
 | Allegati | File allegati del segreto (al massimo 64 per segreto) |
@@ -89,13 +89,13 @@ secondo le Sue esigenze.
   sono.
 - **Le icone, i colori, le sequenze di digitazione** di KeePass.
 
-Tutto viene importato nello **scomparto personale**. Le voci di uno stesso gruppo si ritrovano
+Tutto viene importato nello **armadietto personale**. Le voci di uno stesso gruppo si ritrovano
 nella stessa cartella, che può rinominare o spostare in seguito.
 
 !!! warning "Limitazione"
     Gli allegati importati vengono effettivamente conservati nella cassaforte, cifrati, ma
     l'applicazione 2.2.0 non consente ancora di visualizzarli né di scaricarli, e nemmeno la
-    riga di comando. Vengono ripresi se esporta lo scomparto. Conservi il Suo database KeePass
+    riga di comando. Vengono ripresi se esporta l'armadietto. Conservi il Suo database KeePass
     finché potrebbe avere bisogno di un file allegato.
 
 ## Dopo l'importazione { #apres-limport }
@@ -116,4 +116,4 @@ nella stessa cartella, che può rinominare o spostare in seguito.
 
 - [Importare segreti](../utiliser/importer.md)
 - [Importare tramite CSV](migrer-csv.md), se proviene da un altro gestore
-- [Scomparti e cartelle](../utiliser/casiers-et-dossiers.md)
+- [Armadietti e cartelle](../utiliser/casiers-et-dossiers.md)

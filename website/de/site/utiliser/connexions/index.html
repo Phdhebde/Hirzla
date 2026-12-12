@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprung-Host und Host-Fingerabdruck, versiegelt im Tresor.">
+        <meta name="description" content="SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprunghost und Host-Fingerabdruck, versiegelt im Tresor.">
       
       
         <meta name="author" content="Projekt Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/utiliser/connexions/">
   <meta property="og:title" content="SSH- und RDP-Verbindungen, SSH-Schlüssel">
-  <meta property="og:description" content="SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprung-Host und Host-Fingerabdruck, versiegelt im Tresor.">
+  <meta property="og:description" content="SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprunghost und Host-Fingerabdruck, versiegelt im Tresor.">
   <meta property="og:url" content="https://docs.hirzla.fr/de/utiliser/connexions/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, kostenloser Post-Quanten-Passwort-Manager, Open Source">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SSH- und RDP-Verbindungen, SSH-Schlüssel">
-  <meta name="twitter:description" content="SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprung-Host und Host-Fingerabdruck, versiegelt im Tresor.">
+  <meta name="twitter:description" content="SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprunghost und Host-Fingerabdruck, versiegelt im Tresor.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/de/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "SSH- und RDP-Verbindungen, SSH-Schlüssel",
-    "description": "SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprung-Host und Host-Fingerabdruck, versiegelt im Tresor.",
+    "description": "SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername, Passwort, SSH-Schlüssel, Sprunghost und Host-Fingerabdruck, versiegelt im Tresor.",
     "url": "https://docs.hirzla.fr/de/utiliser/connexions/",
     "inLanguage": "de-DE",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1726,7 +1726,7 @@
   <span class="md-ellipsis">
     
   
-  Automatisches Ausfüllen
+  Auto-Type
 
     
   </span>
@@ -3809,7 +3809,7 @@
 
 <h1 id="ssh-und-rdp-verbindungen-ssh-schlussel">SSH- und RDP-Verbindungen, SSH-Schlüssel<a class="headerlink" href="#ssh-und-rdp-verbindungen-ssh-schlussel" title="Permanent link">&para;</a></h1>
 <p>Eine <strong>Verbindung</strong> enthält alles, was Sie brauchen, um einen Rechner zu erreichen: Host, Port,
-Benutzername, Passwort, SSH-Schlüssel, Sprung-Host (Bastion) und Fingerabdruck des Hosts. Ein
+Benutzername, Passwort, SSH-Schlüssel, Sprunghost (Bastion) und Host-Fingerabdruck. Ein
 <strong>SSH-Schlüssel</strong> enthält einen versiegelten privaten OpenSSH-Schlüssel. Hirzla bewahrt sie auf,
 zeigt sie an und kopiert ihre Werte; es <strong>öffnet selbst keine Sitzung</strong>. In den veröffentlichten
 Dateien seit Version 1.0.0 enthalten (die Versionshinweise kündigen es mit 1.1.0 an).</p>
@@ -3877,7 +3877,7 @@ davon. Ein SSH-Schlüssel lässt sich nach dem Erstellen nicht mehr bearbeiten.<
 <td>Ein bereits im Tresor abgelegter SSH-Schlüssel</td>
 </tr>
 <tr>
-<td>Rebond (connexion SSH par laquelle passer) (<em>Sprung-Host (SSH-Verbindung, über die verbunden wird)</em>)</td>
+<td>Rebond (connexion SSH par laquelle passer) (<em>Sprunghost (SSH-Verbindung, über die verbunden wird)</em>)</td>
 <td>Eine andere SSH-Verbindung, die als Bastion dient</td>
 </tr>
 <tr>
@@ -3892,28 +3892,28 @@ davon. Ein SSH-Schlüssel lässt sich nach dem Erstellen nicht mehr bearbeiten.<
    und klicken Sie dann auf <strong>Enregistrer</strong>.</p>
 </li>
 </ol>
-<p><img alt="Formular einer SSH-Verbindung: Host, Port, Benutzername, SSH-Schlüssel aus dem Tresor und Sprung-Host" class="capture clair" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-clair.webp" width="1600" />
-<img alt="Formular einer SSH-Verbindung: Host, Port, Benutzername, SSH-Schlüssel aus dem Tresor und Sprung-Host" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-sombre.webp" width="1600" /></p>
+<p><img alt="Formular einer SSH-Verbindung: Host, Port, Benutzername, SSH-Schlüssel aus dem Tresor und Sprunghost" class="capture clair" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-clair.webp" width="1600" />
+<img alt="Formular einer SSH-Verbindung: Host, Port, Benutzername, SSH-Schlüssel aus dem Tresor und Sprunghost" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-sombre.webp" width="1600" /></p>
 <h2 id="creer-une-connexion-rdp">RDP-Verbindung erstellen<a class="headerlink" href="#creer-une-connexion-rdp" title="Permanent link">&para;</a></h2>
 <p>Dasselbe Formular mit dem Typ <strong>Connexion RDP</strong> (<em>RDP-Verbindung</em>): „Hôte“ (<em>Host</em>), „Port“
-(standardmäßig 3389), „Identifiant“, <strong>Domaine</strong> (<em>Domäne</em>), „Mot de passe“, ein SSH-Sprung-Host,
+(standardmäßig 3389), „Identifiant“, <strong>Domaine</strong> (<em>Domäne</em>), „Mot de passe“, ein SSH-Sprunghost,
 falls der Rechner nur über eine Bastion erreichbar ist, und der Fingerabdruck des
 Serverzertifikats. Eine RDP-Verbindung nimmt keinen SSH-Schlüssel auf.</p>
 <h2 id="la-fiche-dune-connexion">Die Detailansicht einer Verbindung<a class="headerlink" href="#la-fiche-dune-connexion" title="Permanent link">&para;</a></h2>
 <p>Die Detailansicht zeigt Host und Port („port 22 (par défaut)“, <em>Port 22 (Standard)</em>), den
 Benutzernamen, die Domäne (RDP), das versiegelte Passwort, den verknüpften SSH-Schlüssel, die
-vollständige Kette der Sprung-Hosts mit der Adresse jedes einzelnen und den Fingerabdruck des
+vollständige Kette der Sprunghosts mit der Adresse jedes einzelnen und den Fingerabdruck des
 Hosts. Die Aktionen <strong>Copier le mot de passe</strong> (<em>Passwort kopieren</em>), <strong>Copier l'identifiant</strong>
 (<em>Benutzernamen kopieren</em>) und <strong>Saisir dans une application…</strong> (<em>In eine Anwendung eingeben …</em>;
-siehe <a href="../saisie-automatique/">Automatisches Ausfüllen</a>) stehen oben.</p>
-<p>Klicken Sie auf den Namen des SSH-Schlüssels oder eines Sprung-Hosts, um dessen Detailansicht zu
+siehe <a href="../saisie-automatique/">Auto-Type</a>) stehen oben.</p>
+<p>Klicken Sie auf den Namen des SSH-Schlüssels oder eines Sprunghosts, um dessen Detailansicht zu
 öffnen.</p>
-<p><img alt="Detailansicht einer SSH-Verbindung: Host, Benutzername, versiegeltes Passwort, SSH-Schlüssel, Sprung-Host und Fingerabdruck" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-clair.webp" width="1600" />
-<img alt="Detailansicht einer SSH-Verbindung: Host, Benutzername, versiegeltes Passwort, SSH-Schlüssel, Sprung-Host und Fingerabdruck" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-sombre.webp" width="1600" /></p>
-<p><img alt="Detailansicht einer RDP-Verbindung: Host, Port 3389, Benutzername, Domäne und Sprung-Host" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-clair.webp" width="1600" />
-<img alt="Detailansicht einer RDP-Verbindung: Host, Port 3389, Benutzername, Domäne und Sprung-Host" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-sombre.webp" width="1600" /></p>
+<p><img alt="Detailansicht einer SSH-Verbindung: Host, Benutzername, versiegeltes Passwort, SSH-Schlüssel, Sprunghost und Fingerabdruck" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-clair.webp" width="1600" />
+<img alt="Detailansicht einer SSH-Verbindung: Host, Benutzername, versiegeltes Passwort, SSH-Schlüssel, Sprunghost und Fingerabdruck" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-sombre.webp" width="1600" /></p>
+<p><img alt="Detailansicht einer RDP-Verbindung: Host, Port 3389, Benutzername, Domäne und Sprunghost" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-clair.webp" width="1600" />
+<img alt="Detailansicht einer RDP-Verbindung: Host, Port 3389, Benutzername, Domäne und Sprunghost" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-sombre.webp" width="1600" /></p>
 <h3 id="liens-rompus">Defekte Verknüpfungen<a class="headerlink" href="#liens-rompus" title="Permanent link">&para;</a></h3>
-<p>Schlüssel und Sprung-Host sind <strong>Verknüpfungen</strong> zu anderen Geheimnissen: Sie gewähren keinerlei
+<p>Schlüssel und Sprunghost sind <strong>Verknüpfungen</strong> zu anderen Geheimnissen: Sie gewähren keinerlei
 Rechte. Fehlt das Ziel, weist die Detailansicht darauf hin:</p>
 <table>
 <thead>
@@ -3936,8 +3936,8 @@ Rechte. Fehlt das Ziel, weist die Detailansicht darauf hin:</p>
 <td>Die Verknüpfung zeigt nicht auf einen SSH-Schlüssel oder eine SSH-Verbindung</td>
 </tr>
 <tr>
-<td>„Chaîne de rebonds trop longue ou qui boucle“ (<em>Kette der Sprung-Hosts zu lang oder zirkulär</em>)</td>
-<td>Mehr als 8 Sprung-Hosts, oder A läuft über B, das über A läuft</td>
+<td>„Chaîne de rebonds trop longue ou qui boucle“ (<em>Kette der Sprunghosts zu lang oder zirkulär</em>)</td>
+<td>Mehr als 8 Sprunghosts, oder A läuft über B, das über A läuft</td>
 </tr>
 </tbody>
 </table>

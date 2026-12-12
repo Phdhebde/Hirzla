@@ -5,13 +5,13 @@ description: "Ein signiertes Hirzla-Update ohne Netzwerk mit hirzla mise-a-jour 
 
 # Offline-Update
 
-`hirzla mise-a-jour` prüft und installiert ein vom Herausgeber signiertes Update-Paket, das auf
+`hirzla mise-a-jour` prüft und installiert ein vom Herausgeber signiertes Aktualisierungspaket, das auf
 einem Wechseldatenträger oder mit den Werkzeugen Ihrer Geräteverwaltung transportiert wird. Weder
 das Netzwerk noch der Kern werden verwendet: Dies ist der vorgesehene Weg für Arbeitsplätze in
 einem isolierten Netzwerk (Air-Gap).
 
 !!! warning "Einschränkung"
-    Bisher wird kein Offline-Update-Paket (`.hirzla-maj`) veröffentlicht: Die Releases enthalten
+    Bisher wird kein Offline-Aktualisierungspaket (`.hirzla-maj`) veröffentlicht: Die Releases enthalten
     nur die Installationsprogramme. Zum Aktualisieren installieren Sie die neue Version mit ihrem
     Installationsprogramm (`.msi`, `.pkg`, `.deb`, `.rpm`): siehe
     [Aktualisieren](../installer/mise-a-jour.md). Die folgenden Befehle dienen für Pakete, die

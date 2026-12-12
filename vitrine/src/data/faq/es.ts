@@ -116,7 +116,7 @@ export const FAQ: FaqTheme[] = [
         id: 'mot-de-passe-maitre-oublie',
         q: '¿Qué pasa si olvido mi contraseña maestra?',
         a: 'Nadie puede restablecerla, porque no se almacena en ninguna parte. Usted vuelve a abrir su bóveda con su kit de recuperación si ha creado uno; sin contraseña maestra ni kit, la bóveda queda ilegible para siempre.',
-        detail: 'El kit de recuperación divide una clave de emergencia en partes (esquema de compartición de secretos de Shamir): usted elige cuántas partes bastan, por ejemplo tres de cinco, y las confía a personas de confianza. Una llave FIDO2 o Windows Hello añadida también abre la bóveda, pero no sustituye al kit.',
+        detail: 'El kit de recuperación divide una clave de emergencia en fragmentos (esquema de compartición de secretos de Shamir): usted elige cuántos fragmentos bastan, por ejemplo tres de cinco, y los confía a personas de confianza. Una llave FIDO2 o Windows Hello añadida también abre la bóveda, pero no sustituye al kit.',
         link: { href: `${DOCS}/utiliser/recouvrement/`, label: 'Copia de seguridad y recuperación' },
       },
       {
@@ -151,7 +151,7 @@ export const FAQ: FaqTheme[] = [
         id: 'extension-navigateur-sure',
         q: '¿Puede la extensión de navegador rellenar mis contraseñas en un sitio falso?',
         a: 'No. La extensión solo rellena un identificador en el origen exacto registrado con él, en https, y solo cuando usted lo pide.',
-        detail: 'Es el núcleo, y no la extensión, quien compara el origen: un dominio parecido o una dirección en <code>http</code> no recibe nada. El autocompletado se activa con un clic en el icono o con <code>Alt+Mayús+H</code>. La extensión no almacena ningún secreto y nunca abre la bóveda.',
+        detail: 'Es el núcleo, y no la extensión, quien compara el origen: un dominio parecido o una dirección en <code>http</code> no recibe nada. El autorrelleno se activa con un clic en el icono o con <code>Alt+Mayús+H</code>. La extensión no almacena ningún secreto y nunca abre la bóveda.',
         link: { href: `${DOCS}/installer/extension/`, label: 'Instalar la extensión de navegador' },
       },
       {
@@ -281,7 +281,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'prerequis-serveur',
         q: '¿Qué se necesita para instalar el servidor?',
-        a: 'Una máquina Linux x86-64 accesible por dirección IP (puerto 7443 de forma predeterminada), certificados TLS de su autoridad y depositarios para las partes del sello del servidor.',
+        a: 'Una máquina Linux x86-64 accesible por dirección IP (puerto 7443 de forma predeterminada), certificados TLS de su autoridad y depositarios para los fragmentos del sello del servidor.',
         detail: 'La administración pasa por un puerto separado, protegido por certificado de cliente. Al arrancar, un quórum de depositarios (por ejemplo, tres) desella el servidor. No se necesita ningún acceso saliente.',
         link: { href: `${DOCS}/administrer/`, label: 'Instalar y administrar el servidor' },
       },

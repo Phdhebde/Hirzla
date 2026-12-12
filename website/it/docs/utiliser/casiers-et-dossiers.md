@@ -1,59 +1,59 @@
 ---
-title: Scomparti e cartelle
-description: "Organizzare le password in Hirzla: lo scomparto, unità di cifratura e di condivisione, e le cartelle, una struttura ad albero per classificare i segreti."
+title: Armadietti e cartelle
+description: "Organizzare le password in Hirzla: l'armadietto, unità di cifratura e di condivisione, e le cartelle, una struttura ad albero per classificare i segreti."
 ---
 
-# Scomparti e cartelle
+# Armadietti e cartelle
 
-Hirzla organizza i segreti su due livelli. Lo **scomparto** è l'unità di cifratura e di
+Hirzla organizza i segreti su due livelli. Lo **armadietto** è l'unità di cifratura e di
 condivisione: ha una propria chiave e, in modalità Server, i suoi membri e i loro ruoli. La
-**cartella** è solo un modo di ordinare all'interno di uno scomparto: non ha né chiave né diritti.
+**cartella** è solo un modo di ordinare all'interno di un armadietto: non ha né chiave né diritti.
 Le cartelle esistono dalla versione 1.1.0.
 
-| | Scomparto | Cartella |
+| | Armadietto | Cartella |
 | --- | --- | --- |
-| Chiave di cifratura | Una per scomparto | Nessuna (quella dello scomparto) |
+| Chiave di cifratura | Una per armadietto | Nessuna (quella dell'armadietto) |
 | Diritti, membri | Sì, in modalità Server | No |
 | Annidamento | No | Fino a 32 livelli |
-| Nome sigillato | Sì | Sì, come il resto dello scomparto |
+| Nome sigillato | Sì | Sì, come il resto dell'armadietto |
 
-## Gli scomparti della cassaforte { #les-casiers-de-votre-coffre }
+## Gli armadietti della cassaforte { #les-casiers-de-votre-coffre }
 
-La sezione «Casiers» (*Scomparti*) del riquadro di sinistra elenca gli scomparti della
+La sezione «Casiers» (*Armadietti*) del riquadro di sinistra elenca gli armadietti della
 cassaforte:
 
-- lo **scomparto personale**, creato con la cassaforte. Le importazioni CSV e KeePass vanno qui;
-- uno **scomparto importato** tramite esportazione cifrata: ogni importazione di un'esportazione
-  di scomparto crea un nuovo scomparto (vedere [Esportare uno scomparto](exporter-un-casier.md));
-- in modalità Server, gli **scomparti condivisi** di cui si è membri.
+- lo **armadietto personale**, creato con la cassaforte. Le importazioni CSV e KeePass vanno qui;
+- uno **armadietto importato** tramite esportazione cifrata: ogni importazione di un'esportazione
+  di armadietto crea un nuovo armadietto (vedere [Esportare un armadietto](exporter-un-casier.md));
+- in modalità Server, gli **armadietti condivisi** di cui si è membri.
 
-Fare clic su uno scomparto mostra i segreti archiviati **nella sua radice**; quelli delle cartelle
+Fare clic su un armadietto mostra i segreti archiviati **nella sua radice**; quelli delle cartelle
 compaiono aprendo la cartella. **Tous les secrets** (*Tutti i segreti*) mostra tutto, comunque sia
 organizzato.
 
-### Scomparti condivisi { #casiers-partages }
+### Armadietti condivisi { #casiers-partages }
 
-In modalità Server, **Nouveau casier partagé…** (*Nuovo scomparto condiviso…*, sotto l'elenco
-degli scomparti) crea uno scomparto che si può aprire ad altri membri. L'intestazione di uno
-scomparto condiviso ricorda il proprio ruolo («Casier partagé · votre rôle : …», *Scomparto
+In modalità Server, **Nouveau casier partagé…** (*Nuovo armadietto condiviso…*, sotto l'elenco
+degli armadietti) crea un armadietto che si può aprire ad altri membri. L'intestazione di un
+armadietto condiviso ricorda il proprio ruolo («Casier partagé · votre rôle : …», *Armadietto
 condiviso · il Suo ruolo: …*) e propone **Membres et rôles** (*Membri e ruoli*). Vedere
-[Scomparti condivisi e ruoli](../equipe/casiers-partages.md).
+[Armadietti condivisi e ruoli](../equipe/casiers-partages.md).
 
 !!! warning "Limitazione"
-    L'applicazione non crea scomparti non condivisi e non rinomina uno scomparto. Un segreto non
-    passa da uno scomparto all'altro: occorre ricrearlo nello scomparto desiderato.
+    L'applicazione non crea armadietti non condivisi e non rinomina un armadietto. Un segreto non
+    passa da un armadietto all'altro: occorre ricrearlo nell'armadietto desiderato.
 
 ## Creare e gestire le cartelle { #creer-et-gerer-des-dossiers }
 
 ![Cartella «Finances» visualizzata, con i pulsanti Nouveau dossier, Renommer, Déplacer… e Supprimer…](/assets/captures/dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Cartella «Finances» visualizzata, con i pulsanti Nouveau dossier, Renommer, Déplacer… e Supprimer…](/assets/captures/dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Scegliere uno scomparto o una cartella nel riquadro di sinistra. Sopra l'elenco compaiono il
+Scegliere un armadietto o una cartella nel riquadro di sinistra. Sopra l'elenco compaiono il
 percorso (per esempio «Personnel / Finances») e quattro pulsanti.
 
 ### Creare una cartella { #creer-un-dossier }
 
-1. Scegliere lo scomparto (per una cartella nella radice) o la cartella superiore.
+1. Scegliere l'armadietto (per una cartella nella radice) o la cartella superiore.
 2. Fare clic su **Nouveau dossier** (*Nuova cartella*).
 3. Inserire il «Nom du dossier» (*Nome della cartella*, al massimo 255 byte), poi fare clic su
    **Créer le dossier** (*Crea la cartella*).
@@ -70,12 +70,12 @@ Scegliere la cartella, fare clic su **Renommer** (*Rinomina*), inserire il nuovo
 ### Spostare una cartella { #deplacer-un-dossier }
 
 1. Scegliere la cartella, poi **Déplacer…** (*Sposta…*).
-2. In «Destination» (*Destinazione*), scegliere un'altra cartella dello stesso scomparto, o
-   **Racine du casier** (*Radice dello scomparto*).
+2. In «Destination» (*Destinazione*), scegliere un'altra cartella dello stesso armadietto, o
+   **Racine du casier** (*Radice dell'armadietto*).
 3. Fare clic su **Déplacer** (*Sposta*).
 
 La cartella si sposta con le sue sottocartelle e i suoi segreti. Non può finire sotto se stessa né
-sotto una delle sue discendenti, né in un altro scomparto.
+sotto una delle sue discendenti, né in un altro armadietto.
 
 ![Finestra «Déplacer « Finances »» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Finestra «Déplacer « Finances »» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -96,23 +96,23 @@ superiore più vicina, o nella radice.
 - **Alla creazione**: un segreto creato mentre è visualizzata una cartella viene archiviato lì.
 - **In seguito**: sulla scheda, menu **⋯** › **Déplacer…**, scegliere la destinazione, poi
   **Déplacer**. «Le secret reste dans son casier : seul son rangement change.» (*Il segreto resta
-  nel suo scomparto: cambia solo la sua collocazione.*) Questo menu compare solo se lo scomparto
+  nel suo armadietto: cambia solo la sua collocazione.*) Questo menu compare solo se l'armadietto
   ha almeno una cartella.
 
 ## Cartelle in modalità Server { #dossiers-en-mode-serveur }
 
-Le cartelle di uno scomparto condiviso si sincronizzano con esso. Creare, rinominare, spostare o
-eliminare una cartella richiede il diritto di scrivere nello scomparto (ruolo Editor o superiore).
+Le cartelle di un armadietto condiviso si sincronizzano con esso. Creare, rinominare, spostare o
+eliminare una cartella richiede il diritto di scrivere nell'armadietto (ruolo Editor o superiore).
 Se due membri spostano cartelle nello stesso momento e formano un ciclo (A sotto B, B sotto A),
 ogni postazione ricollega alla radice l'ultima spostata: nulla va perso, ed è possibile
 ricollocarla.
 
-Lo scomparto conta al massimo 2 048 cartelle, eliminate incluse.
+L'armadietto conta al massimo 2 048 cartelle, eliminate incluse.
 
 ## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
-hirzla dossier liste                          # albero dello scomparto personale
+hirzla dossier liste                          # albero dell'armadietto personale
 hirzla dossier creer "Finances/Comptes"       # crea anche le cartelle superiori mancanti
 hirzla dossier renommer Finances Banque
 hirzla dossier deplacer "Banque/Comptes" /    # / indica la radice
@@ -120,7 +120,7 @@ hirzla dossier supprimer Banque               # chiede «oui»; --oui fuori dal 
 hirzla mv "Impots.gouv.fr" Banque             # archivia un segreto
 ```
 
-L'opzione `--casier CASIER` indica uno scomparto diverso dallo scomparto personale. Vedere
+L'opzione `--casier CASIER` indica un armadietto diverso dall'armadietto personale. Vedere
 [Segreti, TOTP, connessioni, generatore](../cli/secrets.md). La progettazione delle cartelle è
 descritta
 nell'[ADR 0076](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0076-dossiers-dans-les-casiers.md)

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de las partes, desellado.">
+        <meta name="description" content="Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de los fragmentos, desellado.">
       
       
         <meta name="author" content="Proyecto Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/administrer/sceau/">
   <meta property="og:title" content="Sello, depositarios y desellado">
-  <meta property="og:description" content="Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de las partes, desellado.">
+  <meta property="og:description" content="Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de los fragmentos, desellado.">
   <meta property="og:url" content="https://docs.hirzla.fr/es/administrer/sceau/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, gestor de contraseñas poscuántico, libre y gratuito">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sello, depositarios y desellado">
-  <meta name="twitter:description" content="Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de las partes, desellado.">
+  <meta name="twitter:description" content="Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de los fragmentos, desellado.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/es/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Sello, depositarios y desellado",
-    "description": "Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de las partes, desellado.",
+    "description": "Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de los fragmentos, desellado.",
     "url": "https://docs.hirzla.fr/es/administrer/sceau/",
     "inLanguage": "es-ES",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -2393,7 +2393,7 @@
   <a href="#garder-les-parts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Custodiar las partes
+        Custodiar los fragmentos
       </span>
     </span>
   </a>
@@ -3598,7 +3598,7 @@
   <a href="#garder-les-parts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Custodiar las partes
+        Custodiar los fragmentos
       </span>
     </span>
   </a>
@@ -3773,8 +3773,8 @@
 <p>Esta página explica el sello de <code>hirzlad</code> y el procedimiento de desellado que siguen los
 depositarios en cada arranque del servidor.</p>
 <p>El <strong>sello</strong> protege la clave raíz del servidor. Esta clave se reparte mediante el esquema de
-Shamir entre <code>N</code> <strong>depositarios</strong>: <code>T</code> partes de entre <code>N</code> bastan para reconstruirla. Cada parte
-está firmada, y el servidor verifica la firma con una clave fijada en la inicialización. El sello
+Shamir entre <code>N</code> <strong>depositarios</strong>: <code>T</code> fragmentos de entre <code>N</code> bastan para reconstruirla. Cada fragmento
+está firmado, y el servidor verifica la firma con una clave fijada en la inicialización. El sello
 existe desde la versión 1.0.0.</p>
 <h2 id="ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas">Lo que el sello protege y lo que no<a class="headerlink" href="#ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas" title="Permanent link">&para;</a></h2>
 <table>
@@ -3799,29 +3799,29 @@ existe desde la versión 1.0.0.</p>
 registro de auditoría, ambos en claro, y registros sellados.</p>
 <h2 id="choisir-les-depositaires-et-le-seuil">Elegir los depositarios y el umbral<a class="headerlink" href="#choisir-les-depositaires-et-le-seuil" title="Permanent link">&para;</a></h2>
 <ul>
-<li>El umbral <code>T</code> vale como mínimo 2; el número de partes <code>N</code> va de <code>T</code> a 255.</li>
+<li>El umbral <code>T</code> vale como mínimo 2; el número de fragmentos <code>N</code> va de <code>T</code> a 255.</li>
 <li>Elija un <code>N</code> mayor que <code>T</code> para tolerar la ausencia o la pérdida de depositarios: con 3 de 5,
-  pueden faltar dos partes.</li>
+  pueden faltar dos fragmentos.</li>
 <li>Elija personas localizables con rapidez: hacen falta <code>T</code> de ellas en <strong>cada</strong> reinicio,
   incluso tras una avería o una actualización.</li>
-<li>Un depositario no tiene por qué ser administrador, pero debe poder entregar su parte a través
+<li>Un depositario no tiene por qué ser administrador, pero debe poder entregar su fragmento a través
   del puerto de administración, lo que requiere un certificado de administrador (véase más
   abajo).</li>
 </ul>
-<p>El umbral y el número de partes se fijan en la inicialización. Ningún comando permite rehacer las
-partes de un servidor existente.</p>
+<p>El umbral y el número de fragmentos se fijan en la inicialización. Ningún comando permite rehacer los
+fragmentos de un servidor existente.</p>
 <div class="admonition warning">
 <p class="admonition-title">Limitación</p>
-<p>Una parte perdida no puede sustituirse, y una parte comprometida no puede revocarse. Si
-quedan disponibles menos de <code>T</code> partes, el servidor ya no puede desellarse: hay que instalar
+<p>Un fragmento perdido no puede sustituirse, y un fragmento comprometido no puede revocarse. Si
+quedan disponibles menos de <code>T</code> fragmentos, el servidor ya no puede desellarse: hay que instalar
 uno nuevo, y cada miembro tendrá que unirse a él.</p>
 </div>
-<h2 id="garder-les-parts">Custodiar las partes<a class="headerlink" href="#garder-les-parts" title="Permanent link">&para;</a></h2>
+<h2 id="garder-les-parts">Custodiar los fragmentos<a class="headerlink" href="#garder-les-parts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Un archivo <code>share-N.bin</code> es una parte <strong>en claro</strong>, sin contraseña. Guárdelo sin conexión,
+<li>Un archivo <code>share-N.bin</code> es un fragmento <strong>en claro</strong>, sin contraseña. Guárdelo sin conexión,
   bajo la responsabilidad de su depositario (caja fuerte física, soporte cifrado).</li>
-<li>No reúna nunca <code>T</code> partes en el mismo lugar fuera de un desellado.</li>
-<li>No almacene las partes junto con las copias de seguridad del directorio de datos.</li>
+<li>No reúna nunca <code>T</code> fragmentos en el mismo lugar fuera de un desellado.</li>
+<li>No almacene los fragmentos junto con las copias de seguridad del directorio de datos.</li>
 <li>Tras la inicialización, borre del servidor la carpeta <code>--shares-out</code>.</li>
 </ul>
 <h2 id="desceller-le-serveur">Desellar el servidor<a class="headerlink" href="#desceller-le-serveur" title="Permanent link">&para;</a></h2>
@@ -3830,7 +3830,7 @@ uno nuevo, y cada miembro tendrá que unirse a él.</p>
 <li>el puerto de dispositivos responde «no disponible» a cualquier solicitud;</li>
 <li>el puerto de administración solo acepta de forma útil <code>etat</code>, <code>desceller</code> y <code>arreter</code>.</li>
 </ul>
-<p>Cada depositario entrega su parte desde un equipo que posee un certificado de administrador
+<p>Cada depositario entrega su fragmento desde un equipo que posee un certificado de administrador
 emitido por la autoridad <code>--admin-client-ca</code>. Prepare las opciones comunes una sola vez:</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ADM</span><span class="o">=</span><span class="s2">"--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s2">     --certificat administrateur.pem --cle administrateur.key"</span>
@@ -3854,17 +3854,17 @@ emitido por la autoridad <code>--admin-client-ca</code>. Prepare las opciones co
 inicialización). Compárela con la que anotó.</p>
 </li>
 <li>
-<p>Cada depositario entrega su parte:</p>
+<p>Cada depositario entrega su fragmento:</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>hirzlad<span class="w"> </span>admin<span class="w"> </span>desceller<span class="w"> </span><span class="nv">$ADM</span><span class="w"> </span>--part<span class="w"> </span>share-2.bin
 </code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Part acceptée.
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>État : scellé
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Parts reçues : 1 sur 3
 </code></pre></div>
-<p>El umbral se muestra tras la primera parte aceptada.</p>
+<p>El umbral se muestra tras el primer fragmento aceptado.</p>
 </li>
 <li>
-<p>Con la parte número <code>T</code>, el servidor se desella:</p>
+<p>Con el fragmento número <code>T</code>, el servidor se desella:</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Part acceptée.
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>État : descellé
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Parts reçues : 0
@@ -3875,7 +3875,7 @@ estaba sellado y empieza a atender a los equipos. El tiempo de carga depende del
 almacenado.</p>
 </li>
 <li>
-<p>El depositario borra su parte del equipo de administración si no estaba en un soporte
+<p>El depositario borra su fragmento del equipo de administración si no estaba en un soporte
    extraíble.</p>
 </li>
 </ul>
@@ -3890,11 +3890,11 @@ almacenado.</p>
 <tbody>
 <tr>
 <td><code>part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.</code></td>
-<td>Parte de otro servidor, archivo modificado o parte ya recibida desde el arranque.</td>
+<td>Fragmento de otro servidor, archivo modificado o fragmento ya recibido desde el arranque.</td>
 </tr>
 <tr>
 <td><code>le serveur n'a pas pu se desceller (stockage indisponible).</code></td>
-<td>Quórum alcanzado, pero no se pudo abrir el directorio de datos. Las partes recibidas se olvidan: hay que volver a entregarlas.</td>
+<td>Quórum alcanzado, pero no se pudo abrir el directorio de datos. Los fragmentos recibidos se olvidan: hay que volver a entregarlos.</td>
 </tr>
 <tr>
 <td><code>connexion impossible : serveur injoignable, certificat du serveur non reconnu ou certificat d'administrateur refusé.</code></td>
@@ -3906,7 +3906,7 @@ almacenado.</p>
 </tr>
 </tbody>
 </table>
-<p>Una parte entregada durante un arranque solo cuenta para ese arranque. Tras una parada, el
+<p>Un fragmento entregado durante un arranque solo cuenta para ese arranque. Tras una parada, el
 recuento vuelve a cero.</p>
 <h2 id="connexions-dadministration-pendant-le-scellement">Conexiones de administración mientras está sellado<a class="headerlink" href="#connexions-dadministration-pendant-le-scellement" title="Permanent link">&para;</a></h2>
 <p>El registro de auditoría solo se abre al desellar. Las conexiones al puerto de administración

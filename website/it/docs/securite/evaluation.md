@@ -50,7 +50,7 @@ seconda implementazione, nei due sensi:
 
 | Ambito | Obiettivi |
 | --- | --- |
-| Cassaforte e scomparti | `decode_header`, `decode_locker_body`, `decode_secret_body`, `decode_locker_export`, `decode_recovery_share` |
+| Cassaforte e armadietti | `decode_header`, `decode_locker_body`, `decode_secret_body`, `decode_locker_export`, `decode_recovery_share` |
 | Sincronizzazione e server | `decode_operation`, `decode_sync_message`, `decode_server_annex`, `decode_keylog`, `decode_hornn_grant` |
 | Canale locale | `decode_local_request`, `parse_native_json` |
 | Rilascio e audit | `decode_release`, `decode_audit_log` |
@@ -97,7 +97,7 @@ La [revisione interna](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
 
 | Rilievo | Gravità | Stato |
 | --- | --- | --- |
-| R12: frammenti dei file allegati senza quota | Alta | Risolto in 2.2.0 (4 GiB per scomparto) |
+| R12: frammenti dei file allegati senza quota | Alta | Risolto in 2.2.0 (4 GiB per armadietto) |
 | R13: frammenti mai rimossi dal server | Media | **Aperto** (crescita limitata dalla quota di R12) |
 | R14: frame da 16 MiB letti prima dell'autenticazione | Media | Risolto in 2.2.0 |
 | R15: due server possibili sulla stessa directory dei dati | Media | Risolto in 2.2.0 |
@@ -105,7 +105,7 @@ La [revisione interna](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
 | R17: decodifica CBOR senza budget di elementi | Alta | Risolto in 2.2.0 |
 | R18: coda di eventi senza limite durante lo stato sigillato | Media | Risolto in 2.2.0 |
 | R19: operazione decodificata senza budget prima del controllo di accesso | Media | Risolto in 2.2.0 |
-| R20: contenuto dissigillato decodificato senza budget dai dispositivi | Da bassa a media | **Aperto**: un membro che può scrivere in uno scomparto può far consumare memoria ai dispositivi di quello scomparto |
+| R20: contenuto dissigillato decodificato senza budget dai dispositivi | Da bassa a media | **Aperto**: un membro che può scrivere in un armadietto può far consumare memoria ai dispositivi di quell'armadietto |
 
 ## Valutazione CSPN { #evaluation-cspn }
 

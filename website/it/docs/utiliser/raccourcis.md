@@ -70,5 +70,5 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
 Nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
 usare l'icona dell'area di notifica, o **Saisir dans une application…** (*Digita in
-un'applicazione…*) sulla scheda (vedere [Compilazione automatica](saisie-automatique.md)). Hirzla
+un'applicazione…*) sulla scheda (vedere [Digitazione automatica](saisie-automatique.md)). Hirzla
 non aggiunge menu contestuali, tranne nei campi di testo.

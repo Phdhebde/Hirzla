@@ -21,15 +21,15 @@ const suite = [
   ['Hash', 'SHA-384, SHA-512; SHA3-256 per il registro di audit', 'FIPS 180-4, FIPS 202', 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final'],
   ['Derivazione', 'HKDF-SHA-512, con contesto e destinatario vincolati', 'RFC 5869', 'https://www.rfc-editor.org/rfc/rfc5869'],
   ['Password principale', 'Argon2id, minimo 64 MiB, calibrato per postazione', 'RFC 9106', 'https://www.rfc-editor.org/rfc/rfc9106'],
-  ['Condivisione del segreto', 'Shamir su GF(2⁸), quote con firma ibrida', '—', ''],
+  ['Condivisione del segreto', 'Shamir su GF(2⁸), frammenti con firma ibrida', '—', ''],
 ];
 
 const cles = [
   ['Chiave del dispositivo', 'Apre la cassaforte locale. Derivata dalla password principale tramite Argon2id, oppure rilasciata da Windows Hello, Touch ID o una chiave FIDO2.'],
   ['Chiave del membro', 'Coppia di firma ibrida, radice della vostra identità. Firma soltanto certificati e revoche di dispositivi.'],
   ['Coppie del dispositivo', 'Una coppia di scambio e una coppia di firma ibride, proprie di ciascun dispositivo e certificate dalla chiave del membro.'],
-  ['Chiave dello scomparto', 'Una per scomparto e per epoca, avvolta per ogni dispositivo autorizzato. Cambia quando un membro o un dispositivo viene rimosso.'],
-  ['Chiave dei dati', 'Una per versione di segreto, avvolta dalla chiave dello scomparto.'],
+  ['Chiave dell’armadietto', 'Una per armadietto e per epoca, avvolta per ogni dispositivo autorizzato. Cambia quando un membro o un dispositivo viene rimosso.'],
+  ['Chiave dei dati', 'Una per versione di segreto, avvolta dalla chiave dell’armadietto.'],
 ];
 
 const voit = [
@@ -47,13 +47,13 @@ const adversaires = [
   ['Server compromesso', 'Leggere e modificare ciò che il server memorizza', 'Server cieco, operazioni firmate, trasparenza delle chiavi'],
   ['Server ripristinato o con viste divergenti', 'Far dimenticare una revoca, mostrare a ciascuno un registro diverso', 'Testa del registro conservata su ogni postazione; testa più corta o radice diversa: registro sospetto, condivisione interrotta'],
   ['Amministratore del server malintenzionato', 'Attribuirsi un ruolo, sostituire una chiave pubblica', 'Assegnazioni firmate da un proprietario, chiave del server fissata (pinning), avviso se una chiave viene registrata a vostra insaputa'],
-  ['Postazione rubata o smarrita', 'Leggere il disco, copiare la cassaforte', 'Cassaforte sigillata, Argon2id minimo 64 MiB; revoca del solo dispositivo interessato con rotazione delle chiavi degli scomparti'],
+  ['Postazione rubata o smarrita', 'Leggere il disco, copiare la cassaforte', 'Cassaforte sigillata, Argon2id minimo 64 MiB; revoca del solo dispositivo interessato con rotazione delle chiavi degli armadietti'],
   ['Malware senza diritti di amministratore', 'Comunicare con il nucleo, sostituire un client', 'Canale locale autenticato, firma dei client verificata dal nucleo, memoria non scaricabile'],
   ['Sito di phishing', 'Ottenere una compilazione automatica', 'Compilazione solo sull’origine esatta, decisa dal nucleo'],
-  ['Membro o dispositivo revocato', 'Continuare a scrivere retrodatando', 'Rotazione della chiave dello scomparto, quarantena delle operazioni concorrenti alla rimozione'],
+  ['Membro o dispositivo revocato', 'Continuare a scrivere retrodatando', 'Rotazione della chiave dell’armadietto, quarantena delle operazioni concorrenti alla rimozione'],
   ['Proprietario recente malintenzionato', 'Rimuovere gli altri proprietari', 'Solo un proprietario con maggiore anzianità agisce da solo; rimuovere uno più anziano richiede un quorum'],
   ['Aggiornamento manomesso o vecchio', 'Installare un binario modificato, tornare a una versione vulnerabile', 'Pacchetto con firma ibrida, verificato prima della decodifica, versione strettamente superiore'],
-  ['File manomesso (KDBX, CSV, esportazione, quota…)', 'Mandare in crash o esaurire il nucleo', 'Decodificatori rigorosi e limitati, diciassette target di fuzzing'],
+  ['File manomesso (KDBX, CSV, esportazione, frammento…)', 'Mandare in crash o esaurire il nucleo', 'Decodificatori rigorosi e limitati, diciassette target di fuzzing'],
   ['Rottura di un algoritmo', 'Violare ML-KEM, ML-DSA o le curve', 'L’ibrido regge finché regge uno dei due; agilità tramite identificativo di suite'],
 ];
 
@@ -61,11 +61,11 @@ const residuels = [
   ['Una postazione compromessa a livello di amministratore mentre la cassaforte è sbloccata', 'L’aggressore legge ciò che l’utente sblocca. L’isolamento del nucleo e il blocco automatico riducono la finestra senza chiuderla.'],
   ['Windows Hello e Touch ID si basano su una crittografia classica', 'Un avversario che avesse letto la chiave pubblica del metodo nella sessione aperta, e che disponesse in seguito di un computer quantistico, potrebbe aprire una copia della cassaforte presa quel giorno. Questi due metodi sono disattivati per impostazione predefinita; le chiavi FIDO2 non presentano questo rischio.'],
   ['Canale TLS in ML-KEM-768 invece di ML-KEM-1024', 'Nessun gruppo TLS ibrido con P-384 è disponibile nelle librerie pubblicate. Il contenuto resta cifrato end-to-end con ML-KEM-1024 ibrido; il canale protegge solo i metadati.'],
-  ['Metadati noti al server', 'Identificativi, dimensioni con riempimento, orari di connessione, grafo delle operazioni. Nessun contenuto, nessun nome di scomparto, nessuna chiave di segreto.'],
+  ['Metadati noti al server', 'Identificativi, dimensioni con riempimento, orari di connessione, grafo delle operazioni. Nessun contenuto, nessun nome di armadietto, nessuna chiave di segreto.'],
   ['Ritorno a uno stato precedente di una cassaforte locale', 'Nessun contatore hardware collegato. Rilevato dalla sincronizzazione in modalità Server.'],
   ['Memoria non bloccata su macOS, Windows, e Linux senza configurazione', 'Limiti del sistema. I segreti vengono cancellati dopo l’uso; la guida richiede un file di paging cifrato.'],
   ['Librerie senza rapporto di audit pubblicato (Argon2id di RustCrypto, Shamir di vsss-rs)', 'Nessuna alternativa sottoposta ad audit in Rust. Versioni bloccate, vettori ufficiali, test incrociati, quote autenticate.'],
-  ['Ciò che è già stato letto', 'Una persona rimossa da uno scomparto conserva ciò che ha già letto. Dopo una rimozione, cambiate la password sul servizio interessato.'],
+  ['Ciò che è già stato letto', 'Una persona rimossa da un armadietto conserva ciò che ha già letto. Dopo una rimozione, cambiate la password sul servizio interessato.'],
 ];
 
 const page = {
@@ -144,7 +144,7 @@ const page = {
     <div class="conteneur cles-grille">
       <div>
         <h2 id="t-cles">La gerarchia delle chiavi</h2>
-        <p class="texte-secondaire">Ogni livello protegge il successivo. I dati associati di ogni cifratura vincolano lo scomparto, un identificativo di blocco opaco, l’autore e l’epoca: un blocco spostato o riprodotto altrove non si decifra.</p>
+        <p class="texte-secondaire">Ogni livello protegge il successivo. I dati associati di ogni cifratura vincolano l’armadietto, un identificativo di blocco opaco, l’autore e l’epoca: un blocco spostato o riprodotto altrove non si decifra.</p>
         <p class="texte-secondaire">Lato server, una chiave radice sotto sigillo cifra una seconda volta l’archiviazione. Non apre alcun segreto.</p>
       </div>
       <ol class="cles">

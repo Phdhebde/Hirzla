@@ -38,13 +38,13 @@ const suite = [
 ];
 
 const couvert = [
-  { quoi: 'Condivisione degli scomparti', comment: 'La chiave di uno scomparto è cifrata per ogni membro e ogni dispositivo con ECDH P-384 + ML-KEM-1024.' },
+  { quoi: 'Condivisione degli armadietti', comment: 'La chiave di un armadietto è cifrata per ogni membro e ogni dispositivo con ECDH P-384 + ML-KEM-1024.' },
   { quoi: 'Firma di ogni operazione', comment: 'Ogni modifica sincronizzata è firmata con ECDSA P-384 + ML-DSA-87.' },
-  { quoi: 'Assegnazione dei ruoli', comment: 'I ruoli sono assegnazioni con firma ibrida di un proprietario dello scomparto.' },
+  { quoi: 'Assegnazione dei ruoli', comment: 'I ruoli sono assegnazioni con firma ibrida di un proprietario dell’armadietto.' },
   { quoi: 'Registro di trasparenza', comment: 'Le registrazioni e le revoche di chiavi hanno una firma ibrida.' },
   { quoi: 'Manifesto dei client', comment: 'Il nucleo verifica la firma ibrida della chiave dell’editore e, in caso contrario, si rifiuta di avviarsi.' },
   { quoi: 'Pacchetti di aggiornamento', comment: 'Un pacchetto .hirzla-maj ha una firma ibrida; viene rifiutato se una delle due firme non è valida.' },
-  { quoi: 'Kit di recupero', comment: 'Le quote di Shamir hanno una firma ibrida e vengono verificate prima dell’uso.' },
+  { quoi: 'Kit di recupero', comment: 'I frammenti di Shamir hanno una firma ibrida e vengono verificati prima dell’uso.' },
 ];
 
 const jsonLd = [

@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3777,7 +3777,7 @@
 </tr>
 <tr>
 <td>Leggibilità</td>
-<td>In chiaro, senza chiave: non contiene alcun segreto, ma metadati (indirizzi IP, identificativi di membri, dispositivi, scomparti e operazioni)</td>
+<td>In chiaro, senza chiave: non contiene alcun segreto, ma metadati (indirizzi IP, identificativi di membri, dispositivi, armadietti e operazioni)</td>
 </tr>
 <tr>
 <td>Disponibilità</td>
@@ -3815,7 +3815,7 @@ dice chi si è connesso, da dove e quando.</p>
 <tr>
 <td>10</td>
 <td><code>operation_accepted</code></td>
-<td>Il server accetta un'operazione in uno scomparto. Il tipo di un'operazione sui dati resta sigillato; è visibile solo quello di un'operazione di controllo.</td>
+<td>Il server accetta un'operazione in un armadietto. Il tipo di un'operazione sui dati resta sigillato; è visibile solo quello di un'operazione di controllo.</td>
 </tr>
 <tr>
 <td>12</td>
@@ -3825,17 +3825,17 @@ dice chi si è connesso, da dove e quando.</p>
 <tr>
 <td>14</td>
 <td><code>locker_pulled</code></td>
-<td>Un dispositivo scarica uno scomparto.</td>
+<td>Un dispositivo scarica un armadietto.</td>
 </tr>
 <tr>
 <td>20, 21</td>
 <td><code>role_granted</code>, <code>role_revoked</code></td>
-<td>Un ruolo viene assegnato o rimosso in uno scomparto.</td>
+<td>Un ruolo viene assegnato o rimosso in un armadietto.</td>
 </tr>
 <tr>
 <td>22</td>
 <td><code>locker_key_rotated</code></td>
-<td>La chiave di uno scomparto viene rinnovata.</td>
+<td>La chiave di un armadietto viene rinnovata.</td>
 </tr>
 <tr>
 <td>23, 24</td>
@@ -3845,7 +3845,7 @@ dice chi si è connesso, da dove e quando.</p>
 <tr>
 <td>25</td>
 <td><code>quorum_changed</code></td>
-<td>Il quorum di uno scomparto cambia.</td>
+<td>Il quorum di un armadietto cambia.</td>
 </tr>
 <tr>
 <td>40, 41</td>
@@ -4008,7 +4008,7 @@ verifica riuscita (il riepilogo passa allora sullo standard error):</p>
 </tr>
 </tbody>
 </table>
-<p><code>--scope-locker ID</code> (ripetibile) conserva solo gli eventi di uno scomparto; gli altri sono
+<p><code>--scope-locker ID</code> (ripetibile) conserva solo gli eventi di un armadietto; gli altri sono
 mascherati, la catena resta verificabile. Utile per consegnare a un revisore la parte che lo
 riguarda.</p>
 <p><code>hirzlad</code> stesso non invia nulla: l'esportazione è un'elaborazione offline, a lotti.</p>

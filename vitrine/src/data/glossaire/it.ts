@@ -42,17 +42,17 @@ export const GLOSSARY: GlossaryEntry[] = [
   },
   {
     id: 'bail',
-    term: 'Concessione temporanea',
+    term: 'Accesso temporaneo',
     aka: ['lease', 'bail'],
-    definition: 'Accesso temporaneo a un segreto, limitato nel tempo.',
+    definition: 'Accesso a un segreto, limitato nel tempo.',
     see: ['scelle', 'casier'],
   },
   {
     id: 'casier',
-    term: 'Scomparto',
+    term: 'Armadietto',
     aka: ['locker', 'casier'],
-    definition: 'Gruppo di segreti che condividono la stessa chiave e gli stessi diritti. Si condivide uno scomparto, non un singolo segreto.',
-    hirzla: 'Ogni membro di uno scomparto condiviso vi ricopre un ruolo: Proprietario, Gestore, Editor, Lettore o Auditor. Lo scomparto personale appartiene a un solo membro.',
+    definition: 'Gruppo di segreti che condividono la stessa chiave e gli stessi diritti. Si condivide un armadietto, non un singolo segreto.',
+    hirzla: 'Ogni membro di un armadietto condiviso vi ricopre un ruolo: Proprietario, Gestore, Editor, Lettore o Revisore. L’armadietto personale appartiene a un solo membro.',
     see: ['coffre', 'cle-de-casier', 'mode-serveur'],
   },
   {
@@ -65,10 +65,10 @@ export const GLOSSARY: GlossaryEntry[] = [
   },
   {
     id: 'cle-de-casier',
-    term: 'Chiave dello scomparto',
+    term: 'Chiave dell’armadietto',
     aka: ['locker key'],
-    definition: 'Chiave simmetrica propria di uno scomparto, che protegge le chiavi dati dei suoi segreti.',
-    hirzla: 'Dare accesso a uno scomparto significa cifrarne la chiave per la persona interessata. La chiave cambia (nuova epoca) quando viene rimosso un membro o un dispositivo, affinché ciò che viene scritto in seguito gli resti illeggibile.',
+    definition: 'Chiave simmetrica propria di un armadietto, che protegge le chiavi dati dei suoi segreti.',
+    hirzla: 'Dare accesso a un armadietto significa cifrarne la chiave per la persona interessata. La chiave cambia (nuova epoca) quando viene rimosso un membro o un dispositivo, affinché ciò che viene scritto in seguito gli resti illeggibile.',
     see: ['casier', 'aes-256-gcm', 'quorum'],
   },
   {
@@ -84,7 +84,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Cassaforte',
     aka: ['vault', 'coffre'],
     definition: 'In un gestore di password, l’insieme cifrato dei segreti di una persona o di un’organizzazione.',
-    hirzla: 'La cassaforte è l’insieme dei Suoi scomparti. È bloccata (chiave non disponibile) o sbloccata (chiave disponibile). Una postazione può ospitare fino a 16 casseforti, ciascuna servita dal proprio nucleo.',
+    hirzla: 'La cassaforte è l’insieme dei Suoi armadietti. È bloccata (chiave non disponibile) o sbloccata (chiave disponibile). Una postazione può ospitare fino a 16 casseforti, ciascuna servita dal proprio nucleo.',
     see: ['casier', 'mot-de-passe-maitre', 'noyau'],
   },
   {
@@ -179,7 +179,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'kit-de-recouvrement',
     term: 'Kit di recupero',
     aka: ['recovery kit'],
-    definition: 'Insieme di parti di emergenza, di cui un numero prestabilito basta a riaprire una cassaforte, ad esempio tre su cinque.',
+    definition: 'Insieme di frammenti di emergenza, di cui un numero prestabilito basta a riaprire una cassaforte, ad esempio tre su cinque.',
     hirzla: 'Il kit si basa sulla condivisione del segreto di Shamir; ogni parte è firmata in modo ibrido. È l’unico modo per riaprire una cassaforte se la password principale è andata persa.',
     see: ['shamir', 'mot-de-passe-maitre'],
   },
@@ -209,8 +209,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'mode-serveur',
     term: 'Modalità Server',
-    definition: 'Modalità di utilizzo di Hirzla collegato a un server hirzlad, per sincronizzare i propri dispositivi e condividere scomparti.',
-    hirzla: 'Ogni postazione conserva una copia completa e cifrata dei propri scomparti e continua a funzionare se il server non è disponibile.',
+    definition: 'Modalità di utilizzo di Hirzla collegato a un server hirzlad, per sincronizzare i propri dispositivi e condividere armadietti.',
+    hirzla: 'Ogni postazione conserva una copia completa e cifrata dei propri armadietti e continua a funzionare se il server non è disponibile.',
     see: ['mode-self', 'serveur-aveugle', 'auto-hebergement'],
   },
   {
@@ -233,7 +233,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'phrase-de-passe',
     term: 'Passphrase',
     aka: ['frase segreta'],
-    definition: 'Sequenza di parole estratte a caso da un elenco e separate tra loro, più facile da ricordare di una sequenza di caratteri a parità di robustezza. La sua forza deriva dall’estrazione casuale, non da una frase scelta.',
+    definition: 'Sequenza di parole estratte a caso da un elenco e separate tra loro, più facile da ricordare di una sequenza di caratteri a parità di robustezza. La sua robustezza deriva dall’estrazione casuale, non da una frase scelta.',
     hirzla: 'Il generatore di Hirzla offre una modalità passphrase.',
     see: ['entropie', 'mot-de-passe-maitre'],
   },
@@ -264,8 +264,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'quorum',
     term: 'Quorum',
-    definition: 'Numero minimo di persone il cui consenso è necessario perché una decisione sia valida.',
-    hirzla: 'Rimuovere da uno scomparto un proprietario con maggiore anzianità richiede un quorum di proprietari, due per impostazione predefinita. Anche il sigillo del server si apre con un quorum di depositari.',
+    definition: 'Numero minimo di persone la cui approvazione è necessaria perché una decisione sia valida.',
+    hirzla: 'Rimuovere da un armadietto un proprietario con maggiore anzianità richiede un quorum di proprietari, due per impostazione predefinita. Anche il sigillo del server si apre con un quorum di depositari.',
     see: ['quarantaine', 'shamir'],
   },
   {
@@ -304,8 +304,8 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'shamir',
     term: 'Condivisione del segreto di Shamir',
     aka: ['Shamir’s Secret Sharing', 'SSS'],
-    definition: 'Metodo, pubblicato da Adi Shamir nel 1979, che suddivide un segreto in n parti in modo che t parti qualsiasi bastino a ricostruirlo, e che meno di t parti non rivelino nulla.',
-    hirzla: 'Il kit di recupero e il sigillo del server utilizzano Shamir su GF(2^8), con parti autenticate.',
+    definition: 'Metodo, pubblicato da Adi Shamir nel 1979, che suddivide un segreto in n frammenti in modo che t frammenti qualsiasi bastino a ricostruirlo, e che meno di t frammenti non rivelino nulla.',
+    hirzla: 'Il kit di recupero e il sigillo del server utilizzano Shamir su GF(2^8), con frammenti autenticati.',
     see: ['kit-de-recouvrement', 'quorum'],
   },
   {

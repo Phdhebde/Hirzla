@@ -96,7 +96,7 @@ No es necesario cambiarla con regularidad: la CNIL y el NIST han abandonado la r
 
 Una contraseña maestra sólida y que no se puede restablecer exige una salida de emergencia, preparada antes de necesitarla. Dos soluciones:
 
-- **Un [kit de recuperación](/es/glosario/#kit-de-recouvrement) repartido en partes**, si su gestor lo ofrece: una clave de emergencia dividida en partes confiadas a personas de confianza, de las que basta un número elegido para volver a abrir la bóveda.
+- **Un [kit de recuperación](/es/glosario/#kit-de-recouvrement) repartido en fragmentos**, si su gestor lo ofrece: una clave de emergencia dividida en fragmentos confiados a personas de confianza, de los que basta un número elegido para volver a abrir la bóveda.
 - **Una copia en papel** de la contraseña maestra, guardada en un lugar seguro, lejos de sus dispositivos.
 
 Durante las primeras semanas, teclee su nueva frase de contraseña cada día en lugar de usar un atajo: así es como se fija en la memoria.
@@ -112,7 +112,7 @@ Hirzla aplica estos principios, con algunas decisiones que conviene conocer.
 - **Longitud mínima.** La aplicación pide una contraseña maestra de al menos 12 caracteres. Es un mínimo, no un objetivo: aspire a una frase de contraseña de 7 palabras o más.
 - **Argon2id.** La contraseña maestra se deriva con Argon2id con al menos 64 MiB de memoria y 3 pasadas; los parámetros se calibran en su equipo al crear la bóveda, lo que lleva unos segundos.
 - **Generador.** El generador integrado, cuyo sorteo realiza el núcleo, ofrece un modo frase de contraseña con la lista francesa de 2048 palabras (11 bits por palabra) y muestra la entropía obtenida.
-- **Recuperación.** El kit de recuperación divide una clave de emergencia en 2 a 16 partes, con el umbral que usted elija. Sin contraseña maestra y sin kit, la bóveda es definitivamente ilegible.
+- **Recuperación.** El kit de recuperación divide una clave de emergencia en 2 a 16 fragmentos, con el umbral que usted elija. Sin contraseña maestra y sin kit, la bóveda es definitivamente ilegible.
 - **Desbloqueo por hardware.** Una llave FIDO2 con la extensión `hmac-secret`, Windows Hello o Touch ID pueden abrir la bóveda; la contraseña maestra sigue siendo siempre válida. Windows Hello y Touch ID están desactivados por defecto, porque se basan en una criptografía clásica que un futuro ordenador cuántico podría atacar; su activación pasa por una advertencia.
 
 La documentación describe [la creación del kit de recuperación](https://docs.hirzla.fr/es/utiliser/recouvrement/) y [el desbloqueo con Windows Hello, Touch ID o una llave FIDO2](https://docs.hirzla.fr/es/utiliser/deverrouillage/). La página [seguridad de Hirzla](/es/seguridad/) detalla la derivación y el cifrado de la bóveda.

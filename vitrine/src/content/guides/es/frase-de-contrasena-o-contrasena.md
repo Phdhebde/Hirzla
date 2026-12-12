@@ -97,7 +97,7 @@ El generador de Hirzla ofrece cinco modos, para elegir la forma adecuada a cada 
 | Frase de contraseña | Palabras de la lista francesa de BIP-39, sin acentos | De 3 a 32 palabras | 11 |
 | Pronunciable | Sílabas consonante-vocal, en bloques de tres separados por `-` | De 4 a 128 sílabas | 6,4 (85 sílabas) |
 | Código PIN | Cifras | De 4 a 12 cifras | 3,32 |
-| Plantilla | Una posición por carácter de la plantilla (`a`, `A`, `9`, `#`, `*`) | 256 bytes como máximo | Según la posición |
+| Patrón | Una posición por carácter del patrón (`a`, `A`, `9`, `#`, `*`) | 256 bytes como máximo | Según la posición |
 
 Algunas precisiones útiles (la interfaz de la aplicación está en francés; los nombres de las opciones se indican tal como aparecen en ella):
 

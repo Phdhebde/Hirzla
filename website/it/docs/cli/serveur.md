@@ -1,16 +1,16 @@
 ---
 title: Server, dispositivi e approvazioni da riga di comando
-description: "Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni, quarantena, dispositivi."
+description: "Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, armadietti condivisi e ruoli, approvazioni, quarantena, dispositivi."
 ---
 
 # Server, dispositivi, approvazioni e organizzazione
 
 Questa pagina descrive i comandi `hirzla` della modalità Server: collegare la cassaforte a un
-server `hirzlad`, sincronizzare, condividere scomparti, raccogliere l'approvazione di altri
+server `hirzlad`, sincronizzare, condividere armadietti, raccogliere l'approvazione di altri
 proprietari, gestire la quarantena e i Suoi dispositivi. Il server è cieco: trasporta operazioni
 cifrate e non vede alcun segreto. Per i concetti, vedere
 [Unirsi a un server](../equipe/index.md) e
-[Scomparti condivisi e ruoli](../equipe/casiers-partages.md).
+[Armadietti condivisi e ruoli](../equipe/casiers-partages.md).
 
 Questi comandi si rivolgono alla cassaforte scelta (`--coffre`, vedere [Primi passi](index.md)),
 che deve essere sbloccata.
@@ -19,7 +19,7 @@ che deve essere sbloccata.
 
 | Notazione | Significato |
 | --- | --- |
-| `CASIER` | Nome di uno scomparto condiviso, o inizio del suo identificativo (almeno 4 cifre esadecimali). |
+| `CASIER` | Nome di un armadietto condiviso, o inizio del suo identificativo (almeno 4 cifre esadecimali). |
 | `MEMBRE` | Identificativo di un membro del server (32 cifre esadecimali), mostrato da `serveur identite` o `serveur chercher`. |
 | `ROLE` | `proprietaire`, `gestionnaire`, `editeur`, `lecteur`, `sans-divulgation`, `auditeur` (sono accettate le forme accentate `propriétaire` ed `éditeur`). |
 | `DEMANDE`, `ACCORD`, `LIEN` | Il testo stesso (`hirzla-demande:…`, `hirzla-accord:…`, `hirzla-invitation:…`), oppure `@FICHIER` per leggerlo da un file. |
@@ -115,14 +115,14 @@ hirzla serveur sync
 
 | Comando | Effetto |
 | --- | --- |
-| `serveur etat` | Indirizzo del server, impronta (verificata o meno), stato del registro delle chiavi e, per ogni scomparto condiviso: identificativo, nome, il Suo ruolo, modifiche da inviare, in attesa, in quarantena, accesso revocato, scritture congelate. In modalità Self: «Aucun serveur rattaché (mode Self).» (*Nessun server collegato (modalità Self).*) |
-| `serveur sync` | Sincronizza gli scomparti condivisi e mostra, per ogni scomparto, le operazioni ricevute, inviate, rifiutate e un eventuale accesso revocato. |
+| `serveur etat` | Indirizzo del server, impronta (verificata o meno), stato del registro delle chiavi e, per ogni armadietto condiviso: identificativo, nome, il Suo ruolo, modifiche da inviare, in attesa, in quarantena, accesso revocato, scritture congelate. In modalità Self: «Aucun serveur rattaché (mode Self).» (*Nessun server collegato (modalità Self).*) |
+| `serveur sync` | Sincronizza gli armadietti condivisi e mostra, per ogni armadietto, le operazioni ricevute, inviate, rifiutate e un eventuale accesso revocato. |
 
 ```sh
 hirzla serveur sync
 ```
 
-Solo gli scomparti condivisi vanno sul server; lo scomparto personale non viene mai
+Solo gli armadietti condivisi vanno sul server; l'armadietto personale non viene mai
 sincronizzato. Vedere [Quarantena, congelamento, registro sospetto](../equipe/alertes.md) per gli
 stati segnalati.
 
@@ -171,7 +171,7 @@ hirzla serveur verifier MEMBRE EMPREINTE
 hirzla serveur verifier 0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e ABCDE-FGHIJ-KLMNO-PQRST
 ```
 
-## Scomparti condivisi { #casiers-partages }
+## Armadietti condivisi { #casiers-partages }
 
 ### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer` { #casier-creer-casier-membres-casier-ajouter-casier-retirer }
 
@@ -184,10 +184,10 @@ hirzla casier retirer CASIER MEMBRE
 
 | Comando | Effetto |
 | --- | --- |
-| `casier creer` | Crea uno scomparto condiviso. |
-| `casier membres` | Elenca i membri dello scomparto, il loro ruolo e le loro postazioni. |
+| `casier creer` | Crea un armadietto condiviso. |
+| `casier membres` | Elenca i membri dell'armadietto, il loro ruolo e le loro postazioni. |
 | `casier ajouter` | Assegna un ruolo a un membro, o ne cambia il ruolo. |
-| `casier retirer` | Rimuove un membro dallo scomparto. |
+| `casier retirer` | Rimuove un membro dall'armadietto. |
 
 | Opzione | Valore | Predefinito | Effetto |
 | --- | --- | --- | --- |
@@ -198,13 +198,13 @@ hirzla casier creer "Exploitation"
 hirzla casier ajouter Exploitation 0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e editeur
 ```
 
-Ruoli e diritti: [Scomparti condivisi e ruoli](../equipe/casiers-partages.md). Uno scomparto
-condiviso non si esporta: si esportano solo lo scomparto personale e gli scomparti locali
+Ruoli e diritti: [Armadietti condivisi e ruoli](../equipe/casiers-partages.md). Un armadietto
+condiviso non si esporta: si esportano solo l'armadietto personale e gli armadietti locali
 (importati) ([`casier exporter`](secrets.md#casier-exporter)).
 
 ### `quarantaine` { #quarantaine }
 
-Elenca le operazioni in quarantena di uno scomparto (scritte mentre il loro autore veniva
+Elenca le operazioni in quarantena di un armadietto (scritte mentre il loro autore veniva
 rimosso, o ramo divergente), oppure le accetta o le rifiuta. Riservato ai proprietari.
 
 ```text
@@ -219,7 +219,7 @@ hirzla quarantaine Exploitation rejeter 9a1b2c3d
 
 ## Approvazioni tra proprietari { #accords-entre-proprietaires }
 
-Alcune azioni su uno scomparto condiviso richiedono l'approvazione di altri proprietari (quorum):
+Alcune azioni su un armadietto condiviso richiedono l'approvazione di altri proprietari (quorum):
 rimuovere un proprietario con maggiore anzianità, cambiarne il ruolo, cambiare il quorum. Vedere
 [Approvazioni e quorum](../equipe/accords.md).
 
@@ -277,7 +277,7 @@ hirzla accord ajouter ACCORD
 
 | Comando | Effetto |
 | --- | --- |
-| `accord voir` | Mostra che cosa farebbe la richiesta (scomparto, azione, richiedente) e se può firmarla, senza firmarla. |
+| `accord voir` | Mostra che cosa farebbe la richiesta (armadietto, azione, richiedente) e se può firmarla, senza firmarla. |
 | `accord signer` | Firma la richiesta e scrive l'approvazione (`hirzla-accord:…`) da restituire al richiedente. Non chiede **alcuna conferma**: esegua prima `accord voir`. |
 | `accord ajouter` | Allega un'approvazione ricevuta alla Sua richiesta. |
 
@@ -296,7 +296,7 @@ hirzla accord annuler ID
 
 | Comando | Effetto |
 | --- | --- |
-| `accord liste` | Richieste in corso e approvazioni raccolte, per tutti gli scomparti o per uno solo. |
+| `accord liste` | Richieste in corso e approvazioni raccolte, per tutti gli armadietti o per uno solo. |
 | `accord appliquer` | Pubblica l'azione quando il quorum è raggiunto. |
 | `accord annuler` | Abbandona una richiesta. |
 
@@ -311,7 +311,7 @@ Vedere [I Suoi dispositivi](../equipe/appareils.md).
 ### `appareil liste` { #appareil-liste }
 
 Dalla 2.1.0. Elenca i Suoi dispositivi: identificativo, stato (revocato o meno), codice mostrato
-al momento dell'adesione all'account, data di registrazione e numero di scomparti. Utile per
+al momento dell'adesione all'account, data di registrazione e numero di armadietti. Utile per
 ritrovare un telefono perso o rubato.
 
 ```text
@@ -334,7 +334,7 @@ hirzla appareil ajouter CODE
 CODE: codice di 20 caratteri mostrato dal nuovo dispositivo (`hirzla coffres enroler`). Confronti
 l'impronta della Sua chiave di membro mostrata sui due dispositivi, digiti `oui`, poi la CLI
 attende al massimo 10 minuti che il nuovo dispositivo termini. La Sua postazione deve avere almeno
-uno scomparto condiviso; il nuovo dispositivo riceve gli scomparti condivisi, non il Suo scomparto
+un armadietto condiviso; il nuovo dispositivo riceve gli armadietti condivisi, non il Suo armadietto
 personale.
 
 ```sh
@@ -344,7 +344,7 @@ hirzla appareil ajouter ABCD2EFGH3IJKL4MNOP5
 ### `appareil revoquer` { #appareil-revoquer }
 
 Revoca un altro dispositivo registrato a Suo nome (perso, rubato o sconosciuto), da un
-dispositivo di certificazione. Le chiavi degli scomparti interessati vengono rinnovate. La revoca
+dispositivo di certificazione. Le chiavi degli armadietti interessati vengono rinnovate. La revoca
 è definitiva.
 
 ```text
@@ -380,9 +380,9 @@ hirzla organisation proposer FICHIER
 
 | Comando | Effetto previsto |
 | --- | --- |
-| `organisation politique` | Criterio applicato alla cassaforte: tipo di account, scadenza, scomparto del criterio, regole e impostazioni applicate. |
-| `organisation creer-politique` | Crea lo scomparto del criterio (una sola volta) e scrive il suo identificativo e la sua impronta, da trasmettere all'amministratore del server. |
-| `organisation confirmer` | Conferma l'impronta dello scomparto del criterio, confrontata fuori banda. |
-| `organisation comptes` | Account e tipi (proprietari dello scomparto del criterio). |
+| `organisation politique` | Criterio applicato alla cassaforte: tipo di account, scadenza, armadietto del criterio, regole e impostazioni applicate. |
+| `organisation creer-politique` | Crea l'armadietto del criterio (una sola volta) e scrive il suo identificativo e la sua impronta, da trasmettere all'amministratore del server. |
+| `organisation confirmer` | Conferma l'impronta dell'armadietto del criterio, confrontata fuori banda. |
+| `organisation comptes` | Account e tipi (proprietari dell'armadietto del criterio). |
 | `organisation type` | Assegna il tipo a un account. `--echeance`: `AAAA-MM-JJ` (fine del giorno, UTC) o `AAAA-MM-JJTHH:MMZ`, solo per `prestataire` o `machine`. |
 | `organisation proposer` | Legge un file di regole (sezioni `[interne]`, `[prestataire]`, `[machine]`, righe `clé = valeur`) e prepara una richiesta di approvazione da far firmare ad altri proprietari. |

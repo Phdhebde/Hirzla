@@ -7,7 +7,7 @@ description: "Migrare a Hirzla da KeePass, KeePassXC, Bitwarden, Firefox o Chrom
 
 Hirzla importa un database KeePass (KDBX 3.1 o 4) o un file CSV esportato da un altro gestore di
 password o da un browser. L'importazione si esegue in **Réglages › Données › Importer**
-(*Impostazioni › Dati › Importa*). Ogni voce viene creata dal nucleo nello **scomparto
+(*Impostazioni › Dati › Importa*). Ogni voce viene creata dal nucleo nello **armadietto
 personale**; nulla viene inviato fuori dalla Sua postazione.
 
 ![Scheda Importer delle impostazioni e finestra di importazione di un database KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -17,7 +17,7 @@ personale**; nulla viene inviato fuori dalla Sua postazione.
 | --- | --- | --- |
 | Database KeePass KDBX | Sì | Sì: `hirzla import-kdbx` |
 | File CSV | Sì | No |
-| Esportazione cifrata di uno scomparto Hirzla | Sì | Sì: `hirzla casier importer` (vedere [Esportare uno scomparto](exporter-un-casier.md)) |
+| Esportazione cifrata di un armadietto Hirzla | Sì | Sì: `hirzla casier importer` (vedere [Esportare un armadietto](exporter-un-casier.md)) |
 
 ## Da KeePass o KeePassXC (KDBX) { #depuis-keepass-ou-keepassxc-kdbx }
 
@@ -61,19 +61,19 @@ Nessun file in chiaro passa sul disco.
 | Elemento KeePass | In Hirzla |
 | --- | --- |
 | Titolo, nome utente, password, indirizzo, note | Gli stessi campi |
-| Gruppi | Una cartella dello scomparto personale, nella stessa posizione |
+| Gruppi | Una cartella dell'armadietto personale, nella stessa posizione |
 | Etichette | Etichette |
 | Campi personalizzati | Campi personalizzati, nascosti se lo erano |
 | Allegati | File allegati del segreto (64 per voce, al massimo 100 MiB ciascuno) |
 | Riferimenti tra voci (`{REF:…@I:…}`) | Sostituiti dal valore a cui puntano |
 | TOTP di KeePassXC (`otp`), di KeePass 2 (`TimeOtp-*`) e di KeeTrayTOTP | TOTP del segreto |
-| Scadenza, compilazione automatica di KeePass, HOTP, TOTP non convertibili (Steam, fuori dai limiti) | Conservati così come sono in campi |
+| Scadenza, digitazione automatica di KeePass, HOTP, TOTP non convertibili (Steam, fuori dai limiti) | Conservati così come sono in campi |
 | Cronologia delle voci, cestino di KeePass | Non importati, conteggiati nel resoconto |
 
 !!! warning "Limitazione"
     I file allegati importati vengono conservati nella cassaforte, ma l'applicazione 2.2.0 non è
     ancora in grado di mostrarli né di salvarli sul disco. Seguono il segreto in
-    un'[esportazione di scomparto](exporter-un-casier.md).
+    un'[esportazione di armadietto](exporter-un-casier.md).
 
 Da riga di comando:
 

@@ -18,7 +18,7 @@ senza vederne le chiavi, e il server `hirzlad` riceve solo blocchi cifrati.
 | Crate | Ruolo |
 | --- | --- |
 | `hirzla-crypto` | Suite ibride, buste, derivazione, condivisione di segreti di Shamir, TOTP. Pura, senza input né output, e senza dipendenze verso altri moduli del repository. |
-| `hirzla-vault` | Formato della cassaforte `.hirzla` (SQLite), scomparti, segreti, cartelle, cronologia, lettura dei database KeePass. |
+| `hirzla-vault` | Formato della cassaforte `.hirzla` (SQLite), armadietti, segreti, cartelle, cronologia, lettura dei database KeePass. |
 | `hirzla-access` | Ruoli, assegnazioni firmate, registro di trasparenza delle chiavi. Riutilizza il CBOR canonico e le strutture di `hirzla-vault` (ADR 0020). |
 | `hirzla-sync` | Operazioni cifrate, unione deterministica, protocollo di sincronizzazione; client di rete TLS 1.3 ibrido dietro la feature `net`. |
 | `hirzla-keystore` | Accesso all'hardware: Windows Hello, Secure Enclave e Touch ID, FIDO2, protezione dei processi, prototipi TPM. Unico crate in cui `unsafe` è consentito. |

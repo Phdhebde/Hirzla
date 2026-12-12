@@ -8,8 +8,8 @@ description: Añada un equipo a su cuenta Hirzla en modo Servidor, revoque un di
 En modo Servidor, su cuenta puede tener varios dispositivos: cada uno recibe sus casilleros
 compartidos, con su propia bóveda y su propia contraseña maestra. La tarjeta **Serveur › Vos
 appareils** (*Servidor › Sus dispositivos*) los lista y permite revocar un dispositivo perdido,
-robado o eliminado. Estas funciones están disponibles desde la versión 2.1.0, al igual que la
-inscripción de un dispositivo (ADR 0081, en francés, anunciado en las notas de la 2.0.0, que no
+robado o eliminado. Estas funciones están disponibles desde la versión 2.1.0, al igual que el
+registro de un dispositivo (ADR 0081, en francés, anunciado en las notas de la 2.0.0, que no
 llegó a publicarse).
 
 ## Dispositivo de certificación { #appareil-de-certification }
@@ -17,7 +17,7 @@ llegó a publicarse).
 El equipo que se unió primero al servidor posee su **clave de miembro**: es un **dispositivo de
 certificación**. Solo él puede añadir un dispositivo a su cuenta y revocar un dispositivo. Un
 dispositivo añadido después **nunca** es dispositivo de certificación: lee y escribe en sus
-casilleros compartidos, pero no puede inscribir ni revocar.
+casilleros compartidos, pero no puede registrar ni revocar.
 
 ## La lista de sus dispositivos { #la-liste-de-vos-appareils }
 
@@ -71,7 +71,7 @@ certificación a mano y al menos **un casillero compartido** en su cuenta.
 8. Elija la **contraseña maestra** de esta nueva bóveda (dos veces). Es propia de este
    dispositivo.
 9. El comando responde «Appareil enrôlé : le coffre est rattaché à votre compte et
-   synchronisé.» (*dispositivo inscrito: la bóveda está vinculada a su cuenta y sincronizada*).
+   synchronisé.» (*dispositivo registrado: la bóveda está vinculada a su cuenta y sincronizada*).
    El dispositivo de certificación indica «Appareil ajouté à N casier(s) partagé(s).»
    (*dispositivo añadido a N casilleros compartidos*).
 
@@ -88,8 +88,8 @@ invitación como código QR*) de la aplicación hace lo mismo.
       empezar*).
     - Sin casillero compartido en su cuenta, la adición se rechaza. Cree primero un casillero
       compartido (consulte [Casilleros compartidos y roles](casiers-partages.md)).
-    - Un servidor en versión 1.x rechaza la inscripción: «Ce serveur ne permet pas encore
-      l'enrôlement» (*este servidor aún no permite la inscripción*).
+    - Un servidor en versión 1.x rechaza el registro del dispositivo: «Ce serveur ne permet pas encore
+      l'enrôlement» (*este servidor aún no permite el registro del dispositivo*).
 
 !!! note "En desarrollo"
     Fuera de los archivos publicados: las aplicaciones Android e iOS, cuya pantalla «Rejoindre
@@ -178,7 +178,7 @@ conserva una copia de su archivo.
 ## Si aparece un dispositivo desconocido { #si-un-appareil-inconnu-apparait }
 
 El registro de transparencia de claves indica «Appareil inconnu inscrit à votre nom»
-(*dispositivo desconocido inscrito a su nombre*) cuando un dispositivo que usted no ha inscrito
+(*dispositivo desconocido inscrito a su nombre*) cuando un dispositivo que usted no ha registrado
 figura con su identidad. La alerta incluye un botón **Révoquer cet appareil** (*Revocar este
 dispositivo*). Revóquelo si no lo reconoce y avise a su responsable de seguridad. Consulte
 [Alertas del modo Servidor](alertes.md).

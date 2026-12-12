@@ -86,7 +86,7 @@ convertir se indican en el informe de importación. Consulte [Importar](importer
   guardar el TOTP en otro lugar o usar una llave de seguridad de hardware.
 
 !!! warning "Limitación"
-    La extensión de navegador no rellena los códigos TOTP, y el autocompletado en las
+    La extensión de navegador no rellena los códigos TOTP, y la escritura automática en las
     aplicaciones no los escribe: copie el código y luego péguelo.
 
 ## En la línea de comandos { #en-ligne-de-commande }

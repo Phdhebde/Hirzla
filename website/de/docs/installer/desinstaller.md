@@ -77,7 +77,7 @@ Diese Dateien gehören Ihrem Konto. Kein Installationsprogramm entfernt sie.
 | Standardtresor | `%APPDATA%\Hirzla\coffre.hirzla` | `~/Library/Application Support/Hirzla/coffre.hirzla` | `~/.local/share/hirzla/coffre.hirzla` |
 | Zusätzlich angelegte Tresore (`coffre-….hirzla`) | Derselbe Ordner wie der Standardtresor, sofern kein anderer Speicherort gewählt wurde | Ebenso | Ebenso |
 | Begleitdatei des Server-Modus (`….hirzla.serveur`) | Neben jedem mit einem Server verbundenen Tresor | Ebenso | Ebenso |
-| Tresorregister (Datei `coffres`, ohne Geheimnisse) | `%APPDATA%\Hirzla\coffres` | `~/Library/Application Support/Hirzla/coffres` | `~/.config/hirzla/coffres` |
+| Tresorverzeichnis (Datei `coffres`, ohne Geheimnisse) | `%APPDATA%\Hirzla\coffres` | `~/Library/Application Support/Hirzla/coffres` | `~/.config/hirzla/coffres` |
 | Einstellungen der Anwendung (`preferences.json`) | `%APPDATA%\app.hirzla.desktop\` | `~/Library/Application Support/app.hirzla.desktop/` | `~/.config/app.hirzla.desktop/` |
 | Manifest des nativen Hosts, falls abgelegt | Gewählte Datei und Registrierungsschlüssel `…\NativeMessagingHosts\hirzla.native_host` | Ordner `NativeMessagingHosts` des Browsers | Ordner `NativeMessagingHosts` oder `native-messaging-hosts` des Browsers |
 

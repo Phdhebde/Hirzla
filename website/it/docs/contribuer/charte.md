@@ -88,7 +88,7 @@ impersonale).
 | Si scrive | Non si scrive |
 | --- | --- |
 | «Le coffre est verrouillé.» (*La cassaforte è bloccata.*) | «Oups, votre coffre est fermé !» (*Ops, la vostra cassaforte è chiusa!*) |
-| «Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire.» (*Accesso negato: il vostro ruolo non copre questo scomparto. Chiedete l'accesso al suo proprietario.*) | Un messaggio vago, o che fornisce un dettaglio utile a un attaccante |
+| «Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire.» (*Accesso negato: il vostro ruolo non copre questo armadietto. Chiedete l'accesso al suo proprietario.*) | Un messaggio vago, o che fornisce un dettaglio utile a un attaccante |
 | «Conçu selon les recommandations de l'ANSSI. Ni certifié ni qualifié à ce jour.» (*Progettato secondo le raccomandazioni dell'ANSSI, l'agenzia nazionale francese per la cybersicurezza. A oggi né certificato né qualificato.*) | «certifié ANSSI», «qualifié», «conforme» a uno standard di riferimento |
 | Ciò che il prodotto fa realmente, con i suoi limiti | «sicurezza di livello militare», «inviolabile», «indecifrabile» |
 
@@ -103,15 +103,15 @@ esattamente questi nomi.
 | Francese | Codice | Da evitare |
 | --- | --- | --- |
 | coffre (*cassaforte*) | `Vault` | base, portefeuille |
-| casier (*scomparto*) | `Locker` | collection, coffre partagé |
+| casier (*armadietto*) | `Locker` | collection, coffre partagé |
 | dossier (*cartella*) | `Folder` | répertoire, groupe |
 | secret (*segreto*) | `Secret` | entrée, élément |
 | scellé / descellé (*sigillato / dissigillato*) | `sealed` / `unsealed` | chiffré / déchiffré (per lo stato di un segreto) |
 | verrouillé / ouvert (*bloccato / sbloccato*) | `locked` / `unlocked` | déverrouillé (per lo stato della cassaforte) |
-| bail (*concessione temporanea*) | `Lease` | accès temporaire, jeton |
+| bail (*accesso temporaneo*) | `Lease` | accès temporaire, jeton |
 | noyau (*nucleo*) | `Core` | moteur, démon, service |
 | appareil (*dispositivo*) | `Device` | terminal |
-| membre (*membro*) | `Member` | utilisateur (in uno scomparto) |
+| membre (*membro*) | `Member` | utilisateur (in un armadietto) |
 | empreinte (*impronta*) | `Fingerprint` | hash, condensat |
 | kit de recouvrement (*kit di recupero*) | `RecoveryKit` | clés de secours, codes de récupération |
 | registre de transparence (*registro di trasparenza*) | `KeyLog` | annuaire des clés |

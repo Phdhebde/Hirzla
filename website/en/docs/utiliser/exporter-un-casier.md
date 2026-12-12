@@ -35,7 +35,7 @@ It is shown only once: Hirzla does not keep it.
 
 | Exported | Not exported |
 | --- | --- |
-| The current value of each active secret, with all its fields: passwords, notes, TOTP, SSH keys, passkeys, custom fields | Secrets in the bin |
+| The current value of each active secret, with all its fields: passwords, notes, TOTP, SSH keys, passkeys, custom fields | Secrets in the trash |
 | Attached files | Version history |
 | Each secret's tags, addresses and folder | A locker's members, roles and rules |
 | Links between secrets in the same locker (a connection's SSH key, jump host) | Links to a secret in another locker, removed and counted |

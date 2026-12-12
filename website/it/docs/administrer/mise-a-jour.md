@@ -72,12 +72,12 @@ cambiato versione, ma un ripristino ha conseguenze per le postazioni
 
 !!! danger "Modifica irreversibile"
     La prossima versione porta la directory dei dati alla **versione 6** alla prima
-    registrazione che lo richiede: la registrazione dello scomparto dei criteri
+    registrazione che lo richiede: la registrazione dell'armadietto dei criteri
     dell'organizzazione (`hirzlad admin casier-de-politique`). Una directory creata da `init`
     con questa versione è alla versione 6 fin dall'inizio. Un `hirzlad` 2.2.0 o precedente
     **rifiuta** poi questa directory, e nessun comando la riporta alla versione 5.
 
-    Prima di registrare lo scomparto dei criteri, esegua un backup a freddo e si assicuri che
+    Prima di registrare l'armadietto dei criteri, esegua un backup a freddo e si assicuri che
     non tornerà a una versione precedente. Le postazioni in versione 2.2.0 o precedente
     rifiutano anche i link di invito versione 2; `hirzlad invitation --v1` produce ancora un
     link versione 1 ([Account e inviti](comptes.md)).

@@ -122,11 +122,11 @@ La recomendación de la CNIL se dirige a las organizaciones que **verifican** co
 
 | Recomendación | Lo que hace Hirzla |
 | --- | --- |
-| Una contraseña distinta para cada servicio (ANSSI R33, R34) | Generador integrado: caracteres, frases de contraseña con palabras francesas, código PIN, plantillas; indicador de entropía frente a una búsqueda clásica y frente a una búsqueda cuántica |
+| Una contraseña distinta para cada servicio (ANSSI R33, R34) | Generador integrado: caracteres, frases de contraseña con palabras francesas, código PIN, patrones; indicador de entropía frente a una búsqueda clásica y frente a una búsqueda cuántica |
 | Bóveda de contraseñas (ANSSI R31, R34; higiene, medida 11) | Bóveda cifrada, secretos sellados hasta que se solicitan, portapapeles borrado tras una copia, bloqueo automático |
 | Función memory-hard para derivar la contraseña (ANSSI R29) | Argon2id, 64 MiB como mínimo, calibrado en cada equipo, para la contraseña maestra |
 | Contraseña maestra fuerte (CNIL, concienciación) | Se exigen 12 caracteres como mínimo al crearla; es un mínimo, no una garantía de 80 bits: una frase de contraseña aleatoria lo hace mejor |
-| Copia de seguridad de la base (CNIL) | Kit de recuperación repartido en partes y exportación cifrada de un casillero; la copia de seguridad del archivo de la bóveda corre de su cuenta en modo Self |
+| Copia de seguridad de la base (CNIL) | Kit de recuperación repartido en fragmentos y exportación cifrada de un casillero; la copia de seguridad del archivo de la bóveda corre de su cuenta en modo Self |
 | No apuntar ni enviar las contraseñas (ANSSI R35) | Uso compartido cifrado de extremo a extremo por casillero, con un servidor autoalojado; ningún envío en claro |
 | Renovación en caso de compromiso (ANSSI R26, CNIL) | Historial de versiones; en equipo, rotación de claves al retirar a un miembro o un dispositivo, y registro de auditoría sin valores de secretos |
 | Autenticación multifactor en las cuentas (ANSSI R1) | Códigos TOTP de los sitios calculados en el núcleo; llaves de acceso (passkeys) en el navegador, ajuste desactivado por defecto |

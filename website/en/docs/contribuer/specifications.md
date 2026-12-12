@@ -20,7 +20,7 @@ implemented; a format change goes through an ADR and a version number.
 
 | Document | Content |
 | --- | --- |
-| [Vault format](https://github.com/Phdhebde/Hirzla/blob/main/docs/format.md) | The `.hirzla` file: header, unlocking methods, key hierarchy, lockers, secrets, folders, operations, canonical CBOR encoding, limits. `FORMAT_VERSION` is 3 for a new vault, 4 for a device-bound vault. |
+| [Vault format](https://github.com/Phdhebde/Hirzla/blob/main/docs/format.md) | The `.hirzla` file: header, unlock methods, key hierarchy, lockers, secrets, folders, operations, canonical CBOR encoding, limits. `FORMAT_VERSION` is 3 for a new vault, 4 for a device-bound vault. |
 | [Synchronisation protocol](https://github.com/Phdhebde/Hirzla/blob/main/docs/sync-protocol.md) | Messages between the workstation and `hirzlad`, authentication bound to the TLS session, deterministic merge, compaction, revocation, device enrolment. |
 | [Core local API](https://github.com/Phdhebde/Hirzla/blob/main/docs/api-locale.md) | The channel between the clients (application, CLI, native host) and `hirzla-core`: frames, operations, error codes, profiles. The number in the document's header is not that of the latest API version: each section states the version that introduced it. |
 | [Transparency log](https://github.com/Phdhebde/Hirzla/blob/main/docs/transparence.md) | The append-only log of public keys: Merkle tree, signed heads, proofs, what each workstation checks and the alerts it raises. |

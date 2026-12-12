@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -3753,10 +3753,10 @@ glosario de referencia del proyecto,
 <td>Estado completo de un secreto en un momento dado; el historial conserva las versiones anteriores.</td>
 </tr>
 <tr>
-<td>Concesión temporal</td>
+<td>Acceso temporal</td>
 <td>Bail</td>
 <td><code>Lease</code></td>
-<td>Acceso temporal a un secreto.</td>
+<td>Acceso a un secreto concedido por un tiempo limitado.</td>
 </tr>
 <tr>
 <td>Frase de contraseña</td>
@@ -3765,10 +3765,10 @@ glosario de referencia del proyecto,
 <td>Palabras elegidas al azar de una lista, separadas entre sí; uno de los modos del generador.</td>
 </tr>
 <tr>
-<td>Plantilla</td>
+<td>Patrón</td>
 <td>Modèle</td>
 <td><code>Template</code></td>
-<td>Patrón que fija la naturaleza de cada posición de un valor generado (letra, cifra, símbolo).</td>
+<td>Esquema que fija la naturaleza de cada posición de un valor generado (letra, cifra, símbolo).</td>
 </tr>
 <tr>
 <td>Perfil de generación</td>
@@ -3780,16 +3780,16 @@ glosario de referencia del proyecto,
 <td>Conexión SSH</td>
 <td>Connexion SSH</td>
 <td><code>SshConnection</code></td>
-<td>Secreto que describe un acceso SSH: host, puerto, cuenta, contraseña o clave vinculada, salto, huella del host.</td>
+<td>Secreto que describe un acceso SSH: host, puerto, cuenta, contraseña o clave vinculada, host de salto, huella del host.</td>
 </tr>
 <tr>
 <td>Conexión RDP</td>
 <td>Connexion RDP</td>
 <td><code>RdpConnection</code></td>
-<td>Secreto que describe un acceso de Escritorio remoto: host, puerto, dominio, cuenta, contraseña, salto.</td>
+<td>Secreto que describe un acceso de Escritorio remoto: host, puerto, dominio, cuenta, contraseña, host de salto.</td>
 </tr>
 <tr>
-<td>Salto (bastión)</td>
+<td>Host de salto (bastión)</td>
 <td>Rebond</td>
 <td><code>Jump</code></td>
 <td>Conexión SSH por la que pasa otra conexión (bastión).</td>
@@ -3829,7 +3829,7 @@ glosario de referencia del proyecto,
 <td>Dispositivo</td>
 <td>Appareil</td>
 <td><code>Device</code></td>
-<td>Un equipo o un teléfono inscrito por un miembro.</td>
+<td>Un equipo o un teléfono registrado por un miembro.</td>
 </tr>
 <tr>
 <td>Clave del dispositivo</td>
@@ -3841,13 +3841,13 @@ glosario de referencia del proyecto,
 <td>Kit de recuperación</td>
 <td>Kit de recouvrement</td>
 <td><code>RecoveryKit</code></td>
-<td>Partes de respaldo de una bóveda en modo Self; un número mínimo de partes vuelve a abrir la bóveda e impone una nueva contraseña maestra.</td>
+<td>Fragmentos de respaldo de una bóveda en modo Self; un número mínimo de fragmentos vuelve a abrir la bóveda e impone una nueva contraseña maestra.</td>
 </tr>
 <tr>
 <td>Depositario</td>
 <td>Dépositaire</td>
 <td><code>Trustee</code></td>
-<td>Persona que posee una parte de recuperación.</td>
+<td>Persona que posee un fragmento de recuperación.</td>
 </tr>
 <tr>
 <td>Registro de bóvedas</td>
@@ -3941,7 +3941,7 @@ glosario de referencia del proyecto,
 <td>Dispositivo que posee la clave privada del miembro; solo él añade o revoca dispositivos.</td>
 </tr>
 <tr>
-<td>Inscripción</td>
+<td>Registro del dispositivo</td>
 <td>Enrôlement</td>
 <td><code>Enrolment</code></td>
 <td>Incorporación de un dispositivo a un miembro.</td>
@@ -4046,7 +4046,7 @@ glosario de referencia del proyecto,
 <td>Sello</td>
 <td>Sceau</td>
 <td><code>Seal</code></td>
-<td>Lo que protege la clave raíz del servidor: un quórum de partes entregadas a depositarios.</td>
+<td>Lo que protege la clave raíz del servidor: un quórum de fragmentos entregados a depositarios.</td>
 </tr>
 <tr>
 <td>Señuelo</td>
@@ -4079,7 +4079,7 @@ glosario de referencia del proyecto,
 <td>Reglas impuestas a las bóvedas vinculadas, por tipo de cuenta.</td>
 </tr>
 <tr>
-<td>Vencimiento</td>
+<td>Fecha de vencimiento</td>
 <td>Échéance</td>
 <td><code>NotAfter</code></td>
 <td>Fecha a partir de la cual una cuenta de proveedor externo o de máquina ya no abre sesión ni su bóveda.</td>

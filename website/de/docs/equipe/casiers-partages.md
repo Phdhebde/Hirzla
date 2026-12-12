@@ -97,7 +97,7 @@ Kern weigert sich, ein Schließfach mit einem dort nicht eingetragenen Schlüsse
 | **Gestionnaire** (*Verwalter*) | Ja | Ja | Éditeur, Lecteur, Utilisateur sans divulgation, Auditeur | Nein | Nein |
 | **Éditeur** (*Bearbeiter*) | Ja | Ja | Nein | Nein | Nein |
 | **Lecteur** (*Leser*) | Ja | Nein | Nein | Nein | Nein |
-| **Utilisateur sans divulgation** (*Benutzer ohne Offenlegung*) | Nein | Nein | Nein | Nein | Nein |
+| **Utilisateur sans divulgation** (*Nutzer ohne Einsicht*) | Nein | Nein | Nein | Nein | Nein |
 | **Auditeur** (*Prüfer*) | Nein | Nein | Nein | Nein | Nein |
 
 - Nur ein Eigentümer ernennt einen Eigentümer oder Verwalter, ändert eine Rolle oder entfernt ein

@@ -66,7 +66,7 @@ The core compares the fingerprint contained in the link with the key presented b
   recognises your account.*): you are done;
 - or “… Le serveur ne connaît pas encore votre compte : transmettez votre identité à
   l'administrateur.” (*… The server does not know your account yet: send your identity to the
-  administrator.*): do step 1, then click **Synchroniser** (*Synchronise*) once the account has
+  administrator.*): do step 1, then click **Synchroniser** (*Sync*) once the account has
   been created.
 
 ![Server attached via the invitation link, fingerprint verified](/assets/captures/rejoindre-par-lien-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

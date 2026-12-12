@@ -101,8 +101,8 @@ En todos los casos, la contraseña maestra siempre abre la bóveda.
 | « Ouvrez Hirzla sur ce poste. » (*Abra Hirzla en este equipo.*) | El botón **Ouvrir Hirzla** (*Abrir Hirzla*) trae al frente la ventana de la aplicación, pero no la inicia. Inicie la aplicación. |
 | « Aucun identifiant enregistré pour ce site exact. » (*No hay ningún inicio de sesión guardado para este sitio exacto.*) | La dirección guardada debe tener exactamente el mismo nombre de host que la página: ni subdominio, ni dominio principal, ni «www.» de más o de menos. Corrija las direcciones del secreto. |
 | « Hirzla ne remplit que les pages servies en https. » (*Hirzla solo rellena páginas servidas por https.*) | Comportamiento intencionado: no se rellena ninguna página en `http`. |
-| « Remplissage refusé : le champ de mot de passe est masqué ou recouvert. » (*Relleno denegado: el campo de contraseña está oculto o tapado.*) | El campo debe estar visible; desplácese por la página o cierre la ventana que lo tapa. |
-| « Remplissage refusé : seul le document principal de la page est rempli. » (*Relleno denegado: solo se rellena el documento principal de la página.*) | El formulario está en un marco integrado: Hirzla no lo rellena. Copie la contraseña desde la aplicación. |
+| « Remplissage refusé : le champ de mot de passe est masqué ou recouvert. » (*Autorrelleno denegado: el campo de contraseña está oculto o tapado.*) | El campo debe estar visible; desplácese por la página o cierre la ventana que lo tapa. |
+| « Remplissage refusé : seul le document principal de la page est rempli. » (*Autorrelleno denegado: solo se rellena el documento principal de la página.*) | El formulario está en un marco integrado: Hirzla no lo rellena. Copie la contraseña desde la aplicación. |
 | « Le processus à l'écoute n'est pas le noyau Hirzla attendu : connexion refusée. » (*El proceso a la escucha no es el núcleo de Hirzla esperado: conexión rechazada.*) | Consulte la sección Arranque y núcleo. |
 | « Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l'application. » (*Ya existe un inicio de sesión con este nombre para este sitio. Modifíquelo en la aplicación.*) | La extensión nunca sustituye un inicio de sesión existente. |
 | La extensión ha desaparecido al reiniciar Firefox | Se carga como complemento temporal: vuelva a cargarla desde `about:debugging`. Todavía no existe ningún paquete firmado por Mozilla. |
@@ -159,8 +159,8 @@ Las alertas del registro de transparencia se detallan en
 - **`hirzla : presse-papiers indisponible. Utilisez --stdout pour écrire le secret sur la sortie
   standard.`** (*portapapeles no disponible; use --stdout para escribir el secreto en la salida
   estándar*): la CLI no gestiona el portapapeles en Wayland puro, solo en X11 o XWayland.
-- **No aparece el botón « Saisir dans une application… »** (*Escribir en una aplicación…*): el
-  autocompletado requiere X11; no existe en Wayland puro ni en macOS.
+- **No aparece el botón « Saisir dans une application… »** (*Escribir en una aplicación…*): la
+  escritura automática requiere X11; no existe en Wayland puro ni en macOS.
 
 ## Importación { #import }
 

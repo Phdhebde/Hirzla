@@ -20,7 +20,7 @@ conserva la versione precedente. Questa pagina descrive l'applicazione desktop n
 | Password | Nome utente, password, TOTP facoltativo, indirizzi web, note | Sì | Sì |
 | Nota | Un testo sigillato | Sì | Sì |
 | Codice TOTP | Un codice di autenticazione a due fattori da solo. Vedere [Codici TOTP](totp.md) | Sì | Sì |
-| Connessione SSH, connessione RDP | Host, porta, nome utente, password, jump host. Vedere [SSH e RDP](connexions.md) | Sì | Sì |
+| Connessione SSH, connessione RDP | Host, porta, nome utente, password, host di salto. Vedere [SSH e RDP](connexions.md) | Sì | Sì |
 | Chiave SSH | Una chiave privata OpenSSH, la sua chiave pubblica e la sua passphrase | Sì, da un file | No |
 | Passkey | Una passkey creata dall'estensione. Vedere [Passkey](cles-d-acces.md) | No, solo dall'estensione | No |
 
@@ -43,7 +43,7 @@ I campi di una **password**:
 | Campo | Ruolo |
 | --- | --- |
 | Titre (*Titolo*) | Obbligatorio. È il nome visualizzato nell'elenco. |
-| Casier (*Scomparto*) | Compare solo se si può scrivere in più scomparti. |
+| Casier (*Armadietto*) | Compare solo se si può scrivere in più armadietti. |
 | Identifiant (*Nome utente*) | Il nome utente o l'indirizzo e-mail dell'account. |
 | Mot de passe (*Password*) | **Afficher** (*Mostra*) mostra il testo digitato; **Générer** (*Genera*) apre il generatore sotto il campo. |
 | Double authentification (TOTP) (*Autenticazione a due fattori*) | L'indirizzo `otpauth://totp/…` o la chiave base32 fornita dal sito. |
@@ -58,7 +58,7 @@ défaut», *Predefinito*, «Longue durée, 256 bits», *Lunga durata, 256 bit*�
 campo. Vedere [Generatore](generateur.md).
 
 Un segreto creato mentre è visualizzata una cartella viene archiviato in quella cartella.
-Altrimenti, va nella radice dello scomparto personale (o dello scomparto scelto).
+Altrimenti, va nella radice dell'armadietto personale (o dell'armadietto scelto).
 
 ### Indirizzi web { #adresses-web }
 
@@ -75,13 +75,13 @@ conto. Indirizzi ed etichette si possono modificare dalla versione 1.2.0.
 
 ## La scheda di un segreto { #la-fiche-dun-secret }
 
-Fare clic su un segreto dell'elenco per aprirne la scheda. In testa, il tipo, lo scomparto e la
+Fare clic su un segreto dell'elenco per aprirne la scheda. In testa, il tipo, l'armadietto e la
 cartella, poi il titolo. A destra:
 
 - la stella **Ajouter aux favoris** (*Aggiungi ai preferiti*) / **Retirer des favoris**
   (*Rimuovi dai preferiti*);
 - **Modifier** (*Modifica*);
-- il menu **⋯** («Autres actions», *Altre azioni*): **Déplacer…** (*Sposta…*, se lo scomparto ha
+- il menu **⋯** («Autres actions», *Altre azioni*): **Déplacer…** (*Sposta…*, se l'armadietto ha
   cartelle), **Historique** (*Cronologia*), **Mettre à la corbeille** (*Sposta nel cestino*).
 
 Sotto il titolo, le azioni più frequenti del tipo: **Copier le mot de passe** (*Copia la
@@ -89,7 +89,7 @@ password*), **Copier l'identifiant** (*Copia il nome utente*), **Copier le code 
 codice TOTP*), **Copier le contenu** (*Copia il contenuto*, nota) o **Copier la clé publique**
 (*Copia la chiave pubblica*, chiave SSH), e **Saisir dans une application…** (*Digita in
 un'applicazione…*) quando il sistema lo consente (vedere
-[Compilazione automatica](saisie-automatique.md)).
+[Digitazione automatica](saisie-automatique.md)).
 
 ### Rivelare un campo { #reveler-un-champ }
 
@@ -149,7 +149,7 @@ all'ultimo, ++enter++ passa alla scheda.
 
 Digitare in «Filtrer la liste» (*Filtra l'elenco*), in alto nella finestra, o premere ++ctrl+f++.
 Il nucleo cerca nel titolo, nel nome utente, negli indirizzi e nelle etichette, su tutta la
-cassaforte, scomparti condivisi leggibili inclusi. Il contenuto delle note e delle password non
+cassaforte, armadietti condivisi leggibili inclusi. Il contenuto delle note e delle password non
 viene cercato.
 
 ++escape++ svuota la ricerca; ++arrow-down++ passa all'elenco. Digitare da un'altra vista mostra
@@ -219,9 +219,9 @@ da solo.
 
 ## File allegati { #fichiers-joints }
 
-Un'importazione KeePass (KDBX) o l'importazione di un'esportazione di scomparto riprende gli
+Un'importazione KeePass (KDBX) o l'importazione di un'esportazione di armadietto riprende gli
 allegati: vengono conservati sigillati nella cassaforte, con il segreto a cui appartengono, e il
-resoconto dell'importazione li conta. Anche un'esportazione di scomparto li porta con sé.
+resoconto dell'importazione li conta. Anche un'esportazione di armadietto li porta con sé.
 
 !!! warning "Limitazione"
     L'applicazione e la riga di comando non hanno alcuna interfaccia per i file allegati: nella

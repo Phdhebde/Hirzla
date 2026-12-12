@@ -20,7 +20,7 @@ Desktop-Anwendung in Version 2.2.0.
 | Passwort | Benutzername, Passwort, optional TOTP, Webadressen, Notizen | Ja | Ja |
 | Notiz | Ein versiegelter Text | Ja | Ja |
 | TOTP-Code | Nur ein Code für die Zwei-Faktor-Authentifizierung. Siehe [TOTP-Codes](totp.md) | Ja | Ja |
-| SSH-Verbindung, RDP-Verbindung | Host, Port, Benutzername, Passwort, Sprung-Host. Siehe [SSH und RDP](connexions.md) | Ja | Ja |
+| SSH-Verbindung, RDP-Verbindung | Host, Port, Benutzername, Passwort, Sprunghost. Siehe [SSH und RDP](connexions.md) | Ja | Ja |
 | SSH-Schlüssel | Ein privater OpenSSH-Schlüssel, sein öffentlicher Schlüssel und seine Passphrase | Ja, aus einer Datei | Nein |
 | Passkey | Ein von der Erweiterung erstellter Passkey. Siehe [Passkeys](cles-d-acces.md) | Nein, nur über die Erweiterung | Nein |
 
@@ -93,7 +93,7 @@ kopieren*), **Copier l'identifiant** (*Benutzernamen kopieren*), **Copier le cod
 (*TOTP-Code kopieren*), **Copier le contenu** (*Inhalt kopieren*; Notiz) oder **Copier la clé
 publique** (*Öffentlichen Schlüssel kopieren*; SSH-Schlüssel), sowie **Saisir dans une
 application…** (*In eine Anwendung eingeben …*), wenn das System es erlaubt (siehe
-[Automatisches Ausfüllen](saisie-automatique.md)).
+[Auto-Type](saisie-automatique.md)).
 
 ### Ein Feld anzeigen { #reveler-un-champ }
 

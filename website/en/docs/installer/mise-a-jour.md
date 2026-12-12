@@ -17,7 +17,7 @@ whether the server must be updated first.
 
 1. Download the new version's file and verify it
    ([Download](index.md#verifier-le-fichier-telecharge)).
-2. Lock the vault and quit Hirzla (notification area menu › **Quitter** (*Quit*)).
+2. Lock the vault and quit Hirzla (system tray menu › **Quitter** (*Quit*)).
 3. Install the new version:
 
     | System | Command or action |

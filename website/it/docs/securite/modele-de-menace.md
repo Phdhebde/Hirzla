@@ -20,10 +20,10 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.
 
 ## Ciò che è protetto (le risorse) { #ce-qui-est-protege-les-actifs }
 
-- I segreti, i loro metadati (titoli, indirizzi, nomi degli scomparti) e la loro cronologia.
+- I segreti, i loro metadati (titoli, indirizzi, nomi degli armadietti) e la loro cronologia.
 - Le chiavi: chiave del dispositivo, chiave di membro, chiavi dei dispositivi, chiavi di
-  scomparto, chiavi del server, chiave dell'editore.
-- Le parti del kit di recupero e del sigillo del server.
+  armadietto, chiavi del server, chiave dell'editore.
+- I frammenti del kit di recupero e del sigillo del server.
 - Il registro di audit e il registro di trasparenza.
 - Le assegnazioni di ruolo e l'elenco dei dispositivi di ogni membro.
 - Lo stato della modalità Server sulla postazione (chiave del server fissata, operazioni non
@@ -40,11 +40,11 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.
 | Ladro di una postazione spenta | Copiare la cassaforte a freddo | Cassaforte sigillata, Argon2id; revoca del solo dispositivo interessato |
 | Malware senza diritti di amministratore | Parlare al nucleo, sostituire un client | Canale locale autenticato, manifesto dei client firmato, nucleo irrobustito |
 | Sito di phishing | Ottenere una compilazione | Compilazione sull'origine esatta, decisa dal nucleo |
-| Membro o dispositivo rimosso | Continuare a leggere o scrivere | Rinnovo della chiave dello scomparto, quarantena delle scritture concorrenti alla rimozione |
-| Proprietario di scomparto malintenzionato | Rimuovere gli altri proprietari | Quorum per rimuovere un proprietario più anziano |
+| Membro o dispositivo rimosso | Continuare a leggere o scrivere | Rinnovo della chiave dell'armadietto, quarantena delle scritture concorrenti alla rimozione |
+| Proprietario di armadietto malintenzionato | Rimuovere gli altri proprietari | Quorum per rimuovere un proprietario più anziano |
 | Attaccante della catena di approvvigionamento | Distribuire un binario o un aggiornamento manomessi | Dipendenze fissate, `cargo deny`, manifesto e pacchetti firmati in modo ibrido, provenienza Sigstore |
-| Autore di un file manomesso (KeePass, CSV, esportazione, cassaforte, parte) | Mandare in crash o esaurire il nucleo | Decodificatori rigorosi e limitati, 17 obiettivi di fuzzing |
-| Ladro di parti | Aprire una cassaforte o dissigillare il server | Soglia `t` di Shamir, parti firmate e verificate, tentativi rallentati |
+| Autore di un file manomesso (KeePass, CSV, esportazione, cassaforte, frammento) | Mandare in crash o esaurire il nucleo | Decodificatori rigorosi e limitati, 17 obiettivi di fuzzing |
+| Ladro di frammenti | Aprire una cassaforte o dissigillare il server | Soglia `t` di Shamir, frammenti firmati e verificati, tentativi rallentati |
 
 ## Ciò che Hirzla garantisce { #ce-que-hirzla-garantit }
 
@@ -105,9 +105,9 @@ password sensibili: l'applicazione elenca i segreti interessati.
 ### Il dispositivo revocato offline { #lappareil-revoque-hors-ligne }
 
 La cancellazione di un dispositivo revocato (2.1.0) è **cooperativa**: il dispositivo cancella i
-propri scomparti condivisi alla connessione successiva, dopo aver verificato la revoca firmata
+propri armadietti condivisi alla connessione successiva, dopo aver verificato la revoca firmata
 dalla chiave di membro. Un dispositivo che resta offline, o un client modificato, non la applica.
-La rimozione di un membro da uno scomparto non cancella ancora questo scomparto dai suoi
+La rimozione di un membro da un armadietto non cancella ancora questo armadietto dai suoi
 dispositivi.
 
 ### La fiducia al primo contatto { #la-confiance-au-premier-contact }
@@ -115,7 +115,7 @@ dispositivi.
 Prima che la postazione abbia ricevuto la prima testa del registro di trasparenza, un server
 malintenzionato può sostituire una chiave: solo un confronto dell'impronta fuori banda (a voce,
 per telefono) lo rileva. Confronti l'impronta del server al collegamento, e quella di un membro
-prima di affidargli uno scomparto sensibile. Neanche una postazione nuova rileva un server
+prima di affidargli un armadietto sensibile. Neanche una postazione nuova rileva un server
 ripristinato da un backup.
 
 ### Il ritorno indietro di una cassaforte locale { #le-retour-en-arriere-dun-coffre-local }
@@ -125,11 +125,11 @@ usa alcun contatore hardware. In modalità Server, la sincronizzazione lo rivela
 
 ### I metadati visti dal server { #les-metadonnees-vues-par-le-serveur }
 
-Identificativi degli scomparti e dei membri, dimensioni (con padding), orari di connessione,
+Identificativi degli armadietti e dei membri, dimensioni (con padding), orari di connessione,
 grafo delle operazioni, conferme di compattazione, data dell'ultima autenticazione con
 precisione al giorno. Veda [Server cieco](serveur-aveugle.md).
 
-### I proprietari di scomparto { #les-proprietaires-de-casier }
+### I proprietari di armadietto { #les-proprietaires-de-casier }
 
 Un proprietario anziano malintenzionato che agisce per primo ha la meglio. Con due proprietari e
 il quorum predefinito di 2, il più recente non può rimuovere il più anziano.
@@ -182,7 +182,7 @@ Queste protezioni reggono se:
   è aperta;
 - la directory degli eseguibili è scrivibile solo dall'amministratore;
 - sceglie una password principale robusta;
-- i depositari del kit o del sigillo custodiscono le proprie parti separatamente e offline;
+- i depositari del kit o del sigillo custodiscono i propri frammenti separatamente e offline;
 - le impronte vengono confrontate fuori banda prima della prima condivisione sensibile.
 
 Veda anche [Quarantena, congelamento, registro sospetto](../equipe/alertes.md) e

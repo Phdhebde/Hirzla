@@ -68,7 +68,7 @@ telefono. Viene eliminata quando:
 
 Prima di una di queste operazioni, conservi un modo per ritrovare i Suoi segreti: un altro
 dispositivo collegato allo stesso account (modalità Server), un'[esportazione di
-scomparto](../utiliser/exporter-un-casier.md) o il [kit di recupero](../utiliser/recouvrement.md).
+armadietto](../utiliser/exporter-un-casier.md) o il [kit di recupero](../utiliser/recouvrement.md).
 
 ## Nel frattempo { #en-attendant }
 

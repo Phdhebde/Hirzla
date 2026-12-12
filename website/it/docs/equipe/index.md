@@ -5,10 +5,10 @@ description: "Collegare la cassaforte per password Hirzla al server self-hosted 
 
 # Unirsi a un server
 
-In modalità Server, la Sua cassaforte sincronizza gli **scomparti condivisi** con il server
+In modalità Server, la Sua cassaforte sincronizza gli **armadietti condivisi** con il server
 `hirzlad` della Sua organizzazione. Il server è cieco: trasporta operazioni sigillate sulla Sua
 postazione e non riceve mai un segreto in chiaro né una chiave in grado di dissigillarne uno. Il
-Suo **scomparto personale** non lascia mai la postazione, e la cassaforte resta utilizzabile
+Suo **armadietto personale** non lascia mai la postazione, e la cassaforte resta utilizzabile
 offline.
 
 Le servono una cassaforte già creata e sbloccata ([Primi passi](../utiliser/index.md)) e un
@@ -150,12 +150,12 @@ alle 10:05*) e un pulsante **Synchroniser**.
   questa postazione.
 - Il nucleo si connette solo durante una sincronizzazione o un'azione di condivisione, e solo
   verso il server collegato.
-- Offline, i Suoi scomparti restano leggibili e modificabili; le modifiche partono alla
+- Offline, i Suoi armadietti restano leggibili e modificabili; le modifiche partono alla
   sincronizzazione successiva. Due modifiche concorrenti vengono unite senza intervento; il valore
   scartato resta nella cronologia del segreto.
 - Iscriva poi il Suo **Nom affiché** (*Nome visualizzato*) (Serveur › Votre identité): gli altri
   membri La trovano solo a partire da questo nome. Vedere
-  [Scomparti condivisi e ruoli](casiers-partages.md).
+  [Armadietti condivisi e ruoli](casiers-partages.md).
 
 ## Da riga di comando { #en-ligne-de-commande }
 
@@ -175,7 +175,7 @@ Per creare subito una nuova cassaforte collegata al server, accanto a una cassaf
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
 
 Sul ramo di sviluppo, `hirzlad` produce un link di invito **versione 2** non appena
-l'organizzazione ha registrato uno scomparto del criterio (vedere
+l'organizzazione ha registrato un armadietto del criterio (vedere
 [Tipi di account e criterio dell'organizzazione](organisation.md)). Hirzla 2.2.0 rifiuta questo
 link come non valido; l'amministratore può produrre un link della versione precedente con
 `hirzlad invitation --v1`.

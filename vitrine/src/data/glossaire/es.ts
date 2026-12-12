@@ -41,9 +41,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   },
   {
     id: 'bail',
-    term: 'Concesión temporal',
+    term: 'Acceso temporal',
     aka: ['lease', 'bail'],
-    definition: 'Acceso temporal a un secreto, limitado en el tiempo.',
+    definition: 'Acceso a un secreto concedido por un tiempo limitado.',
     see: ['scelle', 'casier'],
   },
   {
@@ -178,8 +178,8 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'kit-de-recouvrement',
     term: 'Kit de recuperación',
     aka: ['recovery kit'],
-    definition: 'Conjunto de partes de emergencia, de las que basta un número elegido para volver a abrir una bóveda, por ejemplo tres de cinco.',
-    hirzla: 'El kit se basa en el esquema de compartición de secretos de Shamir; cada parte está firmada de forma híbrida. Es el único medio de volver a abrir una bóveda si se pierde la contraseña maestra.',
+    definition: 'Conjunto de fragmentos de emergencia, de los que basta un número elegido para volver a abrir una bóveda, por ejemplo tres de cinco.',
+    hirzla: 'El kit se basa en el esquema de compartición de secretos de Shamir; cada fragmento está firmado de forma híbrida. Es el único medio de volver a abrir una bóveda si se pierde la contraseña maestra.',
     see: ['shamir', 'mot-de-passe-maitre'],
   },
   {
@@ -304,8 +304,8 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'shamir',
     term: 'Compartición de secretos de Shamir',
     aka: ['Shamir’s Secret Sharing', 'SSS'],
-    definition: 'Método, publicado por Adi Shamir en 1979, que divide un secreto en n partes de modo que t partes cualesquiera bastan para reconstruirlo, y que menos de t partes no revelan nada.',
-    hirzla: 'El kit de recuperación y el sello del servidor usan Shamir sobre GF(2^8), con partes autenticadas.',
+    definition: 'Método, publicado por Adi Shamir en 1979, que divide un secreto en n fragmentos de modo que t fragmentos cualesquiera bastan para reconstruirlo, y que menos de t fragmentos no revelan nada.',
+    hirzla: 'El kit de recuperación y el sello del servidor usan Shamir sobre GF(2^8), con fragmentos autenticados.',
     see: ['kit-de-recouvrement', 'quorum'],
   },
   {

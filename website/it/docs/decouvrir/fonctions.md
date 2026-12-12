@@ -34,17 +34,17 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Codici TOTP (autenticazione a due fattori) | Disponibile (v1.1) | Tipo «Code TOTP» (*Codice TOTP*) o TOTP associato a una password |
 | Indirizzi web ed etichette modificabili dopo la creazione | Disponibile (v1.2) | |
 | Scheda «Clé d'accès» (*Passkey*) | Disponibile (v1.2) | Creata solo dall'estensione |
-| File allegati: visualizzazione, aggiunta, download | Non ancora disponibile | Importati da KeePass o da un'esportazione di scomparto, poi soltanto conteggiati; nessuna interfaccia né comando |
+| File allegati: visualizzazione, aggiunta, download | Non ancora disponibile | Importati da KeePass o da un'esportazione di armadietto, poi soltanto conteggiati; nessuna interfaccia né comando |
 | Preferiti, cestino, cronologia delle versioni e ripristino | Disponibile (v1.0) | |
 | Ricerca, palette ++ctrl+k++ | Disponibile (v1.0) | Palette raggruppata nella v2.1 |
 | Scorciatoie ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponibile (v1.0) | ++cmd++ su macOS |
-| Cartelle negli scomparti | Disponibile (v1.1) | Corretto nella v1.1.2 («Erreur inattendue» (*Errore imprevisto*) al clic) |
-| Scomparto personale | Disponibile (v1.0) | L'applicazione non crea né rinomina scomparti non condivisi |
+| Cartelle negli armadietti | Disponibile (v1.1) | Corretto nella v1.1.2 («Erreur inattendue» (*Errore imprevisto*) al clic) |
+| Armadietto personale | Disponibile (v1.0) | L'applicazione non crea né rinomina armadietti non condivisi |
 | Generatore: cinque modalità (caratteri, passphrase, pronunciabile, codice PIN, modello) e cinque profili | Disponibile (v1.0) | Generatore rapido sotto il campo della password nella v2.1 |
-| Importazione CSV (KeePass, KeePassXC, Bitwarden, Firefox, Chrome, fogli di calcolo) | Disponibile (v1.0) | Sempre nello scomparto personale |
+| Importazione CSV (KeePass, KeePassXC, Bitwarden, Firefox, Chrome, fogli di calcolo) | Disponibile (v1.0) | Sempre nell'armadietto personale |
 | Importazione KeePass KDBX 4 | Disponibile (v1.0) | KDBX 3.1 e file chiave dalla v1.1 |
-| Esportazione cifrata di uno scomparto (`.hirzla-export`) e importazione | Disponibile (v1.1) | Solo scomparti della cassaforte |
-| Kit di recupero (quote *t* su *n*) | Disponibile (v1.0) | |
+| Esportazione cifrata di un armadietto (`.hirzla-export`) e importazione | Disponibile (v1.1) | Solo armadietti della cassaforte |
+| Kit di recupero (frammenti *t* su *n*) | Disponibile (v1.0) | |
 | Modifica della password principale | Disponibile (v1.0) | |
 | Impostazioni in tre schede (Général, Sécurité, Données) | Disponibile (v2.1) | |
 | Più casseforti su un dispositivo: schede, palette comune | Disponibile (v2.1, note 2.0) | Fino a 16 casseforti, un nucleo per cassaforte |
@@ -64,9 +64,9 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Chip TPM | Non ancora disponibile | Specificato (ADR 0014, 0052), prototipo escluso dai file pubblicati |
 | Area di notifica | Disponibile (v1.0) | Stato di ciascuna cassaforte e «Tout verrouiller» (*Blocca tutto*) nella v2.1 |
 | Finestra di sblocco in formato ridotto | Non ancora disponibile | Specificata (ADR 0071 § 3) |
-| Compilazione automatica in un'applicazione | Disponibile (v1.0) | Solo Windows e Linux X11 |
-| Compilazione automatica su macOS | Non ancora disponibile | Specificata (ADR 0072) |
-| Compilazione automatica di un codice TOTP | Non ancora disponibile | Specificata (ADR 0072 § 3) |
+| Digitazione automatica in un'applicazione | Disponibile (v1.0) | Solo Windows e Linux X11 |
+| Digitazione automatica su macOS | Non ancora disponibile | Specificata (ADR 0072) |
+| Digitazione automatica di un codice TOTP | Non ancora disponibile | Specificata (ADR 0072 § 3) |
 | Nucleo isolato e rafforzato (tracciamento e dump di memoria vietati) | Disponibile (v1.0) | Memoria bloccata solo su Linux, se il limite `memlock` lo consente |
 
 ## Browser { #navigateur }
@@ -78,8 +78,8 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Generatore dell'estensione | Disponibile (v1.0) | Solo lunghezza e simboli |
 | Passkey | Disponibile (v1.2) | Disattivate per impostazione predefinita; ES256 o Ed25519 |
 | Credenziali e passkey di ogni cassaforte sbloccata | Disponibile (v2.1, note 2.0) | |
-| Credenziali degli scomparti condivisi proposte per la compilazione | Disponibile (v2.2) | |
-| Scelta dello scomparto e della cartella al salvataggio (credenziali e passkey) | Prossima versione | |
+| Credenziali degli armadietti condivisi proposte per la compilazione | Disponibile (v2.2) | |
+| Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Prossima versione | |
 | «Enregistrer et remplir» (*Salva e compila*) una password generata | Prossima versione | |
 | Attivazione affidabile delle passkey quando il browser chiude la finestra | Prossima versione | |
 | Estensione negli store, pacchetto Firefox firmato, host nativo installato dal programma di installazione | Non ancora disponibile | Nessuno di questi elementi esiste oggi |
@@ -90,22 +90,22 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | --- | --- | --- |
 | Collegarsi a un server tramite link di invito o tramite indirizzo e impronta | Disponibile (v1.0) | |
 | Sincronizzazione manuale e automatica, prima di tutto offline | Disponibile (v1.0) | Ogni 5 min per impostazione predefinita |
-| Scomparti condivisi, sei ruoli, membri, quorum di proprietari | Disponibile (v1.0) | |
+| Armadietti condivisi, sei ruoli, membri, quorum di proprietari | Disponibile (v1.0) | |
 | Approvazioni tra proprietari, trasportate dal server o per copia | Disponibile (v1.0) | |
 | Quarantena, congelamento delle scritture, registro di trasparenza delle chiavi | Disponibile (v1.0) | |
 | Nome visualizzato dei membri, confronto dell'impronta | Disponibile (v1.0) | |
 | Revocare il proprio dispositivo da un avviso | Disponibile (v1.0) | |
-| Aggiungere un dispositivo al proprio account (registrazione) | Disponibile (v2.1, note 2.0) | Su una postazione, il dispositivo che si collega passa da `hirzla coffres enroler` |
+| Aggiungere un dispositivo al proprio account (registrazione del dispositivo) | Disponibile (v2.1, note 2.0) | Su una postazione, il dispositivo che si collega passa da `hirzla coffres enroler` |
 | «Vos appareils» (*I Suoi dispositivi*), revoca, elenco dei segreti da cambiare | Disponibile (v2.1) | |
-| Cancellazione degli scomparti condivisi di un dispositivo revocato | Disponibile (v2.1) | Misura cooperativa: un dispositivo rimasto offline non la applica |
+| Cancellazione degli armadietti condivisi di un dispositivo revocato | Disponibile (v2.1) | Misura cooperativa: un dispositivo rimasto offline non la applica |
 | Tipi di account e criterio dell'organizzazione | Prossima versione | Solo da riga di comando (`hirzla organisation`) |
 | Schermate «Organisation» (*Organizzazione*) nell'applicazione | Non ancora disponibile | Specificate (`docs/api-locale.md` § 27.5, in francese) |
 | Gruppi e diritti per segreto | Non ancora disponibile | Specificati (ADR 0020), senza interfaccia né comando |
-| Registro dello scomparto visibile all'Auditor | Non ancora disponibile | Nessuna schermata |
+| Registro dell'armadietto visibile al Revisore | Non ancora disponibile | Nessuna schermata |
 | Approvazione di un dispositivo prima della dissigillatura | Non ancora disponibile | ADR 0084 allo stato «proposto» |
-| Cancellare uno scomparto presso un membro rimosso | Non ancora disponibile | Punto aperto dell'ADR 0089 |
+| Cancellare un armadietto presso un membro rimosso | Non ancora disponibile | Punto aperto dell'ADR 0089 |
 | Lasciare il server quando si elimina la cassaforte | Non ancora disponibile | ADR 0091, parte B |
-| Esportazione cifrata di uno scomparto condiviso | Non ancora disponibile | Rifiutata dal nucleo |
+| Esportazione cifrata di un armadietto condiviso | Non ancora disponibile | Rifiutata dal nucleo |
 
 ## Server `hirzlad` { #serveur-hirzlad }
 
@@ -117,7 +117,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Registro di audit concatenato e firmato, esportazione su file, `hirzla-audit-verify` | Disponibile (v1.0) | |
 | Limiti di connessione, conservazione configurabile delle operazioni tardive | Disponibile (v1.0) | |
 | Quote di risorse, blocco `hirzlad.lock` | Disponibile (v2.2) | |
-| Link di invito versione 2, scomparto del criterio | Prossima versione | Una postazione 2.2.0 rifiuta un link v2 |
+| Link di invito versione 2, armadietto del criterio | Prossima versione | Una postazione 2.2.0 rifiuta un link v2 |
 | Trasporto syslog TLS verso un SIEM | Non ancora disponibile | Specificato (ADR 0022); esiste solo il formato |
 | Replica su tre nodi | Non ancora disponibile | Specificata (ADR 0029); un solo nodo |
 | Sigillo tramite HSM o TPM | Non ancora disponibile | Solo interfaccia (ADR 0028) |
@@ -161,14 +161,14 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 - **Estensione**: nessuna compilazione in un frame, in uno shadow DOM o in una pagina `http`;
   nessun aggiornamento di una password esistente; nessun inserimento di codice TOTP. Firefox
   non è coperto dai test automatizzati.
-- **Rimozione di un membro**: i suoi dispositivi conservano la propria copia degli scomparti
+- **Rimozione di un membro**: i suoi dispositivi conservano la propria copia degli armadietti
   da cui è stato rimosso. Cambi le password che ha potuto leggere.
 - **Cancellazione alla revoca**: cooperativa; un dispositivo che resta offline, o un client
   modificato, non la applica.
 - **Eliminazione di una cassaforte**: non garantisce la cancellazione fisica su un SSD; una
   cassaforte collegata a un server resta registrata sul server.
 - **Server**: i frammenti di un file allegato rimosso non vengono ancora cancellati (quota di
-  4 GiB per scomparto); `hirzlad` si arresta immediatamente su `SIGTERM`, senza evento di
+  4 GiB per armadietto); `hirzlad` si arresta immediatamente su `SIGTERM`, senza evento di
   arresto nel registro; nessun comando elimina un account.
 - **Numero unico di API locale per rilascio** (ADR 0088): non ancora applicato.
 - **Windows Hello e Touch ID** si basano su una crittografia classica: per questo sono
