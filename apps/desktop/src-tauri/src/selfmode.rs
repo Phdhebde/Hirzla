@@ -27,6 +27,7 @@ use crate::commands::{
     MIN_MASTER_CHARS,
 };
 use crate::error::DesktopError;
+use crate::i18n;
 
 // -----------------------------------------------------------------------------------------
 // Types exchanged with the web view
@@ -61,14 +62,10 @@ impl SettingsDto {
     fn checked(self) -> Result<SettingsArgs, DesktopError> {
         if self.auto_lock_s != 0 && !(MIN_AUTO_LOCK_S..=MAX_AUTO_LOCK_S).contains(&self.auto_lock_s)
         {
-            return Err(DesktopError::Invalid(
-                "Le verrouillage automatique doit être compris entre 30 s et 24 h.",
-            ));
+            return Err(DesktopError::Invalid("invalid.auto_lock_range"));
         }
         if !(MIN_CLIPBOARD_CLEAR_S..=MAX_CLIPBOARD_CLEAR_S).contains(&self.clipboard_clear_s) {
-            return Err(DesktopError::Invalid(
-                "L'effacement du presse-papiers doit être compris entre 5 et 600 s.",
-            ));
+            return Err(DesktopError::Invalid("invalid.clipboard_clear_range"));
         }
         Ok(SettingsArgs {
             auto_lock_s: self.auto_lock_s,
@@ -141,7 +138,7 @@ impl From<VersionInfo> for VersionDto {
 }
 
 fn op_id(s: &str) -> Result<OpId, DesktopError> {
-    let bad = DesktopError::Invalid("Identifiant de version non valide.");
+    let bad = DesktopError::Invalid("invalid.version_id");
     let b = s.as_bytes();
     let mut out = [0u8; 48];
     if b.len() != 2 * out.len() {
@@ -233,9 +230,7 @@ fn check_new_master(
 ) -> Result<(), DesktopError> {
     check_master(password)?;
     if password.chars().count() < MIN_MASTER_CHARS {
-        return Err(DesktopError::Invalid(
-            "Le mot de passe maître doit compter au moins 12 caractères.",
-        ));
+        return Err(DesktopError::Invalid("invalid.master_password_short"));
     }
     if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
         return Err(DesktopError::Mismatch);
@@ -252,29 +247,24 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<(), DesktopError> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    let mut f = opts.open(path).map_err(|_| {
-        DesktopError::Invalid(
-            "Une part n'a pas pu être écrite dans ce dossier (un fichier du même nom existe \
-             peut-être déjà).",
-        )
-    })?;
+    let mut f = opts
+        .open(path)
+        .map_err(|_| DesktopError::Invalid("invalid.share_exists"))?;
     f.write_all(bytes)
         .and_then(|()| f.sync_all())
-        .map_err(|_| DesktopError::Invalid("Une part n'a pas pu être écrite dans ce dossier."))
+        .map_err(|_| DesktopError::Invalid("invalid.share_not_written"))
 }
 
 /// Reads a share file (at most [`MAX_SHARE_FILE`] bytes) into an erasing buffer.
 fn read_share(path: &Path) -> Result<Zeroizing<Vec<u8>>, DesktopError> {
-    let unreadable = DesktopError::Invalid("Une part de recouvrement n'a pas pu être lue.");
+    let unreadable = DesktopError::Invalid("invalid.share_unreadable");
     let f = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
     let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_SHARE_FILE + 1));
     f.take(MAX_SHARE_FILE as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|_| unreadable)?;
     if bytes.len() > MAX_SHARE_FILE {
-        return Err(DesktopError::Invalid(
-            "Un des fichiers choisis n'est pas une part de recouvrement.",
-        ));
+        return Err(DesktopError::Invalid("invalid.not_a_share"));
     }
     Ok(bytes)
 }
@@ -360,7 +350,9 @@ impl AppState {
             field: field.field(),
         })? {
             SelfReply::Value(ApiValue::Text(t)) => Ok(t),
-            SelfReply::Value(ApiValue::Bool(_)) => Err(DesktopError::Invalid("Champ non textuel.")),
+            SelfReply::Value(ApiValue::Bool(_)) => {
+                Err(DesktopError::Invalid("invalid.not_text_field"))
+            }
             _ => Err(DesktopError::Protocol),
         }
     }
@@ -432,7 +424,7 @@ impl AppState {
     ) -> Result<CreatedKitDto, DesktopError> {
         check_kit(threshold, count)?;
         if !folder.is_dir() {
-            return Err(DesktopError::Invalid("Choisissez un dossier."));
+            return Err(DesktopError::Invalid("invalid.choose_folder"));
         }
         let SelfReply::RecoveryKit { kit_id, shares } =
             self.call_self(&SelfRequest::RecoveryCreate { threshold, count })?
@@ -466,9 +458,7 @@ impl AppState {
         confirmation: Zeroizing<String>,
     ) -> Result<(), DesktopError> {
         if files.is_empty() || files.len() > usize::from(RECOVERY_MAX_COUNT) {
-            return Err(DesktopError::Invalid(
-                "Choisissez de 1 à 16 parts de recouvrement.",
-            ));
+            return Err(DesktopError::Invalid("invalid.share_count"));
         }
         check_new_master(&new_password, confirmation)?;
         let shares = files
@@ -503,21 +493,17 @@ impl AppState {
         key_file: Option<&Path>,
     ) -> Result<KdbxReportDto, DesktopError> {
         if password.len() > MAX_PASSWORD {
-            return Err(DesktopError::Invalid("Mot de passe trop long."));
+            return Err(DesktopError::Invalid("invalid.password_too_long"));
         }
         if password.is_empty() && key_file.is_none() {
-            return Err(DesktopError::Invalid(
-                "Saisissez le mot de passe de la base, ou choisissez son fichier clé.",
-            ));
+            return Err(DesktopError::Invalid("invalid.kdbx_credentials"));
         }
         let absolute = |p: &Path| {
             std::path::absolute(p)
                 .ok()
                 .and_then(|p| p.to_str().map(str::to_owned))
                 .filter(|p| p.len() <= MAX_PATH)
-                .ok_or(DesktopError::Import(
-                    "Le chemin de ce fichier ne peut pas être transmis au noyau.",
-                ))
+                .ok_or(DesktopError::Import("invalid.path_for_core"))
         };
         let path = absolute(path)?;
         let key_file = key_file.map(absolute).transpose()?;
@@ -552,9 +538,7 @@ impl AppState {
 
 fn check_kit(threshold: u8, count: u8) -> Result<(), DesktopError> {
     if threshold < RECOVERY_MIN_THRESHOLD || threshold > count || count > RECOVERY_MAX_COUNT {
-        return Err(DesktopError::Invalid(
-            "Un kit compte de 2 à 16 parts, et il en faut au moins 2 pour rouvrir le coffre.",
-        ));
+        return Err(DesktopError::Invalid("invalid.kit_shape"));
     }
     Ok(())
 }
@@ -651,7 +635,7 @@ pub fn create_recovery_kit(
     check_kit(threshold, count)?;
     let folder = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Dossier où écrire les parts du kit de recouvrement")
+            .set_title(i18n::t("dialog.recovery_folder"))
             .set_parent(parent)
             .pick_folder()
     })?;
@@ -667,15 +651,13 @@ pub fn choose_recovery_shares(
 ) -> Result<Vec<String>, DesktopError> {
     let files = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Parts du kit de recouvrement")
-            .add_filter("Part de recouvrement Hirzla", &["hirzla-part"])
+            .set_title(i18n::t("dialog.recovery_shares"))
+            .add_filter(i18n::t("dialog.share_filter"), &["hirzla-part"])
             .set_parent(parent)
             .pick_files()
     })?;
     if files.is_empty() || files.len() > usize::from(RECOVERY_MAX_COUNT) {
-        return Err(DesktopError::Invalid(
-            "Choisissez de 1 à 16 parts de recouvrement.",
-        ));
+        return Err(DesktopError::Invalid("invalid.share_count"));
     }
     let names = files.iter().map(|f| file_name(f)).collect();
     *guard(&state.pending_shares) = files;
@@ -711,8 +693,8 @@ pub fn choose_kdbx_file(
 ) -> Result<String, DesktopError> {
     let path = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Importer depuis KeePass (KDBX)")
-            .add_filter("Base KeePass", &["kdbx"])
+            .set_title(i18n::t("dialog.import_kdbx"))
+            .add_filter(i18n::t("dialog.kdbx_filter"), &["kdbx"])
             .set_parent(parent)
             .pick_file()
     })?;
@@ -732,9 +714,9 @@ pub fn choose_kdbx_key_file(
 ) -> Result<String, DesktopError> {
     let path = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Fichier clé de la base KeePass")
-            .add_filter("Fichier clé KeePass", &["keyx", "key"])
-            .add_filter("Tous les fichiers", &["*"])
+            .set_title(i18n::t("dialog.kdbx_key_file"))
+            .add_filter(i18n::t("dialog.kdbx_key_filter"), &["keyx", "key"])
+            .add_filter(i18n::t("dialog.all_files"), &["*"])
             .set_parent(parent)
             .pick_file()
     })?;
@@ -757,7 +739,7 @@ pub fn import_kdbx(
 ) -> Result<KdbxReportDto, DesktopError> {
     let path = guard(&state.pending_kdbx)
         .clone()
-        .ok_or(DesktopError::Invalid("Choisissez d'abord la base KeePass."))?;
+        .ok_or(DesktopError::Invalid("invalid.choose_kdbx"))?;
     let key_file = guard(&state.pending_kdbx_key).clone();
     let report = state.import_kdbx_file(&path, password, key_file.as_deref())?;
     *guard(&state.pending_kdbx) = None;

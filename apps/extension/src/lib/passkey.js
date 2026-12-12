@@ -1,11 +1,12 @@
 // Passkeys (ADR 0079): the pure decisions of the extension, shared by the page script's
-// relay, the background script and the consent window. Nothing here touches the browser API,
-// so that it can be unit tested (node --test).
+// relay, the background script and the consent window. Nothing here touches the browser API
+// but its texts (lib/i18n.js), so that it can be unit tested (node --test).
 //
 // The page only hands over what `navigator.credentials` received; the background script
 // takes the origin from the browser (the message's sender), never from the page, and the core
 // checks the relying party against it.
 
+import { t } from './i18n.js';
 import { originOfUrl } from './origin.js';
 
 /** Ids of the two content scripts registered while the passkey mode is on. */
@@ -220,27 +221,27 @@ export function domErrorFor(error) {
   }
 }
 
-/** French text of the consent window for an error of the host or the core. */
+/** Text of the consent window, in the language of the browser, for an error of the host or the core. */
 export function passkeyMessage(error) {
   switch (error) {
     case 'locked':
-      return 'Le coffre est verrouillé. Ouvrez-le dans Hirzla, puis cliquez sur Réessayer.';
+      return t('passkey_error_locked');
     case 'no_vault':
-      return 'Aucun coffre sur ce poste. Créez-le dans l’application Hirzla.';
+      return t('passkey_error_no_vault');
     case 'verification_required':
-      return 'Ce site demande une vérification récente. Verrouillez puis rouvrez le coffre dans Hirzla (mot de passe, Touch ID ou Windows Hello), puis cliquez sur Réessayer.';
+      return t('passkey_error_verification_required');
     case 'credential_excluded':
-      return 'Une clé d’accès Hirzla existe déjà pour ce compte sur ce site.';
+      return t('passkey_error_credential_excluded');
     case 'algorithm_unsupported':
-      return 'Ce site demande un algorithme que Hirzla ne prend pas en charge.';
+      return t('passkey_error_algorithm_unsupported');
     case 'invalid_input':
     case 'invalid_origin':
-      return 'Ce site ne peut pas utiliser cet identifiant de domaine : demande refusée.';
+      return t('passkey_error_invalid_rp');
     case 'host_unavailable':
     case 'core_not_running':
-      return 'Hirzla ne répond pas. Ouvrez l’application Hirzla, puis cliquez sur Réessayer.';
+      return t('passkey_error_unavailable');
     default:
-      return 'La demande n’a pas abouti.';
+      return t('passkey_error_generic');
   }
 }
 

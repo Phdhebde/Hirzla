@@ -184,7 +184,15 @@ const S = Object.assign(
     app_hardening: { memory_locked: "not_attempted", dumps_disabled: "applied", tracing_blocked: "applied" },
     app_version: "0.0.0",
   });
-  let local = { keep_in_tray: true, tray_available: true };
+  // The language choice survives a reload, as it does in the core's preferences file.
+  const LANGUAGE_KEY = "hirzla.mock.language";
+  const storedLanguage = sessionStorage.getItem(LANGUAGE_KEY);
+  /** @type {{ keep_in_tray: boolean, tray_available: boolean, language: string | null }} */
+  let local = {
+    keep_in_tray: true,
+    tray_available: true,
+    language: storedLanguage === null ? (cfg.language ?? null) : storedLanguage || null,
+  };
   /** @type {string[]} */
   let trusted = ["C:\\Program Files\\KeePassXC\\KeePassXC.exe"];
   let settings = { auto_lock_s: 300, clipboard_clear_s: 30, lock_on_sleep: true, lock_on_session_lock: true };
@@ -514,6 +522,10 @@ const S = Object.assign(
     set_preferences: (a) => {
       local = { ...local, keep_in_tray: a.keep_in_tray };
       return { ...local };
+    },
+    set_language: (a) => {
+      local = { ...local, language: a.language };
+      sessionStorage.setItem(LANGUAGE_KEY, a.language ?? "");
     },
     get_settings: () => ({ ...settings }),
     set_settings: (a) => {

@@ -12,6 +12,7 @@ import { api } from "./api.js";
 import { announce, byId, h, showError } from "./dom.js";
 import { savePrefs } from "./prefs.js";
 import { confirmDialog } from "./vault.js";
+import { formatDate, locale, lower, t, tp } from "./i18n.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
 /** @typedef {import("./api.js").ServerStatus} ServerStatus */
@@ -26,108 +27,105 @@ import { confirmDialog } from "./vault.js";
 /** @typedef {import("./api.js").FoundMember} FoundMember */
 /** @typedef {import("./prefs.js").Prefs} Prefs */
 
+/** The roles, in the order of `roles.md`. */
+const ROLES = /** @type {RoleName[]} */ (["owner", "manager", "editor", "reader", "blind_user", "auditor"]);
+
+/**
+ * A table of texts by role, read from the catalog each time it is read, so that it follows the
+ * current language.
+ * @param {(role: RoleName) => string} text
+ * @returns {Readonly<Record<RoleName, string>>}
+ */
+function byRole(text) {
+  const table = {};
+  for (const r of ROLES) Object.defineProperty(table, r, { get: () => text(r), enumerable: true });
+  return /** @type {Readonly<Record<RoleName, string>>} */ (Object.freeze(table));
+}
+
 /** Role names, in the order of `roles.md`. */
-export const ROLE_NAMES = /** @type {Record<RoleName, string>} */ ({
-  owner: "Propriétaire",
-  manager: "Gestionnaire",
-  editor: "Éditeur",
-  reader: "Lecteur",
-  blind_user: "Utilisateur sans divulgation",
-  auditor: "Auditeur",
-});
+// i18n-keys: server.role.
+export const ROLE_NAMES = byRole((r) => t(`server.role.${r}`));
 
 /** What each role may do in a locker, in one line (docs/roles.md), shown under the choice. */
-export const ROLE_HINTS = /** @type {Record<RoleName, string>} */ ({
-  owner: "Lit, écrit, partage, change ou retire les rôles et règle le quorum.",
-  manager: "Lit, écrit et partage aux éditeurs, lecteurs et auditeurs ; ne change ni ne retire aucun rôle.",
-  editor: "Lit et écrit les secrets du casier.",
-  reader: "Lit les secrets du casier, sans les modifier.",
-  blind_user: "Utilise les secrets par le bastion Hornn, sans jamais en voir la valeur.",
-  auditor: "Voit le journal du casier, sans aucune valeur.",
-});
+// i18n-keys: server.roleHint.
+export const ROLE_HINTS = byRole((r) => t(`server.roleHint.${r}`));
+
+/**
+ * A role name inside a sentence: lower case, except in German, where nouns keep their capital.
+ * @param {RoleName} role
+ */
+function roleInline(role) {
+  return locale() === "de" ? ROLE_NAMES[role] : lower(ROLE_NAMES[role]);
+}
 
 /** Roles that may write secrets in a shared locker. */
 export const WRITING_ROLES = /** @type {RoleName[]} */ (["owner", "manager", "editor"]);
 
-const ACCESS_LOST = "Accès perdu : le serveur ne vous sert plus ce casier. Demandez l'accès à son propriétaire.";
-
-/** Why a control is disabled, by action (`docs/api-locale.md` § 15.2, refusal codes). */
-const REFUSALS = /** @type {Record<"grant" | "change" | "remove", Record<Refusal, string>>} */ ({
-  grant: {
-    role: "Seuls les propriétaires et les gestionnaires ajoutent des membres.",
-    quorum: "Cette action exige l'accord de plusieurs propriétaires.",
-    last_owner: "Cette action est réservée à un propriétaire.",
-    access_lost: ACCESS_LOST,
-  },
-  change: {
-    role: "Seul un propriétaire change les rôles.",
-    quorum: "Ce propriétaire est plus ancien que vous : changer son rôle exige l'accord d'autres propriétaires.",
-    last_owner: "Le dernier propriétaire ne peut pas être rétrogradé. Nommez d'abord un autre propriétaire.",
-    access_lost: ACCESS_LOST,
-  },
-  remove: {
-    role: "Seul un propriétaire retire un autre membre.",
-    quorum: "Ce propriétaire est plus ancien que vous : le retirer exige l'accord d'autres propriétaires.",
-    last_owner: "Le dernier propriétaire ne peut pas quitter le casier. Nommez d'abord un autre propriétaire.",
-    access_lost: ACCESS_LOST,
-  },
-});
+/**
+ * Why a control is disabled, by action (`docs/api-locale.md` § 15.2, refusal codes).
+ * @param {"grant" | "change" | "remove"} action @param {Refusal} code
+ */
+function refusal(action, code) {
+  if (code === "access_lost") return t("server.refusal.accessLost");
+  // i18n-keys: server.refusal.
+  return t(`server.refusal.${action}.${code}`);
+}
 
 /** Refusals of a device revocation (ADR 0059), by error code. */
-const REVOKE_DEVICE_REFUSALS = /** @type {Record<string, string>} */ ({
-  forbidden: "Ce poste ne détient pas votre clé de membre. Révoquez l'appareil depuis un appareil de certification.",
-  unsupported: "Cet appareil ne figure dans aucun de vos casiers : la révocation ne peut pas encore être publiée. Prévenez votre administrateur de sécurité.",
-  not_found: "Appareil introuvable sur ce poste. Synchronisez, puis réessayez.",
-});
+const REVOKE_DEVICE_REFUSALS = ["forbidden", "unsupported", "not_found"];
 
-const SUSPECT_REASONS = /** @type {Record<string, string>} */ ({
-  root: "la racine recalculée diffère de celle que le serveur a signée",
-  shorter: "le serveur présente un registre plus court qu'un registre déjà vérifié (restauration d'une ancienne sauvegarde, ou histoire réécrite)",
-  rule: "une entrée enfreint les règles du registre",
-  peer: "la tête du registre vue par un autre poste ne correspond pas à celle de ce poste",
-  proof: "une preuve d'inscription contredit le registre de ce poste",
-});
+/** Reasons why the key log is suspect, by code of the core. */
+const SUSPECT_REASONS = ["root", "shorter", "rule", "peer", "proof"];
+
+/**
+ * A name between the quotation marks of the language.
+ * @param {string} name
+ */
+function quoted(name) {
+  return t("server.quoted", { name });
+}
 
 /** @param {import("./api.js").KeyLogAlert} a */
 function alertText(a) {
-  const device = a.device ? ` (poste ${a.device.slice(0, 8)}…)` : "";
-  const locker = a.locker ? ` (casier ${a.locker.slice(0, 8)})` : "";
+  const device = a.device ? a.device.slice(0, 8) : null;
+  const locker = a.locker ? a.locker.slice(0, 8) : null;
+  const index = a.index ?? "?";
   if (a.kind === "foreign_member_key") {
-    return ["Clé de membre usurpée", `Une clé qui n'est pas la vôtre est inscrite à votre nom (entrée ${a.index}).`];
+    return [t("server.alert.foreignKey.title"), t("server.alert.foreignKey.text", { index })];
   }
   if (a.kind === "unknown_device") {
     return [
-      "Appareil inconnu inscrit à votre nom",
-      `Un appareil que vous n'avez pas enrôlé est inscrit à votre nom${device}, entrée ${a.index}. Si vous ne le reconnaissez pas, révoquez-le et prévenez votre administrateur de sécurité.`,
+      t("server.alert.unknownDevice.title"),
+      device ? t("server.alert.unknownDevice.textDevice", { device, index }) : t("server.alert.unknownDevice.text", { index }),
     ];
   }
   if (a.kind === "unknown_revocation") {
-    return ["Révocation inconnue", `Une révocation que vous n'avez pas faite est inscrite à votre nom${device}, entrée ${a.index}.`];
+    return [
+      t("server.alert.unknownRevocation.title"),
+      device ? t("server.alert.unknownRevocation.textDevice", { device, index }) : t("server.alert.unknownRevocation.text", { index }),
+    ];
   }
   if (a.kind === "withheld_removal") {
     return [
-      "Retrait annoncé, non reçu",
-      `Le registre annonce le retrait d'un membre${locker}, mais le serveur ne vous a pas transmis l'opération depuis plus d'une heure. Les écritures y sont gelées ; la lecture reste possible.`,
+      t("server.alert.withheldRemoval.title"),
+      locker ? t("server.alert.withheldRemoval.textLocker", { locker }) : t("server.alert.withheldRemoval.text"),
     ];
   }
   if (a.kind === "uninscribed_removal") {
     return [
-      "Retrait non inscrit au registre",
-      `Un retrait que vous avez publié${locker} n'est pas inscrit au registre des clés depuis plus d'une heure.`,
+      t("server.alert.uninscribedRemoval.title"),
+      locker ? t("server.alert.uninscribedRemoval.textLocker", { locker }) : t("server.alert.uninscribedRemoval.text"),
     ];
   }
   if (a.kind === "unknown_profile") {
-    return [
-      "Nom affiché inconnu inscrit à votre nom",
-      `Un nom affiché que vous n'avez pas choisi est inscrit à votre nom (entrée ${a.index}). Vérifiez votre nom dans Votre identité et prévenez votre administrateur de sécurité.`,
-    ];
+    return [t("server.alert.unknownProfile.title"), t("server.alert.unknownProfile.text", { index })];
   }
   if (a.kind === "withheld_inscription") {
-    return ["Poste non inscrit au registre", "Le certificat de ce poste n'est pas inscrit au registre des clés depuis plus d'une heure."];
+    return [t("server.alert.withheldInscription.title"), t("server.alert.withheldInscription.text")];
   }
   return [
-    "Opérations retenues",
-    `Des opérations${locker} attendent depuis plus d'une heure une dépendance que le serveur ne transmet pas.`,
+    t("server.alert.withheldOps.title"),
+    locker ? t("server.alert.withheldOps.textLocker", { locker }) : t("server.alert.withheldOps.text"),
   ];
 }
 
@@ -137,7 +135,7 @@ function alertText(a) {
  * @param {string | null | undefined} name @param {string | null | undefined} member
  */
 function memberLabel(name, member) {
-  return name || (member ? `${member.slice(0, 8)}…` : "membre inconnu");
+  return name || (member ? `${member.slice(0, 8)}…` : t("server.member.unknown"));
 }
 
 /**
@@ -145,9 +143,17 @@ function memberLabel(name, member) {
  * @param {RoleName | null} role @param {number | null} quorum
  */
 function actionText(action, who, role, quorum) {
-  if (action === "owner_removal") return `Retirer le propriétaire ${who}`;
-  if (action === "owner_role_change") return `Donner au propriétaire ${who} le rôle ${role ? ROLE_NAMES[role].toLowerCase() : "?"}`;
-  return `Porter le quorum de propriétaires à ${quorum ?? "?"}`;
+  if (action === "owner_removal") return t("server.action.ownerRemoval", { who });
+  if (action === "owner_role_change") return t("server.action.ownerRoleChange", { who, role: role ? roleInline(role) : "?" });
+  return t("server.action.policy", { quorum: quorum ?? "?" });
+}
+
+/**
+ * A fingerprint for a sentence: grouped, or « unknown here » when this device has none.
+ * @param {string | null | undefined} fp
+ */
+function fingerprintOrUnknown(fp) {
+  return fp ? grouped(fp) : t("server.fingerprint.unknownHere");
 }
 
 /**
@@ -156,8 +162,8 @@ function actionText(action, who, role, quorum) {
  */
 function keyState(verified) {
   return verified
-    ? h("span", { class: "etat etat-scelle" }, [h("span", { class: "forme forme-carre", "aria-hidden": "true" }), "Clé vérifiée"])
-    : h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), "Clé à vérifier"]);
+    ? h("span", { class: "etat etat-scelle" }, [h("span", { class: "forme forme-carre", "aria-hidden": "true" }), t("server.key.verified")])
+    : h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), t("server.key.toVerify")]);
 }
 
 /**
@@ -168,10 +174,8 @@ function keyState(verified) {
  */
 async function compareFingerprint(member, label, fingerprint) {
   const dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-empreinte"));
-  byId("empreinte-titre").textContent = `Comparer l'empreinte de ${label}`;
-  byId("empreinte-texte").textContent =
-    `Appelez ${label} ou voyez cette personne, et demandez-lui de lire l'empreinte de sa clé, affichée chez elle dans Serveur, Votre identité. ` +
-    "Comparez-la à celle-ci, caractère par caractère.";
+  byId("empreinte-titre").textContent = t("server.compare.title", { name: label });
+  byId("empreinte-texte").textContent = t("server.compare.text", { name: label });
   byId("empreinte-valeur").textContent = grouped(fingerprint);
   dialog.returnValue = "";
   dialog.showModal();
@@ -180,7 +184,7 @@ async function compareFingerprint(member, label, fingerprint) {
   });
   if (!same) return false;
   await api.memberVerify(member, fingerprint);
-  announce(`Empreinte de ${label} comparée : sa clé est vérifiée sur ce poste.`, 6000);
+  announce(t("server.compare.done", { name: label }), 6000);
   return true;
 }
 
@@ -193,9 +197,9 @@ async function copyText(area) {
   area.select();
   try {
     await navigator.clipboard.writeText(area.value);
-    announce("Copié dans le presse-papiers.");
+    announce(t("server.copied"));
   } catch {
-    announce("Le texte est sélectionné : copiez-le avec Ctrl+C.");
+    announce(t("server.copySelected"));
   }
 }
 
@@ -207,18 +211,15 @@ export function grouped(fp) {
   return (fp ?? "").replace(/(.{5})(?=.)/g, "$1 ");
 }
 
-/** @param {number} ms */
-function when(ms) {
-  const d = new Date(ms);
-  const today = new Date().toDateString() === d.toDateString();
-  return today
-    ? `aujourd'hui à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
-    : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+/** The hour and minute of a moment, for the current language. @param {number} ms */
+function timeOf(ms) {
+  return formatDate(ms, { hour: "2-digit", minute: "2-digit" });
 }
 
-/** @param {number} n @param {string} one @param {string} many */
-function count(n, one, many) {
-  return `${n} ${n > 1 ? many : one}`;
+/** A moment: « today at » and the time, or the date and time. @param {number} ms */
+function when(ms) {
+  const today = new Date().toDateString() === new Date(ms).toDateString();
+  return today ? t("server.todayAt", { time: timeOf(ms) }) : formatDate(ms);
 }
 
 /**
@@ -328,7 +329,7 @@ export class ServerView {
     svg.setAttribute("viewBox", `0 0 ${inv.size + 2 * q} ${inv.size + 2 * q}`);
     svg.setAttribute("shape-rendering", "crispEdges");
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "Code QR du lien d'invitation");
+    svg.setAttribute("aria-label", t("server.enrol.qrLabel"));
     let d = "";
     for (let y = 0; y < inv.size; y++) {
       for (let x = 0; x < inv.size; x++) {
@@ -382,12 +383,12 @@ export class ServerView {
     wait.hidden = false;
     try {
       await api.enrolApprove(device);
-      wait.textContent = "Appareil certifié. Terminez sur l'appareil (mot de passe maître) ; ce poste attend…";
+      wait.textContent = t("server.enrol.certified");
       for (let i = 0; i < 300 && this.enrolDevice === device; i++) {
         const lockers = await api.enrolComplete(device);
         if (lockers !== null) {
           this.enrolReset();
-          announce(`Appareil ajouté à ${count(lockers, "casier partagé", "casiers partagés")}.`, 8000);
+          announce(tp("server.enrol.added", lockers), 8000);
           await this.refresh();
           return;
         }
@@ -395,7 +396,7 @@ export class ServerView {
       }
       if (this.enrolDevice === device) {
         this.enrolReset();
-        showError(byId("appareil-erreur"), "L'appareil ne s'est pas présenté en 10 minutes : recommencez.");
+        showError(byId("appareil-erreur"), t("server.enrol.timeout"));
       }
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
@@ -475,21 +476,19 @@ export class ServerView {
    */
   async revokeDevice(device, lockers = []) {
     const ok = await confirmDialog(
-      "Révoquer cet appareil ?",
-      `L'appareil ${device.slice(0, 8)}… ne pourra plus lire les nouvelles versions de vos casiers. ` +
-        "La révocation est signée par votre clé de membre, publiée dans chaque casier où il figure, dont la clé tourne. " +
-        "Elle est définitive. À sa prochaine connexion, l'appareil effacera ses casiers partagés ; hors ligne ou modifié, " +
-        "il ne le fera pas. Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles.",
-      "Révoquer",
+      t("server.revoke.title"),
+      t("server.revoke.text", { device: device.slice(0, 8) }),
+      t("server.revoke.button"),
     );
     if (!ok) return;
     try {
       const n = await api.revokeDevice(device);
-      announce(`Appareil révoqué dans ${count(n, "casier", "casiers")}. Leur clé a tourné.`, 6000);
+      announce(tp("server.revoke.done", n), 6000);
       await this.showSecretsToChange(device, lockers);
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) announce(REVOKE_DEVICE_REFUSALS[err.code] ?? err.message, 8000);
+      // i18n-keys: server.revokeRefusal.
+      if (!this.hooks.onError(err)) announce(REVOKE_DEVICE_REFUSALS.includes(err.code) ? t(`server.revokeRefusal.${err.code}`) : err.message, 8000);
     }
     await this.refresh();
   }
@@ -512,16 +511,16 @@ export class ServerView {
     byId("appareils-lignes").replaceChildren(
       ...devices.map((d) => {
         const shape = d.revoked ? "forme-triangle" : d.this_device ? "forme-carre" : "forme-rond";
-        const title = d.this_device ? "Ce poste" : `Appareil ${d.device.slice(0, 8)}`;
+        const title = d.this_device ? t("server.devices.thisOne") : t("server.devices.another", { id: d.device.slice(0, 8) });
         const details = [
-          d.logged_ms ? `inscrit ${when(d.logged_ms)}` : "pas encore au registre de ce poste",
-          d.revoked ? "révoqué" : count(d.lockers.length, "casier", "casiers"),
+          d.logged_ms ? t("server.devices.logged", { when: when(d.logged_ms) }) : t("server.devices.notLogged"),
+          d.revoked ? t("server.devices.revoked") : tp("server.devices.lockers", d.lockers.length),
         ];
         /** @type {HTMLButtonElement | null} */
         let revoke = null;
         if (!d.this_device && !d.revoked) {
           revoke = /** @type {HTMLButtonElement} */ (
-            h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: "Révoquer" })
+            h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: t("server.revoke.button") })
           );
           revoke.addEventListener("click", () => void this.revokeDevice(d.device, d.lockers));
         }
@@ -562,9 +561,11 @@ export class ServerView {
     }
     const names = new Map(listing.lockers.map((l) => [l.id, l.name]));
     const items = listing.entries.filter((e) => lockers.includes(e.locker));
-    byId("appareils-a-changer-titre").textContent =
-      `${count(items.length, "secret à changer", "secrets à changer")} : l'appareil ${device.slice(0, 8)} lisait ` +
-      `${count(lockers.length, "casier", "casiers")}.`;
+    byId("appareils-a-changer-titre").textContent = t("server.toChange.title", {
+      secrets: tp("server.toChange.secrets", items.length),
+      device: device.slice(0, 8),
+      lockers: tp("server.devices.lockers", lockers.length),
+    });
     byId("appareils-a-changer-liste").replaceChildren(
       ...items.map((e) =>
         h("li", {}, [
@@ -597,16 +598,14 @@ export class ServerView {
     showError(error, null);
     try {
       await api.profileSet(input.value);
-      announce(input.value.trim() ? "Nom affiché inscrit au registre des clés." : "Nom affiché retiré.", 6000);
+      announce(input.value.trim() ? t("server.name.saved") : t("server.name.removed"), 6000);
       await this.loadIdentity();
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (this.hooks.onError(err)) return;
       showError(
         error,
-        err.code === "invalid"
-          ? "Nom refusé : 64 octets au plus, sans caractère de contrôle ni espace en début ou en fin."
-          : err.message,
+        err.code === "invalid" ? t("server.name.invalid") : err.message,
       );
     }
   }
@@ -629,34 +628,31 @@ export class ServerView {
     this.renderBanner();
     if (!s || !joined) return;
     byId("confirmer-empreinte").textContent = grouped(s.fingerprint);
-    byId("confirmer-adresse").textContent = `Serveur ${s.url} · identifiant ${s.server_id}`;
+    byId("confirmer-adresse").textContent = t("server.confirm.address", { url: s.url ?? "", id: s.server_id ?? "" });
     if (!verified) return;
 
     // Connection.
     const state = byId("connexion-etat");
-    if (this.syncing) setState(state, "neutre", "rond", "Synchronisation en cours…");
+    if (this.syncing) setState(state, "neutre", "rond", t("server.conn.syncing"));
     else if (this.syncError) setState(state, "alerte", "triangle", this.syncErrorTitle());
-    else if (s.last_sync_ms) setState(state, "scelle", "carre", "Synchronisé");
-    else setState(state, "neutre", "rond", "Pas encore synchronisé depuis l'ouverture du coffre");
+    else if (s.last_sync_ms) setState(state, "scelle", "carre", t("server.conn.synced"));
+    else setState(state, "neutre", "rond", t("server.conn.never"));
     byId("connexion-adresse").textContent = s.url ?? "";
-    byId("connexion-empreinte").textContent = `${grouped(s.fingerprint)} · vérifiée`;
-    byId("connexion-synchro").textContent = s.last_sync_ms ? when(s.last_sync_ms) : "aucune depuis l'ouverture du coffre";
+    byId("connexion-empreinte").textContent = t("server.conn.fingerprintVerified", { fingerprint: grouped(s.fingerprint) });
+    byId("connexion-synchro").textContent = s.last_sync_ms ? when(s.last_sync_ms) : t("server.conn.noSync");
     showError(byId("connexion-erreur"), this.syncError?.message ?? null);
 
     // Key log.
     const k = s.keylog;
     const reg = byId("registre-etat");
     if (k?.suspect) {
-      setState(reg, "alerte", "triangle", "Registre suspect : partage suspendu");
-      byId("registre-detail").textContent =
-        `Le serveur présente un registre des clés incohérent : ${SUSPECT_REASONS[k.reason ?? ""] ?? "preuve d'incohérence"}. ` +
-        "Vos casiers restent lisibles et modifiables, mais le noyau refuse toute nouvelle attribution de rôle et tout " +
-        "nouveau casier partagé. Prévenez votre administrateur de sécurité ; le registre ne redevient pas sain tout seul.";
+      setState(reg, "alerte", "triangle", t("server.keylog.suspect"));
+      // i18n-keys: server.suspect.
+      const reason = SUSPECT_REASONS.includes(k.reason ?? "") ? t(`server.suspect.${k.reason}`) : t("server.suspect.unknown");
+      byId("registre-detail").textContent = t("server.keylog.suspectDetail", { reason });
     } else {
-      setState(reg, "scelle", "carre", "Registre cohérent");
-      byId("registre-detail").textContent = k
-        ? `${count(k.entries, "entrée vérifiée", "entrées vérifiées")} sur ce poste.`
-        : "";
+      setState(reg, "scelle", "carre", t("server.keylog.consistent"));
+      byId("registre-detail").textContent = k ? tp("server.keylog.entries", k.entries) : "";
     }
     byId("registre-alertes").replaceChildren(
       ...(k?.alerts ?? []).map((a) => {
@@ -666,7 +662,7 @@ export class ServerView {
         if (a.kind === "unknown_device" && a.device) {
           const device = a.device;
           revoke = /** @type {HTMLButtonElement} */ (
-            h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: "Révoquer cet appareil" })
+            h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: t("server.revoke.thisDevice") })
           );
           revoke.addEventListener("click", () => void this.revokeDevice(device));
         }
@@ -687,34 +683,34 @@ export class ServerView {
   lockerRow(l) {
     /** @type {string[]} */
     const notes = [];
-    if (l.unsent) notes.push(`${count(l.unsent, "modification", "modifications")} à envoyer`);
-    if (l.pending) notes.push(`${l.pending} en attente`);
-    if (l.quarantined) notes.push(`${l.quarantined} en quarantaine`);
+    if (l.unsent) notes.push(tp("server.locker.unsent", l.unsent));
+    if (l.pending) notes.push(tp("server.locker.pending", l.pending));
+    if (l.quarantined) notes.push(tp("server.locker.quarantined", l.quarantined));
     const alert = (/** @type {string} */ text) =>
       h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), text]);
     const state = !l.access
-      ? alert("Accès perdu")
+      ? alert(t("server.accessLost"))
       : l.frozen
-        ? alert("Écritures gelées")
-        : h("span", { text: notes.length ? notes.join(", ") : "À jour" });
+        ? alert(t("server.locker.frozen"))
+        : h("span", { text: notes.length ? notes.join(", ") : t("server.locker.upToDate") });
     const members = /** @type {HTMLButtonElement} */ (
-      h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: "Membres" })
+      h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("server.members.title") })
     );
-    const name = l.name ?? "Casier sans nom lisible";
-    members.setAttribute("aria-label", `Membres de ${name}`);
+    const name = l.name ?? t("server.locker.unnamed");
+    members.setAttribute("aria-label", t("server.members.titleOf", { name }));
     members.addEventListener("click", () => void this.members.open(l.id, name));
     /** @type {HTMLButtonElement | null} */
     let quarantine = null;
     if (l.quarantined > 0 && l.access) {
       quarantine = /** @type {HTMLButtonElement} */ (
-        h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: "Quarantaine" })
+        h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("server.quarantine.title") })
       );
-      quarantine.setAttribute("aria-label", `Quarantaine de ${name}`);
+      quarantine.setAttribute("aria-label", t("server.quarantine.titleOf", { name }));
       quarantine.addEventListener("click", () => void this.quarantine.open(l.id, name));
     }
     return h("tr", {}, [
       h("td", {}, [h("span", { text: name }), h("span", { class: "refus mono", text: l.id.slice(0, 8) })]),
-      h("td", { text: l.role ? ROLE_NAMES[l.role] : "Aucun rôle" }),
+      h("td", { text: l.role ? ROLE_NAMES[l.role] : t("server.locker.noRole") }),
       h("td", {}, [state]),
       h("td", {}, [members, quarantine ? " " : null, quarantine]),
     ]);
@@ -722,11 +718,11 @@ export class ServerView {
 
   syncErrorTitle() {
     const code = this.syncError?.code;
-    if (code === "server_unreachable") return "Serveur injoignable";
-    if (code === "access_lost") return "Accès perdu";
-    if (code === "keylog_rejected") return "Registre des clés suspect";
-    if (code === "server_refused") return "Refusé par le serveur";
-    return "Synchronisation impossible";
+    if (code === "server_unreachable") return t("server.syncError.unreachable");
+    if (code === "access_lost") return t("server.accessLost");
+    if (code === "keylog_rejected") return t("server.syncError.keylog");
+    if (code === "server_refused") return t("server.syncError.refused");
+    return t("server.syncError.failed");
   }
 
   /** The state of the connection in the header. */
@@ -735,13 +731,11 @@ export class ServerView {
     const s = this.status;
     pill.hidden = !s?.joined;
     if (!s?.joined) return;
-    if (!s.verified) setState(pill, "alerte", "triangle", "Empreinte à confirmer");
-    else if (this.syncing) setState(pill, "neutre", "rond", "Synchronisation…");
+    if (!s.verified) setState(pill, "alerte", "triangle", t("server.pill.confirm"));
+    else if (this.syncing) setState(pill, "neutre", "rond", t("server.pill.syncing"));
     else if (this.syncError) setState(pill, "alerte", "triangle", this.syncErrorTitle());
-    else if (s.last_sync_ms) {
-      const t = new Date(s.last_sync_ms).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      setState(pill, "neutre", "rond", `Synchronisé à ${t}`);
-    } else setState(pill, "neutre", "rond", "Pas encore synchronisé");
+    else if (s.last_sync_ms) setState(pill, "neutre", "rond", t("server.pill.syncedAt", { time: timeOf(s.last_sync_ms) }));
+    else setState(pill, "neutre", "rond", t("server.pill.never"));
   }
 
   /** The alert strip of the open vault: the most serious server mode problem, if any. */
@@ -752,26 +746,23 @@ export class ServerView {
     const lost = s?.lockers.filter((l) => !l.access) ?? [];
     const frozen = s?.lockers.filter((l) => l.access && l.frozen) ?? [];
     if (s?.keylog?.suspect) {
-      title = "Registre des clés suspect : le partage est suspendu.";
-      detail = "Le serveur présente un registre des clés incohérent. Prévenez votre administrateur de sécurité.";
+      title = t("server.banner.suspect.title");
+      detail = t("server.banner.suspect.detail");
     } else if (frozen.length > 0) {
-      const names = frozen.map((l) => `« ${l.name ?? l.id.slice(0, 8)} »`).join(", ");
-      title = "Écritures gelées dans un casier partagé.";
-      detail = `Une révocation annoncée par le registre n'a pas été reçue : ${names} reste lisible, mais rien n'y est écrit. Synchronisez ; si le gel persiste, prévenez votre administrateur de sécurité.`;
+      const names = frozen.map((l) => quoted(l.name ?? l.id.slice(0, 8))).join(", ");
+      title = t("server.banner.frozen.title");
+      detail = t("server.banner.frozen.detail", { names });
     } else if (s?.keylog && s.keylog.alerts.length > 0) {
-      const [t] = alertText(s.keylog.alerts[0]);
-      title = `${t}.`;
-      detail =
-        s.keylog.alerts.length > 1
-          ? `${count(s.keylog.alerts.length, "alerte", "alertes")} sur vos clés. Prévenez votre administrateur de sécurité.`
-          : "Prévenez votre administrateur de sécurité.";
+      const [first] = alertText(s.keylog.alerts[0]);
+      title = t("server.banner.alert.title", { title: first });
+      detail = s.keylog.alerts.length > 1 ? tp("server.banner.alerts", s.keylog.alerts.length) : t("server.banner.warnAdmin");
     } else if (lost.length > 0) {
-      const names = lost.map((l) => `« ${l.name ?? l.id.slice(0, 8)} »`).join(", ");
-      title = lost.length > 1 ? "Accès perdu à plusieurs casiers." : "Accès perdu à un casier.";
-      detail = `Le serveur ne vous sert plus ${names}. Demandez l'accès à son propriétaire.`;
+      const names = lost.map((l) => quoted(l.name ?? l.id.slice(0, 8))).join(", ");
+      title = tp("server.banner.lost.title", lost.length);
+      detail = t("server.banner.lost.detail", { names });
     } else if (s?.joined && !s.verified) {
-      title = "Empreinte du serveur à confirmer.";
-      detail = "Rien n'est synchronisé avant que vous l'ayez comparée avec celle de l'administrateur.";
+      title = t("server.banner.confirm.title");
+      detail = t("server.banner.confirm.detail");
     }
     byId("bandeau-serveur").hidden = !title;
     byId("bandeau-titre").textContent = title;
@@ -794,20 +785,18 @@ export class ServerView {
     const error = byId("lien-erreur");
     const button = /** @type {HTMLButtonElement} */ (byId("lien-envoyer"));
     if (!area.value.trim()) {
-      showError(error, "Collez le lien d'invitation que l'administrateur vous a remis.");
+      showError(error, t("server.join.linkMissing"));
       area.focus();
       return;
     }
     showError(error, null);
     button.disabled = true;
-    button.textContent = "Connexion au serveur…";
+    button.textContent = t("server.join.connecting");
     try {
       const r = await api.serverJoinLink(area.value);
       area.value = "";
       announce(
-        r.account
-          ? "Serveur rattaché par le lien d'invitation, empreinte vérifiée. Le serveur reconnaît votre compte."
-          : "Serveur rattaché, empreinte vérifiée. Le serveur ne connaît pas encore votre compte : transmettez votre identité à l'administrateur.",
+        r.account ? t("server.join.linkDoneAccount") : t("server.join.doneNoAccount"),
         8000,
       );
       await this.refresh();
@@ -817,7 +806,7 @@ export class ServerView {
       if (!this.hooks.onError(err)) showError(error, err.message);
     } finally {
       button.disabled = false;
-      button.textContent = "Rejoindre avec le lien";
+      button.textContent = t("server.join.withLink");
     }
   }
 
@@ -827,18 +816,18 @@ export class ServerView {
     const error = byId("rejoindre-erreur");
     const button = /** @type {HTMLButtonElement} */ (byId("rejoindre-envoyer"));
     if (!address.value.trim()) {
-      showError(error, "Saisissez l'adresse du serveur.");
+      showError(error, t("server.join.addressMissing"));
       address.focus();
       return;
     }
     if (!byId("rejoindre-ac-nom").textContent) {
-      showError(error, "Choisissez d'abord le certificat de l'autorité du site.");
+      showError(error, t("server.join.caMissing"));
       byId("rejoindre-ac").focus();
       return;
     }
     showError(error, null);
     button.disabled = true;
-    button.textContent = "Connexion au serveur…";
+    button.textContent = t("server.join.connecting");
     try {
       const r = await api.serverJoin(address.value, fp.value.trim() || null);
       address.value = "";
@@ -846,13 +835,11 @@ export class ServerView {
       byId("rejoindre-ac-nom").textContent = "";
       if (r.verified) {
         announce(
-          r.account
-            ? "Serveur rattaché, empreinte vérifiée. Le serveur reconnaît votre compte."
-            : "Serveur rattaché, empreinte vérifiée. Le serveur ne connaît pas encore votre compte : transmettez votre identité à l'administrateur.",
+          r.account ? t("server.join.doneAccount") : t("server.join.doneNoAccount"),
           8000,
         );
       } else {
-        announce("Serveur enregistré. Comparez maintenant son empreinte avec celle de l'administrateur.", 6000);
+        announce(t("server.join.saved"), 6000);
       }
       await this.refresh();
       byId(r.verified ? "connexion-synchroniser" : "confirmer-saisie").focus();
@@ -861,7 +848,7 @@ export class ServerView {
       if (!this.hooks.onError(err)) showError(error, err.message);
     } finally {
       button.disabled = false;
-      button.textContent = "Rejoindre le serveur";
+      button.textContent = t("server.join.submit");
     }
   }
 
@@ -869,7 +856,7 @@ export class ServerView {
     const input = /** @type {HTMLInputElement} */ (byId("confirmer-saisie"));
     const error = byId("confirmer-erreur");
     if (!input.value.trim()) {
-      showError(error, "Recopiez l'empreinte que l'administrateur vous a transmise.");
+      showError(error, t("server.confirm.missing"));
       input.focus();
       return;
     }
@@ -878,9 +865,7 @@ export class ServerView {
       const account = await api.serverConfirm(input.value);
       input.value = "";
       announce(
-        account
-          ? "Empreinte confirmée. Le serveur reconnaît votre compte."
-          : "Empreinte confirmée. Le serveur ne connaît pas encore votre compte : transmettez votre identité à l'administrateur, puis synchronisez.",
+        account ? t("server.confirm.doneAccount") : t("server.confirm.doneNoAccount"),
         8000,
       );
       await this.refresh();
@@ -904,9 +889,10 @@ export class ServerView {
       const received = reports.reduce((n, r) => n + r.received, 0);
       const sent = reports.reduce((n, r) => n + r.sent, 0);
       const refused = reports.reduce((n, r) => n + r.refused, 0);
-      let text = `Synchronisé : ${count(received, "modification reçue", "modifications reçues")}, ${count(sent, "envoyée", "envoyées")}.`;
-      if (refused) text += ` ${count(refused, "modification refusée", "modifications refusées")} par le serveur.`;
-      if (reports.some((r) => !r.access)) text += " Le serveur vous a retiré l'accès à un casier.";
+      const parts = [t("server.sync.result", { received: tp("server.sync.received", received), sent: tp("server.sync.sent", sent) })];
+      if (refused) parts.push(tp("server.sync.refused", refused));
+      if (reports.some((r) => !r.access)) parts.push(t("server.sync.accessRemoved"));
+      const text = parts.join(" ");
       if (!background) {
         const box = byId("connexion-resultat");
         box.textContent = text;
@@ -934,7 +920,7 @@ export class ServerView {
   async exportIdentity() {
     try {
       const name = await api.exportServerIdentity();
-      announce(`Clé publique de membre enregistrée dans ${name}. Transmettez ce fichier à l'administrateur.`, 6000);
+      announce(t("server.identity.exported", { file: name }), 6000);
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (err.code !== "cancelled" && !this.hooks.onError(err)) announce(err.message, 6000);
@@ -974,17 +960,17 @@ class LockerDialog {
     const error = byId("casier-erreur");
     const name = this.name.value.trim();
     if (!name) {
-      showError(error, "Donnez un nom au casier.");
+      showError(error, t("server.newLocker.nameMissing"));
       this.name.focus();
       return;
     }
     const button = /** @type {HTMLButtonElement} */ (byId("casier-creer"));
     button.disabled = true;
-    button.textContent = "Création…";
+    button.textContent = t("server.newLocker.creating");
     try {
       const id = await api.createSharedLocker(name);
       this.dialog.close();
-      announce(`Casier partagé « ${name} » créé. Vous en êtes le propriétaire.`);
+      announce(t("server.newLocker.created", { name: quoted(name) }));
       await this.onCreated(id);
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
@@ -992,7 +978,7 @@ class LockerDialog {
       else showError(error, err.message);
     } finally {
       button.disabled = false;
-      button.textContent = "Créer le casier";
+      button.textContent = t("server.newLocker.submit");
     }
   }
 }
@@ -1042,7 +1028,7 @@ class MembersDialog {
   /** The line under the role chosen for a new member: what it may do. */
   showRoleHint() {
     const role = /** @type {RoleName} */ (/** @type {HTMLSelectElement} */ (byId("ajout-role")).value);
-    byId("ajout-role-aide").textContent = ROLE_HINTS[role] ?? "";
+    byId("ajout-role-aide").textContent = ROLES.includes(role) ? ROLE_HINTS[role] : "";
   }
 
   wipe() {
@@ -1060,7 +1046,7 @@ class MembersDialog {
     this.locker = locker;
     this.name = name;
     showError(byId("membres-erreur"), null);
-    byId("membres-titre").textContent = `Membres de « ${name} »`;
+    byId("membres-titre").textContent = t("server.members.titleOf", { name: quoted(name) });
     if (!(await this.load())) return;
     if (!this.dialog.open) this.dialog.showModal();
     const first = /** @type {HTMLElement | null} */ (this.dialog.querySelector("select:not(:disabled), input:not(:disabled), button:not(:disabled)"));
@@ -1083,12 +1069,10 @@ class MembersDialog {
     }
     const me = m.members.find((x) => x.me);
     byId("membres-role").textContent = me
-      ? `Votre rôle : ${ROLE_NAMES[me.role].toLowerCase()}. ${count(m.members.length, "membre", "membres")}.`
-      : "Vous n'avez pas de rôle dans ce casier.";
+      ? t("server.members.myRole", { role: roleInline(me.role), count: tp("server.members.count", m.members.length) })
+      : t("server.members.noRole");
     byId("membres-lignes").replaceChildren(...m.members.map((x) => this.row(x)));
-    byId("membres-quorum").textContent = m.quorum
-      ? `Quorum : ${m.quorum} propriétaires doivent agréer le retrait d'un propriétaire plus ancien, un changement de son rôle ou du quorum.`
-      : "";
+    byId("membres-quorum").textContent = m.quorum ? t("server.members.quorum", { n: m.quorum }) : "";
     byId("membres-quorum-changer").hidden = me?.role !== "owner";
 
     // Adding a member.
@@ -1097,30 +1081,30 @@ class MembersDialog {
     select.replaceChildren(
       ...(m.grantable.length
         ? m.grantable.map((r) => h("option", { value: r, text: ROLE_NAMES[r] }))
-        : [h("option", { value: "", text: "Aucun rôle attribuable" })]),
+        : [h("option", { value: "", text: t("server.members.noGrantable") })]),
     );
     if (m.grantable.includes("reader")) select.value = "reader";
     this.showRoleHint();
     fieldset.disabled = m.grantable.length === 0;
     const help = byId("ajout-aide");
     if (m.grant_refusal) {
-      help.textContent = REFUSALS.grant[m.grant_refusal];
+      help.textContent = refusal("grant", m.grant_refusal);
     } else {
-      help.textContent =
-        "Le nom est celui que le membre a inscrit au registre avec sa clé. Avant le premier partage, vous comparez son " +
-        "empreinte une fois, de vive voix ; le noyau vérifie aussi que sa clé est inscrite au registre." +
-        (m.grantable.includes("owner") ? "" : " Seul un propriétaire nomme un propriétaire ou un gestionnaire.");
+      help.textContent = m.grantable.includes("owner")
+        ? t("server.members.addHelp")
+        : `${t("server.members.addHelp")} ${t("server.members.addHelpOwnerOnly")}`;
     }
     return true;
   }
 
   /** @param {Member} x */
   row(x) {
-    const label = x.me ? "vous-même" : memberLabel(x.name, x.member);
+    const label = x.me ? t("server.members.yourself") : memberLabel(x.name, x.member);
+    const display = x.name ?? t("server.members.noName");
     const who = h("td", {}, [
-      h("span", { class: "nom-membre", text: `${x.name ?? "Sans nom affiché"}${x.me ? " (vous)" : ""}` }),
+      h("span", { class: "nom-membre", text: x.me ? t("server.members.you", { name: display }) : display }),
       h("span", { class: "refus mono", text: `${x.member.slice(0, 16)}…`, title: x.member }),
-      h("span", { class: "refus", text: count(x.devices, "poste", "postes") }),
+      h("span", { class: "refus", text: tp("server.members.devices", x.devices) }),
     ]);
 
     /** @type {HTMLElement} */
@@ -1132,30 +1116,30 @@ class MembersDialog {
           ...x.change_to.map((r) => h("option", { value: r, text: ROLE_NAMES[r] })),
         ])
       );
-      select.setAttribute("aria-label", `Rôle de ${label}`);
+      select.setAttribute("aria-label", t("server.members.roleOf", { name: label }));
       select.addEventListener("change", () => void this.change(x, /** @type {RoleName} */ (select.value), select));
       const readerLimit = ["owner", "manager", "editor", "reader"].includes(x.role)
-        ? h("span", { class: "refus", text: "Pour lui ôter la lecture : retirez-le, puis ajoutez-le de nouveau." })
+        ? h("span", { class: "refus", text: t("server.members.readerLimit") })
         : null;
       role = h("td", {}, [select, readerLimit]);
     } else {
       role = h("td", {}, [
         h("span", { text: ROLE_NAMES[x.role] }),
-        x.change_refusal ? h("span", { class: "refus", text: REFUSALS.change[x.change_refusal] }) : null,
+        x.change_refusal ? h("span", { class: "refus", text: refusal("change", x.change_refusal) }) : null,
       ]);
     }
 
     /** @type {HTMLButtonElement | null} */
     let compare = null;
     if (!x.me && !x.verified) {
-      compare = /** @type {HTMLButtonElement} */ (h("button", { class: "lien", type: "button", text: "Comparer l'empreinte…" }));
-      compare.setAttribute("aria-label", `Comparer l'empreinte de ${label}`);
+      compare = /** @type {HTMLButtonElement} */ (h("button", { class: "lien", type: "button", text: t("server.members.compare") }));
+      compare.setAttribute("aria-label", t("server.compare.title", { name: label }));
       compare.addEventListener("click", () => void this.run(async () => void (await compareFingerprint(x.member, label, x.fingerprint))));
     }
     const fp = h("td", {}, [
       h("span", { class: "mono", text: grouped(x.fingerprint) }),
       x.me ? null : keyState(x.verified),
-      x.proven ? null : h("span", { class: "preuve-absente", text: "Sans preuve d'inscription au registre" }),
+      x.proven ? null : h("span", { class: "preuve-absente", text: t("server.members.unproven") }),
       compare,
     ]);
 
@@ -1163,12 +1147,12 @@ class MembersDialog {
       h("button", {
         class: "bouton bouton-secondaire bouton-danger bouton-petit",
         type: "button",
-        text: x.me ? "Quitter le casier" : "Retirer",
+        text: x.me ? t("server.members.leave") : t("common.remove"),
       })
     );
     remove.disabled = !!x.remove_refusal;
     const why = x.remove_refusal
-      ? h("span", { class: "refus", id: `refus-retrait-${x.member}`, text: REFUSALS.remove[x.remove_refusal] })
+      ? h("span", { class: "refus", id: `refus-retrait-${x.member}`, text: refusal("remove", x.remove_refusal) })
       : null;
     if (why) remove.setAttribute("aria-describedby", `refus-retrait-${x.member}`);
     remove.addEventListener("click", () => void this.remove(x));
@@ -1184,8 +1168,8 @@ class MembersDialog {
       });
       ask.push(b);
     };
-    if (x.remove_refusal === "quorum") prepare("owner_removal", "Demander l'accord pour le retirer…");
-    if (x.change_refusal === "quorum") prepare("owner_role_change", "Demander l'accord pour changer son rôle…");
+    if (x.remove_refusal === "quorum") prepare("owner_removal", t("server.members.askRemove"));
+    if (x.change_refusal === "quorum") prepare("owner_role_change", t("server.members.askRoleChange"));
     // Explicit roles: in the side panel the table is laid out as blocks, and keeps its meaning.
     const row = h("tr", { role: "row" }, [who, role, fp, h("td", { class: "membre-actions" }, [remove, why, ...ask])]);
     for (const cell of row.children) cell.setAttribute("role", "cell");
@@ -1198,11 +1182,11 @@ class MembersDialog {
    * @param {HTMLSelectElement} select
    */
   async change(x, to, select) {
+    const roles = { from: roleInline(x.role), to: roleInline(to) };
     const ok = await confirmDialog(
-      `Donner le rôle ${ROLE_NAMES[to].toLowerCase()} ?`,
-      `${x.me ? "Vous passerez" : `${memberLabel(x.name, x.member)} passera`} de ${ROLE_NAMES[x.role].toLowerCase()} à ${ROLE_NAMES[to].toLowerCase()}. ` +
-        "L'attribution est signée par ce poste et envoyée au serveur tout de suite.",
-      "Changer le rôle",
+      t("server.members.changeTitle", { role: roleInline(to) }),
+      x.me ? t("server.members.changeTextSelf", roles) : t("server.members.changeTextOther", { name: memberLabel(x.name, x.member), ...roles }),
+      t("server.members.changeConfirm"),
     );
     if (!ok || !this.locker) {
       select.value = x.role;
@@ -1211,25 +1195,22 @@ class MembersDialog {
     await this.run(async () => {
       if (!this.locker) return;
       await api.grantRole(this.locker, x.member, to, null);
-      announce(`Rôle ${ROLE_NAMES[to].toLowerCase()} donné.`);
+      announce(t("server.members.roleGiven", { role: roleInline(to) }));
     });
   }
 
   /** @param {Member} x */
   async remove(x) {
     const ok = await confirmDialog(
-      x.me ? `Quitter « ${this.name} » ?` : "Retirer ce membre ?",
-      (x.me
-        ? "Vous ne pourrez plus lire ce casier. Un propriétaire devra vous ajouter de nouveau."
-        : `${memberLabel(x.name, x.member)} ne pourra plus lire les versions écrites désormais. `) +
-        (x.me ? "" : "Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles."),
-      x.me ? "Quitter" : "Retirer",
+      x.me ? t("server.members.leaveTitle", { name: quoted(this.name) }) : t("server.members.removeTitle"),
+      x.me ? t("server.members.leaveText") : t("server.members.removeText", { name: memberLabel(x.name, x.member) }),
+      x.me ? t("server.members.leaveConfirm") : t("common.remove"),
     );
     if (!ok) return;
     await this.run(async () => {
       if (!this.locker) return;
       await api.revokeRole(this.locker, x.member);
-      announce(x.me ? "Vous avez quitté le casier." : "Membre retiré. La clé du casier a tourné.");
+      announce(x.me ? t("server.members.left") : t("server.members.removed"));
     });
   }
 
@@ -1242,7 +1223,7 @@ class MembersDialog {
     this.chosen = null;
     if (input.value.trim().length < 2) {
       list.replaceChildren();
-      note.textContent = "Saisissez au moins deux caractères du nom recherché.";
+      note.textContent = t("server.search.tooShort");
       input.focus();
       return;
     }
@@ -1258,9 +1239,9 @@ class MembersDialog {
     }
     note.textContent =
       found.members.length === 0
-        ? "Aucun membre du serveur ne porte ce nom. Un membre n'apparaît qu'après avoir inscrit son nom affiché."
+        ? t("server.search.none")
         : found.more
-          ? "D'autres membres correspondent : précisez le nom."
+          ? t("server.search.more")
           : "";
     list.replaceChildren(
       ...found.members.map((m) => {
@@ -1273,7 +1254,7 @@ class MembersDialog {
             radio,
             h("span", { class: "demande-qui" }, [
               h("span", { class: "demande-titre", text: m.name }),
-              h("span", { class: "demande-sous mono", text: `Empreinte ${grouped(m.fingerprint)}` }),
+              h("span", { class: "demande-sous mono", text: t("server.search.fingerprint", { fingerprint: grouped(m.fingerprint) }) }),
             ]),
             keyState(m.verified),
           ]),
@@ -1297,19 +1278,19 @@ class MembersDialog {
         if (!this.locker) return;
         // A name proves nothing: before a first sharing, the fingerprint is compared once.
         if (!chosen.verified && !(await compareFingerprint(chosen.member, chosen.name, chosen.fingerprint))) {
-          showError(byId("membres-erreur"), `${chosen.name} n'a pas été ajouté : son empreinte n'a pas été comparée.`);
+          showError(byId("membres-erreur"), t("server.add.notCompared", { name: chosen.name }));
           return;
         }
         await api.grantRole(this.locker, chosen.member, role, chosen.fingerprint);
         this.chosen = null;
         byId("ajout-resultats").replaceChildren();
         /** @type {HTMLInputElement} */ (byId("ajout-recherche")).value = "";
-        announce(`${chosen.name} ajouté comme ${ROLE_NAMES[role].toLowerCase()}.`, 6000);
+        announce(t("server.add.added", { name: chosen.name, role: roleInline(role) }), 6000);
       });
       return;
     }
     if (!member.value.trim()) {
-      showError(byId("membres-erreur"), "Recherchez un membre par son nom et choisissez-le dans les résultats, ou saisissez son identifiant.");
+      showError(byId("membres-erreur"), t("server.add.missing"));
       byId("ajout-recherche").focus();
       return;
     }
@@ -1318,7 +1299,7 @@ class MembersDialog {
       const got = await api.grantRole(this.locker, member.value, role, fp.value.trim() || null);
       member.value = "";
       fp.value = "";
-      announce(`Membre ajouté comme ${ROLE_NAMES[role].toLowerCase()}. Empreinte de sa clé : ${grouped(got)}.`, 6000);
+      announce(t("server.add.addedById", { role: roleInline(role), fingerprint: grouped(got) }), 6000);
     });
   }
 
@@ -1362,7 +1343,7 @@ class PrepareDialog {
       h("option", { value: "reader", text: ROLE_NAMES.reader }),
     ]));
     this.roleField = h("label", { class: "champ", hidden: true }, [
-      h("span", { class: "champ-libelle", text: "Nouveau rôle" }),
+      h("span", { class: "champ-libelle", text: t("server.prepare.newRole") }),
       this.role,
     ]);
     byId("preparer-quorum-champ").after(this.roleField);
@@ -1387,13 +1368,13 @@ class PrepareDialog {
   open(locker, action, target) {
     this.wipe();
     this.what = { locker, action, target };
-    const who = target ? `${memberLabel(target.name, target.member)} (empreinte ${grouped(target.fingerprint)})` : "";
+    const who = target ? t("server.prepare.who", { name: memberLabel(target.name, target.member), fingerprint: grouped(target.fingerprint) }) : "";
     byId("preparer-action").textContent =
       action === "owner_removal"
-        ? `Retirer le propriétaire ${who}. Il est plus ancien que vous : d'autres propriétaires doivent agréer ce retrait.`
+        ? t("server.prepare.ownerRemoval", { who })
         : action === "owner_role_change"
-          ? `Changer le rôle du propriétaire ${who}. Il est plus ancien que vous : d'autres propriétaires doivent agréer ce changement.`
-          : "Changer le nombre de propriétaires qui doivent agréer les actions sensibles. Le changement lui-même exige le quorum en vigueur.";
+          ? t("server.prepare.ownerRoleChange", { who })
+          : t("server.prepare.policy");
     byId("preparer-quorum-champ").hidden = action !== "policy";
     this.roleField.hidden = action !== "owner_role_change";
     this.dialog.showModal();
@@ -1409,19 +1390,18 @@ class PrepareDialog {
       const q = await api.quorumPrepare(locker, action, target?.member ?? null, role, quorum);
       /** @type {HTMLTextAreaElement} */ (byId("preparer-demande")).value = q.offer;
       // The request leaves through the server at once; the copy route stays open below.
-      let sent = "Elle n'a pas pu partir par le serveur : transmettez-la par copie, ou envoyez-la plus tard depuis Serveur, Vos demandes.";
+      let sent = t("server.prepare.notSent");
       try {
         const state = await api.quorumSend(q.request);
-        sent = state.queued > 0
-          ? "Le serveur n'est pas joignable : elle partira à la prochaine synchronisation."
-          : "Elle est envoyée aux autres propriétaires par le serveur.";
+        sent = state.queued > 0 ? t("server.prepare.queued") : t("server.prepare.sent");
       } catch (e) {
         if (this.hooks.onError(/** @type {ApiError} */ (e))) {
           this.dialog.close();
           return;
         }
       }
-      byId("preparer-compte").textContent = `Demande préparée : ${q.counted.length} accord sur ${q.required} (le vôtre). ${sent}`;
+      byId("preparer-compte").textContent = t("server.prepare.count", { counted: q.counted.length, required: q.required });
+      byId("preparer-envoi").textContent = sent;
       byId("preparer-resultat").hidden = false;
       byId("preparer-copier").hidden = false;
       byId("preparer-envoyer").hidden = true;
@@ -1475,24 +1455,27 @@ class SignDialog {
   async inspect() {
     this.reset();
     if (!this.input.value.trim()) {
-      showError(byId("signer-erreur"), "Collez la demande reçue : elle commence par « hirzla-demande: ».");
+      showError(byId("signer-erreur"), t("server.sign.missing", { prefix: "hirzla-demande:" }));
       this.input.focus();
       return;
     }
     try {
       const d = await api.quorumInspect(this.input.value);
-      byId("signer-casier").textContent = `${d.name ?? "Casier sans nom lisible"} (${d.locker.slice(0, 8)})`;
+      byId("signer-casier").textContent = `${d.name ?? t("server.locker.unnamed")} (${d.locker.slice(0, 8)})`;
       byId("signer-action").textContent = actionText(d.action, memberLabel(d.target_name, d.target), d.role, d.quorum);
-      byId("signer-demandeur").textContent = `${memberLabel(d.issuer_name, d.issuer)} · empreinte ${d.issuer_fingerprint ? grouped(d.issuer_fingerprint) : "inconnue ici"}`;
+      byId("signer-demandeur").textContent = t("server.withFingerprint", {
+        name: memberLabel(d.issuer_name, d.issuer),
+        fingerprint: fingerprintOrUnknown(d.issuer_fingerprint),
+      });
       byId("signer-cible").textContent = d.target
-        ? `${memberLabel(d.target_name, d.target)} · empreinte ${d.target_fingerprint ? grouped(d.target_fingerprint) : "inconnue ici"}`
-        : "Aucun";
+        ? t("server.withFingerprint", { name: memberLabel(d.target_name, d.target), fingerprint: fingerprintOrUnknown(d.target_fingerprint) })
+        : t("server.sign.noTarget");
       byId("signer-detail").hidden = false;
       /** @type {HTMLButtonElement} */ (byId("signer-envoyer")).disabled = !d.can_sign;
       if (!d.can_sign) {
         showError(
           byId("signer-erreur"),
-          "Vous ne pouvez pas signer cette demande : seul un autre propriétaire du casier, qui n'est ni le demandeur ni le membre visé, peut l'agréer.",
+          t("server.sign.cannot"),
         );
       }
     } catch (e) {
@@ -1510,7 +1493,7 @@ class SignDialog {
       byId("signer-copier").hidden = false;
       /** @type {HTMLButtonElement} */ (byId("signer-envoyer")).disabled = true;
       byId("signer-copier").focus();
-      announce("Accord signé. Rendez-le au demandeur.");
+      announce(t("server.sign.signed"));
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (this.hooks.onError(err)) this.dialog.close();
@@ -1587,7 +1570,7 @@ class ApprovalsCard {
     badge.hidden = n === 0;
     badge.textContent = n === 0 ? "" : String(n);
     if (n === 0) badge.removeAttribute("aria-label");
-    else badge.setAttribute("aria-label", count(n, "demande à examiner", "demandes à examiner"));
+    else badge.setAttribute("aria-label", tp("server.approvals.toExamine", n));
   }
 
   /** @param {string | null} member */
@@ -1603,13 +1586,13 @@ class ApprovalsCard {
   received(r) {
     const issuer = memberLabel(r.issuer_name, r.issuer);
     const what = actionText(r.action, memberLabel(r.target_name, r.target), r.role, r.quorum);
-    const locker = r.name ?? `casier ${r.locker.slice(0, 8)}`;
-    const sign = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-principal", type: "button", text: "Examiner et signer" }));
+    const locker = r.name ?? t("server.approvals.lockerId", { id: r.locker.slice(0, 8) });
+    const sign = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-principal", type: "button", text: t("server.approvals.examineSign") }));
     sign.disabled = !r.can_sign;
     sign.addEventListener("click", () => void this.respond(r, true));
-    const decline = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-secondaire", type: "button", text: "Refuser" }));
+    const decline = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-secondaire", type: "button", text: t("server.approvals.decline") }));
     decline.addEventListener("click", () => void this.respond(r, false));
-    const copy = /** @type {HTMLButtonElement} */ (h("button", { class: "lien", type: "button", text: "Copier la demande" }));
+    const copy = /** @type {HTMLButtonElement} */ (h("button", { class: "lien", type: "button", text: t("server.approvals.copyRequest") }));
     const area = /** @type {HTMLTextAreaElement} */ (h("textarea", { class: "visuellement-cache", readonly: true, tabindex: "-1" }));
     area.value = r.offer;
     copy.addEventListener("click", () => void copyText(area));
@@ -1619,12 +1602,12 @@ class ApprovalsCard {
           h("span", { class: "demande-titre", text: `${what} · ${locker}` }),
           h("span", {
             class: "demande-sous",
-            text: `Demandée par ${issuer} · empreinte ${r.issuer_fingerprint ? grouped(r.issuer_fingerprint) : "inconnue ici"} · reçue ${when(r.received_ms)}`,
+            text: t("server.approvals.requestedBy", { name: issuer, fingerprint: fingerprintOrUnknown(r.issuer_fingerprint), when: when(r.received_ms) }),
           }),
           r.target
             ? h("span", {
                 class: "demande-sous",
-                text: `Membre visé : ${memberLabel(r.target_name, r.target)} · empreinte ${r.target_fingerprint ? grouped(r.target_fingerprint) : "inconnue ici"}`,
+                text: t("server.approvals.target", { name: memberLabel(r.target_name, r.target), fingerprint: fingerprintOrUnknown(r.target_fingerprint) }),
               })
             : null,
         ]),
@@ -1632,12 +1615,12 @@ class ApprovalsCard {
       ]),
       h("p", {
         class: "demande-sous",
-        text: `${count(r.required, "accord requis", "accords requis")}, celui du demandeur compris. Seul le demandeur sait combien il en a déjà recueilli.`,
+        text: tp("server.approvals.required", r.required),
       }),
-      h("p", { class: "rappel", text: `Avant de signer, vérifiez de vive voix auprès de ${issuer} que la demande vient bien de cette personne.` }),
+      h("p", { class: "rappel", text: t("server.approvals.checkVoice", { name: issuer }) }),
       r.can_sign
         ? null
-        : h("p", { class: "demande-sous", text: "Vous ne pouvez pas signer cette demande : vous êtes le membre visé, ou vous n'êtes plus propriétaire de ce casier." }),
+        : h("p", { class: "demande-sous", text: t("server.approvals.cannotSign") }),
       h("div", { class: "ligne-actions" }, [sign, decline, copy, area]),
     ]);
   }
@@ -1652,18 +1635,17 @@ class ApprovalsCard {
     const what = actionText(r.action, memberLabel(r.target_name, r.target), r.role, r.quorum);
     const ok = accept
       ? await confirmDialog(
-          `${what} ?`,
-          `Demande de ${issuer}, empreinte ${r.issuer_fingerprint ? grouped(r.issuer_fingerprint) : "inconnue ici"}` +
-            `${r.issuer_verified ? "" : " (clé pas encore vérifiée sur ce poste)"}. ` +
-            `Avant de signer, vérifiez de vive voix auprès de ${issuer} que la demande vient bien de cette personne. ` +
-            "Votre accord est signé par la clé de ce poste et ne vaut que pour cette demande.",
-          "Signer",
+          t("server.question", { what }),
+          r.issuer_verified
+            ? t("server.approvals.signText", { name: issuer, fingerprint: fingerprintOrUnknown(r.issuer_fingerprint) })
+            : t("server.approvals.signTextUnverified", { name: issuer, fingerprint: fingerprintOrUnknown(r.issuer_fingerprint) }),
+          t("server.approvals.sign"),
         )
-      : await confirmDialog("Refuser cette demande ?", `${issuer} sera prévenu de votre refus par le serveur.`, "Refuser");
+      : await confirmDialog(t("server.approvals.declineTitle"), t("server.approvals.declineText", { name: issuer }), t("server.approvals.decline"));
     if (!ok) return;
     try {
       await api.quorumRespond(r.locker, r.request, accept);
-      announce(accept ? `Accord signé et renvoyé à ${issuer} par le serveur.` : `Demande refusée. ${issuer} en sera prévenu.`, 6000);
+      announce(accept ? t("server.approvals.signedSent", { name: issuer }) : t("server.approvals.declined", { name: issuer }), 6000);
     } catch (e) {
       const err = /** @type {ApiError} */ (e);
       if (this.hooks.onError(err)) return;
@@ -1677,9 +1659,7 @@ class ApprovalsCard {
     try {
       const state = await api.quorumSend(q.request);
       announce(
-        state.queued > 0
-          ? "Serveur injoignable : la demande partira à la prochaine synchronisation."
-          : "Demande envoyée aux autres propriétaires par le serveur.",
+        state.queued > 0 ? t("server.approvals.queued") : t("server.approvals.sentDone"),
         6000,
       );
     } catch (e) {
@@ -1694,35 +1674,35 @@ class ApprovalsCard {
   row(q) {
     const button = (/** @type {string} */ text, /** @type {string} */ kind) =>
       /** @type {HTMLButtonElement} */ (h("button", { class: `bouton ${kind} bouton-petit`, type: "button", text }));
-    const copy = button("Copier la demande", "bouton-secondaire");
+    const copy = button(t("server.approvals.copyRequest"), "bouton-secondaire");
     const area = /** @type {HTMLTextAreaElement} */ (h("textarea", { class: "visuellement-cache", readonly: true, tabindex: "-1" }));
     area.value = q.offer;
     copy.addEventListener("click", () => void copyText(area));
     const met = q.counted.length >= q.required;
-    const apply = button("Appliquer", met ? "bouton-principal" : "bouton-secondaire");
+    const apply = button(t("server.approvals.apply"), met ? "bouton-principal" : "bouton-secondaire");
     apply.disabled = !met;
     apply.addEventListener("click", () => void this.apply(q));
-    const cancel = button("Abandonner", "bouton-secondaire bouton-danger");
+    const cancel = button(t("server.approvals.abandon"), "bouton-secondaire bouton-danger");
     cancel.addEventListener("click", () => void this.cancel(q));
-    const send = button(q.sent_ms ? "Renvoyer" : "Envoyer", "bouton-secondaire");
+    const send = button(q.sent_ms ? t("server.approvals.resend") : t("server.approvals.send"), "bouton-secondaire");
     send.addEventListener("click", () => void this.send(q));
     const journey =
       q.queued > 0
-        ? "En attente d'envoi : le serveur n'est pas joignable"
+        ? t("server.approvals.waiting")
         : q.sent_ms
-          ? `Envoyée ${when(q.sent_ms)}`
-          : "Pas encore envoyée par le serveur";
+          ? t("server.approvals.sentAt", { when: when(q.sent_ms) })
+          : t("server.approvals.notSent");
     return h("tr", {}, [
       h("td", {}, [
         h("span", { text: actionText(q.action, this.who(q.target), q.role, q.quorum) }),
         h("span", { class: "refus", text: journey }),
-        h("span", { class: "refus mono", text: `Demande ${q.request.slice(0, 8)} · casier ${q.locker.slice(0, 8)}` }),
+        h("span", { class: "refus mono", text: t("server.approvals.ids", { request: q.request.slice(0, 8), locker: q.locker.slice(0, 8) }) }),
       ]),
       h("td", {}, [
-        h("span", { text: `${q.counted.length} sur ${q.required}` }),
-        h("span", { class: "refus", text: met ? "Quorum atteint" : `Il manque ${count(q.required - q.counted.length, "accord", "accords")}` }),
+        h("span", { text: t("server.approvals.progress", { counted: q.counted.length, required: q.required }) }),
+        h("span", { class: "refus", text: met ? t("server.approvals.met") : tp("server.approvals.missing", q.required - q.counted.length) }),
         q.declined.length
-          ? h("span", { class: "preuve-absente", text: `Refusée par ${q.declined.map((m) => this.who(m)).join(", ")}` })
+          ? h("span", { class: "preuve-absente", text: t("server.approvals.declinedBy", { names: q.declined.map((m) => this.who(m)).join(", ") }) })
           : null,
       ]),
       h("td", {}, [met ? null : send, met ? null : " ", copy, " ", apply, " ", cancel, area]),
@@ -1733,7 +1713,7 @@ class ApprovalsCard {
     const area = /** @type {HTMLTextAreaElement} */ (byId("accord-ajout-saisie"));
     const error = byId("accord-ajout-erreur");
     if (!area.value.trim()) {
-      showError(error, "Collez l'accord reçu : il commence par « hirzla-accord: ».");
+      showError(error, t("server.collect.missing", { prefix: "hirzla-accord:" }));
       area.focus();
       return;
     }
@@ -1743,8 +1723,8 @@ class ApprovalsCard {
       area.value = "";
       announce(
         q.counted.length >= q.required
-          ? "Accord ajouté : le quorum est atteint, vous pouvez appliquer la demande."
-          : `Accord ajouté : ${q.counted.length} sur ${q.required}.`,
+          ? t("server.collect.met")
+          : t("server.collect.progress", { counted: q.counted.length, required: q.required }),
         6000,
       );
       await this.load();
@@ -1757,14 +1737,14 @@ class ApprovalsCard {
   /** @param {QuorumRequest} q */
   async apply(q) {
     const ok = await confirmDialog(
-      `${actionText(q.action, this.who(q.target), q.role, q.quorum)} ?`,
-      "L'opération est signée par ce poste avec les accords recueillis, puis envoyée au serveur tout de suite.",
-      "Appliquer",
+      t("server.question", { what: actionText(q.action, this.who(q.target), q.role, q.quorum) }),
+      t("server.apply.text"),
+      t("server.approvals.apply"),
     );
     if (!ok) return;
     try {
       await api.quorumApply(q.request);
-      announce("Demande appliquée avec les accords des propriétaires.");
+      announce(t("server.apply.done"));
       await this.load();
       this.onApplied();
     } catch (e) {
@@ -1775,7 +1755,7 @@ class ApprovalsCard {
 
   /** @param {QuorumRequest} q */
   async cancel(q) {
-    const ok = await confirmDialog("Abandonner la demande ?", "Les accords déjà recueillis pour elle sont oubliés.", "Abandonner");
+    const ok = await confirmDialog(t("server.cancel.title"), t("server.cancel.text"), t("server.approvals.abandon"));
     if (!ok) return;
     try {
       await api.quorumCancel(q.request);
@@ -1817,7 +1797,7 @@ class QuarantineDialog {
   async open(locker, name) {
     this.locker = locker;
     this.name = name;
-    byId("quarantaine-titre").textContent = `Quarantaine de « ${name} »`;
+    byId("quarantaine-titre").textContent = t("server.quarantine.titleOf", { name: quoted(name) });
     if (!(await this.load())) return;
     if (!this.dialog.open) this.dialog.showModal();
   }
@@ -1839,10 +1819,10 @@ class QuarantineDialog {
       /** @type {HTMLButtonElement} */ (byId(id)).disabled = !q.can_decide || q.ops.length === 0;
     }
     byId("quarantaine-aide").textContent = q.ops.length === 0
-      ? "Aucune modification en quarantaine."
+      ? t("server.quarantine.empty")
       : q.can_decide
-        ? "Cochez les modifications, puis acceptez-les ou rejetez-les. La décision est signée par ce poste et envoyée au serveur."
-        : "Seul un propriétaire du casier peut accepter ou rejeter ces modifications.";
+        ? t("server.quarantine.canDecide")
+        : t("server.quarantine.cannotDecide");
     return true;
   }
 
@@ -1850,13 +1830,13 @@ class QuarantineDialog {
   row(o, canDecide) {
     const box = /** @type {HTMLInputElement} */ (h("input", { type: "checkbox", value: o.op_id }));
     box.disabled = !canDecide;
-    const what = o.title ?? (o.class === "control" ? "Opération de contrôle" : "Modification illisible ici");
-    box.setAttribute("aria-label", `Choisir : ${what}`);
+    const what = o.title ?? (o.class === "control" ? t("server.quarantine.control") : t("server.quarantine.unreadable"));
+    box.setAttribute("aria-label", t("server.quarantine.choose", { what }));
     /** @type {HTMLButtonElement | null} */
     let remove = null;
     if (canDecide && o.member !== this.me) {
       remove = /** @type {HTMLButtonElement} */ (
-        h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: "Retirer ce membre du casier" })
+        h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: t("server.quarantine.removeMember") })
       );
       remove.addEventListener("click", () => void this.removeMember(o.member));
     }
@@ -1864,10 +1844,10 @@ class QuarantineDialog {
       h("td", {}, [box]),
       h("td", {}, [
         h("span", { text: what }),
-        h("span", { class: "refus mono", text: `${o.op_id.slice(0, 16)}…${o.wall_ms ? ` · écrite ${when(o.wall_ms)}` : ""}` }),
+        h("span", { class: "refus mono", text: o.wall_ms ? t("server.quarantine.opWritten", { id: o.op_id.slice(0, 16), when: when(o.wall_ms) }) : `${o.op_id.slice(0, 16)}…` }),
       ]),
       h("td", { class: "mono", text: `${o.member.slice(0, 8)}…` }),
-      h("td", { text: o.cause === "fork" ? "Branche divergente" : "Écrite pendant le retrait de son auteur" }),
+      h("td", { text: o.cause === "fork" ? t("server.quarantine.fork") : t("server.quarantine.duringRemoval") }),
       h("td", { text: when(o.due_ms) }),
       h("td", {}, [remove]),
     ]);
@@ -1880,17 +1860,15 @@ class QuarantineDialog {
    */
   async removeMember(member) {
     const ok = await confirmDialog(
-      "Retirer ce membre du casier ?",
-      `Le membre ${member.slice(0, 8)}… perd son rôle dans « ${this.name} » : tous ses appareils sont retirés de ce casier, ` +
-        "dont la clé tourne. Ce qu'il a déjà pu lire, il a pu le copier : changez les mots de passe sensibles sur leurs cibles. " +
-        "Pour ne retirer que l'appareil en cause, demandez-lui de le révoquer depuis un appareil de certification.",
-      "Retirer",
+      t("server.quarantine.removeTitle"),
+      t("server.quarantine.removeText", { member: member.slice(0, 8), name: quoted(this.name) }),
+      t("common.remove"),
     );
     if (!ok || !this.locker) return;
     showError(byId("quarantaine-erreur"), null);
     try {
       await api.revokeRole(this.locker, member);
-      announce("Membre retiré. La clé du casier a tourné.");
+      announce(t("server.members.removed"));
       await this.load();
       await this.onDecided();
     } catch (e) {
@@ -1905,13 +1883,13 @@ class QuarantineDialog {
     if (!this.locker) return;
     const ops = [...this.dialog.querySelectorAll("#quarantaine-lignes input:checked")].map((b) => /** @type {HTMLInputElement} */ (b).value);
     if (ops.length === 0) {
-      showError(byId("quarantaine-erreur"), "Cochez au moins une modification.");
+      showError(byId("quarantaine-erreur"), t("server.quarantine.noneChecked"));
       return;
     }
     showError(byId("quarantaine-erreur"), null);
     try {
       await api.quarantineDecide(this.locker, ops, accept);
-      announce(accept ? `${count(ops.length, "modification acceptée", "modifications acceptées")}.` : `${count(ops.length, "modification rejetée", "modifications rejetées")}.`);
+      announce(accept ? tp("server.quarantine.accepted", ops.length) : tp("server.quarantine.rejected", ops.length));
       await this.load();
       await this.onDecided();
     } catch (e) {

@@ -13,12 +13,22 @@ workspace = true
 [[bin]]
 name = "hirzla-audit-verify"
 path = "src/bin/hirzla-audit-verify.rs"
+required-features = ["verify-cli"]
+
+[features]
+default = ["verify-cli"]
+# The verifier `hirzla-audit-verify` and its messages in the five languages (ADR 0096). The
+# library never uses hirzla-i18n: the server takes it without this feature.
+verify-cli = ["dep:hirzla-i18n"]
 
 [dependencies]
 hirzla-crypto = { path = "../hirzla-crypto" }
 # Deterministic CBOR, same library and version as hirzla-vault (ADR 0013): no new crate.
 cbor4ii = { version = "1.2.4", default-features = false, features = ["use_alloc"] }
 thiserror = "2.0"
+# Messages of hirzla-audit-verify only (feature verify-cli): no repository dependency,
+# serde_json only, already in Cargo.lock.
+hirzla-i18n = { path = "../hirzla-i18n", optional = true }
 
 [dev-dependencies]
 tempfile = "3.27.0"

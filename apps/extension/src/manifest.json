@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Hirzla",
+  "name": "__MSG_ext_name__",
   "short_name": "Hirzla",
   "version": "2.2.0",
-  "description": "Remplit vos identifiants Hirzla sur le site exact où vous les avez enregistrés, à votre demande, et sert vos clés d’accès si vous l’activez.",
+  "default_locale": "en",
+  "description": "__MSG_ext_description__",
   "minimum_chrome_version": "121",
   "browser_specific_settings": {
     "gecko": {
@@ -37,7 +38,7 @@
       "suggested_key": {
         "default": "Alt+Shift+H"
       },
-      "description": "Ouvrir Hirzla sur cette page"
+      "description": "__MSG_command_open__"
     }
   },
   "content_security_policy": {

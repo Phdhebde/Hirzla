@@ -5,6 +5,7 @@
 
 import { api } from "./api.js";
 import { announce, byId, h, icon } from "./dom.js";
+import { lower, t } from "./i18n.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 
@@ -101,8 +102,8 @@ export class Palette {
       }
     }
     if (serial !== this.serial) return;
-    const needle = query.toLocaleLowerCase("fr");
-    const actions = this.hooks.actions().filter((a) => !needle || a.label.toLocaleLowerCase("fr").includes(needle));
+    const needle = lower(query);
+    const actions = this.hooks.actions().filter((a) => !needle || lower(a.label).includes(needle));
     // Without a query, favourites come first; actions always follow the secrets.
     if (!query) entries.sort((a, b) => Number(b.favorite) - Number(a.favorite));
     this.query = query;
@@ -124,9 +125,9 @@ export class Palette {
     // each other vault, actions. Titles are not options: the arrows skip them.
     /** @param {{ entry?: Entry, action?: PaletteAction, vault?: { id: string, alias: string } }} row */
     const groupOf = (row) =>
-      row.action ? "Actions"
-        : row.vault ? `Coffre « ${row.vault.alias} »`
-          : !this.query && row.entry?.favorite ? "Favoris" : "Secrets";
+      row.action ? t("palette.groupActions")
+        : row.vault ? t("palette.groupVault", { alias: row.vault.alias })
+          : !this.query && row.entry?.favorite ? t("common.favorites") : t("palette.groupSecrets");
     /** @type {HTMLElement[]} */
     const items = [];
     let last = "";
@@ -226,9 +227,9 @@ export class Palette {
     if (copy && entry.kind === "password") {
       void api
         .copyField({ locker: entry.locker, id: entry.id }, "password")
-        .then((s) => announce(`Mot de passe de « ${entry.title} » copié. Le presse-papiers sera effacé dans ${s} s.`))
+        .then((s) => announce(t("palette.passwordCopied", { title: entry.title, s })))
         .catch((e) => {
-          if (!this.hooks.onError(e)) announce(e.code === "not_found" ? "Mot de passe : aucune valeur." : e.message, 6000);
+          if (!this.hooks.onError(e)) announce(e.code === "not_found" ? t("palette.noPassword") : e.message, 6000);
         });
       return;
     }

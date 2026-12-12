@@ -130,10 +130,20 @@ impl Station {
     fn command(&self) -> Command {
         let mut cmd = Command::new(cli_exe());
         // Nothing of the environment of the person running the tests chooses a vault.
-        for var in ["HIRZLA_SOCKET", "HIRZLA_VAULT", "HIRZLA_COFFRE"] {
+        // Nor its language: the messages are checked in French, the reference (ADR 0096).
+        for var in [
+            "HIRZLA_SOCKET",
+            "HIRZLA_VAULT",
+            "HIRZLA_COFFRE",
+            "LC_ALL",
+            "LC_MESSAGES",
+            "LANG",
+            "LANGUAGE",
+        ] {
             cmd.env_remove(var);
         }
-        cmd.env("APPDATA", self.path("appdata"))
+        cmd.env("HIRZLA_LANG", "fr")
+            .env("APPDATA", self.path("appdata"))
             .env("HOME", self.home.path())
             .env("XDG_CONFIG_HOME", self.path("config"))
             .env("XDG_DATA_HOME", self.path("data"));

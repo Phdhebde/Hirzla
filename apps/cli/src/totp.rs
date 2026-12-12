@@ -16,22 +16,15 @@ use crate::{
 const SHORT_S: u32 = 5;
 
 fn unexpected() -> String {
-    "réponse non valide du noyau.".into()
+    tr!("client.protocol")
 }
 
 fn totp_message(code: ErrorCode) -> String {
     match code {
-        ErrorCode::InvalidInput => "TOTP refusé : collez une URI otpauth://totp/… ou un secret \
-             base32 d'au moins 16 caractères (6 à 8 chiffres, période de 15 à 300 s ; ni HOTP \
-             ni code Steam). Seuls un mot de passe et un code TOTP portent un TOTP."
-            .into(),
-        ErrorCode::NotFound => "secret introuvable, ou sans TOTP.".into(),
-        ErrorCode::Internal => "code impossible à calculer : l'horloge du poste est antérieure \
-             à 1970. Réglez l'heure du système."
-            .into(),
-        ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => {
-            "ce noyau ne calcule pas les codes TOTP : mettez Hirzla à jour.".into()
-        }
+        ErrorCode::InvalidInput => tr!("totp.invalid"),
+        ErrorCode::NotFound => tr!("totp.not_found"),
+        ErrorCode::Internal => tr!("totp.clock"),
+        ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => tr!("totp.old_core"),
         code => refusal_message(&ErrorReply::new(code)),
     }
 }
@@ -46,11 +39,7 @@ fn call(client: &mut Client, request: &TotpRequest) -> Result<TotpReply, String>
 }
 
 fn read_input() -> Result<Zeroizing<String>, String> {
-    term::read_secret(
-        "URI otpauth:// ou secret base32 (sans écho) : ",
-        false,
-        MAX_TOTP_INPUT,
-    )
+    term::read_secret(&tr!("prompt.totp"), false, MAX_TOTP_INPUT)
 }
 
 pub fn run(session: &Session, t: &TotpCommand) -> Result<(), String> {
@@ -65,10 +54,7 @@ pub fn run(session: &Session, t: &TotpCommand) -> Result<(), String> {
             .as_deref()
             .map(|l| server::resolve_locker(&mut c, l))
             .transpose()?;
-        let name = t
-            .name
-            .as_deref()
-            .ok_or_else(|| "NOM manquant.".to_owned())?;
+        let name = t.name.as_deref().ok_or_else(|| tr!("totp.no_name"))?;
         let input = read_input()?;
         let TotpReply::Created { id, .. } = call(
             &mut c,
@@ -83,7 +69,7 @@ pub fn run(session: &Session, t: &TotpCommand) -> Result<(), String> {
         else {
             return Err(unexpected());
         };
-        say(&format!("Code TOTP rangé ({}).", hex(&id[..4])));
+        say(&tr!("totp.created", id = hex(&id[..4])));
         return Ok(());
     }
     let entry = resolve(&mut c, t.name.as_deref(), t.id.as_deref())?;
@@ -106,19 +92,15 @@ pub fn run(session: &Session, t: &TotpCommand) -> Result<(), String> {
                 let code = info.next.as_ref().ok_or_else(unexpected)?;
                 deliver(code, *stdout, clear_s)?;
                 eprintln!(
-                    "Code de la période suivante : valable dans {} s, pendant {} s.",
-                    info.seconds_left, info.period
+                    "{}",
+                    tr!("totp.next", start = info.seconds_left, period = info.period)
                 );
             } else {
                 deliver(&info.code, *stdout, clear_s)?;
                 if info.seconds_left <= SHORT_S {
-                    eprintln!(
-                        "Ce code expire dans {} s. « --suivant » donne celui de la période \
-                         suivante.",
-                        info.seconds_left
-                    );
+                    eprintln!("{}", tr!("totp.expires_soon", s = info.seconds_left));
                 } else {
-                    eprintln!("Code valable encore {} s.", info.seconds_left);
+                    eprintln!("{}", tr!("totp.valid_for", s = info.seconds_left));
                 }
             }
             Ok(())
@@ -126,12 +108,12 @@ pub fn run(session: &Session, t: &TotpCommand) -> Result<(), String> {
         TotpAction::Set => {
             let input = read_input()?;
             call(&mut c, &TotpRequest::Set { locker, id, input })?;
-            say("TOTP enregistré.");
+            say(&tr!("totp.set"));
             Ok(())
         }
         TotpAction::Clear => {
             call(&mut c, &TotpRequest::Clear { locker, id })?;
-            say("TOTP retiré.");
+            say(&tr!("totp.cleared"));
             Ok(())
         }
         TotpAction::Create { .. } => Err(unexpected()),

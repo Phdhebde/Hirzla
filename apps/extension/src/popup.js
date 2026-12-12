@@ -17,6 +17,7 @@ import {
   useGeneratedForTab,
 } from './lib/actions.js';
 import { bindDestination } from './lib/destination.js';
+import { fillWith, formatList, localizePage, plural, t } from './lib/i18n.js';
 import { messageFor } from './lib/decide.js';
 import { ORIGINS } from './lib/passkey.js';
 import { injectOpenTabs, passkeyModeOn, registerScripts, unregisterScripts } from './lib/passkey-mode.js';
@@ -64,10 +65,10 @@ function renderEntries(entries) {
     badge.textContent = (e.title.trim()[0] ?? '?').toUpperCase();
     const names = document.createElement('span');
     names.className = 'names';
-    const t = document.createElement('span');
-    t.className = 'title';
-    t.textContent = e.title;
-    names.append(t);
+    const title = document.createElement('span');
+    title.className = 'title';
+    title.textContent = e.title;
+    names.append(title);
     if (e.username) {
       const u = document.createElement('span');
       u.className = 'user';
@@ -78,12 +79,12 @@ function renderEntries(entries) {
     if (e.alias && vaults.length > 1) {
       const v = document.createElement('span');
       v.className = 'vault';
-      v.textContent = `Coffre : ${e.alias}`;
+      v.textContent = t('entry_vault', e.alias);
       names.append(v);
     }
     const fill = document.createElement('span');
     fill.className = 'fill';
-    fill.textContent = 'Remplir';
+    fill.textContent = t('fill');
     b.append(badge, names, fill);
     b.addEventListener('click', async () => {
       b.disabled = true;
@@ -104,7 +105,7 @@ function renderEntries(entries) {
 function showState(open) {
   show('state', open !== null);
   $('state').classList.toggle('open', open === true);
-  $('state-text').textContent = open ? 'Ouvert' : 'Verrouillé';
+  $('state-text').textContent = t(open ? 'state_open' : 'state_locked');
 }
 
 /** The open vaults a login may be saved into; the destination vault of the host first. */
@@ -119,13 +120,13 @@ function openVaults() {
  */
 function openSaveForm(login, generated = false) {
   pending = { origin: login.origin, password: login.password, generated };
-  $('save-what').textContent = generated
-    ? 'Le mot de passe généré sera enregistré, puis rempli dans la page,'
-    : 'Le mot de passe saisi dans la page sera enregistré';
-  $('save-submit').textContent = generated ? 'Enregistrer et remplir' : 'Enregistrer';
+  const where = document.createElement('code');
+  where.id = 'save-origin';
+  where.textContent = login.origin;
+  fillWith($('save-hint'), generated ? 'save_hint_generated' : 'save_hint_read', where);
+  $('save-submit').textContent = t(generated ? 'save_and_fill' : 'save');
   $('save-title').value = login.title ?? '';
   $('save-username').value = login.username ?? '';
-  $('save-origin').textContent = login.origin;
   // With several vaults the user sees, and may change, where the login goes.
   const choices = vaults.length > 1 ? openVaults() : [];
   $('save-vault').replaceChildren(
@@ -178,16 +179,12 @@ async function refresh() {
   vaults = r.vaults ?? [];
   // A locked vault is never asked: it is named, and opened in the application.
   const locked = vaults.length > 1 ? vaults.filter((v) => v.state === 'locked').map((v) => v.alias) : [];
-  $('locked-vaults').textContent =
-    locked.length === 0
-      ? ''
-      : `${locked.length === 1 ? 'Coffre verrouillé' : 'Coffres verrouillés'} : ${locked.join(', ')}. ` +
-        'Les identifiants d’un coffre verrouillé ne sont pas proposés : ouvrez-le dans l’application.';
+  $('locked-vaults').textContent = locked.length === 0 ? '' : plural('locked_vaults', locked.length, formatList(locked));
   show('locked-vaults', r.ok && locked.length > 0);
   show('site', origin !== null);
   $('origin').textContent = origin ?? '';
   $('site').classList.toggle('verified', r.ok);
-  $('site-note').textContent = r.ok ? 'Site vérifié : domaine exact, en https' : '';
+  $('site-note').textContent = r.ok ? t('site_verified') : '';
   showState(r.ok ? true : r.error === 'locked' ? false : null);
   if (!r.ok) {
     say(r.error);
@@ -207,14 +204,13 @@ async function refresh() {
   show('truncated', r.truncated);
   // The first match takes the focus: Enter fills it, as a click would.
   $('entries').querySelector('button')?.focus();
-  if (r.entries.length === 0) sayText('Aucun identifiant enregistré pour ce site exact.');
+  if (r.entries.length === 0) sayText(messageFor('not_found'));
 }
 
 function showPasskeys(on) {
-  $('passkeys-toggle').textContent = on ? 'Désactiver' : 'Activer';
-  $('passkeys-state').textContent = on
-    ? 'Activées : Hirzla propose ses clés d’accès sur les sites en https.'
-    : 'Désactivées : Hirzla ne lit aucune page.';
+  $('passkeys-toggle').textContent = t(on ? 'passkeys_disable' : 'passkeys_enable');
+  $('passkeys-toggle').dataset.on = String(on);
+  $('passkeys-state').textContent = t(on ? 'passkeys_on' : 'passkeys_off');
   show('passkeys-help', !on);
 }
 
@@ -233,11 +229,12 @@ async function togglePasskeys() {
   }
   const on = await passkeyModeOn();
   showPasskeys(on);
-  if (!wasOn && !on) sayText('Les clés d’accès n’ont pas pu être activées.');
+  if (!wasOn && !on) sayText(t('passkeys_failed'));
   button.disabled = false;
 }
 
 async function main() {
+  localizePage(document);
   const [active] = await api.tabs.query({ active: true, currentWindow: true });
   tab = active ?? null;
 
@@ -269,11 +266,11 @@ async function main() {
     if (generated) {
       const used = await useGeneratedForTab(tab, password);
       await refresh();
-      if (!used.ok) return sayText(`Identifiant enregistré, mais pas rempli : ${messageFor(used.error)}`);
-      return sayText('Identifiant enregistré et rempli dans la page.');
+      if (!used.ok) return sayText(t('saved_not_filled', messageFor(used.error)));
+      return sayText(t('saved_filled'));
     }
     await refresh();
-    sayText('Identifiant enregistré.');
+    sayText(t('saved'));
   });
   $('save-cancel').addEventListener('click', closeSaveForm);
 
@@ -303,7 +300,7 @@ async function main() {
   $('passkeys-toggle').addEventListener('click', () => {
     // The permission is asked first, in the click itself: browsers only show their prompt
     // for a user gesture.
-    if ($('passkeys-toggle').textContent === 'Activer') {
+    if ($('passkeys-toggle').dataset.on !== 'true') {
       api.permissions
         .request({ origins: ORIGINS })
         .then((granted) => (granted ? togglePasskeys() : showPasskeys(false)))

@@ -7,7 +7,8 @@
   "type": "module",
   "scripts": {
     "check": "tsc -p tsconfig.json",
-    "captures": "node scripts/captures.mjs"
+    "captures": "node scripts/captures.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "devDependencies": {
     "typescript": "6.0.3"
