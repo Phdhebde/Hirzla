@@ -55,6 +55,9 @@ pub enum DesktopError {
     /// The user closed a dialog without choosing.
     #[error("cancelled")]
     Cancelled,
+    /// The secret has no `http` or `https` address to open.
+    #[error("no web address")]
+    NoWebAddress,
     /// The core refused a server mode request (`docs/api-locale.md` § 15.5).
     #[error("the core refused the server mode request: {}", .0.name())]
     Server(ServerCode),
@@ -85,6 +88,7 @@ impl DesktopError {
             DesktopError::Clipboard => "clipboard",
             DesktopError::Import(_) => "import",
             DesktopError::Cancelled => "cancelled",
+            DesktopError::NoWebAddress => "no_web_address",
             // "access_lost" for the refusal of a locker: the interface shows it apart.
             DesktopError::Server(ServerCode::ServerRefused(4)) => "access_lost",
             DesktopError::Server(c) => c.name(),
@@ -124,6 +128,7 @@ impl DesktopError {
             DesktopError::Clipboard => "Le presse-papiers n'est pas disponible.".into(),
             DesktopError::Import(what) => (*what).to_owned(),
             DesktopError::Cancelled => "Opération annulée.".into(),
+            DesktopError::NoWebAddress => "Ce secret n'a aucune adresse web à ouvrir.".into(),
             DesktopError::Server(c) => server_message(*c),
             DesktopError::Method(c) => method_message(*c),
             DesktopError::Export(c) => crate::locker_export::message(*c),

@@ -531,6 +531,7 @@ export class VaultView {
     );
     for (const li of this.list.children) {
       li.addEventListener("click", () => this.select(li.id.slice(4), false));
+      li.addEventListener("dblclick", () => void this.openSite(li.id.slice(4)));
     }
     if (this.selectedId && !this.shown.some((e) => e.id === this.selectedId)) {
       this.selectedId = null;
@@ -1150,6 +1151,24 @@ export class VaultView {
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (err.code === "not_found") announce(`${label} : aucune valeur.`);
+      else this.hooks.onError(err);
+    }
+  }
+
+  /**
+   * Opens the first web address of a secret in the default browser (double click in the list).
+   * The application reads the address from the vault: the interface names only the secret.
+   * @param {string} id
+   */
+  async openSite(id) {
+    const entry = this.shown.find((e) => e.id === id);
+    if (!entry || entry.trash) return;
+    try {
+      await api.openSite({ locker: entry.locker, id: entry.id });
+      announce(`Site de « ${entry.title} » ouvert dans le navigateur.`);
+    } catch (e) {
+      const err = /** @type {import("./api.js").ApiError} */ (e);
+      if (err.code === "no_web_address") announce(err.message);
       else this.hooks.onError(err);
     }
   }

@@ -34,6 +34,7 @@
 #![forbid(unsafe_code)]
 
 pub mod autotype;
+pub mod browser;
 pub mod clipboard;
 pub mod commands;
 pub mod connections;
@@ -109,6 +110,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::create_secret,
             commands::update_secret,
             commands::secret_sets,
+            browser::open_site,
             commands::delete_secret,
             commands::generate_password,
             commands::copy_generated,

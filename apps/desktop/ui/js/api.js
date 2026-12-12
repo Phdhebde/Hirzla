@@ -171,6 +171,8 @@ export const api = {
   update: (target, changes) => call("update_secret", { target, changes }),
   /** @param {SecretRef} target @returns {Promise<{ urls: string[], tags: string[] }>} */
   secretSets: (target) => call("secret_sets", { target }),
+  /** @param {SecretRef} target @returns {Promise<void>} */
+  openSite: (target) => call("open_site", { target }),
   /** @param {SecretRef} target @param {boolean} purge @returns {Promise<void>} */
   remove: (target, purge) => call("delete_secret", { target, purge }),
   /** @param {{length: number, lower: boolean, upper: boolean, digits: boolean, symbols: boolean}} options @returns {Promise<string>} */

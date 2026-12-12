@@ -14,6 +14,7 @@ const COMMANDS: &[&str] = &[
     "create_secret",
     "update_secret",
     "secret_sets",
+    "open_site",
     "delete_secret",
     "generate_password",
     "copy_generated",

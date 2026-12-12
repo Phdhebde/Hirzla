@@ -441,6 +441,8 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .element {
   display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 12px; align-items: center;
   padding: 7px 10px; min-height: 52px; border-radius: var(--hz-rayon); cursor: pointer;
+  /* A double click opens the site of the secret: it must not select the title. */
+  user-select: none; -webkit-user-select: none;
 }
 .element:hover { background: var(--hz-survol); }
 /* The selected secret is tinted; the keyboard position is outlined, only when the keyboard
