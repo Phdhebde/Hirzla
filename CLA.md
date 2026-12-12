@@ -2,7 +2,7 @@
 Model: adapted from the Harmony Contributor Licence Agreement (harmonyagreements.org,
 "Individual Contributor License Agreement", outbound option "any licence"), in the spirit of
 the Apache Software Foundation Individual CLA, with an explicit right to relicense under
-commercial terms. This text is published in a GitHub gist and signed through CLA Assistant
+other terms. This text is published in a GitHub gist and signed through CLA Assistant
 (cla-assistant.io). Any change to this file must be copied to the gist, and a changed text
 requires a new signature.
 -->
@@ -12,11 +12,11 @@ requires a new signature.
 > **[À FAIRE VALIDER PAR UN JURISTE]** Ce texte est un projet. Il ne doit pas être présenté à
 > la signature avant relecture par un juriste.
 
-Version 1.0 du 2026-11-17.
+Version 1.1 du 2026-12-12 (remplace la version 1.0 du 2026-11-17).
 
 Merci de votre intérêt pour Hirzla. Cet accord fixe les conditions dans lesquelles vous
-apportez une contribution au projet. Il permet à l'auteur de continuer à proposer Hirzla sous
-double licence (AGPL 3.0 ou ultérieure, et licence commerciale, voir `LICENSING.md`). **Vous
+apportez une contribution au projet. Hirzla est distribué sous AGPL 3.0 ou ultérieure (voir
+`LICENSING.md`) ; cet accord laisse à l'auteur le choix de la licence du projet à l'avenir. **Vous
 restez titulaire de vos droits d'auteur** : vous accordez une licence, vous ne cédez rien.
 
 Lisez-le attentivement. En le signant, électroniquement par CLA Assistant ou autrement, vous
@@ -51,8 +51,7 @@ support, connu ou à venir.
 
 2.3. **Choix de licence.** L'Auteur peut distribuer vos Contributions, seules ou intégrées au
 Projet, sous la licence du Projet en vigueur au moment de la soumission, **ainsi que sous
-toute autre licence, libre ou propriétaire, y compris une licence commerciale** accordée
-contre rémunération. En contrepartie, l'Auteur s'engage à continuer de proposer chaque
+toute autre licence, libre ou propriétaire, à titre gratuit ou onéreux**. En contrepartie, l'Auteur s'engage à continuer de proposer chaque
 Contribution sous au moins une licence approuvée par l'Open Source Initiative ou reconnue
 comme libre par la Free Software Foundation, à la date où il la distribue.
 
@@ -116,7 +115,7 @@ les besoins du Projet, et que votre paternité soit mentionnée dans l'historiqu
 option) and the Apache ICLA. You keep your copyright. You grant the author (Max) a perpetual,
 worldwide, royalty-free, irrevocable copyright licence, with the right to sublicense and to
 distribute your contributions under the project licence and under any other licence,
-including commercial ones, provided each contribution stays available under at least one
+free or proprietary, with or without a fee, provided each contribution stays available under at least one
 OSI/FSF-approved licence. You grant a matching patent licence, with termination on patent
 litigation. You represent that you have the right to contribute and that your contributions
 are original or properly identified. Governed by French law.

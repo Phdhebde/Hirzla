@@ -1,6 +1,6 @@
 # ADR 0074 — Double licence : AGPL 3.0 ou ultérieure, et licence commerciale
 
-- Statut : accepté (2026-11-17, décision de l'éditeur) ; remplace l'ADR 0062
+- Statut : remplacé par l'ADR 0095 (2026-12-12) ; accepté le 2026-11-17 (décision de l'éditeur) ; remplace l'ADR 0062
 - Date : 2026-11-17
 
 ## Contexte

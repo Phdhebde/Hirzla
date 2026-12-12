@@ -18,8 +18,7 @@ serveur auto-hébergé qui ne peut lire aucun secret.
 
 Oui. Hirzla est gratuit, sans abonnement, sans compte et sans version payante. C'est un
 logiciel libre sous licence AGPL-3.0, utilisable par les particuliers comme par les
-entreprises et les administrations. Une licence commerciale existe pour les seules
-organisations qui intègrent Hirzla dans un produit fermé et ne peuvent pas respecter l'AGPL.
+entreprises et les administrations.
 
 ### Hirzla est-il open source ?
 

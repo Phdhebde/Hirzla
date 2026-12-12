@@ -124,6 +124,5 @@ is not certified or qualified at this time.
 
 ## License
 
-Dual-licensed: **GNU AGPL 3.0 or later** (`AGPL-3.0-or-later`) for everyone, see
-[LICENSE](LICENSE); and a **commercial license** from the author for those who cannot comply
-with the AGPL. Details: [LICENSING.md](LICENSING.md).
+Hirzla is free software under the **GNU AGPL 3.0 or later** (`AGPL-3.0-or-later`), the same
+license for everyone: see [LICENSE](LICENSE). Details: [LICENSING.md](LICENSING.md).
