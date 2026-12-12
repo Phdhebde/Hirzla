@@ -9,9 +9,6 @@ requires a new signature.
 
 # Accord de licence de contribution de Hirzla
 
-> **[À FAIRE VALIDER PAR UN JURISTE]** Ce texte est un projet. Il ne doit pas être présenté à
-> la signature avant relecture par un juriste.
-
 Version 1.1 du 2026-12-12 (remplace la version 1.0 du 2026-11-17).
 
 Merci de votre intérêt pour Hirzla. Cet accord fixe les conditions dans lesquelles vous
@@ -111,7 +108,7 @@ les besoins du Projet, et que votre paternité soit mentionnée dans l'historiqu
 
 ## Résumé (English)
 
-*Draft, to be reviewed by a lawyer.* Adapted from the Harmony Individual CLA ("any licence"
+Adapted from the Harmony Individual CLA ("any licence"
 option) and the Apache ICLA. You keep your copyright. You grant the author (Max) a perpetual,
 worldwide, royalty-free, irrevocable copyright licence, with the right to sublicense and to
 distribute your contributions under the project licence and under any other licence,
