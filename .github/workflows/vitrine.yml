@@ -1,7 +1,7 @@
 name: Vitrine
 
 # Showcase site hirzla.fr (vitrine/, Astro static output), deployed to the OVHcloud free
-# hosting over FTPS. vitrine/README.md describes the flow, the secrets and the checks.
+# hosting over SFTP. vitrine/README.md describes the flow, the secrets and the checks.
 #
 #   verify  every pull request touching the site, every push to main, every published release:
 #           npm ci, npm audit, types, unit tests, build (latest release read from the GitHub
@@ -119,29 +119,32 @@ jobs:
           path: vitrine/dist
       - name: No legal field left to complete
         run: node scripts/check-dist.mjs --production
-      - name: FTP client
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-      - name: Mirror dist/ to OVH (FTPS explicit by default)
+      - name: SFTP client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp openssh-client
+      - name: Mirror dist/ to OVH over SFTP (pinned host key)
         env:
           OVH_FTP_HOST: ${{ secrets.OVH_FTP_HOST }}
           OVH_FTP_USER: ${{ secrets.OVH_FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
           OVH_FTP_DIR: ${{ secrets.OVH_FTP_DIR }}
-          # Set the repository variable OVH_FTP_TLS to "false" only if the offer refuses FTPS.
-          OVH_FTP_TLS: ${{ vars.OVH_FTP_TLS || 'true' }}
+          OVH_SFTP_KNOWN_HOSTS: ${{ secrets.OVH_SFTP_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
-          test -n "$OVH_FTP_HOST" && test -n "$OVH_FTP_USER" && test -n "$LFTP_PASSWORD" && test -n "$OVH_FTP_DIR"
+          test -n "$OVH_FTP_HOST" && test -n "$OVH_FTP_USER" && test -n "$LFTP_PASSWORD" && test -n "$OVH_FTP_DIR" \
+            || { echo "::error::OVH_FTP_HOST, OVH_FTP_USER, OVH_FTP_PASSWORD and OVH_FTP_DIR are required in the environment vitrine-ovh"; exit 1; }
+          test -n "$OVH_SFTP_KNOWN_HOSTS" \
+            || { echo "::error::OVH_SFTP_KNOWN_HOSTS is required: output of ssh-keyscan for the OVH SFTP server (see vitrine/README.md)"; exit 1; }
           case "$OVH_FTP_DIR" in /*|""|"."|"/") echo "::error::OVH_FTP_DIR must be a relative folder such as www"; exit 1;; esac
-          if [ "$OVH_FTP_TLS" = "true" ]; then
-            TLS="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes;"
-          else
-            echo "::warning::Plain FTP: credentials and files travel unencrypted."
-            TLS="set ftp:ssl-allow false;"
-          fi
+          # The server key is pinned: the connection fails if it does not match the secret.
+          kh="$RUNNER_TEMP/ovh_known_hosts"
+          printf '%s\n' "$OVH_SFTP_KNOWN_HOSTS" > "$kh"
+          chmod 600 "$kh"
+          ssh-keygen -F "$OVH_FTP_HOST" -f "$kh" > /dev/null \
+            || { echo "::error::OVH_SFTP_KNOWN_HOSTS has no key for the host in OVH_FTP_HOST"; exit 1; }
           # --delete only ever applies inside OVH_FTP_DIR; nothing outside it is touched.
-          lftp --env-password -u "$OVH_FTP_USER" "$OVH_FTP_HOST" -e "
-            $TLS
+          lftp --env-password -u "$OVH_FTP_USER" "sftp://$OVH_FTP_HOST" -e "
+            set sftp:auto-confirm no;
+            set sftp:connect-program 'ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$kh -o PubkeyAuthentication=no';
             set net:max-retries 3; set net:timeout 30; set cmd:fail-exit yes;
             mirror --reverse --delete --only-newer --parallel=4 --no-perms --verbose=1 dist/ $OVH_FTP_DIR;
             bye"
