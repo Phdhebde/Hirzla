@@ -1,0 +1,167 @@
+name: Vitrine
+
+# Showcase site hirzla.fr (vitrine/, Astro static output), deployed to the OVHcloud free
+# hosting over FTPS. vitrine/README.md describes the flow, the secrets and the checks.
+#
+#   verify  every pull request touching the site, every push to main, every published release:
+#           npm ci, npm audit, types, unit tests, build (latest release read from the GitHub
+#           API), weight budgets, HTML validation, security and privacy checks of dist/,
+#           Playwright (pages, download with and without JavaScript, themes, reduced motion,
+#           cookies and third-party requests), axe-core, Lighthouse CI.
+#   deploy  push to main, published release (the download page then shows the new version a
+#           few minutes later) or manual run; protected environment `vitrine-ovh`. Mirrors
+#           dist/ to OVH_FTP_DIR, then checks the live headers.
+#
+# Actions are pinned by commit SHA. Secrets live in the environment `vitrine-ovh` only and are
+# never echoed.
+on:
+  pull_request:
+    paths: ["vitrine/**", "brand/**", "website/docs/assets/captures/**", "website/docs/assets/fonts/**", ".github/workflows/vitrine.yml"]
+  push:
+    branches: [main]
+    paths: ["vitrine/**", "brand/**", "website/docs/assets/captures/**", "website/docs/assets/fonts/**", ".github/workflows/vitrine.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vitrine-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: vitrine
+
+env:
+  LHCI_VERSION: "0.17.0"
+
+jobs:
+  verify:
+    name: Build and verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A release event points at the tag; the site is always built from main.
+          ref: ${{ github.event_name == 'release' && 'main' || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: vitrine/package-lock.json
+      - name: Install (lockfile only, no install scripts but sharp's)
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Type check
+        run: npx astro check
+      - name: Unit tests (password generator)
+        run: npm run test:unit
+      - name: Build (latest release from the GitHub API, committed release.json as fallback)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
+      - name: Weight budgets
+        run: npm run size
+      - name: Security, privacy and SEO checks of dist/
+        run: npm run check:dist
+      - name: HTML validation
+        run: npx html-validate "dist/**/*.html"
+      - name: Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (pages, CSP, download, themes, motion, cookies, axe-core)
+        run: npx playwright test
+      - name: Lighthouse CI (mobile, budgets)
+        run: npx --yes "@lhci/cli@${LHCI_VERSION}" autorun
+      - name: Reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitrine-rapports
+          path: |
+            vitrine/playwright-report/
+            vitrine/.lighthouseci/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitrine-dist
+          path: vitrine/dist/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to OVHcloud
+    needs: verify
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: vitrine-ovh
+      url: https://hirzla.fr
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'main' || github.ref }}
+          persist-credentials: false
+          sparse-checkout: vitrine/scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vitrine-dist
+          path: vitrine/dist
+      - name: No legal field left to complete
+        run: node scripts/check-dist.mjs --production
+      - name: FTP client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Mirror dist/ to OVH (FTPS explicit by default)
+        env:
+          OVH_FTP_HOST: ${{ secrets.OVH_FTP_HOST }}
+          OVH_FTP_USER: ${{ secrets.OVH_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
+          OVH_FTP_DIR: ${{ secrets.OVH_FTP_DIR }}
+          # Set the repository variable OVH_FTP_TLS to "false" only if the offer refuses FTPS.
+          OVH_FTP_TLS: ${{ vars.OVH_FTP_TLS || 'true' }}
+        run: |
+          set -euo pipefail
+          test -n "$OVH_FTP_HOST" && test -n "$OVH_FTP_USER" && test -n "$LFTP_PASSWORD" && test -n "$OVH_FTP_DIR"
+          case "$OVH_FTP_DIR" in /*|""|"."|"/") echo "::error::OVH_FTP_DIR must be a relative folder such as www"; exit 1;; esac
+          if [ "$OVH_FTP_TLS" = "true" ]; then
+            TLS="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes;"
+          else
+            echo "::warning::Plain FTP: credentials and files travel unencrypted."
+            TLS="set ftp:ssl-allow false;"
+          fi
+          # --delete only ever applies inside OVH_FTP_DIR; nothing outside it is touched.
+          lftp --env-password -u "$OVH_FTP_USER" "$OVH_FTP_HOST" -e "
+            $TLS
+            set net:max-retries 3; set net:timeout 30; set cmd:fail-exit yes;
+            mirror --reverse --delete --only-newer --parallel=4 --no-perms --verbose=1 dist/ $OVH_FTP_DIR;
+            bye"
+      - name: Live checks (headers, redirection, download page)
+        run: |
+          set -euo pipefail
+          sleep 20
+          h="$(curl -sSI https://hirzla.fr/)"
+          echo "$h"
+          missing=""
+          for header in content-security-policy strict-transport-security x-content-type-options referrer-policy permissions-policy x-frame-options cross-origin-opener-policy; do
+            echo "$h" | grep -qi "^$header:" || missing="$missing $header"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Headers missing on https://hirzla.fr/:$missing (check mod_headers on the offer; see vitrine/README.md)"
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://hirzla.fr/)"
+          echo "http → $code"
+          case "$code" in 301\ https://hirzla.fr/*) ;; *) echo "::error::http://hirzla.fr/ does not redirect to https (got $code)"; exit 1;; esac
+          page="$(curl -sS https://hirzla.fr/telecharger/)"
+          echo "$page" | grep -q "Télécharger Hirzla" || { echo "::error::download page not served"; exit 1; }
+          curl -sS -o /dev/null -w '%{http_code}\n' https://hirzla.fr/.well-known/security.txt | grep -q 200 || { echo "::error::security.txt missing"; exit 1; }
+          echo "Live site OK"

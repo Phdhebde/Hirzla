@@ -1,0 +1,110 @@
+---
+/**
+ * Server mode diagram: devices exchange opaque blocks with a blind server, and the key
+ * transparency log grows (append-only). One-shot animation on view (under 5 s), replay
+ * button; the static state shows everything.
+ */
+interface Props { id?: string; compact?: boolean }
+const { id = 'schema-serveur', compact = false } = Astro.props;
+const entries = ['Clé d’Alice', 'Appareil de Bruno', 'Clé de Chloé', 'Révocation', 'Appareil d’Alice'];
+---
+<div class:list={['schema-serveur', { compact }]} id={id} data-joue>
+  <svg viewBox="0 0 720 300" role="img" aria-labelledby={`${id}-t`}>
+    <title id={`${id}-t`}>
+      Trois postes échangent des blocs chiffrés et signés avec le serveur hirzlad. Le serveur,
+      représenté les yeux bandés, range et redistribue les blocs sans pouvoir les lire.
+    </title>
+    <defs>
+      <g id={`${id}-poste`}>
+        <rect x="-46" y="-32" width="92" height="60" rx="8" class="poste-ecran" />
+        <rect x="-18" y="30" width="36" height="5" rx="2" class="poste-pied" />
+      </g>
+      <g id={`${id}-bloc`}>
+        <rect x="-9" y="-9" width="18" height="18" rx="3" class="bloc" />
+        <path d="M-4 -1v-2a4 4 0 0 1 8 0v2" class="cadenas" />
+        <rect x="-5" y="-1" width="10" height="7" rx="1.5" class="cadenas-corps" />
+      </g>
+    </defs>
+
+    <!-- Lines -->
+    <path d="M150 70 H 300" class="lien" />
+    <path d="M150 230 H 300" class="lien" />
+    <path d="M420 150 H 570" class="lien" />
+
+    <!-- Devices -->
+    <g transform="translate(100 70)"><use href={`#${id}-poste`} /><text y="62" class="libelle">Poste d’Alice</text></g>
+    <g transform="translate(100 230)"><use href={`#${id}-poste`} /><text y="62" class="libelle">Poste de Bruno</text></g>
+    <g transform="translate(620 150)"><use href={`#${id}-poste`} /><text y="62" class="libelle">Poste de Chloé</text></g>
+
+    <!-- Blind server -->
+    <g transform="translate(360 150)">
+      <rect x="-60" y="-78" width="120" height="156" rx="14" class="serveur" />
+      <rect x="-40" y="-52" width="80" height="10" rx="3" class="baie" />
+      <rect x="-40" y="-34" width="80" height="10" rx="3" class="baie" />
+      <rect x="-40" y="-16" width="80" height="10" rx="3" class="baie" />
+      <!-- blindfold -->
+      <path d="M-62 18 Q0 4 62 18 L62 36 Q0 22 -62 36 Z" class="bandeau" />
+      <path d="M58 22 l18 -10 M58 30 l20 4" class="bandeau-noeud" />
+      <text y="64" class="libelle libelle-serveur">hirzlad</text>
+      <text y="104" class="libelle petit-libelle">ne voit que des blocs opaques</text>
+    </g>
+
+    <!-- Moving blocks (end positions are their static places) -->
+    <g class="voyage v1"><use href={`#${id}-bloc`} transform="translate(225 70)" /></g>
+    <g class="voyage v2"><use href={`#${id}-bloc`} transform="translate(495 150)" /></g>
+    <g class="voyage v3"><use href={`#${id}-bloc`} transform="translate(225 230)" /></g>
+  </svg>
+
+  {!compact && (
+    <div class="registre">
+      <p class="registre-titre">Registre de transparence des clés <span class="texte-secondaire">: en ajout seul</span></p>
+      <ol class="registre-liste">
+        {entries.map((e, i) => <li class={`entree e${i + 1}`}><span class="mono">#{(i + 1).toString().padStart(3, '0')}</span> {e}</li>)}
+      </ol>
+      <p class="petit texte-secondaire">
+        Chaque poste garde la tête du registre. Une clé substituée, une vue différente montrée à
+        chacun ou un retour à une sauvegarde : le registre devient « suspect » et le partage s’arrête.
+      </p>
+    </div>
+  )}
+  <button type="button" class="bouton bouton-gris bouton-petit rejouer" data-rejouer={id}>Rejouer l’animation</button>
+</div>
+
+<style>
+  .schema-serveur { position: relative; }
+  svg { width: 100%; height: auto; display: block; }
+  .lien { stroke: var(--hz-bordure); stroke-width: 2; stroke-dasharray: 4 6; fill: none; }
+  .poste-ecran { fill: var(--hz-surface-2); stroke: var(--hz-texte-secondaire); stroke-width: 2; }
+  .poste-pied { fill: var(--hz-texte-secondaire); }
+  .serveur { fill: var(--hz-surface-2); stroke: var(--hz-texte); stroke-width: 2; }
+  .baie { fill: var(--hz-bordure); }
+  .bandeau { fill: var(--hz-texte); }
+  .bandeau-noeud { stroke: var(--hz-texte); stroke-width: 4; stroke-linecap: round; fill: none; }
+  .bloc { fill: var(--hz-repere); }
+  .cadenas { stroke: var(--hz-fonte); stroke-width: 1.6; fill: none; }
+  .cadenas-corps { fill: var(--hz-fonte); }
+  .libelle { fill: var(--hz-texte); font: 500 15px var(--hz-font-titre); text-anchor: middle; }
+  .libelle-serveur { font-family: var(--hz-font-mono); font-size: 15px; }
+  .petit-libelle { fill: var(--hz-texte-secondaire); font: 400 13px var(--hz-font-texte); }
+
+  .registre { margin-top: 1.25rem; }
+  .registre-titre { font-family: var(--hz-font-titre); font-weight: 500; margin-bottom: 0.6rem; }
+  .registre-liste { list-style: none; padding: 0; margin: 0 0 0.9rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .entree { background: var(--hz-surface-2); border-left: 3px solid var(--hz-repere); border-radius: 8px; padding: 0.4rem 0.75rem; font-size: 0.9rem; }
+  .entree .mono { color: var(--hz-texte-secondaire); font-size: 0.82rem; }
+  .rejouer { margin-top: 0.75rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .schema-serveur:not(.joue) .voyage { opacity: 0; }
+    :global(.js) .schema-serveur:not(.joue) .entree { opacity: 0; }
+    .joue .v1 { animation: aller 1.6s var(--hz-ease-in-out) 0.1s both; }
+    .joue .v2 { animation: retour 1.6s var(--hz-ease-in-out) 1.1s both; }
+    .joue .v3 { animation: aller 1.6s var(--hz-ease-in-out) 2.1s both; }
+    .joue .entree { animation: ajout 0.5s var(--hz-ease-out) both; }
+    .joue .e1 { animation-delay: 0.6s; } .joue .e2 { animation-delay: 1.2s; } .joue .e3 { animation-delay: 1.8s; }
+    .joue .e4 { animation-delay: 2.4s; } .joue .e5 { animation-delay: 3s; }
+  }
+  @keyframes aller { from { transform: translateX(-75px); opacity: 0; } 15% { opacity: 1; } to { transform: none; opacity: 1; } }
+  @keyframes retour { from { transform: translateX(75px); opacity: 0; } 15% { opacity: 1; } to { transform: none; opacity: 1; } }
+  @keyframes ajout { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+</style>

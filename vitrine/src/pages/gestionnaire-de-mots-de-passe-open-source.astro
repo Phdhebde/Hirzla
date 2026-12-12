@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cta from '../components/Cta.astro';
+import { docs, repoFile, REPO_URL } from '../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+
+const title = 'Gestionnaire de mots de passe open source';
+const description =
+  'Hirzla, gestionnaire de mots de passe libre (AGPL) : code, format, protocole et modèle de menace publiés, compilation Linux reproductible, SBOM.';
+const path = '/gestionnaire-de-mots-de-passe-open-source/';
+
+const publies = [
+  { fichier: 'docs/format.md', role: 'Format du coffre : comment chaque secret, casier et historique est chiffré et rangé sur le disque.' },
+  { fichier: 'docs/sync-protocol.md', role: 'Protocole de synchronisation du mode Serveur : opérations chiffrées et signées, fusion déterministe.' },
+  { fichier: 'docs/crypto.md', role: 'Dossier cryptographique : suite hybride, hiérarchie des clés, transport, mécanismes d’interopérabilité.' },
+  { fichier: 'docs/modele-de-menace.md', role: 'Modèle de menace : adversaires, parades, hypothèses et risques résiduels assumés.' },
+  { fichier: 'docs/cible-de-securite.md', role: 'Cible de sécurité : périmètre préparé pour une évaluation CSPN.' },
+  { fichier: 'docs/adr', role: 'Décisions d’architecture (ADR) : chaque choix, ses options écartées et ses conséquences.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: 'fr-FR',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base title={title} description={description} crumbs={[{ name: 'Open source', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Logiciel libre"
+    title="Un gestionnaire de mots de passe open source, vérifiable de bout en bout"
+    lead="Hirzla est un gestionnaire de mots de passe libre et gratuit, publié sous licence AGPL-3.0-or-later. Son code, le format de son coffre, son protocole de synchronisation et son modèle de menace sont publics : vous pouvez vérifier ce qu’il fait de vos secrets au lieu de le croire sur parole."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Pourquoi l’open source compte pour un gestionnaire de mots de passe</h2>
+      <p>
+        Un gestionnaire de mots de passe garde les clés de tout le reste. Avec un logiciel fermé, vous faites confiance à
+        une promesse : que le chiffrement est celui annoncé, qu’aucune donnée ne part ailleurs, qu’aucune porte dérobée
+        n’existe. Avec un logiciel ouvert, ces affirmations deviennent vérifiables. N’importe qui peut lire le code,
+        le compiler, comparer le résultat aux fichiers publiés et signaler un écart.
+      </p>
+      <p>
+        L’ouverture protège aussi votre avenir. Si l’éditeur disparaît ou change de cap, le code reste disponible, et le
+        format du coffre est documenté : vos données ne sont pas enfermées dans un format que vous ne pourriez plus lire.
+      </p>
+
+      <h2>Qu’est-ce qui est publié ?</h2>
+      <p>
+        Tout le code de Hirzla est dans le <a href={REPO_URL}>dépôt GitHub</a> : le noyau, l’application, la ligne de
+        commande, l’extension et le serveur <code>hirzlad</code>. Hirzla n’implémente aucun algorithme lui-même : il
+        assemble des primitives de bibliothèques auditées, AWS-LC par <code>aws-lc-rs</code> et des crates RustCrypto.
+        Au-delà du code, le dépôt publie les spécifications qui permettent de le relire :
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Spécifications publiées dans le dépôt</caption>
+          <thead>
+            <tr><th scope="col">Document</th><th scope="col">Ce qu’il décrit</th></tr>
+          </thead>
+          <tbody>
+            {publies.map((d) => (
+              <tr>
+                <th scope="row"><a href={repoFile(d.fichier)}><code>{d.fichier}</code></a></th>
+                <td>{d.role}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <p>
+        Le format et le protocole sont spécifiés avant d’être codés : un changement de format passe par une décision
+        écrite et un numéro de version. Les choix difficiles sont expliqués, y compris quand ils laissent un risque, comme
+        le canal TLS en ML-KEM-768 ou Windows Hello et Touch ID en cryptographie classique. Ces risques figurent dans le
+        <a href={repoFile('docs/modele-de-menace.md')}>modèle de menace</a>, pas en petits caractères.
+      </p>
+
+      <h2>Que dit la licence AGPL ?</h2>
+      <p>
+        Hirzla est distribué sous la GNU Affero General Public License, version 3 ou ultérieure. C’est sa seule licence,
+        la même pour tous, gratuitement. Vous pouvez l’utiliser, l’étudier, le modifier et le redistribuer, à titre
+        personnel ou professionnel. Si vous distribuez une version, ou si vous laissez des utilisateurs interagir par le
+        réseau avec une version modifiée, vous leur fournissez le code source correspondant. Une organisation qui déploie
+        <code>hirzlad</code> sans le modifier n’a aucune formalité à accomplir. Le résumé complet est sur la page
+        <a href="/licence/">licence</a> et dans <a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a>.
+      </p>
+
+      <h2>Comment vérifier que le binaire correspond au code ?</h2>
+      <p>
+        Lire le code ne sert à rien si le fichier que vous installez a été compilé à partir d’autre chose. Hirzla publie
+        trois éléments pour relier les deux :
+      </p>
+      <ul>
+        <li>
+          <strong>Compilation reproductible des exécutables Linux</strong> : deux compilations de la même étiquette donnent
+          les mêmes octets, et la CI le contrôle à chaque demande de fusion. Les paquets d’installation eux-mêmes ne sont
+          pas reproductibles ; ce sont les exécutables qu’ils contiennent qui le sont.
+        </li>
+        <li>
+          <strong>Nomenclature logicielle</strong> (<a href="/glossaire/#sbom">SBOM</a>, CycloneDX 1.5) de chaque
+          exécutable et de chaque plateforme, publiée avec chaque version dans des fichiers <code>*.cdx.json</code>.
+        </li>
+        <li>
+          <strong>Attestation de <a href="/glossaire/#provenance">provenance</a> Sigstore</strong> pour chaque fichier,
+          vérifiable par <code>gh attestation verify &lt;fichier&gt; --repo Phdhebde/Hirzla</code>.
+        </li>
+      </ul>
+      <p>
+        Chaque version publie aussi un fichier <code>SHA256SUMS</code> et un manifeste des clients signé en hybride par la
+        clé d’éditeur : le noyau refuse de démarrer si ce manifeste ne vérifie pas. La procédure est dans la documentation
+        <a href={docs('/installer/')}>télécharger et vérifier Hirzla</a>.
+      </p>
+
+      <h2>Open source ne veut pas dire audité</h2>
+      <div class="encadre">
+        <p>
+          Hirzla n’a pas encore été audité par un tiers indépendant. Que le code soit public permet un audit ; cela ne
+          garantit pas qu’il a eu lieu.
+        </p>
+      </div>
+      <p>
+        Ce qui existe aujourd’hui : une <a href={repoFile('docs/evaluation/revue-interne.md')}>revue de sécurité interne</a>
+        publiée avec ses constats et leurs corrections, des tests sur les vecteurs officiels du NIST (ACVP, CAVP), les
+        vecteurs Wycheproof et ceux de la RFC 9106, dix-sept cibles de fuzzing lancées par la CI, et un test de temps
+        constant pour le partage de secret. Un dossier d’évaluation CSPN est en préparation : l’évaluation est visée, elle
+        n’est pas obtenue. Conçu selon les recommandations de l’ANSSI. Ni certifié ni qualifié à ce jour.
+      </p>
+      <p>
+        Vous avez trouvé une faille ? La page <a href="/securite/signaler/">signaler une vulnérabilité</a> explique
+        comment la transmettre en privé.
+      </p>
+
+      <h2>Et pour contribuer ?</h2>
+      <p>
+        Les contributions sont reçues après signature d’un accord de contribution : vous gardez vos droits d’auteur. La
+        licence ne concède aucun droit sur le nom ni le logo : une version dérivée distribuée par un tiers porte un autre
+        nom. Les autres gestionnaires libres, comme KeePassXC, Bitwarden ou Proton Pass, ont chacun leur licence et leur
+        historique d’audits : le <a href="/comparatif/">comparatif</a> les met côte à côte.
+      </p>
+
+      <h2>Pour aller plus loin</h2>
+      <ul>
+        <li><a href="/guides/choisir-un-gestionnaire-de-mots-de-passe/">Choisir un gestionnaire de mots de passe</a> : les critères qui comptent vraiment.</li>
+        <li><a href="/guides/recommandations-anssi-cnil/">Recommandations de l’ANSSI et de la CNIL</a> sur les mots de passe.</li>
+        <li><a href="/securite/">La sécurité de Hirzla</a>, dans le détail.</li>
+      </ul>
+    </div>
+  </section>
+
+  <Cta
+    title="Lisez le code, puis installez"
+    text="Tout est public : le code, les spécifications, les risques assumés. Hirzla est gratuit et sans compte."
+    primary={{ href: '/telecharger/', label: 'Télécharger Hirzla' }}
+    secondary={{ href: REPO_URL, label: 'Voir le code sur GitHub' }}
+  />
+</Base>

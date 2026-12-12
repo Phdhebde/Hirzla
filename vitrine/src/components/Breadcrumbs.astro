@@ -1,0 +1,24 @@
+---
+import type { Crumb } from '../lib/schema';
+interface Props { crumbs: Crumb[] }
+const { crumbs } = Astro.props;
+---
+<nav class="fil conteneur" aria-label="Fil d’Ariane">
+  <ol>
+    {crumbs.map((c, i) => (
+      <li>
+        {i < crumbs.length - 1
+          ? <a href={c.href}>{c.name}</a>
+          : <span aria-current="page">{c.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .fil { padding-top: 1.25rem; font-size: 0.88rem; color: var(--hz-texte-secondaire); }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+  li + li::before { content: "/"; margin-right: 0.5rem; color: var(--hz-bordure); }
+  a { color: var(--hz-texte-secondaire); text-decoration: none; }
+  a:hover { color: var(--hz-texte); text-decoration: underline; }
+  [aria-current] { color: var(--hz-texte); }
+</style>

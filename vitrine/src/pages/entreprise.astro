@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cta from '../components/Cta.astro';
+import { docs, repoFile } from '../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+
+const title = 'Gestionnaire de mots de passe pour entreprise';
+const description =
+  'Partager des mots de passe en organisation sans les confier à un tiers : serveur Hirzla auto-hébergé aveugle, rôles, quorum, journal d’audit vers un SIEM.';
+const path = '/entreprise/';
+
+const besoins = [
+  { besoin: 'Garder les secrets sur votre infrastructure', reponse: 'Serveur hirzlad auto-hébergé sous Linux x86-64, sans aucune connexion sortante.' },
+  { besoin: 'Ne pas faire de l’hébergeur un point de fuite', reponse: 'Serveur aveugle : il ne détient aucune clé capable de desceller un secret.' },
+  { besoin: 'Savoir qui a accès à quoi', reponse: 'Cinq rôles par casier, attribués et signés par ses propriétaires.' },
+  { besoin: 'Éviter qu’une seule personne détourne un casier', reponse: 'Quorum pour retirer un propriétaire plus ancien, quarantaine, gel du casier.' },
+  { besoin: 'Tracer pour l’audit interne', reponse: 'Journal chaîné et signé, sans valeur de secret, exporté par syslog TLS vers votre SIEM.' },
+  { besoin: 'Réagir à un poste perdu ou à un départ', reponse: 'Révocation d’un appareil seul ou retrait d’un membre, avec rotation des clés de casier.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: 'fr-FR',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base title={title} description={description} crumbs={[{ name: 'Entreprise', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Organisations"
+    title="Partager des mots de passe dans une organisation, sans les confier à un tiers"
+    lead="Hirzla permet à une organisation de partager des mots de passe entre équipes sur sa propre infrastructure. Le mode Serveur relie les postes à un serveur hirzlad que vous hébergez et qui ne peut lire aucun secret. Le logiciel est libre et gratuit, sans licence par utilisateur."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Le problème à résoudre</h2>
+      <p>
+        Dans une équipe, les identifiants partagés finissent souvent dans un tableur, un message ou un service en ligne dont
+        l’hébergeur détient, de fait, une copie exploitable. Un gestionnaire de mots de passe d’équipe doit répondre à trois
+        questions : où sont les secrets, qui peut les lire, et que se passe-t-il quand quelqu’un part ou qu’un poste est
+        perdu. Hirzla y répond par la cryptographie plutôt que par la confiance dans un administrateur.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Besoins d’une organisation et réponse de Hirzla</caption>
+          <thead>
+            <tr><th scope="col">Besoin</th><th scope="col">Réponse</th></tr>
+          </thead>
+          <tbody>
+            {besoins.map((b) => (
+              <tr><th scope="row">{b.besoin}</th><td>{b.reponse}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <h2>Comment les droits sont-ils garantis ?</h2>
+      <p>
+        Dans Hirzla, un droit est une clé. Donner accès à un casier, c’est chiffrer la clé de ce casier pour la personne,
+        depuis le poste d’un propriétaire. Le serveur ne peut pas le faire à sa place ni s’accorder un droit. L’administrateur
+        du serveur crée les comptes, descelle et sauvegarde le serveur et consulte le journal d’audit ; il ne lit aucun
+        secret, ne s’ajoute à aucun casier et ne réinitialise aucun mot de passe maître
+        (<a href={docs('/administrer/comptes/')}>comptes et invitations</a>).
+      </p>
+      <p>
+        Chaque casier a ses rôles : Propriétaire, Gestionnaire, Éditeur, Lecteur et Auditeur, ce dernier voyant le journal
+        sans aucune valeur. Seul un propriétaire plus ancien agit seul ; retirer un propriétaire plus ancien exige un
+        <a href="/glossaire/#quorum">quorum</a>, deux par défaut. Les opérations concurrentes d’une révocation sont mises en
+        <a href="/glossaire/#quarantaine">quarantaine</a>. Un <a href="/glossaire/#registre-de-transparence">registre de
+        transparence</a> des clés, en ajout seul, détecte une substitution de clé ou un serveur restauré d’une ancienne
+        sauvegarde, et alerte un membre si un appareil inconnu est inscrit à son nom. Le guide
+        <a href="/guides/partager-des-mots-de-passe-en-equipe/">partager des mots de passe en équipe</a> détaille ces
+        pratiques.
+      </p>
+
+      <h2>Départs, postes perdus, traçabilité</h2>
+      <ul>
+        <li>
+          <strong>Poste perdu</strong> : un appareil se révoque seul, sans retirer le membre ; les clés des casiers concernés
+          tournent. Depuis la version 2.1.0, un appareil révoqué qui se reconnecte efface de lui-même ses copies des casiers
+          partagés (effacement coopératif : un appareil resté hors ligne garde sa copie chiffrée).
+        </li>
+        <li>
+          <strong>Départ</strong> : les propriétaires retirent le membre de chaque casier, ce qui renouvelle la clé du
+          casier. Changez ensuite les mots de passe qu’il a pu lire : qui a pu lire a pu copier.
+        </li>
+        <li>
+          <strong>Audit</strong> : le serveur tient un <a href="/glossaire/#journal-d-audit">journal d’audit</a> chaîné et
+          signé (SHA3-256), exportable au format CEF par syslog TLS vers votre SIEM, vérifiable hors ligne avec la clé du
+          serveur épinglée (<a href={docs('/administrer/exploitation/')}>exploiter le serveur</a>).
+        </li>
+      </ul>
+
+      <h2>Exploitation : ce que demande le serveur</h2>
+      <p>
+        <code>hirzlad</code> tourne sous Linux x86-64, écoute sur le port 7443 par défaut et sépare un port d’administration
+        protégé par certificat client. Il s’adresse par adresse IP et n’ouvre aucune connexion sortante : il peut vivre sur un
+        réseau sans accès Internet. Sa clé racine est sous sceau, partagée entre des dépositaires : il faut un quorum de
+        parts pour le desceller au démarrage. Ces parts n’ouvrent aucun secret d’utilisateur. Les prérequis et la procédure
+        sont dans la documentation <a href={docs('/administrer/')}>installer le serveur</a> ; le détail produit est sur la
+        page <a href="/serveur/">mode Serveur</a>.
+      </p>
+      <p>
+        Côté postes, Hirzla est livré en MSI pour Windows 10 et 11, en paquets deb et rpm pour Linux et en <code>.pkg</code>
+        pour macOS sur puce Apple. Les mises à jour ne sont jamais cherchées en ligne : nouvel installeur, dépôt de paquets
+        interne ou paquet hors ligne signé (<a href={docs('/installer/mise-a-jour/')}>mettre à jour Hirzla</a>). Les
+        installeurs ne portent pas encore de signature Authenticode ni Apple : prévoyez l’avertissement SmartScreen ou
+        Gatekeeper dans votre procédure de déploiement.
+      </p>
+
+      <h2>Licence : déployer en interne sans formalité</h2>
+      <p>
+        Hirzla est sous AGPL-3.0-or-later, sa seule licence, gratuite pour tous. Une organisation qui installe
+        <code>hirzlad</code> et les postes, sans modification, pour ses équipes, peut le faire sans formalité. Si vous
+        modifiez le programme, proposez le code source de votre version à vos utilisateurs ; si vous la proposez à des tiers,
+        publiez-le sous AGPL. Vos fichiers de configuration, rôles et politiques ne sont pas des modifications
+        (<a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a>, page <a href="/licence/">licence</a>).
+      </p>
+
+      <h2>Où en est l’évaluation ?</h2>
+      <p>
+        Conçu selon les recommandations de l’ANSSI. Ni certifié ni qualifié à ce jour. Un dossier d’évaluation CSPN est en
+        préparation, avec une <a href={repoFile('docs/cible-de-securite.md')}>cible de sécurité</a> publique : l’évaluation
+        est visée, pas obtenue. Hirzla n’a pas encore d’audit externe indépendant. Il ne revendique la conformité à aucun
+        référentiel ; le guide <a href="/guides/recommandations-anssi-cnil/">recommandations de l’ANSSI et de la CNIL</a>
+        rappelle ce que ces autorités conseillent pour les mots de passe.
+      </p>
+      <p>
+        Hirzla fait partie de la gamme Hornn (bastion PAM). Une
+        <a href={repoFile('docs/integration-hornn.md')}>spécification d’intégration</a> décrit comment l’agent du bastion
+        utilise un secret de Hirzla sans que l’utilisateur le voie.
+      </p>
+
+      <h2>Ce qu’il faut savoir avant de choisir</h2>
+      <ul>
+        <li>Pas d’application mobile publiée : Android et iOS sont en développement.</li>
+        <li>Pas d’interface web : chaque membre utilise l’application de poste, la ligne de commande ou l’extension.</li>
+        <li>Le serveur connaît des métadonnées : identifiants, tailles bourrées, heures de connexion, graphe des opérations. Jamais un contenu ni un nom de casier.</li>
+        <li>Vous exploitez le serveur : sauvegardes, certificats et garde des parts du sceau sont à votre charge.</li>
+      </ul>
+      <p>
+        Pour situer Hirzla face aux offres d’équipe de Bitwarden, 1Password ou Proton Pass, consultez le
+        <a href="/comparatif/">comparatif</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Évaluez le mode Serveur chez vous"
+    text="Un serveur Linux, quelques postes, des dépositaires pour le sceau : tout est gratuit et documenté."
+    primary={{ href: '/serveur/', label: 'Découvrir le mode Serveur' }}
+    secondary={{ href: '/contact/', label: 'Nous contacter' }}
+  />
+</Base>

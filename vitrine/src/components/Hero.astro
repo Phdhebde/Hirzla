@@ -1,0 +1,97 @@
+---
+/**
+ * Home hero. The vault image (rendered from the 3D scene, AVIF + WebP) is the default; the
+ * live scene replaces it only when src/scripts/hero.ts decides the device can run it. The
+ * scene is decorative: its text equivalent is the visually hidden paragraph below.
+ */
+import { Picture } from 'astro:assets';
+import poster from '../assets/coffre-scelle.png';
+---
+<section class="heros scene-sombre" data-heros aria-labelledby="titre-accueil">
+  <div class="heros-colle">
+    <div class="heros-fond fond-grille" aria-hidden="true"></div>
+    <div class="conteneur heros-grille">
+      <div class="heros-texte">
+        <p class="surtitre">Logiciel libre · Windows, macOS, Linux</p>
+        <h1 id="titre-accueil">Coffre-fort de mots de passe post&#8209;quantique, libre et&nbsp;gratuit.</h1>
+        <p class="chapeau">Seul sur un poste, ou relié à un serveur qui ne peut rien lire.</p>
+        <div class="boutons">
+          <a class="bouton bouton-principal" href="/telecharger/" data-telecharger>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            <span data-libelle>Télécharger</span>
+          </a>
+          <a class="bouton bouton-contour" href="/securite/">Comprendre la sécurité</a>
+        </div>
+        <ul class="heros-faits">
+          <li>Sans compte ni télémétrie</li>
+          <li>ML-KEM-1024 + ECDH P-384</li>
+          <li>Licence AGPL-3.0</li>
+        </ul>
+      </div>
+      <div class="heros-visuel">
+        <div class="scene-3d" data-scene>
+          <Picture src={poster} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 760, 1100]}
+            sizes="(min-width: 64rem) 560px, 90vw" loading="eager" fetchpriority="high" class="affiche" />
+        </div>
+        <p class="etat etat-scelle etat-coffre" data-etat-coffre aria-hidden="true">Coffre scellé</p>
+        <button type="button" class="bouton bouton-gris bouton-petit gyro" data-gyro hidden>Suivre l’inclinaison du téléphone</button>
+        <p class="visually-hidden">
+          Illustration : une porte de coffre-fort hexagonale en métal sombre. Deux anneaux
+          hexagonaux, la couche classique et la couche post-quantique, entourent un noyau orange.
+          Au défilement, la porte se ferme, les anneaux se resserrent sans aligner leurs
+          ouvertures, les pênes se verrouillent et le noyau passe de l’état ouvert à l’état scellé.
+        </p>
+      </div>
+    </div>
+    <a class="heros-suite" href="#modes" aria-label="Découvrir les deux modes">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
+  </div>
+</section>
+
+<style>
+  .heros { position: relative; isolation: isolate; }
+  .heros-colle { position: relative; min-height: min(100svh - var(--hz-entete), 56rem); display: flex; align-items: center; overflow: hidden; padding-block: clamp(2.5rem, 6vw, 4rem); }
+  /* With the live scene, the hero is taller and its content sticks while the door closes. */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    :global(.heros-anime) { height: 230vh; }
+    :global(.heros-anime) .heros-colle { position: sticky; top: var(--hz-entete); height: calc(100svh - var(--hz-entete)); min-height: 0; }
+  }
+
+  .heros-fond {
+    position: absolute; inset: 0; z-index: -1;
+    mask-image: radial-gradient(ellipse 70% 70% at 70% 45%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 70% 45%, #000 20%, transparent 75%);
+  }
+  .heros-grille { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  @media (min-width: 64rem) { .heros-grille { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+  h1 { font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.3rem); max-width: 15ch; margin-bottom: 1.25rem; }
+  .chapeau { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); color: var(--hz-texte-secondaire); max-width: 30ch; }
+  .boutons { margin-top: 2rem; }
+  .heros-faits { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font: 500 0.92rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); }
+  .heros-faits li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .heros-faits li::before { content: ""; width: 0.45rem; height: 0.45rem; background: var(--hz-glacier); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+  .heros-visuel { position: relative; }
+  .scene-3d { position: relative; aspect-ratio: 1 / 1; width: min(100%, 36rem); margin-inline: auto; }
+  .affiche { width: 100%; height: 100%; object-fit: contain; transition: opacity 600ms var(--hz-ease-out); }
+  .scene-3d :global(.scene-3d-canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 900ms var(--hz-ease-out); }
+  :global(.scene-prete) .scene-3d :global(.scene-3d-canvas) { opacity: 1; }
+  :global(.scene-prete) .affiche { opacity: 0; }
+
+  /* CSS-only parallax of the image when the scene is not running. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .affiche { animation: hz-flotte linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+      .heros-fond { animation: hz-fond linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    }
+  }
+  @keyframes hz-flotte { to { transform: translateY(9%) scale(0.96); } }
+  @keyframes hz-fond { to { transform: translateY(-12%); } }
+
+  .etat-coffre { position: absolute; left: 50%; bottom: -0.25rem; transform: translateX(-50%); margin: 0; background: var(--hz-surface-2); padding: 0.4rem 0.9rem; border-radius: 999px; transition: color 300ms ease; }
+  .gyro { display: flex; margin: 3rem auto 0; }
+  .heros-suite { position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); color: var(--hz-texte-secondaire); padding: 0.5rem; border-radius: 999px; }
+  .heros-suite:hover { color: var(--hz-texte); background: var(--hz-survol); }
+  @media (max-width: 63.99rem) { .heros-suite { display: none; } .scene-3d { width: min(100%, 26rem); } }
+</style>

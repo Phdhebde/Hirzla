@@ -104,6 +104,11 @@ toggle.icon = "lucide/moon"
 toggle.name = "Passer au thème clair"
 
 [[project.extra.social]]
+icon = "lucide/globe"
+link = "https://hirzla.fr"
+name = "Site de Hirzla : hirzla.fr"
+
+[[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/Phdhebde/Hirzla"
 name = "Hirzla sur GitHub"

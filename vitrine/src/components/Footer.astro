@@ -1,0 +1,83 @@
+---
+import Logo from './Logo.astro';
+import { REPO_URL, CHANGELOG_URL, CONTACT_EMAIL, docs, ENTITY_DESCRIPTION } from '../config';
+import { SOLUTIONS_NAV, GUIDES_NAV } from '../lib/nav';
+import { release } from '../lib/release';
+
+const year = new Date().getFullYear();
+---
+<footer class="pied">
+  <div class="conteneur pied-grille">
+    <div class="pied-marque">
+      <a class="marque" href="/" aria-label="Hirzla, accueil">
+        <Logo size={28} />
+        <span class="logotype" aria-hidden="true">HIRZLA</span>
+      </a>
+      <p class="petit texte-secondaire">{ENTITY_DESCRIPTION}</p>
+      <p class="petit texte-secondaire">
+        Conçu selon les recommandations de l’ANSSI. Ni certifié ni qualifié à ce jour.
+      </p>
+    </div>
+
+    <nav aria-label="Produit">
+      <h2 class="pied-titre">Produit</h2>
+      <ul>
+        <li><a href="/securite/">Sécurité et cryptographie</a></li>
+        <li><a href="/serveur/">Mode Serveur</a></li>
+        <li><a href="/telecharger/">Télécharger la version {release.version}</a></li>
+        <li><a href={CHANGELOG_URL}>Notes de version</a></li>
+        <li><a href={docs('/')}>Documentation</a></li>
+        <li><a href={REPO_URL}>Code source sur GitHub</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Solutions">
+      <h2 class="pied-titre">Solutions</h2>
+      <ul>
+        {SOLUTIONS_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Ressources">
+      <h2 class="pied-titre">Ressources</h2>
+      <ul>
+        {GUIDES_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Informations">
+      <h2 class="pied-titre">Informations</h2>
+      <ul>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/securite/signaler/">Signaler une vulnérabilité</a></li>
+        <li><a href="/code-signing-policy/" hreflang="en">Code signing policy</a></li>
+        <li><a href="/licence/">Licence</a></li>
+        <li><a href="/mentions-legales/">Mentions légales</a></li>
+        <li><a href="/confidentialite/">Confidentialité</a></li>
+        <li><a href="/accessibilite/">Accessibilité : partiellement conforme</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="conteneur pied-bas petit texte-secondaire">
+    <p>
+      Hirzla est un logiciel libre sous licence AGPL-3.0-or-later. Ce site ne dépose aucun cookie
+      et ne charge aucune ressource tierce.
+    </p>
+    <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · © {year} Hirzla</p>
+  </div>
+</footer>
+
+<style>
+  .pied { border-top: 1px solid var(--hz-bordure); padding-block: 3.5rem 2rem; margin-top: auto; }
+  .pied-grille { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .pied-marque { grid-column: span 2; max-width: 24rem; }
+  @media (max-width: 40rem) { .pied-marque { grid-column: auto; } }
+  .marque { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--hz-texte); text-decoration: none; margin-bottom: 1rem; }
+  .logotype { font: 600 1.05rem/1 var(--hz-font-titre); letter-spacing: 0.06em; }
+  .pied-titre { font: 500 0.95rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.75rem; letter-spacing: 0; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  ul a { color: var(--hz-texte); text-decoration: none; font-size: 0.95rem; }
+  ul a:hover { text-decoration: underline; }
+  .pied-bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--hz-bordure); }
+  .pied-bas p { margin: 0; }
+</style>

@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import Champ from '../components/Champ.astro';
+import { SIGNPATH_ACTIVE, WINDOWS_SIGNED, REPO_URL, RELEASES_URL, repoFile } from '../config';
+
+const workflow = `${REPO_URL}/blob/main/.github/workflows/livraison.yml`;
+---
+<Base lang="en" title="Code signing policy" description="How Hirzla’s Windows files are signed: what is signed, by which workflow, who approves, and the other ways to verify a download."
+  crumbs={[{ name: 'Code signing policy', href: '/code-signing-policy/' }]}>
+  <header class="tete conteneur">
+    <p class="surtitre">Hirzla</p>
+    <h1>Code signing policy</h1>
+    {SIGNPATH_ACTIVE ? (
+      <p class="chapeau">Free code signing provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+    ) : (
+      <p class="chapeau">
+        Status: <strong>application pending.</strong> Hirzla has applied for free code signing by the
+        SignPath Foundation. Until the application is accepted, the Windows installer is not
+        Authenticode-signed. Verify every download with the checks listed below.
+      </p>
+    )}
+  </header>
+
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <section lang="fr" class="encadre" aria-labelledby="resume-fr">
+        <h2 id="resume-fr">Résumé en français</h2>
+        <p>
+          {SIGNPATH_ACTIVE
+            ? 'Les installeurs et exécutables Windows de Hirzla sont signés gratuitement par SignPath.io, avec un certificat de la SignPath Foundation.'
+            : 'Une demande de signature gratuite auprès de la SignPath Foundation est en cours : les fichiers Windows ne sont pas encore signés par un certificat Authenticode.'}
+          {' '}Seuls les fichiers Windows du produit sont concernés. Chaque signature passe par le flux de
+          livraison public du dépôt, déclenché par une étiquette de version, dans un environnement
+          GitHub protégé, après approbation manuelle de l’éditeur. Le logiciel ne transmet aucune
+          information à un autre système sans demande explicite de l’utilisateur. Toutes les
+          personnes de l’équipe utilisent l’authentification multifacteur. Les autres vérifications
+          (empreintes, provenance Sigstore, nomenclatures, manifeste signé) restent disponibles.
+        </p>
+      </section>
+
+      <h2>What is signed</h2>
+      <ul>
+        <li>The Windows executables of the product: <code>hirzla.exe</code> (command line), <code>hirzla-core.exe</code> (core), <code>hirzla-desktop.exe</code> (application) and <code>hirzla-native-host.exe</code> (browser extension host).</li>
+        <li>The Windows installer: <code>Hirzla_&lt;version&gt;_x64_fr-FR.msi</code>.</li>
+      </ul>
+      <p>
+        The executables are signed <em>before</em> the client manifest is computed, so that the
+        signed files are the ones listed in the manifest. The MSI is signed afterwards; signing it does
+        not change the files inside it.
+      </p>
+
+      <h2>What is not signed by SignPath</h2>
+      <ul>
+        <li>macOS and Linux files (<code>.pkg</code>, <code>.deb</code>, <code>.rpm</code>, archives): they are verified with the checks below. The macOS package is ad hoc signed.</li>
+        <li>Third-party software, and any binary not built by this workflow from the public repository.</li>
+        <li>Development and test builds (tags <code>vX.Y.Z-essai.N</code>) use a separate test policy and are never published as releases.</li>
+      </ul>
+
+      <h2>How a release is signed</h2>
+      <ol>
+        <li>A maintainer pushes a version tag <code>vX.Y.Z</code> on the public repository <a href={REPO_URL}>Phdhebde/Hirzla</a>.</li>
+        <li>The public workflow <a href={workflow}><code>livraison.yml</code></a> builds the executables once, on GitHub-hosted runners, from the tagged commit.</li>
+        <li>The signing job runs in the protected GitHub environment <code>signpath</code> and submits the build artifact to SignPath. The signing request must be approved manually for every release.</li>
+        <li>The workflow checks that SignPath returned exactly the expected files and that each one changed (was signed), then computes the client manifest, builds the installers and attaches build provenance (Sigstore).</li>
+        <li>The release is published as a draft and made public by hand after review.</li>
+      </ol>
+
+      <h2>Team roles</h2>
+      <ul>
+        <li><strong>Committers and reviewers:</strong> <Champ k="signpathCommitters" /></li>
+        <li><strong>Approvers:</strong> <Champ k="signpathApprovers" /></li>
+      </ul>
+      <p>
+        Every change from a person who is not a committer is reviewed before it is merged. Every team
+        member uses multi-factor authentication for both GitHub and SignPath.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        This program will not transfer any information to other networked systems unless specifically
+        requested by the user or the person installing or operating it.
+      </p>
+      <p>
+        Hirzla has no account, no telemetry and no online update check. In Server mode, it connects
+        only to the server the user has joined, which receives encrypted data it cannot read. See the
+        <a href="/confidentialite/" hreflang="fr">privacy policy</a> (in French).
+      </p>
+
+      <h2>Other ways to verify a download</h2>
+      <ul>
+        <li><strong>SHA-256 checksums:</strong> <code>SHA256SUMS</code> in every release; each file’s checksum is shown on the <a href="/telecharger/" hreflang="fr">download page</a>.</li>
+        <li><strong>Build provenance:</strong> <code>gh attestation verify &lt;file&gt; --repo Phdhebde/Hirzla</code> (Sigstore).</li>
+        <li><strong>Software bills of materials:</strong> CycloneDX files (<code>*.cdx.json</code>) for every executable.</li>
+        <li><strong>Publisher manifest:</strong> the installed executables are listed in a client manifest signed with the hybrid publisher key (ECDSA P-384 + ML-DSA-87); the core refuses to start if it does not verify.</li>
+        <li><strong>Reproducible builds:</strong> the Linux executables can be rebuilt byte for byte.</li>
+      </ul>
+      <p>
+        {WINDOWS_SIGNED
+          ? 'The current Windows installer carries an Authenticode signature.'
+          : 'Until the Windows files are signed, Windows SmartScreen shows a warning when the installer is run.'}
+        {' '}Releases: <a href={RELEASES_URL}>github.com/Phdhebde/Hirzla/releases</a>. Publisher keys:
+        <a href={repoFile('SECURITY.md')}>SECURITY.md</a>.
+      </p>
+      <p>
+        Product description and features: <a href="/" hreflang="fr">home page</a> and
+        <a href="/telecharger/" hreflang="fr">download page</a>. Report a security issue:
+        <a href="/securite/signaler/" hreflang="fr">vulnerability reporting</a>.
+      </p>
+    </div>
+  </div>
+</Base>
+<style>
+  .tete { padding-block: 1.5rem 0.5rem; }
+  .encadre h2 { margin-top: 0; font-size: 1.2rem; }
+</style>

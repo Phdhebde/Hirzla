@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { CONTACT_EMAIL, ADVISORY_URL, REPO_URL, docs } from '../config';
+const page = { '@type': 'ContactPage', name: 'Contacter Hirzla', url: 'https://hirzla.fr/contact/' };
+---
+<Base title="Contact" description="Contacter l’éditeur de Hirzla par courriel, signaler une vulnérabilité en privé ou un bug sur GitHub." crumbs={[{ name: 'Contact', href: '/contact/' }]} jsonLd={[page]}>
+  <PageHeader title="Contacter Hirzla" lead="Écrivez à l’éditeur par courriel. Il n’y a pas de formulaire : ce site n’a pas de serveur pour en recevoir." />
+  <section class="section sans-trait">
+    <div class="conteneur grille grille-3">
+      <div class="carte">
+        <h2 class="h3">Une question, la presse, un partenariat</h2>
+        <p class="texte-secondaire">Par courriel, en français ou en anglais.</p>
+        <p class="boutons"><a class="bouton bouton-principal" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+      </div>
+      <div class="carte">
+        <h2 class="h3">Une vulnérabilité</h2>
+        <p class="texte-secondaire">Toujours en privé, par le signalement de sécurité de GitHub. Jamais par un ticket public.</p>
+        <p class="boutons"><a class="bouton bouton-contour" href={ADVISORY_URL}>Signaler en privé</a></p>
+        <p class="petit"><a href="/securite/signaler/">Comment signaler une vulnérabilité</a></p>
+      </div>
+      <div class="carte">
+        <h2 class="h3">Un bug, une demande</h2>
+        <p class="texte-secondaire">Sur GitHub, avec le modèle de ticket qui correspond. Consultez d’abord la FAQ et le dépannage.</p>
+        <p class="boutons"><a class="bouton bouton-contour" href={`${REPO_URL}/issues/new/choose`}>Ouvrir un ticket</a></p>
+        <p class="petit"><a href="/faq/">Questions fréquentes</a> · <a href={docs('/aide/depannage/')}>Dépannage</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>.h3 { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); } .boutons { margin-top: 1rem; } .carte .bouton { overflow-wrap: anywhere; }</style>

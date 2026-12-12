@@ -1,0 +1,70 @@
+---
+import Logo from './Logo.astro';
+import NavList from './NavList.astro';
+---
+<header class="entete">
+  <div class="conteneur entete-barre">
+    <a class="marque" href="/" aria-label="Hirzla, accueil">
+      <Logo size={30} />
+      <span class="logotype" aria-hidden="true">HIRZLA</span>
+    </a>
+
+    <nav class="nav-bureau" aria-label="Navigation principale">
+      <NavList idPrefix="b" />
+    </nav>
+
+    <details class="menu-mobile" data-menu>
+      <summary class="bouton bouton-gris bouton-petit">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>Menu</span>
+      </summary>
+      <nav class="nav-mobile" aria-label="Navigation principale (mobile)">
+        <NavList idPrefix="m" />
+      </nav>
+    </details>
+
+    <button type="button" class="bascule-theme bouton bouton-gris bouton-petit" data-bascule-theme
+      aria-label="Thème : automatique">
+      <svg class="icone-auto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg>
+      <svg class="icone-clair" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icone-sombre" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<style>
+  .entete {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--hz-fond) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid var(--hz-bordure);
+  }
+  .entete-barre { display: flex; align-items: center; gap: 0.75rem; min-height: var(--hz-entete); }
+  .marque { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--hz-texte); text-decoration: none; margin-right: auto; }
+  .logotype { font: 600 1.15rem/1 var(--hz-font-titre); letter-spacing: 0.06em; }
+
+  .menu-mobile > summary { list-style: none; }
+  .menu-mobile > summary::-webkit-details-marker { display: none; }
+
+  .bascule-theme { padding-inline: 0.6rem; }
+  .bascule-theme svg { display: none; }
+  :global(html:not([data-theme])) .bascule-theme .icone-auto,
+  :global(html[data-theme="light"]) .bascule-theme .icone-clair,
+  :global(html[data-theme="dark"]) .bascule-theme .icone-sombre { display: block; }
+
+  .nav-bureau { display: none; }
+  @media (max-width: 63.99rem) {
+    .menu-mobile { order: 2; }
+    .bascule-theme { order: 1; }
+    .nav-mobile {
+      position: absolute; left: 0; right: 0; top: 100%;
+      background: var(--hz-fond); border-bottom: 1px solid var(--hz-bordure);
+      padding: 0.75rem var(--hz-marge) 1.25rem; max-height: calc(100dvh - var(--hz-entete)); overflow-y: auto;
+    }
+  }
+  @media (min-width: 64rem) {
+    .menu-mobile { display: none; }
+    .nav-bureau { display: block; }
+  }
+</style>
