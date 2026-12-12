@@ -27,7 +27,7 @@ FIDO2, KeePass, TOTP, SSH, RDP, Wi-Fi, BIP-39, ML-KEM, ML-DSA.
 | casier partagé | shared locker | casillero compartido | armadietto condiviso | geteiltes Schließfach |
 | dossier | folder | carpeta | cartella | Ordner |
 | secret | secret | secreto | segreto | Geheimnis |
-| mot de passe maître | master password | contraseña maestra | password principale | Hauptpasswort |
+| mot de passe maître | master password | contraseña maestra | password principale | Master-Passwort |
 | mot de passe | password | contraseña | password | Passwort |
 | identifiant (compte) | username | usuario | nome utente | Benutzername |
 | scellé / descellé | sealed / unsealed | sellado / desellado | sigillato / dissigillato | versiegelt / entsiegelt |

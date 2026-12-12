@@ -145,7 +145,7 @@ export default /** @type {Record<string, string>} */ ({
   "server.devices.toChangeText": "Das widerrufene Gerät erhält nichts mehr. Was es bereits lesen konnte, konnte es kopieren: Ändern Sie diese Passwörter auf ihren Websites oder Rechnern und aktualisieren Sie sie dann hier.",
   "server.enrol.added.one": "Gerät zu {n} geteilten Schließfach hinzugefügt.",
   "server.enrol.added.other": "Gerät zu {n} geteilten Schließfächern hinzugefügt.",
-  "server.enrol.certified": "Gerät zertifiziert. Schließen Sie auf dem Gerät ab (Hauptpasswort); dieser Computer wartet…",
+  "server.enrol.certified": "Gerät zertifiziert. Schließen Sie auf dem Gerät ab (Master-Passwort); dieser Computer wartet…",
   "server.enrol.code": "Vom Gerät angezeigter Code",
   "server.enrol.compare": "Vergleichen Sie diesen Fingerabdruck Zeichen für Zeichen mit dem, den das Gerät anzeigt. Weichen sie ab, gehen Sie nicht weiter: Jemand steht dazwischen.",
   "server.enrol.find": "Gerät suchen",
