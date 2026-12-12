@@ -4,22 +4,33 @@
 import { api } from "./api.js";
 import { announce, byId, h, icon, mask } from "./dom.js";
 import { FolderDialog, Trees } from "./folders.js";
+import { formatDate, locale, lower, t, tp } from "./i18n.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {import("./api.js").Locker} Locker */
 /** @typedef {import("./api.js").FieldName} FieldName */
 
-const TYPE_NAMES = /** @type {Record<string, string>} */ ({
-  password: "Mot de passe",
-  note: "Note",
-  ssh_key: "Clé SSH",
-  ssh_connection: "Connexion SSH",
-  rdp_connection: "Connexion RDP",
-  totp: "Code TOTP",
-  passkey: "Clé d'accès",
-  file: "Fichier",
-  unknown: "Secret",
-});
+/** Types of secret that have a name in the catalog (`kind.<type>`); any other is « Secret ». */
+const KIND_NAMES = ["password", "note", "ssh_key", "ssh_connection", "rdp_connection", "totp", "passkey", "file"];
+
+/**
+ * Name of a type of secret, in the language of the window.
+ * @param {string} kind
+ * @returns {string}
+ */
+function typeName(kind) {
+  // i18n-keys: kind.
+  return t(KIND_NAMES.includes(kind) ? `kind.${kind}` : "kind.unknown");
+}
+
+/**
+ * A field name inside a sentence (« Copier : mot de passe »): in lower case, except in German,
+ * where nouns keep their capital.
+ * @param {string} label
+ */
+function inline(label) {
+  return locale() === "de" ? label : lower(label);
+}
 
 /** Icon of each type of secret (sprite of index.html). */
 const TYPE_ICONS = /** @type {Record<string, string>} */ ({
@@ -42,33 +53,26 @@ const TYPE_FILTERS = /** @type {Record<string, string[]>} */ ({
   note: ["note"],
 });
 
-/** What a link of a connection says when its target is not usable. */
-const LINK_STATES = /** @type {Record<string, string>} */ ({
-  broken: "Lien rompu : la cible est absente de ce poste",
-  trashed: "Cible à la corbeille",
-  wrong_type: "Lien refusé : la cible n'est pas du type attendu",
-  loop: "Chaîne de rebonds trop longue ou qui boucle",
-});
+/** States of a link of a connection that is not usable (catalog keys `link.<state>`). */
+const LINK_STATES = ["broken", "trashed", "wrong_type", "loop"];
 
-const FIELD_LABELS = /** @type {Record<string, string>} */ ({
-  title: "titre",
-  username: "identifiant",
-  password: "mot de passe",
-  notes: "notes",
-  favorite: "favori",
-  totp: "TOTP",
-  ssh_private_key: "clé privée SSH",
-  ssh_public_key: "clé publique SSH",
-  ssh_passphrase: "phrase de passe",
-  passkey: "clé d'accès",
-  other: "autre champ",
-});
+/**
+ * What the core says of a link that is not usable.
+ * @param {string} state
+ */
+function linkState(state) {
+  // i18n-keys: link.
+  return t(LINK_STATES.includes(state) ? `link.${state}` : "link.broken");
+}
 
-/** Secret fields of a version that may be revealed or copied, with their labels. */
+/** Fields a version may name as changed (catalog keys `field.<name>`, lower case). */
+const FIELD_LABELS = ["title", "username", "password", "notes", "favorite", "totp", "ssh_private_key", "ssh_public_key", "ssh_passphrase", "passkey", "other"];
+
+/** Secret fields of a version that may be revealed or copied, with the catalog keys of their labels. */
 const VERSION_SECRETS = /** @type {[FieldName, string][]} */ ([
-  ["password", "Mot de passe"],
-  ["notes", "Notes"],
-  ["ssh_passphrase", "Phrase de passe"],
+  ["password", "common.password"],
+  ["notes", "common.notes"],
+  ["ssh_passphrase", "record.passphrase"],
 ]);
 
 /**
@@ -354,9 +358,14 @@ export class VaultView {
           ],
         );
         if (!l.personal) {
-          const role = shared?.role ? `, rôle ${shared.role.toLowerCase()}` : "";
-          const lost = shared && !shared.access ? ", accès perdu" : "";
-          button.setAttribute("aria-label", `${l.name}, casier partagé${role}${lost}, ${count} secret${count > 1 ? "s" : ""}`);
+          const label = [
+            l.name,
+            t("nav.sharedLocker"),
+            shared?.role ? t("nav.role", { role: inline(shared.role) }) : null,
+            shared && !shared.access ? t("nav.accessLost") : null,
+            tp("count.secrets", count),
+          ];
+          button.setAttribute("aria-label", label.filter(Boolean).join(", "));
         }
         if (this.filter === `casier:${l.id}`) button.setAttribute("aria-current", "page");
         if (!this.trees.hasFolders(l.id)) return h("li", {}, [button]);
@@ -381,8 +390,8 @@ export class VaultView {
       class: "nav-replier",
       type: "button",
       "aria-expanded": open ? "true" : "false",
-      "aria-label": `${open ? "Replier" : "Déplier"} ${name}`,
-      title: open ? "Replier" : "Déplier",
+      "aria-label": open ? t("nav.collapseName", { name }) : t("nav.expandName", { name }),
+      title: open ? t("nav.collapse") : t("nav.expand"),
       text: open ? "▾" : "▸",
     });
     b.addEventListener("click", () => {
@@ -414,7 +423,7 @@ export class VaultView {
         h("span", { class: "nav-nom", text: f.name }),
         h("span", { class: "compte", text: String(count), "aria-hidden": "true" }),
       ]);
-      button.setAttribute("aria-label", `${f.name}, dossier, ${count} secret${count > 1 ? "s" : ""}`);
+      button.setAttribute("aria-label", [f.name, t("nav.folder"), tp("count.secrets", count)].join(", "));
       if (this.filter === filter) button.setAttribute("aria-current", "page");
       const kids = this.trees.children(locker, f.id).length > 0;
       const unfolded = !this.folded.has(f.id);
@@ -436,11 +445,14 @@ export class VaultView {
     box.hidden = !locker || locker.personal;
     if (!locker || locker.personal) return;
     const info = this.shared.get(locker.id);
+    const role = info?.role ? inline(info.role) : t("list.roleNone");
     byId("liste-casier-role").textContent = !info
-      ? "Casier partagé."
+      ? t("list.shared")
       : !info.access
-        ? "Accès perdu : le serveur ne vous sert plus ce casier."
-        : `Casier partagé · votre rôle : ${info.role ? info.role.toLowerCase() : "aucun"}${info.writes ? "" : " (lecture seule)"}.`;
+        ? t("list.accessLost")
+        : info.writes
+          ? t("list.sharedRole", { role })
+          : t("list.sharedRoleReadOnly", { role });
   }
 
   /** Path and actions of the folder shown, or the creation of a folder in the locker shown. */
@@ -452,24 +464,24 @@ export class VaultView {
     if (box.hidden || !locker) return;
     const l = this.lockers.find((x) => x.id === locker);
     byId("liste-dossier-chemin").textContent = ff
-      ? `${l?.name ?? "Casier"} / ${this.trees.path(ff.locker, ff.folder)}`
+      ? `${l?.name ?? t("common.locker")} / ${this.trees.path(ff.locker, ff.folder)}`
       : this.trees.hasFolders(locker)
-        ? "Secrets à la racine du casier."
-        : "Rangez les secrets de ce casier dans des dossiers.";
+        ? t("list.atRoot")
+        : t("list.useFolders");
     for (const id of ["dossier-renommer", "dossier-deplacer", "dossier-supprimer"]) byId(id).hidden = !ff;
   }
 
   /** @returns {string} */
   filterTitle() {
-    if (this.filter === "favoris") return "Favoris";
-    if (this.filter === "corbeille") return "Corbeille";
+    if (this.filter === "favoris") return t("common.favorites");
+    if (this.filter === "corbeille") return t("nav.trash");
     if (this.filter.startsWith("casier:")) {
       const id = this.filter.slice("casier:".length);
-      return this.lockers.find((l) => l.id === id)?.name ?? "Casier";
+      return this.lockers.find((l) => l.id === id)?.name ?? t("common.locker");
     }
     const ff = this.folderFilter();
-    if (ff) return this.trees.get(ff.locker, ff.folder)?.name ?? "Dossier";
-    return "Tous les secrets";
+    if (ff) return this.trees.get(ff.locker, ff.folder)?.name ?? t("list.folder");
+    return t("common.allSecrets");
   }
 
   renderList() {
@@ -496,20 +508,20 @@ export class VaultView {
     const n = this.shown.length;
     const count = byId("liste-compte");
     count.textContent = n === 0 ? "" : String(n);
-    count.setAttribute("aria-label", n === 1 ? "1 secret" : `${n} secrets`);
+    count.setAttribute("aria-label", tp("count.secrets", n));
     const empty = byId("liste-vide");
     if (n === 0) {
       empty.textContent = this.query
-        ? "Aucun secret ne correspond à cette recherche."
+        ? t("list.emptySearch")
         : this.kind && place.length > 0
-          ? "Aucun secret de ce type ici."
+          ? t("list.emptyKind")
         : f === "corbeille"
-          ? "La corbeille est vide."
+          ? t("list.emptyTrash")
           : f === "favoris"
-            ? "Aucun favori. Marquez un secret comme favori depuis sa fiche."
+            ? t("list.emptyFavorites")
             : f.startsWith("dossier:")
-              ? "Ce dossier ne contient aucun secret directement."
-              : "Aucun secret. Créez-en un, ou importez un fichier depuis les réglages.";
+              ? t("list.emptyFolder")
+              : t("list.empty");
     }
     empty.hidden = n !== 0;
     this.list.hidden = n === 0;
@@ -522,7 +534,7 @@ export class VaultView {
             h("span", { class: "vignette", "aria-hidden": "true" }, [icon(TYPE_ICONS[e.kind] ?? TYPE_ICONS.unknown)]),
             h("span", { class: "element-titre", text: e.title }),
             e.favorite
-              ? h("span", { class: "element-favori", title: "Favori" }, [icon("favori", "icone-pleine")])
+              ? h("span", { class: "element-favori", title: t("common.favorite") }, [icon("favori", "icone-pleine")])
               : h("span"),
             h("span", { class: "element-sous", text: this.withPath(e, subtitle(e)) }),
           ],
@@ -625,10 +637,13 @@ export class VaultView {
     if (!entry) return;
     const locker = this.lockers.find((l) => l.id === entry.locker);
     const folder = this.trees.folderOf(entry.locker, entry.id);
-    byId("fiche-type").textContent =
-      (TYPE_NAMES[entry.kind] ?? TYPE_NAMES.unknown) +
-      (locker ? ` · casier ${locker.name}${locker.personal ? "" : ", partagé"}` : "") +
-      (folder ? ` · dossier ${this.trees.path(entry.locker, folder)}` : "");
+    byId("fiche-type").textContent = [
+      typeName(entry.kind),
+      locker ? (locker.personal ? t("record.inLocker", { name: locker.name }) : t("record.inSharedLocker", { name: locker.name })) : null,
+      folder ? t("record.inFolder", { path: this.trees.path(entry.locker, folder) }) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     byId("fiche-deplacer").hidden =
       entry.trash || !this.trees.hasFolders(entry.locker) || !this.writes(entry.locker);
     byId("fiche-icone").replaceChildren(icon(TYPE_ICONS[entry.kind] ?? TYPE_ICONS.unknown));
@@ -636,19 +651,19 @@ export class VaultView {
     /** @type {HTMLDetailsElement} */ (byId("fiche-menu")).open = false;
     const fav = byId("fiche-favori");
     fav.setAttribute("aria-pressed", entry.favorite ? "true" : "false");
-    fav.setAttribute("aria-label", entry.favorite ? "Retirer des favoris" : "Ajouter aux favoris");
-    fav.title = entry.favorite ? "Retirer des favoris" : "Ajouter aux favoris";
+    fav.setAttribute("aria-label", entry.favorite ? t("record.unfavorite") : t("record.favorite"));
+    fav.title = entry.favorite ? t("record.unfavorite") : t("record.favorite");
     fav.hidden = entry.trash;
     byId("fiche-modifier").hidden =
       entry.trash || !["password", "note", "totp", "ssh_connection", "rdp_connection"].includes(entry.kind);
-    byId("fiche-supprimer-texte").textContent = entry.trash ? "Supprimer définitivement" : "Mettre à la corbeille";
+    byId("fiche-supprimer-texte").textContent = entry.trash ? t("record.purge") : t("record.toTrash");
     byId("fiche-restaurer").hidden = !entry.trash;
 
     const main = byId("fiche-principales");
     main.replaceChildren();
     main.hidden = true;
     if (entry.trash) {
-      fields.append(info("État", "Dans la corbeille. Restaurez-le pour le retrouver dans la liste."));
+      fields.append(info(t("record.state"), t("record.inTrash")));
     }
     if (entry.kind === "ssh_connection" || entry.kind === "rdp_connection") {
       void this.renderConnection(entry, this.recordToken);
@@ -657,7 +672,7 @@ export class VaultView {
     } else if (["password", "note", "ssh_key", "totp"].includes(entry.kind)) {
       void this.renderFields(entry, this.recordToken);
     } else {
-      fields.append(info("Contenu", "Ce type de secret s'affichera dans une prochaine version de l'application."));
+      fields.append(info(t("record.content"), t("record.unsupported")));
     }
   }
 
@@ -693,30 +708,28 @@ export class VaultView {
     const fields = byId("fiche-champs");
     // The most frequent action of each type comes first, above the fields.
     const main = byId("fiche-principales");
-    const quick = /** @type {Record<string, [FieldName, string]>} */ ({
-      password: ["password", "Mot de passe"],
-      note: ["notes", "Contenu"],
-      ssh_key: ["ssh_public_key", "Clé publique"],
+    // The field, its label, and the label of its button.
+    const quick = /** @type {Record<string, [FieldName, string, string]>} */ ({
+      password: ["password", t("common.password"), t("record.copyPassword")],
+      note: ["notes", t("record.content"), t("record.copyContent")],
+      ssh_key: ["ssh_public_key", t("record.publicKey"), t("record.copyPublicKey")],
     })[entry.kind];
     // A TOTP code: its own secret's main action, and the second one of a password.
     const totp = (entry.kind === "password" || entry.kind === "totp") && has("totp") && !entry.trash;
     if (totp && entry.kind === "totp") main.append(this.totpCopyButton(ref, "bouton-principal"));
     if (quick && !entry.trash) {
-      const [field, label] = quick;
+      const [field, label, copyLabel] = quick;
       if (has(field)) {
-        const b = h("button", { class: "bouton bouton-principal", type: "button" }, [
-          icon("copier"),
-          `Copier ${label === "Contenu" ? "le contenu" : label === "Mot de passe" ? "le mot de passe" : "la clé publique"}`,
-        ]);
+        const b = h("button", { class: "bouton bouton-principal", type: "button" }, [icon("copier"), copyLabel]);
         b.addEventListener("click", () => void this.copy(ref, field, label, b));
         main.append(b);
       }
       if (entry.kind === "password" && entry.username) {
         const u = h("button", { class: `bouton ${has("password") ? "bouton-secondaire" : "bouton-principal"}`, type: "button" }, [
           icon("copier"),
-          "Copier l'identifiant",
+          t("record.copyUsername"),
         ]);
-        u.addEventListener("click", () => void this.copy(ref, "username", "Identifiant", u));
+        u.addEventListener("click", () => void this.copy(ref, "username", t("common.username"), u));
         main.append(u);
       }
       if (totp) main.append(this.totpCopyButton(ref, "bouton-secondaire"));
@@ -742,27 +755,27 @@ export class VaultView {
      */
     const required = (label, field) => (has(field) ? this.secretField(label, ref, field) : emptyField(label));
     if (entry.kind === "password") {
-      if (entry.username) fields.append(this.plainField("Identifiant", entry.username, ref, "username"));
-      fields.append(required("Mot de passe", "password"));
+      if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
+      fields.append(required(t("common.password"), "password"));
       if (totp) fields.append(this.totpField(ref, token));
-      if (entry.hosts.length) fields.append(listField("Sites", entry.hosts, "mono"));
-      if (entry.tags.length) fields.append(listField("Étiquettes", entry.tags, "etiquette"));
-      if (has("notes")) fields.append(this.secretField("Notes", ref, "notes"));
+      if (entry.hosts.length) fields.append(listField(t("record.sites"), entry.hosts, "mono"));
+      if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
+      if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "note") {
-      if (entry.tags.length) fields.append(listField("Étiquettes", entry.tags, "etiquette"));
-      fields.append(required("Contenu", "notes"));
+      if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
+      fields.append(required(t("record.content"), "notes"));
     } else if (entry.kind === "totp") {
-      if (entry.username) fields.append(this.plainField("Identifiant", entry.username, ref, "username"));
-      if (entry.trash || !has("totp")) fields.append(emptyField("Code TOTP"));
+      if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
+      if (entry.trash || !has("totp")) fields.append(emptyField(t("common.totpCode")));
       else fields.append(this.totpField(ref, token));
-      if (entry.hosts.length) fields.append(listField("Sites", entry.hosts, "mono"));
-      if (entry.tags.length) fields.append(listField("Étiquettes", entry.tags, "etiquette"));
-      if (has("notes")) fields.append(this.secretField("Notes", ref, "notes"));
+      if (entry.hosts.length) fields.append(listField(t("record.sites"), entry.hosts, "mono"));
+      if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
+      if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "ssh_key") {
-      if (entry.username) fields.append(this.plainField("Identifiant", entry.username, ref, "username"));
-      fields.append(required("Clé publique", "ssh_public_key"));
-      if (has("ssh_passphrase")) fields.append(this.secretField("Phrase de passe", ref, "ssh_passphrase"));
-      if (entry.tags.length) fields.append(listField("Étiquettes", entry.tags, "etiquette"));
+      if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
+      fields.append(required(t("record.publicKey"), "ssh_public_key"));
+      if (has("ssh_passphrase")) fields.append(this.secretField(t("record.passphrase"), ref, "ssh_passphrase"));
+      if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
     }
   }
 
@@ -785,22 +798,12 @@ export class VaultView {
     const [site, display] = [await read("rp_id"), await read("display_name")];
     if (token !== this.recordToken) return;
     const fields = byId("fiche-champs");
-    if (site) fields.append(listField("Site", [site], "mono"));
-    if (entry.username) fields.append(this.plainField("Identifiant", entry.username, ref, "username"));
-    if (display) fields.append(info("Nom affiché", display));
-    fields.append(
-      info(
-        "Clé privée",
-        "Gardée dans le coffre, jamais affichée ni copiée. Elle signe pour ce site seulement, depuis l'extension Hirzla.",
-      ),
-    );
-    fields.append(
-      info(
-        "Protection",
-        "Une clé d'accès gardée dans un coffre est moins protégée qu'une clé de sécurité matérielle : elle est aussi exposée qu'un fichier de votre poste.",
-      ),
-    );
-    if (entry.tags.length) fields.append(listField("Étiquettes", entry.tags, "etiquette"));
+    if (site) fields.append(listField(t("record.site"), [site], "mono"));
+    if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
+    if (display) fields.append(info(t("record.displayName"), display));
+    fields.append(info(t("record.privateKey"), t("record.passkeyPrivate")));
+    fields.append(info(t("record.protection"), t("record.passkeyProtection")));
+    if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
   }
 
   /**
@@ -810,7 +813,7 @@ export class VaultView {
    * @param {string} style  bouton-principal or bouton-secondaire.
    */
   totpCopyButton(ref, style) {
-    const b = h("button", { class: `bouton ${style}`, type: "button" }, [icon("totp"), "Copier le code TOTP"]);
+    const b = h("button", { class: `bouton ${style}`, type: "button" }, [icon("totp"), t("record.copyTotp")]);
     b.addEventListener("click", () => void this.copyTotp(ref, b));
     return b;
   }
@@ -823,10 +826,10 @@ export class VaultView {
     try {
       const s = await api.totpCopy(ref, false);
       if (button) confirmCopy(button);
-      announce(`Code TOTP copié. Le presse-papiers sera effacé dans ${s} s.`);
+      announce(t("record.totpCopied", { s }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (err.code === "not_found") announce("Ce secret n'a plus de TOTP.");
+      if (err.code === "not_found") announce(t("record.noTotp"));
       else this.hooks.onError(err);
     }
   }
@@ -844,10 +847,10 @@ export class VaultView {
     const ring = svgRing();
     const left = h("span", { class: "totp-reste", "aria-hidden": "true" });
     const meta = h("span", { class: "decompte" });
-    const copy = iconButton("copier", "Copier le code TOTP");
+    const copy = iconButton("copier", t("record.copyTotp"));
     copy.addEventListener("click", () => void this.copyTotp(ref, copy));
     const row = h("div", { class: "champ-fiche" }, [
-      h("dt", { text: "Code TOTP" }),
+      h("dt", { text: t("common.totpCode") }),
       h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, meta]), h("span", { class: "totp-minuteur" }, [ring.svg, left])]),
       h("dd", { class: "actions-champ" }, [copy]),
     ]);
@@ -864,7 +867,7 @@ export class VaultView {
     };
     const draw = () => {
       ring.set(remaining / period, remaining <= 5);
-      left.textContent = `${remaining} s`;
+      left.textContent = t("duration.seconds", { n: remaining });
       row.classList.toggle("totp-bientot", remaining <= 5);
     };
     const load = async () => {
@@ -877,16 +880,16 @@ export class VaultView {
         if (mine !== fetchToken || token !== this.recordToken) return;
         stop();
         const err = /** @type {import("./api.js").ApiError} */ (e);
-        if (err.code === "not_found") row.replaceWith(emptyField("Code TOTP"));
+        if (err.code === "not_found") row.replaceWith(emptyField(t("common.totpCode")));
         else this.hooks.onError(err);
         return;
       }
       if (mine !== fetchToken || token !== this.recordToken) return;
       value.textContent = groupDigits(c.code);
-      value.setAttribute("aria-label", `Code TOTP ${c.code.split("").join(" ")}`);
+      value.setAttribute("aria-label", t("record.totpAria", { code: c.code.split("").join(" ") }));
       period = c.period;
       remaining = c.seconds_left;
-      const what = [c.issuer, `${c.digits} chiffres`, `toutes les ${c.period} s`, c.algorithm === "SHA-1" ? null : c.algorithm];
+      const what = [c.issuer, t("record.totpDigits", { n: c.digits }), t("record.totpPeriod", { n: c.period }), c.algorithm === "SHA-1" ? null : c.algorithm];
       meta.textContent = what.filter(Boolean).join(" · ");
       draw();
     };
@@ -922,23 +925,23 @@ export class VaultView {
     } catch (e) {
       if (token !== this.recordToken) return;
       const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (err.code === "not_found") fields.append(info("Connexion", "Cette connexion n'est plus dans le coffre."));
+      if (err.code === "not_found") fields.append(info(t("record.connection"), t("record.connectionGone")));
       else this.hooks.onError(err);
       return;
     }
     if (token !== this.recordToken) return;
     if (!entry.trash) {
       if (card.has_password) {
-        const b = h("button", { class: "bouton bouton-principal", type: "button" }, [icon("copier"), "Copier le mot de passe"]);
-        b.addEventListener("click", () => void this.copy(ref, "password", "Mot de passe", b));
+        const b = h("button", { class: "bouton bouton-principal", type: "button" }, [icon("copier"), t("record.copyPassword")]);
+        b.addEventListener("click", () => void this.copy(ref, "password", t("common.password"), b));
         main.append(b);
       }
       if (card.username) {
         const u = h("button", { class: `bouton ${card.has_password ? "bouton-secondaire" : "bouton-principal"}`, type: "button" }, [
           icon("copier"),
-          "Copier l'identifiant",
+          t("record.copyUsername"),
         ]);
-        u.addEventListener("click", () => void this.copy(ref, "username", "Identifiant", u));
+        u.addEventListener("click", () => void this.copy(ref, "username", t("common.username"), u));
         main.append(u);
       }
       /** @type {import("./api.js").TypedWhat[]} */
@@ -953,36 +956,39 @@ export class VaultView {
     const custom = card.port !== null && card.port !== (card.kind === "rdp" ? 3389 : 22);
     fields.append(
       h("div", { class: "champ-fiche" }, [
-        h("dt", { text: "Hôte" }),
+        h("dt", { text: t("record.host") }),
         h("dd", {}, [
           h("span", { class: "valeur-secrete", text: card.host ?? "" }),
-          h("span", { class: "maillon-sous", text: ` · port ${card.effective_port}${custom ? "" : " (par défaut)"}` }),
+          h("span", {
+            class: "maillon-sous",
+            text: ` · ${custom ? t("record.port", { port: card.effective_port }) : t("record.portDefault", { port: card.effective_port })}`,
+          }),
         ]),
       ]),
     );
-    if (card.username) fields.append(this.plainField("Identifiant", card.username, ref, "username"));
-    if (card.domain) fields.append(info("Domaine", card.domain));
-    if (card.has_password) fields.append(this.secretField("Mot de passe", ref, "password"));
+    if (card.username) fields.append(this.plainField(t("common.username"), card.username, ref, "username"));
+    if (card.domain) fields.append(info(t("common.domain"), card.domain));
+    if (card.has_password) fields.append(this.secretField(t("common.password"), ref, "password"));
     if (card.ssh_key) {
       fields.append(
-        h("div", { class: "champ-fiche" }, [h("dt", { text: "Clé SSH" }), h("dd", {}, [h("ul", { class: "chaine" }, [this.linkItem(card.ssh_key, "cle")])])]),
+        h("div", { class: "champ-fiche" }, [h("dt", { text: t("common.sshKey") }), h("dd", {}, [h("ul", { class: "chaine" }, [this.linkItem(card.ssh_key, "cle")])])]),
       );
     }
     if (card.jumps.length) {
       fields.append(
         h("div", { class: "champ-fiche" }, [
-          h("dt", { text: card.jumps.length > 1 ? "Rebonds" : "Rebond" }),
+          h("dt", { text: card.jumps.length > 1 ? t("record.jumps") : t("record.jump") }),
           h("dd", {}, [h("ol", { class: "chaine" }, card.jumps.map((j) => this.linkItem(j, "terminal")))]),
         ]),
       );
     }
     if (card.host_key) {
       fields.append(
-        h("div", { class: "champ-fiche" }, [h("dt", { text: "Empreinte de l'hôte" }), h("dd", { class: "valeur-secrete", text: card.host_key })]),
+        h("div", { class: "champ-fiche" }, [h("dt", { text: t("record.hostKey") }), h("dd", { class: "valeur-secrete", text: card.host_key })]),
       );
     }
-    if (card.tags.length) fields.append(listField("Étiquettes", card.tags, "etiquette"));
-    if (card.has_notes) fields.append(this.secretField("Notes", ref, "notes"));
+    if (card.tags.length) fields.append(listField(t("record.tags"), card.tags, "etiquette"));
+    if (card.has_notes) fields.append(this.secretField(t("common.notes"), ref, "notes"));
   }
 
   /**
@@ -1000,7 +1006,7 @@ export class VaultView {
       name = h("button", { class: "lien", type: "button", text: link.title });
       name.addEventListener("click", () => this.showSecret(link.id));
     } else {
-      name = h("span", { text: link.title ?? "Cible inconnue" });
+      name = h("span", { text: link.title ?? t("record.unknownTarget") });
     }
     return h("li", { class: "maillon" }, [
       icon(iconName),
@@ -1008,7 +1014,7 @@ export class VaultView {
       where ? h("span", { class: "maillon-sous mono", text: where }) : null,
       link.state === "valid"
         ? null
-        : h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), LINK_STATES[link.state] ?? LINK_STATES.broken]),
+        : h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), linkState(link.state)]),
     ]);
   }
 
@@ -1034,7 +1040,7 @@ export class VaultView {
    * @param {FieldName} field
    */
   plainField(label, value, ref, field) {
-    const copy = iconButton("copier", `Copier : ${label.toLowerCase()}`);
+    const copy = iconButton("copier", t("record.copyField", { label: inline(label) }));
     copy.addEventListener("click", () => void this.copy(ref, field, label, copy));
     return h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
@@ -1055,13 +1061,13 @@ export class VaultView {
     const countdown = h("span", { class: "decompte", "aria-live": "polite" });
     const shape = h("span", { class: "etat etat-scelle" }, [
       h("span", { class: "forme forme-carre", "aria-hidden": "true" }),
-      "Scellé",
+      t("record.sealed"),
     ]);
-    const revealLabel = `Révéler : ${label.toLowerCase()}`;
-    const hideLabel = `Masquer : ${label.toLowerCase()}`;
+    const revealLabel = t("record.revealField", { label: inline(label) });
+    const hideLabel = t("record.hideField", { label: inline(label) });
     const reveal = iconButton("oeil", revealLabel);
     reveal.setAttribute("aria-pressed", "false");
-    const copy = iconButton("copier", `Copier : ${label.toLowerCase()}`);
+    const copy = iconButton("copier", t("record.copyField", { label: inline(label) }));
     // A line along the bottom of the row that empties until the value is sealed again.
     const rest = h("span", { class: "scellement-reste", "aria-hidden": "true" });
 
@@ -1079,7 +1085,7 @@ export class VaultView {
       setIconButton(reveal, "oeil", revealLabel);
       reveal.setAttribute("aria-pressed", "false");
       shape.className = "etat etat-scelle";
-      shape.replaceChildren(h("span", { class: "forme forme-carre", "aria-hidden": "true" }), "Scellé");
+      shape.replaceChildren(h("span", { class: "forme forme-carre", "aria-hidden": "true" }), t("record.sealed"));
       this.hiders.delete(hide);
     };
     reveal.addEventListener("click", async () => {
@@ -1110,7 +1116,7 @@ export class VaultView {
       setIconButton(reveal, "oeil-barre", hideLabel);
       reveal.setAttribute("aria-pressed", "true");
       shape.className = "etat etat-ouvert";
-      shape.replaceChildren(h("span", { class: "forme forme-rond", "aria-hidden": "true" }), "Descellé");
+      shape.replaceChildren(h("span", { class: "forme forme-rond", "aria-hidden": "true" }), t("record.unsealed"));
       left = this.hooks.revealSeconds();
       settle(value);
       row.classList.add("descelle");
@@ -1119,12 +1125,12 @@ export class VaultView {
       void rest.getBoundingClientRect();
       rest.style.transition = `transform ${left}s linear`;
       rest.style.transform = "scaleX(0)";
-      countdown.textContent = `Masqué dans ${left} s`;
+      countdown.textContent = t("record.hiddenIn", { n: left });
       this.hiders.add(hide);
       timer = window.setInterval(() => {
         left -= 1;
         if (left <= 0) hide();
-        else countdown.textContent = `Masqué dans ${left} s`;
+        else countdown.textContent = t("record.hiddenIn", { n: left });
       }, 1000);
     });
     copy.addEventListener("click", () => void this.copy(ref, field, label, copy));
@@ -1146,10 +1152,10 @@ export class VaultView {
     try {
       const s = await api.copyField(ref, field);
       if (button) confirmCopy(button);
-      announce(`${label} copié. Le presse-papiers sera effacé dans ${s} s.`);
+      announce(t("record.copied", { label, s }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (err.code === "not_found") announce(`${label} : aucune valeur.`);
+      if (err.code === "not_found") announce(t("record.noValue", { label }));
       else this.hooks.onError(err);
     }
   }
@@ -1159,7 +1165,7 @@ export class VaultView {
     if (!entry) return;
     try {
       await api.update({ locker: entry.locker, id: entry.id }, { favorite: !entry.favorite });
-      announce(entry.favorite ? "Retiré des favoris." : "Ajouté aux favoris.");
+      announce(entry.favorite ? t("record.unfavorited") : t("record.favorited"));
       await this.refresh();
     } catch (e) {
       this.hooks.onError(/** @type {any} */ (e));
@@ -1171,7 +1177,7 @@ export class VaultView {
     if (!entry || !entry.trash) return;
     try {
       await api.restore({ locker: entry.locker, id: entry.id });
-      announce(`« ${entry.title} » est sorti de la corbeille.`);
+      announce(t("record.restored", { title: entry.title }));
       this.selectedId = null;
       await this.refresh();
       this.list.focus();
@@ -1193,7 +1199,7 @@ export class VaultView {
       this.hooks.onError(/** @type {any} */ (e));
       return;
     }
-    byId("historique-titre").textContent = `Historique de « ${entry.title} »`;
+    byId("historique-titre").textContent = t("history.title", { title: entry.title });
     // Numbered like `hirzla history`: 1 is the current version.
     byId("historique-liste").replaceChildren(
       ...versions.map((v, i) => this.versionItem(ref, v, i + 1, i === 0)),
@@ -1210,29 +1216,31 @@ export class VaultView {
    * @param {boolean} current
    */
   versionItem(ref, v, number, current) {
-    const when = v.wall_ms > 0 ? new Date(v.wall_ms).toLocaleString("fr-FR") : "date inconnue";
-    const state = v.state === "trash" ? " · dans la corbeille" : v.state === "purged" ? " · supprimé" : "";
-    const changed = v.changed.length ? v.changed.map((f) => FIELD_LABELS[f] ?? f).join(", ") : "état";
+    const when = v.wall_ms > 0 ? formatDate(v.wall_ms) : t("history.unknownDate");
+    const state = v.state === "trash" ? ` · ${t("history.inTrash")}` : v.state === "purged" ? ` · ${t("history.purged")}` : "";
+    // i18n-keys: field.
+    const changed = v.changed.length ? v.changed.map((f) => (FIELD_LABELS.includes(f) ? t(`field.${f === "other" ? "another" : f}`) : f)).join(", ") : t("history.state");
     const value = h("span", { class: "valeur-secrete" });
     /** @type {HTMLElement[]} */
     const actions = [];
-    for (const [field, label] of VERSION_SECRETS) {
+    for (const [field, labelKey] of VERSION_SECRETS) {
       if (!v.fields.includes(field)) continue;
-      const reveal = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: `Révéler ${label.toLowerCase()}` });
+      const label = t(labelKey);
+      const reveal = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("history.reveal", { label: inline(label) }) });
       reveal.addEventListener("click", () => void this.revealVersion(ref, v.version, field, label, value));
-      const copy = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: `Copier ${label.toLowerCase()}` });
+      const copy = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("history.copy", { label: inline(label) }) });
       copy.addEventListener("click", () => void this.copyVersion(ref, v.version, field, label));
       actions.push(reveal, copy);
     }
     if (!current && v.state !== "purged") {
-      const restore = h("button", { class: "bouton bouton-principal bouton-petit", type: "button", text: "Rétablir cette version" });
+      const restore = h("button", { class: "bouton bouton-principal bouton-petit", type: "button", text: t("history.restoreThis") });
       restore.addEventListener("click", () => void this.restoreVersion(ref, v, number));
       actions.push(restore);
     }
     return h("li", { class: "version" }, [
-      h("p", { class: "version-titre", text: `Version ${number}${current ? " (actuelle)" : ""} · ${when}${state}` }),
+      h("p", { class: "version-titre", text: `${current ? t("history.versionCurrent", { n: number }) : t("history.version", { n: number })} · ${when}${state}` }),
       h("p", { text: `${v.title}${v.username ? ` · ${v.username}` : ""}` }),
-      h("p", { class: "texte-secondaire", text: `Modifié : ${changed}` }),
+      h("p", { class: "texte-secondaire", text: t("history.changed", { fields: changed }) }),
       value,
       h("div", { class: "actions-champ" }, actions),
     ]);
@@ -1252,11 +1260,12 @@ export class VaultView {
       text = await api.revealVersion(ref, version, field);
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (err.code === "not_found") announce(`${label} : aucune valeur dans cette version.`);
+      if (err.code === "not_found") announce(t("history.noValue", { label }));
       else this.hooks.onError(err);
       return;
     }
-    out.textContent = `${label} : ${text}`;
+    // The value is put next to its label, never into a catalog text.
+    out.textContent = `${t("history.valueLabel", { label })} ${text}`;
     text = "";
     const hide = () => {
       clearTimeout(timer);
@@ -1276,10 +1285,10 @@ export class VaultView {
   async copyVersion(ref, version, field, label) {
     try {
       const s = await api.copyVersion(ref, version, field);
-      announce(`${label} copié. Le presse-papiers sera effacé dans ${s} s.`);
+      announce(t("record.copied", { label, s }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (err.code === "not_found") announce(`${label} : aucune valeur dans cette version.`);
+      if (err.code === "not_found") announce(t("history.noValue", { label }));
       else this.hooks.onError(err);
     }
   }
@@ -1293,14 +1302,14 @@ export class VaultView {
     const history = /** @type {HTMLDialogElement} */ (byId("dialogue-historique"));
     history.close();
     const ok = await confirmDialog(
-      `Rétablir la version ${number} ?`,
-      "Ses valeurs redeviennent l'état actuel du secret. La version actuelle reste dans l'historique.",
-      "Rétablir",
+      t("history.restoreTitle", { n: number }),
+      t("history.restoreText"),
+      t("history.restore"),
     );
     if (!ok) return;
     try {
       await api.restoreVersion(ref, v.version);
-      announce(`Version ${number} rétablie.`);
+      announce(t("history.restored", { n: number }));
       await this.refresh();
       await this.openHistory();
     } catch (e) {
@@ -1314,14 +1323,14 @@ export class VaultView {
     if (!entry || entry.trash) return;
     const ref = { locker: entry.locker, id: entry.id };
     this.folderDialog.open({
-      title: `Déplacer « ${entry.title} »`,
-      text: "Le secret reste dans son casier : seul son rangement change.",
-      submit: "Déplacer",
+      title: t("folder.moveTitle", { name: entry.title }),
+      text: t("folder.moveSecretText"),
+      submit: t("folder.move"),
       places: this.trees.places(entry.locker),
       place: this.trees.folderOf(entry.locker, entry.id) ?? "",
       run: async (_, place) => {
         await api.moveSecret(ref, place);
-        announce(place ? `Rangé dans « ${this.trees.path(entry.locker, place)} ».` : "Rangé à la racine du casier.");
+        announce(place ? t("folder.movedTo", { path: this.trees.path(entry.locker, place) }) : t("folder.movedToRoot"));
         await this.refresh();
       },
     });
@@ -1333,17 +1342,15 @@ export class VaultView {
     if (!locker) return;
     const parent = this.folderFilter()?.folder ?? null;
     this.folderDialog.open({
-      title: "Nouveau dossier",
-      text: parent
-        ? `Dans « ${this.trees.path(locker, parent)} ». Le nom du dossier est scellé comme le reste du casier.`
-        : "À la racine du casier. Le nom du dossier est scellé comme le reste du casier.",
-      submit: "Créer le dossier",
+      title: t("list.newFolder"),
+      text: parent ? t("folder.newIn", { path: this.trees.path(locker, parent) }) : t("folder.newAtRoot"),
+      submit: t("folder.create"),
       name: "",
       run: async (name) => {
         await api.createFolder(locker, name, parent);
         if (parent) this.folded.delete(parent);
         this.folded.delete(locker);
-        announce(`Dossier « ${name} » créé.`);
+        announce(t("folder.created", { name }));
         await this.refresh();
       },
     });
@@ -1354,13 +1361,13 @@ export class VaultView {
     const folder = ff && this.trees.get(ff.locker, ff.folder);
     if (!ff || !folder) return;
     this.folderDialog.open({
-      title: "Renommer le dossier",
+      title: t("folder.renameTitle"),
       text: this.trees.path(ff.locker, ff.folder),
-      submit: "Renommer",
+      submit: t("common.rename"),
       name: folder.name,
       run: async (name) => {
         await api.renameFolder(ff.locker, ff.folder, name);
-        announce("Dossier renommé.");
+        announce(t("folder.renamed"));
         await this.refresh();
       },
     });
@@ -1371,15 +1378,15 @@ export class VaultView {
     const folder = ff && this.trees.get(ff.locker, ff.folder);
     if (!ff || !folder) return;
     this.folderDialog.open({
-      title: `Déplacer « ${folder.name} »`,
-      text: "Le dossier part avec ses sous-dossiers et ses secrets.",
-      submit: "Déplacer",
+      title: t("folder.moveTitle", { name: folder.name }),
+      text: t("folder.moveFolderText"),
+      submit: t("folder.move"),
       places: this.trees.places(ff.locker, this.trees.subtree(ff.locker, ff.folder)),
       place: folder.parent ?? "",
       run: async (_, place) => {
         await api.moveFolder(ff.locker, ff.folder, place);
         if (place) this.folded.delete(place);
-        announce("Dossier déplacé.");
+        announce(t("folder.moved"));
         await this.refresh();
       },
     });
@@ -1398,19 +1405,20 @@ export class VaultView {
       return f !== null && under.has(f);
     }).length;
     const what = this.query
-      ? "Les secrets qu'ils contiennent iront à la corbeille."
+      ? t("folder.secretsToTrashUnknown")
       : secrets === 0
-        ? "Aucun secret n'ira à la corbeille."
-        : `${secrets} secret${secrets > 1 ? "s iront" : " ira"} à la corbeille.`;
+        ? t("folder.noSecretToTrash")
+        : tp("folder.secretsToTrash", secrets);
+    const path = this.trees.path(ff.locker, ff.folder);
     const ok = await confirmDialog(
-      "Supprimer le dossier ?",
-      `« ${this.trees.path(ff.locker, ff.folder)} »${subs > 0 ? ` et ses ${subs} sous-dossier${subs > 1 ? "s" : ""}` : ""} seront supprimés. ${what}`,
-      "Supprimer",
+      t("folder.deleteTitle"),
+      subs > 0 ? tp("folder.deleteWithSubs", subs, { path, what }) : t("folder.deleteText", { path, what }),
+      t("common.delete"),
     );
     if (!ok) return;
     try {
       const n = await api.deleteFolder(ff.locker, ff.folder);
-      announce(n === 0 ? "Dossier supprimé." : `Dossier supprimé ; ${n} secret${n > 1 ? "s" : ""} mis à la corbeille.`);
+      announce(n === 0 ? t("folder.deleted") : tp("folder.deletedWithSecrets", n));
       this.filter = `casier:${ff.locker}`;
       this.hooks.onFilter(this.filter);
       this.selectedId = null;
@@ -1425,16 +1433,14 @@ export class VaultView {
     if (!entry) return;
     const purge = entry.trash;
     const ok = await confirmDialog(
-      purge ? "Supprimer définitivement ?" : "Mettre à la corbeille ?",
-      purge
-        ? `« ${entry.title} » sera supprimé définitivement. Cette action ne peut pas être annulée.`
-        : `« ${entry.title} » ira dans la corbeille.`,
-      purge ? "Supprimer" : "Mettre à la corbeille",
+      purge ? t("record.purgeTitle") : t("record.toTrashTitle"),
+      purge ? t("record.purgeText", { title: entry.title }) : t("record.toTrashText", { title: entry.title }),
+      purge ? t("common.delete") : t("record.toTrash"),
     );
     if (!ok) return;
     try {
       await api.remove({ locker: entry.locker, id: entry.id }, purge);
-      announce(purge ? "Secret supprimé définitivement." : "Secret mis à la corbeille.");
+      announce(purge ? t("record.purged") : t("record.trashed"));
       this.selectedId = null;
       await this.refresh();
       this.list.focus();
@@ -1559,14 +1565,14 @@ function svgRing() {
 
 /** @param {Entry} e */
 function subtitle(e) {
-  if (e.kind === "password") return e.username || e.hosts[0] || TYPE_NAMES.password;
-  if (e.kind === "totp") return e.username ? `${TYPE_NAMES.totp} · ${e.username}` : TYPE_NAMES.totp;
-  if (e.kind === "passkey") return e.username ? `${TYPE_NAMES.passkey} · ${e.username}` : TYPE_NAMES.passkey;
+  if (e.kind === "password") return e.username || e.hosts[0] || typeName("password");
+  if (e.kind === "totp") return e.username ? `${typeName("totp")} · ${e.username}` : typeName("totp");
+  if (e.kind === "passkey") return e.username ? `${typeName("passkey")} · ${e.username}` : typeName("passkey");
   if (e.kind === "ssh_connection" || e.kind === "rdp_connection") {
     const where = `${e.username ? `${e.username}@` : ""}${e.hosts[0] ?? ""}`;
-    return where ? `${e.kind === "rdp_connection" ? "RDP" : "SSH"} · ${where}` : TYPE_NAMES[e.kind];
+    return where ? `${e.kind === "rdp_connection" ? "RDP" : "SSH"} · ${where}` : typeName(e.kind);
   }
-  return TYPE_NAMES[e.kind] ?? TYPE_NAMES.unknown;
+  return typeName(e.kind);
 }
 
 /**
@@ -1574,7 +1580,7 @@ function subtitle(e) {
  * @param {string} label
  */
 function emptyField(label) {
-  return h("div", { class: "champ-fiche" }, [h("dt", { text: label }), h("dd", { class: "valeur-vide", text: "Vide" })]);
+  return h("div", { class: "champ-fiche" }, [h("dt", { text: label }), h("dd", { class: "valeur-vide", text: t("record.emptyValue") })]);
 }
 
 /**
