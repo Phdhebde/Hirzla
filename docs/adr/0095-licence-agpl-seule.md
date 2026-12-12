@@ -32,10 +32,9 @@ Ce que la licence commerciale apportait, et ce qu'il en reste à ce jour :
 - **Retirer une offre ne demande l'accord de personne.** Toutes les contributions sont déjà
   sous AGPL ; passer à l'AGPL seule restreint ce que l'auteur propose, sans accorder de
   droit nouveau sur le travail d'autrui. L'historique compte depuis le 2026-11-18 des commits
-  d'un second auteur (Hadrien Briffaux) ; la couverture de ses contributions par l'accord de
-  contribution, ou par un autre accord écrit, est à confirmer (point juridique 3 ci-dessous).
-  Elle ne conditionne pas ce changement, mais elle conditionne tout changement de licence
-  futur.
+  d'un second auteur (Hadrien Briffaux) ; ses contributions sont couvertes par un accord avec
+  l'éditeur (confirmé par l'éditeur le 2026-12-12), ce qui préserve aussi la faculté de
+  relicencier plus tard.
 
 ## Décision
 
@@ -126,10 +125,6 @@ licence commerciale) n'a plus d'objet. S'y ajoutent :
    commerciale. Confirmer cette lecture.
 2. **SDK Go** : choix entre AGPL seule, exception de liaison ou licence permissive
    (ci-dessus).
-3. **Contributions d'un second auteur** (commits de Hadrien Briffaux depuis le 2026-11-18) :
-   vérifier qu'elles sont couvertes par l'accord de contribution signé, ou par un autre accord
-   écrit (contrat de travail, de prestation, cession). Sans cela, la faculté de relicencier
-   gardée au point 2 de la décision ne vaut que pour le reste du code.
 
 ## Alternatives écartées
 
