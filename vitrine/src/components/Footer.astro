@@ -1,68 +1,74 @@
 ---
 import Logo from './Logo.astro';
-import { REPO_URL, CHANGELOG_URL, CONTACT_EMAIL, docs, ENTITY_DESCRIPTION } from '../config';
-import { SOLUTIONS_NAV, GUIDES_NAV } from '../lib/nav';
+import LangSwitcher from './LangSwitcher.astro';
+import { REPO_URL, CHANGELOG_URL, CONTACT_EMAIL, docs, ENTITY_DESCRIPTIONS } from '../config';
+import { navFor } from '../lib/nav';
 import { release } from '../lib/release';
+import { href, path } from '../i18n/routes';
+import { t, fill } from '../i18n/ui';
+import type { Lang } from '../i18n/langs';
+
+interface Props { lang: Lang; alternates: Partial<Record<Lang, string>> }
+const { lang, alternates } = Astro.props;
+const ui = t(lang);
+const f = ui.footer;
+const { solutions: SOLUTIONS_NAV, guides: GUIDES_NAV } = navFor(lang);
 
 const year = new Date().getFullYear();
 ---
 <footer class="pied">
   <div class="conteneur pied-grille">
     <div class="pied-marque">
-      <a class="marque" href="/" aria-label="Hirzla, accueil">
+      <a class="marque" href={path('home', lang)} aria-label={ui.homeLabel}>
         <Logo size={28} />
         <span class="logotype" aria-hidden="true">HIRZLA</span>
       </a>
-      <p class="petit texte-secondaire">{ENTITY_DESCRIPTION}</p>
-      <p class="petit texte-secondaire">
-        Conçu selon les recommandations de l’ANSSI. Ni certifié ni qualifié à ce jour.
-      </p>
+      <p class="petit texte-secondaire">{ENTITY_DESCRIPTIONS[lang]}</p>
+      <p class="petit texte-secondaire">{f.anssi}</p>
     </div>
 
-    <nav aria-label="Produit">
-      <h2 class="pied-titre">Produit</h2>
+    <nav aria-label={f.product}>
+      <h2 class="pied-titre">{f.product}</h2>
       <ul>
-        <li><a href="/securite/">Sécurité et cryptographie</a></li>
-        <li><a href="/serveur/">Mode Serveur</a></li>
-        <li><a href="/telecharger/">Télécharger la version {release.version}</a></li>
-        <li><a href={CHANGELOG_URL}>Notes de version</a></li>
-        <li><a href={docs('/')}>Documentation</a></li>
-        <li><a href={REPO_URL}>Code source sur GitHub</a></li>
+        <li><a href={href('securite', lang)}>{f.securityCrypto}</a></li>
+        <li><a href={href('serveur', lang)}>{f.serverMode}</a></li>
+        <li><a href={href('telecharger', lang)}>{fill(f.downloadVersion, { version: release.version })}</a></li>
+        <li><a href={CHANGELOG_URL}>{f.releaseNotes}</a></li>
+        <li><a href={docs('/', lang)}>{f.documentation}</a></li>
+        <li><a href={REPO_URL}>{f.sourceCode}</a></li>
       </ul>
     </nav>
 
-    <nav aria-label="Solutions">
-      <h2 class="pied-titre">Solutions</h2>
+    <nav aria-label={f.solutions}>
+      <h2 class="pied-titre">{f.solutions}</h2>
       <ul>
         {SOLUTIONS_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
 
-    <nav aria-label="Ressources">
-      <h2 class="pied-titre">Ressources</h2>
+    <nav aria-label={f.resources}>
+      <h2 class="pied-titre">{f.resources}</h2>
       <ul>
         {GUIDES_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
 
-    <nav aria-label="Informations">
-      <h2 class="pied-titre">Informations</h2>
+    <nav aria-label={f.information}>
+      <h2 class="pied-titre">{f.information}</h2>
       <ul>
-        <li><a href="/contact/">Contact</a></li>
-        <li><a href="/securite/signaler/">Signaler une vulnérabilité</a></li>
-        <li><a href="/code-signing-policy/" hreflang="en">Code signing policy</a></li>
-        <li><a href="/licence/">Licence</a></li>
-        <li><a href="/mentions-legales/">Mentions légales</a></li>
-        <li><a href="/confidentialite/">Confidentialité</a></li>
-        <li><a href="/accessibilite/">Accessibilité : partiellement conforme</a></li>
+        <li><a href={href('contact', lang)}>{f.contact}</a></li>
+        <li><a href={href('signaler', lang)}>{f.report}</a></li>
+        <li><a href={path('codeSigning', lang)} hreflang="en" lang={lang === 'en' ? undefined : 'en'}>Code signing policy</a></li>
+        <li><a href={href('licence', lang)}>{f.licence}</a></li>
+        <li><a href={href('mentionsLegales', lang)}>{f.legal}</a></li>
+        <li><a href={href('confidentialite', lang)}>{f.privacy}</a></li>
+        <li><a href={href('accessibilite', lang)}>{f.accessibility}</a></li>
       </ul>
     </nav>
   </div>
   <div class="conteneur pied-bas petit texte-secondaire">
-    <p>
-      Hirzla est un logiciel libre sous licence AGPL-3.0-or-later. Ce site ne dépose aucun cookie
-      et ne charge aucune ressource tierce.
-    </p>
+    <p>{f.freeSoftware}</p>
+    <LangSwitcher lang={lang} alternates={alternates} variant="footer" />
     <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · © {year} Hirzla</p>
   </div>
 </footer>

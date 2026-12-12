@@ -4,6 +4,9 @@
  * Otherwise the static image of the vault stays, with the CSS parallax only.
  */
 import { detectOs, OS_LABEL } from './os';
+import { strings } from '../i18n/client';
+
+const T = strings();
 
 const hero = document.querySelector<HTMLElement>('[data-heros]');
 const stage = document.querySelector<HTMLElement>('[data-scene]');
@@ -15,8 +18,9 @@ if (dl) {
   const os = detectOs();
   const label = dl.querySelector('[data-libelle]');
   if (label && (os === 'windows' || os === 'macos' || os === 'linux')) {
-    label.textContent = `Télécharger pour ${OS_LABEL[os]}`;
-    dl.href = `/telecharger/#${os === 'linux' ? 'deb' : os}`;
+    label.textContent = T.downloadFor(OS_LABEL[os]);
+    // Same page as the link (the download page of the language), on the card of the system.
+    dl.href = `${(dl.getAttribute('href') ?? '').split('#')[0]}#${os === 'linux' ? 'deb' : os}`;
   }
 }
 
@@ -51,7 +55,7 @@ function setStatus(sealed: boolean): void {
   if (!status) return;
   status.classList.toggle('etat-scelle', sealed);
   status.classList.toggle('etat-ouvert', !sealed);
-  status.textContent = sealed ? 'Coffre scellé' : 'Coffre ouvert';
+  status.textContent = sealed ? T.sealed : T.unlocked;
 }
 
 async function start(): Promise<void> {

@@ -1,0 +1,4456 @@
+
+
+
+<!doctype html>
+<html lang="de" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Vollständige Referenz der Befehle und Optionen von hirzlad, hirzlad admin und hirzla-audit-verify, den Werkzeugen des Servers des Passwort-Managers Hirzla.">
+      
+      
+        <meta name="author" content="Projekt Hirzla">
+      
+      
+        <link rel="canonical" href="https://docs.hirzla.fr/de/administrer/reference/">
+      
+      
+      
+      
+        <link rel="prev" href="../limites/">
+      
+      
+        <link rel="next" href="../../securite/">
+      
+      
+        
+          <link rel="alternate" href="/" hreflang="fr">
+        
+          <link rel="alternate" href="/en/" hreflang="en">
+        
+          <link rel="alternate" href="/es/" hreflang="es">
+        
+          <link rel="alternate" href="/it/" hreflang="it">
+        
+          <link rel="alternate" href="/de/" hreflang="de">
+        
+      
+      
+      <link rel="icon" href="../../assets/logo/hirzla-symbole-petit-fond-clair.svg">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+  
+  
+    <title>Referenz von hirzlad und hirzla-audit-verify · Hirzla</title>
+  
+
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/hirzla.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#1B2023">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hirzla">
+  <meta property="og:locale" content="de_DE">
+  <link rel="alternate" hreflang="fr" href="https://docs.hirzla.fr/administrer/reference/">
+  
+  <link rel="alternate" hreflang="en" href="https://docs.hirzla.fr/en/administrer/reference/">
+  
+  <link rel="alternate" hreflang="es" href="https://docs.hirzla.fr/es/administrer/reference/">
+  
+  <link rel="alternate" hreflang="it" href="https://docs.hirzla.fr/it/administrer/reference/">
+  
+  <link rel="alternate" hreflang="de" href="https://docs.hirzla.fr/de/administrer/reference/">
+  
+  <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/administrer/reference/">
+  <meta property="og:title" content="Referenz von hirzlad und hirzla-audit-verify">
+  <meta property="og:description" content="Vollständige Referenz der Befehle und Optionen von hirzlad, hirzlad admin und hirzla-audit-verify, den Werkzeugen des Servers des Passwort-Managers Hirzla.">
+  <meta property="og:url" content="https://docs.hirzla.fr/de/administrer/reference/">
+  <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hirzla, kostenloser Post-Quanten-Passwort-Manager, Open Source">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Referenz von hirzlad und hirzla-audit-verify">
+  <meta name="twitter:description" content="Vollständige Referenz der Befehle und Optionen von hirzlad, hirzlad admin und hirzla-audit-verify, den Werkzeugen des Servers des Passwort-Managers Hirzla.">
+  <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
+  <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/de/llms.txt" title="llms.txt">
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Referenz von hirzlad und hirzla-audit-verify",
+    "description": "Vollständige Referenz der Befehle und Optionen von hirzlad, hirzlad admin und hirzla-audit-verify, den Werkzeugen des Servers des Passwort-Managers Hirzla.",
+    "url": "https://docs.hirzla.fr/de/administrer/reference/",
+    "inLanguage": "de-DE",
+    "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
+    "isPartOf": { "@id": "https://docs.hirzla.fr/de/#site" },
+    "about": { "@id": "https://docs.hirzla.fr/de/#logiciel" }
+  }
+  </script>
+  
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Zum Inhalt
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Kopfzeile">
+    <a href="../.." title="Hirzla" class="md-header__button md-logo" aria-label="Hirzla" data-md-component="logo">
+      
+  <img src="../../assets/logo/hirzla-symbole-fond-clair.svg" alt="Hirzla">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Hirzla
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Referenz von hirzlad und hirzla-audit-verify
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Zum dunklen Design wechseln"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Zum dunklen Design wechseln" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Zum hellen Design wechseln"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Zum hellen Design wechseln" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Sprache wechseln">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/en/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/es/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/it/" hreflang="it" class="md-select__link">
+              Italiano
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/de/" hreflang="de" class="md-select__link">
+              Deutsch
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Suche</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Suche">
+  <button type="button" class="md-search__button">
+    Suche
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/Phdhebde/Hirzla" title="Zum Repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Phdhebde/Hirzla
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Hauptnavigation" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Startseite
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../decouvrir/" class="md-tabs__link">
+          
+  
+  Kennenlernen
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../installer/" class="md-tabs__link">
+          
+  
+  Installieren
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../utiliser/" class="md-tabs__link">
+          
+  
+  Verwenden
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../equipe/" class="md-tabs__link">
+          
+  
+  Im Team
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../cli/" class="md-tabs__link">
+          
+  
+  Kommandozeile
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Administrieren
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../securite/" class="md-tabs__link">
+          
+  
+  Sicherheit
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/" class="md-tabs__link">
+          
+  
+  Anleitungen
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contribuer/" class="md-tabs__link">
+          
+  
+  Mitwirken
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../aide/faq/" class="md-tabs__link">
+          
+  
+  Hilfe
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Hirzla" class="md-nav__button md-logo" aria-label="Hirzla" data-md-component="logo">
+      
+  <img src="../../assets/logo/hirzla-symbole-fond-clair.svg" alt="Hirzla">
+
+    </a>
+    Hirzla
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Phdhebde/Hirzla" title="Zum Repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Phdhebde/Hirzla
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Startseite
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../decouvrir/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kennenlernen
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Kennenlernen
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decouvrir/modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Self-Modus und Server-Modus
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decouvrir/fonctions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stand der Funktionen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decouvrir/plateformes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Unterstützte Systeme
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../installer/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installieren
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Installieren
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Windows
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  macOS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/extension/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Browsererweiterung
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/mise-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aktualisieren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/desinstaller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deinstallieren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installer/telephones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Smartphones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../utiliser/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verwenden
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Verwenden
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/deverrouillage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sperren und entsperren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Geheimnisse verwalten
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/casiers-et-dossiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schließfächer und Ordner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/generateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passwort-Generator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/totp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  TOTP-Codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/cles-d-acces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passkeys
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/connexions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SSH- und RDP-Verbindungen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/navigateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Im Browser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/saisie-automatique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Automatisches Ausfüllen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/importer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Importieren (KeePass, CSV)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/exporter-un-casier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schließfach exportieren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/recouvrement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Wiederherstellung und Master-Passwort
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/plusieurs-coffres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mehrere Tresore
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/supprimer-un-coffre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tresor löschen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/reglages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Einstellungen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../utiliser/raccourcis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tastenkombinationen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../equipe/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Im Team
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Im Team
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../equipe/appareils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ihre Geräte
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../equipe/casiers-partages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Geteilte Schließfächer und Rollen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../equipe/accords/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Zustimmungen und Quorum
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../equipe/alertes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Warnungen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../equipe/organisation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organisationsrichtlinie
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kommandozeile
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Kommandozeile
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/coffre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tresore und Entsperren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Geheimnisse, Schließfächer, Generator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/serveur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Server, Geräte, Zustimmungen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/mise-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Offline-Update
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administrieren
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Administrieren
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installieren und initialisieren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sceau/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Siegel und Entsiegelung
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../comptes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Konten und Einladungen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Audit-Protokoll und SIEM
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sauvegarde/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sicherung und Wiederherstellung
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mise-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Server aktualisieren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limites/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Grenzen, Kontingente, Aufbewahrung
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Befehlsreferenz
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Befehlsreferenz
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Inhaltsverzeichnis">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Inhaltsverzeichnis
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#hirzlad" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hirzlad">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hirzlad-init" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad init</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hirzlad-invitation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad invitation</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hirzlad-serve" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad serve</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hirzlad-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad admin</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hirzlad admin">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-communes-toutes-obligatoires" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gemeinsame Optionen, alle Pflicht
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commandes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Befehle
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messages-de-refus" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ablehnungsmeldungen
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hirzla-audit-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzla-audit-verify</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repertoire-de-donnees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Datenverzeichnis
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../securite/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sicherheit
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Sicherheit
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite/cryptographie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Post-Quanten-Kryptografie
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite/modele-de-menace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bedrohungsmodell und Grenzen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite/serveur-aveugle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Blinder Server und Transparenz
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite/verifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Einen Download prüfen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tests, Prüfung und Evaluierung
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite/signaler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Eine Sicherheitslücke melden
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Anleitungen
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Anleitungen
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mot-de-passe-maitre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ein Master-Passwort wählen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quitter-keepass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Von KeePass zu Hirzla wechseln
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migrer-csv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Eine CSV-Datei importieren
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/post-quantique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Warum Post-Quanten-Kryptografie
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/reseau-isole/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Im isolierten Netzwerk einsetzen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../contribuer/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mitwirken
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Mitwirken
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuer/compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aus den Quellen bauen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuer/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architektur des Codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuer/adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architekturentscheidungen (ADR)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuer/specifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Spezifikationen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuer/charte/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Erscheinungsbild und Vokabular
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hilfe
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_11">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Hilfe
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Häufige Fragen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aide/depannage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fehlerbehebung
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aide/glossaire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossar
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aide/licence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lizenz
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aide/projet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Das Projekt
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Inhaltsverzeichnis">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Inhaltsverzeichnis
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#hirzlad" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hirzlad">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hirzlad-init" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad init</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hirzlad-invitation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad invitation</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hirzlad-serve" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad serve</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hirzlad-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzlad admin</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="hirzlad admin">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-communes-toutes-obligatoires" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gemeinsame Optionen, alle Pflicht
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commandes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Befehle
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messages-de-refus" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ablehnungsmeldungen
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hirzla-audit-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>hirzla-audit-verify</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repertoire-de-donnees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Datenverzeichnis
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Startseite
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Administrieren
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/Phdhebde/Hirzla/edit/dev/website/de/docs/administrer/reference.md" title="Seite editieren" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Seite editieren</span>
+    </a>
+  
+  
+
+
+<h1 id="referenz-von-hirzlad-und-hirzla-audit-verify">Referenz von <code>hirzlad</code> und <code>hirzla-audit-verify</code><a class="headerlink" href="#referenz-von-hirzlad-und-hirzla-audit-verify" title="Permanent link">&para;</a></h1>
+<p>Diese Seite listet alle Befehle und Optionen des Servers <code>hirzlad</code>, seines Verwaltungswerkzeugs
+<code>hirzlad admin</code> und des Prüfwerkzeugs <code>hirzla-audit-verify</code> in Version 2.2.0 auf. Neuerungen der
+nächsten Version sind gekennzeichnet.</p>
+<p>Gemeinsame Regeln für <code>hirzlad</code>:</p>
+<ul>
+<li>Keine Konfigurationsdatei und keine Umgebungsvariable: Alles läuft über die Optionen.</li>
+<li>Jede Option nimmt einen Wert (<code>--option valeur</code>), außer <code>--v1</code> von <code>invitation</code>.</li>
+<li>Eine unbekannte oder wiederholte Option wird abgelehnt.</li>
+<li>Adressen werden als literale IP angegeben (<code>192.0.2.10:7443</code>, <code>[2001:db8::10]:7443</code>), niemals
+  als Hostname.</li>
+</ul>
+<h2 id="hirzlad"><code>hirzlad</code><a class="headerlink" href="#hirzlad" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Befehl</th>
+<th>Aufgabe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hirzlad init</code></td>
+<td>Legt das Datenverzeichnis und die Anteile des Siegels an. Nur einmal.</td>
+</tr>
+<tr>
+<td><code>hirzlad invitation</code></td>
+<td>Schreibt den Einladungslink auf die Standardausgabe.</td>
+</tr>
+<tr>
+<td><code>hirzlad serve</code></td>
+<td>Startet den Server, versiegelt.</td>
+</tr>
+<tr>
+<td><code>hirzlad admin …</code></td>
+<td>Verwaltungswerkzeug, siehe unten.</td>
+</tr>
+<tr>
+<td><code>hirzlad --version</code></td>
+<td>Zeigt <code>hirzlad: X.Y.Z</code> auf der Standardfehlerausgabe an.</td>
+</tr>
+</tbody>
+</table>
+<p>Ausgaben: Die Meldungen für den Betreiber gehen auf die <strong>Standardfehlerausgabe</strong>, mit dem Präfix
+<code>hirzlad:</code>; nur <code>invitation</code> schreibt auf die Standardausgabe. Exit-Codes: 0 Erfolg, 2 Fehler
+(Konfiguration, Lesen, Ablehnung), gefolgt vom Hinweis zur Verwendung.</p>
+<h3 id="hirzlad-init"><code>hirzlad init</code><a class="headerlink" href="#hirzlad-init" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>hirzlad init --data DIR --threshold T --shares N --shares-out DIR
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pflicht</th>
+<th>Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data DIR</code></td>
+<td>ja</td>
+<td>Anzulegendes Datenverzeichnis. Abgelehnt, wenn es bereits einen Server enthält oder von einem anderen <code>hirzlad</code> verwendet wird.</td>
+</tr>
+<tr>
+<td><code>--threshold T</code></td>
+<td>ja</td>
+<td>Zahl der für die Entsiegelung nötigen Anteile, mindestens 2.</td>
+</tr>
+<tr>
+<td><code>--shares N</code></td>
+<td>ja</td>
+<td>Zahl der Anteile, von <code>T</code> bis 255.</td>
+</tr>
+<tr>
+<td><code>--shares-out DIR</code></td>
+<td>ja</td>
+<td>Ordner, in den <code>share-1.bin</code> bis <code>share-N.bin</code> geschrieben werden (Rechte <code>0600</code>, nie überschrieben).</td>
+</tr>
+</tbody>
+</table>
+<p>Ausgabe: <code>server_id</code> (32 Hexadezimalzeichen), <code>server_key_fingerprint</code> (SHA-384 des
+Serverschlüssels, 96 Hexadezimalzeichen), <code>fingerprint</code> (an die Mitglieder weiterzugebender
+Fingerabdruck, 20 Zeichen Base32), Hinweis auf den Schwellenwert.</p>
+<h3 id="hirzlad-invitation"><code>hirzlad invitation</code><a class="headerlink" href="#hirzlad-invitation" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pflicht</th>
+<th>Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data DIR</code></td>
+<td>ja</td>
+<td>Datenverzeichnis. Nur der Klartext-Kopf wird gelesen: weder Entsiegelung noch Sperre; bei laufendem Server verwendbar.</td>
+</tr>
+<tr>
+<td><code>--address hirzla://HOST[:PORT]</code></td>
+<td>ja</td>
+<td>Adresse für die Arbeitsplätze. DNS-Name oder IP; ohne <code>/</code>, <code>@</code>, <code>?</code>, <code>#</code>. Ohne Port verwendet der Arbeitsplatz 7443.</td>
+</tr>
+<tr>
+<td><code>--ca PEM</code></td>
+<td>ja</td>
+<td>Zertifikat der Zertifizierungsstelle, die das Zertifikat des Geräteports ausgestellt hat, höchstens 64 KiB.</td>
+</tr>
+<tr>
+<td><code>--v1</code></td>
+<td>nein</td>
+<td>Nächste Version: erzwingt einen Link in Version 1, ohne Richtlinien-Schließfach, für Arbeitsplätze mit 2.2.0 oder älter.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition info">
+<p class="admonition-title">Nächste Version</p>
+<p>Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0): Link in
+Version 2, sobald ein Richtlinien-Schließfach registriert ist, und Option <code>--v1</code>.</p>
+</div>
+<h3 id="hirzlad-serve"><code>hirzlad serve</code><a class="headerlink" href="#hirzlad-serve" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>              --admin-listen IP:PORT --admin-cert PEM --admin-key PEM --admin-client-ca PEM
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>              [--max-connections N] [--max-per-source N] [--auth-timeout SECONDES]
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>              [--admin-max-connections N] [--admin-max-per-source N]
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>              [--late-retention-days JOURS]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pflicht</th>
+<th>Standard</th>
+<th>Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--data DIR</code></td>
+<td>ja</td>
+<td></td>
+<td>Von <code>init</code> angelegtes Datenverzeichnis.</td>
+</tr>
+<tr>
+<td><code>--listen IP:PORT</code></td>
+<td>ja</td>
+<td>keiner</td>
+<td>Lauschadresse des Geräteports.</td>
+</tr>
+<tr>
+<td><code>--cert PEM</code></td>
+<td>ja</td>
+<td></td>
+<td>Zertifikat (Kette) des Geräteports.</td>
+</tr>
+<tr>
+<td><code>--key PEM</code></td>
+<td>ja</td>
+<td></td>
+<td>Privater Schlüssel dieses Zertifikats.</td>
+</tr>
+<tr>
+<td><code>--admin-listen IP:PORT</code></td>
+<td>ja</td>
+<td>keiner</td>
+<td>Lauschadresse des Verwaltungsports, verschieden vom Geräteport.</td>
+</tr>
+<tr>
+<td><code>--admin-cert PEM</code></td>
+<td>ja</td>
+<td></td>
+<td>Zertifikat des Verwaltungsports.</td>
+</tr>
+<tr>
+<td><code>--admin-key PEM</code></td>
+<td>ja</td>
+<td></td>
+<td>Privater Schlüssel dieses Zertifikats.</td>
+</tr>
+<tr>
+<td><code>--admin-client-ca PEM</code></td>
+<td>ja</td>
+<td></td>
+<td>Zertifizierungsstelle, die die Clientzertifikate der Administratoren ausstellt.</td>
+</tr>
+<tr>
+<td><code>--max-connections N</code></td>
+<td>nein</td>
+<td>1 024</td>
+<td>1 bis 65 536.</td>
+</tr>
+<tr>
+<td><code>--max-per-source N</code></td>
+<td>nein</td>
+<td>32</td>
+<td>1 bis 65 536, höchstens <code>--max-connections</code>.</td>
+</tr>
+<tr>
+<td><code>--auth-timeout SECONDES</code></td>
+<td>nein</td>
+<td>60</td>
+<td>10 bis 3 600.</td>
+</tr>
+<tr>
+<td><code>--admin-max-connections N</code></td>
+<td>nein</td>
+<td>16</td>
+<td>1 bis 65 536.</td>
+</tr>
+<tr>
+<td><code>--admin-max-per-source N</code></td>
+<td>nein</td>
+<td>4</td>
+<td>1 bis 65 536, höchstens <code>--admin-max-connections</code>.</td>
+</tr>
+<tr>
+<td><code>--late-retention-days JOURS</code></td>
+<td>nein</td>
+<td>30</td>
+<td>8 bis 365, in Ziffern (1 bis 3).</td>
+</tr>
+</tbody>
+</table>
+<p>Die Grenzen werden vor jedem Lesen eines Schlüssels und jedem Öffnen eines Ports geprüft. Beim
+Start zeigt <code>hirzlad</code> die Lauschadressen, den versiegelten Zustand, die Aufbewahrung verspäteter
+Operationen und die angewendeten Grenzen an. Der Prozess läuft bis <code>hirzlad admin arreter</code> oder
+bis zu einem Signal.</p>
+<h2 id="hirzlad-admin"><code>hirzlad admin</code><a class="headerlink" href="#hirzlad-admin" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>hirzlad admin COMMANDE OPTIONS [options propres]
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>hirzlad admin aide
+</code></pre></div>
+<p>Werkzeug mit französischen Befehlen und Meldungen, Client des Verwaltungsports (ADR 0053). Die
+lokalen Dateien werden <strong>vor</strong> der Verbindung gelesen und geprüft: Eine ungültige Eingabe sendet
+nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnung
+(<code>erreur : …</code>). <code>aide</code>, <code>--help</code>, <code>-h</code> oder kein Befehl zeigen die Verwendung an.</p>
+<h3 id="options-communes-toutes-obligatoires">Gemeinsame Optionen, alle Pflicht<a class="headerlink" href="#options-communes-toutes-obligatoires" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--serveur IP:PORT</code></td>
+<td>Adresse des Verwaltungsports, niemals ein Name.</td>
+</tr>
+<tr>
+<td><code>--nom NOM</code></td>
+<td>Im Zertifikat des Verwaltungsports eingetragener Name (nie aufgelöst).</td>
+</tr>
+<tr>
+<td><code>--ac PEM</code></td>
+<td>Zertifizierungsstelle, die das Zertifikat des Verwaltungsports ausgestellt hat.</td>
+</tr>
+<tr>
+<td><code>--certificat PEM</code></td>
+<td>Ihr Administratorzertifikat, ausgestellt von <code>--admin-client-ca</code>.</td>
+</tr>
+<tr>
+<td><code>--cle PEM</code></td>
+<td>Privater Schlüssel dieses Zertifikats.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commandes">Befehle<a class="headerlink" href="#commandes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Befehl</th>
+<th>Eigene Optionen</th>
+<th>Entsiegelter Server nötig</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>etat</code></td>
+<td>keine</td>
+<td>nein</td>
+<td>Zeigt den Zustand (versiegelt oder entsiegelt), die erhaltenen Anteile („k sur T“ nach dem ersten), die Kennung des Servers und den SHA-384-Fingerabdruck seines Schlüssels an.</td>
+</tr>
+<tr>
+<td><code>desceller</code></td>
+<td><code>--part FICHIER</code> (höchstens 64 KiB)</td>
+<td>nein</td>
+<td>Übergibt den Anteil eines Treuhänders. Zeigt den Zustand nach dem Anteil an.</td>
+</tr>
+<tr>
+<td><code>creer-compte</code></td>
+<td><code>--membre FICHIER</code> (höchstens 64 KiB), <code>--empreinte E</code> (optional, empfohlen)</td>
+<td>ja</td>
+<td>Trägt den mit <code>hirzla serveur identite --sortie</code> exportierten Mitgliedsschlüssel ein. Mit <code>--empreinte</code> wird zuerst der Fingerabdruck verglichen (20 Zeichen Base32, Leerzeichen und Bindestriche werden ignoriert) und ohne Anlegen abgelehnt, wenn er abweicht.</td>
+</tr>
+<tr>
+<td><code>point-de-controle</code></td>
+<td><code>--sortie FICHIER</code> (nie überschrieben)</td>
+<td>ja</td>
+<td>Lässt einen Kontrollpunkt des Audit-Protokolls signieren, trägt ihn ins Protokoll ein und schreibt ihn in die Datei.</td>
+</tr>
+<tr>
+<td><code>arreter</code></td>
+<td>keine</td>
+<td>nein</td>
+<td>Sauberer Stopp: Das Lauschen endet, die Verbindungen schließen ab, der Prozess beendet sich.</td>
+</tr>
+<tr>
+<td><code>casier-de-politique</code></td>
+<td><code>--casier ID</code> (32 Hexadezimalzeichen), <code>--empreinte E</code></td>
+<td>ja</td>
+<td>Nächste Version. Registriert einmalig das Richtlinien-Schließfach der Organisation.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition info">
+<p class="admonition-title">Nächste Version</p>
+<p>Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0): Befehl
+<code>casier-de-politique</code>.</p>
+</div>
+<h3 id="messages-de-refus">Ablehnungsmeldungen<a class="headerlink" href="#messages-de-refus" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Meldung</th>
+<th>Ursache</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>option manquante : --…</code></td>
+<td>Pflichtoption fehlt.</td>
+</tr>
+<tr>
+<td><code>option inconnue pour COMMANDE : --…</code></td>
+<td>Für diesen Befehl nicht vorgesehene Option.</td>
+</tr>
+<tr>
+<td><code>--serveur attend une adresse IP:PORT, jamais un nom.</code></td>
+<td>Hostname an <code>--serveur</code> übergeben.</td>
+</tr>
+<tr>
+<td><code>connexion impossible : serveur injoignable, certificat du serveur non reconnu ou certificat d'administrateur refusé.</code></td>
+<td>Netzwerk, <code>--nom</code>, <code>--ac</code> oder Clientzertifikat.</td>
+</tr>
+<tr>
+<td><code>le serveur est scellé ou indisponible : descellez-le d'abord.</code></td>
+<td>Befehl, der einen entsiegelten Server erfordert.</td>
+</tr>
+<tr>
+<td><code>part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.</code></td>
+<td>Ungültiger oder bereits erhaltener Anteil.</td>
+</tr>
+<tr>
+<td><code>le serveur n'a pas pu se desceller (stockage indisponible).</code></td>
+<td>Quorum erreicht, aber Datenverzeichnis nicht lesbar; die Anteile müssen erneut übergeben werden.</td>
+</tr>
+<tr>
+<td><code>empreinte différente : le fichier porte la clé … Aucun compte n'a été créé ; vérifiez le fichier avec le membre.</code></td>
+<td><code>--empreinte</code> passt nicht zur Datei.</td>
+</tr>
+<tr>
+<td><code>compte refusé : clé de membre non valide ou déjà inscrite.</code></td>
+<td>Konto existiert bereits oder Schlüssel ungültig.</td>
+</tr>
+<tr>
+<td><code>écriture impossible (le fichier existe-t-il déjà ?) : …</code></td>
+<td><code>--sortie</code> bezeichnet eine bestehende Datei oder einen nicht zugänglichen Ordner.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hirzla-audit-verify"><code>hirzla-audit-verify</code><a class="headerlink" href="#hirzla-audit-verify" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>hirzla-audit-verify --key FICHIER [options] JOURNAL
+</code></pre></div>
+<p>Prüft ein Audit-Protokoll von Hirzla offline: vollständige SHA3-256-Kette, mit dem angegebenen
+Schlüssel signierte Kontrollpunkte (ECDSA P-384 und ML-DSA-87), letztes Ereignis von einem
+Kontrollpunkt abgedeckt. Öffnet keine Verbindung und schreibt nur auf seine Standardausgaben.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pflicht</th>
+<th>Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--key FICHIER</code></td>
+<td>ja</td>
+<td>Prüfschlüssel des Protokollführers: 2 691 Byte roh oder hexadezimal. Sein SHA-384 wird in der Zusammenfassung angezeigt (<a href="../audit/">Serverschlüssel beschaffen</a>).</td>
+</tr>
+<tr>
+<td><code>--keeper GARDIEN</code></td>
+<td>nein</td>
+<td>Erwarteter Protokollführer: <code>server</code> (Standard) oder <code>device</code>.</td>
+</tr>
+<tr>
+<td><code>--known-checkpoint FICHIER</code></td>
+<td>nein, wiederholbar</td>
+<td>Außerhalb des Protokolls aufbewahrter Kontrollpunkt (CBOR roh oder hexadezimal oder Feld <code>cbor</code> des JSON-Exports). In 2.2.0 müssen bei der Datei von <code>hirzlad admin point-de-controle</code> zuerst die beiden ersten Bytes entfernt werden (<a href="../audit/">Audit-Protokoll</a>); die nächste Version akzeptiert sie unverändert.</td>
+</tr>
+<tr>
+<td><code>--known-head SEQ:HEX</code></td>
+<td>nein, wiederholbar</td>
+<td>Bekannter Kopf aus einer vertrauenswürdigen Quelle (SIEM): Sequenznummer und 32-Byte-Hash in hexadezimaler Form.</td>
+</tr>
+<tr>
+<td><code>--scope-locker HEX</code></td>
+<td>nein, wiederholbar</td>
+<td>Behält nur die Ereignisse dieses Schließfachs (16 Byte hexadezimal); die anderen werden maskiert, die Kette bleibt prüfbar.</td>
+</tr>
+<tr>
+<td><code>--export FORMAT</code></td>
+<td>nein</td>
+<td><code>json</code>, <code>cef</code>, <code>syslog</code> oder <code>native</code>. Schreibt das Protokoll nach der Prüfung in diesem Format auf die Standardausgabe; die Zusammenfassung geht auf die Standardfehlerausgabe.</td>
+</tr>
+<tr>
+<td><code>--syslog-host NOM</code></td>
+<td>nein</td>
+<td>Feld HOSTNAME der syslog-Nachrichten, standardmäßig <code>-</code>.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>nein</td>
+<td>Zeigt die Hilfe an.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Exit-Code</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Gültiges Protokoll (oder Hilfe angezeigt).</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Ungültiges Protokoll: <code>Journal invalide : …</code> auf der Standardfehlerausgabe, mit der betroffenen Sequenz.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bedienungs- oder Lesefehler: <code>Erreur : …</code>, gefolgt von der Hilfe.</td>
+</tr>
+</tbody>
+</table>
+<p>Wichtigste Ablehnungsgründe: <code>chaîne rompue à la séquence N</code>, <code>point de contrôle non signé par
+la clé épinglée</code>, <code>événements non couverts par un point de contrôle à partir de la séquence N</code>,
+<code>la tête connue de la séquence N est absente : journal tronqué ou réécrit</code>, <code>fichier tronqué</code>,
+<code>version ou type d'événement inconnu</code> (Werkzeug älter als der Server).</p>
+<h2 id="repertoire-de-donnees">Datenverzeichnis<a class="headerlink" href="#repertoire-de-donnees" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Datei</th>
+<th>Aufgabe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hirzlad.seal</code></td>
+<td>Klartext-Kopf (Kennung, Siegel, öffentlicher Prüfschlüssel, versiegelte Schlüssel, Version des Verzeichnisses).</td>
+</tr>
+<tr>
+<td><code>records.log</code></td>
+<td>Versiegelte Datensätze.</td>
+</tr>
+<tr>
+<td><code>records.log.tmp</code></td>
+<td>Laufendes Neuschreiben, beim Start gelöscht, falls noch vorhanden.</td>
+</tr>
+<tr>
+<td><code>audit/server.log</code></td>
+<td>Audit-Protokoll, im Klartext.</td>
+</tr>
+<tr>
+<td><code>hirzlad.lock</code></td>
+<td>Exklusive Sperre; während des Betriebs nicht löschen.</td>
+</tr>
+</tbody>
+</table>
+<p>Version des Verzeichnisses: 5 bis Version 2.2.0; 6 in der nächsten Version, unumkehrbar
+(<a href="../mise-a-jour/">Aktualisieren</a>).</p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Zurück zum Seitenanfang
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Fußzeile" >
+        
+          
+          <a href="../limites/" class="md-footer__link md-footer__link--prev" aria-label="Zurück: Grenzen, Kontingente, Aufbewahrung">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Zurück
+              </span>
+              <div class="md-ellipsis">
+                Grenzen, Kontingente, Aufbewahrung
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../securite/" class="md-footer__link md-footer__link--next" aria-label="Weiter: Wie Hirzla Ihre Geheimnisse schützt">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Weiter
+              </span>
+              <div class="md-ellipsis">
+                Wie Hirzla Ihre Geheimnisse schützt
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Hirzla ist freie Software unter der Lizenz AGPL-3.0-or-later. Entwickelt nach den Empfehlungen der ANSSI; bislang weder zertifiziert noch qualifiziert. Maßgeblich ist die französische Fassung dieser Dokumentation.
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://hirzla.fr/de/" target="_blank" rel="noopener" title="Website von Hirzla: hirzla.fr" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Phdhebde/Hirzla" target="_blank" rel="noopener" title="Hirzla auf GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.edit","content.code.copy","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"In Zwischenablage kopiert","clipboard.copy":"In Zwischenablage kopieren","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 weiteres Suchergebnis auf dieser Seite","search.result.more.other":"# weitere Suchergebnisse auf dieser Seite","search.result.none":"Keine Suchergebnisse","search.result.one":"1 Suchergebnis","search.result.other":"# Suchergebnisse","search.result.placeholder":"Suchbegriff eingeben","search.result.term.missing":"Es fehlt","select.version":"Version auswählen"},"version":"2.2.0"}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

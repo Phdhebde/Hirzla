@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+/** Link to a guide in this language, or to the French guide (marked) while it is not translated. */
+const guides = await allGuides();
+function guide(id: string): { href: string; note: string } {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === id);
+  return g ? { href: guideUrl(g), note: '' } : { href: `/guides/${id}/`, note: ` ${t(lang).inFrench}` };
+}
+const gStocker = guide('ou-stocker-ses-mots-de-passe');
+const gMaitre = guide('creer-un-mot-de-passe-maitre');
+
+const title = 'Gestor de contraseñas sin conexión y sin nube';
+const description =
+  'Hirzla funciona sin Internet ni nube: sin cuenta ni telemetría, apto para redes aisladas, con actualizaciones firmadas sin conexión y servidor interno.';
+const path = href('horsLigne', lang);
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="horsLigne" title={title} description={description} crumbs={[{ name: 'Sin conexión', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Sin nube"
+    title="Un gestor de contraseñas sin conexión, sin cuenta ni nube"
+    lead="Hirzla es un gestor de contraseñas que funciona completamente sin conexión. En modo Self, su bóveda es un archivo cifrado en su equipo: ninguna cuenta, ninguna telemetría, ninguna conexión abierta. Se puede usar en un equipo aislado de la red y se actualiza sin Internet."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>¿Qué significa «sin conexión» en Hirzla?</h2>
+      <p>
+        Hirzla no abre ninguna conexión de red que usted no haya configurado. Ni telemetría, ni carga desde una CDN, ni
+        verificación de licencia, ni búsqueda de actualizaciones. La única conexión saliente posible es la que va a un
+        servidor <code>hirzlad</code> al que usted mismo se haya vinculado. Sin servidor, no hay ninguna.
+        La <a href={repoFile('docs/evaluation/revue-interne.md')}>revisión de seguridad interna</a> {t(lang).inFrench} buscó
+        en el código cualquier cliente de red y cualquier resolución de nombres para comprobarlo.
+      </p>
+      <p>
+        En concreto, la aplicación, la línea de comandos <code>hirzla</code> y la extensión de navegador se comunican con
+        el núcleo por un canal local autenticado, dentro del equipo. El desbloqueo con contraseña maestra (Argon2id), con
+        llave FIDO2, con Windows Hello o con Touch ID se realiza localmente. Los códigos TOTP, las llaves de acceso y las
+        conexiones SSH y RDP se guardan en la misma bóveda.
+      </p>
+
+      <h2>¿Para quién?</h2>
+      <ul>
+        <li>No quiere confiar sus contraseñas a un servicio en línea ni crear una cuenta más.</li>
+        <li>Trabaja en un equipo que no debe comunicarse: red aislada, planta industrial, puesto de administración.</li>
+        <li>Quiere saber exactamente dónde están sus secretos: en un archivo, en un disco que usted controla.</li>
+      </ul>
+      <p>
+        La guía <a href={gStocker.href}>dónde guardar las contraseñas</a>{gStocker.note} compara las soluciones locales y en
+        línea, con sus ventajas respectivas.
+      </p>
+
+      <h2>¿Cómo instalar y actualizar un equipo sin Internet?</h2>
+      <p>
+        Descargue los archivos en una máquina conectada, verifíquelos y después trasládelos en un soporte extraíble.
+        Las verificaciones no requieren ninguna cuenta y pueden hacerse en un equipo distinto del que se va a instalar:
+        sumas <code>SHA256SUMS</code> y atestación de procedencia Sigstore
+        (<a href={docs('/installer/', lang)}>descargar y verificar Hirzla</a>).
+      </p>
+      <p>
+        Hirzla nunca busca actualizaciones en línea: usted elige cuándo actualizar. Hay tres vías: el nuevo instalador en
+        Windows y macOS, el paquete deb o rpm en Linux (por ejemplo, desde el repositorio de paquetes interno de su
+        organización) o un paquete sin conexión <code>.hirzla-maj</code>. Este paquete lleva una firma híbrida de la clave
+        del editor; un paquete alterado, de otro editor o de una versión igual o anterior se rechaza, y no se modifica
+        nada. La página de cada versión enumera los archivos realmente publicados. Procedimiento:
+        <a href={docs('/installer/mise-a-jour/', lang)}>actualizar Hirzla</a>.
+      </p>
+      <p>
+        Una actualización no toca la bóveda. Al arrancar, el núcleo verifica el manifiesto de los clientes firmado por la
+        clave del editor y se niega a arrancar si no se verifica: un ejecutable sustituido en el equipo se detecta sin
+        ninguna verificación en línea.
+      </p>
+
+      <h2>¿Y si varias personas tienen que compartir secretos?</h2>
+      <p>
+        El modo Servidor conecta los equipos a un servidor <code>hirzlad</code> alojado en sus instalaciones, en Linux. Puede
+        ser completamente interno: <code>hirzlad</code> no abre ninguna conexión saliente y se accede a él por dirección IP,
+        para no depender de una resolución de nombres. Cada equipo conserva su bóveda completa: usted lee y modifica sus
+        secretos sin red, y las modificaciones se fusionan al volver a conectarse, sin conflictos que resolver a mano. El
+        servidor es ciego: guarda bloques cifrados, sin ninguna clave capaz de abrirlos. Consulte el
+        <a href={href('serveur', lang)}>modo Servidor</a>.
+      </p>
+
+      <h2>¿Cuáles son los límites?</h2>
+      <div class="encadre">
+        <p>
+          Sin conexión, nadie guarda una copia de sus secretos por usted. Las copias de seguridad y recordar la contraseña
+          maestra son responsabilidad suya.
+        </p>
+      </div>
+      <ul>
+        <li>
+          <strong>Haga copias de seguridad de la bóveda.</strong> Es un único archivo, <code>coffre.hirzla</code>. Cópielo con
+          sus copias de seguridad habituales: está cifrado, y una copia es inutilizable sin la contraseña maestra o el kit de
+          recuperación. Un disco perdido sin copia de seguridad es una bóveda perdida.
+        </li>
+        <li>
+          <strong>Prepare un <a href={`${href('glossaire', lang)}#kit-de-recouvrement`}>kit de recuperación</a>.</strong> Nadie
+          puede restablecer su contraseña maestra, ni siquiera el editor. El kit divide una clave de emergencia en partes (de
+          2 a 16) entregadas a personas de confianza; un número elegido de ellas vuelve a abrir la bóveda, y una parte sola no
+          revela nada (<a href={docs('/utiliser/recouvrement/', lang)}>copia de seguridad y recuperación</a>).
+        </li>
+        <li>
+          <strong>Por ahora, sin acceso desde el teléfono.</strong> Las aplicaciones para Android e iOS están en desarrollo,
+          aún no se han publicado, y no hay interfaz web.
+        </li>
+        <li>
+          <strong>Actualizaciones manuales.</strong> Sin búsqueda automática, le corresponde a usted seguir las nuevas
+          versiones y sus correcciones, por ejemplo en el <a href={repoFile('CHANGELOG.md')}>registro de cambios</a>.
+        </li>
+      </ul>
+      <p>
+        Una contraseña maestra robusta sigue siendo la protección de una bóveda copiada: la guía
+        <a href={gMaitre.href}>crear una contraseña maestra</a>{gMaitre.note} explica cómo elegirla, y el
+        <a href={href('generateur', lang)}>generador de contraseñas</a> también funciona sin enviar nada.
+      </p>
+
+      <h2>Sin conexión hoy, protegido mañana</h2>
+      <p>
+        Una bóveda local no está expuesta a la red, pero siempre pueden robar una copia. La bóveda está cifrada con
+        AES-256-GCM y sus claves de uso compartido y de firma son híbridas, clásicas y poscuánticas: una copia tomada hoy
+        sigue protegida frente a un futuro ordenador cuántico. Consulte
+        <a href={href('postQuantique', lang)}>gestor de contraseñas poscuántico</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Una bóveda que se queda con usted"
+    text="Gratuito, sin cuenta, sin telemetría. Verifique los archivos, trasládelos e instale."
+    primary={{ href: href('telecharger', lang), label: 'Descargar Hirzla' }}
+    secondary={{ href: docs('/installer/mise-a-jour/', lang), label: 'Actualizaciones sin conexión' }}
+  />
+</Base>

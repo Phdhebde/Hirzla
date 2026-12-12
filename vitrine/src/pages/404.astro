@@ -1,6 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
+import { LANG_INFO } from '../i18n/langs';
+import { availableLangs, exists, path } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+// Single error page for every language (Apache ErrorDocument): in French, with a way back to
+// the home page of each other language.
+const others = availableLangs().filter((l) => l !== 'fr' && exists('home', l));
 ---
 <Base title="Page introuvable" description="Cette page n’existe pas ou a été déplacée." noindex>
   <section class="section sans-trait erreur fond-grille">
@@ -11,6 +18,11 @@ import Logo from '../components/Logo.astro';
       <p class="chapeau" data-erreur-texte>Elle a peut-être été déplacée. Vos secrets, eux, sont toujours scellés.</p>
       <p class="boutons"><a class="bouton bouton-principal" href="/">Revenir à l’accueil</a><a class="bouton bouton-contour" href="/telecharger/">Télécharger Hirzla</a></p>
       <nav aria-label="Pages utiles"><ul class="liens"><li><a href="/securite/">Sécurité</a></li><li><a href="/serveur/">Mode Serveur</a></li><li><a href="/guides/">Guides</a></li><li><a href="/faq/">Questions fréquentes</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
+      {others.length > 0 && (
+        <nav aria-label="Autres langues"><ul class="liens">{others.map((l) => (
+          <li><a href={path('home', l)} hreflang={LANG_INFO[l].html} lang={LANG_INFO[l].html}>{t(l).homeInLang}</a></li>
+        ))}</ul></nav>
+      )}
     </div>
   </section>
 </Base>

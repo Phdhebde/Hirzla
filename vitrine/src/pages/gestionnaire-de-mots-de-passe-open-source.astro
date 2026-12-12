@@ -4,6 +4,10 @@ import PageHeader from '../components/PageHeader.astro';
 import Cta from '../components/Cta.astro';
 import { docs, repoFile, REPO_URL } from '../config';
 import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const title = 'Gestionnaire de mots de passe open source';
 const description =
@@ -35,7 +39,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={title} description={description} crumbs={[{ name: 'Open source', href: path }]} jsonLd={jsonLd}>
+<Base route="openSource" title={title} description={description} crumbs={[{ name: 'Open source', href: path }]} jsonLd={jsonLd}>
   <PageHeader
     eyebrow="Logiciel libre"
     title="Un gestionnaire de mots de passe open source, vérifiable de bout en bout"
@@ -123,7 +127,7 @@ const jsonLd = [
       <p>
         Chaque version publie aussi un fichier <code>SHA256SUMS</code> et un manifeste des clients signé en hybride par la
         clé d’éditeur : le noyau refuse de démarrer si ce manifeste ne vérifie pas. La procédure est dans la documentation
-        <a href={docs('/installer/')}>télécharger et vérifier Hirzla</a>.
+        <a href={docs('/installer/', lang)}>télécharger et vérifier Hirzla</a>.
       </p>
 
       <h2>Open source ne veut pas dire audité</h2>

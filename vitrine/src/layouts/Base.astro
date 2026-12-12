@@ -5,6 +5,9 @@ import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE_URL } from '../config';
 import { graph, website, publisher, breadcrumbList, type Crumb, type JsonLd } from '../lib/schema';
+import { LANGS, LANG_INFO, DEFAULT_LANG, langFromPath, type Lang } from '../i18n/langs';
+import { alternatesOf, path, CODE_SIGNING_LANG, type RouteKey } from '../i18n/routes';
+import { t } from '../i18n/ui';
 
 interface Props {
   /** Page title, without the site name (added unless `fullTitle`). At most 60 characters in all. */
@@ -16,34 +19,54 @@ interface Props {
   jsonLd?: JsonLd[];
   noindex?: boolean;
   ogType?: 'website' | 'article';
-  lang?: 'fr' | 'en';
-  /** Other language versions of this page, by language code (structure ready for /en/). */
-  alternates?: Partial<Record<'fr' | 'en', string>>;
+  /** Key of the page in src/i18n/routes.ts: gives the language versions (hreflang, switcher). */
+  route?: RouteKey;
+  /** Language versions given explicitly (guides), by language, the page itself included. */
+  alternates?: Partial<Record<Lang, string>>;
   /** Hide the visual breadcrumb (it stays in JSON-LD). */
   hideCrumbs?: boolean;
 }
 
 const {
   title, fullTitle = false, description, crumbs = [], jsonLd = [], noindex = false,
-  ogType = 'website', lang = 'fr', alternates, hideCrumbs = false,
+  ogType = 'website', route, alternates: givenAlternates, hideCrumbs = false,
 } = Astro.props;
 
-const pageTitle = fullTitle ? title : `${title} · Hirzla`;
-const canonical = new URL(Astro.url.pathname, SITE_URL).href;
-const og = new URL('/og.png', SITE_URL).href;
-const allCrumbs: Crumb[] = crumbs.length ? [{ name: 'Accueil', href: '/' }, ...crumbs] : [];
-const nodes: JsonLd[] = [website, publisher, ...jsonLd];
-if (allCrumbs.length) nodes.push(breadcrumbList(allCrumbs));
+const here = Astro.url.pathname;
+// The language follows the address (/en/… is English), except the code signing policy:
+// a single English page at the root.
+const lang: Lang = route === 'codeSigning' ? CODE_SIGNING_LANG : langFromPath(here);
+const chromeLang: Lang = langFromPath(here);
+const ui = t(chromeLang);
 
-const hreflang = { fr: alternates?.fr ?? (lang === 'fr' ? Astro.url.pathname : undefined), en: alternates?.en ?? (lang === 'en' ? Astro.url.pathname : undefined) };
+if (!noindex && !route && !givenAlternates) {
+  throw new Error(`[i18n] ${here}: pass route="<key of src/i18n/routes.ts>" or alternates to Base`);
+}
+if (route && route !== 'codeSigning' && path(route, lang) !== here) {
+  throw new Error(`[i18n] ${here}: route "${route}" is ${path(route, lang)} in "${lang}"; move the file or fix the route`);
+}
+const alternates: Partial<Record<Lang, string>> = givenAlternates ?? (route ? alternatesOf(route) : {});
+if (!noindex && alternates[lang] !== here) {
+  throw new Error(`[i18n] ${here}: its own address is missing from its language versions`);
+}
+const hreflangs = noindex ? [] : LANGS.filter((l) => alternates[l]).map((l) => ({ lang: l, href: new URL(alternates[l]!, SITE_URL).href }));
+// x-default: the French page, or the page itself when it has no French version.
+const xDefault = noindex ? undefined : new URL(alternates[DEFAULT_LANG] ?? here, SITE_URL).href;
+
+const pageTitle = fullTitle ? title : `${title} · Hirzla`;
+const canonical = new URL(here, SITE_URL).href;
+const og = new URL('/og.png', SITE_URL).href;
+const allCrumbs: Crumb[] = crumbs.length ? [{ name: ui.home, href: path('home', chromeLang) }, ...crumbs] : [];
+const nodes: JsonLd[] = [website(lang), publisher, ...jsonLd];
+if (allCrumbs.length) nodes.push(breadcrumbList(allCrumbs));
 
 if (import.meta.env.DEV) {
   if (pageTitle.length > 60) console.warn(`[seo] title > 60: ${pageTitle}`);
-  if (description.length > 155) console.warn(`[seo] description > 155 (${description.length}): ${Astro.url.pathname}`);
+  if (description.length > 155) console.warn(`[seo] description > 155 (${description.length}): ${here}`);
 }
 ---
 <!doctype html>
-<html lang={lang} dir="ltr">
+<html lang={LANG_INFO[lang].html} dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,9 +74,8 @@ if (import.meta.env.DEV) {
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
-  {hreflang.fr && <link rel="alternate" hreflang="fr" href={new URL(hreflang.fr, SITE_URL).href} />}
-  {hreflang.en && <link rel="alternate" hreflang="en" href={new URL(hreflang.en, SITE_URL).href} />}
-  {hreflang.fr && <link rel="alternate" hreflang="x-default" href={new URL(hreflang.fr, SITE_URL).href} />}
+  {hreflangs.map((h) => <link rel="alternate" hreflang={LANG_INFO[h.lang].html} href={h.href} />)}
+  {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#1B2023" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
@@ -70,14 +92,15 @@ if (import.meta.env.DEV) {
 
   <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content="Hirzla" />
-  <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+  <meta property="og:locale" content={LANG_INFO[lang].og} />
+  {hreflangs.filter((h) => h.lang !== lang).map((h) => <meta property="og:locale:alternate" content={LANG_INFO[h.lang].og} />)}
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={og} />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="640" />
-  <meta property="og:image:alt" content="Hirzla, coffre-fort de mots de passe post-quantique" />
+  <meta property="og:image:alt" content={t(lang).ogImageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
 
   <script is:inline src="/js/theme-init.js"></script>
@@ -85,13 +108,13 @@ if (import.meta.env.DEV) {
   <script type="application/ld+json" set:html={graph(nodes)} />
 </head>
 <body>
-  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
-  <Header />
-  {allCrumbs.length > 0 && !hideCrumbs && <Breadcrumbs crumbs={allCrumbs} />}
+  <a class="lien-evitement" href="#contenu">{ui.skipLink}</a>
+  <Header lang={chromeLang} alternates={alternates} />
+  {allCrumbs.length > 0 && !hideCrumbs && <Breadcrumbs crumbs={allCrumbs} lang={chromeLang} />}
   <main id="contenu" tabindex="-1">
     <slot />
   </main>
-  <Footer />
+  <Footer lang={chromeLang} alternates={alternates} />
   <script>
     import '../scripts/site';
   </script>

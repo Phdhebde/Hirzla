@@ -4,6 +4,10 @@ import PageHeader from '../components/PageHeader.astro';
 import Cta from '../components/Cta.astro';
 import { docs, repoFile } from '../config';
 import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const title = 'Alternative à KeePass et KeePassXC';
 const description =
@@ -41,7 +45,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={title} description={description} crumbs={[{ name: 'Alternative à KeePass', href: path }]} jsonLd={jsonLd}>
+<Base route="alternativeKeepass" title={title} description={description} crumbs={[{ name: 'Alternative à KeePass', href: path }]} jsonLd={jsonLd}>
   <PageHeader
     eyebrow="Alternative à KeePass"
     title="Hirzla, une alternative à KeePass et KeePassXC"
@@ -143,7 +147,7 @@ const jsonLd = [
         Ne sont pas importés : l’historique des entrées, la corbeille KeePass et les bases chiffrées en Twofish. Les données
         sans équivalent, comme une date d’expiration, un code HOTP ou un TOTP Steam, sont gardées dans des champs de l’entrée.
         Le compte rendu signale tout ce qui n’est pas repris. Le détail est dans la documentation
-        <a href={docs('/utiliser/importer/')}>importer depuis KeePass ou un fichier CSV</a> et dans
+        <a href={docs('/utiliser/importer/', lang)}>importer depuis KeePass ou un fichier CSV</a> et dans
         l’<a href={repoFile('docs/adr/0025-import-keepass.md')}>ADR 0025</a>. L’import CSV reste possible, mais il laisse un
         fichier en clair sur le disque, à supprimer aussitôt.
       </p>
@@ -161,6 +165,6 @@ const jsonLd = [
     title="Essayez avec votre base KeePass"
     text="Importez une copie de votre fichier KDBX dans Hirzla : gratuit, local, sans compte."
     primary={{ href: '/telecharger/', label: 'Télécharger Hirzla' }}
-    secondary={{ href: docs('/utiliser/importer/'), label: 'Procédure d’import' }}
+    secondary={{ href: docs('/utiliser/importer/', lang), label: 'Procédure d’import' }}
   />
 </Base>

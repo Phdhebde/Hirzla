@@ -2,19 +2,25 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CarteTelechargement from '../components/CarteTelechargement.astro';
-import { release, TARGETS, MOBILE_TARGETS, verification, formatDate, formatSize } from '../lib/release';
+import AvisLangueApp from '../components/AvisLangueApp.astro';
+import { release, targetsFor, mobileTargetsFor, verification, formatDate, formatSize } from '../lib/release';
 import { softwareApplication } from '../lib/schema';
 import { CHANGELOG_URL, SIGNPATH_ACTIVE, repoFile, docs } from '../config';
+import { langFromPath } from '../i18n/langs';
 
-const date = formatDate(release.publishedAt);
-const poste = TARGETS.filter((t) => t.id !== 'server');
-const serveur = TARGETS.filter((t) => t.id === 'server');
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const date = formatDate(release.publishedAt, lang);
+const targets = targetsFor(lang);
+const poste = targets.filter((t) => t.id !== 'server');
+const serveur = targets.filter((t) => t.id === 'server');
 const exemple = release.assets.find((a) => /_amd64\.deb$/.test(a.name))?.name ?? 'Hirzla_<version>_amd64.deb';
 const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<version>_x64_fr-FR.msi';
 ---
-<Base title={`Télécharger Hirzla ${release.version}`}
+<Base route="telecharger" title={`Télécharger Hirzla ${release.version}`}
   description={`Téléchargez Hirzla ${release.version}, gratuit, pour Windows, macOS et Linux, avec l’empreinte SHA-256 de chaque fichier et la marche à suivre pour le vérifier.`}
-  crumbs={[{ name: 'Télécharger', href: '/telecharger/' }]} jsonLd={[softwareApplication()]}>
+  crumbs={[{ name: 'Télécharger', href: '/telecharger/' }]} jsonLd={[softwareApplication(lang)]}>
   <PageHeader eyebrow="Gratuit, sans compte" title={`Télécharger Hirzla ${release.version}`}
     lead={`Version publiée le ${date}. Les fichiers sont servis par GitHub, depuis la page de la version : rien ne passe par ce site.`}>
     <p class="boutons">
@@ -23,6 +29,7 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
       <button type="button" class="bouton bouton-gris" data-verifier-version={release.tag}>Vérifier une version plus récente</button>
     </p>
     <p class="petit texte-secondaire" data-resultat-version aria-live="polite"></p>
+    <AvisLangueApp />
   </PageHeader>
 
   <section class="section sans-trait" aria-labelledby="titre-poste">
@@ -55,7 +62,7 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
       <h2 id="titre-mobile">Téléphones</h2>
       <p class="texte-secondaire">Les applications mobiles ne sont pas encore publiées : aucun lien de boutique n’existe.</p>
       <div class="grille grille-3 cartes">
-        {MOBILE_TARGETS.map((t) => <CarteTelechargement target={t} />)}
+        {mobileTargetsFor(lang).map((t) => <CarteTelechargement target={t} />)}
       </div>
     </div>
   </section>
@@ -105,7 +112,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
           si le manifeste posé à côté de lui ne vérifie pas avec elle. Chaque client vérifie aussi le
           noyau voisin.
         </p>
-        <p><a href={docs('/installer/')}>La procédure complète, système par système, est dans la documentation</a>.</p>
+        <p><a href={docs('/installer/', lang)}>La procédure complète, système par système, est dans la documentation</a>.</p>
       </div>
 
       <aside class="carte fichiers" aria-labelledby="titre-fichiers">
@@ -113,7 +120,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
         <ul>
           {verification.sums && <li><a href={verification.sums.url}><code>SHA256SUMS</code></a> <span class="texte-secondaire petit">empreintes de tous les fichiers</span></li>}
           {verification.asc && <li><a href={verification.asc.url}><code>SHA256SUMS.asc</code></a> <span class="texte-secondaire petit">signature GPG</span></li>}
-          {verification.manifests.map((m) => <li><a href={m.url}><code>{m.name}</code></a> <span class="texte-secondaire petit">manifeste signé, {formatSize(m.size)}</span></li>)}
+          {verification.manifests.map((m) => <li><a href={m.url}><code>{m.name}</code></a> <span class="texte-secondaire petit">manifeste signé, {formatSize(m.size, lang)}</span></li>)}
         </ul>
         <details>
           <summary>Nomenclatures logicielles CycloneDX ({verification.sboms.length})</summary>

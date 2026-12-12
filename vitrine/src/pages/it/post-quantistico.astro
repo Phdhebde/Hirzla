@@ -1,0 +1,212 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+const glossary = (id: string) => `${href('glossaire', lang)}#${id}`;
+
+/** Address of a guide in this language, or of the French guide while it is not translated. */
+const guides = await allGuides();
+const guide = (id: string): string => {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === id) ?? guides.find((x) => x.id === id);
+  return g ? guideUrl(g) : href('guides', lang);
+};
+
+const title = 'Gestore di password post-quantistico';
+const description =
+  'Cosa protegge Hirzla con la cifratura post-quantistica ibrida (ML-KEM-1024, ML-DSA-87): condivisione, firme, ruoli, aggiornamenti. E cosa resta classico.';
+const path = href('postQuantique', lang);
+
+const FIPS203 = 'https://csrc.nist.gov/pubs/fips/203/final';
+const FIPS204 = 'https://csrc.nist.gov/pubs/fips/204/final';
+const RFC9106 = 'https://www.rfc-editor.org/rfc/rfc9106';
+
+const suite = [
+  { fonction: 'Definizione delle chiavi', mecanisme: 'ECDH P-384 + ML-KEM-1024, combinati tramite HKDF-SHA-512', ref: 'FIPS 203', href: FIPS203 },
+  { fonction: 'Firma', mecanisme: 'ECDSA P-384 + ML-DSA-87, entrambe devono essere verificate', ref: 'FIPS 204', href: FIPS204 },
+  { fonction: 'Cifratura dei segreti', mecanisme: 'AES-256-GCM, una chiave per versione di segreto', ref: 'NIST SP 800-38D' },
+  { fonction: 'Password principale', mecanisme: 'Argon2id, minimo 64 MiB, calibrato per postazione', ref: 'RFC 9106', href: RFC9106 },
+];
+
+const couvert = [
+  { quoi: 'Condivisione degli scomparti', comment: 'La chiave di uno scomparto è cifrata per ogni membro e ogni dispositivo con ECDH P-384 + ML-KEM-1024.' },
+  { quoi: 'Firma di ogni operazione', comment: 'Ogni modifica sincronizzata è firmata con ECDSA P-384 + ML-DSA-87.' },
+  { quoi: 'Assegnazione dei ruoli', comment: 'I ruoli sono assegnazioni con firma ibrida di un proprietario dello scomparto.' },
+  { quoi: 'Registro di trasparenza', comment: 'Le registrazioni e le revoche di chiavi hanno una firma ibrida.' },
+  { quoi: 'Manifesto dei client', comment: 'Il nucleo verifica la firma ibrida della chiave dell’editore e, in caso contrario, si rifiuta di avviarsi.' },
+  { quoi: 'Pacchetti di aggiornamento', comment: 'Un pacchetto .hirzla-maj ha una firma ibrida; viene rifiutato se una delle due firme non è valida.' },
+  { quoi: 'Kit di recupero', comment: 'Le quote di Shamir hanno una firma ibrida e vengono verificate prima dell’uso.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+    citation: [FIPS203, FIPS204, RFC9106],
+  },
+];
+---
+<Base route="postQuantique" title={title} description={description} crumbs={[{ name: 'Post-quantistico', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Post-quantistico"
+    title="Un gestore di password post-quantistico: che cosa è coperto, che cosa non lo è"
+    lead="Hirzla è un gestore di password post-quantistico ibrido: ovunque utilizzi una chiave pubblica per proteggere i vostri dati, combina un algoritmo classico (P-384) e un algoritmo post-quantistico standardizzato dal NIST (ML-KEM-1024, ML-DSA-87). Bisogna violarli entrambi. Alcuni meccanismi restano classici, e questa pagina li elenca."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Perché un gestore di password ha bisogno del post-quantistico</h2>
+      <p>
+        Un computer quantistico sufficientemente potente violerebbe gli algoritmi a chiave pubblica di oggi, RSA e curve
+        ellittiche. Non esiste ancora, ma un aggressore può copiare fin d’ora dati cifrati e aspettare:
+        è l’attacco <a href={glossary('enregistrer-maintenant-dechiffrer-plus-tard')}>«raccogli ora, decifra
+        dopo»</a>. Una password di amministrazione o una passkey può mantenere il suo valore per anni; una cassaforte copiata
+        oggi deve resistere domani. La guida <a href={guide('ordinateur-quantique-et-mots-de-passe')}>computer quantistici
+        e password</a> spiega la minaccia in dettaglio.
+      </p>
+
+      <h2>Perché ibrido?</h2>
+      <p>
+        Gli algoritmi post-quantistici sono recenti. Se uno di essi rivelasse una debolezza, l’algoritmo classico proteggerebbe
+        ancora i vostri segreti; se un computer quantistico violasse l’algoritmo classico, l’algoritmo post-quantistico li
+        proteggerebbe. È l’approccio raccomandato per la transizione dall’ANSSI (l’agenzia nazionale francese per la
+        cybersicurezza). Hirzla non utilizza mai ML-KEM o ML-DSA da soli, né una curva da sola, per proteggere un dato. Non
+        implementa da sé nessuno di questi algoritmi: li prende da AWS-LC, tramite <code>aws-lc-rs</code>, e li testa con i
+        vettori ufficiali del NIST.
+      </p>
+    </div>
+
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Suite crittografica V1 (<code>SuiteId 0x0001</code>)</caption>
+          <thead>
+            <tr><th scope="col">Funzione</th><th scope="col">Meccanismo</th><th scope="col">Riferimento</th></tr>
+          </thead>
+          <tbody>
+            {suite.map((s) => (
+              <tr>
+                <th scope="row">{s.fonction}</th>
+                <td>{s.mecanisme}</td>
+                <td>{s.href ? <a href={s.href} rel="noopener">{s.ref}</a> : s.ref}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <p>
+        ML-KEM è standardizzato dalla pubblicazione <a href={FIPS203} rel="noopener">FIPS 203</a> del NIST e ML-DSA dalla
+        <a href={FIPS204} rel="noopener">FIPS 204</a>, entrambe del 13 agosto 2024. Hirzla adotta i loro set di parametri
+        più elevati, ML-KEM-1024 e ML-DSA-87, affiancati dalla curva P-384. Ogni oggetto cifrato o firmato reca il proprio
+        identificativo di suite: una suite potrà essere sostituita in futuro senza rendere illeggibili le vecchie casseforti. Le
+        definizioni brevi sono nel glossario: <a href={glossary('ml-kem')}>ML-KEM</a>,
+        <a href={glossary('ml-dsa')}>ML-DSA</a>, <a href={glossary('hybride')}>ibrido</a>.
+      </p>
+
+      <h2>Che cosa è protetto con la crittografia post-quantistica?</h2>
+      <p>
+        Tutto ciò che Hirzla protegge da sé con una chiave pubblica, non solo la connessione al server. Il contenuto è cifrato
+        end-to-end prima di lasciare la postazione: un server compromesso, o una copia del traffico, fornisce solo blocchi
+        cifrati con la suite ibrida.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Che cosa copre la suite ibrida</caption>
+          <thead>
+            <tr><th scope="col">Elemento</th><th scope="col">Protezione</th></tr>
+          </thead>
+          <tbody>
+            {couvert.map((c) => (
+              <tr><th scope="row">{c.quoi}</th><td>{c.comment}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <h2>Che cosa resta classico, e perché?</h2>
+      <p>
+        Tre elementi non sono coperti dalla suite ibrida. Sono dichiarati nel
+        <a href={repoFile('docs/modele-de-menace.md')}>modello di minaccia</a> {inFrench} come rischi residui o eccezioni.
+      </p>
+      <h3>Il canale TLS in ML-KEM-768</h3>
+      <p>
+        La connessione tra una postazione e il server <code>hirzlad</code> passa per TLS 1.3 con uno scambio di chiavi ibrido,
+        <code>X25519MLKEM768</code>, in mancanza di un gruppo ibrido P-384 con ML-KEM-1024 nelle librerie pubblicate. Questo canale
+        è solo un primo strato: il contenuto che trasporta è già cifrato end-to-end con ML-KEM-1024 ibrido.
+        Protegge ormai solo dei metadati.
+      </p>
+      <h3>I meccanismi imposti da terzi</h3>
+      <p>
+        I codici <a href={glossary('totp')}>TOTP</a> si basano su HMAC (RFC 6238), le <a href={glossary('passkey')}>passkey</a>
+        su ECDSA P-256 o Ed25519, le chiavi SSH su Ed25519 o ECDSA. È il sito o il server a scegliere
+        l’algoritmo: Hirzla non può renderlo ibrido. Questi meccanismi non proteggono alcun dato di Hirzla; servono al
+        protocollo del servizio di terzi. La loro conservazione, invece, è sigillata nella cassaforte come qualsiasi altro segreto. Decisione descritta
+        in dettaglio nell’<a href={repoFile('docs/adr/0010-mecanismes-imposes-par-des-tiers.md')}>ADR 0010</a> {inFrench}; la guida
+        <a href={guide('totp-et-passkeys')}>TOTP e passkey</a> ne spiega l’uso.
+      </p>
+      <h3>Windows Hello e Touch ID</h3>
+      <p>
+        Questi metodi di sblocco si basano su una crittografia classica del sistema (RSA per Windows Hello, P-256
+        per la Secure Enclave), senza una variante post-quantistica disponibile. Un avversario che avesse letto una chiave pubblica nella
+        vostra sessione aperta e che disponesse in seguito di un computer quantistico potrebbe aprire una copia della cassaforte presa
+        quel giorno. Sono quindi <strong>disattivati per impostazione predefinita</strong>: potete attivarli nelle impostazioni, dopo
+        un avviso che spiega questo rischio. La password principale e le chiavi <a href={glossary('fido2')}>FIDO2</a>
+        (estensione <code>hmac-secret</code>, simmetrica) non presentano questo rischio (<a href={docs('/utiliser/deverrouillage/', lang)}>sblocco</a>).
+      </p>
+
+      <h2>E la cifratura simmetrica?</h2>
+      <p>
+        I segreti stessi sono cifrati con AES-256-GCM, e la password principale è derivata tramite
+        <a href={glossary('argon2id')}>Argon2id</a>. Gli algoritmi simmetrici non sono minacciati come gli algoritmi a
+        chiave pubblica: la protezione di una cassaforte copiata dipende allora dalla robustezza della password principale. La guida
+        <a href={guide('creer-un-mot-de-passe-maitre')}>creare una password principale</a> aiuta a sceglierla.
+      </p>
+
+      <h2>Che cosa Hirzla non sostiene</h2>
+      <ul>
+        <li>Nessun audit esterno indipendente ha ancora riguardato questa implementazione. La valutazione CSPN è un obiettivo, non è stata ottenuta.</li>
+        <li>Progettato secondo le raccomandazioni dell’ANSSI. Né certificato né qualificato a oggi.</li>
+        <li>Il post-quantistico non protegge da una postazione compromessa mentre la cassaforte è sbloccata: un malware legge ciò che leggete voi.</li>
+      </ul>
+      <p>
+        Per il quadro completo della sicurezza (nucleo isolato, server cieco, catena di rilascio), leggete la pagina
+        <a href={href('securite', lang)}>sicurezza</a>. Per la suite in dettaglio, il
+        <a href={repoFile('docs/crypto.md')}>dossier crittografico</a> {inFrench} del repository e la pagina della documentazione
+        <a href={docs('/decouvrir/post-quantique/', lang)}>cifratura post-quantistica</a>. Per la posizione degli altri gestori
+        su questo punto, vedere il <a href={href('comparatif', lang)}>confronto</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Proteggete i vostri segreti nel lungo periodo"
+    text="Ibrido classico e post-quantistico, gratuito, senza account. Windows, macOS e Linux."
+    primary={{ href: href('telecharger', lang), label: 'Scarica Hirzla' }}
+    secondary={{ href: href('securite', lang), label: 'Tutta la sicurezza' }}
+  />
+</Base>

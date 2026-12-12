@@ -1,9 +1,11 @@
 ---
 import type { Crumb } from '../lib/schema';
-interface Props { crumbs: Crumb[] }
-const { crumbs } = Astro.props;
+import type { Lang } from '../i18n/langs';
+import { t } from '../i18n/ui';
+interface Props { crumbs: Crumb[]; lang: Lang }
+const { crumbs, lang } = Astro.props;
 ---
-<nav class="fil conteneur" aria-label="Fil d’Ariane">
+<nav class="fil conteneur" aria-label={t(lang).breadcrumbLabel}>
   <ol>
     {crumbs.map((c, i) => (
       <li>

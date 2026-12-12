@@ -4,17 +4,22 @@ import PageHeader from '../components/PageHeader.astro';
 import Cta from '../components/Cta.astro';
 import { docs } from '../config';
 import { abs } from '../lib/schema';
-import { FAQ } from '../data/faq';
+import { faqFor } from '../data/faq';
+import { langFromPath } from '../i18n/langs';
 
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const FAQ = faqFor(lang);
 const DOCS_PREFIX = 'https://docs.hirzla.fr';
 
 /** Documentation links are written in full in the data; route them through docs(). */
 function rewrite(href: string): string {
-  return href.startsWith(DOCS_PREFIX) ? docs(href.slice(DOCS_PREFIX.length) || '/') : href;
+  return href.startsWith(DOCS_PREFIX) ? docs(href.slice(DOCS_PREFIX.length) || '/', lang) : href;
 }
 
 function rewriteHtml(html: string): string {
-  return html.replace(/href="(https:\/\/phdhebde\.github\.io\/Hirzla[^"]*)"/g, (_m, url: string) => `href="${rewrite(url)}"`);
+  return html.replace(/href="(https:\/\/docs\.hirzla\.fr[^"]*)"/g, (_m, url: string) => `href="${rewrite(url)}"`);
 }
 
 function plain(html: string): string {
@@ -46,7 +51,7 @@ const faqPage = {
   ),
 };
 ---
-<Base
+<Base route="faq"
   title="Questions fréquentes sur Hirzla"
   description="Prix, licence AGPL, systèmes, post-quantique, mot de passe maître oublié, serveur aveugle, ANSSI, vie privée : les réponses directes sur Hirzla."
   crumbs={[{ name: 'FAQ', href: '/faq/' }]}
@@ -91,8 +96,8 @@ const faqPage = {
     <div class="conteneur-texte">
       <p class="texte-secondaire">
         Une question sans réponse ici ? Les procédures pas à pas sont dans la
-        <a href={docs('/aide/faq/')}>FAQ de la documentation</a> et le
-        <a href={docs('/aide/depannage/')}>guide de dépannage</a>. Les termes techniques sont définis dans le
+        <a href={docs('/aide/faq/', lang)}>FAQ de la documentation</a> et le
+        <a href={docs('/aide/depannage/', lang)}>guide de dépannage</a>. Les termes techniques sont définis dans le
         <a href="/glossaire/">glossaire</a>. Réponses vérifiées le 12 décembre 2026.
       </p>
     </div>

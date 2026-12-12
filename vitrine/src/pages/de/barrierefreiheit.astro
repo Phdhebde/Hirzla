@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { CONTACT_EMAIL } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+---
+<Base route="accessibilite" title="Erklärung zur Barrierefreiheit" description="Erklärung zur Barrierefreiheit von hirzla.fr: angestrebtes Niveau RGAA 4.1 und WCAG 2.2 AA, Stand der Konformität, Ausnahmen und Kontakt."
+  crumbs={[{ name: 'Barrierefreiheit', href: path('accessibilite', lang) }]}>
+  <PageHeader title="Erklärung zur Barrierefreiheit" lead="Die Website hirzla.fr strebt die Konformität mit dem RGAA 4.1 und den WCAG 2.2, Stufe AA, an. Sie ist teilweise konform: Ein vollständiges Audit wurde noch nicht durchgeführt." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{t(lang).legalNotice}</p>
+      <p class="petit texte-secondaire">Erstellt am 12. Dezember 2026.</p>
+      <h2>Stand der Konformität</h2>
+      <p>
+        Die Website ist mit dem RGAA 4.1 (dem französischen Referenzrahmen für digitale Barrierefreiheit)
+        <strong>teilweise konform</strong>. Dieser Status bedeutet, dass noch kein vollständiges Audit
+        an der vorgeschriebenen Stichprobe von Seiten durchgeführt wurde; er weist nicht auf eine
+        bekannte Nichtkonformität hin.
+      </p>
+      <h2>Was geprüft wird</h2>
+      <ul>
+        <li>Automatische Tests bei jeder Änderung: axe-core auf den Hauptseiten, im hellen und im dunklen Design, sowie Lighthouse (Barrierefreiheit ≥ 95).</li>
+        <li>Vollständige Bedienung per Tastatur, sichtbarer Fokus, Sprunglink zum Inhalt, eine einzige Überschrift der Ebene 1 pro Seite und eine lückenlose Überschriftenhierarchie.</li>
+        <li>Kontraste anhand der Farben des Corporate Designs geprüft: orangefarbener Text auf hellem Grund in „Braise foncée“ (dunkles Orange), nie weißer Text auf „Braise“.</li>
+        <li>Jeder Zustand ist an seiner Form ebenso erkennbar wie an seiner Farbe: Quadrat (versiegelt), Kreis (entsperrt), Dreieck (Warnung).</li>
+        <li>Animationen entfallen, wenn das System weniger Bewegung verlangt; keine Animation dauert ohne Ihr Zutun länger als fünf Sekunden, und die animierten Schemata haben eine Schaltfläche zum erneuten Abspielen.</li>
+        <li>Die 3D-Szene der Startseite ist dekorativ und vor assistiven Technologien verborgen; ihre Textentsprechung steht auf der Seite.</li>
+        <li>Die Website funktioniert ohne JavaScript; alle Informationen und alle Download-Links bleiben zugänglich.</li>
+      </ul>
+      <h2>Bekannte Einschränkungen</h2>
+      <ul>
+        <li>Einige Fachbegriffe und technische Befehle sind auf Englisch (Namen von Algorithmen, abzuschreibende Befehle).</li>
+        <li>Die Seite „Code signing policy“ ist auf Englisch verfasst, mit einer Zusammenfassung auf Französisch.</li>
+        <li>Verlinkte Dokumente, die anderswo gehostet werden (Dokumentation, GitHub-Repository), fallen nicht unter diese Erklärung.</li>
+      </ul>
+      <h2>Verwendete Technologien</h2>
+      <p>HTML, CSS, SVG, JavaScript (progressive Verbesserung), WebGL (dekorativ).</p>
+      <h2>Rückmeldung und Kontakt</h2>
+      <p>Wenn Sie auf einen Inhalt oder einen Dienst nicht zugreifen können, schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>: Ihnen wird eine barrierefreie Alternative angeboten.</p>
+      <h2>Rechtsbehelf</h2>
+      <p>Wenn Sie einen Mangel an Barrierefreiheit feststellen, der Ihnen den Zugang zu einem Inhalt verwehrt, Sie ihn gemeldet und keine zufriedenstellende Antwort erhalten haben, können Sie sich an den <a href="https://formulaire.defenseurdesdroits.fr/">Défenseur des droits</a> {t(lang).inFrench} wenden, die französische Ombudsstelle für Bürgerrechte.</p>
+    </div>
+  </div>
+</Base>

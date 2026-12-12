@@ -1,0 +1,101 @@
+---
+title: Update Hirzla
+description: "Update the Hirzla password manager without Internet access: new installer, brew upgrade, server then workstations, signed offline package."
+---
+
+# Update Hirzla
+
+Hirzla never checks for updates online and does not notify you of a new version. To update a
+workstation, install the new version's file over the old one, or run `brew upgrade` on macOS.
+Your vault is kept.
+
+New versions are announced on the repository's
+[releases page](https://github.com/Phdhebde/Hirzla/releases). Read their notes: they say
+whether the server must be updated first.
+
+## Update a workstation { #mettre-a-jour-un-poste }
+
+1. Download the new version's file and verify it
+   ([Download](index.md#verifier-le-fichier-telecharge)).
+2. Lock the vault and quit Hirzla (notification area menu › **Quitter** (*Quit*)).
+3. Install the new version:
+
+    | System | Command or action |
+    | --- | --- |
+    | Windows | Double-click the new MSI (same SmartScreen warning as during installation) |
+    | macOS, package | Open the new `.pkg` (same Gatekeeper procedure as during installation) |
+    | macOS, Homebrew | `brew upgrade --cask hirzla` |
+    | Debian, Ubuntu | `sudo apt install ./Hirzla_<version>_amd64.deb` |
+    | Fedora and rpm-based distributions | `sudo dnf install ./Hirzla-<version>-1.x86_64.rpm` |
+    | Command-line archive | Replace the four files together, in the same folder |
+
+4. Start Hirzla again.
+
+On macOS, the package itself stops the old version's core, application and native host before
+replacing them (since 1.1.2).
+
+### All of a workstation's executables go together { #tous-les-executables-dun-poste-vont-ensemble }
+
+The application, the command line, the native host and the core on the same workstation must
+be the **same version**: they are delivered in the same installer, and the core only accepts
+the executables in its manifest. Also update the browser extension with the zip file of the
+same version ([Extension](extension.md#mettre-a-jour-lextension)).
+
+If, just after an update, the application or `hirzla` displays “Accès refusé : cette
+application n'est pas autorisée à parler au noyau” (*Access denied: this application is not
+allowed to talk to the core*), the old version's core is still running. Log out or restart
+the workstation.
+
+!!! warning "Limitation"
+    The installers (MSI, `.pkg`, deb, rpm) do not prevent you from installing an older
+    version. The core only checks that the executables are those of its own version.
+
+## Server mode: in which order? { #mode-serveur-dans-quel-ordre }
+
+1. **The server first**, when the release notes ask for it. This was the case for 2.1.0
+   (without an up-to-date server, a revoked device erases nothing) and for 2.2.0 (server
+   resource limits). Update `hirzla-audit-verify` at the same time as `hirzlad`. See
+   [Update the server](../administrer/mise-a-jour.md).
+2. **The workstations next**, each at its own pace.
+
+The synchronisation protocol did not change from 1.0.0 to 2.2.0: a workstation and a server
+on different versions keep synchronising. In a shared locker that uses folders, all
+workstations must have at least 1.1.0.
+
+## Offline update with a signed package { #mise-a-jour-hors-ligne-par-paquet-signe }
+
+The command line can apply an offline update package (`.hirzla-maj`), signed with the Hirzla
+publisher key and carried, for example, on a USB stick (ADR 0043).
+
+!!! warning "Limitation"
+    No `.hirzla-maj` package has been published to date: no published version includes one.
+    Use the installers above.
+
+For reference, when you are given such a package:
+
+1. Stop the application and the core: `hirzla stop`.
+2. Verify the package:
+
+    ```sh
+    hirzla mise-a-jour verifier FICHIER.hirzla-maj
+    ```
+
+3. Apply it, with write permission on the installation folder (`sudo` on Linux, an
+   administrator terminal on Windows):
+
+    ```sh
+    sudo hirzla mise-a-jour appliquer FICHIER.hirzla-maj
+    ```
+
+A package that has been tampered with, is signed with another key, is for another system, or
+is for a version equal to or older than the installed one is refused, and nothing is changed.
+There is no option to force a rollback. On macOS, the package is refused inside `Hirzla.app`:
+use the `.pkg` instead. With deb or rpm, prefer the new package, so that the package manager
+stays up to date. Details: [Offline update](../cli/mise-a-jour.md).
+
+## Update from a configured source { #mise-a-jour-depuis-une-source-configuree }
+
+!!! warning "Not yet available"
+    Specified (ADR 0094) but not yet implemented on the development branch. The plan is for
+    an organisation to be able to designate an update source, disabled by default; none of
+    this exists in version 2.2.0.

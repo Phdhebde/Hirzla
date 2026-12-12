@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SchemaServeur from '../../components/SchemaServeur.astro';
+import Capture from '../../components/Capture.astro';
+import CarteTelechargement from '../../components/CarteTelechargement.astro';
+import Cta from '../../components/Cta.astro';
+import { targetsFor } from '../../lib/release';
+import { docs, repoFile } from '../../config';
+import { abs, SOFTWARE_ID } from '../../lib/schema';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const roles = [
+  ['Owner', 'Yes', 'Yes', 'Yes', 'Yes'],
+  ['Manager', 'Yes', 'Yes', 'Yes', 'No'],
+  ['Editor', 'Yes', 'Yes', 'No', 'No'],
+  ['Reader', 'Yes', 'No', 'No', 'No'],
+  ['Auditor', 'No', 'No', 'No', 'No (sees the log, without values)'],
+];
+
+const gouvernance = [
+  ['Quorum', 'Only a more senior owner can act alone. Removing a more senior owner requires the approval of several owners: two by default.'],
+  ['Quarantine', 'A write concurrent with a revocation is neither applied nor distributed: it awaits an owner’s decision, and is rejected by default after a delay.'],
+  ['Frozen locker', 'If the log announces that a member has been removed but the server does not deliver the revocation within the hour, each workstation freezes its writes to that locker. Reading continues; the freeze lifts as soon as the revocation arrives. A server therefore cannot silently withhold a removal.'],
+  ['Multi-party approvals', 'A sensitive action carries the signatures of the owners who approve it. The server carries the requests without being able to choose who receives them.'],
+];
+
+const prerequis = [
+  ['System', 'Linux x86-64'],
+  ['File', 'hirzlad-<version>-linux-x86_64.tar.gz, verified like the installers'],
+  ['Network', 'An IP address reachable by the workstations (port 7443 by default) and a separate administration interface'],
+  ['Certificates', 'A server TLS certificate issued by your site’s certificate authority, a certificate for the administration port, a certificate authority for the administrators’ client certificates'],
+  ['Trustees', 'Trusted people who will keep the shares of the seal, for example three'],
+  ['Outbound access', 'None: hirzlad opens no outbound connection'],
+];
+
+const server = targetsFor(lang).find((t) => t.id === 'server')!;
+const page = { '@type': 'WebPage', name: 'Hirzla Server mode: hirzlad', url: abs(path('serveur', lang)), about: { '@id': SOFTWARE_ID }, inLanguage: LANG_INFO[lang].schema };
+---
+<Base route="serveur" title="Self-hosted password server: hirzlad"
+  description="hirzlad, Hirzla’s self-hosted blind server for team password sharing: shared lockers, key-based permissions, quorum, transparency log and audit log."
+  crumbs={[{ name: 'Server mode', href: href('serveur', lang) }]} jsonLd={[page]}>
+  <PageHeader eyebrow="For teams and organisations" title="A server that shares your secrets without being able to read them"
+    lead="hirzlad is Hirzla’s self-hosted server. It synchronises workstations and shares lockers between members, with role-based permissions and an audit log. It is blind: it receives, stores and logs no plaintext secret and no key capable of decrypting one.">
+    <p class="boutons">
+      <a class="bouton bouton-principal" href={docs('/administrer/', lang)}>Install the server</a>
+      <a class="bouton bouton-contour" href="#telecharger-hirzlad">Download hirzlad</a>
+    </p>
+  </PageHeader>
+
+  <section class="section sans-trait" aria-labelledby="t-aveugle">
+    <div class="conteneur aveugle-grille">
+      <div>
+        <h2 id="t-aveugle">A blind server</h2>
+        <p class="chapeau">Every change is an operation encrypted and signed by the workstation that writes it. The server stores it, orders it and redistributes it. It knows that an operation exists, not what it contains.</p>
+        <ul class="liste-points">
+          <li>A server administrator, or an attacker who compromises the server, can neither read a secret nor grant themselves access.</li>
+          <li>The connection is protected twice: by TLS 1.3 up to the server, and by end-to-end encryption of the content.</li>
+          <li>The server knows some metadata: opaque identifiers, sizes, connection times. No content, no locker name.</li>
+        </ul>
+      </div>
+      <SchemaServeur />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-droits">
+    <div class="conteneur">
+      <h2 id="t-droits">Permissions are keys</h2>
+      <p class="chapeau">
+        Giving access to a locker means encrypting the locker key for the person’s devices. The
+        owner’s workstation does this itself, after checking the recipient’s public key in the
+        transparency log. The server carries this envelope without being able to open it, and
+        cannot grant a permission in the owner’s place.
+      </p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>The roles of a locker</caption>
+          <thead><tr><th scope="col">Role</th><th scope="col">Read</th><th scope="col">Write</th><th scope="col">Share</th><th scope="col">Manage roles</th></tr></thead>
+          <tbody>{roles.map(([r, ...c]) => <tr><th scope="row">{r}</th>{c.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="texte-secondaire">The server administrator manages accounts and invitations. They have access to no locker.</p>
+      <Capture name="membres-proprietaire" alt="Members panel of a shared locker (French interface), seen by an owner, with each member’s role" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-gouvernance">
+    <div class="conteneur">
+      <h2 id="t-gouvernance">Governance that withstands a single compromised account</h2>
+      <div class="grille grille-2">
+        {gouvernance.map(([t, d]) => <div class="carte apparait"><h3>{t}</h3><p class="texte-secondaire">{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-grille" aria-labelledby="t-traces">
+    <div class="conteneur grille grille-2">
+      <div>
+        <h2 id="t-traces">Transparency log and audit log</h2>
+        <h3>Key transparency log</h3>
+        <p class="texte-secondaire">
+          The public keys of members and their devices are recorded in an append-only log. Each
+          workstation keeps its head. A server that substitutes a key, shows different views to
+          different people or rolls back to a backup is detected: the log becomes “suspect” and
+          sharing stops. An unknown device registered in your name triggers an alert.
+        </p>
+        <h3>Audit log</h3>
+        <p class="texte-secondaire">
+          The server keeps a chained and signed log (SHA3-256), which can be exported to the site’s
+          monitoring tool over syslog TLS. It contains no secret value. An auditor can consult it
+          without reading a single secret.
+        </p>
+      </div>
+      <div>
+        <h3>Revoking a device</h3>
+        <p class="texte-secondaire">
+          A lost device is revoked on its own, without affecting the person’s other devices. The
+          keys of the lockers it could read change; at its next connection, the revoked device checks
+          its revocation and erases its shared lockers. Revocation does not erase what it has already
+          read: the application lists the secrets to change.
+        </p>
+        <h3>Offline first</h3>
+        <p class="texte-secondaire">
+          Each workstation keeps a complete vault and works without a network. Changes are merged on
+          reconnection, deterministically, with no conflicts to resolve by hand. A server outage
+          stops no one.
+        </p>
+        <h3>Seal shared between trustees</h3>
+        <p class="texte-secondaire">
+          The server’s root key is protected by a seal shared between trustees. At startup, the
+          server stays sealed until a quorum of shares is handed to it. These shares open no user
+          secret.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-deployer">
+    <div class="conteneur">
+      <h2 id="t-deployer">Deploy hirzlad on your own infrastructure</h2>
+      <p class="chapeau">hirzlad installs on your own Linux machine, with no third-party service and no outbound connection. The administration port is separate and requires a client certificate.</p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Prerequisites, from the <a href={docs('/administrer/', lang)}>administration guide</a></caption>
+          <tbody>{prerequis.map(([k, v = '']) => <tr><th scope="row">{k}</th><td>{k === 'File' ? <><code>{v.split(',')[0]}</code>,{v.split(',').slice(1).join(',')}</> : v}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="grille grille-2 deployer">
+        <div id="telecharger-hirzlad"><CarteTelechargement target={server} /></div>
+        <div class="carte">
+          <h3>Administration guides</h3>
+          <ul class="liste-points">
+            <li><a href={docs('/administrer/', lang)}>Install the server: seal, certificates, startup</a></li>
+            <li><a href={docs('/administrer/comptes/', lang)}>Create accounts and invite workstations</a></li>
+            <li><a href={docs('/administrer/exploitation/', lang)}>Run the server: backup, log, updates</a></li>
+            <li><a href={docs('/utiliser/rejoindre-un-serveur/', lang)}>Join a server, on the user side</a></li>
+            <li><a href={repoFile('docs/evaluation/guide-agd.md')}>Full administration guide (evaluated configuration)</a> {t(lang).inFrench}</li>
+          </ul>
+        </div>
+      </div>
+      <p class="petit texte-secondaire">Licence: deploying unmodified hirzlad within your organisation requires no formalities. <a href={href('licence', lang)}>What the AGPL allows</a>.</p>
+    </div>
+  </section>
+
+  <Cta title="Equip your organisation." text="A blind server, on your infrastructure, with no subscription."
+    primary={{ href: docs('/administrer/', lang), label: 'Install the server' }}
+    secondary={{ href: href('entreprise', lang), label: 'Hirzla for businesses' }} />
+</Base>
+
+<style>
+  .aveugle-grille { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 64rem) { .aveugle-grille { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
+  .liste-points { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+  .tableau { margin-block: 1.5rem; }
+  h3 { margin-top: 1.5rem; }
+  .deployer { margin-top: 2rem; align-items: start; }
+  .deployer h3 { margin-top: 0; }
+</style>

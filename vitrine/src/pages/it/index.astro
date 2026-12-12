@@ -1,0 +1,283 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Capture from '../../components/Capture.astro';
+import SchemaCouches from '../../components/SchemaCouches.astro';
+import SchemaServeur from '../../components/SchemaServeur.astro';
+import Cta from '../../components/Cta.astro';
+import { release, formatDate } from '../../lib/release';
+import { softwareApplication } from '../../lib/schema';
+import { docs, CHANGELOG_URL, SIGNPATH_ACTIVE, REPO_URL } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const forces = [
+  {
+    titre: 'Ibrido post-quantistico',
+    texte: 'Ogni scambio di chiavi combina ECDH P-384 e ML-KEM-1024, ogni firma ECDSA P-384 e ML-DSA-87. Bisogna violarli entrambi.',
+    href: href('postQuantique', lang),
+  },
+  {
+    titre: 'Nucleo isolato',
+    texte: 'Le chiavi vivono soltanto in un processo. L’applicazione, l’estensione e la riga di comando ricevono solo il segreto richiesto.',
+    href: `${href('securite', lang)}#noyau`,
+  },
+  {
+    titre: 'Prima di tutto offline',
+    texte: 'Nessun account, nessuna telemetria, nessuna chiamata di rete non configurata. Hirzla funziona su una rete isolata e sa applicare un aggiornamento offline, tramite pacchetto firmato.',
+    href: href('horsLigne', lang),
+  },
+  {
+    titre: 'Server cieco',
+    texte: 'Il server hirzlad conserva blocchi cifrati e firmati. Non detiene alcuna chiave in grado di dissigillare un segreto.',
+    href: href('serveur', lang),
+  },
+  {
+    titre: 'Verificabile',
+    texte: 'Checksum SHA-256, provenienza Sigstore, distinte base CycloneDX, compilazione riproducibile degli eseguibili Linux.',
+    href: `${href('securite', lang)}#livraison`,
+  },
+  {
+    titre: 'Libero e gratuito',
+    texte: 'Codice, specifiche e modello di minaccia pubblici, con licenza AGPL-3.0-or-later. Senza abbonamento né versione a pagamento.',
+    href: href('licence', lang),
+  },
+];
+
+const fonctions = [
+  ['Segreti', 'Password, note, codici TOTP, passkey, connessioni SSH e RDP, file allegati.'],
+  ['Organizzazione', 'Scomparti e cartelle, ricerca, preferiti, cronologia delle versioni, cestino.'],
+  ['Sblocco', 'Password principale (Argon2id), Windows Hello, Touch ID o chiave di sicurezza FIDO2.'],
+  ['Più casseforti', 'Fino a 16 casseforti per dispositivo, ciascuna con il proprio nucleo.'],
+  ['Recupero', 'Kit a quote: un numero scelto di quote firmate riapre la cassaforte senza la password principale.'],
+  ['Generatore', 'Caratteri, passphrase, pronunciabile, codice PIN o modello, con l’entropia esatta.'],
+  ['Importazione ed esportazione', 'Database KeePass (KDBX 3.1 e 4) e CSV; esportazione cifrata di uno scomparto.'],
+  ['Estensione', 'Firefox e browser Chromium: compilazione su richiesta, sull’origine esatta, decisa dal nucleo.'],
+  ['Riga di comando', 'hirzla, con le stesse funzioni dell’applicazione.'],
+];
+
+const comparaison = [
+  ['Per chi', 'Una persona, una postazione isolata', 'Un team, un’organizzazione, un sito sensibile'],
+  ['Dove si trovano i segreti', 'Nella cassaforte locale della postazione', 'Nella cassaforte locale di ogni postazione, e in copia cifrata sul server'],
+  ['Server', 'Nessuno', 'hirzlad, ospitato dalla vostra organizzazione'],
+  ['Rete', 'Nessuna', 'Solo verso il server a cui vi siete collegati'],
+  ['Condivisione', 'Esportazione cifrata di uno scomparto', 'Scomparti condivisi, diritti per ruolo'],
+  ['Tracciabilità', '—', 'Registro di audit concatenato e firmato, registro di trasparenza delle chiavi'],
+];
+
+const date = formatDate(release.publishedAt, lang);
+---
+<Base route="home" title="Hirzla · gestore di password post-quantistico" fullTitle
+  description="Gestore di password post-quantistico, libero e gratuito per Windows, macOS e Linux. Offline, senza account, con un server self-hosted cieco."
+  jsonLd={[softwareApplication(lang)]}>
+  <script>import "../../scripts/hero";</script>
+  <Hero />
+
+  <section class="section sans-trait" id="modes" aria-labelledby="titre-modes">
+    <div class="conteneur">
+      <p class="surtitre">Due modalità, la stessa cassaforte</p>
+      <h2 id="titre-modes">Da soli su una postazione, o in team con un server che non può leggere nulla.</h2>
+      <p class="chapeau">
+        Hirzla è un gestore di password che custodisce i vostri segreti in una cassaforte cifrata
+        sulla vostra postazione. Un team può aggiungervi un server self-hosted per condividere
+        scomparti: il formato della cassaforte, il nucleo e la cifratura restano gli stessi.
+      </p>
+      <div class="grille grille-2 modes">
+        <article class="carte apparait">
+          <p class="etiquette">Modalità Self</p>
+          <h3>Una cassaforte per voi, senza server</h3>
+          <p class="texte-secondaire">La vostra cassaforte è un file cifrato sulla vostra postazione. Né account né server: Hirzla non apre alcuna connessione. Per un uso personale o per una postazione che non deve comunicare.</p>
+          <Capture name="liste-et-fiche" alt="Finestra principale di Hirzla: l’elenco dei segreti e la scheda di una password sigillata" sizes="(min-width: 64rem) 540px, 92vw" />
+        </article>
+        <article class="carte apparait">
+          <p class="etiquette">Modalità Server</p>
+          <h3>Condividere senza affidare i propri segreti</h3>
+          <p class="texte-secondaire">La vostra organizzazione ospita hirzlad. Ogni postazione conserva la propria cassaforte completa e sincronizza scomparti condivisi, con diritti legati a chiavi.</p>
+          <Capture name="casiers-partages" alt="Scomparti condivisi nell’applicazione Hirzla, collegata a un server" sizes="(min-width: 64rem) 540px, 92vw" />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-forces">
+    <div class="conteneur">
+      <p class="surtitre">Punti di forza</p>
+      <h2 id="titre-forces">Che cosa distingue Hirzla</h2>
+      <div class="grille grille-3">
+        {forces.map((f) => (
+          <a class="carte carte-lien force apparait" href={f.href}>
+            <svg class="force-icone" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 20.66,7 20.66,17 12,22 3.34,17 3.34,7" /></svg>
+            <h3>{f.titre}</h3>
+            <p class="texte-secondaire">{f.texte}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-grille pq" aria-labelledby="titre-pq">
+    <div class="conteneur">
+      <p class="surtitre">Post-quantistico</p>
+      <h2 id="titre-pq">Due strati di cifratura. Bisogna violarli entrambi.</h2>
+      <p class="chapeau">
+        Tutta la crittografia a chiave pubblica di Hirzla è ibrida: un algoritmo classico
+        collaudato e un algoritmo post-quantistico standardizzato dal NIST (FIPS 203 e 204). Se uno
+        cede, l’altro protegge ancora i vostri segreti.
+      </p>
+      <SchemaCouches />
+
+      <h3 class="frise-titre">Registrare oggi, decifrare domani</h3>
+      <ol class="frise">
+        <li class="apparait">
+          <span class="frise-quand">Oggi</span>
+          <p>Un aggressore copia traffico cifrato o una cassaforte. Per ora non può leggerne nulla.</p>
+        </li>
+        <li class="apparait">
+          <span class="frise-quand">Per anni</span>
+          <p>Conserva la copia. Una password o una chiave di infrastruttura mantiene spesso il suo valore a lungo.</p>
+        </li>
+        <li class="apparait">
+          <span class="frise-quand">Il giorno in cui basta un computer quantistico</span>
+          <p>Ciò che si basava solo su RSA o sulle curve ellittiche viene decifrato.</p>
+        </li>
+        <li class="apparait frise-fin">
+          <span class="frise-quand">Con Hirzla</span>
+          <p>Lo strato ML-KEM-1024 regge ancora: la copia resta illeggibile.</p>
+        </li>
+      </ol>
+      <p class="boutons"><a class="bouton bouton-contour" href={href('postQuantique', lang)}>Il post-quantistico in Hirzla</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-fonctions">
+    <div class="conteneur fonctions-grille">
+      <div>
+        <p class="surtitre">Funzioni</p>
+        <h2 id="titre-fonctions">Tutto ciò che serve per i vostri segreti, niente che esca dalla postazione.</h2>
+        <dl class="fonctions">
+          {fonctions.map(([t, d]) => (
+            <div class="apparait"><dt>{t}</dt><dd>{d}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="fonctions-capture">
+        <Capture name="generateur" alt="Il generatore di password di Hirzla, con l’entropia visualizzata" sizes="(min-width: 64rem) 560px, 92vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-comparaison">
+    <div class="conteneur">
+      <p class="surtitre">Self o Server</p>
+      <h2 id="titre-comparaison">Quale modalità scegliere?</h2>
+      <p class="chapeau">Siete soli, o la vostra postazione è isolata: modalità Self. Dovete condividere credenziali, sapere chi ha accesso a cosa e conservarne traccia: modalità Server.</p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <thead><tr><th scope="col"><span class="visually-hidden">Criterio</span></th><th scope="col">Modalità Self</th><th scope="col">Modalità Server</th></tr></thead>
+          <tbody>
+            {comparaison.map(([c, s, v]) => <tr><th scope="row">{c}</th><td>{s}</td><td>{v}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="petit texte-secondaire">Una cassaforte Self si collega a un server in un’unica operazione: i vostri segreti personali restano nel vostro scomparto personale.</p>
+    </div>
+  </section>
+
+  <section class="section scene-sombre serveur-apercu" aria-labelledby="titre-serveur">
+    <div class="conteneur serveur-grille">
+      <div>
+        <p class="surtitre">Modalità Server</p>
+        <h2 id="titre-serveur">Un server che conserva i vostri segreti senza poterli leggere.</h2>
+        <p class="texte-secondaire">
+          Dare accesso a uno scomparto significa cifrare la chiave dello scomparto per quella persona:
+          il server non può attribuirsi un diritto. Rimuovere un proprietario con maggiore anzianità
+          richiede un quorum, le scritture concorrenti a una revoca vengono messe in quarantena e un
+          registro di trasparenza rileva qualsiasi chiave sostituita.
+        </p>
+        <p class="boutons"><a class="bouton bouton-principal" href={href('serveur', lang)}>Scoprire la modalità Server</a></p>
+      </div>
+      <SchemaServeur id="schema-serveur-accueil" compact />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-ne-fait-pas">
+    <div class="conteneur">
+      <p class="surtitre">Trasparenza</p>
+      <h2 id="titre-ne-fait-pas">Che cosa Hirzla non fa</h2>
+      <div class="grille grille-3">
+        <div class="carte apparait"><h3>Nessun cloud dell’editore</h3><p class="texte-secondaire">I vostri segreti restano sulle vostre postazioni e, in modalità Server, sul server della vostra organizzazione. Nulla viene inviato all’editore.</p></div>
+        <div class="carte apparait"><h3>Nessun account</h3><p class="texte-secondaire">Nessuna registrazione, nessun indirizzo richiesto. In modalità Server è il vostro amministratore a registrare la vostra chiave pubblica.</p></div>
+        <div class="carte apparait"><h3>Nessuna telemetria</h3><p class="texte-secondaire">Nessuna statistica d’uso, nessuna ricerca di aggiornamenti online: il prodotto funziona su una rete isolata.</p></div>
+      </div>
+      <div class="encadre limites">
+        <p><strong>Ciò che non esiste ancora.</strong> Le applicazioni Android e iOS sono in sviluppo e non sono pubblicate. L’estensione non è presente negli store dei browser. Gli installer non hanno una firma Authenticode né Apple. Hirzla non è ancora stato sottoposto ad audit da parte di un terzo indipendente. Progettato secondo le raccomandazioni dell’ANSSI (l’agenzia nazionale francese per la cybersicurezza), non è né certificato né qualificato a oggi.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-version">
+    <div class="conteneur version-grille">
+      <div class="carte version apparait">
+        <p class="surtitre">Ultima versione pubblicata</p>
+        <h2 id="titre-version" class="version-numero">Hirzla {release.version}</h2>
+        <p class="texte-secondaire">Pubblicata il <time datetime={release.publishedAt.slice(0, 10)}>{date}</time>, per Windows 10 e 11, macOS 11 e successivi (chip Apple) e Linux x86-64.</p>
+        <div class="boutons">
+          <a class="bouton bouton-principal" href={href('telecharger', lang)}>Scarica</a>
+          <a class="bouton bouton-contour" href={CHANGELOG_URL}>Note di rilascio</a>
+        </div>
+      </div>
+      <div class="carte signature apparait" id="code-signing-policy">
+        <p class="surtitre">Code signing policy</p>
+        <h2 class="h3-taille">Firma degli installer Windows</h2>
+        {SIGNPATH_ACTIVE ? (
+          <p class="texte-secondaire">Free code signing provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+        ) : (
+          <p class="texte-secondaire">È in corso una richiesta di firma gratuita presso la SignPath Foundation. Nel frattempo, verificate ogni file tramite il suo checksum SHA-256 e la sua provenienza Sigstore.</p>
+        )}
+        <p><a href={href('codeSigning', lang)} hreflang="en">Leggere la code signing policy (in inglese)</a></p>
+      </div>
+    </div>
+  </section>
+
+  <Cta title="La vostra cassaforte, sulla vostra postazione." text="Gratuito, senza account, senza telemetria. Il codice è su GitHub."
+    primary={{ href: href('telecharger', lang), label: 'Scarica Hirzla' }}
+    secondary={{ href: docs('/', lang), label: 'Leggere la documentazione' }} />
+  <p class="conteneur petit texte-secondaire source-code">Codice sorgente, specifiche e modello di minaccia: <a href={REPO_URL}>github.com/Phdhebde/Hirzla</a>.</p>
+</Base>
+
+<style>
+  .modes { margin-top: 2.5rem; }
+  .modes .carte { display: flex; flex-direction: column; gap: 0.25rem; }
+  .modes .etiquette { align-self: flex-start; margin-bottom: 0.5rem; }
+  .modes :global(.capture) { margin-top: 1.25rem; }
+
+  .force { display: flex; flex-direction: column; }
+  .force-icone { width: 1.6rem; height: 1.6rem; margin-bottom: 1rem; fill: none; stroke: var(--hz-repere); stroke-width: 2; }
+
+  .pq { border-top: 1px solid var(--hz-bordure); }
+  .frise-titre { margin-top: 3.5rem; }
+  .frise { list-style: none; margin: 1.5rem 0 2rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); counter-reset: f; }
+  .frise li { position: relative; padding: 1.25rem 1.25rem 1.25rem 1.25rem; background: var(--hz-surface-2); border-radius: var(--hz-rayon); border-top: 3px solid var(--hz-bordure); }
+  .frise li p { margin: 0.4rem 0 0; color: var(--hz-texte-secondaire); font-size: 0.95rem; }
+  .frise-quand { font: 500 1rem/1.3 var(--hz-font-titre); }
+  .frise-fin { border-top-color: var(--hz-repere) !important; }
+
+  .fonctions-grille { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 64rem) { .fonctions-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .fonctions { display: grid; gap: 1.1rem; margin-top: 2rem; }
+  .fonctions dt { font: 500 1.02rem/1.3 var(--hz-font-titre); }
+  .fonctions dd { margin: 0.15rem 0 0; color: var(--hz-texte-secondaire); }
+
+  .serveur-apercu { border-top: 0 !important; }
+  .serveur-grille { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 64rem) { .serveur-grille { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+
+  .limites { margin-top: 1.75rem; }
+  .version-grille { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .version-numero { font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem); }
+  .h3-taille { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); }
+  .source-code { margin-top: -2rem; padding-bottom: 3rem; }
+</style>

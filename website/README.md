@@ -6,7 +6,8 @@ racine du dépôt ; la présentation commerciale est sur la vitrine <https://hir
 site, dossier `vitrine/`).
 
 Le site est construit par [Zensical](https://zensical.org) et publié sur GitHub Pages :
-<https://docs.hirzla.fr/> (français, complet) et <https://docs.hirzla.fr/en/> (résumé en anglais).
+<https://docs.hirzla.fr/> en français (version de référence), et traduit en entier en anglais
+(`/en/`), espagnol (`/es/`), italien (`/it/`) et allemand (`/de/`).
 
 ## Construire en local
 
@@ -14,14 +15,30 @@ Le site est construit par [Zensical](https://zensical.org) et publié sur GitHub
 cd website
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/zensical serve                       # aperçu du site français sur http://localhost:8000
-# Site complet, tel que publié, dans site/ :
-.venv/bin/zensical build --clean
-(cd en && ../.venv/bin/zensical build --clean) && cp -r en/site site/en
-python3 scripts/postbuild.py
+# Site complet, cinq langues, tel que publié, dans site/ (zensical doit être dans le PATH) :
+PATH="$PWD/.venv/bin:$PATH" ./scripts/build.sh
 ```
 
-Le résumé anglais se construit après le site français : il lui emprunte sa feuille de style,
-ses typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/…`).
+Chaque traduction est un site Zensical à part (`en/`, `es/`, `it/`, `de/`), construit après le
+site français et copié dans `site/<langue>/` : il lui emprunte sa feuille de style, ses
+typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/…`).
+
+## Traductions
+
+- Charte et glossaire en cinq langues : [`docs/traduction.md`](../docs/traduction.md).
+- Une page traduite a **le même chemin** que la page française (`de/docs/installer/windows.md`)
+  et les mêmes titres, dans le même ordre : `scripts/i18n_sync.py` donne à chaque titre traduit
+  l'ancre du titre français (`{ #ancre }`), si bien que liens et ancres sont identiques partout.
+- `<langue>/zensical.toml` est **généré** par `scripts/i18n_sync.py` à partir de `zensical.toml`
+  et des libellés de `scripts/i18n_nav.py`. Pour ajouter une page : l'écrire en français, l'ajouter
+  à la navigation française, ajouter son libellé dans `i18n_nav.py` pour chaque langue, écrire
+  les traductions, puis lancer `python3 scripts/i18n_sync.py`. `build.sh` refuse de construire si
+  une traduction manque ou si ses titres ne suivent pas le français (`--check`).
+- Les libellés de l'application restent en français (l'interface n'est pas traduite), suivis
+  de leur traduction en italique à leur première occurrence.
+- `hreflang` (dans `overrides/main.html`), sélecteur de langue vers la même page, `llms.txt`,
+  `llms-full.txt` et FAQPage par langue (`scripts/postbuild.py`), un `sitemap.xml` par langue
+  (déclarés dans `docs/robots.txt`).
 
 ## Organisation
 
@@ -31,9 +48,11 @@ ses typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/�
 | `docs/` | Pages en Markdown, une par tâche ou par question |
 | `docs/assets/` | Logo, typographies de la charte (OFL), captures d'écran, image de partage |
 | `docs/stylesheets/hirzla.css` | Habillage selon `brand/` |
-| `en/` | Résumé en anglais : `en/zensical.toml` et `en/docs/` |
-| `overrides/main.html` | Métadonnées de partage et données structurées (schema.org), pour les deux langues |
-| `scripts/postbuild.py` | Écrit `llms.txt`, `llms-full.txt` et les données structurées de la FAQ |
+| `en/`, `es/`, `it/`, `de/` | Traductions : `docs/` traduit, `zensical.toml` généré |
+| `overrides/main.html` | Métadonnées de partage et données structurées (schema.org), pour les cinq langues, `hreflang` |
+| `scripts/build.sh` | Construit les cinq langues dans `site/` |
+| `scripts/i18n_sync.py`, `scripts/i18n_nav.py` | Configuration des traductions, ancres, pages manquantes |
+| `scripts/postbuild.py` | `llms.txt`, `llms-full.txt`, FAQPage par langue, sélecteur de langue, redirections de l'ancien résumé anglais |
 | `docs/robots.txt` | Robots, adresses des plans du site |
 
 ## Règles de rédaction
@@ -58,12 +77,13 @@ ses typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/�
 
 ## À chaque version
 
-1. `[project.extra] version` et `date_version` dans `zensical.toml` et `en/zensical.toml`.
+1. `[project.extra] version` et `date_version` dans `zensical.toml`, puis `python3 scripts/i18n_sync.py`.
 2. `docs/decouvrir/fonctions.md` : les lignes « Prochaine version » passent en « Disponible ».
 3. Les encadrés « Prochaine version » des autres pages (`grep -rn "Prochaine version" docs`).
+4. Les mêmes changements dans les quatre traductions.
 
 ## Publication
 
-Le flux `.github/workflows/site.yml` construit les deux langues à chaque changement de
+Le flux `.github/workflows/site.yml` construit les cinq langues à chaque changement de
 `website/` et publie depuis `main`. Le domaine `docs.hirzla.fr` se règle dans **Settings ›
 Pages › Custom domain** (pas de fichier `CNAME`), avec **Source : GitHub Actions**.

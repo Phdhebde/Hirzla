@@ -1,0 +1,211 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path as routePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+/** Link to a guide in this language, or to the French guide while it is not translated. */
+const guides = await allGuides();
+const guide = (frId: string): string => {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === frId) ?? guides.find((x) => x.id === frId);
+  return g ? guideUrl(g) : href('guides', lang);
+};
+const glossary = (id: string): string => `${href('glossaire', lang)}#${id}`;
+
+const title = 'Post-quantum password manager';
+const description =
+  'What Hirzla protects with hybrid post-quantum cryptography (ML-KEM-1024, ML-DSA-87): sharing, signatures, roles, updates. And what stays classical.';
+const path = routePath('postQuantique', lang);
+
+const FIPS203 = 'https://csrc.nist.gov/pubs/fips/203/final';
+const FIPS204 = 'https://csrc.nist.gov/pubs/fips/204/final';
+const RFC9106 = 'https://www.rfc-editor.org/rfc/rfc9106';
+
+const suite = [
+  { fonction: 'Key establishment', mecanisme: 'ECDH P-384 + ML-KEM-1024, combined by HKDF-SHA-512', ref: 'FIPS 203', href: FIPS203 },
+  { fonction: 'Signature', mecanisme: 'ECDSA P-384 + ML-DSA-87, both must verify', ref: 'FIPS 204', href: FIPS204 },
+  { fonction: 'Encryption of secrets', mecanisme: 'AES-256-GCM, one key per secret version', ref: 'NIST SP 800-38D' },
+  { fonction: 'Master password', mecanisme: 'Argon2id, 64 MiB minimum, calibrated per workstation', ref: 'RFC 9106', href: RFC9106 },
+];
+
+const couvert = [
+  { quoi: 'Locker sharing', comment: 'A locker’s key is encrypted for each member and each device with ECDH P-384 + ML-KEM-1024.' },
+  { quoi: 'Signature of each operation', comment: 'Each synchronised change is signed with ECDSA P-384 + ML-DSA-87.' },
+  { quoi: 'Role grants', comment: 'Roles are grants signed with the hybrid scheme by an owner of the locker.' },
+  { quoi: 'Transparency log', comment: 'Key registrations and revocations are signed with the hybrid scheme.' },
+  { quoi: 'Client manifest', comment: 'The core verifies the hybrid signature of the publisher key and otherwise refuses to start.' },
+  { quoi: 'Update packages', comment: 'A .hirzla-maj package is signed with the hybrid scheme; it is rejected if either signature fails.' },
+  { quoi: 'Recovery kit', comment: 'The Shamir shares are signed with the hybrid scheme and verified before use.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+    citation: [FIPS203, FIPS204, RFC9106],
+  },
+];
+---
+<Base route="postQuantique" title={title} description={description} crumbs={[{ name: 'Post-quantum', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Post-quantum"
+    title="A post-quantum password manager: what is covered, and what is not"
+    lead="Hirzla is a hybrid post-quantum password manager: wherever it uses a public key to protect your data, it combines a classical algorithm (P-384) with a post-quantum algorithm standardised by NIST (ML-KEM-1024, ML-DSA-87). Both must be broken. A few mechanisms remain classical, and this page names them."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Why a password manager needs post-quantum cryptography</h2>
+      <p>
+        A sufficiently powerful quantum computer would break today’s public-key algorithms, RSA and elliptic curves. It does
+        not exist yet, but an attacker can copy encrypted data now and wait: this is the
+        <a href={glossary('enregistrer-maintenant-dechiffrer-plus-tard')}>harvest now, decrypt later</a> attack. An
+        administration password or a passkey can keep its value for years; a vault copied today must still hold tomorrow. The
+        guide <a href={guide('ordinateur-quantique-et-mots-de-passe')}>quantum computers and passwords</a> explains the threat
+        in detail.
+      </p>
+
+      <h2>Why hybrid?</h2>
+      <p>
+        Post-quantum algorithms are recent. If one of them revealed a weakness, the classical algorithm would still protect
+        your secrets; if a quantum computer broke the classical algorithm, the post-quantum algorithm would protect them. This
+        is the approach recommended by ANSSI (the French national cybersecurity agency) for the transition. Hirzla never uses
+        ML-KEM or ML-DSA alone, nor a curve alone, to protect data. It implements none of these algorithms itself: it takes
+        them from AWS-LC, through <code>aws-lc-rs</code>, and tests them against NIST’s official vectors.
+      </p>
+    </div>
+
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>V1 cryptographic suite (<code>SuiteId 0x0001</code>)</caption>
+          <thead>
+            <tr><th scope="col">Function</th><th scope="col">Mechanism</th><th scope="col">Reference</th></tr>
+          </thead>
+          <tbody>
+            {suite.map((s) => (
+              <tr>
+                <th scope="row">{s.fonction}</th>
+                <td>{s.mecanisme}</td>
+                <td>{s.href ? <a href={s.href} rel="noopener">{s.ref}</a> : s.ref}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <p>
+        ML-KEM is standardised by NIST publication <a href={FIPS203} rel="noopener">FIPS 203</a> and ML-DSA by
+        <a href={FIPS204} rel="noopener">FIPS 204</a>, both dated 13 August 2024. Hirzla uses their highest parameter sets,
+        ML-KEM-1024 and ML-DSA-87, paired with the P-384 curve. Each encrypted or signed object carries its suite identifier:
+        a suite can be replaced later without making older vaults unreadable. Short definitions are in the glossary:
+        <a href={glossary('ml-kem')}>ML-KEM</a>, <a href={glossary('ml-dsa')}>ML-DSA</a>,
+        <a href={glossary('hybride')}>hybrid</a>.
+      </p>
+
+      <h2>What is protected with post-quantum cryptography?</h2>
+      <p>
+        Everything that Hirzla itself protects with a public key, not just the connection to the server. The content is
+        encrypted end to end before it leaves the workstation: a compromised server, or a copy of the traffic, yields only
+        blocks encrypted under the hybrid suite.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>What the hybrid suite covers</caption>
+          <thead>
+            <tr><th scope="col">Element</th><th scope="col">Protection</th></tr>
+          </thead>
+          <tbody>
+            {couvert.map((c) => (
+              <tr><th scope="row">{c.quoi}</th><td>{c.comment}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <h2>What remains classical, and why?</h2>
+      <p>
+        Three elements are not covered by the hybrid suite. They are declared in the
+        <a href={repoFile('docs/modele-de-menace.md')}>threat model</a> {inFrench} as residual risks or exceptions.
+      </p>
+      <h3>The TLS channel in ML-KEM-768</h3>
+      <p>
+        The connection between a workstation and the <code>hirzlad</code> server uses TLS 1.3 with a hybrid key exchange,
+        <code>X25519MLKEM768</code>, because the published libraries offer no hybrid group pairing P-384 with ML-KEM-1024.
+        This channel is only a first layer: the content it carries is already end-to-end encrypted with hybrid ML-KEM-1024.
+        It protects nothing more than metadata.
+      </p>
+      <h3>Mechanisms imposed by third parties</h3>
+      <p>
+        <a href={glossary('totp')}>TOTP</a> codes rely on HMAC (RFC 6238), <a href={glossary('passkey')}>passkeys</a> on
+        ECDSA P-256 or Ed25519, SSH keys on Ed25519 or ECDSA. The site or server chooses the algorithm: Hirzla cannot make it
+        hybrid. These mechanisms protect no Hirzla data; they serve the third-party service’s protocol. Their storage, on the
+        other hand, is sealed in the vault like any other secret. The decision is detailed in
+        <a href={repoFile('docs/adr/0010-mecanismes-imposes-par-des-tiers.md')}>ADR 0010</a> {inFrench}; the guide
+        <a href={guide('totp-et-passkeys')}>TOTP and passkeys</a> explains how to use them.
+      </p>
+      <h3>Windows Hello and Touch ID</h3>
+      <p>
+        These unlocking methods rely on the system’s classical cryptography (RSA for Windows Hello, P-256 for the Secure
+        Enclave), with no post-quantum variant available. An adversary who had read a public key in your open session and
+        later had a quantum computer could open a copy of the vault taken that day. They are therefore
+        <strong>disabled by default</strong>: you can enable them in the settings, after a warning that explains this risk. The
+        master password and <a href={glossary('fido2')}>FIDO2</a> keys (<code>hmac-secret</code> extension, symmetric) do
+        not carry this risk (<a href={docs('/utiliser/deverrouillage/', lang)}>unlocking</a>).
+      </p>
+
+      <h2>What about symmetric encryption?</h2>
+      <p>
+        The secrets themselves are encrypted with AES-256-GCM, and the master password is derived with
+        <a href={glossary('argon2id')}>Argon2id</a>. Symmetric algorithms are not threatened in the same way as public-key
+        algorithms: the protection of a copied vault then rests on the strength of the master password. The guide
+        <a href={guide('creer-un-mot-de-passe-maitre')}>creating a master password</a> helps you choose one.
+      </p>
+
+      <h2>What Hirzla does not claim</h2>
+      <ul>
+        <li>No independent external audit has yet covered this implementation. The CSPN evaluation is the goal, it has not been obtained.</li>
+        <li>Designed according to the recommendations of ANSSI. Neither certified nor qualified to date.</li>
+        <li>Post-quantum cryptography does not protect against a workstation compromised while the vault is unlocked: malware reads what you read.</li>
+      </ul>
+      <p>
+        For the full picture of security (isolated core, blind server, release pipeline), read the
+        <a href={href('securite', lang)}>security</a> page. For the detailed suite, see the repository’s
+        <a href={repoFile('docs/crypto.md')}>cryptography file</a> {inFrench} and the documentation page
+        <a href={docs('/decouvrir/post-quantique/', lang)}>post-quantum encryption</a>. For where other password managers stand
+        on this point, see the <a href={href('comparatif', lang)}>comparison</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Protect your secrets for the long term"
+    text="Hybrid classical and post-quantum, free, no account. Windows, macOS and Linux."
+    primary={{ href: href('telecharger', lang), label: 'Download Hirzla' }}
+    secondary={{ href: href('securite', lang), label: 'All about security' }}
+  />
+</Base>

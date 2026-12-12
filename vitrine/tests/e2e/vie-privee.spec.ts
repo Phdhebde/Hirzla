@@ -47,7 +47,9 @@ test('the generator sends nothing', async ({ page }) => {
   const w = await watch(page);
   const requests: string[] = [];
   await page.goto('/generateur-de-mot-de-passe/');
-  page.on('request', (r) => requests.push(r.url()));
+  // The browser may fetch the favicon late (it depends on the colour scheme): not a request
+  // made by the generator.
+  page.on('request', (r) => { if (!/\/favicon[^/]*$/.test(new URL(r.url()).pathname)) requests.push(r.url()); });
   await page.locator('[data-generer]').click();
   await page.locator('input[value="passphrase"]').check({ force: true });
   await page.locator('[data-generer]').click();

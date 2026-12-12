@@ -1,30 +1,43 @@
 import { docs } from '../config';
+import type { Lang } from '../i18n/langs';
+import { href } from '../i18n/routes';
+import { t } from '../i18n/ui';
 
 export interface NavLink { href: string; label: string; external?: boolean; description?: string }
 
-export const MAIN_NAV: NavLink[] = [
-  { href: '/securite/', label: 'Sécurité' },
-  { href: '/serveur/', label: 'Mode Serveur' },
-];
+export interface Nav {
+  main: NavLink[];
+  guides: NavLink[];
+  end: NavLink[];
+  solutions: NavLink[];
+}
 
-export const GUIDES_NAV: NavLink[] = [
-  { href: '/guides/', label: 'Guides', description: 'Choisir, stocker, partager, migrer' },
-  { href: '/faq/', label: 'Questions fréquentes', description: 'Réponses directes, par thème' },
-  { href: '/comparatif/', label: 'Comparatif', description: 'Hirzla face aux autres gestionnaires' },
-  { href: '/glossaire/', label: 'Glossaire', description: 'ML-KEM, Argon2id, casier, bail…' },
-  { href: '/generateur-de-mot-de-passe/', label: 'Générateur de mot de passe', description: 'Dans votre navigateur, rien n’est envoyé' },
-];
-
-export const END_NAV: NavLink[] = [
-  { href: '/telecharger/', label: 'Télécharger' },
-  { href: docs('/'), label: 'Documentation', external: true },
-  { href: '/contact/', label: 'Contact' },
-];
-
-export const SOLUTIONS_NAV: NavLink[] = [
-  { href: '/gestionnaire-de-mots-de-passe-open-source/', label: 'Gestionnaire open source' },
-  { href: '/hors-ligne/', label: 'Hors ligne, sans cloud' },
-  { href: '/entreprise/', label: 'Pour les entreprises' },
-  { href: '/post-quantique/', label: 'Chiffrement post-quantique' },
-  { href: '/alternative-keepass/', label: 'Alternative à KeePass' },
-];
+/** Navigation of a language. A page not translated yet links to its French version. */
+export function navFor(lang: Lang): Nav {
+  const n = t(lang).nav;
+  return {
+    main: [
+      { href: href('securite', lang), label: n.securite },
+      { href: href('serveur', lang), label: n.serveur },
+    ],
+    guides: [
+      { href: href('guides', lang), label: n.guides, description: n.guidesDesc },
+      { href: href('faq', lang), label: n.faq, description: n.faqDesc },
+      { href: href('comparatif', lang), label: n.comparatif, description: n.comparatifDesc },
+      { href: href('glossaire', lang), label: n.glossaire, description: n.glossaireDesc },
+      { href: href('generateur', lang), label: n.generateur, description: n.generateurDesc },
+    ],
+    end: [
+      { href: href('telecharger', lang), label: n.telecharger },
+      { href: docs('/', lang), label: n.documentation, external: true },
+      { href: href('contact', lang), label: n.contact },
+    ],
+    solutions: [
+      { href: href('openSource', lang), label: n.openSource },
+      { href: href('horsLigne', lang), label: n.horsLigne },
+      { href: href('entreprise', lang), label: n.entreprise },
+      { href: href('postQuantique', lang), label: n.postQuantique },
+      { href: href('alternativeKeepass', lang), label: n.alternativeKeepass },
+    ],
+  };
+}

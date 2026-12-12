@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Champ from '../../components/Champ.astro';
+import { CONTACT_EMAIL, REPO_URL, repoFile } from '../../config';
+import { LEGAL } from '../../data/legal';
+import { langFromPath } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+const lang = langFromPath(Astro.url.pathname);
+// Spanish wording of the legal values written in French in src/data/legal.ts. Shown only once
+// the French value is filled in; otherwise <Champ> shows the «À REMPLIR» placeholder.
+const es = {
+  editeurAdresse: 'No publicada. El editor, persona física que actúa a título no profesional, ha optado por preservar su anonimato (art. 6 III-2 de la LCEN); sus datos se han comunicado al proveedor de alojamiento, OVH SAS.',
+  editeurTelephone: 'No publicado (mismo motivo)',
+  editeurSiren: 'Ninguna actividad declarada',
+  marque: 'El nombre «Hirzla», el logotipo y la identidad visual no son objeto de ningún registro de marca hasta la fecha. El logotipo y la identidad visual son obras protegidas por los derechos de autor, cuyo titular es el editor.',
+};
+---
+<Base route="mentionsLegales" title="Aviso legal" description="Aviso legal del sitio hirzla.fr: editor, director de la publicación, proveedor de alojamiento, propiedad intelectual y créditos."
+  crumbs={[{ name: 'Aviso legal', href: href('mentionsLegales', lang) }]}>
+  <PageHeader title="Aviso legal" lead="Información exigida por el artículo 6 III de la ley francesa n.º 2004-575, de 21 de junio de 2004, para la confianza en la economía digital (LCEN)." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{t(lang).legalNotice}</p>
+      <h2>Editor del sitio</h2>
+      <p>El sitio hirzla.fr lo edita una persona física:</p>
+      <ul>
+        <li>Nombre: <Champ k="editeurNom" /></li>
+        <li>Dirección: {LEGAL.editeurAdresse.value ? es.editeurAdresse : <Champ k="editeurAdresse" />}</li>
+        <li>Teléfono: {LEGAL.editeurTelephone.value ? es.editeurTelephone : <Champ k="editeurTelephone" />}</li>
+        <li>Correo electrónico: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        <li>SIREN (número de empresa francés): {LEGAL.editeurSiren.value ? es.editeurSiren : <Champ k="editeurSiren" />}</li>
+      </ul>
+      <p>Director de la publicación: <Champ k="directeurPublication" />.</p>
+
+      <h2>Alojamiento</h2>
+      <p>
+        El sitio está alojado por <strong>OVH SAS</strong>, sociedad por acciones simplificada inscrita en el
+        RCS de Lille Métropole con el número 424 761 419, 2 rue Kellermann, 59100 Roubaix, Francia.
+        Teléfono: 1007. Sitio web: <a href="https://www.ovhcloud.com/fr/">www.ovhcloud.com</a>.
+      </p>
+      <p>
+        La documentación del software está alojada por GitHub Inc. (GitHub Pages). El código fuente y los
+        archivos descargables están alojados por GitHub Inc., 88 Colin P. Kelly Jr. Street, San
+        Francisco, CA 94107, Estados Unidos, en <a href={REPO_URL}>github.com/Phdhebde/Hirzla</a>.
+      </p>
+
+      <h2>Propiedad intelectual</h2>
+      <ul>
+        <li>
+          El software Hirzla y el código de este sitio se distribuyen con la licencia
+          <a href={href('licence', lang)}>GNU Affero General Public License 3.0 o posterior</a> (AGPL-3.0-or-later).
+        </li>
+        <li>Nombre, logotipo e identidad visual: {LEGAL.marque.value ? es.marque : <Champ k="marque" />} La licencia del software no concede ningún derecho sobre el nombre «Hirzla», su logotipo ni su identidad visual (<a href={repoFile('LICENSING.md')}>LICENSING.md</a> {t(lang).inFrench}).</li>
+        <li>Las capturas de pantalla muestran la aplicación Hirzla real.</li>
+      </ul>
+
+      <h2>Créditos</h2>
+      <ul>
+        <li>Tipografías Space Grotesk, Inter y JetBrains Mono, con licencia SIL Open Font License 1.1, servidas desde este sitio: <a href="/fonts/LICENCE-space-grotesk.txt">licencia de Space Grotesk</a>, <a href="/fonts/LICENCE-inter.txt">licencia de Inter</a>, <a href="/fonts/LICENCE-jetbrains-mono.txt">licencia de JetBrains Mono</a>.</li>
+        <li>Escena 3D: <a href="https://threejs.org/">three.js</a>, licencia MIT.</li>
+        <li>Construcción del sitio: <a href="https://astro.build/">Astro</a>, licencia MIT; imágenes optimizadas con sharp (Apache 2.0).</li>
+        <li>Lista de palabras del generador: lista francesa de BIP-39, licencia MIT, sin tildes.</li>
+      </ul>
+
+      <h2>Datos personales</h2>
+      <p>Este sitio no instala ninguna cookie y no utiliza ningún rastreador. Consulte la <a href={href('confidentialite', lang)}>política de privacidad</a>.</p>
+
+      <h2>Comunicar un contenido</h2>
+      <p>Para comunicar un contenido o un error: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Para una vulnerabilidad del software: <a href={href('signaler', lang)}>informar de una vulnerabilidad</a>.</p>
+    </div>
+  </div>
+</Base>

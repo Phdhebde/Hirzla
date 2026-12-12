@@ -1,0 +1,186 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+/** Link to a guide in this language, or to the French guide (marked) while it is not translated. */
+const guides = await allGuides();
+function guide(id: string): { href: string; note: string } {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === id);
+  return g ? { href: guideUrl(g), note: '' } : { href: `/guides/${id}/`, note: ` ${t(lang).inFrench}` };
+}
+const gEquipe = guide('partager-des-mots-de-passe-en-equipe');
+const gAnssi = guide('recommandations-anssi-cnil');
+const glossaire = href('glossaire', lang);
+
+const title = 'Gestor de contraseñas para empresas';
+const description =
+  'Compartir contraseñas en su organización sin confiarlas a terceros: servidor Hirzla autoalojado y ciego, roles, quórum y auditoría exportada a un SIEM.';
+const path = href('entreprise', lang);
+
+const besoins = [
+  { besoin: 'Mantener los secretos en su infraestructura', reponse: 'Servidor hirzlad autoalojado en Linux x86-64, sin ninguna conexión saliente.' },
+  { besoin: 'Evitar que el proveedor de alojamiento sea un punto de filtración', reponse: 'Servidor ciego: no posee ninguna clave capaz de desellar un secreto.' },
+  { besoin: 'Saber quién tiene acceso a qué', reponse: 'Cinco roles por casillero, concedidos y firmados por sus propietarios.' },
+  { besoin: 'Evitar que una sola persona se apropie de un casillero', reponse: 'Quórum para retirar a un propietario más antiguo, cuarentena, congelación del casillero.' },
+  { besoin: 'Dejar rastro para la auditoría interna', reponse: 'Registro encadenado y firmado, sin valores de secretos, exportado mediante syslog TLS a su SIEM.' },
+  { besoin: 'Reaccionar ante un equipo perdido o una baja', reponse: 'Revocación de un solo dispositivo o retirada de un miembro, con rotación de las claves de casillero.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="entreprise" title={title} description={description} crumbs={[{ name: 'Empresas', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Organizaciones"
+    title="Compartir contraseñas en una organización, sin confiarlas a terceros"
+    lead="Hirzla permite a una organización compartir contraseñas entre equipos de trabajo en su propia infraestructura. El modo Servidor conecta los equipos a un servidor hirzlad que usted aloja y que no puede leer ningún secreto. El software es libre y gratuito, sin licencias por usuario."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>El problema que hay que resolver</h2>
+      <p>
+        En un equipo de trabajo, las credenciales compartidas suelen acabar en una hoja de cálculo, un mensaje o un servicio en
+        línea cuyo proveedor posee, de hecho, una copia aprovechable. Un gestor de contraseñas para equipos debe responder a tres
+        preguntas: dónde están los secretos, quién puede leerlos y qué ocurre cuando alguien se marcha o se pierde un equipo.
+        Hirzla responde con criptografía en lugar de con confianza en un administrador.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Necesidades de una organización y respuesta de Hirzla</caption>
+          <thead>
+            <tr><th scope="col">Necesidad</th><th scope="col">Respuesta</th></tr>
+          </thead>
+          <tbody>
+            {besoins.map((b) => (
+              <tr><th scope="row">{b.besoin}</th><td>{b.reponse}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <h2>¿Cómo se garantizan los permisos?</h2>
+      <p>
+        En Hirzla, un permiso es una clave. Dar acceso a un casillero es cifrar la clave de ese casillero para la persona,
+        desde el equipo de un propietario. El servidor no puede hacerlo en su lugar ni concederse un permiso. El administrador
+        del servidor crea las cuentas, desella y hace copias de seguridad del servidor y consulta el registro de auditoría; no
+        lee ningún secreto, no se añade a ningún casillero ni restablece ninguna contraseña maestra
+        (<a href={docs('/administrer/comptes/', lang)}>cuentas e invitaciones</a>).
+      </p>
+      <p>
+        Cada casillero tiene sus roles: Propietario, Gestor, Editor, Lector y Auditor; este último ve el registro sin ningún
+        valor. Solo un propietario más antiguo actúa por sí solo; retirar a un propietario más antiguo exige un
+        <a href={`${glossaire}#quorum`}>quórum</a>, dos por defecto. Las operaciones concurrentes con una revocación se ponen en
+        <a href={`${glossaire}#quarantaine`}>cuarentena</a>. Un <a href={`${glossaire}#registre-de-transparence`}>registro de
+        transparencia</a> de claves, en el que solo se pueden añadir entradas, detecta una sustitución de clave o un servidor
+        restaurado desde una copia de seguridad antigua, y alerta a un miembro si se inscribe un dispositivo desconocido a su
+        nombre. La guía <a href={gEquipe.href}>compartir contraseñas en equipo</a>{gEquipe.note} detalla estas prácticas.
+      </p>
+
+      <h2>Bajas, equipos perdidos, trazabilidad</h2>
+      <ul>
+        <li>
+          <strong>Equipo perdido</strong>: un dispositivo se revoca por sí solo, sin retirar al miembro; las claves de los
+          casilleros afectados rotan. Desde la versión 2.1.0, un dispositivo revocado que vuelve a conectarse borra por sí
+          mismo sus copias de los casilleros compartidos (borrado cooperativo: un dispositivo que permanece sin conexión
+          conserva su copia cifrada).
+        </li>
+        <li>
+          <strong>Baja</strong>: los propietarios retiran al miembro de cada casillero, lo que renueva la clave del
+          casillero. Después, cambie las contraseñas que haya podido leer: quien ha podido leer ha podido copiar.
+        </li>
+        <li>
+          <strong>Auditoría</strong>: el servidor lleva un <a href={`${glossaire}#journal-d-audit`}>registro de auditoría</a>
+          encadenado y firmado (SHA3-256), exportable en formato CEF mediante syslog TLS a su SIEM y verificable sin conexión
+          con la clave del servidor fijada (<a href={docs('/administrer/exploitation/', lang)}>operar el servidor</a>).
+        </li>
+      </ul>
+
+      <h2>Operación: lo que requiere el servidor</h2>
+      <p>
+        <code>hirzlad</code> funciona en Linux x86-64, escucha en el puerto 7443 por defecto y separa un puerto de
+        administración protegido por certificado de cliente. Se accede a él por dirección IP y no abre ninguna conexión
+        saliente: puede funcionar en una red sin acceso a Internet. Su clave raíz está bajo sello, compartida entre
+        depositarios: hace falta un quórum de partes para desellarlo al arrancar. Estas partes no abren ningún secreto de
+        usuario. Los requisitos y el procedimiento están en la documentación <a href={docs('/administrer/', lang)}>instalar el
+        servidor</a>; el detalle del producto está en la página <a href={href('serveur', lang)}>modo Servidor</a>.
+      </p>
+      <p>
+        En los equipos, Hirzla se distribuye en MSI para Windows 10 y 11, en paquetes deb y rpm para Linux y en
+        <code>.pkg</code> para macOS con chip de Apple. Las actualizaciones nunca se buscan en línea: nuevo instalador,
+        repositorio de paquetes interno o paquete firmado sin conexión (<a href={docs('/installer/mise-a-jour/', lang)}>actualizar
+        Hirzla</a>). Los instaladores aún no llevan firma Authenticode ni de Apple: tenga en cuenta el aviso de SmartScreen o
+        Gatekeeper en su procedimiento de despliegue.
+      </p>
+
+      <h2>Licencia: despliegue interno sin trámites</h2>
+      <p>
+        Hirzla se distribuye bajo AGPL-3.0-or-later, su única licencia, gratuita para todos. Una organización que instala
+        <code>hirzlad</code> y los equipos, sin modificaciones, para sus equipos de trabajo, puede hacerlo sin ningún trámite.
+        Si modifica el programa, ofrezca el código fuente de su versión a sus usuarios; si la ofrece a terceros, publíquelo
+        bajo AGPL. Sus archivos de configuración, roles y políticas no son modificaciones
+        (<a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a> {t(lang).inFrench}, página <a href={href('licence', lang)}>licencia</a>).
+      </p>
+
+      <h2>¿En qué punto está la evaluación?</h2>
+      <p>
+        Diseñado según las recomendaciones de la ANSSI (la agencia nacional de ciberseguridad de Francia). Ni certificado ni
+        cualificado hasta la fecha. Se está preparando un expediente de evaluación CSPN, con un
+        <a href={repoFile('docs/cible-de-securite.md')}>objetivo de seguridad</a> público {t(lang).inFrench}: la evaluación es
+        un objetivo, no se ha obtenido. Hirzla aún no tiene auditoría externa independiente. No reivindica la conformidad con
+        ningún marco normativo; la guía <a href={gAnssi.href}>recomendaciones de la ANSSI y de la CNIL</a>{gAnssi.note}
+        recuerda lo que estas autoridades francesas aconsejan sobre las contraseñas.
+      </p>
+      <p>
+        Hirzla forma parte de la gama Hornn (bastión PAM). Una
+        <a href={repoFile('docs/integration-hornn.md')}>especificación de integración</a> {t(lang).inFrench} describe cómo el
+        agente del bastión utiliza un secreto de Hirzla sin que el usuario lo vea.
+      </p>
+
+      <h2>Lo que conviene saber antes de elegir</h2>
+      <ul>
+        <li>No hay aplicación móvil publicada: Android e iOS están en desarrollo.</li>
+        <li>No hay interfaz web: cada miembro utiliza la aplicación de escritorio, la línea de comandos o la extensión.</li>
+        <li>El servidor conoce metadatos: identificadores, tamaños con relleno, horas de conexión, grafo de las operaciones. Nunca un contenido ni un nombre de casillero.</li>
+        <li>Usted opera el servidor: las copias de seguridad, los certificados y la custodia de las partes del sello corren de su cuenta.</li>
+      </ul>
+      <p>
+        Para situar Hirzla frente a las ofertas para equipos de Bitwarden, 1Password o Proton Pass, consulte la
+        <a href={href('comparatif', lang)}>comparativa</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Evalúe el modo Servidor en su infraestructura"
+    text="Un servidor Linux, algunos equipos y depositarios para el sello: todo es gratuito y está documentado."
+    primary={{ href: href('serveur', lang), label: 'Descubrir el modo Servidor' }}
+    secondary={{ href: href('contact', lang), label: 'Contactar con nosotros' }}
+  />
+</Base>

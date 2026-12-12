@@ -1,7 +1,10 @@
 /** JSON-LD builders. Emitted as <script type="application/ld+json"> data blocks, which
  *  browsers never execute: they are outside script-src and Trusted Types. */
-import { SITE_URL, REPO_URL, ENTITY_DESCRIPTION, PUBLISHER_NAME, PUBLISHER_GITHUB, CONTACT_EMAIL } from '../config';
+import { SITE_URL, REPO_URL, ENTITY_DESCRIPTIONS, PUBLISHER_NAME, PUBLISHER_GITHUB, CONTACT_EMAIL } from '../config';
 import { release, TARGETS, findAsset } from './release';
+import { LANG_INFO, DEFAULT_LANG, type Lang } from '../i18n/langs';
+import { availableLangs, href } from '../i18n/routes';
+import { t } from '../i18n/ui';
 
 export type JsonLd = Record<string, unknown>;
 
@@ -22,30 +25,37 @@ export const publisher: JsonLd = {
   sameAs: [PUBLISHER_GITHUB],
 };
 
-export const website: JsonLd = {
-  '@type': 'WebSite',
-  '@id': WEBSITE_ID,
-  url: `${SITE_URL}/`,
-  name: 'Hirzla',
-  description: ENTITY_DESCRIPTION,
-  inLanguage: 'fr-FR',
-  publisher: { '@id': PUBLISHER_ID },
-};
+/** The site, one node for every language (same @id); its description is in `lang`. */
+export function website(lang: Lang = DEFAULT_LANG): JsonLd {
+  return {
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: `${SITE_URL}/`,
+    name: 'Hirzla',
+    description: ENTITY_DESCRIPTIONS[lang],
+    // Languages the site is published in (a language appears once it has a page).
+    inLanguage: availableLangs().map((l) => LANG_INFO[l].schema),
+    publisher: { '@id': PUBLISHER_ID },
+  };
+}
 
-export function softwareApplication(): JsonLd {
+/** The application, described in `lang`. Its interface exists in French only: inLanguage
+ *  stays 'fr' whatever the language of the page. */
+export function softwareApplication(lang: Lang = DEFAULT_LANG): JsonLd {
   const win = findAsset(TARGETS[0]!.pattern);
+  const sw = t(lang).software;
   return {
     '@type': 'SoftwareApplication',
     '@id': SOFTWARE_ID,
     name: 'Hirzla',
-    description: ENTITY_DESCRIPTION,
+    description: ENTITY_DESCRIPTIONS[lang],
     url: `${SITE_URL}/`,
     applicationCategory: 'SecurityApplication',
-    applicationSubCategory: 'Gestionnaire de mots de passe',
+    applicationSubCategory: sw.subCategory,
     operatingSystem: 'Windows 10, Windows 11, macOS 11+ (Apple silicon), Linux x86-64',
     softwareVersion: release.version,
     datePublished: release.publishedAt.slice(0, 10),
-    downloadUrl: `${SITE_URL}/telecharger/`,
+    downloadUrl: abs(href('telecharger', lang)),
     installUrl: win?.url ?? release.htmlUrl,
     releaseNotes: release.htmlUrl,
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
@@ -57,15 +67,7 @@ export function softwareApplication(): JsonLd {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
     image: abs('/og.png'),
     screenshot: abs('/og.png'),
-    featureList: [
-      'Chiffrement hybride post-quantique : ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87',
-      'Fonctionne hors ligne, sans compte ni télémétrie',
-      'Mots de passe, notes, codes TOTP, clés d’accès (passkeys), connexions SSH et RDP',
-      'Déverrouillage par mot de passe maître (Argon2id), Windows Hello, Touch ID ou clé FIDO2',
-      'Import KeePass (KDBX 3.1 et 4) et CSV',
-      'Extension Firefox et Chromium, remplissage sur l’origine exacte',
-      'Serveur auto-hébergé aveugle hirzlad : casiers partagés, rôles, quorum, registre de transparence, journal d’audit',
-    ],
+    featureList: sw.features,
   };
 }
 

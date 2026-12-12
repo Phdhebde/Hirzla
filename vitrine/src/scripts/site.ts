@@ -3,13 +3,12 @@
  * switch, closes open menus, and reveals sections as they enter the viewport.
  * The only stored value is the theme choice (localStorage "hirzla-theme").
  */
+import { strings } from '../i18n/client';
+
 const KEY = 'hirzla-theme';
 type Theme = 'auto' | 'light' | 'dark';
-const LABELS: Record<Theme, string> = {
-  auto: 'Thème : automatique (selon le système). Passer au thème clair',
-  light: 'Thème : clair. Passer au thème sombre',
-  dark: 'Thème : sombre. Revenir au thème du système',
-};
+const T = strings();
+const LABELS: Record<Theme, string> = T.theme;
 
 function currentTheme(): Theme {
   const t = document.documentElement.getAttribute('data-theme');
@@ -119,9 +118,9 @@ function initCopy(): void {
       const before = label.textContent;
       try {
         await navigator.clipboard.writeText(text);
-        label.textContent = 'Copié';
+        label.textContent = T.copied;
       } catch {
-        label.textContent = 'Copie impossible';
+        label.textContent = T.copyFailed;
       }
       setTimeout(() => { label.textContent = before; }, 1800);
     });

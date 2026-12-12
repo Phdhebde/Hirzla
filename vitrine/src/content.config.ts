@@ -2,7 +2,12 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** Guides: long-form, dated, reviewed articles (/guides/<slug>/). */
+/**
+ * Guides: long-form, dated, reviewed articles. French guides are at the root of
+ * src/content/guides (/guides/<slug>/); a translation lives in
+ * src/content/guides/<lang>/<translated-slug>.md (/en/guides/<slug>/, /es/guias/<slug>/…)
+ * with `translationOf: <id of the French guide>`. The language is the folder (lib/guides.ts).
+ */
 const guides = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
   schema: z.object({
@@ -18,7 +23,9 @@ const guides = defineCollection({
     dateModified: z.coerce.date(),
     /** Display order on /guides/. */
     order: z.number().int(),
-    /** Related product pages (paths) and guides (slugs). */
+    /** Translations only: id of the French guide (its file name without .md). */
+    translationOf: z.string().optional(),
+    /** Related product pages (paths of the same language) and guides (ids of the same language). */
     productLinks: z.array(z.object({ href: z.string(), label: z.string() })).min(2).max(4),
     related: z.array(z.string()).default([]),
     /** Primary sources cited in the article. */

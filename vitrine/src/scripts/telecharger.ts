@@ -6,6 +6,9 @@
  *   link to the newer release page. Never called automatically.
  */
 import { detectOs } from './os';
+import { strings } from '../i18n/client';
+
+const T = strings();
 
 const os = detectOs();
 const cardId: Record<string, string> = { windows: 'windows', macos: 'macos', linux: 'deb' };
@@ -43,7 +46,7 @@ if (check && out) {
   check.addEventListener('click', async () => {
     const built = check.dataset['verifierVersion'] ?? '';
     check.disabled = true;
-    out.textContent = 'Interrogation de GitHub…';
+    out.textContent = T.querying;
     try {
       const res = await fetch('https://api.github.com/repos/Phdhebde/Hirzla/releases/latest', {
         headers: { Accept: 'application/vnd.github+json' },
@@ -59,17 +62,17 @@ if (check && out) {
       const current = parse(built);
       out.replaceChildren();
       if (latest && current && newer(latest, current) && url.startsWith('https://github.com/Phdhebde/Hirzla/releases/')) {
-        out.append(`La version ${tag.slice(1)} est publiée. `);
+        out.append(T.newer(tag.slice(1)));
         const a = document.createElement('a');
         a.href = url;
-        a.textContent = `Voir la version ${tag.slice(1)} sur GitHub`;
+        a.textContent = T.seeNewer(tag.slice(1));
         out.append(a);
-        out.append('. Cette page sera mise à jour sous peu.');
+        out.append(T.pageSoon);
       } else {
-        out.textContent = `Vous consultez la dernière version publiée (${built.slice(1)}).`;
+        out.textContent = T.latest(built.slice(1));
       }
     } catch {
-      out.textContent = 'GitHub n’a pas répondu. Consultez la page des versions sur GitHub.';
+      out.textContent = T.noAnswer;
     } finally {
       check.disabled = false;
     }

@@ -1,0 +1,39 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { ADVISORY_URL, CONTACT_EMAIL, repoFile } from '../../../config';
+import { langFromPath } from '../../../i18n/langs';
+import { href } from '../../../i18n/routes';
+import { t } from '../../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+---
+<Base route="signaler" title="Sicherheitslücke in Hirzla melden" description="Eine Sicherheitslücke in Hirzla vertraulich über die GitHub-Sicherheitsmeldung melden: Geltungsbereich, nötige Angaben, Frist für die Eingangsbestätigung."
+  crumbs={[{ name: 'Sicherheit', href: href('securite', lang) }, { name: 'Sicherheitslücke melden', href: href('signaler', lang) }]}>
+  <PageHeader title="Eine Sicherheitslücke melden"
+    lead="Melden Sie eine Sicherheitslücke vertraulich über die Sicherheitsmeldung von GitHub. Eröffnen Sie kein öffentliches Ticket: Es würde die Nutzer gefährden, bevor eine Korrektur existiert.">
+    <p class="boutons"><a class="bouton bouton-principal" href={ADVISORY_URL}>Sicherheitslücke auf GitHub melden</a></p>
+  </PageHeader>
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <h2>So gehen Sie vor</h2>
+      <ol>
+        <li>Öffnen Sie das <a href={ADVISORY_URL}>Formular für vertrauliche Meldungen</a> des Repositorys (Reiter <em>Security</em> › <em>Report a vulnerability</em>). Ein GitHub-Konto ist erforderlich.</li>
+        <li>Geben Sie die Version, das System, die Schritte zur Reproduktion und die geschätzten Auswirkungen an.</li>
+        <li>Wir bestätigen den Eingang innerhalb von 3 Werktagen.</li>
+      </ol>
+      <p>Ohne GitHub-Konto schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> und teilen nur mit, dass Sie eine Sicherheitslücke melden möchten; Ihnen wird dann ein vertraulicher Kanal angeboten. Senden Sie die Einzelheiten nicht unverschlüsselt per E-Mail.</p>
+
+      <h2>Geltungsbereich</h2>
+      <p>Alles, was es ermöglicht, ein Geheimnis ohne Berechtigung zu lesen, sich eine Rolle anzumaßen, das Audit-Protokoll zu fälschen, einen nicht legitimen öffentlichen Schlüssel akzeptieren zu lassen oder einen Schlüssel aus dem Kern herauszuholen.</p>
+      <p>Nur die neueste veröffentlichte Version erhält Sicherheitskorrekturen: Prüfen Sie das Problem mit der <a href={href('telecharger', lang)}>neuesten Version</a>, bevor Sie es melden.</p>
+
+      <h2>Schlüssel des Herausgebers</h2>
+      <p>Die Schlüssel, mit denen die Auslieferungen geprüft werden (hybrider Herausgeberschlüssel, Build-Provenienz), sind in <a href={repoFile('SECURITY.md')}>SECURITY.md</a> {t(lang).inFrench} veröffentlicht.</p>
+
+      <h2>Datei security.txt</h2>
+      <p>Diese Informationen sind auch im Standardformat nach RFC 9116 veröffentlicht: <a href="/.well-known/security.txt"><code>/.well-known/security.txt</code></a>.</p>
+    </div>
+  </div>
+</Base>
