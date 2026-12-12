@@ -2071,6 +2071,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hirzla-i18n"
+version = "2.2.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "hirzla-ios"
 version = "2.2.0"
 dependencies = [
