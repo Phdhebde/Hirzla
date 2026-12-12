@@ -16,7 +16,7 @@ usa ni la red ni el núcleo: es la vía prevista para los equipos en red aislada
     [Actualizar](../installer/mise-a-jour.md). Los comandos siguientes sirven para los
     paquetes que el editor pudiera proporcionar por separado.
 
-## Qué se verifica
+## Qué se verifica { #ce-qui-est-verifie }
 
 Antes de cualquier instalación, la CLI comprueba:
 
@@ -33,7 +33,7 @@ Antes de cualquier instalación, la CLI comprueba:
    (`linux-x86_64`, `windows-x86_64`, `macos-aarch64`).
 5. **La versión**: debe ser estrictamente superior a la versión instalada.
 
-### Sin vuelta atrás
+### Sin vuelta atrás { #pas-de-retour-en-arriere }
 
 `appliquer` rechaza una versión igual o anterior a la instalada («retour en arrière refusé»,
 *vuelta atrás rechazada*), sin opción para forzarla. La versión instalada es la mayor entre la
@@ -44,7 +44,7 @@ corregida desde entonces.
 Los archivos se escriben junto a su destino, se verifican y luego se colocan todos a la vez
 mediante cambio de nombre. Un fallo antes de esta etapa no modifica nada.
 
-## `mise-a-jour verifier`
+## `mise-a-jour verifier` { #mise-a-jour-verifier }
 
 Verifica un paquete y muestra su contenido, sin instalar nada.
 
@@ -64,7 +64,7 @@ sistema, cada archivo con su tamaño y su SHA-384, y si puede aplicarse en este 
 hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-## `mise-a-jour appliquer`
+## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
 
 Verifica el paquete y, después, lo instala.
 

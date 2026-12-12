@@ -15,7 +15,7 @@ The team writes no algorithm: Hirzla assembles primitives from existing librarie
 specification is in
 [`docs/crypto.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/crypto.md) (in French).
 
-## Suite V1
+## Suite V1 { #suite-v1 }
 
 All encrypted or signed objects carry the suite identifier `0x0001` (suite V1). Unless stated
 otherwise, the primitives come from **AWS-LC**, through the Rust library `aws-lc-rs` 1.19.
@@ -40,7 +40,7 @@ does not say why it failed.
     The specification provides for SLH-DSA-SHA2-256s (FIPS 205) **in addition to** the hybrid
     signature for roots and releases. `aws-lc-rs` 1.19 does not expose it: it is not used today.
 
-## The hybrid combiner
+## The hybrid combiner { #le-combinateur-hybride }
 
 The two shared secrets are combined as follows:
 
@@ -58,7 +58,7 @@ On the signature side, both components are **always** verified, and the signatur
 only if both are valid. A valid ML-DSA-87 signature accompanied by an invalid ECDSA signature is
 refused, and vice versa.
 
-## Master password: Argon2id
+## Master password: Argon2id { #mot-de-passe-maitre-argon2id }
 
 | Parameter | Value |
 | --- | --- |
@@ -71,7 +71,7 @@ refused, and vice versa.
 The chosen parameters are written in the vault header and reused at every opening. They do not
 replace a strong password (see [Choosing a master password](../guides/mot-de-passe-maitre.md)).
 
-## Key hierarchy
+## Key hierarchy { #hierarchie-des-cles }
 
 1. **Device key** (`DeviceKey`): 32 random bytes, specific to one vault file. It is wrapped
    separately by each unlock method (password, recovery kit, FIDO2 key, Windows Hello,
@@ -96,7 +96,7 @@ rank and the epoch: a block that is moved or replayed does not decrypt.
     enrolled FIDO2 key also opens a copy elsewhere (this is intended), with the physical key and
     its PIN.
 
-### Vault bound to the workstation
+### Vault bound to the workstation { #coffre-lie-au-poste }
 
 Since 2.1.0, a vault can be bound to the workstation (method type 8): the unlock key depends on
 both Argon2id and material held by the Secure Enclave. The password alone no longer opens a copy
@@ -108,7 +108,7 @@ lost. The vault then moves to format 4.
     only Mac architecture published), and only from the command line (`hirzla methods bind`).
     Neither Windows nor Linux.
 
-## The TLS channel between the workstation and the server
+## The TLS channel between the workstation and the server { #le-canal-tls-entre-le-poste-et-le-serveur }
 
 | Parameter | Value |
 | --- | --- |
@@ -125,7 +125,7 @@ ML-KEM-768 (NIST category 3), not ML-KEM-1024. This deviation is declared in
 French). It is bounded: the content crossing this channel is already end-to-end encrypted with
 hybrid ML-KEM-1024. The channel protects only the metadata.
 
-## What is not post-quantum
+## What is not post-quantum { #ce-qui-nest-pas-post-quantique }
 
 | Mechanism | Algorithm | Why | Consequence |
 | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ Hello and Touch ID. See [Locking and unlocking](../utiliser/deverrouillage.md).
     against a quantum computer. Their resistance therefore does not come from the hybrid
     construction, but from the key length and the strength of the password.
 
-## Libraries and their evaluation status
+## Libraries and their evaluation status { #bibliotheques-et-etat-de-leur-evaluation }
 
 | Library | Role | Status |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ Hello and Touch ID. See [Locking and unlocking](../utiliser/deverrouillage.md).
 
 All versions are pinned in `Cargo.lock` and checked by `cargo deny`.
 
-## Agility
+## Agility { #agilite }
 
 Every encrypted or signed object carries its two-byte suite identifier. A suite can be forbidden
 for writing while remaining readable, for the time it takes to re-encrypt the data in the

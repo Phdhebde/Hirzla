@@ -10,7 +10,7 @@ Silicon** und **Linux x86-64** (glibc 2.34 oder neuer) installieren. Die Erweite
 mit **Firefox 128** und **Chromium-Browsern ab Version 121**. Der Server `hirzlad` läuft unter
 Linux x86-64.
 
-## Rechner
+## Rechner { #postes }
 
 | System | Mindestversion | Architektur | Veröffentlichte Datei |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Linux x86-64.
     kein reines Kommandozeilenarchiv für Windows oder macOS. Unter RHEL und openSUSE wurde die
     Verfügbarkeit von WebKitGTK 4.1 und `ayatana-appindicator` nicht überprüft.
 
-## Browser
+## Browser { #navigateurs }
 
 | Browser | Mindestversion | Anmerkung |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ nicht starten, und Firefox als Snap gelingt es nur je nach Version. Bevorzugen S
 der über das Paketsystem der Distribution installiert ist. Siehe
 [Browsererweiterung](../installer/extension.md).
 
-## Systemabhängige Funktionen
+## Systemabhängige Funktionen { #fonctions-qui-dependent-du-systeme }
 
 | Funktion | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ der über das Paketsystem der Distribution installiert ist. Siehe
 Siehe [Sperren und entsperren](../utiliser/deverrouillage.md) und
 [Bedrohungsmodell und Grenzen](../securite/modele-de-menace.md).
 
-## Server
+## Server { #serveur }
 
 | Element | Unterstützung |
 | --- | --- |
@@ -63,14 +63,14 @@ Siehe [Sperren und entsperren](../utiliser/deverrouillage.md) und
 
 Siehe [Überblick und Voraussetzungen](../administrer/index.md).
 
-## Smartphones
+## Smartphones { #telephones }
 
 !!! note "In Entwicklung"
     Nicht Teil der veröffentlichten Dateien: Die Apps für Android (Android 14 oder neuer, arm64)
     und iOS (iOS 18 oder neuer) existieren im Code, sind aber weder in den Stores noch in den
     veröffentlichten Versionen. Siehe [Hirzla auf dem Smartphone](../installer/telephones.md).
 
-## Netzwerk
+## Netzwerk { #reseau }
 
 Kein System benötigt Internet. Im Self-Modus öffnet Hirzla keine Verbindung. Im Server-Modus
 verbindet es sich nur mit dem Server, den Sie verbunden haben (standardmäßig Port 7443 auf

@@ -17,7 +17,7 @@ Reglas comunes a `hirzlad`:
 - Las direcciones se escriben como IP literal (`192.0.2.10:7443`, `[2001:db8::10]:7443`), nunca
   como nombre de host.
 
-## `hirzlad`
+## `hirzlad` { #hirzlad }
 
 | Comando | Función |
 | --- | --- |
@@ -31,7 +31,7 @@ Salidas: los mensajes para el operador van a la **salida de error**, precedidos 
 solo `invitation` escribe en la salida estándar. Códigos de salida: 0 éxito, 2 error
 (configuración, lectura, rechazo), seguido del recordatorio de uso.
 
-### `hirzlad init`
+### `hirzlad init` { #hirzlad-init }
 
 ```text
 hirzlad init --data DIR --threshold T --shares N --shares-out DIR
@@ -48,7 +48,7 @@ Salida: `server_id` (32 caracteres hexadecimales), `server_key_fingerprint` (SHA
 del servidor, 96 caracteres hexadecimales), `fingerprint` (huella que se transmite a los
 miembros, 20 caracteres base32), recordatorio del umbral.
 
-### `hirzlad invitation`
+### `hirzlad invitation` { #hirzlad-invitation }
 
 ```text
 hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
@@ -65,7 +65,7 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
     Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0): enlace
     versión 2 en cuanto se registra un casillero de política, y opción `--v1`.
 
-### `hirzlad serve`
+### `hirzlad serve` { #hirzlad-serve }
 
 ```text
 hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
@@ -96,7 +96,7 @@ Los límites se comprueban antes de leer ninguna clave y de abrir ningún puerto
 `hirzlad` muestra las direcciones de escucha, el estado sellado, la retención de las operaciones
 tardías y los límites aplicados. El proceso se ejecuta hasta `hirzlad admin arreter` o una señal.
 
-## `hirzlad admin`
+## `hirzlad admin` { #hirzlad-admin }
 
 ```text
 hirzlad admin COMMANDE OPTIONS [options propres]
@@ -108,7 +108,7 @@ Los archivos locales se leen y se comprueban **antes** de la conexión: una entr
 envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en caso de rechazo
 (`erreur : …`). `aide`, `--help`, `-h` o la ausencia de comando muestran el uso.
 
-### Opciones comunes, todas obligatorias
+### Opciones comunes, todas obligatorias { #options-communes-toutes-obligatoires }
 
 | Opción | Valor |
 | --- | --- |
@@ -118,7 +118,7 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
 | `--certificat PEM` | Su certificado de administrador, emitido por `--admin-client-ca`. |
 | `--cle PEM` | Clave privada de ese certificado. |
 
-### Comandos
+### Comandos { #commandes }
 
 | Comando | Opciones propias | Requiere servidor desellado | Efecto |
 | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
     Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0): comando
     `casier-de-politique`.
 
-### Mensajes de rechazo
+### Mensajes de rechazo { #messages-de-refus }
 
 | Mensaje | Causa |
 | --- | --- |
@@ -148,7 +148,7 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
 | `compte refusé : clé de membre non valide ou déjà inscrite.` | La cuenta ya existe o la clave no es válida. |
 | `écriture impossible (le fichier existe-t-il déjà ?) : …` | `--sortie` designa un archivo existente o una carpeta inaccesible. |
 
-## `hirzla-audit-verify`
+## `hirzla-audit-verify` { #hirzla-audit-verify }
 
 ```text
 hirzla-audit-verify --key FICHIER [options] JOURNAL
@@ -180,7 +180,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 `la tête connue de la séquence N est absente : journal tronqué ou réécrit`, `fichier tronqué`,
 `version ou type d'événement inconnu` (herramienta más antigua que el servidor).
 
-## Directorio de datos
+## Directorio de datos { #repertoire-de-donnees }
 
 | Archivo | Función |
 | --- | --- |

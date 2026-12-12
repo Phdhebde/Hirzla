@@ -8,7 +8,7 @@ description: Verbindungsgrenzen, Kontingente je Schließfach, Aufbewahrung versp
 Diese Seite fasst die Grenzen zusammen, die `hirzlad` anwendet, diejenigen, die Sie einstellen
 können, die Aufbewahrungsdauer der Daten und die bekannten Grenzen der Version 2.2.0.
 
-## Einstellbare Verbindungsgrenzen
+## Einstellbare Verbindungsgrenzen { #bornes-de-connexion-reglables }
 
 Diese Optionen von `hirzlad serve` gibt es seit Version 1.0.0 (ADR 0051). Ein Wert von null, ein
 Wert außerhalb der Grenzen oder kein ganzzahliger Wert, eine Grenze je Quelle über der
@@ -29,7 +29,7 @@ Ausführungsthread an: Erhöhen Sie auch die Grenzen des Systems für Deskriptor
 (`LimitNOFILE`, `TasksMax` unter systemd), wenn Sie `--max-connections` heraufsetzen. Die
 angewendeten Grenzen werden beim Start angezeigt (`bounds: …`).
 
-## Feste Grenzen
+## Feste Grenzen { #bornes-fixes }
 
 | Grenze | Wert | Seit |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ angewendeten Grenzen werden beim Start angezeigt (`bounds: …`).
 | Dekodierung eines von einem Gerät empfangenen Frames | Höchstens 2^19 CBOR-Elemente | 2.2.0 |
 | Siegelanteil, Mitgliedsschlüsseldatei, CA-Zertifikat des Links | Jeweils 64 KiB | 1.0.0 |
 
-## Kontingente je Schließfach
+## Kontingente je Schließfach { #quotas-par-casier }
 
 Nicht einstellbar. Darüber hinaus erhält der Arbeitsplatz die Ablehnung „quota dépassé“
 (*Kontingent überschritten*, Code 8).
@@ -58,7 +58,7 @@ Der gesamte Zustand, einschließlich der Teilstücke angehängter Dateien, wird 
 in den Speicher eingelesen: Der Arbeitsspeicher wird nach dem tatsächlich gespeicherten Volumen
 bemessen, das durch diese Kontingente begrenzt ist.
 
-## Aufbewahrung und Bereinigung
+## Aufbewahrung und Bereinigung { #retention-et-purge }
 
 | Daten | Dauer | Einstellung |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ versiegelte Frist nicht lesen. Die angewendete Dauer wird beim Start angezeigt
 Das Neuschreiben des Protokolls erfolgt über eine temporäre Datei: Planen Sie etwa die doppelte
 Größe von `records.log` auf der Festplatte ein.
 
-## Bekannte Grenzen
+## Bekannte Grenzen { #limites-connues }
 
 !!! warning "Einschränkung"
     **Stopp bei `SIGTERM` ohne Ereignis.** `hirzlad` fängt weder `SIGTERM` noch `SIGINT` ab: Er
@@ -123,7 +123,7 @@ Größe von `records.log` auf der Festplatte ein.
     **Nur IP-Adressen.** `--listen`, `--admin-listen` und `hirzlad admin --serveur` akzeptieren
     keinen Hostnamen: `hirzlad` führt keine Namensauflösung durch.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [ADR 0051, Verbindungsgrenzen](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0051-bornes-de-connexion-de-hirzlad.md) (auf Französisch)
 - [ADR 0093, Kontingente, Frames, Sperre und Stopp](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) (auf Französisch)

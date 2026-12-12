@@ -20,7 +20,7 @@ and a server administrator. For the difference between the two modes, see
     [Your devices](appareils.md)). To keep a standalone vault alongside, use
     [several vaults](../utiliser/plusieurs-coffres.md).
 
-## 1. Send your identity
+## 1. Send your identity { #1-transmettre-votre-identite }
 
 The administrator creates your account from your member public key. It cannot unseal any
 secret.
@@ -35,7 +35,7 @@ secret.
 The fingerprint proves that the file received really is yours. If it travelled with the file,
 anyone who replaced the file would also replace the fingerprint.
 
-## 2. Receive the invitation
+## 2. Receive the invitation { #2-recevoir-linvitation }
 
 The administrator gives you an **invitation link**: a text that starts with
 `hirzla-invitation:`. It contains the server address, the site authority certificate and the
@@ -48,7 +48,7 @@ The long 96-character hexadecimal string (`server_key_fingerprint`, also display
 `hirzlad admin etat`) is **not** the one the application expects. See
 [Install and initialise hirzlad](../administrer/installer.md).
 
-## 3. Join with the link
+## 3. Join with the link { #3-rejoindre-avec-le-lien }
 
 1. Open **Serveur › Rejoindre un serveur** (*Server › Join a server*) (or, on the home screen,
    the card **Votre organisation › Rejoindre** (*Your organisation › Join*)).
@@ -81,7 +81,7 @@ separately.*)
 ![Altered invitation link refused](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Altered invitation link refused](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Without a link: the three elements
+## Without a link: the three elements { #sans-lien-les-trois-elements }
 
 Under “ou, sans lien, saisissez les trois éléments” (*or, without a link, enter the three
 elements*):
@@ -108,7 +108,7 @@ the fingerprint the server presented. Nothing is sent to the server before you c
 
 ![Confirm the server fingerprint card, fingerprint not verified](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-## If the fingerprint differs
+## If the fingerprint differs { #si-lempreinte-differe }
 
 With a link or an entered fingerprint, the core refuses: “Empreinte inattendue : elle ne
 correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez l'empreinte
@@ -131,7 +131,7 @@ What to do:
 A simple copying error is corrected by reading the fingerprint again: it contains only the
 letters A to Z and the digits 2 to 7 (never 0 or 1).
 
-## After attaching
+## After attaching { #apres-le-rattachement }
 
 The **Connexion** (*Connection*) card shows the **Adresse** (*Address*), the **Empreinte**
 (*Fingerprint*) (“vérifiée”, *verified*) and the **Dernière synchronisation** (*Last
@@ -152,7 +152,7 @@ synchronisation*). The top bar displays the state (“Synchronisé à 10:05”, 
 - Then record your **Nom affiché** (*Display name*) (Serveur › Votre identité): other members
   can only find you by this name. See [Shared lockers and roles](casiers-partages.md).
 
-## On the command line
+## On the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla serveur identite --sortie ma-cle-de-membre       # file for the administrator

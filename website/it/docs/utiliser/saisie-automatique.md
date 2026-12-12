@@ -13,7 +13,7 @@ e non preme mai Invio.
 Funzione disponibile dalla versione 1.0.0 (ADR 0072), su **Windows** e su **Linux in sessione
 X11**.
 
-## Sistemi supportati
+## Sistemi supportati { #systemes-pris-en-charge }
 
 | Sistema | Compilazione automatica |
 | --- | --- |
@@ -28,7 +28,7 @@ un'applicazione…*) non compare sulla scheda del segreto.
 !!! warning "Non ancora disponibile"
     Specificata (ADR 0072) ma non ancora implementata: la compilazione automatica su macOS.
 
-## Digitare in un'applicazione
+## Digitare in un'applicazione { #saisir-dans-une-application }
 
 1. Nell'altra applicazione, posizionare il cursore nel campo desiderato.
 2. Tornare in Hirzla, aprire la scheda del segreto e fare clic su **Saisir dans une
@@ -53,7 +53,7 @@ un'applicazione…*) non compare sulla scheda del segreto.
 Subito prima del primo tasto, Hirzla verifica ancora che la finestra che ha la tastiera sia la
 stessa annunciata. Se è cambiata, non viene digitato nulla.
 
-## Che cosa può essere digitato
+## Che cosa può essere digitato { #ce-qui-peut-etre-saisi }
 
 | Tipo di segreto | Scelte proposte sotto «Que saisir ?» |
 | --- | --- |
@@ -71,7 +71,7 @@ controllo: una nota su più righe viene rifiutata.
     Specificata (ADR 0072) ma non ancora implementata: la digitazione del codice TOTP monouso.
     Copiare il codice dalla scheda con **Copier le code TOTP** (*Copia il codice TOTP*).
 
-## L'avviso e i terminali
+## L'avviso e i terminali { #lavertissement-et-les-terminaux }
 
 - Nell'avviso, la casella **Ne plus m'avertir pour cette application** (*Non avvisarmi più per
   questa applicazione*) salta questo passaggio la volta successiva: Hirzla digita non appena
@@ -85,7 +85,7 @@ controllo: una nota su più righe viene rifiutata.
   l'historique des commandes.» (*È un terminale: ciò che vi viene digitato può restare nella
   cronologia dei comandi.*). La casella non viene proposta.
 
-## Limitazioni
+## Limitazioni { #limites }
 
 !!! warning "Limitazione"
     Una volta digitato, il valore è visibile all'applicazione che lo riceve e a qualsiasi

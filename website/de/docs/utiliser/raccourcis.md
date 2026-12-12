@@ -9,7 +9,7 @@ Hirzla lässt sich mit der Tastatur bedienen. Diese Seite listet die Tastenkombi
 Desktop-Anwendung 2.2.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
 ++ctrl++.
 
-## Tresor entsperrt
+## Tresor entsperrt { #coffre-ouvert }
 
 Diese Tastenkombinationen gelten, wenn der Tresor entsperrt ist und kein Dialog angezeigt wird.
 
@@ -21,7 +21,7 @@ Diese Tastenkombinationen gelten, wenn der Tresor entsperrt ist und kein Dialog 
 | ++ctrl+l++ | Sperrt den Tresor |
 | ++ctrl+g++ | Öffnet den Generator |
 
-## Suche
+## Suche { #recherche }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
@@ -30,7 +30,7 @@ Diese Tastenkombinationen gelten, wenn der Tresor entsperrt ist und kein Dialog 
 
 Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte Liste.
 
-## Liste der Geheimnisse
+## Liste der Geheimnisse { #liste-des-secrets }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
@@ -39,7 +39,7 @@ Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte 
 | ++end++ | Letztes Geheimnis |
 | ++enter++ | Wechselt zur Detailansicht des ausgewählten Geheimnisses |
 
-## Palette
+## Palette { #palette }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
@@ -48,7 +48,7 @@ Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte 
 | ++ctrl+enter++ | Kopiert das Passwort des gewählten Geheimnisses |
 | ++escape++ | Schließt die Palette |
 
-## Detailansicht, Dialoge und Einstellungen
+## Detailansicht, Dialoge und Einstellungen { #fiche-dialogues-et-reglages }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
@@ -57,7 +57,7 @@ Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte 
 | ++arrow-left++, ++arrow-right++ (Registerkarten der Einstellungen) | Wechselt zwischen den Registerkarten: Général (*Allgemein*), Sécurité (*Sicherheit*), Données (*Daten*) |
 | ++tab++ | Springt zum nächsten Feld oder zur nächsten Schaltfläche |
 
-## Browsererweiterung
+## Browsererweiterung { #extension-de-navigateur }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
@@ -66,7 +66,7 @@ Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte 
 Der Browser erlaubt es, diese Tastenkombination zu ändern: in Firefox unter `about:addons`, Menü
 des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
-## Was keine Tastenkombination hat
+## Was keine Tastenkombination hat { #ce-qui-na-pas-de-raccourci }
 
 Keine systemweite Tastenkombination öffnet Hirzla oder gibt ein Geheimnis aus einer anderen
 Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **Saisir dans une

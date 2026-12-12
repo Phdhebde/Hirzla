@@ -20,7 +20,7 @@ administrador del servidor. Para la diferencia entre ambos modos, consulte
     (consulte [Sus dispositivos](appareils.md)). Para conservar una bóveda independiente aparte,
     use [varias bóvedas](../utiliser/plusieurs-coffres.md).
 
-## 1. Transmitir su identidad
+## 1. Transmitir su identidad { #1-transmettre-votre-identite }
 
 El administrador crea su cuenta a partir de su clave pública de miembro. Esta clave no permite
 desellar ningún secreto.
@@ -34,7 +34,7 @@ desellar ningún secreto.
 La huella demuestra que el archivo recibido es realmente el suyo. Si viajara con él, quien
 sustituyera el archivo sustituiría también la huella.
 
-## 2. Recibir la invitación
+## 2. Recibir la invitación { #2-recevoir-linvitation }
 
 El administrador le entrega un **enlace de invitación**: un texto que empieza por
 `hirzla-invitation:`. Contiene la dirección del servidor, el certificado de la autoridad del
@@ -48,7 +48,7 @@ secuencia hexadecimal de 96 caracteres (`server_key_fingerprint`, que también m
 `hirzlad admin etat`) **no** es la que espera la aplicación. Consulte
 [Instalar e inicializar hirzlad](../administrer/installer.md).
 
-## 3. Unirse con el enlace
+## 3. Unirse con el enlace { #3-rejoindre-avec-le-lien }
 
 1. Abra **Serveur › Rejoindre un serveur** (*Servidor › Unirse a un servidor*) (o, en la
    pantalla de inicio, la tarjeta **Votre organisation › Rejoindre** (*Su organización ›
@@ -82,7 +82,7 @@ la huella*).
 ![Enlace de invitación alterado rechazado](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Enlace de invitación alterado rechazado](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Sin enlace: los tres elementos
+## Sin enlace: los tres elementos { #sans-lien-les-trois-elements }
 
 Bajo «ou, sans lien, saisissez les trois éléments» (*o, sin enlace, introduzca los tres
 elementos*):
@@ -109,7 +109,7 @@ su confirmación.
 
 ![Tarjeta Confirmer l'empreinte du serveur, huella no verificada](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-## Si la huella no coincide
+## Si la huella no coincide { #si-lempreinte-differe }
 
 Con un enlace o una huella introducida, el núcleo rechaza la conexión: «Empreinte inattendue :
 elle ne correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez
@@ -132,7 +132,7 @@ Qué hacer:
 Un simple error al copiar se corrige releyendo la huella: solo contiene las letras de la A a la
 Z y los dígitos del 2 al 7 (nunca 0 ni 1).
 
-## Después de la vinculación
+## Después de la vinculación { #apres-le-rattachement }
 
 La tarjeta **Connexion** (*Conexión*) muestra la **Adresse** (*Dirección*), la **Empreinte**
 (*Huella*) («vérifiée», *verificada*) y la **Dernière synchronisation** (*Última
@@ -154,7 +154,7 @@ las 10:05*) y un botón **Synchroniser**.
   los demás miembros solo pueden encontrarle por ese nombre. Consulte
   [Casilleros compartidos y roles](casiers-partages.md).
 
-## Por línea de comandos
+## Por línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla serveur identite --sortie ma-cle-de-membre       # archivo para el administrador

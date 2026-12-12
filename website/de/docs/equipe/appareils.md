@@ -12,7 +12,7 @@ gestohlenes oder gelöschtes Gerät zu widerrufen. Diese Funktionen sind seit Ve
 verfügbar, ebenso wie die Registrierung eines Geräts (ADR 0081, angekündigt in den
 Versionshinweisen zu 2.0.0, die nicht veröffentlicht wurde).
 
-## Bestätigungsgerät
+## Bestätigungsgerät { #appareil-de-certification }
 
 Der Arbeitsplatz, der dem Server als erster beigetreten ist, besitzt Ihren
 **Mitgliedsschlüssel**: Er ist ein **Bestätigungsgerät**. Nur er kann Ihrem Konto ein Gerät
@@ -20,7 +20,7 @@ hinzufügen und ein Gerät widerrufen. Ein später hinzugefügtes Gerät ist **n
 Bestätigungsgerät: Es liest und schreibt in Ihren geteilten Schließfächern, kann aber weder
 registrieren noch widerrufen.
 
-## Die Liste Ihrer Geräte
+## Die Liste Ihrer Geräte { #la-liste-de-vos-appareils }
 
 **Serveur › Vos appareils** zeigt die auf Ihren Namen registrierten Geräte, so wie dieser
 Arbeitsplatz sie seit der letzten Synchronisierung kennt:
@@ -37,7 +37,7 @@ Arbeitsplatz sie seit der letzten Synchronisierung kennt:
 
 Per Kommandozeile: `hirzla appareil liste`.
 
-## Ein Gerät hinzufügen
+## Ein Gerät hinzufügen { #ajouter-un-appareil }
 
 In Version 2.2.0 ist das hinzuzufügende Gerät ein **Arbeitsplatz**, auf dem Sie die
 **Kommandozeile** verwenden. Die Desktop-Anwendung kann ein neues Gerät bestätigen, aber nicht
@@ -99,7 +99,7 @@ Terminal mit QR-Code). Die Schaltfläche **Afficher le lien d'invitation en code
     ein Arbeitsplatz mit der Kommandozeile Ihrem Konto beitreten. Siehe
     [Telefone](../installer/telephones.md).
 
-## Ein Gerät widerrufen
+## Ein Gerät widerrufen { #revoquer-un-appareil }
 
 1. Öffnen Sie auf einem **Bestätigungsgerät** **Serveur › Vos appareils** und synchronisieren
    Sie.
@@ -130,7 +130,7 @@ Mitgliedsschlüssel nicht. Widerrufen Sie das Gerät von einem Bestätigungsger�
 Per Kommandozeile: `hirzla appareil revoquer APPAREIL` (Bestätigung mit `oui` oder `--oui` ohne
 Terminal).
 
-### Die zu ändernden Geheimnisse
+### Die zu ändernden Geheimnisse { #les-secrets-a-changer }
 
 Nach dem Widerruf listet der Hinweiskasten die Geheimnisse der Schließfächer auf, die das Gerät
 lesen konnte: „L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le
@@ -139,7 +139,7 @@ ici.“ (*Das widerrufene Gerät erhält nichts mehr. Was es bereits lesen konnt
 haben: Ändern Sie diese Passwörter auf den jeweiligen Websites oder Rechnern und aktualisieren
 Sie sie dann hier.*) Ändern Sie sie, beginnend mit den sensibelsten.
 
-## Löschen beim Widerruf
+## Löschen beim Widerruf { #effacement-a-la-revocation }
 
 Bei seiner nächsten Verbindung zum Server prüft ein widerrufenes Gerät seinen signierten Widerruf
 und **löscht dann seine geteilten Schließfächer** sowie seine Anbindung an den Server. Sein
@@ -158,7 +158,7 @@ Ihrem Konto als neues Gerät hinzu.*)
     gelesen hat, kann es kopiert haben: Nur das Ändern der Passwörter und der Schlüsselwechsel
     schützen Sie.
 
-## Verlorenes oder gestohlenes Gerät
+## Verlorenes oder gestohlenes Gerät { #appareil-perdu-ou-vole }
 
 1. Widerrufen Sie es sofort von einem anderen Bestätigungsgerät aus (siehe oben). Der Tresor des
    verlorenen Geräts bleibt durch sein Master-Passwort verschlüsselt, aber der Widerruf hindert
@@ -181,7 +181,7 @@ Kopie seiner Datei haben.
     Treuhänder (`roles.md`) ist in einer Bibliothek programmiert, aber weder in der Anwendung
     noch in der Kommandozeile zugänglich.
 
-## Wenn ein unbekanntes Gerät erscheint
+## Wenn ein unbekanntes Gerät erscheint { #si-un-appareil-inconnu-apparait }
 
 Das Transparenzprotokoll der Schlüssel meldet „Appareil inconnu inscrit à votre nom“
 (*Unbekanntes Gerät auf Ihren Namen registriert*), wenn ein Gerät, das Sie nicht registriert

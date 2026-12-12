@@ -9,7 +9,7 @@ Al desinstalar Hirzla se retiran los ejecutables, pero **nunca su bóveda**: el 
 permanece en el equipo, junto con sus preferencias. Esta página indica cómo desinstalar en cada
 sistema y, después, qué queda y dónde.
 
-## Antes de desinstalar
+## Antes de desinstalar { #avant-de-desinstaller }
 
 - **¿Quiere conservar sus secretos?** Haga una copia de seguridad del archivo de la bóveda
   (consulte la tabla más abajo) y conserve su contraseña maestra o su kit de recuperación. Ese
@@ -28,7 +28,7 @@ sistema y, después, qué queda y dónde.
     La eliminación de una bóveda no sobrescribe el archivo: no garantiza el borrado físico en un
     SSD ni en un sistema de archivos con registro en diario.
 
-## Desinstalar
+## Desinstalar { #desinstaller }
 
 === "Windows"
 
@@ -68,7 +68,7 @@ sistema y, después, qué queda y dónde.
 
     Para el archivo de la línea de comandos, elimine la carpeta donde lo descomprimió.
 
-## Lo que queda en el equipo
+## Lo que queda en el equipo { #ce-qui-reste-sur-le-poste }
 
 Estos archivos pertenecen a su cuenta. Ningún instalador los elimina.
 
@@ -89,7 +89,7 @@ con el nombre `app.hirzla.desktop`, sin secretos.
 Las partes de un kit de recuperación y los archivos de exportación de casillero
 (`.hirzla-export`) están donde usted los guardó.
 
-## Borrarlo todo
+## Borrarlo todo { #tout-effacer }
 
 Para no dejar nada, después de la desinstalación:
 

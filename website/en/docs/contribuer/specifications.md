@@ -16,7 +16,7 @@ implemented; a format change goes through an ADR and a version number.
     target rather than what exists. In case of disagreement, the code prevails.
     The [feature status](../decouvrir/fonctions.md) page says what has shipped.
 
-## Formats and protocols
+## Formats and protocols { #formats-et-protocoles }
 
 | Document | Content |
 | --- | --- |
@@ -27,7 +27,7 @@ implemented; a format change goes through an ADR and a version number.
 | [Audit events](https://github.com/Phdhebde/Hirzla/blob/main/docs/evenements.md) | Catalogue of log events, encoding, hash chain, signed checkpoints, offline verification, export formats (JSON, CEF, syslog). |
 | [Hornn integration](https://github.com/Phdhebde/Hirzla/blob/main/docs/integration-hornn.md) | How the Hornn bastion's agent uses a secret without the user seeing it: machine member, signed session authorisation. |
 
-## Security
+## Security { #securite }
 
 | Document | Content |
 | --- | --- |
@@ -37,7 +37,7 @@ implemented; a format change goes through an ADR and a version number.
 | [Roles and permissions](https://github.com/Phdhebde/Hirzla/blob/main/docs/roles.md) | The six roles, the three levels (organisation, locker, secret), groups, and how they translate into keys and signatures. |
 | [Architecture](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md) | Components, flows and trust boundaries. Summary: [Code architecture](architecture.md). |
 
-## Evaluation
+## Evaluation { #evaluation }
 
 The [`docs/evaluation/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/evaluation) folder
 prepares a possible CSPN evaluation. It is neither a certification nor an audit.
@@ -52,7 +52,7 @@ prepares a possible CSPN evaluation. It is neither a certification nor an audit.
 
 See also [Testing, review and evaluation](../securite/evaluation.md).
 
-## Release and hardware
+## Release and hardware { #livraison-et-materiel }
 
 | Document | Content |
 | --- | --- |
@@ -62,7 +62,7 @@ See also [Testing, review and evaluation](../securite/evaluation.md).
 | [Install on a phone](https://github.com/Phdhebde/Hirzla/blob/main/docs/installer-sur-un-telephone.md) | Developer procedure for Android and iOS. |
 | [Publisher key](https://github.com/Phdhebde/Hirzla/blob/main/docs/cles/hirzla-editeur.hex) | The publisher's hybrid public key, in hexadecimal. Its fingerprint is in `SECURITY.md`. |
 
-## Reference
+## Reference { #reference }
 
 | Document | Content |
 | --- | --- |

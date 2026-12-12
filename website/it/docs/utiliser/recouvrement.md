@@ -10,7 +10,7 @@ nessuno, nemmeno l'editore, possiede una chiave di emergenza. Il kit di recupero
 chiave di emergenza in più parti; un numero scelto di queste parti, riunite, riapre la cassaforte
 e impone una nuova password principale. Disponibile dalla versione 1.0.0 (ADR 0034).
 
-## Come funziona il kit
+## Come funziona il kit { #comment-fonctionne-le-kit }
 
 - Si scelgono **n** parti da creare e **t** parti necessarie, da 2 a 16 (per impostazione
   predefinita 3 parti, di cui 2 necessarie). Qualsiasi combinazione di t parti riapre la
@@ -29,7 +29,7 @@ e impone una nuova password principale. Disponibile dalla versione 1.0.0 (ADR 00
     persona di fiducia diversa, o conservarle in luoghi distinti (chiavetta USB in una
     cassaforte, busta sigillata). Non tenere t parti nello stesso posto, né sulla postazione.
 
-## Creare il kit
+## Creare il kit { #creer-le-kit }
 
 Il percorso di creazione della cassaforte lo propone al passaggio «Prévoyez l'oubli du mot de
 passe maître» (*Preveda la perdita della password principale*), con **Créer le kit de
@@ -60,7 +60,7 @@ maître, le coffre ne peut pas être rouvert.» (*Nessun kit di recupero: senza 
 principale, la cassaforte non può essere riaperta.*). **Retirer le kit** (*Rimuovi il kit*) lo
 elimina: le sue parti non sbloccano più la cassaforte.
 
-## Sbloccare la cassaforte con il kit
+## Sbloccare la cassaforte con il kit { #ouvrir-le-coffre-avec-le-kit }
 
 1. Riunire almeno t parti e copiarle sulla postazione.
 2. Sulla schermata «Ouvrir le coffre» (*Sblocca la cassaforte*), fare clic su **Mot de passe
@@ -80,7 +80,7 @@ Il nucleo verifica ogni parte prima di usarla: una parte di un'altra cassaforte,
 o modificata viene rifiutata. Un fallimento conta come un tentativo di sblocco fallito, con la
 stessa attesa imposta dopo diversi tentativi. Cancellare poi le parti dalla postazione.
 
-## Cambiare la password principale
+## Cambiare la password principale { #changer-le-mot-de-passe-maitre }
 
 1. Aprire **Réglages › Sécurité › Mot de passe maître** (*Impostazioni › Sicurezza › Password
    principale*).
@@ -95,7 +95,7 @@ valido: se si cambia password perché una parte potrebbe essere stata compromess
 nuovo kit. Per scegliere una buona password, vedere la guida
 [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla recovery status                         # kit attivo, t e n
@@ -107,7 +107,7 @@ hirzla passwd                                  # cambiare la password principale
 
 Vedere [Casseforti, sblocco, recupero](../cli/coffre.md).
 
-## Modalità Server e cassaforte legata alla postazione
+## Modalità Server e cassaforte legata alla postazione { #mode-serveur-et-coffre-lie-au-poste }
 
 - Il kit riapre la **cassaforte locale** di questa postazione. Gli scomparti condivisi di un
   server seguono regole proprie (ruoli, quorum): il kit non conferisce alcun diritto in più su di

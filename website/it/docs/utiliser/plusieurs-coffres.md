@@ -14,7 +14,7 @@ versione 2.1.0 (ADR 0085; annunciata nelle note della 2.0.0, che non è stata pu
 L'applicazione mostra e sblocca le casseforti registrate. Registrarle, rinominarle o rimuoverle
 dall'elenco si fa da riga di comando.
 
-## Che cosa fa l'applicazione
+## Che cosa fa l'applicazione { #ce-que-fait-lapplication }
 
 Non appena sono registrate due casseforti, in alto nella finestra compare una barra di schede
 **Coffres** (*Casseforti*), una scheda per cassaforte, denominata con il suo alias. Una forma
@@ -39,7 +39,7 @@ L'estensione del browser interroga ogni cassaforte sbloccata e contrassegna ogni
 «Coffre : alias» (*Cassaforte: alias*). Una cassaforte bloccata non viene mai interrogata. Vedere
 [Compilare e salvare nel browser](navigateur.md).
 
-## Che cosa passa dalla riga di comando
+## Che cosa passa dalla riga di comando { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registrare una cassaforte in più, rinominarla, cambiare la cassaforte predefinita o rimuoverla
 dall'elenco non si fa nell'applicazione 2.2.0:
@@ -69,7 +69,7 @@ hirzla --coffre client-mairie ls
 L'applicazione vede la nuova cassaforte non appena viene registrata. Vedere
 [Casseforti, sblocco, recupero](../cli/coffre.md) per il dettaglio dei comandi.
 
-## Dove si trovano le casseforti
+## Dove si trovano le casseforti { #ou-sont-les-coffres }
 
 L'alias di ogni cassaforte è leggibile senza sbloccarla: scegliere un nome che non riveli nulla di
 sensibile.
@@ -80,7 +80,7 @@ sensibile.
 | macOS | `~/Library/Application Support/Hirzla/coffres` | `~/Library/Application Support/Hirzla/coffre.hirzla` |
 | Linux | `~/.config/hirzla/coffres` | `~/.local/share/hirzla/coffre.hirzla` |
 
-## Limitazioni
+## Limitazioni { #limites }
 
 !!! warning "Limitazione"
     - Nessuna copia né spostamento di segreti da una cassaforte all'altra. Passare per

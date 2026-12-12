@@ -10,7 +10,7 @@ documentation, and which rules a contribution must follow to be accepted. The co
 [GitHub](https://github.com/Phdhebde/Hirzla), under the
 [AGPL-3.0-or-later](../aide/licence.md) licence.
 
-## Report a bug or suggest an idea
+## Report a bug or suggest an idea { #signaler-un-bogue-ou-proposer-une-idee }
 
 Open an issue on [GitHub](https://github.com/Phdhebde/Hirzla/issues/new/choose) using one of the
 two templates provided:
@@ -31,7 +31,7 @@ Never paste a secret, a `.hirzla` file, a recovery kit share or an unreviewed lo
 The maintainer tracks work in an internal tool (`HIR-NN` tickets). You do not need to deal with
 it: the maintainer links your issue or pull request.
 
-## Propose a change
+## Propose a change { #proposer-une-modification }
 
 1. Read [`CLAUDE.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLAUDE.md) and
    [`CONTRIBUTING.md`](https://github.com/Phdhebde/Hirzla/blob/main/CONTRIBUTING.md) (in French).
@@ -57,7 +57,7 @@ it: the maintainer links your issue or pull request.
    (citing the ADR concerned), new dependencies justified one by one, check boxes and review
    list.
 
-### `dev` and `main` branches
+### `dev` and `main` branches { #branches-dev-et-main }
 
 | Branch | Role |
 | --- | --- |
@@ -67,13 +67,13 @@ it: the maintainer links your issue or pull request.
 What is merged into `dev` is not yet in a published version: the documentation flags it with the
 “Next version” box.
 
-### Language
+### Language { #langue }
 
 Code, identifiers, comments and commit messages are in English. The documentation in `docs/` and
 the interface text are in French first, with the vocabulary set by the
 [glossary](../aide/glossaire.md) and the [brand guidelines](charte.md).
 
-### Review
+### Review { #relecture }
 
 Each pull request is reviewed against this list:
 
@@ -87,7 +87,7 @@ Each pull request is reviewed against this list:
 Any change to `crates/hirzla-crypto`, `crates/hirzla-keystore` or the vault format also requires
 review by the project's cryptography lead.
 
-## DCO: the `Signed-off-by` line
+## DCO: the `Signed-off-by` line { #dco-la-ligne-signed-off-by }
 
 Each commit must carry a `Signed-off-by` line in accordance with the
 [Developer Certificate of Origin](https://developercertificate.org). It certifies, commit by
@@ -98,7 +98,7 @@ commit, that you have the right to submit this code.
 3. To fix commits already made: `git rebase --signoff origin/dev`, then push your branch
    again.
 
-## Contributor licence agreement (CLA)
+## Contributor licence agreement (CLA) { #accord-de-contribution-cla }
 
 In addition to the DCO, Hirzla asks you to sign a contributor licence agreement,
 [`CLA.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLA.md) (in French), version 1.1 of
@@ -129,7 +129,7 @@ in French).
 3. Until it is signed, the `license/cla` check stays failed and the pull request cannot be
    merged.
 
-## Non-negotiable rules
+## Non-negotiable rules { #regles-non-negociables }
 
 These rules come from `CLAUDE.md`. A contribution that weakens one of them is refused, even
 “temporarily”.
@@ -156,7 +156,7 @@ Conventions that follow from them:
 - dependency versions are pinned in `Cargo.lock`, and every new dependency is justified in the
   pull request and passes `cargo deny`.
 
-## When to propose an ADR
+## When to propose an ADR { #quand-proposer-un-adr }
 
 An ADR (Architecture Decision Record) records a decision and its reasons. Propose one, and do not
 write the code yet, when your change:
@@ -176,12 +176,12 @@ To do so:
 
 The list of existing decisions is in [Architecture decision records](adr.md).
 
-## Code of conduct
+## Code of conduct { #code-de-conduite }
 
 The project applies the [Contributor Covenant 2.1](https://github.com/Phdhebde/Hirzla/blob/main/CODE_OF_CONDUCT.md).
 Behaviour that breaches it should be reported privately to contact@hirzla.fr.
 
-## See also
+## See also { #voir-aussi }
 
 - [Build from source](compiler.md)
 - [Code architecture](architecture.md)

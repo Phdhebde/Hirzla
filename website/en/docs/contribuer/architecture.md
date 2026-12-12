@@ -13,7 +13,7 @@ In one sentence: keys and plaintext secrets exist only in one process, the `hirz
 on the workstation; the interface, the extension and the command line talk to it without seeing
 its keys, and the `hirzlad` server only receives encrypted blocks.
 
-## Libraries (`crates/`)
+## Libraries (`crates/`) { #bibliotheques-crates }
 
 | Crate | Role |
 | --- | --- |
@@ -25,7 +25,7 @@ its keys, and the `hirzlad` server only receives encrypted blocks.
 | `hirzla-audit` | Chained and signed audit log, checkpoints, export, `hirzla-audit-verify` tool. |
 | `hirzla-core` | The core: assembles everything, runs as an isolated process, sole holder of the keys, serves the local API. |
 
-## Applications (`apps/`) and other folders
+## Applications (`apps/`) and other folders { #applications-apps-et-autres-dossiers }
 
 | Folder | Product | Role |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ its keys, and the `hirzlad` server only receives encrypted blocks.
     Outside the published files: the Android (`apps/mobile`) and iOS (`apps/ios`) applications
     are not part of any published version.
 
-## Direction of dependencies
+## Direction of dependencies { #sens-des-dependances }
 
 An arrow `A ← B` reads “B depends on A”.
 
@@ -65,7 +65,7 @@ Rules:
 - the clients (`apps/cli`, `apps/desktop`, `apps/native-host`) go through `hirzla-core` and
   its local API.
 
-## Processes on a workstation
+## Processes on a workstation { #processus-dun-poste }
 
 | Process | Sees plaintext | Talks to |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Details and limitations are in [Threat model](../securite/modele-de-menace.md).
     On iOS, the core runs on an application thread rather than in a separate process
     (ADR 0090). On Android, it runs in a separate `:core` service (ADR 0080).
 
-## Trust boundaries
+## Trust boundaries { #frontieres-de-confiance }
 
 | Boundary | Protection |
 | --- | --- |
@@ -96,7 +96,7 @@ Details and limitations are in [Threat model](../securite/modele-de-menace.md).
 | Server ↔ seal | The server's root key is split among trustees using Shamir; the server starts sealed and waits for a quorum of shares. |
 | Publisher ↔ workstation | Client manifest and update packages signed with the hybrid publisher key; no online verification (ADR 0042, 0043, 0063). |
 
-## Further reading
+## Further reading { #pour-aller-plus-loin }
 
 - [`docs/architecture.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md)
   (in French), the reference architecture document;

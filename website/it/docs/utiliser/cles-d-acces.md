@@ -13,7 +13,7 @@ il sito, dopo il Suo clic. Disponibile dalla versione 1.2.0.
 Servono l'estensione Hirzla e il suo host nativo installati: vedere
 [Installare l'estensione](../installer/extension.md).
 
-## Attivare la modalità Passkey
+## Attivare la modalità Passkey { #activer-le-mode-cles-dacces }
 
 1. Aprire la finestra dell'estensione (icona Hirzla o ++alt+shift+h++).
 2. Nella scheda **Clés d'accès** (*Passkey*), che indica «Désactivées : Hirzla ne lit aucune
@@ -38,7 +38,7 @@ questi script e restituisce l'autorizzazione al browser.
     L'estensione attiva la modalità anche quando la richiesta del browser chiude la sua finestra,
     e la estende alle schede `https` già aperte.
 
-## Creare una passkey
+## Creare una passkey { #creer-une-cle-dacces }
 
 1. Con la cassaforte sbloccata, sul sito, scegliere di creare una passkey (spesso nelle
    impostazioni di sicurezza del proprio account).
@@ -58,7 +58,7 @@ modalità Server.
     La finestra di creazione propone gli elenchi «Casier» (*Scomparto*) e «Dossier» (*Cartella*)
     per scegliere dove archiviare la chiave.
 
-## Accedere con una passkey
+## Accedere con una passkey { #se-connecter-avec-une-cle-dacces }
 
 1. Sul sito, scegliere di accedere con una passkey.
 2. La finestra «Connexion par clé d'accès» (*Accesso con passkey*) elenca i Suoi account per
@@ -79,7 +79,7 @@ Hirzla lascia rispondere il browser da solo, senza aprire la propria finestra, q
 cassaforte è sbloccata ma non esiste alcun account Hirzla per quel sito. Se la cassaforte è
 bloccata, la finestra si apre e invita a sbloccarla.
 
-### Messaggi frequenti
+### Messaggi frequenti { #messages-frequents }
 
 | Messaggio | Che cosa fare |
 | --- | --- |
@@ -92,7 +92,7 @@ bloccata, la finestra si apre e invita a sbloccarla.
 Hirzla dichiara al sito una verifica dell'utente solo se la cassaforte è stata sbloccata meno di
 5 minuti prima, con la password principale o con un metodo hardware.
 
-## Protezione dal phishing
+## Protezione dal phishing { #protection-contre-lhameconnage }
 
 Una passkey è legata a un dominio. Il **nucleo** verifica, prima di qualsiasi firma:
 
@@ -108,7 +108,7 @@ l'host nativo fossero compromessi. La finestra di Hirzla mostra il sito visto da
 vu par le navigateur, en https», *Sito visto dal browser, in https*) o il dominio della chiave; la
 pagina non può né disegnare in questa finestra né farvi clic.
 
-## Nell'applicazione
+## Nell'applicazione { #dans-lapplication }
 
 Una passkey compare nell'elenco con il tipo «Clé d'accès» (*Passkey*, sotto il filtro **Tout**,
 *Tutto*). La sua scheda mostra il «Site» (*Sito*), l'«Identifiant» (*Nome utente*), il «Nom
@@ -123,7 +123,7 @@ affiché» (*Nome visualizzato*), e ricorda:
 segreto. Non si può modificare, e l'applicazione non può crearne. La riga di comando la elenca
 (`hirzla ls`) ma non firma mai.
 
-## Limitazioni
+## Limitazioni { #limites }
 
 !!! warning "Limitazione"
     - Una passkey in una cassaforte software è meno protetta di una chiave di sicurezza

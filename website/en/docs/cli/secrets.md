@@ -11,7 +11,7 @@ and encrypted export of a locker. The vault must be unlocked (`hirzla unlock`), 
 `gen`, which starts the core on its own. For the clipboard and use in scripts, see
 [Getting started](index.md).
 
-## Designating a secret
+## Designating a secret { #designer-un-secret }
 
 | Form | Meaning |
 | --- | --- |
@@ -24,9 +24,9 @@ Fields (`--champ`): `titre`, `identifiant`, `mot-de-passe`, `notes` (also `title
 `CASIER` (option `--casier`): name of a locker (`Personnel` for your personal locker) or the
 beginning of its identifier, at least 4 hexadecimal digits.
 
-## Reading and writing secrets
+## Reading and writing secrets { #lire-et-ecrire-des-secrets }
 
-### `ls`
+### `ls` { #ls }
 
 Lists the secrets, without their values.
 
@@ -46,7 +46,7 @@ username.
 hirzla ls messagerie
 ```
 
-### `get`
+### `get` { #get }
 
 Delivers a value: on standard output if it is not a terminal, otherwise to the clipboard, which
 is cleared after the configured delay.
@@ -65,7 +65,7 @@ hirzla get NOM | --id ID [--champ CHAMP] [--stdout]
 hirzla get Messagerie --champ identifiant
 ```
 
-### `set`
+### `set` { #set }
 
 Creates the secret NOM, or modifies the active secret with the same title. The value is
 requested twice at the terminal, or read from the first line of standard input.
@@ -102,7 +102,7 @@ For a value drawn with a mode or a profile, go through `gen`:
 hirzla gen --mode phrase 7 | hirzla set "Wi-Fi bureau"
 ```
 
-### `rm`
+### `rm` { #rm }
 
 Moves a secret to the bin, or deletes it permanently.
 
@@ -119,7 +119,7 @@ hirzla rm NOM | --id ID [--purger]
 hirzla rm "Ancien compte"
 ```
 
-### `restore`
+### `restore` { #restore }
 
 Takes a secret out of the bin, or restores an earlier version (which becomes a new version).
 
@@ -136,7 +136,7 @@ hirzla restore NOM | --id ID [--version N]
 hirzla restore --id 3f9a
 ```
 
-### `history`
+### `history` { #history }
 
 Displays the versions of a secret, most recent first: number, date (UTC), title, state and
 modified fields. With `--version` and `--champ`, delivers one field of a version, like `get`.
@@ -155,9 +155,9 @@ hirzla history NOM | --id ID [--version N --champ CHAMP] [--stdout]
 hirzla history Messagerie --version 2 --champ mot-de-passe --stdout
 ```
 
-## Generator
+## Generator { #generateur }
 
-### `gen`
+### `gen` { #gen }
 
 Generates a password and delivers it like `get`. The entropy is written to standard error:
 “Entropie : X bits (Y face à une recherche quantique).” (*Entropy: X bits (Y against a quantum
@@ -216,9 +216,9 @@ hirzla gen --modele 'Aaaa-9999-####'
 Impossible settings (out of bounds or contradictory) are refused: “réglages refusés : hors
 bornes, contradictoires…” (*settings refused: out of bounds, contradictory…*).
 
-## TOTP codes (two-factor authentication)
+## TOTP codes (two-factor authentication) { #codes-totp-double-authentification }
 
-### `totp`
+### `totp` { #totp }
 
 Since 1.1.0. Delivers, adds, removes or creates a TOTP code. One action per command. See also
 [TOTP codes](../utiliser/totp.md).
@@ -248,13 +248,13 @@ hirzla totp Messagerie --definir
 hirzla totp Messagerie
 ```
 
-## SSH and RDP connections
+## SSH and RDP connections { #connexions-ssh-et-rdp }
 
 A connection stores the host, the port, the username, the password if any, the SSH key, the
 jump hosts and the expected host fingerprint. The CLI does not launch the connection:
 `connexion voir` displays the `ssh` command to use. See [SSH and RDP](../utiliser/connexions.md).
 
-### `connexion ssh` and `connexion rdp`
+### `connexion ssh` and `connexion rdp` { #connexion-ssh-et-connexion-rdp }
 
 ```text
 hirzla connexion ssh NOM --hote H [--port P] [--identifiant U] [--cle CLÉ] [--rebond REBOND]
@@ -283,7 +283,7 @@ hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --c
 hirzla connexion ssh "Base interne" --hote 10.0.4.12 --rebond "Bastion" --identifiant postgres
 ```
 
-### `connexion voir`
+### `connexion voir` { #connexion-voir }
 
 Displays a connection's record, without password or notes: type, title, host and port, domain,
 username, whether a password is present, SSH key and its public key, chain of jump hosts (8 at
@@ -298,7 +298,7 @@ hirzla connexion voir NOM | --id ID
 hirzla connexion voir "Base interne"
 ```
 
-### `connexion modifier`
+### `connexion modifier` { #connexion-modifier }
 
 ```text
 hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--effacer CHAMP]…
@@ -316,7 +316,7 @@ Response: “Connexion modifiée.” (*Connection modified.*)
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
 ```
 
-### `cle-ssh ajouter`
+### `cle-ssh ajouter` { #cle-ssh-ajouter }
 
 Stores an existing SSH private key, in OpenSSH format. The original file is not modified.
 
@@ -337,14 +337,14 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
-## Lockers and folders
+## Lockers and folders { #casiers-et-dossiers }
 
 A secret belongs to a locker (your personal locker `Personnel`, or a shared locker in Server
 mode), and can be filed in a folder of that locker. To create a shared locker and add members
 to it, see [Server, devices, approvals](serveur.md#casiers-partages). See also
 [Lockers and folders](../utiliser/casiers-et-dossiers.md).
 
-### `dossier`
+### `dossier` { #dossier }
 
 Since 1.1.0. `CHEMIN`: names separated by `/` (`Banque/Comptes`), or `#` followed by the
 beginning of the folder's identifier (at least 4 hexadecimal digits).
@@ -375,7 +375,7 @@ hirzla dossier creer Banque/Comptes
 hirzla dossier liste
 ```
 
-### `mv`
+### `mv` { #mv }
 
 Since 1.1.0. Files a secret in a folder of its locker.
 
@@ -391,9 +391,9 @@ DESTINATION: folder path, or `/` for the root of the locker. Response: “Secret
 hirzla mv Messagerie Perso/Courriel
 ```
 
-## Import and export
+## Import and export { #importer-et-exporter }
 
-### `import-kdbx`
+### `import-kdbx` { #import-kdbx }
 
 Imports a KeePass or KeePassXC database in KDBX 3.1 or 4 format (AES-KDF, Argon2d or Argon2id;
 AES-256 or ChaCha20). The database password is requested. See
@@ -416,7 +416,7 @@ hidden field), custom fields beyond the limits.
 hirzla import-kdbx ~/Documents/perso.kdbx --fichier-cle ~/Documents/perso.keyx
 ```
 
-### `casier exporter`
+### `casier exporter` { #casier-exporter }
 
 Since 1.1.0. Writes an encrypted copy of a locker in the vault, without a server, to pass on or
 keep. There is no plaintext export. See [Export a locker](../utiliser/exporter-un-casier.md).
@@ -442,7 +442,7 @@ hirzla casier exporter Personnel ~/sauvegarde/personnel.hirzla-export
     Send the password through a different channel from the file. Anyone who has both can read
     the whole locker, and an export cannot be revoked.
 
-### `casier importer`
+### `casier importer` { #casier-importer }
 
 Since 1.1.0. Imports an export into a **new** locker in the vault. The export password is
 requested.
@@ -463,7 +463,7 @@ carried over.
 hirzla casier importer personnel.hirzla-export --nom "Archive 2025"
 ```
 
-## What the CLI does not do
+## What the CLI does not do { #ce-que-la-cli-ne-fait-pas }
 
 | Function | Where to find it |
 | --- | --- |

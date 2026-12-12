@@ -9,9 +9,9 @@ Questa pagina indica i requisiti e i comandi per compilare e testare Hirzla dal 
 riga di comando, server `hirzlad`, applicazione desktop, estensione e host nativo. Descrive lo stato
 del ramo `dev` (workspace in versione 2.2.0).
 
-## Requisiti
+## Requisiti { #prerequis }
 
-### Comuni a tutti i sistemi
+### Comuni a tutti i sistemi { #communs-a-tous-les-systemes }
 
 | Elemento | Versione | Perché |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ prima chiamata di `cargo`.
     eseguite in date diverse possono usare due compilatori diversi, il che conta per la
     [compilazione riproducibile](#compilation-reproductible).
 
-### Per sistema
+### Per sistema { #par-systeme }
 
 === "Linux (Debian, Ubuntu)"
 
@@ -60,7 +60,7 @@ prima chiamata di `cargo`.
     I test incrociati di Argon2 rispetto alla sua implementazione di riferimento in C non vengono
     eseguiti in Windows.
 
-## Pacchetti del workspace
+## Pacchetti del workspace { #paquets-de-lespace-de-travail }
 
 | Pacchetto (`-p`) | Prodotto |
 | --- | --- |
@@ -87,7 +87,7 @@ Feature Cargo utili:
 Una compilazione senza `livraison` è una versione di sviluppo: il nucleo non esige il manifesto
 dei client firmato. Non distribuitela come una versione pubblicata.
 
-## Le quattro verifiche
+## Le quattro verifiche { #les-quatre-verifications }
 
 Un contributo viene accettato solo se questi quattro comandi vanno a buon fine:
 
@@ -104,7 +104,7 @@ cargo deny check
 - `cargo deny` (da installare con `cargo install cargo-deny`) controlla le licenze ammesse, gli
   avvisi di sicurezza, le versioni ritirate e le origini delle dipendenze (`deny.toml`).
 
-## Nucleo, riga di comando, server
+## Nucleo, riga di comando, server { #noyau-ligne-de-commande-serveur }
 
 ```sh
 cargo build -p hirzla-core -p hirzla-cli -p hirzla-server -p hirzla-native-host
@@ -114,7 +114,7 @@ cargo build --release --locked -p hirzla-core -p hirzla-cli -p hirzla-server
 Gli eseguibili si trovano in `target/debug/` o `target/release/`. La CLI, l'applicazione e l'host
 nativo cercano il nucleo **accanto al proprio eseguibile**: teneteli nella stessa cartella.
 
-## Applicazione desktop (Tauri 2)
+## Applicazione desktop (Tauri 2) { #application-de-poste-tauri-2 }
 
 L'interfaccia è in HTML, CSS e JavaScript, senza framework né fase di build: viene incorporata così
 com'è.
@@ -139,7 +139,7 @@ versione (`cargo install tauri-cli --version 2.12.4 --locked`) seguendo
 [`docs/livraison.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/livraison.md) § 2 (in
 francese). È il compito del flusso GitHub «Livraison»; non vi serve per contribuire.
 
-## Estensione e host nativo
+## Estensione e host nativo { #extension-et-hote-natif }
 
 L'estensione non ha una fase di build: `apps/extension/src` si carica così com'è nel browser.
 
@@ -154,7 +154,7 @@ provare l'estensione a mano, caricate `apps/extension/src` come estensione non p
 copiate il manifesto dell'host nativo come descritto in
 [Installare l'estensione](../installer/extension.md).
 
-## SDK Go
+## SDK Go { #sdk-go }
 
 ```sh
 cd sdk/go && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
@@ -162,7 +162,7 @@ cd sdk/go && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
 
 Go 1.24, senza alcuna dipendenza.
 
-## Test hardware e test lunghi
+## Test hardware e test lunghi { #tests-materiels-et-longs }
 
 Alcuni test sono contrassegnati con `#[ignore]`: richiedono hardware reale o una macchina non
 sotto carico. Avviateli intenzionalmente:
@@ -180,7 +180,7 @@ Le procedure manuali si trovano in
 [`docs/keystore-prototypes.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/keystore-prototypes.md)
 (in francese).
 
-## Fuzzing
+## Fuzzing { #fuzzing }
 
 Diciassette target `cargo-fuzz` coprono i decodificatori esposti a dati esterni (formato della
 cassaforte, database KeePass, CSV, messaggi del protocollo, dell'API locale e dell'host nativo,
@@ -196,7 +196,7 @@ cd fuzz && cargo +nightly fuzz run decode_secret_body -- -max_total_time=60
 ogni target per 60 secondi a ogni push su `main` e ogni settimana. È informativo: non blocca mai
 un'integrazione.
 
-## Compilazione riproducibile
+## Compilazione riproducibile { #compilation-reproductible }
 
 Per gli eseguibili Linux `hirzla-core`, `hirzla` e `hirzlad`, due compilazioni dello stesso commit
 in due directory diverse devono produrre gli stessi byte
@@ -222,7 +222,7 @@ macchina e `-ffile-prefix-map` per il codice C, poi confronta i risultati e ne m
 Le distinte base CycloneDX pubblicate con ogni versione si rigenerano con
 `.github/scripts/sbom.py` (ADR 0056 e 0061).
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [Contribuire](index.md)
 - [Architettura del codice](architecture.md)

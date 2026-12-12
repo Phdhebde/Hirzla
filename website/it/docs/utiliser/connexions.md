@@ -11,7 +11,7 @@ archivia una chiave privata OpenSSH sigillata. Hirzla le conserva, le mostra e n
 **non apre sessioni** da sé. Presente nei file pubblicati dalla versione 1.0.0 (le note di
 rilascio la annunciano con la 1.1.0).
 
-## Archiviare una chiave SSH
+## Archiviare una chiave SSH { #ranger-une-cle-ssh }
 
 1. Fare clic su **Nouveau secret** (*Nuovo segreto*), tipo **Clé SSH** (*Chiave SSH*).
 2. Indicare un **Titre** (*Titolo*).
@@ -38,7 +38,7 @@ publique**, *Copia la chiave pubblica*) e la «Phrase de passe» (*Passphrase*),
     Conservi il Suo file di chiave: la cassaforte non ne è un backup utilizzabile. Una chiave SSH
     non si può modificare dopo la creazione.
 
-## Creare una connessione SSH
+## Creare una connessione SSH { #creer-une-connexion-ssh }
 
 1. Fare clic su **Nouveau secret**, tipo **Connexion SSH** (*Connessione SSH*).
 2. Compilare:
@@ -60,14 +60,14 @@ publique**, *Copia la chiave pubblica*) e la «Phrase de passe» (*Passphrase*),
 ![Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e jump host](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e jump host](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Creare una connessione RDP
+## Creare una connessione RDP { #creer-une-connexion-rdp }
 
 Stesso modulo con il tipo **Connexion RDP** (*Connessione RDP*): «Hôte», «Port» (3389 per
 impostazione predefinita), «Identifiant», **Domaine** (*Dominio*), «Mot de passe», un jump host
 SSH se la macchina è raggiungibile solo tramite un bastione, e l'impronta del certificato del
 server. Una connessione RDP non accetta una chiave SSH.
 
-## La scheda di una connessione
+## La scheda di una connessione { #la-fiche-dune-connexion }
 
 La scheda mostra l'host e la porta («port 22 (par défaut)», *porta 22, predefinita*), il nome
 utente, il dominio (RDP), la password sigillata, la chiave SSH collegata, la catena completa dei
@@ -84,7 +84,7 @@ Fare clic sul nome della chiave SSH o di un jump host per aprirne la scheda.
 ![Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e jump host](/assets/captures/connexion-rdp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e jump host](/assets/captures/connexion-rdp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Collegamenti interrotti
+### Collegamenti interrotti { #liens-rompus }
 
 La chiave e il jump host sono **collegamenti** ad altri segreti: non conferiscono alcun diritto.
 Se la destinazione manca, la scheda lo segnala:
@@ -99,18 +99,18 @@ Se la destinazione manca, la scheda lo segnala:
 In uno scomparto condiviso, un collegamento verso il proprio scomparto personale è consentito, ma
 gli altri membri lo vedono interrotto.
 
-## Ritrovare le connessioni
+## Ritrovare le connessioni { #retrouver-vos-connexions }
 
 Il filtro **Connexions** (*Connessioni*), sopra l'elenco, riunisce le connessioni SSH e RDP; il
 filtro **Clés SSH** (*Chiavi SSH*) riunisce le chiavi.
 
-## Modificare una connessione
+## Modificare una connessione { #modifier-une-connexion }
 
 Fare clic su **Modifier** (*Modifica*). Lasciare vuota la password per mantenerla, o spuntare
 **Effacer le mot de passe actuel** (*Cancella la password attuale*). Gli altri campi si modificano
 direttamente.
 
-## La cassaforte non apre sessioni
+## La cassaforte non apre sessioni { #le-coffre-nouvre-pas-de-session }
 
 Hirzla non avvia né un client SSH né un client Desktop remoto, non gestisce un agente SSH e non
 passa la password al client RDP. Per connettersi:
@@ -128,7 +128,7 @@ Da riga di comando, `hirzla connexion voir NOM` mostra il comando `ssh` corrispo
     nucleo, passaggio della password al client RDP) non è né implementata né ancora
     specificata: l'ADR 0067 la rimanda a una decisione successiva.
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla cle-ssh ajouter "Clé d'administration" ~/.ssh/id_ed25519 --phrase

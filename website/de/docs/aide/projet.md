@@ -13,14 +13,14 @@ gearbeitet wird.
 
 Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 
-## Wer Hirzla entwickelt
+## Wer Hirzla entwickelt { #qui-developpe-hirzla }
 
 - **Herausgeber und Rechteinhaber**: Max, Herausgeber als Einzelunternehmer (siehe
   [`NOTICE`](https://github.com/Phdhebde/Hirzla/blob/main/NOTICE)).
 - **Maintainer des Repositorys**: das GitHub-Konto `Phdhebde`, das die Architekturentscheidungen
   trifft und die Beiträge zusammenführt.
 
-## Kontakt
+## Kontakt { #contact }
 
 | Thema | Wo |
 | --- | --- |
@@ -29,7 +29,7 @@ Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 | Sicherheitslücke | [Private Meldung bei GitHub](https://github.com/Phdhebde/Hirzla/security/advisories/new) oder contact@hirzla.fr mit „Sécurité“ (Sicherheit) im Betreff. Siehe [Eine Sicherheitslücke melden](../securite/signaler.md). |
 | Verhalten, das gegen den Verhaltenskodex verstößt | contact@hirzla.fr, vertraulich |
 
-## Links
+## Links { #liens }
 
 | Link | Inhalt |
 | --- | --- |
@@ -40,7 +40,7 @@ Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 | [Versionshinweise](https://github.com/Phdhebde/Hirzla/blob/main/CHANGELOG.md) | Änderungen und bekannte Einschränkungen jeder Version |
 | [Spezifikationen](../contribuer/specifications.md) | Format, Protokoll, Kryptografie, Sicherheitsvorgaben |
 
-## Veröffentlichte Versionen
+## Veröffentlichte Versionen { #versions-publiees }
 
 | Version | Datum | Wichtigste Neuerungen |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 Die Version 2.0.0 wurde nie veröffentlicht: Ihre Neuerungen kamen mit 2.1.0. Die Einzelheiten
 Version für Version finden Sie unter [Stand der Funktionen](../decouvrir/fonctions.md).
 
-## Evaluierung und Zertifizierung
+## Evaluierung und Zertifizierung { #evaluation-et-certification }
 
 Hirzla ist nach den Empfehlungen der ANSSI (die französische Cybersicherheitsbehörde)
 entwickelt. Es ist bis heute **weder zertifiziert noch qualifiziert**, und es hat **kein Audit
@@ -65,12 +65,12 @@ Umfang
 ([ADR 0050](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0050-perimetre-et-configuration-evaluee-cspn.md), auf Französisch)
 ist noch nicht entschieden. Siehe [Tests, Prüfung und Evaluierung](../securite/evaluation.md).
 
-## Roadmap
+## Roadmap { #feuille-de-route }
 
 Diese Liste sagt ehrlich, was vorankommt und was nicht verfügbar ist. Sie enthält keine Daten:
 Nichts wird versprochen.
 
-### Nächste Version
+### Nächste Version { #prochaine-version }
 
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
@@ -85,7 +85,7 @@ Nichts wird versprochen.
   über die Befehlszeile (`hirzla organisation`) und auf Serverseite (Richtlinien-Schließfach);
   die Anwendung zeigt bisher nur die Ablehnungsmeldungen an.
 
-### In Entwicklung
+### In Entwicklung { #en-developpement }
 
 !!! note "In Entwicklung"
     Nicht in den veröffentlichten Dateien: Die Android- und iOS-Apps existieren im Repository,
@@ -93,7 +93,7 @@ Nichts wird versprochen.
     installieren, und die Android-App hat noch keinen Signaturschlüssel für die Auslieferung
     (ADR 0083, vorgeschlagen).
 
-### Noch nicht verfügbar
+### Noch nicht verfügbar { #pas-encore-disponible }
 
 !!! warning "Noch nicht verfügbar"
     Spezifiziert (ADR 0084, 0086, 0091, 0094…), aber noch nicht implementiert oder noch nicht
@@ -118,7 +118,7 @@ Die bekannten Einschränkungen jeder Version sind in den
 [Versionshinweisen](https://github.com/Phdhebde/Hirzla/blob/main/CHANGELOG.md) und unter
 [Bedrohungsmodell und Grenzen](../securite/modele-de-menace.md) aufgeführt.
 
-## Beitragen
+## Beitragen { #contribuer }
 
 Der Code steht Beiträgen offen: siehe [Beitragen](../contribuer/index.md) und
 [Lizenz](licence.md).

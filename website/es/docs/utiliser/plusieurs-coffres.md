@@ -14,7 +14,7 @@ las notas de la 2.0.0, que no se publicó).
 La aplicación muestra y desbloquea las bóvedas registradas. Registrarlas, cambiarles el nombre o
 retirarlas de la lista se hace en la línea de comandos.
 
-## Qué hace la aplicación
+## Qué hace la aplicación { #ce-que-fait-lapplication }
 
 En cuanto hay dos bóvedas registradas, aparece una barra de pestañas **Coffres** (*Bóvedas*) en la
 parte superior de la ventana, con una pestaña por bóveda, nombrada por su alias. Una forma indica
@@ -39,7 +39,7 @@ La extensión de navegador consulta cada bóveda desbloqueada y marca cada usuar
 alias» (*Bóveda: alias*). Una bóveda bloqueada nunca se consulta. Consulte
 [Rellenar y guardar en el navegador](navigateur.md).
 
-## Qué pasa por la línea de comandos
+## Qué pasa por la línea de comandos { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registrar una bóveda más, cambiarle el nombre, cambiar la bóveda predeterminada o retirarla de la
 lista no se hace en la aplicación 2.2.0:
@@ -69,7 +69,7 @@ hirzla --coffre client-mairie ls
 La aplicación ve la nueva bóveda en cuanto se registra. Consulte
 [Bóvedas, desbloqueo, recuperación](../cli/coffre.md) para el detalle de los comandos.
 
-## Dónde están las bóvedas
+## Dónde están las bóvedas { #ou-sont-les-coffres }
 
 El alias de cada bóveda se puede leer sin desbloquearla: elija un nombre que no revele nada
 sensible.
@@ -80,7 +80,7 @@ sensible.
 | macOS | `~/Library/Application Support/Hirzla/coffres` | `~/Library/Application Support/Hirzla/coffre.hirzla` |
 | Linux | `~/.config/hirzla/coffres` | `~/.local/share/hirzla/coffre.hirzla` |
 
-## Limitaciones
+## Limitaciones { #limites }
 
 !!! warning "Limitación"
     - No se puede copiar ni mover un secreto de una bóveda a otra. Use una

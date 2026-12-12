@@ -15,7 +15,7 @@ da un account Apple Developer: Gatekeeper si rifiuta quindi di aprirlo al primo 
     Non esiste nemmeno un'immagine disco (`.dmg`): solo il pacchetto `.pkg` installa Hirzla
     correttamente.
 
-## Con il pacchetto `.pkg`
+## Con il pacchetto `.pkg` { #avec-le-paquet-pkg }
 
 1. Scarichi `Hirzla_2.2.0_aarch64.pkg` e `SHA256SUMS`, poi verifichi il checksum
    ([Scaricare](index.md#verifier-le-fichier-telecharge)).
@@ -43,7 +43,7 @@ sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
     (ADR 0063). Hirzla verifica da sé i propri eseguibili: il nucleo controlla il manifesto
     firmato con la chiave dell'editore, e ciascun client controlla il nucleo.
 
-## Con Homebrew
+## Con Homebrew { #avec-homebrew }
 
 Lo stesso pacchetto `.pkg` è offerto da un cask, aggiornato a ogni versione pubblicata dalla
 1.1.1:
@@ -62,7 +62,7 @@ pubblicazione. Non verifica né la provenienza Sigstore né il manifesto firmato
 postazione sensibile, esegua prima sul pacchetto le verifiche di
 [Verificare un download](../securite/verifier.md).
 
-## Che cosa installa il pacchetto
+## Che cosa installa il pacchetto { #ce-que-le-paquet-installe }
 
 | Elemento | Posizione |
 | --- | --- |
@@ -75,7 +75,7 @@ Il manifesto viene installato fuori dall'applicazione, in una cartella riservata
 all'amministratore (ADR 0065). Per questo una copia di `Hirzla.app` trascinata altrove non si
 avvia: reinstalli tramite il pacchetto.
 
-## Primo avvio
+## Primo avvio { #premier-lancement }
 
 L'applicazione avvia il nucleo, poi mostra la schermata **Bienvenue dans Hirzla**
 (*Benvenuto in Hirzla*). Faccia clic su **Créer mon coffre** (*Crea la mia cassaforte*) e
@@ -86,7 +86,7 @@ scelga la Sua password principale.
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 
-## Touch ID e Secure Enclave
+## Touch ID e Secure Enclave { #touch-id-et-secure-enclave }
 
 Una volta creata la cassaforte, può sbloccarla con Touch ID o con una chiave di sicurezza
 FIDO2 (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
@@ -97,7 +97,7 @@ di comando (`hirzla methods bind`). Vedere [Bloccare e sbloccare](../utiliser/de
 !!! warning "Limitazione"
     La compilazione automatica in un'altra applicazione non è disponibile su macOS.
 
-## Riga di comando
+## Riga di comando { #ligne-de-commande }
 
 `hirzla` si trova in `/Applications/Hirzla.app/Contents/MacOS/`, fuori dal `PATH`. Il cask
 Homebrew crea un collegamento `hirzla` nella cartella di Homebrew. Senza Homebrew, crei Lei
@@ -111,12 +111,12 @@ sudo ln -s /Applications/Hirzla.app/Contents/MacOS/hirzla /usr/local/bin/hirzla
 Un collegamento funziona: il comando cerca il nucleo accanto al proprio eseguibile reale.
 Vedere [Riga di comando](../cli/index.md).
 
-## Estensione del browser
+## Estensione del browser { #extension-de-navigateur }
 
 Il pacchetto non dichiara l'host nativo dell'estensione: questo passaggio è manuale. Vedere
 [Estensione del browser](extension.md).
 
-## Disinstallare
+## Disinstallare { #desinstaller }
 
 Vedere [Disinstallare Hirzla](desinstaller.md). La Sua cassaforte non viene eliminata dalla
 disinstallazione.

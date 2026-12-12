@@ -10,7 +10,7 @@ modificano, ciascuno secondo il proprio ruolo. È sigillato sulle postazioni dei
 `hirzlad` lo trasporta senza poterlo leggere. Gli scomparti condivisi esistono solo in modalità
 Server (vedere [Unirsi a un server](index.md)). Disponibile dalla versione 1.0.0.
 
-## Creare uno scomparto condiviso
+## Creare uno scomparto condiviso { #creer-un-casier-partage }
 
 1. Faccia clic su **Nouveau casier partagé…** (*Nuovo scomparto condiviso…*), nella barra
    laterale (sezione **Casiers**, *Scomparti*) oppure in **Serveur › Casiers partagés** (*Server
@@ -30,7 +30,7 @@ con i pulsanti **Membres** (*Membri*) e, se necessario, **Quarantaine** (*Quaran
 ![Vista Server: tabella degli scomparti condivisi con ruolo e stato](/assets/captures/casiers-partages-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
 ![Vista Server: tabella degli scomparti condivisi con ruolo e stato](/assets/captures/casiers-partages-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
 
-## Il Suo nome visualizzato
+## Il Suo nome visualizzato { #votre-nom-affiche }
 
 Gli altri membri La trovano tramite il Suo **nome visualizzato**. Finché non ne ha uno, non
 compare nelle loro ricerche.
@@ -45,7 +45,7 @@ Un nome da solo non prova nulla: fa fede l'impronta della chiave.
 ![Scheda Votre identité: membro, impronta della chiave e nome visualizzato](/assets/captures/nom-affiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Votre identité: membro, impronta della chiave e nome visualizzato](/assets/captures/nom-affiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Aggiungere un membro
+## Aggiungere un membro { #ajouter-un-membre }
 
 Proprietari e gestori aggiungono membri.
 
@@ -68,7 +68,7 @@ identité) e l'**Empreinte de sa clé (recommandée)** (*Impronta della sua chia
 ![Pannello Membri di uno scomparto visto da un proprietario](/assets/captures/membres-proprietaire-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pannello Membri di uno scomparto visto da un proprietario](/assets/captures/membres-proprietaire-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Confrontare l'impronta di un membro
+### Confrontare l'impronta di un membro { #comparer-lempreinte-dun-membre }
 
 Prima di condividere, verifichi che la chiave appartenga davvero alla persona. Una chiave non
 confrontata è contrassegnata con «Clé à vérifier» (*Chiave da verificare*).
@@ -85,7 +85,7 @@ postazione. La dicitura «Sans preuve d'inscription au registre» (*Senza prova 
 registro*) segnala una chiave che il registro di trasparenza non prova ancora; il nucleo rifiuta
 di condividere uno scomparto con una chiave che non vi è iscritta.
 
-## I ruoli
+## I ruoli { #les-roles }
 
 | Ruolo | Leggere | Scrivere | Aggiungere membri | Cambiare o rimuovere ruoli | Quorum |
 | --- | --- | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ di condividere uno scomparto con una chiave che non vi è iscritta.
     i gruppi di membri e i diritti per singolo segreto. Il motore di autorizzazione li conosce, ma
     nessun client consente di crearli.
 
-## Cambiare un ruolo
+## Cambiare un ruolo { #changer-un-role }
 
 Nel pannello dei membri, scelga il nuovo ruolo nell'elenco della riga, poi confermi **Donner le
 rôle … ?** (*Assegnare il ruolo …?*) con **Changer le rôle** (*Cambia il ruolo*). L'assegnazione
@@ -125,7 +125,7 @@ rôle … ?** (*Assegnare il ruolo …?*) con **Changer le rôle** (*Cambia il r
 Un cambio di ruolo non revoca la lettura: per togliere la lettura a qualcuno, lo rimuova, poi lo
 aggiunga di nuovo con un altro ruolo.
 
-## Rimuovere un membro o lasciare uno scomparto
+## Rimuovere un membro o lasciare uno scomparto { #retirer-un-membre-ou-quitter-un-casier }
 
 - Per un altro membro (solo proprietario): **Retirer** (*Rimuovi*) sulla sua riga, poi confermi.
   L'applicazione annuncia «Membre retiré. La clé du casier a tourné.» (*Membro rimosso. La chiave
@@ -143,7 +143,7 @@ versioni.
     persona dall'organizzazione, la rimuova da ogni scomparto; `hirzlad` non ha un comando di
     eliminazione degli account.
 
-## Offline e sincronizzazione
+## Offline e sincronizzazione { #hors-ligne-et-synchronisation }
 
 - Offline, uno scomparto condiviso resta leggibile e modificabile sulla Sua postazione; le
   modifiche partono alla sincronizzazione successiva.
@@ -152,7 +152,7 @@ versioni.
 - Il Suo **scomparto personale** non viene mai inviato al server; vengono inviati solo gli
   scomparti condivisi.
 
-## Altre limitazioni
+## Altre limitazioni { #autres-limites }
 
 !!! warning "Limitazione"
     - Uno scomparto condiviso non si può ancora esportare come
@@ -163,7 +163,7 @@ versioni.
 Dalla versione 2.2.0, l'estensione del browser propone anche le credenziali degli scomparti
 condivisi che Lei legge. Vedere [Compilare e salvare nel browser](../utiliser/navigateur.md).
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla casier creer Atelier

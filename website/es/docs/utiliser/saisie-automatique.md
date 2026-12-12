@@ -13,7 +13,7 @@ que lo va a recibir, y nunca pulsa Intro.
 Función disponible desde la versión 1.0.0 (ADR 0072), en **Windows** y en **Linux con sesión
 X11**.
 
-## Sistemas compatibles
+## Sistemas compatibles { #systemes-pris-en-charge }
 
 | Sistema | Autocompletado |
 | --- | --- |
@@ -28,7 +28,7 @@ aplicación…*) no aparece en la ficha del secreto.
 !!! warning "Aún no disponible"
     Especificado (ADR 0072) pero todavía no programado: el autocompletado en macOS.
 
-## Escribir en una aplicación
+## Escribir en una aplicación { #saisir-dans-une-application }
 
 1. En la otra aplicación, coloque el cursor en el campo deseado.
 2. Vuelva a Hirzla, abra la ficha del secreto y haga clic en **Saisir dans une application…**.
@@ -52,7 +52,7 @@ aplicación…*) no aparece en la ficha del secreto.
 Justo antes de la primera pulsación, Hirzla vuelve a comprobar que la ventana que tiene el teclado
 es la misma que la anunciada. Si ha cambiado, no se escribe nada.
 
-## Qué se puede escribir
+## Qué se puede escribir { #ce-qui-peut-etre-saisi }
 
 | Tipo de secreto | Opciones ofrecidas en «Que saisir ?» |
 | --- | --- |
@@ -70,7 +70,7 @@ control: una nota de varias líneas se rechaza.
     Especificado (ADR 0072) pero todavía no programado: la escritura del código TOTP de un solo
     uso. Copie el código desde la ficha con **Copier le code TOTP** (*Copiar el código TOTP*).
 
-## El aviso y los terminales
+## El aviso y los terminales { #lavertissement-et-les-terminaux }
 
 - En el aviso, la casilla **Ne plus m'avertir pour cette application** (*No volver a avisarme
   para esta aplicación*) omite este paso la vez siguiente: Hirzla escribe en cuanto identifica la
@@ -84,7 +84,7 @@ control: una nota de varias líneas se rechaza.
   l'historique des commandes.» (*Es un terminal: lo que se escribe en él puede quedar en el
   historial de comandos.*). La casilla no se ofrece en ese caso.
 
-## Limitaciones
+## Limitaciones { #limites }
 
 !!! warning "Limitación"
     Una vez escrito, el valor es visible para la aplicación que lo recibe y para cualquier

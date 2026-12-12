@@ -14,7 +14,7 @@ En una frase: las claves y los secretos en claro solo existen en un proceso, el 
 `hirzla-core`, en el equipo; la interfaz, la extensión y la línea de comandos se comunican con él
 sin ver sus claves, y el servidor `hirzlad` solo recibe bloques cifrados.
 
-## Bibliotecas (`crates/`)
+## Bibliotecas (`crates/`) { #bibliotheques-crates }
 
 | Crate | Función |
 | --- | --- |
@@ -26,7 +26,7 @@ sin ver sus claves, y el servidor `hirzlad` solo recibe bloques cifrados.
 | `hirzla-audit` | Registro de auditoría encadenado y firmado, puntos de control, exportación, herramienta `hirzla-audit-verify`. |
 | `hirzla-core` | El núcleo: lo ensambla todo, se ejecuta en un proceso aislado, es el único poseedor de las claves y sirve la API local. |
 
-## Aplicaciones (`apps/`) y otras carpetas
+## Aplicaciones (`apps/`) y otras carpetas { #applications-apps-et-autres-dossiers }
 
 | Carpeta | Produce | Función |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ sin ver sus claves, y el servidor `hirzlad` solo recibe bloques cifrados.
     Fuera de los archivos publicados: las aplicaciones Android (`apps/mobile`) e iOS (`apps/ios`)
     no forman parte de ninguna versión publicada.
 
-## Sentido de las dependencias
+## Sentido de las dependencias { #sens-des-dependances }
 
 Una flecha `A ← B` se lee «B depende de A».
 
@@ -66,7 +66,7 @@ Reglas:
 - los clientes (`apps/cli`, `apps/desktop`, `apps/native-host`) pasan por `hirzla-core` y su API
   local.
 
-## Procesos de un equipo
+## Procesos de un equipo { #processus-dun-poste }
 
 | Proceso | Ve datos en claro | Se comunica con |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ restrictiva sobre el proceso. El detalle y las limitaciones están en
     En iOS, el núcleo se ejecuta en un hilo de la aplicación y no en un proceso separado
     (ADR 0090). En Android, se ejecuta en un servicio `:core` separado (ADR 0080).
 
-## Fronteras de confianza
+## Fronteras de confianza { #frontieres-de-confiance }
 
 | Frontera | Protección |
 | --- | --- |
@@ -98,7 +98,7 @@ restrictiva sobre el proceso. El detalle y las limitaciones están en
 | Servidor ↔ sello | La clave raíz del servidor se reparte entre depositarios mediante Shamir; el servidor arranca sellado y espera un quórum de partes. |
 | Editor ↔ equipo | Manifiesto de clientes y paquetes de actualización firmados con la clave híbrida del editor; ninguna comprobación en línea (ADR 0042, 0043, 0063). |
 
-## Para saber más
+## Para saber más { #pour-aller-plus-loin }
 
 - [`docs/architecture.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md)
   (en francés), el documento de arquitectura de referencia;

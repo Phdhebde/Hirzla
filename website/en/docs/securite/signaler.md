@@ -10,7 +10,7 @@ anything, use GitHub's private reporting or write to **contact@hirzla.fr** with 
 the subject line. The project acknowledges receipt within 3 working days. The reference policy is
 [`SECURITY.md`](https://github.com/Phdhebde/Hirzla/blob/main/SECURITY.md).
 
-## How to report
+## How to report { #comment-signaler }
 
 1. **Do not open a public issue**, and do not publish the vulnerability before it is fixed.
 2. Preferably use
@@ -31,7 +31,7 @@ The project acknowledges receipt within **3 working days**.
     has not been published (only its fingerprint appears in `SECURITY.md`). If your report is
     sensitive, prefer GitHub private reporting, and do not attach any real secret.
 
-## What is in scope
+## What is in scope { #ce-qui-entre-dans-le-perimetre }
 
 Anything that makes it possible to:
 
@@ -45,7 +45,7 @@ Limitations already declared (see [Threat model and limitations](modele-de-menac
 example a workstation compromised while the vault is unlocked, are not vulnerabilities in
 themselves. A way to make them worse or to bypass them is.
 
-## Supported versions
+## Supported versions { #versions-prises-en-charge }
 
 Only the **latest published version** receives security fixes: 2.2.0 at present. Update before
 reporting a problem, and check that it is still present (see
@@ -54,7 +54,7 @@ reporting a problem, and check that it is still present (see
 The Android and iOS applications are not among the published files: they are not supported in
 this respect.
 
-## For a problem that is not a vulnerability
+## For a problem that is not a vulnerability { #pour-un-probleme-qui-nest-pas-une-faille }
 
 For a question, a defect with no security impact or a suggestion, write to contact@hirzla.fr.
 See also [The project](../aide/projet.md).

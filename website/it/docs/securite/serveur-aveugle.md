@@ -11,7 +11,7 @@ postazioni; non detiene alcuna chiave di scomparto, non può né leggere un segr
 un diritto, e un registro di trasparenza permette alle postazioni di individuare una chiave
 sostituita.
 
-## Che cosa vede `hirzlad`, e che cosa non vede
+## Che cosa vede `hirzlad`, e che cosa non vede { #ce-que-voit-hirzlad-et-ce-quil-ne-voit-pas }
 
 | Il server vede | Il server non vede |
 | --- | --- |
@@ -34,7 +34,7 @@ conserva e alle sue chiavi) e verifica che non dissigilli alcun segreto e non fa
 assegnazione. Un altro test verifica, con `strace`, che `hirzlad` non apra alcuna connessione in
 uscita.
 
-## Ruoli legati a chiavi
+## Ruoli legati a chiavi { #des-roles-portes-par-des-cles }
 
 Un diritto non è una riga in un database del server: è una chiave o una firma.
 
@@ -57,12 +57,12 @@ non è la sua decisione a proteggere. Veda
     Il criterio dell'organizzazione (tipi di account, regole) è firmato, ma applicato dal nucleo
     della postazione: un client modificato può ignorarlo.
 
-## Il registro di trasparenza delle chiavi
+## Il registro di trasparenza delle chiavi { #le-registre-de-transparence-des-cles }
 
 In un sistema cifrato end-to-end, il server distribuisce le chiavi pubbliche. Se ne sostituisse
 una, riceverebbe la condivisione successiva. Il registro rende rilevabile questa sostituzione.
 
-### Come funziona
+### Come funziona { #comment-il-fonctionne }
 
 - `hirzlad` tiene un registro **a sola aggiunta**: chiave di ogni membro, certificato di ogni
   dispositivo, ogni revoca di dispositivo, ogni rimozione di un membro da uno scomparto, profilo
@@ -73,7 +73,7 @@ una, riceverebbe la condivisione successiva. Il registro rende rilevabile questa
   conserva l'ultima testa. Verifica che un destinatario sia iscritto, con la chiave corretta,
   prima di incapsulare per lui una chiave di scomparto.
 
-### Che cosa rileva
+### Che cosa rileva { #ce-quil-detecte }
 
 | Situazione | Che cosa fa la postazione |
 | --- | --- |
@@ -87,7 +87,7 @@ una, riceverebbe la condivisione successiva. Il registro rende rilevabile questa
 Un registro sospetto non torna mai integro da solo. Veda
 [Quarantena, congelamento, registro sospetto](../equipe/alertes.md).
 
-### Che cosa non rileva
+### Che cosa non rileva { #ce-quil-ne-detecte-pas }
 
 - **Prima della prima testa ricevuta**, la verifica si basa sulla fiducia al primo contatto:
   confronti fuori banda l'impronta del server al collegamento, e quella di un membro prima della
@@ -110,7 +110,7 @@ Specifica completa:
 [`docs/transparence.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/transparence.md)
 (in francese).
 
-## Quorum, quarantena e congelamento
+## Quorum, quarantena e congelamento { #quorum-quarantaine-et-gel }
 
 | Meccanismo | In sintesi |
 | --- | --- |
@@ -121,7 +121,7 @@ Specifica completa:
 Dettagli: [Approvazioni e quorum](../equipe/accords.md) e
 [Quarantena, congelamento, registro sospetto](../equipe/alertes.md).
 
-## Revoca
+## Revoca { #revocation }
 
 - **Revocare un dispositivo**: la chiave di membro firma la revoca, la chiave di ogni scomparto
   interessato viene rinnovata, e l'elenco **Vos appareils** (*I Suoi dispositivi*) indica i

@@ -13,7 +13,7 @@ Shamir entre `N` **depositarios**: `T` partes de entre `N` bastan para reconstru
 está firmada, y el servidor verifica la firma con una clave fijada en la inicialización. El sello
 existe desde la versión 1.0.0.
 
-## Lo que el sello protege y lo que no
+## Lo que el sello protege y lo que no { #ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas }
 
 | La clave raíz del servidor abre | No abre |
 | --- | --- |
@@ -23,7 +23,7 @@ existe desde la versión 1.0.0.
 Sin quórum, una copia del directorio de datos solo muestra la cabecera `hirzlad.seal` y el
 registro de auditoría, ambos en claro, y registros sellados.
 
-## Elegir los depositarios y el umbral
+## Elegir los depositarios y el umbral { #choisir-les-depositaires-et-le-seuil }
 
 - El umbral `T` vale como mínimo 2; el número de partes `N` va de `T` a 255.
 - Elija un `N` mayor que `T` para tolerar la ausencia o la pérdida de depositarios: con 3 de 5,
@@ -42,7 +42,7 @@ partes de un servidor existente.
     quedan disponibles menos de `T` partes, el servidor ya no puede desellarse: hay que instalar
     uno nuevo, y cada miembro tendrá que unirse a él.
 
-## Custodiar las partes
+## Custodiar las partes { #garder-les-parts }
 
 - Un archivo `share-N.bin` es una parte **en claro**, sin contraseña. Guárdelo sin conexión,
   bajo la responsabilidad de su depositario (caja fuerte física, soporte cifrado).
@@ -50,7 +50,7 @@ partes de un servidor existente.
 - No almacene las partes junto con las copias de seguridad del directorio de datos.
 - Tras la inicialización, borre del servidor la carpeta `--shares-out`.
 
-## Desellar el servidor
+## Desellar el servidor { #desceller-le-serveur }
 
 `hirzlad serve` siempre arranca **sellado**. Mientras lo está:
 
@@ -115,7 +115,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 4. El depositario borra su parte del equipo de administración si no estaba en un soporte
    extraíble.
 
-### Rechazos posibles
+### Rechazos posibles { #refus-possibles }
 
 | Mensaje | Causa |
 | --- | --- |
@@ -127,7 +127,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 Una parte entregada durante un arranque solo cuenta para ese arranque. Tras una parada, el
 recuento vuelve a cero.
 
-## Conexiones de administración mientras está sellado
+## Conexiones de administración mientras está sellado { #connexions-dadministration-pendant-le-scellement }
 
 El registro de auditoría solo se abre al desellar. Las conexiones al puerto de administración
 recibidas antes (correctas y fallidas) se guardan en cola, como máximo 256 fallos y 256 éxitos, y
@@ -135,7 +135,7 @@ se inscriben al desellar. Por encima de ese número, el registro recibe el event
 `admin_events_dropped` con el número de eventos perdidos (versión 2.2.0). Anótelo: es señal de
 intentos repetidos sobre el puerto de administración.
 
-## Detener el servidor
+## Detener el servidor { #arreter-le-serveur }
 
 | Medio | Efecto |
 | --- | --- |
@@ -149,7 +149,7 @@ inscribe `log_resumed`. En ambos casos, el servidor vuelve a arrancar sellado.
     Especificado (ADR 0028) pero aún no programado: sello mediante módulo de hardware (HSM
     PKCS#11) o mediante TPM. Solo existe el sello con quórum; `init` siempre lo elige.
 
-## Véase también
+## Véase también { #voir-aussi }
 
 - [Instalar e inicializar `hirzlad`](installer.md)
 - [Referencia de `hirzlad admin`](reference.md)

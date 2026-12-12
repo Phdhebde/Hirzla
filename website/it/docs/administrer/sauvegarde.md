@@ -9,7 +9,7 @@ Questa pagina indica cosa salvare sul server `hirzlad`, come ottenere una copia 
 soprattutto cosa provoca un ripristino: le postazioni lo rilevano, e questo rilevamento ha
 conseguenze durature.
 
-## Cosa salvare
+## Cosa salvare { #quoi-sauvegarder }
 
 | Elemento | Dove | Nota |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ conseguenze durature.
 quorum di parti, un backup non può essere dissigillato; con le parti e il backup riuniti,
 chiunque può dissigillare il server. Non li conservi mai insieme.
 
-## Ottenere una copia coerente
+## Ottenere una copia coerente { #obtenir-une-copie-coherente }
 
 `hirzlad` riscrive `records.log` per intero al dissigillo e non appena ci sono 64 MiB da
 eliminare (file temporaneo, poi ridenominazione), e scrive `hirzlad.seal` allo stesso modo. Una
@@ -43,7 +43,7 @@ in un'unica volta sull'intera directory dei dati produce un'immagine equivalente
 brusco, da cui `hirzlad` sa ripartire (un record incompleto viene troncato all'avvio); questo
 metodo non è descritto dal progetto, lo collaudi prima di farvi affidamento.
 
-## Cosa comporta un ripristino
+## Cosa comporta un ripristino { #ce-quimplique-une-restauration }
 
 Le postazioni non si fidano del server sulla parola. Ciascuna replica il **registro di
 trasparenza delle chiavi** e conserva l'ultima testa firmata che ha verificato. Ripristinare un
@@ -68,7 +68,7 @@ sostituito da una versione più vecchia: solo le postazioni lo vedono.
     fissata) ma nessuno strumento la attua. Dopo un ripristino, le postazioni interessate
     restano con la condivisione sospesa.
 
-## Raccomandazioni
+## Raccomandazioni { #recommandations }
 
 - **Eviti di dover ripristinare.** Collochi la directory dei dati su uno storage ridondante
   (RAID, volume replicato) e sorvegli lo spazio su disco: è la protezione principale, perché

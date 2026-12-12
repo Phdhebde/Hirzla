@@ -10,7 +10,7 @@ each according to their role. It is sealed on the members' workstations; the `hi
 carries it without being able to read it. Shared lockers exist only in Server mode (see
 [Join a server](index.md)). Available since version 1.0.0.
 
-## Creating a shared locker
+## Creating a shared locker { #creer-un-casier-partage }
 
 1. Click **Nouveau casier partagé…** (*New shared locker…*), in the sidebar (**Casiers**
    (*Lockers*) section) or in **Serveur › Casiers partagés** (*Server › Shared lockers*).
@@ -29,7 +29,7 @@ server. To file a secret in it, choose it in the **Casier** (*Locker*) field of 
 ![Server view: table of shared lockers with role and state](/assets/captures/casiers-partages-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
 ![Server view: table of shared lockers with role and state](/assets/captures/casiers-partages-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
 
-## Your display name
+## Your display name { #votre-nom-affiche }
 
 Other members find you by your **display name**. Until you have one, you do not appear in their
 searches.
@@ -44,7 +44,7 @@ proves nothing on its own: the key fingerprint is what counts.
 ![Your identity card: member, key fingerprint and display name](/assets/captures/nom-affiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Your identity card: member, key fingerprint and display name](/assets/captures/nom-affiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Adding a member
+## Adding a member { #ajouter-un-membre }
 
 Owners and managers add members.
 
@@ -65,7 +65,7 @@ identifiant de membre** (*Add by member identifier*), enter their **Identifiant 
 ![Members panel of a locker as seen by an owner](/assets/captures/membres-proprietaire-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Members panel of a locker as seen by an owner](/assets/captures/membres-proprietaire-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Comparing a member's fingerprint
+### Comparing a member's fingerprint { #comparer-lempreinte-dun-membre }
 
 Before sharing, check that the key really belongs to the person. A key that has not been
 compared is marked “Clé à vérifier” (*Key to verify*).
@@ -82,7 +82,7 @@ preuve d'inscription au registre” (*No proof of registration in the log*) indi
 the transparency log does not yet prove; the core refuses to share a locker with a key that is
 not recorded in it.
 
-## Roles
+## Roles { #les-roles }
 
 | Role | Read | Write | Add members | Change or remove roles | Quorum |
 | --- | --- | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ not recorded in it.
     groups and per-secret permissions. The authorisation engine knows about them, but no client
     lets you create them.
 
-## Changing a role
+## Changing a role { #changer-un-role }
 
 In the members panel, choose the new role from the list on the member's line, then confirm
 **Donner le rôle … ?** (*Give the role …?*) with **Changer le rôle** (*Change the role*). The
@@ -121,7 +121,7 @@ grant is signed by this workstation and sent to the server immediately.
 Changing a role does not withdraw read access: to remove someone's read access, remove them,
 then add them again with another role.
 
-## Removing a member or leaving a locker
+## Removing a member or leaving a locker { #retirer-un-membre-ou-quitter-un-casier }
 
 - For another member (owner only): **Retirer** (*Remove*) on their line, then confirm. The
   application announces “Membre retiré. La clé du casier a tourné.” (*Member removed. The
@@ -136,7 +136,7 @@ After a removal, the locker key is rotated: the removed member can no longer rea
     sensitive passwords on their sites and machines. When someone leaves the organisation,
     remove them from each locker; `hirzlad` has no command for deleting an account.
 
-## Offline and synchronisation
+## Offline and synchronisation { #hors-ligne-et-synchronisation }
 
 - Offline, a shared locker remains readable and editable on your workstation; changes are sent
   at the next synchronisation.
@@ -144,7 +144,7 @@ After a removal, the locker key is rotated: the removed member can no longer rea
   value stays in the secret's history.
 - Your **personal locker** is never sent to the server; only shared lockers are.
 
-## Other limitations
+## Other limitations { #autres-limites }
 
 !!! warning "Limitation"
     - A shared locker cannot yet be exported as an [encrypted export](../utiliser/exporter-un-casier.md).
@@ -154,7 +154,7 @@ After a removal, the locker key is rotated: the removed member can no longer rea
 Since version 2.2.0, the browser extension also offers the logins from shared lockers you can
 read. See [Fill in and save in the browser](../utiliser/navigateur.md).
 
-## On the command line
+## On the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla casier creer Atelier

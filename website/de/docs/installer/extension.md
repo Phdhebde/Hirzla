@@ -21,7 +21,7 @@ Die Installation erfolgt in drei Schritten: Erweiterung laden, nativen Host regi
     auf addons.mozilla.org. In Firefox ist die Erweiterung ein temporäres Add-on, das nach jedem
     Neustart des Browsers neu geladen werden muss.
 
-## 1. Die Erweiterung laden
+## 1. Die Erweiterung laden { #1-charger-lextension }
 
 Entpacken Sie `hirzla-extension-2.2.0.zip` in einen Ordner, den Sie behalten (zum Beispiel
 `~/hirzla-extension`). Die Datei `manifest.json` liegt im Stammverzeichnis dieses Ordners.
@@ -49,12 +49,12 @@ Entpacken Sie `hirzla-extension-2.2.0.zip` in einen Ordner, den Sie behalten (zu
     Schritt 2 mit der neuen ID. Chrome meldet einen unbekannten Schlüssel
     `browser_specific_settings`: Er ist Firefox-spezifisch und ohne Wirkung.
 
-## 2. Den nativen Host registrieren
+## 2. Den nativen Host registrieren { #2-declarer-lhote-natif }
 
 Der Browser startet `hirzla-native-host` anhand einer kleinen JSON-Datei, des **Host-Manifests**,
 das `hirzla.native_host.json` heißen muss.
 
-### Das Manifest schreiben
+### Das Manifest schreiben { #ecrire-le-manifeste }
 
 Gehen Sie von der Vorlage für Ihren Browser aus. Die Vorlagen liegen im Ordner
 `native-host-manifests/` des Linux-Kommandozeilenarchivs und im Repository:
@@ -101,7 +101,7 @@ Beispiel für Firefox unter Windows:
 Der native Host muss im selben Ordner bleiben wie `hirzla-core`: Der Kern akzeptiert ihn nur
 neben sich. Kopieren Sie ihn nicht an einen anderen Ort.
 
-### Das Manifest ablegen
+### Das Manifest ablegen { #placer-le-manifeste }
 
 === "Linux"
 
@@ -176,7 +176,7 @@ neben sich. Kopieren Sie ihn nicht an einen anderen Ort.
 Starten Sie den Browser neu, nachdem Sie das Manifest abgelegt haben. Laden Sie in Firefox
 anschließend das temporäre Add-on neu (Schritt 1).
 
-## 3. Überprüfen
+## 3. Überprüfen { #3-verifier }
 
 1. Entsperren Sie den Tresor mit der Anwendung (oder `hirzla unlock`). Die Erweiterung entsperrt
    den Tresor nie selbst.
@@ -197,7 +197,7 @@ anschließend das temporäre Add-on neu (Schritt 1).
 Die Verwendung ist unter [Im Browser ausfüllen und speichern](../utiliser/navigateur.md)
 beschrieben, die Passkeys unter [Passkeys](../utiliser/cles-d-acces.md).
 
-## Die Erweiterung aktualisieren
+## Die Erweiterung aktualisieren { #mettre-a-jour-lextension }
 
 Laden Sie bei jeder neuen Version von Hirzla die neue ZIP-Datei herunter, ersetzen Sie den Inhalt
 des Erweiterungsordners und laden Sie die Erweiterung dann neu (Schaltfläche zum Neuladen in
@@ -205,7 +205,7 @@ des Erweiterungsordners und laden Sie die Erweiterung dann neu (Schaltfläche zu
 damit sich die Chromium-ID nicht ändert. Das Host-Manifest bleibt gültig, solange sich der Pfad
 von `hirzla-native-host` nicht ändert.
 
-## Die Erweiterung entfernen
+## Die Erweiterung entfernen { #retirer-lextension }
 
 Entfernen Sie sie über die Erweiterungsseite des Browsers und löschen Sie dann die Datei
 `hirzla.native_host.json` (oder unter Windows den Registrierungsschlüssel). Die Deinstallation von

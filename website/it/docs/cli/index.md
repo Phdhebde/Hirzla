@@ -14,7 +14,7 @@ La CLI non fa tutto ciò che fa l'applicazione: niente importazione CSV, niente 
 avvia le connessioni SSH o RDP (mostra il comando `ssh`). Non mostra nemmeno i file allegati.
 Vedere [Segreti, TOTP, connessioni](secrets.md#ce-que-la-cli-ne-fait-pas).
 
-## Dove si trova `hirzla`
+## Dove si trova `hirzla` { #ou-se-trouve-hirzla }
 
 `hirzla` viene installato con l'applicazione. Ha bisogno del suo nucleo, `hirzla-core`, collocato
 nella stessa cartella.
@@ -68,7 +68,7 @@ hirzla --version
 `hirzla` senza argomenti, `hirzla -h`, `hirzla --help` o `hirzla help` mostrano l'elenco
 completo dei comandi (sullo standard error). Non esiste un aiuto per singolo sottocomando.
 
-## Come la CLI trova il nucleo
+## Come la CLI trova il nucleo { #comment-la-cli-trouve-le-noyau }
 
 Le chiavi della cassaforte risiedono solo nel nucleo, `hirzla-core`. La CLI gli invia richieste
 attraverso un canale locale e riceve soltanto il segreto richiesto.
@@ -92,7 +92,7 @@ La CLI, l'applicazione, l'host nativo e il nucleo di una stessa postazione devon
 versione. Dopo un aggiornamento, un vecchio nucleo ancora in esecuzione rifiuta i nuovi client
 («accès refusé», *accesso negato*): lo arresti con `hirzla stop`, oppure chiuda la sessione.
 
-## Opzioni globali
+## Opzioni globali { #options-globales }
 
 Le opzioni globali si collocano **prima** del comando; le opzioni di un comando si collocano dopo
 di esso.
@@ -110,7 +110,7 @@ hirzla --coffre travail ls
 | `-V`, `--version` | nessuna | Mostra `hirzla X.Y.Z` senza avviare il nucleo. |
 | `-h`, `--help` | nessuna | Mostra l'aiuto ed esce con il codice 2. |
 
-## Scegliere la cassaforte
+## Scegliere la cassaforte { #choisir-le-coffre }
 
 Dalla versione 2.1.0, una postazione può ospitare più casseforti, ciascuna con il proprio nucleo
 (vedere [Casseforti, sblocco, recupero](coffre.md#plusieurs-coffres)). Il comando si rivolge:
@@ -138,7 +138,7 @@ Il punto di connessione del nucleo è, su Linux, `$XDG_RUNTIME_DIR/hirzla/core.s
 named pipe `\\.\pipe\hirzla-core-<SID>` seguita dall'identificativo della cassaforte. `--socket`
 serve solo per un nucleo avviato a mano al di fuori di questo elenco.
 
-## Password e segreti digitati
+## Password e segreti digitati { #mots-de-passe-et-secrets-saisis }
 
 Nessun segreto è accettato come argomento: comparirebbe nell'elenco dei processi.
 
@@ -152,7 +152,7 @@ Nessun segreto è accettato come argomento: comparirebbe nell'elenco dei process
 `passwd` e `recovery unlock` richiedono una nuova password principale di almeno 12 caratteri
 quando viene digitata al terminale. Vedere [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
 
-## Appunti
+## Appunti { #presse-papiers }
 
 `get`, `totp`, `gen` e `history --version N --champ C` restituiscono un valore:
 
@@ -174,7 +174,7 @@ per impostazione predefinita). Vedere [`settings`](coffre.md#settings).
     supportata: la CLI risponde «presse-papiers indisponible. Utilisez --stdout…» (*appunti non
     disponibili. Usi --stdout…*).
 
-## Codici di uscita
+## Codici di uscita { #codes-de-sortie }
 
 | Codice | Significato |
 | --- | --- |
@@ -185,7 +185,7 @@ per impostazione predefinita). Vedere [`settings`](coffre.md#settings).
 Non esistono altri codici. I messaggi informativi («Copié…», entropia, istruzioni) vanno sullo
 standard error; solo i valori richiesti vanno sullo standard output.
 
-## Esempi di script
+## Esempi di script { #exemples-de-script }
 
 Leggere una password in una variabile (la cassaforte deve essere sbloccata):
 

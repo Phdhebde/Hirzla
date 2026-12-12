@@ -14,7 +14,7 @@ to allow it in System Settings.
     Macs with Intel processors are not supported: no published file targets them. There is
     also no disk image (`.dmg`): only the `.pkg` package installs Hirzla correctly.
 
-## With the `.pkg` package
+## With the `.pkg` package { #avec-le-paquet-pkg }
 
 1. Download `Hirzla_2.2.0_aarch64.pkg` and `SHA256SUMS`, then verify the checksum
    ([Download](index.md#verifier-le-fichier-telecharge)).
@@ -41,7 +41,7 @@ sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
     (ADR 0063). Hirzla verifies its own executables: the core checks the manifest signed with
     the publisher key, and each client checks the core.
 
-## With Homebrew
+## With Homebrew { #avec-homebrew }
 
 The same `.pkg` package is offered through a cask, updated with every published version since
 1.1.1:
@@ -59,7 +59,7 @@ The cask verifies the package's SHA-256 checksum, taken from `SHA256SUMS` at rel
 verifies neither the Sigstore provenance nor the signed manifest: for a sensitive workstation,
 first carry out the checks in [Verify a download](../securite/verifier.md) on the package.
 
-## What the package installs
+## What the package installs { #ce-que-le-paquet-installe }
 
 | Item | Location |
 | --- | --- |
@@ -72,7 +72,7 @@ The manifest is installed outside the application, in a folder reserved for the
 administrator (ADR 0065). This is why a copy of `Hirzla.app` dragged somewhere else does not
 start: reinstall using the package.
 
-## First launch
+## First launch { #premier-lancement }
 
 The application starts the core, then displays the **Bienvenue dans Hirzla** (*Welcome to
 Hirzla*) screen. Click **Créer mon coffre** (*Create my vault*) and choose your master
@@ -83,7 +83,7 @@ password.
 
 What comes next is described in [Getting started](../utiliser/index.md).
 
-## Touch ID and Secure Enclave
+## Touch ID and Secure Enclave { #touch-id-et-secure-enclave }
 
 Once the vault has been created, you can unlock it with Touch ID or a FIDO2 security key
 (**Réglages › Sécurité › Déverrouillage** (*Settings › Security › Unlocking*)). Touch ID
@@ -94,7 +94,7 @@ warning. The vault bound to the Mac's Secure Enclave exists from the command lin
 !!! warning "Limitation"
     Autofill into another application is not available on macOS.
 
-## Command line
+## Command line { #ligne-de-commande }
 
 `hirzla` is in `/Applications/Hirzla.app/Contents/MacOS/`, outside the `PATH`. The Homebrew
 cask creates a `hirzla` link in the Homebrew folder. Without Homebrew, create the link
@@ -108,11 +108,11 @@ sudo ln -s /Applications/Hirzla.app/Contents/MacOS/hirzla /usr/local/bin/hirzla
 A link works: the command looks for the core next to its real executable. See
 [Command line](../cli/index.md).
 
-## Browser extension
+## Browser extension { #extension-de-navigateur }
 
 The package does not declare the extension's native host: this step is manual. See
 [Browser extension](extension.md).
 
-## Uninstall
+## Uninstall { #desinstaller }
 
 See [Uninstall Hirzla](desinstaller.md). Your vault is not deleted when you uninstall.

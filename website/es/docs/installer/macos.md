@@ -15,7 +15,7 @@ intento, y hay que autorizarlo en Ajustes del Sistema.
     ellos. Tampoco existe imagen de disco (`.dmg`): solo el paquete `.pkg` instala Hirzla
     correctamente.
 
-## Con el paquete `.pkg`
+## Con el paquete `.pkg` { #avec-le-paquet-pkg }
 
 1. Descargue `Hirzla_2.2.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
    ([Descargar](index.md#verifier-le-fichier-telecharge)).
@@ -42,7 +42,7 @@ sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
     (ADR 0063). Hirzla verifica sus propios ejecutables: el núcleo comprueba el manifiesto
     firmado con la clave del editor, y cada cliente comprueba el núcleo.
 
-## Con Homebrew
+## Con Homebrew { #avec-homebrew }
 
 El mismo paquete `.pkg` se ofrece mediante un cask, actualizado en cada versión publicada desde
 la 1.1.1:
@@ -61,7 +61,7 @@ publicación. No verifica ni la procedencia Sigstore ni el manifiesto firmado: p
 sensible, realice primero en el paquete las comprobaciones de
 [Verificar una descarga](../securite/verifier.md).
 
-## Qué instala el paquete
+## Qué instala el paquete { #ce-que-le-paquet-installe }
 
 | Elemento | Ubicación |
 | --- | --- |
@@ -74,7 +74,7 @@ El manifiesto se instala fuera de la aplicación, en una carpeta reservada al ad
 (ADR 0065). Por eso una copia de `Hirzla.app` arrastrada a otro lugar no arranca: vuelva a
 instalar con el paquete.
 
-## Primer inicio
+## Primer inicio { #premier-lancement }
 
 La aplicación inicia el núcleo y después muestra la pantalla **Bienvenue dans Hirzla**
 (*Bienvenido a Hirzla*). Haga clic en **Créer mon coffre** (*Crear mi bóveda*) y elija su
@@ -85,7 +85,7 @@ contraseña maestra.
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 
-## Touch ID y Secure Enclave
+## Touch ID y Secure Enclave { #touch-id-et-secure-enclave }
 
 Una vez creada la bóveda, puede desbloquearla con Touch ID o con una llave de seguridad FIDO2
 (**Réglages › Sécurité › Déverrouillage**, *Ajustes › Seguridad › Desbloqueo*). Touch ID se basa
@@ -96,7 +96,7 @@ bóveda vinculada al Secure Enclave del Mac solo existe en línea de comandos
 !!! warning "Limitación"
     El autocompletado en otra aplicación no está disponible en macOS.
 
-## Línea de comandos
+## Línea de comandos { #ligne-de-commande }
 
 `hirzla` se encuentra en `/Applications/Hirzla.app/Contents/MacOS/`, fuera del `PATH`. El cask
 de Homebrew crea un enlace `hirzla` en la carpeta de Homebrew. Sin Homebrew, cree el enlace
@@ -110,11 +110,11 @@ sudo ln -s /Applications/Hirzla.app/Contents/MacOS/hirzla /usr/local/bin/hirzla
 Un enlace funciona: el comando busca el núcleo junto a su ejecutable real. Consulte
 [Línea de comandos](../cli/index.md).
 
-## Extensión de navegador
+## Extensión de navegador { #extension-de-navigateur }
 
 El paquete no declara el host nativo de la extensión: este paso es manual. Consulte
 [Extensión de navegador](extension.md).
 
-## Desinstalar
+## Desinstalar { #desinstaller }
 
 Consulte [Desinstalar Hirzla](desinstaller.md). La desinstalación no elimina su bóveda.

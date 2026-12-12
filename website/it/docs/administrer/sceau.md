@@ -13,7 +13,7 @@ Shamir tra `N` **depositari**: `T` parti su `N` bastano a ricostituirla. Ogni pa
 e il server verifica la firma rispetto a una chiave fissata all'inizializzazione. Il sigillo è
 presente dalla versione 1.0.0.
 
-## Cosa il sigillo protegge, e cosa non protegge
+## Cosa il sigillo protegge, e cosa non protegge { #ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas }
 
 | La chiave radice del server apre | Non apre |
 | --- | --- |
@@ -23,7 +23,7 @@ presente dalla versione 1.0.0.
 Senza quorum, una copia della directory dei dati mostra solo l'intestazione `hirzlad.seal` e il
 registro di audit, entrambi in chiaro, e dei record sigillati.
 
-## Scegliere i depositari e la soglia
+## Scegliere i depositari e la soglia { #choisir-les-depositaires-et-le-seuil }
 
 - La soglia `T` vale almeno 2; il numero di parti `N` va da `T` a 255.
 - Scelga `N` maggiore di `T` per tollerare l'assenza o la perdita di depositari: con 3 su 5,
@@ -42,7 +42,7 @@ rigenerare le parti di un server esistente.
     revocata. Se restano disponibili meno di `T` parti, il server non può più essere
     dissigillato: occorre installarne uno nuovo, e ogni membro dovrà unirsi a esso.
 
-## Custodire le parti
+## Custodire le parti { #garder-les-parts }
 
 - Un file `share-N.bin` è una parte **in chiaro**, senza password. Lo conservi offline, sotto
   la responsabilità del suo depositario (cassaforte fisica, supporto cifrato).
@@ -50,7 +50,7 @@ rigenerare le parti di un server esistente.
 - Non conservi le parti insieme ai backup della directory dei dati.
 - Dopo l'inizializzazione, cancelli la cartella `--shares-out` dal server.
 
-## Dissigillare il server
+## Dissigillare il server { #desceller-le-serveur }
 
 `hirzlad serve` si avvia sempre **sigillato**. Finché lo è:
 
@@ -115,7 +115,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 4. Il depositario cancella la propria parte dalla postazione di amministrazione se non si
    trovava su un supporto rimovibile.
 
-### Rifiuti possibili
+### Rifiuti possibili { #refus-possibles }
 
 | Messaggio | Causa |
 | --- | --- |
@@ -127,7 +127,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 Una parte consegnata durante un avvio vale solo per quell'avvio. Dopo un arresto, il conteggio
 riparte da zero.
 
-## Connessioni di amministrazione durante lo stato sigillato
+## Connessioni di amministrazione durante lo stato sigillato { #connexions-dadministration-pendant-le-scellement }
 
 Il registro di audit viene aperto solo al dissigillo. Le connessioni alla porta di
 amministrazione viste prima (riuscite e fallite) vengono tenute in coda, al massimo 256
@@ -135,7 +135,7 @@ fallimenti e 256 successi, poi iscritte al dissigillo. Oltre questo limite, il r
 l'evento `admin_events_dropped` con il numero di eventi persi (versione 2.2.0). Lo annoti: è il
 segno di tentativi ripetuti sulla porta di amministrazione.
 
-## Arrestare il server
+## Arrestare il server { #arreter-le-serveur }
 
 | Mezzo | Effetto |
 | --- | --- |
@@ -149,7 +149,7 @@ Nessun evento di arresto viene iscritto nel registro di audit; l'avvio successiv
     Specificato (ADR 0028) ma non ancora implementato: sigillo tramite modulo hardware
     (HSM PKCS#11) o tramite TPM. Esiste solo il sigillo a quorum; `init` lo sceglie sempre.
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [Installare e inizializzare `hirzlad`](installer.md)
 - [Riferimento di `hirzlad admin`](reference.md)

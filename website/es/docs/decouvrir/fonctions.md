@@ -9,7 +9,7 @@ Esta página indica, para cada función de Hirzla, si está disponible y desde q
 llega en la próxima versión o si todavía no existe. Se ha elaborado a partir del código y de los
 archivos publicados de la versión **2.2.0** (3 de diciembre de 2026).
 
-## Cómo leer los estados
+## Cómo leer los estados { #comment-lire-les-statuts }
 
 | Estado | Significado |
 | --- | --- |
@@ -22,7 +22,7 @@ Las versiones publicadas son 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 y 2.2.0. L
 se publicó: las funciones descritas en sus notas de versión llegaron con la **2.1.0**, y la
 tabla lo indica con «v2.1 (notas 2.0)».
 
-## Bóveda y secretos
+## Bóveda y secretos { #coffre-et-secrets }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Eliminar una bóveda del dispositivo | Disponible (v2.2) | Aplicación y `hirzla coffres supprimer` |
 | Copiar un secreto de una bóveda a otra | Aún no disponible | No hay especificación de la copia en sí |
 
-## Desbloqueo y protección del equipo
+## Desbloqueo y protección del equipo { #deverrouillage-et-protection-du-poste }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Autocompletado de un código TOTP | Aún no disponible | Especificado (ADR 0072 § 3) |
 | Núcleo aislado y reforzado (rastreo y volcados de memoria prohibidos) | Disponible (v1.0) | Memoria bloqueada solo en Linux, si el límite `memlock` lo permite |
 
-## Navegador
+## Navegador { #navigateur }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Activación fiable de las llaves de acceso cuando el navegador cierra la ventana | Próxima versión | |
 | Extensión en las tiendas, paquete de Firefox firmado, host nativo instalado por el instalador | Aún no disponible | Ninguno de estos elementos existe hoy |
 
-## Modo Servidor, del lado del usuario
+## Modo Servidor, del lado del usuario { #mode-serveur-cote-utilisateur }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Abandonar el servidor al eliminar la bóveda | Aún no disponible | ADR 0091, parte B |
 | Exportación cifrada de un casillero compartido | Aún no disponible | El núcleo la rechaza |
 
-## Servidor `hirzlad`
+## Servidor `hirzlad` { #serveur-hirzlad }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Replicación en tres nodos | Aún no disponible | Especificada (ADR 0029); un solo nodo |
 | Sello mediante HSM o TPM | Aún no disponible | Solo la interfaz (ADR 0028) |
 
-## Instalación y actualizaciones
+## Instalación y actualizaciones { #installation-et-mises-a-jour }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Actualización desde un origen configurado | Aún no disponible | ADR 0094, todavía no integrado en el código |
 | Licencia AGPL-3.0-or-later únicamente, sin opción comercial | En vigor en el repositorio desde el 12 de diciembre de 2026; los archivos 1.0.0 a 2.2.0 todavía indican la doble licencia | ADR 0095; consulte [Licencia](../aide/licence.md) |
 
-## Aplicaciones móviles
+## Aplicaciones móviles { #applications-mobiles }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
     Fuera de los archivos publicados: las aplicaciones Android e iOS se compilan desde el código
     fuente, en un equipo de desarrollo. Consulte [Hirzla en un teléfono](../installer/telephones.md).
 
-## Limitaciones conocidas
+## Limitaciones conocidas { #limites-connues }
 
 !!! warning "Limitación"
     Estas limitaciones se aplican a la 2.2.0. Recogen las notas de versión y lo que muestra el

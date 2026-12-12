@@ -17,7 +17,7 @@ Rechte. Ordner gibt es seit Version 1.1.0.
 | Verschachtelung | Nein | Bis zu 32 Ebenen |
 | Versiegelter Name | Ja | Ja, wie der Rest des Schließfachs |
 
-## Die Schließfächer Ihres Tresors
+## Die Schließfächer Ihres Tresors { #les-casiers-de-votre-coffre }
 
 Der Bereich „Casiers“ (*Schließfächer*) in der linken Leiste listet die Schließfächer des Tresors
 auf:
@@ -33,7 +33,7 @@ Ein Klick auf ein Schließfach zeigt die Geheimnisse, die **in seiner obersten E
 Geheimnisse in Ordnern erscheinen, wenn Sie den Ordner öffnen. **Tous les secrets** (*Alle
 Geheimnisse*) zeigt alles, unabhängig von der Ablage.
 
-### Geteilte Schließfächer
+### Geteilte Schließfächer { #casiers-partages }
 
 Im Server-Modus erstellt **Nouveau casier partagé…** (*Neues geteiltes Schließfach …*; unter der
 Liste der Schließfächer) ein Schließfach, das Sie für andere Mitglieder öffnen können. Die
@@ -46,7 +46,7 @@ an. Siehe [Geteilte Schließfächer und Rollen](../equipe/casiers-partages.md).
     Geheimnis lässt sich nicht von einem Schließfach in ein anderes verschieben: Es muss im
     gewünschten Schließfach neu erstellt werden.
 
-## Ordner erstellen und verwalten
+## Ordner erstellen und verwalten { #creer-et-gerer-des-dossiers }
 
 ![Ordner „Finances“ angezeigt, mit den Schaltflächen Nouveau dossier, Renommer, Déplacer… und Supprimer…](/assets/captures/dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ordner „Finances“ angezeigt, mit den Schaltflächen Nouveau dossier, Renommer, Déplacer… und Supprimer…](/assets/captures/dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -54,7 +54,7 @@ an. Siehe [Geteilte Schließfächer und Rollen](../equipe/casiers-partages.md).
 Wählen Sie in der linken Leiste ein Schließfach oder einen Ordner. Über der Liste erscheinen der
 Pfad (zum Beispiel „Personnel / Finances“) und vier Schaltflächen.
 
-### Ordner erstellen
+### Ordner erstellen { #creer-un-dossier }
 
 1. Wählen Sie das Schließfach (für einen Ordner in der obersten Ebene) oder den übergeordneten
    Ordner.
@@ -66,12 +66,12 @@ Der Ordner erscheint in der linken Leiste unter seinem übergeordneten Element; 
 **Déplier** (*Aufklappen*) und **Replier** (*Zuklappen*) öffnen oder schließen die Baumstruktur.
 Zwei benachbarte Ordner dürfen denselben Namen tragen.
 
-### Ordner umbenennen
+### Ordner umbenennen { #renommer-un-dossier }
 
 Wählen Sie den Ordner, klicken Sie auf **Renommer** (*Umbenennen*), geben Sie den neuen Namen ein
 und klicken Sie dann auf **Renommer**.
 
-### Ordner verschieben
+### Ordner verschieben { #deplacer-un-dossier }
 
 1. Wählen Sie den Ordner und dann **Déplacer…** (*Verschieben …*).
 2. Wählen Sie unter „Destination“ (*Ziel*) einen anderen Ordner desselben Schließfachs oder
@@ -84,7 +84,7 @@ selbst noch unter einen seiner Nachkommen noch in ein anderes Schließfach versc
 ![Dialog „Déplacer « Finances »“ mit dem Ziel Racine du casier](/assets/captures/deplacer-un-dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Dialog „Déplacer « Finances »“ mit dem Ziel Racine du casier](/assets/captures/deplacer-un-dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Ordner löschen
+### Ordner löschen { #supprimer-un-dossier }
 
 Wählen Sie den Ordner und dann **Supprimer…** (*Löschen …*). Die Bestätigung „Supprimer le
 dossier ?“ (*Ordner löschen?*) nennt die Unterordner, die mitgelöscht werden, und ob Geheimnisse
@@ -96,7 +96,7 @@ Die Geheimnisse werden nicht gelöscht: Sie liegen im **Corbeille** (*Papierkorb
 wiederherstellen können. Ein wiederhergestelltes Geheimnis, dessen Ordner nicht mehr existiert,
 erscheint im nächstgelegenen übergeordneten Ordner oder in der obersten Ebene.
 
-## Geheimnis einordnen
+## Geheimnis einordnen { #ranger-un-secret }
 
 - **Beim Erstellen**: Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet
   in diesem Ordner.
@@ -105,7 +105,7 @@ erscheint im nächstgelegenen übergeordneten Ordner oder in der obersten Ebene.
   (*Das Geheimnis bleibt in seinem Schließfach: Nur seine Ablage ändert sich.*) Dieses Menü
   erscheint nur, wenn das Schließfach mindestens einen Ordner hat.
 
-## Ordner im Server-Modus
+## Ordner im Server-Modus { #dossiers-en-mode-serveur }
 
 Die Ordner eines geteilten Schließfachs werden mit ihm synchronisiert. Einen Ordner zu erstellen,
 umzubenennen, zu verschieben oder zu löschen erfordert Schreibrechte im Schließfach (Rolle
@@ -115,7 +115,7 @@ oberste Ebene: Nichts geht verloren, und Sie können ihn wieder an seinen Platz 
 
 Ein Schließfach hat höchstens 2 048 Ordner, gelöschte eingeschlossen.
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla dossier liste                          # Baum des persönlichen Schließfachs

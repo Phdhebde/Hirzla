@@ -11,7 +11,7 @@ Anwendung erscheint, und den englischen Namen, der im Code verwendet wird. Es ü
 Referenzglossar des Projekts,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (auf Französisch).
 
-## Tresor und Geheimnisse
+## Tresor und Geheimnisse { #coffre-et-secrets }
 
 | Begriff | Französisch | Im Code | Definition |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ Referenzglossar des Projekts,
 | Fingerabdruck des Hosts | empreinte de l'hôte | `HostKey` | SHA-256-Fingerabdruck des Schlüssels eines SSH-Hosts oder des Zertifikats eines RDP-Servers. |
 | Geheimnisverknüpfung | lien de secret | `SecretLink` | Verweis eines Geheimnisses auf ein anderes; er gewährt keine Rechte und kann unterbrochen werden. |
 
-## Arbeitsplatz, Kern und Entsperren
+## Arbeitsplatz, Kern und Entsperren { #poste-noyau-et-deverrouillage }
 
 | Begriff | Französisch | Im Code | Definition |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Referenzglossar des Projekts,
 | Client-Manifest | manifeste des clients | `ClientManifest` | Signierte Liste der Fingerabdrücke der installierten ausführbaren Dateien; der Kern weist einen Client ab, der darin nicht aufgeführt ist. |
 | Update-Paket | paquet de mise à jour | `UpdatePackage` | Signierte Datei mit einer neuen Version, die ohne Netzwerk angewendet wird. |
 
-## Server-Modus, Teilen und Rollen
+## Server-Modus, Teilen und Rollen { #mode-serveur-partage-et-roles }
 
 | Begriff | Französisch | Im Code | Definition |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ Referenzglossar des Projekts,
 | Genehmigungsgerät | appareil d'approbation | `ApproverDevice` | Gerät eines Mitglieds, das vor einer Entsiegelung seine Zustimmung gibt. Spezifiziert, noch nicht implementiert. |
 | Genehmigungsliste | liste d'approbation | `ApproverSet` | Geordnete und signierte Genehmigungsgeräte eines Mitglieds. Spezifiziert, noch nicht implementiert. |
 
-## Technische Begriffe
+## Technische Begriffe { #termes-techniques }
 
 | Begriff | Französisch | Im Code | Definition |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ Referenzglossar des Projekts,
 | Blockkennung | identifiant de bloc | `BlockId` | Undurchsichtige Kennung eines versiegelten Inhalts, gebunden an die zugehörigen Daten der Verschlüsselung. |
 | Suite | suite | `SuiteId` | Kennung eines Satzes von Algorithmen (die Suite V1 ist hybrid). |
 
-## Weitere auf dieser Website verwendete Begriffe
+## Weitere auf dieser Website verwendete Begriffe { #autres-termes-employes-sur-ce-site }
 
 | Begriff | Französisch | Definition |
 | --- | --- | --- |

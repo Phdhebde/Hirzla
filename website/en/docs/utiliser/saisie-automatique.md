@@ -13,7 +13,7 @@ Enter.
 Feature available since version 1.0.0 (ADR 0072), on **Windows** and on **Linux in an X11
 session**.
 
-## Supported systems
+## Supported systems { #systemes-pris-en-charge }
 
 | System | Autofill |
 | --- | --- |
@@ -28,7 +28,7 @@ button does not appear on the secret's details.
 !!! warning "Not yet available"
     Specified (ADR 0072) but not yet coded: autofill on macOS.
 
-## Typing into an application
+## Typing into an application { #saisir-dans-une-application }
 
 1. In the other application, place the cursor in the desired field.
 2. Go back to Hirzla, open the secret's details and click **Saisir dans une application…**.
@@ -52,7 +52,7 @@ button does not appear on the secret's details.
 Just before the first keystroke, Hirzla checks once more that the window that has the keyboard is
 the same as the one announced. If it has changed, nothing is typed.
 
-## What can be typed
+## What can be typed { #ce-qui-peut-etre-saisi }
 
 | Type of secret | Choices offered under “Que saisir ?” |
 | --- | --- |
@@ -70,7 +70,7 @@ refused.
     Specified (ADR 0072) but not yet coded: typing the one-time TOTP code. Copy the code from the
     details with **Copier le code TOTP** (*Copy TOTP code*).
 
-## The warning and terminals
+## The warning and terminals { #lavertissement-et-les-terminaux }
 
 - In the warning, the **Ne plus m'avertir pour cette application** (*Do not warn me again for this
   application*) box skips this step next time: Hirzla types as soon as the application is
@@ -84,7 +84,7 @@ refused.
   l'historique des commandes.” (*This is a terminal: what is typed into it may remain in the
   command history.*). The box is not offered there.
 
-## Limitations
+## Limitations { #limites }
 
 !!! warning "Limitation"
     Once typed, the value is visible to the application that receives it and to any program that

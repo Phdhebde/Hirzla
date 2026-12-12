@@ -10,7 +10,7 @@ core under an export password. A colleague imports it into their own vault, with
 Available since version 1.1.0 (ADR 0077), in the application and on the command line. Hirzla has
 no plaintext export.
 
-## Exporting
+## Exporting { #exporter }
 
 1. Open **Réglages › Données › Export chiffré d'un casier** (*Settings › Data › Encrypted locker
    export*).
@@ -31,7 +31,7 @@ It is shown only once: Hirzla does not keep it.
     Anyone who holds the file and its password can read the whole locker. Send the file one way
     (USB stick, messaging) and the password another (in person, by phone).
 
-### What the export contains
+### What the export contains { #ce-que-contient-lexport }
 
 | Exported | Not exported |
 | --- | --- |
@@ -41,7 +41,7 @@ It is shown only once: Hirzla does not keep it.
 | Links between secrets in the same locker (a connection's SSH key, jump host) | Links to a secret in another locker, removed and counted |
 | The locker's name, description, colour and icon | Any key, any identifier, the operation log |
 
-## Importing an export you have received
+## Importing an export you have received { #importer-un-export-recu }
 
 1. Open **Réglages › Données › Importer** (*Settings › Data › Import*) and click **Importer un
    export de casier…** (*Import a locker export…*).
@@ -56,7 +56,7 @@ writes nothing. Importing always creates a **new locker**, with new keys, and re
 folders. Nothing is merged with your existing lockers: importing the same file twice gives two
 lockers.
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla casier exporter Famille famille.hirzla-export                  # drawn passphrase
@@ -67,7 +67,7 @@ hirzla casier importer famille.hirzla-export --nom "Famille (copie)"
 With the drawn passphrase, the CLI shows it only once on standard error. See
 [Secrets on the command line](../cli/secrets.md).
 
-## Limitations
+## Limitations { #limites }
 
 !!! warning "Limitation"
     - A file that has been handed over cannot be revoked: later removing a colleague's access

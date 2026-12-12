@@ -9,7 +9,7 @@ This page explains what to back up on the `hirzlad` server, how to obtain a cons
 and above all what a restore causes: workstations detect it, and this detection has lasting
 consequences.
 
-## What to back up
+## What to back up { #quoi-sauvegarder }
 
 | Item | Where | Note |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ it. `records.log.tmp`, if it exists, is a rewrite in progress: `hirzlad` deletes
 quorum of shares, a backup cannot be unsealed; with the shares and the backup together, anyone
 can unseal the server. Never store them together.
 
-## Obtaining a consistent copy
+## Obtaining a consistent copy { #obtenir-une-copie-coherente }
 
 `hirzlad` rewrites `records.log` in full at unsealing and as soon as 64 MiB are waiting to be
 purged (temporary file, then renaming), and writes `hirzlad.seal` the same way. A hot copy can
@@ -43,7 +43,7 @@ in one go of the whole data directory gives an image equivalent to an abrupt shu
 which `hirzlad` can recover (an incomplete record is truncated at startup); this method is not
 described by the project, so test it before relying on it.
 
-## What a restore implies
+## What a restore implies { #ce-quimplique-une-restauration }
 
 Workstations do not take the server at its word. Each one replicates the **key transparency
 log** and keeps the last signed head it has verified. Restoring a backup means presenting a
@@ -66,7 +66,7 @@ replaced with an older version: only the workstations see it.
     decision by the administrator (change of server, or a new pinned server key) but no tool
     implements it. After a restore, the affected workstations remain with sharing suspended.
 
-## Recommendations
+## Recommendations { #recommandations }
 
 - **Avoid having to restore.** Put the data directory on redundant storage (RAID, replicated
   volume) and monitor disk space: this is the main protection, because `hirzlad` does not

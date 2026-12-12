@@ -10,7 +10,7 @@ leen o modifican, cada uno según su rol. Está sellado en los equipos de los mi
 servidor `hirzlad` lo transporta sin poder leerlo. Los casilleros compartidos solo existen en
 modo Servidor (consulte [Unirse a un servidor](index.md)). Disponible desde la versión 1.0.0.
 
-## Crear un casillero compartido
+## Crear un casillero compartido { #creer-un-casier-partage }
 
 1. Haga clic en **Nouveau casier partagé…** (*Nuevo casillero compartido…*), en la barra
    lateral (sección **Casiers**, *Casilleros*) o en **Serveur › Casiers partagés** (*Servidor ›
@@ -30,7 +30,7 @@ botones **Membres** (*Miembros*) y, si procede, **Quarantaine** (*Cuarentena*).
 ![Vista Serveur: tabla de casilleros compartidos con rol y estado](/assets/captures/casiers-partages-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
 ![Vista Serveur: tabla de casilleros compartidos con rol y estado](/assets/captures/casiers-partages-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
 
-## Su nombre visible
+## Su nombre visible { #votre-nom-affiche }
 
 Los demás miembros le encuentran por su **nombre visible**. Mientras no tenga uno, no aparecerá
 en sus búsquedas.
@@ -46,7 +46,7 @@ leerlo. Un nombre no prueba nada por sí solo: lo que da fe es la huella de la c
 ![Tarjeta Votre identité: miembro, huella de la clave y nombre visible](/assets/captures/nom-affiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Votre identité: miembro, huella de la clave y nombre visible](/assets/captures/nom-affiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Añadir un miembro
+## Añadir un miembro { #ajouter-un-membre }
 
 Los propietarios y los gestores añaden miembros.
 
@@ -68,7 +68,7 @@ recomendada*).
 ![Panel Membres de un casillero visto por un propietario](/assets/captures/membres-proprietaire-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Panel Membres de un casillero visto por un propietario](/assets/captures/membres-proprietaire-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Comparar la huella de un miembro
+### Comparar la huella de un miembro { #comparer-lempreinte-dun-membre }
 
 Antes de compartir, verifique que la clave es realmente la de la persona. Una clave no
 comparada se marca como «Clé à vérifier» (*clave por verificar*).
@@ -85,7 +85,7 @@ mención «Sans preuve d'inscription au registre» (*sin prueba de inscripción 
 señala una clave cuya inscripción el registro de transparencia aún no prueba; el núcleo se niega
 a compartir un casillero con una clave que no esté inscrita en él.
 
-## Los roles
+## Los roles { #les-roles }
 
 | Rol | Leer | Escribir | Añadir miembros | Cambiar o retirar roles | Quórum |
 | --- | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ a compartir un casillero con una clave que no esté inscrita en él.
     línea de comandos: los grupos de miembros y los derechos por secreto. El motor de
     autorización los conoce, pero ningún cliente permite crearlos.
 
-## Cambiar un rol
+## Cambiar un rol { #changer-un-role }
 
 En el panel de miembros, elija el nuevo rol en la lista de la línea y confirme **Donner le rôle
 … ?** (*¿Asignar el rol …?*) con **Changer le rôle** (*Cambiar el rol*). La concesión se firma
@@ -124,7 +124,7 @@ en este equipo y se envía al servidor de inmediato.
 Un cambio de rol no retira la lectura: para quitarle la lectura a alguien, retírelo y vuelva a
 añadirlo con otro rol.
 
-## Retirar a un miembro o abandonar un casillero
+## Retirar a un miembro o abandonar un casillero { #retirer-un-membre-ou-quitter-un-casier }
 
 - Para otro miembro (solo propietarios): **Retirer** (*Retirar*) en su línea y, después,
   confirme. La aplicación indica «Membre retiré. La clé du casier a tourné.» (*miembro
@@ -142,7 +142,7 @@ versiones.
     organización, retírelo de cada casillero; `hirzlad` no tiene un comando para eliminar
     cuentas.
 
-## Sin conexión y sincronización
+## Sin conexión y sincronización { #hors-ligne-et-synchronisation }
 
 - Sin conexión, un casillero compartido sigue siendo legible y modificable en su equipo; las
   modificaciones se envían en la siguiente sincronización.
@@ -151,7 +151,7 @@ versiones.
 - Su **casillero personal** nunca se envía al servidor; solo se envían los casilleros
   compartidos.
 
-## Otras limitaciones
+## Otras limitaciones { #autres-limites }
 
 !!! warning "Limitación"
     - Un casillero compartido todavía no se puede exportar como
@@ -163,7 +163,7 @@ Desde la versión 2.2.0, la extensión de navegador también ofrece los nombres 
 casilleros compartidos que usted lee. Consulte
 [Rellenar y guardar en el navegador](../utiliser/navigateur.md).
 
-## Por línea de comandos
+## Por línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla casier creer Atelier

@@ -26,7 +26,7 @@ einem Server `hirzlad`, den Ihre Organisation betreibt und der nichts lesen kann
 ![Hauptfenster von Hirzla: links die Liste der Geheimnisse, rechts die Karte eines versiegelten Passworts](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
 ![Hauptfenster von Hirzla: links die Liste der Geheimnisse, rechts die Karte eines versiegelten Passworts](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
 
-## Hirzla in Kürze
+## Hirzla in Kürze { #hirzla-en-bref }
 
 Die aktuelle Version ist **2.2.0**, veröffentlicht am 3. Dezember 2026. Hirzla ist in Rust
 geschrieben, Code und Spezifikationen sind öffentlich, und es sendet nichts ins Netzwerk, solange
@@ -35,44 +35,44 @@ Sie es nicht mit einem Server verbunden haben.
 <div class="hz-cartes" markdown>
 
 <div class="hz-carte" markdown>
-### Verschlüsselt auf Ihrem Rechner
+### Verschlüsselt auf Ihrem Rechner { #chiffre-sur-votre-poste }
 Der Kern `hirzla-core` ver- und entschlüsselt auf Ihrem Computer. Er ist der einzige Prozess,
 der die Schlüssel hält.
 </div>
 
 <div class="hz-carte" markdown>
-### Hybrid postquantensicher
+### Hybrid postquantensicher { #post-quantique-hybride }
 Jede Schlüsselvereinbarung kombiniert ECDH P-384 und ML-KEM-1024, jede Signatur ECDSA P-384 und
 ML-DSA-87. Beide müssen standhalten.
 </div>
 
 <div class="hz-carte" markdown>
-### Self-Modus oder Server-Modus
+### Self-Modus oder Server-Modus { #mode-self-ou-mode-serveur }
 Ein lokaler Tresor, ohne Server und ohne Konto. Oder geteilte Schließfächer, Rollen und ein
 Audit-Protokoll für ein Team.
 </div>
 
 <div class="hz-carte" markdown>
-### Ein blinder Server
+### Ein blinder Server { #un-serveur-aveugle }
 Den Server `hirzlad` betreiben Sie selbst. Er speichert und verteilt verschlüsselte Blöcke, ohne
 jemals einen Schlüssel zu besitzen, der sie öffnen könnte.
 </div>
 
 <div class="hz-carte" markdown>
-### Offline zuerst
+### Offline zuerst { #hors-ligne-dabord }
 Keine Telemetrie, keine Online-Suche nach Updates, kein CDN. Hirzla lässt sich in einem
 isolierten Netzwerk installieren und nutzen.
 </div>
 
 <div class="hz-carte" markdown>
-### Frei und überprüfbar
+### Frei und überprüfbar { #libre-et-verifiable }
 Lizenz AGPL-3.0, Prüfsummen `SHA256SUMS`, Build-Provenienz über Sigstore und ein vom Herausgeber
 signiertes Manifest der ausführbaren Dateien.
 </div>
 
 </div>
 
-## Wo Sie anfangen
+## Wo Sie anfangen { #par-ou-commencer }
 
 | Sie sind | Beginnen Sie mit | Danach |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ signiertes Manifest der ausführbaren Dateien.
 Was jede Version genau enthält und was noch nicht verfügbar ist, steht unter
 [Stand der Funktionen](decouvrir/fonctions.md).
 
-## Transparenz
+## Transparenz { #transparence }
 
 Hirzla ist nach den Empfehlungen der ANSSI (die französische Cybersicherheitsbehörde)
 entwickelt. Es ist bis heute weder zertifiziert noch qualifiziert, und es hat noch kein Audit

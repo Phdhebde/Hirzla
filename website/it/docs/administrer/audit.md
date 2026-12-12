@@ -8,7 +8,7 @@ description: Verificare il registro di audit concatenato e firmato di hirzlad, s
 Questa pagina spiega cosa contiene il registro di audit di `hirzlad`, come verificarlo con
 `hirzla-audit-verify` e come trasmetterne il contenuto a un SIEM.
 
-## Il registro
+## Il registro { #le-journal }
 
 | Proprietà | Valore |
 | --- | --- |
@@ -22,7 +22,7 @@ Questa pagina spiega cosa contiene il registro di audit di `hirzlad`, come verif
 Il registro è leggibile anche con il server sigillato. Lo protegga come un dato personale:
 dice chi si è connesso, da dove e quando.
 
-## Eventi principali
+## Eventi principali { #evenements-principaux }
 
 | Codice | Evento | Quando |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Da sorvegliare in priorità: `admin_login_failed`, `admin_events_dropped`, le ra
     `policy_changed` (44), `audit_viewed` (52), `audit_exported` (53), `device_log_ingested` (54).
     Nessun evento segnala l'arresto del server.
 
-## Ottenere la chiave di verifica del server
+## Ottenere la chiave di verifica del server { #obtenir-la-cle-de-verification-du-serveur }
 
 `hirzla-audit-verify` verifica le firme con la chiave pubblica di verifica del server
 (2.691 byte), passata a `--key`. Nessun comando la esporta: si trova in chiaro nell'intestazione
@@ -86,7 +86,7 @@ open(sys.argv[2], "wb").write(entete[i + 4:i + 4 + 2691])
    Devono essere identici. `hirzla-audit-verify` mostra questa impronta anche a ogni verifica.
 3. Conservi `cle-serveur.bin` fuori dal server, insieme allo strumento di verifica.
 
-## Verificare il registro
+## Verificare il registro { #verifier-le-journal }
 
 ```sh
 hirzla-audit-verify --key cle-serveur.bin server.log
@@ -106,7 +106,7 @@ Points de contrôle : 2 (dernier : 6)
 Codici di uscita: 0 registro valido, 1 registro non valido, 2 errore di utilizzo o di lettura.
 Un rifiuto indica la sequenza in causa (`chaîne rompue à la séquence 12…`).
 
-### Verificare una copia presa con il server in funzione
+### Verificare una copia presa con il server in funzione { #verifier-une-copie-prise-serveur-en-marche }
 
 Lo strumento richiede che il file termini con un punto di controllo firmato. Una copia del
 registro di un server attivo termina in genere con voci non ancora firmate, e viene rifiutata
@@ -153,7 +153,7 @@ registro.
     (`tail -c +3`, o lo script qui sopra) prima di passarlo all'opzione. La prossima versione
     di `hirzla-audit-verify` accetta il file così com'è.
 
-## Esportare verso un SIEM
+## Esportare verso un SIEM { #exporter-vers-un-siem }
 
 `hirzla-audit-verify --export` scrive il registro **sullo standard output**, solo dopo una
 verifica riuscita (il riepilogo passa allora sullo standard error):
@@ -206,7 +206,7 @@ riguarda.
     In caso di registro non valido, `hirzla-audit-verify` esce con il codice 1, non scrive
     nulla e lo script si arresta: tratti questo arresto come un avviso.
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [Riferimento di `hirzla-audit-verify`](reference.md)
 - [Limiti noti](limites.md): rotazione del registro non implementata

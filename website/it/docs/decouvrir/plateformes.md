@@ -10,7 +10,7 @@ Silicon** e **Linux x86-64** (glibc 2.34 o più recente). L'estensione funziona 
 **Firefox 128** e con i browser **Chromium 121** e più recenti. Il server `hirzlad` gira su
 Linux x86-64.
 
-## Postazioni
+## Postazioni { #postes }
 
 | Sistema | Versione minima | Architettura | File pubblicato |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Linux x86-64.
     un archivio della sola riga di comando per Windows o macOS. Su RHEL e openSUSE, la
     disponibilità di WebKitGTK 4.1 e di `ayatana-appindicator` non è stata verificata.
 
-## Browser
+## Browser { #navigateurs }
 
 | Browser | Versione minima | Nota |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ I browser installati tramite Snap o Flatpak sono isolati: Chromium non riesce ad
 l'host nativo, e Firefox in Snap ci riesce solo in alcune versioni. Preferisca un browser
 installato con il pacchetto del sistema. Vedere [Estensione del browser](../installer/extension.md).
 
-## Funzioni che dipendono dal sistema
+## Funzioni che dipendono dal sistema { #fonctions-qui-dependent-du-systeme }
 
 | Funzione | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ installato con il pacchetto del sistema. Vedere [Estensione del browser](../inst
 Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md) e
 [Modello di minaccia e limiti](../securite/modele-de-menace.md).
 
-## Server
+## Server { #serveur }
 
 | Elemento | Supporto |
 | --- | --- |
@@ -62,14 +62,14 @@ Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md) e
 
 Vedere [Panoramica e prerequisiti](../administrer/index.md).
 
-## Telefoni
+## Telefoni { #telephones }
 
 !!! note "In sviluppo"
     Esclusi dai file pubblicati: le app Android (Android 14 o superiore, arm64) e iOS
     (iOS 18 o superiore) esistono nel codice, ma non sono né negli store né nelle versioni
     pubblicate. Vedere [Hirzla su un telefono](../installer/telephones.md).
 
-## Rete
+## Rete { #reseau }
 
 Nessun sistema ha bisogno di Internet. In modalità Self, Hirzla non apre alcuna connessione. In
 modalità Server, si connette solo al server che Lei ha collegato (porta 7443 per impostazione

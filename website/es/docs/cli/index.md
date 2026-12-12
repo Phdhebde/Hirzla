@@ -14,7 +14,7 @@ La CLI no hace todo lo que hace la aplicación: no importa CSV, no gestiona llav
 (passkeys) y no abre las conexiones SSH o RDP (muestra el comando `ssh`). Tampoco muestra los
 archivos adjuntos. Consulte [Secretos, TOTP, conexiones](secrets.md#ce-que-la-cli-ne-fait-pas).
 
-## Dónde se encuentra `hirzla`
+## Dónde se encuentra `hirzla` { #ou-se-trouve-hirzla }
 
 `hirzla` se instala con la aplicación. Necesita su núcleo, `hirzla-core`, ubicado en la misma
 carpeta.
@@ -67,7 +67,7 @@ hirzla --version
 `hirzla` sin argumentos, `hirzla -h`, `hirzla --help` o `hirzla help` muestran la lista
 completa de comandos (en la salida de error). No hay ayuda por subcomando.
 
-## Cómo encuentra la CLI el núcleo
+## Cómo encuentra la CLI el núcleo { #comment-la-cli-trouve-le-noyau }
 
 Las claves de la bóveda solo viven en el núcleo, `hirzla-core`. La CLI le envía solicitudes por
 un canal local y solo recibe el secreto solicitado.
@@ -90,7 +90,7 @@ La CLI, la aplicación, el host nativo y el núcleo de un mismo equipo deben ten
 versión. Tras una actualización, un núcleo antiguo que siga en ejecución rechaza los nuevos
 clientes («accès refusé», *acceso denegado*): deténgalo con `hirzla stop` o cierre su sesión.
 
-## Opciones globales
+## Opciones globales { #options-globales }
 
 Las opciones globales se colocan **antes** del comando; las opciones de un comando se colocan
 después de él.
@@ -108,7 +108,7 @@ hirzla --coffre travail ls
 | `-V`, `--version` | ninguna | Muestra `hirzla X.Y.Z` sin iniciar el núcleo. |
 | `-h`, `--help` | ninguna | Muestra la ayuda y sale con el código 2. |
 
-## Elegir la bóveda
+## Elegir la bóveda { #choisir-le-coffre }
 
 Desde la versión 2.1.0, un equipo puede alojar varias bóvedas, cada una con su núcleo (consulte
 [Bóvedas, desbloqueo, recuperación](coffre.md#plusieurs-coffres)). El comando se dirige a:
@@ -136,7 +136,7 @@ El punto de conexión del núcleo es, en Linux, `$XDG_RUNTIME_DIR/hirzla/core.so
 tubería con nombre `\\.\pipe\hirzla-core-<SID>` seguida del identificador de la bóveda. Solo
 necesita `--socket` para un núcleo iniciado a mano fuera de esta lista.
 
-## Contraseñas y secretos introducidos
+## Contraseñas y secretos introducidos { #mots-de-passe-et-secrets-saisis }
 
 No se acepta ningún secreto como argumento: aparecería en la lista de procesos.
 
@@ -150,7 +150,7 @@ No se acepta ningún secreto como argumento: aparecería en la lista de procesos
 `passwd` y `recovery unlock` exigen una nueva contraseña maestra de al menos 12 caracteres
 cuando se introduce en el terminal. Consulte [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
 
-## Portapapeles
+## Portapapeles { #presse-papiers }
 
 `get`, `totp`, `gen` y `history --version N --champ C` entregan un valor:
 
@@ -172,7 +172,7 @@ defecto). Consulte [`settings`](coffre.md#settings).
     compatible: la CLI responde «presse-papiers indisponible. Utilisez --stdout…»
     (*portapapeles no disponible; use --stdout*).
 
-## Códigos de salida
+## Códigos de salida { #codes-de-sortie }
 
 | Código | Significado |
 | --- | --- |
@@ -183,7 +183,7 @@ defecto). Consulte [`settings`](coffre.md#settings).
 No hay ningún otro código. Los mensajes informativos («Copié…», entropía, instrucciones) van a
 la salida de error; solo los valores solicitados van a la salida estándar.
 
-## Ejemplos de script
+## Ejemplos de script { #exemples-de-script }
 
 Leer una contraseña en una variable (la bóveda debe estar desbloqueada):
 

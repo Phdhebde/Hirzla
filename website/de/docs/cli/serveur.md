@@ -15,7 +15,7 @@ Er transportiert verschlüsselte Operationen und sieht kein Geheimnis. Zu den Gr
 Diese Befehle richten sich an den ausgewählten Tresor (`--coffre`, siehe [Einstieg](index.md)),
 der entsperrt sein muss.
 
-## Schreibweisen
+## Schreibweisen { #notations }
 
 | Schreibweise | Bedeutung |
 | --- | --- |
@@ -27,9 +27,9 @@ der entsperrt sein muss.
 | `OP` | Anfang der Kennung einer Operation in Quarantäne (mindestens 8 Hexadezimalziffern). |
 | `APPAREIL` | Kennung eines Geräts (32 Hexadezimalziffern), angezeigt von `appareil liste`. |
 
-## Tresor an einen Server anbinden
+## Tresor an einen Server anbinden { #rattacher-le-coffre-a-un-serveur }
 
-### `serveur identite`
+### `serveur identite` { #serveur-identite }
 
 Zeigt Ihre Mitgliedskennung, Ihren Anzeigenamen, den Fingerabdruck Ihres Mitgliedsschlüssels
 (Gruppen zu 5 Zeichen), den Arbeitsplatz und seinen Kontrollcode an.
@@ -49,7 +49,7 @@ hirzla serveur identite --sortie ma-cle.pub
 Übermitteln Sie dem Administrator den angezeigten Fingerabdruck zusätzlich über einen anderen
 Kanal (zum Beispiel mündlich): Er vergleicht ihn, bevor er Ihr Konto anlegt.
 
-### `serveur rejoindre`
+### `serveur rejoindre` { #serveur-rejoindre }
 
 Bindet den Tresor an den Server an. Übliche Form, mit dem vom Administrator übergebenen
 Einladungslink (Adresse, Zertifizierungsstelle des Standorts und Fingerabdruck des Servers in
@@ -74,7 +74,7 @@ hirzla serveur rejoindre @invitation.txt
 Wie Sie direkt einen neuen angebundenen Tresor anlegen oder dieses Gerät Ihrem Konto hinzufügen,
 steht unter [`coffres rejoindre` und `coffres enroler`](coffre.md#coffres-rejoindre).
 
-### `serveur confirmer`
+### `serveur confirmer` { #serveur-confirmer }
 
 Bestätigt den Fingerabdruck des Servers, der außerhalb des Kanals beim Administrator geprüft
 wurde. Nur nach `serveur rejoindre ADRESSE` ohne `--empreinte` nötig.
@@ -92,7 +92,7 @@ hirzla serveur confirmer ABCDEFGHIJKLMNOPQRST
 Weicht der angezeigte Fingerabdruck von dem ab, den Ihnen der Administrator übermittelt hat,
 bestätigen Sie nicht und benachrichtigen Sie ihn.
 
-### `serveur invitation`
+### `serveur invitation` { #serveur-invitation }
 
 Seit 2.1.0. Zeigt den Einladungslink des angebundenen Servers an. In einem Terminal zeigt es auch
 seinen QR-Code an, den Sie mit dem hinzuzufügenden Gerät scannen.
@@ -105,9 +105,9 @@ hirzla serveur invitation
 hirzla serveur invitation
 ```
 
-## Synchronisieren
+## Synchronisieren { #synchroniser }
 
-### `serveur etat` und `serveur sync`
+### `serveur etat` und `serveur sync` { #serveur-etat-et-serveur-sync }
 
 ```text
 hirzla serveur etat
@@ -127,9 +127,9 @@ Nur die geteilten Schließfächer gehen an den Server; das persönliche Schließ
 synchronisiert. Zu den gemeldeten Zuständen siehe
 [Quarantäne, Einfrieren, verdächtiges Protokoll](../equipe/alertes.md).
 
-## Andere Mitglieder identifizieren
+## Andere Mitglieder identifizieren { #identifier-les-autres-membres }
 
-### `serveur nom`
+### `serveur nom` { #serveur-nom }
 
 Gibt Ihrem Mitgliedsschlüssel den Anzeigenamen, den andere Mitglieder sehen (höchstens 64 Byte),
 signiert mit Ihrem Schlüssel und im Protokoll eingetragen. Ein Mitglied erscheint in der Suche
@@ -145,7 +145,7 @@ hirzla serveur nom NOM
 hirzla serveur nom "Camille Martin"
 ```
 
-### `serveur chercher`
+### `serveur chercher` { #serveur-chercher }
 
 Sucht Mitglieder anhand ihres Anzeigenamens. Jede Zeile zeigt die Kennung des Mitglieds, seinen
 Fingerabdruck, ob dieser verglichen wurde, und seinen Namen.
@@ -160,7 +160,7 @@ hirzla serveur chercher camille
 
 Ein Name beweist nichts: Vergleichen Sie den Fingerabdruck mit der Person, bevor Sie teilen.
 
-### `serveur verifier`
+### `serveur verifier` { #serveur-verifier }
 
 Vermerkt, dass Sie den Fingerabdruck eines Mitglieds außerhalb des Kanals verglichen haben.
 
@@ -172,9 +172,9 @@ hirzla serveur verifier MEMBRE EMPREINTE
 hirzla serveur verifier 0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e ABCDE-FGHIJ-KLMNO-PQRST
 ```
 
-## Geteilte Schließfächer
+## Geteilte Schließfächer { #casiers-partages }
 
-### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer`
+### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer` { #casier-creer-casier-membres-casier-ajouter-casier-retirer }
 
 ```text
 hirzla casier creer NOM
@@ -204,7 +204,7 @@ geteiltes Schließfach lässt sich nicht exportieren: Nur das persönliche Schli
 (importierte) Schließfächer lassen sich exportieren
 ([`casier exporter`](secrets.md#casier-exporter)).
 
-### `quarantaine`
+### `quarantaine` { #quarantaine }
 
 Listet die Operationen eines Schließfachs in Quarantäne auf (während des Entzugs ihres Urhebers
 geschrieben oder abweichender Zweig) oder nimmt sie an bzw. lehnt sie ab. Nur für Eigentümer.
@@ -219,13 +219,13 @@ hirzla quarantaine CASIER rejeter OP…
 hirzla quarantaine Exploitation rejeter 9a1b2c3d
 ```
 
-## Zustimmungen zwischen Eigentümern
+## Zustimmungen zwischen Eigentümern { #accords-entre-proprietaires }
 
 Manche Aktionen an einem geteilten Schließfach verlangen die Zustimmung anderer Eigentümer
 (Quorum): einen Eigentümer mit höherem Dienstalter entfernen, seine Rolle ändern, das Quorum
 ändern. Siehe [Zustimmungen und Quorum](../equipe/accords.md).
 
-### `accord preparer`
+### `accord preparer` { #accord-preparer }
 
 Bereitet die Anfrage vor und schreibt sie auf die Standardausgabe (`hirzla-demande:…`).
 
@@ -239,7 +239,7 @@ hirzla accord preparer CASIER quorum N
 hirzla accord preparer Exploitation quorum 3 > demande.txt
 ```
 
-### `accord envoyer`, `accord recues`, `accord repondre`
+### `accord envoyer`, `accord recues`, `accord repondre` { #accord-envoyer-accord-recues-accord-repondre }
 
 Tauscht Anfragen über den Server aus, der sie versiegelt transportiert und sie weder lesen noch
 signieren kann.
@@ -267,7 +267,7 @@ Prüfen Sie vor dem Annehmen mündlich, dass die Anfrage wirklich von ihrem Urhe
 `accord envoyer` empfiehlt die CLI 2.2.0 „hirzla sync“: Der korrekte Befehl ist
 `hirzla serveur sync` (in der nächsten Version behoben).
 
-### `accord voir`, `accord signer`, `accord ajouter`
+### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
 Austausch per Kopie, ohne Umweg über den Server.
 
@@ -288,7 +288,7 @@ hirzla accord voir @demande.txt
 hirzla accord signer @demande.txt > accord.txt
 ```
 
-### `accord liste`, `accord appliquer`, `accord annuler`
+### `accord liste`, `accord appliquer`, `accord annuler` { #accord-liste-accord-appliquer-accord-annuler }
 
 ```text
 hirzla accord liste [CASIER]
@@ -306,11 +306,11 @@ hirzla accord annuler ID
 hirzla accord appliquer 7c41
 ```
 
-## Ihre Geräte
+## Ihre Geräte { #vos-appareils }
 
 Siehe [Ihre Geräte](../equipe/appareils.md).
 
-### `appareil liste`
+### `appareil liste` { #appareil-liste }
 
 Seit 2.1.0. Listet Ihre Geräte auf: Kennung, Zustand (widerrufen oder nicht), beim Beitritt zum
 Konto angezeigter Code, Datum der Registrierung und Anzahl der Schließfächer. Nützlich, um ein
@@ -324,7 +324,7 @@ hirzla appareil liste
 hirzla appareil liste
 ```
 
-### `appareil ajouter`
+### `appareil ajouter` { #appareil-ajouter }
 
 Seit 2.1.0. Bestätigt ein neues Gerät in Ihrem Konto, von einem an den Server angebundenen
 Bestätigungsgerät aus. Verlangt ein Terminal.
@@ -343,7 +343,7 @@ nicht Ihr persönliches Schließfach.
 hirzla appareil ajouter ABCD2EFGH3IJKL4MNOP5
 ```
 
-### `appareil revoquer`
+### `appareil revoquer` { #appareil-revoquer }
 
 Widerruft ein anderes auf Ihren Namen registriertes Gerät (verloren, gestohlen oder unbekannt),
 von einem Bestätigungsgerät aus. Die Schlüssel der betroffenen Schließfächer werden erneuert. Der
@@ -361,7 +361,7 @@ hirzla appareil revoquer APPAREIL [--oui]
 hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ```
 
-## Organisation
+## Organisation { #organisation }
 
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).

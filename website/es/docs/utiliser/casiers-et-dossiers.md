@@ -17,7 +17,7 @@ desde la versión 1.1.0.
 | Anidamiento | No | Hasta 32 niveles |
 | Nombre sellado | Sí | Sí, como el resto del casillero |
 
-## Los casilleros de su bóveda
+## Los casilleros de su bóveda { #les-casiers-de-votre-coffre }
 
 La sección «Casiers» (*Casilleros*) del panel izquierdo enumera los casilleros de la bóveda:
 
@@ -30,7 +30,7 @@ Al hacer clic en un casillero se muestran los secretos guardados **en su raíz**
 carpetas se muestran al abrir la carpeta. **Tous les secrets** (*Todos los secretos*) lo muestra
 todo, sea cual sea su ubicación.
 
-### Casilleros compartidos
+### Casilleros compartidos { #casiers-partages }
 
 En modo Servidor, **Nouveau casier partagé…** (*Nuevo casillero compartido…*), debajo de la lista
 de casilleros, crea un casillero que puede abrir a otros miembros. La cabecera de un casillero
@@ -42,7 +42,7 @@ y ofrece **Membres et rôles** (*Miembros y roles*). Consulte
     La aplicación no crea casilleros no compartidos ni cambia el nombre de un casillero. Un secreto
     no pasa de un casillero a otro: hay que volver a crearlo en el casillero deseado.
 
-## Crear y gestionar carpetas
+## Crear y gestionar carpetas { #creer-et-gerer-des-dossiers }
 
 ![Carpeta «Finances» abierta, con los botones Nouveau dossier, Renommer, Déplacer… y Supprimer…](/assets/captures/dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Carpeta «Finances» abierta, con los botones Nouveau dossier, Renommer, Déplacer… y Supprimer…](/assets/captures/dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -50,7 +50,7 @@ y ofrece **Membres et rôles** (*Miembros y roles*). Consulte
 Elija un casillero o una carpeta en el panel izquierdo. Encima de la lista aparecen la ruta (por
 ejemplo, «Personnel / Finances») y cuatro botones.
 
-### Crear una carpeta
+### Crear una carpeta { #creer-un-dossier }
 
 1. Elija el casillero (para una carpeta en la raíz) o la carpeta principal.
 2. Haga clic en **Nouveau dossier** (*Nueva carpeta*).
@@ -61,12 +61,12 @@ La carpeta aparece debajo de su carpeta principal, en el panel izquierdo; los bo
 (*Desplegar*) y **Replier** (*Contraer*) abren o cierran el árbol. Dos carpetas del mismo nivel
 pueden tener el mismo nombre.
 
-### Cambiar el nombre de una carpeta
+### Cambiar el nombre de una carpeta { #renommer-un-dossier }
 
 Elija la carpeta, haga clic en **Renommer** (*Cambiar nombre*), escriba el nuevo nombre y, luego,
 **Renommer**.
 
-### Mover una carpeta
+### Mover una carpeta { #deplacer-un-dossier }
 
 1. Elija la carpeta y, luego, **Déplacer…** (*Mover…*).
 2. En «Destination» (*Destino*), elija otra carpeta del mismo casillero o **Racine du casier**
@@ -79,7 +79,7 @@ dentro de una de sus descendientes, ni en otro casillero.
 ![Cuadro de diálogo «Déplacer « Finances »» con el destino Racine du casier](/assets/captures/deplacer-un-dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Cuadro de diálogo «Déplacer « Finances »» con el destino Racine du casier](/assets/captures/deplacer-un-dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Eliminar una carpeta
+### Eliminar una carpeta { #supprimer-un-dossier }
 
 Elija la carpeta y, luego, **Supprimer…** (*Eliminar…*). La confirmación «Supprimer le dossier ?»
 (*¿Eliminar la carpeta?*) indica las subcarpetas que se eliminarán con ella y si habrá secretos que
@@ -90,7 +90,7 @@ Los secretos no se borran: están en la **Corbeille** (*Papelera*), desde donde 
 Un secreto restaurado cuya carpeta ya no existe aparece en la carpeta principal más cercana o en
 la raíz.
 
-## Guardar un secreto en una carpeta
+## Guardar un secreto en una carpeta { #ranger-un-secret }
 
 - **Al crearlo**: un secreto creado mientras se muestra una carpeta se guarda en ella.
 - **Después**: en la ficha, menú **⋯** › **Déplacer…**, elija el destino y, luego, **Déplacer**.
@@ -98,7 +98,7 @@ la raíz.
   casillero: solo cambia su ubicación.*). Este menú solo aparece si el casillero tiene al menos
   una carpeta.
 
-## Carpetas en modo Servidor
+## Carpetas en modo Servidor { #dossiers-en-mode-serveur }
 
 Las carpetas de un casillero compartido se sincronizan con él. Crear, renombrar, mover o eliminar
 una carpeta requiere el permiso de escritura en el casillero (rol Editor o superior). Si dos
@@ -108,7 +108,7 @@ colocarla.
 
 Un casillero admite como máximo 2048 carpetas, incluidas las eliminadas.
 
-## En la línea de comandos
+## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla dossier liste                          # árbol del casillero personal

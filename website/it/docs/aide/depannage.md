@@ -10,9 +10,9 @@ visualizzato. L'applicazione è per ora in francese: i messaggi sono riportati n
 seguiti dalla traduzione in italiano. Cercate il messaggio con ++ctrl+f++ nel browser. I messaggi
 della riga di comando sono gli stessi, con l'iniziale minuscola e il prefisso `hirzla :`.
 
-## Installazione
+## Installazione { #installation }
 
-### Windows: «Windows ha protetto il PC»
+### Windows: «Windows ha protetto il PC» { #windows-windows-a-protege-votre-ordinateur }
 
 I programmi di installazione non sono firmati Authenticode: Windows SmartScreen mostra un avviso al
 primo avvio del file MSI.
@@ -23,7 +23,7 @@ primo avvio del file MSI.
 L'autenticità degli eseguibili installati viene poi controllata dal nucleo stesso, tramite il
 manifesto dei client firmato con la chiave dell'editore.
 
-### macOS: il pacchetto è bloccato da Gatekeeper
+### macOS: il pacchetto è bloccato da Gatekeeper { #macos-le-paquet-est-bloque-par-gatekeeper }
 
 Il pacchetto `.pkg` non è firmato da Apple. Se macOS si rifiuta di aprirlo:
 
@@ -41,7 +41,7 @@ destro › **Apri** potrebbe non bastare più. Vedere [Installare su macOS](../i
     manifesto dei client in `/Library/Application Support/Hirzla/`, senza il quale il nucleo si
     rifiuta di avviarsi. Sono supportati solo i Mac con chip Apple.
 
-### Linux: dipendenze mancanti
+### Linux: dipendenze mancanti { #linux-dependances-manquantes }
 
 Il pacchetto deb richiede `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` e
 `libgtk-3-0`; serve glibc 2.34 o successiva. Installate il file con
@@ -49,7 +49,7 @@ Il pacchetto deb richiede `libudev1`, `libayatana-appindicator3-1`, `libwebkit2g
 le dipendenze. Su una distribuzione troppo vecchia, usate l'archivio della riga di comando.
 Vedere [Installare su Linux](../installer/linux.md).
 
-## Avvio e nucleo
+## Avvio e nucleo { #demarrage-et-noyau }
 
 | Messaggio | Causa | Cosa fare |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Vedere [Installare su Linux](../installer/linux.md).
 | «La connexion au noyau a été perdue. Redémarrez l'application pour la rétablir.» (*La connessione al nucleo è stata persa. Riavviate l'applicazione per ripristinarla.*) | Il nucleo si è arrestato | Riavviate l'applicazione. |
 | «Le fichier de ce coffre est introuvable à l'emplacement inscrit.» (*Il file di questa cassaforte non si trova nella posizione registrata.*) | Il file della cassaforte è stato spostato o eliminato | Rimettete il file al suo posto, oppure ripristinate un backup. |
 
-## Aprire la cassaforte
+## Aprire la cassaforte { #ouvrir-le-coffre }
 
 | Messaggio | Cosa fare |
 | --- | --- |
@@ -74,7 +74,7 @@ Password dimenticata: solo il [kit di recupero](../utiliser/recouvrement.md) ria
 tramite il collegamento **Mot de passe perdu ? Ouvrir avec le kit de recouvrement** (*Password
 persa? Apri con il kit di recupero*). Senza kit, nessuno può riaprire la cassaforte.
 
-## Windows Hello, Touch ID, chiave FIDO2
+## Windows Hello, Touch ID, chiave FIDO2 { #windows-hello-touch-id-cle-fido2 }
 
 | Messaggio o sintomo | Cosa fare |
 | --- | --- |
@@ -90,7 +90,7 @@ persa? Apri con il kit di recupero*). Senza kit, nessuno può riaprire la cassaf
 
 In ogni caso, la password principale apre sempre la cassaforte.
 
-## Estensione del browser
+## Estensione del browser { #extension-de-navigateur }
 
 | Messaggio | Cosa fare |
 | --- | --- |
@@ -106,7 +106,7 @@ In ogni caso, la password principale apre sempre la cassaforte.
 | «Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l'application.» (*Esiste già una credenziale con questo nome per questo sito. Modificatela nell'applicazione.*) | L'estensione non sostituisce mai una credenziale esistente. |
 | L'estensione è scomparsa al riavvio di Firefox | È caricata come componente aggiuntivo temporaneo: ricaricatela da `about:debugging`. Non esiste ancora un pacchetto firmato da Mozilla. |
 
-### L'host nativo non viene trovato
+### L'host nativo non viene trovato { #lhote-natif-est-introuvable }
 
 Nessun programma di installazione copia il manifesto dell'host nativo: occorre farlo a mano.
 Verificate che:
@@ -126,7 +126,7 @@ Verificate che:
 
 Le cartelle esatte per ogni browser si trovano in [Installare l'estensione](../installer/extension.md).
 
-## Modalità Server
+## Modalità Server { #mode-serveur }
 
 | Messaggio | Causa | Cosa fare |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ Le cartelle esatte per ogni browser si trovano in [Installare l'estensione](../i
 Gli avvisi del registro di trasparenza sono descritti in dettaglio in
 [Quarantena, congelamento, registro sospetto](../equipe/alertes.md).
 
-## Linux
+## Linux { #linux }
 
 - **La cassaforte non si blocca alla sospensione**: in Linux, la sospensione e il blocco della
   sessione vengono rilevati dall'applicazione desktop, che deve essere in esecuzione.
@@ -162,12 +162,12 @@ Gli avvisi del registro di trasparenza sono descritti in dettaglio in
 - **Nessun pulsante «Saisir dans une application…»** (*Digita in un'applicazione…*): la
   compilazione automatica richiede X11; non esiste in Wayland puro, né in macOS.
 
-## Importazione
+## Importazione { #import }
 
 I messaggi di importazione sono spiegati in [Importare da CSV](../guides/migrer-csv.md#format-du-fichier)
 e [Passare da KeePass a Hirzla](../guides/quitter-keepass.md#bases-acceptees).
 
-## Segnalare un problema
+## Segnalare un problema { #signaler-un-probleme }
 
 - Un malfunzionamento: aprite un [ticket GitHub](https://github.com/Phdhebde/Hirzla/issues/new/choose)
   indicando la versione (`hirzla --version`, oppure **Réglages** › Sécurité › Coffre), il sistema

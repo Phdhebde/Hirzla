@@ -1,6 +1,6 @@
 ---
 title: Aggiornamento offline da riga di comando
-description: "Applicare senza rete un aggiornamento firmato di Hirzla con hirzla mise-a-jour: firma ibrida post-quantistica, contenuto verificato, nessun ritorno indietro."
+description: "Applicare senza rete un aggiornamento firmato di Hirzla con hirzla mise-a-jour: firma ibrida post-quantistica, contenuto verificato, nessun downgrade."
 ---
 
 # Aggiornamento offline
@@ -17,7 +17,7 @@ isolata (air gap).
     [Aggiornare](../installer/mise-a-jour.md). I comandi qui sotto servono per i pacchetti che
     l'editore fornisse separatamente.
 
-## Che cosa viene verificato
+## Che cosa viene verificato { #ce-qui-est-verifie }
 
 Prima di qualsiasi installazione, la CLI controlla:
 
@@ -34,7 +34,7 @@ Prima di qualsiasi installazione, la CLI controlla:
    (`linux-x86_64`, `windows-x86_64`, `macos-aarch64`).
 5. **La versione**: deve essere strettamente superiore alla versione installata.
 
-### Nessun ritorno indietro
+### Nessun ritorno indietro { #pas-de-retour-en-arriere }
 
 `appliquer` rifiuta una versione uguale o precedente a quella installata («retour en arrière
 refusé», *ritorno indietro rifiutato*), senza alcuna opzione per forzarlo. La versione installata
@@ -45,7 +45,7 @@ conteneva una vulnerabilità poi corretta.
 I file vengono scritti accanto alla loro destinazione, verificati e poi messi in opera insieme
 tramite ridenominazione. Un errore prima di questa fase non modifica nulla.
 
-## `mise-a-jour verifier`
+## `mise-a-jour verifier` { #mise-a-jour-verifier }
 
 Verifica un pacchetto e ne mostra il contenuto, senza installare nulla.
 
@@ -66,7 +66,7 @@ postazione.
 hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-## `mise-a-jour appliquer`
+## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
 
 Verifica il pacchetto, poi lo installa.
 

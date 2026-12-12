@@ -17,7 +17,7 @@ di essere implementati; un cambiamento di formato passa per un ADR e un numero d
     discordanza, fa fede il codice. Lo [stato delle funzioni](../decouvrir/fonctions.md) indica ciò
     che è distribuito.
 
-## Formati e protocolli
+## Formati e protocolli { #formats-et-protocoles }
 
 | Documento | Contenuto |
 | --- | --- |
@@ -28,7 +28,7 @@ di essere implementati; un cambiamento di formato passa per un ADR e un numero d
 | [Eventi di audit](https://github.com/Phdhebde/Hirzla/blob/main/docs/evenements.md) | Catalogo degli eventi del registro, codifica, catena di hash, punti di controllo firmati, verifica offline, formati di esportazione (JSON, CEF, syslog). |
 | [Integrazione Hornn](https://github.com/Phdhebde/Hirzla/blob/main/docs/integration-hornn.md) | Come l'agente del bastione Hornn usa un segreto senza che l'utente lo veda: membro macchina, autorizzazione di sessione firmata. |
 
-## Sicurezza
+## Sicurezza { #securite }
 
 | Documento | Contenuto |
 | --- | --- |
@@ -38,7 +38,7 @@ di essere implementati; un cambiamento di formato passa per un ADR e un numero d
 | [Ruoli e diritti](https://github.com/Phdhebde/Hirzla/blob/main/docs/roles.md) | I sei ruoli, i tre livelli (organizzazione, scomparto, segreto), i gruppi, e la loro traduzione in chiavi e firme. |
 | [Architettura](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md) | Componenti, flussi e confini di fiducia. Riepilogo: [Architettura del codice](architecture.md). |
 
-## Valutazione
+## Valutazione { #evaluation }
 
 La cartella [`docs/evaluation/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/evaluation)
 prepara un'eventuale valutazione CSPN. Non equivale né a una certificazione né a un audit.
@@ -53,7 +53,7 @@ prepara un'eventuale valutazione CSPN. Non equivale né a una certificazione né
 
 Vedere anche [Test, revisione e valutazione](../securite/evaluation.md).
 
-## Distribuzione e hardware
+## Distribuzione e hardware { #livraison-et-materiel }
 
 | Documento | Contenuto |
 | --- | --- |
@@ -63,7 +63,7 @@ Vedere anche [Test, revisione e valutazione](../securite/evaluation.md).
 | [Installare su uno smartphone](https://github.com/Phdhebde/Hirzla/blob/main/docs/installer-sur-un-telephone.md) | Procedura per sviluppatori per Android e iOS. |
 | [Chiave dell'editore](https://github.com/Phdhebde/Hirzla/blob/main/docs/cles/hirzla-editeur.hex) | Chiave pubblica ibrida dell'editore, in esadecimale. La sua impronta si trova in `SECURITY.md`. |
 
-## Riferimento
+## Riferimento { #reference }
 
 | Documento | Contenuto |
 | --- | --- |

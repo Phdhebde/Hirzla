@@ -10,7 +10,7 @@ documentación de Hirzla y qué reglas debe respetar una contribución para ser 
 está en [GitHub](https://github.com/Phdhebde/Hirzla), bajo licencia
 [AGPL-3.0-or-later](../aide/licence.md).
 
-## Informar de un error o proponer una idea
+## Informar de un error o proponer una idea { #signaler-un-bogue-ou-proposer-une-idee }
 
 Abra una incidencia en [GitHub](https://github.com/Phdhebde/Hirzla/issues/new/choose) con una de
 las dos plantillas disponibles (en francés):
@@ -34,7 +34,7 @@ ni un registro sin revisar.
 El mantenedor sigue el trabajo en una herramienta interna (tickets `HIR-NN`). Usted no tiene que
 ocuparse de ello: él mismo vincula su incidencia o su solicitud de fusión.
 
-## Proponer una modificación
+## Proponer una modificación { #proposer-une-modification }
 
 1. Lea [`CLAUDE.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLAUDE.md) y
    [`CONTRIBUTING.md`](https://github.com/Phdhebde/Hirzla/blob/main/CONTRIBUTING.md) (en
@@ -61,7 +61,7 @@ ocuparse de ello: él mismo vincula su incidencia o su solicitud de fusión.
    objeto (citando el ADR correspondiente), nuevas dependencias justificadas una por una,
    casillas de verificación y lista de revisión.
 
-### Ramas `dev` y `main`
+### Ramas `dev` y `main` { #branches-dev-et-main }
 
 | Rama | Función |
 | --- | --- |
@@ -71,13 +71,13 @@ ocuparse de ello: él mismo vincula su incidencia o su solicitud de fusión.
 Lo que se fusiona en `dev` todavía no está en una versión publicada: la documentación lo indica
 con el recuadro «Próxima versión».
 
-### Idioma
+### Idioma { #langue }
 
 El código, los identificadores, los comentarios y los mensajes de commit están en inglés. La
 documentación de `docs/` y los textos de la interfaz están primero en francés, con el
 vocabulario fijado por el [glosario](../aide/glossaire.md) y la [guía de estilo](charte.md).
 
-### Revisión
+### Revisión { #relecture }
 
 Cada solicitud de fusión se revisa con esta lista:
 
@@ -91,7 +91,7 @@ Cada solicitud de fusión se revisa con esta lista:
 Toda modificación de `crates/hirzla-crypto`, de `crates/hirzla-keystore` o del formato de la
 bóveda requiere además la revisión del responsable de criptografía del proyecto.
 
-## DCO: la línea `Signed-off-by`
+## DCO: la línea `Signed-off-by` { #dco-la-ligne-signed-off-by }
 
 Cada commit debe llevar una línea `Signed-off-by` conforme al
 [Developer Certificate of Origin](https://developercertificate.org). Esta línea certifica, commit
@@ -102,7 +102,7 @@ a commit, que usted tiene derecho a enviar ese código.
 3. Para corregir commits ya hechos: `git rebase --signoff origin/dev` y, después, vuelva a subir
    su rama.
 
-## Acuerdo de contribución (CLA)
+## Acuerdo de contribución (CLA) { #accord-de-contribution-cla }
 
 Además del DCO, Hirzla pide la firma de un acuerdo de licencia de contribución,
 [`CLA.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLA.md) (en francés), versión 1.1 del
@@ -133,7 +133,7 @@ en francés).
 3. Mientras no esté firmado, la comprobación `license/cla` sigue fallando y la solicitud no puede
    fusionarse.
 
-## Reglas innegociables
+## Reglas innegociables { #regles-non-negociables }
 
 Estas reglas proceden de `CLAUDE.md`. Una contribución que debilite alguna de ellas se rechaza,
 aunque sea «temporalmente».
@@ -160,7 +160,7 @@ Convenciones que se derivan de ellas:
 - las versiones de las dependencias están fijadas en `Cargo.lock`, y toda dependencia nueva se
   justifica en la solicitud de fusión y pasa `cargo deny`.
 
-## Cuándo proponer un ADR
+## Cuándo proponer un ADR { #quand-proposer-un-adr }
 
 Un ADR (Architecture Decision Record) deja constancia de una decisión y de sus motivos. Proponga
 uno, y no escriba todavía el código, cuando su cambio:
@@ -181,12 +181,12 @@ Para ello:
 
 La lista de decisiones existentes está en [Decisiones de arquitectura](adr.md).
 
-## Código de conducta
+## Código de conducta { #code-de-conduite }
 
 El proyecto aplica el [Contributor Covenant 2.1](https://github.com/Phdhebde/Hirzla/blob/main/CODE_OF_CONDUCT.md).
 Un comportamiento contrario se notifica en privado a contact@hirzla.fr.
 
-## Véase también
+## Véase también { #voir-aussi }
 
 - [Compilar desde el código fuente](compiler.md)
 - [Arquitectura del código](architecture.md)

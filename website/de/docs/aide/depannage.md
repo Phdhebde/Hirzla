@@ -10,9 +10,9 @@ Meldung zu lösen. Die Anwendung ist auf Französisch: Suchen Sie die französis
 ++ctrl+f++ in Ihrem Browser. Die Meldungen der Befehlszeile sind dieselben, mit kleinem
 Anfangsbuchstaben und dem Präfix `hirzla :`.
 
-## Installation
+## Installation { #installation }
 
-### Windows: „Der Computer wurde durch Windows geschützt“
+### Windows: „Der Computer wurde durch Windows geschützt“ { #windows-windows-a-protege-votre-ordinateur }
 
 Die Installationsprogramme sind nicht mit Authenticode signiert: Windows SmartScreen warnt beim
 ersten Start des MSI.
@@ -23,7 +23,7 @@ ersten Start des MSI.
 Die Echtheit der installierten ausführbaren Dateien prüft anschließend der Kern selbst, anhand
 des mit dem Herausgeberschlüssel signierten Client-Manifests.
 
-### macOS: Das Paket wird von Gatekeeper blockiert
+### macOS: Das Paket wird von Gatekeeper blockiert { #macos-le-paquet-est-bloque-par-gatekeeper }
 
 Das Paket `.pkg` ist nicht von Apple signiert. Wenn macOS das Öffnen verweigert:
 
@@ -41,7 +41,7 @@ Rechtsklick › **Öffnen** möglicherweise nicht mehr aus. Siehe [Unter macOS i
     legt auch das Client-Manifest in `/Library/Application Support/Hirzla/` ab, ohne das der
     Kern den Start verweigert. Nur Macs mit Apple-Chip werden unterstützt.
 
-### Linux: fehlende Abhängigkeiten
+### Linux: fehlende Abhängigkeiten { #linux-dependances-manquantes }
 
 Das deb-Paket benötigt `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` und
 `libgtk-3-0`; erforderlich ist glibc 2.34 oder neuer. Installieren Sie die Datei mit
@@ -49,7 +49,7 @@ Das deb-Paket benötigt `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk
 Abhängigkeiten auflöst. Auf einer zu alten Distribution verwenden Sie das Archiv der
 Befehlszeile. Siehe [Unter Linux installieren](../installer/linux.md).
 
-## Start und Kern
+## Start und Kern { #demarrage-et-noyau }
 
 | Meldung | Ursache | Was tun |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Befehlszeile. Siehe [Unter Linux installieren](../installer/linux.md).
 | „La connexion au noyau a été perdue. Redémarrez l'application pour la rétablir.“ (*Die Verbindung zum Kern wurde unterbrochen. Starten Sie die Anwendung neu, um sie wiederherzustellen.*) | Der Kern wurde beendet | Starten Sie die Anwendung neu. |
 | „Le fichier de ce coffre est introuvable à l'emplacement inscrit.“ (*Die Datei dieses Tresors wurde am eingetragenen Speicherort nicht gefunden.*) | Die Tresordatei wurde verschoben oder gelöscht | Legen Sie die Datei wieder an ihren Platz oder stellen Sie eine Sicherung wieder her. |
 
-## Den Tresor öffnen
+## Den Tresor öffnen { #ouvrir-le-coffre }
 
 | Meldung | Was tun |
 | --- | --- |
@@ -75,7 +75,7 @@ Tresor wieder, über den Link **Mot de passe perdu ? Ouvrir avec le kit de recou
 (*Passwort verloren? Mit dem Wiederherstellungskit öffnen*). Ohne Kit kann niemand den Tresor
 wieder öffnen.
 
-## Windows Hello, Touch ID, FIDO2-Schlüssel
+## Windows Hello, Touch ID, FIDO2-Schlüssel { #windows-hello-touch-id-cle-fido2 }
 
 | Meldung oder Symptom | Was tun |
 | --- | --- |
@@ -91,7 +91,7 @@ wieder öffnen.
 
 In allen Fällen öffnet das Master-Passwort den Tresor immer.
 
-## Browsererweiterung
+## Browsererweiterung { #extension-de-navigateur }
 
 | Meldung | Was tun |
 | --- | --- |
@@ -107,7 +107,7 @@ In allen Fällen öffnet das Master-Passwort den Tresor immer.
 | „Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l'application.“ (*Für diese Website gibt es bereits Zugangsdaten mit diesem Namen. Bearbeiten Sie sie in der Anwendung.*) | Die Erweiterung ersetzt nie vorhandene Zugangsdaten. |
 | Die Erweiterung ist nach dem Neustart von Firefox verschwunden | Sie ist als temporäres Add-on geladen: Laden Sie sie über `about:debugging` neu. Ein von Mozilla signiertes Paket gibt es noch nicht. |
 
-### Der native Host wird nicht gefunden
+### Der native Host wird nicht gefunden { #lhote-natif-est-introuvable }
 
 Kein Installationsprogramm legt das Manifest des nativen Hosts ab: Das müssen Sie von Hand
 erledigen. Prüfen Sie:
@@ -127,7 +127,7 @@ erledigen. Prüfen Sie:
 
 Die genauen Ordner für jeden Browser finden Sie unter [Die Erweiterung installieren](../installer/extension.md).
 
-## Server-Modus
+## Server-Modus { #mode-serveur }
 
 | Meldung | Ursache | Was tun |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ Die genauen Ordner für jeden Browser finden Sie unter [Die Erweiterung installi
 Die Warnungen des Transparenzprotokolls werden unter
 [Quarantäne, Einfrieren, verdächtiges Protokoll](../equipe/alertes.md) ausführlich erläutert.
 
-## Linux
+## Linux { #linux }
 
 - **Der Tresor wird im Ruhezustand nicht gesperrt**: Unter Linux erkennt die
   Arbeitsplatzanwendung den Ruhezustand und das Sperren der Sitzung. Sie muss laufen.
@@ -163,12 +163,12 @@ Die Warnungen des Transparenzprotokolls werden unter
 - **Keine Schaltfläche „Saisir dans une application…“** (*In eine Anwendung eingeben…*): Das
   automatische Ausfüllen erfordert X11; unter reinem Wayland und unter macOS gibt es das nicht.
 
-## Import
+## Import { #import }
 
 Die Importmeldungen werden unter [Per CSV importieren](../guides/migrer-csv.md#format-du-fichier)
 und [Von KeePass zu Hirzla wechseln](../guides/quitter-keepass.md#bases-acceptees) erklärt.
 
-## Ein Problem melden
+## Ein Problem melden { #signaler-un-probleme }
 
 - Eine Fehlfunktion: Eröffnen Sie ein [GitHub-Ticket](https://github.com/Phdhebde/Hirzla/issues/new/choose)
   mit der Version (`hirzla --version`, oder Réglages › Sécurité › Coffre), dem System und der

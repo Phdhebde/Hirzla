@@ -11,7 +11,7 @@ cannot oust the other owners. Requests and approvals travel sealed through the s
 neither read nor sign them; each workstation verifies every signature. Available since version
 1.0.0 (ADR 0044 and 0070).
 
-## Actions that require approval
+## Actions that require approval { #les-actions-qui-exigent-un-accord }
 
 | Action | Approval required |
 | --- | --- |
@@ -21,7 +21,7 @@ neither read nor sign them; each workstation verifies every signature. Available
 | Remove a more recent owner, or change their role | No: the more senior owner acts alone |
 | Any other action (add a member, change the role of a non-owner…) | No |
 
-## The quorum
+## The quorum { #le-quorum }
 
 - The quorum is the number of owners who must approve the action, **including you**. It is
   **2** by default and can be set from 2 to 16, locker by locker.
@@ -34,7 +34,7 @@ neither read nor sign them; each workstation verifies every signature. Available
   owners must approve removing a more senior owner, changing their role or changing the
   quorum.*).
 
-## Preparing a request
+## Preparing a request { #preparer-une-demande }
 
 1. Open the locker, then **Membres et rôles** (*Members and roles*).
 2. On the line of the owner concerned, click **Demander l'accord pour le retirer…** (*Request
@@ -64,7 +64,7 @@ approval out of N (yours).*), then how it is sent:
 
 The member concerned is not notified by the server.
 
-## Examining and signing a received request
+## Examining and signing a received request { #examiner-et-signer-une-demande-recue }
 
 Requests arrive at synchronisation, in **Serveur › Accords entre propriétaires › Demandes à
 examiner** (*Server › Approvals between owners › Requests to examine*). Each one shows the
@@ -89,7 +89,7 @@ Your approval is signed by your workstation's key and is valid only for this req
 are the member concerned, or if you are no longer an owner of the locker, the request is
 displayed without a sign button.
 
-## Following and applying your request
+## Following and applying your request { #suivre-et-appliquer-votre-demande }
 
 **Serveur › Accords entre propriétaires › Vos demandes** (*Server › Approvals between owners ›
 Your requests*) lists your pending requests:
@@ -116,7 +116,7 @@ When the quorum is reached:
 **Abandonner** forgets the request and the approvals already collected. A request does not
 expire; the server keeps the approval mail for 30 days at most.
 
-## Exchanging by copying, without going through the server
+## Exchanging by copying, without going through the server { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Requests and approvals are also texts that you can pass on by other means (messaging, USB
 stick). Expand **Échanger par copie, sans passer par le serveur** (*Exchange by copying, without
@@ -138,7 +138,7 @@ going through the server*):
 An approval that has been altered, signed by someone who is not an owner, already counted or
 intended for another request is refused: “Accord refusé : …” (*Approval refused: …*).
 
-## On the command line
+## On the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla accord preparer Atelier retrait MEMBRE      # or: role MEMBRE ROLE, quorum 3

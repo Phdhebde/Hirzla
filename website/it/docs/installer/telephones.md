@@ -15,7 +15,7 @@ riassunta di seguito.
     alcuna versione pubblicata, 2.2.0 compresa. Sono escluse dalla configurazione destinata a
     una valutazione CSPN.
 
-## Che cosa fanno le app oggi
+## Che cosa fanno le app oggi { #ce-que-font-les-applications-aujourdhui }
 
 Secondo le note di rilascio dalla 2.0.0 alla 2.2.0, entrambe le app sanno creare e sbloccare
 una cassaforte, elencare, mostrare e copiare i segreti, visualizzare i codici TOTP, modificare
@@ -29,7 +29,7 @@ con Face ID.
     scelta (ADR 0083, allo stato «proposto»). Su iPhone, con un account Apple gratuito, l'app
     smette di aprirsi dopo 7 giorni se non viene reinstallata.
 
-## Procedura per sviluppatori, in sintesi
+## Procedura per sviluppatori, in sintesi { #procedure-de-developpeur-en-resume }
 
 Questa procedura è rivolta agli sviluppatori. Compila l'app dai sorgenti su una postazione,
 poi la installa sul telefono collegato via USB. La versione completa si trova in
@@ -51,12 +51,12 @@ installazione su un iPhone, approvi il Suo account sviluppatore in
 automatica da Hirzla › Réglages › **Choisir Hirzla dans les réglages d'Android** (*Scegli
 Hirzla nelle impostazioni di Android*).
 
-### Aggiornare
+### Aggiornare { #mettre-a-jour }
 
 Esegua di nuovo lo stesso comando: le casseforti vengono conservate. Su Android, l'APK deve
 essere firmato con la stessa chiave della versione installata.
 
-### Che cosa cancella la cassaforte dal telefono
+### Che cosa cancella la cassaforte dal telefono { #ce-qui-efface-le-coffre-du-telephone }
 
 La cassaforte vive nello spazio di archiviazione privato dell'app, escluso dai backup del
 telefono. Viene eliminata quando:
@@ -70,7 +70,7 @@ Prima di una di queste operazioni, conservi un modo per ritrovare i Suoi segreti
 dispositivo collegato allo stesso account (modalità Server), un'[esportazione di
 scomparto](../utiliser/exporter-un-casier.md) o il [kit di recupero](../utiliser/recouvrement.md).
 
-## Nel frattempo
+## Nel frattempo { #en-attendant }
 
 Su un telefono, non è possibile usare Hirzla con una versione pubblicata. Per seguire
 l'avanzamento, consulti [Stato delle funzioni](../decouvrir/fonctions.md) e

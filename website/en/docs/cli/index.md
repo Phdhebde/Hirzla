@@ -14,7 +14,7 @@ The CLI does not do everything the application does: no CSV import, no passkeys,
 not launch SSH or RDP connections (it prints the `ssh` command). Nor does it display attached
 files. See [Secrets, TOTP, connections](secrets.md#ce-que-la-cli-ne-fait-pas).
 
-## Where to find `hirzla`
+## Where to find `hirzla` { #ou-se-trouve-hirzla }
 
 `hirzla` is installed with the application. It needs its core, `hirzla-core`, placed in the
 same folder.
@@ -68,7 +68,7 @@ hirzla --version
 `hirzla` with no argument, `hirzla -h`, `hirzla --help` or `hirzla help` print the full list of
 commands (on standard error). There is no per-subcommand help.
 
-## How the CLI finds the core
+## How the CLI finds the core { #comment-la-cli-trouve-le-noyau }
 
 The vault keys live only in the core, `hirzla-core`. The CLI sends it requests over a local
 channel and receives only the secret it asked for.
@@ -91,7 +91,7 @@ The CLI, the application, the native host and the core on the same workstation m
 same version. After an update, an old core that is still running refuses the new clients
 (“accès refusé”, *access denied*): stop it with `hirzla stop`, or log out of your session.
 
-## Global options
+## Global options { #options-globales }
 
 Global options go **before** the command; a command's own options go after it.
 
@@ -108,7 +108,7 @@ hirzla --coffre travail ls
 | `-V`, `--version` | none | Prints `hirzla X.Y.Z` without starting the core. |
 | `-h`, `--help` | none | Prints the help and exits with code 2. |
 
-## Choosing the vault
+## Choosing the vault { #choisir-le-coffre }
 
 Since version 2.1.0, a workstation can hold several vaults, each with its own core (see
 [Vaults, unlocking, recovery](coffre.md#plusieurs-coffres)). The command targets:
@@ -136,7 +136,7 @@ The core's connection point is, on Linux, `$XDG_RUNTIME_DIR/hirzla/core.sock` (o
 named pipe `\\.\pipe\hirzla-core-<SID>` followed by the vault identifier. You only need
 `--socket` for a core launched by hand outside this list.
 
-## Entering passwords and secrets
+## Entering passwords and secrets { #mots-de-passe-et-secrets-saisis }
 
 No secret is accepted as an argument: it would appear in the process list.
 
@@ -150,7 +150,7 @@ No secret is accepted as an argument: it would appear in the process list.
 `passwd` and `recovery unlock` require a new master password of at least 12 characters when it
 is entered at the terminal. See [Choosing a master password](../guides/mot-de-passe-maitre.md).
 
-## Clipboard
+## Clipboard { #presse-papiers }
 
 `get`, `totp`, `gen` and `history --version N --champ C` deliver a value:
 
@@ -172,7 +172,7 @@ See [`settings`](coffre.md#settings).
     not supported: the CLI replies “presse-papiers indisponible. Utilisez --stdout…”
     (*clipboard unavailable. Use --stdout…*).
 
-## Exit codes
+## Exit codes { #codes-de-sortie }
 
 | Code | Meaning |
 | --- | --- |
@@ -183,7 +183,7 @@ See [`settings`](coffre.md#settings).
 There are no other codes. Informational messages (“Copié…”, entropy, instructions) go to
 standard error; only the requested values go to standard output.
 
-## Script examples
+## Script examples { #exemples-de-script }
 
 Read a password into a variable (the vault must be unlocked):
 

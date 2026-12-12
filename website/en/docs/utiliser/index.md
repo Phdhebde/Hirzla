@@ -14,7 +14,7 @@ Hirzla must first be [installed](../installer/index.md). At startup, the applica
 that holds the keys. If the core does not respond, the “Le noyau ne répond pas” (*The core is not
 responding*) screen offers **Réessayer** (*Try again*).
 
-## Step 1: Welcome
+## Step 1: Welcome { #etape-1-bienvenue }
 
 The “Bienvenue dans Hirzla” (*Welcome to Hirzla*) screen recalls the three principles of the
 vault: encrypted on this workstation, a single key (your master password), and nothing leaves
@@ -25,7 +25,7 @@ Click **Créer mon coffre** (*Create my vault*).
 ![“Welcome to Hirzla” screen with the Create my vault button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![“Welcome to Hirzla” screen with the Create my vault button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Step 2: Choose the master password
+## Step 2: Choose the master password { #etape-2-choisir-le-mot-de-passe-maitre }
 
 1. Type your master password in “Mot de passe maître” (*Master password*), then again in
    “Confirmation” (*Confirmation*).
@@ -45,7 +45,7 @@ The **Retour** (*Back*) link returns to the previous screen.
     recovery kit can reopen the vault. A phrase of several words is easier to remember and harder
     to guess: see [Choosing a master password](../guides/mot-de-passe-maitre.md).
 
-## Step 3: Create the recovery kit
+## Step 3: Create the recovery kit { #etape-3-creer-le-kit-de-recouvrement }
 
 The vault is created and unlocked (“Coffre créé. Il est ouvert.”, *Vault created. It is
 unlocked.*). The “Prévoyez l'oubli du mot de passe maître” (*Plan for forgetting the master
@@ -72,7 +72,7 @@ create the kit, or choose its number of shares, in **Réglages › Sécurité �
 ![Kit created: 2 shares out of 3 reopen the vault, with the list of the three files](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Kit created: 2 shares out of 3 reopen the vault, with the list of the three files](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Step 4: Add your first secrets
+## Step 4: Add your first secrets { #etape-4-ajouter-vos-premiers-secrets }
 
 The “Votre coffre est prêt” (*Your vault is ready*) screen offers three choices:
 
@@ -85,7 +85,7 @@ The “Votre coffre est prêt” (*Your vault is ready*) screen offers three cho
 ![“Your vault is ready” screen with Import, Create a first secret and Open my vault](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![“Your vault is ready” screen with Import, Create a first secret and Open my vault](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## The vault home screen
+## The vault home screen { #laccueil-du-coffre }
 
 The vault opens on **Accueil** (*Home*): “Bonjour” (*Good morning*), or “Bonsoir” (*Good
 evening*) after 6 pm, followed by the number of secrets, lockers and favourites.
@@ -119,7 +119,7 @@ The window has three parts:
 - **in the centre**: the selected view, for example the list of secrets and the details of the
   selected secret.
 
-## Your first entry
+## Your first entry { #votre-premiere-entree }
 
 1. Click **Nouveau secret** (or ++ctrl+n++).
 2. Keep the **Mot de passe** (*Password*) type, enter a **Titre** (*Title*), the **Identifiant**
@@ -132,14 +132,14 @@ The secret appears in **Tous les secrets**. Its details offer **Copier le mot de
 password*) and **Copier l'identifiant** (*Copy username*); the clipboard is cleared after 30
 seconds by default. Details in [Managing your secrets](secrets.md).
 
-## Setting up locking
+## Setting up locking { #regler-le-verrouillage }
 
 The vault locks itself after 5 minutes of inactivity, when the workstation goes to sleep and when
 your session is locked. The **Verrouiller** button (or ++ctrl+l++) locks it at any time. To change
 these values, or to unlock the vault with Windows Hello, Touch ID or a FIDO2 key: see
 [Locking and unlocking](deverrouillage.md).
 
-## Where is the vault?
+## Where is the vault? { #ou-est-le-coffre }
 
 The vault is an encrypted file:
 
@@ -152,7 +152,7 @@ The vault is an encrypted file:
 Back it up like any other file: without the master password or the recovery kit, it is useless.
 To keep several vaults on the same workstation, see [Several vaults](plusieurs-coffres.md).
 
-## Next steps
+## Next steps { #ensuite }
 
 - [Install the browser extension](../installer/extension.md), then
   [fill in and save in the browser](navigateur.md)

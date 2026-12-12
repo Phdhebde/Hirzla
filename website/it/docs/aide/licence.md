@@ -21,7 +21,7 @@ ridistribuirlo, a titolo personale o professionale.
     [`LICENSING.md`](https://github.com/Phdhebde/Hirzla/blob/main/LICENSING.md) (in francese). In
     caso di dubbio, consultate il vostro ufficio legale.
 
-## Che cosa consente e che cosa richiede l'AGPL
+## Che cosa consente e che cosa richiede l'AGPL { #ce-que-lagpl-permet-et-demande }
 
 | Che cosa fate | Che cosa richiede la licenza |
 | --- | --- |
@@ -30,7 +30,7 @@ ridistribuirlo, a titolo personale o professionale.
 | **Distribuire** Hirzla, modificato o no (programma di installazione, immagine, appliance) | Fornire il codice sorgente corrispondente con la stessa licenza, insieme alle note di `LICENSE` e `NOTICE`. |
 | **Modificare** Hirzla e lasciare che degli utenti lo usino **attraverso una rete** | Offrire loro il codice sorgente della vostra versione modificata (articolo 13 dell'AGPL). È ciò che distingue l'AGPL dalla GPL. |
 
-## Distribuire `hirzlad` nella vostra organizzazione
+## Distribuire `hirzlad` nella vostra organizzazione { #deployer-hirzlad-dans-votre-organisation }
 
 È il caso più frequente: installate il server `hirzlad` e le postazioni Hirzla per i vostri team,
 sulla vostra infrastruttura.
@@ -46,20 +46,20 @@ sulla vostra infrastruttura.
 - **Versione modificata offerta a terzi** (clienti, società controllate distinte, pubblico):
   pubblicate il codice sorgente della vostra versione con licenza AGPL.
 
-## Prezzo
+## Prezzo { #prix }
 
 Hirzla è gratuito, senza abbonamento né versione a pagamento. L'offerta di licenza commerciale
 che esisteva come opzione è stata ritirata; non viene proposta nessun'altra licenza. L'editore
 può offrire dei servizi (hosting, assistenza, integrazione), che non cambiano nulla alla licenza
 del software.
 
-## Marchio
+## Marchio { #marque }
 
 La licenza non conferisce alcun diritto sul nome «Hirzla», sul suo logo né sull'identità visiva
 della cartella `brand/` (l'AGPL lo consente, articolo 7 e). Una versione derivata distribuita da
 terzi porta un altro nome, salvo accordo con l'editore.
 
-## Cronologia
+## Cronologia { #historique }
 
 | Periodo | Licenza | Che cosa ne resta |
 | --- | --- | --- |
@@ -77,14 +77,14 @@ senza doppia licenza commerciale.
     AGPL e commerciale. Risalgono a prima dell'ADR 0095: la licenza in vigore è solo
     l'AGPL-3.0-or-later. La firma Authenticode non è ancora attiva.
 
-## Componenti di terze parti
+## Componenti di terze parti { #composants-tiers }
 
 Il software include componenti con altre licenze compatibili, elencati in
 [`NOTICE`](https://github.com/Phdhebde/Hirzla/blob/main/NOTICE), per esempio l'elenco di parole
 francese del generatore di passphrase (licenza MIT). Le licenze delle dipendenze Rust sono
 controllate da `cargo deny` a ogni modifica.
 
-## Contributi e accordo di contribuzione
+## Contributi e accordo di contribuzione { #contributions-et-accord-de-contribution }
 
 I contributi sono accettati a due condizioni: una riga `Signed-off-by` in ogni commit (DCO) e la
 firma dell'accordo di licenza per i contributi
@@ -99,7 +99,7 @@ licenza libera. Dettagli e stato attuale dell'accordo:
     di terze parti che lo integrano. Un'eccezione di collegamento o una licenza permissiva deve
     essere decisa con un ADR.
 
-## Contatti
+## Contatti { #contact }
 
 Domande sulla licenza: contact@hirzla.fr. Titolare dei diritti: Max, editore in proprio (vedere
 `NOTICE`).

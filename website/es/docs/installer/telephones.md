@@ -15,7 +15,7 @@ teléfono, según el procedimiento que se resume a continuación.
     forman parte de ninguna versión publicada, incluida la 2.2.0. Quedan fuera de la
     configuración prevista para una evaluación CSPN.
 
-## Lo que hacen hoy las aplicaciones
+## Lo que hacen hoy las aplicaciones { #ce-que-font-les-applications-aujourdhui }
 
 Según las notas de versión 2.0.0 a 2.2.0, ambas aplicaciones pueden crear y desbloquear una
 bóveda, listar, revelar y copiar los secretos, mostrar los códigos TOTP, modificar un secreto,
@@ -28,7 +28,7 @@ además el autocompletado en las demás aplicaciones; iOS se desbloquea con Face
     todavía no se ha elegido (ADR 0083, en estado «propuesto»). En el iPhone, con una cuenta de
     Apple gratuita, la aplicación deja de abrirse al cabo de 7 días si no se vuelve a instalar.
 
-## Procedimiento para desarrolladores, en resumen
+## Procedimiento para desarrolladores, en resumen { #procedure-de-developpeur-en-resume }
 
 Este procedimiento está dirigido a desarrolladores. Compila la aplicación desde el código fuente
 en un equipo y después la instala en el teléfono conectado por USB. La versión completa está en
@@ -50,12 +50,12 @@ primera instalación en un iPhone, apruebe su cuenta de desarrollador en
 desde Hirzla › Réglages (*Ajustes*) › **Choisir Hirzla dans les réglages d'Android** (*Elegir
 Hirzla en los ajustes de Android*).
 
-### Actualizar
+### Actualizar { #mettre-a-jour }
 
 Vuelva a ejecutar el mismo comando: las bóvedas se conservan. En Android, el APK debe estar
 firmado con la misma clave que la versión instalada.
 
-### Lo que borra la bóveda del teléfono
+### Lo que borra la bóveda del teléfono { #ce-qui-efface-le-coffre-du-telephone }
 
 La bóveda vive en el almacenamiento privado de la aplicación, excluido de las copias de
 seguridad del teléfono. Se elimina cuando:
@@ -70,7 +70,7 @@ dispositivo vinculado a la misma cuenta (modo Servidor), una
 [exportación de casillero](../utiliser/exporter-un-casier.md) o el
 [kit de recuperación](../utiliser/recouvrement.md).
 
-## Mientras tanto
+## Mientras tanto { #en-attendant }
 
 En un teléfono no puede usar Hirzla con una versión publicada. Para seguir el avance, consulte
 [Estado de las funciones](../decouvrir/fonctions.md) y [El proyecto](../aide/projet.md).

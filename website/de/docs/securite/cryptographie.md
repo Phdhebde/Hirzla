@@ -16,7 +16,7 @@ Das Team schreibt keinen eigenen Algorithmus: Hirzla setzt Primitive aus bestehe
 zusammen. Die vollständige Spezifikation steht in
 [`docs/crypto.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/crypto.md) (auf Französisch).
 
-## Suite V1
+## Suite V1 { #suite-v1 }
 
 Alle verschlüsselten oder signierten Objekte tragen die Suite-Kennung `0x0001` (Suite V1). Sofern
 nicht anders angegeben, stammen die Primitive aus **AWS-LC**, über die Rust-Bibliothek
@@ -43,7 +43,7 @@ eine Nonce. Ein Entschlüsselungsfehler verrät nicht, warum er aufgetreten ist.
     die Wurzeln und die Versionen vor. `aws-lc-rs` 1.19 stellt es nicht bereit: Es wird derzeit
     nicht verwendet.
 
-## Der hybride Kombinierer
+## Der hybride Kombinierer { #le-combinateur-hybride }
 
 Die beiden gemeinsamen Geheimnisse werden so kombiniert:
 
@@ -62,7 +62,7 @@ Bei der Signatur werden **immer** beide Komponenten geprüft, und die Signatur w
 wenn beide gültig sind. Eine gültige ML-DSA-87-Signatur zusammen mit einer falschen
 ECDSA-Signatur wird abgelehnt, und umgekehrt.
 
-## Master-Passwort: Argon2id
+## Master-Passwort: Argon2id { #mot-de-passe-maitre-argon2id }
 
 | Parameter | Wert |
 | --- | --- |
@@ -76,7 +76,7 @@ Die gewählten Parameter werden in den Kopf des Tresors geschrieben und bei jede
 wiederverwendet. Sie ersetzen kein starkes Passwort (siehe
 [Ein Master-Passwort wählen](../guides/mot-de-passe-maitre.md)).
 
-## Schlüsselhierarchie
+## Schlüsselhierarchie { #hierarchie-des-cles }
 
 1. **Geräteschlüssel** (`DeviceKey`): 32 zufällige Bytes, eigen für eine Tresordatei. Er wird von
    jeder Entsperrmethode getrennt umhüllt (Passwort, Wiederherstellungskit, FIDO2-Schlüssel,
@@ -107,7 +107,7 @@ nicht entschlüsseln.
     der Stärke des Passworts. Ein registrierter FIDO2-Schlüssel öffnet eine Kopie ebenfalls
     anderswo (das ist beabsichtigt), mit dem physischen Schlüssel und seiner PIN.
 
-### An den Arbeitsplatz gebundener Tresor
+### An den Arbeitsplatz gebundener Tresor { #coffre-lie-au-poste }
 
 Seit 2.1.0 kann ein Tresor an den Arbeitsplatz gebunden werden (Methode vom Typ 8): Der
 Entsperrschlüssel hängt dann sowohl von Argon2id als auch von einem Material ab, das die Secure
@@ -120,7 +120,7 @@ wechselt dann zu Format 4.
     einzige veröffentlichte Mac-Architektur), und nur über die Befehlszeile
     (`hirzla methods bind`). Weder Windows noch Linux.
 
-## Der TLS-Kanal zwischen Arbeitsplatz und Server
+## Der TLS-Kanal zwischen Arbeitsplatz und Server { #le-canal-tls-entre-le-poste-et-le-serveur }
 
 | Parameter | Wert |
 | --- | --- |
@@ -137,7 +137,7 @@ ML-KEM-768 (NIST-Kategorie 3) und nicht ML-KEM-1024. Diese Abweichung ist in
 Französisch) erklärt. Sie ist begrenzt: Der Inhalt, der diesen Kanal durchläuft, ist bereits
 Ende-zu-Ende mit hybridem ML-KEM-1024 verschlüsselt. Der Kanal schützt nur die Metadaten.
 
-## Was nicht postquantensicher ist
+## Was nicht postquantensicher ist { #ce-qui-nest-pas-post-quantique }
 
 | Mechanismus | Algorithmus | Warum | Folge |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ von Windows Hello und Touch ID. Siehe [Sperren und entsperren](../utiliser/dever
     Widerstandsfähigkeit beruht also nicht auf dem hybriden Verfahren, sondern auf der
     Schlüssellänge und der Stärke des Passworts.
 
-## Bibliotheken und Stand ihrer Evaluierung
+## Bibliotheken und Stand ihrer Evaluierung { #bibliotheques-et-etat-de-leur-evaluation }
 
 | Bibliothek | Aufgabe | Stand |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ von Windows Hello und Touch ID. Siehe [Sperren und entsperren](../utiliser/dever
 
 Alle Versionen sind in `Cargo.lock` festgeschrieben und werden mit `cargo deny` kontrolliert.
 
-## Agilität
+## Agilität { #agilite }
 
 Jedes verschlüsselte oder signierte Objekt trägt seine Suite-Kennung auf zwei Bytes. Eine Suite
 kann für das Schreiben gesperrt werden und dennoch lesbar bleiben, solange die Daten im

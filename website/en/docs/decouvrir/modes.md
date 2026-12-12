@@ -22,7 +22,7 @@ The application, the vault format and the encryption are the same in both modes.
 | Sharing | No | Shared lockers, six roles, multi-person approvals |
 | Administration | None | Accounts, invitations, server seal, audit log |
 
-## Self mode: a vault for you
+## Self mode: a vault for you { #mode-self-un-coffre-pour-vous }
 
 You install the application, choose a master password, and your vault becomes an encrypted
 file on your workstation. There is no account and no server. You back it up like any other
@@ -32,7 +32,7 @@ This is the mode to choose for personal use, or on a workstation that must not c
 
 [Getting started](../utiliser/index.md){ .md-button }
 
-## Server mode: share without handing over your secrets
+## Server mode: share without handing over your secrets { #mode-serveur-partager-sans-confier-ses-secrets }
 
 Your organisation hosts a `hirzlad` server. Each device keeps its complete vault and
 synchronises **shared lockers** through this server.
@@ -54,7 +54,7 @@ synchronises **shared lockers** through this server.
   values, which can be exported to a file (CEF, JSON) and verified offline with
   `hirzla-audit-verify`.
 
-### Locker roles
+### Locker roles { #les-roles-dun-casier }
 
 | Role | Read | Write | Share | Manage roles |
 | --- | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ synchronises **shared lockers** through this server.
 The server administrator manages accounts and invitations. They have no access to any locker
 and cannot grant themselves access. See [Shared lockers and roles](../equipe/casiers-partages.md).
 
-### Several devices for the same person
+### Several devices for the same person { #plusieurs-appareils-pour-une-meme-personne }
 
 Since 2.1.0, an additional device (a second workstation, for example) can join your account:
 it receives your shared lockers, not your personal locker, and keeps its own master password.
@@ -81,7 +81,7 @@ On a workstation, the joining device goes through the command line
 (`hirzla coffres enroler`); approval is given in the application, under **Serveur › Ajouter
 un appareil** (*Server › Add a device*). See [Your devices](../equipe/appareils.md).
 
-## Switching from one to the other
+## Switching from one to the other { #passer-de-lun-a-lautre }
 
 A vault in Self mode is connected to a server from the application (**Serveur › Rejoindre un
 serveur** (*Server › Join a server*)), using the invitation link provided by the
@@ -99,7 +99,7 @@ the shared lockers are added alongside it. See [Join a server](../equipe/index.m
     from the command line only. See
     [Account types and organisation policy](../equipe/organisation.md).
 
-## Which one should you choose?
+## Which one should you choose? { #lequel-choisir }
 
 - You work alone, or your workstation is isolated: **Self mode**.
 - You need to share credentials among several people, know who has access to what and keep

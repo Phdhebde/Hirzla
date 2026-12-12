@@ -14,7 +14,7 @@ To install the extension and its native host, see
 [Installing the extension](../installer/extension.md). Passkeys have their own page:
 [Passkeys](cles-d-acces.md).
 
-## Before you start
+## Before you start { #avant-de-commencer }
 
 - Unlock the vault with the application or `hirzla unlock`. With the vault locked, the extension
   window shows “Le coffre est verrouillé. Ouvrez-le avec l'application ou « hirzla unlock », puis
@@ -26,7 +26,7 @@ To install the extension and its native host, see
 - The padlock button at the top of the window (**Verrouiller le coffre**, *Lock the vault*) locks
   all the vaults unlocked on this workstation.
 
-## Filling in a login
+## Filling in a login { #remplir-un-identifiant }
 
 1. Go to the site's sign-in page.
 2. Click the Hirzla icon in the browser toolbar, or press ++alt+shift+h++ (shortcut can be changed
@@ -43,7 +43,7 @@ No login for this address: “Aucun identifiant enregistré pour ce site exact.�
 this exact site.*). List too long: “D'autres identifiants existent : utilisez l'application.”
 (*Other logins exist: use the application.*).
 
-### What is offered
+### What is offered { #ce-qui-est-propose }
 
 - Secrets of the **Mot de passe** (*Password*) type, not in the bin, that carry a web address.
 - Since version 2.2.0, those in the **shared lockers** you can read (Server mode). Before that,
@@ -53,7 +53,7 @@ this exact site.*). List too long: “D'autres identifiants existent : utilisez 
   (“Coffre verrouillé : …”, *Vault locked: …*) and does not offer its logins. See
   [Several vaults](plusieurs-coffres.md).
 
-## Origin rules
+## Origin rules { #les-regles-de-lorigine }
 
 These rules protect against phishing: a fake site is never offered a password.
 
@@ -70,7 +70,7 @@ For a secret to be offered on a site, add the exact address in the secret's **Ad
 par ligne)** (*Web addresses (one per line)*) field, in the application. See
 [Managing your secrets](secrets.md).
 
-## Saving a login
+## Saving a login { #enregistrer-un-identifiant }
 
 1. Type your username and password into the page, without submitting yet.
 2. Open the extension window and click **Enregistrer l'identifiant saisi** (*Save the login
@@ -99,7 +99,7 @@ and **Dossier** (*Folder*) (with the “Racine du casier” (*Locker root*) opti
 lockers you can write to, including a shared locker where your role is Editor or higher. With an
 older core, the lists do not appear and the login goes into the personal locker.
 
-## Generating a password
+## Generating a password { #generer-un-mot-de-passe }
 
 The window's **Générateur** (*Generator*) card draws a password through the core:
 
@@ -123,7 +123,7 @@ button. The password is saved in the vault before it is filled in: it can no lon
 page is closed. The extension then announces “Identifiant enregistré et rempli dans la page.”
 (*Login saved and filled into the page.*).
 
-## Error messages
+## Error messages { #messages-derreur }
 
 | Message | What to do |
 | --- | --- |
@@ -134,7 +134,7 @@ page is closed. The extension then announces “Identifiant enregistré et rempl
 | “Saisissez d'abord un mot de passe dans la page.” (*First type a password into the page.*) | For **Enregistrer l'identifiant saisi**, the page must contain the typed password. |
 | “Ce coffre n'est plus inscrit sur ce poste. Rouvrez Hirzla.” (*This vault is no longer registered on this workstation. Reopen Hirzla.*) | The vault has been removed or deleted in the meantime: close and reopen the window. |
 
-## Limitations
+## Limitations { #limites }
 
 !!! warning "Limitation"
     The extension does not update an existing password: edit it in the application. It does not

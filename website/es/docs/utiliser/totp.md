@@ -9,7 +9,7 @@ Hirzla calcula los códigos de un solo uso de 6 a 8 cifras que piden los sitios 
 doble autenticación TOTP, en lugar de una aplicación de autenticación. La clave del TOTP permanece
 sellada en la bóveda: solo se muestra el código. Disponible desde la versión 1.1.0.
 
-## Añadir un TOTP a una contraseña
+## Añadir un TOTP a una contraseña { #ajouter-un-totp-a-un-mot-de-passe }
 
 1. En el sitio, active la doble autenticación. Debajo del código QR, elija la introducción manual:
    el sitio da una clave secreta (en base32) o una dirección que empieza por `otpauth://totp/`.
@@ -20,14 +20,14 @@ sellada en la bóveda: solo se muestra el código. Disponible desde la versión 
 
 Hirzla no lee códigos QR: use siempre la introducción manual.
 
-## Crear un código TOTP independiente
+## Crear un código TOTP independiente { #creer-un-code-totp-seul }
 
 Para una cuenta cuya contraseña no está en Hirzla, cree un secreto de tipo **Code TOTP** (*Código
 TOTP*): **Nouveau secret** (*Nuevo secreto*), tipo **Code TOTP** y, luego, «Titre» (*Título*),
 «Identifiant» (*Usuario*), **Double authentification (TOTP)** y, si lo desea, direcciones web,
 etiquetas y notas.
 
-## Leer y copiar el código
+## Leer y copiar el código { #lire-et-copier-le-code }
 
 La ficha muestra el código en grupos de cifras, un anillo que se vacía hasta el cambio, los
 segundos restantes y, luego, el emisor, el número de cifras y el periodo («6 chiffres · toutes les
@@ -47,7 +47,7 @@ l'identifiant** (*Copiar el usuario*); en un secreto de tipo Código TOTP, es la
 
 Mostrar un código no retrasa el bloqueo automático de la bóveda.
 
-## Sustituir o retirar un TOTP
+## Sustituir o retirar un TOTP { #remplacer-ou-retirer-un-totp }
 
 Abra el secreto y, luego, **Modifier**. El campo **Double authentification (TOTP)** está vacío: la
 clave actual nunca se vuelve a mostrar.
@@ -56,7 +56,7 @@ clave actual nunca se vuelve a mostrar.
 - Pegue una clave o dirección nueva para sustituirlo.
 - Marque **Retirer le TOTP actuel** (*Quitar el TOTP actual*) para eliminarlo.
 
-## Qué se admite
+## Qué se admite { #ce-qui-est-accepte }
 
 | Elemento | Admitido |
 | --- | --- |
@@ -77,7 +77,7 @@ que da el sitio.*).
 Los TOTP importados de una base de KeePass se pueden usar tal cual; los que Hirzla no sabe
 convertir se indican en el informe de importación. Consulte [Importar](importer.md).
 
-## Conviene saber
+## Conviene saber { #a-savoir }
 
 - El código lo calcula el núcleo según la RFC 6238. La clave nunca sale del núcleo; un código
   nunca se registra en un log.
@@ -89,7 +89,7 @@ convertir se indican en el informe de importación. Consulte [Importar](importer
     La extensión de navegador no rellena los códigos TOTP, y el autocompletado en las
     aplicaciones no los escribe: copie el código y luego péguelo.
 
-## En la línea de comandos
+## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla totp "Messagerie Proton"            # copia el código actual

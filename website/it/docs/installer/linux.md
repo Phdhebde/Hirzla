@@ -15,7 +15,7 @@ postazione senza interfaccia grafica, un archivio contiene la sola riga di coman
     pacchetti non sono firmati in GPG e non sono distribuiti tramite un repository di
     pacchetti: verifichi il file scaricato ([Scaricare](index.md#verifier-le-fichier-telecharge)).
 
-## Dipendenze
+## Dipendenze { #dependances }
 
 I pacchetti dichiarano queste dipendenze, che il gestore di pacchetti installa dai repository
 della distribuzione (o dal suo mirror interno):
@@ -30,7 +30,7 @@ della distribuzione (o dal suo mirror interno):
 Su RHEL e openSUSE, la disponibilità di WebKitGTK 4.1 e di `ayatana-appindicator` non è stata
 verificata.
 
-## Installare il pacchetto
+## Installare il pacchetto { #installer-le-paquet }
 
 === "Debian, Ubuntu"
 
@@ -70,7 +70,7 @@ coffre** (*Crea la mia cassaforte*) e segua [Primi passi](../utiliser/index.md).
 La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` se questa variabile è definita).
 
-## Archivio della riga di comando
+## Archivio della riga di comando { #archive-de-la-ligne-de-commande }
 
 Per un server, una postazione senza interfaccia grafica o una distribuzione senza un pacchetto
 adatto, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contiene:
@@ -98,13 +98,13 @@ adatto, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contiene:
 
 L'archivio non contiene l'applicazione desktop. La glibc 2.34 resta necessaria.
 
-## Area di notifica
+## Area di notifica { #zone-de-notification }
 
 L'icona di Hirzla compare nell'area di notifica se il desktop ne ha una. GNOME non ne ha senza
 un'estensione (per esempio «AppIndicator»): in tal caso, chiudere la finestra blocca la
 cassaforte e chiude l'applicazione, cosa che Hirzla Le segnala.
 
-## Bloccare la memoria del nucleo
+## Bloccare la memoria del nucleo { #verrouiller-la-memoire-du-noyau }
 
 Affinché nessun segreto possa essere scritto nel file di swap, il nucleo blocca la propria
 memoria quando il limite `memlock` del Suo account lo consente. Aumenti questo limite (per
@@ -119,7 +119,7 @@ Risultato atteso: «Mémoire verrouillée : appliqué» (*Memoria bloccata: appl
 e macOS, la memoria del nucleo non è bloccata (vedere
 [Modello di minaccia e limiti](../securite/modele-de-menace.md)).
 
-## Chiave di sicurezza FIDO2
+## Chiave di sicurezza FIDO2 { #cle-de-securite-fido2 }
 
 Una chiave di sicurezza FIDO2 che supporta l'estensione `hmac-secret` può sbloccare la
 cassaforte (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
@@ -127,13 +127,13 @@ A seconda della distribuzione, l'accesso a una chiave USB può richiedere una re
 distribuzione o del produttore. Il chip TPM non viene usato. Vedere
 [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
-## Compilazione automatica
+## Compilazione automatica { #saisie-automatique }
 
 La compilazione automatica in un'altra applicazione funziona su X11. Su Wayland senza un
 server X raggiungibile, il pulsante **Saisir dans une application…** (*Digita in
 un'applicazione…*) non compare.
 
-## Disinstallare
+## Disinstallare { #desinstaller }
 
 `sudo apt remove hirzla` oppure `sudo dnf remove hirzla`. La Sua cassaforte non viene
 eliminata: vedere [Disinstallare Hirzla](desinstaller.md).

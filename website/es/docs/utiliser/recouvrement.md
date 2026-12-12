@@ -11,7 +11,7 @@ reparte una clave de emergencia en varias partes; un número elegido de esas par
 vuelve a desbloquear la bóveda e impone una nueva contraseña maestra. Disponible desde la versión
 1.0.0 (ADR 0034).
 
-## Cómo funciona el kit
+## Cómo funciona el kit { #comment-fonctionne-le-kit }
 
 - Usted elige **n** partes que crear y **t** partes necesarias, de 2 a 16 (de forma
   predeterminada, 3 partes, de las que se necesitan 2). Cualquier combinación de t partes vuelve
@@ -30,7 +30,7 @@ vuelve a desbloquear la bóveda e impone una nueva contraseña maestra. Disponib
     persona de confianza distinta, o guárdelas en lugares distintos (memoria USB en una caja
     fuerte, sobre cerrado). No guarde t partes en el mismo lugar, ni en el equipo.
 
-## Crear el kit
+## Crear el kit { #creer-le-kit }
 
 El recorrido de creación de la bóveda lo propone en el paso «Prévoyez l'oubli du mot de passe
 maître» (*Prevea el olvido de la contraseña maestra*), con **Créer le kit de recouvrement…**
@@ -62,7 +62,7 @@ maître, le coffre ne peut pas être rouvert.» (*Ningún kit de recuperación: 
 maestra, la bóveda no se puede volver a desbloquear.*). **Retirer le kit** (*Retirar el kit*) lo
 elimina: sus partes ya no desbloquean la bóveda.
 
-## Desbloquear la bóveda con el kit
+## Desbloquear la bóveda con el kit { #ouvrir-le-coffre-avec-le-kit }
 
 1. Reúna al menos t partes y cópielas en el equipo.
 2. En la pantalla «Ouvrir le coffre» (*Desbloquear la bóveda*), haga clic en **Mot de passe perdu ?
@@ -83,7 +83,7 @@ El núcleo verifica cada parte antes de usarla: se rechaza una parte de otra bó
 antiguo o modificada. Un fallo cuenta como un fallo de desbloqueo, con la misma espera impuesta
 tras varios intentos. Después, borre las partes del equipo.
 
-## Cambiar la contraseña maestra
+## Cambiar la contraseña maestra { #changer-le-mot-de-passe-maitre }
 
 1. Abra **Réglages › Sécurité › Mot de passe maître** (*Configuración › Seguridad › Contraseña
    maestra*).
@@ -98,7 +98,7 @@ siendo válido: si cambia de contraseña porque una parte puede haberse visto co
 también un kit nuevo. Para elegir una buena contraseña, consulte la guía
 [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
 
-## En la línea de comandos
+## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla recovery status                         # kit activo, t y n
@@ -110,7 +110,7 @@ hirzla passwd                                  # cambiar la contraseña maestra
 
 Consulte [Bóvedas, desbloqueo, recuperación](../cli/coffre.md).
 
-## Modo Servidor y bóveda vinculada al equipo
+## Modo Servidor y bóveda vinculada al equipo { #mode-serveur-et-coffre-lie-au-poste }
 
 - El kit vuelve a desbloquear la **bóveda local** de este equipo. Los casilleros compartidos de un
   servidor siguen sus propias reglas (roles, quórum): el kit no da ningún permiso adicional sobre

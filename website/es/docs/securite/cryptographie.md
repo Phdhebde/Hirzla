@@ -15,7 +15,7 @@ El equipo no escribe ningún algoritmo: Hirzla ensambla primitivas de biblioteca
 especificación completa está en
 [`docs/crypto.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/crypto.md) (en francés).
 
-## Suite V1
+## Suite V1 { #suite-v1 }
 
 Todos los objetos cifrados o firmados llevan el identificador de suite `0x0001` (suite V1). Salvo
 que se indique lo contrario, las primitivas proceden de **AWS-LC**, a través de la biblioteca Rust
@@ -41,7 +41,7 @@ descifrado no indica por qué ha fallado.
     La especificación prevé SLH-DSA-SHA2-256s (FIPS 205) **como complemento** de la firma híbrida
     para las raíces y las versiones. `aws-lc-rs` 1.19 no lo ofrece: hoy no se utiliza.
 
-## El combinador híbrido
+## El combinador híbrido { #le-combinateur-hybride }
 
 Los dos secretos compartidos se combinan así:
 
@@ -60,7 +60,7 @@ En cuanto a la firma, las dos componentes se verifican **siempre**, y la firma s
 ambas son válidas. Una firma ML-DSA-87 válida acompañada de una firma ECDSA falsa se rechaza, y
 viceversa.
 
-## Contraseña maestra: Argon2id
+## Contraseña maestra: Argon2id { #mot-de-passe-maitre-argon2id }
 
 | Parámetro | Valor |
 | --- | --- |
@@ -74,7 +74,7 @@ Los parámetros elegidos se escriben en la cabecera de la bóveda y se reutiliza
 No sustituyen a una contraseña robusta (véase
 [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md)).
 
-## Jerarquía de claves
+## Jerarquía de claves { #hierarchie-des-cles }
 
 1. **Clave del dispositivo** (`DeviceKey`): 32 bytes aleatorios, propios de un archivo de bóveda.
    Cada método de desbloqueo la envuelve por separado (contraseña, kit de recuperación, llave
@@ -101,7 +101,7 @@ su rango y la época: un bloque desplazado o reproducido no se descifra.
     la contraseña. Una llave FIDO2 inscrita también abre una copia en otro lugar (es
     intencionado), con la llave física y su PIN.
 
-### Bóveda vinculada al equipo
+### Bóveda vinculada al equipo { #coffre-lie-au-poste }
 
 Desde la 2.1.0, una bóveda puede vincularse al equipo (método de tipo 8): la clave de desbloqueo
 depende a la vez de Argon2id y de un material custodiado por la Secure Enclave. La contraseña por
@@ -113,7 +113,7 @@ sí sola ya no abre una copia del archivo en otro lugar, y el kit de recuperaci�
     arquitectura Mac publicada), y solo desde la línea de comandos (`hirzla methods bind`). Ni en
     Windows ni en Linux.
 
-## El canal TLS entre el equipo y el servidor
+## El canal TLS entre el equipo y el servidor { #le-canal-tls-entre-le-poste-et-le-serveur }
 
 | Parámetro | Valor |
 | --- | --- |
@@ -130,7 +130,7 @@ sí sola ya no abre una copia del archivo en otro lugar, y el kit de recuperaci�
 francés). Está acotada: el contenido que atraviesa este canal ya está cifrado de extremo a
 extremo con ML-KEM-1024 híbrido. El canal solo protege los metadatos.
 
-## Lo que no es poscuántico
+## Lo que no es poscuántico { #ce-qui-nest-pas-post-quantique }
 
 | Mecanismo | Algoritmo | Por qué | Consecuencia |
 | --- | --- | --- | --- |
@@ -151,7 +151,7 @@ y Touch ID. Véase [Bloquear y desbloquear](../utiliser/deverrouillage.md).
     procede, por tanto, del esquema híbrido, sino de la longitud de la clave y de la fortaleza de
     la contraseña.
 
-## Bibliotecas y estado de su evaluación
+## Bibliotecas y estado de su evaluación { #bibliotheques-et-etat-de-leur-evaluation }
 
 | Biblioteca | Función | Estado |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ y Touch ID. Véase [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
 Todas las versiones están fijadas en `Cargo.lock` y controladas por `cargo deny`.
 
-## Agilidad
+## Agilidad { #agilite }
 
 Todo objeto cifrado o firmado lleva su identificador de suite en dos bytes. Una suite puede
 prohibirse para escritura sin dejar de ser legible, el tiempo necesario para volver a cifrar los

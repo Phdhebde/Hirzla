@@ -11,7 +11,7 @@ file per il Suo sistema, lo verifichi, poi segua la pagina di installazione corr
 
 [Aprire la pagina dell'ultima versione](https://github.com/Phdhebde/Hirzla/releases/latest){ .md-button .md-button--primary }
 
-## Scegliere il file
+## Scegliere il file { #choisir-le-fichier }
 
 | Sistema | File | Architettura | Installazione |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ file per il Suo sistema, lo verifichi, poi segua la pagina di installazione corr
 
 Su macOS, Hirzla si installa anche tramite Homebrew: vedere [macOS](macos.md#avec-homebrew).
 
-## Gli altri file della versione
+## Gli altri file della versione { #les-autres-fichiers-de-la-version }
 
 Ogni versione pubblica anche file che servono a verificarla:
 
@@ -43,7 +43,7 @@ Ogni versione pubblica anche file che servono a verificarla:
 I file sono accompagnati anche da un'attestazione di provenienza Sigstore, consultabile su
 GitHub (vedere [Verificare un download](../securite/verifier.md)).
 
-## Verificare il file scaricato
+## Verificare il file scaricato { #verifier-le-fichier-telecharge }
 
 Verifichi almeno il checksum prima di installare. Scarichi `SHA256SUMS` nella stessa cartella
 del Suo file, poi:
@@ -80,7 +80,7 @@ del Suo file, poi:
     danneggiato; per andare oltre (provenienza Sigstore, manifesto firmato, compilazione
     riproducibile), segua [Verificare un download](../securite/verifier.md).
 
-## Che cosa contiene l'installazione
+## Che cosa contiene l'installazione { #ce-que-contient-linstallation }
 
 I programmi di installazione (MSI, `.pkg`, deb, rpm) installano quattro eseguibili e il
 manifesto:
@@ -96,7 +96,7 @@ manifesto:
 L'archivio della riga di comando contiene gli stessi file, tranne `hirzla-desktop`. Tenga
 questi file insieme: il nucleo accetta solo client che si trovano accanto a lui.
 
-## E poi
+## E poi { #et-ensuite }
 
 1. Installi Hirzla: [Windows](windows.md), [macOS](macos.md) o [Linux](linux.md).
 2. Crei la Sua cassaforte: [Primi passi](../utiliser/index.md).

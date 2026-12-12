@@ -10,7 +10,7 @@ key, jump host (bastion) and host fingerprint. An **SSH key** stores a sealed Op
 Hirzla keeps them, displays them and copies their values; it **does not open a session** itself.
 Present in the published files since version 1.0.0 (the release notes announce it with 1.1.0).
 
-## Storing an SSH key
+## Storing an SSH key { #ranger-une-cle-ssh }
 
 1. Click **Nouveau secret** (*New secret*), type **Clé SSH** (*SSH key*).
 2. Enter a **Titre** (*Title*).
@@ -35,7 +35,7 @@ The details of an SSH key show the “Clé publique” (*Public key*) (**Copier 
     keys. Keep your key file: the vault is not a usable backup of it. An SSH key cannot be edited
     after it is created.
 
-## Creating an SSH connection
+## Creating an SSH connection { #creer-une-connexion-ssh }
 
 1. Click **Nouveau secret**, type **Connexion SSH** (*SSH connection*).
 2. Fill in:
@@ -56,14 +56,14 @@ The details of an SSH key show the “Clé publique” (*Public key*) (**Copier 
 ![SSH connection form: host, port, username, SSH key from the vault and jump host](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![SSH connection form: host, port, username, SSH key from the vault and jump host](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Creating an RDP connection
+## Creating an RDP connection { #creer-une-connexion-rdp }
 
 Same form with the **Connexion RDP** (*RDP connection*) type: “Hôte” (*Host*), “Port” (3389 by
 default), “Identifiant”, **Domaine** (*Domain*), “Mot de passe”, an SSH jump host if the machine
 can only be reached through a bastion, and the server certificate fingerprint. An RDP connection
 does not take an SSH key.
 
-## Connection details
+## Connection details { #la-fiche-dune-connexion }
 
 The details show the host and port (“port 22 (par défaut)”, *port 22 (default)*), the username,
 the domain (RDP), the sealed password, the linked SSH key, the full chain of jump hosts with the
@@ -79,7 +79,7 @@ Click the name of the SSH key or of a jump host to open its details.
 ![RDP connection details: host, port 3389, username, domain and jump host](/assets/captures/connexion-rdp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![RDP connection details: host, port 3389, username, domain and jump host](/assets/captures/connexion-rdp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Broken links
+### Broken links { #liens-rompus }
 
 The key and the jump host are **links** to other secrets: they grant no rights. If the target is
 missing, the details say so:
@@ -94,17 +94,17 @@ missing, the details say so:
 In a shared locker, a link to your personal locker is allowed, but the other members see it as
 broken.
 
-## Finding your connections
+## Finding your connections { #retrouver-vos-connexions }
 
 The **Connexions** (*Connections*) chip, above the list, gathers SSH and RDP connections; the
 **Clés SSH** (*SSH keys*) chip gathers keys.
 
-## Editing a connection
+## Editing a connection { #modifier-une-connexion }
 
 Click **Modifier** (*Edit*). Leave the password empty to keep it, or tick **Effacer le mot de
 passe actuel** (*Clear the current password*). The other fields can be changed directly.
 
-## The vault does not open sessions
+## The vault does not open sessions { #le-coffre-nouvre-pas-de-session }
 
 Hirzla launches neither an SSH client nor a Remote Desktop client, runs no SSH agent and does not
 hand the password to the RDP client. To connect:
@@ -122,7 +122,7 @@ From the command line, `hirzla connexion voir NOM` displays the corresponding `s
     password to the RDP client) is neither coded nor yet specified: ADR 0067 defers it to a later
     decision.
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla cle-ssh ajouter "Clé d'administration" ~/.ssh/id_ed25519 --phrase

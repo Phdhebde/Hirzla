@@ -13,7 +13,7 @@ audit has taken place, and the CSPN evaluation has been postponed.
 Designed following the recommendations of ANSSI (the French national cybersecurity agency).
 Neither certified nor qualified to date.
 
-## Official test vectors
+## Official test vectors { #vecteurs-de-test-officiels }
 
 The `crates/hirzla-crypto/tests/vectors/` folder contains 19 vector files:
 
@@ -35,7 +35,7 @@ KeePass import, RFC 8439 and 4231, SP 800-38A, FIPS 197 and eSTREAM.
     There is no official vector for Shamir sharing. It is covered by property tests, a χ²
     statistical test and a dudect-style constant-time test.
 
-## Cross-tests
+## Cross-tests { #tests-croises }
 
 As test dependencies only, AWS-LC's results are compared with those of a second implementation,
 in both directions:
@@ -43,7 +43,7 @@ in both directions:
 - RustCrypto `ml-kem`, `ml-dsa`, `p384`, `aes-gcm`, `aes-kw` and `hkdf`;
 - Argon2id against the reference C implementation (`argon2-kdf`), on Linux and macOS.
 
-## Fuzzing
+## Fuzzing { #fuzzing }
 
 17 fuzzing targets cover the decoders that read external data:
 
@@ -60,7 +60,7 @@ in both directions:
     block), run on every push to `main` and once a week. There is no target for the SQLite
     container of a vault supplied by a third party.
 
-## Policies checked by tests
+## Policies checked by tests { #politiques-verifiees-par-des-tests }
 
 - `unsafe` forbidden outside the hardware access module (`hirzla-keystore`) and a few listed
   mobile entry points: `unsafe_policy.rs` test.
@@ -70,12 +70,12 @@ in both directions:
   `cargo deny` (one advisory ignored, RUSTSEC-2024-0370, concerning `proc-macro-error`, an
   unmaintained build dependency).
 
-## Internal security review
+## Internal security review { #revue-de-securite-interne }
 
 The [internal review](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluation/revue-interne.md)
 (in French) is carried out by the project itself. **It is not an external audit.**
 
-### Pass of 2026-11-15 (entire code base)
+### Pass of 2026-11-15 (entire code base) { #passe-du-2026-11-15-ensemble-du-code }
 
 | Finding | Severity | Status |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ The [internal review](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluati
 | R10: inaccurate dependency diagram in the guidelines | Informational | Unchanged |
 | R11: no fuzzing target for SQLite | Low | Unchanged |
 
-### Pass of 2026-12-02 (`hirzlad` server)
+### Pass of 2026-12-02 (`hirzlad` server) { #passe-du-2026-12-02-serveur-hirzlad }
 
 | Finding | Severity | Status |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ The [internal review](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluati
 | R19: operation decoded without a budget before access control | Medium | Resolved in 2.2.0 |
 | R20: unsealed content decoded without a budget by devices | Low to medium | **Open**: a member who can write in a locker can make that locker's devices consume memory |
 
-## CSPN evaluation
+## CSPN evaluation { #evaluation-cspn }
 
 !!! warning "Limitation"
     Hirzla is **neither certified nor qualified**. The intended CSPN evaluation has been
@@ -128,7 +128,7 @@ The [internal review](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluati
   (in French) contains 93 cases. **None has been formally executed** (no box ticked), even
   though versions have been published since 1.0.0.
 
-## Third-party audits
+## Third-party audits { #audits-tiers }
 
 **No third-party audit of Hirzla has taken place.** Some dependencies have their own history:
 AWS-LC has a FIPS 140-3 validated module, which Hirzla does not use (built without FIPS mode);

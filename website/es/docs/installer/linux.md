@@ -15,7 +15,7 @@ interfaz gráfica, un archivo comprimido contiene únicamente la línea de coman
     están firmados con GPG ni se distribuyen mediante un repositorio de paquetes: verifique el
     archivo descargado ([Descargar](index.md#verifier-le-fichier-telecharge)).
 
-## Dependencias
+## Dependencias { #dependances }
 
 Los paquetes declaran estas dependencias, que el gestor de paquetes instala desde los
 repositorios de la distribución (o desde su réplica interna):
@@ -30,7 +30,7 @@ repositorios de la distribución (o desde su réplica interna):
 En RHEL y openSUSE no se ha comprobado la disponibilidad de WebKitGTK 4.1 ni de
 `ayatana-appindicator`.
 
-## Instalar el paquete
+## Instalar el paquete { #installer-le-paquet }
 
 === "Debian, Ubuntu"
 
@@ -70,7 +70,7 @@ pantalla **Bienvenue dans Hirzla** (*Bienvenido a Hirzla*): haga clic en **Crée
 La bóveda se crea en `~/.local/share/hirzla/coffre.hirzla` (o
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` si esta variable está definida).
 
-## Archivo de la línea de comandos
+## Archivo de la línea de comandos { #archive-de-la-ligne-de-commande }
 
 Para un servidor, un equipo sin interfaz gráfica o una distribución sin paquete adecuado,
 `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contiene:
@@ -99,13 +99,13 @@ Para un servidor, un equipo sin interfaz gráfica o una distribución sin paquet
 
 El archivo no contiene la aplicación de escritorio. La glibc 2.34 sigue siendo necesaria.
 
-## Área de notificación
+## Área de notificación { #zone-de-notification }
 
 El icono de Hirzla aparece en el área de notificación si el escritorio tiene una. GNOME no la
 tiene sin una extensión (por ejemplo, «AppIndicator»): en ese caso, al cerrar la ventana se
 bloquea la bóveda y se detiene la aplicación, algo que Hirzla le indica.
 
-## Bloquear la memoria del núcleo
+## Bloquear la memoria del núcleo { #verrouiller-la-memoire-du-noyau }
 
 Para que ningún secreto pueda escribirse en el archivo de intercambio (swap), el núcleo bloquea
 su memoria cuando el límite `memlock` de su cuenta lo permite. Aumente este límite (por ejemplo,
@@ -120,7 +120,7 @@ Resultado esperado: «Mémoire verrouillée : appliqué» (*Memoria bloqueada: a
 y macOS, la memoria del núcleo no se bloquea (consulte
 [Modelo de amenazas y límites](../securite/modele-de-menace.md)).
 
-## Llave de seguridad FIDO2
+## Llave de seguridad FIDO2 { #cle-de-securite-fido2 }
 
 Una llave de seguridad FIDO2 compatible con la extensión `hmac-secret` puede desbloquear la
 bóveda (**Réglages › Sécurité › Déverrouillage**, *Ajustes › Seguridad › Desbloqueo*). Según la
@@ -128,12 +128,12 @@ distribución, el acceso a una llave USB puede requerir una regla udev de la dis
 fabricante. El chip TPM no se utiliza. Consulte
 [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
-## Autocompletado
+## Autocompletado { #saisie-automatique }
 
 El autocompletado en otra aplicación funciona en X11. En Wayland sin un servidor X accesible, el
 botón **Saisir dans une application…** (*Escribir en una aplicación…*) no aparece.
 
-## Desinstalar
+## Desinstalar { #desinstaller }
 
 `sudo apt remove hirzla` o `sudo dnf remove hirzla`. Su bóveda no se elimina: consulte
 [Desinstalar Hirzla](desinstaller.md).

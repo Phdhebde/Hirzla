@@ -9,7 +9,7 @@ Die Deinstallation von Hirzla entfernt die ausführbaren Dateien, aber **niemals
 Die verschlüsselte Datei bleibt zusammen mit Ihren Einstellungen auf dem Rechner. Diese Seite
 erklärt, wie Sie auf jedem System deinstallieren und was danach wo zurückbleibt.
 
-## Vor der Deinstallation
+## Vor der Deinstallation { #avant-de-desinstaller }
 
 - **Sie möchten Ihre Geheimnisse behalten?** Sichern Sie die Tresordatei (siehe Tabelle weiter
   unten) und bewahren Sie Ihr Master-Passwort oder Ihr Wiederherstellungskit auf. Diese Datei
@@ -28,7 +28,7 @@ erklärt, wie Sie auf jedem System deinstallieren und was danach wo zurückbleib
     Das Löschen eines Tresors überschreibt die Datei nicht: Es garantiert nicht das physische
     Löschen auf einer SSD oder einem Journaling-Dateisystem.
 
-## Deinstallieren
+## Deinstallieren { #desinstaller }
 
 === "Windows"
 
@@ -68,7 +68,7 @@ erklärt, wie Sie auf jedem System deinstallieren und was danach wo zurückbleib
 
     Beim Archiv der Kommandozeile löschen Sie den Ordner, in den Sie es entpackt hatten.
 
-## Was auf dem Rechner zurückbleibt
+## Was auf dem Rechner zurückbleibt { #ce-qui-reste-sur-le-poste }
 
 Diese Dateien gehören Ihrem Konto. Kein Installationsprogramm entfernt sie.
 
@@ -89,7 +89,7 @@ außerdem eigene Daten (Design, Anzeigedauer eines aufgedeckten Geheimnisses) in
 Die Anteile eines Wiederherstellungskits und die Exportdateien von Schließfächern
 (`.hirzla-export`) liegen dort, wo Sie sie gespeichert haben.
 
-## Alles löschen
+## Alles löschen { #tout-effacer }
 
 Um nichts zurückzulassen, nach der Deinstallation:
 

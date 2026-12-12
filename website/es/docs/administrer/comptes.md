@@ -12,7 +12,7 @@ Una **cuenta** es la clave pública de miembro de una persona, inscrita en el re
 transparencia del servidor. El administrador nunca ve una contraseña ni una clave privada:
 recibe un archivo de claves públicas, verifica su huella por otro canal y después lo inscribe.
 
-## Visión general
+## Visión general { #vue-densemble }
 
 | Paso | Quién | Cómo |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ recibe un archivo de claves públicas, verifica su huella por otro canal y despu
 El orden de los pasos 3 y 6 puede invertirse: un equipo que se une antes de que se cree su
 cuenta queda vinculado, pero el servidor solo lo reconoce una vez creada la cuenta.
 
-## Crear una cuenta
+## Crear una cuenta { #creer-un-compte }
 
 El servidor debe estar desellado ([Sello](sceau.md)). Con las opciones comunes `$ADM`:
 
@@ -58,7 +58,7 @@ Rang dans le journal des clés : 4
 La inscripción es pública dentro del servidor: los equipos verifican cada clave en el registro
 de transparencia antes de compartir un casillero con ella.
 
-## Generar el enlace de invitación
+## Generar el enlace de invitación { #produire-le-lien-dinvitation }
 
 El enlace de invitación reúne lo que un equipo necesita para unirse al servidor: la dirección,
 el certificado de la autoridad del sitio y la huella del servidor. Es **idéntico para todos**
@@ -79,7 +79,7 @@ los miembros y no contiene **ningún secreto**.
   bloqueo y funciona mientras el servidor está en marcha. Ejecútelo con una cuenta que pueda
   leer `hirzlad.seal` (por ejemplo, `sudo -u hirzlad`).
 
-## Transmitir la huella del servidor
+## Transmitir la huella del servidor { #transmettre-lempreinte-du-serveur }
 
 El enlace ya contiene la huella del servidor, y el equipo la compara con la clave presentada
 antes de autenticarse. Aun así, transmítala por otro canal, para que un miembro pueda verificar
@@ -104,7 +104,7 @@ printf %s "EMPREINTE_HEXADECIMALE_DE_96_CARACTERES" | tr a-f A-F \
     | basenc --base16 -d | base32 -w0 | cut -c1-20
 ```
 
-## Cuando un miembro deja la organización
+## Cuando un miembro deja la organización { #quand-un-membre-quitte-lorganisation }
 
 `hirzlad admin` no tiene **ningún comando para listar, desactivar o eliminar una cuenta**. La
 salida se gestiona desde los equipos:
@@ -123,7 +123,7 @@ salida se gestiona desde los equipos:
     próxima conexión (versión 2.1.0, servidor 2.1 o posterior), pero un dispositivo que no
     vuelve a conectarse nunca conserva lo que ya había leído.
 
-## Tipos de cuenta y casillero de política
+## Tipos de cuenta y casillero de política { #types-de-compte-et-casier-de-politique }
 
 !!! info "Próxima versión"
     Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0).

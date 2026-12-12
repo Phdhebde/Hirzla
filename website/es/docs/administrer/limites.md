@@ -8,7 +8,7 @@ description: Límites de conexión, cuotas por casillero, retención y limitacio
 Esta página reúne los límites que aplica `hirzlad`, los que usted puede ajustar, el plazo de
 retención de los datos y las limitaciones conocidas de la versión 2.2.0.
 
-## Límites de conexión ajustables
+## Límites de conexión ajustables { #bornes-de-connexion-reglables }
 
 Estas opciones de `hirzlad serve` existen desde la versión 1.0.0 (ADR 0051). Un valor nulo, fuera
 de límites o no entero, un límite por origen superior al total, o una opción desconocida o
@@ -28,7 +28,7 @@ también los límites de descriptores y de tareas del sistema (`LimitNOFILE`, `T
 systemd) si incrementa `--max-connections`. Los límites aplicados se muestran al arrancar
 (`bounds: …`).
 
-## Límites fijos
+## Límites fijos { #bornes-fixes }
 
 | Límite | Valor | Desde |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ systemd) si incrementa `--max-connections`. Los límites aplicados se muestran a
 | Decodificación de una trama recibida de un dispositivo | 2^19 elementos CBOR como máximo | 2.2.0 |
 | Parte del sello, archivo de clave de miembro, certificado de AC del enlace | 64 KiB cada uno | 1.0.0 |
 
-## Cuotas por casillero
+## Cuotas por casillero { #quotas-par-casier }
 
 No ajustables. Por encima, el equipo recibe el rechazo «quota dépassé» (código 8).
 
@@ -56,7 +56,7 @@ Todo el estado, incluidos los fragmentos de archivos adjuntos, se vuelve a carga
 desellar: la memoria RAM se dimensiona según el volumen realmente almacenado, acotado por estas
 cuotas.
 
-## Retención y purga
+## Retención y purga { #retention-et-purge }
 
 | Dato | Duración | Ajuste |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ en `hirzlad admin etat`.
 La reescritura del registro pasa por un archivo temporal: prevea aproximadamente el doble del
 tamaño de `records.log` en el disco.
 
-## Limitaciones conocidas
+## Limitaciones conocidas { #limites-connues }
 
 !!! warning "Limitación"
     **Parada con `SIGTERM` sin evento.** `hirzlad` no intercepta `SIGTERM` ni `SIGINT`: se
@@ -119,7 +119,7 @@ tamaño de `records.log` en el disco.
     **Solo direcciones IP.** `--listen`, `--admin-listen` y `hirzlad admin --serveur` no aceptan
     nombres de host: `hirzlad` no realiza ninguna resolución de nombres.
 
-## Véase también
+## Véase también { #voir-aussi }
 
 - [ADR 0051, límites de conexión](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0051-bornes-de-connexion-de-hirzlad.md) (en francés)
 - [ADR 0093, cuotas, tramas, bloqueo y parada](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) (en francés)

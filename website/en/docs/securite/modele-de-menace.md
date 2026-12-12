@@ -18,7 +18,7 @@ The reference document is
 (hardware unlocking, freezing, approvals and quarantine have been delivered since). This page
 reflects version 2.2.0.
 
-## What is protected (the assets)
+## What is protected (the assets) { #ce-qui-est-protege-les-actifs }
 
 - Secrets, their metadata (titles, addresses, locker names) and their history.
 - Keys: device key, member key, device keys, locker keys, server keys, publisher key.
@@ -28,7 +28,7 @@ reflects version 2.2.0.
 - The Server mode state on the workstation (pinned server key, operations not yet sent).
 - The delivery chain: binaries, client manifest, update packages.
 
-## The attackers considered
+## The attackers considered { #les-attaquants-consideres }
 
 | Attacker | Capability | Main countermeasure |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ reflects version 2.2.0.
 | Author of a booby-trapped file (KeePass, CSV, export, vault, share) | Crash or exhaust the core | Strict and bounded decoders, 17 fuzzing targets |
 | Share thief | Open a vault or unseal the server | Shamir threshold `t`, signed and verified shares, rate-limited attempts |
 
-## What Hirzla guarantees
+## What Hirzla guarantees { #ce-que-hirzla-garantit }
 
 - **Confidentiality against the server and the network**, including against a quantum adversary
   for the content of secrets.
@@ -57,55 +57,55 @@ reflects version 2.2.0.
 - **Signed offline updates**, with no rollback to an earlier version by this route.
 - **Malformed input bounded** before any costly computation.
 
-## What Hirzla does not protect against
+## What Hirzla does not protect against { #ce-que-hirzla-ne-protege-pas }
 
-### A workstation compromised while the vault is unlocked
+### A workstation compromised while the vault is unlocked { #le-poste-compromis-pendant-que-le-coffre-est-ouvert }
 
 An attacker who is an administrator of the workstation, or malware active in your session while
 the vault is unlocked, reads what you read. Software running under your account can also launch
 and drive a genuine signed client. Core isolation and automatic locking narrow the window, but
 do not close it.
 
-### A weak master password
+### A weak master password { #un-mot-de-passe-maitre-faible }
 
 Except for a vault bound to the workstation (macOS only), a copied vault is protected only by
 Argon2id and by the strength of your password. An enrolled FIDO2 key also opens a copy of the
 vault on another machine, with the physical key and its PIN.
 
-### Windows Hello and Touch ID
+### Windows Hello and Touch ID { #windows-hello-et-touch-id }
 
 These two methods rely on RSA and P-256, with no post-quantum variant. They are disabled by
 default and require explicit acceptance of the risk. See
 [Post-quantum cryptography](cryptographie.md#ce-qui-nest-pas-post-quantique).
 
-### Physical erasure
+### Physical erasure { #leffacement-physique }
 
 On an SSD or a journaling file system, physical erasure of a file is not guaranteed. Deleting a
 vault from the device removes access through the application, but does not overwrite the file.
 Purging erases the data keys (cryptographic erasure), with no guarantee regarding the copies
 that the medium keeps.
 
-### Memory
+### Memory { #la-memoire }
 
 The core's memory is not locked on macOS, on Windows, and on Linux without
 `LimitMEMLOCK=infinity`. During a KeePass import, the internal buffers of two parsing libraries
 (`flate2`, `quick-xml`) are not erased. The application's web view keeps the secret you display
 for as long as it is on screen.
 
-### What has already been read
+### What has already been read { #ce-qui-a-deja-ete-lu }
 
 A removed member or device keeps what it has already read or copied. A version written at the
 very moment of its removal may remain readable to it. After a revocation, change sensitive
 passwords: the application lists the secrets concerned.
 
-### A revoked device that stays offline
+### A revoked device that stays offline { #lappareil-revoque-hors-ligne }
 
 Erasing a revoked device (2.1.0) is **cooperative**: the device erases its shared lockers at its
 next connection, after verifying the revocation signed with the member key. A device that stays
 offline, or a modified client, does not apply it. Removing a member from a locker does not yet
 erase that locker from their devices.
 
-### Trust on first contact
+### Trust on first contact { #la-confiance-au-premier-contact }
 
 Before the workstation has received the first head of the transparency log, a malicious server
 can substitute a key: only an out-of-band fingerprint comparison (in person, by telephone)
@@ -113,29 +113,29 @@ detects it. Compare the server fingerprint when connecting to the server, and a 
 fingerprint before entrusting them with a sensitive locker. A new workstation also does not
 detect a server restored from a backup.
 
-### Rolling back a local vault
+### Rolling back a local vault { #le-retour-en-arriere-dun-coffre-local }
 
 Replacing the vault file with an older copy is not detected offline: no hardware counter is
 used. In Server mode, synchronisation reveals it.
 
-### Metadata seen by the server
+### Metadata seen by the server { #les-metadonnees-vues-par-le-serveur }
 
 Locker and member identifiers, (padded) sizes, connection times, the graph of operations,
 compaction acknowledgements, date of last authentication to the nearest day. See
 [Blind server](serveur-aveugle.md).
 
-### Locker owners
+### Locker owners { #les-proprietaires-de-casier }
 
 A malicious senior owner who acts first wins. With two owners and the default quorum of 2, the
 more recent owner cannot remove the more senior one.
 
-### A stolen, unlocked certifying device
+### A stolen, unlocked certifying device { #un-appareil-de-certification-vole-et-deverrouille }
 
 It can certify rogue devices in the member's name. This is **detected** (alert
 “appareil inconnu inscrit à votre nom”, *unknown device enrolled in your name*), not prevented.
 Revoke the rogue device.
 
-### The delivery chain
+### The delivery chain { #la-chaine-de-livraison }
 
 - The publisher key signs the client manifests in GitHub's integration pipeline, where it is
   stored as a secret (accepted risk,
@@ -145,7 +145,7 @@ Revoke the rogue device.
 - Anyone who can write to the installation directory can reinstall an older complete version.
   The installers (MSI, deb, rpm, pkg) do not prevent a rollback.
 
-### Decoys and other announced features not coded
+### Decoys and other announced features not coded { #leurres-et-autres-fonctions-annoncees-non-codees }
 
 !!! warning "Not yet available"
     Specified but not yet coded: **decoy credentials** (thief traps), announced in
@@ -153,7 +153,7 @@ Revoke the rogue device.
     emitted. Likewise, approval of a device before unsealing (ADR 0084, proposed) and the locked
     allocator (ADR 0060, proposed) have no code.
 
-### Everything else
+### Everything else { #le-reste }
 
 - **Denial of service**: bounded by quotas and timeouts, with no guarantee of resistance.
 - **Physical side channels** (emanations, power consumption): out of scope; the code compares
@@ -167,7 +167,7 @@ Revoke the rogue device.
     Not among the published files: Android and iOS applications. They are not covered by this
     page.
 
-## Assumptions of use
+## Assumptions of use { #hypotheses-dusage }
 
 These protections hold if:
 

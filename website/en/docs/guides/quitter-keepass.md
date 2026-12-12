@@ -11,7 +11,7 @@ your personal locker, recreates your groups as folders and keeps the attachments
 need to go through a plain-text CSV export. This page explains how to do it and what is
 carried over.
 
-## What Hirzla offers compared with KeePass
+## What Hirzla offers compared with KeePass { #ce-que-hirzla-apporte-par-rapport-a-keepass }
 
 Both keep your passwords in a local encrypted file, with no account and no cloud. Hirzla
 adds:
@@ -23,7 +23,7 @@ adds:
   ([Server mode](../decouvrir/modes.md));
 - a browser extension that fills only on the exact origin, over https.
 
-## Accepted databases
+## Accepted databases { #bases-acceptees }
 
 Hirzla accepts KDBX 3.1 (and 3.0), 4.0 and 4.1 databases, encrypted with AES-256 or ChaCha20,
 protected by a password, a key file or both, up to 64 MiB and 100,000 entries. KeePass 1
@@ -31,7 +31,7 @@ databases (`.kdb`, KDBX 2) and Twofish encryption are refused. The details, and 
 error message that a refused database displays, are in
 [Import from KeePass or a CSV file](../utiliser/importer.md#bases-acceptees).
 
-## Importing
+## Importing { #importer }
 
 1. In KeePass or KeePassXC, make a backup of your database and note its password and, if
    applicable, the location of its key file.
@@ -56,7 +56,7 @@ From the command line, with the vault unlocked: `hirzla import-kdbx BASE.kdbx`, 
 The database file is not modified and is not sent anywhere. Hirzla does not keep a copy of
 it: once you have checked the import, keep or delete your old database as you see fit.
 
-## What is carried over
+## What is carried over { #ce-qui-est-repris }
 
 | In KeePass | In Hirzla |
 | --- | --- |
@@ -74,7 +74,7 @@ it: once you have checked the import, keep or delete your old database as you se
 | Expiry date | “Expiration” custom field |
 | Non-standard auto-type settings | “Saisie automatique KeePass” (*KeePass auto-type*) custom field |
 
-## What is not carried over
+## What is not carried over { #ce-qui-nest-pas-repris }
 
 - **Entry history**: only the current version is imported; the report counts the versions
   left behind.
@@ -95,7 +95,7 @@ same folder, which you can rename or move afterwards.
     over if you export the locker. Keep your KeePass database for as long as you might need an
     attachment.
 
-## After the import
+## After the import { #apres-limport }
 
 1. Browse a few secrets and check usernames, passwords and addresses.
 2. Install the [browser extension](../installer/extension.md) to fill in your credentials on
@@ -109,7 +109,7 @@ same folder, which you can rename or move afterwards.
     SSD. It remains encrypted with its KeePass password: if that password was weak, also change
     your most important passwords.
 
-## See also
+## See also { #voir-aussi }
 
 - [Import secrets](../utiliser/importer.md)
 - [Import via CSV](migrer-csv.md), if you are coming from another password manager

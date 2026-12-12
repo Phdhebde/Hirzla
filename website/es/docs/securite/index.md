@@ -14,7 +14,7 @@ Diseñado según las recomendaciones de la ANSSI (la agencia nacional de ciberse
 Francia). Hasta la fecha no ha obtenido ninguna certificación ni cualificación. No se ha
 realizado ninguna auditoría externa (véase [Pruebas, revisión y evaluación](evaluation.md)).
 
-## Un núcleo aislado posee las claves
+## Un núcleo aislado posee las claves { #un-noyau-isole-detient-les-cles }
 
 El núcleo `hirzla-core` es un proceso distinto de la aplicación, de la extensión y de la línea de
 comandos. Desde la 2.1.0, cada bóveda abierta tiene su propio núcleo (16 bóvedas como máximo).
@@ -40,7 +40,7 @@ comandos. Desde la 2.1.0, cada bóveda abierta tiene su propio núcleo (16 bóve
     núcleo no está bloqueada: un secreto puede escribirse en el archivo de intercambio de memoria.
     En Linux, `hirzla status` lo indica. Use un archivo de intercambio cifrado.
 
-## El cifrado se hace en el equipo
+## El cifrado se hace en el equipo { #le-chiffrement-se-fait-sur-le-poste }
 
 Cada versión de un secreto se cifra en AES-256-GCM con su propia clave, envuelta a su vez por la
 clave de su casillero. Las claves de casillero se transmiten a los demás dispositivos mediante un
@@ -52,21 +52,21 @@ La bóveda local está sellada con una clave protegida por su contraseña maestr
 Argon2id. Detalles, bibliotecas y excepciones clásicas:
 [Criptografía poscuántica](cryptographie.md).
 
-## El servidor es ciego
+## El servidor es ciego { #le-serveur-est-aveugle }
 
 En modo Servidor, `hirzlad` almacena y retransmite operaciones cifradas y firmadas. No posee
 ninguna clave de casillero: un servidor totalmente comprometido no desella ningún secreto y no
 puede atribuirse un rol. En cambio, sí ve metadatos (identificadores, tamaños, horas, grafo de
 las operaciones). Véase [Servidor ciego y transparencia de claves](serveur-aveugle.md).
 
-## Los derechos los llevan las claves
+## Los derechos los llevan las claves { #les-droits-sont-portes-par-des-cles }
 
 Leer un casillero exige poseer un sobre de su clave, cifrado para su dispositivo. Escribir exige
 una firma de dispositivo que los demás miembros acepten. Retirar a un miembro rota la clave del
 casillero. Un **registro de transparencia** permite a cada equipo detectar una clave pública
 sustituida por el servidor.
 
-## Sin conexión y sin telemetría
+## Sin conexión y sin telemetría { #hors-ligne-sans-telemetrie }
 
 - El modo Self funciona sin ninguna red. El modo Servidor solo contacta con el servidor que usted
   ha configurado.
@@ -77,7 +77,7 @@ sustituida por el servidor.
 - Si designa el servidor por un nombre, el equipo lo resuelve con el DNS del sistema: la consulta
   es visible en la red. En una red sensible, use una dirección IP.
 
-## Lo que el usuario ve a diario
+## Lo que el usuario ve a diario { #ce-que-lutilisateur-voit-au-quotidien }
 
 | Protección | Comportamiento por defecto |
 | --- | --- |
@@ -91,7 +91,7 @@ sustituida por el servidor.
     escritorio: debe estar en ejecución. Las notificaciones de suspensión de Windows y de macOS no
     se han probado en un parque de equipos reales.
 
-## Para saber más
+## Para saber más { #pour-aller-plus-loin }
 
 | Página | Pregunta |
 | --- | --- |

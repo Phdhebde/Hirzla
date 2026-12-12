@@ -12,14 +12,14 @@ robado o eliminado. Estas funciones están disponibles desde la versión 2.1.0, 
 inscripción de un dispositivo (ADR 0081, en francés, anunciado en las notas de la 2.0.0, que no
 llegó a publicarse).
 
-## Dispositivo de certificación
+## Dispositivo de certificación { #appareil-de-certification }
 
 El equipo que se unió primero al servidor posee su **clave de miembro**: es un **dispositivo de
 certificación**. Solo él puede añadir un dispositivo a su cuenta y revocar un dispositivo. Un
 dispositivo añadido después **nunca** es dispositivo de certificación: lee y escribe en sus
 casilleros compartidos, pero no puede inscribir ni revocar.
 
-## La lista de sus dispositivos
+## La lista de sus dispositivos { #la-liste-de-vos-appareils }
 
 **Serveur › Vos appareils** muestra los dispositivos inscritos a su nombre, tal como este
 equipo los conoce desde la última sincronización:
@@ -36,7 +36,7 @@ equipo los conoce desde la última sincronización:
 
 Por línea de comandos: `hirzla appareil liste`.
 
-## Añadir un dispositivo
+## Añadir un dispositivo { #ajouter-un-appareil }
 
 En la versión 2.2.0, el dispositivo que se añade es un **equipo** en el que usted usa la
 **línea de comandos**. La aplicación de escritorio sabe certificar un nuevo dispositivo, pero no
@@ -97,7 +97,7 @@ invitación como código QR*) de la aplicación hace lo mismo.
     **Ajouter un appareil** ya menciona un teléfono; en la versión 2.2.0, solo un equipo con la
     línea de comandos puede unirse a su cuenta. Consulte [Teléfonos](../installer/telephones.md).
 
-## Revocar un dispositivo
+## Revocar un dispositivo { #revoquer-un-appareil }
 
 1. Desde un **dispositivo de certificación**, abra **Serveur › Vos appareils** y sincronice.
 2. Reconozca el dispositivo por su código y haga clic en **Révoquer** en su línea.
@@ -127,7 +127,7 @@ miembro; revoque el dispositivo desde un dispositivo de certificación*).
 Por línea de comandos: `hirzla appareil revoquer APPAREIL` (confirmación con `oui`, o `--oui`
 fuera de un terminal).
 
-### Los secretos que cambiar
+### Los secretos que cambiar { #les-secrets-a-changer }
 
 Tras la revocación, el recuadro lista los secretos de los casilleros que el dispositivo podía
 leer: «L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier :
@@ -136,7 +136,7 @@ dispositivo revocado ya no recibirá nada; lo que ya leía pudo copiarlo: cambie
 contraseñas en sus sitios o máquinas y actualícelas aquí*). Cámbielas empezando por las más
 sensibles.
 
-## Borrado al revocar
+## Borrado al revocar { #effacement-a-la-revocation }
 
 En su siguiente conexión al servidor, un dispositivo revocado verifica su revocación firmada y,
 después, **borra sus casilleros compartidos** y su vinculación al servidor. Su casillero
@@ -153,7 +153,7 @@ equipo a su cuenta como un dispositivo nuevo*).
     permanece sin conexión, o cuyo software ha sido modificado, conserva su copia. Lo que leyó
     antes pudo copiarlo: solo el cambio de contraseñas y la rotación de claves le protegen.
 
-## Dispositivo perdido o robado
+## Dispositivo perdido o robado { #appareil-perdu-ou-vole }
 
 1. Desde otro dispositivo de certificación, **revóquelo** de inmediato (véase más arriba). La
    bóveda del dispositivo perdido sigue cifrada con su contraseña maestra, pero la revocación le
@@ -175,7 +175,7 @@ conserva una copia de su archivo.
     depositarios (`roles.md`, en francés) está programada en una biblioteca, pero no está
     expuesta ni en la aplicación ni en la línea de comandos.
 
-## Si aparece un dispositivo desconocido
+## Si aparece un dispositivo desconocido { #si-un-appareil-inconnu-apparait }
 
 El registro de transparencia de claves indica «Appareil inconnu inscrit à votre nom»
 (*dispositivo desconocido inscrito a su nombre*) cuando un dispositivo que usted no ha inscrito

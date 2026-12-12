@@ -11,14 +11,14 @@ devices*) card lists them, and lets you revoke a lost, stolen or deleted device.
 have been available since version 2.1.0, as has device enrolment (ADR 0081, announced in the
 notes for 2.0.0, which was not released).
 
-## Certifying device
+## Certifying device { #appareil-de-certification }
 
 The workstation that joined the server first holds your **member key**: it is a **certifying
 device**. Only it can add a device to your account and revoke a device. A device added later is
 **never** a certifying device: it reads and writes in your shared lockers, but can neither
 enrol nor revoke.
 
-## The list of your devices
+## The list of your devices { #la-liste-de-vos-appareils }
 
 **Serveur › Vos appareils** shows the devices enrolled in your name, as this workstation has
 known them since the last synchronisation:
@@ -34,7 +34,7 @@ known them since the last synchronisation:
 
 On the command line: `hirzla appareil liste`.
 
-## Adding a device
+## Adding a device { #ajouter-un-appareil }
 
 In version 2.2.0, the device to add is a **workstation** on which you use the **command line**.
 The desktop application can certify a new device, but cannot itself be the new device: on first
@@ -93,7 +93,7 @@ invitation link as a QR code*) button does the same.
     card already mentions a phone; in version 2.2.0, only a workstation with the command line
     can join your account. See [Phones](../installer/telephones.md).
 
-## Revoking a device
+## Revoking a device { #revoquer-un-appareil }
 
 1. From a **certifying device**, open **Serveur › Vos appareils** and synchronise.
 2. Recognise the device by its code, then click **Révoquer** on its line.
@@ -120,7 +120,7 @@ member key. Revoke the device from a certifying device.*).
 On the command line: `hirzla appareil revoquer APPAREIL` (confirm with `oui`, or `--oui`
 outside a terminal).
 
-### Secrets to change
+### Secrets to change { #les-secrets-a-changer }
 
 After revocation, the box lists the secrets in the lockers the device could read:
 “L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier : changez
@@ -129,7 +129,7 @@ device will no longer receive anything. Whatever it could already read, it may h
 change these passwords on their sites or machines, then update them here.*). Change them,
 starting with the most sensitive.
 
-## Erasure on revocation
+## Erasure on revocation { #effacement-a-la-revocation }
 
 The next time it connects to the server, a revoked device checks its signed revocation, then
 **erases its shared lockers** and its attachment to the server. Its personal locker and its
@@ -146,7 +146,7 @@ workstation to your account as a new device.*).
     whose software has been modified, keeps its copy. Whatever it read before, it may have
     copied: only changing the passwords and rotating the keys protect you.
 
-## Lost or stolen device
+## Lost or stolen device { #appareil-perdu-ou-vole }
 
 1. From another certifying device, **revoke it** immediately (see above). The vault on the lost
    device remains encrypted by its master password, but revocation prevents it from reading
@@ -167,7 +167,7 @@ its file.
     password. Account recovery by trustees (`roles.md`) is coded in a library but is exposed
     neither in the application nor on the command line.
 
-## If an unknown device appears
+## If an unknown device appears { #si-un-appareil-inconnu-apparait }
 
 The key transparency log reports “Appareil inconnu inscrit à votre nom” (*Unknown device
 enrolled in your name*) when a device you did not enrol is registered under your identity. The

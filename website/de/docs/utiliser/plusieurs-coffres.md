@@ -15,7 +15,7 @@ wurde).
 Die Anwendung zeigt die eingetragenen Tresore an und entsperrt sie. Eintragen, Umbenennen oder
 Entfernen aus der Liste erfolgt über die Befehlszeile.
 
-## Was die Anwendung kann
+## Was die Anwendung kann { #ce-que-fait-lapplication }
 
 Sobald zwei Tresore eingetragen sind, erscheint oben im Fenster eine Registerkartenleiste
 **Coffres** (*Tresore*), eine Registerkarte pro Tresor, benannt nach seinem Alias. Eine Form zeigt
@@ -40,7 +40,7 @@ Die Browsererweiterung fragt jeden entsperrten Tresor ab und kennzeichnet alle Z
 „Coffre : alias“ (*Tresor: Alias*). Ein gesperrter Tresor wird nie abgefragt. Siehe
 [Im Browser ausfüllen und speichern](navigateur.md).
 
-## Was über die Befehlszeile läuft
+## Was über die Befehlszeile läuft { #ce-qui-passe-par-la-ligne-de-commande }
 
 Einen weiteren Tresor eintragen, ihn umbenennen, den Standardtresor ändern oder einen Tresor aus
 der Liste entfernen ist in der Anwendung 2.2.0 nicht möglich:
@@ -70,7 +70,7 @@ hirzla --coffre client-mairie ls
 Die Anwendung sieht den neuen Tresor, sobald er eingetragen ist. Einzelheiten zu den Befehlen
 finden Sie unter [Tresore, Entsperren, Wiederherstellung](../cli/coffre.md).
 
-## Wo die Tresore liegen
+## Wo die Tresore liegen { #ou-sont-les-coffres }
 
 Der Alias jedes Tresors ist lesbar, ohne ihn zu entsperren: Wählen Sie einen Namen, der nichts
 Sensibles verrät.
@@ -81,7 +81,7 @@ Sensibles verrät.
 | macOS | `~/Library/Application Support/Hirzla/coffres` | `~/Library/Application Support/Hirzla/coffre.hirzla` |
 | Linux | `~/.config/hirzla/coffres` | `~/.local/share/hirzla/coffre.hirzla` |
 
-## Einschränkungen
+## Einschränkungen { #limites }
 
 !!! warning "Einschränkung"
     - Geheimnisse lassen sich weder kopieren noch von einem Tresor in einen anderen verschieben.

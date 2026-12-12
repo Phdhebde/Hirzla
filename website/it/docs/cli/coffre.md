@@ -10,9 +10,9 @@ gestiscono più casseforti su una postazione, aggiungono metodi di sblocco hardw
 di recupero, cambiano la password principale ed eliminano una cassaforte. Per la posizione della
 CLI e la scelta della cassaforte (`--coffre`), vedere [Primi passi](index.md).
 
-## Creare e sbloccare una cassaforte
+## Creare e sbloccare una cassaforte { #creer-et-ouvrir-un-coffre }
 
-### `init`
+### `init` { #init }
 
 Crea la cassaforte e la sblocca. La nuova password principale viene richiesta due volte.
 
@@ -37,7 +37,7 @@ hirzla init
 `init` non impone una lunghezza minima alla password principale: la scelga con cura
 ([Scegliere una password principale](../guides/mot-de-passe-maitre.md)).
 
-### `unlock`
+### `unlock` { #unlock }
 
 Sblocca la cassaforte con la password principale. Avvia il nucleo se necessario.
 
@@ -65,7 +65,7 @@ Una cassaforte vincolata a un'altra postazione (vedere
 [`methods bind`](#methods-bind-et-methods-unbind)) non si sblocca qui con la sola password: la CLI
 rimanda a `hirzla recovery unlock`.
 
-### `lock`, `stop`, `status`
+### `lock`, `stop`, `status` { #lock-stop-status }
 
 ```text
 hirzla lock
@@ -84,7 +84,7 @@ Questi tre comandi non accettano opzioni e rispondono senza errore se il nucleo 
 Su Linux, `status` avvisa se la memoria del nucleo non è stata bloccata (limite `LimitMEMLOCK`
 del sistema).
 
-### `settings`
+### `settings` { #settings }
 
 Mostra le impostazioni della cassaforte; con un'opzione, le modifica e poi le mostra.
 
@@ -105,9 +105,9 @@ Sono accettati anche `yes`, `no`, `1` e `0`.
 hirzla settings --verrouillage 600 --presse-papiers 15
 ```
 
-## Password principale
+## Password principale { #mot-de-passe-maitre }
 
-### `passwd`
+### `passwd` { #passwd }
 
 Cambia la password principale. Viene richiesta la password attuale, poi la nuova due volte
 (almeno 12 caratteri quando viene digitata al terminale).
@@ -124,14 +124,14 @@ hirzla passwd
 
 Vedere anche [Kit di recupero e password principale](../utiliser/recouvrement.md).
 
-## Metodi di sblocco
+## Metodi di sblocco { #methodes-de-deverrouillage }
 
 Dalla versione 1.1.0, una cassaforte può essere sbloccata anche con Windows Hello, Touch ID o una
 chiave di sicurezza FIDO2 (che deve supportare l'estensione `hmac-secret`). La password principale
 resta sempre valida. Una cassaforte accetta al massimo 8 metodi. Vedere
 [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
-### `methods`
+### `methods` { #methods }
 
 Elenca i metodi della cassaforte, con il loro rango, e quelli che si possono aggiungere su questa
 postazione.
@@ -144,7 +144,7 @@ hirzla methods
 hirzla methods
 ```
 
-### `methods add`
+### `methods add` { #methods-add }
 
 Aggiunge un metodo hardware. La cassaforte deve essere sbloccata; viene richiesta di nuovo la
 password principale, poi il gesto (e il PIN di una chiave FIDO2 se ne richiede uno).
@@ -171,7 +171,7 @@ hirzla methods add fido2
 
 La CLI non aggiunge un metodo TPM: non è distribuito.
 
-### `methods remove`
+### `methods remove` { #methods-remove }
 
 Rimuove un metodo hardware. Si può rimuovere solo l'ultimo metodo aggiunto.
 
@@ -183,7 +183,7 @@ hirzla methods remove RANG
 hirzla methods remove 2
 ```
 
-### `methods bind` e `methods unbind`
+### `methods bind` e `methods unbind` { #methods-bind-et-methods-unbind }
 
 Dalla 2.1.0. Vincola la cassaforte a questa postazione: la sola password principale non la
 sblocca più su un altro dispositivo. Su questa postazione, lo sblocco non cambia. Tra i computer,
@@ -206,7 +206,7 @@ hirzla recovery create 2 3 /Volumes/USB
 hirzla methods bind
 ```
 
-## Kit di recupero
+## Kit di recupero { #kit-de-recouvrement }
 
 Un kit suddivide la possibilità di sbloccare la cassaforte in N parti, di cui T sono sufficienti
 (condivisione di segreto a soglia). Serve se dimentica la password principale o perde la
@@ -234,7 +234,7 @@ hirzla recovery unlock /media/cle1/hirzla-part-1a2b-1.hirzla-part /media/cle2/hi
 
 Affidi ogni parte a una persona o a un luogo diverso, mai tutte nello stesso posto.
 
-## Più casseforti
+## Più casseforti { #plusieurs-coffres }
 
 Dalla versione 2.1.0, una postazione può ospitare fino a 16 casseforti. Ciascuna ha il proprio
 nucleo, la propria password principale e i propri metodi, e si sblocca separatamente. I comandi
@@ -244,7 +244,7 @@ Vedere [Più casseforti](../utiliser/plusieurs-coffres.md).
 L'alias di una cassaforte (da 1 a 64 byte) è leggibile senza sbloccare la cassaforte: non vi
 inserisca nulla di riservato.
 
-### `coffres`
+### `coffres` { #coffres }
 
 Elenca le casseforti registrate e il loro stato. Interroga ogni nucleo in esecuzione, senza
 avviarne nessuno.
@@ -261,7 +261,7 @@ raggiungibile), la modalità (Self o Server con il suo indirizzo) e il percorso 
 hirzla coffres
 ```
 
-### `coffres ajouter`
+### `coffres ajouter` { #coffres-ajouter }
 
 Registra una cassaforte esistente con un alias.
 
@@ -277,7 +277,7 @@ hirzla coffres ajouter ALIAS FICHIER [--defaut]
 hirzla coffres ajouter perso ~/coffres/perso.hirzla --defaut
 ```
 
-### `coffres creer`
+### `coffres creer` { #coffres-creer }
 
 Crea un'ulteriore cassaforte e la registra. La nuova password principale viene richiesta due
 volte. La cassaforte resta bloccata: la sblocchi con `hirzla --coffre ALIAS unlock`.
@@ -297,7 +297,7 @@ hirzla coffres creer travail
 hirzla --coffre travail unlock
 ```
 
-### `coffres rejoindre`
+### `coffres rejoindre` { #coffres-rejoindre }
 
 Crea una cassaforte e la collega al server `hirzlad` di un link di invito, con un nuovo account.
 Se il collegamento non riesce, la cassaforte viene conservata e registrata.
@@ -318,7 +318,7 @@ hirzla coffres rejoindre equipe @invitation.txt
 
 Vedere [Unirsi a un server](../equipe/index.md).
 
-### `coffres enroler`
+### `coffres enroler` { #coffres-enroler }
 
 Aggiunge questo dispositivo al **Suo account esistente** sul server del link. Richiede un
 terminale.
@@ -342,7 +342,7 @@ Procedura:
 hirzla coffres enroler portable "hirzla-invitation:…"
 ```
 
-### `coffres renommer`, `coffres defaut`, `coffres retirer`
+### `coffres renommer`, `coffres defaut`, `coffres retirer` { #coffres-renommer-coffres-defaut-coffres-retirer }
 
 ```text
 hirzla coffres renommer ALIAS NOUVEL_ALIAS
@@ -360,9 +360,9 @@ hirzla coffres retirer ALIAS
 hirzla coffres defaut travail
 ```
 
-## Eliminare una cassaforte
+## Eliminare una cassaforte { #supprimer-un-coffre }
 
-### `coffres supprimer`
+### `coffres supprimer` { #coffres-supprimer }
 
 Dalla 2.2.0. Cancella la cassaforte da questo dispositivo: il suo file, il suo file annesso della
 modalità Server e le chiavi dei suoi metodi hardware. Richiede un terminale (input e standard

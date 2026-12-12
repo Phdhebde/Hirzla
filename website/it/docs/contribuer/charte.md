@@ -13,7 +13,7 @@ riguardano i testi in francese, lingua dell'applicazione e lingua di origine del
 le traduzioni seguono [`docs/traduction.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/traduction.md)
 (in francese).
 
-## Colori
+## Colori { #couleurs }
 
 | Nome | Esadecimale | Uso |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Regole:
 - uno stato si riconosce dalla forma tanto quanto dal colore;
 - la selezione e il passaggio del mouse sono in grigio neutro, mai colorati.
 
-## Caratteri tipografici
+## Caratteri tipografici { #typographies }
 
 Le tre famiglie sono con licenza OFL e **incorporate**: nessun caricamento da un CDN, né
 nell'applicazione né in questo sito.
@@ -55,7 +55,7 @@ nell'applicazione né in questo sito.
 
 Niente titoli di sezione in maiuscolo spaziato: maiuscole e minuscole normali.
 
-## Logo
+## Logo { #logo }
 
 Il simbolo «gli strati»: due anelli esagonali con le aperture sfalsate intorno a un nucleo color
 brace, per i due strati di cifratura, classico e post-quantistico, intorno al segreto.
@@ -74,13 +74,13 @@ scrive «Hirzla», non «HIRZLA».
 Il nome, il logo e le linee guida non sono concessi dalla licenza del software: vedere
 [Licenza](../aide/licence.md#marque).
 
-## Interfaccia
+## Interfaccia { #interface }
 
 - Superfici piatte: lo spazio separa, un tratto sottile solo tra le colonne.
 - Pulsanti a pillola; una sola azione principale per area.
 - Raggi: 12 px per le schede, 20 px per le finestre di dialogo.
 
-## Tono
+## Tono { #ton }
 
 Fattuale, sobrio, diretto, con il **vous** di cortesia (in italiano, il *Lei* o una forma
 impersonale).
@@ -94,7 +94,7 @@ impersonale).
 
 Un messaggio di errore dice che cosa è successo e che cosa fare, senza mai citare un dato segreto.
 
-## Vocabolario imposto
+## Vocabolario imposto { #vocabulaire-impose }
 
 Questi termini sono fissati da [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md)
 (in francese): il francese nell'interfaccia e nella documentazione, l'inglese nel codice. Usate
@@ -122,7 +122,7 @@ Si dice «mode Self» e «mode Serveur», con la maiuscola. Il server si scrive 
 codice. Il verbo d'azione è «déverrouiller» o «ouvrir», lo stato è «ouvert». L'elenco completo,
 con il significato di ogni termine, si trova nel [glossario](../aide/glossaire.md).
 
-## In questo sito
+## In questo sito { #sur-ce-site }
 
 Oltre a quanto precede, le pagine di questo sito seguono alcune regole formali:
 

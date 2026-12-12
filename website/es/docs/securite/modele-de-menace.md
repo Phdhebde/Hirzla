@@ -18,7 +18,7 @@ francés). Ambos documentos datan del 2026-11-15 y van por detrás del código e
 (desde entonces se han entregado el desbloqueo por hardware, la congelación, las aprobaciones y la
 cuarentena). Esta página refleja la versión 2.2.0.
 
-## Lo que está protegido (los activos)
+## Lo que está protegido (los activos) { #ce-qui-est-protege-les-actifs }
 
 - Los secretos, sus metadatos (títulos, direcciones, nombres de casillero) y su historial.
 - Las claves: clave del dispositivo, clave de miembro, claves de los dispositivos, claves de
@@ -29,7 +29,7 @@ cuarentena). Esta página refleja la versión 2.2.0.
 - El estado del modo Servidor en el equipo (clave del servidor fijada, operaciones no enviadas).
 - La cadena de entrega: binarios, manifiesto de clientes, paquetes de actualización.
 
-## Los atacantes considerados
+## Los atacantes considerados { #les-attaquants-consideres }
 
 | Atacante | Capacidad | Defensa principal |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ cuarentena). Esta página refleja la versión 2.2.0.
 | Autor de un archivo con trampa (KeePass, CSV, exportación, bóveda, parte) | Bloquear o agotar el núcleo | Decodificadores estrictos y acotados, 17 objetivos de fuzzing |
 | Ladrón de partes | Abrir una bóveda o desellar el servidor | Umbral `t` de Shamir, partes firmadas y verificadas, intentos frenados |
 
-## Lo que Hirzla garantiza
+## Lo que Hirzla garantiza { #ce-que-hirzla-garantit }
 
 - **Confidencialidad frente al servidor y la red**, incluso frente a un adversario cuántico en lo
   que respecta al contenido de los secretos.
@@ -59,55 +59,55 @@ cuarentena). Esta página refleja la versión 2.2.0.
 - **Actualizaciones sin conexión firmadas**, sin vuelta a una versión anterior por esta vía.
 - **Entradas mal formadas acotadas** antes de cualquier cálculo costoso.
 
-## Lo que Hirzla no protege
+## Lo que Hirzla no protege { #ce-que-hirzla-ne-protege-pas }
 
-### El equipo comprometido mientras la bóveda está abierta
+### El equipo comprometido mientras la bóveda está abierta { #le-poste-compromis-pendant-que-le-coffre-est-ouvert }
 
 Un atacante con derechos de administrador en el equipo, o un software malicioso activo en su
 sesión mientras la bóveda está abierta, lee lo que usted lee. Un software de su cuenta también
 puede lanzar y controlar un cliente firmado auténtico. El aislamiento del núcleo y el bloqueo
 automático reducen la ventana, pero no la cierran.
 
-### Una contraseña maestra débil
+### Una contraseña maestra débil { #un-mot-de-passe-maitre-faible }
 
 Salvo con una bóveda vinculada al equipo (solo macOS), una bóveda copiada solo está protegida por
 Argon2id y por la robustez de su contraseña. Una llave FIDO2 inscrita también abre una copia de la
 bóveda en otra máquina, con la llave física y su PIN.
 
-### Windows Hello y Touch ID
+### Windows Hello y Touch ID { #windows-hello-et-touch-id }
 
 Estos dos métodos se basan en RSA y P-256, sin variante poscuántica. Están desactivados por
 defecto y requieren aceptar expresamente el riesgo. Véase
 [Criptografía poscuántica](cryptographie.md#ce-qui-nest-pas-post-quantique).
 
-### El borrado físico
+### El borrado físico { #leffacement-physique }
 
 En un SSD o en un sistema de archivos con registro por diario, el borrado físico de un archivo no
 está garantizado. Eliminar una bóveda del dispositivo retira el acceso a través de la aplicación,
 pero no sobrescribe el archivo. La purga borra las claves de datos (borrado criptográfico), sin
 garantía sobre las copias que conserve el soporte.
 
-### La memoria
+### La memoria { #la-memoire }
 
 La memoria del núcleo no está bloqueada en macOS, en Windows, ni en Linux sin
 `LimitMEMLOCK=infinity`. Durante una importación de KeePass, los búferes internos de dos
 bibliotecas de análisis (`flate2`, `quick-xml`) no se borran. La vista web de la aplicación
 conserva el secreto que usted muestra mientras está en pantalla.
 
-### Lo que ya se ha leído
+### Lo que ya se ha leído { #ce-qui-a-deja-ete-lu }
 
 Un miembro o un dispositivo retirado conserva lo que ya ha leído o copiado. Una versión escrita en
 el mismo momento de su retirada puede seguir siéndole legible. Tras una revocación, cambie las
 contraseñas sensibles: la aplicación enumera los secretos afectados.
 
-### El dispositivo revocado sin conexión
+### El dispositivo revocado sin conexión { #lappareil-revoque-hors-ligne }
 
 El borrado de un dispositivo revocado (2.1.0) es **cooperativo**: el dispositivo borra sus
 casilleros compartidos en su próxima conexión, tras verificar la revocación firmada con la clave
 de miembro. Un dispositivo que permanece sin conexión, o un cliente modificado, no lo aplica. La
 retirada de un miembro de un casillero aún no borra ese casillero de sus dispositivos.
 
-### La confianza en el primer contacto
+### La confianza en el primer contacto { #la-confiance-au-premier-contact }
 
 Antes de que el equipo haya recibido la primera cabeza del registro de transparencia, un servidor
 malintencionado puede sustituir una clave: solo una comparación de huellas por un canal externo
@@ -115,29 +115,29 @@ malintencionado puede sustituir una clave: solo una comparación de huellas por 
 miembro antes de confiarle un casillero sensible. Un equipo nuevo tampoco detecta un servidor
 restaurado desde una copia de seguridad.
 
-### La vuelta atrás de una bóveda local
+### La vuelta atrás de una bóveda local { #le-retour-en-arriere-dun-coffre-local }
 
 Sustituir el archivo de la bóveda por una copia más antigua no se detecta sin conexión: no se usa
 ningún contador de hardware. En modo Servidor, la sincronización lo pone de manifiesto.
 
-### Los metadatos que ve el servidor
+### Los metadatos que ve el servidor { #les-metadonnees-vues-par-le-serveur }
 
 Identificadores de los casilleros y de los miembros, tamaños (con relleno), horas de conexión,
 grafo de las operaciones, acuses de compactación, fecha de la última autenticación con precisión
 de un día. Véase [Servidor ciego](serveur-aveugle.md).
 
-### Los propietarios de casillero
+### Los propietarios de casillero { #les-proprietaires-de-casier }
 
 Un propietario antiguo malintencionado que actúe primero se impone. Con dos propietarios y el
 quórum por defecto de 2, el más reciente no puede retirar al más antiguo.
 
-### Un dispositivo de certificación robado y desbloqueado
+### Un dispositivo de certificación robado y desbloqueado { #un-appareil-de-certification-vole-et-deverrouille }
 
 Puede certificar dispositivos fraudulentos en nombre del miembro. Esto se **detecta** (alerta
 «dispositivo desconocido inscrito a su nombre»), pero no se impide. Revoque el dispositivo
 fraudulento.
 
-### La cadena de entrega
+### La cadena de entrega { #la-chaine-de-livraison }
 
 - La clave del editor firma los manifiestos de clientes en la cadena de integración de GitHub,
   donde se guarda como secreto (riesgo aceptado,
@@ -148,7 +148,7 @@ fraudulento.
 - Quien pueda escribir en el directorio de instalación puede reinstalar una versión completa más
   antigua. Los instaladores (MSI, deb, rpm, pkg) no impiden una vuelta atrás.
 
-### Señuelos y otras funciones anunciadas no programadas
+### Señuelos y otras funciones anunciadas no programadas { #leurres-et-autres-fonctions-annoncees-non-codees }
 
 !!! warning "Aún no disponible"
     Especificado pero aún no programado: las **credenciales señuelo** (trampas para ladrones),
@@ -157,7 +157,7 @@ fraudulento.
     desellado (ADR 0084, propuesto) y el asignador de memoria bloqueada (ADR 0060, propuesto) no
     tienen ningún código.
 
-### El resto
+### El resto { #le-reste }
 
 - **Denegación de servicio**: acotada por cuotas y plazos, sin garantía de resistencia.
 - **Canales laterales físicos** (emanaciones, consumo): fuera del perímetro; el código compara
@@ -170,7 +170,7 @@ fraudulento.
 !!! note "En desarrollo"
     Fuera de los archivos publicados: aplicaciones Android e iOS. Esta página no las cubre.
 
-## Hipótesis de uso
+## Hipótesis de uso { #hypotheses-dusage }
 
 Estas protecciones se mantienen si:
 

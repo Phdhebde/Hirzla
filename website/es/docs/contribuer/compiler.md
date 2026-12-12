@@ -9,9 +9,9 @@ Esta página indica los requisitos y los comandos para compilar y probar Hirzla 
 repositorio: núcleo, línea de comandos, servidor `hirzlad`, aplicación de escritorio, extensión y
 host nativo. Describe el estado de la rama `dev` (espacio de trabajo en la versión 2.2.0).
 
-## Requisitos
+## Requisitos { #prerequis }
 
-### Comunes a todos los sistemas
+### Comunes a todos los sistemas { #communs-a-tous-les-systemes }
 
 | Elemento | Versión | Por qué |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ que se ejecuta `cargo`.
     realizadas en fechas distintas pueden usar dos compiladores distintos, lo que importa para la
     [compilación reproducible](#compilation-reproductible).
 
-### Por sistema
+### Por sistema { #par-systeme }
 
 === "Linux (Debian, Ubuntu)"
 
@@ -59,7 +59,7 @@ que se ejecuta `cargo`.
 
     Las pruebas cruzadas de Argon2 con su referencia en C no se ejecutan en Windows.
 
-## Paquetes del espacio de trabajo
+## Paquetes del espacio de trabajo { #paquets-de-lespace-de-travail }
 
 | Paquete (`-p`) | Produce |
 | --- | --- |
@@ -86,7 +86,7 @@ Funcionalidades de Cargo útiles:
 Una compilación sin `livraison` es una versión de desarrollo: el núcleo no exige el manifiesto de
 clientes firmado. No la despliegue como si fuera una versión publicada.
 
-## Las cuatro comprobaciones
+## Las cuatro comprobaciones { #les-quatre-verifications }
 
 Una contribución solo se acepta si pasan estos cuatro comandos:
 
@@ -103,7 +103,7 @@ cargo deny check
 - `cargo deny` (se instala con `cargo install cargo-deny`) controla las licencias admitidas, los
   avisos de seguridad, las versiones retiradas y los orígenes de las dependencias (`deny.toml`).
 
-## Núcleo, línea de comandos, servidor
+## Núcleo, línea de comandos, servidor { #noyau-ligne-de-commande-serveur }
 
 ```sh
 cargo build -p hirzla-core -p hirzla-cli -p hirzla-server -p hirzla-native-host
@@ -113,7 +113,7 @@ cargo build --release --locked -p hirzla-core -p hirzla-cli -p hirzla-server
 Los ejecutables están en `target/debug/` o `target/release/`. La CLI, la aplicación y el host
 nativo buscan el núcleo **junto a su propio ejecutable**: manténgalos en la misma carpeta.
 
-## Aplicación de escritorio (Tauri 2)
+## Aplicación de escritorio (Tauri 2) { #application-de-poste-tauri-2 }
 
 La interfaz está hecha en HTML, CSS y JavaScript sin framework ni etapa de compilación: se
 incrusta tal cual.
@@ -138,7 +138,7 @@ Los instaladores (MSI, `.pkg`, deb, rpm) se generan con la CLI de Tauri en una v
 [`docs/livraison.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/livraison.md) § 2 (en
 francés). Es la tarea del flujo de GitHub «Livraison»; no lo necesita para contribuir.
 
-## Extensión y host nativo
+## Extensión y host nativo { #extension-et-hote-natif }
 
 La extensión no tiene etapa de compilación: `apps/extension/src` se carga tal cual en el
 navegador.
@@ -154,7 +154,7 @@ pruebas automatizadas. Para probar la extensión a mano, cargue `apps/extension/
 extensión sin empaquetar y coloque el manifiesto del host nativo como se describe en
 [Instalar la extensión](../installer/extension.md).
 
-## SDK de Go
+## SDK de Go { #sdk-go }
 
 ```sh
 cd sdk/go && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
@@ -162,7 +162,7 @@ cd sdk/go && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
 
 Go 1.24, sin ninguna dependencia.
 
-## Pruebas de hardware y largas
+## Pruebas de hardware y largas { #tests-materiels-et-longs }
 
 Algunas pruebas están marcadas con `#[ignore]`: requieren hardware real o una máquina sin carga.
 Ejecútelas de forma deliberada:
@@ -180,7 +180,7 @@ Los procedimientos manuales están en
 [`docs/keystore-prototypes.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/keystore-prototypes.md)
 (en francés).
 
-## Fuzzing
+## Fuzzing { #fuzzing }
 
 Diecisiete objetivos de `cargo-fuzz` cubren los decodificadores expuestos a datos externos
 (formato de la bóveda, base de KeePass, CSV, mensajes del protocolo, de la API local y del host
@@ -196,7 +196,7 @@ cd fuzz && cargo +nightly fuzz run decode_secret_body -- -max_total_time=60
 cada objetivo durante 60 segundos en cada envío a `main` y cada semana. Es informativo: nunca
 bloquea una fusión.
 
-## Compilación reproducible
+## Compilación reproducible { #compilation-reproductible }
 
 Para los ejecutables de Linux `hirzla-core`, `hirzla` y `hirzlad`, dos compilaciones del mismo
 commit en dos directorios distintos deben producir los mismos bytes
@@ -223,7 +223,7 @@ muestra su SHA-256.
 Las listas de materiales CycloneDX publicadas con cada versión se regeneran con
 `.github/scripts/sbom.py` (ADR 0056 y 0061).
 
-## Véase también
+## Véase también { #voir-aussi }
 
 - [Contribuir](index.md)
 - [Arquitectura del código](architecture.md)

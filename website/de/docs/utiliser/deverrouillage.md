@@ -10,7 +10,7 @@ Master-Passwort entsperren; zusätzlich können Sie Windows Hello, Touch ID oder
 FIDO2-Sicherheitsschlüssel einrichten. Sofern nicht anders eingestellt, sperrt er sich von selbst
 nach 5 Minuten Inaktivität, beim Ruhezustand und wenn Ihre Sitzung gesperrt wird.
 
-## Mit dem Master-Passwort entsperren
+## Mit dem Master-Passwort entsperren { #ouvrir-avec-le-mot-de-passe-maitre }
 
 Der Bildschirm „Ouvrir le coffre“ (*Tresor öffnen*) zeigt „Le coffre est verrouillé.“ (*Der
 Tresor ist gesperrt.*).
@@ -28,7 +28,7 @@ gesperrt: Inaktivität, Ruhezustand oder Sperren der Sitzung.*).
 ![Bildschirm Ouvrir le coffre mit der Ablehnungsmeldung nach einem falschen Passwort](/assets/captures/deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bildschirm Ouvrir le coffre mit der Ablehnungsmeldung nach einem falschen Passwort](/assets/captures/deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Passwort vergessen
+### Passwort vergessen { #mot-de-passe-oublie }
 
 Gibt es ein Wiederherstellungskit, erscheint unter der Schaltfläche der Link **Mot de passe
 perdu ? Ouvrir avec le kit de recouvrement** (*Passwort verloren? Mit dem Wiederherstellungskit
@@ -36,7 +36,7 @@ perdu ? Ouvrir avec le kit de recouvrement** (*Passwort verloren? Mit dem Wieder
 Master-Passwort und klicken Sie auf **Ouvrir le coffre** (*Tresor öffnen*). Siehe
 [Wiederherstellungskit und Master-Passwort](recouvrement.md).
 
-### Master-Passwort ändern
+### Master-Passwort ändern { #changer-le-mot-de-passe-maitre }
 
 Geben Sie unter **Réglages › Sécurité › Mot de passe maître** (*Einstellungen › Sicherheit ›
 Master-Passwort*) das aktuelle Passwort ein, dann das neue (mindestens 12 Zeichen) und seine
@@ -44,7 +44,7 @@ Bestätigung, und klicken Sie auf **Changer le mot de passe** (*Passwort ändern
 versiegelt den Tresorschlüssel neu unter dem neuen Passwort; Ihre Geheimnisse werden nicht neu
 verschlüsselt. Das alte Passwort öffnet den Tresor nicht mehr.
 
-## Mit einer Geste entsperren: Windows Hello, Touch ID, FIDO2-Schlüssel
+## Mit einer Geste entsperren: Windows Hello, Touch ID, FIDO2-Schlüssel { #ouvrir-dun-geste-windows-hello-touch-id-cle-fido2 }
 
 Verfügbar seit Version 1.1.0.
 
@@ -59,7 +59,7 @@ abgefragt, und es entsperrt den Tresor, wenn die Methode versagt (Gerät nicht v
 Fingerabdrücke geändert, Schlüssel zurückgesetzt). Ein Tresor hat höchstens acht Methoden,
 das Passwort eingeschlossen.
 
-### Warum Windows Hello und Touch ID standardmäßig deaktiviert sind
+### Warum Windows Hello und Touch ID standardmäßig deaktiviert sind { #pourquoi-windows-hello-et-touch-id-sont-desactives-par-defaut }
 
 Die Tresordatei bleibt so stark wie Ihr Master-Passwort, unabhängig von der hinzugefügten Methode.
 Windows Hello und Touch ID beruhen jedoch auf klassischer Kryptografie (RSA und Kurve P-256): Wer
@@ -84,7 +84,7 @@ bereits hinzugefügte Methode: Sie entsperrt den Tresor weiterhin, bis Sie sie e
 ![Dialog „Autoriser Windows Hello et Touch ID ?“ mit seinem Bestätigungskästchen](/assets/captures/autoriser-windows-hello-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Dialog „Autoriser Windows Hello et Touch ID ?“ mit seinem Bestätigungskästchen](/assets/captures/autoriser-windows-hello-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Methode hinzufügen
+### Methode hinzufügen { #ajouter-une-methode }
 
 1. Gehen Sie bei entsperrtem Tresor zu **Réglages › Sécurité › Déverrouillage**.
 2. Klicken Sie auf **Ajouter Clé de sécurité FIDO2…** (*FIDO2-Sicherheitsschlüssel hinzufügen …*),
@@ -111,7 +111,7 @@ Rechner.*).
 ![Einstellungen, Karte Déverrouillage: Master-Passwort, Kästchen Autoriser Windows Hello / Touch ID, Hinzufügen eines FIDO2-Schlüssels](/assets/captures/reglages-deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Einstellungen, Karte Déverrouillage: Master-Passwort, Kästchen Autoriser Windows Hello / Touch ID, Hinzufügen eines FIDO2-Schlüssels](/assets/captures/reglages-deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Mit der Methode entsperren
+### Mit der Methode entsperren { #ouvrir-avec-la-methode }
 
 Der Entsperrbildschirm bietet die Methode oberhalb des Passworts an: **Ouvrir avec Windows Hello**
 (*Mit Windows Hello öffnen*), **Ouvrir avec Touch ID** (*Mit Touch ID öffnen*) oder **Ouvrir avec
@@ -124,14 +124,14 @@ Während der Geste zeigt die Schaltfläche „Suivez la demande du système…�
 Aufforderung des Systems …*). Schlägt sie fehl, erinnert die Meldung daran, dass das
 Master-Passwort den Tresor immer entsperrt.
 
-### Methode entfernen
+### Methode entfernen { #retirer-une-methode }
 
 Klicken Sie unter **Réglages › Sécurité › Déverrouillage** neben der letzten Methode der Liste auf
 **Retirer** (*Entfernen*). Nur die letzte lässt sich entfernen: Um eine andere zu entfernen,
 entfernen Sie zuerst die nachfolgenden. Ein entfernter Windows-Hello-Schlüssel wird auch aus
 Windows gelöscht.
 
-### Wenn die Methode den Tresor nicht mehr entsperrt
+### Wenn die Methode den Tresor nicht mehr entsperrt { #quand-la-methode-nouvre-plus-le-coffre }
 
 Die Meldung „La clé matérielle n'existe plus ou ne correspond plus“ (*Der Hardware-Schlüssel
 existiert nicht mehr oder passt nicht mehr*) erscheint nach einem Zurücksetzen von Windows Hello,
@@ -145,7 +145,7 @@ Sicherheitsschlüssel: Entsperren Sie den Tresor dann mit dem Master-Passwort.
     außerhalb der für die CSPN-Evaluierung vorgesehenen Konfiguration. Das TPM wird nicht
     angeboten: Es existiert als Prototyp, außerhalb der veröffentlichten Dateien.
 
-## An den Rechner gebundener Tresor (macOS, Befehlszeile)
+## An den Rechner gebundener Tresor (macOS, Befehlszeile) { #coffre-lie-au-poste-macos-ligne-de-commande }
 
 Ein **an den Rechner gebundener** Tresor öffnet sich nur mit Ihrem Master-Passwort **und** einem
 Schlüssel, den die Secure Enclave dieses Mac verwahrt: Eine anderswohin mitgenommene Kopie der
@@ -169,7 +169,7 @@ Wiederherstellungskit den Tresor wieder. Siehe
     dem Namen „Méthode inconnue“ (*Unbekannte Methode*; „Coffre lié au poste“, *An den Rechner
     gebundener Tresor*, in der nächsten Version). Weder Windows noch Linux bieten diesen Modus an.
 
-## Automatisches Sperren
+## Automatisches Sperren { #verrouillage-automatique }
 
 Die Regeln finden Sie unter **Réglages › Sécurité**, Karte **Coffre** (*Tresor*):
 
@@ -197,7 +197,7 @@ Auf der Befehlszeile akzeptiert `hirzla settings --verrouillage S` Werte von 30 
     diese Benachrichtigungen noch nicht auf realen Rechnern erprobt. Die Inaktivitätsfrist
     hingegen wird vom Kern durchgesetzt.
 
-## Infobereich
+## Infobereich { #zone-de-notification }
 
 Standardmäßig wird das Hirzla-Fenster beim Schließen **ausgeblendet, ohne den Tresor zu
 sperren**: Er bleibt entsperrt bis zum Ablauf der Inaktivitätsfrist, zum Ruhezustand, zum Sperren
@@ -216,7 +216,7 @@ behalten*) unter **Réglages › Général › Sur ce poste** (*Einstellungen �
 Rechner*). Auf einem Desktop ohne Infobereich (zum Beispiel GNOME ohne Erweiterung) sperrt das
 Schließen des Fensters den Tresor und beendet Hirzla immer.
 
-## Entsperrfenster
+## Entsperrfenster { #fenetre-de-deverrouillage }
 
 Der Tresor wird im Hauptfenster von Hirzla entsperrt, auf dem Bildschirm „Ouvrir le coffre“. Bei
 mehreren Tresoren können Sie über eine Registerkartenleiste oben im Fenster wählen, welchen Sie
@@ -230,7 +230,7 @@ Tresor nie selbst.
 !!! warning "Noch nicht verfügbar"
     Spezifiziert (ADR 0071), aber noch nicht programmiert: ein verkleinertes Entsperrfenster.
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla unlock                      # entsperrt mit dem Master-Passwort

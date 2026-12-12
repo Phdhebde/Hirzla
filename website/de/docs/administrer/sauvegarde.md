@@ -9,7 +9,7 @@ Diese Seite erklärt, was auf dem Server `hirzlad` zu sichern ist, wie Sie eine 
 erhalten, und vor allem, was eine Wiederherstellung auslöst: Die Arbeitsplätze erkennen sie, und
 diese Erkennung hat dauerhafte Folgen.
 
-## Was zu sichern ist
+## Was zu sichern ist { #quoi-sauvegarder }
 
 | Element | Wo | Hinweis |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Start.
 das Quorum an Anteilen kann eine Sicherung nicht entsiegelt werden; mit Anteilen und Sicherung
 zusammen kann jeder den Server entsiegeln. Bewahren Sie sie nie zusammen auf.
 
-## Eine konsistente Kopie erhalten
+## Eine konsistente Kopie erhalten { #obtenir-une-copie-coherente }
 
 `hirzlad` schreibt `records.log` bei der Entsiegelung vollständig neu und immer dann, wenn 64 MiB
 zu bereinigen sind (temporäre Datei, dann Umbenennung), und schreibt `hirzlad.seal` auf dieselbe
@@ -46,7 +46,7 @@ Stopp entspricht, von dem `hirzlad` wieder anlaufen kann (ein unvollständiger D
 Start abgeschnitten); diese Methode beschreibt das Projekt nicht, testen Sie sie, bevor Sie sich
 darauf verlassen.
 
-## Was eine Wiederherstellung bedeutet
+## Was eine Wiederherstellung bedeutet { #ce-quimplique-une-restauration }
 
 Die Arbeitsplätze vertrauen dem Server nicht blind. Jeder repliziert das **Transparenzprotokoll
 der Schlüssel** und bewahrt den letzten signierten Kopf auf, den er geprüft hat. Eine Sicherung
@@ -71,7 +71,7 @@ hat. Außerdem erkennt der Server selbst nicht, dass sein `records.log` gekürzt
     gepinnter Serverschlüssel), aber kein Werkzeug setzt sie um. Nach einer Wiederherstellung
     bleibt das Teilen auf den betroffenen Arbeitsplätzen ausgesetzt.
 
-## Empfehlungen
+## Empfehlungen { #recommandations }
 
 - **Vermeiden Sie es, wiederherstellen zu müssen.** Legen Sie das Datenverzeichnis auf einen
   redundanten Speicher (RAID, replizierter Datenträger) und überwachen Sie den Speicherplatz: Das

@@ -13,7 +13,7 @@ registra ningún secreto en claro ni ninguna clave capaz de descifrarlo.
 Esta sección está dirigida al administrador del servidor. Describe la versión publicada 2.2.0;
 lo que solo existe en la rama de desarrollo se indica expresamente.
 
-## Lo que hace `hirzlad`
+## Lo que hace `hirzlad` { #ce-que-fait-hirzlad }
 
 | Función | Detalle |
 | --- | --- |
@@ -24,7 +24,7 @@ lo que solo existe en la rama de desarrollo se indica expresamente.
 | Sello con quórum | Protege su propia clave raíz mediante un reparto entre depositarios; siempre arranca sellado ([Sello](sceau.md)). |
 | Límites y cuotas | Limita las conexiones, el tamaño de las tramas y el volumen almacenado por casillero ([Límites](limites.md)). |
 
-## Lo que `hirzlad` no hace
+## Lo que `hirzlad` no hace { #ce-que-hirzlad-ne-fait-pas }
 
 | Lo que no hace | Consecuencia para usted |
 | --- | --- |
@@ -39,7 +39,7 @@ lo que solo existe en la rama de desarrollo se indica expresamente.
 | Replicarse | Un solo nodo, sin alta disponibilidad ([Límites](limites.md)). |
 | Actualizarse | Usted mismo sustituye el binario ([Actualización](mise-a-jour.md)). |
 
-## Esquema de despliegue
+## Esquema de despliegue { #schema-de-deploiement }
 
 `hirzlad` escucha en dos puertos TCP distintos, ambos en TLS 1.3 con un intercambio de claves
 híbrido (`X25519MLKEM768`, clásico y poscuántico):
@@ -72,7 +72,7 @@ Las direcciones de este esquema son ejemplos. El equipo usa el puerto 7443 cuand
 `hirzla://HÔTE` no indica ninguno; elegir 7443 para `--listen` evita, por tanto, tener que
 escribirlo en el enlace de invitación.
 
-## Requisitos
+## Requisitos { #prerequis }
 
 | Elemento | Requisito |
 | --- | --- |
@@ -90,7 +90,7 @@ escribirlo en el enlace de invitación.
     explotación. Sus únicas salidas son dos líneas en la salida de error al arrancar,
     `hirzlad admin etat` y el registro de auditoría.
 
-## Páginas de esta sección
+## Páginas de esta sección { #pages-de-cette-partie }
 
 1. [Instalar e inicializar `hirzlad`](installer.md)
 2. [Sello, depositarios y desellado](sceau.md)

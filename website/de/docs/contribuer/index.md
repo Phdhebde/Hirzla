@@ -10,7 +10,7 @@ Dokumentation von Hirzla vorschlagen und welche Regeln ein Beitrag einhalten mus
 zu werden. Der Code liegt auf [GitHub](https://github.com/Phdhebde/Hirzla), unter der Lizenz
 [AGPL-3.0-or-later](../aide/licence.md).
 
-## Einen Fehler melden oder eine Idee vorschlagen
+## Einen Fehler melden oder eine Idee vorschlagen { #signaler-un-bogue-ou-proposer-une-idee }
 
 Eröffnen Sie ein Ticket auf [GitHub](https://github.com/Phdhebde/Hirzla/issues/new/choose) mit
 einer der beiden angebotenen Vorlagen (auf Französisch):
@@ -34,7 +34,7 @@ oder ein nicht durchgesehenes Protokoll in ein Ticket ein.
 Der Maintainer verfolgt die Arbeit in einem internen Werkzeug (Tickets `HIR-NN`). Darum müssen
 Sie sich nicht kümmern: Er verknüpft Ihr Ticket oder Ihren Pull-Request selbst.
 
-## Eine Änderung vorschlagen
+## Eine Änderung vorschlagen { #proposer-une-modification }
 
 1. Lesen Sie [`CLAUDE.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLAUDE.md) und
    [`CONTRIBUTING.md`](https://github.com/Phdhebde/Hirzla/blob/main/CONTRIBUTING.md) (auf
@@ -61,7 +61,7 @@ Sie sich nicht kümmern: Er verknüpft Ihr Ticket oder Ihren Pull-Request selbst
    Gegenstand (mit Nennung des betreffenden ADR), neue Abhängigkeiten einzeln begründet,
    Prüfkästchen und Prüfliste.
 
-### Zweige `dev` und `main`
+### Zweige `dev` und `main` { #branches-dev-et-main }
 
 | Zweig | Aufgabe |
 | --- | --- |
@@ -71,13 +71,13 @@ Sie sich nicht kümmern: Er verknüpft Ihr Ticket oder Ihren Pull-Request selbst
 Was in `dev` zusammengeführt ist, ist noch nicht in einer veröffentlichten Version enthalten: Die
 Dokumentation kennzeichnet das mit dem Kasten „Nächste Version“.
 
-### Sprache
+### Sprache { #langue }
 
 Code, Bezeichner, Kommentare und Commit-Nachrichten sind auf Englisch. Die Dokumentation in
 `docs/` und die Oberflächentexte entstehen zuerst auf Französisch, mit dem durch das
 [Glossar](../aide/glossaire.md) und das [Erscheinungsbild](charte.md) festgelegten Vokabular.
 
-### Prüfung
+### Prüfung { #relecture }
 
 Jeder Pull-Request wird anhand dieser Liste geprüft:
 
@@ -91,7 +91,7 @@ Jeder Pull-Request wird anhand dieser Liste geprüft:
 Jede Änderung an `crates/hirzla-crypto`, an `crates/hirzla-keystore` oder am Tresorformat
 erfordert zusätzlich die Prüfung durch den Kryptografie-Verantwortlichen des Projekts.
 
-## DCO: die Zeile `Signed-off-by`
+## DCO: die Zeile `Signed-off-by` { #dco-la-ligne-signed-off-by }
 
 Jeder Commit muss eine Zeile `Signed-off-by` gemäß dem
 [Developer Certificate of Origin](https://developercertificate.org) tragen. Sie bestätigt Commit
@@ -102,7 +102,7 @@ für Commit, dass Sie berechtigt sind, diesen Code einzureichen.
 3. Um bereits erstellte Commits zu korrigieren: `git rebase --signoff origin/dev`, dann pushen
    Sie Ihren Zweig erneut.
 
-## Beitragsvereinbarung (CLA)
+## Beitragsvereinbarung (CLA) { #accord-de-contribution-cla }
 
 Zusätzlich zum DCO verlangt Hirzla die Unterzeichnung einer Beitragslizenzvereinbarung,
 [`CLA.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLA.md) (auf Französisch), Version 1.1
@@ -132,7 +132,7 @@ Lizenz später zu wechseln, ohne jeden Beitragenden ausfindig machen zu müssen
 3. Solange sie nicht unterzeichnet ist, bleibt die Prüfung `license/cla` fehlgeschlagen und der
    Pull-Request kann nicht zusammengeführt werden.
 
-## Nicht verhandelbare Regeln
+## Nicht verhandelbare Regeln { #regles-non-negociables }
 
 Diese Regeln stammen aus `CLAUDE.md`. Ein Beitrag, der eine davon schwächt, wird abgelehnt,
 auch „vorübergehend“.
@@ -159,7 +159,7 @@ Daraus abgeleitete Konventionen:
 - die Versionen der Abhängigkeiten sind in `Cargo.lock` festgelegt, und jede neue Abhängigkeit
   wird im Pull-Request begründet und besteht `cargo deny`.
 
-## Wann ein ADR vorschlagen
+## Wann ein ADR vorschlagen { #quand-proposer-un-adr }
 
 Ein ADR (Architecture Decision Record) hält eine Entscheidung und ihre Gründe fest. Schlagen Sie
 eines vor, und schreiben Sie noch keinen Code, wenn Ihre Änderung:
@@ -181,12 +181,12 @@ Dazu:
 
 Die Liste der bestehenden Entscheidungen finden Sie unter [Architekturentscheidungen](adr.md).
 
-## Verhaltenskodex
+## Verhaltenskodex { #code-de-conduite }
 
 Das Projekt wendet den [Contributor Covenant 2.1](https://github.com/Phdhebde/Hirzla/blob/main/CODE_OF_CONDUCT.md)
 an. Ein Verstoß wird vertraulich an contact@hirzla.fr gemeldet.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Aus den Quellen bauen](compiler.md)
 - [Architektur des Codes](architecture.md)

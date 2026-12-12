@@ -1,6 +1,6 @@
 ---
 title: Unirsi a un server
-description: Collegare la Sua cassaforte per password Hirzla al server self-hosted hirzlad della Sua organizzazione con un link di invito e verificare l'impronta del server.
+description: "Collegare la cassaforte per password Hirzla al server self-hosted hirzlad della Sua organizzazione con un link di invito e verificarne l'impronta."
 ---
 
 # Unirsi a un server
@@ -21,7 +21,7 @@ amministratore del server. Per la differenza tra le due modalità, veda
     (vedere [I Suoi dispositivi](appareils.md)). Per tenere una cassaforte indipendente a parte,
     usi [più casseforti](../utiliser/plusieurs-coffres.md).
 
-## 1. Trasmettere la Sua identità
+## 1. Trasmettere la Sua identità { #1-transmettre-votre-identite }
 
 L'amministratore crea il Suo account a partire dalla Sua chiave pubblica di membro. Questa chiave
 non consente di dissigillare alcun segreto.
@@ -36,7 +36,7 @@ non consente di dissigillare alcun segreto.
 L'impronta dimostra che il file ricevuto è davvero il Suo. Se viaggiasse insieme al file, chi
 sostituisse il file sostituirebbe anche l'impronta.
 
-## 2. Ricevere l'invito
+## 2. Ricevere l'invito { #2-recevoir-linvitation }
 
 L'amministratore Le consegna un **link di invito**: un testo che inizia con
 `hirzla-invitation:`. Contiene l'indirizzo del server, il certificato dell'autorità del sito e
@@ -49,7 +49,7 @@ esadecimale di 96 caratteri (`server_key_fingerprint`, mostrata anche da `hirzla
 **non** è quella che l'applicazione si aspetta. Vedere
 [Installare e inizializzare hirzlad](../administrer/installer.md).
 
-## 3. Unirsi con il link
+## 3. Unirsi con il link { #3-rejoindre-avec-le-lien }
 
 1. Apra **Serveur › Rejoindre un serveur** (*Server › Unirsi a un server*) (oppure, nella
    schermata iniziale, la scheda **Votre organisation › Rejoindre** (*La Sua organizzazione ›
@@ -83,7 +83,7 @@ l'impronta separatamente.*).
 ![Link di invito alterato rifiutato](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Link di invito alterato rifiutato](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Senza link: i tre elementi
+## Senza link: i tre elementi { #sans-lien-les-trois-elements }
 
 Sotto «ou, sans lien, saisissez les trois éléments» (*oppure, senza link, inserisca i tre
 elementi*):
@@ -111,7 +111,7 @@ conferma.
 
 ![Scheda Confirmer l'empreinte du serveur, impronta non verificata](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-## Se l'impronta è diversa
+## Se l'impronta è diversa { #si-lempreinte-differe }
 
 Con un link o un'impronta inserita, il nucleo rifiuta: «Empreinte inattendue : elle ne
 correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez l'empreinte
@@ -135,7 +135,7 @@ Che cosa fare:
 Un semplice errore di trascrizione si corregge rileggendo l'impronta: contiene solo le lettere
 dalla A alla Z e le cifre da 2 a 7 (mai 0 né 1).
 
-## Dopo il collegamento
+## Dopo il collegamento { #apres-le-rattachement }
 
 La scheda **Connexion** (*Connessione*) mostra l'**Adresse** (*Indirizzo*), l'**Empreinte**
 (*Impronta*) («vérifiée», *verificata*) e la **Dernière synchronisation** (*Ultima
@@ -157,7 +157,7 @@ alle 10:05*) e un pulsante **Synchroniser**.
   membri La trovano solo a partire da questo nome. Vedere
   [Scomparti condivisi e ruoli](casiers-partages.md).
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla serveur identite --sortie ma-cle-de-membre       # file per l'amministratore

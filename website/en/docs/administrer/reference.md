@@ -17,7 +17,7 @@ Rules common to `hirzlad`:
 - Addresses are written as literal IPs (`192.0.2.10:7443`, `[2001:db8::10]:7443`), never as a
   host name.
 
-## `hirzlad`
+## `hirzlad` { #hirzlad }
 
 | Command | Role |
 | --- | --- |
@@ -31,7 +31,7 @@ Outputs: messages for the operator go to **standard error**, prefixed with `hirz
 `invitation` writes to standard output. Exit codes: 0 success, 2 error (configuration, reading,
 refusal), followed by the usage reminder.
 
-### `hirzlad init`
+### `hirzlad init` { #hirzlad-init }
 
 ```text
 hirzlad init --data DIR --threshold T --shares N --shares-out DIR
@@ -48,7 +48,7 @@ Output: `server_id` (32 hexadecimal characters), `server_key_fingerprint` (SHA-3
 server key, 96 hexadecimal characters), `fingerprint` (fingerprint to send to members,
 20 base32 characters), threshold reminder.
 
-### `hirzlad invitation`
+### `hirzlad invitation` { #hirzlad-invitation }
 
 ```text
 hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
@@ -65,7 +65,7 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
     Available on the development branch, not yet in a published release (2.2.0):
     version 2 link as soon as a policy locker is registered, and the `--v1` option.
 
-### `hirzlad serve`
+### `hirzlad serve` { #hirzlad-serve }
 
 ```text
 hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
@@ -96,7 +96,7 @@ The bounds are checked before any key is read and any port is opened. At startup
 displays the listen addresses, the sealed state, the late operation retention and the bounds
 applied. The process runs until `hirzlad admin arreter` or a signal.
 
-## `hirzlad admin`
+## `hirzlad admin` { #hirzlad-admin }
 
 ```text
 hirzlad admin COMMANDE OPTIONS [options propres]
@@ -108,7 +108,7 @@ checked **before** connecting: invalid input sends nothing. Output goes to stand
 code 0 on success, 1 on refusal (`erreur : …`). `aide`, `--help`, `-h` or no command display
 the usage.
 
-### Common options, all required
+### Common options, all required { #options-communes-toutes-obligatoires }
 
 | Option | Value |
 | --- | --- |
@@ -118,7 +118,7 @@ the usage.
 | `--certificat PEM` | Your administrator certificate, issued by `--admin-client-ca`. |
 | `--cle PEM` | Private key of this certificate. |
 
-### Commands
+### Commands { #commandes }
 
 | Command | Own options | Unsealed server required | Effect |
 | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ the usage.
     Available on the development branch, not yet in a published release (2.2.0):
     the `casier-de-politique` command.
 
-### Refusal messages
+### Refusal messages { #messages-de-refus }
 
 | Message | Cause |
 | --- | --- |
@@ -148,7 +148,7 @@ the usage.
 | `compte refusé : clé de membre non valide ou déjà inscrite.` | Account already exists or key invalid. |
 | `écriture impossible (le fichier existe-t-il déjà ?) : …` | `--sortie` points to an existing file or an inaccessible folder. |
 
-## `hirzla-audit-verify`
+## `hirzla-audit-verify` { #hirzla-audit-verify }
 
 ```text
 hirzla-audit-verify --key FICHIER [options] JOURNAL
@@ -182,7 +182,7 @@ par un point de contrôle à partir de la séquence N` (events not covered by a 
 `fichier tronqué` (truncated file), `version ou type d'événement inconnu` (tool older than the
 server).
 
-## Data directory
+## Data directory { #repertoire-de-donnees }
 
 | File | Role |
 | --- | --- |

@@ -22,9 +22,9 @@ Settings are kept in three places:
 ![Settings, General tab: Display and On this workstation cards](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Settings, General tab: Display and On this workstation cards](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## General tab
+## General tab { #onglet-general }
 
-### Display
+### Display { #affichage }
 
 | Setting | Options | Default |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Settings are kept in three places:
 
 These two choices take effect immediately.
 
-### On this workstation
+### On this workstation { #sur-ce-poste }
 
 | Setting | Options | Default |
 | --- | --- | --- |
@@ -53,9 +53,9 @@ application, **Avertir de nouveau pour toutes** (*Warn again for all*) for all o
 ![On this workstation card: notification area and applications without typing warning](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![On this workstation card: notification area and applications without typing warning](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Security tab
+## Security tab { #onglet-securite }
 
-### Vault
+### Vault { #coffre }
 
 | Setting | Options | Default |
 | --- | --- | --- |
@@ -84,14 +84,14 @@ application's list.
     the stricter value will apply. See
     [Account types and organisation policy](../equipe/organisation.md).
 
-### Master password
+### Master password { #mot-de-passe-maitre }
 
 “Mot de passe actuel” (*Current password*), “Nouveau mot de passe” (*New password*) (at least 12
 characters) and “Confirmation” (*Confirmation*) fields, **Changer le mot de passe** (*Change
 password*) button. The core reseals the vault key; your secrets are not re-encrypted, and the old
 password no longer unlocks the vault.
 
-### Unlocking
+### Unlocking { #deverrouillage }
 
 | Item | Default |
 | --- | --- |
@@ -102,7 +102,7 @@ password no longer unlocks the vault.
 
 See [Locking and unlocking](deverrouillage.md).
 
-### Recovery kit
+### Recovery kit { #kit-de-recouvrement }
 
 | Setting | Range | Default |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ See [Locking and unlocking](deverrouillage.md).
 le kit…** (*Replace the kit…*) when a kit exists. **Retirer le kit** (*Remove the kit*) deletes it.
 See [Recovery kit and master password](recouvrement.md).
 
-### Process protection
+### Process protection { #protection-des-processus }
 
 A read-only table shows, for the **Noyau** (*Core*) and the **Application** (*Application*), the
 status of three system measures:
@@ -130,7 +130,7 @@ Each measure is “Appliquée” (*Applied*), “Partielle” (*Partial*), “Im
 (`LimitMEMLOCK=infinity` for the service, for example): see
 [Threat model and limitations](../securite/modele-de-menace.md).
 
-## Data tab
+## Data tab { #onglet-donnees }
 
 | Card | What it does | Page |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ Each measure is “Appliquée” (*Applied*), “Partielle” (*Partial*), “Im
 | Export chiffré d'un casier (*Encrypted locker export*) | “Casier” (*Locker*), then “Phrase de passe tirée par Hirzla (huit mots, recommandé)” (*Passphrase drawn by Hirzla (eight words, recommended)*) (default) or “Mot de passe choisi” (*Chosen password*) (at least 16 characters), and **Exporter…** (*Export…*) | [Exporting a locker](exporter-un-casier.md) |
 | Supprimer ce coffre (*Delete this vault*) | **Supprimer ce coffre…** (*Delete this vault…*) deletes the displayed vault from this workstation, after two confirmations | [Deleting a vault](supprimer-un-coffre.md) |
 
-## Server view
+## Server view { #vue-serveur }
 
 In Server mode, the connection settings are in **Serveur**, not in **Réglages**:
 
@@ -151,7 +151,7 @@ The core only connects to the server during a synchronisation or a sharing actio
 the attached server. The **Synchroniser** (*Synchronise*) button, at the top of the window, starts
 a synchronisation at any time. See [Joining a server](../equipe/index.md).
 
-## Extension settings
+## Extension settings { #reglages-de-lextension }
 
 The extension window has its own settings: **Clés d'accès** (*Passkeys*) (disabled by default) and
 the generator (length 20, symbols ticked). See [Passkeys](cles-d-acces.md) and

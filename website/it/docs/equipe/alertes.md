@@ -1,6 +1,6 @@
 ---
 title: Avvisi della modalità Server
-description: "Capire gli avvisi di Hirzla in modalità Server: quarantena, scritture congelate, registro delle chiavi sospetto, accesso perso, server non raggiungibile e cosa fare."
+description: "Gli avvisi di Hirzla in modalità Server: quarantena, scritture congelate, registro delle chiavi sospetto, accesso perso, server non raggiungibile."
 ---
 
 # Avvisi della modalità Server
@@ -15,7 +15,7 @@ Gli avvisi compaiono in un banner nella parte superiore dell'applicazione (pulsa
 détail**, *Vedi i dettagli*), nell'indicatore di stato della barra superiore e nella vista
 **Serveur** (*Server*).
 
-## Panoramica
+## Panoramica { #vue-densemble }
 
 | Avviso | Che cosa succede | Che cosa fa Lei |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ détail**, *Vedi i dettagli*), nell'indicatore di stato della barra superiore e 
 | «Empreinte à confirmer» (*Impronta da confermare*) | L'impronta del server non è ancora confermata | Confrontarla con l'amministratore ([Unirsi a un server](index.md)) |
 | Avvisi del registro (chiave usurpata, dispositivo sconosciuto, nome visualizzato sconosciuto…) | Un'iscrizione a Suo nome non proviene da Lei | Vedere più avanti |
 
-## Quarantena
+## Quarantena { #quarantaine }
 
 Una modifica va in quarantena quando è stata scritta **mentre il suo autore veniva rimosso** (per
 esempio da un dispositivo che non aveva ancora ricevuto la sua rimozione), oppure quando
@@ -62,7 +62,7 @@ mostrata ai membri che non sono proprietari.
 Da riga di comando: `hirzla quarantaine CASIER`, poi `hirzla quarantaine CASIER accepter OP…`
 o `rejeter OP…`.
 
-## Scritture congelate
+## Scritture congelate { #ecritures-gelees }
 
 Il registro delle chiavi annuncia la rimozione di un membro da uno scomparto, ma il server non Le
 ha trasmesso l'operazione corrispondente da **più di un'ora**. Per non scrivere segreti che un
@@ -80,7 +80,7 @@ condiviso.*).
 ![Scomparto condiviso con scritture congelate, con il banner di avviso](/assets/captures/casier-gele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scomparto condiviso con scritture congelate, con il banner di avviso](/assets/captures/casier-gele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Registro sospetto
+## Registro sospetto { #registre-suspect }
 
 La scheda **Registre de transparence des clés** (*Registro di trasparenza delle chiavi*) mostra
 «Registre suspect : partage suspendu» quando il server presenta un registro incoerente: radice
@@ -92,7 +92,7 @@ postazione, o prova contraddittoria.
 - Il nucleo rifiuta qualsiasi nuova assegnazione di ruolo e qualsiasi nuovo scomparto condiviso.
 - Lo stato non torna sano da solo. Avvisi il Suo responsabile della sicurezza.
 
-## Avvisi del registro delle chiavi
+## Avvisi del registro delle chiavi { #alertes-du-registre-des-cles }
 
 La scheda **Registre de transparence des clés** elenca anche questi avvisi:
 
@@ -109,14 +109,14 @@ La scheda **Registre de transparence des clés** elenca anche questi avvisi:
 
 Per revocare un dispositivo sconosciuto, veda anche [I Suoi dispositivi](appareils.md).
 
-## Accesso perso
+## Accesso perso { #acces-perdu }
 
 «Accès perdu : le serveur ne vous sert plus ce casier. Demandez l'accès à son propriétaire.»
 (*Accesso perso: il server non Le fornisce più questo scomparto. Chieda l'accesso al suo
 proprietario.*) È stato rimosso dallo scomparto, oppure il server non glielo trasmette più. Chieda
 a un proprietario dello scomparto di aggiungerLa di nuovo.
 
-## Server non raggiungibile
+## Server non raggiungibile { #serveur-injoignable }
 
 «Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis
 réessayez. Vos secrets restent disponibles sur ce poste.» (*Server non raggiungibile, o
@@ -127,7 +127,7 @@ Nulla va perso: i Suoi scomparti restano leggibili e modificabili, e le modifich
 sincronizzazione successiva. Se la connessione non riesce su una rete funzionante, avvisi
 l'amministratore del server.
 
-## Il server rifiuta questa postazione
+## Il server rifiuta questa postazione { #le-serveur-refuse-ce-poste }
 
 «Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
 son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
@@ -140,7 +140,7 @@ Il server volutamente non dice quale delle due cause si applica. Se il Suo accou
 richiesto, ne attenda la creazione; se il dispositivo è stato revocato, lo aggiunga di nuovo al
 Suo account (vedere [I Suoi dispositivi](appareils.md)).
 
-## Altri stati della sincronizzazione
+## Altri stati della sincronizzazione { #autres-etats-de-la-synchronisation }
 
 L'indicatore della barra superiore può mostrare anche «Refusé par le serveur» (*Rifiutato dal
 server*) o «Synchronisation impossible» (*Sincronizzazione impossibile*); i dettagli compaiono

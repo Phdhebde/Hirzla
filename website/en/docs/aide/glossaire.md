@@ -11,7 +11,7 @@ For each term it gives the French term, which is the label you will find in the 
 glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md)
 (in French).
 
-## Vault and secrets
+## Vault and secrets { #coffre-et-secrets }
 
 | Term | French | In code | Definition |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Host fingerprint | Empreinte de l'hôte | `HostKey` | SHA-256 fingerprint of an SSH host's key or of an RDP server's certificate. |
 | Secret link | Lien de secret | `SecretLink` | Reference from one secret to another; it grants no permission and can be broken. |
 
-## Workstation, core and unlocking
+## Workstation, core and unlocking { #poste-noyau-et-deverrouillage }
 
 | Term | French | In code | Definition |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Client manifest | Manifeste des clients | `ClientManifest` | Signed list of the fingerprints of the installed executables; the core refuses a client that is not in it. |
 | Update package | Paquet de mise à jour | `UpdatePackage` | Signed file that carries a new version, applied without a network. |
 
-## Server mode, sharing and roles
+## Server mode, sharing and roles { #mode-serveur-partage-et-roles }
 
 | Term | French | In code | Definition |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Approver device | Appareil d'approbation | `ApproverDevice` | A member's device that gives its approval before an unsealing. Specified, not yet implemented. |
 | Approver list | Liste d'approbation | `ApproverSet` | A member's approver devices, ordered and signed. Specified, not yet implemented. |
 
-## Technical terms
+## Technical terms { #termes-techniques }
 
 | Term | French | In code | Definition |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/doc
 | Block identifier | Identifiant de bloc | `BlockId` | Opaque identifier of sealed content, bound to the encryption's associated data. |
 | Suite | Suite | `SuiteId` | Identifier of a set of algorithms (suite V1 is hybrid). |
 
-## Other terms used on this site
+## Other terms used on this site { #autres-termes-employes-sur-ce-site }
 
 | Term | French | Definition |
 | --- | --- | --- |

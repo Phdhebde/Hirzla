@@ -13,7 +13,7 @@ klassischen Algorithmus mit einem vom NIST standardisierten Post-Quanten-Algorit
 ML-KEM-1024 für die Schlüsselvereinbarung, ML-DSA-87 für die Signatur. Beide müssen gebrochen
 werden.
 
-## „Jetzt speichern, später entschlüsseln“
+## „Jetzt speichern, später entschlüsseln“ { #enregistrer-aujourdhui-dechiffrer-demain }
 
 Niemand kann sagen, wann ein Quantencomputer existieren wird, der RSA oder elliptische Kurven
 brechen kann, oder ob es ihn je geben wird. Aber die Frage ist nicht nur das „Wann“:
@@ -28,9 +28,9 @@ Ein Passwort-Manager, der Geheimnisse im Team teilt, lässt per Public-Key-Verfa
 verschlüsselte Schlüssel zirkulieren. Genau das lohnt sich für einen geduldigen Angreifer
 aufzuheben.
 
-## Was Hirzla tut
+## Was Hirzla tut { #ce-que-fait-hirzla }
 
-### Hybride Verschlüsselung
+### Hybride Verschlüsselung { #chiffrement-hybride }
 
 | Funktion | Klassisch | Post-Quanten | Kombination |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ ML-KEM-1024 und ML-DSA-87 sind die Varianten mit dem höchsten Sicherheitsniveau
 NIST-Standards FIPS 203 und FIPS 204. Die Primitive stammen aus der Bibliothek AWS-LC, über
 `aws-lc-rs`, und werden gegen die offiziellen Testvektoren des NIST getestet.
 
-### Warum hybrid und nicht nur Post-Quanten
+### Warum hybrid und nicht nur Post-Quanten { #pourquoi-hybride-et-pas-seulement-post-quantique }
 
 Die Post-Quanten-Algorithmen sind jung. Eine Schwäche kann darin noch entdeckt werden, im
 Algorithmus oder in einer Implementierung. Indem Hirzla daneben einen bewährten klassischen
@@ -50,7 +50,7 @@ Post-Quanten-Algorithmus fällt, und ist gegen den Quantencomputer geschützt, f
 fällt. Diesen Ansatz empfiehlt die ANSSI (die französische Cybersicherheitsbehörde) für die
 Übergangszeit.
 
-### Die symmetrische Verschlüsselung
+### Die symmetrische Verschlüsselung { #le-chiffrement-symetrique }
 
 Ihre Geheimnisse selbst werden mit **AES-256-GCM** verschlüsselt, und der lokale Tresor ist durch
 Ihr Master-Passwort geschützt, das **Argon2id** durchläuft. Diese symmetrischen Verfahren sind
@@ -59,7 +59,7 @@ Sicherheitsmarge eines symmetrischen Schlüssels, und ein 256-Bit-Schlüssel beh
 Marge. Der Tresor und der Export eines Schließfachs widerstehen einem Quantengegner daher, weil
 sie symmetrisch mit 256 Bit arbeiten, nicht dank der hybriden Verschlüsselung.
 
-## Was nicht postquantensicher ist
+## Was nicht postquantensicher ist { #ce-qui-nest-pas-post-quantique }
 
 Hirzla sagt das, statt es zu verschweigen:
 
@@ -81,14 +81,14 @@ Hirzla sagt das, statt es zu verschweigen:
 Der Algorithmus SLH-DSA, als Ergänzung für bestimmte Wurzelsignaturen vorgesehen, wird nicht
 verwendet: Er ist in der gewählten Bibliothek nicht verfügbar.
 
-## Und im Self-Modus, ohne Server?
+## Und im Self-Modus, ohne Server? { #et-en-mode-self-sans-serveur }
 
 Im Self-Modus läuft nichts über das Netzwerk: Das Risiko „jetzt speichern“ betrifft vor allem eine
 Kopie der Tresordatei oder eines Schließfach-Exports, die durch symmetrische Verschlüsselung mit
 256 Bit und durch Ihr Passwort geschützt sind. Die Qualität des
 [Master-Passworts](mot-de-passe-maitre.md) zählt dann mehr als die hybride Verschlüsselung.
 
-## Was das nicht bedeutet
+## Was das nicht bedeutet { #ce-que-cela-ne-veut-pas-dire }
 
 - Hirzla ist weder zertifiziert noch qualifiziert, und es hat kein Audit durch Dritte
   stattgefunden. Es ist nach den Empfehlungen der ANSSI entwickelt.

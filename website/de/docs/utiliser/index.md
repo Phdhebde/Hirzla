@@ -15,7 +15,7 @@ Hirzla muss zuerst [installiert](../installer/index.md) sein. Beim Start zeigt d
 der die Schlüssel hält. Antwortet der Kern nicht, bietet der Bildschirm „Le noyau ne répond pas“
 (*Der Kern antwortet nicht*) die Schaltfläche **Réessayer** (*Erneut versuchen*) an.
 
-## Schritt 1: Willkommen
+## Schritt 1: Willkommen { #etape-1-bienvenue }
 
 Der Bildschirm „Bienvenue dans Hirzla“ (*Willkommen bei Hirzla*) erinnert an die drei Grundsätze
 des Tresors: verschlüsselt auf diesem Rechner, ein einziger Schlüssel (Ihr Master-Passwort),
@@ -26,7 +26,7 @@ Klicken Sie auf **Créer mon coffre** (*Meinen Tresor erstellen*).
 ![Bildschirm „Bienvenue dans Hirzla“ mit der Schaltfläche Créer mon coffre](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bildschirm „Bienvenue dans Hirzla“ mit der Schaltfläche Créer mon coffre](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Schritt 2: Master-Passwort wählen
+## Schritt 2: Master-Passwort wählen { #etape-2-choisir-le-mot-de-passe-maitre }
 
 1. Geben Sie Ihr Master-Passwort in „Mot de passe maître“ (*Master-Passwort*) ein und danach
    erneut in „Confirmation“ (*Bestätigung*).
@@ -48,7 +48,7 @@ Der Link **Retour** (*Zurück*) führt zum vorherigen Bildschirm.
     mehreren Wörtern ist leichter zu merken und schwerer zu erraten: siehe
     [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
 
-## Schritt 3: Wiederherstellungskit erstellen
+## Schritt 3: Wiederherstellungskit erstellen { #etape-3-creer-le-kit-de-recouvrement }
 
 Der Tresor ist erstellt und entsperrt („Coffre créé. Il est ouvert.“, *Tresor erstellt. Er ist
 entsperrt.*). Der Bildschirm „Prévoyez l'oubli du mot de passe maître“ (*Sorgen Sie für den Fall
@@ -76,7 +76,7 @@ Wiederherstellungskit*): siehe [Wiederherstellungskit und Master-Passwort](recou
 ![Kit erstellt: 2 von 3 Teilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Kit erstellt: 2 von 3 Teilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Schritt 4: Erste Geheimnisse hinzufügen
+## Schritt 4: Erste Geheimnisse hinzufügen { #etape-4-ajouter-vos-premiers-secrets }
 
 Der Bildschirm „Votre coffre est prêt“ (*Ihr Tresor ist bereit*) bietet drei Möglichkeiten:
 
@@ -89,7 +89,7 @@ Der Bildschirm „Votre coffre est prêt“ (*Ihr Tresor ist bereit*) bietet dre
 ![Bildschirm „Votre coffre est prêt“ mit Importer, Créer un premier secret und Ouvrir mon coffre](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bildschirm „Votre coffre est prêt“ mit Importer, Créer un premier secret und Ouvrir mon coffre](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Die Startseite des Tresors
+## Die Startseite des Tresors { #laccueil-du-coffre }
 
 Der Tresor öffnet sich auf der Seite **Accueil** (*Startseite*): „Bonjour“ (*Guten Tag*, nach
 18 Uhr „Bonsoir“, *Guten Abend*), darunter die Anzahl der Geheimnisse, Schließfächer und
@@ -125,7 +125,7 @@ Das Fenster besteht aus drei Bereichen:
 - **in der Mitte**: die gewählte Ansicht, zum Beispiel die Liste der Geheimnisse und die
   Detailansicht des ausgewählten Geheimnisses.
 
-## Ihr erster Eintrag
+## Ihr erster Eintrag { #votre-premiere-entree }
 
 1. Klicken Sie auf **Nouveau secret** (oder ++ctrl+n++).
 2. Behalten Sie den Typ **Mot de passe** (*Passwort*) bei, geben Sie einen **Titre** (*Titel*),
@@ -141,14 +141,14 @@ passe** (*Passwort kopieren*) und **Copier l'identifiant** (*Benutzernamen kopie
 Zwischenablage wird standardmäßig nach 30 Sekunden geleert. Einzelheiten unter
 [Geheimnisse verwalten](secrets.md).
 
-## Sperren einstellen
+## Sperren einstellen { #regler-le-verrouillage }
 
 Der Tresor sperrt sich von selbst nach 5 Minuten Inaktivität, wenn der Rechner in den Ruhezustand
 wechselt und wenn Ihre Sitzung gesperrt wird. Die Schaltfläche **Verrouiller** (oder ++ctrl+l++)
 sperrt ihn jederzeit. Um diese Werte zu ändern oder den Tresor mit Windows Hello, Touch ID oder
 einem FIDO2-Schlüssel zu entsperren: siehe [Sperren und entsperren](deverrouillage.md).
 
-## Wo liegt der Tresor?
+## Wo liegt der Tresor? { #ou-est-le-coffre }
 
 Der Tresor ist eine verschlüsselte Datei:
 
@@ -162,7 +162,7 @@ Sichern Sie ihn wie jede andere Datei: Ohne das Master-Passwort oder das Wiederh
 ist er unbrauchbar. Wie Sie mehrere Tresore auf einem Rechner führen, lesen Sie unter
 [Mehrere Tresore](plusieurs-coffres.md).
 
-## Wie geht es weiter?
+## Wie geht es weiter? { #ensuite }
 
 - [Browsererweiterung installieren](../installer/extension.md), dann
   [im Browser ausfüllen und speichern](navigateur.md)

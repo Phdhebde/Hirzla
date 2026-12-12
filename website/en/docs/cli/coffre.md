@@ -10,9 +10,9 @@ vaults on one workstation, add hardware unlock methods, create a recovery kit, c
 master password and delete a vault. For where the CLI is installed and how the vault is chosen
 (`--coffre`), see [Getting started](index.md).
 
-## Creating and unlocking a vault
+## Creating and unlocking a vault { #creer-et-ouvrir-un-coffre }
 
-### `init`
+### `init` { #init }
 
 Creates the vault and unlocks it. The new master password is requested twice.
 
@@ -37,7 +37,7 @@ hirzla init
 `init` does not impose a minimum length on the master password: choose it with care
 ([Choosing a master password](../guides/mot-de-passe-maitre.md)).
 
-### `unlock`
+### `unlock` { #unlock }
 
 Unlocks the vault with the master password. Starts the core if needed.
 
@@ -64,7 +64,7 @@ hirzla unlock --materiel
 A vault bound to another workstation (see [`methods bind`](#methods-bind-et-methods-unbind))
 cannot be unlocked here with the password alone: the CLI points you to `hirzla recovery unlock`.
 
-### `lock`, `stop`, `status`
+### `lock`, `stop`, `status` { #lock-stop-status }
 
 ```text
 hirzla lock
@@ -83,7 +83,7 @@ These three commands take no options and reply without error if the core is stop
 On Linux, `status` warns if the core's memory could not be locked (the system's
 `LimitMEMLOCK` limit).
 
-### `settings`
+### `settings` { #settings }
 
 Displays the vault settings; with an option, changes them and then displays them.
 
@@ -104,9 +104,9 @@ hirzla settings [--verrouillage S] [--presse-papiers S] [--veille oui|non] [--se
 hirzla settings --verrouillage 600 --presse-papiers 15
 ```
 
-## Master password
+## Master password { #mot-de-passe-maitre }
 
-### `passwd`
+### `passwd` { #passwd }
 
 Changes the master password. The current password is requested, then the new one twice (at
 least 12 characters when it is entered at the terminal).
@@ -123,14 +123,14 @@ hirzla passwd
 
 See also [Recovery kit and master password](../utiliser/recouvrement.md).
 
-## Unlock methods
+## Unlock methods { #methodes-de-deverrouillage }
 
 Since version 1.1.0, a vault can also be unlocked with Windows Hello, Touch ID or a FIDO2
 security key (which must support the `hmac-secret` extension). The master password always
 remains valid. A vault accepts at most 8 methods. See
 [Lock and unlock](../utiliser/deverrouillage.md).
 
-### `methods`
+### `methods` { #methods }
 
 Lists the vault's methods, with their rank, and those that can be added on this workstation.
 
@@ -142,7 +142,7 @@ hirzla methods
 hirzla methods
 ```
 
-### `methods add`
+### `methods add` { #methods-add }
 
 Adds a hardware method. The vault must be unlocked; the master password is requested again,
 then the gesture (and the PIN of a FIDO2 key if it asks for one).
@@ -169,7 +169,7 @@ hirzla methods add fido2
 
 The CLI does not add a TPM method: it is not shipped.
 
-### `methods remove`
+### `methods remove` { #methods-remove }
 
 Removes a hardware method. Only the most recently added method can be removed.
 
@@ -181,7 +181,7 @@ hirzla methods remove RANG
 hirzla methods remove 2
 ```
 
-### `methods bind` and `methods unbind`
+### `methods bind` and `methods unbind` { #methods-bind-et-methods-unbind }
 
 Since 2.1.0. Binds the vault to this workstation: the master password alone no longer unlocks it
 on another device. On this workstation, nothing changes when unlocking. Among computers, only
@@ -204,7 +204,7 @@ hirzla recovery create 2 3 /Volumes/USB
 hirzla methods bind
 ```
 
-## Recovery kit
+## Recovery kit { #kit-de-recouvrement }
 
 A kit splits the ability to unlock the vault into N shares, of which T are enough (threshold
 secret sharing). It is used if you forget the master password or lose the workstation of a
@@ -231,7 +231,7 @@ hirzla recovery unlock /media/cle1/hirzla-part-1a2b-1.hirzla-part /media/cle2/hi
 
 Give each share to a different person or place, never all of them in the same location.
 
-## Several vaults
+## Several vaults { #plusieurs-coffres }
 
 Since version 2.1.0, a workstation can hold up to 16 vaults. Each has its own core, master
 password and methods, and is unlocked independently. The `coffres` commands ignore `--coffre`
@@ -241,7 +241,7 @@ and do not unlock any vault (except `coffres supprimer`). See
 A vault's alias (1 to 64 bytes) can be read without unlocking the vault: do not put anything
 confidential in it.
 
-### `coffres`
+### `coffres` { #coffres }
 
 Lists the registered vaults and their state. Queries each running core, starts none.
 
@@ -257,7 +257,7 @@ or Server with its address) and the file path.
 hirzla coffres
 ```
 
-### `coffres ajouter`
+### `coffres ajouter` { #coffres-ajouter }
 
 Registers an existing vault under an alias.
 
@@ -273,7 +273,7 @@ hirzla coffres ajouter ALIAS FICHIER [--defaut]
 hirzla coffres ajouter perso ~/coffres/perso.hirzla --defaut
 ```
 
-### `coffres creer`
+### `coffres creer` { #coffres-creer }
 
 Creates an additional vault and registers it. The new master password is requested twice. The
 vault stays locked: unlock it with `hirzla --coffre ALIAS unlock`.
@@ -293,7 +293,7 @@ hirzla coffres creer travail
 hirzla --coffre travail unlock
 ```
 
-### `coffres rejoindre`
+### `coffres rejoindre` { #coffres-rejoindre }
 
 Creates a vault and attaches it to the `hirzlad` server of an invitation link, with a new
 account. If attaching fails, the vault is kept and registered.
@@ -314,7 +314,7 @@ hirzla coffres rejoindre equipe @invitation.txt
 
 See [Join a server](../equipe/index.md).
 
-### `coffres enroler`
+### `coffres enroler` { #coffres-enroler }
 
 Adds this device to **your existing account** on the link's server. Requires a terminal.
 
@@ -337,7 +337,7 @@ Steps:
 hirzla coffres enroler portable "hirzla-invitation:…"
 ```
 
-### `coffres renommer`, `coffres defaut`, `coffres retirer`
+### `coffres renommer`, `coffres defaut`, `coffres retirer` { #coffres-renommer-coffres-defaut-coffres-retirer }
 
 ```text
 hirzla coffres renommer ALIAS NOUVEL_ALIAS
@@ -355,9 +355,9 @@ hirzla coffres retirer ALIAS
 hirzla coffres defaut travail
 ```
 
-## Deleting a vault
+## Deleting a vault { #supprimer-un-coffre }
 
-### `coffres supprimer`
+### `coffres supprimer` { #coffres-supprimer }
 
 Since 2.2.0. Erases the vault from this device: its file, its Server mode annex and the keys of
 its hardware methods. Requires a terminal (input and standard error).

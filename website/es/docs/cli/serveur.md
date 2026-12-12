@@ -15,7 +15,7 @@ transporta operaciones cifradas y no ve ningún secreto. Para los conceptos, con
 Estos comandos se dirigen a la bóveda elegida (`--coffre`, consulte [Primeros pasos](index.md)),
 que debe estar desbloqueada.
 
-## Notación
+## Notación { #notations }
 
 | Notación | Significado |
 | --- | --- |
@@ -27,9 +27,9 @@ que debe estar desbloqueada.
 | `OP` | Comienzo del identificador de una operación en cuarentena (al menos 8 dígitos hexadecimales). |
 | `APPAREIL` | Identificador de un dispositivo (32 dígitos hexadecimales), mostrado por `appareil liste`. |
 
-## Vincular la bóveda a un servidor
+## Vincular la bóveda a un servidor { #rattacher-le-coffre-a-un-serveur }
 
-### `serveur identite`
+### `serveur identite` { #serveur-identite }
 
 Muestra su identificador de miembro, su nombre visible, la huella de su clave de miembro
 (grupos de 5 caracteres), el equipo y su código de control.
@@ -49,7 +49,7 @@ hirzla serveur identite --sortie ma-cle.pub
 Transmita también la huella mostrada al administrador por otro canal (de viva voz, por
 ejemplo): este la compara antes de crear su cuenta.
 
-### `serveur rejoindre`
+### `serveur rejoindre` { #serveur-rejoindre }
 
 Vincula la bóveda al servidor. Forma habitual, con el enlace de invitación entregado por el
 administrador (dirección, autoridad del sitio y huella del servidor en un solo texto):
@@ -73,7 +73,7 @@ hirzla serveur rejoindre @invitation.txt
 Para crear directamente una nueva bóveda vinculada, o añadir este dispositivo a su cuenta,
 consulte [`coffres rejoindre` y `coffres enroler`](coffre.md#coffres-rejoindre).
 
-### `serveur confirmer`
+### `serveur confirmer` { #serveur-confirmer }
 
 Confirma la huella del servidor, verificada fuera de banda con el administrador. Solo es
 necesario después de `serveur rejoindre ADRESSE` sin `--empreinte`.
@@ -90,7 +90,7 @@ hirzla serveur confirmer ABCDEFGHIJKLMNOPQRST
 
 Si la huella mostrada difiere de la que le transmitió el administrador, no confirme y avísele.
 
-### `serveur invitation`
+### `serveur invitation` { #serveur-invitation }
 
 Desde 2.1.0. Muestra el enlace de invitación del servidor vinculado. En un terminal, muestra
 también su código QR, para escanearlo con el dispositivo que se va a añadir.
@@ -103,9 +103,9 @@ hirzla serveur invitation
 hirzla serveur invitation
 ```
 
-## Sincronizar
+## Sincronizar { #synchroniser }
 
-### `serveur etat` y `serveur sync`
+### `serveur etat` y `serveur sync` { #serveur-etat-et-serveur-sync }
 
 ```text
 hirzla serveur etat
@@ -125,9 +125,9 @@ Solo los casilleros compartidos van al servidor; el casillero personal nunca se 
 Consulte [Cuarentena, congelación, registro sospechoso](../equipe/alertes.md) para los estados
 señalados.
 
-## Identificar a los demás miembros
+## Identificar a los demás miembros { #identifier-les-autres-membres }
 
-### `serveur nom`
+### `serveur nom` { #serveur-nom }
 
 Asigna a su clave de miembro el nombre visible para los demás miembros (64 bytes como máximo),
 firmado con su clave e inscrito en el registro. Un miembro solo aparece en la búsqueda después
@@ -143,7 +143,7 @@ hirzla serveur nom NOM
 hirzla serveur nom "Camille Martin"
 ```
 
-### `serveur chercher`
+### `serveur chercher` { #serveur-chercher }
 
 Busca miembros por su nombre visible. Cada línea indica el identificador del miembro, su
 huella, si se ha comparado, y su nombre.
@@ -158,7 +158,7 @@ hirzla serveur chercher camille
 
 Un nombre no prueba nada: compare la huella con la persona antes de compartir.
 
-### `serveur verifier`
+### `serveur verifier` { #serveur-verifier }
 
 Registra que ha comparado fuera de banda la huella de un miembro.
 
@@ -170,9 +170,9 @@ hirzla serveur verifier MEMBRE EMPREINTE
 hirzla serveur verifier 0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e ABCDE-FGHIJ-KLMNO-PQRST
 ```
 
-## Casilleros compartidos
+## Casilleros compartidos { #casiers-partages }
 
-### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer`
+### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer` { #casier-creer-casier-membres-casier-ajouter-casier-retirer }
 
 ```text
 hirzla casier creer NOM
@@ -201,7 +201,7 @@ Roles y derechos: [Casilleros compartidos y roles](../equipe/casiers-partages.md
 compartido no se puede exportar: solo se exportan el casillero personal y los casilleros
 locales (importados) ([`casier exporter`](secrets.md#casier-exporter)).
 
-### `quarantaine`
+### `quarantaine` { #quarantaine }
 
 Lista las operaciones en cuarentena de un casillero (escritas mientras su autor estaba
 retirado, o rama divergente), o las acepta o rechaza. Reservado a los propietarios.
@@ -216,13 +216,13 @@ hirzla quarantaine CASIER rejeter OP…
 hirzla quarantaine Exploitation rejeter 9a1b2c3d
 ```
 
-## Aprobaciones entre propietarios
+## Aprobaciones entre propietarios { #accords-entre-proprietaires }
 
 Algunas acciones sobre un casillero compartido exigen la aprobación de otros propietarios
 (quórum): retirar a un propietario con más antigüedad, cambiar su rol, cambiar el quórum.
 Consulte [Aprobaciones y quórum](../equipe/accords.md).
 
-### `accord preparer`
+### `accord preparer` { #accord-preparer }
 
 Prepara la solicitud y la escribe en la salida estándar (`hirzla-demande:…`).
 
@@ -236,7 +236,7 @@ hirzla accord preparer CASIER quorum N
 hirzla accord preparer Exploitation quorum 3 > demande.txt
 ```
 
-### `accord envoyer`, `accord recues`, `accord repondre`
+### `accord envoyer`, `accord recues`, `accord repondre` { #accord-envoyer-accord-recues-accord-repondre }
 
 Intercambia solicitudes a través del servidor, que las transporta selladas y no puede ni
 leerlas ni firmarlas.
@@ -264,7 +264,7 @@ Antes de aceptar, verifique de viva voz que la solicitud procede realmente de su
 `accord envoyer`, la CLI 2.2.0 aconseja «hirzla sync»: el comando exacto es `hirzla serveur sync`
 (corregido en la próxima versión).
 
-### `accord voir`, `accord signer`, `accord ajouter`
+### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
 Intercambio por copia, sin pasar por el servidor.
 
@@ -285,7 +285,7 @@ hirzla accord voir @demande.txt
 hirzla accord signer @demande.txt > accord.txt
 ```
 
-### `accord liste`, `accord appliquer`, `accord annuler`
+### `accord liste`, `accord appliquer`, `accord annuler` { #accord-liste-accord-appliquer-accord-annuler }
 
 ```text
 hirzla accord liste [CASIER]
@@ -303,11 +303,11 @@ hirzla accord annuler ID
 hirzla accord appliquer 7c41
 ```
 
-## Sus dispositivos
+## Sus dispositivos { #vos-appareils }
 
 Consulte [Sus dispositivos](../equipe/appareils.md).
 
-### `appareil liste`
+### `appareil liste` { #appareil-liste }
 
 Desde 2.1.0. Lista sus dispositivos: identificador, estado (revocado o no), código mostrado al
 unirse a la cuenta, fecha de inscripción y número de casilleros. Útil para localizar un
@@ -321,7 +321,7 @@ hirzla appareil liste
 hirzla appareil liste
 ```
 
-### `appareil ajouter`
+### `appareil ajouter` { #appareil-ajouter }
 
 Desde 2.1.0. Certifica un nuevo dispositivo en su cuenta, desde un dispositivo de certificación
 vinculado al servidor. Exige un terminal.
@@ -340,7 +340,7 @@ casillero personal.
 hirzla appareil ajouter ABCD2EFGH3IJKL4MNOP5
 ```
 
-### `appareil revoquer`
+### `appareil revoquer` { #appareil-revoquer }
 
 Revoca otro dispositivo inscrito a su nombre (perdido, robado o desconocido), desde un
 dispositivo de certificación. Las claves de los casilleros afectados se renuevan. La revocación
@@ -358,7 +358,7 @@ hirzla appareil revoquer APPAREIL [--oui]
 hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ```
 
-## Organización
+## Organización { #organisation }
 
 !!! info "Próxima versión"
     Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).

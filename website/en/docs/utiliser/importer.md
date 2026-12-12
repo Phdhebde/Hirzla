@@ -19,7 +19,7 @@ workstation.
 | CSV file | Yes | No |
 | Encrypted export of a Hirzla locker | Yes | Yes: `hirzla casier importer` (see [Exporting a locker](exporter-un-casier.md)) |
 
-## From KeePass or KeePassXC (KDBX)
+## From KeePass or KeePassXC (KDBX) { #depuis-keepass-ou-keepassxc-kdbx }
 
 This is the preferred route: the database stays encrypted all the way to the core, which reads and
 decrypts it itself. No plaintext file is written to disk.
@@ -34,7 +34,7 @@ decrypts it itself. No plaintext file is written to disk.
 ![KeePass import report: secrets imported and items not carried over](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![KeePass import report: secrets imported and items not carried over](/assets/captures/import-kdbx-compte-rendu-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Accepted databases
+### Accepted databases { #bases-acceptees }
 
 | | Supported | Refused |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ decrypts it itself. No plaintext file is written to disk.
     are accepted. The refusal comes from another point in the table above, most often Twofish or a
     KDBX 2 database. The next version shows an accurate message.
 
-### What is carried over
+### What is carried over { #ce-qui-est-repris }
 
 | KeePass item | In Hirzla |
 | --- | --- |
@@ -79,7 +79,7 @@ hirzla import-kdbx ancienne-base.kdbx
 hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 ```
 
-## From a CSV file
+## From a CSV file { #depuis-un-fichier-csv }
 
 CSV import is only available in the application.
 
@@ -96,7 +96,7 @@ row. CSV exports from KeePass, KeePassXC, Bitwarden, Firefox and Chrome are reco
 is any spreadsheet whose first row names the columns. The
 [Importing a CSV file](../guides/migrer-csv.md) guide details each program's exports.
 
-### Recognised columns
+### Recognised columns { #colonnes-reconnues }
 
 Case and accents are ignored in column names; `_`, `-` and `'` count as a space (`login_uri`
 counts as `login uri`). A column with an unknown name is ignored. If a name appears twice, the
@@ -118,7 +118,7 @@ The first row must name at least one **password** or **notes** column, and at le
 **title**, **web address** or **username** column. Otherwise the file is refused (“Colonnes non
 reconnues…”, *Columns not recognised…*).
 
-### How each row is created
+### How each row is created { #comment-chaque-ligne-est-creee }
 
 - A row with neither a password nor notes is skipped (counted as “sans mot de passe ni note”,
   *without password or note*).
@@ -132,7 +132,7 @@ reconnues…”, *Columns not recognised…*).
 - **TOTP** codes in a CSV are **not** imported: the report counts them. Add them afterwards to
   each secret, or use the KDBX import.
 
-### File format
+### File format { #format-du-fichier }
 
 | | |
 | --- | --- |
@@ -146,7 +146,7 @@ reconnues…”, *Columns not recognised…*).
     complete, then empty the system's bin. On an SSD, physical erasure is not guaranteed: export
     to a medium you control.
 
-## After importing
+## After importing { #apres-limport }
 
 - Check a few entries, then create a [recovery kit](recouvrement.md) if you have not already done
   so.

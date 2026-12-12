@@ -10,7 +10,7 @@ or a Hirzla screen: colours, typefaces, logo, tone and vocabulary. The reference
 repository's [`brand/`](https://github.com/Phdhebde/Hirzla/tree/main/brand) folder
 (`README.md`, `tokens.css`, `tokens.json`, in French).
 
-## Colours
+## Colours { #couleurs }
 
 | Name | Hexadecimal | Use |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Rules:
 - a state is recognised by its shape as much as by its colour;
 - selection and hover are in neutral grey, never tinted.
 
-## Typefaces
+## Typefaces { #typographies }
 
 All three families are under the OFL licence and **embedded**: nothing is loaded from a CDN,
 either in the application or on this site.
@@ -52,7 +52,7 @@ either in the application or on this site.
 
 No section headings in spaced capitals: normal case.
 
-## Logo
+## Logo { #logo }
 
 The “layers” symbol: two hexagonal rings with offset openings around an ember-coloured core,
 representing the two layers of encryption, classical and post-quantum, around the secret.
@@ -71,13 +71,13 @@ openings; no gradient or shadow; ember only in the centre. In a sentence, write 
 The name, logo and brand guidelines are not licensed under the software's licence: see
 [Licence](../aide/licence.md#marque).
 
-## Interface
+## Interface { #interface }
 
 - Flat surfaces: space separates, with a thin line only between columns.
 - Pill-shaped buttons; a single primary action per area.
 - Corner radii: 12 px for cards, 20 px for dialogs.
 
-## Tone
+## Tone { #ton }
 
 Factual, sober, direct, using the formal **vous** in French (*you* in English).
 
@@ -90,7 +90,7 @@ Factual, sober, direct, using the formal **vous** in French (*you* in English).
 
 An error message says what happened and what to do, without ever quoting secret data.
 
-## Required vocabulary
+## Required vocabulary { #vocabulaire-impose }
 
 These terms are set by [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md)
 (in French): French in the interface and the documentation, English in the code. Use exactly
@@ -120,7 +120,7 @@ We say “mode Self” and “mode Serveur” in French, with a capital letter (
 “déverrouiller” or “ouvrir” (*unlock*, *open*), the state is “ouvert” (*unlocked*). The full list,
 with the meaning of each term, is in the [glossary](../aide/glossaire.md).
 
-## On this site
+## On this site { #sur-ce-site }
 
 In addition to the above, the pages of this site follow a few formatting rules:
 

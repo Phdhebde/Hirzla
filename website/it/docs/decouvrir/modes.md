@@ -22,7 +22,7 @@ L'applicazione, il formato della cassaforte e la cifratura sono gli stessi nelle
 | Condivisione | No | Scomparti condivisi, sei ruoli, approvazioni a più persone |
 | Amministrazione | Nessuna | Account, inviti, sigillo del server, registro di audit |
 
-## Modalità Self: una cassaforte per Lei
+## Modalità Self: una cassaforte per Lei { #mode-self-un-coffre-pour-vous }
 
 Si installa l'applicazione, si sceglie una password principale e la cassaforte diventa un file
 cifrato sulla Sua postazione. Non ci sono né account né server. La si salva come qualsiasi
@@ -33,7 +33,7 @@ dimenticata.
 
 [Primi passi](../utiliser/index.md){ .md-button }
 
-## Modalità Server: condividere senza affidare i propri segreti
+## Modalità Server: condividere senza affidare i propri segreti { #mode-serveur-partager-sans-confier-ses-secrets }
 
 La Sua organizzazione ospita un server `hirzlad`. Ogni dispositivo conserva la propria
 cassaforte completa e sincronizza **scomparti condivisi** tramite questo server.
@@ -55,7 +55,7 @@ cassaforte completa e sincronizza **scomparti condivisi** tramite questo server.
   alcun valore di segreto, esportabile su file (CEF, JSON) e verificabile offline con
   `hirzla-audit-verify`.
 
-### I ruoli di uno scomparto
+### I ruoli di uno scomparto { #les-roles-dun-casier }
 
 | Ruolo | Leggere | Scrivere | Condividere | Gestire i ruoli |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ cassaforte completa e sincronizza **scomparti condivisi** tramite questo server.
 L'amministratore del server gestisce gli account e gli inviti. Non ha accesso ad alcuno
 scomparto e non può concederselo. Vedere [Scomparti condivisi e ruoli](../equipe/casiers-partages.md).
 
-### Più dispositivi per una stessa persona
+### Più dispositivi per una stessa persona { #plusieurs-appareils-pour-une-meme-personne }
 
 Dalla 2.1.0, un dispositivo in più (una seconda postazione, per esempio) può collegarsi al Suo
 account: riceve i Suoi scomparti condivisi, non il Suo scomparto personale, e conserva la
@@ -83,7 +83,7 @@ di comando (`hirzla coffres enroler`); l'approvazione avviene nell'applicazione,
 Ajouter un appareil** (*Server › Aggiungi un dispositivo*). Vedere
 [I Suoi dispositivi](../equipe/appareils.md).
 
-## Passare dall'una all'altra
+## Passare dall'una all'altra { #passer-de-lun-a-lautre }
 
 Una cassaforte in modalità Self si collega a un server dall'applicazione (**Serveur ›
 Rejoindre un serveur** (*Server › Collegati a un server*)), con il link di invito fornito
@@ -102,7 +102,7 @@ al server; gli scomparti condivisi si aggiungono. Vedere
     firmato dai proprietari, solo da riga di comando. Vedere
     [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
-## Quale scegliere?
+## Quale scegliere? { #lequel-choisir }
 
 - È da solo, oppure la Sua postazione è isolata: **modalità Self**.
 - Deve condividere credenziali con più persone, sapere chi ha accesso a che cosa e

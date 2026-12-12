@@ -13,7 +13,7 @@ para el sitio, después de su clic. Disponible desde la versión 1.2.0.
 Necesita la extensión de Hirzla y su host nativo instalados: consulte
 [Instalar la extensión](../installer/extension.md).
 
-## Activar el modo Llaves de acceso
+## Activar el modo Llaves de acceso { #activer-le-mode-cles-dacces }
 
 1. Abra la ventana de la extensión (icono de Hirzla o ++alt+shift+h++).
 2. En la tarjeta **Clés d'accès** (*Llaves de acceso*), que indica «Désactivées : Hirzla ne lit
@@ -39,7 +39,7 @@ forma predeterminada: mientras lo esté, Hirzla no lee ninguna página. **Désac
     activa el modo aunque la solicitud del navegador cierre su ventana, y lo extiende a las
     pestañas `https` ya abiertas.
 
-## Crear una llave de acceso
+## Crear una llave de acceso { #creer-une-cle-dacces }
 
 1. Con la bóveda desbloqueada, en el sitio, elija crear una llave de acceso (a menudo en la
    configuración de seguridad de su cuenta).
@@ -58,7 +58,7 @@ casillero personal, permanece en este dispositivo: no se envía al servidor en m
     de creación ofrece las listas «Casier» (*Casillero*) y «Dossier» (*Carpeta*) para elegir dónde
     guardar la llave.
 
-## Iniciar sesión con una llave de acceso
+## Iniciar sesión con una llave de acceso { #se-connecter-avec-une-cle-dacces }
 
 1. En el sitio, elija iniciar sesión con una llave de acceso.
 2. La ventana «Connexion par clé d'accès» (*Inicio de sesión con llave de acceso*) enumera sus
@@ -79,7 +79,7 @@ desactivado, cuando el núcleo no responde, cuando no hay bóveda o cuando la b�
 desbloqueada pero no existe ninguna cuenta de Hirzla para ese sitio. Si la bóveda está bloqueada,
 la ventana se abre y le invita a desbloquearla.
 
-### Mensajes frecuentes
+### Mensajes frecuentes { #messages-frequents }
 
 | Mensaje | Qué hacer |
 | --- | --- |
@@ -92,7 +92,7 @@ la ventana se abre y le invita a desbloquearla.
 Hirzla solo declara al sitio una verificación del usuario si la bóveda se desbloqueó hace menos de
 5 minutos, con la contraseña maestra o con un método de hardware.
 
-## Protección contra el phishing
+## Protección contra el phishing { #protection-contre-lhameconnage }
 
 Una llave de acceso está vinculada a un dominio. Antes de cualquier firma, el **núcleo** comprueba:
 
@@ -108,7 +108,7 @@ o el host nativo estuvieran comprometidos. La ventana de Hirzla muestra el sitio
 navegador («Site vu par le navigateur, en https», *Sitio visto por el navegador, por https*) o el
 dominio de la llave; la página no puede dibujar en esa ventana ni hacer clic en ella.
 
-## En la aplicación
+## En la aplicación { #dans-lapplication }
 
 Una llave de acceso aparece en la lista con el tipo «Clé d'accès» (con el filtro **Tout**,
 *Todo*). Su ficha muestra el «Site» (*Sitio*), el «Identifiant» (*Usuario*) y el «Nom affiché»
@@ -123,7 +123,7 @@ Puede marcarla como favorita, enviarla a la papelera o eliminarla como cualquier
 puede modificar, y la aplicación no puede crearlas. La línea de comandos la enumera (`hirzla ls`),
 pero nunca firma.
 
-## Limitaciones
+## Limitaciones { #limites }
 
 !!! warning "Limitación"
     - Una llave de acceso en una bóveda de software está menos protegida que una llave de

@@ -13,7 +13,7 @@ Las nuevas versiones se anuncian en la
 [página de versiones](https://github.com/Phdhebde/Hirzla/releases) del repositorio. Lea sus
 notas: indican si hay que actualizar primero el servidor.
 
-## Actualizar un equipo
+## Actualizar un equipo { #mettre-a-jour-un-poste }
 
 1. Descargue el archivo de la nueva versión y verifíquelo
    ([Descargar](index.md#verifier-le-fichier-telecharge)).
@@ -34,7 +34,7 @@ notas: indican si hay que actualizar primero el servidor.
 En macOS, el propio paquete detiene el núcleo, la aplicación y el host nativo de la versión
 anterior antes de sustituirlos (desde la 1.1.2).
 
-### Todos los ejecutables de un equipo van juntos
+### Todos los ejecutables de un equipo van juntos { #tous-les-executables-dun-poste-vont-ensemble }
 
 La aplicación, la línea de comandos, el host nativo y el núcleo de un mismo equipo deben ser de
 la **misma versión**: se entregan en el mismo instalador, y el núcleo solo acepta los
@@ -50,7 +50,7 @@ ejecución. Cierre su sesión o reinicie el equipo.
     Los instaladores (MSI, `.pkg`, deb, rpm) no impiden instalar una versión más antigua. El
     núcleo solo comprueba que los ejecutables son los de su propia versión.
 
-## Modo Servidor: ¿en qué orden?
+## Modo Servidor: ¿en qué orden? { #mode-serveur-dans-quel-ordre }
 
 1. **Primero el servidor**, cuando las notas de versión lo indiquen. Fue el caso de la 2.1.0
    (sin un servidor actualizado, un dispositivo revocado no borra nada) y de la 2.2.0 (límites
@@ -62,7 +62,7 @@ El protocolo de sincronización no ha cambiado de la 1.0.0 a la 2.2.0: un equipo
 versiones distintas siguen sincronizándose. En un casillero compartido que utiliza carpetas,
 todos los equipos deben tener al menos la 1.1.0.
 
-## Actualización sin conexión mediante paquete firmado
+## Actualización sin conexión mediante paquete firmado { #mise-a-jour-hors-ligne-par-paquet-signe }
 
 La línea de comandos puede aplicar un paquete de actualización sin conexión (`.hirzla-maj`),
 firmado con la clave del editor de Hirzla y transportado, por ejemplo, en una memoria USB
@@ -94,7 +94,7 @@ atrás. En macOS, el paquete se rechaza dentro de `Hirzla.app`: utilice el `.pkg
 es preferible el nuevo paquete, para que el gestor de paquetes siga al día. Detalles:
 [Actualización sin conexión](../cli/mise-a-jour.md).
 
-## Actualización desde un origen configurado
+## Actualización desde un origen configurado { #mise-a-jour-depuis-une-source-configuree }
 
 !!! warning "Aún no disponible"
     Especificada (ADR 0094), pero todavía no programada en la rama de desarrollo. Está previsto

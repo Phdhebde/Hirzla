@@ -17,7 +17,7 @@ Current version: **2.2.0** (3 December 2026). Product overview and contact:
 ![Hirzla home screen, vault unlocked: number of secrets, “Bien démarrer” (Getting started) cards and navigation by lockers and folders](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Hirzla home screen, vault unlocked: number of secrets, “Bien démarrer” (Getting started) cards and navigation by lockers and folders](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## What Hirzla stores
+## What Hirzla stores { #ce-que-hirzla-range }
 
 | Secret type | Examples |
 | --- | --- |
@@ -31,7 +31,7 @@ Current version: **2.2.0** (3 December 2026). Product overview and contact:
 Secrets are kept in **lockers** (the unit of encryption and sharing) and, inside them, in
 **folders**. Favourites, search, version history and the bin have been available since 1.0.
 
-## What Hirzla does for you
+## What Hirzla does for you { #ce-que-hirzla-fait-pour-vous }
 
 - It **generates** passwords, passphrases, PIN codes and values that follow a template,
   showing the entropy of each value.
@@ -47,7 +47,7 @@ Secrets are kept in **lockers** (the unit of encryption and sharing) and, inside
 
 The details, version by version, are in [Feature status](fonctions.md).
 
-## What sets it apart
+## What sets it apart { #ce-qui-le-distingue }
 
 | Choice | What it means for you |
 | --- | --- |
@@ -62,7 +62,7 @@ The details, version by version, are in [Feature status](fonctions.md).
 For details: [How Hirzla protects your secrets](../securite/index.md) and
 [Post-quantum cryptography](../securite/cryptographie.md).
 
-## What Hirzla is not
+## What Hirzla is not { #ce-que-hirzla-nest-pas }
 
 - **Not an online service.** There is no Hirzla account and no Hirzla cloud. In Server mode,
   the server is yours.
@@ -75,7 +75,7 @@ For details: [How Hirzla protects your secrets](../securite/index.md) and
   while the vault is unlocked can read whatever you read. See
   [Threat model and limitations](../securite/modele-de-menace.md).
 
-## Further reading
+## Further reading { #aller-plus-loin }
 
 - [Self mode and Server mode](modes.md)
 - [Supported systems](plateformes.md)

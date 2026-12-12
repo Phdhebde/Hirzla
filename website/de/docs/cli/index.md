@@ -14,7 +14,7 @@ Die CLI kann nicht alles, was die Anwendung kann: kein CSV-Import, keine Passkey
 startet keine SSH- oder RDP-Verbindungen (sie zeigt den `ssh`-Befehl an). Angehängte Dateien
 zeigt sie ebenfalls nicht an. Siehe [Geheimnisse, TOTP, Verbindungen](secrets.md#ce-que-la-cli-ne-fait-pas).
 
-## Wo `hirzla` liegt
+## Wo `hirzla` liegt { #ou-se-trouve-hirzla }
 
 `hirzla` wird mit der Anwendung installiert. Es benötigt seinen Kern, `hirzla-core`, im selben
 Ordner.
@@ -68,7 +68,7 @@ hirzla --version
 `hirzla` ohne Argument, `hirzla -h`, `hirzla --help` oder `hirzla help` zeigen die
 vollständige Befehlsliste an (auf der Fehlerausgabe). Eine Hilfe pro Unterbefehl gibt es nicht.
 
-## Wie die CLI den Kern findet
+## Wie die CLI den Kern findet { #comment-la-cli-trouve-le-noyau }
 
 Die Schlüssel des Tresors leben ausschließlich im Kern, `hirzla-core`. Die CLI sendet ihm
 Anfragen über einen lokalen Kanal und erhält nur das angeforderte Geheimnis.
@@ -93,7 +93,7 @@ CLI, Anwendung, nativer Host und Kern eines Arbeitsplatzes müssen dieselbe Vers
 einem Update verweigert ein noch laufender alter Kern die neuen Clients („accès refusé“,
 *Zugriff verweigert*): Halten Sie ihn mit `hirzla stop` an, oder melden Sie sich ab.
 
-## Globale Optionen
+## Globale Optionen { #options-globales }
 
 Globale Optionen stehen **vor** dem Befehl; die Optionen eines Befehls stehen danach.
 
@@ -110,7 +110,7 @@ hirzla --coffre travail ls
 | `-V`, `--version` | keine | Zeigt `hirzla X.Y.Z` an, ohne den Kern zu starten. |
 | `-h`, `--help` | keine | Zeigt die Hilfe an und endet mit Code 2. |
 
-## Tresor auswählen
+## Tresor auswählen { #choisir-le-coffre }
 
 Seit Version 2.1.0 kann ein Arbeitsplatz mehrere Tresore tragen, jeden mit eigenem Kern (siehe
 [Tresore, Entsperren, Wiederherstellung](coffre.md#plusieurs-coffres)). Der Befehl richtet sich an:
@@ -138,7 +138,7 @@ Der Verbindungspunkt des Kerns ist unter Linux `$XDG_RUNTIME_DIR/hirzla/core.soc
 Windows ist es die benannte Pipe `\\.\pipe\hirzla-core-<SID>`, gefolgt von der Kennung des
 Tresors. `--socket` brauchen Sie nur für einen von Hand gestarteten Kern außerhalb dieser Liste.
 
-## Eingabe von Passwörtern und Geheimnissen
+## Eingabe von Passwörtern und Geheimnissen { #mots-de-passe-et-secrets-saisis }
 
 Kein Geheimnis wird als Argument akzeptiert: Es wäre in der Prozessliste sichtbar.
 
@@ -152,7 +152,7 @@ Kein Geheimnis wird als Argument akzeptiert: Es wäre in der Prozessliste sichtb
 `passwd` und `recovery unlock` verlangen ein neues Master-Passwort von mindestens 12 Zeichen,
 wenn es am Terminal eingegeben wird. Siehe [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
 
-## Zwischenablage
+## Zwischenablage { #presse-papiers }
 
 `get`, `totp`, `gen` und `history --version N --champ C` liefern einen Wert:
 
@@ -175,7 +175,7 @@ Die Frist ist die Tresoreinstellung `settings --presse-papiers` (5 bis 600 Sekun
     XWayland wird nicht unterstützt: Die CLI antwortet „presse-papiers indisponible. Utilisez
     --stdout…“ (*Zwischenablage nicht verfügbar. Verwenden Sie --stdout…*).
 
-## Exit-Codes
+## Exit-Codes { #codes-de-sortie }
 
 | Code | Bedeutung |
 | --- | --- |
@@ -186,7 +186,7 @@ Die Frist ist die Tresoreinstellung `settings --presse-papiers` (5 bis 600 Sekun
 Andere Codes gibt es nicht. Informationsmeldungen („Copié…“, Entropie, Anweisungen) gehen auf
 die Fehlerausgabe; nur die angeforderten Werte gehen auf die Standardausgabe.
 
-## Skriptbeispiele
+## Skriptbeispiele { #exemples-de-script }
 
 Ein Passwort in eine Variable lesen (der Tresor muss entsperrt sein):
 

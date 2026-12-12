@@ -10,7 +10,7 @@ least six words drawn at random** by a generator, learnt by heart, used nowhere 
 backed up by a **recovery kit** in case you forget it. This page explains why, and how to do
 it with Hirzla.
 
-## Why it matters so much
+## Why it matters so much { #pourquoi-il-compte-autant }
 
 Your vault is an encrypted file on your workstation. Anyone who obtains a copy of it (theft of
 the computer, a carelessly stored backup, malware) can try passwords on that copy as often as
@@ -32,7 +32,7 @@ Hirzla slows down each attempt, but it cannot make up for a password that is eas
     vault, which combines the password with the computer's chip, currently exists only on
     macOS and from the command line (`hirzla methods bind`).
 
-## Good habits
+## Good habits { #les-bons-reflexes }
 
 1. **Draw it at random.** A password you make up follows habits (first name, date,
    quotation, numbers in place of letters) that attack tools know about. The randomness of a
@@ -48,14 +48,14 @@ Hirzla slows down each attempt, but it cannot make up for a password that is eas
 6. **Plan for forgetting it** with a recovery kit (see below), rather than with a note stuck
    under the keyboard.
 
-## Generate a passphrase with Hirzla
+## Generate a passphrase with Hirzla { #generer-une-phrase-de-passe-avec-hirzla }
 
 The Hirzla generator has a **Phrase de passe** (*Passphrase*) mode that draws words from a
 French list of 2,048 words built into the software. Each word drawn uniformly from 2,048
 provides 11 bits of entropy; the generator's gauge shows the total, against a classical search
 and against a quantum search.
 
-### Before creating the vault: the command line
+### Before creating the vault: the command line { #avant-de-creer-le-coffre-la-ligne-de-commande }
 
 The generator works without a vault. In a terminal:
 
@@ -71,7 +71,7 @@ hirzla gen --mode phrase 7 --stdout
 The entropy is written to standard error. Without `--stdout`, the passphrase goes to the
 clipboard, which is cleared after the configured delay.
 
-### To change your master password: the application
+### To change your master password: the application { #pour-changer-de-mot-de-passe-maitre-lapplication }
 
 1. Unlock your vault, then open **Générateur** (*Generator*) in the left-hand bar
    (++ctrl+g++).
@@ -92,7 +92,7 @@ clipboard, which is cleared after the configured delay.
 Changing the master password does not re-encrypt your secrets: the core reseals the vault key
 under the new password, and the old one no longer unlocks the vault.
 
-## Remembering it
+## Remembering it { #le-retenir }
 
 - Type it several times a day during the first week: lock the vault (++ctrl+l++) and unlock
   it again.
@@ -100,7 +100,7 @@ under the new password, and the old one no longer unlocks the vault.
 - Keep a temporary paper copy in a safe place, then destroy it once you know the passphrase
   and have created the recovery kit.
 
-## Planning for forgetting it: the recovery kit
+## Planning for forgetting it: the recovery kit { #prevoir-loubli-le-kit-de-recouvrement }
 
 No one can reset your master password: it is not stored anywhere, and Self mode has no
 server. The **recovery kit** is the only fallback.
@@ -114,14 +114,14 @@ Give each share to a different person or place (USB stick, paper safe), then del
 from the folder where Hirzla wrote them. Details:
 [Recovery kit and master password](../utiliser/recouvrement.md).
 
-## What about Windows Hello, Touch ID or a FIDO2 key?
+## What about Windows Hello, Touch ID or a FIDO2 key? { #et-windows-hello-touch-id-une-cle-fido2 }
 
 These methods unlock the vault faster day to day, but they **do not replace** the master
 password: it always remains valid, and it is what protects a copy of the file. Windows Hello
 and Touch ID rely on classical algorithms and are disabled by default. See
 [Lock and unlock](../utiliser/deverrouillage.md).
 
-## See also
+## See also { #voir-aussi }
 
 - [Post-quantum cryptography](../securite/cryptographie.md), for details of Argon2id
 - [Threat model and limitations](../securite/modele-de-menace.md)

@@ -15,7 +15,7 @@ Ein „angenommenes“ ADR ist nicht unbedingt implementiert oder ausgeliefert: 
 [Stand der Funktionen](../decouvrir/fonctions.md) sagt, was in einer veröffentlichten Version
 verfügbar ist.
 
-## Status
+## Status { #statuts }
 
 | Status | Bedeutung |
 | --- | --- |
@@ -23,7 +23,7 @@ verfügbar ist.
 | angenommen | Entscheidung getroffen. Der Text nennt manchmal einen Vorbehalt („im Grundsatz“, „zu bestätigen“). |
 | ersetzt | Zugunsten eines neueren ADR aufgegebene Entscheidung, für die Historie aufbewahrt. |
 
-## Ausstehende Entscheidungen
+## Ausstehende Entscheidungen { #decisions-en-attente }
 
 Diese ADR sind nicht oder nicht vollständig entschieden:
 
@@ -41,7 +41,7 @@ Mit Vorbehalt angenommen: 0011 und 0088 „im Grundsatz“; 0051 bis 0056 und 00
 umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementiert: 0017, 0022
 (TLS-Transport), 0029, 0030.
 
-## Alle ADR
+## Alle ADR { #tous-les-adr }
 
 | Nr. | Titel | Status | Zusammenfassung |
 | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementier
 | [0093](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) | Kontingente für Blöcke, Frames vor der Authentifizierung, Sperre und Beenden von `hirzlad` | **vorgeschlagen** (Punkte 1 bis 3, 6 und 7 implementiert) | Ressourcengrenzen des Servers; sauberes Beenden und Bereinigung zu entscheiden. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Lizenz: nur AGPL 3.0 oder später, Ende der kommerziellen Lizenz | angenommen (2026-12-12), ersetzt 0074 | Eine einzige Lizenz; CLA beibehalten. |
 
-## Lücken in der Nummerierung
+## Lücken in der Nummerierung { #trous-de-numerotation }
 
 Die Nummern **0035 bis 0039** und **0049** wurden nie verwendet: keine Spur in der Historie oder
 in den Dokumenten. Sie wurden einfach übersprungen.
@@ -150,6 +150,6 @@ wurde vor ihm zusammengeführt.
     Version noch im Entwicklungszweig. Die tatsächlichen Wege finden Sie unter
     [Aktualisieren](../installer/mise-a-jour.md).
 
-## Ein ADR vorschlagen
+## Ein ADR vorschlagen { #proposer-un-adr }
 
 Das Vorgehen ist unter [Beitragen](index.md#quand-proposer-un-adr) beschrieben.

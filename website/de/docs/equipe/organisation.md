@@ -20,7 +20,7 @@ Richtlinie aus der Anwendung heraus vorzuschlagen, ergibt „Une politique d'org
 propose avec « hirzla organisation ».“ (*Eine Organisationsrichtlinie wird mit „hirzla
 organisation“ vorgeschlagen.*)
 
-## Kontotypen
+## Kontotypen { #types-de-compte }
 
 | Typ | Für wen | Besonderheiten |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ organisation“ vorgeschlagen.*)
   aus seinen Schließfächern (der Schlüssel wird gewechselt) entzieht ihm tatsächlich den Zugriff:
   Das Ablaufdatum löscht nicht, was es bereits gelesen hat.
 
-## Richtlinien-Schließfach
+## Richtlinien-Schließfach { #casier-de-politique }
 
 Typen und Richtlinie leben in einem **Richtlinien-Schließfach**: einem geteilten Schließfach ohne
 Geheimnisse, dessen Eigentümer die der Organisation sind und in dem jedes Konto Leser ist.
@@ -51,7 +51,7 @@ Geheimnisse, dessen Eigentümer die der Organisation sind und in dem jedes Konto
 4. Jeder Benutzer vergleicht den Fingerabdruck über einen anderen Kanal mit einem Eigentümer oder
    dem Administrator und bestätigt ihn dann: `hirzla organisation confirmer EMPREINTE`.
 
-## Regeln der Richtlinie
+## Regeln der Richtlinie { #regles-de-la-politique }
 
 Eine Richtlinie legt Regeln pro Kontotyp fest. Sie wird von einem Eigentümer vorgeschlagen und
 muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die anderen
@@ -101,7 +101,7 @@ methodes = mot-de-passe, fido2, kit
 export = non
 ```
 
-## Befehle
+## Befehle { #commandes }
 
 | Befehl | Wirkung |
 | --- | --- |
@@ -114,13 +114,13 @@ export = non
 
 Siehe [Server, Geräte, Zustimmungen](../cli/serveur.md).
 
-## Kompatibilität
+## Kompatibilität { #compatibilite }
 
 Sobald das Richtlinien-Schließfach registriert ist, erzeugt `hirzlad` Einladungslinks der
 Version 2, die Hirzla 2.2.0 ablehnt. Der Administrator kann mit `hirzlad invitation --v1`
 weiterhin einen Link der alten Version erzeugen.
 
-## Einschränkungen
+## Einschränkungen { #limites }
 
 !!! warning "Einschränkung"
     Die Richtlinie wird signiert und geprüft, aber angewandt wird sie vom Kern jedes

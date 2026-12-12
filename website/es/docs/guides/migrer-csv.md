@@ -14,7 +14,7 @@ página detalla cada paso y las columnas que Hirzla reconoce realmente.
 ¿Viene de KeePass o KeePassXC? Es preferible importar directamente la base `.kdbx`, sin archivo
 en claro: consulte [Pasar de KeePass a Hirzla](quitter-keepass.md).
 
-## Antes de empezar
+## Antes de empezar { #avant-de-commencer }
 
 - Cree primero su bóveda Hirzla ([Primeros pasos](../utiliser/index.md)).
 - Prevea una carpeta local para el archivo exportado, fuera de cualquier carpeta sincronizada con
@@ -22,7 +22,7 @@ en claro: consulte [Pasar de KeePass a Hirzla](quitter-keepass.md).
 - La importación CSV solo se hace en la **aplicación de escritorio**: la línea de comandos
   `hirzla` no tiene ningún comando de importación CSV.
 
-## 1. Exportar sus credenciales
+## 1. Exportar sus credenciales { #1-exporter-vos-identifiants }
 
 Los menús que se indican a continuación son los de los programas correspondientes: pueden cambiar
 de una versión a otra. Elija siempre el formato **CSV**, sin cifrar.
@@ -50,7 +50,7 @@ de una versión a otra. Elija siempre el formato **CSV**, sin cifrar.
     hoja de cálculo para renombrar una columna antes de la importación; en ese caso, guarde en
     CSV UTF-8.
 
-## 2. Importar en Hirzla
+## 2. Importar en Hirzla { #2-importer-dans-hirzla }
 
 1. Desbloquee su bóveda en la aplicación de escritorio.
 2. Vaya a Réglages › Données. En la tarjeta **Importer** (*Importar*), haga clic en
@@ -66,7 +66,7 @@ de una versión a otra. Elija siempre el formato **CSV**, sin cifrar.
 Cada línea se convierte en un secreto, creado por el núcleo en su **casillero personal**. El
 archivo se lee en su equipo y no se envía nada a ninguna otra parte.
 
-## Columnas reconocidas
+## Columnas reconocidas { #colonnes-reconnues }
 
 Hirzla reconoce una columna por su **encabezado**, en la primera línea del archivo. Se ignoran
 las mayúsculas y los acentos, y `_`, `-` o un apóstrofo equivalen a un espacio: `login_uri`,
@@ -111,7 +111,7 @@ Reglas de interpretación:
     Los campos personalizados, los archivos adjuntos, las etiquetas de origen (columna `tags`) y
     el historial tampoco pasan por el CSV.
 
-### Ejemplos de exportaciones
+### Ejemplos de exportaciones { #exemples-dexports }
 
 | Origen | Encabezados típicos | Lo que lee Hirzla |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ Para otro gestor, compare la primera línea de su archivo con la tabla de column
 un encabezado es distinto (por ejemplo, `Web Address`), renómbrelo en un editor de texto antes de
 la importación.
 
-### Formato del archivo
+### Formato del archivo { #format-du-fichier }
 
 | Aspecto | Requisito |
 | --- | --- |
@@ -141,7 +141,7 @@ la première ligne doit nommer au moins une colonne « mot de passe » (password
 (password) o «notes».*). Las líneas que el núcleo rechaza (valor demasiado largo o no permitido)
 se enumeran por número; las demás se importan.
 
-## 3. Eliminar el archivo CSV
+## 3. Eliminar el archivo CSV { #3-supprimer-le-fichier-csv }
 
 El CSV contiene todas sus contraseñas **en claro**. Elimínelo en cuanto haya verificado la
 importación:
@@ -157,7 +157,7 @@ importación:
     garantiza el borrado físico de su contenido. Si el CSV ha permanecido en un disco sin cifrar
     o en una nube, considere expuestas las contraseñas afectadas y cambie las más importantes.
 
-## 4. Después de la importación
+## 4. Después de la importación { #4-apres-limport }
 
 1. Compruebe algunos secretos: usuario, contraseña, dirección.
 2. Añada los códigos TOTP que no se hayan importado.
@@ -167,7 +167,7 @@ importación:
    contraseñas que guardaba si ya no las necesita.
 5. Cree su [kit de recuperación](../utiliser/recouvrement.md) si aún no lo ha hecho.
 
-## Consulte también
+## Consulte también { #voir-aussi }
 
 - [Importar secretos](../utiliser/importer.md)
 - [Elegir una contraseña maestra](mot-de-passe-maitre.md)

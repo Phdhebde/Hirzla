@@ -11,7 +11,7 @@ Esta página describe la actualización del servidor `hirzlad` y de la herramien
 `hirzlad` no se actualiza solo: no realiza ninguna conexión saliente y no figura en los paquetes
 de actualización sin conexión de los equipos (`.hirzla-maj`). Usted mismo sustituye el binario.
 
-## En qué orden
+## En qué orden { #dans-quel-ordre }
 
 El protocolo de sincronización no ha cambiado desde la versión 1.0.0: un equipo y un servidor
 de versiones distintas siguen entendiéndose. Sin embargo, algunas funciones requieren un
@@ -26,7 +26,7 @@ antes que los equipos.**
 Lea las notas de cada versión en la
 [página de versiones](https://github.com/Phdhebde/Hirzla/releases/latest) antes de actualizar.
 
-## Actualizar `hirzla-audit-verify` al mismo tiempo
+## Actualizar `hirzla-audit-verify` al mismo tiempo { #mettre-a-jour-hirzla-audit-verify-en-meme-temps }
 
 El archivo del servidor también contiene `hirzla-audit-verify`. Instale siempre los dos juntos,
 en el servidor y en el equipo que verifica el registro de auditoría: una versión más antigua de
@@ -37,7 +37,7 @@ la herramienta rechaza un registro que contenga un tipo de evento que no conoce
   el registro en cuanto figura este evento.
 - La próxima versión añade los eventos 26 y 27.
 
-## Procedimiento
+## Procedimiento { #procedure }
 
 1. Lea las notas de la versión.
 2. Descargue y verifique el nuevo archivo ([Instalar](installer.md)).
@@ -57,14 +57,14 @@ la herramienta rechaza un registro que contenga un tipo de evento que no conoce
    nueva versión de `hirzla-audit-verify`.
 9. A continuación, actualice los equipos ([Actualización de los equipos](../installer/mise-a-jour.md)).
 
-## Volver a la versión anterior
+## Volver a la versión anterior { #revenir-a-la-version-precedente }
 
 Hasta la versión 2.2.0, el directorio de datos permanece en la versión 5: basta con volver a
 poner el ejecutable anterior. La copia de seguridad del paso 5 sigue siendo el recurso si el
 directorio ha cambiado de versión, pero una restauración tiene consecuencias para los equipos
 ([Copia de seguridad y restauración](sauvegarde.md)).
 
-## Próxima versión: directorio de datos en versión 6
+## Próxima versión: directorio de datos en versión 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
 
 !!! info "Próxima versión"
     Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0).

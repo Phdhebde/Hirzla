@@ -9,7 +9,7 @@ Hirzla 2.2.0 installs on **Windows 10 and 11 (x64)**, **macOS 11 and later on Ap
 Silicon** and **Linux x86-64** (glibc 2.34 or later). The extension works with **Firefox
 128** and **Chromium 121** and later browsers. The `hirzlad` server runs on Linux x86-64.
 
-## Workstations
+## Workstations { #postes }
 
 | System | Minimum version | Architecture | Published file |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Silicon** and **Linux x86-64** (glibc 2.34 or later). The extension works with *
     command-line-only archive for Windows or macOS. On RHEL and openSUSE, the availability of
     WebKitGTK 4.1 and `ayatana-appindicator` has not been checked.
 
-## Browsers
+## Browsers { #navigateurs }
 
 | Browser | Minimum version | Note |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Browsers installed as a Snap or Flatpak are sandboxed: Chromium cannot launch th
 from them, and Firefox as a Snap only manages to do so in some versions. Prefer a browser
 installed from the system's package manager. See [Browser extension](../installer/extension.md).
 
-## System-dependent features
+## System-dependent features { #fonctions-qui-dependent-du-systeme }
 
 | Feature | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ installed from the system's package manager. See [Browser extension](../installe
 See [Lock and unlock](../utiliser/deverrouillage.md) and
 [Threat model and limitations](../securite/modele-de-menace.md).
 
-## Server
+## Server { #serveur }
 
 | Item | Support |
 | --- | --- |
@@ -61,14 +61,14 @@ See [Lock and unlock](../utiliser/deverrouillage.md) and
 
 See [Overview and prerequisites](../administrer/index.md).
 
-## Phones
+## Phones { #telephones }
 
 !!! note "In development"
     Not among the published files: the Android (Android 14 or later, arm64) and iOS (iOS 18
     or later) apps exist in the code, but are neither in the app stores nor in the published
     versions. See [Hirzla on a phone](../installer/telephones.md).
 
-## Network
+## Network { #reseau }
 
 No system needs the Internet. In Self mode, Hirzla opens no connection. In Server mode, it
 connects only to the server you have connected it to (port 7443 by default, from the

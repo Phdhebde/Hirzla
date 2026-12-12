@@ -1,6 +1,6 @@
 ---
-title: Stand der Funktionen, Version für Version
-description: Alle Funktionen des Passwort-Managers Hirzla mit ihrer Version: was verfügbar ist, was als Nächstes kommt, was fehlt und bekannte Einschränkungen.
+title: "Stand der Funktionen, Version für Version"
+description: "Alle Funktionen des Passwort-Managers Hirzla mit ihrer Version: was verfügbar ist, was als Nächstes kommt, was fehlt und bekannte Einschränkungen."
 ---
 
 # Stand der Funktionen, Version für Version
@@ -9,7 +9,7 @@ Diese Seite gibt für jede Funktion von Hirzla an, ob sie verfügbar ist und sei
 ob sie mit der nächsten Version kommt oder ob es sie noch nicht gibt. Sie beruht auf dem Code und
 den veröffentlichten Dateien der Version **2.2.0** (3. Dezember 2026).
 
-## Die Statusangaben lesen
+## Die Statusangaben lesen { #comment-lire-les-statuts }
 
 | Status | Bedeutung |
 | --- | --- |
@@ -22,7 +22,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 2.0.0 wurde nie veröffentlicht: Die in ihren Versionshinweisen beschriebenen Funktionen kamen mit
 **2.1.0**, und die Tabelle vermerkt das als „v2.1 (Hinweise 2.0)“.
 
-## Tresor und Geheimnisse
+## Tresor und Geheimnisse { #coffre-et-secrets }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Einen Tresor vom Gerät löschen | Verfügbar (v2.2) | Anwendung und `hirzla coffres supprimer` |
 | Ein Geheimnis von einem Tresor in einen anderen kopieren | Noch nicht verfügbar | Keine Spezifikation des Kopiervorgangs selbst |
 
-## Entsperren und Schutz des Rechners
+## Entsperren und Schutz des Rechners { #deverrouillage-et-protection-du-poste }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Automatisches Ausfüllen eines TOTP-Codes | Noch nicht verfügbar | Spezifiziert (ADR 0072 § 3) |
 | Isolierter und gehärteter Kern (Tracing und Speicherabbilder untersagt) | Verfügbar (v1.0) | Gesperrter Speicher nur unter Linux, sofern das `memlock`-Limit es erlaubt |
 
-## Browser
+## Browser { #navigateur }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Zuverlässige Aktivierung der Passkeys, wenn der Browser das Fenster schließt | Nächste Version | |
 | Erweiterung in den Stores, signiertes Firefox-Paket, vom Installationsprogramm eingerichteter nativer Host | Noch nicht verfügbar | Keines dieser Elemente existiert heute |
 
-## Server-Modus, Anwenderseite
+## Server-Modus, Anwenderseite { #mode-serveur-cote-utilisateur }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Den Server verlassen, wenn man den Tresor löscht | Noch nicht verfügbar | ADR 0091, Teil B |
 | Verschlüsselter Export eines geteilten Schließfachs | Noch nicht verfügbar | Vom Kern abgelehnt |
 
-## Server `hirzlad`
+## Server `hirzlad` { #serveur-hirzlad }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Replikation auf drei Knoten | Noch nicht verfügbar | Spezifiziert (ADR 0029); ein einziger Knoten |
 | Siegel per HSM oder TPM | Noch nicht verfügbar | Nur die Schnittstelle (ADR 0028) |
 
-## Installation und Updates
+## Installation und Updates { #installation-et-mises-a-jour }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Update aus einer konfigurierten Quelle | Noch nicht verfügbar | ADR 0094, noch nicht in den Code integriert |
 | Ausschließlich Lizenz AGPL-3.0-or-later, ohne kommerzielle Option | Im Repository seit dem 12. Dezember 2026 in Kraft; die Dateien 1.0.0 bis 2.2.0 nennen noch die Doppellizenz | ADR 0095; siehe [Lizenz](../aide/licence.md) |
 
-## Mobile Apps
+## Mobile Apps { #applications-mobiles }
 
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
     Nicht Teil der veröffentlichten Dateien: Die Apps für Android und iOS werden aus den Quellen
     auf einem Entwicklerrechner gebaut. Siehe [Hirzla auf dem Smartphone](../installer/telephones.md).
 
-## Bekannte Einschränkungen
+## Bekannte Einschränkungen { #limites-connues }
 
 !!! warning "Einschränkung"
     Diese Einschränkungen gelten für 2.2.0. Sie geben die Versionshinweise und das wieder, was

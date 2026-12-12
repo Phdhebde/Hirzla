@@ -10,9 +10,9 @@ gestionan varias bóvedas en un equipo, añaden métodos de desbloqueo por hardw
 de recuperación, cambian la contraseña maestra y eliminan una bóveda. Para la ubicación de la
 CLI y la elección de la bóveda (`--coffre`), consulte [Primeros pasos](index.md).
 
-## Crear y desbloquear una bóveda
+## Crear y desbloquear una bóveda { #creer-et-ouvrir-un-coffre }
 
-### `init`
+### `init` { #init }
 
 Crea la bóveda y la desbloquea. La nueva contraseña maestra se pide dos veces.
 
@@ -36,7 +36,7 @@ hirzla init
 `init` no impone una longitud mínima a la contraseña maestra: elíjala con cuidado
 ([Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md)).
 
-### `unlock`
+### `unlock` { #unlock }
 
 Desbloquea la bóveda con la contraseña maestra. Inicia el núcleo si es necesario.
 
@@ -63,7 +63,7 @@ hirzla unlock --materiel
 Una bóveda vinculada a otro equipo (consulte [`methods bind`](#methods-bind-et-methods-unbind))
 no se desbloquea aquí solo con la contraseña: la CLI remite a `hirzla recovery unlock`.
 
-### `lock`, `stop`, `status`
+### `lock`, `stop`, `status` { #lock-stop-status }
 
 ```text
 hirzla lock
@@ -82,7 +82,7 @@ Estos tres comandos no admiten ninguna opción y responden sin error si el núcl
 En Linux, `status` avisa si no se ha podido bloquear la memoria del núcleo (límite
 `LimitMEMLOCK` del sistema).
 
-### `settings`
+### `settings` { #settings }
 
 Muestra los ajustes de la bóveda; con una opción, los cambia y luego los muestra.
 
@@ -103,9 +103,9 @@ También se aceptan `yes`, `no`, `1` y `0`.
 hirzla settings --verrouillage 600 --presse-papiers 15
 ```
 
-## Contraseña maestra
+## Contraseña maestra { #mot-de-passe-maitre }
 
-### `passwd`
+### `passwd` { #passwd }
 
 Cambia la contraseña maestra. Se pide la contraseña actual y, después, la nueva dos veces (al
 menos 12 caracteres cuando se introduce en el terminal).
@@ -122,14 +122,14 @@ hirzla passwd
 
 Consulte también [Kit de recuperación y contraseña maestra](../utiliser/recouvrement.md).
 
-## Métodos de desbloqueo
+## Métodos de desbloqueo { #methodes-de-deverrouillage }
 
 Desde la versión 1.1.0, una bóveda también puede desbloquearse con Windows Hello, Touch ID o
 una llave de seguridad FIDO2 (que debe admitir la extensión `hmac-secret`). La contraseña
 maestra sigue siendo siempre válida. Una bóveda admite 8 métodos como máximo. Consulte
 [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
-### `methods`
+### `methods` { #methods }
 
 Lista los métodos de la bóveda, con su rango, y los que se pueden añadir en este equipo.
 
@@ -141,7 +141,7 @@ hirzla methods
 hirzla methods
 ```
 
-### `methods add`
+### `methods add` { #methods-add }
 
 Añade un método por hardware. La bóveda debe estar desbloqueada; se vuelve a pedir la
 contraseña maestra y, después, el gesto (y el PIN de una llave FIDO2 si lo pide).
@@ -168,7 +168,7 @@ hirzla methods add fido2
 
 La CLI no añade un método TPM: no se distribuye.
 
-### `methods remove`
+### `methods remove` { #methods-remove }
 
 Retira un método por hardware. Solo se puede retirar el último método añadido.
 
@@ -180,7 +180,7 @@ hirzla methods remove RANG
 hirzla methods remove 2
 ```
 
-### `methods bind` y `methods unbind`
+### `methods bind` y `methods unbind` { #methods-bind-et-methods-unbind }
 
 Desde 2.1.0. Vincula la bóveda a este equipo: la contraseña maestra por sí sola ya no la
 desbloquea en otro dispositivo. En este equipo, el desbloqueo no cambia. Entre los ordenadores,
@@ -203,7 +203,7 @@ hirzla recovery create 2 3 /Volumes/USB
 hirzla methods bind
 ```
 
-## Kit de recuperación
+## Kit de recuperación { #kit-de-recouvrement }
 
 Un kit divide la capacidad de desbloquear la bóveda en N partes, de las que bastan T (reparto de
 secreto con umbral). Sirve si olvida la contraseña maestra o pierde el equipo de una bóveda
@@ -230,7 +230,7 @@ hirzla recovery unlock /media/cle1/hirzla-part-1a2b-1.hirzla-part /media/cle2/hi
 
 Entregue cada parte a una persona o a un lugar distinto, nunca todas en el mismo sitio.
 
-## Varias bóvedas
+## Varias bóvedas { #plusieurs-coffres }
 
 Desde la versión 2.1.0, un equipo puede alojar hasta 16 bóvedas. Cada una tiene su propio
 núcleo, su contraseña maestra y sus métodos, y se desbloquea por separado. Los comandos
@@ -240,7 +240,7 @@ Consulte [Varias bóvedas](../utiliser/plusieurs-coffres.md).
 El alias de una bóveda (de 1 a 64 bytes) puede leerse sin desbloquear la bóveda: no ponga en él
 nada confidencial.
 
-### `coffres`
+### `coffres` { #coffres }
 
 Lista las bóvedas registradas y su estado. Consulta cada núcleo en ejecución y no inicia
 ninguno.
@@ -257,7 +257,7 @@ núcleo inaccesible), el modo (Self o Servidor con su dirección) y la ruta del 
 hirzla coffres
 ```
 
-### `coffres ajouter`
+### `coffres ajouter` { #coffres-ajouter }
 
 Registra una bóveda existente con un alias.
 
@@ -273,7 +273,7 @@ hirzla coffres ajouter ALIAS FICHIER [--defaut]
 hirzla coffres ajouter perso ~/coffres/perso.hirzla --defaut
 ```
 
-### `coffres creer`
+### `coffres creer` { #coffres-creer }
 
 Crea una bóveda adicional y la registra. La nueva contraseña maestra se pide dos veces. La
 bóveda queda bloqueada: desbloquéela con `hirzla --coffre ALIAS unlock`.
@@ -293,7 +293,7 @@ hirzla coffres creer travail
 hirzla --coffre travail unlock
 ```
 
-### `coffres rejoindre`
+### `coffres rejoindre` { #coffres-rejoindre }
 
 Crea una bóveda y la vincula al servidor `hirzlad` de un enlace de invitación, con una cuenta
 nueva. Si la vinculación falla, la bóveda se conserva y queda registrada.
@@ -314,7 +314,7 @@ hirzla coffres rejoindre equipe @invitation.txt
 
 Consulte [Unirse a un servidor](../equipe/index.md).
 
-### `coffres enroler`
+### `coffres enroler` { #coffres-enroler }
 
 Añade este dispositivo a **su cuenta existente** en el servidor del enlace. Exige un terminal.
 
@@ -337,7 +337,7 @@ Desarrollo:
 hirzla coffres enroler portable "hirzla-invitation:…"
 ```
 
-### `coffres renommer`, `coffres defaut`, `coffres retirer`
+### `coffres renommer`, `coffres defaut`, `coffres retirer` { #coffres-renommer-coffres-defaut-coffres-retirer }
 
 ```text
 hirzla coffres renommer ALIAS NOUVEL_ALIAS
@@ -355,9 +355,9 @@ hirzla coffres retirer ALIAS
 hirzla coffres defaut travail
 ```
 
-## Eliminar una bóveda
+## Eliminar una bóveda { #supprimer-un-coffre }
 
-### `coffres supprimer`
+### `coffres supprimer` { #coffres-supprimer }
 
 Desde 2.2.0. Borra la bóveda de este dispositivo: su archivo, su anexo del modo Servidor y las
 claves de sus métodos por hardware. Exige un terminal (entrada y salida de error).

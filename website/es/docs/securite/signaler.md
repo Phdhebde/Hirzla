@@ -10,7 +10,7 @@ publique nada, use el aviso privado de GitHub o escriba a **contact@hirzla.fr** 
 en el asunto. El proyecto acusa recibo en un plazo de 3 días hábiles. La política de referencia es
 [`SECURITY.md`](https://github.com/Phdhebde/Hirzla/blob/main/SECURITY.md).
 
-## Cómo comunicarla
+## Cómo comunicarla { #comment-signaler }
 
 1. **No abra una incidencia pública** ni publique la vulnerabilidad antes de su corrección.
 2. Use preferentemente el
@@ -30,7 +30,7 @@ El proyecto acusa recibo en un plazo de **3 días hábiles**.
     publicada (solo su huella figura en `SECURITY.md`). Si su comunicación es sensible, use
     preferentemente el aviso privado de GitHub y no adjunte ningún secreto real.
 
-## Qué entra en el perímetro
+## Qué entra en el perímetro { #ce-qui-entre-dans-le-perimetre }
 
 Todo lo que permita:
 
@@ -44,7 +44,7 @@ Las limitaciones ya declaradas (véase [Modelo de amenazas y limitaciones](model
 por ejemplo un equipo comprometido mientras la bóveda está abierta, no son vulnerabilidades en sí
 mismas. Un medio de agravarlas o de eludirlas sí lo es.
 
-## Versiones con soporte
+## Versiones con soporte { #versions-prises-en-charge }
 
 Solo la **última versión publicada** recibe correcciones de seguridad: la 2.2.0 a día de hoy.
 Actualice antes de comunicar un problema y compruebe que sigue presente (véase
@@ -53,7 +53,7 @@ Actualice antes de comunicar un problema y compruebe que sigue presente (véase
 Las aplicaciones Android e iOS no forman parte de los archivos publicados: por ese motivo, no
 tienen soporte.
 
-## Para un problema que no es una vulnerabilidad
+## Para un problema que no es una vulnerabilidad { #pour-un-probleme-qui-nest-pas-une-faille }
 
 Para una pregunta, un defecto sin impacto en la seguridad o una sugerencia, escriba a
 contact@hirzla.fr. Véase también [El proyecto](../aide/projet.md).

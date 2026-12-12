@@ -4,3 +4,6 @@ Allow: /
 
 Sitemap: https://docs.hirzla.fr/sitemap.xml
 Sitemap: https://docs.hirzla.fr/en/sitemap.xml
+Sitemap: https://docs.hirzla.fr/es/sitemap.xml
+Sitemap: https://docs.hirzla.fr/it/sitemap.xml
+Sitemap: https://docs.hirzla.fr/de/sitemap.xml

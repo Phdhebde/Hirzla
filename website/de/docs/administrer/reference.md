@@ -17,7 +17,7 @@ Gemeinsame Regeln für `hirzlad`:
 - Adressen werden als literale IP angegeben (`192.0.2.10:7443`, `[2001:db8::10]:7443`), niemals
   als Hostname.
 
-## `hirzlad`
+## `hirzlad` { #hirzlad }
 
 | Befehl | Aufgabe |
 | --- | --- |
@@ -31,7 +31,7 @@ Ausgaben: Die Meldungen für den Betreiber gehen auf die **Standardfehlerausgabe
 `hirzlad:`; nur `invitation` schreibt auf die Standardausgabe. Exit-Codes: 0 Erfolg, 2 Fehler
 (Konfiguration, Lesen, Ablehnung), gefolgt vom Hinweis zur Verwendung.
 
-### `hirzlad init`
+### `hirzlad init` { #hirzlad-init }
 
 ```text
 hirzlad init --data DIR --threshold T --shares N --shares-out DIR
@@ -48,7 +48,7 @@ Ausgabe: `server_id` (32 Hexadezimalzeichen), `server_key_fingerprint` (SHA-384 
 Serverschlüssels, 96 Hexadezimalzeichen), `fingerprint` (an die Mitglieder weiterzugebender
 Fingerabdruck, 20 Zeichen Base32), Hinweis auf den Schwellenwert.
 
-### `hirzlad invitation`
+### `hirzlad invitation` { #hirzlad-invitation }
 
 ```text
 hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
@@ -65,7 +65,7 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0): Link in
     Version 2, sobald ein Richtlinien-Schließfach registriert ist, und Option `--v1`.
 
-### `hirzlad serve`
+### `hirzlad serve` { #hirzlad-serve }
 
 ```text
 hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
@@ -97,7 +97,7 @@ Start zeigt `hirzlad` die Lauschadressen, den versiegelten Zustand, die Aufbewah
 Operationen und die angewendeten Grenzen an. Der Prozess läuft bis `hirzlad admin arreter` oder
 bis zu einem Signal.
 
-## `hirzlad admin`
+## `hirzlad admin` { #hirzlad-admin }
 
 ```text
 hirzlad admin COMMANDE OPTIONS [options propres]
@@ -109,7 +109,7 @@ lokalen Dateien werden **vor** der Verbindung gelesen und geprüft: Eine ungült
 nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnung
 (`erreur : …`). `aide`, `--help`, `-h` oder kein Befehl zeigen die Verwendung an.
 
-### Gemeinsame Optionen, alle Pflicht
+### Gemeinsame Optionen, alle Pflicht { #options-communes-toutes-obligatoires }
 
 | Option | Wert |
 | --- | --- |
@@ -119,7 +119,7 @@ nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnun
 | `--certificat PEM` | Ihr Administratorzertifikat, ausgestellt von `--admin-client-ca`. |
 | `--cle PEM` | Privater Schlüssel dieses Zertifikats. |
 
-### Befehle
+### Befehle { #commandes }
 
 | Befehl | Eigene Optionen | Entsiegelter Server nötig | Wirkung |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnun
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0): Befehl
     `casier-de-politique`.
 
-### Ablehnungsmeldungen
+### Ablehnungsmeldungen { #messages-de-refus }
 
 | Meldung | Ursache |
 | --- | --- |
@@ -149,7 +149,7 @@ nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnun
 | `compte refusé : clé de membre non valide ou déjà inscrite.` | Konto existiert bereits oder Schlüssel ungültig. |
 | `écriture impossible (le fichier existe-t-il déjà ?) : …` | `--sortie` bezeichnet eine bestehende Datei oder einen nicht zugänglichen Ordner. |
 
-## `hirzla-audit-verify`
+## `hirzla-audit-verify` { #hirzla-audit-verify }
 
 ```text
 hirzla-audit-verify --key FICHIER [options] JOURNAL
@@ -181,7 +181,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 `la tête connue de la séquence N est absente : journal tronqué ou réécrit`, `fichier tronqué`,
 `version ou type d'événement inconnu` (Werkzeug älter als der Server).
 
-## Datenverzeichnis
+## Datenverzeichnis { #repertoire-de-donnees }
 
 | Datei | Aufgabe |
 | --- | --- |

@@ -10,7 +10,7 @@ Das Master-Passwort ist der Schlüssel zu Ihrem Hirzla-Tresor. Die beste Wahl is
 auswendig lernen, nirgendwo sonst verwenden und durch ein **Wiederherstellungskit** absichern,
 falls Sie sie vergessen. Diese Seite erklärt, warum, und wie Sie das mit Hirzla umsetzen.
 
-## Warum es so wichtig ist
+## Warum es so wichtig ist { #pourquoi-il-compte-autant }
 
 Ihr Tresor ist eine verschlüsselte Datei auf Ihrem Rechner. Wer eine Kopie davon erlangt
 (Diebstahl des Computers, schlecht verwahrte Sicherung, Schadsoftware), kann an dieser Kopie so
@@ -32,7 +32,7 @@ Hirzla verlangsamt jeden Versuch, kann aber ein leicht zu erratendes Passwort ni
     Rechner gebundene Tresor, der das Passwort mit dem Chip des Computers kombiniert, existiert
     heute nur unter macOS und über die Kommandozeile (`hirzla methods bind`).
 
-## Die richtigen Gewohnheiten
+## Die richtigen Gewohnheiten { #les-bons-reflexes }
 
 1. **Lassen Sie es zufällig erzeugen.** Ein selbst ausgedachtes Passwort folgt Gewohnheiten
    (Vorname, Datum, Zitat, Ersetzen von Buchstaben durch Ziffern), die Angriffswerkzeuge kennen.
@@ -48,14 +48,14 @@ Hirzla verlangsamt jeden Versuch, kann aber ein leicht zu erratendes Passwort ni
 6. **Sorgen Sie für den Fall des Vergessens vor** – mit einem Wiederherstellungskit (siehe
    unten), nicht mit einem Zettel unter der Tastatur.
 
-## Eine Passphrase mit Hirzla generieren
+## Eine Passphrase mit Hirzla generieren { #generer-une-phrase-de-passe-avec-hirzla }
 
 Der Generator von Hirzla hat einen Modus **Phrase de passe** (*Passphrase*), der Wörter aus einer
 in die Software eingebetteten französischen Liste mit 2 048 Wörtern zieht. Jedes gleichverteilt
 aus 2 048 gezogene Wort bringt 11 Bit Entropie; die Anzeige des Generators gibt die Summe an,
 gemessen an einer klassischen und an einer Quantensuche.
 
-### Vor dem Anlegen des Tresors: die Kommandozeile
+### Vor dem Anlegen des Tresors: die Kommandozeile { #avant-de-creer-le-coffre-la-ligne-de-commande }
 
 Der Generator funktioniert ohne Tresor. In einem Terminal:
 
@@ -71,7 +71,7 @@ hirzla gen --mode phrase 7 --stdout
 Die Entropie wird auf die Standardfehlerausgabe geschrieben. Ohne `--stdout` landet die
 Passphrase in der Zwischenablage, die nach der eingestellten Frist geleert wird.
 
-### Um das Master-Passwort zu ändern: die Anwendung
+### Um das Master-Passwort zu ändern: die Anwendung { #pour-changer-de-mot-de-passe-maitre-lapplication }
 
 1. Entsperren Sie Ihren Tresor und öffnen Sie dann **Générateur** (*Generator*) in der linken
    Leiste (++ctrl+g++).
@@ -93,7 +93,7 @@ Das Ändern des Master-Passworts verschlüsselt Ihre Geheimnisse nicht neu: Der 
 Schlüssel des Tresors unter dem neuen Passwort erneut, und das alte entsperrt den Tresor nicht
 mehr.
 
-## Es sich merken
+## Es sich merken { #le-retenir }
 
 - Tippen Sie es in der ersten Woche mehrmals täglich ein: Sperren Sie den Tresor (++ctrl+l++) und
   entsperren Sie ihn wieder.
@@ -101,7 +101,7 @@ mehr.
 - Bewahren Sie vorübergehend eine Papierkopie an einem sicheren Ort auf und vernichten Sie sie,
   sobald Sie es können und das Wiederherstellungskit erstellt ist.
 
-## Für das Vergessen vorsorgen: das Wiederherstellungskit
+## Für das Vergessen vorsorgen: das Wiederherstellungskit { #prevoir-loubli-le-kit-de-recouvrement }
 
 Niemand kann Ihr Master-Passwort zurücksetzen: Es ist nirgends gespeichert, und der Self-Modus hat
 keinen Server. Das **Wiederherstellungskit** ist der einzige Ausweg.
@@ -116,14 +116,14 @@ recouvrement (*Einstellungen › Sicherheit › Wiederherstellungskit*) wählen 
 geschrieben hat. Einzelheiten:
 [Wiederherstellungskit und Master-Passwort](../utiliser/recouvrement.md).
 
-## Und Windows Hello, Touch ID, ein FIDO2-Schlüssel?
+## Und Windows Hello, Touch ID, ein FIDO2-Schlüssel? { #et-windows-hello-touch-id-une-cle-fido2 }
 
 Diese Methoden entsperren den Tresor im Alltag schneller, **ersetzen** das Master-Passwort aber
 **nicht**: Es bleibt immer gültig und ist der Schutz einer Kopie der Datei. Windows Hello und
 Touch ID beruhen auf klassischen Algorithmen und sind standardmäßig deaktiviert. Siehe
 [Sperren und entsperren](../utiliser/deverrouillage.md).
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Post-Quanten-Kryptografie](../securite/cryptographie.md), für die Einzelheiten zu Argon2id
 - [Bedrohungsmodell und Grenzen](../securite/modele-de-menace.md)

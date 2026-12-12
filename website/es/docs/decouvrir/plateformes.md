@@ -10,7 +10,7 @@ Silicon** y **Linux x86-64** (glibc 2.34 o más reciente). La extensión funcion
 **Firefox 128** y los navegadores **Chromium 121** y más recientes. El servidor `hirzlad` se
 ejecuta en Linux x86-64.
 
-## Equipos
+## Equipos { #postes }
 
 | Sistema | Versión mínima | Arquitectura | Archivo publicado |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ ejecuta en Linux x86-64.
     comprimido de la línea de comandos sola para Windows o macOS. En RHEL y openSUSE no se ha
     comprobado la disponibilidad de WebKitGTK 4.1 ni de `ayatana-appindicator`.
 
-## Navegadores
+## Navegadores { #navigateurs }
 
 | Navegador | Versión mínima | Observación |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ ellos el host nativo, y Firefox en Snap solo lo consigue según la versión. Es 
 navegador instalado con el paquete del sistema. Consulte
 [Extensión de navegador](../installer/extension.md).
 
-## Funciones que dependen del sistema
+## Funciones que dependen del sistema { #fonctions-qui-dependent-du-systeme }
 
 | Función | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ navegador instalado con el paquete del sistema. Consulte
 Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md) y
 [Modelo de amenazas y límites](../securite/modele-de-menace.md).
 
-## Servidor
+## Servidor { #serveur }
 
 | Elemento | Compatibilidad |
 | --- | --- |
@@ -63,14 +63,14 @@ Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md) y
 
 Consulte [Visión general y requisitos](../administrer/index.md).
 
-## Teléfonos
+## Teléfonos { #telephones }
 
 !!! note "En desarrollo"
     Fuera de los archivos publicados: las aplicaciones para Android (Android 14 o superior,
     arm64) e iOS (iOS 18 o superior) existen en el código, pero no están en las tiendas ni en
     las versiones publicadas. Consulte [Hirzla en un teléfono](../installer/telephones.md).
 
-## Red
+## Red { #reseau }
 
 Ningún sistema necesita Internet. En modo Self, Hirzla no abre ninguna conexión. En modo
 Servidor, solo se conecta al servidor que usted haya vinculado (puerto 7443 por defecto del

@@ -14,7 +14,7 @@ This page details each step and the columns that Hirzla actually recognises.
 Coming from KeePass or KeePassXC? Import the `.kdbx` database directly instead, with no
 plain-text file: see [Move from KeePass to Hirzla](quitter-keepass.md).
 
-## Before you start
+## Before you start { #avant-de-commencer }
 
 - Create your Hirzla vault first ([Getting started](../utiliser/index.md)).
 - Set aside a local folder for the exported file, outside any folder synchronised to a cloud
@@ -22,7 +22,7 @@ plain-text file: see [Move from KeePass to Hirzla](quitter-keepass.md).
 - CSV import is done in the **desktop application** only: the `hirzla` command line has no
   CSV import command.
 
-## 1. Export your credentials
+## 1. Export your credentials { #1-exporter-vos-identifiants }
 
 The menus below are those of the software concerned: they may change from one version to the
 next. Always choose the unencrypted **CSV** format.
@@ -49,7 +49,7 @@ next. Always choose the unencrypted **CSV** format.
     line** names the columns (see the table below). A spreadsheet can also be used to rename
     a column before importing; in that case, save as UTF-8 CSV.
 
-## 2. Import into Hirzla
+## 2. Import into Hirzla { #2-importer-dans-hirzla }
 
 1. Unlock your vault in the desktop application.
 2. Go to Réglages › Données (*Settings › Data*). In the **Importer** (*Import*) card, click
@@ -66,7 +66,7 @@ next. Always choose the unencrypted **CSV** format.
 Each line becomes a secret, created by the core in your **personal locker**. The file is read
 on your workstation and nothing is sent anywhere else.
 
-## Recognised columns
+## Recognised columns { #colonnes-reconnues }
 
 Hirzla recognises a column by its **header**, on the first line of the file. Case and accents
 are ignored, and `_`, `-` or an apostrophe count as a space: `login_uri`, `Login URI` and
@@ -107,7 +107,7 @@ Interpretation rules:
     Custom fields, attachments, original tags (`tags` column) and history are not carried
     over by CSV either.
 
-### Example exports
+### Example exports { #exemples-dexports }
 
 | Source | Typical headers | What Hirzla reads |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ For another password manager, compare the first line of your file with the table
 columns. If a header differs (for example `Web Address`), rename it in a text editor before
 importing.
 
-### File format
+### File format { #format-du-fichier }
 
 | Point | Requirement |
 | --- | --- |
@@ -137,7 +137,7 @@ recognised: the first line must name at least one “password” or “notes” 
 the core refuses (value too long or not allowed) are listed by number; the others are
 imported.
 
-## 3. Delete the CSV file
+## 3. Delete the CSV file { #3-supprimer-le-fichier-csv }
 
 The CSV file contains all your passwords **in plain text**. Delete it as soon as you have
 checked the import:
@@ -153,7 +153,7 @@ checked the import:
     contents are physically erased. If the CSV file stayed on an unencrypted disk or in a
     cloud, consider the passwords concerned exposed and change the most important ones.
 
-## 4. After the import
+## 4. After the import { #4-apres-limport }
 
 1. Check a few secrets: username, password, address.
 2. Add the TOTP codes that were not imported.
@@ -163,7 +163,7 @@ checked the import:
    kept if you no longer need them.
 5. Create your [recovery kit](../utiliser/recouvrement.md) if you have not done so yet.
 
-## See also
+## See also { #voir-aussi }
 
 - [Import secrets](../utiliser/importer.md)
 - [Choose a master password](mot-de-passe-maitre.md)

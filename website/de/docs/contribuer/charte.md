@@ -11,7 +11,7 @@ Tonfall und Vokabular. Maßgeblich ist der Ordner
 [`brand/`](https://github.com/Phdhebde/Hirzla/tree/main/brand) des Repositorys (`README.md`,
 `tokens.css`, `tokens.json`; auf Französisch).
 
-## Farben
+## Farben { #couleurs }
 
 Die Farbnamen sind die französischen Namen aus `brand/`.
 
@@ -42,7 +42,7 @@ Regeln:
 - ein Zustand ist an seiner Form ebenso erkennbar wie an seiner Farbe;
 - Auswahl und Hover sind in neutralem Grau, nie eingefärbt.
 
-## Schriften
+## Schriften { #typographies }
 
 Die drei Schriftfamilien stehen unter der OFL und sind **eingebettet**: kein Laden von einem
 CDN, weder in der Anwendung noch auf dieser Website.
@@ -55,7 +55,7 @@ CDN, weder in der Anwendung noch auf dieser Website.
 
 Keine Abschnittstitel in gesperrten Großbuchstaben: normale Schreibweise.
 
-## Logo
+## Logo { #logo }
 
 Das Symbol „die Schichten“: zwei sechseckige Ringe mit versetzten Öffnungen um einen Kern in
 Braise, für die beiden Verschlüsselungsschichten, klassisch und postquantensicher, um das
@@ -75,13 +75,13 @@ nicht ausrichten; weder Verlauf noch Schatten; Braise nur in der Mitte. Im Satz 
 Name, Logo und Erscheinungsbild werden durch die Lizenz der Software nicht eingeräumt: siehe
 [Lizenz](../aide/licence.md#marque).
 
-## Oberfläche
+## Oberfläche { #interface }
 
 - Flache Flächen: Abstand trennt, eine feine Linie nur zwischen Spalten.
 - Pillenförmige Schaltflächen; nur eine Hauptaktion pro Bereich.
 - Radien: 12 px für Karten, 20 px für Dialoge.
 
-## Tonfall
+## Tonfall { #ton }
 
 Sachlich, nüchtern, direkt, mit **Siezen** (im Französischen *vouvoiement*).
 
@@ -94,7 +94,7 @@ Sachlich, nüchtern, direkt, mit **Siezen** (im Französischen *vouvoiement*).
 
 Eine Fehlermeldung sagt, was passiert ist und was zu tun ist, ohne je geheime Daten zu nennen.
 
-## Verbindliches Vokabular
+## Verbindliches Vokabular { #vocabulaire-impose }
 
 Diese Begriffe sind durch
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (auf Französisch)
@@ -125,7 +125,7 @@ Großbuchstaben. Der Server wird `hirzlad` geschrieben, als Code. Das Verb für 
 „déverrouiller“ oder „ouvrir“ (entsperren), der Zustand ist „ouvert“ (entsperrt). Die
 vollständige Liste mit der Bedeutung jedes Begriffs steht im [Glossar](../aide/glossaire.md).
 
-## Auf dieser Website
+## Auf dieser Website { #sur-ce-site }
 
 Zusätzlich zum Vorstehenden folgen die Seiten dieser Website einigen Formregeln:
 

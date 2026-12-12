@@ -14,7 +14,7 @@ Hirzla deve prima essere [installato](../installer/index.md). All'avvio, l'appli
 processo che detiene le chiavi. Se il nucleo non risponde, la schermata «Le noyau ne répond pas»
 (*Il nucleo non risponde*) propone **Réessayer** (*Riprova*).
 
-## Passaggio 1: Benvenuto
+## Passaggio 1: Benvenuto { #etape-1-bienvenue }
 
 La schermata «Bienvenue dans Hirzla» (*Benvenuto in Hirzla*) ricorda i tre principi della
 cassaforte: cifrata su questa postazione, una sola chiave (la Sua password principale), nulla
@@ -25,7 +25,7 @@ Fare clic su **Créer mon coffre** (*Crea la mia cassaforte*).
 ![Schermata «Bienvenue dans Hirzla» con il pulsante Créer mon coffre](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Schermata «Bienvenue dans Hirzla» con il pulsante Créer mon coffre](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Passaggio 2: Scegliere la password principale
+## Passaggio 2: Scegliere la password principale { #etape-2-choisir-le-mot-de-passe-maitre }
 
 1. Digitare la password principale in «Mot de passe maître» (*Password principale*), poi di
    nuovo in «Confirmation» (*Conferma*).
@@ -46,7 +46,7 @@ Il link **Retour** (*Indietro*) riporta alla schermata precedente.
     ricordare e più difficile da indovinare: vedere
     [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
 
-## Passaggio 3: Creare il kit di recupero
+## Passaggio 3: Creare il kit di recupero { #etape-3-creer-le-kit-de-recouvrement }
 
 La cassaforte è creata e sbloccata («Coffre créé. Il est ouvert.», *Cassaforte creata. È
 sbloccata.*). La schermata «Prévoyez l'oubli du mot de passe maître» (*Preveda la perdita
@@ -73,7 +73,7 @@ recouvrement** (*Impostazioni › Sicurezza › Kit di recupero*): vedere
 ![Kit creato: 2 parti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Kit creato: 2 parti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Passaggio 4: Aggiungere i primi segreti
+## Passaggio 4: Aggiungere i primi segreti { #etape-4-ajouter-vos-premiers-secrets }
 
 La schermata «Votre coffre est prêt» (*La Sua cassaforte è pronta*) propone tre scelte:
 
@@ -86,7 +86,7 @@ La schermata «Votre coffre est prêt» (*La Sua cassaforte è pronta*) propone 
 ![Schermata «Votre coffre est prêt» con Importer, Créer un premier secret e Ouvrir mon coffre](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Schermata «Votre coffre est prêt» con Importer, Créer un premier secret e Ouvrir mon coffre](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## La schermata iniziale della cassaforte
+## La schermata iniziale della cassaforte { #laccueil-du-coffre }
 
 La cassaforte si apre sulla schermata **Accueil** (*Home*): «Bonjour» (*Buongiorno*) o
 «Bonsoir» (*Buonasera*) dopo le 18, poi il numero di segreti, di scomparti e di preferiti.
@@ -122,7 +122,7 @@ La finestra si compone di tre parti:
 - **al centro**: la vista scelta, per esempio l'elenco dei segreti e la scheda del segreto
   selezionato.
 
-## Il primo segreto
+## Il primo segreto { #votre-premiere-entree }
 
 1. Fare clic su **Nouveau secret** (o ++ctrl+n++).
 2. Mantenere il tipo **Mot de passe** (*Password*), indicare un **Titre** (*Titolo*),
@@ -136,14 +136,14 @@ Il segreto compare in **Tous les secrets**. La sua scheda propone **Copier le mo
 predefinita gli appunti vengono svuotati dopo 30 secondi. Dettagli in
 [Gestire i segreti](secrets.md).
 
-## Impostare il blocco
+## Impostare il blocco { #regler-le-verrouillage }
 
 La cassaforte si blocca da sola dopo 5 minuti di inattività, quando la postazione va in
 sospensione e quando si blocca la sessione. Il pulsante **Verrouiller** (o ++ctrl+l++) la blocca
 in qualsiasi momento. Per modificare questi valori, o per sbloccare la cassaforte con Windows
 Hello, Touch ID o una chiave FIDO2: vedere [Bloccare e sbloccare](deverrouillage.md).
 
-## Dov'è la cassaforte?
+## Dov'è la cassaforte? { #ou-est-le-coffre }
 
 La cassaforte è un file cifrato:
 
@@ -157,7 +157,7 @@ Eseguirne il backup come per qualsiasi file: senza la password principale o il k
 è inutilizzabile. Per tenere più casseforti sulla stessa postazione, vedere
 [Più casseforti](plusieurs-coffres.md).
 
-## Passi successivi
+## Passi successivi { #ensuite }
 
 - [Installare l'estensione del browser](../installer/extension.md), poi
   [compilare e salvare nel browser](navigateur.md)

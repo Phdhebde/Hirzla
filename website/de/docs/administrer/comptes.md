@@ -13,7 +13,7 @@ Transparenzprotokoll des Servers. Die Administratorin oder der Administrator sie
 Passwort oder einen privaten Schlüssel: Sie erhalten eine Datei mit öffentlichen Schlüsseln,
 prüfen deren Fingerabdruck über einen anderen Kanal und tragen sie dann ein.
 
-## Überblick
+## Überblick { #vue-densemble }
 
 | Schritt | Wer | Wie |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ Die Reihenfolge der Schritte 3 und 6 kann sich umkehren: Ein Arbeitsplatz, der v
 seines Kontos beitritt, wird verbunden, aber der Server erkennt ihn erst an, wenn das Konto
 angelegt ist.
 
-## Ein Konto anlegen
+## Ein Konto anlegen { #creer-un-compte }
 
 Der Server muss entsiegelt sein ([Siegel](sceau.md)). Mit den gemeinsamen Optionen `$ADM`:
 
@@ -60,7 +60,7 @@ Rang dans le journal des clés : 4
 Die Eintragung ist innerhalb des Servers öffentlich: Die Arbeitsplätze prüfen jeden Schlüssel im
 Transparenzprotokoll, bevor sie ein Schließfach mit ihm teilen.
 
-## Den Einladungslink erzeugen
+## Den Einladungslink erzeugen { #produire-le-lien-dinvitation }
 
 Der Einladungslink bündelt, was ein Arbeitsplatz braucht, um dem Server beizutreten: die Adresse,
 das Zertifikat der Zertifizierungsstelle des Standorts und den Fingerabdruck des Servers. Er ist
@@ -81,7 +81,7 @@ für alle Mitglieder **identisch** und enthält **kein Geheimnis**.
   Sperre nicht und funktioniert, während der Server läuft. Führen Sie ihn unter einem Konto aus,
   das `hirzlad.seal` lesen kann (zum Beispiel `sudo -u hirzlad`).
 
-## Den Fingerabdruck des Servers übermitteln
+## Den Fingerabdruck des Servers übermitteln { #transmettre-lempreinte-du-serveur }
 
 Der Link enthält bereits den Fingerabdruck des Servers, und der Arbeitsplatz vergleicht ihn vor
 der Authentifizierung mit dem vorgelegten Schlüssel. Geben Sie ihn trotzdem über einen anderen
@@ -106,7 +106,7 @@ printf %s "EMPREINTE_HEXADECIMALE_DE_96_CARACTERES" | tr a-f A-F \
     | basenc --base16 -d | base32 -w0 | cut -c1-20
 ```
 
-## Wenn ein Mitglied die Organisation verlässt
+## Wenn ein Mitglied die Organisation verlässt { #quand-un-membre-quitte-lorganisation }
 
 `hirzlad admin` hat **keinen Befehl, um ein Konto aufzulisten, zu deaktivieren oder zu
 löschen**. Das Ausscheiden wird von den Arbeitsplätzen aus geregelt:
@@ -125,7 +125,7 @@ löschen**. Das Ausscheiden wird von den Arbeitsplätzen aus geregelt:
     nächsten Verbindung (Version 2.1.0, Server 2.1 oder neuer), aber ein Gerät, das sich nie
     wieder verbindet, behält, was es bereits gelesen hat.
 
-## Kontotypen und Richtlinien-Schließfach
+## Kontotypen und Richtlinien-Schließfach { #types-de-compte-et-casier-de-politique }
 
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).

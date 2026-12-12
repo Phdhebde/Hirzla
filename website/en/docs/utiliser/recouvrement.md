@@ -10,7 +10,7 @@ the publisher, holds a backup key. The recovery kit splits a backup key into sev
 chosen number of these shares, brought together, reopens the vault and requires a new master
 password. Available since version 1.0.0 (ADR 0034).
 
-## How the kit works
+## How the kit works { #comment-fonctionne-le-kit }
 
 - You choose **n** shares to create and **t** shares required, from 2 to 16 (by default 3 shares,
   2 of which are required). Any combination of t shares reopens the vault; t − 1 shares reveal
@@ -29,7 +29,7 @@ password. Available since version 1.0.0 (ADR 0034).
     trusted person, or store them in separate places (USB stick in a safe, sealed envelope). Do not
     keep t shares in the same place, or on the workstation.
 
-## Creating the kit
+## Creating the kit { #creer-le-kit }
 
 The vault creation walkthrough offers it at the “Prévoyez l'oubli du mot de passe maître” (*Plan
 for forgetting the master password*) step, with **Créer le kit de recouvrement…** (*Create the
@@ -60,7 +60,7 @@ maître, le coffre ne peut pas être rouvert.” (*No recovery kit: without the 
 vault cannot be reopened.*). **Retirer le kit** (*Remove the kit*) deletes it: its shares no
 longer unlock the vault.
 
-## Unlocking the vault with the kit
+## Unlocking the vault with the kit { #ouvrir-le-coffre-avec-le-kit }
 
 1. Gather at least t shares and copy them to the workstation.
 2. On the “Ouvrir le coffre” (*Unlock the vault*) screen, click **Mot de passe perdu ? Ouvrir avec
@@ -80,7 +80,7 @@ The core checks each share before using it: a share from another vault, from an 
 has been modified is refused. A failure counts as a failed unlock, with the same wait imposed
 after several attempts. Afterwards, delete the shares from the workstation.
 
-## Changing the master password
+## Changing the master password { #changer-le-mot-de-passe-maitre }
 
 1. Open **Réglages › Sécurité › Mot de passe maître** (*Settings › Security › Master password*).
 2. Enter the **Mot de passe actuel** (*Current password*), the **Nouveau mot de passe** (*New
@@ -93,7 +93,7 @@ password no longer unlocks the vault. The recovery kit remains valid: if you are
 password because a share may have been compromised, also create a new kit. To choose a good
 password, see the [Choosing a master password](../guides/mot-de-passe-maitre.md) guide.
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla recovery status                         # kit in place, t and n
@@ -105,7 +105,7 @@ hirzla passwd                                  # change the master password
 
 See [Vaults, unlocking, recovery](../cli/coffre.md).
 
-## Server mode and device-bound vault
+## Server mode and device-bound vault { #mode-serveur-et-coffre-lie-au-poste }
 
 - The kit reopens this workstation's **local vault**. A server's shared lockers follow their own
   rules (roles, quorum): the kit grants no additional rights over them.

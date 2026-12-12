@@ -14,7 +14,7 @@ dispositivo, lo que se elimina no se puede recuperar.
     o una copia del archivo de la bóveda, si pudiera necesitarlos. La eliminación es
     irreversible.
 
-## Desde la aplicación
+## Desde la aplicación { #depuis-lapplication }
 
 1. Muestre la bóveda que desea eliminar (su pestaña, si tiene varias) y desbloquéela.
 2. Abra **Réglages › Données › Supprimer ce coffre** (*Configuración › Datos › Eliminar esta
@@ -33,7 +33,7 @@ dispositivo, lo que se elimina no se puede recuperar.
 Si falla (contraseña incorrecta, gesto cancelado), el mensaje termina con «Rien n'a été
 supprimé.» (*No se ha eliminado nada.*) y puede volver a intentarlo.
 
-### La prueba de 60 segundos
+### La prueba de 60 segundos { #la-preuve-de-60-secondes }
 
 La segunda confirmación es un desbloqueo real: la aplicación bloquea la bóveda y luego hace que la
 desbloquee con su contraseña o su método. El núcleo solo borra si la bóveda se desbloqueó **hace
@@ -41,7 +41,7 @@ menos de 60 segundos** respecto a la solicitud; si no, la bloquea y lo rechaza. 
 que se haya quedado abierto no puede eliminar la bóveda por error, y se aplica el freno habitual
 de los fallos de desbloqueo.
 
-## En la línea de comandos
+## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla coffres supprimer ALIAS
@@ -55,7 +55,7 @@ dispositivo.*).
 No lo confunda con `hirzla coffres retirer ALIAS`, que solo retira la bóveda de la lista y
 **conserva** su archivo. Consulte [Varias bóvedas](plusieurs-coffres.md).
 
-## Qué se borra y qué no
+## Qué se borra y qué no { #ce-qui-est-efface-et-ce-qui-ne-lest-pas }
 
 | Lo borra Hirzla | No se borra |
 | --- | --- |
@@ -71,7 +71,7 @@ No lo confunda con `hirzla coffres retirer ALIAS`, que solo retira la bóveda de
     la contraseña maestra o con t partes del kit. Para un soporte que se vaya a destruir, cifre
     todo el disco (BitLocker, FileVault, LUKS) y bórrelo con las herramientas del sistema.
 
-## Bóveda conectada a un servidor
+## Bóveda conectada a un servidor { #coffre-relie-a-un-serveur }
 
 En modo Servidor, la eliminación también borra la copia local de los casilleros compartidos y la
 vinculación al servidor. Pero el dispositivo **sigue inscrito** en el servidor y en los casilleros

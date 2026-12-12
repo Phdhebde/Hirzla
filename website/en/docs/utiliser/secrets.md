@@ -12,7 +12,7 @@ version. This page describes the desktop application in version 2.2.0.
 ![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Types of secret
+## Types of secret { #les-types-de-secrets }
 
 | Type | What it contains | Create in the application | Edit |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ version. This page describes the desktop application in version 2.2.0.
 Any secret can be marked as a **favori** (*favourite*) from its details. **Étiquettes** (*Tags*)
 are entered in the creation or edit form.
 
-## Creating a secret
+## Creating a secret { #creer-un-secret }
 
 1. Click **Nouveau secret** (*New secret*), or ++ctrl+n++.
 2. Choose the **Type** (*Type*): **Mot de passe** (*Password*), **Note** (*Note*), **Connexion
@@ -59,19 +59,19 @@ Below the password field, **Générer** offers a value drawn according to a prof
 A secret created while a folder is displayed is stored in that folder. Otherwise, it goes to the
 root of the personal locker (or of the chosen locker).
 
-### Web addresses
+### Web addresses { #adresses-web }
 
 The browser extension only offers a login on an `https` page whose host is **exactly** one of the
 secret's addresses: neither a subdomain nor a parent domain. So enter each relevant host, one per
 line (for example `https://compte.exemple.fr` and `https://www.exemple.fr`). Addresses can be added
 to the Password and TOTP code types. See [Filling in and saving in the browser](navigateur.md).
 
-### Tags
+### Tags { #etiquettes }
 
 Separate tags with commas: `banque, famille`. They are shown on the details and the search takes
 them into account. Addresses and tags can be edited since version 1.2.0.
 
-## Secret details
+## Secret details { #la-fiche-dun-secret }
 
 Click a secret in the list to open its details. At the top are the type, locker and folder, then
 the title. On the right:
@@ -88,7 +88,7 @@ code*), **Copier le contenu** (*Copy content*) (note) or **Copier la clé publiq
 key*) (SSH key), and **Saisir dans une application…** (*Type into an application…*) when the system
 allows it (see [Autofill](saisie-automatique.md)).
 
-### Revealing a field
+### Revealing a field { #reveler-un-champ }
 
 A secret field shows dots and the status “Scellé” (*Sealed*). The eye-shaped button (“Révéler :
 mot de passe”, *Reveal: password*) unseals it: the status changes to “Descellé” (*Unsealed*) and a
@@ -100,7 +100,7 @@ immediately.
 ![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Copying, and the clipboard
+### Copying, and the clipboard { #copier-et-le-presse-papiers }
 
 Each field has its own copy button (“Copier : mot de passe”, *Copy: password*). The application
 announces, for example: “Mot de passe copié. Le presse-papiers sera effacé dans 30 s.” (*Password
@@ -116,7 +116,7 @@ copied. The clipboard will be cleared in 30 s.*).
 The delay is set in **Réglages › Sécurité › Coffre** (*Settings › Security › Vault*): 10, 20, 30,
 60, 120 or 300 seconds, 30 by default.
 
-## Editing a secret
+## Editing a secret { #modifier-un-secret }
 
 Click **Modifier**. The “Modifier le secret” (*Edit secret*) form shows the title, username,
 addresses and tags. Sealed values (password, TOTP, notes) are not displayed again:
@@ -129,9 +129,9 @@ addresses and tags. Sealed values (password, TOTP, notes) are not displayed agai
 
 SSH keys and passkeys cannot be edited: the **Modifier** button does not appear.
 
-## Finding a secret
+## Finding a secret { #retrouver-un-secret }
 
-### List and filters
+### List and filters { #liste-et-filtres }
 
 **Tous les secrets** (*All secrets*) lists the vault's active secrets. Above the list, the chips
 filter by type: **Tout** (*All*), **Mots de passe** (*Passwords*) (TOTP codes included), **Clés
@@ -141,7 +141,7 @@ SSH** (*SSH keys*), **Connexions** (*Connections*), **Notes**. Passkeys only app
 With the keyboard: ++arrow-up++ and ++arrow-down++ move through the list, ++home++ and ++end++ go
 to the first and last, ++enter++ moves to the details.
 
-### Search
+### Search { #recherche }
 
 Type in “Filtrer la liste” (*Filter the list*), at the top of the window, or press ++ctrl+f++. The
 core searches the title, username, addresses and tags, across the whole vault, readable shared
@@ -153,7 +153,7 @@ filtered list.
 ![Search for “routeur”: a single secret found, its details on the right](/assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Search for “routeur”: a single secret found, its details on the right](/assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Ctrl+K palette
+### Ctrl+K palette { #palette-ctrlk }
 
 The “Rechercher un secret ou une action” (*Search for a secret or an action*) palette takes you
 straight to a secret or a command:
@@ -173,12 +173,12 @@ coffre” (*Lock the vault*).
 ![Ctrl+K palette open with “ma” typed, showing the list of secrets](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ctrl+K palette open with “ma” typed, showing the list of secrets](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Favourites
+### Favourites { #favoris }
 
 Click the star on the details, or tick **Favori** in the form. Favourites are gathered under
 **Favoris**, on the left, on the home screen and at the top of the palette.
 
-## History and restoring
+## History and restoring { #historique-et-restauration }
 
 Each change keeps the previous version.
 
@@ -195,7 +195,7 @@ the history.
 ![History dialog of a secret, with its versions and the Restore this version button](/assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![History dialog of a secret, with its versions and the Restore this version button](/assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Bin
+## Bin { #corbeille }
 
 - **Mettre à la corbeille**: **⋯** menu on the details. The secret leaves the list and goes to
   **Corbeille** (*Bin*), on the left.
@@ -209,7 +209,7 @@ Deleting a folder also sends the secrets it contains to the bin. The bin does no
 ![Bin with a secret and its Restore button](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bin with a secret and its Restore button](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Attached files
+## Attached files { #fichiers-joints }
 
 A KeePass (KDBX) import, or importing a locker export, brings in attachments: they are kept
 sealed in the vault, with the secret they belong to, and the import report counts them. A locker
@@ -222,7 +222,7 @@ export also includes them.
     l'application.” (*This type of secret will be displayed in a future version of the
     application.*).
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla ls banque                     # list, with a search

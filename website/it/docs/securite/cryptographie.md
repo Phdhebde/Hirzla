@@ -16,7 +16,7 @@ Nessun algoritmo è scritto dal team: Hirzla assembla primitive di librerie esis
 specifica completa si trova in
 [`docs/crypto.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/crypto.md) (in francese).
 
-## Suite V1
+## Suite V1 { #suite-v1 }
 
 Tutti gli oggetti cifrati o firmati riportano l'identificativo di suite `0x0001` (suite V1).
 Salvo indicazione contraria, le primitive provengono da **AWS-LC**, tramite la libreria Rust
@@ -42,7 +42,7 @@ errore di decifratura non dice perché è fallita.
     La specifica prevede SLH-DSA-SHA2-256s (FIPS 205) **in aggiunta** alla firma ibrida per le
     radici e le versioni. `aws-lc-rs` 1.19 non lo espone: oggi non viene usato.
 
-## Il combinatore ibrido
+## Il combinatore ibrido { #le-combinateur-hybride }
 
 I due segreti condivisi vengono combinati così:
 
@@ -61,7 +61,7 @@ Sul lato firma, le due componenti vengono **sempre** verificate, e la firma è a
 entrambe sono valide. Una firma ML-DSA-87 valida accompagnata da una firma ECDSA errata viene
 rifiutata, e viceversa.
 
-## Password principale: Argon2id
+## Password principale: Argon2id { #mot-de-passe-maitre-argon2id }
 
 | Parametro | Valore |
 | --- | --- |
@@ -75,7 +75,7 @@ I parametri scelti vengono scritti nell'intestazione della cassaforte e riutiliz
 apertura. Non sostituiscono una password robusta (veda
 [Scegliere una password principale](../guides/mot-de-passe-maitre.md)).
 
-## Gerarchia delle chiavi
+## Gerarchia delle chiavi { #hierarchie-des-cles }
 
 1. **Chiave del dispositivo** (`DeviceKey`): 32 byte casuali, propri di un file di cassaforte.
    È incapsulata separatamente da ciascun metodo di sblocco (password, kit di recupero, chiave
@@ -104,7 +104,7 @@ il suo rango e l'epoca: un blocco spostato o riprodotto non si decifra.
     sulla robustezza della password. Anche una chiave FIDO2 registrata apre una copia altrove
     (è voluto), con la chiave fisica e il suo PIN.
 
-### Cassaforte legata alla postazione
+### Cassaforte legata alla postazione { #coffre-lie-au-poste }
 
 Dalla 2.1.0, una cassaforte può essere legata alla postazione (metodo di tipo 8): la chiave di
 sblocco dipende sia da Argon2id sia da un materiale custodito dalla Secure Enclave. La sola
@@ -116,7 +116,7 @@ se la postazione scompare. La cassaforte passa allora al formato 4.
     architettura Mac pubblicata), e solo da riga di comando (`hirzla methods bind`). Né Windows
     né Linux.
 
-## Il canale TLS tra la postazione e il server
+## Il canale TLS tra la postazione e il server { #le-canal-tls-entre-le-poste-et-le-serveur }
 
 | Parametro | Valore |
 | --- | --- |
@@ -133,7 +133,7 @@ nell'[ADR 0028](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0028-serve
 (in francese). È circoscritto: il contenuto che attraversa questo canale è già cifrato
 end-to-end in ML-KEM-1024 ibrido. Il canale protegge solo i metadati.
 
-## Che cosa non è post-quantistico
+## Che cosa non è post-quantistico { #ce-qui-nest-pas-post-quantique }
 
 | Meccanismo | Algoritmo | Perché | Conseguenza |
 | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ Touch ID. Veda [Bloccare e sbloccare](../utiliser/deverrouillage.md).
     resistenza non deriva quindi dall'ibrido, ma dalla lunghezza della chiave e dalla forza
     della password.
 
-## Librerie e stato della loro valutazione
+## Librerie e stato della loro valutazione { #bibliotheques-et-etat-de-leur-evaluation }
 
 | Libreria | Ruolo | Stato |
 | --- | --- | --- |
@@ -165,7 +165,7 @@ Touch ID. Veda [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
 Tutte le versioni sono fissate in `Cargo.lock` e controllate da `cargo deny`.
 
-## Agilità
+## Agilità { #agilite }
 
 Ogni oggetto cifrato o firmato riporta il proprio identificativo di suite su due byte. Una suite
 può essere vietata in scrittura pur restando leggibile, il tempo necessario a ricifrare i dati

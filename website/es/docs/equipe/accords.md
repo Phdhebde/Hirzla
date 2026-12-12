@@ -11,7 +11,7 @@ comprometido no puede expulsar a los demás propietarios. Las solicitudes y las 
 viajan selladas a través del servidor, que no puede ni leerlas ni firmarlas; cada equipo
 verifica cada firma. Disponible desde la versión 1.0.0 (ADR 0044 y 0070, en francés).
 
-## Las acciones que exigen una aprobación
+## Las acciones que exigen una aprobación { #les-actions-qui-exigent-un-accord }
 
 | Acción | Aprobación exigida |
 | --- | --- |
@@ -21,7 +21,7 @@ verifica cada firma. Disponible desde la versión 1.0.0 (ADR 0044 y 0070, en fra
 | Retirar a un propietario con menos antigüedad, o cambiar su rol | No: el de más antigüedad actúa solo |
 | Cualquier otra acción (añadir un miembro, cambiar el rol de alguien que no es propietario…) | No |
 
-## El quórum
+## El quórum { #le-quorum }
 
 - El quórum es el número de propietarios que deben aprobar la acción, **usted incluido**. Vale
   **2** por defecto y se ajusta de 2 a 16, casillero por casillero.
@@ -34,7 +34,7 @@ verifica cada firma. Disponible desde la versión 1.0.0 (ADR 0044 y 0070, en fra
   propietarios deben aprobar la retirada de un propietario con más antigüedad, un cambio de su
   rol o del quórum*).
 
-## Preparar una solicitud
+## Preparar una solicitud { #preparer-une-demande }
 
 1. Abra el casillero y, después, **Membres et rôles** (*Miembros y roles*).
 2. En la línea del propietario afectado, haga clic en **Demander l'accord pour le retirer…**
@@ -65,7 +65,7 @@ La aplicación muestra «Demande préparée : 1 accord sur N (le vôtre).» (*so
 
 El servidor no avisa al miembro afectado.
 
-## Examinar y firmar una solicitud recibida
+## Examinar y firmar una solicitud recibida { #examiner-et-signer-une-demande-recue }
 
 Las solicitudes llegan con la sincronización, en **Serveur › Accords entre propriétaires ›
 Demandes à examiner** (*Servidor › Aprobaciones entre propietarios › Solicitudes por
@@ -90,7 +90,7 @@ Su aprobación se firma con la clave de su equipo y solo vale para esa solicitud
 miembro afectado, o si ya no es propietario del casillero, la solicitud se muestra sin botón de
 firma.
 
-## Seguir y aplicar su solicitud
+## Seguir y aplicar su solicitud { #suivre-et-appliquer-votre-demande }
 
 **Serveur › Accords entre propriétaires › Vos demandes** (*Sus solicitudes*) lista sus
 solicitudes en curso:
@@ -117,7 +117,7 @@ Cuando se alcanza el quórum:
 **Abandonner** descarta la solicitud y las aprobaciones ya obtenidas. Una solicitud no caduca;
 el servidor conserva el correo de las aprobaciones 30 días como máximo.
 
-## Intercambiar por copia, sin pasar por el servidor
+## Intercambiar por copia, sin pasar por el servidor { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Las solicitudes y las aprobaciones también son textos que puede transmitir por otro medio
 (mensajería, memoria USB). Despliegue **Échanger par copie, sans passer par le serveur**
@@ -139,7 +139,7 @@ Las solicitudes y las aprobaciones también son textos que puede transmitir por 
 Se rechaza una aprobación alterada, firmada por alguien que no es propietario, ya contabilizada
 o destinada a otra solicitud: «Accord refusé : …» (*aprobación rechazada: …*).
 
-## Por línea de comandos
+## Por línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla accord preparer Atelier retrait MEMBRE      # o: role MEMBRE ROLE, quorum 3

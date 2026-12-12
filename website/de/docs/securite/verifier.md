@@ -12,7 +12,7 @@ drei Prüfungen möglich: die Prüfsummen in `SHA256SUMS`, die Sigstore-Attestie
 das mit dem hybriden Herausgeberschlüssel signierte Manifest der Clients. Es gibt derzeit weder
 eine nutzbare GPG-Signatur noch eine Authenticode-Signatur (Windows) oder Apple-Signatur (macOS).
 
-## Was jede Prüfung beweist
+## Was jede Prüfung beweist { #ce-que-chaque-verification-prouve }
 
 | Prüfung | Beweist | Beweist nicht | Netzwerk |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ eine nutzbare GPG-Signatur noch eine Authenticode-Signatur (Windows) oder Apple-
 Der Kern von Hirzla führt die dritte Prüfung bei jedem Start selbst durch: Er verweigert den Start
 ohne gültiges Manifest für seine Version und lehnt jeden Client ab, der nicht darin steht.
 
-## 1. Die Prüfsummen prüfen
+## 1. Die Prüfsummen prüfen { #1-verifier-les-empreintes }
 
 1. Laden Sie aus derselben Version die gewünschte Datei und `SHA256SUMS` herunter.
 2. Berechnen Sie die Prüfsumme und vergleichen Sie sie mit der Zeile der Datei in `SHA256SUMS`:
@@ -56,7 +56,7 @@ ohne gültiges Manifest für seine Version und lehnt jeden Client ab, der nicht 
 
 `SHA256SUMS` deckt alle anderen Dateien der Version ab.
 
-## 2. Die Herkunftsattestierung prüfen (Sigstore)
+## 2. Die Herkunftsattestierung prüfen (Sigstore) { #2-verifier-lattestation-de-provenance-sigstore }
 
 Jede Version trägt eine Attestierung der Build-Herkunft, die GitHub in Sigstore einträgt. Mit dem
 Werkzeug [GitHub CLI](https://cli.github.com/):
@@ -69,14 +69,14 @@ Ersetzen Sie `FICHIER` durch den Pfad der heruntergeladenen Datei. Der Befehl fr
 funktioniert nicht in einem isolierten Netzwerk (Air-Gap). Führen Sie ihn auf einem verbundenen
 Rechner aus, bevor Sie die Datei übertragen.
 
-## 3. Das Manifest der Clients prüfen
+## 3. Das Manifest der Clients prüfen { #3-verifier-le-manifeste-des-clients }
 
 Jede Version veröffentlicht ein Manifest je Plattform:
 `hirzla-clients-linux-x86_64.manifest`, `hirzla-clients-macos-aarch64.manifest`,
 `hirzla-clients-windows-x86_64.manifest`. Es listet Namen, Größe und SHA-384-Prüfsumme jeder
 ausführbaren Datei auf und ist hybrid mit dem Herausgeberschlüssel signiert.
 
-### Der Herausgeberschlüssel
+### Der Herausgeberschlüssel { #la-cle-dediteur }
 
 | | |
 | --- | --- |
@@ -88,7 +88,7 @@ Prüfen Sie die Prüfsumme der Datei, bevor Sie sie verwenden
 (`sha256sum docs/cles/hirzla-editeur.hex`). Es ist derselbe Wert, der in den Kern und die Clients
 einkompiliert ist.
 
-### Das Vorgehen
+### Das Vorgehen { #la-procedure }
 
 Das Prüfwerkzeug `hirzla-signer` wird nicht mit den Dateien der Versionen veröffentlicht: Sie
 müssen es aus dem Quellcode kompilieren, wofür eine Rust-Toolchain nötig ist
@@ -128,7 +128,7 @@ den Namen des Manifests entsprechend.
     Die Versionshinweise erwähnen `--publique editeur.pub`. Es wird keine Datei `editeur.pub`
     veröffentlicht: Verwenden Sie `--cles-hex` wie oben.
 
-## GPG-Signatur: derzeit nicht nutzbar
+## GPG-Signatur: derzeit nicht nutzbar { #signature-gpg-pas-exploitable-aujourdhui }
 
 !!! warning "Einschränkung"
     Nur Version 1.0.0 wird von einer Datei `SHA256SUMS.asc` (GPG-Signatur) begleitet. Die
@@ -138,7 +138,7 @@ den Namen des Manifests entsprechend.
     (`A18F 444F 0C4F 325A 1C90  ECDA 9A51 3A8E 74D4 EDB3`). Eine GPG-Prüfung ist für Benutzer
     daher unmöglich. Verwenden Sie die Sigstore-Attestierung und das Manifest der Clients.
 
-## Reproduzierbarer Build: tatsächliche Reichweite
+## Reproduzierbarer Build: tatsächliche Reichweite { #compilation-reproductible-portee-reelle }
 
 Die ausführbaren Dateien für Linux werden mit Einstellungen kompiliert, die auf Reproduzierbarkeit
 abzielen (durch `SOURCE_DATE_EPOCH` festgelegtes Datum, umgeschriebene Pfade). Was geprüft wird
@@ -158,7 +158,7 @@ Wenn Sie die Reproduktion versuchen wollen: Die Parameter stehen in
 [`docs/livraison.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/livraison.md) (auf
 Französisch); vergleichen Sie das Ergebnis mit den SHA-384-Prüfsummen des Manifests der Clients.
 
-## Software-Stückliste (SBOM)
+## Software-Stückliste (SBOM) { #nomenclature-logicielle-sbom }
 
 Jede Version veröffentlicht 16 Stücklisten im Format **CycloneDX 1.5** (`*.cdx.json`): eine je
 ausführbarer Datei und Plattform (Kern, CLI, nativer Host, Anwendung), eine für den Server und das
@@ -166,7 +166,7 @@ Audit-Werkzeug unter Linux, eine für die npm-Pakete der Anwendung und eine für
 Sie listen alle Abhängigkeiten und ihre Versionen auf und dienen dazu, die Betroffenheit von einer
 Sicherheitsmeldung zu prüfen.
 
-## Keine Authenticode- oder Apple-Signatur
+## Keine Authenticode- oder Apple-Signatur { #pas-de-signature-authenticode-ni-apple }
 
 !!! warning "Einschränkung"
     Derzeit tragen die Installationsprogramme weder eine Authenticode-Signatur (Windows) noch eine

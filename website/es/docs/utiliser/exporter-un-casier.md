@@ -10,7 +10,7 @@ sellado por el núcleo con una contraseña de exportación. Un compañero la imp
 bóveda, sin servidor. Disponible desde la versión 1.1.0 (ADR 0077), en la aplicación y en la línea
 de comandos. Hirzla no tiene exportación en claro.
 
-## Exportar
+## Exportar { #exporter }
 
 1. Abra **Réglages › Données › Export chiffré d'un casier** (*Configuración › Datos ›
    Exportación cifrada de un casillero*).
@@ -32,7 +32,7 @@ Solo se muestra una vez: Hirzla no la guarda.
     Quien tenga el archivo y su contraseña puede leer todo el casillero. Envíe el archivo por un
     lado (memoria USB, correo) y la contraseña por otro (de viva voz, por teléfono).
 
-### Qué contiene la exportación
+### Qué contiene la exportación { #ce-que-contient-lexport }
 
 | Se exporta | No se exporta |
 | --- | --- |
@@ -42,7 +42,7 @@ Solo se muestra una vez: Hirzla no la guarda.
 | Los vínculos entre secretos del mismo casillero (clave SSH de una conexión, salto) | Los vínculos hacia un secreto de otro casillero, que se retiran y se contabilizan |
 | El nombre, la descripción, el color y el icono del casillero | Cualquier clave, cualquier identificador, el registro de operaciones |
 
-## Importar una exportación recibida
+## Importar una exportación recibida { #importer-un-export-recu }
 
 1. Abra **Réglages › Données › Importer** (*Configuración › Datos › Importar*) y haga clic en
    **Importer un export de casier…** (*Importar una exportación de casillero…*).
@@ -59,7 +59,7 @@ contraseña incorrecta no escriben nada. La importación siempre crea un **casil
 claves nuevas, y vuelve a crear sus carpetas. No se fusiona nada con sus casilleros existentes:
 importar dos veces el mismo archivo da dos casilleros.
 
-## En la línea de comandos
+## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla casier exporter Famille famille.hirzla-export                  # frase de contraseña generada
@@ -70,7 +70,7 @@ hirzla casier importer famille.hirzla-export --nom "Famille (copie)"
 Con la frase generada, la CLI la muestra una sola vez en la salida de error. Consulte
 [Secretos en la línea de comandos](../cli/secrets.md).
 
-## Limitaciones
+## Limitaciones { #limites }
 
 !!! warning "Limitación"
     - Un archivo entregado no se puede revocar: retirar más adelante el acceso a un compañero no

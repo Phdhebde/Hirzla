@@ -22,9 +22,9 @@ Le impostazioni sono conservate in tre posti:
 ![Impostazioni, scheda Général: schede Affichage e Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Impostazioni, scheda Général: schede Affichage e Sur ce poste](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Scheda Generale
+## Scheda Generale { #onglet-general }
 
-### Visualizzazione
+### Visualizzazione { #affichage }
 
 | Impostazione | Scelte | Predefinito |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Le impostazioni sono conservate in tre posti:
 
 Queste due scelte si applicano immediatamente.
 
-### Su questa postazione
+### Su questa postazione { #sur-ce-poste }
 
 | Impostazione | Scelte | Predefinito |
 | --- | --- | --- |
@@ -53,9 +53,9 @@ Vedere [Compilazione automatica](saisie-automatique.md).
 ![Scheda Sur ce poste: area di notifica e applicazioni senza avviso di digitazione](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Sur ce poste: area di notifica e applicazioni senza avviso di digitazione](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Scheda Sicurezza
+## Scheda Sicurezza { #onglet-securite }
 
-### Cassaforte
+### Cassaforte { #coffre }
 
 | Impostazione | Scelte | Predefinito |
 | --- | --- | --- |
@@ -84,14 +84,14 @@ nell'elenco dell'applicazione.
     quello di svuotamento degli appunti: si applicherà il valore più restrittivo. Vedere
     [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
-### Password principale
+### Password principale { #mot-de-passe-maitre }
 
 Campi «Mot de passe actuel» (*Password attuale*), «Nouveau mot de passe» (*Nuova password*, almeno
 12 caratteri) e «Confirmation» (*Conferma*), pulsante **Changer le mot de passe** (*Cambia la
 password*). Il nucleo sigilla di nuovo la chiave della cassaforte; i segreti non vengono cifrati
 di nuovo, e la vecchia password non sblocca più la cassaforte.
 
-### Sblocco
+### Sblocco { #deverrouillage }
 
 | Elemento | Predefinito |
 | --- | --- |
@@ -102,7 +102,7 @@ di nuovo, e la vecchia password non sblocca più la cassaforte.
 
 Vedere [Bloccare e sbloccare](deverrouillage.md).
 
-### Kit di recupero
+### Kit di recupero { #kit-de-recouvrement }
 
 | Impostazione | Limiti | Predefinito |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ Vedere [Bloccare e sbloccare](deverrouillage.md).
 kit…** (*Sostituisci il kit…*) quando esiste un kit. **Retirer le kit** (*Rimuovi il kit*) lo
 elimina. Vedere [Kit di recupero e password principale](recouvrement.md).
 
-### Protezione dei processi
+### Protezione dei processi { #protection-des-processus }
 
 Una tabella, in sola lettura, indica per il **Noyau** (*Nucleo*) e l'**Application**
 (*Applicazione*) lo stato di tre misure del sistema:
@@ -130,7 +130,7 @@ tentata, motore web*). Il blocco della memoria è possibile solo su Linux, e sol
 consente (`LimitMEMLOCK=infinity` per il servizio, per esempio): vedere
 [Modello di minaccia e limiti](../securite/modele-de-menace.md).
 
-## Scheda Dati
+## Scheda Dati { #onglet-donnees }
 
 | Scheda | Che cosa fa | Pagina |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ consente (`LimitMEMLOCK=infinity` per il servizio, per esempio): vedere
 | Export chiffré d'un casier (*Esportazione cifrata di uno scomparto*) | «Casier» (*Scomparto*), poi «Phrase de passe tirée par Hirzla (huit mots, recommandé)» (*Passphrase estratta da Hirzla, otto parole, consigliato*; predefinito) o «Mot de passe choisi» (*Password scelta*, almeno 16 caratteri), e **Exporter…** (*Esporta…*) | [Esportare uno scomparto](exporter-un-casier.md) |
 | Supprimer ce coffre (*Elimina questa cassaforte*) | **Supprimer ce coffre…** (*Elimina questa cassaforte…*) cancella da questa postazione la cassaforte visualizzata, dopo due conferme | [Eliminare una cassaforte](supprimer-un-coffre.md) |
 
-## Vista Server
+## Vista Server { #vue-serveur }
 
 In modalità Server, le impostazioni della connessione si trovano in **Serveur**, non in
 **Réglages**:
@@ -153,7 +153,7 @@ solo verso il server collegato. Il pulsante **Synchroniser** (*Sincronizza*), in
 finestra, avvia una sincronizzazione in qualsiasi momento. Vedere
 [Unirsi a un server](../equipe/index.md).
 
-## Impostazioni dell'estensione
+## Impostazioni dell'estensione { #reglages-de-lextension }
 
 La finestra dell'estensione ha impostazioni proprie: **Clés d'accès** (*Passkey*, disattivate per
 impostazione predefinita) e il generatore (lunghezza 20, simboli spuntati). Vedere

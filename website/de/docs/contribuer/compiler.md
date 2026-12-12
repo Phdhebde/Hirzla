@@ -9,9 +9,9 @@ Diese Seite nennt die Voraussetzungen und Befehle, um Hirzla aus dem Repository 
 und zu testen: Kern, Befehlszeile, Server `hirzlad`, Arbeitsplatzanwendung, Erweiterung und
 nativer Host. Sie beschreibt den Stand des Zweigs `dev` (Workspace in Version 2.2.0).
 
-## Voraussetzungen
+## Voraussetzungen { #prerequis }
 
-### Für alle Systeme
+### Für alle Systeme { #communs-a-tous-les-systemes }
 
 | Komponente | Version | Warum |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ stabile Toolchain mit ihren Komponenten.
     Kompilierungen zu unterschiedlichen Zeitpunkten können zwei verschiedene Compiler verwenden,
     was für den [reproduzierbaren Build](#compilation-reproductible) von Bedeutung ist.
 
-### Je System
+### Je System { #par-systeme }
 
 === "Linux (Debian, Ubuntu)"
 
@@ -59,7 +59,7 @@ stabile Toolchain mit ihren Komponenten.
 
     Die Kreuztests von Argon2 gegen seine C-Referenz laufen nicht unter Windows.
 
-## Pakete des Workspace
+## Pakete des Workspace { #paquets-de-lespace-de-travail }
 
 | Paket (`-p`) | Produkt |
 | --- | --- |
@@ -86,7 +86,7 @@ Nützliche Cargo-Features:
 Ein Build ohne `livraison` ist eine Entwicklungsversion: Der Kern verlangt kein signiertes
 Client-Manifest. Setzen Sie ihn nicht als veröffentlichte Version ein.
 
-## Die vier Prüfungen
+## Die vier Prüfungen { #les-quatre-verifications }
 
 Ein Beitrag wird nur angenommen, wenn diese vier Befehle erfolgreich durchlaufen:
 
@@ -105,7 +105,7 @@ cargo deny check
   Sicherheitshinweise, zurückgezogene Versionen und die Quellen der Abhängigkeiten
   (`deny.toml`).
 
-## Kern, Befehlszeile, Server
+## Kern, Befehlszeile, Server { #noyau-ligne-de-commande-serveur }
 
 ```sh
 cargo build -p hirzla-core -p hirzla-cli -p hirzla-server -p hirzla-native-host
@@ -116,7 +116,7 @@ Die ausführbaren Dateien liegen in `target/debug/` oder `target/release/`. CLI,
 nativer Host suchen den Kern **neben ihrer eigenen ausführbaren Datei**: Behalten Sie sie im
 selben Ordner.
 
-## Arbeitsplatzanwendung (Tauri 2)
+## Arbeitsplatzanwendung (Tauri 2) { #application-de-poste-tauri-2 }
 
 Die Oberfläche ist in HTML, CSS und JavaScript geschrieben, ohne Framework und ohne Build-Schritt:
 Sie wird unverändert eingebettet.
@@ -142,7 +142,7 @@ Die Installationsprogramme (MSI, `.pkg`, deb, rpm) werden mit der festgelegten T
 (auf Französisch) gebaut. Das erledigt der GitHub-Workflow „Livraison“; zum Beitragen brauchen
 Sie das nicht.
 
-## Erweiterung und nativer Host
+## Erweiterung und nativer Host { #extension-et-hote-natif }
 
 Die Erweiterung hat keinen Build-Schritt: `apps/extension/src` wird unverändert in den Browser
 geladen.
@@ -158,7 +158,7 @@ abgedeckt. Um die Erweiterung von Hand auszuprobieren, laden Sie `apps/extension
 entpackte Erweiterung und legen Sie das Manifest des nativen Hosts ab, wie unter
 [Die Erweiterung installieren](../installer/extension.md) beschrieben.
 
-## Go-SDK
+## Go-SDK { #sdk-go }
 
 ```sh
 cd sdk/go && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
@@ -166,7 +166,7 @@ cd sdk/go && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
 
 Go 1.24, ohne jede Abhängigkeit.
 
-## Hardware- und Langzeittests
+## Hardware- und Langzeittests { #tests-materiels-et-longs }
 
 Manche Tests sind mit `#[ignore]` markiert: Sie benötigen echte Hardware oder eine ruhige
 Maschine. Starten Sie sie gezielt:
@@ -184,7 +184,7 @@ Die manuellen Verfahren stehen in
 [`docs/keystore-prototypes.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/keystore-prototypes.md)
 (auf Französisch).
 
-## Fuzzing
+## Fuzzing { #fuzzing }
 
 Siebzehn `cargo-fuzz`-Ziele decken die Decoder ab, die externen Daten ausgesetzt sind
 (Tresorformat, KeePass-Datenbank, CSV, Nachrichten des Protokolls, der lokalen API und des
@@ -200,7 +200,7 @@ cd fuzz && cargo +nightly fuzz run decode_secret_body -- -max_total_time=60
 Ziel bei jedem Push auf `main` und wöchentlich 60 Sekunden lang aus. Er dient nur zur
 Information: Er blockiert nie eine Zusammenführung.
 
-## Reproduzierbarer Build
+## Reproduzierbarer Build { #compilation-reproductible }
 
 Für die Linux-Binärdateien `hirzla-core`, `hirzla` und `hirzlad` müssen zwei Kompilierungen
 desselben Commits in zwei verschiedenen Verzeichnissen dieselben Bytes ergeben
@@ -226,7 +226,7 @@ und zeigt ihre SHA-256 an.
 Die mit jeder Version veröffentlichten CycloneDX-Stücklisten werden mit
 `.github/scripts/sbom.py` neu erzeugt (ADR 0056 und 0061).
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Beitragen](index.md)
 - [Architektur des Codes](architecture.md)

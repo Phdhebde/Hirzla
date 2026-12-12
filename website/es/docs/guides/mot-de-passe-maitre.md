@@ -10,7 +10,7 @@ contraseña de al menos seis palabras elegidas al azar** por un generador, apren
 no utilizada en ningún otro sitio y respaldada por un **kit de recuperación** por si la olvida.
 Esta página explica por qué y cómo hacerlo con Hirzla.
 
-## Por qué es tan importante
+## Por qué es tan importante { #pourquoi-il-compte-autant }
 
 Su bóveda es un archivo cifrado en su equipo. Quien obtenga una copia (robo del ordenador, copia
 de seguridad mal guardada, software malicioso) puede probar contraseñas sobre esa copia tantas
@@ -32,7 +32,7 @@ Hirzla ralentiza cada intento, pero no puede compensar una contraseña fácil de
     vinculada al equipo, que combina la contraseña con el chip del ordenador, hoy solo existe en
     macOS y en línea de comandos (`hirzla methods bind`).
 
-## Las buenas costumbres
+## Las buenas costumbres { #les-bons-reflexes }
 
 1. **Elíjala al azar.** Una contraseña que usted inventa sigue hábitos (nombre, fecha, cita,
    sustitución de letras por cifras) que las herramientas de ataque conocen. El azar de un
@@ -48,14 +48,14 @@ Hirzla ralentiza cada intento, pero no puede compensar una contraseña fácil de
 6. **Prevea el olvido** con un kit de recuperación (consulte más abajo), en lugar de con un papel
    pegado debajo del teclado.
 
-## Generar una frase de contraseña con Hirzla
+## Generar una frase de contraseña con Hirzla { #generer-une-phrase-de-passe-avec-hirzla }
 
 El generador de Hirzla tiene un modo **Phrase de passe** (*Frase de contraseña*) que elige
 palabras de una lista francesa de 2048 palabras incluida en el software. Cada palabra elegida de
 forma uniforme entre 2048 aporta 11 bits de entropía; el indicador del generador muestra el
 total, frente a una búsqueda clásica y frente a una búsqueda cuántica.
 
-### Antes de crear la bóveda: la línea de comandos
+### Antes de crear la bóveda: la línea de comandos { #avant-de-creer-le-coffre-la-ligne-de-commande }
 
 El generador funciona sin bóveda. En un terminal:
 
@@ -71,7 +71,7 @@ hirzla gen --mode phrase 7 --stdout
 La entropía se escribe en la salida de error. Sin `--stdout`, la frase va al portapapeles, que se
 borra tras el plazo configurado.
 
-### Para cambiar de contraseña maestra: la aplicación
+### Para cambiar de contraseña maestra: la aplicación { #pour-changer-de-mot-de-passe-maitre-lapplication }
 
 1. Desbloquee su bóveda y abra **Générateur** (*Generador*) en la barra de la izquierda
    (++ctrl+g++).
@@ -92,7 +92,7 @@ borra tras el plazo configurado.
 Cambiar la contraseña maestra no vuelve a cifrar sus secretos: el núcleo vuelve a sellar la clave
 de la bóveda con la nueva contraseña, y la anterior ya no desbloquea la bóveda.
 
-## Recordarla
+## Recordarla { #le-retenir }
 
 - Escríbala varias veces al día durante la primera semana: bloquee la bóveda (++ctrl+l++) y
   vuelva a desbloquearla.
@@ -100,7 +100,7 @@ de la bóveda con la nueva contraseña, y la anterior ya no desbloquea la bóved
 - Guarde una copia provisional en papel en un lugar seguro y destrúyala cuando ya la sepa, una
   vez creado el kit de recuperación.
 
-## Prever el olvido: el kit de recuperación
+## Prever el olvido: el kit de recuperación { #prevoir-loubli-le-kit-de-recouvrement }
 
 Nadie puede restablecer su contraseña maestra: no se almacena en ninguna parte, y el modo Self no
 tiene servidor. El **kit de recuperación** es el único recurso.
@@ -114,14 +114,14 @@ Entregue cada parte a una persona o un lugar distinto (memoria USB, caja fuerte 
 después borre los archivos de la carpeta donde Hirzla los escribió. Detalles:
 [Kit de recuperación y contraseña maestra](../utiliser/recouvrement.md).
 
-## ¿Y Windows Hello, Touch ID o una llave FIDO2?
+## ¿Y Windows Hello, Touch ID o una llave FIDO2? { #et-windows-hello-touch-id-une-cle-fido2 }
 
 Estos métodos desbloquean la bóveda más rápido en el día a día, pero **no sustituyen** a la
 contraseña maestra: esta sigue siendo siempre válida, y es la protección de una copia del
 archivo. Windows Hello y Touch ID se basan en algoritmos clásicos y están desactivados por
 defecto. Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
-## Consulte también
+## Consulte también { #voir-aussi }
 
 - [Criptografía poscuántica](../securite/cryptographie.md), para el detalle de Argon2id
 - [Modelo de amenazas y límites](../securite/modele-de-menace.md)

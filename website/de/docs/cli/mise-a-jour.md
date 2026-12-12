@@ -17,7 +17,7 @@ einem isolierten Netzwerk (Air-Gap).
     [Aktualisieren](../installer/mise-a-jour.md). Die folgenden Befehle dienen für Pakete, die
     der Herausgeber gesondert bereitstellen würde.
 
-## Was geprüft wird
+## Was geprüft wird { #ce-qui-est-verifie }
 
 Vor jeder Installation kontrolliert die CLI:
 
@@ -34,7 +34,7 @@ Vor jeder Installation kontrolliert die CLI:
    (`linux-x86_64`, `windows-x86_64`, `macos-aarch64`).
 5. **Die Version**: Sie muss echt höher sein als die installierte Version.
 
-### Kein Downgrade
+### Kein Downgrade { #pas-de-retour-en-arriere }
 
 `appliquer` lehnt eine Version ab, die gleich der installierten oder älter ist („retour en
 arrière refusé“, *Downgrade verweigert*), ohne Option zum Erzwingen. Die installierte Version ist
@@ -45,7 +45,7 @@ die eine inzwischen behobene Sicherheitslücke enthielt.
 Die Dateien werden neben ihr Ziel geschrieben, geprüft und dann gemeinsam durch Umbenennen an
 ihren Platz gebracht. Ein Fehler vor diesem Schritt verändert nichts.
 
-## `mise-a-jour verifier`
+## `mise-a-jour verifier` { #mise-a-jour-verifier }
 
 Prüft ein Paket und zeigt seinen Inhalt an, ohne etwas zu installieren.
 
@@ -66,7 +66,7 @@ auf diesem Arbeitsplatz anwendbar ist.
 hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-## `mise-a-jour appliquer`
+## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
 
 Prüft das Paket und installiert es dann.
 

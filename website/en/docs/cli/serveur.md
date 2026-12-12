@@ -14,7 +14,7 @@ sees no secret. For the concepts, see [Join a server](../equipe/index.md) and
 These commands are addressed to the chosen vault (`--coffre`, see
 [Getting started](index.md)), which must be unlocked.
 
-## Notation
+## Notation { #notations }
 
 | Notation | Meaning |
 | --- | --- |
@@ -26,9 +26,9 @@ These commands are addressed to the chosen vault (`--coffre`, see
 | `OP` | Beginning of the identifier of an operation in quarantine (at least 8 hexadecimal digits). |
 | `APPAREIL` | Identifier of a device (32 hexadecimal digits), displayed by `appareil liste`. |
 
-## Attaching the vault to a server
+## Attaching the vault to a server { #rattacher-le-coffre-a-un-serveur }
 
-### `serveur identite`
+### `serveur identite` { #serveur-identite }
 
 Displays your member identifier, your display name, the fingerprint of your member key (groups
 of 5 characters), the workstation and its check code.
@@ -48,7 +48,7 @@ hirzla serveur identite --sortie ma-cle.pub
 Also pass the displayed fingerprint to the administrator through another channel (in person,
 for example): they compare it before creating your account.
 
-### `serveur rejoindre`
+### `serveur rejoindre` { #serveur-rejoindre }
 
 Attaches the vault to the server. Usual form, with the invitation link supplied by the
 administrator (address, site authority and server fingerprint in a single text):
@@ -72,7 +72,7 @@ hirzla serveur rejoindre @invitation.txt
 To create a new attached vault directly, or to add this device to your account, see
 [`coffres rejoindre` and `coffres enroler`](coffre.md#coffres-rejoindre).
 
-### `serveur confirmer`
+### `serveur confirmer` { #serveur-confirmer }
 
 Confirms the server fingerprint, verified out of band with the administrator. Only needed after
 `serveur rejoindre ADRESSE` without `--empreinte`.
@@ -90,7 +90,7 @@ hirzla serveur confirmer ABCDEFGHIJKLMNOPQRST
 If the fingerprint displayed differs from the one the administrator gave you, do not confirm
 and let them know.
 
-### `serveur invitation`
+### `serveur invitation` { #serveur-invitation }
 
 Since 2.1.0. Displays the invitation link of the attached server. In a terminal, also displays
 its QR code, to be scanned with the device to add.
@@ -103,9 +103,9 @@ hirzla serveur invitation
 hirzla serveur invitation
 ```
 
-## Synchronising
+## Synchronising { #synchroniser }
 
-### `serveur etat` and `serveur sync`
+### `serveur etat` and `serveur sync` { #serveur-etat-et-serveur-sync }
 
 ```text
 hirzla serveur etat
@@ -124,9 +124,9 @@ hirzla serveur sync
 Only shared lockers go to the server; the personal locker is never synchronised. See
 [Quarantine, freeze, suspicious log](../equipe/alertes.md) for the states reported.
 
-## Identifying other members
+## Identifying other members { #identifier-les-autres-membres }
 
-### `serveur nom`
+### `serveur nom` { #serveur-nom }
 
 Gives your member key the name displayed to other members (64 bytes at most), signed by your
 key and recorded in the log. A member only appears in searches once they have recorded their
@@ -142,7 +142,7 @@ hirzla serveur nom NOM
 hirzla serveur nom "Camille Martin"
 ```
 
-### `serveur chercher`
+### `serveur chercher` { #serveur-chercher }
 
 Searches for members by their display name. Each line gives the member's identifier, their
 fingerprint, whether it has been compared, and their name.
@@ -157,7 +157,7 @@ hirzla serveur chercher camille
 
 A name proves nothing: compare the fingerprint with the person before sharing.
 
-### `serveur verifier`
+### `serveur verifier` { #serveur-verifier }
 
 Records that you have compared a member's fingerprint out of band.
 
@@ -169,9 +169,9 @@ hirzla serveur verifier MEMBRE EMPREINTE
 hirzla serveur verifier 0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e ABCDE-FGHIJ-KLMNO-PQRST
 ```
 
-## Shared lockers
+## Shared lockers { #casiers-partages }
 
-### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer`
+### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer` { #casier-creer-casier-membres-casier-ajouter-casier-retirer }
 
 ```text
 hirzla casier creer NOM
@@ -200,7 +200,7 @@ Roles and permissions: [Shared lockers and roles](../equipe/casiers-partages.md)
 locker cannot be exported: only the personal locker and local (imported) lockers can be
 exported ([`casier exporter`](secrets.md#casier-exporter)).
 
-### `quarantaine`
+### `quarantaine` { #quarantaine }
 
 Lists the operations in quarantine for a locker (written while their author was being removed,
 or on a divergent branch), or accepts or rejects them. Reserved for owners.
@@ -215,13 +215,13 @@ hirzla quarantaine CASIER rejeter OP…
 hirzla quarantaine Exploitation rejeter 9a1b2c3d
 ```
 
-## Approvals between owners
+## Approvals between owners { #accords-entre-proprietaires }
 
 Some actions on a shared locker require the approval of other owners (quorum): removing a more
 senior owner, changing their role, changing the quorum. See
 [Approvals and quorum](../equipe/accords.md).
 
-### `accord preparer`
+### `accord preparer` { #accord-preparer }
 
 Prepares the request and writes it to standard output (`hirzla-demande:…`).
 
@@ -235,7 +235,7 @@ hirzla accord preparer CASIER quorum N
 hirzla accord preparer Exploitation quorum 3 > demande.txt
 ```
 
-### `accord envoyer`, `accord recues`, `accord repondre`
+### `accord envoyer`, `accord recues`, `accord repondre` { #accord-envoyer-accord-recues-accord-repondre }
 
 Exchanges requests through the server, which carries them sealed and can neither read nor sign
 them.
@@ -263,7 +263,7 @@ Before accepting, check in person that the request really comes from its author.
 `accord envoyer`, CLI 2.2.0 suggests “hirzla sync”: the exact command is `hirzla serveur sync`
 (fixed in the next version).
 
-### `accord voir`, `accord signer`, `accord ajouter`
+### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
 Exchange by copying, without going through the server.
 
@@ -284,7 +284,7 @@ hirzla accord voir @demande.txt
 hirzla accord signer @demande.txt > accord.txt
 ```
 
-### `accord liste`, `accord appliquer`, `accord annuler`
+### `accord liste`, `accord appliquer`, `accord annuler` { #accord-liste-accord-appliquer-accord-annuler }
 
 ```text
 hirzla accord liste [CASIER]
@@ -302,11 +302,11 @@ hirzla accord annuler ID
 hirzla accord appliquer 7c41
 ```
 
-## Your devices
+## Your devices { #vos-appareils }
 
 See [Your devices](../equipe/appareils.md).
 
-### `appareil liste`
+### `appareil liste` { #appareil-liste }
 
 Since 2.1.0. Lists your devices: identifier, state (revoked or not), code displayed when joining
 the account, enrolment date and number of lockers. Useful for finding a lost or stolen phone.
@@ -319,7 +319,7 @@ hirzla appareil liste
 hirzla appareil liste
 ```
 
-### `appareil ajouter`
+### `appareil ajouter` { #appareil-ajouter }
 
 Since 2.1.0. Certifies a new device in your account, from a certifying device attached to the
 server. Requires a terminal.
@@ -337,7 +337,7 @@ the new device receives the shared lockers, not your personal locker.
 hirzla appareil ajouter ABCD2EFGH3IJKL4MNOP5
 ```
 
-### `appareil revoquer`
+### `appareil revoquer` { #appareil-revoquer }
 
 Revokes another device enrolled in your name (lost, stolen or unknown), from a certifying
 device. The keys of the lockers concerned are renewed. Revocation is permanent.
@@ -354,7 +354,7 @@ hirzla appareil revoquer APPAREIL [--oui]
 hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ```
 
-## Organisation
+## Organisation { #organisation }
 
 !!! info "Next version"
     Available on the development branch, not yet in a released version (2.2.0).

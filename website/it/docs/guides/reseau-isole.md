@@ -12,7 +12,7 @@ stesso non apre alcuna connessione in uscita. Questa guida descrive un'installaz
 su una rete isolata: preparazione dei file, installazione delle postazioni, server interno,
 aggiornamenti e limiti attuali.
 
-## Che cosa si connette, e a che cosa
+## Che cosa si connette, e a che cosa { #ce-qui-se-connecte-et-a-quoi }
 
 | Componente | Connessioni di rete |
 | --- | --- |
@@ -24,7 +24,7 @@ aggiornamenti e limiti attuali.
 
 Non esiste alcuna verifica online di licenza, di revoca di certificati o di versione.
 
-## 1. Preparare i file su una postazione connessa
+## 1. Preparare i file su una postazione connessa { #1-preparer-les-fichiers-sur-un-poste-connecte }
 
 1. Su una postazione con accesso a Internet, scarichi dalla
    [pagina dell'ultima versione](https://github.com/Phdhebde/Hirzla/releases/latest) i file
@@ -65,7 +65,7 @@ Non esiste alcuna verifica online di licenza, di revoca di certificati o di vers
     client con la chiave dell'editore usando `hirzla-signer`, da compilare personalmente a
     partire dal tag della versione: vedere [Verificare un download](../securite/verifier.md).
 
-## 2. Installare le postazioni
+## 2. Installare le postazioni { #2-installer-les-postes }
 
 === "Windows"
 
@@ -100,7 +100,7 @@ mano il manifesto dell'host nativo: nessun programma di installazione lo fa. Ved
     Mozilla. In Firefox si carica come componente aggiuntivo temporaneo e scompare al riavvio
     del browser; in Chromium richiede la modalità sviluppatore.
 
-## 3. Verificare che nessuna chiamata esca
+## 3. Verificare che nessuna chiamata esca { #3-verifier-quaucun-appel-ne-sort }
 
 - Blocchi tutto il traffico in uscita dalle postazioni, tranne quello verso il server
   `hirzlad` se lo usa, e verifichi che Hirzla funzioni: creazione della cassaforte, sblocco,
@@ -112,7 +112,7 @@ mano il manifesto dell'host nativo: nessun programma di installazione lo fa. Ved
   delle regole non negoziabili del progetto
   ([Contribuire](../contribuer/index.md#regles-non-negociables)).
 
-## 4. Installare un server `hirzlad` interno
+## 4. Installare un server `hirzlad` interno { #4-installer-un-serveur-hirzlad-interne }
 
 Il server è un archivio Linux x86-64 senza dipendenze di rete. È adatto così com'è a una rete
 isolata:
@@ -134,7 +134,7 @@ La procedura completa si trova in [Installare e inizializzare hirzlad](../admini
     output, da instradare con i Suoi strumenti. Non c'è né replica su più nodi, né sigillo
     tramite HSM: un solo nodo, sigillato da un quorum di depositari.
 
-## 5. Aggiornare offline
+## 5. Aggiornare offline { #5-mettre-a-jour-hors-ligne }
 
 Nessun aggiornamento viene cercato online. La procedura effettiva oggi:
 
@@ -161,7 +161,7 @@ Nessun aggiornamento viene cercato online. La procedura effettiva oggi:
     Un aggiornamento da una fonte interna configurata (ADR 0094) è in fase di revisione e non è
     né in una versione pubblicata né sul ramo di sviluppo.
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [Sistemi supportati](../decouvrir/plateformes.md)
 - [Aggiornare](../installer/mise-a-jour.md)

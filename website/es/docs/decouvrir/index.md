@@ -17,7 +17,7 @@ Versión actual: **2.2.0** (3 de diciembre de 2026). Presentación comercial y c
 ![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Bien démarrer» y navegación por casilleros y carpetas](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Bien démarrer» y navegación por casilleros y carpetas](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Lo que guarda Hirzla
+## Lo que guarda Hirzla { #ce-que-hirzla-range }
 
 | Tipo de secreto | Ejemplos |
 | --- | --- |
@@ -32,7 +32,7 @@ Los secretos se guardan en **casilleros** (unidad de cifrado y de uso compartido
 ellos, en **carpetas**. Favoritos, búsqueda, historial de versiones y papelera están disponibles
 desde la 1.0.
 
-## Lo que Hirzla hace por usted
+## Lo que Hirzla hace por usted { #ce-que-hirzla-fait-pour-vous }
 
 - **Genera** contraseñas, frases de contraseña, códigos PIN y valores según una plantilla, con
   la entropía de cada valor.
@@ -48,7 +48,7 @@ desde la 1.0.
 
 El detalle, versión por versión, está en [Estado de las funciones](fonctions.md).
 
-## Lo que lo distingue
+## Lo que lo distingue { #ce-qui-le-distingue }
 
 | Elección | Lo que cambia para usted |
 | --- | --- |
@@ -63,7 +63,7 @@ El detalle, versión por versión, está en [Estado de las funciones](fonctions.
 Para más detalle: [Cómo protege Hirzla sus secretos](../securite/index.md) y
 [Criptografía poscuántica](../securite/cryptographie.md).
 
-## Lo que Hirzla no es
+## Lo que Hirzla no es { #ce-que-hirzla-nest-pas }
 
 - **No es un servicio en línea.** No existe ninguna cuenta Hirzla ni ninguna nube Hirzla. En
   modo Servidor, el servidor es el suyo.
@@ -77,7 +77,7 @@ Para más detalle: [Cómo protege Hirzla sus secretos](../securite/index.md) y
   su sesión mientras la bóveda está desbloqueada puede leer lo que usted lee. Consulte
   [Modelo de amenazas y límites](../securite/modele-de-menace.md).
 
-## Más información
+## Más información { #aller-plus-loin }
 
 - [Modo Self y modo Servidor](modes.md)
 - [Sistemas compatibles](plateformes.md)

@@ -12,7 +12,7 @@ realmente de la cadena de entrega del editor. Hoy son posibles tres verificacion
 clave híbrida del editor. A día de hoy no hay ninguna firma GPG utilizable, ni firma Authenticode
 (Windows) o de Apple (macOS).
 
-## Lo que demuestra cada verificación
+## Lo que demuestra cada verificación { #ce-que-chaque-verification-prouve }
 
 | Verificación | Demuestra | No demuestra | Red |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ clave híbrida del editor. A día de hoy no hay ninguna firma GPG utilizable, ni
 El núcleo de Hirzla realiza por sí mismo la tercera verificación en cada arranque: se niega a
 arrancar sin un manifiesto válido para su versión y rechaza cualquier cliente que no figure en él.
 
-## 1. Verificar las sumas
+## 1. Verificar las sumas { #1-verifier-les-empreintes }
 
 1. Descargue, de la misma versión, el archivo deseado y `SHA256SUMS`.
 2. Calcule la suma y compárela con la línea del archivo en `SHA256SUMS`:
@@ -56,7 +56,7 @@ arrancar sin un manifiesto válido para su versión y rechaza cualquier cliente 
 
 `SHA256SUMS` cubre todos los demás archivos de la versión.
 
-## 2. Verificar la atestación de procedencia (Sigstore)
+## 2. Verificar la atestación de procedencia (Sigstore) { #2-verifier-lattestation-de-provenance-sigstore }
 
 Cada versión lleva una atestación de procedencia de compilación, registrada por GitHub en
 Sigstore. Con la herramienta [GitHub CLI](https://cli.github.com/):
@@ -68,14 +68,14 @@ gh attestation verify FICHIER --repo Phdhebde/Hirzla
 Sustituya `FICHIER` por la ruta del archivo descargado. El comando consulta GitHub: no funciona en
 red aislada. Ejecútelo en un equipo conectado antes de transferir el archivo.
 
-## 3. Verificar el manifiesto de clientes
+## 3. Verificar el manifiesto de clientes { #3-verifier-le-manifeste-des-clients }
 
 Cada versión publica un manifiesto por plataforma:
 `hirzla-clients-linux-x86_64.manifest`, `hirzla-clients-macos-aarch64.manifest`,
 `hirzla-clients-windows-x86_64.manifest`. Enumera el nombre, el tamaño y la huella SHA-384 de cada
 ejecutable, y está firmado en híbrido con la clave del editor.
 
-### La clave del editor
+### La clave del editor { #la-cle-dediteur }
 
 | | |
 | --- | --- |
@@ -86,7 +86,7 @@ ejecutable, y está firmado en híbrido con la clave del editor.
 Verifique la suma del archivo antes de usarlo (`sha256sum docs/cles/hirzla-editeur.hex`). Es el
 mismo valor que el compilado en el núcleo y en los clientes.
 
-### El procedimiento
+### El procedimiento { #la-procedure }
 
 La herramienta de verificación, `hirzla-signer`, no se publica en los archivos de las versiones:
 hay que compilarla desde el código fuente, lo que requiere una cadena de herramientas de Rust
@@ -125,7 +125,7 @@ del manifiesto en consecuencia.
     Las notas de la versión mencionan `--publique editeur.pub`. No se publica ningún archivo
     `editeur.pub`: use `--cles-hex` como se indica arriba.
 
-## Firma GPG: hoy no utilizable
+## Firma GPG: hoy no utilizable { #signature-gpg-pas-exploitable-aujourdhui }
 
 !!! warning "Limitación"
     Solo la versión 1.0.0 va acompañada de un archivo `SHA256SUMS.asc` (firma GPG). Las versiones
@@ -135,7 +135,7 @@ del manifiesto en consecuencia.
     (`A18F 444F 0C4F 325A 1C90  ECDA 9A51 3A8E 74D4 EDB3`). Por tanto, una verificación GPG es
     imposible para un usuario. Use la atestación Sigstore y el manifiesto de clientes.
 
-## Compilación reproducible: alcance real
+## Compilación reproducible: alcance real { #compilation-reproductible-portee-reelle }
 
 Los ejecutables de Linux se compilan con ajustes orientados a la reproducibilidad (fecha fijada
 por `SOURCE_DATE_EPOCH`, rutas reasignadas). Lo que se verifica y lo que no:
@@ -154,7 +154,7 @@ Para intentar la reproducción, los parámetros están en
 [`docs/livraison.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/livraison.md) (en
 francés); compare el resultado con las huellas SHA-384 del manifiesto de clientes.
 
-## Lista de materiales de software (SBOM)
+## Lista de materiales de software (SBOM) { #nomenclature-logicielle-sbom }
 
 Cada versión publica 16 listas de materiales en formato **CycloneDX 1.5** (`*.cdx.json`): una por
 ejecutable y por plataforma (núcleo, CLI, host nativo, aplicación), una para el servidor y la
@@ -162,7 +162,7 @@ herramienta de auditoría en Linux, una para los paquetes npm de la aplicación 
 extensión. Enumeran todas las dependencias y sus versiones, y sirven para comprobar la exposición a
 un aviso de seguridad.
 
-## Sin firma Authenticode ni de Apple
+## Sin firma Authenticode ni de Apple { #pas-de-signature-authenticode-ni-apple }
 
 !!! warning "Limitación"
     A día de hoy, los instaladores no llevan firma Authenticode (Windows) ni firma y notarización

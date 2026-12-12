@@ -11,7 +11,7 @@ Geheimnis in Ihrem persönlichen Schließfach an, bildet Ihre Gruppen als Ordner
 die Anhänge. Sie müssen nicht den Umweg über einen unverschlüsselten CSV-Export gehen. Diese
 Seite erklärt, wie das geht und was übernommen wird.
 
-## Was Hirzla gegenüber KeePass bietet
+## Was Hirzla gegenüber KeePass bietet { #ce-que-hirzla-apporte-par-rapport-a-keepass }
 
 Beide bewahren Ihre Passwörter in einer lokalen verschlüsselten Datei auf, ohne Konto und ohne
 Cloud. Hirzla fügt hinzu:
@@ -24,7 +24,7 @@ Cloud. Hirzla fügt hinzu:
   ([Server-Modus](../decouvrir/modes.md));
 - eine Browsererweiterung, die nur auf dem exakten Ursprung und über https ausfüllt.
 
-## Akzeptierte Datenbanken
+## Akzeptierte Datenbanken { #bases-acceptees }
 
 Hirzla akzeptiert Datenbanken im Format KDBX 3.1 (und 3.0), 4.0 und 4.1, verschlüsselt mit
 AES-256 oder ChaCha20, geschützt durch ein Passwort, eine Schlüsseldatei oder beides, bis zu
@@ -33,7 +33,7 @@ Twofish-Verschlüsselung werden abgelehnt. Die Einzelheiten und die veraltete Fe
 bei einer abgelehnten Datenbank erscheint, stehen unter
 [Aus KeePass oder einer CSV-Datei importieren](../utiliser/importer.md#bases-acceptees).
 
-## Importieren
+## Importieren { #importer }
 
 1. Erstellen Sie in KeePass oder KeePassXC eine Sicherung Ihrer Datenbank und notieren Sie ihr
    Passwort und gegebenenfalls den Speicherort ihrer Schlüsseldatei.
@@ -60,7 +60,7 @@ Die Datenbankdatei wird nicht verändert und nirgendwohin gesendet. Hirzla behä
 davon: Sobald Sie den Import überprüft haben, behalten oder löschen Sie Ihre alte Datenbank nach
 Bedarf.
 
-## Was übernommen wird
+## Was übernommen wird { #ce-qui-est-repris }
 
 | In KeePass | In Hirzla |
 | --- | --- |
@@ -78,7 +78,7 @@ Bedarf.
 | Ablaufdatum | Benutzerdefiniertes Feld „Expiration“ (*Ablauf*) |
 | Nicht standardmäßige Einstellungen für Auto-Type | Benutzerdefiniertes Feld „Saisie automatique KeePass“ (*KeePass Auto-Type*) |
 
-## Was nicht übernommen wird
+## Was nicht übernommen wird { #ce-qui-nest-pas-repris }
 
 - **Der Verlauf der Einträge**: Nur die aktuelle Version wird importiert; der Bericht zählt die
   ausgelassenen Versionen.
@@ -99,7 +99,7 @@ selben Ordner, den Sie anschließend umbenennen oder verschieben können.
     werden übernommen, wenn Sie das Schließfach exportieren. Behalten Sie Ihre KeePass-Datenbank,
     solange Sie einen Anhang noch brauchen könnten.
 
-## Nach dem Import
+## Nach dem Import { #apres-limport }
 
 1. Sehen Sie sich einige Geheimnisse an und prüfen Sie Benutzernamen, Passwörter und Adressen.
 2. Installieren Sie die [Browsererweiterung](../installer/extension.md), um Ihre Zugangsdaten auf
@@ -114,7 +114,7 @@ selben Ordner, den Sie anschließend umbenennen oder verschieben können.
     SSD. Sie bleibt durch ihr KeePass-Passwort verschlüsselt: Falls dieses schwach war, ändern
     Sie auch die wichtigsten Passwörter.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Geheimnisse importieren](../utiliser/importer.md)
 - [Per CSV importieren](migrer-csv.md), wenn Sie von einem anderen Passwort-Manager kommen

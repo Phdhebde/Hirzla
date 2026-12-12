@@ -14,7 +14,7 @@ In einem Satz: Schlüssel und Geheimnisse im Klartext existieren nur in einem Pr
 `hirzla-core`, auf dem Arbeitsplatz; Oberfläche, Erweiterung und Befehlszeile kommunizieren mit
 ihm, ohne seine Schlüssel zu sehen, und der Server `hirzlad` erhält nur verschlüsselte Blöcke.
 
-## Bibliotheken (`crates/`)
+## Bibliotheken (`crates/`) { #bibliotheques-crates }
 
 | Crate | Aufgabe |
 | --- | --- |
@@ -26,7 +26,7 @@ ihm, ohne seine Schlüssel zu sehen, und der Server `hirzlad` erhält nur versch
 | `hirzla-audit` | Verkettetes und signiertes Audit-Protokoll, Kontrollpunkte, Export, Werkzeug `hirzla-audit-verify`. |
 | `hirzla-core` | Der Kern: setzt alles zusammen, läuft als isolierter Prozess, einziger Besitzer der Schlüssel, stellt die lokale API bereit. |
 
-## Anwendungen (`apps/`) und weitere Ordner
+## Anwendungen (`apps/`) und weitere Ordner { #applications-apps-et-autres-dossiers }
 
 | Ordner | Produkt | Aufgabe |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ ihm, ohne seine Schlüssel zu sehen, und der Server `hirzlad` erhält nur versch
     Nicht in den veröffentlichten Dateien: Die Android-App (`apps/mobile`) und die iOS-App
     (`apps/ios`) sind in keiner veröffentlichten Version enthalten.
 
-## Richtung der Abhängigkeiten
+## Richtung der Abhängigkeiten { #sens-des-dependances }
 
 Ein Pfeil `A ← B` bedeutet „B hängt von A ab“.
 
@@ -66,7 +66,7 @@ Regeln:
 - die Clients (`apps/cli`, `apps/desktop`, `apps/native-host`) gehen über `hirzla-core` und
   seine lokale API.
 
-## Prozesse eines Arbeitsplatzes
+## Prozesse eines Arbeitsplatzes { #processus-dun-poste }
 
 | Prozess | Sieht Klartext | Kommuniziert mit |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Zugriffssteuerungsliste für den Prozess. Einzelheiten und Grenzen finden Sie un
     Unter iOS läuft der Kern in einem Thread der Anwendung und nicht in einem separaten Prozess
     (ADR 0090). Unter Android läuft er in einem separaten Dienst `:core` (ADR 0080).
 
-## Vertrauensgrenzen
+## Vertrauensgrenzen { #frontieres-de-confiance }
 
 | Grenze | Schutz |
 | --- | --- |
@@ -98,7 +98,7 @@ Zugriffssteuerungsliste für den Prozess. Einzelheiten und Grenzen finden Sie un
 | Server ↔ Siegel | Der Wurzelschlüssel des Servers wird mit Shamir auf Treuhänder aufgeteilt; der Server startet versiegelt und wartet auf ein Quorum von Anteilen. |
 | Herausgeber ↔ Arbeitsplatz | Client-Manifest und Update-Pakete, signiert mit dem hybriden Herausgeberschlüssel; keine Online-Prüfung (ADR 0042, 0043, 0063). |
 
-## Weiterführend
+## Weiterführend { #pour-aller-plus-loin }
 
 - [`docs/architecture.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md)
   (auf Französisch), das maßgebliche Architekturdokument;

@@ -11,7 +11,7 @@ den Arbeitsplätzen verschlüsselt und signiert wurden; er besitzt keinen Schlie
 weder ein Geheimnis lesen noch sich ein Recht zuweisen, und ein Transparenzprotokoll erlaubt den
 Arbeitsplätzen, einen untergeschobenen Schlüssel zu entdecken.
 
-## Was `hirzlad` sieht und was nicht
+## Was `hirzlad` sieht und was nicht { #ce-que-voit-hirzlad-et-ce-quil-ne-voit-pas }
 
 | Der Server sieht | Der Server sieht nicht |
 | --- | --- |
@@ -35,7 +35,7 @@ alles, was er speichert, und auf seine Schlüssel) und prüft, dass er kein Gehe
 keine Zuweisung fälscht. Ein weiterer Test prüft unter `strace`, dass `hirzlad` keine ausgehende
 Verbindung öffnet.
 
-## Durch Schlüssel getragene Rollen
+## Durch Schlüssel getragene Rollen { #des-roles-portes-par-des-cles }
 
 Ein Recht ist keine Zeile in einer Datenbank des Servers: Es ist ein Schlüssel oder eine Signatur.
 
@@ -59,13 +59,13 @@ seine Entscheidung ist nicht die, die schützt. Siehe
     Die Organisationsrichtlinie (Kontotypen, Regeln) ist signiert, wird aber vom Kern des
     Arbeitsplatzes angewendet: Ein veränderter Client kann sie ignorieren.
 
-## Das Transparenzprotokoll der Schlüssel
+## Das Transparenzprotokoll der Schlüssel { #le-registre-de-transparence-des-cles }
 
 In einem Ende-zu-Ende-verschlüsselten System verteilt der Server die öffentlichen Schlüssel. Würde
 er einen unterschieben, erhielte er das nächste Teilen. Das Protokoll macht ein solches
 Unterschieben erkennbar.
 
-### Wie es funktioniert
+### Wie es funktioniert { #comment-il-fonctionne }
 
 - `hirzlad` führt ein Protokoll, an das **nur angefügt** wird: Schlüssel jedes Mitglieds,
   Zertifikat jedes Geräts, jeder Gerätewiderruf, jedes Entfernen eines Mitglieds aus einem
@@ -77,7 +77,7 @@ Unterschieben erkennbar.
   und bewahrt den letzten Kopf auf. Er prüft, dass ein Empfänger mit dem richtigen Schlüssel
   eingetragen ist, bevor er ihm einen Schließfachschlüssel umhüllt.
 
-### Was es erkennt
+### Was es erkennt { #ce-quil-detecte }
 
 | Situation | Was der Arbeitsplatz tut |
 | --- | --- |
@@ -91,7 +91,7 @@ Unterschieben erkennbar.
 Ein verdächtiges Protokoll wird nie von selbst wieder gesund. Siehe
 [Quarantäne, Einfrieren, verdächtiges Protokoll](../equipe/alertes.md).
 
-### Was es nicht erkennt
+### Was es nicht erkennt { #ce-quil-ne-detecte-pas }
 
 - **Vor dem ersten empfangenen Kopf** beruht die Prüfung auf dem Vertrauen beim ersten Kontakt:
   Vergleichen Sie über einen separaten Kanal den Fingerabdruck des Servers beim Verbinden und den
@@ -114,7 +114,7 @@ Ein verdächtiges Protokoll wird nie von selbst wieder gesund. Siehe
 Vollständige Spezifikation:
 [`docs/transparence.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/transparence.md) (auf Französisch).
 
-## Quorum, Quarantäne und Einfrieren
+## Quorum, Quarantäne und Einfrieren { #quorum-quarantaine-et-gel }
 
 | Mechanismus | Zusammengefasst |
 | --- | --- |
@@ -125,7 +125,7 @@ Vollständige Spezifikation:
 Einzelheiten: [Zustimmungen und Quorum](../equipe/accords.md) und
 [Quarantäne, Einfrieren, verdächtiges Protokoll](../equipe/alertes.md).
 
-## Widerruf
+## Widerruf { #revocation }
 
 - **Ein Gerät widerrufen**: Der Mitgliedsschlüssel signiert den Widerruf, der Schlüssel jedes
   betroffenen Schließfachs wird gewechselt, und die Liste **Vos appareils** (*Ihre Geräte*) zeigt

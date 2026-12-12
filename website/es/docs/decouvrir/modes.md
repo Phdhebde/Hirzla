@@ -22,7 +22,7 @@ La aplicación, el formato de la bóveda y el cifrado son los mismos en ambos mo
 | Uso compartido | No | Casilleros compartidos, seis roles, aprobaciones de varias personas |
 | Administración | Ninguna | Cuentas, invitaciones, sello del servidor, registro de auditoría |
 
-## Modo Self: una bóveda para usted
+## Modo Self: una bóveda para usted { #mode-self-un-coffre-pour-vous }
 
 Usted instala la aplicación, elige una contraseña maestra y su bóveda se convierte en un archivo
 cifrado en su equipo. No hay cuenta ni servidor. La copia de seguridad se hace como con
@@ -34,7 +34,7 @@ exterior.
 
 [Primeros pasos](../utiliser/index.md){ .md-button }
 
-## Modo Servidor: compartir sin confiar sus secretos
+## Modo Servidor: compartir sin confiar sus secretos { #mode-serveur-partager-sans-confier-ses-secrets }
 
 Su organización aloja un servidor `hirzlad`. Cada dispositivo conserva su bóveda completa y
 sincroniza **casilleros compartidos** a través de ese servidor.
@@ -56,7 +56,7 @@ sincroniza **casilleros compartidos** a través de ese servidor.
   sin ningún valor secreto, exportable a archivo (CEF, JSON) y verificable sin conexión con
   `hirzla-audit-verify`.
 
-### Los roles de un casillero
+### Los roles de un casillero { #les-roles-dun-casier }
 
 | Rol | Leer | Escribir | Compartir | Gestionar los roles |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ sincroniza **casilleros compartidos** a través de ese servidor.
 El administrador del servidor gestiona las cuentas y las invitaciones. No tiene acceso a ningún
 casillero y no puede concedérselo. Consulte [Casilleros compartidos y roles](../equipe/casiers-partages.md).
 
-### Varios dispositivos para una misma persona
+### Varios dispositivos para una misma persona { #plusieurs-appareils-pour-une-meme-personne }
 
 Desde la 2.1.0, un dispositivo adicional (un segundo equipo, por ejemplo) puede unirse a su
 cuenta: recibe sus casilleros compartidos, no su casillero personal, y conserva su propia
@@ -83,7 +83,7 @@ contraseña maestra. En un equipo, el dispositivo que se une pasa por la línea 
 (`hirzla coffres enroler`); la aprobación se hace en la aplicación, **Serveur › Ajouter un
 appareil** (*Servidor › Añadir un dispositivo*). Consulte [Sus dispositivos](../equipe/appareils.md).
 
-## Pasar de un modo a otro
+## Pasar de un modo a otro { #passer-de-lun-a-lautre }
 
 Una bóveda en modo Self se vincula a un servidor desde la aplicación (**Serveur › Rejoindre un
 serveur**, *Servidor › Unirse a un servidor*), con el enlace de invitación que le entrega el
@@ -101,7 +101,7 @@ los casilleros compartidos se añaden. Consulte [Unirse a un servidor](../equipe
     propietarios, solo en línea de comandos. Consulte
     [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
-## ¿Cuál elegir?
+## ¿Cuál elegir? { #lequel-choisir }
 
 - Trabaja solo, o su equipo está aislado: **modo Self**.
 - Necesita compartir credenciales entre varias personas, saber quién tiene acceso a qué y

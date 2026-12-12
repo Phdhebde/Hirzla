@@ -17,7 +17,7 @@ Versione attuale: **2.2.0** (3 dicembre 2026). Presentazione commerciale e conta
 ![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Bien démarrer» e navigazione per scomparti e cartelle](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Bien démarrer» e navigazione per scomparti e cartelle](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Che cosa custodisce Hirzla
+## Che cosa custodisce Hirzla { #ce-que-hirzla-range }
 
 | Tipo di segreto | Esempi |
 | --- | --- |
@@ -32,7 +32,7 @@ I segreti si organizzano in **scomparti** (unità di cifratura e di condivisione
 interno, in **cartelle**. Preferiti, ricerca, cronologia delle versioni e cestino sono
 disponibili dalla 1.0.
 
-## Che cosa fa Hirzla per Lei
+## Che cosa fa Hirzla per Lei { #ce-que-hirzla-fait-pour-vous }
 
 - **Genera** password, passphrase, codici PIN e valori secondo un modello, indicando
   l'entropia di ciascun valore.
@@ -48,7 +48,7 @@ disponibili dalla 1.0.
 
 Il dettaglio, versione per versione, si trova in [Stato delle funzioni](fonctions.md).
 
-## Che cosa lo distingue
+## Che cosa lo distingue { #ce-qui-le-distingue }
 
 | Scelta | Che cosa cambia per Lei |
 | --- | --- |
@@ -63,7 +63,7 @@ Il dettaglio, versione per versione, si trova in [Stato delle funzioni](fonction
 Per i dettagli: [Come Hirzla protegge i Suoi segreti](../securite/index.md) e
 [Crittografia post-quantistica](../securite/cryptographie.md).
 
-## Che cosa Hirzla non è
+## Che cosa Hirzla non è { #ce-que-hirzla-nest-pas }
 
 - **Non è un servizio online.** Non esistono né un account Hirzla né un cloud Hirzla. In
   modalità Server, il server è il Suo.
@@ -76,7 +76,7 @@ Per i dettagli: [Come Hirzla protegge i Suoi segreti](../securite/index.md) e
   controlla la Sua sessione mentre la cassaforte è sbloccata può leggere ciò che legge Lei.
   Vedere [Modello di minaccia e limiti](../securite/modele-de-menace.md).
 
-## Approfondire
+## Approfondire { #aller-plus-loin }
 
 - [Modalità Self e modalità Server](modes.md)
 - [Sistemi supportati](plateformes.md)

@@ -9,7 +9,7 @@ Esta página indica qué copiar en el servidor `hirzlad`, cómo obtener una copi
 todo, qué provoca una restauración: los equipos la detectan, y esa detección tiene consecuencias
 duraderas.
 
-## Qué copiar
+## Qué copiar { #quoi-sauvegarder }
 
 | Elemento | Dónde | Observación |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ arrancar.
 depositarios. Sin el quórum de partes, una copia de seguridad no puede desellarse; con las partes
 y la copia reunidas, cualquiera puede desellar el servidor. No las almacene nunca juntas.
 
-## Obtener una copia coherente
+## Obtener una copia coherente { #obtenir-une-copie-coherente }
 
 `hirzlad` reescribe `records.log` por completo al desellar y en cuanto hay 64 MiB por purgar
 (archivo temporal y después renombrado), y escribe `hirzlad.seal` del mismo modo. Una copia en
@@ -44,7 +44,7 @@ Btrfs) tomada de una sola vez sobre todo el directorio de datos ofrece una image
 una parada brusca, de la que `hirzlad` sabe recuperarse (un registro incompleto se corta al
 arrancar); el proyecto no describe este método: pruébelo antes de confiar en él.
 
-## Lo que implica una restauración
+## Lo que implica una restauración { #ce-quimplique-une-restauration }
 
 Los equipos no confían en el servidor a ciegas. Cada uno replica el **registro de transparencia
 de claves** y conserva la última cabeza firmada que ha verificado. Restaurar una copia de
@@ -68,7 +68,7 @@ o que se ha sustituido por una versión más antigua: solo los equipos lo ven.
     pero ninguna herramienta la implementa. Tras una restauración, los equipos afectados se
     quedan con el uso compartido suspendido.
 
-## Recomendaciones
+## Recomendaciones { #recommandations }
 
 - **Evite tener que restaurar.** Coloque el directorio de datos en un almacenamiento redundante
   (RAID, volumen replicado) y vigile el espacio en disco: es la protección principal, porque

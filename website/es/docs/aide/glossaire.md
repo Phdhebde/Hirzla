@@ -11,7 +11,7 @@ la aplicación (hoy en francés), y el nombre que se utiliza en el código, en i
 glosario de referencia del proyecto,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (en francés).
 
-## Bóveda y secretos
+## Bóveda y secretos { #coffre-et-secrets }
 
 | Término | Francés | En el código | Definición |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ glosario de referencia del proyecto,
 | Huella del host | Empreinte de l'hôte | `HostKey` | Huella SHA-256 de la clave de un host SSH o del certificado de un servidor RDP. |
 | Enlace de secreto | Lien de secret | `SecretLink` | Referencia de un secreto a otro; no otorga ningún derecho y puede romperse. |
 
-## Equipo, núcleo y desbloqueo
+## Equipo, núcleo y desbloqueo { #poste-noyau-et-deverrouillage }
 
 | Término | Francés | En el código | Definición |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ glosario de referencia del proyecto,
 | Manifiesto de clientes | Manifeste des clients | `ClientManifest` | Lista firmada de las huellas de los ejecutables instalados; el núcleo rechaza un cliente que no figure en ella. |
 | Paquete de actualización | Paquet de mise à jour | `UpdatePackage` | Archivo firmado que contiene una nueva versión y se aplica sin red. |
 
-## Modo Servidor, uso compartido y roles
+## Modo Servidor, uso compartido y roles { #mode-serveur-partage-et-roles }
 
 | Término | Francés | En el código | Definición |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ glosario de referencia del proyecto,
 | Dispositivo de aprobación | Appareil d'approbation | `ApproverDevice` | Dispositivo de un miembro que da su aprobación antes de un desellado. Especificado, aún no programado. |
 | Lista de aprobación | Liste d'approbation | `ApproverSet` | Dispositivos de aprobación de un miembro, ordenados y firmados. Especificado, aún no programado. |
 
-## Términos técnicos
+## Términos técnicos { #termes-techniques }
 
 | Término | Francés | En el código | Definición |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ glosario de referencia del proyecto,
 | Identificador de bloque | Identifiant de bloc | `BlockId` | Identificador opaco de un contenido sellado, vinculado a los datos asociados del cifrado. |
 | Suite | Suite | `SuiteId` | Identificador de un conjunto de algoritmos (la suite V1 es híbrida). |
 
-## Otros términos que se emplean en este sitio
+## Otros términos que se emplean en este sitio { #autres-termes-employes-sur-ce-site }
 
 | Término | Francés | Definición |
 | --- | --- | --- |

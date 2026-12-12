@@ -9,7 +9,7 @@ Disinstallare Hirzla rimuove gli eseguibili, ma **mai la Sua cassaforte**: il fi
 resta sulla postazione, insieme alle Sue preferenze. Questa pagina indica come disinstallare
 su ciascun sistema, poi che cosa resta e dove.
 
-## Prima di disinstallare
+## Prima di disinstallare { #avant-de-desinstaller }
 
 - **Vuole conservare i Suoi segreti?** Faccia un backup del file della cassaforte (vedere la
   tabella più avanti) e conservi la password principale o il kit di recupero. Questo file si
@@ -29,7 +29,7 @@ su ciascun sistema, poi che cosa resta e dove.
     L'eliminazione di una cassaforte non sovrascrive il file: non garantisce la cancellazione
     fisica su un SSD o su un file system con journaling.
 
-## Disinstallare
+## Disinstallare { #desinstaller }
 
 === "Windows"
 
@@ -68,7 +68,7 @@ su ciascun sistema, poi che cosa resta e dove.
 
     Per l'archivio della riga di comando, elimini la cartella in cui lo aveva decompresso.
 
-## Che cosa resta sulla postazione
+## Che cosa resta sulla postazione { #ce-qui-reste-sur-le-poste }
 
 Questi file appartengono al Suo account. Nessun programma di installazione li rimuove.
 
@@ -89,7 +89,7 @@ che prende il nome da `app.hirzla.desktop`, senza segreti.
 Le quote di un kit di recupero e i file di esportazione di scomparto (`.hirzla-export`) si
 trovano dove li ha salvati.
 
-## Cancellare tutto
+## Cancellare tutto { #tout-effacer }
 
 Per non lasciare nulla, dopo la disinstallazione:
 

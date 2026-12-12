@@ -13,7 +13,7 @@ Website, nachdem Sie geklickt haben. Verfügbar seit Version 1.2.0.
 Sie benötigen die Hirzla-Erweiterung und ihren nativen Host: siehe
 [Erweiterung installieren](../installer/extension.md).
 
-## Passkey-Modus aktivieren
+## Passkey-Modus aktivieren { #activer-le-mode-cles-dacces }
 
 1. Öffnen Sie das Fenster der Erweiterung (Hirzla-Symbol oder ++alt+shift+h++).
 2. Klicken Sie in der Karte **Clés d'accès** (*Passkeys*), die „Désactivées : Hirzla ne lit aucune
@@ -39,7 +39,7 @@ Skripte und gibt die Berechtigung an den Browser zurück.
     Die Erweiterung aktiviert den Modus auch dann, wenn die Abfrage des Browsers ihr Fenster
     schließt, und erweitert ihn auf bereits geöffnete `https`-Tabs.
 
-## Passkey erstellen
+## Passkey erstellen { #creer-une-cle-dacces }
 
 1. Wählen Sie bei entsperrtem Tresor auf der Website, dass Sie einen Passkey erstellen möchten
    (oft in den Sicherheitseinstellungen Ihres Kontos).
@@ -59,7 +59,7 @@ Server gesendet.
     Das Erstellungsfenster bietet die Listen „Casier“ (*Schließfach*) und „Dossier“ (*Ordner*)
     an, um zu wählen, wo der Passkey abgelegt wird.
 
-## Mit einem Passkey anmelden
+## Mit einem Passkey anmelden { #se-connecter-avec-une-cle-dacces }
 
 1. Wählen Sie auf der Website die Anmeldung mit einem Passkey.
 2. Das Fenster „Connexion par clé d'accès“ (*Anmeldung per Passkey*) listet Ihre Konten für diese
@@ -80,7 +80,7 @@ ist, wenn der Kern nicht antwortet, wenn es keinen Tresor gibt oder wenn der Tre
 aber kein Hirzla-Konto für diese Website existiert. Ist der Tresor gesperrt, öffnet sich das
 Fenster und fordert Sie auf, ihn zu entsperren.
 
-### Häufige Meldungen
+### Häufige Meldungen { #messages-frequents }
 
 | Meldung | Was tun |
 | --- | --- |
@@ -93,7 +93,7 @@ Fenster und fordert Sie auf, ihn zu entsperren.
 Hirzla meldet der Website eine Benutzerüberprüfung nur, wenn der Tresor vor weniger als 5 Minuten
 mit dem Master-Passwort oder einer Hardware-Methode entsperrt wurde.
 
-## Schutz vor Phishing
+## Schutz vor Phishing { #protection-contre-lhameconnage }
 
 Ein Passkey ist an eine Domain gebunden. Der **Kern** prüft vor jeder Signatur:
 
@@ -110,7 +110,7 @@ Hirzla-Fenster zeigt die vom Browser gesehene Website („Site vu par le navigat
 *Vom Browser gesehene Website, über https*) oder die Domain des Passkeys; die Seite kann in diesem
 Fenster weder zeichnen noch klicken.
 
-## In der Anwendung
+## In der Anwendung { #dans-lapplication }
 
 Ein Passkey erscheint in der Liste mit dem Typ „Clé d'accès“ (*Passkey*; unter dem Filter
 **Tout**, *Alle*). Seine Detailansicht zeigt „Site“ (*Website*), „Identifiant“ (*Benutzername*),
@@ -125,7 +125,7 @@ Sie können ihn wie jedes Geheimnis als Favorit markieren, in den Papierkorb ver
 löschen. Er lässt sich nicht bearbeiten, und die Anwendung kann keinen erstellen. Die
 Befehlszeile listet ihn auf (`hirzla ls`), signiert aber nie.
 
-## Einschränkungen
+## Einschränkungen { #limites }
 
 !!! warning "Einschränkung"
     - Ein Passkey in einem Software-Tresor ist weniger geschützt als ein

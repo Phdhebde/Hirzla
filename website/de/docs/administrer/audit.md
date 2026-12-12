@@ -8,7 +8,7 @@ description: Das verkettete, signierte Audit-Protokoll von hirzlad, Server des P
 Diese Seite erklärt, was das Audit-Protokoll von `hirzlad` enthält, wie Sie es mit
 `hirzla-audit-verify` prüfen und wie Sie seinen Inhalt an ein SIEM übergeben.
 
-## Das Protokoll
+## Das Protokoll { #le-journal }
 
 | Eigenschaft | Wert |
 | --- | --- |
@@ -22,7 +22,7 @@ Diese Seite erklärt, was das Audit-Protokoll von `hirzlad` enthält, wie Sie es
 Das Protokoll ist auch bei versiegeltem Server lesbar. Schützen Sie es wie personenbezogene Daten:
 Es verrät, wer sich wann und von wo verbunden hat.
 
-## Wichtigste Ereignisse
+## Wichtigste Ereignisse { #evenements-principaux }
 
 | Code | Ereignis | Wann |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Vorrangig zu überwachen: `admin_login_failed`, `admin_events_dropped`, gehäuft
     `policy_changed` (44), `audit_viewed` (52), `audit_exported` (53), `device_log_ingested` (54).
     Kein Ereignis markiert den Stopp des Servers.
 
-## Den Prüfschlüssel des Servers beschaffen
+## Den Prüfschlüssel des Servers beschaffen { #obtenir-la-cle-de-verification-du-serveur }
 
 `hirzla-audit-verify` prüft die Signaturen mit dem öffentlichen Prüfschlüssel des Servers
 (2 691 Byte), der an `--key` übergeben wird. Kein Befehl exportiert ihn: Er liegt im Klartext im
@@ -86,7 +86,7 @@ open(sys.argv[2], "wb").write(entete[i + 4:i + 4 + 2691])
    Fingerabdruck außerdem bei jeder Prüfung an.
 3. Bewahren Sie `cle-serveur.bin` außerhalb des Servers auf, zusammen mit dem Prüfwerkzeug.
 
-## Das Protokoll prüfen
+## Das Protokoll prüfen { #verifier-le-journal }
 
 ```sh
 hirzla-audit-verify --key cle-serveur.bin server.log
@@ -106,7 +106,7 @@ Points de contrôle : 2 (dernier : 6)
 Exit-Codes: 0 gültiges Protokoll, 1 ungültiges Protokoll, 2 Bedienungs- oder Lesefehler. Eine
 Ablehnung nennt die betroffene Sequenz (`chaîne rompue à la séquence 12…`).
 
-### Eine im laufenden Betrieb gezogene Kopie prüfen
+### Eine im laufenden Betrieb gezogene Kopie prüfen { #verifier-une-copie-prise-serveur-en-marche }
 
 Das Werkzeug verlangt, dass die Datei mit einem signierten Kontrollpunkt endet. Eine Kopie des
 Protokolls eines laufenden Servers endet in der Regel mit noch nicht signierten Einträgen und wird
@@ -153,7 +153,7 @@ Kontrollpunkt muss sich im Protokoll wiederfinden.
     (`tail -c +3` oder das Skript oben), bevor Sie die Datei an die Option übergeben. Die nächste
     Version von `hirzla-audit-verify` akzeptiert die Datei unverändert.
 
-## An ein SIEM exportieren
+## An ein SIEM exportieren { #exporter-vers-un-siem }
 
 `hirzla-audit-verify --export` schreibt das Protokoll **auf die Standardausgabe**, und zwar erst
 nach einer erfolgreichen Prüfung (die Zusammenfassung geht dann auf die Standardfehlerausgabe):
@@ -207,7 +207,7 @@ betrifft.
     Bei einem ungültigen Protokoll beendet sich `hirzla-audit-verify` mit dem Code 1, schreibt
     nichts, und das Skript bricht ab: Behandeln Sie diesen Abbruch als Warnung.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Referenz von `hirzla-audit-verify`](reference.md)
 - [Bekannte Grenzen](limites.md): Rotation des Protokolls nicht programmiert

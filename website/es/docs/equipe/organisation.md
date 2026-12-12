@@ -19,7 +19,7 @@ para estas funciones: solo muestra los mensajes de rechazo que provocan. Propone
 desde la aplicación responde «Une politique d'organisation se propose avec « hirzla
 organisation ».» (*una política de la organización se propone con «hirzla organisation»*).
 
-## Tipos de cuenta
+## Tipos de cuenta { #types-de-compte }
 
 | Tipo | Para quién | Particularidades |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ organisation ».» (*una política de la organización se propone con «hirzla o
   casilleros (la clave rota) le quita realmente el acceso: el vencimiento no borra lo que ya ha
   leído.
 
-## Casillero de política
+## Casillero de política { #casier-de-politique }
 
 Los tipos y la política residen en un **casillero de política**: un casillero compartido sin
 secretos, cuyos propietarios son los de la organización y en el que cada cuenta es Lector.
@@ -50,7 +50,7 @@ secretos, cuyos propietarios son los de la organización y en el que cada cuenta
 4. Cada usuario compara la huella con un propietario o con el administrador, por otro canal, y
    la confirma: `hirzla organisation confirmer EMPREINTE`.
 
-## Reglas de la política
+## Reglas de la política { #regles-de-la-politique }
 
 Una política fija reglas por tipo de cuenta. La propone un propietario y debe reunir el quórum
 de los propietarios del casillero de política, como las demás [aprobaciones](accords.md).
@@ -97,7 +97,7 @@ methodes = mot-de-passe, fido2, kit
 export = non
 ```
 
-## Comandos
+## Comandos { #commandes }
 
 | Comando | Efecto |
 | --- | --- |
@@ -110,13 +110,13 @@ export = non
 
 Consulte [Servidor, dispositivos, aprobaciones](../cli/serveur.md).
 
-## Compatibilidad
+## Compatibilidad { #compatibilite }
 
 Una vez registrado el casillero de política, `hirzlad` genera enlaces de invitación versión 2,
 que Hirzla 2.2.0 rechaza. El administrador todavía puede generar un enlace de la versión
 anterior con `hirzlad invitation --v1`.
 
-## Limitaciones
+## Limitaciones { #limites }
 
 !!! warning "Limitación"
     La política está firmada y verificada, pero es el núcleo de cada equipo el que la aplica:

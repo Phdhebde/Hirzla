@@ -19,7 +19,7 @@ Ihrem **persönlichen Schließfach** erstellt; nichts verlässt Ihren Rechner.
 | CSV-Datei | Ja | Nein |
 | Verschlüsselter Export eines Hirzla-Schließfachs | Ja | Ja: `hirzla casier importer` (siehe [Schließfach exportieren](exporter-un-casier.md)) |
 
-## Aus KeePass oder KeePassXC (KDBX)
+## Aus KeePass oder KeePassXC (KDBX) { #depuis-keepass-ou-keepassxc-kdbx }
 
 Das ist der bevorzugte Weg: Die Datenbank bleibt verschlüsselt, bis sie den Kern erreicht, der sie
 selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
@@ -36,7 +36,7 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 ![Bericht eines KeePass-Imports: importierte Geheimnisse und nicht übernommene Elemente](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bericht eines KeePass-Imports: importierte Geheimnisse und nicht übernommene Elemente](/assets/captures/import-kdbx-compte-rendu-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Akzeptierte Datenbanken
+### Akzeptierte Datenbanken { #bases-acceptees }
 
 | | Unterstützt | Abgelehnt |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
     auf einem anderen Punkt der obigen Tabelle, meist Twofish oder einer KDBX-2-Datenbank. Die
     nächste Version zeigt eine korrekte Meldung an.
 
-### Was übernommen wird
+### Was übernommen wird { #ce-qui-est-repris }
 
 | KeePass-Element | In Hirzla |
 | --- | --- |
@@ -83,7 +83,7 @@ hirzla import-kdbx ancienne-base.kdbx
 hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 ```
 
-## Aus einer CSV-Datei
+## Aus einer CSV-Datei { #depuis-un-fichier-csv }
 
 Den CSV-Import gibt es nur in der Anwendung.
 
@@ -100,7 +100,7 @@ Zeile. Die CSV-Exporte von KeePass, KeePassXC, Bitwarden, Firefox und Chrome wer
 ebenso jede Tabelle, deren erste Zeile die Spalten benennt. Die Anleitung
 [Per CSV importieren](../guides/migrer-csv.md) beschreibt die Exporte der einzelnen Programme.
 
-### Erkannte Spalten
+### Erkannte Spalten { #colonnes-reconnues }
 
 Groß-/Kleinschreibung und Akzente in den Spaltennamen werden ignoriert; `_`, `-` und `'` gelten
 als Leerzeichen (`login_uri` entspricht `login uri`). Eine Spalte mit unbekanntem Namen wird
@@ -122,7 +122,7 @@ Die erste Zeile muss mindestens eine Spalte **Passwort** oder **Notizen** und mi
 Spalte **Titel**, **Webadresse** oder **Benutzername** benennen. Andernfalls wird die Datei
 abgelehnt („Colonnes non reconnues…“, *Spalten nicht erkannt …*).
 
-### Wie jede Zeile angelegt wird
+### Wie jede Zeile angelegt wird { #comment-chaque-ligne-est-creee }
 
 - Eine Zeile ohne Passwort und ohne Notizen wird ignoriert (als „sans mot de passe ni note“, *ohne
   Passwort und ohne Notiz*, gezählt).
@@ -137,7 +137,7 @@ abgelehnt („Colonnes non reconnues…“, *Spalten nicht erkannt …*).
 - **TOTP**-Codes aus einer CSV-Datei werden **nicht** importiert: Der Bericht zählt sie. Fügen
   Sie sie danach bei jedem Geheimnis hinzu oder verwenden Sie den KDBX-Import.
 
-### Dateiformat
+### Dateiformat { #format-du-fichier }
 
 | | |
 | --- | --- |
@@ -152,7 +152,7 @@ abgelehnt („Colonnes non reconnues…“, *Spalten nicht erkannt …*).
     das physische Löschen nicht garantiert: Führen Sie den Export auf einem Datenträger durch,
     den Sie unter Kontrolle haben.
 
-## Nach dem Import
+## Nach dem Import { #apres-limport }
 
 - Prüfen Sie einige Einträge und erstellen Sie dann ein
   [Wiederherstellungskit](recouvrement.md), falls noch nicht geschehen.

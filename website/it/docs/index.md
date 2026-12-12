@@ -26,7 +26,7 @@ Sua organizzazione ospita e che non può leggere nulla.</p>
 ![Finestra principale di Hirzla: l'elenco dei segreti a sinistra e la scheda di una password sigillata a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
 ![Finestra principale di Hirzla: l'elenco dei segreti a sinistra e la scheda di una password sigillata a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
 
-## Hirzla in breve
+## Hirzla in breve { #hirzla-en-bref }
 
 La versione attuale è la **2.2.0**, pubblicata il 3 dicembre 2026. Hirzla è scritto in Rust,
 il suo codice e le sue specifiche sono pubblici e non invia nulla in rete finché non lo si
@@ -35,44 +35,44 @@ collega a un server.
 <div class="hz-cartes" markdown>
 
 <div class="hz-carte" markdown>
-### Cifrato sulla Sua postazione
+### Cifrato sulla Sua postazione { #chiffre-sur-votre-poste }
 Il nucleo `hirzla-core` cifra e decifra sul Suo computer. È l'unico processo che detiene le
 chiavi.
 </div>
 
 <div class="hz-carte" markdown>
-### Post-quantistico ibrido
+### Post-quantistico ibrido { #post-quantique-hybride }
 Ogni scambio di chiavi combina ECDH P-384 e ML-KEM-1024, ogni firma ECDSA P-384 e
 ML-DSA-87. Entrambi devono reggere.
 </div>
 
 <div class="hz-carte" markdown>
-### Modalità Self o modalità Server
+### Modalità Self o modalità Server { #mode-self-ou-mode-serveur }
 Una cassaforte locale, senza server né account. Oppure scomparti condivisi, ruoli e un
 registro di audit per un team.
 </div>
 
 <div class="hz-carte" markdown>
-### Un server cieco
+### Un server cieco { #un-serveur-aveugle }
 Il server `hirzlad` si ospita in proprio. Archivia e distribuisce blocchi cifrati, senza mai
 detenere una chiave in grado di aprirli.
 </div>
 
 <div class="hz-carte" markdown>
-### Prima di tutto offline
+### Prima di tutto offline { #hors-ligne-dabord }
 Nessuna telemetria, nessuna ricerca di aggiornamenti online, nessuna CDN. Hirzla si installa
 e si usa in rete isolata.
 </div>
 
 <div class="hz-carte" markdown>
-### Libero e verificabile
+### Libero e verificabile { #libre-et-verifiable }
 Licenza AGPL-3.0, checksum `SHA256SUMS`, provenienza della compilazione Sigstore e manifesto
 degli eseguibili firmato dall'editore.
 </div>
 
 </div>
 
-## Da dove cominciare
+## Da dove cominciare { #par-ou-commencer }
 
 | Lei è | Cominci da | Poi |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ degli eseguibili firmato dall'editore.
 Per sapere con precisione che cosa contiene ogni versione, e che cosa non è ancora
 disponibile, consulti [Stato delle funzioni](decouvrir/fonctions.md).
 
-## Trasparenza
+## Trasparenza { #transparence }
 
 Hirzla è progettato secondo le raccomandazioni dell'ANSSI (l'agenzia nazionale francese per la
 cybersicurezza). Ad oggi non è né certificato né qualificato, e nessun audit di terze parti ha

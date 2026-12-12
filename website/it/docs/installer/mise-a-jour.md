@@ -13,7 +13,7 @@ Le nuove versioni sono annunciate nella
 [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases) del repository. Ne legga
 le note: indicano se il server deve essere aggiornato prima.
 
-## Aggiornare una postazione
+## Aggiornare una postazione { #mettre-a-jour-un-poste }
 
 1. Scarichi il file della nuova versione e lo verifichi
    ([Scaricare](index.md#verifier-le-fichier-telecharge)).
@@ -34,7 +34,7 @@ le note: indicano se il server deve essere aggiornato prima.
 Su macOS, il pacchetto arresta da sé il nucleo, l'applicazione e l'host nativo della versione
 precedente prima di sostituirli (dalla 1.1.2).
 
-### Tutti gli eseguibili di una postazione vanno insieme
+### Tutti gli eseguibili di una postazione vanno insieme { #tous-les-executables-dun-poste-vont-ensemble }
 
 L'applicazione, la riga di comando, l'host nativo e il nucleo di una stessa postazione devono
 avere la **stessa versione**: sono forniti nello stesso programma di installazione, e il
@@ -52,7 +52,7 @@ ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
     versione più vecchia. Il nucleo verifica soltanto che gli eseguibili siano quelli della sua
     stessa versione.
 
-## Modalità Server: in quale ordine?
+## Modalità Server: in quale ordine? { #mode-serveur-dans-quel-ordre }
 
 1. **Prima il server**, quando le note di rilascio lo richiedono. Era il caso della 2.1.0
    (senza un server aggiornato, un dispositivo revocato non cancella nulla) e della 2.2.0
@@ -64,7 +64,7 @@ Il protocollo di sincronizzazione non è cambiato dalla 1.0.0 alla 2.2.0: una po
 server di versioni diverse continuano a sincronizzarsi. In uno scomparto condiviso che usa
 cartelle, tutte le postazioni devono avere almeno la 1.1.0.
 
-## Aggiornamento offline tramite pacchetto firmato
+## Aggiornamento offline tramite pacchetto firmato { #mise-a-jour-hors-ligne-par-paquet-signe }
 
 La riga di comando sa applicare un pacchetto di aggiornamento offline (`.hirzla-maj`), firmato
 con la chiave dell'editore di Hirzla e trasportato per esempio su una chiavetta USB
@@ -97,7 +97,7 @@ viene rifiutato in `Hirzla.app`: passi dal `.pkg`. Con deb o rpm, preferisca il 
 pacchetto, affinché il gestore di pacchetti resti aggiornato. Dettagli:
 [Aggiornamento offline](../cli/mise-a-jour.md).
 
-## Aggiornamento da una fonte configurata
+## Aggiornamento da una fonte configurata { #mise-a-jour-depuis-une-source-configuree }
 
 !!! warning "Non ancora disponibile"
     Specificato (ADR 0094) ma non ancora sviluppato nel ramo di sviluppo. È previsto che

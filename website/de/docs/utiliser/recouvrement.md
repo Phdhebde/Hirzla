@@ -11,7 +11,7 @@ Wiederherstellungskit teilt einen Notfallschlüssel in mehrere Teile auf; eine f
 dieser Teile öffnet, zusammengeführt, den Tresor wieder und verlangt ein neues Master-Passwort.
 Verfügbar seit Version 1.0.0 (ADR 0034).
 
-## Wie das Kit funktioniert
+## Wie das Kit funktioniert { #comment-fonctionne-le-kit }
 
 - Sie wählen **n** zu erstellende Teile und **t** benötigte Teile, von 2 bis 16 (standardmäßig
   3 Teile, von denen 2 benötigt werden). Jede Kombination aus t Teilen öffnet den Tresor wieder;
@@ -32,7 +32,7 @@ Verfügbar seit Version 1.0.0 (ADR 0034).
     in einem Safe, versiegelter Umschlag). Bewahren Sie nie t Teile am selben Ort oder auf dem
     Rechner auf.
 
-## Kit erstellen
+## Kit erstellen { #creer-le-kit }
 
 Der Ablauf zum Erstellen des Tresors bietet das Kit im Schritt „Prévoyez l'oubli du mot de passe
 maître“ (*Sorgen Sie für den Fall vor, dass Sie das Master-Passwort vergessen*) an, mit **Créer le
@@ -67,7 +67,7 @@ passe maître, le coffre ne peut pas être rouvert.“ (*Kein Wiederherstellungs
 Master-Passwort lässt sich der Tresor nicht wieder öffnen.*). **Retirer le kit** (*Kit entfernen*)
 löscht es: Seine Teile öffnen den Tresor nicht mehr.
 
-## Tresor mit dem Kit öffnen
+## Tresor mit dem Kit öffnen { #ouvrir-le-coffre-avec-le-kit }
 
 1. Bringen Sie mindestens t Teile zusammen und kopieren Sie sie auf den Rechner.
 2. Klicken Sie auf dem Bildschirm „Ouvrir le coffre“ (*Tresor öffnen*) auf **Mot de passe perdu ?
@@ -89,7 +89,7 @@ Kits oder ein veränderter Teil wird abgelehnt. Ein Fehlschlag zählt wie ein fe
 Entsperren, mit derselben Wartezeit nach mehreren Versuchen. Löschen Sie die Teile danach vom
 Rechner.
 
-## Master-Passwort ändern
+## Master-Passwort ändern { #changer-le-mot-de-passe-maitre }
 
 1. Öffnen Sie **Réglages › Sécurité › Mot de passe maître** (*Einstellungen › Sicherheit ›
    Master-Passwort*).
@@ -104,7 +104,7 @@ Wiederherstellungskit bleibt gültig: Wenn Sie das Passwort ändern, weil ein Te
 sein könnte, erstellen Sie auch ein neues Kit. Wie Sie ein gutes Passwort wählen, lesen Sie in der
 Anleitung [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla recovery status                         # eingerichtetes Kit, t und n
@@ -116,7 +116,7 @@ hirzla passwd                                  # Master-Passwort ändern
 
 Siehe [Tresore, Entsperren, Wiederherstellung](../cli/coffre.md).
 
-## Server-Modus und an den Rechner gebundener Tresor
+## Server-Modus und an den Rechner gebundener Tresor { #mode-serveur-et-coffre-lie-au-poste }
 
 - Das Kit öffnet den **lokalen Tresor** dieses Rechners wieder. Die geteilten Schließfächer eines
   Servers folgen ihren eigenen Regeln (Rollen, Quorum): Das Kit gewährt keine zusätzlichen Rechte

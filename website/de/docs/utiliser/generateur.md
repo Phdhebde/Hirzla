@@ -16,7 +16,7 @@ er 24 Zeichen, also mehr als 128 Bit Entropie.
 ![Generator im Modus Caractères, Profil Par défaut: Wert, Stärke von 147 Bit und Einstellungen](/assets/captures/generateur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator im Modus Caractères, Profil Par défaut: Wert, Stärke von 147 Bit und Einstellungen](/assets/captures/generateur-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Wert erzeugen und verwenden
+## Wert erzeugen und verwenden { #generer-et-utiliser-une-valeur }
 
 1. Wählen Sie oben einen Modus: **Caractères** (*Zeichen*), **Phrase de passe** (*Passphrase*),
    **Prononçable** (*Aussprechbar*), **Code PIN** (*PIN*) oder **Modèle** (*Vorlage*).
@@ -34,14 +34,14 @@ er 24 Zeichen, also mehr als 128 Bit Entropie.
 Im angezeigten Wert heben sich Ziffern und Symbole farblich von den Buchstaben ab. Erzeugte Werte
 werden verworfen, wenn Sie die Ansicht verlassen oder der Tresor sich sperrt.
 
-### Aus dem Formular eines Geheimnisses
+### Aus dem Formular eines Geheimnisses { #depuis-le-formulaire-dun-secret }
 
 In „Nouveau secret“ oder „Modifier le secret“ (*Geheimnis bearbeiten*) öffnet die Schaltfläche
 **Générer** des Passwortfelds einen Schnellgenerator (seit Version 2.1.0): Wählen Sie ein Profil,
 dann **Autre valeur** (*Anderer Wert*) oder **Utiliser** (*Verwenden*). Die Entropie des Werts
 wird darunter angezeigt.
 
-## Die fünf Modi
+## Die fünf Modi { #les-cinq-modes }
 
 | Modus | Einstellungen | Standard |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Die Regeln des Modus Caractères:
 - „Commencer par une lettre“ (*Mit einem Buchstaben beginnen*);
 - „Aucun caractère répété à la suite“ (*Kein Zeichen direkt wiederholt*).
 
-### Passphrase
+### Passphrase { #phrase-de-passe }
 
 Die Wörter stammen aus einer im Kern eingebetteten französischen Liste mit 2 048 Wörtern (der
 französischen BIP-39-Liste): Jedes Wort trägt 11 Bit Entropie bei. Die sechs Wörter der
@@ -69,7 +69,7 @@ berücksichtigt angehängte Ziffern und Optionen.
 ![Generator im Modus Phrase de passe mit zehn Passphrasen auf einmal](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator im Modus Phrase de passe mit zehn Passphrasen auf einmal](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Vorlage
+### Vorlage { #modele }
 
 Jedes Zeichen der Vorlage legt die Art einer Position fest:
 
@@ -85,7 +85,7 @@ Jedes Zeichen der Vorlage legt die Art einer Position fest:
 Satzzeichen und Leerzeichen bleiben unverändert. Die Vorlage `Aa-9999-aaa-AA` ergibt zum Beispiel
 `Kp-4071-mzr-QD`.
 
-## Die Profile
+## Die Profile { #les-profils }
 
 Ein Profil füllt die Einstellungen des Modus Caractères aus; Sie können sie danach anpassen (das
 Profil wird dann abgewählt). Der Generator öffnet sich mit „Par défaut“ (*Standard*).
@@ -98,7 +98,7 @@ Profil wird dann abgewählt). Der Generator öffnet sich mit „Par défaut“ (
 | Wi-Fi, sans ambiguïté (*WLAN, eindeutig*) | 20 Zeichen, ohne Symbole, ohne verwechselbare Zeichen | 80 Bit |
 | Compte de service (*Dienstkonto*) | 32 Zeichen, Symbole `-_.+=^~`, ohne Wiederholung | 128 Bit |
 
-## Entropie ablesen
+## Entropie ablesen { #lire-lentropie }
 
 Die Karte **Robustesse** (*Stärke*) gibt die Entropie des erzeugten Werts in Bit an, nachdem die
 Regeln angewendet wurden:
@@ -118,14 +118,14 @@ Ein Quantencomputer halbiert die nutzbare Entropie eines zufällig gezogenen Geh
 128 übrig. Zur Wahl eines Master-Passworts, das Sie sich merken müssen, siehe
 [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
 
-## In der Browsererweiterung
+## In der Browsererweiterung { #dans-lextension-de-navigateur }
 
 Das Fenster der Erweiterung hat einen eigenen, einfacheren Generator: „Longueur“ von 8 bis 128
 (standardmäßig 20), Kästchen „Symboles“, Schaltfläche **Générer** sowie **Utiliser sur cette
 page** (*Auf dieser Seite verwenden*), um das Feld für das neue Passwort auszufüllen. Er hat weder
 Modi noch Profile. Siehe [Im Browser ausfüllen und speichern](navigateur.md).
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla gen                                   # 24 Zeichen, kopiert

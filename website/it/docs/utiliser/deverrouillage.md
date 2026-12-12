@@ -10,7 +10,7 @@ principale; è possibile aggiungere Windows Hello, Touch ID o una chiave di sicu
 blocca da sola dopo 5 minuti di inattività, alla sospensione e al blocco della sessione, salvo
 impostazione diversa.
 
-## Sbloccare con la password principale
+## Sbloccare con la password principale { #ouvrir-avec-le-mot-de-passe-maitre }
 
 La schermata «Ouvrir le coffre» (*Sblocca la cassaforte*) mostra «Le coffre est verrouillé.»
 (*La cassaforte è bloccata.*).
@@ -28,7 +28,7 @@ inattività, sospensione o blocco della sessione.*).
 ![Schermata Ouvrir le coffre, con il messaggio di rifiuto dopo una password errata](/assets/captures/deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Schermata Ouvrir le coffre, con il messaggio di rifiuto dopo una password errata](/assets/captures/deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Password dimenticata
+### Password dimenticata { #mot-de-passe-oublie }
 
 Se esiste un kit di recupero, sotto il pulsante compare il link **Mot de passe perdu ? Ouvrir
 avec le kit de recouvrement** (*Password persa? Sblocca con il kit di recupero*). Riunire il
@@ -36,7 +36,7 @@ numero di parti richiesto, scegliere una nuova password principale, poi fare cli
 coffre** (*Sblocca la cassaforte*). Vedere
 [Kit di recupero e password principale](recouvrement.md).
 
-### Cambiare la password principale
+### Cambiare la password principale { #changer-le-mot-de-passe-maitre }
 
 In **Réglages › Sécurité › Mot de passe maître** (*Impostazioni › Sicurezza › Password
 principale*), inserire la password attuale, poi quella nuova (almeno 12 caratteri) e la sua
@@ -44,7 +44,7 @@ conferma, e fare clic su **Changer le mot de passe** (*Cambia la password*). Il 
 nuovo la chiave della cassaforte con la nuova password; i segreti non vengono cifrati di nuovo.
 La vecchia password non sblocca più la cassaforte.
 
-## Sbloccare con un gesto: Windows Hello, Touch ID, chiave FIDO2
+## Sbloccare con un gesto: Windows Hello, Touch ID, chiave FIDO2 { #ouvrir-dun-geste-windows-hello-touch-id-cle-fido2 }
 
 Disponibile dalla versione 1.1.0.
 
@@ -58,7 +58,7 @@ Disponibile dalla versione 1.1.0.
 metodo, e sblocca la cassaforte se il metodo non funziona (dispositivo assente, impronte
 modificate, chiave reimpostata). Una cassaforte conta al massimo otto metodi, password inclusa.
 
-### Perché Windows Hello e Touch ID sono disattivati per impostazione predefinita
+### Perché Windows Hello e Touch ID sono disattivati per impostazione predefinita { #pourquoi-windows-hello-et-touch-id-sont-desactives-par-defaut }
 
 Il file della cassaforte resta solido quanto la Sua password principale, qualunque sia il metodo
 aggiunto. Ma Windows Hello e Touch ID si basano su una crittografia classica (RSA e curva
@@ -82,7 +82,7 @@ già aggiunto: continua a sbloccare la cassaforte finché non lo si rimuove.
 ![Finestra «Autoriser Windows Hello et Touch ID ?» e la relativa casella di conferma](/assets/captures/autoriser-windows-hello-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Finestra «Autoriser Windows Hello et Touch ID ?» e la relativa casella di conferma](/assets/captures/autoriser-windows-hello-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Aggiungere un metodo
+### Aggiungere un metodo { #ajouter-une-methode }
 
 1. Con la cassaforte sbloccata, andare in **Réglages › Sécurité › Déverrouillage**.
 2. Fare clic su **Ajouter Clé de sécurité FIDO2…** (*Aggiungi chiave di sicurezza FIDO2…*),
@@ -108,7 +108,7 @@ cassaforte su questa postazione.*).
 ![Impostazioni, scheda Déverrouillage: password principale, casella Autoriser Windows Hello / Touch ID, aggiunta di una chiave FIDO2](/assets/captures/reglages-deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Impostazioni, scheda Déverrouillage: password principale, casella Autoriser Windows Hello / Touch ID, aggiunta di una chiave FIDO2](/assets/captures/reglages-deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Sbloccare con il metodo
+### Sbloccare con il metodo { #ouvrir-avec-la-methode }
 
 La schermata di sblocco propone il metodo sopra la password: **Ouvrir avec Windows Hello**
 (*Sblocca con Windows Hello*), **Ouvrir avec Touch ID** (*Sblocca con Touch ID*) o **Ouvrir avec
@@ -121,14 +121,14 @@ Durante il gesto, il pulsante mostra «Suivez la demande du système…» (*Segu
 sistema…*). In caso di errore, il messaggio ricorda che la password principale sblocca sempre la
 cassaforte.
 
-### Rimuovere un metodo
+### Rimuovere un metodo { #retirer-une-methode }
 
 In **Réglages › Sécurité › Déverrouillage**, fare clic su **Retirer** (*Rimuovi*) accanto
 all'ultimo metodo dell'elenco. Solo l'ultimo può essere rimosso: per rimuoverne un altro,
 rimuovere prima quelli che lo seguono. Una chiave Windows Hello rimossa viene eliminata anche da
 Windows.
 
-### Quando il metodo non sblocca più la cassaforte
+### Quando il metodo non sblocca più la cassaforte { #quand-la-methode-nouvre-plus-le-coffre }
 
 Il messaggio «La clé matérielle n'existe plus ou ne correspond plus» (*La chiave hardware non
 esiste più o non corrisponde più*) compare dopo una reimpostazione di Windows Hello, l'aggiunta o
@@ -142,7 +142,7 @@ principale.
     dalla configurazione prevista per la valutazione CSPN. Il TPM non è proposto: esiste allo
     stato di prototipo, al di fuori dei file pubblicati.
 
-## Cassaforte legata alla postazione (macOS, riga di comando)
+## Cassaforte legata alla postazione (macOS, riga di comando) { #coffre-lie-au-poste-macos-ligne-de-commande }
 
 Una cassaforte **legata alla postazione** si sblocca solo con la password principale **e** una
 chiave custodita dal Secure Enclave di questo Mac: una copia del file portata altrove non si
@@ -165,7 +165,7 @@ riapre la cassaforte. Vedere [Casseforti, sblocco, recupero](../cli/coffre.md).
     inconnue» (*Metodo sconosciuto*), «Coffre lié au poste» (*Cassaforte legata alla postazione*)
     nella prossima versione. Né Windows né Linux offrono questa modalità.
 
-## Blocco automatico
+## Blocco automatico { #verrouillage-automatique }
 
 Le regole si trovano in **Réglages › Sécurité**, scheda **Coffre** (*Cassaforte*):
 
@@ -192,7 +192,7 @@ impostato in questo modo compare così com'è nell'elenco dell'applicazione.
     Windows e macOS, queste notifiche non sono ancora state provate su postazioni reali. Il
     tempo di inattività, invece, è applicato dal nucleo.
 
-## Area di notifica
+## Area di notifica { #zone-de-notification }
 
 Per impostazione predefinita, chiudere la finestra di Hirzla la **nasconde senza bloccare** la
 cassaforte: resta sbloccata fino allo scadere del tempo di inattività, alla sospensione, al blocco
@@ -211,7 +211,7 @@ nell'area di notifica*) in **Réglages › Général › Sur ce poste** (*Impost
 questa postazione*). Su un desktop senza area di notifica (GNOME senza estensione, per esempio),
 chiudere la finestra blocca la cassaforte e chiude sempre Hirzla.
 
-## Finestra di sblocco
+## Finestra di sblocco { #fenetre-de-deverrouillage }
 
 La cassaforte si sblocca nella finestra principale di Hirzla, sulla schermata «Ouvrir le coffre».
 Con più casseforti, una barra di schede in alto nella finestra permette di scegliere quale
@@ -224,7 +224,7 @@ mai la cassaforte da sé.
 !!! warning "Non ancora disponibile"
     Specificata (ADR 0071) ma non ancora implementata: una finestra di sblocco in formato ridotto.
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla unlock                      # sblocca con la password principale

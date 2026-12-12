@@ -13,7 +13,7 @@ New versions are announced on the repository's
 [releases page](https://github.com/Phdhebde/Hirzla/releases). Read their notes: they say
 whether the server must be updated first.
 
-## Update a workstation
+## Update a workstation { #mettre-a-jour-un-poste }
 
 1. Download the new version's file and verify it
    ([Download](index.md#verifier-le-fichier-telecharge)).
@@ -34,7 +34,7 @@ whether the server must be updated first.
 On macOS, the package itself stops the old version's core, application and native host before
 replacing them (since 1.1.2).
 
-### All of a workstation's executables go together
+### All of a workstation's executables go together { #tous-les-executables-dun-poste-vont-ensemble }
 
 The application, the command line, the native host and the core on the same workstation must
 be the **same version**: they are delivered in the same installer, and the core only accepts
@@ -50,7 +50,7 @@ the workstation.
     The installers (MSI, `.pkg`, deb, rpm) do not prevent you from installing an older
     version. The core only checks that the executables are those of its own version.
 
-## Server mode: in which order?
+## Server mode: in which order? { #mode-serveur-dans-quel-ordre }
 
 1. **The server first**, when the release notes ask for it. This was the case for 2.1.0
    (without an up-to-date server, a revoked device erases nothing) and for 2.2.0 (server
@@ -62,7 +62,7 @@ The synchronisation protocol did not change from 1.0.0 to 2.2.0: a workstation a
 on different versions keep synchronising. In a shared locker that uses folders, all
 workstations must have at least 1.1.0.
 
-## Offline update with a signed package
+## Offline update with a signed package { #mise-a-jour-hors-ligne-par-paquet-signe }
 
 The command line can apply an offline update package (`.hirzla-maj`), signed with the Hirzla
 publisher key and carried, for example, on a USB stick (ADR 0043).
@@ -93,7 +93,7 @@ There is no option to force a rollback. On macOS, the package is refused inside 
 use the `.pkg` instead. With deb or rpm, prefer the new package, so that the package manager
 stays up to date. Details: [Offline update](../cli/mise-a-jour.md).
 
-## Update from a configured source
+## Update from a configured source { #mise-a-jour-depuis-une-source-configuree }
 
 !!! warning "Not yet available"
     Specified (ADR 0094) but not yet implemented on the development branch. The plan is for

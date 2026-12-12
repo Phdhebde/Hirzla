@@ -10,7 +10,7 @@ sigillato dal nucleo con una password di esportazione. Un collega lo importa nel
 cassaforte, senza server. Disponibile dalla versione 1.1.0 (ADR 0077), nell'applicazione e da riga
 di comando. Hirzla non ha un'esportazione in chiaro.
 
-## Esportare
+## Esportare { #exporter }
 
 1. Aprire **Réglages › Données › Export chiffré d'un casier** (*Impostazioni › Dati ›
    Esportazione cifrata di uno scomparto*).
@@ -31,7 +31,7 @@ trattini. Viene mostrata una sola volta: Hirzla non la conserva.
     Chiunque possieda il file e la sua password legge tutto lo scomparto. Inviare il file da una
     parte (chiavetta USB, posta elettronica) e la password dall'altra (a voce, per telefono).
 
-### Che cosa contiene l'esportazione
+### Che cosa contiene l'esportazione { #ce-que-contient-lexport }
 
 | Esportato | Non esportato |
 | --- | --- |
@@ -41,7 +41,7 @@ trattini. Viene mostrata una sola volta: Hirzla non la conserva.
 | I collegamenti tra segreti dello stesso scomparto (chiave SSH di una connessione, jump host) | I collegamenti verso un segreto di un altro scomparto, rimossi e conteggiati |
 | Il nome, la descrizione, il colore e l'icona dello scomparto | Qualsiasi chiave, qualsiasi nome utente, il registro delle operazioni |
 
-## Importare un'esportazione ricevuta
+## Importare un'esportazione ricevuta { #importer-un-export-recu }
 
 1. Aprire **Réglages › Données › Importer** (*Impostazioni › Dati › Importa*) e fare clic su
    **Importer un export de casier…** (*Importa un'esportazione di scomparto…*).
@@ -57,7 +57,7 @@ password errata non scrivono nulla. L'importazione crea sempre un **nuovo scompa
 chiavi, e ne ricrea le cartelle. Nulla viene unito agli scomparti esistenti: importare due volte
 lo stesso file produce due scomparti.
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla casier exporter Famille famille.hirzla-export                  # passphrase estratta
@@ -68,7 +68,7 @@ hirzla casier importer famille.hirzla-export --nom "Famille (copie)"
 Con la passphrase estratta, la CLI la mostra una sola volta sull'output di errore. Vedere
 [Segreti da riga di comando](../cli/secrets.md).
 
-## Limitazioni
+## Limitazioni { #limites }
 
 !!! warning "Limitazione"
     - Un file consegnato non si può revocare: togliere in seguito l'accesso a un collega non gli

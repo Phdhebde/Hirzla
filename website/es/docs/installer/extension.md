@@ -21,7 +21,7 @@ Hirzla ya debe estar instalado en el equipo ([Windows](windows.md), [macOS](maco
     addons.mozilla.org. En Firefox, la extensión es un complemento temporal que hay que volver
     a cargar después de cada reinicio del navegador.
 
-## 1. Cargar la extensión
+## 1. Cargar la extensión { #1-charger-lextension }
 
 Descomprima `hirzla-extension-2.2.0.zip` en una carpeta que vaya a conservar (por ejemplo,
 `~/hirzla-extension`). El archivo `manifest.json` está en la raíz de esa carpeta.
@@ -49,12 +49,12 @@ Descomprima `hirzla-extension-2.2.0.zip` en una carpeta que vaya a conservar (po
     identificador. Chrome indica una clave `browser_specific_settings` desconocida: es propia
     de Firefox y no tiene ningún efecto.
 
-## 2. Declarar el host nativo
+## 2. Declarar el host nativo { #2-declarer-lhote-natif }
 
 El navegador inicia `hirzla-native-host` a partir de un pequeño archivo JSON, el **manifiesto
 del host**, que debe llamarse `hirzla.native_host.json`.
 
-### Escribir el manifiesto
+### Escribir el manifiesto { #ecrire-le-manifeste }
 
 Parta de la plantilla que corresponda a su navegador. Las plantillas están en la carpeta
 `native-host-manifests/` del archivo de la línea de comandos para Linux, y en el repositorio:
@@ -101,7 +101,7 @@ Ejemplo para Firefox en Windows:
 El host nativo debe permanecer en la misma carpeta que `hirzla-core`: el núcleo solo lo acepta
 junto a él. No lo copie en otro lugar.
 
-### Colocar el manifiesto
+### Colocar el manifiesto { #placer-le-manifeste }
 
 === "Linux"
 
@@ -175,7 +175,7 @@ junto a él. No lo copie en otro lugar.
 Reinicie el navegador después de colocar el manifiesto. En Firefox, vuelva a cargar después el
 complemento temporal (paso 1).
 
-## 3. Comprobar
+## 3. Comprobar { #3-verifier }
 
 1. Desbloquee la bóveda con la aplicación (o con `hirzla unlock`). La extensión nunca desbloquea
    la bóveda por sí misma.
@@ -196,14 +196,14 @@ complemento temporal (paso 1).
 El uso se describe en [Rellenar y guardar en el navegador](../utiliser/navigateur.md), y las
 llaves de acceso en [Llaves de acceso](../utiliser/cles-d-acces.md).
 
-## Actualizar la extensión
+## Actualizar la extensión { #mettre-a-jour-lextension }
 
 Con cada nueva versión de Hirzla, descargue el nuevo zip, sustituya el contenido de la carpeta
 de la extensión y vuelva a cargarla (botón de recarga en `chrome://extensions`, o nueva carga
 temporal en Firefox). Conserve la misma carpeta para que el identificador de Chromium no cambie.
 El manifiesto del host sigue siendo válido mientras no cambie la ruta de `hirzla-native-host`.
 
-## Retirar la extensión
+## Retirar la extensión { #retirer-lextension }
 
 Retírela desde la página de extensiones del navegador y después elimine el archivo
 `hirzla.native_host.json` (o la clave del registro en Windows). La desinstalación de Hirzla no

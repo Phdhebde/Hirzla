@@ -10,7 +10,7 @@ Datei, die der Kern unter einem Exportpasswort versiegelt. Ein Kollege importier
 in seinen eigenen Tresor. Verfügbar seit Version 1.1.0 (ADR 0077), in der Anwendung und auf der
 Befehlszeile. Hirzla hat keinen Klartext-Export.
 
-## Exportieren
+## Exportieren { #exporter }
 
 1. Öffnen Sie **Réglages › Données › Export chiffré d'un casier** (*Einstellungen › Daten ›
    Verschlüsselter Export eines Schließfachs*).
@@ -34,7 +34,7 @@ getrennt durch Bindestriche. Sie wird nur einmal angezeigt: Hirzla bewahrt sie n
     Datei auf einem Weg (USB-Stick, Nachricht) und das Passwort auf einem anderen (mündlich, per
     Telefon).
 
-### Was der Export enthält
+### Was der Export enthält { #ce-que-contient-lexport }
 
 | Exportiert | Nicht exportiert |
 | --- | --- |
@@ -44,7 +44,7 @@ getrennt durch Bindestriche. Sie wird nur einmal angezeigt: Hirzla bewahrt sie n
 | Verknüpfungen zwischen Geheimnissen desselben Schließfachs (SSH-Schlüssel einer Verbindung, Sprung-Host) | Verknüpfungen zu einem Geheimnis in einem anderen Schließfach, entfernt und gezählt |
 | Name, Beschreibung, Farbe und Symbol des Schließfachs | Jegliche Schlüssel und Kennungen, das Operationsprotokoll |
 
-## Erhaltenen Export importieren
+## Erhaltenen Export importieren { #importer-un-export-recu }
 
 1. Öffnen Sie **Réglages › Données › Importer** (*Einstellungen › Daten › Importieren*) und
    klicken Sie auf **Importer un export de casier…** (*Schließfach-Export importieren …*).
@@ -61,7 +61,7 @@ falsches Passwort schreibt nichts. Der Import erstellt immer ein **neues Schlie�
 Schlüsseln und legt seine Ordner neu an. Nichts wird mit Ihren vorhandenen Schließfächern
 zusammengeführt: Wird dieselbe Datei zweimal importiert, entstehen zwei Schließfächer.
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla casier exporter Famille famille.hirzla-export                  # erzeugte Passphrase
@@ -72,7 +72,7 @@ hirzla casier importer famille.hirzla-export --nom "Famille (copie)"
 Bei einer erzeugten Passphrase zeigt die CLI sie nur einmal auf der Standardfehlerausgabe an.
 Siehe [Geheimnisse auf der Befehlszeile](../cli/secrets.md).
 
-## Einschränkungen
+## Einschränkungen { #limites }
 
 !!! warning "Einschränkung"
     - Eine übergebene Datei lässt sich nicht widerrufen: Entziehen Sie einem Kollegen später den

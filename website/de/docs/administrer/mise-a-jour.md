@@ -12,7 +12,7 @@ Diese Seite beschreibt die Aktualisierung des Servers `hirzlad` und des Werkzeug
 den Offline-Aktualisierungspaketen der Arbeitsplätze (`.hirzla-maj`) enthalten. Sie ersetzen die
 Binärdatei selbst.
 
-## In welcher Reihenfolge
+## In welcher Reihenfolge { #dans-quel-ordre }
 
 Das Synchronisierungsprotokoll hat sich seit Version 1.0.0 nicht geändert: Ein Arbeitsplatz und ein
 Server unterschiedlicher Versionen verstehen sich weiterhin. Einige Funktionen erfordern jedoch
@@ -27,7 +27,7 @@ das vor den Arbeitsplätzen.**
 Lesen Sie vor der Aktualisierung die Hinweise zu jeder Version auf der
 [Seite der Versionen](https://github.com/Phdhebde/Hirzla/releases/latest).
 
-## `hirzla-audit-verify` gleichzeitig aktualisieren
+## `hirzla-audit-verify` gleichzeitig aktualisieren { #mettre-a-jour-hirzla-audit-verify-en-meme-temps }
 
 Das Archiv des Servers enthält auch `hirzla-audit-verify`. Installieren Sie beide immer zusammen,
 auf dem Server und auf dem Arbeitsplatz, der das Audit-Protokoll prüft: Eine ältere Version des
@@ -38,7 +38,7 @@ Werkzeugs lehnt ein Protokoll ab, das einen ihr unbekannten Ereignistyp enthält
   das Protokoll ab, sobald dieses Ereignis darin vorkommt.
 - Die nächste Version fügt die Ereignisse 26 und 27 hinzu.
 
-## Vorgehen
+## Vorgehen { #procedure }
 
 1. Lesen Sie die Versionshinweise.
 2. Laden Sie das neue Archiv herunter und prüfen Sie es ([Installieren](installer.md)).
@@ -59,14 +59,14 @@ Werkzeugs lehnt ein Protokoll ab, das einen ihr unbekannten Ereignistyp enthält
 9. Aktualisieren Sie anschließend die Arbeitsplätze
    ([Aktualisierung der Arbeitsplätze](../installer/mise-a-jour.md)).
 
-## Zur vorherigen Version zurückkehren
+## Zur vorherigen Version zurückkehren { #revenir-a-la-version-precedente }
 
 Bis Version 2.2.0 bleibt das Datenverzeichnis in Version 5: Es genügt, die vorherige ausführbare
 Datei wieder einzusetzen. Die in Schritt 5 erstellte Sicherung bleibt die Rettung, falls das
 Verzeichnis die Version gewechselt hat, aber eine Wiederherstellung hat Folgen für die
 Arbeitsplätze ([Sicherung und Wiederherstellung](sauvegarde.md)).
 
-## Nächste Version: Datenverzeichnis in Version 6
+## Nächste Version: Datenverzeichnis in Version 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
 
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).

@@ -9,7 +9,7 @@ For each Hirzla feature, this page states whether it is available and since whic
 whether it is coming in the next version, or whether it does not exist yet. It is based on
 the code and the published files of version **2.2.0** (3 December 2026).
 
-## How to read the statuses
+## How to read the statuses { #comment-lire-les-statuts }
 
 | Status | Meaning |
 | --- | --- |
@@ -22,7 +22,7 @@ The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 and 2.2.0. V
 was never published: the features described in its release notes arrived with **2.1.0**,
 and the table shows this as “v2.1, 2.0 notes”.
 
-## Vault and secrets
+## Vault and secrets { #coffre-et-secrets }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Delete a vault from the device | Available (v2.2) | Application and `hirzla coffres supprimer` |
 | Copy a secret from one vault to another | Not yet available | No specification of the copy itself |
 
-## Unlocking and workstation protection
+## Unlocking and workstation protection { #deverrouillage-et-protection-du-poste }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Autofill of a TOTP code | Not yet available | Specified (ADR 0072 § 3) |
 | Isolated, hardened core (tracing and memory dumps forbidden) | Available (v1.0) | Locked memory on Linux only, if the `memlock` limit allows it |
 
-## Browser
+## Browser { #navigateur }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Reliable passkey activation when the browser closes the window | Next version | |
 | Extension in the stores, signed Firefox package, native host installed by the installer | Not yet available | None of these exists today |
 
-## Server mode, user side
+## Server mode, user side { #mode-serveur-cote-utilisateur }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Leave the server when deleting the vault | Not yet available | ADR 0091, part B |
 | Encrypted export of a shared locker | Not yet available | Refused by the core |
 
-## `hirzlad` server
+## `hirzlad` server { #serveur-hirzlad }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Three-node replication | Not yet available | Specified (ADR 0029); a single node |
 | HSM or TPM seal | Not yet available | Interface only (ADR 0028) |
 
-## Installation and updates
+## Installation and updates { #installation-et-mises-a-jour }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Update from a configured source | Not yet available | ADR 0094, not yet integrated into the code |
 | AGPL-3.0-or-later licence only, with no commercial option | In force in the repository since 12 December 2026; files 1.0.0 to 2.2.0 still state the dual licence | ADR 0095; see [Licence](../aide/licence.md) |
 
-## Mobile apps
+## Mobile apps { #applications-mobiles }
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ and the table shows this as “v2.1, 2.0 notes”.
     Not among the published files: the Android and iOS apps are built from source, on a
     developer's workstation. See [Hirzla on a phone](../installer/telephones.md).
 
-## Known limitations
+## Known limitations { #limites-connues }
 
 !!! warning "Limitation"
     These limitations apply to 2.2.0. They are taken from the release notes and from what the

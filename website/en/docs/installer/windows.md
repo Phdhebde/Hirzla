@@ -10,14 +10,14 @@ Hirzla installs on Windows 10 and Windows 11, on x64 processors, with the
 certificate: Windows SmartScreen therefore displays a warning, which you can get past after
 verifying the file.
 
-## Before you start
+## Before you start { #avant-de-commencer }
 
 - Download the MSI and `SHA256SUMS`, then verify the checksum
   ([Download](index.md#verifier-le-fichier-telecharge)).
 - You need administrator rights on the workstation.
 - Windows ARM64 is not supported.
 
-## Install
+## Install { #installer }
 
 1. Double-click `Hirzla_2.2.0_x64_fr-FR.msi`.
 2. Windows displays “Windows protected your PC”. Click **More info**, check that the file
@@ -32,7 +32,7 @@ verifying the file.
     signed with the publisher key, and each client checks the core. A replaced executable is
     refused.
 
-## WebView2
+## WebView2 { #webview2 }
 
 The application uses Microsoft's WebView2 engine. It is part of Windows 11 and of up-to-date
 Windows 10. The installer neither downloads nor bundles it.
@@ -41,7 +41,7 @@ On an isolated workstation that does not have it, first deploy the standalone (o
 **WebView2 Runtime** using your usual tools, then install Hirzla. Without WebView2, the
 application does not open; the `hirzla` command line still works.
 
-## First launch
+## First launch { #premier-lancement }
 
 The application starts the core, then displays the **Bienvenue dans Hirzla** (*Welcome to
 Hirzla*) screen. Click **Créer mon coffre** (*Create my vault*) and choose your master
@@ -52,24 +52,24 @@ password. The vault is created in `%APPDATA%\Hirzla\coffre.hirzla`.
 
 What comes next is described in [Getting started](../utiliser/index.md).
 
-## Windows Hello and security key
+## Windows Hello and security key { #windows-hello-et-cle-de-securite }
 
 Once the vault has been created, you can unlock it with Windows Hello or a FIDO2 security key
 (**Réglages › Sécurité › Déverrouillage** (*Settings › Security › Unlocking*)). Windows Hello
 relies on classical cryptography: it is disabled by default and can be enabled after a
 warning. The TPM chip is not used. See [Lock and unlock](../utiliser/deverrouillage.md).
 
-## Command line
+## Command line { #ligne-de-commande }
 
 `hirzla.exe` is installed in `C:\Program Files\Hirzla\`. Nothing in the installer's
 configuration adds this folder to the `PATH`: call the command by its full path, or add the
 folder yourself. See [Command line](../cli/index.md).
 
-## Browser extension
+## Browser extension { #extension-de-navigateur }
 
 The MSI does not register the extension's native host: this step is manual, using a registry
 key. See [Browser extension](extension.md).
 
-## Uninstall
+## Uninstall { #desinstaller }
 
 See [Uninstall Hirzla](desinstaller.md). Your vault is not deleted when you uninstall.

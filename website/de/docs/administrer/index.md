@@ -14,7 +14,7 @@ protokolliert kein Geheimnis im Klartext und keinen Schlüssel, der eines entsch
 Dieser Teil richtet sich an die Administratorin oder den Administrator des Servers. Er beschreibt
 die veröffentlichte Version 2.2.0; was nur im Entwicklungszweig existiert, ist gekennzeichnet.
 
-## Was `hirzlad` tut
+## Was `hirzlad` tut { #ce-que-fait-hirzlad }
 
 | Funktion | Einzelheiten |
 | --- | --- |
@@ -25,7 +25,7 @@ die veröffentlichte Version 2.2.0; was nur im Entwicklungszweig existiert, ist 
 | Siegel mit Quorum | Schützt seinen eigenen Wurzelschlüssel durch eine Aufteilung auf Treuhänder; er startet immer versiegelt ([Siegel](sceau.md)). |
 | Grenzen und Kontingente | Begrenzt die Verbindungen, die Größe der Frames und das gespeicherte Volumen je Schließfach ([Grenzen](limites.md)). |
 
-## Was `hirzlad` nicht tut
+## Was `hirzlad` nicht tut { #ce-que-hirzlad-ne-fait-pas }
 
 | Was er nicht tut | Folge für Sie |
 | --- | --- |
@@ -40,7 +40,7 @@ die veröffentlichte Version 2.2.0; was nur im Entwicklungszweig existiert, ist 
 | Sich replizieren | Ein einziger Knoten, ohne Hochverfügbarkeit ([Grenzen](limites.md)). |
 | Sich aktualisieren | Sie ersetzen die Binärdatei selbst ([Aktualisierung](mise-a-jour.md)). |
 
-## Bereitstellungsschema
+## Bereitstellungsschema { #schema-de-deploiement }
 
 `hirzlad` lauscht auf zwei getrennten TCP-Ports, beide mit TLS 1.3 und hybridem
 Schlüsselaustausch (`X25519MLKEM768`, klassisch und postquantensicher):
@@ -73,7 +73,7 @@ Die Adressen in diesem Schema sind Beispiele. Der Arbeitsplatz verwendet Port 74
 `hirzla://HÔTE` keinen angibt; wählen Sie 7443 für `--listen`, müssen Sie ihn also nicht in den
 Einladungslink schreiben.
 
-## Voraussetzungen
+## Voraussetzungen { #prerequis }
 
 | Element | Anforderung |
 | --- | --- |
@@ -91,7 +91,7 @@ Einladungslink schreiben.
     Betriebsprotokoll. Seine einzigen Ausgaben sind zwei Zeilen auf der Standardfehlerausgabe beim
     Start, `hirzlad admin etat` und das Audit-Protokoll.
 
-## Seiten dieses Teils
+## Seiten dieses Teils { #pages-de-cette-partie }
 
 1. [`hirzlad` installieren und initialisieren](installer.md)
 2. [Siegel, Treuhänder und Entsiegelung](sceau.md)

@@ -1,6 +1,6 @@
 ---
 title: Server, dispositivi e approvazioni da riga di comando
-description: "Collegare una cassaforte a un server hirzlad con hirzla: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni tra proprietari, quarantena, dispositivi."
+description: "Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni, quarantena, dispositivi."
 ---
 
 # Server, dispositivi, approvazioni e organizzazione
@@ -15,7 +15,7 @@ cifrate e non vede alcun segreto. Per i concetti, vedere
 Questi comandi si rivolgono alla cassaforte scelta (`--coffre`, vedere [Primi passi](index.md)),
 che deve essere sbloccata.
 
-## Notazioni
+## Notazioni { #notations }
 
 | Notazione | Significato |
 | --- | --- |
@@ -27,9 +27,9 @@ che deve essere sbloccata.
 | `OP` | Inizio dell'identificativo di un'operazione in quarantena (almeno 8 cifre esadecimali). |
 | `APPAREIL` | Identificativo di un dispositivo (32 cifre esadecimali), mostrato da `appareil liste`. |
 
-## Collegare la cassaforte a un server
+## Collegare la cassaforte a un server { #rattacher-le-coffre-a-un-serveur }
 
-### `serveur identite`
+### `serveur identite` { #serveur-identite }
 
 Mostra il Suo identificativo di membro, il Suo nome visualizzato, l'impronta della Sua chiave di
 membro (gruppi di 5 caratteri), la postazione e il suo codice di controllo.
@@ -49,7 +49,7 @@ hirzla serveur identite --sortie ma-cle.pub
 Trasmetta all'amministratore anche l'impronta mostrata, attraverso un altro canale (a voce, per
 esempio): la confronterà prima di creare il Suo account.
 
-### `serveur rejoindre`
+### `serveur rejoindre` { #serveur-rejoindre }
 
 Collega la cassaforte al server. Forma abituale, con il link di invito fornito dall'amministratore
 (indirizzo, autorità del sito e impronta del server in un unico testo):
@@ -73,7 +73,7 @@ hirzla serveur rejoindre @invitation.txt
 Per creare direttamente una nuova cassaforte collegata, oppure aggiungere questo dispositivo al
 Suo account, vedere [`coffres rejoindre` e `coffres enroler`](coffre.md#coffres-rejoindre).
 
-### `serveur confirmer`
+### `serveur confirmer` { #serveur-confirmer }
 
 Conferma l'impronta del server, verificata fuori banda con l'amministratore. Necessario solo dopo
 `serveur rejoindre ADRESSE` senza `--empreinte`.
@@ -91,7 +91,7 @@ hirzla serveur confirmer ABCDEFGHIJKLMNOPQRST
 Se l'impronta mostrata è diversa da quella che l'amministratore Le ha trasmesso, non confermi e
 lo avvisi.
 
-### `serveur invitation`
+### `serveur invitation` { #serveur-invitation }
 
 Dalla 2.1.0. Mostra il link di invito del server collegato. In un terminale, ne mostra anche il
 codice QR, da scansionare con il dispositivo da aggiungere.
@@ -104,9 +104,9 @@ hirzla serveur invitation
 hirzla serveur invitation
 ```
 
-## Sincronizzare
+## Sincronizzare { #synchroniser }
 
-### `serveur etat` e `serveur sync`
+### `serveur etat` e `serveur sync` { #serveur-etat-et-serveur-sync }
 
 ```text
 hirzla serveur etat
@@ -126,9 +126,9 @@ Solo gli scomparti condivisi vanno sul server; lo scomparto personale non viene 
 sincronizzato. Vedere [Quarantena, congelamento, registro sospetto](../equipe/alertes.md) per gli
 stati segnalati.
 
-## Identificare gli altri membri
+## Identificare gli altri membri { #identifier-les-autres-membres }
 
-### `serveur nom`
+### `serveur nom` { #serveur-nom }
 
 Assegna alla Sua chiave di membro il nome visualizzato dagli altri membri (al massimo 64 byte),
 firmato dalla Sua chiave e iscritto nel registro. Un membro compare nella ricerca solo dopo aver
@@ -144,7 +144,7 @@ hirzla serveur nom NOM
 hirzla serveur nom "Camille Martin"
 ```
 
-### `serveur chercher`
+### `serveur chercher` { #serveur-chercher }
 
 Cerca membri in base al loro nome visualizzato. Ogni riga riporta l'identificativo del membro, la
 sua impronta, se è stata confrontata, e il suo nome.
@@ -159,7 +159,7 @@ hirzla serveur chercher camille
 
 Un nome non prova nulla: confronti l'impronta con la persona prima di condividere.
 
-### `serveur verifier`
+### `serveur verifier` { #serveur-verifier }
 
 Registra che ha confrontato fuori banda l'impronta di un membro.
 
@@ -171,9 +171,9 @@ hirzla serveur verifier MEMBRE EMPREINTE
 hirzla serveur verifier 0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e ABCDE-FGHIJ-KLMNO-PQRST
 ```
 
-## Scomparti condivisi
+## Scomparti condivisi { #casiers-partages }
 
-### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer`
+### `casier creer`, `casier membres`, `casier ajouter`, `casier retirer` { #casier-creer-casier-membres-casier-ajouter-casier-retirer }
 
 ```text
 hirzla casier creer NOM
@@ -202,7 +202,7 @@ Ruoli e diritti: [Scomparti condivisi e ruoli](../equipe/casiers-partages.md). U
 condiviso non si esporta: si esportano solo lo scomparto personale e gli scomparti locali
 (importati) ([`casier exporter`](secrets.md#casier-exporter)).
 
-### `quarantaine`
+### `quarantaine` { #quarantaine }
 
 Elenca le operazioni in quarantena di uno scomparto (scritte mentre il loro autore veniva
 rimosso, o ramo divergente), oppure le accetta o le rifiuta. Riservato ai proprietari.
@@ -217,13 +217,13 @@ hirzla quarantaine CASIER rejeter OP…
 hirzla quarantaine Exploitation rejeter 9a1b2c3d
 ```
 
-## Approvazioni tra proprietari
+## Approvazioni tra proprietari { #accords-entre-proprietaires }
 
 Alcune azioni su uno scomparto condiviso richiedono l'approvazione di altri proprietari (quorum):
 rimuovere un proprietario con maggiore anzianità, cambiarne il ruolo, cambiare il quorum. Vedere
 [Approvazioni e quorum](../equipe/accords.md).
 
-### `accord preparer`
+### `accord preparer` { #accord-preparer }
 
 Prepara la richiesta e la scrive sullo standard output (`hirzla-demande:…`).
 
@@ -237,7 +237,7 @@ hirzla accord preparer CASIER quorum N
 hirzla accord preparer Exploitation quorum 3 > demande.txt
 ```
 
-### `accord envoyer`, `accord recues`, `accord repondre`
+### `accord envoyer`, `accord recues`, `accord repondre` { #accord-envoyer-accord-recues-accord-repondre }
 
 Scambio delle richieste tramite il server, che le trasporta sigillate e non può né leggerle né
 firmarle.
@@ -265,7 +265,7 @@ Prima di accettare, verifichi a voce che la richiesta provenga davvero dal suo a
 `accord envoyer`, la CLI 2.2.0 suggerisce «hirzla sync»: il comando esatto è `hirzla serveur sync`
 (corretto nella prossima versione).
 
-### `accord voir`, `accord signer`, `accord ajouter`
+### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
 Scambio tramite copia, senza passare dal server.
 
@@ -286,7 +286,7 @@ hirzla accord voir @demande.txt
 hirzla accord signer @demande.txt > accord.txt
 ```
 
-### `accord liste`, `accord appliquer`, `accord annuler`
+### `accord liste`, `accord appliquer`, `accord annuler` { #accord-liste-accord-appliquer-accord-annuler }
 
 ```text
 hirzla accord liste [CASIER]
@@ -304,11 +304,11 @@ hirzla accord annuler ID
 hirzla accord appliquer 7c41
 ```
 
-## I Suoi dispositivi
+## I Suoi dispositivi { #vos-appareils }
 
 Vedere [I Suoi dispositivi](../equipe/appareils.md).
 
-### `appareil liste`
+### `appareil liste` { #appareil-liste }
 
 Dalla 2.1.0. Elenca i Suoi dispositivi: identificativo, stato (revocato o meno), codice mostrato
 al momento dell'adesione all'account, data di registrazione e numero di scomparti. Utile per
@@ -322,7 +322,7 @@ hirzla appareil liste
 hirzla appareil liste
 ```
 
-### `appareil ajouter`
+### `appareil ajouter` { #appareil-ajouter }
 
 Dalla 2.1.0. Certifica un nuovo dispositivo nel Suo account, da un dispositivo di certificazione
 collegato al server. Richiede un terminale.
@@ -341,7 +341,7 @@ personale.
 hirzla appareil ajouter ABCD2EFGH3IJKL4MNOP5
 ```
 
-### `appareil revoquer`
+### `appareil revoquer` { #appareil-revoquer }
 
 Revoca un altro dispositivo registrato a Suo nome (perso, rubato o sconosciuto), da un
 dispositivo di certificazione. Le chiavi degli scomparti interessati vengono rinnovate. La revoca
@@ -359,7 +359,7 @@ hirzla appareil revoquer APPAREIL [--oui]
 hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ```
 
-## Organizzazione
+## Organizzazione { #organisation }
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).

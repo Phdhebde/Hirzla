@@ -13,7 +13,7 @@ Neue Versionen werden auf der [Release-Seite](https://github.com/Phdhebde/Hirzla
 Repositorys angekündigt. Lesen Sie die Versionshinweise: Sie geben an, ob zuerst der Server
 aktualisiert werden muss.
 
-## Einen Rechner aktualisieren
+## Einen Rechner aktualisieren { #mettre-a-jour-un-poste }
 
 1. Laden Sie die Datei der neuen Version herunter und überprüfen Sie sie
    ([Herunterladen](index.md#verifier-le-fichier-telecharge)).
@@ -35,7 +35,7 @@ aktualisiert werden muss.
 Unter macOS beendet das Paket selbst den Kern, die Anwendung und den nativen Host der alten
 Version, bevor es sie ersetzt (seit 1.1.2).
 
-### Alle ausführbaren Dateien eines Rechners gehören zusammen
+### Alle ausführbaren Dateien eines Rechners gehören zusammen { #tous-les-executables-dun-poste-vont-ensemble }
 
 Die Anwendung, die Kommandozeile, der native Host und der Kern eines Rechners müssen **dieselbe
 Version** haben: Sie werden im selben Installationsprogramm ausgeliefert, und der Kern
@@ -53,7 +53,7 @@ starten Sie den Rechner neu.
     älteren Version. Der Kern prüft nur, dass die ausführbaren Dateien zu seiner eigenen Version
     gehören.
 
-## Server-Modus: in welcher Reihenfolge?
+## Server-Modus: in welcher Reihenfolge? { #mode-serveur-dans-quel-ordre }
 
 1. **Zuerst der Server**, wenn die Versionshinweise es verlangen. Das war bei 2.1.0 der Fall
    (ohne aktuellen Server löscht ein widerrufenes Gerät nichts) und bei 2.2.0
@@ -65,7 +65,7 @@ Das Synchronisierungsprotokoll hat sich von 1.0.0 bis 2.2.0 nicht geändert: Ein
 Server unterschiedlicher Versionen synchronisieren weiterhin. In einem geteilten Schließfach, das
 Ordner verwendet, müssen alle Rechner mindestens 1.1.0 haben.
 
-## Offline-Update per signiertem Paket
+## Offline-Update per signiertem Paket { #mise-a-jour-hors-ligne-par-paquet-signe }
 
 Die Kommandozeile kann ein Offline-Updatepaket (`.hirzla-maj`) anwenden, das mit dem
 Herausgeberschlüssel von Hirzla signiert ist und zum Beispiel auf einem USB-Stick transportiert
@@ -98,7 +98,7 @@ in `Hirzla.app` abgewiesen: Verwenden Sie das `.pkg`. Mit deb oder rpm bevorzuge
 Paket, damit der Paketmanager auf dem aktuellen Stand bleibt. Einzelheiten:
 [Offline-Update](../cli/mise-a-jour.md).
 
-## Update aus einer konfigurierten Quelle
+## Update aus einer konfigurierten Quelle { #mise-a-jour-depuis-une-source-configuree }
 
 !!! warning "Noch nicht verfügbar"
     Spezifiziert (ADR 0094), aber noch nicht im Entwicklungszweig programmiert. Vorgesehen ist,

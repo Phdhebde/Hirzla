@@ -13,7 +13,7 @@ The **seal** protects the server's root key. This key is split using Shamir's sc
 server checks the signature against a key pinned at initialisation. The seal has been in place
 since version 1.0.0.
 
-## What the seal protects, and what it does not
+## What the seal protects, and what it does not { #ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas }
 
 | The server's root key opens | It does not open |
 | --- | --- |
@@ -23,7 +23,7 @@ since version 1.0.0.
 Without a quorum, a copy of the data directory shows only the `hirzlad.seal` header and the
 audit log, both in clear, and sealed records.
 
-## Choosing the trustees and the threshold
+## Choosing the trustees and the threshold { #choisir-les-depositaires-et-le-seuil }
 
 - The threshold `T` is at least 2; the number of shares `N` ranges from `T` to 255.
 - Choose `N` larger than `T` to tolerate trustees being absent or shares being lost: with
@@ -42,7 +42,7 @@ the shares of an existing server.
     `T` shares remain available, the server can no longer be unsealed: a new one must be
     installed, and every member will have to join it.
 
-## Keeping the shares
+## Keeping the shares { #garder-les-parts }
 
 - A `share-N.bin` file is a share **in clear**, without a password. Keep it offline, under
   the responsibility of its trustee (physical safe, encrypted medium).
@@ -50,7 +50,7 @@ the shares of an existing server.
 - Do not store the shares with the backups of the data directory.
 - After initialisation, delete the `--shares-out` folder from the server.
 
-## Unsealing the server
+## Unsealing the server { #desceller-le-serveur }
 
 `hirzlad serve` always starts **sealed**. While it is sealed:
 
@@ -114,7 +114,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 4. The trustee deletes their share from the administration workstation if it was not on a
    removable medium.
 
-### Possible refusals
+### Possible refusals { #refus-possibles }
 
 | Message | Cause |
 | --- | --- |
@@ -126,7 +126,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 A share handed over during a startup counts only for that startup. After a shutdown, the count
 starts again from zero.
 
-## Administration connections while sealed
+## Administration connections while sealed { #connexions-dadministration-pendant-le-scellement }
 
 The audit log is only opened at unsealing. Connections to the administration port seen before
 then (successful and failed) are queued, up to 256 failures and 256 successes, then recorded at
@@ -134,7 +134,7 @@ unsealing. Beyond that, the log receives the `admin_events_dropped` event with t
 events lost (version 2.2.0). Take note of it: it is a sign of repeated attempts on the
 administration port.
 
-## Stopping the server
+## Stopping the server { #arreter-le-serveur }
 
 | Means | Effect |
 | --- | --- |
@@ -148,7 +148,7 @@ cases, the server restarts sealed.
     Specified (ADR 0028) but not yet coded: sealing by hardware module (PKCS#11 HSM) or by
     TPM. Only the quorum seal exists; `init` always chooses it.
 
-## See also
+## See also { #voir-aussi }
 
 - [Installing and initialising `hirzlad`](installer.md)
 - [`hirzlad admin` reference](reference.md)

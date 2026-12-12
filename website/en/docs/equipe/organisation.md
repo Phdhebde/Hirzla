@@ -18,7 +18,7 @@ these functions: it only displays the refusal messages they cause. Proposing a p
 application replies “Une politique d'organisation se propose avec « hirzla organisation ».”
 (*An organisation policy is proposed with “hirzla organisation”.*).
 
-## Account types
+## Account types { #types-de-compte }
 
 | Type | For whom | Specifics |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ application replies “Une politique d'organisation se propose avec « hirzla or
   (the key is rotated) actually withdraws their access: the expiry date does not erase what they
   have already read.
 
-## Policy locker
+## Policy locker { #casier-de-politique }
 
 The types and the policy live in a **policy locker**: a shared locker with no secrets, whose
 owners are those of the organisation, and in which every account is a Reader.
@@ -50,7 +50,7 @@ owners are those of the organisation, and in which every account is a Reader.
 4. Each user compares the fingerprint with an owner or the administrator, through another
    channel, then confirms it: `hirzla organisation confirmer EMPREINTE`.
 
-## Policy rules
+## Policy rules { #regles-de-la-politique }
 
 A policy sets rules per account type. It is proposed by an owner and must gather the quorum of
 the owners of the policy locker, like other [approvals](accords.md).
@@ -98,7 +98,7 @@ methodes = mot-de-passe, fido2, kit
 export = non
 ```
 
-## Commands
+## Commands { #commandes }
 
 | Command | Effect |
 | --- | --- |
@@ -111,13 +111,13 @@ export = non
 
 See [Server, devices, approvals](../cli/serveur.md).
 
-## Compatibility
+## Compatibility { #compatibilite }
 
 Once the policy locker has been registered, `hirzlad` produces version 2 invitation links, which
 Hirzla 2.2.0 refuses. The administrator can still produce a link in the old version with
 `hirzlad invitation --v1`.
 
-## Limitations
+## Limitations { #limites }
 
 !!! warning "Limitation"
     The policy is signed and verified, but it is the core on each workstation that applies it:

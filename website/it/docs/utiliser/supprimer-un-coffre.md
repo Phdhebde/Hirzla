@@ -13,7 +13,7 @@ dispositivi, ciò che viene eliminato non può essere recuperato.
     Esegua un'[esportazione cifrata](exporter-un-casier.md) degli scomparti da conservare, o una
     copia del file della cassaforte, se potrebbe averne bisogno. L'eliminazione è irreversibile.
 
-## Dall'applicazione
+## Dall'applicazione { #depuis-lapplication }
 
 1. Visualizzare la cassaforte da eliminare (la sua scheda, se ce ne sono più di una) e
    sbloccarla.
@@ -34,7 +34,7 @@ dispositivi, ciò che viene eliminato non può essere recuperato.
 In caso di errore (password errata, gesto annullato), il messaggio termina con «Rien n'a été
 supprimé.» (*Non è stato eliminato nulla.*) ed è possibile riprovare.
 
-### La prova dei 60 secondi
+### La prova dei 60 secondi { #la-preuve-de-60-secondes }
 
 La seconda conferma è un vero sblocco: l'applicazione blocca la cassaforte, poi la fa sbloccare di
 nuovo con la Sua password o con il Suo metodo. Il nucleo cancella solo se la cassaforte è stata
@@ -42,7 +42,7 @@ sbloccata **meno di 60 secondi** prima della richiesta; altrimenti la blocca e r
 rimasto aperto non può quindi eliminare la cassaforte per errore, e si applica il consueto freno
 ai tentativi di sblocco falliti.
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla coffres supprimer ALIAS
@@ -56,7 +56,7 @@ questo dispositivo.*).
 Non confonderlo con `hirzla coffres retirer ALIAS`, che rimuove soltanto la cassaforte
 dall'elenco e ne **conserva** il file. Vedere [Più casseforti](plusieurs-coffres.md).
 
-## Che cosa viene cancellato, e che cosa no
+## Che cosa viene cancellato, e che cosa no { #ce-qui-est-efface-et-ce-qui-ne-lest-pas }
 
 | Cancellato da Hirzla | Non cancellato |
 | --- | --- |
@@ -72,7 +72,7 @@ dall'elenco e ne **conserva** il file. Vedere [Più casseforti](plusieurs-coffre
     principale o con t parti del kit. Per un supporto da distruggere, cifrare l'intero disco
     (BitLocker, FileVault, LUKS) e cancellarlo con gli strumenti del sistema.
 
-## Cassaforte collegata a un server
+## Cassaforte collegata a un server { #coffre-relie-a-un-serveur }
 
 In modalità Server, l'eliminazione cancella anche la copia locale degli scomparti condivisi e il
 collegamento al server. Ma il dispositivo **resta registrato** sul server e negli scomparti

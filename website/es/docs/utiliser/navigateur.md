@@ -14,7 +14,7 @@ Para instalar la extensión y su host nativo, consulte
 [Instalar la extensión](../installer/extension.md). Las llaves de acceso (passkeys) tienen su
 propia página: [Llaves de acceso](cles-d-acces.md).
 
-## Antes de empezar
+## Antes de empezar { #avant-de-commencer }
 
 - Desbloquee la bóveda con la aplicación o con `hirzla unlock`. Con la bóveda bloqueada, la
   ventana de la extensión muestra «Le coffre est verrouillé. Ouvrez-le avec l'application ou
@@ -27,7 +27,7 @@ propia página: [Llaves de acceso](cles-d-acces.md).
 - El botón del candado en la parte superior de la ventana (**Verrouiller le coffre**, *Bloquear la
   bóveda*) bloquea todas las bóvedas desbloqueadas en este equipo.
 
-## Rellenar un usuario
+## Rellenar un usuario { #remplir-un-identifiant }
 
 1. Vaya a la página de inicio de sesión del sitio.
 2. Haga clic en el icono de Hirzla de la barra del navegador, o pulse ++alt+shift+h++ (atajo
@@ -44,7 +44,7 @@ Ningún usuario para esa dirección: «Aucun identifiant enregistré pour ce sit
 usuario guardado para este sitio exacto.*). Lista demasiado larga: «D'autres identifiants
 existent : utilisez l'application.» (*Existen otros usuarios: use la aplicación.*).
 
-### Qué se ofrece
+### Qué se ofrece { #ce-qui-est-propose }
 
 - Los secretos del tipo **Mot de passe** (*Contraseña*), fuera de la papelera, que tienen una
   dirección web.
@@ -55,7 +55,7 @@ existent : utilisez l'application.» (*Existen otros usuarios: use la aplicació
   consulta: la extensión lo indica («Coffre verrouillé : …», *Bóveda bloqueada: …*) y no ofrece
   sus usuarios. Consulte [Varias bóvedas](plusieurs-coffres.md).
 
-## Las reglas del origen
+## Las reglas del origen { #les-regles-de-lorigine }
 
 Estas reglas protegen contra el phishing: a un sitio falso no se le ofrece ninguna contraseña.
 
@@ -72,7 +72,7 @@ Para que un secreto se ofrezca en un sitio, añada la dirección exacta en el ca
 (une par ligne)** (*Direcciones web, una por línea*) del secreto, en la aplicación. Consulte
 [Gestionar sus secretos](secrets.md).
 
-## Guardar un usuario
+## Guardar un usuario { #enregistrer-un-identifiant }
 
 1. Escriba su usuario y su contraseña en la página, sin enviar todavía.
 2. Abra la ventana de la extensión y haga clic en **Enregistrer l'identifiant saisi** (*Guardar
@@ -103,7 +103,7 @@ Ofrecen los casilleros en los que usted puede escribir, incluido un casillero co
 su rol sea Editor o superior. Con un núcleo más antiguo, las listas no aparecen y el usuario va al
 casillero personal.
 
-## Generar una contraseña
+## Generar una contraseña { #generer-un-mot-de-passe }
 
 La tarjeta **Générateur** (*Generador*) de la ventana genera una contraseña a través del núcleo:
 
@@ -127,7 +127,7 @@ rellenar*). La contraseña se guarda en la bóveda antes de rellenarse: ya no pu
 cierra la página. Después, la extensión anuncia «Identifiant enregistré et rempli dans la page.»
 (*Usuario guardado y rellenado en la página.*).
 
-## Mensajes de error
+## Mensajes de error { #messages-derreur }
 
 | Mensaje | Qué hacer |
 | --- | --- |
@@ -138,7 +138,7 @@ cierra la página. Después, la extensión anuncia «Identifiant enregistré et 
 | «Saisissez d'abord un mot de passe dans la page.» (*Escriba primero una contraseña en la página.*) | Para **Enregistrer l'identifiant saisi**, la página debe contener la contraseña escrita. |
 | «Ce coffre n'est plus inscrit sur ce poste. Rouvrez Hirzla.» (*Esta bóveda ya no está registrada en este equipo. Vuelva a abrir Hirzla.*) | La bóveda se ha retirado o eliminado entretanto: cierre y vuelva a abrir la ventana. |
 
-## Limitaciones
+## Limitaciones { #limites }
 
 !!! warning "Limitación"
     La extensión no actualiza una contraseña existente: modifíquela en la aplicación. No escribe

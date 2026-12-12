@@ -12,14 +12,14 @@ dispositivo perso, rubato o eliminato. Queste funzioni sono disponibili dalla ve
 la registrazione di un dispositivo (ADR 0081, annunciata nelle note della 2.0.0, che non è stata
 pubblicata).
 
-## Dispositivo di certificazione
+## Dispositivo di certificazione { #appareil-de-certification }
 
 La postazione che si è unita per prima al server detiene la Sua **chiave di membro**: è un
 **dispositivo di certificazione**. Solo esso può aggiungere un dispositivo al Suo account e
 revocare un dispositivo. Un dispositivo aggiunto successivamente non è **mai** un dispositivo di
 certificazione: legge e scrive nei Suoi scomparti condivisi, ma non può né registrare né revocare.
 
-## L'elenco dei Suoi dispositivi
+## L'elenco dei Suoi dispositivi { #la-liste-de-vos-appareils }
 
 **Serveur › Vos appareils** mostra i dispositivi registrati a Suo nome, così come questa
 postazione li conosce dall'ultima sincronizzazione:
@@ -35,7 +35,7 @@ postazione li conosce dall'ultima sincronizzazione:
 
 Da riga di comando: `hirzla appareil liste`.
 
-## Aggiungere un dispositivo
+## Aggiungere un dispositivo { #ajouter-un-appareil }
 
 Nella versione 2.2.0, il dispositivo da aggiungere è una **postazione** su cui usa la **riga di
 comando**. L'applicazione per computer sa certificare un nuovo dispositivo, ma non sa essere essa
@@ -96,7 +96,7 @@ invito come codice QR*) dell'applicazione fa lo stesso.
     appareil** parla già di un telefono; nella versione 2.2.0, solo una postazione con la riga di
     comando può unirsi al Suo account. Vedere [Telefoni](../installer/telephones.md).
 
-## Revocare un dispositivo
+## Revocare un dispositivo { #revoquer-un-appareil }
 
 1. Da un **dispositivo di certificazione**, apra **Serveur › Vos appareils** e sincronizzi.
 2. Riconosca il dispositivo dal suo codice, poi faccia clic su **Révoquer** sulla sua riga.
@@ -126,7 +126,7 @@ chiave di membro. Revochi il dispositivo da un dispositivo di certificazione.*).
 Da riga di comando: `hirzla appareil revoquer APPAREIL` (conferma con `oui`, oppure `--oui` fuori
 da un terminale).
 
-### I segreti da cambiare
+### I segreti da cambiare { #les-secrets-a-changer }
 
 Dopo la revoca, il riquadro elenca i segreti degli scomparti che il dispositivo poteva leggere:
 «L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier : changez ces
@@ -135,7 +135,7 @@ revocato non riceverà più nulla. Ciò che leggeva già potrebbe averlo copiato
 password sui rispettivi siti o macchine, poi le aggiorni qui.*). Le cambi iniziando dalle più
 sensibili.
 
-## Cancellazione alla revoca
+## Cancellazione alla revoca { #effacement-a-la-revocation }
 
 Alla successiva connessione al server, un dispositivo revocato verifica la propria revoca firmata,
 poi **cancella i suoi scomparti condivisi** e il suo collegamento al server. Il suo scomparto
@@ -153,7 +153,7 @@ ritrovarli, aggiunga questa postazione al Suo account come nuovo dispositivo.*).
     prima potrebbe averlo copiato: solo il cambio delle password e la rotazione delle chiavi La
     proteggono.
 
-## Dispositivo perso o rubato
+## Dispositivo perso o rubato { #appareil-perdu-ou-vole }
 
 1. Da un altro dispositivo di certificazione, **lo revochi** immediatamente (vedere sopra). La
    cassaforte del dispositivo perso resta cifrata dalla sua password principale, ma la revoca gli
@@ -175,7 +175,7 @@ cassaforte solo se possiede ancora una copia del suo file.
     (`roles.md`) è implementato in una libreria ma non è esposto né nell'applicazione né nella riga
     di comando.
 
-## Se compare un dispositivo sconosciuto
+## Se compare un dispositivo sconosciuto { #si-un-appareil-inconnu-apparait }
 
 Il registro di trasparenza delle chiavi segnala «Appareil inconnu inscrit à votre nom»
 (*Dispositivo sconosciuto registrato a Suo nome*) quando un dispositivo che non ha registrato è

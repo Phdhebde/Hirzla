@@ -10,7 +10,7 @@ y 4): el propio núcleo lee y descifra la base, crea un secreto por entrada en s
 personal, recrea sus grupos como carpetas y conserva los archivos adjuntos. No necesita pasar por
 una exportación CSV en claro. Esta página explica cómo hacerlo y qué se conserva.
 
-## Lo que Hirzla aporta frente a KeePass
+## Lo que Hirzla aporta frente a KeePass { #ce-que-hirzla-apporte-par-rapport-a-keepass }
 
 Ambos guardan sus contraseñas en un archivo cifrado local, sin cuenta ni nube. Hirzla añade:
 
@@ -21,7 +21,7 @@ Ambos guardan sus contraseñas en un archivo cifrado local, sin cuenta ni nube. 
   ([modo Servidor](../decouvrir/modes.md));
 - una extensión de navegador que solo rellena en el origen exacto, por https.
 
-## Bases aceptadas
+## Bases aceptadas { #bases-acceptees }
 
 Hirzla acepta las bases KDBX 3.1 (y 3.0), 4.0 y 4.1, cifradas con AES-256 o ChaCha20, protegidas
 por una contraseña, un archivo de clave o ambos, de hasta 64 MiB y 100 000 entradas. Las bases
@@ -29,7 +29,7 @@ de KeePass 1 (`.kdb`, KDBX 2) y el cifrado Twofish se rechazan. El detalle, y el
 obsoleto que muestra una base rechazada, están en
 [Importar desde KeePass o un archivo CSV](../utiliser/importer.md#bases-acceptees).
 
-## Importar
+## Importar { #importer }
 
 1. En KeePass o KeePassXC, haga una copia de seguridad de su base y anote su contraseña y, si
    procede, la ubicación de su archivo de clave.
@@ -55,7 +55,7 @@ El archivo de la base no se modifica y no se envía a ninguna parte. Hirzla no g
 copia: una vez verificada la importación, conserve o elimine su base anterior según sus
 necesidades.
 
-## Lo que se conserva
+## Lo que se conserva { #ce-qui-est-repris }
 
 | En KeePass | En Hirzla |
 | --- | --- |
@@ -73,7 +73,7 @@ necesidades.
 | Fecha de caducidad | Campo personalizado «Expiration» |
 | Ajustes de autocompletado no estándar | Campo personalizado «Saisie automatique KeePass» |
 
-## Lo que no se conserva
+## Lo que no se conserva { #ce-qui-nest-pas-repris }
 
 - **El historial de las entradas**: solo se importa la versión actual; el informe cuenta las
   versiones descartadas.
@@ -95,7 +95,7 @@ carpeta, que después puede renombrar o mover.
     incluyen si exporta el casillero. Conserve su base de KeePass mientras pueda necesitar un
     archivo adjunto.
 
-## Después de la importación
+## Después de la importación { #apres-limport }
 
 1. Revise algunos secretos y compruebe usuarios, contraseñas y direcciones.
 2. Instale la [extensión de navegador](../installer/extension.md) para rellenar sus credenciales
@@ -108,7 +108,7 @@ carpeta, que después puede renombrar o mover.
     Eliminar la base `.kdbx` anterior no garantiza su borrado físico en un SSD. Sigue cifrada con
     su contraseña de KeePass: si esta era débil, cambie también las contraseñas más importantes.
 
-## Consulte también
+## Consulte también { #voir-aussi }
 
 - [Importar secretos](../utiliser/importer.md)
 - [Importar mediante CSV](migrer-csv.md), si viene de otro gestor

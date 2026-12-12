@@ -26,7 +26,7 @@ encrypted vault on your workstation, using hybrid classical and post-quantum cry
 ![Hirzla main window: the list of secrets on the left and a sealed password entry on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
 ![Hirzla main window: the list of secrets on the left and a sealed password entry on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
 
-## Hirzla at a glance
+## Hirzla at a glance { #hirzla-en-bref }
 
 The current version is **2.2.0**, released on 3 December 2026. Hirzla is written in Rust,
 its code and specifications are public, and it sends nothing over the network until you
@@ -35,44 +35,44 @@ connect it to a server.
 <div class="hz-cartes" markdown>
 
 <div class="hz-carte" markdown>
-### Encrypted on your workstation
+### Encrypted on your workstation { #chiffre-sur-votre-poste }
 The `hirzla-core` core encrypts and decrypts on your computer. It is the only process that
 holds the keys.
 </div>
 
 <div class="hz-carte" markdown>
-### Hybrid post-quantum
+### Hybrid post-quantum { #post-quantique-hybride }
 Every key exchange combines ECDH P-384 and ML-KEM-1024, every signature ECDSA P-384 and
 ML-DSA-87. Both must hold.
 </div>
 
 <div class="hz-carte" markdown>
-### Self mode or Server mode
+### Self mode or Server mode { #mode-self-ou-mode-serveur }
 A local vault, with no server and no account. Or shared lockers, roles and an audit log for
 a team.
 </div>
 
 <div class="hz-carte" markdown>
-### A blind server
+### A blind server { #un-serveur-aveugle }
 You host the `hirzlad` server yourself. It stores and distributes encrypted blocks, without
 ever holding a key that could open them.
 </div>
 
 <div class="hz-carte" markdown>
-### Offline first
+### Offline first { #hors-ligne-dabord }
 No telemetry, no online update checks, no CDN. Hirzla installs and runs on an air-gapped
 network.
 </div>
 
 <div class="hz-carte" markdown>
-### Open and verifiable
+### Open and verifiable { #libre-et-verifiable }
 AGPL-3.0 licence, `SHA256SUMS` checksums, Sigstore build provenance and an executables
 manifest signed by the publisher.
 </div>
 
 </div>
 
-## Where to start
+## Where to start { #par-ou-commencer }
 
 | You are | Start with | Then |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ manifest signed by the publisher.
 To find out exactly what each version contains, and what is not yet available, see
 [Feature status](decouvrir/fonctions.md).
 
-## Transparency
+## Transparency { #transparence }
 
 Hirzla is designed according to the recommendations of ANSSI (the French national
 cybersecurity agency). It has not been certified or qualified to date, and no third-party

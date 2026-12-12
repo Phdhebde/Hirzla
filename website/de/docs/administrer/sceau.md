@@ -13,7 +13,7 @@ von Shamir auf `N` **Treuhänder** aufgeteilt: `T` von `N` Anteilen genügen, um
 wiederherzustellen. Jeder Anteil ist signiert, und der Server prüft die Signatur gegen einen bei
 der Initialisierung gepinnten Schlüssel. Das Siegel gibt es seit Version 1.0.0.
 
-## Was das Siegel schützt und was nicht
+## Was das Siegel schützt und was nicht { #ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas }
 
 | Der Wurzelschlüssel des Servers öffnet | Er öffnet nicht |
 | --- | --- |
@@ -23,7 +23,7 @@ der Initialisierung gepinnten Schlüssel. Das Siegel gibt es seit Version 1.0.0.
 Ohne Quorum zeigt eine Kopie des Datenverzeichnisses nur den Kopf `hirzlad.seal` und das
 Audit-Protokoll, beide im Klartext, sowie versiegelte Datensätze.
 
-## Treuhänder und Schwellenwert wählen
+## Treuhänder und Schwellenwert wählen { #choisir-les-depositaires-et-le-seuil }
 
 - Der Schwellenwert `T` beträgt mindestens 2; die Zahl der Anteile `N` reicht von `T` bis 255.
 - Wählen Sie `N` größer als `T`, damit fehlende oder verlorene Treuhänder verkraftet werden: Bei
@@ -41,7 +41,7 @@ ermöglicht es, die Anteile eines bestehenden Servers neu zu erzeugen.
     werden. Bleiben weniger als `T` Anteile verfügbar, lässt sich der Server nicht mehr
     entsiegeln: Sie müssen einen neuen installieren, und jedes Mitglied muss ihm beitreten.
 
-## Anteile verwahren
+## Anteile verwahren { #garder-les-parts }
 
 - Eine Datei `share-N.bin` ist ein Anteil **im Klartext**, ohne Passwort. Bewahren Sie sie offline
   auf, in der Verantwortung ihres Treuhänders (physischer Tresor, verschlüsselter Datenträger).
@@ -49,7 +49,7 @@ ermöglicht es, die Anteile eines bestehenden Servers neu zu erzeugen.
 - Speichern Sie die Anteile nicht zusammen mit den Sicherungen des Datenverzeichnisses.
 - Löschen Sie nach der Initialisierung den Ordner `--shares-out` auf dem Server.
 
-## Den Server entsiegeln
+## Den Server entsiegeln { #desceller-le-serveur }
 
 `hirzlad serve` startet immer **versiegelt**. Solange er versiegelt ist:
 
@@ -116,7 +116,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 4. Der Treuhänder löscht seinen Anteil vom Verwaltungsarbeitsplatz, falls er dort nicht auf
    einem Wechseldatenträger lag.
 
-### Mögliche Ablehnungen
+### Mögliche Ablehnungen { #refus-possibles }
 
 | Meldung | Ursache |
 | --- | --- |
@@ -128,7 +128,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
 Ein während eines Starts übergebener Anteil zählt nur für diesen Start. Nach einem Stopp beginnt
 die Zählung wieder bei null.
 
-## Verwaltungsverbindungen während der Versiegelung
+## Verwaltungsverbindungen während der Versiegelung { #connexions-dadministration-pendant-le-scellement }
 
 Das Audit-Protokoll wird erst bei der Entsiegelung geöffnet. Die vorher beobachteten Verbindungen
 zum Verwaltungsport (erfolgreiche und fehlgeschlagene) werden in einer Warteschlange gehalten,
@@ -136,7 +136,7 @@ höchstens 256 Fehlschläge und 256 Erfolge, und bei der Entsiegelung eingetrage
 erhält das Protokoll das Ereignis `admin_events_dropped` mit der Zahl der verlorenen Ereignisse
 (Version 2.2.0). Achten Sie darauf: Es ist ein Zeichen wiederholter Versuche am Verwaltungsport.
 
-## Den Server stoppen
+## Den Server stoppen { #arreter-le-serveur }
 
 | Mittel | Wirkung |
 | --- | --- |
@@ -150,7 +150,7 @@ ein. In beiden Fällen startet der Server versiegelt neu.
     Spezifiziert (ADR 0028), aber noch nicht programmiert: Siegel durch ein Hardwaremodul
     (HSM PKCS#11) oder durch ein TPM. Es gibt nur das Quorum-Siegel; `init` wählt immer dieses.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [`hirzlad` installieren und initialisieren](installer.md)
 - [Referenz von `hirzlad admin`](reference.md)

@@ -14,7 +14,7 @@ This page explains each alert and what to do. These protections have existed sin
 Alerts are displayed in a banner at the top of the application (**Voir le détail** (*View
 details*) button), in the status badge in the top bar, and in the **Serveur** (*Server*) view.
 
-## Overview
+## Overview { #vue-densemble }
 
 | Alert | What happens | What you do |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ details*) button), in the status badge in the top bar, and in the **Serveur** (*
 | “Empreinte à confirmer” (*Fingerprint to confirm*) | The server fingerprint has not been confirmed yet | Compare it with the administrator ([Join a server](index.md)) |
 | Log alerts (usurped key, unknown device, unknown display name…) | An entry in your name did not come from you | See below |
 
-## Quarantine
+## Quarantine { #quarantaine }
 
 A change goes into quarantine when it was written **while its author was being removed** (for
 example by a device that had not yet received the removal), or when it belongs to a **divergent
@@ -61,7 +61,7 @@ owners.
 On the command line: `hirzla quarantaine CASIER`, then `hirzla quarantaine CASIER accepter OP…`
 or `rejeter OP…`.
 
-## Frozen writes
+## Frozen writes { #ecritures-gelees }
 
 The key log announces the removal of a member from a locker, but the server has not sent you the
 corresponding operation for **more than an hour**. To avoid writing secrets that a removed member
@@ -77,7 +77,7 @@ frozen in a shared locker.*).
 ![Shared locker with frozen writes, with the alert banner](/assets/captures/casier-gele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Shared locker with frozen writes, with the alert banner](/assets/captures/casier-gele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Suspicious log
+## Suspicious log { #registre-suspect }
 
 The **Registre de transparence des clés** (*Key transparency log*) card displays “Registre
 suspect : partage suspendu” when the server presents an inconsistent log: recalculated root
@@ -89,7 +89,7 @@ or contradictory proof.
 - The core refuses any new role grant and any new shared locker.
 - The state does not return to healthy by itself. Inform your security administrator.
 
-## Key log alerts
+## Key log alerts { #alertes-du-registre-des-cles }
 
 The **Registre de transparence des clés** card also lists these alerts:
 
@@ -106,14 +106,14 @@ The **Registre de transparence des clés** card also lists these alerts:
 
 To revoke an unknown device, see also [Your devices](appareils.md).
 
-## Lost access
+## Lost access { #acces-perdu }
 
 “Accès perdu : le serveur ne vous sert plus ce casier. Demandez l'accès à son propriétaire.”
 (*Access lost: the server no longer serves you this locker. Ask its owner for access.*) You have
 been removed from the locker, or the server no longer sends it to you. Ask an owner of the
 locker to add you again.
 
-## Unreachable server
+## Unreachable server { #serveur-injoignable }
 
 “Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis
 réessayez. Vos secrets restent disponibles sur ce poste.” (*Server unreachable, or secure
@@ -124,7 +124,7 @@ Nothing is lost: your lockers remain readable and editable, and changes are sent
 synchronisation. If the connection fails on a network that works, inform the server
 administrator.
 
-## The server refuses this workstation
+## The server refuses this workstation { #le-serveur-refuse-ce-poste }
 
 “Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
 son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
@@ -137,7 +137,7 @@ The server deliberately does not say which of the two causes applies. If your ac
 been requested, wait for it to be created; if the device has been revoked, add it to your
 account again (see [Your devices](appareils.md)).
 
-## Other synchronisation states
+## Other synchronisation states { #autres-etats-de-la-synchronisation }
 
 The badge in the top bar can also display “Refusé par le serveur” (*Refused by the server*) or
 “Synchronisation impossible” (*Synchronisation impossible*); the details appear in the

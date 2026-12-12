@@ -22,9 +22,9 @@ Die Einstellungen werden an drei Orten gespeichert:
 ![Einstellungen, Registerkarte Général: Karten Affichage und Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Einstellungen, Registerkarte Général: Karten Affichage und Sur ce poste](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Registerkarte Général
+## Registerkarte Général { #onglet-general }
 
-### Affichage (*Anzeige*)
+### Affichage (*Anzeige*) { #affichage }
 
 | Einstellung | Auswahl | Standard |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Die Einstellungen werden an drei Orten gespeichert:
 
 Diese beiden Einstellungen gelten sofort.
 
-### Sur ce poste (*Auf diesem Rechner*)
+### Sur ce poste (*Auf diesem Rechner*) { #sur-ce-poste }
 
 | Einstellung | Auswahl | Standard |
 | --- | --- | --- |
@@ -54,9 +54,9 @@ Siehe [Automatisches Ausfüllen](saisie-automatique.md).
 ![Karte Sur ce poste: Infobereich und Anwendungen ohne Eingabewarnung](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Karte Sur ce poste: Infobereich und Anwendungen ohne Eingabewarnung](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Registerkarte Sécurité
+## Registerkarte Sécurité { #onglet-securite }
 
-### Coffre (*Tresor*)
+### Coffre (*Tresor*) { #coffre }
 
 | Einstellung | Auswahl | Standard |
 | --- | --- | --- |
@@ -85,14 +85,14 @@ unverändert in der Liste der Anwendung.
     der Zwischenablage begrenzen: Es gilt der strengere Wert. Siehe
     [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
-### Mot de passe maître (*Master-Passwort*)
+### Mot de passe maître (*Master-Passwort*) { #mot-de-passe-maitre }
 
 Felder „Mot de passe actuel“ (*Aktuelles Passwort*), „Nouveau mot de passe“ (*Neues Passwort*;
 mindestens 12 Zeichen) und „Confirmation“ (*Bestätigung*), Schaltfläche **Changer le mot de
 passe** (*Passwort ändern*). Der Kern versiegelt den Tresorschlüssel neu; Ihre Geheimnisse werden
 nicht neu verschlüsselt, und das alte Passwort öffnet den Tresor nicht mehr.
 
-### Déverrouillage (*Entsperren*)
+### Déverrouillage (*Entsperren*) { #deverrouillage }
 
 | Element | Standard |
 | --- | --- |
@@ -103,7 +103,7 @@ nicht neu verschlüsselt, und das alte Passwort öffnet den Tresor nicht mehr.
 
 Siehe [Sperren und entsperren](deverrouillage.md).
 
-### Kit de recouvrement (*Wiederherstellungskit*)
+### Kit de recouvrement (*Wiederherstellungskit*) { #kit-de-recouvrement }
 
 | Einstellung | Grenzen | Standard |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Schaltfläche wird zu **Remplacer le kit…** (*Kit ersetzen …*), wenn ein Kit
 le kit** (*Kit entfernen*) löscht es. Siehe
 [Wiederherstellungskit und Master-Passwort](recouvrement.md).
 
-### Protection des processus (*Prozessschutz*)
+### Protection des processus (*Prozessschutz*) { #protection-des-processus }
 
 Eine schreibgeschützte Tabelle zeigt für den **Noyau** (*Kern*) und die **Application**
 (*Anwendung*) den Zustand von drei Systemmaßnahmen:
@@ -132,7 +132,7 @@ web)“ (*Nicht versucht (Web-Engine)*). Das Sperren des Speichers ist nur unter
 nur, wenn das System es erlaubt (zum Beispiel `LimitMEMLOCK=infinity` für den Dienst): siehe
 [Bedrohungsmodell und Grenzen](../securite/modele-de-menace.md).
 
-## Registerkarte Données
+## Registerkarte Données { #onglet-donnees }
 
 | Karte | Was sie tut | Seite |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ nur, wenn das System es erlaubt (zum Beispiel `LimitMEMLOCK=infinity` für den D
 | Export chiffré d'un casier (*Verschlüsselter Export eines Schließfachs*) | „Casier“ (*Schließfach*), dann „Phrase de passe tirée par Hirzla (huit mots, recommandé)“ (*Von Hirzla erzeugte Passphrase (acht Wörter, empfohlen)*; Standard) oder „Mot de passe choisi“ (*Selbst gewähltes Passwort*; mindestens 16 Zeichen), und **Exporter…** (*Exportieren …*) | [Schließfach exportieren](exporter-un-casier.md) |
 | Supprimer ce coffre (*Diesen Tresor löschen*) | **Supprimer ce coffre…** löscht den angezeigten Tresor nach zwei Bestätigungen von diesem Rechner | [Tresor löschen](supprimer-un-coffre.md) |
 
-## Server-Ansicht
+## Server-Ansicht { #vue-serveur }
 
 Im Server-Modus befinden sich die Verbindungseinstellungen unter **Serveur**, nicht unter
 **Réglages**:
@@ -155,7 +155,7 @@ Server, und nur mit dem angebundenen Server. Die Schaltfläche **Synchroniser** 
 oben im Fenster startet jederzeit eine Synchronisierung. Siehe
 [Einem Server beitreten](../equipe/index.md).
 
-## Einstellungen der Erweiterung
+## Einstellungen der Erweiterung { #reglages-de-lextension }
 
 Das Fenster der Erweiterung hat eigene Einstellungen: **Clés d'accès** (*Passkeys*; standardmäßig
 deaktiviert) und den Generator (Länge 20, Symbole aktiviert). Siehe [Passkeys](cles-d-acces.md)

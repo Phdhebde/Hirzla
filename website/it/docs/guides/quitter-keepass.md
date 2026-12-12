@@ -11,7 +11,7 @@ scomparto personale, ricrea i Suoi gruppi come cartelle e conserva gli allegati.
 necessario passare da un'esportazione CSV in chiaro. Questa pagina spiega come procedere e che
 cosa viene ripreso.
 
-## Che cosa offre Hirzla rispetto a KeePass
+## Che cosa offre Hirzla rispetto a KeePass { #ce-que-hirzla-apporte-par-rapport-a-keepass }
 
 Entrambi conservano le Sue password in un file cifrato locale, senza account né cloud. Hirzla
 aggiunge:
@@ -24,7 +24,7 @@ aggiunge:
   ([modalità Server](../decouvrir/modes.md));
 - un'estensione del browser che compila solo sull'origine esatta, in https.
 
-## Database accettati
+## Database accettati { #bases-acceptees }
 
 Hirzla accetta i database KDBX 3.1 (e 3.0), 4.0 e 4.1, cifrati in AES-256 o ChaCha20, protetti
 da una password, da un file chiave o da entrambi, fino a 64 MiB e 100 000 voci. I database
@@ -32,7 +32,7 @@ KeePass 1 (`.kdb`, KDBX 2) e la cifratura Twofish vengono rifiutati. I dettagli,
 di errore non aggiornato che mostra un database rifiutato, si trovano in
 [Importare da KeePass o da un file CSV](../utiliser/importer.md#bases-acceptees).
 
-## Importare
+## Importare { #importer }
 
 1. In KeePass o KeePassXC, faccia un backup del Suo database e annoti la sua password e,
    all'occorrenza, la posizione del suo file chiave.
@@ -58,7 +58,7 @@ Il file del database non viene modificato e non viene inviato da nessuna parte. 
 conserva una copia: una volta verificata l'importazione, conservi o elimini il vecchio database
 secondo le Sue esigenze.
 
-## Che cosa viene ripreso
+## Che cosa viene ripreso { #ce-qui-est-repris }
 
 | In KeePass | In Hirzla |
 | --- | --- |
@@ -76,7 +76,7 @@ secondo le Sue esigenze.
 | Data di scadenza | Campo personalizzato «Expiration» |
 | Impostazioni di digitazione automatica non standard | Campo personalizzato «Saisie automatique KeePass» |
 
-## Che cosa non viene ripreso
+## Che cosa non viene ripreso { #ce-qui-nest-pas-repris }
 
 - **La cronologia delle voci**: viene importata solo la versione attuale; il resoconto conta
   le versioni tralasciate.
@@ -98,7 +98,7 @@ nella stessa cartella, che può rinominare o spostare in seguito.
     riga di comando. Vengono ripresi se esporta lo scomparto. Conservi il Suo database KeePass
     finché potrebbe avere bisogno di un file allegato.
 
-## Dopo l'importazione
+## Dopo l'importazione { #apres-limport }
 
 1. Scorra alcuni segreti e verifichi nomi utente, password e indirizzi.
 2. Installi l'[estensione del browser](../installer/extension.md) per compilare le Sue
@@ -112,7 +112,7 @@ nella stessa cartella, che può rinominare o spostare in seguito.
     Resta cifrato con la sua password KeePass: se questa era debole, cambi anche le password più
     importanti.
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [Importare segreti](../utiliser/importer.md)
 - [Importare tramite CSV](migrer-csv.md), se proviene da un altro gestore

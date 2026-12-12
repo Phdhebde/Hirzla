@@ -10,7 +10,7 @@ detect a server that cheats. In short: `hirzlad` relays operations encrypted and
 workstations; it holds no locker key, can neither read a secret nor grant itself a right, and a
 transparency log lets workstations spot a substituted key.
 
-## What `hirzlad` sees, and what it does not
+## What `hirzlad` sees, and what it does not { #ce-que-voit-hirzlad-et-ce-quil-ne-voit-pas }
 
 | The server sees | The server does not see |
 | --- | --- |
@@ -31,7 +31,7 @@ A test in the repository simulates a **total compromise** of the server (access 
 it stores and to its keys) and checks that it unseals no secret and forges no grant. Another
 test checks, under `strace`, that `hirzlad` opens no outbound connection.
 
-## Roles carried by keys
+## Roles carried by keys { #des-roles-portes-par-des-cles }
 
 A right is not a row in a server database: it is a key or a signature.
 
@@ -52,12 +52,12 @@ is not what provides the protection. See [Shared lockers and roles](../equipe/ca
     The organisation policy (account types, rules) is signed, but enforced by the workstation's
     core: a modified client can ignore it.
 
-## The key transparency log
+## The key transparency log { #le-registre-de-transparence-des-cles }
 
 In an end-to-end encrypted system, the server distributes the public keys. If it substituted
 one, it would receive the next share. The log makes this substitution detectable.
 
-### How it works
+### How it works { #comment-il-fonctionne }
 
 - `hirzlad` keeps an **append-only** log: each member's key, each device's certificate, each
   device revocation, each removal of a member from a locker, each member's profile (display
@@ -68,7 +68,7 @@ one, it would receive the next share. The log makes this substitution detectable
   keeps the latest head. It checks that a recipient is recorded, with the right key, before
   wrapping a locker key for them.
 
-### What it detects
+### What it detects { #ce-quil-detecte }
 
 | Situation | What the workstation does |
 | --- | --- |
@@ -82,7 +82,7 @@ one, it would receive the next share. The log makes this substitution detectable
 A suspect log never becomes healthy again on its own. See
 [Quarantine, freezing, suspect log](../equipe/alertes.md).
 
-### What it does not detect
+### What it does not detect { #ce-quil-ne-detecte-pas }
 
 - **Before the first head is received**, verification relies on trust on first contact: compare
   the server fingerprint out of band when connecting to the server, and a member's fingerprint
@@ -105,7 +105,7 @@ Full specification:
 [`docs/transparence.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/transparence.md)
 (in French).
 
-## Quorum, quarantine and freezing
+## Quorum, quarantine and freezing { #quorum-quarantaine-et-gel }
 
 | Mechanism | In short |
 | --- | --- |
@@ -116,7 +116,7 @@ Full specification:
 Details: [Approvals and quorum](../equipe/accords.md) and
 [Quarantine, freezing, suspect log](../equipe/alertes.md).
 
-## Revocation
+## Revocation { #revocation }
 
 - **Revoking a device**: the member key signs the revocation, the key of each locker concerned
   is rotated, and the **Vos appareils** (*Your devices*) list shows the secrets the device could

@@ -13,7 +13,7 @@ In una frase: le chiavi e i segreti in chiaro esistono solo in un processo, il n
 `hirzla-core`, sulla postazione; l'interfaccia, l'estensione e la riga di comando comunicano con lui
 senza vederne le chiavi, e il server `hirzlad` riceve solo blocchi cifrati.
 
-## Librerie (`crates/`)
+## Librerie (`crates/`) { #bibliotheques-crates }
 
 | Crate | Ruolo |
 | --- | --- |
@@ -25,7 +25,7 @@ senza vederne le chiavi, e il server `hirzlad` riceve solo blocchi cifrati.
 | `hirzla-audit` | Registro di audit concatenato e firmato, punti di controllo, esportazione, strumento `hirzla-audit-verify`. |
 | `hirzla-core` | Il nucleo: assembla il tutto, gira in un processo isolato, è l'unico detentore delle chiavi, fornisce l'API locale. |
 
-## Applicazioni (`apps/`) e altre cartelle
+## Applicazioni (`apps/`) e altre cartelle { #applications-apps-et-autres-dossiers }
 
 | Cartella | Prodotto | Ruolo |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ senza vederne le chiavi, e il server `hirzlad` riceve solo blocchi cifrati.
     Fuori dai file pubblicati: le app Android (`apps/mobile`) e iOS (`apps/ios`) non fanno parte di
     alcuna versione pubblicata.
 
-## Verso delle dipendenze
+## Verso delle dipendenze { #sens-des-dependances }
 
 Una freccia `A ← B` si legge «B dipende da A».
 
@@ -65,7 +65,7 @@ Regole:
 - i client (`apps/cli`, `apps/desktop`, `apps/native-host`) passano per `hirzla-core` e la sua
   API locale.
 
-## Processi di una postazione
+## Processi di una postazione { #processus-dun-poste }
 
 | Processo | Vede dati in chiaro | Comunica con |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ sul processo. I dettagli e i limiti si trovano in
     In iOS il nucleo gira su un thread dell'applicazione e non in un processo separato
     (ADR 0090). In Android gira in un servizio `:core` separato (ADR 0080).
 
-## Confini di fiducia
+## Confini di fiducia { #frontieres-de-confiance }
 
 | Confine | Protezione |
 | --- | --- |
@@ -97,7 +97,7 @@ sul processo. I dettagli e i limiti si trovano in
 | Server ↔ sigillo | La chiave radice del server è suddivisa tra i depositari con Shamir; il server si avvia sigillato e attende un quorum di quote. |
 | Editore ↔ postazione | Manifesto dei client e pacchetti di aggiornamento firmati con la chiave dell'editore ibrida; nessuna verifica online (ADR 0042, 0043, 0063). |
 
-## Per approfondire
+## Per approfondire { #pour-aller-plus-loin }
 
 - [`docs/architecture.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/architecture.md)
   (in francese), il documento di architettura di riferimento;

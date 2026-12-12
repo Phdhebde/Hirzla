@@ -11,7 +11,7 @@ kompromittierter Arbeitsplatz kann die anderen Eigentümer daher nicht verdräng
 Zustimmungen reisen versiegelt über den Server, der sie weder lesen noch signieren kann; jeder
 Arbeitsplatz prüft jede Signatur. Verfügbar seit Version 1.0.0 (ADR 0044 und 0070).
 
-## Aktionen, die eine Zustimmung verlangen
+## Aktionen, die eine Zustimmung verlangen { #les-actions-qui-exigent-un-accord }
 
 | Aktion | Zustimmung erforderlich |
 | --- | --- |
@@ -21,7 +21,7 @@ Arbeitsplatz prüft jede Signatur. Verfügbar seit Version 1.0.0 (ADR 0044 und 0
 | Einen Eigentümer mit geringerem Dienstalter entfernen oder seine Rolle ändern | Nein: Der Dienstältere handelt allein |
 | Jede andere Aktion (ein Mitglied hinzufügen, die Rolle eines Nicht-Eigentümers ändern…) | Nein |
 
-## Das Quorum
+## Das Quorum { #le-quorum }
 
 - Das Quorum ist die Anzahl der Eigentümer, die der Aktion zustimmen müssen, **Sie
   eingeschlossen**. Es beträgt standardmäßig **2** und lässt sich pro Schließfach von 2 bis 16
@@ -35,7 +35,7 @@ Arbeitsplatz prüft jede Signatur. Verfügbar seit Version 1.0.0 (ADR 0044 und 0
   Eigentümer müssen dem Entfernen eines dienstälteren Eigentümers, einer Änderung seiner Rolle
   oder des Quorums zustimmen.*)
 
-## Eine Anfrage vorbereiten
+## Eine Anfrage vorbereiten { #preparer-une-demande }
 
 1. Öffnen Sie das Schließfach, dann **Membres et rôles** (*Mitglieder und Rollen*).
 2. Klicken Sie in der Zeile des betroffenen Eigentümers auf **Demander l'accord pour le
@@ -66,7 +66,7 @@ von N Zustimmungen (Ihre).*) an, dann, wie sie versendet wird:
 
 Das betroffene Mitglied wird vom Server nicht benachrichtigt.
 
-## Eine empfangene Anfrage prüfen und signieren
+## Eine empfangene Anfrage prüfen und signieren { #examiner-et-signer-une-demande-recue }
 
 Anfragen treffen bei der Synchronisierung ein, unter **Serveur › Accords entre propriétaires ›
 Demandes à examiner** (*Server › Zustimmungen zwischen Eigentümern › Zu prüfende Anfragen*).
@@ -91,7 +91,7 @@ Ihre Zustimmung wird mit dem Schlüssel Ihres Arbeitsplatzes signiert und gilt n
 Anfrage. Sind Sie das betroffene Mitglied oder nicht mehr Eigentümer des Schließfachs, erscheint
 die Anfrage ohne Signaturschaltfläche.
 
-## Ihre Anfrage verfolgen und anwenden
+## Ihre Anfrage verfolgen und anwenden { #suivre-et-appliquer-votre-demande }
 
 **Serveur › Accords entre propriétaires › Vos demandes** (*Ihre Anfragen*) listet Ihre laufenden
 Anfragen auf:
@@ -118,7 +118,7 @@ Wenn das Quorum erreicht ist:
 **Abandonner** verwirft die Anfrage und die bereits gesammelten Zustimmungen. Eine Anfrage läuft
 nicht ab; der Server bewahrt die Zustimmungspost höchstens 30 Tage auf.
 
-## Per Kopie austauschen, ohne Umweg über den Server
+## Per Kopie austauschen, ohne Umweg über den Server { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Anfragen und Zustimmungen sind auch Texte, die Sie auf anderem Weg übermitteln können
 (Messenger, USB-Stick). Klappen Sie **Échanger par copie, sans passer par le serveur** (*Per
@@ -141,7 +141,7 @@ Eine veränderte Zustimmung, eine von einem Nicht-Eigentümer signierte, eine be
 eine für eine andere Anfrage bestimmte Zustimmung wird abgelehnt: „Accord refusé : …“
 (*Zustimmung abgelehnt: …*).
 
-## Per Kommandozeile
+## Per Kommandozeile { #en-ligne-de-commande }
 
 ```sh
 hirzla accord preparer Atelier retrait MEMBRE      # oder: role MEMBRE ROLE, quorum 3

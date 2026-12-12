@@ -13,7 +13,7 @@ Anwendung, die ihn empfangen wird, und drückt nie die Eingabetaste.
 Funktion verfügbar seit Version 1.0.0 (ADR 0072), unter **Windows** und unter **Linux in einer
 X11-Sitzung**.
 
-## Unterstützte Systeme
+## Unterstützte Systeme { #systemes-pris-en-charge }
 
 | System | Automatisches Ausfüllen |
 | --- | --- |
@@ -28,7 +28,7 @@ Auf einem nicht unterstützten System erscheint die Schaltfläche **Saisir dans 
 !!! warning "Noch nicht verfügbar"
     Spezifiziert (ADR 0072), aber noch nicht programmiert: automatisches Ausfüllen unter macOS.
 
-## In eine Anwendung eingeben
+## In eine Anwendung eingeben { #saisir-dans-une-application }
 
 1. Setzen Sie in der anderen Anwendung den Cursor in das gewünschte Feld.
 2. Kehren Sie zu Hirzla zurück, öffnen Sie die Detailansicht des Geheimnisses und klicken Sie auf
@@ -53,7 +53,7 @@ Auf einem nicht unterstützten System erscheint die Schaltfläche **Saisir dans 
 Unmittelbar vor dem ersten Tastendruck prüft Hirzla noch einmal, ob das Fenster mit dem
 Tastaturfokus dasselbe ist wie das angekündigte. Hat es sich geändert, wird nichts getippt.
 
-## Was eingegeben werden kann
+## Was eingegeben werden kann { #ce-qui-peut-etre-saisi }
 
 | Typ des Geheimnisses | Angebotene Auswahl unter „Que saisir ?“ |
 | --- | --- |
@@ -71,7 +71,7 @@ enthalten: Eine mehrzeilige Notiz wird abgelehnt.
     Spezifiziert (ADR 0072), aber noch nicht programmiert: die Eingabe des TOTP-Einmalcodes.
     Kopieren Sie den Code in der Detailansicht mit **Copier le code TOTP** (*TOTP-Code kopieren*).
 
-## Die Warnung und Terminals
+## Die Warnung und Terminals { #lavertissement-et-les-terminaux }
 
 - In der Warnung überspringt das Kästchen **Ne plus m'avertir pour cette application** (*Für diese
   Anwendung nicht mehr warnen*) diesen Schritt beim nächsten Mal: Hirzla tippt, sobald die
@@ -85,7 +85,7 @@ enthalten: Eine mehrzeilige Notiz wird abgelehnt.
   rester dans l'historique des commandes.“ (*Dies ist ein Terminal: Was dort eingegeben wird, kann
   im Befehlsverlauf bleiben.*). Das Kästchen wird dort nicht angeboten.
 
-## Einschränkungen
+## Einschränkungen { #limites }
 
 !!! warning "Einschränkung"
     Nach der Eingabe ist der Wert für die empfangende Anwendung und jedes Programm sichtbar, das

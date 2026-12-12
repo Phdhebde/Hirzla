@@ -17,7 +17,7 @@ Le cartelle esistono dalla versione 1.1.0.
 | Annidamento | No | Fino a 32 livelli |
 | Nome sigillato | Sì | Sì, come il resto dello scomparto |
 
-## Gli scomparti della cassaforte
+## Gli scomparti della cassaforte { #les-casiers-de-votre-coffre }
 
 La sezione «Casiers» (*Scomparti*) del riquadro di sinistra elenca gli scomparti della
 cassaforte:
@@ -31,7 +31,7 @@ Fare clic su uno scomparto mostra i segreti archiviati **nella sua radice**; que
 compaiono aprendo la cartella. **Tous les secrets** (*Tutti i segreti*) mostra tutto, comunque sia
 organizzato.
 
-### Scomparti condivisi
+### Scomparti condivisi { #casiers-partages }
 
 In modalità Server, **Nouveau casier partagé…** (*Nuovo scomparto condiviso…*, sotto l'elenco
 degli scomparti) crea uno scomparto che si può aprire ad altri membri. L'intestazione di uno
@@ -43,7 +43,7 @@ condiviso · il Suo ruolo: …*) e propone **Membres et rôles** (*Membri e ruol
     L'applicazione non crea scomparti non condivisi e non rinomina uno scomparto. Un segreto non
     passa da uno scomparto all'altro: occorre ricrearlo nello scomparto desiderato.
 
-## Creare e gestire le cartelle
+## Creare e gestire le cartelle { #creer-et-gerer-des-dossiers }
 
 ![Cartella «Finances» visualizzata, con i pulsanti Nouveau dossier, Renommer, Déplacer… e Supprimer…](/assets/captures/dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Cartella «Finances» visualizzata, con i pulsanti Nouveau dossier, Renommer, Déplacer… e Supprimer…](/assets/captures/dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -51,7 +51,7 @@ condiviso · il Suo ruolo: …*) e propone **Membres et rôles** (*Membri e ruol
 Scegliere uno scomparto o una cartella nel riquadro di sinistra. Sopra l'elenco compaiono il
 percorso (per esempio «Personnel / Finances») e quattro pulsanti.
 
-### Creare una cartella
+### Creare una cartella { #creer-un-dossier }
 
 1. Scegliere lo scomparto (per una cartella nella radice) o la cartella superiore.
 2. Fare clic su **Nouveau dossier** (*Nuova cartella*).
@@ -62,12 +62,12 @@ La cartella compare sotto la cartella superiore, nel riquadro di sinistra; i pul
 (*Espandi*) e **Replier** (*Comprimi*) aprono o chiudono la struttura ad albero. Due cartelle
 vicine possono avere lo stesso nome.
 
-### Rinominare una cartella
+### Rinominare una cartella { #renommer-un-dossier }
 
 Scegliere la cartella, fare clic su **Renommer** (*Rinomina*), inserire il nuovo nome, poi
 **Renommer**.
 
-### Spostare una cartella
+### Spostare una cartella { #deplacer-un-dossier }
 
 1. Scegliere la cartella, poi **Déplacer…** (*Sposta…*).
 2. In «Destination» (*Destinazione*), scegliere un'altra cartella dello stesso scomparto, o
@@ -80,7 +80,7 @@ sotto una delle sue discendenti, né in un altro scomparto.
 ![Finestra «Déplacer « Finances »» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Finestra «Déplacer « Finances »» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Eliminare una cartella
+### Eliminare una cartella { #supprimer-un-dossier }
 
 Scegliere la cartella, poi **Supprimer…** (*Elimina…*). La conferma «Supprimer le dossier ?»
 (*Eliminare la cartella?*) indica le sottocartelle eliminate con essa e se alcuni segreti
@@ -91,7 +91,7 @@ I segreti non vengono cancellati: sono nel **Corbeille** (*Cestino*), da cui è 
 ripristinarli. Un segreto ripristinato la cui cartella non esiste più compare nella cartella
 superiore più vicina, o nella radice.
 
-## Archiviare un segreto
+## Archiviare un segreto { #ranger-un-secret }
 
 - **Alla creazione**: un segreto creato mentre è visualizzata una cartella viene archiviato lì.
 - **In seguito**: sulla scheda, menu **⋯** › **Déplacer…**, scegliere la destinazione, poi
@@ -99,7 +99,7 @@ superiore più vicina, o nella radice.
   nel suo scomparto: cambia solo la sua collocazione.*) Questo menu compare solo se lo scomparto
   ha almeno una cartella.
 
-## Cartelle in modalità Server
+## Cartelle in modalità Server { #dossiers-en-mode-serveur }
 
 Le cartelle di uno scomparto condiviso si sincronizzano con esso. Creare, rinominare, spostare o
 eliminare una cartella richiede il diritto di scrivere nello scomparto (ruolo Editor o superiore).
@@ -109,7 +109,7 @@ ricollocarla.
 
 Lo scomparto conta al massimo 2 048 cartelle, eliminate incluse.
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla dossier liste                          # albero dello scomparto personale

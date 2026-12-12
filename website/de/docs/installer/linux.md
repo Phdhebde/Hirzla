@@ -15,7 +15,7 @@ Nachfolger. Für einen Rechner ohne grafische Oberfläche enthält ein Archiv nu
     sind nicht mit GPG signiert und werden nicht über ein Paket-Repository verteilt: Überprüfen
     Sie die heruntergeladene Datei ([Herunterladen](index.md#verifier-le-fichier-telecharge)).
 
-## Abhängigkeiten
+## Abhängigkeiten { #dependances }
 
 Die Pakete deklarieren diese Abhängigkeiten, die der Paketmanager aus den Repositorys der
 Distribution (oder ihrem internen Spiegel) installiert:
@@ -30,7 +30,7 @@ Distribution (oder ihrem internen Spiegel) installiert:
 Unter RHEL und openSUSE wurde die Verfügbarkeit von WebKitGTK 4.1 und `ayatana-appindicator`
 nicht überprüft.
 
-## Das Paket installieren
+## Das Paket installieren { #installer-le-paquet }
 
 === "Debian, Ubuntu"
 
@@ -70,7 +70,7 @@ Bildschirm **Bienvenue dans Hirzla** (*Willkommen bei Hirzla*) erscheint: Klicke
 Der Tresor wird unter `~/.local/share/hirzla/coffre.hirzla` angelegt (oder unter
 `$XDG_DATA_HOME/hirzla/coffre.hirzla`, wenn diese Variable gesetzt ist).
 
-## Archiv der Kommandozeile
+## Archiv der Kommandozeile { #archive-de-la-ligne-de-commande }
 
 Für einen Server, einen Rechner ohne grafische Oberfläche oder eine Distribution ohne passendes
 Paket enthält `hirzla-cli-2.2.0-linux-x86_64.tar.gz`:
@@ -99,13 +99,13 @@ Paket enthält `hirzla-cli-2.2.0-linux-x86_64.tar.gz`:
 
 Das Archiv enthält die Desktop-Anwendung nicht. glibc 2.34 bleibt erforderlich.
 
-## Infobereich
+## Infobereich { #zone-de-notification }
 
 Das Hirzla-Symbol erscheint im Infobereich, sofern der Desktop einen hat. GNOME hat ohne
 Erweiterung (zum Beispiel „AppIndicator“) keinen: In diesem Fall sperrt das Schließen des
 Fensters den Tresor und beendet die Anwendung, worauf Hirzla Sie hinweist.
 
-## Den Speicher des Kerns sperren
+## Den Speicher des Kerns sperren { #verrouiller-la-memoire-du-noyau }
 
 Damit kein Geheimnis in die Auslagerungsdatei geschrieben werden kann, sperrt der Kern seinen
 Speicher, wenn das `memlock`-Limit Ihres Kontos es erlaubt. Erhöhen Sie dieses Limit (zum
@@ -121,7 +121,7 @@ Erwartet: „Mémoire verrouillée : appliqué“ (*Speicher gesperrt: angewende
 macOS wird der Speicher des Kerns nicht gesperrt (siehe
 [Bedrohungsmodell und Grenzen](../securite/modele-de-menace.md)).
 
-## FIDO2-Sicherheitsschlüssel
+## FIDO2-Sicherheitsschlüssel { #cle-de-securite-fido2 }
 
 Ein FIDO2-Sicherheitsschlüssel, der die Erweiterung `hmac-secret` unterstützt, kann den Tresor
 entsperren (**Réglages › Sécurité › Déverrouillage** (*Einstellungen › Sicherheit ›
@@ -129,13 +129,13 @@ Entsperren*)). Je nach Distribution kann der Zugriff auf einen USB-Schlüssel ei
 Distribution oder des Herstellers erfordern. Der TPM-Chip wird nicht verwendet. Siehe
 [Sperren und entsperren](../utiliser/deverrouillage.md).
 
-## Automatisches Ausfüllen
+## Automatisches Ausfüllen { #saisie-automatique }
 
 Das automatische Ausfüllen in einer anderen Anwendung funktioniert unter X11. Unter Wayland ohne
 erreichbaren X-Server erscheint die Schaltfläche **Saisir dans une application…** (*In eine
 Anwendung eingeben…*) nicht.
 
-## Deinstallieren
+## Deinstallieren { #desinstaller }
 
 `sudo apt remove hirzla` oder `sudo dnf remove hirzla`. Ihr Tresor wird nicht gelöscht: siehe
 [Hirzla deinstallieren](desinstaller.md).

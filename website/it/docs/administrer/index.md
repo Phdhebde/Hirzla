@@ -14,7 +14,7 @@ decifrarne uno.
 Questa sezione si rivolge all'amministratore del server. Descrive la versione pubblicata 2.2.0;
 ciò che esiste solo sul ramo di sviluppo è segnalato.
 
-## Cosa fa `hirzlad`
+## Cosa fa `hirzlad` { #ce-que-fait-hirzlad }
 
 | Funzione | Dettaglio |
 | --- | --- |
@@ -25,7 +25,7 @@ ciò che esiste solo sul ramo di sviluppo è segnalato.
 | Sigillo a quorum | Protegge la propria chiave radice suddividendola tra depositari; si avvia sempre sigillato ([Sigillo](sceau.md)). |
 | Limiti e quote | Limita le connessioni, la dimensione dei frame e il volume conservato per scomparto ([Limiti](limites.md)). |
 
-## Cosa `hirzlad` non fa
+## Cosa `hirzlad` non fa { #ce-que-hirzlad-ne-fait-pas }
 
 | Cosa non fa | Conseguenza per Lei |
 | --- | --- |
@@ -40,7 +40,7 @@ ciò che esiste solo sul ramo di sviluppo è segnalato.
 | Replicarsi | Un solo nodo, senza alta disponibilità ([Limiti](limites.md)). |
 | Aggiornarsi | Il binario lo sostituisce Lei ([Aggiornamento](mise-a-jour.md)). |
 
-## Schema di distribuzione
+## Schema di distribuzione { #schema-de-deploiement }
 
 `hirzlad` è in ascolto su due porte TCP distinte, entrambe in TLS 1.3 con uno scambio di chiavi
 ibrido (`X25519MLKEM768`, classico e post-quantistico):
@@ -73,7 +73,7 @@ Gli indirizzi di questo schema sono esempi. La postazione usa la porta 7443 quan
 `hirzla://HÔTE` non ne indica una; scegliere 7443 per `--listen` evita quindi di scriverla nel
 link di invito.
 
-## Requisiti
+## Requisiti { #prerequis }
 
 | Elemento | Requisito |
 | --- | --- |
@@ -91,7 +91,7 @@ link di invito.
     registro operativo. Le sue sole uscite sono due righe sullo standard error all'avvio,
     `hirzlad admin etat` e il registro di audit.
 
-## Pagine di questa sezione
+## Pagine di questa sezione { #pages-de-cette-partie }
 
 1. [Installare e inizializzare `hirzlad`](installer.md)
 2. [Sigillo, depositari e dissigillo](sceau.md)

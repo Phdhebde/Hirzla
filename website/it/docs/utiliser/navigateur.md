@@ -14,7 +14,7 @@ Per installare l'estensione e il suo host nativo, vedere
 [Installare l'estensione](../installer/extension.md). Le passkey hanno una pagina dedicata:
 [Passkey](cles-d-acces.md).
 
-## Prima di iniziare
+## Prima di iniziare { #avant-de-commencer }
 
 - Sbloccare la cassaforte con l'applicazione o con `hirzla unlock`. Con la cassaforte bloccata,
   la finestra dell'estensione mostra «Le coffre est verrouillé. Ouvrez-le avec l'application ou
@@ -27,7 +27,7 @@ Per installare l'estensione e il suo host nativo, vedere
 - Il pulsante a forma di lucchetto in alto nella finestra (**Verrouiller le coffre**, *Blocca la
   cassaforte*) blocca tutte le casseforti sbloccate su questa postazione.
 
-## Compilare un nome utente
+## Compilare un nome utente { #remplir-un-identifiant }
 
 1. Andare sulla pagina di accesso del sito.
 2. Fare clic sull'icona Hirzla nella barra del browser, o premere ++alt+shift+h++ (scorciatoia
@@ -45,7 +45,7 @@ Nessun nome utente per questo indirizzo: «Aucun identifiant enregistré pour ce
 identifiants existent : utilisez l'application.» (*Esistono altri nomi utente: usi
 l'applicazione.*).
 
-### Che cosa viene proposto
+### Che cosa viene proposto { #ce-qui-est-propose }
 
 - I segreti di tipo **Mot de passe** (*Password*), esclusi quelli nel cestino, che hanno un
   indirizzo web.
@@ -56,7 +56,7 @@ l'applicazione.*).
   viene mai interrogata: l'estensione lo segnala («Coffre verrouillé : …», *Cassaforte bloccata:
   …*) e non ne propone i nomi utente. Vedere [Più casseforti](plusieurs-coffres.md).
 
-## Le regole dell'origine
+## Le regole dell'origine { #les-regles-de-lorigine }
 
 Queste regole proteggono dal phishing: a un sito falso non viene proposta alcuna password.
 
@@ -73,7 +73,7 @@ Perché un segreto venga proposto su un sito, aggiungere l'indirizzo esatto nel 
 web (une par ligne)** (*Indirizzi web, uno per riga*) del segreto, nell'applicazione. Vedere
 [Gestire i segreti](secrets.md).
 
-## Salvare un nome utente
+## Salvare un nome utente { #enregistrer-un-identifiant }
 
 1. Digitare nome utente e password nella pagina, senza ancora inviare.
 2. Aprire la finestra dell'estensione e fare clic su **Enregistrer l'identifiant saisi** (*Salva
@@ -104,7 +104,7 @@ scomparto*). Propongono gli scomparti in cui si può scrivere, compreso uno scom
 cui il proprio ruolo è Editor o superiore. Con un nucleo meno recente, gli elenchi non compaiono e
 il nome utente va nello scomparto personale.
 
-## Generare una password
+## Generare una password { #generer-un-mot-de-passe }
 
 La scheda **Générateur** (*Generatore*) della finestra estrae una password tramite il nucleo:
 
@@ -128,7 +128,7 @@ password viene salvata nella cassaforte prima di essere compilata: non può più
 pagina viene chiusa. L'estensione annuncia poi «Identifiant enregistré et rempli dans la page.»
 (*Nome utente salvato e compilato nella pagina.*).
 
-## Messaggi di errore
+## Messaggi di errore { #messages-derreur }
 
 | Messaggio | Che cosa fare |
 | --- | --- |
@@ -139,7 +139,7 @@ pagina viene chiusa. L'estensione annuncia poi «Identifiant enregistré et remp
 | «Saisissez d'abord un mot de passe dans la page.» (*Digiti prima una password nella pagina.*) | Per **Enregistrer l'identifiant saisi**, la pagina deve contenere la password digitata. |
 | «Ce coffre n'est plus inscrit sur ce poste. Rouvrez Hirzla.» (*Questa cassaforte non è più registrata su questa postazione. Riapra Hirzla.*) | Nel frattempo la cassaforte è stata rimossa o eliminata: chiudere e riaprire la finestra. |
 
-## Limitazioni
+## Limitazioni { #limites }
 
 !!! warning "Limitazione"
     L'estensione non aggiorna una password esistente: modificarla nell'applicazione. Non digita

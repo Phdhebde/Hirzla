@@ -12,7 +12,7 @@ outbound connection. This guide describes a complete deployment on an air-gapped
 preparing the files, installing the workstations, the internal server, updates, and the
 current limitations.
 
-## What connects, and to what
+## What connects, and to what { #ce-qui-se-connecte-et-a-quoi }
 
 | Component | Network connections |
 | --- | --- |
@@ -24,7 +24,7 @@ current limitations.
 
 There is no online licence check, certificate revocation check or version check.
 
-## 1. Prepare the files on a connected workstation
+## 1. Prepare the files on a connected workstation { #1-preparer-les-fichiers-sur-un-poste-connecte }
 
 1. On a workstation with Internet access, download the files you need from the
    [latest release page](https://github.com/Phdhebde/Hirzla/releases/latest), and always
@@ -65,7 +65,7 @@ There is no online licence check, certificate revocation check or version check.
     against the publisher key with `hirzla-signer`, which you compile yourself from the
     release tag: see [Verify a download](../securite/verifier.md).
 
-## 2. Install the workstations
+## 2. Install the workstations { #2-installer-les-postes }
 
 === "Windows"
 
@@ -99,7 +99,7 @@ host manifest in place by hand: no installer does it. See
     Firefox, it is loaded as a temporary add-on and disappears when the browser restarts; in
     Chromium, it requires developer mode.
 
-## 3. Check that no calls go out
+## 3. Check that no calls go out { #3-verifier-quaucun-appel-ne-sort }
 
 - Block all outbound traffic from the workstations, except to the `hirzlad` server if you use
   one, and check that Hirzla works: vault creation, unlocking, filling in the browser,
@@ -109,7 +109,7 @@ host manifest in place by hand: no installer does it. See
 - The code is public: the rule “no unconfigured outbound network calls” is one of the
   project's non-negotiable rules ([Contribute](../contribuer/index.md#regles-non-negociables)).
 
-## 4. Install an internal `hirzlad` server
+## 4. Install an internal `hirzlad` server { #4-installer-un-serveur-hirzlad-interne }
 
 The server is a Linux x86-64 archive with no network dependency. It suits an air-gapped
 network as it is:
@@ -131,7 +131,7 @@ The full procedure is in [Install and initialise hirzlad](../administrer/install
     output, for you to route with your own tools. There is no multi-node replication and no
     HSM seal: a single node, sealed by a quorum of trustees.
 
-## 5. Update offline
+## 5. Update offline { #5-mettre-a-jour-hors-ligne }
 
 No update is ever checked for online. The actual route today:
 
@@ -157,7 +157,7 @@ No update is ever checked for online. The actual route today:
     An update from a configured internal source (ADR 0094) is under review and is neither in a
     published version nor on the development branch.
 
-## See also
+## See also { #voir-aussi }
 
 - [Supported systems](../decouvrir/plateformes.md)
 - [Update](../installer/mise-a-jour.md)

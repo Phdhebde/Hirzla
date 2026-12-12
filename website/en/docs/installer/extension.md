@@ -21,7 +21,7 @@ must already be installed on the workstation ([Windows](windows.md), [macOS](mac
     on addons.mozilla.org. In Firefox, the extension is a temporary add-on, which must be
     reloaded after every browser restart.
 
-## 1. Load the extension
+## 1. Load the extension { #1-charger-lextension }
 
 Unzip `hirzla-extension-2.2.0.zip` into a folder that you will keep (for example
 `~/hirzla-extension`). The `manifest.json` file is at the root of this folder.
@@ -46,12 +46,12 @@ Unzip `hirzla-extension-2.2.0.zip` into a folder that you will keep (for example
     another workstation, the ID changes: repeat step 2 with the new ID. Chrome reports an
     unknown `browser_specific_settings` key: it is specific to Firefox and has no effect.
 
-## 2. Declare the native host
+## 2. Declare the native host { #2-declarer-lhote-natif }
 
 The browser launches `hirzla-native-host` according to a small JSON file, the **host
 manifest**, which must be named `hirzla.native_host.json`.
 
-### Writing the manifest
+### Writing the manifest { #ecrire-le-manifeste }
 
 Start from the template that matches your browser. The templates are in the
 `native-host-manifests/` folder of the Linux command-line archive, and in the repository:
@@ -98,7 +98,7 @@ Example for Firefox on Windows:
 The native host must stay in the same folder as `hirzla-core`: the core only accepts it when
 it sits next to it. Do not copy it anywhere else.
 
-### Placing the manifest
+### Placing the manifest { #placer-le-manifeste }
 
 === "Linux"
 
@@ -173,7 +173,7 @@ it sits next to it. Do not copy it anywhere else.
 Restart the browser after placing the manifest. In Firefox, then reload the temporary add-on
 (step 1).
 
-## 3. Check
+## 3. Check { #3-verifier }
 
 1. Unlock the vault with the application (or `hirzla unlock`). The extension never unlocks
    the vault itself.
@@ -193,14 +193,14 @@ Restart the browser after placing the manifest. In Firefox, then reload the temp
 Usage is described in [Fill in and save in the browser](../utiliser/navigateur.md), passkeys in
 [Passkeys](../utiliser/cles-d-acces.md).
 
-## Updating the extension
+## Updating the extension { #mettre-a-jour-lextension }
 
 With each new version of Hirzla, download the new zip file, replace the contents of the
 extension folder, then reload it (reload button in `chrome://extensions`, or a new temporary
 load in Firefox). Keep the same folder so that the Chromium ID does not change. The host
 manifest remains valid as long as the path of `hirzla-native-host` does not change.
 
-## Removing the extension
+## Removing the extension { #retirer-lextension }
 
 Remove it from the browser's extensions page, then delete the `hirzla.native_host.json` file
 (or the registry key on Windows). Uninstalling Hirzla does not remove them.

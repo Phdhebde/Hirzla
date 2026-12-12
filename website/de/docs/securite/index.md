@@ -15,7 +15,7 @@ Entwickelt nach den Empfehlungen der ANSSI (die französische Cybersicherheitsbe
 weder zertifiziert noch qualifiziert. Es hat kein externes Audit stattgefunden (siehe
 [Tests, Prüfung und Evaluierung](evaluation.md)).
 
-## Ein isolierter Kern besitzt die Schlüssel
+## Ein isolierter Kern besitzt die Schlüssel { #un-noyau-isole-detient-les-cles }
 
 Der Kern `hirzla-core` ist ein von der Anwendung, der Erweiterung und der Befehlszeile getrennter
 Prozess. Seit 2.1.0 hat jeder geöffnete Tresor seinen eigenen Kern (höchstens 16 Tresore).
@@ -43,7 +43,7 @@ Prozess. Seit 2.1.0 hat jeder geöffnete Tresor seinen eigenen Kern (höchstens 
     geschrieben werden. Unter Linux meldet `hirzla status` das. Verwenden Sie eine verschlüsselte
     Auslagerungsdatei.
 
-## Die Verschlüsselung erfolgt auf dem Arbeitsplatz
+## Die Verschlüsselung erfolgt auf dem Arbeitsplatz { #le-chiffrement-se-fait-sur-le-poste }
 
 Jede Version eines Geheimnisses wird mit AES-256-GCM unter einem eigenen Schlüssel verschlüsselt,
 der seinerseits vom Schlüssel seines Schließfachs umhüllt wird. Die Schließfachschlüssel werden
@@ -55,7 +55,7 @@ Der lokale Tresor ist mit einem Schlüssel versiegelt, den Ihr per Argon2id abge
 Master-Passwort schützt. Einzelheiten, Bibliotheken und klassische Ausnahmen:
 [Post-Quanten-Kryptografie](cryptographie.md).
 
-## Der Server ist blind
+## Der Server ist blind { #le-serveur-est-aveugle }
 
 Im Server-Modus speichert `hirzlad` verschlüsselte und signierte Operationen und leitet sie
 weiter. Er besitzt keinen Schließfachschlüssel: Ein vollständig kompromittierter Server entsiegelt
@@ -63,7 +63,7 @@ kein Geheimnis und kann sich keine Rolle zuweisen. Er sieht dagegen Metadaten (K
 Uhrzeiten, Graph der Operationen). Siehe
 [Blinder Server und Schlüsseltransparenz](serveur-aveugle.md).
 
-## Rechte werden durch Schlüssel getragen
+## Rechte werden durch Schlüssel getragen { #les-droits-sont-portes-par-des-cles }
 
 Ein Schließfach zu lesen setzt voraus, eine Hülle seines Schlüssels zu besitzen, die für Ihr Gerät
 verschlüsselt ist. Schreiben setzt eine Gerätesignatur voraus, die die anderen Mitglieder
@@ -71,7 +71,7 @@ akzeptieren. Das Entfernen eines Mitglieds wechselt den Schlüssel des Schließf
 **Transparenzprotokoll** erlaubt jedem Arbeitsplatz, einen vom Server untergeschobenen
 öffentlichen Schlüssel zu erkennen.
 
-## Offline, ohne Telemetrie
+## Offline, ohne Telemetrie { #hors-ligne-sans-telemetrie }
 
 - Der Self-Modus funktioniert ganz ohne Netzwerk. Der Server-Modus kontaktiert nur den Server, den
   Sie konfiguriert haben.
@@ -83,7 +83,7 @@ akzeptieren. Das Entfernen eines Mitglieds wechselt den Schlüssel des Schließf
   auf: Die Anfrage ist im Netzwerk sichtbar. Verwenden Sie in einem sensiblen Netzwerk eine
   IP-Adresse.
 
-## Was Sie im Alltag sehen
+## Was Sie im Alltag sehen { #ce-que-lutilisateur-voit-au-quotidien }
 
 | Schutzmaßnahme | Standardverhalten |
 | --- | --- |
@@ -97,7 +97,7 @@ akzeptieren. Das Entfernen eines Mitglieds wechselt den Schlüssel des Schließf
     Desktop-Anwendung: Sie muss gestartet sein. Die Ruhezustandsbenachrichtigungen von Windows und
     macOS wurden nicht auf einem Bestand realer Arbeitsplätze erprobt.
 
-## Weiterführend
+## Weiterführend { #pour-aller-plus-loin }
 
 | Seite | Frage |
 | --- | --- |

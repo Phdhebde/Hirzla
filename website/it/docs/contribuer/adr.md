@@ -14,7 +14,7 @@ Un ADR «accettato» non è necessariamente implementato, né distribuito: lo
 [stato delle funzioni](../decouvrir/fonctions.md) indica ciò che è disponibile in una versione
 pubblicata.
 
-## Stati
+## Stati { #statuts }
 
 | Stato | Significato |
 | --- | --- |
@@ -22,7 +22,7 @@ pubblicata.
 | accettato | Decisione presa. Il testo talvolta precisa una riserva («in linea di principio», «da confermare»). |
 | sostituito | Decisione abbandonata a favore di un ADR più recente, conservata per la cronologia. |
 
-## Decisioni in sospeso
+## Decisioni in sospeso { #decisions-en-attente }
 
 Questi ADR non sono decisi, o non lo sono del tutto:
 
@@ -40,7 +40,7 @@ Accettati con riserva: 0011 e 0088 «in linea di principio»; da 0051 a 0056 e 0
 «raccomandazione implementata, da confermare da parte del manutentore». Accettati ma non
 implementati: 0017, 0022 (trasporto TLS), 0029, 0030.
 
-## Tutti gli ADR
+## Tutti gli ADR { #tous-les-adr }
 
 | N. | Titolo | Stato | Riepilogo |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.
 | [0093](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) | Quote dei frammenti, frame prima dell'autenticazione, lock e arresto di `hirzlad` | **proposto** (punti da 1 a 3, 6 e 7 implementati) | Limiti di risorse del server; arresto pulito ed eliminazione da decidere. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licenza: solo AGPL 3.0 o successiva, fine della licenza commerciale | accettato (2026-12-12), sostituisce 0074 | Una sola licenza; CLA mantenuto. |
 
-## Lacune nella numerazione
+## Lacune nella numerazione { #trous-de-numerotation }
 
 I numeri **da 0035 a 0039** e **0049** non sono mai stati usati: non ne resta traccia né nella
 cronologia né nei documenti. Sono stati semplicemente saltati.
@@ -147,6 +147,6 @@ né su `main`. L'ADR 0095 è stato integrato prima di esso.
     L'aggiornamento da una fonte configurata (ADR 0094) non è né in una versione pubblicata né sul
     ramo di sviluppo. Vedere [Aggiornare](../installer/mise-a-jour.md) per le procedure effettive.
 
-## Proporre un ADR
+## Proporre un ADR { #proposer-un-adr }
 
 La procedura da seguire si trova in [Contribuire](index.md#quand-proposer-un-adr).

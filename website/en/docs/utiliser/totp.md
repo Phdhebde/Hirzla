@@ -9,7 +9,7 @@ Hirzla calculates the 6- to 8-digit one-time codes required by sites protected b
 authentication, in place of an authenticator app. The TOTP key stays sealed in the vault: only the
 code is displayed. Available since version 1.1.0.
 
-## Adding a TOTP to a password
+## Adding a TOTP to a password { #ajouter-un-totp-a-un-mot-de-passe }
 
 1. On the site, enable two-factor authentication. Below the QR code, choose manual entry: the site
    gives a secret key (in base32), or an address starting with `otpauth://totp/`.
@@ -20,14 +20,14 @@ code is displayed. Available since version 1.1.0.
 
 Hirzla does not read QR codes: always use manual entry.
 
-## Creating a standalone TOTP code
+## Creating a standalone TOTP code { #creer-un-code-totp-seul }
 
 For an account whose password is not in Hirzla, create a secret of the **Code TOTP** (*TOTP code*)
 type: **Nouveau secret** (*New secret*), type **Code TOTP**, then “Titre” (*Title*),
 “Identifiant” (*Username*), **Double authentification (TOTP)**, and, if you wish, web addresses,
 tags and notes.
 
-## Reading and copying the code
+## Reading and copying the code { #lire-et-copier-le-code }
 
 The details show the code in groups of digits, a ring that empties until the change, the seconds
 remaining, then the issuer, the number of digits and the period (“6 chiffres · toutes les 30 s”,
@@ -47,7 +47,7 @@ this button follows **Copier le mot de passe** (*Copy password*) and **Copier l'
 
 Displaying a code does not delay the vault's auto-lock.
 
-## Replacing or removing a TOTP
+## Replacing or removing a TOTP { #remplacer-ou-retirer-un-totp }
 
 Open the secret, then **Modifier**. The **Double authentification (TOTP)** field is empty: the
 current key is never displayed again.
@@ -56,7 +56,7 @@ current key is never displayed again.
 - Paste a new key or address to replace it.
 - Tick **Retirer le TOTP actuel** (*Remove the current TOTP*) to delete it.
 
-## What is accepted
+## What is accepted { #ce-qui-est-accepte }
 
 | Item | Accepted |
 | --- | --- |
@@ -76,7 +76,7 @@ address or the base32 secret key (at least 16 characters) given by the site.*).
 TOTPs imported from a KeePass database are usable as they are; those that Hirzla cannot convert
 are reported in the import report. See [Importing](importer.md).
 
-## Good to know
+## Good to know { #a-savoir }
 
 - The code is calculated by the core according to RFC 6238. The key never leaves the core; a code
   is never logged.
@@ -88,7 +88,7 @@ are reported in the import report. See [Importing](importer.md).
     The browser extension does not fill in TOTP codes, and autofill in applications does not type
     them: copy the code, then paste it.
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla totp "Messagerie Proton"            # copies the current code

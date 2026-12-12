@@ -14,7 +14,7 @@ published).
 The application displays and unlocks registered vaults. Registering them, renaming them or
 removing them from the list is done from the command line.
 
-## What the application does
+## What the application does { #ce-que-fait-lapplication }
 
 As soon as two vaults are registered, a **Coffres** (*Vaults*) tab bar appears at the top of the
 window, one tab per vault, named after its alias. A shape shows the status of each vault:
@@ -39,7 +39,7 @@ The browser extension queries each unlocked vault and marks each login “Coffre
 alias*). A locked vault is never queried. See
 [Filling in and saving in the browser](navigateur.md).
 
-## What goes through the command line
+## What goes through the command line { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registering an additional vault, renaming it, changing the default vault or removing it from the
 list cannot be done in the 2.2.0 application:
@@ -68,7 +68,7 @@ hirzla --coffre client-mairie ls
 The application sees the new vault as soon as it is registered. See
 [Vaults, unlocking, recovery](../cli/coffre.md) for details of the commands.
 
-## Where the vaults are
+## Where the vaults are { #ou-sont-les-coffres }
 
 Each vault's alias can be read without unlocking it: choose a name that reveals nothing
 sensitive.
@@ -79,7 +79,7 @@ sensitive.
 | macOS | `~/Library/Application Support/Hirzla/coffres` | `~/Library/Application Support/Hirzla/coffre.hirzla` |
 | Linux | `~/.config/hirzla/coffres` | `~/.local/share/hirzla/coffre.hirzla` |
 
-## Limitations
+## Limitations { #limites }
 
 !!! warning "Limitation"
     - No copying or moving of secrets from one vault to another. Use a

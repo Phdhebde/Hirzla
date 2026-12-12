@@ -14,7 +14,7 @@ CSPN-Evaluierung ist verschoben.
 Entwickelt nach den Empfehlungen der ANSSI (die französische Cybersicherheitsbehörde). Bis heute
 weder zertifiziert noch qualifiziert.
 
-## Offizielle Testvektoren
+## Offizielle Testvektoren { #vecteurs-de-test-officiels }
 
 Der Ordner `crates/hirzla-crypto/tests/vectors/` enthält 19 Dateien mit Testvektoren:
 
@@ -37,7 +37,7 @@ Passkeys) und, für den KeePass-Import, aus RFC 8439 und 4231, SP 800-38A, FIPS 
     Tests, einen statistischen χ²-Test und einen Test auf konstante Zeit nach Art von dudect
     abgedeckt.
 
-## Kreuztests
+## Kreuztests { #tests-croises }
 
 Ausschließlich als Testabhängigkeiten werden die Ergebnisse von AWS-LC in beide Richtungen mit
 denen einer zweiten Implementierung verglichen:
@@ -45,7 +45,7 @@ denen einer zweiten Implementierung verglichen:
 - RustCrypto `ml-kem`, `ml-dsa`, `p384`, `aes-gcm`, `aes-kw` und `hkdf`;
 - Argon2id gegen die C-Referenzimplementierung (`argon2-kdf`), unter Linux und macOS.
 
-## Fuzzing
+## Fuzzing { #fuzzing }
 
 17 Fuzzing-Ziele decken die Decoder ab, die externe Daten lesen:
 
@@ -62,7 +62,7 @@ denen einer zweiten Implementierung verglichen:
     blockiert nicht), der bei jedem Push auf `main` und einmal pro Woche gestartet wird. Es gibt
     kein Ziel für den SQLite-Container eines von Dritten gelieferten Tresors.
 
-## Durch Tests geprüfte Richtlinien
+## Durch Tests geprüfte Richtlinien { #politiques-verifiees-par-des-tests }
 
 - `unsafe` ist außerhalb des Moduls für den Hardwarezugriff (`hirzla-keystore`) und einiger
   aufgelisteter mobiler Einstiegspunkte verboten: Test `unsafe_policy.rs`.
@@ -72,12 +72,12 @@ denen einer zweiten Implementierung verglichen:
   `cargo deny` kontrolliert (eine ignorierte Meldung, RUSTSEC-2024-0370, die `proc-macro-error`
   betrifft, eine nicht mehr gepflegte Build-Abhängigkeit).
 
-## Interne Sicherheitsprüfung
+## Interne Sicherheitsprüfung { #revue-de-securite-interne }
 
 Die [interne Prüfung](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluation/revue-interne.md)
 (auf Französisch) wird vom Projekt selbst durchgeführt. **Sie ist kein externes Audit.**
 
-### Durchgang vom 2026-11-15 (gesamter Code)
+### Durchgang vom 2026-11-15 (gesamter Code) { #passe-du-2026-11-15-ensemble-du-code }
 
 | Befund | Schweregrad | Stand |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ Die [interne Prüfung](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
 | R10: ungenaues Abhängigkeitsschema in den Vorgaben | Information | Unverändert |
 | R11: kein Fuzzing-Ziel für SQLite | Niedrig | Unverändert |
 
-### Durchgang vom 2026-12-02 (Server `hirzlad`)
+### Durchgang vom 2026-12-02 (Server `hirzlad`) { #passe-du-2026-12-02-serveur-hirzlad }
 
 | Befund | Schweregrad | Stand |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Die [interne Prüfung](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
 | R19: Operation vor der Zugriffskontrolle ohne Budget dekodiert | Mittel | Ausgeräumt in 2.2.0 |
 | R20: entsiegelter Inhalt von den Geräten ohne Budget dekodiert | Niedrig bis mittel | **Offen**: Ein Mitglied, das in ein Schließfach schreiben darf, kann die Geräte dieses Schließfachs Speicher verbrauchen lassen |
 
-## CSPN-Evaluierung
+## CSPN-Evaluierung { #evaluation-cspn }
 
 !!! warning "Einschränkung"
     Hirzla ist **weder zertifiziert noch qualifiziert**. Die angestrebte CSPN-Evaluierung ist
@@ -131,7 +131,7 @@ Die [interne Prüfung](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
   (auf Französisch) umfasst 93 Fälle. **Keiner wurde formell durchgeführt** (kein Kästchen
   abgehakt), obwohl seit 1.0.0 Versionen veröffentlicht werden.
 
-## Audits durch Dritte
+## Audits durch Dritte { #audits-tiers }
 
 **Es hat kein Audit von Hirzla durch Dritte stattgefunden.** Einige Abhängigkeiten haben ihre
 eigene Vorgeschichte: AWS-LC verfügt über ein nach FIPS 140-3 validiertes Modul, das Hirzla nicht

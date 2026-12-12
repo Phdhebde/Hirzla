@@ -11,7 +11,7 @@ the order to follow between the server and the workstations.
 `hirzlad` does not update itself: it makes no outbound connection and is not included in the
 workstations' offline update packages (`.hirzla-maj`). You replace the binary yourself.
 
-## In what order
+## In what order { #dans-quel-ordre }
 
 The synchronisation protocol has not changed since version 1.0.0: a workstation and a server
 running different versions still understand each other. Some features do, however, require an
@@ -26,7 +26,7 @@ workstations.**
 Read the notes for each version on the
 [releases page](https://github.com/Phdhebde/Hirzla/releases/latest) before updating.
 
-## Updating `hirzla-audit-verify` at the same time
+## Updating `hirzla-audit-verify` at the same time { #mettre-a-jour-hirzla-audit-verify-en-meme-temps }
 
 The server archive also contains `hirzla-audit-verify`. Always install both together, on the
 server and on the workstation that verifies the audit log: an older version of the tool refuses
@@ -36,7 +36,7 @@ a log containing an event type it does not know (`version ou type d'événement 
   soon as this event appears in it.
 - The next version adds events 26 and 27.
 
-## Procedure
+## Procedure { #procedure }
 
 1. Read the release notes.
 2. Download and verify the new archive ([Install](installer.md)).
@@ -56,14 +56,14 @@ a log containing an event type it does not know (`version ou type d'événement 
    `hirzla-audit-verify`.
 9. Then update the workstations ([Updating workstations](../installer/mise-a-jour.md)).
 
-## Going back to the previous version
+## Going back to the previous version { #revenir-a-la-version-precedente }
 
 Up to version 2.2.0, the data directory stays at version 5: putting the previous executable
 back is enough. The backup made in step 5 remains the fallback if the directory has changed
 version, but a restore has consequences for the workstations
 ([Backup and restore](sauvegarde.md)).
 
-## Next version: data directory at version 6
+## Next version: data directory at version 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
 
 !!! info "Next version"
     Available on the development branch, not yet in a published release (2.2.0).

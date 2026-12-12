@@ -15,7 +15,7 @@ mit einem Apple-Developer-Konto signiert: Gatekeeper verweigert daher beim erste
     bestimmt. Es gibt auch kein Disk-Image (`.dmg`): Nur das Paket `.pkg` installiert Hirzla
     korrekt.
 
-## Mit dem Paket `.pkg`
+## Mit dem Paket `.pkg` { #avec-le-paquet-pkg }
 
 1. Laden Sie `Hirzla_2.2.0_aarch64.pkg` und `SHA256SUMS` herunter und überprüfen Sie die
    Prüfsumme ([Herunterladen](index.md#verifier-le-fichier-telecharge)).
@@ -43,7 +43,7 @@ sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
     (ADR 0063). Hirzla überprüft seine ausführbaren Dateien selbst: Der Kern kontrolliert das mit
     dem Herausgeberschlüssel signierte Manifest, und jeder Client kontrolliert den Kern.
 
-## Mit Homebrew
+## Mit Homebrew { #avec-homebrew }
 
 Dasselbe Paket `.pkg` wird über ein Cask angeboten, das seit 1.1.1 mit jeder veröffentlichten
 Version aktualisiert wird:
@@ -62,7 +62,7 @@ Das Cask überprüft die SHA-256-Prüfsumme des Pakets, die bei der Veröffentli
 Manifest: Führen Sie für einen sensiblen Rechner zuerst die Prüfungen aus
 [Einen Download überprüfen](../securite/verifier.md) am Paket durch.
 
-## Was das Paket installiert
+## Was das Paket installiert { #ce-que-le-paquet-installe }
 
 | Element | Speicherort |
 | --- | --- |
@@ -75,7 +75,7 @@ Das Manifest wird außerhalb der Anwendung abgelegt, in einem Ordner, der dem Ad
 vorbehalten ist (ADR 0065). Deshalb startet eine an einen anderen Ort gezogene Kopie von
 `Hirzla.app` nicht: Installieren Sie über das Paket neu.
 
-## Erster Start
+## Erster Start { #premier-lancement }
 
 Die Anwendung startet den Kern und zeigt dann den Bildschirm **Bienvenue dans Hirzla**
 (*Willkommen bei Hirzla*) an. Klicken Sie auf **Créer mon coffre** (*Meinen Tresor anlegen*)
@@ -86,7 +86,7 @@ und wählen Sie Ihr Master-Passwort.
 
 Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 
-## Touch ID und Secure Enclave
+## Touch ID und Secure Enclave { #touch-id-et-secure-enclave }
 
 Sobald der Tresor angelegt ist, können Sie ihn mit Touch ID oder einem
 FIDO2-Sicherheitsschlüssel entsperren (**Réglages › Sécurité › Déverrouillage**
@@ -98,7 +98,7 @@ Siehe [Sperren und entsperren](../utiliser/deverrouillage.md).
 !!! warning "Einschränkung"
     Das automatische Ausfüllen in einer anderen Anwendung ist unter macOS nicht verfügbar.
 
-## Kommandozeile
+## Kommandozeile { #ligne-de-commande }
 
 `hirzla` liegt in `/Applications/Hirzla.app/Contents/MacOS/`, außerhalb des `PATH`. Das
 Homebrew-Cask legt einen Link `hirzla` im Homebrew-Ordner an. Ohne Homebrew legen Sie den Link
@@ -112,12 +112,12 @@ sudo ln -s /Applications/Hirzla.app/Contents/MacOS/hirzla /usr/local/bin/hirzla
 Ein Link funktioniert: Der Befehl sucht den Kern neben seiner tatsächlichen ausführbaren Datei.
 Siehe [Kommandozeile](../cli/index.md).
 
-## Browsererweiterung
+## Browsererweiterung { #extension-de-navigateur }
 
 Das Paket registriert den nativen Host der Erweiterung nicht: Dieser Schritt erfolgt manuell.
 Siehe [Browsererweiterung](extension.md).
 
-## Deinstallieren
+## Deinstallieren { #desinstaller }
 
 Siehe [Hirzla deinstallieren](desinstaller.md). Ihr Tresor wird bei der Deinstallation nicht
 gelöscht.

@@ -15,7 +15,7 @@ unten zusammengefassten Vorgehen.
     gehören zu keiner veröffentlichten Version, auch nicht zu 2.2.0. Sie liegen außerhalb der
     Konfiguration, die für eine CSPN-Evaluierung vorgesehen ist.
 
-## Was die Apps heute können
+## Was die Apps heute können { #ce-que-font-les-applications-aujourdhui }
 
 Laut den Versionshinweisen 2.0.0 bis 2.2.0 können beide Apps einen Tresor anlegen und
 entsperren, Geheimnisse auflisten, aufdecken und kopieren, TOTP-Codes anzeigen, ein Geheimnis
@@ -30,7 +30,7 @@ entsperrt.
     kostenlosen Apple-Konto nach 7 Tagen nicht mehr öffnen, wenn sie nicht neu installiert
     wird.
 
-## Vorgehen für Entwickler, zusammengefasst
+## Vorgehen für Entwickler, zusammengefasst { #procedure-de-developpeur-en-resume }
 
 Dieses Vorgehen richtet sich an Entwickler. Es baut die App aus den Quellen auf einem Rechner
 und installiert sie dann auf dem per USB angeschlossenen Smartphone. Die vollständige Fassung
@@ -52,12 +52,12 @@ nach der ersten Installation auf einem iPhone Ihr Entwicklerkonto unter
 automatische Ausfüllen über Hirzla › Réglages (*Einstellungen*) ›
 **Choisir Hirzla dans les réglages d'Android** (*Hirzla in den Android-Einstellungen wählen*).
 
-### Aktualisieren
+### Aktualisieren { #mettre-a-jour }
 
 Führen Sie denselben Befehl erneut aus: Die Tresore bleiben erhalten. Unter Android muss das APK
 mit demselben Schlüssel signiert sein wie die installierte Version.
 
-### Was den Tresor vom Smartphone löscht
+### Was den Tresor vom Smartphone löscht { #ce-qui-efface-le-coffre-du-telephone }
 
 Der Tresor liegt im privaten Speicher der App und ist von den Sicherungen des Smartphones
 ausgenommen. Er wird gelöscht, wenn:
@@ -72,7 +72,7 @@ anderes, mit demselben Konto verbundenes Gerät (Server-Modus), ein
 [Schließfach-Export](../utiliser/exporter-un-casier.md) oder das
 [Wiederherstellungskit](../utiliser/recouvrement.md).
 
-## Bis dahin
+## Bis dahin { #en-attendant }
 
 Auf einem Smartphone können Sie Hirzla nicht mit einer veröffentlichten Version nutzen. Den
 Fortschritt verfolgen Sie unter [Stand der Funktionen](../decouvrir/fonctions.md) und

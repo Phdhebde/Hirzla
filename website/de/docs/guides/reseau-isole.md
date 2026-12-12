@@ -12,7 +12,7 @@ Verbindung. Diese Anleitung beschreibt einen vollständigen Einsatz in einem iso
 Vorbereitung der Dateien, Installation der Rechner, interner Server, Updates und die derzeitigen
 Einschränkungen.
 
-## Was sich womit verbindet
+## Was sich womit verbindet { #ce-qui-se-connecte-et-a-quoi }
 
 | Komponente | Netzwerkverbindungen |
 | --- | --- |
@@ -24,7 +24,7 @@ Einschränkungen.
 
 Es gibt keine Online-Prüfung von Lizenz, Zertifikatswiderruf oder Version.
 
-## 1. Die Dateien auf einem verbundenen Rechner vorbereiten
+## 1. Die Dateien auf einem verbundenen Rechner vorbereiten { #1-preparer-les-fichiers-sur-un-poste-connecte }
 
 1. Laden Sie auf einem Rechner mit Internetzugang von der
    [Seite der neuesten Version](https://github.com/Phdhebde/Hirzla/releases/latest) die Dateien
@@ -66,7 +66,7 @@ Es gibt keine Online-Prüfung von Lizenz, Zertifikatswiderruf oder Version.
     bauen Sie selbst aus dem Tag der Version: siehe
     [Einen Download überprüfen](../securite/verifier.md).
 
-## 2. Die Rechner installieren
+## 2. Die Rechner installieren { #2-installer-les-postes }
 
 === "Windows"
 
@@ -102,7 +102,7 @@ das Manifest des nativen Hosts von Hand ab: Kein Installationsprogramm erledigt 
     Paket. Unter Firefox wird sie als temporäres Add-on geladen und verschwindet beim Neustart
     des Browsers; unter Chromium erfordert sie den Entwicklermodus.
 
-## 3. Überprüfen, dass keine Verbindung nach außen geht
+## 3. Überprüfen, dass keine Verbindung nach außen geht { #3-verifier-quaucun-appel-ne-sort }
 
 - Blockieren Sie jeden ausgehenden Verkehr der Rechner, außer zum Server `hirzlad`, falls Sie ihn
   verwenden, und prüfen Sie, dass Hirzla funktioniert: Anlegen des Tresors, Entsperren,
@@ -114,7 +114,7 @@ das Manifest des nativen Hosts von Hand ab: Kein Installationsprogramm erledigt 
   gehört zu den nicht verhandelbaren Regeln des Projekts
   ([Mitwirken](../contribuer/index.md#regles-non-negociables)).
 
-## 4. Einen internen Server `hirzlad` installieren
+## 4. Einen internen Server `hirzlad` installieren { #4-installer-un-serveur-hirzlad-interne }
 
 Der Server ist ein Linux-x86-64-Archiv ohne Netzwerkabhängigkeit. Er eignet sich unverändert für
 ein isoliertes Netzwerk:
@@ -137,7 +137,7 @@ Das vollständige Vorgehen steht unter [hirzlad installieren und initialisieren]
     Replikation auf mehrere Knoten noch ein Siegel per HSM: ein einziger Knoten, versiegelt durch
     ein Quorum von Treuhändern.
 
-## 5. Offline aktualisieren
+## 5. Offline aktualisieren { #5-mettre-a-jour-hors-ligne }
 
 Es wird nie online nach Updates gesucht. Der heute tatsächlich gangbare Weg:
 
@@ -165,7 +165,7 @@ Es wird nie online nach Updates gesucht. Der heute tatsächlich gangbare Weg:
     Begutachtung und ist weder in einer veröffentlichten Version noch auf dem Entwicklungszweig
     enthalten.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Unterstützte Systeme](../decouvrir/plateformes.md)
 - [Aktualisieren](../installer/mise-a-jour.md)

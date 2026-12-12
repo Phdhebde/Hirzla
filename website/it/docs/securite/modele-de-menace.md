@@ -18,7 +18,7 @@ Il documento di riferimento è
 su alcuni punti (sblocco hardware, congelamento, approvazioni e quarantena sono stati rilasciati
 nel frattempo). Questa pagina riflette la versione 2.2.0.
 
-## Ciò che è protetto (le risorse)
+## Ciò che è protetto (le risorse) { #ce-qui-est-protege-les-actifs }
 
 - I segreti, i loro metadati (titoli, indirizzi, nomi degli scomparti) e la loro cronologia.
 - Le chiavi: chiave del dispositivo, chiave di membro, chiavi dei dispositivi, chiavi di
@@ -30,7 +30,7 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.
   inviate).
 - La catena di distribuzione: binari, manifesto dei client, pacchetti di aggiornamento.
 
-## Gli attaccanti considerati
+## Gli attaccanti considerati { #les-attaquants-consideres }
 
 | Attaccante | Capacità | Contromisura principale |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.
 | Autore di un file manomesso (KeePass, CSV, esportazione, cassaforte, parte) | Mandare in crash o esaurire il nucleo | Decodificatori rigorosi e limitati, 17 obiettivi di fuzzing |
 | Ladro di parti | Aprire una cassaforte o dissigillare il server | Soglia `t` di Shamir, parti firmate e verificate, tentativi rallentati |
 
-## Ciò che Hirzla garantisce
+## Ciò che Hirzla garantisce { #ce-que-hirzla-garantit }
 
 - **Riservatezza rispetto al server e alla rete**, anche di fronte a un avversario quantistico
   per il contenuto dei segreti.
@@ -60,49 +60,49 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.
 - **Aggiornamenti offline firmati**, senza ritorno a una versione precedente per questa via.
 - **Input malformati limitati** prima di qualsiasi calcolo oneroso.
 
-## Ciò da cui Hirzla non protegge
+## Ciò da cui Hirzla non protegge { #ce-que-hirzla-ne-protege-pas }
 
-### La postazione compromessa mentre la cassaforte è aperta
+### La postazione compromessa mentre la cassaforte è aperta { #le-poste-compromis-pendant-que-le-coffre-est-ouvert }
 
 Un attaccante con diritti di amministratore sulla postazione, o un malware attivo nella Sua
 sessione mentre la cassaforte è aperta, legge ciò che legge Lei. Un software del Suo account può
 anche avviare e pilotare un vero client firmato. L'isolamento del nucleo e il blocco automatico
 riducono la finestra, senza chiuderla.
 
-### Una password principale debole
+### Una password principale debole { #un-mot-de-passe-maitre-faible }
 
 Al di fuori della cassaforte legata alla postazione (solo macOS), una cassaforte copiata è
 protetta solo da Argon2id e dalla robustezza della Sua password. Anche una chiave FIDO2
 registrata apre una copia della cassaforte su un'altra macchina, con la chiave fisica e il suo
 PIN.
 
-### Windows Hello e Touch ID
+### Windows Hello e Touch ID { #windows-hello-et-touch-id }
 
 Questi due metodi si basano su RSA e P-256, senza variante post-quantistica. Sono disattivati
 per impostazione predefinita e richiedono un'accettazione esplicita del rischio. Veda
 [Crittografia post-quantistica](cryptographie.md#ce-qui-nest-pas-post-quantique).
 
-### La cancellazione fisica
+### La cancellazione fisica { #leffacement-physique }
 
 Su un SSD o su un file system con journaling, la cancellazione fisica di un file non è
 garantita. Eliminare una cassaforte dal dispositivo rimuove l'accesso tramite l'applicazione, ma
 non sovrascrive il file. L'eliminazione definitiva cancella le chiavi dei dati (cancellazione
 crittografica), senza garanzie sulle copie che il supporto conserva.
 
-### La memoria
+### La memoria { #la-memoire }
 
 La memoria del nucleo non è bloccata su macOS, su Windows, e su Linux senza
 `LimitMEMLOCK=infinity`. Durante un'importazione KeePass, i buffer interni di due librerie di
 analisi (`flate2`, `quick-xml`) non vengono cancellati. La vista web dell'applicazione conserva
 il segreto visualizzato finché è sullo schermo.
 
-### Ciò che è già stato letto
+### Ciò che è già stato letto { #ce-qui-a-deja-ete-lu }
 
 Un membro o un dispositivo rimosso conserva ciò che ha già letto o copiato. Una versione scritta
 nel momento stesso della sua rimozione può restargli leggibile. Dopo una revoca, cambi le
 password sensibili: l'applicazione elenca i segreti interessati.
 
-### Il dispositivo revocato offline
+### Il dispositivo revocato offline { #lappareil-revoque-hors-ligne }
 
 La cancellazione di un dispositivo revocato (2.1.0) è **cooperativa**: il dispositivo cancella i
 propri scomparti condivisi alla connessione successiva, dopo aver verificato la revoca firmata
@@ -110,7 +110,7 @@ dalla chiave di membro. Un dispositivo che resta offline, o un client modificato
 La rimozione di un membro da uno scomparto non cancella ancora questo scomparto dai suoi
 dispositivi.
 
-### La fiducia al primo contatto
+### La fiducia al primo contatto { #la-confiance-au-premier-contact }
 
 Prima che la postazione abbia ricevuto la prima testa del registro di trasparenza, un server
 malintenzionato può sostituire una chiave: solo un confronto dell'impronta fuori banda (a voce,
@@ -118,29 +118,29 @@ per telefono) lo rileva. Confronti l'impronta del server al collegamento, e quel
 prima di affidargli uno scomparto sensibile. Neanche una postazione nuova rileva un server
 ripristinato da un backup.
 
-### Il ritorno indietro di una cassaforte locale
+### Il ritorno indietro di una cassaforte locale { #le-retour-en-arriere-dun-coffre-local }
 
 Sostituire il file della cassaforte con una copia più vecchia non viene rilevato offline: non si
 usa alcun contatore hardware. In modalità Server, la sincronizzazione lo rivela.
 
-### I metadati visti dal server
+### I metadati visti dal server { #les-metadonnees-vues-par-le-serveur }
 
 Identificativi degli scomparti e dei membri, dimensioni (con padding), orari di connessione,
 grafo delle operazioni, conferme di compattazione, data dell'ultima autenticazione con
 precisione al giorno. Veda [Server cieco](serveur-aveugle.md).
 
-### I proprietari di scomparto
+### I proprietari di scomparto { #les-proprietaires-de-casier }
 
 Un proprietario anziano malintenzionato che agisce per primo ha la meglio. Con due proprietari e
 il quorum predefinito di 2, il più recente non può rimuovere il più anziano.
 
-### Un dispositivo di certificazione rubato e sbloccato
+### Un dispositivo di certificazione rubato e sbloccato { #un-appareil-de-certification-vole-et-deverrouille }
 
 Può certificare dispositivi pirata a nome del membro. Ciò viene **rilevato** (avviso «appareil
 inconnu inscrit à votre nom», *dispositivo sconosciuto registrato a Suo nome*), non impedito.
 Revochi il dispositivo pirata.
 
-### La catena di distribuzione
+### La catena di distribuzione { #la-chaine-de-livraison }
 
 - La chiave dell'editore firma i manifesti dei client nella pipeline di integrazione di GitHub,
   dove è custodita come segreto (rischio accettato,
@@ -152,7 +152,7 @@ Revochi il dispositivo pirata.
   vecchia. I programmi di installazione (MSI, deb, rpm, pkg) non impediscono un ritorno a una
   versione precedente.
 
-### Esche e altre funzioni annunciate non implementate
+### Esche e altre funzioni annunciate non implementate { #leurres-et-autres-fonctions-annoncees-non-codees }
 
 !!! warning "Non ancora disponibile"
     Specificato ma non ancora implementato: le **credenziali esca** (trappole per i ladri),
@@ -161,7 +161,7 @@ Revochi il dispositivo pirata.
     dissigillo (ADR 0084, proposto) e l'allocatore bloccato (ADR 0060, proposto) non hanno alcun
     codice.
 
-### Il resto
+### Il resto { #le-reste }
 
 - **Negazione del servizio**: limitata da quote e tempi massimi, senza garanzia di resistenza.
 - **Canali laterali fisici** (emanazioni, consumo): fuori perimetro; il codice confronta i
@@ -174,7 +174,7 @@ Revochi il dispositivo pirata.
 !!! note "In sviluppo"
     Escluse dai file pubblicati: applicazioni Android e iOS. Non sono coperte da questa pagina.
 
-## Ipotesi d'uso
+## Ipotesi d'uso { #hypotheses-dusage }
 
 Queste protezioni reggono se:
 

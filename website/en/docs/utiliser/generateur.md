@@ -16,7 +16,7 @@ on macOS).
 ![Generator in Characters mode, Default profile: value, strength of 147 bits and settings](/assets/captures/generateur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator in Characters mode, Default profile: value, strength of 147 bits and settings](/assets/captures/generateur-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Generating and using a value
+## Generating and using a value { #generer-et-utiliser-une-valeur }
 
 1. Choose a mode at the top: **Caractères** (*Characters*), **Phrase de passe** (*Passphrase*),
    **Prononçable** (*Pronounceable*), **Code PIN** (*PIN*) or **Modèle** (*Template*).
@@ -33,13 +33,13 @@ on macOS).
 In the displayed value, digits and symbols are distinguished from letters by their colour. Drawn
 values are forgotten when you leave the view or the vault locks.
 
-### From a secret's form
+### From a secret's form { #depuis-le-formulaire-dun-secret }
 
 In “Nouveau secret” or “Modifier le secret” (*Edit secret*), the **Générer** button of the
 password field opens a quick generator (since version 2.1.0): choose a profile, then **Autre
 valeur** (*Another value*) or **Utiliser** (*Use*). The value's entropy is shown below it.
 
-## The five modes
+## The five modes { #les-cinq-modes }
 
 | Mode | Settings | Default |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ The rules of Characters mode:
 - “Commencer par une lettre” (*Start with a letter*);
 - “Aucun caractère répété à la suite” (*No repeated consecutive characters*).
 
-### Passphrase
+### Passphrase { #phrase-de-passe }
 
 The words come from a French list of 2,048 words built into the core (the French BIP-39 list):
 each word contributes 11 bits of entropy. The six words of the default setting contribute 66; 12
@@ -66,7 +66,7 @@ are needed to exceed 128 bits. The gauge takes added digits and options into acc
 ![Generator in Passphrase mode, with a batch of ten passphrases](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator in Passphrase mode, with a batch of ten passphrases](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Template
+### Template { #modele }
 
 Each character of the template sets the nature of one position:
 
@@ -82,7 +82,7 @@ Each character of the template sets the nature of one position:
 Punctuation and spaces stay as they are. The template `Aa-9999-aaa-AA` gives, for example,
 `Kp-4071-mzr-QD`.
 
-## Profiles
+## Profiles { #les-profils }
 
 A profile fills in the Characters mode settings; you can then adjust them (the profile is then
 deselected). The generator opens on “Par défaut” (*Default*).
@@ -95,7 +95,7 @@ deselected). The generator opens on “Par défaut” (*Default*).
 | Wi-Fi, sans ambiguïté (*Wi-Fi, unambiguous*) | 20 characters, no symbols, no easily confused characters | 80 bits |
 | Compte de service (*Service account*) | 32 characters, symbols `-_.+=^~`, no repetition | 128 bits |
 
-## Reading the entropy
+## Reading the entropy { #lire-lentropie }
 
 The **Robustesse** (*Strength*) card gives the entropy of the drawn value, in bits, once the rules
 are applied:
@@ -115,14 +115,14 @@ is why the “Longue durée” profile targets 256 bits: it keeps 128 in that ca
 master password, which you have to remember, see
 [Choosing a master password](../guides/mot-de-passe-maitre.md).
 
-## In the browser extension
+## In the browser extension { #dans-lextension-de-navigateur }
 
 The extension window has its own, simpler generator: “Longueur” from 8 to 128 (20 by default), a
 “Symboles” box, a **Générer** button, and **Utiliser sur cette page** (*Use on this page*) to fill
 in the new password field. It has neither modes nor profiles. See
 [Filling in and saving in the browser](navigateur.md).
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla gen                                   # 24 characters, copied

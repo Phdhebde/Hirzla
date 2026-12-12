@@ -10,7 +10,7 @@ documentazione di Hirzla, e quali regole un contributo deve rispettare per esser
 Il codice si trova su [GitHub](https://github.com/Phdhebde/Hirzla), con licenza
 [AGPL-3.0-or-later](../aide/licence.md).
 
-## Segnalare un bug o proporre un'idea
+## Segnalare un bug o proporre un'idea { #signaler-un-bogue-ou-proposer-une-idee }
 
 Aprite un ticket su [GitHub](https://github.com/Phdhebde/Hirzla/issues/new/choose) con uno dei
 due modelli proposti:
@@ -34,7 +34,7 @@ registro non riletto.
 Il manutentore segue il lavoro in uno strumento interno (ticket `HIR-NN`). Non dovete
 occuparvene: è lui stesso a collegare il vostro ticket o la vostra richiesta di merge.
 
-## Proporre una modifica
+## Proporre una modifica { #proposer-une-modification }
 
 1. Leggete [`CLAUDE.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLAUDE.md) e
    [`CONTRIBUTING.md`](https://github.com/Phdhebde/Hirzla/blob/main/CONTRIBUTING.md) (in
@@ -61,7 +61,7 @@ occuparvene: è lui stesso a collegare il vostro ticket o la vostra richiesta di
    (citando l'ADR interessato), nuove dipendenze giustificate una per una, caselle di verifica ed
    elenco di revisione.
 
-### Rami `dev` e `main`
+### Rami `dev` e `main` { #branches-dev-et-main }
 
 | Ramo | Ruolo |
 | --- | --- |
@@ -71,7 +71,7 @@ occuparvene: è lui stesso a collegare il vostro ticket o la vostra richiesta di
 Ciò che viene integrato in `dev` non è ancora in una versione pubblicata: la documentazione lo
 segnala con il riquadro «Prossima versione».
 
-### Lingua
+### Lingua { #langue }
 
 Il codice, gli identificativi, i commenti e i messaggi di commit sono in inglese. La
 documentazione di `docs/` e i testi dell'interfaccia sono prima di tutto in francese, con il
@@ -79,7 +79,7 @@ vocabolario fissato dal [glossario](../aide/glossaire.md) e dalle [linee guida](
 Questa documentazione esiste in francese, inglese, spagnolo, italiano e tedesco; fa fede la
 versione francese.
 
-### Revisione
+### Revisione { #relecture }
 
 Ogni richiesta di merge viene rivista con questo elenco:
 
@@ -93,7 +93,7 @@ Ogni richiesta di merge viene rivista con questo elenco:
 Ogni modifica di `crates/hirzla-crypto`, di `crates/hirzla-keystore` o del formato della
 cassaforte richiede in più la revisione del referente per la crittografia del progetto.
 
-## DCO: la riga `Signed-off-by`
+## DCO: la riga `Signed-off-by` { #dco-la-ligne-signed-off-by }
 
 Ogni commit deve portare una riga `Signed-off-by` conforme al
 [Developer Certificate of Origin](https://developercertificate.org). Attesta, commit per commit,
@@ -104,7 +104,7 @@ che avete il diritto di sottoporre quel codice.
 3. Per correggere commit già fatti: `git rebase --signoff origin/dev`, poi eseguite di nuovo il
    push del vostro ramo.
 
-## Accordo di contribuzione (CLA)
+## Accordo di contribuzione (CLA) { #accord-de-contribution-cla }
 
 Oltre al DCO, Hirzla chiede la firma di un accordo di licenza per i contributi,
 [`CLA.md`](https://github.com/Phdhebde/Hirzla/blob/main/CLA.md) (in francese), versione 1.1 del
@@ -136,7 +136,7 @@ francese).
 3. Finché non è firmato, la verifica `license/cla` resta in errore e la richiesta non può essere
    integrata.
 
-## Regole non negoziabili
+## Regole non negoziabili { #regles-non-negociables }
 
 Queste regole provengono da `CLAUDE.md`. Un contributo che ne indebolisce una viene rifiutato,
 anche se «temporaneamente».
@@ -163,7 +163,7 @@ Convenzioni che ne derivano:
 - le versioni delle dipendenze sono bloccate in `Cargo.lock`, e ogni nuova dipendenza è
   giustificata nella richiesta di merge e passa `cargo deny`.
 
-## Quando proporre un ADR
+## Quando proporre un ADR { #quand-proposer-un-adr }
 
 Un ADR (Architecture Decision Record) registra una decisione e le sue motivazioni. Proponetene
 uno, senza scrivere ancora il codice, quando la vostra modifica:
@@ -184,12 +184,12 @@ Per farlo:
 
 L'elenco delle decisioni esistenti si trova in [Decisioni di architettura](adr.md).
 
-## Codice di condotta
+## Codice di condotta { #code-de-conduite }
 
 Il progetto applica il [Contributor Covenant 2.1](https://github.com/Phdhebde/Hirzla/blob/main/CODE_OF_CONDUCT.md).
 Un comportamento contrario si segnala in privato a contact@hirzla.fr.
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [Compilare dai sorgenti](compiler.md)
 - [Architettura del codice](architecture.md)

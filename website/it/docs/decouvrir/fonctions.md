@@ -9,7 +9,7 @@ Questa pagina indica, per ogni funzione di Hirzla, se è disponibile e da quale 
 arriva nella prossima versione o se non esiste ancora. È redatta a partire dal codice e dai
 file pubblicati della versione **2.2.0** (3 dicembre 2026).
 
-## Come leggere gli stati
+## Come leggere gli stati { #comment-lire-les-statuts }
 
 | Stato | Significato |
 | --- | --- |
@@ -22,7 +22,7 @@ Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 e 2.2.0. La
 mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arrivate con la
 **2.1.0**, e la tabella lo indica con «v2.1 (note 2.0)».
 
-## Cassaforte e segreti
+## Cassaforte e segreti { #coffre-et-secrets }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Eliminare una cassaforte dal dispositivo | Disponibile (v2.2) | Applicazione e `hirzla coffres supprimer` |
 | Copiare un segreto da una cassaforte all'altra | Non ancora disponibile | Nessuna specifica della copia stessa |
 
-## Sblocco e protezione della postazione
+## Sblocco e protezione della postazione { #deverrouillage-et-protection-du-poste }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Compilazione automatica di un codice TOTP | Non ancora disponibile | Specificata (ADR 0072 § 3) |
 | Nucleo isolato e rafforzato (tracciamento e dump di memoria vietati) | Disponibile (v1.0) | Memoria bloccata solo su Linux, se il limite `memlock` lo consente |
 
-## Browser
+## Browser { #navigateur }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Attivazione affidabile delle passkey quando il browser chiude la finestra | Prossima versione | |
 | Estensione negli store, pacchetto Firefox firmato, host nativo installato dal programma di installazione | Non ancora disponibile | Nessuno di questi elementi esiste oggi |
 
-## Modalità Server, lato utente
+## Modalità Server, lato utente { #mode-serveur-cote-utilisateur }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Lasciare il server quando si elimina la cassaforte | Non ancora disponibile | ADR 0091, parte B |
 | Esportazione cifrata di uno scomparto condiviso | Non ancora disponibile | Rifiutata dal nucleo |
 
-## Server `hirzlad`
+## Server `hirzlad` { #serveur-hirzlad }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Replica su tre nodi | Non ancora disponibile | Specificata (ADR 0029); un solo nodo |
 | Sigillo tramite HSM o TPM | Non ancora disponibile | Solo interfaccia (ADR 0028) |
 
-## Installazione e aggiornamenti
+## Installazione e aggiornamenti { #installation-et-mises-a-jour }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Aggiornamento da una fonte configurata | Non ancora disponibile | ADR 0094, non ancora integrato nel codice |
 | Solo licenza AGPL-3.0-or-later, senza opzione commerciale | In vigore sul repository dal 12 dicembre 2026; i file dalla 1.0.0 alla 2.2.0 dichiarano ancora la doppia licenza | ADR 0095; vedere [Licenza](../aide/licence.md) |
 
-## App mobili
+## App mobili { #applications-mobiles }
 
 | Funzione | Stato | Note |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
     Escluse dai file pubblicati: le app Android e iOS si compilano dai sorgenti, su una
     postazione di sviluppo. Vedere [Hirzla su un telefono](../installer/telephones.md).
 
-## Limiti noti
+## Limiti noti { #limites-connues }
 
 !!! warning "Limitazione"
     Questi limiti valgono per la 2.2.0. Riprendono le note di rilascio e ciò che mostra il

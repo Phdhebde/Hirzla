@@ -15,7 +15,7 @@ this is the intended route for workstations on an air-gapped network.
     `.deb`, `.rpm`): see [Update](../installer/mise-a-jour.md). The commands below are for
     packages the publisher might supply separately.
 
-## What is verified
+## What is verified { #ce-qui-est-verifie }
 
 Before any installation, the CLI checks:
 
@@ -32,7 +32,7 @@ Before any installation, the CLI checks:
    (`linux-x86_64`, `windows-x86_64`, `macos-aarch64`).
 5. **The version**: it must be strictly higher than the installed version.
 
-### No rollback
+### No rollback { #pas-de-retour-en-arriere }
 
 `appliquer` refuses a version equal to or earlier than the installed version (“retour en
 arrière refusé”, *rollback refused*), with no option to force it. The installed version is the
@@ -43,7 +43,7 @@ vulnerability fixed since.
 The files are written next to their target, verified, then put in place together by renaming.
 A failure before this step changes nothing.
 
-## `mise-a-jour verifier`
+## `mise-a-jour verifier` { #mise-a-jour-verifier }
 
 Verifies a package and displays its content, without installing anything.
 
@@ -64,7 +64,7 @@ workstation.
 hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-## `mise-a-jour appliquer`
+## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
 
 Verifies the package, then installs it.
 

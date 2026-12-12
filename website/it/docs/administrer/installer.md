@@ -12,7 +12,7 @@ primo avvio. Verifichi prima i [requisiti](index.md).
 li preparano con gli strumenti del sistema. I percorsi (`/opt/hirzlad`, `/var/lib/hirzlad`,
 `/etc/hirzlad`) e gli indirizzi sono esempi.
 
-## 1. Scaricare e verificare l'archivio
+## 1. Scaricare e verificare l'archivio { #1-telecharger-et-verifier-larchive }
 
 1. Scarichi `hirzlad-<version>-linux-x86_64.tar.gz` e `SHA256SUMS` dalla
    [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases/latest).
@@ -34,7 +34,7 @@ L'archivio contiene esattamente `hirzlad`, `hirzla-audit-verify` (verifica del r
 audit), `LICENSE` e `NOTICE`. `hirzlad --version` scrive `hirzlad: 2.2.0` sullo standard
 error.
 
-## 2. Creare l'utente e la directory dei dati
+## 2. Creare l'utente e la directory dei dati { #2-creer-lutilisateur-et-le-repertoire-de-donnees }
 
 ```sh
 sudo useradd --system --home-dir /var/lib/hirzlad --shell /usr/sbin/nologin hirzlad
@@ -54,7 +54,7 @@ La directory dei dati (`--data`) contiene tutto lo stato del server:
 `hirzlad` crea i propri file con la maschera dei permessi corrente: lo avvii con una maschera
 `077` (veda l'unità systemd più sotto).
 
-## 3. Inizializzare il server e produrre le parti
+## 3. Inizializzare il server e produrre le parti { #3-initialiser-le-serveur-et-produire-les-parts }
 
 L'inizializzazione genera la chiave radice del server e la suddivide tra i **depositari**: ne
 servono `--threshold` su `--shares` per dissigillare il server. Scelga questi numeri prima di
@@ -100,7 +100,7 @@ al numero di parti, viene rifiutata; il numero di parti arriva fino a 255.
     una copia della directory dei dati può dissigillare il server. Le parti non aprono alcun
     segreto degli utenti, ma espongono i metadati che il server conserva sigillati.
 
-## 4. Preparare i certificati TLS
+## 4. Preparare i certificati TLS { #4-preparer-les-certificats-tls }
 
 `hirzlad` legge file PEM; non ne produce. Le servono:
 
@@ -167,7 +167,7 @@ sudo install -m 0640 -o root -g hirzlad serveur.pem serveur.key admin.pem admin.
     ac-admin.pem /etc/hirzlad/tls/
 ```
 
-## 5. Avviare il server
+## 5. Avviare il server { #5-demarrer-le-serveur }
 
 `serve` richiede due indirizzi di ascolto distinti, espressi come indirizzi IP letterali
 (`IP:PORT`, mai un nome):
@@ -197,7 +197,7 @@ Un'opzione sconosciuta, ripetuta o fuori dai limiti arresta `hirzlad` prima che 
 o apra una porta, con il codice di uscita 2. Se un altro `hirzlad` usa già la directory, l'avvio
 fallisce con `the data directory is in use by another hirzlad process`.
 
-## 6. Esempio di unità systemd
+## 6. Esempio di unità systemd { #6-exemple-dunite-systemd }
 
 !!! note "Esempio, non fornito"
     Il progetto non fornisce alcuna unità systemd. Questa è un esempio da adattare e da
@@ -280,7 +280,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now hirzlad
 ```
 
-## 7. Firewall e rete
+## 7. Firewall e rete { #7-pare-feu-et-reseau }
 
 - Apra la porta dei dispositivi solo alle reti delle postazioni, e la porta di amministrazione
   solo alla rete di amministrazione.
@@ -310,7 +310,7 @@ sudo systemctl enable --now hirzlad
     L'utente `hirzlad` deve esistere prima del caricamento delle regole. Aggiunga le regole
     `ip6 saddr` equivalenti se le Sue postazioni passano per IPv6.
 
-## Passaggi successivi
+## Passaggi successivi { #etapes-suivantes }
 
 1. [Dissigillare il server](sceau.md#desceller-le-serveur).
 2. [Creare gli account e produrre il link di invito](comptes.md).

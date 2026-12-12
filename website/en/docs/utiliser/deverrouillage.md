@@ -10,7 +10,7 @@ password; you can add Windows Hello, Touch ID or a FIDO2 security key. Unless yo
 settings, it locks itself after 5 minutes of inactivity, when the computer goes to sleep and when
 your session is locked.
 
-## Unlocking with the master password
+## Unlocking with the master password { #ouvrir-avec-le-mot-de-passe-maitre }
 
 The “Ouvrir le coffre” (*Unlock the vault*) screen shows “Le coffre est verrouillé.” (*The vault
 is locked.*).
@@ -28,21 +28,21 @@ sleep or session lock.*).
 ![Unlock the vault screen, with the refusal message after an incorrect password](/assets/captures/deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Unlock the vault screen, with the refusal message after an incorrect password](/assets/captures/deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Forgotten password
+### Forgotten password { #mot-de-passe-oublie }
 
 If a recovery kit exists, the **Mot de passe perdu ? Ouvrir avec le kit de recouvrement** (*Lost
 password? Unlock with the recovery kit*) link appears below the button. Gather the required
 number of shares, choose a new master password, then click **Ouvrir le coffre** (*Unlock the
 vault*). See [Recovery kit and master password](recouvrement.md).
 
-### Changing the master password
+### Changing the master password { #changer-le-mot-de-passe-maitre }
 
 In **Réglages › Sécurité › Mot de passe maître** (*Settings › Security › Master password*), enter
 the current password, then the new one (at least 12 characters) and its confirmation, and click
 **Changer le mot de passe** (*Change password*). The core reseals the vault key under the new
 password; your secrets are not re-encrypted. The old password no longer unlocks the vault.
 
-## One-gesture unlock: Windows Hello, Touch ID, FIDO2 key
+## One-gesture unlock: Windows Hello, Touch ID, FIDO2 key { #ouvrir-dun-geste-windows-hello-touch-id-cle-fido2 }
 
 Available since version 1.1.0.
 
@@ -56,7 +56,7 @@ Available since version 1.1.0.
 unlocks the vault if the method fails (device missing, fingerprints changed, key reset). A vault
 has at most eight methods, including the password.
 
-### Why Windows Hello and Touch ID are disabled by default
+### Why Windows Hello and Touch ID are disabled by default { #pourquoi-windows-hello-et-touch-id-sont-desactives-par-defaut }
 
 The vault file remains as strong as your master password, whatever method you add. But Windows
 Hello and Touch ID rely on classical cryptography (RSA and the P-256 curve): someone who had read
@@ -79,7 +79,7 @@ added: it still unlocks the vault until you remove it.
 ![“Allow Windows Hello and Touch ID?” dialog and its confirmation box](/assets/captures/autoriser-windows-hello-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![“Allow Windows Hello and Touch ID?” dialog and its confirmation box](/assets/captures/autoriser-windows-hello-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Adding a method
+### Adding a method { #ajouter-une-methode }
 
 1. With the vault unlocked, go to **Réglages › Sécurité › Déverrouillage**.
 2. Click **Ajouter Clé de sécurité FIDO2…** (*Add FIDO2 security key…*), **Ajouter Windows
@@ -103,7 +103,7 @@ workstation.*).
 ![Settings, Unlocking card: master password, Allow Windows Hello / Touch ID box, adding a FIDO2 key](/assets/captures/reglages-deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Settings, Unlocking card: master password, Allow Windows Hello / Touch ID box, adding a FIDO2 key](/assets/captures/reglages-deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Unlocking with the method
+### Unlocking with the method { #ouvrir-avec-la-methode }
 
 The unlock screen offers the method above the password: **Ouvrir avec Windows Hello** (*Unlock
 with Windows Hello*), **Ouvrir avec Touch ID** (*Unlock with Touch ID*) or **Ouvrir avec la clé de
@@ -114,13 +114,13 @@ Hirzla never starts the prompt on its own: nothing appears until you have clicke
 gesture, the button shows “Suivez la demande du système…” (*Follow the system prompt…*). If it
 fails, the message reminds you that the master password still unlocks the vault.
 
-### Removing a method
+### Removing a method { #retirer-une-methode }
 
 In **Réglages › Sécurité › Déverrouillage**, click **Retirer** (*Remove*) next to the last method
 in the list. Only the last one can be removed: to remove another, first remove the ones that
 follow it. A removed Windows Hello key is also deleted from Windows.
 
-### When the method no longer unlocks the vault
+### When the method no longer unlocks the vault { #quand-la-methode-nouvre-plus-le-coffre }
 
 The message “La clé matérielle n'existe plus ou ne correspond plus” (*The hardware key no longer
 exists or no longer matches*) appears after Windows Hello is reset, a Touch ID fingerprint is
@@ -133,7 +133,7 @@ the vault with the master password instead.
     configuration targeted for the CSPN evaluation. TPM is not offered: it exists as a prototype,
     outside the published files.
 
-## Device-bound vault (macOS, command line)
+## Device-bound vault (macOS, command line) { #coffre-lie-au-poste-macos-ligne-de-commande }
 
 A **device-bound** vault can only be unlocked with your master password **and** a key held by
 this Mac's Secure Enclave: a copy of the file taken elsewhere can no longer be unlocked with the
@@ -156,7 +156,7 @@ vault. See [Vaults, unlocking, recovery](../cli/coffre.md).
     (“Coffre lié au poste” (*Device-bound vault*) in the next version). Neither Windows nor Linux
     offers this mode.
 
-## Auto-lock
+## Auto-lock { #verrouillage-automatique }
 
 The rules are in **Réglages › Sécurité**, **Coffre** (*Vault*) card:
 
@@ -182,7 +182,7 @@ hours; a value set this way appears as is in the application's list.
     notifications have not yet been tried on real workstations. The inactivity timeout, for its
     part, is enforced by the core.
 
-## Notification area
+## Notification area { #zone-de-notification }
 
 By default, closing the Hirzla window **hides it without locking** the vault: it stays unlocked
 until the inactivity timeout, sleep, your session lock or **Verrouiller**.
@@ -199,7 +199,7 @@ the icon turns grey when no vault is unlocked.
 without a notification area (GNOME without an extension, for example), closing the window always
 locks the vault and stops Hirzla.
 
-## Unlock window
+## Unlock window { #fenetre-de-deverrouillage }
 
 The vault is unlocked in the main Hirzla window, on the “Ouvrir le coffre” screen. With several
 vaults, a tab bar at the top of the window lets you choose which one to unlock: switching tabs
@@ -211,7 +211,7 @@ to the front if the application is running. The extension never unlocks the vaul
 !!! warning "Not yet available"
     Specified (ADR 0071) but not yet coded: a reduced-size unlock window.
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla unlock                      # unlocks with the master password

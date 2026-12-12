@@ -12,7 +12,7 @@ a chiave pubblica che protegge i Suoi segreti, un algoritmo classico e un algori
 post-quantistico normalizzato dal NIST: ML-KEM-1024 per lo scambio di chiavi, ML-DSA-87 per la
 firma. Occorre violarli entrambi.
 
-## «Raccogli ora, decifra dopo»
+## «Raccogli ora, decifra dopo» { #enregistrer-aujourdhui-dechiffrer-demain }
 
 Nessuno sa dire quando esisterà un computer quantistico in grado di violare RSA o le curve
 ellittiche, né se esisterà. Ma la domanda non è soltanto «quando»:
@@ -26,9 +26,9 @@ ellittiche, né se esisterà. Ma la domanda non è soltanto «quando»:
 Un gestore di password che condivide segreti in team fa circolare chiavi cifrate a chiave
 pubblica. È proprio ciò che un attaccante paziente ha interesse a conservare.
 
-## Che cosa fa Hirzla
+## Che cosa fa Hirzla { #ce-que-fait-hirzla }
 
-### Cifratura ibrida
+### Cifratura ibrida { #chiffrement-hybride }
 
 | Funzione | Classico | Post-quantistico | Combinazione |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ ML-KEM-1024 e ML-DSA-87 sono le varianti con il livello di sicurezza più alto d
 FIPS 203 e FIPS 204 del NIST. Le primitive provengono dalla libreria AWS-LC, tramite
 `aws-lc-rs`, e sono testate con i vettori ufficiali del NIST.
 
-### Perché ibrido e non solo post-quantistico
+### Perché ibrido e non solo post-quantistico { #pourquoi-hybride-et-pas-seulement-post-quantique }
 
 Gli algoritmi post-quantistici sono recenti. Una debolezza può ancora essere scoperta,
 nell'algoritmo o in un'implementazione. Mantenendo accanto un algoritmo classico collaudato,
@@ -48,7 +48,7 @@ e protetto contro il computer quantistico se a cedere fosse quello classico. È 
 l'ANSSI (l'agenzia nazionale francese per la cybersicurezza) raccomanda per il periodo di
 transizione.
 
-### La cifratura simmetrica
+### La cifratura simmetrica { #le-chiffrement-symetrique }
 
 I Suoi segreti sono cifrati in **AES-256-GCM**, e la cassaforte locale è protetta dalla Sua
 password principale elaborata da **Argon2id**. Questi meccanismi simmetrici non sono minacciati
@@ -57,7 +57,7 @@ una chiave di 256 bit conserva un margine ampio. La cassaforte e l'esportazione 
 scomparto resistono quindi a un avversario quantistico perché sono simmetriche a 256 bit, non
 grazie all'ibrido.
 
-## Ciò che non è post-quantistico
+## Ciò che non è post-quantistico { #ce-qui-nest-pas-post-quantique }
 
 Hirzla lo dichiara invece di nasconderlo:
 
@@ -79,14 +79,14 @@ Hirzla lo dichiara invece di nasconderlo:
 L'algoritmo SLH-DSA, previsto a complemento per alcune firme radice, non viene usato: non è
 disponibile nella libreria scelta.
 
-## E in modalità Self, senza server?
+## E in modalità Self, senza server? { #et-en-mode-self-sans-serveur }
 
 In modalità Self, nulla circola in rete: il rischio «raccogli ora» riguarda soprattutto una
 copia del file della cassaforte o di un'esportazione di scomparto, protette da una cifratura
 simmetrica a 256 bit e dalla Sua password. La qualità della
 [password principale](mot-de-passe-maitre.md) conta allora più dell'ibrido.
 
-## Che cosa non significa
+## Che cosa non significa { #ce-que-cela-ne-veut-pas-dire }
 
 - Hirzla non è né certificato né qualificato, e nessun audit di terze parti ha avuto luogo. È
   progettato secondo le raccomandazioni dell'ANSSI.

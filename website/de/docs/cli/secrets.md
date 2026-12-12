@@ -11,7 +11,7 @@ KeePass-Import und verschlüsselter Export eines Schließfachs. Der Tresor muss 
 (`hirzla unlock`), außer für `gen`, das den Kern selbst startet. Zur Zwischenablage und zur
 Verwendung in Skripten siehe [Einstieg](index.md).
 
-## Ein Geheimnis angeben
+## Ein Geheimnis angeben { #designer-un-secret }
 
 | Form | Bedeutung |
 | --- | --- |
@@ -24,9 +24,9 @@ Felder (`--champ`): `titre`, `identifiant`, `mot-de-passe`, `notes` (auch `title
 `CASIER` (Option `--casier`): Name eines Schließfachs (`Personnel` für Ihr persönliches
 Schließfach) oder Anfang seiner Kennung, mindestens 4 Hexadezimalziffern.
 
-## Geheimnisse lesen und schreiben
+## Geheimnisse lesen und schreiben { #lire-et-ecrire-des-secrets }
 
-### `ls`
+### `ls` { #ls }
 
 Listet die Geheimnisse auf, ohne ihren Wert.
 
@@ -45,7 +45,7 @@ Jede Zeile zeigt die Kennung (8 Hexadezimalziffern), den Typ, den Titel und den 
 hirzla ls messagerie
 ```
 
-### `get`
+### `get` { #get }
 
 Liefert einen Wert: auf die Standardausgabe, wenn sie kein Terminal ist, sonst in die
 Zwischenablage, die nach der eingestellten Frist geleert wird.
@@ -64,7 +64,7 @@ hirzla get NOM | --id ID [--champ CHAMP] [--stdout]
 hirzla get Messagerie --champ identifiant
 ```
 
-### `set`
+### `set` { #set }
 
 Legt das Geheimnis NOM an oder ändert das aktive Geheimnis mit demselben Titel. Der Wert wird am
 Terminal zweimal abgefragt oder aus der ersten Zeile der Standardeingabe gelesen.
@@ -101,7 +101,7 @@ Für einen Wert, der mit einem Modus oder Profil gezogen wird, verwenden Sie `ge
 hirzla gen --mode phrase 7 | hirzla set "Wi-Fi bureau"
 ```
 
-### `rm`
+### `rm` { #rm }
 
 Verschiebt ein Geheimnis in den Papierkorb oder löscht es endgültig.
 
@@ -118,7 +118,7 @@ hirzla rm NOM | --id ID [--purger]
 hirzla rm "Ancien compte"
 ```
 
-### `restore`
+### `restore` { #restore }
 
 Holt ein Geheimnis aus dem Papierkorb zurück oder stellt eine frühere Version wieder her (die zu
 einer neuen Version wird).
@@ -136,7 +136,7 @@ hirzla restore NOM | --id ID [--version N]
 hirzla restore --id 3f9a
 ```
 
-### `history`
+### `history` { #history }
 
 Zeigt die Versionen eines Geheimnisses an, die neueste zuerst: Nummer, Datum (UTC), Titel,
 Zustand und geänderte Felder. Mit `--version` und `--champ` liefert es ein Feld einer Version,
@@ -156,9 +156,9 @@ hirzla history NOM | --id ID [--version N --champ CHAMP] [--stdout]
 hirzla history Messagerie --version 2 --champ mot-de-passe --stdout
 ```
 
-## Generator
+## Generator { #generateur }
 
-### `gen`
+### `gen` { #gen }
 
 Erzeugt ein Passwort und liefert es wie `get`. Die Entropie wird auf die Fehlerausgabe
 geschrieben: „Entropie : X bits (Y face à une recherche quantique).“ (*Entropie: X Bit (Y
@@ -218,9 +218,9 @@ Unmögliche Einstellungen (außerhalb der Grenzen oder widersprüchlich) werden 
 „réglages refusés : hors bornes, contradictoires…“ (*Einstellungen abgelehnt: außerhalb der
 Grenzen, widersprüchlich…*).
 
-## TOTP-Codes (Zwei-Faktor-Authentifizierung)
+## TOTP-Codes (Zwei-Faktor-Authentifizierung) { #codes-totp-double-authentification }
 
-### `totp`
+### `totp` { #totp }
 
 Seit 1.1.0. Liefert, ergänzt, entfernt oder erstellt einen TOTP-Code. Nur eine Aktion pro Befehl.
 Siehe auch [TOTP-Codes](../utiliser/totp.md).
@@ -250,14 +250,14 @@ hirzla totp Messagerie --definir
 hirzla totp Messagerie
 ```
 
-## SSH- und RDP-Verbindungen
+## SSH- und RDP-Verbindungen { #connexions-ssh-et-rdp }
 
 Eine Verbindung speichert Host, Port, Benutzernamen, gegebenenfalls das Passwort, den
 SSH-Schlüssel, die Sprung-Hosts und den erwarteten Fingerabdruck des Hosts. Die CLI startet die
 Verbindung nicht: `connexion voir` zeigt den zu verwendenden `ssh`-Befehl an. Siehe
 [SSH und RDP](../utiliser/connexions.md).
 
-### `connexion ssh` und `connexion rdp`
+### `connexion ssh` und `connexion rdp` { #connexion-ssh-et-connexion-rdp }
 
 ```text
 hirzla connexion ssh NOM --hote H [--port P] [--identifiant U] [--cle CLÉ] [--rebond REBOND]
@@ -286,7 +286,7 @@ hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --c
 hirzla connexion ssh "Base interne" --hote 10.0.4.12 --rebond "Bastion" --identifiant postgres
 ```
 
-### `connexion voir`
+### `connexion voir` { #connexion-voir }
 
 Zeigt den Eintrag einer Verbindung an, ohne Passwort und Notizen: Typ, Titel, Host und Port,
 Domäne, Benutzername, ob ein Passwort vorhanden ist, SSH-Schlüssel und sein öffentlicher
@@ -301,7 +301,7 @@ hirzla connexion voir NOM | --id ID
 hirzla connexion voir "Base interne"
 ```
 
-### `connexion modifier`
+### `connexion modifier` { #connexion-modifier }
 
 ```text
 hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--effacer CHAMP]…
@@ -319,7 +319,7 @@ Antwort: „Connexion modifiée.“ (*Verbindung geändert.*)
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
 ```
 
-### `cle-ssh ajouter`
+### `cle-ssh ajouter` { #cle-ssh-ajouter }
 
 Speichert einen vorhandenen privaten SSH-Schlüssel im OpenSSH-Format. Die Originaldatei wird
 nicht verändert.
@@ -341,7 +341,7 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
-## Schließfächer und Ordner
+## Schließfächer und Ordner { #casiers-et-dossiers }
 
 Ein Geheimnis gehört zu einem Schließfach (Ihrem persönlichen Schließfach `Personnel` oder einem
 geteilten Schließfach im Server-Modus) und kann in einem Ordner dieses Schließfachs abgelegt
@@ -349,7 +349,7 @@ werden. Wie Sie ein geteiltes Schließfach anlegen und Mitglieder hinzufügen, s
 [Server, Geräte, Zustimmungen](serveur.md#casiers-partages). Siehe auch
 [Schließfächer und Ordner](../utiliser/casiers-et-dossiers.md).
 
-### `dossier`
+### `dossier` { #dossier }
 
 Seit 1.1.0. `CHEMIN`: durch `/` getrennte Namen (`Banque/Comptes`) oder `#`, gefolgt vom Anfang
 der Ordnerkennung (mindestens 4 Hexadezimalziffern).
@@ -380,7 +380,7 @@ hirzla dossier creer Banque/Comptes
 hirzla dossier liste
 ```
 
-### `mv`
+### `mv` { #mv }
 
 Seit 1.1.0. Legt ein Geheimnis in einem Ordner seines Schließfachs ab.
 
@@ -396,9 +396,9 @@ dans « … ».“ (*Geheimnis in „…“ abgelegt.*)
 hirzla mv Messagerie Perso/Courriel
 ```
 
-## Importieren und exportieren
+## Importieren und exportieren { #importer-et-exporter }
 
-### `import-kdbx`
+### `import-kdbx` { #import-kdbx }
 
 Importiert eine KeePass- oder KeePassXC-Datenbank im Format KDBX 3.1 oder 4 (AES-KDF, Argon2d
 oder Argon2id; AES-256 oder ChaCha20). Das Passwort der Datenbank wird abgefragt. Siehe
@@ -421,7 +421,7 @@ verborgenes Feld behalten), benutzerdefinierte Felder jenseits der Grenzen.
 hirzla import-kdbx ~/Documents/perso.kdbx --fichier-cle ~/Documents/perso.keyx
 ```
 
-### `casier exporter`
+### `casier exporter` { #casier-exporter }
 
 Seit 1.1.0. Schreibt eine verschlüsselte Kopie eines Schließfachs des Tresors, ohne Server, um
 sie weiterzugeben oder aufzubewahren. Einen Klartext-Export gibt es nicht. Siehe
@@ -448,7 +448,7 @@ hirzla casier exporter Personnel ~/sauvegarde/personnel.hirzla-export
     Übermitteln Sie das Passwort über einen anderen Kanal als die Datei. Wer beides besitzt,
     liest das ganze Schließfach, und ein Export lässt sich nicht widerrufen.
 
-### `casier importer`
+### `casier importer` { #casier-importer }
 
 Seit 1.1.0. Importiert einen Export in ein **neues** Schließfach des Tresors. Das Passwort des
 Exports wird abgefragt.
@@ -469,7 +469,7 @@ der nicht übernommenen Elemente.
 hirzla casier importer personnel.hirzla-export --nom "Archive 2025"
 ```
 
-## Was die CLI nicht kann
+## Was die CLI nicht kann { #ce-que-la-cli-ne-fait-pas }
 
 | Funktion | Wo Sie sie finden |
 | --- | --- |

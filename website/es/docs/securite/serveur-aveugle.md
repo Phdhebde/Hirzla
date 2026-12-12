@@ -10,7 +10,7 @@ servidor que hiciera trampa. En resumen: `hirzlad` retransmite operaciones cifra
 los equipos; no posee ninguna clave de casillero, no puede leer un secreto ni atribuirse un
 derecho, y un registro de transparencia permite a los equipos detectar una clave sustituida.
 
-## Lo que ve `hirzlad` y lo que no ve
+## Lo que ve `hirzlad` y lo que no ve { #ce-que-voit-hirzlad-et-ce-quil-ne-voit-pas }
 
 | El servidor ve | El servidor no ve |
 | --- | --- |
@@ -32,7 +32,7 @@ Una prueba del repositorio simula un **compromiso total** del servidor (acceso a
 almacena y a sus claves) y verifica que no desella ningún secreto ni falsifica ninguna concesión.
 Otra prueba verifica, bajo `strace`, que `hirzlad` no abre ninguna conexión saliente.
 
-## Roles basados en claves
+## Roles basados en claves { #des-roles-portes-par-des-cles }
 
 Un derecho no es una fila en una base de datos del servidor: es una clave o una firma.
 
@@ -53,13 +53,13 @@ decisión no es la que protege. Véase [Casilleros compartidos y roles](../equip
     La política de la organización (tipos de cuenta, reglas) está firmada, pero la aplica el
     núcleo del equipo: un cliente modificado puede ignorarla.
 
-## El registro de transparencia de claves
+## El registro de transparencia de claves { #le-registre-de-transparence-des-cles }
 
 En un sistema cifrado de extremo a extremo, el servidor distribuye las claves públicas. Si
 sustituyera una, recibiría el siguiente uso compartido. El registro hace detectable esa
 sustitución.
 
-### Cómo funciona
+### Cómo funciona { #comment-il-fonctionne }
 
 - `hirzlad` mantiene un registro **de solo adición**: clave de cada miembro, certificado de cada
   dispositivo, cada revocación de dispositivo, cada retirada de un miembro de un casillero,
@@ -70,7 +70,7 @@ sustitución.
   conserva la última cabeza. Verifica que un destinatario está inscrito, con la clave correcta,
   antes de envolverle una clave de casillero.
 
-### Lo que detecta
+### Lo que detecta { #ce-quil-detecte }
 
 | Situación | Lo que hace el equipo |
 | --- | --- |
@@ -84,7 +84,7 @@ sustitución.
 Un registro sospechoso nunca vuelve a ser sano por sí solo. Véase
 [Cuarentena, congelación, registro sospechoso](../equipe/alertes.md).
 
-### Lo que no detecta
+### Lo que no detecta { #ce-quil-ne-detecte-pas }
 
 - **Antes de recibir la primera cabeza**, la verificación se basa en la confianza en el primer
   contacto: compare por un canal externo la huella del servidor al vincularse, y la de un miembro
@@ -107,7 +107,7 @@ Especificación completa:
 [`docs/transparence.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/transparence.md) (en
 francés).
 
-## Quórum, cuarentena y congelación
+## Quórum, cuarentena y congelación { #quorum-quarantaine-et-gel }
 
 | Mecanismo | En resumen |
 | --- | --- |
@@ -118,7 +118,7 @@ francés).
 Detalles: [Aprobaciones y quórum](../equipe/accords.md) y
 [Cuarentena, congelación, registro sospechoso](../equipe/alertes.md).
 
-## Revocación
+## Revocación { #revocation }
 
 - **Revocar un dispositivo**: la clave de miembro firma la revocación, la clave de cada casillero
   afectado se rota, y la lista **Vos appareils** (*Sus dispositivos*) indica los secretos que el

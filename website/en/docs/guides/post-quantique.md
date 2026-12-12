@@ -12,7 +12,7 @@ protects your secrets, Hirzla combines a classical algorithm with a post-quantum
 standardised by NIST: ML-KEM-1024 for key exchange, ML-DSA-87 for signatures. Both have to be
 broken.
 
-## “Harvest now, decrypt later”
+## “Harvest now, decrypt later” { #enregistrer-aujourdhui-dechiffrer-demain }
 
 No one can say when a quantum computer capable of breaking RSA or elliptic curves will exist,
 or whether it ever will. But the question is not only “when”:
@@ -26,9 +26,9 @@ or whether it ever will. But the question is not only “when”:
 A password manager that shares secrets within a team circulates keys encrypted with public-key
 cryptography. That is precisely what a patient attacker has an interest in keeping.
 
-## What Hirzla does
+## What Hirzla does { #ce-que-fait-hirzla }
 
-### Hybrid encryption
+### Hybrid encryption { #chiffrement-hybride }
 
 | Function | Classical | Post-quantum | Combination |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ ML-KEM-1024 and ML-DSA-87 are the highest security level variants of NIST's FIPS
 FIPS 204 standards. The primitives come from the AWS-LC library, via `aws-lc-rs`, and are
 tested against the official NIST vectors.
 
-### Why hybrid and not just post-quantum
+### Why hybrid and not just post-quantum { #pourquoi-hybride-et-pas-seulement-post-quantique }
 
 Post-quantum algorithms are recent. A weakness may still be found in them, either in the
 algorithm or in an implementation. By keeping a proven classical algorithm alongside, Hirzla
@@ -48,7 +48,7 @@ and protected against the quantum computer if it is the classical one that falls
 approach that ANSSI (the French national cybersecurity agency) recommends for the transition
 period.
 
-### Symmetric encryption
+### Symmetric encryption { #le-chiffrement-symetrique }
 
 Your secrets themselves are encrypted with **AES-256-GCM**, and the local vault is protected
 by your master password run through **Argon2id**. These symmetric mechanisms are not threatened
@@ -57,7 +57,7 @@ in the same way: Grover's algorithm halves the margin of a symmetric key, in bit
 quantum adversary because they use 256-bit symmetric encryption, not because of the hybrid
 scheme.
 
-## What is not post-quantum
+## What is not post-quantum { #ce-qui-nest-pas-post-quantique }
 
 Hirzla says so rather than hiding it:
 
@@ -79,14 +79,14 @@ Hirzla says so rather than hiding it:
 The SLH-DSA algorithm, planned as a complement for certain root signatures, is not used: it is
 not available in the chosen library.
 
-## What about Self mode, with no server?
+## What about Self mode, with no server? { #et-en-mode-self-sans-serveur }
 
 In Self mode, nothing travels over the network: the “harvest now” risk mainly concerns a copy
 of the vault file or of a locker export, which are protected by 256-bit symmetric encryption
 and by your password. The quality of your [master password](mot-de-passe-maitre.md) then
 matters more than the hybrid scheme.
 
-## What this does not mean
+## What this does not mean { #ce-que-cela-ne-veut-pas-dire }
 
 - Hirzla has not been certified or qualified, and no third-party audit has taken place. It is
   designed according to ANSSI recommendations.

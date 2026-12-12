@@ -12,7 +12,7 @@ para cada operación de clave pública que protege sus secretos, un algoritmo cl
 algoritmo poscuántico normalizado por el NIST: ML-KEM-1024 para el intercambio de claves y
 ML-DSA-87 para la firma. Hay que romper ambos.
 
-## «Recolectar ahora, descifrar después»
+## «Recolectar ahora, descifrar después» { #enregistrer-aujourdhui-dechiffrer-demain }
 
 Nadie sabe decir cuándo existirá un ordenador cuántico capaz de romper RSA o las curvas
 elípticas, ni si llegará a existir. Pero la cuestión no es solo «cuándo»:
@@ -26,9 +26,9 @@ elípticas, ni si llegará a existir. Pero la cuestión no es solo «cuándo»:
 Un gestor de contraseñas que comparte secretos en equipo hace circular claves cifradas con clave
 pública. Es precisamente lo que a un atacante paciente le interesa guardar.
 
-## Lo que hace Hirzla
+## Lo que hace Hirzla { #ce-que-fait-hirzla }
 
-### Cifrado híbrido
+### Cifrado híbrido { #chiffrement-hybride }
 
 | Función | Clásico | Poscuántico | Combinación |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ ML-KEM-1024 y ML-DSA-87 son las variantes de mayor nivel de seguridad de las nor
 FIPS 204 del NIST. Las primitivas proceden de la biblioteca AWS-LC, a través de `aws-lc-rs`, y se
 prueban con los vectores oficiales del NIST.
 
-### Por qué híbrido y no solo poscuántico
+### Por qué híbrido y no solo poscuántico { #pourquoi-hybride-et-pas-seulement-post-quantique }
 
 Los algoritmos poscuánticos son recientes. Todavía puede descubrirse una debilidad, en el
 algoritmo o en una implementación. Al mantener junto a él un algoritmo clásico probado, Hirzla
@@ -48,7 +48,7 @@ queda protegido frente al ordenador cuántico si el que cae es el clásico. Es e
 recomienda la ANSSI (la agencia nacional de ciberseguridad de Francia) para el periodo de
 transición.
 
-### El cifrado simétrico
+### El cifrado simétrico { #le-chiffrement-symetrique }
 
 Sus propios secretos se cifran con **AES-256-GCM**, y la bóveda local está protegida por su
 contraseña maestra pasada por **Argon2id**. Estos mecanismos simétricos no están amenazados de la
@@ -57,7 +57,7 @@ simétrica, y una clave de 256 bits conserva un margen holgado. Por tanto, la b�
 exportación de un casillero resisten a un adversario cuántico porque son simétricas de 256 bits,
 no gracias al cifrado híbrido.
 
-## Lo que no es poscuántico
+## Lo que no es poscuántico { #ce-qui-nest-pas-post-quantique }
 
 Hirzla lo dice en lugar de ocultarlo:
 
@@ -79,14 +79,14 @@ Hirzla lo dice en lugar de ocultarlo:
 El algoritmo SLH-DSA, previsto como complemento para algunas firmas raíz, no se utiliza: no está
 disponible en la biblioteca elegida.
 
-## ¿Y en modo Self, sin servidor?
+## ¿Y en modo Self, sin servidor? { #et-en-mode-self-sans-serveur }
 
 En modo Self, nada circula por la red: el riesgo de «recolectar ahora» afecta sobre todo a una
 copia del archivo de la bóveda o de una exportación de casillero, protegidas por cifrado
 simétrico de 256 bits y por su contraseña. En ese caso, la calidad de la
 [contraseña maestra](mot-de-passe-maitre.md) importa más que el cifrado híbrido.
 
-## Lo que esto no significa
+## Lo que esto no significa { #ce-que-cela-ne-veut-pas-dire }
 
 - Hirzla no está certificado ni cualificado, y no se ha realizado ninguna auditoría
   independiente. Está diseñado según las recomendaciones de la ANSSI.

@@ -12,7 +12,7 @@ Un **account** è la chiave pubblica di membro di una persona, iscritta nel regi
 trasparenza del server. L'amministratore non vede mai password né chiavi private: riceve un file
 di chiavi pubbliche, ne verifica l'impronta tramite un altro canale, poi lo iscrive.
 
-## Panoramica
+## Panoramica { #vue-densemble }
 
 | Passaggio | Chi | Come |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ L'ordine dei passaggi 3 e 6 può essere invertito: una postazione che si unisce 
 creazione del proprio account viene collegata, ma il server la riconosce solo una volta creato
 l'account.
 
-## Creare un account
+## Creare un account { #creer-un-compte }
 
 Il server deve essere dissigillato ([Sigillo](sceau.md)). Con le opzioni comuni `$ADM`:
 
@@ -59,7 +59,7 @@ Rang dans le journal des clés : 4
 L'iscrizione è pubblica all'interno del server: le postazioni verificano ogni chiave nel
 registro di trasparenza prima di condividere uno scomparto con essa.
 
-## Produrre il link di invito
+## Produrre il link di invito { #produire-le-lien-dinvitation }
 
 Il link di invito riunisce ciò che serve a una postazione per unirsi al server: l'indirizzo, il
 certificato dell'autorità del sito e l'impronta del server. È **identico per tutti** i membri e
@@ -80,7 +80,7 @@ non contiene **alcun segreto**.
   acquisisce il lock e funziona mentre il server è in esecuzione. Lo esegua con un account che
   può leggere `hirzlad.seal` (ad esempio `sudo -u hirzlad`).
 
-## Trasmettere l'impronta del server
+## Trasmettere l'impronta del server { #transmettre-lempreinte-du-serveur }
 
 Il link contiene già l'impronta del server, e la postazione la confronta con la chiave
 presentata prima di autenticarsi. La comunichi comunque tramite un altro canale, perché un
@@ -104,7 +104,7 @@ printf %s "EMPREINTE_HEXADECIMALE_DE_96_CARACTERES" | tr a-f A-F \
     | basenc --base16 -d | base32 -w0 | cut -c1-20
 ```
 
-## Quando un membro lascia l'organizzazione
+## Quando un membro lascia l'organizzazione { #quand-un-membre-quitte-lorganisation }
 
 `hirzlad admin` non ha **alcun comando per elencare, disattivare o eliminare un account**.
 L'uscita si gestisce dalle postazioni:
@@ -123,7 +123,7 @@ L'uscita si gestisce dalle postazioni:
     cassaforte alla connessione successiva (versione 2.1.0, server 2.1 o più recente), ma un
     dispositivo che non si riconnette mai conserva ciò che aveva già letto.
 
-## Tipi di account e scomparto dei criteri
+## Tipi di account e scomparto dei criteri { #types-de-compte-et-casier-de-politique }
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).

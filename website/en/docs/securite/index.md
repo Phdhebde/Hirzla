@@ -14,7 +14,7 @@ Designed following the recommendations of ANSSI (the French national cybersecuri
 Neither certified nor qualified to date. No third-party audit has taken place (see
 [Testing, review and evaluation](evaluation.md)).
 
-## An isolated core holds the keys
+## An isolated core holds the keys { #un-noyau-isole-detient-les-cles }
 
 The `hirzla-core` core is a process separate from the application, the extension and the
 command line. Since 2.1.0, each open vault has its own core (16 vaults at most).
@@ -40,7 +40,7 @@ command line. Since 2.1.0, each open vault has its own core (16 vaults at most).
     core's memory is not locked: a secret may be written to the swap file. On Linux,
     `hirzla status` reports this. Use an encrypted swap file.
 
-## Encryption happens on the workstation
+## Encryption happens on the workstation { #le-chiffrement-se-fait-sur-le-poste }
 
 Each version of a secret is encrypted with AES-256-GCM under its own key, itself wrapped by the
 key of its locker. Locker keys are passed to other devices through a **hybrid** key
@@ -51,21 +51,21 @@ be valid.
 The local vault is sealed with a key protected by your master password, derived with Argon2id.
 Details, libraries and classical exceptions: [Post-quantum cryptography](cryptographie.md).
 
-## The server is blind
+## The server is blind { #le-serveur-est-aveugle }
 
 In Server mode, `hirzlad` stores and relays encrypted and signed operations. It holds no locker
 key: a fully compromised server unseals no secret and cannot grant itself a role. It does,
 however, see metadata (identifiers, sizes, times, the graph of operations). See
 [Blind server and key transparency](serveur-aveugle.md).
 
-## Rights are carried by keys
+## Rights are carried by keys { #les-droits-sont-portes-par-des-cles }
 
 Reading a locker requires holding an envelope of its key, encrypted for your device. Writing
 requires a device signature that the other members accept. Removing a member rotates the
 locker key. A **transparency log** lets each workstation detect a public key substituted by the
 server.
 
-## Offline, without telemetry
+## Offline, without telemetry { #hors-ligne-sans-telemetrie }
 
 - Self mode works without any network. Server mode contacts only the server you have
   configured.
@@ -75,7 +75,7 @@ server.
 - If you designate the server by a name, the workstation resolves it through the system's DNS:
   the query is visible on the network. On a sensitive network, use an IP address.
 
-## What the user sees day to day
+## What the user sees day to day { #ce-que-lutilisateur-voit-au-quotidien }
 
 | Protection | Default behaviour |
 | --- | --- |
@@ -89,7 +89,7 @@ server.
     be running. The sleep notifications of Windows and macOS have not been tried on a fleet of
     real workstations.
 
-## Going further
+## Going further { #pour-aller-plus-loin }
 
 | Page | Question |
 | --- | --- |

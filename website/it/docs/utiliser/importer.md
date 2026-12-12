@@ -19,7 +19,7 @@ personale**; nulla viene inviato fuori dalla Sua postazione.
 | File CSV | Sì | No |
 | Esportazione cifrata di uno scomparto Hirzla | Sì | Sì: `hirzla casier importer` (vedere [Esportare uno scomparto](exporter-un-casier.md)) |
 
-## Da KeePass o KeePassXC (KDBX)
+## Da KeePass o KeePassXC (KDBX) { #depuis-keepass-ou-keepassxc-kdbx }
 
 È la via da preferire: il database resta cifrato fino al nucleo, che lo legge e lo decifra da sé.
 Nessun file in chiaro passa sul disco.
@@ -35,7 +35,7 @@ Nessun file in chiaro passa sul disco.
 ![Resoconto di un'importazione KeePass: segreti importati ed elementi non ripresi](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Resoconto di un'importazione KeePass: segreti importati ed elementi non ripresi](/assets/captures/import-kdbx-compte-rendu-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Database accettati
+### Database accettati { #bases-acceptees }
 
 | | Supportato | Rifiutato |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Nessun file in chiaro passa sul disco.
     precedente, il più delle volte Twofish o un database KDBX 2. La prossima versione mostra un
     messaggio corretto.
 
-### Che cosa viene ripreso
+### Che cosa viene ripreso { #ce-qui-est-repris }
 
 | Elemento KeePass | In Hirzla |
 | --- | --- |
@@ -82,7 +82,7 @@ hirzla import-kdbx ancienne-base.kdbx
 hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 ```
 
-## Da un file CSV
+## Da un file CSV { #depuis-un-fichier-csv }
 
 L'importazione CSV esiste solo nell'applicazione.
 
@@ -100,7 +100,7 @@ questo modo, come qualsiasi foglio di calcolo la cui prima riga indichi i nomi d
 guida [Importare un file CSV](../guides/migrer-csv.md) descrive in dettaglio le esportazioni di
 ogni software.
 
-### Colonne riconosciute
+### Colonne riconosciute { #colonnes-reconnues }
 
 Maiuscole e accenti vengono ignorati nei nomi delle colonne; `_`, `-` e `'` valgono come uno
 spazio (`login_uri` vale `login uri`). Una colonna con un nome sconosciuto viene ignorata. Se un
@@ -122,7 +122,7 @@ La prima riga deve indicare almeno una colonna **password** o **note**, e almeno
 **titolo**, **indirizzo web** o **nome utente**. Altrimenti il file viene rifiutato («Colonnes non
 reconnues…», *Colonne non riconosciute…*).
 
-### Come viene creata ogni riga
+### Come viene creata ogni riga { #comment-chaque-ligne-est-creee }
 
 - Una riga senza password né note viene ignorata (conteggiata come «sans mot de passe ni note»,
   *senza password né nota*).
@@ -136,7 +136,7 @@ reconnues…», *Colonne non riconosciute…*).
 - I codici **TOTP** di un CSV **non** vengono importati: il resoconto li conta. Aggiungerli in
   seguito su ogni segreto, o passare per l'importazione KDBX.
 
-### Formato del file
+### Formato del file { #format-du-fichier }
 
 | | |
 | --- | --- |
@@ -150,7 +150,7 @@ reconnues…», *Colonne non riconosciute…*).
     l'importazione è terminata, poi svuoti il cestino del sistema. Su un disco SSD, la
     cancellazione fisica non è garantita: esegua l'esportazione su un supporto che controlla.
 
-## Dopo l'importazione
+## Dopo l'importazione { #apres-limport }
 
 - Verificare alcune voci, poi creare un [kit di recupero](recouvrement.md) se non è già stato
   fatto.

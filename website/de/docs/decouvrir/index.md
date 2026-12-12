@@ -17,7 +17,7 @@ Aktuelle Version: **2.2.0** (3. Dezember 2026). Produktvorstellung und Kontakt:
 ![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Bien démarrer“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Bien démarrer“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Was Hirzla aufbewahrt
+## Was Hirzla aufbewahrt { #ce-que-hirzla-range }
 
 | Art des Geheimnisses | Beispiele |
 | --- | --- |
@@ -31,7 +31,7 @@ Aktuelle Version: **2.2.0** (3. Dezember 2026). Produktvorstellung und Kontakt:
 Die Geheimnisse werden in **Schließfächern** (Einheit der Verschlüsselung und der Freigabe) und
 darin in **Ordnern** abgelegt. Favoriten, Suche, Versionsverlauf und Papierkorb gibt es seit 1.0.
 
-## Was Hirzla für Sie tut
+## Was Hirzla für Sie tut { #ce-que-hirzla-fait-pour-vous }
 
 - Er **generiert** Passwörter, Passphrasen, PIN-Codes und Werte nach einer Vorlage, jeweils mit
   Angabe der Entropie.
@@ -49,7 +49,7 @@ darin in **Ordnern** abgelegt. Favoriten, Suche, Versionsverlauf und Papierkorb 
 
 Die Einzelheiten, Version für Version, stehen unter [Stand der Funktionen](fonctions.md).
 
-## Was ihn auszeichnet
+## Was ihn auszeichnet { #ce-qui-le-distingue }
 
 | Entscheidung | Was das für Sie bedeutet |
 | --- | --- |
@@ -64,7 +64,7 @@ Die Einzelheiten, Version für Version, stehen unter [Stand der Funktionen](fonc
 Einzelheiten: [Wie Hirzla Ihre Geheimnisse schützt](../securite/index.md) und
 [Post-Quanten-Kryptografie](../securite/cryptographie.md).
 
-## Was Hirzla nicht ist
+## Was Hirzla nicht ist { #ce-que-hirzla-nest-pas }
 
 - **Kein Onlinedienst.** Es gibt weder ein Hirzla-Konto noch eine Hirzla-Cloud. Im Server-Modus
   gehört der Server Ihnen.
@@ -77,7 +77,7 @@ Einzelheiten: [Wie Hirzla Ihre Geheimnisse schützt](../securite/index.md) und
   kontrolliert, während der Tresor entsperrt ist, kann lesen, was Sie lesen. Siehe
   [Bedrohungsmodell und Grenzen](../securite/modele-de-menace.md).
 
-## Weiterführend
+## Weiterführend { #aller-plus-loin }
 
 - [Self-Modus und Server-Modus](modes.md)
 - [Unterstützte Systeme](plateformes.md)

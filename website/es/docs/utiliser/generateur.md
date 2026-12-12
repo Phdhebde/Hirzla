@@ -16,7 +16,7 @@ macOS).
 ![Generador en modo Caractères, perfil Par défaut: valor, robustez de 147 bits y ajustes](/assets/captures/generateur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generador en modo Caractères, perfil Par défaut: valor, robustez de 147 bits y ajustes](/assets/captures/generateur-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Generar y usar un valor
+## Generar y usar un valor { #generer-et-utiliser-une-valeur }
 
 1. Elija un modo en la parte superior: **Caractères** (*Caracteres*), **Phrase de passe** (*Frase
    de contraseña*), **Prononçable** (*Pronunciable*), **Code PIN** (*PIN*) o **Modèle**
@@ -34,13 +34,13 @@ macOS).
 En el valor mostrado, las cifras y los símbolos se distinguen de las letras por su color. Los
 valores generados se olvidan cuando sale de la vista o cuando la bóveda se bloquea.
 
-### Desde el formulario de un secreto
+### Desde el formulario de un secreto { #depuis-le-formulaire-dun-secret }
 
 En «Nouveau secret» o «Modifier le secret» (*Modificar el secreto*), el botón **Générer** del
 campo de contraseña abre un generador rápido (desde la versión 2.1.0): elija un perfil y, luego,
 **Autre valeur** (*Otro valor*) o **Utiliser** (*Usar*). La entropía del valor se muestra debajo.
 
-## Los cinco modos
+## Los cinco modos { #les-cinq-modes }
 
 | Modo | Ajustes | Predeterminado |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Las reglas del modo Caractères:
 - «Commencer par une lettre» (*Empezar por una letra*);
 - «Aucun caractère répété à la suite» (*Ningún carácter repetido seguido*).
 
-### Frase de contraseña
+### Frase de contraseña { #phrase-de-passe }
 
 Las palabras proceden de una lista francesa de 2048 palabras incluida en el núcleo (la lista
 BIP-39 francesa): cada palabra aporta 11 bits de entropía. Las seis palabras del ajuste
@@ -68,7 +68,7 @@ las cifras añadidas y las opciones.
 ![Generador en modo Phrase de passe, con un lote de diez frases](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generador en modo Phrase de passe, con un lote de diez frases](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Plantilla
+### Plantilla { #modele }
 
 Cada carácter de la plantilla fija la naturaleza de una posición:
 
@@ -84,7 +84,7 @@ Cada carácter de la plantilla fija la naturaleza de una posición:
 La puntuación y el espacio se mantienen tal cual. La plantilla `Aa-9999-aaa-AA` da, por ejemplo,
 `Kp-4071-mzr-QD`.
 
-## Los perfiles
+## Los perfiles { #les-profils }
 
 Un perfil rellena los ajustes del modo Caractères; después puede ajustarlos (el perfil queda
 entonces deseleccionado). El generador se abre con «Par défaut» (*Predeterminado*).
@@ -97,7 +97,7 @@ entonces deseleccionado). El generador se abre con «Par défaut» (*Predetermin
 | Wi-Fi, sans ambiguïté (*Wi-Fi, sin ambigüedad*) | 20 caracteres, sin símbolos, sin caracteres que se confundan | 80 bits |
 | Compte de service (*Cuenta de servicio*) | 32 caracteres, símbolos `-_.+=^~`, sin repeticiones | 128 bits |
 
-## Interpretar la entropía
+## Interpretar la entropía { #lire-lentropie }
 
 La tarjeta **Robustesse** (*Robustez*) da la entropía del valor generado, en bits, una vez
 aplicadas las reglas:
@@ -117,14 +117,14 @@ Grover). Por eso el perfil «Longue durée» apunta a 256 bits: en ese caso cons
 elegir una contraseña maestra, que usted debe recordar, consulte
 [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
 
-## En la extensión de navegador
+## En la extensión de navegador { #dans-lextension-de-navigateur }
 
 La ventana de la extensión tiene su propio generador, más sencillo: «Longueur» de 8 a 128 (20 de
 forma predeterminada), casilla «Symboles», botón **Générer** y **Utiliser sur cette page** (*Usar
 en esta página*) para rellenar el campo de la nueva contraseña. No tiene modos ni perfiles.
 Consulte [Rellenar y guardar en el navegador](navigateur.md).
 
-## En la línea de comandos
+## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
 hirzla gen                                   # 24 caracteres, copiados

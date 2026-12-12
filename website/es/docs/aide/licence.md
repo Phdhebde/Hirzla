@@ -21,7 +21,7 @@ redistribuirlo, a título personal o profesional.
     [`LICENSING.md`](https://github.com/Phdhebde/Hirzla/blob/main/LICENSING.md). En caso de duda,
     consulte con su servicio jurídico.
 
-## Qué permite y qué exige la AGPL
+## Qué permite y qué exige la AGPL { #ce-que-lagpl-permet-et-demande }
 
 | Usted | Lo que exige la licencia |
 | --- | --- |
@@ -30,7 +30,7 @@ redistribuirlo, a título personal o profesional.
 | **Distribuye** Hirzla, modificado o no (instalador, imagen, appliance) | Proporcionar el código fuente correspondiente bajo la misma licencia, con los avisos de `LICENSE` y `NOTICE`. |
 | **Modifica** Hirzla y permite que otros usuarios lo utilicen **a través de una red** | Ofrecerles el código fuente de su versión modificada (artículo 13 de la AGPL). Es lo que distingue la AGPL de la GPL. |
 
-## Desplegar `hirzlad` en su organización
+## Desplegar `hirzlad` en su organización { #deployer-hirzlad-dans-votre-organisation }
 
 Es el caso más frecuente: usted instala el servidor `hirzlad` y los equipos Hirzla para sus
 equipos de trabajo, en su propia infraestructura.
@@ -46,19 +46,19 @@ equipos de trabajo, en su propia infraestructura.
 - **Versión modificada ofrecida a terceros** (clientes, filiales independientes, público):
   publique el código fuente de su versión bajo la AGPL.
 
-## Precio
+## Precio { #prix }
 
 Hirzla es gratuito, sin suscripción ni versión de pago. La oferta de licencia comercial que
 existía como opción se ha retirado; no se ofrece ninguna otra licencia. El editor puede ofrecer
 servicios (alojamiento, soporte, integración), que no cambian en nada la licencia del software.
 
-## Marca
+## Marca { #marque }
 
 La licencia no otorga ningún derecho sobre el nombre «Hirzla», su logotipo ni la identidad
 gráfica de la carpeta `brand/` (la AGPL lo permite, artículo 7 e). Una versión derivada
 distribuida por un tercero lleva otro nombre, salvo acuerdo con el editor.
 
-## Historial
+## Historial { #historique }
 
 | Periodo | Licencia | Lo que queda de ella |
 | --- | --- | --- |
@@ -76,14 +76,14 @@ licencia comercial.
     licencia AGPL y comercial. Son anteriores al ADR 0095: la licencia vigente es únicamente la
     AGPL-3.0-or-later. La firma Authenticode todavía no está activa.
 
-## Componentes de terceros
+## Componentes de terceros { #composants-tiers }
 
 El software incluye componentes bajo otras licencias compatibles, enumerados en
 [`NOTICE`](https://github.com/Phdhebde/Hirzla/blob/main/NOTICE), por ejemplo la lista de palabras
 francesa del generador de frases de contraseña (licencia MIT). Las licencias de las dependencias
 de Rust se comprueban en cada cambio con `cargo deny`.
 
-## Contribuciones y acuerdo de contribución
+## Contribuciones y acuerdo de contribución { #contributions-et-accord-de-contribution }
 
 Las contribuciones se aceptan con dos condiciones: una línea `Signed-off-by` en cada commit (DCO)
 y la firma del acuerdo de licencia de contribución
@@ -98,7 +98,7 @@ libre. Detalles y estado actual del acuerdo:
     obligaciones a los programas de terceros que lo integran. Una excepción de enlace o una
     licencia permisiva debe decidirse mediante un ADR.
 
-## Contacto
+## Contacto { #contact }
 
 Preguntas sobre la licencia: contact@hirzla.fr. Titular de los derechos: Max, editor a título
 personal (consulte `NOTICE`).

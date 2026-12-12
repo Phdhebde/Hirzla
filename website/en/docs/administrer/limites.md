@@ -8,7 +8,7 @@ description: Connection bounds, per-locker quotas, late operation retention and 
 This page gathers the bounds that `hirzlad` enforces, those you can adjust, how long data is
 retained and the known limitations of version 2.2.0.
 
-## Adjustable connection bounds
+## Adjustable connection bounds { #bornes-de-connexion-reglables }
 
 These `hirzlad serve` options have existed since version 1.0.0 (ADR 0051). A zero, out-of-range
 or non-integer value, a per-source bound higher than the total, or an unknown or repeated
@@ -27,7 +27,7 @@ NAT) should raise `--max-per-source`. `hirzlad` creates one thread per connectio
 the system's descriptor and task limits (`LimitNOFILE`, `TasksMax` under systemd) if you
 increase `--max-connections`. The bounds applied are displayed at startup (`bounds: …`).
 
-## Fixed bounds
+## Fixed bounds { #bornes-fixes }
 
 | Bound | Value | Since |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ increase `--max-connections`. The bounds applied are displayed at startup (`boun
 | Decoding a frame received from a device | 2^19 CBOR items at most | 2.2.0 |
 | Seal share, member key file, link CA certificate | 64 KiB each | 1.0.0 |
 
-## Per-locker quotas
+## Per-locker quotas { #quotas-par-casier }
 
 Not adjustable. Beyond them, the workstation receives the “quota exceeded” refusal (code 8).
 
@@ -54,7 +54,7 @@ Not adjustable. Beyond them, the workstation receives the “quota exceeded” r
 The entire state, including the chunks of attached files, is read back into memory at
 unsealing: size the memory according to the volume actually stored, bounded by these quotas.
 
-## Retention and purging
+## Retention and purging { #retention-et-purge }
 
 | Data | Duration | Setting |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ in `hirzlad admin etat`.
 The log rewrite goes through a temporary file: allow about twice the size of `records.log` on
 disk.
 
-## Known limitations
+## Known limitations { #limites-connues }
 
 !!! warning "Limitation"
     **Shutdown on `SIGTERM` without an event.** `hirzlad` does not catch `SIGTERM` or `SIGINT`:
@@ -115,7 +115,7 @@ disk.
     **IP addresses only.** `--listen`, `--admin-listen` and `hirzlad admin --serveur` do not
     accept a host name: `hirzlad` performs no name resolution.
 
-## See also
+## See also { #voir-aussi }
 
 - [ADR 0051, connection bounds](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0051-bornes-de-connexion-de-hirzlad.md) (in French)
 - [ADR 0093, quotas, frames, lock and shutdown](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) (in French)

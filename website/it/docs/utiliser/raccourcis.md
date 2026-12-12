@@ -8,7 +8,7 @@ description: "Tutte le scorciatoie da tastiera di Hirzla: palette Ctrl+K, ricerc
 Hirzla si può usare da tastiera. Questa pagina elenca le scorciatoie dell'applicazione desktop
 2.2.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
 
-## Cassaforte sbloccata
+## Cassaforte sbloccata { #coffre-ouvert }
 
 Queste scorciatoie valgono quando la cassaforte è sbloccata e non è visualizzata alcuna finestra
 di dialogo.
@@ -21,7 +21,7 @@ di dialogo.
 | ++ctrl+l++ | Blocca la cassaforte |
 | ++ctrl+g++ | Apre il generatore |
 
-## Ricerca
+## Ricerca { #recherche }
 
 | Scorciatoia | Effetto |
 | --- | --- |
@@ -30,7 +30,7 @@ di dialogo.
 
 Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 
-## Elenco dei segreti
+## Elenco dei segreti { #liste-des-secrets }
 
 | Scorciatoia | Effetto |
 | --- | --- |
@@ -39,7 +39,7 @@ Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 | ++end++ | Ultimo segreto |
 | ++enter++ | Passa alla scheda del segreto selezionato |
 
-## Palette
+## Palette { #palette }
 
 | Scorciatoia | Effetto |
 | --- | --- |
@@ -48,7 +48,7 @@ Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 | ++ctrl+enter++ | Copia la password del segreto selezionato |
 | ++escape++ | Chiude la palette |
 
-## Scheda, finestre di dialogo e impostazioni
+## Scheda, finestre di dialogo e impostazioni { #fiche-dialogues-et-reglages }
 
 | Scorciatoia | Effetto |
 | --- | --- |
@@ -57,7 +57,7 @@ Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 | ++arrow-left++, ++arrow-right++ (schede di **Réglages**, *Impostazioni*) | Passa da una scheda all'altra: Général, Sécurité, Données (*Generale, Sicurezza, Dati*) |
 | ++tab++ | Passa al campo o al pulsante successivo |
 
-## Estensione del browser
+## Estensione del browser { #extension-de-navigateur }
 
 | Scorciatoia | Effetto |
 | --- | --- |
@@ -66,7 +66,7 @@ Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 Il browser permette di cambiare questa scorciatoia: in Firefox, in `about:addons`, menu
 dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
-## Che cosa non ha una scorciatoia
+## Che cosa non ha una scorciatoia { #ce-qui-na-pas-de-raccourci }
 
 Nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
 usare l'icona dell'area di notifica, o **Saisir dans une application…** (*Digita in

@@ -16,7 +16,7 @@ Lo si apre da **Générateur** (*Generatore*), nel riquadro di sinistra, o con +
 ![Generatore in modalità Caractères, profilo Par défaut: valore, robustezza di 147 bit e impostazioni](/assets/captures/generateur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generatore in modalità Caractères, profilo Par défaut: valore, robustezza di 147 bit e impostazioni](/assets/captures/generateur-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Generare e usare un valore
+## Generare e usare un valore { #generer-et-utiliser-une-valeur }
 
 1. Scegliere una modalità in alto: **Caractères** (*Caratteri*), **Phrase de passe**
    (*Passphrase*), **Prononçable** (*Pronunciabile*), **Code PIN** (*PIN*) o **Modèle**
@@ -35,13 +35,13 @@ Lo si apre da **Générateur** (*Generatore*), nel riquadro di sinistra, o con +
 Nel valore visualizzato, le cifre e i simboli si distinguono dalle lettere per il colore. I valori
 estratti vengono dimenticati quando si lascia la vista o quando la cassaforte si blocca.
 
-### Dal modulo di un segreto
+### Dal modulo di un segreto { #depuis-le-formulaire-dun-secret }
 
 In «Nouveau secret» o «Modifier le secret» (*Modifica il segreto*), il pulsante **Générer** del
 campo password apre un generatore rapido (dalla versione 2.1.0): scegliere un profilo, poi
 **Autre valeur** (*Altro valore*) o **Utiliser** (*Usa*). L'entropia del valore compare sotto.
 
-## Le cinque modalità
+## Le cinque modalità { #les-cinq-modes }
 
 | Modalità | Impostazioni | Predefinito |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Le regole della modalità Caractères:
 - «Commencer par une lettre» (*Inizia con una lettera*);
 - «Aucun caractère répété à la suite» (*Nessun carattere ripetuto di seguito*).
 
-### Passphrase
+### Passphrase { #phrase-de-passe }
 
 Le parole provengono da un elenco francese di 2 048 parole integrato nel nucleo (l'elenco BIP-39
 francese): ogni parola apporta 11 bit di entropia. Le sei parole dell'impostazione predefinita ne
@@ -69,7 +69,7 @@ e delle opzioni.
 ![Generatore in modalità Phrase de passe, con un lotto di dieci passphrase](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generatore in modalità Phrase de passe, con un lotto di dieci passphrase](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Modello
+### Modello { #modele }
 
 Ogni carattere del modello fissa la natura di una posizione:
 
@@ -85,7 +85,7 @@ Ogni carattere del modello fissa la natura di una posizione:
 La punteggiatura e lo spazio restano invariati. Il modello `Aa-9999-aaa-AA` produce per esempio
 `Kp-4071-mzr-QD`.
 
-## I profili
+## I profili { #les-profils }
 
 Un profilo compila le impostazioni della modalità Caractères; è poi possibile regolarle (il
 profilo viene allora deselezionato). Il generatore si apre su «Par défaut» (*Predefinito*).
@@ -98,7 +98,7 @@ profilo viene allora deselezionato). Il generatore si apre su «Par défaut» (*
 | Wi-Fi, sans ambiguïté (*Wi-Fi, senza ambiguità*) | 20 caratteri, senza simboli, senza caratteri che si confondono | 80 bit |
 | Compte de service (*Account di servizio*) | 32 caratteri, simboli `-_.+=^~`, senza ripetizioni | 128 bit |
 
-## Leggere l'entropia
+## Leggere l'entropia { #lire-lentropie }
 
 La scheda **Robustesse** (*Robustezza*) indica l'entropia del valore estratto, in bit, una volta
 applicate le regole:
@@ -118,14 +118,14 @@ Grover). Per questo il profilo «Longue durée» punta a 256 bit: in questo caso
 Per la scelta di una password principale, che bisogna ricordare, vedere
 [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
 
-## Nell'estensione del browser
+## Nell'estensione del browser { #dans-lextension-de-navigateur }
 
 La finestra dell'estensione ha un proprio generatore, più semplice: «Longueur» da 8 a 128 (20 per
 impostazione predefinita), casella «Symboles», pulsante **Générer**, e **Utiliser sur cette page**
 (*Usa in questa pagina*) per compilare il campo della nuova password. Non ha né modalità né
 profili. Vedere [Compilare e salvare nel browser](navigateur.md).
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla gen                                   # 24 caratteri, copiati

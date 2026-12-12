@@ -11,7 +11,7 @@ compromessa non può quindi estromettere gli altri proprietari. Le richieste e l
 viaggiano sigillate attraverso il server, che non può né leggerle né firmarle; ogni postazione
 verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
 
-## Le azioni che richiedono un'approvazione
+## Le azioni che richiedono un'approvazione { #les-actions-qui-exigent-un-accord }
 
 | Azione | Approvazione richiesta |
 | --- | --- |
@@ -21,7 +21,7 @@ verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
 | Rimuovere un proprietario più recente, o cambiarne il ruolo | No: il più anziano agisce da solo |
 | Qualsiasi altra azione (aggiungere un membro, cambiare il ruolo di un non proprietario…) | No |
 
-## Il quorum
+## Il quorum { #le-quorum }
 
 - Il quorum è il numero di proprietari che devono approvare l'azione, **Lei compreso**. Vale
   **2** per impostazione predefinita e si imposta da 2 a 16, scomparto per scomparto.
@@ -34,7 +34,7 @@ verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
   proprietari devono approvare la rimozione di un proprietario più anziano, un cambio del suo
   ruolo o del quorum.*).
 
-## Preparare una richiesta
+## Preparare una richiesta { #preparer-une-demande }
 
 1. Apra lo scomparto, poi **Membres et rôles** (*Membri e ruoli*).
 2. Sulla riga del proprietario interessato, faccia clic su **Demander l'accord pour le retirer…**
@@ -64,7 +64,7 @@ approvazione su N (la Sua).*), poi come viene inoltrata:
 
 Il membro interessato non viene avvisato dal server.
 
-## Esaminare e firmare una richiesta ricevuta
+## Esaminare e firmare una richiesta ricevuta { #examiner-et-signer-une-demande-recue }
 
 Le richieste arrivano con la sincronizzazione, in **Serveur › Accords entre propriétaires ›
 Demandes à examiner** (*Server › Approvazioni tra proprietari › Richieste da esaminare*).
@@ -89,7 +89,7 @@ La Sua approvazione è firmata dalla chiave della Sua postazione e vale solo per
 Se Lei è il membro interessato, o se non è più proprietario dello scomparto, la richiesta viene
 mostrata senza pulsante di firma.
 
-## Seguire e applicare la Sua richiesta
+## Seguire e applicare la Sua richiesta { #suivre-et-appliquer-votre-demande }
 
 **Serveur › Accords entre propriétaires › Vos demandes** (*… › Le Sue richieste*) elenca le Sue
 richieste in corso:
@@ -116,7 +116,7 @@ Quando il quorum è raggiunto:
 **Abandonner** dimentica la richiesta e le approvazioni già raccolte. Una richiesta non scade; il
 server conserva la posta delle approvazioni al massimo 30 giorni.
 
-## Scambiare tramite copia, senza passare dal server
+## Scambiare tramite copia, senza passare dal server { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Le richieste e le approvazioni sono anche testi che può trasmettere con un altro mezzo
 (messaggistica, chiavetta USB). Espanda **Échanger par copie, sans passer par le serveur**
@@ -138,7 +138,7 @@ Le richieste e le approvazioni sono anche testi che può trasmettere con un altr
 Un'approvazione alterata, firmata da qualcuno che non è proprietario, già conteggiata o destinata
 a un'altra richiesta viene rifiutata: «Accord refusé : …» (*Approvazione rifiutata: …*).
 
-## Da riga di comando
+## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
 hirzla accord preparer Atelier retrait MEMBRE      # oppure: role MEMBRE ROLE, quorum 3

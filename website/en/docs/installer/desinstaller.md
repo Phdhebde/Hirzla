@@ -9,7 +9,7 @@ Uninstalling Hirzla removes the executables, but **never your vault**: the encry
 on the workstation, along with your preferences. This page explains how to uninstall on each
 system, then what remains and where.
 
-## Before uninstalling
+## Before uninstalling { #avant-de-desinstaller }
 
 - **Keeping your secrets?** Back up the vault file (see the table below), and keep your
   master password or your recovery kit. This file can be unlocked with a new installation of
@@ -28,7 +28,7 @@ system, then what remains and where.
     Deleting a vault does not overwrite the file: physical erasure on an SSD or a journalling
     file system is not guaranteed.
 
-## Uninstalling
+## Uninstalling { #desinstaller }
 
 === "Windows"
 
@@ -67,7 +67,7 @@ system, then what remains and where.
 
     For the command-line archive, delete the folder where you unpacked it.
 
-## What remains on the workstation
+## What remains on the workstation { #ce-qui-reste-sur-le-poste }
 
 These files belong to your account. No installer removes them.
 
@@ -87,7 +87,7 @@ when these variables are set. The application's rendering engine also keeps its 
 
 Recovery kit shares and locker export files (`.hirzla-export`) are wherever you saved them.
 
-## Erasing everything
+## Erasing everything { #tout-effacer }
 
 To leave nothing behind, after uninstalling:
 

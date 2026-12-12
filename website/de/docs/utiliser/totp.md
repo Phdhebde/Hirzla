@@ -9,7 +9,7 @@ Hirzla berechnet anstelle einer Authenticator-App die 6- bis 8-stelligen Einmalc
 Websites mit TOTP-Zwei-Faktor-Authentifizierung verlangen. Der TOTP-Schlüssel bleibt im Tresor
 versiegelt: Nur der Code wird angezeigt. Verfügbar seit Version 1.1.0.
 
-## TOTP zu einem Passwort hinzufügen
+## TOTP zu einem Passwort hinzufügen { #ajouter-un-totp-a-un-mot-de-passe }
 
 1. Aktivieren Sie auf der Website die Zwei-Faktor-Authentifizierung. Wählen Sie unter dem QR-Code
    die manuelle Eingabe: Die Website zeigt einen geheimen Schlüssel (in Base32) oder eine Adresse,
@@ -22,14 +22,14 @@ versiegelt: Nur der Code wird angezeigt. Verfügbar seit Version 1.1.0.
 
 Hirzla liest keine QR-Codes: Verwenden Sie immer die manuelle Eingabe.
 
-## Eigenständigen TOTP-Code erstellen
+## Eigenständigen TOTP-Code erstellen { #creer-un-code-totp-seul }
 
 Für ein Konto, dessen Passwort nicht in Hirzla liegt, erstellen Sie ein Geheimnis vom Typ **Code
 TOTP** (*TOTP-Code*): **Nouveau secret** (*Neues Geheimnis*), Typ **Code TOTP**, dann „Titre“
 (*Titel*), „Identifiant“ (*Benutzername*), **Double authentification (TOTP)** und auf Wunsch
 Webadressen, Schlagwörter und Notizen.
 
-## Code ablesen und kopieren
+## Code ablesen und kopieren { #lire-et-copier-le-code }
 
 Die Detailansicht zeigt den Code in Zifferngruppen, einen Ring, der sich bis zum Wechsel leert,
 die verbleibenden Sekunden, dann den Aussteller, die Anzahl der Ziffern und die Periode („6
@@ -50,7 +50,7 @@ die Hauptaktion.
 
 Das Anzeigen eines Codes verzögert das automatische Sperren des Tresors nicht.
 
-## TOTP ersetzen oder entfernen
+## TOTP ersetzen oder entfernen { #remplacer-ou-retirer-un-totp }
 
 Öffnen Sie das Geheimnis und dann **Modifier**. Das Feld **Double authentification (TOTP)** ist
 leer: Der aktuelle Schlüssel wird nie erneut angezeigt.
@@ -59,7 +59,7 @@ leer: Der aktuelle Schlüssel wird nie erneut angezeigt.
 - Fügen Sie einen neuen Schlüssel oder eine neue Adresse ein, um es zu ersetzen.
 - Aktivieren Sie **Retirer le TOTP actuel** (*Aktuelles TOTP entfernen*), um es zu löschen.
 
-## Was akzeptiert wird
+## Was akzeptiert wird { #ce-qui-est-accepte }
 
 | Element | Akzeptiert |
 | --- | --- |
@@ -80,7 +80,7 @@ Zeichen) ein, den die Website angibt.*).
 Aus einer KeePass-Datenbank importierte TOTP sind unverändert nutzbar; solche, die Hirzla nicht
 umwandeln kann, werden im Importbericht gemeldet. Siehe [Importieren](importer.md).
 
-## Gut zu wissen
+## Gut zu wissen { #a-savoir }
 
 - Der Code wird vom Kern nach RFC 6238 berechnet. Der Schlüssel verlässt den Kern nie; ein Code
   wird nie protokolliert.
@@ -92,7 +92,7 @@ umwandeln kann, werden im Importbericht gemeldet. Siehe [Importieren](importer.m
     Die Browsererweiterung füllt keine TOTP-Codes aus, und das automatische Ausfüllen in
     Anwendungen tippt sie nicht: Kopieren Sie den Code und fügen Sie ihn dann ein.
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla totp "Messagerie Proton"            # kopiert den aktuellen Code

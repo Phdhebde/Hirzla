@@ -10,7 +10,7 @@ documentación o una pantalla de Hirzla: colores, tipografías, logotipo, tono y
 referencia es la carpeta [`brand/`](https://github.com/Phdhebde/Hirzla/tree/main/brand) del
 repositorio (`README.md`, `tokens.css`, `tokens.json`), en francés.
 
-## Colores
+## Colores { #couleurs }
 
 Los nombres de los colores son los de los tokens de `brand/`; se indica su traducción entre
 paréntesis.
@@ -42,7 +42,7 @@ Reglas:
 - un estado se reconoce tanto por su forma como por su color;
 - la selección y el paso del ratón van en gris neutro, nunca teñidos.
 
-## Tipografías
+## Tipografías { #typographies }
 
 Las tres familias tienen licencia OFL y están **incrustadas**: ninguna carga desde un CDN, ni en
 la aplicación ni en este sitio.
@@ -55,7 +55,7 @@ la aplicación ni en este sitio.
 
 Nada de títulos de sección en mayúsculas espaciadas: uso normal de mayúsculas y minúsculas.
 
-## Logotipo
+## Logotipo { #logo }
 
 El símbolo «las capas»: dos anillos hexagonales con aberturas desplazadas alrededor de un núcleo
 color brasa, que representan las dos capas de cifrado, clásica y poscuántica, alrededor del
@@ -75,13 +75,13 @@ frase se escribe «Hirzla», no «HIRZLA».
 El nombre, el logotipo y la identidad visual no están cubiertos por la licencia del software:
 consulte [Licencia](../aide/licence.md#marque).
 
-## Interfaz
+## Interfaz { #interface }
 
 - Superficies planas: el espacio separa; solo un trazo fino entre columnas.
 - Botones en forma de píldora; una sola acción principal por zona.
 - Radios: 12 px para las tarjetas, 20 px para los diálogos.
 
-## Tono
+## Tono { #ton }
 
 Factual, sobrio, directo, con tratamiento de **usted** (*vouvoiement* en francés).
 
@@ -94,7 +94,7 @@ Factual, sobrio, directo, con tratamiento de **usted** (*vouvoiement* en francé
 
 Un mensaje de error dice qué ha pasado y qué hacer, sin citar nunca un dato secreto.
 
-## Vocabulario fijado
+## Vocabulario fijado { #vocabulaire-impose }
 
 Estos términos están fijados por [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md)
 (en francés): el francés en la interfaz y en la documentación, el inglés en el código. Utilice
@@ -125,7 +125,7 @@ mayúscula. El servidor se escribe `hirzlad`, como código. El verbo de acción 
 «déverrouiller» u «ouvrir» (desbloquear, abrir) y el estado es «ouvert» (desbloqueado). La lista
 completa, con el significado de cada término, está en el [glosario](../aide/glossaire.md).
 
-## En este sitio
+## En este sitio { #sur-ce-site }
 
 Además de lo anterior, las páginas de este sitio siguen algunas reglas de forma:
 

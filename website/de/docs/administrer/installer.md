@@ -12,7 +12,7 @@ ersten Start. Prüfen Sie zuerst die [Voraussetzungen](index.md).
 folgenden Schritte bereiten sie mit den Werkzeugen des Systems vor. Die Pfade (`/opt/hirzlad`,
 `/var/lib/hirzlad`, `/etc/hirzlad`) und die Adressen sind Beispiele.
 
-## 1. Archiv herunterladen und prüfen
+## 1. Archiv herunterladen und prüfen { #1-telecharger-et-verifier-larchive }
 
 1. Laden Sie `hirzlad-<version>-linux-x86_64.tar.gz` und `SHA256SUMS` von der
    [Seite der Versionen](https://github.com/Phdhebde/Hirzla/releases/latest) herunter.
@@ -34,7 +34,7 @@ Das Archiv enthält genau `hirzlad`, `hirzla-audit-verify` (Prüfung des Audit-P
 `LICENSE` und `NOTICE`. `hirzlad --version` schreibt `hirzlad: 2.2.0` auf die
 Standardfehlerausgabe.
 
-## 2. Benutzer und Datenverzeichnis anlegen
+## 2. Benutzer und Datenverzeichnis anlegen { #2-creer-lutilisateur-et-le-repertoire-de-donnees }
 
 ```sh
 sudo useradd --system --home-dir /var/lib/hirzlad --shell /usr/sbin/nologin hirzlad
@@ -54,7 +54,7 @@ Das Datenverzeichnis (`--data`) enthält den gesamten Zustand des Servers:
 `hirzlad` legt seine Dateien mit der aktuellen Rechtemaske an: Starten Sie ihn mit der Maske `077`
 (siehe die systemd-Unit weiter unten).
 
-## 3. Server initialisieren und Anteile erzeugen
+## 3. Server initialisieren und Anteile erzeugen { #3-initialiser-le-serveur-et-produire-les-parts }
 
 Die Initialisierung erzeugt den Wurzelschlüssel des Servers und teilt ihn auf **Treuhänder** auf:
 `--threshold` von `--shares` Anteilen sind nötig, um den Server zu entsiegeln. Legen Sie diese
@@ -103,7 +103,7 @@ Initialisierung erfolgt nur ein einziges Mal.
     Die Anteile öffnen kein Geheimnis der Benutzer, legen aber die Metadaten offen, die der Server
     versiegelt aufbewahrt.
 
-## 4. TLS-Zertifikate vorbereiten
+## 4. TLS-Zertifikate vorbereiten { #4-preparer-les-certificats-tls }
 
 `hirzlad` liest PEM-Dateien; er erzeugt keine. Sie benötigen:
 
@@ -172,7 +172,7 @@ sudo install -m 0640 -o root -g hirzlad serveur.pem serveur.key admin.pem admin.
     ac-admin.pem /etc/hirzlad/tls/
 ```
 
-## 5. Server starten
+## 5. Server starten { #5-demarrer-le-serveur }
 
 `serve` verlangt zwei verschiedene Lauschadressen, angegeben als literale IP-Adressen
 (`IP:PORT`, niemals ein Name):
@@ -204,7 +204,7 @@ die Schlüssel liest oder einen Port öffnet, mit dem Exit-Code 2. Verwendet ber
 `hirzlad` das Verzeichnis, schlägt der Start mit
 `the data directory is in use by another hirzlad process` fehl.
 
-## 6. Beispiel für eine systemd-Unit
+## 6. Beispiel für eine systemd-Unit { #6-exemple-dunite-systemd }
 
 !!! note "Beispiel, nicht mitgeliefert"
     Das Projekt stellt keine systemd-Unit bereit. Diese hier ist ein Beispiel, das Sie auf Ihrem
@@ -287,7 +287,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now hirzlad
 ```
 
-## 7. Firewall und Netzwerk
+## 7. Firewall und Netzwerk { #7-pare-feu-et-reseau }
 
 - Öffnen Sie den Geräteport nur für die Netze der Arbeitsplätze und den Verwaltungsport nur für
   das Verwaltungsnetz.
@@ -316,7 +316,7 @@ sudo systemctl enable --now hirzlad
     Der Benutzer `hirzlad` muss existieren, bevor die Regeln geladen werden. Fügen Sie die
     entsprechenden `ip6 saddr`-Regeln hinzu, wenn Ihre Arbeitsplätze IPv6 verwenden.
 
-## Nächste Schritte
+## Nächste Schritte { #etapes-suivantes }
 
 1. [Den Server entsiegeln](sceau.md#desceller-le-serveur).
 2. [Die Konten anlegen und den Einladungslink erzeugen](comptes.md).

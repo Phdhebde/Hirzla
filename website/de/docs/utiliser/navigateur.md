@@ -14,7 +14,7 @@ Wie Sie die Erweiterung und ihren nativen Host installieren, lesen Sie unter
 [Erweiterung installieren](../installer/extension.md). Passkeys haben eine eigene Seite:
 [Passkeys](cles-d-acces.md).
 
-## Bevor Sie beginnen
+## Bevor Sie beginnen { #avant-de-commencer }
 
 - Entsperren Sie den Tresor mit der Anwendung oder mit `hirzla unlock`. Bei gesperrtem Tresor
   zeigt das Fenster der Erweiterung „Le coffre est verrouillé. Ouvrez-le avec l'application ou
@@ -27,7 +27,7 @@ Wie Sie die Erweiterung und ihren nativen Host installieren, lesen Sie unter
 - Die Schaltfläche mit dem Vorhängeschloss oben im Fenster (**Verrouiller le coffre**, *Tresor
   sperren*) sperrt alle auf diesem Rechner entsperrten Tresore.
 
-## Zugangsdaten ausfüllen
+## Zugangsdaten ausfüllen { #remplir-un-identifiant }
 
 1. Rufen Sie die Anmeldeseite der Website auf.
 2. Klicken Sie auf das Hirzla-Symbol in der Browserleiste oder drücken Sie ++alt+shift+h++
@@ -45,7 +45,7 @@ Zugangsdaten für genau diese Website gespeichert.*). Liste zu lang: „D'autres
 existent : utilisez l'application.“ (*Es gibt weitere Zugangsdaten: Verwenden Sie die
 Anwendung.*).
 
-### Was angeboten wird
+### Was angeboten wird { #ce-qui-est-propose }
 
 - Geheimnisse vom Typ **Mot de passe** (*Passwort*), die nicht im Papierkorb liegen und eine
   Webadresse tragen.
@@ -56,7 +56,7 @@ Anwendung.*).
   abgefragt: Die Erweiterung weist darauf hin („Coffre verrouillé : …“, *Tresor gesperrt: …*) und
   bietet seine Zugangsdaten nicht an. Siehe [Mehrere Tresore](plusieurs-coffres.md).
 
-## Die Regeln für den Ursprung
+## Die Regeln für den Ursprung { #les-regles-de-lorigine }
 
 Diese Regeln schützen vor Phishing: Einer gefälschten Website wird kein Passwort angeboten.
 
@@ -73,7 +73,7 @@ Damit ein Geheimnis auf einer Website angeboten wird, tragen Sie in der Anwendun
 Adresse in das Feld **Adresses web (une par ligne)** (*Webadressen (eine pro Zeile)*) des
 Geheimnisses ein. Siehe [Geheimnisse verwalten](secrets.md).
 
-## Zugangsdaten speichern
+## Zugangsdaten speichern { #enregistrer-un-identifiant }
 
 1. Geben Sie Benutzername und Passwort auf der Seite ein, ohne das Formular schon abzusenden.
 2. Öffnen Sie das Fenster der Erweiterung und klicken Sie auf **Enregistrer l'identifiant saisi**
@@ -105,7 +105,7 @@ Schließfachs*). Sie bieten die Schließfächer an, in die Sie schreiben dürfen
 geteilten Schließfachs, in dem Ihre Rolle Bearbeiter oder höher ist. Mit einem älteren Kern
 erscheinen die Listen nicht, und die Zugangsdaten landen im persönlichen Schließfach.
 
-## Passwort erzeugen
+## Passwort erzeugen { #generer-un-mot-de-passe }
 
 Die Karte **Générateur** (*Generator*) im Fenster lässt den Kern ein Passwort erzeugen:
 
@@ -131,7 +131,7 @@ ausgefüllt wird: Es kann nicht mehr verloren gehen, wenn die Seite geschlossen 
 Erweiterung meldet danach „Identifiant enregistré et rempli dans la page.“ (*Zugangsdaten
 gespeichert und auf der Seite ausgefüllt.*).
 
-## Fehlermeldungen
+## Fehlermeldungen { #messages-derreur }
 
 | Meldung | Was tun |
 | --- | --- |
@@ -142,7 +142,7 @@ gespeichert und auf der Seite ausgefüllt.*).
 | „Saisissez d'abord un mot de passe dans la page.“ (*Geben Sie zuerst ein Passwort auf der Seite ein.*) | Für **Enregistrer l'identifiant saisi** muss die Seite das eingetippte Passwort enthalten. |
 | „Ce coffre n'est plus inscrit sur ce poste. Rouvrez Hirzla.“ (*Dieser Tresor ist auf diesem Rechner nicht mehr eingetragen. Öffnen Sie Hirzla erneut.*) | Der Tresor wurde inzwischen entfernt oder gelöscht: Schließen Sie das Fenster und öffnen Sie es erneut. |
 
-## Einschränkungen
+## Einschränkungen { #limites }
 
 !!! warning "Einschränkung"
     Die Erweiterung aktualisiert kein vorhandenes Passwort: Bearbeiten Sie es in der Anwendung.

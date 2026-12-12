@@ -1,6 +1,6 @@
 ---
 title: Accounts and invitations
-description: Create member accounts on hirzlad, the self-hosted Hirzla password manager server, verify their fingerprint and produce the invitation link for their workstations.
+description: "Create member accounts on hirzlad, the self-hosted Hirzla password manager server, check their fingerprint and produce their invitation link."
 ---
 
 # Accounts and invitations
@@ -12,7 +12,7 @@ An **account** is a person's public member key, recorded in the server's transpa
 The administrator never sees a password or a private key: they receive a file of public keys,
 check its fingerprint over another channel, then record it.
 
-## Overview
+## Overview { #vue-densemble }
 
 | Step | Who | How |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ check its fingerprint over another channel, then record it.
 Steps 3 and 6 can happen in either order: a workstation that joins before its account is
 created is connected, but the server only recognises it once the account exists.
 
-## Creating an account
+## Creating an account { #creer-un-compte }
 
 The server must be unsealed ([Seal](sceau.md)). With the common options `$ADM`:
 
@@ -57,7 +57,7 @@ Rang dans le journal des clés : 4
 The record is public within the server: workstations check each key in the transparency log
 before sharing a locker with it.
 
-## Producing the invitation link
+## Producing the invitation link { #produire-le-lien-dinvitation }
 
 The invitation link gathers what a workstation needs to join the server: the address, the
 certificate of the site's authority and the server fingerprint. It is **the same for all**
@@ -78,7 +78,7 @@ members and contains **no secret**.
   the lock and works while the server is running. Run it under an account that can read
   `hirzlad.seal` (for example `sudo -u hirzlad`).
 
-## Sending the server fingerprint
+## Sending the server fingerprint { #transmettre-lempreinte-du-serveur }
 
 The link already contains the server fingerprint, and the workstation compares it with the key
 presented before authenticating. Give it over another channel all the same, so that a member
@@ -103,7 +103,7 @@ printf %s "EMPREINTE_HEXADECIMALE_DE_96_CARACTERES" | tr a-f A-F \
     | basenc --base16 -d | base32 -w0 | cut -c1-20
 ```
 
-## When a member leaves the organisation
+## When a member leaves the organisation { #quand-un-membre-quitte-lorganisation }
 
 `hirzlad admin` has **no command to list, disable or delete an account**. A departure is
 handled from the workstations:
@@ -121,7 +121,7 @@ handled from the workstations:
     (version 2.1.0, server 2.1 or later), but a device that never reconnects keeps what it
     had already read.
 
-## Account types and policy locker
+## Account types and policy locker { #types-de-compte-et-casier-de-politique }
 
 !!! info "Next version"
     Available on the development branch, not yet in a published release (2.2.0).

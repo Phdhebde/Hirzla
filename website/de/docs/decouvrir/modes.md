@@ -22,7 +22,7 @@ Die Anwendung, das Tresorformat und die Verschlüsselung sind in beiden Modi die
 | Freigabe | Nein | Geteilte Schließfächer, sechs Rollen, Zustimmungen mehrerer Personen |
 | Administration | Keine | Konten, Einladungen, Siegel des Servers, Audit-Protokoll |
 
-## Self-Modus: ein Tresor für Sie
+## Self-Modus: ein Tresor für Sie { #mode-self-un-coffre-pour-vous }
 
 Sie installieren die Anwendung, wählen ein Master-Passwort, und Ihr Tresor wird zu einer
 verschlüsselten Datei auf Ihrem Rechner. Es gibt weder Konto noch Server. Sie sichern ihn wie
@@ -34,7 +34,7 @@ kommunizieren darf.
 
 [Erste Schritte](../utiliser/index.md){ .md-button }
 
-## Server-Modus: teilen, ohne seine Geheimnisse anzuvertrauen
+## Server-Modus: teilen, ohne seine Geheimnisse anzuvertrauen { #mode-serveur-partager-sans-confier-ses-secrets }
 
 Ihre Organisation betreibt einen Server `hirzlad`. Jedes Gerät behält seinen vollständigen Tresor
 und synchronisiert **geteilte Schließfächer** über diesen Server.
@@ -57,7 +57,7 @@ und synchronisiert **geteilte Schließfächer** über diesen Server.
   ohne jeden Geheimniswert, das sich als Datei exportieren lässt (CEF, JSON) und mit
   `hirzla-audit-verify` offline überprüft werden kann.
 
-### Die Rollen eines Schließfachs
+### Die Rollen eines Schließfachs { #les-roles-dun-casier }
 
 | Rolle | Lesen | Schreiben | Teilen | Rollen verwalten |
 | --- | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Der Administrator des Servers verwaltet Konten und Einladungen. Er hat keinen Zu
 Schließfach und kann sich diesen auch nicht verschaffen. Siehe
 [Geteilte Schließfächer und Rollen](../equipe/casiers-partages.md).
 
-### Mehrere Geräte für dieselbe Person
+### Mehrere Geräte für dieselbe Person { #plusieurs-appareils-pour-une-meme-personne }
 
 Seit 2.1.0 kann ein weiteres Gerät (zum Beispiel ein zweiter Rechner) Ihrem Konto beitreten: Es
 erhält Ihre geteilten Schließfächer, nicht Ihr persönliches Schließfach, und behält sein eigenes
@@ -86,7 +86,7 @@ Master-Passwort. Auf einem Rechner nutzt das beitretende Gerät die Kommandozeil
 **Serveur › Ajouter un appareil** (*Server › Gerät hinzufügen*). Siehe
 [Ihre Geräte](../equipe/appareils.md).
 
-## Vom einen zum anderen wechseln
+## Vom einen zum anderen wechseln { #passer-de-lun-a-lautre }
 
 Ein Tresor im Self-Modus wird in der Anwendung mit einem Server verbunden
 (**Serveur › Rejoindre un serveur** (*Server › Einem Server beitreten*)), mit dem
@@ -105,7 +105,7 @@ hinzu. Siehe [Einem Server beitreten](../equipe/index.md).
     Organisationsrichtlinie, nur über die Kommandozeile. Siehe
     [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
-## Welchen wählen?
+## Welchen wählen? { #lequel-choisir }
 
 - Sie sind allein, oder Ihr Rechner ist isoliert: **Self-Modus**.
 - Sie müssen Zugangsdaten mit mehreren Personen teilen, wissen, wer worauf Zugriff hat, und das

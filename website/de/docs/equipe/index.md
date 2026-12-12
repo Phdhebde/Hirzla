@@ -21,7 +21,7 @@ und einen Administrator des Servers. Zum Unterschied zwischen beiden Modi siehe
     (siehe [Ihre Geräte](appareils.md)). Wenn Sie daneben einen eigenständigen Tresor behalten
     möchten, führen Sie [mehrere Tresore](../utiliser/plusieurs-coffres.md).
 
-## 1. Ihre Identität übermitteln
+## 1. Ihre Identität übermitteln { #1-transmettre-votre-identite }
 
 Der Administrator legt Ihr Konto anhand Ihres öffentlichen Mitgliedsschlüssels an. Mit ihm lässt
 sich kein Geheimnis entsiegeln.
@@ -36,7 +36,7 @@ sich kein Geheimnis entsiegeln.
 Der Fingerabdruck beweist, dass die empfangene Datei wirklich Ihre ist. Reiste er mit ihr, könnte
 jeder, der die Datei austauscht, auch den Fingerabdruck austauschen.
 
-## 2. Die Einladung erhalten
+## 2. Die Einladung erhalten { #2-recevoir-linvitation }
 
 Der Administrator übergibt Ihnen einen **Einladungslink**: einen Text, der mit
 `hirzla-invitation:` beginnt. Er enthält die Adresse des Servers, das Zertifikat der
@@ -50,7 +50,7 @@ angezeigt, zum Beispiel `M7QKX R4PZD 2VNBT L6WEA`. Das ist die Zeile `fingerprin
 (`server_key_fingerprint`, ebenfalls von `hirzlad admin etat` angezeigt) ist **nicht** die, die
 die Anwendung erwartet. Siehe [hirzlad installieren und initialisieren](../administrer/installer.md).
 
-## 3. Mit dem Link beitreten
+## 3. Mit dem Link beitreten { #3-rejoindre-avec-le-lien }
 
 1. Öffnen Sie **Serveur › Rejoindre un serveur** (*Server › Einem Server beitreten*) (oder auf
    der Startseite die Karte **Votre organisation › Rejoindre** (*Ihre Organisation › Beitreten*)).
@@ -83,7 +83,7 @@ Adresse, Zertifizierungsstelle und Fingerabdruck getrennt ein.*)
 ![Abgelehnter, veränderter Einladungslink](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Abgelehnter, veränderter Einladungslink](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Ohne Link: die drei Angaben
+## Ohne Link: die drei Angaben { #sans-lien-les-trois-elements }
 
 Unter „ou, sans lien, saisissez les trois éléments“ (*oder ohne Link die drei Angaben eingeben*):
 
@@ -111,7 +111,7 @@ Bestätigung wird dem Server nichts gesendet.
 
 ![Karte „Confirmer l'empreinte du serveur“, Fingerabdruck nicht geprüft](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-## Wenn der Fingerabdruck abweicht
+## Wenn der Fingerabdruck abweicht { #si-lempreinte-differe }
 
 Mit einem Link oder einem eingegebenen Fingerabdruck lehnt der Kern ab: „Empreinte inattendue :
 elle ne correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez
@@ -136,7 +136,7 @@ Was tun:
 Ein einfacher Abschreibfehler lässt sich durch erneutes Lesen des Fingerabdrucks beheben: Er
 enthält nur die Buchstaben A bis Z und die Ziffern 2 bis 7 (nie 0 oder 1).
 
-## Nach der Anbindung
+## Nach der Anbindung { #apres-le-rattachement }
 
 Die Karte **Connexion** (*Verbindung*) zeigt **Adresse** (*Adresse*), **Empreinte**
 (*Fingerabdruck*) („vérifiée“, *geprüft*) und **Dernière synchronisation** (*Letzte
@@ -158,7 +158,7 @@ Synchronisierung*). Die obere Leiste zeigt den Zustand an („Synchronisé à 10
   Andere Mitglieder finden Sie nur über diesen Namen. Siehe
   [Geteilte Schließfächer und Rollen](casiers-partages.md).
 
-## Per Kommandozeile
+## Per Kommandozeile { #en-ligne-de-commande }
 
 ```sh
 hirzla serveur identite --sortie ma-cle-de-membre       # Datei für den Administrator

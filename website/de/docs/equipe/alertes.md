@@ -15,7 +15,7 @@ Die Warnungen erscheinen in einem Banner oben in der Anwendung (Schaltfläche **
 (*Details anzeigen*)), im Statussymbol der oberen Leiste und in der Ansicht **Serveur**
 (*Server*).
 
-## Überblick
+## Überblick { #vue-densemble }
 
 | Warnung | Was passiert | Was Sie tun |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Die Warnungen erscheinen in einem Banner oben in der Anwendung (Schaltfläche **
 | „Empreinte à confirmer“ (*Fingerabdruck zu bestätigen*) | Der Fingerabdruck des Servers ist noch nicht bestätigt | Ihn mit dem Administrator vergleichen ([Einem Server beitreten](index.md)) |
 | Protokollwarnungen (missbrauchter Schlüssel, unbekanntes Gerät, unbekannter Anzeigename…) | Ein Eintrag auf Ihren Namen stammt nicht von Ihnen | Siehe weiter unten |
 
-## Quarantäne
+## Quarantäne { #quarantaine }
 
 Eine Änderung kommt in Quarantäne, wenn sie **während des Entzugs ihres Urhebers** geschrieben
 wurde (zum Beispiel von einem Gerät, das sein Entfernen noch nicht erhalten hatte) oder wenn sie
@@ -64,7 +64,7 @@ noch Mitgliedern gezeigt, die keine Eigentümer sind.
 Per Kommandozeile: `hirzla quarantaine CASIER`, dann `hirzla quarantaine CASIER accepter OP…`
 oder `rejeter OP…`.
 
-## Eingefrorene Schreibvorgänge
+## Eingefrorene Schreibvorgänge { #ecritures-gelees }
 
 Das Schlüsselprotokoll kündigt das Entfernen eines Mitglieds aus einem Schließfach an, aber der
 Server hat Ihnen die entsprechende Operation seit **mehr als einer Stunde** nicht übermittelt.
@@ -82,7 +82,7 @@ wird zu „Écritures gelées“, und das Banner zeigt „Écritures gelées dan
 ![Geteiltes Schließfach mit eingefrorenen Schreibvorgängen und Warnbanner](/assets/captures/casier-gele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Geteiltes Schließfach mit eingefrorenen Schreibvorgängen und Warnbanner](/assets/captures/casier-gele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Verdächtiges Protokoll
+## Verdächtiges Protokoll { #registre-suspect }
 
 Die Karte **Registre de transparence des clés** (*Transparenzprotokoll der Schlüssel*) zeigt
 „Registre suspect : partage suspendu“ an, wenn der Server ein inkonsistentes Protokoll vorlegt:
@@ -96,7 +96,7 @@ ein widersprüchlicher Nachweis.
 - Der Zustand wird nicht von selbst wieder gesund. Benachrichtigen Sie Ihren
   Sicherheitsverantwortlichen.
 
-## Warnungen des Schlüsselprotokolls
+## Warnungen des Schlüsselprotokolls { #alertes-du-registre-des-cles }
 
 Die Karte **Registre de transparence des clés** listet außerdem diese Warnungen auf:
 
@@ -113,7 +113,7 @@ Die Karte **Registre de transparence des clés** listet außerdem diese Warnunge
 
 Wie Sie ein unbekanntes Gerät widerrufen, steht auch unter [Ihre Geräte](appareils.md).
 
-## Zugriff verloren
+## Zugriff verloren { #acces-perdu }
 
 „Accès perdu : le serveur ne vous sert plus ce casier. Demandez l'accès à son propriétaire.“
 (*Zugriff verloren: Der Server stellt Ihnen dieses Schließfach nicht mehr bereit. Bitten Sie
@@ -121,7 +121,7 @@ seinen Eigentümer um Zugriff.*) Sie wurden aus dem Schließfach entfernt, oder 
 übermittelt es Ihnen nicht mehr. Bitten Sie einen Eigentümer des Schließfachs, Sie erneut
 hinzuzufügen.
 
-## Server nicht erreichbar
+## Server nicht erreichbar { #serveur-injoignable }
 
 „Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis
 réessayez. Vos secrets restent disponibles sur ce poste.“ (*Server nicht erreichbar oder
@@ -132,7 +132,7 @@ Nichts geht verloren: Ihre Schließfächer bleiben lesbar und änderbar, und die
 bei der nächsten Synchronisierung hinaus. Schlägt die Verbindung in einem funktionierenden
 Netzwerk fehl, benachrichtigen Sie den Serveradministrator.
 
-## Der Server lehnt diesen Arbeitsplatz ab
+## Der Server lehnt diesen Arbeitsplatz ab { #le-serveur-refuse-ce-poste }
 
 „Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
 son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
@@ -145,7 +145,7 @@ Der Server sagt absichtlich nicht, welcher der beiden Gründe zutrifft. Wurde Ih
 beantragt, warten Sie auf seine Anlage; wurde das Gerät widerrufen, fügen Sie es Ihrem Konto
 erneut hinzu (siehe [Ihre Geräte](appareils.md)).
 
-## Weitere Zustände der Synchronisierung
+## Weitere Zustände der Synchronisierung { #autres-etats-de-la-synchronisation }
 
 Das Statussymbol der oberen Leiste kann auch „Refusé par le serveur“ (*Vom Server abgelehnt*)
 oder „Synchronisation impossible“ (*Synchronisierung nicht möglich*) anzeigen; die Details

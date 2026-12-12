@@ -1,6 +1,6 @@
 ---
 title: Segreti, TOTP, connessioni e generatore da riga di comando
-description: "Gestire le password della cassaforte con hirzla: leggere, creare, generare, codici TOTP, connessioni SSH e RDP, cartelle, importazione KeePass, esportazione cifrata."
+description: "Gestire le password con la CLI hirzla: leggere, creare, generare, codici TOTP, connessioni SSH e RDP, cartelle, importazione KeePass, esportazione cifrata."
 ---
 
 # Segreti, TOTP, connessioni, generatore, cartelle e importazione
@@ -11,7 +11,7 @@ KeePass ed esportazione cifrata di uno scomparto. La cassaforte deve essere sblo
 (`hirzla unlock`), tranne per `gen` che avvia il nucleo da solo. Per gli appunti e l'uso negli
 script, vedere [Primi passi](index.md).
 
-## Indicare un segreto
+## Indicare un segreto { #designer-un-secret }
 
 | Forma | Significato |
 | --- | --- |
@@ -24,9 +24,9 @@ Campi (`--champ`): `titre`, `identifiant`, `mot-de-passe`, `notes` (anche `title
 `CASIER` (opzione `--casier`): nome di uno scomparto (`Personnel` per il Suo scomparto
 personale) o inizio del suo identificativo, almeno 4 cifre esadecimali.
 
-## Leggere e scrivere segreti
+## Leggere e scrivere segreti { #lire-et-ecrire-des-secrets }
 
-### `ls`
+### `ls` { #ls }
 
 Elenca i segreti, senza il loro valore.
 
@@ -45,7 +45,7 @@ Ogni riga riporta l'identificativo (8 cifre esadecimali), il tipo, il titolo e i
 hirzla ls messagerie
 ```
 
-### `get`
+### `get` { #get }
 
 Restituisce un valore: sullo standard output se non è un terminale, altrimenti negli appunti,
 cancellati dopo il tempo impostato.
@@ -64,7 +64,7 @@ hirzla get NOM | --id ID [--champ CHAMP] [--stdout]
 hirzla get Messagerie --champ identifiant
 ```
 
-### `set`
+### `set` { #set }
 
 Crea il segreto NOM, oppure modifica il segreto attivo con lo stesso titolo. Il valore viene
 richiesto due volte al terminale, oppure letto dalla prima riga dello standard input.
@@ -101,7 +101,7 @@ Per un valore generato con una modalità o un profilo, passi per `gen`:
 hirzla gen --mode phrase 7 | hirzla set "Wi-Fi bureau"
 ```
 
-### `rm`
+### `rm` { #rm }
 
 Sposta un segreto nel cestino, oppure lo elimina definitivamente.
 
@@ -118,7 +118,7 @@ hirzla rm NOM | --id ID [--purger]
 hirzla rm "Ancien compte"
 ```
 
-### `restore`
+### `restore` { #restore }
 
 Recupera un segreto dal cestino, oppure ripristina una versione precedente (che diventa una nuova
 versione).
@@ -136,7 +136,7 @@ hirzla restore NOM | --id ID [--version N]
 hirzla restore --id 3f9a
 ```
 
-### `history`
+### `history` { #history }
 
 Mostra le versioni di un segreto, dalla più recente: numero, data (UTC), titolo, stato e campi
 modificati. Con `--version` e `--champ`, restituisce un campo di una versione, come `get`.
@@ -155,9 +155,9 @@ hirzla history NOM | --id ID [--version N --champ CHAMP] [--stdout]
 hirzla history Messagerie --version 2 --champ mot-de-passe --stdout
 ```
 
-## Generatore
+## Generatore { #generateur }
 
-### `gen`
+### `gen` { #gen }
 
 Genera una password e la restituisce come `get`. L'entropia viene scritta sullo standard error:
 «Entropie : X bits (Y face à une recherche quantique).» (*Entropia: X bit (Y contro una ricerca
@@ -217,9 +217,9 @@ Impostazioni impossibili (fuori dai limiti o contraddittorie) vengono rifiutate:
 refusés : hors bornes, contradictoires…» (*impostazioni rifiutate: fuori dai limiti,
 contraddittorie…*).
 
-## Codici TOTP (autenticazione a due fattori)
+## Codici TOTP (autenticazione a due fattori) { #codes-totp-double-authentification }
 
-### `totp`
+### `totp` { #totp }
 
 Dalla 1.1.0. Restituisce, aggiunge, rimuove o crea un codice TOTP. Una sola azione per comando.
 Vedere anche [Codici TOTP](../utiliser/totp.md).
@@ -249,13 +249,13 @@ hirzla totp Messagerie --definir
 hirzla totp Messagerie
 ```
 
-## Connessioni SSH e RDP
+## Connessioni SSH e RDP { #connexions-ssh-et-rdp }
 
 Una connessione conserva l'host, la porta, il nome utente, l'eventuale password, la chiave SSH,
 i jump host e l'impronta attesa dell'host. La CLI non avvia la connessione: `connexion voir`
 mostra il comando `ssh` da usare. Vedere [SSH e RDP](../utiliser/connexions.md).
 
-### `connexion ssh` e `connexion rdp`
+### `connexion ssh` e `connexion rdp` { #connexion-ssh-et-connexion-rdp }
 
 ```text
 hirzla connexion ssh NOM --hote H [--port P] [--identifiant U] [--cle CLÉ] [--rebond REBOND]
@@ -284,7 +284,7 @@ hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --c
 hirzla connexion ssh "Base interne" --hote 10.0.4.12 --rebond "Bastion" --identifiant postgres
 ```
 
-### `connexion voir`
+### `connexion voir` { #connexion-voir }
 
 Mostra la scheda di una connessione, senza password né note: tipo, titolo, host e porta, dominio,
 nome utente, presenza di una password, chiave SSH e relativa chiave pubblica, catena di jump host
@@ -299,7 +299,7 @@ hirzla connexion voir NOM | --id ID
 hirzla connexion voir "Base interne"
 ```
 
-### `connexion modifier`
+### `connexion modifier` { #connexion-modifier }
 
 ```text
 hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--effacer CHAMP]…
@@ -317,7 +317,7 @@ Risposta: «Connexion modifiée.» (*Connessione modificata.*)
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
 ```
 
-### `cle-ssh ajouter`
+### `cle-ssh ajouter` { #cle-ssh-ajouter }
 
 Conserva una chiave SSH privata esistente, in formato OpenSSH. Il file originale non viene
 modificato.
@@ -339,7 +339,7 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
-## Scomparti e cartelle
+## Scomparti e cartelle { #casiers-et-dossiers }
 
 Un segreto appartiene a uno scomparto (il Suo scomparto personale `Personnel`, oppure uno
 scomparto condiviso in modalità Server), e può essere collocato in una cartella di quello
@@ -347,7 +347,7 @@ scomparto. Per creare uno scomparto condiviso e aggiungervi membri, vedere
 [Server, dispositivi, approvazioni](serveur.md#casiers-partages). Vedere anche
 [Scomparti e cartelle](../utiliser/casiers-et-dossiers.md).
 
-### `dossier`
+### `dossier` { #dossier }
 
 Dalla 1.1.0. `CHEMIN`: nomi separati da `/` (`Banque/Comptes`), oppure `#` seguito dall'inizio
 dell'identificativo della cartella (almeno 4 cifre esadecimali).
@@ -378,7 +378,7 @@ hirzla dossier creer Banque/Comptes
 hirzla dossier liste
 ```
 
-### `mv`
+### `mv` { #mv }
 
 Dalla 1.1.0. Colloca un segreto in una cartella del suo scomparto.
 
@@ -394,9 +394,9 @@ DESTINATION: percorso di una cartella, oppure `/` per la radice dello scomparto.
 hirzla mv Messagerie Perso/Courriel
 ```
 
-## Importare ed esportare
+## Importare ed esportare { #importer-et-exporter }
 
-### `import-kdbx`
+### `import-kdbx` { #import-kdbx }
 
 Importa un database KeePass o KeePassXC in formato KDBX 3.1 o 4 (AES-KDF, Argon2d o Argon2id;
 AES-256 o ChaCha20). Viene richiesta la password del database. Vedere
@@ -419,7 +419,7 @@ campo nascosto), campi personalizzati oltre i limiti.
 hirzla import-kdbx ~/Documents/perso.kdbx --fichier-cle ~/Documents/perso.keyx
 ```
 
-### `casier exporter`
+### `casier exporter` { #casier-exporter }
 
 Dalla 1.1.0. Scrive una copia cifrata di uno scomparto della cassaforte, senza server, per
 trasmetterla o conservarla. Non esiste un'esportazione in chiaro. Vedere
@@ -446,7 +446,7 @@ hirzla casier exporter Personnel ~/sauvegarde/personnel.hirzla-export
     Trasmetta la password attraverso un canale diverso da quello del file. Chiunque possieda
     entrambi legge tutto lo scomparto, e un'esportazione non si può revocare.
 
-### `casier importer`
+### `casier importer` { #casier-importer }
 
 Dalla 1.1.0. Importa un'esportazione in un **nuovo** scomparto della cassaforte. Viene richiesta
 la password dell'esportazione.
@@ -466,7 +466,7 @@ N segreti, M allegati.*), poi il numero di cartelle ricreate e di elementi non r
 hirzla casier importer personnel.hirzla-export --nom "Archive 2025"
 ```
 
-## Cosa non fa la CLI
+## Cosa non fa la CLI { #ce-que-la-cli-ne-fait-pas }
 
 | Funzione | Dove trovarla |
 | --- | --- |

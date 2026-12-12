@@ -14,7 +14,7 @@ Gerät lässt sich das Gelöschte nicht wiederherstellen.
     Sie behalten möchten, oder eine Kopie der Tresordatei, falls Sie sie noch brauchen könnten.
     Das Löschen ist unumkehrbar.
 
-## In der Anwendung
+## In der Anwendung { #depuis-lapplication }
 
 1. Zeigen Sie den zu löschenden Tresor an (seine Registerkarte, falls Sie mehrere haben) und
    entsperren Sie ihn.
@@ -34,7 +34,7 @@ Gerät lässt sich das Gelöschte nicht wiederherstellen.
 Bei einem Fehlschlag (falsches Passwort, abgebrochene Geste) endet die Meldung mit „Rien n'a été
 supprimé.“ (*Es wurde nichts gelöscht.*), und Sie können es erneut versuchen.
 
-### Der 60-Sekunden-Nachweis
+### Der 60-Sekunden-Nachweis { #la-preuve-de-60-secondes }
 
 Die zweite Bestätigung ist ein echtes Entsperren: Die Anwendung sperrt den Tresor und lässt ihn
 dann mit Ihrem Passwort oder Ihrer Methode wieder entsperren. Der Kern löscht nur, wenn der Tresor
@@ -42,7 +42,7 @@ dann mit Ihrem Passwort oder Ihrer Methode wieder entsperren. Der Kern löscht n
 ab. Ein offen gelassener Client kann den Tresor also nicht versehentlich löschen, und die übliche
 Bremse bei fehlgeschlagenem Entsperren greift.
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla coffres supprimer ALIAS
@@ -56,7 +56,7 @@ einem Skript auszuführen. Er antwortet „Coffre « ALIAS » supprimé de cet a
 Verwechseln Sie ihn nicht mit `hirzla coffres retirer ALIAS`, das den Tresor nur aus der Liste
 entfernt und seine Datei **behält**. Siehe [Mehrere Tresore](plusieurs-coffres.md).
 
-## Was gelöscht wird und was nicht
+## Was gelöscht wird und was nicht { #ce-qui-est-efface-et-ce-qui-ne-lest-pas }
 
 | Von Hirzla gelöscht | Nicht gelöscht |
 | --- | --- |
@@ -73,7 +73,7 @@ entfernt und seine Datei **behält**. Siehe [Mehrere Tresore](plusieurs-coffres.
     werden soll, verschlüsseln Sie die gesamte Festplatte (BitLocker, FileVault, LUKS) und löschen
     Sie sie mit den Werkzeugen des Systems.
 
-## Mit einem Server verbundener Tresor
+## Mit einem Server verbundener Tresor { #coffre-relie-a-un-serveur }
 
 Im Server-Modus löscht das Entfernen auch die lokale Kopie der geteilten Schließfächer und die
 Anbindung an den Server. Das Gerät **bleibt jedoch** auf dem Server und in den geteilten

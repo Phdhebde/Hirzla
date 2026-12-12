@@ -14,7 +14,7 @@ valutazione CSPN è rinviata.
 Progettato secondo le raccomandazioni dell'ANSSI (l'agenzia nazionale francese per la
 cybersicurezza). Né certificato né qualificato a oggi.
 
-## Vettori di test ufficiali
+## Vettori di test ufficiali { #vecteurs-de-test-officiels }
 
 La cartella `crates/hirzla-crypto/tests/vectors/` contiene 19 file di vettori:
 
@@ -36,7 +36,7 @@ per l'importazione KeePass, delle RFC 8439 e 4231, di SP 800-38A, di FIPS 197 e 
     Non esistono vettori ufficiali per la condivisione di Shamir. È coperta da test basati su
     proprietà, da un test statistico del χ² e da un test di tempo costante di tipo dudect.
 
-## Test incrociati
+## Test incrociati { #tests-croises }
 
 Solo come dipendenze di test, i risultati di AWS-LC vengono confrontati con quelli di una
 seconda implementazione, nei due sensi:
@@ -44,7 +44,7 @@ seconda implementazione, nei due sensi:
 - RustCrypto `ml-kem`, `ml-dsa`, `p384`, `aes-gcm`, `aes-kw` e `hkdf`;
 - Argon2id con l'implementazione C di riferimento (`argon2-kdf`), su Linux e macOS.
 
-## Fuzzing
+## Fuzzing { #fuzzing }
 
 17 obiettivi di fuzzing coprono i decodificatori che leggono un dato esterno:
 
@@ -61,7 +61,7 @@ seconda implementazione, nei due sensi:
     fallimento non blocca), avviato a ogni push su `main` e una volta alla settimana. Non esiste
     un obiettivo per il contenitore SQLite di una cassaforte fornita da terzi.
 
-## Criteri verificati da test
+## Criteri verificati da test { #politiques-verifiees-par-des-tests }
 
 - `unsafe` vietato al di fuori del modulo di accesso all'hardware (`hirzla-keystore`) e di alcuni
   punti di ingresso mobili elencati: test `unsafe_policy.rs`.
@@ -71,12 +71,12 @@ seconda implementazione, nei due sensi:
   `cargo deny` (un bollettino ignorato, RUSTSEC-2024-0370, che riguarda `proc-macro-error`, una
   dipendenza di compilazione non mantenuta).
 
-## Revisione di sicurezza interna
+## Revisione di sicurezza interna { #revue-de-securite-interne }
 
 La [revisione interna](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluation/revue-interne.md)
 (in francese) è svolta dal progetto stesso. **Non è un audit esterno.**
 
-### Passaggio del 2026-11-15 (intero codice)
+### Passaggio del 2026-11-15 (intero codice) { #passe-du-2026-11-15-ensemble-du-code }
 
 | Rilievo | Gravità | Stato |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ La [revisione interna](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
 | R10: schema delle dipendenze inesatto nelle linee guida | Informativa | Invariato |
 | R11: nessun obiettivo di fuzzing per SQLite | Bassa | Invariato |
 
-### Passaggio del 2026-12-02 (server `hirzlad`)
+### Passaggio del 2026-12-02 (server `hirzlad`) { #passe-du-2026-12-02-serveur-hirzlad }
 
 | Rilievo | Gravità | Stato |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ La [revisione interna](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
 | R19: operazione decodificata senza budget prima del controllo di accesso | Media | Risolto in 2.2.0 |
 | R20: contenuto dissigillato decodificato senza budget dai dispositivi | Da bassa a media | **Aperto**: un membro che può scrivere in uno scomparto può far consumare memoria ai dispositivi di quello scomparto |
 
-## Valutazione CSPN
+## Valutazione CSPN { #evaluation-cspn }
 
 !!! warning "Limitazione"
     Hirzla **non è né certificato né qualificato**. La valutazione CSPN prevista è **rinviata**
@@ -129,7 +129,7 @@ La [revisione interna](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluat
   (in francese) conta 93 casi. **Nessuno è stato eseguito formalmente** (nessuna casella
   spuntata), sebbene siano state pubblicate versioni dalla 1.0.0.
 
-## Audit di terze parti
+## Audit di terze parti { #audits-tiers }
 
 **Non c'è stato alcun audit di Hirzla da parte di terzi.** Alcune dipendenze hanno una propria
 storia: AWS-LC dispone di un modulo validato FIPS 140-3, che Hirzla non usa (compilazione senza

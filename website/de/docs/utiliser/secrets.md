@@ -13,7 +13,7 @@ Desktop-Anwendung in Version 2.2.0.
 ![Liste der Geheimnisse links und Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Liste der Geheimnisse links und Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Arten von Geheimnissen
+## Arten von Geheimnissen { #les-types-de-secrets }
 
 | Typ | Inhalt | In der Anwendung erstellen | Bearbeiten |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Desktop-Anwendung in Version 2.2.0.
 Jedes Geheimnis lässt sich in seiner Detailansicht als **Favorit** markieren. **Schlagwörter**
 geben Sie im Formular zum Erstellen oder Bearbeiten ein.
 
-## Geheimnis erstellen
+## Geheimnis erstellen { #creer-un-secret }
 
 1. Klicken Sie auf **Nouveau secret** (*Neues Geheimnis*) oder drücken Sie ++ctrl+n++.
 2. Wählen Sie den **Type** (*Typ*): **Mot de passe** (*Passwort*), **Note** (*Notiz*),
@@ -61,7 +61,7 @@ Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet in 
 Andernfalls kommt es in die oberste Ebene des persönlichen Schließfachs (oder des gewählten
 Schließfachs).
 
-### Webadressen
+### Webadressen { #adresses-web }
 
 Die Browsererweiterung schlägt einen Benutzernamen nur auf einer `https`-Seite vor, deren Host
 **genau** einer der Adressen des Geheimnisses entspricht: weder Subdomain noch übergeordnete
@@ -70,13 +70,13 @@ Domain. Geben Sie daher jeden benötigten Host an, einen pro Zeile (zum Beispiel
 Passwort und TOTP-Code hinzufügen. Siehe
 [Im Browser ausfüllen und speichern](navigateur.md).
 
-### Schlagwörter
+### Schlagwörter { #etiquettes }
 
 Trennen Sie Schlagwörter durch Kommas: `banque, famille`. Sie erscheinen in der Detailansicht,
 und die Suche berücksichtigt sie. Adressen und Schlagwörter lassen sich seit Version 1.2.0
 bearbeiten.
 
-## Die Detailansicht eines Geheimnisses
+## Die Detailansicht eines Geheimnisses { #la-fiche-dun-secret }
 
 Klicken Sie in der Liste auf ein Geheimnis, um seine Detailansicht zu öffnen. Oben stehen Typ,
 Schließfach und Ordner, dann der Titel. Rechts:
@@ -95,7 +95,7 @@ publique** (*Öffentlichen Schlüssel kopieren*; SSH-Schlüssel), sowie **Saisir
 application…** (*In eine Anwendung eingeben …*), wenn das System es erlaubt (siehe
 [Automatisches Ausfüllen](saisie-automatique.md)).
 
-### Ein Feld anzeigen
+### Ein Feld anzeigen { #reveler-un-champ }
 
 Ein geheimes Feld zeigt Punkte und den Zustand „Scellé“ (*Versiegelt*). Die Schaltfläche mit dem
 Auge („Révéler : mot de passe“, *Anzeigen: Passwort*) entsiegelt es: Der Zustand wechselt zu
@@ -108,7 +108,7 @@ blendet es sofort wieder aus.
 ![Detailansicht eines entsiegelten Passworts mit dem Countdown „Masqué dans 15 s“](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Detailansicht eines entsiegelten Passworts mit dem Countdown „Masqué dans 15 s“](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Kopieren und die Zwischenablage
+### Kopieren und die Zwischenablage { #copier-et-le-presse-papiers }
 
 Jedes Feld hat seine eigene Kopierschaltfläche („Copier : mot de passe“, *Kopieren: Passwort*).
 Die Anwendung meldet zum Beispiel: „Mot de passe copié. Le presse-papiers sera effacé dans 30 s.“
@@ -124,7 +124,7 @@ Die Anwendung meldet zum Beispiel: „Mot de passe copié. Le presse-papiers ser
 Die Frist stellen Sie unter **Réglages › Sécurité › Coffre** (*Einstellungen › Sicherheit ›
 Tresor*) ein: 10, 20, 30, 60, 120 oder 300 Sekunden, standardmäßig 30.
 
-## Geheimnis bearbeiten
+## Geheimnis bearbeiten { #modifier-un-secret }
 
 Klicken Sie auf **Modifier**. Das Formular „Modifier le secret“ (*Geheimnis bearbeiten*)
 übernimmt Titel, Benutzername, Adressen und Schlagwörter. Versiegelte Werte (Passwort, TOTP,
@@ -139,9 +139,9 @@ Notizen) werden nicht erneut angezeigt:
 SSH-Schlüssel und Passkey lassen sich nicht bearbeiten: Die Schaltfläche **Modifier** erscheint
 nicht.
 
-## Geheimnis wiederfinden
+## Geheimnis wiederfinden { #retrouver-un-secret }
 
-### Liste und Filter
+### Liste und Filter { #liste-et-filtres }
 
 **Tous les secrets** (*Alle Geheimnisse*) listet die aktiven Geheimnisse des Tresors auf. Über
 der Liste filtern Schaltflächen nach Typ: **Tout** (*Alle*), **Mots de passe** (*Passwörter*,
@@ -151,7 +151,7 @@ einschließlich TOTP-Codes), **Clés SSH** (*SSH-Schlüssel*), **Connexions** (*
 Mit der Tastatur: ++arrow-up++ und ++arrow-down++ blättern durch die Liste, ++home++ und ++end++
 springen zum ersten und letzten Eintrag, ++enter++ wechselt zur Detailansicht.
 
-### Suche
+### Suche { #recherche }
 
 Tippen Sie in „Filtrer la liste“ (*Liste filtern*) oben im Fenster oder drücken Sie ++ctrl+f++.
 Der Kern durchsucht Titel, Benutzername, Adressen und Schlagwörter im gesamten Tresor,
@@ -164,7 +164,7 @@ tippen, erscheint die gefilterte Liste.
 ![Suche „routeur“: ein einziges Geheimnis gefunden, seine Detailansicht rechts](/assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Suche „routeur“: ein einziges Geheimnis gefunden, seine Detailansicht rechts](/assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Palette Strg+K
+### Palette Strg+K { #palette-ctrlk }
 
 Die Palette „Rechercher un secret ou une action“ (*Geheimnis oder Aktion suchen*) führt direkt zu
 einem Geheimnis oder einem Befehl:
@@ -186,13 +186,13 @@ coffre“ (*Tresor sperren*).
 ![Palette Strg+K geöffnet mit der Eingabe „ma“ und der Liste der Geheimnisse](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Palette Strg+K geöffnet mit der Eingabe „ma“ und der Liste der Geheimnisse](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Favoriten
+### Favoriten { #favoris }
 
 Klicken Sie auf den Stern in der Detailansicht oder aktivieren Sie **Favori** im Formular. Die
 Favoriten sind unter **Favoris** (*Favoriten*) links, auf der Startseite und oben in der Palette
 versammelt.
 
-## Verlauf und Wiederherstellen
+## Verlauf und Wiederherstellen { #historique-et-restauration }
 
 Jede Änderung bewahrt die vorherige Version auf.
 
@@ -210,7 +210,7 @@ vorherige Version bleibt im Verlauf.
 ![Dialog Historique eines Geheimnisses mit seinen Versionen und der Schaltfläche Rétablir cette version](/assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Dialog Historique eines Geheimnisses mit seinen Versionen und der Schaltfläche Rétablir cette version](/assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Papierkorb
+## Papierkorb { #corbeille }
 
 - **Mettre à la corbeille**: Menü **⋯** der Detailansicht. Das Geheimnis verschwindet aus der
   Liste und kommt in den **Corbeille** (*Papierkorb*) links.
@@ -225,7 +225,7 @@ Papierkorb leert sich nicht von selbst.
 ![Papierkorb mit einem Geheimnis und seiner Schaltfläche Restaurer](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Papierkorb mit einem Geheimnis und seiner Schaltfläche Restaurer](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Dateianhänge
+## Dateianhänge { #fichiers-joints }
 
 Ein KeePass-Import (KDBX) oder der Import eines Schließfach-Exports übernimmt die Anhänge: Sie
 werden versiegelt im Tresor aufbewahrt, zusammen mit dem Geheimnis, zu dem sie gehören, und der
@@ -238,7 +238,7 @@ Importbericht zählt sie. Ein Schließfach-Export nimmt sie ebenfalls mit.
     l'application.“ (*Diese Art von Geheimnis wird in einer künftigen Version der Anwendung
     angezeigt.*).
 
-## Auf der Befehlszeile
+## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
 hirzla ls banque                     # Liste, mit Suche

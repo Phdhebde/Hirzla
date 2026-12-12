@@ -14,7 +14,7 @@ Progettato secondo le raccomandazioni dell'ANSSI (l'agenzia nazionale francese p
 cybersicurezza). Né certificato né qualificato a oggi. Non è stato condotto alcun audit di terze
 parti (veda [Test, revisione e valutazione](evaluation.md)).
 
-## Un nucleo isolato detiene le chiavi
+## Un nucleo isolato detiene le chiavi { #un-noyau-isole-detient-les-cles }
 
 Il nucleo `hirzla-core` è un processo distinto dall'applicazione, dall'estensione e dalla riga
 di comando. Dalla 2.1.0, ogni cassaforte aperta ha il proprio nucleo (al massimo 16 casseforti).
@@ -41,7 +41,7 @@ di comando. Dalla 2.1.0, ogni cassaforte aperta ha il proprio nucleo (al massimo
     del nucleo non è bloccata: un segreto può finire scritto nel file di paging (swap). Su Linux,
     `hirzla status` lo segnala. Usi un file di swap cifrato.
 
-## La cifratura avviene sulla postazione
+## La cifratura avviene sulla postazione { #le-chiffrement-se-fait-sur-le-poste }
 
 Ogni versione di un segreto è cifrata in AES-256-GCM con una chiave propria, a sua volta
 incapsulata dalla chiave del suo scomparto. Le chiavi di scomparto vengono trasmesse agli altri
@@ -53,21 +53,21 @@ La cassaforte locale è sigillata da una chiave protetta dalla Sua password prin
 con Argon2id. Dettagli, librerie ed eccezioni classiche:
 [Crittografia post-quantistica](cryptographie.md).
 
-## Il server è cieco
+## Il server è cieco { #le-serveur-est-aveugle }
 
 In modalità Server, `hirzlad` conserva e inoltra operazioni cifrate e firmate. Non detiene
 alcuna chiave di scomparto: un server completamente compromesso non dissigilla alcun segreto e
 non può assegnarsi un ruolo. Vede invece dei metadati (identificativi, dimensioni, orari, grafo
 delle operazioni). Veda [Server cieco e trasparenza delle chiavi](serveur-aveugle.md).
 
-## I diritti sono legati a chiavi
+## I diritti sono legati a chiavi { #les-droits-sont-portes-par-des-cles }
 
 Leggere uno scomparto presuppone di detenere un involucro della sua chiave, cifrato per il Suo
 dispositivo. Scrivere presuppone una firma del dispositivo che gli altri membri accettano.
 Rimuovere un membro fa rinnovare la chiave dello scomparto. Un **registro di trasparenza**
 permette a ogni postazione di rilevare una chiave pubblica sostituita dal server.
 
-## Offline, senza telemetria
+## Offline, senza telemetria { #hors-ligne-sans-telemetrie }
 
 - La modalità Self funziona senza alcuna rete. La modalità Server contatta solo il server che ha
   configurato.
@@ -78,7 +78,7 @@ permette a ogni postazione di rilevare una chiave pubblica sostituita dal server
 - Se indica il server con un nome, la postazione lo risolve tramite il DNS del sistema: la
   richiesta è visibile sulla rete. In una rete sensibile, usi un indirizzo IP.
 
-## Cosa vede l'utente ogni giorno
+## Cosa vede l'utente ogni giorno { #ce-que-lutilisateur-voit-au-quotidien }
 
 | Protezione | Comportamento predefinito |
 | --- | --- |
@@ -92,7 +92,7 @@ permette a ogni postazione di rilevare una chiave pubblica sostituita dal server
     desktop: deve essere avviata. Le notifiche di sospensione di Windows e macOS non sono state
     provate su un parco di postazioni reali.
 
-## Per approfondire
+## Per approfondire { #pour-aller-plus-loin }
 
 | Pagina | Domanda |
 | --- | --- |

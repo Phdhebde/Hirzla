@@ -8,7 +8,7 @@ description: Limiti di connessione, quote per scomparto, conservazione delle ope
 Questa pagina riunisce i limiti che `hirzlad` applica, quelli che può regolare, la durata di
 conservazione dei dati e i limiti noti della versione 2.2.0.
 
-## Limiti di connessione regolabili
+## Limiti di connessione regolabili { #bornes-de-connexion-reglables }
 
 Queste opzioni di `hirzlad serve` esistono dalla versione 1.0.0 (ADR 0051). Un valore nullo,
 fuori dai limiti o non intero, un limite per sorgente superiore al totale, un'opzione
@@ -27,7 +27,7 @@ alza `--max-per-source`. `hirzlad` crea un thread per connessione: alzi anche i 
 descrittori e di task del sistema (`LimitNOFILE`, `TasksMax` con systemd) se aumenta
 `--max-connections`. I limiti applicati vengono mostrati all'avvio (`bounds: …`).
 
-## Limiti fissi
+## Limiti fissi { #bornes-fixes }
 
 | Limite | Valore | Da |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ descrittori e di task del sistema (`LimitNOFILE`, `TasksMax` con systemd) se aum
 | Decodifica di un frame ricevuto da un dispositivo | Al massimo 2^19 elementi CBOR | 2.2.0 |
 | Parte del sigillo, file di chiave di membro, certificato della CA del link | 64 KiB ciascuno | 1.0.0 |
 
-## Quote per scomparto
+## Quote per scomparto { #quotas-par-casier }
 
 Non regolabili. Oltre, la postazione riceve il rifiuto «quota superata» (codice 8).
 
@@ -55,7 +55,7 @@ Tutto lo stato, compresi i frammenti dei file allegati, viene riletto in memoria
 la memoria RAM si dimensiona in base al volume effettivamente conservato, limitato da queste
 quote.
 
-## Conservazione ed eliminazione
+## Conservazione ed eliminazione { #retention-et-purge }
 
 | Dato | Durata | Impostazione |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ periodo, sigillato negli scomparti. La durata applicata viene mostrata all'avvio
 La riscrittura del registro passa per un file temporaneo: preveda circa il doppio della
 dimensione di `records.log` sul disco.
 
-## Limiti noti
+## Limiti noti { #limites-connues }
 
 !!! warning "Limitazione"
     **Arresto su `SIGTERM` senza evento.** `hirzlad` non intercetta né `SIGTERM` né `SIGINT`:
@@ -118,7 +118,7 @@ dimensione di `records.log` sul disco.
     **Solo indirizzi IP.** `--listen`, `--admin-listen` e `hirzlad admin --serveur` non
     accettano nomi host: `hirzlad` non effettua alcuna risoluzione dei nomi.
 
-## Vedere anche
+## Vedere anche { #voir-aussi }
 
 - [ADR 0051, limiti di connessione](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0051-bornes-de-connexion-de-hirzlad.md) (in francese)
 - [ADR 0093, quote, frame, lock e arresto](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) (in francese)

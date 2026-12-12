@@ -14,7 +14,7 @@ Primero hay que [instalar](../installer/index.md) Hirzla. Al iniciarse, la aplic
 que tiene las claves. Si el núcleo no responde, la pantalla «Le noyau ne répond pas» (*El núcleo
 no responde*) ofrece **Réessayer** (*Reintentar*).
 
-## Paso 1: Bienvenida
+## Paso 1: Bienvenida { #etape-1-bienvenue }
 
 La pantalla «Bienvenue dans Hirzla» (*Bienvenido a Hirzla*) recuerda los tres principios de la
 bóveda: cifrada en este equipo, una sola clave (su contraseña maestra), y nada sale de este equipo
@@ -25,7 +25,7 @@ Haga clic en **Créer mon coffre** (*Crear mi bóveda*).
 ![Pantalla «Bienvenue dans Hirzla» con el botón Créer mon coffre](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pantalla «Bienvenue dans Hirzla» con el botón Créer mon coffre](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Paso 2: Elegir la contraseña maestra
+## Paso 2: Elegir la contraseña maestra { #etape-2-choisir-le-mot-de-passe-maitre }
 
 1. Escriba su contraseña maestra en «Mot de passe maître» (*Contraseña maestra*) y de nuevo en
    «Confirmation» (*Confirmación*).
@@ -45,7 +45,7 @@ El enlace **Retour** (*Volver*) lleva a la pantalla anterior.
     más fácil de recordar y más difícil de adivinar: consulte
     [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
 
-## Paso 3: Crear el kit de recuperación
+## Paso 3: Crear el kit de recuperación { #etape-3-creer-le-kit-de-recouvrement }
 
 La bóveda está creada y desbloqueada («Coffre créé. Il est ouvert.», *Bóveda creada. Está
 desbloqueada.*). La pantalla «Prévoyez l'oubli du mot de passe maître» (*Prevea el olvido de la
@@ -73,7 +73,7 @@ Podrá crear el kit, o elegir su número de partes, en **Réglages › Sécurit�
 ![Kit creado: 2 partes de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Kit creado: 2 partes de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Paso 4: Añadir sus primeros secretos
+## Paso 4: Añadir sus primeros secretos { #etape-4-ajouter-vos-premiers-secrets }
 
 La pantalla «Votre coffre est prêt» (*Su bóveda está lista*) ofrece tres opciones:
 
@@ -86,7 +86,7 @@ La pantalla «Votre coffre est prêt» (*Su bóveda está lista*) ofrece tres op
 ![Pantalla «Votre coffre est prêt» con Importer, Créer un premier secret y Ouvrir mon coffre](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pantalla «Votre coffre est prêt» con Importer, Créer un premier secret y Ouvrir mon coffre](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## La pantalla de inicio de la bóveda
+## La pantalla de inicio de la bóveda { #laccueil-du-coffre }
 
 La bóveda se abre en **Accueil** (*Inicio*): «Bonjour» (*Buenos días*), o «Bonsoir» (*Buenas
 tardes*) después de las 18:00, y luego el número de secretos, de casilleros y de favoritos.
@@ -121,7 +121,7 @@ La ventana se compone de tres partes:
 - **en el centro**: la vista elegida, por ejemplo la lista de secretos y la ficha del secreto
   seleccionado.
 
-## Su primera entrada
+## Su primera entrada { #votre-premiere-entree }
 
 1. Haga clic en **Nouveau secret** (o ++ctrl+n++).
 2. Mantenga el tipo **Mot de passe** (*Contraseña*) e indique un **Titre** (*Título*), el
@@ -134,14 +134,14 @@ El secreto aparece en **Tous les secrets**. Su ficha ofrece **Copier le mot de p
 contraseña*) y **Copier l'identifiant** (*Copiar el usuario*); el portapapeles se borra a los
 30 segundos de forma predeterminada. Más detalles en [Gestionar sus secretos](secrets.md).
 
-## Ajustar el bloqueo
+## Ajustar el bloqueo { #regler-le-verrouillage }
 
 La bóveda se bloquea sola tras 5 minutos de inactividad, al suspender el equipo y al bloquear su
 sesión. El botón **Verrouiller** (o ++ctrl+l++) la bloquea en cualquier momento. Para cambiar
 estos valores, o para desbloquear la bóveda con Windows Hello, Touch ID o una llave FIDO2:
 consulte [Bloquear y desbloquear](deverrouillage.md).
 
-## ¿Dónde está la bóveda?
+## ¿Dónde está la bóveda? { #ou-est-le-coffre }
 
 La bóveda es un archivo cifrado:
 
@@ -155,7 +155,7 @@ Haga copias de seguridad como de cualquier archivo: sin la contraseña maestra o
 recuperación, es inutilizable. Para tener varias bóvedas en un mismo equipo, consulte
 [Varias bóvedas](plusieurs-coffres.md).
 
-## Siguientes pasos
+## Siguientes pasos { #ensuite }
 
 - [Instalar la extensión de navegador](../installer/extension.md) y luego
   [rellenar y guardar en el navegador](navigateur.md)

@@ -13,7 +13,7 @@ decision, consequences and rejected alternatives.
 An “accepted” ADR is not necessarily implemented, or shipped: the
 [feature status](../decouvrir/fonctions.md) page says what is available in a published version.
 
-## Statuses
+## Statuses { #statuts }
 
 | Status | Meaning |
 | --- | --- |
@@ -21,7 +21,7 @@ An “accepted” ADR is not necessarily implemented, or shipped: the
 | accepted | Decision taken. The text sometimes states a reservation (“in principle”, “to be confirmed”). |
 | superseded | Decision abandoned in favour of a more recent ADR, kept for the record. |
 
-## Pending decisions
+## Pending decisions { #decisions-en-attente }
 
 These ADRs are not, or not entirely, decided:
 
@@ -39,7 +39,7 @@ Accepted with reservations: 0011 and 0088 “in principle”; 0051 to 0056 and 0
 implemented, to be confirmed by the maintainer”. Accepted but not implemented: 0017, 0022 (TLS
 transport), 0029, 0030.
 
-## All ADRs
+## All ADRs { #tous-les-adr }
 
 | No. | Title | Status | Summary |
 | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ transport), 0029, 0030.
 | [0093](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) | Chunk quotas, pre-authentication frames, lock and shutdown of `hirzlad` | **proposed** (points 1 to 3, 6 and 7 implemented) | Server resource limits; clean shutdown and purge to be decided. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence: AGPL 3.0 or later only, end of the commercial licence | accepted (2026-12-12), supersedes 0074 | A single licence; CLA retained. |
 
-## Gaps in the numbering
+## Gaps in the numbering { #trous-de-numerotation }
 
 Numbers **0035 to 0039** and **0049** were never used: there is no trace of them in the history
 or in the documents. They were simply skipped.
@@ -146,6 +146,6 @@ ADR 0095 was merged before it.
     Updating from a configured source (ADR 0094) is neither in a published version nor on the
     development branch. See [Update](../installer/mise-a-jour.md) for the actual options.
 
-## Proposing an ADR
+## Proposing an ADR { #proposer-un-adr }
 
 The procedure is described in [Contributing](index.md#quand-proposer-un-adr).

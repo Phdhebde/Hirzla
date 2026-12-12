@@ -13,7 +13,7 @@ Available since version 1.2.0.
 You need the Hirzla extension and its native host installed: see
 [Installing the extension](../installer/extension.md).
 
-## Enabling Passkeys mode
+## Enabling Passkeys mode { #activer-le-mode-cles-dacces }
 
 1. Open the extension window (Hirzla icon or ++alt+shift+h++).
 2. In the **Clés d'accès** (*Passkeys*) card, which shows “Désactivées : Hirzla ne lit aucune
@@ -38,7 +38,7 @@ browser.
     enables the mode even when the browser's request closes its window, and extends it to `https`
     tabs that are already open.
 
-## Creating a passkey
+## Creating a passkey { #creer-une-cle-dacces }
 
 1. With the vault unlocked, on the site, choose to create a passkey (often in your account's
    security settings).
@@ -56,7 +56,7 @@ locker, it stays on this device: it is not sent to the server in Server mode.
     window offers “Casier” (*Locker*) and “Dossier” (*Folder*) lists to choose where to store the
     passkey.
 
-## Signing in with a passkey
+## Signing in with a passkey { #se-connecter-avec-une-cle-dacces }
 
 1. On the site, choose to sign in with a passkey.
 2. The “Connexion par clé d'accès” (*Sign in with a passkey*) window lists your accounts for this
@@ -77,7 +77,7 @@ when the core does not respond, when there is no vault, or when the vault is unl
 Hirzla account exists for this site. If the vault is locked, the window opens and invites you to
 unlock it.
 
-### Common messages
+### Common messages { #messages-frequents }
 
 | Message | What to do |
 | --- | --- |
@@ -90,7 +90,7 @@ unlock it.
 Hirzla only tells the site that the user has been verified if the vault was unlocked less than 5
 minutes ago, with the master password or a hardware method.
 
-## Phishing protection
+## Phishing protection { #protection-contre-lhameconnage }
 
 A passkey is bound to a domain. Before any signature, the **core** checks:
 
@@ -106,7 +106,7 @@ or the native host were compromised. The Hirzla window shows the site as seen by
 (“Site vu par le navigateur, en https”, *Site as seen by the browser, over https*) or the
 passkey's domain; the page can neither draw in this window nor click in it.
 
-## In the application
+## In the application { #dans-lapplication }
 
 A passkey appears in the list with the type “Clé d'accès” (*Passkey*) (under the **Tout** (*All*)
 filter). Its details show the “Site” (*Site*), the “Identifiant” (*Username*), the “Nom affiché”
@@ -121,7 +121,7 @@ You can mark it as a favourite, move it to the bin or delete it like any secret.
 edited, and the application cannot create one. The command line lists it (`hirzla ls`) but never
 signs.
 
-## Limitations
+## Limitations { #limites }
 
 !!! warning "Limitation"
     - A passkey in a software vault is less well protected than a hardware security key: malware

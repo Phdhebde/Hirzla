@@ -10,9 +10,9 @@ displayed. The application is in French, so messages are quoted in French, follo
 translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
 same, with a lower-case first letter and the prefix `hirzla :`.
 
-## Installation
+## Installation { #installation }
 
-### Windows: “Windows protected your PC”
+### Windows: “Windows protected your PC” { #windows-windows-a-protege-votre-ordinateur }
 
 The installers are not Authenticode-signed: Windows SmartScreen shows a warning the first time
 the MSI is run.
@@ -23,7 +23,7 @@ the MSI is run.
 The authenticity of the installed executables is then checked by the core itself, using the
 client manifest signed with the publisher key.
 
-### macOS: the package is blocked by Gatekeeper
+### macOS: the package is blocked by Gatekeeper { #macos-le-paquet-est-bloque-par-gatekeeper }
 
 The `.pkg` package is not signed by Apple. If macOS refuses to open it:
 
@@ -41,7 +41,7 @@ right-click › **Open** may no longer be enough. See [Install on macOS](../inst
     client manifest in `/Library/Application Support/Hirzla/`, without which the core refuses to
     start. Only Apple silicon Macs are supported.
 
-### Linux: missing dependencies
+### Linux: missing dependencies { #linux-dependances-manquantes }
 
 The deb package requires `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` and
 `libgtk-3-0`; glibc 2.34 or later is needed. Install the file with
@@ -49,7 +49,7 @@ The deb package requires `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gt
 dependencies. On a distribution that is too old, use the command-line archive.
 See [Install on Linux](../installer/linux.md).
 
-## Start-up and core
+## Start-up and core { #demarrage-et-noyau }
 
 | Message | Cause | What to do |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ See [Install on Linux](../installer/linux.md).
 | « La connexion au noyau a été perdue. Redémarrez l'application pour la rétablir. » (*The connection to the core was lost. Restart the application to restore it.*) | The core has stopped | Restart the application. |
 | « Le fichier de ce coffre est introuvable à l'emplacement inscrit. » (*This vault's file cannot be found at the registered location.*) | The vault file has been moved or deleted | Put the file back in place, or restore a backup. |
 
-## Opening the vault
+## Opening the vault { #ouvrir-le-coffre }
 
 | Message | What to do |
 | --- | --- |
@@ -74,7 +74,7 @@ Forgotten password: only the [recovery kit](../utiliser/recouvrement.md) can reo
 through the link **Mot de passe perdu ? Ouvrir avec le kit de recouvrement** (*Lost password? Open
 with the recovery kit*). Without a kit, nobody can reopen the vault.
 
-## Windows Hello, Touch ID, FIDO2 key
+## Windows Hello, Touch ID, FIDO2 key { #windows-hello-touch-id-cle-fido2 }
 
 | Message or symptom | What to do |
 | --- | --- |
@@ -90,7 +90,7 @@ with the recovery kit*). Without a kit, nobody can reopen the vault.
 
 In every case, the master password always opens the vault.
 
-## Browser extension
+## Browser extension { #extension-de-navigateur }
 
 | Message | What to do |
 | --- | --- |
@@ -106,7 +106,7 @@ In every case, the master password always opens the vault.
 | « Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l'application. » (*A credential with this name already exists for this site. Edit it in the application.*) | The extension never replaces an existing credential. |
 | The extension disappeared when Firefox restarted | It is loaded as a temporary add-on: reload it through `about:debugging`. No package signed by Mozilla exists yet. |
 
-### The native host cannot be found
+### The native host cannot be found { #lhote-natif-est-introuvable }
 
 No installer places the native host manifest: you have to do it by hand. Check that:
 
@@ -125,7 +125,7 @@ No installer places the native host manifest: you have to do it by hand. Check t
 
 The exact folders for each browser are given in [Install the extension](../installer/extension.md).
 
-## Server mode
+## Server mode { #mode-serveur }
 
 | Message | Cause | What to do |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ The exact folders for each browser are given in [Install the extension](../insta
 Transparency log alerts are described in detail in
 [Quarantine, freeze, suspicious log](../equipe/alertes.md).
 
-## Linux
+## Linux { #linux }
 
 - **The vault does not lock when the computer sleeps**: on Linux, sleep and session locking are
   detected by the desktop application. It must be running.
@@ -160,12 +160,12 @@ Transparency log alerts are described in detail in
 - **No « Saisir dans une application… » (*Type into an application…*) button**: autofill requires
   X11; it does not exist under pure Wayland, nor on macOS.
 
-## Import
+## Import { #import }
 
 Import messages are explained in [Import from CSV](../guides/migrer-csv.md#format-du-fichier)
 and [Switch from KeePass to Hirzla](../guides/quitter-keepass.md#bases-acceptees).
 
-## Reporting a problem
+## Reporting a problem { #signaler-un-probleme }
 
 - A malfunction: open a [GitHub issue](https://github.com/Phdhebde/Hirzla/issues/new/choose)
   with the version (`hirzla --version`, or Réglages › Sécurité › Coffre), the system and the exact

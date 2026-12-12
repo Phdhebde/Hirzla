@@ -11,7 +11,7 @@ your system, verify it, then follow the corresponding installation page.
 
 [Open the latest release page](https://github.com/Phdhebde/Hirzla/releases/latest){ .md-button .md-button--primary }
 
-## Choose the file
+## Choose the file { #choisir-le-fichier }
 
 | System | File | Architecture | Installation |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ your system, verify it, then follow the corresponding installation page.
 
 On macOS, Hirzla can also be installed with Homebrew: see [macOS](macos.md#avec-homebrew).
 
-## The other files in the release
+## The other files in the release { #les-autres-fichiers-de-la-version }
 
 Each release also publishes files used to verify it:
 
@@ -43,7 +43,7 @@ Each release also publishes files used to verify it:
 A Sigstore provenance attestation also accompanies the files; it can be viewed on GitHub
 (see [Verify a download](../securite/verifier.md)).
 
-## Verify the downloaded file
+## Verify the downloaded file { #verifier-le-fichier-telecharge }
 
 At the very least, verify the checksum before installing. Download `SHA256SUMS` into the same
 folder as your file, then:
@@ -80,7 +80,7 @@ folder as your file, then:
     that the file has not been damaged; to go further (Sigstore provenance, signed manifest,
     reproducible build), follow [Verify a download](../securite/verifier.md).
 
-## What the installation contains
+## What the installation contains { #ce-que-contient-linstallation }
 
 The installers (MSI, `.pkg`, deb, rpm) install four executables and the manifest:
 
@@ -95,7 +95,7 @@ The installers (MSI, `.pkg`, deb, rpm) install four executables and the manifest
 The command-line archive contains the same files, except `hirzla-desktop`. Keep these files
 together: the core only accepts clients located next to it.
 
-## Next steps
+## Next steps { #et-ensuite }
 
 1. Install Hirzla: [Windows](windows.md), [macOS](macos.md) or [Linux](linux.md).
 2. Create your vault: [Getting started](../utiliser/index.md).

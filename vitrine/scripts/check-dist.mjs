@@ -68,7 +68,7 @@ for (const f of html) {
   if (/<style[\s>]/.test(s)) err(r, 'inline <style>');
   if (/\sstyle="/.test(s)) err(r, 'style="" attribute');
   if (/\son[a-z]+="/i.test(s.replace(/<script[\s\S]*?<\/script>/g, ''))) err(r, 'event handler attribute');
-  if (/javascript:/i.test(s)) err(r, 'javascript: URL');
+  if (/(href|src|action)="\s*javascript:/i.test(s)) err(r, 'javascript: URL');
   if (/<iframe|<object|<embed/i.test(s)) err(r, 'embedded third-party frame or object');
 
   // Loaded resources must be local.

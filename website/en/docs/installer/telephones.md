@@ -15,7 +15,7 @@ procedure summarised below.
     of any published version, including 2.2.0. They are outside the configuration targeted
     for a CSPN evaluation.
 
-## What the apps do today
+## What the apps do today { #ce-que-font-les-applications-aujourdhui }
 
 According to the release notes for 2.0.0 to 2.2.0, both apps can create and unlock a vault,
 list, reveal and copy secrets, display TOTP codes, edit a secret, hold several vaults, join
@@ -28,7 +28,7 @@ unlocks with Face ID.
     with “proposed” status). On iPhone, with a free Apple account, the app stops opening
     after 7 days if it is not reinstalled.
 
-## Developer procedure, in brief
+## Developer procedure, in brief { #procedure-de-developpeur-en-resume }
 
 This procedure is intended for developers. It builds the app from source on a workstation,
 then installs it on the phone connected over USB. The full version is in
@@ -50,12 +50,12 @@ first installation on an iPhone, approve your developer account under
 Réglages (*Settings*) › **Choisir Hirzla dans les réglages d'Android** (*Choose Hirzla in
 Android settings*).
 
-### Updating
+### Updating { #mettre-a-jour }
 
 Run the same command again: the vaults are kept. On Android, the APK must be signed with the
 same key as the installed version.
 
-### What erases the vault from the phone
+### What erases the vault from the phone { #ce-qui-efface-le-coffre-du-telephone }
 
 The vault lives in the app's private storage, excluded from the phone's backups. It is
 deleted when:
@@ -69,7 +69,7 @@ Before any of these operations, keep a way to recover your secrets: another devi
 to the same account (Server mode), a [locker export](../utiliser/exporter-un-casier.md) or the
 [recovery kit](../utiliser/recouvrement.md).
 
-## In the meantime
+## In the meantime { #en-attendant }
 
 You cannot use Hirzla on a phone with a published version. To follow progress, see
 [Feature status](../decouvrir/fonctions.md) and [The project](../aide/projet.md).

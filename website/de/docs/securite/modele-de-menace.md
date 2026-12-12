@@ -18,7 +18,7 @@ Beide Dokumente stammen vom 2026-11-15 und hinken dem Code in einigen Punkten hi
 (Hardware-Entsperrung, Einfrieren, Zustimmungen und Quarantäne wurden seitdem ausgeliefert). Diese
 Seite gibt den Stand von Version 2.2.0 wieder.
 
-## Was geschützt wird (die Schutzgüter)
+## Was geschützt wird (die Schutzgüter) { #ce-qui-est-protege-les-actifs }
 
 - Die Geheimnisse, ihre Metadaten (Titel, Adressen, Namen der Schließfächer) und ihr Verlauf.
 - Die Schlüssel: Geräteschlüssel, Mitgliedsschlüssel, Schlüssel der Geräte, Schließfachschlüssel,
@@ -30,7 +30,7 @@ Seite gibt den Stand von Version 2.2.0 wieder.
   Operationen).
 - Die Lieferkette: Binärdateien, Manifest der Clients, Aktualisierungspakete.
 
-## Die betrachteten Angreifer
+## Die betrachteten Angreifer { #les-attaquants-consideres }
 
 | Angreifer | Fähigkeit | Wichtigste Abwehr |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ Seite gibt den Stand von Version 2.2.0 wieder.
 | Urheber einer manipulierten Datei (KeePass, CSV, Export, Tresor, Anteil) | Den Kern zum Absturz bringen oder erschöpfen | Strikte und begrenzte Decoder, 17 Fuzzing-Ziele |
 | Dieb von Anteilen | Einen Tresor öffnen oder den Server entsiegeln | Shamir-Schwellenwert `t`, signierte und geprüfte Anteile, gebremste Versuche |
 
-## Was Hirzla garantiert
+## Was Hirzla garantiert { #ce-que-hirzla-garantit }
 
 - **Vertraulichkeit gegenüber Server und Netzwerk**, für den Inhalt der Geheimnisse auch gegenüber
   einem Quantenangreifer.
@@ -60,48 +60,48 @@ Seite gibt den Stand von Version 2.2.0 wieder.
 - **Signierte Offline-Aktualisierungen**, ohne Rückkehr zu einer älteren Version auf diesem Weg.
 - **Fehlerhafte Eingaben werden begrenzt**, bevor eine aufwendige Berechnung beginnt.
 
-## Wovor Hirzla nicht schützt
+## Wovor Hirzla nicht schützt { #ce-que-hirzla-ne-protege-pas }
 
-### Der kompromittierte Rechner bei geöffnetem Tresor
+### Der kompromittierte Rechner bei geöffnetem Tresor { #le-poste-compromis-pendant-que-le-coffre-est-ouvert }
 
 Ein Angreifer mit Administratorrechten auf dem Rechner oder eine Schadsoftware, die in Ihrer
 Sitzung aktiv ist, während der Tresor geöffnet ist, liest, was Sie lesen. Eine Software unter Ihrem
 Konto kann auch einen echten signierten Client starten und steuern. Die Isolation des Kerns und das
 automatische Sperren verkleinern das Zeitfenster, schließen es aber nicht.
 
-### Ein schwaches Master-Passwort
+### Ein schwaches Master-Passwort { #un-mot-de-passe-maitre-faible }
 
 Außer beim an den Arbeitsplatz gebundenen Tresor (nur macOS) ist ein kopierter Tresor nur durch
 Argon2id und die Stärke Ihres Passworts geschützt. Ein registrierter FIDO2-Schlüssel öffnet eine
 Kopie des Tresors ebenfalls auf einem anderen Rechner, mit dem physischen Schlüssel und seiner PIN.
 
-### Windows Hello und Touch ID
+### Windows Hello und Touch ID { #windows-hello-et-touch-id }
 
 Diese beiden Methoden beruhen auf RSA und P-256, ohne postquantensichere Variante. Sie sind
 standardmäßig deaktiviert und erfordern eine ausdrückliche Annahme des Risikos. Siehe
 [Post-Quanten-Kryptografie](cryptographie.md#ce-qui-nest-pas-post-quantique).
 
-### Das physische Löschen
+### Das physische Löschen { #leffacement-physique }
 
 Auf einer SSD oder einem Journaling-Dateisystem ist das physische Löschen einer Datei nicht
 garantiert. Einen Tresor vom Gerät zu entfernen beendet den Zugriff über die Anwendung,
 überschreibt die Datei aber nicht. Die Bereinigung löscht die Datenschlüssel (kryptografisches
 Löschen), ohne Garantie für die Kopien, die der Datenträger behält.
 
-### Der Arbeitsspeicher
+### Der Arbeitsspeicher { #la-memoire }
 
 Der Speicher des Kerns ist unter macOS, unter Windows und unter Linux ohne
 `LimitMEMLOCK=infinity` nicht gesperrt. Während eines KeePass-Imports werden die internen Puffer
 zweier Analysebibliotheken (`flate2`, `quick-xml`) nicht gelöscht. Die Webansicht der Anwendung
 behält das angezeigte Geheimnis, solange es auf dem Bildschirm ist.
 
-### Was bereits gelesen wurde
+### Was bereits gelesen wurde { #ce-qui-a-deja-ete-lu }
 
 Ein entferntes Mitglied oder Gerät behält, was es bereits gelesen oder kopiert hat. Eine genau im
 Moment seiner Entfernung geschriebene Version kann für es lesbar bleiben. Ändern Sie nach einem
 Widerruf die sensiblen Passwörter: Die Anwendung listet die betroffenen Geheimnisse auf.
 
-### Das widerrufene Gerät, das offline bleibt
+### Das widerrufene Gerät, das offline bleibt { #lappareil-revoque-hors-ligne }
 
 Das Löschen auf einem widerrufenen Gerät (2.1.0) ist **kooperativ**: Das Gerät löscht seine
 geteilten Schließfächer bei der nächsten Verbindung, nachdem es den mit dem Mitgliedsschlüssel
@@ -109,7 +109,7 @@ signierten Widerruf geprüft hat. Ein Gerät, das offline bleibt, oder ein verä
 es nicht an. Das Entfernen eines Mitglieds aus einem Schließfach löscht dieses Schließfach noch
 nicht von seinen Geräten.
 
-### Das Vertrauen beim ersten Kontakt
+### Das Vertrauen beim ersten Kontakt { #la-confiance-au-premier-contact }
 
 Bevor der Arbeitsplatz den ersten Kopf des Transparenzprotokolls erhalten hat, kann ein
 böswilliger Server einen Schlüssel unterschieben: Nur ein Vergleich des Fingerabdrucks über einen
@@ -117,29 +117,29 @@ separaten Kanal (mündlich, per Telefon) deckt das auf. Vergleichen Sie den Fing
 Servers beim Verbinden und den eines Mitglieds, bevor Sie ihm ein sensibles Schließfach anvertrauen.
 Ein neuer Arbeitsplatz erkennt außerdem keinen aus einer Sicherung wiederhergestellten Server.
 
-### Das Zurücksetzen eines lokalen Tresors
+### Das Zurücksetzen eines lokalen Tresors { #le-retour-en-arriere-dun-coffre-local }
 
 Das Ersetzen der Tresordatei durch eine ältere Kopie wird offline nicht erkannt: Es wird kein
 Hardwarezähler verwendet. Im Server-Modus deckt die Synchronisierung es auf.
 
-### Die vom Server gesehenen Metadaten
+### Die vom Server gesehenen Metadaten { #les-metadonnees-vues-par-le-serveur }
 
 Kennungen der Schließfächer und Mitglieder, (aufgefüllte) Größen, Verbindungszeiten, Graph der
 Operationen, Kompaktierungsbestätigungen, Datum der letzten Authentifizierung auf den Tag genau.
 Siehe [Blinder Server](serveur-aveugle.md).
 
-### Die Eigentümer eines Schließfachs
+### Die Eigentümer eines Schließfachs { #les-proprietaires-de-casier }
 
 Ein böswilliger dienstälterer Eigentümer, der zuerst handelt, setzt sich durch. Bei zwei
 Eigentümern und dem Standardquorum von 2 kann der jüngere den älteren nicht entfernen.
 
-### Ein gestohlenes und entsperrtes Zertifizierungsgerät
+### Ein gestohlenes und entsperrtes Zertifizierungsgerät { #un-appareil-de-certification-vole-et-deverrouille }
 
 Es kann im Namen des Mitglieds Geräte von Angreifern zertifizieren. Das wird **erkannt** (Warnung
 „appareil inconnu inscrit à votre nom“, *unbekanntes Gerät in Ihrem Namen registriert*), aber nicht
 verhindert. Widerrufen Sie das fremde Gerät.
 
-### Die Lieferkette
+### Die Lieferkette { #la-chaine-de-livraison }
 
 - Der Herausgeberschlüssel signiert die Manifeste der Clients in der Integrationspipeline von
   GitHub, wo er als Secret verwahrt wird (akzeptiertes Risiko,
@@ -149,7 +149,7 @@ verhindert. Widerrufen Sie das fremde Gerät.
 - Wer in das Installationsverzeichnis schreiben kann, kann eine vollständige ältere Version neu
   installieren. Die Installationsprogramme (MSI, deb, rpm, pkg) verhindern kein Zurücksetzen.
 
-### Köder und andere angekündigte, nicht programmierte Funktionen
+### Köder und andere angekündigte, nicht programmierte Funktionen { #leurres-et-autres-fonctions-annoncees-non-codees }
 
 !!! warning "Noch nicht verfügbar"
     Spezifiziert, aber noch nicht programmiert: Die **Köder-Zugangsdaten** (Diebesfallen), die in
@@ -158,7 +158,7 @@ verhindert. Widerrufen Sie das fremde Gerät.
     Entsiegelung (ADR 0084, vorgeschlagen) und der gesperrte Allokator (ADR 0060, vorgeschlagen)
     keinen Code.
 
-### Der Rest
+### Der Rest { #le-reste }
 
 - **Denial of Service**: durch Kontingente und Fristen begrenzt, ohne Garantie der
   Widerstandsfähigkeit.
@@ -173,7 +173,7 @@ verhindert. Widerrufen Sie das fremde Gerät.
     Nicht Teil der veröffentlichten Dateien: Anwendungen für Android und iOS. Sie sind von dieser
     Seite nicht abgedeckt.
 
-## Annahmen zur Nutzung
+## Annahmen zur Nutzung { #hypotheses-dusage }
 
 Diese Schutzmaßnahmen greifen, wenn:
 

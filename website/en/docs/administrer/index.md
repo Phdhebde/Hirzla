@@ -13,7 +13,7 @@ clear and no key capable of decrypting one.
 This section is for the server administrator. It describes the published version 2.2.0;
 anything that only exists on the development branch is flagged.
 
-## What `hirzlad` does
+## What `hirzlad` does { #ce-que-fait-hirzlad }
 
 | Function | Detail |
 | --- | --- |
@@ -24,7 +24,7 @@ anything that only exists on the development branch is flagged.
 | Quorum seal | Protects its own root key by splitting it among trustees; it always starts sealed ([Seal](sceau.md)). |
 | Bounds and quotas | Limits connections, frame size and the volume stored per locker ([Limits](limites.md)). |
 
-## What `hirzlad` does not do
+## What `hirzlad` does not do { #ce-que-hirzlad-ne-fait-pas }
 
 | What it does not do | Consequence for you |
 | --- | --- |
@@ -39,7 +39,7 @@ anything that only exists on the development branch is flagged.
 | Replicate itself | A single node, without high availability ([Limits](limites.md)). |
 | Update itself | You replace the binary yourself ([Updating](mise-a-jour.md)). |
 
-## Deployment diagram
+## Deployment diagram { #schema-de-deploiement }
 
 `hirzlad` listens on two separate TCP ports, both using TLS 1.3 with a hybrid key exchange
 (`X25519MLKEM768`, classical and post-quantum):
@@ -72,7 +72,7 @@ The addresses in this diagram are examples. The workstation uses port 7443 when 
 `hirzla://HÔTE` link does not specify one; choosing 7443 for `--listen` therefore saves writing
 it in the invitation link.
 
-## Prerequisites
+## Prerequisites { #prerequis }
 
 | Item | Requirement |
 | --- | --- |
@@ -90,7 +90,7 @@ it in the invitation link.
     Its only outputs are two lines on standard error at startup, `hirzlad admin etat` and the
     audit log.
 
-## Pages in this section
+## Pages in this section { #pages-de-cette-partie }
 
 1. [Installing and initialising `hirzlad`](installer.md)
 2. [Seal, trustees and unsealing](sceau.md)

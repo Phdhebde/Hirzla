@@ -12,7 +12,7 @@ Questa pagina descrive l'aggiornamento del server `hirzlad` e dello strumento
 pacchetti di aggiornamento offline delle postazioni (`.hirzla-maj`). Il binario lo sostituisce
 Lei.
 
-## In quale ordine
+## In quale ordine { #dans-quel-ordre }
 
 Il protocollo di sincronizzazione non è cambiato dalla versione 1.0.0: una postazione e un
 server di versioni diverse continuano a capirsi. Alcune funzioni richiedono tuttavia un server
@@ -27,7 +27,7 @@ postazioni.**
 Legga le note di ogni versione sulla
 [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases/latest) prima di aggiornare.
 
-## Aggiornare `hirzla-audit-verify` contemporaneamente
+## Aggiornare `hirzla-audit-verify` contemporaneamente { #mettre-a-jour-hirzla-audit-verify-en-meme-temps }
 
 L'archivio del server contiene anche `hirzla-audit-verify`. Installi sempre i due insieme, sul
 server e sulla postazione che verifica il registro di audit: una versione più vecchia dello
@@ -38,7 +38,7 @@ strumento rifiuta un registro che contiene un tipo di evento che non conosce
   rifiuta il registro non appena questo evento vi compare.
 - La prossima versione aggiunge gli eventi 26 e 27.
 
-## Procedura
+## Procedura { #procedure }
 
 1. Legga le note di rilascio.
 2. Scarichi e verifichi il nuovo archivio ([Installare](installer.md)).
@@ -58,14 +58,14 @@ strumento rifiuta un registro che contiene un tipo di evento che non conosce
    di `hirzla-audit-verify`.
 9. Aggiorni poi le postazioni ([Aggiornamento delle postazioni](../installer/mise-a-jour.md)).
 
-## Tornare alla versione precedente
+## Tornare alla versione precedente { #revenir-a-la-version-precedente }
 
 Fino alla versione 2.2.0, la directory dei dati resta alla versione 5: rimettere l'eseguibile
 precedente è sufficiente. Il backup eseguito al passaggio 5 resta il ricorso se la directory ha
 cambiato versione, ma un ripristino ha conseguenze per le postazioni
 ([Backup e ripristino](sauvegarde.md)).
 
-## Prossima versione: directory dei dati alla versione 6
+## Prossima versione: directory dei dati alla versione 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).

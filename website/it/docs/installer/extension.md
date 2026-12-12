@@ -21,7 +21,7 @@ verificare. Hirzla deve essere già installato sulla postazione ([Windows](windo
     Store né su addons.mozilla.org. In Firefox, l'estensione è un componente aggiuntivo
     temporaneo, da ricaricare dopo ogni riavvio del browser.
 
-## 1. Caricare l'estensione
+## 1. Caricare l'estensione { #1-charger-lextension }
 
 Decomprima `hirzla-extension-2.2.0.zip` in una cartella che conserverà (per esempio
 `~/hirzla-extension`). Il file `manifest.json` si trova nella radice di questa cartella.
@@ -48,12 +48,12 @@ Decomprima `hirzla-extension-2.2.0.zip` in una cartella che conserverà (per ese
     un'altra postazione, l'ID cambia: ripeta il passaggio 2 con il nuovo ID. Chrome segnala
     una chiave `browser_specific_settings` sconosciuta: è propria di Firefox e non ha effetto.
 
-## 2. Dichiarare l'host nativo
+## 2. Dichiarare l'host nativo { #2-declarer-lhote-natif }
 
 Il browser avvia `hirzla-native-host` in base a un piccolo file JSON, il **manifesto
 dell'host**, che deve chiamarsi `hirzla.native_host.json`.
 
-### Scrivere il manifesto
+### Scrivere il manifesto { #ecrire-le-manifeste }
 
 Parta dal modello corrispondente al Suo browser. I modelli si trovano nella cartella
 `native-host-manifests/` dell'archivio della riga di comando Linux, e nel repository:
@@ -100,7 +100,7 @@ Esempio per Firefox su Windows:
 L'host nativo deve restare nella stessa cartella di `hirzla-core`: il nucleo lo accetta solo
 accanto a sé. Non lo copi altrove.
 
-### Collocare il manifesto
+### Collocare il manifesto { #placer-le-manifeste }
 
 === "Linux"
 
@@ -174,7 +174,7 @@ accanto a sé. Non lo copi altrove.
 Riavvii il browser dopo aver collocato il manifesto. In Firefox, ricarichi poi il componente
 aggiuntivo temporaneo (passaggio 1).
 
-## 3. Verificare
+## 3. Verificare { #3-verifier }
 
 1. Sblocchi la cassaforte con l'applicazione (oppure `hirzla unlock`). L'estensione non sblocca
    mai la cassaforte da sé.
@@ -195,7 +195,7 @@ aggiuntivo temporaneo (passaggio 1).
 L'uso è descritto in [Compilare e salvare nel browser](../utiliser/navigateur.md), le passkey
 in [Passkey](../utiliser/cles-d-acces.md).
 
-## Aggiornare l'estensione
+## Aggiornare l'estensione { #mettre-a-jour-lextension }
 
 A ogni nuova versione di Hirzla, scarichi il nuovo zip, sostituisca il contenuto della cartella
 dell'estensione, poi la ricarichi (pulsante di ricaricamento in `chrome://extensions`, oppure
@@ -203,7 +203,7 @@ nuovo caricamento temporaneo in Firefox). Conservi la stessa cartella affinché 
 non cambi. Il manifesto dell'host resta valido finché il percorso di `hirzla-native-host` non
 cambia.
 
-## Rimuovere l'estensione
+## Rimuovere l'estensione { #retirer-lextension }
 
 La rimuova dalla pagina delle estensioni del browser, poi elimini il file
 `hirzla.native_host.json` (o la chiave di registro su Windows). La disinstallazione di Hirzla

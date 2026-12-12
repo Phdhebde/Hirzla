@@ -13,7 +13,7 @@ deleted cannot be recovered.
     Make an [encrypted export](exporter-un-casier.md) of the lockers you want to keep, or a copy of
     the vault file, if you might need them. Deletion is irreversible.
 
-## From the application
+## From the application { #depuis-lapplication }
 
 1. Display the vault to be deleted (its tab, if you have several) and unlock it.
 2. Open **Réglages › Données › Supprimer ce coffre** (*Settings › Data › Delete this vault*) and
@@ -31,14 +31,14 @@ deleted cannot be recovered.
 If it fails (wrong password, gesture cancelled), the message ends with “Rien n'a été supprimé.”
 (*Nothing has been deleted.*) and you can try again.
 
-### The 60-second proof
+### The 60-second proof { #la-preuve-de-60-secondes }
 
 The second confirmation is a genuine unlock: the application locks the vault, then has it
 reopened with your password or your method. The core only deletes if the vault was unlocked
 **less than 60 seconds** before the request; otherwise it locks it and refuses. A client left open
 therefore cannot delete the vault by mistake, and the usual brake on failed unlocks applies.
 
-## From the command line
+## From the command line { #en-ligne-de-commande }
 
 ```sh
 hirzla coffres supprimer ALIAS
@@ -51,7 +51,7 @@ master password. It requires a terminal: no option allows it to be run in a scri
 Do not confuse this with `hirzla coffres retirer ALIAS`, which only removes the vault from the list
 and **keeps** its file. See [Several vaults](plusieurs-coffres.md).
 
-## What is deleted, and what is not
+## What is deleted, and what is not { #ce-qui-est-efface-et-ce-qui-ne-lest-pas }
 
 | Deleted by Hirzla | Not deleted |
 | --- | --- |
@@ -67,7 +67,7 @@ and **keeps** its file. See [Several vaults](plusieurs-coffres.md).
     the kit. For a medium that is to be destroyed, encrypt the whole disk (BitLocker, FileVault,
     LUKS) and erase it with the system's tools.
 
-## Vault connected to a server
+## Vault connected to a server { #coffre-relie-a-un-serveur }
 
 In Server mode, deletion also erases the local copy of shared lockers and the attachment to the
 server. But the device **remains registered** on the server and in the shared lockers. The dialog

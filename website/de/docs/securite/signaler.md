@@ -11,7 +11,7 @@ mit „Sécurité“ im Betreff. Das Projekt bestätigt den Eingang innerhalb vo
 maßgebliche Richtlinie ist
 [`SECURITY.md`](https://github.com/Phdhebde/Hirzla/blob/main/SECURITY.md).
 
-## Wie Sie melden
+## Wie Sie melden { #comment-signaler }
 
 1. **Eröffnen Sie kein öffentliches Ticket** und veröffentlichen Sie die Sicherheitslücke nicht vor
    ihrer Behebung.
@@ -33,7 +33,7 @@ Das Projekt bestätigt den Eingang innerhalb von **3 Werktagen**.
     Ihre Meldung sensibel, nutzen Sie lieber die private Meldung von GitHub und fügen Sie kein
     echtes Geheimnis bei.
 
-## Was in den Geltungsbereich fällt
+## Was in den Geltungsbereich fällt { #ce-qui-entre-dans-le-perimetre }
 
 Alles, was es ermöglicht:
 
@@ -47,7 +47,7 @@ Bereits erklärte Grenzen (siehe [Bedrohungsmodell und Grenzen](modele-de-menace
 kompromittierter Rechner bei geöffnetem Tresor, sind an sich keine Sicherheitslücken. Ein Weg, sie
 zu verschärfen oder zu umgehen, ist es schon.
 
-## Unterstützte Versionen
+## Unterstützte Versionen { #versions-prises-en-charge }
 
 Nur die **zuletzt veröffentlichte Version** erhält Sicherheitskorrekturen: derzeit 2.2.0.
 Aktualisieren Sie, bevor Sie ein Problem melden, und prüfen Sie, ob es weiterhin besteht (siehe
@@ -56,7 +56,7 @@ Aktualisieren Sie, bevor Sie ein Problem melden, und prüfen Sie, ob es weiterhi
 Die Anwendungen für Android und iOS gehören nicht zu den veröffentlichten Dateien: Sie werden in
 diesem Rahmen nicht unterstützt.
 
-## Bei einem Problem, das keine Sicherheitslücke ist
+## Bei einem Problem, das keine Sicherheitslücke ist { #pour-un-probleme-qui-nest-pas-une-faille }
 
 Für eine Frage, einen Fehler ohne Sicherheitsauswirkung oder einen Vorschlag schreiben Sie an
 contact@hirzla.fr. Siehe auch [Das Projekt](../aide/projet.md).

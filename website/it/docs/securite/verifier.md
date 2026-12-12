@@ -12,7 +12,7 @@ i checksum `SHA256SUMS`, l'attestazione di provenienza Sigstore, e il manifesto 
 dalla chiave ibrida dell'editore. Non esiste, a oggi, una firma GPG utilizzabile, né una firma
 Authenticode (Windows) o Apple (macOS).
 
-## Che cosa dimostra ciascuna verifica
+## Che cosa dimostra ciascuna verifica { #ce-que-chaque-verification-prouve }
 
 | Verifica | Dimostra | Non dimostra | Rete |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Authenticode (Windows) o Apple (macOS).
 Il nucleo di Hirzla esegue da sé la terza verifica a ogni avvio: rifiuta di avviarsi senza un
 manifesto valido per la propria versione, e rifiuta qualsiasi client che non vi figuri.
 
-## 1. Verificare i checksum
+## 1. Verificare i checksum { #1-verifier-les-empreintes }
 
 1. Scarichi, dalla stessa versione, il file desiderato e `SHA256SUMS`.
 2. Calcoli il checksum e lo confronti con la riga del file in `SHA256SUMS`:
@@ -56,7 +56,7 @@ manifesto valido per la propria versione, e rifiuta qualsiasi client che non vi 
 
 `SHA256SUMS` copre tutti gli altri file della versione.
 
-## 2. Verificare l'attestazione di provenienza (Sigstore)
+## 2. Verificare l'attestazione di provenienza (Sigstore) { #2-verifier-lattestation-de-provenance-sigstore }
 
 Ogni versione riporta un'attestazione di provenienza della compilazione, registrata da GitHub in
 Sigstore. Con lo strumento [GitHub CLI](https://cli.github.com/):
@@ -69,14 +69,14 @@ Sostituisca `FICHIER` con il percorso del file scaricato. Il comando interroga G
 funziona in rete isolata (air gap). Lo esegua su una postazione connessa prima di trasferire il
 file.
 
-## 3. Verificare il manifesto dei client
+## 3. Verificare il manifesto dei client { #3-verifier-le-manifeste-des-clients }
 
 Ogni versione pubblica un manifesto per piattaforma:
 `hirzla-clients-linux-x86_64.manifest`, `hirzla-clients-macos-aarch64.manifest`,
 `hirzla-clients-windows-x86_64.manifest`. Elenca il nome, la dimensione e l'impronta SHA-384 di
 ogni eseguibile, ed è firmato in modo ibrido dalla chiave dell'editore.
 
-### La chiave dell'editore
+### La chiave dell'editore { #la-cle-dediteur }
 
 | | |
 | --- | --- |
@@ -87,7 +87,7 @@ ogni eseguibile, ed è firmato in modo ibrido dalla chiave dell'editore.
 Verifichi il checksum del file prima di usarlo (`sha256sum docs/cles/hirzla-editeur.hex`). È lo
 stesso valore compilato nel nucleo e nei client.
 
-### La procedura
+### La procedura { #la-procedure }
 
 Lo strumento di verifica, `hirzla-signer`, non è pubblicato tra i file delle versioni: occorre
 compilarlo dal codice sorgente, il che richiede una toolchain Rust
@@ -126,7 +126,7 @@ del manifesto di conseguenza.
     Le note di rilascio menzionano `--publique editeur.pub`. Nessun file `editeur.pub` è
     pubblicato: usi `--cles-hex` come sopra.
 
-## Firma GPG: oggi non utilizzabile
+## Firma GPG: oggi non utilizzabile { #signature-gpg-pas-exploitable-aujourdhui }
 
 !!! warning "Limitazione"
     Solo la versione 1.0.0 è accompagnata da un file `SHA256SUMS.asc` (firma GPG). Le versioni
@@ -136,7 +136,7 @@ del manifesto di conseguenza.
     (`A18F 444F 0C4F 325A 1C90  ECDA 9A51 3A8E 74D4 EDB3`). Una verifica GPG è quindi
     impossibile per un utente. Usi l'attestazione Sigstore e il manifesto dei client.
 
-## Compilazione riproducibile: portata reale
+## Compilazione riproducibile: portata reale { #compilation-reproductible-portee-reelle }
 
 Gli eseguibili Linux sono compilati con impostazioni che mirano alla riproducibilità (data
 fissata da `SOURCE_DATE_EPOCH`, percorsi rimappati). Che cosa è verificato, e che cosa non lo è:
@@ -155,7 +155,7 @@ Per tentare la riproduzione, i parametri si trovano in
 [`docs/livraison.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/livraison.md)
 (in francese); confronti il risultato con le impronte SHA-384 del manifesto dei client.
 
-## Distinta base del software (SBOM)
+## Distinta base del software (SBOM) { #nomenclature-logicielle-sbom }
 
 Ogni versione pubblica 16 distinte base in formato **CycloneDX 1.5** (`*.cdx.json`): una per
 eseguibile e per piattaforma (nucleo, CLI, host nativo, applicazione), una per il server e lo
@@ -163,7 +163,7 @@ strumento di audit su Linux, una per i pacchetti npm dell'applicazione e una per
 dell'estensione. Elencano tutte le dipendenze e le loro versioni, e servono a verificare
 l'esposizione a un bollettino di sicurezza.
 
-## Nessuna firma Authenticode né Apple
+## Nessuna firma Authenticode né Apple { #pas-de-signature-authenticode-ni-apple }
 
 !!! warning "Limitazione"
     A oggi, i programmi di installazione non riportano né la firma Authenticode (Windows) né la

@@ -15,7 +15,7 @@ und die Spalten, die Hirzla tatsächlich erkennt.
 Sie kommen von KeePass oder KeePassXC? Importieren Sie stattdessen direkt die Datenbank `.kdbx`,
 ohne Klartextdatei: siehe [Von KeePass zu Hirzla wechseln](quitter-keepass.md).
 
-## Bevor Sie beginnen
+## Bevor Sie beginnen { #avant-de-commencer }
 
 - Legen Sie zuerst Ihren Hirzla-Tresor an ([Erste Schritte](../utiliser/index.md)).
 - Sehen Sie für die exportierte Datei einen lokalen Ordner vor, der nicht mit einer Cloud
@@ -24,7 +24,7 @@ ohne Klartextdatei: siehe [Von KeePass zu Hirzla wechseln](quitter-keepass.md).
 - Der CSV-Import erfolgt nur in der **Desktop-Anwendung**: Die Kommandozeile `hirzla` hat keinen
   Befehl für den CSV-Import.
 
-## 1. Ihre Zugangsdaten exportieren
+## 1. Ihre Zugangsdaten exportieren { #1-exporter-vos-identifiants }
 
 Die folgenden Menüs sind die der jeweiligen Programme: Sie können sich von Version zu Version
 ändern. Wählen Sie immer das unverschlüsselte Format **CSV**.
@@ -52,7 +52,7 @@ Die folgenden Menüs sind die der jeweiligen Programme: Sie können sich von Ver
     Tabellenkalkulation können Sie vor dem Import auch eine Spalte umbenennen; speichern Sie dann
     als CSV UTF-8.
 
-## 2. In Hirzla importieren
+## 2. In Hirzla importieren { #2-importer-dans-hirzla }
 
 1. Entsperren Sie Ihren Tresor in der Desktop-Anwendung.
 2. Gehen Sie zu Réglages › Données. Klicken Sie in der Karte **Importer** (*Importieren*) auf
@@ -69,7 +69,7 @@ Die folgenden Menüs sind die der jeweiligen Programme: Sie können sich von Ver
 Jede Zeile wird zu einem Geheimnis, das der Kern in Ihrem **persönlichen Schließfach** anlegt.
 Die Datei wird auf Ihrem Rechner gelesen, und nichts wird anderswohin gesendet.
 
-## Erkannte Spalten
+## Erkannte Spalten { #colonnes-reconnues }
 
 Hirzla erkennt eine Spalte an ihrer **Überschrift** in der ersten Zeile der Datei. Groß- und
 Kleinschreibung sowie Akzente werden ignoriert, und `_`, `-` oder ein Apostroph gelten als
@@ -116,7 +116,7 @@ Auslegungsregeln:
     ursprünglichen Etiketten (Spalte `tags`) und der Verlauf werden über CSV ebenfalls nicht
     übernommen.
 
-### Beispiele für Exporte
+### Beispiele für Exporte { #exemples-dexports }
 
 | Quelle | Typische Überschriften | Was Hirzla liest |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Vergleichen Sie bei einem anderen Passwort-Manager die erste Zeile Ihrer Datei m
 der erkannten Spalten. Weicht eine Überschrift ab (zum Beispiel `Web Address`), benennen Sie sie
 vor dem Import in einem Texteditor um.
 
-### Dateiformat
+### Dateiformat { #format-du-fichier }
 
 | Punkt | Anforderung |
 | --- | --- |
@@ -146,7 +146,7 @@ ou « notes ».“ (*Spalten nicht erkannt: Die erste Zeile muss mindestens eine
 „mot de passe“ (password) oder „notes“ benennen.*). Die Zeilen, die der Kern ablehnt (zu langer
 oder nicht erlaubter Wert), werden mit ihrer Nummer aufgeführt; die übrigen werden importiert.
 
-## 3. Die CSV-Datei löschen
+## 3. Die CSV-Datei löschen { #3-supprimer-le-fichier-csv }
 
 Die CSV-Datei enthält alle Ihre Passwörter **im Klartext**. Löschen Sie sie, sobald Sie den
 Import überprüft haben:
@@ -163,7 +163,7 @@ Import überprüft haben:
     oder in einer Cloud lag, betrachten Sie die betroffenen Passwörter als offengelegt und ändern
     Sie die wichtigsten.
 
-## 4. Nach dem Import
+## 4. Nach dem Import { #4-apres-limport }
 
 1. Prüfen Sie einige Geheimnisse: Benutzername, Passwort, Adresse.
 2. Fügen Sie die TOTP-Codes hinzu, die nicht importiert wurden.
@@ -174,7 +174,7 @@ Import überprüft haben:
 5. Erstellen Sie Ihr [Wiederherstellungskit](../utiliser/recouvrement.md), falls noch nicht
    geschehen.
 
-## Siehe auch
+## Siehe auch { #voir-aussi }
 
 - [Geheimnisse importieren](../utiliser/importer.md)
 - [Ein Master-Passwort wählen](mot-de-passe-maitre.md)

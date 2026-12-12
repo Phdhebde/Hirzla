@@ -8,7 +8,7 @@ description: Verify the chained, signed audit log of hirzlad, the Hirzla passwor
 This page explains what the `hirzlad` audit log contains, how to verify it with
 `hirzla-audit-verify` and how to forward its contents to a SIEM.
 
-## The log
+## The log { #le-journal }
 
 | Property | Value |
 | --- | --- |
@@ -22,7 +22,7 @@ This page explains what the `hirzlad` audit log contains, how to verify it with
 The log can be read even while the server is sealed. Protect it as personal data: it shows who
 connected, from where and when.
 
-## Main events
+## Main events { #evenements-principaux }
 
 | Code | Event | When |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Watch first for: `admin_login_failed`, `admin_events_dropped`, bursts of
     `policy_changed` (44), `audit_viewed` (52), `audit_exported` (53), `device_log_ingested` (54).
     No event marks the server shutting down.
 
-## Getting the server verification key
+## Getting the server verification key { #obtenir-la-cle-de-verification-du-serveur }
 
 `hirzla-audit-verify` checks signatures with the server's public verification key
 (2,691 bytes), passed to `--key`. No command exports it: it is stored in clear in the
@@ -85,7 +85,7 @@ open(sys.argv[2], "wb").write(entete[i + 4:i + 4 + 2691])
    They must be identical. `hirzla-audit-verify` also displays this fingerprint on every check.
 3. Keep `cle-serveur.bin` off the server, together with the verification tool.
 
-## Verifying the log
+## Verifying the log { #verifier-le-journal }
 
 ```sh
 hirzla-audit-verify --key cle-serveur.bin server.log
@@ -105,7 +105,7 @@ Points de contrôle : 2 (dernier : 6)
 Exit codes: 0 valid log, 1 invalid log, 2 usage or read error. A refusal names the sequence
 at fault (`chaîne rompue à la séquence 12…`).
 
-### Verifying a copy taken while the server is running
+### Verifying a copy taken while the server is running { #verifier-une-copie-prise-serveur-en-marche }
 
 The tool requires the file to end with a signed checkpoint. A copy of the log of a running
 server usually ends with entries that are not signed yet, and it is refused
@@ -151,7 +151,7 @@ repeated, and every past checkpoint must be found in the log.
     (`tail -c +3`, or the script above) before passing it to the option. The next version
     of `hirzla-audit-verify` accepts the file as is.
 
-## Exporting to a SIEM
+## Exporting to a SIEM { #exporter-vers-un-siem }
 
 `hirzla-audit-verify --export` writes the log **to standard output**, only after a successful
 verification (the summary then goes to standard error):
@@ -203,7 +203,7 @@ and the chain remains verifiable. Useful for handing an auditor the part that co
     If the log is invalid, `hirzla-audit-verify` exits with code 1, writes nothing and the
     script stops: treat this stop as an alert.
 
-## See also
+## See also { #voir-aussi }
 
 - [`hirzla-audit-verify` reference](reference.md)
 - [Known limitations](limites.md): log rotation not coded

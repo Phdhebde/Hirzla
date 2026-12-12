@@ -15,7 +15,7 @@ Las alertas se muestran en un banner en la parte superior de la aplicación (bot
 détail**, *Ver el detalle*), en el indicador de estado de la barra superior y en la vista
 **Serveur** (*Servidor*).
 
-## Vista general
+## Vista general { #vue-densemble }
 
 | Alerta | Qué ocurre | Qué hace usted |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ détail**, *Ver el detalle*), en el indicador de estado de la barra superior y e
 | «Empreinte à confirmer» (*huella por confirmar*) | La huella del servidor aún no está confirmada | Compararla con el administrador ([Unirse a un servidor](index.md)) |
 | Alertas del registro (clave usurpada, dispositivo desconocido, nombre visible desconocido…) | Una inscripción a su nombre no procede de usted | Véase más abajo |
 
-## Cuarentena
+## Cuarentena { #quarantaine }
 
 Una modificación pasa a cuarentena cuando se escribió **mientras su autor estaba retirado**
 (por ejemplo, desde un dispositivo que aún no había recibido su retirada), o cuando pertenece a
@@ -62,7 +62,7 @@ que no son propietarios.
 Por línea de comandos: `hirzla quarantaine CASIER` y, después,
 `hirzla quarantaine CASIER accepter OP…` o `rejeter OP…`.
 
-## Escrituras congeladas
+## Escrituras congeladas { #ecritures-gelees }
 
 El registro de claves anuncia la retirada de un miembro de un casillero, pero el servidor no le
 ha transmitido la operación correspondiente desde hace **más de una hora**. Para no escribir
@@ -80,7 +80,7 @@ casillero compartido*).
 ![Casillero compartido con las escrituras congeladas, con el banner de alerta](/assets/captures/casier-gele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Casillero compartido con las escrituras congeladas, con el banner de alerta](/assets/captures/casier-gele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Registro sospechoso
+## Registro sospechoso { #registre-suspect }
 
 La tarjeta **Registre de transparence des clés** (*Registro de transparencia de claves*) muestra
 «Registre suspect : partage suspendu» cuando el servidor presenta un registro incoherente: raíz
@@ -92,7 +92,7 @@ vista por otro equipo o prueba contradictoria.
 - El núcleo rechaza cualquier nueva concesión de rol y cualquier nuevo casillero compartido.
 - El estado no vuelve a ser normal por sí solo. Avise a su responsable de seguridad.
 
-## Alertas del registro de claves
+## Alertas del registro de claves { #alertes-du-registre-des-cles }
 
 La tarjeta **Registre de transparence des clés** también lista estas alertas:
 
@@ -109,14 +109,14 @@ La tarjeta **Registre de transparence des clés** también lista estas alertas:
 
 Para revocar un dispositivo desconocido, consulte también [Sus dispositivos](appareils.md).
 
-## Acceso perdido
+## Acceso perdido { #acces-perdu }
 
 «Accès perdu : le serveur ne vous sert plus ce casier. Demandez l'accès à son propriétaire.»
 (*acceso perdido: el servidor ya no le sirve este casillero; pida acceso a su propietario*).
 Ha sido retirado del casillero, o el servidor ya no se lo transmite. Pida a un propietario del
 casillero que vuelva a añadirle.
 
-## Servidor inaccesible
+## Servidor inaccesible { #serveur-injoignable }
 
 «Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis
 réessayez. Vos secrets restent disponibles sur ce poste.» (*servidor inaccesible, o conexión
@@ -127,7 +127,7 @@ No se pierde nada: sus casilleros siguen siendo legibles y modificables, y las m
 se envían en la siguiente sincronización. Si la conexión falla en una red que funciona, avise
 al administrador del servidor.
 
-## El servidor rechaza este equipo
+## El servidor rechaza este equipo { #le-serveur-refuse-ce-poste }
 
 «Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
 son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
@@ -139,7 +139,7 @@ El servidor no indica a propósito cuál de las dos causas se aplica. Si acaba d
 cuenta, espere a que se cree; si el dispositivo ha sido revocado, vuelva a añadirlo a su cuenta
 (consulte [Sus dispositivos](appareils.md)).
 
-## Otros estados de la sincronización
+## Otros estados de la sincronización { #autres-etats-de-la-synchronisation }
 
 El indicador de la barra superior también puede mostrar «Refusé par le serveur» (*rechazado por
 el servidor*) o «Synchronisation impossible» (*sincronización imposible*); el detalle aparece

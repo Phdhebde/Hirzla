@@ -10,9 +10,9 @@ exacto que aparece en pantalla. La aplicación está en francés: busque el mens
 ++ctrl+f++ en su navegador; cada mensaje va acompañado de su traducción. Los mensajes de la línea
 de comandos son los mismos, con minúscula inicial y el prefijo `hirzla :`.
 
-## Instalación
+## Instalación { #installation }
 
-### Windows: «Windows protegió su PC»
+### Windows: «Windows protegió su PC» { #windows-windows-a-protege-votre-ordinateur }
 
 Los instaladores no están firmados con Authenticode: Windows SmartScreen muestra una advertencia
 la primera vez que se ejecuta el MSI.
@@ -23,7 +23,7 @@ la primera vez que se ejecuta el MSI.
 Después, el propio núcleo controla la autenticidad de los ejecutables instalados mediante el
 manifiesto de clientes firmado con la clave del editor.
 
-### macOS: Gatekeeper bloquea el paquete
+### macOS: Gatekeeper bloquea el paquete { #macos-le-paquet-est-bloque-par-gatekeeper }
 
 El paquete `.pkg` no está firmado por Apple. Si macOS se niega a abrirlo:
 
@@ -41,7 +41,7 @@ que el clic derecho › **Abrir** ya no baste. Consulte [Instalar en macOS](../i
     manifiesto de clientes en `/Library/Application Support/Hirzla/`, sin el cual el núcleo se
     niega a arrancar. Solo se admiten los Mac con chip de Apple.
 
-### Linux: faltan dependencias
+### Linux: faltan dependencias { #linux-dependances-manquantes }
 
 El paquete deb requiere `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` y
 `libgtk-3-0`, además de glibc 2.34 o posterior. Instale el archivo con
@@ -49,7 +49,7 @@ El paquete deb requiere `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk
 dependencias. En una distribución demasiado antigua, utilice el archivo comprimido de la línea de
 comandos. Consulte [Instalar en Linux](../installer/linux.md).
 
-## Arranque y núcleo
+## Arranque y núcleo { #demarrage-et-noyau }
 
 | Mensaje | Causa | Qué hacer |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ comandos. Consulte [Instalar en Linux](../installer/linux.md).
 | « La connexion au noyau a été perdue. Redémarrez l'application pour la rétablir. » (*Se ha perdido la conexión con el núcleo. Reinicie la aplicación para restablecerla.*) | El núcleo se ha detenido | Vuelva a abrir la aplicación. |
 | « Le fichier de ce coffre est introuvable à l'emplacement inscrit. » (*No se encuentra el archivo de esta bóveda en la ubicación registrada.*) | El archivo de la bóveda se ha movido o eliminado | Vuelva a colocar el archivo en su sitio o restaure una copia de seguridad. |
 
-## Abrir la bóveda
+## Abrir la bóveda { #ouvrir-le-coffre }
 
 | Mensaje | Qué hacer |
 | --- | --- |
@@ -75,7 +75,7 @@ bóveda, mediante el enlace **Mot de passe perdu ? Ouvrir avec le kit de recouvr
 (*¿Ha perdido la contraseña? Abrir con el kit de recuperación*). Sin kit, nadie puede volver a
 abrir la bóveda.
 
-## Windows Hello, Touch ID, llave FIDO2
+## Windows Hello, Touch ID, llave FIDO2 { #windows-hello-touch-id-cle-fido2 }
 
 | Mensaje o síntoma | Qué hacer |
 | --- | --- |
@@ -91,7 +91,7 @@ abrir la bóveda.
 
 En todos los casos, la contraseña maestra siempre abre la bóveda.
 
-## Extensión de navegador
+## Extensión de navegador { #extension-de-navigateur }
 
 | Mensaje | Qué hacer |
 | --- | --- |
@@ -107,7 +107,7 @@ En todos los casos, la contraseña maestra siempre abre la bóveda.
 | « Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l'application. » (*Ya existe un inicio de sesión con este nombre para este sitio. Modifíquelo en la aplicación.*) | La extensión nunca sustituye un inicio de sesión existente. |
 | La extensión ha desaparecido al reiniciar Firefox | Se carga como complemento temporal: vuelva a cargarla desde `about:debugging`. Todavía no existe ningún paquete firmado por Mozilla. |
 
-### No se encuentra el host nativo
+### No se encuentra el host nativo { #lhote-natif-est-introuvable }
 
 Ningún instalador coloca el manifiesto del host nativo: hay que hacerlo a mano. Compruebe:
 
@@ -126,7 +126,7 @@ Ningún instalador coloca el manifiesto del host nativo: hay que hacerlo a mano.
 
 Las carpetas exactas de cada navegador figuran en [Instalar la extensión](../installer/extension.md).
 
-## Modo Servidor
+## Modo Servidor { #mode-serveur }
 
 | Mensaje | Causa | Qué hacer |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ Las carpetas exactas de cada navegador figuran en [Instalar la extensión](../in
 Las alertas del registro de transparencia se detallan en
 [Cuarentena, congelación, registro sospechoso](../equipe/alertes.md).
 
-## Linux
+## Linux { #linux }
 
 - **La bóveda no se bloquea al suspender el equipo**: en Linux, la suspensión y el bloqueo de
   sesión los detecta la aplicación de escritorio. Debe estar en ejecución.
@@ -162,12 +162,12 @@ Las alertas del registro de transparencia se detallan en
 - **No aparece el botón « Saisir dans une application… »** (*Escribir en una aplicación…*): el
   autocompletado requiere X11; no existe en Wayland puro ni en macOS.
 
-## Importación
+## Importación { #import }
 
 Los mensajes de importación se explican en [Importar por CSV](../guides/migrer-csv.md#format-du-fichier)
 y [Pasar de KeePass a Hirzla](../guides/quitter-keepass.md#bases-acceptees).
 
-## Informar de un problema
+## Informar de un problema { #signaler-un-probleme }
 
 - Un fallo de funcionamiento: abra una [incidencia en GitHub](https://github.com/Phdhebde/Hirzla/issues/new/choose)
   con la versión (`hirzla --version`, o Réglages › Sécurité › Coffre), el sistema y el mensaje

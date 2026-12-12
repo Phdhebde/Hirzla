@@ -22,9 +22,9 @@ Los ajustes se guardan en tres lugares:
 ![Configuración, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Configuración, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Pestaña General
+## Pestaña General { #onglet-general }
 
-### Visualización
+### Visualización { #affichage }
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Los ajustes se guardan en tres lugares:
 
 Estas dos opciones se aplican de inmediato.
 
-### En este equipo
+### En este equipo { #sur-ce-poste }
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
@@ -53,9 +53,9 @@ Consulte [Autocompletado](saisie-automatique.md).
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Pestaña Seguridad
+## Pestaña Seguridad { #onglet-securite }
 
-### Bóveda
+### Bóveda { #coffre }
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
@@ -84,14 +84,14 @@ lista de la aplicación.
     del portapapeles: se aplicará el valor más estricto. Consulte
     [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
-### Contraseña maestra
+### Contraseña maestra { #mot-de-passe-maitre }
 
 Campos «Mot de passe actuel» (*Contraseña actual*), «Nouveau mot de passe» (*Nueva contraseña*;
 12 caracteres como mínimo) y «Confirmation» (*Confirmación*), botón **Changer le mot de passe**
 (*Cambiar la contraseña*). El núcleo vuelve a sellar la clave de la bóveda; sus secretos no se
 vuelven a cifrar, y la contraseña anterior ya no desbloquea la bóveda.
 
-### Desbloqueo
+### Desbloqueo { #deverrouillage }
 
 | Elemento | Predeterminado |
 | --- | --- |
@@ -102,7 +102,7 @@ vuelven a cifrar, y la contraseña anterior ya no desbloquea la bóveda.
 
 Consulte [Bloquear y desbloquear](deverrouillage.md).
 
-### Kit de recuperación
+### Kit de recuperación { #kit-de-recouvrement }
 
 | Ajuste | Límites | Predeterminado |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ Consulte [Bloquear y desbloquear](deverrouillage.md).
 **Remplacer le kit…** (*Sustituir el kit…*) cuando existe un kit. **Retirer le kit** (*Retirar el
 kit*) lo elimina. Consulte [Kit de recuperación y contraseña maestra](recouvrement.md).
 
-### Protección de los procesos
+### Protección de los procesos { #protection-des-processus }
 
 Una tabla, de solo lectura, indica para el **Noyau** (*Núcleo*) y la **Application**
 (*Aplicación*) el estado de tres medidas del sistema:
@@ -130,7 +130,7 @@ motor web*). El bloqueo de la memoria solo es posible en Linux, y solo si el sis
 (`LimitMEMLOCK=infinity` para el servicio, por ejemplo): consulte
 [Modelo de amenazas y limitaciones](../securite/modele-de-menace.md).
 
-## Pestaña Datos
+## Pestaña Datos { #onglet-donnees }
 
 | Tarjeta | Qué hace | Página |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ motor web*). El bloqueo de la memoria solo es posible en Linux, y solo si el sis
 | Export chiffré d'un casier (*Exportación cifrada de un casillero*) | «Casier» (*Casillero*) y luego «Phrase de passe tirée par Hirzla (huit mots, recommandé)» (*Frase de contraseña generada por Hirzla, ocho palabras, recomendado*; predeterminado) o «Mot de passe choisi» (*Contraseña elegida*; 16 caracteres como mínimo), y **Exporter…** (*Exportar…*) | [Exportar un casillero](exporter-un-casier.md) |
 | Supprimer ce coffre (*Eliminar esta bóveda*) | **Supprimer ce coffre…** (*Eliminar esta bóveda…*) borra de este equipo la bóveda mostrada, tras dos confirmaciones | [Eliminar una bóveda](supprimer-un-coffre.md) |
 
-## Vista Servidor
+## Vista Servidor { #vue-serveur }
 
 En modo Servidor, los ajustes de la conexión están en **Serveur**, no en **Réglages**:
 
@@ -152,7 +152,7 @@ solo con el servidor vinculado. El botón **Synchroniser** (*Sincronizar*), en l
 la ventana, inicia una sincronización en cualquier momento. Consulte
 [Unirse a un servidor](../equipe/index.md).
 
-## Configuración de la extensión
+## Configuración de la extensión { #reglages-de-lextension }
 
 La ventana de la extensión tiene su propia configuración: **Clés d'accès** (*Llaves de acceso*;
 desactivadas de forma predeterminada) y el generador (longitud 20, símbolos marcados). Consulte

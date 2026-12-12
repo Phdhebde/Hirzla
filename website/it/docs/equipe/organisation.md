@@ -1,6 +1,6 @@
 ---
 title: Tipi di account e criterio dell'organizzazione
-description: "Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione firmato di Hirzla in modalità Server: prossima versione, solo da riga di comando."
+description: "Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione firmato in modalità Server: prossima versione, solo da CLI."
 ---
 
 # Tipi di account e criterio dell'organizzazione
@@ -20,7 +20,7 @@ un criterio dall'applicazione dà come risposta «Une politique d'organisation s
 « hirzla organisation ».» (*Un criterio dell'organizzazione si propone con «hirzla
 organisation».*).
 
-## Tipi di account
+## Tipi di account { #types-de-compte }
 
 | Tipo | Per chi | Particolarità |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ organisation».*).
   scomparti (la chiave ruota) gli revoca davvero l'accesso: la scadenza non cancella ciò che ha
   già letto.
 
-## Scomparto del criterio
+## Scomparto del criterio { #casier-de-politique }
 
 I tipi e il criterio risiedono in uno **scomparto del criterio**: uno scomparto condiviso senza
 segreti, i cui proprietari sono quelli dell'organizzazione, e in cui ogni account è Lettore.
@@ -52,7 +52,7 @@ segreti, i cui proprietari sono quelli dell'organizzazione, e in cui ogni accoun
 4. Ogni utente confronta l'impronta con un proprietario o con l'amministratore, attraverso un
    altro canale, poi la conferma: `hirzla organisation confirmer EMPREINTE`.
 
-## Regole del criterio
+## Regole del criterio { #regles-de-la-politique }
 
 Un criterio fissa regole per tipo di account. Viene proposto da un proprietario e deve raccogliere
 il quorum dei proprietari dello scomparto del criterio, come le altre
@@ -102,7 +102,7 @@ methodes = mot-de-passe, fido2, kit
 export = non
 ```
 
-## Comandi
+## Comandi { #commandes }
 
 | Comando | Effetto |
 | --- | --- |
@@ -115,13 +115,13 @@ export = non
 
 Vedere [Server, dispositivi, approvazioni](../cli/serveur.md).
 
-## Compatibilità
+## Compatibilità { #compatibilite }
 
 Una volta registrato lo scomparto del criterio, `hirzlad` produce link di invito versione 2, che
 Hirzla 2.2.0 rifiuta. L'amministratore può ancora produrre un link della versione precedente con
 `hirzlad invitation --v1`.
 
-## Limitazioni
+## Limitazioni { #limites }
 
 !!! warning "Limitazione"
     Il criterio è firmato e verificato, ma è il nucleo di ogni postazione ad applicarlo: è una

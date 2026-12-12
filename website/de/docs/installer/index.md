@@ -12,7 +12,7 @@ Installationsseite.
 
 [Seite der neuesten Version öffnen](https://github.com/Phdhebde/Hirzla/releases/latest){ .md-button .md-button--primary }
 
-## Die Datei auswählen
+## Die Datei auswählen { #choisir-le-fichier }
 
 | System | Datei | Architektur | Installation |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Installationsseite.
 Unter macOS lässt sich Hirzla auch über Homebrew installieren: siehe
 [macOS](macos.md#avec-homebrew).
 
-## Die weiteren Dateien der Version
+## Die weiteren Dateien der Version { #les-autres-fichiers-de-la-version }
 
 Jede Version veröffentlicht außerdem Dateien, mit denen sie sich überprüfen lässt:
 
@@ -45,7 +45,7 @@ Jede Version veröffentlicht außerdem Dateien, mit denen sie sich überprüfen 
 Den Dateien liegt außerdem eine Sigstore-Provenienzbestätigung bei; sie ist auf GitHub einsehbar
 (siehe [Einen Download überprüfen](../securite/verifier.md)).
 
-## Die heruntergeladene Datei überprüfen
+## Die heruntergeladene Datei überprüfen { #verifier-le-fichier-telecharge }
 
 Überprüfen Sie vor der Installation mindestens die Prüfsumme. Laden Sie `SHA256SUMS` in denselben
 Ordner wie Ihre Datei herunter, dann:
@@ -82,7 +82,7 @@ Ordner wie Ihre Datei herunter, dann:
     nicht beschädigt wurde; wenn Sie weiter gehen möchten (Sigstore-Provenienz, signiertes
     Manifest, reproduzierbarer Build), folgen Sie [Einen Download überprüfen](../securite/verifier.md).
 
-## Was die Installation enthält
+## Was die Installation enthält { #ce-que-contient-linstallation }
 
 Die Installationsprogramme (MSI, `.pkg`, deb, rpm) legen vier ausführbare Dateien und das
 Manifest ab:
@@ -98,7 +98,7 @@ Manifest ab:
 Das Archiv der Kommandozeile enthält dieselben Dateien, außer `hirzla-desktop`. Halten Sie diese
 Dateien zusammen: Der Kern akzeptiert nur Clients, die neben ihm liegen.
 
-## Und dann
+## Und dann { #et-ensuite }
 
 1. Installieren Sie Hirzla: [Windows](windows.md), [macOS](macos.md) oder [Linux](linux.md).
 2. Legen Sie Ihren Tresor an: [Erste Schritte](../utiliser/index.md).

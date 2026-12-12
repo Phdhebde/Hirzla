@@ -15,7 +15,7 @@ workstation with no graphical interface, an archive contains the command line on
     not GPG-signed, and are not distributed through a package repository: verify the
     downloaded file ([Download](index.md#verifier-le-fichier-telecharge)).
 
-## Dependencies
+## Dependencies { #dependances }
 
 The packages declare these dependencies, which the package manager installs from the
 distribution's repositories (or from its internal mirror):
@@ -30,7 +30,7 @@ distribution's repositories (or from its internal mirror):
 On RHEL and openSUSE, the availability of WebKitGTK 4.1 and `ayatana-appindicator` has not
 been checked.
 
-## Install the package
+## Install the package { #installer-le-paquet }
 
 === "Debian, Ubuntu"
 
@@ -70,7 +70,7 @@ Launch **Hirzla** from the applications menu, or run `hirzla-desktop` in a termi
 The vault is created in `~/.local/share/hirzla/coffre.hirzla` (or
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` if this variable is set).
 
-## Command-line archive
+## Command-line archive { #archive-de-la-ligne-de-commande }
 
 For a server, a workstation with no graphical interface or a distribution without a suitable
 package, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contains:
@@ -98,13 +98,13 @@ package, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contains:
 
 The archive does not contain the desktop application. glibc 2.34 is still required.
 
-## Notification area
+## Notification area { #zone-de-notification }
 
 The Hirzla icon appears in the notification area if the desktop has one. GNOME has none
 without an extension (for example “AppIndicator”): in that case, closing the window locks the
 vault and quits the application, and Hirzla tells you so.
 
-## Locking the core's memory
+## Locking the core's memory { #verrouiller-la-memoire-du-noyau }
 
 So that no secret can be written to the swap file, the core locks its memory when your
 account's `memlock` limit allows it. Raise this limit (for example
@@ -119,19 +119,19 @@ Expected: “Mémoire verrouillée : appliqué” (*Locked memory: applied*). On
 the core's memory is not locked (see
 [Threat model and limitations](../securite/modele-de-menace.md)).
 
-## FIDO2 security key
+## FIDO2 security key { #cle-de-securite-fido2 }
 
 A FIDO2 security key that supports the `hmac-secret` extension can unlock the vault
 (**Réglages › Sécurité › Déverrouillage** (*Settings › Security › Unlocking*)). Depending on
 the distribution, access to a USB key may require a udev rule from the distribution or the
 manufacturer. The TPM chip is not used. See [Lock and unlock](../utiliser/deverrouillage.md).
 
-## Autofill
+## Autofill { #saisie-automatique }
 
 Autofill into another application works under X11. Under Wayland with no reachable X server,
 the **Saisir dans une application…** (*Type into an application…*) button does not appear.
 
-## Uninstall
+## Uninstall { #desinstaller }
 
 `sudo apt remove hirzla` or `sudo dnf remove hirzla`. Your vault is not deleted: see
 [Uninstall Hirzla](desinstaller.md).
