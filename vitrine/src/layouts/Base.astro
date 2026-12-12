@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE_URL } from '../config';
+import { graph, website, publisher, breadcrumbList, type Crumb, type JsonLd } from '../lib/schema';
+
+interface Props {
+  /** Page title, without the site name (added unless `fullTitle`). At most 60 characters in all. */
+  title: string;
+  fullTitle?: boolean;
+  /** Meta description, at most 155 characters. */
+  description: string;
+  crumbs?: Crumb[];
+  jsonLd?: JsonLd[];
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  lang?: 'fr' | 'en';
+  /** Other language versions of this page, by language code (structure ready for /en/). */
+  alternates?: Partial<Record<'fr' | 'en', string>>;
+  /** Hide the visual breadcrumb (it stays in JSON-LD). */
+  hideCrumbs?: boolean;
+}
+
+const {
+  title, fullTitle = false, description, crumbs = [], jsonLd = [], noindex = false,
+  ogType = 'website', lang = 'fr', alternates, hideCrumbs = false,
+} = Astro.props;
+
+const pageTitle = fullTitle ? title : `${title} · Hirzla`;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const og = new URL('/og.png', SITE_URL).href;
+const allCrumbs: Crumb[] = crumbs.length ? [{ name: 'Accueil', href: '/' }, ...crumbs] : [];
+const nodes: JsonLd[] = [website, publisher, ...jsonLd];
+if (allCrumbs.length) nodes.push(breadcrumbList(allCrumbs));
+
+const hreflang = { fr: alternates?.fr ?? (lang === 'fr' ? Astro.url.pathname : undefined), en: alternates?.en ?? (lang === 'en' ? Astro.url.pathname : undefined) };
+
+if (import.meta.env.DEV) {
+  if (pageTitle.length > 60) console.warn(`[seo] title > 60: ${pageTitle}`);
+  if (description.length > 155) console.warn(`[seo] description > 155 (${description.length}): ${Astro.url.pathname}`);
+}
+---
+<!doctype html>
+<html lang={lang} dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{pageTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+  {hreflang.fr && <link rel="alternate" hreflang="fr" href={new URL(hreflang.fr, SITE_URL).href} />}
+  {hreflang.en && <link rel="alternate" hreflang="en" href={new URL(hreflang.en, SITE_URL).href} />}
+  {hreflang.fr && <link rel="alternate" hreflang="x-default" href={new URL(hreflang.fr, SITE_URL).href} />}
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#1B2023" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon-clair.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="/favicon-sombre.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+  <meta property="og:type" content={ogType} />
+  <meta property="og:site_name" content="Hirzla" />
+  <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:alt" content="Hirzla, coffre-fort de mots de passe post-quantique" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script is:inline src="/js/theme-init.js"></script>
+  <slot name="head" />
+  <script type="application/ld+json" set:html={graph(nodes)} />
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <Header />
+  {allCrumbs.length > 0 && !hideCrumbs && <Breadcrumbs crumbs={allCrumbs} />}
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+  <Footer />
+  <script>
+    import '../scripts/site';
+  </script>
+</body>
+</html>

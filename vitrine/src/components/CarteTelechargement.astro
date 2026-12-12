@@ -1,0 +1,87 @@
+---
+import { findAsset, formatSize, type Target } from '../lib/release';
+import { WINDOWS_SIGNED, docs } from '../config';
+
+interface Props { target: Target }
+const { target } = Astro.props;
+const asset = target.upcoming ? undefined : findAsset(target.pattern);
+const hashId = `empreinte-${target.id}`;
+---
+<article class="carte telechargement" id={target.id} data-os={target.os} aria-labelledby={`titre-${target.id}`}>
+  <header>
+    <p class="recommande etiquette" hidden data-recommande>Votre système</p>
+    <h3 id={`titre-${target.id}`}>{target.title}</h3>
+    <p class="texte-secondaire petit">{target.subtitle}</p>
+  </header>
+
+  {target.upcoming ? (
+    <>
+      <p class="etat etat-ouvert">En développement, pas encore publiée</p>
+      <p class="petit texte-secondaire">Aucun fichier ni fiche de boutique n’est publié. Une installation de développement, depuis les sources, est décrite pour les personnes qui contribuent.</p>
+      <p class="petit"><a href={target.guide.href}>{target.guide.label}</a></p>
+    </>
+  ) : asset ? (
+    <>
+      <p class="fichier mono">{asset.name}</p>
+      <p class="petit texte-secondaire">{formatSize(asset.size)}</p>
+      <div class="boutons">
+        <a class="bouton bouton-contour" href={asset.url} data-bouton-telecharger download>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+          Télécharger<span class="visually-hidden"> {asset.name}</span>
+        </a>
+      </div>
+      {asset.sha256 && (
+        <div class="empreinte">
+          <p class="empreinte-titre petit texte-secondaire">SHA-256</p>
+          <code class="empreinte-valeur" id={hashId}>{asset.sha256}</code>
+          <button type="button" class="bouton bouton-gris bouton-petit" data-copie-cible={`#${hashId}`}>
+            <span data-libelle aria-live="polite">Copier l’empreinte</span>
+          </button>
+        </div>
+      )}
+      {target.id === 'windows' && !WINDOWS_SIGNED && (
+        <p class="encadre petit">
+          L’installeur n’est pas encore signé par un certificat Authenticode : Windows affiche
+          « Windows a protégé votre ordinateur ». Après avoir vérifié le fichier, cliquez sur
+          <strong>Informations complémentaires</strong>, contrôlez le nom du fichier, puis sur
+          <strong>Exécuter quand même</strong>. Hirzla vérifie ensuite lui-même ses exécutables
+          par la clé d’éditeur.
+        </p>
+      )}
+      {target.id === 'macos' && (
+        <div class="petit">
+          <p class="texte-secondaire">Avec Homebrew, le même paquet, mis à jour par <code>brew upgrade</code> :</p>
+          <pre tabindex="0"><code>brew tap hirzla/hirzla
+brew trust hirzla/hirzla
+brew install --cask hirzla</code></pre>
+          <p class="texte-secondaire">Le paquet n’est signé qu’« ad hoc » : macOS demande une autorisation dans Réglages Système › Confidentialité et sécurité.</p>
+        </div>
+      )}
+      {target.notes?.map((n) => <p class="petit texte-secondaire">{n}</p>)}
+      <p class="petit"><a href={target.guide.href}>{target.guide.label}</a></p>
+    </>
+  ) : (
+    <>
+      <p class="etat etat-alerte">Non disponible dans cette version</p>
+      <p class="petit texte-secondaire">La version affichée ne contient pas ce fichier. Consultez les notes de version ou une version précédente.</p>
+      <p class="petit"><a href={docs('/installer/')}>Télécharger et vérifier : la documentation</a></p>
+    </>
+  )}
+</article>
+
+<style>
+  .telechargement { display: flex; flex-direction: column; gap: 0.35rem; scroll-margin-top: calc(var(--hz-entete) + 1rem); transition: box-shadow 200ms ease; }
+  .telechargement header { margin-bottom: 0.5rem; }
+  .telechargement h3 { margin-bottom: 0.2rem; }
+  .telechargement p { margin: 0 0 0.5rem; }
+  .fichier { font-size: 0.88rem; overflow-wrap: anywhere; margin: 0; }
+  .boutons { margin: 0.5rem 0 0.75rem; }
+  .empreinte { display: grid; gap: 0.35rem; margin: 0.25rem 0 0.75rem; }
+  .empreinte-titre { margin: 0 !important; }
+  .empreinte-valeur { font-size: 0.78rem; overflow-wrap: anywhere; word-break: break-all; padding: 0.5rem 0.6rem !important; display: block; }
+  .empreinte .bouton { justify-self: start; }
+  .encadre { margin-top: 0.5rem; }
+  pre { font-size: 0.8rem; margin-bottom: 0.5rem; }
+  :global(.telechargement.mis-en-avant) { box-shadow: 0 0 0 2px var(--hz-texte); }
+  .recommande { position: absolute; top: 1rem; right: 1rem; margin: 0 !important; }
+</style>

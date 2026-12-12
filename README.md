@@ -134,7 +134,7 @@ Windows. Les installeurs se construisent avec la CLI Tauri : voir
 [docs/livraison.md](docs/livraison.md) § 2. Une compilation de développement n'exige pas la
 signature des clients ; une version de livraison, si (`livraison.md` § 7).
 
-Le site se construit à part : voir [`website/README.md`](website/README.md).
+Le site se construit à part : voir [`website/README.md`](website/README.md). Le site vitrine [hirzla.fr](https://hirzla.fr) se construit aussi à part : voir [`vitrine/README.md`](vitrine/README.md).
 
 ## Contribuer
 

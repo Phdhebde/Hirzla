@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+---
+<Base title="Page introuvable" description="Cette page n’existe pas ou a été déplacée." noindex>
+  <section class="section sans-trait erreur fond-grille">
+    <div class="conteneur-texte centre">
+      <Logo size={72} class="erreur-logo" />
+      <p class="surtitre">Erreur 404</p>
+      <h1 data-erreur="404">Cette page n’existe pas.</h1>
+      <p class="chapeau" data-erreur-texte>Elle a peut-être été déplacée. Vos secrets, eux, sont toujours scellés.</p>
+      <p class="boutons"><a class="bouton bouton-principal" href="/">Revenir à l’accueil</a><a class="bouton bouton-contour" href="/telecharger/">Télécharger Hirzla</a></p>
+      <nav aria-label="Pages utiles"><ul class="liens"><li><a href="/securite/">Sécurité</a></li><li><a href="/serveur/">Mode Serveur</a></li><li><a href="/guides/">Guides</a></li><li><a href="/faq/">Questions fréquentes</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
+    </div>
+  </section>
+</Base>
+<style>
+  .erreur { min-height: 60vh; display: grid; place-items: center; }
+  .centre { display: flex; flex-direction: column; align-items: center; }
+  :global(.erreur-logo) { margin-bottom: 1.5rem; }
+  .chapeau { margin-inline: auto; }
+  .boutons { justify-content: center; margin-top: 1rem; }
+  .liens { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.25rem; margin-top: 2rem; }
+</style>

@@ -1,0 +1,30 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node tests/serve-dist.mjs",
+      "startServerReadyPattern": "serving dist",
+      "url": [
+        "http://localhost:4321/",
+        "http://localhost:4321/telecharger/",
+        "http://localhost:4321/securite/",
+        "http://localhost:4321/serveur/",
+        "http://localhost:4321/guides/choisir-un-gestionnaire-de-mots-de-passe/",
+        "http://localhost:4321/generateur-de-mot-de-passe/",
+        "http://localhost:4321/faq/"
+      ],
+      "numberOfRuns": 3,
+      "settings": { "formFactor": "mobile", "throttlingMethod": "simulate" }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.95, "aggregationMethod": "median-run" }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:best-practices": ["error", { "minScore": 0.95 }],
+        "categories:seo": ["error", { "minScore": 0.95 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2000, "aggregationMethod": "median-run" }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05, "aggregationMethod": "median-run" }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}

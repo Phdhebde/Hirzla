@@ -1,0 +1,7 @@
+# Hirzla — security contact (RFC 9116). Do not open a public issue for a vulnerability.
+Contact: https://github.com/Phdhebde/Hirzla/security/advisories/new
+Contact: mailto:contact@hirzla.fr
+Expires: 2027-12-12T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://hirzla.fr/.well-known/security.txt
+Policy: https://github.com/Phdhebde/Hirzla/blob/main/SECURITY.md

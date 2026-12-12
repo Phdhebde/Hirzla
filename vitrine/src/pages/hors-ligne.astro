@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cta from '../components/Cta.astro';
+import { docs, repoFile } from '../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+
+const title = 'Gestionnaire de mots de passe hors ligne';
+const description =
+  'Hirzla fonctionne sans Internet ni nuage : pas de compte ni de télémétrie, réseau isolé possible, mises à jour hors ligne signées, serveur interne.';
+const path = '/hors-ligne/';
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: 'fr-FR',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base title={title} description={description} crumbs={[{ name: 'Hors ligne', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Sans nuage"
+    title="Un gestionnaire de mots de passe hors ligne, sans compte ni nuage"
+    lead="Hirzla est un gestionnaire de mots de passe qui fonctionne entièrement hors ligne. En mode Self, votre coffre est un fichier chiffré sur votre poste : aucun compte, aucune télémétrie, aucune connexion ouverte. Il s’utilise sur un poste isolé du réseau, et se met à jour sans Internet."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Que veut dire « hors ligne » chez Hirzla ?</h2>
+      <p>
+        Hirzla n’ouvre aucune connexion réseau que vous n’avez pas configurée. Pas de télémétrie, pas de chargement depuis
+        un CDN, pas de vérification de licence, pas de recherche de mise à jour. La seule connexion sortante possible est
+        celle vers un serveur <code>hirzlad</code> que vous avez vous-même rattaché. Sans serveur, il n’y en a aucune.
+        La <a href={repoFile('docs/evaluation/revue-interne.md')}>revue de sécurité interne</a> a recherché dans le code
+        tout client réseau et toute résolution de nom pour le vérifier.
+      </p>
+      <p>
+        Concrètement, l’application, la ligne de commande <code>hirzla</code> et l’extension de navigateur parlent au
+        noyau par un canal local authentifié, sur le poste. Le déverrouillage par mot de passe maître (Argon2id), par clé
+        FIDO2, par Windows Hello ou par Touch ID se fait localement. Les codes TOTP, les clés d’accès et les connexions SSH
+        et RDP sont rangés dans le même coffre.
+      </p>
+
+      <h2>Pour qui ?</h2>
+      <ul>
+        <li>Vous ne voulez pas confier vos mots de passe à un service en ligne, ni créer un compte de plus.</li>
+        <li>Vous travaillez sur un poste qui ne doit pas communiquer : réseau isolé, site industriel, poste d’administration.</li>
+        <li>Vous voulez savoir exactement où sont vos secrets : dans un fichier, sur un disque que vous contrôlez.</li>
+      </ul>
+      <p>
+        Le guide <a href="/guides/ou-stocker-ses-mots-de-passe/">où stocker ses mots de passe</a> compare les solutions
+        locales et en ligne, avec leurs avantages respectifs.
+      </p>
+
+      <h2>Comment installer et mettre à jour un poste sans Internet ?</h2>
+      <p>
+        Téléchargez les fichiers sur une machine connectée, vérifiez-les, puis transportez-les sur un support amovible.
+        Les vérifications ne demandent aucun compte et peuvent se faire sur un autre poste que celui qui sera équipé :
+        empreintes <code>SHA256SUMS</code> et attestation de provenance Sigstore
+        (<a href={docs('/installer/')}>télécharger et vérifier Hirzla</a>).
+      </p>
+      <p>
+        Hirzla ne cherche jamais de mise à jour en ligne : vous choisissez quand mettre à jour. Trois voies existent : le
+        nouvel installeur sous Windows et macOS, le paquet deb ou rpm sous Linux (par exemple depuis le dépôt de paquets
+        interne de votre organisation), ou un paquet hors ligne <code>.hirzla-maj</code>. Ce paquet est signé en hybride
+        par la clé d’éditeur ; un paquet altéré, d’un autre éditeur ou d’une version égale ou antérieure est refusé, et
+        rien n’est modifié. La page de chaque version liste les fichiers réellement publiés. Procédure :
+        <a href={docs('/installer/mise-a-jour/')}>mettre à jour Hirzla</a>.
+      </p>
+      <p>
+        Une mise à jour ne touche pas au coffre. Au démarrage, le noyau vérifie le manifeste des clients signé par la clé
+        d’éditeur et refuse de démarrer s’il ne vérifie pas : un exécutable remplacé sur le poste est détecté sans aucune
+        vérification en ligne.
+      </p>
+
+      <h2>Et si plusieurs personnes doivent partager des secrets ?</h2>
+      <p>
+        Le mode Serveur relie les postes à un serveur <code>hirzlad</code> hébergé chez vous, sous Linux. Il peut rester
+        entièrement interne : <code>hirzlad</code> n’ouvre aucune connexion sortante et s’adresse par adresse IP, pour ne
+        pas dépendre d’une résolution de nom. Chaque poste garde son coffre complet : vous lisez et modifiez vos secrets
+        sans réseau, et les modifications se fusionnent à la reconnexion, sans conflit à résoudre à la main. Le serveur est
+        aveugle : il range des blocs chiffrés, sans aucune clé capable de les ouvrir. Voir le <a href="/serveur/">mode Serveur</a>.
+      </p>
+
+      <h2>Quelles sont les limites ?</h2>
+      <div class="encadre">
+        <p>
+          Hors ligne, personne ne garde une copie de vos secrets à votre place. Les sauvegardes et la mémoire du mot de
+          passe maître sont sous votre responsabilité.
+        </p>
+      </div>
+      <ul>
+        <li>
+          <strong>Sauvegardez le coffre.</strong> C’est un seul fichier, <code>coffre.hirzla</code>. Copiez-le avec vos
+          sauvegardes habituelles : il est chiffré, une copie est inutilisable sans le mot de passe maître ou le kit de
+          recouvrement. Un disque perdu sans sauvegarde, c’est un coffre perdu.
+        </li>
+        <li>
+          <strong>Préparez un <a href="/glossaire/#kit-de-recouvrement">kit de recouvrement</a>.</strong> Personne ne peut
+          réinitialiser votre mot de passe maître, pas même l’éditeur. Le kit partage une clé de secours en parts (de 2 à
+          16) remises à des personnes de confiance ; un nombre choisi d’entre elles rouvre le coffre, une part seule ne
+          révèle rien (<a href={docs('/utiliser/recouvrement/')}>sauvegarde et recouvrement</a>).
+        </li>
+        <li>
+          <strong>Pas d’accès depuis le téléphone pour l’instant.</strong> Les applications Android et iOS sont en
+          développement, pas encore publiées, et il n’y a pas d’interface web.
+        </li>
+        <li>
+          <strong>Mises à jour manuelles.</strong> Sans recherche automatique, c’est à vous de suivre les nouvelles versions
+          et leurs correctifs, par exemple dans le <a href={repoFile('CHANGELOG.md')}>journal des modifications</a>.
+        </li>
+      </ul>
+      <p>
+        Un mot de passe maître robuste reste la protection d’un coffre copié : le guide
+        <a href="/guides/creer-un-mot-de-passe-maitre/">créer un mot de passe maître</a> explique comment le choisir, et le
+        <a href="/generateur-de-mot-de-passe/">générateur de mot de passe</a> fonctionne lui aussi sans rien envoyer.
+      </p>
+
+      <h2>Hors ligne aujourd’hui, à l’abri demain</h2>
+      <p>
+        Un coffre local n’est pas exposé au réseau, mais une copie peut toujours être volée. Le coffre est chiffré en
+        AES-256-GCM et ses clés de partage et de signature sont hybrides, classiques et post-quantiques : une copie prise
+        aujourd’hui reste protégée face à un futur ordinateur quantique. Voir
+        <a href="/post-quantique/">gestionnaire de mots de passe post-quantique</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Un coffre qui reste chez vous"
+    text="Gratuit, sans compte, sans télémétrie. Vérifiez les fichiers, transportez-les, installez."
+    primary={{ href: '/telecharger/', label: 'Télécharger Hirzla' }}
+    secondary={{ href: docs('/installer/mise-a-jour/'), label: 'Mises à jour hors ligne' }}
+  />
+</Base>

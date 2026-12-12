@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { CONTACT_EMAIL } from '../config';
+---
+<Base title="Accessibilité" description="Déclaration d’accessibilité de hirzla.fr : niveau visé RGAA 4.1 et WCAG 2.2 AA, état de conformité, dérogations et contact."
+  crumbs={[{ name: 'Accessibilité', href: '/accessibilite/' }]}>
+  <PageHeader title="Déclaration d’accessibilité" lead="Le site hirzla.fr vise la conformité au RGAA 4.1 et aux WCAG 2.2, niveau AA. Il est partiellement conforme : aucun audit complet n’a encore été réalisé." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="petit texte-secondaire">Établie le 12 décembre 2026.</p>
+      <h2>État de conformité</h2>
+      <p>
+        Le site est <strong>partiellement conforme</strong> au RGAA 4.1. Ce statut signifie qu’aucun
+        audit complet sur l’échantillon de pages exigé n’a encore été mené ; il ne signale pas de
+        non-conformité connue.
+      </p>
+      <h2>Ce qui est vérifié</h2>
+      <ul>
+        <li>Tests automatiques à chaque modification : axe-core sur les pages principales, en thème clair et sombre, et Lighthouse (accessibilité ≥ 95).</li>
+        <li>Navigation complète au clavier, focus visible, lien d’évitement vers le contenu, un seul titre de niveau 1 par page et une hiérarchie de titres continue.</li>
+        <li>Contrastes vérifiés à partir des couleurs de la charte : texte orange sur fond clair en Braise foncée, jamais de texte blanc sur Braise.</li>
+        <li>Chaque état se reconnaît à sa forme autant qu’à sa couleur : carré (scellé), rond (ouvert), triangle (alerte).</li>
+        <li>Animations retirées quand le système demande moins de mouvement ; aucune animation ne dure plus de cinq secondes sans action de votre part, et les schémas animés ont un bouton pour les rejouer.</li>
+        <li>La scène 3D de l’accueil est décorative et masquée aux technologies d’assistance ; son équivalent textuel est dans la page.</li>
+        <li>Le site fonctionne sans JavaScript : toutes les informations et tous les liens de téléchargement restent accessibles.</li>
+      </ul>
+      <h2>Limites connues</h2>
+      <ul>
+        <li>Certains termes et commandes techniques sont en anglais (noms d’algorithmes, commandes à recopier).</li>
+        <li>La page « Code signing policy » est rédigée en anglais, avec un résumé en français.</li>
+        <li>Les documents liés hébergés ailleurs (documentation, dépôt GitHub) ne relèvent pas de cette déclaration.</li>
+      </ul>
+      <h2>Technologies utilisées</h2>
+      <p>HTML, CSS, SVG, JavaScript (amélioration progressive), WebGL (décoratif).</p>
+      <h2>Retour d’information et contact</h2>
+      <p>Si vous n’arrivez pas à accéder à un contenu ou à un service, écrivez à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : une alternative accessible vous sera proposée.</p>
+      <h2>Voie de recours</h2>
+      <p>Si vous constatez un défaut d’accessibilité qui vous empêche d’accéder à un contenu, que vous l’avez signalé et que vous n’avez pas obtenu de réponse satisfaisante, vous pouvez saisir le <a href="https://formulaire.defenseurdesdroits.fr/">Défenseur des droits</a>.</p>
+    </div>
+  </div>
+</Base>

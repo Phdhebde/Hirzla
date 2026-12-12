@@ -1,0 +1,228 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cta from '../components/Cta.astro';
+import { PROFILES } from '../lib/generator';
+import { abs } from '../lib/schema';
+import { repoFile } from '../config';
+
+const profileLabels: Record<string, string> = {
+  defaut: 'Par défaut : 24 caractères',
+  'longue-duree': 'Longue durée : 40 caractères',
+  'site-capricieux': 'Site capricieux : 16 caractères',
+  wifi: 'Wi-Fi : 20 lettres et chiffres',
+  'compte-de-service': 'Compte de service : 32 caractères',
+};
+const tool = {
+  '@type': 'WebApplication',
+  name: 'Générateur de mots de passe et de phrases de passe Hirzla',
+  url: abs('/generateur-de-mot-de-passe/'),
+  applicationCategory: 'SecurityApplication',
+  operatingSystem: 'Tout navigateur récent',
+  browserRequirements: 'JavaScript et Web Crypto (crypto.getRandomValues)',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  inLanguage: 'fr-FR',
+  description: 'Génère dans le navigateur des mots de passe, phrases de passe, codes PIN et mots de passe prononçables, avec l’entropie exacte. Rien n’est envoyé.',
+};
+---
+<Base title="Générateur de mot de passe et de phrase de passe"
+  description="Générez un mot de passe ou une phrase de passe robuste, avec son entropie exacte. Tout se passe dans votre navigateur : rien n’est envoyé ni conservé."
+  crumbs={[{ name: 'Guides', href: '/guides/' }, { name: 'Générateur de mot de passe', href: '/generateur-de-mot-de-passe/' }]} jsonLd={[tool]}>
+  <PageHeader eyebrow="Outil gratuit" title="Générateur de mot de passe et de phrase de passe"
+    lead="Ce générateur tire des mots de passe et des phrases de passe au hasard, avec l’aléa cryptographique de votre navigateur, et affiche leur entropie exacte. Tout se passe sur votre appareil : rien n’est envoyé, rien n’est conservé, et la page fonctionne même hors ligne." />
+
+  <section class="section sans-trait" aria-labelledby="t-outil">
+    <div class="conteneur outil-grille">
+      <div class="carte outil" data-generateur>
+        <h2 id="t-outil" class="visually-hidden">Générer</h2>
+        <p class="sans-js encadre" data-sans-js>Le générateur a besoin de JavaScript, qui semble désactivé. Hirzla propose le même générateur dans l’application, hors ligne.</p>
+
+        <fieldset class="modes">
+          <legend>Type de valeur</legend>
+          <div class="pilules">
+            <label><input type="radio" name="mode" value="characters" checked /> <span>Caractères</span></label>
+            <label><input type="radio" name="mode" value="passphrase" /> <span>Phrase de passe</span></label>
+            <label><input type="radio" name="mode" value="pronounceable" /> <span>Prononçable</span></label>
+            <label><input type="radio" name="mode" value="pin" /> <span>Code PIN</span></label>
+            <label><input type="radio" name="mode" value="template" /> <span>Modèle</span></label>
+          </div>
+        </fieldset>
+
+        <div class="resultat">
+          <label for="valeur" class="visually-hidden">Valeur générée</label>
+          <output id="valeur" class="valeur mono" data-valeur aria-live="polite"></output>
+          <div class="boutons">
+            <button type="button" class="bouton bouton-principal" data-generer>Générer</button>
+            <button type="button" class="bouton bouton-gris" data-copier><span data-libelle-copie aria-live="polite">Copier</span></button>
+          </div>
+          <p class="erreur etat etat-alerte" data-erreur role="alert" hidden></p>
+        </div>
+
+        <div class="entropie" data-entropie>
+          <div class="jauge">
+            <p class="jauge-titre"><span>Face à une recherche classique</span> <strong data-bits-classique>—</strong></p>
+            <div class="barre" aria-hidden="true"><span data-barre-classique></span><i class="repere r80" title="80 bits"></i><i class="repere r128" title="128 bits"></i></div>
+          </div>
+          <div class="jauge">
+            <p class="jauge-titre"><span>Face à une recherche quantique (Grover)</span> <strong data-bits-quantique>—</strong></p>
+            <div class="barre" aria-hidden="true"><span data-barre-quantique></span><i class="repere r80"></i><i class="repere r128"></i></div>
+          </div>
+          <p class="petit texte-secondaire">Repères : 80 bits, niveau que la CNIL retient pour un mot de passe utilisé seul ; 128 bits, niveau de sécurité de la suite cryptographique de Hirzla. L’entropie est calculée exactement, règles comprises.</p>
+        </div>
+
+        <div class="reglages" data-panneau="characters">
+          <div class="champ">
+            <label for="profil">Profil</label>
+            <select id="profil" data-profil>
+              {PROFILES.map((p) => <option value={p.id}>{profileLabels[p.id] ?? p.id}</option>)}
+              <option value="perso">Personnalisé</option>
+            </select>
+          </div>
+          <div class="champ">
+            <label for="longueur">Longueur <span class="texte-secondaire" data-afficher="longueur"></span></label>
+            <input id="longueur" type="range" min="8" max="64" value="24" data-c="length" />
+          </div>
+          <fieldset>
+            <legend>Familles et minimums</legend>
+            <div class="familles">
+              <label><input type="checkbox" data-famille="1" checked /> Minuscules</label><input type="number" min="0" max="9" value="2" data-minimum="0" aria-label="Minimum de minuscules" />
+              <label><input type="checkbox" data-famille="2" checked /> Majuscules</label><input type="number" min="0" max="9" value="2" data-minimum="1" aria-label="Minimum de majuscules" />
+              <label><input type="checkbox" data-famille="4" checked /> Chiffres</label><input type="number" min="0" max="9" value="2" data-minimum="2" aria-label="Minimum de chiffres" />
+              <label><input type="checkbox" data-famille="8" checked /> Symboles</label><input type="number" min="0" max="9" value="2" data-minimum="3" aria-label="Minimum de symboles" />
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Règles</legend>
+            <label><input type="checkbox" data-regle="1" checked /> Sans caractères ambigus (0 O o 1 l I)</label>
+            <label><input type="checkbox" data-regle="2" /> Mêmes touches en AZERTY et en QWERTY</label>
+            <label><input type="checkbox" data-regle="4" checked /> Sans caractère répété deux fois de suite</label>
+            <label><input type="checkbox" data-regle="8" checked /> Commence par une lettre</label>
+          </fieldset>
+        </div>
+
+        <div class="reglages" data-panneau="passphrase" hidden>
+          <div class="champ">
+            <label for="mots">Nombre de mots <span class="texte-secondaire" data-afficher="mots"></span></label>
+            <input id="mots" type="range" min="3" max="32" value="7" data-p="words" />
+          </div>
+          <div class="champ">
+            <label for="separateur">Séparateur</label>
+            <select id="separateur" data-p="separator"><option value="-">Tiret (-)</option><option value=" ">Espace</option><option value=".">Point (.)</option><option value="_">Souligné (_)</option><option value="/">Barre (/)</option></select>
+          </div>
+          <label><input type="checkbox" data-p="capitalize" /> Majuscule au début de chaque mot</label>
+          <div class="champ">
+            <label for="chiffres-pp">Nombre ajouté (chiffres)</label>
+            <input id="chiffres-pp" type="number" min="0" max="4" value="0" data-p="digits" />
+          </div>
+          <p class="petit texte-secondaire">Mots tirés parmi les 2 048 de la liste française de BIP-39, accents retirés : 11 bits par mot.</p>
+        </div>
+
+        <div class="reglages" data-panneau="pronounceable" hidden>
+          <div class="champ">
+            <label for="syllabes">Syllabes <span class="texte-secondaire" data-afficher="syllabes"></span></label>
+            <input id="syllabes" type="range" min="4" max="48" value="12" data-r="syllables" />
+          </div>
+          <label><input type="checkbox" data-r="capitalize" checked /> Majuscule initiale</label>
+          <div class="champ">
+            <label for="chiffres-pr">Bloc final de chiffres</label>
+            <input id="chiffres-pr" type="number" min="0" max="4" value="2" data-r="digits" />
+          </div>
+          <label><input type="checkbox" data-r="ambigus" /> Sans caractères ambigus</label>
+        </div>
+
+        <div class="reglages" data-panneau="pin" hidden>
+          <div class="champ">
+            <label for="pin">Chiffres <span class="texte-secondaire" data-afficher="pin"></span></label>
+            <input id="pin" type="range" min="4" max="12" value="6" data-n="length" />
+          </div>
+          <label><input type="checkbox" data-n="repetition" checked /> Sans chiffre répété deux fois de suite</label>
+          <label><input type="checkbox" data-n="suite" checked /> Sans suite de trois chiffres (123, 987)</label>
+        </div>
+
+        <div class="reglages" data-panneau="template" hidden>
+          <div class="champ">
+            <label for="modele">Modèle</label>
+            <input id="modele" type="text" value="Aaaa-9999-aaaa-####" maxlength="256" spellcheck="false" autocomplete="off" data-t="template" class="mono" aria-describedby="aide-modele" />
+          </div>
+          <p class="petit texte-secondaire" id="aide-modele"><code>a</code> minuscule, <code>A</code> majuscule, <code>9</code> chiffre, <code>#</code> symbole, <code>*</code> n’importe lequel ; la ponctuation et l’espace sont recopiés, <code>\x</code> recopie <code>x</code>.</p>
+          <label><input type="checkbox" data-t="ambigus" /> Sans caractères ambigus</label>
+          <label><input type="checkbox" data-t="touches" /> Mêmes touches en AZERTY et en QWERTY</label>
+          <label><input type="checkbox" data-t="repetition" /> Sans caractère répété deux fois de suite</label>
+        </div>
+      </div>
+
+      <aside class="pourquoi prose">
+        <h2>Rien ne quitte votre navigateur</h2>
+        <p>
+          Les valeurs sont tirées par <code>crypto.getRandomValues</code>, le générateur d’aléa
+          cryptographique de votre navigateur. Aucune requête n’est envoyée, rien n’est enregistré, et
+          ce générateur ne vous demande jamais de saisir un mot de passe existant.
+        </p>
+        <h2>Le même calcul que l’application</h2>
+        <p>
+          Les règles et le calcul d’entropie reprennent ceux du générateur de Hirzla
+          (<a href={repoFile('docs/adr/0068-generateur-de-mots-de-passe.md')}>ADR 0068</a>) : chaque
+          caractère ou mot est tiré uniformément, un candidat qui enfreint une règle est jeté puis
+          retiré en entier, et l’entropie affichée est celle des valeurs que les règles laissent
+          passer. Des réglages contradictoires sont refusés, jamais corrigés en silence.
+        </p>
+        <h2>Pourquoi deux chiffres ?</h2>
+        <p>
+          Un ordinateur quantique pourrait accélérer une recherche exhaustive (algorithme de Grover) :
+          face à lui, une entropie de 128 bits n’en vaut plus que 64. Le profil « Longue durée » vise
+          256 bits pour en garder 128.
+        </p>
+        <h2>Pas de testeur de mot de passe</h2>
+        <p>
+          Ce site ne propose pas de « tester » votre mot de passe actuel : taper un vrai mot de passe
+          dans un site web est un réflexe à éviter, quel que soit le site.
+        </p>
+        <p>
+          Pour aller plus loin : <a href="/guides/phrase-de-passe-ou-mot-de-passe/">phrase de passe ou mot de passe ?</a>
+          et <a href="/guides/creer-un-mot-de-passe-maitre/">créer un mot de passe maître robuste</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <Cta title="Rangez ce mot de passe dans un coffre." text="Hirzla le génère, le scelle et le remplit sur le bon site. Gratuit, hors ligne." />
+  <script>import '../scripts/generateur';</script>
+</Base>
+
+<style>
+  .outil-grille { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 64rem) { .outil-grille { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); } }
+  .outil { display: grid; gap: 1.5rem; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+  legend { font: 500 0.95rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.5rem; padding: 0; }
+  .pilules { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .pilules label { position: relative; }
+  .pilules input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .pilules span { display: inline-block; padding: 0.45rem 0.95rem; border-radius: 999px; border: 1.5px solid var(--hz-bordure); font: 500 0.92rem/1.2 var(--hz-font-titre); }
+  .pilules input:checked + span { background: var(--hz-principal); color: var(--hz-principal-texte); border-color: var(--hz-principal); }
+  .pilules input:focus-visible + span { outline: 2px solid var(--hz-focus); outline-offset: 2px; }
+  .valeur { display: block; min-height: 3.6rem; padding: 1rem 1.1rem; background: var(--hz-fond); border-radius: var(--hz-rayon); font-size: clamp(1rem, 0.9rem + 0.6vw, 1.3rem); overflow-wrap: anywhere; word-break: break-all; line-height: 1.5; }
+  .resultat .boutons { margin-top: 0.85rem; }
+  .erreur { margin-top: 0.75rem; }
+  .jauge { margin-bottom: 0.85rem; }
+  .jauge-titre { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 0.35rem; font-size: 0.92rem; }
+  .jauge-titre strong { font-family: var(--hz-font-mono); font-weight: 500; }
+  .barre { position: relative; height: 0.6rem; background: var(--hz-fond); border-radius: 999px; overflow: hidden; }
+  .barre span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--hz-repere); border-radius: 999px; transition: width 300ms var(--hz-ease-out); }
+  .repere { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--hz-texte-secondaire); }
+  .r80 { left: 31.25%; } .r128 { left: 50%; }
+  .reglages { display: grid; gap: 1rem; }
+  .reglages[hidden] { display: none; }
+  .reglages label { display: flex; align-items: center; gap: 0.5rem; }
+  .champ { display: grid; gap: 0.35rem; }
+  .champ label { font: 500 0.95rem/1.3 var(--hz-font-titre); }
+  select, input[type="text"], input[type="number"] { font: inherit; color: var(--hz-texte); background: var(--hz-fond); border: 1.5px solid var(--hz-bordure); border-radius: 10px; padding: 0.5rem 0.7rem; }
+  input[type="number"] { width: 4.5rem; }
+  input[type="range"] { width: 100%; accent-color: var(--hz-texte); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--hz-texte); width: 1.05rem; height: 1.05rem; }
+  .familles { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: center; }
+  .pourquoi h2 { font-size: 1.25rem; margin-top: 1.5rem; }
+  .pourquoi h2:first-child { margin-top: 0; }
+  :global(.js) .sans-js { display: none; }
+</style>
