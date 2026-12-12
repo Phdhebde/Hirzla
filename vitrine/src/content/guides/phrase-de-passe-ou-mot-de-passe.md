@@ -119,7 +119,7 @@ Cinq profils remplissent les réglages d’un clic. Leur entropie est celle du t
 
 Le profil « longue durée » vise 256 bits pour qu’il en reste 128 face à une recherche quantique. En phrase de passe, la même cible demande 24 mots (264 bits) : c’est là que le mot de passe en caractères garde l’avantage de la compacité. Pour la question quantique en général, voir [ordinateur quantique et mots de passe](/guides/ordinateur-quantique-et-mots-de-passe/).
 
-Le [générateur de mots de passe du site](/generateur-de-mot-de-passe/) permet d’essayer ces formats. Dans l’application, le générateur est décrit dans [la documentation sur les secrets](https://phdhebde.github.io/Hirzla/utiliser/secrets/), et le détail des règles et du calcul d’entropie dans l’ADR 0068, cité en sources.
+Le [générateur de mots de passe du site](/generateur-de-mot-de-passe/) permet d’essayer ces formats. Dans l’application, le générateur est décrit dans [la documentation sur les secrets](https://docs.hirzla.fr/utiliser/secrets/), et le détail des règles et du calcul d’entropie dans l’ADR 0068, cité en sources.
 
 ## Pourquoi pas une liste de mots plus longue ?
 

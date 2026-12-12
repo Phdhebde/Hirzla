@@ -4,7 +4,7 @@ Registre simplifié (article 30 du RGPD), tenu par l'éditeur. Ce fichier est à
 `vitrine/`, hors de `public/` et de `dist/` : il n'est **jamais** déployé. À compléter et à
 tenir à jour par l'éditeur. Les champs `«À REMPLIR»` sont à remplacer.
 
-- Responsable du traitement : «À REMPLIR : prénom et nom», éditeur en nom propre
+- Responsable du traitement : Maxence HAEGMAN, éditeur en nom propre
 - Contact : contact@hirzla.fr
 - Délégué à la protection des données : aucun (non obligatoire pour ce traitement)
 - Dernière mise à jour : 2026-12-12

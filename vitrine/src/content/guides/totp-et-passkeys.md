@@ -91,7 +91,7 @@ Hirzla calcule les codes TOTP dans son noyau isolé, sans jamais rendre le secre
 - **Import** : les TOTP d’une base KeePass ou KeePassXC sont repris (voir [migrer vers Hirzla](/guides/migrer-vers-hirzla/)).
 - **Limites** : les codes HOTP (à compteur) et Steam sont refusés. Le code dépend de l’horloge du poste, sans synchronisation réseau par Hirzla. L’extension de navigateur ne fournit pas de code TOTP aujourd’hui : il se copie depuis l’application ou avec `hirzla totp` en ligne de commande.
 
-La marche à suivre est dans la [documentation sur les codes TOTP](https://phdhebde.github.io/Hirzla/utiliser/secrets/).
+La marche à suivre est dans la [documentation sur les codes TOTP](https://docs.hirzla.fr/utiliser/secrets/).
 
 ## Que fait Hirzla avec les clés d’accès ?
 
@@ -104,7 +104,7 @@ Depuis la version 1.2.0, Hirzla crée et utilise des clés d’accès dans le na
 Les limites, dites franchement :
 
 - **Une clé d’accès dans un coffre est moins protégée qu’une clé matérielle.** L’application l’indique sur la fiche.
-- **L’extension s’installe à la main** (elle n’est pas sur les boutiques), pour Firefox 128 et plus et les navigateurs Chromium. Voir la [documentation d’installation de l’extension](https://phdhebde.github.io/Hirzla/installer/extension/).
+- **L’extension s’installe à la main** (elle n’est pas sur les boutiques), pour Firefox 128 et plus et les navigateurs Chromium. Voir la [documentation d’installation de l’extension](https://docs.hirzla.fr/installer/extension/).
 - **Pas d’import de clés d’accès** depuis un autre gestionnaire : Hirzla utilise celles qu’il a créées.
 - **Pas d’application mobile publiée** : les applications Android et iOS sont en développement.
 - Cette fonction est hors de la configuration visée par l’évaluation CSPN en préparation.

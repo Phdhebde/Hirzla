@@ -118,7 +118,7 @@ Hirzla est un gestionnaire local : votre coffre est un fichier chiffré, `coffre
 - Pour retrouver vos secrets sur plusieurs postes, le mode Serveur synchronise les casiers par un serveur que votre organisation héberge, sans qu’il puisse les lire. En mode Self, il n’y a pas de synchronisation automatique.
 - Les applications mobiles sont en développement, pas encore publiées : aujourd’hui, Hirzla ne garde pas vos mots de passe sur votre téléphone.
 
-La documentation décrit [la sauvegarde du coffre et la création d’un kit de recouvrement](https://phdhebde.github.io/Hirzla/utiliser/recouvrement/), et [l’import depuis un navigateur, KeePass ou un fichier CSV](https://phdhebde.github.io/Hirzla/utiliser/importer/). La page [sécurité de Hirzla](/securite/) détaille le chiffrement et ses limites.
+La documentation décrit [la sauvegarde du coffre et la création d’un kit de recouvrement](https://docs.hirzla.fr/utiliser/recouvrement/), et [l’import depuis un navigateur, KeePass ou un fichier CSV](https://docs.hirzla.fr/utiliser/importer/). La page [sécurité de Hirzla](/securite/) détaille le chiffrement et ses limites.
 
 ## En résumé
 

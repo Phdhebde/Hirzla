@@ -9,7 +9,7 @@ export const SITE_URL = 'https://hirzla.fr';
  * User and administrator documentation (Zensical site of `website/`).
  * Switch to 'https://docs.hirzla.fr' once the DNS points to GitHub Pages.
  */
-export const DOCS_URL = 'https://phdhebde.github.io/Hirzla';
+export const DOCS_URL = 'https://docs.hirzla.fr';
 
 /** Source repository. */
 export const REPO = 'Phdhebde/Hirzla';
@@ -39,7 +39,7 @@ export const ENTITY_DESCRIPTION =
   'Hirzla est un coffre-fort de mots de passe post-quantique, libre et gratuit, pour Windows, macOS et Linux. Seul sur un poste, ou relié à un serveur qui ne peut rien lire.';
 
 /** Publisher, as named in LICENSING.md and NOTICE. Complete in legal pages before going live. */
-export const PUBLISHER_NAME = 'Max';
+export const PUBLISHER_NAME = 'Maxence HAEGMAN';
 export const PUBLISHER_GITHUB = 'https://github.com/Phdhebde';
 
 /** Builds a documentation link from a path such as '/installer/windows/'. */

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = path.join(root, 'dist');
 const SITE = 'https://hirzla.fr';
-const LEGACY_DOCS = 'https://phdhebde.github.io/Hirzla';
+const LEGACY_DOCS = 'https://docs.hirzla.fr';
 
 const config = await readFile(path.join(root, 'src/config.ts'), 'utf8');
 const DOCS_URL = /export const DOCS_URL = '([^']+)'/.exec(config)?.[1];
