@@ -36,6 +36,7 @@ pub mod daemon;
 pub mod events;
 pub mod folders;
 pub mod generator;
+mod i18n;
 pub mod locker_export;
 pub mod methods;
 pub mod org;

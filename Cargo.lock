@@ -1984,6 +1984,7 @@ version = "2.2.0"
 dependencies = [
  "cbor4ii",
  "hirzla-crypto",
+ "hirzla-i18n",
  "tempfile",
  "thiserror 2.0.21",
 ]
@@ -2009,6 +2010,7 @@ dependencies = [
  "data-encoding",
  "hirzla-access",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-keystore",
  "hirzla-server",
  "hirzla-sync",
@@ -2177,6 +2179,7 @@ dependencies = [
  "hirzla-access",
  "hirzla-audit",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-sync",
  "hirzla-vault",
  "rcgen",
