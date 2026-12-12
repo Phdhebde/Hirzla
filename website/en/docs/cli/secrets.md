@@ -15,7 +15,7 @@ and encrypted export of a locker. The vault must be unlocked (`hirzla unlock`), 
 
 | Form | Meaning |
 | --- | --- |
-| `NOM` | Exact title of the secret, case-insensitive, among active secrets (excluding the bin). If several secrets have this title, the CLI lists them on standard error and asks you to be more specific with `--id`. |
+| `NOM` | Exact title of the secret, case-insensitive, among active secrets (excluding the trash). If several secrets have this title, the CLI lists them on standard error and asks you to be more specific with `--id`. |
 | `--id ID` | Beginning of the identifier displayed by `ls` (at least 4 hexadecimal digits). Bin included. |
 
 Fields (`--champ`): `titre`, `identifiant`, `mot-de-passe`, `notes` (also `title`,
@@ -37,7 +37,7 @@ hirzla ls [RECHERCHE] [--corbeille]
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
 | `RECHERCHE` | text | none | Keeps only the matching secrets. |
-| `--corbeille` | none | absent | Includes secrets in the bin. |
+| `--corbeille` | none | absent | Includes secrets in the trash. |
 
 Each line gives the identifier (8 hexadecimal digits), the type, the title and the login
 username.
@@ -104,7 +104,7 @@ hirzla gen --mode phrase 7 | hirzla set "Wi-Fi bureau"
 
 ### `rm` { #rm }
 
-Moves a secret to the bin, or deletes it permanently.
+Moves a secret to the trash, or deletes it permanently.
 
 ```text
 hirzla rm NOM | --id ID [--purger]
@@ -112,7 +112,7 @@ hirzla rm NOM | --id ID [--purger]
 
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
-| `--purger` | none | absent | Permanent deletion, without going through the bin. |
+| `--purger` | none | absent | Permanent deletion, without going through the trash. |
 | `--id` | identifier | none | Designates the secret by its identifier. |
 
 ```sh
@@ -121,7 +121,7 @@ hirzla rm "Ancien compte"
 
 ### `restore` { #restore }
 
-Takes a secret out of the bin, or restores an earlier version (which becomes a new version).
+Takes a secret out of the trash, or restores an earlier version (which becomes a new version).
 
 ```text
 hirzla restore NOM | --id ID [--version N]
@@ -130,7 +130,7 @@ hirzla restore NOM | --id ID [--version N]
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
 | `--version` | number, from 1 | none | Restores version N as displayed by `history`. |
-| `--id` | identifier | none | Designates the secret by its identifier (useful for a secret in the bin). |
+| `--id` | identifier | none | Designates the secret by its identifier (useful for a secret in the trash). |
 
 ```sh
 hirzla restore --id 3f9a
@@ -193,7 +193,7 @@ An option that does not apply to the chosen mode is refused.
 | `--separateur` | one ASCII character, neither letter nor digit | `-` | `phrase` mode: word separator. |
 | `--majuscule` | none | absent | `phrase` mode: capital letter at the start of each word. `prononcable` mode: first letter in capitals. |
 | `--chiffres` | 0 to 4 | 0 | `phrase` mode: an N-digit number placed among the words. `prononcable` mode: a final block of N digits. |
-| `--modele` | template | none | `a` lowercase, `A` uppercase, `9` digit, `#` symbol, `*` any character; `\x` for a literal `x`; punctuation and spaces are copied as is, any other letter or digit is refused. 256 bytes at most. |
+| `--modele` | pattern | none | `a` lowercase, `A` uppercase, `9` digit, `#` symbol, `*` any character; `\x` for a literal `x`; punctuation and spaces are copied as is, any other letter or digit is refused. 256 bytes at most. |
 | `--profil` | profile | none | Ready-made settings (see below). Excludes TAILLE, `--mode` and any other option except `--stdout`. |
 | `--stdout` | none | absent | Writes the value to standard output even in a terminal. |
 
@@ -251,7 +251,7 @@ hirzla totp Messagerie
 ## SSH and RDP connections { #connexions-ssh-et-rdp }
 
 A connection stores the host, the port, the username, the password if any, the SSH key, the
-jump hosts and the expected host fingerprint. The CLI does not launch the connection:
+jump hosts and the expected host key fingerprint. The CLI does not launch the connection:
 `connexion voir` displays the `ssh` command to use. See [SSH and RDP](../utiliser/connexions.md).
 
 ### `connexion ssh` and `connexion rdp` { #connexion-ssh-et-connexion-rdp }
@@ -363,7 +363,7 @@ hirzla dossier supprimer CHEMIN [--oui] [--casier CASIER]
 | `creer` | Creates the folder and any missing parent folders. Response: “Dossier créé (#id).” (*Folder created (#id).*) |
 | `renommer` | Renames the folder. |
 | `deplacer` | Moves the folder under DESTINATION (`/`: the root of the locker). |
-| `supprimer` | Deletes the folder and its subfolders; their secrets go to the bin. Without `--oui`, displays a summary and asks you to type `oui` (terminal required). |
+| `supprimer` | Deletes the folder and its subfolders; their secrets go to the trash. Without `--oui`, displays a summary and asks you to type `oui` (terminal required). |
 
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
@@ -431,7 +431,7 @@ hirzla casier exporter CASIER FICHIER [--mot-de-passe]
 | `--mot-de-passe` | none | generated passphrase | Choose the export password (at least 16 characters, requested twice). Without this option, a passphrase is generated and displayed **only once**, on standard error. |
 
 Response: “Export écrit : chemin (N secret(s), M pièce(s) jointe(s)).” (*Export written: path
-(N secret(s), M attachment(s)).*) Secrets in the bin are not exported; links to another locker
+(N secret(s), M attachment(s)).*) Secrets in the trash are not exported; links to another locker
 are removed.
 
 ```sh

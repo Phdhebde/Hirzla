@@ -62,14 +62,14 @@ und synchronisiert **geteilte Schließfächer** über diesen Server.
 | Rolle | Lesen | Schreiben | Teilen | Rollen verwalten |
 | --- | --- | --- | --- | --- |
 | Eigentümer | Ja | Ja | Alle Rollen | Ja: ändert, entzieht, legt das Quorum fest |
-| Verwalter | Ja | Ja | Bearbeiter, Leser, Nutzer ohne Offenlegung, Prüfer | Nein, und entfernt niemanden |
+| Verwalter | Ja | Ja | Bearbeiter, Leser, Nutzer ohne Einsicht, Prüfer | Nein, und entfernt niemanden |
 | Bearbeiter | Ja | Ja | Nein | Nein |
 | Leser | Ja | Nein | Nein | Nein |
-| Nutzer ohne Offenlegung | Nein | Nein | Nein | Nein |
+| Nutzer ohne Einsicht | Nein | Nein | Nein | Nein |
 | Prüfer | Nein | Nein | Nein | Nein |
 
 !!! warning "Einschränkung"
-    Die Rolle **Nutzer ohne Offenlegung** ist nur mit dem Gateway des Bastions Hornn sinnvoll,
+    Die Rolle **Nutzer ohne Einsicht** ist nur mit dem Gateway des Bastions Hornn sinnvoll,
     das noch nicht integriert ist. Die Rolle **Prüfer** ist dafür vorgesehen, das Protokoll des
     Schließfachs ohne jeden Wert einzusehen, aber noch zeigt keine Ansicht es an.
 
@@ -101,7 +101,7 @@ hinzu. Siehe [Einem Server beitreten](../equipe/index.md).
 
 !!! info "Nächste Version"
     Auf dem Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Kontotypen (intern, Dienstleister, Maschine) und eine von den Eigentümern signierte
+    Kontotypen (intern, externer Dienstleister, Maschine) und eine von den Eigentümern signierte
     Organisationsrichtlinie, nur über die Kommandozeile. Siehe
     [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 

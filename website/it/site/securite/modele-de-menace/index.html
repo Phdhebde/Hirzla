@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -2828,7 +2828,7 @@
   <a href="#les-proprietaires-de-casier" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        I proprietari di scomparto
+        I proprietari di armadietto
       </span>
     </span>
   </a>
@@ -3863,7 +3863,7 @@
   <a href="#les-proprietaires-de-casier" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        I proprietari di scomparto
+        I proprietari di armadietto
       </span>
     </span>
   </a>
@@ -4043,10 +4043,10 @@ su alcuni punti (sblocco hardware, congelamento, approvazioni e quarantena sono 
 nel frattempo). Questa pagina riflette la versione 2.2.0.</p>
 <h2 id="ce-qui-est-protege-les-actifs">Ciò che è protetto (le risorse)<a class="headerlink" href="#ce-qui-est-protege-les-actifs" title="Permanent link">&para;</a></h2>
 <ul>
-<li>I segreti, i loro metadati (titoli, indirizzi, nomi degli scomparti) e la loro cronologia.</li>
+<li>I segreti, i loro metadati (titoli, indirizzi, nomi degli armadietti) e la loro cronologia.</li>
 <li>Le chiavi: chiave del dispositivo, chiave di membro, chiavi dei dispositivi, chiavi di
-  scomparto, chiavi del server, chiave dell'editore.</li>
-<li>Le parti del kit di recupero e del sigillo del server.</li>
+  armadietto, chiavi del server, chiave dell'editore.</li>
+<li>I frammenti del kit di recupero e del sigillo del server.</li>
 <li>Il registro di audit e il registro di trasparenza.</li>
 <li>Le assegnazioni di ruolo e l'elenco dei dispositivi di ogni membro.</li>
 <li>Lo stato della modalità Server sulla postazione (chiave del server fissata, operazioni non
@@ -4096,10 +4096,10 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.</p>
 <tr>
 <td>Membro o dispositivo rimosso</td>
 <td>Continuare a leggere o scrivere</td>
-<td>Rinnovo della chiave dello scomparto, quarantena delle scritture concorrenti alla rimozione</td>
+<td>Rinnovo della chiave dell'armadietto, quarantena delle scritture concorrenti alla rimozione</td>
 </tr>
 <tr>
-<td>Proprietario di scomparto malintenzionato</td>
+<td>Proprietario di armadietto malintenzionato</td>
 <td>Rimuovere gli altri proprietari</td>
 <td>Quorum per rimuovere un proprietario più anziano</td>
 </tr>
@@ -4109,14 +4109,14 @@ nel frattempo). Questa pagina riflette la versione 2.2.0.</p>
 <td>Dipendenze fissate, <code>cargo deny</code>, manifesto e pacchetti firmati in modo ibrido, provenienza Sigstore</td>
 </tr>
 <tr>
-<td>Autore di un file manomesso (KeePass, CSV, esportazione, cassaforte, parte)</td>
+<td>Autore di un file manomesso (KeePass, CSV, esportazione, cassaforte, frammento)</td>
 <td>Mandare in crash o esaurire il nucleo</td>
 <td>Decodificatori rigorosi e limitati, 17 obiettivi di fuzzing</td>
 </tr>
 <tr>
-<td>Ladro di parti</td>
+<td>Ladro di frammenti</td>
 <td>Aprire una cassaforte o dissigillare il server</td>
-<td>Soglia <code>t</code> di Shamir, parti firmate e verificate, tentativi rallentati</td>
+<td>Soglia <code>t</code> di Shamir, frammenti firmati e verificati, tentativi rallentati</td>
 </tr>
 </tbody>
 </table>
@@ -4165,24 +4165,24 @@ nel momento stesso della sua rimozione può restargli leggibile. Dopo una revoca
 password sensibili: l'applicazione elenca i segreti interessati.</p>
 <h3 id="lappareil-revoque-hors-ligne">Il dispositivo revocato offline<a class="headerlink" href="#lappareil-revoque-hors-ligne" title="Permanent link">&para;</a></h3>
 <p>La cancellazione di un dispositivo revocato (2.1.0) è <strong>cooperativa</strong>: il dispositivo cancella i
-propri scomparti condivisi alla connessione successiva, dopo aver verificato la revoca firmata
+propri armadietti condivisi alla connessione successiva, dopo aver verificato la revoca firmata
 dalla chiave di membro. Un dispositivo che resta offline, o un client modificato, non la applica.
-La rimozione di un membro da uno scomparto non cancella ancora questo scomparto dai suoi
+La rimozione di un membro da un armadietto non cancella ancora questo armadietto dai suoi
 dispositivi.</p>
 <h3 id="la-confiance-au-premier-contact">La fiducia al primo contatto<a class="headerlink" href="#la-confiance-au-premier-contact" title="Permanent link">&para;</a></h3>
 <p>Prima che la postazione abbia ricevuto la prima testa del registro di trasparenza, un server
 malintenzionato può sostituire una chiave: solo un confronto dell'impronta fuori banda (a voce,
 per telefono) lo rileva. Confronti l'impronta del server al collegamento, e quella di un membro
-prima di affidargli uno scomparto sensibile. Neanche una postazione nuova rileva un server
+prima di affidargli un armadietto sensibile. Neanche una postazione nuova rileva un server
 ripristinato da un backup.</p>
 <h3 id="le-retour-en-arriere-dun-coffre-local">Il ritorno indietro di una cassaforte locale<a class="headerlink" href="#le-retour-en-arriere-dun-coffre-local" title="Permanent link">&para;</a></h3>
 <p>Sostituire il file della cassaforte con una copia più vecchia non viene rilevato offline: non si
 usa alcun contatore hardware. In modalità Server, la sincronizzazione lo rivela.</p>
 <h3 id="les-metadonnees-vues-par-le-serveur">I metadati visti dal server<a class="headerlink" href="#les-metadonnees-vues-par-le-serveur" title="Permanent link">&para;</a></h3>
-<p>Identificativi degli scomparti e dei membri, dimensioni (con padding), orari di connessione,
+<p>Identificativi degli armadietti e dei membri, dimensioni (con padding), orari di connessione,
 grafo delle operazioni, conferme di compattazione, data dell'ultima autenticazione con
 precisione al giorno. Veda <a href="../serveur-aveugle/">Server cieco</a>.</p>
-<h3 id="les-proprietaires-de-casier">I proprietari di scomparto<a class="headerlink" href="#les-proprietaires-de-casier" title="Permanent link">&para;</a></h3>
+<h3 id="les-proprietaires-de-casier">I proprietari di armadietto<a class="headerlink" href="#les-proprietaires-de-casier" title="Permanent link">&para;</a></h3>
 <p>Un proprietario anziano malintenzionato che agisce per primo ha la meglio. Con due proprietari e
 il quorum predefinito di 2, il più recente non può rimuovere il più anziano.</p>
 <h3 id="un-appareil-de-certification-vole-et-deverrouille">Un dispositivo di certificazione rubato e sbloccato<a class="headerlink" href="#un-appareil-de-certification-vole-et-deverrouille" title="Permanent link">&para;</a></h3>
@@ -4231,7 +4231,7 @@ codice.</p>
   è aperta;</li>
 <li>la directory degli eseguibili è scrivibile solo dall'amministratore;</li>
 <li>sceglie una password principale robusta;</li>
-<li>i depositari del kit o del sigillo custodiscono le proprie parti separatamente e offline;</li>
+<li>i depositari del kit o del sigillo custodiscono i propri frammenti separatamente e offline;</li>
 <li>le impronte vengono confrontate fuori banda prima della prima condivisione sensibile.</li>
 </ul>
 <p>Veda anche <a href="../../equipe/alertes/">Quarantena, congelamento, registro sospetto</a> e

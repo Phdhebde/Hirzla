@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni, quarantena, dispositivi.">
+        <meta name="description" content="Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, armadietti condivisi e ruoli, approvazioni, quarantena, dispositivi.">
       
       
         <meta name="author" content="Progetto Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/cli/serveur/">
   <meta property="og:title" content="Server, dispositivi e approvazioni da riga di comando">
-  <meta property="og:description" content="Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni, quarantena, dispositivi.">
+  <meta property="og:description" content="Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, armadietti condivisi e ruoli, approvazioni, quarantena, dispositivi.">
   <meta property="og:url" content="https://docs.hirzla.fr/it/cli/serveur/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, gestore di password post-quantistico, libero e gratuito">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Server, dispositivi e approvazioni da riga di comando">
-  <meta name="twitter:description" content="Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni, quarantena, dispositivi.">
+  <meta name="twitter:description" content="Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, armadietti condivisi e ruoli, approvazioni, quarantena, dispositivi.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/it/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Server, dispositivi e approvazioni da riga di comando",
-    "description": "Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, scomparti condivisi e ruoli, approvazioni, quarantena, dispositivi.",
+    "description": "Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, armadietti condivisi e ruoli, approvazioni, quarantena, dispositivi.",
     "url": "https://docs.hirzla.fr/it/cli/serveur/",
     "inLanguage": "it-IT",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2118,7 +2118,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -2350,12 +2350,12 @@
   <a href="#casiers-partages" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Scomparti condivisi
+        Armadietti condivisi
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Scomparti condivisi">
+    <nav class="md-nav" aria-label="Armadietti condivisi">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3943,12 +3943,12 @@
   <a href="#casiers-partages" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Scomparti condivisi
+        Armadietti condivisi
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Scomparti condivisi">
+    <nav class="md-nav" aria-label="Armadietti condivisi">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -4197,11 +4197,11 @@
 
 <h1 id="server-dispositivi-approvazioni-e-organizzazione">Server, dispositivi, approvazioni e organizzazione<a class="headerlink" href="#server-dispositivi-approvazioni-e-organizzazione" title="Permanent link">&para;</a></h1>
 <p>Questa pagina descrive i comandi <code>hirzla</code> della modalità Server: collegare la cassaforte a un
-server <code>hirzlad</code>, sincronizzare, condividere scomparti, raccogliere l'approvazione di altri
+server <code>hirzlad</code>, sincronizzare, condividere armadietti, raccogliere l'approvazione di altri
 proprietari, gestire la quarantena e i Suoi dispositivi. Il server è cieco: trasporta operazioni
 cifrate e non vede alcun segreto. Per i concetti, vedere
 <a href="../../equipe/">Unirsi a un server</a> e
-<a href="../../equipe/casiers-partages/">Scomparti condivisi e ruoli</a>.</p>
+<a href="../../equipe/casiers-partages/">Armadietti condivisi e ruoli</a>.</p>
 <p>Questi comandi si rivolgono alla cassaforte scelta (<code>--coffre</code>, vedere <a href="../">Primi passi</a>),
 che deve essere sbloccata.</p>
 <h2 id="notations">Notazioni<a class="headerlink" href="#notations" title="Permanent link">&para;</a></h2>
@@ -4215,7 +4215,7 @@ che deve essere sbloccata.</p>
 <tbody>
 <tr>
 <td><code>CASIER</code></td>
-<td>Nome di uno scomparto condiviso, o inizio del suo identificativo (almeno 4 cifre esadecimali).</td>
+<td>Nome di un armadietto condiviso, o inizio del suo identificativo (almeno 4 cifre esadecimali).</td>
 </tr>
 <tr>
 <td><code>MEMBRE</code></td>
@@ -4349,17 +4349,17 @@ codice QR, da scansionare con il dispositivo da aggiungere.</p>
 <tbody>
 <tr>
 <td><code>serveur etat</code></td>
-<td>Indirizzo del server, impronta (verificata o meno), stato del registro delle chiavi e, per ogni scomparto condiviso: identificativo, nome, il Suo ruolo, modifiche da inviare, in attesa, in quarantena, accesso revocato, scritture congelate. In modalità Self: «Aucun serveur rattaché (mode Self).» (<em>Nessun server collegato (modalità Self).</em>)</td>
+<td>Indirizzo del server, impronta (verificata o meno), stato del registro delle chiavi e, per ogni armadietto condiviso: identificativo, nome, il Suo ruolo, modifiche da inviare, in attesa, in quarantena, accesso revocato, scritture congelate. In modalità Self: «Aucun serveur rattaché (mode Self).» (<em>Nessun server collegato (modalità Self).</em>)</td>
 </tr>
 <tr>
 <td><code>serveur sync</code></td>
-<td>Sincronizza gli scomparti condivisi e mostra, per ogni scomparto, le operazioni ricevute, inviate, rifiutate e un eventuale accesso revocato.</td>
+<td>Sincronizza gli armadietti condivisi e mostra, per ogni armadietto, le operazioni ricevute, inviate, rifiutate e un eventuale accesso revocato.</td>
 </tr>
 </tbody>
 </table>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>hirzla<span class="w"> </span>serveur<span class="w"> </span>sync
 </code></pre></div>
-<p>Solo gli scomparti condivisi vanno sul server; lo scomparto personale non viene mai
+<p>Solo gli armadietti condivisi vanno sul server; l'armadietto personale non viene mai
 sincronizzato. Vedere <a href="../../equipe/alertes/">Quarantena, congelamento, registro sospetto</a> per gli
 stati segnalati.</p>
 <h2 id="identifier-les-autres-membres">Identificare gli altri membri<a class="headerlink" href="#identifier-les-autres-membres" title="Permanent link">&para;</a></h2>
@@ -4386,7 +4386,7 @@ sua impronta, se è stata confrontata, e il suo nome.</p>
 </code></pre></div>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>hirzla<span class="w"> </span>serveur<span class="w"> </span>verifier<span class="w"> </span>0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e<span class="w"> </span>ABCDE-FGHIJ-KLMNO-PQRST
 </code></pre></div>
-<h2 id="casiers-partages">Scomparti condivisi<a class="headerlink" href="#casiers-partages" title="Permanent link">&para;</a></h2>
+<h2 id="casiers-partages">Armadietti condivisi<a class="headerlink" href="#casiers-partages" title="Permanent link">&para;</a></h2>
 <h3 id="casier-creer-casier-membres-casier-ajouter-casier-retirer"><code>casier creer</code>, <code>casier membres</code>, <code>casier ajouter</code>, <code>casier retirer</code><a class="headerlink" href="#casier-creer-casier-membres-casier-ajouter-casier-retirer" title="Permanent link">&para;</a></h3>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>hirzla casier creer NOM
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>hirzla casier membres CASIER
@@ -4403,11 +4403,11 @@ sua impronta, se è stata confrontata, e il suo nome.</p>
 <tbody>
 <tr>
 <td><code>casier creer</code></td>
-<td>Crea uno scomparto condiviso.</td>
+<td>Crea un armadietto condiviso.</td>
 </tr>
 <tr>
 <td><code>casier membres</code></td>
-<td>Elenca i membri dello scomparto, il loro ruolo e le loro postazioni.</td>
+<td>Elenca i membri dell'armadietto, il loro ruolo e le loro postazioni.</td>
 </tr>
 <tr>
 <td><code>casier ajouter</code></td>
@@ -4415,7 +4415,7 @@ sua impronta, se è stata confrontata, e il suo nome.</p>
 </tr>
 <tr>
 <td><code>casier retirer</code></td>
-<td>Rimuove un membro dallo scomparto.</td>
+<td>Rimuove un membro dall'armadietto.</td>
 </tr>
 </tbody>
 </table>
@@ -4440,11 +4440,11 @@ sua impronta, se è stata confrontata, e il suo nome.</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>hirzla<span class="w"> </span>casier<span class="w"> </span>creer<span class="w"> </span><span class="s2">"Exploitation"</span>
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>hirzla<span class="w"> </span>casier<span class="w"> </span>ajouter<span class="w"> </span>Exploitation<span class="w"> </span>0f3c5a7e9b1d2c4f6a8e0b3d5f7a9c1e<span class="w"> </span>editeur
 </code></pre></div>
-<p>Ruoli e diritti: <a href="../../equipe/casiers-partages/">Scomparti condivisi e ruoli</a>. Uno scomparto
-condiviso non si esporta: si esportano solo lo scomparto personale e gli scomparti locali
+<p>Ruoli e diritti: <a href="../../equipe/casiers-partages/">Armadietti condivisi e ruoli</a>. Un armadietto
+condiviso non si esporta: si esportano solo l'armadietto personale e gli armadietti locali
 (importati) (<a href="../secrets/#casier-exporter"><code>casier exporter</code></a>).</p>
 <h3 id="quarantaine"><code>quarantaine</code><a class="headerlink" href="#quarantaine" title="Permanent link">&para;</a></h3>
-<p>Elenca le operazioni in quarantena di uno scomparto (scritte mentre il loro autore veniva
+<p>Elenca le operazioni in quarantena di un armadietto (scritte mentre il loro autore veniva
 rimosso, o ramo divergente), oppure le accetta o le rifiuta. Riservato ai proprietari.</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>hirzla quarantaine CASIER
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>hirzla quarantaine CASIER accepter OP…
@@ -4453,7 +4453,7 @@ rimosso, o ramo divergente), oppure le accetta o le rifiuta. Riservato ai propri
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>hirzla<span class="w"> </span>quarantaine<span class="w"> </span>Exploitation<span class="w"> </span>rejeter<span class="w"> </span>9a1b2c3d
 </code></pre></div>
 <h2 id="accords-entre-proprietaires">Approvazioni tra proprietari<a class="headerlink" href="#accords-entre-proprietaires" title="Permanent link">&para;</a></h2>
-<p>Alcune azioni su uno scomparto condiviso richiedono l'approvazione di altri proprietari (quorum):
+<p>Alcune azioni su un armadietto condiviso richiedono l'approvazione di altri proprietari (quorum):
 rimuovere un proprietario con maggiore anzianità, cambiarne il ruolo, cambiare il quorum. Vedere
 <a href="../../equipe/accords/">Approvazioni e quorum</a>.</p>
 <h3 id="accord-preparer"><code>accord preparer</code><a class="headerlink" href="#accord-preparer" title="Permanent link">&para;</a></h3>
@@ -4516,7 +4516,7 @@ firmarle.</p>
 <tbody>
 <tr>
 <td><code>accord voir</code></td>
-<td>Mostra che cosa farebbe la richiesta (scomparto, azione, richiedente) e se può firmarla, senza firmarla.</td>
+<td>Mostra che cosa farebbe la richiesta (armadietto, azione, richiedente) e se può firmarla, senza firmarla.</td>
 </tr>
 <tr>
 <td><code>accord signer</code></td>
@@ -4546,7 +4546,7 @@ firmarle.</p>
 <tbody>
 <tr>
 <td><code>accord liste</code></td>
-<td>Richieste in corso e approvazioni raccolte, per tutti gli scomparti o per uno solo.</td>
+<td>Richieste in corso e approvazioni raccolte, per tutti gli armadietti o per uno solo.</td>
 </tr>
 <tr>
 <td><code>accord appliquer</code></td>
@@ -4564,7 +4564,7 @@ firmarle.</p>
 <p>Vedere <a href="../../equipe/appareils/">I Suoi dispositivi</a>.</p>
 <h3 id="appareil-liste"><code>appareil liste</code><a class="headerlink" href="#appareil-liste" title="Permanent link">&para;</a></h3>
 <p>Dalla 2.1.0. Elenca i Suoi dispositivi: identificativo, stato (revocato o meno), codice mostrato
-al momento dell'adesione all'account, data di registrazione e numero di scomparti. Utile per
+al momento dell'adesione all'account, data di registrazione e numero di armadietti. Utile per
 ritrovare un telefono perso o rubato.</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>hirzla appareil liste
 </code></pre></div>
@@ -4578,13 +4578,13 @@ collegato al server. Richiede un terminale.</p>
 <p>CODE: codice di 20 caratteri mostrato dal nuovo dispositivo (<code>hirzla coffres enroler</code>). Confronti
 l'impronta della Sua chiave di membro mostrata sui due dispositivi, digiti <code>oui</code>, poi la CLI
 attende al massimo 10 minuti che il nuovo dispositivo termini. La Sua postazione deve avere almeno
-uno scomparto condiviso; il nuovo dispositivo riceve gli scomparti condivisi, non il Suo scomparto
+un armadietto condiviso; il nuovo dispositivo riceve gli armadietti condivisi, non il Suo armadietto
 personale.</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>hirzla<span class="w"> </span>appareil<span class="w"> </span>ajouter<span class="w"> </span>ABCD2EFGH3IJKL4MNOP5
 </code></pre></div>
 <h3 id="appareil-revoquer"><code>appareil revoquer</code><a class="headerlink" href="#appareil-revoquer" title="Permanent link">&para;</a></h3>
 <p>Revoca un altro dispositivo registrato a Suo nome (perso, rubato o sconosciuto), da un
-dispositivo di certificazione. Le chiavi degli scomparti interessati vengono rinnovate. La revoca
+dispositivo di certificazione. Le chiavi degli armadietti interessati vengono rinnovate. La revoca
 è definitiva.</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>hirzla appareil revoquer APPAREIL [--oui]
 </code></pre></div>
@@ -4634,19 +4634,19 @@ loro forma può ancora cambiare. Vedere
 <tbody>
 <tr>
 <td><code>organisation politique</code></td>
-<td>Criterio applicato alla cassaforte: tipo di account, scadenza, scomparto del criterio, regole e impostazioni applicate.</td>
+<td>Criterio applicato alla cassaforte: tipo di account, scadenza, armadietto del criterio, regole e impostazioni applicate.</td>
 </tr>
 <tr>
 <td><code>organisation creer-politique</code></td>
-<td>Crea lo scomparto del criterio (una sola volta) e scrive il suo identificativo e la sua impronta, da trasmettere all'amministratore del server.</td>
+<td>Crea l'armadietto del criterio (una sola volta) e scrive il suo identificativo e la sua impronta, da trasmettere all'amministratore del server.</td>
 </tr>
 <tr>
 <td><code>organisation confirmer</code></td>
-<td>Conferma l'impronta dello scomparto del criterio, confrontata fuori banda.</td>
+<td>Conferma l'impronta dell'armadietto del criterio, confrontata fuori banda.</td>
 </tr>
 <tr>
 <td><code>organisation comptes</code></td>
-<td>Account e tipi (proprietari dello scomparto del criterio).</td>
+<td>Account e tipi (proprietari dell'armadietto del criterio).</td>
 </tr>
 <tr>
 <td><code>organisation type</code></td>
@@ -4700,7 +4700,7 @@ loro forma può ancora cambiare. Vedere
       <nav class="md-footer__inner md-grid" aria-label="Piede" >
         
           
-          <a href="../secrets/" class="md-footer__link md-footer__link--prev" aria-label="Precedente: Segreti, scomparti, generatore">
+          <a href="../secrets/" class="md-footer__link md-footer__link--prev" aria-label="Precedente: Segreti, armadietti, generatore">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -4710,7 +4710,7 @@ loro forma può ancora cambiare. Vedere
                 Precedente
               </span>
               <div class="md-ellipsis">
-                Segreti, scomparti, generatore
+                Segreti, armadietti, generatore
               </div>
             </div>
           </a>

@@ -35,12 +35,12 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Web addresses and tags editable after creation | Available (v1.2) | |
 | “Clé d'accès” (*Passkey*) entry | Available (v1.2) | Created by the extension only |
 | Attachments: display, add, download | Not yet available | Imported from KeePass or a locker export, then only counted; no interface or command |
-| Favourites, bin, version history and restore | Available (v1.0) | |
+| Favourites, trash, version history and restore | Available (v1.0) | |
 | Search, ++ctrl+k++ palette | Available (v1.0) | Palette grouped in v2.1 |
 | ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ shortcuts | Available (v1.0) | ++cmd++ on macOS |
 | Folders in lockers | Available (v1.1) | Fixed in v1.1.2 (“Erreur inattendue” (*Unexpected error*) on click) |
 | Personal locker | Available (v1.0) | The application neither creates nor renames non-shared lockers |
-| Generator: five modes (characters, passphrase, pronounceable, PIN code, template) and five profiles | Available (v1.0) | Quick generator below the password field in v2.1 |
+| Generator: five modes (characters, passphrase, pronounceable, PIN code, pattern) and five profiles | Available (v1.0) | Quick generator below the password field in v2.1 |
 | CSV import (KeePass, KeePassXC, Bitwarden, Firefox, Chrome, spreadsheets) | Available (v1.0) | Always into the personal locker |
 | KeePass KDBX 4 import | Available (v1.0) | KDBX 3.1 and key file since v1.1 |
 | Encrypted export of a locker (`.hirzla-export`) and import | Available (v1.1) | Vault lockers only |
@@ -62,11 +62,11 @@ and the table shows this as “v2.1, 2.0 notes”.
 | FIDO2 security key (`hmac-secret`) | Available (v1.1) | Windows, macOS, Linux; fixed on Windows 11 in v1.1.2 |
 | Device-bound vault (Secure Enclave) | Available (v2.1) | macOS, from the command line only (`hirzla methods bind`); the 2.2.0 application shows it as “Méthode inconnue” (*Unknown method*) (fixed in the next version) |
 | TPM chip | Not yet available | Specified (ADR 0014, 0052), prototype not among the published files |
-| Notification area | Available (v1.0) | State of each vault and “Tout verrouiller” (*Lock all*) in v2.1 |
+| System tray | Available (v1.0) | State of each vault and “Tout verrouiller” (*Lock all*) in v2.1 |
 | Reduced-size unlock window | Not yet available | Specified (ADR 0071 § 3) |
-| Autofill in an application | Available (v1.0) | Windows and Linux X11 only |
-| Autofill on macOS | Not yet available | Specified (ADR 0072) |
-| Autofill of a TOTP code | Not yet available | Specified (ADR 0072 § 3) |
+| Auto-type in an application | Available (v1.0) | Windows and Linux X11 only |
+| Auto-type on macOS | Not yet available | Specified (ADR 0072) |
+| Auto-type of a TOTP code | Not yet available | Specified (ADR 0072 § 3) |
 | Isolated, hardened core (tracing and memory dumps forbidden) | Available (v1.0) | Locked memory on Linux only, if the `memlock` limit allows it |
 
 ## Browser { #navigateur }

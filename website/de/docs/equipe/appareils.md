@@ -9,7 +9,7 @@ Im Server-Modus kann Ihr Konto mehrere Geräte umfassen: Jedes erhält Ihre gete
 Schließfächer, mit eigenem Tresor und eigenem Master-Passwort. Die Karte **Serveur › Vos
 appareils** (*Server › Ihre Geräte*) listet sie auf und ermöglicht es, ein verlorenes,
 gestohlenes oder gelöschtes Gerät zu widerrufen. Diese Funktionen sind seit Version 2.1.0
-verfügbar, ebenso wie die Registrierung eines Geräts (ADR 0081, angekündigt in den
+verfügbar, ebenso wie die Geräteregistrierung (ADR 0081, angekündigt in den
 Versionshinweisen zu 2.0.0, die nicht veröffentlicht wurde).
 
 ## Bestätigungsgerät { #appareil-de-certification }
@@ -89,8 +89,8 @@ Terminal mit QR-Code). Die Schaltfläche **Afficher le lien d'invitation en code
       Beginnen Sie von vorn.*)
     - Ohne geteiltes Schließfach in Ihrem Konto wird das Hinzufügen abgelehnt. Legen Sie zuerst
       ein geteiltes Schließfach an (siehe [Geteilte Schließfächer und Rollen](casiers-partages.md)).
-    - Ein Server in Version 1.x lehnt die Registrierung ab: „Ce serveur ne permet pas encore
-      l'enrôlement“ (*Dieser Server unterstützt die Registrierung noch nicht*).
+    - Ein Server in Version 1.x lehnt die Geräteregistrierung ab: „Ce serveur ne permet pas encore
+      l'enrôlement“ (*Dieser Server unterstützt die Geräteregistrierung noch nicht*).
 
 !!! note "In Entwicklung"
     Nicht in den veröffentlichten Dateien: die Anwendungen für Android und iOS, deren Bildschirm

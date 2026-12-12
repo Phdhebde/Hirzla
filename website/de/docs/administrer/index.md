@@ -20,7 +20,7 @@ die veröffentlichte Version 2.2.0; was nur im Entwicklungszweig existiert, ist 
 | --- | --- |
 | Synchronisierung | Empfängt die verschlüsselten und signierten Operationen der geteilten Schließfächer, bringt sie in eine Reihenfolge und verteilt sie weiter. Das persönliche Schließfach jedes Arbeitsplatzes wird nie synchronisiert. |
 | Verzeichnis und Transparenzprotokoll | Führt die öffentlichen Schlüssel der Mitglieder und ihrer Geräte in einem Protokoll, an das nur angefügt wird und dessen signierten Kopf jeder Arbeitsplatz prüft. |
-| Post zwischen Arbeitsplätzen | Befördert Zustimmungsanfragen zwischen Eigentümern und Registrierungspakete eines neuen Geräts, Ende-zu-Ende versiegelt. |
+| Post zwischen Arbeitsplätzen | Befördert Zustimmungsanfragen zwischen Eigentümern und Pakete der Geräteregistrierung eines neuen Geräts, Ende-zu-Ende versiegelt. |
 | Audit-Protokoll | Schreibt ein verkettetes und signiertes Protokoll der Verbindungen, der angenommenen Operationen und der Verwaltungsvorgänge ([Audit-Protokoll](audit.md)). |
 | Siegel mit Quorum | Schützt seinen eigenen Wurzelschlüssel durch eine Aufteilung auf Treuhänder; er startet immer versiegelt ([Siegel](sceau.md)). |
 | Grenzen und Kontingente | Begrenzt die Verbindungen, die Größe der Frames und das gespeicherte Volumen je Schließfach ([Grenzen](limites.md)). |

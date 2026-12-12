@@ -148,7 +148,7 @@ Transparency log alerts are described in detail in
 
 - **The vault does not lock when the computer sleeps**: on Linux, sleep and session locking are
   detected by the desktop application. It must be running.
-- **Closing the window stops Hirzla**: without a notification area (GNOME without an extension),
+- **Closing the window stops Hirzla**: without a system tray (GNOME without an extension),
   closing the window locks the vault and quits the application. This is intended.
 - **« Attention : la mémoire du noyau n'est pas verrouillée ; des secrets peuvent être écrits dans
   le fichier d'échange. »** (*Warning: the core's memory is not locked; secrets may be written to
@@ -157,7 +157,7 @@ Transparency log alerts are described in detail in
 - **`hirzla : presse-papiers indisponible. Utilisez --stdout pour écrire le secret sur la sortie
   standard.`** (*clipboard unavailable. Use --stdout to write the secret to standard output.*):
   the CLI does not handle the clipboard under pure Wayland, only under X11 or XWayland.
-- **No « Saisir dans une application… » (*Type into an application…*) button**: autofill requires
+- **No « Saisir dans une application… » (*Type into an application…*) button**: auto-type requires
   X11; it does not exist under pure Wayland, nor on macOS.
 
 ## Import { #import }

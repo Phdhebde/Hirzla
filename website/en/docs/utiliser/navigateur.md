@@ -45,7 +45,7 @@ this exact site.*). List too long: “D'autres identifiants existent : utilisez 
 
 ### What is offered { #ce-qui-est-propose }
 
-- Secrets of the **Mot de passe** (*Password*) type, not in the bin, that carry a web address.
+- Secrets of the **Mot de passe** (*Password*) type, not in the trash, that carry a web address.
 - Since version 2.2.0, those in the **shared lockers** you can read (Server mode). Before that,
   only the personal locker was offered.
 - With several vaults unlocked (since 2.1.0), the logins of each unlocked vault, each marked
@@ -85,7 +85,7 @@ The form text reminds you that the password will be saved for the displayed orig
 version 2.2.0, the login goes into the chosen vault's personal locker, at the root. If no vault is
 chosen, it goes into the default vault if it is unlocked, otherwise into the first unlocked vault.
 
-- A login that already exists for this site, with the same user name, is never replaced: “Un
+- A login that already exists for this site, with the same username, is never replaced: “Un
   identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l'application.” (*A login
   with this name already exists for this site. Edit it in the application.*).
 - The extension does not detect form submission: it offers nothing on its own; you are the one

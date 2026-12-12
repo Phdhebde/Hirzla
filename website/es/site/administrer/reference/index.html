@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -3848,7 +3848,7 @@ versión 2.2.0. Las novedades de la próxima versión se indican expresamente.</
 <tbody>
 <tr>
 <td><code>hirzlad init</code></td>
-<td>Crea el directorio de datos y las partes del sello. Una sola vez.</td>
+<td>Crea el directorio de datos y los fragmentos del sello. Una sola vez.</td>
 </tr>
 <tr>
 <td><code>hirzlad invitation</code></td>
@@ -3891,12 +3891,12 @@ solo <code>invitation</code> escribe en la salida estándar. Códigos de salida:
 <tr>
 <td><code>--threshold T</code></td>
 <td>sí</td>
-<td>Número de partes necesarias para desellar, como mínimo 2.</td>
+<td>Número de fragmentos necesarios para desellar, como mínimo 2.</td>
 </tr>
 <tr>
 <td><code>--shares N</code></td>
 <td>sí</td>
-<td>Número de partes, de <code>T</code> a 255.</td>
+<td>Número de fragmentos, de <code>T</code> a 255.</td>
 </tr>
 <tr>
 <td><code>--shares-out DIR</code></td>
@@ -4107,13 +4107,13 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
 <td><code>etat</code></td>
 <td>ninguna</td>
 <td>no</td>
-<td>Muestra el estado (sellado o desellado), las partes recibidas («k sur T» a partir de la primera), el identificador del servidor y la huella SHA-384 de su clave.</td>
+<td>Muestra el estado (sellado o desellado), los fragmentos recibidos («k sur T» a partir del primero), el identificador del servidor y la huella SHA-384 de su clave.</td>
 </tr>
 <tr>
 <td><code>desceller</code></td>
 <td><code>--part FICHIER</code> (64 KiB como máximo)</td>
 <td>no</td>
-<td>Entrega la parte de un depositario. Muestra el estado tras la parte.</td>
+<td>Entrega el fragmento de un depositario. Muestra el estado tras el fragmento.</td>
 </tr>
 <tr>
 <td><code>creer-compte</code></td>
@@ -4177,11 +4177,11 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
 </tr>
 <tr>
 <td><code>part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.</code></td>
-<td>Parte no válida o ya recibida.</td>
+<td>Fragmento no válido o ya recibido.</td>
 </tr>
 <tr>
 <td><code>le serveur n'a pas pu se desceller (stockage indisponible).</code></td>
-<td>Quórum alcanzado, pero directorio de datos ilegible; hay que volver a entregar las partes.</td>
+<td>Quórum alcanzado, pero directorio de datos ilegible; hay que volver a entregar los fragmentos.</td>
 </tr>
 <tr>
 <td><code>empreinte différente : le fichier porte la clé … Aucun compte n'a été créé ; vérifiez le fichier avec le membre.</code></td>

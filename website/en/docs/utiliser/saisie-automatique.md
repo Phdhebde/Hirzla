@@ -1,9 +1,9 @@
 ---
-title: Autofill in applications
+title: Auto-type in applications
 description: Have the Hirzla password manager type a username or password into another application, on Windows or Linux X11, without ever pressing Enter.
 ---
 
-# Autofill in applications
+# Auto-type in applications
 
 Hirzla can type, on your behalf, a secret's username or password into another application: a
 desktop client, an administration console, a sign-in window. The value does not go through the
@@ -15,7 +15,7 @@ session**.
 
 ## Supported systems { #systemes-pris-en-charge }
 
-| System | Autofill |
+| System | Auto-type |
 | --- | --- |
 | Windows | Yes |
 | Linux, X11 session | Yes, if the X server has the XTEST extension |
@@ -26,7 +26,7 @@ On an unsupported system, the **Saisir dans une application…** (*Type into an 
 button does not appear on the secret's details.
 
 !!! warning "Not yet available"
-    Specified (ADR 0072) but not yet coded: autofill on macOS.
+    Specified (ADR 0072) but not yet coded: auto-type on macOS.
 
 ## Typing into an application { #saisir-dans-une-application }
 
@@ -62,7 +62,7 @@ the same as the one announced. If it has changed, nothing is typed.
 | TOTP code | “L'identifiant” (the code itself is not offered) |
 | SSH connection, RDP connection, Passkey | None: the button does not appear |
 
-Only the choices whose field is filled in are offered. A secret in the bin cannot be typed. The
+Only the choices whose field is filled in are offered. A secret in the trash cannot be typed. The
 typed value cannot exceed 4,096 characters or contain control characters: a multi-line note is
 refused.
 
@@ -92,5 +92,5 @@ refused.
     malware can bear the name of a well-known program. Hirzla never presses Enter: a wrongly
     targeted field does not submit anything by itself.
 
-Autofill does not exist on the command line: the CLI copies to the clipboard. See
+Auto-type does not exist on the command line: the CLI copies to the clipboard. See
 [Secrets on the command line](../cli/secrets.md).

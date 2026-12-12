@@ -96,7 +96,7 @@ des Mac gebundene Tresor ist nur über die Kommandozeile verfügbar (`hirzla met
 Siehe [Sperren und entsperren](../utiliser/deverrouillage.md).
 
 !!! warning "Einschränkung"
-    Das automatische Ausfüllen in einer anderen Anwendung ist unter macOS nicht verfügbar.
+    Auto-Type in einer anderen Anwendung ist unter macOS nicht verfügbar.
 
 ## Kommandozeile { #ligne-de-commande }
 

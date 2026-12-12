@@ -16,7 +16,7 @@ Questa pagina spiega cosa contiene il registro di audit di `hirzlad`, come verif
 | Concatenazione | Ogni voce porta l'hash SHA3-256 della precedente: una voce rimossa, inserita, spostata o modificata spezza la catena |
 | Firma | Un punto di controllo firmato dalla chiave del server (firma ibrida ECDSA P-384 e ML-DSA-87) ogni 64 voci, e su richiesta (`hirzlad admin point-de-controle`) |
 | Scrittura | Ogni voce viene scritta su disco prima della risposta alla postazione |
-| Leggibilità | In chiaro, senza chiave: non contiene alcun segreto, ma metadati (indirizzi IP, identificativi di membri, dispositivi, scomparti e operazioni) |
+| Leggibilità | In chiaro, senza chiave: non contiene alcun segreto, ma metadati (indirizzi IP, identificativi di membri, dispositivi, armadietti e operazioni) |
 | Disponibilità | Dalla versione 1.0.0 |
 
 Il registro è leggibile anche con il server sigillato. Lo protegga come un dato personale:
@@ -29,13 +29,13 @@ dice chi si è connesso, da dove e quando.
 | 1 | `session_opened` | Un dispositivo si autentica (membro, dispositivo, indirizzo IP). |
 | 2 | `session_closed` | La sua sessione termina. |
 | 3 | `authentication_failed` | Un'autenticazione fallisce. Motivo: `bad_signature`, `unknown_device`, `revoked`, `bad_certificate` o `protocol`. |
-| 10 | `operation_accepted` | Il server accetta un'operazione in uno scomparto. Il tipo di un'operazione sui dati resta sigillato; è visibile solo quello di un'operazione di controllo. |
+| 10 | `operation_accepted` | Il server accetta un'operazione in un armadietto. Il tipo di un'operazione sui dati resta sigillato; è visibile solo quello di un'operazione di controllo. |
 | 12 | `operation_quarantined` | Un'operazione concorrente a una rimozione finisce in quarantena. |
-| 14 | `locker_pulled` | Un dispositivo scarica uno scomparto. |
-| 20, 21 | `role_granted`, `role_revoked` | Un ruolo viene assegnato o rimosso in uno scomparto. |
-| 22 | `locker_key_rotated` | La chiave di uno scomparto viene rinnovata. |
+| 14 | `locker_pulled` | Un dispositivo scarica un armadietto. |
+| 20, 21 | `role_granted`, `role_revoked` | Un ruolo viene assegnato o rimosso in un armadietto. |
+| 22 | `locker_key_rotated` | La chiave di un armadietto viene rinnovata. |
 | 23, 24 | `device_added`, `device_revoked` | Un dispositivo viene iscritto o revocato. |
-| 25 | `quorum_changed` | Il quorum di uno scomparto cambia. |
+| 25 | `quorum_changed` | Il quorum di un armadietto cambia. |
 | 40, 41 | `admin_login`, `admin_login_failed` | Connessione alla porta di amministrazione, riuscita (identificativo derivato dal certificato client, indirizzo) o rifiutata. |
 | 42 | `account_created` | `hirzlad admin creer-compte` crea un account. |
 | 45 | `admin_events_dropped` | Alcune connessioni di amministrazione viste con il server sigillato non hanno potuto essere conservate (versione 2.2.0). |
@@ -165,7 +165,7 @@ verifica riuscita (il riepilogo passa allora sullo standard error):
 | syslog | `--export syslog` | Messaggi RFC 5424, inquadrati secondo RFC 5425 (lunghezza in testa), facility 13; `--syslog-host` compila il campo HOSTNAME (`-` per impostazione predefinita) |
 | Nativo | `--export native` | Il registro stesso, ricodificato (utile con `--scope-locker`) |
 
-`--scope-locker ID` (ripetibile) conserva solo gli eventi di uno scomparto; gli altri sono
+`--scope-locker ID` (ripetibile) conserva solo gli eventi di un armadietto; gli altri sono
 mascherati, la catena resta verificabile. Utile per consegnare a un revisore la parte che lo
 riguarda.
 

@@ -32,7 +32,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | SSH- und RDP-Verbindungen (Aufbewahrung) | Verfügbar (v1.0) | Die Versionshinweise ordnen sie 1.1.0 zu, aber die Dateien von 1.0.0 enthalten sie bereits. Hirzla öffnet die Sitzung nicht |
 | SSH-Schlüssel (aus einer OpenSSH-Datei) | Verfügbar (v1.0) | Der private Schlüssel wird nie herausgegeben; nach dem Anlegen nicht änderbar |
 | TOTP-Codes (Zwei-Faktor-Authentifizierung) | Verfügbar (v1.1) | Typ „Code TOTP“ (*TOTP-Code*) oder einem Passwort zugeordneter TOTP |
-| Webadressen und Etiketten nach dem Anlegen änderbar | Verfügbar (v1.2) | |
+| Webadressen und Schlagwörter nach dem Anlegen änderbar | Verfügbar (v1.2) | |
 | Karte „Clé d'accès“ (*Passkey*) | Verfügbar (v1.2) | Nur von der Erweiterung erstellt |
 | Anhänge: anzeigen, hinzufügen, herunterladen | Noch nicht verfügbar | Werden aus KeePass oder einem Schließfach-Export importiert und dann nur gezählt; keine Oberfläche und kein Befehl |
 | Favoriten, Papierkorb, Versionsverlauf und Wiederherstellung | Verfügbar (v1.0) | |
@@ -40,7 +40,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Tastenkürzel ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Verfügbar (v1.0) | ++cmd++ unter macOS |
 | Ordner in Schließfächern | Verfügbar (v1.1) | In v1.1.2 korrigiert („Erreur inattendue“ (*Unerwarteter Fehler*) beim Klick) |
 | Persönliches Schließfach | Verfügbar (v1.0) | Die Anwendung legt kein nicht geteiltes Schließfach an und benennt keines um |
-| Generator: fünf Modi (Zeichen, Passphrase, aussprechbar, PIN-Code, Vorlage) und fünf Profile | Verfügbar (v1.0) | Schnellgenerator unter dem Passwortfeld in v2.1 |
+| Generator: fünf Modi (Zeichen, Passphrase, aussprechbar, PIN-Code, Muster) und fünf Profile | Verfügbar (v1.0) | Schnellgenerator unter dem Passwortfeld in v2.1 |
 | CSV-Import (KeePass, KeePassXC, Bitwarden, Firefox, Chrome, Tabellenkalkulationen) | Verfügbar (v1.0) | Immer in das persönliche Schließfach |
 | Import KeePass KDBX 4 | Verfügbar (v1.0) | KDBX 3.1 und Schlüsseldatei seit v1.1 |
 | Verschlüsselter Export eines Schließfachs (`.hirzla-export`) und Import | Verfügbar (v1.1) | Nur Schließfächer des Tresors |
@@ -64,9 +64,9 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | TPM-Chip | Noch nicht verfügbar | Spezifiziert (ADR 0014, 0052), Prototyp nicht Teil der veröffentlichten Dateien |
 | Infobereich | Verfügbar (v1.0) | Zustand jedes Tresors und „Tout verrouiller“ (*Alle sperren*) in v2.1 |
 | Verkleinertes Entsperrfenster | Noch nicht verfügbar | Spezifiziert (ADR 0071 § 3) |
-| Automatisches Ausfüllen in einer Anwendung | Verfügbar (v1.0) | Nur Windows und Linux X11 |
-| Automatisches Ausfüllen unter macOS | Noch nicht verfügbar | Spezifiziert (ADR 0072) |
-| Automatisches Ausfüllen eines TOTP-Codes | Noch nicht verfügbar | Spezifiziert (ADR 0072 § 3) |
+| Auto-Type in einer Anwendung | Verfügbar (v1.0) | Nur Windows und Linux X11 |
+| Auto-Type unter macOS | Noch nicht verfügbar | Spezifiziert (ADR 0072) |
+| Auto-Type eines TOTP-Codes | Noch nicht verfügbar | Spezifiziert (ADR 0072 § 3) |
 | Isolierter und gehärteter Kern (Tracing und Speicherabbilder untersagt) | Verfügbar (v1.0) | Gesperrter Speicher nur unter Linux, sofern das `memlock`-Limit es erlaubt |
 
 ## Browser { #navigateur }
@@ -95,7 +95,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Quarantäne, Einfrieren der Schreibvorgänge, Transparenzprotokoll der Schlüssel | Verfügbar (v1.0) | |
 | Anzeigename der Mitglieder, Vergleich des Fingerabdrucks | Verfügbar (v1.0) | |
 | Das eigene Gerät aus einer Warnung heraus widerrufen | Verfügbar (v1.0) | |
-| Ein Gerät zum eigenen Konto hinzufügen (Registrierung) | Verfügbar (v2.1, Hinweise 2.0) | Auf einem Rechner nutzt das beitretende Gerät `hirzla coffres enroler` |
+| Ein Gerät zum eigenen Konto hinzufügen (Geräteregistrierung) | Verfügbar (v2.1, Hinweise 2.0) | Auf einem Rechner nutzt das beitretende Gerät `hirzla coffres enroler` |
 | „Vos appareils“ (*Ihre Geräte*), Widerruf, Liste der zu ändernden Geheimnisse | Verfügbar (v2.1) | |
 | Löschen der geteilten Schließfächer eines widerrufenen Geräts | Verfügbar (v2.1) | Kooperative Maßnahme: Ein Gerät, das offline bleibt, führt sie nicht aus |
 | Kontotypen und Organisationsrichtlinie | Nächste Version | Nur über die Kommandozeile (`hirzla organisation`) |

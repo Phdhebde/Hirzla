@@ -12,7 +12,7 @@ de comandos. Hirzla no tiene exportación en claro.
 
 ## Exportar { #exporter }
 
-1. Abra **Réglages › Données › Export chiffré d'un casier** (*Configuración › Datos ›
+1. Abra **Réglages › Données › Export chiffré d'un casier** (*Ajustes › Datos ›
    Exportación cifrada de un casillero*).
 2. Elija el **Casier** (*Casillero*).
 3. En **Mot de passe de l'export** (*Contraseña de la exportación*), mantenga **Phrase de passe
@@ -39,12 +39,12 @@ Solo se muestra una vez: Hirzla no la guarda.
 | El valor actual de cada secreto activo, con todos sus campos: contraseñas, notas, TOTP, claves SSH, llaves de acceso, campos personalizados | Los secretos de la papelera |
 | Los archivos adjuntos | El historial de versiones |
 | Las etiquetas, las direcciones y la carpeta de cada secreto | Los miembros, los roles y las reglas de un casillero |
-| Los vínculos entre secretos del mismo casillero (clave SSH de una conexión, salto) | Los vínculos hacia un secreto de otro casillero, que se retiran y se contabilizan |
+| Los vínculos entre secretos del mismo casillero (clave SSH de una conexión, host de salto) | Los vínculos hacia un secreto de otro casillero, que se retiran y se contabilizan |
 | El nombre, la descripción, el color y el icono del casillero | Cualquier clave, cualquier identificador, el registro de operaciones |
 
 ## Importar una exportación recibida { #importer-un-export-recu }
 
-1. Abra **Réglages › Données › Importer** (*Configuración › Datos › Importar*) y haga clic en
+1. Abra **Réglages › Données › Importer** (*Ajustes › Datos › Importar*) y haga clic en
    **Importer un export de casier…** (*Importar una exportación de casillero…*).
 2. Haga clic en **Choisir le fichier…** (*Elegir el archivo…*).
 3. Escriba la **Mot de passe de l'export**. Si lo desea, indique un **Nom du nouveau casier

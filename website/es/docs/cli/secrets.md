@@ -77,7 +77,7 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 
 | Opción | Valor | Por defecto | Efecto |
 | --- | --- | --- | --- |
-| `--identifiant` | texto | ninguno | Nombre de usuario. |
+| `--identifiant` | texto | ninguno | Usuario. |
 | `--url` | dirección, repetible | ninguna | Añade una dirección. |
 | `--tag` | texto, repetible | ninguna | Añade una etiqueta. |
 | `--note` | ninguno | ausente | Crea una nota segura. Fuera de un terminal, se lee toda la entrada estándar (1 MiB como máximo). |
@@ -195,7 +195,7 @@ Se rechaza una opción que no se aplica al modo elegido.
 | `--separateur` | un carácter ASCII que no sea letra ni dígito | `-` | Modo `phrase`: separador de las palabras. |
 | `--majuscule` | ninguno | ausente | Modo `phrase`: mayúscula al principio de cada palabra. Modo `prononcable`: primera letra en mayúscula. |
 | `--chiffres` | de 0 a 4 | 0 | Modo `phrase`: un número de N dígitos colocado entre las palabras. Modo `prononcable`: un último bloque de N dígitos. |
-| `--modele` | plantilla | ninguna | `a` minúscula, `A` mayúscula, `9` dígito, `#` símbolo, `*` cualquier carácter; `\x` para una `x` literal; la puntuación y el espacio se copian tal cual, y se rechaza cualquier otra letra o dígito. 256 bytes como máximo. |
+| `--modele` | patrón | ninguno | `a` minúscula, `A` mayúscula, `9` dígito, `#` símbolo, `*` cualquier carácter; `\x` para una `x` literal; la puntuación y el espacio se copian tal cual, y se rechaza cualquier otra letra o dígito. 256 bytes como máximo. |
 | `--profil` | perfil | ninguno | Ajustes predefinidos (véase más abajo). Excluye TAILLE, `--mode` y cualquier otra opción salvo `--stdout`. |
 | `--stdout` | ninguno | ausente | Escribe el valor en la salida estándar incluso en un terminal. |
 
@@ -252,8 +252,8 @@ hirzla totp Messagerie
 
 ## Conexiones SSH y RDP { #connexions-ssh-et-rdp }
 
-Una conexión guarda el host, el puerto, el nombre de usuario, la contraseña si la hay, la clave
-SSH, los saltos (bastión) y la huella esperada del host. La CLI no abre la conexión:
+Una conexión guarda el host, el puerto, el usuario, la contraseña si la hay, la clave
+SSH, los hosts de salto (bastión) y la huella esperada del host. La CLI no abre la conexión:
 `connexion voir` muestra el comando `ssh` que debe usarse. Consulte
 [SSH y RDP](../utiliser/connexions.md).
 
@@ -273,7 +273,7 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--identifiant` | texto | ninguno | Cuenta en el host. |
 | `--cle` | título | ninguna | Solo SSH: título de una clave SSH de la bóveda (consulte `cle-ssh ajouter`). |
 | `--domaine` | texto | ninguno | Solo RDP: dominio de Windows. |
-| `--rebond` | título | ninguno | Título de una conexión SSH de la bóveda que sirve de salto. |
+| `--rebond` | título | ninguno | Título de una conexión SSH de la bóveda que sirve de host de salto. |
 | `--empreinte` | texto | ninguna | Huella esperada de la clave del host. |
 | `--mot-de-passe` | ninguno | ausente | Pide la contraseña dos veces y la guarda. |
 | `--casier` | casillero | casillero personal | Casillero de la conexión. |
@@ -289,8 +289,8 @@ hirzla connexion ssh "Base interne" --hote 10.0.4.12 --rebond "Bastion" --identi
 ### `connexion voir` { #connexion-voir }
 
 Muestra la ficha de una conexión, sin contraseña ni notas: tipo, título, host y puerto,
-dominio, nombre de usuario, presencia de una contraseña, clave SSH y su clave pública, cadena
-de saltos (8 como máximo), huella, etiquetas y, para SSH, la línea
+dominio, usuario, presencia de una contraseña, clave SSH y su clave pública, cadena
+de hosts de salto (8 como máximo), huella, etiquetas y, para SSH, la línea
 `Commande : ssh [-p P] [-J …] identifiant@hôte`.
 
 ```text
@@ -332,7 +332,7 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 | Opción | Valor | Por defecto | Efecto |
 | --- | --- | --- | --- |
 | `--publique` | archivo | `FICHIER.pub` si existe | Clave pública asociada. |
-| `--identifiant` | texto | ninguno | Nombre de usuario asociado. |
+| `--identifiant` | texto | ninguno | Usuario asociado. |
 | `--phrase` | ninguno | ausente | Pide la frase de contraseña de la clave y la guarda. |
 | `--casier` | casillero | casillero personal | Casillero de la clave. |
 | `--tag` | texto, repetible | ninguna | Etiqueta. |

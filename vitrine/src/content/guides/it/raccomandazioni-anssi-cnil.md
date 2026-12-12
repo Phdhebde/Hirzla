@@ -126,8 +126,8 @@ La raccomandazione della CNIL si rivolge alle organizzazioni che **verificano** 
 | Cassaforte per password (ANSSI R31, R34; igiene, misura 11) | Cassaforte cifrata, segreti sigillati finché non vengono richiesti, appunti cancellati dopo una copia, blocco automatico |
 | Funzione memory-hard per derivare la password (ANSSI R29) | Argon2id, minimo 64 MiB, calibrato per postazione, per la password principale |
 | Password principale forte (CNIL, sensibilizzazione) | Almeno 12 caratteri richiesti alla creazione; è una soglia minima, non una garanzia di 80 bit: una passphrase casuale fa di meglio |
-| Backup del database (CNIL) | Kit di recupero in parti ed esportazione cifrata di uno scomparto; il backup del file della cassaforte resta a Suo carico in modalità Self |
-| Non annotare né inviare le password (ANSSI R35) | Condivisione cifrata end-to-end per scomparto, con un server self-hosted; nessun invio in chiaro |
+| Backup del database (CNIL) | Kit di recupero in frammenti ed esportazione cifrata di un armadietto; il backup del file della cassaforte resta a Suo carico in modalità Self |
+| Non annotare né inviare le password (ANSSI R35) | Condivisione cifrata end-to-end per armadietto, con un server self-hosted; nessun invio in chiaro |
 | Rinnovo in caso di compromissione (ANSSI R26, CNIL) | Cronologia delle versioni; in team, rotazione delle chiavi alla rimozione di un membro o di un dispositivo, e registro di audit senza valori di segreti |
 | Autenticazione a più fattori sugli account (ANSSI R1) | Codici TOTP dei siti calcolati nel nucleo; passkey nel browser, impostazione disattivata per impostazione predefinita |
 

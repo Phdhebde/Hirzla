@@ -110,7 +110,7 @@ francés) para las traducciones; la columna «Evite» se refiere al francés.
 | secret | secreto | `Secret` | entrée, élément |
 | scellé / descellé | sellado / desellado | `sealed` / `unsealed` | chiffré / déchiffré (para el estado de un secreto) |
 | verrouillé / ouvert | bloqueado / desbloqueado | `locked` / `unlocked` | déverrouillé (para el estado de la bóveda) |
-| bail | concesión temporal | `Lease` | accès temporaire, jeton |
+| bail | acceso temporal | `Lease` | accès temporaire, jeton |
 | noyau | núcleo | `Core` | moteur, démon, service |
 | appareil | dispositivo | `Device` | terminal |
 | membre | miembro | `Member` | utilisateur (en un casillero) |

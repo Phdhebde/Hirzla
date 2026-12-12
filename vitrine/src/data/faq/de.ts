@@ -272,7 +272,7 @@ export const FAQ: FaqTheme[] = [
         id: 'reseau-isole',
         q: 'Eignet sich Hirzla für ein isoliertes Netzwerk?',
         a: 'Ja, das ist ein Entwurfsziel. Hirzla führt keinen nicht konfigurierten Netzwerkaufruf aus, der Server hirzlad wird vor Ort gehostet und öffnet keine ausgehende Verbindung, und das Produkt kann ein Update offline über ein signiertes Paket einspielen.',
-        detail: 'Das Update-Paket <code>.hirzla-maj</code> ist mit dem hybriden Schlüssel des Herausgebers signiert und wird vor dem Einspielen geprüft. Diese Pakete werden nicht automatisch mit jeder Version veröffentlicht: Das Update gelingt auch durch Installation des neuen deb-, rpm-, MSI- oder pkg-Pakets, ohne Netzwerk.',
+        detail: 'Das Aktualisierungspaket <code>.hirzla-maj</code> ist mit dem hybriden Schlüssel des Herausgebers signiert und wird vor dem Einspielen geprüft. Diese Pakete werden nicht automatisch mit jeder Version veröffentlicht: Das Update gelingt auch durch Installation des neuen deb-, rpm-, MSI- oder pkg-Pakets, ohne Netzwerk.',
         link: { href: '/hors-ligne/', label: 'Hirzla offline und im isolierten Netzwerk' },
       },
       {
@@ -305,7 +305,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: 'Wie aktualisiere ich Hirzla?',
-        a: 'Indem Sie die neue Version über die alte installieren, oder offline mit dem signierten Update-Paket. Hirzla sucht nie online nach Updates.',
+        a: 'Indem Sie die neue Version über die alte installieren, oder offline mit dem signierten Aktualisierungspaket. Hirzla sucht nie online nach Updates.',
         detail: 'Ihre Tresore bleiben erhalten. Nur die zuletzt veröffentlichte Version erhält Sicherheitskorrekturen.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Hirzla aktualisieren' },
       },

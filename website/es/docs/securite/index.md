@@ -17,7 +17,7 @@ realizado ninguna auditoría externa (véase [Pruebas, revisión y evaluación](
 ## Un núcleo aislado posee las claves { #un-noyau-isole-detient-les-cles }
 
 El núcleo `hirzla-core` es un proceso distinto de la aplicación, de la extensión y de la línea de
-comandos. Desde la 2.1.0, cada bóveda abierta tiene su propio núcleo (16 bóvedas como máximo).
+comandos. Desde la 2.1.0, cada bóveda desbloqueada tiene su propio núcleo (16 bóvedas como máximo).
 
 - Los clientes se comunican con él por un canal local: socket Unix en un directorio `0700` en
   Linux y macOS, tubería con nombre en Windows. No se abre ningún puerto TCP.
@@ -84,7 +84,7 @@ sustituida por el servidor.
 | Bloqueo automático | Tras 300 s de inactividad (ajustable de 30 s a 24 h), al suspender el equipo, al bloquear la sesión |
 | Portapapeles | Se borra tras 30 s (ajustable de 5 a 600 s), solo si su contenido no ha cambiado entretanto |
 | Intentos de contraseña | 3 fallos libres y después una espera creciente hasta 300 s |
-| Relleno | En el origen exacto registrado, decidido por el núcleo |
+| Autorrelleno | En el origen exacto registrado, decidido por el núcleo |
 
 !!! warning "Limitación"
     En Linux, el bloqueo al suspender y al bloquear la sesión depende de la aplicación de

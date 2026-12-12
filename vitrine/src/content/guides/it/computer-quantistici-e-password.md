@@ -116,7 +116,7 @@ Per ogni operazione a chiave pubblica, Hirzla combina un algoritmo classico e un
 | Derivazione | HKDF-SHA-512 | RFC 5869 |
 | Password principale | Argon2id, minimo 64 MiB, calibrato per postazione | RFC 9106 |
 
-ML-KEM-1024 e ML-DSA-87 corrispondono al livello 5 del NIST, quello che l’ANSSI raccomanda preferibilmente. La crittografia post-quantistica si applica alla condivisione degli scomparti, alla firma di ogni modifica, all’assegnazione dei ruoli, al manifesto degli eseguibili e ai pacchetti di aggiornamento. Il trasporto verso il server usa TLS 1.3 con un gruppo ibrido, ma il contenuto è comunque cifrato end-to-end prima di partire.
+ML-KEM-1024 e ML-DSA-87 corrispondono al livello 5 del NIST, quello che l’ANSSI raccomanda preferibilmente. La crittografia post-quantistica si applica alla condivisione degli armadietti, alla firma di ogni modifica, all’assegnazione dei ruoli, al manifesto degli eseguibili e ai pacchetti di aggiornamento. Il trasporto verso il server usa TLS 1.3 con un gruppo ibrido, ma il contenuto è comunque cifrato end-to-end prima di partire.
 
 Che cosa Hirzla non fa, o non fa ancora:
 

@@ -48,7 +48,7 @@ cassaforte e chiude Hirzla.*). Vedere [Bloccare e sbloccare](deverrouillage.md).
 
 Nell'elenco delle applicazioni, **Avertir de nouveau** (*Avvisa di nuovo*) ripristina l'avviso per
 un'applicazione, **Avertir de nouveau pour toutes** (*Avvisa di nuovo per tutte*) per tutte.
-Vedere [Compilazione automatica](saisie-automatique.md).
+Vedere [Digitazione automatica](saisie-automatique.md).
 
 ![Scheda Sur ce poste: area di notifica e applicazioni senza avviso di digitazione](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Sur ce poste: area di notifica e applicazioni senza avviso di digitazione](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -106,10 +106,10 @@ Vedere [Bloccare e sbloccare](deverrouillage.md).
 
 | Impostazione | Limiti | Predefinito |
 | --- | --- | --- |
-| Parts à créer (*Parti da creare*) | Da 2 a 16 | 3 |
-| Parts nécessaires (*Parti necessarie*) | Da 2 a 16 | 2 |
+| Parts à créer (*Frammenti da creare*) | Da 2 a 16 | 3 |
+| Parts nécessaires (*Frammenti necessari*) | Da 2 a 16 | 2 |
 
-**Créer le kit…** (*Crea il kit…*) scrive le parti in una cartella scelta; diventa **Remplacer le
+**Créer le kit…** (*Crea il kit…*) scrive i frammenti in una cartella scelta; diventa **Remplacer le
 kit…** (*Sostituisci il kit…*) quando esiste un kit. **Retirer le kit** (*Rimuovi il kit*) lo
 elimina. Vedere [Kit di recupero e password principale](recouvrement.md).
 
@@ -134,8 +134,8 @@ consente (`LimitMEMLOCK=infinity` per il servizio, per esempio): vedere
 
 | Scheda | Che cosa fa | Pagina |
 | --- | --- | --- |
-| Importer (*Importa*) | **Importer un fichier CSV…** (*Importa un file CSV…*), **Importer depuis KeePass (KDBX)…** (*Importa da KeePass (KDBX)…*), **Importer un export de casier…** (*Importa un'esportazione di scomparto…*); tutto va nello scomparto personale, tranne l'esportazione di scomparto, che crea un nuovo scomparto | [Importare](importer.md) |
-| Export chiffré d'un casier (*Esportazione cifrata di uno scomparto*) | «Casier» (*Scomparto*), poi «Phrase de passe tirée par Hirzla (huit mots, recommandé)» (*Passphrase estratta da Hirzla, otto parole, consigliato*; predefinito) o «Mot de passe choisi» (*Password scelta*, almeno 16 caratteri), e **Exporter…** (*Esporta…*) | [Esportare uno scomparto](exporter-un-casier.md) |
+| Importer (*Importa*) | **Importer un fichier CSV…** (*Importa un file CSV…*), **Importer depuis KeePass (KDBX)…** (*Importa da KeePass (KDBX)…*), **Importer un export de casier…** (*Importa un'esportazione di armadietto…*); tutto va nell'armadietto personale, tranne l'esportazione di armadietto, che crea un nuovo armadietto | [Importare](importer.md) |
+| Export chiffré d'un casier (*Esportazione cifrata di un armadietto*) | «Casier» (*Armadietto*), poi «Phrase de passe tirée par Hirzla (huit mots, recommandé)» (*Passphrase estratta da Hirzla, otto parole, consigliato*; predefinito) o «Mot de passe choisi» (*Password scelta*, almeno 16 caratteri), e **Exporter…** (*Esporta…*) | [Esportare un armadietto](exporter-un-casier.md) |
 | Supprimer ce coffre (*Elimina questa cassaforte*) | **Supprimer ce coffre…** (*Elimina questa cassaforte…*) cancella da questa postazione la cassaforte visualizzata, dopo due conferme | [Eliminare una cassaforte](supprimer-un-coffre.md) |
 
 ## Vista Server { #vue-serveur }

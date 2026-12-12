@@ -100,7 +100,7 @@ Lo que aporta en el día a día:
 
 - **Contraseñas únicas** gracias al generador, lo que limita una filtración al único servicio afectado.
 - **Un historial de las versiones** de cada secreto, para recuperar el valor antiguo mientras lo cambia en todas partes.
-- **Un autocompletado limitado a la dirección exacta**, en `https`, y solo cuando usted lo pide, mediante la extensión de navegador.
+- **Un autorrelleno limitado a la dirección exacta**, en `https`, y solo cuando usted lo pide, mediante la extensión de navegador.
 
 En equipo, con un servidor `hirzlad` autoalojado:
 

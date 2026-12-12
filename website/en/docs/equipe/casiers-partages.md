@@ -87,10 +87,10 @@ not recorded in it.
 | Role | Read | Write | Add members | Change or remove roles | Quorum |
 | --- | --- | --- | --- | --- | --- |
 | **Propriétaire** (*Owner*) | Yes | Yes | All roles | Yes | Sets the quorum |
-| **Gestionnaire** (*Manager*) | Yes | Yes | Editor, Reader, No-disclosure user, Auditor | No | No |
+| **Gestionnaire** (*Manager*) | Yes | Yes | Editor, Reader, Blind user, Auditor | No | No |
 | **Éditeur** (*Editor*) | Yes | Yes | No | No | No |
 | **Lecteur** (*Reader*) | Yes | No | No | No | No |
-| **Utilisateur sans divulgation** (*No-disclosure user*) | No | No | No | No | No |
+| **Utilisateur sans divulgation** (*Blind user*) | No | No | No | No | No |
 | **Auditeur** (*Auditor*) | No | No | No | No | No |
 
 - Only an owner appoints an owner or a manager, changes a role or removes another member. A

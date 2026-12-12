@@ -35,7 +35,7 @@ ihm, ohne seine Schlüssel zu sehen, und der Server `hirzlad` erhält nur versch
 | `apps/desktop` | Arbeitsplatzanwendung | Tauri 2. Ein Rust-Prozess als Client des Kerns und eine isolierte Webansicht in HTML, CSS und JavaScript ohne Framework. |
 | `apps/extension` | Erweiterung | Firefox und Chromium-Browser, Manifest V3, standardmäßig ohne Content-Script. |
 | `apps/native-host` | `hirzla-native-host` | Native-Messaging-Host: übersetzt die Nachrichten der Erweiterung für den Kern, unter einem eingeschränkten Profil „Browser“. |
-| `apps/release-signer` | `hirzla-signer` | Werkzeug des Herausgebers: Herausgeberschlüssel, Client-Manifeste, Update-Pakete. Wird nie an Arbeitsplätze ausgeliefert (ADR 0043). |
+| `apps/release-signer` | `hirzla-signer` | Werkzeug des Herausgebers: Herausgeberschlüssel, Client-Manifeste, Aktualisierungspakete. Wird nie an Arbeitsplätze ausgeliefert (ADR 0043). |
 | `apps/mobile` | Android-App | In Entwicklung (ADR 0080): `core` (Kern für den Dienst `:core`), `src-tauri` (Oberfläche), `vaults` (Tresore des Smartphones, mit iOS geteilt). |
 | `apps/ios` | iOS-App | In Entwicklung (ADR 0090): `core` (Kern in einem Thread der Anwendung und C-ABI `hirzla.h`), SwiftUI-Oberfläche. |
 | `sdk/go` | Go-Client | Client für den Gateway-Agenten des Hornn-Bastions (Maschinenmitglied), ohne Kryptografie oder Abhängigkeit. |
@@ -96,7 +96,7 @@ Zugriffssteuerungsliste für den Prozess. Einzelheiten und Grenzen finden Sie un
 | Arbeitsplatz ↔ Server | TLS 1.3 mit hybridem Schlüsselaustausch, danach Authentifizierung über die hybriden Schlüssel von Server und Gerät, an die Sitzung gebunden. Jeder Inhalt ist bereits Ende-zu-Ende-verschlüsselt, bevor er in den Kanal gelangt (ADR 0003, 0032). |
 | Administration des Servers | Eigener Port, Client-Zertifikat erforderlich, Werkzeug `hirzlad admin` (ADR 0028, 0053). |
 | Server ↔ Siegel | Der Wurzelschlüssel des Servers wird mit Shamir auf Treuhänder aufgeteilt; der Server startet versiegelt und wartet auf ein Quorum von Anteilen. |
-| Herausgeber ↔ Arbeitsplatz | Client-Manifest und Update-Pakete, signiert mit dem hybriden Herausgeberschlüssel; keine Online-Prüfung (ADR 0042, 0043, 0063). |
+| Herausgeber ↔ Arbeitsplatz | Client-Manifest und Aktualisierungspakete, signiert mit dem hybriden Herausgeberschlüssel; keine Online-Prüfung (ADR 0042, 0043, 0063). |
 
 ## Weiterführend { #pour-aller-plus-loin }
 

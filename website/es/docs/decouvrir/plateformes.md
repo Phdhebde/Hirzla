@@ -46,7 +46,7 @@ navegador instalado con el paquete del sistema. Consulte
 | Llave de seguridad FIDO2 | Sí | Sí | Sí (paquete `libudev`) |
 | Bóveda vinculada al equipo | | Sí, en línea de comandos | |
 | Chip TPM | No | | No |
-| Autocompletado en una aplicación | Sí | No | Solo en X11, no en Wayland puro |
+| Escritura automática en una aplicación | Sí | No | Solo en X11, no en Wayland puro |
 | Área de notificación | Sí | Sí | Según el escritorio (GNOME requiere una extensión) |
 | Memoria del núcleo bloqueada (fuera del archivo de intercambio) | No | No | Sí, si el límite `memlock` de la cuenta lo permite |
 | Bloqueo al entrar en suspensión | Sí | Sí | Solo cuando la aplicación está en ejecución |

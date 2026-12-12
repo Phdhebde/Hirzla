@@ -205,7 +205,7 @@ hirzla methods bind
 
 ## Kit de recuperación { #kit-de-recouvrement }
 
-Un kit divide la capacidad de desbloquear la bóveda en N partes, de las que bastan T (reparto de
+Un kit divide la capacidad de desbloquear la bóveda en N fragmentos, de los que bastan T (reparto de
 secreto con umbral). Sirve si olvida la contraseña maestra o pierde el equipo de una bóveda
 vinculada. Consulte [Kit de recuperación y contraseña maestra](../utiliser/recouvrement.md).
 
@@ -218,17 +218,17 @@ hirzla recovery remove
 
 | Comando | Efecto |
 | --- | --- |
-| `recovery status` | «Kit id : T parts sur N rouvrent le coffre.» (*kit id: T partes de N desbloquean la bóveda*), o la ausencia de kit. |
-| `recovery create T N DOSSIER` | Crea un kit de N partes (16 como máximo) de las que bastan T (2 como mínimo). Escribe los archivos `hirzla-part-<kit>-<i>.hirzla-part` en DOSSIER, legibles solo por usted, sin sobrescribir nunca un archivo. Un kit anterior deja de funcionar. |
-| `recovery unlock PART…` | Desbloquea la bóveda con T partes y, después, pide dos veces una nueva contraseña maestra (al menos 12 caracteres en el terminal). Inicia el núcleo si es necesario. |
-| `recovery remove` | Retira el kit: sus partes ya no desbloquean la bóveda. |
+| `recovery status` | «Kit id : T parts sur N rouvrent le coffre.» (*kit id: T fragmentos de N desbloquean la bóveda*), o la ausencia de kit. |
+| `recovery create T N DOSSIER` | Crea un kit de N fragmentos (16 como máximo) de los que bastan T (2 como mínimo). Escribe los archivos `hirzla-part-<kit>-<i>.hirzla-part` en DOSSIER, legibles solo por usted, sin sobrescribir nunca un archivo. Un kit anterior deja de funcionar. |
+| `recovery unlock PART…` | Desbloquea la bóveda con T fragmentos y, después, pide dos veces una nueva contraseña maestra (al menos 12 caracteres en el terminal). Inicia el núcleo si es necesario. |
+| `recovery remove` | Retira el kit: sus fragmentos ya no desbloquean la bóveda. |
 
 ```sh
 hirzla recovery create 2 3 ./kit
 hirzla recovery unlock /media/cle1/hirzla-part-1a2b-1.hirzla-part /media/cle2/hirzla-part-1a2b-2.hirzla-part
 ```
 
-Entregue cada parte a una persona o a un lugar distinto, nunca todas en el mismo sitio.
+Entregue cada fragmento a una persona o a un lugar distinto, nunca todos en el mismo sitio.
 
 ## Varias bóvedas { #plusieurs-coffres }
 

@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -2366,7 +2366,7 @@
   <a href="#3-initialiser-le-serveur-et-produire-les-parts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        3. Inicializar el servidor y generar las partes
+        3. Inicializar el servidor y generar los fragmentos
       </span>
     </span>
   </a>
@@ -3592,7 +3592,7 @@
   <a href="#3-initialiser-le-serveur-et-produire-les-parts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        3. Inicializar el servidor y generar las partes
+        3. Inicializar el servidor y generar los fragmentos
       </span>
     </span>
   </a>
@@ -3827,13 +3827,13 @@ error.</p>
 </table>
 <p><code>hirzlad</code> crea sus archivos con la máscara de permisos vigente: ejecútelo con una máscara <code>077</code>
 (véase la unidad systemd más abajo).</p>
-<h2 id="3-initialiser-le-serveur-et-produire-les-parts">3. Inicializar el servidor y generar las partes<a class="headerlink" href="#3-initialiser-le-serveur-et-produire-les-parts" title="Permanent link">&para;</a></h2>
+<h2 id="3-initialiser-le-serveur-et-produire-les-parts">3. Inicializar el servidor y generar los fragmentos<a class="headerlink" href="#3-initialiser-le-serveur-et-produire-les-parts" title="Permanent link">&para;</a></h2>
 <p>La inicialización genera la clave raíz del servidor y la reparte entre <strong>depositarios</strong>: hacen
 falta <code>--threshold</code> de entre <code>--shares</code> para desellar el servidor. Elija estos números antes de
 empezar (<a href="../sceau/">Sello, depositarios y desellado</a>). Solo se hace una vez.</p>
 <ol>
 <li>
-<p>Cree una carpeta en memoria para las partes, para que no toquen el disco:</p>
+<p>Cree una carpeta en memoria para los fragmentos, para que no toquen el disco:</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-m<span class="w"> </span><span class="m">0700</span><span class="w"> </span>-o<span class="w"> </span>hirzlad<span class="w"> </span>-g<span class="w"> </span>hirzlad<span class="w"> </span>/run/hirzlad-parts
 </code></pre></div>
 </li>
@@ -3865,11 +3865,11 @@ empezar (<a href="../sceau/">Sello, depositarios y desellado</a>). Solo se hace 
 <li>Borre la carpeta: <code>sudo rm -r /run/hirzlad-parts</code>.</li>
 </ol>
 <p><code>init</code> rechaza un directorio que ya contiene un servidor. Se rechaza un umbral inferior a 2 o
-superior al número de partes; el número de partes llega hasta 255.</p>
+superior al número de fragmentos; el número de fragmentos llega hasta 255.</p>
 <div class="admonition warning">
-<p class="admonition-title">Las partes están en claro</p>
+<p class="admonition-title">Los fragmentos están en claro</p>
 <p>Un archivo <code>share-N.bin</code> no está protegido por contraseña. Cualquiera que reúna el umbral de
-partes y una copia del directorio de datos puede desellar el servidor. Las partes no abren
+fragmentos y una copia del directorio de datos puede desellar el servidor. Los fragmentos no abren
 ningún secreto de usuario, pero exponen los metadatos que el servidor mantiene sellados.</p>
 </div>
 <h2 id="4-preparer-les-certificats-tls">4. Preparar los certificados TLS<a class="headerlink" href="#4-preparer-les-certificats-tls" title="Permanent link">&para;</a></h2>

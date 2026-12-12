@@ -43,7 +43,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   },
   {
     id: 'bail',
-    term: 'Befristete Freigabe',
+    term: 'Befristeter Zugriff',
     aka: ['bail', 'lease'],
     definition: 'Zeitlich begrenzter Zugriff auf ein Geheimnis.',
     see: ['scelle', 'casier'],

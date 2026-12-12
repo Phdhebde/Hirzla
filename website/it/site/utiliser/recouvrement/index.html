@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Prevedere la perdita della password principale con un kit di recupero in più parti, riaprire la cassaforte per password con il kit e cambiare la password.">
+        <meta name="description" content="Prevedere la perdita della password principale con un kit di recupero in più frammenti, riaprire la cassaforte con il kit e cambiare la password.">
       
       
         <meta name="author" content="Progetto Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/utiliser/recouvrement/">
   <meta property="og:title" content="Kit di recupero e password principale">
-  <meta property="og:description" content="Prevedere la perdita della password principale con un kit di recupero in più parti, riaprire la cassaforte per password con il kit e cambiare la password.">
+  <meta property="og:description" content="Prevedere la perdita della password principale con un kit di recupero in più frammenti, riaprire la cassaforte con il kit e cambiare la password.">
   <meta property="og:url" content="https://docs.hirzla.fr/it/utiliser/recouvrement/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, gestore di password post-quantistico, libero e gratuito">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kit di recupero e password principale">
-  <meta name="twitter:description" content="Prevedere la perdita della password principale con un kit di recupero in più parti, riaprire la cassaforte per password con il kit e cambiare la password.">
+  <meta name="twitter:description" content="Prevedere la perdita della password principale con un kit di recupero in più frammenti, riaprire la cassaforte con il kit e cambiare la password.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/it/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Kit di recupero e password principale",
-    "description": "Prevedere la perdita della password principale con un kit di recupero in più parti, riaprire la cassaforte per password con il kit e cambiare la password.",
+    "description": "Prevedere la perdita della password principale con un kit di recupero in più frammenti, riaprire la cassaforte con il kit e cambiare la password.",
     "url": "https://docs.hirzla.fr/it/utiliser/recouvrement/",
     "inLanguage": "it-IT",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1412,7 +1412,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1574,7 +1574,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1628,7 +1628,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -2014,7 +2014,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2231,7 +2231,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3732,32 +3732,32 @@
 <h1 id="kit-di-recupero-e-password-principale">Kit di recupero e password principale<a class="headerlink" href="#kit-di-recupero-e-password-principale" title="Permanent link">&para;</a></h1>
 <p>Senza password principale né kit di recupero, una cassaforte Hirzla non può essere riaperta:
 nessuno, nemmeno l'editore, possiede una chiave di emergenza. Il kit di recupero suddivide una
-chiave di emergenza in più parti; un numero scelto di queste parti, riunite, riapre la cassaforte
+chiave di emergenza in più frammenti; un numero scelto di questi frammenti, riuniti, riapre la cassaforte
 e impone una nuova password principale. Disponibile dalla versione 1.0.0 (ADR 0034).</p>
 <h2 id="comment-fonctionne-le-kit">Come funziona il kit<a class="headerlink" href="#comment-fonctionne-le-kit" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Si scelgono <strong>n</strong> parti da creare e <strong>t</strong> parti necessarie, da 2 a 16 (per impostazione
-  predefinita 3 parti, di cui 2 necessarie). Qualsiasi combinazione di t parti riapre la
-  cassaforte; t − 1 parti non rivelano nulla.</li>
-<li>Ogni parte è un file <code>.hirzla-part</code>, specifico di questa cassaforte e di questo kit. La
+<li>Si scelgono <strong>n</strong> frammenti da creare e <strong>t</strong> frammenti necessari, da 2 a 16 (per impostazione
+  predefinita 3 frammenti, di cui 2 necessari). Qualsiasi combinazione di t frammenti riapre la
+  cassaforte; t − 1 frammenti non rivelano nulla.</li>
+<li>Ogni frammento è un file <code>.hirzla-part</code>, specifico di questa cassaforte e di questo kit. La
   cassaforte non conserva la chiave di emergenza stessa.</li>
 <li>Una cassaforte ha <strong>al massimo un kit</strong>. Crearne uno nuovo sostituisce il precedente: le
-  vecchie parti non sbloccano più la cassaforte.</li>
+  vecchi frammenti non sbloccano più la cassaforte.</li>
 <li>Il kit resta valido dopo l'uso, e un cambio di password principale non lo modifica.</li>
 <li>L'esistenza di un kit e i suoi numeri t e n sono leggibili nell'intestazione della cassaforte,
   senza sbloccarla: è ciò che permette di mostrare «Ouvrir avec le kit» (<em>Sblocca con il kit</em>) su
   una cassaforte bloccata.</li>
 </ul>
 <div class="admonition warning">
-<p class="admonition-title">t parti valgono quanto la password principale</p>
-<p>Riunite, t parti sbloccano la cassaforte come la password. Consegnare ogni parte a una
-persona di fiducia diversa, o conservarle in luoghi distinti (chiavetta USB in una
-cassaforte, busta sigillata). Non tenere t parti nello stesso posto, né sulla postazione.</p>
+<p class="admonition-title">t frammenti valgono quanto la password principale</p>
+<p>Riuniti, t frammenti sbloccano la cassaforte come la password. Consegnare ogni frammento a una
+persona di fiducia diversa, o conservarli in luoghi distinti (chiavetta USB in una
+cassaforte, busta sigillata). Non tenere t frammenti nello stesso posto, né sulla postazione.</p>
 </div>
 <h2 id="creer-le-kit">Creare il kit<a class="headerlink" href="#creer-le-kit" title="Permanent link">&para;</a></h2>
 <p>Il percorso di creazione della cassaforte lo propone al passaggio «Prévoyez l'oubli du mot de
 passe maître» (<em>Preveda la perdita della password principale</em>), con <strong>Créer le kit de
-recouvrement…</strong> (<em>Crea il kit di recupero…</em>): 3 parti, di cui 2 necessarie.</p>
+recouvrement…</strong> (<em>Crea il kit di recupero…</em>): 3 frammenti, di cui 2 necessari.</p>
 <p><img alt="Passaggio Prévoyez l'oubli du mot de passe maître del primo avvio" class="capture clair" height="1031" loading="lazy" src="/assets/captures/parcours-recouvrement-clair.webp" width="1600" />
 <img alt="Passaggio Prévoyez l'oubli du mot de passe maître del primo avvio" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/parcours-recouvrement-sombre.webp" width="1600" /></p>
 <p>Per scegliere i numeri, o se si è fatto clic su «Plus tard, depuis les réglages» (<em>Più tardi,
@@ -3765,39 +3765,39 @@ dalle impostazioni</em>):</p>
 <ol>
 <li>Aprire <strong>Réglages › Sécurité › Kit de recouvrement</strong> (<em>Impostazioni › Sicurezza › Kit di
    recupero</em>).</li>
-<li>Impostare <strong>Parts à créer</strong> (<em>Parti da creare</em>, n) e <strong>Parts nécessaires</strong> (<em>Parti
-   necessarie</em>, t).</li>
+<li>Impostare <strong>Parts à créer</strong> (<em>Frammenti da creare</em>, n) e <strong>Parts nécessaires</strong> (<em>Frammenti
+   necessari</em>, t).</li>
 <li>Fare clic su <strong>Créer le kit…</strong> (<em>Crea il kit…</em>) (o <strong>Remplacer le kit…</strong>, <em>Sostituisci il
    kit…</em>, se esiste già un kit, dopo conferma) e scegliere una cartella.</li>
-<li>L'applicazione mostra «Kit N créé : t parts sur n rouvrent le coffre.» (<em>Kit N creato: t parti
+<li>L'applicazione mostra «Kit N créé : t parts sur n rouvrent le coffre.» (<em>Kit N creato: t frammenti
    su n riaprono la cassaforte.</em>) e l'elenco dei file scritti, leggibili solo dal Suo account.</li>
-<li>Consegnare ogni parte a una persona diversa, poi cancellare i file da questa cartella.</li>
+<li>Consegnare ogni frammento a una persona diversa, poi cancellare i file da questa cartella.</li>
 </ol>
 <p><img alt="Scheda Kit de recouvrement delle impostazioni, con un kit attivo" class="capture clair" height="1031" loading="lazy" src="/assets/captures/kit-de-recouvrement-clair.webp" width="1600" />
 <img alt="Scheda Kit de recouvrement delle impostazioni, con un kit attivo" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/kit-de-recouvrement-sombre.webp" width="1600" /></p>
-<p>La scheda indica «Kit N en place : t parts sur n rouvrent le coffre.» (<em>Kit N attivo: t parti su
+<p>La scheda indica «Kit N en place : t parts sur n rouvrent le coffre.» (<em>Kit N attivo: t frammenti su
 n riaprono la cassaforte.</em>) o, senza kit, «Aucun kit de recouvrement : sans le mot de passe
 maître, le coffre ne peut pas être rouvert.» (<em>Nessun kit di recupero: senza la password
 principale, la cassaforte non può essere riaperta.</em>). <strong>Retirer le kit</strong> (<em>Rimuovi il kit</em>) lo
-elimina: le sue parti non sbloccano più la cassaforte.</p>
+elimina: i suoi frammenti non sbloccano più la cassaforte.</p>
 <h2 id="ouvrir-le-coffre-avec-le-kit">Sbloccare la cassaforte con il kit<a class="headerlink" href="#ouvrir-le-coffre-avec-le-kit" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Riunire almeno t parti e copiarle sulla postazione.</li>
+<li>Riunire almeno t frammenti e copiarli sulla postazione.</li>
 <li>Sulla schermata «Ouvrir le coffre» (<em>Sblocca la cassaforte</em>), fare clic su <strong>Mot de passe
    perdu ? Ouvrir avec le kit de recouvrement</strong> (<em>Password persa? Sblocca con il kit di
    recupero</em>; il link compare solo se esiste un kit).</li>
-<li>Fare clic su <strong>Choisir les parts…</strong> (<em>Scegli le parti…</em>) e selezionare i file <code>.hirzla-part</code>.</li>
+<li>Fare clic su <strong>Choisir les parts…</strong> (<em>Scegli i frammenti…</em>) e selezionare i file <code>.hirzla-part</code>.</li>
 <li>Inserire una <strong>Nouveau mot de passe maître</strong> (<em>Nuova password principale</em>, almeno 12
    caratteri) e la sua <strong>Confirmation</strong> (<em>Conferma</em>).</li>
 <li>Fare clic su <strong>Ouvrir le coffre</strong> (<em>Sblocca la cassaforte</em>). L'applicazione annuncia «Coffre
    ouvert avec le kit de recouvrement. Votre nouveau mot de passe maître est en place.»
    (<em>Cassaforte sbloccata con il kit di recupero. La Sua nuova password principale è attiva.</em>).</li>
 </ol>
-<p><img alt="Finestra Ouvrir avec le kit de recouvrement: parti scelte e nuova password" class="capture clair" height="1031" loading="lazy" src="/assets/captures/ouvrir-avec-le-kit-clair.webp" width="1600" />
-<img alt="Finestra Ouvrir avec le kit de recouvrement: parti scelte e nuova password" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/ouvrir-avec-le-kit-sombre.webp" width="1600" /></p>
-<p>Il nucleo verifica ogni parte prima di usarla: una parte di un'altra cassaforte, di un vecchio kit
-o modificata viene rifiutata. Un fallimento conta come un tentativo di sblocco fallito, con la
-stessa attesa imposta dopo diversi tentativi. Cancellare poi le parti dalla postazione.</p>
+<p><img alt="Finestra Ouvrir avec le kit de recouvrement: frammenti scelti e nuova password" class="capture clair" height="1031" loading="lazy" src="/assets/captures/ouvrir-avec-le-kit-clair.webp" width="1600" />
+<img alt="Finestra Ouvrir avec le kit de recouvrement: frammenti scelti e nuova password" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/ouvrir-avec-le-kit-sombre.webp" width="1600" /></p>
+<p>Il nucleo verifica ogni frammento prima di usarlo: un frammento di un'altra cassaforte, di un vecchio kit
+o modificato viene rifiutato. Un fallimento conta come un tentativo di sblocco fallito, con la
+stessa attesa imposta dopo diversi tentativi. Cancellare poi i frammenti dalla postazione.</p>
 <h2 id="changer-le-mot-de-passe-maitre">Cambiare la password principale<a class="headerlink" href="#changer-le-mot-de-passe-maitre" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Aprire <strong>Réglages › Sécurité › Mot de passe maître</strong> (<em>Impostazioni › Sicurezza › Password
@@ -3809,7 +3809,7 @@ stessa attesa imposta dopo diversi tentativi. Cancellare poi le parti dalla post
 </ol>
 <p>Il nucleo sigilla di nuovo la chiave della cassaforte con la nuova password; i segreti non vengono
 cifrati di nuovo. La vecchia password non sblocca più la cassaforte. Il kit di recupero resta
-valido: se si cambia password perché una parte potrebbe essere stata compromessa, creare anche un
+valido: se si cambia password perché un frammento potrebbe essere stato compromesso, creare anche un
 nuovo kit. Per scegliere una buona password, vedere la guida
 <a href="../../guides/mot-de-passe-maitre/">Scegliere una password principale</a>.</p>
 <h2 id="en-ligne-de-commande">Da riga di comando<a class="headerlink" href="#en-ligne-de-commande" title="Permanent link">&para;</a></h2>
@@ -3822,7 +3822,7 @@ nuovo kit. Per scegliere una buona password, vedere la guida
 <p>Vedere <a href="../../cli/coffre/">Casseforti, sblocco, recupero</a>.</p>
 <h2 id="mode-serveur-et-coffre-lie-au-poste">Modalità Server e cassaforte legata alla postazione<a class="headerlink" href="#mode-serveur-et-coffre-lie-au-poste" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Il kit riapre la <strong>cassaforte locale</strong> di questa postazione. Gli scomparti condivisi di un
+<li>Il kit riapre la <strong>cassaforte locale</strong> di questa postazione. Gli armadietti condivisi di un
   server seguono regole proprie (ruoli, quorum): il kit non conferisce alcun diritto in più su di
   essi.</li>
 <li>Una cassaforte legata a una postazione (<code>hirzla methods bind</code>, macOS) si sblocca su un altro
@@ -3870,7 +3870,7 @@ nuovo kit. Per scegliere una buona password, vedere la guida
       <nav class="md-footer__inner md-grid" aria-label="Piede" >
         
           
-          <a href="../exporter-un-casier/" class="md-footer__link md-footer__link--prev" aria-label="Precedente: Esportare uno scomparto">
+          <a href="../exporter-un-casier/" class="md-footer__link md-footer__link--prev" aria-label="Precedente: Esportare un armadietto">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -3880,7 +3880,7 @@ nuovo kit. Per scegliere una buona password, vedere la guida
                 Precedente
               </span>
               <div class="md-ellipsis">
-                Esportare uno scomparto
+                Esportare un armadietto
               </div>
             </div>
           </a>

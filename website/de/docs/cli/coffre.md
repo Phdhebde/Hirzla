@@ -208,7 +208,7 @@ hirzla methods bind
 
 ## Wiederherstellungskit { #kit-de-recouvrement }
 
-Ein Kit teilt die Möglichkeit, den Tresor zu öffnen, in N Teile auf, von denen T genügen
+Ein Kit teilt die Möglichkeit, den Tresor zu öffnen, in N Anteile auf, von denen T genügen
 (Schwellenwert-Geheimnisteilung). Es dient, wenn Sie das Master-Passwort vergessen oder den
 Arbeitsplatz eines gebundenen Tresors verlieren. Siehe
 [Wiederherstellungskit und Master-Passwort](../utiliser/recouvrement.md).
@@ -222,17 +222,17 @@ hirzla recovery remove
 
 | Befehl | Wirkung |
 | --- | --- |
-| `recovery status` | „Kit id : T parts sur N rouvrent le coffre.“ (*Kit id: T von N Teilen öffnen den Tresor wieder.*) oder die Meldung, dass kein Kit existiert. |
-| `recovery create T N DOSSIER` | Erstellt ein Kit aus N Teilen (höchstens 16), von denen T genügen (mindestens 2). Schreibt die Dateien `hirzla-part-<kit>-<i>.hirzla-part` in DOSSIER, nur für Sie lesbar, ohne je eine Datei zu überschreiben. Ein altes Kit funktioniert nicht mehr. |
-| `recovery unlock PART…` | Entsperrt den Tresor mit T Teilen und fragt dann zweimal ein neues Master-Passwort ab (mindestens 12 Zeichen am Terminal). Startet den Kern bei Bedarf. |
-| `recovery remove` | Entfernt das Kit: Seine Teile öffnen den Tresor nicht mehr. |
+| `recovery status` | „Kit id : T parts sur N rouvrent le coffre.“ (*Kit id: T von N Anteilen öffnen den Tresor wieder.*) oder die Meldung, dass kein Kit existiert. |
+| `recovery create T N DOSSIER` | Erstellt ein Kit aus N Anteilen (höchstens 16), von denen T genügen (mindestens 2). Schreibt die Dateien `hirzla-part-<kit>-<i>.hirzla-part` in DOSSIER, nur für Sie lesbar, ohne je eine Datei zu überschreiben. Ein altes Kit funktioniert nicht mehr. |
+| `recovery unlock PART…` | Entsperrt den Tresor mit T Anteilen und fragt dann zweimal ein neues Master-Passwort ab (mindestens 12 Zeichen am Terminal). Startet den Kern bei Bedarf. |
+| `recovery remove` | Entfernt das Kit: Seine Anteile öffnen den Tresor nicht mehr. |
 
 ```sh
 hirzla recovery create 2 3 ./kit
 hirzla recovery unlock /media/cle1/hirzla-part-1a2b-1.hirzla-part /media/cle2/hirzla-part-1a2b-2.hirzla-part
 ```
 
-Geben Sie jeden Teil an eine andere Person oder einen anderen Ort, nie alle an dieselbe Stelle.
+Geben Sie jeden Anteil an eine andere Person oder einen anderen Ort, nie alle an dieselbe Stelle.
 
 ## Mehrere Tresore { #plusieurs-coffres }
 

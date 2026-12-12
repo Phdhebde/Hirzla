@@ -10,7 +10,7 @@ file, tutti i suoi segreti e le chiavi dei suoi metodi di sblocco. Senza backup 
 dispositivi, ciò che viene eliminato non può essere recuperato.
 
 !!! warning "Prima di eliminare"
-    Esegua un'[esportazione cifrata](exporter-un-casier.md) degli scomparti da conservare, o una
+    Esegua un'[esportazione cifrata](exporter-un-casier.md) degli armadietti da conservare, o una
     copia del file della cassaforte, se potrebbe averne bisogno. L'eliminazione è irreversibile.
 
 ## Dall'applicazione { #depuis-lapplication }
@@ -61,34 +61,34 @@ dall'elenco e ne **conserva** il file. Vedere [Più casseforti](plusieurs-coffre
 | Cancellato da Hirzla | Non cancellato |
 | --- | --- |
 | Il file della cassaforte | Le copie fatte altrove: backup, esportazioni, sincronizzazione di file (OneDrive, Dropbox, Nextcloud…) |
-| Le chiavi hardware dei suoi metodi (Windows Hello, Touch ID, chiave FIDO2, legame alla postazione) | Le parti del kit di recupero consegnate a terzi (senza il file non sbloccano più nulla) |
-| L'allegato della modalità Server e la copia locale degli scomparti condivisi | La registrazione del dispositivo sul server (vedere più avanti) |
+| Le chiavi hardware dei suoi metodi (Windows Hello, Touch ID, chiave FIDO2, legame alla postazione) | I frammenti del kit di recupero consegnati a terzi (senza il file non sbloccano più nulla) |
+| L'allegato della modalità Server e la copia locale degli armadietti condivisi | La registrazione del dispositivo sul server (vedere più avanti) |
 | La voce della cassaforte nell'elenco delle casseforti | |
 
 !!! warning "Limitazione"
     Hirzla elimina il file senza sovrascriverlo. Su un disco SSD o su un file system con
     journaling, sovrascrivere con zeri non garantisce nulla: blocchi del vecchio file possono
     restare leggibili sul supporto. Restano cifrati e si sbloccano solo con la password
-    principale o con t parti del kit. Per un supporto da distruggere, cifrare l'intero disco
+    principale o con t frammenti del kit. Per un supporto da distruggere, cifrare l'intero disco
     (BitLocker, FileVault, LUKS) e cancellarlo con gli strumenti del sistema.
 
 ## Cassaforte collegata a un server { #coffre-relie-a-un-serveur }
 
-In modalità Server, l'eliminazione cancella anche la copia locale degli scomparti condivisi e il
-collegamento al server. Ma il dispositivo **resta registrato** sul server e negli scomparti
+In modalità Server, l'eliminazione cancella anche la copia locale degli armadietti condivisi e il
+collegamento al server. Ma il dispositivo **resta registrato** sul server e negli armadietti
 condivisi. La finestra lo dice: «Ce poste reste inscrit au serveur. Révoquez-le depuis un autre
 appareil de certification (Serveur › Vos appareils) pour que les casiers partagés changent de
 clé.» (*Questa postazione resta registrata sul server. La revochi da un altro dispositivo di
-certificazione, Server › I propri dispositivi, affinché gli scomparti condivisi cambino chiave.*)
+certificazione, Server › I propri dispositivi, affinché gli armadietti condivisi cambino chiave.*)
 
 1. Su un altro dei propri dispositivi di certificazione, aprire **Serveur › Vos appareils**
    (*Server › I propri dispositivi*).
-2. Fare clic su **Révoquer** (*Revoca*) sulla riga del dispositivo eliminato. Gli scomparti
+2. Fare clic su **Révoquer** (*Revoca*) sulla riga del dispositivo eliminato. Gli armadietti
    condivisi cambiano chiave.
 
 Vedere [I propri dispositivi](../equipe/appareils.md). Se la postazione eliminata era il Suo unico
 dispositivo di certificazione, non può più revocarla da sé: chieda ai proprietari dei Suoi
-scomparti condivisi di rimuoverLa e avvisi l'amministratore del server.
+armadietti condivisi di rimuoverLa e avvisi l'amministratore del server.
 
 !!! warning "Non ancora disponibile"
     Proposta (ADR 0091, parte B) ma non ancora implementata: l'uscita del dispositivo dal server

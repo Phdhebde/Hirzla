@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -2042,7 +2042,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2259,7 +2259,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3765,7 +3765,7 @@
 
 <h1 id="i-suoi-dispositivi">I Suoi dispositivi<a class="headerlink" href="#i-suoi-dispositivi" title="Permanent link">&para;</a></h1>
 <p>In modalità Server, il Suo account può comprendere più dispositivi: ciascuno riceve i Suoi
-scomparti condivisi, con una propria cassaforte e una propria password principale. La scheda
+armadietti condivisi, con una propria cassaforte e una propria password principale. La scheda
 <strong>Serveur › Vos appareils</strong> (<em>Server › I Suoi dispositivi</em>) li elenca e consente di revocare un
 dispositivo perso, rubato o eliminato. Queste funzioni sono disponibili dalla versione 2.1.0, come
 la registrazione di un dispositivo (ADR 0081, annunciata nelle note della 2.0.0, che non è stata
@@ -3774,7 +3774,7 @@ pubblicata).</p>
 <p>La postazione che si è unita per prima al server detiene la Sua <strong>chiave di membro</strong>: è un
 <strong>dispositivo di certificazione</strong>. Solo esso può aggiungere un dispositivo al Suo account e
 revocare un dispositivo. Un dispositivo aggiunto successivamente non è <strong>mai</strong> un dispositivo di
-certificazione: legge e scrive nei Suoi scomparti condivisi, ma non può né registrare né revocare.</p>
+certificazione: legge e scrive nei Suoi armadietti condivisi, ma non può né registrare né revocare.</p>
 <h2 id="la-liste-de-vos-appareils">L'elenco dei Suoi dispositivi<a class="headerlink" href="#la-liste-de-vos-appareils" title="Permanent link">&para;</a></h2>
 <p><strong>Serveur › Vos appareils</strong> mostra i dispositivi registrati a Suo nome, così come questa
 postazione li conosce dall'ultima sincronizzazione:</p>
@@ -3783,7 +3783,7 @@ postazione li conosce dall'ultima sincronizzazione:</p>
   del suo identificativo;</li>
 <li>il <strong>codice</strong> che il dispositivo mostrava quando si è unito al Suo account (20 caratteri in
   gruppi di cinque): è ciò che Le consente di riconoscere un telefono o una postazione;</li>
-<li>la data di registrazione, poi il numero di scomparti che legge, oppure «révoqué» (<em>revocato</em>);</li>
+<li>la data di registrazione, poi il numero di armadietti che legge, oppure «révoqué» (<em>revocato</em>);</li>
 <li>un pulsante <strong>Révoquer</strong> (<em>Revoca</em>) per ogni altro dispositivo attivo.</li>
 </ul>
 <p><img alt="Scheda Vos appareils: questa postazione, poi un altro dispositivo attivo" class="capture" height="732" loading="lazy" src="/assets/captures/vos-appareils-clair.webp" width="1296" /></p>
@@ -3793,7 +3793,7 @@ postazione li conosce dall'ultima sincronizzazione:</p>
 comando</strong>. L'applicazione per computer sa certificare un nuovo dispositivo, ma non sa essere essa
 stessa il nuovo dispositivo: al primo avvio propone solo di creare una cassaforte.</p>
 <p>Le servono: il link di invito del server (lo stesso usato per unirsi), il Suo dispositivo di
-certificazione a portata di mano e almeno <strong>uno scomparto condiviso</strong> nel Suo account.</p>
+certificazione a portata di mano e almeno <strong>un armadietto condiviso</strong> nel Suo account.</p>
 <p><strong>Sulla nuova postazione</strong> (N):</p>
 <ol>
 <li>Esegua <code>hirzla coffres enroler ALIAS LIEN</code> in un terminale (ALIAS è il nome locale della nuova
@@ -3822,7 +3822,7 @@ certificazione a portata di mano e almeno <strong>uno scomparto condiviso</stron
 <li>Il comando risponde «Appareil enrôlé : le coffre est rattaché à votre compte et
    synchronisé.» (<em>Dispositivo registrato: la cassaforte è collegata al Suo account e
    sincronizzata.</em>). Il dispositivo di certificazione annuncia «Appareil ajouté à N casier(s)
-   partagé(s).» (<em>Dispositivo aggiunto a N scomparti condivisi.</em>).</li>
+   partagé(s).» (<em>Dispositivo aggiunto a N armadietti condivisi.</em>).</li>
 </ol>
 <p>Da riga di comando, il dispositivo di certificazione esegue i passaggi da 3 a 6 con
 <code>hirzla appareil ajouter CODE</code>, e <code>hirzla serveur invitation</code> mostra il link (con un codice QR in
@@ -3831,15 +3831,15 @@ invito come codice QR</em>) dell'applicazione fa lo stesso.</p>
 <div class="admonition warning">
 <p class="admonition-title">Limitazione</p>
 <ul>
-<li>Il nuovo dispositivo riceve i Suoi <strong>scomparti condivisi</strong>, non lo scomparto personale del
+<li>Il nuovo dispositivo riceve i Suoi <strong>armadietti condivisi</strong>, non l'armadietto personale del
   dispositivo di certificazione: ogni dispositivo ha il proprio.</li>
 <li>L'appuntamento dura <strong>10 minuti</strong>. Trascorso questo tempo: «L'appareil ne s'est pas
   présenté en 10 minutes : recommencez.» (<em>Il dispositivo non si è presentato entro 10
   minuti: ricominci.</em>).</li>
-<li>Senza uno scomparto condiviso nel Suo account, l'aggiunta viene rifiutata. Crei prima uno
-  scomparto condiviso (vedere <a href="../casiers-partages/">Scomparti condivisi e ruoli</a>).</li>
-<li>Un server in versione 1.x rifiuta la registrazione: «Ce serveur ne permet pas encore
-  l'enrôlement» (<em>Questo server non consente ancora la registrazione</em>).</li>
+<li>Senza un armadietto condiviso nel Suo account, l'aggiunta viene rifiutata. Crei prima un
+  armadietto condiviso (vedere <a href="../casiers-partages/">Armadietti condivisi e ruoli</a>).</li>
+<li>Un server in versione 1.x rifiuta la registrazione del dispositivo: «Ce serveur ne permet pas encore
+  l'enrôlement» (<em>Questo server non consente ancora la registrazione del dispositivo</em>).</li>
 </ul>
 </div>
 <div class="admonition note">
@@ -3856,18 +3856,18 @@ comando può unirsi al Suo account. Vedere <a href="../../installer/telephones/"
 <li>Legga la conferma <strong>Révoquer cet appareil ?</strong> (<em>Revocare questo dispositivo?</em>) e faccia clic
    su <strong>Révoquer</strong>.</li>
 <li>L'applicazione annuncia «Appareil révoqué dans N casier(s). Leur clé a tourné.» (<em>Dispositivo
-   revocato in N scomparti. La loro chiave è stata ruotata.</em>) e mostra l'elenco dei <strong>segreti da
+   revocato in N armadietti. La loro chiave è stata ruotata.</em>) e mostra l'elenco dei <strong>segreti da
    cambiare</strong>.</li>
 </ol>
 <p><img alt="Vos appareils dopo una revoca: dispositivi revocati ed elenco dei segreti da cambiare" class="capture" height="1308" loading="lazy" src="/assets/captures/appareil-revoque-clair.webp" width="1296" /></p>
 <p>Che cosa fa la revoca:</p>
 <ul>
-<li>è firmata dalla Sua chiave di membro e pubblicata in ogni scomparto in cui il dispositivo
+<li>è firmata dalla Sua chiave di membro e pubblicata in ogni armadietto in cui il dispositivo
   compare;</li>
-<li>la chiave di ciascuno di questi scomparti <strong>ruota</strong>: il dispositivo non legge più le nuove
+<li>la chiave di ciascuno di questi armadietti <strong>ruota</strong>: il dispositivo non legge più le nuove
   versioni;</li>
 <li>viene iscritta nel registro di trasparenza delle chiavi, anche se il dispositivo non compare in
-  alcuno scomparto;</li>
+  alcun armadietto;</li>
 <li>è <strong>definitiva</strong>: un dispositivo revocato non torna indietro. Per riutilizzarlo, lo aggiunga
   come nuovo dispositivo.</li>
 </ul>
@@ -3877,7 +3877,7 @@ chiave di membro. Revochi il dispositivo da un dispositivo di certificazione.</e
 <p>Da riga di comando: <code>hirzla appareil revoquer APPAREIL</code> (conferma con <code>oui</code>, oppure <code>--oui</code> fuori
 da un terminale).</p>
 <h3 id="les-secrets-a-changer">I segreti da cambiare<a class="headerlink" href="#les-secrets-a-changer" title="Permanent link">&para;</a></h3>
-<p>Dopo la revoca, il riquadro elenca i segreti degli scomparti che il dispositivo poteva leggere:
+<p>Dopo la revoca, il riquadro elenca i segreti degli armadietti che il dispositivo poteva leggere:
 «L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier : changez ces
 mots de passe sur leurs sites ou leurs machines, puis mettez-les à jour ici.» (<em>Il dispositivo
 revocato non riceverà più nulla. Ciò che leggeva già potrebbe averlo copiato: cambi queste
@@ -3885,12 +3885,12 @@ password sui rispettivi siti o macchine, poi le aggiorni qui.</em>). Le cambi in
 sensibili.</p>
 <h2 id="effacement-a-la-revocation">Cancellazione alla revoca<a class="headerlink" href="#effacement-a-la-revocation" title="Permanent link">&para;</a></h2>
 <p>Alla successiva connessione al server, un dispositivo revocato verifica la propria revoca firmata,
-poi <strong>cancella i suoi scomparti condivisi</strong> e il suo collegamento al server. Il suo scomparto
+poi <strong>cancella i suoi armadietti condivisi</strong> e il suo collegamento al server. Il suo armadietto
 personale e la sua cassaforte vengono conservati; torna in modalità Self. L'applicazione mostra:
 «Ce poste a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été
 effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez ce poste à votre compte
 comme un nouvel appareil.» (<em>Questa postazione è stata revocata da un altro dei Suoi dispositivi.
-Gli scomparti condivisi sono stati cancellati; il Suo scomparto personale è stato conservato. Per
+Gli armadietti condivisi sono stati cancellati; il Suo armadietto personale è stato conservato. Per
 ritrovarli, aggiunga questa postazione al Suo account come nuovo dispositivo.</em>).</p>
 <div class="admonition warning">
 <p class="admonition-title">Limitazione</p>
@@ -3910,14 +3910,14 @@ proteggono.</p>
 <li>Avvisi il responsabile della sicurezza della Sua organizzazione.</li>
 </ol>
 <p>Se il dispositivo perso era il Suo <strong>unico</strong> dispositivo di certificazione, non può più revocare
-né aggiungere dispositivi da solo. Chieda ai proprietari dei Suoi scomparti condivisi di
+né aggiungere dispositivi da solo. Chieda ai proprietari dei Suoi armadietti condivisi di
 rimuoverLa da ciascuno di essi (la chiave ruota), poi valuti con l'amministratore il seguito da
 dare al Suo account. Il <a href="../../utiliser/recouvrement/">kit di recupero</a> sblocca di nuovo la
 cassaforte solo se possiede ancora una copia del suo file.</p>
 <div class="admonition warning">
 <p class="admonition-title">Non ancora disponibile</p>
 <p>Specificato (ADR 0084) ma non ancora implementato: l'approvazione di un altro dei Suoi
-dispositivi prima di ogni apertura di uno scomparto condiviso, che proteggerebbe anche un
+dispositivi prima di ogni apertura di un armadietto condiviso, che proteggerebbe anche un
 dispositivo rubato insieme alla sua password. Il recupero di un account tramite depositari
 (<code>roles.md</code>) è implementato in una libreria ma non è esposto né nell'applicazione né nella riga
 di comando.</p>
@@ -3987,13 +3987,13 @@ sicurezza. Vedere <a href="../alertes/">Avvisi della modalità Server</a>.</p>
         
         
           
-          <a href="../casiers-partages/" class="md-footer__link md-footer__link--next" aria-label="Successivo: Scomparti condivisi e ruoli">
+          <a href="../casiers-partages/" class="md-footer__link md-footer__link--next" aria-label="Successivo: Armadietti condivisi e ruoli">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Successivo
               </span>
               <div class="md-ellipsis">
-                Scomparti condivisi e ruoli
+                Armadietti condivisi e ruoli
               </div>
             </div>
             <div class="md-footer__button md-icon">

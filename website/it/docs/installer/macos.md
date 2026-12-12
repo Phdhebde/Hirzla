@@ -95,7 +95,7 @@ autorizza dopo un avviso. La cassaforte legata alla Secure Enclave del Mac esist
 di comando (`hirzla methods bind`). Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
 !!! warning "Limitazione"
-    La compilazione automatica in un'altra applicazione non è disponibile su macOS.
+    La digitazione automatica in un'altra applicazione non è disponibile su macOS.
 
 ## Riga di comando { #ligne-de-commande }
 

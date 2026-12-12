@@ -23,7 +23,7 @@ las dos plantillas disponibles (en francés):
 - **Proposer une amélioration** (*Proponer una mejora*): lo que intenta hacer y por qué hoy
   resulta difícil.
 
-Nunca pegue en una incidencia un secreto, un archivo `.hirzla`, una parte del kit de recuperación
+Nunca pegue en una incidencia un secreto, un archivo `.hirzla`, un fragmento del kit de recuperación
 ni un registro sin revisar.
 
 !!! warning "Una vulnerabilidad de seguridad no se notifica en una incidencia pública"

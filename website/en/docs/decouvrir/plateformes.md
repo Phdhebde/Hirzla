@@ -44,8 +44,8 @@ installed from the system's package manager. See [Browser extension](../installe
 | FIDO2 security key | Yes | Yes | Yes (`libudev` package) |
 | Device-bound vault | | Yes, from the command line | |
 | TPM chip | No | | No |
-| Autofill in an application | Yes | No | Under X11 only, not under pure Wayland |
-| Notification area | Yes | Yes | Depends on the desktop (GNOME requires an extension) |
+| Auto-type in an application | Yes | No | Under X11 only, not under pure Wayland |
+| System tray | Yes | Yes | Depends on the desktop (GNOME requires an extension) |
 | Locked core memory (kept out of the swap file) | No | No | Yes, if the account's `memlock` limit allows it |
 | Locking when the computer goes to sleep | Yes | Yes | Only while the application is running |
 

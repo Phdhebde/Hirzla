@@ -20,7 +20,7 @@ versión 2.2.0.
 | Contraseña | Usuario, contraseña, TOTP opcional, direcciones web, notas | Sí | Sí |
 | Nota | Un texto sellado | Sí | Sí |
 | Código TOTP | Solo un código de doble autenticación. Consulte [Códigos TOTP](totp.md) | Sí | Sí |
-| Conexión SSH, Conexión RDP | Host, puerto, usuario, contraseña, salto. Consulte [SSH y RDP](connexions.md) | Sí | Sí |
+| Conexión SSH, Conexión RDP | Host, puerto, usuario, contraseña, host de salto. Consulte [SSH y RDP](connexions.md) | Sí | Sí |
 | Clave SSH | Una clave privada OpenSSH, su clave pública y su frase de contraseña | Sí, desde un archivo | No |
 | Llave de acceso | Una passkey creada por la extensión. Consulte [Llaves de acceso](cles-d-acces.md) | No, solo mediante la extensión | No |
 
@@ -89,7 +89,7 @@ Debajo del título, las acciones más frecuentes del tipo: **Copier le mot de pa
 contraseña*), **Copier l'identifiant** (*Copiar el usuario*), **Copier le code TOTP** (*Copiar el
 código TOTP*), **Copier le contenu** (*Copiar el contenido*; nota) o **Copier la clé publique**
 (*Copiar la clave pública*; clave SSH), y **Saisir dans une application…** (*Escribir en una
-aplicación…*) cuando el sistema lo permite (consulte [Autocompletado](saisie-automatique.md)).
+aplicación…*) cuando el sistema lo permite (consulte [Escritura automática](saisie-automatique.md)).
 
 ### Revelar un campo { #reveler-un-champ }
 
@@ -97,7 +97,7 @@ Un campo secreto muestra puntos y el estado «Scellé» (*Sellado*). El botón c
 («Révéler : mot de passe», *Revelar: contraseña*) lo desella: el estado pasa a «Descellé»
 (*Desellado*) y se muestra una cuenta atrás «Masqué dans 15 s» (*Se ocultará en 15 s*). El campo
 se oculta solo al final del plazo, configurable en **Réglages › Général › Affichage**
-(*Configuración › General › Visualización*; 5, 10, 15 o 30 segundos). El mismo botón («Masquer :
+(*Ajustes › General › Visualización*; 5, 10, 15 o 30 segundos). El mismo botón («Masquer :
 mot de passe», *Ocultar: contraseña*) lo vuelve a ocultar de inmediato.
 
 ![Ficha de una contraseña desellada, con la cuenta atrás «Masqué dans 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -115,7 +115,7 @@ copiada. El portapapeles se borrará en 30 s.*).
 - Se borra tras el plazo, **solo si** el portapapeles todavía lo contiene: lo que haya copiado
   entretanto no se toca. También se borra al bloquear la bóveda y al salir de Hirzla.
 
-El plazo se ajusta en **Réglages › Sécurité › Coffre** (*Configuración › Seguridad › Bóveda*): 10,
+El plazo se ajusta en **Réglages › Sécurité › Coffre** (*Ajustes › Seguridad › Bóveda*): 10,
 20, 30, 60, 120 o 300 segundos; 30 de forma predeterminada.
 
 ## Modificar un secreto { #modifier-un-secret }
@@ -173,7 +173,7 @@ directamente a un secreto o a un comando:
 Elegir un secreto de otra bóveda cambia a la pestaña de esa bóveda. Las acciones ofrecidas:
 «Nouveau secret», «Accueil» (*Inicio*), «Importer des secrets» (*Importar secretos*),
 «Générateur de mots de passe» (*Generador de contraseñas*), «Serveur» (*Servidor*), «Réglages»
-(*Configuración*), «Verrouiller le coffre» (*Bloquear la bóveda*).
+(*Ajustes*), «Verrouiller le coffre» (*Bloquear la bóveda*).
 
 ![Paleta Ctrl+K abierta con la búsqueda «ma», con la lista de secretos](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Paleta Ctrl+K abierta con la búsqueda «ma», con la lista de secretos](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

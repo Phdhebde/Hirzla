@@ -88,7 +88,7 @@ non sa convertire vengono segnalati nel resoconto dell'importazione. Vedere
   tenere il TOTP altrove, o usare una chiave di sicurezza hardware.
 
 !!! warning "Limitazione"
-    L'estensione del browser non compila i codici TOTP, e la compilazione automatica nelle
+    L'estensione del browser non compila i codici TOTP, e la digitazione automatica nelle
     applicazioni non li digita: copiare il codice, poi incollarlo.
 
 ## Da riga di comando { #en-ligne-de-commande }

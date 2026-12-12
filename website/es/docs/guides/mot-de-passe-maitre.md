@@ -105,12 +105,12 @@ de la bóveda con la nueva contraseña, y la anterior ya no desbloquea la bóved
 Nadie puede restablecer su contraseña maestra: no se almacena en ninguna parte, y el modo Self no
 tiene servidor. El **kit de recuperación** es el único recurso.
 
-El kit divide una clave de emergencia en varias partes (archivos `.hirzla-part`); un número
-mínimo de ellas desbloquea la bóveda y obliga a definir una nueva contraseña maestra. Al crear la
-bóveda, Hirzla propone 3 partes, de las cuales bastan 2; en Réglages › Sécurité › Kit de
-recouvrement (*Ajustes › Seguridad › Kit de recuperación*), usted elige de 2 a 16 partes.
+El kit divide una clave de emergencia en varios fragmentos (archivos `.hirzla-part`); un número
+mínimo de ellos desbloquea la bóveda y obliga a definir una nueva contraseña maestra. Al crear la
+bóveda, Hirzla propone 3 fragmentos, de los cuales bastan 2; en Réglages › Sécurité › Kit de
+recouvrement (*Ajustes › Seguridad › Kit de recuperación*), usted elige de 2 a 16 fragmentos.
 
-Entregue cada parte a una persona o un lugar distinto (memoria USB, caja fuerte para papel) y
+Entregue cada fragmento a una persona o un lugar distinto (memoria USB, caja fuerte para papel) y
 después borre los archivos de la carpeta donde Hirzla los escribió. Detalles:
 [Kit de recuperación y contraseña maestra](../utiliser/recouvrement.md).
 

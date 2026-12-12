@@ -46,7 +46,7 @@ der über das Paketsystem der Distribution installiert ist. Siehe
 | FIDO2-Sicherheitsschlüssel | Ja | Ja | Ja (Paket `libudev`) |
 | An den Rechner gebundener Tresor | | Ja, über die Kommandozeile | |
 | TPM-Chip | Nein | | Nein |
-| Automatisches Ausfüllen in einer Anwendung | Ja | Nein | Nur unter X11, nicht unter reinem Wayland |
+| Auto-Type in einer Anwendung | Ja | Nein | Nur unter X11, nicht unter reinem Wayland |
 | Infobereich | Ja | Ja | Je nach Desktop (GNOME benötigt eine Erweiterung) |
 | Gesperrter Speicher des Kerns (nicht in der Auslagerungsdatei) | Nein | Nein | Ja, sofern das `memlock`-Limit des Kontos es erlaubt |
 | Sperren beim Ruhezustand | Ja | Ja | Nur wenn die Anwendung läuft |

@@ -64,7 +64,7 @@ versione all'altra. Scelga sempre il formato **CSV**, non cifrato.
 ![Scheda Importer delle impostazioni, con il resoconto di un'importazione CSV](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Importer delle impostazioni, con il resoconto di un'importazione CSV](/assets/captures/import-csv-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Ogni riga diventa un segreto, creato dal nucleo nel Suo **scomparto personale**. Il file viene
+Ogni riga diventa un segreto, creato dal nucleo nel Suo **armadietto personale**. Il file viene
 letto sulla Sua postazione e nulla viene inviato altrove.
 
 ## Colonne riconosciute { #colonnes-reconnues }

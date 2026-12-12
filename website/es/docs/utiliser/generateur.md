@@ -6,7 +6,7 @@ description: Genere con Hirzla una contraseña robusta, una frase de contraseña
 # Generador de contraseñas
 
 El generador de Hirzla crea contraseñas, frases de contraseña, valores pronunciables, códigos PIN o
-valores según una plantilla. Cada valor lo genera el núcleo de forma uniforme, a partir del azar
+valores según un patrón. Cada valor lo genera el núcleo de forma uniforme, a partir del azar
 del sistema, y el indicador muestra su entropía, también frente a un ordenador cuántico. De forma
 predeterminada, produce 24 caracteres, es decir, más de 128 bits de entropía.
 
@@ -20,7 +20,7 @@ macOS).
 
 1. Elija un modo en la parte superior: **Caractères** (*Caracteres*), **Phrase de passe** (*Frase
    de contraseña*), **Prononçable** (*Pronunciable*), **Code PIN** (*PIN*) o **Modèle**
-   (*Plantilla*).
+   (*Patrón*).
 2. Elija un perfil o ajuste la configuración: con cada cambio se genera un valor nuevo.
 3. Use el valor:
     - **Générer** (*Generar*) crea otro;
@@ -68,9 +68,9 @@ las cifras añadidas y las opciones.
 ![Generador en modo Phrase de passe, con un lote de diez frases](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generador en modo Phrase de passe, con un lote de diez frases](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Plantilla { #modele }
+### Patrón { #modele }
 
-Cada carácter de la plantilla fija la naturaleza de una posición:
+Cada carácter del patrón fija la naturaleza de una posición:
 
 | Carácter | Se elige entre |
 | --- | --- |
@@ -81,7 +81,7 @@ Cada carácter de la plantilla fija la naturaleza de una posición:
 | `*` | una de las cuatro familias |
 | `\x` | el propio carácter `x` |
 
-La puntuación y el espacio se mantienen tal cual. La plantilla `Aa-9999-aaa-AA` da, por ejemplo,
+La puntuación y el espacio se mantienen tal cual. El patrón `Aa-9999-aaa-AA` da, por ejemplo,
 `Kp-4071-mzr-QD`.
 
 ## Los perfiles { #les-profils }

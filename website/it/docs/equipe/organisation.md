@@ -35,19 +35,19 @@ organisation».*).
   né le regole.
 - **Scadenza**: superata la data, il server rifiuta le sessioni dell'account, e la cassaforte dei
   suoi dispositivi si blocca e rifiuta di sbloccarsi. Solo la rimozione del membro dai suoi
-  scomparti (la chiave ruota) gli revoca davvero l'accesso: la scadenza non cancella ciò che ha
+  armadietti (la chiave ruota) gli revoca davvero l'accesso: la scadenza non cancella ciò che ha
   già letto.
 
-## Scomparto del criterio { #casier-de-politique }
+## Armadietto del criterio { #casier-de-politique }
 
-I tipi e il criterio risiedono in uno **scomparto del criterio**: uno scomparto condiviso senza
+I tipi e il criterio risiedono in uno **armadietto del criterio**: un armadietto condiviso senza
 segreti, i cui proprietari sono quelli dell'organizzazione, e in cui ogni account è Lettore.
 
 1. Un proprietario lo crea con `hirzla organisation creer-politique`. Il comando mostra il suo
    identificativo e la sua **impronta**.
 2. L'amministratore del server lo registra una sola volta:
    `hirzlad admin casier-de-politique --casier ID --empreinte EMPREINTE`.
-3. Ogni postazione lo riceve e lo **fissa** al primo contatto; un altro scomparto del criterio
+3. Ogni postazione lo riceve e lo **fissa** al primo contatto; un altro armadietto del criterio
    ricevuto in seguito viene rifiutato.
 4. Ogni utente confronta l'impronta con un proprietario o con l'amministratore, attraverso un
    altro canale, poi la conferma: `hirzla organisation confirmer EMPREINTE`.
@@ -55,7 +55,7 @@ segreti, i cui proprietari sono quelli dell'organizzazione, e in cui ogni accoun
 ## Regole del criterio { #regles-de-la-politique }
 
 Un criterio fissa regole per tipo di account. Viene proposto da un proprietario e deve raccogliere
-il quorum dei proprietari dello scomparto del criterio, come le altre
+il quorum dei proprietari dell'armadietto del criterio, come le altre
 [approvazioni](accords.md).
 
 | Chiave del file | Regola | Valori |
@@ -66,7 +66,7 @@ il quorum dei proprietari dello scomparto del criterio, come le altre
 | `methodes` | Metodi di sblocco ammessi | Elenco tra `mot-de-passe`, `tpm`, `touchid`, `fido2`, `hello`, `kit`, `empreinte-android`, `poste` |
 | `presse_papiers_max` | Tempo massimo di cancellazione degli appunti | Secondi, da 5 a 600 |
 | `copie_entre_coffres` | Copia di segreti verso un'altra cassaforte | `oui` o `non` |
-| `export` | Esportazione cifrata di uno scomparto | `oui` o `non` |
+| `export` | Esportazione cifrata di un armadietto | `oui` o `non` |
 
 - Per ogni impostazione, il nucleo applica la più restrittiva tra la regola e l'impostazione
   locale della cassaforte. L'impostazione locale non viene riscritta: torna in vigore se la regola
@@ -106,9 +106,9 @@ export = non
 
 | Comando | Effetto |
 | --- | --- |
-| `hirzla organisation politique` | Mostra il criterio applicato a questa cassaforte: tipo di account, scadenza, scomparto del criterio, regole, impostazioni applicate. |
-| `hirzla organisation creer-politique` | Crea lo scomparto del criterio (una sola volta) e mostra identificativo e impronta. |
-| `hirzla organisation confirmer EMPREINTE` | Conferma l'impronta dello scomparto del criterio, confrontata fuori banda. |
+| `hirzla organisation politique` | Mostra il criterio applicato a questa cassaforte: tipo di account, scadenza, armadietto del criterio, regole, impostazioni applicate. |
+| `hirzla organisation creer-politique` | Crea l'armadietto del criterio (una sola volta) e mostra identificativo e impronta. |
+| `hirzla organisation confirmer EMPREINTE` | Conferma l'impronta dell'armadietto del criterio, confrontata fuori banda. |
 | `hirzla organisation comptes` | Elenca gli account e i loro tipi (proprietari). |
 | `hirzla organisation type MEMBRE interne\|prestataire\|machine [--echeance DATE]` | Assegna il tipo a un account. `DATE`: `AAAA-MM-JJ` (fine del giorno, UTC) o `AAAA-MM-JJTHH:MMZ`. |
 | `hirzla organisation proposer FICHIER` | Prepara un criterio e scrive la richiesta `hirzla-demande:…` da far firmare ad altri proprietari. |
@@ -117,7 +117,7 @@ Vedere [Server, dispositivi, approvazioni](../cli/serveur.md).
 
 ## Compatibilità { #compatibilite }
 
-Una volta registrato lo scomparto del criterio, `hirzlad` produce link di invito versione 2, che
+Una volta registrato l'armadietto del criterio, `hirzlad` produce link di invito versione 2, che
 Hirzla 2.2.0 rifiuta. L'amministratore può ancora produrre un link della versione precedente con
 `hirzlad invitation --v1`.
 

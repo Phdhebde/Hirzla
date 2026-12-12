@@ -61,7 +61,7 @@ ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
 2. **Poi le postazioni**, ciascuna con i propri tempi.
 
 Il protocollo di sincronizzazione non è cambiato dalla 1.0.0 alla 2.2.0: una postazione e un
-server di versioni diverse continuano a sincronizzarsi. In uno scomparto condiviso che usa
+server di versioni diverse continuano a sincronizzarsi. In un armadietto condiviso che usa
 cartelle, tutte le postazioni devono avere almeno la 1.1.0.
 
 ## Aggiornamento offline tramite pacchetto firmato { #mise-a-jour-hors-ligne-par-paquet-signe }

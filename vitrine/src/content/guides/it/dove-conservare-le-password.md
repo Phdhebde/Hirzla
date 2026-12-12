@@ -105,9 +105,9 @@ Un backup cifrato su un archivio online non annulla il vantaggio della cassafort
 
 Il backup protegge il file, non la password principale. Se un gestore è ben progettato, nessuno può reimpostare questa password al posto Suo: deve quindi prevedere Lei stesso una via d’uscita.
 
-La più robusta è un [kit di recupero](/it/glossario/#kit-de-recouvrement) in parti: una chiave di emergenza suddivisa in più parti affidate a persone di fiducia, di cui un numero prestabilito basta a riaprire la cassaforte. Con 2 parti necessarie su 3, la perdita di una parte non La blocca, e nessun detentore può aprire la Sua cassaforte da solo. Questa tecnica si basa sulla [condivisione del segreto di Shamir](/it/glossario/#shamir).
+La più robusta è un [kit di recupero](/it/glossario/#kit-de-recouvrement) in frammenti: una chiave di emergenza suddivisa in più frammenti affidati a persone di fiducia, di cui un numero prestabilito basta a riaprire la cassaforte. Con 2 frammenti necessari su 3, la perdita di un frammento non La blocca, e nessun detentore può aprire la Sua cassaforte da solo. Questa tecnica si basa sulla [condivisione del segreto di Shamir](/it/glossario/#shamir).
 
-In mancanza di meglio, annoti la password principale su carta e la custodisca in un luogo sicuro separato dai Suoi dispositivi (cassaforte, busta sigillata presso una persona cara). È meno flessibile di un kit in parti, ma molto meglio di nessuna via d’uscita.
+In mancanza di meglio, annoti la password principale su carta e la custodisca in un luogo sicuro separato dai Suoi dispositivi (cassaforte, busta sigillata presso una persona cara). È meno flessibile di un kit in frammenti, ma molto meglio di nessuna via d’uscita.
 
 ## Che cosa fa Hirzla
 
@@ -115,8 +115,8 @@ Hirzla è un gestore locale: la Sua cassaforte è un file cifrato, `coffre.hirzl
 
 - La password principale è derivata con Argon2id, con almeno 64 MiB di memoria e parametri calibrati sulla Sua postazione. I segreti sono cifrati in AES-256-GCM.
 - La cassaforte si salva come qualsiasi altro file. Non esiste un backup automatico verso un servizio del fornitore, perché non esiste un servizio del fornitore.
-- Il kit di recupero suddivide una chiave di emergenza in 2-16 parti, con la soglia che sceglie Lei. Le parti sono file da consegnare su supporti offline.
-- Per ritrovare i Suoi segreti su più postazioni, la modalità Server sincronizza gli scomparti tramite un server ospitato dalla Sua organizzazione, senza che questo possa leggerli. In modalità Self non c’è sincronizzazione automatica.
+- Il kit di recupero suddivide una chiave di emergenza in 2-16 frammenti, con la soglia che sceglie Lei. I frammenti sono file da consegnare su supporti offline.
+- Per ritrovare i Suoi segreti su più postazioni, la modalità Server sincronizza gli armadietti tramite un server ospitato dalla Sua organizzazione, senza che questo possa leggerli. In modalità Self non c’è sincronizzazione automatica.
 - Le applicazioni mobili sono in sviluppo, non ancora pubblicate: oggi Hirzla non conserva le Sue password sul telefono.
 
 La documentazione descrive [il backup della cassaforte e la creazione di un kit di recupero](https://docs.hirzla.fr/it/utiliser/recouvrement/), e [l’importazione da un browser, da KeePass o da un file CSV](https://docs.hirzla.fr/it/utiliser/importer/). La pagina [sicurezza di Hirzla](/it/sicurezza/) descrive nel dettaglio la cifratura e i suoi limiti.

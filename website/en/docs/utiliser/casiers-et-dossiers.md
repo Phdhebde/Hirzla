@@ -80,10 +80,10 @@ descendants, nor into another locker.
 
 Choose the folder, then **Supprimer…** (*Delete…*). The “Supprimer le dossier ?” (*Delete the
 folder?*) confirmation shows the subfolders deleted with it and whether any secrets will go to the
-bin. After confirmation, the application announces, for example, “Dossier supprimé ; 3 secrets mis
-à la corbeille.” (*Folder deleted; 3 secrets moved to the bin.*).
+trash. After confirmation, the application announces, for example, “Dossier supprimé ; 3 secrets mis
+à la corbeille.” (*Folder deleted; 3 secrets moved to the trash.*).
 
-The secrets are not erased: they are in the **Corbeille** (*Bin*), from which you can restore
+The secrets are not erased: they are in the **Corbeille** (*Trash*), from which you can restore
 them. A restored secret whose folder no longer exists is shown in the nearest parent folder, or
 at the root.
 

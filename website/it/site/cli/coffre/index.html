@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2437,7 +2437,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -4361,7 +4361,7 @@ principale la capacità di sbloccare la cassaforte su qualsiasi postazione.</p>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>hirzla<span class="w"> </span>methods<span class="w"> </span><span class="nb">bind</span>
 </code></pre></div>
 <h2 id="kit-de-recouvrement">Kit di recupero<a class="headerlink" href="#kit-de-recouvrement" title="Permanent link">&para;</a></h2>
-<p>Un kit suddivide la possibilità di sbloccare la cassaforte in N parti, di cui T sono sufficienti
+<p>Un kit suddivide la possibilità di sbloccare la cassaforte in N frammenti, di cui T sono sufficienti
 (condivisione di segreto a soglia). Serve se dimentica la password principale o perde la
 postazione di una cassaforte vincolata. Vedere
 <a href="../../utiliser/recouvrement/">Kit di recupero e password principale</a>.</p>
@@ -4380,26 +4380,26 @@ postazione di una cassaforte vincolata. Vedere
 <tbody>
 <tr>
 <td><code>recovery status</code></td>
-<td>«Kit id : T parts sur N rouvrent le coffre.» (<em>Kit id: T parti su N sbloccano di nuovo la cassaforte.</em>), oppure l'assenza di kit.</td>
+<td>«Kit id : T parts sur N rouvrent le coffre.» (<em>Kit id: T frammenti su N sbloccano di nuovo la cassaforte.</em>), oppure l'assenza di kit.</td>
 </tr>
 <tr>
 <td><code>recovery create T N DOSSIER</code></td>
-<td>Crea un kit di N parti (al massimo 16) di cui T sono sufficienti (almeno 2). Scrive i file <code>hirzla-part-&lt;kit&gt;-&lt;i&gt;.hirzla-part</code> in DOSSIER, leggibili solo da Lei, senza mai sovrascrivere un file. Un kit precedente smette di funzionare.</td>
+<td>Crea un kit di N frammenti (al massimo 16) di cui T sono sufficienti (almeno 2). Scrive i file <code>hirzla-part-&lt;kit&gt;-&lt;i&gt;.hirzla-part</code> in DOSSIER, leggibili solo da Lei, senza mai sovrascrivere un file. Un kit precedente smette di funzionare.</td>
 </tr>
 <tr>
 <td><code>recovery unlock PART…</code></td>
-<td>Sblocca la cassaforte con T parti, poi chiede due volte una nuova password principale (almeno 12 caratteri al terminale). Avvia il nucleo se necessario.</td>
+<td>Sblocca la cassaforte con T frammenti, poi chiede due volte una nuova password principale (almeno 12 caratteri al terminale). Avvia il nucleo se necessario.</td>
 </tr>
 <tr>
 <td><code>recovery remove</code></td>
-<td>Rimuove il kit: le sue parti non sbloccano più la cassaforte.</td>
+<td>Rimuove il kit: i suoi frammenti non sbloccano più la cassaforte.</td>
 </tr>
 </tbody>
 </table>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>hirzla<span class="w"> </span>recovery<span class="w"> </span>create<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>./kit
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>hirzla<span class="w"> </span>recovery<span class="w"> </span>unlock<span class="w"> </span>/media/cle1/hirzla-part-1a2b-1.hirzla-part<span class="w"> </span>/media/cle2/hirzla-part-1a2b-2.hirzla-part
 </code></pre></div>
-<p>Affidi ogni parte a una persona o a un luogo diverso, mai tutte nello stesso posto.</p>
+<p>Affidi ogni frammento a una persona o a un luogo diverso, mai tutti nello stesso posto.</p>
 <h2 id="plusieurs-coffres">Più casseforti<a class="headerlink" href="#plusieurs-coffres" title="Permanent link">&para;</a></h2>
 <p>Dalla versione 2.1.0, una postazione può ospitare fino a 16 casseforti. Ciascuna ha il proprio
 nucleo, la propria password principale e i propri metodi, e si sblocca separatamente. I comandi
@@ -4646,13 +4646,13 @@ da un altro dispositivo (<code>hirzla appareil revoquer</code>). Vedere
         
         
           
-          <a href="../secrets/" class="md-footer__link md-footer__link--next" aria-label="Successivo: Segreti, scomparti, generatore">
+          <a href="../secrets/" class="md-footer__link md-footer__link--next" aria-label="Successivo: Segreti, armadietti, generatore">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Successivo
               </span>
               <div class="md-ellipsis">
-                Segreti, scomparti, generatore
+                Segreti, armadietti, generatore
               </div>
             </div>
             <div class="md-footer__button md-icon">

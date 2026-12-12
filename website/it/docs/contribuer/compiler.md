@@ -184,7 +184,7 @@ Le procedure manuali si trovano in
 
 Diciassette target `cargo-fuzz` coprono i decodificatori esposti a dati esterni (formato della
 cassaforte, database KeePass, CSV, messaggi del protocollo, dell'API locale e dell'host nativo,
-registro di audit, quote di recupero, esportazioni di scomparti…). La cartella `fuzz/` è fuori dal
+registro di audit, frammenti di recupero, esportazioni di armadietti…). La cartella `fuzz/` è fuori dal
 workspace e richiede Rust nightly:
 
 ```sh

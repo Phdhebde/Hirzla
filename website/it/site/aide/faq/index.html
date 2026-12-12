@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -4582,7 +4582,7 @@ predefinita, perché si basano su algoritmi classici: li autorizzate dopo un avv
 principale resta sempre valida. Vedere <a href="../../utiliser/deverrouillage/">Bloccare e sbloccare</a>.</p>
 <h3 id="que-se-passe-t-il-si-joublie-mon-mot-de-passe-maitre">Che cosa succede se dimentico la password principale?<a class="headerlink" href="#que-se-passe-t-il-si-joublie-mon-mot-de-passe-maitre" title="Permanent link">&para;</a></h3>
 <p>Nessuno può reimpostarla: non è memorizzata da nessuna parte. L'unica soluzione è il kit di
-recupero, un insieme di quote di emergenza di cui un numero minimo riapre la cassaforte e impone
+recupero, un insieme di frammenti di emergenza di cui un numero minimo riapre la cassaforte e impone
 una nuova password. Senza kit, la cassaforte è persa. Createlo subito, al momento della creazione
 della cassaforte. Vedere <a href="../../utiliser/recouvrement/">Kit di recupero</a>.</p>
 <h3 id="comment-choisir-un-bon-mot-de-passe-maitre">Come scelgo una buona password principale?<a class="headerlink" href="#comment-choisir-un-bon-mot-de-passe-maitre" title="Permanent link">&para;</a></h3>
@@ -4591,9 +4591,9 @@ della cassaforte. Vedere <a href="../../utiliser/recouvrement/">Kit di recupero<
 parte. L'applicazione richiede almeno 12 caratteri. Vedere
 <a href="../../guides/mot-de-passe-maitre/">Scegliere una password principale</a>.</p>
 <h3 id="mes-mots-de-passe-sont-ils-synchronises-entre-mes-appareils">Le mie password sono sincronizzate tra i miei dispositivi?<a class="headerlink" href="#mes-mots-de-passe-sont-ils-synchronises-entre-mes-appareils" title="Permanent link">&para;</a></h3>
-<p>Solo gli scomparti condivisi, in modalità Server. Lo scomparto personale di ogni dispositivo non è
-mai sincronizzato: per ritrovare dei segreti su un'altra postazione, riponeteli in uno scomparto
-condiviso, oppure trasferite un'esportazione cifrata dello scomparto. In modalità Self non c'è
+<p>Solo gli armadietti condivisi, in modalità Server. L'armadietto personale di ogni dispositivo non è
+mai sincronizzato: per ritrovare dei segreti su un'altra postazione, riponeteli in un armadietto
+condiviso, oppure trasferite un'esportazione cifrata dell'armadietto. In modalità Self non c'è
 sincronizzazione. Vedere <a href="../../decouvrir/modes/">Modalità Self e modalità Server</a>.</p>
 <h3 id="puis-je-avoir-plusieurs-coffres">Posso avere più casseforti?<a class="headerlink" href="#puis-je-avoir-plusieurs-coffres" title="Permanent link">&para;</a></h3>
 <p>Sì, dalla versione 2.1.0: fino a 16 casseforti per dispositivo, ognuna con la propria password, il
@@ -4605,7 +4605,7 @@ rimuovere una cassaforte si fa ancora dalla riga di comando. Vedere
 preferibilmente dopo aver chiuso Hirzla. Una copia si apre solo con la vostra password principale,
 una chiave FIDO2 registrata o il kit di recupero; quella di una cassaforte legata alla postazione
 si apre solo su quella postazione, o con il kit. Per consegnare dei segreti a qualcuno, usate
-l'esportazione cifrata di uno scomparto. Vedere
+l'esportazione cifrata di un armadietto. Vedere
 <a href="../../utiliser/recouvrement/">Kit di recupero e password principale</a>.</p>
 <h2 id="securite">Sicurezza<a class="headerlink" href="#securite" title="Permanent link">&para;</a></h2>
 <h3 id="que-signifie-post-quantique-pour-un-gestionnaire-de-mots-de-passe">Che cosa significa «post-quantistico» per un gestore di password?<a class="headerlink" href="#que-signifie-post-quantique-pour-un-gestionnaire-de-mots-de-passe" title="Permanent link">&para;</a></h3>
@@ -4620,7 +4620,7 @@ cifrati end-to-end in modalità ibrida con ML-KEM-1024 per la condivisione, e co
 Vedere <a href="../../securite/cryptographie/">Crittografia post-quantistica</a>.</p>
 <h3 id="le-serveur-peut-il-lire-mes-mots-de-passe">Il server può leggere le mie password?<a class="headerlink" href="#le-serveur-peut-il-lire-mes-mots-de-passe" title="Permanent link">&para;</a></h3>
 <p>No. <code>hirzlad</code> riceve solo operazioni cifrate e firmate sulle postazioni; non detiene alcuna chiave
-di scomparto. Vede invece dei metadati: identificativi degli scomparti e dei membri, dimensioni,
+di armadietto. Vede invece dei metadati: identificativi degli armadietti e dei membri, dimensioni,
 orari di connessione. Vedere
 <a href="../../securite/serveur-aveugle/">Server cieco e trasparenza delle chiavi</a>.</p>
 <h3 id="que-protege-hirzla-et-que-ne-protege-t-il-pas">Da che cosa protegge Hirzla, e da che cosa no?<a class="headerlink" href="#que-protege-hirzla-et-que-ne-protege-t-il-pas" title="Permanent link">&para;</a></h3>
@@ -4651,17 +4651,17 @@ arriva entro 3 giorni lavorativi. Vedere <a href="../../securite/signaler/">Segn
 <h2 id="equipes-et-administrateurs">Team e amministratori<a class="headerlink" href="#equipes-et-administrateurs" title="Permanent link">&para;</a></h2>
 <h3 id="comment-partager-des-mots-de-passe-en-equipe">Come si condividono le password in un team?<a class="headerlink" href="#comment-partager-des-mots-de-passe-en-equipe" title="Permanent link">&para;</a></h3>
 <p>Con la modalità Server: installate <code>hirzlad</code> sulla vostra infrastruttura, ogni membro vi collega
-la propria cassaforte, poi un proprietario crea degli scomparti condivisi e assegna dei ruoli
+la propria cassaforte, poi un proprietario crea degli armadietti condivisi e assegna dei ruoli
 (proprietario, gestore, editor, lettore, utente senza divulgazione, auditor). Vedere
-<a href="../../equipe/casiers-partages/">Scomparti condivisi e ruoli</a>.</p>
+<a href="../../equipe/casiers-partages/">Armadietti condivisi e ruoli</a>.</p>
 <h3 id="hirzla-peut-il-etre-auto-heberge">Hirzla può essere self-hosted?<a class="headerlink" href="#hirzla-peut-il-etre-auto-heberge" title="Permanent link">&para;</a></h3>
 <p>Sì, è l'unica modalità server: non esiste un servizio online Hirzla. <code>hirzlad</code> è un archivio Linux
 x86-64, senza dipendenze di rete, che si avvia sigillato e attende un quorum di quote consegnate a
 dei depositari. Vedere <a href="../../administrer/">Panoramica dell'amministrazione</a>.</p>
 <h3 id="que-se-passe-t-il-si-un-collaborateur-part-ou-perd-son-ordinateur">Che cosa succede se un collaboratore se ne va o perde il computer?<a class="headerlink" href="#que-se-passe-t-il-si-un-collaborateur-part-ou-perd-son-ordinateur" title="Permanent link">&para;</a></h3>
-<p>Rimuovete il membro dai suoi scomparti: la chiave dello scomparto viene rinnovata e le nuove
+<p>Rimuovete il membro dai suoi armadietti: la chiave dell'armadietto viene rinnovata e le nuove
 versioni gli diventano illeggibili. Un dispositivo perso si revoca da un altro dispositivo dello
-stesso membro; il dispositivo revocato cancella i suoi scomparti condivisi quando si riconnette.
+stesso membro; il dispositivo revocato cancella i suoi armadietti condivisi quando si riconnette.
 Ciò che una persona ha già letto resta leggibile per lei: cambiate i segreti interessati. Vedere
 <a href="../../equipe/appareils/">I vostri dispositivi</a>.</p>
 <h3 id="le-journal-daudit-peut-il-aller-dans-notre-siem">Il registro di audit può confluire nel nostro SIEM?<a class="headerlink" href="#le-journal-daudit-peut-il-aller-dans-notre-siem" title="Permanent link">&para;</a></h3>
@@ -4672,7 +4672,7 @@ il registro a un SIEM: l'inoltro va fatto con i vostri strumenti. Vedere
 <h3 id="le-serveur-est-il-redondant">Il server è ridondante?<a class="headerlink" href="#le-serveur-est-il-redondant" title="Permanent link">&para;</a></h3>
 <p>No, non ancora: <code>hirzlad</code> funziona su un solo nodo. La replica su tre nodi è stata decisa ma non è
 ancora implementata. Un guasto del server non blocca nessuno: ogni postazione conserva i propri
-scomparti e resta utilizzabile, poi si sincronizza al ritorno del server. Vedere
+armadietti e resta utilizzabile, poi si sincronizza al ritorno del server. Vedere
 <a href="../../administrer/sauvegarde/">Backup e ripristino</a>.</p>
 <h2 id="licence-et-projet">Licenza e progetto<a class="headerlink" href="#licence-et-projet" title="Permanent link">&para;</a></h2>
 <h3 id="puis-je-utiliser-hirzla-dans-mon-entreprise">Posso usare Hirzla nella mia azienda?<a class="headerlink" href="#puis-je-utiliser-hirzla-dans-mon-entreprise" title="Permanent link">&para;</a></h3>

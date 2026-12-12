@@ -86,7 +86,7 @@ cuando estas variables están definidas. El motor de renderizado de la aplicaci�
 conserva sus propios datos (tema, tiempo de visualización de un secreto revelado), en una carpeta
 con el nombre `app.hirzla.desktop`, sin secretos.
 
-Las partes de un kit de recuperación y los archivos de exportación de casillero
+Los fragmentos de un kit de recuperación y los archivos de exportación de casillero
 (`.hirzla-export`) están donde usted los guardó.
 
 ## Borrarlo todo { #tout-effacer }

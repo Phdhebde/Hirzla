@@ -6,7 +6,7 @@ description: Generate a strong password, a passphrase or a PIN with the Hirzla p
 # Password generator
 
 The Hirzla generator draws passwords, passphrases, pronounceable values, PINs or values that follow
-a template. Each value is drawn uniformly by the core, from the system's randomness, and the gauge
+a pattern. Each value is drawn uniformly by the core, from the system's randomness, and the gauge
 shows its entropy, including against a quantum computer. By default, it produces 24 characters,
 which is more than 128 bits of entropy.
 
@@ -19,7 +19,7 @@ on macOS).
 ## Generating and using a value { #generer-et-utiliser-une-valeur }
 
 1. Choose a mode at the top: **Caractères** (*Characters*), **Phrase de passe** (*Passphrase*),
-   **Prononçable** (*Pronounceable*), **Code PIN** (*PIN*) or **Modèle** (*Template*).
+   **Prononçable** (*Pronounceable*), **Code PIN** (*PIN*) or **Modèle** (*Pattern*).
 2. Choose a profile, or adjust the settings: a new value is drawn on every change.
 3. Use the value:
     - **Générer** (*Generate*) draws another one;
@@ -47,7 +47,7 @@ valeur** (*Another value*) or **Utiliser** (*Use*). The value's entropy is shown
 | Passphrase | “Nombre de mots (3 à 32)” (*Number of words (3 to 32)*); “Séparateur” (*Separator*): Tiret (*Hyphen*), Point (*Full stop*), Tiret bas (*Underscore*), Virgule (*Comma*), Espace (*Space*); “Chiffres ajoutés (0 à 4)” (*Added digits (0 to 4)*); “Majuscule au début de chaque mot” (*Capitalise each word*) | 6 words, hyphen, 1 digit |
 | Pronounceable | “Nombre de syllabes (4 à 128)” (*Number of syllables (4 to 128)*); “Chiffres ajoutés (0 à 4)”; “Majuscule au début” (*Capitalise the first letter*); “Écarter les caractères qui se confondent” (*Avoid easily confused characters*) | 12 syllables, 2 digits |
 | PIN | “Nombre de chiffres (4 à 12)” (*Number of digits (4 to 12)*); “Aucun chiffre répété à la suite” (*No repeated consecutive digits*); “Aucune suite montante ou descendante” (*No ascending or descending sequences*) (123, 987) | 6 digits |
-| Template | A pattern; “Symboles autorisés”; “Caractères exclus”; rules | `Aa-9999-aaa-AA` |
+| Pattern | A sequence of characters; “Symboles autorisés”; “Caractères exclus”; rules | `Aa-9999-aaa-AA` |
 
 The rules of Characters mode:
 
@@ -66,9 +66,9 @@ are needed to exceed 128 bits. The gauge takes added digits and options into acc
 ![Generator in Passphrase mode, with a batch of ten passphrases](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator in Passphrase mode, with a batch of ten passphrases](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Template { #modele }
+### Pattern { #modele }
 
-Each character of the template sets the nature of one position:
+Each character of the pattern sets the nature of one position:
 
 | Character | Drawn from |
 | --- | --- |
@@ -79,7 +79,7 @@ Each character of the template sets the nature of one position:
 | `*` | any of the four families |
 | `\x` | the character `x` itself |
 
-Punctuation and spaces stay as they are. The template `Aa-9999-aaa-AA` gives, for example,
+Punctuation and spaces stay as they are. The pattern `Aa-9999-aaa-AA` gives, for example,
 `Kp-4071-mzr-QD`.
 
 ## Profiles { #les-profils }

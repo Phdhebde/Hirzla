@@ -1,12 +1,12 @@
 ---
 title: Conexiones SSH y RDP, claves SSH
-description: "Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, salto (bastión) y huella del host, sellados en la bóveda."
+description: "Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, host de salto (bastión) y huella del host, sellados en la bóveda."
 ---
 
 # Conexiones SSH y RDP, claves SSH
 
 Una **conexión** guarda todo lo necesario para llegar a una máquina: host, puerto, usuario,
-contraseña, clave SSH, salto (bastión) y huella del host. Una **clave SSH** guarda una clave
+contraseña, clave SSH, host de salto (bastión) y huella del host. Una **clave SSH** guarda una clave
 privada OpenSSH sellada. Hirzla las conserva, las muestra y copia sus valores; **no abre ninguna
 sesión** por sí mismo. Presente en los archivos publicados desde la versión 1.0.0 (las notas de la
 versión lo anuncian con la 1.1.0).
@@ -52,19 +52,19 @@ sellada.
     | Identifiant (*Usuario*) | La cuenta en la máquina |
     | Mot de passe (*Contraseña*) | Opcional; **Générer** (*Generar*) crea una |
     | Clé SSH du coffre (*Clave SSH de la bóveda*) | Una clave SSH ya guardada en la bóveda |
-    | Rebond (connexion SSH par laquelle passer) (*Salto, conexión SSH por la que pasar*) | Otra conexión SSH que hace de bastión |
+    | Rebond (connexion SSH par laquelle passer) (*Host de salto, conexión SSH por la que pasar*) | Otra conexión SSH que hace de bastión |
     | Empreinte de la clé de l'hôte (*Huella de la clave del host*) | Opcional: `SHA256:` seguido de 43 caracteres |
 
 3. Añada si lo necesita etiquetas y notas, marque **Favori** (*Favorito*) y, luego,
    **Enregistrer**.
 
-![Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y salto](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y salto](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y host de salto](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y host de salto](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Crear una conexión RDP { #creer-une-connexion-rdp }
 
 El mismo formulario con el tipo **Connexion RDP** (*Conexión RDP*): «Hôte», «Port» (3389 de forma
-predeterminada), «Identifiant», **Domaine** (*Dominio*), «Mot de passe», un salto SSH si la
+predeterminada), «Identifiant», **Domaine** (*Dominio*), «Mot de passe», un host de salto SSH si la
 máquina solo es accesible a través de un bastión, y la huella del certificado del servidor. Una
 conexión RDP no admite clave SSH.
 
@@ -72,22 +72,22 @@ conexión RDP no admite clave SSH.
 
 La ficha muestra el host y el puerto («port 22 (par défaut)», *puerto 22, predeterminado*), el
 usuario, el dominio (RDP), la contraseña sellada, la clave SSH vinculada, la cadena completa de
-saltos con la dirección de cada uno y la huella del host. Las acciones **Copier le mot de passe**
+hosts de salto con la dirección de cada uno y la huella del host. Las acciones **Copier le mot de passe**
 (*Copiar la contraseña*), **Copier l'identifiant** (*Copiar el usuario*) y **Saisir dans une
-application…** (*Escribir en una aplicación…*; consulte [Autocompletado](saisie-automatique.md))
+application…** (*Escribir en una aplicación…*; consulte [Escritura automática](saisie-automatique.md))
 están arriba.
 
-Haga clic en el nombre de la clave SSH o de un salto para abrir su ficha.
+Haga clic en el nombre de la clave SSH o de un host de salto para abrir su ficha.
 
-![Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, salto y huella](/assets/captures/connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, salto y huella](/assets/captures/connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, host de salto y huella](/assets/captures/connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, host de salto y huella](/assets/captures/connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-![Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y salto](/assets/captures/connexion-rdp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y salto](/assets/captures/connexion-rdp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y host de salto](/assets/captures/connexion-rdp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y host de salto](/assets/captures/connexion-rdp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Vínculos rotos { #liens-rompus }
 
-La clave y el salto son **vínculos** hacia otros secretos: no otorgan ningún permiso. Si falta el
+La clave y el host de salto son **vínculos** hacia otros secretos: no otorgan ningún permiso. Si falta el
 destino, la ficha lo indica:
 
 | Mensaje | Causa |
@@ -95,7 +95,7 @@ destino, la ficha lo indica:
 | «Lien rompu : la cible est absente de ce poste» (*Vínculo roto: el destino no está en este equipo*) | Secreto eliminado, o en un casillero que usted no puede leer |
 | «Cible à la corbeille» (*Destino en la papelera*) | Restaure el destino o elija otro |
 | «Lien refusé : la cible n'est pas du type attendu» (*Vínculo rechazado: el destino no es del tipo esperado*) | El vínculo no apunta a una clave SSH ni a una conexión SSH |
-| «Chaîne de rebonds trop longue ou qui boucle» (*Cadena de saltos demasiado larga o en bucle*) | Más de 8 saltos, o A pasa por B, que pasa por A |
+| «Chaîne de rebonds trop longue ou qui boucle» (*Cadena de hosts de salto demasiado larga o en bucle*) | Más de 8 hosts de salto, o A pasa por B, que pasa por A |
 
 En un casillero compartido se permite un vínculo hacia su casillero personal, pero los demás
 miembros lo ven roto.

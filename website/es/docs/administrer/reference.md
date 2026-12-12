@@ -21,7 +21,7 @@ Reglas comunes a `hirzlad`:
 
 | Comando | Función |
 | --- | --- |
-| `hirzlad init` | Crea el directorio de datos y las partes del sello. Una sola vez. |
+| `hirzlad init` | Crea el directorio de datos y los fragmentos del sello. Una sola vez. |
 | `hirzlad invitation` | Escribe el enlace de invitación en la salida estándar. |
 | `hirzlad serve` | Arranca el servidor, sellado. |
 | `hirzlad admin …` | Herramienta de administración, véase más abajo. |
@@ -40,8 +40,8 @@ hirzlad init --data DIR --threshold T --shares N --shares-out DIR
 | Opción | Obligatoria | Valor |
 | --- | --- | --- |
 | `--data DIR` | sí | Directorio de datos que se va a crear. Se rechaza si ya contiene un servidor o si lo usa otro `hirzlad`. |
-| `--threshold T` | sí | Número de partes necesarias para desellar, como mínimo 2. |
-| `--shares N` | sí | Número de partes, de `T` a 255. |
+| `--threshold T` | sí | Número de fragmentos necesarios para desellar, como mínimo 2. |
+| `--shares N` | sí | Número de fragmentos, de `T` a 255. |
 | `--shares-out DIR` | sí | Carpeta donde se escriben `share-1.bin` a `share-N.bin` (permisos `0600`, nunca se sobrescriben). |
 
 Salida: `server_id` (32 caracteres hexadecimales), `server_key_fingerprint` (SHA-384 de la clave
@@ -122,8 +122,8 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
 
 | Comando | Opciones propias | Requiere servidor desellado | Efecto |
 | --- | --- | --- | --- |
-| `etat` | ninguna | no | Muestra el estado (sellado o desellado), las partes recibidas («k sur T» a partir de la primera), el identificador del servidor y la huella SHA-384 de su clave. |
-| `desceller` | `--part FICHIER` (64 KiB como máximo) | no | Entrega la parte de un depositario. Muestra el estado tras la parte. |
+| `etat` | ninguna | no | Muestra el estado (sellado o desellado), los fragmentos recibidos («k sur T» a partir del primero), el identificador del servidor y la huella SHA-384 de su clave. |
+| `desceller` | `--part FICHIER` (64 KiB como máximo) | no | Entrega el fragmento de un depositario. Muestra el estado tras el fragmento. |
 | `creer-compte` | `--membre FICHIER` (64 KiB como máximo), `--empreinte E` (facultativa, recomendada) | sí | Inscribe la clave de miembro exportada por `hirzla serveur identite --sortie`. Con `--empreinte`, compara antes la huella (20 caracteres base32, se ignoran espacios y guiones) y, si difiere, se niega sin crear nada. |
 | `point-de-controle` | `--sortie FICHIER` (nunca se sobrescribe) | sí | Hace firmar un punto de control del registro de auditoría, lo inscribe en el registro y lo escribe en el archivo. |
 | `arreter` | ninguna | no | Parada ordenada: cesan las escuchas, las conexiones terminan y el proceso sale. |
@@ -142,8 +142,8 @@ envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en cas
 | `--serveur attend une adresse IP:PORT, jamais un nom.` | Se ha indicado un nombre de host en `--serveur`. |
 | `connexion impossible : serveur injoignable, certificat du serveur non reconnu ou certificat d'administrateur refusé.` | Red, `--nom`, `--ac` o certificado de cliente. |
 | `le serveur est scellé ou indisponible : descellez-le d'abord.` | Comando que requiere un servidor desellado. |
-| `part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.` | Parte no válida o ya recibida. |
-| `le serveur n'a pas pu se desceller (stockage indisponible).` | Quórum alcanzado, pero directorio de datos ilegible; hay que volver a entregar las partes. |
+| `part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.` | Fragmento no válido o ya recibido. |
+| `le serveur n'a pas pu se desceller (stockage indisponible).` | Quórum alcanzado, pero directorio de datos ilegible; hay que volver a entregar los fragmentos. |
 | `empreinte différente : le fichier porte la clé … Aucun compte n'a été créé ; vérifiez le fichier avec le membre.` | `--empreinte` no corresponde al archivo. |
 | `compte refusé : clé de membre non valide ou déjà inscrite.` | La cuenta ya existe o la clave no es válida. |
 | `écriture impossible (le fichier existe-t-il déjà ?) : …` | `--sortie` designa un archivo existente o una carpeta inaccesible. |

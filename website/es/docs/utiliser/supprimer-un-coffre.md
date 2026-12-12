@@ -17,7 +17,7 @@ dispositivo, lo que se elimina no se puede recuperar.
 ## Desde la aplicación { #depuis-lapplication }
 
 1. Muestre la bóveda que desea eliminar (su pestaña, si tiene varias) y desbloquéela.
-2. Abra **Réglages › Données › Supprimer ce coffre** (*Configuración › Datos › Eliminar esta
+2. Abra **Réglages › Données › Supprimer ce coffre** (*Ajustes › Datos › Eliminar esta
    bóveda*) y haga clic en **Supprimer ce coffre…** (*Eliminar esta bóveda…*).
 3. El cuadro de diálogo **Supprimer « alias »** (*Eliminar «alias»*) recuerda lo que se perderá.
    El botón muestra **Supprimer (5)** (*Eliminar (5)*) y permanece atenuado durante 5 segundos;
@@ -60,7 +60,7 @@ No lo confunda con `hirzla coffres retirer ALIAS`, que solo retira la bóveda de
 | Lo borra Hirzla | No se borra |
 | --- | --- |
 | El archivo de la bóveda | Las copias hechas en otros lugares: copias de seguridad, exportaciones, sincronización de archivos (OneDrive, Dropbox, Nextcloud…) |
-| Las claves de hardware de sus métodos (Windows Hello, Touch ID, llave FIDO2, vinculación al equipo) | Las partes del kit de recuperación entregadas a terceros (sin el archivo ya no desbloquean nada) |
+| Las claves de hardware de sus métodos (Windows Hello, Touch ID, llave FIDO2, vinculación al equipo) | Los fragmentos del kit de recuperación entregados a terceros (sin el archivo ya no desbloquean nada) |
 | El anexo del modo Servidor y la copia local de los casilleros compartidos | La inscripción del dispositivo en el servidor (vea más abajo) |
 | La entrada de la bóveda en la lista de bóvedas | |
 
@@ -68,7 +68,7 @@ No lo confunda con `hirzla coffres retirer ALIAS`, que solo retira la bóveda de
     Hirzla elimina el archivo sin sobrescribirlo. En un disco SSD o un sistema de archivos con
     registro en diario, sobrescribir con ceros no garantiza nada: algunos bloques del archivo
     antiguo pueden seguir siendo legibles en el soporte. Siguen cifrados y solo se desbloquean con
-    la contraseña maestra o con t partes del kit. Para un soporte que se vaya a destruir, cifre
+    la contraseña maestra o con t fragmentos del kit. Para un soporte que se vaya a destruir, cifre
     todo el disco (BitLocker, FileVault, LUKS) y bórrelo con las herramientas del sistema.
 
 ## Bóveda conectada a un servidor { #coffre-relie-a-un-serveur }

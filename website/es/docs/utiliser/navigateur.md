@@ -65,8 +65,8 @@ Estas reglas protegen contra el phishing: a un sitio falso no se le ofrece ningu
 | Host exacto | El host de la página debe ser exactamente uno de los hosts guardados con el secreto. Ni subdominio, ni dominio superior, ni variante con `www.`: `compte.exemple.fr` no rellena `exemple.fr`, y viceversa. Un nombre internacionalizado se compara en su forma ASCII. |
 | Puerto | El puerto no se tiene en cuenta: `https://exemple.fr:8443` y `https://exemple.fr` son el mismo sitio. |
 | Origen releído | El origen leído al abrir la ventana se vuelve a leer justo antes de rellenar. Si la página ha cambiado entretanto: «La page a changé entre-temps. Rouvrez Hirzla sur la page voulue.» (*La página ha cambiado entretanto. Vuelva a abrir Hirzla en la página deseada.*) |
-| Documento principal | Solo se rellena el documento principal de la página, nunca un marco (`iframe`) ni un componente cerrado (shadow DOM): «Remplissage refusé : seul le document principal de la page est rempli.» (*Relleno rechazado: solo se rellena el documento principal de la página.*) |
-| Campo visible | El campo de la contraseña debe mostrarse, ser suficientemente opaco, medir al menos 8 × 8 píxeles y no estar tapado: si no, «Remplissage refusé : le champ de mot de passe est masqué ou recouvert.» (*Relleno rechazado: el campo de contraseña está oculto o tapado.*) |
+| Documento principal | Solo se rellena el documento principal de la página, nunca un marco (`iframe`) ni un componente cerrado (shadow DOM): «Remplissage refusé : seul le document principal de la page est rempli.» (*Autorrelleno rechazado: solo se rellena el documento principal de la página.*) |
+| Campo visible | El campo de la contraseña debe mostrarse, ser suficientemente opaco, medir al menos 8 × 8 píxeles y no estar tapado: si no, «Remplissage refusé : le champ de mot de passe est masqué ou recouvert.» (*Autorrelleno rechazado: el campo de contraseña está oculto o tapado.*) |
 
 Para que un secreto se ofrezca en un sitio, añada la dirección exacta en el campo **Adresses web
 (une par ligne)** (*Direcciones web, una por línea*) del secreto, en la aplicación. Consulte

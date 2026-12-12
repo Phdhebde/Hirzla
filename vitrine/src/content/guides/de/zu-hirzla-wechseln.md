@@ -68,7 +68,7 @@ Aus einer KDBX-Datenbank übernimmt Hirzla fast alles, was ein Eintrag enthält,
 | KeePass-Element | In Hirzla |
 | --- | --- |
 | Titel, Benutzername, Passwort, Adresse, Notizen | Übernommen (ein Eintrag ohne Passwort, aber mit Benutzername wird behalten) |
-| Tags | Tags |
+| Tags | Schlagwörter |
 | Gruppen | Ordner des Schließfachs, an derselben Stelle |
 | Benutzerdefinierte Felder | Übernommen, als sensibel markiert, wenn sie geschützt waren |
 | Anhänge | Angehängte Dateien, verschlüsselt im Schließfach |
@@ -83,7 +83,7 @@ Zwei Einschränkungen sollten Sie kennen: Hirzla berechnet weder **HOTP**-Codes 
 
 Eine CSV-Datei enthält nur einfache Spalten: Titel, Benutzername, Passwort, Adresse, Notizen, Gruppe oder Ordner und manchmal Favorit und Typ. Hirzla übernimmt diese Spalten, mit drei Unterschieden zum KDBX-Import:
 
-- **Ordner oder Gruppen werden zu Tags**, nicht zu Ordnern. Sie können die Geheimnisse nachträglich in Ordner einsortieren.
+- **Ordner oder Gruppen werden zu Schlagwörtern**, nicht zu Ordnern. Sie können die Geheimnisse nachträglich in Ordner einsortieren.
 - **TOTP-Codes aus einer CSV-Datei werden nicht importiert.** Enthält Ihr Export eine TOTP-Spalte (bei Bitwarden ist das `login_totp`), gibt der Bericht an, wie viele Zeilen eine hatten. Diese TOTP müssen Sie von Hand hinzufügen, indem Sie den Schlüssel oder die `otpauth://`-Adresse in das Formular des Geheimnisses einfügen (siehe unseren Ratgeber zu [TOTP-Codes und Passkeys](/de/ratgeber/totp-und-passkeys/)).
 - **Anhänge, Verlauf und Passkeys werden nicht über eine CSV-Datei übertragen**, unabhängig vom bisherigen Passwort-Manager. Das ist eine Einschränkung des Formats selbst.
 

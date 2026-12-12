@@ -35,7 +35,7 @@ const prerequis = [
   ['Archivo', 'hirzlad-<version>-linux-x86_64.tar.gz, verificado como los instaladores'],
   ['Red', 'Una dirección IP accesible desde los equipos (puerto 7443 por defecto) y una interfaz de administración separada'],
   ['Certificados', 'Un certificado TLS del servidor emitido por la autoridad de su sitio, un certificado para el puerto de administración y una autoridad para los certificados de cliente de los administradores'],
-  ['Depositarios', 'Personas de confianza que custodiarán las partes del sello, por ejemplo tres'],
+  ['Depositarios', 'Personas de confianza que custodiarán los fragmentos del sello, por ejemplo tres'],
   ['Acceso saliente', 'Ninguno: hirzlad no abre ninguna conexión saliente'],
 ];
 
@@ -134,8 +134,8 @@ const page = { '@type': 'WebPage', name: 'Modo Servidor de Hirzla: hirzlad', url
         <h3>Sello compartido entre depositarios</h3>
         <p class="texte-secondaire">
           La clave raíz del servidor está protegida por un sello compartido entre depositarios. Al
-          arrancar, el servidor permanece sellado hasta que se le entrega un quórum de partes. Estas
-          partes no abren ningún secreto de usuario.
+          arrancar, el servidor permanece sellado hasta que se le entrega un quórum de fragmentos. Estos
+          fragmentos no abren ningún secreto de usuario.
         </p>
       </div>
     </div>
