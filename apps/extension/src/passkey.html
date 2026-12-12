@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hirzla — clé d’accès</title>
+    <title data-i18n="passkey_window_title">Hirzla</title>
     <link rel="stylesheet" href="popup.css" />
     <script type="module" src="passkey.js"></script>
   </head>
@@ -19,29 +19,29 @@
     </p>
 
     <main>
-      <h1 id="heading">Clé d’accès</h1>
+      <h1 id="heading" data-i18n="passkey_heading"></h1>
       <p id="message" class="message" role="status" hidden></p>
 
       <section id="create" hidden>
-        <p>Créer une clé d’accès Hirzla pour ce site :</p>
+        <p data-i18n="passkey_create_intro"></p>
         <p class="card account"><span id="create-name" class="title"></span><span id="create-user" class="user"></span></p>
         <div id="create-where" class="row" hidden>
-          <label class="grow">Casier <select id="create-locker"></select></label>
-          <label class="grow">Dossier <select id="create-folder"></select></label>
+          <label class="grow"><span data-i18n="locker_label"></span> <select id="create-locker"></select></label>
+          <label class="grow"><span data-i18n="folder_label"></span> <select id="create-folder"></select></label>
         </div>
-        <p class="hint">La clé est gardée dans votre coffre et synchronisée comme vos autres secrets. Elle est moins protégée qu’une clé de sécurité matérielle.</p>
+        <p class="hint" data-i18n="passkey_create_hint"></p>
       </section>
 
       <section id="choose" hidden>
-        <p>Se connecter avec :</p>
+        <p data-i18n="passkey_choose_intro"></p>
         <ul id="accounts"></ul>
       </section>
 
       <div class="row stack">
-        <button id="use" type="button" class="primary" hidden>Créer la clé d’accès</button>
-        <button id="retry" type="button" class="primary" hidden>Réessayer</button>
-        <button id="other" type="button">Utiliser un autre appareil</button>
-        <button id="cancel" type="button">Annuler</button>
+        <button id="use" type="button" class="primary" data-i18n="passkey_create" hidden></button>
+        <button id="retry" type="button" class="primary" data-i18n="retry" hidden></button>
+        <button id="other" type="button" data-i18n="passkey_other_device"></button>
+        <button id="cancel" type="button" data-i18n="cancel"></button>
       </div>
     </main>
   </body>

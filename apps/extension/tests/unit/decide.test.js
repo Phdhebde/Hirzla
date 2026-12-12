@@ -11,6 +11,10 @@ import {
   sanitizeTargets,
   sanitizeVaults,
 } from '../../src/lib/decide.js';
+import { useLanguage } from './catalog.js';
+
+// Messages are compared in French, the reference language.
+useLanguage('fr');
 
 const O = 'https://bank.example';
 
@@ -180,4 +184,13 @@ test('folder paths follow the tree; an unknown parent or a cycle shows at the ro
 
 test('an older core is named', () => {
   assert.match(messageFor('unsupported_version'), /trop ancien/);
+});
+
+test('error messages follow the language of the browser', () => {
+  useLanguage('en');
+  assert.equal(messageFor('unsupported_page'), 'Hirzla only fills pages served over https.');
+  assert.equal(messageFor('__proto__'), 'Operation not possible.');
+  useLanguage('de');
+  assert.match(messageFor('locked'), /Tresor ist gesperrt/);
+  useLanguage('fr');
 });

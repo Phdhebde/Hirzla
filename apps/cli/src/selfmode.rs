@@ -27,16 +27,9 @@ fn self_message(code: SelfCode, retry_after_s: Option<u64>) -> String {
             versions: Vec::new(),
             detail: retry_after_s,
         }),
-        SelfCode::ImportUnsupported => "base KeePass non prise en charge : seules les bases \
-             KDBX 3.1 et 4 (AES-KDF, Argon2d ou Argon2id ; AES-256 ou ChaCha20) protégées par \
-             un mot de passe sont importées."
-            .into(),
-        SelfCode::ImportKeyRejected => {
-            "mot de passe ou fichier clé de la base KeePass incorrect, ou base altérée.".into()
-        }
-        SelfCode::ImportMalformed => "fichier refusé : ce n'est pas une base KeePass lisible, \
-             ou elle est altérée ou trop grande."
-            .into(),
+        SelfCode::ImportUnsupported => tr!("self.import_unsupported"),
+        SelfCode::ImportKeyRejected => tr!("self.import_key_rejected"),
+        SelfCode::ImportMalformed => tr!("self.import_malformed"),
     }
 }
 
@@ -50,69 +43,62 @@ pub fn call(client: &mut Client, request: &SelfRequest) -> Result<SelfReply, Str
 }
 
 fn unexpected() -> String {
-    "réponse non valide du noyau.".into()
+    tr!("client.protocol")
 }
 
 fn new_password(prompt: &str) -> Result<Zeroizing<String>, String> {
     let p = term::read_secret(prompt, true, MAX_PASSWORD)?;
     if term::interactive() && p.chars().count() < MIN_NEW_PASSWORD {
-        return Err(format!(
-            "mot de passe trop court : au moins {MIN_NEW_PASSWORD} caractères."
-        ));
+        return Err(tr!("self.password_short", min = MIN_NEW_PASSWORD));
     }
     Ok(p)
 }
 
 fn report_lines(r: &ImportReport) -> Vec<String> {
-    let mut lines = vec![format!("{} secret(s) importé(s).", r.imported)];
-    let mut note = |n: u64, what: &str| {
+    let mut lines = vec![trn!("self.imported", r.imported)];
+    let notes = [
+        (r.empty, trn!("self.import_empty", r.empty)),
+        (r.recycled, trn!("self.import_recycled", r.recycled)),
+        (r.refused, trn!("self.import_refused", r.refused)),
+        (
+            r.attachments,
+            trn!("self.import_attachments", r.attachments),
+        ),
+        (r.history, trn!("self.import_history", r.history)),
+        (r.totp, trn!("self.import_totp", r.totp)),
+        (
+            r.custom_skipped,
+            trn!("self.import_custom", r.custom_skipped),
+        ),
+    ];
+    for (n, text) in notes {
         if n > 0 {
-            lines.push(format!("  {n} {what}"));
+            lines.push(format!("  {text}"));
         }
-    };
-    note(r.empty, "entrée(s) vide(s) ignorée(s) (titre seul).");
-    note(r.recycled, "entrée(s) de la corbeille KeePass ignorée(s).");
-    note(
-        r.refused,
-        "entrée(s) refusée(s) par le coffre (valeur trop longue…).",
-    );
-    note(
-        r.attachments,
-        "pièce(s) jointe(s) non importée(s) (trop grande, nom trop long ou plus de 64).",
-    );
-    note(r.history, "version(s) antérieure(s) non importée(s).");
-    note(
-        r.totp,
-        "configuration(s) TOTP non convertible(s) (HOTP, Steam, hors limites…), gardée(s) en champ masqué.",
-    );
-    note(
-        r.custom_skipped,
-        "champ(s) personnalisé(s) au-delà des limites, non importé(s).",
-    );
+    }
     lines
 }
 
 /// `import-kdbx FICHIER [--fichier-cle FICHIER]`.
 pub fn import_kdbx(session: &Session, file: &Path, key_file: Option<&Path>) -> Result<(), String> {
     // The core reads both files itself: only their absolute paths travel.
-    let absolute = |f: &Path, what: &str| -> Result<String, String> {
-        let path = std::fs::canonicalize(f).map_err(|_| format!("{what} introuvable."))?;
+    let absolute = |f: &Path, missing: String| -> Result<String, String> {
+        let path = std::fs::canonicalize(f).map_err(|_| missing)?;
         path.to_str()
             .map(str::to_owned)
-            .ok_or_else(|| "chemin non valide (UTF-8 attendu).".to_owned())
+            .ok_or_else(|| tr!("export.not_utf8"))
     };
-    let path = absolute(file, "fichier")?;
-    let key_file = key_file.map(|k| absolute(k, "fichier clé")).transpose()?;
+    let path = absolute(file, tr!("export.no_file"))?;
+    let key_file = key_file
+        .map(|k| absolute(k, tr!("self.no_key_file")))
+        .transpose()?;
     let mut c = session.connect(false)?;
     let password = if key_file.is_some() {
-        term::read_optional_secret(
-            "Mot de passe de la base KeePass (vide s'il n'y en a pas) : ",
-            MAX_PASSWORD,
-        )?
+        term::read_optional_secret(&tr!("prompt.kdbx_optional"), MAX_PASSWORD)?
     } else {
-        term::read_secret("Mot de passe de la base KeePass : ", false, MAX_PASSWORD)?
+        term::read_secret(&tr!("prompt.kdbx"), false, MAX_PASSWORD)?
     };
-    eprintln!("Déchiffrement de la base… (cela peut prendre quelques secondes)");
+    eprintln!("{}", tr!("self.decrypting"));
     let SelfReply::Imported(r) = call(
         &mut c,
         &SelfRequest::ImportKdbx {
@@ -148,24 +134,24 @@ pub(crate) fn date(wall_ms: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02} {h:02}:{m:02} UTC")
 }
 
-fn field_label(n: u64) -> &'static str {
+fn field_label(n: u64) -> String {
     match n {
-        1 => "titre",
-        2 => "notes",
-        3 => "favori",
-        10 => "identifiant",
-        11 => "mot de passe",
-        12 => "TOTP",
-        20 => "clé privée SSH",
-        21 => "clé publique SSH",
-        22 => "phrase de passe SSH",
-        50 => "hôte",
-        51 => "port",
-        52 => "domaine",
-        53 => "clé SSH liée",
-        54 => "rebond",
-        55 => "empreinte de l'hôte",
-        _ => "autre champ",
+        1 => tr!("field.title"),
+        2 => tr!("field.notes"),
+        3 => tr!("field.favorite"),
+        10 => tr!("field.username"),
+        11 => tr!("field.password"),
+        12 => "TOTP".into(),
+        20 => tr!("field.ssh_private"),
+        21 => tr!("field.ssh_public"),
+        22 => tr!("field.ssh_passphrase"),
+        50 => tr!("field.host"),
+        51 => tr!("field.port"),
+        52 => tr!("field.domain"),
+        53 => tr!("field.ssh_key"),
+        54 => tr!("field.jump"),
+        55 => tr!("field.host_fingerprint"),
+        _ => tr!("field.another"),
     }
 }
 
@@ -195,24 +181,31 @@ pub fn history(session: &Session, name: Option<&str>, id: Option<&str>) -> Resul
     let mut out = std::io::stdout();
     for (i, v) in versions.iter().enumerate() {
         let state = match v.state {
-            1 => " (corbeille)",
-            2 => " (purgé)",
-            _ => "",
+            1 => format!(" ({})", tr!("main.in_trash")),
+            2 => format!(" ({})", tr!("self.purged")),
+            _ => String::new(),
         };
-        let changed: Vec<&str> = v.changed.iter().map(|f| field_label(*f)).collect();
-        let current = if i == 0 { "  ← actuelle" } else { "" };
+        let changed: Vec<String> = v.changed.iter().map(|f| field_label(*f)).collect();
+        let current = if i == 0 {
+            format!("  ← {}", tr!("self.current"))
+        } else {
+            String::new()
+        };
         let _ = writeln!(
             out,
-            "{:>3}  {}  {}{}  modifié : {}{}",
+            "{:>3}  {}  {}{}  {}{}",
             i + 1,
             date(v.wall_ms),
             v.title.as_str(),
             state,
-            if changed.is_empty() {
-                "état".to_owned()
-            } else {
-                changed.join(", ")
-            },
+            tr!(
+                "self.changed",
+                fields = if changed.is_empty() {
+                    tr!("self.changed_state")
+                } else {
+                    changed.join(", ")
+                }
+            ),
             current
         );
     }
@@ -239,14 +232,14 @@ pub fn restore(
                     secret: entry.id,
                 },
             )?;
-            say("Secret sorti de la corbeille.");
+            say(&tr!("self.restored"));
         }
         Some(n) => {
             let (entry, versions) = history_of(&mut c, name, id)?;
             let v = n
                 .checked_sub(1)
                 .and_then(|i| versions.get(i))
-                .ok_or_else(|| "version introuvable (voir « hirzla history »).".to_owned())?;
+                .ok_or_else(|| tr!("self.no_version"))?;
             call(
                 &mut c,
                 &SelfRequest::RestoreVersion {
@@ -255,9 +248,7 @@ pub fn restore(
                     version: v.op_id,
                 },
             )?;
-            say(&format!(
-                "Version {n} rétablie : elle devient une nouvelle version du secret."
-            ));
+            say(&tr!("self.version_restored", n = n));
         }
     }
     Ok(())
@@ -278,7 +269,7 @@ pub fn read_version(
     let v = version
         .checked_sub(1)
         .and_then(|i| versions.get(i))
-        .ok_or_else(|| "version introuvable (voir « hirzla history »).".to_owned())?;
+        .ok_or_else(|| tr!("self.no_version"))?;
     let SelfReply::Value(value) = call(
         &mut c,
         &SelfRequest::ReadVersion {
@@ -302,10 +293,10 @@ pub fn read_version(
 /// `passwd`.
 pub fn change_password(session: &Session) -> Result<(), String> {
     let mut c = session.connect(false)?;
-    let current = term::read_secret("Mot de passe maître actuel : ", false, MAX_PASSWORD)?;
-    let new = new_password("Nouveau mot de passe maître : ")?;
+    let current = term::read_secret(&tr!("prompt.current_master"), false, MAX_PASSWORD)?;
+    let new = new_password(&tr!("prompt.new_master"))?;
     call(&mut c, &SelfRequest::ChangePassword { current, new })?;
-    say("Mot de passe maître changé.");
+    say(&tr!("self.password_changed"));
     Ok(())
 }
 
@@ -313,7 +304,7 @@ fn yes_no(v: &str, what: &str) -> Result<bool, String> {
     match v {
         "oui" | "yes" | "1" => Ok(true),
         "non" | "no" | "0" => Ok(false),
-        _ => Err(format!("{what} : « oui » ou « non » attendu.")),
+        _ => Err(tr!("self.yes_no", option = what)),
     }
 }
 
@@ -350,24 +341,21 @@ pub fn settings(session: &Session, change: &SettingsChange) -> Result<(), String
                 .unwrap_or(s.lock_on_session_lock),
         };
         call(&mut c, &SelfRequest::SetSettings(s)).map_err(|e| {
-            if e.starts_with("valeur refusée") {
-                "réglage refusé : verrouillage automatique de 30 à 86 400 s (ou 0 pour le \
-                 défaut), effacement du presse-papiers de 5 à 600 s."
-                    .to_owned()
+            if e == tr!("refusal.invalid_input") {
+                tr!("self.settings_refused")
             } else {
                 e
             }
         })?;
-        say("Réglages enregistrés.");
+        say(&tr!("self.settings_saved"));
     }
-    let on = |b: bool| if b { "oui" } else { "non" };
-    say(&format!(
-        "Verrouillage automatique : {} s.\nEffacement du presse-papiers : {} s.\n\
-         Verrouillage à la mise en veille : {}.\nVerrouillage au verrouillage de la session : {}.",
-        s.auto_lock_s,
-        s.clipboard_clear_s,
-        on(s.lock_on_sleep),
-        on(s.lock_on_session_lock)
+    let on = |b: bool| if b { tr!("word.yes") } else { tr!("word.no") };
+    say(&tr!(
+        "self.settings",
+        lock = s.auto_lock_s,
+        clear = s.clipboard_clear_s,
+        sleep = on(s.lock_on_sleep),
+        session = on(s.lock_on_session_lock)
     ));
     Ok(())
 }
@@ -383,25 +371,22 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
     }
     let mut f = opts
         .open(path)
-        .map_err(|_| format!("impossible de créer {} (existe déjà ?).", path.display()))?;
+        .map_err(|_| tr!("self.cannot_create", path = path.display()))?;
     f.write_all(bytes)
         .and_then(|()| f.sync_all())
-        .map_err(|_| format!("écriture de {} impossible.", path.display()))
+        .map_err(|_| tr!("self.cannot_write", path = path.display()))
 }
 
 /// Reads a share file (at most 16 Kio) into an erasing buffer.
 fn read_share(path: &Path) -> Result<Zeroizing<Vec<u8>>, String> {
     let f =
-        std::fs::File::open(path).map_err(|_| format!("impossible de lire {}.", path.display()))?;
+        std::fs::File::open(path).map_err(|_| tr!("self.cannot_read", path = path.display()))?;
     let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_SHARE_FILE + 1));
     f.take(MAX_SHARE_FILE as u64 + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| format!("impossible de lire {}.", path.display()))?;
+        .map_err(|_| tr!("self.cannot_read", path = path.display()))?;
     if bytes.len() > MAX_SHARE_FILE {
-        return Err(format!(
-            "{} n'est pas une part de recouvrement.",
-            path.display()
-        ));
+        return Err(tr!("self.not_a_share", path = path.display()));
     }
     Ok(bytes)
 }
@@ -427,12 +412,12 @@ pub fn recovery(session: &Session, what: &Recovery) -> Result<(), String> {
         Recovery::Status => {
             let mut c = session.connect(false)?;
             match call(&mut c, &SelfRequest::RecoveryStatus)? {
-                SelfReply::RecoveryStatus(None) => say("Aucun kit de recouvrement."),
-                SelfReply::RecoveryStatus(Some(i)) => say(&format!(
-                    "Kit de recouvrement {} : {} parts sur {} rouvrent le coffre.",
-                    hex(&i.kit_id[..4]),
-                    i.threshold,
-                    i.count
+                SelfReply::RecoveryStatus(None) => say(&tr!("self.no_kit")),
+                SelfReply::RecoveryStatus(Some(i)) => say(&tr!(
+                    "self.kit_status",
+                    id = hex(&i.kit_id[..4]),
+                    threshold = i.threshold,
+                    count = i.count
                 )),
                 _ => return Err(unexpected()),
             }
@@ -444,7 +429,7 @@ pub fn recovery(session: &Session, what: &Recovery) -> Result<(), String> {
             dir,
         } => {
             if !dir.is_dir() {
-                return Err(format!("{} n'est pas un dossier.", dir.display()));
+                return Err(tr!("self.not_a_dir", path = dir.display()));
             }
             let mut c = session.connect(false)?;
             let SelfReply::RecoveryKit { kit_id, shares } = call(
@@ -463,10 +448,11 @@ pub fn recovery(session: &Session, what: &Recovery) -> Result<(), String> {
                 write_private(&path, share)?;
                 say(&path.display().to_string());
             }
-            say(&format!(
-                "Kit {tag} créé : {threshold} parts sur {count} rouvrent le coffre. Remettez \
-                 chaque part à une personne différente, puis effacez-les de ce poste. Un \
-                 ancien kit ne fonctionne plus."
+            say(&tr!(
+                "self.kit_created",
+                id = tag,
+                threshold = threshold,
+                count = count
             ));
             Ok(())
         }
@@ -476,7 +462,7 @@ pub fn recovery(session: &Session, what: &Recovery) -> Result<(), String> {
                 .map(|f| read_share(f))
                 .collect::<Result<Vec<_>, _>>()?;
             let mut c = session.connect(true)?;
-            let new_password = new_password("Nouveau mot de passe maître : ")?;
+            let new_password = new_password(&tr!("prompt.new_master"))?;
             call(
                 &mut c,
                 &SelfRequest::RecoveryUnlock {
@@ -484,13 +470,13 @@ pub fn recovery(session: &Session, what: &Recovery) -> Result<(), String> {
                     new_password,
                 },
             )?;
-            say("Coffre ouvert avec le kit de recouvrement. Le nouveau mot de passe maître est en place.");
+            say(&tr!("self.recovery_unlocked"));
             Ok(())
         }
         Recovery::Remove => {
             let mut c = session.connect(false)?;
             call(&mut c, &SelfRequest::RecoveryRemove)?;
-            say("Kit de recouvrement retiré : ses parts n'ouvrent plus le coffre.");
+            say(&tr!("self.kit_removed"));
             Ok(())
         }
     }

@@ -103,6 +103,7 @@ const COMMANDS: &[&str] = &[
     "search_vaults",
     "get_preferences",
     "set_preferences",
+    "set_language",
     "auto_type_available",
     "auto_type_prepare",
     "auto_type_confirm",

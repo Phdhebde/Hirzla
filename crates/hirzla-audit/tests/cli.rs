@@ -11,8 +11,14 @@ use common::server_log;
 use hirzla_audit::{encode_file, Record};
 use hirzla_crypto::sign::ServerSigningKey;
 
+/// Runs the verifier in French, the reference language the assertions are written in.
 fn run(args: &[&std::ffi::OsStr]) -> Output {
+    run_in("fr", args)
+}
+
+fn run_in(lang: &str, args: &[&std::ffi::OsStr]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_hirzla-audit-verify"))
+        .env("HIRZLA_LANG", lang)
         .args(args)
         .output()
         .unwrap()
@@ -66,6 +72,25 @@ fn valid_log_exits_zero() {
         assert!(text.starts_with("Journal valide."));
         assert!(text.contains("Séquences        : 0 à 12"));
     }
+}
+
+/// The language changes the text only: exit codes and option names stay.
+#[test]
+fn messages_follow_the_language() {
+    let f = fixture(false);
+    let out = run_in("en", &["--key".as_ref(), os(&f.key), os(&f.log)]);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.starts_with("Valid log."), "{text}");
+    assert!(text.contains("Sequences        : 0 to 12"), "{text}");
+    let out = run_in("de", &["--keeper".as_ref(), "x".as_ref()]);
+    assert_eq!(out.status.code(), Some(2));
+    let err = String::from_utf8(out.stderr).unwrap();
+    assert!(
+        err.contains("--keeper erwartet server oder device"),
+        "{err}"
+    );
+    assert!(err.contains("Exit-Codes: 0"), "{err}");
 }
 
 #[test]

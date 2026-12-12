@@ -13,9 +13,7 @@ use zeroize::Zeroizing;
 use crate::commands::{hex, id16, AppState, SecretRef, State};
 use crate::error::DesktopError;
 
-const REFUSED: &str = "Opération refusée : nom de dossier non valide (1 à 255 octets, sans \
-                       caractère de contrôle), dossier rangé sous lui-même, plus de 32 niveaux \
-                       ou de 2 048 dossiers, ou écriture non permise dans ce casier.";
+const REFUSED: &str = "invalid.folder";
 
 /// A refusal of the core, in the words of this screen.
 #[must_use]
@@ -29,15 +27,13 @@ pub fn refusal(code: ErrorCode) -> DesktopError {
 
 fn name(value: Zeroizing<String>) -> Result<Zeroizing<String>, DesktopError> {
     if !is_valid_folder_name(&value) {
-        return Err(DesktopError::Invalid(
-            "Nom de dossier non valide : de 1 à 255 octets, sans caractère de contrôle.",
-        ));
+        return Err(DesktopError::Invalid("invalid.folder_name"));
     }
     Ok(value)
 }
 
 fn folder_id(s: &str) -> Result<hirzla_vault::model::Id16, DesktopError> {
-    id16(s).map_err(|_| DesktopError::Invalid("Identifiant de dossier non valide."))
+    id16(s).map_err(|_| DesktopError::Invalid("invalid.folder_id"))
 }
 
 /// A folder of a shown tree.

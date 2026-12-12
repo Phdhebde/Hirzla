@@ -15,6 +15,9 @@ import {
   serializeGet,
   toB64u,
 } from '../../src/lib/passkey.js';
+import { useLanguage } from './catalog.js';
+
+useLanguage('fr');
 
 const O = 'https://login.example.com';
 
@@ -153,6 +156,8 @@ test('relying party identifier and errors', () => {
   for (const e of ['locked', 'verification_required', 'credential_excluded', 'invalid_input', 'x']) {
     assert.ok(passkeyMessage(e).length > 10, e);
   }
+  assert.equal(passkeyMessage('x'), 'La demande n’a pas abouti.');
+  assert.match(passkeyMessage('locked'), /verrouillé/);
 });
 
 test('the content scripts are top frame only, https only', () => {

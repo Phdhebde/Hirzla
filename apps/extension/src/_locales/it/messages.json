@@ -1,0 +1,408 @@
+{
+  "ext_name": {
+    "message": "Hirzla",
+    "description": "Name of the extension (brand, not translated)."
+  },
+  "ext_description": {
+    "message": "Compila le Sue credenziali Hirzla sul sito esatto in cui le ha salvate, su richiesta, e fornisce le Sue passkey.",
+    "description": "Description of the extension in the browser and the stores (132 characters at most)."
+  },
+  "command_open": {
+    "message": "Apri Hirzla su questa pagina",
+    "description": "Keyboard shortcut that opens the popup on the current page."
+  },
+  "lock_vault": {
+    "message": "Blocca la cassaforte",
+    "description": "Button (icon) that locks the vault, label and tooltip."
+  },
+  "state_open": {
+    "message": "Sbloccato",
+    "description": "State of the vault in the popup header."
+  },
+  "state_locked": {
+    "message": "Bloccato",
+    "description": "State of the vault in the popup header."
+  },
+  "open_app": {
+    "message": "Apri Hirzla",
+    "description": "Button that brings the desktop application to the front."
+  },
+  "site_verified": {
+    "message": "Sito verificato: dominio esatto, in https",
+    "description": "Note under the origin of the page when the core answered for it."
+  },
+  "logins_heading": {
+    "message": "Credenziali per questo sito",
+    "description": "Heading of the list of logins saved for the page."
+  },
+  "logins_truncated": {
+    "message": "Esistono altre credenziali: usi l'applicazione.",
+    "description": "Shown when the list of logins is cut."
+  },
+  "entry_vault": {
+    "message": "Cassaforte: $alias$",
+    "description": "Under a login or an account, the vault it comes from.",
+    "placeholders": {
+      "alias": {
+        "content": "$1",
+        "example": "Pro"
+      }
+    }
+  },
+  "fill": {
+    "message": "Compila",
+    "description": "Action shown on a login: fill it into the page."
+  },
+  "locked_vaults_one": {
+    "message": "Cassaforte bloccata: $names$. Le credenziali di una cassaforte bloccata non vengono proposte: la sblocchi nell'applicazione.",
+    "description": "Names of the locked vaults (one or, in French, zero).",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "Pro"
+      }
+    }
+  },
+  "locked_vaults_other": {
+    "message": "Casseforti bloccate: $names$. Le credenziali di una cassaforte bloccata non vengono proposte: le sblocchi nell'applicazione.",
+    "description": "Names of the locked vaults (several).",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "Pro, Famille"
+      }
+    }
+  },
+  "save_heading": {
+    "message": "Nuova credenziale",
+    "description": "Heading of the form that saves a login."
+  },
+  "save_title_label": {
+    "message": "Titolo",
+    "description": "Field: title of the new login."
+  },
+  "save_username_label": {
+    "message": "Nome utente",
+    "description": "Field: user name of the new login."
+  },
+  "vault_label": {
+    "message": "Cassaforte",
+    "description": "Field: vault the login is saved into."
+  },
+  "locker_label": {
+    "message": "Armadietto",
+    "description": "Field: locker the login or passkey is saved into."
+  },
+  "folder_label": {
+    "message": "Cartella",
+    "description": "Field: folder the login or passkey is saved into."
+  },
+  "folder_root": {
+    "message": "Radice dell'armadietto",
+    "description": "First choice of the folder list: no folder."
+  },
+  "save_hint_read": {
+    "message": "La password digitata nella pagina verrà salvata solo per $origin$.",
+    "description": "Under the save form; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_hint_generated": {
+    "message": "La password generata verrà salvata, poi compilata nella pagina, solo per $origin$.",
+    "description": "Under the save form of a generated password; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save": {
+    "message": "Salva",
+    "description": "Button: save the login."
+  },
+  "save_and_fill": {
+    "message": "Salva e compila",
+    "description": "Button: save the generated password, then fill it."
+  },
+  "cancel": {
+    "message": "Annulla",
+    "description": "Button: cancel."
+  },
+  "propose_save": {
+    "message": "Salva la credenziale digitata",
+    "description": "Button: offer to save the login typed in the page."
+  },
+  "saved": {
+    "message": "Credenziale salvata.",
+    "description": "After a login was saved."
+  },
+  "saved_filled": {
+    "message": "Credenziale salvata e compilata nella pagina.",
+    "description": "After a generated password was saved and filled."
+  },
+  "saved_not_filled": {
+    "message": "Credenziale salvata, ma non compilata: $reason$",
+    "description": "A generated password was saved but could not be filled; the reason follows.",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Aucun champ de mot de passe visible sur cette page."
+      }
+    }
+  },
+  "passkeys_heading": {
+    "message": "Passkey",
+    "description": "Heading of the passkey section of the popup."
+  },
+  "passkeys_off": {
+    "message": "Disattivate: Hirzla non legge alcuna pagina.",
+    "description": "State of the passkey mode: off."
+  },
+  "passkeys_on": {
+    "message": "Attivate: Hirzla propone le sue passkey sui siti https.",
+    "description": "State of the passkey mode: on."
+  },
+  "passkeys_enable": {
+    "message": "Attiva",
+    "description": "Button: turn the passkey mode on."
+  },
+  "passkeys_disable": {
+    "message": "Disattiva",
+    "description": "Button: turn the passkey mode off."
+  },
+  "passkeys_help": {
+    "message": "Per creare e usare passkey custodite nella Sua cassaforte, Hirzla deve vedere le richieste di accesso di ogni sito https. Il browser Le chiederà questa autorizzazione.",
+    "description": "Why the passkey mode asks for a browser permission."
+  },
+  "passkeys_failed": {
+    "message": "Non è stato possibile attivare le passkey.",
+    "description": "The passkey mode could not be turned on."
+  },
+  "generator_heading": {
+    "message": "Generatore",
+    "description": "Heading of the password generator."
+  },
+  "generator_length": {
+    "message": "Lunghezza",
+    "description": "Field: length of the generated password."
+  },
+  "generator_symbols": {
+    "message": "Simboli",
+    "description": "Checkbox: include symbols."
+  },
+  "generate": {
+    "message": "Genera",
+    "description": "Button: generate a password."
+  },
+  "generator_use": {
+    "message": "Usa su questa pagina",
+    "description": "Button: use the generated password on the page."
+  },
+  "error_unsupported_page": {
+    "message": "Hirzla compila solo le pagine servite in https.",
+    "description": "Error."
+  },
+  "error_host_unavailable": {
+    "message": "L'host Hirzla non è installato per questo browser. Consulti la guida di installazione dell'estensione.",
+    "description": "Error."
+  },
+  "error_host_error": {
+    "message": "Risposta non valida dall'host Hirzla.",
+    "description": "Error."
+  },
+  "error_core_not_running": {
+    "message": "Il nucleo Hirzla non è avviato. Sblocchi la cassaforte con l'applicazione o «hirzla unlock».",
+    "description": "Error."
+  },
+  "error_untrusted_core": {
+    "message": "Il processo in ascolto non è il nucleo Hirzla atteso: connessione rifiutata.",
+    "description": "Error."
+  },
+  "error_core_error": {
+    "message": "La connessione al nucleo Hirzla non è riuscita.",
+    "description": "Error."
+  },
+  "error_no_vault": {
+    "message": "Nessuna cassaforte. La crei con l'applicazione o «hirzla init».",
+    "description": "Error."
+  },
+  "error_locked": {
+    "message": "La cassaforte è bloccata. La sblocchi con l'applicazione o «hirzla unlock», poi riapra Hirzla.",
+    "description": "Error."
+  },
+  "error_no_app": {
+    "message": "Apra Hirzla su questo computer.",
+    "description": "Error."
+  },
+  "error_not_found": {
+    "message": "Nessuna credenziale salvata per questo sito esatto.",
+    "description": "Error, also shown when no login is saved for the page."
+  },
+  "error_unauthorized": {
+    "message": "Operazione rifiutata dal nucleo per l'estensione.",
+    "description": "Error."
+  },
+  "error_invalid_origin": {
+    "message": "L'indirizzo della pagina non è un'origine https valida.",
+    "description": "Error."
+  },
+  "error_invalid_input": {
+    "message": "Valore rifiutato: troppo lungo o non valido.",
+    "description": "Error."
+  },
+  "error_bad_request": {
+    "message": "Messaggio rifiutato dall'host Hirzla.",
+    "description": "Error."
+  },
+  "error_throttled": {
+    "message": "Troppi tentativi. Riprovi più tardi.",
+    "description": "Error."
+  },
+  "error_busy": {
+    "message": "Il nucleo è occupato. Riprovi.",
+    "description": "Error."
+  },
+  "error_navigated": {
+    "message": "La pagina è cambiata nel frattempo. Riapra Hirzla sulla pagina desiderata.",
+    "description": "Error."
+  },
+  "error_frame": {
+    "message": "Compilazione automatica rifiutata: viene compilato solo il documento principale della pagina.",
+    "description": "Error."
+  },
+  "error_origin": {
+    "message": "Compilazione automatica rifiutata: l'origine della pagina non corrisponde.",
+    "description": "Error."
+  },
+  "error_inject": {
+    "message": "Impossibile agire su questa pagina.",
+    "description": "Error."
+  },
+  "error_no_field": {
+    "message": "Nessun campo password visibile su questa pagina.",
+    "description": "Error."
+  },
+  "error_hidden": {
+    "message": "Compilazione automatica rifiutata: il campo password è nascosto o coperto.",
+    "description": "Error."
+  },
+  "error_no_password": {
+    "message": "Digiti prima una password nella pagina.",
+    "description": "Error."
+  },
+  "error_exists": {
+    "message": "Esiste già una credenziale con questo nome utente per questo sito. La modifichi nell'applicazione.",
+    "description": "Error."
+  },
+  "error_too_large": {
+    "message": "Risposta troppo grande.",
+    "description": "Error."
+  },
+  "error_unknown_vault": {
+    "message": "Questa cassaforte non è più registrata su questo computer. Riapra Hirzla.",
+    "description": "Error."
+  },
+  "error_unsupported_version": {
+    "message": "Il nucleo Hirzla di questo computer è troppo vecchio per questa operazione. Aggiorni Hirzla.",
+    "description": "Error."
+  },
+  "error_generic": {
+    "message": "Operazione impossibile.",
+    "description": "Error with an unknown code."
+  },
+  "passkey_window_title": {
+    "message": "Hirzla — passkey",
+    "description": "Title of the passkey consent window."
+  },
+  "passkey_heading": {
+    "message": "Passkey",
+    "description": "Heading of the consent window before it knows the request."
+  },
+  "passkey_heading_create": {
+    "message": "Nuova passkey",
+    "description": "Heading: a site asks to create a passkey."
+  },
+  "passkey_heading_get": {
+    "message": "Accesso con passkey",
+    "description": "Heading: a site asks to sign in with a passkey."
+  },
+  "passkey_site_seen": {
+    "message": "Sito visto dal browser, in https",
+    "description": "Note under the origin when the key is for this exact host."
+  },
+  "passkey_rp_domain": {
+    "message": "Dominio della chiave: $domain$",
+    "description": "Note under the origin when the key is for a parent domain.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "passkey_create_intro": {
+    "message": "Creare una passkey Hirzla per questo sito:",
+    "description": "Before the account a new passkey is for."
+  },
+  "passkey_create_hint": {
+    "message": "La chiave è custodita nella Sua cassaforte e sincronizzata come gli altri segreti. È meno protetta di una chiave di sicurezza hardware.",
+    "description": "Where a new passkey is kept, and its limit."
+  },
+  "passkey_choose_intro": {
+    "message": "Accedere con:",
+    "description": "Before the list of accounts to sign in with."
+  },
+  "passkey_use": {
+    "message": "Usa",
+    "description": "Action shown on an account: sign in with it."
+  },
+  "passkey_create": {
+    "message": "Crea la passkey",
+    "description": "Button: create the passkey."
+  },
+  "retry": {
+    "message": "Riprova",
+    "description": "Button: try again."
+  },
+  "passkey_other_device": {
+    "message": "Usa un altro dispositivo",
+    "description": "Button: let the browser use another authenticator."
+  },
+  "passkey_error_locked": {
+    "message": "La cassaforte è bloccata. La sblocchi in Hirzla, poi faccia clic su Riprova.",
+    "description": "Passkey error."
+  },
+  "passkey_error_no_vault": {
+    "message": "Nessuna cassaforte su questo computer. La crei nell'applicazione Hirzla.",
+    "description": "Passkey error."
+  },
+  "passkey_error_verification_required": {
+    "message": "Questo sito richiede una verifica recente. Blocchi e sblocchi di nuovo la cassaforte in Hirzla (password, Touch ID o Windows Hello), poi faccia clic su Riprova.",
+    "description": "Passkey error."
+  },
+  "passkey_error_credential_excluded": {
+    "message": "Esiste già una passkey Hirzla per questo account su questo sito.",
+    "description": "Passkey error."
+  },
+  "passkey_error_algorithm_unsupported": {
+    "message": "Questo sito richiede un algoritmo che Hirzla non supporta.",
+    "description": "Passkey error."
+  },
+  "passkey_error_invalid_rp": {
+    "message": "Questo sito non può usare questo identificatore di dominio: richiesta rifiutata.",
+    "description": "Passkey error (invalid_input, invalid_origin)."
+  },
+  "passkey_error_unavailable": {
+    "message": "Hirzla non risponde. Apra l'applicazione Hirzla, poi faccia clic su Riprova.",
+    "description": "Passkey error (host_unavailable, core_not_running)."
+  },
+  "passkey_error_generic": {
+    "message": "La richiesta non è andata a buon fine.",
+    "description": "Passkey error with another code."
+  }
+}

@@ -21,6 +21,12 @@ fn hirzla(args: &[&std::ffi::OsStr]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_hirzla"))
         .args(args)
         .env_remove("HIRZLA_SOCKET")
+        // The messages are checked in French, the reference language (ADR 0096).
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env_remove("LANG")
+        .env_remove("LANGUAGE")
+        .env("HIRZLA_LANG", "fr")
         .output()
         .unwrap()
 }

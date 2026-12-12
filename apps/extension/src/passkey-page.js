@@ -155,16 +155,22 @@
     });
   }
 
+  // Messages of the exceptions the site receives: meant for its developers, like the
+  // browser's own WebAuthn errors, in English whatever the language (this script runs in the
+  // page's world, without the extension's catalogs).
+  const ABORTED = 'The operation was aborted.';
+  const REFUSED = 'The request was refused.';
+
   async function run(kind, options, fallback) {
     const publicKey = options?.publicKey;
     // Password and federated credentials, conditional mediation (autofill): the browser's.
     if (!publicKey || options.mediation === 'conditional') return fallback(options);
-    if (options.signal?.aborted) throw new DOMException('Opération annulée.', 'AbortError');
+    if (options.signal?.aborted) throw new DOMException(ABORTED, 'AbortError');
     const result = await ask(kind, publicKey, options.signal);
-    if (result?.aborted) throw new DOMException('Opération annulée.', 'AbortError');
+    if (result?.aborted) throw new DOMException(ABORTED, 'AbortError');
     if (!result || result.fallback) return fallback(options);
     if (result.ok) return credential(kind, result, publicKey.extensions?.credProps === true);
-    throw new DOMException('Demande refusée.', typeof result.error === 'string' ? result.error : 'NotAllowedError');
+    throw new DOMException(REFUSED, typeof result.error === 'string' ? result.error : 'NotAllowedError');
   }
 
   const create = function create(options) {

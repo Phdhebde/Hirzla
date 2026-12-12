@@ -45,6 +45,10 @@ pub struct Preferences {
     /// carried by each enrolment.
     #[serde(default)]
     pub allow_classical_unlock: bool,
+    /// The language of the interface chosen in the settings (ADR 0096): `fr`, `en`, `es`,
+    /// `it` or `de`; `None` follows the system's. Any other value reads as `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 impl Default for Preferences {
@@ -53,6 +57,7 @@ impl Default for Preferences {
             keep_in_tray: true,
             auto_type_trusted: Vec::new(),
             allow_classical_unlock: false,
+            language: None,
         }
     }
 }
@@ -64,9 +69,16 @@ pub fn trusted_path_is_valid(path: &str) -> bool {
 }
 
 impl Preferences {
-    /// A list that does not hold: the warning comes back for every application. The other
-    /// preferences are kept.
+    /// A list that does not hold: the warning comes back for every application. A language
+    /// that is not one of the five tags: the system's. The other preferences are kept.
     fn checked(mut self) -> Preferences {
+        if self
+            .language
+            .as_deref()
+            .is_some_and(|l| crate::i18n::exact_tag(l).is_none())
+        {
+            self.language = None;
+        }
         if self.auto_type_trusted.len() > MAX_TRUSTED
             || !self
                 .auto_type_trusted
@@ -112,9 +124,7 @@ impl PrefsStore {
     pub fn set(&mut self, prefs: Preferences) -> Result<(), DesktopError> {
         let prefs = prefs.checked();
         if let Some(path) = &self.path {
-            write(path, &prefs).map_err(|_| {
-                DesktopError::Invalid("Les préférences n'ont pas pu être enregistrées.")
-            })?;
+            write(path, &prefs).map_err(|_| DesktopError::Invalid("invalid.prefs_not_saved"))?;
         }
         self.current = prefs;
         Ok(())
@@ -212,6 +222,56 @@ mod tests {
             })
             .unwrap();
         assert!(!store.get().keep_in_tray);
+    }
+
+    /// ADR 0096: only the five tags are kept; anything else follows the system.
+    #[test]
+    fn the_language_is_one_of_the_five_tags_or_none() {
+        let d = dir("language");
+        fs::create_dir_all(&d).unwrap();
+        fs::write(
+            d.join(FILE_NAME),
+            br#"{"keep_in_tray":false,"language":"de"}"#,
+        )
+        .unwrap();
+        let p = PrefsStore::load(&d).get();
+        assert_eq!(p.language.as_deref(), Some("de"));
+        assert!(!p.keep_in_tray);
+        for bad in [
+            &br#"{"keep_in_tray":false,"language":"pt"}"#[..],
+            br#"{"keep_in_tray":false,"language":"de-DE"}"#,
+            br#"{"keep_in_tray":false,"language":"EN"}"#,
+            br#"{"keep_in_tray":false,"language":""}"#,
+            br#"{"keep_in_tray":false,"language":null}"#,
+        ] {
+            fs::write(d.join(FILE_NAME), bad).unwrap();
+            let p = PrefsStore::load(&d).get();
+            assert_eq!(p.language, None);
+            assert!(!p.keep_in_tray);
+        }
+        // A language of another shape is a damaged file: defaults.
+        fs::write(d.join(FILE_NAME), br#"{"language":3}"#).unwrap();
+        assert_eq!(PrefsStore::load(&d).get(), Preferences::default());
+        // Kept, read back, and absent from the file when it follows the system.
+        let mut store = PrefsStore::load(&d);
+        store
+            .set(Preferences {
+                language: Some("it".into()),
+                ..Preferences::default()
+            })
+            .unwrap();
+        assert_eq!(PrefsStore::load(&d).get().language.as_deref(), Some("it"));
+        assert_eq!(
+            hirzla_i18n::Locale::from_preferences_json(
+                &fs::read_to_string(d.join(FILE_NAME)).unwrap()
+            ),
+            Some(hirzla_i18n::Locale::It)
+        );
+        store.set(Preferences::default()).unwrap();
+        assert!(!fs::read_to_string(d.join(FILE_NAME))
+            .unwrap()
+            .contains("language"));
+        fs::remove_dir_all(&d).unwrap();
     }
 
     /// ADR 0072: a list that does not hold is dropped whole, and the warning comes back.
