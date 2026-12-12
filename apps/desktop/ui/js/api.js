@@ -28,7 +28,7 @@
  * @typedef {{ version: string, wall_ms: number, state: "active" | "trash" | "purged", title: string,
  *   username: string | null, fields: string[], changed: string[], custom: number }} Version
  * @typedef {{ kit: string, threshold: number, count: number }} RecoveryKit
- * @typedef {"password" | "tpm" | "touchid" | "fido2" | "hello" | "recovery" | "unknown"} MethodKind
+ * @typedef {"password" | "tpm" | "touchid" | "fido2" | "hello" | "recovery" | "bound" | "unknown"} MethodKind
  * @typedef {{ rank: number, kind: MethodKind, usable: boolean, needs_pin: boolean }} UnlockMethod
  * @typedef {{ methods: UnlockMethod[], enrollable: MethodKind[] }} UnlockMethods
  * @typedef {{ kit: string, threshold: number, count: number, folder: string, files: string[] }} CreatedKit

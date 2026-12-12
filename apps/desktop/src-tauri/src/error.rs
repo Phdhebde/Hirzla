@@ -177,9 +177,8 @@ impl DesktopError {
                 detail: retry_after_s,
             }),
             SelfCode::ImportUnsupported => DesktopError::Import(
-                "Base KeePass non prise en charge : seules les bases KDBX 4 (Argon2d ou \
-                 Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont \
-                 importées.",
+                "Base KeePass non prise en charge : seules les bases KDBX 3.1 et KDBX 4, \
+                 protégées par un mot de passe, un fichier clé ou les deux, sont importées.",
             ),
             SelfCode::ImportKeyRejected => DesktopError::Import(
                 "Mot de passe ou fichier clé de la base KeePass incorrect, ou base altérée.",

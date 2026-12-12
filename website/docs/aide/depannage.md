@@ -85,7 +85,7 @@ rouvrir le coffre.
 | « Code PIN de la clé de sécurité requis ou incorrect. » | Saisissez le PIN de la clé dans **Code PIN de la clé de sécurité**. |
 | « La clé de sécurité est bloquée après trop de codes PIN erronés. Ouvrez le coffre avec le mot de passe maître. » | Ouvrez avec le mot de passe ; débloquez ou réinitialisez la clé avec l'outil de son fabricant, puis ajoutez-la de nouveau. |
 | Une seule méthode matérielle est proposée à l'ouverture | L'écran propose la première méthode utilisable sur ce poste. Les autres restent valables. |
-| Un coffre lié au poste s'affiche « Méthode inconnue » dans Réglages › Sécurité › Déverrouillage | Limite de l'application 2.2.0 : le coffre lié se gère en ligne de commande (`hirzla methods`). Il s'ouvre normalement avec le mot de passe maître. |
+| Un coffre lié au poste s'affiche « Méthode inconnue » dans Réglages › Sécurité › Déverrouillage | Limite de l'application 2.2.0 : le coffre lié se gère en ligne de commande (`hirzla methods`). Il s'ouvre normalement avec le mot de passe maître. Corrigé dans la prochaine version. |
 
 Dans tous les cas, le mot de passe maître ouvre toujours le coffre.
 

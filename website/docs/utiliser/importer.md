@@ -51,7 +51,7 @@ lui-même. Aucun fichier en clair ne passe sur le disque.
     KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont
     importées ». Ce message est inexact : les bases KDBX 3.1, l'AES-KDF et les fichiers clés
     sont acceptés. Le refus vient d'un autre point du tableau ci-dessus, le plus souvent
-    Twofish ou une base KDBX 2.
+    Twofish ou une base KDBX 2. La prochaine version affiche un message exact.
 
 ### Ce qui est repris
 

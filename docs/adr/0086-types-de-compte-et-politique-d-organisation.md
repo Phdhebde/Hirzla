@@ -1,7 +1,9 @@
 # ADR 0086 — Types de compte, politique d'organisation, appareils d'approbation
 
 - Statut : **accepté** (2026-12-03, décisions du mainteneur, voir « Décisions du mainteneur »).
-  Lot A (types de compte, casier de politique, règles 1 à 5, 9 et 10) : spécifié, à coder.
+  Lot A (types de compte, casier de politique, règles 1 à 5, 9 et 10) : codé sur `dev` après
+  la 2.2.0 (noyau, serveur, ligne de commande `hirzla organisation`) ; écrans de l'application
+  à venir.
   Lot B (appareils d'approbation, règles 6 à 8) : accepté sur le principe, spécifié et livré
   avec l'ADR 0084.
 - Date : 2026-11-24 ; révisé le 2026-12-03

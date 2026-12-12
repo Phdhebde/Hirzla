@@ -131,13 +131,6 @@ changer de licence plus tard sans retrouver chaque contributeur
 3. Tant qu'il n'est pas signé, la vérification `license/cla` reste en échec et la demande ne
    peut pas être fusionnée.
 
-!!! warning "Limite"
-    Le texte de `CLA.md` porte encore la mention « À FAIRE VALIDER PAR UN JURISTE » : c'est un
-    projet qui ne doit pas être présenté à la signature avant relecture par un juriste. Si
-    vous préparez une contribution, écrivez d'abord à
-    contact@hirzla.fr ou ouvrez un ticket : le mainteneur vous dira où en est l'accord avant
-    que vous y passiez du temps.
-
 ## Règles non négociables
 
 Ces règles viennent de `CLAUDE.md`. Une contribution qui en affaiblit une est refusée, même

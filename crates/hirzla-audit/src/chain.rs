@@ -523,6 +523,16 @@ impl Record {
     pub fn to_bytes(&self) -> Result<Vec<u8>, Error> {
         cbor::encode(&self.to_value())
     }
+
+    /// Decodes one canonical record, as found in a log file or as written by
+    /// `hirzlad admin point-de-controle`. Signatures are not checked here.
+    ///
+    /// # Errors
+    /// [`Error::Truncated`], [`Error::Malformed`], [`Error::NonCanonical`] or
+    /// [`Error::UnsupportedVersion`].
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
+        Record::from_value(&cbor::decode_exact(bytes)?)
+    }
 }
 
 /// The state of a log being written: what the next entry links to.

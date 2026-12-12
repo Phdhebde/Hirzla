@@ -60,7 +60,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Presse-papiers effacé après délai, exclu de l'historique et du nuage | Disponible (v1.0) | 30 s par défaut, s'il n'a pas changé |
 | Windows Hello, Touch ID | Disponible (v1.1) | Désactivés par défaut (cryptographie classique) ; Touch ID corrigé en v1.1.1 |
 | Clé de sécurité FIDO2 (`hmac-secret`) | Disponible (v1.1) | Windows, macOS, Linux ; corrigé sous Windows 11 en v1.1.2 |
-| Coffre lié au poste (Secure Enclave) | Disponible (v2.1) | macOS, en ligne de commande seulement (`hirzla methods bind`) ; l'application l'affiche « Méthode inconnue » |
+| Coffre lié au poste (Secure Enclave) | Disponible (v2.1) | macOS, en ligne de commande seulement (`hirzla methods bind`) ; l'application 2.2.0 l'affiche « Méthode inconnue » (corrigé dans la prochaine version) |
 | Puce TPM | Pas encore disponible | Spécifiée (ADR 0014, 0052), prototype hors des fichiers publiés |
 | Zone de notification | Disponible (v1.0) | État de chaque coffre et « Tout verrouiller » en v2.1 |
 | Fenêtre de déverrouillage en taille réduite | Pas encore disponible | Spécifiée (ADR 0071 § 3) |

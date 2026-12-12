@@ -261,7 +261,8 @@ hirzla accord repondre 7c41 accepter
 ```
 
 Avant d'accepter, vérifiez de vive voix que la demande vient bien de son auteur. Après
-`accord envoyer`, la CLI conseille « hirzla sync » : la commande exacte est `hirzla serveur sync`.
+`accord envoyer`, la CLI 2.2.0 conseille « hirzla sync » : la commande exacte est `hirzla serveur sync`
+(corrigé dans la prochaine version).
 
 ### `accord voir`, `accord signer`, `accord ajouter`
 

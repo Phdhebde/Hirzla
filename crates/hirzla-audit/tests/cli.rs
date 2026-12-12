@@ -149,6 +149,20 @@ fn known_head_detects_truncation() {
         os(&f.log),
     ]);
     assert_eq!(out.status.code(), Some(1));
+    // The same with the file written by `hirzlad admin point-de-controle`: the raw record.
+    let record = Record::Checkpoint(last.clone()).to_bytes().unwrap();
+    std::fs::write(&cp_file, &record).unwrap();
+    let out = run(&[
+        "--key".as_ref(),
+        os(&f.key),
+        "--known-checkpoint".as_ref(),
+        os(&cp_file),
+        os(&f.log),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8(out.stderr)
+        .unwrap()
+        .contains("tronqué ou réécrit"));
 }
 
 #[test]

@@ -146,8 +146,8 @@ rouvre le coffre. Voir [Coffres, déverrouillage, recouvrement](../cli/coffre.md
 
 !!! warning "Limite"
     L'application n'a pas d'écran pour lier ou délier un coffre. Dans **Réglages › Sécurité ›
-    Déverrouillage**, un coffre lié apparaît sous le nom « Méthode inconnue ». Ni Windows ni Linux
-    ne proposent ce mode.
+    Déverrouillage**, un coffre lié apparaît en 2.2.0 sous le nom « Méthode inconnue » (« Coffre
+    lié au poste » dans la prochaine version). Ni Windows ni Linux ne proposent ce mode.
 
 ## Verrouillage automatique
 
