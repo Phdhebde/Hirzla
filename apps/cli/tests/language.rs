@@ -1,6 +1,7 @@
 //! The language of the messages of `hirzla` (ADR 0096): chosen by `HIRZLA_LANG`, then the
 //! locale of the system; command and option names stay French in every language.
 
+#![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic)]
 
 use std::process::{Command, Output};
