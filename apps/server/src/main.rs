@@ -20,6 +20,7 @@
 #![forbid(unsafe_code)]
 
 mod admin;
+mod i18n;
 
 use std::collections::BTreeMap;
 use std::fs::OpenOptions;
@@ -37,18 +38,7 @@ use hirzla_server::store::{SealHeader, Store};
 use hirzla_server::{tls, ServerError};
 use hirzla_sync::text::{fingerprint, Invitation};
 
-const USAGE: &str = "usage:
-  hirzlad init  --data DIR --threshold T --shares N --shares-out DIR
-  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
-                (version 2 with the policy locker once registered; --v1: version 1 without it)
-  hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM \\
-                --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM \\
-                [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS] \\
-                [--admin-max-connections N] [--admin-max-per-source N] \\
-                [--late-retention-days DAYS]   (8 to 365, default 30)
-  hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter …
-                (hirzlad admin aide)
-  hirzlad --version";
+use i18n::{error_text, tr, trf};
 
 fn hex(b: &[u8]) -> String {
     const D: &[u8; 16] = b"0123456789abcdef";
@@ -110,12 +100,20 @@ fn init(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     for s in &setup.shares {
         write_private(&out.join(format!("share-{}.bin", s.index())), s.as_bytes())?;
     }
+    // The first three lines are fixed words and values, the same in every language.
     report(&format!(
-        "server_id {}\nserver_key_fingerprint {}\nfingerprint {}\nshares {count}, threshold {threshold}: hand one to each custodian, then delete {}",
+        "server_id {}\nserver_key_fingerprint {}\nfingerprint {}\n{}",
         hex(&header.server_id),
         hex(&hirzla_crypto::util::sha384(header.server_key.as_bytes())),
         fingerprint(header.server_key.as_bytes()),
-        out.display()
+        trf(
+            "init.shares",
+            &[
+                ("count", &count),
+                ("threshold", &threshold),
+                ("dir", &out.display()),
+            ]
+        )
     ));
     Ok(())
 }
@@ -272,6 +270,8 @@ fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
         device_limits,
         admin_limits,
     )?;
+    // Startup lines: fixed English words, read by supervisors and log pipelines (the
+    // addresses are taken from the first one), never translated.
     report(&format!(
         "listening {} admin {} (sealed), late operations kept {} days",
         running.addr,
@@ -301,6 +301,7 @@ fn report_admin(s: &str) {
 }
 
 fn main() -> ExitCode {
+    hirzla_i18n::set_current(hirzla_i18n::Locale::for_command_line());
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
         Some("--version") => {
@@ -315,11 +316,12 @@ fn main() -> ExitCode {
             options(&rest).and_then(|o| invitation(&o, v1))
         }
         Some("serve") => options(&args[1..]).and_then(|o| serve(&o)),
-        // Administration tool (ADR 0053): French messages, its own exit codes.
+        // Administration tool (ADR 0053): messages in the language of the interface, its own
+        // exit codes.
         Some("admin") => {
             return match args.get(1).map(String::as_str) {
                 Some("aide" | "--help" | "-h") | None => {
-                    report_admin(admin::USAGE);
+                    report_admin(&tr("admin.usage"));
                     ExitCode::SUCCESS
                 }
                 _ => match admin::run(&args[1..]) {
@@ -328,7 +330,7 @@ fn main() -> ExitCode {
                         ExitCode::SUCCESS
                     }
                     Err(msg) => {
-                        report_admin(&format!("erreur : {msg}"));
+                        report_admin(&trf("admin.error", &[("message", &msg)]));
                         ExitCode::from(1)
                     }
                 },
@@ -339,7 +341,7 @@ fn main() -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            report(&format!("{e}\n{USAGE}"));
+            report(&format!("{}\n{}", error_text(&e), tr("usage")));
             ExitCode::from(2)
         }
     }

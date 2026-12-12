@@ -4,6 +4,10 @@ import PageHeader from '../components/PageHeader.astro';
 import Cta from '../components/Cta.astro';
 import { docs, repoFile } from '../config';
 import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const title = 'Gestionnaire de mots de passe pour entreprise';
 const description =
@@ -35,7 +39,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={title} description={description} crumbs={[{ name: 'Entreprise', href: path }]} jsonLd={jsonLd}>
+<Base route="entreprise" title={title} description={description} crumbs={[{ name: 'Entreprise', href: path }]} jsonLd={jsonLd}>
   <PageHeader
     eyebrow="Organisations"
     title="Partager des mots de passe dans une organisation, sans les confier à un tiers"
@@ -74,7 +78,7 @@ const jsonLd = [
         depuis le poste d’un propriétaire. Le serveur ne peut pas le faire à sa place ni s’accorder un droit. L’administrateur
         du serveur crée les comptes, descelle et sauvegarde le serveur et consulte le journal d’audit ; il ne lit aucun
         secret, ne s’ajoute à aucun casier et ne réinitialise aucun mot de passe maître
-        (<a href={docs('/administrer/comptes/')}>comptes et invitations</a>).
+        (<a href={docs('/administrer/comptes/', lang)}>comptes et invitations</a>).
       </p>
       <p>
         Chaque casier a ses rôles : Propriétaire, Gestionnaire, Éditeur, Lecteur et Auditeur, ce dernier voyant le journal
@@ -101,7 +105,7 @@ const jsonLd = [
         <li>
           <strong>Audit</strong> : le serveur tient un <a href="/glossaire/#journal-d-audit">journal d’audit</a> chaîné et
           signé (SHA3-256), exportable au format CEF par syslog TLS vers votre SIEM, vérifiable hors ligne avec la clé du
-          serveur épinglée (<a href={docs('/administrer/exploitation/')}>exploiter le serveur</a>).
+          serveur épinglée (<a href={docs('/administrer/exploitation/', lang)}>exploiter le serveur</a>).
         </li>
       </ul>
 
@@ -111,13 +115,13 @@ const jsonLd = [
         protégé par certificat client. Il s’adresse par adresse IP et n’ouvre aucune connexion sortante : il peut vivre sur un
         réseau sans accès Internet. Sa clé racine est sous sceau, partagée entre des dépositaires : il faut un quorum de
         parts pour le desceller au démarrage. Ces parts n’ouvrent aucun secret d’utilisateur. Les prérequis et la procédure
-        sont dans la documentation <a href={docs('/administrer/')}>installer le serveur</a> ; le détail produit est sur la
+        sont dans la documentation <a href={docs('/administrer/', lang)}>installer le serveur</a> ; le détail produit est sur la
         page <a href="/serveur/">mode Serveur</a>.
       </p>
       <p>
         Côté postes, Hirzla est livré en MSI pour Windows 10 et 11, en paquets deb et rpm pour Linux et en <code>.pkg</code>
         pour macOS sur puce Apple. Les mises à jour ne sont jamais cherchées en ligne : nouvel installeur, dépôt de paquets
-        interne ou paquet hors ligne signé (<a href={docs('/installer/mise-a-jour/')}>mettre à jour Hirzla</a>). Les
+        interne ou paquet hors ligne signé (<a href={docs('/installer/mise-a-jour/', lang)}>mettre à jour Hirzla</a>). Les
         installeurs ne portent pas encore de signature Authenticode ni Apple : prévoyez l’avertissement SmartScreen ou
         Gatekeeper dans votre procédure de déploiement.
       </p>

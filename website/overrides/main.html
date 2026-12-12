@@ -20,26 +20,34 @@
   {% set titre = page.meta.title_seo if page.meta and page.meta.title_seo else (page.meta.title if page.meta and page.meta.title else page.title) %}
   {% set racine = config.site_url %}
   {% set accueil = page.canonical_url == racine %}
-  {% set en = config.theme.language == "en" %}
-  {% set langue = "en-GB" if en else "fr-FR" %}
+  {% set lg = config.theme.language %}
+  {% set en = lg != "fr" %}
+  {% set langue = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}[lg] %}
+  {% set prefixe = "" if lg == "fr" else lg ~ "/" %}
+  {% set chemin = page.url if page.url else "" %}
   {% set image = "https://docs.hirzla.fr/assets/hirzla-partage.png" %}
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#1B2023">
   <meta property="og:type" content="{{ 'website' if accueil else 'article' }}">
   <meta property="og:site_name" content="Hirzla">
-  <meta property="og:locale" content="{{ 'en_GB' if en else 'fr_FR' }}">
+  <meta property="og:locale" content="{{ {"fr": "fr_FR", "en": "en_GB", "es": "es_ES", "it": "it_IT", "de": "de_DE"}[lg] }}">
+  {#- Every page exists in the five languages at the same path (scripts/i18n_sync.py checks it). -#}
+  {% for code in ["fr", "en", "es", "it", "de"] %}
+  <link rel="alternate" hreflang="{{ code }}" href="https://docs.hirzla.fr/{{ '' if code == 'fr' else code ~ '/' }}{{ chemin }}">
+  {% endfor %}
+  <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/{{ chemin }}">
   <meta property="og:title" content="{{ titre | striptags }}">
   <meta property="og:description" content="{{ description }}">
   <meta property="og:url" content="{{ page.canonical_url }}">
   <meta property="og:image" content="{{ image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{{ 'Hirzla, free post-quantum password manager' if en else 'Hirzla, coffre-fort de mots de passe post-quantique, libre et gratuit' }}">
+  <meta property="og:image:alt" content="{{ {"fr": "Hirzla, coffre-fort de mots de passe post-quantique, libre et gratuit", "en": "Hirzla, free post-quantum password manager", "es": "Hirzla, gestor de contraseñas poscuántico, libre y gratuito", "it": "Hirzla, gestore di password post-quantistico, libero e gratuito", "de": "Hirzla, kostenloser Post-Quanten-Passwort-Manager, Open Source"}[lg] }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ titre | striptags }}">
   <meta name="twitter:description" content="{{ description }}">
   <meta name="twitter:image" content="{{ image }}">
-  <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/llms.txt" title="llms.txt">
+  <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/{{ prefixe }}llms.txt" title="llms.txt">
   {% if accueil %}
   <script type="application/ld+json">
   {
@@ -58,15 +66,15 @@
         "@id": "{{ racine }}#logiciel",
         "name": "Hirzla",
         "description": {{ config.site_description | tojson }},
-        "url": "https://docs.hirzla.fr/",
+        "url": "{{ racine }}",
         "image": "{{ image }}",
         "applicationCategory": "SecurityApplication",
-        "applicationSubCategory": "{{ 'Password manager' if en else 'Gestionnaire de mots de passe' }}",
+        "applicationSubCategory": "{{ {"fr": "Gestionnaire de mots de passe", "en": "Password manager", "es": "Gestor de contraseñas", "it": "Gestore di password", "de": "Passwort-Manager"}[lg] }}",
         "operatingSystem": "Windows 10, Windows 11 (x64), macOS 11+ (Apple Silicon), Linux (x86-64)",
         "softwareVersion": "{{ config.extra.version }}",
         "datePublished": "{{ config.extra.date_version }}",
         "sameAs": ["{{ config.extra.vitrine }}", "https://github.com/Phdhebde/Hirzla"],
-        "inLanguage": "{{ langue }}",
+        "inLanguage": "fr",
         "isAccessibleForFree": true,
         "license": "https://www.gnu.org/licenses/agpl-3.0.html",
         "codeRepository": "https://github.com/Phdhebde/Hirzla",
@@ -74,31 +82,13 @@
         "releaseNotes": "https://github.com/Phdhebde/Hirzla/releases",
         "softwareHelp": "{{ racine }}installer/",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-        "featureList": {% if en %}[
-          "End-to-end encryption on the device, in an isolated core process",
-          "Hybrid post-quantum cryptography: ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87",
-          "Self mode: local vault, no server, no account",
-          "Server mode: self-hosted blind server, shared lockers, roles, quorum approvals, audit log",
-          "Works on air-gapped networks, no telemetry",
-          "TOTP codes, passkeys, SSH and RDP connections",
-          "Unlock with Windows Hello, Touch ID or a FIDO2 key",
-          "Password and passphrase generator",
-          "KeePass (KDBX) and CSV import, encrypted locker export",
-          "Firefox and Chromium extension, command line",
-          "Up to 16 vaults per device"
-        ]{% else %}[
-          "Chiffrement de bout en bout sur le poste, dans un noyau isolé",
-          "Cryptographie post-quantique hybride : ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87",
-          "Mode Self : coffre local, sans serveur ni compte",
-          "Mode Serveur : serveur aveugle auto-hébergé, casiers partagés, rôles, accords à quorum, journal d'audit",
-          "Fonctionne en réseau isolé, sans télémétrie",
-          "Codes TOTP, clés d'accès (passkeys), connexions SSH et RDP",
-          "Déverrouillage par Windows Hello, Touch ID ou clé FIDO2",
-          "Générateur de mots de passe et de phrases de passe",
-          "Import KeePass (KDBX) et CSV, export chiffré d'un casier",
-          "Extension Firefox et Chromium, ligne de commande",
-          "Jusqu'à 16 coffres par appareil"
-        ]{% endif %}
+        "featureList": {{ {
+          "fr": ["Chiffrement de bout en bout sur le poste, dans un noyau isolé", "Cryptographie post-quantique hybride : ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87", "Mode Self : coffre local, sans serveur ni compte", "Mode Serveur : serveur aveugle auto-hébergé, casiers partagés, rôles, accords à quorum, journal d'audit", "Fonctionne en réseau isolé, sans télémétrie", "Codes TOTP, clés d'accès (passkeys), connexions SSH et RDP", "Déverrouillage par Windows Hello, Touch ID ou clé FIDO2", "Générateur de mots de passe et de phrases de passe", "Import KeePass (KDBX) et CSV, export chiffré d'un casier", "Extension Firefox et Chromium, ligne de commande", "Jusqu'à 16 coffres par appareil"],
+          "en": ["End-to-end encryption on the device, in an isolated core process", "Hybrid post-quantum cryptography: ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87", "Self mode: local vault, no server, no account", "Server mode: self-hosted blind server, shared lockers, roles, quorum approvals, audit log", "Works on air-gapped networks, no telemetry", "TOTP codes, passkeys, SSH and RDP connections", "Unlock with Windows Hello, Touch ID or a FIDO2 key", "Password and passphrase generator", "KeePass (KDBX) and CSV import, encrypted locker export", "Firefox and Chromium extension, command line", "Up to 16 vaults per device", "Application interface in French"],
+          "es": ["Cifrado de extremo a extremo en el dispositivo, en un núcleo aislado", "Criptografía poscuántica híbrida: ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87", "Modo Self: bóveda local, sin servidor ni cuenta", "Modo Servidor: servidor ciego autoalojado, casilleros compartidos, roles, aprobaciones por quórum, registro de auditoría", "Funciona en red aislada, sin telemetría", "Códigos TOTP, llaves de acceso (passkeys), conexiones SSH y RDP", "Desbloqueo con Windows Hello, Touch ID o llave FIDO2", "Generador de contraseñas y frases de contraseña", "Importación de KeePass (KDBX) y CSV, exportación cifrada de un casillero", "Extensión para Firefox y Chromium, línea de comandos", "Hasta 16 bóvedas por dispositivo", "Interfaz de la aplicación en francés"],
+          "it": ["Cifratura end-to-end sul dispositivo, in un nucleo isolato", "Crittografia post-quantistica ibrida: ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87", "Modalità Self: cassaforte locale, senza server né account", "Modalità Server: server cieco self-hosted, scomparti condivisi, ruoli, approvazioni a quorum, registro di audit", "Funziona in rete isolata, senza telemetria", "Codici TOTP, passkey, connessioni SSH e RDP", "Sblocco con Windows Hello, Touch ID o chiave FIDO2", "Generatore di password e passphrase", "Importazione KeePass (KDBX) e CSV, esportazione cifrata di uno scomparto", "Estensione per Firefox e Chromium, riga di comando", "Fino a 16 casseforti per dispositivo", "Interfaccia dell'applicazione in francese"],
+          "de": ["Ende-zu-Ende-Verschlüsselung auf dem Gerät, in einem isolierten Kern", "Hybride Post-Quanten-Kryptografie: ECDH P-384 + ML-KEM-1024, ECDSA P-384 + ML-DSA-87", "Self-Modus: lokaler Tresor, ohne Server und ohne Konto", "Server-Modus: selbst gehosteter blinder Server, geteilte Schließfächer, Rollen, Quorum-Zustimmungen, Audit-Protokoll", "Funktioniert im isolierten Netzwerk, ohne Telemetrie", "TOTP-Codes, Passkeys, SSH- und RDP-Verbindungen", "Entsperren mit Windows Hello, Touch ID oder FIDO2-Schlüssel", "Passwort- und Passphrase-Generator", "Import aus KeePass (KDBX) und CSV, verschlüsselter Schließfach-Export", "Erweiterung für Firefox und Chromium, Kommandozeile", "Bis zu 16 Tresore pro Gerät", "Oberfläche der Anwendung auf Französisch"]
+        }[lg] | tojson }}
       }
     ]
   }

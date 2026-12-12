@@ -6,6 +6,9 @@
 
 #![forbid(unsafe_code)]
 
+#[macro_use]
+mod i18n;
+
 mod args;
 mod clipboard;
 mod connections;
@@ -51,6 +54,7 @@ const DEFAULT_CLEAR_S: u64 = 30;
 fn main() -> ExitCode {
     // Hardening waits for the core to have authorised this process (see `try_connect`):
     // on Linux a non-dumpable process hides its executable, which the core must read.
+    hirzla_i18n::set_current(hirzla_i18n::Locale::for_command_line());
     let args = match args::parse(std::env::args_os().skip(1)) {
         Ok(a) => a,
         Err(msg) => {
@@ -68,7 +72,7 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(msg) => {
-            eprintln!("hirzla : {msg}");
+            eprintln!("{}", tr!("main.error", msg = msg));
             ExitCode::FAILURE
         }
     }
@@ -80,153 +84,97 @@ fn main() -> ExitCode {
 
 fn refusal_message(e: &ErrorReply) -> String {
     match e.code {
-        ErrorCode::Malformed => "le noyau a refusé un message mal formé.".into(),
+        ErrorCode::Malformed => tr!("refusal.malformed"),
         ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => {
-            "le noyau ne prend pas en charge cette version de la commande.".into()
+            tr!("refusal.unsupported_version")
         }
-        ErrorCode::Unauthorized => {
-            "accès refusé : ce programme n'est pas autorisé à parler au noyau. Si Hirzla vient \
-             d'être mis à jour, le noyau de la version précédente tourne encore : fermez votre \
-             session ou redémarrez le poste. Sinon, réinstallez Hirzla."
-                .into()
-        }
-        ErrorCode::NoVault => "aucun coffre. Créez-le avec « hirzla init ».".into(),
-        ErrorCode::VaultExists => "un coffre existe déjà à cet emplacement.".into(),
-        ErrorCode::Locked => "le coffre est verrouillé. Ouvrez-le avec « hirzla unlock ».".into(),
-        ErrorCode::AlreadyUnlocked => "le coffre est déjà ouvert.".into(),
-        ErrorCode::UnlockFailed => {
-            "déverrouillage refusé : mot de passe incorrect, ou coffre altéré.".into()
-        }
-        ErrorCode::Throttled => format!(
-            "trop d'essais. Réessayez dans {} s.",
-            e.retry_after_s.unwrap_or(1)
-        ),
-        ErrorCode::NotFound => "secret ou champ introuvable.".into(),
-        ErrorCode::Ambiguous => "plusieurs secrets portent ce titre. Précisez avec --id.".into(),
-        ErrorCode::InvalidInput => {
-            "valeur refusée : champ non permis pour ce type, valeur trop longue ou titre manquant."
-                .into()
-        }
-        ErrorCode::Unsupported => "opération non prise en charge par cette version.".into(),
-        ErrorCode::Busy => "le noyau est occupé. Réessayez.".into(),
-        ErrorCode::Corrupt => "le coffre est corrompu ou a été modifié.".into(),
-        ErrorCode::Internal => "erreur interne du noyau.".into(),
-        ErrorCode::PolicyEnforced => {
-            "refusé par la politique de l'organisation (« hirzla organisation politique »).".into()
-        }
+        ErrorCode::Unauthorized => tr!("refusal.unauthorized"),
+        ErrorCode::NoVault => tr!("refusal.no_vault"),
+        ErrorCode::VaultExists => tr!("refusal.vault_exists"),
+        ErrorCode::Locked => tr!("refusal.locked"),
+        ErrorCode::AlreadyUnlocked => tr!("refusal.already_unlocked"),
+        ErrorCode::UnlockFailed => tr!("refusal.unlock_failed"),
+        ErrorCode::Throttled => tr!("refusal.throttled", s = e.retry_after_s.unwrap_or(1)),
+        ErrorCode::NotFound => tr!("refusal.not_found"),
+        ErrorCode::Ambiguous => tr!("refusal.ambiguous"),
+        ErrorCode::InvalidInput => tr!("refusal.invalid_input"),
+        ErrorCode::Unsupported => tr!("refusal.unsupported"),
+        ErrorCode::Busy => tr!("refusal.busy"),
+        ErrorCode::Corrupt => tr!("refusal.corrupt"),
+        ErrorCode::Internal => tr!("refusal.internal"),
+        ErrorCode::PolicyEnforced => tr!("refusal.policy_enforced"),
         ErrorCode::AccountExpired => match e.detail {
-            Some(t) => format!(
-                "votre compte a atteint son échéance le {} : le coffre reste fermé. Demandez \
-                 une prolongation à un propriétaire du casier de politique de l'organisation.",
-                selfmode::date(t)
-            ),
-            None => "votre compte a atteint son échéance : le coffre reste fermé. Demandez une \
-                 prolongation à un propriétaire du casier de politique de l'organisation."
-                .into(),
+            Some(t) => tr!("refusal.account_expired_on", date = selfmode::date(t)),
+            None => tr!("refusal.account_expired"),
         },
-        ErrorCode::PolicyUnreadable => "la politique de l'organisation n'est pas lisible par \
-             cette version de Hirzla : le coffre reste fermé. Mettez Hirzla à jour."
-            .into(),
+        ErrorCode::PolicyUnreadable => tr!("refusal.policy_unreadable"),
     }
 }
 
 fn client_message(e: &ClientError) -> String {
     match e {
-        ClientError::NotRunning => {
-            "le noyau n'est pas démarré. Ouvrez le coffre avec « hirzla unlock ».".into()
-        }
-        ClientError::UnsafeEndpoint => {
-            "le point de connexion n'est pas réservé à votre compte : connexion refusée.".into()
-        }
+        ClientError::NotRunning => tr!("client.not_running"),
+        ClientError::UnsafeEndpoint => tr!("client.unsafe_endpoint"),
         ClientError::UntrustedCore(ServerRefusal::SignatureNotAccepted) => {
-            "la signature du noyau n'est pas reconnue (éditeur différent ou manifeste des \
-             clients non conforme) : connexion refusée, rien n'a été envoyé."
-                .into()
+            tr!("client.signature_not_accepted")
         }
-        ClientError::UntrustedCore(_) => {
-            "le processus à l'écoute n'est pas le noyau Hirzla attendu : connexion refusée.".into()
-        }
+        ClientError::UntrustedCore(_) => tr!("client.untrusted_core"),
         ClientError::Refused(r) => refusal_message(r),
-        ClientError::Protocol => "réponse non valide du noyau.".into(),
-        ClientError::Io(_) => "la connexion au noyau a échoué.".into(),
+        ClientError::Protocol => tr!("client.protocol"),
+        ClientError::Io(_) => tr!("client.io"),
     }
 }
 
 fn registry_message(e: RegistryError) -> String {
     match e {
-        RegistryError::Malformed => {
-            "la liste des coffres de cet appareil est illisible ou altérée ; elle n'a pas été \
-             modifiée."
-        }
-        RegistryError::SymlinkInPath => {
-            "le chemin de la liste des coffres passe par un lien symbolique : refusé."
-        }
-        RegistryError::NotPrivate => {
-            "la liste des coffres n'est pas réservée à votre compte (propriétaire ou droits) : \
-             refusée."
-        }
-        RegistryError::TooManyVaults => "cet appareil tient déjà 16 coffres, le maximum.",
-        RegistryError::InvalidAlias => {
-            "nom de coffre refusé : 1 à 64 octets, sans caractère de contrôle ni espace en tête \
-             ou en fin."
-        }
-        RegistryError::InvalidPath => "chemin du coffre refusé : chemin absolu en UTF-8 attendu.",
-        RegistryError::DuplicateAlias => "un coffre porte déjà ce nom.",
-        RegistryError::DuplicateVault => "ce coffre est déjà inscrit.",
-        RegistryError::UnknownAlias => "aucun coffre ne porte ce nom. Voir « hirzla coffres ».",
-        RegistryError::NoVault => "le fichier du coffre est introuvable.",
-        RegistryError::NotAVault => "ce fichier n'est pas un coffre Hirzla lisible.",
-        RegistryError::VaultMismatch => {
-            "le fichier à cet emplacement n'est plus le coffre inscrit (autre identifiant) : \
-             refusé."
-        }
-        RegistryError::Io => "la liste des coffres n'a pas pu être lue ou écrite.",
+        RegistryError::Malformed => tr!("registry.malformed"),
+        RegistryError::SymlinkInPath => tr!("registry.symlink"),
+        RegistryError::NotPrivate => tr!("registry.not_private"),
+        RegistryError::TooManyVaults => tr!("registry.too_many"),
+        RegistryError::InvalidAlias => tr!("registry.invalid_alias"),
+        RegistryError::InvalidPath => tr!("registry.invalid_path"),
+        RegistryError::DuplicateAlias => tr!("registry.duplicate_alias"),
+        RegistryError::DuplicateVault => tr!("registry.duplicate_vault"),
+        RegistryError::UnknownAlias => tr!("registry.unknown_alias"),
+        RegistryError::NoVault => tr!("registry.no_vault"),
+        RegistryError::NotAVault => tr!("registry.not_a_vault"),
+        RegistryError::VaultMismatch => tr!("registry.vault_mismatch"),
+        RegistryError::Io => tr!("registry.io"),
     }
-    .into()
 }
 
 fn route_message(e: &RouteError) -> String {
     match e {
         RouteError::Registry(e) => registry_message(*e),
         RouteError::UnknownAlias => registry_message(RegistryError::UnknownAlias),
-        RouteError::NoDefault => {
-            "plusieurs coffres sont inscrits et aucun n'est le coffre par défaut. Précisez \
-             --coffre ALIAS."
-                .into()
-        }
-        RouteError::NoEndpoint => "point de connexion introuvable.".into(),
-        RouteError::WrongVault => {
-            "le noyau à l'écoute sert un autre coffre que celui demandé : connexion refusée, \
-             rien d'autre n'a été envoyé."
-                .into()
-        }
-        RouteError::CoreNotStarted => {
-            "impossible de démarrer le noyau (hirzla-core introuvable ?).".into()
-        }
+        RouteError::NoDefault => tr!("route.no_default"),
+        RouteError::NoEndpoint => tr!("route.no_endpoint"),
+        RouteError::WrongVault => tr!("route.wrong_vault"),
+        RouteError::CoreNotStarted => tr!("route.core_not_started"),
         RouteError::Client(e) => client_message(e),
     }
 }
 
-fn type_name(t: u64) -> &'static str {
+fn type_name(t: u64) -> String {
     match t {
-        1 => "mot de passe",
-        2 => "clé SSH",
-        3 => "code TOTP",
-        4 => "clé d'accès",
-        5 => "note",
-        6 => "fichier",
-        7 => "connexion SSH",
-        8 => "connexion RDP",
-        _ => "?",
+        1 => tr!("type.password"),
+        2 => tr!("type.ssh_key"),
+        3 => tr!("type.totp"),
+        4 => tr!("type.passkey"),
+        5 => tr!("type.note"),
+        6 => tr!("type.file"),
+        7 => tr!("type.ssh"),
+        8 => tr!("type.rdp"),
+        _ => "?".into(),
     }
 }
 
-fn hardening_name(s: HardeningStatus) -> &'static str {
+fn hardening_name(s: HardeningStatus) -> String {
     match s {
-        HardeningStatus::Applied => "appliqué",
-        HardeningStatus::Partial => "partiel",
-        HardeningStatus::Unsupported => "impossible sur ce système",
-        HardeningStatus::Failed => "échec",
+        HardeningStatus::Applied => tr!("hardening.applied"),
+        HardeningStatus::Partial => tr!("hardening.partial"),
+        HardeningStatus::Unsupported => tr!("hardening.unsupported"),
+        HardeningStatus::Failed => tr!("hardening.failed"),
     }
 }
 
@@ -244,9 +192,7 @@ fn field_by_name(name: &str) -> Result<Field, String> {
         "identifiant" | "username" => Ok(Field::Username),
         "mot-de-passe" | "password" => Ok(Field::Password),
         "notes" | "note" => Ok(Field::Notes),
-        _ => Err(format!(
-            "champ inconnu : {name}. Champs : titre, identifiant, mot-de-passe, notes."
-        )),
+        _ => Err(tr!("main.unknown_field", name = name)),
     }
 }
 
@@ -269,23 +215,20 @@ fn expected_core(args: &Args) -> Result<PathBuf, String> {
     match &args.core {
         Some(c) => Ok(c.clone()),
         None => Ok(sibling_core(
-            &std::env::current_exe().map_err(|_| "exécutable introuvable.".to_owned())?,
+            &std::env::current_exe().map_err(|_| tr!("main.no_exe"))?,
         )),
     }
 }
 
 impl Session {
     fn new(args: &Args) -> Result<Session, String> {
-        let default_endpoint = || {
-            Endpoint::default_for_user().map_err(|_| "point de connexion introuvable.".to_owned())
-        };
+        let default_endpoint =
+            || Endpoint::default_for_user().map_err(|_| tr!("route.no_endpoint"));
         let route = if args.socket.is_some() || args.vault.is_some() {
             // Outside the vault registry, as before it existed (`docs/api-locale.md`
             // § 25.5): the endpoint given, and the vault passed to a core started here.
             let endpoint = match &args.socket {
-                Some(s) => {
-                    Endpoint::parse(s).map_err(|_| "point de connexion non valide.".to_owned())?
-                }
+                Some(s) => Endpoint::parse(s).map_err(|_| tr!("main.bad_endpoint"))?,
                 None => default_endpoint()?,
             };
             let mut start_args = Vec::new();
@@ -338,10 +281,13 @@ impl Session {
 
     /// The line that names the vault a command talked to, when it comes from the registry.
     fn vault_line(&self) -> Option<String> {
-        self.route
-            .entry
-            .as_ref()
-            .map(|e| format!("Coffre « {} » : {}", e.alias.as_str(), e.path.display()))
+        self.route.entry.as_ref().map(|e| {
+            tr!(
+                "main.vault_line",
+                alias = e.alias.as_str(),
+                path = e.path.display()
+            )
+        })
     }
 }
 
@@ -352,7 +298,7 @@ fn call(client: &mut Client, request: &Request) -> Result<Reply, String> {
 fn status(client: &mut Client) -> Result<StatusInfo, String> {
     match call(client, &Request::Status)? {
         Reply::Status(s) => Ok(s),
-        _ => Err("réponse non valide du noyau.".into()),
+        _ => Err(tr!("client.protocol")),
     }
 }
 
@@ -365,20 +311,28 @@ fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<Lis
         },
     )? {
         Reply::List { entries, .. } => Ok(entries),
-        _ => Err("réponse non valide du noyau.".into()),
+        _ => Err(tr!("client.protocol")),
     }
 }
 
 fn print_entries(entries: &[ListEntry]) {
     let mut out = std::io::stdout();
+    let width = (1..=8)
+        .map(|t| type_name(t).chars().count())
+        .max()
+        .unwrap_or(0);
     for e in entries {
         let user = e.username.as_ref().map_or("", |u| u.as_str());
-        let trash = if e.state == 1 { "  (corbeille)" } else { "" };
+        let trash = if e.state == 1 {
+            format!("  ({})", tr!("main.in_trash"))
+        } else {
+            String::new()
+        };
         let _ = writeln!(
             out,
-            "{}  {:<13}  {}  {}{}",
+            "{}  {}  {}  {}{}",
             hex(&e.id[..4]),
-            type_name(e.secret_type),
+            i18n::pad(&type_name(e.secret_type), width),
             e.title.as_str(),
             user,
             trash
@@ -412,30 +366,28 @@ fn resolve_in(
         (None, Some(prefix)) => {
             let prefix = prefix.to_ascii_lowercase();
             if prefix.len() < 4 || !prefix.chars().all(|c| c.is_ascii_hexdigit()) {
-                return Err(
-                    "--id attend au moins 4 chiffres hexadécimaux (voir « hirzla ls »).".into(),
-                );
+                return Err(tr!("main.bad_id"));
             }
             list(client, None, true)?
                 .into_iter()
                 .filter(|e| hex(&e.id).starts_with(&prefix))
                 .collect()
         }
-        (None, None) => return Err("secret non précisé.".into()),
+        (None, None) => return Err(tr!("main.no_secret_named")),
     };
     match hits.len() {
         1 => hits
             .into_iter()
             .next()
-            .ok_or_else(|| "secret introuvable.".to_owned()),
-        0 => Err("secret introuvable.".into()),
+            .ok_or_else(|| tr!("main.secret_not_found")),
+        0 => Err(tr!("main.secret_not_found")),
         _ => {
-            eprintln!("Plusieurs secrets correspondent :");
+            eprintln!("{}", tr!("main.several_match"));
             let mut err = std::io::stderr();
             for e in &hits {
                 let _ = writeln!(err, "  {}  {}", hex(&e.id[..4]), e.title.as_str());
             }
-            Err("précisez le secret avec --id.".into())
+            Err(tr!("main.use_id"))
         }
     }
 }
@@ -449,7 +401,7 @@ fn deliver(secret: &str, stdout: bool, clear_s: u64) -> Result<(), String> {
         out.write_all(secret.as_bytes())
             .and_then(|()| out.write_all(b"\n"))
             .and_then(|()| out.flush())
-            .map_err(|_| "écriture sur la sortie standard impossible.".to_owned())
+            .map_err(|_| tr!("main.stdout_failed"))
     } else {
         let clear_s = if clear_s == 0 {
             DEFAULT_CLEAR_S
@@ -457,7 +409,7 @@ fn deliver(secret: &str, stdout: bool, clear_s: u64) -> Result<(), String> {
             clear_s
         };
         clipboard::copy_with_delayed_clear(secret, clear_s)?;
-        eprintln!("Copié dans le presse-papiers. Effacement dans {clear_s} s.");
+        eprintln!("{}", tr!("main.copied", s = clear_s));
         Ok(())
     }
 }
@@ -483,14 +435,12 @@ fn run(args: &Args) -> Result<(), String> {
                 // The core of a registered vault creates none (§ 25.3): a vault of more is
                 // created through a provisional core (§ 25.9).
                 return Err(if session.route.entry.is_some() {
-                    "ce coffre existe déjà. Pour créer un coffre de plus : « hirzla coffres \
-                     creer ALIAS »."
-                        .into()
+                    tr!("main.init_exists")
                 } else {
                     refusal_message(&ErrorReply::new(ErrorCode::VaultExists))
                 });
             }
-            let password = term::read_secret("Nouveau mot de passe maître : ", true, MAX_PASSWORD)?;
+            let password = term::read_secret(&tr!("prompt.new_master"), true, MAX_PASSWORD)?;
             call(
                 &mut c,
                 &Request::Init {
@@ -498,14 +448,14 @@ fn run(args: &Args) -> Result<(), String> {
                     kdf: kdf.map(|(m_kib, t, p)| KdfParams { m_kib, t, p }),
                 },
             )?;
-            say("Coffre créé. Il est ouvert.");
+            say(&tr!("main.created"));
             Ok(())
         }
         Command::Unlock => {
             let mut c = session.connect(true)?;
             match status(&mut c)?.state {
                 VaultState::Unlocked => {
-                    say("Le coffre est déjà ouvert.");
+                    say(&tr!("main.already_unlocked"));
                     return Ok(());
                 }
                 VaultState::Absent => {
@@ -513,39 +463,30 @@ fn run(args: &Args) -> Result<(), String> {
                 }
                 VaultState::Locked => {}
             }
-            let password = term::read_secret("Mot de passe maître : ", false, MAX_PASSWORD)?;
+            let password = term::read_secret(&tr!("prompt.master"), false, MAX_PASSWORD)?;
             match c.call(&Request::Unlock { password }) {
                 Ok(_) => {}
                 // A vault bound to a device whose hardware is not here (ADR 0087).
                 Err(ClientError::Refused(e)) if e.code == ErrorCode::Unsupported => {
-                    return Err(
-                        "ce coffre est lié à un autre appareil, ou sa clé matérielle \
-                                a disparu (réinitialisation) : le mot de passe seul ne l'ouvre \
-                                pas. Ouvrez-le avec le kit de recouvrement \
-                                (« hirzla recovery unlock »)."
-                            .into(),
-                    );
+                    return Err(tr!("main.bound_elsewhere"));
                 }
                 Err(e) => return Err(client_message(&e)),
             }
             let s = status(&mut c)?;
-            say(&format!(
-                "Coffre ouvert. Verrouillage automatique après {} s d'inactivité.",
-                s.auto_lock_s
-            ));
+            say(&tr!("main.unlocked", s = s.auto_lock_s));
             Ok(())
         }
         Command::UnlockHardware { rank } => methods::unlock(&session, *rank),
         Command::Methods(command) => methods::run(&session, command),
         Command::Lock => match session.try_connect() {
             Err(RouteError::Client(ClientError::NotRunning)) => {
-                say("Le coffre est verrouillé (noyau arrêté).");
+                say(&tr!("main.locked_stopped"));
                 Ok(())
             }
             Err(e) => Err(route_message(&e)),
             Ok(mut c) => {
                 call(&mut c, &Request::Lock)?;
-                say("Coffre verrouillé.");
+                say(&tr!("main.locked"));
                 Ok(())
             }
         },
@@ -554,7 +495,7 @@ fn run(args: &Args) -> Result<(), String> {
                 if let Some(line) = session.vault_line() {
                     say(&line);
                 }
-                say("Noyau : arrêté. Coffre : verrouillé.");
+                say(&tr!("main.status_stopped"));
                 Ok(())
             }
             Err(e) => Err(route_message(&e)),
@@ -564,44 +505,37 @@ fn run(args: &Args) -> Result<(), String> {
                     say(&line);
                 }
                 let state = match s.state {
-                    VaultState::Absent => "aucun coffre",
-                    VaultState::Locked => "verrouillé",
-                    VaultState::Unlocked => "ouvert",
+                    VaultState::Absent => tr!("state.absent"),
+                    VaultState::Locked => tr!("state.locked"),
+                    VaultState::Unlocked => tr!("state.unlocked"),
                 };
-                say(&format!(
-                    "Noyau : démarré (version {}).\nCoffre : {state}.\n\
-                     Verrouillage automatique : {} s.\nEffacement du presse-papiers : {} s.\n\
-                     Mémoire verrouillée : {}.\nVidages mémoire interdits : {}.\n\
-                     Traçage interdit : {}.",
-                    s.core_version,
-                    s.auto_lock_s,
-                    s.clipboard_clear_s,
-                    hardening_name(s.hardening.memory_locked),
-                    hardening_name(s.hardening.dumps_disabled),
-                    hardening_name(s.hardening.tracing_blocked),
+                say(&tr!(
+                    "main.status",
+                    version = s.core_version,
+                    state = state,
+                    lock = s.auto_lock_s,
+                    clear = s.clipboard_clear_s,
+                    memory = hardening_name(s.hardening.memory_locked),
+                    dumps = hardening_name(s.hardening.dumps_disabled),
+                    tracing = hardening_name(s.hardening.tracing_blocked),
                 ));
                 // ADR 0054: a Linux core whose memory is not locked says so, with the remedy.
                 if cfg!(target_os = "linux") && s.hardening.memory_locked == HardeningStatus::Failed
                 {
-                    say(
-                        "Attention : la mémoire du noyau n'est pas verrouillée ; des secrets \
-                         peuvent être écrits dans le fichier d'échange. Démarrez le noyau avec \
-                         une limite de mémoire verrouillée illimitée (LimitMEMLOCK=infinity) \
-                         ou chiffrez le fichier d'échange (guide d'installation, § 2).",
-                    );
+                    say(&tr!("main.memlock_warning"));
                 }
                 Ok(())
             }
         },
         Command::Stop => match session.try_connect() {
             Err(RouteError::Client(ClientError::NotRunning)) => {
-                say("Le noyau n'est pas démarré.");
+                say(&tr!("main.core_not_running"));
                 Ok(())
             }
             Err(e) => Err(route_message(&e)),
             Ok(mut c) => {
                 call(&mut c, &Request::Shutdown)?;
-                say("Coffre verrouillé, noyau arrêté.");
+                say(&tr!("main.stopped"));
                 Ok(())
             }
         },
@@ -609,7 +543,7 @@ fn run(args: &Args) -> Result<(), String> {
             let mut c = session.connect(false)?;
             let entries = list(&mut c, query.as_deref(), *trash)?;
             if entries.is_empty() {
-                say("Aucun secret.");
+                say(&tr!("main.no_secret"));
             } else {
                 print_entries(&entries);
             }
@@ -642,7 +576,7 @@ fn run(args: &Args) -> Result<(), String> {
                 Reply::Value(ApiValue::Bool(b)) => {
                     Zeroizing::new(if b { "oui" } else { "non" }.to_owned())
                 }
-                _ => return Err("réponse non valide du noyau.".into()),
+                _ => return Err(tr!("client.protocol")),
             };
             let clear_s = status(&mut c)?.clipboard_clear_s;
             deliver(&value, *stdout, clear_s)
@@ -651,12 +585,9 @@ fn run(args: &Args) -> Result<(), String> {
             let mut c = session.connect(true)?;
             let generated = match c.call(&Request::GenerateWith { spec: spec.clone() }) {
                 Ok(Reply::GeneratedWith(g)) => g,
-                Ok(_) => return Err("réponse non valide du noyau.".into()),
+                Ok(_) => return Err(tr!("client.protocol")),
                 Err(ClientError::Refused(e)) if e.code == ErrorCode::InvalidInput => {
-                    return Err("réglages refusés : hors bornes, contradictoires, ou si \
-                                contraints que les règles écarteraient presque tous les \
-                                tirages."
-                        .into())
+                    return Err(tr!("main.gen_refused"))
                 }
                 Err(e) => return Err(client_message(&e)),
             };
@@ -666,11 +597,14 @@ fn run(args: &Args) -> Result<(), String> {
             let bits = generated.estimate.entropy_millibits / 100;
             let _ = writeln!(
                 std::io::stderr(),
-                "Entropie : {},{} bits ({},{} face à une recherche quantique).",
-                bits / 10,
-                bits % 10,
-                bits / 20,
-                bits / 2 % 10
+                "{}",
+                tr!(
+                    "main.entropy",
+                    bits = bits / 10,
+                    tenths = bits % 10,
+                    qbits = bits / 20,
+                    qtenths = bits / 2 % 10
+                )
             );
             Ok(())
         }
@@ -687,10 +621,10 @@ fn run(args: &Args) -> Result<(), String> {
                     purge: *purge,
                 },
             )?;
-            say(if *purge {
-                "Secret supprimé définitivement."
+            say(&if *purge {
+                tr!("main.purged")
             } else {
-                "Secret mis à la corbeille."
+                tr!("main.trashed")
             });
             Ok(())
         }
@@ -762,7 +696,7 @@ fn set_changes(
         },
     )?
     else {
-        return Err("réponse non valide du noyau.".into());
+        return Err(tr!("client.protocol"));
     };
     let next = |old: &[Zeroizing<String>], add: &[String], remove: &[String]| {
         let mut out: Vec<Zeroizing<String>> = old.to_vec();
@@ -824,12 +758,10 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
         Field::Password
     };
     if is_note && generate.is_some() {
-        return Err("--generer ne s'applique pas à une note.".into());
+        return Err(tr!("main.generate_note"));
     }
     if existing.is_none() && !(remove_urls.is_empty() && remove_tags.is_empty()) {
-        return Err(
-            "--retirer-url et --retirer-tag ne s'appliquent qu'à un secret existant.".into(),
-        );
+        return Err(tr!("main.remove_new"));
     }
     // Only URLs or tags to change on an existing secret: its value is not asked again.
     if let Some(e) = existing
@@ -842,7 +774,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
         };
         let sets = set_changes(&mut c, &selector, urls, tags, remove_urls, remove_tags)?;
         if sets.is_empty() {
-            say("Rien à modifier.");
+            say(&tr!("main.nothing_to_change"));
             return Ok(());
         }
         call(
@@ -854,7 +786,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
                 sets,
             },
         )?;
-        say("Secret modifié.");
+        say(&tr!("main.updated"));
         return Ok(());
     }
 
@@ -867,16 +799,16 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
             },
         )? {
             Reply::Generated(p) => p,
-            _ => return Err("réponse non valide du noyau.".into()),
+            _ => return Err(tr!("client.protocol")),
         },
         None if is_note && !term::interactive() => term::read_all_stdin(term::MAX_SECRET)?,
-        None => term::read_secret(&format!("Valeur de « {name} » : "), true, term::MAX_SECRET)?,
+        None => term::read_secret(&tr!("prompt.value", name = name), true, term::MAX_SECRET)?,
     };
 
     let mut fields = vec![(value_field, ApiValue::Text(value))];
     if let Some(u) = username {
         if is_note {
-            return Err("--identifiant ne s'applique pas à une note.".into());
+            return Err(tr!("main.username_note"));
         }
         fields.push((Field::Username, ApiValue::Text(z(u))));
     }
@@ -900,7 +832,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
                     sets,
                 },
             )?;
-            say("Secret modifié.");
+            say(&tr!("main.updated"));
         }
         None => {
             fields.insert(0, (Field::Title, ApiValue::Text(z(name))));
@@ -918,7 +850,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
                     tags: tags.iter().map(|t| z(t)).collect(),
                 },
             )?;
-            say("Secret créé.");
+            say(&tr!("main.created_secret"));
         }
     }
     Ok(())

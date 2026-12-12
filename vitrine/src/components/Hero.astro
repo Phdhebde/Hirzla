@@ -5,45 +5,46 @@
  * scene is decorative: its text equivalent is the visually hidden paragraph below.
  */
 import { Picture } from 'astro:assets';
+import AvisLangueApp from './AvisLangueApp.astro';
 import poster from '../assets/coffre-scelle.png';
+import { langFromPath } from '../i18n/langs';
+import { href } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+const lang = langFromPath(Astro.url.pathname);
+const h = t(lang).hero;
 ---
 <section class="heros scene-sombre" data-heros aria-labelledby="titre-accueil">
   <div class="heros-colle">
     <div class="heros-fond fond-grille" aria-hidden="true"></div>
     <div class="conteneur heros-grille">
       <div class="heros-texte">
-        <p class="surtitre">Logiciel libre · Windows, macOS, Linux</p>
-        <h1 id="titre-accueil">Coffre-fort de mots de passe post&#8209;quantique, libre et&nbsp;gratuit.</h1>
-        <p class="chapeau">Seul sur un poste, ou relié à un serveur qui ne peut rien lire.</p>
+        <p class="surtitre">{h.eyebrow}</p>
+        <h1 id="titre-accueil">{h.title}</h1>
+        <p class="chapeau">{h.lead}</p>
         <div class="boutons">
-          <a class="bouton bouton-principal" href="/telecharger/" data-telecharger>
+          <a class="bouton bouton-principal" href={href('telecharger', lang)} data-telecharger>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
-            <span data-libelle>Télécharger</span>
+            <span data-libelle>{h.download}</span>
           </a>
-          <a class="bouton bouton-contour" href="/securite/">Comprendre la sécurité</a>
+          <a class="bouton bouton-contour" href={href('securite', lang)}>{h.security}</a>
         </div>
         <ul class="heros-faits">
-          <li>Sans compte ni télémétrie</li>
-          <li>ML-KEM-1024 + ECDH P-384</li>
-          <li>Licence AGPL-3.0</li>
+          {h.facts.map((f) => <li>{f}</li>)}
         </ul>
+        <AvisLangueApp />
       </div>
       <div class="heros-visuel">
         <div class="scene-3d" data-scene>
           <Picture src={poster} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 760, 1100]}
             sizes="(min-width: 64rem) 560px, 90vw" loading="eager" fetchpriority="high" class="affiche" />
         </div>
-        <p class="etat etat-scelle etat-coffre" data-etat-coffre aria-hidden="true">Coffre scellé</p>
-        <button type="button" class="bouton bouton-gris bouton-petit gyro" data-gyro hidden>Suivre l’inclinaison du téléphone</button>
-        <p class="visually-hidden">
-          Illustration : une porte de coffre-fort hexagonale en métal sombre. Deux anneaux
-          hexagonaux, la couche classique et la couche post-quantique, entourent un noyau orange.
-          Au défilement, la porte se ferme, les anneaux se resserrent sans aligner leurs
-          ouvertures, les pênes se verrouillent et le noyau passe de l’état ouvert à l’état scellé.
-        </p>
+        <p class="etat etat-scelle etat-coffre" data-etat-coffre aria-hidden="true">{h.sealed}</p>
+        <button type="button" class="bouton bouton-gris bouton-petit gyro" data-gyro hidden>{h.gyro}</button>
+        <p class="visually-hidden">{h.illustration}</p>
       </div>
     </div>
-    <a class="heros-suite" href="#modes" aria-label="Découvrir les deux modes">
+    <a class="heros-suite" href="#modes" aria-label={h.next}>
       <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
     </a>
   </div>

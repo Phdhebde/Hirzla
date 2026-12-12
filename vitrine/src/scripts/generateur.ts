@@ -5,6 +5,10 @@
 import {
   generate, estimate, PROFILES, RULES, GeneratorError, quantumBits, type Spec, type Mode,
 } from '../lib/generator';
+import { strings, pageLang, pageLocale } from '../i18n/client';
+
+const T = strings();
+const LOCALE = pageLocale();
 
 const root = document.querySelector<HTMLElement>('[data-generateur]');
 if (root) init(root);
@@ -76,7 +80,7 @@ function init(root: HTMLElement): void {
     }
   }
 
-  const fmt = (b: number) => `${b.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} bits`;
+  const fmt = (b: number) => `${b.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} bits`;
   function showEntropy(bits: number | null): void {
     if (bits === null) {
       bitsC.textContent = '—';
@@ -95,7 +99,11 @@ function init(root: HTMLElement): void {
 
   function showError(e: unknown): void {
     err.hidden = false;
-    err.textContent = e instanceof GeneratorError ? e.message : 'La génération a échoué. Réessayez.';
+    // The messages of the port are in French, like those of hirzla-core: other languages
+    // get a translated summary.
+    if (!(e instanceof GeneratorError)) err.textContent = T.generationFailed;
+    else if (pageLang() === 'fr') err.textContent = e.message;
+    else err.textContent = e.code === 'invalid-input' ? T.invalidSettings : T.generationFailed;
     out.textContent = '';
     showEntropy(null);
   }
@@ -170,11 +178,11 @@ function init(root: HTMLElement): void {
     if (!v) return;
     try {
       await navigator.clipboard.writeText(v);
-      copyLabel.textContent = 'Copié';
+      copyLabel.textContent = T.copied;
     } catch {
-      copyLabel.textContent = 'Copie impossible : sélectionnez la valeur';
+      copyLabel.textContent = T.copyFailedSelect;
     }
-    setTimeout(() => { copyLabel.textContent = 'Copier'; }, 1800);
+    setTimeout(() => { copyLabel.textContent = T.copy; }, 1800);
   });
 
   applyProfile();

@@ -8,6 +8,7 @@ import { AutoType, loadAutoType } from "./autotype.js";
 import { announce, byId, h, icon, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
 import { HomeView } from "./home.js";
+import { parseLocale, setLocale, systemLocale, t, translateDom } from "./i18n.js";
 import { Palette } from "./palette.js";
 import { applyTheme, loadPrefs } from "./prefs.js";
 import { ROLE_NAMES, ServerView, WRITING_ROLES } from "./server.js";
@@ -21,6 +22,33 @@ import { VaultBar } from "./vaults.js";
 const POLL_MS = 3000;
 const prefs = loadPrefs();
 applyTheme(prefs.theme);
+
+// The language comes before anything is drawn (ADR 0096): the one chosen in the settings, or
+// the system's. The Rust side is told, for its own messages; a failure leaves it as it was.
+{
+  /** @type {import("./i18n.js").Locale | null} */
+  let chosen = null;
+  try {
+    chosen = parseLocale((await api.getPreferences()).language);
+  } catch {
+    chosen = null;
+  }
+  const effective = chosen ?? systemLocale();
+  setLocale(effective);
+  translateDom();
+  void api.setLanguage(chosen, effective).catch(() => {});
+}
+
+/** Session key set before a reload asked from the settings (language), to come back to them. */
+const BACK_TO_SETTINGS = "hirzla.retour-reglages";
+/** This window was reloaded from the settings: the open vault shows them first, once. */
+let backToSettings = false;
+try {
+  backToSettings = sessionStorage.getItem(BACK_TO_SETTINGS) !== null;
+  sessionStorage.removeItem(BACK_TO_SETTINGS);
+} catch {
+  backToSettings = false;
+}
 
 /** @type {Status | null} */
 let status = null;
@@ -200,13 +228,13 @@ const palette = new Palette({
     });
   },
   actions: () => [
-    { label: "Nouveau secret", icon: "plus", keys: "Ctrl N", run: () => newSecret() },
-    { label: "Accueil", icon: "accueil", run: () => goTo("accueil") },
-    { label: "Importer des secrets", icon: "fichier", run: () => openSettings("reglages-import") },
-    { label: "Générateur de mots de passe", icon: "generateur", keys: "Ctrl G", run: () => goTo("generateur") },
-    { label: "Serveur", icon: "serveur", run: () => goTo("serveur") },
-    { label: "Réglages", icon: "reglages", run: () => goTo("reglages") },
-    { label: "Verrouiller le coffre", icon: "verrou", keys: "Ctrl L", run: () => void lockNow() },
+    { label: t("common.newSecret"), icon: "plus", keys: t("keys.ctrlN"), run: () => newSecret() },
+    { label: t("nav.home"), icon: "accueil", run: () => goTo("accueil") },
+    { label: t("palette.importSecrets"), icon: "fichier", run: () => openSettings("reglages-import") },
+    { label: t("palette.passwordGenerator"), icon: "generateur", keys: t("keys.ctrlG"), run: () => goTo("generateur") },
+    { label: t("common.server"), icon: "serveur", run: () => goTo("serveur") },
+    { label: t("common.settings"), icon: "reglages", run: () => goTo("reglages") },
+    { label: t("palette.lockVault"), icon: "verrou", keys: t("keys.ctrlL"), run: () => void lockNow() },
   ],
 });
 byId("bouton-palette").addEventListener("click", () => palette.open());
@@ -221,6 +249,16 @@ const settings = new SettingsView(
     showWaiting(null);
     void vaultBar.refresh();
     void poll();
+  },
+  // A new language: the window is drawn again from the start; the vault keeps its state in
+  // the core, and the settings come back.
+  () => {
+    try {
+      sessionStorage.setItem(BACK_TO_SETTINGS, "1");
+    } catch {
+      // Without storage, the window comes back on its home view.
+    }
+    location.reload();
   },
 );
 
@@ -263,7 +301,7 @@ function showWaiting(e) {
   wipe();
   status = null;
   if (e) {
-    byId("attente-titre").textContent = "Le noyau ne répond pas";
+    byId("attente-titre").textContent = t("waiting.noCore");
     byId("attente-texte").hidden = true;
     showError(byId("attente-erreur"), e.message);
     byId("attente-reessayer").hidden = e.code === "core_lost";
@@ -293,7 +331,7 @@ async function poll() {
       if (before === "unlocked" && !userLocked) {
         showError(
           byId("deverrouillage-erreur"),
-          "Le coffre a été verrouillé : inactivité, mise en veille ou verrouillage de la session.",
+          t("unlock.lockedByCore"),
         );
       }
       userLocked = false;
@@ -307,10 +345,10 @@ async function poll() {
     if (s.state === "unlocked") {
       settings.render(s);
       // The delay goes away in a narrow window (CSS); the title keeps the whole state.
-      const delay = `verrouillage après ${duration(s.auto_lock_s)}`;
-      byId("etat-coffre-texte").textContent = "Ouvert";
+      const delay = t("header.lockAfter", { delay: duration(s.auto_lock_s) });
+      byId("etat-coffre-texte").textContent = t("header.unlockedShort");
       byId("etat-coffre-delai").textContent = ` · ${delay}`;
-      byId("etat-coffre").title = `Coffre ouvert, ${delay}`;
+      byId("etat-coffre").title = t("header.unlockedTitle", { delay });
     }
   } catch (e) {
     const err = /** @type {ApiError} */ (e);
@@ -326,11 +364,11 @@ async function poll() {
  * @returns {string}
  */
 function duration(seconds) {
-  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 60) return t("duration.seconds", { n: seconds });
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return t("duration.minutes", { n: minutes });
   const rest = minutes % 60;
-  return rest ? `${Math.floor(minutes / 60)} h ${rest}` : `${minutes / 60} h`;
+  return rest ? t("duration.hoursMinutes", { h: Math.floor(minutes / 60), m: rest }) : t("duration.hours", { n: minutes / 60 });
 }
 
 // --- Creation of the vault -------------------------------------------------------------
@@ -342,17 +380,17 @@ byId("form-creation").addEventListener("submit", async (ev) => {
   const error = byId("creation-erreur");
   const button = /** @type {HTMLButtonElement} */ (byId("form-creation").querySelector("button[type=submit]"));
   if ([...pw.value].length < 12) {
-    showError(error, "Le mot de passe maître doit compter au moins 12 caractères.");
+    showError(error, t("password.tooShort"));
     pw.focus();
     return;
   }
   if (pw.value !== confirm.value) {
-    showError(error, "Les deux saisies du mot de passe maître diffèrent.");
+    showError(error, t("password.mismatch"));
     confirm.focus();
     return;
   }
   button.disabled = true;
-  button.textContent = "Création du coffre…";
+  button.textContent = t("onboarding.creating");
   showError(error, null);
   try {
     await api.createVault(pw.value, confirm.value);
@@ -368,7 +406,7 @@ byId("form-creation").addEventListener("submit", async (ev) => {
     pw.value = "";
     confirm.value = "";
     button.disabled = false;
-    button.textContent = "Créer le coffre";
+    button.textContent = t("onboarding.create");
     checkCriteria();
   }
 });
@@ -423,10 +461,10 @@ byId("parcours-kit").addEventListener("click", async () => {
   try {
     const made = await api.createRecoveryKit(2, 3);
     box.replaceChildren(
-      h("p", { text: `Kit ${made.kit} créé : ${made.threshold} parts sur ${made.count} rouvrent le coffre.` }),
-      h("p", { text: `Parts écrites dans ${made.folder} :` }),
+      h("p", { text: t("kit.created", { kit: made.kit, threshold: made.threshold, count: made.count }) }),
+      h("p", { text: t("kit.writtenTo", { folder: made.folder }) }),
       h("ul", { class: "liste-puces mono" }, made.files.map((f) => h("li", { text: f }))),
-      h("p", { text: "Remettez chaque part à une personne différente, puis effacez-les de ce dossier." }),
+      h("p", { text: t("onboarding.kitHandOut") }),
     );
     box.hidden = false;
     button.hidden = true;
@@ -462,8 +500,15 @@ byId("parcours-importer").addEventListener("click", () => void finishOnboarding(
 /** Shows the open vault on its home view. */
 async function openVault() {
   showScreen("coffre");
-  showView("accueil");
-  markNav("accueil", null);
+  // Back from a reload asked by the settings (a new language): the settings again.
+  if (backToSettings) {
+    backToSettings = false;
+    openSettings("reglages-affichage");
+  }
+  else {
+    showView("accueil");
+    markNav("accueil", null);
+  }
   await vault.refresh();
   await server.refresh();
 }
@@ -476,12 +521,12 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
   const error = byId("deverrouillage-erreur");
   const button = /** @type {HTMLButtonElement} */ (byId("form-deverrouillage").querySelector("button[type=submit]"));
   if (!pw.value) {
-    showError(error, "Saisissez votre mot de passe maître.");
+    showError(error, t("password.enterMaster"));
     pw.focus();
     return;
   }
   button.disabled = true;
-  button.textContent = "Ouverture…";
+  button.textContent = t("unlock.opening");
   showError(error, null);
   let wait = 0;
   try {
@@ -499,7 +544,7 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
     }
   } finally {
     pw.value = "";
-    button.textContent = "Ouvrir";
+    button.textContent = t("unlock.submit");
     if (wait > 0) {
       const tick = () => {
         if (wait <= 0) {
@@ -508,7 +553,7 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
           pw.focus();
           return;
         }
-        button.textContent = `Ouvrir (${wait} s)`;
+        button.textContent = t("unlock.wait", { n: wait });
         wait -= 1;
         setTimeout(tick, 1000);
       };
@@ -527,13 +572,13 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
   const mask = () => {
     pw.type = "password";
     see.setAttribute("aria-pressed", "false");
-    see.setAttribute("aria-label", "Afficher le mot de passe maître");
+    see.setAttribute("aria-label", t("unlock.showPassword"));
   };
   see.addEventListener("click", () => {
     if (pw.type === "password") {
       pw.type = "text";
       see.setAttribute("aria-pressed", "true");
-      see.setAttribute("aria-label", "Masquer le mot de passe maître");
+      see.setAttribute("aria-label", t("unlock.hidePassword"));
     } else mask();
     pw.focus();
   });
@@ -553,12 +598,12 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
 
 // --- Hardware unlock methods (ADR 0075) -------------------------------------------------
 
-/** What each hardware method is called on the unlock button. */
-/** @type {Record<string, string>} */
+/** What each hardware method is called on the unlock button (read at use: the language is set by then). */
+/** @type {Record<string, () => string>} */
 const HARDWARE_LABELS = {
-  hello: "Ouvrir avec Windows Hello",
-  touchid: "Ouvrir avec Touch ID",
-  fido2: "Ouvrir avec la clé de sécurité",
+  hello: () => t("unlock.withHello"),
+  touchid: () => t("unlock.withTouchId"),
+  fido2: () => t("unlock.withKey"),
 };
 
 /** @type {import("./api.js").UnlockMethod | null} */
@@ -591,12 +636,12 @@ byId("deverrouillage-materiel-bouton").addEventListener("click", async () => {
   const error = byId("deverrouillage-erreur");
   const button = /** @type {HTMLButtonElement} */ (byId("deverrouillage-materiel-bouton"));
   if (method.needs_pin && !pin.value) {
-    showError(error, "Saisissez le code PIN de la clé de sécurité.");
+    showError(error, t("unlock.enterPin"));
     pin.focus();
     return;
   }
   button.disabled = true;
-  button.textContent = "Suivez la demande du système…";
+  button.textContent = t("method.followSystem");
   showError(error, null);
   try {
     await api.unlockWithMethod(method.rank, method.needs_pin ? pin.value : null);
@@ -610,7 +655,7 @@ byId("deverrouillage-materiel-bouton").addEventListener("click", async () => {
       showError(error, err.message);
       pin.focus();
     } else if (!onGlobalError(err)) {
-      showError(error, `${err.message} Le mot de passe maître ouvre toujours le coffre.`);
+      showError(error, t("unlock.hardwareFailed", { error: err.message }));
       if (err.code !== "method_cancelled") byId("deverrouillage-mdp").focus();
     }
   } finally {
@@ -626,7 +671,7 @@ byId("deverrouillage-materiel-bouton").addEventListener("click", async () => {
  * @param {string} kind
  */
 function hardwareLabel(button, kind) {
-  button.replaceChildren(icon(kind === "fido2" ? "cle" : "empreinte"), HARDWARE_LABELS[kind]);
+  button.replaceChildren(icon(kind === "fido2" ? "cle" : "empreinte"), HARDWARE_LABELS[kind]?.() ?? "");
 }
 
 /**
@@ -660,9 +705,11 @@ async function offerRecovery() {
     const kit = await api.recoveryStatus();
     link.hidden = !kit;
     if (kit) {
-      byId("recouvrement-ouvrir-texte").textContent =
-        `Réunissez ${kit.threshold} des ${kit.count} parts du kit ${kit.kit}, puis choisissez un nouveau mot de ` +
-        "passe maître : il remplacera l'ancien.";
+      byId("recouvrement-ouvrir-texte").textContent = t("recovery.gather", {
+        threshold: kit.threshold,
+        count: kit.count,
+        kit: kit.kit,
+      });
     }
   } catch {
     link.hidden = true;
@@ -706,22 +753,22 @@ byId("form-recouvrement-ouvrir").addEventListener("submit", async (ev) => {
   const error = byId("recouvrement-ouvrir-erreur");
   const button = /** @type {HTMLButtonElement} */ (byId("recouvrement-ouvrir"));
   if ([...pw.value].length < 12) {
-    showError(error, "Le mot de passe maître doit compter au moins 12 caractères.");
+    showError(error, t("password.tooShort"));
     pw.focus();
     return;
   }
   if (pw.value !== confirm.value) {
-    showError(error, "Les deux saisies du mot de passe maître diffèrent.");
+    showError(error, t("password.mismatch"));
     confirm.focus();
     return;
   }
   button.disabled = true;
-  button.textContent = "Ouverture…";
+  button.textContent = t("unlock.opening");
   showError(error, null);
   try {
     await api.recoveryUnlock(pw.value, confirm.value);
     /** @type {HTMLDialogElement} */ (byId("dialogue-recouvrement")).close();
-    announce("Coffre ouvert avec le kit de recouvrement. Votre nouveau mot de passe maître est en place.", 8000);
+    announce(t("recovery.done"), 8000);
     await poll();
   } catch (e) {
     const err = /** @type {ApiError} */ (e);
@@ -729,7 +776,7 @@ byId("form-recouvrement-ouvrir").addEventListener("submit", async (ev) => {
   } finally {
     pw.value = "";
     confirm.value = "";
-    button.textContent = "Ouvrir le coffre";
+    button.textContent = t("common.unlockVault");
     button.disabled = byId("recouvrement-fichiers").childElementCount === 0;
   }
 });
@@ -845,7 +892,7 @@ async function lockNow() {
   wipe();
   try {
     await api.lock();
-    announce("Coffre verrouillé.");
+    announce(t("header.locked"));
   } catch (e) {
     onGlobalError(/** @type {ApiError} */ (e));
   }
@@ -855,7 +902,7 @@ byId("bouton-verrouiller").addEventListener("click", () => void lockNow());
 
 /** Puts the waiting screen back to « Connexion au noyau… ». */
 function resetWaiting() {
-  byId("attente-titre").textContent = "Connexion au noyau…";
+  byId("attente-titre").textContent = t("waiting.title");
   byId("attente-texte").hidden = false;
   showError(byId("attente-erreur"), null);
   byId("attente-reessayer").hidden = true;

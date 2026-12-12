@@ -2,6 +2,8 @@
 // The only door out of the web view: the commands of the application's Rust process
 // (src-tauri/src/commands.rs). No fetch, no network, no file access from here.
 
+import { t } from "./i18n.js";
+
 /**
  * @typedef {{ code: string, message: string, retry_after_s: number | null }} ApiError
  * @typedef {{ memory_locked: string, dumps_disabled: string, tracing_blocked: string }} Hardening
@@ -19,7 +21,9 @@
  * @typedef {{ imported: number, empty: number, refused_lines: number[], totp_skipped: number }} ImportReport
  * @typedef {{ auto_lock_s: number, clipboard_clear_s: number, lock_on_sleep: boolean,
  *   lock_on_session_lock: boolean }} VaultSettings
- * @typedef {{ keep_in_tray: boolean, tray_available: boolean }} LocalPreferences
+ * @typedef {{ keep_in_tray: boolean, tray_available: boolean, language?: string | null }} LocalPreferences
+ *   `language`: the language chosen in the settings (ADR 0096), null for the system's; absent
+ *   from an older application, which counts as null.
  * @typedef {{ id: string, alias: string, default: boolean, active: boolean,
  *   state: "absent" | "locked" | "unlocked" | "unavailable", error: string | null }} VaultInfo
  * @typedef {{ vault: string, alias: string, entries: Entry[] }} VaultMatches
@@ -84,7 +88,7 @@ function tauriInvoke() {
   const w = /** @type {any} */ (window);
   const invoke = w.__TAURI__ && w.__TAURI__.core && w.__TAURI__.core.invoke;
   if (typeof invoke !== "function") {
-    throw new Error("Pont Tauri absent");
+    throw new Error("Tauri bridge missing");
   }
   return invoke;
 }
@@ -112,7 +116,7 @@ export function toApiError(e) {
     const o = /** @type {any} */ (e);
     return { code: String(o.code), message: String(o.message), retry_after_s: o.retry_after_s ?? null };
   }
-  return { code: "internal", message: "Erreur inattendue de l'application.", retry_after_s: null };
+  return { code: "internal", message: t("app.unexpected"), retry_after_s: null };
 }
 
 /**
@@ -245,6 +249,12 @@ export const api = {
   getPreferences: () => call("get_preferences"),
   /** @param {boolean} keepInTray @returns {Promise<LocalPreferences>} */
   setPreferences: (keepInTray) => call("set_preferences", { keep_in_tray: keepInTray }),
+  /**
+   * Stores the language chosen (null: the system's) and sets the language of the Rust messages
+   * to `effective`, the one the window shows (ADR 0096).
+   * @param {string | null} language @param {string} effective @returns {Promise<void>}
+   */
+  setLanguage: (language, effective) => call("set_language", { language, effective }),
 
   // Typing into another application (ADR 0072).
   /** @returns {Promise<boolean>} */

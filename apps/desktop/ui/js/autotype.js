@@ -5,20 +5,16 @@
 // user asked not to be warned for that application.
 
 import { api } from "./api.js";
-import { announce, byId, h, icon, showError } from "./dom.js";
+import { announce, byId, fillText, h, icon, showError } from "./dom.js";
+import { t } from "./i18n.js";
 
 /** @typedef {import("./api.js").TypedWhat} TypedWhat */
 /** @typedef {import("./api.js").SecretRef} SecretRef */
 
-/** What can be typed, in the order offered, with the words of the warning. */
-/** @type {[TypedWhat, string, string][]} */
-const CHOICES = [
-  ["username_password", "L'identifiant, Tab, puis le mot de passe", "l'identifiant et le mot de passe"],
-  ["password", "Le mot de passe", "le mot de passe"],
-  ["username", "L'identifiant", "l'identifiant"],
-  ["ssh_passphrase", "La phrase de passe", "la phrase de passe"],
-  ["notes", "Le contenu ou les notes (une seule ligne)", "le contenu"],
-];
+/** What can be typed, in the order offered. Its label and the words of the warning are the
+ * catalog keys `autotype.choice.<what>` and `autotype.words.<what>`. */
+/** @type {TypedWhat[]} */
+const CHOICES = ["username_password", "password", "username", "ssh_passphrase", "notes"];
 
 /** `null` until asked; then whether this workstation can type into another application. */
 /** @type {boolean | null} */
@@ -67,7 +63,7 @@ export class AutoType {
    */
   button(ref, title, offered) {
     if (!available || offered.length === 0) return null;
-    const b = h("button", { class: "bouton bouton-secondaire", type: "button" }, [icon("clavier"), "Saisir dans une application…"]);
+    const b = h("button", { class: "bouton bouton-secondaire", type: "button" }, [icon("clavier"), t("autotype.button")]);
     b.addEventListener("click", () => this.open(ref, title, offered));
     return b;
   }
@@ -84,8 +80,9 @@ export class AutoType {
     showError(byId("saisie-erreur"), null);
     const list = byId("saisie-choix");
     list.replaceChildren(
-      ...CHOICES.filter(([what]) => offered.includes(what)).map(([what, label], i) =>
-        h("label", { class: "case" }, [h("input", { type: "radio", name: "saisie-quoi", value: what, checked: i === 0 }), ` ${label}`]),
+      ...CHOICES.filter((what) => offered.includes(what)).map((what, i) =>
+        // i18n-keys: autotype.choice.
+        h("label", { class: "case" }, [h("input", { type: "radio", name: "saisie-quoi", value: what, checked: i === 0 }), ` ${t(`autotype.choice.${what}`)}`]),
       ),
     );
     this.dialog.showModal();
@@ -95,7 +92,7 @@ export class AutoType {
   step(warning) {
     byId("saisie-etape-choix").hidden = warning;
     byId("saisie-etape-avertissement").hidden = !warning;
-    byId("saisie-valider").textContent = warning ? "Saisir" : "Continuer";
+    byId("saisie-valider").textContent = warning ? t("autotype.type") : t("common.continue");
   }
 
   async next() {
@@ -121,7 +118,7 @@ export class AutoType {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       // A refusal after the warning ends that attempt: back to the first step.
       this.step(false);
-      if (err.code === "not_found") showError(error, "Ce champ est vide : rien à saisir.");
+      if (err.code === "not_found") showError(error, t("autotype.empty"));
       else if (!this.onError(err)) showError(error, err.message);
       else this.dialog.close();
     } finally {
@@ -131,15 +128,18 @@ export class AutoType {
 
   /** @param {import("./api.js").AutoTypeTarget} target */
   warn(target) {
-    const words = CHOICES.find(([what]) => what === this.what)?.[2] ?? "la valeur";
-    byId("saisie-quoi").textContent = words;
-    byId("saisie-secret").textContent = this.title;
+    // i18n-keys: autotype.words.
+    const words = CHOICES.includes(this.what) ? t(`autotype.words.${this.what}`) : t("autotype.wordsValue");
+    fillText(byId("saisie-phrase"), t("autotype.warning"), {
+      what: h("strong", { text: words }),
+      title: h("span", { text: this.title }),
+    });
     byId("saisie-application").textContent = target.name;
     const path = byId("saisie-chemin");
     path.textContent = target.path;
     path.hidden = target.path === "";
     const window = byId("saisie-fenetre");
-    window.textContent = target.title ? `Fenêtre : ${target.title}` : "";
+    window.textContent = target.title ? t("autotype.window", { title: target.title }) : "";
     window.hidden = target.title === "";
     byId("saisie-terminal").hidden = !target.terminal;
     const remember = /** @type {HTMLInputElement} */ (byId("saisie-ne-plus"));
@@ -153,6 +153,6 @@ export class AutoType {
   /** @param {string} name */
   done(name) {
     this.dialog.close();
-    announce(`Saisi dans ${name}. Validez vous-même dans l'application.`, 6000);
+    announce(t("autotype.done", { name }), 6000);
   }
 }

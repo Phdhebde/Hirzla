@@ -576,6 +576,7 @@ fn serve_refuses_a_retention_out_of_bounds() {
         "trente",
     ] {
         let out = std::process::Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+            .env("HIRZLA_LANG", "en")
             .args(["serve", "--late-retention-days", bad])
             .output()
             .unwrap();
@@ -590,6 +591,7 @@ fn serve_refuses_a_retention_out_of_bounds() {
     // A value within bounds goes on to the next check (here: the missing options).
     for good in ["8", "30", "365"] {
         let out = std::process::Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+            .env("HIRZLA_LANG", "en")
             .args(["serve", "--late-retention-days", good])
             .output()
             .unwrap();

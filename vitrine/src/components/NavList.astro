@@ -1,6 +1,11 @@
 ---
-import { MAIN_NAV, GUIDES_NAV, END_NAV } from '../lib/nav';
-interface Props { idPrefix: string }
+import { navFor } from '../lib/nav';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/langs';
+interface Props { idPrefix: string; lang: Lang }
+const { lang } = Astro.props;
+const ui = t(lang);
+const { main: MAIN_NAV, guides: GUIDES_NAV, end: END_NAV } = navFor(lang);
 const path = Astro.url.pathname;
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const guidesActive = GUIDES_NAV.some((l) => current(l.href));
@@ -12,7 +17,7 @@ const guidesActive = GUIDES_NAV.some((l) => current(l.href));
   <li class="nav-groupe">
     <details class="sous-menu" data-menu>
       <summary class:list={[{ actif: guidesActive }]}>
-        Guides
+        {ui.nav.guides}
         <svg viewBox="0 0 12 12" aria-hidden="true" width="12" height="12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </summary>
       <ul class="sous-menu-liste">
@@ -31,7 +36,7 @@ const guidesActive = GUIDES_NAV.some((l) => current(l.href));
     <li>
       <a href={l.href} aria-current={!l.external && current(l.href) ? 'page' : undefined}>
         {l.label}{l.external && <span class="externe" aria-hidden="true"> ↗</span>}
-        {l.external && <span class="visually-hidden"> (site de documentation)</span>}
+        {l.external && <span class="visually-hidden"> {ui.docsSite}</span>}
       </a>
     </li>
   ))}

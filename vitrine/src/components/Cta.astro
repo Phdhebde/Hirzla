@@ -1,11 +1,17 @@
 ---
 /** Closing call to action: one primary pill per zone (Fonte / Givre), the rest outlined. */
+import { langFromPath } from '../i18n/langs';
+import { href } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
 interface Props { title?: string; text?: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } }
+const lang = langFromPath(Astro.url.pathname);
+const c = t(lang).cta;
 const {
-  title = 'Essayez Hirzla',
-  text = 'Gratuit, sans compte, sans télémétrie. Windows, macOS et Linux.',
-  primary = { href: '/telecharger/', label: 'Télécharger' },
-  secondary = { href: '/securite/', label: 'Comprendre la sécurité' },
+  title = c.title,
+  text = c.text,
+  primary = { href: href('telecharger', lang), label: c.primary },
+  secondary = { href: href('securite', lang), label: c.secondary },
 } = Astro.props;
 ---
 <section class="cta section">

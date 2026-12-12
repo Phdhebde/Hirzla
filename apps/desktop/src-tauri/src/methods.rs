@@ -41,16 +41,14 @@ fn kind_from_name(name: &str) -> Result<u8, DesktopError> {
         "touchid" => Ok(3),
         "fido2" => Ok(4),
         "hello" => Ok(5),
-        _ => Err(DesktopError::Invalid("Méthode de déverrouillage inconnue.")),
+        _ => Err(DesktopError::Invalid("invalid.unknown_method")),
     }
 }
 
 fn check_pin(pin: Option<Zeroizing<String>>) -> Result<Option<Zeroizing<String>>, DesktopError> {
     match pin {
         Some(p) if p.is_empty() => Ok(None),
-        Some(p) if p.len() > MAX_PIN => Err(DesktopError::Invalid(
-            "Le code PIN d'une clé de sécurité compte au plus 63 octets.",
-        )),
+        Some(p) if p.len() > MAX_PIN => Err(DesktopError::Invalid("invalid.pin_too_long")),
         other => Ok(other),
     }
 }
@@ -126,9 +124,7 @@ impl AppState {
         let pin = check_pin(pin)?;
         let accept_classical_risk = is_classical_kind(kind) && self.classical_unlock_allowed();
         if is_classical_kind(kind) && !accept_classical_risk {
-            return Err(DesktopError::Invalid(
-                "Autorisez d'abord Windows Hello et Touch ID dans Réglages › Déverrouillage.",
-            ));
+            return Err(DesktopError::Invalid("invalid.allow_classical_first"));
         }
         match self.call_methods(&MethodRequest::EnrollMethod {
             kind,
@@ -244,29 +240,26 @@ impl AppState {
         }
         let pin = check_pin(pin)?;
         self.forget();
-        let id =
-            self.vaults.with_active(|link| {
-                link.call(&Request::Lock)?;
-                match (password, rank) {
-                    (Some(password), None) => {
-                        link.call(&Request::Unlock { password })?;
-                    }
-                    (None, Some(rank)) => {
-                        link.call_methods(&MethodRequest::UnlockWithMethod { rank, pin })?;
-                    }
-                    _ => return Err(DesktopError::Invalid(
-                        "Confirmez avec le mot de passe maître ou une méthode de déverrouillage.",
-                    )),
+        let id = self.vaults.with_active(|link| {
+            link.call(&Request::Lock)?;
+            match (password, rank) {
+                (Some(password), None) => {
+                    link.call(&Request::Unlock { password })?;
                 }
-                let id = match link.call(&Request::VaultInfo)? {
-                    Reply::VaultInfo(info) => info.vault_id,
-                    _ => return Err(DesktopError::Protocol),
-                };
-                link.call(&Request::VaultErase { vault: id })?;
-                // The core stopped: the next call must not reach for it.
-                link.disconnect();
-                Ok(id)
-            })?;
+                (None, Some(rank)) => {
+                    link.call_methods(&MethodRequest::UnlockWithMethod { rank, pin })?;
+                }
+                _ => return Err(DesktopError::Invalid("invalid.confirm_with_method")),
+            }
+            let id = match link.call(&Request::VaultInfo)? {
+                Reply::VaultInfo(info) => info.vault_id,
+                _ => return Err(DesktopError::Protocol),
+            };
+            link.call(&Request::VaultErase { vault: id })?;
+            // The core stopped: the next call must not reach for it.
+            link.disconnect();
+            Ok(id)
+        })?;
         self.vaults.forget_erased(&id)
     }
 }

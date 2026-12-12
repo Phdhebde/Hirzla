@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+/** Address of a guide in this language, or of the French guide while it is not translated. */
+const guides = await allGuides();
+const guide = (id: string): string => {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === id) ?? guides.find((x) => x.id === id);
+  return g ? guideUrl(g) : href('guides', lang);
+};
+
+const title = 'Gestore di password per aziende';
+const description =
+  'Condividere password in azienda senza affidarle a terzi: server Hirzla self-hosted e cieco, ruoli, quorum, registro di audit verso un SIEM.';
+const path = href('entreprise', lang);
+
+const besoins = [
+  { besoin: 'Conservare i segreti sulla vostra infrastruttura', reponse: 'Server hirzlad self-hosted su Linux x86-64, senza alcuna connessione in uscita.' },
+  { besoin: 'Evitare che il provider di hosting diventi un punto di fuga', reponse: 'Server cieco: non detiene alcuna chiave in grado di dissigillare un segreto.' },
+  { besoin: 'Sapere chi ha accesso a cosa', reponse: 'Cinque ruoli per scomparto, assegnati e firmati dai suoi proprietari.' },
+  { besoin: 'Impedire che una sola persona si appropri di uno scomparto', reponse: 'Quorum per rimuovere un proprietario più anziano, quarantena, congelamento dello scomparto.' },
+  { besoin: 'Tracciare per l’audit interno', reponse: 'Registro concatenato e firmato, senza valori di segreti, esportato tramite syslog TLS verso il vostro SIEM.' },
+  { besoin: 'Reagire a una postazione smarrita o a un’uscita dall’organizzazione', reponse: 'Revoca del solo dispositivo o rimozione di un membro, con rotazione delle chiavi degli scomparti.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="entreprise" title={title} description={description} crumbs={[{ name: 'Aziende', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Organizzazioni"
+    title="Condividere password in un’organizzazione, senza affidarle a terzi"
+    lead="Hirzla consente a un’organizzazione di condividere password tra team sulla propria infrastruttura. La modalità Server collega le postazioni a un server hirzlad ospitato da voi e che non può leggere alcun segreto. Il software è libero e gratuito, senza licenze per utente."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Il problema da risolvere</h2>
+      <p>
+        In un team, le credenziali condivise finiscono spesso in un foglio di calcolo, in un messaggio o in un servizio online il cui
+        provider detiene, di fatto, una copia sfruttabile. Un gestore di password per team deve rispondere a tre
+        domande: dove si trovano i segreti, chi può leggerli e che cosa succede quando qualcuno se ne va o una postazione viene
+        smarrita. Hirzla risponde con la crittografia anziché con la fiducia in un amministratore.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Esigenze di un’organizzazione e risposta di Hirzla</caption>
+          <thead>
+            <tr><th scope="col">Esigenza</th><th scope="col">Risposta</th></tr>
+          </thead>
+          <tbody>
+            {besoins.map((b) => (
+              <tr><th scope="row">{b.besoin}</th><td>{b.reponse}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <h2>Come sono garantiti i diritti?</h2>
+      <p>
+        In Hirzla un diritto è una chiave. Dare accesso a uno scomparto significa cifrare la chiave di quello scomparto per la persona,
+        dalla postazione di un proprietario. Il server non può farlo al suo posto né attribuirsi un diritto. L’amministratore
+        del server crea gli account, dissigilla ed esegue il backup del server e consulta il registro di audit; non legge alcun
+        segreto, non si aggiunge ad alcuno scomparto e non reimposta alcuna password principale
+        (<a href={docs('/administrer/comptes/', lang)}>account e inviti</a>).
+      </p>
+      <p>
+        Ogni scomparto ha i propri ruoli: Proprietario, Gestore, Editor, Lettore e Auditor, quest’ultimo vede il registro
+        senza alcun valore. Solo un proprietario con maggiore anzianità agisce da solo; rimuovere un proprietario più anziano richiede un
+        <a href={`${href('glossaire', lang)}#quorum`}>quorum</a>, due per impostazione predefinita. Le operazioni concorrenti a una revoca vengono messe in
+        <a href={`${href('glossaire', lang)}#quarantaine`}>quarantena</a>. Un <a href={`${href('glossaire', lang)}#registre-de-transparence`}>registro di
+        trasparenza</a> delle chiavi, a sola aggiunta, rileva una sostituzione di chiave o un server ripristinato da un vecchio
+        backup, e avvisa un membro se un dispositivo sconosciuto viene registrato a suo nome. La guida
+        <a href={guide('partager-des-mots-de-passe-en-equipe')}>condividere password in team</a> descrive in dettaglio queste
+        pratiche.
+      </p>
+
+      <h2>Uscite, postazioni smarrite, tracciabilità</h2>
+      <ul>
+        <li>
+          <strong>Postazione smarrita</strong>: un dispositivo si revoca da solo, senza rimuovere il membro; le chiavi degli scomparti interessati
+          vengono ruotate. Dalla versione 2.1.0, un dispositivo revocato che si riconnette cancella da sé le proprie copie degli scomparti
+          condivisi (cancellazione cooperativa: un dispositivo rimasto offline conserva la sua copia cifrata).
+        </li>
+        <li>
+          <strong>Uscita</strong>: i proprietari rimuovono il membro da ogni scomparto, il che rinnova la chiave dello
+          scomparto. Cambiate poi le password che ha potuto leggere: chi ha potuto leggere ha potuto copiare.
+        </li>
+        <li>
+          <strong>Audit</strong>: il server tiene un <a href={`${href('glossaire', lang)}#journal-d-audit`}>registro di audit</a> concatenato e
+          firmato (SHA3-256), esportabile in formato CEF tramite syslog TLS verso il vostro SIEM, verificabile offline con la chiave del
+          server fissata (<a href={docs('/administrer/exploitation/', lang)}>gestire il server</a>).
+        </li>
+      </ul>
+
+      <h2>Gestione operativa: che cosa richiede il server</h2>
+      <p>
+        <code>hirzlad</code> gira su Linux x86-64, è in ascolto sulla porta 7443 per impostazione predefinita e separa una porta di amministrazione
+        protetta da certificato client. Si raggiunge tramite indirizzo IP e non apre alcuna connessione in uscita: può funzionare su una
+        rete senza accesso a Internet. La sua chiave radice è sotto sigillo, condivisa tra più depositari: serve un quorum di
+        quote per dissigillarlo all’avvio. Queste quote non aprono alcun segreto degli utenti. I prerequisiti e la procedura
+        sono nella documentazione <a href={docs('/administrer/', lang)}>installare il server</a>; i dettagli del prodotto sono nella
+        pagina <a href={href('serveur', lang)}>modalità Server</a>.
+      </p>
+      <p>
+        Lato postazioni, Hirzla è distribuito come MSI per Windows 10 e 11, come pacchetti deb e rpm per Linux e come <code>.pkg</code>
+        per macOS su chip Apple. Gli aggiornamenti non vengono mai cercati online: nuovo installer, repository di pacchetti
+        interno o pacchetto offline firmato (<a href={docs('/installer/mise-a-jour/', lang)}>aggiornare Hirzla</a>). Gli
+        installer non hanno ancora una firma Authenticode né Apple: prevedete l’avviso di SmartScreen o di
+        Gatekeeper nella vostra procedura di distribuzione.
+      </p>
+
+      <h2>Licenza: distribuire internamente senza formalità</h2>
+      <p>
+        Hirzla è rilasciato con licenza AGPL-3.0-or-later, la sua unica licenza, gratuita per tutti. Un’organizzazione che installa
+        <code>hirzlad</code> e le postazioni, senza modifiche, per i propri team, può farlo senza alcuna formalità. Se
+        modificate il programma, mettete a disposizione dei vostri utenti il codice sorgente della vostra versione; se la offrite a terzi,
+        pubblicatelo con licenza AGPL. I vostri file di configurazione, ruoli e criteri non sono modifiche
+        (<a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a> {inFrench}, pagina <a href={href('licence', lang)}>licenza</a>).
+      </p>
+
+      <h2>A che punto è la valutazione?</h2>
+      <p>
+        Progettato secondo le raccomandazioni dell’ANSSI (l’agenzia nazionale francese per la cybersicurezza). Né certificato né qualificato a oggi.
+        È in preparazione un fascicolo di valutazione CSPN, con un <a href={repoFile('docs/cible-de-securite.md')}>traguardo di sicurezza</a> pubblico {inFrench}: la valutazione
+        è un obiettivo, non è stata ottenuta. Hirzla non ha ancora un audit esterno indipendente. Non rivendica la conformità ad alcuno
+        standard; la guida <a href={guide('recommandations-anssi-cnil')}>raccomandazioni dell’ANSSI e della CNIL</a>
+        ricorda che cosa consigliano queste autorità francesi in materia di password.
+      </p>
+      <p>
+        Hirzla fa parte della gamma Hornn (bastion PAM). Una
+        <a href={repoFile('docs/integration-hornn.md')}>specifica di integrazione</a> {inFrench} descrive come l’agente del bastion
+        utilizza un segreto di Hirzla senza che l’utente lo veda.
+      </p>
+
+      <h2>Che cosa sapere prima di scegliere</h2>
+      <ul>
+        <li>Nessuna applicazione mobile pubblicata: Android e iOS sono in sviluppo.</li>
+        <li>Nessuna interfaccia web: ogni membro usa l’applicazione per postazione, la riga di comando o l’estensione.</li>
+        <li>Il server conosce alcuni metadati: identificativi, dimensioni con riempimento, orari di connessione, grafo delle operazioni. Mai un contenuto né un nome di scomparto.</li>
+        <li>La gestione del server è a vostro carico: backup, certificati e custodia delle quote del sigillo.</li>
+      </ul>
+      <p>
+        Per collocare Hirzla rispetto alle offerte per team di Bitwarden, 1Password o Proton Pass, consultate il
+        <a href={href('comparatif', lang)}>confronto</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Valutate la modalità Server presso di voi"
+    text="Un server Linux, qualche postazione, alcuni depositari per il sigillo: tutto è gratuito e documentato."
+    primary={{ href: href('serveur', lang), label: 'Scoprire la modalità Server' }}
+    secondary={{ href: href('contact', lang), label: 'Contattarci' }}
+  />
+</Base>

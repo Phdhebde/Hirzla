@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CarteTelechargement from '../../components/CarteTelechargement.astro';
+import AvisLangueApp from '../../components/AvisLangueApp.astro';
+import { release, targetsFor, mobileTargetsFor, verification, formatDate, formatSize } from '../../lib/release';
+import { softwareApplication } from '../../lib/schema';
+import { CHANGELOG_URL, SIGNPATH_ACTIVE, repoFile, docs } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const date = formatDate(release.publishedAt, lang);
+const targets = targetsFor(lang);
+const poste = targets.filter((t) => t.id !== 'server');
+const serveur = targets.filter((t) => t.id === 'server');
+const exemple = release.assets.find((a) => /_amd64\.deb$/.test(a.name))?.name ?? 'Hirzla_<version>_amd64.deb';
+const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<version>_x64_fr-FR.msi';
+---
+<Base route="telecharger" title={`Hirzla ${release.version} herunterladen`}
+  description={`Hirzla ${release.version} kostenlos herunterladen für Windows, macOS und Linux, mit der SHA-256-Prüfsumme jeder Datei und einer Anleitung zur Überprüfung.`}
+  crumbs={[{ name: 'Herunterladen', href: href('telecharger', lang) }]} jsonLd={[softwareApplication(lang)]}>
+  <PageHeader eyebrow="Kostenlos, ohne Konto" title={`Hirzla ${release.version} herunterladen`}
+    lead={`Version veröffentlicht am ${date}. Die Dateien werden von GitHub bereitgestellt, von der Seite der Version aus: Nichts läuft über diese Website.`}>
+    <p class="boutons">
+      <a class="bouton bouton-contour" href={release.htmlUrl}>Seite der Version auf GitHub</a>
+      <a class="bouton bouton-contour" href={CHANGELOG_URL}>Versionshinweise</a>
+      <button type="button" class="bouton bouton-gris" data-verifier-version={release.tag}>Nach einer neueren Version suchen</button>
+    </p>
+    <p class="petit texte-secondaire" data-resultat-version aria-live="polite"></p>
+    <AvisLangueApp />
+  </PageHeader>
+
+  <section class="section sans-trait" aria-labelledby="titre-poste">
+    <div class="conteneur">
+      <p class="mobile-avis encadre" data-avis-mobile>
+        <span class="avis-telephone">Sie besuchen diese Seite mit einem Telefon? </span>Die
+        Apps für Android und iOS sind in Entwicklung und noch nicht veröffentlicht: Die
+        folgenden Versionen werden auf einem Computer installiert.
+      </p>
+      <h2 id="titre-poste">Desktop-Anwendung</h2>
+      <p class="texte-secondaire">Jedes Installationsprogramm legt die Anwendung, den Kern, die Befehlszeile und den Host der Erweiterung im selben Verzeichnis ab, zusammen mit dem signierten Manifest der Clients.</p>
+      <div class="grille grille-3 cartes" data-cartes>
+        {poste.map((t) => <CarteTelechargement target={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-serveur">
+    <div class="conteneur">
+      <h2 id="titre-serveur">Server hirzlad</h2>
+      <p class="texte-secondaire">Für den Server-Modus: Synchronisierung, geteilte Schließfächer, Rollen und Audit-Protokoll, auf Ihrem eigenen Linux-Rechner. <a href={href('serveur', lang)}>Den Server-Modus entdecken</a>.</p>
+      <div class="grille grille-3 cartes">
+        {serveur.map((t) => <CarteTelechargement target={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-mobile">
+    <div class="conteneur">
+      <h2 id="titre-mobile">Telefone</h2>
+      <p class="texte-secondaire">Die mobilen Apps sind noch nicht veröffentlicht: Es gibt keinen Store-Link.</p>
+      <div class="grille grille-3 cartes">
+        {mobileTargetsFor(lang).map((t) => <CarteTelechargement target={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="verifier" aria-labelledby="titre-verifier">
+    <div class="conteneur verifier">
+      <div class="prose">
+        <h2 id="titre-verifier">Vor der Installation prüfen</h2>
+        <p>
+          Prüfen Sie die Datei vor der Installation, besonders für einen sensiblen Rechner. Diese
+          Prüfungen erfordern kein Konto und können auf einem anderen Computer erfolgen als dem, auf
+          dem installiert wird.
+        </p>
+
+        <h3>1. Die SHA-256-Prüfsumme vergleichen</h3>
+        <p>Laden Sie <code>SHA256SUMS</code> in denselben Ordner wie die Datei herunter und führen Sie dann aus:</p>
+        <pre tabindex="0"><code><span class="commentaire"># Linux</span>
+sha256sum -c --ignore-missing SHA256SUMS
+<span class="commentaire"># macOS</span>
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+        <p>Unter Windows vergleichen Sie in PowerShell das Ergebnis mit der Zeile des MSI in <code>SHA256SUMS</code> oder mit der Prüfsumme auf seiner Karte:</p>
+        <pre tabindex="0"><code>{`Get-FileHash .\\${msi} -Algorithm SHA256`}</code></pre>
+        <p>Erwartet: <code>OK</code> für jede vorhandene Datei oder eine Prüfsumme, die Zeichen für Zeichen übereinstimmt.</p>
+
+        <h3>2. Die Build-Provenienz prüfen</h3>
+        <p>Jedes Installationsprogramm trägt eine Sigstore-Attestierung, die es mit seinem Build auf GitHub verknüpft. Mit der Befehlszeile <code>gh</code>, auf einem verbundenen Rechner:</p>
+        <pre tabindex="0"><code>gh attestation verify {exemple} --repo Phdhebde/Hirzla</code></pre>
+        <p>Erwartet: <code>Verification succeeded!</code>. Bringen Sie die geprüfte Datei danach auf den Rechner, auf dem installiert wird.</p>
+
+        {release.hasAsc ? (
+          <>
+            <h3>3. Die GPG-Signatur der Prüfsummen prüfen</h3>
+            <p>Diese Version veröffentlicht <code>SHA256SUMS.asc</code>. Importieren Sie den Release-Schlüssel und vergleichen Sie seinen Fingerabdruck mit dem in <a href={repoFile('SECURITY.md')}>SECURITY.md</a> {t(lang).inFrench}:</p>
+            <pre tabindex="0"><code>gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
+          </>
+        ) : (
+          <p class="encadre">
+            Diese Version veröffentlicht keine GPG-Signatur der Prüfsummendatei
+            (<code>SHA256SUMS.asc</code>). Die Prüfsummen und die oben genannte
+            Provenienz-Attestierung bleiben verfügbar.
+          </p>
+        )}
+
+        <h3>{release.hasAsc ? '4' : '3'}. Das Produkt prüft sich selbst</h3>
+        <p>
+          Sie müssen nichts tun. Der hybride Herausgeberschlüssel (ECDSA P-384 + ML-DSA-87) signiert
+          das Manifest der installierten Programme. Er ist in den Kern einkompiliert, der den Start
+          verweigert, wenn sich das neben ihm abgelegte Manifest nicht mit ihm verifizieren lässt.
+          Jeder Client prüft außerdem den benachbarten Kern.
+        </p>
+        <p><a href={docs('/installer/', lang)}>Die vollständige Anleitung, System für System, finden Sie in der Dokumentation</a>.</p>
+      </div>
+
+      <aside class="carte fichiers" aria-labelledby="titre-fichiers">
+        <h3 id="titre-fichiers">Prüfdateien</h3>
+        <ul>
+          {verification.sums && <li><a href={verification.sums.url}><code>SHA256SUMS</code></a> <span class="texte-secondaire petit">Prüfsummen aller Dateien</span></li>}
+          {verification.asc && <li><a href={verification.asc.url}><code>SHA256SUMS.asc</code></a> <span class="texte-secondaire petit">GPG-Signatur</span></li>}
+          {verification.manifests.map((m) => <li><a href={m.url}><code>{m.name}</code></a> <span class="texte-secondaire petit">signiertes Manifest, {formatSize(m.size, lang)}</span></li>)}
+        </ul>
+        <details>
+          <summary>CycloneDX-Softwarestücklisten ({verification.sboms.length})</summary>
+          <ul>
+            {verification.sboms.map((s) => <li><a href={s.url}><code>{s.name}</code></a></li>)}
+          </ul>
+        </details>
+        <p class="petit texte-secondaire">Die Linux-Programme werden reproduzierbar gebaut: Zwei Builds desselben Tags ergeben dieselben Bytes.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="code-signing-policy" aria-labelledby="titre-signature">
+    <div class="conteneur prose">
+      <h2 id="titre-signature">Code signing policy</h2>
+      {SIGNPATH_ACTIVE ? (
+        <p lang="en">Free code signing provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+      ) : (
+        <p>
+          Die Windows-Installationsprogramme sind noch nicht mit einem Authenticode-Zertifikat
+          signiert. Ein Antrag auf kostenlose Codesignatur bei der SignPath Foundation läuft; die
+          Release-Pipeline ist bereit, sie zu nutzen, sobald er angenommen ist.
+        </p>
+      )}
+      <p>Was signiert wird, von wem und wie: <a href={href('codeSigning', lang)} hreflang="en">Code signing policy von Hirzla</a> (auf Englisch).</p>
+    </div>
+  </section>
+
+  <script>import '../../scripts/telecharger';</script>
+</Base>
+
+<style>
+  .cartes { margin-top: 1.75rem; align-items: start; }
+  .mobile-avis { margin-bottom: 2rem; }
+  .verifier { display: grid; gap: 2.5rem; }
+  @media (min-width: 64rem) { .verifier { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; } .fichiers { position: sticky; top: calc(var(--hz-entete) + 1.5rem); } }
+  .fichiers ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.6rem; }
+  .fichiers li { overflow-wrap: anywhere; }
+  .fichiers code { font-size: 0.78rem; }
+  .fichiers details { margin-bottom: 1rem; }
+  .fichiers summary { cursor: pointer; font-family: var(--hz-font-titre); }
+  .fichiers details ul { margin-top: 0.75rem; }
+  .commentaire { color: var(--hz-texte-secondaire); }
+  [data-resultat-version]:empty { display: none; }
+</style>

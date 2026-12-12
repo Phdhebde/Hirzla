@@ -1,6 +1,8 @@
-//! Errors shown to the interface. Each one carries a stable code and a French message for
-//! the user; none carries a secret, a path or a cryptographic cause.
+//! Errors shown to the interface. Each one carries a stable code and a message for the user,
+//! in the language of the interface (ADR 0096, catalog in `locales/`); none carries a secret,
+//! a path or a cryptographic cause. The codes never depend on the language.
 
+use crate::i18n;
 use hirzla_core::client::ClientError;
 use hirzla_core::locker_export::proto::ExportCode;
 use hirzla_core::methods::proto::MethodCode;
@@ -40,7 +42,8 @@ pub enum DesktopError {
     /// The core answered outside the protocol.
     #[error("protocol error")]
     Protocol,
-    /// A value given by the interface is refused before reaching the core.
+    /// A value given by the interface is refused before reaching the core. The payload is
+    /// the catalog key of the message (`invalid.*`, `autotype.*`).
     #[error("invalid input: {0}")]
     Invalid(&'static str),
     /// The two master password entries differ.
@@ -49,7 +52,8 @@ pub enum DesktopError {
     /// The clipboard is not available.
     #[error("clipboard unavailable")]
     Clipboard,
-    /// The import file could not be read or parsed.
+    /// The import file could not be read or parsed. The payload is the catalog key of the
+    /// message (`import.*`).
     #[error("import refused: {0}")]
     Import(&'static str),
     /// The user closed a dialog without choosing.
@@ -93,37 +97,24 @@ impl DesktopError {
         }
     }
 
-    /// Message for the user, in French, addressed with « vous ».
+    /// Message for the user, in the current language of the interface (French: « vous »).
     #[must_use]
     pub fn message(&self) -> String {
         match self {
             DesktopError::Refused(r) => refusal_message(r),
-            DesktopError::CoreNotRunning => {
-                "Le noyau Hirzla ne répond pas et n'a pas pu être démarré.".into()
-            }
-            DesktopError::UntrustedCore => "Le processus à l'écoute n'est pas le noyau Hirzla \
-                attendu, ou son point de connexion n'est pas réservé à votre compte. Rien ne lui \
-                a été envoyé."
-                .into(),
-            DesktopError::CoreLost => "La connexion au noyau a été perdue. Redémarrez \
-                l'application pour la rétablir."
-                .into(),
-            DesktopError::Connection => "La connexion au noyau a échoué. Réessayez.".into(),
-            DesktopError::VaultMissing => "Le fichier de ce coffre est introuvable à \
-                l'emplacement inscrit."
-                .into(),
-            DesktopError::WrongVault => "Le fichier, ou le noyau à l'écoute, n'est pas le coffre \
-                inscrit. Rien d'autre ne lui a été envoyé."
-                .into(),
-            DesktopError::Registry => "Le registre des coffres n'a pas pu être lu, ou ce coffre \
-                n'y est plus inscrit."
-                .into(),
-            DesktopError::Protocol => "Réponse non valide du noyau.".into(),
-            DesktopError::Invalid(what) => (*what).to_owned(),
-            DesktopError::Mismatch => "Les deux saisies du mot de passe maître diffèrent.".into(),
-            DesktopError::Clipboard => "Le presse-papiers n'est pas disponible.".into(),
-            DesktopError::Import(what) => (*what).to_owned(),
-            DesktopError::Cancelled => "Opération annulée.".into(),
+            DesktopError::CoreNotRunning => i18n::t("error.core_not_running"),
+            DesktopError::UntrustedCore => i18n::t("error.untrusted_core"),
+            DesktopError::CoreLost => i18n::t("error.core_lost"),
+            DesktopError::Connection => i18n::t("error.connection"),
+            DesktopError::VaultMissing => i18n::t("error.vault_missing"),
+            DesktopError::WrongVault => i18n::t("error.wrong_vault"),
+            DesktopError::Registry => i18n::t("error.registry"),
+            DesktopError::Protocol => i18n::t("error.protocol"),
+            DesktopError::Invalid(key) => i18n::t(key),
+            DesktopError::Mismatch => i18n::t("error.mismatch"),
+            DesktopError::Clipboard => i18n::t("error.clipboard"),
+            DesktopError::Import(key) => i18n::t(key),
+            DesktopError::Cancelled => i18n::t("error.cancelled"),
             DesktopError::Server(c) => server_message(*c),
             DesktopError::Method(c) => method_message(*c),
             DesktopError::Export(c) => crate::locker_export::message(*c),
@@ -176,17 +167,9 @@ impl DesktopError {
                 versions: Vec::new(),
                 detail: retry_after_s,
             }),
-            SelfCode::ImportUnsupported => DesktopError::Import(
-                "Base KeePass non prise en charge : seules les bases KDBX 3.1 et KDBX 4, \
-                 protégées par un mot de passe, un fichier clé ou les deux, sont importées.",
-            ),
-            SelfCode::ImportKeyRejected => DesktopError::Import(
-                "Mot de passe ou fichier clé de la base KeePass incorrect, ou base altérée.",
-            ),
-            SelfCode::ImportMalformed => DesktopError::Import(
-                "Fichier refusé : ce n'est pas une base KeePass lisible, ou elle est altérée ou \
-                 trop grande.",
-            ),
+            SelfCode::ImportUnsupported => DesktopError::Import("import.kdbx_unsupported"),
+            SelfCode::ImportKeyRejected => DesktopError::Import("import.kdbx_key_rejected"),
+            SelfCode::ImportMalformed => DesktopError::Import("import.kdbx_malformed"),
         }
     }
 
@@ -226,173 +209,89 @@ impl From<ClientError> for DesktopError {
     }
 }
 
-/// French message for a refusal of a server mode request (`docs/api-locale.md` § 15.5).
+/// Message for a refusal of a server mode request (`docs/api-locale.md` § 15.5).
 #[must_use]
 pub fn server_message(code: ServerCode) -> String {
     match code {
-        ServerCode::General(ErrorCode::InvalidInput) => "Valeur refusée : vérifiez l'adresse \
-            du serveur, le certificat de l'autorité, le nom du casier, l'identifiant du membre \
-            ou le rôle choisi."
-            .into(),
-        ServerCode::General(ErrorCode::NotFound) => {
-            "Casier partagé ou membre introuvable. Synchronisez, puis réessayez.".into()
-        }
+        ServerCode::General(ErrorCode::InvalidInput) => i18n::t("server.invalid_input"),
+        ServerCode::General(ErrorCode::NotFound) => i18n::t("server.not_found"),
         ServerCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        ServerCode::NotJoined => "Aucun serveur n'est rattaché à ce coffre.".into(),
-        ServerCode::AlreadyJoined => "Ce coffre est déjà rattaché à un serveur.".into(),
-        ServerCode::ServerUnverified => "L'empreinte du serveur n'est pas encore confirmée : \
-            rien n'est envoyé au serveur avant. Comparez-la avec celle que vous a transmise \
-            l'administrateur, puis confirmez-la."
-            .into(),
-        ServerCode::FingerprintMismatch => "Empreinte inattendue : elle ne correspond pas à la \
-            clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez l'empreinte auprès de \
-            son détenteur par un autre canal ; si elle est exacte, quelqu'un s'interpose \
-            peut-être entre vous et le serveur."
-            .into(),
-        ServerCode::ServerUnreachable => "Serveur injoignable, ou connexion sécurisée \
-            impossible. Vérifiez l'adresse et le réseau, puis réessayez. Vos secrets restent \
-            disponibles sur ce poste."
-            .into(),
+        ServerCode::NotJoined => i18n::t("server.not_joined"),
+        ServerCode::AlreadyJoined => i18n::t("server.already_joined"),
+        ServerCode::ServerUnverified => i18n::t("server.unverified"),
+        ServerCode::FingerprintMismatch => i18n::t("server.fingerprint_mismatch"),
+        ServerCode::ServerUnreachable => i18n::t("server.unreachable"),
         // Code 3 says neither « revoked » nor « unknown » (`sync-protocol.md` § 11.7): both
         // causes are named.
-        ServerCode::ServerRefused(3) => "Le serveur refuse ce poste. Si votre compte n'existe \
-            pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si \
-            ce poste a été révoqué depuis un autre de vos appareils, c'est définitif : il ne \
-            recevra plus rien."
-            .into(),
-        ServerCode::DeviceRevoked => "Ce poste a été révoqué depuis un autre de vos appareils. \
-            Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour \
-            les retrouver, ajoutez ce poste à votre compte comme un nouvel appareil."
-            .into(),
-        ServerCode::ServerRefused(4) => "Accès perdu : le serveur ne vous sert plus ce casier. \
-            Demandez l'accès à son propriétaire."
-            .into(),
-        ServerCode::ServerRefused(8) => "Quota du serveur dépassé. Prévenez son \
-            administrateur."
-            .into(),
-        ServerCode::ServerRefused(10) => {
-            "Le serveur est momentanément indisponible. Réessayez plus tard.".into()
-        }
-        ServerCode::ServerRefused(c) => format!("Le serveur a refusé la demande (code {c})."),
-        ServerCode::Forbidden => "Accès refusé : votre rôle dans ce casier ne permet pas cette \
-            action, ou elle exige l'accord de plusieurs propriétaires."
-            .into(),
-        ServerCode::UnknownMember => "Membre inconnu du serveur : vérifiez son identifiant, ou \
-            demandez à l'administrateur de créer son compte."
-            .into(),
-        ServerCode::KeyLogRejected => "Registre des clés suspect : la clé de ce membre n'est \
-            pas prouvée par le registre de transparence, ou le serveur présente un registre \
-            incohérent. Le partage est suspendu. Prévenez votre administrateur de sécurité."
-            .into(),
-        ServerCode::AlreadyRevoked => "Cet appareil est déjà révoqué : il ne peut plus lire \
-            les nouvelles versions de vos casiers."
-            .into(),
-        ServerCode::ApprovalInvalid => "Accord refusé : texte altéré, signature fausse, \
-            signataire qui n'est pas propriétaire du casier, accord déjà compté ou destiné à \
-            une autre demande."
-            .into(),
-        ServerCode::QuorumNotMet(counted, required) => format!(
-            "Quorum non atteint : {counted} propriétaire(s) sur {required}. Transmettez la \
-             demande à d'autres propriétaires, puis ajoutez leurs accords."
+        ServerCode::ServerRefused(3) => i18n::t("server.refused_device"),
+        ServerCode::DeviceRevoked => i18n::t("server.device_revoked"),
+        ServerCode::ServerRefused(4) => i18n::t("server.access_lost"),
+        ServerCode::ServerRefused(8) => i18n::t("server.quota"),
+        ServerCode::ServerRefused(10) => i18n::t("server.unavailable"),
+        ServerCode::ServerRefused(c) => i18n::fmt("server.refused_code", &[("code", &c)]),
+        ServerCode::Forbidden => i18n::t("server.forbidden"),
+        ServerCode::UnknownMember => i18n::t("server.unknown_member"),
+        ServerCode::KeyLogRejected => i18n::t("server.keylog_rejected"),
+        ServerCode::AlreadyRevoked => i18n::t("server.already_revoked"),
+        ServerCode::ApprovalInvalid => i18n::t("server.approval_invalid"),
+        ServerCode::QuorumNotMet(counted, required) => i18n::fmt(
+            "server.quorum_not_met",
+            &[("counted", &counted), ("required", &required)],
         ),
-        ServerCode::LockerFrozen => "Écritures gelées dans ce casier : une révocation annoncée \
-            par le registre des clés n'a pas été reçue depuis plus d'une heure. Synchronisez ; \
-            si le gel persiste, prévenez votre administrateur de sécurité. La lecture reste \
-            possible."
-            .into(),
-        ServerCode::InvitationInvalid => "Lien d'invitation non valide ou altéré. Demandez-le \
-            à nouveau à l'administrateur du serveur, ou saisissez l'adresse, l'autorité et \
-            l'empreinte séparément."
-            .into(),
+        ServerCode::LockerFrozen => i18n::t("server.locker_frozen"),
+        ServerCode::InvitationInvalid => i18n::t("server.invitation_invalid"),
     }
 }
 
-/// French message for a refusal of a hardware unlock method request
+/// Message for a refusal of a hardware unlock method request
 /// (`docs/api-locale.md` § 21).
 #[must_use]
 pub fn method_message(code: MethodCode) -> String {
     match code {
-        MethodCode::General(ErrorCode::UnlockFailed) => "Refusé : mot de passe maître \
-            incorrect, réponse refusée par le matériel, ou coffre altéré."
-            .into(),
-        MethodCode::General(ErrorCode::InvalidInput) => "Refusé : cette méthode n'est pas \
-            matérielle, ou le coffre compte déjà huit méthodes de déverrouillage."
-            .into(),
-        MethodCode::General(ErrorCode::NotFound) => {
-            "Cette méthode de déverrouillage n'existe plus. Actualisez la liste.".into()
-        }
-        MethodCode::General(ErrorCode::Unsupported) => "Seule la dernière méthode de la liste \
-            peut être retirée : retirez d'abord celles qui la suivent."
-            .into(),
-        MethodCode::General(ErrorCode::Busy) => {
-            "Une autre demande matérielle est en cours. Réessayez ensuite.".into()
-        }
+        MethodCode::General(ErrorCode::UnlockFailed) => i18n::t("method.unlock_failed"),
+        MethodCode::General(ErrorCode::InvalidInput) => i18n::t("method.invalid_input"),
+        MethodCode::General(ErrorCode::NotFound) => i18n::t("method.not_found"),
+        MethodCode::General(ErrorCode::Unsupported) => i18n::t("method.only_last"),
+        MethodCode::General(ErrorCode::Busy) => i18n::t("method.busy"),
         MethodCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        MethodCode::Unavailable => "Cette méthode n'est pas disponible sur ce poste : matériel \
-            absent, système trop ancien ou prise en charge non incluse."
-            .into(),
-        MethodCode::Cancelled => "Opération annulée.".into(),
-        MethodCode::Invalidated => "La clé matérielle n'existe plus ou ne correspond plus \
-            (réinitialisée, empreintes modifiées, autre clé présentée). Ouvrez le coffre avec \
-            le mot de passe maître, retirez cette méthode puis ajoutez-la de nouveau."
-            .into(),
-        MethodCode::PinRequired => "Code PIN de la clé de sécurité requis ou incorrect.".into(),
-        MethodCode::PinBlocked => "La clé de sécurité est bloquée après trop de codes PIN \
-            erronés. Ouvrez le coffre avec le mot de passe maître."
-            .into(),
-        MethodCode::RecoveryRequired => "Ce coffre n'a pas de kit de recouvrement : lié à ce \
-            poste, il serait perdu avec lui. Créez d'abord un kit, ou confirmez que vous \
-            acceptez ce risque."
-            .into(),
-        MethodCode::ClassicalFactorNotAccepted => "Windows Hello et Touch ID sont désactivés \
-            par défaut. Autorisez-les dans Réglages › Déverrouillage, après avoir lu \
-            l'avertissement."
-            .into(),
+        MethodCode::Unavailable => i18n::t("method.unavailable"),
+        MethodCode::Cancelled => i18n::t("error.cancelled"),
+        MethodCode::Invalidated => i18n::t("method.invalidated"),
+        MethodCode::PinRequired => i18n::t("method.pin_required"),
+        MethodCode::PinBlocked => i18n::t("method.pin_blocked"),
+        MethodCode::RecoveryRequired => i18n::t("method.recovery_required"),
+        MethodCode::ClassicalFactorNotAccepted => i18n::t("method.classical_not_accepted"),
     }
 }
 
-/// French message for a refusal of the core (`docs/api-locale.md` § 7).
+/// Message for a refusal of the core (`docs/api-locale.md` § 7).
 #[must_use]
 pub fn refusal_message(e: &ErrorReply) -> String {
     match e.code {
-        ErrorCode::Malformed => "Le noyau a refusé un message mal formé.".into(),
+        ErrorCode::Malformed => i18n::t("core.malformed"),
         ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => {
-            "Le noyau ne prend pas en charge cette version de l'application.".into()
+            i18n::t("core.unsupported_version")
         }
-        ErrorCode::Unauthorized => {
-            "Accès refusé : cette application n'est pas autorisée à parler au noyau. Si Hirzla \
-             vient d'être mis à jour, le noyau de la version précédente tourne encore : fermez \
-             votre session ou redémarrez le poste. Sinon, réinstallez Hirzla."
-                .into()
-        }
-        ErrorCode::NoVault => "Aucun coffre. Créez-le pour commencer.".into(),
-        ErrorCode::VaultExists => "Un coffre existe déjà à cet emplacement.".into(),
-        ErrorCode::Locked => "Le coffre est verrouillé.".into(),
-        ErrorCode::AlreadyUnlocked => "Le coffre est déjà ouvert.".into(),
-        ErrorCode::UnlockFailed => {
-            "Déverrouillage refusé : mot de passe incorrect, ou coffre altéré.".into()
-        }
-        ErrorCode::Throttled => format!(
-            "Trop d'essais. Réessayez dans {} s.",
-            e.retry_after_s.unwrap_or(1)
+        ErrorCode::Unauthorized => i18n::t("core.unauthorized"),
+        ErrorCode::NoVault => i18n::t("core.no_vault"),
+        ErrorCode::VaultExists => i18n::t("core.vault_exists"),
+        ErrorCode::Locked => i18n::t("core.locked"),
+        ErrorCode::AlreadyUnlocked => i18n::t("core.already_unlocked"),
+        ErrorCode::UnlockFailed => i18n::t("core.unlock_failed"),
+        ErrorCode::Throttled => i18n::fmt(
+            "core.throttled",
+            &[("seconds", &e.retry_after_s.unwrap_or(1))],
         ),
-        ErrorCode::NotFound => "Secret ou champ introuvable.".into(),
-        ErrorCode::Ambiguous => "Plusieurs secrets portent ce titre.".into(),
-        ErrorCode::InvalidInput => {
-            "Valeur refusée : champ non permis pour ce type, valeur trop longue ou titre manquant."
-                .into()
-        }
-        ErrorCode::Unsupported => "Opération non prise en charge par cette version.".into(),
-        ErrorCode::Busy => "Le noyau est occupé. Réessayez.".into(),
-        ErrorCode::Corrupt => "Le coffre est corrompu ou a été modifié.".into(),
-        ErrorCode::Internal => "Erreur interne du noyau.".into(),
-        ErrorCode::PolicyEnforced => "Refusé par la politique de l'organisation.".into(),
-        ErrorCode::AccountExpired => "Votre compte a atteint son échéance : le coffre reste \
-             fermé. Demandez une prolongation à un propriétaire de l'organisation."
-            .into(),
-        ErrorCode::PolicyUnreadable => "La politique de l'organisation n'est pas lisible par \
-             cette version de Hirzla : le coffre reste fermé. Mettez Hirzla à jour."
-            .into(),
+        ErrorCode::NotFound => i18n::t("core.not_found"),
+        ErrorCode::Ambiguous => i18n::t("core.ambiguous"),
+        ErrorCode::InvalidInput => i18n::t("core.invalid_input"),
+        ErrorCode::Unsupported => i18n::t("core.unsupported"),
+        ErrorCode::Busy => i18n::t("core.busy"),
+        ErrorCode::Corrupt => i18n::t("core.corrupt"),
+        ErrorCode::Internal => i18n::t("core.internal"),
+        ErrorCode::PolicyEnforced => i18n::t("core.policy_enforced"),
+        ErrorCode::AccountExpired => i18n::t("core.account_expired"),
+        ErrorCode::PolicyUnreadable => i18n::t("core.policy_unreadable"),
     }
 }
 

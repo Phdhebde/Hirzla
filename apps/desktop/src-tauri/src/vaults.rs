@@ -452,7 +452,7 @@ impl Vaults {
     /// [`DesktopError::Invalid`] for a query too long.
     pub fn search(&self, query: Zeroizing<String>) -> Result<Vec<VaultMatchesDto>, DesktopError> {
         if query.len() > MAX_QUERY {
-            return Err(DesktopError::Invalid("Recherche trop longue."));
+            return Err(DesktopError::Invalid("invalid.search_too_long"));
         }
         if query.trim().is_empty() {
             return Ok(Vec::new());

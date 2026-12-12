@@ -20,52 +20,24 @@ use crate::{client_message, hex, refusal_message, say, Session};
 pub(crate) fn server_message(code: ServerCode) -> String {
     match code {
         ServerCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        ServerCode::NotJoined => {
-            "aucun serveur rattaché. Utilisez « hirzla serveur rejoindre ».".into()
+        ServerCode::NotJoined => tr!("server.not_joined"),
+        ServerCode::AlreadyJoined => tr!("server.already_joined"),
+        ServerCode::ServerUnverified => tr!("server.unverified"),
+        ServerCode::FingerprintMismatch => tr!("server.fingerprint_mismatch"),
+        ServerCode::ServerUnreachable => tr!("server.unreachable"),
+        ServerCode::DeviceRevoked => tr!("server.device_revoked"),
+        ServerCode::ServerRefused(3) => tr!("server.refused_device"),
+        ServerCode::ServerRefused(c) => tr!("server.refused", code = c),
+        ServerCode::Forbidden => tr!("server.forbidden"),
+        ServerCode::UnknownMember => tr!("server.unknown_member"),
+        ServerCode::KeyLogRejected => tr!("server.keylog_rejected"),
+        ServerCode::ApprovalInvalid => tr!("server.approval_invalid"),
+        ServerCode::QuorumNotMet(counted, required) => {
+            trn!("server.quorum_not_met", counted, required = required)
         }
-        ServerCode::AlreadyJoined => "ce coffre est déjà rattaché à un serveur.".into(),
-        ServerCode::ServerUnverified => "l'empreinte du serveur n'est pas encore vérifiée. \
-             Comparez-la avec celle de l'administrateur, puis utilisez « hirzla serveur \
-             confirmer EMPREINTE »."
-            .into(),
-        ServerCode::FingerprintMismatch => {
-            "l'empreinte ne correspond pas : rien n'a été enregistré ni envoyé. \
-             Vérifiez-la auprès de l'administrateur."
-                .into()
-        }
-        ServerCode::ServerUnreachable => {
-            "serveur injoignable, ou connexion sécurisée impossible.".into()
-        }
-        ServerCode::DeviceRevoked => "cet appareil a été révoqué depuis un autre de vos \
-            appareils : ses casiers partagés en ont été effacés, son casier personnel est gardé."
-            .into(),
-        ServerCode::ServerRefused(3) => "le serveur refuse cet appareil : compte pas encore créé, \
-            ou appareil révoqué depuis un autre de vos appareils (définitif)."
-            .into(),
-        ServerCode::ServerRefused(c) => format!("le serveur a refusé la demande (code {c})."),
-        ServerCode::Forbidden => "votre rôle dans ce casier ne permet pas cette action.".into(),
-        ServerCode::UnknownMember => "membre inconnu du serveur.".into(),
-        ServerCode::KeyLogRejected => {
-            "la clé reçue pour ce membre n'est pas prouvée par le journal de transparence : \
-             refusée."
-                .into()
-        }
-        ServerCode::ApprovalInvalid => "accord ou demande non valide : texte altéré, signature \
-             fausse, signataire qui n'est pas propriétaire, accord déjà compté ou destiné à \
-             une autre demande."
-            .into(),
-        ServerCode::QuorumNotMet(counted, required) => format!(
-            "quorum non atteint : {counted} propriétaire(s) sur {required}. Transmettez la \
-             demande à d'autres propriétaires, puis ajoutez leurs accords."
-        ),
-        ServerCode::LockerFrozen => "écritures gelées dans ce casier : une révocation annoncée \
-             par le registre des clés n'a pas été reçue. Synchronisez ; si le gel persiste, \
-             prévenez votre administrateur de sécurité."
-            .into(),
-        ServerCode::InvitationInvalid => "lien d'invitation non valide ou altéré : demandez-le \
-             à nouveau à l'administrateur du serveur."
-            .into(),
-        ServerCode::AlreadyRevoked => "cet appareil est déjà révoqué.".into(),
+        ServerCode::LockerFrozen => tr!("server.locker_frozen"),
+        ServerCode::InvitationInvalid => tr!("server.invitation_invalid"),
+        ServerCode::AlreadyRevoked => tr!("server.already_revoked"),
     }
 }
 
@@ -74,7 +46,7 @@ pub(crate) fn text_arg(typed: &str) -> Result<String, String> {
     match typed.strip_prefix('@') {
         Some(path) => std::fs::read_to_string(path)
             .map(|t| t.trim().to_owned())
-            .map_err(|_| format!("lecture de {path} impossible.")),
+            .map_err(|_| tr!("server.read_failed", path = path)),
         None => Ok(typed.trim().to_owned()),
     }
 }
@@ -95,7 +67,7 @@ pub(crate) fn call_server(c: &mut Client, request: &ServerRequest) -> Result<Ser
 }
 
 pub(crate) fn bad_reply<T>() -> Result<T, String> {
-    Err("réponse non valide du noyau.".into())
+    Err(tr!("client.protocol"))
 }
 
 /// A fingerprint in groups of five characters, easier to compare aloud.
@@ -108,19 +80,17 @@ pub(crate) fn grouped(fp: &str) -> String {
 }
 
 fn fingerprint_arg(typed: &str) -> Result<String, String> {
-    normalise_fingerprint(typed).ok_or_else(|| {
-        "empreinte non valide : 20 caractères (lettres A à Z, chiffres 2 à 7).".to_owned()
-    })
+    normalise_fingerprint(typed).ok_or_else(|| tr!("server.bad_fingerprint"))
 }
 
-pub fn role_name(r: Role) -> &'static str {
+pub fn role_name(r: Role) -> String {
     match r {
-        Role::Owner => "propriétaire",
-        Role::Manager => "gestionnaire",
-        Role::Editor => "éditeur",
-        Role::Reader => "lecteur",
-        Role::BlindUser => "sans divulgation",
-        Role::Auditor => "auditeur",
+        Role::Owner => tr!("role.owner"),
+        Role::Manager => tr!("role.manager"),
+        Role::Editor => tr!("role.editor"),
+        Role::Reader => tr!("role.reader"),
+        Role::BlindUser => tr!("role.blind"),
+        Role::Auditor => tr!("role.auditor"),
     }
 }
 
@@ -132,10 +102,7 @@ fn role_by_name(name: &str) -> Result<Role, String> {
         "lecteur" => Ok(Role::Reader),
         "sans-divulgation" => Ok(Role::BlindUser),
         "auditeur" => Ok(Role::Auditor),
-        _ => Err(format!(
-            "rôle inconnu : {name}. Rôles : proprietaire, gestionnaire, editeur, lecteur, \
-             sans-divulgation, auditeur."
-        )),
+        _ => Err(tr!("server.unknown_role", name = name)),
     }
 }
 
@@ -148,7 +115,7 @@ fn device_arg(typed: &str) -> Result<Id16, String> {
 }
 
 fn id_arg(typed: &str, what: &str) -> Result<Id16, String> {
-    let bad = || format!("{what} : identifiant de 32 chiffres hexadécimaux attendu.");
+    let bad = || tr!("server.bad_id", what = what);
     if typed.len() != 32 || !typed.is_ascii() {
         return Err(bad());
     }
@@ -190,12 +157,8 @@ pub fn resolve_locker(c: &mut Client, typed: &str) -> Result<Id16, String> {
         .collect();
     match hits.as_slice() {
         [one] => Ok(one.id),
-        [] => Err(format!(
-            "casier partagé introuvable : {typed}. Voir « hirzla serveur etat »."
-        )),
-        _ => {
-            Err("plusieurs casiers correspondent : précisez avec le début de l'identifiant.".into())
-        }
+        [] => Err(tr!("server.locker_not_found", locker = typed)),
+        _ => Err(tr!("folder.lockers_ambiguous")),
     }
 }
 
@@ -209,11 +172,7 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                 return bad_reply();
             };
             if crate::term::interactive() {
-                note(
-                    "Scannez ce code avec l'appareil photo du téléphone, copiez le texte, puis \
-                     collez-le dans Hirzla › Rejoindre mon compte. Le lien ne contient aucun \
-                     secret.",
-                );
+                note(&tr!("server.invitation_scan"));
                 if let Some(qr) = qr_terminal(&link) {
                     say(&qr);
                 }
@@ -233,22 +192,18 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                 return bad_reply();
             };
             if let Some(path) = output {
-                std::fs::write(path, &member_keys)
-                    .map_err(|_| "écriture du fichier impossible.".to_owned())?;
-                say(&format!(
-                    "Clé publique de membre écrite dans {}. Transmettez ce fichier à \
-                     l'administrateur du serveur.",
-                    path.display()
-                ));
+                std::fs::write(path, &member_keys).map_err(|_| tr!("server.write_failed"))?;
+                say(&tr!("server.identity_written", path = path.display()));
             }
-            say(&format!(
-                "Membre : {}\nNom affiché : {}\nEmpreinte de la clé de membre : {}\nPoste : {}\n\
-                 Code de contrôle du poste : {control_code}",
-                hex(&member_id(&member_keys)?),
-                name.as_deref()
-                    .unwrap_or("(aucun ; « hirzla serveur nom NOM »)"),
-                grouped(&fingerprint),
-                hex(&device),
+            say(&tr!(
+                "server.identity",
+                member = hex(&member_id(&member_keys)?),
+                name = name
+                    .as_deref()
+                    .map_or_else(|| tr!("server.no_name"), str::to_owned),
+                fingerprint = grouped(&fingerprint),
+                device = hex(&device),
+                code = control_code,
             ));
             Ok(())
         }
@@ -257,8 +212,7 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
             ca,
             fingerprint,
         } => {
-            let roots = std::fs::read(ca)
-                .map_err(|_| "lecture du fichier de l'autorité de certification impossible.")?;
+            let roots = std::fs::read(ca).map_err(|_| tr!("server.ca_read_failed"))?;
             let fingerprint = fingerprint.as_deref().map(fingerprint_arg).transpose()?;
             let ServerReply::Joined {
                 fingerprint,
@@ -277,17 +231,12 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                 return bad_reply();
             };
             if verified {
-                say(&format!(
-                    "Serveur rattaché. Empreinte vérifiée : {}.",
-                    grouped(&fingerprint)
-                ));
+                say(&tr!("server.joined", fingerprint = grouped(&fingerprint)));
                 say_account(account);
             } else {
-                say(&format!(
-                    "Serveur enregistré, empreinte non vérifiée : {}.\nComparez-la avec celle \
-                     que vous a transmise l'administrateur, puis confirmez avec\n« hirzla \
-                     serveur confirmer EMPREINTE ». Rien n'est envoyé au serveur avant.",
-                    grouped(&fingerprint)
+                say(&tr!(
+                    "server.joined_unverified",
+                    fingerprint = grouped(&fingerprint)
                 ));
             }
             Ok(())
@@ -302,9 +251,9 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            say(&format!(
-                "Serveur rattaché par le lien d'invitation. Empreinte vérifiée : {}.",
-                grouped(&fingerprint)
+            say(&tr!(
+                "vault_new.joined",
+                fingerprint = grouped(&fingerprint)
             ));
             say_account(account);
             Ok(())
@@ -316,19 +265,16 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            say("Empreinte du serveur confirmée.");
+            say(&tr!("server.confirmed"));
             say_account(account);
             Ok(())
         }
         ServerCommand::Name { name } => {
             call_server(&mut c, &ServerRequest::ProfileSet { name: name.clone() })?;
             if name.is_empty() {
-                say("Nom affiché retiré. Les autres membres vous verront par votre identifiant.");
+                say(&tr!("server.name_removed"));
             } else {
-                say(&format!(
-                    "Nom affiché : « {name} », signé par votre clé de membre et inscrit au \
-                     registre. Il est visible des membres du serveur et du serveur lui-même."
-                ));
+                say(&tr!("server.name_set", name = name));
             }
             Ok(())
         }
@@ -339,30 +285,26 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                 return bad_reply();
             };
             if members.is_empty() {
-                say("Aucun membre ne porte ce nom.");
+                say(&tr!("server.no_member_named"));
             }
             for m in &members {
                 say(&format!(
-                    "{}  {}  {}  « {} »",
+                    "{}  {}  {}  {}",
                     hex(&m.member),
                     grouped(&m.fingerprint),
                     if m.verified {
-                        "empreinte comparée"
+                        tr!("server.fingerprint_compared")
                     } else {
-                        "empreinte à comparer"
+                        tr!("server.fingerprint_to_compare")
                     },
-                    m.name
+                    tr!("org.quoted_name", name = m.name)
                 ));
             }
             if more {
-                note("D'autres membres correspondent : précisez le texte.");
+                note(&tr!("server.more_members"));
             }
             if !members.is_empty() {
-                note(
-                    "Un nom est déclaré par le membre lui-même et ne prouve rien. Avant de \
-                     partager, comparez son empreinte de vive voix, puis « hirzla casier \
-                     ajouter CASIER MEMBRE ROLE --empreinte E ».",
-                );
+                note(&tr!("server.name_proves_nothing"));
             }
             Ok(())
         }
@@ -379,7 +321,7 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                     fingerprint,
                 },
             )?;
-            say("Empreinte comparée : notée pour ce membre.");
+            say(&tr!("server.verified_member"));
             Ok(())
         }
         ServerCommand::Status => {
@@ -393,43 +335,50 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                 return bad_reply();
             };
             let Some((url, _, fingerprint, verified)) = server else {
-                say("Aucun serveur rattaché (mode Self).");
+                say(&tr!("server.none_self"));
                 return Ok(());
             };
-            say(&format!(
-                "Serveur : {url}\nEmpreinte : {} ({})",
-                grouped(&fingerprint),
-                if verified {
-                    "vérifiée"
+            say(&tr!(
+                "server.status",
+                url = url,
+                fingerprint = grouped(&fingerprint),
+                state = if verified {
+                    tr!("server.verified")
                 } else {
-                    "non vérifiée"
+                    tr!("server.not_verified")
                 }
             ));
             if let Some(k) = &keylog {
                 say(&keylog_lines(k));
             }
             if lockers.is_empty() {
-                say("Aucun casier partagé.");
+                say(&tr!("server.no_shared_locker"));
             }
             for l in &lockers {
-                let name = l.name.as_ref().map_or("(nom illisible)", |n| n.as_str());
-                let role = l.role.map_or("aucun rôle", role_name);
+                let name = l
+                    .name
+                    .as_ref()
+                    .map_or_else(|| tr!("server.unreadable_name"), |n| n.as_str().to_owned());
+                let role = l.role.map_or_else(|| tr!("server.no_role"), role_name);
                 let mut line = format!(
-                    "{}  {name}  {role}  {} à envoyer",
+                    "{}  {name}  {role}  {}",
                     hex(&l.id[..4]),
-                    l.unsent
+                    tr!("server.to_send", n = l.unsent)
                 );
                 if l.pending > 0 {
-                    line.push_str(&format!(", {} en attente", l.pending));
+                    line.push_str(&format!(", {}", tr!("server.pending", n = l.pending)));
                 }
                 if l.quarantined > 0 {
-                    line.push_str(&format!(", {} en quarantaine", l.quarantined));
+                    line.push_str(&format!(
+                        ", {}",
+                        tr!("server.quarantined", n = l.quarantined)
+                    ));
                 }
                 if !l.access {
-                    line.push_str(", accès retiré");
+                    line.push_str(&format!(", {}", tr!("server.access_removed")));
                 }
                 if l.frozen {
-                    line.push_str(", écritures gelées");
+                    line.push_str(&format!(", {}", tr!("server.frozen")));
                 }
                 say(&line);
             }
@@ -441,20 +390,20 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
                 return bad_reply();
             };
             if reports.is_empty() {
-                say("Synchronisé. Aucun casier partagé.");
+                say(&tr!("server.synced_none"));
             }
             for r in &reports {
                 let mut line = format!(
-                    "{}  {} reçue(s), {} envoyée(s)",
+                    "{}  {}, {}",
                     hex(&r.locker[..4]),
-                    r.received,
-                    r.sent
+                    trn!("server.received", r.received),
+                    trn!("server.sent", r.sent)
                 );
                 if r.refused > 0 {
-                    line.push_str(&format!(", {} refusée(s) par le serveur", r.refused));
+                    line.push_str(&format!(", {}", trn!("server.refused_ops", r.refused)));
                 }
                 if !r.access {
-                    line.push_str(", accès retiré par le serveur");
+                    line.push_str(&format!(", {}", tr!("server.access_removed_by_server")));
                 }
                 say(&line);
             }
@@ -466,84 +415,65 @@ pub fn run_server(session: &Session, command: &ServerCommand) -> Result<(), Stri
 /// The state of the local key log and its alerts (`docs/api-locale.md` § 15.2, ADR 0041).
 fn keylog_lines(k: &KeyLogStatus) -> String {
     let mut out = match k.suspect {
-        None => format!("Registre des clés : cohérent ({} entrées).", k.entries),
-        Some(r) => format!(
-            "Registre des clés : SUSPECT ({}). Le partage est suspendu. Prévenez votre \
-             administrateur de sécurité.",
-            match r {
-                SuspectReason::RootMismatch => "racine différente",
-                SuspectReason::SizeDecrease => "registre raccourci",
-                SuspectReason::RuleViolation => "règle du registre violée",
-                SuspectReason::PeerHead | SuspectReason::Unserved => {
-                    "tête d'un autre poste incohérente"
-                }
-                SuspectReason::ProofEntry => "preuve d'inscription contradictoire",
+        None => trn!("server.keylog_ok", k.entries),
+        Some(r) => tr!(
+            "server.keylog_suspect",
+            reason = match r {
+                SuspectReason::RootMismatch => tr!("server.suspect_root"),
+                SuspectReason::SizeDecrease => tr!("server.suspect_size"),
+                SuspectReason::RuleViolation => tr!("server.suspect_rule"),
+                SuspectReason::PeerHead | SuspectReason::Unserved => tr!("server.suspect_peer"),
+                SuspectReason::ProofEntry => tr!("server.suspect_proof"),
             }
         ),
     };
     for a in &k.alerts {
         let what = match a.kind {
-            AlertKind::ForeignMemberKey => "clé de membre usurpée".to_owned(),
+            AlertKind::ForeignMemberKey => tr!("server.alert_foreign_key"),
             AlertKind::UnknownOwnDevice => {
                 let d = a.device.map_or_else(String::new, |d| hex(&d));
-                format!(
-                    "appareil inconnu inscrit à votre nom ({d}) ; si vous ne le reconnaissez \
-                     pas : « hirzla appareil revoquer {d} », depuis un appareil de certification"
-                )
+                tr!("server.alert_unknown_device", device = d)
             }
-            AlertKind::UnknownOwnRevocation => format!(
-                "révocation inconnue ({})",
-                a.device.map_or_else(String::new, |d| hex(&d))
+            AlertKind::UnknownOwnRevocation => tr!(
+                "server.alert_unknown_revocation",
+                device = a.device.map_or_else(String::new, |d| hex(&d))
             ),
-            AlertKind::WithheldRemoval => {
-                "retrait annoncé et non reçu depuis plus d'une heure : écritures gelées".to_owned()
-            }
-            AlertKind::UninscribedRemoval => {
-                "retrait que vous avez publié, non inscrit au registre depuis plus d'une heure"
-                    .to_owned()
-            }
-            AlertKind::WithheldInscription => {
-                "ce poste n'est pas inscrit au registre depuis plus d'une heure".to_owned()
-            }
-            AlertKind::WithheldOperation => {
-                "opérations en attente d'une dépendance que le serveur ne sert pas".to_owned()
-            }
-            AlertKind::UnknownOwnProfile => {
-                "nom affiché inconnu inscrit à votre nom : quelqu'un d'autre a signé avec \
-                 votre clé de membre"
-                    .to_owned()
-            }
+            AlertKind::WithheldRemoval => tr!("server.alert_withheld_removal"),
+            AlertKind::UninscribedRemoval => tr!("server.alert_uninscribed_removal"),
+            AlertKind::WithheldInscription => tr!("server.alert_withheld_inscription"),
+            AlertKind::WithheldOperation => tr!("server.alert_withheld_operation"),
+            AlertKind::UnknownOwnProfile => tr!("server.alert_unknown_profile"),
         };
         let mut place = String::new();
         if let Some(i) = a.index {
-            place.push_str(&format!(", entrée {i}"));
+            place.push_str(&format!(", {}", tr!("server.alert_entry", i = i)));
         }
         if let Some(l) = a.locker {
-            place.push_str(&format!(", casier {}", hex(&l[..4])));
+            place.push_str(&format!(
+                ", {}",
+                tr!("server.alert_locker", id = hex(&l[..4]))
+            ));
         }
-        out.push_str(&format!("\nAlerte : {what}{place}."));
+        out.push('\n');
+        out.push_str(&tr!("server.alert", what = what, place = place));
     }
     out
 }
 
 fn say_account(account: bool) {
     if account {
-        say("Le serveur reconnaît votre compte.");
+        say(&tr!("vault_new.account_known"));
     } else {
-        say(
-            "Le serveur ne connaît pas encore votre compte. Transmettez le fichier de\n\
-             « hirzla serveur identite --sortie FICHIER » à son administrateur, puis\n\
-             lancez « hirzla serveur sync ».",
-        );
+        say(&tr!("server.account_unknown"));
     }
 }
 
 /// The member identifier inside an encoded `MemberKeys`.
 fn member_id(member_keys: &[u8]) -> Result<Id16, String> {
-    let v = hirzla_vault::cbor::decode(member_keys).map_err(|_| "réponse non valide du noyau.")?;
+    let v = hirzla_vault::cbor::decode(member_keys).map_err(|_| tr!("client.protocol"))?;
     hirzla_vault::model::MemberKeys::from_value(&v)
         .map(|k| k.member)
-        .map_err(|_| "réponse non valide du noyau.".to_owned())
+        .map_err(|_| tr!("client.protocol"))
 }
 
 pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), String> {
@@ -559,9 +489,10 @@ pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            say(&format!(
-                "Casier partagé « {name} » créé ({}).",
-                hex(&id[..4])
+            say(&tr!(
+                "server.locker_created",
+                name = name,
+                id = hex(&id[..4])
             ));
             Ok(())
         }
@@ -574,20 +505,25 @@ pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), Stri
             };
             for m in &members {
                 say(&format!(
-                    "{}  {:<16}  {} poste(s)  {}  {}{}{}",
+                    "{}  {}  {}  {}  {}{}{}",
                     hex(&m.member),
-                    role_name(m.role),
-                    m.devices,
+                    crate::i18n::pad(&role_name(m.role), 16),
+                    trn!("server.devices", m.devices),
                     grouped(&m.fingerprint),
                     if m.verified {
-                        "empreinte comparée"
+                        tr!("server.fingerprint_compared")
                     } else {
-                        "empreinte à comparer"
+                        tr!("server.fingerprint_to_compare")
                     },
-                    if m.proven { "" } else { "  (sans preuve)" },
-                    m.name
-                        .as_deref()
-                        .map_or_else(String::new, |n| format!("  « {n} »")),
+                    if m.proven {
+                        String::new()
+                    } else {
+                        format!("  ({})", tr!("server.unproven"))
+                    },
+                    m.name.as_deref().map_or_else(String::new, |n| format!(
+                        "  {}",
+                        tr!("org.quoted_name", name = n)
+                    )),
                 ));
             }
             Ok(())
@@ -618,20 +554,29 @@ pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            say(&format!(
-                "Rôle {} donné{}. Empreinte du membre : {} ({devices} poste(s)).",
-                role_name(role),
-                name.as_deref()
-                    .map_or_else(String::new, |n| format!(" à « {n} »")),
-                grouped(&fingerprint)
-            ));
+            let devices = trn!("server.devices", devices);
+            say(&match name.as_deref() {
+                Some(n) => tr!(
+                    "server.granted_to",
+                    role = role_name(role),
+                    name = n,
+                    fingerprint = grouped(&fingerprint),
+                    devices = devices
+                ),
+                None => tr!(
+                    "server.granted",
+                    role = role_name(role),
+                    fingerprint = grouped(&fingerprint),
+                    devices = devices
+                ),
+            });
             Ok(())
         }
         LockerCommand::Remove { locker, member } => {
             let member = member_arg(member)?;
             let locker = resolve_locker(&mut c, locker)?;
             call_server(&mut c, &ServerRequest::RoleRevoke { locker, member })?;
-            say("Membre retiré. Les versions écrites désormais lui sont illisibles.");
+            say(&tr!("server.member_removed"));
             Ok(())
         }
         LockerCommand::Export { .. } | LockerCommand::Import { .. } => {
@@ -650,11 +595,11 @@ pub fn run_device_list(session: &Session) -> Result<(), String> {
     };
     for d in &devices {
         let state = if d.this_device {
-            "cet appareil"
+            tr!("device.this")
         } else if d.revoked {
-            "révoqué"
+            tr!("device.revoked")
         } else {
-            "actif"
+            tr!("device.active")
         };
         let code = d
             .enrol_code
@@ -663,19 +608,17 @@ pub fn run_device_list(session: &Session) -> Result<(), String> {
             .unwrap_or_else(|| "—".into());
         let when = d
             .logged_ms
-            .map(|t| format!("inscrit le {}", crate::selfmode::date(t)))
-            .unwrap_or_else(|| "pas encore au registre local".into());
+            .map(|t| tr!("device.logged", date = crate::selfmode::date(t)))
+            .unwrap_or_else(|| tr!("device.not_logged"));
         say(&format!(
-            "{}  {state:<12}  {code}  {when}  {} casier(s)",
+            "{}  {}  {code}  {when}  {}",
             hex(&d.device),
-            d.lockers.len()
+            crate::i18n::pad(&state, 12),
+            trn!("device.lockers", d.lockers.len())
         ));
     }
     if devices.iter().any(|d| !d.this_device && !d.revoked) {
-        note(
-            "Le code est celui que l'appareil affichait en rejoignant votre compte. Pour un \
-             appareil perdu ou volé : hirzla appareil revoquer IDENTIFIANT.",
-        );
+        note(&tr!("device.list_note"));
     }
     Ok(())
 }
@@ -686,18 +629,11 @@ pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Re
     let device = device_arg(&command.device)?;
     if !command.yes {
         if !crate::term::interactive() {
-            return Err("la révocation est définitive : confirmez-la avec --oui.".into());
+            return Err(tr!("device.revoke_confirm_yes"));
         }
-        note(&format!(
-            "L'appareil {} ne pourra plus lire les nouvelles versions de vos casiers. La \
-             révocation est signée par votre clé de membre, publiée dans chaque casier où il \
-             figure, dont la clé tourne. Elle est définitive. À sa prochaine connexion, il \
-             effacera ses casiers partagés ; hors ligne ou modifié, il ne le fera pas : \
-             changez quand même les mots de passe sensibles.",
-            hex(&device)
-        ));
-        if !confirm("Révoquer cet appareil ? Tapez « oui » pour confirmer : ")? {
-            say("Révocation abandonnée.");
+        note(&tr!("device.revoke_warning", device = hex(&device)));
+        if !confirm(&tr!("prompt.revoke_device"))? {
+            say(&tr!("device.revoke_abandoned"));
             return Ok(());
         }
     }
@@ -710,10 +646,7 @@ pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Re
     let ServerReply::DeviceRevoked { lockers } = reply else {
         return bad_reply();
     };
-    say(&format!(
-        "Appareil révoqué dans {lockers} casier(s). Leur clé a tourné. Ce qu'il a déjà pu lire, \
-         il a pu le copier : changez les mots de passe sensibles sur leurs cibles."
-    ));
+    say(&trn!("device.revoked_in", lockers));
     Ok(())
 }
 
@@ -722,7 +655,7 @@ pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Re
 /// authenticated to add it to the shared lockers.
 pub fn run_device_enrol(session: &Session, command: &DeviceEnrolCommand) -> Result<(), String> {
     if !crate::term::interactive() {
-        return Err("l'ajout d'un appareil se confirme au terminal.".into());
+        return Err(tr!("device.enrol_terminal"));
     }
     let mut c = session.connect(false)?;
     let mut call = |r: &ServerRequest| match c.call_server(r) {
@@ -739,21 +672,20 @@ pub fn run_device_enrol(session: &Session, command: &DeviceEnrolCommand) -> Resu
     else {
         return bad_reply();
     };
-    note(&format!(
-        "Empreinte de votre clé de membre : {}\nComparez-la, caractère par caractère, avec \
-         celle qu'affiche le nouvel appareil. Si elles diffèrent, n'allez pas plus loin.",
-        grouped(&fingerprint)
+    note(&tr!(
+        "device.enrol_fingerprint",
+        fingerprint = grouped(&fingerprint)
     ));
-    if !confirm("Ajouter cet appareil à votre compte ? Tapez « oui » pour confirmer : ")? {
-        say("Ajout abandonné.");
+    if !confirm(&tr!("prompt.add_device"))? {
+        say(&tr!("device.add_abandoned"));
         return Ok(());
     }
     call(&ServerRequest::DeviceEnrolApprove { device })?;
-    say("Appareil certifié. Terminez sur l'appareil (mot de passe maître) ; attente…");
+    say(&tr!("device.certified"));
     for _ in 0..300 {
         match call(&ServerRequest::DeviceEnrolComplete { device })? {
             ServerReply::EnrolCompleted(Some(n)) => {
-                say(&format!("Appareil ajouté à {n} casier(s) partagé(s)."));
+                say(&trn!("device.added", n));
                 return Ok(());
             }
             ServerReply::EnrolCompleted(None) => {
@@ -762,28 +694,17 @@ pub fn run_device_enrol(session: &Session, command: &DeviceEnrolCommand) -> Resu
             _ => return bad_reply(),
         }
     }
-    Err("l'appareil ne s'est pas présenté au serveur en 10 minutes : recommencez.".into())
+    Err(tr!("device.enrol_timeout"))
 }
 
 /// Refusals of the enrolment operations (ADR 0081).
 pub(crate) fn device_enrol_message(code: ServerCode) -> String {
     match code {
-        ServerCode::Forbidden => "ce poste ne détient pas votre clé de membre : ajoutez \
-             l'appareil depuis un appareil de certification."
-            .into(),
-        ServerCode::General(ErrorCode::NotFound) => "rien n'attend sous ce code : vérifiez-le, \
-             ou recommencez sur l'appareil (le code expire après 10 minutes)."
-            .into(),
-        ServerCode::General(ErrorCode::InvalidInput) => {
-            "code mal formé : 20 lettres et chiffres, tels qu'affichés par l'appareil.".into()
-        }
-        ServerCode::FingerprintMismatch => "les clés reçues ne correspondent pas au code : \
-             code mal recopié, ou substitution. Recommencez sur l'appareil."
-            .into(),
-        ServerCode::General(ErrorCode::Unsupported) => "vous n'avez encore aucun casier \
-             partagé : créez-en un (« casier creer NOM »), puis relancez la commande avec le \
-             même code."
-            .into(),
+        ServerCode::Forbidden => tr!("device.enrol_forbidden"),
+        ServerCode::General(ErrorCode::NotFound) => tr!("device.enrol_not_found"),
+        ServerCode::General(ErrorCode::InvalidInput) => tr!("device.enrol_bad_code"),
+        ServerCode::FingerprintMismatch => tr!("device.enrol_mismatch"),
+        ServerCode::General(ErrorCode::Unsupported) => tr!("device.enrol_no_locker"),
         other => server_message(other),
     }
 }
@@ -791,21 +712,15 @@ pub(crate) fn device_enrol_message(code: ServerCode) -> String {
 /// Refusals of `DeviceRevoke` that mean something else than for the locker operations.
 fn device_revoke_message(code: ServerCode) -> String {
     match code {
-        ServerCode::Forbidden => "ce poste ne détient pas votre clé de membre : révoquez \
-             l'appareil depuis un appareil de certification."
-            .into(),
-        ServerCode::General(ErrorCode::Unsupported) => "cet appareil ne figure dans aucun de \
-             vos casiers : la révocation ne peut pas encore être publiée. Prévenez votre \
-             administrateur de sécurité."
-            .into(),
-        ServerCode::General(ErrorCode::NotFound) => {
-            "appareil introuvable sur ce poste. Synchronisez, puis réessayez.".into()
-        }
+        ServerCode::Forbidden => tr!("device.revoke_forbidden"),
+        ServerCode::General(ErrorCode::Unsupported) => tr!("device.revoke_no_locker"),
+        ServerCode::General(ErrorCode::NotFound) => tr!("device.revoke_not_found"),
         other => server_message(other),
     }
 }
 
-/// Asks a question on the terminal: only « oui » confirms.
+/// Asks a question on the terminal: only « oui », or the word for yes in the language of the
+/// interface, confirms.
 pub(crate) fn confirm(prompt: &str) -> Result<bool, String> {
     use std::io::Write;
     let mut err = std::io::stderr();
@@ -814,8 +729,10 @@ pub(crate) fn confirm(prompt: &str) -> Result<bool, String> {
     let mut line = String::new();
     std::io::stdin()
         .read_line(&mut line)
-        .map_err(|_| "lecture du terminal impossible.".to_owned())?;
-    Ok(line.trim().eq_ignore_ascii_case("oui"))
+        .map_err(|_| tr!("term.read_failed"))?;
+    let answer = line.trim();
+    Ok(answer.eq_ignore_ascii_case("oui")
+        || answer.to_lowercase() == tr!("confirm.yes").to_lowercase())
 }
 
 fn action_line(
@@ -825,46 +742,42 @@ fn action_line(
     name: impl Fn(&Id16) -> String,
 ) -> String {
     match action {
-        QuorumAction::OwnerRemoval => format!(
-            "retrait du propriétaire {}",
-            target.map_or_else(String::new, &name)
+        QuorumAction::OwnerRemoval => tr!(
+            "quorum.owner_removal",
+            owner = target.map_or_else(String::new, &name)
         ),
-        QuorumAction::OwnerRoleChange => format!(
-            "le propriétaire {} devient {}",
-            target.map_or_else(String::new, &name),
-            detail
+        QuorumAction::OwnerRoleChange => tr!(
+            "quorum.owner_role_change",
+            owner = target.map_or_else(String::new, &name),
+            role = detail
                 .and_then(Role::from_code)
-                .map_or("(rôle inconnu)", role_name)
+                .map_or_else(|| tr!("quorum.unknown_role"), role_name)
         ),
-        QuorumAction::Policy => format!(
-            "quorum de propriétaires porté à {}",
-            detail.unwrap_or_default()
-        ),
-        QuorumAction::OrgPolicy => "changement de la politique de l'organisation".to_owned(),
+        QuorumAction::Policy => tr!("quorum.policy", n = detail.unwrap_or_default()),
+        QuorumAction::OrgPolicy => tr!("quorum.org_policy"),
     }
 }
 
 fn state_line(q: &QuorumState) -> String {
     let mut line = format!(
-        "{}  casier {}  {}  {} accord(s) sur {}",
+        "{}  {}  {}  {}",
         hex(&q.request[..4]),
-        hex(&q.locker[..4]),
+        tr!("server.alert_locker", id = hex(&q.locker[..4])),
         action_line(q.action, q.target.as_ref(), q.detail, |m| hex(m)),
-        q.counted.len(),
-        q.required
+        trn!("quorum.approvals", q.counted.len(), required = q.required)
     );
     if let Some(t) = q.sent_ms {
-        line.push_str(&format!("  envoyée {}", ago(t)));
+        line.push_str(&format!("  {}", tr!("quorum.sent_ago", ago = ago(t))));
     }
     if !q.declined.is_empty() {
         let who: Vec<String> = q.declined.iter().map(|m| hex(&m[..4])).collect();
-        line.push_str(&format!("  refusée par {}", who.join(", ")));
+        line.push_str(&format!(
+            "  {}",
+            tr!("quorum.declined_by", who = who.join(", "))
+        ));
     }
     if q.queued > 0 {
-        line.push_str(&format!(
-            "  {} paquet(s) partiront à la prochaine synchronisation",
-            q.queued
-        ));
+        line.push_str(&format!("  {}", trn!("quorum.queued", q.queued)));
     }
     line
 }
@@ -876,10 +789,10 @@ fn ago(ms: u64) -> String {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
     let min = now.saturating_sub(ms) / 60_000;
     match min {
-        0 => "à l'instant".to_owned(),
-        1..=59 => format!("il y a {min} min"),
-        60..=1439 => format!("il y a {} h", min / 60),
-        _ => format!("il y a {} j", min / 1440),
+        0 => tr!("ago.now"),
+        1..=59 => tr!("ago.minutes", n = min),
+        60..=1439 => tr!("ago.hours", n = min / 60),
+        _ => tr!("ago.days", n = min / 1440),
     }
 }
 
@@ -892,51 +805,59 @@ fn inbox(c: &mut Client) -> Result<Vec<ReceivedRequest>, String> {
 
 /// A member as the approver sees it: name, identifier, fingerprint, compared or not.
 fn person(m: &Id16, fp: Option<&str>, name: Option<&str>, verified: bool) -> String {
-    let named = name.map_or_else(String::new, |n| format!("« {n} », "));
+    let named = name.map_or_else(String::new, |n| {
+        format!("{}, ", tr!("org.quoted_name", name = n))
+    });
     match fp {
         Some(fp) => format!(
-            "{named}{} (empreinte {}, {})",
+            "{named}{} ({})",
             hex(m),
-            grouped(fp),
-            if verified { "comparée" } else { "à comparer" }
+            if verified {
+                tr!("quorum.fp_compared", fingerprint = grouped(fp))
+            } else {
+                tr!("quorum.fp_to_compare", fingerprint = grouped(fp))
+            }
         ),
-        None => format!("{named}{} (empreinte inconnue ici)", hex(m)),
+        None => format!("{named}{} ({})", hex(m), tr!("quorum.fp_unknown")),
     }
 }
 
 fn received_text(r: &ReceivedRequest) -> String {
-    format!(
-        "{}  casier {} ({})\n  Action : {}\n  Demandée par : {}\n  Reçue {} · quorum {}{}",
-        hex(&r.request[..4]),
-        r.name.as_deref().map_or("(nom illisible)", |n| n.as_str()),
-        hex(&r.locker[..4]),
-        action_line(r.action, r.target.as_ref(), r.detail, |m| person(
+    let mut text = tr!(
+        "quorum.received",
+        id = hex(&r.request[..4]),
+        name = r
+            .name
+            .as_deref()
+            .map_or_else(|| tr!("server.unreadable_name"), |n| n.as_str().to_owned()),
+        locker = hex(&r.locker[..4]),
+        action = action_line(r.action, r.target.as_ref(), r.detail, |m| person(
             m,
             r.target_fingerprint.as_deref(),
             r.target_name.as_deref(),
             r.target_verified
         )),
-        person(
+        issuer = person(
             &r.issuer,
             r.issuer_fingerprint.as_deref(),
             r.issuer_name.as_deref(),
             r.issuer_verified
         ),
-        ago(r.received_ms),
-        r.required,
-        if r.can_sign {
-            ""
-        } else {
-            " · vous ne pouvez pas la signer"
-        }
-    )
+        ago = ago(r.received_ms),
+        quorum = r.required,
+    );
+    if !r.can_sign {
+        text.push_str(" · ");
+        text.push_str(&tr!("quorum.cannot_sign_it"));
+    }
+    text
 }
 
 /// A received request by the start of its identifier (4 hexadecimal digits at least).
 fn resolve_received(list: &[ReceivedRequest], typed: &str) -> Result<ReceivedRequest, String> {
     let lower = typed.to_ascii_lowercase();
     if lower.len() < 4 || !lower.chars().all(|ch| ch.is_ascii_hexdigit()) {
-        return Err("ID : 4 chiffres hexadécimaux au moins.".into());
+        return Err(tr!("quorum.bad_id"));
     }
     let hits: Vec<&ReceivedRequest> = list
         .iter()
@@ -944,10 +865,8 @@ fn resolve_received(list: &[ReceivedRequest], typed: &str) -> Result<ReceivedReq
         .collect();
     match hits.as_slice() {
         [one] => Ok((*one).clone()),
-        [] => Err(format!(
-            "demande reçue introuvable : {typed}. Voir « hirzla accord recues »."
-        )),
-        _ => Err("plusieurs demandes correspondent : précisez l'ID.".into()),
+        [] => Err(tr!("quorum.received_not_found", id = typed)),
+        _ => Err(tr!("quorum.ambiguous")),
     }
 }
 
@@ -962,7 +881,7 @@ fn requests(c: &mut Client, locker: Option<Id16>) -> Result<Vec<QuorumState>, St
 fn resolve_request(c: &mut Client, typed: &str) -> Result<Id16, String> {
     let lower = typed.to_ascii_lowercase();
     if lower.len() < 4 || !lower.chars().all(|ch| ch.is_ascii_hexdigit()) {
-        return Err("ID : 4 chiffres hexadécimaux au moins.".into());
+        return Err(tr!("quorum.bad_id"));
     }
     let hits: Vec<Id16> = requests(c, None)?
         .into_iter()
@@ -971,10 +890,8 @@ fn resolve_request(c: &mut Client, typed: &str) -> Result<Id16, String> {
         .collect();
     match hits.as_slice() {
         [one] => Ok(*one),
-        [] => Err(format!(
-            "demande introuvable : {typed}. Voir « hirzla accord liste »."
-        )),
-        _ => Err("plusieurs demandes correspondent : précisez l'ID.".into()),
+        [] => Err(tr!("quorum.not_found", id = typed)),
+        _ => Err(tr!("quorum.ambiguous")),
     }
 }
 
@@ -1006,12 +923,11 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            note(&format!(
-                "Demande {} préparée : {}.\nTransmettez le texte ci-dessous à {} autre(s) \
-                 propriétaire(s) ; ils le signent avec « hirzla accord signer ».",
-                hex(&q.request[..4]),
-                action_line(q.action, q.target.as_ref(), q.detail, |m| hex(m)),
-                q.required.saturating_sub(1)
+            note(&trn!(
+                "quorum.prepared",
+                q.required.saturating_sub(1),
+                id = hex(&q.request[..4]),
+                action = action_line(q.action, q.target.as_ref(), q.detail, |m| hex(m))
             ));
             say(&q.offer);
             Ok(())
@@ -1040,30 +956,36 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
                 return bad_reply();
             };
             let who = |m: &Id16, fp: &Option<String>, name: &Option<String>| {
-                let named = name
-                    .as_deref()
-                    .map_or_else(String::new, |n| format!("« {n} », "));
+                let named = name.as_deref().map_or_else(String::new, |n| {
+                    format!("{}, ", tr!("org.quoted_name", name = n))
+                });
                 match fp {
-                    Some(fp) => format!("{named}{} (empreinte {})", hex(m), grouped(fp)),
-                    None => format!("{named}{} (empreinte inconnue ici)", hex(m)),
+                    Some(fp) => format!(
+                        "{named}{} ({})",
+                        hex(m),
+                        tr!("quorum.fp", fingerprint = grouped(fp))
+                    ),
+                    None => format!("{named}{} ({})", hex(m), tr!("quorum.fp_unknown")),
                 }
             };
-            note(&format!(
-                "Casier : {} ({})\nAction : {}\nDemandée par : {}",
-                name.as_deref().map_or("(nom illisible)", |n| n.as_str()),
-                hex(&locker[..4]),
-                action_line(action, target.as_ref(), detail, |m| who(
+            note(&tr!(
+                "quorum.inspected",
+                name = name
+                    .as_deref()
+                    .map_or_else(|| tr!("server.unreadable_name"), |n| n.as_str().to_owned()),
+                locker = hex(&locker[..4]),
+                action = action_line(action, target.as_ref(), detail, |m| who(
                     m,
                     &target_fingerprint,
                     &target_name
                 )),
-                who(&issuer, &issuer_fingerprint, &issuer_name)
+                issuer = who(&issuer, &issuer_fingerprint, &issuer_name)
             ));
             if matches!(command, QuorumCommand::Inspect { .. }) {
-                note(if can_sign {
-                    "Vous pouvez la signer avec « hirzla accord signer »."
+                note(&if can_sign {
+                    tr!("quorum.can_sign")
                 } else {
-                    "Vous ne pouvez pas la signer (rôle, demandeur ou membre visé)."
+                    tr!("quorum.cannot_sign")
                 });
                 return Ok(());
             }
@@ -1072,7 +994,7 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            note("Accord signé. Rendez le texte ci-dessous au demandeur.");
+            note(&tr!("quorum.approved"));
             say(&token);
             Ok(())
         }
@@ -1083,12 +1005,9 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            say(&format!("Accord ajouté.\n{}", state_line(&q)));
+            say(&tr!("quorum.collected", state = state_line(&q)));
             if q.counted.len() as u64 >= q.required {
-                say(&format!(
-                    "Quorum atteint : « hirzla accord appliquer {} ».",
-                    hex(&q.request[..4])
-                ));
+                say(&tr!("quorum.reached", id = hex(&q.request[..4])));
             }
             Ok(())
         }
@@ -1099,7 +1018,7 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
                 .transpose()?;
             let list = requests(&mut c, locker)?;
             if list.is_empty() {
-                say("Aucune demande en cours.");
+                say(&tr!("quorum.none"));
             }
             for q in &list {
                 say(&state_line(q));
@@ -1109,13 +1028,13 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
         QuorumCommand::Apply { request } => {
             let request = resolve_request(&mut c, request)?;
             call_server(&mut c, &ServerRequest::QuorumApply { request })?;
-            say("Action publiée avec les accords.");
+            say(&tr!("quorum.applied"));
             Ok(())
         }
         QuorumCommand::Cancel { request } => {
             let request = resolve_request(&mut c, request)?;
             call_server(&mut c, &ServerRequest::QuorumCancel { request })?;
-            say("Demande abandonnée.");
+            say(&tr!("quorum.cancelled"));
             Ok(())
         }
         QuorumCommand::Send { request } => {
@@ -1125,26 +1044,20 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
             else {
                 return bad_reply();
             };
-            say(&format!(
-                "Demande envoyée aux autres propriétaires, scellée : le serveur ne peut ni la \
-                 lire ni la signer.\n{}",
-                state_line(&q)
-            ));
-            note(
-                "Les accords arrivent à vos prochaines synchronisations (« hirzla serveur sync »).",
-            );
+            say(&tr!("quorum.sent", state = state_line(&q)));
+            note(&tr!("quorum.sent_note"));
             Ok(())
         }
         QuorumCommand::Inbox => {
             let list = inbox(&mut c)?;
             if list.is_empty() {
-                say("Aucune demande à examiner.");
+                say(&tr!("quorum.inbox_empty"));
             }
             for r in &list {
                 say(&received_text(r));
             }
             if !list.is_empty() {
-                note("Répondez avec « hirzla accord repondre ID accepter|refuser ».");
+                note(&tr!("quorum.inbox_note"));
             }
             Ok(())
         }
@@ -1157,13 +1070,10 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
                 let who = r
                     .issuer_name
                     .as_deref()
-                    .map_or_else(|| hex(&r.issuer[..4]), |n| format!("« {n} »"));
-                note(&format!(
-                    "Avant de signer, vérifiez de vive voix auprès de {who} que la demande \
-                     vient bien de cette personne."
-                ));
-                if !confirm("Signer cette demande ? Tapez « oui » pour confirmer : ")? {
-                    say("Rien n'a été signé.");
+                    .map_or_else(|| hex(&r.issuer[..4]), |n| tr!("org.quoted_name", name = n));
+                note(&tr!("quorum.check_in_person", who = who));
+                if !confirm(&tr!("prompt.sign_request"))? {
+                    say(&tr!("quorum.nothing_signed"));
                     return Ok(());
                 }
             }
@@ -1177,11 +1087,11 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
             )?;
             match reply {
                 ServerReply::Approved(token) => {
-                    say("Accord signé et renvoyé au demandeur par le serveur.");
-                    note("Sans serveur joignable, rendez-lui ce texte :");
+                    say(&tr!("quorum.responded"));
+                    note(&tr!("quorum.responded_offline"));
                     say(&token);
                 }
-                ServerReply::Done => say("Demande refusée ; le demandeur en sera informé."),
+                ServerReply::Done => say(&tr!("quorum.declined")),
                 _ => return bad_reply(),
             }
             Ok(())
@@ -1191,18 +1101,18 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
 
 fn quarantine_line(o: &QuarantinedOp) -> String {
     let what = match (&o.title, o.class) {
-        (Some(t), _) => format!("« {} »", t.as_str()),
-        (None, 2) => "opération de contrôle".to_owned(),
-        (None, _) => "donnée illisible".to_owned(),
+        (Some(t), _) => tr!("org.quoted_name", name = t.as_str()),
+        (None, 2) => tr!("quarantine.control_op"),
+        (None, _) => tr!("quarantine.unreadable"),
     };
     format!(
-        "{}  membre {}  {}  {}",
+        "{}  {}  {}  {}",
         hex(&o.op_id[..4]),
-        hex(&o.member[..4]),
+        tr!("quarantine.member", id = hex(&o.member[..4])),
         if o.cause == 2 {
-            "bifurcation"
+            tr!("quarantine.fork")
         } else {
-            "retrait concurrent"
+            tr!("quarantine.concurrent_removal")
         },
         what
     )
@@ -1214,7 +1124,7 @@ fn resolve_ops(listed: &[QuarantinedOp], typed: &[String]) -> Result<Vec<OpId>, 
     for t in typed {
         let lower = t.to_ascii_lowercase();
         if lower.len() < 8 || !lower.chars().all(|ch| ch.is_ascii_hexdigit()) {
-            return Err("OP : 8 chiffres hexadécimaux au moins.".into());
+            return Err(tr!("quarantine.bad_op"));
         }
         let hits: Vec<OpId> = listed
             .iter()
@@ -1223,8 +1133,8 @@ fn resolve_ops(listed: &[QuarantinedOp], typed: &[String]) -> Result<Vec<OpId>, 
             .collect();
         match hits.as_slice() {
             [one] => out.push(*one),
-            [] => return Err(format!("opération introuvable en quarantaine : {t}.")),
-            _ => return Err(format!("plusieurs opérations commencent par {t}.")),
+            [] => return Err(tr!("quarantine.op_not_found", op = t)),
+            _ => return Err(tr!("quarantine.op_ambiguous", op = t)),
         }
     }
     out.sort_unstable();
@@ -1243,13 +1153,13 @@ pub fn run_quarantine(session: &Session, command: &QuarantineCommand) -> Result<
     match &command.decide {
         None => {
             if ops.is_empty() {
-                say("Aucune opération en quarantaine.");
+                say(&tr!("quarantine.none"));
             }
             for o in &ops {
                 say(&quarantine_line(o));
             }
             if !ops.is_empty() && !can_decide {
-                say("Seul un propriétaire du casier peut les accepter ou les rejeter.");
+                say(&tr!("quarantine.owners_only"));
             }
             if can_decide {
                 // ADR 0059, part 2: the only removal an owner signs for another member's
@@ -1258,12 +1168,11 @@ pub fn run_quarantine(session: &Session, command: &QuarantineCommand) -> Result<
                 authors.sort_unstable();
                 authors.dedup();
                 for m in authors {
-                    say(&format!(
-                        "Retirer l'auteur {} du casier (tous ses appareils ; la clé tourne) : \
-                         hirzla casier retirer {} {}",
-                        hex(&m[..4]),
-                        command.locker,
-                        hex(&m)
+                    say(&tr!(
+                        "quarantine.remove_author",
+                        id = hex(&m[..4]),
+                        locker = command.locker,
+                        member = hex(&m)
                     ));
                 }
             }
@@ -1280,14 +1189,11 @@ pub fn run_quarantine(session: &Session, command: &QuarantineCommand) -> Result<
                     accept: *accept,
                 },
             )?;
-            say(&format!(
-                "{n} opération(s) {}.",
-                if *accept {
-                    "acceptée(s)"
-                } else {
-                    "rejetée(s)"
-                }
-            ));
+            say(&if *accept {
+                trn!("quarantine.accepted", n)
+            } else {
+                trn!("quarantine.rejected", n)
+            });
             Ok(())
         }
     }

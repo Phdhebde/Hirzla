@@ -5,6 +5,10 @@ import SchemaCouches from '../../components/SchemaCouches.astro';
 import Cta from '../../components/Cta.astro';
 import { repoFile, docs, REPO_URL } from '../../config';
 import { abs, SOFTWARE_ID } from '../../lib/schema';
+import { langFromPath } from '../../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const suite = [
   ['Établissement de clé', 'ECDH P-384 + ML-KEM-1024, combinés par HKDF-SHA-512', 'FIPS 203', 'https://csrc.nist.gov/pubs/fips/203/final'],
@@ -69,7 +73,7 @@ const page = {
   inLanguage: 'fr-FR',
 };
 ---
-<Base title="Sécurité et cryptographie"
+<Base route="securite" title="Sécurité et cryptographie"
   description="Suite hybride post-quantique (ML-KEM-1024, ML-DSA-87), noyau isolé, modèle de menace et risques assumés, livraison vérifiable : la sécurité de Hirzla."
   crumbs={[{ name: 'Sécurité', href: '/securite/' }]} jsonLd={[page]}>
   <PageHeader eyebrow="Sécurité et innovation" title="Comment Hirzla protège vos secrets" grid
@@ -237,7 +241,7 @@ const page = {
         d’architecture (<a href={`${REPO_URL}/tree/main/docs/adr`}>ADR</a>).
       </p>
       <p>Vous avez trouvé une faille ? <a href="/securite/signaler/">Signalez-la en privé</a>, jamais par un ticket public.</p>
-      <p><a href={docs('/decouvrir/fonctionnement/')}>Le fonctionnement expliqué sans cryptographie, dans la documentation</a>.</p>
+      <p><a href={docs('/decouvrir/fonctionnement/', lang)}>Le fonctionnement expliqué sans cryptographie, dans la documentation</a>.</p>
     </div>
   </section>
 

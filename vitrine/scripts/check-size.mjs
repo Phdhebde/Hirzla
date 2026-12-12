@@ -1,6 +1,6 @@
 // Weight budgets of the built site (dist/). Prints the total and the weight of each page,
 // and fails when a budget is exceeded:
-//   - whole site: target 15 Mo (warning), failure above 50 Mo (the host's ceiling is 100 Mo);
+//   - whole site: target 20 Mo (five languages) (warning), failure above 50 Mo (the host's ceiling is 100 Mo);
 //   - each page, without the 3D scene: HTML + CSS + JS ≤ 150 Ko compressed (gzip);
 //   - 3D scene (three.js + scene code), loaded on demand: ≤ 400 Ko compressed;
 //   - heaviest image: ≤ 300 Ko.
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const KO = 1024;
 const MO = 1024 * 1024;
-const BUDGET = { siteTarget: 15 * MO, siteMax: 50 * MO, page: 150 * KO, scene: 400 * KO, image: 300 * KO };
+const BUDGET = { siteTarget: 20 * MO, siteMax: 50 * MO, page: 150 * KO, scene: 400 * KO, image: 300 * KO };
 
 async function walk(dir) {
   const out = [];

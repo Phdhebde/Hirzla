@@ -8,6 +8,10 @@ import Cta from '../components/Cta.astro';
 import { release, formatDate } from '../lib/release';
 import { softwareApplication } from '../lib/schema';
 import { docs, CHANGELOG_URL, SIGNPATH_ACTIVE, REPO_URL } from '../config';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const forces = [
   {
@@ -63,11 +67,11 @@ const comparaison = [
   ['Traçabilité', '—', 'Journal d’audit chaîné et signé, registre de transparence des clés'],
 ];
 
-const date = formatDate(release.publishedAt);
+const date = formatDate(release.publishedAt, lang);
 ---
-<Base title="Hirzla · coffre-fort de mots de passe post-quantique" fullTitle
+<Base route="home" title="Hirzla · coffre-fort de mots de passe post-quantique" fullTitle
   description="Gestionnaire de mots de passe post-quantique, libre et gratuit pour Windows, macOS et Linux. Hors ligne, sans compte, avec un serveur auto-hébergé aveugle."
-  jsonLd={[softwareApplication()]}>
+  jsonLd={[softwareApplication(lang)]}>
   <script>import "../scripts/hero";</script>
   <Hero />
 
@@ -239,7 +243,7 @@ const date = formatDate(release.publishedAt);
 
   <Cta title="Votre coffre, sur votre poste." text="Gratuit, sans compte, sans télémétrie. Le code est sur GitHub."
     primary={{ href: '/telecharger/', label: 'Télécharger Hirzla' }}
-    secondary={{ href: docs('/'), label: 'Lire la documentation' }} />
+    secondary={{ href: docs('/', lang), label: 'Lire la documentation' }} />
   <p class="conteneur petit texte-secondaire source-code">Code source, spécifications et modèle de menace : <a href={REPO_URL}>github.com/Phdhebde/Hirzla</a>.</p>
 </Base>
 

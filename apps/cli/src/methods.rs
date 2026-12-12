@@ -46,17 +46,17 @@ pub fn kind_from_name(name: &str) -> Option<u8> {
     }
 }
 
-pub(crate) fn kind_label(kind: u8) -> &'static str {
+pub(crate) fn kind_label(kind: u8) -> String {
     match kind {
-        1 => "mot de passe maître",
-        2 => "TPM",
-        3 => "Touch ID",
-        4 => "clé de sécurité FIDO2",
-        5 => "Windows Hello",
-        6 => "kit de recouvrement",
-        7 => "empreinte Android",
-        8 => "mot de passe lié à ce poste",
-        _ => "méthode inconnue",
+        1 => tr!("method.master"),
+        2 => "TPM".into(),
+        3 => "Touch ID".into(),
+        4 => tr!("method.fido2"),
+        5 => "Windows Hello".into(),
+        6 => tr!("method.recovery"),
+        7 => tr!("method.android"),
+        8 => tr!("method.bound"),
+        _ => tr!("method.unknown"),
     }
 }
 
@@ -66,68 +66,47 @@ pub const ACCEPT_CLASSICAL_FLAG: &str = "--accepter-risque-classique";
 /// Why Windows Hello and Touch ID are off unless the user accepts their risk (ADR 0075 § 4,
 /// maintainer decision of 2026-11-18).
 fn classical_warning(kind: u8) -> String {
-    format!(
-        "{} est désactivé par défaut. Le fichier du coffre seul reste aussi solide que le mot          de passe maître. Mais cette méthode du système utilise une cryptographie classique :          quelqu'un qui aurait lu sa clé publique dans votre session ouverte et disposerait plus          tard d'un ordinateur quantique pourrait retrouver le secret de cette méthode, et ouvrir          une copie du coffre prise ce jour-là sans le mot de passe maître. Les clés de sécurité          FIDO2 n'ont pas ce risque (« hirzla methods add fido2 »). Pour ajouter {} en          connaissance de cause : « hirzla methods add {} {ACCEPT_CLASSICAL_FLAG} ».",
-        kind_label(kind),
-        kind_label(kind),
-        if kind == 3 { "touchid" } else { "hello" },
+    tr!(
+        "method.classical_warning",
+        method = kind_label(kind),
+        kind = if kind == 3 { "touchid" } else { "hello" },
+        flag = ACCEPT_CLASSICAL_FLAG,
     )
 }
 
-fn gesture_hint(kind: u8) -> &'static str {
+fn gesture_hint(kind: u8) -> String {
     match kind {
-        3 => "Posez votre doigt sur Touch ID…",
-        4 => "Touchez votre clé de sécurité…",
-        5 => "Confirmez avec Windows Hello…",
-        _ => "Confirmez sur l'appareil…",
+        3 => tr!("method.hint_touchid"),
+        4 => tr!("method.hint_fido2"),
+        5 => tr!("method.hint_hello"),
+        _ => tr!("method.hint_other"),
     }
 }
 
 fn method_message(code: MethodCode, retry_after_s: Option<u64>) -> String {
     match code {
-        MethodCode::General(ErrorCode::UnlockFailed) => {
-            "refusé : mot de passe maître incorrect, réponse refusée par le matériel, ou coffre \
-             altéré."
-                .into()
-        }
-        MethodCode::General(ErrorCode::NotFound) => "aucune méthode à ce rang.".into(),
-        MethodCode::General(ErrorCode::InvalidInput) => {
-            "refusé : cette méthode n'est pas matérielle, ou le coffre en compte déjà huit.".into()
-        }
-        MethodCode::General(ErrorCode::Unsupported) => {
-            "seule la dernière méthode peut être retirée : retirez d'abord celles qui la suivent."
-                .into()
-        }
-        MethodCode::General(ErrorCode::Busy) => {
-            "une autre demande matérielle est en cours. Réessayez ensuite.".into()
-        }
+        MethodCode::General(ErrorCode::UnlockFailed) => tr!("method.unlock_failed"),
+        MethodCode::General(ErrorCode::NotFound) => tr!("method.no_rank"),
+        MethodCode::General(ErrorCode::InvalidInput) => tr!("method.invalid"),
+        MethodCode::General(ErrorCode::Unsupported) => tr!("method.last_only"),
+        MethodCode::General(ErrorCode::Busy) => tr!("method.busy"),
         MethodCode::General(code) => refusal_message(&ErrorReply {
             code,
             retry_after_s,
             versions: Vec::new(),
             detail: retry_after_s,
         }),
-        MethodCode::Unavailable => "cette méthode n'est pas disponible sur ce poste (matériel \
-             absent, système trop ancien ou prise en charge non compilée)."
-            .into(),
-        MethodCode::Cancelled => "annulé.".into(),
-        MethodCode::Invalidated => "la clé matérielle n'existe plus ou ne correspond plus \
-             (réinitialisée, empreintes modifiées, autre clé présentée). Ouvrez le coffre avec \
-             le mot de passe maître, retirez la méthode et ajoutez-la de nouveau."
-            .into(),
-        MethodCode::PinRequired => "code PIN de la clé de sécurité requis ou incorrect.".into(),
-        MethodCode::PinBlocked => {
-            "la clé de sécurité est bloquée après trop de codes PIN erronés.".into()
+        MethodCode::Unavailable => tr!("method.unavailable"),
+        MethodCode::Cancelled => tr!("method.cancelled"),
+        MethodCode::Invalidated => tr!("method.invalidated"),
+        MethodCode::PinRequired => tr!("method.pin_required"),
+        MethodCode::PinBlocked => tr!("method.pin_blocked"),
+        MethodCode::RecoveryRequired => {
+            tr!("method.recovery_required", flag = WITHOUT_RECOVERY_FLAG)
         }
-        MethodCode::RecoveryRequired => format!(
-            "ce coffre n'a pas de kit de recouvrement : lié à ce poste, il serait perdu avec lui \
-             (carte mère changée, Mac effacé, téléphone réinitialisé). Créez d'abord un kit \
-             (« hirzla recovery create »), ou acceptez ce risque : « hirzla methods bind \
-             {WITHOUT_RECOVERY_FLAG} »."
-        ),
-        MethodCode::ClassicalFactorNotAccepted => format!(
-            "le noyau refuse Windows Hello et Touch ID sans l'acceptation du risque              post-quantique résiduel ({ACCEPT_CLASSICAL_FLAG})."
-        ),
+        MethodCode::ClassicalFactorNotAccepted => {
+            tr!("method.classical_refused", flag = ACCEPT_CLASSICAL_FLAG)
+        }
     }
 }
 
@@ -144,7 +123,7 @@ fn done(r: Result<MethodReply, (MethodCode, Option<u64>)>) -> Result<MethodReply
 }
 
 fn unexpected() -> String {
-    "réponse non valide du noyau.".into()
+    tr!("client.protocol")
 }
 
 fn list(client: &mut Client) -> Result<(Vec<MethodEntry>, Vec<u8>), String> {
@@ -159,7 +138,7 @@ fn list(client: &mut Client) -> Result<(Vec<MethodEntry>, Vec<u8>), String> {
 }
 
 fn read_pin() -> Result<Zeroizing<String>, String> {
-    term::read_secret("Code PIN de la clé de sécurité : ", false, MAX_PIN)
+    term::read_secret(&tr!("prompt.pin"), false, MAX_PIN)
 }
 
 /// `methods`, `methods add KIND`, `methods remove RANG`.
@@ -181,10 +160,10 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
             for m in &methods {
                 let mut notes = Vec::new();
                 if m.kind != 1 && m.kind != 6 && !m.usable {
-                    notes.push("indisponible sur ce poste");
+                    notes.push(tr!("method.not_here"));
                 }
                 if m.needs_pin {
-                    notes.push("code PIN");
+                    notes.push(tr!("method.pin"));
                 }
                 let notes = if notes.is_empty() {
                     String::new()
@@ -194,7 +173,7 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                 say(&format!("{}  {}{notes}", m.rank, kind_label(m.kind)));
             }
             if enrollable.is_empty() {
-                say("Aucune méthode matérielle ne peut être ajoutée sur ce poste.");
+                say(&tr!("method.none_enrollable"));
             } else {
                 let names: Vec<&str> = enrollable
                     .iter()
@@ -205,10 +184,7 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                         _ => "?",
                     })
                     .collect();
-                say(&format!(
-                    "Ajoutables sur ce poste : {} (« hirzla methods add … »).",
-                    names.join(", ")
-                ));
+                say(&tr!("method.enrollable", names = names.join(", ")));
             }
             Ok(())
         }
@@ -216,8 +192,7 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
             kind,
             accept_classical_risk,
         } => {
-            let password =
-                term::read_secret("Mot de passe maître (confirmation) : ", false, MAX_PASSWORD)?;
+            let password = term::read_secret(&tr!("prompt.master_confirm"), false, MAX_PASSWORD)?;
             let mut pin = None;
             loop {
                 eprintln!("{}", gesture_hint(*kind));
@@ -229,9 +204,10 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                 };
                 match call(&mut c, &request)? {
                     Ok(MethodReply::Enrolled { rank }) => {
-                        say(&format!(
-                            "{} ajouté au rang {rank}. Le mot de passe maître reste valable.",
-                            kind_label(*kind)
+                        say(&tr!(
+                            "method.added",
+                            method = kind_label(*kind),
+                            rank = rank
                         ));
                         return Ok(());
                     }
@@ -245,12 +221,11 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
         }
         MethodsCommand::Remove { rank } => {
             done(call(&mut c, &MethodRequest::RemoveMethod { rank: *rank })?)?;
-            say(&format!("Méthode du rang {rank} retirée."));
+            say(&tr!("method.removed", rank = rank));
             Ok(())
         }
         MethodsCommand::Bind { without_recovery } => {
-            let password =
-                term::read_secret("Mot de passe maître (confirmation) : ", false, MAX_PASSWORD)?;
+            let password = term::read_secret(&tr!("prompt.master_confirm"), false, MAX_PASSWORD)?;
             done(call(
                 &mut c,
                 &MethodRequest::BindToDevice {
@@ -258,17 +233,13 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                     without_recovery: *without_recovery,
                 },
             )?)?;
-            say(
-                "Coffre lié à ce poste : le mot de passe maître seul ne l'ouvre plus ailleurs. \
-                 Sur ce poste, rien ne change à l'ouverture.",
-            );
+            say(&tr!("method.bound_done"));
             Ok(())
         }
         MethodsCommand::Unbind => {
-            let password =
-                term::read_secret("Mot de passe maître (confirmation) : ", false, MAX_PASSWORD)?;
+            let password = term::read_secret(&tr!("prompt.master_confirm"), false, MAX_PASSWORD)?;
             done(call(&mut c, &MethodRequest::Unbind { password })?)?;
-            say("Coffre délié : le mot de passe maître l'ouvre de nouveau sur tout poste.");
+            say(&tr!("method.unbound_done"));
             Ok(())
         }
     }
@@ -279,7 +250,7 @@ pub fn unlock(session: &Session, rank: Option<u8>) -> Result<(), String> {
     let mut c = session.connect(true)?;
     match status(&mut c)?.state {
         VaultState::Unlocked => {
-            say("Le coffre est déjà ouvert.");
+            say(&tr!("main.already_unlocked"));
             return Ok(());
         }
         VaultState::Absent => return Err(refusal_message(&ErrorReply::new(ErrorCode::NoVault))),
@@ -292,18 +263,12 @@ pub fn unlock(session: &Session, rank: Option<u8>) -> Result<(), String> {
             .iter()
             .filter(hardware)
             .find(|m| m.rank == r)
-            .ok_or_else(|| {
-                "aucune méthode matérielle à ce rang (« hirzla methods »).".to_owned()
-            })?,
+            .ok_or_else(|| tr!("method.no_hardware_rank"))?,
         None => methods
             .iter()
             .filter(hardware)
             .find(|m| m.usable)
-            .ok_or_else(|| {
-                "aucune méthode matérielle utilisable sur ce poste. Ouvrez le coffre avec le mot \
-                 de passe maître (« hirzla unlock »)."
-                    .to_owned()
-            })?,
+            .ok_or_else(|| tr!("method.no_usable"))?,
     };
     let mut pin = if method.needs_pin {
         Some(read_pin()?)
@@ -322,17 +287,14 @@ pub fn unlock(session: &Session, rank: Option<u8>) -> Result<(), String> {
                 pin = Some(read_pin()?);
             }
             Err((code, wait)) => {
-                return Err(format!(
-                    "{} Le mot de passe maître ouvre toujours le coffre (« hirzla unlock »).",
-                    method_message(code, wait)
+                return Err(tr!(
+                    "method.unlock_hardware_failed",
+                    reason = method_message(code, wait)
                 ))
             }
         }
     }
     let s = status(&mut c)?;
-    say(&format!(
-        "Coffre ouvert. Verrouillage automatique après {} s d'inactivité.",
-        s.auto_lock_s
-    ));
+    say(&tr!("main.unlocked", s = s.auto_lock_s));
     Ok(())
 }

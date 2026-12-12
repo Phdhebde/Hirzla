@@ -21,16 +21,13 @@ fn z(s: &str) -> Zeroizing<String> {
 }
 
 fn unexpected() -> String {
-    "réponse non valide du noyau.".into()
+    tr!("client.protocol")
 }
 
 fn connection_message(code: ErrorCode) -> String {
     match code {
-        ErrorCode::InvalidInput => "valeur refusée : hôte, port, identifiant, domaine ou \
-             empreinte non valide, champ non permis pour ce type de connexion, clé ou rebond \
-             qui n'est pas du type attendu, ou écriture non permise dans ce casier."
-            .into(),
-        ErrorCode::NotFound => "connexion, clé SSH ou rebond introuvable.".into(),
+        ErrorCode::InvalidInput => tr!("conn.invalid"),
+        ErrorCode::NotFound => tr!("conn.not_found"),
         code => refusal_message(&ErrorReply::new(code)),
     }
 }
@@ -66,10 +63,8 @@ fn link_by_title(
             locker: one.locker,
             secret: one.id,
         }),
-        [] => Err(format!("{what} introuvable : {title}.")),
-        _ => Err(format!(
-            "plusieurs secrets « {title} » correspondent : renommez-en un."
-        )),
+        [] => Err(tr!("conn.link_not_found", what = what, title = title)),
+        _ => Err(tr!("conn.link_ambiguous", title = title)),
     }
 }
 
@@ -78,16 +73,16 @@ fn fields_of(c: &mut Client, o: &ConnectionOptions) -> Result<ConnectionFields, 
     let ssh_key = o
         .key
         .as_deref()
-        .map(|k| link_by_title(c, k, SecretType::SshKey, "clé SSH"))
+        .map(|k| link_by_title(c, k, SecretType::SshKey, &tr!("type.ssh_key")))
         .transpose()?;
     let jump = o
         .jump
         .as_deref()
-        .map(|j| link_by_title(c, j, SecretType::SshConnection, "connexion SSH de rebond"))
+        .map(|j| link_by_title(c, j, SecretType::SshConnection, &tr!("conn.jump_what")))
         .transpose()?;
     let password = if o.password {
         Some(term::read_secret(
-            "Mot de passe de la connexion : ",
+            &tr!("prompt.connection_password"),
             true,
             MAX_PASSWORD,
         )?)
@@ -117,10 +112,7 @@ fn clear_key(name: &str) -> Result<ConnectionKey, String> {
         "rebond" => Ok(ConnectionKey::Jump),
         "empreinte" => Ok(ConnectionKey::HostKey),
         "notes" => Ok(ConnectionKey::Notes),
-        _ => Err(format!(
-            "--effacer {name} : champ inconnu. Champs : port, identifiant, domaine, \
-             mot-de-passe, cle, rebond, empreinte, notes."
-        )),
+        _ => Err(tr!("conn.unknown_clear", name = name)),
     }
 }
 
@@ -134,7 +126,7 @@ fn resolve_connection(
     if entry.secret_type != SecretType::SshConnection as u64
         && entry.secret_type != SecretType::RdpConnection as u64
     {
-        return Err("ce secret n'est pas une connexion.".into());
+        return Err(tr!("conn.not_a_connection"));
     }
     Ok(entry)
 }
@@ -217,16 +209,10 @@ fn link_line(l: &ResolvedLink) -> String {
     let title = l.title.as_ref().map_or("", |t| t.as_str());
     match l.state {
         LinkState::Valid => title.to_owned(),
-        LinkState::Trashed => format!("{title} (à la corbeille)"),
-        LinkState::Broken => format!(
-            "lien rompu ({}) : secret supprimé, ou casier absent de ce poste",
-            hex(&l.link.secret[..4])
-        ),
-        LinkState::WrongType => format!(
-            "lien rompu ({}) : le secret n'est pas du type attendu",
-            hex(&l.link.secret[..4])
-        ),
-        LinkState::Loop => "chaîne de rebonds rompue : boucle, ou plus de 8 rebonds".to_owned(),
+        LinkState::Trashed => tr!("conn.link_trashed", title = title),
+        LinkState::Broken => tr!("conn.link_broken", id = hex(&l.link.secret[..4])),
+        LinkState::WrongType => tr!("conn.link_wrong_type", id = hex(&l.link.secret[..4])),
+        LinkState::Loop => tr!("conn.link_loop"),
     }
 }
 
@@ -234,81 +220,90 @@ fn link_line(l: &ResolvedLink) -> String {
 fn card_lines(card: &ConnectionCard) -> Vec<String> {
     let text = |t: &Option<Zeroizing<String>>| t.as_ref().map_or("", |t| t.as_str()).to_owned();
     let mut lines = Vec::new();
-    let mut line = |label: &str, value: String| lines.push(format!("{label:<22}{value}"));
+    // Labels padded to 22 characters, or longer in a language that needs it.
+    let mut line = |label: String, value: String| {
+        let width = 22.max(label.chars().count() + 1);
+        lines.push(format!("{}{value}", crate::i18n::pad(&label, width)));
+    };
     line(
-        "Type :",
+        tr!("card.type"),
         if card.secret_type == SecretType::RdpConnection {
-            "connexion RDP"
+            tr!("type.rdp")
         } else {
-            "connexion SSH"
-        }
-        .to_owned(),
+            tr!("type.ssh")
+        },
     );
     line(
-        "Titre :",
-        format!(
-            "{}{}",
-            text(&card.fields.title),
-            if card.trashed { " (corbeille)" } else { "" }
-        ),
+        tr!("card.title"),
+        if card.trashed {
+            format!("{} ({})", text(&card.fields.title), tr!("main.in_trash"))
+        } else {
+            text(&card.fields.title)
+        },
     );
     line(
-        "Hôte :",
-        format!(
-            "{}  port {}{}",
-            text(&card.fields.host),
-            card.effective_port,
-            if card.fields.port.is_none() {
-                " (par défaut)"
-            } else {
-                ""
-            }
-        ),
+        tr!("card.host"),
+        if card.fields.port.is_none() {
+            tr!(
+                "card.host_default_port",
+                host = text(&card.fields.host),
+                port = card.effective_port
+            )
+        } else {
+            tr!(
+                "card.host_port",
+                host = text(&card.fields.host),
+                port = card.effective_port
+            )
+        },
     );
     if card.fields.domain.is_some() {
-        line("Domaine :", text(&card.fields.domain));
+        line(tr!("card.domain"), text(&card.fields.domain));
     }
     if card.fields.username.is_some() {
-        line("Identifiant :", text(&card.fields.username));
+        line(tr!("card.username"), text(&card.fields.username));
     }
     line(
-        "Mot de passe :",
+        tr!("card.password"),
         if card.has_password {
-            "enregistré (« hirzla get » pour le copier)"
+            tr!("card.password_saved")
         } else {
-            "aucun"
-        }
-        .to_owned(),
+            tr!("card.none")
+        },
     );
     if let Some(k) = &card.ssh_key {
-        line("Clé SSH :", link_line(k));
+        line(tr!("card.ssh_key"), link_line(k));
         if let Some(p) = &k.public_key {
-            line("Clé publique :", p.as_str().to_owned());
+            line(tr!("card.public_key"), p.as_str().to_owned());
         }
     }
     for (i, j) in card.jumps.iter().enumerate() {
-        let label = if i == 0 { "Rebond :" } else { "  puis par :" };
+        let label = if i == 0 {
+            tr!("card.jump")
+        } else {
+            format!("  {}", tr!("card.then_through"))
+        };
         let mut value = link_line(j);
         if let (true, Some(h), Some(p)) = (j.state.has_details(), &j.host, j.port) {
-            value.push_str(&format!("  ({}, port {p})", h.as_str()));
+            value.push_str(&format!(
+                "  ({})",
+                tr!("card.jump_host", host = h.as_str(), port = p)
+            ));
         }
         line(label, value);
     }
     if card.fields.host_key.is_some() {
-        line("Empreinte de l'hôte :", text(&card.fields.host_key));
+        line(tr!("card.host_key"), text(&card.fields.host_key));
     }
     if card.has_notes {
-        line(
-            "Notes :",
-            "enregistrées (« hirzla get --champ notes »)".to_owned(),
-        );
+        line(tr!("card.notes"), tr!("card.notes_saved"));
     }
     if !card.tags.is_empty() {
         let tags: Vec<&str> = card.tags.iter().map(|t| t.as_str()).collect();
-        line("Étiquettes :", tags.join(", "));
+        line(tr!("card.tags"), tags.join(", "));
     }
     if let Some(command) = ssh_command(card) {
-        line("Commande :", command);
+        line(tr!("card.command"), command);
     }
     lines
 }
@@ -346,7 +341,7 @@ pub fn run(session: &Session, command: &ConnectionCommand) -> Result<(), String>
             else {
                 return Err(unexpected());
             };
-            say(&format!("Connexion créée ({}).", hex(&id[..4])));
+            say(&tr!("conn.created", id = hex(&id[..4])));
             Ok(())
         }
         ConnectionCommand::Show { name, id } => {
@@ -389,7 +384,7 @@ pub fn run(session: &Session, command: &ConnectionCommand) -> Result<(), String>
                     clear,
                 },
             )?;
-            say("Connexion modifiée.");
+            say(&tr!("conn.updated"));
             Ok(())
         }
     }
@@ -398,13 +393,13 @@ pub fn run(session: &Session, command: &ConnectionCommand) -> Result<(), String>
 /// Reads at most `max` bytes of a file into an erasing buffer reserved in advance.
 fn read_bounded(path: &Path, max: usize, what: &str) -> Result<Zeroizing<Vec<u8>>, String> {
     let f =
-        std::fs::File::open(path).map_err(|_| format!("impossible de lire {}.", path.display()))?;
+        std::fs::File::open(path).map_err(|_| tr!("self.cannot_read", path = path.display()))?;
     let mut bytes = Zeroizing::new(Vec::with_capacity(max + 1));
     f.take(max as u64 + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| format!("impossible de lire {}.", path.display()))?;
+        .map_err(|_| tr!("self.cannot_read", path = path.display()))?;
     if bytes.len() > max {
-        return Err(format!("{} : {what} trop grande.", path.display()));
+        return Err(tr!("conn.too_large", path = path.display(), what = what));
     }
     Ok(bytes)
 }
@@ -429,15 +424,15 @@ fn default_public(file: &Path) -> PathBuf {
 
 /// `cle-ssh ajouter NOM FICHIER`.
 pub fn add_ssh_key(session: &Session, a: &SshKeyAdd) -> Result<(), String> {
-    let private_key = read_bounded(&a.file, MAX_PRIVATE_KEY, "clé privée")?;
+    let private_key = read_bounded(&a.file, MAX_PRIVATE_KEY, &tr!("conn.private_key"))?;
     let public = match &a.public {
         Some(p) => Some(p.clone()),
         None => Some(default_public(&a.file)).filter(|p| p.is_file()),
     };
     let public_key = match public {
         Some(p) => Some(
-            first_line(&read_bounded(&p, MAX_PUBLIC_KEY, "clé publique")?)
-                .ok_or_else(|| format!("{} n'est pas une clé publique.", p.display()))?,
+            first_line(&read_bounded(&p, MAX_PUBLIC_KEY, &tr!("conn.public_key"))?)
+                .ok_or_else(|| tr!("conn.not_public_key", path = p.display()))?,
         ),
         None => None,
     };
@@ -449,7 +444,7 @@ pub fn add_ssh_key(session: &Session, a: &SshKeyAdd) -> Result<(), String> {
         .transpose()?;
     let passphrase = if a.passphrase {
         Some(term::read_secret(
-            "Phrase de passe de la clé : ",
+            &tr!("prompt.key_passphrase"),
             false,
             MAX_PASSWORD,
         )?)
@@ -470,10 +465,8 @@ pub fn add_ssh_key(session: &Session, a: &SshKeyAdd) -> Result<(), String> {
         },
     )
     .map_err(|e| {
-        if e.starts_with("valeur refusée") {
-            "clé refusée : le fichier doit être une clé privée au format OpenSSH \
-             (« -----BEGIN OPENSSH PRIVATE KEY----- »)."
-                .to_owned()
+        if e == tr!("conn.invalid") {
+            tr!("conn.key_refused")
         } else {
             e
         }
@@ -481,15 +474,11 @@ pub fn add_ssh_key(session: &Session, a: &SshKeyAdd) -> Result<(), String> {
     else {
         return Err(unexpected());
     };
-    say(&format!(
-        "Clé SSH rangée ({}){}. Le fichier d'origine n'a pas été modifié.",
-        hex(&id[..4]),
-        if had_public {
-            ", avec sa clé publique"
-        } else {
-            ", sans clé publique"
-        }
-    ));
+    say(&if had_public {
+        tr!("conn.key_stored_public", id = hex(&id[..4]))
+    } else {
+        tr!("conn.key_stored", id = hex(&id[..4]))
+    });
     Ok(())
 }
 

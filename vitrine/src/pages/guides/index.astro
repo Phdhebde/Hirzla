@@ -1,41 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import Cta from '../../components/Cta.astro';
-import { abs } from '../../lib/schema';
+/** Guides index in French (/guides/). */
+import GuidesIndex from '../../components/guides/GuidesIndex.astro';
+import { guidesOf } from '../../lib/guides';
 
-const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
-const list = {
-  '@type': 'CollectionPage',
-  name: 'Guides sur les mots de passe',
-  url: abs('/guides/'),
-  hasPart: guides.map((g) => ({ '@type': 'Article', headline: g.data.h1, url: abs(`/guides/${g.id}/`) })),
-};
+const guides = await guidesOf('fr');
 ---
-<Base title="Guides sur les mots de passe" description="Guides pratiques et datés : choisir un gestionnaire de mots de passe, stocker et partager ses mots de passe, phrase de passe, TOTP, passkeys."
-  crumbs={[{ name: 'Guides', href: '/guides/' }]} jsonLd={[list]}>
-  <PageHeader eyebrow="Ressources" title="Guides sur les mots de passe"
-    lead="Des réponses précises et datées aux questions que l’on se pose sur les mots de passe : où les ranger, comment les choisir, les partager, les migrer, et ce que change l’ordinateur quantique." />
-  <section class="section sans-trait">
-    <div class="conteneur grille grille-2">
-      {guides.map((g) => (
-        <a class="carte carte-lien" href={`/guides/${g.id}/`}>
-          <h2 class="h3">{g.data.h1}</h2>
-          <p class="texte-secondaire">{g.data.answer}</p>
-        </a>
-      ))}
-    </div>
-  </section>
-  <section class="section">
-    <div class="conteneur grille grille-3">
-      <a class="carte carte-lien" href="/faq/"><h2 class="h3">Questions fréquentes</h2><p class="texte-secondaire">Les réponses directes, regroupées par thème.</p></a>
-      <a class="carte carte-lien" href="/comparatif/"><h2 class="h3">Comparatif</h2><p class="texte-secondaire">Hirzla face à KeePassXC, Bitwarden, 1Password et Proton Pass.</p></a>
-      <a class="carte carte-lien" href="/glossaire/"><h2 class="h3">Glossaire</h2><p class="texte-secondaire">Les termes de la sécurité des mots de passe, définis simplement.</p></a>
-    </div>
-  </section>
-  <Cta />
-</Base>
-<style>
-  .h3 { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); }
-</style>
+<GuidesIndex lang="fr" guides={guides} />

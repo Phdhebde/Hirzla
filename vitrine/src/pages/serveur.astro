@@ -5,9 +5,13 @@ import SchemaServeur from '../components/SchemaServeur.astro';
 import Capture from '../components/Capture.astro';
 import CarteTelechargement from '../components/CarteTelechargement.astro';
 import Cta from '../components/Cta.astro';
-import { TARGETS } from '../lib/release';
+import { targetsFor } from '../lib/release';
 import { docs, repoFile } from '../config';
 import { abs, SOFTWARE_ID } from '../lib/schema';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const roles = [
   ['Propriétaire', 'Oui', 'Oui', 'Oui', 'Oui'],
@@ -33,16 +37,16 @@ const prerequis = [
   ['Accès sortant', 'Aucun : hirzlad n’ouvre aucune connexion sortante'],
 ];
 
-const server = TARGETS.find((t) => t.id === 'server')!;
+const server = targetsFor(lang).find((t) => t.id === 'server')!;
 const page = { '@type': 'WebPage', name: 'Mode Serveur de Hirzla : hirzlad', url: abs('/serveur/'), about: { '@id': SOFTWARE_ID }, inLanguage: 'fr-FR' };
 ---
-<Base title="Mode Serveur : hirzlad, serveur aveugle"
+<Base route="serveur" title="Mode Serveur : hirzlad, serveur aveugle"
   description="hirzlad, le serveur auto-hébergé de Hirzla : casiers partagés, droits portés par des clés, quorum, registre de transparence et journal d’audit."
   crumbs={[{ name: 'Mode Serveur', href: '/serveur/' }]} jsonLd={[page]}>
   <PageHeader eyebrow="Pour les équipes et les organisations" title="Un serveur qui partage vos secrets sans pouvoir les lire"
     lead="hirzlad est le serveur auto-hébergé de Hirzla. Il synchronise les postes et partage des casiers entre membres, avec des droits par rôle et un journal d’audit. Il est aveugle : il ne reçoit, ne stocke et ne journalise aucun secret en clair ni aucune clé capable d’en déchiffrer un.">
     <p class="boutons">
-      <a class="bouton bouton-principal" href={docs('/administrer/')}>Installer le serveur</a>
+      <a class="bouton bouton-principal" href={docs('/administrer/', lang)}>Installer le serveur</a>
       <a class="bouton bouton-contour" href="#telecharger-hirzlad">Télécharger hirzlad</a>
     </p>
   </PageHeader>
@@ -140,7 +144,7 @@ const page = { '@type': 'WebPage', name: 'Mode Serveur de Hirzla : hirzlad', url
       <p class="chapeau">hirzlad s’installe sur votre propre machine Linux, sans service tiers ni connexion sortante. Le port d’administration est distinct et exige un certificat client.</p>
       <div class="tableau" tabindex="0">
         <table>
-          <caption>Prérequis, d’après le <a href={docs('/administrer/')}>guide d’administration</a></caption>
+          <caption>Prérequis, d’après le <a href={docs('/administrer/', lang)}>guide d’administration</a></caption>
           <tbody>{prerequis.map(([k, v = '']) => <tr><th scope="row">{k}</th><td>{k === 'Fichier' ? <><code>{v.split(',')[0]}</code>,{v.split(',').slice(1).join(',')}</> : v}</td></tr>)}</tbody>
         </table>
       </div>
@@ -149,10 +153,10 @@ const page = { '@type': 'WebPage', name: 'Mode Serveur de Hirzla : hirzlad', url
         <div class="carte">
           <h3>Guides d’administration</h3>
           <ul class="liste-points">
-            <li><a href={docs('/administrer/')}>Installer le serveur : sceau, certificats, démarrage</a></li>
-            <li><a href={docs('/administrer/comptes/')}>Créer les comptes et inviter les postes</a></li>
-            <li><a href={docs('/administrer/exploitation/')}>Exploiter le serveur : sauvegarde, journal, mises à jour</a></li>
-            <li><a href={docs('/utiliser/rejoindre-un-serveur/')}>Rejoindre un serveur, côté utilisateur</a></li>
+            <li><a href={docs('/administrer/', lang)}>Installer le serveur : sceau, certificats, démarrage</a></li>
+            <li><a href={docs('/administrer/comptes/', lang)}>Créer les comptes et inviter les postes</a></li>
+            <li><a href={docs('/administrer/exploitation/', lang)}>Exploiter le serveur : sauvegarde, journal, mises à jour</a></li>
+            <li><a href={docs('/utiliser/rejoindre-un-serveur/', lang)}>Rejoindre un serveur, côté utilisateur</a></li>
             <li><a href={repoFile('docs/evaluation/guide-agd.md')}>Guide d’administration complet (configuration évaluée)</a></li>
           </ul>
         </div>
@@ -162,7 +166,7 @@ const page = { '@type': 'WebPage', name: 'Mode Serveur de Hirzla : hirzlad', url
   </section>
 
   <Cta title="Équipez votre organisation." text="Un serveur aveugle, sur votre infrastructure, sans abonnement."
-    primary={{ href: docs('/administrer/'), label: 'Installer le serveur' }}
+    primary={{ href: docs('/administrer/', lang), label: 'Installer le serveur' }}
     secondary={{ href: '/entreprise/', label: 'Hirzla pour les entreprises' }} />
 </Base>
 

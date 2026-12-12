@@ -233,14 +233,30 @@ enregistré avec son URL (`hirzla set NOM --url https://…`), cliquez sur l'ic�
 l'extension ne correspond pas. « Le noyau n'est pas démarré » : `hirzla unlock` le démarre.
 « Accès refusé » côté noyau (`unauthorized`) : l'hôte n'est pas à côté du noyau.
 
+## Langues
+
+L'extension parle la langue du navigateur (ADR 0096) : français, anglais, espagnol, italien ou
+allemand ; l'anglais pour toute autre langue (`default_locale`). Les textes sont dans
+`src/_locales/<langue>/messages.json` (format WebExtension, lu par `i18n.getMessage`), le
+vocabulaire dans `docs/lexique-traduction.md`. Les pages posent leurs textes par les attributs
+`data-i18n`, `data-i18n-aria-label` et `data-i18n-title` (`src/lib/i18n.js`), toujours comme
+texte. Un nombre choisit entre `cle_one` et `cle_other` (`Intl.PluralRules`). Les codes d'erreur,
+les messages de l'hôte et les origines ne changent pas. Les exceptions renvoyées au site par les
+clés d'accès (`DOMException`) restent en anglais, comme celles du navigateur : le script tourne
+dans la page, sans les catalogues.
+
+`tests/unit/i18n.test.js` refuse une clé absente ou en trop dans une langue, des paramètres
+différents du français, une clé utilisée mais absente, une clé jamais utilisée et un texte
+français resté dans le code ou les pages.
+
 ## Tests
 
 ```sh
 cd apps/extension
-npm test                       # unités (node --test) : origine, décisions
+npm test                       # unités (node --test) : origine, décisions, catalogues
 cargo build -p hirzla-core -p hirzla-cli -p hirzla-native-host
 npm ci && npx playwright install chromium
-npm run test:e2e               # Chromium réel, hôte réel, noyau réel
+npm run test:e2e               # Chromium réel (en français), hôte réel, noyau réel
 ```
 
 Côté Rust : `cargo test -p hirzla-native-host` (JSON, traduction, refus ; bout en bout contre

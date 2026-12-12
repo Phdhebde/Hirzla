@@ -23,6 +23,7 @@ use zeroize::Zeroizing;
 
 use crate::commands::{guard, hex, id16, on_main_thread, AppState, State};
 use crate::error::DesktopError;
+use crate::i18n;
 
 // -----------------------------------------------------------------------------------------
 // Types exchanged with the web view
@@ -561,10 +562,7 @@ pub struct PendingCa {
 // -----------------------------------------------------------------------------------------
 
 fn fingerprint_arg(typed: &str) -> Result<String, DesktopError> {
-    normalise_fingerprint(typed).ok_or(DesktopError::Invalid(
-        "Empreinte non valide : 20 caractères, lettres A à Z et chiffres 2 à 7 (les espaces et \
-         les tirets sont ignorés).",
-    ))
+    normalise_fingerprint(typed).ok_or(DesktopError::Invalid("invalid.server_fingerprint"))
 }
 
 fn optional_fingerprint(typed: Option<&str>) -> Result<Option<String>, DesktopError> {
@@ -578,9 +576,7 @@ fn optional_fingerprint(typed: Option<&str>) -> Result<Option<String>, DesktopEr
 fn url_arg(typed: &str) -> Result<String, DesktopError> {
     let url = typed.trim();
     if url.is_empty() || url.len() > MAX_SERVER_URL {
-        return Err(DesktopError::Invalid(
-            "Adresse du serveur non valide : hirzla://hôte, ou hirzla://hôte:port.",
-        ));
+        return Err(DesktopError::Invalid("invalid.server_address"));
     }
     // A bare host gets the scheme; the core checks the rest (`parse_address`).
     Ok(if url.contains("://") {
@@ -596,17 +592,15 @@ fn member_arg(typed: &str) -> Result<Id16, DesktopError> {
         .filter(|c| !matches!(c, ' ' | '-'))
         .map(|c| c.to_ascii_lowercase())
         .collect();
-    id16(&cleaned).map_err(|_| {
-        DesktopError::Invalid("Identifiant du membre non valide : 32 chiffres hexadécimaux.")
-    })
+    id16(&cleaned).map_err(|_| DesktopError::Invalid("invalid.member_id"))
 }
 
 fn device_arg(typed: &str) -> Result<Id16, DesktopError> {
-    id16(typed).map_err(|_| DesktopError::Invalid("Identifiant d'appareil non valide."))
+    id16(typed).map_err(|_| DesktopError::Invalid("invalid.device_id"))
 }
 
 fn locker_arg(typed: &str) -> Result<Id16, DesktopError> {
-    id16(typed).map_err(|_| DesktopError::Invalid("Identifiant de casier non valide."))
+    id16(typed).map_err(|_| DesktopError::Invalid("invalid.locker_id"))
 }
 
 /// A pasted text object (`sync-protocol.md` § 11.10): its kind is checked by its prefix, the
@@ -615,13 +609,9 @@ fn text_arg(typed: &str, prefix: &str) -> Result<String, DesktopError> {
     let t: String = typed.chars().filter(|c| !c.is_whitespace()).collect();
     if t.len() > MAX_TEXT || !t.starts_with(prefix) {
         return Err(DesktopError::Invalid(match prefix {
-            "hirzla-invitation:" => {
-                "Collez le lien d'invitation complet : il commence par « hirzla-invitation: »."
-            }
-            "hirzla-demande:" => {
-                "Collez la demande complète : elle commence par « hirzla-demande: »."
-            }
-            _ => "Collez l'accord complet : il commence par « hirzla-accord: ».",
+            "hirzla-invitation:" => "invalid.paste_invitation",
+            "hirzla-demande:" => "invalid.paste_request",
+            _ => "invalid.paste_approval",
         }));
     }
     Ok(t)
@@ -631,9 +621,7 @@ fn text_arg(typed: &str, prefix: &str) -> Result<String, DesktopError> {
 fn display_name_arg(typed: &str) -> Result<String, DesktopError> {
     let name = typed.trim();
     if name.len() > MAX_DISPLAY_NAME {
-        return Err(DesktopError::Invalid(
-            "Le nom affiché compte 64 octets au plus.",
-        ));
+        return Err(DesktopError::Invalid("invalid.display_name"));
     }
     Ok(name.to_owned())
 }
@@ -641,15 +629,13 @@ fn display_name_arg(typed: &str) -> Result<String, DesktopError> {
 fn search_arg(typed: &str) -> Result<String, DesktopError> {
     let text = typed.trim();
     if text.len() < MIN_SEARCH || text.len() > MAX_DISPLAY_NAME {
-        return Err(DesktopError::Invalid(
-            "Saisissez au moins deux caractères du nom recherché.",
-        ));
+        return Err(DesktopError::Invalid("invalid.search_short"));
     }
     Ok(text.to_owned())
 }
 
 fn hex_id<const N: usize>(typed: &str) -> Result<[u8; N], DesktopError> {
-    let bad = DesktopError::Invalid("Identifiant non valide.");
+    let bad = DesktopError::Invalid("invalid.id");
     if typed.len() != 2 * N || !typed.is_ascii() {
         return Err(bad);
     }
@@ -663,16 +649,14 @@ fn hex_id<const N: usize>(typed: &str) -> Result<[u8; N], DesktopError> {
 fn locker_name_arg(typed: &str) -> Result<Zeroizing<String>, DesktopError> {
     let name = typed.trim();
     if name.is_empty() || name.len() > MAX_LOCKER_NAME {
-        return Err(DesktopError::Invalid(
-            "Le nom du casier doit compter de 1 à 256 octets.",
-        ));
+        return Err(DesktopError::Invalid("invalid.locker_name"));
     }
     Ok(Zeroizing::new(name.to_owned()))
 }
 
 /// Reads a site CA file: at most [`MAX_ROOTS`] bytes, with at least one PEM certificate.
 fn read_ca(path: &Path) -> Result<Vec<u8>, DesktopError> {
-    let unreadable = DesktopError::Invalid("Le certificat de l'autorité n'a pas pu être lu.");
+    let unreadable = DesktopError::Invalid("invalid.ca_unreadable");
     let f = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
     let mut pem = Vec::new();
     f.take(MAX_ROOTS as u64 + 1)
@@ -680,9 +664,7 @@ fn read_ca(path: &Path) -> Result<Vec<u8>, DesktopError> {
         .map_err(|_| unreadable)?;
     let marker = b"-----BEGIN CERTIFICATE-----";
     if pem.len() > MAX_ROOTS || !pem.windows(marker.len()).any(|w| w == marker) {
-        return Err(DesktopError::Invalid(
-            "Ce fichier n'est pas un certificat d'autorité au format PEM (64 Kio au plus).",
-        ));
+        return Err(DesktopError::Invalid("invalid.ca_not_pem"));
     }
     Ok(pem)
 }
@@ -773,7 +755,7 @@ impl AppState {
     pub fn export_identity(&self, path: &Path) -> Result<String, DesktopError> {
         let (member_keys, _) = self.identity_reply()?;
         std::fs::write(path, member_keys)
-            .map_err(|_| DesktopError::Invalid("Le fichier n'a pas pu être écrit."))?;
+            .map_err(|_| DesktopError::Invalid("invalid.file_not_written"))?;
         Ok(file_name(path))
     }
 
@@ -803,9 +785,7 @@ impl AppState {
         let roots = guard(&self.pending_ca)
             .as_ref()
             .map(|c| c.pem.clone())
-            .ok_or(DesktopError::Invalid(
-                "Choisissez d'abord le certificat de l'autorité du site.",
-            ))?;
+            .ok_or(DesktopError::Invalid("invalid.choose_ca"))?;
         let ServerReply::Joined {
             fingerprint,
             verified,
@@ -997,9 +977,7 @@ impl AppState {
             // Prepared with its rules by `OrgPolicyPropose` (`docs/api-locale.md` § 27.2),
             // which this application does not offer yet (HIR-39).
             QuorumActionName::OrgPolicy => {
-                return Err(DesktopError::Invalid(
-                    "Une politique d'organisation se propose avec « hirzla organisation ».",
-                ))
+                return Err(DesktopError::Invalid("invalid.org_policy_cli"))
             }
         };
         match self.call_server(&ServerRequest::QuorumPrepare {
@@ -1225,7 +1203,7 @@ impl AppState {
         ops.sort_unstable();
         ops.dedup();
         if ops.is_empty() {
-            return Err(DesktopError::Invalid("Choisissez au moins une opération."));
+            return Err(DesktopError::Invalid("invalid.choose_operation"));
         }
         self.call_server(&ServerRequest::QuarantineDecide {
             locker,
@@ -1249,30 +1227,24 @@ pub struct EnrolPeerDto {
     pub device: String,
 }
 
-/// Refusals of the enrolment operations, in French (ADR 0081).
+/// Refusals of the enrolment operations, in the words of this screen (ADR 0081).
 fn enrol_error(e: DesktopError) -> DesktopError {
     match e {
-        DesktopError::Server(ServerCode::Forbidden) => DesktopError::Invalid(
-            "Ce poste ne détient pas votre clé de membre : ajoutez l'appareil depuis un \
-             appareil de certification.",
-        ),
-        DesktopError::Server(ServerCode::General(ErrorCode::NotFound)) => DesktopError::Invalid(
-            "Rien n'attend sous ce code : vérifiez-le, ou recommencez sur l'appareil (le code \
-             expire après 10 minutes).",
-        ),
-        DesktopError::Server(ServerCode::General(ErrorCode::InvalidInput)) => {
-            DesktopError::Invalid(
-                "Code mal formé : 20 lettres et chiffres, tels qu'affichés par l'appareil.",
-            )
+        DesktopError::Server(ServerCode::Forbidden) => {
+            DesktopError::Invalid("invalid.enrol_forbidden")
         }
-        DesktopError::Server(ServerCode::FingerprintMismatch) => DesktopError::Invalid(
-            "Les clés reçues ne correspondent pas au code : code mal recopié, ou \
-             substitution. Recommencez sur l'appareil.",
-        ),
-        DesktopError::Refused(r) if r.code == ErrorCode::Unsupported => DesktopError::Invalid(
-            "Vous n'avez encore aucun casier partagé : créez-en un ci-dessus, puis saisissez \
-             de nouveau le même code.",
-        ),
+        DesktopError::Server(ServerCode::General(ErrorCode::NotFound)) => {
+            DesktopError::Invalid("invalid.enrol_not_found")
+        }
+        DesktopError::Server(ServerCode::General(ErrorCode::InvalidInput)) => {
+            DesktopError::Invalid("invalid.enrol_malformed")
+        }
+        DesktopError::Server(ServerCode::FingerprintMismatch) => {
+            DesktopError::Invalid("invalid.enrol_mismatch")
+        }
+        DesktopError::Refused(r) if r.code == ErrorCode::Unsupported => {
+            DesktopError::Invalid("invalid.enrol_no_locker")
+        }
         other => other,
     }
 }
@@ -1314,7 +1286,7 @@ impl AppState {
             return Err(DesktopError::Protocol);
         };
         let (size, modules) =
-            qr_modules(&link).ok_or(DesktopError::Invalid("Lien trop long pour un code QR."))?;
+            qr_modules(&link).ok_or(DesktopError::Invalid("invalid.link_too_long_qr"))?;
         Ok(InvitationDto {
             link,
             size,
@@ -1328,7 +1300,7 @@ impl AppState {
     /// [`DesktopError`].
     pub fn enrol_fetch(&self, code: &str) -> Result<EnrolPeerDto, DesktopError> {
         if code.len() > 64 {
-            return Err(DesktopError::Invalid("Code trop long."));
+            return Err(DesktopError::Invalid("invalid.code_too_long"));
         }
         match self
             .call_server(&ServerRequest::DeviceEnrolFetch {
@@ -1425,7 +1397,7 @@ pub fn export_server_identity(
     let suggested = format!("hirzla-membre-{}.hirzla-membre", &member[..8]);
     let path = on_main_thread(&window, move |parent| {
         rfd::FileDialog::new()
-            .set_title("Enregistrer votre clé publique de membre")
+            .set_title(i18n::t("dialog.save_member_key"))
             .set_file_name(suggested)
             .set_parent(parent)
             .save_file()
@@ -1442,8 +1414,8 @@ pub fn choose_server_ca(
 ) -> Result<String, DesktopError> {
     let path = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Certificat de l'autorité du site (PEM)")
-            .add_filter("Certificat PEM", &["pem", "crt", "cer"])
+            .set_title(i18n::t("dialog.server_ca"))
+            .add_filter(i18n::t("dialog.pem_filter"), &["pem", "crt", "cer"])
             .set_parent(parent)
             .pick_file()
     })?;

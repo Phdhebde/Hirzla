@@ -27,19 +27,20 @@ node tests/serve-dist.mjs   # sert dist/ avec les en-têtes de .htaccess (CSP r�
 2. `astro build` : HTML pré-rendu, CSS et JS en fichiers externes, images AVIF et WebP.
    Le build échoue si un lien de téléchargement sort de
    `https://github.com/Phdhebde/Hirzla/releases/download/`.
-3. `scripts/postbuild.mjs` : liens de documentation vers `DOCS_URL`, `sitemap.xml` (dates
-   réelles tirées de git), `llms.txt` et `llms-full.txt` générés depuis les pages, `500.html`.
+3. `scripts/postbuild.mjs` : liens de documentation vers `DOCS_URL`, un sitemap par langue et
+   leur index `sitemap.xml` (dates réelles tirées de git), `llms.txt` et `llms-full.txt` par
+   langue générés depuis les pages, `500.html`.
 
 ## Contrôles
 
 | Commande | Ce qu'elle vérifie |
 | --- | --- |
 | `npx astro check` | Types TypeScript stricts |
-| `npm run test:unit` | Générateur de mots de passe : port fidèle de `hirzla-core` (ADR 0068), entropies du tableau de l'ADR |
-| `npm run size` | Budgets : site ≤ 15 Mo visé, échec au-delà de 50 Mo ; page ≤ 150 Ko gzip hors 3D ; scène 3D ≤ 400 Ko gzip ; image ≤ 300 Ko |
-| `npm run check:dist` | Aucun script ni style en ligne, aucune ressource tierce, aucun cookie, aucun stockage hors `hirzla-theme`, aucun appel réseau hors `api.github.com`, liens de téléchargement, un `h1`, titres ≤ 60 et descriptions ≤ 155 uniques |
+| `npm run test:unit` | Générateur de mots de passe : port fidèle de `hirzla-core` (ADR 0068), entropies du tableau de l'ADR ; table des langues et des adresses |
+| `npm run size` | Budgets : site ≤ 20 Mo visé (cinq langues), échec au-delà de 50 Mo ; page ≤ 150 Ko gzip hors 3D ; scène 3D ≤ 400 Ko gzip ; image ≤ 300 Ko |
+| `npm run check:dist` | Aucun script ni style en ligne, aucune ressource tierce, aucun cookie, aucun stockage hors `hirzla-theme`, aucun appel réseau hors `api.github.com`, liens de téléchargement, un `h1`, titres ≤ 60 et descriptions ≤ 155 uniques, liens internes, `<html lang>` et `hreflang` réciproques avec `x-default` |
 | `npx html-validate "dist/**/*.html"` | Validation HTML |
-| `npx playwright test` | Pages sous la CSP réelle, téléchargement avec et sans JavaScript, thèmes, mouvement réduit, cookies et requêtes tierces, axe-core (WCAG 2.2 AA) en clair et en sombre, bureau et mobile |
+| `npx playwright test` | Pages (traductions comprises) sous la CSP réelle, sélecteur de langue, téléchargement avec et sans JavaScript, thèmes, mouvement réduit, cookies et requêtes tierces, axe-core (WCAG 2.2 AA) en clair et en sombre, bureau et mobile |
 | `npx @lhci/cli@0.17.0 autorun` | Lighthouse mobile ≥ 95 dans les quatre catégories, LCP < 2 s, CLS < 0,05 |
 
 Tout tourne en CI (`.github/workflows/vitrine.yml`) sur chaque demande de fusion qui touche
@@ -52,7 +53,7 @@ Tout tourne en CI (`.github/workflows/vitrine.yml`) sur chaque demande de fusion
 | `DOCS_URL` | Adresse de la documentation. Passer à `https://docs.hirzla.fr` quand le DNS pointe vers GitHub Pages : une ligne, puis un nouveau build |
 | `SIGNPATH_ACTIVE` | `true` quand la SignPath Foundation a accepté le projet : la phrase « Free code signing provided by SignPath.io, certificate by SignPath Foundation » devient effective (accueil, téléchargement, `/code-signing-policy/`) |
 | `WINDOWS_SIGNED` | `true` quand le MSI publié porte une signature Authenticode : l'avertissement SmartScreen disparaît de la page Télécharger |
-| `CONTACT_EMAIL`, `ENTITY_DESCRIPTION` | Adresse de contact ; description courte de Hirzla, identique partout |
+| `CONTACT_EMAIL`, `ENTITY_DESCRIPTION`, `ENTITY_DESCRIPTIONS` | Adresse de contact ; description courte de Hirzla, identique partout (une par langue) |
 
 ## Champs légaux à remplir (`src/data/legal.ts`)
 
@@ -133,8 +134,9 @@ vitrine/
   public/                 .htaccess, robots.txt, .well-known/security.txt, polices, icônes
   scripts/                release, post-build, contrôles, captures, image du coffre
   src/config.ts           drapeaux et adresses
-  src/data/               release.json, legal.ts, faq.ts, glossaire.ts
-  src/content/guides/     guides (Markdown, datés)
+  src/i18n/               langues, adresses, textes partagés (voir « Langues »)
+  src/data/               release.json, legal.ts, faq/<lang>.ts, glossaire/<lang>.ts
+  src/content/guides/     guides (Markdown, datés) ; traductions dans <lang>/
   src/scripts/vault3d.ts  scène 3D procédurale (aucun modèle, aucun WebAssembly)
   src/lib/generator.ts    port du générateur de hirzla-core (ADR 0068)
   tests/                  unitaires (node:test), e2e (Playwright), serveur de test
@@ -146,9 +148,43 @@ Après un changement de la scène 3D : `npm run poster` refait l'image fixe
 (`src/assets/coffre-scelle.png`) depuis la même scène. Après un changement du logo :
 `node scripts/make-icons.mjs`.
 
-## Version anglaise
+## Langues
 
-La structure est prête (`i18n` d'Astro, `hreflang` `fr`, `en`, `x-default` dans
-`Base.astro` via la prop `alternates`). Seule la code signing policy est en anglais. Pour une
-page traduite : la créer sous `src/pages/en/…` avec `lang="en"`, et passer `alternates` aux
-deux versions.
+Cinq langues : le français, langue source, à la racine ; l’anglais, l’espagnol, l’italien et
+l’allemand sous `/en/`, `/es/`, `/it/`, `/de/`, avec des adresses traduites. Charte et
+glossaire : `docs/traduction.md` (racine du dépôt). Aucune redirection selon la langue du
+navigateur ; `x-default` pointe vers la page française.
+
+```text
+src/i18n/langs.ts     langues, codes html / og:locale / schema.org, langFromPath()
+src/i18n/routes.ts    clé → adresse par langue ; path(), href(), alternatesOf(), routeKeyOf()
+src/i18n/ui.ts        textes des composants partagés (en-tête, pied, cartes, schémas, guides…)
+src/i18n/client.ts    textes des scripts du navigateur, choisis d’après <html lang>
+src/pages/<lang>/…    pages traduites (copie de la page française, texte traduit)
+src/data/faq/<lang>.ts, src/data/glossaire/<lang>.ts   FAQ et glossaire traduits
+src/content/guides/<lang>/<slug>.md                     guides traduits
+```
+
+**Traduire une page** : copier la page française à l’adresse donnée par `routes.ts`
+(`src/pages/en/download.astro` pour `/en/download/`, `src/pages/en/index.astro` pour `/en/`),
+traduire le texte, garder `route="<clé>"` sur `<Base>`. La langue se déduit de l’adresse ; le
+layout refuse de construire une page placée à une autre adresse que celle de sa clé. Les liens
+internes passent par `href(clé, lang)` (version française tant que la page n’est pas
+traduite), la documentation par `docs(chemin, lang)`. Dès qu’une page existe, `hreflang`, le
+sélecteur de langue, les sitemaps et `llms.txt` la prennent en compte, sans autre réglage.
+
+**Pages légales** (mentions légales, confidentialité, licence, accessibilité) : le droit
+applicable reste le droit français et **la version française fait foi** ; chaque traduction
+porte en tête l’avertissement `ui.legalNotice`.
+
+**Code signing policy** : `/code-signing-policy/` reste une page unique en anglais (texte
+imposé par SignPath), jamais traduite ; elle garde son résumé français.
+
+**Application** : l’interface de l’application n’existe qu’en français. Les pages d’accueil et
+de téléchargement des autres langues le disent (`AvisLangueApp`), et les données structurées
+gardent `inLanguage: "fr"` pour le logiciel.
+
+**Après le build** : `sitemap.xml` est l’index de `sitemap-fr.xml`, `sitemap-en.xml`… (chaque
+URL avec ses `xhtml:link hreflang`) ; `/llms.txt` et `/llms-full.txt` en français,
+`/<lang>/llms.txt` et `/<lang>/llms-full.txt` pour chaque langue qui a des pages.
+`check-dist` vérifie `<html lang>`, `x-default` et la réciprocité des `hreflang`.

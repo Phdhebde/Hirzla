@@ -1,0 +1,105 @@
+name: winget
+
+# Proposes the new version to the Windows Package Manager community repository
+# (microsoft/winget-pkgs, package `Hirzla.Hirzla`) once a release is PUBLISHED by hand
+# (Livraison only drafts it: the files of a draft are not public, winget's validation would
+# fail on them). The manifest points to the .msi of the release, unchanged; only its URL,
+# version and SHA-256 change, after the .msi was checked against the release's SHA256SUMS.
+#
+# The first version (2.2.0) was submitted by hand: `wingetcreate update` only works on a
+# package that already exists in winget-pkgs.
+#
+# Configuration:
+#   - secret WINGET_TOKEN: classic personal access token of the account that owns the fork of
+#     microsoft/winget-pkgs, scope `public_repo` only. wingetcreate pushes a branch to that
+#     fork and opens the pull request upstream. Read by one step, never echoed.
+# Without it, the job explains what is missing and does nothing.
+#
+# A dry-run tag (vX.Y.Z-essai.N) is never published, and is refused here anyway. Re-run by
+# hand (workflow_dispatch) with the tag of a published release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of a published release (vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winget
+  cancel-in-progress: false
+
+jobs:
+  manifest:
+    name: Propose the winget manifest
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Release
+        id: release
+        env:
+          HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+        run: |
+          if ! [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::$TAG is not a release tag vX.Y.Z (dry runs are never published)."
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          if [ "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" != "false" ]; then
+            echo "::error::Release $TAG is not published."
+            exit 1
+          fi
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning::Secret WINGET_TOKEN is not set: winget manifest not proposed."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "msi=Hirzla_${version}_x64_fr-FR.msi" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Installer checksum
+        if: steps.release.outputs.skip == 'false'
+        env:
+          MSI: ${{ steps.release.outputs.msi }}
+        run: |
+          mkdir dl && cd dl
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$MSI" -p SHA256SUMS
+          sha256sum -c --ignore-missing --strict SHA256SUMS
+          grep -Eq "^[0-9a-f]{64} [ *]?${MSI}\$" SHA256SUMS || {
+            echo "::error::No SHA-256 for $MSI in SHA256SUMS."
+            exit 1
+          }
+      - name: wingetcreate
+        if: steps.release.outputs.skip == 'false'
+        shell: pwsh
+        run: |
+          # Official Microsoft download link; the executable must carry a valid Authenticode
+          # signature from Microsoft, otherwise it is not run.
+          Invoke-WebRequest -Uri https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          $sig = Get-AuthenticodeSignature .\wingetcreate.exe
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            Write-Error "wingetcreate.exe is not signed by Microsoft ($($sig.Status))."
+            exit 1
+          }
+      - name: Propose the update
+        if: steps.release.outputs.skip == 'false'
+        shell: pwsh
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+          MSI: ${{ steps.release.outputs.msi }}
+        run: |
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/$env:MSI"
+          .\wingetcreate.exe update Hirzla.Hirzla --version $env:VERSION --urls $url --submit --token $env:WINGET_TOKEN
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "### winget : Hirzla.Hirzla $env:VERSION proposé à microsoft/winget-pkgs" >> $env:GITHUB_STEP_SUMMARY

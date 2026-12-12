@@ -32,7 +32,7 @@ pub fn detach(cmd: &mut Command) {
 
 /// Copies `secret` and arranges for it to be cleared after `seconds`.
 pub fn copy_with_delayed_clear(secret: &str, seconds: u64) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|_| "exécutable introuvable.".to_owned())?;
+    let exe = std::env::current_exe().map_err(|_| tr!("main.no_exe"))?;
     let mut cmd = Command::new(exe);
     cmd.arg("__clipboard")
         .arg(seconds.to_string())
@@ -40,17 +40,15 @@ pub fn copy_with_delayed_clear(secret: &str, seconds: u64) -> Result<(), String>
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     detach(&mut cmd);
-    let mut child = cmd
-        .spawn()
-        .map_err(|_| "presse-papiers indisponible.".to_owned())?;
+    let mut child = cmd.spawn().map_err(|_| tr!("clipboard.unavailable"))?;
     {
         let mut stdin = child
             .stdin
             .take()
-            .ok_or_else(|| "presse-papiers indisponible.".to_owned())?;
+            .ok_or_else(|| tr!("clipboard.unavailable"))?;
         stdin
             .write_all(secret.as_bytes())
-            .map_err(|_| "presse-papiers indisponible.".to_owned())?;
+            .map_err(|_| tr!("clipboard.unavailable"))?;
     }
     let mut answer = [0u8; 3];
     let ok = child
@@ -61,7 +59,7 @@ pub fn copy_with_delayed_clear(secret: &str, seconds: u64) -> Result<(), String>
         Ok(())
     } else {
         let _ = child.wait();
-        Err("presse-papiers indisponible. Utilisez --stdout pour écrire le secret sur la sortie standard.".to_owned())
+        Err(tr!("clipboard.unavailable_stdout"))
     }
 }
 

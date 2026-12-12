@@ -3,6 +3,7 @@
 
 import { api } from "./api.js";
 import { announce, byId, h, icon, showError } from "./dom.js";
+import { LOCALES, NATIVE_NAMES, locale, parseLocale, systemLocale, t, tp } from "./i18n.js";
 import { applyTheme, savePrefs } from "./prefs.js";
 import { confirmDialog } from "./vault.js";
 
@@ -11,15 +12,26 @@ import { confirmDialog } from "./vault.js";
 /** @typedef {import("./api.js").GeneratorSpec} GeneratorSpec */
 /** @typedef {GeneratorSpec["mode"]} GeneratorMode */
 
-/** Names of the built-in profiles, by identifier of the core. */
+/** Catalog keys of the names of the built-in profiles, by identifier of the core. */
 /** @type {Record<string, string>} */
-export const PROFILE_NAMES = {
-  defaut: "Par défaut",
-  "longue-duree": "Longue durée, 256 bits",
-  "site-capricieux": "Site capricieux",
-  wifi: "Wi-Fi, sans ambiguïté",
-  "compte-de-service": "Compte de service",
+const PROFILE_KEYS = {
+  defaut: "profile.default",
+  "longue-duree": "profile.longTerm",
+  "site-capricieux": "profile.picky",
+  wifi: "profile.wifi",
+  "compte-de-service": "profile.service",
 };
+
+/**
+ * Name of a built-in profile; a profile the interface does not know keeps its identifier.
+ * @param {string} id
+ * @returns {string}
+ */
+export function profileName(id) {
+  // i18n-keys: profile.
+  const key = PROFILE_KEYS[id];
+  return key ? t(key) : id;
+}
 
 /** Entropy aimed at when no profile is selected, and upper end of the gauge, in bits. */
 const DEFAULT_TARGET = 128;
@@ -27,21 +39,29 @@ const GAUGE_MAX = 256;
 
 const FAMILIES = /** @type {const} */ (["minuscules", "majuscules", "chiffres", "symboles"]);
 
-/** Names of the unlock methods (ADR 0075). */
-/** @type {Record<string, string>} */
 /** Seconds the first confirmation of an erasure is held back (ADR 0091). */
 const ERASE_DELAY_S = 5;
 
-const METHOD_NAMES = {
-  password: "Mot de passe maître",
-  hello: "Windows Hello",
-  touchid: "Touch ID",
-  fido2: "Clé de sécurité FIDO2",
-  recovery: "Kit de recouvrement",
-  tpm: "TPM",
-  bound: "Coffre lié au poste",
-  unknown: "Méthode inconnue",
-};
+/** Unlock methods that have a name in the catalog (`method.name.<kind>`, ADR 0075). */
+const METHOD_NAMES = ["password", "hello", "touchid", "fido2", "recovery", "tpm", "bound"];
+
+/**
+ * Name of an unlock method.
+ * @param {string} kind
+ * @returns {string}
+ */
+function methodName(kind) {
+  // i18n-keys: method.name.
+  return t(METHOD_NAMES.includes(kind) ? `method.name.${kind}` : "method.name.unknown");
+}
+
+/**
+ * Several names in one phrase, as the language writes a list (« A et B »).
+ * @param {string[]} names
+ */
+function listOf(names) {
+  return new Intl.ListFormat(locale(), { type: "conjunction" }).format(names);
+}
 
 /** Icon of each method in the list of the settings. */
 /** @type {Record<string, string>} */
@@ -55,15 +75,8 @@ const METHOD_ICONS = {
   bound: "cle",
 };
 
-/** What the system asks for, by method. */
-/** @type {Record<string, string>} */
-const METHOD_GESTURES = {
-  hello: "Confirmez votre mot de passe maître, puis votre visage, votre empreinte ou votre code PIN Windows Hello.",
-  touchid: "Confirmez votre mot de passe maître, puis posez votre doigt sur Touch ID.",
-  fido2:
-    "Confirmez votre mot de passe maître, branchez votre clé de sécurité, puis touchez-la quand elle clignote. " +
-    "Une clé qui ne gère pas l'extension hmac-secret est refusée.",
-};
+/** Methods whose gesture the catalog describes (`method.gesture.<kind>`): what the system asks for. */
+const METHOD_GESTURES = ["hello", "touchid", "fido2"];
 
 /** @param {number} millibits */
 function bits(millibits) {
@@ -260,7 +273,7 @@ export class GeneratorView {
             type: "button",
             "data-profil": p.id,
             "aria-pressed": "false",
-            text: PROFILE_NAMES[p.id] ?? p.id,
+            text: profileName(p.id),
           });
           b.addEventListener("click", () => {
             this.fill(p.spec);
@@ -301,7 +314,7 @@ export class GeneratorView {
         ...(count === 1
           ? []
           : r.values.map((v, i) => {
-              const copy = h("button", { class: "bouton bouton-icone bouton-discret", type: "button", "aria-label": `Copier la valeur ${i + 1}` }, [
+              const copy = h("button", { class: "bouton bouton-icone bouton-discret", type: "button", "aria-label": t("generator.copyValue", { n: i + 1 }) }, [
                 icon("copier"),
               ]);
               copy.addEventListener("click", () => void this.copy(i));
@@ -324,29 +337,29 @@ export class GeneratorView {
     gauge.classList.toggle("jauge-faible", n < this.target);
     byId("generateur-cible").style.setProperty("left", `${(Math.min(this.target, GAUGE_MAX) / GAUGE_MAX) * 100}%`);
     byId("generateur-cible-texte").textContent = this.profile
-      ? `Objectif du profil : ${this.target} bits`
-      : `Repère : ${this.target} bits`;
-    byId("generateur-bits").textContent = `${n} bits`;
-    byId("generateur-classique").textContent = `${n} bits`;
-    byId("generateur-quantique").textContent = `environ ${Math.floor(n / 2)} bits`;
+      ? t("generator.profileTarget", { n: this.target })
+      : t("generator.mark", { n: this.target });
+    byId("generateur-bits").textContent = t("generator.bits", { n });
+    byId("generateur-classique").textContent = t("generator.bits", { n });
+    byId("generateur-quantique").textContent = t("generator.aboutBits", { n: Math.floor(n / 2) });
     const spec = this.spec();
     /** @type {string} */
     let draw;
     switch (spec.mode) {
       case "characters":
-        draw = `${s.pool} caractères, ${spec.length} positions`;
+        draw = t("generator.drawCharacters", { pool: s.pool, n: spec.length });
         break;
       case "passphrase":
-        draw = `${s.pool} mots, ${spec.words} tirés`;
+        draw = t("generator.drawWords", { pool: s.pool, n: spec.words });
         break;
       case "pronounceable":
-        draw = `${s.pool} syllabes, ${spec.syllables} tirées`;
+        draw = t("generator.drawSyllables", { pool: s.pool, n: spec.syllables });
         break;
       case "pin":
-        draw = `${s.pool} chiffres, ${spec.length} positions`;
+        draw = t("generator.drawDigits", { pool: s.pool, n: spec.length });
         break;
       default:
-        draw = "selon chaque position du modèle";
+        draw = t("generator.drawPattern");
     }
     byId("generateur-tirage").textContent = draw;
   }
@@ -355,7 +368,7 @@ export class GeneratorView {
   async copy(index) {
     try {
       const s = await api.copyGeneratedAt(index);
-      announce(`Valeur copiée. Le presse-papiers sera effacé dans ${s} s.`);
+      announce(t("generator.copied", { s }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.onError(err)) showError(this.error, err.message);
@@ -377,14 +390,17 @@ export class GeneratorView {
   }
 }
 
-/** @type {Record<string, string>} */
-const HARDENING = {
-  applied: "Appliquée",
-  partial: "Partielle",
-  unsupported: "Impossible sur ce système",
-  failed: "Échec",
-  not_attempted: "Non tentée (moteur web)",
-};
+/** States of a hardening measure that have a name in the catalog (`hardening.<state>`). */
+const HARDENING = ["applied", "partial", "unsupported", "failed", "not_attempted"];
+
+/**
+ * What the process says of a hardening measure.
+ * @param {string | undefined} state
+ */
+function hardening(state) {
+  // i18n-keys: hardening.
+  return state && HARDENING.includes(state) ? t(`hardening.${state}`) : "?";
+}
 
 export class SettingsView {
   /**
@@ -392,12 +408,20 @@ export class SettingsView {
    * @param {(e: import("./api.js").ApiError) => boolean} onError
    * @param {() => void} onImported
    * @param {() => void} onErased  The erasure dialog closed: the active vault may be erased or locked.
+   * @param {() => void} onLanguage  Another language was chosen and stored: the window is drawn again.
    */
-  constructor(prefs, onError, onImported, onErased) {
+  constructor(prefs, onError, onImported, onErased, onLanguage) {
     this.prefs = prefs;
     this.onError = onError;
     this.onImported = onImported;
     this.onErased = onErased;
+    this.onLanguage = onLanguage;
+    // « Système », then each language by its own name, marked with its language for screen readers.
+    const language = /** @type {HTMLSelectElement} */ (byId("reglage-langue"));
+    language.append(...LOCALES.map((l) => h("option", { value: l, lang: l, text: NATIVE_NAMES[l] })));
+    language.addEventListener("change", () => void this.saveLanguage());
+    /** The language stored in the preferences, as the select shows it ("" for the system's). */
+    this.language = "";
     /** @type {number | undefined} */
     this.eraseCountdown = undefined;
     byId("suppression-ouvrir").addEventListener("click", () => void this.openErase());
@@ -526,34 +550,34 @@ export class SettingsView {
       ...m.methods.map((method) => {
         const ready = hardware(method.kind) && method.usable;
         const state = method.kind === "password"
-          ? h("span", { class: "methode-etat", text: "Toujours valable" })
+          ? h("span", { class: "methode-etat", text: t("method.alwaysValid") })
           : !hardware(method.kind)
-            ? h("span", { class: "methode-etat", text: "Active" })
+            ? h("span", { class: "methode-etat", text: t("method.active") })
             : ready
               ? h("span", { class: "methode-etat methode-prete" }, [
                   icon("coche"),
-                  method.needs_pin ? "Prête sur ce poste, avec son code PIN" : "Prête sur ce poste",
+                  method.needs_pin ? t("method.readyPin") : t("method.ready"),
                 ])
               : h("span", { class: "methode-etat methode-indisponible" }, [
                   h("span", { class: "forme forme-triangle", "aria-hidden": "true" }),
-                  "Indisponible sur ce poste",
+                  t("method.unavailable"),
                 ]);
         const row = h("li", { class: `methode${ready ? " prete" : ""}` }, [
           h("span", { class: "vignette", "aria-hidden": "true" }, [icon(METHOD_ICONS[method.kind] ?? "secret")]),
-          h("span", { class: "methode-texte" }, [h("strong", { text: METHOD_NAMES[method.kind] }), state]),
+          h("span", { class: "methode-texte" }, [h("strong", { text: methodName(method.kind) }), state]),
         ]);
         if (hardware(method.kind) && method === last) {
-          const remove = h("button", { class: "bouton bouton-secondaire bouton-petit bouton-danger", type: "button", text: "Retirer" });
+          const remove = h("button", { class: "bouton bouton-secondaire bouton-petit bouton-danger", type: "button", text: t("common.remove") });
           remove.addEventListener("click", () => void this.removeMethod(method));
           row.append(remove);
         }
         return row;
       }),
     );
-    const quick = m.methods.filter((x) => hardware(x.kind) && x.usable).map((x) => METHOD_NAMES[x.kind]);
+    const quick = m.methods.filter((x) => hardware(x.kind) && x.usable).map((x) => methodName(x.kind));
     byId("methodes-resume").textContent = quick.length
-      ? `${quick.join(" et ")} ${quick.length > 1 ? "ouvrent" : "ouvre"} ce coffre. Au prochain verrouillage, l'écran d'ouverture ${quick.length > 1 ? "les" : "le"} proposera en premier.`
-      : "Seul le mot de passe maître ouvre ce coffre sur ce poste.";
+      ? tp("method.summary", quick.length, { methods: listOf(quick) })
+      : t("method.onlyPassword");
     byId("methodes-resume").classList.toggle("actif", quick.length > 0);
     // The toggle shows where Windows Hello or Touch ID can be added, or once turned on.
     byId("methodes-classiques").hidden = !this.classicalAllowed && !m.enrollable.some(classical);
@@ -564,7 +588,7 @@ export class SettingsView {
     );
     byId("methodes-ajouter").replaceChildren(
       ...offered.map((kind) => {
-        const b = h("button", { class: "bouton bouton-secondaire", type: "button", text: `Ajouter ${METHOD_NAMES[kind]}…` });
+        const b = h("button", { class: "bouton bouton-secondaire", type: "button", text: t("method.addMore", { method: methodName(kind) }) });
         b.addEventListener("click", () => this.openMethodDialog(kind));
         return b;
       }),
@@ -589,7 +613,7 @@ export class SettingsView {
     if (!(/** @type {HTMLInputElement} */ (byId("classiques-compris")).checked)) return;
     if (await this.saveClassical(true, byId("classiques-erreur"))) {
       /** @type {HTMLDialogElement} */ (byId("dialogue-classiques")).close();
-      announce("Windows Hello et Touch ID peuvent être ajoutés sur ce poste.", 6000);
+      announce(t("classical.allowed"), 6000);
     }
   }
 
@@ -615,8 +639,9 @@ export class SettingsView {
   openMethodDialog(kind) {
     this.adding = kind;
     this.wipeMethodDialog();
-    byId("methode-titre").textContent = `Ajouter ${METHOD_NAMES[kind]}`;
-    byId("methode-texte").textContent = METHOD_GESTURES[kind] ?? "";
+    byId("methode-titre").textContent = t("method.addTitle", { method: methodName(kind) });
+    // i18n-keys: method.gesture.
+    byId("methode-texte").textContent = METHOD_GESTURES.includes(kind) ? t(`method.gesture.${kind}`) : "";
     showError(byId("methode-erreur"), null);
     /** @type {HTMLDialogElement} */ (byId("dialogue-methode")).showModal();
     byId("methode-mdp").focus();
@@ -636,17 +661,17 @@ export class SettingsView {
     const error = byId("methode-erreur");
     const button = /** @type {HTMLButtonElement} */ (byId("methode-ajouter"));
     if (!pw.value) {
-      showError(error, "Saisissez votre mot de passe maître.");
+      showError(error, t("password.enterMaster"));
       pw.focus();
       return;
     }
     button.disabled = true;
-    button.textContent = "Suivez la demande du système…";
+    button.textContent = t("method.followSystem");
     showError(error, null);
     try {
       await api.enrollMethod(kind, pw.value, pin.value || null);
       /** @type {HTMLDialogElement} */ (byId("dialogue-methode")).close();
-      announce(`${METHOD_NAMES[kind]} ajouté. Le mot de passe maître reste valable.`, 6000);
+      announce(t("method.added", { method: methodName(kind) }), 6000);
       await this.loadMethods();
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
@@ -660,7 +685,7 @@ export class SettingsView {
       }
     } finally {
       button.disabled = false;
-      button.textContent = "Ajouter";
+      button.textContent = t("common.add");
     }
   }
 
@@ -677,7 +702,7 @@ export class SettingsView {
         api.unlockMethods().catch(() => null),
       ]);
       const alias = vaults.find((v) => v.active)?.alias;
-      byId("suppression-titre").textContent = alias ? `Supprimer « ${alias} »` : "Supprimer ce coffre";
+      byId("suppression-titre").textContent = alias ? t("erase.titleAlias", { alias }) : t("common.deleteVault");
       byId("suppression-serveur").hidden = !server?.joined;
       const hardware = (/** @type {string} */ k) => k === "hello" || k === "touchid" || k === "fido2";
       methods = (m?.methods ?? []).filter((x) => hardware(x.kind) && x.usable);
@@ -691,7 +716,7 @@ export class SettingsView {
         const b = h("button", {
           class: "bouton bouton-secondaire bouton-danger",
           type: "button",
-          text: `Supprimer avec ${METHOD_NAMES[method.kind]}`,
+          text: t("erase.withMethod", { method: methodName(method.kind) }),
         });
         b.addEventListener("click", () => void this.erase(method));
         return b;
@@ -701,15 +726,15 @@ export class SettingsView {
     const confirm = /** @type {HTMLButtonElement} */ (byId("suppression-confirmer"));
     let left = ERASE_DELAY_S;
     confirm.disabled = true;
-    confirm.textContent = `Supprimer (${left})`;
+    confirm.textContent = t("erase.countdown", { n: left });
     this.eraseCountdown = window.setInterval(() => {
       left -= 1;
       if (left > 0) {
-        confirm.textContent = `Supprimer (${left})`;
+        confirm.textContent = t("erase.countdown", { n: left });
         return;
       }
       clearInterval(this.eraseCountdown);
-      confirm.textContent = "Supprimer";
+      confirm.textContent = t("common.delete");
       confirm.disabled = false;
     }, 1000);
     dialog.showModal();
@@ -729,7 +754,7 @@ export class SettingsView {
     const pin = /** @type {HTMLInputElement} */ (byId("suppression-pin"));
     const error = byId("suppression-erreur");
     if (!method && !password.value) {
-      showError(error, "Saisissez le mot de passe maître.");
+      showError(error, t("erase.enterPassword"));
       password.focus();
       return;
     }
@@ -744,12 +769,12 @@ export class SettingsView {
       );
       /** @type {HTMLDialogElement} */ (byId("dialogue-suppression")).close();
       // Closing the dialog shows the default vault, or the creation screen.
-      announce("Coffre supprimé de ce poste.");
+      announce(t("erase.done"));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       // The vault was locked by the second confirmation: the refusal is said here, the
       // dialog stays to try again.
-      showError(error, `${err.message} Rien n'a été supprimé.`);
+      showError(error, t("erase.failed", { error: err.message }));
     } finally {
       password.value = "";
       pin.value = "";
@@ -770,14 +795,14 @@ export class SettingsView {
   /** @param {import("./api.js").UnlockMethod} method */
   async removeMethod(method) {
     const ok = await confirmDialog(
-      `Retirer ${METHOD_NAMES[method.kind]} ?`,
-      "Cette méthode n'ouvrira plus le coffre. Le mot de passe maître reste valable.",
-      "Retirer",
+      t("method.removeTitle", { method: methodName(method.kind) }),
+      t("method.removeText"),
+      t("common.remove"),
     );
     if (!ok) return;
     try {
       await api.removeMethod(method.rank);
-      announce(`${METHOD_NAMES[method.kind]} retiré.`);
+      announce(t("method.removed", { method: methodName(method.kind) }));
       await this.loadMethods();
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
@@ -787,6 +812,8 @@ export class SettingsView {
 
   /** @param {import("./api.js").LocalPreferences} p */
   renderTray(p) {
+    this.language = parseLocale(p.language) ?? "";
+    /** @type {HTMLSelectElement} */ (byId("reglage-langue")).value = this.language;
     const box = /** @type {HTMLInputElement} */ (byId("reglage-zone"));
     box.checked = p.keep_in_tray && p.tray_available;
     box.disabled = !p.tray_available;
@@ -803,7 +830,7 @@ export class SettingsView {
     byId("reglage-saisie-tout").hidden = paths.length === 0;
     byId("reglage-saisie-liste").replaceChildren(
       ...paths.map((path) => {
-        const remove = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: "Avertir de nouveau" });
+        const remove = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("settings.warnAgain") });
         remove.addEventListener("click", () => void this.forgetTrusted(path));
         return h("li", { class: "ligne-application" }, [h("span", { class: "mono", text: path }), remove]);
       }),
@@ -816,10 +843,29 @@ export class SettingsView {
     showError(error, null);
     try {
       this.renderTrusted(await api.autoTypeForget(path));
-      announce("Hirzla vous avertira de nouveau avant de saisir.");
+      announce(t("settings.warnAgainDone"));
     } catch (e) {
       showError(error, /** @type {import("./api.js").ApiError} */ (e).message);
     }
+  }
+
+  /**
+   * The language applies to this workstation (ADR 0096): stored by the application, which also
+   * sets the language of its own messages, then the window is drawn again in it.
+   */
+  async saveLanguage() {
+    const select = /** @type {HTMLSelectElement} */ (byId("reglage-langue"));
+    const error = byId("reglages-affichage-erreur");
+    showError(error, null);
+    const chosen = parseLocale(select.value);
+    try {
+      await api.setLanguage(chosen, chosen ?? systemLocale());
+    } catch (e) {
+      select.value = this.language;
+      showError(error, /** @type {import("./api.js").ApiError} */ (e).message);
+      return;
+    }
+    this.onLanguage();
   }
 
   /** The notification area preference applies at once: it belongs to this workstation. */
@@ -829,7 +875,7 @@ export class SettingsView {
     showError(error, null);
     try {
       this.renderTray(await api.setPreferences(box.checked));
-      announce(box.checked ? "Hirzla reste dans la zone de notification." : "Fermer la fenêtre arrêtera Hirzla.");
+      announce(box.checked ? t("settings.trayOn") : t("settings.trayOff"));
     } catch (e) {
       box.checked = !box.checked;
       showError(error, /** @type {import("./api.js").ApiError} */ (e).message);
@@ -897,43 +943,46 @@ export class SettingsView {
     let password = null;
     if (this.exportChosen()) {
       if (pw.value !== confirmation.value) {
-        showError(error, "Les deux saisies du mot de passe diffèrent.");
+        showError(error, t("password.exportMismatch"));
         return;
       }
       password = pw.value;
     }
     const name = select.selectedOptions[0]?.textContent ?? "";
     button.disabled = true;
-    button.textContent = "Chiffrement…";
+    button.textContent = t("settings.encrypting");
     try {
       const r = await api.exportLocker(select.value, name, password);
       pw.value = "";
       confirmation.value = "";
       /** @type {string[]} */
-      const parts = [`Export écrit : ${r.file}. ${r.secrets} secret(s), ${r.attachments} pièce(s) jointe(s).`];
-      if (r.trashed) parts.push(`${r.trashed} secret(s) de la corbeille non exporté(s).`);
-      if (r.links_dropped) parts.push(`${r.links_dropped} lien(s) vers un autre casier retiré(s).`);
+      const parts = [
+        t("export.written", { file: r.file }),
+        t("export.contents", { secrets: tp("count.secrets", r.secrets), attachments: tp("count.attachments", r.attachments) }),
+      ];
+      if (r.trashed) parts.push(tp("export.trashed", r.trashed));
+      if (r.links_dropped) parts.push(tp("export.linksDropped", r.links_dropped));
       byId("export-compte").textContent = parts.join(" ");
       if (r.password) {
         byId("export-phrase").textContent = r.password;
         byId("export-phrase-bloc").hidden = false;
       }
       byId("export-resultat").hidden = false;
-      announce("Export chiffré écrit.");
+      announce(t("export.done"));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (err.code === "cancelled") return;
       if (!this.onError(err)) showError(error, err.message);
     } finally {
       button.disabled = false;
-      button.textContent = "Exporter…";
+      button.textContent = t("settings.exportRun");
     }
   }
 
   async copyExportPassword() {
     try {
       const s = await api.copyExportPassword();
-      announce(`Phrase de passe copiée. Le presse-papiers sera effacé dans ${s} s.`);
+      announce(t("export.passphraseCopied", { s }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.onError(err)) showError(byId("export-erreur"), err.message);
@@ -969,15 +1018,15 @@ export class SettingsView {
     const error = byId("import-export-erreur");
     showError(error, null);
     button.disabled = true;
-    button.textContent = "Import…";
+    button.textContent = t("import.running");
     try {
       const r = await api.importLocker(pw.value, name.value.trim() || null);
       pw.value = "";
       /** @type {HTMLDialogElement} */ (byId("dialogue-import-export")).close();
       /** @type {string[]} */
-      const lines = [`Nouveau casier créé : ${r.secrets} secret(s), ${r.attachments} pièce(s) jointe(s).`];
-      if (r.folders) lines.push(`${r.folders} dossier(s) recréé(s).`);
-      if (r.refused) lines.push(`${r.refused} élément(s) non repris (étiquette trop longue ou trop nombreuses).`);
+      const lines = [t("import.lockerCreated", { secrets: tp("count.secrets", r.secrets), attachments: tp("count.attachments", r.attachments) })];
+      if (r.folders) lines.push(tp("import.foldersRecreated", r.folders));
+      if (r.refused) lines.push(tp("import.itemsRefused", r.refused));
       const box = byId("import-resultat");
       box.replaceChildren(...lines.map((t) => h("p", { text: t })));
       box.hidden = false;
@@ -992,7 +1041,7 @@ export class SettingsView {
       }
     } finally {
       button.disabled = !byId("import-export-fichier").textContent;
-      button.textContent = "Importer";
+      button.textContent = t("common.import");
     }
   }
 
@@ -1031,7 +1080,7 @@ export class SettingsView {
     if (![...select.options].some((o) => o.value === value)) {
       const option = document.createElement("option");
       option.value = value;
-      option.textContent = seconds === 0 ? "Délai par défaut du noyau" : `${seconds} secondes`;
+      option.textContent = seconds === 0 ? t("settings.coreDefault") : t("settings.seconds", { n: seconds });
       select.append(option);
     }
     select.value = value;
@@ -1053,7 +1102,7 @@ export class SettingsView {
     };
     try {
       await api.setSettings(settings);
-      announce("Réglages du coffre enregistrés.");
+      announce(t("settings.saved"));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.onError(err)) showError(error, err.message);
@@ -1068,25 +1117,25 @@ export class SettingsView {
     const button = /** @type {HTMLButtonElement} */ (byId("form-mdp").querySelector("button[type=submit]"));
     showError(error, null);
     if (!current.value) {
-      showError(error, "Saisissez votre mot de passe actuel.");
+      showError(error, t("password.enterCurrent"));
       current.focus();
       return;
     }
     if ([...next.value].length < 12) {
-      showError(error, "Le mot de passe maître doit compter au moins 12 caractères.");
+      showError(error, t("password.tooShort"));
       next.focus();
       return;
     }
     if (next.value !== confirm.value) {
-      showError(error, "Les deux saisies du mot de passe maître diffèrent.");
+      showError(error, t("password.mismatch"));
       confirm.focus();
       return;
     }
     button.disabled = true;
-    button.textContent = "Changement…";
+    button.textContent = t("settings.changing");
     try {
       await api.changePassword(current.value, next.value, confirm.value);
-      announce("Mot de passe maître changé.");
+      announce(t("settings.passwordChanged"));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.onError(err)) showError(error, err.message);
@@ -1095,7 +1144,7 @@ export class SettingsView {
       next.value = "";
       confirm.value = "";
       button.disabled = false;
-      button.textContent = "Changer le mot de passe";
+      button.textContent = t("settings.changePassword");
     }
   }
 
@@ -1103,10 +1152,10 @@ export class SettingsView {
   renderKit(kit) {
     this.kit = kit;
     byId("recouvrement-etat").textContent = kit
-      ? `Kit ${kit.kit} en place : ${kit.threshold} parts sur ${kit.count} rouvrent le coffre.`
-      : "Aucun kit de recouvrement : sans le mot de passe maître, le coffre ne peut pas être rouvert.";
+      ? t("kit.inPlace", { kit: kit.kit, threshold: kit.threshold, count: kit.count })
+      : t("kit.none");
     byId("recouvrement-retirer").hidden = !kit;
-    byId("recouvrement-creer").textContent = kit ? "Remplacer le kit…" : "Créer le kit…";
+    byId("recouvrement-creer").textContent = kit ? t("kit.replaceMore") : t("settings.kitCreate");
   }
 
   async createKit() {
@@ -1117,25 +1166,25 @@ export class SettingsView {
     const count = this.number("recouvrement-parts");
     const threshold = this.number("recouvrement-seuil");
     if (!Number.isInteger(count) || !Number.isInteger(threshold) || threshold < 2 || threshold > count || count > 16) {
-      showError(error, "Un kit compte de 2 à 16 parts, et il en faut au moins 2 pour rouvrir le coffre.");
+      showError(error, t("kit.badNumbers"));
       return;
     }
     if (this.kit) {
       const ok = await confirmDialog(
-        "Remplacer le kit de recouvrement ?",
-        `Les parts du kit ${this.kit.kit} n'ouvriront plus le coffre.`,
-        "Remplacer",
+        t("kit.replaceTitle"),
+        t("kit.oldShares", { kit: this.kit.kit }),
+        t("kit.replace"),
       );
       if (!ok) return;
     }
     try {
       const made = await api.createRecoveryKit(threshold, count);
       box.replaceChildren(
-        h("p", { text: `Kit ${made.kit} créé : ${made.threshold} parts sur ${made.count} rouvrent le coffre.` }),
-        h("p", { text: `Parts écrites dans ${made.folder} :` }),
+        h("p", { text: t("kit.created", { kit: made.kit, threshold: made.threshold, count: made.count }) }),
+        h("p", { text: t("kit.writtenTo", { folder: made.folder }) }),
         h("ul", { class: "liste-puces mono" }, made.files.map((f) => h("li", { text: f }))),
         h("p", {
-          text: "Remettez chaque part à une personne différente (clé USB, coffre papier…), puis effacez-les de ce dossier.",
+          text: t("kit.handOut"),
         }),
       );
       box.hidden = false;
@@ -1156,16 +1205,16 @@ export class SettingsView {
   async removeKit() {
     if (!this.kit) return;
     const ok = await confirmDialog(
-      "Retirer le kit de recouvrement ?",
-      `Les parts du kit ${this.kit.kit} n'ouvriront plus le coffre.`,
-      "Retirer le kit",
+      t("kit.removeTitle"),
+      t("kit.oldShares", { kit: this.kit.kit }),
+      t("settings.kitRemove"),
     );
     if (!ok) return;
     try {
       await api.removeRecoveryKit();
       byId("recouvrement-resultat").hidden = true;
       this.renderKit(null);
-      announce("Kit de recouvrement retiré.");
+      announce(t("kit.removed"));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.onError(err)) showError(byId("recouvrement-erreur"), err.message);
@@ -1231,26 +1280,25 @@ export class SettingsView {
     const error = byId("kdbx-erreur");
     showError(error, null);
     button.disabled = true;
-    button.textContent = "Import…";
+    button.textContent = t("import.running");
     try {
       const r = await api.importKdbx(pw.value);
       pw.value = "";
       /** @type {HTMLDialogElement} */ (byId("dialogue-kdbx")).close();
       /** @type {string[]} */
-      const lines = [
-        r.imported === 0 ? "Aucun secret importé." : r.imported === 1 ? "1 secret importé." : `${r.imported} secrets importés.`,
-      ];
+      const lines = [r.imported === 0 ? t("import.none") : tp("import.imported", r.imported)];
       /** @type {[number, string][]} */
       const notes = [
-        [r.empty, "entrée(s) vide(s) ignorée(s) (titre seul : ni identifiant, mot de passe, adresse, notes, champ ni pièce jointe)."],
-        [r.recycled, "entrée(s) de la corbeille KeePass ignorée(s)."],
-        [r.refused, "entrée(s) refusée(s) par le coffre (valeur trop longue ou non permise)."],
-        [r.attachments, "pièce(s) jointe(s) non importée(s) (plus de 100 Mio, nom trop long ou au-delà de 64 par entrée)."],
-        [r.history, "version(s) antérieure(s) d'entrées non importée(s)."],
-        [r.custom_skipped, "champ(s) personnalisé(s) au-delà des limites du coffre, non importé(s)."],
-        [r.totp, "configuration(s) TOTP non convertible(s) (HOTP, Steam, hors limites…) gardée(s) telle(s) quelle(s) dans un champ masqué."],
+        [r.empty, "import.kdbxEmpty"],
+        [r.recycled, "import.kdbxRecycled"],
+        [r.refused, "import.kdbxRefused"],
+        [r.attachments, "import.kdbxAttachments"],
+        [r.history, "import.kdbxHistory"],
+        [r.custom_skipped, "import.kdbxCustom"],
+        [r.totp, "import.kdbxTotp"],
       ];
-      for (const [n, text] of notes) if (n) lines.push(`${n} ${text}`);
+      // i18n-keys: import.kdbx
+      for (const [n, key] of notes) if (n) lines.push(tp(key, n));
       const box = byId("import-resultat");
       box.replaceChildren(...lines.map((t) => h("p", { text: t })));
       box.hidden = false;
@@ -1264,7 +1312,7 @@ export class SettingsView {
       }
     } finally {
       button.disabled = !byId("kdbx-fichier").textContent;
-      button.textContent = "Importer";
+      button.textContent = t("common.import");
     }
   }
 
@@ -1274,16 +1322,16 @@ export class SettingsView {
     byId("reglage-version-app").textContent = s.app_version;
     /** @type {[string, keyof import("./api.js").Hardening][]} */
     const rows = [
-      ["Mémoire hors fichier d'échange", "memory_locked"],
-      ["Vidages mémoire interdits", "dumps_disabled"],
-      ["Traçage interdit", "tracing_blocked"],
+      [t("hardening.memoryLocked"), "memory_locked"],
+      [t("hardening.dumpsDisabled"), "dumps_disabled"],
+      [t("hardening.tracingBlocked"), "tracing_blocked"],
     ];
     byId("reglage-durcissement").replaceChildren(
       ...rows.map(([label, key]) =>
         h("tr", {}, [
           h("th", { scope: "row", text: label }),
-          h("td", { text: HARDENING[s.core_hardening[key]] ?? "?" }),
-          h("td", { text: s.app_hardening ? (HARDENING[s.app_hardening[key]] ?? "?") : "Non encore appliquée" }),
+          h("td", { text: hardening(s.core_hardening[key]) }),
+          h("td", { text: s.app_hardening ? hardening(s.app_hardening[key]) : t("hardening.notYet") }),
         ]),
       ),
     );
@@ -1297,17 +1345,15 @@ export class SettingsView {
     try {
       const r = await api.importCsv();
       /** @type {string[]} */
-      const lines = [
-        r.imported === 0 ? "Aucun secret importé." : r.imported === 1 ? "1 secret importé." : `${r.imported} secrets importés.`,
-      ];
-      if (r.empty) lines.push(`${r.empty} ligne(s) sans mot de passe ni note, ignorée(s).`);
+      const lines = [r.imported === 0 ? t("import.none") : tp("import.imported", r.imported)];
+      if (r.empty) lines.push(tp("import.csvEmpty", r.empty));
       if (r.refused_lines.length) {
         const shown = r.refused_lines.slice(0, 20).join(", ");
         const more = r.refused_lines.length > 20 ? "…" : "";
-        lines.push(`Refusées par le noyau (valeur trop longue ou non permise) : lignes ${shown}${more}.`);
+        lines.push(t("import.csvRefused", { lines: `${shown}${more}` }));
       }
-      if (r.totp_skipped) lines.push(`${r.totp_skipped} code(s) TOTP non importé(s) : ce type arrive dans une prochaine version.`);
-      lines.push("Pensez à supprimer le fichier CSV : il contient vos mots de passe en clair.");
+      if (r.totp_skipped) lines.push(tp("import.csvTotp", r.totp_skipped));
+      lines.push(t("import.csvDelete"));
       box.replaceChildren(...lines.map((t) => h("p", { text: t })));
       box.hidden = false;
       this.onImported();

@@ -1,0 +1,184 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path as routePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+/** Link to a guide in this language, or to the French guide while it is not translated. */
+const guides = await allGuides();
+const guide = (frId: string): string => {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === frId) ?? guides.find((x) => x.id === frId);
+  return g ? guideUrl(g) : href('guides', lang);
+};
+const glossary = (id: string): string => `${href('glossaire', lang)}#${id}`;
+
+const title = 'Business password manager, self-hosted';
+const description =
+  'Share passwords across your organisation without trusting a third party: self-hosted blind Hirzla server, roles, quorum, audit log to your SIEM.';
+const path = routePath('entreprise', lang);
+
+const besoins = [
+  { besoin: 'Keep secrets on your own infrastructure', reponse: 'Self-hosted hirzlad server on Linux x86-64, with no outbound connection at all.' },
+  { besoin: 'Avoid making the host a point of leakage', reponse: 'Blind server: it holds no key capable of unsealing a secret.' },
+  { besoin: 'Know who has access to what', reponse: 'Five roles per locker, granted and signed by its owners.' },
+  { besoin: 'Prevent a single person from hijacking a locker', reponse: 'Quorum to remove a more senior owner, quarantine, frozen locker.' },
+  { besoin: 'Keep records for internal audit', reponse: 'Chained and signed log, with no secret values, exported over syslog TLS to your SIEM.' },
+  { besoin: 'Respond to a lost computer or a departure', reponse: 'Revocation of a single device or removal of a member, with rotation of the locker keys.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="entreprise" title={title} description={description} crumbs={[{ name: 'Business', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Organisations"
+    title="Share passwords across an organisation without entrusting them to a third party"
+    lead="Hirzla lets an organisation share passwords between teams on its own infrastructure. Server mode connects workstations to a hirzlad server that you host and that cannot read any secret. The software is free and open source, at no cost, with no per-user licence."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>The problem to solve</h2>
+      <p>
+        In a team, shared credentials often end up in a spreadsheet, a message or an online service whose host in effect
+        holds a usable copy. A team password manager has to answer three questions: where are the secrets, who can read
+        them, and what happens when someone leaves or a computer is lost. Hirzla answers them with cryptography rather than
+        with trust in an administrator.
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>An organisation’s needs and how Hirzla meets them</caption>
+          <thead>
+            <tr><th scope="col">Need</th><th scope="col">Answer</th></tr>
+          </thead>
+          <tbody>
+            {besoins.map((b) => (
+              <tr><th scope="row">{b.besoin}</th><td>{b.reponse}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <h2>How are permissions guaranteed?</h2>
+      <p>
+        In Hirzla, a permission is a key. Giving access to a locker means encrypting that locker’s key for the person, from
+        an owner’s workstation. The server cannot do it in the owner’s place, nor grant itself a permission. The server
+        administrator creates accounts, unseals and backs up the server and consults the audit log; they read no secret, add
+        themselves to no locker and reset no master password
+        (<a href={docs('/administrer/comptes/', lang)}>accounts and invitations</a>).
+      </p>
+      <p>
+        Each locker has its roles: Owner, Manager, Editor, Reader and Auditor, the last of which sees the log without any
+        values. Only a more senior owner can act alone; removing a more senior owner requires a
+        <a href={glossary('quorum')}>quorum</a>, two by default. Operations concurrent with a revocation are placed in
+        <a href={glossary('quarantaine')}>quarantine</a>. An append-only key <a href={glossary('registre-de-transparence')}>transparency
+        log</a> detects a key substitution or a server restored from an old backup, and alerts a member if an unknown device
+        is registered in their name. The guide
+        <a href={guide('partager-des-mots-de-passe-en-equipe')}>sharing passwords with a team</a> details these practices.
+      </p>
+
+      <h2>Departures, lost computers, traceability</h2>
+      <ul>
+        <li>
+          <strong>Lost computer</strong>: a device is revoked on its own, without removing the member; the keys of the
+          lockers concerned are rotated. Since version 2.1.0, a revoked device that reconnects erases its own copies of the
+          shared lockers (cooperative erasure: a device that stays offline keeps its encrypted copy).
+        </li>
+        <li>
+          <strong>Departure</strong>: the owners remove the member from each locker, which renews the locker key. Then
+          change the passwords the member could read: anyone who could read could copy.
+        </li>
+        <li>
+          <strong>Audit</strong>: the server keeps a chained and signed <a href={glossary('journal-d-audit')}>audit log</a>
+          (SHA3-256), exportable in CEF format over syslog TLS to your SIEM, and verifiable offline with the pinned server key
+          (<a href={docs('/administrer/exploitation/', lang)}>running the server</a>).
+        </li>
+      </ul>
+
+      <h2>Operations: what the server requires</h2>
+      <p>
+        <code>hirzlad</code> runs on Linux x86-64, listens on port 7443 by default and provides a separate administration
+        port protected by a client certificate. It is reached by IP address and opens no outbound connection: it can live on
+        a network with no Internet access. Its root key is under seal, shared between trustees: a quorum of shares is needed
+        to unseal it at startup. These shares open no user secret. The prerequisites and the procedure are in the
+        documentation <a href={docs('/administrer/', lang)}>installing the server</a>; product details are on the
+        <a href={href('serveur', lang)}>Server mode</a> page.
+      </p>
+      <p>
+        On workstations, Hirzla ships as an MSI for Windows 10 and 11, as deb and rpm packages for Linux and as a
+        <code>.pkg</code> for macOS on Apple silicon. Updates are never checked for online: a new installer, an internal
+        package repository or a signed offline package (<a href={docs('/installer/mise-a-jour/', lang)}>updating Hirzla</a>).
+        The installers do not yet carry an Authenticode or Apple signature: plan for the SmartScreen or Gatekeeper warning in
+        your deployment procedure.
+      </p>
+
+      <h2>Licence: deploy internally with no formalities</h2>
+      <p>
+        Hirzla is under AGPL-3.0-or-later, its only licence, free of charge for everyone. An organisation that installs
+        <code>hirzlad</code> and the workstations, unmodified, for its teams, can do so with no formalities. If you modify
+        the program, offer the source code of your version to your users; if you offer it to third parties, publish it under
+        the AGPL. Your configuration files, roles and policies are not modifications
+        (<a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a>, <a href={href('licence', lang)}>licence</a> page).
+      </p>
+
+      <h2>Where does the evaluation stand?</h2>
+      <p>
+        Designed according to the recommendations of ANSSI (the French national cybersecurity agency). Neither certified nor
+        qualified to date. A CSPN evaluation file is in preparation, with a public
+        <a href={repoFile('docs/cible-de-securite.md')}>security target</a> {inFrench}: the evaluation is the goal, it has
+        not been obtained. Hirzla has not yet had an independent external audit. It claims compliance with no standard; the
+        guide <a href={guide('recommandations-anssi-cnil')}>ANSSI and CNIL recommendations</a> sets out what these French
+        authorities advise for passwords.
+      </p>
+      <p>
+        Hirzla is part of the Hornn range (PAM bastion). An
+        <a href={repoFile('docs/integration-hornn.md')}>integration specification</a> {inFrench} describes how the bastion
+        agent uses a Hirzla secret without the user seeing it.
+      </p>
+
+      <h2>What to know before choosing</h2>
+      <ul>
+        <li>No published mobile application: Android and iOS are in development.</li>
+        <li>No web interface: each member uses the desktop application, the command line or the extension.</li>
+        <li>The server knows some metadata: identifiers, padded sizes, connection times, the graph of operations. Never any content or locker name.</li>
+        <li>You run the server: backups, certificates and safekeeping of the seal shares are your responsibility.</li>
+      </ul>
+      <p>
+        To see how Hirzla compares with the team plans of Bitwarden, 1Password or Proton Pass, see the
+        <a href={href('comparatif', lang)}>comparison</a>.
+      </p>
+    </div>
+  </section>
+
+  <Cta
+    title="Evaluate Server mode in-house"
+    text="A Linux server, a few workstations, trustees for the seal: everything is free and documented."
+    primary={{ href: href('serveur', lang), label: 'Discover Server mode' }}
+    secondary={{ href: href('contact', lang), label: 'Contact us' }}
+  />
+</Base>

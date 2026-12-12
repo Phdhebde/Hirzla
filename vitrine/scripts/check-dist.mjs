@@ -7,10 +7,15 @@
 //  - scripts: no cookie, no storage but the theme key, no network call but api.github.com;
 //  - download links only under https://github.com/Phdhebde/Hirzla/releases/download/;
 //  - one h1, a unique <title> ≤ 60 characters and a unique description ≤ 155 per page;
-//  - no "http://" link.
+//  - no "http://" link, no internal link to a missing page;
+//  - languages: <html lang> matches the address (/en/… is English), every indexable page has
+//    hreflang links including x-default, and each hreflang points to an existing page of
+//    that language which links back.
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANG_INFO, langFromPath } from '../src/i18n/langs.ts';
+import { ROUTES, CODE_SIGNING_LANG } from '../src/i18n/routes.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const production = process.argv.includes('--production');
@@ -38,7 +43,11 @@ const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&
 const titles = new Map();
 const descs = new Map();
 const linkDomains = new Map();
+const internalLinks = [];
+const hreflangs = new Map(); // URL → { file, lang, links: [{ hreflang, href }] }
 let todo = 0;
+const SITE = 'https://hirzla.fr';
+const routeOf = (r) => (r === 'index.html' ? '/' : r.endsWith('/index.html') ? `/${r.slice(0, -'index.html'.length)}` : `/${r}`);
 
 for (const f of html) {
   const s = await readFile(f, 'utf8');
@@ -59,7 +68,7 @@ for (const f of html) {
   if (/<style[\s>]/.test(s)) err(r, 'inline <style>');
   if (/\sstyle="/.test(s)) err(r, 'style="" attribute');
   if (/\son[a-z]+="/i.test(s.replace(/<script[\s\S]*?<\/script>/g, ''))) err(r, 'event handler attribute');
-  if (/javascript:/i.test(s)) err(r, 'javascript: URL');
+  if (/(href|src|action)="\s*javascript:/i.test(s)) err(r, 'javascript: URL');
   if (/<iframe|<object|<embed/i.test(s)) err(r, 'embedded third-party frame or object');
 
   // Loaded resources must be local.
@@ -79,6 +88,7 @@ for (const f of html) {
     const href = decode(m[1]);
     if (href.startsWith('http://')) err(r, `insecure link ${href}`);
     if (href.includes('/releases/download/') && !href.startsWith(DOWNLOAD_PREFIX)) err(r, `download link outside the releases: ${href}`);
+    if (href.startsWith('/') && !href.startsWith('//')) internalLinks.push([r, href]);
     if (/^https:\/\//.test(href)) {
       const host = new URL(href).host;
       linkDomains.set(host, (linkDomains.get(host) ?? 0) + 1);
@@ -88,7 +98,19 @@ for (const f of html) {
   // SEO basics (404/500 excepted from uniqueness).
   const h1 = (s.match(/<h1[\s>]/g) ?? []).length;
   if (h1 !== 1) err(r, `${h1} h1 elements`);
-  if (!/<html lang="(fr|en)"/.test(s)) err(r, 'missing lang');
+  // Language of the page: from its address; the code signing policy is an English page at the root.
+  const route = routeOf(r);
+  const htmlLang = /<html lang="([^"]+)"/.exec(s)?.[1];
+  const expected = route === ROUTES.codeSigning.fr ? CODE_SIGNING_LANG : langFromPath(route);
+  if (!htmlLang) err(r, 'missing lang');
+  else if (!/^(404|500)\.html$/.test(r) && htmlLang !== LANG_INFO[expected].html) err(r, `<html lang="${htmlLang}"> but the address is in "${expected}"`);
+  const noindex = /<meta name="robots" content="noindex/.test(s);
+  if (!noindex && !/^(404|500)\.html$/.test(r)) {
+    const links = [...s.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => ({ hreflang: m[1], href: m[2] }));
+    if (!links.some((l) => l.hreflang === 'x-default')) err(r, 'no hreflang x-default');
+    if (!links.some((l) => l.href === SITE + route)) err(r, 'no hreflang to the page itself');
+    hreflangs.set(SITE + route, { file: r, lang: htmlLang, links });
+  }
   const title = decode(/<title>([\s\S]*?)<\/title>/.exec(s)?.[1] ?? '');
   const desc = decode(/<meta name="description" content="([^"]*)"/.exec(s)?.[1] ?? '');
   if (!title) err(r, 'missing <title>');
@@ -105,6 +127,29 @@ for (const f of html) {
 
   const n = (s.match(/À REMPLIR/g) ?? []).length;
   if (n) { todo += n; warnings.push(`${r}: ${n} «À REMPLIR»`); }
+}
+
+// hreflang: each version exists, has the announced language, and links back.
+for (const [url, page] of hreflangs) {
+  for (const l of page.links) {
+    if (l.hreflang === 'x-default') {
+      if (!hreflangs.has(l.href)) err(page.file, `x-default ${l.href} is not an indexable page`);
+      continue;
+    }
+    const target = hreflangs.get(l.href);
+    if (!target) { err(page.file, `hreflang ${l.hreflang} → ${l.href}: no such indexable page`); continue; }
+    if (target.lang !== l.hreflang) err(page.file, `hreflang ${l.hreflang} → ${l.href}, whose <html lang> is ${target.lang}`);
+    if (!target.links.some((b) => b.href === url && b.hreflang === page.lang)) err(page.file, `hreflang ${l.hreflang} → ${l.href}, which does not link back`);
+  }
+}
+
+// Internal links: the target exists in dist/.
+const exists = new Set(files.map(rel));
+for (const [r, href] of internalLinks) {
+  const p = decodeURIComponent(href.split(/[?#]/)[0]).replace(/^\//, '');
+  if (!p) continue;
+  const ok = exists.has(p) || exists.has(`${p.replace(/\/$/, '')}/index.html`) || exists.has(p.replace(/\/$/, ''));
+  if (!ok) err(r, `internal link to a missing page: ${href}`);
 }
 
 // Stylesheets: no remote import, font or image.

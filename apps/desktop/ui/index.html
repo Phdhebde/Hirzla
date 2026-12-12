@@ -52,7 +52,7 @@
 
   <!-- Several vaults (ADR 0085): one tab per registered vault, above every screen. Hidden
        with a single vault. The aliases come from the vault registry, never from a vault. -->
-  <nav id="coffres" class="coffres" aria-label="Coffres" hidden>
+  <nav data-i18n-attr="aria-label:waiting.vaults" id="coffres" class="coffres" aria-label="Coffres" hidden>
     <ul id="coffres-liste" class="coffres-liste"></ul>
   </nav>
 
@@ -63,13 +63,13 @@
         <span class="symbole" aria-hidden="true"></span>
         <span class="logotype">HIRZLA</span>
       </div>
-      <h1 class="titre-ecran" id="attente-titre" tabindex="-1">Connexion au noyau…</h1>
-      <p id="attente-texte" class="texte-secondaire">L'application démarre le noyau Hirzla, qui seul détient les clés.</p>
+      <h1 data-i18n="waiting.title" class="titre-ecran" id="attente-titre" tabindex="-1">Connexion au noyau…</h1>
+      <p data-i18n="waiting.text" id="attente-texte" class="texte-secondaire">L'application démarre le noyau Hirzla, qui seul détient les clés.</p>
       <div id="attente-erreur" class="alerte" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
-      <button id="attente-reessayer" class="bouton bouton-principal" type="button" hidden>Réessayer</button>
+      <button data-i18n="waiting.retry" id="attente-reessayer" class="bouton bouton-principal" type="button" hidden>Réessayer</button>
     </div>
   </main>
 
@@ -77,65 +77,65 @@
        secrets. Each step is a section; app.js shows one at a time. -->
   <main id="ecran-creation" class="ecran ecran-centre" data-ecran="creation" hidden>
     <div class="parcours">
-      <ol class="parcours-etapes" aria-label="Étapes de la création">
-        <li data-pour="bienvenue">Bienvenue</li>
-        <li data-pour="mot-de-passe">Mot de passe</li>
-        <li data-pour="recouvrement">Recouvrement</li>
-        <li data-pour="pret">Premiers secrets</li>
+      <ol data-i18n-attr="aria-label:onboarding.steps" class="parcours-etapes" aria-label="Étapes de la création">
+        <li data-i18n="onboarding.stepWelcome" data-pour="bienvenue">Bienvenue</li>
+        <li data-i18n="common.password" data-pour="mot-de-passe">Mot de passe</li>
+        <li data-i18n="onboarding.stepRecovery" data-pour="recouvrement">Recouvrement</li>
+        <li data-i18n="onboarding.stepReady" data-pour="pret">Premiers secrets</li>
       </ol>
 
       <section class="etape" data-etape="bienvenue" aria-labelledby="bienvenue-titre">
         <span class="symbole symbole-accueil" aria-hidden="true"></span>
-        <h1 id="bienvenue-titre" class="titre-etape" tabindex="-1">Bienvenue dans Hirzla</h1>
-        <p class="texte-secondaire">Un coffre-fort pour vos mots de passe, clés SSH et codes à usage unique. Il vit
+        <h1 data-i18n="onboarding.welcomeTitle" id="bienvenue-titre" class="titre-etape" tabindex="-1">Bienvenue dans Hirzla</h1>
+        <p data-i18n="onboarding.welcomeText" class="texte-secondaire">Un coffre-fort pour vos mots de passe, clés SSH et codes à usage unique. Il vit
           sur ce poste, et vous seul l'ouvrez.</p>
         <ul class="atouts">
           <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-casier"/></svg></span>
-            <span><strong>Chiffré sur ce poste</strong>
-            <span class="texte-secondaire">Une suite hybride, classique et post-quantique, scelle chaque secret.</span></span></li>
+            <span><strong data-i18n="onboarding.encrypted">Chiffré sur ce poste</strong>
+            <span data-i18n="onboarding.encryptedText" class="texte-secondaire">Une suite hybride, classique et post-quantique, scelle chaque secret.</span></span></li>
           <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-verrou"/></svg></span>
-            <span><strong>Une seule clé : votre mot de passe maître</strong>
-            <span class="texte-secondaire">Personne ne peut le réinitialiser, pas même l'éditeur.</span></span></li>
+            <span><strong data-i18n="onboarding.oneKey">Une seule clé : votre mot de passe maître</strong>
+            <span data-i18n="onboarding.oneKeyText" class="texte-secondaire">Personne ne peut le réinitialiser, pas même l'éditeur.</span></span></li>
           <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-serveur"/></svg></span>
-            <span><strong>Rien ne quitte ce poste</strong>
-            <span class="texte-secondaire">Sans serveur configuré, aucun envoi réseau.</span></span></li>
+            <span><strong data-i18n="onboarding.local">Rien ne quitte ce poste</strong>
+            <span data-i18n="onboarding.localText" class="texte-secondaire">Sans serveur configuré, aucun envoi réseau.</span></span></li>
         </ul>
-        <button id="parcours-commencer" class="bouton bouton-principal bouton-large" type="button">Créer mon coffre</button>
+        <button data-i18n="onboarding.start" id="parcours-commencer" class="bouton bouton-principal bouton-large" type="button">Créer mon coffre</button>
       </section>
 
       <form id="form-creation" class="etape" data-etape="mot-de-passe" aria-labelledby="creation-titre" novalidate hidden>
-        <button class="lien parcours-retour" type="button" data-vers="bienvenue">Retour</button>
-        <h1 id="creation-titre" class="titre-etape" tabindex="-1">Choisissez votre mot de passe maître</h1>
-        <p class="texte-secondaire">C'est le seul mot de passe à retenir. Il ne peut pas être récupéré : sans lui, seul
+        <button data-i18n="onboarding.back" class="lien parcours-retour" type="button" data-vers="bienvenue">Retour</button>
+        <h1 data-i18n="onboarding.passwordTitle" id="creation-titre" class="titre-etape" tabindex="-1">Choisissez votre mot de passe maître</h1>
+        <p data-i18n="onboarding.passwordText" class="texte-secondaire">C'est le seul mot de passe à retenir. Il ne peut pas être récupéré : sans lui, seul
           un kit de recouvrement rouvre le coffre.</p>
         <label class="champ">
-          <span class="champ-libelle">Mot de passe maître</span>
+          <span data-i18n="common.masterPassword" class="champ-libelle">Mot de passe maître</span>
           <input id="creation-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
                  spellcheck="false" required minlength="12" maxlength="1024" aria-describedby="creation-criteres creation-aide">
         </label>
         <label class="champ">
-          <span class="champ-libelle">Confirmation</span>
+          <span data-i18n="common.confirmation" class="champ-libelle">Confirmation</span>
           <input id="creation-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
                  spellcheck="false" required minlength="12" maxlength="1024">
         </label>
         <ul id="creation-criteres" class="criteres">
-          <li data-critere="longueur">Au moins 12 caractères</li>
-          <li data-critere="identiques">Les deux saisies sont identiques</li>
+          <li data-i18n="onboarding.criterionLength" data-critere="longueur">Au moins 12 caractères</li>
+          <li data-i18n="onboarding.criterionSame" data-critere="identiques">Les deux saisies sont identiques</li>
         </ul>
-        <p id="creation-aide" class="aide">Une phrase de plusieurs mots est plus facile à retenir et plus difficile à
+        <p data-i18n="onboarding.passwordHelp" id="creation-aide" class="aide">Une phrase de plusieurs mots est plus facile à retenir et plus difficile à
           deviner.</p>
         <div id="creation-erreur" class="alerte" role="alert" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
           <p></p>
         </div>
-        <button class="bouton bouton-principal bouton-large" type="submit">Créer le coffre</button>
-        <p class="aide">La création calibre le chiffrement sur ce poste : comptez quelques secondes.</p>
+        <button data-i18n="onboarding.create" class="bouton bouton-principal bouton-large" type="submit">Créer le coffre</button>
+        <p data-i18n="onboarding.createHelp" class="aide">La création calibre le chiffrement sur ce poste : comptez quelques secondes.</p>
       </form>
 
       <section class="etape" data-etape="recouvrement" aria-labelledby="parcours-kit-titre" hidden>
-        <p class="etat etat-ouvert"><span class="forme forme-rond" aria-hidden="true"></span>Coffre créé. Il est ouvert.</p>
-        <h1 id="parcours-kit-titre" class="titre-etape" tabindex="-1">Prévoyez l'oubli du mot de passe maître</h1>
-        <p class="texte-secondaire">Le kit de recouvrement partage une clé de secours en 3 parts ; 2 d'entre elles
+        <p class="etat etat-ouvert"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="onboarding.created">Coffre créé. Il est ouvert.</span></p>
+        <h1 data-i18n="onboarding.kitTitle" id="parcours-kit-titre" class="titre-etape" tabindex="-1">Prévoyez l'oubli du mot de passe maître</h1>
+        <p data-i18n="onboarding.kitText" class="texte-secondaire">Le kit de recouvrement partage une clé de secours en 3 parts ; 2 d'entre elles
           rouvrent le coffre. Remettez chaque part à une personne de confiance différente : une part seule ne révèle
           rien.</p>
         <div id="parcours-kit-erreur" class="alerte" role="alert" hidden>
@@ -143,27 +143,27 @@
           <p></p>
         </div>
         <div id="parcours-kit-resultat" class="encadre" role="status" hidden></div>
-        <button id="parcours-kit" class="bouton bouton-principal bouton-large" type="button">Créer le kit de recouvrement…</button>
-        <button id="parcours-kit-suite" class="bouton bouton-principal bouton-large" type="button" hidden>Continuer</button>
-        <button id="parcours-kit-passer" class="lien parcours-passer" type="button">Plus tard, depuis les réglages</button>
+        <button data-i18n="onboarding.kitCreate" id="parcours-kit" class="bouton bouton-principal bouton-large" type="button">Créer le kit de recouvrement…</button>
+        <button data-i18n="common.continue" id="parcours-kit-suite" class="bouton bouton-principal bouton-large" type="button" hidden>Continuer</button>
+        <button data-i18n="onboarding.kitLater" id="parcours-kit-passer" class="lien parcours-passer" type="button">Plus tard, depuis les réglages</button>
       </section>
 
       <section class="etape" data-etape="pret" aria-labelledby="parcours-pret-titre" hidden>
-        <h1 id="parcours-pret-titre" class="titre-etape" tabindex="-1">Votre coffre est prêt</h1>
-        <p class="texte-secondaire">Ajoutez vos premiers secrets, ou reprenez ceux d'un autre gestionnaire.</p>
+        <h1 data-i18n="onboarding.readyTitle" id="parcours-pret-titre" class="titre-etape" tabindex="-1">Votre coffre est prêt</h1>
+        <p data-i18n="onboarding.readyText" class="texte-secondaire">Ajoutez vos premiers secrets, ou reprenez ceux d'un autre gestionnaire.</p>
         <div class="choix">
           <button id="parcours-importer" class="choix-carte" type="button">
             <span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-fichier"/></svg></span>
-            <span><strong>Importer</strong>
-            <span class="texte-secondaire">Bitwarden, Chrome, Firefox, KeePass…</span></span>
+            <span><strong data-i18n="common.import">Importer</strong>
+            <span data-i18n="onboarding.importSources" class="texte-secondaire">Bitwarden, Chrome, Firefox, KeePass…</span></span>
           </button>
           <button id="parcours-ajouter" class="choix-carte" type="button">
             <span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-plus"/></svg></span>
-            <span><strong>Créer un premier secret</strong>
-            <span class="texte-secondaire">Un mot de passe, une clé SSH, une note.</span></span>
+            <span><strong data-i18n="onboarding.firstSecret">Créer un premier secret</strong>
+            <span data-i18n="onboarding.firstSecretText" class="texte-secondaire">Un mot de passe, une clé SSH, une note.</span></span>
           </button>
         </div>
-        <button id="parcours-ouvrir" class="bouton bouton-secondaire bouton-large" type="button">Ouvrir mon coffre</button>
+        <button data-i18n="onboarding.open" id="parcours-ouvrir" class="bouton bouton-secondaire bouton-large" type="button">Ouvrir mon coffre</button>
       </section>
     </div>
   </main>
@@ -175,34 +175,34 @@
         <span class="symbole" aria-hidden="true"></span>
         <span class="logotype">HIRZLA</span>
       </div>
-      <p class="etat etat-scelle"><span class="forme forme-carre" aria-hidden="true"></span>Le coffre est verrouillé.</p>
-      <h1 class="titre-ecran" tabindex="-1">Ouvrir le coffre</h1>
+      <p class="etat etat-scelle"><span class="forme forme-carre" aria-hidden="true"></span><span data-i18n="unlock.locked">Le coffre est verrouillé.</span></p>
+      <h1 data-i18n="common.unlockVault" class="titre-ecran" tabindex="-1">Ouvrir le coffre</h1>
       <!-- Hardware method first, when one is usable on this workstation (ADR 0075). -->
       <div id="deverrouillage-materiel" hidden>
         <label id="deverrouillage-pin-champ" class="champ" hidden>
-          <span class="champ-libelle">Code PIN de la clé de sécurité</span>
+          <span data-i18n="common.pinLabel" class="champ-libelle">Code PIN de la clé de sécurité</span>
           <input id="deverrouillage-pin" class="saisie saisie-mono" type="password" autocomplete="off"
                  spellcheck="false" maxlength="63">
         </label>
-        <button id="deverrouillage-materiel-bouton" class="bouton bouton-principal bouton-large" type="button">Ouvrir avec Windows Hello</button>
-        <p class="texte-secondaire separateur-ou">ou avec le mot de passe maître</p>
+        <button data-i18n="unlock.withHello" id="deverrouillage-materiel-bouton" class="bouton bouton-principal bouton-large" type="button">Ouvrir avec Windows Hello</button>
+        <p data-i18n="unlock.or" class="texte-secondaire separateur-ou">ou avec le mot de passe maître</p>
       </div>
       <label class="champ">
-        <span class="champ-libelle">Mot de passe maître</span>
+        <span data-i18n="common.masterPassword" class="champ-libelle">Mot de passe maître</span>
         <span class="saisie-groupe">
           <input id="deverrouillage-mdp" class="saisie saisie-mono" type="password" autocomplete="current-password"
                  spellcheck="false" required maxlength="1024" aria-describedby="deverrouillage-majuscules">
-          <button id="deverrouillage-voir" class="bouton bouton-icone" type="button" aria-pressed="false"
+          <button data-i18n-attr="aria-label:unlock.showPassword" id="deverrouillage-voir" class="bouton bouton-icone" type="button" aria-pressed="false"
                   aria-label="Afficher le mot de passe maître" aria-controls="deverrouillage-mdp"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-oeil"/></svg></button>
         </span>
       </label>
-      <p id="deverrouillage-majuscules" class="avertissement" hidden><span class="forme forme-triangle" aria-hidden="true"></span>Verrouillage des majuscules activé.</p>
+      <p id="deverrouillage-majuscules" class="avertissement" hidden><span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="unlock.capsLock">Verrouillage des majuscules activé.</span></p>
       <div id="deverrouillage-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
-      <button class="bouton bouton-principal bouton-large" type="submit">Ouvrir</button>
-      <button id="lien-recouvrement" class="lien" type="button" hidden>Mot de passe perdu ? Ouvrir avec le kit de recouvrement</button>
+      <button data-i18n="unlock.submit" class="bouton bouton-principal bouton-large" type="submit">Ouvrir</button>
+      <button data-i18n="unlock.lostPassword" id="lien-recouvrement" class="lien" type="button" hidden>Mot de passe perdu ? Ouvrir avec le kit de recouvrement</button>
     </form>
   </main>
 
@@ -214,18 +214,18 @@
         <span class="logotype">HIRZLA</span>
       </div>
       <div class="recherche" role="search">
-        <label for="recherche" class="visuellement-cache">Rechercher un secret</label>
+        <label data-i18n="header.searchLabel" for="recherche" class="visuellement-cache">Rechercher un secret</label>
         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
-        <input id="recherche" class="saisie" type="search" placeholder="Filtrer la liste" autocomplete="off"
+        <input data-i18n-attr="placeholder:header.filter" id="recherche" class="saisie" type="search" placeholder="Filtrer la liste" autocomplete="off"
                spellcheck="false" maxlength="256">
-        <button id="bouton-palette" class="touche" type="button" title="Aller à un secret ou à une action (Ctrl+K)">Ctrl K</button>
+        <button data-i18n-attr="title:header.paletteTitle" id="bouton-palette" class="touche" type="button" title="Aller à un secret ou à une action (Ctrl+K)">Ctrl K</button>
       </div>
-      <button id="bouton-nouveau" class="bouton bouton-principal" type="button" title="Nouveau secret (Ctrl+N)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span class="libelle">Nouveau secret</span></button>
-      <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span id="etat-coffre-texte">Coffre ouvert</span><span id="etat-coffre-delai" class="etat-delai"></span></p>
-      <button id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
+      <button data-i18n-attr="title:header.newTitle" id="bouton-nouveau" class="bouton bouton-principal" type="button" title="Nouveau secret (Ctrl+N)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="common.newSecret" class="libelle">Nouveau secret</span></button>
+      <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlocked" id="etat-coffre-texte">Coffre ouvert</span><span id="etat-coffre-delai" class="etat-delai"></span></p>
+      <button data-i18n-attr="title:header.serverState" id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
               title="Voir l'état de la connexion au serveur"></button>
-      <button id="bouton-synchroniser" class="bouton bouton-secondaire" type="button" hidden>Synchroniser</button>
-      <button id="bouton-verrouiller" class="bouton bouton-secondaire" type="button" title="Verrouiller (Ctrl+L)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg><span class="libelle">Verrouiller</span></button>
+      <button data-i18n="header.sync" id="bouton-synchroniser" class="bouton bouton-secondaire" type="button" hidden>Synchroniser</button>
+      <button data-i18n-attr="title:header.lockTitle" id="bouton-verrouiller" class="bouton bouton-secondaire" type="button" title="Verrouiller (Ctrl+L)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg><span data-i18n="header.lock" class="libelle">Verrouiller</span></button>
     </header>
 
     <!-- Server mode alerts: suspect key log, alerts about your keys, lost access, unconfirmed
@@ -236,25 +236,25 @@
         <p id="bandeau-titre" class="bandeau-titre"></p>
         <p id="bandeau-detail"></p>
       </div>
-      <button id="bandeau-voir" class="bouton bouton-secondaire bouton-petit" type="button">Voir le détail</button>
+      <button data-i18n="header.bannerDetails" id="bandeau-voir" class="bouton bouton-secondaire bouton-petit" type="button">Voir le détail</button>
     </div>
 
-    <nav class="navigation" aria-label="Sections">
-      <h2 class="nav-titre">Coffre</h2>
+    <nav data-i18n-attr="aria-label:nav.sections" class="navigation" aria-label="Sections">
+      <h2 data-i18n="common.vault" class="nav-titre">Coffre</h2>
       <ul class="nav-liste">
-        <li><button class="nav-lien" type="button" data-vue="accueil" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-accueil"/></svg><span class="nav-nom">Accueil</span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="tous"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span class="nav-nom">Tous les secrets</span><span class="compte" id="compte-tous" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="favoris"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span class="nav-nom">Favoris</span><span class="compte" id="compte-favoris" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="corbeille"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span class="nav-nom">Corbeille</span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="accueil" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-accueil"/></svg><span data-i18n="nav.home" class="nav-nom">Accueil</span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="tous"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span data-i18n="common.allSecrets" class="nav-nom">Tous les secrets</span><span class="compte" id="compte-tous" aria-hidden="true"></span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="favoris"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span data-i18n="common.favorites" class="nav-nom">Favoris</span><span class="compte" id="compte-favoris" aria-hidden="true"></span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="corbeille"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span data-i18n="nav.trash" class="nav-nom">Corbeille</span></button></li>
       </ul>
-      <h2 class="nav-titre" id="titre-casiers">Casiers</h2>
+      <h2 data-i18n="common.lockers" class="nav-titre" id="titre-casiers">Casiers</h2>
       <ul id="liste-casiers" class="nav-liste" aria-labelledby="titre-casiers"></ul>
-      <button id="bouton-casier-partage" class="nav-lien nav-action" type="button" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span class="nav-nom">Nouveau casier partagé…</span></button>
-      <h2 class="nav-titre">Outils</h2>
+      <button id="bouton-casier-partage" class="nav-lien nav-action" type="button" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="nav.newSharedLocker" class="nav-nom">Nouveau casier partagé…</span></button>
+      <h2 data-i18n="nav.tools" class="nav-titre">Outils</h2>
       <ul class="nav-liste">
-        <li><button class="nav-lien" type="button" data-vue="generateur" title="Générateur (Ctrl+G)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg><span class="nav-nom">Générateur</span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="serveur"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-serveur"/></svg><span class="nav-nom">Serveur</span><span class="compte compte-alerte" id="compte-serveur" hidden></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-reglages"/></svg><span class="nav-nom">Réglages</span></button></li>
+        <li><button data-i18n-attr="title:nav.generatorTitle" class="nav-lien" type="button" data-vue="generateur" title="Générateur (Ctrl+G)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg><span data-i18n="common.generator" class="nav-nom">Générateur</span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="serveur"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-serveur"/></svg><span data-i18n="common.server" class="nav-nom">Serveur</span><span class="compte compte-alerte" id="compte-serveur" hidden></span></button></li>
+        <li><button class="nav-lien" type="button" data-vue="reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-reglages"/></svg><span data-i18n="common.settings" class="nav-nom">Réglages</span></button></li>
       </ul>
     </nav>
 
@@ -262,40 +262,40 @@
          lockers. Built by home.js from the listing; nothing secret is shown here. -->
     <main id="vue-accueil" class="vue vue-page vue-large accueil" data-vue="accueil">
       <header class="accueil-entete">
-        <h1 id="accueil-titre" class="titre-accueil" tabindex="-1">Bonjour</h1>
+        <h1 data-i18n="home.hello" id="accueil-titre" class="titre-accueil" tabindex="-1">Bonjour</h1>
         <p id="accueil-resume" class="texte-secondaire"></p>
       </header>
 
       <section id="accueil-demarrer" class="accueil-bloc" aria-labelledby="accueil-demarrer-titre" hidden>
         <div class="accueil-bloc-entete">
-          <h2 id="accueil-demarrer-titre" class="titre-bloc">Bien démarrer</h2>
+          <h2 data-i18n="home.start" id="accueil-demarrer-titre" class="titre-bloc">Bien démarrer</h2>
           <span id="accueil-progression" class="texte-secondaire"></span>
-          <button id="accueil-masquer" class="lien accueil-masquer" type="button">Masquer</button>
+          <button data-i18n="common.hide" id="accueil-masquer" class="lien accueil-masquer" type="button">Masquer</button>
         </div>
         <ul id="accueil-etapes" class="cartes-demarrer"></ul>
       </section>
 
       <section id="accueil-vide" class="accueil-vide" aria-labelledby="accueil-vide-titre" hidden>
         <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-secret"/></svg></span>
-        <h2 id="accueil-vide-titre" class="titre-bloc">Votre coffre est vide</h2>
-        <p class="texte-secondaire">Créez un premier secret, ou importez ceux d'un autre gestionnaire.</p>
+        <h2 data-i18n="home.empty" id="accueil-vide-titre" class="titre-bloc">Votre coffre est vide</h2>
+        <p data-i18n="home.emptyText" class="texte-secondaire">Créez un premier secret, ou importez ceux d'un autre gestionnaire.</p>
         <div class="ligne-actions">
-          <button id="accueil-vide-creer" class="bouton bouton-principal" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Nouveau secret</button>
-          <button id="accueil-vide-importer" class="bouton bouton-secondaire" type="button">Importer…</button>
+          <button id="accueil-vide-creer" class="bouton bouton-principal" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="common.newSecret">Nouveau secret</span></button>
+          <button data-i18n="home.importMore" id="accueil-vide-importer" class="bouton bouton-secondaire" type="button">Importer…</button>
         </div>
       </section>
 
       <section id="accueil-favoris-bloc" class="accueil-bloc" aria-labelledby="accueil-favoris-titre" hidden>
         <div class="accueil-bloc-entete">
-          <h2 id="accueil-favoris-titre" class="titre-bloc">Favoris</h2>
-          <button id="accueil-favoris-tout" class="lien" type="button">Tout voir</button>
+          <h2 data-i18n="common.favorites" id="accueil-favoris-titre" class="titre-bloc">Favoris</h2>
+          <button data-i18n="home.seeAll" id="accueil-favoris-tout" class="lien" type="button">Tout voir</button>
         </div>
         <ul id="accueil-favoris" class="cartes-secrets"></ul>
       </section>
 
       <section id="accueil-casiers-bloc" class="accueil-bloc" aria-labelledby="accueil-casiers-titre" hidden>
         <div class="accueil-bloc-entete">
-          <h2 id="accueil-casiers-titre" class="titre-bloc">Casiers</h2>
+          <h2 data-i18n="common.lockers" id="accueil-casiers-titre" class="titre-bloc">Casiers</h2>
         </div>
         <ul id="accueil-casiers" class="cartes-casiers"></ul>
       </section>
@@ -305,27 +305,27 @@
     <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets" hidden>
       <section class="colonne-liste" aria-labelledby="liste-titre">
         <div class="entete-liste">
-          <h1 id="liste-titre" class="titre-section" tabindex="-1">Tous les secrets</h1>
+          <h1 data-i18n="common.allSecrets" id="liste-titre" class="titre-section" tabindex="-1">Tous les secrets</h1>
           <span id="liste-compte" class="compte-liste"></span>
         </div>
-        <div id="filtres-types" class="filtres" role="group" aria-label="Type de secret">
-          <button class="filtre" type="button" data-type="" aria-pressed="true">Tout <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="password">Mots de passe <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="ssh_key">Clés SSH <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="connexion">Connexions <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="note">Notes <span class="filtre-compte"></span></button>
+        <div data-i18n-attr="aria-label:list.typeGroup" id="filtres-types" class="filtres" role="group" aria-label="Type de secret">
+          <button class="filtre" type="button" data-type="" aria-pressed="true"><span data-i18n="list.typeAll">Tout</span> <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="password"><span data-i18n="list.typePasswords">Mots de passe</span> <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="ssh_key"><span data-i18n="list.typeSshKeys">Clés SSH</span> <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="connexion"><span data-i18n="list.typeConnections">Connexions</span> <span class="filtre-compte"></span></button>
+          <button class="filtre" type="button" data-type="note"><span data-i18n="common.notes">Notes</span> <span class="filtre-compte"></span></button>
         </div>
         <div id="liste-casier-partage" class="entete-casier" hidden>
           <p id="liste-casier-role" class="texte-secondaire"></p>
-          <button id="liste-membres" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-membres"/></svg>Membres et rôles</button>
+          <button id="liste-membres" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-membres"/></svg><span data-i18n="list.members">Membres et rôles</span></button>
         </div>
         <div id="liste-dossier" class="entete-casier entete-dossier" hidden>
           <p id="liste-dossier-chemin" class="texte-secondaire"></p>
           <div class="ligne-actions">
-            <button id="dossier-nouveau" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Nouveau dossier</button>
-            <button id="dossier-renommer" class="bouton bouton-secondaire bouton-petit" type="button">Renommer</button>
-            <button id="dossier-deplacer" class="bouton bouton-secondaire bouton-petit" type="button">Déplacer…</button>
-            <button id="dossier-supprimer" class="bouton bouton-secondaire bouton-petit" type="button">Supprimer…</button>
+            <button id="dossier-nouveau" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="list.newFolder">Nouveau dossier</span></button>
+            <button data-i18n="common.rename" id="dossier-renommer" class="bouton bouton-secondaire bouton-petit" type="button">Renommer</button>
+            <button data-i18n="common.move" id="dossier-deplacer" class="bouton bouton-secondaire bouton-petit" type="button">Déplacer…</button>
+            <button data-i18n="list.deleteFolder" id="dossier-supprimer" class="bouton bouton-secondaire bouton-petit" type="button">Supprimer…</button>
           </div>
         </div>
         <ul id="liste-secrets" class="liste-secrets" role="listbox" aria-labelledby="liste-titre" tabindex="0"></ul>
@@ -334,7 +334,7 @@
       <section id="fiche" class="fiche" aria-labelledby="fiche-titre" aria-live="off">
         <div id="fiche-vide" class="vide vide-fiche">
           <span class="symbole symbole-pale" aria-hidden="true"></span>
-          <p>Choisissez un secret dans la liste.</p>
+          <p data-i18n="record.empty">Choisissez un secret dans la liste.</p>
         </div>
         <article id="fiche-contenu" hidden>
           <header class="fiche-entete">
@@ -344,15 +344,15 @@
               <h2 id="fiche-titre" class="titre-fiche" tabindex="-1"></h2>
             </div>
             <div class="fiche-actions">
-              <button id="fiche-favori" class="bouton bouton-icone" type="button" aria-pressed="false" aria-label="Favori"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg></button>
-              <button id="fiche-modifier" class="bouton bouton-secondaire" type="button">Modifier</button>
-              <button id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Restaurer</button>
+              <button data-i18n-attr="aria-label:common.favorite" id="fiche-favori" class="bouton bouton-icone" type="button" aria-pressed="false" aria-label="Favori"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg></button>
+              <button data-i18n="common.edit" id="fiche-modifier" class="bouton bouton-secondaire" type="button">Modifier</button>
+              <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Restaurer</button>
               <details id="fiche-menu" class="menu">
-                <summary class="bouton bouton-icone" aria-label="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></summary>
+                <summary data-i18n-attr="aria-label:record.more" class="bouton bouton-icone" aria-label="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></summary>
                 <div class="menu-liste">
-                  <button id="fiche-deplacer" class="menu-action" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier"/></svg>Déplacer…</button>
-                  <button id="fiche-historique" class="menu-action" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-historique"/></svg>Historique</button>
-                  <button id="fiche-supprimer" class="menu-action menu-danger" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span id="fiche-supprimer-texte">Mettre à la corbeille</span></button>
+                  <button id="fiche-deplacer" class="menu-action" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier"/></svg><span data-i18n="common.move">Déplacer…</span></button>
+                  <button id="fiche-historique" class="menu-action" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-historique"/></svg><span data-i18n="common.history">Historique</span></button>
+                  <button id="fiche-supprimer" class="menu-action menu-danger" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span data-i18n="record.toTrash" id="fiche-supprimer-texte">Mettre à la corbeille</span></button>
                 </div>
               </details>
             </div>
@@ -366,30 +366,30 @@
     <!-- Generator. -->
     <main id="vue-generateur" class="vue vue-page vue-large" data-vue="generateur" hidden>
       <div class="entete-generateur">
-        <h1 class="titre-section" tabindex="-1">Générateur</h1>
-        <div id="generateur-modes" class="segments" role="group" aria-label="Mode de génération">
-          <button class="segment" type="button" data-mode="characters" aria-pressed="true">Caractères</button>
-          <button class="segment" type="button" data-mode="passphrase" aria-pressed="false">Phrase de passe</button>
-          <button class="segment" type="button" data-mode="pronounceable" aria-pressed="false">Prononçable</button>
-          <button class="segment" type="button" data-mode="pin" aria-pressed="false">Code PIN</button>
-          <button class="segment" type="button" data-mode="template" aria-pressed="false">Modèle</button>
+        <h1 data-i18n="common.generator" class="titre-section" tabindex="-1">Générateur</h1>
+        <div data-i18n-attr="aria-label:generator.modes" id="generateur-modes" class="segments" role="group" aria-label="Mode de génération">
+          <button data-i18n="generator.modeCharacters" class="segment" type="button" data-mode="characters" aria-pressed="true">Caractères</button>
+          <button data-i18n="generator.modePassphrase" class="segment" type="button" data-mode="passphrase" aria-pressed="false">Phrase de passe</button>
+          <button data-i18n="generator.modePronounceable" class="segment" type="button" data-mode="pronounceable" aria-pressed="false">Prononçable</button>
+          <button data-i18n="generator.modePin" class="segment" type="button" data-mode="pin" aria-pressed="false">Code PIN</button>
+          <button data-i18n="common.pattern" class="segment" type="button" data-mode="template" aria-pressed="false">Modèle</button>
         </div>
       </div>
       <form id="form-generateur" class="colonnes-generateur" novalidate>
         <div class="colonne">
-          <section class="carte" aria-label="Valeur générée">
+          <section data-i18n-attr="aria-label:generator.value" class="carte" aria-label="Valeur générée">
             <div class="resultat-generateur">
               <output id="generateur-resultat" class="valeur-secrete valeur-grande" aria-live="polite"></output>
             </div>
-            <p class="legende-generateur aide"><span>Lettres</span> <span class="car-chiffre">Chiffres</span> <span class="car-symbole">Symboles</span></p>
+            <p class="legende-generateur aide"><span data-i18n="generator.legendLetters">Lettres</span> <span data-i18n="common.digits" class="car-chiffre">Chiffres</span> <span data-i18n="common.symbols" class="car-symbole">Symboles</span></p>
             <div class="ligne-actions">
               <button id="generateur-generer" class="bouton bouton-principal" type="submit">
-                <svg class="icone" aria-hidden="true"><use href="#i-generateur"></use></svg> Générer</button>
-              <button id="generateur-copier" class="bouton bouton-secondaire" type="button" disabled>Copier</button>
-              <button id="generateur-creer" class="bouton bouton-secondaire" type="button" disabled>Créer un secret avec</button>
-              <button id="generateur-lot" class="bouton bouton-secondaire" type="button">Générer un lot de 10</button>
+                <svg class="icone" aria-hidden="true"><use href="#i-generateur"></use></svg> <span data-i18n="common.generate">Générer</span></button>
+              <button data-i18n="common.copy" id="generateur-copier" class="bouton bouton-secondaire" type="button" disabled>Copier</button>
+              <button data-i18n="generator.createWith" id="generateur-creer" class="bouton bouton-secondaire" type="button" disabled>Créer un secret avec</button>
+              <button data-i18n="generator.batch" id="generateur-lot" class="bouton bouton-secondaire" type="button">Générer un lot de 10</button>
             </div>
-            <ol id="generateur-lot-liste" class="lot-generateur" aria-label="Lot de valeurs générées" hidden></ol>
+            <ol data-i18n-attr="aria-label:generator.batchList" id="generateur-lot-liste" class="lot-generateur" aria-label="Lot de valeurs générées" hidden></ol>
             <div id="generateur-erreur" class="alerte" role="alert" hidden>
               <span class="forme forme-triangle" aria-hidden="true"></span>
               <p></p>
@@ -397,162 +397,162 @@
           </section>
           <section class="carte" aria-labelledby="generateur-robustesse-titre">
             <div class="ligne-titre">
-              <h2 id="generateur-robustesse-titre" class="titre-carte">Robustesse</h2>
+              <h2 data-i18n="generator.strength" id="generateur-robustesse-titre" class="titre-carte">Robustesse</h2>
               <span id="generateur-bits" class="mono bits-generateur"></span>
             </div>
             <div class="jauge">
               <progress id="generateur-jauge" class="jauge-barre" max="256" value="0" aria-labelledby="generateur-robustesse-titre"></progress>
               <span id="generateur-cible" class="jauge-cible" aria-hidden="true"></span>
             </div>
-            <p class="jauge-echelle aide"><span>0</span><strong id="generateur-cible-texte"></strong><span>256 bits</span></p>
+            <p class="jauge-echelle aide"><span>0</span><strong id="generateur-cible-texte"></strong><span data-i18n="generator.scaleMax">256 bits</span></p>
             <dl class="tableau-etat tableau-robustesse">
-              <dt>Tirages possibles</dt><dd id="generateur-tirage" class="mono"></dd>
-              <dt>Face à une recherche classique</dt><dd id="generateur-classique"></dd>
-              <dt>Face à une recherche quantique (Grover)</dt><dd id="generateur-quantique"></dd>
+              <dt data-i18n="generator.draws">Tirages possibles</dt><dd id="generateur-tirage" class="mono"></dd>
+              <dt data-i18n="generator.classical">Face à une recherche classique</dt><dd id="generateur-classique"></dd>
+              <dt data-i18n="generator.quantum">Face à une recherche quantique (Grover)</dt><dd id="generateur-quantique"></dd>
             </dl>
-            <p class="aide">Un calculateur quantique divise par deux l'entropie utile d'un secret tiré au hasard. Le profil
+            <p data-i18n="generator.quantumHelp" class="aide">Un calculateur quantique divise par deux l'entropie utile d'un secret tiré au hasard. Le profil
               « Longue durée » vise 256 bits pour en garder 128 dans ce cas.</p>
           </section>
         </div>
         <div class="colonne">
           <section class="carte" aria-labelledby="generateur-profil-titre">
-            <h2 id="generateur-profil-titre" class="titre-carte">Profil</h2>
+            <h2 data-i18n="generator.profile" id="generateur-profil-titre" class="titre-carte">Profil</h2>
             <div id="generateur-profils" class="pastilles" role="group" aria-labelledby="generateur-profil-titre"></div>
-            <p class="aide">Un profil remplit les réglages ci-dessous ; vous pouvez ensuite les ajuster.</p>
+            <p data-i18n="generator.profileHelp" class="aide">Un profil remplit les réglages ci-dessous ; vous pouvez ensuite les ajuster.</p>
           </section>
           <section class="carte" aria-labelledby="generateur-reglages-titre">
-            <h2 id="generateur-reglages-titre" class="titre-carte">Réglages</h2>
+            <h2 data-i18n="common.settings" id="generateur-reglages-titre" class="titre-carte">Réglages</h2>
 
             <div class="panneau-mode" data-mode-panneau="characters">
               <div class="champ">
                 <div class="ligne-titre">
-                  <label class="champ-libelle" for="generateur-longueur">Longueur</label>
-                  <input id="generateur-longueur-nombre" class="saisie saisie-nombre" type="number" min="8" max="256" step="1" value="24" aria-label="Longueur en caractères">
+                  <label data-i18n="generator.length" class="champ-libelle" for="generateur-longueur">Longueur</label>
+                  <input data-i18n-attr="aria-label:generator.lengthLabel" id="generateur-longueur-nombre" class="saisie saisie-nombre" type="number" min="8" max="256" step="1" value="24" aria-label="Longueur en caractères">
                 </div>
                 <input id="generateur-longueur" type="range" min="8" max="256" value="24" class="curseur">
               </div>
-              <div class="familles" role="group" aria-label="Familles de caractères">
-                <div class="famille famille-entete aide"><span class="famille-nom">Famille</span><span>Au moins</span></div>
+              <div data-i18n-attr="aria-label:generator.families" class="familles" role="group" aria-label="Familles de caractères">
+                <div class="famille famille-entete aide"><span data-i18n="generator.family" class="famille-nom">Famille</span><span data-i18n="generator.atLeast">Au moins</span></div>
               <div class="famille">
-                <label class="case famille-nom"><input type="checkbox" id="generateur-minuscules" checked> <span>Minuscules</span> <span class="famille-jeu mono">a à z</span></label>
-                <input id="generateur-minuscules-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : minuscules">
+                <label class="case famille-nom"><input type="checkbox" id="generateur-minuscules" checked> <span data-i18n="generator.lower">Minuscules</span> <span data-i18n="generator.lowerRange" class="famille-jeu mono">a à z</span></label>
+                <input data-i18n-attr="aria-label:generator.lowerMin" id="generateur-minuscules-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : minuscules">
               </div>
               <div class="famille">
-                <label class="case famille-nom"><input type="checkbox" id="generateur-majuscules" checked> <span>Majuscules</span> <span class="famille-jeu mono">A à Z</span></label>
-                <input id="generateur-majuscules-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : majuscules">
+                <label class="case famille-nom"><input type="checkbox" id="generateur-majuscules" checked> <span data-i18n="generator.upper">Majuscules</span> <span data-i18n="generator.upperRange" class="famille-jeu mono">A à Z</span></label>
+                <input data-i18n-attr="aria-label:generator.upperMin" id="generateur-majuscules-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : majuscules">
               </div>
               <div class="famille">
-                <label class="case famille-nom"><input type="checkbox" id="generateur-chiffres" checked> <span>Chiffres</span> <span class="famille-jeu mono">0 à 9</span></label>
-                <input id="generateur-chiffres-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : chiffres">
+                <label class="case famille-nom"><input type="checkbox" id="generateur-chiffres" checked> <span data-i18n="common.digits">Chiffres</span> <span data-i18n="generator.digitRange" class="famille-jeu mono">0 à 9</span></label>
+                <input data-i18n-attr="aria-label:generator.digitMin" id="generateur-chiffres-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : chiffres">
               </div>
               <div class="famille">
-                <label class="case famille-nom"><input type="checkbox" id="generateur-symboles" checked> <span>Symboles</span> <span class="famille-jeu mono">liste ci-dessous</span></label>
-                <input id="generateur-symboles-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : symboles">
+                <label class="case famille-nom"><input type="checkbox" id="generateur-symboles" checked> <span data-i18n="common.symbols">Symboles</span> <span data-i18n="generator.symbolRange" class="famille-jeu mono">liste ci-dessous</span></label>
+                <input data-i18n-attr="aria-label:generator.symbolMin" id="generateur-symboles-min" class="saisie saisie-nombre" type="number" min="0" max="9" step="1" value="1" aria-label="Nombre minimal : symboles">
               </div>
               </div>
               <div class="deux-champs">
-                <label class="champ"><span class="champ-libelle">Symboles autorisés</span>
-                  <input id="generateur-jeu" class="saisie mono" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Jeu par défaut"></label>
-                <label class="champ"><span class="champ-libelle">Caractères exclus</span>
+                <label class="champ"><span data-i18n="common.allowedSymbols" class="champ-libelle">Symboles autorisés</span>
+                  <input data-i18n-attr="placeholder:common.defaultSet" id="generateur-jeu" class="saisie mono" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Jeu par défaut"></label>
+                <label class="champ"><span data-i18n="common.excluded" class="champ-libelle">Caractères exclus</span>
                   <input id="generateur-exclus" class="saisie mono" type="text" maxlength="94" autocomplete="off" spellcheck="false"></label>
               </div>
               <fieldset class="cases">
-                <legend class="champ-libelle">Règles</legend>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-sans-ambigus"> <span class="case-nom">Écarter les caractères qui se confondent</span><span class="aide-ligne">0 O o, 1 l I</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-memes-touches"> <span class="case-nom">Mêmes touches en AZERTY et en QWERTY</span><span class="aide-ligne">lettres seulement</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-debut-lettre"> <span class="case-nom">Commencer par une lettre</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-sans-repetition"> <span class="case-nom">Aucun caractère répété à la suite</span></label>
+                <legend data-i18n="common.rules" class="champ-libelle">Règles</legend>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-sans-ambigus"> <span data-i18n="common.noLookalikes" class="case-nom">Écarter les caractères qui se confondent</span><span class="aide-ligne">0 O o, 1 l I</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-memes-touches"> <span data-i18n="common.sameKeys" class="case-nom">Mêmes touches en AZERTY et en QWERTY</span><span data-i18n="common.lettersOnly" class="aide-ligne">lettres seulement</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-debut-lettre"> <span data-i18n="generator.startLetter" class="case-nom">Commencer par une lettre</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-sans-repetition"> <span data-i18n="common.noRepeat" class="case-nom">Aucun caractère répété à la suite</span></label>
               </fieldset>
             </div>
 
             <div class="panneau-mode" data-mode-panneau="passphrase" hidden>
               <div class="deux-champs">
-                <label class="champ"><span class="champ-libelle">Nombre de mots (3 à 32)</span>
+                <label class="champ"><span data-i18n="generator.words" class="champ-libelle">Nombre de mots (3 à 32)</span>
                   <input id="generateur-mots" class="saisie" type="number" min="3" max="32" step="1" value="6"></label>
-                <label class="champ"><span class="champ-libelle">Séparateur</span>
+                <label class="champ"><span data-i18n="generator.separator" class="champ-libelle">Séparateur</span>
                   <select id="generateur-separateur" class="saisie">
-                    <option value="-">Tiret (-)</option>
-                    <option value=".">Point (.)</option>
-                    <option value="_">Tiret bas (_)</option>
-                    <option value=",">Virgule (,)</option>
-                    <option value=" ">Espace</option>
+                    <option data-i18n="generator.sepDash" value="-">Tiret (-)</option>
+                    <option data-i18n="generator.sepDot" value=".">Point (.)</option>
+                    <option data-i18n="generator.sepUnderscore" value="_">Tiret bas (_)</option>
+                    <option data-i18n="generator.sepComma" value=",">Virgule (,)</option>
+                    <option data-i18n="generator.sepSpace" value=" ">Espace</option>
                   </select></label>
               </div>
-              <label class="champ"><span class="champ-libelle">Chiffres ajoutés (0 à 4)</span>
+              <label class="champ"><span data-i18n="common.addedDigits" class="champ-libelle">Chiffres ajoutés (0 à 4)</span>
                 <input id="generateur-mots-chiffres" class="saisie" type="number" min="0" max="4" step="1" value="1"></label>
               <fieldset class="cases">
-                <legend class="champ-libelle">Options</legend>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-mots-majuscule"> <span class="case-nom">Majuscule au début de chaque mot</span></label>
+                <legend data-i18n="common.options" class="champ-libelle">Options</legend>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-mots-majuscule"> <span data-i18n="generator.capitalizeWords" class="case-nom">Majuscule au début de chaque mot</span></label>
               </fieldset>
-              <p class="aide">Les mots sont tirés d'une liste française embarquée dans le noyau.</p>
+              <p data-i18n="generator.wordList" class="aide">Les mots sont tirés d'une liste française embarquée dans le noyau.</p>
             </div>
 
             <div class="panneau-mode" data-mode-panneau="pronounceable" hidden>
               <div class="deux-champs">
-                <label class="champ"><span class="champ-libelle">Nombre de syllabes (4 à 128)</span>
+                <label class="champ"><span data-i18n="generator.syllables" class="champ-libelle">Nombre de syllabes (4 à 128)</span>
                   <input id="generateur-syllabes" class="saisie" type="number" min="4" max="128" step="1" value="12"></label>
-                <label class="champ"><span class="champ-libelle">Chiffres ajoutés (0 à 4)</span>
+                <label class="champ"><span data-i18n="common.addedDigits" class="champ-libelle">Chiffres ajoutés (0 à 4)</span>
                   <input id="generateur-syllabes-chiffres" class="saisie" type="number" min="0" max="4" step="1" value="2"></label>
               </div>
               <fieldset class="cases">
-                <legend class="champ-libelle">Options</legend>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-syllabes-majuscule"> <span class="case-nom">Majuscule au début</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-syllabes-sans-ambigus"> <span class="case-nom">Écarter les caractères qui se confondent</span><span class="aide-ligne">0 O o, 1 l I</span></label>
+                <legend data-i18n="common.options" class="champ-libelle">Options</legend>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-syllabes-majuscule"> <span data-i18n="generator.capitalizeFirst" class="case-nom">Majuscule au début</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-syllabes-sans-ambigus"> <span data-i18n="common.noLookalikes" class="case-nom">Écarter les caractères qui se confondent</span><span class="aide-ligne">0 O o, 1 l I</span></label>
               </fieldset>
             </div>
 
             <div class="panneau-mode" data-mode-panneau="pin" hidden>
-              <label class="champ"><span class="champ-libelle">Nombre de chiffres (4 à 12)</span>
+              <label class="champ"><span data-i18n="generator.pinDigits" class="champ-libelle">Nombre de chiffres (4 à 12)</span>
                 <input id="generateur-pin" class="saisie" type="number" min="4" max="12" step="1" value="6"></label>
               <fieldset class="cases">
-                <legend class="champ-libelle">Règles</legend>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-pin-sans-repetition"> <span class="case-nom">Aucun chiffre répété à la suite</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-pin-sans-suite"> <span class="case-nom">Aucune suite montante ou descendante</span><span class="aide-ligne">123, 987</span></label>
+                <legend data-i18n="common.rules" class="champ-libelle">Règles</legend>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-pin-sans-repetition"> <span data-i18n="generator.pinNoRepeat" class="case-nom">Aucun chiffre répété à la suite</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-pin-sans-suite"> <span data-i18n="generator.pinNoSequence" class="case-nom">Aucune suite montante ou descendante</span><span class="aide-ligne">123, 987</span></label>
               </fieldset>
             </div>
 
             <div class="panneau-mode" data-mode-panneau="template" hidden>
-              <label class="champ"><span class="champ-libelle">Modèle</span>
+              <label class="champ"><span data-i18n="common.pattern" class="champ-libelle">Modèle</span>
                 <input id="generateur-modele" class="saisie mono" type="text" maxlength="256" autocomplete="off" spellcheck="false" value="Aa-9999-aaa-AA" aria-describedby="generateur-modele-aide"></label>
-              <p id="generateur-modele-aide" class="aide"><span class="mono">a</span> minuscule, <span class="mono">A</span> majuscule,
-                <span class="mono">9</span> chiffre, <span class="mono">#</span> symbole, <span class="mono">*</span> l'un des quatre.
-                La ponctuation et l'espace restent tels quels ; <span class="mono">\x</span> écrit le caractère x lui-même.</p>
+              <p id="generateur-modele-aide" class="aide"><span class="mono">a</span> <span data-i18n="generator.patternLower">minuscule,</span> <span class="mono">A</span> <span data-i18n="generator.patternUpper">majuscule,</span>
+                <span class="mono">9</span> <span data-i18n="generator.patternDigit">chiffre,</span> <span class="mono">#</span> <span data-i18n="generator.patternSymbol">symbole,</span> <span class="mono">*</span> <span data-i18n="generator.patternAny">l'un des quatre.
+                La ponctuation et l'espace restent tels quels ;</span> <span class="mono">\x</span> <span data-i18n="generator.patternEscape">écrit le caractère x lui-même.</span></p>
               <div class="deux-champs">
-                <label class="champ"><span class="champ-libelle">Symboles autorisés</span>
-                  <input id="generateur-modele-jeu" class="saisie mono" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Jeu par défaut"></label>
-                <label class="champ"><span class="champ-libelle">Caractères exclus</span>
+                <label class="champ"><span data-i18n="common.allowedSymbols" class="champ-libelle">Symboles autorisés</span>
+                  <input data-i18n-attr="placeholder:common.defaultSet" id="generateur-modele-jeu" class="saisie mono" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Jeu par défaut"></label>
+                <label class="champ"><span data-i18n="common.excluded" class="champ-libelle">Caractères exclus</span>
                   <input id="generateur-modele-exclus" class="saisie mono" type="text" maxlength="94" autocomplete="off" spellcheck="false"></label>
               </div>
               <fieldset class="cases">
-                <legend class="champ-libelle">Règles</legend>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-modele-sans-ambigus"> <span class="case-nom">Écarter les caractères qui se confondent</span><span class="aide-ligne">0 O o, 1 l I</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-modele-memes-touches"> <span class="case-nom">Mêmes touches en AZERTY et en QWERTY</span><span class="aide-ligne">lettres seulement</span></label>
-            <label class="case case-ligne"><input type="checkbox" id="generateur-modele-sans-repetition"> <span class="case-nom">Aucun caractère répété à la suite</span></label>
+                <legend data-i18n="common.rules" class="champ-libelle">Règles</legend>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-modele-sans-ambigus"> <span data-i18n="common.noLookalikes" class="case-nom">Écarter les caractères qui se confondent</span><span class="aide-ligne">0 O o, 1 l I</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-modele-memes-touches"> <span data-i18n="common.sameKeys" class="case-nom">Mêmes touches en AZERTY et en QWERTY</span><span data-i18n="common.lettersOnly" class="aide-ligne">lettres seulement</span></label>
+            <label class="case case-ligne"><input type="checkbox" id="generateur-modele-sans-repetition"> <span data-i18n="common.noRepeat" class="case-nom">Aucun caractère répété à la suite</span></label>
               </fieldset>
             </div>
           </section>
-          <p class="aide">Chaque valeur est tirée uniformément par le noyau, sur l'aléa du système.</p>
+          <p data-i18n="generator.uniform" class="aide">Chaque valeur est tirée uniformément par le noyau, sur l'aléa du système.</p>
         </div>
       </form>
     </main>
 
     <!-- Server mode (local API version 4, ADR 0032 and 0041). -->
     <main id="vue-serveur" class="vue vue-page" data-vue="serveur" hidden>
-      <h1 class="titre-section" tabindex="-1">Serveur</h1>
+      <h1 data-i18n="common.server" class="titre-section" tabindex="-1">Serveur</h1>
 
       <!-- Not joined: Self mode. -->
       <section id="serveur-rejoindre" class="carte" aria-labelledby="serveur-rejoindre-titre" hidden>
-        <h2 id="serveur-rejoindre-titre" class="titre-carte">Rejoindre un serveur</h2>
-        <p class="texte-secondaire">Ce coffre fonctionne seul (mode Self). Relié au serveur <span class="mono">hirzlad</span>
-          de votre organisation, il synchronise vos casiers partagés. Le serveur est aveugle : il transporte des
-          opérations scellées sur ce poste et ne reçoit jamais un secret en clair ni une clé capable d'en desceller un.</p>
+        <h2 data-i18n="server.joinCard.title" id="serveur-rejoindre-titre" class="titre-carte">Rejoindre un serveur</h2>
+        <p class="texte-secondaire"><span data-i18n="server.joinCard.intro1">Ce coffre fonctionne seul (mode Self). Relié au serveur</span> <span class="mono">hirzlad</span>
+          <span data-i18n="server.joinCard.intro2">de votre organisation, il synchronise vos casiers partagés. Le serveur est aveugle : il transporte des
+          opérations scellées sur ce poste et ne reçoit jamais un secret en clair ni une clé capable d'en desceller un.</span></p>
         <form id="form-lien" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Lien d'invitation</span>
+            <span data-i18n="server.joinCard.link" class="champ-libelle">Lien d'invitation</span>
             <textarea id="lien-saisie" class="saisie saisie-mono saisie-texte" rows="3" autocomplete="off" spellcheck="false"
                       placeholder="hirzla-invitation:…" aria-describedby="lien-aide"></textarea>
           </label>
-          <p id="lien-aide" class="aide">Collez le lien que l'administrateur vous a remis : il contient l'adresse du serveur,
+          <p data-i18n="server.joinCard.linkHelp" id="lien-aide" class="aide">Collez le lien que l'administrateur vous a remis : il contient l'adresse du serveur,
             le certificat de l'autorité du site et l'empreinte du serveur. Le noyau compare l'empreinte à la clé du
             serveur avant de lui envoyer quoi que ce soit ; un lien altéré est refusé.</p>
           <div id="lien-erreur" class="alerte" role="alert" hidden>
@@ -560,32 +560,32 @@
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button id="lien-envoyer" class="bouton bouton-principal" type="submit">Rejoindre avec le lien</button>
+            <button data-i18n="server.join.withLink" id="lien-envoyer" class="bouton bouton-principal" type="submit">Rejoindre avec le lien</button>
           </div>
         </form>
-        <p class="separateur"><span>ou, sans lien, saisissez les trois éléments</span></p>
+        <p class="separateur"><span data-i18n="server.joinCard.or">ou, sans lien, saisissez les trois éléments</span></p>
         <form id="form-rejoindre" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Adresse du serveur</span>
-            <input id="rejoindre-adresse" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
+            <span data-i18n="server.joinCard.address" class="champ-libelle">Adresse du serveur</span>
+            <input data-i18n-attr="placeholder:server.joinCard.addressPlaceholder" id="rejoindre-adresse" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
                    maxlength="2048" placeholder="hirzla://coffre.exemple.fr" aria-describedby="rejoindre-adresse-aide">
           </label>
-          <p id="rejoindre-adresse-aide" class="aide">Telle que l'indique votre invitation. Port 7443 par défaut.</p>
+          <p data-i18n="server.joinCard.addressHelp" id="rejoindre-adresse-aide" class="aide">Telle que l'indique votre invitation. Port 7443 par défaut.</p>
           <div class="champ">
-            <span class="champ-libelle" id="rejoindre-ac-libelle">Certificat de l'autorité du site</span>
+            <span data-i18n="server.joinCard.ca" class="champ-libelle" id="rejoindre-ac-libelle">Certificat de l'autorité du site</span>
             <div class="ligne-actions">
-              <button id="rejoindre-ac" class="bouton bouton-secondaire" type="button" aria-describedby="rejoindre-ac-libelle">Choisir le fichier…</button>
+              <button data-i18n="common.chooseFile" id="rejoindre-ac" class="bouton bouton-secondaire" type="button" aria-describedby="rejoindre-ac-libelle">Choisir le fichier…</button>
               <span id="rejoindre-ac-nom" class="mono"></span>
             </div>
-            <p class="aide">Fichier PEM remis avec l'invitation : il permet d'ouvrir une connexion chiffrée vers le
+            <p data-i18n="server.joinCard.caHelp" class="aide">Fichier PEM remis avec l'invitation : il permet d'ouvrir une connexion chiffrée vers le
               serveur, pas de lui faire confiance.</p>
           </div>
           <label class="champ">
-            <span class="champ-libelle">Empreinte du serveur (facultative)</span>
+            <span data-i18n="server.joinCard.fingerprint" class="champ-libelle">Empreinte du serveur (facultative)</span>
             <input id="rejoindre-empreinte" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
                    maxlength="64" placeholder="ABCDE FGHIJ KLMNO PQRST" aria-describedby="rejoindre-empreinte-aide">
           </label>
-          <p id="rejoindre-empreinte-aide" class="aide">Si votre invitation la donne, saisissez-la : le noyau la
+          <p data-i18n="server.joinCard.fingerprintHelp" id="rejoindre-empreinte-aide" class="aide">Si votre invitation la donne, saisissez-la : le noyau la
             compare à la clé du serveur avant de lui envoyer quoi que ce soit. Sinon, vous la comparerez à l'étape
             suivante.</p>
           <div id="rejoindre-erreur" class="alerte" role="alert" hidden>
@@ -593,16 +593,16 @@
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button id="rejoindre-envoyer" class="bouton bouton-secondaire" type="submit">Rejoindre le serveur</button>
+            <button data-i18n="server.join.submit" id="rejoindre-envoyer" class="bouton bouton-secondaire" type="submit">Rejoindre le serveur</button>
           </div>
         </form>
       </section>
 
       <!-- Joined, fingerprint not confirmed yet. -->
       <section id="serveur-confirmer" class="carte" aria-labelledby="serveur-confirmer-titre" hidden>
-        <h2 id="serveur-confirmer-titre" class="titre-carte">Confirmer l'empreinte du serveur</h2>
-        <p class="etat etat-ouvert etat-gauche"><span class="forme forme-rond" aria-hidden="true"></span>Empreinte non vérifiée</p>
-        <p class="texte-secondaire">L'empreinte résume la clé que ce serveur a présentée. Comparez-la, caractère par
+        <h2 data-i18n="server.confirmCard.title" id="serveur-confirmer-titre" class="titre-carte">Confirmer l'empreinte du serveur</h2>
+        <p class="etat etat-ouvert etat-gauche"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="server.confirmCard.unverified">Empreinte non vérifiée</span></p>
+        <p data-i18n="server.confirmCard.text" class="texte-secondaire">L'empreinte résume la clé que ce serveur a présentée. Comparez-la, caractère par
           caractère, avec celle que l'administrateur vous a transmise par un autre canal : de vive voix, par téléphone
           ou sur papier. Si elles diffèrent, quelqu'un s'interpose peut-être entre vous et le serveur : ne confirmez
           pas, et prévenez l'administrateur.</p>
@@ -610,29 +610,29 @@
         <p id="confirmer-adresse" class="aide"></p>
         <form id="form-confirmer" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Recopiez l'empreinte transmise par l'administrateur</span>
+            <span data-i18n="server.confirmCard.label" class="champ-libelle">Recopiez l'empreinte transmise par l'administrateur</span>
             <input id="confirmer-saisie" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
                    maxlength="64" placeholder="ABCDE FGHIJ KLMNO PQRST">
           </label>
-          <p class="aide">Rien n'est envoyé au serveur avant cette confirmation. Les espaces et les tirets sont ignorés.</p>
+          <p data-i18n="server.confirmCard.help" class="aide">Rien n'est envoyé au serveur avant cette confirmation. Les espaces et les tirets sont ignorés.</p>
           <div id="confirmer-erreur" class="alerte" role="alert" hidden>
             <span class="forme forme-triangle" aria-hidden="true"></span>
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button class="bouton bouton-principal" type="submit">Confirmer l'empreinte</button>
+            <button data-i18n="server.confirmCard.submit" class="bouton bouton-principal" type="submit">Confirmer l'empreinte</button>
           </div>
         </form>
       </section>
 
       <!-- Joined and confirmed. -->
       <section id="serveur-connexion" class="carte" aria-labelledby="serveur-connexion-titre" hidden>
-        <h2 id="serveur-connexion-titre" class="titre-carte">Connexion</h2>
+        <h2 data-i18n="server.conn.title" id="serveur-connexion-titre" class="titre-carte">Connexion</h2>
         <p id="connexion-etat" class="etat etat-gauche"></p>
         <dl class="tableau-etat">
-          <dt>Adresse</dt><dd id="connexion-adresse" class="mono"></dd>
-          <dt>Empreinte</dt><dd id="connexion-empreinte" class="mono"></dd>
-          <dt>Dernière synchronisation</dt><dd id="connexion-synchro"></dd>
+          <dt data-i18n="server.conn.address">Adresse</dt><dd id="connexion-adresse" class="mono"></dd>
+          <dt data-i18n="server.conn.fingerprint">Empreinte</dt><dd id="connexion-empreinte" class="mono"></dd>
+          <dt data-i18n="server.conn.lastSync">Dernière synchronisation</dt><dd id="connexion-synchro"></dd>
         </dl>
         <div id="connexion-erreur" class="alerte" role="alert" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
@@ -640,26 +640,26 @@
         </div>
         <div id="connexion-resultat" class="encadre" role="status" hidden></div>
         <div class="ligne-actions">
-          <button id="connexion-synchroniser" class="bouton bouton-principal" type="button">Synchroniser</button>
+          <button data-i18n="server.conn.sync" id="connexion-synchroniser" class="bouton bouton-principal" type="button">Synchroniser</button>
           <label class="champ champ-en-ligne">
-            <span class="champ-libelle">Synchronisation automatique</span>
+            <span data-i18n="server.conn.auto" class="champ-libelle">Synchronisation automatique</span>
             <select id="reglage-synchro" class="saisie">
-              <option value="0">Désactivée</option>
-              <option value="1">Toutes les minutes</option>
-              <option value="5">Toutes les 5 minutes</option>
-              <option value="15">Toutes les 15 minutes</option>
-              <option value="60">Toutes les heures</option>
+              <option data-i18n="server.conn.off" value="0">Désactivée</option>
+              <option data-i18n="server.conn.every1" value="1">Toutes les minutes</option>
+              <option data-i18n="server.conn.every5" value="5">Toutes les 5 minutes</option>
+              <option data-i18n="server.conn.every15" value="15">Toutes les 15 minutes</option>
+              <option data-i18n="server.conn.every60" value="60">Toutes les heures</option>
             </select>
           </label>
         </div>
-        <p class="aide">Le noyau ne se connecte au serveur que pendant une synchronisation ou une action de partage,
+        <p data-i18n="server.conn.help" class="aide">Le noyau ne se connecte au serveur que pendant une synchronisation ou une action de partage,
           et seulement vers le serveur rattaché. Hors ligne, vos casiers restent lisibles et modifiables sur ce poste ;
           les modifications partent à la synchronisation suivante.</p>
       </section>
 
       <section id="serveur-registre" class="carte" aria-labelledby="serveur-registre-titre" hidden>
-        <h2 id="serveur-registre-titre" class="titre-carte">Registre de transparence des clés</h2>
-        <p class="texte-secondaire">Le serveur tient un registre public et vérifiable des clés des membres. Le noyau
+        <h2 data-i18n="server.keylog.title" id="serveur-registre-titre" class="titre-carte">Registre de transparence des clés</h2>
+        <p data-i18n="server.keylog.text" class="texte-secondaire">Le serveur tient un registre public et vérifiable des clés des membres. Le noyau
           le relit à chaque synchronisation et refuse de partager un casier avec une clé qui n'y est pas inscrite.</p>
         <p id="registre-etat" class="etat etat-gauche"></p>
         <p id="registre-detail"></p>
@@ -667,38 +667,38 @@
       </section>
 
       <section id="serveur-casiers" class="carte" aria-labelledby="serveur-casiers-titre" hidden>
-        <h2 id="serveur-casiers-titre" class="titre-carte">Casiers partagés</h2>
+        <h2 data-i18n="server.lockers.title" id="serveur-casiers-titre" class="titre-carte">Casiers partagés</h2>
         <table class="tableau">
-          <thead><tr><th scope="col">Casier</th><th scope="col">Votre rôle</th><th scope="col">État</th><th scope="col"><span class="visuellement-cache">Actions</span></th></tr></thead>
+          <thead><tr><th data-i18n="common.locker" scope="col">Casier</th><th data-i18n="server.lockers.yourRole" scope="col">Votre rôle</th><th data-i18n="server.lockers.state" scope="col">État</th><th scope="col"><span data-i18n="server.actions" class="visuellement-cache">Actions</span></th></tr></thead>
           <tbody id="casiers-lignes"></tbody>
         </table>
-        <p id="casiers-vide" class="texte-secondaire" hidden>Aucun casier partagé. Créez-en un, ou demandez à un
+        <p data-i18n="server.lockers.empty" id="casiers-vide" class="texte-secondaire" hidden>Aucun casier partagé. Créez-en un, ou demandez à un
           propriétaire de vous en ouvrir l'accès, puis synchronisez.</p>
         <div class="ligne-actions">
-          <button id="casiers-nouveau" class="bouton bouton-secondaire" type="button">Nouveau casier partagé…</button>
+          <button data-i18n="nav.newSharedLocker" id="casiers-nouveau" class="bouton bouton-secondaire" type="button">Nouveau casier partagé…</button>
         </div>
       </section>
 
       <section id="serveur-accords" class="carte" aria-labelledby="serveur-accords-titre" hidden>
-        <h2 id="serveur-accords-titre" class="titre-carte">Accords entre propriétaires</h2>
-        <p class="texte-secondaire">Retirer un propriétaire plus ancien que vous, changer son rôle ou changer le quorum
+        <h2 data-i18n="server.approvals.title" id="serveur-accords-titre" class="titre-carte">Accords entre propriétaires</h2>
+        <p data-i18n="server.approvals.text" class="texte-secondaire">Retirer un propriétaire plus ancien que vous, changer son rôle ou changer le quorum
           exige l'accord d'autres propriétaires. Les demandes et les accords voyagent scellés par le serveur, qui ne
           peut ni les lire ni les signer. Le noyau vérifie chaque signature.</p>
-        <h3 class="sous-titre" id="recues-titre">Demandes à examiner</h3>
+        <h3 data-i18n="server.approvals.inbox" class="sous-titre" id="recues-titre">Demandes à examiner</h3>
         <ul id="recues-lignes" class="demandes" aria-labelledby="recues-titre"></ul>
-        <p id="recues-vide" class="texte-secondaire">Aucune demande à examiner.</p>
-        <h3 class="sous-titre">Vos demandes</h3>
+        <p data-i18n="server.approvals.inboxEmpty" id="recues-vide" class="texte-secondaire">Aucune demande à examiner.</p>
+        <h3 data-i18n="server.approvals.mine" class="sous-titre">Vos demandes</h3>
         <table class="tableau">
-          <thead><tr><th scope="col">Demande</th><th scope="col">Accords</th><th scope="col"><span class="visuellement-cache">Actions</span></th></tr></thead>
+          <thead><tr><th data-i18n="server.approvals.request" scope="col">Demande</th><th data-i18n="server.approvals.approvals" scope="col">Accords</th><th scope="col"><span data-i18n="server.actions" class="visuellement-cache">Actions</span></th></tr></thead>
           <tbody id="accords-lignes"></tbody>
         </table>
-        <p id="accords-vide" class="texte-secondaire">Aucune demande en cours. Une demande se prépare depuis les membres
+        <p data-i18n="server.approvals.mineEmpty" id="accords-vide" class="texte-secondaire">Aucune demande en cours. Une demande se prépare depuis les membres
           d'un casier, quand le noyau répond que l'action exige l'accord de plusieurs propriétaires.</p>
         <details class="repli">
-          <summary>Échanger par copie, sans passer par le serveur</summary>
+          <summary data-i18n="server.approvals.byCopy">Échanger par copie, sans passer par le serveur</summary>
         <form id="form-accord-ajout" class="encadre" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Ajouter un accord reçu</span>
+            <span data-i18n="server.approvals.addLabel" class="champ-libelle">Ajouter un accord reçu</span>
             <textarea id="accord-ajout-saisie" class="saisie saisie-mono saisie-texte" rows="2" autocomplete="off"
                       spellcheck="false" placeholder="hirzla-accord:…"></textarea>
           </label>
@@ -707,50 +707,50 @@
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button id="accord-ajout-envoyer" class="bouton bouton-secondaire" type="submit">Ajouter l'accord</button>
-            <button id="accords-signer" class="bouton bouton-secondaire" type="button">Signer une demande reçue…</button>
+            <button data-i18n="server.approvals.add" id="accord-ajout-envoyer" class="bouton bouton-secondaire" type="submit">Ajouter l'accord</button>
+            <button data-i18n="server.approvals.signReceived" id="accords-signer" class="bouton bouton-secondaire" type="button">Signer une demande reçue…</button>
           </div>
         </form>
         </details>
       </section>
 
       <section id="serveur-appareils" class="carte" aria-labelledby="serveur-appareils-titre" hidden>
-        <h2 id="serveur-appareils-titre" class="titre-carte">Vos appareils</h2>
-        <p class="texte-secondaire">Les appareils inscrits à votre nom, tels que ce poste les connaît depuis la dernière
+        <h2 data-i18n="server.devices.title" id="serveur-appareils-titre" class="titre-carte">Vos appareils</h2>
+        <p data-i18n="server.devices.text" class="texte-secondaire">Les appareils inscrits à votre nom, tels que ce poste les connaît depuis la dernière
           synchronisation. Un téléphone perdu ou volé se reconnaît au code qu'il affichait en rejoignant votre compte :
           révoquez-le, il ne lira plus les nouvelles versions de vos casiers.</p>
         <ul id="appareils-lignes" class="appareils" aria-labelledby="serveur-appareils-titre"></ul>
         <div id="appareils-a-changer" class="encadre" role="status" hidden>
           <p id="appareils-a-changer-titre" class="appareil-titre"></p>
-          <p class="texte-secondaire">L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier :
+          <p data-i18n="server.devices.toChangeText" class="texte-secondaire">L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier :
             changez ces mots de passe sur leurs sites ou leurs machines, puis mettez-les à jour ici.</p>
           <ul id="appareils-a-changer-liste" class="a-changer"></ul>
         </div>
       </section>
 
       <section id="serveur-appareil" class="carte" aria-labelledby="serveur-appareil-titre" hidden>
-        <h2 id="serveur-appareil-titre" class="titre-carte">Ajouter un appareil</h2>
-        <p class="texte-secondaire">Votre téléphone devient un appareil de votre compte : il reçoit vos casiers
+        <h2 data-i18n="server.enrol.title" id="serveur-appareil-titre" class="titre-carte">Ajouter un appareil</h2>
+        <p data-i18n="server.enrol.text" class="texte-secondaire">Votre téléphone devient un appareil de votre compte : il reçoit vos casiers
           partagés, pas le casier personnel de ce poste. Sur le téléphone, choisissez « Rejoindre mon compte » et
           donnez-lui le lien d'invitation du serveur ; il affiche un code.</p>
         <div class="ligne-actions">
-          <button id="appareil-qr" class="bouton bouton-secondaire" type="button">Afficher le lien d'invitation en code QR</button>
+          <button data-i18n="server.enrol.qr" id="appareil-qr" class="bouton bouton-secondaire" type="button">Afficher le lien d'invitation en code QR</button>
         </div>
         <div id="appareil-lien" class="encadre" hidden>
-          <p class="texte-secondaire">Scannez ce code avec l'appareil photo du téléphone, copiez le texte, puis collez-le
+          <p data-i18n="server.enrol.qrText" class="texte-secondaire">Scannez ce code avec l'appareil photo du téléphone, copiez le texte, puis collez-le
             dans Hirzla › Rejoindre mon compte. Le lien ne contient aucun secret.</p>
           <div id="appareil-qr-image" class="code-qr"></div>
-          <textarea id="appareil-lien-texte" class="saisie saisie-mono saisie-texte" rows="3" readonly
+          <textarea data-i18n-attr="aria-label:server.joinCard.link" id="appareil-lien-texte" class="saisie saisie-mono saisie-texte" rows="3" readonly
                     spellcheck="false" aria-label="Lien d'invitation"></textarea>
         </div>
         <form id="form-appareil" class="encadre" novalidate>
           <label class="champ" for="appareil-code">
-            <span class="champ-libelle">Code affiché par l'appareil</span>
+            <span data-i18n="server.enrol.code" class="champ-libelle">Code affiché par l'appareil</span>
           </label>
           <div class="saisie-groupe">
             <input id="appareil-code" class="saisie saisie-mono" type="text" maxlength="64" autocomplete="off"
                    spellcheck="false" autocapitalize="characters" placeholder="XXXXX XXXXX XXXXX XXXXX">
-            <button id="appareil-chercher" class="bouton bouton-secondaire" type="submit">Chercher l'appareil</button>
+            <button data-i18n="server.enrol.find" id="appareil-chercher" class="bouton bouton-secondaire" type="submit">Chercher l'appareil</button>
           </div>
           <div id="appareil-erreur" class="alerte" role="alert" hidden>
             <span class="forme forme-triangle" aria-hidden="true"></span>
@@ -758,38 +758,38 @@
           </div>
         </form>
         <div id="appareil-trouve" class="encadre" hidden>
-          <p>Comparez, caractère par caractère, cette empreinte avec celle qu'affiche l'appareil. Si elles
+          <p data-i18n="server.enrol.compare">Comparez, caractère par caractère, cette empreinte avec celle qu'affiche l'appareil. Si elles
             diffèrent, n'allez pas plus loin : quelqu'un s'interpose.</p>
           <dl class="tableau-etat">
-            <dt>Empreinte de votre clé de membre</dt><dd id="appareil-empreinte" class="mono"></dd>
+            <dt data-i18n="server.enrol.fingerprint">Empreinte de votre clé de membre</dt><dd id="appareil-empreinte" class="mono"></dd>
           </dl>
           <div class="ligne-actions">
-            <button id="appareil-ajouter" class="bouton bouton-principal" type="button">Les empreintes sont identiques : ajouter</button>
-            <button id="appareil-annuler" class="bouton bouton-secondaire" type="button">Annuler</button>
+            <button data-i18n="server.enrol.same" id="appareil-ajouter" class="bouton bouton-principal" type="button">Les empreintes sont identiques : ajouter</button>
+            <button data-i18n="common.cancel" id="appareil-annuler" class="bouton bouton-secondaire" type="button">Annuler</button>
           </div>
         </div>
         <p id="appareil-attente" class="texte-secondaire" role="status" hidden></p>
       </section>
 
       <section id="serveur-identite" class="carte" aria-labelledby="serveur-identite-titre">
-        <h2 id="serveur-identite-titre" class="titre-carte">Votre identité</h2>
-        <p id="identite-texte" class="texte-secondaire">L'administrateur du serveur crée votre compte à partir de votre
+        <h2 data-i18n="server.identity.title" id="serveur-identite-titre" class="titre-carte">Votre identité</h2>
+        <p data-i18n="server.identity.text" id="identite-texte" class="texte-secondaire">L'administrateur du serveur crée votre compte à partir de votre
           clé publique de membre. Elle ne permet de desceller aucun secret.</p>
         <dl class="tableau-etat">
-          <dt>Membre</dt><dd id="identite-membre" class="mono"></dd>
-          <dt>Empreinte de votre clé</dt><dd id="identite-empreinte" class="mono"></dd>
-          <dt>Poste</dt><dd id="identite-poste" class="mono"></dd>
-          <dt>Code de contrôle du poste</dt><dd id="identite-code" class="mono"></dd>
+          <dt data-i18n="server.member">Membre</dt><dd id="identite-membre" class="mono"></dd>
+          <dt data-i18n="server.identity.fingerprint">Empreinte de votre clé</dt><dd id="identite-empreinte" class="mono"></dd>
+          <dt data-i18n="server.identity.device">Poste</dt><dd id="identite-poste" class="mono"></dd>
+          <dt data-i18n="server.identity.code">Code de contrôle du poste</dt><dd id="identite-code" class="mono"></dd>
         </dl>
         <form id="form-nom" class="encadre" novalidate hidden>
           <label class="champ" for="identite-nom">
-            <span class="champ-libelle">Nom affiché</span>
+            <span data-i18n="server.identity.name" class="champ-libelle">Nom affiché</span>
           </label>
           <div class="saisie-groupe">
-            <input id="identite-nom" class="saisie" type="text" maxlength="64" autocomplete="off" placeholder="Prénom Nom">
-            <button id="identite-nom-envoyer" class="bouton bouton-secondaire" type="submit">Enregistrer le nom</button>
+            <input data-i18n-attr="placeholder:server.identity.namePlaceholder" id="identite-nom" class="saisie" type="text" maxlength="64" autocomplete="off" placeholder="Prénom Nom">
+            <button data-i18n="server.identity.saveName" id="identite-nom-envoyer" class="bouton bouton-secondaire" type="submit">Enregistrer le nom</button>
           </div>
-          <p class="aide">Les autres membres voient ce nom à côté de l'empreinte de votre clé, et vous trouvent grâce à
+          <p data-i18n="server.identity.nameHelp" class="aide">Les autres membres voient ce nom à côté de l'empreinte de votre clé, et vous trouvent grâce à
             lui. Il est inscrit au registre des clés, signé par votre clé ; le serveur peut le lire. Laissez vide pour
             le retirer.</p>
           <div id="identite-nom-erreur" class="alerte" role="alert" hidden>
@@ -798,9 +798,9 @@
           </div>
         </form>
         <div class="ligne-actions">
-          <button id="identite-exporter" class="bouton bouton-secondaire" type="button">Enregistrer votre clé publique…</button>
+          <button data-i18n="server.identity.export" id="identite-exporter" class="bouton bouton-secondaire" type="button">Enregistrer votre clé publique…</button>
         </div>
-        <p class="aide">Transmettez le fichier à l'administrateur, et lisez-lui l'empreinte de votre clé par un autre
+        <p data-i18n="server.identity.exportHelp" class="aide">Transmettez le fichier à l'administrateur, et lisez-lui l'empreinte de votre clé par un autre
           canal : il la compare avant de créer le compte.</p>
       </section>
     </main>
@@ -808,49 +808,60 @@
     <!-- Settings. -->
     <main id="vue-reglages" class="vue vue-page" data-vue="reglages" hidden>
       <div class="entete-reglages">
-        <h1 class="titre-section" tabindex="-1">Réglages</h1>
+        <h1 data-i18n="common.settings" class="titre-section" tabindex="-1">Réglages</h1>
         <!-- Categories: one shown at a time, so the page stays short (app.js, showSettingsGroup). -->
-        <div class="segments onglets-reglages" role="tablist" aria-label="Catégories de réglages">
-          <button id="onglet-general" class="segment" type="button" role="tab" data-groupe="general" aria-controls="reglages-general" aria-selected="true">Général</button>
-          <button id="onglet-securite" class="segment" type="button" role="tab" data-groupe="securite" aria-controls="reglages-securite" aria-selected="false" tabindex="-1">Sécurité</button>
-          <button id="onglet-donnees" class="segment" type="button" role="tab" data-groupe="donnees" aria-controls="reglages-donnees" aria-selected="false" tabindex="-1">Données</button>
+        <div data-i18n-attr="aria-label:settings.categories" class="segments onglets-reglages" role="tablist" aria-label="Catégories de réglages">
+          <button data-i18n="settings.general" id="onglet-general" class="segment" type="button" role="tab" data-groupe="general" aria-controls="reglages-general" aria-selected="true">Général</button>
+          <button data-i18n="settings.security" id="onglet-securite" class="segment" type="button" role="tab" data-groupe="securite" aria-controls="reglages-securite" aria-selected="false" tabindex="-1">Sécurité</button>
+          <button data-i18n="settings.data" id="onglet-donnees" class="segment" type="button" role="tab" data-groupe="donnees" aria-controls="reglages-donnees" aria-selected="false" tabindex="-1">Données</button>
         </div>
       </div>
       <div id="reglages-general" class="groupe-reglages" role="tabpanel" aria-labelledby="onglet-general">
       <section class="carte" aria-labelledby="reglages-affichage">
-        <h2 id="reglages-affichage" class="titre-carte">Affichage</h2>
+        <h2 data-i18n="settings.display" id="reglages-affichage" class="titre-carte">Affichage</h2>
+        <label class="champ">
+          <span data-i18n="settings.language" class="champ-libelle">Langue</span>
+          <select id="reglage-langue" class="saisie" aria-describedby="reglage-langue-aide">
+            <option data-i18n="settings.languageSystem" value="">Système</option>
+          </select>
+        </label>
+        <p data-i18n="settings.languageHelp" id="reglage-langue-aide" class="aide">« Système » suit la langue de votre système. Changer de langue recharge la fenêtre ; le coffre reste dans son état.</p>
+        <div id="reglages-affichage-erreur" class="alerte" role="alert" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p></p>
+        </div>
         <fieldset class="cases">
-          <legend class="champ-libelle">Thème</legend>
-          <label class="case"><input type="radio" name="theme" value="systeme"> Celui du système</label>
-          <label class="case"><input type="radio" name="theme" value="clair"> Clair</label>
-          <label class="case"><input type="radio" name="theme" value="sombre"> Sombre</label>
+          <legend data-i18n="settings.theme" class="champ-libelle">Thème</legend>
+          <label class="case"><input type="radio" name="theme" value="systeme"> <span data-i18n="settings.themeSystem">Celui du système</span></label>
+          <label class="case"><input type="radio" name="theme" value="clair"> <span data-i18n="settings.themeLight">Clair</span></label>
+          <label class="case"><input type="radio" name="theme" value="sombre"> <span data-i18n="settings.themeDark">Sombre</span></label>
         </fieldset>
         <label class="champ">
-          <span class="champ-libelle">Durée d'affichage d'un secret révélé</span>
+          <span data-i18n="settings.reveal" class="champ-libelle">Durée d'affichage d'un secret révélé</span>
           <select id="reglage-revelation" class="saisie">
-            <option value="5">5 secondes</option>
-            <option value="10">10 secondes</option>
-            <option value="15">15 secondes</option>
-            <option value="30">30 secondes</option>
+            <option data-i18n="settings.seconds5" value="5">5 secondes</option>
+            <option data-i18n="common.seconds10" value="10">10 secondes</option>
+            <option data-i18n="settings.seconds15" value="15">15 secondes</option>
+            <option data-i18n="common.seconds30" value="30">30 secondes</option>
           </select>
         </label>
       </section>
       <section class="carte" aria-labelledby="reglages-poste">
-        <h2 id="reglages-poste" class="titre-carte">Sur ce poste</h2>
-        <label class="case"><input type="checkbox" id="reglage-zone" aria-describedby="reglage-zone-aide"> Garder
-          Hirzla dans la zone de notification</label>
-        <p id="reglage-zone-aide" class="aide">Fermer la fenêtre la masque sans verrouiller le coffre : il reste ouvert
+        <h2 data-i18n="settings.thisComputer" id="reglages-poste" class="titre-carte">Sur ce poste</h2>
+        <label class="case"><input type="checkbox" id="reglage-zone" aria-describedby="reglage-zone-aide"> <span data-i18n="settings.tray">Garder
+          Hirzla dans la zone de notification</span></label>
+        <p data-i18n="settings.trayHelp" id="reglage-zone-aide" class="aide">Fermer la fenêtre la masque sans verrouiller le coffre : il reste ouvert
           jusqu'au délai d'inactivité, à la veille, au verrouillage de votre session ou à « Verrouiller ». Décochez
           pour que fermer la fenêtre verrouille le coffre et arrête Hirzla.</p>
-        <p id="reglage-zone-absente" class="aide" hidden>Ce bureau n'a pas de zone de notification : fermer la fenêtre
+        <p data-i18n="settings.trayAbsent" id="reglage-zone-absente" class="aide" hidden>Ce bureau n'a pas de zone de notification : fermer la fenêtre
           verrouille le coffre et arrête Hirzla.</p>
         <div id="reglage-saisie">
-          <h3 class="champ-libelle">Applications sans avertissement de saisie</h3>
-          <p id="reglage-saisie-vide" class="aide">Aucune. Hirzla vous nomme l'application avant chaque saisie
+          <h3 data-i18n="settings.trusted" class="champ-libelle">Applications sans avertissement de saisie</h3>
+          <p data-i18n="settings.trustedNone" id="reglage-saisie-vide" class="aide">Aucune. Hirzla vous nomme l'application avant chaque saisie
             automatique.</p>
           <ul id="reglage-saisie-liste" class="liste-simple"></ul>
           <div class="ligne-actions">
-            <button id="reglage-saisie-tout" class="bouton bouton-secondaire bouton-petit" type="button" hidden>Avertir
+            <button data-i18n="settings.trustedReset" id="reglage-saisie-tout" class="bouton bouton-secondaire bouton-petit" type="button" hidden>Avertir
               de nouveau pour toutes</button>
           </div>
         </div>
@@ -862,69 +873,69 @@
       </div>
       <div id="reglages-securite" class="groupe-reglages" role="tabpanel" aria-labelledby="onglet-securite" hidden>
       <section class="carte" aria-labelledby="reglages-coffre">
-        <h2 id="reglages-coffre" class="titre-carte">Coffre</h2>
+        <h2 data-i18n="common.vault" id="reglages-coffre" class="titre-carte">Coffre</h2>
         <form id="form-reglages-coffre" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Verrouillage automatique après inactivité</span>
+            <span data-i18n="settings.autoLock" class="champ-libelle">Verrouillage automatique après inactivité</span>
             <select id="reglage-auto" class="saisie" aria-describedby="reglage-auto-aide">
-              <option value="60">1 minute</option>
-              <option value="120">2 minutes</option>
-              <option value="300">5 minutes</option>
-              <option value="600">10 minutes</option>
-              <option value="900">15 minutes</option>
-              <option value="1800">30 minutes</option>
-              <option value="3600">1 heure</option>
-              <option value="14400">4 heures</option>
-              <option value="28800">8 heures</option>
+              <option data-i18n="common.minute1" value="60">1 minute</option>
+              <option data-i18n="common.minutes2" value="120">2 minutes</option>
+              <option data-i18n="common.minutes5" value="300">5 minutes</option>
+              <option data-i18n="settings.minutes10" value="600">10 minutes</option>
+              <option data-i18n="settings.minutes15" value="900">15 minutes</option>
+              <option data-i18n="settings.minutes30" value="1800">30 minutes</option>
+              <option data-i18n="settings.hour1" value="3600">1 heure</option>
+              <option data-i18n="settings.hours4" value="14400">4 heures</option>
+              <option data-i18n="settings.hours8" value="28800">8 heures</option>
             </select>
           </label>
-          <p id="reglage-auto-aide" class="aide">Le coffre se verrouille seul quand vous ne l'utilisez plus pendant cette durée.</p>
+          <p data-i18n="settings.autoLockHelp" id="reglage-auto-aide" class="aide">Le coffre se verrouille seul quand vous ne l'utilisez plus pendant cette durée.</p>
           <label class="champ">
-            <span class="champ-libelle">Effacement du presse-papiers après une copie</span>
+            <span data-i18n="settings.clipboard" class="champ-libelle">Effacement du presse-papiers après une copie</span>
             <select id="reglage-pp" class="saisie">
-              <option value="10">10 secondes</option>
-              <option value="20">20 secondes</option>
-              <option value="30">30 secondes</option>
-              <option value="60">1 minute</option>
-              <option value="120">2 minutes</option>
-              <option value="300">5 minutes</option>
+              <option data-i18n="common.seconds10" value="10">10 secondes</option>
+              <option data-i18n="settings.seconds20" value="20">20 secondes</option>
+              <option data-i18n="common.seconds30" value="30">30 secondes</option>
+              <option data-i18n="common.minute1" value="60">1 minute</option>
+              <option data-i18n="common.minutes2" value="120">2 minutes</option>
+              <option data-i18n="common.minutes5" value="300">5 minutes</option>
             </select>
           </label>
           <fieldset class="cases">
-            <legend class="champ-libelle">Verrouiller aussi le coffre</legend>
-            <label class="case"><input type="checkbox" id="reglage-veille"> à la mise en veille du poste</label>
-            <label class="case"><input type="checkbox" id="reglage-session"> au verrouillage de votre session</label>
+            <legend data-i18n="settings.lockAlso" class="champ-libelle">Verrouiller aussi le coffre</legend>
+            <label class="case"><input type="checkbox" id="reglage-veille"> <span data-i18n="settings.onSleep">à la mise en veille du poste</span></label>
+            <label class="case"><input type="checkbox" id="reglage-session"> <span data-i18n="settings.onSessionLock">au verrouillage de votre session</span></label>
           </fieldset>
           <div id="reglages-coffre-erreur" class="alerte" role="alert" hidden>
             <span class="forme forme-triangle" aria-hidden="true"></span>
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button class="bouton bouton-principal" type="submit">Enregistrer les réglages</button>
+            <button data-i18n="settings.saveVault" class="bouton bouton-principal" type="submit">Enregistrer les réglages</button>
           </div>
         </form>
         <dl class="tableau-etat">
-          <dt>Version du noyau</dt><dd id="reglage-version" class="mono"></dd>
-          <dt>Version de l'application</dt><dd id="reglage-version-app" class="mono"></dd>
+          <dt data-i18n="settings.coreVersion">Version du noyau</dt><dd id="reglage-version" class="mono"></dd>
+          <dt data-i18n="settings.appVersion">Version de l'application</dt><dd id="reglage-version-app" class="mono"></dd>
         </dl>
-        <p class="aide">Ces réglages sont enregistrés dans le coffre. Le coffre est aussi verrouillé quand vous
+        <p data-i18n="settings.vaultHelp" class="aide">Ces réglages sont enregistrés dans le coffre. Le coffre est aussi verrouillé quand vous
           quittez Hirzla.</p>
       </section>
       <section class="carte" aria-labelledby="reglages-mdp">
-        <h2 id="reglages-mdp" class="titre-carte">Mot de passe maître</h2>
+        <h2 data-i18n="common.masterPassword" id="reglages-mdp" class="titre-carte">Mot de passe maître</h2>
         <form id="form-mdp" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Mot de passe actuel</span>
+            <span data-i18n="settings.currentPassword" class="champ-libelle">Mot de passe actuel</span>
             <input id="mdp-actuel" class="saisie saisie-mono" type="password" autocomplete="current-password"
                    spellcheck="false" required maxlength="1024">
           </label>
           <label class="champ">
-            <span class="champ-libelle">Nouveau mot de passe</span>
+            <span data-i18n="settings.newPassword" class="champ-libelle">Nouveau mot de passe</span>
             <input id="mdp-nouveau" class="saisie saisie-mono" type="password" autocomplete="new-password"
                    spellcheck="false" required minlength="12" maxlength="1024">
           </label>
           <label class="champ">
-            <span class="champ-libelle">Confirmation</span>
+            <span data-i18n="common.confirmation" class="champ-libelle">Confirmation</span>
             <input id="mdp-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
                    spellcheck="false" required minlength="12" maxlength="1024">
           </label>
@@ -933,48 +944,48 @@
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button class="bouton bouton-principal" type="submit">Changer le mot de passe</button>
+            <button data-i18n="settings.changePassword" class="bouton bouton-principal" type="submit">Changer le mot de passe</button>
           </div>
         </form>
-        <p class="aide">Le noyau rescelle la clé du coffre sous le nouveau mot de passe ; vos secrets ne sont pas
+        <p data-i18n="settings.changeHelp" class="aide">Le noyau rescelle la clé du coffre sous le nouveau mot de passe ; vos secrets ne sont pas
           rechiffrés. L'ancien mot de passe n'ouvre plus le coffre.</p>
       </section>
       <section class="carte" aria-labelledby="reglages-methodes">
-        <h2 id="reglages-methodes" class="titre-carte">Déverrouillage</h2>
-        <p class="texte-secondaire">Ouvrez le coffre avec Windows Hello, Touch ID ou une clé de sécurité FIDO2, sans
+        <h2 data-i18n="settings.unlock" id="reglages-methodes" class="titre-carte">Déverrouillage</h2>
+        <p data-i18n="settings.unlockText" class="texte-secondaire">Ouvrez le coffre avec Windows Hello, Touch ID ou une clé de sécurité FIDO2, sans
           saisir le mot de passe maître. Le mot de passe maître reste toujours valable : gardez-le.</p>
         <p id="methodes-resume" class="methodes-resume" role="status"></p>
         <ul id="methodes-liste" class="methodes"></ul>
         <div id="methodes-classiques" hidden>
           <label class="case"><input type="checkbox" id="reglage-classiques" aria-describedby="reglage-classiques-aide">
-            Autoriser Windows Hello / Touch ID</label>
-          <p id="reglage-classiques-aide" class="aide">Désactivés par défaut : ces méthodes du système reposent sur une
+            <span data-i18n="settings.allowClassical">Autoriser Windows Hello / Touch ID</span></label>
+          <p data-i18n="settings.allowClassicalHelp" id="reglage-classiques-aide" class="aide">Désactivés par défaut : ces méthodes du système reposent sur une
             cryptographie classique. Une méthode déjà ajoutée ouvre toujours le coffre.</p>
         </div>
         <div id="methodes-ajouter" class="ligne-actions"></div>
-        <p id="methodes-aucune" class="encadre" role="status" hidden>Aucune méthode matérielle n'est disponible sur ce
+        <p data-i18n="settings.noHardware" id="methodes-aucune" class="encadre" role="status" hidden>Aucune méthode matérielle n'est disponible sur ce
           poste.</p>
         <div id="methodes-erreur" class="alerte" role="alert" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
           <p></p>
         </div>
-        <p class="aide">La clé matérielle ne quitte jamais l'appareil ; le coffre n'en garde qu'une référence publique.
+        <p data-i18n="settings.hardwareHelp" class="aide">La clé matérielle ne quitte jamais l'appareil ; le coffre n'en garde qu'une référence publique.
           Seule la dernière méthode de la liste peut être retirée.</p>
       </section>
       <section class="carte" aria-labelledby="reglages-recouvrement">
-        <h2 id="reglages-recouvrement" class="titre-carte">Kit de recouvrement</h2>
-        <p class="texte-secondaire">Le kit partage une clé de secours en plusieurs parts : il en faut un nombre choisi
+        <h2 data-i18n="common.recoveryKit" id="reglages-recouvrement" class="titre-carte">Kit de recouvrement</h2>
+        <p data-i18n="settings.kitText" class="texte-secondaire">Le kit partage une clé de secours en plusieurs parts : il en faut un nombre choisi
           pour rouvrir le coffre sans le mot de passe maître. Remettez chaque part à une personne de confiance
           différente ; une part seule ne révèle rien.</p>
         <p id="recouvrement-etat" class="encadre" role="status"></p>
         <form id="form-recouvrement" novalidate>
           <div class="cases cases-ligne">
             <label class="champ">
-              <span class="champ-libelle">Parts à créer</span>
+              <span data-i18n="settings.kitShares" class="champ-libelle">Parts à créer</span>
               <input id="recouvrement-parts" class="saisie" type="number" min="2" max="16" value="3" required>
             </label>
             <label class="champ">
-              <span class="champ-libelle">Parts nécessaires</span>
+              <span data-i18n="settings.kitThreshold" class="champ-libelle">Parts nécessaires</span>
               <input id="recouvrement-seuil" class="saisie" type="number" min="2" max="16" value="2" required>
             </label>
           </div>
@@ -983,65 +994,65 @@
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button id="recouvrement-creer" class="bouton bouton-principal" type="submit">Créer le kit…</button>
-            <button id="recouvrement-retirer" class="bouton bouton-secondaire bouton-danger" type="button" hidden>Retirer le kit</button>
+            <button data-i18n="settings.kitCreate" id="recouvrement-creer" class="bouton bouton-principal" type="submit">Créer le kit…</button>
+            <button data-i18n="settings.kitRemove" id="recouvrement-retirer" class="bouton bouton-secondaire bouton-danger" type="button" hidden>Retirer le kit</button>
           </div>
         </form>
         <div id="recouvrement-resultat" class="encadre" role="status" hidden></div>
-        <p class="aide">Les parts sont écrites dans le dossier de votre choix, lisibles par votre seul compte. Un nouveau
+        <p data-i18n="settings.kitHelp" class="aide">Les parts sont écrites dans le dossier de votre choix, lisibles par votre seul compte. Un nouveau
           kit remplace l'ancien, dont les parts n'ouvrent plus le coffre.</p>
       </section>
       <section class="carte" aria-labelledby="reglages-durcissement">
-        <h2 id="reglages-durcissement" class="titre-carte">Protection des processus</h2>
+        <h2 data-i18n="settings.hardening" id="reglages-durcissement" class="titre-carte">Protection des processus</h2>
         <table class="tableau">
-          <thead><tr><th scope="col">Mesure</th><th scope="col">Noyau</th><th scope="col">Application</th></tr></thead>
+          <thead><tr><th data-i18n="settings.measure" scope="col">Mesure</th><th data-i18n="settings.core" scope="col">Noyau</th><th data-i18n="settings.application" scope="col">Application</th></tr></thead>
           <tbody id="reglage-durcissement"></tbody>
         </table>
       </section>
       </div>
       <div id="reglages-donnees" class="groupe-reglages" role="tabpanel" aria-labelledby="onglet-donnees" hidden>
       <section class="carte" aria-labelledby="reglages-import">
-        <h2 id="reglages-import" class="titre-carte">Importer</h2>
-        <p class="texte-secondaire">Chaque entrée est créée par le noyau dans votre casier personnel. Une base KeePass
+        <h2 data-i18n="common.import" id="reglages-import" class="titre-carte">Importer</h2>
+        <p data-i18n="settings.importText" class="texte-secondaire">Chaque entrée est créée par le noyau dans votre casier personnel. Une base KeePass
           est lue et déchiffrée par le noyau lui-même. Rien n'est envoyé hors de ce poste.</p>
         <div class="ligne-actions">
-          <button id="import-csv" class="bouton bouton-secondaire" type="button">Importer un fichier CSV…</button>
-          <button id="import-kdbx" class="bouton bouton-secondaire" type="button">Importer depuis KeePass (KDBX)…</button>
-          <button id="import-export" class="bouton bouton-secondaire" type="button">Importer un export de casier…</button>
+          <button data-i18n="settings.importCsv" id="import-csv" class="bouton bouton-secondaire" type="button">Importer un fichier CSV…</button>
+          <button data-i18n="settings.importKdbx" id="import-kdbx" class="bouton bouton-secondaire" type="button">Importer depuis KeePass (KDBX)…</button>
+          <button data-i18n="settings.importLocker" id="import-export" class="bouton bouton-secondaire" type="button">Importer un export de casier…</button>
         </div>
-        <p class="aide">CSV reconnus : KeePass, KeePassXC, Bitwarden, Firefox, Chrome et les tableurs dont la
+        <p data-i18n="settings.csvHelp" class="aide">CSV reconnus : KeePass, KeePassXC, Bitwarden, Firefox, Chrome et les tableurs dont la
           première ligne nomme les colonnes (titre, identifiant, mot de passe, URL, notes, groupe).</p>
         <div id="import-resultat" class="encadre" role="status" hidden></div>
       </section>
       <section class="carte" aria-labelledby="reglages-export">
-        <h2 id="reglages-export" class="titre-carte">Export chiffré d'un casier</h2>
-        <p class="texte-secondaire">Une copie chiffrée d'un casier de ce coffre, à remettre à un collègue qui
+        <h2 data-i18n="settings.export" id="reglages-export" class="titre-carte">Export chiffré d'un casier</h2>
+        <p data-i18n="settings.exportText" class="texte-secondaire">Une copie chiffrée d'un casier de ce coffre, à remettre à un collègue qui
           l'importe dans son propre coffre, sans serveur. Le noyau scelle le fichier ; la corbeille et l'historique
           ne sont pas exportés.</p>
         <form id="form-export" novalidate>
           <label class="champ">
-            <span class="champ-libelle">Casier</span>
+            <span data-i18n="common.locker" class="champ-libelle">Casier</span>
             <select id="export-casier" class="saisie"></select>
           </label>
           <fieldset class="cases">
-            <legend class="champ-libelle">Mot de passe de l'export</legend>
-            <label class="case"><input type="radio" name="export-mode" value="tire" checked> Phrase de passe tirée
-              par Hirzla (huit mots, recommandé)</label>
-            <label class="case"><input type="radio" name="export-mode" value="choisi"> Mot de passe choisi</label>
+            <legend data-i18n="common.exportPassword" class="champ-libelle">Mot de passe de l'export</legend>
+            <label class="case"><input type="radio" name="export-mode" value="tire" checked> <span data-i18n="settings.exportDrawn">Phrase de passe tirée
+              par Hirzla (huit mots, recommandé)</span></label>
+            <label class="case"><input type="radio" name="export-mode" value="choisi"> <span data-i18n="settings.exportChosen">Mot de passe choisi</span></label>
           </fieldset>
           <div id="export-choisi" hidden>
             <label class="champ">
-              <span class="champ-libelle">Mot de passe (16 caractères au moins)</span>
+              <span data-i18n="settings.exportPasswordLabel" class="champ-libelle">Mot de passe (16 caractères au moins)</span>
               <input id="export-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
                      spellcheck="false" minlength="16" maxlength="1024">
             </label>
             <label class="champ">
-              <span class="champ-libelle">Confirmation</span>
+              <span data-i18n="common.confirmation" class="champ-libelle">Confirmation</span>
               <input id="export-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
                      spellcheck="false" minlength="16" maxlength="1024">
             </label>
           </div>
-          <p class="aide">Transmettez le mot de passe par un autre canal que le fichier : quiconque détient les deux
+          <p data-i18n="settings.exportHelp" class="aide">Transmettez le mot de passe par un autre canal que le fichier : quiconque détient les deux
             lit tout le casier. Le fichier ne se révoque pas : retirer plus tard l'accès à un collègue ne lui reprend
             pas sa copie. Elle ne se synchronise pas : les changements faits ensuite n'y figurent pas.</p>
           <div id="export-erreur" class="alerte" role="alert" hidden>
@@ -1049,27 +1060,27 @@
             <p></p>
           </div>
           <div class="ligne-actions">
-            <button id="export-lancer" class="bouton bouton-principal" type="submit">Exporter…</button>
+            <button data-i18n="settings.exportRun" id="export-lancer" class="bouton bouton-principal" type="submit">Exporter…</button>
           </div>
         </form>
         <div id="export-resultat" class="encadre" role="status" hidden>
           <p id="export-compte"></p>
           <div id="export-phrase-bloc" hidden>
-            <p>Phrase de passe de l'export, affichée une seule fois :</p>
+            <p data-i18n="settings.exportPassphrase">Phrase de passe de l'export, affichée une seule fois :</p>
             <p id="export-phrase" class="mono"></p>
             <div class="ligne-actions">
-              <button id="export-copier" class="bouton bouton-secondaire" type="button">Copier</button>
+              <button data-i18n="common.copy" id="export-copier" class="bouton bouton-secondaire" type="button">Copier</button>
             </div>
           </div>
         </div>
       </section>
       <!-- Erase the vault shown (ADR 0091): two confirmations in the dialog. -->
       <section class="carte" aria-labelledby="reglages-suppression">
-        <h2 id="reglages-suppression" class="titre-carte">Supprimer ce coffre</h2>
-        <p class="texte-secondaire">Efface de ce poste le coffre affiché, tous ses secrets et les clés de ses
+        <h2 data-i18n="common.deleteVault" id="reglages-suppression" class="titre-carte">Supprimer ce coffre</h2>
+        <p data-i18n="settings.deleteText" class="texte-secondaire">Efface de ce poste le coffre affiché, tous ses secrets et les clés de ses
           méthodes de déverrouillage. Sans sauvegarde ni autre appareil, ils ne pourront pas être récupérés.</p>
         <div class="ligne-actions">
-          <button id="suppression-ouvrir" class="bouton bouton-secondaire bouton-danger" type="button">Supprimer ce coffre…</button>
+          <button data-i18n="settings.deleteOpen" id="suppression-ouvrir" class="bouton bouton-secondaire bouton-danger" type="button">Supprimer ce coffre…</button>
         </div>
       </section>
       </div>
@@ -1079,118 +1090,118 @@
   <!-- Create or change a secret. -->
   <dialog id="dialogue-secret" class="dialogue" aria-labelledby="dialogue-secret-titre">
     <form id="form-secret" method="dialog" novalidate>
-      <h2 id="dialogue-secret-titre" class="titre-carte">Nouveau secret</h2>
+      <h2 data-i18n="common.newSecret" id="dialogue-secret-titre" class="titre-carte">Nouveau secret</h2>
       <fieldset class="cases cases-ligne" id="secret-type-groupe">
-        <legend class="champ-libelle">Type</legend>
-        <label class="case"><input type="radio" name="secret-type" value="password" checked> Mot de passe</label>
-        <label class="case"><input type="radio" name="secret-type" value="note"> Note</label>
-        <label class="case"><input type="radio" name="secret-type" value="ssh"> Connexion SSH</label>
-        <label class="case"><input type="radio" name="secret-type" value="rdp"> Connexion RDP</label>
-        <label class="case"><input type="radio" name="secret-type" value="ssh_key"> Clé SSH</label>
-        <label class="case"><input type="radio" name="secret-type" value="totp"> Code TOTP</label>
+        <legend data-i18n="form.type" class="champ-libelle">Type</legend>
+        <label class="case"><input type="radio" name="secret-type" value="password" checked> <span data-i18n="common.password">Mot de passe</span></label>
+        <label class="case"><input type="radio" name="secret-type" value="note"> <span data-i18n="common.note">Note</span></label>
+        <label class="case"><input type="radio" name="secret-type" value="ssh"> <span data-i18n="common.sshConnection">Connexion SSH</span></label>
+        <label class="case"><input type="radio" name="secret-type" value="rdp"> <span data-i18n="common.rdpConnection">Connexion RDP</span></label>
+        <label class="case"><input type="radio" name="secret-type" value="ssh_key"> <span data-i18n="common.sshKey">Clé SSH</span></label>
+        <label class="case"><input type="radio" name="secret-type" value="totp"> <span data-i18n="common.totpCode">Code TOTP</span></label>
       </fieldset>
       <label class="champ">
-        <span class="champ-libelle">Titre</span>
+        <span data-i18n="form.title" class="champ-libelle">Titre</span>
         <input id="secret-titre" class="saisie" type="text" required maxlength="1024" autocomplete="off">
       </label>
       <label class="champ" id="secret-casier-champ" data-creation hidden>
-        <span class="champ-libelle">Casier</span>
+        <span data-i18n="common.locker" class="champ-libelle">Casier</span>
         <select id="secret-casier" class="saisie"></select>
       </label>
       <div class="grille-ajout" data-pour="ssh rdp">
         <label class="champ">
-          <span class="champ-libelle">Hôte (nom ou adresse)</span>
+          <span data-i18n="form.host" class="champ-libelle">Hôte (nom ou adresse)</span>
           <input id="secret-hote" class="saisie saisie-mono" type="text" maxlength="255" autocomplete="off" spellcheck="false">
         </label>
         <label class="champ">
-          <span class="champ-libelle">Port</span>
+          <span data-i18n="form.port" class="champ-libelle">Port</span>
           <input id="secret-port" class="saisie saisie-mono" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false">
         </label>
       </div>
       <div class="champ" data-pour="ssh_key" data-creation>
-        <span class="champ-libelle" id="secret-fichier-libelle">Fichier de la clé privée</span>
+        <span data-i18n="form.keyFile" class="champ-libelle" id="secret-fichier-libelle">Fichier de la clé privée</span>
         <div class="saisie-groupe">
-          <output id="secret-fichier-nom" class="saisie saisie-mono fichier-choisi" aria-labelledby="secret-fichier-libelle">Aucun fichier choisi</output>
-          <button id="secret-fichier-choisir" class="bouton bouton-secondaire" type="button">Choisir…</button>
+          <output data-i18n="form.noFile" id="secret-fichier-nom" class="saisie saisie-mono fichier-choisi" aria-labelledby="secret-fichier-libelle">Aucun fichier choisi</output>
+          <button data-i18n="form.choose" id="secret-fichier-choisir" class="bouton bouton-secondaire" type="button">Choisir…</button>
         </div>
-        <p class="aide">Une clé au format OpenSSH (« BEGIN OPENSSH PRIVATE KEY »). Si le fichier « .pub » se trouve à
+        <p data-i18n="form.keyHelp" class="aide">Une clé au format OpenSSH (« BEGIN OPENSSH PRIVATE KEY »). Si le fichier « .pub » se trouve à
           côté, la clé publique est rangée avec elle. La clé privée reste scellée dans le coffre et aucune commande
           ne la rend : conservez votre fichier tant que l'ouverture de session n'est pas disponible.</p>
       </div>
       <label class="champ" data-pour="ssh_key" data-creation>
-        <span class="champ-libelle">Phrase de passe de la clé (si elle en a une)</span>
+        <span data-i18n="form.keyPassphrase" class="champ-libelle">Phrase de passe de la clé (si elle en a une)</span>
         <input id="secret-phrase" class="saisie saisie-mono" type="password" maxlength="4096" autocomplete="off" spellcheck="false">
       </label>
       <label class="champ" data-pour="password ssh rdp ssh_key totp">
-        <span class="champ-libelle">Identifiant</span>
+        <span data-i18n="common.username" class="champ-libelle">Identifiant</span>
         <input id="secret-identifiant" class="saisie saisie-mono" type="text" maxlength="4096" autocomplete="off" spellcheck="false">
       </label>
       <label class="champ" data-pour="rdp">
-        <span class="champ-libelle">Domaine</span>
+        <span data-i18n="common.domain" class="champ-libelle">Domaine</span>
         <input id="secret-domaine" class="saisie saisie-mono" type="text" maxlength="255" autocomplete="off" spellcheck="false">
       </label>
       <div class="champ" data-pour="password ssh rdp">
-        <label class="champ-libelle" for="secret-mdp">Mot de passe</label>
+        <label data-i18n="common.password" class="champ-libelle" for="secret-mdp">Mot de passe</label>
         <div class="saisie-groupe">
           <input id="secret-mdp" class="saisie saisie-mono" type="password" maxlength="4096" autocomplete="off" spellcheck="false">
-          <button id="secret-mdp-voir" class="bouton bouton-secondaire" type="button" aria-pressed="false" aria-controls="secret-mdp">Afficher</button>
-          <button id="secret-mdp-generer" class="bouton bouton-secondaire" type="button" aria-expanded="false" aria-controls="generateur-rapide">Générer</button>
+          <button data-i18n="common.show" id="secret-mdp-voir" class="bouton bouton-secondaire" type="button" aria-pressed="false" aria-controls="secret-mdp">Afficher</button>
+          <button data-i18n="common.generate" id="secret-mdp-generer" class="bouton bouton-secondaire" type="button" aria-expanded="false" aria-controls="generateur-rapide">Générer</button>
         </div>
         <!-- The generator, under the field: a value from a profile, then « Utiliser » fills the field. -->
         <div id="generateur-rapide" class="generateur-rapide" hidden>
           <output id="generateur-rapide-valeur" class="valeur-secrete generateur-rapide-valeur" aria-live="polite"></output>
           <p id="generateur-rapide-force" class="aide"></p>
-          <div id="generateur-rapide-profils" class="pastilles" role="group" aria-label="Profil du générateur"></div>
+          <div data-i18n-attr="aria-label:form.generatorProfile" id="generateur-rapide-profils" class="pastilles" role="group" aria-label="Profil du générateur"></div>
           <div class="ligne-actions">
-            <button id="generateur-rapide-autre" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg>Autre valeur</button>
-            <button id="generateur-rapide-utiliser" class="bouton bouton-principal bouton-petit" type="button">Utiliser</button>
+            <button id="generateur-rapide-autre" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg><span data-i18n="form.otherValue">Autre valeur</span></button>
+            <button data-i18n="form.use" id="generateur-rapide-utiliser" class="bouton bouton-principal bouton-petit" type="button">Utiliser</button>
           </div>
         </div>
-        <p id="secret-mdp-aide" class="aide" hidden>Laissez vide pour garder le mot de passe actuel.</p>
-        <label id="secret-mdp-effacer-case" class="case" hidden><input type="checkbox" id="secret-mdp-effacer"> Effacer le mot de passe actuel</label>
+        <p data-i18n="form.keepPassword" id="secret-mdp-aide" class="aide" hidden>Laissez vide pour garder le mot de passe actuel.</p>
+        <label id="secret-mdp-effacer-case" class="case" hidden><input type="checkbox" id="secret-mdp-effacer"> <span data-i18n="form.clearPassword">Effacer le mot de passe actuel</span></label>
       </div>
       <div class="champ" data-pour="password totp">
-        <label class="champ-libelle" for="secret-totp" id="secret-totp-libelle">Double authentification (TOTP)</label>
+        <label data-i18n="form.totp" class="champ-libelle" for="secret-totp" id="secret-totp-libelle">Double authentification (TOTP)</label>
         <input id="secret-totp" class="saisie saisie-mono" type="password" maxlength="4096" autocomplete="off" spellcheck="false" aria-describedby="secret-totp-explication">
-        <p id="secret-totp-explication" class="aide">Collez l'adresse « otpauth://totp/… » donnée par le site (souvent sous le QR code, « saisie manuelle »), ou sa clé secrète en base32. Hirzla calcule ensuite le code ; la clé reste scellée.</p>
-        <p id="secret-totp-aide" class="aide" hidden>Laissez vide pour garder le TOTP actuel.</p>
-        <label id="secret-totp-effacer-case" class="case" hidden><input type="checkbox" id="secret-totp-effacer"> Retirer le TOTP actuel</label>
+        <p data-i18n="form.totpExplain" id="secret-totp-explication" class="aide">Collez l'adresse « otpauth://totp/… » donnée par le site (souvent sous le QR code, « saisie manuelle »), ou sa clé secrète en base32. Hirzla calcule ensuite le code ; la clé reste scellée.</p>
+        <p data-i18n="form.keepTotp" id="secret-totp-aide" class="aide" hidden>Laissez vide pour garder le TOTP actuel.</p>
+        <label id="secret-totp-effacer-case" class="case" hidden><input type="checkbox" id="secret-totp-effacer"> <span data-i18n="form.removeTotp">Retirer le TOTP actuel</span></label>
       </div>
       <label class="champ" data-pour="ssh">
-        <span class="champ-libelle">Clé SSH du coffre</span>
+        <span data-i18n="form.vaultKey" class="champ-libelle">Clé SSH du coffre</span>
         <select id="secret-cle" class="saisie"></select>
       </label>
       <label class="champ" data-pour="ssh rdp">
-        <span class="champ-libelle">Rebond (connexion SSH par laquelle passer)</span>
+        <span data-i18n="form.jump" class="champ-libelle">Rebond (connexion SSH par laquelle passer)</span>
         <select id="secret-rebond" class="saisie"></select>
       </label>
       <label class="champ" data-pour="ssh rdp">
-        <span class="champ-libelle">Empreinte de la clé de l'hôte</span>
+        <span data-i18n="form.hostKey" class="champ-libelle">Empreinte de la clé de l'hôte</span>
         <input id="secret-empreinte" class="saisie saisie-mono" type="text" maxlength="50" autocomplete="off" spellcheck="false">
-        <span class="aide">Facultative. Forme attendue : « SHA256: » suivi de 43 caractères.</span>
+        <span data-i18n="form.hostKeyHelp" class="aide">Facultative. Forme attendue : « SHA256: » suivi de 43 caractères.</span>
       </label>
       <label class="champ" data-pour="password totp" data-ensembles>
-        <span class="champ-libelle">Adresses web (une par ligne)</span>
+        <span data-i18n="form.urls" class="champ-libelle">Adresses web (une par ligne)</span>
         <textarea id="secret-urls" class="saisie saisie-mono" rows="2" maxlength="8192" spellcheck="false"></textarea>
       </label>
       <label class="champ" data-ensembles>
-        <span class="champ-libelle">Étiquettes (séparées par des virgules)</span>
+        <span data-i18n="form.tags" class="champ-libelle">Étiquettes (séparées par des virgules)</span>
         <input id="secret-etiquettes" class="saisie" type="text" maxlength="2048" autocomplete="off">
       </label>
       <label class="champ" data-pour="password note ssh rdp totp">
-        <span class="champ-libelle">Notes</span>
+        <span data-i18n="common.notes" class="champ-libelle">Notes</span>
         <textarea id="secret-notes" class="saisie" rows="3" maxlength="65536"></textarea>
       </label>
-      <p id="secret-notes-aide" class="aide" hidden>Laissez vide pour garder la note actuelle.</p>
-      <label id="secret-notes-effacer-case" class="case" hidden><input type="checkbox" id="secret-notes-effacer"> Effacer les notes actuelles</label>
-      <label class="case" data-pour="password note ssh rdp totp"><input type="checkbox" id="secret-favori"> Favori</label>
+      <p data-i18n="form.keepNotes" id="secret-notes-aide" class="aide" hidden>Laissez vide pour garder la note actuelle.</p>
+      <label id="secret-notes-effacer-case" class="case" hidden><input type="checkbox" id="secret-notes-effacer"> <span data-i18n="form.clearNotes">Effacer les notes actuelles</span></label>
+      <label class="case" data-pour="password note ssh rdp totp"><input type="checkbox" id="secret-favori"> <span data-i18n="common.favorite">Favori</span></label>
       <div id="secret-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="secret-enregistrer" class="bouton bouton-principal" type="submit" value="ok">Enregistrer</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.save" id="secret-enregistrer" class="bouton bouton-principal" type="submit" value="ok">Enregistrer</button>
       </div>
     </form>
   </dialog>
@@ -1201,7 +1212,7 @@
       <h2 id="confirmation-titre" class="titre-carte"></h2>
       <p id="confirmation-texte"></p>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" value="non" autofocus>Annuler</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" value="non" autofocus>Annuler</button>
         <button id="confirmation-oui" class="bouton bouton-principal" value="oui"></button>
       </div>
     </form>
@@ -1211,20 +1222,20 @@
        then the master password or a hardware method. -->
   <dialog id="dialogue-suppression" class="dialogue dialogue-etroit" aria-labelledby="suppression-titre" aria-describedby="suppression-texte">
     <form id="form-suppression" method="dialog" novalidate>
-      <h2 id="suppression-titre" class="titre-carte">Supprimer ce coffre</h2>
-      <p id="suppression-texte">Le coffre et tous ses secrets seront effacés de ce poste, avec les clés de ses
+      <h2 data-i18n="common.deleteVault" id="suppression-titre" class="titre-carte">Supprimer ce coffre</h2>
+      <p data-i18n="erase.text" id="suppression-texte">Le coffre et tous ses secrets seront effacés de ce poste, avec les clés de ses
         méthodes de déverrouillage. Sans sauvegarde ni autre appareil, ils ne pourront pas être récupérés.</p>
-      <p id="suppression-serveur" class="texte-secondaire" hidden>Ce poste reste inscrit au serveur. Révoquez-le
+      <p data-i18n="erase.server" id="suppression-serveur" class="texte-secondaire" hidden>Ce poste reste inscrit au serveur. Révoquez-le
         depuis un autre appareil de certification (Serveur › Vos appareils) pour que les casiers partagés changent
         de clé.</p>
       <div id="suppression-preuve" hidden>
         <label class="champ">
-          <span class="champ-libelle">Mot de passe maître</span>
+          <span data-i18n="common.masterPassword" class="champ-libelle">Mot de passe maître</span>
           <input id="suppression-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
                  maxlength="1024">
         </label>
         <label id="suppression-champ-pin" class="champ" hidden>
-          <span class="champ-libelle">Code PIN de la clé de sécurité</span>
+          <span data-i18n="common.pinLabel" class="champ-libelle">Code PIN de la clé de sécurité</span>
           <input id="suppression-pin" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
                  maxlength="63">
         </label>
@@ -1235,9 +1246,9 @@
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="suppression-confirmer" class="bouton bouton-secondaire bouton-danger" type="button" disabled>Supprimer</button>
-        <button id="suppression-valider" class="bouton bouton-secondaire bouton-danger" type="submit" hidden>Supprimer avec le mot de passe</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.delete" id="suppression-confirmer" class="bouton bouton-secondaire bouton-danger" type="button" disabled>Supprimer</button>
+        <button data-i18n="erase.withPassword" id="suppression-valider" class="bouton bouton-secondaire bouton-danger" type="submit" hidden>Supprimer avec le mot de passe</button>
       </div>
     </form>
   </dialog>
@@ -1248,11 +1259,11 @@
       <h2 id="dossier-titre" class="titre-carte"></h2>
       <p id="dossier-texte" class="texte-secondaire"></p>
       <label id="dossier-champ-nom" class="champ">
-        <span class="champ-libelle">Nom du dossier</span>
+        <span data-i18n="folder.name" class="champ-libelle">Nom du dossier</span>
         <input id="dossier-nom" class="saisie" type="text" maxlength="255" autocomplete="off" spellcheck="false">
       </label>
       <label id="dossier-champ-destination" class="champ">
-        <span class="champ-libelle">Destination</span>
+        <span data-i18n="folder.destination" class="champ-libelle">Destination</span>
         <select id="dossier-destination" class="saisie"></select>
       </label>
       <div id="dossier-erreur" class="alerte" role="alert" hidden>
@@ -1260,7 +1271,7 @@
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
         <button id="dossier-valider" class="bouton bouton-principal" type="submit"></button>
       </div>
     </form>
@@ -1269,34 +1280,34 @@
   <!-- KeePass import (ADR 0025): the file is chosen by the application, read by the core. -->
   <dialog id="dialogue-kdbx" class="dialogue dialogue-etroit" aria-labelledby="kdbx-titre">
     <form id="form-kdbx" method="dialog" novalidate>
-      <h2 id="kdbx-titre" class="titre-carte">Importer depuis KeePass (KDBX)</h2>
-      <p class="texte-secondaire">Bases KDBX 3.1 et 4 (KeePass 2, KeePassXC) protégées par un mot de passe,
+      <h2 data-i18n="common.importKdbx" id="kdbx-titre" class="titre-carte">Importer depuis KeePass (KDBX)</h2>
+      <p data-i18n="kdbx.text" class="texte-secondaire">Bases KDBX 3.1 et 4 (KeePass 2, KeePassXC) protégées par un mot de passe,
         chiffrées en AES-256 ou ChaCha20 (AES-KDF ou Argon2). Le noyau lit la base et crée les entrées dans votre
         casier personnel, avec leurs pièces jointes. Une base protégée aussi, ou seulement, par un fichier clé
         s'ouvre avec ce fichier ; seul son chemin est transmis au noyau, qui le lit.</p>
       <div class="ligne-actions">
-        <button id="kdbx-choisir" class="bouton bouton-secondaire" type="button">Choisir la base…</button>
+        <button data-i18n="kdbx.choose" id="kdbx-choisir" class="bouton bouton-secondaire" type="button">Choisir la base…</button>
         <span id="kdbx-fichier" class="mono"></span>
       </div>
       <label class="champ">
-        <span class="champ-libelle">Mot de passe de la base KeePass</span>
+        <span data-i18n="kdbx.password" class="champ-libelle">Mot de passe de la base KeePass</span>
         <input id="kdbx-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
                maxlength="1024">
       </label>
       <div class="ligne-actions">
-        <button id="kdbx-cle-choisir" class="bouton bouton-secondaire" type="button">Fichier clé…</button>
+        <button data-i18n="kdbx.keyFile" id="kdbx-cle-choisir" class="bouton bouton-secondaire" type="button">Fichier clé…</button>
         <span id="kdbx-cle" class="mono"></span>
-        <button id="kdbx-cle-retirer" class="bouton bouton-secondaire" type="button" hidden>Retirer</button>
+        <button data-i18n="common.remove" id="kdbx-cle-retirer" class="bouton bouton-secondaire" type="button" hidden>Retirer</button>
       </div>
-      <p class="aide">Avec un fichier clé, laissez le mot de passe vide si la base n'en a pas. L'historique des
+      <p data-i18n="kdbx.help" class="aide">Avec un fichier clé, laissez le mot de passe vide si la base n'en a pas. L'historique des
         entrées n'est pas importé ; le compte rendu signale ce qui n'a pas pu l'être.</p>
       <div id="kdbx-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="kdbx-importer" class="bouton bouton-principal" type="submit" disabled>Importer</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.import" id="kdbx-importer" class="bouton bouton-principal" type="submit" disabled>Importer</button>
       </div>
     </form>
   </dialog>
@@ -1304,21 +1315,21 @@
   <!-- Import of a locker export (ADR 0077): the file is chosen by the application, read by the core. -->
   <dialog id="dialogue-import-export" class="dialogue dialogue-etroit" aria-labelledby="import-export-titre">
     <form id="form-import-export" method="dialog" novalidate>
-      <h2 id="import-export-titre" class="titre-carte">Importer un export de casier</h2>
-      <p class="texte-secondaire">Le noyau vérifie le fichier entier, puis crée un nouveau casier dans votre coffre
+      <h2 data-i18n="common.importLockerExport" id="import-export-titre" class="titre-carte">Importer un export de casier</h2>
+      <p data-i18n="lockerImport.text" class="texte-secondaire">Le noyau vérifie le fichier entier, puis crée un nouveau casier dans votre coffre
         avec de nouvelles clés. Rien n'est fusionné avec vos casiers existants.</p>
       <div class="ligne-actions">
-        <button id="import-export-choisir" class="bouton bouton-secondaire" type="button">Choisir le fichier…</button>
+        <button data-i18n="common.chooseFile" id="import-export-choisir" class="bouton bouton-secondaire" type="button">Choisir le fichier…</button>
         <span id="import-export-fichier" class="mono"></span>
       </div>
       <label class="champ">
-        <span class="champ-libelle">Mot de passe de l'export</span>
+        <span data-i18n="common.exportPassword" class="champ-libelle">Mot de passe de l'export</span>
         <input id="import-export-mdp" class="saisie saisie-mono" type="password" autocomplete="off"
                spellcheck="false" maxlength="1024">
       </label>
       <label class="champ">
-        <span class="champ-libelle">Nom du nouveau casier (facultatif)</span>
-        <input id="import-export-nom" class="saisie" type="text" autocomplete="off" maxlength="256"
+        <span data-i18n="lockerImport.name" class="champ-libelle">Nom du nouveau casier (facultatif)</span>
+        <input data-i18n-attr="placeholder:lockerImport.namePlaceholder" id="import-export-nom" class="saisie" type="text" autocomplete="off" maxlength="256"
                placeholder="Celui de l'export">
       </label>
       <div id="import-export-erreur" class="alerte" role="alert" hidden>
@@ -1326,8 +1337,8 @@
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="import-export-importer" class="bouton bouton-principal" type="submit" disabled>Importer</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.import" id="import-export-importer" class="bouton bouton-principal" type="submit" disabled>Importer</button>
       </div>
     </form>
   </dialog>
@@ -1335,11 +1346,11 @@
   <!-- New shared locker. -->
   <dialog id="dialogue-casier" class="dialogue dialogue-etroit" aria-labelledby="casier-titre">
     <form id="form-casier" method="dialog" novalidate>
-      <h2 id="casier-titre" class="titre-carte">Nouveau casier partagé</h2>
-      <p class="texte-secondaire">Le casier est créé sur ce poste, scellé pour vos seuls appareils, puis envoyé au
+      <h2 data-i18n="server.newLocker.title" id="casier-titre" class="titre-carte">Nouveau casier partagé</h2>
+      <p data-i18n="server.newLocker.text" class="texte-secondaire">Le casier est créé sur ce poste, scellé pour vos seuls appareils, puis envoyé au
         serveur, qui n'en voit pas le contenu. Vous en êtes le propriétaire : vous y ajouterez ensuite des membres.</p>
       <label class="champ">
-        <span class="champ-libelle">Nom du casier</span>
+        <span data-i18n="server.newLocker.name" class="champ-libelle">Nom du casier</span>
         <input id="casier-nom" class="saisie" type="text" maxlength="256" autocomplete="off">
       </label>
       <div id="casier-erreur" class="alerte" role="alert" hidden>
@@ -1347,8 +1358,8 @@
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="casier-creer" class="bouton bouton-principal" type="submit">Créer le casier</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="server.newLocker.submit" id="casier-creer" class="bouton bouton-principal" type="submit">Créer le casier</button>
       </div>
     </form>
   </dialog>
@@ -1356,7 +1367,7 @@
   <!-- Members and roles of a shared locker. -->
   <dialog id="dialogue-membres" class="dialogue dialogue-tiroir" aria-labelledby="membres-titre">
     <form id="form-membres" method="dialog" novalidate>
-      <h2 id="membres-titre" class="titre-carte">Membres</h2>
+      <h2 data-i18n="server.members.title" id="membres-titre" class="titre-carte">Membres</h2>
       <p id="membres-role" class="texte-secondaire"></p>
       <p id="membres-quorum" class="aide"></p>
       <div id="membres-erreur" class="alerte" role="alert" hidden>
@@ -1364,49 +1375,49 @@
         <p></p>
       </div>
       <table class="tableau tableau-membres" role="table">
-        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Membre</th><th scope="col" role="columnheader">Rôle</th><th scope="col" role="columnheader">Empreinte de sa clé</th><th scope="col" role="columnheader"><span class="visuellement-cache">Actions</span></th></tr></thead>
+        <thead role="rowgroup"><tr role="row"><th data-i18n="server.member" scope="col" role="columnheader">Membre</th><th data-i18n="server.members.role" scope="col" role="columnheader">Rôle</th><th data-i18n="server.members.keyFingerprint" scope="col" role="columnheader">Empreinte de sa clé</th><th scope="col" role="columnheader"><span data-i18n="server.actions" class="visuellement-cache">Actions</span></th></tr></thead>
         <tbody id="membres-lignes" role="rowgroup"></tbody>
       </table>
       <fieldset id="membres-ajout" class="encadre ajout-membre">
-        <legend class="champ-libelle">Ajouter un membre</legend>
+        <legend data-i18n="server.members.addTitle" class="champ-libelle">Ajouter un membre</legend>
         <div class="grille-ajout">
           <div class="champ">
-            <label class="champ-libelle" for="ajout-recherche">Nom d'un membre du serveur</label>
+            <label data-i18n="server.members.searchLabel" class="champ-libelle" for="ajout-recherche">Nom d'un membre du serveur</label>
             <div class="saisie-groupe">
               <input id="ajout-recherche" class="saisie" type="text" autocomplete="off" maxlength="64">
-              <button id="ajout-chercher" class="bouton bouton-secondaire" type="button">Rechercher</button>
+              <button data-i18n="server.members.search" id="ajout-chercher" class="bouton bouton-secondaire" type="button">Rechercher</button>
             </div>
           </div>
           <label class="champ">
-            <span class="champ-libelle">Rôle</span>
+            <span data-i18n="server.members.role" class="champ-libelle">Rôle</span>
             <select id="ajout-role" class="saisie" aria-describedby="ajout-role-aide"></select>
             <span id="ajout-role-aide" class="aide"></span>
           </label>
         </div>
-        <ul id="ajout-resultats" class="demandes" aria-label="Membres trouvés"></ul>
+        <ul data-i18n-attr="aria-label:server.members.found" id="ajout-resultats" class="demandes" aria-label="Membres trouvés"></ul>
         <p id="ajout-resultats-note" class="aide" role="status"></p>
         <details class="repli">
-          <summary>Ajouter par identifiant de membre</summary>
+          <summary data-i18n="server.members.byId">Ajouter par identifiant de membre</summary>
           <label class="champ">
-            <span class="champ-libelle">Identifiant du membre</span>
-            <input id="ajout-membre" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
+            <span data-i18n="server.members.id" class="champ-libelle">Identifiant du membre</span>
+            <input data-i18n-attr="placeholder:server.members.idPlaceholder" id="ajout-membre" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
                    maxlength="64" placeholder="32 chiffres hexadécimaux">
           </label>
           <label class="champ">
-            <span class="champ-libelle">Empreinte de sa clé (recommandée)</span>
+            <span data-i18n="server.members.fingerprintOpt" class="champ-libelle">Empreinte de sa clé (recommandée)</span>
             <input id="ajout-empreinte" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
                    maxlength="64" placeholder="ABCDE FGHIJ KLMNO PQRST">
           </label>
         </details>
-        <p id="ajout-aide" class="aide">Le noyau vérifie que la clé du membre est inscrite au registre de transparence ;
+        <p data-i18n="server.members.addHelpDefault" id="ajout-aide" class="aide">Le noyau vérifie que la clé du membre est inscrite au registre de transparence ;
           l'empreinte, obtenue du membre lui-même, ajoute une comparaison hors bande.</p>
         <div class="ligne-actions">
-          <button id="ajout-envoyer" class="bouton bouton-principal" type="button">Ajouter</button>
+          <button data-i18n="common.add" id="ajout-envoyer" class="bouton bouton-principal" type="button">Ajouter</button>
         </div>
       </fieldset>
       <div class="ligne-actions ligne-actions-fin">
-        <button id="membres-quorum-changer" class="bouton bouton-secondaire" type="button" hidden>Changer le quorum…</button>
-        <button class="bouton bouton-secondaire" value="ok">Fermer</button>
+        <button data-i18n="server.members.changeQuorum" id="membres-quorum-changer" class="bouton bouton-secondaire" type="button" hidden>Changer le quorum…</button>
+        <button data-i18n="common.close" class="bouton bouton-secondaire" value="ok">Fermer</button>
       </div>
     </form>
   </dialog>
@@ -1417,11 +1428,11 @@
       <h2 id="empreinte-titre" class="titre-carte"></h2>
       <p id="empreinte-texte"></p>
       <p id="empreinte-valeur" class="empreinte-grande mono"></p>
-      <p class="aide">Un nom se choisit librement : seule l'empreinte prouve à qui appartient la clé. Si elle diffère,
+      <p data-i18n="server.compare.help" class="aide">Un nom se choisit librement : seule l'empreinte prouve à qui appartient la clé. Si elle diffère,
         ne partagez rien avec ce membre et prévenez votre administrateur de sécurité.</p>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" value="non" autofocus>Elles diffèrent, ou je n'ai pas pu comparer</button>
-        <button class="bouton bouton-principal" value="oui">Elles sont identiques</button>
+        <button data-i18n="server.compare.differ" class="bouton bouton-secondaire" value="non" autofocus>Elles diffèrent, ou je n'ai pas pu comparer</button>
+        <button data-i18n="server.compare.same" class="bouton bouton-principal" value="oui">Elles sont identiques</button>
       </div>
     </form>
   </dialog>
@@ -1429,37 +1440,38 @@
   <!-- Typing a field into another application (ADR 0072). -->
   <dialog id="dialogue-saisie" class="dialogue dialogue-etroit" aria-labelledby="saisie-titre">
     <form id="form-saisie" method="dialog" novalidate>
-      <h2 id="saisie-titre" class="titre-carte">Saisir dans une application</h2>
+      <h2 data-i18n="autotype.title" id="saisie-titre" class="titre-carte">Saisir dans une application</h2>
       <div id="saisie-etape-choix">
-        <p class="texte-secondaire">Placez d'abord le curseur dans le champ voulu de l'autre application, puis revenez
+        <p data-i18n="autotype.intro" class="texte-secondaire">Placez d'abord le curseur dans le champ voulu de l'autre application, puis revenez
           ici. Hirzla se met en retrait, repère l'application qui reprend le clavier et vous la nomme avant de
           saisir.</p>
         <fieldset class="cases">
-          <legend class="champ-libelle">Que saisir ?</legend>
+          <legend data-i18n="autotype.what" class="champ-libelle">Que saisir ?</legend>
           <div id="saisie-choix" class="cases"></div>
         </fieldset>
-        <p class="aide">Hirzla n'appuie jamais sur Entrée : vous validez vous-même.</p>
+        <p data-i18n="autotype.noEnter" class="aide">Hirzla n'appuie jamais sur Entrée : vous validez vous-même.</p>
       </div>
       <div id="saisie-etape-avertissement" hidden>
-        <p>Hirzla va saisir <strong id="saisie-quoi"></strong> de « <span id="saisie-secret"></span> » dans :</p>
+        <!-- Filled by autotype.js: the sentence comes from the catalog, its values in <strong>. -->
+        <p id="saisie-phrase"></p>
         <p class="cible-saisie"><strong id="saisie-application"></strong><span id="saisie-chemin" class="mono"></span>
           <span id="saisie-fenetre" class="texte-secondaire"></span></p>
         <div id="saisie-terminal" class="alerte" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
-          <p>C'est un terminal : ce qui y est saisi peut rester dans l'historique des commandes.</p>
+          <p data-i18n="autotype.terminal">C'est un terminal : ce qui y est saisi peut rester dans l'historique des commandes.</p>
         </div>
-        <p class="aide">Une fois saisie, la valeur est visible de cette application et de tout ce qui observe le
+        <p data-i18n="autotype.visible" class="aide">Une fois saisie, la valeur est visible de cette application et de tout ce qui observe le
           clavier, comme une frappe à la main. Le nom d'un programme est un indice, pas une preuve.</p>
-        <label id="saisie-ne-plus-ligne" class="case"><input type="checkbox" id="saisie-ne-plus"> Ne plus m'avertir pour
-          cette application</label>
+        <label id="saisie-ne-plus-ligne" class="case"><input type="checkbox" id="saisie-ne-plus"> <span data-i18n="autotype.dontWarn">Ne plus m'avertir pour
+          cette application</span></label>
       </div>
       <div id="saisie-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button id="saisie-annuler" class="bouton bouton-secondaire" type="button">Annuler</button>
-        <button id="saisie-valider" class="bouton bouton-principal" type="submit">Continuer</button>
+        <button data-i18n="common.cancel" id="saisie-annuler" class="bouton bouton-secondaire" type="button">Annuler</button>
+        <button data-i18n="common.continue" id="saisie-valider" class="bouton bouton-principal" type="submit">Continuer</button>
       </div>
     </form>
   </dialog>
@@ -1467,10 +1479,10 @@
   <!-- Preparing an approval request (ADR 0044). -->
   <dialog id="dialogue-accord-preparer" class="dialogue" aria-labelledby="preparer-titre">
     <form id="form-preparer" method="dialog" novalidate>
-      <h2 id="preparer-titre" class="titre-carte">Demander l'accord des propriétaires</h2>
+      <h2 data-i18n="server.prepare.title" id="preparer-titre" class="titre-carte">Demander l'accord des propriétaires</h2>
       <p id="preparer-action" class="texte-secondaire"></p>
       <label id="preparer-quorum-champ" class="champ" hidden>
-        <span class="champ-libelle">Nouveau quorum (propriétaires qui doivent agréer)</span>
+        <span data-i18n="server.prepare.quorum" class="champ-libelle">Nouveau quorum (propriétaires qui doivent agréer)</span>
         <input id="preparer-quorum" class="saisie" type="number" min="2" max="16" value="2">
       </label>
       <div id="preparer-erreur" class="alerte" role="alert" hidden>
@@ -1479,18 +1491,19 @@
           </div>
       <div id="preparer-resultat" hidden>
         <p class="etat etat-ouvert etat-gauche"><span class="forme forme-rond" aria-hidden="true"></span><span id="preparer-compte"></span></p>
+        <p id="preparer-envoi" class="texte-secondaire"></p>
         <label class="champ">
-          <span class="champ-libelle">Demande à transmettre aux autres propriétaires</span>
+          <span data-i18n="server.prepare.requestLabel" class="champ-libelle">Demande à transmettre aux autres propriétaires</span>
           <textarea id="preparer-demande" class="saisie saisie-mono saisie-texte" rows="4" readonly></textarea>
         </label>
-        <p class="aide">Elle ne contient aucun secret. Chaque propriétaire la trouve dans Serveur, Demandes à examiner,
+        <p data-i18n="server.prepare.help" class="aide">Elle ne contient aucun secret. Chaque propriétaire la trouve dans Serveur, Demandes à examiner,
           vérifie avec vous de vive voix qu'elle vient bien de vous, puis signe : son accord vous revient par le
           serveur. Sans serveur joignable, transmettez-lui ce texte par le canal de votre choix.</p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
-        <button id="preparer-copier" class="bouton bouton-secondaire" type="button" hidden>Copier la demande</button>
-        <button id="preparer-envoyer" class="bouton bouton-principal" type="submit">Préparer la demande</button>
+        <button data-i18n="common.close" class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
+        <button data-i18n="server.approvals.copyRequest" id="preparer-copier" class="bouton bouton-secondaire" type="button" hidden>Copier la demande</button>
+        <button data-i18n="server.prepare.submit" id="preparer-envoyer" class="bouton bouton-principal" type="submit">Préparer la demande</button>
       </div>
     </form>
   </dialog>
@@ -1498,9 +1511,9 @@
   <!-- Signing an approval request received (ADR 0044). -->
   <dialog id="dialogue-accord-signer" class="dialogue" aria-labelledby="signer-titre">
     <form id="form-signer" method="dialog" novalidate>
-      <h2 id="signer-titre" class="titre-carte">Signer une demande d'accord</h2>
+      <h2 data-i18n="server.sign.title" id="signer-titre" class="titre-carte">Signer une demande d'accord</h2>
       <label class="champ">
-        <span class="champ-libelle">Demande reçue</span>
+        <span data-i18n="server.sign.received" class="champ-libelle">Demande reçue</span>
         <textarea id="signer-saisie" class="saisie saisie-mono saisie-texte" rows="3" autocomplete="off" spellcheck="false"
                   placeholder="hirzla-demande:…"></textarea>
       </label>
@@ -1510,26 +1523,26 @@
           </div>
       <div id="signer-detail" class="encadre" hidden>
         <dl class="tableau-etat">
-          <dt>Casier</dt><dd id="signer-casier"></dd>
-          <dt>Action</dt><dd id="signer-action"></dd>
-          <dt>Demandée par</dt><dd id="signer-demandeur" class="mono"></dd>
-          <dt>Membre visé</dt><dd id="signer-cible" class="mono"></dd>
+          <dt data-i18n="common.locker">Casier</dt><dd id="signer-casier"></dd>
+          <dt data-i18n="server.action">Action</dt><dd id="signer-action"></dd>
+          <dt data-i18n="server.sign.requestedBy">Demandée par</dt><dd id="signer-demandeur" class="mono"></dd>
+          <dt data-i18n="server.sign.target">Membre visé</dt><dd id="signer-cible" class="mono"></dd>
         </dl>
-        <p id="signer-avertissement" class="aide">Avant de signer, vérifiez avec le demandeur, par un autre canal, que la
+        <p data-i18n="server.sign.warning" id="signer-avertissement" class="aide">Avant de signer, vérifiez avec le demandeur, par un autre canal, que la
           demande vient bien de lui : comparez l'empreinte de sa clé. Votre accord est signé par la clé de ce poste et
           ne vaut que pour cette demande.</p>
       </div>
       <div id="signer-resultat" hidden>
         <label class="champ">
-          <span class="champ-libelle">Accord à rendre au demandeur</span>
+          <span data-i18n="server.sign.tokenLabel" class="champ-libelle">Accord à rendre au demandeur</span>
           <textarea id="signer-accord" class="saisie saisie-mono saisie-texte" rows="4" readonly></textarea>
         </label>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
-        <button id="signer-examiner" class="bouton bouton-secondaire" type="button">Examiner</button>
-        <button id="signer-copier" class="bouton bouton-secondaire" type="button" hidden>Copier l'accord</button>
-        <button id="signer-envoyer" class="bouton bouton-principal" type="submit" disabled>Signer</button>
+        <button data-i18n="common.close" class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
+        <button data-i18n="server.sign.inspect" id="signer-examiner" class="bouton bouton-secondaire" type="button">Examiner</button>
+        <button data-i18n="server.sign.copy" id="signer-copier" class="bouton bouton-secondaire" type="button" hidden>Copier l'accord</button>
+        <button data-i18n="server.approvals.sign" id="signer-envoyer" class="bouton bouton-principal" type="submit" disabled>Signer</button>
       </div>
     </form>
   </dialog>
@@ -1537,8 +1550,8 @@
   <!-- Quarantine of a shared locker (ADR 0045). -->
   <dialog id="dialogue-quarantaine" class="dialogue dialogue-large" aria-labelledby="quarantaine-titre">
     <form id="form-quarantaine" method="dialog" novalidate>
-      <h2 id="quarantaine-titre" class="titre-carte">Quarantaine</h2>
-      <p class="texte-secondaire">Ces modifications ont été écrites en même temps que le retrait de leur auteur, ou sur
+      <h2 data-i18n="server.quarantine.title" id="quarantaine-titre" class="titre-carte">Quarantaine</h2>
+      <p data-i18n="server.quarantine.text" class="texte-secondaire">Ces modifications ont été écrites en même temps que le retrait de leur auteur, ou sur
         une branche divergente. Elles restent hors du casier tant qu'un propriétaire ne les a pas acceptées ; sans
         décision, elles sont rejetées automatiquement à l'échéance. Une acceptation explicite l'emporte sur un rejet
         automatique.</p>
@@ -1547,14 +1560,14 @@
             <p></p>
           </div>
       <table class="tableau">
-        <thead><tr><th scope="col"><span class="visuellement-cache">Choisir</span></th><th scope="col">Modification</th><th scope="col">Auteur</th><th scope="col">Cause</th><th scope="col">Rejet automatique</th><th scope="col"><span class="visuellement-cache">Action</span></th></tr></thead>
+        <thead><tr><th scope="col"><span data-i18n="server.quarantine.chooseColumn" class="visuellement-cache">Choisir</span></th><th data-i18n="server.quarantine.change" scope="col">Modification</th><th data-i18n="server.quarantine.author" scope="col">Auteur</th><th data-i18n="server.quarantine.cause" scope="col">Cause</th><th data-i18n="server.quarantine.due" scope="col">Rejet automatique</th><th scope="col"><span data-i18n="server.action" class="visuellement-cache">Action</span></th></tr></thead>
         <tbody id="quarantaine-lignes"></tbody>
       </table>
       <p id="quarantaine-aide" class="aide"></p>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
-        <button id="quarantaine-rejeter" class="bouton bouton-secondaire bouton-danger" type="button">Rejeter</button>
-        <button id="quarantaine-accepter" class="bouton bouton-principal" type="button">Accepter</button>
+        <button data-i18n="common.close" class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
+        <button data-i18n="server.quarantine.reject" id="quarantaine-rejeter" class="bouton bouton-secondaire bouton-danger" type="button">Rejeter</button>
+        <button data-i18n="server.quarantine.accept" id="quarantaine-accepter" class="bouton bouton-principal" type="button">Accepter</button>
       </div>
     </form>
   </dialog>
@@ -1562,12 +1575,12 @@
   <!-- Versions of a secret. -->
   <dialog id="dialogue-historique" class="dialogue" aria-labelledby="historique-titre">
     <form method="dialog">
-      <h2 id="historique-titre" class="titre-carte">Historique</h2>
-      <p class="texte-secondaire">Chaque modification garde la version précédente. Rétablir une version crée une
+      <h2 data-i18n="common.history" id="historique-titre" class="titre-carte">Historique</h2>
+      <p data-i18n="history.text" class="texte-secondaire">Chaque modification garde la version précédente. Rétablir une version crée une
         nouvelle version : rien n'est effacé.</p>
       <ol id="historique-liste" class="versions"></ol>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-principal" value="ok">Fermer</button>
+        <button data-i18n="common.close" class="bouton bouton-principal" value="ok">Fermer</button>
       </div>
     </form>
   </dialog>
@@ -1575,16 +1588,16 @@
   <!-- Add a hardware unlock method (ADR 0075): the master password is asked again. -->
   <dialog id="dialogue-methode" class="dialogue dialogue-etroit" aria-labelledby="methode-titre">
     <form id="form-methode" method="dialog" novalidate>
-      <h2 id="methode-titre" class="titre-carte">Ajouter une méthode de déverrouillage</h2>
-      <p id="methode-texte" class="texte-secondaire">Confirmez votre mot de passe maître, puis suivez la demande du
+      <h2 data-i18n="method.title" id="methode-titre" class="titre-carte">Ajouter une méthode de déverrouillage</h2>
+      <p data-i18n="method.text" id="methode-texte" class="texte-secondaire">Confirmez votre mot de passe maître, puis suivez la demande du
         système.</p>
       <label class="champ">
-        <span class="champ-libelle">Mot de passe maître</span>
+        <span data-i18n="common.masterPassword" class="champ-libelle">Mot de passe maître</span>
         <input id="methode-mdp" class="saisie saisie-mono" type="password" autocomplete="current-password"
                spellcheck="false" maxlength="1024">
       </label>
       <label id="methode-pin-champ" class="champ" hidden>
-        <span class="champ-libelle">Code PIN de la clé de sécurité</span>
+        <span data-i18n="common.pinLabel" class="champ-libelle">Code PIN de la clé de sécurité</span>
         <input id="methode-pin" class="saisie saisie-mono" type="password" autocomplete="off"
                spellcheck="false" maxlength="63">
       </label>
@@ -1593,8 +1606,8 @@
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="methode-ajouter" class="bouton bouton-principal" type="submit">Ajouter</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.add" id="methode-ajouter" class="bouton bouton-principal" type="submit">Ajouter</button>
       </div>
     </form>
   </dialog>
@@ -1602,25 +1615,25 @@
   <!-- Windows Hello and Touch ID, off by default (ADR 0075 § 4): the warning, then a confirmation. -->
   <dialog id="dialogue-classiques" class="dialogue dialogue-etroit" aria-labelledby="classiques-titre" aria-describedby="classiques-texte">
     <form id="form-classiques" method="dialog" novalidate>
-      <h2 id="classiques-titre" class="titre-carte">Autoriser Windows Hello et Touch ID ?</h2>
+      <h2 data-i18n="classical.title" id="classiques-titre" class="titre-carte">Autoriser Windows Hello et Touch ID ?</h2>
       <div id="classiques-texte">
-        <p>Le fichier du coffre seul reste aussi solide que votre mot de passe maître : ces méthodes ne retirent
+        <p data-i18n="classical.p1">Le fichier du coffre seul reste aussi solide que votre mot de passe maître : ces méthodes ne retirent
           rien à sa protection.</p>
-        <p>Mais Windows Hello et Touch ID utilisent une cryptographie classique. Quelqu'un qui aurait lu la clé
+        <p data-i18n="classical.p2">Mais Windows Hello et Touch ID utilisent une cryptographie classique. Quelqu'un qui aurait lu la clé
           publique de la méthode dans votre session ouverte, et qui disposerait plus tard d'un ordinateur quantique,
           pourrait retrouver le secret de cette méthode et ouvrir une copie du coffre prise ce jour-là, sans le mot
           de passe maître.</p>
-        <p>Les clés de sécurité FIDO2 n'ont pas ce risque.</p>
+        <p data-i18n="classical.p3">Les clés de sécurité FIDO2 n'ont pas ce risque.</p>
       </div>
-      <label class="case"><input type="checkbox" id="classiques-compris"> J'ai compris ce risque et j'autorise ces
-        méthodes sur ce poste.</label>
+      <label class="case"><input type="checkbox" id="classiques-compris"> <span data-i18n="classical.understood">J'ai compris ce risque et j'autorise ces
+        méthodes sur ce poste.</span></label>
       <div id="classiques-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="classiques-autoriser" class="bouton bouton-principal" type="submit" disabled>Autoriser</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="classical.allow" id="classiques-autoriser" class="bouton bouton-principal" type="submit" disabled>Autoriser</button>
       </div>
     </form>
   </dialog>
@@ -1628,20 +1641,20 @@
   <!-- Open the vault with the recovery kit (ADR 0034). -->
   <dialog id="dialogue-recouvrement" class="dialogue dialogue-etroit" aria-labelledby="recouvrement-titre">
     <form id="form-recouvrement-ouvrir" method="dialog" novalidate>
-      <h2 id="recouvrement-titre" class="titre-carte">Ouvrir avec le kit de recouvrement</h2>
-      <p id="recouvrement-ouvrir-texte" class="texte-secondaire">Réunissez les parts nécessaires, puis choisissez un
+      <h2 data-i18n="common.unlockWithKit" id="recouvrement-titre" class="titre-carte">Ouvrir avec le kit de recouvrement</h2>
+      <p data-i18n="recovery.text" id="recouvrement-ouvrir-texte" class="texte-secondaire">Réunissez les parts nécessaires, puis choisissez un
         nouveau mot de passe maître : il remplacera l'ancien.</p>
       <div class="ligne-actions">
-        <button id="recouvrement-choisir" class="bouton bouton-secondaire" type="button">Choisir les parts…</button>
+        <button data-i18n="recovery.choose" id="recouvrement-choisir" class="bouton bouton-secondaire" type="button">Choisir les parts…</button>
       </div>
       <ul id="recouvrement-fichiers" class="liste-puces mono"></ul>
       <label class="champ">
-        <span class="champ-libelle">Nouveau mot de passe maître</span>
+        <span data-i18n="common.newMasterPassword" class="champ-libelle">Nouveau mot de passe maître</span>
         <input id="recouvrement-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
                spellcheck="false" minlength="12" maxlength="1024">
       </label>
       <label class="champ">
-        <span class="champ-libelle">Confirmation</span>
+        <span data-i18n="common.confirmation" class="champ-libelle">Confirmation</span>
         <input id="recouvrement-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
                spellcheck="false" minlength="12" maxlength="1024">
       </label>
@@ -1650,25 +1663,25 @@
         <p></p>
       </div>
       <div class="ligne-actions ligne-actions-fin">
-        <button class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button id="recouvrement-ouvrir" class="bouton bouton-principal" type="submit" disabled>Ouvrir le coffre</button>
+        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="common.unlockVault" id="recouvrement-ouvrir" class="bouton bouton-principal" type="submit" disabled>Ouvrir le coffre</button>
       </div>
     </form>
   </dialog>
 
   <!-- Quick access (Ctrl+K): secrets and actions, from the keyboard. -->
-  <dialog id="dialogue-palette" class="dialogue palette" aria-label="Aller à un secret ou à une action">
+  <dialog data-i18n-attr="aria-label:palette.label" id="dialogue-palette" class="dialogue palette" aria-label="Aller à un secret ou à une action">
     <div class="palette-saisie">
       <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
-      <label for="palette-recherche" class="visuellement-cache">Rechercher un secret ou une action</label>
-      <input id="palette-recherche" type="text" role="combobox" aria-expanded="true" aria-controls="palette-liste"
+      <label data-i18n="common.searchSecretOrAction" for="palette-recherche" class="visuellement-cache">Rechercher un secret ou une action</label>
+      <input data-i18n-attr="placeholder:common.searchSecretOrAction" id="palette-recherche" type="text" role="combobox" aria-expanded="true" aria-controls="palette-liste"
              aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="256"
              placeholder="Rechercher un secret ou une action">
-      <span class="touche" aria-hidden="true">Échap</span>
+      <span data-i18n="palette.esc" class="touche" aria-hidden="true">Échap</span>
     </div>
-    <ul id="palette-liste" class="palette-liste" role="listbox" aria-label="Résultats"></ul>
-    <p id="palette-vide" class="vide" hidden>Aucun secret ni action ne correspond.</p>
-    <p class="palette-aide"><span class="touche">Entrée</span> ouvrir <span class="touche">Ctrl Entrée</span> copier le mot de passe <span class="touche">↑ ↓</span> choisir</p>
+    <ul data-i18n-attr="aria-label:palette.results" id="palette-liste" class="palette-liste" role="listbox" aria-label="Résultats"></ul>
+    <p data-i18n="palette.none" id="palette-vide" class="vide" hidden>Aucun secret ni action ne correspond.</p>
+    <p class="palette-aide"><span data-i18n="palette.enter" class="touche">Entrée</span> <span data-i18n="palette.open">ouvrir</span> <span data-i18n="palette.ctrlEnter" class="touche">Ctrl Entrée</span> <span data-i18n="palette.copy">copier le mot de passe</span> <span class="touche">↑ ↓</span> <span data-i18n="palette.choose">choisir</span></p>
   </dialog>
 </body>
 </html>

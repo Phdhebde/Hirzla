@@ -4,16 +4,17 @@
  * transparency log grows (append-only). One-shot animation on view (under 5 s), replay
  * button; the static state shows everything.
  */
+import { langFromPath } from '../i18n/langs';
+import { t } from '../i18n/ui';
+
 interface Props { id?: string; compact?: boolean }
 const { id = 'schema-serveur', compact = false } = Astro.props;
-const entries = ['Clé d’Alice', 'Appareil de Bruno', 'Clé de Chloé', 'Révocation', 'Appareil d’Alice'];
+const S = t(langFromPath(Astro.url.pathname)).server;
+const entries = S.entries;
 ---
 <div class:list={['schema-serveur', { compact }]} id={id} data-joue>
   <svg viewBox="0 0 720 300" role="img" aria-labelledby={`${id}-t`}>
-    <title id={`${id}-t`}>
-      Trois postes échangent des blocs chiffrés et signés avec le serveur hirzlad. Le serveur,
-      représenté les yeux bandés, range et redistribue les blocs sans pouvoir les lire.
-    </title>
+    <title id={`${id}-t`}>{S.title}</title>
     <defs>
       <g id={`${id}-poste`}>
         <rect x="-46" y="-32" width="92" height="60" rx="8" class="poste-ecran" />
@@ -32,9 +33,9 @@ const entries = ['Clé d’Alice', 'Appareil de Bruno', 'Clé de Chloé', 'Révo
     <path d="M420 150 H 570" class="lien" />
 
     <!-- Devices -->
-    <g transform="translate(100 70)"><use href={`#${id}-poste`} /><text y="62" class="libelle">Poste d’Alice</text></g>
-    <g transform="translate(100 230)"><use href={`#${id}-poste`} /><text y="62" class="libelle">Poste de Bruno</text></g>
-    <g transform="translate(620 150)"><use href={`#${id}-poste`} /><text y="62" class="libelle">Poste de Chloé</text></g>
+    <g transform="translate(100 70)"><use href={`#${id}-poste`} /><text y="62" class="libelle">{S.alice}</text></g>
+    <g transform="translate(100 230)"><use href={`#${id}-poste`} /><text y="62" class="libelle">{S.bruno}</text></g>
+    <g transform="translate(620 150)"><use href={`#${id}-poste`} /><text y="62" class="libelle">{S.chloe}</text></g>
 
     <!-- Blind server -->
     <g transform="translate(360 150)">
@@ -46,7 +47,7 @@ const entries = ['Clé d’Alice', 'Appareil de Bruno', 'Clé de Chloé', 'Révo
       <path d="M-62 18 Q0 4 62 18 L62 36 Q0 22 -62 36 Z" class="bandeau" />
       <path d="M58 22 l18 -10 M58 30 l20 4" class="bandeau-noeud" />
       <text y="64" class="libelle libelle-serveur">hirzlad</text>
-      <text y="104" class="libelle petit-libelle">ne voit que des blocs opaques</text>
+      <text y="104" class="libelle petit-libelle">{S.opaque}</text>
     </g>
 
     <!-- Moving blocks (end positions are their static places) -->
@@ -57,17 +58,14 @@ const entries = ['Clé d’Alice', 'Appareil de Bruno', 'Clé de Chloé', 'Révo
 
   {!compact && (
     <div class="registre">
-      <p class="registre-titre">Registre de transparence des clés <span class="texte-secondaire">: en ajout seul</span></p>
+      <p class="registre-titre">{S.logTitle}<span class="texte-secondaire">{S.logAppendOnly}</span></p>
       <ol class="registre-liste">
         {entries.map((e, i) => <li class={`entree e${i + 1}`}><span class="mono">#{(i + 1).toString().padStart(3, '0')}</span> {e}</li>)}
       </ol>
-      <p class="petit texte-secondaire">
-        Chaque poste garde la tête du registre. Une clé substituée, une vue différente montrée à
-        chacun ou un retour à une sauvegarde : le registre devient « suspect » et le partage s’arrête.
-      </p>
+      <p class="petit texte-secondaire">{S.logText}</p>
     </div>
   )}
-  <button type="button" class="bouton bouton-gris bouton-petit rejouer" data-rejouer={id}>Rejouer l’animation</button>
+  <button type="button" class="bouton bouton-gris bouton-petit rejouer" data-rejouer={id}>{S.replay}</button>
 </div>
 
 <style>

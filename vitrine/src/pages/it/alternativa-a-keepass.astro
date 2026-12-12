@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+/** Address of a guide in this language, or of the French guide while it is not translated. */
+const guides = await allGuides();
+const guide = (id: string): string => {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === id) ?? guides.find((x) => x.id === id);
+  return g ? guideUrl(g) : href('guides', lang);
+};
+
+const title = 'Alternativa a KeePass e KeePassXC';
+const description =
+  'Hirzla, alternativa libera e locale a KeePass e KeePassXC: cifratura ibrida post-quantistica, nucleo isolato, server facoltativo, importa i file KDBX.';
+const path = href('alternativeKeepass', lang);
+
+const comparaison = [
+  { critere: 'Prezzo e licenza', keepass: 'Gratuito, libero (KeePassXC: GPLv3)', hirzla: 'Gratuito, libero (AGPL-3.0-or-later)' },
+  { critere: 'Dove si trovano i dati', keepass: 'Un file .kdbx locale', hirzla: 'Un file coffre.hirzla locale' },
+  { critere: 'Offline, senza account', keepass: 'Sì', hirzla: 'Sì' },
+  { critere: 'Cifratura del database', keepass: 'Simmetrica (in particolare AES-256 o ChaCha20), chiave derivata dalla password e da un eventuale file chiave', hirzla: 'AES-256-GCM, Argon2id; condivisione e firme ibride ML-KEM-1024 e ML-DSA-87' },
+  { critere: 'Condivisione in team', keepass: 'KeeShare (KeePassXC)', hirzla: 'Server self-hosted cieco, ruoli, quorum, registro di audit' },
+  { critere: 'Mobile', keepass: 'Applicazioni di terzi compatibili con KDBX', hirzla: 'In sviluppo, non ancora pubblicato' },
+  { critere: 'Estensione del browser', keepass: 'KeePassXC-Browser negli store', hirzla: 'Firefox e Chromium, installazione manuale' },
+  { critere: 'Maturità, ecosistema', keepass: 'Anni di utilizzo, plugin, audit pubblicato (KeePassXC)', hirzla: 'Progetto recente, senza audit esterno a oggi' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: [
+      { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+      { '@type': 'SoftwareApplication', name: 'KeePassXC', url: 'https://keepassxc.org/' },
+      { '@type': 'SoftwareApplication', name: 'KeePass', url: 'https://keepass.info/' },
+    ],
+  },
+];
+---
+<Base route="alternativeKeepass" title={title} description={description} crumbs={[{ name: 'Alternativa a KeePass', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Alternativa a KeePass"
+    title="Hirzla, un’alternativa a KeePass e KeePassXC"
+    lead="Come KeePass e KeePassXC, Hirzla è un gestore di password libero, gratuito e locale, che funziona senza account né connessione. Se ne distingue per una cifratura ibrida post-quantistica per la condivisione e le firme, un nucleo isolato che è l’unico a detenere le chiavi e un server self-hosted facoltativo per i team. Importa direttamente i database KDBX 3.1 e 4."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Che cosa non cambia</h2>
+      <p>
+        Se usate KeePass o KeePassXC, ritroverete gli stessi principi. Le vostre password restano in un file
+        cifrato sulla vostra postazione; nessun servizio online ne conserva una copia; non viene richiesto alcun account. Il software è
+        libero, il suo codice è pubblico e non costa nulla. Eseguite il backup del file come facevate con il vostro database
+        <code>.kdbx</code>.
+      </p>
+
+      <h2>Che cosa cambia</h2>
+      <ul>
+        <li>
+          <strong>Post-quantistico ibrido.</strong> Ovunque Hirzla utilizzi una chiave pubblica (condivisione di uno scomparto, firma
+          di una modifica, ruoli, aggiornamenti), combina P-384 e un algoritmo standardizzato dal NIST, ML-KEM-1024 o
+          ML-DSA-87. Vedere <a href={href('postQuantique', lang)}>gestore di password post-quantistico</a>.
+        </li>
+        <li>
+          <strong>Un nucleo isolato.</strong> Le chiavi vivono solo nel processo <code>hirzla-core</code>. L’applicazione,
+          l’estensione e la riga di comando comunicano con esso tramite un canale locale autenticato, e il nucleo verifica la firma di
+          ogni client. L’estensione compila solo su richiesta, sull’origine esatta del sito.
+        </li>
+        <li>
+          <strong>Un server per i team, se lo desiderate.</strong> Invece di condividere un file, la modalità Server
+          sincronizza scomparti tramite un server <code>hirzlad</code> ospitato da voi e che non può leggere nulla. Vedere
+          <a href={href('serveur', lang)}>la modalità Server</a>.
+        </li>
+        <li>
+          <strong>Più tipi di segreti.</strong> Codici TOTP, passkey, connessioni SSH e RDP, file
+          allegati, con cartelle, cronologia e cestino, e un kit di recupero a quote se perdete la password principale.
+        </li>
+      </ul>
+    </div>
+
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>KeePass e KeePassXC a confronto con Hirzla</caption>
+          <thead>
+            <tr><th scope="col">Criterio</th><th scope="col">KeePass, KeePassXC</th><th scope="col">Hirzla</th></tr>
+          </thead>
+          <tbody>
+            {comparaison.map((c) => (
+              <tr><th scope="row">{c.critere}</th><td>{c.keepass}</td><td>{c.hirzla}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="conteneur prose">
+      <h2>Che cosa KeePass e KeePassXC fanno meglio</h2>
+      <p>
+        Siamo chiari: KeePass e KeePassXC sono software maturi, utilizzati da anni. KeePassXC pubblica un audit
+        indipendente del 2023 e annuncia un visto di sicurezza dell’ANSSI (l’agenzia nazionale francese per la cybersicurezza),
+        di tipo CSPN, per la sua versione 2.7.9; Hirzla non ha ancora alcun audit esterno, e la sua valutazione CSPN
+        è un obiettivo, non è stata ottenuta. KeePass dispone di un’ampia scelta di plugin, elencati nella
+        <a href="https://keepass.info/plugins.html" rel="noopener">sua pagina dei plugin</a>.
+      </p>
+      <p>
+        Il formato KDBX è letto da numerose applicazioni di terzi, in particolare su smartphone: KeePassXC consiglia
+        KeePassDX e Keepass2Android su Android, Strongbox e KeePassium su iOS. Un database <code>.kdbx</code> si sposta
+        così da un dispositivo all’altro. Hirzla non ha ancora un’applicazione mobile pubblicata; Android e iOS sono in
+        sviluppo. La sua estensione non si trova negli store dei browser, e i suoi installer non hanno una firma
+        Authenticode né Apple. Se questi aspetti sono decisivi per voi, KeePassXC resta un’ottima scelta. Il
+        <a href={href('comparatif', lang)}>confronto</a> aggiunge Bitwarden, 1Password e Proton Pass, con le fonti ufficiali a supporto.
+      </p>
+
+      <h2>Come importare un database KeePass in Hirzla?</h2>
+      <p>
+        L’importazione legge direttamente il vostro file <code>.kdbx</code>: il database resta cifrato fino al nucleo, che lo decifra
+        da sé, senza passare da un’esportazione in chiaro. L’interfaccia dell’applicazione è in francese: le voci da usare sono
+        indicate qui sotto con la loro traduzione.
+      </p>
+      <ol>
+        <li>Installate Hirzla e create la vostra cassaforte con una nuova password principale.</li>
+        <li>Aprite <strong>Réglages › Importer</strong> (<em>Impostazioni › Importa</em>), poi fate clic su <strong>Importer depuis KeePass (KDBX)…</strong> (<em>Importa da KeePass (KDBX)…</em>).</li>
+        <li>Scegliete il database, inserite la sua password KeePass e, se ne usa uno, il suo file chiave.</li>
+        <li>Fate clic su <strong>Importer</strong> (<em>Importa</em>): un resoconto indica che cosa è stato creato e che cosa non è stato ripreso.</li>
+        <li>Controllate alcune voci, create un kit di recupero, poi eliminate il vecchio database dopo qualche giorno.</li>
+      </ol>
+      <p>
+        Da riga di comando: <code>hirzla import-kdbx base.kdbx</code>, con <code>--fichier-cle</code> per un database
+        protetto da un file chiave.
+      </p>
+
+      <h2>Che cosa viene importato?</h2>
+      <p>
+        Hirzla accetta i database KDBX 3.1 e 4 di KeePass 2 e KeePassXC, cifrati con AES-256 o ChaCha20. Riprende il
+        titolo, il nome utente, la password, l’indirizzo, le note, le etichette, i campi personalizzati, gli
+        allegati, i riferimenti tra voci e i TOTP (formato <code>otp</code> di KeePassXC, campi
+        <code>TimeOtp-*</code> di KeePass 2, KeeTrayTOTP). Ogni gruppo diventa una cartella dello scomparto, nella stessa posizione.
+      </p>
+      <p>
+        Non vengono importati: la cronologia delle voci, il cestino di KeePass e i database cifrati con Twofish. I dati
+        senza equivalente, come una data di scadenza, un codice HOTP o un TOTP Steam, sono conservati in campi della voce.
+        Il resoconto segnala tutto ciò che non viene ripreso. I dettagli sono nella documentazione
+        <a href={docs('/utiliser/importer/', lang)}>importare da KeePass o da un file CSV</a> e
+        nell’<a href={repoFile('docs/adr/0025-import-keepass.md')}>ADR 0025</a> {inFrench}. L’importazione CSV resta possibile, ma lascia un
+        file in chiaro sul disco, da eliminare subito.
+      </p>
+
+      <h2>Per approfondire</h2>
+      <ul>
+        <li><a href={guide('migrer-vers-hirzla')}>Migrare a Hirzla</a>: preparare e verificare il cambio di strumento.</li>
+        <li><a href={guide('choisir-un-gestionnaire-de-mots-de-passe')}>Scegliere un gestore di password</a>: i criteri da valutare.</li>
+        <li><a href={href('horsLigne', lang)}>Hirzla offline</a>: funzionamento senza rete e limiti.</li>
+      </ul>
+    </div>
+  </section>
+
+  <Cta
+    title="Provate con il vostro database KeePass"
+    text="Importate una copia del vostro file KDBX in Hirzla: gratuito, locale, senza account."
+    primary={{ href: href('telecharger', lang), label: 'Scarica Hirzla' }}
+    secondary={{ href: docs('/utiliser/importer/', lang), label: 'Procedura di importazione' }}
+  />
+</Base>

@@ -1,5 +1,7 @@
 // Pure decisions of the extension, kept apart so that they can be tested without a browser.
 
+import { t } from './i18n.js';
+
 const HEX32 = /^[0-9a-f]{32}$/;
 
 /**
@@ -158,44 +160,46 @@ export function alreadySaved(entries, username) {
   return entries.some((e) => (e.username ?? null) === u);
 }
 
-const MESSAGES = {
-  unsupported_page: 'Hirzla ne remplit que les pages servies en https.',
-  host_unavailable:
-    "L'hôte Hirzla n'est pas installé pour ce navigateur. Voir la notice d'installation de l'extension.",
-  host_error: "Réponse non valide de l'hôte Hirzla.",
-  core_not_running: "Le noyau Hirzla n'est pas démarré. Ouvrez le coffre avec l'application ou « hirzla unlock ».",
-  untrusted_core: "Le processus à l'écoute n'est pas le noyau Hirzla attendu : connexion refusée.",
-  core_error: 'La connexion au noyau Hirzla a échoué.',
-  no_vault: "Aucun coffre. Créez-le avec l'application ou « hirzla init ».",
-  locked: "Le coffre est verrouillé. Ouvrez-le avec l'application ou « hirzla unlock », puis rouvrez Hirzla.",
-  no_app: 'Ouvrez Hirzla sur ce poste.',
-  not_found: 'Aucun identifiant enregistré pour ce site exact.',
-  unauthorized: "Opération refusée par le noyau pour l'extension.",
-  invalid_origin: "L'adresse de la page n'est pas une origine https valide.",
-  invalid_input: 'Valeur refusée : trop longue ou mal formée.',
-  bad_request: "Message refusé par l'hôte Hirzla.",
-  throttled: 'Trop d’essais. Réessayez plus tard.',
-  busy: 'Le noyau est occupé. Réessayez.',
-  navigated: 'La page a changé entre-temps. Rouvrez Hirzla sur la page voulue.',
-  frame: 'Remplissage refusé : seul le document principal de la page est rempli.',
-  origin: "Remplissage refusé : l'origine de la page ne correspond pas.",
-  inject: 'Impossible d’agir sur cette page.',
-  no_field: 'Aucun champ de mot de passe visible sur cette page.',
-  hidden: 'Remplissage refusé : le champ de mot de passe est masqué ou recouvert.',
-  no_password: 'Saisissez d’abord un mot de passe dans la page.',
-  exists: 'Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans l’application.',
-  too_large: 'Réponse trop volumineuse.',
-  unknown_vault: 'Ce coffre n’est plus inscrit sur ce poste. Rouvrez Hirzla.',
-  unsupported_version: 'Le noyau Hirzla de ce poste est trop ancien pour cette opération. Mettez Hirzla à jour.',
-};
+/**
+ * The catalog key (`_locales`) of the message for each error code of the host, the core or
+ * the extension. The codes themselves are never translated nor shown.
+ */
+export const ERROR_MESSAGES = Object.freeze({
+  unsupported_page: 'error_unsupported_page',
+  host_unavailable: 'error_host_unavailable',
+  host_error: 'error_host_error',
+  core_not_running: 'error_core_not_running',
+  untrusted_core: 'error_untrusted_core',
+  core_error: 'error_core_error',
+  no_vault: 'error_no_vault',
+  locked: 'error_locked',
+  no_app: 'error_no_app',
+  not_found: 'error_not_found',
+  unauthorized: 'error_unauthorized',
+  invalid_origin: 'error_invalid_origin',
+  invalid_input: 'error_invalid_input',
+  bad_request: 'error_bad_request',
+  throttled: 'error_throttled',
+  busy: 'error_busy',
+  navigated: 'error_navigated',
+  frame: 'error_frame',
+  origin: 'error_origin',
+  inject: 'error_inject',
+  no_field: 'error_no_field',
+  hidden: 'error_hidden',
+  no_password: 'error_no_password',
+  exists: 'error_exists',
+  too_large: 'error_too_large',
+  unknown_vault: 'error_unknown_vault',
+  unsupported_version: 'error_unsupported_version',
+});
 
 /**
- * A message for the user, in French, for an error code of the host, the core or the
- * extension. Unknown codes get a generic message: the code itself is never shown raw.
+ * A message for the user, in the language of the browser, for an error code of the host, the
+ * core or the extension. Unknown codes get a generic message: the code itself is never shown
+ * raw.
  * @param {string} code
  */
 export function messageFor(code) {
-  return Object.prototype.hasOwnProperty.call(MESSAGES, code)
-    ? MESSAGES[code]
-    : 'Opération impossible.';
+  return t(Object.prototype.hasOwnProperty.call(ERROR_MESSAGES, code) ? ERROR_MESSAGES[code] : 'error_generic');
 }

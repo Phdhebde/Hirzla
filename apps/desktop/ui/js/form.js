@@ -9,7 +9,8 @@
 
 import { api } from "./api.js";
 import { announce, byId, h, showError } from "./dom.js";
-import { PROFILE_NAMES } from "./tools.js";
+import { t } from "./i18n.js";
+import { profileName } from "./tools.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp"} FormKind */
@@ -28,7 +29,6 @@ export function looksLikeTotp(text) {
   return b32.length >= 16 && /^[A-Za-z2-7]+$/.test(b32);
 }
 
-const TOTP_HELP = "Collez l'adresse « otpauth://totp/… » ou la clé secrète en base32 (au moins 16 caractères) donnée par le site.";
 
 /** @param {string} text One web address per line. */
 const urlList = (text) => text.split("\n").map((u) => u.trim()).filter(Boolean);
@@ -130,7 +130,7 @@ export class SecretForm {
     show.addEventListener("click", () => {
       const visible = this.password.type === "text";
       this.password.type = visible ? "password" : "text";
-      show.textContent = visible ? "Afficher" : "Masquer";
+      show.textContent = visible ? t("common.show") : t("common.hide");
       show.setAttribute("aria-pressed", visible ? "false" : "true");
     });
     byId("secret-mdp-generer").addEventListener("click", () => void this.toggleGenerator());
@@ -214,13 +214,13 @@ export class SecretForm {
         options.push(h("option", { value: linkValue(e), text: `${e.title}${where}` }));
       }
       if (current && !options.some((o) => o.getAttribute("value") === linkValue(current))) {
-        options.push(h("option", { value: linkValue(current), text: current.title ?? "Lien actuel (cible introuvable)" }));
+        options.push(h("option", { value: linkValue(current), text: current.title ?? t("form.linkMissing") }));
       }
       select.replaceChildren(...options);
       select.value = current ? linkValue(current) : "";
     };
-    fill(this.sshKey, "Aucune", "ssh_key", this.card?.ssh_key ?? null);
-    fill(this.jump, "Aucun (connexion directe)", "ssh_connection", this.card?.jumps[0] ?? null);
+    fill(this.sshKey, t("form.noKey"), "ssh_key", this.card?.ssh_key ?? null);
+    fill(this.jump, t("form.noJump"), "ssh_connection", this.card?.jumps[0] ?? null);
     return true;
   }
 
@@ -270,11 +270,11 @@ export class SecretForm {
     if (!(await this.loadLinks())) return;
     this.locker.replaceChildren(
       ...this.lockers.map((l) =>
-        h("option", { value: l.id, text: l.personal ? `${l.name} (personnel)` : `${l.name} (partagé)` }),
+        h("option", { value: l.id, text: l.personal ? t("form.lockerPersonal", { name: l.name }) : t("form.lockerShared", { name: l.name }) }),
       ),
     );
     if (locker && this.lockers.some((l) => l.id === locker)) this.locker.value = locker;
-    byId("dialogue-secret-titre").textContent = entry ? "Modifier le secret" : "Nouveau secret";
+    byId("dialogue-secret-titre").textContent = entry ? t("form.editTitle") : t("common.newSecret");
     byId("secret-type-groupe").hidden = !!entry;
     byId("secret-mdp-aide").hidden = !entry;
     byId("secret-notes-aide").hidden = !entry;
@@ -324,10 +324,10 @@ export class SecretForm {
     byId("secret-totp-effacer-case").hidden = true;
     byId("secret-totp-aide").hidden = true;
     const file = byId("secret-fichier-nom");
-    file.textContent = "Aucun fichier choisi";
+    file.textContent = t("form.noFile");
     file.classList.remove("choisi");
     this.password.type = "password";
-    byId("secret-mdp-voir").textContent = "Afficher";
+    byId("secret-mdp-voir").textContent = t("common.show");
     byId("secret-mdp-voir").setAttribute("aria-pressed", "false");
     this.favorite.checked = false;
     this.closeGenerator();
@@ -351,7 +351,7 @@ export class SecretForm {
       }
       byId("generateur-rapide-profils").replaceChildren(
         ...this.profiles.map((p) => {
-          const b = h("button", { class: "pastille", type: "button", "data-profil": p.id, "aria-pressed": "false", text: PROFILE_NAMES[p.id] ?? p.id });
+          const b = h("button", { class: "pastille", type: "button", "data-profil": p.id, "aria-pressed": "false", text: profileName(p.id) });
           b.addEventListener("click", () => {
             this.chooseProfile(p.id);
             void this.generate();
@@ -386,7 +386,7 @@ export class SecretForm {
         duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180,
         easing: "cubic-bezier(0.23, 1, 0.32, 1)",
       });
-      byId("generateur-rapide-force").textContent = `${Math.floor(r.strength.entropy_millibits / 1000)} bits d'entropie`;
+      byId("generateur-rapide-force").textContent = t("form.entropy", { n: Math.floor(r.strength.entropy_millibits / 1000) });
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
       if (!this.hooks.onError(err)) showError(this.error, err.message);
@@ -398,7 +398,7 @@ export class SecretForm {
     if (!this.generated) return;
     this.password.value = this.generated;
     this.closeGenerator();
-    announce("Mot de passe généré.");
+    announce(t("form.generated"));
     this.password.focus();
   }
 
@@ -437,7 +437,7 @@ export class SecretForm {
     if (!text) return null;
     const n = /^[0-9]{1,5}$/.test(text) ? Number(text) : 0;
     if (n < 1 || n > 65535) {
-      showError(this.error, "Le port est un nombre de 1 à 65535.");
+      showError(this.error, t("form.badPort"));
       this.port.focus();
       return undefined;
     }
@@ -454,7 +454,7 @@ export class SecretForm {
   connectionChanges(kind, title) {
     const host = this.host.value.trim();
     if (!host) {
-      showError(this.error, "L'hôte est obligatoire.");
+      showError(this.error, t("form.hostRequired"));
       this.host.focus();
       return null;
     }
@@ -523,19 +523,19 @@ export class SecretForm {
     if (this.saving) return;
     const title = this.title.value.trim();
     if (!title) {
-      showError(this.error, "Le titre est obligatoire.");
+      showError(this.error, t("form.titleRequired"));
       this.title.focus();
       return;
     }
     const kindNow = this.kind();
     const typedTotp = (kindNow === "password" || kindNow === "totp") && !this.clearTotp.checked ? this.totp.value : "";
     if (kindNow === "totp" && !this.editing && !typedTotp.trim()) {
-      showError(this.error, TOTP_HELP);
+      showError(this.error, t("form.totpHelp"));
       this.totp.focus();
       return;
     }
     if (typedTotp.trim() && !looksLikeTotp(typedTotp)) {
-      showError(this.error, TOTP_HELP);
+      showError(this.error, t("form.totpHelp"));
       this.totp.focus();
       return;
     }
@@ -561,14 +561,14 @@ export class SecretForm {
           ref = { locker: e.locker, id: e.id };
           if (fieldsChanged) await api.updateConnection(ref, changes.set, changes.clear);
           if (Object.keys(sets).length) await api.update(ref, sets);
-          announce("Connexion modifiée.");
+          announce(t("form.connectionChanged"));
         } else {
           ref = await api.createConnection({ kind, locker, fields: changes.set, tags: tags() });
-          announce("Connexion créée.");
+          announce(t("form.connectionCreated"));
         }
       } else if (kind === "ssh_key") {
         if (!this.keyChosen) {
-          showError(this.error, "Choisissez le fichier de la clé privée.");
+          showError(this.error, t("form.chooseKey"));
           byId("secret-fichier-choisir").focus();
           return;
         }
@@ -577,7 +577,7 @@ export class SecretForm {
         if (this.passphrase.value) key.passphrase = this.passphrase.value;
         if (this.username.value.trim()) key.username = this.username.value.trim();
         ref = await api.createSshKey(key);
-        announce("Clé SSH rangée dans le coffre.");
+        announce(t("form.keyStored"));
       } else if (kind === "totp" && !this.editing) {
         /** @type {{ locker: string | null, title: string, input: string, username?: string, tags: string[] }} */
         const totp = { locker, title, input: typedTotp, tags: tags() };
@@ -591,7 +591,7 @@ export class SecretForm {
         const urls = urlList(this.urls.value);
         if (urls.length) rest.add_urls = [...new Set(urls)];
         if (Object.keys(rest).length) await api.update(ref, rest);
-        announce("Code TOTP rangé dans le coffre.");
+        announce(t("form.totpStored"));
       } else if (this.editing) {
         /** @type {Record<string, unknown>} */
         const changes = {};
@@ -632,7 +632,7 @@ export class SecretForm {
         }
         if (Object.keys(changes).length) await api.update(target, changes);
         ref = target;
-        announce("Secret modifié.");
+        announce(t("form.changed"));
       } else {
         /** @type {Record<string, unknown>} */
         const secret = {
@@ -657,11 +657,11 @@ export class SecretForm {
             const err = /** @type {import("./api.js").ApiError} */ (e);
             this.dialog.close();
             this.hooks.onSaved(ref);
-            announce(`Secret créé, sans TOTP. ${err.message}`, 8000);
+            announce(t("form.createdWithoutTotp", { error: err.message }), 8000);
             return;
           }
         }
-        announce("Secret créé.");
+        announce(t("form.created"));
       }
       this.dialog.close();
       this.hooks.onSaved(ref);

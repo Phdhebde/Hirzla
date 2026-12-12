@@ -4,6 +4,10 @@ import PageHeader from '../components/PageHeader.astro';
 import Cta from '../components/Cta.astro';
 import { docs, repoFile } from '../config';
 import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../lib/schema';
+import { langFromPath } from '../i18n/langs';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
 
 const title = 'Comparatif des gestionnaires de mots de passe';
 const description =
@@ -200,7 +204,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={title} description={description} crumbs={[{ name: 'Comparatif', href: path }]} jsonLd={jsonLd}>
+<Base route="comparatif" title={title} description={description} crumbs={[{ name: 'Comparatif', href: path }]} jsonLd={jsonLd}>
   <PageHeader
     eyebrow="Comparatif"
     title="Hirzla, KeePassXC, Bitwarden, 1Password, Proton Pass"
@@ -251,7 +255,7 @@ const jsonLd = [
         Bitwarden, 1Password et Proton Pass publient des applications Android et iOS et des extensions sur les
         boutiques des navigateurs, avec une application web pour Bitwarden et Proton Pass. Hirzla n’a pas encore
         d’application mobile publiée : Android et iOS sont en développement. Son extension Firefox et Chromium
-        s’installe à la main, avec la déclaration de l’hôte natif (<a href={docs('/installer/extension/')}>installer l’extension</a>).
+        s’installe à la main, avec la déclaration de l’hôte natif (<a href={docs('/installer/extension/', lang)}>installer l’extension</a>).
       </p>
       <p>
         Les quatre autres ont des audits externes publiés ; KeePassXC annonce en plus un visa de sécurité de l’ANSSI
@@ -325,7 +329,7 @@ const jsonLd = [
         <li><a href={repoFile('LICENSING.md')}>Licence (LICENSING.md)</a></li>
         <li><a href={repoFile('docs/crypto.md')}>Dossier cryptographique (docs/crypto.md)</a></li>
         <li><a href={repoFile('docs/modele-de-menace.md')}>Modèle de menace, risques résiduels assumés</a></li>
-        <li><a href={docs('/decouvrir/modes/')}>Mode Self et mode Serveur</a></li>
+        <li><a href={docs('/decouvrir/modes/', lang)}>Mode Self et mode Serveur</a></li>
       </ul>
     </div>
   </section>
