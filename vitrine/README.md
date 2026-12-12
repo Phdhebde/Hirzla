@@ -1,7 +1,7 @@
 # Site vitrine de Hirzla (hirzla.fr)
 
 Site statique Astro, publié sur **https://hirzla.fr** (hébergement gratuit OVHcloud lié au
-domaine : Apache mutualisé, FTP, 100 Mo, aucun code serveur). Il présente, convainc et fait
+domaine : Apache mutualisé, SFTP, 100 Mo, aucun code serveur). Il présente, convainc et fait
 télécharger ; la documentation reste le site Zensical de `website/`, publié sur
 `DOCS_URL` (aujourd'hui https://docs.hirzla.fr/, demain docs.hirzla.fr).
 
@@ -77,9 +77,11 @@ Secrets de l'environnement `vitrine-ovh` :
 | `OVH_FTP_USER` | Identifiant FTP |
 | `OVH_FTP_PASSWORD` | Mot de passe FTP |
 | `OVH_FTP_DIR` | Dossier cible relatif, `www` |
+| `OVH_SFTP_KNOWN_HOSTS` | Clé publique du serveur SFTP, sortie de `ssh-keyscan -t ed25519,rsa ftp.cluster129.hosting.ovh.net` (à vérifier une fois par une connexion SFTP manuelle) |
 
-Variable de dépôt facultative : `OVH_FTP_TLS` = `false` **seulement** si l'offre refuse le
-FTPS explicite (l'offre gratuite ne propose pas SFTP).
+Le dépôt passe par **SFTP** (port 22, activé pour l'identifiant dans OVH › FTP-SSH), avec
+l'identifiant et le mot de passe FTP. La clé du serveur est épinglée : si elle ne correspond
+plus au secret `OVH_SFTP_KNOWN_HOSTS`, le job échoue au lieu de se connecter.
 
 Le job envoie `dist/` en miroir (`lftp mirror --reverse --delete --only-newer`) **dans
 `OVH_FTP_DIR` uniquement** : rien hors de ce dossier n'est touché. Puis il vérifie en ligne
