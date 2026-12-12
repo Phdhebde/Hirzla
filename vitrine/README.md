@@ -3,7 +3,7 @@
 Site statique Astro, publié sur **https://hirzla.fr** (hébergement gratuit OVHcloud lié au
 domaine : Apache mutualisé, FTP, 100 Mo, aucun code serveur). Il présente, convainc et fait
 télécharger ; la documentation reste le site Zensical de `website/`, publié sur
-`DOCS_URL` (aujourd'hui https://phdhebde.github.io/Hirzla/, demain docs.hirzla.fr).
+`DOCS_URL` (aujourd'hui https://docs.hirzla.fr/, demain docs.hirzla.fr).
 
 ## Construire et prévisualiser
 

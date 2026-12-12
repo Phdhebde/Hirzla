@@ -4,7 +4,7 @@
  * `a` is the direct answer: one or two self-contained sentences, plain text.
  * `detail` is optional, plain text with simple inline HTML only (<code>, <strong>, <a href>).
  * `link` points to a showcase page or to the documentation site (full URL starting with
- * https://phdhebde.github.io/Hirzla/, rewritten by the page with `docs()`).
+ * https://docs.hirzla.fr/, rewritten by the page with `docs()`).
  *
  * Source of truth: the repository (docs/, docs/adr/, website/docs/, CHANGELOG.md).
  * Checked against release v2.2.0 on 2026-12-12.
@@ -24,7 +24,7 @@ export interface FaqTheme {
   items: FaqItem[];
 }
 
-const DOCS = 'https://phdhebde.github.io/Hirzla';
+const DOCS = 'https://docs.hirzla.fr';
 const GH = 'https://github.com/Phdhebde/Hirzla';
 
 export const FAQ: FaqTheme[] = [

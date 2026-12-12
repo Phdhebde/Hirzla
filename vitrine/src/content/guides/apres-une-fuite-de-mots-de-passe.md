@@ -103,11 +103,11 @@ Ce qu’il apporte au quotidien :
 
 En équipe, avec un serveur `hirzlad` auto-hébergé :
 
-- **Retirer un membre** renouvelle la clé du casier et rescelle les secrets sous la nouvelle clé. La documentation le rappelle : qui a pu lire a pu copier, il faut ensuite changer les mots de passe concernés sur les services (voir la [documentation du partage](https://phdhebde.github.io/Hirzla/utiliser/partager/)).
+- **Retirer un membre** renouvelle la clé du casier et rescelle les secrets sous la nouvelle clé. La documentation le rappelle : qui a pu lire a pu copier, il faut ensuite changer les mots de passe concernés sur les services (voir la [documentation du partage](https://docs.hirzla.fr/utiliser/partager/)).
 - **Révoquer un appareil** perdu ou compromis entraîne aussi la rotation des clés des casiers ; depuis la version 2.1.0, l’appareil révoqué efface ses casiers partagés à sa prochaine connexion. C’est une mesure coopérative : un appareil resté hors ligne ne l’applique pas.
 - **Le registre de transparence des clés** signale un appareil inconnu inscrit à votre nom.
 - **Le journal d’audit**, chaîné et signé, permet de reconstituer qui a fait quoi, sans contenir aucune valeur de secret ; le rôle Auditeur le consulte sans voir les mots de passe.
 
-Si c’est votre mot de passe maître qui a pu être exposé, changez-le dans les réglages de l’application (voir la [documentation des secrets](https://phdhebde.github.io/Hirzla/utiliser/secrets/)). Si c’est votre poste qui a été compromis par un logiciel malveillant, changer le mot de passe maître ne suffit pas : considérez comme exposés les secrets ouverts sur ce poste, et changez-les sur les services.
+Si c’est votre mot de passe maître qui a pu être exposé, changez-le dans les réglages de l’application (voir la [documentation des secrets](https://docs.hirzla.fr/utiliser/secrets/)). Si c’est votre poste qui a été compromis par un logiciel malveillant, changer le mot de passe maître ne suffit pas : considérez comme exposés les secrets ouverts sur ce poste, et changez-les sur les services.
 
 Hirzla n’empêche pas non plus qu’un site mal sécurisé laisse fuiter votre mot de passe : aucun gestionnaire ne le peut. Il garantit seulement que ce mot de passe ne vaut que pour ce site-là.

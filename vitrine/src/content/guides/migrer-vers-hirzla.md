@@ -19,7 +19,7 @@ related:
   - totp-et-passkeys
 sources:
   - label: Documentation Hirzla, Importer depuis KeePass ou un fichier CSV
-    href: https://phdhebde.github.io/Hirzla/utiliser/importer/
+    href: https://docs.hirzla.fr/utiliser/importer/
   - label: ADR 0025, import des bases KeePass (KDBX)
     href: https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0025-import-keepass.md
   - label: ADR 0078, codes TOTP
@@ -28,7 +28,7 @@ sources:
     href: https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf
 ---
 
-Changer de gestionnaire de mots de passe se fait en une fois, à condition de savoir quel format exporter. Hirzla accepte deux formats, et deux seulement : la **base KeePass au format KDBX** (versions 3.1 et 4) et le **fichier CSV**. Ce guide vous aide à choisir la bonne voie, à savoir ce qui sera repris et à nettoyer derrière vous. La procédure pas à pas, écran par écran, se trouve dans la [documentation d’import de Hirzla](https://phdhebde.github.io/Hirzla/utiliser/importer/).
+Changer de gestionnaire de mots de passe se fait en une fois, à condition de savoir quel format exporter. Hirzla accepte deux formats, et deux seulement : la **base KeePass au format KDBX** (versions 3.1 et 4) et le **fichier CSV**. Ce guide vous aide à choisir la bonne voie, à savoir ce qui sera repris et à nettoyer derrière vous. La procédure pas à pas, écran par écran, se trouve dans la [documentation d’import de Hirzla](https://docs.hirzla.fr/utiliser/importer/).
 
 ## Quels formats Hirzla sait-il importer ?
 
@@ -58,7 +58,7 @@ Bases acceptées :
 
 Une base chiffrée en **Twofish** est refusée. Si c’est votre cas, changez d’abord l’algorithme de chiffrement dans KeePass (paramètres de la base), enregistrez, puis importez.
 
-L’import KDBX existe aussi en ligne de commande, avec `hirzla import-kdbx` (voir la [documentation de la ligne de commande](https://phdhebde.github.io/Hirzla/utiliser/ligne-de-commande/)).
+L’import KDBX existe aussi en ligne de commande, avec `hirzla import-kdbx` (voir la [documentation de la ligne de commande](https://docs.hirzla.fr/utiliser/ligne-de-commande/)).
 
 ## Qu’est-ce qui est repris depuis une base KeePass ?
 
@@ -104,9 +104,9 @@ Sur un disque SSD, l’effacement « sécurisé » d’un fichier isolé n’est
 Une migration n’est terminée que lorsque l’ancien outil n’est plus la référence. Quelques étapes simples évitent les mauvaises surprises :
 
 - **Vérifiez quelques entrées** au hasard : identifiant, mot de passe, adresse, TOTP.
-- **Créez un kit de recouvrement** à parts, pour ne pas dépendre d’un seul mot de passe maître (voir la [documentation du recouvrement](https://phdhebde.github.io/Hirzla/utiliser/recouvrement/)).
+- **Créez un kit de recouvrement** à parts, pour ne pas dépendre d’un seul mot de passe maître (voir la [documentation du recouvrement](https://docs.hirzla.fr/utiliser/recouvrement/)).
 - **Gardez l’ancienne base quelques jours**, le temps de valider la migration, puis supprimez-la. Pour un service en ligne comme Bitwarden, décidez si vous fermez le compte ou si vous le videz.
-- **Désactivez l’enregistrement des mots de passe dans le navigateur**, sinon il continuera de proposer d’anciennes valeurs. Le remplissage passe alors par l’[extension Hirzla](https://phdhebde.github.io/Hirzla/installer/extension/), qui ne remplit qu’à la demande et seulement sur l’adresse exacte enregistrée.
+- **Désactivez l’enregistrement des mots de passe dans le navigateur**, sinon il continuera de proposer d’anciennes valeurs. Le remplissage passe alors par l’[extension Hirzla](https://docs.hirzla.fr/installer/extension/), qui ne remplit qu’à la demande et seulement sur l’adresse exacte enregistrée.
 - **Profitez-en pour remplacer les mots de passe faibles ou réutilisés.** L’ANSSI recommande un mot de passe différent pour chaque service (recommandation R33 de son guide sur l’authentification) ; le [générateur de mots de passe](/generateur-de-mot-de-passe/) vous y aide.
 
 ## Ce qu’il faut savoir avant de changer d’outil

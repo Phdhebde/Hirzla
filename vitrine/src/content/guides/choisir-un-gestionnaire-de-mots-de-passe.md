@@ -142,4 +142,4 @@ Si vous avez besoin d’un téléphone dès aujourd’hui, Hirzla ne répond pas
 
 ## Et ensuite ?
 
-Une fois l’outil choisi, deux décisions restent à prendre : où garder la base et ses sauvegardes, et quel mot de passe maître choisir. Les guides [où stocker ses mots de passe en sécurité](/guides/ou-stocker-ses-mots-de-passe/) et [créer un mot de passe maître solide](/guides/creer-un-mot-de-passe-maitre/) y répondent. Pour installer Hirzla, la documentation décrit [l’installation sur chaque système](https://phdhebde.github.io/Hirzla/installer/).
+Une fois l’outil choisi, deux décisions restent à prendre : où garder la base et ses sauvegardes, et quel mot de passe maître choisir. Les guides [où stocker ses mots de passe en sécurité](/guides/ou-stocker-ses-mots-de-passe/) et [créer un mot de passe maître solide](/guides/creer-un-mot-de-passe-maitre/) y répondent. Pour installer Hirzla, la documentation décrit [l’installation sur chaque système](https://docs.hirzla.fr/installer/).

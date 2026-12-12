@@ -9,7 +9,7 @@ export const SITE_URL = 'https://hirzla.fr';
  * User and administrator documentation (Zensical site of `website/`).
  * Switch to 'https://docs.hirzla.fr' once the DNS points to GitHub Pages.
  */
-export const DOCS_URL = 'https://phdhebde.github.io/Hirzla';
+export const DOCS_URL = 'https://docs.hirzla.fr';
 
 /** Source repository. */
 export const REPO = 'Phdhebde/Hirzla';

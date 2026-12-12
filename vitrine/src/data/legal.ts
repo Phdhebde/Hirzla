@@ -19,7 +19,7 @@ export const LEGAL = {
   responsableTraitement: f('prénom et nom du responsable du traitement', 'Maxence HAEGMAN'),
   marque: f('régime des éléments de marque (par exemple : « Le nom Hirzla, le logo et la charte graphique sont la propriété de l’éditeur, tous droits réservés. »)', 'Le nom « Hirzla », le logo et la charte graphique ne font l’objet d’aucun dépôt de marque à ce jour. Le logo et la charte sont des œuvres protégées par le droit d’auteur, dont l’éditeur est titulaire.'),
   dureeJournauxOvh: f('durée de conservation des journaux techniques d’OVHcloud (à vérifier dans le contrat d’hébergement)', 'Durée fixée par OVHcloud, hébergeur ; l’éditeur n’en conserve pas de copie'),
-  signpathCommitters: f('liste des committers et reviewers, ou lien vers les membres du dépôt', 'Maxence HAEGMAN (https://github.com/Phdhebde), seul committer et reviewer à ce jour'),
+  signpathCommitters: f('liste des committers et reviewers, ou lien vers les membres du dépôt', 'Maxence HAEGMAN (https://github.com/Phdhebde, committer and reviewer) and m1k0t0f667 (https://github.com/m1k0t0f667, committer). Current list: https://github.com/Phdhebde/Hirzla/graphs/contributors'),
   signpathApprovers: f('approbateurs, par exemple : Max (https://github.com/Phdhebde)', 'Maxence HAEGMAN (https://github.com/Phdhebde)'),
 };
 

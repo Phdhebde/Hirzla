@@ -114,7 +114,7 @@ Hirzla applique ces principes, avec quelques choix à connaître.
 - **Recouvrement.** Le kit de recouvrement découpe une clé de secours en 2 à 16 parts, avec le seuil de votre choix. Sans mot de passe maître et sans kit, le coffre est définitivement illisible.
 - **Déverrouillage matériel.** Une clé FIDO2 avec l’extension `hmac-secret`, Windows Hello ou Touch ID peuvent ouvrir le coffre ; le mot de passe maître reste toujours valable. Windows Hello et Touch ID sont désactivés par défaut, parce qu’ils reposent sur une cryptographie classique qu’un futur ordinateur quantique pourrait attaquer ; leur activation passe par un avertissement.
 
-La documentation décrit [la création du kit de recouvrement](https://phdhebde.github.io/Hirzla/utiliser/recouvrement/) et [le déverrouillage par Windows Hello, Touch ID ou une clé FIDO2](https://phdhebde.github.io/Hirzla/utiliser/deverrouillage/). La page [sécurité de Hirzla](/securite/) détaille la dérivation et le chiffrement du coffre.
+La documentation décrit [la création du kit de recouvrement](https://docs.hirzla.fr/utiliser/recouvrement/) et [le déverrouillage par Windows Hello, Touch ID ou une clé FIDO2](https://docs.hirzla.fr/utiliser/deverrouillage/). La page [sécurité de Hirzla](/securite/) détaille la dérivation et le chiffrement du coffre.
 
 ## En résumé
 
