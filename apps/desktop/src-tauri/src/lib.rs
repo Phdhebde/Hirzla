@@ -25,6 +25,7 @@
 //! - [`locker_export`]: encrypted export of a locker and its import into a new locker
 //!   (local API version 10, ADR 0077);
 //! - [`prefs`]: what belongs to this workstation, in a local file (ADR 0071);
+//! - [`i18n`]: the language of the Rust messages and of the notification area (ADR 0096);
 //! - [`vaults`]: several vaults, one link per registered vault and one active vault (local
 //!   API version 16, ADR 0085);
 //! - [`tray`]: notification area icon, window that closes without locking, and the call
@@ -43,6 +44,7 @@ pub mod error;
 pub mod events;
 pub mod folders;
 pub mod generator;
+pub mod i18n;
 pub mod import;
 pub mod link;
 pub mod locker_export;
@@ -198,6 +200,7 @@ pub fn run() -> Result<(), tauri::Error> {
             vaults::search_vaults,
             tray::get_preferences,
             tray::set_preferences,
+            tray::set_language,
             autotype::auto_type_available,
             autotype::auto_type_prepare,
             autotype::auto_type_confirm,

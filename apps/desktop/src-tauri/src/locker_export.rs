@@ -15,6 +15,7 @@ use zeroize::Zeroizing;
 
 use crate::commands::{guard, hex, id16, on_main_thread, AppState, State};
 use crate::error::{refusal_message, DesktopError};
+use crate::i18n;
 
 /// Extension of an export file.
 pub const EXTENSION: &str = "hirzla-export";
@@ -63,34 +64,24 @@ pub fn refusal(code: ExportCode) -> DesktopError {
     }
 }
 
-/// French message for a refusal of an export request.
+/// Message for a refusal of an export request, in the language of the interface.
 #[must_use]
 pub fn message(code: ExportCode) -> String {
     match code {
-        ExportCode::PasswordWeak => format!(
-            "Mot de passe trop faible : au moins {MIN_PASSWORD_CHARS} caractères, dont \
-             {MIN_PASSWORD_DISTINCT} différents. Laissez Hirzla tirer une phrase de passe si \
-             vous n'en avez pas."
+        ExportCode::PasswordWeak => i18n::fmt(
+            "export.password_weak",
+            &[
+                ("chars", &MIN_PASSWORD_CHARS),
+                ("distinct", &MIN_PASSWORD_DISTINCT),
+            ],
         ),
-        ExportCode::KeyRejected => {
-            "Mot de passe incorrect, ou fichier d'export altéré. Rien n'a été importé.".into()
-        }
-        ExportCode::Malformed => {
-            "Ce fichier n'est pas un export de casier Hirzla lisible. Rien n'a été importé.".into()
-        }
-        ExportCode::TooLarge => "Export trop volumineux : 256 Mio au plus.".into(),
-        ExportCode::FileExists => {
-            "Ce fichier existe déjà : choisissez un autre nom. Hirzla ne remplace aucun fichier."
-                .into()
-        }
-        ExportCode::Unsupported => "Ce casier ne peut pas être exporté, ou cet export ne peut \
-             pas être importé : un casier partagé par le serveur ne s'exporte pas dans cette \
-             version, et un export d'une version plus récente de Hirzla ne s'importe pas."
-            .into(),
-        ExportCode::General(ErrorCode::NotFound) => "Casier ou fichier introuvable.".into(),
-        ExportCode::General(ErrorCode::InvalidInput) => {
-            "Valeur refusée : chemin du fichier, ou nom du nouveau casier vide ou trop long.".into()
-        }
+        ExportCode::KeyRejected => i18n::t("export.key_rejected"),
+        ExportCode::Malformed => i18n::t("export.malformed"),
+        ExportCode::TooLarge => i18n::t("export.too_large"),
+        ExportCode::FileExists => i18n::t("export.file_exists"),
+        ExportCode::Unsupported => i18n::t("export.unsupported"),
+        ExportCode::General(ErrorCode::NotFound) => i18n::t("export.not_found"),
+        ExportCode::General(ErrorCode::InvalidInput) => i18n::t("export.invalid_input"),
         ExportCode::General(c) => refusal_message(&ErrorReply::new(c)),
     }
 }
@@ -100,9 +91,7 @@ fn core_path(path: &Path) -> Result<String, DesktopError> {
         .ok()
         .and_then(|p| p.to_str().map(str::to_owned))
         .filter(|p| p.len() <= MAX_PATH)
-        .ok_or(DesktopError::Invalid(
-            "Le chemin de ce fichier ne peut pas être transmis au noyau.",
-        ))
+        .ok_or(DesktopError::Invalid("invalid.path_for_core"))
 }
 
 fn file_name(path: &Path) -> String {
@@ -141,7 +130,7 @@ impl AppState {
     ) -> Result<ExportedDto, DesktopError> {
         let locker = id16(locker)?;
         if password.as_ref().is_some_and(|p| p.len() > MAX_PASSWORD) {
-            return Err(DesktopError::Invalid("Mot de passe trop long."));
+            return Err(DesktopError::Invalid("invalid.password_too_long"));
         }
         let file = file_name(path);
         let path = core_path(path)?;
@@ -173,7 +162,7 @@ impl AppState {
     pub fn copy_export_password(&self) -> Result<u64, DesktopError> {
         let value = guard(&self.export_password)
             .clone()
-            .ok_or(DesktopError::Invalid("Aucune phrase de passe à copier."))?;
+            .ok_or(DesktopError::Invalid("invalid.no_passphrase_to_copy"))?;
         let delay = self
             .with_link(|l| l.status())
             .map_or(0, |s| s.clipboard_clear_s);
@@ -191,16 +180,14 @@ impl AppState {
         name: Option<Zeroizing<String>>,
     ) -> Result<ImportedDto, DesktopError> {
         if password.is_empty() {
-            return Err(DesktopError::Invalid(
-                "Saisissez le mot de passe de l'export.",
-            ));
+            return Err(DesktopError::Invalid("invalid.export_password_required"));
         }
         if password.len() > MAX_PASSWORD {
-            return Err(DesktopError::Invalid("Mot de passe trop long."));
+            return Err(DesktopError::Invalid("invalid.password_too_long"));
         }
         let name = name.filter(|n| !n.trim().is_empty());
         if name.as_ref().is_some_and(|n| n.len() > MAX_LOCKER_NAME) {
-            return Err(DesktopError::Invalid("Nom du casier trop long."));
+            return Err(DesktopError::Invalid("invalid.locker_name_too_long"));
         }
         let path = core_path(path)?;
         match self.export(&ExportRequest::LockerImport {
@@ -234,8 +221,8 @@ pub fn export_locker(
     let suggested = suggested_name(&name);
     let path: PathBuf = on_main_thread(&window, move |parent| {
         rfd::FileDialog::new()
-            .set_title("Enregistrer l'export chiffré du casier")
-            .add_filter("Export de casier Hirzla", &[EXTENSION])
+            .set_title(i18n::t("dialog.save_export"))
+            .add_filter(i18n::t("dialog.export_filter"), &[EXTENSION])
             .set_file_name(suggested)
             .set_parent(parent)
             .save_file()
@@ -258,8 +245,8 @@ pub fn choose_export_file(
 ) -> Result<String, DesktopError> {
     let path = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Importer un export de casier")
-            .add_filter("Export de casier Hirzla", &[EXTENSION])
+            .set_title(i18n::t("dialog.import_export"))
+            .add_filter(i18n::t("dialog.export_filter"), &[EXTENSION])
             .set_parent(parent)
             .pick_file()
     })?;
@@ -277,9 +264,7 @@ pub fn import_locker(
 ) -> Result<ImportedDto, DesktopError> {
     let path = guard(&state.pending_export)
         .clone()
-        .ok_or(DesktopError::Invalid(
-            "Choisissez d'abord le fichier d'export.",
-        ))?;
+        .ok_or(DesktopError::Invalid("invalid.choose_export_file"))?;
     let report = state.import_locker_from(&path, password, name)?;
     *guard(&state.pending_export) = None;
     Ok(report)

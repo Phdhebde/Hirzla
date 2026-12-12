@@ -13,9 +13,7 @@ use zeroize::Zeroizing;
 use crate::commands::{hex, id16, AppState, SecretRef, State};
 use crate::error::DesktopError;
 
-const REFUSED: &str = "TOTP refusé : collez l'adresse otpauth://totp/… donnée par le site \
-                       (souvent sous le QR code), ou sa clé secrète en base32 (au moins \
-                       16 caractères). Ni HOTP, ni code Steam.";
+const REFUSED: &str = "invalid.totp";
 
 /// A code, ready to show: never the TOTP secret.
 #[derive(Clone, Serialize)]
@@ -74,7 +72,7 @@ impl std::fmt::Debug for NewTotp {
 
 fn text(value: Zeroizing<String>) -> Result<Zeroizing<String>, DesktopError> {
     if value.trim().is_empty() || value.len() > MAX_TEXT {
-        return Err(DesktopError::Invalid("Valeur vide ou trop longue."));
+        return Err(DesktopError::Invalid("invalid.empty_or_too_long"));
     }
     Ok(value)
 }
@@ -176,7 +174,7 @@ impl AppState {
     /// [`DesktopError`].
     pub fn totp_create(&self, new: NewTotp) -> Result<SecretRef, DesktopError> {
         if new.tags.len() > MAX_ITEMS {
-            return Err(DesktopError::Invalid("Trop d'étiquettes."));
+            return Err(DesktopError::Invalid("invalid.too_many_tags"));
         }
         let request = TotpRequest::Create {
             locker: new.locker.as_deref().map(id16).transpose()?,

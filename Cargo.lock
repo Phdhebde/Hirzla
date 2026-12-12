@@ -2056,6 +2056,7 @@ dependencies = [
  "gio",
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-keystore",
  "hirzla-vault",
  "qrcodegen",
