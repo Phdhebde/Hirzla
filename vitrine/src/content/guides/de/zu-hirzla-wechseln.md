@@ -118,6 +118,5 @@ Hirzla macht manche Dinge anders als KeePass oder Bitwarden, und das sollten Sie
 - **Manuell installierte Erweiterung.** Die Erweiterung für Firefox und Chromium-Browser ist nicht in den Stores: Sie wird manuell geladen, zusammen mit der Registrierung eines nativen Hosts.
 - **Kein Onlinedienst.** Im Self-Modus bleibt Ihr Tresor auf Ihrem Rechner. Um mehrere Geräte zu synchronisieren oder im Team zu teilen, brauchen Sie einen `hirzlad`-Server, den Sie selbst hosten (siehe die Seite [Hirzla im Server-Modus](/de/server/)).
 - **Installationsprogramme weder von Microsoft noch von Apple signiert.** SmartScreen und Gatekeeper zeigen bei der Installation eine Warnung an; die Seite [Herunterladen](/de/herunterladen/) erklärt mehr dazu.
-- **Oberfläche auf Französisch.** Die Anwendung ist derzeit nur auf Französisch verfügbar.
 
 Wenn Sie noch zwischen mehreren Werkzeugen schwanken, erläutert unser Ratgeber [Einen Passwort-Manager auswählen](/de/ratgeber/passwort-manager-auswaehlen/) die Kriterien, auf die es ankommt.

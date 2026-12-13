@@ -6,8 +6,7 @@ description: "Migre a Hirzla desde KeePass, KeePassXC, Bitwarden, Firefox o Chro
 # Importar desde KeePass o un archivo CSV
 
 Hirzla importa una base de KeePass (KDBX 3.1 o 4) o un archivo CSV exportado de otro gestor de
-contraseñas o de un navegador. La importación se hace en **Réglages › Données › Importer**
-(*Ajustes › Datos › Importar*). El núcleo crea cada entrada en su **casillero personal**;
+contraseñas o de un navegador. La importación se hace en **Ajustes › Datos › Importar**. El núcleo crea cada entrada en su **casillero personal**;
 no se envía nada fuera de su equipo.
 
 ![Tarjeta Importer de los ajustes y cuadro de diálogo de importación de una base KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -24,12 +23,12 @@ no se envía nada fuera de su equipo.
 Es la vía preferible: la base permanece cifrada hasta llegar al núcleo, que la lee y la descifra
 él mismo. Ningún archivo en claro pasa por el disco.
 
-1. Haga clic en **Importer depuis KeePass (KDBX)…** (*Importar desde KeePass, KDBX…*).
-2. Haga clic en **Choisir la base…** (*Elegir la base…*) y elija el archivo `.kdbx`.
-3. Escriba la **Mot de passe de la base KeePass** (*Contraseña de la base de KeePass*). Si la base
-   está protegida por un archivo de clave, elíjalo con **Fichier clé…** (*Archivo de clave…*);
+1. Haga clic en **Importar desde KeePass (KDBX)…**.
+2. Haga clic en **Elegir la base de datos…** y elija el archivo `.kdbx`.
+3. Escriba la **Contraseña de la base de KeePass**. Si la base
+   está protegida por un archivo de clave, elíjalo con **Archivo de clave…**;
    deje la contraseña vacía si la base no tiene.
-4. Haga clic en **Importer** (*Importar*). Un informe indica lo que se ha creado y lo que no.
+4. Haga clic en **Importar**. Un informe indica lo que se ha creado y lo que no.
 
 ![Informe de una importación de KeePass: secretos importados y elementos no importados](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Informe de una importación de KeePass: secretos importados y elementos no importados](/assets/captures/import-kdbx-compte-rendu-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -46,13 +45,11 @@ Es la vía preferible: la base permanece cifrada hasta llegar al núcleo, que la
 | Archivo de clave | XML versión 1.0 y 2.0, archivo de 32 bytes, 64 caracteres hexadecimales o cualquier otro archivo (tomado por su huella SHA-256), como KeePass | Un archivo XML de clave ilegible |
 | Tamaño | Archivo de hasta 64 MiB | Por encima |
 
-!!! warning "Limitación"
-    Una base rechazada por su formato muestra todavía un mensaje antiguo, «seules les bases
-    KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont
-    importées» (*solo se importan las bases KDBX 4, Argon2d o Argon2id, AES-256 o ChaCha20,
-    protegidas solo por contraseña*). Este mensaje es inexacto: se admiten las bases KDBX 3.1, el
-    AES-KDF y los archivos de clave. El rechazo se debe a otro punto de la tabla anterior, casi
-    siempre Twofish o una base KDBX 2. La próxima versión muestra un mensaje exacto.
+En la aplicación, una base rechazada por su formato muestra «Base de datos KeePass no compatible: solo se importan
+las bases KDBX 3.1 y KDBX 4 protegidas por una contraseña, un archivo de clave o ambos.». El
+rechazo se debe a un punto de la tabla anterior, casi siempre Twofish o una base KDBX 2. Las
+versiones 2.2.0 y anteriores mostraban en su lugar un mensaje inexacto, que solo citaba las
+bases KDBX 4 protegidas solo por contraseña.
 
 ### Qué se importa { #ce-qui-est-repris }
 
@@ -69,7 +66,7 @@ Es la vía preferible: la base permanece cifrada hasta llegar al núcleo, que la
 | Historial de las entradas, papelera de KeePass | No se importan; se contabilizan en el informe |
 
 !!! warning "Limitación"
-    Los archivos adjuntos importados se conservan en la bóveda, pero la aplicación 2.2.0 todavía
+    Los archivos adjuntos importados se conservan en la bóveda, pero la aplicación 2.3.0 todavía
     no sabe mostrarlos ni guardarlos en el disco. Acompañan al secreto en una
     [exportación de casillero](exporter-un-casier.md).
 
@@ -85,8 +82,7 @@ hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 La importación CSV solo existe en la aplicación.
 
 1. Exporte sus contraseñas en CSV desde su gestor actual o desde su navegador.
-2. En **Réglages › Données › Importer**, haga clic en **Importer un fichier CSV…** (*Importar un
-   archivo CSV…*) y elija el archivo.
+2. En **Ajustes › Datos › Importar**, haga clic en **Importar un archivo CSV…** y elija el archivo.
 3. Lea el informe y, luego, elimine el archivo CSV.
 
 ![Informe de una importación CSV, con el recordatorio de eliminar el archivo](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -117,14 +113,14 @@ un nombre aparece dos veces, cuenta la primera columna.
 
 La primera fila debe nombrar al menos una columna de **contraseña** o de **notas**, y al menos
 una columna de **título**, **dirección web** o **usuario**. Si no, el archivo se rechaza
-(«Colonnes non reconnues…», *Columnas no reconocidas…*).
+(«Columnas no reconocidas…»).
 
 ### Cómo se crea cada fila { #comment-chaque-ligne-est-creee }
 
 - Una fila sin contraseña ni notas se ignora (se contabiliza como «sans mot de passe ni note»,
   *sin contraseña ni nota*).
-- Una fila que solo tiene notas, o cuyo tipo es `note`, se convierte en una **Note** (*Nota*).
-  Las demás se convierten en **Mots de passe** (*Contraseñas*).
+- Una fila que solo tiene notas, o cuyo tipo es `note`, se convierte en una **Nota**.
+  Las demás se convierten en **Contraseñas**.
 - Sin título, el título es el host de la dirección; si no, el usuario; si no, «Sans titre» (*Sin
   título*).
 - Varias direcciones en una misma celda, una por línea, se convierten en varias direcciones web.

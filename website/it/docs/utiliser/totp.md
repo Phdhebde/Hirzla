@@ -14,18 +14,16 @@ cassaforte: viene mostrato solo il codice. Disponibile dalla versione 1.1.0.
 1. Sul sito, attivare l'autenticazione a due fattori. Sotto il codice QR, scegliere l'inserimento
    manuale: il sito fornisce una chiave segreta (in base32), o un indirizzo che inizia con
    `otpauth://totp/`.
-2. In Hirzla, aprire la password del sito e fare clic su **Modifier** (*Modifica*).
-3. Incollare la chiave o l'indirizzo in **Double authentification (TOTP)** (*Autenticazione a
-   due fattori*), poi fare clic su **Enregistrer** (*Salva*).
+2. In Hirzla, aprire la password del sito e fare clic su **Modifica**.
+3. Incollare la chiave o l'indirizzo in **Autenticazione a due fattori (TOTP)**, poi fare clic su **Salva**.
 4. Fornire al sito il codice mostrato sulla scheda per completare l'attivazione.
 
 Hirzla non legge i codici QR: usare sempre l'inserimento manuale.
 
 ## Creare un codice TOTP da solo { #creer-un-code-totp-seul }
 
-Per un account la cui password non è in Hirzla, creare un segreto di tipo **Code TOTP** (*Codice
-TOTP*): **Nouveau secret** (*Nuovo segreto*), tipo **Code TOTP**, poi «Titre» (*Titolo*),
-«Identifiant» (*Nome utente*), **Double authentification (TOTP)** e, se lo si desidera, indirizzi
+Per un account la cui password non è in Hirzla, creare un segreto di tipo **Codice TOTP**: **Nuovo segreto**, tipo **Codice TOTP**, poi «Titolo»,
+«Nome utente», **Autenticazione a due fattori (TOTP)** e, se lo si desidera, indirizzi
 web, etichette e note.
 
 ## Leggere e copiare il codice { #lire-et-copier-le-code }
@@ -34,10 +32,8 @@ La scheda mostra il codice a gruppi di cifre, un anello che si svuota fino al ca
 rimanenti, poi l'emittente, il numero di cifre e il periodo («6 chiffres · toutes les 30 s», *6
 cifre · ogni 30 s*), e l'algoritmo se non è SHA-1. Il codice cambia da solo a ogni periodo.
 
-**Copier le code TOTP** (*Copia il codice TOTP*) lo copia: «Code TOTP copié. Le presse-papiers
-sera effacé dans 30 s.» (*Codice TOTP copiato. Gli appunti verranno svuotati tra 30 s.*). Su una
-password, questo pulsante segue **Copier le mot de passe** (*Copia la password*) e **Copier
-l'identifiant** (*Copia il nome utente*); su un segreto di tipo Codice TOTP, è l'azione
+**Copia il codice TOTP** lo copia: «Codice TOTP copiato. Gli appunti verranno cancellati tra 30 s.» Su una
+password, questo pulsante segue **Copia la password** e **Copia il nome utente**; su un segreto di tipo Codice TOTP, è l'azione
 principale.
 
 ![Scheda di una password con il suo codice TOTP, l'anello e i secondi rimanenti](/assets/captures/code-totp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -50,12 +46,12 @@ Mostrare un codice non ritarda il blocco automatico della cassaforte.
 
 ## Sostituire o rimuovere un TOTP { #remplacer-ou-retirer-un-totp }
 
-Aprire il segreto, poi **Modifier**. Il campo **Double authentification (TOTP)** è vuoto: la
+Aprire il segreto, poi **Modifica**. Il campo **Autenticazione a due fattori (TOTP)** è vuoto: la
 chiave attuale non viene mai mostrata di nuovo.
 
 - Lasciarlo vuoto per mantenere il TOTP attuale.
 - Incollare una nuova chiave o un nuovo indirizzo per sostituirlo.
-- Spuntare **Retirer le TOTP actuel** (*Rimuovi il TOTP attuale*) per eliminarlo.
+- Spuntare **Rimuovi il TOTP attuale** per eliminarlo.
 
 ## Che cosa è accettato { #ce-qui-est-accepte }
 

@@ -6,7 +6,7 @@ description: "Alle Tastenkombinationen von Hirzla: Palette Strg+K, Suche, neues 
 # Tastenkombinationen
 
 Hirzla lässt sich mit der Tastatur bedienen. Diese Seite listet die Tastenkombinationen der
-Desktop-Anwendung 2.2.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
+Desktop-Anwendung 2.3.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
 ++ctrl++.
 
 ## Tresor entsperrt { #coffre-ouvert }
@@ -15,9 +15,9 @@ Diese Tastenkombinationen gelten, wenn der Tresor entsperrt ist und kein Dialog 
 
 | Tastenkombination | Wirkung |
 | --- | --- |
-| ++ctrl+k++ | Öffnet die Palette „Rechercher un secret ou une action“ (*Geheimnis oder Aktion suchen*) |
-| ++ctrl+f++ | Zeigt die Liste und setzt den Cursor in „Filtrer la liste“ (*Liste filtern*) |
-| ++ctrl+n++ | Öffnet „Nouveau secret“ (*Neues Geheimnis*) |
+| ++ctrl+k++ | Öffnet die Palette „Geheimnis oder Aktion suchen“ |
+| ++ctrl+f++ | Zeigt die Liste und setzt den Cursor in „Liste filtern“ |
+| ++ctrl+n++ | Öffnet „Neues Geheimnis“ |
 | ++ctrl+l++ | Sperrt den Tresor |
 | ++ctrl+g++ | Öffnet den Generator |
 
@@ -52,16 +52,16 @@ Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte 
 
 | Tastenkombination | Wirkung |
 | --- | --- |
-| ++escape++ (Menü **⋯** geöffnet) | Schließt das Menü „Autres actions“ (*Weitere Aktionen*) |
+| ++escape++ (Menü **⋯** geöffnet) | Schließt das Menü „Weitere Aktionen“ |
 | ++escape++ (Dialog geöffnet) | Schließt den Dialog ohne zu speichern |
-| ++arrow-left++, ++arrow-right++ (Registerkarten der Einstellungen) | Wechselt zwischen den Registerkarten: Général (*Allgemein*), Sécurité (*Sicherheit*), Données (*Daten*) |
+| ++arrow-left++, ++arrow-right++ (Registerkarten der Einstellungen) | Wechselt zwischen den Registerkarten: Allgemein, Sicherheit, Daten |
 | ++tab++ | Springt zum nächsten Feld oder zur nächsten Schaltfläche |
 
 ## Browsererweiterung { #extension-de-navigateur }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
-| ++alt+shift+h++ | „Ouvrir Hirzla sur cette page“ (*Hirzla auf dieser Seite öffnen*): öffnet das Fenster der Erweiterung |
+| ++alt+shift+h++ | „Hirzla auf dieser Seite öffnen“: öffnet das Fenster der Erweiterung |
 
 Der Browser erlaubt es, diese Tastenkombination zu ändern: in Firefox unter `about:addons`, Menü
 des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
@@ -69,7 +69,6 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 ## Was keine Tastenkombination hat { #ce-qui-na-pas-de-raccourci }
 
 Keine systemweite Tastenkombination öffnet Hirzla oder gibt ein Geheimnis aus einer anderen
-Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **Saisir dans une
-application…** (*In eine Anwendung eingeben …*) in der Detailansicht (siehe
+Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **In eine Anwendung eingeben…** in der Detailansicht (siehe
 [Auto-Type](saisie-automatique.md)). Hirzla fügt kein Kontextmenü hinzu, außer in
 Eingabefeldern.

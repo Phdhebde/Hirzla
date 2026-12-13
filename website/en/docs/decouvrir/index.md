@@ -11,11 +11,11 @@ classical and post-quantum cryptography, and works with no account and no networ
 to a `hirzlad` server hosted by your organisation, it synchronises and shares lockers without
 the server being able to read a single secret.
 
-Current version: **2.2.0** (3 December 2026). Product overview and contact:
+Current version: **2.3.0** (13 December 2026). Product overview and contact:
 [hirzla.fr](https://hirzla.fr/en/).
 
-![Hirzla home screen, vault unlocked: number of secrets, “Bien démarrer” (Getting started) cards and navigation by lockers and folders](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Hirzla home screen, vault unlocked: number of secrets, “Bien démarrer” (Getting started) cards and navigation by lockers and folders](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Hirzla home screen, vault unlocked: number of secrets, “Getting started” cards and navigation by lockers and folders](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Hirzla home screen, vault unlocked: number of secrets, “Getting started” cards and navigation by lockers and folders](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## What Hirzla stores { #ce-que-hirzla-range }
 
@@ -56,7 +56,7 @@ The details, version by version, are in [Feature status](fonctions.md).
 | Blind server | The server never receives or stores any secret in plain text, nor any key capable of unsealing one |
 | Roles carried by keys | Having a right means holding a key. The server administrator cannot grant themselves access |
 | Isolated core | The keys live only in the `hirzla-core` process. The application, the command line and the extension receive only the secret requested |
-| Offline first | No telemetry and no online update checks. A server outage does not stop anyone from reading their vault |
+| Offline first | No telemetry, and no check for new versions unless you agree (turned off by default). A server outage does not stop anyone from reading their vault |
 | Free and open source software | The code, vault format, protocol and threat model are public |
 
 For details: [How Hirzla protects your secrets](../securite/index.md) and

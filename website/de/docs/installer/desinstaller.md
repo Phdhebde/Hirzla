@@ -15,13 +15,12 @@ erklärt, wie Sie auf jedem System deinstallieren und was danach wo zurückbleib
   unten) und bewahren Sie Ihr Master-Passwort oder Ihr Wiederherstellungskit auf. Diese Datei
   lässt sich mit einer neuen Installation von Hirzla wieder öffnen.
 - **Sie möchten den Tresor von diesem Rechner löschen?** Löschen Sie ihn zuerst in der Anwendung,
-  **Réglages › Données › Supprimer ce coffre…** (*Einstellungen › Daten › Diesen Tresor
-  löschen…*) (oder `hirzla coffres supprimer ALIAS`). Dieses Löschen entfernt auch die
+  **Einstellungen › Daten › Diesen Tresor löschen…** (oder `hirzla coffres supprimer ALIAS`). Dieses Löschen entfernt auch die
   Hardwareschlüssel seiner Entsperrmethoden (Windows Hello, Touch ID), was das bloße Löschen
   der Datei nicht tut. Siehe [Einen Tresor löschen](../utiliser/supprimer-un-coffre.md).
 - **Ihr Tresor ist mit einem Server verbunden?** Das Gerät bleibt beim Server und in den
   geteilten Schließfächern registriert. Widerrufen Sie es von einem Ihrer anderen Geräte aus
-  (**Serveur › Vos appareils** (*Server › Ihre Geräte*)), damit die Schließfächer einen neuen
+  (**Server › Ihre Geräte**), damit die Schließfächer einen neuen
   Schlüssel erhalten. Siehe [Ihre Geräte](../equipe/appareils.md).
 
 !!! warning "Einschränkung"
@@ -32,7 +31,7 @@ erklärt, wie Sie auf jedem System deinstallieren und was danach wo zurückbleib
 
 === "Windows"
 
-    1. Beenden Sie Hirzla (Infobereich › **Quitter** (*Beenden*)).
+    1. Beenden Sie Hirzla (Infobereich › **Beenden**).
     2. Öffnen Sie **Einstellungen › Apps › Installierte Apps**, wählen Sie **Hirzla** und dann
        **Deinstallieren**.
 

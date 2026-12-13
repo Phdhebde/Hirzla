@@ -135,8 +135,10 @@ const jsonLd = [
       </p>
       <p>
         Für die Rechner wird Hirzla als MSI für Windows 10 und 11, als deb- und rpm-Paket für Linux und als
-        <code>.pkg</code> für macOS auf Apple-Chips ausgeliefert. Updates werden nie online gesucht: neues
-        Installationsprogramm, internes Paket-Repository oder signiertes Offline-Paket
+        <code>.pkg</code> für macOS auf Apple-Chips ausgeliefert. Die Suche nach neuen Versionen durch die Anwendung ist
+        standardmäßig deaktiviert; ein Bestand kann einen internen Spiegel vorgeben oder sie verbieten, über die
+        Organisationsrichtlinie oder die Datei <code>mise-a-jour.conf</code>. Die anderen Wege bleiben ein neues
+        Installationsprogramm, ein internes Paket-Repository oder ein signiertes Offline-Paket
         (<a href={docs('/installer/mise-a-jour/', lang)}>Hirzla aktualisieren</a>). Die Installationsprogramme tragen
         noch keine Authenticode- oder Apple-Signatur: Planen Sie die SmartScreen- bzw. Gatekeeper-Warnung in Ihrem
         Verteilungsverfahren ein.
@@ -172,7 +174,6 @@ const jsonLd = [
       <ul>
         <li>Keine veröffentlichte mobile App: Android und iOS sind in Entwicklung.</li>
         <li>Keine Weboberfläche: Jedes Mitglied nutzt die Desktop-Anwendung, die Befehlszeile oder die Erweiterung.</li>
-        <li>{t(lang).appInFrench}</li>
         <li>Der Server kennt Metadaten: Kennungen, aufgefüllte Größen, Verbindungszeiten, Graph der Operationen. Niemals einen Inhalt oder den Namen eines Schließfachs.</li>
         <li>Sie betreiben den Server: Sicherungen, Zertifikate und die Verwahrung der Anteile des Siegels liegen in Ihrer Verantwortung.</li>
       </ul>

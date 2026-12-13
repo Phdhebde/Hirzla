@@ -86,9 +86,9 @@ The same trade-off applies to passkeys. A hardware key offers the strongest guar
 
 ## What does Hirzla do with TOTP codes?
 
-Hirzla computes TOTP codes in its isolated core, without ever handing the secret to the interface. Since version 1.1.0, a secret’s details show the code, a ring that empties and the seconds remaining; **Copier le code TOTP** (*Copy TOTP code*) places it on the clipboard, which is cleared after the configured delay.
+Hirzla computes TOTP codes in its isolated core, without ever handing the secret to the interface. Since version 1.1.0, a secret’s details show the code, a ring that empties and the seconds remaining; **Copy the TOTP code** places it on the clipboard, which is cleared after the configured delay.
 
-- **Adding**: you paste the `otpauth://totp/…` address or the base32 key given by the website, into a password’s details or into a secret of type **Code TOTP** (*TOTP code*). Reading a QR code by camera or screenshot is not offered.
+- **Adding**: you paste the `otpauth://totp/…` address or the base32 key given by the website, into a password’s details or into a secret of type **TOTP code**. Reading a QR code by camera or screenshot is not offered.
 - **Import**: TOTP codes from a KeePass or KeePassXC database are carried over (see [migrating to Hirzla](/en/guides/migrating-to-hirzla/)).
 - **Limits**: HOTP (counter-based) and Steam codes are refused. The code depends on the workstation’s clock, with no network time sync by Hirzla. The browser extension does not provide TOTP codes today: the code is copied from the application or with `hirzla totp` on the command line.
 
@@ -96,7 +96,7 @@ The procedure is in the [documentation on TOTP codes](https://docs.hirzla.fr/en/
 
 ## What does Hirzla do with passkeys?
 
-Since version 1.2.0, Hirzla creates and uses passkeys in the browser, through its extension. The extension’s **Clés d’accès** (*Passkeys*) setting is **disabled by default**. When turned on, it requests access to `https` websites, and each creation or sign-in is confirmed in a Hirzla window; **Un autre appareil** (*Another device*) hands over to the browser’s own authenticator.
+Since version 1.2.0, Hirzla creates and uses passkeys in the browser, through its extension. The extension’s **Passkeys** setting is **disabled by default**. When turned on, it requests access to `https` websites, and each creation or sign-in is confirmed in a Hirzla window; **Un autre appareil** (*Another device*) hands over to the browser’s own authenticator.
 
 - **The core checks the website**: it only signs for the page’s domain or one of its parent domains, never for a public suffix (a list compiled into the software, with no network call). A compromised extension cannot make it sign for another website.
 - **The private key never leaves the core** and is never displayed. The passkey is stored in the vault, synced and shareable like other secrets.

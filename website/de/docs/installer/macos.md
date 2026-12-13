@@ -6,7 +6,7 @@ description: "Den Passwort-Manager Hirzla auf einem Mac mit Apple Silicon (macOS
 # Hirzla unter macOS installieren
 
 Hirzla lässt sich auf einem Mac mit **Apple Silicon** (M1 und neuer) unter macOS 11 oder neuer
-installieren, mit dem Paket `Hirzla_2.2.0_aarch64.pkg` oder über Homebrew. Das Paket ist nicht
+installieren, mit dem Paket `Hirzla_2.3.0_aarch64.pkg` oder über Homebrew. Das Paket ist nicht
 mit einem Apple-Developer-Konto signiert: Gatekeeper verweigert daher beim ersten Versuch das
 Öffnen, und Sie müssen es in den Systemeinstellungen erlauben.
 
@@ -17,7 +17,7 @@ mit einem Apple-Developer-Konto signiert: Gatekeeper verweigert daher beim erste
 
 ## Mit dem Paket `.pkg` { #avec-le-paquet-pkg }
 
-1. Laden Sie `Hirzla_2.2.0_aarch64.pkg` und `SHA256SUMS` herunter und überprüfen Sie die
+1. Laden Sie `Hirzla_2.3.0_aarch64.pkg` und `SHA256SUMS` herunter und überprüfen Sie die
    Prüfsumme ([Herunterladen](index.md#verifier-le-fichier-telecharge)).
 2. Doppelklicken Sie auf das Paket. macOS meldet, dass es den Entwickler nicht überprüfen kann.
    Klicken Sie auf **OK** und nicht auf **In den Papierkorb legen**.
@@ -35,7 +35,7 @@ In neueren macOS-Versionen genügt Rechtsklick › **Öffnen** nicht mehr, um di
 Sie können das Paket auch im Terminal installieren, wodurch die Warnung entfällt:
 
 ```sh
-sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /
 ```
 
 !!! warning "Einschränkung"
@@ -77,20 +77,18 @@ vorbehalten ist (ADR 0065). Deshalb startet eine an einen anderen Ort gezogene K
 
 ## Erster Start { #premier-lancement }
 
-Die Anwendung startet den Kern und zeigt dann den Bildschirm **Bienvenue dans Hirzla**
-(*Willkommen bei Hirzla*) an. Klicken Sie auf **Créer mon coffre** (*Meinen Tresor anlegen*)
+Die Anwendung startet den Kern und zeigt dann den Bildschirm **Willkommen bei Hirzla** an. Klicken Sie auf **Meinen Tresor erstellen**
 und wählen Sie Ihr Master-Passwort.
 
-![Schritt „Choisissez votre mot de passe maître“ beim Anlegen des Tresors, mit den Kriterien „Au moins 12 caractères“ und „Les deux saisies sont identiques“](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schritt „Choisissez votre mot de passe maître“ beim Anlegen des Tresors, mit den Kriterien „Au moins 12 caractères“ und „Les deux saisies sont identiques“](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schritt „Wählen Sie Ihr Master-Passwort“ beim Anlegen des Tresors, mit den Kriterien „Mindestens 12 Zeichen“ und „Beide Eingaben stimmen überein“](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Schritt „Wählen Sie Ihr Master-Passwort“ beim Anlegen des Tresors, mit den Kriterien „Mindestens 12 Zeichen“ und „Beide Eingaben stimmen überein“](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 
 ## Touch ID und Secure Enclave { #touch-id-et-secure-enclave }
 
 Sobald der Tresor angelegt ist, können Sie ihn mit Touch ID oder einem
-FIDO2-Sicherheitsschlüssel entsperren (**Réglages › Sécurité › Déverrouillage**
-(*Einstellungen › Sicherheit › Entsperren*)). Touch ID beruht auf klassischer Kryptografie: Es
+FIDO2-Sicherheitsschlüssel entsperren (**Einstellungen › Sicherheit › Entsperren**). Touch ID beruht auf klassischer Kryptografie: Es
 ist standardmäßig deaktiviert und wird nach einer Warnung erlaubt. Der an die Secure Enclave
 des Mac gebundene Tresor ist nur über die Kommandozeile verfügbar (`hirzla methods bind`).
 Siehe [Sperren und entsperren](../utiliser/deverrouillage.md).

@@ -88,8 +88,8 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 Geben Sie bei einem vorhandenen Geheimnis nur Adressen oder Schlagwörter an (ohne
 `--identifiant` und ohne `--generer`), wird der Wert nicht erneut abgefragt.
 
-Antwort: „Secret créé.“ (*Geheimnis angelegt.*), „Secret modifié.“ (*Geheimnis geändert.*)
-oder „Rien à modifier.“ (*Nichts zu ändern.*)
+Antwort: „Geheimnis erstellt.“, „Geheimnis geändert.“
+oder „Nichts zu ändern.“
 
 ```sh
 hirzla set Messagerie --identifiant moi@exemple.fr --url https://mail.exemple.fr --generer 32
@@ -279,7 +279,7 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--casier` | Schließfach | persönliches Schließfach | Schließfach der Verbindung. |
 | `--tag` | Text, wiederholbar | keine | Schlagwort. |
 
-Antwort: „Connexion créée (id).“ (*Verbindung angelegt (id).*)
+Antwort: „Verbindung erstellt (id).“
 
 ```sh
 hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --cle "Clé admin"
@@ -313,7 +313,7 @@ hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--ef
 | `--titre` | Text | keiner | Neuer Titel. |
 | `--effacer` | Feld, wiederholbar | keines | Leert ein Feld: `port`, `identifiant`, `domaine`, `mot-de-passe`, `cle`, `rebond`, `empreinte`, `notes`. |
 
-Antwort: „Connexion modifiée.“ (*Verbindung geändert.*)
+Antwort: „Verbindung geändert.“
 
 ```sh
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
@@ -365,7 +365,7 @@ hirzla dossier supprimer CHEMIN [--oui] [--casier CASIER]
 | Unterbefehl | Wirkung |
 | --- | --- |
 | `liste` | Ordnerbaum, mit der Anzahl der Geheimnisse und der Kennung (`#…`) jedes Ordners. |
-| `creer` | Legt den Ordner und seine fehlenden übergeordneten Ordner an. Antwort: „Dossier créé (#id).“ (*Ordner angelegt (#id).*) |
+| `creer` | Legt den Ordner und seine fehlenden übergeordneten Ordner an. Antwort: „Ordner erstellt (#id).“ |
 | `renommer` | Benennt den Ordner um. |
 | `deplacer` | Verschiebt den Ordner unter DESTINATION (`/`: Wurzel des Schließfachs). |
 | `supprimer` | Löscht den Ordner und seine Unterordner; ihre Geheimnisse wandern in den Papierkorb. Ohne `--oui` wird eine Zusammenfassung angezeigt und die Eingabe von `oui` verlangt (Terminal erforderlich). |
@@ -389,8 +389,7 @@ hirzla mv NOM DESTINATION
 hirzla mv --id ID DESTINATION
 ```
 
-DESTINATION: Ordnerpfad oder `/` für die Wurzel des Schließfachs. Antwort: „Secret rangé
-dans « … ».“ (*Geheimnis in „…“ abgelegt.*)
+DESTINATION: Ordnerpfad oder `/` für die Wurzel des Schließfachs. Antwort: „Geheimnis nach ‚…‘ verschoben.“
 
 ```sh
 hirzla mv Messagerie Perso/Courriel

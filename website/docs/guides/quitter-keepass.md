@@ -89,7 +89,7 @@ le même dossier, que vous pouvez renommer ou déplacer ensuite.
 
 !!! warning "Limite"
     Les pièces jointes importées sont bien gardées dans le coffre, chiffrées, mais l'application
-    2.2.0 ne permet pas encore de les afficher ni de les télécharger, et la ligne de commande non
+    2.3.0 ne permet pas encore de les afficher ni de les télécharger, et la ligne de commande non
     plus. Elles sont reprises si vous exportez le casier. Gardez votre base KeePass tant que vous
     pourriez avoir besoin d'un fichier joint.
 

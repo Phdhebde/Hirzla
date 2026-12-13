@@ -7,7 +7,7 @@ description: Aggiungere una postazione al Suo account Hirzla in modalità Server
 
 In modalità Server, il Suo account può comprendere più dispositivi: ciascuno riceve i Suoi
 armadietti condivisi, con una propria cassaforte e una propria password principale. La scheda
-**Serveur › Vos appareils** (*Server › I Suoi dispositivi*) li elenca e consente di revocare un
+**Server › I Suoi dispositivi** li elenca e consente di revocare un
 dispositivo perso, rubato o eliminato. Queste funzioni sono disponibili dalla versione 2.1.0, come
 la registrazione di un dispositivo (ADR 0081, annunciata nelle note della 2.0.0, che non è stata
 pubblicata).
@@ -21,15 +21,15 @@ certificazione: legge e scrive nei Suoi armadietti condivisi, ma non può né re
 
 ## L'elenco dei Suoi dispositivi { #la-liste-de-vos-appareils }
 
-**Serveur › Vos appareils** mostra i dispositivi registrati a Suo nome, così come questa
+**Server › I Suoi dispositivi** mostra i dispositivi registrati a Suo nome, così come questa
 postazione li conosce dall'ultima sincronizzazione:
 
-- «Ce poste» (*Questa postazione*) per primo, poi «Appareil» (*Dispositivo*) seguito dall'inizio
+- «Questo computer» per primo, poi «Appareil» (*Dispositivo*) seguito dall'inizio
   del suo identificativo;
 - il **codice** che il dispositivo mostrava quando si è unito al Suo account (20 caratteri in
   gruppi di cinque): è ciò che Le consente di riconoscere un telefono o una postazione;
-- la data di registrazione, poi il numero di armadietti che legge, oppure «révoqué» (*revocato*);
-- un pulsante **Révoquer** (*Revoca*) per ogni altro dispositivo attivo.
+- la data di registrazione, poi il numero di armadietti che legge, oppure «revocato»;
+- un pulsante **Revoca** per ogni altro dispositivo attivo.
 
 ![Scheda Vos appareils: questa postazione, poi un altro dispositivo attivo](/assets/captures/vos-appareils-clair.webp){ .capture width="1296" height="732" loading="lazy" }
 
@@ -37,7 +37,7 @@ Da riga di comando: `hirzla appareil liste`.
 
 ## Aggiungere un dispositivo { #ajouter-un-appareil }
 
-Nella versione 2.2.0, il dispositivo da aggiungere è una **postazione** su cui usa la **riga di
+Nella versione 2.3.0, il dispositivo da aggiungere è una **postazione** su cui usa la **riga di
 comando**. L'applicazione per computer sa certificare un nuovo dispositivo, ma non sa essere essa
 stessa il nuovo dispositivo: al primo avvio propone solo di creare una cassaforte.
 
@@ -52,39 +52,30 @@ certificazione a portata di mano e almeno **un armadietto condiviso** nel Suo ac
 
 **Sul dispositivo di certificazione** (E), nell'applicazione:
 
-3. Apra **Serveur › Ajouter un appareil** (*Server › Aggiungi un dispositivo*).
-4. Inserisca il codice in **Code affiché par l'appareil** (*Codice mostrato dal dispositivo*) e
-   faccia clic su **Chercher l'appareil** (*Cerca il dispositivo*).
-5. L'applicazione mostra l'**Empreinte de votre clé de membre** (*Impronta della Sua chiave di
-   membro*). La confronti, carattere per carattere, con quella mostrata dalla nuova postazione.
-   Se sono identiche, faccia clic su **Les empreintes sont identiques : ajouter** (*Le impronte
-   sono identiche: aggiungi*); altrimenti su **Annuler** (*Annulla*): qualcuno si sta
+3. Apra **Server › Aggiungi un dispositivo**.
+4. Inserisca il codice in **Codice mostrato dal dispositivo** e
+   faccia clic su **Cerca il dispositivo**.
+5. L'applicazione mostra l'**Impronta della Sua chiave di membro**. La confronti, carattere per carattere, con quella mostrata dalla nuova postazione.
+   Se sono identiche, faccia clic su **Le impronte sono identiche: aggiungi**; altrimenti su **Annulla**: qualcuno si sta
    interponendo.
-6. L'applicazione mostra «Appareil certifié. Terminez sur l'appareil (mot de passe maître) ; ce
-   poste attend…» (*Dispositivo certificato. Termini sul dispositivo (password principale);
-   questa postazione è in attesa…*).
+6. L'applicazione mostra «Dispositivo certificato. Completi sul dispositivo (password principale); questo computer attende…»
 
 **Di nuovo sulla nuova postazione**:
 
 7. Digiti `oui` se le impronte sono identiche.
 8. Scelga la **password principale** di questa nuova cassaforte (due volte). È propria di questo
    dispositivo.
-9. Il comando risponde «Appareil enrôlé : le coffre est rattaché à votre compte et
-   synchronisé.» (*Dispositivo registrato: la cassaforte è collegata al Suo account e
-   sincronizzata.*). Il dispositivo di certificazione annuncia «Appareil ajouté à N casier(s)
+9. Il comando risponde «Dispositivo registrato: la cassaforte è collegata al Suo account e sincronizzata.» Il dispositivo di certificazione annuncia «Appareil ajouté à N casier(s)
    partagé(s).» (*Dispositivo aggiunto a N armadietti condivisi.*).
 
 Da riga di comando, il dispositivo di certificazione esegue i passaggi da 3 a 6 con
 `hirzla appareil ajouter CODE`, e `hirzla serveur invitation` mostra il link (con un codice QR in
-un terminale). Il pulsante **Afficher le lien d'invitation en code QR** (*Mostra il link di
-invito come codice QR*) dell'applicazione fa lo stesso.
+un terminale). Il pulsante **Mostra il collegamento di invito come codice QR** dell'applicazione fa lo stesso.
 
 !!! warning "Limitazione"
     - Il nuovo dispositivo riceve i Suoi **armadietti condivisi**, non l'armadietto personale del
       dispositivo di certificazione: ogni dispositivo ha il proprio.
-    - L'appuntamento dura **10 minuti**. Trascorso questo tempo: «L'appareil ne s'est pas
-      présenté en 10 minutes : recommencez.» (*Il dispositivo non si è presentato entro 10
-      minuti: ricominci.*).
+    - L'appuntamento dura **10 minuti**. Trascorso questo tempo: «Il dispositivo non si è presentato entro 10 minuti: ricominci.»
     - Senza un armadietto condiviso nel Suo account, l'aggiunta viene rifiutata. Crei prima un
       armadietto condiviso (vedere [Armadietti condivisi e ruoli](casiers-partages.md)).
     - Un server in versione 1.x rifiuta la registrazione del dispositivo: «Ce serveur ne permet pas encore
@@ -93,15 +84,15 @@ invito come codice QR*) dell'applicazione fa lo stesso.
 !!! note "In sviluppo"
     Al di fuori dei file pubblicati: le applicazioni Android e iOS, la cui schermata «Rejoindre mon
     compte» (*Unirsi al mio account*) svolge il ruolo del nuovo dispositivo. La scheda **Ajouter un
-    appareil** parla già di un telefono; nella versione 2.2.0, solo una postazione con la riga di
+    appareil** parla già di un telefono; nella versione 2.3.0, solo una postazione con la riga di
     comando può unirsi al Suo account. Vedere [Telefoni](../installer/telephones.md).
 
 ## Revocare un dispositivo { #revoquer-un-appareil }
 
-1. Da un **dispositivo di certificazione**, apra **Serveur › Vos appareils** e sincronizzi.
-2. Riconosca il dispositivo dal suo codice, poi faccia clic su **Révoquer** sulla sua riga.
-3. Legga la conferma **Révoquer cet appareil ?** (*Revocare questo dispositivo?*) e faccia clic
-   su **Révoquer**.
+1. Da un **dispositivo di certificazione**, apra **Server › I Suoi dispositivi** e sincronizzi.
+2. Riconosca il dispositivo dal suo codice, poi faccia clic su **Revoca** sulla sua riga.
+3. Legga la conferma **Revocare questo dispositivo?** e faccia clic
+   su **Revoca**.
 4. L'applicazione annuncia «Appareil révoqué dans N casier(s). Leur clé a tourné.» (*Dispositivo
    revocato in N armadietti. La loro chiave è stata ruotata.*) e mostra l'elenco dei **segreti da
    cambiare**.
@@ -119,9 +110,7 @@ Che cosa fa la revoca:
 - è **definitiva**: un dispositivo revocato non torna indietro. Per riutilizzarlo, lo aggiunga
   come nuovo dispositivo.
 
-Da un dispositivo che non è di certificazione: «Ce poste ne détient pas votre clé de membre.
-Révoquez l'appareil depuis un appareil de certification.» (*Questa postazione non detiene la Sua
-chiave di membro. Revochi il dispositivo da un dispositivo di certificazione.*).
+Da un dispositivo che non è di certificazione: «Questo computer non detiene la Sua chiave di membro. Revochi il dispositivo da un dispositivo di certificazione.»
 
 Da riga di comando: `hirzla appareil revoquer APPAREIL` (conferma con `oui`, oppure `--oui` fuori
 da un terminale).
@@ -177,8 +166,6 @@ cassaforte solo se possiede ancora una copia del suo file.
 
 ## Se compare un dispositivo sconosciuto { #si-un-appareil-inconnu-apparait }
 
-Il registro di trasparenza delle chiavi segnala «Appareil inconnu inscrit à votre nom»
-(*Dispositivo sconosciuto registrato a Suo nome*) quando un dispositivo che non ha registrato è
-iscritto con la Sua identità. L'avviso contiene un pulsante **Révoquer cet appareil** (*Revoca
-questo dispositivo*). Lo revochi se non lo riconosce, e avvisi il Suo responsabile della
+Il registro di trasparenza delle chiavi segnala «Dispositivo sconosciuto iscritto a Suo nome» quando un dispositivo che non ha registrato è
+iscritto con la Sua identità. L'avviso contiene un pulsante **Revoca questo dispositivo**. Lo revochi se non lo riconosce, e avvisi il Suo responsabile della
 sicurezza. Vedere [Avvisi della modalità Server](alertes.md).

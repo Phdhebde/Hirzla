@@ -16,7 +16,7 @@ removing them from the list is done from the command line.
 
 ## What the application does { #ce-que-fait-lapplication }
 
-As soon as two vaults are registered, a **Coffres** (*Vaults*) tab bar appears at the top of the
+As soon as two vaults are registered, a **Vaults** tab bar appears at the top of the
 window, one tab per vault, named after its alias. A shape shows the status of each vault:
 unlocked, locked, to be created, unavailable.
 
@@ -28,9 +28,9 @@ unlocked, locked, to be created, unavailable.
 | Switch from one vault to another | Click its tab. Switching tabs neither unlocks nor locks anything: the display is cleared, then the status of the chosen vault is shown. |
 | Unlock or lock a vault | On its tab, as with a single vault: each vault has its own password and lock timeout. |
 | Create the file of a vault registered as “to be created” | Its tab shows the creation walkthrough. |
-| Search all unlocked vaults | ++ctrl+k++: the palette groups the results from the other unlocked vaults under “Coffre « alias »” (*Vault “alias”*). Choosing a result switches to that vault's tab. |
-| Lock all | System tray menu › **Tout verrouiller** (*Lock all*). The menu also lists each vault and its status. |
-| Delete the displayed vault | **Réglages › Données › Supprimer ce coffre…** (*Settings › Data › Delete this vault…*) (since 2.2.0). See [Deleting a vault](supprimer-un-coffre.md). |
+| Search all unlocked vaults | ++ctrl+k++: the palette groups the results from the other unlocked vaults under “Vault ‘alias’”. Choosing a result switches to that vault's tab. |
+| Lock all | System tray menu › **Lock all**. The menu also lists each vault and its status. |
+| Delete the displayed vault | **Settings › Data › Delete this vault…** (since 2.2.0). See [Deleting a vault](supprimer-un-coffre.md). |
 
 ![Ctrl+K palette: results from the displayed vault and from another unlocked vault](/assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ctrl+K palette: results from the displayed vault and from another unlocked vault](/assets/captures/recherche-commune-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -42,7 +42,7 @@ alias*). A locked vault is never queried. See
 ## What goes through the command line { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registering an additional vault, renaming it, changing the default vault or removing it from the
-list cannot be done in the 2.2.0 application:
+list cannot be done in the 2.3.0 application:
 
 | Command | Effect |
 | --- | --- |

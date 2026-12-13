@@ -15,14 +15,12 @@ su ciascun sistema, poi che cosa resta e dove.
   tabella più avanti) e conservi la password principale o il kit di recupero. Questo file si
   riapre con una nuova installazione di Hirzla.
 - **Vuole cancellare la cassaforte da questa postazione?** La elimini prima
-  dall'applicazione, **Réglages › Données › Supprimer ce coffre…** (*Impostazioni › Dati ›
-  Elimina questa cassaforte…*) (oppure `hirzla coffres supprimer ALIAS`). Questa eliminazione
+  dall'applicazione, **Impostazioni › Dati › Elimina questa cassaforte…** (oppure `hirzla coffres supprimer ALIAS`). Questa eliminazione
   rimuove anche le chiavi hardware dei suoi metodi di sblocco (Windows Hello, Touch ID), cosa
   che una semplice eliminazione del file non fa. Vedere
   [Eliminare una cassaforte](../utiliser/supprimer-un-coffre.md).
 - **La Sua cassaforte è collegata a un server?** Il dispositivo resta registrato sul server e
-  negli armadietti condivisi. Lo revochi da un altro dei Suoi dispositivi (**Serveur › Vos
-  appareils** (*Server › I Suoi dispositivi*)) affinché gli armadietti cambino chiave. Vedere
+  negli armadietti condivisi. Lo revochi da un altro dei Suoi dispositivi (**Server › I Suoi dispositivi**) affinché gli armadietti cambino chiave. Vedere
   [I Suoi dispositivi](../equipe/appareils.md).
 
 !!! warning "Limitazione"
@@ -33,7 +31,7 @@ su ciascun sistema, poi che cosa resta e dove.
 
 === "Windows"
 
-    1. Chiuda Hirzla (area di notifica › **Quitter** (*Esci*)).
+    1. Chiuda Hirzla (area di notifica › **Esci**).
     2. Apra **Impostazioni › App › App installate**, scelga **Hirzla**, poi **Disinstalla**.
 
     La cartella `C:\Program Files\Hirzla\` viene rimossa.

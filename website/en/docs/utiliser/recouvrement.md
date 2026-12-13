@@ -31,47 +31,37 @@ password. Available since version 1.0.0 (ADR 0034).
 
 ## Creating the kit { #creer-le-kit }
 
-The vault creation walkthrough offers it at the “Prévoyez l'oubli du mot de passe maître” (*Plan
-for forgetting the master password*) step, with **Créer le kit de recouvrement…** (*Create the
-recovery kit…*): 3 shares, 2 of which are required.
+The vault creation walkthrough offers it at the “Plan for a forgotten master password” step, with **Create the recovery kit…**: 3 shares, 2 of which are required.
 
 ![Plan for forgetting the master password step at first launch](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Plan for forgetting the master password step at first launch](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-To choose the numbers, or if you clicked “Plus tard, depuis les réglages” (*Later, from the
-settings*):
+To choose the numbers, or if you clicked “Later, from the settings”:
 
-1. Open **Réglages › Sécurité › Kit de recouvrement** (*Settings › Security › Recovery kit*).
-2. Set **Parts à créer** (*Shares to create*) (n) and **Parts nécessaires** (*Shares required*)
+1. Open **Settings › Security › Recovery kit**.
+2. Set **Shares to create** (n) and **Shares needed**
    (t).
-3. Click **Créer le kit…** (*Create the kit…*) (or **Remplacer le kit…** (*Replace the kit…*) if a
+3. Click **Create the kit…** (or **Replace the kit…** if a
    kit exists, after confirmation) and choose a folder.
-4. The application shows “Kit N créé : t parts sur n rouvrent le coffre.” (*Kit N created: t
-   shares out of n reopen the vault.*) and the list of files written, readable by your account
+4. The application shows “Kit N created: t shares out of n unlock the vault again.” and the list of files written, readable by your account
    only.
 5. Give each share to a different person, then delete the files from this folder.
 
 ![Recovery kit card in the settings, with a kit in place](/assets/captures/kit-de-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Recovery kit card in the settings, with a kit in place](/assets/captures/kit-de-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-The card shows “Kit N en place : t parts sur n rouvrent le coffre.” (*Kit N in place: t shares out
-of n reopen the vault.*) or, without a kit, “Aucun kit de recouvrement : sans le mot de passe
-maître, le coffre ne peut pas être rouvert.” (*No recovery kit: without the master password, the
-vault cannot be reopened.*). **Retirer le kit** (*Remove the kit*) deletes it: its shares no
+The card shows “Kit N in place: t shares out of n unlock the vault again.” or, without a kit, “No recovery kit: without the master password, the vault cannot be unlocked again.” **Remove the kit** deletes it: its shares no
 longer unlock the vault.
 
 ## Unlocking the vault with the kit { #ouvrir-le-coffre-avec-le-kit }
 
 1. Gather at least t shares and copy them to the workstation.
-2. On the “Ouvrir le coffre” (*Unlock the vault*) screen, click **Mot de passe perdu ? Ouvrir avec
-   le kit de recouvrement** (*Lost password? Unlock with the recovery kit*) (the link only appears
+2. On the “Unlock the vault” screen, click **Lost your password? Unlock with the recovery kit** (the link only appears
    if a kit exists).
-3. Click **Choisir les parts…** (*Choose the shares…*) and select the `.hirzla-part` files.
-4. Enter a **Nouveau mot de passe maître** (*New master password*) (at least 12 characters) and its
-   **Confirmation** (*Confirmation*).
-5. Click **Ouvrir le coffre** (*Unlock the vault*). The application announces “Coffre ouvert avec
-   le kit de recouvrement. Votre nouveau mot de passe maître est en place.” (*Vault unlocked with
-   the recovery kit. Your new master password is in place.*).
+3. Click **Choose the shares…** and select the `.hirzla-part` files.
+4. Enter a **New master password** (at least 12 characters) and its
+   **Confirm**.
+5. Click **Unlock the vault**. The application announces “Vault unlocked with the recovery kit. Your new master password is in place.”
 
 ![Unlock with the recovery kit dialog: shares chosen and new password](/assets/captures/ouvrir-avec-le-kit-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Unlock with the recovery kit dialog: shares chosen and new password](/assets/captures/ouvrir-avec-le-kit-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -82,11 +72,9 @@ after several attempts. Afterwards, delete the shares from the workstation.
 
 ## Changing the master password { #changer-le-mot-de-passe-maitre }
 
-1. Open **Réglages › Sécurité › Mot de passe maître** (*Settings › Security › Master password*).
-2. Enter the **Mot de passe actuel** (*Current password*), the **Nouveau mot de passe** (*New
-   password*) (at least 12 characters) and its **Confirmation**.
-3. Click **Changer le mot de passe** (*Change password*). The application announces “Mot de passe
-   maître changé.” (*Master password changed.*).
+1. Open **Settings › Security › Master password**.
+2. Enter the **Current password**, the **New password** (at least 12 characters) and its **Confirm**.
+3. Click **Change the password**. The application announces “Master password changed.”
 
 The core reseals the vault key under the new password; your secrets are not re-encrypted. The old
 password no longer unlocks the vault. The recovery kit remains valid: if you are changing your

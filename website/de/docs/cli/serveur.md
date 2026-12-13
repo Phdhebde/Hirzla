@@ -116,7 +116,7 @@ hirzla serveur sync
 
 | Befehl | Wirkung |
 | --- | --- |
-| `serveur etat` | Adresse des Servers, Fingerabdruck (verifiziert oder nicht), Zustand des Schlüsselprotokolls und für jedes geteilte Schließfach: Kennung, Name, Ihre Rolle, zu sendende, ausstehende und in Quarantäne befindliche Änderungen, entzogener Zugriff, eingefrorene Schreibvorgänge. Im Self-Modus: „Aucun serveur rattaché (mode Self).“ (*Kein Server angebunden (Self-Modus).*) |
+| `serveur etat` | Adresse des Servers, Fingerabdruck (verifiziert oder nicht), Zustand des Schlüsselprotokolls und für jedes geteilte Schließfach: Kennung, Name, Ihre Rolle, zu sendende, ausstehende und in Quarantäne befindliche Änderungen, entzogener Zugriff, eingefrorene Schreibvorgänge. Im Self-Modus: „Kein Server verbunden (Self-Modus).“ |
 | `serveur sync` | Synchronisiert die geteilten Schließfächer und zeigt pro Schließfach die empfangenen, gesendeten und abgelehnten Operationen sowie einen eventuell entzogenen Zugriff an. |
 
 ```sh
@@ -264,8 +264,8 @@ hirzla accord repondre 7c41 accepter
 ```
 
 Prüfen Sie vor dem Annehmen mündlich, dass die Anfrage wirklich von ihrem Urheber stammt. Nach
-`accord envoyer` empfiehlt die CLI 2.2.0 „hirzla sync“: Der korrekte Befehl ist
-`hirzla serveur sync` (in der nächsten Version behoben).
+`accord envoyer` empfiehlt die CLI `hirzla serveur sync` (die Versionen 2.2.0 und älter
+empfahlen fälschlich „hirzla sync“).
 
 ### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
@@ -363,12 +363,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 
 ## Organisation { #organisation }
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).
-
-Die `organisation`-Befehle verwalten die Kontotypen (intern, externer Dienstleister, Maschine) und die
-Organisationsrichtlinie eines Servers. Sie sind in keiner veröffentlichten Version enthalten;
-ihre Form kann sich noch ändern. Siehe
+Seit Version 2.3.0. Die `organisation`-Befehle verwalten die Kontotypen (intern, externer
+Dienstleister, Maschine) und die Organisationsrichtlinie eines Servers. Die Desktop-Anwendung hat
+für diese Funktionen noch keinen Bildschirm. Siehe
 [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
 ```text
@@ -380,7 +377,7 @@ hirzla organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
 hirzla organisation proposer FICHIER
 ```
 
-| Befehl | Vorgesehene Wirkung |
+| Befehl | Wirkung |
 | --- | --- |
 | `organisation politique` | Auf den Tresor angewandte Richtlinie: Kontotyp, Ablaufdatum, Richtlinien-Schließfach, Regeln und übernommene Einstellungen. |
 | `organisation creer-politique` | Legt das Richtlinien-Schließfach an (einmalig) und schreibt seine Kennung und seinen Fingerabdruck, die dem Serveradministrator zu übermitteln sind. |

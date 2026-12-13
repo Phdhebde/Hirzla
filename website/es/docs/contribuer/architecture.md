@@ -96,7 +96,7 @@ restrictiva sobre el proceso. El detalle y las limitaciones están en
 | Equipo ↔ servidor | TLS 1.3 con intercambio de claves híbrido y, después, autenticación mediante las claves híbridas del servidor y del dispositivo, vinculada a la sesión. Todo contenido ya está cifrado de extremo a extremo antes de entrar en el canal (ADR 0003, 0032). |
 | Administración del servidor | Puerto distinto, certificado de cliente obligatorio, herramienta `hirzlad admin` (ADR 0028, 0053). |
 | Servidor ↔ sello | La clave raíz del servidor se reparte entre depositarios mediante Shamir; el servidor arranca sellado y espera un quórum de fragmentos. |
-| Editor ↔ equipo | Manifiesto de clientes y paquetes de actualización firmados con la clave híbrida del editor; ninguna comprobación en línea (ADR 0042, 0043, 0063). |
+| Editor ↔ equipo | Manifiesto de clientes, paquetes de actualización y avisos de versión firmados con la clave híbrida del editor; ninguna comprobación de revocación en línea. La búsqueda de nuevas versiones de la aplicación está desactivada por defecto (ADR 0042, 0043, 0063, 0094). |
 
 ## Para saber más { #pour-aller-plus-loin }
 

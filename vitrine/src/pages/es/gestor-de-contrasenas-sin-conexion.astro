@@ -54,8 +54,9 @@ const jsonLd = [
       <h2>¿Qué significa «sin conexión» en Hirzla?</h2>
       <p>
         Hirzla no abre ninguna conexión de red que usted no haya configurado. Ni telemetría, ni carga desde una CDN, ni
-        verificación de licencia, ni búsqueda de actualizaciones. La única conexión saliente posible es la que va a un
-        servidor <code>hirzlad</code> al que usted mismo se haya vinculado. Sin servidor, no hay ninguna.
+        verificación de licencia, y la búsqueda de nuevas versiones está desactivada por defecto. Las únicas conexiones
+        salientes posibles son las que usted configura: hacia un servidor <code>hirzlad</code> al que usted mismo se haya
+        vinculado, y hacia el origen de actualización si lo activa. Sin ellas, no hay ninguna.
         La <a href={repoFile('docs/evaluation/revue-interne.md')}>revisión de seguridad interna</a> {t(lang).inFrench} buscó
         en el código cualquier cliente de red y cualquier resolución de nombres para comprobarlo.
       </p>
@@ -85,12 +86,19 @@ const jsonLd = [
         (<a href={docs('/installer/', lang)}>descargar y verificar Hirzla</a>).
       </p>
       <p>
-        Hirzla nunca busca actualizaciones en línea: usted elige cuándo actualizar. Hay tres vías: el nuevo instalador en
+        Por defecto, Hirzla no busca actualizaciones en línea: usted elige cuándo actualizar. Hay tres vías: el nuevo instalador en
         Windows y macOS, el paquete deb o rpm en Linux (por ejemplo, desde el repositorio de paquetes interno de su
         organización) o un paquete sin conexión <code>.hirzla-maj</code>. Este paquete lleva una firma híbrida de la clave
         del editor; un paquete alterado, de otro editor o de una versión igual o anterior se rechaza, y no se modifica
         nada. La página de cada versión enumera los archivos realmente publicados. Procedimiento:
         <a href={docs('/installer/mise-a-jour/', lang)}>actualizar Hirzla</a>.
+      </p>
+      <p>
+        En un equipo conectado a Internet, la aplicación de escritorio también puede buscar nuevas versiones, si usted
+        lo activa en sus ajustes o si la política de su organización o el archivo de administración del equipo impone
+        un origen. Solo confía en un aviso de versión firmado con la clave del editor y verifica la huella SHA-384 del
+        instalador antes de ejecutarlo. En una red aislada, nada cambia: el paquete sin conexión firmado y el instalador
+        siguen siendo las vías previstas.
       </p>
       <p>
         Una actualización no toca la bóveda. Al arrancar, el núcleo verifica el manifiesto de los clientes firmado por la
@@ -132,7 +140,7 @@ const jsonLd = [
           aún no se han publicado, y no hay interfaz web.
         </li>
         <li>
-          <strong>Actualizaciones manuales.</strong> Sin búsqueda automática, le corresponde a usted seguir las nuevas
+          <strong>Actualizaciones manuales por defecto.</strong> Mientras la búsqueda de nuevas versiones siga desactivada, le corresponde a usted seguir las nuevas
           versiones y sus correcciones, por ejemplo en el <a href={repoFile('CHANGELOG.md')}>registro de cambios</a>.
         </li>
       </ul>

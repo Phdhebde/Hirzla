@@ -17,22 +17,19 @@ dispositivi, ciò che viene eliminato non può essere recuperato.
 
 1. Visualizzare la cassaforte da eliminare (la sua scheda, se ce ne sono più di una) e
    sbloccarla.
-2. Aprire **Réglages › Données › Supprimer ce coffre** (*Impostazioni › Dati › Elimina questa
-   cassaforte*) e fare clic su **Supprimer ce coffre…** (*Elimina questa cassaforte…*).
-3. La finestra **Supprimer « alias »** (*Elimina «alias»*) ricorda ciò che andrà perso. Il
+2. Aprire **Impostazioni › Dati › Elimina questa cassaforte** e fare clic su **Elimina questa cassaforte…**.
+3. La finestra **Elimina «alias»** ricorda ciò che andrà perso. Il
    pulsante mostra **Supprimer (5)** e resta disattivato per 5 secondi, poi diventa **Supprimer**
    (*Elimina*). Farvi clic.
-4. Seconda conferma: inserire la **Mot de passe maître** (*Password principale*) e fare clic su
-   **Supprimer avec le mot de passe** (*Elimina con la password*), oppure usare un metodo
-   registrato (**Supprimer avec Windows Hello**, *Elimina con Windows Hello*, **Supprimer avec
-   Touch ID**, *Elimina con Touch ID*, **Supprimer avec Clé de sécurité FIDO2**, *Elimina con
+4. Seconda conferma: inserire la **Password principale** e fare clic su
+   **Elimina con la password**, oppure usare un metodo
+   registrato (**Elimina con Windows Hello**, *Elimina con Windows Hello*, **Supprimer avec
+   Touch ID**, *Elimina con Touch ID*, **Elimina con Chiave di sicurezza FIDO2**, *Elimina con
    chiave di sicurezza FIDO2*).
-5. L'applicazione annuncia «Coffre supprimé de ce poste.» (*Cassaforte eliminata da questa
-   postazione.*), poi mostra la cassaforte predefinita, o la schermata di creazione se non ne
+5. L'applicazione annuncia «Cassaforte eliminata da questo computer.», poi mostra la cassaforte predefinita, o la schermata di creazione se non ne
    resta nessuna.
 
-In caso di errore (password errata, gesto annullato), il messaggio termina con «Rien n'a été
-supprimé.» (*Non è stato eliminato nulla.*) ed è possibile riprovare.
+In caso di errore (password errata, gesto annullato), il messaggio termina con «Nulla è stato eliminato.» ed è possibile riprovare.
 
 ### La prova dei 60 secondi { #la-preuve-de-60-secondes }
 
@@ -50,7 +47,7 @@ hirzla coffres supprimer ALIAS
 
 Il comando mostra l'avviso, attende 5 secondi, chiede di **digitare di nuovo l'alias**, poi chiede
 la password principale. Richiede un terminale: nessuna opzione permette di lanciarlo in uno
-script. Risponde «Coffre « ALIAS » supprimé de cet appareil.» (*Cassaforte «ALIAS» eliminata da
+script. Risponde «Coffre “ ALIAS ” supprimé de cet appareil.» (*Cassaforte «ALIAS» eliminata da
 questo dispositivo.*).
 
 Non confonderlo con `hirzla coffres retirer ALIAS`, che rimuove soltanto la cassaforte
@@ -81,9 +78,9 @@ appareil de certification (Serveur › Vos appareils) pour que les casiers parta
 clé.» (*Questa postazione resta registrata sul server. La revochi da un altro dispositivo di
 certificazione, Server › I propri dispositivi, affinché gli armadietti condivisi cambino chiave.*)
 
-1. Su un altro dei propri dispositivi di certificazione, aprire **Serveur › Vos appareils**
+1. Su un altro dei propri dispositivi di certificazione, aprire **Server › I Suoi dispositivi**
    (*Server › I propri dispositivi*).
-2. Fare clic su **Révoquer** (*Revoca*) sulla riga del dispositivo eliminato. Gli armadietti
+2. Fare clic su **Revoca** sulla riga del dispositivo eliminato. Gli armadietti
    condivisi cambiano chiave.
 
 Vedere [I propri dispositivi](../equipe/appareils.md). Se la postazione eliminata era il Suo unico

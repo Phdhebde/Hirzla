@@ -5,9 +5,9 @@ description: "Deploy Hirzla on an air-gapped network with no Internet: no outbou
 
 # Deploy on an air-gapped network
 
-Hirzla works without Internet access: it sends no telemetry, loads nothing from a CDN and does
-not check for updates online. The only possible network exchange is from a workstation in
-Server mode to the `hirzlad` server you have connected it to, and `hirzlad` itself opens no
+Hirzla works without Internet access: it sends no telemetry, loads nothing from a CDN, and the
+application's check for new versions is turned off by default. The only possible network
+exchange is from a workstation in Server mode to the `hirzlad` server you have connected it to, and `hirzlad` itself opens no
 outbound connection. This guide describes a complete deployment on an air-gapped network:
 preparing the files, installing the workstations, the internal server, updates, and the
 current limitations.
@@ -32,19 +32,19 @@ There is no online licence check, certificate revocation check or version check.
 
     | File | For |
     | --- | --- |
-    | `Hirzla_2.2.0_x64_fr-FR.msi` | Windows 10 and 11 workstations, x64 |
-    | `Hirzla_2.2.0_aarch64.pkg` | macOS 11 and later workstations, Apple Silicon |
-    | `Hirzla_2.2.0_amd64.deb`, `Hirzla-2.2.0-1.x86_64.rpm` | Linux x86-64 workstations |
-    | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` | CLI, core and native host for another Linux distribution, and native host manifest templates |
-    | `hirzla-extension-2.2.0.zip` | browser extension |
-    | `hirzlad-2.2.0-linux-x86_64.tar.gz` | `hirzlad` server and `hirzla-audit-verify` |
+    | `Hirzla_2.3.0_x64_fr-FR.msi` | Windows 10 and 11 workstations, x64 |
+    | `Hirzla_2.3.0_aarch64.pkg` | macOS 11 and later workstations, Apple Silicon |
+    | `Hirzla_2.3.0_amd64.deb`, `Hirzla-2.3.0-1.x86_64.rpm` | Linux x86-64 workstations |
+    | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` | CLI, core and native host for another Linux distribution, and native host manifest templates |
+    | `hirzla-extension-2.3.0.zip` | browser extension |
+    | `hirzlad-2.3.0-linux-x86_64.tar.gz` | `hirzlad` server and `hirzla-audit-verify` |
 
 2. Verify the checksums, then, while you still have network access, the provenance (see
    [Verify a download](../securite/verifier.md)):
 
     ```sh
     sha256sum -c --ignore-missing SHA256SUMS
-    gh attestation verify Hirzla_2.2.0_amd64.deb --repo Phdhebde/Hirzla
+    gh attestation verify Hirzla_2.3.0_amd64.deb --repo Phdhebde/Hirzla
     ```
 
     `sha256sum` works offline; `gh attestation verify` requires network access.
@@ -78,7 +78,7 @@ There is no online licence check, certificate revocation check or version check.
 === "macOS"
 
     1. Install the package from the command line:
-       `sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`.
+       `sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`.
     2. The package is not signed by Apple: Gatekeeper may block it if it is opened from the
        Finder. See [Install on macOS](../installer/macos.md).
     3. Homebrew requires network access: it is not suitable for an air-gapped network.
@@ -86,11 +86,11 @@ There is no online licence check, certificate revocation check or version check.
 === "Linux"
 
     1. Make the dependencies available through your internal mirror.
-    2. Install the local package: `sudo apt install ./Hirzla_2.2.0_amd64.deb` or
-       `sudo dnf install ./Hirzla-2.2.0-1.x86_64.rpm`.
+    2. Install the local package: `sudo apt install ./Hirzla_2.3.0_amd64.deb` or
+       `sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm`.
     3. You need glibc 2.34 or later (Ubuntu 22.04, Debian 12 or later) and WebKitGTK 4.1.
 
-For the extension, load the unzipped folder of `hirzla-extension-2.2.0.zip` and put the native
+For the extension, load the unzipped folder of `hirzla-extension-2.3.0.zip` and put the native
 host manifest in place by hand: no installer does it. See
 [Install the extension](../installer/extension.md).
 
@@ -133,7 +133,10 @@ The full procedure is in [Install and initialise hirzlad](../administrer/install
 
 ## 5. Update offline { #5-mettre-a-jour-hors-ligne }
 
-No update is ever checked for online. The actual route today:
+Nothing changes on an air-gapped network: the desktop application's check for new versions
+stays off as long as nobody turns it on. To forbid it across the fleet, place the
+`mise-a-jour.conf` file with `source = aucune` on each workstation, or set the matching rule of
+the organisation policy ([For an administrator](../installer/mise-a-jour.md#pour-un-administrateur)). The actual route today:
 
 1. Read the notes for the new version. When they say “Update the server”, update `hirzlad`
    (and `hirzla-audit-verify`) before the workstations.
@@ -153,9 +156,10 @@ No update is ever checked for online. The actual route today:
     installers do not prevent rolling back to an earlier version. See
     [Offline update](../cli/mise-a-jour.md).
 
-!!! warning "Not yet available"
-    An update from a configured internal source (ADR 0094) is under review and is neither in a
-    published version nor on the development branch.
+Since version 2.3.0, the desktop application can also check for new versions on a configured
+source (ADR 0094), for example an internal `https://` mirror. This check is off by default;
+without a mirror reachable from the isolated network, the options above remain the intended
+ones. See [Update](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## See also { #voir-aussi }
 

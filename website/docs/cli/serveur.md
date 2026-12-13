@@ -261,8 +261,8 @@ hirzla accord repondre 7c41 accepter
 ```
 
 Avant d'accepter, vérifiez de vive voix que la demande vient bien de son auteur. Après
-`accord envoyer`, la CLI 2.2.0 conseille « hirzla sync » : la commande exacte est `hirzla serveur sync`
-(corrigé dans la prochaine version).
+`accord envoyer`, la CLI conseille `hirzla serveur sync` (les versions 2.2.0 et antérieures
+conseillaient à tort « hirzla sync »).
 
 ### `accord voir`, `accord signer`, `accord ajouter`
 
@@ -358,12 +358,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 
 ## Organisation
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-Les commandes `organisation` gèrent les types de compte (interne, prestataire, machine) et la
-politique d'organisation d'un serveur. Elles ne sont dans aucune version publiée ; leur forme
-peut encore changer. Voir
+Depuis la version 2.3.0. Les commandes `organisation` gèrent les types de compte (interne,
+prestataire, machine) et la politique d'organisation d'un serveur. L'application de poste n'a
+pas encore d'écran pour ces fonctions. Voir
 [Types de compte et politique d'organisation](../equipe/organisation.md).
 
 ```text
@@ -375,7 +372,7 @@ hirzla organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
 hirzla organisation proposer FICHIER
 ```
 
-| Commande | Effet prévu |
+| Commande | Effet |
 | --- | --- |
 | `organisation politique` | Politique appliquée au coffre : type du compte, échéance, casier de politique, règles et réglages ramenés. |
 | `organisation creer-politique` | Crée le casier de politique (une fois) et écrit son identifiant et son empreinte, à transmettre à l'administrateur du serveur. |

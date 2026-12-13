@@ -131,9 +131,9 @@ Además de lo anterior, las páginas de este sitio siguen algunas reglas de form
 
 - una página trata una tarea o una pregunta, y empieza con una frase que dice lo que permite
   hacer;
-- los textos exactos de la interfaz van en negrita (**Nouveau secret**, *Nuevo secreto*), y las rutas de
-  menú se escriben «Réglages › Sécurité › Coffre» (*Ajustes › Seguridad › Bóveda*); en las traducciones, el texto francés va seguido de su
-  traducción en cursiva la primera vez que aparece;
+- los textos exactos de la interfaz van en negrita (**Nouveau secret**), y las rutas de
+  menú se escriben «Ajustes › Seguridad › Bóveda»; las traducciones citan el texto que muestra la
+  aplicación en su idioma: **Nuevo secreto**, «Ajustes › Seguridad › Bóveda»;
 - los comandos, rutas y huellas van en `código`;
 - nada de raya como signo de puntuación, nada de emojis decorativos, ninguna imagen ni fuente
   cargada desde otro sitio;

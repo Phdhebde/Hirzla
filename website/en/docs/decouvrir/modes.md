@@ -78,13 +78,11 @@ and cannot grant themselves access. See [Shared lockers and roles](../equipe/cas
 Since 2.1.0, an additional device (a second workstation, for example) can join your account:
 it receives your shared lockers, not your personal locker, and keeps its own master password.
 On a workstation, the joining device goes through the command line
-(`hirzla coffres enroler`); approval is given in the application, under **Serveur › Ajouter
-un appareil** (*Server › Add a device*). See [Your devices](../equipe/appareils.md).
+(`hirzla coffres enroler`); approval is given in the application, under **Server › Add a device**. See [Your devices](../equipe/appareils.md).
 
 ## Switching from one to the other { #passer-de-lun-a-lautre }
 
-A vault in Self mode is connected to a server from the application (**Serveur › Rejoindre un
-serveur** (*Server › Join a server*)), using the invitation link provided by the
+A vault in Self mode is connected to a server from the application (**Server › Join a server**), using the invitation link provided by the
 administrator. Your secrets stay in your personal locker, which is not sent to the server;
 the shared lockers are added alongside it. See [Join a server](../equipe/index.md).
 
@@ -93,11 +91,9 @@ the shared lockers are added alongside it. See [Join a server](../equipe/index.m
     separate, register a second vault on the same device
     ([Several vaults](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0). Account
-    types (internal, contractor, machine) and an organisation policy signed by the owners,
-    from the command line only. See
-    [Account types and organisation policy](../equipe/organisation.md).
+Since version 2.3.0, Server mode also has account types (internal, contractor, machine) and an
+organisation policy signed by the owners, from the command line only. See
+[Account types and organisation policy](../equipe/organisation.md).
 
 ## Which one should you choose? { #lequel-choisir }
 

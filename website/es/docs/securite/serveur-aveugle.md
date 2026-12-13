@@ -99,7 +99,7 @@ Un registro sospechoso nunca vuelve a ser sano por sí solo. Véase
     **Intercambio de cabezas entre equipos: parcial.** La especificación prevé que cada equipo
     publique periódicamente su cabeza del registro en una operación `Checkpoint`, para que una
     bifurcación (dos registros distintos mostrados a dos equipos) se pueda demostrar. En la
-    2.2.0, el núcleo **verifica** las cabezas `Checkpoint` que recibe, pero **no emite ninguna**.
+    2.3.0, el núcleo **verifica** las cabezas `Checkpoint` que recibe, pero **no emite ninguna**.
     Por tanto, una vista divergente mostrada de forma duradera a dos equipos que no se comunican
     no se detecta por este medio. Ningún testigo externo cofirma las cabezas.
 
@@ -121,7 +121,7 @@ Detalles: [Aprobaciones y quórum](../equipe/accords.md) y
 ## Revocación { #revocation }
 
 - **Revocar un dispositivo**: la clave de miembro firma la revocación, la clave de cada casillero
-  afectado se rota, y la lista **Vos appareils** (*Sus dispositivos*) indica los secretos que el
+  afectado se rota, y la lista **Sus dispositivos** indica los secretos que el
   dispositivo podía leer y que hay que cambiar. En su próxima conexión, el dispositivo revocado
   verifica la revocación y borra sus casilleros compartidos y su vinculación. Este borrado es
   cooperativo: un dispositivo que permanece sin conexión o que ha sido modificado no lo aplica. El

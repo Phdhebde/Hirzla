@@ -7,7 +7,7 @@ description: Riferimento completo di comandi e opzioni di hirzlad, hirzlad admin
 
 Questa pagina elenca tutti i comandi e le opzioni del server `hirzlad`, del suo strumento di
 amministrazione `hirzlad admin` e dello strumento di verifica `hirzla-audit-verify`, nella
-versione 2.2.0. Le aggiunte della prossima versione sono segnalate.
+versione 2.3.0.
 
 Regole comuni a `hirzlad`:
 
@@ -59,11 +59,9 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 | `--data DIR` | sì | Directory dei dati. Viene letta solo l'intestazione in chiaro: né dissigillo né lock; utilizzabile con il server in funzione. |
 | `--address hirzla://HOST[:PORT]` | sì | Indirizzo fornito alle postazioni. Nome DNS o IP; senza `/`, `@`, `?`, `#`. Senza porta, la postazione usa la 7443. |
 | `--ca PEM` | sì | Certificato dell'autorità che ha emesso il certificato della porta dei dispositivi, al massimo 64 KiB. |
-| `--v1` | no | Prossima versione: forza un link versione 1, senza armadietto dei criteri, per le postazioni 2.2.0 o precedenti. |
+| `--v1` | no | Forza un link versione 1, senza armadietto dei criteri, per le postazioni 2.2.0 o precedenti. |
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0): link
-    versione 2 non appena un armadietto dei criteri è registrato, e opzione `--v1`.
+Dalla versione 2.3.0, il link è in versione 2 non appena un armadietto dei criteri è registrato.
 
 ### `hirzlad serve` { #hirzlad-serve }
 
@@ -104,9 +102,11 @@ hirzlad admin COMMANDE OPTIONS [options propres]
 hirzlad admin aide
 ```
 
-Strumento in francese, client della porta di amministrazione (ADR 0053). I file locali vengono
-letti e controllati **prima** della connessione: un input non valido non invia nulla. Output
-sullo standard error; codice 0 in caso di successo, 1 in caso di rifiuto (`erreur : …`).
+Client della porta di amministrazione (ADR 0053). I comandi e le opzioni restano in francese; i
+messaggi seguono `HIRZLA_LANG`, poi le variabili di lingua del sistema, in francese, inglese,
+spagnolo, italiano o tedesco (ADR 0096). I file locali vengono letti e controllati **prima** della
+connessione: un input non valido non invia nulla. Output sullo standard error; codice 0 in caso di
+successo, 1 in caso di rifiuto (`errore: …` in italiano).
 `aide`, `--help`, `-h` o nessun comando mostrano l'utilizzo.
 
 ### Opzioni comuni, tutte obbligatorie { #options-communes-toutes-obligatoires }
@@ -128,11 +128,7 @@ sullo standard error; codice 0 in caso di successo, 1 in caso di rifiuto (`erreu
 | `creer-compte` | `--membre FICHIER` (al massimo 64 KiB), `--empreinte E` (facoltativa, consigliata) | sì | Iscrive la chiave di membro esportata da `hirzla serveur identite --sortie`. Con `--empreinte`, confronta prima l'impronta (20 caratteri base32, spazi e trattini ignorati) e rifiuta senza creare nulla se non coincide. |
 | `point-de-controle` | `--sortie FICHIER` (mai sovrascritto) | sì | Fa firmare un punto di controllo del registro di audit, lo iscrive nel registro e lo scrive nel file. |
 | `arreter` | nessuna | no | Arresto ordinato: gli ascolti cessano, le connessioni terminano, il processo esce. |
-| `casier-de-politique` | `--casier ID` (32 caratteri esadecimali), `--empreinte E` | sì | Prossima versione. Registra una sola volta l'armadietto dei criteri dell'organizzazione. |
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0): comando
-    `casier-de-politique`.
+| `casier-de-politique` | `--casier ID` (32 caratteri esadecimali), `--empreinte E` | sì | Dalla versione 2.3.0. Registra una sola volta l'armadietto dei criteri dell'organizzazione. |
 
 ### Messaggi di rifiuto { #messages-de-refus }
 
@@ -163,7 +159,7 @@ controllo. Non apre alcuna connessione e scrive solo sui propri output standard.
 | --- | --- | --- |
 | `--key FICHIER` | sì | Chiave di verifica del custode: 2.691 byte grezzi o in esadecimale. Il suo SHA-384 viene mostrato nel riepilogo ([ottenere la chiave del server](audit.md)). |
 | `--keeper GARDIEN` | no | Custode atteso: `server` (predefinito) o `device`. |
-| `--known-checkpoint FICHIER` | no, ripetibile | Punto di controllo conservato fuori dal registro (CBOR grezzo o esadecimale, o campo `cbor` dell'esportazione JSON). In 2.2.0, il file di `hirzlad admin point-de-controle` deve prima perdere i suoi primi due byte ([Registro di audit](audit.md)); la prossima versione lo accetta così com'è. |
+| `--known-checkpoint FICHIER` | no, ripetibile | Punto di controllo conservato fuori dal registro (CBOR grezzo o esadecimale, o campo `cbor` dell'esportazione JSON). Accetta anche così com'è il file scritto da `hirzlad admin point-de-controle` (dalla versione 2.3.0; vedere [Registro di audit](audit.md)). |
 | `--known-head SEQ:HEX` | no, ripetibile | Testa nota proveniente da una fonte di fiducia (SIEM): numero di sequenza e hash di 32 byte in esadecimale. |
 | `--scope-locker HEX` | no, ripetibile | Conserva solo gli eventi di questo armadietto (16 byte in esadecimale); gli altri sono mascherati, la catena resta verificabile. |
 | `--export FORMAT` | no | `json`, `cef`, `syslog` o `native`. Dopo la verifica, scrive il registro sullo standard output in questo formato; il riepilogo passa sullo standard error. |
@@ -191,5 +187,6 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `audit/server.log` | Registro di audit, in chiaro. |
 | `hirzlad.lock` | Lock esclusivo; non eliminarlo mentre il servizio è attivo. |
 
-Versione della directory: 5 fino alla versione 2.2.0; 6 nella prossima versione, in modo
-irreversibile ([Aggiornare](mise-a-jour.md)).
+Versione della directory: 5 fino alla versione 2.2.0; 6 dalla 2.3.0, dalla registrazione
+dell'armadietto dei criteri (da `init` per un nuovo server), in modo irreversibile
+([Aggiornare](mise-a-jour.md)).

@@ -76,7 +76,7 @@ export const FAQ: FaqTheme[] = [
         id: 'faut-il-internet',
         q: 'Hirzla ha bisogno di Internet?',
         a: 'No. Hirzla si installa, si usa e si aggiorna su una postazione senza rete, e non apre alcuna connessione che Lei non abbia configurato.',
-        detail: 'Solo la modalità Server apre una connessione, e soltanto verso il server della Sua organizzazione. Hirzla non cerca mai aggiornamenti online.',
+        detail: 'La modalità Server si collega soltanto al server della Sua organizzazione. L’applicazione desktop può cercare le nuove versioni, ma questa funzione è disattivata per impostazione predefinita: nulla esce dalla postazione finché Lei, o la Sua organizzazione, non la attiva.',
         link: { href: href('horsLigne', 'it'), label: 'Un gestore di password offline' },
       },
       {
@@ -111,7 +111,7 @@ export const FAQ: FaqTheme[] = [
         id: 'totp-et-cles-d-acces',
         q: 'Hirzla gestisce i codici TOTP e le passkey?',
         a: 'Sì. Hirzla genera i codici TOTP per l’autenticazione a due fattori, e la sua estensione crea e utilizza passkey WebAuthn la cui chiave privata non lascia mai il nucleo.',
-        detail: 'La modalità <strong>Clés d’accès</strong> (<em>passkey</em>) dell’estensione è disattivata per impostazione predefinita; una volta attivata, ogni creazione o accesso si conferma in una finestra di Hirzla. I TOTP importati da KeePass vengono mantenuti.',
+        detail: 'La modalità <strong>Passkey</strong> dell’estensione è disattivata per impostazione predefinita; una volta attivata, ogni creazione o accesso si conferma in una finestra di Hirzla. I TOTP importati da KeePass vengono mantenuti.',
         link: { href: guide('totp-e-passkey', 'totp-et-passkeys'), label: 'Guida: TOTP e passkey' },
       },
     ],
@@ -268,7 +268,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'appareil-perdu',
         q: 'Come si revoca un dispositivo perso o rubato?',
-        a: 'Dal Suo dispositivo di certificazione, nell’elenco «Vos appareils» (I Suoi dispositivi): la revoca rimuove il dispositivo da tutti i suoi armadietti e fa ruotare le relative chiavi.',
+        a: 'Dal Suo dispositivo di certificazione, nell’elenco «I Suoi dispositivi»: la revoca rimuove il dispositivo da tutti i suoi armadietti e fa ruotare le relative chiavi.',
         detail: 'Dalla versione 2.1.0, il dispositivo revocato cancella i propri armadietti condivisi alla connessione successiva. È una misura cooperativa: un dispositivo rimasto offline non la applica, e la revoca non elimina ciò che è già stato letto. L’applicazione elenca i segreti da cambiare.',
         link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Collegarsi a un server e gestire i propri dispositivi' },
       },
@@ -316,8 +316,8 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: 'Come si aggiorna Hirzla?',
-        a: 'Installando la nuova versione sopra la precedente, oppure offline con il pacchetto di aggiornamento firmato. Hirzla non cerca mai aggiornamenti online.',
-        detail: 'Le Sue casseforti vengono conservate. Solo l’ultima versione pubblicata riceve correzioni di sicurezza.',
+        a: 'Installando la nuova versione sopra la precedente, offline con il pacchetto di aggiornamento firmato, oppure dall’applicazione se attiva la ricerca delle nuove versioni, disattivata per impostazione predefinita.',
+        detail: 'Le Sue casseforti vengono conservate. L’applicazione avvia un programma di installazione solo dopo aver verificato l’avviso di versione firmato con la chiave dell’editore e l’impronta SHA-384 del file scaricato. Solo l’ultima versione pubblicata riceve correzioni di sicurezza.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Aggiornare Hirzla' },
       },
       {

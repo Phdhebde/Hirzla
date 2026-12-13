@@ -101,7 +101,7 @@ Le générateur de Hirzla propose cinq modes, pour choisir la forme adaptée à 
 Quelques précisions utiles :
 
 - **Phrase de passe.** La liste compte 2 048 mots de 5 à 8 lettres, distincts dès leurs quatre premières lettres une fois les accents retirés. Le séparateur, la majuscule initiale et un nombre de 1 à 4 chiffres placé au hasard sont réglables.
-- **Règles.** « Sans ambigus » retire `0 O o 1 l I`. « Mêmes touches en AZERTY et en QWERTY » ne garde que les 21 lettres de chaque casse qui ne bougent pas et écarte tous les chiffres et symboles. « Sans répétition », « commence par une lettre » et, pour le PIN, « sans suite » complètent la liste.
+- **Règles.** « Écarter les caractères qui se confondent » retire `0 O o 1 l I`. « Mêmes touches en AZERTY et en QWERTY » ne garde que les 21 lettres de chaque casse qui ne bougent pas et écarte tous les chiffres et symboles. « Aucun caractère répété à la suite », « Commencer par une lettre » et, pour le PIN, « Aucune suite montante ou descendante » complètent la liste.
 - **Entropie exacte.** L’entropie affichée est calculée sur ce que les règles laissent réellement passer, pas estimée. Elle est donnée face à une recherche classique, et divisée par deux face à une recherche quantique (algorithme de Grover).
 - **Pas d’ajustement silencieux.** Un réglage contradictoire est refusé plutôt que corrigé, pour que le résultat ne soit jamais plus faible que ce que l’écran affiche.
 

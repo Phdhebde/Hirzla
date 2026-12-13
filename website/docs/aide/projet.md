@@ -48,6 +48,7 @@ Présentation du produit : [hirzla.fr](https://hirzla.fr).
 | 1.2.0 | 2026-11-24 | Clés d'accès (passkeys), adresses et étiquettes modifiables |
 | 2.1.0 | 2026-12-01 | Plusieurs coffres par appareil, prise en main en quatre étapes, vos appareils et effacement à la révocation, coffre lié au poste (macOS) |
 | 2.2.0 | 2026-12-03 | Suppression d'un coffre, limites de ressources de `hirzlad` |
+| 2.3.0 | 2026-12-13 | Interface en cinq langues, mise à jour depuis l'application, casier de politique d'organisation |
 
 La version 2.0.0 n'a jamais été publiée : ses nouveautés sont arrivées avec la 2.1.0. Le détail
 version par version est dans [État des fonctions](../decouvrir/fonctions.md).
@@ -67,20 +68,6 @@ n'est pas encore tranché. Voir [Tests, revue et évaluation](../securite/evalua
 Cette liste dit honnêtement ce qui avance et ce qui n'est pas disponible. Elle ne comporte pas
 de date : rien n'est promis.
 
-### Prochaine version
-
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-- **Licence AGPL-3.0-or-later seule**, accord de contribution en version 1.1 (déjà en vigueur
-  pour le dépôt).
-- **Extension** : choix du casier et du dossier à l'enregistrement d'un identifiant ou d'une clé
-  d'accès ; mot de passe généré enregistré puis rempli dans la page (**Enregistrer et
-  remplir**) ; activation plus fiable des clés d'accès.
-- **Politique d'organisation** (ADR 0086) : types de compte et règles imposées aux postes, en
-  ligne de commande (`hirzla organisation`) et côté serveur (casier de politique) ; l'application
-  n'affiche encore que les messages de refus.
-
 ### En développement
 
 !!! note "En développement"
@@ -92,10 +79,8 @@ de date : rien n'est promis.
 ### Pas encore disponible
 
 !!! warning "Pas encore disponible"
-    Spécifié (ADR 0084, 0086, 0091, 0094…) mais pas encore codé, ou pas encore fusionné.
+    Spécifié (ADR 0084, 0086, 0091…) mais pas encore codé, ou pas encore fusionné.
 
-- Mise à jour depuis une source configurée (ADR 0094, en relecture, hors de la branche de
-  développement).
 - Écrans « Organisation » dans l'application (ADR 0086).
 - Accord d'un second appareil avant chaque descellement (ADR 0084, proposé).
 - Départ du serveur à la suppression d'un coffre (ADR 0091, partie B).

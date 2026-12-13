@@ -89,8 +89,7 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 On an existing secret, if you only give addresses or tags (without `--identifiant` or
 `--generer`), the value is not requested again.
 
-Response: “Secret créé.” (*Secret created.*), “Secret modifié.” (*Secret modified.*) or “Rien
-à modifier.” (*Nothing to modify.*)
+Response: “Secret created.”, “Secret updated.” or “Nothing to change.”
 
 ```sh
 hirzla set Messagerie --identifiant moi@exemple.fr --url https://mail.exemple.fr --generer 32
@@ -276,7 +275,7 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--casier` | locker | personal locker | Locker for the connection. |
 | `--tag` | text, repeatable | none | Tag. |
 
-Response: “Connexion créée (id).” (*Connection created (id).*)
+Response: “Connection created (id).”
 
 ```sh
 hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --cle "Clé admin"
@@ -310,7 +309,7 @@ hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--ef
 | `--titre` | text | none | New title. |
 | `--effacer` | field, repeatable | none | Clears a field: `port`, `identifiant`, `domaine`, `mot-de-passe`, `cle`, `rebond`, `empreinte`, `notes`. |
 
-Response: “Connexion modifiée.” (*Connection modified.*)
+Response: “Connection updated.”
 
 ```sh
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
@@ -360,7 +359,7 @@ hirzla dossier supprimer CHEMIN [--oui] [--casier CASIER]
 | Subcommand | Effect |
 | --- | --- |
 | `liste` | Folder tree, with the number of secrets and the identifier (`#…`) of each folder. |
-| `creer` | Creates the folder and any missing parent folders. Response: “Dossier créé (#id).” (*Folder created (#id).*) |
+| `creer` | Creates the folder and any missing parent folders. Response: “Folder created (#id).” |
 | `renommer` | Renames the folder. |
 | `deplacer` | Moves the folder under DESTINATION (`/`: the root of the locker). |
 | `supprimer` | Deletes the folder and its subfolders; their secrets go to the trash. Without `--oui`, displays a summary and asks you to type `oui` (terminal required). |
@@ -384,8 +383,7 @@ hirzla mv NOM DESTINATION
 hirzla mv --id ID DESTINATION
 ```
 
-DESTINATION: folder path, or `/` for the root of the locker. Response: “Secret rangé dans
-« … ».” (*Secret filed in “…”.*)
+DESTINATION: folder path, or `/` for the root of the locker. Response: “Secret moved to "…".”
 
 ```sh
 hirzla mv Messagerie Perso/Courriel

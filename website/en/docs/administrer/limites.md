@@ -6,7 +6,7 @@ description: Connection bounds, per-locker quotas, late operation retention and 
 # Limits, quotas and retention
 
 This page gathers the bounds that `hirzlad` enforces, those you can adjust, how long data is
-retained and the known limitations of version 2.2.0.
+retained and the known limitations of version 2.3.0.
 
 ## Adjustable connection bounds { #bornes-de-connexion-reglables }
 

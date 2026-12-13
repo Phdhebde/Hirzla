@@ -86,9 +86,9 @@ Für Passkeys gibt es denselben Kompromiss. Ein Hardware-Schlüssel bietet die b
 
 ## Was macht Hirzla mit TOTP-Codes?
 
-Hirzla berechnet TOTP-Codes in seinem isolierten Kern, ohne das Geheimnis jemals an die Oberfläche herauszugeben. Seit Version 1.1.0 zeigt das Formular eines Geheimnisses den Code, einen sich leerenden Ring und die verbleibenden Sekunden an; **Copier le code TOTP** (*TOTP-Code kopieren*) legt ihn in die Zwischenablage, die nach der eingestellten Frist geleert wird. Die Oberfläche der Anwendung ist auf Französisch.
+Hirzla berechnet TOTP-Codes in seinem isolierten Kern, ohne das Geheimnis jemals an die Oberfläche herauszugeben. Seit Version 1.1.0 zeigt das Formular eines Geheimnisses den Code, einen sich leerenden Ring und die verbleibenden Sekunden an; **TOTP-Code kopieren** legt ihn in die Zwischenablage, die nach der eingestellten Frist geleert wird. Die Oberfläche der Anwendung ist auf Französisch.
 
-- **Hinzufügen**: Sie fügen die `otpauth://totp/…`-Adresse oder den Base32-Schlüssel, den die Website ausgibt, in das Formular eines Passworts oder in ein Geheimnis vom Typ **Code TOTP** (*TOTP-Code*) ein. Das Einlesen eines QR-Codes per Kamera oder Bildschirmfoto wird nicht angeboten.
+- **Hinzufügen**: Sie fügen die `otpauth://totp/…`-Adresse oder den Base32-Schlüssel, den die Website ausgibt, in das Formular eines Passworts oder in ein Geheimnis vom Typ **TOTP-Code** ein. Das Einlesen eines QR-Codes per Kamera oder Bildschirmfoto wird nicht angeboten.
 - **Import**: TOTP aus einer KeePass- oder KeePassXC-Datenbank werden übernommen (siehe [Zu Hirzla wechseln](/de/ratgeber/zu-hirzla-wechseln/)).
 - **Einschränkungen**: HOTP-Codes (zählerbasiert) und Steam-Codes werden abgelehnt. Der Code hängt von der Uhr des Rechners ab, ohne Synchronisierung über das Netzwerk durch Hirzla. Die Browsererweiterung liefert derzeit keinen TOTP-Code: Er wird aus der Anwendung kopiert oder mit `hirzla totp` auf der Befehlszeile abgerufen.
 
@@ -96,7 +96,7 @@ Die Anleitung finden Sie in der [Dokumentation zu TOTP-Codes](https://docs.hirzl
 
 ## Was macht Hirzla mit Passkeys?
 
-Seit Version 1.2.0 erzeugt und verwendet Hirzla Passkeys im Browser, über seine Erweiterung. Die Einstellung **Clés d’accès** (*Passkeys*) der Erweiterung ist **standardmäßig deaktiviert**. Ist sie aktiviert, fordert sie Zugriff auf `https`-Websites an, und jede Erzeugung oder Anmeldung wird in einem Fenster von Hirzla bestätigt; **Un autre appareil** (*Ein anderes Gerät*) übergibt an den Authenticator des Browsers.
+Seit Version 1.2.0 erzeugt und verwendet Hirzla Passkeys im Browser, über seine Erweiterung. Die Einstellung **Passkeys** der Erweiterung ist **standardmäßig deaktiviert**. Ist sie aktiviert, fordert sie Zugriff auf `https`-Websites an, und jede Erzeugung oder Anmeldung wird in einem Fenster von Hirzla bestätigt; **Un autre appareil** (*Ein anderes Gerät*) übergibt an den Authenticator des Browsers.
 
 - **Der Kern prüft die Website**: Er signiert nur für die Domain der Seite oder eine ihrer übergeordneten Domains, niemals für ein öffentliches Suffix (in die Software einkompilierte Liste, ohne Netzwerkzugriff). Eine kompromittierte Erweiterung kann ihn nicht dazu bringen, für eine andere Website zu signieren.
 - **Der private Schlüssel verlässt den Kern nie** und wird nie angezeigt. Der Passkey liegt im Tresor, wird synchronisiert und lässt sich wie die anderen Geheimnisse teilen.

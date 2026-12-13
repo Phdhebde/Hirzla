@@ -50,7 +50,7 @@ Hirzla rallenta ogni tentativo, ma non può compensare una password facile da in
 
 ## Generare una passphrase con Hirzla { #generer-une-phrase-de-passe-avec-hirzla }
 
-Il generatore di Hirzla ha una modalità **Phrase de passe** (*Passphrase*) che estrae parole da
+Il generatore di Hirzla ha una modalità **Passphrase** che estrae parole da
 un elenco francese di 2 048 parole incluso nel software. Ogni parola estratta in modo uniforme
 tra 2 048 apporta 11 bit di entropia; l'indicatore del generatore mostra il totale, rispetto a
 una ricerca classica e rispetto a una ricerca quantistica.
@@ -73,17 +73,17 @@ cancellati dopo l'intervallo impostato.
 
 ### Per cambiare password principale: l'applicazione { #pour-changer-de-mot-de-passe-maitre-lapplication }
 
-1. Sblocchi la Sua cassaforte, poi apra **Générateur** (*Generatore*) nella barra a sinistra
+1. Sblocchi la Sua cassaforte, poi apra **Generatore** nella barra a sinistra
    (++ctrl+g++).
-2. Scelga la modalità **Phrase de passe**.
-3. Regoli **Nombre de mots (3 à 32)** (*Numero di parole (da 3 a 32)*), **Séparateur**
-   (*Separatore*), **Chiffres ajoutés (0 à 4)** (*Cifre aggiunte (da 0 a 4)*) e, se lo
-   desidera, **Majuscule au début de chaque mot** (*Maiuscola all'inizio di ogni parola*).
-4. Faccia clic su **Générer** (*Genera*) finché non ottiene una frase che pensa di poter
+2. Scelga la modalità **Passphrase**.
+3. Regoli **Numero di parole (da 3 a 32)**, **Separatore**
+   (*Separatore*), **Cifre aggiunte (da 0 a 4)** e, se lo
+   desidera, **Maiuscola all'inizio di ogni parola**.
+4. Faccia clic su **Genera** finché non ottiene una frase che pensa di poter
    ricordare. Non la modifichi a mano: le toglierebbe casualità.
-5. Vada in Réglages › Sécurité › Mot de passe maître, inserisca il **Mot de passe actuel**
-   (*Password attuale*), la nuova frase e la sua **Confirmation** (*Conferma*), poi faccia clic
-   su **Changer le mot de passe** (*Cambia la password*).
+5. Vada in Réglages › Sécurité › Mot de passe maître, inserisca il **Password attuale**
+   (*Password attuale*), la nuova frase e la sua **Conferma**, poi faccia clic
+   su **Cambia la password**.
 
 ![Generatore di Hirzla in modalità passphrase, con l'indicatore di entropia](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generatore di Hirzla in modalità passphrase, con l'indicatore di entropia](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

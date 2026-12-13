@@ -46,12 +46,11 @@ lui-même. Aucun fichier en clair ne passe sur le disque.
 | Fichier clé | XML version 1.0 et 2.0, fichier de 32 octets, 64 caractères hexadécimaux, ou tout autre fichier (pris par son empreinte SHA-256), comme KeePass | Un fichier XML de clé illisible |
 | Taille | Jusqu'à 64 Mio de fichier | Au-delà |
 
-!!! warning "Limite"
-    Une base refusée pour son format affiche encore un ancien message, « seules les bases
-    KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont
-    importées ». Ce message est inexact : les bases KDBX 3.1, l'AES-KDF et les fichiers clés
-    sont acceptés. Le refus vient d'un autre point du tableau ci-dessus, le plus souvent
-    Twofish ou une base KDBX 2. La prochaine version affiche un message exact.
+Dans l'application, une base refusée pour son format affiche « Base KeePass non prise en
+charge : seules les bases KDBX 3.1 et KDBX 4, protégées par un mot de passe, un fichier clé ou
+les deux, sont importées. ». Le refus vient d'un point du tableau ci-dessus, le plus souvent
+Twofish ou une base KDBX 2. Les versions 2.2.0 et antérieures affichaient à la place un message inexact, qui ne
+citait que les bases KDBX 4 protégées par un mot de passe seul.
 
 ### Ce qui est repris
 
@@ -68,7 +67,7 @@ lui-même. Aucun fichier en clair ne passe sur le disque.
 | Historique des entrées, corbeille KeePass | Non importés, comptés dans le compte rendu |
 
 !!! warning "Limite"
-    Les fichiers joints importés sont gardés dans le coffre, mais l'application 2.2.0 ne sait
+    Les fichiers joints importés sont gardés dans le coffre, mais l'application 2.3.0 ne sait
     pas encore les afficher ni les enregistrer sur le disque. Ils suivent le secret dans un
     [export de casier](exporter-un-casier.md).
 

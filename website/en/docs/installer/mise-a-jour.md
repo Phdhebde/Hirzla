@@ -18,7 +18,7 @@ whether the server must be updated first.
 
 1. Download the new version's file and verify it
    ([Download](index.md#verifier-le-fichier-telecharge)).
-2. Lock the vault and quit Hirzla (system tray menu › **Quitter** (*Quit*)).
+2. Lock the vault and quit Hirzla (system tray menu › **Quit**).
 3. Install the new version:
 
     | System | Command or action |
@@ -42,9 +42,7 @@ be the **same version**: they are delivered in the same installer, and the core 
 the executables in its manifest. Also update the browser extension with the zip file of the
 same version ([Extension](extension.md#mettre-a-jour-lextension)).
 
-If, just after an update, the application or `hirzla` displays “Accès refusé : cette
-application n'est pas autorisée à parler au noyau” (*Access denied: this application is not
-allowed to talk to the core*), the old version's core is still running. Log out or restart
+If, just after an update, the application or `hirzla` displays “Access denied: this application is not allowed to talk to the core”, the old version's core is still running. Log out or restart
 the workstation.
 
 !!! warning "Limitation"
@@ -55,11 +53,16 @@ the workstation.
 
 1. **The server first**, when the release notes ask for it. This was the case for 2.1.0
    (without an up-to-date server, a revoked device erases nothing) and for 2.2.0 (server
-   resource limits). Update `hirzla-audit-verify` at the same time as `hirzlad`. See
+   resource limits). For 2.3.0, back up the server's data directory before updating it: it may
+   move to version 6, with no way back. Update `hirzla-audit-verify` at the same time as
+   `hirzlad`. See
    [Update the server](../administrer/mise-a-jour.md).
-2. **The workstations next**, each at its own pace.
+2. **The workstations next**, each at its own pace. Before setting rule 11 (key `source_maj`)
+   in an organisation policy, update all workstations: a workstation running 2.2.0 or earlier
+   refuses to unlock a vault whose policy carries this rule.
 
-The synchronisation protocol did not change from 1.0.0 to 2.2.0: a workstation and a server
+The synchronisation protocol stays at version 1 from 1.0.0 to 2.3.0 (2.3.0 only makes
+compatible additions to it): a workstation and a server
 on different versions keep synchronising. In a shared locker that uses folders, all
 workstations must have at least 1.1.0.
 
@@ -95,9 +98,6 @@ use the `.pkg` instead. With deb or rpm, prefer the new package, so that the pac
 stays up to date. Details: [Offline update](../cli/mise-a-jour.md).
 
 ## Update from a configured source { #mise-a-jour-depuis-une-source-configuree }
-
-!!! note "Next version"
-    This feature (ADR 0094) comes with the version after 2.2.0.
 
 In **Settings › General › Update**, tick **Check for new versions**. The address offered is
 that of the versions published on GitHub. You can replace it with a mirror of your

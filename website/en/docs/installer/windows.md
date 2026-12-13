@@ -6,7 +6,7 @@ description: "Install the Hirzla password manager on Windows 10 and 11 (x64) wit
 # Install Hirzla on Windows
 
 Hirzla installs on Windows 10 and Windows 11, on x64 processors, with the
-`Hirzla_2.2.0_x64_fr-FR.msi` file. The installer is not signed with an Authenticode
+`Hirzla_2.3.0_x64_fr-FR.msi` file. The installer is not signed with an Authenticode
 certificate: Windows SmartScreen therefore displays a warning, which you can get past after
 verifying the file.
 
@@ -19,7 +19,7 @@ verifying the file.
 
 ## Install { #installer }
 
-1. Double-click `Hirzla_2.2.0_x64_fr-FR.msi`.
+1. Double-click `Hirzla_2.3.0_x64_fr-FR.msi`.
 2. Windows displays “Windows protected your PC”. Click **More info**, check that the file
    name is the one whose checksum you verified, then click **Run anyway**.
 3. Follow the installer. Hirzla installs in `C:\Program Files\Hirzla\` and appears in the
@@ -43,19 +43,18 @@ application does not open; the `hirzla` command line still works.
 
 ## First launch { #premier-lancement }
 
-The application starts the core, then displays the **Bienvenue dans Hirzla** (*Welcome to
-Hirzla*) screen. Click **Créer mon coffre** (*Create my vault*) and choose your master
+The application starts the core, then displays the **Welcome to Hirzla** screen. Click **Create my vault** and choose your master
 password. The vault is created in `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![“Bienvenue dans Hirzla” (Welcome to Hirzla) screen on first launch, with the “Créer mon coffre” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Bienvenue dans Hirzla” (Welcome to Hirzla) screen on first launch, with the “Créer mon coffre” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 What comes next is described in [Getting started](../utiliser/index.md).
 
 ## Windows Hello and security key { #windows-hello-et-cle-de-securite }
 
 Once the vault has been created, you can unlock it with Windows Hello or a FIDO2 security key
-(**Réglages › Sécurité › Déverrouillage** (*Settings › Security › Unlocking*)). Windows Hello
+(**Settings › Security › Unlocking**). Windows Hello
 relies on classical cryptography: it is disabled by default and can be enabled after a
 warning. The TPM chip is not used. See [Lock and unlock](../utiliser/deverrouillage.md).
 

@@ -1,23 +1,19 @@
 ---
 title: Types de compte et politique d'organisation
-description: "Types de compte (interne, prestataire, machine) et politique d'organisation signée de Hirzla en mode Serveur : prochaine version, en ligne de commande seule."
+description: "Types de compte (interne, prestataire, machine) et politique d'organisation signée de Hirzla en mode Serveur, en ligne de commande, depuis la version 2.3.0."
 ---
 
 # Types de compte et politique d'organisation
 
 Les types de compte et la politique d'organisation permettent aux propriétaires d'une
 organisation d'imposer des règles aux coffres reliés à leur serveur : délai de verrouillage
-maximal, méthodes de déverrouillage permises, export interdit, échéance d'un prestataire. Ces
-fonctions (ADR 0086, lot A) ne font partie d'**aucune version publiée** : elles existent sur la
-branche de développement, en ligne de commande seulement.
+maximal, méthodes de déverrouillage permises, export interdit, échéance d'un prestataire,
+source de mise à jour. Ces fonctions (ADR 0086, lot A) existent depuis la version 2.3.0, en
+ligne de commande seulement.
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-Tout ce qui suit décrit cette branche. L'application de poste n'a **aucun écran** pour ces
-fonctions : elle affiche seulement les messages de refus qu'elles provoquent. Proposer une
-politique depuis l'application répond « Une politique d'organisation se propose avec
-« hirzla organisation ». ».
+L'application de poste n'a **aucun écran** pour ces fonctions : elle affiche seulement les
+messages de refus qu'elles provoquent. Proposer une politique depuis l'application répond
+« Une politique d'organisation se propose avec « hirzla organisation ». ».
 
 ## Types de compte
 
@@ -64,6 +60,7 @@ réunir le quorum des propriétaires du casier de politique, comme les autres
 | `presse_papiers_max` | Délai maximal d'effacement du presse-papiers | Secondes, 5 à 600 |
 | `copie_entre_coffres` | Copie de secrets vers un autre coffre | `oui` ou `non` |
 | `export` | Export chiffré d'un casier | `oui` ou `non` |
+| `source_maj` | Source de la recherche des mises à jour (règle 11) | `aucune` (recherche interdite) ou une adresse `https://` (source imposée) |
 
 - Pour chaque réglage, le noyau applique le plus strict entre la règle et le réglage local du
   coffre. Le réglage local n'est pas réécrit : il reprend effet si la règle tombe.
@@ -77,6 +74,9 @@ réunir le quorum des propriétaires du casier de politique, comme les autres
 - Une action refusée par la politique affiche « Refusé par la politique de l'organisation. » ;
   un compte arrivé à échéance, « Votre compte a atteint son échéance : le coffre reste fermé.
   Demandez une prolongation à un propriétaire de l'organisation. ».
+- Un poste 2.2.0 ou antérieur ne sait pas lire la règle `source_maj` et refuse d'ouvrir le
+  coffre : mettez à jour tous les postes avant de la poser. Voir
+  [Mettre à jour](../installer/mise-a-jour.md#pour-un-administrateur).
 - La politique ne s'applique qu'en mode Serveur. En mode Self, seuls les réglages locaux
   existent.
 
@@ -112,7 +112,7 @@ Voir [Serveur, appareils, accords](../cli/serveur.md).
 ## Compatibilité
 
 Une fois le casier de politique enregistré, `hirzlad` produit des liens d'invitation version 2,
-que Hirzla 2.2.0 refuse. L'administrateur peut encore produire un lien de l'ancienne version
+que Hirzla 2.2.0 ou antérieur refuse. L'administrateur peut encore produire un lien de l'ancienne version
 avec `hirzlad invitation --v1`.
 
 ## Limites

@@ -1,11 +1,11 @@
 ---
 title: Post-quantum cryptography
-description: "Hirzla 2.2.0 cryptography: hybrid ML-KEM-1024 and ML-DSA-87 with P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, and what remains classical."
+description: "Hirzla 2.3.0 cryptography: hybrid ML-KEM-1024 and ML-DSA-87 with P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, and what remains classical."
 ---
 
 # Post-quantum cryptography
 
-This page describes the cryptography actually used by Hirzla 2.2.0: each primitive, its use, its
+This page describes the cryptography actually used by Hirzla 2.3.0: each primitive, its use, its
 library and its limitations. In short: every key establishment and every signature that protect
 Hirzla data are **hybrid**, combining a classical primitive (P-384) and a standardised
 post-quantum primitive (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), and an attacker must break

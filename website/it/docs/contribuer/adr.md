@@ -6,7 +6,7 @@ description: "Tutte le decisioni di architettura (ADR) di Hirzla, gestore di pas
 # Decisioni di architettura (ADR)
 
 Questa pagina elenca tutte le decisioni di architettura (ADR) del repository Hirzla, con il loro
-stato reale al 12 dicembre 2026 e un riepilogo di una riga. Ogni ADR è un file di
+stato reale al 13 dicembre 2026 e un riepilogo di una riga. Ogni ADR è un file di
 [`docs/adr/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/adr) (in francese): contesto,
 decisione, conseguenze e alternative scartate.
 
@@ -124,7 +124,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Firma e distribuzione dell'app Android | **proposto** | Chiave di firma Android dedicata. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Approvazione da parte di un dispositivo prima del dissigillo, risveglio tramite il server | **proposto** (un punto deciso il 2026-11-26) | Un secondo dispositivo approva ogni dissigillo. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Più casseforti per dispositivo, un nucleo per cassaforte | accettato | Fino a 16 casseforti, ciascuna con il proprio nucleo. |
-| [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Tipi di account, criterio dell'organizzazione, dispositivi di approvazione | accettato (2026-12-03) | Tipi di account e criterio firmati dai proprietari dell'organizzazione. |
+| [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Tipi di account, criterio dell'organizzazione, dispositivi di approvazione | accettato (2026-12-03) | Tipi di account e criterio firmati dai proprietari dell'organizzazione; lotto A rilasciato nella 2.3.0. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | Cassaforte legata alla postazione: password combinata con l'hardware | accettato (opzione C) | La sola password non apre più la cassaforte; prima macOS e Android. |
 | [0088](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0088-une-version-d-api-locale-par-livraison.md) | Una sola versione dell'API locale per distribuzione | accettato in linea di principio, non applicato | Un numero di API unico per versione pubblicata. |
 | [0089](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0089-effacement-d-un-appareil-revoque.md) | Cancellazione di un dispositivo revocato | accettato | Il dispositivo revocato cancella i propri armadietti condivisi dopo la verifica. |
@@ -132,20 +132,14 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.
 | [0091](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0091-suppression-d-un-coffre.md) | Eliminare una cassaforte dal dispositivo | parte A accettata; **parte B proposta** | Eliminazione locale distribuita nella 2.2.0; uscita dal server non implementata. |
 | [0092](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0092-memoriser-la-cible-d-un-remplissage.md) | Memorizzare la destinazione di una compilazione confermata | accettato | Armadietti condivisi proposti alla compilazione. |
 | [0093](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) | Quote dei frammenti, frame prima dell'autenticazione, lock e arresto di `hirzlad` | **proposto** (punti da 1 a 3, 6 e 7 implementati) | Limiti di risorse del server; arresto pulito ed eliminazione da decidere. |
+| [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Aggiornamento da una fonte configurata | accettato (2026-12-08) | Disattivato per impostazione predefinita; avviso di versione firmato con la chiave dell'editore; rilasciato nella 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licenza: solo AGPL 3.0 o successiva, fine della licenza commerciale | accettato (2026-12-12), sostituisce 0074 | Una sola licenza; CLA mantenuto. |
+| [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Lingue dell'interfaccia | accettato (2026-12-12) | Francese, inglese, spagnolo, italiano e tedesco; rilasciato nella 2.3.0, app mobili in francese. |
 
 ## Lacune nella numerazione { #trous-de-numerotation }
 
 I numeri **da 0035 a 0039** e **0049** non sono mai stati usati: non ne resta traccia né nella
 cronologia né nei documenti. Sono stati semplicemente saltati.
-
-Il numero **0094** è riservato a «Aggiornamento da una fonte configurata». Questo ADR esiste su un
-ramo di lavoro in attesa di integrazione, insieme al codice corrispondente, ma non ancora su `dev`
-né su `main`. L'ADR 0095 è stato integrato prima di esso.
-
-!!! warning "Non ancora disponibile"
-    L'aggiornamento da una fonte configurata (ADR 0094) non è né in una versione pubblicata né sul
-    ramo di sviluppo. Vedere [Aggiornare](../installer/mise-a-jour.md) per le procedure effettive.
 
 ## Proporre un ADR { #proposer-un-adr }
 

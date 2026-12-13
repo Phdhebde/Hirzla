@@ -1,12 +1,12 @@
 ---
 title: Télécharger Hirzla
-description: "Télécharger le gestionnaire de mots de passe Hirzla 2.2.0 pour Windows, macOS et Linux : fichiers publiés, architectures prises en charge, vérification."
+description: "Télécharger le gestionnaire de mots de passe Hirzla 2.3.0 pour Windows, macOS et Linux : fichiers publiés, architectures prises en charge, vérification."
 ---
 
 # Télécharger Hirzla
 
 Hirzla se télécharge depuis la page des versions du dépôt GitHub, sans compte ni
-inscription. La version actuelle est la **2.2.0**, publiée le 3 décembre 2026. Choisissez le
+inscription. La version actuelle est la **2.3.0**, publiée le 13 décembre 2026. Choisissez le
 fichier de votre système, vérifiez-le, puis suivez la page d'installation correspondante.
 
 [Ouvrir la page de la dernière version](https://github.com/Phdhebde/Hirzla/releases/latest){ .md-button .md-button--primary }
@@ -15,13 +15,13 @@ fichier de votre système, vérifiez-le, puis suivez la page d'installation corr
 
 | Système | Fichier | Architecture | Installation |
 | --- | --- | --- | --- |
-| Windows 10 et 11 | `Hirzla_2.2.0_x64_fr-FR.msi` | x64 | [Windows](windows.md) |
-| macOS 11 et suivants | `Hirzla_2.2.0_aarch64.pkg` | Apple Silicon (M1 et suivants) | [macOS](macos.md) |
-| Debian, Ubuntu | `Hirzla_2.2.0_amd64.deb` | x86-64 | [Linux](linux.md) |
-| Fedora et autres distributions rpm | `Hirzla-2.2.0-1.x86_64.rpm` | x86-64 | [Linux](linux.md) |
-| Linux, ligne de commande seule | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` | x86-64 | [Linux](linux.md#archive-de-la-ligne-de-commande) |
-| Extension Firefox et Chromium | `hirzla-extension-2.2.0.zip` | toutes | [Extension](extension.md) |
-| Serveur `hirzlad` | `hirzlad-2.2.0-linux-x86_64.tar.gz` | Linux x86-64 | [Administrer](../administrer/installer.md) |
+| Windows 10 et 11 | `Hirzla_2.3.0_x64_fr-FR.msi` | x64 | [Windows](windows.md) |
+| macOS 11 et suivants | `Hirzla_2.3.0_aarch64.pkg` | Apple Silicon (M1 et suivants) | [macOS](macos.md) |
+| Debian, Ubuntu | `Hirzla_2.3.0_amd64.deb` | x86-64 | [Linux](linux.md) |
+| Fedora et autres distributions rpm | `Hirzla-2.3.0-1.x86_64.rpm` | x86-64 | [Linux](linux.md) |
+| Linux, ligne de commande seule | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` | x86-64 | [Linux](linux.md#archive-de-la-ligne-de-commande) |
+| Extension Firefox et Chromium | `hirzla-extension-2.3.0.zip` | toutes | [Extension](extension.md) |
+| Serveur `hirzlad` | `hirzlad-2.3.0-linux-x86_64.tar.gz` | Linux x86-64 | [Administrer](../administrer/installer.md) |
 
 !!! warning "Limite"
     Il n'existe ni AppImage, ni version pour Mac Intel, ni version Windows ARM64, ni paquet
@@ -59,8 +59,8 @@ dossier que votre fichier, puis :
 === "macOS"
 
     ```sh
-    shasum -a 256 Hirzla_2.2.0_aarch64.pkg
-    grep Hirzla_2.2.0_aarch64.pkg SHA256SUMS
+    shasum -a 256 Hirzla_2.3.0_aarch64.pkg
+    grep Hirzla_2.3.0_aarch64.pkg SHA256SUMS
     ```
 
     Les deux empreintes doivent être identiques.
@@ -68,8 +68,8 @@ dossier que votre fichier, puis :
 === "Windows"
 
     ```powershell
-    Get-FileHash .\Hirzla_2.2.0_x64_fr-FR.msi -Algorithm SHA256
-    Select-String Hirzla_2.2.0_x64_fr-FR.msi .\SHA256SUMS
+    Get-FileHash .\Hirzla_2.3.0_x64_fr-FR.msi -Algorithm SHA256
+    Select-String Hirzla_2.3.0_x64_fr-FR.msi .\SHA256SUMS
     ```
 
     Les deux empreintes doivent être identiques (PowerShell les affiche en majuscules).

@@ -18,7 +18,7 @@ cifrata sulla Sua postazione, con una crittografia ibrida classica e post-quanti
 ML-DSA). Funziona da solo, senza account né rete, oppure collegato a un server `hirzlad` che la
 Sua organizzazione ospita e che non può leggere nulla.</p>
 
-[Scaricare Hirzla 2.2.0](installer/index.md){ .md-button .md-button--primary }
+[Scaricare Hirzla 2.3.0](installer/index.md){ .md-button .md-button--primary }
 [Scoprire Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
@@ -28,7 +28,7 @@ Sua organizzazione ospita e che non può leggere nulla.</p>
 
 ## Hirzla in breve { #hirzla-en-bref }
 
-La versione attuale è la **2.2.0**, pubblicata il 3 dicembre 2026. Hirzla è scritto in Rust,
+La versione attuale è la **2.3.0**, pubblicata il 13 dicembre 2026. Hirzla è scritto in Rust,
 il suo codice e le sue specifiche sono pubblici e non invia nulla in rete finché non lo si
 collega a un server.
 
@@ -60,8 +60,8 @@ detenere una chiave in grado di aprirli.
 
 <div class="hz-carte" markdown>
 ### Prima di tutto offline { #hors-ligne-dabord }
-Nessuna telemetria, nessuna ricerca di aggiornamenti online, nessuna CDN. Hirzla si installa
-e si usa in rete isolata.
+Nessuna telemetria né CDN; la ricerca delle nuove versioni è disattivata per impostazione
+predefinita. Hirzla si installa e si usa in rete isolata.
 </div>
 
 <div class="hz-carte" markdown>

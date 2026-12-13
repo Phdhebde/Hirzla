@@ -15,7 +15,7 @@ sistema y, después, qué queda y dónde.
   (consulte la tabla más abajo) y conserve su contraseña maestra o su kit de recuperación. Ese
   archivo se puede volver a abrir con una nueva instalación de Hirzla.
 - **¿Quiere borrar la bóveda de este equipo?** Elimínela primero desde la aplicación,
-  **Réglages › Données › Supprimer ce coffre…** (*Ajustes › Datos › Eliminar esta bóveda…*) (o
+  **Ajustes › Datos › Eliminar esta bóveda…** (o
   `hirzla coffres supprimer ALIAS`). Esta eliminación retira también las claves de hardware de
   sus métodos de desbloqueo (Windows Hello, Touch ID), algo que no hace una simple eliminación
   del archivo. Consulte [Eliminar una bóveda](../utiliser/supprimer-un-coffre.md).

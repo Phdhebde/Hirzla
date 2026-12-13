@@ -5,7 +5,7 @@ description: "Threat model of the Hirzla password manager: assets, attackers, wh
 
 # Threat model and limitations
 
-This page sets out who and what Hirzla 2.2.0 protects your secrets against, and above all what
+This page sets out who and what Hirzla 2.3.0 protects your secrets against, and above all what
 it does not protect against. The starting point is pessimistic: the disk, the network, the
 server and a lone administrator are assumed to be hostile, and today's traffic is assumed to be
 recorded so that it can be decrypted later by a quantum computer.
@@ -16,7 +16,7 @@ The reference document is
 [security target](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md)
 (in French). Both documents are dated 2026-11-15 and lag behind the code on a few points
 (hardware unlocking, freezing, approvals and quarantine have been delivered since). This page
-reflects version 2.2.0.
+reflects version 2.3.0.
 
 ## What is protected (the assets) { #ce-qui-est-protege-les-actifs }
 
@@ -132,7 +132,7 @@ more recent owner cannot remove the more senior one.
 ### A stolen, unlocked certifying device { #un-appareil-de-certification-vole-et-deverrouille }
 
 It can certify rogue devices in the member's name. This is **detected** (alert
-“appareil inconnu inscrit à votre nom”, *unknown device enrolled in your name*), not prevented.
+“unknown device registered in your name”, *unknown device enrolled in your name*), not prevented.
 Revoke the rogue device.
 
 ### The delivery chain { #la-chaine-de-livraison }
@@ -142,6 +142,13 @@ Revoke the rogue device.
   [ADR 0073](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0073-signature-des-manifestes-dans-la-ci.md),
   in French).
 - No online check: a revoked certificate or key remains accepted until the next update.
+- The desktop application's check for new versions
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  in French) is turned off by default. When the user, the organisation policy or the computer's
+  administration file turns it on, it only trusts a release notice signed with the publisher key
+  and checks the installer's SHA-384 fingerprint before running it. A source that is cut off or
+  hijacked can withhold new notices but cannot forge one: it is reported as “silent” after 30
+  days without an answer or when the notice expires.
 - Anyone who can write to the installation directory can reinstall an older complete version.
   The installers (MSI, deb, rpm, pkg) do not prevent a rollback.
 

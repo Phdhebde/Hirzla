@@ -57,8 +57,7 @@ hirzla mise-a-jour verifier FICHIER [--cle-editeur FICHIER]
 | --- | --- | --- | --- |
 | `--cle-editeur` | Datei | einkompilierter Schlüssel | Zu verwendender öffentlicher Herausgeberschlüssel. Nur für die Entwicklung: von veröffentlichten Versionen abgelehnt. |
 
-Die CLI zeigt „Paquet authentique : signature hybride de l'éditeur vérifiée, contenu intact.“
-(*Paket echt: hybride Signatur des Herausgebers geprüft, Inhalt unversehrt.*) an, dann die
+Die CLI zeigt „Echtes Paket: hybride Signatur des Herausgebers geprüft, Inhalt unverändert.“ an, dann die
 Version, das System, jede Datei mit ihrer Größe und ihrem SHA-384 und schließlich, ob das Paket
 auf diesem Arbeitsplatz anwendbar ist.
 
@@ -92,8 +91,7 @@ hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-Antwort: „Mise à jour X installée dans D. Redémarrez le noyau et l'application.“ (*Update X in
-D installiert. Starten Sie Kern und Anwendung neu.*)
+Antwort: „Aktualisierung X in D installiert. Starten Sie den Kern und die Anwendung neu.“
 
 !!! warning "Einschränkung"
     - Unter macOS wird die Installation in `Hirzla.app` abgelehnt (das Siegel der Anwendung

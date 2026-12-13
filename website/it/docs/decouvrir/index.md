@@ -11,11 +11,11 @@ crittografia ibrida classica e post-quantistica, e funziona senza account né re
 un server `hirzlad` ospitato dalla Sua organizzazione, sincronizza e condivide armadietti senza
 che il server possa leggere un solo segreto.
 
-Versione attuale: **2.2.0** (3 dicembre 2026). Presentazione commerciale e contatti:
+Versione attuale: **2.3.0** (13 dicembre 2026). Presentazione commerciale e contatti:
 [hirzla.fr](https://hirzla.fr/it/).
 
-![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Bien démarrer» e navigazione per armadietti e cartelle](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Bien démarrer» e navigazione per armadietti e cartelle](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Per iniziare» e navigazione per armadietti e cartelle](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Per iniziare» e navigazione per armadietti e cartelle](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Che cosa custodisce Hirzla { #ce-que-hirzla-range }
 
@@ -57,7 +57,7 @@ Il dettaglio, versione per versione, si trova in [Stato delle funzioni](fonction
 | Server cieco | Il server non riceve né archivia alcun segreto in chiaro né alcuna chiave in grado di dissigillarne uno |
 | Ruoli legati a chiavi | Avere un diritto significa detenere una chiave. L'amministratore del server non può concedersi un accesso |
 | Nucleo isolato | Le chiavi vivono solo nel processo `hirzla-core`. L'applicazione, la riga di comando e l'estensione ricevono soltanto il segreto richiesto |
-| Prima di tutto offline | Nessuna telemetria né ricerca di aggiornamenti online. Un guasto del server non impedisce a nessuno di leggere la propria cassaforte |
+| Prima di tutto offline | Nessuna telemetria, né ricerca delle nuove versioni senza il Suo consenso (disattivata per impostazione predefinita). Un guasto del server non impedisce a nessuno di leggere la propria cassaforte |
 | Software libero | Codice, formato della cassaforte, protocollo e modello di minaccia sono pubblici |
 
 Per i dettagli: [Come Hirzla protegge i Suoi segreti](../securite/index.md) e

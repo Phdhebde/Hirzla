@@ -5,7 +5,7 @@ description: Tous les réglages de l'application Hirzla, onglet par onglet (Gén
 
 # Référence des réglages
 
-Cette page liste chaque réglage de l'application de poste Hirzla 2.2.0, avec sa valeur par défaut
+Cette page liste chaque réglage de l'application de poste Hirzla 2.3.0, avec sa valeur par défaut
 et l'endroit où il est gardé. Ouvrez **Réglages** dans le volet de gauche : trois onglets,
 **Général**, **Sécurité** et **Données**, se parcourent à la souris ou avec ++arrow-left++ et
 ++arrow-right++. Les réglages du mode Serveur sont dans la vue **Serveur**.
@@ -15,7 +15,8 @@ Les réglages sont gardés à trois endroits :
 | Où | Ce qui y est gardé | Portée |
 | --- | --- | --- |
 | Dans le coffre | Verrouillage, presse-papiers, veille, session | Le coffre, quel que soit le poste qui l'ouvre |
-| Sur ce poste (`preferences.json`) | Zone de notification, avertissements de saisie, autorisation de Windows Hello / Touch ID | Ce poste |
+| Sur ce poste (`preferences.json`) | Langue, zone de notification, avertissements de saisie, autorisation de Windows Hello / Touch ID | Ce poste |
+| Sur ce poste (`mise-a-jour.json`) | Recherche des nouvelles versions et sa source | Ce poste |
 | Dans la fenêtre de l'application | Thème, durée d'affichage, synchronisation automatique, bloc « Bien démarrer » masqué | Ce poste |
 
 ![Réglages, onglet Général : cartes Affichage et Sur ce poste](../assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -27,10 +28,14 @@ Les réglages sont gardés à trois endroits :
 
 | Réglage | Choix | Par défaut |
 | --- | --- | --- |
+| Langue | Système, Français, English, Español, Italiano, Deutsch | Système |
 | Thème | Celui du système, Clair, Sombre | Celui du système |
 | Durée d'affichage d'un secret révélé | 5, 10, 15 ou 30 secondes | 15 secondes |
 
-Ces deux choix s'appliquent aussitôt.
+Le thème et la durée d'affichage s'appliquent aussitôt. Changer de langue recharge la fenêtre ;
+le coffre reste dans son état. « Système » suit la langue du système ; quand ce n'est aucune des
+cinq langues, l'interface est en anglais. La langue choisie vaut aussi pour la ligne de
+commande, sauf si `HIRZLA_LANG` ou les variables de langue du système en donnent une.
 
 ### Sur ce poste
 
@@ -50,6 +55,18 @@ application, **Avertir de nouveau pour toutes** pour toutes. Voir
 
 ![Carte Sur ce poste : zone de notification et applications sans avertissement de saisie](../assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Carte Sur ce poste : zone de notification et applications sans avertissement de saisie](../assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+### Mise à jour
+
+| Réglage | Choix | Par défaut |
+| --- | --- | --- |
+| Rechercher les nouvelles versions | Coché ou non | Décoché : Hirzla ne contacte aucun serveur |
+| Source de mise à jour | Adresse `https://` qui finit par `/` | Page des versions publiées sur GitHub |
+
+**Rechercher maintenant** interroge la source tout de suite. Une politique d'organisation ou le
+fichier `mise-a-jour.conf` du poste peut imposer ou interdire la source : la carte l'indique
+(« Réglage fixé par votre organisation. »). Voir
+[Mettre à jour](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Onglet Sécurité
 
@@ -74,11 +91,9 @@ dans la liste de l'application.
 ![Carte Coffre : verrouillage après 5 minutes, presse-papiers 30 secondes, veille et session cochées](../assets/captures/reglages-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Carte Coffre : verrouillage après 5 minutes, presse-papiers 30 secondes, veille et session cochées](../assets/captures/reglages-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-    En mode Serveur, une politique d'organisation pourra plafonner le délai de verrouillage et
-    celui de l'effacement du presse-papiers : la valeur la plus stricte s'appliquera. Voir
-    [Types de compte et politique d'organisation](../equipe/organisation.md).
+En mode Serveur, une politique d'organisation peut plafonner le délai de verrouillage et celui
+de l'effacement du presse-papiers : la valeur la plus stricte s'applique, et le réglage du coffre
+n'est pas réécrit. Voir [Types de compte et politique d'organisation](../equipe/organisation.md).
 
 ### Mot de passe maître
 

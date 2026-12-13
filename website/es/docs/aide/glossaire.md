@@ -6,8 +6,8 @@ description: "Glosario del gestor de contraseñas Hirzla: bóveda, casillero, se
 # Glosario
 
 Este glosario define los términos que emplea Hirzla, tanto en la aplicación como en esta
-documentación. Para cada término indica el término francés, que es el que muestra la interfaz de
-la aplicación (hoy en francés), y el nombre que se utiliza en el código, en inglés. Retoma el
+documentación. Para cada término indica el término francés, el que muestra la aplicación en francés, y el
+nombre que se utiliza en el código, en inglés. Retoma el
 glosario de referencia del proyecto,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (en francés).
 
@@ -27,7 +27,7 @@ glosario de referencia del proyecto,
 | Acceso temporal | Bail | `Lease` | Acceso a un secreto concedido por un tiempo limitado. |
 | Frase de contraseña | Phrase de passe | `Passphrase` | Palabras elegidas al azar de una lista, separadas entre sí; uno de los modos del generador. |
 | Patrón | Modèle | `Template` | Esquema que fija la naturaleza de cada posición de un valor generado (letra, cifra, símbolo). |
-| Perfil de generación | Profil de génération | `Profile` | Ajustes con nombre del generador, por ejemplo «Site capricieux» (*Sitio caprichoso*). |
+| Perfil de generación | Profil de génération | `Profile` | Ajustes con nombre del generador, por ejemplo «Sitio exigente». |
 | Conexión SSH | Connexion SSH | `SshConnection` | Secreto que describe un acceso SSH: host, puerto, cuenta, contraseña o clave vinculada, host de salto, huella del host. |
 | Conexión RDP | Connexion RDP | `RdpConnection` | Secreto que describe un acceso de Escritorio remoto: host, puerto, dominio, cuenta, contraseña, host de salto. |
 | Host de salto (bastión) | Rebond | `Jump` | Conexión SSH por la que pasa otra conexión (bastión). |

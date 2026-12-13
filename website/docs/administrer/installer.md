@@ -23,15 +23,15 @@ les préparent avec les outils du système. Les chemins (`/opt/hirzlad`, `/var/l
 3. Décompressez l'archive et installez les deux exécutables :
 
     ```sh
-    tar xzf hirzlad-2.2.0-linux-x86_64.tar.gz
+    tar xzf hirzlad-2.3.0-linux-x86_64.tar.gz
     sudo install -d -m 0755 /opt/hirzlad
-    sudo install -m 0755 hirzlad-2.2.0-linux-x86_64/hirzlad \
-        hirzlad-2.2.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
+    sudo install -m 0755 hirzlad-2.3.0-linux-x86_64/hirzlad \
+        hirzlad-2.3.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
     /opt/hirzlad/hirzlad --version
     ```
 
 L'archive contient exactement `hirzlad`, `hirzla-audit-verify` (vérification du journal
-d'audit), `LICENSE` et `NOTICE`. `hirzlad --version` écrit `hirzlad: 2.2.0` sur la sortie
+d'audit), `LICENSE` et `NOTICE`. `hirzlad --version` écrit `hirzlad: 2.3.0` sur la sortie
 d'erreur.
 
 ## 2. Créer l'utilisateur et le répertoire de données

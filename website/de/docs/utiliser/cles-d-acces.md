@@ -16,64 +16,55 @@ Sie benötigen die Hirzla-Erweiterung und ihren nativen Host: siehe
 ## Passkey-Modus aktivieren { #activer-le-mode-cles-dacces }
 
 1. Öffnen Sie das Fenster der Erweiterung (Hirzla-Symbol oder ++alt+shift+h++).
-2. Klicken Sie in der Karte **Clés d'accès** (*Passkeys*), die „Désactivées : Hirzla ne lit aucune
-   page.“ (*Deaktiviert: Hirzla liest keine Seite.*) anzeigt, auf **Activer** (*Aktivieren*).
+2. Klicken Sie in der Karte **Passkeys**, die „Deaktiviert: Hirzla liest keine Seite.“ anzeigt, auf **Aktivieren**.
 3. Der Browser fragt Sie, ob Sie die Erweiterung auf allen `https`-Websites zulassen: Stimmen Sie
    zu.
-4. Die Karte zeigt „Activées : Hirzla propose ses clés d'accès sur les sites en https.“
+4. Die Karte zeigt „Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.“
    (*Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.*).
 
 Um die Anmeldeanfragen der Websites zu sehen, muss die Erweiterung ein kleines Skript in jede
 `https`-Seite einfügen (nur im Hauptframe). Deshalb ist der Modus standardmäßig deaktiviert:
-Solange er es ist, liest Hirzla keine Seite. **Désactiver** (*Deaktivieren*) entfernt diese
+Solange er es ist, liest Hirzla keine Seite. **Deaktivieren** entfernt diese
 Skripte und gibt die Berechtigung an den Browser zurück.
 
-!!! warning "Einschränkung"
-    In Version 2.2.0 schließt die Berechtigungsabfrage des Browsers das Fenster der Erweiterung
-    oft, bevor die Aktivierung abgeschlossen ist. Zeigt die Karte beim erneuten Öffnen noch
-    „Désactivées“, klicken Sie erneut auf **Activer**: Die Berechtigung ist bereits erteilt, es
-    wird nicht noch einmal gefragt. Laden Sie danach die bereits geöffneten Tabs neu.
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Die Erweiterung aktiviert den Modus auch dann, wenn die Abfrage des Browsers ihr Fenster
-    schließt, und erweitert ihn auf bereits geöffnete `https`-Tabs.
+Seit Version 2.3.0 wird die Aktivierung auch dann abgeschlossen, wenn die Berechtigungsabfrage
+des Browsers das Fenster der Erweiterung schließt, und der Modus gilt auch für bereits geöffnete
+`https`-Tabs. Zeigt die Karte mit einer Erweiterung 2.2.0 beim erneuten Öffnen noch an, dass der
+Modus deaktiviert ist, klicken Sie erneut auf **Aktivieren** und laden Sie danach die bereits
+geöffneten Tabs neu.
 
 ## Passkey erstellen { #creer-une-cle-dacces }
 
 1. Wählen Sie bei entsperrtem Tresor auf der Website, dass Sie einen Passkey erstellen möchten
    (oft in den Sicherheitseinstellungen Ihres Kontos).
-2. Ein Hirzla-Fenster „Nouvelle clé d'accès“ (*Neuer Passkey*) öffnet sich: „Créer une clé
-   d'accès Hirzla pour ce site :“ (*Einen Hirzla-Passkey für diese Website erstellen:*) mit dem
+2. Ein Hirzla-Fenster „Neuer Passkey“ öffnet sich: „Hirzla-Passkey für diese Website erstellen:“ mit dem
    Namen der Website und des Kontos.
-3. Prüfen Sie die oben angezeigte Website und klicken Sie dann auf **Créer la clé d'accès**
-   (*Passkey erstellen*).
+3. Prüfen Sie die oben angezeigte Website. Wählen Sie bei Bedarf **Schließfach** und **Ordner**,
+   in denen der Passkey abgelegt wird, und klicken Sie dann auf **Passkey erstellen**.
 
-Der Passkey wird im persönlichen Schließfach Ihres Tresors abgelegt (bei mehreren entsperrten
-Tresoren: im Standardtresor, falls er entsperrt ist, sonst im ersten entsperrten Tresor). Wie das
-gesamte persönliche Schließfach bleibt er auf diesem Gerät: Im Server-Modus wird er nicht an den
-Server gesendet.
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Das Erstellungsfenster bietet die Listen „Casier“ (*Schließfach*) und „Dossier“ (*Ordner*)
-    an, um zu wählen, wo der Passkey abgelegt wird.
+Bei mehreren entsperrten Tresoren landet der Passkey im Standardtresor, falls er entsperrt ist,
+sonst im ersten entsperrten Tresor. Standardmäßig wird er im persönlichen Schließfach abgelegt,
+in der obersten Ebene („Oberste Ebene des Schließfachs“): Wie das gesamte persönliche
+Schließfach bleibt er auf diesem Gerät und wird im Server-Modus nicht an den Server gesendet. Im
+Server-Modus bietet die Liste **Schließfach** auch die geteilten Schließfächer an, in denen Ihre
+Rolle Bearbeiter oder höher ist; der Passkey wird dann mit den Mitgliedern dieses Schließfachs
+geteilt, wie dessen andere Geheimnisse.
 
 ## Mit einem Passkey anmelden { #se-connecter-avec-une-cle-dacces }
 
 1. Wählen Sie auf der Website die Anmeldung mit einem Passkey.
-2. Das Fenster „Connexion par clé d'accès“ (*Anmeldung per Passkey*) listet Ihre Konten für diese
-   Website auf: „Se connecter avec :“ (*Anmelden mit:*). Bei mehreren Tresoren zeigt jedes Konto
+2. Das Fenster „Anmeldung mit Passkey“ listet Ihre Konten für diese
+   Website auf: „Anmelden mit:“. Bei mehreren Tresoren zeigt jedes Konto
    „Coffre : alias“ (*Tresor: Alias*).
-3. Klicken Sie neben dem gewünschten Konto auf **Utiliser** (*Verwenden*).
+3. Klicken Sie neben dem gewünschten Konto auf **Verwenden**.
 
 Weitere Schaltflächen:
 
 | Schaltfläche | Wirkung |
 | --- | --- |
-| **Utiliser un autre appareil** (*Anderes Gerät verwenden*) | Gibt die Kontrolle an den Browser zurück, der seinen eigenen Authenticator anbietet (Telefon, Sicherheitsschlüssel, System). |
-| **Annuler** (*Abbrechen*) | Lehnt die Anfrage ab; die Website erhält eine Ablehnung. |
-| **Réessayer** (*Erneut versuchen*) | Nach einer Fehlermeldung, zum Beispiel sobald der Tresor entsperrt ist. |
+| **Anderes Gerät verwenden** | Gibt die Kontrolle an den Browser zurück, der seinen eigenen Authenticator anbietet (Telefon, Sicherheitsschlüssel, System). |
+| **Abbrechen** | Lehnt die Anfrage ab; die Website erhält eine Ablehnung. |
+| **Erneut versuchen** | Nach einer Fehlermeldung, zum Beispiel sobald der Tresor entsperrt ist. |
 
 Hirzla lässt den Browser allein antworten, ohne sein Fenster zu öffnen, wenn der Modus deaktiviert
 ist, wenn der Kern nicht antwortet, wenn es keinen Tresor gibt oder wenn der Tresor entsperrt ist,
@@ -84,11 +75,11 @@ Fenster und fordert Sie auf, ihn zu entsperren.
 
 | Meldung | Was tun |
 | --- | --- |
-| „Le coffre est verrouillé. Ouvrez-le dans Hirzla, puis cliquez sur Réessayer.“ (*Der Tresor ist gesperrt. Entsperren Sie ihn in Hirzla und klicken Sie dann auf Erneut versuchen.*) | Entsperren Sie den Tresor in der Anwendung, dann **Réessayer**. |
-| „Ce site demande une vérification récente…“ (*Diese Website verlangt eine kürzliche Überprüfung …*) | Die Website verlangt, dass Sie Ihre Identität vor Kurzem nachgewiesen haben. Sperren Sie den Tresor in Hirzla und entsperren Sie ihn wieder, dann **Réessayer**. |
-| „Une clé d'accès Hirzla existe déjà pour ce compte sur ce site.“ (*Für dieses Konto auf dieser Website gibt es bereits einen Hirzla-Passkey.*) | Verwenden Sie den vorhandenen Passkey. |
-| „Ce site demande un algorithme que Hirzla ne prend pas en charge.“ (*Diese Website verlangt einen Algorithmus, den Hirzla nicht unterstützt.*) | Verwenden Sie ein anderes Gerät. |
-| „Hirzla ne répond pas. Ouvrez l'application Hirzla, puis cliquez sur Réessayer.“ (*Hirzla antwortet nicht. Öffnen Sie die Hirzla-Anwendung und klicken Sie dann auf Erneut versuchen.*) | Starten Sie die Anwendung. |
+| „Der Tresor ist gesperrt. Entsperren Sie ihn in Hirzla und klicken Sie dann auf ‚Erneut versuchen‘.“ | Entsperren Sie den Tresor in der Anwendung, dann **Erneut versuchen**. |
+| „Diese Website verlangt eine aktuelle Überprüfung…“ | Die Website verlangt, dass Sie Ihre Identität vor Kurzem nachgewiesen haben. Sperren Sie den Tresor in Hirzla und entsperren Sie ihn wieder, dann **Erneut versuchen**. |
+| „Für dieses Konto auf dieser Website gibt es bereits einen Hirzla-Passkey.“ | Verwenden Sie den vorhandenen Passkey. |
+| „Diese Website verlangt einen Algorithmus, den Hirzla nicht unterstützt.“ | Verwenden Sie ein anderes Gerät. |
+| „Hirzla antwortet nicht. Öffnen Sie die Hirzla-Anwendung und klicken Sie dann auf ‚Erneut versuchen‘.“ | Starten Sie die Anwendung. |
 
 Hirzla meldet der Website eine Benutzerüberprüfung nur, wenn der Tresor vor weniger als 5 Minuten
 mit dem Master-Passwort oder einer Hardware-Methode entsperrt wurde.
@@ -106,19 +97,18 @@ Ein Passkey ist an eine Domain gebunden. Der **Kern** prüft vor jeder Signatur:
 Maßgeblich ist der Ursprung, den der Browser angibt, nie der, den die Seite behauptet. Eine
 gefälschte Website unter einem anderen Domainnamen kann daher keinen Passkey der echten Website
 signieren lassen, selbst wenn die Erweiterung oder der native Host kompromittiert wären. Das
-Hirzla-Fenster zeigt die vom Browser gesehene Website („Site vu par le navigateur, en https“,
-*Vom Browser gesehene Website, über https*) oder die Domain des Passkeys; die Seite kann in diesem
+Hirzla-Fenster zeigt die vom Browser gesehene Website („Website laut Browser, über https“) oder die Domain des Passkeys; die Seite kann in diesem
 Fenster weder zeichnen noch klicken.
 
 ## In der Anwendung { #dans-lapplication }
 
 Ein Passkey erscheint in der Liste mit dem Typ „Clé d'accès“ (*Passkey*; unter dem Filter
-**Tout**, *Alle*). Seine Detailansicht zeigt „Site“ (*Website*), „Identifiant“ (*Benutzername*),
-„Nom affiché“ (*Anzeigename*) und erinnert an:
+**Tout**, *Alle*). Seine Detailansicht zeigt „Website“, „Benutzername“,
+„Anzeigename“ und erinnert an:
 
-- „Clé privée“ (*Privater Schlüssel*): im Tresor aufbewahrt, nie angezeigt oder kopiert; er
+- „Privater Schlüssel“: im Tresor aufbewahrt, nie angezeigt oder kopiert; er
   signiert nur für diese Website, über die Hirzla-Erweiterung;
-- „Protection“ (*Schutz*): Ein in einem Tresor aufbewahrter Passkey ist weniger geschützt als ein
+- „Schutz“: Ein in einem Tresor aufbewahrter Passkey ist weniger geschützt als ein
   Hardware-Sicherheitsschlüssel: Er ist so exponiert wie eine Datei auf Ihrem Rechner.
 
 Sie können ihn wie jedes Geheimnis als Favorit markieren, in den Papierkorb verschieben oder

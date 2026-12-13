@@ -12,13 +12,12 @@ Present in the published files since version 1.0.0 (the release notes announce i
 
 ## Storing an SSH key { #ranger-une-cle-ssh }
 
-1. Click **Nouveau secret** (*New secret*), type **Clé SSH** (*SSH key*).
-2. Enter a **Titre** (*Title*).
-3. “Fichier de la clé privée” (*Private key file*): click **Choisir…** (*Choose…*) and select your
+1. Click **New secret**, type **SSH key**.
+2. Enter a **Title**.
+3. “Private key file”: click **Choose…** and select your
    key (OpenSSH format, which starts with `-----BEGIN OPENSSH PRIVATE KEY-----`).
-4. If the key is protected, enter its “Phrase de passe de la clé (si elle en a une)” (*Key
-   passphrase (if it has one)*).
-5. If needed, add an **Identifiant** (*Username*) and tags, then **Enregistrer** (*Save*).
+4. If the key is protected, enter its “Key passphrase (if it has one)”.
+5. If needed, add an **Username** and tags, then **Save**.
 
 If a `.pub` file sits next to the key, the public key is stored with it. The original file is not
 modified.
@@ -26,8 +25,7 @@ modified.
 ![New secret form of the SSH key type: private key file, passphrase, username](/assets/captures/nouvelle-cle-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![New secret form of the SSH key type: private key file, passphrase, username](/assets/captures/nouvelle-cle-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-The details of an SSH key show the “Clé publique” (*Public key*) (**Copier la clé publique**
-(*Copy public key*) button) and the sealed “Phrase de passe” (*Passphrase*).
+The details of an SSH key show the “Public key” (**Copy the public key** button) and the sealed “Passphrase”.
 
 !!! warning "Limitation"
     The private key stays sealed in the vault and **no command gives it back**: neither the
@@ -37,39 +35,38 @@ The details of an SSH key show the “Clé publique” (*Public key*) (**Copier 
 
 ## Creating an SSH connection { #creer-une-connexion-ssh }
 
-1. Click **Nouveau secret**, type **Connexion SSH** (*SSH connection*).
+1. Click **New secret**, type **SSH connection**.
 2. Fill in:
 
     | Field | Content |
     | --- | --- |
-    | Titre | Required |
+    | Title | Required |
     | Hôte (nom ou adresse) (*Host (name or address)*) | Required: machine name or IP address |
-    | Port (*Port*) | Optional, from 1 to 65535; 22 by default |
-    | Identifiant | The account on the machine |
-    | Mot de passe (*Password*) | Optional; **Générer** (*Generate*) draws one |
-    | Clé SSH du coffre (*SSH key from the vault*) | An SSH key already stored in the vault |
+    | Port | Optional, from 1 to 65535; 22 by default |
+    | Username | The account on the machine |
+    | Password | Optional; **Generate** draws one |
+    | SSH key from the vault | An SSH key already stored in the vault |
     | Rebond (connexion SSH par laquelle passer) (*Jump host (SSH connection to go through)*) | Another SSH connection that acts as a bastion |
-    | Empreinte de la clé de l'hôte (*Host key fingerprint*) | Optional: `SHA256:` followed by 43 characters |
+    | Host key fingerprint | Optional: `SHA256:` followed by 43 characters |
 
-3. If needed, add tags and notes, tick **Favori** (*Favorite*), then **Enregistrer**.
+3. If needed, add tags and notes, tick **Favorite**, then **Save**.
 
 ![SSH connection form: host, port, username, SSH key from the vault and jump host](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![SSH connection form: host, port, username, SSH key from the vault and jump host](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Creating an RDP connection { #creer-une-connexion-rdp }
 
-Same form with the **Connexion RDP** (*RDP connection*) type: “Hôte” (*Host*), “Port” (3389 by
-default), “Identifiant”, **Domaine** (*Domain*), “Mot de passe”, an SSH jump host if the machine
+Same form with the **RDP connection** type: “Host”, “Port” (3389 by
+default), “Username”, **Domain**, “Password”, an SSH jump host if the machine
 can only be reached through a bastion, and the server certificate fingerprint. An RDP connection
 does not take an SSH key.
 
 ## Connection details { #la-fiche-dune-connexion }
 
-The details show the host and port (“port 22 (par défaut)”, *port 22 (default)*), the username,
+The details show the host and port (“port 22 (default)”), the username,
 the domain (RDP), the sealed password, the linked SSH key, the full chain of jump hosts with the
-address of each, and the host key fingerprint. The **Copier le mot de passe** (*Copy password*),
-**Copier l'identifiant** (*Copy username*) and **Saisir dans une application…** (*Type into an
-application…*) actions (see [Auto-type](saisie-automatique.md)) are at the top.
+address of each, and the host key fingerprint. The **Copy the password**,
+**Copy the username** and **Type into an application…** actions (see [Auto-type](saisie-automatique.md)) are at the top.
 
 Click the name of the SSH key or of a jump host to open its details.
 
@@ -86,30 +83,29 @@ missing, the details say so:
 
 | Message | Cause |
 | --- | --- |
-| “Lien rompu : la cible est absente de ce poste” (*Broken link: the target is not on this workstation*) | Secret deleted, or in a locker you cannot read |
-| “Cible à la corbeille” (*Target in the trash*) | Restore the target, or choose another one |
-| “Lien refusé : la cible n'est pas du type attendu” (*Link refused: the target is not of the expected type*) | The link does not point to an SSH key or an SSH connection |
-| “Chaîne de rebonds trop longue ou qui boucle” (*Jump host chain too long or looping*) | More than 8 jump hosts, or A goes through B, which goes through A |
+| “Broken link: the target is not on this computer” | Secret deleted, or in a locker you cannot read |
+| “Target in the trash” | Restore the target, or choose another one |
+| “Link refused: the target is not of the expected type” | The link does not point to an SSH key or an SSH connection |
+| “Chain of jump hosts too long or looping” | More than 8 jump hosts, or A goes through B, which goes through A |
 
 In a shared locker, a link to your personal locker is allowed, but the other members see it as
 broken.
 
 ## Finding your connections { #retrouver-vos-connexions }
 
-The **Connexions** (*Connections*) chip, above the list, gathers SSH and RDP connections; the
-**Clés SSH** (*SSH keys*) chip gathers keys.
+The **Connections** chip, above the list, gathers SSH and RDP connections; the
+**SSH keys** chip gathers keys.
 
 ## Editing a connection { #modifier-une-connexion }
 
-Click **Modifier** (*Edit*). Leave the password empty to keep it, or tick **Effacer le mot de
-passe actuel** (*Clear the current password*). The other fields can be changed directly.
+Click **Edit**. Leave the password empty to keep it, or tick **Clear the current password**. The other fields can be changed directly.
 
 ## The vault does not open sessions { #le-coffre-nouvre-pas-de-session }
 
 Hirzla launches neither an SSH client nor a Remote Desktop client, runs no SSH agent and does not
 hand the password to the RDP client. To connect:
 
-1. copy the username and password from the details, or use **Saisir dans une application…** in
+1. copy the username and password from the details, or use **Type into an application…** in
    the client window;
 2. compare the fingerprint shown by your client with the one on the details;
 3. for key-based connections, use your own key file.

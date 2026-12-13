@@ -6,7 +6,7 @@ description: "Alle Architekturentscheidungen (ADR) von Hirzla, dem postquantensi
 # Architekturentscheidungen (ADR)
 
 Diese Seite listet alle Architekturentscheidungen (ADR) des Hirzla-Repositorys auf, mit ihrem
-tatsächlichen Status am 12. Dezember 2026 und einer einzeiligen Zusammenfassung. Jedes ADR ist
+tatsächlichen Status am 13. Dezember 2026 und einer einzeiligen Zusammenfassung. Jedes ADR ist
 eine Datei in
 [`docs/adr/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/adr) (auf Französisch): Kontext,
 Entscheidung, Folgen und verworfene Alternativen.
@@ -125,7 +125,7 @@ umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementier
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signatur und Auslieferung der Android-App | **vorgeschlagen** | Eigener Android-Signaturschlüssel. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Zustimmung eines Geräts vor der Entsiegelung, Wecken durch den Server | **vorgeschlagen** (ein Punkt am 2026-11-26 entschieden) | Ein zweites Gerät genehmigt jede Entsiegelung. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Mehrere Tresore pro Gerät, ein Kern pro Tresor | angenommen | Bis zu 16 Tresore, jeder mit seinem Kern. |
-| [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Kontotypen, Organisationsrichtlinie, Genehmigungsgeräte | angenommen (2026-12-03) | Von den Eigentümern der Organisation signierte Kontotypen und Richtlinie. |
+| [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Kontotypen, Organisationsrichtlinie, Genehmigungsgeräte | angenommen (2026-12-03) | Von den Eigentümern der Organisation signierte Kontotypen und Richtlinie; Paket A in 2.3.0 ausgeliefert. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | An den Arbeitsplatz gebundener Tresor: Passwort kombiniert mit Hardware | angenommen (Option C) | Das Passwort allein öffnet den Tresor nicht mehr; zuerst macOS und Android. |
 | [0088](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0088-une-version-d-api-locale-par-livraison.md) | Nur eine Version der lokalen API pro Auslieferung | im Grundsatz angenommen, nicht angewendet | Eine einzige API-Nummer pro veröffentlichter Version. |
 | [0089](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0089-effacement-d-un-appareil-revoque.md) | Löschung eines widerrufenen Geräts | angenommen | Das widerrufene Gerät löscht nach Prüfung seine geteilten Schließfächer. |
@@ -133,22 +133,14 @@ umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementier
 | [0091](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0091-suppression-d-un-coffre.md) | Einen Tresor vom Gerät löschen | Teil A angenommen; **Teil B vorgeschlagen** | Lokales Löschen in 2.2.0 ausgeliefert; Abmeldung vom Server nicht implementiert. |
 | [0092](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0092-memoriser-la-cible-d-un-remplissage.md) | Ziel eines bestätigten Ausfüllens merken | angenommen | Geteilte Schließfächer werden zum Ausfüllen angeboten. |
 | [0093](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) | Kontingente für Blöcke, Frames vor der Authentifizierung, Sperre und Beenden von `hirzlad` | **vorgeschlagen** (Punkte 1 bis 3, 6 und 7 implementiert) | Ressourcengrenzen des Servers; sauberes Beenden und Bereinigung zu entscheiden. |
+| [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Aktualisierung aus einer konfigurierten Quelle | angenommen (2026-12-08) | Standardmäßig deaktiviert; mit dem Herausgeberschlüssel signierter Versionshinweis; in 2.3.0 ausgeliefert. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Lizenz: nur AGPL 3.0 oder später, Ende der kommerziellen Lizenz | angenommen (2026-12-12), ersetzt 0074 | Eine einzige Lizenz; CLA beibehalten. |
+| [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Sprachen der Oberfläche | angenommen (2026-12-12) | Französisch, Englisch, Spanisch, Italienisch, Deutsch; in 2.3.0 ausgeliefert, mobile Apps auf Französisch. |
 
 ## Lücken in der Nummerierung { #trous-de-numerotation }
 
 Die Nummern **0035 bis 0039** und **0049** wurden nie verwendet: keine Spur in der Historie oder
 in den Dokumenten. Sie wurden einfach übersprungen.
-
-Die Nummer **0094** ist für „Mise à jour depuis une source configurée“ (Update aus einer
-konfigurierten Quelle) reserviert. Dieses ADR existiert mit dem zugehörigen Code in einem
-Arbeitszweig, der auf die Zusammenführung wartet, aber noch nicht in `dev` oder `main`. ADR 0095
-wurde vor ihm zusammengeführt.
-
-!!! warning "Noch nicht verfügbar"
-    Das Update aus einer konfigurierten Quelle (ADR 0094) ist weder in einer veröffentlichten
-    Version noch im Entwicklungszweig. Die tatsächlichen Wege finden Sie unter
-    [Aktualisieren](../installer/mise-a-jour.md).
 
 ## Ein ADR vorschlagen { #proposer-un-adr }
 

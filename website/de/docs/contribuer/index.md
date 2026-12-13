@@ -17,8 +17,7 @@ einer der beiden angebotenen Vorlagen (auf Französisch):
 
 - **Signaler un bogue** (*Einen Fehler melden*): ein unerwartetes Verhalten der Anwendung, der
   Befehlszeile, der Erweiterung oder des Servers. Geben Sie die Version an (`hirzla --version`,
-  oder Réglages › Sécurité › Coffre (*Einstellungen › Sicherheit › Tresor*), Zeilen „Version du
-  noyau“ (*Version des Kerns*) und „Version de l'application“ (*Version der Anwendung*)), das
+  oder Réglages › Sécurité › Coffre (*Einstellungen › Sicherheit › Tresor*), Zeilen „Version des Kerns“ und „Version der Anwendung“), das
   System und die Schritte zum Reproduzieren.
 - **Proposer une amélioration** (*Eine Verbesserung vorschlagen*): was Sie tun möchten und warum
   das heute schwierig ist.

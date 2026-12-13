@@ -5,7 +5,7 @@ description: "Wie der Passwort-Manager Hirzla Ihre Geheimnisse schützt: isolier
 
 # Wie Hirzla Ihre Geheimnisse schützt
 
-Diese Seite fasst die Schutzmaßnahmen von Hirzla 2.2.0 zusammen und verweist auf die
+Diese Seite fasst die Schutzmaßnahmen von Hirzla 2.3.0 zusammen und verweist auf die
 ausführlichen Seiten. Kurz gesagt: Ihre Geheimnisse werden auf Ihrem Arbeitsplatz ver- und
 entschlüsselt, von einem eigenen Prozess (dem Kern), der als einziger die Schlüssel besitzt. Der
 Server `hirzlad` leitet im Server-Modus nur verschlüsselte Daten weiter und besitzt keinen
@@ -75,8 +75,13 @@ akzeptieren. Das Entfernen eines Mitglieds wechselt den Schlüssel des Schließf
 
 - Der Self-Modus funktioniert ganz ohne Netzwerk. Der Server-Modus kontaktiert nur den Server, den
   Sie konfiguriert haben.
-- Keine Telemetrie, keine Online-Suche nach Aktualisierungen, kein CDN, keine
-  Online-Zertifikatsprüfung.
+- Keine Telemetrie, kein CDN, keine Online-Zertifikatsprüfung.
+- Die Suche nach neuen Versionen der Desktop-Anwendung (ADR 0094) ist standardmäßig deaktiviert:
+  Nichts verlässt den Rechner, solange der Nutzer, die Organisationsrichtlinie oder die
+  Verwaltungsdatei des Rechners sie nicht aktiviert. Die Versionsmitteilung ist mit dem
+  Herausgeberschlüssel signiert, und der SHA-384-Fingerabdruck des Installationsprogramms wird
+  vor dem Start geprüft. In einem isolierten Netzwerk ändert sich nichts: signiertes
+  Offline-Aktualisierungspaket und Installationsprogramm.
 - `hirzlad` öffnet keine ausgehende Verbindung: Ein Test führt ihn während eines vollständigen
   Lebenszyklus unter `strace` aus und schlägt beim ersten `connect` fehl.
 - Geben Sie den Server über einen Namen an, löst der Arbeitsplatz ihn über das DNS des Systems

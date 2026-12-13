@@ -77,14 +77,14 @@ armadietto e non può concederselo. Vedere [Armadietti condivisi e ruoli](../equ
 Dalla 2.1.0, un dispositivo in più (una seconda postazione, per esempio) può collegarsi al Suo
 account: riceve i Suoi armadietti condivisi, non il Suo armadietto personale, e conserva la
 propria password principale. Su una postazione, il dispositivo che si collega passa dalla riga
-di comando (`hirzla coffres enroler`); l'approvazione avviene nell'applicazione, **Serveur ›
-Ajouter un appareil** (*Server › Aggiungi un dispositivo*). Vedere
+di comando (`hirzla coffres enroler`); l'approvazione avviene nell'applicazione, **Server ›
+Aggiungi un dispositivo**. Vedere
 [I Suoi dispositivi](../equipe/appareils.md).
 
 ## Passare dall'una all'altra { #passer-de-lun-a-lautre }
 
-Una cassaforte in modalità Self si collega a un server dall'applicazione (**Serveur ›
-Rejoindre un serveur** (*Server › Collegati a un server*)), con il link di invito fornito
+Una cassaforte in modalità Self si collega a un server dall'applicazione (**Server ›
+Unirsi a un server**), con il link di invito fornito
 dall'amministratore. I Suoi segreti restano nel Suo armadietto personale, che non viene inviato
 al server; gli armadietti condivisi si aggiungono. Vedere
 [Collegarsi a un server](../equipe/index.md).
@@ -94,11 +94,9 @@ al server; gli armadietti condivisi si aggiungono. Vedere
     separati i due usi, registri una seconda cassaforte sullo stesso dispositivo
     ([Più casseforti](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-    Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione
-    firmato dai proprietari, solo da riga di comando. Vedere
-    [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
+Dalla versione 2.3.0, la modalità Server prevede anche tipi di account (interno, fornitore
+esterno, macchina) e un criterio dell'organizzazione firmato dai proprietari, solo da riga di
+comando. Vedere [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
 ## Quale scegliere? { #lequel-choisir }
 

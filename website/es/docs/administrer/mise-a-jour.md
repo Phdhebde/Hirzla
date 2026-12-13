@@ -11,10 +11,25 @@ Esta página describe la actualización del servidor `hirzlad` y de la herramien
 `hirzlad` no se actualiza solo: no realiza ninguna conexión saliente y no figura en los paquetes
 de actualización sin conexión de los equipos (`.hirzla-maj`). Usted mismo sustituye el binario.
 
+!!! danger "2.3.0: haga una copia de seguridad del directorio de datos antes de actualizar"
+    `hirzlad` 2.3.0 hace pasar el directorio de datos a la **versión 6** en cuanto se registra
+    un casillero de política de la organización (`hirzlad admin casier-de-politique`). Un
+    directorio creado por `init` en la 2.3.0 está en versión 6 desde el principio.
+
+    Este paso **no tiene vuelta atrás**: un `hirzlad` 2.2.0 o anterior **rechaza** después ese
+    directorio, y ningún comando lo devuelve a la versión 5. La única forma de volver atrás es
+    restaurar la copia de seguridad. Haga por tanto una copia de seguridad en frío del
+    directorio de datos **antes** de instalar la 2.3.0 ([Copia de seguridad](sauvegarde.md)).
+
+    Antes de establecer la regla 11 (clave `source_maj`) en una política de la organización,
+    actualice `hirzla-audit-verify` y todos los equipos: un equipo 2.2.0 o anterior se niega a
+    abrir una bóveda cuya política contiene esa regla.
+
 ## En qué orden { #dans-quel-ordre }
 
-El protocolo de sincronización no ha cambiado desde la versión 1.0.0: un equipo y un servidor
-de versiones distintas siguen entendiéndose. Sin embargo, algunas funciones requieren un
+El protocolo de sincronización sigue en la versión 1 desde la versión 1.0.0 (la 2.3.0 solo le
+añade elementos compatibles): un equipo y un servidor de versiones distintas siguen
+entendiéndose. Sin embargo, algunas funciones requieren un
 servidor actualizado. **Cuando las notas de la versión pidan actualizar el servidor, hágalo
 antes que los equipos.**
 
@@ -22,6 +37,7 @@ antes que los equipos.**
 | --- | --- |
 | 2.1.0 | **Actualice el servidor.** Avisa a un dispositivo revocado, que entonces borra su bóveda en su próxima conexión. Un servidor anterior sigue rechazando el dispositivo sin hacerle borrar nada. |
 | 2.2.0 | **Actualice el servidor.** Correcciones de límites de recursos surgidas de una revisión interna (cuota de fragmentos de archivos adjuntos, tamaño de las tramas antes de la autenticación, bloqueo del directorio de datos, cola acotada de eventos de administración). |
+| 2.3.0 | **Haga una copia de seguridad del directorio de datos antes de actualizar** (paso a la versión 6, sin vuelta atrás, véase arriba). Actualice `hirzla-audit-verify` al mismo tiempo que el servidor. Actualice todos los equipos antes de establecer la regla 11 (clave `source_maj`) en una política de la organización: un equipo 2.2.0 o anterior se niega a abrir una bóveda cuya política la contiene. |
 
 Lea las notas de cada versión en la
 [página de versiones](https://github.com/Phdhebde/Hirzla/releases/latest) antes de actualizar.
@@ -35,7 +51,10 @@ la herramienta rechaza un registro que contenga un tipo de evento que no conoce
 
 - La versión 2.2.0 añade el evento 45 (`admin_events_dropped`): una herramienta anterior rechaza
   el registro en cuanto figura este evento.
-- La próxima versión añade los eventos 26 y 27.
+- La versión 2.3.0 añade los eventos 26 (`account_kind_set`) y 27 (`org_policy_changed`):
+  actualice la herramienta antes de registrar un casillero de política, asignar un tipo a una
+  cuenta o publicar una política. También acepta tal cual el archivo de
+  `hirzlad admin point-de-controle` pasado a `--known-checkpoint`.
 
 ## Procedimiento { #procedure }
 
@@ -56,27 +75,18 @@ la herramienta rechaza un registro que contenga un tipo de evento que no conoce
 8. Compruebe el estado con `hirzlad admin etat` y, después, el registro de auditoría con la
    nueva versión de `hirzla-audit-verify`.
 9. A continuación, actualice los equipos ([Actualización de los equipos](../installer/mise-a-jour.md)).
+   No establezca la regla 11 (clave `source_maj`) en la política de la organización hasta que
+   todos los equipos tengan la 2.3.0 o posterior.
 
 ## Volver a la versión anterior { #revenir-a-la-version-precedente }
 
 Hasta la versión 2.2.0, el directorio de datos permanece en la versión 5: basta con volver a
-poner el ejecutable anterior. La copia de seguridad del paso 5 sigue siendo el recurso si el
-directorio ha cambiado de versión, pero una restauración tiene consecuencias para los equipos
+poner el ejecutable anterior. Con la 2.3.0 sigue siendo así mientras no se registre ningún
+casillero de política. Una vez el directorio en versión 6, un `hirzlad` 2.2.0 o anterior lo
+rechaza: solo la copia de seguridad hecha antes de la actualización permite volver atrás, y una
+restauración tiene consecuencias para los equipos
 ([Copia de seguridad y restauración](sauvegarde.md)).
 
-## Próxima versión: directorio de datos en versión 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0).
-
-!!! danger "Cambio irreversible"
-    La próxima versión hace pasar el directorio de datos a la **versión 6** con el primer
-    registro que lo requiera: el registro del casillero de política de la organización
-    (`hirzlad admin casier-de-politique`). Un directorio creado por `init` con esta versión está
-    en versión 6 desde el principio. Un `hirzlad` 2.2.0 o anterior **rechaza** después ese
-    directorio, y ningún comando lo devuelve a la versión 5.
-
-    Antes de registrar el casillero de política, haga una copia de seguridad en frío y asegúrese
-    de que no volverá a una versión anterior. Los equipos con la versión 2.2.0 o anterior
-    también rechazan los enlaces de invitación versión 2; `hirzlad invitation --v1` sigue
-    generando un enlace versión 1 ([Cuentas e invitaciones](comptes.md)).
+Los equipos con la versión 2.2.0 o anterior también rechazan los enlaces de invitación
+versión 2, generados en cuanto se registra un casillero de política; `hirzlad invitation --v1`
+sigue generando un enlace versión 1 ([Cuentas e invitaciones](comptes.md)).

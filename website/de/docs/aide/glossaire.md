@@ -6,8 +6,8 @@ description: "Glossar des Passwort-Managers Hirzla: Tresor, Schließfach, versie
 # Glossar
 
 Dieses Glossar definiert die Begriffe, die Hirzla in der Anwendung und in dieser Dokumentation
-verwendet. Zu jedem Begriff nennt es den französischen Begriff, wie er in der (französischen)
-Anwendung erscheint, und den englischen Namen, der im Code verwendet wird. Es übernimmt das
+verwendet. Zu jedem Begriff nennt es den französischen Begriff, wie er in der französischen Fassung
+der Anwendung erscheint, und den englischen Namen, der im Code verwendet wird. Es übernimmt das
 Referenzglossar des Projekts,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (auf Französisch).
 
@@ -27,7 +27,7 @@ Referenzglossar des Projekts,
 | Befristeter Zugriff | bail | `Lease` | Zeitlich begrenzter Zugriff auf ein Geheimnis. |
 | Passphrase | phrase de passe | `Passphrase` | Zufällig aus einer Liste gezogene, getrennte Wörter; einer der Modi des Generators. |
 | Muster | modèle | `Template` | Platzhalterfolge, die die Art jeder Position eines generierten Werts festlegt (Buchstabe, Ziffer, Symbol). |
-| Generierungsprofil | profil de génération | `Profile` | Benannte Einstellungen des Generators, zum Beispiel „Site capricieux“ (*Launische Website*). |
+| Generierungsprofil | profil de génération | `Profile` | Benannte Einstellungen des Generators, zum Beispiel „Wählerische Website“. |
 | SSH-Verbindung | connexion SSH | `SshConnection` | Geheimnis, das einen SSH-Zugang beschreibt: Host, Port, Konto, Passwort oder verknüpfter Schlüssel, Sprunghost, Host-Fingerabdruck. |
 | RDP-Verbindung | connexion RDP | `RdpConnection` | Geheimnis, das einen Remotedesktop-Zugang beschreibt: Host, Port, Domäne, Konto, Passwort, Sprunghost. |
 | Sprunghost | rebond | `Jump` | SSH-Verbindung, über die eine andere Verbindung läuft (Bastion). |

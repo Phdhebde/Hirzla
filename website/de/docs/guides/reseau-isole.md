@@ -5,9 +5,9 @@ description: "Hirzla im isolierten Netzwerk ohne Internet einsetzen: keine ausge
 
 # Im isolierten Netzwerk einsetzen
 
-Hirzla funktioniert ohne Internetzugang: Es sendet keine Telemetrie, lädt nichts von einem CDN
-und sucht nicht online nach Updates. Der einzige mögliche Netzwerkverkehr ist der eines Rechners
-im Server-Modus zum verbundenen Server `hirzlad`, und `hirzlad` selbst öffnet keine ausgehende
+Hirzla funktioniert ohne Internetzugang: Es sendet keine Telemetrie, lädt nichts von einem CDN,
+und die Suche nach neuen Versionen der Anwendung ist standardmäßig deaktiviert. Der einzige
+mögliche Netzwerkverkehr ist der eines Rechners im Server-Modus zum verbundenen Server `hirzlad`, und `hirzlad` selbst öffnet keine ausgehende
 Verbindung. Diese Anleitung beschreibt einen vollständigen Einsatz in einem isolierten Netzwerk:
 Vorbereitung der Dateien, Installation der Rechner, interner Server, Updates und die derzeitigen
 Einschränkungen.
@@ -32,19 +32,19 @@ Es gibt keine Online-Prüfung von Lizenz, Zertifikatswiderruf oder Version.
 
     | Datei | Für |
     | --- | --- |
-    | `Hirzla_2.2.0_x64_fr-FR.msi` | Windows-10- und -11-Rechner, x64 |
-    | `Hirzla_2.2.0_aarch64.pkg` | Rechner mit macOS 11 und neuer, Apple Silicon |
-    | `Hirzla_2.2.0_amd64.deb`, `Hirzla-2.2.0-1.x86_64.rpm` | Linux-Rechner x86-64 |
-    | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` | CLI, Kern und nativer Host für eine andere Linux-Distribution sowie Vorlagen für das Manifest des nativen Hosts |
-    | `hirzla-extension-2.2.0.zip` | Browsererweiterung |
-    | `hirzlad-2.2.0-linux-x86_64.tar.gz` | Server `hirzlad` und `hirzla-audit-verify` |
+    | `Hirzla_2.3.0_x64_fr-FR.msi` | Windows-10- und -11-Rechner, x64 |
+    | `Hirzla_2.3.0_aarch64.pkg` | Rechner mit macOS 11 und neuer, Apple Silicon |
+    | `Hirzla_2.3.0_amd64.deb`, `Hirzla-2.3.0-1.x86_64.rpm` | Linux-Rechner x86-64 |
+    | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` | CLI, Kern und nativer Host für eine andere Linux-Distribution sowie Vorlagen für das Manifest des nativen Hosts |
+    | `hirzla-extension-2.3.0.zip` | Browsererweiterung |
+    | `hirzlad-2.3.0-linux-x86_64.tar.gz` | Server `hirzlad` und `hirzla-audit-verify` |
 
 2. Überprüfen Sie die Prüfsummen und dann, solange Sie Netzwerk haben, die Provenienz (siehe
    [Einen Download überprüfen](../securite/verifier.md)):
 
     ```sh
     sha256sum -c --ignore-missing SHA256SUMS
-    gh attestation verify Hirzla_2.2.0_amd64.deb --repo Phdhebde/Hirzla
+    gh attestation verify Hirzla_2.3.0_amd64.deb --repo Phdhebde/Hirzla
     ```
 
     `sha256sum` funktioniert offline; `gh attestation verify` benötigt Netzwerkzugang.
@@ -80,7 +80,7 @@ Es gibt keine Online-Prüfung von Lizenz, Zertifikatswiderruf oder Version.
 === "macOS"
 
     1. Installieren Sie das Paket über die Kommandozeile:
-       `sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`.
+       `sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`.
     2. Das Paket ist nicht von Apple signiert: Gatekeeper kann es blockieren, wenn es aus dem
        Finder geöffnet wird. Siehe [Unter macOS installieren](../installer/macos.md).
     3. Homebrew benötigt Netzwerkzugang: Es eignet sich nicht für ein isoliertes Netzwerk.
@@ -88,12 +88,12 @@ Es gibt keine Online-Prüfung von Lizenz, Zertifikatswiderruf oder Version.
 === "Linux"
 
     1. Stellen Sie die Abhängigkeiten über Ihren internen Spiegel bereit.
-    2. Installieren Sie das lokale Paket: `sudo apt install ./Hirzla_2.2.0_amd64.deb` oder
-       `sudo dnf install ./Hirzla-2.2.0-1.x86_64.rpm`.
+    2. Installieren Sie das lokale Paket: `sudo apt install ./Hirzla_2.3.0_amd64.deb` oder
+       `sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm`.
     3. Erforderlich sind glibc 2.34 oder neuer (Ubuntu 22.04, Debian 12 oder neuer) und
        WebKitGTK 4.1.
 
-Für die Erweiterung laden Sie den entpackten Ordner von `hirzla-extension-2.2.0.zip` und legen
+Für die Erweiterung laden Sie den entpackten Ordner von `hirzla-extension-2.3.0.zip` und legen
 das Manifest des nativen Hosts von Hand ab: Kein Installationsprogramm erledigt das. Siehe
 [Die Erweiterung installieren](../installer/extension.md).
 
@@ -139,7 +139,11 @@ Das vollständige Vorgehen steht unter [hirzlad installieren und initialisieren]
 
 ## 5. Offline aktualisieren { #5-mettre-a-jour-hors-ligne }
 
-Es wird nie online nach Updates gesucht. Der heute tatsächlich gangbare Weg:
+In einem isolierten Netzwerk ändert sich nichts: Die Suche nach neuen Versionen der
+Desktop-Anwendung bleibt deaktiviert, solange niemand sie aktiviert. Um sie für den ganzen
+Bestand zu verbieten, legen Sie auf jedem Rechner die Datei `mise-a-jour.conf` mit
+`source = aucune` ab oder setzen die entsprechende Regel der Organisationsrichtlinie
+([Für Administratoren](../installer/mise-a-jour.md#pour-un-administrateur)). Der heute tatsächlich gangbare Weg:
 
 1. Lesen Sie die Hinweise zur neuen Version. Wenn dort „Mettez à jour le serveur“ (*Aktualisieren
    Sie den Server*) steht, aktualisieren Sie `hirzlad` (und `hirzla-audit-verify`) vor den
@@ -160,10 +164,11 @@ Es wird nie online nach Updates gesucht. Der heute tatsächlich gangbare Weg:
     rpm und `.pkg` verhindern kein Zurückstufen auf eine ältere Version. Siehe
     [Offline-Update](../cli/mise-a-jour.md).
 
-!!! warning "Noch nicht verfügbar"
-    Ein Update aus einer konfigurierten internen Quelle (ADR 0094) befindet sich in der
-    Begutachtung und ist weder in einer veröffentlichten Version noch auf dem Entwicklungszweig
-    enthalten.
+Seit Version 2.3.0 kann die Desktop-Anwendung auch auf einer konfigurierten Quelle nach neuen
+Versionen suchen (ADR 0094, auf Französisch), zum Beispiel auf einem internen
+`https://`-Spiegel. Diese Suche ist standardmäßig deaktiviert; ohne einen Spiegel, der aus dem
+isolierten Netzwerk erreichbar ist, bleiben die oben genannten Wege die vorgesehenen. Siehe
+[Aktualisieren](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Siehe auch { #voir-aussi }
 

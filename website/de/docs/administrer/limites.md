@@ -6,7 +6,7 @@ description: Verbindungsgrenzen, Kontingente je Schließfach, Aufbewahrung versp
 # Grenzen, Kontingente und Aufbewahrung
 
 Diese Seite fasst die Grenzen zusammen, die `hirzlad` anwendet, diejenigen, die Sie einstellen
-können, die Aufbewahrungsdauer der Daten und die bekannten Grenzen der Version 2.2.0.
+können, die Aufbewahrungsdauer der Daten und die bekannten Grenzen der Version 2.3.0.
 
 ## Einstellbare Verbindungsgrenzen { #bornes-de-connexion-reglables }
 

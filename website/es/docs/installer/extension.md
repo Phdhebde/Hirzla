@@ -8,7 +8,7 @@ description: Instale la extensión del gestor de contraseñas Hirzla en Firefox,
 La extensión de Hirzla rellena sus credenciales y le ofrece sus llaves de acceso en Firefox (128
 y posteriores) y en los navegadores Chromium (Chrome, Chromium, Edge, Brave, versión 121 y
 posteriores). No está publicada en ninguna tienda: usted la carga desde el archivo
-`hirzla-extension-2.2.0.zip` y después declara manualmente el **host nativo**, el pequeño
+`hirzla-extension-2.3.0.zip` y después declara manualmente el **host nativo**, el pequeño
 programa `hirzla-native-host` que la conecta al núcleo.
 
 La instalación se hace en tres pasos: cargar la extensión, declarar el host nativo y comprobar.
@@ -23,7 +23,7 @@ Hirzla ya debe estar instalado en el equipo ([Windows](windows.md), [macOS](maco
 
 ## 1. Cargar la extensión { #1-charger-lextension }
 
-Descomprima `hirzla-extension-2.2.0.zip` en una carpeta que vaya a conservar (por ejemplo,
+Descomprima `hirzla-extension-2.3.0.zip` en una carpeta que vaya a conservar (por ejemplo,
 `~/hirzla-extension`). El archivo `manifest.json` está en la raíz de esa carpeta.
 
 === "Firefox"
@@ -182,16 +182,16 @@ complemento temporal (paso 1).
 2. Vaya a una página `https` cuyas credenciales estén guardadas en Hirzla con su dirección
    exacta.
 3. Haga clic en el icono de Hirzla de la barra de herramientas, o pulse ++alt+shift+h++. La
-   ventana de la extensión indica «Ouvert» (*Desbloqueado*) y ofrece un botón **Remplir**
+   ventana de la extensión indica «Desbloqueado» y ofrece un botón **Remplir**
    (*Rellenar*) para cada credencial.
 
 | Mensaje | Causa y solución |
 | --- | --- |
-| «L'hôte Hirzla n'est pas installé pour ce navigateur…» (*El host de Hirzla no está instalado para este navegador…*) | No se encuentra el manifiesto, su nombre no es `hirzla.native_host.json`, o el identificador de la extensión no coincide (Chromium). Repita el paso 2 |
-| «Le noyau Hirzla n'est pas démarré…» (*El núcleo de Hirzla no está iniciado…*) | Abra Hirzla o ejecute `hirzla unlock` |
-| «Le coffre est verrouillé…» (*La bóveda está bloqueada…*) | Desbloquee la bóveda en la aplicación y vuelva a abrir la ventana de la extensión |
-| «Hirzla ne remplit que les pages servies en https.» (*Hirzla solo rellena las páginas servidas por https.*) | La página está en `http`: Hirzla se niega a rellenarla |
-| «Aucun identifiant enregistré pour ce site exact.» (*No hay credenciales guardadas para este sitio exacto.*) | La dirección guardada difiere de la página (subdominio, `www.`): corrija las direcciones web del secreto en la aplicación |
+| «El host de Hirzla no está instalado para este navegador…» | No se encuentra el manifiesto, su nombre no es `hirzla.native_host.json`, o el identificador de la extensión no coincide (Chromium). Repita el paso 2 |
+| «El núcleo de Hirzla no está iniciado…» | Abra Hirzla o ejecute `hirzla unlock` |
+| «La bóveda está bloqueada.…» | Desbloquee la bóveda en la aplicación y vuelva a abrir la ventana de la extensión |
+| «Hirzla solo rellena páginas servidas en https.» | La página está en `http`: Hirzla se niega a rellenarla |
+| «No hay ninguna credencial guardada para este sitio exacto.» | La dirección guardada difiere de la página (subdominio, `www.`): corrija las direcciones web del secreto en la aplicación |
 
 El uso se describe en [Rellenar y guardar en el navegador](../utiliser/navigateur.md), y las
 llaves de acceso en [Llaves de acceso](../utiliser/cles-d-acces.md).

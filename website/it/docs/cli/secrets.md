@@ -88,8 +88,8 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 Su un segreto esistente, se fornisce solo indirizzi o etichette (senza `--identifiant` né
 `--generer`), il valore non viene richiesto di nuovo.
 
-Risposta: «Secret créé.» (*Segreto creato.*), «Secret modifié.» (*Segreto modificato.*) o
-«Rien à modifier.» (*Nulla da modificare.*)
+Risposta: «Segreto creato.», «Segreto modificato.» o
+«Niente da modificare.»
 
 ```sh
 hirzla set Messagerie --identifiant moi@exemple.fr --url https://mail.exemple.fr --generer 32
@@ -277,7 +277,7 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--casier` | armadietto | armadietto personale | Armadietto della connessione. |
 | `--tag` | testo, ripetibile | nessuna | Etichetta. |
 
-Risposta: «Connexion créée (id).» (*Connessione creata (id).*)
+Risposta: «Connessione creata (id).»
 
 ```sh
 hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --cle "Clé admin"
@@ -311,7 +311,7 @@ hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--ef
 | `--titre` | testo | nessuno | Nuovo titolo. |
 | `--effacer` | campo, ripetibile | nessuno | Svuota un campo: `port`, `identifiant`, `domaine`, `mot-de-passe`, `cle`, `rebond`, `empreinte`, `notes`. |
 
-Risposta: «Connexion modifiée.» (*Connessione modificata.*)
+Risposta: «Connessione modificata.»
 
 ```sh
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
@@ -362,7 +362,7 @@ hirzla dossier supprimer CHEMIN [--oui] [--casier CASIER]
 | Sottocomando | Effetto |
 | --- | --- |
 | `liste` | Albero delle cartelle, con il numero di segreti e l'identificativo (`#…`) di ciascuna. |
-| `creer` | Crea la cartella e le cartelle superiori mancanti. Risposta: «Dossier créé (#id).» (*Cartella creata (#id).*) |
+| `creer` | Crea la cartella e le cartelle superiori mancanti. Risposta: «Cartella creata (#id).» |
 | `renommer` | Rinomina la cartella. |
 | `deplacer` | Sposta la cartella sotto DESTINATION (`/`: la radice dell'armadietto). |
 | `supprimer` | Elimina la cartella e le sue sottocartelle; i loro segreti vanno nel cestino. Senza `--oui`, mostra un riepilogo e chiede di digitare `oui` (terminale richiesto). |
@@ -387,7 +387,7 @@ hirzla mv --id ID DESTINATION
 ```
 
 DESTINATION: percorso di una cartella, oppure `/` per la radice dell'armadietto. Risposta:
-«Secret rangé dans « … ».» (*Segreto collocato in «…».*)
+«Secret rangé dans “ … ”.» (*Segreto collocato in «…»*)
 
 ```sh
 hirzla mv Messagerie Perso/Courriel

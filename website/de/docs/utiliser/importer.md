@@ -6,8 +6,8 @@ description: "Von KeePass, KeePassXC, Bitwarden, Firefox oder Chrome zu Hirzla w
 # Aus KeePass oder einer CSV-Datei importieren
 
 Hirzla importiert eine KeePass-Datenbank (KDBX 3.1 oder 4) oder eine CSV-Datei, die aus einem
-anderen Passwort-Manager oder einem Browser exportiert wurde. Der Import erfolgt unter **Réglages
-› Données › Importer** (*Einstellungen › Daten › Importieren*). Jeder Eintrag wird vom Kern in
+anderen Passwort-Manager oder einem Browser exportiert wurde. Der Import erfolgt unter **Einstellungen
+› Daten › Importieren**. Jeder Eintrag wird vom Kern in
 Ihrem **persönlichen Schließfach** erstellt; nichts verlässt Ihren Rechner.
 
 ![Karte Importer der Einstellungen und Importdialog für eine KeePass-KDBX-Datenbank](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -24,13 +24,13 @@ Ihrem **persönlichen Schließfach** erstellt; nichts verlässt Ihren Rechner.
 Das ist der bevorzugte Weg: Die Datenbank bleibt verschlüsselt, bis sie den Kern erreicht, der sie
 selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 
-1. Klicken Sie auf **Importer depuis KeePass (KDBX)…** (*Aus KeePass importieren (KDBX) …*).
-2. Klicken Sie auf **Choisir la base…** (*Datenbank auswählen …*) und wählen Sie die Datei
+1. Klicken Sie auf **Aus KeePass importieren (KDBX)…**.
+2. Klicken Sie auf **Datenbank auswählen…** und wählen Sie die Datei
    `.kdbx`.
-3. Geben Sie das **Mot de passe de la base KeePass** (*Passwort der KeePass-Datenbank*) ein. Ist
-   die Datenbank durch eine Schlüsseldatei geschützt, wählen Sie sie mit **Fichier clé…**
+3. Geben Sie das **Passwort der KeePass-Datenbank** ein. Ist
+   die Datenbank durch eine Schlüsseldatei geschützt, wählen Sie sie mit **Schlüsseldatei…**
    (*Schlüsseldatei …*); lassen Sie das Passwort leer, wenn die Datenbank keines hat.
-4. Klicken Sie auf **Importer** (*Importieren*). Ein Bericht nennt, was erstellt wurde und was
+4. Klicken Sie auf **Importieren**. Ein Bericht nennt, was erstellt wurde und was
    nicht.
 
 ![Bericht eines KeePass-Imports: importierte Geheimnisse und nicht übernommene Elemente](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -48,14 +48,12 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 | Schlüsseldatei | XML Version 1.0 und 2.0, Datei mit 32 Byte, 64 Hexadezimalzeichen oder jede andere Datei (über ihren SHA-256-Hash), wie bei KeePass | Eine unlesbare XML-Schlüsseldatei |
 | Größe | Bis zu 64 MiB Dateigröße | Darüber |
 
-!!! warning "Einschränkung"
-    Eine wegen ihres Formats abgelehnte Datenbank zeigt noch eine alte Meldung an: „seules les
-    bases KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul
-    sont importées“ (*nur KDBX-4-Datenbanken (Argon2d oder Argon2id, AES-256 oder ChaCha20), die
-    nur durch ein Passwort geschützt sind, werden importiert*). Diese Meldung ist falsch:
-    KDBX-3.1-Datenbanken, AES-KDF und Schlüsseldateien werden akzeptiert. Die Ablehnung beruht
-    auf einem anderen Punkt der obigen Tabelle, meist Twofish oder einer KDBX-2-Datenbank. Die
-    nächste Version zeigt eine korrekte Meldung an.
+In der Anwendung zeigt eine wegen ihres Formats abgelehnte Datenbank „KeePass-Datenbank nicht unterstützt:
+Importiert werden nur KDBX-3.1- und KDBX-4-Datenbanken, die durch ein Passwort, eine
+Schlüsseldatei oder beides geschützt sind.“ an. Die Ablehnung beruht auf einem Punkt der obigen
+Tabelle, meist Twofish oder einer KDBX-2-Datenbank. Die Versionen 2.2.0 und älter zeigten
+stattdessen eine falsche Meldung, die nur KDBX-4-Datenbanken mit reinem Passwortschutz
+nannte.
 
 ### Was übernommen wird { #ce-qui-est-repris }
 
@@ -72,7 +70,7 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 | Verlauf der Einträge, KeePass-Papierkorb | Nicht importiert, im Bericht gezählt |
 
 !!! warning "Einschränkung"
-    Importierte Dateianhänge werden im Tresor aufbewahrt, aber die Anwendung 2.2.0 kann sie noch
+    Importierte Dateianhänge werden im Tresor aufbewahrt, aber die Anwendung 2.3.0 kann sie noch
     nicht anzeigen oder auf der Festplatte speichern. Sie begleiten das Geheimnis in einem
     [Schließfach-Export](exporter-un-casier.md).
 
@@ -88,7 +86,8 @@ hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 Den CSV-Import gibt es nur in der Anwendung.
 
 1. Exportieren Sie Ihre Passwörter aus Ihrem bisherigen Passwort-Manager oder Browser als CSV.
-2. Klicken Sie unter **Réglages › Données › Importer** auf **Importer un fichier CSV…**
+2. Klicken Sie unter **Einstellungen
+› Daten › Importieren** auf **Importer un fichier CSV…**
    (*CSV-Datei importieren …*) und wählen Sie die Datei.
 3. Lesen Sie den Bericht und löschen Sie dann die CSV-Datei.
 
@@ -120,7 +119,7 @@ ignoriert. Kommt ein Name zweimal vor, zählt die erste Spalte.
 
 Die erste Zeile muss mindestens eine Spalte **Passwort** oder **Notizen** und mindestens eine
 Spalte **Titel**, **Webadresse** oder **Benutzername** benennen. Andernfalls wird die Datei
-abgelehnt („Colonnes non reconnues…“, *Spalten nicht erkannt …*).
+abgelehnt („Spalten nicht erkannt…“).
 
 ### Wie jede Zeile angelegt wird { #comment-chaque-ligne-est-creee }
 

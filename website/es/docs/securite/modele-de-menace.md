@@ -5,7 +5,7 @@ description: "Modelo de amenazas del gestor de contraseñas Hirzla: activos, ata
 
 # Modelo de amenazas y limitaciones
 
-Esta página indica contra quién y contra qué protege Hirzla 2.2.0 sus secretos y, sobre todo,
+Esta página indica contra quién y contra qué protege Hirzla 2.3.0 sus secretos y, sobre todo,
 contra qué no los protege. El punto de partida es pesimista: se supone que el disco, la red, el
 servidor y un administrador aislado son hostiles, y que el tráfico de hoy se graba para
 descifrarlo más adelante con un ordenador cuántico.
@@ -16,7 +16,7 @@ El documento de referencia es
 [meta de seguridad](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md) (en
 francés). Ambos documentos datan del 2026-11-15 y van por detrás del código en algunos puntos
 (desde entonces se han entregado el desbloqueo por hardware, la congelación, las aprobaciones y la
-cuarentena). Esta página refleja la versión 2.2.0.
+cuarentena). Esta página refleja la versión 2.3.0.
 
 ## Lo que está protegido (los activos) { #ce-qui-est-protege-les-actifs }
 
@@ -145,6 +145,13 @@ fraudulento.
   en francés).
 - Ninguna verificación en línea: un certificado o una clave revocados siguen aceptándose hasta la
   actualización siguiente.
+- La búsqueda de nuevas versiones de la aplicación de escritorio
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  en francés) está desactivada por defecto. Cuando la activa el usuario, la política de la
+  organización o el archivo de administración del equipo, solo confía en un aviso de versión
+  firmado con la clave del editor y verifica la huella SHA-384 del instalador antes de
+  ejecutarlo. Un origen cortado o desviado puede retener los nuevos avisos, pero no falsificar
+  ninguno: se señala como «mudo» tras 30 días sin respuesta o cuando el aviso caduca.
 - Quien pueda escribir en el directorio de instalación puede reinstalar una versión completa más
   antigua. Los instaladores (MSI, deb, rpm, pkg) no impiden una vuelta atrás.
 

@@ -7,7 +7,7 @@ description: Die Erweiterung des Passwort-Managers Hirzla in Firefox, Chrome, Ed
 
 Die Hirzla-Erweiterung füllt Ihre Zugangsdaten aus und bietet Ihre Passkeys in Firefox (128 und
 neuer) und in Chromium-Browsern (Chrome, Chromium, Edge, Brave, Version 121 und neuer) an. Sie
-ist in keinem Store veröffentlicht: Sie laden sie aus der Datei `hirzla-extension-2.2.0.zip` und
+ist in keinem Store veröffentlicht: Sie laden sie aus der Datei `hirzla-extension-2.3.0.zip` und
 registrieren dann manuell den **nativen Host**, das kleine Programm `hirzla-native-host`, das sie
 mit dem Kern verbindet.
 
@@ -23,7 +23,7 @@ Die Installation erfolgt in drei Schritten: Erweiterung laden, nativen Host regi
 
 ## 1. Die Erweiterung laden { #1-charger-lextension }
 
-Entpacken Sie `hirzla-extension-2.2.0.zip` in einen Ordner, den Sie behalten (zum Beispiel
+Entpacken Sie `hirzla-extension-2.3.0.zip` in einen Ordner, den Sie behalten (zum Beispiel
 `~/hirzla-extension`). Die Datei `manifest.json` liegt im Stammverzeichnis dieses Ordners.
 
 === "Firefox"
@@ -183,16 +183,16 @@ anschließend das temporäre Add-on neu (Schritt 1).
 2. Rufen Sie eine `https`-Seite auf, deren Zugangsdaten mit ihrer exakten Adresse in Hirzla
    gespeichert sind.
 3. Klicken Sie auf das Hirzla-Symbol in der Symbolleiste oder drücken Sie ++alt+shift+h++. Das
-   Fenster der Erweiterung zeigt „Ouvert“ (*Entsperrt*) an und bietet für jede Zugangsdaten eine
-   Schaltfläche **Remplir** (*Ausfüllen*) an.
+   Fenster der Erweiterung zeigt „Entsperrt“ an und bietet für jede Zugangsdaten eine
+   Schaltfläche **Ausfüllen** an.
 
 | Meldung | Ursache und Abhilfe |
 | --- | --- |
-| „L'hôte Hirzla n'est pas installé pour ce navigateur…“ (*Der Hirzla-Host ist für diesen Browser nicht installiert…*) | Das Manifest wird nicht gefunden, sein Name ist nicht `hirzla.native_host.json`, oder die ID der Erweiterung stimmt nicht überein (Chromium). Wiederholen Sie Schritt 2 |
-| „Le noyau Hirzla n'est pas démarré…“ (*Der Hirzla-Kern ist nicht gestartet…*) | Öffnen Sie Hirzla oder führen Sie `hirzla unlock` aus |
-| „Le coffre est verrouillé…“ (*Der Tresor ist gesperrt…*) | Entsperren Sie den Tresor in der Anwendung und öffnen Sie dann das Fenster der Erweiterung erneut |
-| „Hirzla ne remplit que les pages servies en https.“ (*Hirzla füllt nur über https ausgelieferte Seiten aus.*) | Die Seite verwendet `http`: Hirzla verweigert dort das Ausfüllen |
-| „Aucun identifiant enregistré pour ce site exact.“ (*Keine Zugangsdaten für genau diese Website gespeichert.*) | Die gespeicherte Adresse weicht von der Seite ab (Subdomain, `www.`): Korrigieren Sie die Webadressen des Geheimnisses in der Anwendung |
+| „Der Hirzla-Host ist für diesen Browser nicht installiert…“ | Das Manifest wird nicht gefunden, sein Name ist nicht `hirzla.native_host.json`, oder die ID der Erweiterung stimmt nicht überein (Chromium). Wiederholen Sie Schritt 2 |
+| „Der Hirzla-Kern läuft nicht…“ | Öffnen Sie Hirzla oder führen Sie `hirzla unlock` aus |
+| „Der Tresor ist gesperrt.…“ | Entsperren Sie den Tresor in der Anwendung und öffnen Sie dann das Fenster der Erweiterung erneut |
+| „Hirzla füllt nur über https bereitgestellte Seiten aus.“ | Die Seite verwendet `http`: Hirzla verweigert dort das Ausfüllen |
+| „Keine Zugangsdaten für genau diese Website gespeichert.“ | Die gespeicherte Adresse weicht von der Seite ab (Subdomain, `www.`): Korrigieren Sie die Webadressen des Geheimnisses in der Anwendung |
 
 Die Verwendung ist unter [Im Browser ausfüllen und speichern](../utiliser/navigateur.md)
 beschrieben, die Passkeys unter [Passkeys](../utiliser/cles-d-acces.md).

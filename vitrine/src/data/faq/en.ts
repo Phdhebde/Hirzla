@@ -76,7 +76,7 @@ export const FAQ: FaqTheme[] = [
         id: 'faut-il-internet',
         q: 'Does Hirzla need an internet connection?',
         a: 'No. Hirzla can be installed, used and updated on a computer with no network, and opens no connection that you have not configured.',
-        detail: 'Only Server mode opens a connection, and only to your organisation’s server. Hirzla never checks for updates online.',
+        detail: 'Server mode connects only to your organisation’s server. The desktop application can check for new versions, but this is turned off by default: nothing leaves the computer until you, or your organisation, turn it on.',
         link: { href: p('horsLigne'), label: 'An offline password manager' },
       },
       {
@@ -268,7 +268,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'appareil-perdu',
         q: 'How do I revoke a lost or stolen device?',
-        a: 'From your certifying device, in the “Vos appareils” (Your devices) list: revocation removes the device from all its lockers and rotates their keys.',
+        a: 'From your certifying device, in the “Your devices” list: revocation removes the device from all its lockers and rotates their keys.',
         detail: 'Since version 2.1.0, the revoked device erases its shared lockers the next time it connects. This is a cooperative measure: a device that stays offline does not apply it, and revocation does not undo what has already been read. The application lists the secrets to change.',
         link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Join a server and manage your devices' },
       },
@@ -316,8 +316,8 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: 'How do I update Hirzla?',
-        a: 'By installing the new version over the old one, or offline with the signed update package. Hirzla never checks for updates online.',
-        detail: 'Your vaults are kept. Only the latest published version receives security fixes.',
+        a: 'By installing the new version over the old one, offline with the signed update package, or from the application if you turn on the check for new versions, which is off by default.',
+        detail: 'Your vaults are kept. The application only runs an installer after verifying the release notice signed with the publisher key and the SHA-384 fingerprint of the downloaded file. Only the latest published version receives security fixes.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Update Hirzla' },
       },
       {

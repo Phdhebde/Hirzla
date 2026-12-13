@@ -1,24 +1,18 @@
 ---
 title: Kontotypen und Organisationsrichtlinie
-description: "Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile."
+description: "Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus, per Kommandozeile, seit Version 2.3.0."
 ---
 
 # Kontotypen und Organisationsrichtlinie
 
 Kontotypen und Organisationsrichtlinie ermöglichen es den Eigentümern einer Organisation, den an
 ihren Server angebundenen Tresoren Regeln vorzuschreiben: maximale Sperrfrist, zulässige
-Entsperrmethoden, Exportverbot, Ablaufdatum eines externen Dienstleisters. Diese Funktionen (ADR 0086,
-Paket A) sind in **keiner veröffentlichten Version** enthalten: Es gibt sie im Entwicklungszweig,
-nur auf der Kommandozeile.
+Entsperrmethoden, Exportverbot, Ablaufdatum eines externen Dienstleisters, Aktualisierungsquelle.
+Diese Funktionen (ADR 0086, Paket A) gibt es seit Version 2.3.0, nur auf der Kommandozeile.
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).
-
-Alles Folgende beschreibt diesen Zweig. Die Desktop-Anwendung hat **keinen Bildschirm** für diese
+Die Desktop-Anwendung hat **keinen Bildschirm** für diese
 Funktionen: Sie zeigt nur die Ablehnungsmeldungen an, die sie auslösen. Der Versuch, eine
-Richtlinie aus der Anwendung heraus vorzuschlagen, ergibt „Une politique d'organisation se
-propose avec « hirzla organisation ».“ (*Eine Organisationsrichtlinie wird mit „hirzla
-organisation“ vorgeschlagen.*)
+Richtlinie aus der Anwendung heraus vorzuschlagen, ergibt „Eine Organisationsrichtlinie wird mit ‚hirzla organisation‘ vorgeschlagen.“
 
 ## Kontotypen { #types-de-compte }
 
@@ -66,6 +60,7 @@ muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die
 | `presse_papiers_max` | Maximale Frist bis zum Leeren der Zwischenablage | Sekunden, 5 bis 600 |
 | `copie_entre_coffres` | Kopieren von Geheimnissen in einen anderen Tresor | `oui` oder `non` |
 | `export` | Verschlüsselter Export eines Schließfachs | `oui` oder `non` |
+| `source_maj` | Quelle der Suche nach Aktualisierungen (Regel 11) | `aucune` (Suche verboten) oder eine `https://`-Adresse (Quelle vorgegeben) |
 
 - Für jede Einstellung wendet der Kern die strengere von Regel und lokaler Einstellung des
   Tresors an. Die lokale Einstellung wird nicht überschrieben: Sie wird wieder wirksam, wenn die
@@ -74,15 +69,12 @@ muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die
   Tresor nie unzugänglich macht.
 - Ohne Richtlinie ist das Kopieren zwischen Tresoren untersagt; es gibt diese Funktion in Hirzla
   ohnehin noch nicht.
-- Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „La
-  politique de l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste
-  fermé. Mettez Hirzla à jour.“ (*Die Organisationsrichtlinie ist für diese Version von
-  Hirzla nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.*)
-- Eine von der Richtlinie abgelehnte Aktion zeigt „Refusé par la politique de l'organisation.“
-  (*Von der Organisationsrichtlinie abgelehnt.*) an; ein abgelaufenes Konto „Votre compte a
-  atteint son échéance : le coffre reste fermé. Demandez une prolongation à un propriétaire de
-  l'organisation.“ (*Ihr Konto ist abgelaufen: Der Tresor bleibt gesperrt. Bitten Sie einen
-  Eigentümer der Organisation um eine Verlängerung.*)
+- Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „Die Organisationsrichtlinie ist für diese Hirzla-Version nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.“
+- Eine von der Richtlinie abgelehnte Aktion zeigt „Von der Organisationsrichtlinie abgelehnt.“
+  (*Von der Organisationsrichtlinie abgelehnt.*) an; ein abgelaufenes Konto „Ihr Konto hat sein Ablaufdatum erreicht: Der Tresor bleibt gesperrt. Bitten Sie einen Eigentümer der Organisation um eine Verlängerung.“
+- Ein Arbeitsplatz mit 2.2.0 oder älter kann die Regel `source_maj` nicht lesen und weigert
+  sich, den Tresor zu öffnen: Aktualisieren Sie alle Arbeitsplätze, bevor Sie sie aufnehmen.
+  Siehe [Aktualisieren](../installer/mise-a-jour.md#pour-un-administrateur).
 - Die Richtlinie gilt nur im Server-Modus. Im Self-Modus gibt es nur die lokalen Einstellungen.
 
 Beispieldatei für `hirzla organisation proposer`:
@@ -117,7 +109,7 @@ Siehe [Server, Geräte, Zustimmungen](../cli/serveur.md).
 ## Kompatibilität { #compatibilite }
 
 Sobald das Richtlinien-Schließfach registriert ist, erzeugt `hirzlad` Einladungslinks der
-Version 2, die Hirzla 2.2.0 ablehnt. Der Administrator kann mit `hirzlad invitation --v1`
+Version 2, die Hirzla 2.2.0 oder älter ablehnt. Der Administrator kann mit `hirzlad invitation --v1`
 weiterhin einen Link der alten Version erzeugen.
 
 ## Einschränkungen { #limites }

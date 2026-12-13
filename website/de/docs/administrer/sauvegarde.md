@@ -56,7 +56,7 @@ bereits gesehen haben.
 | Was geschieht | Einzelheiten |
 | --- | --- |
 | Erkennung | Jeder Arbeitsplatz, der nach dem Datum der Sicherung synchronisiert hat, stellt fest, dass das Protokoll kürzer geworden ist, und markiert es als **verdächtig**. |
-| Wirkung auf diese Arbeitsplätze | „Registre suspect : partage suspendu“ (*Verdächtiges Protokoll: Teilen ausgesetzt*). Kein neues geteiltes Schließfach mehr, keine neue Rollenzuweisung und keine neue Schlüsselhülle. Lesen und Schreiben in den bestehenden Schließfächern gehen weiter. |
+| Wirkung auf diese Arbeitsplätze | „Protokoll verdächtig: Teilen ausgesetzt“. Kein neues geteiltes Schließfach mehr, keine neue Rollenzuweisung und keine neue Schlüsselhülle. Lesen und Schreiben in den bestehenden Schließfächern gehen weiter. |
 | Dauer | **Endgültig.** Ein verdächtiges Protokoll wird nicht von selbst wieder als gesund eingestuft, und derzeit erlaubt kein Befehl und kein Bildschirm, diesen Zustand zu verlassen. |
 | Nicht betroffene Arbeitsplätze | Ein Arbeitsplatz, der seit der Sicherung nicht synchronisiert hat, oder ein neuer Arbeitsplatz, der danach beitritt, erkennt nichts. |
 | Verlorene Daten | Die nach der Sicherung empfangenen Operationen fehlen auf dem Server. Laut Protokoll sendet jeder Arbeitsplatz seine eigenen veröffentlichten Operationen erneut, die der Server verloren hat: Die Wiederaufnahme hängt von den noch betriebenen Arbeitsplätzen ab, und das Projekt beschreibt sie nicht als erprobtes Wiederherstellungsverfahren. |

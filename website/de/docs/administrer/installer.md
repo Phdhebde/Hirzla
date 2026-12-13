@@ -23,15 +23,15 @@ folgenden Schritte bereiten sie mit den Werkzeugen des Systems vor. Die Pfade (`
 3. Entpacken Sie das Archiv und installieren Sie die beiden ausführbaren Dateien:
 
     ```sh
-    tar xzf hirzlad-2.2.0-linux-x86_64.tar.gz
+    tar xzf hirzlad-2.3.0-linux-x86_64.tar.gz
     sudo install -d -m 0755 /opt/hirzlad
-    sudo install -m 0755 hirzlad-2.2.0-linux-x86_64/hirzlad \
-        hirzlad-2.2.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
+    sudo install -m 0755 hirzlad-2.3.0-linux-x86_64/hirzlad \
+        hirzlad-2.3.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
     /opt/hirzlad/hirzlad --version
     ```
 
 Das Archiv enthält genau `hirzlad`, `hirzla-audit-verify` (Prüfung des Audit-Protokolls),
-`LICENSE` und `NOTICE`. `hirzlad --version` schreibt `hirzlad: 2.2.0` auf die
+`LICENSE` und `NOTICE`. `hirzlad --version` schreibt `hirzlad: 2.3.0` auf die
 Standardfehlerausgabe.
 
 ## 2. Benutzer und Datenverzeichnis anlegen { #2-creer-lutilisateur-et-le-repertoire-de-donnees }

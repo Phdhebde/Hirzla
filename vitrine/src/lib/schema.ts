@@ -2,7 +2,7 @@
  *  browsers never execute: they are outside script-src and Trusted Types. */
 import { SITE_URL, REPO_URL, ENTITY_DESCRIPTIONS, PUBLISHER_NAME, PUBLISHER_GITHUB, CONTACT_EMAIL } from '../config';
 import { release, TARGETS, findAsset } from './release';
-import { LANG_INFO, DEFAULT_LANG, type Lang } from '../i18n/langs';
+import { LANG_INFO, LANGS, DEFAULT_LANG, type Lang } from '../i18n/langs';
 import { availableLangs, href } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
@@ -39,8 +39,8 @@ export function website(lang: Lang = DEFAULT_LANG): JsonLd {
   };
 }
 
-/** The application, described in `lang`. Its interface exists in French only: inLanguage
- *  stays 'fr' whatever the language of the page. */
+/** The application, described in `lang`. Its interface exists in the five languages of the
+ *  site (ADR 0096): inLanguage lists them whatever the language of the page. */
 export function softwareApplication(lang: Lang = DEFAULT_LANG): JsonLd {
   const win = findAsset(TARGETS[0]!.pattern);
   const sw = t(lang).software;
@@ -60,7 +60,7 @@ export function softwareApplication(lang: Lang = DEFAULT_LANG): JsonLd {
     releaseNotes: release.htmlUrl,
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
     isAccessibleForFree: true,
-    inLanguage: 'fr',
+    inLanguage: LANGS.map((l) => LANG_INFO[l].schema),
     author: { '@id': PUBLISHER_ID },
     publisher: { '@id': PUBLISHER_ID },
     codeRepository: REPO_URL,

@@ -5,7 +5,7 @@ description: "Modello di minaccia del gestore di password Hirzla: risorse, attac
 
 # Modello di minaccia e limiti
 
-Questa pagina indica da chi e da che cosa Hirzla 2.2.0 protegge i Suoi segreti, e soprattutto
+Questa pagina indica da chi e da che cosa Hirzla 2.3.0 protegge i Suoi segreti, e soprattutto
 da che cosa non li protegge. Il punto di partenza è pessimista: il disco, la rete, il server e un
 singolo amministratore sono considerati ostili, e il traffico di oggi si presume registrato per
 essere decifrato in futuro da un computer quantistico.
@@ -16,7 +16,7 @@ Il documento di riferimento è
 [traguardo di sicurezza](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md)
 (in francese). Questi due documenti risalgono al 2026-11-15 e sono in ritardo rispetto al codice
 su alcuni punti (sblocco hardware, congelamento, approvazioni e quarantena sono stati rilasciati
-nel frattempo). Questa pagina riflette la versione 2.2.0.
+nel frattempo). Questa pagina riflette la versione 2.3.0.
 
 ## Ciò che è protetto (le risorse) { #ce-qui-est-protege-les-actifs }
 
@@ -148,6 +148,14 @@ Revochi il dispositivo pirata.
   in francese).
 - Nessuna verifica online: un certificato o una chiave revocati restano accettati fino
   all'aggiornamento successivo.
+- La ricerca delle nuove versioni dell'applicazione desktop
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  in francese) è disattivata per impostazione predefinita. Quando la attiva l'utente, il criterio
+  dell'organizzazione o il file di amministrazione della postazione, si fida solo di un avviso di
+  versione firmato con la chiave dell'editore e verifica l'impronta SHA-384 del programma di
+  installazione prima di avviarlo. Una fonte interrotta o dirottata può trattenere i nuovi avvisi,
+  ma non falsificarne uno: viene segnalata come «muta» dopo 30 giorni senza risposta o alla
+  scadenza dell'avviso.
 - Chi può scrivere nella directory di installazione può reinstallare una versione completa più
   vecchia. I programmi di installazione (MSI, deb, rpm, pkg) non impediscono un ritorno a una
   versione precedente.

@@ -86,9 +86,9 @@ Lo stesso compromesso vale per le passkey. Una chiave hardware offre la garanzia
 
 ## Che cosa fa Hirzla con i codici TOTP?
 
-Hirzla calcola i codici TOTP nel suo nucleo isolato, senza mai restituire il segreto all’interfaccia. Dalla versione 1.1.0, la scheda di un segreto mostra il codice, un anello che si svuota e i secondi rimanenti; **Copier le code TOTP** (*Copia il codice TOTP*) lo copia negli appunti, che vengono cancellati dopo il tempo impostato. L’interfaccia dell’applicazione è in francese.
+Hirzla calcola i codici TOTP nel suo nucleo isolato, senza mai restituire il segreto all’interfaccia. Dalla versione 1.1.0, la scheda di un segreto mostra il codice, un anello che si svuota e i secondi rimanenti; **Copia il codice TOTP** lo copia negli appunti, che vengono cancellati dopo il tempo impostato. L’interfaccia dell’applicazione è in francese.
 
-- **Aggiunta**: incolla l’indirizzo `otpauth://totp/…` o la chiave base32 fornita dal sito nella scheda di una password o in un segreto di tipo **Code TOTP** (*Codice TOTP*). La lettura di un codice QR tramite fotocamera o schermata non è disponibile.
+- **Aggiunta**: incolla l’indirizzo `otpauth://totp/…` o la chiave base32 fornita dal sito nella scheda di una password o in un segreto di tipo **Codice TOTP**. La lettura di un codice QR tramite fotocamera o schermata non è disponibile.
 - **Importazione**: i TOTP di un database KeePass o KeePassXC vengono ripresi (veda [passare a Hirzla](/it/guide/migrare-a-hirzla/)).
 - **Limiti**: i codici HOTP (a contatore) e Steam vengono rifiutati. Il codice dipende dall’orologio della postazione, senza sincronizzazione di rete da parte di Hirzla. L’estensione del browser oggi non fornisce codici TOTP: il codice si copia dall’applicazione o con `hirzla totp` da riga di comando.
 
@@ -96,7 +96,7 @@ La procedura è descritta nella [documentazione sui codici TOTP](https://docs.hi
 
 ## Che cosa fa Hirzla con le passkey?
 
-Dalla versione 1.2.0, Hirzla crea e usa passkey nel browser, tramite la sua estensione. L’impostazione **Clés d’accès** (*Passkey*) dell’estensione è **disattivata per impostazione predefinita**. Una volta attivata, richiede l’accesso ai siti `https`, e ogni creazione o accesso si conferma in una finestra di Hirzla; **Un autre appareil** (*Un altro dispositivo*) restituisce il controllo all’autenticatore del browser.
+Dalla versione 1.2.0, Hirzla crea e usa passkey nel browser, tramite la sua estensione. L’impostazione **Passkey** dell’estensione è **disattivata per impostazione predefinita**. Una volta attivata, richiede l’accesso ai siti `https`, e ogni creazione o accesso si conferma in una finestra di Hirzla; **Un autre appareil** (*Un altro dispositivo*) restituisce il controllo all’autenticatore del browser.
 
 - **Il nucleo verifica il sito**: firma solo per il dominio della pagina o per uno dei suoi domini superiori, mai per un suffisso pubblico (elenco compilato nel software, senza chiamate di rete). Un’estensione compromessa non può fargli firmare per un altro sito.
 - **La chiave privata non lascia mai il nucleo** e non viene mai mostrata. La passkey è conservata nella cassaforte, sincronizzata e condivisibile come gli altri segreti.

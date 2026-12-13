@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import CarteTelechargement from '../../components/CarteTelechargement.astro';
-import AvisLangueApp from '../../components/AvisLangueApp.astro';
 import { release, targetsFor, mobileTargetsFor, verification, formatDate, formatSize } from '../../lib/release';
 import { softwareApplication } from '../../lib/schema';
 import { CHANGELOG_URL, SIGNPATH_ACTIVE, repoFile, docs } from '../../config';
@@ -31,7 +30,6 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
       <button type="button" class="bouton bouton-gris" data-verifier-version={release.tag}>Verificare se esiste una versione più recente</button>
     </p>
     <p class="petit texte-secondaire" data-resultat-version aria-live="polite"></p>
-    <AvisLangueApp />
   </PageHeader>
 
   <section class="section sans-trait" aria-labelledby="titre-poste">

@@ -19,7 +19,7 @@ le note: indicano se il server deve essere aggiornato prima.
 
 1. Scarichi il file della nuova versione e lo verifichi
    ([Scaricare](index.md#verifier-le-fichier-telecharge)).
-2. Blocchi la cassaforte e chiuda Hirzla (menu dell'area di notifica › **Quitter** (*Esci*)).
+2. Blocchi la cassaforte e chiuda Hirzla (menu dell'area di notifica › **Esci**).
 3. Installi la nuova versione:
 
     | Sistema | Comando o azione |
@@ -44,9 +44,7 @@ nucleo accetta solo gli eseguibili del proprio manifesto. Aggiorni anche l'esten
 browser con lo zip della stessa versione
 ([Estensione](extension.md#mettre-a-jour-lextension)).
 
-Se, subito dopo un aggiornamento, l'applicazione o `hirzla` mostra «Accès refusé : cette
-application n'est pas autorisée à parler au noyau» (*Accesso negato: questa applicazione non è
-autorizzata a comunicare con il nucleo*), significa che il nucleo della versione precedente è
+Se, subito dopo un aggiornamento, l'applicazione o `hirzla` mostra «Accesso negato: questa applicazione non è autorizzata a comunicare con il nucleo», significa che il nucleo della versione precedente è
 ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
 
 !!! warning "Limitazione"
@@ -58,11 +56,17 @@ ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
 
 1. **Prima il server**, quando le note di rilascio lo richiedono. Era il caso della 2.1.0
    (senza un server aggiornato, un dispositivo revocato non cancella nulla) e della 2.2.0
-   (limiti di risorse del server). Aggiorni `hirzla-audit-verify` insieme a `hirzlad`. Vedere
+   (limiti di risorse del server). Per la 2.3.0, esegua un backup della directory dei dati del
+   server prima di aggiornarlo: può passare alla versione 6, senza ritorno. Aggiorni
+   `hirzla-audit-verify` insieme a `hirzlad`. Vedere
    [Aggiornare il server](../administrer/mise-a-jour.md).
-2. **Poi le postazioni**, ciascuna con i propri tempi.
+2. **Poi le postazioni**, ciascuna con i propri tempi. Prima di impostare la regola 11 (chiave
+   `source_maj`) in un criterio dell'organizzazione, aggiorni tutte le postazioni: una
+   postazione 2.2.0 o precedente rifiuta di aprire una cassaforte il cui criterio contiene
+   questa regola.
 
-Il protocollo di sincronizzazione non è cambiato dalla 1.0.0 alla 2.2.0: una postazione e un
+Il protocollo di sincronizzazione resta alla versione 1 dalla 1.0.0 alla 2.3.0 (la 2.3.0 vi
+apporta solo aggiunte compatibili): una postazione e un
 server di versioni diverse continuano a sincronizzarsi. In un armadietto condiviso che usa
 cartelle, tutte le postazioni devono avere almeno la 1.1.0.
 
@@ -100,9 +104,6 @@ pacchetto, affinché il gestore di pacchetti resti aggiornato. Dettagli:
 [Aggiornamento offline](../cli/mise-a-jour.md).
 
 ## Aggiornamento da una fonte configurata { #mise-a-jour-depuis-une-source-configuree }
-
-!!! note "Prossima versione"
-    Questa funzione (ADR 0094) arriva con la versione successiva alla 2.2.0.
 
 In **Impostazioni › Generali › Aggiornamento**, spunti **Cercare nuove versioni**. L'indirizzo
 proposto è quello delle versioni pubblicate su GitHub. Può sostituirlo con un mirror della Sua

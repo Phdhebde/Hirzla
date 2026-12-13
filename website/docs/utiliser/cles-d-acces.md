@@ -26,16 +26,10 @@ page `https` (cadre principal seulement). C'est pourquoi le mode est désactivé
 qu'il l'est, Hirzla ne lit aucune page. **Désactiver** retire ces scripts et rend l'autorisation
 au navigateur.
 
-!!! warning "Limite"
-    En version 2.2.0, la demande d'autorisation du navigateur ferme souvent la fenêtre de
-    l'extension avant la fin de l'activation. Si la carte indique encore « Désactivées » quand
-    vous la rouvrez, cliquez de nouveau sur **Activer** : l'autorisation est déjà donnée, aucune
-    question n'est reposée. Rechargez ensuite les onglets déjà ouverts.
-
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-    L'extension active le mode même quand la demande du navigateur ferme sa fenêtre, et l'étend
-    aux onglets `https` déjà ouverts.
+Depuis la version 2.3.0, l'activation aboutit même quand la demande d'autorisation du navigateur
+ferme la fenêtre de l'extension, et le mode s'étend aux onglets `https` déjà ouverts. Avec une
+extension 2.2.0, si la carte indique encore « Désactivées » quand vous la rouvrez, cliquez de
+nouveau sur **Activer**, puis rechargez les onglets déjà ouverts.
 
 ## Créer une clé d'accès
 
@@ -43,16 +37,15 @@ au navigateur.
    sécurité de votre compte).
 2. Une fenêtre « Nouvelle clé d'accès » de Hirzla s'ouvre : « Créer une clé d'accès Hirzla pour
    ce site : », avec le nom du site et du compte.
-3. Vérifiez le site affiché en haut, puis cliquez sur **Créer la clé d'accès**.
+3. Vérifiez le site affiché en haut. Choisissez au besoin le **Casier** et le **Dossier** où
+   ranger la clé, puis cliquez sur **Créer la clé d'accès**.
 
-La clé est rangée dans le casier personnel de votre coffre (avec plusieurs coffres ouverts : le
-coffre par défaut s'il est ouvert, sinon le premier coffre ouvert). Comme tout le casier
-personnel, elle reste sur cet appareil : elle n'est pas envoyée au serveur en mode Serveur.
-
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-    La fenêtre de création propose des listes « Casier » et « Dossier » pour choisir où ranger
-    la clé.
+Avec plusieurs coffres ouverts, la clé va dans le coffre par défaut s'il est ouvert, sinon dans
+le premier coffre ouvert. Par défaut, elle est rangée dans le casier personnel, à la racine
+(« Racine du casier ») : comme tout le casier personnel, elle reste sur cet appareil et n'est pas
+envoyée au serveur en mode Serveur. En mode Serveur, la liste **Casier** propose aussi les
+casiers partagés où votre rôle est Éditeur ou plus ; la clé est alors partagée avec les membres
+de ce casier, comme ses autres secrets.
 
 ## Se connecter avec une clé d'accès
 

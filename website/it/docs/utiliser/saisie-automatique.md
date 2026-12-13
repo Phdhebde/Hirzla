@@ -22,8 +22,7 @@ X11**.
 | Linux, sessione Wayland | No, nemmeno con XWayland: una sessione Wayland nasconde le sue finestre ai programmi X |
 | macOS | No |
 
-Su un sistema non supportato, il pulsante **Saisir dans une application…** (*Digita in
-un'applicazione…*) non compare sulla scheda del segreto.
+Su un sistema non supportato, il pulsante **Digita in un'applicazione…** non compare sulla scheda del segreto.
 
 !!! warning "Non ancora disponibile"
     Specificata (ADR 0072) ma non ancora implementata: la digitazione automatica su macOS.
@@ -33,14 +32,14 @@ un'applicazione…*) non compare sulla scheda del segreto.
 1. Nell'altra applicazione, posizionare il cursore nel campo desiderato.
 2. Tornare in Hirzla, aprire la scheda del segreto e fare clic su **Saisir dans une
    application…**.
-3. Sotto **Que saisir ?** (*Che cosa digitare?*), scegliere il valore, poi fare clic su
-   **Continuer** (*Continua*).
+3. Sotto **Cosa digitare?**, scegliere il valore, poi fare clic su
+   **Continua**.
 4. La finestra di Hirzla si riduce a icona. L'applicazione che riprende la tastiera entro 3
-   secondi viene individuata, poi Hirzla ritorna e mostra «Hirzla va saisir … de « titre » dans :»
+   secondi viene individuata, poi Hirzla ritorna e mostra «Hirzla va saisir … de “ titre ” dans :»
    (*Hirzla digiterà … di «titolo» in:*) seguito dal nome dell'applicazione, dal suo percorso e
    dal titolo della sua finestra.
-5. Verificare che sia proprio l'applicazione prevista, poi fare clic su **Saisir** (*Digita*).
-   Altrimenti, **Annuler** (*Annulla*).
+5. Verificare che sia proprio l'applicazione prevista, poi fare clic su **Digita**.
+   Altrimenti, **Annulla**.
 6. Hirzla digita il valore e annuncia «Saisi dans … Validez vous-même dans l'application.»
    (*Digitato in … Confermi Lei stesso nell'applicazione.*). Confermare nell'applicazione.
 
@@ -55,12 +54,12 @@ stessa annunciata. Se è cambiata, non viene digitato nulla.
 
 ## Che cosa può essere digitato { #ce-qui-peut-etre-saisi }
 
-| Tipo di segreto | Scelte proposte sotto «Que saisir ?» |
+| Tipo di segreto | Scelte proposte sotto «Cosa digitare?» |
 | --- | --- |
-| Password | «L'identifiant, Tab, puis le mot de passe» (*Il nome utente, Tab, poi la password*), «Le mot de passe» (*La password*), «L'identifiant» (*Il nome utente*), «Le contenu ou les notes (une seule ligne)» (*Il contenuto o le note, una sola riga*) |
-| Nota | «Le contenu ou les notes (une seule ligne)» |
-| Chiave SSH | «La phrase de passe» (*La passphrase*) |
-| Codice TOTP | «L'identifiant» (il codice stesso non viene proposto) |
+| Password | «Il nome utente, Tab, poi la password», «La password», «Il nome utente», «Il contenuto o le note (una sola riga)» |
+| Nota | «Il contenuto o le note (una sola riga)» |
+| Chiave SSH | «La passphrase» |
+| Codice TOTP | «Il nome utente» (il codice stesso non viene proposto) |
 | Connessione SSH, connessione RDP, passkey | Nessuna: il pulsante non compare |
 
 Vengono proposte solo le scelte il cui campo è compilato. Un segreto nel cestino non si può
@@ -69,21 +68,18 @@ controllo: una nota su più righe viene rifiutata.
 
 !!! warning "Non ancora disponibile"
     Specificata (ADR 0072) ma non ancora implementata: la digitazione del codice TOTP monouso.
-    Copiare il codice dalla scheda con **Copier le code TOTP** (*Copia il codice TOTP*).
+    Copiare il codice dalla scheda con **Copia il codice TOTP**.
 
 ## L'avviso e i terminali { #lavertissement-et-les-terminaux }
 
-- Nell'avviso, la casella **Ne plus m'avertir pour cette application** (*Non avvisarmi più per
-  questa applicazione*) salta questo passaggio la volta successiva: Hirzla digita non appena
+- Nell'avviso, la casella **Non avvisarmi più per questa applicazione** salta questo passaggio la volta successiva: Hirzla digita non appena
   l'applicazione viene individuata. L'elenco di queste applicazioni è specifico della
   postazione. Lo si gestisce in **Réglages › Général › Sur ce poste › Applications sans
   avertissement de saisie** (*Impostazioni › Generale › Su questa postazione › Applicazioni
-  senza avviso di digitazione*: **Avertir de nouveau**, *Avvisa di nuovo*, **Avertir de nouveau
+  senza avviso di digitazione*: **Avvisa di nuovo**, *Avvisa di nuovo*, **Avertir de nouveau
   pour toutes**, *Avvisa di nuovo per tutte*). Vedere [Impostazioni](reglages.md).
 - Per un terminale o una console (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty…), l'avviso
-  compare sempre, con la dicitura «C'est un terminal : ce qui y est saisi peut rester dans
-  l'historique des commandes.» (*È un terminale: ciò che vi viene digitato può restare nella
-  cronologia dei comandi.*). La casella non viene proposta.
+  compare sempre, con la dicitura «È un terminale: ciò che vi viene digitato può restare nella cronologia dei comandi.» La casella non viene proposta.
 
 ## Limitazioni { #limites }
 

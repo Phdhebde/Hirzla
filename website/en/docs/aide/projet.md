@@ -48,6 +48,7 @@ Product overview: [hirzla.fr](https://hirzla.fr/en/).
 | 1.2.0 | 2026-11-24 | Passkeys, editable addresses and tags |
 | 2.1.0 | 2026-12-01 | Several vaults per device, four-step onboarding, your devices and erasure on revocation, device-bound vault (macOS) |
 | 2.2.0 | 2026-12-03 | Vault deletion, `hirzlad` resource limits |
+| 2.3.0 | 2026-12-13 | Interface in five languages, updating from the application, organisation policy locker |
 
 Version 2.0.0 was never published: its new features arrived with 2.1.0. Details version by
 version are in [Feature status](../decouvrir/fonctions.md).
@@ -68,20 +69,6 @@ in French) has not yet been decided. See [Testing, review and evaluation](../sec
 This list states honestly what is progressing and what is not available. It contains no dates:
 nothing is promised.
 
-### Next version { #prochaine-version }
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0).
-
-- **AGPL-3.0-or-later licence only**, contributor agreement at version 1.1 (already in force
-  for the repository).
-- **Extension**: choice of locker and folder when saving a credential or a passkey; generated
-  password saved and then filled into the page (**Enregistrer et remplir**, *Save and fill*);
-  more reliable activation of passkeys.
-- **Organisation policy** (ADR 0086): account types and rules imposed on workstations, from the
-  command line (`hirzla organisation`) and on the server side (policy locker); the application
-  only displays refusal messages so far.
-
 ### In development { #en-developpement }
 
 !!! note "In development"
@@ -92,9 +79,8 @@ nothing is promised.
 ### Not yet available { #pas-encore-disponible }
 
 !!! warning "Not yet available"
-    Specified (ADR 0084, 0086, 0091, 0094…) but not yet implemented, or not yet merged.
+    Specified (ADR 0084, 0086, 0091…) but not yet implemented, or not yet merged.
 
-- Updating from a configured source (ADR 0094, under review, outside the development branch).
 - « Organisation » screens in the application (ADR 0086).
 - Approval by a second device before each unsealing (ADR 0084, proposed).
 - Leaving the server when a vault is deleted (ADR 0091, part B).

@@ -22,8 +22,7 @@ X11**.
 | Linux, sesión Wayland | No, ni siquiera con XWayland: una sesión Wayland oculta sus ventanas a los programas X |
 | macOS | No |
 
-En un sistema no compatible, el botón **Saisir dans une application…** (*Escribir en una
-aplicación…*) no aparece en la ficha del secreto.
+En un sistema no compatible, el botón **Escribir en una aplicación…** no aparece en la ficha del secreto.
 
 !!! warning "Aún no disponible"
     Especificado (ADR 0072) pero todavía no programado: la escritura automática en macOS.
@@ -31,15 +30,15 @@ aplicación…*) no aparece en la ficha del secreto.
 ## Escribir en una aplicación { #saisir-dans-une-application }
 
 1. En la otra aplicación, coloque el cursor en el campo deseado.
-2. Vuelva a Hirzla, abra la ficha del secreto y haga clic en **Saisir dans une application…**.
-3. En **Que saisir ?** (*¿Qué escribir?*), elija el valor y haga clic en **Continuer**
+2. Vuelva a Hirzla, abra la ficha del secreto y haga clic en **Escribir en una aplicación…**.
+3. En **¿Qué escribir?**, elija el valor y haga clic en **Continuer**
    (*Continuar*).
 4. La ventana de Hirzla se minimiza. Se identifica la aplicación que recupera el teclado en los
-   3 segundos siguientes; luego Hirzla vuelve y muestra «Hirzla va saisir … de « titre » dans :»
+   3 segundos siguientes; luego Hirzla vuelve y muestra «Hirzla va saisir … de “ titre ” dans :»
    (*Hirzla va a escribir … de «título» en:*), seguido del nombre de la aplicación, de su ruta y
    del título de su ventana.
-5. Compruebe que es realmente la aplicación esperada y haga clic en **Saisir** (*Escribir*). Si
-   no, **Annuler** (*Cancelar*).
+5. Compruebe que es realmente la aplicación esperada y haga clic en **Escribir**. Si
+   no, **Cancelar**.
 6. Hirzla escribe el valor y anuncia «Saisi dans … Validez vous-même dans l'application.»
    (*Escrito en … Confirme usted mismo en la aplicación.*). Confirme en la aplicación.
 
@@ -54,13 +53,13 @@ es la misma que la anunciada. Si ha cambiado, no se escribe nada.
 
 ## Qué se puede escribir { #ce-qui-peut-etre-saisi }
 
-| Tipo de secreto | Opciones ofrecidas en «Que saisir ?» |
+| Tipo de secreto | Opciones ofrecidas en «¿Qué escribir?» |
 | --- | --- |
-| Mot de passe (*Contraseña*) | «L'identifiant, Tab, puis le mot de passe» (*El usuario, Tab y luego la contraseña*), «Le mot de passe» (*La contraseña*), «L'identifiant» (*El usuario*), «Le contenu ou les notes (une seule ligne)» (*El contenido o las notas, una sola línea*) |
-| Note (*Nota*) | «Le contenu ou les notes (une seule ligne)» |
-| Clé SSH (*Clave SSH*) | «La phrase de passe» (*La frase de contraseña*) |
-| Code TOTP (*Código TOTP*) | «L'identifiant» (el código en sí no se ofrece) |
-| Connexion SSH, Connexion RDP, Clé d'accès (*Conexión SSH, Conexión RDP, Llave de acceso*) | Ninguna: el botón no aparece |
+| Contraseña | «El usuario, Tab y luego la contraseña», «La contraseña», «El usuario», «El contenido o las notas (una sola línea)» |
+| Nota | «El contenido o las notas (una sola línea)» |
+| Clave SSH | «La frase de contraseña» |
+| Código TOTP | «El usuario» (el código en sí no se ofrece) |
+| Conexión SSH, Conexión RDP, Llave de acceso | Ninguna: el botón no aparece |
 
 Solo se ofrecen las opciones cuyo campo está rellenado. Un secreto en la papelera no se puede
 escribir. El valor escrito no puede superar los 4096 caracteres ni contener caracteres de
@@ -68,21 +67,16 @@ control: una nota de varias líneas se rechaza.
 
 !!! warning "Aún no disponible"
     Especificado (ADR 0072) pero todavía no programado: la escritura del código TOTP de un solo
-    uso. Copie el código desde la ficha con **Copier le code TOTP** (*Copiar el código TOTP*).
+    uso. Copie el código desde la ficha con **Copiar el código TOTP**.
 
 ## El aviso y los terminales { #lavertissement-et-les-terminaux }
 
-- En el aviso, la casilla **Ne plus m'avertir pour cette application** (*No volver a avisarme
-  para esta aplicación*) omite este paso la vez siguiente: Hirzla escribe en cuanto identifica la
-  aplicación. La lista de estas aplicaciones es propia del equipo. Se gestiona en **Réglages ›
-  Général › Sur ce poste › Applications sans avertissement de saisie** (*Ajustes › General
-  › En este equipo › Aplicaciones sin aviso de escritura*), con **Avertir de nouveau** (*Volver a
-  avisar*) y **Avertir de nouveau pour toutes** (*Volver a avisar para todas*). Consulte
+- En el aviso, la casilla **No volver a avisarme para esta aplicación** omite este paso la vez siguiente: Hirzla escribe en cuanto identifica la
+  aplicación. La lista de estas aplicaciones es propia del equipo. Se gestiona en **Ajustes ›
+  General › En este equipo › Aplicaciones sin aviso de escritura**, con **Volver a avisar** y **Volver a avisar para todas**. Consulte
   [Ajustes](reglages.md).
 - Para un terminal o una consola (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty…), el aviso
-  se muestra siempre, con la mención «C'est un terminal : ce qui y est saisi peut rester dans
-  l'historique des commandes.» (*Es un terminal: lo que se escribe en él puede quedar en el
-  historial de comandos.*). La casilla no se ofrece en ese caso.
+  se muestra siempre, con la mención «Es un terminal: lo que se escribe puede quedar en el historial de comandos.» La casilla no se ofrece en ese caso.
 
 ## Limitaciones { #limites }
 

@@ -47,7 +47,7 @@ modo per aggravarli o aggirarli lo è.
 
 ## Versioni supportate { #versions-prises-en-charge }
 
-Solo l'**ultima versione pubblicata** riceve correzioni di sicurezza: la 2.2.0 a oggi. Aggiorni
+Solo l'**ultima versione pubblicata** riceve correzioni di sicurezza: la 2.3.0 a oggi. Aggiorni
 prima di segnalare un problema, e verifichi che sia ancora presente (veda
 [Aggiornare](../installer/mise-a-jour.md)).
 

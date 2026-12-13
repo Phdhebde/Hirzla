@@ -6,7 +6,7 @@ description: Límites de conexión, cuotas por casillero, retención y limitacio
 # Límites, cuotas y retención
 
 Esta página reúne los límites que aplica `hirzlad`, los que usted puede ajustar, el plazo de
-retención de los datos y las limitaciones conocidas de la versión 2.2.0.
+retención de los datos y las limitaciones conocidas de la versión 2.3.0.
 
 ## Límites de conexión ajustables { #bornes-de-connexion-reglables }
 

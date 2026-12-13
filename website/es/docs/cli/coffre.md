@@ -50,11 +50,10 @@ hirzla unlock --materiel [RANG]
 | `--materiel` | `RANG` opcional | primer método utilizable | Desbloquea con Windows Hello, Touch ID o una llave de seguridad FIDO2 en lugar de la contraseña. Desde 1.1.0. |
 
 Con `--materiel`, se pide el PIN de la llave FIDO2 si lo requiere y, después, la CLI muestra
-la instrucción del gesto («Touchez votre clé…», *toque su llave*). Si falla, la contraseña
+la instrucción del gesto («Toque su llave de seguridad…»). Si falla, la contraseña
 maestra sigue desbloqueando la bóveda.
 
-Respuesta: «Coffre ouvert. Verrouillage automatique après N s d'inactivité.» (*bóveda
-desbloqueada; bloqueo automático tras N s de inactividad*)
+Respuesta: «Bóveda desbloqueada. Bloqueo automático tras N s de inactividad.»
 
 ```sh
 hirzla unlock --materiel
@@ -73,7 +72,7 @@ hirzla status
 
 | Comando | Efecto |
 | --- | --- |
-| `lock` | Bloquea la bóveda. Respuesta: «Coffre verrouillé.» (*bóveda bloqueada*) |
+| `lock` | Bloquea la bóveda. Respuesta: «Bóveda bloqueada.» |
 | `stop` | Bloquea la bóveda y detiene el núcleo. |
 | `status` | Muestra la bóveda de destino (alias y ruta si está registrada), la versión del núcleo, el estado, el bloqueo automático, el borrado del portapapeles y las protecciones de la memoria (bloqueada, volcados prohibidos, depuración prohibida). |
 
@@ -114,7 +113,7 @@ menos 12 caracteres cuando se introduce en el terminal).
 hirzla passwd
 ```
 
-Ninguna opción. Respuesta: «Mot de passe maître changé.» (*contraseña maestra cambiada*)
+Ninguna opción. Respuesta: «Contraseña maestra cambiada.»
 
 ```sh
 hirzla passwd
@@ -159,8 +158,7 @@ pública del método en su sesión y dispusiera más adelante de un ordenador cu
 recuperar el secreto de ese método y desbloquear, sin la contraseña maestra, una copia de la
 bóveda tomada ese día. Las llaves FIDO2 no presentan este riesgo.
 
-Respuesta: «X ajouté au rang N. Le mot de passe maître reste valable.» (*X añadido en el rango
-N; la contraseña maestra sigue siendo válida*)
+Respuesta: «X añadido en la posición N. La contraseña maestra sigue siendo válida.»
 
 ```sh
 hirzla methods add fido2
@@ -372,7 +370,7 @@ Ninguna opción. Desarrollo:
 2. Vuelva a escribir el alias de la bóveda.
 3. La bóveda se bloquea y, después, se pide la contraseña maestra.
 
-Respuesta: «Coffre « ALIAS » supprimé de cet appareil.» (*bóveda «ALIAS» eliminada de este
+Respuesta: «Coffre “ ALIAS ” supprimé de cet appareil.» (*bóveda «ALIAS» eliminada de este
 dispositivo*)
 
 ```sh

@@ -13,14 +13,13 @@ versión lo anuncian con la 1.1.0).
 
 ## Guardar una clave SSH { #ranger-une-cle-ssh }
 
-1. Haga clic en **Nouveau secret** (*Nuevo secreto*), tipo **Clé SSH** (*Clave SSH*).
-2. Indique un **Titre** (*Título*).
-3. «Fichier de la clé privée» (*Archivo de la clave privada*): haga clic en **Choisir…**
+1. Haga clic en **Nuevo secreto**, tipo **Clave SSH**.
+2. Indique un **Título**.
+3. «Archivo de la clave privada»: haga clic en **Choisir…**
    (*Elegir…*) y seleccione su clave (formato OpenSSH, que empieza por
    `-----BEGIN OPENSSH PRIVATE KEY-----`).
-4. Si la clave está protegida, escriba su «Phrase de passe de la clé (si elle en a une)» (*Frase
-   de contraseña de la clave, si tiene una*).
-5. Añada si lo necesita un **Identifiant** (*Usuario*) y etiquetas y, luego, **Enregistrer**
+4. Si la clave está protegida, escriba su «Frase de contraseña de la clave (si tiene una)».
+5. Añada si lo necesita un **Usuario** y etiquetas y, luego, **Enregistrer**
    (*Guardar*).
 
 Si junto a la clave hay un archivo `.pub`, la clave pública se guarda con ella. El archivo
@@ -29,8 +28,7 @@ original no se modifica.
 ![Formulario Nouveau secret de tipo Clé SSH: archivo de la clave privada, frase de contraseña, usuario](/assets/captures/nouvelle-cle-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Formulario Nouveau secret de tipo Clé SSH: archivo de la clave privada, frase de contraseña, usuario](/assets/captures/nouvelle-cle-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-La ficha de una clave SSH muestra la «Clé publique» (*Clave pública*), con el botón **Copier la
-clé publique** (*Copiar la clave pública*), y la «Phrase de passe» (*Frase de contraseña*),
+La ficha de una clave SSH muestra la «Clave pública», con el botón **Copiar la clave pública**, y la «Frase de contraseña»,
 sellada.
 
 !!! warning "Limitación"
@@ -41,21 +39,21 @@ sellada.
 
 ## Crear una conexión SSH { #creer-une-connexion-ssh }
 
-1. Haga clic en **Nouveau secret**, tipo **Connexion SSH** (*Conexión SSH*).
+1. Haga clic en **Nuevo secreto**, tipo **Conexión SSH**.
 2. Rellene:
 
     | Campo | Contenido |
     | --- | --- |
-    | Titre (*Título*) | Obligatorio |
+    | Título | Obligatorio |
     | Hôte (nom ou adresse) (*Host, nombre o dirección*) | Obligatorio: nombre de la máquina o dirección IP |
-    | Port (*Puerto*) | Opcional, de 1 a 65535; 22 de forma predeterminada |
-    | Identifiant (*Usuario*) | La cuenta en la máquina |
-    | Mot de passe (*Contraseña*) | Opcional; **Générer** (*Generar*) crea una |
-    | Clé SSH du coffre (*Clave SSH de la bóveda*) | Una clave SSH ya guardada en la bóveda |
+    | Puerto | Opcional, de 1 a 65535; 22 de forma predeterminada |
+    | Usuario | La cuenta en la máquina |
+    | Contraseña | Opcional; **Generar** crea una |
+    | Clave SSH de la bóveda | Una clave SSH ya guardada en la bóveda |
     | Rebond (connexion SSH par laquelle passer) (*Host de salto, conexión SSH por la que pasar*) | Otra conexión SSH que hace de bastión |
-    | Empreinte de la clé de l'hôte (*Huella de la clave del host*) | Opcional: `SHA256:` seguido de 43 caracteres |
+    | Huella de la clave del host | Opcional: `SHA256:` seguido de 43 caracteres |
 
-3. Añada si lo necesita etiquetas y notas, marque **Favori** (*Favorito*) y, luego,
+3. Añada si lo necesita etiquetas y notas, marque **Favorito** y, luego,
    **Enregistrer**.
 
 ![Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y host de salto](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -63,17 +61,16 @@ sellada.
 
 ## Crear una conexión RDP { #creer-une-connexion-rdp }
 
-El mismo formulario con el tipo **Connexion RDP** (*Conexión RDP*): «Hôte», «Port» (3389 de forma
-predeterminada), «Identifiant», **Domaine** (*Dominio*), «Mot de passe», un host de salto SSH si la
+El mismo formulario con el tipo **Conexión RDP**: «Host», «Puerto» (3389 de forma
+predeterminada), «Usuario», **Dominio**, «Contraseña», un host de salto SSH si la
 máquina solo es accesible a través de un bastión, y la huella del certificado del servidor. Una
 conexión RDP no admite clave SSH.
 
 ## La ficha de una conexión { #la-fiche-dune-connexion }
 
-La ficha muestra el host y el puerto («port 22 (par défaut)», *puerto 22, predeterminado*), el
+La ficha muestra el host y el puerto («puerto 22 (predeterminado)»), el
 usuario, el dominio (RDP), la contraseña sellada, la clave SSH vinculada, la cadena completa de
-hosts de salto con la dirección de cada uno y la huella del host. Las acciones **Copier le mot de passe**
-(*Copiar la contraseña*), **Copier l'identifiant** (*Copiar el usuario*) y **Saisir dans une
+hosts de salto con la dirección de cada uno y la huella del host. Las acciones **Copiar la contraseña**, **Copiar el usuario** y **Saisir dans une
 application…** (*Escribir en una aplicación…*; consulte [Escritura automática](saisie-automatique.md))
 están arriba.
 
@@ -92,23 +89,23 @@ destino, la ficha lo indica:
 
 | Mensaje | Causa |
 | --- | --- |
-| «Lien rompu : la cible est absente de ce poste» (*Vínculo roto: el destino no está en este equipo*) | Secreto eliminado, o en un casillero que usted no puede leer |
-| «Cible à la corbeille» (*Destino en la papelera*) | Restaure el destino o elija otro |
-| «Lien refusé : la cible n'est pas du type attendu» (*Vínculo rechazado: el destino no es del tipo esperado*) | El vínculo no apunta a una clave SSH ni a una conexión SSH |
-| «Chaîne de rebonds trop longue ou qui boucle» (*Cadena de hosts de salto demasiado larga o en bucle*) | Más de 8 hosts de salto, o A pasa por B, que pasa por A |
+| «Enlace roto: el destino no está en este equipo» | Secreto eliminado, o en un casillero que usted no puede leer |
+| «Destino en la papelera» | Restaure el destino o elija otro |
+| «Enlace rechazado: el destino no es del tipo esperado» | El vínculo no apunta a una clave SSH ni a una conexión SSH |
+| «Cadena de hosts de salto demasiado larga o en bucle» | Más de 8 hosts de salto, o A pasa por B, que pasa por A |
 
 En un casillero compartido se permite un vínculo hacia su casillero personal, pero los demás
 miembros lo ven roto.
 
 ## Encontrar sus conexiones { #retrouver-vos-connexions }
 
-La pastilla **Connexions** (*Conexiones*), encima de la lista, reúne las conexiones SSH y RDP; la
-pastilla **Clés SSH** (*Claves SSH*) reúne las claves.
+La pastilla **Conexiones**, encima de la lista, reúne las conexiones SSH y RDP; la
+pastilla **Claves SSH** reúne las claves.
 
 ## Modificar una conexión { #modifier-une-connexion }
 
-Haga clic en **Modifier** (*Modificar*). Deje la contraseña vacía para conservarla, o marque
-**Effacer le mot de passe actuel** (*Borrar la contraseña actual*). Los demás campos se cambian
+Haga clic en **Modificar**. Deje la contraseña vacía para conservarla, o marque
+**Borrar la contraseña actual**. Los demás campos se cambian
 directamente.
 
 ## La bóveda no abre sesiones { #le-coffre-nouvre-pas-de-session }
@@ -116,7 +113,7 @@ directamente.
 Hirzla no inicia ningún cliente SSH ni de Escritorio remoto, no mantiene un agente SSH y no entrega
 la contraseña al cliente RDP. Para conectarse:
 
-1. copie el usuario y la contraseña desde la ficha, o use **Saisir dans une application…** en la
+1. copie el usuario y la contraseña desde la ficha, o use **Escribir en una aplicación…** en la
    ventana del cliente;
 2. compare la huella que muestra su cliente con la de la ficha;
 3. para una conexión con clave, use su propio archivo de clave.

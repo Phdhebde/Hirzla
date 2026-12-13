@@ -19,7 +19,7 @@ Rechte. Ordner gibt es seit Version 1.1.0.
 
 ## Die Schließfächer Ihres Tresors { #les-casiers-de-votre-coffre }
 
-Der Bereich „Casiers“ (*Schließfächer*) in der linken Leiste listet die Schließfächer des Tresors
+Der Bereich „Schließfächer“ in der linken Leiste listet die Schließfächer des Tresors
 auf:
 
 - das **persönliche Schließfach**, das mit dem Tresor erstellt wird. CSV- und KeePass-Importe
@@ -30,15 +30,13 @@ auf:
 - im Server-Modus die **geteilten Schließfächer**, deren Mitglied Sie sind.
 
 Ein Klick auf ein Schließfach zeigt die Geheimnisse, die **in seiner obersten Ebene** liegen; die
-Geheimnisse in Ordnern erscheinen, wenn Sie den Ordner öffnen. **Tous les secrets** (*Alle
-Geheimnisse*) zeigt alles, unabhängig von der Ablage.
+Geheimnisse in Ordnern erscheinen, wenn Sie den Ordner öffnen. **Alle Geheimnisse** zeigt alles, unabhängig von der Ablage.
 
 ### Geteilte Schließfächer { #casiers-partages }
 
 Im Server-Modus erstellt **Nouveau casier partagé…** (*Neues geteiltes Schließfach …*; unter der
 Liste der Schließfächer) ein Schließfach, das Sie für andere Mitglieder öffnen können. Die
-Kopfzeile eines geteilten Schließfachs nennt Ihre Rolle („Casier partagé · votre rôle : …“,
-*Geteiltes Schließfach · Ihre Rolle: …*) und bietet **Membres et rôles** (*Mitglieder und Rollen*)
+Kopfzeile eines geteilten Schließfachs nennt Ihre Rolle („Geteiltes Schließfach · Ihre Rolle: …“) und bietet **Mitglieder und Rollen**
 an. Siehe [Geteilte Schließfächer und Rollen](../equipe/casiers-partages.md).
 
 !!! warning "Einschränkung"
@@ -58,25 +56,25 @@ Pfad (zum Beispiel „Personnel / Finances“) und vier Schaltflächen.
 
 1. Wählen Sie das Schließfach (für einen Ordner in der obersten Ebene) oder den übergeordneten
    Ordner.
-2. Klicken Sie auf **Nouveau dossier** (*Neuer Ordner*).
+2. Klicken Sie auf **Neuer Ordner**.
 3. Geben Sie den „Nom du dossier“ (*Ordnername*; höchstens 255 Byte) ein und klicken Sie auf
-   **Créer le dossier** (*Ordner erstellen*).
+   **Ordner erstellen**.
 
 Der Ordner erscheint in der linken Leiste unter seinem übergeordneten Element; die Schaltflächen
-**Déplier** (*Aufklappen*) und **Replier** (*Zuklappen*) öffnen oder schließen die Baumstruktur.
+**Ausklappen** und **Einklappen** öffnen oder schließen die Baumstruktur.
 Zwei benachbarte Ordner dürfen denselben Namen tragen.
 
 ### Ordner umbenennen { #renommer-un-dossier }
 
-Wählen Sie den Ordner, klicken Sie auf **Renommer** (*Umbenennen*), geben Sie den neuen Namen ein
-und klicken Sie dann auf **Renommer**.
+Wählen Sie den Ordner, klicken Sie auf **Umbenennen**, geben Sie den neuen Namen ein
+und klicken Sie dann auf **Umbenennen**.
 
 ### Ordner verschieben { #deplacer-un-dossier }
 
-1. Wählen Sie den Ordner und dann **Déplacer…** (*Verschieben …*).
-2. Wählen Sie unter „Destination“ (*Ziel*) einen anderen Ordner desselben Schließfachs oder
-   **Racine du casier** (*Oberste Ebene des Schließfachs*).
-3. Klicken Sie auf **Déplacer** (*Verschieben*).
+1. Wählen Sie den Ordner und dann **Verschieben…**.
+2. Wählen Sie unter „Ziel“ einen anderen Ordner desselben Schließfachs oder
+   **Oberste Ebene des Schließfachs**.
+3. Klicken Sie auf **Verschieben**.
 
 Der Ordner wird mit seinen Unterordnern und Geheimnissen verschoben. Er kann weder unter sich
 selbst noch unter einen seiner Nachkommen noch in ein anderes Schließfach verschoben werden.
@@ -86,13 +84,10 @@ selbst noch unter einen seiner Nachkommen noch in ein anderes Schließfach versc
 
 ### Ordner löschen { #supprimer-un-dossier }
 
-Wählen Sie den Ordner und dann **Supprimer…** (*Löschen …*). Die Bestätigung „Supprimer le
-dossier ?“ (*Ordner löschen?*) nennt die Unterordner, die mitgelöscht werden, und ob Geheimnisse
-in den Papierkorb wandern. Nach der Bestätigung meldet die Anwendung zum Beispiel „Dossier
-supprimé ; 3 secrets mis à la corbeille.“ (*Ordner gelöscht; 3 Geheimnisse in den Papierkorb
-verschoben.*).
+Wählen Sie den Ordner und dann **Löschen…**. Die Bestätigung „Ordner löschen?“ nennt die Unterordner, die mitgelöscht werden, und ob Geheimnisse
+in den Papierkorb wandern. Nach der Bestätigung meldet die Anwendung zum Beispiel „Ordner gelöscht; 3 Geheimnisse in den Papierkorb verschoben.“
 
-Die Geheimnisse werden nicht gelöscht: Sie liegen im **Corbeille** (*Papierkorb*), aus dem Sie sie
+Die Geheimnisse werden nicht gelöscht: Sie liegen im **Papierkorb**, aus dem Sie sie
 wiederherstellen können. Ein wiederhergestelltes Geheimnis, dessen Ordner nicht mehr existiert,
 erscheint im nächstgelegenen übergeordneten Ordner oder in der obersten Ebene.
 
@@ -100,8 +95,8 @@ erscheint im nächstgelegenen übergeordneten Ordner oder in der obersten Ebene.
 
 - **Beim Erstellen**: Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet
   in diesem Ordner.
-- **Danach**: Wählen Sie in der Detailansicht Menü **⋯** › **Déplacer…**, wählen Sie das Ziel und
-  klicken Sie auf **Déplacer**. „Le secret reste dans son casier : seul son rangement change.“
+- **Danach**: Wählen Sie in der Detailansicht Menü **⋯** › **Verschieben…**, wählen Sie das Ziel und
+  klicken Sie auf **Verschieben**. „Das Geheimnis bleibt in seinem Schließfach: Nur seine Ablage ändert sich.“
   (*Das Geheimnis bleibt in seinem Schließfach: Nur seine Ablage ändert sich.*) Dieses Menü
   erscheint nur, wenn das Schließfach mindestens einen Ordner hat.
 

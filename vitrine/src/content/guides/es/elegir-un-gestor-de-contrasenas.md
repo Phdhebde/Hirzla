@@ -37,7 +37,7 @@ Un gestor de contraseñas permite tener una contraseña larga, aleatoria y disti
 
 La ANSSI (la agencia nacional de ciberseguridad de Francia) recomienda explícitamente «utilizar una bóveda de contraseñas» en sus recomendaciones sobre la autenticación. Cybermalveillance.gouv.fr, el servicio público francés de asistencia frente a los ciberataques, también lo aconseja, en lugar de apuntar las contraseñas o guardarlas en un archivo sin protección. El NIST, en su publicación SP 800-63B, pide a los sitios que acepten los gestores de contraseñas y la acción de pegar.
 
-La pregunta no es, por tanto, «¿hace falta un gestor?», sino «¿cuál, y para qué uso?».
+La pregunta no es, por tanto, «¿hace falta un gestor?», sino «¿cuál, y para qué uso?»
 
 ## Empezar por su modelo de amenazas
 
@@ -138,7 +138,6 @@ Hirzla es un gestor de contraseñas libre (AGPL-3.0) y gratuito para Windows, ma
 - Sin interfaz web ni servicio alojado por el editor.
 - Ninguna auditoría externa independiente publicada hasta la fecha. Hirzla está diseñado según las recomendaciones de la ANSSI. Ni certificado ni cualificado hasta la fecha.
 - Los instaladores no están firmados con Authenticode ni por Apple: Windows y macOS muestran una advertencia durante la instalación.
-- La interfaz de la aplicación solo está disponible en francés por ahora.
 
 Si necesita un teléfono desde hoy, Hirzla todavía no responde a su necesidad. Si busca una bóveda local o autoalojada, sin depender de un servicio en línea, merece la pena compararlo con los demás. La [comparativa de gestores de contraseñas](/es/comparativa/) enfrenta Hirzla a otras herramientas, y la página [Hirzla, gestor de código abierto](/es/gestor-de-contrasenas-de-codigo-abierto/) detalla lo que contiene.
 

@@ -115,7 +115,6 @@ Una migración solo termina cuando la herramienta antigua deja de ser la referen
 Hirzla hace algunas cosas de forma distinta a KeePass o Bitwarden, y es mejor saberlo antes de migrar:
 
 - **Solo aplicaciones de escritorio.** Hirzla funciona en Windows 10 y 11, macOS 11 y posteriores (solo con chip de Apple) y Linux x86-64. Las aplicaciones para Android e iOS están en desarrollo, todavía no publicadas.
-- **Interfaz en francés.** Por ahora, la aplicación Hirzla solo está disponible en francés.
 - **Extensión instalada a mano.** La extensión para Firefox y los navegadores Chromium no está en las tiendas: se carga manualmente, declarando un host nativo.
 - **Ningún servicio en línea.** En modo Self, su bóveda permanece en su equipo. Para sincronizar varios dispositivos o compartir en equipo, hace falta un servidor `hirzlad` que usted aloje (consulte la página [Hirzla en modo Servidor](/es/servidor/)).
 - **Instaladores sin firma de Microsoft ni de Apple.** SmartScreen y Gatekeeper muestran una advertencia durante la instalación; la página [Descargar](/es/descargar/) ofrece más detalles.
