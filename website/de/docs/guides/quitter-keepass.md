@@ -93,7 +93,7 @@ Alles wird in das **persönliche Schließfach** importiert. Die Einträge einer 
 selben Ordner, den Sie anschließend umbenennen oder verschieben können.
 
 !!! warning "Einschränkung"
-    Die importierten Anhänge werden verschlüsselt im Tresor aufbewahrt, aber die Anwendung 2.2.0
+    Die importierten Anhänge werden verschlüsselt im Tresor aufbewahrt, aber die Anwendung 2.3.0
     kann sie noch nicht anzeigen oder herunterladen, und die Kommandozeile ebenso wenig. Sie
     werden übernommen, wenn Sie das Schließfach exportieren. Behalten Sie Ihre KeePass-Datenbank,
     solange Sie einen Anhang noch brauchen könnten.

@@ -7,7 +7,7 @@ description: Die Erweiterung des Passwort-Managers Hirzla in Firefox, Chrome, Ed
 
 Die Hirzla-Erweiterung füllt Ihre Zugangsdaten aus und bietet Ihre Passkeys in Firefox (128 und
 neuer) und in Chromium-Browsern (Chrome, Chromium, Edge, Brave, Version 121 und neuer) an. Sie
-ist in keinem Store veröffentlicht: Sie laden sie aus der Datei `hirzla-extension-2.2.0.zip` und
+ist in keinem Store veröffentlicht: Sie laden sie aus der Datei `hirzla-extension-2.3.0.zip` und
 registrieren dann manuell den **nativen Host**, das kleine Programm `hirzla-native-host`, das sie
 mit dem Kern verbindet.
 
@@ -23,7 +23,7 @@ Die Installation erfolgt in drei Schritten: Erweiterung laden, nativen Host regi
 
 ## 1. Die Erweiterung laden { #1-charger-lextension }
 
-Entpacken Sie `hirzla-extension-2.2.0.zip` in einen Ordner, den Sie behalten (zum Beispiel
+Entpacken Sie `hirzla-extension-2.3.0.zip` in einen Ordner, den Sie behalten (zum Beispiel
 `~/hirzla-extension`). Die Datei `manifest.json` liegt im Stammverzeichnis dieses Ordners.
 
 === "Firefox"

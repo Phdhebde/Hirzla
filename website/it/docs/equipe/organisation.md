@@ -1,20 +1,17 @@
 ---
 title: Tipi di account e criterio dell'organizzazione
-description: "Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione firmato in modalità Server: prossima versione, solo da CLI."
+description: "Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione firmato in modalità Server, da riga di comando, dalla versione 2.3.0."
 ---
 
 # Tipi di account e criterio dell'organizzazione
 
 I tipi di account e il criterio dell'organizzazione consentono ai proprietari di
 un'organizzazione di imporre regole alle casseforti collegate al loro server: tempo massimo di
-blocco, metodi di sblocco ammessi, esportazione vietata, scadenza di un fornitore esterno. Queste
-funzioni (ADR 0086, lotto A) non fanno parte di **alcuna versione pubblicata**: esistono sul ramo
-di sviluppo, solo da riga di comando.
+blocco, metodi di sblocco ammessi, esportazione vietata, scadenza di un fornitore esterno,
+fonte degli aggiornamenti. Queste funzioni (ADR 0086, lotto A) esistono dalla versione 2.3.0,
+solo da riga di comando.
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-Tutto ciò che segue descrive questo ramo. L'applicazione per computer non ha **alcuna
+L'applicazione per computer non ha **alcuna
 schermata** per queste funzioni: mostra solo i messaggi di rifiuto che esse provocano. Proporre
 un criterio dall'applicazione dà come risposta «Une politique d'organisation se propose avec
 « hirzla organisation ».» (*Un criterio dell'organizzazione si propone con «hirzla
@@ -67,6 +64,7 @@ il quorum dei proprietari dell'armadietto del criterio, come le altre
 | `presse_papiers_max` | Tempo massimo di cancellazione degli appunti | Secondi, da 5 a 600 |
 | `copie_entre_coffres` | Copia di segreti verso un'altra cassaforte | `oui` o `non` |
 | `export` | Esportazione cifrata di un armadietto | `oui` o `non` |
+| `source_maj` | Fonte della ricerca degli aggiornamenti (regola 11) | `aucune` (ricerca vietata) o un indirizzo `https://` (fonte imposta) |
 
 - Per ogni impostazione, il nucleo applica la più restrittiva tra la regola e l'impostazione
   locale della cassaforte. L'impostazione locale non viene riscritta: torna in vigore se la regola
@@ -77,6 +75,9 @@ il quorum dei proprietari dell'armadietto del criterio, come le altre
 - Un criterio che la postazione non sa leggere mantiene la cassaforte bloccata: «Il criterio dell'organizzazione non è leggibile da questa versione di Hirzla: la cassaforte resta bloccata. Aggiorni Hirzla.»
 - Un'azione rifiutata dal criterio mostra «Rifiutato dal criterio dell'organizzazione.»
   (*Rifiutato dal criterio dell'organizzazione.*); un account giunto a scadenza, «Il Suo account ha raggiunto la scadenza: la cassaforte resta bloccata. Chieda una proroga a un proprietario dell'organizzazione.»
+- Una postazione 2.2.0 o precedente non sa leggere la regola `source_maj` e rifiuta di aprire
+  la cassaforte: aggiorni tutte le postazioni prima di impostarla. Vedere
+  [Aggiornare](../installer/mise-a-jour.md#pour-un-administrateur).
 - Il criterio si applica solo in modalità Server. In modalità Self esistono solo le impostazioni
   locali.
 
@@ -112,7 +113,7 @@ Vedere [Server, dispositivi, approvazioni](../cli/serveur.md).
 ## Compatibilità { #compatibilite }
 
 Una volta registrato l'armadietto del criterio, `hirzlad` produce link di invito versione 2, che
-Hirzla 2.2.0 rifiuta. L'amministratore può ancora produrre un link della versione precedente con
+Hirzla 2.2.0 o precedente rifiuta. L'amministratore può ancora produrre un link della versione precedente con
 `hirzlad invitation --v1`.
 
 ## Limitazioni { #limites }

@@ -7,7 +7,7 @@ description: "Cree su bóveda de contraseñas Hirzla en cuatro pasos: contraseñ
 
 En el primer inicio, Hirzla le guía en cuatro pasos: bienvenida, contraseña maestra, kit de
 recuperación y primeros secretos. Obtiene una bóveda local en modo Self, cifrada en su equipo, que
-funciona sin servidor y sin conexión. Este recorrido corresponde a la versión 2.2.0.
+funciona sin servidor y sin conexión. Este recorrido corresponde a la versión 2.3.0.
 
 Primero hay que [instalar](../installer/index.md) Hirzla. Al iniciarse, la aplicación muestra
 «Conectando con el núcleo…» mientras arranca el núcleo, el único proceso

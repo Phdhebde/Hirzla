@@ -5,7 +5,7 @@ description: "Questions fréquentes sur Hirzla, gestionnaire de mots de passe op
 
 # Questions fréquentes
 
-Réponses courtes aux questions les plus posées sur Hirzla, version 2.2.0. Chaque réponse renvoie
+Réponses courtes aux questions les plus posées sur Hirzla, version 2.3.0. Chaque réponse renvoie
 à la page qui détaille le sujet.
 
 ## Généralités

@@ -48,14 +48,12 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 | Schlüsseldatei | XML Version 1.0 und 2.0, Datei mit 32 Byte, 64 Hexadezimalzeichen oder jede andere Datei (über ihren SHA-256-Hash), wie bei KeePass | Eine unlesbare XML-Schlüsseldatei |
 | Größe | Bis zu 64 MiB Dateigröße | Darüber |
 
-!!! warning "Einschränkung"
-    Eine wegen ihres Formats abgelehnte Datenbank zeigt noch eine alte Meldung an: „seules les
-    bases KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul
-    sont importées“ (*nur KDBX-4-Datenbanken (Argon2d oder Argon2id, AES-256 oder ChaCha20), die
-    nur durch ein Passwort geschützt sind, werden importiert*). Diese Meldung ist falsch:
-    KDBX-3.1-Datenbanken, AES-KDF und Schlüsseldateien werden akzeptiert. Die Ablehnung beruht
-    auf einem anderen Punkt der obigen Tabelle, meist Twofish oder einer KDBX-2-Datenbank. Die
-    nächste Version zeigt eine korrekte Meldung an.
+In der Anwendung zeigt eine wegen ihres Formats abgelehnte Datenbank „KeePass-Datenbank nicht unterstützt:
+Importiert werden nur KDBX-3.1- und KDBX-4-Datenbanken, die durch ein Passwort, eine
+Schlüsseldatei oder beides geschützt sind.“ an. Die Ablehnung beruht auf einem Punkt der obigen
+Tabelle, meist Twofish oder einer KDBX-2-Datenbank. Die Versionen 2.2.0 und älter zeigten
+stattdessen eine falsche Meldung, die nur KDBX-4-Datenbanken mit reinem Passwortschutz
+nannte.
 
 ### Was übernommen wird { #ce-qui-est-repris }
 
@@ -72,7 +70,7 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 | Verlauf der Einträge, KeePass-Papierkorb | Nicht importiert, im Bericht gezählt |
 
 !!! warning "Einschränkung"
-    Importierte Dateianhänge werden im Tresor aufbewahrt, aber die Anwendung 2.2.0 kann sie noch
+    Importierte Dateianhänge werden im Tresor aufbewahrt, aber die Anwendung 2.3.0 kann sie noch
     nicht anzeigen oder auf der Festplatte speichern. Sie begleiten das Geheimnis in einem
     [Schließfach-Export](exporter-un-casier.md).
 

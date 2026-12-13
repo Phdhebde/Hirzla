@@ -42,7 +42,7 @@ alias*). A locked vault is never queried. See
 ## What goes through the command line { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registering an additional vault, renaming it, changing the default vault or removing it from the
-list cannot be done in the 2.2.0 application:
+list cannot be done in the 2.3.0 application:
 
 | Command | Effect |
 | --- | --- |

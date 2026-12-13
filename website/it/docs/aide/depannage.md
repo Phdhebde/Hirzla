@@ -5,7 +5,7 @@ description: "Risoluzione dei problemi di Hirzla: SmartScreen, Gatekeeper, acces
 
 # Risoluzione dei problemi
 
-Questa pagina aiuta a risolvere i problemi più comuni di Hirzla 2.2.0 partendo dal messaggio esatto
+Questa pagina aiuta a risolvere i problemi più comuni di Hirzla 2.3.0 partendo dal messaggio esatto
 visualizzato. I messaggi sono riportati come li mostra l'applicazione in italiano; i pochi ancora
 citati in francese sono seguiti dalla traduzione. Cerchi il messaggio con ++ctrl+f++ nel browser. I messaggi
 della riga di comando sono gli stessi, con l'iniziale minuscola e il prefisso `hirzla :`.
@@ -33,7 +33,7 @@ Il pacchetto `.pkg` non è firmato da Apple. Se macOS si rifiuta di aprirlo:
 3. Avviate di nuovo il pacchetto.
 
 Potete anche installarlo dalla riga di comando:
-`sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`. A seconda della versione di macOS, il clic
+`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. A seconda della versione di macOS, il clic
 destro › **Apri** potrebbe non bastare più. Vedere [Installare su macOS](../installer/macos.md).
 
 !!! warning "Limitazione"
@@ -45,7 +45,7 @@ destro › **Apri** potrebbe non bastare più. Vedere [Installare su macOS](../i
 
 Il pacchetto deb richiede `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` e
 `libgtk-3-0`; serve glibc 2.34 o successiva. Installate il file con
-`sudo apt install ./Hirzla_2.2.0_amd64.deb` (oppure `dnf install` per il pacchetto rpm), che risolve
+`sudo apt install ./Hirzla_2.3.0_amd64.deb` (oppure `dnf install` per il pacchetto rpm), che risolve
 le dipendenze. Su una distribuzione troppo vecchia, usate l'archivio della riga di comando.
 Vedere [Installare su Linux](../installer/linux.md).
 
@@ -85,7 +85,7 @@ tramite il collegamento **Password persa? Apri con il kit di recupero**. Senza k
 | «PIN della chiave di sicurezza richiesto o errato.» | Inserite il PIN della chiave in **PIN della chiave di sicurezza**. |
 | «La chiave di sicurezza è bloccata dopo troppi PIN errati. Sblocchi la cassaforte con la password principale.» | Aprite con la password; sbloccate o reimpostate la chiave con lo strumento del produttore, poi aggiungetela di nuovo. |
 | All'apertura viene proposto un solo metodo hardware | La schermata propone il primo metodo utilizzabile su questa postazione. Gli altri restano validi. |
-| Una cassaforte legata alla postazione appare come «Metodo sconosciuto» in **Impostazioni** › Sécurité › Déverrouillage | Limitazione dell'applicazione 2.2.0: la cassaforte legata si gestisce dalla riga di comando (`hirzla methods`). Si apre normalmente con la password principale. Corretto nella prossima versione. |
+| Una cassaforte legata alla postazione appare come «Metodo sconosciuto» in **Impostazioni › Sicurezza › Sblocco** | Applicazione 2.2.0 o precedente: la aggiorni. Dalla 2.3.0 appare come «Cassaforte legata al computer». La cassaforte legata si gestisce dalla riga di comando (`hirzla methods`) e si apre normalmente con la password principale. |
 
 In ogni caso, la password principale apre sempre la cassaforte.
 

@@ -5,7 +5,7 @@ description: Todos los ajustes de la aplicación Hirzla, pestaña por pestaña (
 
 # Referencia de los ajustes
 
-Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.2.0, con su valor
+Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.3.0, con su valor
 predeterminado y el lugar donde se guarda. Abra **Ajustes** en el panel
 izquierdo: sus tres pestañas, **General**, **Seguridad** y **Datos**, se recorren con el ratón o con ++arrow-left++ y ++arrow-right++. Los ajustes del modo
 Servidor están en la vista **Servidor**.
@@ -15,7 +15,8 @@ Los ajustes se guardan en tres lugares:
 | Dónde | Qué se guarda | Alcance |
 | --- | --- | --- |
 | En la bóveda | Bloqueo, portapapeles, suspensión, sesión | La bóveda, sea cual sea el equipo que la desbloquee |
-| En este equipo (`preferences.json`) | Área de notificación, avisos de escritura, permiso de Windows Hello / Touch ID | Este equipo |
+| En este equipo (`preferences.json`) | Idioma, área de notificación, avisos de escritura, permiso de Windows Hello / Touch ID | Este equipo |
+| En este equipo (`mise-a-jour.json`) | Búsqueda de nuevas versiones y su origen | Este equipo |
 | En la ventana de la aplicación | Tema, duración de visualización, sincronización automática, bloque «Primeros pasos» oculto | Este equipo |
 
 ![Ajustes, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -27,10 +28,14 @@ Los ajustes se guardan en tres lugares:
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
+| Idioma | Sistema, Français, English, Español, Italiano, Deutsch | Sistema |
 | Tema | El del sistema, Claro, Oscuro | El del sistema |
 | Tiempo de visualización de un secreto revelado | 5, 10, 15 o 30 segundos | 15 segundos |
 
-Estas dos opciones se aplican de inmediato.
+El tema y el tiempo de visualización se aplican de inmediato. Cambiar de idioma recarga la
+ventana; la bóveda conserva su estado. «Sistema» sigue el idioma del sistema; cuando no es
+ninguno de los cinco idiomas, la interfaz está en inglés. El idioma elegido vale también para la
+línea de comandos, salvo si `HIRZLA_LANG` o las variables de idioma del sistema indican otro.
 
 ### En este equipo { #sur-ce-poste }
 
@@ -48,6 +53,18 @@ Consulte [Escritura automática](saisie-automatique.md).
 
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+### Actualización { #mise-a-jour }
+
+| Ajuste | Opciones | Predeterminado |
+| --- | --- | --- |
+| Buscar nuevas versiones | Marcada o no | Desmarcada: Hirzla no contacta con ningún servidor |
+| Origen de actualización | Dirección `https://` que termina en `/` | Página de versiones publicadas en GitHub |
+
+**Buscar ahora** consulta el origen de inmediato. Una política de la organización o el archivo
+`mise-a-jour.conf` del equipo pueden imponer o prohibir el origen: la tarjeta lo indica («Ajuste
+fijado por su organización.»). Consulte
+[Actualizar](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Pestaña Seguridad { #onglet-securite }
 
@@ -73,11 +90,9 @@ lista de la aplicación.
 ![Tarjeta Coffre: bloqueo a los 5 minutos, portapapeles 30 segundos, suspensión y sesión marcadas](/assets/captures/reglages-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Coffre: bloqueo a los 5 minutos, portapapeles 30 segundos, suspensión y sesión marcadas](/assets/captures/reglages-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0). En modo
-    Servidor, una política de la organización podrá limitar el plazo de bloqueo y el de borrado
-    del portapapeles: se aplicará el valor más estricto. Consulte
-    [Tipos de cuenta y política de la organización](../equipe/organisation.md).
+En modo Servidor, una política de la organización puede limitar el plazo de bloqueo y el de
+borrado del portapapeles: se aplica el valor más estricto, y el ajuste de la bóveda no se
+sobrescribe. Consulte [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
 ### Contraseña maestra { #mot-de-passe-maitre }
 

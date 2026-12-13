@@ -8,7 +8,7 @@ description: "Hirzla practical guides: choose a master password, move from KeePa
 These guides answer practical questions that go beyond a single Hirzla screen: choosing a good
 master password, moving from another password manager to Hirzla, understanding why
 post-quantum encryption matters today, and deploying Hirzla on a network with no Internet
-access. They describe the published version 2.2.0.
+access. They describe the published version 2.3.0.
 
 | Guide | For whom | What you will find |
 | --- | --- | --- |

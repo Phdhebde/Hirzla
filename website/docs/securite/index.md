@@ -5,7 +5,7 @@ description: "Comment le gestionnaire de mots de passe Hirzla protège vos secre
 
 # Comment Hirzla protège vos secrets
 
-Cette page résume les protections de Hirzla 2.2.0 et renvoie vers les pages détaillées. En bref :
+Cette page résume les protections de Hirzla 2.3.0 et renvoie vers les pages détaillées. En bref :
 vos secrets sont chiffrés et déchiffrés sur votre poste, par un processus séparé (le noyau) qui
 seul détient les clés. Le serveur `hirzlad`, en mode Serveur, ne relaie que des données chiffrées
 et ne détient aucune clé capable de les ouvrir.

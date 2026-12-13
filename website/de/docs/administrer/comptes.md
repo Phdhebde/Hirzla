@@ -127,11 +127,8 @@ löschen**. Das Ausscheiden wird von den Arbeitsplätzen aus geregelt:
 
 ## Kontotypen und Richtlinien-Schließfach { #types-de-compte-et-casier-de-politique }
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-
-Die nächste Version führt Kontotypen (intern, externer Dienstleister, Maschine) und eine
-Organisationsrichtlinie ein, die ein Eigentümer in einem **Richtlinien-Schließfach** veröffentlicht
+Seit Version 2.3.0 kennt Hirzla Kontotypen (intern, externer Dienstleister, Maschine) und eine
+Organisationsrichtlinie, die ein Eigentümer in einem **Richtlinien-Schließfach** veröffentlicht
 (ADR 0086). Die Administration wählt oder ändert den Typ eines Kontos nicht; ihre Aufgabe
 beschränkt sich darauf:
 
@@ -151,7 +148,7 @@ beschränkt sich darauf:
    Version 2.2.0 oder älter lehnt einen Link in Version 2 ab: Die Option `--v1` erzeugt weiterhin
    einen Link in Version 1.
 
-In dieser Version lehnt der Server außerdem die Sitzung eines Kontos ab, dessen Ablaufdatum
+Der Server lehnt außerdem die Sitzung eines Kontos ab, dessen Ablaufdatum
 überschritten ist. Die Registrierung des Richtlinien-Schließfachs hebt das Datenverzeichnis auf
 Version 6, ohne Rückweg ([`hirzlad` aktualisieren](mise-a-jour.md)). Siehe auch
 [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).

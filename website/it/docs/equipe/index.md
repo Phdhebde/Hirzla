@@ -155,11 +155,8 @@ hirzla serveur sync
 Per creare subito una nuova cassaforte collegata al server, accanto a una cassaforte esistente:
 `hirzla coffres rejoindre ALIAS LIEN`. Vedere [Server, dispositivi, approvazioni](../cli/serveur.md).
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-Sul ramo di sviluppo, `hirzlad` produce un link di invito **versione 2** non appena
+Dalla versione 2.3.0, `hirzlad` produce un link di invito **versione 2** non appena
 l'organizzazione ha registrato un armadietto del criterio (vedere
-[Tipi di account e criterio dell'organizzazione](organisation.md)). Hirzla 2.2.0 rifiuta questo
-link come non valido; l'amministratore può produrre un link della versione precedente con
-`hirzlad invitation --v1`.
+[Tipi di account e criterio dell'organizzazione](organisation.md)). Hirzla 2.2.0 o precedente
+rifiuta questo link come non valido; l'amministratore può produrre un link della versione
+precedente con `hirzlad invitation --v1`.

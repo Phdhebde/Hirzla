@@ -26,16 +26,10 @@ Para ver las solicitudes de inicio de sesión de los sitios, la extensión debe 
 script en cada página `https` (solo en el marco principal). Por eso el modo está desactivado de
 forma predeterminada: mientras lo esté, Hirzla no lee ninguna página. **Desactivar** retira esos scripts y devuelve el permiso al navegador.
 
-!!! warning "Limitación"
-    En la versión 2.2.0, la solicitud de permiso del navegador suele cerrar la ventana de la
-    extensión antes de que termine la activación. Si la tarjeta sigue indicando «Désactivées»
-    cuando vuelve a abrirla, haga clic de nuevo en **Activer**: el permiso ya está concedido y no
-    se vuelve a preguntar nada. Después, vuelva a cargar las pestañas que ya estaban abiertas.
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0). La extensión
-    activa el modo aunque la solicitud del navegador cierre su ventana, y lo extiende a las
-    pestañas `https` ya abiertas.
+Desde la versión 2.3.0, la activación se completa aunque la solicitud de permiso del navegador
+cierre la ventana de la extensión, y el modo se extiende a las pestañas `https` ya abiertas. Con
+una extensión 2.2.0, si la tarjeta sigue indicando que está desactivado cuando vuelve a abrirla,
+haga clic de nuevo en **Activar** y vuelva a cargar las pestañas que ya estaban abiertas.
 
 ## Crear una llave de acceso { #creer-une-cle-dacces }
 
@@ -43,16 +37,15 @@ forma predeterminada: mientras lo esté, Hirzla no lee ninguna página. **Desact
    configuración de seguridad de su cuenta).
 2. Se abre una ventana «Nueva llave de acceso» de Hirzla: «Crear una llave de acceso de Hirzla para este sitio:», con el
    nombre del sitio y de la cuenta.
-3. Compruebe el sitio que aparece arriba y haga clic en **Crear la llave de acceso**.
+3. Compruebe el sitio que aparece arriba. Elija si es necesario el **Casillero** y la
+   **Carpeta** donde guardar la llave y haga clic en **Crear la llave de acceso**.
 
-La llave se guarda en el casillero personal de su bóveda (con varias bóvedas desbloqueadas: la
-bóveda predeterminada si está desbloqueada; si no, la primera bóveda desbloqueada). Como todo el
-casillero personal, permanece en este dispositivo: no se envía al servidor en modo Servidor.
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0). La ventana
-    de creación ofrece las listas «Casillero» y «Carpeta» para elegir dónde
-    guardar la llave.
+Con varias bóvedas desbloqueadas, la llave va a la bóveda predeterminada si está desbloqueada;
+si no, a la primera bóveda desbloqueada. De forma predeterminada se guarda en el casillero
+personal, en la raíz («Raíz del casillero»): como todo el casillero personal, permanece en este
+dispositivo y no se envía al servidor en modo Servidor. En modo Servidor, la lista **Casillero**
+ofrece también los casilleros compartidos en los que su rol es Editor o superior; la llave se
+comparte entonces con los miembros de ese casillero, como sus demás secretos.
 
 ## Iniciar sesión con una llave de acceso { #se-connecter-avec-une-cle-dacces }
 

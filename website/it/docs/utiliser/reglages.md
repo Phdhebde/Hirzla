@@ -5,7 +5,7 @@ description: Tutte le impostazioni dell'applicazione Hirzla, scheda per scheda (
 
 # Riferimento delle impostazioni
 
-Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.2.0, con il suo valore
+Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.3.0, con il suo valore
 predefinito e il luogo in cui è conservata. Aprire **Impostazioni** nel riquadro di
 sinistra: tre schede, **Generale**, **Sicurezza** e **Dati**,
 si scorrono con il mouse o con ++arrow-left++ e ++arrow-right++. Le impostazioni della modalità
@@ -16,7 +16,8 @@ Le impostazioni sono conservate in tre posti:
 | Dove | Che cosa vi è conservato | Ambito |
 | --- | --- | --- |
 | Nella cassaforte | Blocco, appunti, sospensione, sessione | La cassaforte, qualunque sia la postazione che la sblocca |
-| Su questa postazione (`preferences.json`) | Area di notifica, avvisi di digitazione, autorizzazione di Windows Hello / Touch ID | Questa postazione |
+| Su questa postazione (`preferences.json`) | Lingua, area di notifica, avvisi di digitazione, autorizzazione di Windows Hello / Touch ID | Questa postazione |
+| Su questa postazione (`mise-a-jour.json`) | Ricerca di nuove versioni e relativa fonte | Questa postazione |
 | Nella finestra dell'applicazione | Tema, durata di visualizzazione, sincronizzazione automatica, blocco «Per iniziare» nascosto | Questa postazione |
 
 ![Impostazioni, scheda Général: schede Affichage e Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -28,10 +29,14 @@ Le impostazioni sono conservate in tre posti:
 
 | Impostazione | Scelte | Predefinito |
 | --- | --- | --- |
+| Lingua | Sistema, Français, English, Español, Italiano, Deutsch | Sistema |
 | Tema | Quello del sistema, Chiaro, Scuro | Quello del sistema |
 | Durata di visualizzazione di un segreto rivelato | 5, 10, 15 o 30 secondi | 15 secondi |
 
-Queste due scelte si applicano immediatamente.
+Il tema e la durata di visualizzazione si applicano immediatamente. Cambiare lingua ricarica la
+finestra; la cassaforte resta nel suo stato. «Sistema» segue la lingua del sistema; quando non è
+nessuna delle cinque lingue, l'interfaccia è in inglese. La lingua scelta vale anche per la riga
+di comando, salvo se `HIRZLA_LANG` o le variabili di lingua del sistema ne indicano una.
 
 ### Su questa postazione { #sur-ce-poste }
 
@@ -50,6 +55,18 @@ Vedere [Digitazione automatica](saisie-automatique.md).
 
 ![Scheda Sur ce poste: area di notifica e applicazioni senza avviso di digitazione](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Sur ce poste: area di notifica e applicazioni senza avviso di digitazione](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+### Aggiornamento { #mise-a-jour }
+
+| Impostazione | Scelte | Predefinito |
+| --- | --- | --- |
+| Cercare nuove versioni | Spuntata o no | Non spuntata: Hirzla non contatta alcun server |
+| Fonte degli aggiornamenti | Indirizzo `https://` che termina con `/` | Pagina delle versioni pubblicate su GitHub |
+
+**Cerca ora** interroga subito la fonte. Un criterio dell'organizzazione o il file
+`mise-a-jour.conf` della postazione può imporre o vietare la fonte: la scheda lo indica
+(«Impostazione fissata dalla Sua organizzazione.»). Vedere
+[Aggiornare](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Scheda Sicurezza { #onglet-securite }
 
@@ -75,11 +92,10 @@ nell'elenco dell'applicazione.
 ![Scheda Coffre: blocco dopo 5 minuti, appunti 30 secondi, sospensione e sessione spuntate](/assets/captures/reglages-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Coffre: blocco dopo 5 minuti, appunti 30 secondi, sospensione e sessione spuntate](/assets/captures/reglages-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-    In modalità Server, un criterio dell'organizzazione potrà limitare il tempo di blocco e
-    quello di svuotamento degli appunti: si applicherà il valore più restrittivo. Vedere
-    [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
+In modalità Server, un criterio dell'organizzazione può limitare il tempo di blocco e quello di
+svuotamento degli appunti: si applica il valore più restrittivo, e l'impostazione della
+cassaforte non viene riscritta. Vedere
+[Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
 ### Password principale { #mot-de-passe-maitre }
 

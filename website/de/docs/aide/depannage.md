@@ -5,7 +5,7 @@ description: "Fehlerbehebung bei Hirzla: SmartScreen, Gatekeeper, Zugriff vom Ke
 
 # Fehlerbehebung
 
-Diese Seite hilft Ihnen, häufige Probleme mit Hirzla 2.2.0 anhand der genauen angezeigten
+Diese Seite hilft Ihnen, häufige Probleme mit Hirzla 2.3.0 anhand der genauen angezeigten
 Meldung zu lösen. Die Meldungen werden so zitiert, wie die Anwendung sie auf Deutsch anzeigt; die
 wenigen, die noch auf Französisch zitiert sind, folgen mit einer Übersetzung. Suchen Sie die
 Meldung mit ++ctrl+f++ in Ihrem Browser. Die Meldungen der Befehlszeile sind dieselben, mit kleinem
@@ -34,7 +34,7 @@ Das Paket `.pkg` ist nicht von Apple signiert. Wenn macOS das Öffnen verweigert
 3. Starten Sie das Paket erneut.
 
 Sie können es auch über die Befehlszeile installieren:
-`sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`. Je nach macOS-Version reicht
+`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. Je nach macOS-Version reicht
 Rechtsklick › **Öffnen** möglicherweise nicht mehr aus. Siehe [Unter macOS installieren](../installer/macos.md).
 
 !!! warning "Einschränkung"
@@ -46,7 +46,7 @@ Rechtsklick › **Öffnen** möglicherweise nicht mehr aus. Siehe [Unter macOS i
 
 Das deb-Paket benötigt `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` und
 `libgtk-3-0`; erforderlich ist glibc 2.34 oder neuer. Installieren Sie die Datei mit
-`sudo apt install ./Hirzla_2.2.0_amd64.deb` (oder `dnf install` für das rpm), das die
+`sudo apt install ./Hirzla_2.3.0_amd64.deb` (oder `dnf install` für das rpm), das die
 Abhängigkeiten auflöst. Auf einer zu alten Distribution verwenden Sie das Archiv der
 Befehlszeile. Siehe [Unter Linux installieren](../installer/linux.md).
 
@@ -87,7 +87,7 @@ wieder öffnen.
 | „PIN des Sicherheitsschlüssels erforderlich oder falsch.“ | Geben Sie die PIN des Schlüssels in **PIN des Sicherheitsschlüssels** ein. |
 | „Der Sicherheitsschlüssel ist nach zu vielen falschen PINs gesperrt. Entsperren Sie den Tresor mit dem Master-Passwort.“ | Öffnen Sie mit dem Passwort; entsperren oder setzen Sie den Schlüssel mit dem Werkzeug seines Herstellers zurück und fügen Sie ihn dann erneut hinzu. |
 | Beim Öffnen wird nur eine Hardwaremethode angeboten | Der Bildschirm bietet die erste auf diesem Arbeitsplatz nutzbare Methode an. Die anderen bleiben gültig. |
-| Ein an den Arbeitsplatz gebundener Tresor wird unter Réglages › Sécurité › Déverrouillage als „Unbekannte Methode“ angezeigt | Einschränkung der Anwendung 2.2.0: Der gebundene Tresor wird über die Befehlszeile verwaltet (`hirzla methods`). Er lässt sich normal mit dem Master-Passwort öffnen. Behoben in der nächsten Version. |
+| Ein an den Arbeitsplatz gebundener Tresor wird unter Einstellungen › Sicherheit › Entsperren als „Unbekannte Methode“ angezeigt | Anwendung 2.2.0 oder älter: Aktualisieren Sie sie. Seit 2.3.0 erscheint er als „An den Computer gebundener Tresor“. Der gebundene Tresor wird über die Befehlszeile verwaltet (`hirzla methods`) und lässt sich normal mit dem Master-Passwort öffnen. |
 
 In allen Fällen öffnet das Master-Passwort den Tresor immer.
 

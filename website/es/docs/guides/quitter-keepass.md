@@ -89,7 +89,7 @@ carpeta, que después puede renombrar o mover.
 
 !!! warning "Limitación"
     Los archivos adjuntos importados se conservan en la bóveda, cifrados, pero la aplicación
-    2.2.0 todavía no permite mostrarlos ni descargarlos, y la línea de comandos tampoco. Se
+    2.3.0 todavía no permite mostrarlos ni descargarlos, y la línea de comandos tampoco. Se
     incluyen si exporta el casillero. Conserve su base de KeePass mientras pueda necesitar un
     archivo adjunto.
 

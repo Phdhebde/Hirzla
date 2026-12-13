@@ -1,11 +1,11 @@
 ---
 title: Systèmes pris en charge
-description: "Systèmes et navigateurs pris en charge par le gestionnaire de mots de passe Hirzla 2.2.0 : Windows x64, macOS Apple Silicon, Linux x86-64, Firefox et Chromium."
+description: "Systèmes et navigateurs pris en charge par le gestionnaire de mots de passe Hirzla 2.3.0 : Windows x64, macOS Apple Silicon, Linux x86-64, Firefox et Chromium."
 ---
 
 # Systèmes pris en charge
 
-Hirzla 2.2.0 s'installe sous **Windows 10 et 11 (x64)**, **macOS 11 et suivants sur Apple
+Hirzla 2.3.0 s'installe sous **Windows 10 et 11 (x64)**, **macOS 11 et suivants sur Apple
 Silicon** et **Linux x86-64** (glibc 2.34 ou plus récente). L'extension fonctionne avec
 **Firefox 128** et les navigateurs **Chromium 121** et plus récents. Le serveur `hirzlad`
 tourne sous Linux x86-64.
@@ -14,11 +14,11 @@ tourne sous Linux x86-64.
 
 | Système | Version minimale | Architecture | Fichier publié |
 | --- | --- | --- | --- |
-| Windows | Windows 10, Windows 11 | x64 seulement (pas d'ARM64) | `Hirzla_2.2.0_x64_fr-FR.msi` |
-| macOS | macOS 11 Big Sur | Apple Silicon seulement (pas de Mac Intel) | `Hirzla_2.2.0_aarch64.pkg` |
-| Linux, paquet deb | glibc 2.34 ou plus, WebKitGTK 4.1 (en pratique Ubuntu 22.04, Debian 12 et suivantes) | x86-64 seulement | `Hirzla_2.2.0_amd64.deb` |
-| Linux, paquet rpm | glibc 2.34 ou plus, WebKitGTK 4.1, `libayatana-appindicator3` | x86-64 seulement | `Hirzla-2.2.0-1.x86_64.rpm` |
-| Linux, ligne de commande seule | glibc 2.34 ou plus | x86-64 seulement | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` |
+| Windows | Windows 10, Windows 11 | x64 seulement (pas d'ARM64) | `Hirzla_2.3.0_x64_fr-FR.msi` |
+| macOS | macOS 11 Big Sur | Apple Silicon seulement (pas de Mac Intel) | `Hirzla_2.3.0_aarch64.pkg` |
+| Linux, paquet deb | glibc 2.34 ou plus, WebKitGTK 4.1 (en pratique Ubuntu 22.04, Debian 12 et suivantes) | x86-64 seulement | `Hirzla_2.3.0_amd64.deb` |
+| Linux, paquet rpm | glibc 2.34 ou plus, WebKitGTK 4.1, `libayatana-appindicator3` | x86-64 seulement | `Hirzla-2.3.0-1.x86_64.rpm` |
+| Linux, ligne de commande seule | glibc 2.34 ou plus | x86-64 seulement | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` |
 
 !!! warning "Limite"
     Il n'existe ni AppImage, ni paquet pour Linux ARM, ni application pour Mac Intel, ni
@@ -57,7 +57,7 @@ Voir [Verrouiller et déverrouiller](../utiliser/deverrouillage.md) et
 
 | Élément | Prise en charge |
 | --- | --- |
-| `hirzlad` et `hirzla-audit-verify` | Linux x86-64, archive `hirzlad-2.2.0-linux-x86_64.tar.gz` |
+| `hirzlad` et `hirzla-audit-verify` | Linux x86-64, archive `hirzlad-2.3.0-linux-x86_64.tar.gz` |
 | Autres systèmes | Aucun fichier publié |
 
 Voir [Vue d'ensemble et prérequis](../administrer/index.md).

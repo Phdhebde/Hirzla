@@ -7,7 +7,7 @@ description: Referencia de los comandos y opciones de hirzlad, hirzlad admin y h
 
 Esta página enumera todos los comandos y opciones del servidor `hirzlad`, de su herramienta de
 administración `hirzlad admin` y de la herramienta de verificación `hirzla-audit-verify`, en la
-versión 2.2.0. Las novedades de la próxima versión se indican expresamente.
+versión 2.3.0.
 
 Reglas comunes a `hirzlad`:
 
@@ -59,11 +59,9 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 | `--data DIR` | sí | Directorio de datos. Solo se lee la cabecera en claro: ni desellado ni bloqueo; se puede usar con el servidor en marcha. |
 | `--address hirzla://HOST[:PORT]` | sí | Dirección facilitada a los equipos. Nombre DNS o IP; sin `/`, `@`, `?`, `#`. Sin puerto, el equipo usa el 7443. |
 | `--ca PEM` | sí | Certificado de la autoridad que emitió el certificado del puerto de dispositivos, 64 KiB como máximo. |
-| `--v1` | no | Próxima versión: fuerza un enlace versión 1, sin casillero de política, para los equipos 2.2.0 o anteriores. |
+| `--v1` | no | Fuerza un enlace versión 1, sin casillero de política, para los equipos 2.2.0 o anteriores. |
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0): enlace
-    versión 2 en cuanto se registra un casillero de política, y opción `--v1`.
+Desde la versión 2.3.0, el enlace es de versión 2 en cuanto se registra un casillero de política.
 
 ### `hirzlad serve` { #hirzlad-serve }
 
@@ -128,11 +126,7 @@ conexión: una entrada no válida no envía nada. Salida en la salida de error; 
 | `creer-compte` | `--membre FICHIER` (64 KiB como máximo), `--empreinte E` (facultativa, recomendada) | sí | Inscribe la clave de miembro exportada por `hirzla serveur identite --sortie`. Con `--empreinte`, compara antes la huella (20 caracteres base32, se ignoran espacios y guiones) y, si difiere, se niega sin crear nada. |
 | `point-de-controle` | `--sortie FICHIER` (nunca se sobrescribe) | sí | Hace firmar un punto de control del registro de auditoría, lo inscribe en el registro y lo escribe en el archivo. |
 | `arreter` | ninguna | no | Parada ordenada: cesan las escuchas, las conexiones terminan y el proceso sale. |
-| `casier-de-politique` | `--casier ID` (32 caracteres hexadecimales), `--empreinte E` | sí | Próxima versión. Registra una sola vez el casillero de política de la organización. |
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0): comando
-    `casier-de-politique`.
+| `casier-de-politique` | `--casier ID` (32 caracteres hexadecimales), `--empreinte E` | sí | Desde la versión 2.3.0. Registra una sola vez el casillero de política de la organización. |
 
 ### Mensajes de rechazo { #messages-de-refus }
 
@@ -163,7 +157,7 @@ punto de control. No abre ninguna conexión y solo escribe en sus salidas están
 | --- | --- | --- |
 | `--key FICHIER` | sí | Clave de verificación del custodio: 2691 bytes en bruto o en hexadecimal. Su SHA-384 se muestra en el resumen ([obtener la clave del servidor](audit.md)). |
 | `--keeper GARDIEN` | no | Custodio esperado: `server` (por defecto) o `device`. |
-| `--known-checkpoint FICHIER` | no, se puede repetir | Punto de control conservado fuera del registro (CBOR en bruto o hexadecimal, o campo `cbor` de la exportación JSON). En la 2.2.0, al archivo de `hirzlad admin point-de-controle` hay que quitarle antes sus dos primeros bytes ([Registro de auditoría](audit.md)); la próxima versión lo acepta tal cual. |
+| `--known-checkpoint FICHIER` | no, se puede repetir | Punto de control conservado fuera del registro (CBOR en bruto o hexadecimal, o campo `cbor` de la exportación JSON). También acepta tal cual el archivo escrito por `hirzlad admin point-de-controle` (desde la versión 2.3.0; consulte [Registro de auditoría](audit.md)). |
 | `--known-head SEQ:HEX` | no, se puede repetir | Cabeza conocida procedente de una fuente de confianza (SIEM): número de secuencia y hash de 32 bytes en hexadecimal. |
 | `--scope-locker HEX` | no, se puede repetir | Conserva solo los eventos de este casillero (16 bytes en hexadecimal); los demás se enmascaran y la cadena sigue siendo verificable. |
 | `--export FORMAT` | no | `json`, `cef`, `syslog` o `native`. Tras la verificación, escribe el registro en la salida estándar en ese formato; el resumen pasa a la salida de error. |
@@ -191,5 +185,6 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `audit/server.log` | Registro de auditoría, en claro. |
 | `hirzlad.lock` | Bloqueo exclusivo; no lo elimine mientras el servicio esté en marcha. |
 
-Versión del directorio: 5 hasta la versión 2.2.0; 6 en la próxima versión, de forma irreversible
+Versión del directorio: 5 hasta la versión 2.2.0; 6 desde la 2.3.0, a partir del registro del
+casillero de política (desde `init` para un servidor nuevo), de forma irreversible
 ([Actualizar](mise-a-jour.md)).

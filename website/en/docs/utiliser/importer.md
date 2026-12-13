@@ -45,13 +45,11 @@ decrypts it itself. No plaintext file is written to disk.
 | Key file | XML version 1.0 and 2.0, 32-byte file, 64 hexadecimal characters, or any other file (taken by its SHA-256 hash), as in KeePass | An unreadable XML key file |
 | Size | File of up to 64 MiB | Larger |
 
-!!! warning "Limitation"
-    A database refused because of its format still shows an old message, “seules les bases KDBX 4
-    (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont importées”
-    (*only KDBX 4 databases (Argon2d or Argon2id, AES-256 or ChaCha20) protected by a password
-    alone are imported*). This message is inaccurate: KDBX 3.1 databases, AES-KDF and key files
-    are accepted. The refusal comes from another point in the table above, most often Twofish or a
-    KDBX 2 database. The next version shows an accurate message.
+In the application, a database refused because of its format shows “KeePass database not supported: only KDBX 3.1
+and KDBX 4 databases protected by a password, a key file, or both are imported.” The refusal
+comes from a point in the table above, most often Twofish or a KDBX 2 database. Versions 2.2.0
+and earlier showed an inaccurate message instead, which only mentioned KDBX 4 databases
+protected by a password alone.
 
 ### What is carried over { #ce-qui-est-repris }
 
@@ -68,7 +66,7 @@ decrypts it itself. No plaintext file is written to disk.
 | Entry history, KeePass recycle bin | Not imported, counted in the report |
 
 !!! warning "Limitation"
-    Imported attached files are kept in the vault, but the 2.2.0 application cannot yet display
+    Imported attached files are kept in the vault, but the 2.3.0 application cannot yet display
     them or save them to disk. They follow the secret in a [locker export](exporter-un-casier.md).
 
 From the command line:

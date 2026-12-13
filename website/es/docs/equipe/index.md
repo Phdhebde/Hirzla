@@ -153,11 +153,8 @@ Para crear de entrada una nueva bóveda vinculada al servidor, junto a una bóve
 `hirzla coffres rejoindre ALIAS LIEN`. Consulte
 [Servidor, dispositivos, aprobaciones](../cli/serveur.md).
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-En la rama de desarrollo, `hirzlad` genera un enlace de invitación **versión 2** en cuanto la
+Desde la versión 2.3.0, `hirzlad` genera un enlace de invitación **versión 2** en cuanto la
 organización ha registrado un casillero de política (consulte
-[Tipos de cuenta y política de la organización](organisation.md)). Hirzla 2.2.0 rechaza ese
-enlace como no válido; el administrador puede generar un enlace de la versión anterior con
-`hirzlad invitation --v1`.
+[Tipos de cuenta y política de la organización](organisation.md)). Hirzla 2.2.0 o anterior
+rechaza ese enlace como no válido; el administrador puede generar un enlace de la versión
+anterior con `hirzlad invitation --v1`.

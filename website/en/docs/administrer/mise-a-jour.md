@@ -11,10 +11,25 @@ the order to follow between the server and the workstations.
 `hirzlad` does not update itself: it makes no outbound connection and is not included in the
 workstations' offline update packages (`.hirzla-maj`). You replace the binary yourself.
 
+!!! danger "2.3.0: back up the data directory before updating"
+    `hirzlad` 2.3.0 moves the data directory to **version 6** as soon as an organisation policy
+    locker is registered (`hirzlad admin casier-de-politique`). A directory created by `init`
+    in 2.3.0 is at version 6 from the start.
+
+    This change is **irreversible**: a `hirzlad` 2.2.0 or earlier then **refuses** this
+    directory, and no command brings it back to version 5. The only way back is to restore the
+    backup. So make a cold backup of the data directory **before** installing 2.3.0
+    ([Backup](sauvegarde.md)).
+
+    Before setting rule 11 (key `source_maj`) in an organisation policy, update
+    `hirzla-audit-verify` and all workstations: a workstation running 2.2.0 or earlier refuses
+    to unlock a vault whose policy carries this rule.
+
 ## In what order { #dans-quel-ordre }
 
-The synchronisation protocol has not changed since version 1.0.0: a workstation and a server
-running different versions still understand each other. Some features do, however, require an
+The synchronisation protocol has stayed at version 1 since version 1.0.0 (2.3.0 only makes
+compatible additions to it): a workstation and a server running different versions still
+understand each other. Some features do, however, require an
 up-to-date server. **When the release notes ask you to update the server, do so before the
 workstations.**
 
@@ -22,6 +37,7 @@ workstations.**
 | --- | --- |
 | 2.1.0 | **Update the server.** It notifies a revoked device, which then erases its vault at its next connection. An earlier server still refuses the device but does not make it erase anything. |
 | 2.2.0 | **Update the server.** Resource bound fixes from an internal review (quota for chunks of attached files, frame size before authentication, data directory lock, bounded queue of administration events). |
+| 2.3.0 | **Back up the data directory before updating** (move to version 6, irreversible, see above). Update `hirzla-audit-verify` at the same time as the server. Update all workstations before setting rule 11 (key `source_maj`) in an organisation policy: a workstation running 2.2.0 or earlier refuses to unlock a vault whose policy carries it. |
 
 Read the notes for each version on the
 [releases page](https://github.com/Phdhebde/Hirzla/releases/latest) before updating.
@@ -34,7 +50,10 @@ a log containing an event type it does not know (`version ou type d'événement 
 
 - Version 2.2.0 adds event 45 (`admin_events_dropped`): an earlier tool refuses the log as
   soon as this event appears in it.
-- The next version adds events 26 and 27.
+- Version 2.3.0 adds events 26 (`account_kind_set`) and 27 (`org_policy_changed`): update the
+  tool before registering a policy locker, giving an account a type or publishing a policy. It
+  also accepts as is the file from `hirzlad admin point-de-controle` passed to
+  `--known-checkpoint`.
 
 ## Procedure { #procedure }
 
@@ -55,27 +74,17 @@ a log containing an event type it does not know (`version ou type d'événement 
 8. Check the state with `hirzlad admin etat`, then the audit log with the new version of
    `hirzla-audit-verify`.
 9. Then update the workstations ([Updating workstations](../installer/mise-a-jour.md)).
+   Only set rule 11 (key `source_maj`) in the organisation policy once all workstations run
+   2.3.0 or later.
 
 ## Going back to the previous version { #revenir-a-la-version-precedente }
 
 Up to version 2.2.0, the data directory stays at version 5: putting the previous executable
-back is enough. The backup made in step 5 remains the fallback if the directory has changed
-version, but a restore has consequences for the workstations
+back is enough. With 2.3.0, this remains true as long as no policy locker is registered. Once
+the directory is at version 6, a `hirzlad` 2.2.0 or earlier refuses it: only the backup made
+before the update lets you go back, and a restore has consequences for the workstations
 ([Backup and restore](sauvegarde.md)).
 
-## Next version: data directory at version 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published release (2.2.0).
-
-!!! danger "Irreversible change"
-    The next version moves the data directory to **version 6** at the first record that
-    requires it: registering the organisation's policy locker
-    (`hirzlad admin casier-de-politique`). A directory created by `init` with this version is
-    at version 6 from the start. A `hirzlad` 2.2.0 or earlier then **refuses** this directory,
-    and no command brings it back to version 5.
-
-    Before registering the policy locker, make a cold backup and make sure you will not go back
-    to an earlier version. Workstations running version 2.2.0 or earlier also refuse version 2
-    invitation links; `hirzlad invitation --v1` still produces a version 1 link
-    ([Accounts and invitations](comptes.md)).
+Workstations running version 2.2.0 or earlier also refuse version 2 invitation links, produced
+as soon as a policy locker is registered; `hirzlad invitation --v1` still produces a version 1
+link ([Accounts and invitations](comptes.md)).

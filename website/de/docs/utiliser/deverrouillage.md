@@ -148,9 +148,9 @@ Wiederherstellungskit den Tresor wieder. Siehe
 
 !!! warning "Einschränkung"
     Die Anwendung hat keinen Bildschirm, um einen Tresor zu binden oder die Bindung zu lösen.
-    Unter **Einstellungen › Sicherheit › Entsperren** erscheint ein gebundener Tresor in 2.2.0 unter
-    dem Namen „Méthode inconnue“ (*Unbekannte Methode*; „An den Computer gebundener Tresor“, *An den Rechner
-    gebundener Tresor*, in der nächsten Version). Weder Windows noch Linux bieten diesen Modus an.
+    Unter **Einstellungen › Sicherheit › Entsperren** erscheint ein gebundener Tresor als „An den
+    Computer gebundener Tresor“ („Unbekannte Methode“ in 2.2.0 und älter). Weder Windows noch
+    Linux bieten diesen Modus an.
 
 ## Automatisches Sperren { #verrouillage-automatique }
 

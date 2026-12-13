@@ -141,9 +141,10 @@ prima; non è richiesto alcun gesto. Se il Mac viene perso o sostituito, solo il
 riapre la cassaforte. Vedere [Casseforti, sblocco, recupero](../cli/coffre.md).
 
 !!! warning "Limitazione"
-    L'applicazione non ha una schermata per legare o scollegare una cassaforte. In **Réglages ›
-    Sécurité › Déverrouillage**, una cassaforte legata compare nella 2.2.0 con il nome «Metodo sconosciuto», «Cassaforte legata al computer»
-    nella prossima versione. Né Windows né Linux offrono questa modalità.
+    L'applicazione non ha una schermata per legare o scollegare una cassaforte. In
+    **Impostazioni › Sicurezza › Sblocco**, una cassaforte legata compare come «Cassaforte
+    legata al computer» («Metodo sconosciuto» nella 2.2.0 e precedenti). Né Windows né Linux
+    offrono questa modalità.
 
 ## Blocco automatico { #verrouillage-automatique }
 

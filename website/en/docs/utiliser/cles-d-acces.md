@@ -25,16 +25,10 @@ To see sites' sign-in requests, the extension has to place a small script in eve
 page. **Turn off** removes these scripts and gives the permission back to the
 browser.
 
-!!! warning "Limitation"
-    In version 2.2.0, the browser's permission request often closes the extension window before
-    activation is complete. If the card still shows “Désactivées” when you reopen it, click
-    **Turn on** again: the permission has already been given, and no question is asked again.
-    Then reload any tabs that were already open.
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0). The extension
-    enables the mode even when the browser's request closes its window, and extends it to `https`
-    tabs that are already open.
+Since version 2.3.0, activation completes even when the browser's permission request closes
+the extension window, and the mode extends to `https` tabs that are already open. With a 2.2.0
+extension, if the card still says it is off when you reopen it, click **Turn on** again, then
+reload any tabs that were already open.
 
 ## Creating a passkey { #creer-une-cle-dacces }
 
@@ -42,16 +36,15 @@ browser.
    security settings).
 2. A Hirzla “New passkey” window opens: “Create a Hirzla passkey for this site:”, with the name of the site and the
    account.
-3. Check the site shown at the top, then click **Create the passkey**.
+3. Check the site shown at the top. Choose the **Locker** and **Folder** where the passkey
+   goes if needed, then click **Create the passkey**.
 
-The passkey is stored in your vault's personal locker (with several vaults unlocked: the default
-vault if it is unlocked, otherwise the first unlocked vault). Like everything in the personal
-locker, it stays on this device: it is not sent to the server in Server mode.
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0). The creation
-    window offers “Locker” and “Folder” lists to choose where to store the
-    passkey.
+With several vaults unlocked, the passkey goes into the default vault if it is unlocked,
+otherwise into the first unlocked vault. By default, it is stored in the personal locker, at the
+root (“Root of the locker”): like everything in the personal locker, it stays on this device and
+is not sent to the server in Server mode. In Server mode, the **Locker** list also offers the
+shared lockers where your role is Editor or higher; the passkey is then shared with the members
+of that locker, like its other secrets.
 
 ## Signing in with a passkey { #se-connecter-avec-une-cle-dacces }
 

@@ -47,7 +47,7 @@ moyen de les aggraver ou de les contourner l'est.
 
 ## Versions prises en charge
 
-Seule la **dernière version publiée** reçoit des correctifs de sécurité : 2.2.0 à ce jour.
+Seule la **dernière version publiée** reçoit des correctifs de sécurité : 2.3.0 à ce jour.
 Mettez à jour avant de signaler un problème, et vérifiez qu'il est toujours présent (voir
 [Mettre à jour](../installer/mise-a-jour.md)).
 

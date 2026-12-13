@@ -140,8 +140,5 @@ hirzla accord annuler ID
 `accord signer` signe sans demander de confirmation : examinez d'abord avec `accord voir`.
 Voir [Serveur, appareils, accords](../cli/serveur.md).
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-Sur la branche de développement, une politique d'organisation se fait aussi agréer par
-accords de propriétaires. Voir [Types de compte et politique d'organisation](organisation.md).
+Depuis la version 2.3.0, une politique d'organisation se fait aussi agréer par accords de
+propriétaires. Voir [Types de compte et politique d'organisation](organisation.md).

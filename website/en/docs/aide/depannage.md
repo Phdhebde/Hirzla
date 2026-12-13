@@ -5,7 +5,7 @@ description: "Troubleshooting the Hirzla password manager: SmartScreen, Gatekeep
 
 # Troubleshooting
 
-This page helps you solve common problems with Hirzla 2.2.0, starting from the exact message
+This page helps you solve common problems with Hirzla 2.3.0, starting from the exact message
 displayed. Messages are quoted as the application shows them in English; the few still quoted in
 French are followed by a translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
 same, with a lower-case first letter and the prefix `hirzla :`.
@@ -33,7 +33,7 @@ The `.pkg` package is not signed by Apple. If macOS refuses to open it:
 3. Run the package again.
 
 You can also install it from the command line:
-`sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`. Depending on the macOS version,
+`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. Depending on the macOS version,
 right-click › **Open** may no longer be enough. See [Install on macOS](../installer/macos.md).
 
 !!! warning "Limitation"
@@ -45,7 +45,7 @@ right-click › **Open** may no longer be enough. See [Install on macOS](../inst
 
 The deb package requires `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` and
 `libgtk-3-0`; glibc 2.34 or later is needed. Install the file with
-`sudo apt install ./Hirzla_2.2.0_amd64.deb` (or `dnf install` for the rpm), which resolves the
+`sudo apt install ./Hirzla_2.3.0_amd64.deb` (or `dnf install` for the rpm), which resolves the
 dependencies. On a distribution that is too old, use the command-line archive.
 See [Install on Linux](../installer/linux.md).
 
@@ -85,7 +85,7 @@ through the link **Lost your password? Unlock with the recovery kit**. Without a
 | « Code PIN de la clé de sécurité requis ou incorrect. » (*Security key PIN required or incorrect.*) | Enter the key's PIN in **Security key PIN**. |
 | « La clé de sécurité est bloquée après trop de codes PIN erronés. Ouvrez le coffre avec le mot de passe maître. » (*The security key is blocked after too many wrong PINs. Open the vault with the master password.*) | Open with the password; unblock or reset the key with its manufacturer's tool, then add it again. |
 | Only one hardware method is offered when opening | The screen offers the first method usable on this computer. The others remain valid. |
-| A device-bound vault shows « Méthode inconnue » (*Unknown method*) in Réglages › Sécurité › Déverrouillage | Limitation of application 2.2.0: the device-bound vault is managed from the command line (`hirzla methods`). It opens normally with the master password. Fixed in the next version. |
+| A device-bound vault shows “Unknown method” in Settings › Security › Unlocking | Application 2.2.0 or earlier: update it. Since 2.3.0, it shows “Vault bound to this computer”. The device-bound vault is managed from the command line (`hirzla methods`) and opens normally with the master password. |
 
 In every case, the master password always opens the vault.
 

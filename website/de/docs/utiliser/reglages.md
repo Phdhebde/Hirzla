@@ -5,7 +5,7 @@ description: Alle Einstellungen der Hirzla-Anwendung nach Registerkarte (Allgeme
 
 # Referenz der Einstellungen
 
-Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.2.0 auf, mit ihrem Standardwert
+Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.3.0 auf, mit ihrem Standardwert
 und dem Ort, an dem sie gespeichert wird. Öffnen Sie **Einstellungen** in der linken
 Leiste: Die drei Registerkarten **Allgemein**, **Sicherheit** und
 **Daten** wechseln Sie mit der Maus oder mit ++arrow-left++ und ++arrow-right++. Die
@@ -16,7 +16,8 @@ Die Einstellungen werden an drei Orten gespeichert:
 | Ort | Was dort gespeichert wird | Geltungsbereich |
 | --- | --- | --- |
 | Im Tresor | Sperren, Zwischenablage, Ruhezustand, Sitzung | Der Tresor, unabhängig vom Rechner, der ihn öffnet |
-| Auf diesem Rechner (`preferences.json`) | Infobereich, Eingabewarnungen, Erlaubnis für Windows Hello / Touch ID | Dieser Rechner |
+| Auf diesem Rechner (`preferences.json`) | Sprache, Infobereich, Eingabewarnungen, Erlaubnis für Windows Hello / Touch ID | Dieser Rechner |
+| Auf diesem Rechner (`mise-a-jour.json`) | Suche nach neuen Versionen und ihre Quelle | Dieser Rechner |
 | Im Fenster der Anwendung | Design, Anzeigedauer, automatische Synchronisierung, ausgeblendeter Block „Erste Schritte“ | Dieser Rechner |
 
 ![Einstellungen, Registerkarte Général: Karten Affichage und Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -28,10 +29,14 @@ Die Einstellungen werden an drei Orten gespeichert:
 
 | Einstellung | Auswahl | Standard |
 | --- | --- | --- |
+| Sprache | System, Français, English, Español, Italiano, Deutsch | System |
 | Design | Wie im System, Hell, Dunkel | Wie System |
 | Anzeigedauer eines aufgedeckten Geheimnisses | 5, 10, 15 oder 30 Sekunden | 15 Sekunden |
 
-Diese beiden Einstellungen gelten sofort.
+Design und Anzeigedauer gelten sofort. Ein Sprachwechsel lädt das Fenster neu; der Tresor behält
+seinen Zustand. „System“ folgt der Sprache des Systems; ist es keine der fünf Sprachen, erscheint
+die Oberfläche auf Englisch. Die gewählte Sprache gilt auch für die Befehlszeile, sofern
+`HIRZLA_LANG` oder die Sprachvariablen des Systems keine andere vorgeben.
 
 ### Sur ce poste (*Auf diesem Rechner*) { #sur-ce-poste }
 
@@ -51,6 +56,18 @@ Siehe [Auto-Type](saisie-automatique.md).
 
 ![Karte Sur ce poste: Infobereich und Anwendungen ohne Eingabewarnung](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Karte Sur ce poste: Infobereich und Anwendungen ohne Eingabewarnung](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+### Aktualisierung { #mise-a-jour }
+
+| Einstellung | Auswahl | Standard |
+| --- | --- | --- |
+| Nach neuen Versionen suchen | Aktiviert oder nicht | Nicht aktiviert: Hirzla kontaktiert keinen Server |
+| Aktualisierungsquelle | `https://`-Adresse, die auf `/` endet | Seite der veröffentlichten Versionen auf GitHub |
+
+**Jetzt suchen** fragt die Quelle sofort ab. Eine Organisationsrichtlinie oder die Datei
+`mise-a-jour.conf` des Rechners kann die Quelle vorgeben oder verbieten: Die Karte zeigt das an
+(„Einstellung von Ihrer Organisation festgelegt.“). Siehe
+[Aktualisieren](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Registerkarte Sécurité { #onglet-securite }
 
@@ -76,11 +93,9 @@ unverändert in der Liste der Anwendung.
 ![Karte Coffre: Sperren nach 5 Minuten, Zwischenablage 30 Sekunden, Ruhezustand und Sitzung aktiviert](/assets/captures/reglages-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Karte Coffre: Sperren nach 5 Minuten, Zwischenablage 30 Sekunden, Ruhezustand und Sitzung aktiviert](/assets/captures/reglages-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Im Server-Modus kann eine Organisationsrichtlinie die Sperrfrist und die Frist für das Leeren
-    der Zwischenablage begrenzen: Es gilt der strengere Wert. Siehe
-    [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
+Im Server-Modus kann eine Organisationsrichtlinie die Sperrfrist und die Frist für das Leeren der
+Zwischenablage begrenzen: Es gilt der strengere Wert, und die Einstellung des Tresors wird nicht
+überschrieben. Siehe [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
 ### Mot de passe maître (*Master-Passwort*) { #mot-de-passe-maitre }
 

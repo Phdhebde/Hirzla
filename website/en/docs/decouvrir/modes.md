@@ -91,11 +91,9 @@ the shared lockers are added alongside it. See [Join a server](../equipe/index.m
     separate, register a second vault on the same device
     ([Several vaults](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0). Account
-    types (internal, contractor, machine) and an organisation policy signed by the owners,
-    from the command line only. See
-    [Account types and organisation policy](../equipe/organisation.md).
+Since version 2.3.0, Server mode also has account types (internal, contractor, machine) and an
+organisation policy signed by the owners, from the command line only. See
+[Account types and organisation policy](../equipe/organisation.md).
 
 ## Which one should you choose? { #lequel-choisir }
 

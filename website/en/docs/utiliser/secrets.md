@@ -7,7 +7,7 @@ description: "Create, copy, reveal and find your passwords in the Hirzla passwor
 
 A secret is an entry in the vault: password, note, TOTP code, connection, SSH key, passkey. It
 stays **sealed** (encrypted) until you reveal or copy it, and each change keeps the previous
-version. This page describes the desktop application in version 2.2.0.
+version. This page describes the desktop application in version 2.3.0.
 
 ![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -130,6 +130,10 @@ filter by type: **All**, **Passwords** (TOTP codes included), **SSH keys**, **Co
 With the keyboard: ++arrow-up++ and ++arrow-down++ move through the list, ++home++ and ++end++ go
 to the first and last, ++enter++ moves to the details.
 
+Double-clicking a secret in the list opens its site in the system browser: the secret's first
+`http` or `https` address. Without an address, the application says so (“This secret has no web
+address to open.”).
+
 ### Search { #recherche }
 
 Type in “Filter the list”, at the top of the window, or press ++ctrl+f++. The
@@ -203,7 +207,7 @@ export also includes them.
 
 !!! warning "Limitation"
     Neither the application nor the command line has any interface for attached files: in
-    version 2.2.0 you cannot add them, view them or save them to disk. A secret of the “Fichier”
+    version 2.3.0 you cannot add them, view them or save them to disk. A secret of the “Fichier”
     (*File*) type shows “This type of secret will be shown in a future version of the application.”
 
 ## From the command line { #en-ligne-de-commande }

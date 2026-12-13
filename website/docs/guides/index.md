@@ -8,7 +8,7 @@ description: "Guides pratiques de Hirzla : choisir un mot de passe maître, quit
 Ces guides répondent à des questions pratiques qui dépassent un seul écran de Hirzla : bien
 choisir son mot de passe maître, passer d'un autre gestionnaire de mots de passe à Hirzla,
 comprendre pourquoi le chiffrement post-quantique compte dès aujourd'hui, et déployer Hirzla
-sur un réseau sans accès à Internet. Ils décrivent la version publiée 2.2.0.
+sur un réseau sans accès à Internet. Ils décrivent la version publiée 2.3.0.
 
 | Guide | Pour qui | Ce que vous y trouvez |
 | --- | --- | --- |

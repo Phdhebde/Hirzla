@@ -94,11 +94,9 @@ los casilleros compartidos se añaden. Consulte [Unirse a un servidor](../equipe
     ambos usos separados, registre una segunda bóveda en el mismo dispositivo
     ([Varias bóvedas](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0). Tipos de
-    cuenta (interna, proveedor externo, máquina) y política de la organización firmada por los
-    propietarios, solo en línea de comandos. Consulte
-    [Tipos de cuenta y política de la organización](../equipe/organisation.md).
+Desde la versión 2.3.0, el modo Servidor tiene también tipos de cuenta (interna, proveedor
+externo, máquina) y una política de la organización firmada por los propietarios, solo en línea
+de comandos. Consulte [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
 ## ¿Cuál elegir? { #lequel-choisir }
 

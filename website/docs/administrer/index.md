@@ -10,7 +10,7 @@ post-quantique auto-hébergé. Il relaie et ordonne des opérations déjà chiff
 tient le registre des clés publiques et un journal d'audit signé. Il est **aveugle** : il ne
 reçoit, ne stocke et ne journalise aucun secret en clair ni aucune clé capable d'en déchiffrer un.
 
-Cette partie s'adresse à l'administrateur du serveur. Elle décrit la version publiée 2.2.0 ;
+Cette partie s'adresse à l'administrateur du serveur. Elle décrit la version publiée 2.3.0 ;
 ce qui n'existe que sur la branche de développement est signalé.
 
 ## Ce que fait `hirzlad`

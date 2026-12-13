@@ -35,7 +35,7 @@ On the command line: `hirzla appareil liste`.
 
 ## Adding a device { #ajouter-un-appareil }
 
-In version 2.2.0, the device to add is a **workstation** on which you use the **command line**.
+In version 2.3.0, the device to add is a **workstation** on which you use the **command line**.
 The desktop application can certify a new device, but cannot itself be the new device: on first
 launch it only offers to create a vault.
 
@@ -81,7 +81,7 @@ code in a terminal). The application's **Show the invitation link as a QR code**
 !!! note "In development"
     Outside the published files: the Android and iOS applications, whose “Rejoindre mon compte”
     (*Join my account*) screen plays the role of the new device. The **Add a device**
-    card already mentions a phone; in version 2.2.0, only a workstation with the command line
+    card already mentions a phone; in version 2.3.0, only a workstation with the command line
     can join your account. See [Phones](../installer/telephones.md).
 
 ## Revoking a device { #revoquer-un-appareil }

@@ -46,14 +46,11 @@ Nessun file in chiaro passa sul disco.
 | File chiave | XML versione 1.0 e 2.0, file di 32 byte, 64 caratteri esadecimali, o qualsiasi altro file (preso tramite la sua impronta SHA-256), come KeePass | Un file chiave XML illeggibile |
 | Dimensione | File fino a 64 MiB | Oltre |
 
-!!! warning "Limitazione"
-    Un database rifiutato per il suo formato mostra ancora un vecchio messaggio, «seules les
-    bases KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul
-    sont importées» (*vengono importati solo i database KDBX 4, Argon2d o Argon2id, AES-256 o
-    ChaCha20, protetti dalla sola password*). Questo messaggio è inesatto: i database KDBX 3.1,
-    l'AES-KDF e i file chiave sono accettati. Il rifiuto dipende da un altro punto della tabella
-    precedente, il più delle volte Twofish o un database KDBX 2. La prossima versione mostra un
-    messaggio corretto.
+Nell'applicazione, un database rifiutato per il suo formato mostra «Database KeePass non supportato: vengono
+importati solo i database KDBX 3.1 e KDBX 4 protetti da una password, da un file chiave o da
+entrambi.». Il rifiuto dipende da un punto della tabella precedente, il più delle volte Twofish
+o un database KDBX 2. Le versioni 2.2.0 e precedenti mostravano invece un messaggio inesatto,
+che citava solo i database KDBX 4 protetti dalla sola password.
 
 ### Che cosa viene ripreso { #ce-qui-est-repris }
 
@@ -70,7 +67,7 @@ Nessun file in chiaro passa sul disco.
 | Cronologia delle voci, cestino di KeePass | Non importati, conteggiati nel resoconto |
 
 !!! warning "Limitazione"
-    I file allegati importati vengono conservati nella cassaforte, ma l'applicazione 2.2.0 non è
+    I file allegati importati vengono conservati nella cassaforte, ma l'applicazione 2.3.0 non è
     ancora in grado di mostrarli né di salvarli sul disco. Seguono il segreto in
     un'[esportazione di armadietto](exporter-un-casier.md).
 

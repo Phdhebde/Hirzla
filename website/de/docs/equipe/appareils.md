@@ -38,7 +38,7 @@ Per Kommandozeile: `hirzla appareil liste`.
 
 ## Ein Gerät hinzufügen { #ajouter-un-appareil }
 
-In Version 2.2.0 ist das hinzuzufügende Gerät ein **Arbeitsplatz**, auf dem Sie die
+In Version 2.3.0 ist das hinzuzufügende Gerät ein **Arbeitsplatz**, auf dem Sie die
 **Kommandozeile** verwenden. Die Desktop-Anwendung kann ein neues Gerät bestätigen, aber nicht
 selbst das neue Gerät sein: Ihr erster Start bietet nur an, einen Tresor anzulegen.
 
@@ -85,7 +85,7 @@ Terminal mit QR-Code). Die Schaltfläche **Einladungslink als QR-Code anzeigen**
 !!! note "In Entwicklung"
     Nicht in den veröffentlichten Dateien: die Anwendungen für Android und iOS, deren Bildschirm
     „Rejoindre mon compte“ (*Meinem Konto beitreten*) die Rolle des neuen Geräts übernimmt. Die
-    Karte **Gerät hinzufügen** spricht bereits von einem Telefon; in Version 2.2.0 kann nur
+    Karte **Gerät hinzufügen** spricht bereits von einem Telefon; in Version 2.3.0 kann nur
     ein Arbeitsplatz mit der Kommandozeile Ihrem Konto beitreten. Siehe
     [Telefone](../installer/telephones.md).
 

@@ -6,7 +6,7 @@ description: "Toutes les décisions d'architecture (ADR) de Hirzla, gestionnaire
 # Décisions d'architecture (ADR)
 
 Cette page liste toutes les décisions d'architecture (ADR) du dépôt Hirzla, avec leur statut
-réel au 12 décembre 2026 et un résumé d'une ligne. Chaque ADR est un fichier de
+réel au 13 décembre 2026 et un résumé d'une ligne. Chaque ADR est un fichier de
 [`docs/adr/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/adr) : contexte, décision,
 conséquences et alternatives écartées.
 
@@ -123,7 +123,7 @@ TLS), 0029, 0030.
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signature et livraison de l'application Android | **proposé** | Clé de signature Android dédiée. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Accord d'un appareil avant le descellement, réveil par le serveur | **proposé** (un point tranché le 2026-11-26) | Un second appareil approuve chaque descellement. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Plusieurs coffres par appareil, un noyau par coffre | accepté | Jusqu'à 16 coffres, chacun avec son noyau. |
-| [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Types de compte, politique d'organisation, appareils d'approbation | accepté (2026-12-03) | Types de compte et politique signés par les propriétaires de l'organisation. |
+| [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Types de compte, politique d'organisation, appareils d'approbation | accepté (2026-12-03) | Types de compte et politique signés par les propriétaires de l'organisation ; lot A livré en 2.3.0. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | Coffre lié au poste : mot de passe combiné au matériel | accepté (option C) | Le mot de passe seul n'ouvre plus le coffre ; macOS et Android d'abord. |
 | [0088](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0088-une-version-d-api-locale-par-livraison.md) | Une seule version de l'API locale par livraison | accepté sur le principe, non appliqué | Un numéro d'API unique par version publiée. |
 | [0089](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0089-effacement-d-un-appareil-revoque.md) | Effacement d'un appareil révoqué | accepté | L'appareil révoqué efface ses casiers partagés après vérification. |
@@ -131,21 +131,14 @@ TLS), 0029, 0030.
 | [0091](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0091-suppression-d-un-coffre.md) | Supprimer un coffre de l'appareil | partie A acceptée ; **partie B proposée** | Suppression locale livrée en 2.2.0 ; départ du serveur non codé. |
 | [0092](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0092-memoriser-la-cible-d-un-remplissage.md) | Mémoriser la cible d'un remplissage confirmé | accepté | Casiers partagés proposés au remplissage. |
 | [0093](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md) | Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad` | **proposé** (points 1 à 3, 6 et 7 codés) | Limites de ressources du serveur ; arrêt propre et purge à trancher. |
+| [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Mise à jour depuis une source configurée | accepté (2026-12-08) | Désactivée par défaut ; avis de version signé par la clé d'éditeur ; livrée en 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence : AGPL 3.0 ou ultérieure seule, fin de la licence commerciale | accepté (2026-12-12), remplace 0074 | Une seule licence ; CLA conservé. |
+| [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Langues de l'interface | accepté (2026-12-12) | Français, anglais, espagnol, italien, allemand ; livré en 2.3.0, applications mobiles en français. |
 
 ## Trous de numérotation
 
 Les numéros **0035 à 0039** et **0049** n'ont jamais été utilisés : aucune trace dans
 l'historique ni dans les documents. Ils ont simplement été sautés.
-
-Le numéro **0094** est réservé à « Mise à jour depuis une source configurée ». Cet ADR existe
-sur une branche de travail en attente de fusion, avec le code correspondant, mais pas encore
-sur `dev` ni sur `main`. L'ADR 0095 a été fusionné avant lui.
-
-!!! warning "Pas encore disponible"
-    La mise à jour depuis une source configurée (ADR 0094) n'est ni dans une version publiée ni
-    sur la branche de développement. Voir [Mettre à jour](../installer/mise-a-jour.md) pour les
-    voies réelles.
 
 ## Proposer un ADR
 

@@ -43,7 +43,7 @@ Die Browsererweiterung fragt jeden entsperrten Tresor ab und kennzeichnet alle Z
 ## Was über die Befehlszeile läuft { #ce-qui-passe-par-la-ligne-de-commande }
 
 Einen weiteren Tresor eintragen, ihn umbenennen, den Standardtresor ändern oder einen Tresor aus
-der Liste entfernen ist in der Anwendung 2.2.0 nicht möglich:
+der Liste entfernen ist in der Anwendung 2.3.0 nicht möglich:
 
 | Befehl | Wirkung |
 | --- | --- |

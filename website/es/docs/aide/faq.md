@@ -5,7 +5,7 @@ description: "Preguntas frecuentes sobre Hirzla, gestor de contraseñas de códi
 
 # Preguntas frecuentes
 
-Respuestas breves a las preguntas más habituales sobre Hirzla, versión 2.2.0. Cada respuesta
+Respuestas breves a las preguntas más habituales sobre Hirzla, versión 2.3.0. Cada respuesta
 remite a la página que trata el tema en detalle.
 
 ## Generalidades { #generalites }

@@ -75,26 +75,22 @@ Geheimnisses ein. Siehe [Geheimnisse verwalten](secrets.md).
    (*Eingegebene Zugangsdaten speichern*).
 3. Das Formular **Neue Zugangsdaten** übernimmt die Eingabe der Seite.
    Prüfen Sie **Titel** und **Benutzername**. Wählen Sie bei mehreren
-   entsperrten Tresoren den **Tresor**.
+   entsperrten Tresoren den **Tresor**. Wählen Sie bei Bedarf **Schließfach** und **Ordner**.
 4. Klicken Sie auf **Speichern**. Die Erweiterung meldet „Zugangsdaten gespeichert.“
 
 Der Text des Formulars erinnert daran, dass das Passwort nur für den angezeigten Ursprung
-gespeichert wird. In Version 2.2.0 landen die Zugangsdaten im persönlichen Schließfach des
-gewählten Tresors, in der obersten Ebene. Ohne Wahl eines Tresors landen sie im Standardtresor,
-falls er entsperrt ist, sonst im ersten entsperrten Tresor.
+gespeichert wird. Die Listen **Schließfach** und **Ordner** (mit der Option „Oberste Ebene des
+Schließfachs“) bieten die Schließfächer an, in die Sie schreiben dürfen: das persönliche
+Schließfach, standardmäßig gewählt, und im Server-Modus die geteilten Schließfächer, in denen
+Ihre Rolle Bearbeiter oder höher ist. Ohne Wahl eines Tresors landen die Zugangsdaten im
+Standardtresor, falls er entsperrt ist, sonst im ersten entsperrten Tresor. Mit einem Kern 2.2.0
+oder älter erscheinen die Listen nicht, und die Zugangsdaten landen im persönlichen Schließfach,
+in der obersten Ebene.
 
 - Bereits vorhandene Zugangsdaten für diese Website mit demselben Benutzernamen werden nie
   ersetzt: „Für diese Website gibt es bereits Zugangsdaten mit diesem Benutzernamen. Bearbeiten Sie sie in der Anwendung.“
 - Die Erweiterung erkennt das Absenden eines Formulars nicht: Sie schlägt von sich aus nichts
   vor, Sie klicken selbst auf **Enregistrer l'identifiant saisi**.
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-
-Im Entwicklungszweig erhält das Formular **Neue Zugangsdaten** zwei Listen, **Schließfach** und **Dossier** (*Ordner*; mit der Option „Stammebene des Schließfachs“, *Oberste Ebene des
-Schließfachs*). Sie bieten die Schließfächer an, in die Sie schreiben dürfen, einschließlich eines
-geteilten Schließfachs, in dem Ihre Rolle Bearbeiter oder höher ist. Mit einem älteren Kern
-erscheinen die Listen nicht, und die Zugangsdaten landen im persönlichen Schließfach.
 
 ## Passwort erzeugen { #generer-un-mot-de-passe }
 
@@ -103,21 +99,16 @@ Die Karte **Generator** im Fenster lässt den Kern ein Passwort erzeugen:
 1. Stellen Sie die **Longueur** (*Länge*; 8 bis 128, standardmäßig 20) und das Kästchen
    **Symboles** (*Symbole*; standardmäßig aktiviert) ein.
 2. Klicken Sie auf **Generieren**.
-3. Klicken Sie auf einer Registrierungs- oder Passwortänderungsseite auf **Auf dieser Seite verwenden**. In Version 2.2.0 füllt die Erweiterung die Felder für
-   das neue Passwort auf der Seite aus und öffnet dann das Formular **Neue Zugangsdaten**, um es
-   zu speichern.
+3. Klicken Sie auf einer Registrierungs- oder Passwortänderungsseite auf **Auf dieser Seite
+   verwenden**. Das Formular **Neue Zugangsdaten** öffnet sich („Das generierte Passwort wird
+   gespeichert und dann auf der Seite ausgefüllt, nur für …“).
+4. Klicken Sie auf **Speichern und ausfüllen**. Das Passwort wird im Tresor gespeichert, bevor es
+   in die Felder für das neue Passwort auf der Seite eingetragen wird: Es geht nicht verloren,
+   wenn die Seite geschlossen wird. Die Erweiterung meldet „Zugangsdaten gespeichert und auf der
+   Seite ausgefüllt.“
 
 Dieser Generator hat weder Modi noch Profile. Für eine Passphrase, eine PIN oder ein Profil
 verwenden Sie den [Generator der Anwendung](generateur.md).
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-
-Im Entwicklungszweig öffnet **Auf dieser Seite verwenden** zuerst das Formular („Le mot de passe
-généré sera enregistré, puis rempli dans la page, pour …“, *Das erzeugte Passwort wird
-gespeichert und dann auf der Seite ausgefüllt, für …*) mit der Schaltfläche **Speichern und ausfüllen**. Das Passwort wird im Tresor gespeichert, bevor es
-ausgefüllt wird: Es kann nicht mehr verloren gehen, wenn die Seite geschlossen wird. Die
-Erweiterung meldet danach „Zugangsdaten gespeichert und auf der Seite ausgefüllt.“
 
 ## Fehlermeldungen { #messages-derreur }
 

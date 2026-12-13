@@ -42,7 +42,7 @@ L'estensione del browser interroga ogni cassaforte sbloccata e contrassegna ogni
 ## Che cosa passa dalla riga di comando { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registrare una cassaforte in più, rinominarla, cambiare la cassaforte predefinita o rimuoverla
-dall'elenco non si fa nell'applicazione 2.2.0:
+dall'elenco non si fa nell'applicazione 2.3.0:
 
 | Comando | Effetto |
 | --- | --- |

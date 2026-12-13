@@ -5,7 +5,7 @@ description: "Cómo protege sus secretos el gestor de contraseñas Hirzla: núcl
 
 # Cómo protege Hirzla sus secretos
 
-Esta página resume las protecciones de Hirzla 2.2.0 y remite a las páginas detalladas. En pocas
+Esta página resume las protecciones de Hirzla 2.3.0 y remite a las páginas detalladas. En pocas
 palabras: sus secretos se cifran y descifran en su equipo, en un proceso separado (el núcleo) que
 es el único que posee las claves. El servidor `hirzlad`, en modo Servidor, solo retransmite datos
 cifrados y no posee ninguna clave capaz de abrirlos.

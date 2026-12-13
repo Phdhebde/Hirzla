@@ -56,11 +56,17 @@ ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
 
 1. **Prima il server**, quando le note di rilascio lo richiedono. Era il caso della 2.1.0
    (senza un server aggiornato, un dispositivo revocato non cancella nulla) e della 2.2.0
-   (limiti di risorse del server). Aggiorni `hirzla-audit-verify` insieme a `hirzlad`. Vedere
+   (limiti di risorse del server). Per la 2.3.0, esegua un backup della directory dei dati del
+   server prima di aggiornarlo: può passare alla versione 6, senza ritorno. Aggiorni
+   `hirzla-audit-verify` insieme a `hirzlad`. Vedere
    [Aggiornare il server](../administrer/mise-a-jour.md).
-2. **Poi le postazioni**, ciascuna con i propri tempi.
+2. **Poi le postazioni**, ciascuna con i propri tempi. Prima di impostare la regola 11 (chiave
+   `source_maj`) in un criterio dell'organizzazione, aggiorni tutte le postazioni: una
+   postazione 2.2.0 o precedente rifiuta di aprire una cassaforte il cui criterio contiene
+   questa regola.
 
-Il protocollo di sincronizzazione non è cambiato dalla 1.0.0 alla 2.2.0: una postazione e un
+Il protocollo di sincronizzazione resta alla versione 1 dalla 1.0.0 alla 2.3.0 (la 2.3.0 vi
+apporta solo aggiunte compatibili): una postazione e un
 server di versioni diverse continuano a sincronizzarsi. In un armadietto condiviso che usa
 cartelle, tutte le postazioni devono avere almeno la 1.1.0.
 

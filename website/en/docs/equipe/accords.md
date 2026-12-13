@@ -138,8 +138,5 @@ hirzla accord annuler ID
 `accord signer` signs without asking for confirmation: examine first with `accord voir`.
 See [Server, devices, approvals](../cli/serveur.md).
 
-!!! info "Next version"
-    Available on the development branch, not yet in a released version (2.2.0).
-
-On the development branch, an organisation policy is also approved through owners' approvals.
+Since version 2.3.0, an organisation policy is also approved through owners' approvals.
 See [Account types and organisation policy](organisation.md).

@@ -10,7 +10,7 @@ It relays and orders operations already encrypted by the workstations, keeps the
 public keys and a signed audit log. It is **blind**: it receives, stores and logs no secret in
 clear and no key capable of decrypting one.
 
-This section is for the server administrator. It describes the published version 2.2.0;
+This section is for the server administrator. It describes the published version 2.3.0;
 anything that only exists on the development branch is flagged.
 
 ## What `hirzlad` does { #ce-que-fait-hirzlad }

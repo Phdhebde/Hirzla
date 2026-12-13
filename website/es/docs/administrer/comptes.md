@@ -125,10 +125,7 @@ salida se gestiona desde los equipos:
 
 ## Tipos de cuenta y casillero de política { #types-de-compte-et-casier-de-politique }
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0).
-
-La próxima versión introduce tipos de cuenta (interna, proveedor externo, máquina) y una
+Desde la versión 2.3.0, Hirzla tiene tipos de cuenta (interna, proveedor externo, máquina) y una
 política de la organización, publicados por un propietario en un **casillero de política**
 (ADR 0086). El administrador no elige ni cambia el tipo de una cuenta; su papel se limita a:
 
@@ -146,7 +143,7 @@ política de la organización, publicados por un propietario en un **casillero d
    invitation` lo hace automáticamente en cuanto está registrado. Un equipo con la versión 2.2.0
    o anterior rechaza un enlace versión 2: la opción `--v1` sigue generando un enlace versión 1.
 
-En esta versión, el servidor también rechaza la sesión de una cuenta cuyo vencimiento ha pasado.
+El servidor también rechaza la sesión de una cuenta cuyo vencimiento ha pasado.
 El registro del casillero de política hace pasar el directorio de datos a la versión 6, sin
 vuelta atrás posible ([Actualizar `hirzlad`](mise-a-jour.md)). Véase también
 [Tipos de cuenta y política de la organización](../equipe/organisation.md).

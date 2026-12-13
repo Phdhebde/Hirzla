@@ -161,11 +161,8 @@ Um neben einem vorhandenen Tresor gleich einen neuen, an den Server angebundenen
 anzulegen: `hirzla coffres rejoindre ALIAS LIEN`. Siehe
 [Server, Geräte, Zustimmungen](../cli/serveur.md).
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).
-
-Im Entwicklungszweig erzeugt `hirzlad` einen Einladungslink der **Version 2**, sobald die
+Seit Version 2.3.0 erzeugt `hirzlad` einen Einladungslink der **Version 2**, sobald die
 Organisation ein Richtlinien-Schließfach registriert hat (siehe
-[Kontotypen und Organisationsrichtlinie](organisation.md)). Hirzla 2.2.0 lehnt diesen Link als
-ungültig ab; der Administrator kann mit `hirzlad invitation --v1` einen Link der alten Version
-erzeugen.
+[Kontotypen und Organisationsrichtlinie](organisation.md)). Hirzla 2.2.0 oder älter lehnt diesen
+Link als ungültig ab; der Administrator kann mit `hirzlad invitation --v1` einen Link der alten
+Version erzeugen.

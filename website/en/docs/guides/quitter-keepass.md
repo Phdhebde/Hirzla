@@ -89,7 +89,7 @@ Everything is imported into the **personal locker**. Entries from the same group
 same folder, which you can rename or move afterwards.
 
 !!! warning "Limitation"
-    Imported attachments are indeed kept in the vault, encrypted, but the 2.2.0 application
+    Imported attachments are indeed kept in the vault, encrypted, but the 2.3.0 application
     cannot yet display or download them, and neither can the command line. They are carried
     over if you export the locker. Keep your KeePass database for as long as you might need an
     attachment.

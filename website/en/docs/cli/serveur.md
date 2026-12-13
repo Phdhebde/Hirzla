@@ -260,8 +260,8 @@ hirzla accord repondre 7c41 accepter
 ```
 
 Before accepting, check in person that the request really comes from its author. After
-`accord envoyer`, CLI 2.2.0 suggests “hirzla sync”: the exact command is `hirzla serveur sync`
-(fixed in the next version).
+`accord envoyer`, the CLI suggests `hirzla serveur sync` (versions 2.2.0 and earlier wrongly
+suggested “hirzla sync”).
 
 ### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
@@ -356,12 +356,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 
 ## Organisation { #organisation }
 
-!!! info "Next version"
-    Available on the development branch, not yet in a released version (2.2.0).
-
-The `organisation` commands manage account types (internal, contractor, machine) and the
-organisation policy of a server. They are not in any released version; their form may still
-change. See [Account types and organisation policy](../equipe/organisation.md).
+Since version 2.3.0. The `organisation` commands manage account types (internal, contractor,
+machine) and the organisation policy of a server. The desktop application has no screen for
+these functions yet. See [Account types and organisation policy](../equipe/organisation.md).
 
 ```text
 hirzla organisation politique
@@ -372,7 +369,7 @@ hirzla organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
 hirzla organisation proposer FICHIER
 ```
 
-| Command | Planned effect |
+| Command | Effect |
 | --- | --- |
 | `organisation politique` | Policy applied to the vault: account type, expiry date, policy locker, rules and settings brought down. |
 | `organisation creer-politique` | Creates the policy locker (once) and writes its identifier and fingerprint, to be passed to the server administrator. |

@@ -144,8 +144,5 @@ hirzla accord annuler ID
 `accord signer` signiert ohne Bestätigungsabfrage: Prüfen Sie zuerst mit `accord voir`. Siehe
 [Server, Geräte, Zustimmungen](../cli/serveur.md).
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).
-
-Im Entwicklungszweig wird auch eine Organisationsrichtlinie durch Zustimmungen von Eigentümern
+Seit Version 2.3.0 wird auch eine Organisationsrichtlinie durch Zustimmungen von Eigentümern
 freigegeben. Siehe [Kontotypen und Organisationsrichtlinie](organisation.md).

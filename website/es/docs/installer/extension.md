@@ -8,7 +8,7 @@ description: Instale la extensión del gestor de contraseñas Hirzla en Firefox,
 La extensión de Hirzla rellena sus credenciales y le ofrece sus llaves de acceso en Firefox (128
 y posteriores) y en los navegadores Chromium (Chrome, Chromium, Edge, Brave, versión 121 y
 posteriores). No está publicada en ninguna tienda: usted la carga desde el archivo
-`hirzla-extension-2.2.0.zip` y después declara manualmente el **host nativo**, el pequeño
+`hirzla-extension-2.3.0.zip` y después declara manualmente el **host nativo**, el pequeño
 programa `hirzla-native-host` que la conecta al núcleo.
 
 La instalación se hace en tres pasos: cargar la extensión, declarar el host nativo y comprobar.
@@ -23,7 +23,7 @@ Hirzla ya debe estar instalado en el equipo ([Windows](windows.md), [macOS](maco
 
 ## 1. Cargar la extensión { #1-charger-lextension }
 
-Descomprima `hirzla-extension-2.2.0.zip` en una carpeta que vaya a conservar (por ejemplo,
+Descomprima `hirzla-extension-2.3.0.zip` en una carpeta que vaya a conservar (por ejemplo,
 `~/hirzla-extension`). El archivo `manifest.json` está en la raíz de esa carpeta.
 
 === "Firefox"

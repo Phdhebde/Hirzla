@@ -73,27 +73,22 @@ Para que un secreto se ofrezca en un sitio, añada la dirección exacta en el ca
 2. Abra la ventana de la extensión y haga clic en **Guardar la credencial escrita**.
 3. El formulario **Nueva credencial** recoge lo escrito en la página.
    Compruebe el **Título** y el **Usuario**. Con varias bóvedas
-   desbloqueadas, elija la **Bóveda**.
+   desbloqueadas, elija la **Bóveda**. Elija si es necesario el **Casillero** y la **Carpeta**.
 4. Haga clic en **Guardar**. La extensión anuncia «Credencial guardada.»
    (*Usuario guardado.*).
 
 El texto del formulario recuerda que la contraseña se guardará únicamente para el origen
-mostrado. En la versión 2.2.0, el usuario va al casillero personal de la bóveda elegida, en la
-raíz. Si no se elige bóveda, va a la bóveda predeterminada si está desbloqueada; si no, a la
-primera bóveda desbloqueada.
+mostrado. Las listas **Casillero** y **Carpeta** (con la opción «Raíz del casillero») ofrecen
+los casilleros en los que usted puede escribir: el casillero personal, elegido de forma
+predeterminada, y en modo Servidor los casilleros compartidos en los que su rol es Editor o
+superior. Si no se elige bóveda, la credencial va a la bóveda predeterminada si está
+desbloqueada; si no, a la primera bóveda desbloqueada. Con un núcleo 2.2.0 o anterior, las
+listas no aparecen y la credencial va al casillero personal, en la raíz.
 
 - Un usuario que ya existe para ese sitio, con el mismo nombre de usuario, nunca se sustituye:
   «Ya existe una credencial con este usuario para este sitio. Modifíquela en la aplicación.»
 - La extensión no detecta el envío de un formulario: no ofrece nada por sí misma; es usted quien
   hace clic en **Guardar la credencial escrita**.
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-En la rama de desarrollo, el formulario **Nueva credencial** incorpora dos listas, **Casillero** y **Carpeta**, con la opción «Raíz del casillero».
-Ofrecen los casilleros en los que usted puede escribir, incluido un casillero compartido en el que
-su rol sea Editor o superior. Con un núcleo más antiguo, las listas no aparecen y el usuario va al
-casillero personal.
 
 ## Generar una contraseña { #generer-un-mot-de-passe }
 
@@ -103,19 +98,14 @@ La tarjeta **Generador** de la ventana genera una contraseña a través del núc
    **Symboles** (*Símbolos*; marcada de forma predeterminada).
 2. Haga clic en **Generar**.
 3. En una página de registro o de cambio de contraseña, haga clic en **Usar en esta página**
-   (*Usar en esta página*). En la versión 2.2.0, la extensión rellena los campos de nueva
-   contraseña de la página y luego abre el formulario **Nueva credencial** para guardarla.
+   (*Usar en esta página*). Se abre el formulario **Nueva credencial** («La contraseña generada
+   se guardará y luego se rellenará en la página, solo para …»).
+4. Haga clic en **Guardar y rellenar**. La contraseña se guarda en la bóveda antes de rellenarse
+   en los campos de nueva contraseña de la página: no se pierde si se cierra la página. La
+   extensión anuncia «Credencial guardada y rellenada en la página.»
 
 Este generador no tiene modos ni perfiles. Para una frase de contraseña, un PIN o un perfil, use
 el [generador de la aplicación](generateur.md).
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-En la rama de desarrollo, **Usar en esta página** abre primero el formulario («Le mot de passe
-généré sera enregistré, puis rempli dans la page, pour …», *La contraseña generada se guardará y
-luego se rellenará en la página, para …*) con el botón **Guardar y rellenar**. La contraseña se guarda en la bóveda antes de rellenarse: ya no puede perderse si se
-cierra la página. Después, la extensión anuncia «Credencial guardada y rellenada en la página.»
 
 ## Mensajes de error { #messages-derreur }
 

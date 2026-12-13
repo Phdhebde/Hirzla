@@ -27,16 +27,11 @@ Um die Anmeldeanfragen der Websites zu sehen, muss die Erweiterung ein kleines S
 Solange er es ist, liest Hirzla keine Seite. **Deaktivieren** entfernt diese
 Skripte und gibt die Berechtigung an den Browser zurück.
 
-!!! warning "Einschränkung"
-    In Version 2.2.0 schließt die Berechtigungsabfrage des Browsers das Fenster der Erweiterung
-    oft, bevor die Aktivierung abgeschlossen ist. Zeigt die Karte beim erneuten Öffnen noch
-    „Désactivées“, klicken Sie erneut auf **Aktivieren**: Die Berechtigung ist bereits erteilt, es
-    wird nicht noch einmal gefragt. Laden Sie danach die bereits geöffneten Tabs neu.
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Die Erweiterung aktiviert den Modus auch dann, wenn die Abfrage des Browsers ihr Fenster
-    schließt, und erweitert ihn auf bereits geöffnete `https`-Tabs.
+Seit Version 2.3.0 wird die Aktivierung auch dann abgeschlossen, wenn die Berechtigungsabfrage
+des Browsers das Fenster der Erweiterung schließt, und der Modus gilt auch für bereits geöffnete
+`https`-Tabs. Zeigt die Karte mit einer Erweiterung 2.2.0 beim erneuten Öffnen noch an, dass der
+Modus deaktiviert ist, klicken Sie erneut auf **Aktivieren** und laden Sie danach die bereits
+geöffneten Tabs neu.
 
 ## Passkey erstellen { #creer-une-cle-dacces }
 
@@ -44,18 +39,16 @@ Skripte und gibt die Berechtigung an den Browser zurück.
    (oft in den Sicherheitseinstellungen Ihres Kontos).
 2. Ein Hirzla-Fenster „Neuer Passkey“ öffnet sich: „Hirzla-Passkey für diese Website erstellen:“ mit dem
    Namen der Website und des Kontos.
-3. Prüfen Sie die oben angezeigte Website und klicken Sie dann auf **Passkey erstellen**
-   (*Passkey erstellen*).
+3. Prüfen Sie die oben angezeigte Website. Wählen Sie bei Bedarf **Schließfach** und **Ordner**,
+   in denen der Passkey abgelegt wird, und klicken Sie dann auf **Passkey erstellen**.
 
-Der Passkey wird im persönlichen Schließfach Ihres Tresors abgelegt (bei mehreren entsperrten
-Tresoren: im Standardtresor, falls er entsperrt ist, sonst im ersten entsperrten Tresor). Wie das
-gesamte persönliche Schließfach bleibt er auf diesem Gerät: Im Server-Modus wird er nicht an den
-Server gesendet.
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Das Erstellungsfenster bietet die Listen „Schließfach“ und „Ordner“
-    an, um zu wählen, wo der Passkey abgelegt wird.
+Bei mehreren entsperrten Tresoren landet der Passkey im Standardtresor, falls er entsperrt ist,
+sonst im ersten entsperrten Tresor. Standardmäßig wird er im persönlichen Schließfach abgelegt,
+in der obersten Ebene („Oberste Ebene des Schließfachs“): Wie das gesamte persönliche
+Schließfach bleibt er auf diesem Gerät und wird im Server-Modus nicht an den Server gesendet. Im
+Server-Modus bietet die Liste **Schließfach** auch die geteilten Schließfächer an, in denen Ihre
+Rolle Bearbeiter oder höher ist; der Passkey wird dann mit den Mitgliedern dieses Schließfachs
+geteilt, wie dessen andere Geheimnisse.
 
 ## Mit einem Passkey anmelden { #se-connecter-avec-une-cle-dacces }
 

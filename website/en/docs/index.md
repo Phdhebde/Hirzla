@@ -18,7 +18,7 @@ encrypted vault on your workstation, using hybrid classical and post-quantum cry
 (ML-KEM, ML-DSA). It works on its own, with no account and no network, or connected to a
 `hirzlad` server that your organisation hosts and that cannot read anything.</p>
 
-[Download Hirzla 2.2.0](installer/index.md){ .md-button .md-button--primary }
+[Download Hirzla 2.3.0](installer/index.md){ .md-button .md-button--primary }
 [Discover Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
@@ -28,7 +28,7 @@ encrypted vault on your workstation, using hybrid classical and post-quantum cry
 
 ## Hirzla at a glance { #hirzla-en-bref }
 
-The current version is **2.2.0**, released on 3 December 2026. Hirzla is written in Rust,
+The current version is **2.3.0**, released on 13 December 2026. Hirzla is written in Rust,
 its code and specifications are public, and it sends nothing over the network until you
 connect it to a server.
 

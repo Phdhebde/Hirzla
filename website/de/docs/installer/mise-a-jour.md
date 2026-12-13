@@ -57,11 +57,16 @@ starten Sie den Rechner neu.
 
 1. **Zuerst der Server**, wenn die Versionshinweise es verlangen. Das war bei 2.1.0 der Fall
    (ohne aktuellen Server löscht ein widerrufenes Gerät nichts) und bei 2.2.0
-   (Ressourcengrenzen des Servers). Aktualisieren Sie `hirzla-audit-verify` zusammen mit
-   `hirzlad`. Siehe [Den Server aktualisieren](../administrer/mise-a-jour.md).
-2. **Danach die Rechner**, jeder in seinem eigenen Tempo.
+   (Ressourcengrenzen des Servers). Sichern Sie für 2.3.0 das Datenverzeichnis des Servers,
+   bevor Sie ihn aktualisieren: Es kann ohne Rückweg auf Version 6 wechseln. Aktualisieren Sie
+   `hirzla-audit-verify` zusammen mit `hirzlad`. Siehe [Den Server aktualisieren](../administrer/mise-a-jour.md).
+2. **Danach die Rechner**, jeder in seinem eigenen Tempo. Bevor Sie Regel 11 (Schlüssel
+   `source_maj`) in eine Organisationsrichtlinie aufnehmen, aktualisieren Sie alle Rechner: Ein
+   Rechner mit 2.2.0 oder älter weigert sich, einen Tresor zu öffnen, dessen Richtlinie diese
+   Regel enthält.
 
-Das Synchronisierungsprotokoll hat sich von 1.0.0 bis 2.2.0 nicht geändert: Ein Rechner und ein
+Das Synchronisierungsprotokoll bleibt von 1.0.0 bis 2.3.0 in Version 1 (2.3.0 fügt nur
+kompatible Erweiterungen hinzu): Ein Rechner und ein
 Server unterschiedlicher Versionen synchronisieren weiterhin. In einem geteilten Schließfach, das
 Ordner verwendet, müssen alle Rechner mindestens 1.1.0 haben.
 

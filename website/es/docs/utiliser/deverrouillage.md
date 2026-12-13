@@ -141,9 +141,9 @@ se pide ningún gesto. Si el Mac se pierde o se sustituye, solo el kit de recupe
 desbloquear la bóveda. Consulte [Bóvedas, desbloqueo, recuperación](../cli/coffre.md).
 
 !!! warning "Limitación"
-    La aplicación no tiene pantalla para vincular o desvincular una bóveda. En **Réglages ›
-    Sécurité › Déverrouillage**, una bóveda vinculada aparece en la 2.2.0 con el nombre «Método desconocido», y como «Bóveda vinculada al equipo»
-    en la próxima versión. Ni Windows ni Linux ofrecen este modo.
+    La aplicación no tiene pantalla para vincular o desvincular una bóveda. En **Ajustes ›
+    Seguridad › Desbloqueo**, una bóveda vinculada aparece como «Bóveda vinculada al equipo»
+    («Método desconocido» en la 2.2.0 y anteriores). Ni Windows ni Linux ofrecen este modo.
 
 ## Bloqueo automático { #verrouillage-automatique }
 

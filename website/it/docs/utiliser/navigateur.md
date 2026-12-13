@@ -74,26 +74,23 @@ Perché un segreto venga proposto su un sito, aggiungere l'indirizzo esatto nel 
 2. Aprire la finestra dell'estensione e fare clic su **Salva la credenziale digitata**.
 3. Il modulo **Nuova credenziale** riprende quanto digitato nella pagina.
    Verificare il **Titolo** e l'**Nome utente**. Con più casseforti
-   sbloccate, scegliere la **Cassaforte**.
+   sbloccate, scegliere la **Cassaforte**. Scegliere se necessario l'**Armadietto** e la
+   **Cartella**.
 4. Fare clic su **Salva**. L'estensione annuncia «Credenziale salvata.»
    (*Nome utente salvato.*).
 
-Il testo del modulo ricorda che la password verrà salvata solo per l'origine visualizzata. Nella
-versione 2.2.0, il nome utente va nell'armadietto personale della cassaforte scelta, nella radice.
-Senza scelta della cassaforte, va nella cassaforte predefinita se è sbloccata, altrimenti nella
-prima cassaforte sbloccata.
+Il testo del modulo ricorda che la password verrà salvata solo per l'origine visualizzata. Gli
+elenchi **Armadietto** e **Cartella** (con l'opzione «Radice dell'armadietto») propongono gli
+armadietti in cui si può scrivere: l'armadietto personale, scelto per impostazione predefinita,
+e in modalità Server gli armadietti condivisi in cui il proprio ruolo è Editor o superiore.
+Senza scelta della cassaforte, la credenziale va nella cassaforte predefinita se è sbloccata,
+altrimenti nella prima cassaforte sbloccata. Con un nucleo 2.2.0 o precedente, gli elenchi non
+compaiono e la credenziale va nell'armadietto personale, nella radice.
 
 - Un nome utente che esiste già per quel sito, con lo stesso nome, non viene mai sostituito:
   «Esiste già una credenziale con questo nome utente per questo sito. La modifichi nell'applicazione.»
 - L'estensione non rileva l'invio di un modulo: non propone nulla di propria iniziativa, è
   l'utente a fare clic su **Salva la credenziale digitata**.
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-Sul ramo di sviluppo, il modulo **Nuova credenziale** acquisisce due elenchi, **Armadietto** e **Dossier** (*Cartella*, con l'opzione «Radice dell'armadietto», *Radice dell'armadietto*). Propongono gli armadietti in cui si può scrivere, compreso un armadietto condiviso in
-cui il proprio ruolo è Editor o superiore. Con un nucleo meno recente, gli elenchi non compaiono e
-il nome utente va nell'armadietto personale.
 
 ## Generare una password { #generer-un-mot-de-passe }
 
@@ -103,20 +100,14 @@ La scheda **Generatore** della finestra estrae una password tramite il nucleo:
    casella **Symboles** (*Simboli*, spuntata per impostazione predefinita).
 2. Fare clic su **Genera**.
 3. Su una pagina di registrazione o di cambio password, fare clic su **Usa su questa pagina**
-   (*Usa in questa pagina*). Nella versione 2.2.0, l'estensione compila i campi della nuova
-   password nella pagina, poi apre il modulo **Nuova credenziale** per salvarla.
+   (*Usa in questa pagina*). Si apre il modulo **Nuova credenziale** («La password generata
+   verrà salvata, poi compilata nella pagina, solo per …»).
+4. Fare clic su **Salva e compila**. La password viene salvata nella cassaforte prima di essere
+   compilata nei campi della nuova password della pagina: non va persa se la pagina viene
+   chiusa. L'estensione annuncia «Credenziale salvata e compilata nella pagina.»
 
 Questo generatore non ha né modalità né profili. Per una passphrase, un PIN o un profilo, usare il
 [generatore dell'applicazione](generateur.md).
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-Sul ramo di sviluppo, **Usa su questa pagina** apre prima il modulo («Le mot de passe généré
-sera enregistré, puis rempli dans la page, pour …», *La password generata verrà salvata, poi
-compilata nella pagina, per …*) con il pulsante **Salva e compila**. La
-password viene salvata nella cassaforte prima di essere compilata: non può più andare persa se la
-pagina viene chiusa. L'estensione annuncia poi «Credenziale salvata e compilata nella pagina.»
 
 ## Messaggi di errore { #messages-derreur }
 

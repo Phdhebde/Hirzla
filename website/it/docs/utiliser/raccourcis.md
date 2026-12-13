@@ -6,7 +6,7 @@ description: "Tutte le scorciatoie da tastiera di Hirzla: palette Ctrl+K, ricerc
 # Scorciatoie da tastiera
 
 Hirzla si può usare da tastiera. Questa pagina elenca le scorciatoie dell'applicazione desktop
-2.2.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
+2.3.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
 
 ## Cassaforte sbloccata { #coffre-ouvert }
 

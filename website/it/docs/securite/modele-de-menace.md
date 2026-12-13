@@ -5,7 +5,7 @@ description: "Modello di minaccia del gestore di password Hirzla: risorse, attac
 
 # Modello di minaccia e limiti
 
-Questa pagina indica da chi e da che cosa Hirzla 2.2.0 protegge i Suoi segreti, e soprattutto
+Questa pagina indica da chi e da che cosa Hirzla 2.3.0 protegge i Suoi segreti, e soprattutto
 da che cosa non li protegge. Il punto di partenza è pessimista: il disco, la rete, il server e un
 singolo amministratore sono considerati ostili, e il traffico di oggi si presume registrato per
 essere decifrato in futuro da un computer quantistico.
@@ -16,7 +16,7 @@ Il documento di riferimento è
 [traguardo di sicurezza](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md)
 (in francese). Questi due documenti risalgono al 2026-11-15 e sono in ritardo rispetto al codice
 su alcuni punti (sblocco hardware, congelamento, approvazioni e quarantena sono stati rilasciati
-nel frattempo). Questa pagina riflette la versione 2.2.0.
+nel frattempo). Questa pagina riflette la versione 2.3.0.
 
 ## Ciò che è protetto (le risorse) { #ce-qui-est-protege-les-actifs }
 

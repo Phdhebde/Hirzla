@@ -11,7 +11,7 @@ clásica y poscuántica, y funciona sin cuenta ni red. Conectado a un servidor `
 por su organización, sincroniza y comparte casilleros sin que el servidor pueda leer un solo
 secreto.
 
-Versión actual: **2.2.0** (3 de diciembre de 2026). Presentación comercial y contacto:
+Versión actual: **2.3.0** (13 de diciembre de 2026). Presentación comercial y contacto:
 [hirzla.fr](https://hirzla.fr/es/).
 
 ![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Primeros pasos» y navegación por casilleros y carpetas](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

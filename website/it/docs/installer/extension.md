@@ -7,7 +7,7 @@ description: Installare l'estensione del gestore di password Hirzla in Firefox, 
 
 L'estensione Hirzla compila le Sue credenziali e propone le Sue passkey in Firefox (128 e
 successivi) e nei browser Chromium (Chrome, Chromium, Edge, Brave, versione 121 e successive).
-Non è pubblicata in nessuno store: la si carica dal file `hirzla-extension-2.2.0.zip`, poi si
+Non è pubblicata in nessuno store: la si carica dal file `hirzla-extension-2.3.0.zip`, poi si
 dichiara a mano l'**host nativo**, il piccolo programma `hirzla-native-host` che la collega al
 nucleo.
 
@@ -23,7 +23,7 @@ verificare. Hirzla deve essere già installato sulla postazione ([Windows](windo
 
 ## 1. Caricare l'estensione { #1-charger-lextension }
 
-Decomprima `hirzla-extension-2.2.0.zip` in una cartella che conserverà (per esempio
+Decomprima `hirzla-extension-2.3.0.zip` in una cartella che conserverà (per esempio
 `~/hirzla-extension`). Il file `manifest.json` si trova nella radice di questa cartella.
 
 === "Firefox"

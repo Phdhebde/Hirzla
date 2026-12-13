@@ -8,7 +8,7 @@ description: "Creare, copiare, rivelare e ritrovare le password in Hirzla: tipi 
 Un segreto è una voce della cassaforte: password, nota, codice TOTP, connessione, chiave SSH,
 passkey. Resta **sigillato** (cifrato) finché non lo si rivela o non lo si copia, e ogni modifica
 conserva la versione precedente. Questa pagina descrive l'applicazione desktop nella versione
-2.2.0.
+2.3.0.
 
 ![Elenco dei segreti a sinistra e scheda di una password a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Elenco dei segreti a sinistra e scheda di una password a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -138,6 +138,10 @@ l'elenco, i filtri a pillola filtrano per tipo: **Tutto**, **Mots de passe**
 Da tastiera: ++arrow-up++ e ++arrow-down++ scorrono l'elenco, ++home++ e ++end++ vanno al primo e
 all'ultimo, ++enter++ passa alla scheda.
 
+Un doppio clic su un segreto dell'elenco apre il suo sito nel browser del sistema: il primo
+indirizzo `http` o `https` del segreto. Senza indirizzo, l'applicazione lo indica («Questo
+segreto non ha alcun indirizzo web da aprire.»).
+
 ### Ricerca { #recherche }
 
 Digitare in «Filtra l'elenco», in alto nella finestra, o premere ++ctrl+f++.
@@ -217,7 +221,7 @@ resoconto dell'importazione li conta. Anche un'esportazione di armadietto li por
 
 !!! warning "Limitazione"
     L'applicazione e la riga di comando non hanno alcuna interfaccia per i file allegati: nella
-    versione 2.2.0 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
+    versione 2.3.0 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
     «File» mostra «Questo tipo di segreto verrà mostrato in una prossima versione dell'applicazione.»
 
 ## Da riga di comando { #en-ligne-de-commande }

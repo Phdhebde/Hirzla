@@ -125,10 +125,7 @@ départ se gère depuis les postes :
 
 ## Types de compte et casier de politique
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-La prochaine version introduit des types de compte (interne, prestataire, machine) et une
+Depuis la version 2.3.0, Hirzla connaît des types de compte (interne, prestataire, machine) et une
 politique d'organisation, publiés par un propriétaire dans un **casier de politique**
 (ADR 0086). L'administrateur ne choisit ni ne change le type d'un compte ; son rôle se limite à :
 
@@ -146,7 +143,7 @@ politique d'organisation, publiés par un propriétaire dans un **casier de poli
    invitation` le fait d'office dès qu'il est enregistré. Un poste en version 2.2.0 ou
    antérieure refuse un lien version 2 : l'option `--v1` produit encore un lien version 1.
 
-Dans cette version, le serveur refuse aussi la session d'un compte dont l'échéance est passée.
+Le serveur refuse aussi la session d'un compte dont l'échéance est passée.
 L'enregistrement du casier de politique fait passer le répertoire de données en version 6, sans
 retour possible ([Mettre à jour `hirzlad`](mise-a-jour.md)). Voir aussi
 [Types de compte et politique d'organisation](../equipe/organisation.md).

@@ -53,11 +53,16 @@ the workstation.
 
 1. **The server first**, when the release notes ask for it. This was the case for 2.1.0
    (without an up-to-date server, a revoked device erases nothing) and for 2.2.0 (server
-   resource limits). Update `hirzla-audit-verify` at the same time as `hirzlad`. See
+   resource limits). For 2.3.0, back up the server's data directory before updating it: it may
+   move to version 6, with no way back. Update `hirzla-audit-verify` at the same time as
+   `hirzlad`. See
    [Update the server](../administrer/mise-a-jour.md).
-2. **The workstations next**, each at its own pace.
+2. **The workstations next**, each at its own pace. Before setting rule 11 (key `source_maj`)
+   in an organisation policy, update all workstations: a workstation running 2.2.0 or earlier
+   refuses to unlock a vault whose policy carries this rule.
 
-The synchronisation protocol did not change from 1.0.0 to 2.2.0: a workstation and a server
+The synchronisation protocol stays at version 1 from 1.0.0 to 2.3.0 (2.3.0 only makes
+compatible additions to it): a workstation and a server
 on different versions keep synchronising. In a shared locker that uses folders, all
 workstations must have at least 1.1.0.
 

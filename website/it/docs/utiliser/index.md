@@ -7,7 +7,7 @@ description: "Creare la cassaforte per password Hirzla in quattro passaggi: pass
 
 Al primo avvio, Hirzla La guida in quattro passaggi: benvenuto, password principale, kit di
 recupero, primi segreti. Si ottiene una cassaforte locale in modalità Self, cifrata sulla Sua
-postazione, che funziona senza server e offline. Questo percorso è quello della versione 2.2.0.
+postazione, che funziona senza server e offline. Questo percorso è quello della versione 2.3.0.
 
 Hirzla deve prima essere [installato](../installer/index.md). All'avvio, l'applicazione mostra
 «Connessione al nucleo…» il tempo necessario ad avviare il nucleo, l'unico

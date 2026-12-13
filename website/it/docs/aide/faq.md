@@ -5,7 +5,7 @@ description: "Domande frequenti su Hirzla, gestore di password open source: prez
 
 # Domande frequenti
 
-Risposte brevi alle domande più comuni su Hirzla, versione 2.2.0. Ogni risposta rimanda alla pagina
+Risposte brevi alle domande più comuni su Hirzla, versione 2.3.0. Ogni risposta rimanda alla pagina
 che tratta l'argomento in dettaglio.
 
 ## Informazioni generali { #generalites }

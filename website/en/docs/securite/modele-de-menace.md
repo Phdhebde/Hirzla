@@ -5,7 +5,7 @@ description: "Threat model of the Hirzla password manager: assets, attackers, wh
 
 # Threat model and limitations
 
-This page sets out who and what Hirzla 2.2.0 protects your secrets against, and above all what
+This page sets out who and what Hirzla 2.3.0 protects your secrets against, and above all what
 it does not protect against. The starting point is pessimistic: the disk, the network, the
 server and a lone administrator are assumed to be hostile, and today's traffic is assumed to be
 recorded so that it can be decrypted later by a quantum computer.
@@ -16,7 +16,7 @@ The reference document is
 [security target](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md)
 (in French). Both documents are dated 2026-11-15 and lag behind the code on a few points
 (hardware unlocking, freezing, approvals and quarantine have been delivered since). This page
-reflects version 2.2.0.
+reflects version 2.3.0.
 
 ## What is protected (the assets) { #ce-qui-est-protege-les-actifs }
 

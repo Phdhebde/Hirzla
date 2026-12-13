@@ -26,16 +26,10 @@ pagina `https` (solo nel frame principale). Per questo la modalità è disattiva
 predefinita: finché lo è, Hirzla non legge nessuna pagina. **Disattiva** rimuove
 questi script e restituisce l'autorizzazione al browser.
 
-!!! warning "Limitazione"
-    Nella versione 2.2.0, la richiesta di autorizzazione del browser chiude spesso la finestra
-    dell'estensione prima del termine dell'attivazione. Se la scheda indica ancora «Désactivées»
-    quando la si riapre, fare di nuovo clic su **Attiva**: l'autorizzazione è già concessa, non
-    viene posta nessuna nuova domanda. Ricaricare poi le schede già aperte.
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-    L'estensione attiva la modalità anche quando la richiesta del browser chiude la sua finestra,
-    e la estende alle schede `https` già aperte.
+Dalla versione 2.3.0, l'attivazione si completa anche quando la richiesta di autorizzazione del
+browser chiude la finestra dell'estensione, e la modalità si estende alle schede `https` già
+aperte. Con un'estensione 2.2.0, se la scheda indica ancora che la modalità è disattivata quando
+la si riapre, fare di nuovo clic su **Attiva**, poi ricaricare le schede già aperte.
 
 ## Creare una passkey { #creer-une-cle-dacces }
 
@@ -43,17 +37,16 @@ questi script e restituisce l'autorizzazione al browser.
    impostazioni di sicurezza del proprio account).
 2. Si apre una finestra «Nuova passkey» di Hirzla: «Creare una passkey Hirzla per questo sito:», con il nome del
    sito e dell'account.
-3. Verificare il sito mostrato in alto, poi fare clic su **Crea la passkey**.
+3. Verificare il sito mostrato in alto. Scegliere se necessario l'**Armadietto** e la
+   **Cartella** in cui archiviare la chiave, poi fare clic su **Crea la passkey**.
 
-La chiave viene archiviata nell'armadietto personale della cassaforte (con più casseforti
-sbloccate: la cassaforte predefinita se è sbloccata, altrimenti la prima cassaforte sbloccata).
-Come tutto l'armadietto personale, resta su questo dispositivo: non viene inviata al server in
-modalità Server.
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-    La finestra di creazione propone gli elenchi «Armadietto» e «Cartella»
-    per scegliere dove archiviare la chiave.
+Con più casseforti sbloccate, la chiave va nella cassaforte predefinita se è sbloccata,
+altrimenti nella prima cassaforte sbloccata. Per impostazione predefinita viene archiviata
+nell'armadietto personale, nella radice («Radice dell'armadietto»): come tutto l'armadietto
+personale, resta su questo dispositivo e non viene inviata al server in modalità Server. In
+modalità Server, l'elenco **Armadietto** propone anche gli armadietti condivisi in cui il proprio
+ruolo è Editor o superiore; la chiave viene allora condivisa con i membri di quell'armadietto,
+come gli altri suoi segreti.
 
 ## Accedere con una passkey { #se-connecter-avec-une-cle-dacces }
 

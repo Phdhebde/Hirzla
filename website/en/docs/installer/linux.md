@@ -35,7 +35,7 @@ been checked.
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.2.0_amd64.deb
+    sudo apt install ./Hirzla_2.3.0_amd64.deb
     ```
 
     The `./` is required: it tells `apt` that this is a local file.
@@ -43,10 +43,10 @@ been checked.
 === "Fedora and rpm-based distributions"
 
     ```sh
-    sudo dnf install ./Hirzla-2.2.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
     ```
 
-    On openSUSE: `sudo zypper install ./Hirzla-2.2.0-1.x86_64.rpm`. The package is not
+    On openSUSE: `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. The package is not
     GPG-signed: `rpm -K` reports only digests, no signature.
 
 The package is called `hirzla`. It installs:
@@ -72,7 +72,7 @@ The vault is created in `~/.local/share/hirzla/coffre.hirzla` (or
 ## Command-line archive { #archive-de-la-ligne-de-commande }
 
 For a server, a workstation with no graphical interface or a distribution without a suitable
-package, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contains:
+package, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contains:
 
 | File | Purpose |
 | --- | --- |
@@ -87,7 +87,7 @@ package, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contains:
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.2.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Keep `hirzla`, `hirzla-core`, `hirzla-native-host` and `hirzla-clients.manifest` **in the

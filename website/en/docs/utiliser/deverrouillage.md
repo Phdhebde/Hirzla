@@ -134,10 +134,9 @@ no gesture is required. If the Mac is lost or replaced, only the recovery kit ca
 vault. See [Vaults, unlocking, recovery](../cli/coffre.md).
 
 !!! warning "Limitation"
-    The application has no screen for binding or unbinding a vault. In **Réglages › Sécurité ›
-    Déverrouillage**, a bound vault appears in 2.2.0 as “Unknown method”
-    (“Vault bound to this computer” in the next version). Neither Windows nor Linux
-    offers this mode.
+    The application has no screen for binding or unbinding a vault. In **Settings › Security ›
+    Unlocking**, a bound vault appears as “Vault bound to this computer” (“Unknown method” in
+    2.2.0 and earlier). Neither Windows nor Linux offers this mode.
 
 ## Auto-lock { #verrouillage-automatique }
 

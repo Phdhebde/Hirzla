@@ -5,7 +5,7 @@ description: "FAQ about Hirzla, the open source password manager: price, licence
 
 # Frequently asked questions
 
-Short answers to the most common questions about Hirzla, version 2.2.0. Each answer links to the
+Short answers to the most common questions about Hirzla, version 2.3.0. Each answer links to the
 page that covers the subject in detail.
 
 ## General { #generalites }

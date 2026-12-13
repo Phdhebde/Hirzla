@@ -146,8 +146,5 @@ hirzla accord annuler ID
 `accord signer` firma sin pedir confirmación: examine antes con `accord voir`. Consulte
 [Servidor, dispositivos, aprobaciones](../cli/serveur.md).
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-En la rama de desarrollo, una política de la organización también se somete a la aprobación de
+Desde la versión 2.3.0, una política de la organización también se somete a la aprobación de
 los propietarios. Consulte [Tipos de cuenta y política de la organización](organisation.md).

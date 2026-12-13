@@ -8,7 +8,7 @@ description: "Créer, copier, révéler et retrouver vos mots de passe dans Hirz
 Un secret est une entrée du coffre : mot de passe, note, code TOTP, connexion, clé SSH, clé
 d'accès. Il reste **scellé** (chiffré) tant que vous ne le révélez pas ou ne le copiez pas, et
 chaque modification garde la version précédente. Cette page décrit l'application de poste en
-version 2.2.0.
+version 2.3.0.
 
 ![Liste des secrets à gauche et fiche d'un mot de passe à droite](../assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Liste des secrets à gauche et fiche d'un mot de passe à droite](../assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -136,6 +136,10 @@ filtrent par type : **Tout**, **Mots de passe** (codes TOTP compris), **Clés SS
 Au clavier : ++arrow-up++ et ++arrow-down++ parcourent la liste, ++home++ et ++end++ vont au
 premier et au dernier, ++enter++ passe à la fiche.
 
+Un double-clic sur un secret de la liste ouvre son site dans le navigateur du système : la
+première adresse `http` ou `https` du secret. Sans adresse, l'application l'indique (« Ce secret
+n'a aucune adresse web à ouvrir. »).
+
 ### Recherche
 
 Tapez dans « Filtrer la liste », en haut de la fenêtre, ou appuyez sur ++ctrl+f++. Le noyau
@@ -211,7 +215,7 @@ d'import les compte. Un export de casier les emporte aussi.
 
 !!! warning "Limite"
     L'application et la ligne de commande n'ont aucune interface pour les fichiers joints :
-    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.2.0.
+    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.3.0.
     Un secret du type « Fichier » affiche « Ce type de secret s'affichera dans une prochaine
     version de l'application. ».
 

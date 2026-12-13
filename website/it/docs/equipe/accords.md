@@ -145,8 +145,5 @@ hirzla accord annuler ID
 `accord signer` firma senza chiedere conferma: esamini prima con `accord voir`.
 Vedere [Server, dispositivi, approvazioni](../cli/serveur.md).
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-Sul ramo di sviluppo, anche un criterio dell'organizzazione si fa approvare tramite approvazioni
+Dalla versione 2.3.0, anche un criterio dell'organizzazione si fa approvare tramite approvazioni
 dei proprietari. Vedere [Tipi di account e criterio dell'organizzazione](organisation.md).

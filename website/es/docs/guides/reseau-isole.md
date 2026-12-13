@@ -32,19 +32,19 @@ No existe ninguna verificación en línea de licencia, de revocación de certifi
 
     | Archivo | Para |
     | --- | --- |
-    | `Hirzla_2.2.0_x64_fr-FR.msi` | equipos con Windows 10 y 11, x64 |
-    | `Hirzla_2.2.0_aarch64.pkg` | equipos con macOS 11 y posteriores, Apple Silicon |
-    | `Hirzla_2.2.0_amd64.deb`, `Hirzla-2.2.0-1.x86_64.rpm` | equipos Linux x86-64 |
-    | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` | CLI, núcleo y host nativo para otra distribución Linux, y plantillas de manifiesto del host nativo |
-    | `hirzla-extension-2.2.0.zip` | extensión de navegador |
-    | `hirzlad-2.2.0-linux-x86_64.tar.gz` | servidor `hirzlad` y `hirzla-audit-verify` |
+    | `Hirzla_2.3.0_x64_fr-FR.msi` | equipos con Windows 10 y 11, x64 |
+    | `Hirzla_2.3.0_aarch64.pkg` | equipos con macOS 11 y posteriores, Apple Silicon |
+    | `Hirzla_2.3.0_amd64.deb`, `Hirzla-2.3.0-1.x86_64.rpm` | equipos Linux x86-64 |
+    | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` | CLI, núcleo y host nativo para otra distribución Linux, y plantillas de manifiesto del host nativo |
+    | `hirzla-extension-2.3.0.zip` | extensión de navegador |
+    | `hirzlad-2.3.0-linux-x86_64.tar.gz` | servidor `hirzlad` y `hirzla-audit-verify` |
 
 2. Verifique las sumas y después, mientras tenga red, la procedencia (consulte
    [Verificar una descarga](../securite/verifier.md)):
 
     ```sh
     sha256sum -c --ignore-missing SHA256SUMS
-    gh attestation verify Hirzla_2.2.0_amd64.deb --repo Phdhebde/Hirzla
+    gh attestation verify Hirzla_2.3.0_amd64.deb --repo Phdhebde/Hirzla
     ```
 
     `sha256sum` funciona sin conexión; `gh attestation verify` necesita acceso a la red.
@@ -78,7 +78,7 @@ No existe ninguna verificación en línea de licencia, de revocación de certifi
 === "macOS"
 
     1. Instale el paquete en línea de comandos:
-       `sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`.
+       `sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`.
     2. El paquete no está firmado por Apple: Gatekeeper puede bloquearlo si se abre desde el
        Finder. Consulte [Instalar en macOS](../installer/macos.md).
     3. Homebrew necesita acceso a la red: no es adecuado para una red aislada.
@@ -86,12 +86,12 @@ No existe ninguna verificación en línea de licencia, de revocación de certifi
 === "Linux"
 
     1. Ponga las dependencias a disposición mediante su réplica interna.
-    2. Instale el paquete local: `sudo apt install ./Hirzla_2.2.0_amd64.deb` o
-       `sudo dnf install ./Hirzla-2.2.0-1.x86_64.rpm`.
+    2. Instale el paquete local: `sudo apt install ./Hirzla_2.3.0_amd64.deb` o
+       `sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm`.
     3. Se necesita glibc 2.34 o más reciente (Ubuntu 22.04, Debian 12 o más recientes) y
        WebKitGTK 4.1.
 
-Para la extensión, cargue la carpeta descomprimida de `hirzla-extension-2.2.0.zip` y coloque a
+Para la extensión, cargue la carpeta descomprimida de `hirzla-extension-2.3.0.zip` y coloque a
 mano el manifiesto del host nativo: ningún instalador lo hace. Consulte
 [Instalar la extensión](../installer/extension.md).
 
@@ -159,9 +159,11 @@ política de la organización ([Para un administrador](../installer/mise-a-jour.
     rpm y `.pkg` no impiden volver a una versión anterior. Consulte
     [Actualización sin conexión](../cli/mise-a-jour.md).
 
-!!! warning "Aún no disponible"
-    Una actualización desde un origen interno configurado (ADR 0094) está en revisión y no se
-    encuentra ni en una versión publicada ni en la rama de desarrollo.
+Desde la versión 2.3.0, la aplicación de escritorio también puede buscar nuevas versiones en un
+origen configurado (ADR 0094, en francés), por ejemplo un espejo interno en `https://`. Esta
+búsqueda está desactivada de forma predeterminada; sin un espejo accesible desde la red aislada,
+las vías anteriores siguen siendo las previstas. Consulte
+[Actualizar](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Consulte también { #voir-aussi }
 

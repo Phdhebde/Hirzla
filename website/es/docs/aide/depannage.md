@@ -5,7 +5,7 @@ description: "Solución de problemas de Hirzla: SmartScreen, Gatekeeper, acceso 
 
 # Solución de problemas
 
-Esta página le ayuda a resolver los problemas habituales de Hirzla 2.2.0 a partir del mensaje
+Esta página le ayuda a resolver los problemas habituales de Hirzla 2.3.0 a partir del mensaje
 exacto que aparece en pantalla. Los mensajes se citan tal como la aplicación los muestra en
 español; los pocos que siguen citados en francés van acompañados de su traducción. Busque el
 mensaje con ++ctrl+f++ en su navegador. Los mensajes de la línea
@@ -34,7 +34,7 @@ El paquete `.pkg` no está firmado por Apple. Si macOS se niega a abrirlo:
 3. Vuelva a abrir el paquete.
 
 También puede instalarlo desde la línea de comandos:
-`sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`. Según la versión de macOS, es posible
+`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. Según la versión de macOS, es posible
 que el clic derecho › **Abrir** ya no baste. Consulte [Instalar en macOS](../installer/macos.md).
 
 !!! warning "Limitación"
@@ -46,7 +46,7 @@ que el clic derecho › **Abrir** ya no baste. Consulte [Instalar en macOS](../i
 
 El paquete deb requiere `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` y
 `libgtk-3-0`, además de glibc 2.34 o posterior. Instale el archivo con
-`sudo apt install ./Hirzla_2.2.0_amd64.deb` (o `dnf install` para el rpm), que resuelve las
+`sudo apt install ./Hirzla_2.3.0_amd64.deb` (o `dnf install` para el rpm), que resuelve las
 dependencias. En una distribución demasiado antigua, utilice el archivo comprimido de la línea de
 comandos. Consulte [Instalar en Linux](../installer/linux.md).
 
@@ -87,7 +87,7 @@ abrir la bóveda.
 | « PIN de la llave de seguridad necesario o incorrecto. » | Introduzca el PIN de la llave en **PIN de la llave de seguridad**. |
 | « La llave de seguridad está bloqueada tras demasiados PIN erróneos. Desbloquee la bóveda con la contraseña maestra. » | Abra con la contraseña; desbloquee o restablezca la llave con la herramienta de su fabricante y vuelva a añadirla. |
 | Al abrir solo se ofrece un método de hardware | La pantalla ofrece el primer método utilizable en este equipo. Los demás siguen siendo válidos. |
-| Una bóveda vinculada al equipo aparece como « Método desconocido » en Réglages › Sécurité › Déverrouillage | Limitación de la aplicación 2.2.0: la bóveda vinculada se gestiona desde la línea de comandos (`hirzla methods`). Se abre con normalidad con la contraseña maestra. Corregido en la próxima versión. |
+| Una bóveda vinculada al equipo aparece como «Método desconocido» en Ajustes › Seguridad › Desbloqueo | Aplicación 2.2.0 o anterior: actualícela. Desde la 2.3.0, aparece como «Bóveda vinculada al equipo». La bóveda vinculada se gestiona desde la línea de comandos (`hirzla methods`) y se abre con normalidad con la contraseña maestra. |
 
 En todos los casos, la contraseña maestra siempre abre la bóveda.
 

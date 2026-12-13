@@ -1,12 +1,12 @@
 ---
 title: Hirzla herunterladen
-description: "Den Passwort-Manager Hirzla 2.2.0 für Windows, macOS und Linux herunterladen: veröffentlichte Dateien, unterstützte Architekturen, Überprüfung."
+description: "Den Passwort-Manager Hirzla 2.3.0 für Windows, macOS und Linux herunterladen: veröffentlichte Dateien, unterstützte Architekturen, Überprüfung."
 ---
 
 # Hirzla herunterladen
 
 Hirzla laden Sie von der Release-Seite des GitHub-Repositorys herunter, ohne Konto und ohne
-Registrierung. Die aktuelle Version ist **2.2.0**, veröffentlicht am 3. Dezember 2026. Wählen Sie
+Registrierung. Die aktuelle Version ist **2.3.0**, veröffentlicht am 13. Dezember 2026. Wählen Sie
 die Datei für Ihr System, überprüfen Sie sie und folgen Sie dann der passenden
 Installationsseite.
 
@@ -16,13 +16,13 @@ Installationsseite.
 
 | System | Datei | Architektur | Installation |
 | --- | --- | --- | --- |
-| Windows 10 und 11 | `Hirzla_2.2.0_x64_fr-FR.msi` | x64 | [Windows](windows.md) |
-| macOS 11 und neuer | `Hirzla_2.2.0_aarch64.pkg` | Apple Silicon (M1 und neuer) | [macOS](macos.md) |
-| Debian, Ubuntu | `Hirzla_2.2.0_amd64.deb` | x86-64 | [Linux](linux.md) |
-| Fedora und andere rpm-Distributionen | `Hirzla-2.2.0-1.x86_64.rpm` | x86-64 | [Linux](linux.md) |
-| Linux, nur Kommandozeile | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` | x86-64 | [Linux](linux.md#archive-de-la-ligne-de-commande) |
-| Erweiterung für Firefox und Chromium | `hirzla-extension-2.2.0.zip` | alle | [Erweiterung](extension.md) |
-| Server `hirzlad` | `hirzlad-2.2.0-linux-x86_64.tar.gz` | Linux x86-64 | [Administrieren](../administrer/installer.md) |
+| Windows 10 und 11 | `Hirzla_2.3.0_x64_fr-FR.msi` | x64 | [Windows](windows.md) |
+| macOS 11 und neuer | `Hirzla_2.3.0_aarch64.pkg` | Apple Silicon (M1 und neuer) | [macOS](macos.md) |
+| Debian, Ubuntu | `Hirzla_2.3.0_amd64.deb` | x86-64 | [Linux](linux.md) |
+| Fedora und andere rpm-Distributionen | `Hirzla-2.3.0-1.x86_64.rpm` | x86-64 | [Linux](linux.md) |
+| Linux, nur Kommandozeile | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` | x86-64 | [Linux](linux.md#archive-de-la-ligne-de-commande) |
+| Erweiterung für Firefox und Chromium | `hirzla-extension-2.3.0.zip` | alle | [Erweiterung](extension.md) |
+| Server `hirzlad` | `hirzlad-2.3.0-linux-x86_64.tar.gz` | Linux x86-64 | [Administrieren](../administrer/installer.md) |
 
 !!! warning "Einschränkung"
     Es gibt weder ein AppImage noch eine Version für Intel-Macs, keine Version für Windows ARM64
@@ -61,8 +61,8 @@ Ordner wie Ihre Datei herunter, dann:
 === "macOS"
 
     ```sh
-    shasum -a 256 Hirzla_2.2.0_aarch64.pkg
-    grep Hirzla_2.2.0_aarch64.pkg SHA256SUMS
+    shasum -a 256 Hirzla_2.3.0_aarch64.pkg
+    grep Hirzla_2.3.0_aarch64.pkg SHA256SUMS
     ```
 
     Beide Prüfsummen müssen identisch sein.
@@ -70,8 +70,8 @@ Ordner wie Ihre Datei herunter, dann:
 === "Windows"
 
     ```powershell
-    Get-FileHash .\Hirzla_2.2.0_x64_fr-FR.msi -Algorithm SHA256
-    Select-String Hirzla_2.2.0_x64_fr-FR.msi .\SHA256SUMS
+    Get-FileHash .\Hirzla_2.3.0_x64_fr-FR.msi -Algorithm SHA256
+    Select-String Hirzla_2.3.0_x64_fr-FR.msi .\SHA256SUMS
     ```
 
     Beide Prüfsummen müssen identisch sein (PowerShell zeigt sie in Großbuchstaben an).

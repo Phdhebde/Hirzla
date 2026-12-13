@@ -6,7 +6,7 @@ description: "Install the Hirzla password manager on an Apple Silicon Mac (macOS
 # Install Hirzla on macOS
 
 Hirzla installs on an **Apple Silicon** Mac (M1 and later) running macOS 11 or later, with the
-`Hirzla_2.2.0_aarch64.pkg` package or with Homebrew. The package is not signed with an Apple
+`Hirzla_2.3.0_aarch64.pkg` package or with Homebrew. The package is not signed with an Apple
 Developer account: Gatekeeper therefore refuses to open it on the first attempt, and you have
 to allow it in System Settings.
 
@@ -16,7 +16,7 @@ to allow it in System Settings.
 
 ## With the `.pkg` package { #avec-le-paquet-pkg }
 
-1. Download `Hirzla_2.2.0_aarch64.pkg` and `SHA256SUMS`, then verify the checksum
+1. Download `Hirzla_2.3.0_aarch64.pkg` and `SHA256SUMS`, then verify the checksum
    ([Download](index.md#verifier-le-fichier-telecharge)).
 2. Double-click the package. macOS says that it cannot verify the developer. Click **OK**,
    not **Move to Trash**.
@@ -33,7 +33,7 @@ warning: use System Settings as described above.
 You can also install the package from Terminal, which avoids the warning:
 
 ```sh
-sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /
 ```
 
 !!! warning "Limitation"

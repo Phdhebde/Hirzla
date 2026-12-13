@@ -262,8 +262,8 @@ hirzla accord repondre 7c41 accepter
 ```
 
 Prima di accettare, verifichi a voce che la richiesta provenga davvero dal suo autore. Dopo
-`accord envoyer`, la CLI 2.2.0 suggerisce «hirzla sync»: il comando esatto è `hirzla serveur sync`
-(corretto nella prossima versione).
+`accord envoyer`, la CLI suggerisce `hirzla serveur sync` (le versioni 2.2.0 e precedenti
+suggerivano per errore «hirzla sync»).
 
 ### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
@@ -361,12 +361,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 
 ## Organizzazione { #organisation }
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-I comandi `organisation` gestiscono i tipi di account (interno, fornitore esterno, macchina) e il
-criterio dell'organizzazione di un server. Non sono presenti in alcuna versione pubblicata; la
-loro forma può ancora cambiare. Vedere
+Dalla versione 2.3.0. I comandi `organisation` gestiscono i tipi di account (interno, fornitore
+esterno, macchina) e il criterio dell'organizzazione di un server. L'applicazione desktop non ha
+ancora una schermata per queste funzioni. Vedere
 [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
 ```text
@@ -378,7 +375,7 @@ hirzla organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
 hirzla organisation proposer FICHIER
 ```
 
-| Comando | Effetto previsto |
+| Comando | Effetto |
 | --- | --- |
 | `organisation politique` | Criterio applicato alla cassaforte: tipo di account, scadenza, armadietto del criterio, regole e impostazioni applicate. |
 | `organisation creer-politique` | Crea l'armadietto del criterio (una sola volta) e scrive il suo identificativo e la sua impronta, da trasmettere all'amministratore del server. |

@@ -69,24 +69,19 @@ For a secret to be offered on a site, add the exact address in the secret's **We
 2. Open the extension window and click **Save the login typed**.
 3. The **New login** form picks up what you typed in the page. Check the
    **Title** and the **Username**. With several vaults unlocked, choose
-   the **Vault**.
+   the **Vault**. Choose the **Locker** and **Folder** if needed.
 4. Click **Save**. The extension announces “Login saved.”
 
-The form text reminds you that the password will be saved for the displayed origin only. In
-version 2.2.0, the login goes into the chosen vault's personal locker, at the root. If no vault is
-chosen, it goes into the default vault if it is unlocked, otherwise into the first unlocked vault.
+The form text reminds you that the password will be saved for the displayed origin only. The
+**Locker** and **Folder** lists (with the “Root of the locker” option) offer the lockers you
+can write to: the personal locker, chosen by default, and in Server mode the shared lockers
+where your role is Editor or higher. If no vault is chosen, the login goes into the default
+vault if it is unlocked, otherwise into the first unlocked vault. With a core running 2.2.0 or
+earlier, the lists do not appear and the login goes into the personal locker, at the root.
 
 - A login that already exists for this site, with the same username, is never replaced: “A login with this username already exists for this site. Edit it in the application.”
 - The extension does not detect form submission: it offers nothing on its own; you are the one
   who clicks **Save the login typed**.
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0).
-
-On the development branch, the **New login** form gains two lists, **Locker**
-and **Folder** (with the “Root of the locker” option). They offer the
-lockers you can write to, including a shared locker where your role is Editor or higher. With an
-older core, the lists do not appear and the login goes into the personal locker.
 
 ## Generating a password { #generer-un-mot-de-passe }
 
@@ -96,20 +91,14 @@ The window's **Generator** card draws a password through the core:
    (ticked by default).
 2. Click **Generate**.
 3. On a sign-up or password change page, click **Use on this page**.
-   In version 2.2.0, the extension fills in the page's new password fields, then opens the
-   **New login** form to save it.
+   The **New login** form opens (“The generated password will be saved, then filled into the
+   page, for … only.”).
+4. Click **Save and fill**. The password is saved in the vault before it is filled into the
+   page's new password fields: it is not lost if the page is closed. The extension announces
+   “Login saved and filled into the page.”
 
 This generator has neither modes nor profiles. For a passphrase, a PIN or a profile, use the
 [application's generator](generateur.md).
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0).
-
-On the development branch, **Use on this page** first opens the form (“Le mot de passe
-généré sera enregistré, puis rempli dans la page, pour …”, *The generated password will be saved,
-then filled into the page, for …*) with the **Save and fill**
-button. The password is saved in the vault before it is filled in: it can no longer be lost if the
-page is closed. The extension then announces “Login saved and filled into the page.”
 
 ## Error messages { #messages-derreur }
 

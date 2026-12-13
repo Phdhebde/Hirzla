@@ -6,8 +6,7 @@ description: Full reference of the commands and options of hirzlad, hirzlad admi
 # `hirzlad` and `hirzla-audit-verify` reference
 
 This page lists every command and option of the `hirzlad` server, its administration tool
-`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.2.0. Additions
-in the next version are flagged.
+`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.3.0.
 
 Rules common to `hirzlad`:
 
@@ -59,11 +58,9 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 | `--data DIR` | yes | Data directory. Only the clear header is read: no unsealing, no lock; usable while the server is running. |
 | `--address hirzla://HOST[:PORT]` | yes | Address given to workstations. DNS name or IP; without `/`, `@`, `?`, `#`. Without a port, the workstation uses 7443. |
 | `--ca PEM` | yes | Certificate of the authority that issued the device port certificate, 64 KiB at most. |
-| `--v1` | no | Next version: forces a version 1 link, without a policy locker, for workstations running 2.2.0 or earlier. |
+| `--v1` | no | Forces a version 1 link, without a policy locker, for workstations running 2.2.0 or earlier. |
 
-!!! info "Next version"
-    Available on the development branch, not yet in a published release (2.2.0):
-    version 2 link as soon as a policy locker is registered, and the `--v1` option.
+Since version 2.3.0, the link is at version 2 as soon as a policy locker is registered.
 
 ### `hirzlad serve` { #hirzlad-serve }
 
@@ -129,11 +126,7 @@ the usage.
 | `creer-compte` | `--membre FICHIER` (64 KiB at most), `--empreinte E` (optional, recommended) | yes | Records the member key exported by `hirzla serveur identite --sortie`. With `--empreinte`, first compares the fingerprint (20 base32 characters, spaces and hyphens ignored) and refuses without creating anything if it differs. |
 | `point-de-controle` | `--sortie FICHIER` (never overwritten) | yes | Has a checkpoint of the audit log signed, records it in the log and writes it to the file. |
 | `arreter` | none | no | Clean shutdown: listening stops, connections finish, the process exits. |
-| `casier-de-politique` | `--casier ID` (32 hexadecimal characters), `--empreinte E` | yes | Next version. Registers the organisation's policy locker, once only. |
-
-!!! info "Next version"
-    Available on the development branch, not yet in a published release (2.2.0):
-    the `casier-de-politique` command.
+| `casier-de-politique` | `--casier ID` (32 hexadecimal characters), `--empreinte E` | yes | Since version 2.3.0. Registers the organisation's policy locker, once only. |
 
 ### Refusal messages { #messages-de-refus }
 
@@ -164,7 +157,7 @@ only to its standard outputs.
 | --- | --- | --- |
 | `--key FICHIER` | yes | Keeper's verification key: 2,691 raw bytes or in hexadecimal. Its SHA-384 is displayed in the summary ([getting the server key](audit.md)). |
 | `--keeper GARDIEN` | no | Expected keeper: `server` (default) or `device`. |
-| `--known-checkpoint FICHIER` | no, repeatable | Checkpoint kept outside the log (raw or hexadecimal CBOR, or the `cbor` field of the JSON export). In 2.2.0, the file from `hirzlad admin point-de-controle` must first lose its first two bytes ([Audit log](audit.md)); the next version accepts it as is. |
+| `--known-checkpoint FICHIER` | no, repeatable | Checkpoint kept outside the log (raw or hexadecimal CBOR, or the `cbor` field of the JSON export). Also accepts as is the file written by `hirzlad admin point-de-controle` (since version 2.3.0; see [Audit log](audit.md)). |
 | `--known-head SEQ:HEX` | no, repeatable | Head known from a trusted source (SIEM): sequence number and 32-byte hash in hexadecimal. |
 | `--scope-locker HEX` | no, repeatable | Keeps only the events of this locker (16 bytes in hexadecimal); the others are masked, and the chain remains verifiable. |
 | `--export FORMAT` | no | `json`, `cef`, `syslog` or `native`. After verification, writes the log to standard output in this format; the summary goes to standard error. |
@@ -194,5 +187,5 @@ server).
 | `audit/server.log` | Audit log, in clear. |
 | `hirzlad.lock` | Exclusive lock; do not delete while the service is running. |
 
-Directory version: 5 up to version 2.2.0; 6 in the next version, irreversibly
-([Updating](mise-a-jour.md)).
+Directory version: 5 up to version 2.2.0; 6 since 2.3.0, from the registration of the policy
+locker (from `init` for a new server), irreversibly ([Updating](mise-a-jour.md)).

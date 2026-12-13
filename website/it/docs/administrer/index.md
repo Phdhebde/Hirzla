@@ -11,7 +11,7 @@ tiene il registro delle chiavi pubbliche e un registro di audit firmato. È **ci
 riceve, non conserva e non registra alcun segreto in chiaro né alcuna chiave in grado di
 decifrarne uno.
 
-Questa sezione si rivolge all'amministratore del server. Descrive la versione pubblicata 2.2.0;
+Questa sezione si rivolge all'amministratore del server. Descrive la versione pubblicata 2.3.0;
 ciò che esiste solo sul ramo di sviluppo è segnalato.
 
 ## Cosa fa `hirzlad` { #ce-que-fait-hirzlad }

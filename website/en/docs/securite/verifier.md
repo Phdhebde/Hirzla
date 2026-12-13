@@ -39,8 +39,8 @@ valid manifest for its version, and refuses any client not listed in it.
 === "macOS"
 
     ```sh
-    shasum -a 256 Hirzla_2.2.0_aarch64.pkg
-    grep Hirzla_2.2.0_aarch64.pkg SHA256SUMS
+    shasum -a 256 Hirzla_2.3.0_aarch64.pkg
+    grep Hirzla_2.3.0_aarch64.pkg SHA256SUMS
     ```
 
     The two checksums must be identical.
@@ -48,8 +48,8 @@ valid manifest for its version, and refuses any client not listed in it.
 === "Windows"
 
     ```powershell
-    Get-FileHash .\Hirzla_2.2.0_x64_fr-FR.msi -Algorithm SHA256
-    Select-String "Hirzla_2.2.0_x64_fr-FR.msi" .\SHA256SUMS
+    Get-FileHash .\Hirzla_2.3.0_x64_fr-FR.msi -Algorithm SHA256
+    Select-String "Hirzla_2.3.0_x64_fr-FR.msi" .\SHA256SUMS
     ```
 
     The two checksums must be identical (PowerShell displays them in upper case).
@@ -97,7 +97,7 @@ build it from the source code, which requires a Rust toolchain
     ```sh
     git clone https://github.com/Phdhebde/Hirzla.git
     cd Hirzla
-    git checkout v2.2.0
+    git checkout v2.3.0
     cargo build --release --locked -p hirzla-release-signer
     ```
 
@@ -106,11 +106,11 @@ build it from the source code, which requires a Rust toolchain
     ```sh
     target/release/hirzla-signer verifier \
       --cles-hex "$(tr -d '\n' < docs/cles/hirzla-editeur.hex)" \
-      --version 2.2.0 --plateforme linux-x86_64 \
+      --version 2.3.0 --plateforme linux-x86_64 \
       hirzla-clients-linux-x86_64.manifest
     ```
 
-    Expected result: `Manifeste des clients 2.2.0 pour linux-x86_64 : authentique.`
+    Expected result: `Manifeste des clients 2.3.0 pour linux-x86_64 : authentique.`
 
 3. Optional: add `--executables DOSSIER` to compare the manifest with the installed executables
    (for example `--executables /usr/bin` after installing the deb package). The tool then checks

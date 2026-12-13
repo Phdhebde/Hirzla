@@ -5,7 +5,7 @@ description: "Häufige Fragen zu Hirzla, dem Open-Source-Passwort-Manager: Preis
 
 # Häufige Fragen
 
-Kurze Antworten auf die häufigsten Fragen zu Hirzla, Version 2.2.0. Jede Antwort verweist auf
+Kurze Antworten auf die häufigsten Fragen zu Hirzla, Version 2.3.0. Jede Antwort verweist auf
 die Seite, die das Thema ausführlich behandelt.
 
 ## Allgemeines { #generalites }

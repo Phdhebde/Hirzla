@@ -45,13 +45,11 @@ Es la vía preferible: la base permanece cifrada hasta llegar al núcleo, que la
 | Archivo de clave | XML versión 1.0 y 2.0, archivo de 32 bytes, 64 caracteres hexadecimales o cualquier otro archivo (tomado por su huella SHA-256), como KeePass | Un archivo XML de clave ilegible |
 | Tamaño | Archivo de hasta 64 MiB | Por encima |
 
-!!! warning "Limitación"
-    Una base rechazada por su formato muestra todavía un mensaje antiguo, «seules les bases
-    KDBX 4 (Argon2d ou Argon2id, AES-256 ou ChaCha20) protégées par un mot de passe seul sont
-    importées» (*solo se importan las bases KDBX 4, Argon2d o Argon2id, AES-256 o ChaCha20,
-    protegidas solo por contraseña*). Este mensaje es inexacto: se admiten las bases KDBX 3.1, el
-    AES-KDF y los archivos de clave. El rechazo se debe a otro punto de la tabla anterior, casi
-    siempre Twofish o una base KDBX 2. La próxima versión muestra un mensaje exacto.
+En la aplicación, una base rechazada por su formato muestra «Base de datos KeePass no compatible: solo se importan
+las bases KDBX 3.1 y KDBX 4 protegidas por una contraseña, un archivo de clave o ambos.». El
+rechazo se debe a un punto de la tabla anterior, casi siempre Twofish o una base KDBX 2. Las
+versiones 2.2.0 y anteriores mostraban en su lugar un mensaje inexacto, que solo citaba las
+bases KDBX 4 protegidas solo por contraseña.
 
 ### Qué se importa { #ce-qui-est-repris }
 
@@ -68,7 +66,7 @@ Es la vía preferible: la base permanece cifrada hasta llegar al núcleo, que la
 | Historial de las entradas, papelera de KeePass | No se importan; se contabilizan en el informe |
 
 !!! warning "Limitación"
-    Los archivos adjuntos importados se conservan en la bóveda, pero la aplicación 2.2.0 todavía
+    Los archivos adjuntos importados se conservan en la bóveda, pero la aplicación 2.3.0 todavía
     no sabe mostrarlos ni guardarlos en el disco. Acompañan al secreto en una
     [exportación de casillero](exporter-un-casier.md).
 

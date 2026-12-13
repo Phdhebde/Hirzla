@@ -53,7 +53,7 @@ same folder.
     `hirzla-clients.manifest` together in the same folder.
 
     ```sh
-    tar -xzf hirzla-cli-2.2.0-linux-x86_64.tar.gz
+    tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz
     ```
 
 There is no standalone CLI archive for Windows or macOS. Before installing, verify the

@@ -123,10 +123,7 @@ handled from the workstations:
 
 ## Account types and policy locker { #types-de-compte-et-casier-de-politique }
 
-!!! info "Next version"
-    Available on the development branch, not yet in a published release (2.2.0).
-
-The next version introduces account types (internal, contractor, machine) and an organisation
+Since version 2.3.0, Hirzla has account types (internal, contractor, machine) and an organisation
 policy, published by an owner in a **policy locker** (ADR 0086). The administrator neither
 chooses nor changes the type of an account; their role is limited to:
 
@@ -144,7 +141,7 @@ chooses nor changes the type of an account; their role is limited to:
    invitation` does this automatically once it is registered. A workstation running version
    2.2.0 or earlier refuses a version 2 link: the `--v1` option still produces a version 1 link.
 
-In this version, the server also refuses the session of an account whose expiry date has
+The server also refuses the session of an account whose expiry date has
 passed. Registering the policy locker moves the data directory to version 6, with no way back
 ([Updating `hirzlad`](mise-a-jour.md)). See also
 [Account types and organisation policy](../equipe/organisation.md).

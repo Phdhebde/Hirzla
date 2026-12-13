@@ -154,10 +154,8 @@ hirzla serveur sync
 To create a new vault connected to the server straight away, alongside an existing vault:
 `hirzla coffres rejoindre ALIAS LIEN`. See [Server, devices, approvals](../cli/serveur.md).
 
-!!! info "Next version"
-    Available on the development branch, not yet in a released version (2.2.0).
-
-On the development branch, `hirzlad` produces a **version 2** invitation link as soon as the
+Since version 2.3.0, `hirzlad` produces a **version 2** invitation link as soon as the
 organisation has registered a policy locker (see
-[Account types and organisation policy](organisation.md)). Hirzla 2.2.0 refuses this link as
-invalid; the administrator can produce a link in the old version with `hirzlad invitation --v1`.
+[Account types and organisation policy](organisation.md)). Hirzla 2.2.0 or earlier refuses this
+link as invalid; the administrator can produce a link in the old version with
+`hirzlad invitation --v1`.

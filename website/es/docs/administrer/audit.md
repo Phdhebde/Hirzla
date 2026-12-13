@@ -42,7 +42,7 @@ quién se conectó, desde dónde y cuándo.
 | 50 | `log_started` | Primera entrada del registro. |
 | 51 | `log_resumed` | Reanudación tras un reinicio; indica si se cortó un registro incompleto. |
 
-La próxima versión añade `account_kind_set` (26), `org_policy_changed` (27) y el motivo de
+La versión 2.3.0 añade `account_kind_set` (26), `org_policy_changed` (27) y el motivo de
 fallo `expired`. El catálogo completo está en
 [`docs/evenements.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/evenements.md) (en francés).
 
@@ -119,8 +119,7 @@ Proceda así, desde el equipo de administración:
     ```
 
 2. Copie `audit/server.log` fuera del servidor (por ejemplo, `ssh hote sudo cat …`).
-3. Corte la copia justo después de ese punto de control y prepare el punto de control para
-   `--known-checkpoint`:
+3. Corte la copia justo después de ese punto de control:
 
     ```python
     # couper.py: corta una copia del registro tras un punto de control conocido
@@ -131,12 +130,11 @@ Proceda así, desde el equipo de administración:
     if i < 0:
         sys.exit("point de contrôle absent de cette copie")
     open(sys.argv[3], "wb").write(journal[:i + len(point)])
-    open(sys.argv[4], "wb").write(point[2:])
     ```
 
     ```sh
-    python3 -I couper.py server.log point-20261212.bin extrait.log point-20261212.tete
-    hirzla-audit-verify --key cle-serveur.bin --known-checkpoint point-20261212.tete extrait.log
+    python3 -I couper.py server.log point-20261212.bin extrait.log
+    hirzla-audit-verify --key cle-serveur.bin --known-checkpoint point-20261212.bin extrait.log
     ```
 
 Con `--known-checkpoint`, la herramienta verifica además que el punto de control conservado fuera
@@ -144,12 +142,12 @@ del servidor figura en el registro: un registro truncado o reescrito desde enton
 (`la tête connue de la séquence … est absente`). Conserve los puntos de control sucesivos: la
 opción se puede repetir y cada punto de control anterior debe encontrarse en el registro.
 
-!!! warning "Limitación"
-    El archivo que escribe `hirzlad admin point-de-controle` empieza con dos bytes de envoltorio
-    (`82 02`) que `--known-checkpoint` no acepta: si se pasa tal cual, produce
-    `Journal invalide : fichier mal formé ou non canonique.` Elimine esos dos bytes
-    (`tail -c +3`, o el script anterior) antes de pasarlo a la opción. La próxima versión
-    de `hirzla-audit-verify` acepta el archivo tal cual.
+!!! note "Herramienta 2.2.0 o anterior"
+    Desde la versión 2.3.0, `--known-checkpoint` acepta tal cual el archivo que escribe
+    `hirzlad admin point-de-controle`. Un `hirzla-audit-verify` 2.2.0 o anterior rechaza sus dos
+    primeros bytes de envoltorio (`82 02`) con
+    `Journal invalide : fichier mal formé ou non canonique.`: actualice la herramienta o elimine
+    esos dos bytes (`tail -c +3`).
 
 ## Exportar a un SIEM { #exporter-vers-un-siem }
 

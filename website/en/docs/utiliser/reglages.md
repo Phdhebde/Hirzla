@@ -5,7 +5,7 @@ description: Every setting in the Hirzla password manager application, tab by ta
 
 # Settings reference
 
-This page lists each setting of the Hirzla 2.2.0 desktop application, with its default value and
+This page lists each setting of the Hirzla 2.3.0 desktop application, with its default value and
 where it is kept. Open **Settings** in the left-hand pane: three tabs, **General**, **Security** and **Data**, can be browsed with the mouse or
 with ++arrow-left++ and ++arrow-right++. Server mode settings are in the **Server**
 view.
@@ -15,7 +15,8 @@ Settings are kept in three places:
 | Where | What is kept there | Scope |
 | --- | --- | --- |
 | In the vault | Locking, clipboard, sleep, session | The vault, whichever workstation unlocks it |
-| On this workstation (`preferences.json`) | System tray, typing warnings, permission for Windows Hello / Touch ID | This workstation |
+| On this workstation (`preferences.json`) | Language, system tray, typing warnings, permission for Windows Hello / Touch ID | This workstation |
+| On this workstation (`mise-a-jour.json`) | Checking for new versions and its source | This workstation |
 | In the application window | Theme, display duration, automatic synchronisation, hidden “Getting started” block | This workstation |
 
 ![Settings, General tab: Display and On this workstation cards](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -27,10 +28,14 @@ Settings are kept in three places:
 
 | Setting | Options | Default |
 | --- | --- | --- |
+| Language | System, Français, English, Español, Italiano, Deutsch | System |
 | Theme | System default, Light, Dark | System |
 | How long a revealed secret stays visible | 5, 10, 15 or 30 seconds | 15 seconds |
 
-These two choices take effect immediately.
+The theme and display duration take effect immediately. Changing the language reloads the
+window; the vault keeps its state. “System” follows the system language; when it is none of the
+five languages, the interface is in English. The language chosen also applies to the command
+line, unless `HIRZLA_LANG` or the system's language variables give one.
 
 ### On this workstation { #sur-ce-poste }
 
@@ -49,6 +54,18 @@ application, **Warn again for all** for all of them. See
 
 ![On this workstation card: system tray and applications without typing warning](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![On this workstation card: system tray and applications without typing warning](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+### Update { #mise-a-jour }
+
+| Setting | Options | Default |
+| --- | --- | --- |
+| Check for new versions | Ticked or not | Unticked: Hirzla contacts no server |
+| Update source | An `https://` address ending in `/` | Releases page on GitHub |
+
+**Check now** queries the source straight away. An organisation policy or the workstation's
+`mise-a-jour.conf` file can impose or forbid the source: the card says so (“Setting fixed by
+your organisation.”). See
+[Update](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree).
 
 ## Security tab { #onglet-securite }
 
@@ -73,11 +90,9 @@ application's list.
 ![Vault card: locking after 5 minutes, clipboard 30 seconds, sleep and session ticked](/assets/captures/reglages-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Vault card: locking after 5 minutes, clipboard 30 seconds, sleep and session ticked](/assets/captures/reglages-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-!!! info "Next version"
-    Available on the development branch, not yet in a published version (2.2.0). In Server mode,
-    an organisation policy will be able to cap the lock timeout and the clipboard clearing delay:
-    the stricter value will apply. See
-    [Account types and organisation policy](../equipe/organisation.md).
+In Server mode, an organisation policy can cap the lock timeout and the clipboard clearing
+delay: the stricter value applies, and the vault's setting is not overwritten. See
+[Account types and organisation policy](../equipe/organisation.md).
 
 ### Master password { #mot-de-passe-maitre }
 

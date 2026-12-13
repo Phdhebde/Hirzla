@@ -5,7 +5,7 @@ description: "Wie der Passwort-Manager Hirzla Ihre Geheimnisse schützt: isolier
 
 # Wie Hirzla Ihre Geheimnisse schützt
 
-Diese Seite fasst die Schutzmaßnahmen von Hirzla 2.2.0 zusammen und verweist auf die
+Diese Seite fasst die Schutzmaßnahmen von Hirzla 2.3.0 zusammen und verweist auf die
 ausführlichen Seiten. Kurz gesagt: Ihre Geheimnisse werden auf Ihrem Arbeitsplatz ver- und
 entschlüsselt, von einem eigenen Prozess (dem Kern), der als einziger die Schlüssel besitzt. Der
 Server `hirzlad` leitet im Server-Modus nur verschlüsselte Daten weiter und besitzt keinen

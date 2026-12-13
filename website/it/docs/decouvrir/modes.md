@@ -94,11 +94,9 @@ al server; gli armadietti condivisi si aggiungono. Vedere
     separati i due usi, registri una seconda cassaforte sullo stesso dispositivo
     ([Più casseforti](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-    Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione
-    firmato dai proprietari, solo da riga di comando. Vedere
-    [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
+Dalla versione 2.3.0, la modalità Server prevede anche tipi di account (interno, fornitore
+esterno, macchina) e un criterio dell'organizzazione firmato dai proprietari, solo da riga di
+comando. Vedere [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
 ## Quale scegliere? { #lequel-choisir }
 

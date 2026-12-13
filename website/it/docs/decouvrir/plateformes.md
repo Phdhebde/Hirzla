@@ -1,11 +1,11 @@
 ---
 title: Sistemi supportati
-description: "Sistemi e browser supportati dal gestore di password Hirzla 2.2.0: Windows x64, macOS Apple Silicon, Linux x86-64, Firefox e Chromium."
+description: "Sistemi e browser supportati dal gestore di password Hirzla 2.3.0: Windows x64, macOS Apple Silicon, Linux x86-64, Firefox e Chromium."
 ---
 
 # Sistemi supportati
 
-Hirzla 2.2.0 si installa su **Windows 10 e 11 (x64)**, **macOS 11 e successivi su Apple
+Hirzla 2.3.0 si installa su **Windows 10 e 11 (x64)**, **macOS 11 e successivi su Apple
 Silicon** e **Linux x86-64** (glibc 2.34 o più recente). L'estensione funziona con
 **Firefox 128** e con i browser **Chromium 121** e più recenti. Il server `hirzlad` gira su
 Linux x86-64.
@@ -14,11 +14,11 @@ Linux x86-64.
 
 | Sistema | Versione minima | Architettura | File pubblicato |
 | --- | --- | --- | --- |
-| Windows | Windows 10, Windows 11 | Solo x64 (niente ARM64) | `Hirzla_2.2.0_x64_fr-FR.msi` |
-| macOS | macOS 11 Big Sur | Solo Apple Silicon (niente Mac Intel) | `Hirzla_2.2.0_aarch64.pkg` |
-| Linux, pacchetto deb | glibc 2.34 o superiore, WebKitGTK 4.1 (in pratica Ubuntu 22.04, Debian 12 e successive) | Solo x86-64 | `Hirzla_2.2.0_amd64.deb` |
-| Linux, pacchetto rpm | glibc 2.34 o superiore, WebKitGTK 4.1, `libayatana-appindicator3` | Solo x86-64 | `Hirzla-2.2.0-1.x86_64.rpm` |
-| Linux, solo riga di comando | glibc 2.34 o superiore | Solo x86-64 | `hirzla-cli-2.2.0-linux-x86_64.tar.gz` |
+| Windows | Windows 10, Windows 11 | Solo x64 (niente ARM64) | `Hirzla_2.3.0_x64_fr-FR.msi` |
+| macOS | macOS 11 Big Sur | Solo Apple Silicon (niente Mac Intel) | `Hirzla_2.3.0_aarch64.pkg` |
+| Linux, pacchetto deb | glibc 2.34 o superiore, WebKitGTK 4.1 (in pratica Ubuntu 22.04, Debian 12 e successive) | Solo x86-64 | `Hirzla_2.3.0_amd64.deb` |
+| Linux, pacchetto rpm | glibc 2.34 o superiore, WebKitGTK 4.1, `libayatana-appindicator3` | Solo x86-64 | `Hirzla-2.3.0-1.x86_64.rpm` |
+| Linux, solo riga di comando | glibc 2.34 o superiore | Solo x86-64 | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` |
 
 !!! warning "Limitazione"
     Non esistono né AppImage, né pacchetti per Linux ARM, né un'applicazione per Mac Intel, né
@@ -57,7 +57,7 @@ Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md) e
 
 | Elemento | Supporto |
 | --- | --- |
-| `hirzlad` e `hirzla-audit-verify` | Linux x86-64, archivio `hirzlad-2.2.0-linux-x86_64.tar.gz` |
+| `hirzlad` e `hirzla-audit-verify` | Linux x86-64, archivio `hirzlad-2.3.0-linux-x86_64.tar.gz` |
 | Altri sistemi | Nessun file pubblicato |
 
 Vedere [Panoramica e prerequisiti](../administrer/index.md).

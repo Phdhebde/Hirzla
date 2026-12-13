@@ -11,7 +11,7 @@ hybrider klassischer und Post-Quanten-Kryptografie, und funktioniert ohne Konto 
 Netzwerk. Verbunden mit einem Server `hirzlad`, den Ihre Organisation betreibt, synchronisiert und
 teilt er Schließfächer, ohne dass der Server auch nur ein einziges Geheimnis lesen kann.
 
-Aktuelle Version: **2.2.0** (3. Dezember 2026). Produktvorstellung und Kontakt:
+Aktuelle Version: **2.3.0** (13. Dezember 2026). Produktvorstellung und Kontakt:
 [hirzla.fr](https://hirzla.fr/de/).
 
 ![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Erste Schritte“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

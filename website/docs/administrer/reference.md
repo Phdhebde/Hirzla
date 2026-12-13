@@ -7,7 +7,7 @@ description: Référence complète des commandes et options de hirzlad, hirzlad 
 
 Cette page liste toutes les commandes et options du serveur `hirzlad`, de son outil
 d'administration `hirzlad admin` et de l'outil de vérification `hirzla-audit-verify`, dans
-la version 2.2.0. Les ajouts de la prochaine version sont signalés.
+la version 2.3.0.
 
 Règles communes à `hirzlad` :
 
@@ -59,11 +59,9 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 | `--data DIR` | oui | Répertoire de données. Seul l'en-tête en clair est lu : ni descellement, ni verrou ; utilisable serveur en marche. |
 | `--address hirzla://HOST[:PORT]` | oui | Adresse donnée aux postes. Nom DNS ou IP ; sans `/`, `@`, `?`, `#`. Sans port, le poste utilise 7443. |
 | `--ca PEM` | oui | Certificat de l'autorité qui a émis le certificat du port des appareils, 64 Kio au plus. |
-| `--v1` | non | Prochaine version : force un lien version 1, sans casier de politique, pour les postes 2.2.0 ou antérieurs. |
+| `--v1` | non | Force un lien version 1, sans casier de politique, pour les postes 2.2.0 ou antérieurs. |
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0) :
-    lien version 2 dès qu'un casier de politique est enregistré, et option `--v1`.
+Depuis la version 2.3.0, le lien est en version 2 dès qu'un casier de politique est enregistré.
 
 ### `hirzlad serve`
 
@@ -129,11 +127,7 @@ aucune commande affichent l'usage.
 | `creer-compte` | `--membre FICHIER` (64 Kio au plus), `--empreinte E` (facultative, recommandée) | oui | Inscrit la clé de membre exportée par `hirzla serveur identite --sortie`. Avec `--empreinte`, compare d'abord l'empreinte (20 caractères base32, espaces et tirets ignorés) et refuse sans rien créer si elle diffère. |
 | `point-de-controle` | `--sortie FICHIER` (jamais écrasé) | oui | Fait signer un point de contrôle du journal d'audit, l'inscrit au journal et l'écrit dans le fichier. |
 | `arreter` | aucune | non | Arrêt propre : les écoutes cessent, les connexions finissent, le processus sort. |
-| `casier-de-politique` | `--casier ID` (32 caractères hexadécimaux), `--empreinte E` | oui | Prochaine version. Enregistre une seule fois le casier de politique de l'organisation. |
-
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0) :
-    commande `casier-de-politique`.
+| `casier-de-politique` | `--casier ID` (32 caractères hexadécimaux), `--empreinte E` | oui | Depuis la version 2.3.0. Enregistre une seule fois le casier de politique de l'organisation. |
 
 ### Messages de refus
 
@@ -164,7 +158,7 @@ contrôle. N'ouvre aucune connexion et n'écrit que sur ses sorties standard.
 | --- | --- | --- |
 | `--key FICHIER` | oui | Clé de vérification du gardien : 2 691 octets bruts ou en hexadécimal. Son SHA-384 est affiché dans le résumé ([obtenir la clé du serveur](audit.md)). |
 | `--keeper GARDIEN` | non | Gardien attendu : `server` (par défaut) ou `device`. |
-| `--known-checkpoint FICHIER` | non, répétable | Point de contrôle conservé hors du journal (CBOR brut ou hexadécimal, ou champ `cbor` de l'export JSON). En 2.2.0, le fichier de `hirzlad admin point-de-controle` doit d'abord perdre ses deux premiers octets ([Journal d'audit](audit.md)) ; la prochaine version l'accepte tel quel. |
+| `--known-checkpoint FICHIER` | non, répétable | Point de contrôle conservé hors du journal (CBOR brut ou hexadécimal, ou champ `cbor` de l'export JSON). Accepte aussi tel quel le fichier écrit par `hirzlad admin point-de-controle` (depuis la version 2.3.0 ; voir [Journal d'audit](audit.md)). |
 | `--known-head SEQ:HEX` | non, répétable | Tête connue d'une source de confiance (SIEM) : numéro de séquence et hachage de 32 octets en hexadécimal. |
 | `--scope-locker HEX` | non, répétable | Ne garde que les événements de ce casier (16 octets en hexadécimal) ; les autres sont masqués, la chaîne reste vérifiable. |
 | `--export FORMAT` | non | `json`, `cef`, `syslog` ou `native`. Après vérification, écrit le journal sur la sortie standard dans ce format ; le résumé passe sur la sortie d'erreur. |
@@ -192,5 +186,6 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `audit/server.log` | Journal d'audit, en clair. |
 | `hirzlad.lock` | Verrou exclusif ; ne pas supprimer pendant le service. |
 
-Version du répertoire : 5 jusqu'à la version 2.2.0 ; 6 dans la prochaine version, de façon
-irréversible ([Mettre à jour](mise-a-jour.md)).
+Version du répertoire : 5 jusqu'à la version 2.2.0 ; 6 depuis la 2.3.0, dès l'enregistrement du
+casier de politique (dès `init` pour un nouveau serveur), de façon irréversible
+([Mettre à jour](mise-a-jour.md)).

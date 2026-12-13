@@ -125,10 +125,7 @@ L'uscita si gestisce dalle postazioni:
 
 ## Tipi di account e armadietto dei criteri { #types-de-compte-et-casier-de-politique }
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-La prossima versione introduce dei tipi di account (interno, fornitore esterno, macchina) e un
+Dalla versione 2.3.0, Hirzla prevede dei tipi di account (interno, fornitore esterno, macchina) e un
 criterio dell'organizzazione, pubblicati da un proprietario in uno **armadietto dei criteri**
 (ADR 0086). L'amministratore non sceglie né cambia il tipo di un account; il suo ruolo si
 limita a:
@@ -148,7 +145,7 @@ limita a:
    o precedente rifiuta un link versione 2: l'opzione `--v1` produce ancora un link
    versione 1.
 
-In questa versione, il server rifiuta anche la sessione di un account la cui scadenza è
+Il server rifiuta anche la sessione di un account la cui scadenza è
 passata. La registrazione dell'armadietto dei criteri porta la directory dei dati alla
 versione 6, senza ritorno possibile ([Aggiornare `hirzlad`](mise-a-jour.md)). Veda anche
 [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).

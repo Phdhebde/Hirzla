@@ -5,7 +5,7 @@ description: "All Hirzla password manager keyboard shortcuts: Ctrl+K palette, se
 
 # Keyboard shortcuts
 
-Hirzla can be driven from the keyboard. This page lists the shortcuts of the 2.2.0 desktop
+Hirzla can be driven from the keyboard. This page lists the shortcuts of the 2.3.0 desktop
 application and the one for the browser extension. On macOS, ++cmd++ replaces ++ctrl++.
 
 ## Vault unlocked { #coffre-ouvert }
