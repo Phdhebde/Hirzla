@@ -5,7 +5,7 @@ description: "Preguntas frecuentes sobre Hirzla, gestor de contraseñas de códi
 
 # Preguntas frecuentes
 
-Respuestas breves a las preguntas más habituales sobre Hirzla, versión 2.2.0. Cada respuesta
+Respuestas breves a las preguntas más habituales sobre Hirzla, versión 2.3.0. Cada respuesta
 remite a la página que trata el tema en detalle.
 
 ## Generalidades { #generalites }
@@ -47,8 +47,11 @@ desarrolladores. Consulte [Hirzla en un teléfono](../installer/telephones.md).
 
 ### ¿Hirzla necesita Internet? { #hirzla-a-t-il-besoin-dinternet }
 
-No. Hirzla se instala y se utiliza sin red; no envía telemetría ni busca actualizaciones en
-línea. En modo Servidor, el núcleo solo se conecta al servidor al que usted lo ha vinculado.
+No. Hirzla se instala y se utiliza sin red; no envía telemetría. En modo Servidor, el núcleo solo
+se conecta al servidor al que usted lo ha vinculado. La aplicación de escritorio puede buscar
+nuevas versiones, pero esta función está desactivada por defecto: nada sale del equipo hasta que
+usted, o su organización, la activa
+([Actualizar Hirzla](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)).
 Consulte [Desplegar en una red aislada](../guides/reseau-isole.md).
 
 ### ¿Hay que crear una cuenta? { #faut-il-creer-un-compte }
@@ -61,15 +64,14 @@ clave pública.
 
 ### ¿Cómo importo mis contraseñas desde KeePass? { #comment-importer-mes-mots-de-passe-depuis-keepass }
 
-En la aplicación, abra Réglages › Données (*Ajustes › Datos*) › **Importer depuis KeePass
-(KDBX)…** (*Importar desde KeePass (KDBX)…*) y elija su base de datos. Se aceptan las bases
+En la aplicación, abra Réglages › Données (*Ajustes › Datos*) › **Importar desde KeePass (KDBX)…** y elija su base de datos. Se aceptan las bases
 KDBX 3.1 y 4, con contraseña, archivo de clave o ambos; los grupos se convierten en carpetas y se
 conservan los archivos adjuntos. Consulte [Pasar de KeePass a Hirzla](../guides/quitter-keepass.md).
 
 ### ¿Cómo importo desde Chrome, Firefox, Bitwarden o 1Password? { #comment-importer-depuis-chrome-firefox-bitwarden-ou-1password }
 
 Exporte sus inicios de sesión en formato CSV y utilice Réglages › Données ›
-**Importer un fichier CSV…** (*Importar un archivo CSV…*). Hirzla reconoce las columnas por su
+**Importar un archivo CSV…**. Hirzla reconoce las columnas por su
 encabezado (título, usuario, contraseña, dirección, notas, grupo). Los códigos TOTP de un CSV no
 se importan. Elimine después el archivo CSV: contiene sus contraseñas en claro. Consulte
 [Importar por CSV](../guides/migrer-csv.md).
@@ -112,7 +114,7 @@ Consulte [Kit de recuperación](../utiliser/recouvrement.md).
 ### ¿Cómo elijo una buena contraseña maestra? { #comment-choisir-un-bon-mot-de-passe-maitre }
 
 Utilice una frase de contraseña de al menos seis palabras elegidas al azar, por ejemplo con el
-modo **Phrase de passe** (*Frase de contraseña*) del generador de Hirzla, y no la reutilice en
+modo **Frase de contraseña** del generador de Hirzla, y no la reutilice en
 ningún otro sitio. La aplicación exige al menos 12 caracteres. Consulte
 [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
 

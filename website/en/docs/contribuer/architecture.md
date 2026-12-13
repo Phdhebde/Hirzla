@@ -94,7 +94,7 @@ Details and limitations are in [Threat model](../securite/modele-de-menace.md).
 | Workstation ↔ server | TLS 1.3 with hybrid key exchange, then authentication with the hybrid keys of the server and the device, bound to the session. All content is already end-to-end encrypted before it enters the channel (ADR 0003, 0032). |
 | Server administration | Separate port, client certificate required, `hirzlad admin` tool (ADR 0028, 0053). |
 | Server ↔ seal | The server's root key is split among trustees using Shamir; the server starts sealed and waits for a quorum of shares. |
-| Publisher ↔ workstation | Client manifest and update packages signed with the hybrid publisher key; no online verification (ADR 0042, 0043, 0063). |
+| Publisher ↔ workstation | Client manifest, update packages and release notices signed with the hybrid publisher key; no online revocation check. The application's check for new versions is turned off by default (ADR 0042, 0043, 0063, 0094). |
 
 ## Further reading { #pour-aller-plus-loin }
 

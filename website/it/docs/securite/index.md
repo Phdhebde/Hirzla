@@ -5,7 +5,7 @@ description: "Come il gestore di password Hirzla protegge i Suoi segreti: nucleo
 
 # Come Hirzla protegge i Suoi segreti
 
-Questa pagina riassume le protezioni di Hirzla 2.2.0 e rimanda alle pagine di dettaglio. In
+Questa pagina riassume le protezioni di Hirzla 2.3.0 e rimanda alle pagine di dettaglio. In
 breve: i Suoi segreti vengono cifrati e decifrati sulla Sua postazione, da un processo separato
 (il nucleo) che è l'unico a detenere le chiavi. Il server `hirzlad`, in modalità Server, inoltra
 solo dati cifrati e non detiene alcuna chiave in grado di aprirli.
@@ -71,8 +71,13 @@ permette a ogni postazione di rilevare una chiave pubblica sostituita dal server
 
 - La modalità Self funziona senza alcuna rete. La modalità Server contatta solo il server che ha
   configurato.
-- Nessuna telemetria, nessuna ricerca di aggiornamenti online, nessun CDN, nessuna verifica dei
-  certificati online.
+- Nessuna telemetria, nessun CDN, nessuna verifica dei certificati online.
+- La ricerca delle nuove versioni dell'applicazione desktop (ADR 0094) è disattivata per
+  impostazione predefinita: nulla esce dalla postazione finché l'utente, il criterio
+  dell'organizzazione o il file di amministrazione della postazione non la attiva. L'avviso di
+  versione è firmato con la chiave dell'editore e l'impronta SHA-384 del programma di
+  installazione viene verificata prima di avviarlo. In rete isolata non cambia nulla: pacchetto
+  di aggiornamento offline firmato e programma di installazione.
 - `hirzlad` non apre alcuna connessione in uscita: un test lo esegue con `strace` per un ciclo
   di vita completo e fallisce al primo `connect`.
 - Se indica il server con un nome, la postazione lo risolve tramite il DNS del sistema: la

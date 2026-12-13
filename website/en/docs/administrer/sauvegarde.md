@@ -52,7 +52,7 @@ log that is shorter than the one these workstations have already seen.
 | What happens | Detail |
 | --- | --- |
 | Detection | Any workstation that synchronised after the date of the backup notices that the log has become shorter and flags it as **suspect**. |
-| Effect on these workstations | “Registre suspect : partage suspendu” (*Suspect log: sharing suspended*). No more new shared lockers, no more new role grants or new key envelopes. Reading and writing in existing lockers continue. |
+| Effect on these workstations | “Suspect log: sharing suspended”. No more new shared lockers, no more new role grants or new key envelopes. Reading and writing in existing lockers continue. |
 | Duration | **Permanent.** A suspect log does not become healthy again on its own, and no command or screen currently provides a way out. |
 | Workstations not affected | A workstation that has not synchronised since the backup, or a new workstation that joins afterwards, detects nothing. |
 | Lost data | Operations received after the backup are missing on the server. According to the protocol, each workstation resends its own published operations that the server has lost: recovery depends on the workstations still in service, and the project does not describe it as a proven restore procedure. |

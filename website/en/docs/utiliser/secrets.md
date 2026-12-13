@@ -7,7 +7,7 @@ description: "Create, copy, reveal and find your passwords in the Hirzla passwor
 
 A secret is an entry in the vault: password, note, TOTP code, connection, SSH key, passkey. It
 stays **sealed** (encrypted) until you reveal or copy it, and each change keeps the previous
-version. This page describes the desktop application in version 2.2.0.
+version. This page describes the desktop application in version 2.3.0.
 
 ![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -23,16 +23,15 @@ version. This page describes the desktop application in version 2.2.0.
 | SSH key | An OpenSSH private key, its public key and its passphrase | Yes, from a file | No |
 | Passkey | A passkey created by the extension. See [Passkeys](cles-d-acces.md) | No, by the extension only | No |
 
-Any secret can be marked as a **favori** (*favorite*) from its details. **Étiquettes** (*Tags*)
+Any secret can be marked as a **favorite** from its details. **Tags**
 are entered in the creation or edit form.
 
 ## Creating a secret { #creer-un-secret }
 
-1. Click **Nouveau secret** (*New secret*), or ++ctrl+n++.
-2. Choose the **Type** (*Type*): **Mot de passe** (*Password*), **Note** (*Note*), **Connexion
-   SSH** (*SSH connection*), **Connexion RDP** (*RDP connection*), **Clé SSH** (*SSH key*) or
-   **Code TOTP** (*TOTP code*). The fields adapt to the type.
-3. Fill in the fields, then click **Enregistrer** (*Save*).
+1. Click **New secret**, or ++ctrl+n++.
+2. Choose the **Type**: **Password**, **Note**, **SSH connection**, **RDP connection**, **SSH key** or
+   **TOTP code**. The fields adapt to the type.
+3. Fill in the fields, then click **Save**.
 
 ![New secret form: username, password with the generator open, TOTP, web addresses and tags](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![New secret form: username, password with the generator open, TOTP, web addresses and tags](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -41,19 +40,17 @@ The fields of a **password**:
 
 | Field | Purpose |
 | --- | --- |
-| Titre (*Title*) | Required. This is the name shown in the list. |
-| Casier (*Locker*) | Appears only if you can write to several lockers. |
-| Identifiant (*Username*) | The account's user name or email address. |
-| Mot de passe | **Afficher** (*Show*) displays what you type; **Générer** (*Generate*) opens the generator below the field. |
+| Title | Required. This is the name shown in the list. |
+| Locker | Appears only if you can write to several lockers. |
+| Username | The account's user name or email address. |
+| Password | **Show** displays what you type; **Generate** opens the generator below the field. |
 | Double authentification (TOTP) (*Two-factor authentication (TOTP)*) | The `otpauth://totp/…` address or the base32 key given by the site. |
 | Adresses web (une par ligne) (*Web addresses (one per line)*) | The sites where the extension will offer this login. |
 | Étiquettes (séparées par des virgules) (*Tags (comma-separated)*) | Words to classify and find the secret. |
-| Notes (*Notes*) | Free text, sealed like the password. |
+| Notes | Free text, sealed like the password. |
 | Favori | Adds the secret to the favourites. |
 
-Below the password field, **Générer** offers a value drawn according to a profile (“Par défaut”
-(*Default*), “Longue durée, 256 bits” (*Long term, 256 bits*)…) with its entropy: **Autre valeur**
-(*Another value*) draws a new one, **Utiliser** (*Use*) puts it in the field. See
+Below the password field, **Generate** offers a value drawn according to a profile (“Default”, “Long term, 256 bits”…) with its entropy: **Another value** draws a new one, **Use** puts it in the field. See
 [Generator](generateur.md).
 
 A secret created while a folder is displayed is stored in that folder. Otherwise, it goes to the
@@ -76,25 +73,20 @@ them into account. Addresses and tags can be edited since version 1.2.0.
 Click a secret in the list to open its details. At the top are the type, locker and folder, then
 the title. On the right:
 
-- the **Ajouter aux favoris** / **Retirer des favoris** (*Add to favourites* / *Remove from
-  favourites*) star;
-- **Modifier** (*Edit*);
-- the **⋯** menu (“Autres actions”, *More actions*): **Déplacer…** (*Move…*) (if the locker has
-  folders), **Historique** (*History*), **Mettre à la corbeille** (*Move to trash*).
+- the **Add to favorites** / **Remove from favorites** star;
+- **Edit**;
+- the **⋯** menu (“More actions”): **Move…** (if the locker has
+  folders), **History**, **Move to trash**.
 
-Below the title are the type's most frequent actions: **Copier le mot de passe** (*Copy
-password*), **Copier l'identifiant** (*Copy username*), **Copier le code TOTP** (*Copy TOTP
-code*), **Copier le contenu** (*Copy content*) (note) or **Copier la clé publique** (*Copy public
-key*) (SSH key), and **Saisir dans une application…** (*Type into an application…*) when the system
+Below the title are the type's most frequent actions: **Copy the password**, **Copy the username**, **Copy the TOTP code**, **Copy the content** (note) or **Copy the public key** (SSH key), and **Type into an application…** when the system
 allows it (see [Auto-type](saisie-automatique.md)).
 
 ### Revealing a field { #reveler-un-champ }
 
-A secret field shows dots and the status “Scellé” (*Sealed*). The eye-shaped button (“Révéler :
-mot de passe”, *Reveal: password*) unseals it: the status changes to “Descellé” (*Unsealed*) and a
-“Masqué dans 15 s” (*Hidden in 15 s*) countdown appears. The field hides itself at the end of the
-delay, which can be set in **Réglages › Général › Affichage** (*Settings › General › Display*) (5,
-10, 15 or 30 seconds). The same button (“Masquer : mot de passe”, *Hide: password*) closes it
+A secret field shows dots and the status “Sealed”. The eye-shaped button (“Reveal: password”) unseals it: the status changes to “Unsealed” and a
+“Hidden in 15 s” countdown appears. The field hides itself at the end of the
+delay, which can be set in **Settings › General › Display** (5,
+10, 15 or 30 seconds). The same button (“Hide: password”) closes it
 immediately.
 
 ![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -102,7 +94,7 @@ immediately.
 
 ### Copying, and the clipboard { #copier-et-le-presse-papiers }
 
-Each field has its own copy button (“Copier : mot de passe”, *Copy: password*). The application
+Each field has its own copy button (“Copy: password”). The application
 announces, for example: “Mot de passe copié. Le presse-papiers sera effacé dans 30 s.” (*Password
 copied. The clipboard will be cleared in 30 s.*).
 
@@ -113,37 +105,38 @@ copied. The clipboard will be cleared in 30 s.*).
   in the meantime is left alone. It is also cleared when the vault locks and when you quit
   Hirzla.
 
-The delay is set in **Réglages › Sécurité › Coffre** (*Settings › Security › Vault*): 10, 20, 30,
+The delay is set in **Settings › Security › Vault**: 10, 20, 30,
 60, 120 or 300 seconds, 30 by default.
 
 ## Editing a secret { #modifier-un-secret }
 
-Click **Modifier**. The “Modifier le secret” (*Edit secret*) form shows the title, username,
+Click **Edit**. The “Edit the secret” form shows the title, username,
 addresses and tags. Sealed values (password, TOTP, notes) are not displayed again:
 
 - leave the field empty to keep the current value;
 - enter a new value to replace it;
-- tick **Effacer le mot de passe actuel** (*Clear the current password*), **Retirer le TOTP
-  actuel** (*Remove the current TOTP*) or **Effacer les notes actuelles** (*Clear the current
-  notes*) to delete it.
+- tick **Clear the current password**, **Remove the current TOTP** or **Clear the current notes** to delete it.
 
-SSH keys and passkeys cannot be edited: the **Modifier** button does not appear.
+SSH keys and passkeys cannot be edited: the **Edit** button does not appear.
 
 ## Finding a secret { #retrouver-un-secret }
 
 ### List and filters { #liste-et-filtres }
 
-**Tous les secrets** (*All secrets*) lists the vault's active secrets. Above the list, the chips
-filter by type: **Tout** (*All*), **Mots de passe** (*Passwords*) (TOTP codes included), **Clés
-SSH** (*SSH keys*), **Connexions** (*Connections*), **Notes**. Passkeys only appear under
-**Tout**.
+**All secrets** lists the vault's active secrets. Above the list, the chips
+filter by type: **All**, **Passwords** (TOTP codes included), **SSH keys**, **Connections**, **Notes**. Passkeys only appear under
+**All**.
 
 With the keyboard: ++arrow-up++ and ++arrow-down++ move through the list, ++home++ and ++end++ go
 to the first and last, ++enter++ moves to the details.
 
+Double-clicking a secret in the list opens its site in the system browser: the secret's first
+`http` or `https` address. Without an address, the application says so (“This secret has no web
+address to open.”).
+
 ### Search { #recherche }
 
-Type in “Filtrer la liste” (*Filter the list*), at the top of the window, or press ++ctrl+f++. The
+Type in “Filter the list”, at the top of the window, or press ++ctrl+f++. The
 core searches the title, username, addresses and tags, across the whole vault, readable shared
 lockers included. The content of notes and passwords is not searched.
 
@@ -155,20 +148,17 @@ filtered list.
 
 ### Ctrl+K palette { #palette-ctrlk }
 
-The “Rechercher un secret ou une action” (*Search for a secret or an action*) palette takes you
+The “Search for a secret or an action” palette takes you
 straight to a secret or a command:
 
 1. Press ++ctrl+k++ (++cmd+k++ on macOS), or click the **Ctrl K** key in the search bar.
-2. Type a few letters. The results are grouped: “Favoris” (*Favorites*) (before you type
-   anything), “Secrets” (*Secrets*), the secrets of the **other unlocked vaults** (“Coffre
-   « alias »”, *Vault “alias”*), then “Actions” (*Actions*).
+2. Type a few letters. The results are grouped: “Favorites” (before you type
+   anything), “Secrets”, the secrets of the **other unlocked vaults** (“Vault ‘alias’”), then “Actions”.
 3. ++enter++ opens the secret; ++ctrl+enter++ copies its password; ++arrow-up++ and
    ++arrow-down++ select; ++escape++ closes.
 
 Choosing a secret from another vault switches to that vault's tab. The actions offered: “Nouveau
-secret”, “Accueil” (*Home*), “Importer des secrets” (*Import secrets*), “Générateur de mots de
-passe” (*Password generator*), “Serveur” (*Server*), “Réglages” (*Settings*), “Verrouiller le
-coffre” (*Lock the vault*).
+secret”, “Home”, “Import secrets”, “Password generator”, “Server”, “Settings”, “Lock the vault”.
 
 ![Ctrl+K palette open with “ma” typed, showing the list of secrets](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ctrl+K palette open with “ma” typed, showing the list of secrets](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -176,17 +166,17 @@ coffre” (*Lock the vault*).
 ### Favourites { #favoris }
 
 Click the star on the details, or tick **Favori** in the form. Favourites are gathered under
-**Favoris**, on the left, on the home screen and at the top of the palette.
+**Favorites**, on the left, on the home screen and at the top of the palette.
 
 ## History and restoring { #historique-et-restauration }
 
 Each change keeps the previous version.
 
-1. On the details, open the **⋯** menu, then **Historique**.
-2. The “Historique de « … »” (*History of “…”*) dialog lists the versions, most recent first, with
-   their date and the fields changed (“Modifié : mot de passe”, *Changed: password*).
-3. For each version, **Révéler** (*Reveal*) and **Copier** (*Copy*) give access to its old values.
-4. **Rétablir cette version** (*Restore this version*) makes it the current state of the secret,
+1. On the details, open the **⋯** menu, then **History**.
+2. The “History of ‘…’” dialog lists the versions, most recent first, with
+   their date and the fields changed (“Changed: password”).
+3. For each version, **Révéler** (*Reveal*) and **Copy** give access to its old values.
+4. **Restore this version** makes it the current state of the secret,
    after confirmation.
 
 Restoring a version creates a new version: nothing is deleted, and the previous version stays in
@@ -197,11 +187,11 @@ the history.
 
 ## Bin { #corbeille }
 
-- **Mettre à la corbeille**: **⋯** menu on the details. The secret leaves the list and goes to
-  **Corbeille** (*Trash*), on the left.
-- **Restaurer** (*Restore*): in the trash, open the secret and click **Restaurer**. It returns to the
+- **Move to trash**: **⋯** menu on the details. The secret leaves the list and goes to
+  **Trash**, on the left.
+- **Restore**: in the trash, open the secret and click **Restore**. It returns to the
   list.
-- **Supprimer définitivement** (*Delete permanently*): in the trash, **⋯** menu. This action cannot
+- **Delete permanently**: in the trash, **⋯** menu. This action cannot
   be undone.
 
 Deleting a folder also sends the secrets it contains to the trash. The trash does not empty itself.
@@ -217,10 +207,8 @@ export also includes them.
 
 !!! warning "Limitation"
     Neither the application nor the command line has any interface for attached files: in
-    version 2.2.0 you cannot add them, view them or save them to disk. A secret of the “Fichier”
-    (*File*) type shows “Ce type de secret s'affichera dans une prochaine version de
-    l'application.” (*This type of secret will be displayed in a future version of the
-    application.*).
+    version 2.3.0 you cannot add them, view them or save them to disk. A secret of the “Fichier”
+    (*File*) type shows “This type of secret will be shown in a future version of the application.”
 
 ## From the command line { #en-ligne-de-commande }
 

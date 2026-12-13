@@ -65,7 +65,7 @@ export const FAQ: FaqTheme[] = [
         id: 'faut-il-internet',
         q: 'Hirzla a-t-il besoin d’Internet ?',
         a: 'Non. Hirzla s’installe, s’utilise et se met à jour sur un poste sans réseau, et n’ouvre aucune connexion que vous n’avez pas configurée.',
-        detail: 'Seul le mode Serveur ouvre une connexion, et seulement vers le serveur de votre organisation. Hirzla ne cherche jamais de mise à jour en ligne.',
+        detail: 'Le mode Serveur ne se connecte qu’au serveur de votre organisation. L’application de bureau peut rechercher les nouvelles versions, mais cette fonction est désactivée par défaut : rien ne part tant que vous, ou votre organisation, ne l’activez pas.',
         link: { href: '/hors-ligne/', label: 'Un gestionnaire de mots de passe hors ligne' },
       },
       {
@@ -305,8 +305,8 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: 'Comment mettre Hirzla à jour ?',
-        a: 'En installant la nouvelle version par-dessus l’ancienne, ou hors ligne avec le paquet de mise à jour signé. Hirzla ne cherche jamais de mise à jour en ligne.',
-        detail: 'Vos coffres sont conservés. Seule la dernière version publiée reçoit des correctifs de sécurité.',
+        a: 'En installant la nouvelle version par-dessus l’ancienne, hors ligne avec le paquet de mise à jour signé, ou depuis l’application si vous activez la recherche des nouvelles versions, désactivée par défaut.',
+        detail: 'Vos coffres sont conservés. L’application ne lance un installeur qu’après avoir vérifié l’avis de version signé par la clé d’éditeur et l’empreinte SHA-384 du fichier téléchargé. Seule la dernière version publiée reçoit des correctifs de sécurité.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Mettre à jour Hirzla' },
       },
       {

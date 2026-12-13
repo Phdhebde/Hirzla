@@ -28,13 +28,15 @@ superlatif commercial, pas de promesse que le logiciel ne tient pas.
    cybersecurity agency)*, *ANSSI (la agencia nacional de ciberseguridad de Francia)*, *ANSSI
    (l'agenzia nazionale francese per la cybersicurezza)*, *ANSSI (die französische
    Cybersicherheitsbehörde)*.
-3. **Interface de l'application.** L'interface est traduite sur `dev` (lexique ci-dessous), mais la
-   version publiée est en français. Tant qu'une version traduite n'est pas publiée, aucune
-   traduction n'annonce une interface dans une autre langue.
-   Dans la documentation, un libellé de l'application reste en français, en gras, suivi de sa
-   traduction en italique entre parenthèses à sa première occurrence dans la page :
-   **Nouveau secret** (*New secret*). Les libellés de Windows, macOS ou d'un navigateur sont
-   ceux du système dans la langue du lecteur.
+3. **Interface de l'application.** Depuis la version 2.3.0, l'application de bureau,
+   l'extension et les lignes de commande existent dans les cinq langues (ADR 0096) ; les
+   applications Android et iOS restent en français. Une traduction cite un libellé de
+   l'application tel que l'application l'affiche dans sa langue, en gras, repris des catalogues
+   (`apps/desktop/ui/locales/`, `apps/extension/src/_locales/`) : **New secret**. Un libellé des
+   applications mobiles reste en français, en gras, suivi de sa traduction en italique entre
+   parenthèses à sa première occurrence dans la page. Les noms de commandes et d'options de
+   `hirzla` et `hirzlad` restent en français dans toutes les langues. Les libellés de Windows,
+   macOS ou d'un navigateur sont ceux du système dans la langue du lecteur.
 4. **Ce qui ne se traduit pas** : le code, les commandes, les options, les noms de fichiers, les
    variables, les sorties de terminal, les identifiants de code (`Locker`, `SecretPut`), les
    noms d'algorithmes et de normes (ML-KEM-1024, FIPS 203, Argon2id), les noms de produits

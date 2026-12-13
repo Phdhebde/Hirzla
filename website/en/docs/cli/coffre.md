@@ -51,11 +51,10 @@ hirzla unlock --materiel [RANG]
 | `--materiel` | optional `RANG` (rank) | first usable method | Unlocks with Windows Hello, Touch ID or a FIDO2 security key instead of the password. Since 1.1.0. |
 
 With `--materiel`, the FIDO2 key's PIN is requested if the key requires one, then the CLI
-displays the gesture instruction (“Touchez votre clé…”, *Touch your key…*). If this fails, the
+displays the gesture instruction (“Touch your security key…”). If this fails, the
 master password still unlocks the vault.
 
-Response: “Coffre ouvert. Verrouillage automatique après N s d'inactivité.” (*Vault unlocked.
-Automatic lock after N s of inactivity.*)
+Response: “Vault unlocked. Automatic lock after N s of inactivity.”
 
 ```sh
 hirzla unlock --materiel
@@ -74,7 +73,7 @@ hirzla status
 
 | Command | Effect |
 | --- | --- |
-| `lock` | Locks the vault. Response: “Coffre verrouillé.” (*Vault locked.*) |
+| `lock` | Locks the vault. Response: “Vault locked.” |
 | `stop` | Locks the vault and stops the core. |
 | `status` | Displays the target vault (alias and path if it is registered), the core version, the state, the automatic lock, clipboard clearing, and the memory protections (locked memory, dumps forbidden, tracing forbidden). |
 
@@ -115,7 +114,7 @@ least 12 characters when it is entered at the terminal).
 hirzla passwd
 ```
 
-No options. Response: “Mot de passe maître changé.” (*Master password changed.*)
+No options. Response: “Master password changed.”
 
 ```sh
 hirzla passwd
@@ -160,8 +159,7 @@ public key in your session and later had access to a quantum computer could reco
 method's secret and unlock a copy of the vault taken that day without the master password. FIDO2
 keys do not carry this risk.
 
-Response: “X ajouté au rang N. Le mot de passe maître reste valable.” (*X added at rank N. The
-master password remains valid.*)
+Response: “X added at rank N. The master password remains valid.”
 
 ```sh
 hirzla methods add fido2
@@ -372,8 +370,7 @@ No options. Steps:
 2. Type the vault's alias again.
 3. The vault is locked, then the master password is requested.
 
-Response: “Coffre « ALIAS » supprimé de cet appareil.” (*Vault “ALIAS” deleted from this
-device.*)
+Response: “Vault "ALIAS" deleted from this device.”
 
 ```sh
 hirzla coffres supprimer ancien

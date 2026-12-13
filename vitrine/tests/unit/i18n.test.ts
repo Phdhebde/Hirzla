@@ -76,7 +76,7 @@ test('shared strings: same keys in every language, nothing empty', () => {
   }
 });
 
-test('shared strings: never "certified", the application stays French', () => {
+test('shared strings: never "certified"', () => {
   for (const lang of LANGS) {
     for (const [at, s] of strings(UI[lang])) {
       // Only negative mentions ("neither certified nor qualified") are allowed, besides the
@@ -84,7 +84,6 @@ test('shared strings: never "certified", the application stays French', () => {
       if (/certifi|zertifiziert/i.test(s) && !/Authenticode/.test(s)) assert.match(s, /(^|\s)(ni|neither|né|weder)\s/i, `${lang}${at}`);
     }
   }
-  for (const lang of LANGS.filter((l) => l !== 'fr')) assert.ok(UI[lang].appInFrench.length > 10);
 });
 
 test('placeholders', () => {

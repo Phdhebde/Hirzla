@@ -5,7 +5,7 @@ description: "How the Hirzla password manager protects your secrets: isolated co
 
 # How Hirzla protects your secrets
 
-This page summarises the protections in Hirzla 2.2.0 and points to the detailed pages. In short:
+This page summarises the protections in Hirzla 2.3.0 and points to the detailed pages. In short:
 your secrets are encrypted and decrypted on your workstation, by a separate process (the core)
 which alone holds the keys. In Server mode, the `hirzlad` server only relays encrypted data and
 holds no key capable of opening it.
@@ -69,7 +69,12 @@ server.
 
 - Self mode works without any network. Server mode contacts only the server you have
   configured.
-- No telemetry, no online update check, no CDN, no online certificate check.
+- No telemetry, no CDN, no online certificate check.
+- The desktop application's check for new versions (ADR 0094) is turned off by default: nothing
+  leaves the computer until the user, the organisation policy or the computer's administration
+  file turns it on. The release notice is signed with the publisher key and the installer's
+  SHA-384 fingerprint is checked before it runs. On an air-gapped network, nothing changes:
+  signed offline update package and installer.
 - `hirzlad` opens no outbound connection: a test runs it under `strace` for a full life cycle
   and fails at the first `connect`.
 - If you designate the server by a name, the workstation resolves it through the system's DNS:

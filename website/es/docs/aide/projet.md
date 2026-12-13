@@ -48,6 +48,7 @@ Presentación del producto: [hirzla.fr](https://hirzla.fr/es/).
 | 1.2.0 | 2026-11-24 | Llaves de acceso (passkeys), direcciones y etiquetas modificables |
 | 2.1.0 | 2026-12-01 | Varias bóvedas por dispositivo, primeros pasos en cuatro etapas, sus dispositivos y borrado por revocación, bóveda vinculada al equipo (macOS) |
 | 2.2.0 | 2026-12-03 | Eliminación de una bóveda, límites de recursos de `hirzlad` |
+| 2.3.0 | 2026-12-13 | Interfaz en cinco idiomas, actualización desde la aplicación, casillero de política de la organización |
 
 La versión 2.0.0 nunca se publicó: sus novedades llegaron con la 2.1.0. El detalle versión por
 versión figura en [Estado de las funciones](../decouvrir/fonctions.md).
@@ -69,21 +70,6 @@ en francés) todavía no está decidido. Consulte
 Esta lista indica con honestidad qué avanza y qué no está disponible. No incluye fechas: no se
 promete nada.
 
-### Próxima versión { #prochaine-version }
-
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-- **Licencia única AGPL-3.0-or-later**, acuerdo de contribución en versión 1.1 (ya vigente para
-  el repositorio).
-- **Extensión**: elección del casillero y de la carpeta al guardar un inicio de sesión o una llave
-  de acceso; contraseña generada que se guarda y después se rellena en la página
-  (**Enregistrer et remplir**, *Guardar y rellenar*); activación más fiable de las llaves de
-  acceso.
-- **Política de la organización** (ADR 0086): tipos de cuenta y reglas impuestas a los equipos,
-  desde la línea de comandos (`hirzla organisation`) y en el servidor (casillero de política); la
-  aplicación solo muestra por ahora los mensajes de rechazo.
-
 ### En desarrollo { #en-developpement }
 
 !!! note "En desarrollo"
@@ -95,11 +81,9 @@ promete nada.
 ### Aún no disponible { #pas-encore-disponible }
 
 !!! warning "Aún no disponible"
-    Especificado (ADR 0084, 0086, 0091, 0094…) pero todavía no programado, o todavía no
+    Especificado (ADR 0084, 0086, 0091…) pero todavía no programado, o todavía no
     fusionado.
 
-- Actualización desde una fuente configurada (ADR 0094, en revisión, fuera de la rama de
-  desarrollo).
 - Pantallas « Organisation » (*Organización*) en la aplicación (ADR 0086).
 - Aprobación de un segundo dispositivo antes de cada desellado (ADR 0084, propuesto).
 - Salida del servidor al eliminar una bóveda (ADR 0091, parte B).

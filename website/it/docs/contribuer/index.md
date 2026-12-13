@@ -17,8 +17,7 @@ due modelli proposti:
 
 - **Signaler un bogue** (*Segnalare un bug*): un comportamento inatteso dell'applicazione, della
   riga di comando, dell'estensione o del server. Indicate la versione (`hirzla --version`, oppure
-  **Réglages** (*Impostazioni*) › Sécurité › Coffre, righe «Version du noyau» (*Versione del
-  nucleo*) e «Version de l'application» (*Versione dell'applicazione*)), il sistema e i passaggi
+  **Impostazioni** › Sécurité › Coffre, righe «Versione del nucleo» e «Versione dell'applicazione»), il sistema e i passaggi
   per riprodurre il problema.
 - **Proposer une amélioration** (*Proporre un miglioramento*): che cosa cercate di fare, e perché
   oggi è difficile.

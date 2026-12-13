@@ -5,7 +5,7 @@ description: "Questions fréquentes sur Hirzla, gestionnaire de mots de passe op
 
 # Questions fréquentes
 
-Réponses courtes aux questions les plus posées sur Hirzla, version 2.2.0. Chaque réponse renvoie
+Réponses courtes aux questions les plus posées sur Hirzla, version 2.3.0. Chaque réponse renvoie
 à la page qui détaille le sujet.
 
 ## Généralités
@@ -47,9 +47,11 @@ une procédure de développeur. Voir [Hirzla sur un téléphone](../installer/te
 
 ### Hirzla a-t-il besoin d'Internet ?
 
-Non. Hirzla s'installe et s'utilise sans réseau ; il n'envoie aucune télémétrie et ne cherche
-pas de mise à jour en ligne. En mode Serveur, le noyau se connecte uniquement au serveur que vous
-avez rattaché. Voir [Déployer en réseau isolé](../guides/reseau-isole.md).
+Non. Hirzla s'installe et s'utilise sans réseau ; il n'envoie aucune télémétrie. En mode
+Serveur, le noyau se connecte uniquement au serveur que vous avez rattaché. L'application de
+bureau peut rechercher les nouvelles versions, mais cette fonction est désactivée par défaut :
+rien ne part tant que vous, ou votre organisation, ne l'activez pas
+([Mettre à jour Hirzla](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)). Voir [Déployer en réseau isolé](../guides/reseau-isole.md).
 
 ### Faut-il créer un compte ?
 

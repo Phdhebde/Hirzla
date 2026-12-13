@@ -171,7 +171,7 @@ for (const lang of langs) {
   const L = UI[lang].llms;
   const desc = ENTITY_DESCRIPTIONS[lang];
   const list = pages.filter((p) => p.lang === lang);
-  let llms = `# Hirzla\n\n> ${desc}\n\n${L.intro}${lang === DEFAULT_LANG ? '' : ` ${L.appLanguage}`}\n\n`;
+  let llms = `# Hirzla\n\n> ${desc}\n\n${L.intro} ${L.appLanguage}\n\n`;
   for (const [name, test] of GROUPS) {
     const group = list.filter(test);
     if (group.length) llms += `## ${L[name]}\n\n${group.map(line).join('\n')}\n\n`;

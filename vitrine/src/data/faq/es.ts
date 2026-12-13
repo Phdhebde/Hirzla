@@ -68,7 +68,7 @@ export const FAQ: FaqTheme[] = [
         id: 'faut-il-internet',
         q: '¿Hirzla necesita Internet?',
         a: 'No. Hirzla se instala, se usa y se actualiza en un equipo sin red, y no abre ninguna conexión que usted no haya configurado.',
-        detail: 'Solo el modo Servidor abre una conexión, y únicamente hacia el servidor de su organización. Hirzla nunca busca actualizaciones en línea.',
+        detail: 'El modo Servidor solo se conecta al servidor de su organización. La aplicación de escritorio puede buscar nuevas versiones, pero esta función está desactivada por defecto: nada sale del equipo hasta que usted, o su organización, la activa.',
         link: { href: href('horsLigne', 'es'), label: 'Un gestor de contraseñas sin conexión' },
       },
       {
@@ -103,7 +103,7 @@ export const FAQ: FaqTheme[] = [
         id: 'totp-et-cles-d-acces',
         q: '¿Hirzla gestiona los códigos TOTP y las llaves de acceso (passkeys)?',
         a: 'Sí. Hirzla genera los códigos de doble autenticación TOTP, y su extensión crea y usa llaves de acceso WebAuthn cuya clave privada nunca sale del núcleo.',
-        detail: 'El modo «Clés d’accès» (llaves de acceso) de la extensión está desactivado de forma predeterminada; una vez activado, cada creación o inicio de sesión se confirma en una ventana de Hirzla. Los TOTP importados de KeePass se conservan.',
+        detail: 'El modo «Llaves de acceso» de la extensión está desactivado de forma predeterminada; una vez activado, cada creación o inicio de sesión se confirma en una ventana de Hirzla. Los TOTP importados de KeePass se conservan.',
         link: { href: guide('totp-et-passkeys', 'totp-y-passkeys'), label: 'Guía: TOTP y passkeys' },
       },
     ],
@@ -260,7 +260,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'appareil-perdu',
         q: '¿Cómo revocar un dispositivo perdido o robado?',
-        a: 'Desde su dispositivo de certificación, en la lista «Vos appareils» (sus dispositivos): la revocación retira el dispositivo de todos sus casilleros y rota sus claves.',
+        a: 'Desde su dispositivo de certificación, en la lista «Sus dispositivos»: la revocación retira el dispositivo de todos sus casilleros y rota sus claves.',
         detail: 'Desde la versión 2.1.0, el dispositivo revocado borra sus casilleros compartidos en su siguiente conexión. Es una medida cooperativa: un dispositivo que siga sin conexión no la aplica, y la revocación no retira lo que ya se ha leído. La aplicación enumera los secretos que hay que cambiar.',
         link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Unirse a un servidor y gestionar sus dispositivos' },
       },
@@ -308,8 +308,8 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: '¿Cómo actualizar Hirzla?',
-        a: 'Instalando la nueva versión encima de la anterior, o sin conexión con el paquete de actualización firmado. Hirzla nunca busca actualizaciones en línea.',
-        detail: 'Sus bóvedas se conservan. Solo la última versión publicada recibe correcciones de seguridad.',
+        a: 'Instalando la nueva versión encima de la anterior, sin conexión con el paquete de actualización firmado, o desde la aplicación si activa la búsqueda de nuevas versiones, desactivada por defecto.',
+        detail: 'Sus bóvedas se conservan. La aplicación solo ejecuta un instalador después de verificar el aviso de versión firmado con la clave del editor y la huella SHA-384 del archivo descargado. Solo la última versión publicada recibe correcciones de seguridad.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Actualizar Hirzla' },
       },
       {

@@ -18,8 +18,7 @@ las dos plantillas disponibles (en francés):
 - **Signaler un bogue** (*Informar de un error*): un comportamiento inesperado de la aplicación,
   de la línea de comandos, de la extensión o del servidor. Indique la versión
   (`hirzla --version`, o Réglages › Sécurité › Coffre (*Ajustes › Seguridad › Bóveda*), líneas
-  « Version du noyau » (*Versión del núcleo*) y « Version de l'application » (*Versión de la
-  aplicación*)), el sistema y los pasos para reproducirlo.
+  « Versión del núcleo » y « Versión de la aplicación »), el sistema y los pasos para reproducirlo.
 - **Proposer une amélioration** (*Proponer una mejora*): lo que intenta hacer y por qué hoy
   resulta difícil.
 

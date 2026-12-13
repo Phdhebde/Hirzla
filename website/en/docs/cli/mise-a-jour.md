@@ -55,8 +55,7 @@ hirzla mise-a-jour verifier FICHIER [--cle-editeur FICHIER]
 | --- | --- | --- | --- |
 | `--cle-editeur` | file | compiled key | Publisher public key to use. Reserved for development: refused by released versions. |
 
-The CLI displays “Paquet authentique : signature hybride de l'éditeur vérifiée, contenu
-intact.” (*Authentic package: publisher's hybrid signature verified, content intact.*), the
+The CLI displays “Authentic package: publisher's hybrid signature verified, content intact.”, the
 version, the system, each file with its size and SHA-384, then whether it can be applied on this
 workstation.
 
@@ -90,8 +89,7 @@ hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-Response: “Mise à jour X installée dans D. Redémarrez le noyau et l'application.” (*Update X
-installed in D. Restart the core and the application.*)
+Response: “Update X installed in D. Restart the core and the application.”
 
 !!! warning "Limitation"
     - On macOS, installing into `Hirzla.app` is refused (the application's seal covers its

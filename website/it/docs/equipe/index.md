@@ -26,10 +26,10 @@ amministratore del server. Per la differenza tra le due modalità, veda
 L'amministratore crea il Suo account a partire dalla Sua chiave pubblica di membro. Questa chiave
 non consente di dissigillare alcun segreto.
 
-1. Apra **Serveur › Votre identité** (*Server › La Sua identità*) e faccia clic su
-   **Enregistrer votre clé publique…** (*Salva la Sua chiave pubblica…*). Consegni il file
+1. Apra **Server › La Sua identità** e faccia clic su
+   **Salva la Sua chiave pubblica…**. Consegni il file
    all'amministratore.
-2. Gli legga l'**Empreinte de votre clé** (*Impronta della Sua chiave*), mostrata nella stessa
+2. Gli legga l'**Impronta della Sua chiave**, mostrata nella stessa
    scheda, attraverso un altro canale: a voce, al telefono. La confronterà prima di creare il Suo
    account.
 
@@ -51,11 +51,9 @@ esadecimale di 96 caratteri (`server_key_fingerprint`, mostrata anche da `hirzla
 
 ## 3. Unirsi con il link { #3-rejoindre-avec-le-lien }
 
-1. Apra **Serveur › Rejoindre un serveur** (*Server › Unirsi a un server*) (oppure, nella
-   schermata iniziale, la scheda **Votre organisation › Rejoindre** (*La Sua organizzazione ›
-   Unirsi*)).
-2. Incolli il link in **Lien d'invitation** (*Link di invito*) e faccia clic su **Rejoindre avec
-   le lien** (*Unirsi con il link*).
+1. Apra **Server › Unirsi a un server** (oppure, nella
+   schermata iniziale, la scheda **La Sua organizzazione › Unisciti**).
+2. Incolli il link in **Collegamento di invito** e faccia clic su **Unisciti con il collegamento**.
 
 ![Scheda Rejoindre un serveur, con il campo Lien d'invitation](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Rejoindre un serveur, con il campo Lien d'invitation](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
@@ -63,9 +61,7 @@ esadecimale di 96 caratteri (`server_key_fingerprint`, mostrata anche da `hirzla
 Il nucleo confronta l'impronta contenuta nel link con la chiave presentata dal server **prima di
 inviargli qualsiasi cosa**. Se coincidono, l'applicazione annuncia:
 
-- «Serveur rattaché par le lien d'invitation, empreinte vérifiée. Le serveur reconnaît votre
-  compte.» (*Server collegato tramite il link di invito, impronta verificata. Il server riconosce
-  il Suo account.*): la procedura è terminata;
+- «Server collegato tramite il collegamento di invito, impronta verificata. Il server riconosce il Suo account.»: la procedura è terminata;
 - oppure «… Le serveur ne connaît pas encore votre compte : transmettez votre identité à
   l'administrateur.» (*… Il server non conosce ancora il Suo account: trasmetta la Sua identità
   all'amministratore.*): esegua il passaggio 1, poi faccia clic su **Synchroniser**
@@ -74,40 +70,31 @@ inviargli qualsiasi cosa**. Se coincidono, l'applicazione annuncia:
 ![Server collegato tramite il link di invito, impronta verificata](/assets/captures/rejoindre-par-lien-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Server collegato tramite il link di invito, impronta verificata](/assets/captures/rejoindre-par-lien-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Un link troncato, modificato o di una versione sconosciuta viene rifiutato: «Lien d'invitation
-non valide ou altéré. Demandez-le à nouveau à l'administrateur du serveur, ou saisissez
-l'adresse, l'autorité et l'empreinte séparément.» (*Link di invito non valido o alterato. Lo
-richieda di nuovo all'amministratore del server, oppure inserisca l'indirizzo, l'autorità e
-l'impronta separatamente.*).
+Un link troncato, modificato o di una versione sconosciuta viene rifiutato: «Link di invito non valido o alterato. Lo richieda di nuovo all'amministratore del server, oppure inserisca separatamente l'indirizzo, l'autorità e l'impronta.»
 
 ![Link di invito alterato rifiutato](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Link di invito alterato rifiutato](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Senza link: i tre elementi { #sans-lien-les-trois-elements }
 
-Sotto «ou, sans lien, saisissez les trois éléments» (*oppure, senza link, inserisca i tre
-elementi*):
+Sotto «oppure, senza collegamento, inserisca i tre elementi»:
 
-1. **Adresse du serveur** (*Indirizzo del server*), come indicato nell'invito, per esempio
+1. **Indirizzo del server**, come indicato nell'invito, per esempio
    `hirzla://coffre.exemple.fr` (porta 7443 per impostazione predefinita).
-2. **Certificat de l'autorité du site** (*Certificato dell'autorità del sito*): **Choisir le
-   fichier…** (*Scegli il file…*), poi il file PEM consegnato con l'invito. Serve ad aprire la
+2. **Certificato dell'autorità del sito**: **Scegli il file…**, poi il file PEM consegnato con l'invito. Serve ad aprire la
    connessione cifrata, non a dare fiducia al server.
-3. **Empreinte du serveur (facultative)** (*Impronta del server (facoltativa)*): se la possiede,
+3. **Impronta del server (facoltativa)**: se la possiede,
    la inserisca. Il nucleo la confronta prima di qualsiasi invio, come con un link.
-4. Faccia clic su **Rejoindre le serveur** (*Unirsi al server*).
+4. Faccia clic su **Unisciti al server**.
 
-Se non viene inserita alcuna impronta, compare la scheda **Confirmer l'empreinte du serveur**
-(*Conferma l'impronta del server*), con lo stato «Empreinte non vérifiée» (*Impronta non
-verificata*) e l'impronta presentata dal server. Nulla viene inviato al server prima della Sua
+Se non viene inserita alcuna impronta, compare la scheda **Confermare l'impronta del server**, con lo stato «Impronta non verificata» e l'impronta presentata dal server. Nulla viene inviato al server prima della Sua
 conferma.
 
 1. La confronti, carattere per carattere, con quella che l'amministratore Le ha trasmesso
    attraverso un altro canale.
-2. Ricopi l'impronta dell'amministratore in **Recopiez l'empreinte transmise par
-   l'administrateur** (*Ricopi l'impronta trasmessa dall'amministratore*) (spazi e trattini
+2. Ricopi l'impronta dell'amministratore in **Ricopi l'impronta trasmessa dall'amministratore** (spazi e trattini
    vengono ignorati).
-3. Faccia clic su **Confirmer l'empreinte** (*Conferma l'impronta*).
+3. Faccia clic su **Conferma l'impronta**.
 
 ![Scheda Confirmer l'empreinte du serveur, impronta non verificata](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
@@ -137,23 +124,20 @@ dalla A alla Z e le cifre da 2 a 7 (mai 0 né 1).
 
 ## Dopo il collegamento { #apres-le-rattachement }
 
-La scheda **Connexion** (*Connessione*) mostra l'**Adresse** (*Indirizzo*), l'**Empreinte**
-(*Impronta*) («vérifiée», *verificata*) e la **Dernière synchronisation** (*Ultima
-sincronizzazione*). La barra superiore mostra lo stato («Synchronisé à 10:05», *Sincronizzato
-alle 10:05*) e un pulsante **Synchroniser**.
+La scheda **Connessione** mostra l'**Indirizzo**, l'**Impronta** («verificata») e la **Ultima sincronizzazione**. La barra superiore mostra lo stato («Sincronizzato alle 10:05») e un pulsante **Synchroniser**.
 
 ![Vista Server dopo il collegamento: connessione sincronizzata e registro coerente](/assets/captures/serveur-synchronise-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-- **Synchronisation automatique** (*Sincronizzazione automatica*): Désactivée (*Disattivata*),
-  Toutes les minutes (*Ogni minuto*), **Toutes les 5 minutes** (*Ogni 5 minuti*) (predefinita),
-  Toutes les 15 minutes (*Ogni 15 minuti*), Toutes les heures (*Ogni ora*). Impostazione di
+- **Sincronizzazione automatica**: Disattivata,
+  Toutes les minutes (*Ogni minuto*), **Ogni 5 minuti** (predefinita),
+  Toutes les 15 minutes (*Ogni 15 minuti*), Ogni ora. Impostazione di
   questa postazione.
 - Il nucleo si connette solo durante una sincronizzazione o un'azione di condivisione, e solo
   verso il server collegato.
 - Offline, i Suoi armadietti restano leggibili e modificabili; le modifiche partono alla
   sincronizzazione successiva. Due modifiche concorrenti vengono unite senza intervento; il valore
   scartato resta nella cronologia del segreto.
-- Iscriva poi il Suo **Nom affiché** (*Nome visualizzato*) (Serveur › Votre identité): gli altri
+- Iscriva poi il Suo **Nome visualizzato** (Serveur › Votre identité): gli altri
   membri La trovano solo a partire da questo nome. Vedere
   [Armadietti condivisi e ruoli](casiers-partages.md).
 
@@ -171,11 +155,8 @@ hirzla serveur sync
 Per creare subito una nuova cassaforte collegata al server, accanto a una cassaforte esistente:
 `hirzla coffres rejoindre ALIAS LIEN`. Vedere [Server, dispositivi, approvazioni](../cli/serveur.md).
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-Sul ramo di sviluppo, `hirzlad` produce un link di invito **versione 2** non appena
+Dalla versione 2.3.0, `hirzlad` produce un link di invito **versione 2** non appena
 l'organizzazione ha registrato un armadietto del criterio (vedere
-[Tipi di account e criterio dell'organizzazione](organisation.md)). Hirzla 2.2.0 rifiuta questo
-link come non valido; l'amministratore può produrre un link della versione precedente con
-`hirzlad invitation --v1`.
+[Tipi di account e criterio dell'organizzazione](organisation.md)). Hirzla 2.2.0 o precedente
+rifiuta questo link come non valido; l'amministratore può produrre un link della versione
+precedente con `hirzlad invitation --v1`.

@@ -7,7 +7,7 @@ description: "Building Hirzla from source: prerequisites per system, stable Rust
 
 This page gives the prerequisites and commands for building and testing Hirzla from the
 repository: core, command line, `hirzlad` server, desktop application, extension and native host.
-It describes the state of the `dev` branch (workspace at version 2.2.0).
+It describes the state of the `dev` branch (workspace at version 2.3.0).
 
 ## Prerequisites { #prerequis }
 

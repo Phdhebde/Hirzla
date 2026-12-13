@@ -12,17 +12,13 @@ de comandos. Hirzla no tiene exportación en claro.
 
 ## Exportar { #exporter }
 
-1. Abra **Réglages › Données › Export chiffré d'un casier** (*Ajustes › Datos ›
-   Exportación cifrada de un casillero*).
-2. Elija el **Casier** (*Casillero*).
-3. En **Mot de passe de l'export** (*Contraseña de la exportación*), mantenga **Phrase de passe
-   tirée par Hirzla (huit mots, recommandé)** (*Frase de contraseña generada por Hirzla, ocho
-   palabras, recomendado*), o elija **Mot de passe choisi** (*Contraseña elegida*) y escríbala dos
+1. Abra **Ajustes › Datos › Exportación cifrada de un casillero**.
+2. Elija el **Casillero**.
+3. En **Contraseña de la exportación**, mantenga **Frase de contraseña generada por Hirzla (ocho palabras, recomendado)**, o elija **Contraseña elegida** y escríbala dos
    veces (16 caracteres como mínimo, de los cuales 8 distintos).
-4. Haga clic en **Exporter…** (*Exportar…*) y elija dónde guardar el archivo `.hirzla-export`.
+4. Haga clic en **Exportar…** y elija dónde guardar el archivo `.hirzla-export`.
 5. El resultado muestra la ruta del archivo, el número de secretos y de archivos adjuntos y, para
-   una frase generada, «Phrase de passe de l'export, affichée une seule fois :» (*Frase de
-   contraseña de la exportación, mostrada una sola vez:*). Anótela o haga clic en **Copier**
+   una frase generada, «Frase de contraseña de la exportación, mostrada una sola vez:». Anótela o haga clic en **Copier**
    (*Copiar*).
 
 La frase generada tiene ocho palabras de la lista francesa del generador, separadas por guiones.
@@ -44,13 +40,12 @@ Solo se muestra una vez: Hirzla no la guarda.
 
 ## Importar una exportación recibida { #importer-un-export-recu }
 
-1. Abra **Réglages › Données › Importer** (*Ajustes › Datos › Importar*) y haga clic en
-   **Importer un export de casier…** (*Importar una exportación de casillero…*).
-2. Haga clic en **Choisir le fichier…** (*Elegir el archivo…*).
-3. Escriba la **Mot de passe de l'export**. Si lo desea, indique un **Nom du nouveau casier
-   (facultatif)** (*Nombre del nuevo casillero, opcional*); si no, se usa el nombre de la
+1. Abra **Ajustes › Datos › Importar** y haga clic en
+   **Importar una exportación de casillero…**.
+2. Haga clic en **Elegir el archivo…**.
+3. Escriba la **Contraseña de la exportación**. Si lo desea, indique un **Nombre del nuevo casillero (opcional)**; si no, se usa el nombre de la
    exportación.
-4. Haga clic en **Importer** (*Importar*). La aplicación anuncia «Nouveau casier créé : N
+4. Haga clic en **Importar**. La aplicación anuncia «Nouveau casier créé : N
    secret(s), N pièce(s) jointe(s).» (*Nuevo casillero creado: N secreto(s), N archivo(s)
    adjunto(s).*).
 
@@ -76,7 +71,7 @@ Con la frase generada, la CLI la muestra una sola vez en la salida de error. Con
     - Un archivo entregado no se puede revocar: retirar más adelante el acceso a un compañero no
       le quita su copia. Tampoco se sincroniza: los cambios posteriores no figuran en ella.
     - Los **casilleros compartidos** de un servidor todavía no se pueden exportar. La lista
-      **Casier** los ofrece, pero el núcleo rechaza la exportación. Solo se exportan los
+      **Casillero** los ofrece, pero el núcleo rechaza la exportación. Solo se exportan los
       casilleros de la bóveda (casillero personal y casilleros importados).
     - Un casillero importado es un casillero de la bóveda, nunca un casillero compartido del
       servidor.

@@ -12,10 +12,25 @@ Questa pagina descrive l'aggiornamento del server `hirzlad` e dello strumento
 pacchetti di aggiornamento offline delle postazioni (`.hirzla-maj`). Il binario lo sostituisce
 Lei.
 
+!!! danger "2.3.0: esegua un backup della directory dei dati prima dell'aggiornamento"
+    `hirzlad` 2.3.0 porta la directory dei dati alla **versione 6** non appena viene registrato
+    un armadietto dei criteri dell'organizzazione (`hirzlad admin casier-de-politique`). Una
+    directory creata da `init` nella 2.3.0 è alla versione 6 fin dall'inizio.
+
+    Questo passaggio è **senza ritorno**: un `hirzlad` 2.2.0 o precedente **rifiuta** poi questa
+    directory, e nessun comando la riporta alla versione 5. L'unico modo per tornare indietro è
+    ripristinare il backup. Esegua quindi un backup a freddo della directory dei dati **prima**
+    di installare la 2.3.0 ([Backup](sauvegarde.md)).
+
+    Prima di impostare la regola 11 (chiave `source_maj`) in un criterio dell'organizzazione,
+    aggiorni `hirzla-audit-verify` e tutte le postazioni: una postazione 2.2.0 o precedente
+    rifiuta di aprire una cassaforte il cui criterio contiene questa regola.
+
 ## In quale ordine { #dans-quel-ordre }
 
-Il protocollo di sincronizzazione non è cambiato dalla versione 1.0.0: una postazione e un
-server di versioni diverse continuano a capirsi. Alcune funzioni richiedono tuttavia un server
+Il protocollo di sincronizzazione resta alla versione 1 dalla versione 1.0.0 (la 2.3.0 vi
+apporta solo aggiunte compatibili): una postazione e un server di versioni diverse continuano a
+capirsi. Alcune funzioni richiedono tuttavia un server
 aggiornato. **Quando le note di rilascio chiedono di aggiornare il server, lo faccia prima delle
 postazioni.**
 
@@ -23,6 +38,7 @@ postazioni.**
 | --- | --- |
 | 2.1.0 | **Aggiorni il server.** Avvisa un dispositivo revocato, che cancella allora la propria cassaforte alla connessione successiva. Un server precedente continua a rifiutare il dispositivo senza fargli cancellare nulla. |
 | 2.2.0 | **Aggiorni il server.** Correzioni dei limiti sulle risorse emerse da una revisione interna (quota dei frammenti dei file allegati, dimensione dei frame prima dell'autenticazione, lock della directory dei dati, coda limitata degli eventi di amministrazione). |
+| 2.3.0 | **Esegua un backup della directory dei dati prima dell'aggiornamento** (passaggio alla versione 6, senza ritorno, vedere sopra). Aggiorni `hirzla-audit-verify` insieme al server. Aggiorni tutte le postazioni prima di impostare la regola 11 (chiave `source_maj`) in un criterio dell'organizzazione: una postazione 2.2.0 o precedente rifiuta di aprire una cassaforte il cui criterio la contiene. |
 
 Legga le note di ogni versione sulla
 [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases/latest) prima di aggiornare.
@@ -36,7 +52,10 @@ strumento rifiuta un registro che contiene un tipo di evento che non conosce
 
 - La versione 2.2.0 aggiunge l'evento 45 (`admin_events_dropped`): uno strumento precedente
   rifiuta il registro non appena questo evento vi compare.
-- La prossima versione aggiunge gli eventi 26 e 27.
+- La versione 2.3.0 aggiunge gli eventi 26 (`account_kind_set`) e 27 (`org_policy_changed`):
+  aggiorni lo strumento prima di registrare un armadietto dei criteri, assegnare un tipo a un
+  account o pubblicare un criterio. Accetta anche così com'è il file di
+  `hirzlad admin point-de-controle` passato a `--known-checkpoint`.
 
 ## Procedura { #procedure }
 
@@ -57,27 +76,17 @@ strumento rifiuta un registro che contiene un tipo di evento che non conosce
 8. Verifichi lo stato con `hirzlad admin etat`, poi il registro di audit con la nuova versione
    di `hirzla-audit-verify`.
 9. Aggiorni poi le postazioni ([Aggiornamento delle postazioni](../installer/mise-a-jour.md)).
+   Imposti la regola 11 (chiave `source_maj`) nel criterio dell'organizzazione solo quando
+   tutte le postazioni hanno la 2.3.0 o successiva.
 
 ## Tornare alla versione precedente { #revenir-a-la-version-precedente }
 
 Fino alla versione 2.2.0, la directory dei dati resta alla versione 5: rimettere l'eseguibile
-precedente è sufficiente. Il backup eseguito al passaggio 5 resta il ricorso se la directory ha
-cambiato versione, ma un ripristino ha conseguenze per le postazioni
-([Backup e ripristino](sauvegarde.md)).
+precedente è sufficiente. Con la 2.3.0 resta vero finché non è registrato alcun armadietto dei
+criteri. Una volta che la directory è alla versione 6, un `hirzlad` 2.2.0 o precedente la
+rifiuta: solo il backup eseguito prima dell'aggiornamento permette di tornare indietro, e un
+ripristino ha conseguenze per le postazioni ([Backup e ripristino](sauvegarde.md)).
 
-## Prossima versione: directory dei dati alla versione 6 { #prochaine-version-repertoire-de-donnees-en-version-6 }
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-!!! danger "Modifica irreversibile"
-    La prossima versione porta la directory dei dati alla **versione 6** alla prima
-    registrazione che lo richiede: la registrazione dell'armadietto dei criteri
-    dell'organizzazione (`hirzlad admin casier-de-politique`). Una directory creata da `init`
-    con questa versione è alla versione 6 fin dall'inizio. Un `hirzlad` 2.2.0 o precedente
-    **rifiuta** poi questa directory, e nessun comando la riporta alla versione 5.
-
-    Prima di registrare l'armadietto dei criteri, esegua un backup a freddo e si assicuri che
-    non tornerà a una versione precedente. Le postazioni in versione 2.2.0 o precedente
-    rifiutano anche i link di invito versione 2; `hirzlad invitation --v1` produce ancora un
-    link versione 1 ([Account e inviti](comptes.md)).
+Le postazioni in versione 2.2.0 o precedente rifiutano anche i link di invito versione 2,
+prodotti non appena è registrato un armadietto dei criteri; `hirzlad invitation --v1` produce
+ancora un link versione 1 ([Account e inviti](comptes.md)).

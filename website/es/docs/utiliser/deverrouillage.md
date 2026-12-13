@@ -12,35 +12,29 @@ que lo configure de otro modo.
 
 ## Desbloquear con la contraseña maestra { #ouvrir-avec-le-mot-de-passe-maitre }
 
-La pantalla «Ouvrir le coffre» (*Desbloquear la bóveda*) muestra «Le coffre est verrouillé.»
-(*La bóveda está bloqueada.*).
+La pantalla «Abrir la bóveda» muestra «La bóveda está bloqueada.»
 
-1. Escriba su contraseña en «Mot de passe maître» (*Contraseña maestra*). El botón con forma de
-   ojo muestra u oculta lo que escribe; «Verrouillage des majuscules activé.» (*Bloq Mayús
-   activado.*) le avisa si la tecla está activada.
-2. Haga clic en **Ouvrir** (*Desbloquear*).
+1. Escriba su contraseña en «Contraseña maestra». El botón con forma de
+   ojo muestra u oculta lo que escribe; «Bloqueo de mayúsculas activado.» le avisa si la tecla está activada.
+2. Haga clic en **Abrir**.
 
 Tras varios fallos, el núcleo impone una espera: el botón muestra entonces «Ouvrir (N s)». Tras un
-bloqueo automático, la pantalla lo indica: «Le coffre a été verrouillé : inactivité, mise en
-veille ou verrouillage de la session.» (*La bóveda se ha bloqueado: inactividad, suspensión o
-bloqueo de la sesión.*).
+bloqueo automático, la pantalla lo indica: «La bóveda se ha bloqueado: inactividad, suspensión o bloqueo de la sesión.»
 
 ![Pantalla Ouvrir le coffre, con el mensaje de rechazo tras una contraseña incorrecta](/assets/captures/deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pantalla Ouvrir le coffre, con el mensaje de rechazo tras una contraseña incorrecta](/assets/captures/deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Contraseña olvidada { #mot-de-passe-oublie }
 
-Si existe un kit de recuperación, el enlace **Mot de passe perdu ? Ouvrir avec le kit de
-recouvrement** (*¿Contraseña perdida? Desbloquear con el kit de recuperación*) aparece debajo del
+Si existe un kit de recuperación, el enlace **¿Ha perdido la contraseña? Abrir con el kit de recuperación** aparece debajo del
 botón. Reúna el número de fragmentos necesario, elija una nueva contraseña maestra y haga clic en
-**Ouvrir le coffre** (*Desbloquear la bóveda*). Consulte
+**Abrir la bóveda**. Consulte
 [Kit de recuperación y contraseña maestra](recouvrement.md).
 
 ### Cambiar la contraseña maestra { #changer-le-mot-de-passe-maitre }
 
-En **Réglages › Sécurité › Mot de passe maître** (*Ajustes › Seguridad › Contraseña
-maestra*), escriba la contraseña actual y, luego, la nueva (12 caracteres como mínimo) y su
-confirmación, y haga clic en **Changer le mot de passe** (*Cambiar la contraseña*). El núcleo
+En **Ajustes › Seguridad › Contraseña maestra**, escriba la contraseña actual y, luego, la nueva (12 caracteres como mínimo) y su
+confirmación, y haga clic en **Cambiar la contraseña**. El núcleo
 vuelve a sellar la clave de la bóveda con la nueva contraseña; sus secretos no se vuelven a cifrar.
 La contraseña anterior ya no desbloquea la bóveda.
 
@@ -69,28 +63,25 @@ que usan un secreto simétrico (`hmac-secret`), no presentan ese riesgo.
 
 Para permitirlos en este equipo:
 
-1. Abra **Réglages › Sécurité**, tarjeta **Déverrouillage** (*Desbloqueo*).
-2. Marque **Autoriser Windows Hello / Touch ID** (*Permitir Windows Hello / Touch ID*).
-3. Lea la advertencia «Autoriser Windows Hello et Touch ID ?» (*¿Permitir Windows Hello y Touch
-   ID?*), marque «J'ai compris ce risque et j'autorise ces méthodes sur ce poste.» (*He entendido
-   este riesgo y permito estos métodos en este equipo.*) y haga clic en **Autoriser**
+1. Abra **Ajustes › Seguridad**, tarjeta **Desbloqueo**.
+2. Marque **Permitir Windows Hello / Touch ID**.
+3. Lea la advertencia «¿Permitir Windows Hello y Touch ID?», marque «He entendido este riesgo y permito estos métodos en este equipo.» y haga clic en **Autoriser**
    (*Permitir*).
 
 Esta elección se guarda en este equipo. Desmarcar la casilla no retira un método ya añadido:
 sigue desbloqueando la bóveda hasta que usted lo retire.
 
-![Cuadro de diálogo «Autoriser Windows Hello et Touch ID ?» y su casilla de confirmación](/assets/captures/autoriser-windows-hello-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Cuadro de diálogo «Autoriser Windows Hello et Touch ID ?» y su casilla de confirmación](/assets/captures/autoriser-windows-hello-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Cuadro de diálogo «¿Permitir Windows Hello y Touch ID?» y su casilla de confirmación](/assets/captures/autoriser-windows-hello-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Cuadro de diálogo «¿Permitir Windows Hello y Touch ID?» y su casilla de confirmación](/assets/captures/autoriser-windows-hello-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Añadir un método { #ajouter-une-methode }
 
-1. Con la bóveda desbloqueada, vaya a **Réglages › Sécurité › Déverrouillage**.
-2. Haga clic en **Ajouter Clé de sécurité FIDO2…** (*Añadir llave de seguridad FIDO2…*),
-   **Ajouter Windows Hello…** (*Añadir Windows Hello…*) o **Ajouter Touch ID…** (*Añadir Touch
-   ID…*). Solo se ofrecen los métodos posibles en este equipo, y Windows Hello o Touch ID solo
+1. Con la bóveda desbloqueada, vaya a **Ajustes › Seguridad › Desbloqueo**.
+2. Haga clic en **Añadir Llave de seguridad FIDO2…**,
+   **Añadir Windows Hello…** o **Añadir Touch ID…**. Solo se ofrecen los métodos posibles en este equipo, y Windows Hello o Touch ID solo
    una vez permitidos.
-3. Escriba su «Mot de passe maître» (y el «Code PIN de la clé de sécurité», *PIN de la llave de
-   seguridad*, si la llave lo pide), haga clic en **Ajouter** (*Añadir*) y siga la solicitud del
+3. Escriba su «Contraseña maestra» (y el «PIN de la llave de seguridad», *PIN de la llave de
+   seguridad*, si la llave lo pide), haga clic en **Añadir** y siga la solicitud del
    sistema. Para una llave FIDO2: conéctela y tóquela cuando parpadee.
 
 La llave de seguridad debe admitir la extensión `hmac-secret`; una llave que no la admita se
@@ -99,37 +90,30 @@ copia del archivo en otro equipo: es intencionado. Si lo desea, registre una seg
 reserva.
 
 La lista indica el estado de cada método: «Toujours valable» (*Siempre válido*; contraseña
-maestra), «Active» (*Activo*), «Prête sur ce poste» (*Listo en este equipo*), «Prête sur ce
-poste, avec son code PIN» (*Listo en este equipo, con su PIN*) o «Indisponible sur ce poste»
-(*No disponible en este equipo*). Sin ningún método de hardware, resume: «Seul le mot de passe
-maître ouvre ce coffre sur ce poste.» (*Solo la contraseña maestra desbloquea esta bóveda en este
-equipo.*).
+maestra), «Activa», «Lista en este equipo», «Lista en este equipo, con su PIN» o «No disponible en este equipo». Sin ningún método de hardware, resume: «Solo la contraseña maestra abre esta bóveda en este equipo.»
 
 ![Ajustes, tarjeta Déverrouillage: contraseña maestra, casilla Autoriser Windows Hello / Touch ID, adición de una llave FIDO2](/assets/captures/reglages-deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ajustes, tarjeta Déverrouillage: contraseña maestra, casilla Autoriser Windows Hello / Touch ID, adición de una llave FIDO2](/assets/captures/reglages-deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Desbloquear con el método { #ouvrir-avec-la-methode }
 
-La pantalla de desbloqueo ofrece el método encima de la contraseña: **Ouvrir avec Windows Hello**
-(*Desbloquear con Windows Hello*), **Ouvrir avec Touch ID** (*Desbloquear con Touch ID*) u
-**Ouvrir avec la clé de sécurité** (*Desbloquear con la llave de seguridad*) y, luego, «ou avec le
-mot de passe maître» (*o con la contraseña maestra*). Solo se ofrece el primer método utilizable
+La pantalla de desbloqueo ofrece el método encima de la contraseña: **Abrir con Windows Hello**, **Abrir con Touch ID** u
+**Abrir con la llave de seguridad** y, luego, «o con la contraseña maestra». Solo se ofrece el primer método utilizable
 en este equipo.
 
 Hirzla nunca lanza la solicitud por sí mismo: no aparece nada hasta que usted hace clic. Durante
-el gesto, el botón muestra «Suivez la demande du système…» (*Siga la solicitud del sistema…*). Si
+el gesto, el botón muestra «Siga la solicitud del sistema…» Si
 falla, el mensaje recuerda que la contraseña maestra siempre desbloquea la bóveda.
 
 ### Retirar un método { #retirer-une-methode }
 
-En **Réglages › Sécurité › Déverrouillage**, haga clic en **Retirer** (*Retirar*) junto al último
+En **Ajustes › Seguridad › Desbloqueo**, haga clic en **Quitar** junto al último
 método de la lista. Solo se puede retirar el último: para retirar otro, retire primero los que lo
 siguen. Una clave de Windows Hello retirada también se elimina de Windows.
 
 ### Cuando el método ya no desbloquea la bóveda { #quand-la-methode-nouvre-plus-le-coffre }
 
-El mensaje «La clé matérielle n'existe plus ou ne correspond plus» (*La clave de hardware ya no
-existe o ya no coincide*) aparece tras restablecer Windows Hello, añadir o quitar una huella de
+El mensaje «La clave de hardware ya no existe o ya no corresponde» aparece tras restablecer Windows Hello, añadir o quitar una huella de
 Touch ID o restablecer la llave de seguridad. Desbloquee la bóveda con la contraseña maestra,
 retire el método y vuelva a añadirlo. Tras demasiados PIN erróneos, la llave de seguridad se
 bloquea: desbloquee entonces la bóveda con la contraseña maestra.
@@ -157,27 +141,26 @@ se pide ningún gesto. Si el Mac se pierde o se sustituye, solo el kit de recupe
 desbloquear la bóveda. Consulte [Bóvedas, desbloqueo, recuperación](../cli/coffre.md).
 
 !!! warning "Limitación"
-    La aplicación no tiene pantalla para vincular o desvincular una bóveda. En **Réglages ›
-    Sécurité › Déverrouillage**, una bóveda vinculada aparece en la 2.2.0 con el nombre «Méthode
-    inconnue» (*Método desconocido*), y como «Coffre lié au poste» (*Bóveda vinculada al equipo*)
-    en la próxima versión. Ni Windows ni Linux ofrecen este modo.
+    La aplicación no tiene pantalla para vincular o desvincular una bóveda. En **Ajustes ›
+    Seguridad › Desbloqueo**, una bóveda vinculada aparece como «Bóveda vinculada al equipo»
+    («Método desconocido» en la 2.2.0 y anteriores). Ni Windows ni Linux ofrecen este modo.
 
 ## Bloqueo automático { #verrouillage-automatique }
 
-Las reglas se encuentran en **Réglages › Sécurité**, tarjeta **Coffre** (*Bóveda*):
+Las reglas se encuentran en **Ajustes › Seguridad**, tarjeta **Bóveda**:
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
 | Bloqueo automático tras inactividad | 1, 2, 5, 10, 15 o 30 minutos, 1, 4 u 8 horas | 5 minutos |
-| Bloquear también la bóveda «à la mise en veille du poste» (*al suspender el equipo*) | Marcado o no | Marcado |
-| Bloquear también la bóveda «au verrouillage de votre session» (*al bloquear su sesión*) | Marcado o no | Marcado |
+| Bloquear también la bóveda «al suspender el equipo» | Marcado o no | Marcado |
+| Bloquear también la bóveda «al bloquear su sesión» | Marcado o no | Marcado |
 
-Haga clic en **Enregistrer les réglages** (*Guardar los ajustes*). Estos ajustes se guardan en
+Haga clic en **Guardar los ajustes**. Estos ajustes se guardan en
 la bóveda. La bóveda también se bloquea cuando sale de Hirzla, y el portapapeles se borra entonces
 si todavía contiene un secreto copiado. Mostrar un código TOTP no retrasa el bloqueo automático.
 
-En la parte superior de la ventana, el estado «Ouvert» (*Desbloqueada*) recuerda que la bóveda está
-desbloqueada. El botón **Verrouiller** (*Bloquear*), o ++ctrl+l++ (++cmd+l++ en macOS), la
+En la parte superior de la ventana, el estado «Desbloqueada» recuerda que la bóveda está
+desbloqueada. El botón **Bloquear**, o ++ctrl+l++ (++cmd+l++ en macOS), la
 bloquea de inmediato.
 
 En la línea de comandos, `hirzla settings --verrouillage S` admite de 30 segundos a 24 horas; un
@@ -193,29 +176,27 @@ valor fijado así aparece tal cual en la lista de la aplicación.
 
 De forma predeterminada, cerrar la ventana de Hirzla la **oculta sin bloquear** la bóveda: sigue
 desbloqueada hasta que se cumpla el plazo de inactividad, se suspenda el equipo, se bloquee su
-sesión o pulse **Verrouiller**.
+sesión o pulse **Bloquear**.
 
-El menú del icono solo contiene **Ouvrir Hirzla** (*Abrir Hirzla*), **Verrouiller** y **Quitter**
-(*Salir*); en él no aparece ningún título de secreto. Con varias bóvedas, enumera cada bóveda y su
-estado, y **Verrouiller** pasa a ser **Tout verrouiller** (*Bloquear todo*). La información sobre
-herramientas indica «Hirzla : coffre ouvert» (*Hirzla: bóveda desbloqueada*) o «Hirzla : coffre
-verrouillé» (*Hirzla: bóveda bloqueada*), y el icono se vuelve gris cuando no hay ninguna bóveda
+El menú del icono solo contiene **Abrir Hirzla**, **Bloquear** y **Salir**; en él no aparece ningún título de secreto. Con varias bóvedas, enumera cada bóveda y su
+estado, y **Bloquear** pasa a ser **Bloquear todo**. La información sobre
+herramientas indica «Hirzla: bóveda desbloqueada» o «Hirzla: bóveda bloqueada», y el icono se vuelve gris cuando no hay ninguna bóveda
 desbloqueada.
 
-**Quitter** bloquea la bóveda y cierra Hirzla. Para que cerrar la ventana haga lo mismo, desmarque
-**Garder Hirzla dans la zone de notification** (*Mantener Hirzla en el área de notificación*) en
-**Réglages › Général › Sur ce poste** (*Ajustes › General › En este equipo*). En un
+**Salir** bloquea la bóveda y cierra Hirzla. Para que cerrar la ventana haga lo mismo, desmarque
+**Mantener Hirzla en el área de notificación** en
+**Ajustes › General › En este equipo**. En un
 escritorio sin área de notificación (GNOME sin extensión, por ejemplo), cerrar la ventana bloquea
 la bóveda y cierra Hirzla siempre.
 
 ## Ventana de desbloqueo { #fenetre-de-deverrouillage }
 
-La bóveda se desbloquea en la ventana principal de Hirzla, en la pantalla «Ouvrir le coffre». Con
+La bóveda se desbloquea en la ventana principal de Hirzla, en la pantalla «Abrir la bóveda». Con
 varias bóvedas, una barra de pestañas en la parte superior de la ventana le permite elegir cuál
 desbloquear: cambiar de pestaña no desbloquea ni bloquea nada. Consulte
 [Varias bóvedas](plusieurs-coffres.md).
 
-Cuando la extensión de navegador encuentra la bóveda bloqueada, su botón **Ouvrir Hirzla** trae esa
+Cuando la extensión de navegador encuentra la bóveda bloqueada, su botón **Abrir Hirzla** trae esa
 ventana al primer plano si la aplicación está en ejecución. La extensión nunca desbloquea la bóveda
 por sí misma.
 

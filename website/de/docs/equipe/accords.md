@@ -30,36 +30,26 @@ Arbeitsplatz prüft jede Signatur. Verfügbar seit Version 1.0.0 (ADR 0044 und 0
   der Antragsteller noch das betroffene Mitglied ist.
 - Bei nur zwei Eigentümern kann der dienstjüngere den dienstälteren daher nicht entfernen: Es
   braucht einen dritten Eigentümer, der signiert.
-- Der Mitgliederbereich nennt das geltende Quorum: „Quorum : N propriétaires doivent agréer le
-  retrait d'un propriétaire plus ancien, un changement de son rôle ou du quorum.“ (*Quorum: N
-  Eigentümer müssen dem Entfernen eines dienstälteren Eigentümers, einer Änderung seiner Rolle
-  oder des Quorums zustimmen.*)
+- Der Mitgliederbereich nennt das geltende Quorum: „Quorum: N Eigentümer müssen zustimmen, um einen dienstälteren Eigentümer zu entfernen, seine Rolle oder das Quorum zu ändern.“
 
 ## Eine Anfrage vorbereiten { #preparer-une-demande }
 
-1. Öffnen Sie das Schließfach, dann **Membres et rôles** (*Mitglieder und Rollen*).
-2. Klicken Sie in der Zeile des betroffenen Eigentümers auf **Demander l'accord pour le
-   retirer…** (*Zustimmung zum Entfernen anfragen…*) oder **Demander l'accord pour changer son
-   rôle…** (*Zustimmung zur Rollenänderung anfragen…*) (sie erscheinen, wenn die Aktion eine
-   Zustimmung verlangt; **Retirer** (*Entfernen*) ist dann ausgegraut, mit Begründung). Für das
-   Quorum klicken Sie auf **Changer le quorum…** (*Quorum ändern…*) und geben das **Nouveau
-   quorum (propriétaires qui doivent agréer)** (*Neues Quorum (Eigentümer, die zustimmen
-   müssen)*) ein.
-3. Klicken Sie unter **Demander l'accord des propriétaires** (*Zustimmung der Eigentümer
-   anfragen*) auf **Préparer la demande** (*Anfrage vorbereiten*).
+1. Öffnen Sie das Schließfach, dann **Mitglieder und Rollen**.
+2. Klicken Sie in der Zeile des betroffenen Eigentümers auf **Zustimmung zum Entfernen anfragen…** oder **Zustimmung zur Rollenänderung anfragen…** (sie erscheinen, wenn die Aktion eine
+   Zustimmung verlangt; **Entfernen** ist dann ausgegraut, mit Begründung). Für das
+   Quorum klicken Sie auf **Quorum ändern…** und geben das **Neues Quorum (zustimmungspflichtige Eigentümer)** ein.
+3. Klicken Sie unter **Zustimmung der Eigentümer anfragen** auf **Anfrage vorbereiten**.
 
 ![Bereich „Membres“: Das Entfernen eines dienstälteren Eigentümers verlangt eine Zustimmung](/assets/captures/membres-accord-requis-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bereich „Membres“: Das Entfernen eines dienstälteren Eigentümers verlangt eine Zustimmung](/assets/captures/membres-accord-requis-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Die Anwendung zeigt „Demande préparée : 1 accord sur N (le vôtre).“ (*Anfrage vorbereitet: 1
-von N Zustimmungen (Ihre).*) an, dann, wie sie versendet wird:
+Die Anwendung zeigt „Anfrage vorbereitet: 1 Zustimmung von N (Ihre).“ an, dann, wie sie versendet wird:
 
-- „Elle est envoyée aux autres propriétaires par le serveur.“ (*Sie wird über den Server an die
-  anderen Eigentümer gesendet.*);
+- „Sie wurde über den Server an die anderen Eigentümer gesendet.“;
 - oder, wenn der Server nicht erreichbar ist, „elle partira à la prochaine synchronisation“
   (*sie wird bei der nächsten Synchronisierung gesendet*);
 - oder, bei einem Fehler, die Aufforderung, sie per Kopie zu übermitteln (Schaltfläche
-  **Copier la demande** (*Anfrage kopieren*)).
+  **Anfrage kopieren**).
 
 ![Anfrage vorbereitet und über den Server an die anderen Eigentümer gesendet](/assets/captures/demande-preparee-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Anfrage vorbereitet und über den Server an die anderen Eigentümer gesendet](/assets/captures/demande-preparee-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -68,20 +58,20 @@ Das betroffene Mitglied wird vom Server nicht benachrichtigt.
 
 ## Eine empfangene Anfrage prüfen und signieren { #examiner-et-signer-une-demande-recue }
 
-Anfragen treffen bei der Synchronisierung ein, unter **Serveur › Accords entre propriétaires ›
-Demandes à examiner** (*Server › Zustimmungen zwischen Eigentümern › Zu prüfende Anfragen*).
-Jede nennt das Schließfach, die Aktion, „Demandée par …“ (*Angefragt von …*) mit dem
-Fingerabdruck des Antragstellers und das „Membre visé“ (*Betroffenes Mitglied*).
+Anfragen treffen bei der Synchronisierung ein, unter **Server › Zustimmungen zwischen Eigentümern ›
+Zu prüfende Anfragen**.
+Jede nennt das Schließfach, die Aktion, „Angefragt von…“ mit dem
+Fingerabdruck des Antragstellers und das „Betroffenes Mitglied“.
 
 ![Zu prüfende Anfragen in der Ansicht „Serveur“](/assets/captures/demandes-a-examiner-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Zu prüfende Anfragen in der Ansicht „Serveur“](/assets/captures/demandes-a-examiner-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 1. **Prüfen Sie mündlich** beim Antragsteller, dass die Anfrage wirklich von ihm stammt: Rufen
    Sie ihn an oder treffen Sie ihn.
-2. Klicken Sie auf **Examiner et signer** (*Prüfen und signieren*), lesen Sie die Aktion erneut
-   und bestätigen Sie dann. Die Anwendung meldet „Accord signé et renvoyé à … par le serveur.“
+2. Klicken Sie auf **Prüfen und signieren**, lesen Sie die Aktion erneut
+   und bestätigen Sie dann. Die Anwendung meldet „Zustimmung signiert und über den Server an … zurückgesendet.“
    (*Zustimmung signiert und über den Server an … zurückgesendet.*)
-3. Zum Ablehnen klicken Sie auf **Refuser** (*Ablehnen*): Der Antragsteller wird vom Server über
+3. Zum Ablehnen klicken Sie auf **Ablehnen**: Der Antragsteller wird vom Server über
    Ihre Ablehnung informiert.
 
 ![Prüfung einer Anfrage vor der Signatur](/assets/captures/examiner-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -93,46 +83,41 @@ die Anfrage ohne Signaturschaltfläche.
 
 ## Ihre Anfrage verfolgen und anwenden { #suivre-et-appliquer-votre-demande }
 
-**Serveur › Accords entre propriétaires › Vos demandes** (*Ihre Anfragen*) listet Ihre laufenden
+**Server › Zustimmungen zwischen Eigentümern › Ihre Anfragen** listet Ihre laufenden
 Anfragen auf:
 
-- „Il manque N accord(s)“ (*Es fehlt/fehlen N Zustimmung(en)*), solange das Quorum nicht
-  erreicht ist, dann „Quorum atteint“ (*Quorum erreicht*);
-- „Refusée par …“ (*Abgelehnt von …*), wenn ein Eigentümer abgelehnt hat;
-- den Versandstatus („Envoyée …“ (*Gesendet …*), „Pas encore envoyée par le serveur“ (*Noch
-  nicht vom Server gesendet*), „En attente d'envoi : le serveur n'est pas joignable“ (*Versand
-  ausstehend: Der Server ist nicht erreichbar*));
-- die Schaltflächen **Copier la demande**, **Envoyer** (*Senden*) oder **Renvoyer** (*Erneut
-  senden*), **Appliquer** (*Anwenden*) und **Abandonner** (*Verwerfen*).
+- „Es fehlen N Zustimmungen“, solange das Quorum nicht
+  erreicht ist, dann „Quorum erreicht“;
+- „Abgelehnt von …“, wenn ein Eigentümer abgelehnt hat;
+- den Versandstatus („Gesendet …“, „Noch nicht über den Server gesendet“, „Wartet auf Versand: Der Server ist nicht erreichbar“);
+- die Schaltflächen **Anfrage kopieren**, **Senden** oder **Erneut senden**, **Anwenden** und **Verwerfen**.
 
 Wenn das Quorum erreicht ist:
 
-1. Klicken Sie auf **Appliquer** und bestätigen Sie dann. Die Operation wird von Ihrem
+1. Klicken Sie auf **Anwenden** und bestätigen Sie dann. Die Operation wird von Ihrem
    Arbeitsplatz mit den gesammelten Zustimmungen signiert und sofort an den Server gesendet.
-2. Die Anwendung meldet „Demande appliquée avec les accords des propriétaires.“ (*Anfrage mit
-   den Zustimmungen der Eigentümer angewandt.*)
+2. Die Anwendung meldet „Anfrage mit den Zustimmungen der Eigentümer angewendet.“
 
-![„Vos demandes“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![„Vos demandes“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![„Ihre Anfragen“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![„Ihre Anfragen“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-**Abandonner** verwirft die Anfrage und die bereits gesammelten Zustimmungen. Eine Anfrage läuft
+**Verwerfen** verwirft die Anfrage und die bereits gesammelten Zustimmungen. Eine Anfrage läuft
 nicht ab; der Server bewahrt die Zustimmungspost höchstens 30 Tage auf.
 
 ## Per Kopie austauschen, ohne Umweg über den Server { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Anfragen und Zustimmungen sind auch Texte, die Sie auf anderem Weg übermitteln können
-(Messenger, USB-Stick). Klappen Sie **Échanger par copie, sans passer par le serveur** (*Per
-Kopie austauschen, ohne Umweg über den Server*) auf:
+(Messenger, USB-Stick). Klappen Sie **Per Kopie austauschen, ohne den Server** auf:
 
 | Schritt | Wer | Wo |
 | --- | --- | --- |
-| Anfrage kopieren | Antragsteller | **Copier la demande**: ein Text, der mit `hirzla-demande:` beginnt |
-| Signieren | Anderer Eigentümer | **Signer une demande reçue…** (*Empfangene Anfrage signieren…*) › die **Demande reçue** (*Empfangene Anfrage*) einfügen › **Examiner** (*Prüfen*) (Schließfach, Aktion, Antragsteller, betroffenes Mitglied) › **Signer** (*Signieren*) › **Copier l'accord** (*Zustimmung kopieren*) |
+| Anfrage kopieren | Antragsteller | **Anfrage kopieren**: ein Text, der mit `hirzla-demande:` beginnt |
+| Signieren | Anderer Eigentümer | **Erhaltene Anfrage signieren…** › die **Erhaltene Anfrage** einfügen › **Prüfen** (Schließfach, Aktion, Antragsteller, betroffenes Mitglied) › **Signieren** › **Zustimmung kopieren** |
 | Zustimmung zurückgeben | Anderer Eigentümer | Ein Text, der mit `hirzla-accord:` beginnt, an den Antragsteller zurückgesendet |
-| Zustimmung hinzufügen | Antragsteller | In **Ajouter un accord reçu** (*Empfangene Zustimmung hinzufügen*) einfügen › **Ajouter l'accord** (*Zustimmung hinzufügen*), dann **Appliquer** |
+| Zustimmung hinzufügen | Antragsteller | In **Erhaltene Zustimmung hinzufügen** einfügen › **Zustimmung hinzufügen**, dann **Anwenden** |
 
-![Dialog „Signer une demande d'accord“ nach der Prüfung](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Dialog „Signer une demande d'accord“ nach der Prüfung](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Dialog „Zustimmungsanfrage signieren“ nach der Prüfung](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Dialog „Zustimmungsanfrage signieren“ nach der Prüfung](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ![Signierte Zustimmung, an den Antragsteller zurückzugeben](/assets/captures/accord-signe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Signierte Zustimmung, an den Antragsteller zurückzugeben](/assets/captures/accord-signe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -159,8 +144,5 @@ hirzla accord annuler ID
 `accord signer` signiert ohne Bestätigungsabfrage: Prüfen Sie zuerst mit `accord voir`. Siehe
 [Server, Geräte, Zustimmungen](../cli/serveur.md).
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).
-
-Im Entwicklungszweig wird auch eine Organisationsrichtlinie durch Zustimmungen von Eigentümern
+Seit Version 2.3.0 wird auch eine Organisationsrichtlinie durch Zustimmungen von Eigentümern
 freigegeben. Siehe [Kontotypen und Organisationsrichtlinie](organisation.md).

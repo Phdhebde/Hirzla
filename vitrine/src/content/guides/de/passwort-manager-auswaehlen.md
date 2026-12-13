@@ -37,7 +37,7 @@ Mit einem Passwort-Manager haben Sie für jeden Dienst ein langes, zufälliges u
 
 Die ANSSI (die französische Cybersicherheitsbehörde) empfiehlt in ihren Empfehlungen zur Authentifizierung ausdrücklich, „einen Passwort-Tresor zu verwenden“. Auch Cybermalveillance.gouv.fr, die staatliche französische Hilfeplattform, rät dazu, statt Passwörter aufzuschreiben oder in einer ungeschützten Datei aufzubewahren. Das NIST verlangt in seiner Veröffentlichung SP 800-63B von Websites, Passwort-Manager und das Einfügen aus der Zwischenablage zuzulassen.
 
-Die Frage lautet also nicht „Brauche ich einen Passwort-Manager?“, sondern „Welchen, für welchen Zweck?“.
+Die Frage lautet also nicht „Brauche ich einen Passwort-Manager?“, sondern „Welchen, für welchen Zweck?“
 
 ## Mit Ihrem Bedrohungsmodell beginnen
 
@@ -138,7 +138,6 @@ Hirzla ist ein freier (AGPL-3.0) und kostenloser Passwort-Manager für Windows, 
 - Keine Weboberfläche, kein vom Herausgeber gehosteter Dienst.
 - Bisher kein veröffentlichtes unabhängiges externes Audit. Hirzla wurde nach den Empfehlungen der ANSSI entwickelt. Es ist bisher weder zertifiziert noch qualifiziert.
 - Die Installationsprogramme sind weder mit Authenticode noch von Apple signiert: Windows und macOS zeigen bei der Installation eine Warnung an.
-- Die Oberfläche der Anwendung ist derzeit nur auf Französisch verfügbar.
 
 Wenn Sie schon heute ein Telefon brauchen, erfüllt Hirzla Ihren Bedarf noch nicht. Wenn Sie einen lokalen oder selbst gehosteten Tresor ohne Abhängigkeit von einem Onlinedienst suchen, lohnt sich ein Vergleich mit den anderen. Der [Vergleich der Passwort-Manager](/de/vergleich/) stellt Hirzla anderen Werkzeugen gegenüber, und die Seite [Hirzla, Open-Source-Passwort-Manager](/de/open-source-passwort-manager/) beschreibt, was er enthält.
 

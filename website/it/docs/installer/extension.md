@@ -7,7 +7,7 @@ description: Installare l'estensione del gestore di password Hirzla in Firefox, 
 
 L'estensione Hirzla compila le Sue credenziali e propone le Sue passkey in Firefox (128 e
 successivi) e nei browser Chromium (Chrome, Chromium, Edge, Brave, versione 121 e successive).
-Non è pubblicata in nessuno store: la si carica dal file `hirzla-extension-2.2.0.zip`, poi si
+Non è pubblicata in nessuno store: la si carica dal file `hirzla-extension-2.3.0.zip`, poi si
 dichiara a mano l'**host nativo**, il piccolo programma `hirzla-native-host` che la collega al
 nucleo.
 
@@ -23,7 +23,7 @@ verificare. Hirzla deve essere già installato sulla postazione ([Windows](windo
 
 ## 1. Caricare l'estensione { #1-charger-lextension }
 
-Decomprima `hirzla-extension-2.2.0.zip` in una cartella che conserverà (per esempio
+Decomprima `hirzla-extension-2.3.0.zip` in una cartella che conserverà (per esempio
 `~/hirzla-extension`). Il file `manifest.json` si trova nella radice di questa cartella.
 
 === "Firefox"
@@ -181,16 +181,16 @@ aggiuntivo temporaneo (passaggio 1).
 2. Vada su una pagina `https` le cui credenziali sono registrate in Hirzla con il relativo
    indirizzo esatto.
 3. Faccia clic sull'icona di Hirzla nella barra degli strumenti, oppure prema
-   ++alt+shift+h++. La finestra dell'estensione indica «Ouvert» (*Sbloccata*) e propone un
-   pulsante **Remplir** (*Compila*) per ciascuna credenziale.
+   ++alt+shift+h++. La finestra dell'estensione indica «Sbloccata» e propone un
+   pulsante **Compila** per ciascuna credenziale.
 
 | Messaggio | Causa e rimedio |
 | --- | --- |
-| «L'hôte Hirzla n'est pas installé pour ce navigateur…» (*L'host Hirzla non è installato per questo browser…*) | Il manifesto non viene trovato, il suo nome non è `hirzla.native_host.json`, oppure l'ID dell'estensione non corrisponde (Chromium). Riprenda il passaggio 2 |
-| «Le noyau Hirzla n'est pas démarré…» (*Il nucleo Hirzla non è avviato…*) | Apra Hirzla o esegua `hirzla unlock` |
-| «Le coffre est verrouillé…» (*La cassaforte è bloccata…*) | Sblocchi la cassaforte nell'applicazione, poi riapra la finestra dell'estensione |
-| «Hirzla ne remplit que les pages servies en https.» (*Hirzla compila solo le pagine servite in https.*) | La pagina è in `http`: Hirzla si rifiuta di compilarla |
-| «Aucun identifiant enregistré pour ce site exact.» (*Nessuna credenziale registrata per questo sito esatto.*) | L'indirizzo registrato è diverso dalla pagina (sottodominio, `www.`): corregga gli indirizzi web del segreto nell'applicazione |
+| «L'host Hirzla non è installato per questo browser…» | Il manifesto non viene trovato, il suo nome non è `hirzla.native_host.json`, oppure l'ID dell'estensione non corrisponde (Chromium). Riprenda il passaggio 2 |
+| «Il nucleo Hirzla non è avviato…» | Apra Hirzla o esegua `hirzla unlock` |
+| «La cassaforte è bloccata.…» | Sblocchi la cassaforte nell'applicazione, poi riapra la finestra dell'estensione |
+| «Hirzla compila solo le pagine servite in https.» | La pagina è in `http`: Hirzla si rifiuta di compilarla |
+| «Nessuna credenziale salvata per questo sito esatto.» | L'indirizzo registrato è diverso dalla pagina (sottodominio, `www.`): corregga gli indirizzi web del segreto nell'applicazione |
 
 L'uso è descritto in [Compilare e salvare nel browser](../utiliser/navigateur.md), le passkey
 in [Passkey](../utiliser/cles-d-acces.md).

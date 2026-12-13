@@ -18,21 +18,19 @@ Gerät lässt sich das Gelöschte nicht wiederherstellen.
 
 1. Zeigen Sie den zu löschenden Tresor an (seine Registerkarte, falls Sie mehrere haben) und
    entsperren Sie ihn.
-2. Öffnen Sie **Réglages › Données › Supprimer ce coffre** (*Einstellungen › Daten › Diesen
-   Tresor löschen*) und klicken Sie auf **Supprimer ce coffre…** (*Diesen Tresor löschen …*).
-3. Der Dialog **Supprimer « alias »** (*„Alias“ löschen*) erinnert daran, was verloren geht. Die
+2. Öffnen Sie **Einstellungen › Daten › Diesen Tresor löschen** und klicken Sie auf **Diesen Tresor löschen…**.
+3. Der Dialog **„alias“ löschen** erinnert daran, was verloren geht. Die
    Schaltfläche zeigt **Supprimer (5)** und bleibt 5 Sekunden lang ausgegraut, dann wird sie zu
-   **Supprimer** (*Löschen*). Klicken Sie darauf.
-4. Zweite Bestätigung: Geben Sie das **Mot de passe maître** (*Master-Passwort*) ein und klicken
-   Sie auf **Supprimer avec le mot de passe** (*Mit dem Passwort löschen*), oder verwenden Sie
-   eine eingerichtete Methode (**Supprimer avec Windows Hello**, *Mit Windows Hello löschen*;
-   **Supprimer avec Touch ID**, *Mit Touch ID löschen*; **Supprimer avec Clé de sécurité FIDO2**,
+   **Löschen**. Klicken Sie darauf.
+4. Zweite Bestätigung: Geben Sie das **Master-Passwort** ein und klicken
+   Sie auf **Mit dem Passwort löschen**, oder verwenden Sie
+   eine eingerichtete Methode (**Mit Windows Hello löschen**, *Mit Windows Hello löschen*;
+   **Mit Touch ID löschen**, *Mit Touch ID löschen*; **Mit FIDO2-Sicherheitsschlüssel löschen**,
    *Mit FIDO2-Sicherheitsschlüssel löschen*).
-5. Die Anwendung meldet „Coffre supprimé de ce poste.“ (*Tresor von diesem Rechner gelöscht.*) und
+5. Die Anwendung meldet „Tresor von diesem Computer gelöscht.“ und
    zeigt dann den Standardtresor oder den Erstellungsbildschirm, falls keiner mehr übrig ist.
 
-Bei einem Fehlschlag (falsches Passwort, abgebrochene Geste) endet die Meldung mit „Rien n'a été
-supprimé.“ (*Es wurde nichts gelöscht.*), und Sie können es erneut versuchen.
+Bei einem Fehlschlag (falsches Passwort, abgebrochene Geste) endet die Meldung mit „Es wurde nichts gelöscht.“, und Sie können es erneut versuchen.
 
 ### Der 60-Sekunden-Nachweis { #la-preuve-de-60-secondes }
 
@@ -50,8 +48,7 @@ hirzla coffres supprimer ALIAS
 
 Der Befehl zeigt die Warnung an, wartet 5 Sekunden, lässt Sie **den Alias erneut eintippen** und
 fragt dann nach dem Master-Passwort. Er erfordert ein Terminal: Keine Option erlaubt es, ihn in
-einem Skript auszuführen. Er antwortet „Coffre « ALIAS » supprimé de cet appareil.“ (*Tresor
-„ALIAS“ von diesem Gerät gelöscht.*).
+einem Skript auszuführen. Er antwortet „Tresor ‚ALIAS‘ von diesem Gerät gelöscht.“
 
 Verwechseln Sie ihn nicht mit `hirzla coffres retirer ALIAS`, das den Tresor nur aus der Liste
 entfernt und seine Datei **behält**. Siehe [Mehrere Tresore](plusieurs-coffres.md).
@@ -83,9 +80,9 @@ casiers partagés changent de clé.“ (*Dieser Rechner bleibt auf dem Server re
 Sie ihn von einem anderen Zertifizierungsgerät aus (Server › Ihre Geräte), damit die geteilten
 Schließfächer neue Schlüssel erhalten.*)
 
-1. Öffnen Sie auf einem Ihrer anderen Zertifizierungsgeräte **Serveur › Vos appareils**
+1. Öffnen Sie auf einem Ihrer anderen Zertifizierungsgeräte **Server › Ihre Geräte**
    (*Server › Ihre Geräte*).
-2. Klicken Sie in der Zeile des gelöschten Geräts auf **Révoquer** (*Widerrufen*). Die geteilten
+2. Klicken Sie in der Zeile des gelöschten Geräts auf **Widerrufen**. Die geteilten
    Schließfächer erhalten neue Schlüssel.
 
 Siehe [Ihre Geräte](../equipe/appareils.md). War der gelöschte Rechner Ihr einziges

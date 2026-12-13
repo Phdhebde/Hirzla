@@ -50,8 +50,10 @@ const jsonLd = [
       <h2>Was bedeutet „offline“ bei Hirzla?</h2>
       <p>
         Hirzla baut keine Netzwerkverbindung auf, die Sie nicht konfiguriert haben. Keine Telemetrie, kein Laden von
-        einem CDN, keine Lizenzprüfung, keine Suche nach Updates. Die einzige mögliche ausgehende Verbindung ist die zu
-        einem Server <code>hirzlad</code>, mit dem Sie selbst den Tresor verbunden haben. Ohne Server gibt es keine.
+        einem CDN, keine Lizenzprüfung, und die Suche nach neuen Versionen ist standardmäßig deaktiviert. Die einzigen
+        möglichen ausgehenden Verbindungen sind die, die Sie konfigurieren: zu einem Server <code>hirzlad</code>, mit dem
+        Sie selbst den Tresor verbunden haben, und zur Aktualisierungsquelle, wenn Sie sie aktivieren. Ohne sie gibt es
+        keine.
         Die <a href={repoFile('docs/evaluation/revue-interne.md')}>interne Sicherheitsüberprüfung</a> {inFrench} hat den
         Code nach jedem Netzwerk-Client und jeder Namensauflösung durchsucht, um das zu prüfen.
       </p>
@@ -81,13 +83,20 @@ const jsonLd = [
         (<a href={docs('/installer/', lang)}>Hirzla herunterladen und prüfen</a>).
       </p>
       <p>
-        Hirzla sucht nie online nach Updates: Sie entscheiden, wann Sie aktualisieren. Es gibt drei Wege: das neue
+        Standardmäßig sucht Hirzla nicht online nach Updates: Sie entscheiden, wann Sie aktualisieren. Es gibt drei Wege: das neue
         Installationsprogramm unter Windows und macOS, das deb- oder rpm-Paket unter Linux (zum Beispiel aus dem internen
         Paket-Repository Ihrer Organisation) oder ein Offline-Paket <code>.hirzla-maj</code>. Dieses Paket ist mit dem
         Herausgeberschlüssel hybrid signiert; ein verändertes Paket, eines von einem anderen Herausgeber oder eines mit
         gleicher oder älterer Version wird abgelehnt, und nichts wird verändert. Die Seite jeder Version listet die
         tatsächlich veröffentlichten Dateien auf. Anleitung:
         <a href={docs('/installer/mise-a-jour/', lang)}>Hirzla aktualisieren</a>.
+      </p>
+      <p>
+        Auf einem Rechner mit Internetzugang kann die Desktop-Anwendung auch nach neuen Versionen suchen, wenn Sie das in
+        ihren Einstellungen aktivieren oder wenn die Richtlinie Ihrer Organisation oder die Verwaltungsdatei des Rechners
+        eine Quelle vorgibt. Sie vertraut nur einer mit dem Herausgeberschlüssel signierten Versionsmitteilung und prüft
+        den SHA-384-Fingerabdruck des Installationsprogramms, bevor sie es startet. In einem isolierten Netzwerk ändert
+        sich nichts: Das signierte Offline-Paket und das Installationsprogramm bleiben die vorgesehenen Wege.
       </p>
       <p>
         Ein Update rührt den Tresor nicht an. Beim Start prüft der Kern das mit dem Herausgeberschlüssel signierte
@@ -130,7 +139,7 @@ const jsonLd = [
           nicht veröffentlicht, und es gibt keine Weboberfläche.
         </li>
         <li>
-          <strong>Manuelle Updates.</strong> Ohne automatische Suche müssen Sie selbst neue Versionen und ihre Korrekturen
+          <strong>Standardmäßig manuelle Updates.</strong> Solange die Suche nach neuen Versionen deaktiviert bleibt, müssen Sie selbst neue Versionen und ihre Korrekturen
           verfolgen, zum Beispiel im <a href={repoFile('CHANGELOG.md')}>Änderungsprotokoll</a> {inFrench}.
         </li>
       </ul>

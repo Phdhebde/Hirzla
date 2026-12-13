@@ -6,7 +6,7 @@ description: "Instale el gestor de contraseñas Hirzla en un Mac con Apple Silic
 # Instalar Hirzla en macOS
 
 Hirzla se instala en un Mac con **Apple Silicon** (M1 y posteriores) con macOS 11 o más
-reciente, mediante el paquete `Hirzla_2.2.0_aarch64.pkg` o con Homebrew. El paquete no está
+reciente, mediante el paquete `Hirzla_2.3.0_aarch64.pkg` o con Homebrew. El paquete no está
 firmado con una cuenta de Apple Developer: por eso Gatekeeper se niega a abrirlo en el primer
 intento, y hay que autorizarlo en Ajustes del Sistema.
 
@@ -17,7 +17,7 @@ intento, y hay que autorizarlo en Ajustes del Sistema.
 
 ## Con el paquete `.pkg` { #avec-le-paquet-pkg }
 
-1. Descargue `Hirzla_2.2.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
+1. Descargue `Hirzla_2.3.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
    ([Descargar](index.md#verifier-le-fichier-telecharge)).
 2. Haga doble clic en el paquete. macOS indica que no puede verificar al desarrollador. Haga
    clic en **OK**, y no en **Trasladar a la papelera**.
@@ -34,7 +34,7 @@ para omitir la advertencia: utilice Ajustes del Sistema como se indica más arri
 También puede instalar el paquete desde el Terminal, lo que evita la advertencia:
 
 ```sh
-sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /
 ```
 
 !!! warning "Limitación"
@@ -76,19 +76,18 @@ instalar con el paquete.
 
 ## Primer inicio { #premier-lancement }
 
-La aplicación inicia el núcleo y después muestra la pantalla **Bienvenue dans Hirzla**
-(*Bienvenido a Hirzla*). Haga clic en **Créer mon coffre** (*Crear mi bóveda*) y elija su
+La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra.
 
-![Paso «Choisissez votre mot de passe maître» de la creación de la bóveda, con los criterios «Au moins 12 caractères» y «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Paso «Choisissez votre mot de passe maître» de la creación de la bóveda, con los criterios «Au moins 12 caractères» y «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Paso «Elija su contraseña maestra» de la creación de la bóveda, con los criterios «Al menos 12 caracteres» y «Las dos entradas coinciden»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Paso «Elija su contraseña maestra» de la creación de la bóveda, con los criterios «Al menos 12 caracteres» y «Las dos entradas coinciden»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 
 ## Touch ID y Secure Enclave { #touch-id-et-secure-enclave }
 
 Una vez creada la bóveda, puede desbloquearla con Touch ID o con una llave de seguridad FIDO2
-(**Réglages › Sécurité › Déverrouillage**, *Ajustes › Seguridad › Desbloqueo*). Touch ID se basa
+(**Ajustes › Seguridad › Desbloqueo**, *Ajustes › Seguridad › Desbloqueo*). Touch ID se basa
 en una criptografía clásica: está desactivado por defecto y se autoriza tras una advertencia. La
 bóveda vinculada al Secure Enclave del Mac solo existe en línea de comandos
 (`hirzla methods bind`). Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).

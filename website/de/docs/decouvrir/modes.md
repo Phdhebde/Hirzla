@@ -83,13 +83,13 @@ Seit 2.1.0 kann ein weiteres Gerät (zum Beispiel ein zweiter Rechner) Ihrem Kon
 erhält Ihre geteilten Schließfächer, nicht Ihr persönliches Schließfach, und behält sein eigenes
 Master-Passwort. Auf einem Rechner nutzt das beitretende Gerät die Kommandozeile
 (`hirzla coffres enroler`); die Bestätigung erfolgt in der Anwendung unter
-**Serveur › Ajouter un appareil** (*Server › Gerät hinzufügen*). Siehe
+**Server › Gerät hinzufügen**. Siehe
 [Ihre Geräte](../equipe/appareils.md).
 
 ## Vom einen zum anderen wechseln { #passer-de-lun-a-lautre }
 
 Ein Tresor im Self-Modus wird in der Anwendung mit einem Server verbunden
-(**Serveur › Rejoindre un serveur** (*Server › Einem Server beitreten*)), mit dem
+(**Server › Einem Server beitreten**), mit dem
 Einladungslink, den Ihnen der Administrator gegeben hat. Ihre Geheimnisse bleiben in Ihrem
 persönlichen Schließfach, das nicht an den Server gesendet wird; die geteilten Schließfächer kommen
 hinzu. Siehe [Einem Server beitreten](../equipe/index.md).
@@ -99,11 +99,9 @@ hinzu. Siehe [Einem Server beitreten](../equipe/index.md).
     beide Nutzungen getrennt zu halten, registrieren Sie einen zweiten Tresor auf demselben Gerät
     ([Mehrere Tresore](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Nächste Version"
-    Auf dem Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-    Kontotypen (intern, externer Dienstleister, Maschine) und eine von den Eigentümern signierte
-    Organisationsrichtlinie, nur über die Kommandozeile. Siehe
-    [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
+Seit Version 2.3.0 kennt der Server-Modus auch Kontotypen (intern, externer Dienstleister,
+Maschine) und eine von den Eigentümern signierte Organisationsrichtlinie, nur über die
+Kommandozeile. Siehe [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
 ## Welchen wählen? { #lequel-choisir }
 

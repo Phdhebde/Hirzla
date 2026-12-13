@@ -52,7 +52,7 @@ carpeta.
     `hirzla-clients.manifest` juntos en una misma carpeta.
 
     ```sh
-    tar -xzf hirzla-cli-2.2.0-linux-x86_64.tar.gz
+    tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz
     ```
 
 No existe un archivo con la CLI sola para Windows ni para macOS. Antes de instalar, verifique
@@ -156,8 +156,7 @@ cuando se introduce en el terminal. Consulte [Elegir una contraseña maestra](..
 
 - si la salida estándar no es un terminal (redirección, `$(…)`, tubería), o con `--stdout`,
   el valor se escribe en la salida estándar, seguido de un salto de línea;
-- si no, se copia en el portapapeles y se muestra el mensaje «Copié dans le presse-papiers.
-  Effacement dans N s.» (*copiado en el portapapeles; se borrará en N s*).
+- si no, se copia en el portapapeles y se muestra el mensaje «Copiado en el portapapeles. Se borrará dentro de N s.»
 
 La copia se confía a un pequeño proceso separado que excluye el valor del historial del
 portapapeles (y, en Windows, de la sincronización en la nube), espera el plazo y luego borra

@@ -36,15 +36,14 @@ error message that a refused database displays, are in
 1. In KeePass or KeePassXC, make a backup of your database and note its password and, if
    applicable, the location of its key file.
 2. Install Hirzla and create your vault ([Getting started](../utiliser/index.md)).
-3. Open Réglages › Données › Importer (*Settings › Data › Import*), then click **Importer
-   depuis KeePass (KDBX)…** (*Import from KeePass (KDBX)…*). At the end of vault creation,
-   the **Importer** (*Import*) card on the “Votre coffre est prêt” (*Your vault is ready*)
+3. Open Réglages › Données › Importer (*Settings › Data › Import*), then click **Import from KeePass (KDBX)…**. At the end of vault creation,
+   the **Import** card on the “Your vault is ready”
    screen leads to the same place.
-4. Click **Choisir la base…** (*Choose the database…*) and select the `.kdbx` file.
-5. Enter the **Mot de passe de la base KeePass** (*KeePass database password*). If the
-   database uses a key file, click **Fichier clé…** (*Key file…*) and choose it; leave the
+4. Click **Choose the database…** and select the `.kdbx` file.
+5. Enter the **KeePass database password**. If the
+   database uses a key file, click **Key file…** and choose it; leave the
    password empty if the database has none.
-6. Click **Importer**. The report shows the number of secrets created and what could not be
+6. Click **Import**. The report shows the number of secrets created and what could not be
    carried over.
 
 ![KeePass KDBX database import dialogue](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -60,7 +59,7 @@ it: once you have checked the import, keep or delete your old database as you se
 
 | In KeePass | In Hirzla |
 | --- | --- |
-| An entry | A secret of type **Mot de passe** (*Password*); an entry with no username, password, address or one-time code becomes a **Note** (*Note*) |
+| An entry | A secret of type **Password**; an entry with no username, password, address or one-time code becomes a **Note** |
 | Title | Title; failing that, the host name from the address, then the username, then “Sans titre” (*Untitled*) |
 | User name, password | Username, password |
 | URL | Web address, used by the extension for filling |
@@ -90,7 +89,7 @@ Everything is imported into the **personal locker**. Entries from the same group
 same folder, which you can rename or move afterwards.
 
 !!! warning "Limitation"
-    Imported attachments are indeed kept in the vault, encrypted, but the 2.2.0 application
+    Imported attachments are indeed kept in the vault, encrypted, but the 2.3.0 application
     cannot yet display or download them, and neither can the command line. They are carried
     over if you export the locker. Keep your KeePass database for as long as you might need an
     attachment.

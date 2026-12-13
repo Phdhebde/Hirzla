@@ -76,7 +76,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Passkey',
     aka: ['chiave di accesso', 'credenziale WebAuthn'],
     definition: 'Credenziale di accesso che sostituisce la password con una coppia di chiavi: la chiave privata resta presso l’utente, il sito conserva solo la chiave pubblica. Legata al nome del sito, resiste al phishing. Si basa sugli standard WebAuthn e FIDO2.',
-    hirzla: 'L’estensione crea e utilizza passkey la cui chiave privata resta nella cassaforte e non lascia mai il nucleo. La modalità «Clés d’accès» (passkey) è disattivata per impostazione predefinita. I loro algoritmi (ES256, Ed25519) sono imposti dai siti e restano classici.',
+    hirzla: 'L’estensione crea e utilizza passkey la cui chiave privata resta nella cassaforte e non lascia mai il nucleo. La modalità «Passkey» è disattivata per impostazione predefinita. I loro algoritmi (ES256, Ed25519) sono imposti dai siti e restano classici.',
     see: ['fido2', 'totp', 'hameconnage'],
   },
   {

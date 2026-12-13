@@ -39,8 +39,8 @@ ohne gültiges Manifest für seine Version und lehnt jeden Client ab, der nicht 
 === "macOS"
 
     ```sh
-    shasum -a 256 Hirzla_2.2.0_aarch64.pkg
-    grep Hirzla_2.2.0_aarch64.pkg SHA256SUMS
+    shasum -a 256 Hirzla_2.3.0_aarch64.pkg
+    grep Hirzla_2.3.0_aarch64.pkg SHA256SUMS
     ```
 
     Die beiden Prüfsummen müssen identisch sein.
@@ -48,8 +48,8 @@ ohne gültiges Manifest für seine Version und lehnt jeden Client ab, der nicht 
 === "Windows"
 
     ```powershell
-    Get-FileHash .\Hirzla_2.2.0_x64_fr-FR.msi -Algorithm SHA256
-    Select-String "Hirzla_2.2.0_x64_fr-FR.msi" .\SHA256SUMS
+    Get-FileHash .\Hirzla_2.3.0_x64_fr-FR.msi -Algorithm SHA256
+    Select-String "Hirzla_2.3.0_x64_fr-FR.msi" .\SHA256SUMS
     ```
 
     Die beiden Prüfsummen müssen identisch sein (PowerShell zeigt sie in Großbuchstaben an).
@@ -99,7 +99,7 @@ müssen es aus dem Quellcode kompilieren, wofür eine Rust-Toolchain nötig ist
     ```sh
     git clone https://github.com/Phdhebde/Hirzla.git
     cd Hirzla
-    git checkout v2.2.0
+    git checkout v2.3.0
     cargo build --release --locked -p hirzla-release-signer
     ```
 
@@ -108,11 +108,11 @@ müssen es aus dem Quellcode kompilieren, wofür eine Rust-Toolchain nötig ist
     ```sh
     target/release/hirzla-signer verifier \
       --cles-hex "$(tr -d '\n' < docs/cles/hirzla-editeur.hex)" \
-      --version 2.2.0 --plateforme linux-x86_64 \
+      --version 2.3.0 --plateforme linux-x86_64 \
       hirzla-clients-linux-x86_64.manifest
     ```
 
-    Erwartetes Ergebnis: `Manifeste des clients 2.2.0 pour linux-x86_64 : authentique.`
+    Erwartetes Ergebnis: `Manifeste des clients 2.3.0 pour linux-x86_64 : authentique.`
 
 3. Optional: Fügen Sie `--executables DOSSIER` hinzu, um das Manifest mit den installierten
    ausführbaren Dateien zu vergleichen (zum Beispiel `--executables /usr/bin` nach der

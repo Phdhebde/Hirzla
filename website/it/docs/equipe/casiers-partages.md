@@ -12,20 +12,19 @@ Server (vedere [Unirsi a un server](index.md)). Disponibile dalla versione 1.0.0
 
 ## Creare un armadietto condiviso { #creer-un-casier-partage }
 
-1. Faccia clic su **Nouveau casier partagé…** (*Nuovo armadietto condiviso…*), nella barra
-   laterale (sezione **Casiers**, *Armadietti*) oppure in **Serveur › Casiers partagés** (*Server
-   › Armadietti condivisi*).
-2. Inserisca il **Nom du casier** (*Nome dell'armadietto*) e faccia clic su **Créer le casier**
+1. Faccia clic su **Nuovo armadietto condiviso…**, nella barra
+   laterale (sezione **Casiers**, *Armadietti*) oppure in **Server › Armadietti condivisi**.
+2. Inserisca il **Nome dell'armadietto** e faccia clic su **Crea l'armadietto**
    (*Crea l'armadietto*).
-3. L'applicazione annuncia «Casier partagé « … » créé. Vous en êtes le propriétaire.» (*Armadietto
+3. L'applicazione annuncia «Casier partagé “ … ” créé. Vous en êtes le propriétaire.» (*Armadietto
    condiviso «…» creato. Lei ne è il proprietario.*).
 
 L'armadietto viene creato su questa postazione, sigillato per i soli Suoi dispositivi, poi
-inviato al server. Per collocarvi un segreto, lo scelga nel campo **Casier** (*Armadietto*) del
-modulo **Nouveau secret** (*Nuovo segreto*).
+inviato al server. Per collocarvi un segreto, lo scelga nel campo **Armadietto** del
+modulo **Nuovo segreto**.
 
-**Serveur › Casiers partagés** elenca i Suoi armadietti, il Suo ruolo in ciascuno e il loro stato,
-con i pulsanti **Membres** (*Membri*) e, se necessario, **Quarantaine** (*Quarantena*).
+**Server › Armadietti condivisi** elenca i Suoi armadietti, il Suo ruolo in ciascuno e il loro stato,
+con i pulsanti **Membri** e, se necessario, **Quarantena**.
 
 ![Vista Server: tabella degli armadietti condivisi con ruolo e stato](/assets/captures/casiers-partages-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
 ![Vista Server: tabella degli armadietti condivisi con ruolo e stato](/assets/captures/casiers-partages-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
@@ -35,9 +34,9 @@ con i pulsanti **Membres** (*Membri*) e, se necessario, **Quarantaine** (*Quaran
 Gli altri membri La trovano tramite il Suo **nome visualizzato**. Finché non ne ha uno, non
 compare nelle loro ricerche.
 
-1. Apra **Serveur › Votre identité** (*Server › La Sua identità*).
-2. Inserisca il Suo **Nom affiché** (*Nome visualizzato*) («Nome Cognome», al massimo 64 byte) e
-   faccia clic su **Enregistrer le nom** (*Salva il nome*). Lasci il campo vuoto per rimuoverlo.
+1. Apra **Server › La Sua identità**.
+2. Inserisca il Suo **Nome visualizzato** («Nome Cognome», al massimo 64 byte) e
+   faccia clic su **Salva il nome**. Lasci il campo vuoto per rimuoverlo.
 
 Il nome è firmato dalla Sua chiave e iscritto nel registro delle chiavi; il server può leggerlo.
 Un nome da solo non prova nulla: fa fede l'impronta della chiave.
@@ -49,21 +48,16 @@ Un nome da solo non prova nulla: fa fede l'impronta della chiave.
 
 Proprietari e gestori aggiungono membri.
 
-1. Apra l'armadietto e faccia clic su **Membres et rôles** (*Membri e ruoli*) (oppure su
-   **Membres** nella sua riga della vista Server). Il pannello **Membres de « … »** (*Membri di
-   «…»*) elenca ogni membro, il suo ruolo e l'**Empreinte de sa clé** (*Impronta della sua
-   chiave*).
-2. Sotto **Ajouter un membre** (*Aggiungi un membro*), digiti almeno due caratteri del suo nome
-   in **Nom d'un membre du serveur** (*Nome di un membro del server*) e faccia clic su
-   **Rechercher** (*Cerca*). Scelga la persona tra i risultati.
-3. Scelga il **Rôle** (*Ruolo*), poi faccia clic su **Ajouter** (*Aggiungi*). L'applicazione
+1. Apra l'armadietto e faccia clic su **Membri e ruoli** (oppure su
+   **Membri** nella sua riga della vista Server). Il pannello **Membri di «…»** elenca ogni membro, il suo ruolo e l'**Impronta della sua chiave**.
+2. Sotto **Aggiungi un membro**, digiti almeno due caratteri del suo nome
+   in **Nome di un membro del server** e faccia clic su
+   **Cerca**. Scelga la persona tra i risultati.
+3. Scelga il **Ruolo**, poi faccia clic su **Aggiungi**. L'applicazione
    annuncia il ruolo assegnato e l'impronta della chiave del membro.
 
-Senza nome visualizzato, un membro non compare nella ricerca: espanda **Ajouter par identifiant
-de membre** (*Aggiungi tramite identificativo del membro*), inserisca il suo **Identifiant du
-membre** (*Identificativo del membro*) (32 caratteri esadecimali, letto nella sua scheda Votre
-identité) e l'**Empreinte de sa clé (recommandée)** (*Impronta della sua chiave
-(consigliata)*).
+Senza nome visualizzato, un membro non compare nella ricerca: espanda **Aggiungi per identificativo di membro**, inserisca il suo **Identificativo del membro** (32 caratteri esadecimali, letto nella sua scheda Votre
+identité) e l'**Impronta della sua chiave (consigliata)**.
 
 ![Pannello Membri di un armadietto visto da un proprietario](/assets/captures/membres-proprietaire-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pannello Membri di un armadietto visto da un proprietario](/assets/captures/membres-proprietaire-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -71,30 +65,27 @@ identité) e l'**Empreinte de sa clé (recommandée)** (*Impronta della sua chia
 ### Confrontare l'impronta di un membro { #comparer-lempreinte-dun-membre }
 
 Prima di condividere, verifichi che la chiave appartenga davvero alla persona. Una chiave non
-confrontata è contrassegnata con «Clé à vérifier» (*Chiave da verificare*).
+confrontata è contrassegnata con «Chiave da verificare».
 
-1. Faccia clic su **Comparer l'empreinte…** (*Confronta l'impronta…*) accanto al membro.
+1. Faccia clic su **Confronta l'impronta…** accanto al membro.
 2. Chiami la persona o la incontri, e le chieda di leggere l'impronta della sua chiave, mostrata
-   sul suo dispositivo in **Serveur › Votre identité**.
-3. Se sono identiche carattere per carattere, faccia clic su **Elles sont identiques** (*Sono
-   identiche*). Altrimenti, su **Elles diffèrent, ou je n'ai pas pu comparer** (*Sono diverse,
-   oppure non ho potuto confrontarle*), e non condivida nulla con questa chiave.
+   sul suo dispositivo in **Server › La Sua identità**.
+3. Se sono identiche carattere per carattere, faccia clic su **Sono identiche**. Altrimenti, su **Sono diverse, o non ho potuto confrontare**, e non condivida nulla con questa chiave.
 
-La chiave viene allora contrassegnata con «Clé vérifiée» (*Chiave verificata*) su questa
-postazione. La dicitura «Sans preuve d'inscription au registre» (*Senza prova di iscrizione nel
-registro*) segnala una chiave che il registro di trasparenza non prova ancora; il nucleo rifiuta
+La chiave viene allora contrassegnata con «Chiave verificata» su questa
+postazione. La dicitura «Senza prova di inclusione nel registro» segnala una chiave che il registro di trasparenza non prova ancora; il nucleo rifiuta
 di condividere un armadietto con una chiave che non vi è iscritta.
 
 ## I ruoli { #les-roles }
 
 | Ruolo | Leggere | Scrivere | Aggiungere membri | Cambiare o rimuovere ruoli | Quorum |
 | --- | --- | --- | --- | --- | --- |
-| **Propriétaire** (*Proprietario*) | Sì | Sì | Tutti i ruoli | Sì | Imposta il quorum |
-| **Gestionnaire** (*Gestore*) | Sì | Sì | Editor, Lettore, Utente senza divulgazione, Revisore | No | No |
-| **Éditeur** (*Editor*) | Sì | Sì | No | No | No |
-| **Lecteur** (*Lettore*) | Sì | No | No | No | No |
-| **Utilisateur sans divulgation** (*Utente senza divulgazione*) | No | No | No | No | No |
-| **Auditeur** (*Revisore*) | No | No | No | No | No |
+| **Proprietario** | Sì | Sì | Tutti i ruoli | Sì | Imposta il quorum |
+| **Gestore** | Sì | Sì | Editor, Lettore, Utente senza divulgazione, Revisore | No | No |
+| **Editor** | Sì | Sì | No | No | No |
+| **Lettore** | Sì | No | No | No | No |
+| **Utente senza divulgazione** | No | No | No | No | No |
+| **Revisore** | No | No | No | No | No |
 
 - Solo un proprietario nomina un proprietario o un gestore, cambia un ruolo o rimuove un altro
   membro. Un gestore non rimuove nessuno.
@@ -105,10 +96,10 @@ di condividere un armadietto con una chiave che non vi è iscritta.
   [Approvazioni e quorum](accords.md).
 
 !!! warning "Limitazione"
-    - **Utilisateur sans divulgation**: previsto per usare i segreti tramite il bastione Hornn
+    - **Utente senza divulgazione**: previsto per usare i segreti tramite il bastione Hornn
       senza mai vederne il valore. Il ruolo si può assegnare, ma l'integrazione con Hornn non è
       distribuita: oggi non dà accesso a nulla.
-    - **Auditeur**: previsto per vedere il registro dell'armadietto, senza alcun valore. Il ruolo
+    - **Revisore**: previsto per vedere il registro dell'armadietto, senza alcun valore. Il ruolo
       si può assegnare, ma nessuna schermata mostra ancora questo registro.
 
 !!! warning "Non ancora disponibile"
@@ -118,8 +109,7 @@ di condividere un armadietto con una chiave che non vi è iscritta.
 
 ## Cambiare un ruolo { #changer-un-role }
 
-Nel pannello dei membri, scelga il nuovo ruolo nell'elenco della riga, poi confermi **Donner le
-rôle … ?** (*Assegnare il ruolo …?*) con **Changer le rôle** (*Cambia il ruolo*). L'assegnazione
+Nel pannello dei membri, scelga il nuovo ruolo nell'elenco della riga, poi confermi **Assegnare il ruolo …?** con **Cambia il ruolo**. L'assegnazione
 è firmata da questa postazione e inviata subito al server.
 
 Un cambio di ruolo non revoca la lettura: per togliere la lettura a qualcuno, lo rimuova, poi lo
@@ -127,10 +117,9 @@ aggiunga di nuovo con un altro ruolo.
 
 ## Rimuovere un membro o lasciare un armadietto { #retirer-un-membre-ou-quitter-un-casier }
 
-- Per un altro membro (solo proprietario): **Retirer** (*Rimuovi*) sulla sua riga, poi confermi.
-  L'applicazione annuncia «Membre retiré. La clé du casier a tourné.» (*Membro rimosso. La chiave
-  dell'armadietto è stata ruotata.*).
-- Per Lei stesso: **Quitter le casier** (*Lascia l'armadietto*). Un proprietario dovrà
+- Per un altro membro (solo proprietario): **Rimuovi** sulla sua riga, poi confermi.
+  L'applicazione annuncia «Membro rimosso. La chiave dell'armadietto è stata rinnovata.»
+- Per Lei stesso: **Lascia l'armadietto**. Un proprietario dovrà
   aggiungerLa di nuovo.
 
 Dopo una rimozione, la chiave dell'armadietto ruota: il membro rimosso non legge più le nuove

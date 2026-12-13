@@ -6,8 +6,7 @@ description: Vollständige Referenz der Befehle und Optionen von hirzlad, hirzla
 # Referenz von `hirzlad` und `hirzla-audit-verify`
 
 Diese Seite listet alle Befehle und Optionen des Servers `hirzlad`, seines Verwaltungswerkzeugs
-`hirzlad admin` und des Prüfwerkzeugs `hirzla-audit-verify` in Version 2.2.0 auf. Neuerungen der
-nächsten Version sind gekennzeichnet.
+`hirzlad admin` und des Prüfwerkzeugs `hirzla-audit-verify` in Version 2.3.0 auf.
 
 Gemeinsame Regeln für `hirzlad`:
 
@@ -59,11 +58,9 @@ hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]
 | `--data DIR` | ja | Datenverzeichnis. Nur der Klartext-Kopf wird gelesen: weder Entsiegelung noch Sperre; bei laufendem Server verwendbar. |
 | `--address hirzla://HOST[:PORT]` | ja | Adresse für die Arbeitsplätze. DNS-Name oder IP; ohne `/`, `@`, `?`, `#`. Ohne Port verwendet der Arbeitsplatz 7443. |
 | `--ca PEM` | ja | Zertifikat der Zertifizierungsstelle, die das Zertifikat des Geräteports ausgestellt hat, höchstens 64 KiB. |
-| `--v1` | nein | Nächste Version: erzwingt einen Link in Version 1, ohne Richtlinien-Schließfach, für Arbeitsplätze mit 2.2.0 oder älter. |
+| `--v1` | nein | Erzwingt einen Link in Version 1, ohne Richtlinien-Schließfach, für Arbeitsplätze mit 2.2.0 oder älter. |
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0): Link in
-    Version 2, sobald ein Richtlinien-Schließfach registriert ist, und Option `--v1`.
+Seit Version 2.3.0 ist der Link in Version 2, sobald ein Richtlinien-Schließfach registriert ist.
 
 ### `hirzlad serve` { #hirzlad-serve }
 
@@ -104,10 +101,11 @@ hirzlad admin COMMANDE OPTIONS [options propres]
 hirzlad admin aide
 ```
 
-Werkzeug mit französischen Befehlen und Meldungen, Client des Verwaltungsports (ADR 0053). Die
-lokalen Dateien werden **vor** der Verbindung gelesen und geprüft: Eine ungültige Eingabe sendet
-nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnung
-(`erreur : …`). `aide`, `--help`, `-h` oder kein Befehl zeigen die Verwendung an.
+Client des Verwaltungsports (ADR 0053). Befehle und Optionen bleiben französisch; die Meldungen
+folgen `HIRZLA_LANG`, dann den Sprachvariablen des Systems, auf Französisch, Englisch, Spanisch,
+Italienisch oder Deutsch (ADR 0096). Die lokalen Dateien werden **vor** der Verbindung gelesen und
+geprüft: Eine ungültige Eingabe sendet nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei
+Erfolg, 1 bei Ablehnung (`Fehler: …` auf Deutsch). `aide`, `--help`, `-h` oder kein Befehl zeigen die Verwendung an.
 
 ### Gemeinsame Optionen, alle Pflicht { #options-communes-toutes-obligatoires }
 
@@ -128,11 +126,7 @@ nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnun
 | `creer-compte` | `--membre FICHIER` (höchstens 64 KiB), `--empreinte E` (optional, empfohlen) | ja | Trägt den mit `hirzla serveur identite --sortie` exportierten Mitgliedsschlüssel ein. Mit `--empreinte` wird zuerst der Fingerabdruck verglichen (20 Zeichen Base32, Leerzeichen und Bindestriche werden ignoriert) und ohne Anlegen abgelehnt, wenn er abweicht. |
 | `point-de-controle` | `--sortie FICHIER` (nie überschrieben) | ja | Lässt einen Kontrollpunkt des Audit-Protokolls signieren, trägt ihn ins Protokoll ein und schreibt ihn in die Datei. |
 | `arreter` | keine | nein | Sauberer Stopp: Das Lauschen endet, die Verbindungen schließen ab, der Prozess beendet sich. |
-| `casier-de-politique` | `--casier ID` (32 Hexadezimalzeichen), `--empreinte E` | ja | Nächste Version. Registriert einmalig das Richtlinien-Schließfach der Organisation. |
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0): Befehl
-    `casier-de-politique`.
+| `casier-de-politique` | `--casier ID` (32 Hexadezimalzeichen), `--empreinte E` | ja | Seit Version 2.3.0. Registriert einmalig das Richtlinien-Schließfach der Organisation. |
 
 ### Ablehnungsmeldungen { #messages-de-refus }
 
@@ -163,7 +157,7 @@ Kontrollpunkt abgedeckt. Öffnet keine Verbindung und schreibt nur auf seine Sta
 | --- | --- | --- |
 | `--key FICHIER` | ja | Prüfschlüssel des Protokollführers: 2 691 Byte roh oder hexadezimal. Sein SHA-384 wird in der Zusammenfassung angezeigt ([Serverschlüssel beschaffen](audit.md)). |
 | `--keeper GARDIEN` | nein | Erwarteter Protokollführer: `server` (Standard) oder `device`. |
-| `--known-checkpoint FICHIER` | nein, wiederholbar | Außerhalb des Protokolls aufbewahrter Kontrollpunkt (CBOR roh oder hexadezimal oder Feld `cbor` des JSON-Exports). In 2.2.0 müssen bei der Datei von `hirzlad admin point-de-controle` zuerst die beiden ersten Bytes entfernt werden ([Audit-Protokoll](audit.md)); die nächste Version akzeptiert sie unverändert. |
+| `--known-checkpoint FICHIER` | nein, wiederholbar | Außerhalb des Protokolls aufbewahrter Kontrollpunkt (CBOR roh oder hexadezimal oder Feld `cbor` des JSON-Exports). Akzeptiert auch die von `hirzlad admin point-de-controle` geschriebene Datei unverändert (seit Version 2.3.0; siehe [Audit-Protokoll](audit.md)). |
 | `--known-head SEQ:HEX` | nein, wiederholbar | Bekannter Kopf aus einer vertrauenswürdigen Quelle (SIEM): Sequenznummer und 32-Byte-Hash in hexadezimaler Form. |
 | `--scope-locker HEX` | nein, wiederholbar | Behält nur die Ereignisse dieses Schließfachs (16 Byte hexadezimal); die anderen werden maskiert, die Kette bleibt prüfbar. |
 | `--export FORMAT` | nein | `json`, `cef`, `syslog` oder `native`. Schreibt das Protokoll nach der Prüfung in diesem Format auf die Standardausgabe; die Zusammenfassung geht auf die Standardfehlerausgabe. |
@@ -191,5 +185,6 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `audit/server.log` | Audit-Protokoll, im Klartext. |
 | `hirzlad.lock` | Exklusive Sperre; während des Betriebs nicht löschen. |
 
-Version des Verzeichnisses: 5 bis Version 2.2.0; 6 in der nächsten Version, unumkehrbar
+Version des Verzeichnisses: 5 bis Version 2.2.0; 6 seit 2.3.0, ab der Registrierung des
+Richtlinien-Schließfachs (ab `init` bei einem neuen Server), unumkehrbar
 ([Aktualisieren](mise-a-jour.md)).

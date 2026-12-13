@@ -7,7 +7,7 @@ description: "Compilare Hirzla dai sorgenti: requisiti per sistema, Rust stable 
 
 Questa pagina indica i requisiti e i comandi per compilare e testare Hirzla dal repository: nucleo,
 riga di comando, server `hirzlad`, applicazione desktop, estensione e host nativo. Descrive lo stato
-del ramo `dev` (workspace in versione 2.2.0).
+del ramo `dev` (workspace in versione 2.3.0).
 
 ## Requisiti { #prerequis }
 

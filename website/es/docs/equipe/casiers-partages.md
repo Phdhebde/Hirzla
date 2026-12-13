@@ -12,20 +12,19 @@ modo Servidor (consulte [Unirse a un servidor](index.md)). Disponible desde la v
 
 ## Crear un casillero compartido { #creer-un-casier-partage }
 
-1. Haga clic en **Nouveau casier partagé…** (*Nuevo casillero compartido…*), en la barra
-   lateral (sección **Casiers**, *Casilleros*) o en **Serveur › Casiers partagés** (*Servidor ›
-   Casilleros compartidos*).
-2. Introduzca el **Nom du casier** (*Nombre del casillero*) y haga clic en **Créer le casier**
+1. Haga clic en **Nuevo casillero compartido…**, en la barra
+   lateral (sección **Casiers**, *Casilleros*) o en **Servidor › Casilleros compartidos**.
+2. Introduzca el **Nombre del casillero** y haga clic en **Crear el casillero**
    (*Crear el casillero*).
-3. La aplicación indica «Casier partagé « … » créé. Vous en êtes le propriétaire.» (*casillero
+3. La aplicación indica «Casier partagé “ … ” créé. Vous en êtes le propriétaire.» (*casillero
    compartido «…» creado; usted es su propietario*).
 
 El casillero se crea en este equipo, sellado solo para sus dispositivos, y después se envía al
-servidor. Para guardar un secreto en él, elíjalo en el campo **Casier** (*Casillero*) del
-formulario **Nouveau secret** (*Nuevo secreto*).
+servidor. Para guardar un secreto en él, elíjalo en el campo **Casillero** del
+formulario **Nuevo secreto**.
 
-**Serveur › Casiers partagés** lista sus casilleros, su rol en cada uno y su estado, con los
-botones **Membres** (*Miembros*) y, si procede, **Quarantaine** (*Cuarentena*).
+**Servidor › Casilleros compartidos** lista sus casilleros, su rol en cada uno y su estado, con los
+botones **Miembros** y, si procede, **Cuarentena**.
 
 ![Vista Serveur: tabla de casilleros compartidos con rol y estado](/assets/captures/casiers-partages-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
 ![Vista Serveur: tabla de casilleros compartidos con rol y estado](/assets/captures/casiers-partages-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
@@ -35,9 +34,9 @@ botones **Membres** (*Miembros*) y, si procede, **Quarantaine** (*Cuarentena*).
 Los demás miembros le encuentran por su **nombre visible**. Mientras no tenga uno, no aparecerá
 en sus búsquedas.
 
-1. Abra **Serveur › Votre identité** (*Servidor › Su identidad*).
-2. Introduzca su **Nom affiché** (*Nombre visible*) («Nombre Apellido», 64 bytes como máximo)
-   y haga clic en **Enregistrer le nom** (*Guardar el nombre*). Deje el campo vacío para
+1. Abra **Servidor › Su identidad**.
+2. Introduzca su **Nombre visible** («Nombre Apellido», 64 bytes como máximo)
+   y haga clic en **Guardar el nombre**. Deje el campo vacío para
    retirarlo.
 
 El nombre se firma con su clave y se inscribe en el registro de claves; el servidor puede
@@ -50,20 +49,17 @@ leerlo. Un nombre no prueba nada por sí solo: lo que da fe es la huella de la c
 
 Los propietarios y los gestores añaden miembros.
 
-1. Abra el casillero y haga clic en **Membres et rôles** (*Miembros y roles*) (o en **Membres**
-   en su línea de la vista Serveur). El panel **Membres de « … »** (*Miembros de «…»*) lista
-   cada miembro, su rol y la **Empreinte de sa clé** (*Huella de su clave*).
-2. En **Ajouter un membre** (*Añadir un miembro*), escriba al menos dos caracteres de su nombre
-   en **Nom d'un membre du serveur** (*Nombre de un miembro del servidor*) y haga clic en
-   **Rechercher** (*Buscar*). Elija a la persona entre los resultados.
-3. Elija el **Rôle** (*Rol*) y haga clic en **Ajouter** (*Añadir*). La aplicación indica el rol
+1. Abra el casillero y haga clic en **Miembros y roles** (o en **Miembros**
+   en su línea de la vista Serveur). El panel **Miembros de «…»** lista
+   cada miembro, su rol y la **Huella de su clave**.
+2. En **Añadir un miembro**, escriba al menos dos caracteres de su nombre
+   en **Nombre de un miembro del servidor** y haga clic en
+   **Buscar**. Elija a la persona entre los resultados.
+3. Elija el **Rol** y haga clic en **Añadir**. La aplicación indica el rol
    asignado y la huella de la clave del miembro.
 
-Sin nombre visible, un miembro no aparece en la búsqueda: despliegue **Ajouter par
-identifiant de membre** (*Añadir por identificador de miembro*), introduzca su **Identifiant du
-membre** (*Identificador del miembro*) (32 caracteres hexadecimales, que figura en su tarjeta
-Votre identité) y la **Empreinte de sa clé (recommandée)** (*Huella de su clave,
-recomendada*).
+Sin nombre visible, un miembro no aparece en la búsqueda: despliegue **Añadir por identificador de miembro**, introduzca su **Identificador del miembro** (32 caracteres hexadecimales, que figura en su tarjeta
+Votre identité) y la **Huella de su clave (recomendada)**.
 
 ![Panel Membres de un casillero visto por un propietario](/assets/captures/membres-proprietaire-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Panel Membres de un casillero visto por un propietario](/assets/captures/membres-proprietaire-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -71,17 +67,15 @@ recomendada*).
 ### Comparar la huella de un miembro { #comparer-lempreinte-dun-membre }
 
 Antes de compartir, verifique que la clave es realmente la de la persona. Una clave no
-comparada se marca como «Clé à vérifier» (*clave por verificar*).
+comparada se marca como «Clave por verificar».
 
-1. Haga clic en **Comparer l'empreinte…** (*Comparar la huella…*) junto al miembro.
+1. Haga clic en **Comparar la huella…** junto al miembro.
 2. Llame a la persona o reúnase con ella, y pídale que lea la huella de su clave, que aparece
-   en su equipo en **Serveur › Votre identité**.
-3. Si son idénticas carácter por carácter, haga clic en **Elles sont identiques** (*Son
-   idénticas*). Si no, en **Elles diffèrent, ou je n'ai pas pu comparer** (*Son distintas, o
-   no he podido compararlas*), y no comparta nada con esa clave.
+   en su equipo en **Servidor › Su identidad**.
+3. Si son idénticas carácter por carácter, haga clic en **Son idénticas**. Si no, en **Son distintas, o no he podido comparar**, y no comparta nada con esa clave.
 
-La clave queda entonces marcada como «Clé vérifiée» (*clave verificada*) en este equipo. La
-mención «Sans preuve d'inscription au registre» (*sin prueba de inscripción en el registro*)
+La clave queda entonces marcada como «Clave verificada» en este equipo. La
+mención «Sin prueba de inclusión en el registro»
 señala una clave cuya inscripción el registro de transparencia aún no prueba; el núcleo se niega
 a compartir un casillero con una clave que no esté inscrita en él.
 
@@ -89,12 +83,12 @@ a compartir un casillero con una clave que no esté inscrita en él.
 
 | Rol | Leer | Escribir | Añadir miembros | Cambiar o retirar roles | Quórum |
 | --- | --- | --- | --- | --- | --- |
-| **Propriétaire** (*Propietario*) | Sí | Sí | Todos los roles | Sí | Ajusta el quórum |
-| **Gestionnaire** (*Gestor*) | Sí | Sí | Editor, Lector, Usuario sin divulgación, Auditor | No | No |
-| **Éditeur** (*Editor*) | Sí | Sí | No | No | No |
-| **Lecteur** (*Lector*) | Sí | No | No | No | No |
-| **Utilisateur sans divulgation** (*Usuario sin divulgación*) | No | No | No | No | No |
-| **Auditeur** (*Auditor*) | No | No | No | No | No |
+| **Propietario** | Sí | Sí | Todos los roles | Sí | Ajusta el quórum |
+| **Gestor** | Sí | Sí | Editor, Lector, Usuario sin divulgación, Auditor | No | No |
+| **Editor** | Sí | Sí | No | No | No |
+| **Lector** | Sí | No | No | No | No |
+| **Usuario sin divulgación** | No | No | No | No | No |
+| **Auditor** | No | No | No | No | No |
 
 - Solo un propietario nombra a un propietario o a un gestor, cambia un rol o retira a otro
   miembro. Un gestor no retira a nadie.
@@ -117,8 +111,7 @@ a compartir un casillero con una clave que no esté inscrita en él.
 
 ## Cambiar un rol { #changer-un-role }
 
-En el panel de miembros, elija el nuevo rol en la lista de la línea y confirme **Donner le rôle
-… ?** (*¿Asignar el rol …?*) con **Changer le rôle** (*Cambiar el rol*). La concesión se firma
+En el panel de miembros, elija el nuevo rol en la lista de la línea y confirme **¿Dar el rol …?** con **Cambiar el rol**. La concesión se firma
 en este equipo y se envía al servidor de inmediato.
 
 Un cambio de rol no retira la lectura: para quitarle la lectura a alguien, retírelo y vuelva a
@@ -126,10 +119,9 @@ añadirlo con otro rol.
 
 ## Retirar a un miembro o abandonar un casillero { #retirer-un-membre-ou-quitter-un-casier }
 
-- Para otro miembro (solo propietarios): **Retirer** (*Retirar*) en su línea y, después,
-  confirme. La aplicación indica «Membre retiré. La clé du casier a tourné.» (*miembro
-  retirado; la clave del casillero ha rotado*).
-- Para usted: **Quitter le casier** (*Abandonar el casillero*). Un propietario tendrá que
+- Para otro miembro (solo propietarios): **Quitar** en su línea y, después,
+  confirme. La aplicación indica «Miembro retirado. La clave del casillero ha rotado.»
+- Para usted: **Abandonar el casillero**. Un propietario tendrá que
   volver a añadirle.
 
 Tras una retirada, la clave del casillero rota: el miembro retirado ya no lee las nuevas

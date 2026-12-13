@@ -77,7 +77,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Passkey',
     aka: ['WebAuthn-Zugangsdaten', 'clé d’accès'],
     definition: 'Anmeldeverfahren, das das Passwort durch ein Schlüsselpaar ersetzt: Der private Schlüssel bleibt beim Nutzer, die Website speichert nur den öffentlichen Schlüssel. Da er an den Namen der Website gebunden ist, widersteht er Phishing. Er beruht auf den Standards WebAuthn und FIDO2.',
-    hirzla: 'Die Erweiterung erstellt und nutzt Passkeys, deren privater Schlüssel im Tresor bleibt und den Kern nie verlässt. Der Modus „Clés d’accès“ (Passkeys) ist standardmäßig deaktiviert. Ihre Algorithmen (ES256, Ed25519) werden von den Websites vorgegeben und bleiben klassisch.',
+    hirzla: 'Die Erweiterung erstellt und nutzt Passkeys, deren privater Schlüssel im Tresor bleibt und den Kern nie verlässt. Der Modus „Passkeys“ ist standardmäßig deaktiviert. Ihre Algorithmen (ES256, Ed25519) werden von den Websites vorgegeben und bleiben klassisch.',
     see: ['fido2', 'totp', 'hameconnage'],
   },
   {

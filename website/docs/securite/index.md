@@ -5,7 +5,7 @@ description: "Comment le gestionnaire de mots de passe Hirzla protège vos secre
 
 # Comment Hirzla protège vos secrets
 
-Cette page résume les protections de Hirzla 2.2.0 et renvoie vers les pages détaillées. En bref :
+Cette page résume les protections de Hirzla 2.3.0 et renvoie vers les pages détaillées. En bref :
 vos secrets sont chiffrés et déchiffrés sur votre poste, par un processus séparé (le noyau) qui
 seul détient les clés. Le serveur `hirzlad`, en mode Serveur, ne relaie que des données chiffrées
 et ne détient aucune clé capable de les ouvrir.
@@ -68,8 +68,12 @@ publique substituée par le serveur.
 
 - Le mode Self fonctionne sans aucun réseau. Le mode Serveur ne contacte que le serveur que vous
   avez configuré.
-- Aucune télémétrie, aucune recherche de mise à jour en ligne, aucun CDN, aucune vérification de
-  certificat en ligne.
+- Aucune télémétrie, aucun CDN, aucune vérification de certificat en ligne.
+- La recherche des nouvelles versions de l'application de bureau (ADR 0094) est désactivée par
+  défaut : rien ne part tant que l'utilisateur, la politique de l'organisation ou le fichier
+  d'administration du poste ne l'active pas. L'avis de version est signé par la clé d'éditeur et
+  l'empreinte SHA-384 de l'installeur est vérifiée avant son lancement. En réseau isolé, rien ne
+  change : paquet de mise à jour hors ligne signé et installeur.
 - `hirzlad` n'ouvre aucune connexion sortante : un test l'exécute sous `strace` pendant un cycle
   de vie complet et échoue au premier `connect`.
 - Si vous désignez le serveur par un nom, le poste le résout par le DNS du système : la requête

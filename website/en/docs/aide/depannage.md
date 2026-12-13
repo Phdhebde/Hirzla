@@ -5,9 +5,9 @@ description: "Troubleshooting the Hirzla password manager: SmartScreen, Gatekeep
 
 # Troubleshooting
 
-This page helps you solve common problems with Hirzla 2.2.0, starting from the exact message
-displayed. The application is in French, so messages are quoted in French, followed by an English
-translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
+This page helps you solve common problems with Hirzla 2.3.0, starting from the exact message
+displayed. Messages are quoted as the application shows them in English; the few still quoted in
+French are followed by a translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
 same, with a lower-case first letter and the prefix `hirzla :`.
 
 ## Installation { #installation }
@@ -33,7 +33,7 @@ The `.pkg` package is not signed by Apple. If macOS refuses to open it:
 3. Run the package again.
 
 You can also install it from the command line:
-`sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /`. Depending on the macOS version,
+`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. Depending on the macOS version,
 right-click › **Open** may no longer be enough. See [Install on macOS](../installer/macos.md).
 
 !!! warning "Limitation"
@@ -45,7 +45,7 @@ right-click › **Open** may no longer be enough. See [Install on macOS](../inst
 
 The deb package requires `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` and
 `libgtk-3-0`; glibc 2.34 or later is needed. Install the file with
-`sudo apt install ./Hirzla_2.2.0_amd64.deb` (or `dnf install` for the rpm), which resolves the
+`sudo apt install ./Hirzla_2.3.0_amd64.deb` (or `dnf install` for the rpm), which resolves the
 dependencies. On a distribution that is too old, use the command-line archive.
 See [Install on Linux](../installer/linux.md).
 
@@ -54,7 +54,7 @@ See [Install on Linux](../installer/linux.md).
 | Message | Cause | What to do |
 | --- | --- | --- |
 | « Accès refusé : cette application n'est pas autorisée à parler au noyau. Si Hirzla vient d'être mis à jour, le noyau de la version précédente tourne encore : fermez votre session ou redémarrez le poste. Sinon, réinstallez Hirzla. » (*Access denied: this application is not allowed to talk to the core. If Hirzla has just been updated, the core of the previous version is still running: log out or restart the computer. Otherwise, reinstall Hirzla.*) | Just after an update, the old core is still running; or an executable has been moved, replaced or mixed with another version | Log out or restart. If the message persists, reinstall Hirzla from a verified file. |
-| « Le noyau Hirzla ne répond pas et n'a pas pu être démarré. » (*The Hirzla core is not responding and could not be started.*) (screen « Le noyau ne répond pas », *The core is not responding*) | `hirzla-core` missing or refused at start-up | Click **Réessayer** (*Retry*). Otherwise, reinstall: the core must be in the same folder as the application. |
+| « Le noyau Hirzla ne répond pas et n'a pas pu être démarré. » (*The Hirzla core is not responding and could not be started.*) (screen « Le noyau ne répond pas », *The core is not responding*) | `hirzla-core` missing or refused at start-up | Click **Try again**. Otherwise, reinstall: the core must be in the same folder as the application. |
 | « Le processus à l'écoute n'est pas le noyau Hirzla attendu, ou son point de connexion n'est pas réservé à votre compte. Rien ne lui a été envoyé. » (*The listening process is not the expected Hirzla core, or its connection point is not reserved for your account. Nothing was sent to it.*) | The core does not match the client manifest, or another process is occupying its connection point | Reinstall from a verified file. If the problem comes back, treat it as a security incident. |
 | `hirzla : la signature du noyau n'est pas reconnue (éditeur différent ou manifeste des clients non conforme) : connexion refusée, rien n'a été envoyé.` (*the core's signature is not recognised (different publisher or non-compliant client manifest): connection refused, nothing was sent.*) | The neighbouring core is not signed with the same publisher key | Do not mix executables from different versions or origins. Reinstall. |
 | « Le noyau ne prend pas en charge cette version de l'application. » (*The core does not support this version of the application.*) | Application and core are different versions | Reinstall the same version of every component. |
@@ -66,27 +66,26 @@ See [Install on Linux](../installer/linux.md).
 | Message | What to do |
 | --- | --- |
 | « Déverrouillage refusé : mot de passe incorrect, ou coffre altéré. » (*Unlock refused: incorrect password, or vault tampered with.*) | Check the keyboard layout and the warning « Verrouillage des majuscules activé. » (*Caps Lock is on.*). |
-| « Trop d'essais. Réessayez dans N s. » (*Too many attempts. Try again in N s.*) | After three failures, the core imposes an increasing wait, up to 300 seconds. The **Ouvrir** (*Open*) button shows the countdown. |
+| « Trop d'essais. Réessayez dans N s. » (*Too many attempts. Try again in N s.*) | After three failures, the core imposes an increasing wait, up to 300 seconds. The **Unlock** button shows the countdown. |
 | « Le coffre a été verrouillé : inactivité, mise en veille ou verrouillage de la session. » (*The vault has been locked: inactivity, sleep or session lock.*) | Normal behaviour; set the delays in Réglages › Sécurité › Coffre (*Settings › Security › Vault*). |
 | « Le coffre est corrompu ou a été modifié. » (*The vault is corrupted or has been modified.*) | Do not modify the file; restore a backup. |
 
 Forgotten password: only the [recovery kit](../utiliser/recouvrement.md) can reopen the vault,
-through the link **Mot de passe perdu ? Ouvrir avec le kit de recouvrement** (*Lost password? Open
-with the recovery kit*). Without a kit, nobody can reopen the vault.
+through the link **Lost your password? Unlock with the recovery kit**. Without a kit, nobody can reopen the vault.
 
 ## Windows Hello, Touch ID, FIDO2 key { #windows-hello-touch-id-cle-fido2 }
 
 | Message or symptom | What to do |
 | --- | --- |
-| « Windows Hello et Touch ID sont désactivés par défaut. Autorisez-les dans Réglages › Déverrouillage, après avoir lu l'avertissement. » (*Windows Hello and Touch ID are disabled by default. Allow them in Settings › Unlocking, after reading the warning.*) | Open Réglages › Sécurité › Déverrouillage (*Settings › Security › Unlocking*), tick **Autoriser Windows Hello / Touch ID** (*Allow Windows Hello / Touch ID*), read the post-quantum warning and confirm. |
+| « Windows Hello et Touch ID sont désactivés par défaut. Autorisez-les dans Réglages › Déverrouillage, après avoir lu l'avertissement. » (*Windows Hello and Touch ID are disabled by default. Allow them in Settings › Unlocking, after reading the warning.*) | Open Réglages › Sécurité › Déverrouillage (*Settings › Security › Unlocking*), tick **Allow Windows Hello / Touch ID**, read the post-quantum warning and confirm. |
 | Touch ID always refused, with no fingerprint prompt | Bug in version 1.1.0, fixed in 1.1.1. Update; methods already added remain valid. |
 | On Windows 11, adding a FIDO2 key fails with “Something went wrong when connecting with your passkey” | Bug in versions 1.1.0 and 1.1.1, fixed in 1.1.2. Update. |
 | « Cette méthode n'est pas disponible sur ce poste : matériel absent, système trop ancien ou prise en charge non incluse. » (*This method is not available on this computer: hardware missing, system too old or support not included.*) | The hardware is not detected. A FIDO2 key must support the `hmac-secret` extension. |
 | « La clé matérielle n'existe plus ou ne correspond plus (réinitialisée, empreintes modifiées, autre clé présentée). Ouvrez le coffre avec le mot de passe maître, retirez cette méthode puis ajoutez-la de nouveau. » (*The hardware key no longer exists or no longer matches (reset, fingerprints changed, another key presented). Open the vault with the master password, remove this method, then add it again.*) | Follow the message. Changing your Touch ID fingerprints or resetting Windows Hello invalidates the method. |
-| « Code PIN de la clé de sécurité requis ou incorrect. » (*Security key PIN required or incorrect.*) | Enter the key's PIN in **Code PIN de la clé de sécurité** (*Security key PIN*). |
+| « Code PIN de la clé de sécurité requis ou incorrect. » (*Security key PIN required or incorrect.*) | Enter the key's PIN in **Security key PIN**. |
 | « La clé de sécurité est bloquée après trop de codes PIN erronés. Ouvrez le coffre avec le mot de passe maître. » (*The security key is blocked after too many wrong PINs. Open the vault with the master password.*) | Open with the password; unblock or reset the key with its manufacturer's tool, then add it again. |
 | Only one hardware method is offered when opening | The screen offers the first method usable on this computer. The others remain valid. |
-| A device-bound vault shows « Méthode inconnue » (*Unknown method*) in Réglages › Sécurité › Déverrouillage | Limitation of application 2.2.0: the device-bound vault is managed from the command line (`hirzla methods`). It opens normally with the master password. Fixed in the next version. |
+| A device-bound vault shows “Unknown method” in Settings › Security › Unlocking | Application 2.2.0 or earlier: update it. Since 2.3.0, it shows “Vault bound to this computer”. The device-bound vault is managed from the command line (`hirzla methods`) and opens normally with the master password. |
 
 In every case, the master password always opens the vault.
 
@@ -97,8 +96,8 @@ In every case, the master password always opens the vault.
 | « L'hôte Hirzla n'est pas installé pour ce navigateur. Voir la notice d'installation de l'extension. » (*The Hirzla host is not installed for this browser. See the extension's installation instructions.*) | The native host manifest is missing or wrong. See below. |
 | « Le noyau Hirzla n'est pas démarré. Ouvrez le coffre avec l'application ou « hirzla unlock ». » (*The Hirzla core is not running. Open the vault with the application or “hirzla unlock”.*) | Open your vault. |
 | « Le coffre est verrouillé. Ouvrez-le avec l'application ou « hirzla unlock », puis rouvrez Hirzla. » (*The vault is locked. Open it with the application or “hirzla unlock”, then reopen Hirzla.*) | The extension never opens the vault: open it in the application, then reopen the extension. |
-| « Ouvrez Hirzla sur ce poste. » (*Open Hirzla on this computer.*) | The **Ouvrir Hirzla** (*Open Hirzla*) button brings the application window to the front, but does not launch it. Launch the application. |
-| « Aucun identifiant enregistré pour ce site exact. » (*No credential saved for this exact site.*) | The saved address must have exactly the same host name as the page: no subdomain, no parent domain, and no extra or missing “www.”. Correct the secret's addresses. |
+| « Ouvrez Hirzla sur ce poste. » (*Open Hirzla on this computer.*) | The **Open Hirzla** button brings the application window to the front, but does not launch it. Launch the application. |
+| « Aucun identifiant enregistré pour ce site exact. » (*No credential saved for this exact site.*) | The saved address must have exactly the same host name as the page: no subdomain, no parent domain, and no extra or missing “www.” Correct the secret's addresses. |
 | « Hirzla ne remplit que les pages servies en https. » (*Hirzla only fills pages served over https.*) | Intended behaviour: no `http` page is ever filled. |
 | « Remplissage refusé : le champ de mot de passe est masqué ou recouvert. » (*Filling refused: the password field is hidden or covered.*) | The field must be visible; scroll the page or close the window covering it. |
 | « Remplissage refusé : seul le document principal de la page est rempli. » (*Filling refused: only the page's main document is filled.*) | The form is in an embedded frame: Hirzla does not fill it. Copy the password from the application. |

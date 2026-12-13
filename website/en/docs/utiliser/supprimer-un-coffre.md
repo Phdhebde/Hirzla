@@ -16,20 +16,15 @@ deleted cannot be recovered.
 ## From the application { #depuis-lapplication }
 
 1. Display the vault to be deleted (its tab, if you have several) and unlock it.
-2. Open **Réglages › Données › Supprimer ce coffre** (*Settings › Data › Delete this vault*) and
-   click **Supprimer ce coffre…** (*Delete this vault…*).
-3. The **Supprimer « alias »** (*Delete “alias”*) dialog reminds you what will be lost. The button
-   shows **Supprimer (5)** (*Delete (5)*) and stays greyed out for 5 seconds, then becomes
-   **Supprimer** (*Delete*). Click it.
-4. Second confirmation: enter the **Mot de passe maître** (*Master password*) and click **Supprimer
-   avec le mot de passe** (*Delete with the password*), or use a registered method (**Supprimer
-   avec Windows Hello** (*Delete with Windows Hello*), **Supprimer avec Touch ID** (*Delete with
-   Touch ID*), **Supprimer avec Clé de sécurité FIDO2** (*Delete with FIDO2 security key*)).
-5. The application announces “Coffre supprimé de ce poste.” (*Vault deleted from this
-   workstation.*), then shows the default vault, or the creation screen if none remain.
+2. Open **Settings › Data › Delete this vault** and
+   click **Delete this vault…**.
+3. The **Delete “alias”** dialog reminds you what will be lost. The button
+   shows **Delete (5)** and stays greyed out for 5 seconds, then becomes
+   **Delete**. Click it.
+4. Second confirmation: enter the **Master password** and click **Delete with the password**, or use a registered method (**Delete with Windows Hello**, **Delete with Touch ID**, **Delete with FIDO2 security key**).
+5. The application announces “Vault deleted from this computer.”, then shows the default vault, or the creation screen if none remain.
 
-If it fails (wrong password, gesture cancelled), the message ends with “Rien n'a été supprimé.”
-(*Nothing has been deleted.*) and you can try again.
+If it fails (wrong password, gesture cancelled), the message ends with “Nothing was deleted.” and you can try again.
 
 ### The 60-second proof { #la-preuve-de-60-secondes }
 
@@ -46,7 +41,7 @@ hirzla coffres supprimer ALIAS
 
 The command shows the warning, waits 5 seconds, makes you **retype the alias**, then asks for the
 master password. It requires a terminal: no option allows it to be run in a script. It replies
-“Coffre « ALIAS » supprimé de cet appareil.” (*Vault “ALIAS” deleted from this device.*).
+“Vault "ALIAS" deleted from this device.”
 
 Do not confuse this with `hirzla coffres retirer ALIAS`, which only removes the vault from the list
 and **keeps** its file. See [Several vaults](plusieurs-coffres.md).
@@ -76,9 +71,8 @@ says so: “Ce poste reste inscrit au serveur. Révoquez-le depuis un autre appa
 remains registered on the server. Revoke it from another certifying device (Server › Your devices)
 so that the shared lockers change key.*)
 
-1. On another of your certifying devices, open **Serveur › Vos appareils** (*Server › Your
-   devices*).
-2. Click **Révoquer** (*Revoke*) on the row of the deleted device. The shared lockers change key.
+1. On another of your certifying devices, open **Server › Your devices**.
+2. Click **Revoke** on the row of the deleted device. The shared lockers change key.
 
 See [Your devices](../equipe/appareils.md). If the deleted workstation was your only certifying
 device, you can no longer revoke it yourself: ask the owners of your shared lockers to remove you

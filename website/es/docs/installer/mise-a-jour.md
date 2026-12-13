@@ -43,9 +43,7 @@ la **misma versión**: se entregan en el mismo instalador, y el núcleo solo ace
 ejecutables de su manifiesto. Actualice también la extensión de navegador con el zip de la misma
 versión ([Extensión](extension.md#mettre-a-jour-lextension)).
 
-Si, justo después de una actualización, la aplicación o `hirzla` muestra «Accès refusé : cette
-application n'est pas autorisée à parler au noyau» (*Acceso denegado: esta aplicación no está
-autorizada a comunicarse con el núcleo*), es que el núcleo de la versión anterior sigue en
+Si, justo después de una actualización, la aplicación o `hirzla` muestra «Acceso denegado: esta aplicación no está autorizada a comunicarse con el núcleo», es que el núcleo de la versión anterior sigue en
 ejecución. Cierre su sesión o reinicie el equipo.
 
 !!! warning "Limitación"
@@ -56,11 +54,16 @@ ejecución. Cierre su sesión o reinicie el equipo.
 
 1. **Primero el servidor**, cuando las notas de versión lo indiquen. Fue el caso de la 2.1.0
    (sin un servidor actualizado, un dispositivo revocado no borra nada) y de la 2.2.0 (límites
-   de recursos del servidor). Actualice `hirzla-audit-verify` al mismo tiempo que `hirzlad`.
+   de recursos del servidor). Para la 2.3.0, haga una copia de seguridad del directorio de datos
+   del servidor antes de actualizarlo: puede pasar a la versión 6, sin vuelta atrás. Actualice
+   `hirzla-audit-verify` al mismo tiempo que `hirzlad`.
    Consulte [Actualizar el servidor](../administrer/mise-a-jour.md).
-2. **Después los equipos**, cada uno a su ritmo.
+2. **Después los equipos**, cada uno a su ritmo. Antes de establecer la regla 11 (clave
+   `source_maj`) en una política de la organización, actualice todos los equipos: un equipo
+   2.2.0 o anterior se niega a abrir una bóveda cuya política contiene esa regla.
 
-El protocolo de sincronización no ha cambiado de la 1.0.0 a la 2.2.0: un equipo y un servidor de
+El protocolo de sincronización sigue en la versión 1 de la 1.0.0 a la 2.3.0 (la 2.3.0 solo le
+añade elementos compatibles): un equipo y un servidor de
 versiones distintas siguen sincronizándose. En un casillero compartido que utiliza carpetas,
 todos los equipos deben tener al menos la 1.1.0.
 
@@ -97,9 +100,6 @@ es preferible el nuevo paquete, para que el gestor de paquetes siga al día. Det
 [Actualización sin conexión](../cli/mise-a-jour.md).
 
 ## Actualización desde un origen configurado { #mise-a-jour-depuis-une-source-configuree }
-
-!!! note "Próxima versión"
-    Esta función (ADR 0094) llega con la versión que seguirá a la 2.2.0.
 
 En **Ajustes › General › Actualización**, marque **Buscar nuevas versiones**. La dirección
 propuesta es la de las versiones publicadas en GitHub. Puede sustituirla por un espejo de su

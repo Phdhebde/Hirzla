@@ -1,11 +1,11 @@
 ---
 title: Criptografía poscuántica
-description: "Criptografía de Hirzla 2.2.0: ML-KEM-1024 y ML-DSA-87 híbridos con P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, y lo que sigue siendo clásico."
+description: "Criptografía de Hirzla 2.3.0: ML-KEM-1024 y ML-DSA-87 híbridos con P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, y lo que sigue siendo clásico."
 ---
 
 # Criptografía poscuántica
 
-Esta página describe la criptografía que Hirzla 2.2.0 utiliza realmente: cada primitiva, su uso,
+Esta página describe la criptografía que Hirzla 2.3.0 utiliza realmente: cada primitiva, su uso,
 su biblioteca y sus limitaciones. En resumen: todo establecimiento de claves y toda firma que
 protegen datos de Hirzla son **híbridos**, una primitiva clásica (P-384) y una primitiva
 poscuántica normalizada (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), y hay que romper ambas para

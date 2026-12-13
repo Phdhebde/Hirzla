@@ -6,8 +6,8 @@ description: "Glossary of the Hirzla password manager: vault, locker, sealed sec
 # Glossary
 
 This glossary defines the terms used by Hirzla, in the application and in this documentation.
-For each term it gives the French term, which is the label you will find in the application
-(currently in French), and the name used in the code. It follows the project's reference
+For each term it gives the French term, used by the application in French, and the name used in
+the code. It follows the project's reference
 glossary, [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md)
 (in French).
 

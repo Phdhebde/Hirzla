@@ -87,7 +87,7 @@ Sachlich, nüchtern, direkt, mit **Siezen** (im Französischen *vouvoiement*).
 
 | So schreiben wir | So nicht |
 | --- | --- |
-| „Le coffre est verrouillé.“ (*Der Tresor ist gesperrt.*) | „Oups, votre coffre est fermé !“ (*Hoppla, Ihr Tresor ist zu!*) |
+| „Der Tresor ist gesperrt.“ (*Der Tresor ist gesperrt.*) | „Oups, votre coffre est fermé !“ (*Hoppla, Ihr Tresor ist zu!*) |
 | „Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire.“ (*Zugriff verweigert: Ihre Rolle umfasst dieses Schließfach nicht. Bitten Sie seinen Eigentümer um Zugriff.*) | Eine vage Meldung oder eine, die einem Angreifer nützliche Einzelheiten verrät |
 | „Conçu selon les recommandations de l'ANSSI. Ni certifié ni qualifié à ce jour.“ (*Nach den Empfehlungen der ANSSI, der französischen Cybersicherheitsbehörde, entwickelt. Bis heute weder zertifiziert noch qualifiziert.*) | „ANSSI-zertifiziert“, „qualifiziert“, „konform“ mit einem Regelwerk |
 | Was das Produkt tatsächlich tut, mit seinen Grenzen | „Sicherheit auf militärischem Niveau“, „unverletzlich“, „unknackbar“ |
@@ -131,8 +131,10 @@ Zusätzlich zum Vorstehenden folgen die Seiten dieser Website einigen Formregeln
 
 - eine Seite behandelt eine Aufgabe oder eine Frage und beginnt mit einem Satz, der sagt, wozu
   sie dient;
-- die genauen Bezeichnungen der Oberfläche stehen in Fettschrift (**Nouveau secret**
-  (*Neues Geheimnis*)), Menüpfade werden „Réglages › Sécurité › Coffre“ geschrieben;
+- die genauen Bezeichnungen der Oberfläche stehen in Fettschrift (**Nouveau secret**),
+  Menüpfade werden „Réglages › Sécurité › Coffre“ geschrieben; die Übersetzungen zitieren die
+  Bezeichnung, die die Anwendung in ihrer Sprache anzeigt: **Neues Geheimnis**, „Einstellungen ›
+  Sicherheit › Tresor“;
 - Befehle, Pfade und Fingerabdrücke stehen als `code`;
 - kein Geviertstrich als Satzzeichen, kein dekoratives Emoji, kein Bild und keine Schrift, die
   von einer anderen Website geladen wird;

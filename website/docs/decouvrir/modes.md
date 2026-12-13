@@ -95,11 +95,9 @@ Voir [Rejoindre un serveur](../equipe/index.md).
     les deux usages séparés, inscrivez un second coffre sur le même appareil
     ([Plusieurs coffres](../utiliser/plusieurs-coffres.md)).
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-    Types de compte (interne, prestataire, machine) et politique d'organisation signée par les
-    propriétaires, en ligne de commande seulement. Voir
-    [Types de compte et politique d'organisation](../equipe/organisation.md).
+Depuis la version 2.3.0, le mode Serveur connaît aussi des types de compte (interne,
+prestataire, machine) et une politique d'organisation signée par les propriétaires, en ligne de
+commande seulement. Voir [Types de compte et politique d'organisation](../equipe/organisation.md).
 
 ## Lequel choisir ?
 

@@ -46,7 +46,7 @@ mismas. Un medio de agravarlas o de eludirlas sí lo es.
 
 ## Versiones con soporte { #versions-prises-en-charge }
 
-Solo la **última versión publicada** recibe correcciones de seguridad: la 2.2.0 a día de hoy.
+Solo la **última versión publicada** recibe correcciones de seguridad: la 2.3.0 a día de hoy.
 Actualice antes de comunicar un problema y compruebe que sigue presente (véase
 [Actualizar](../installer/mise-a-jour.md)).
 

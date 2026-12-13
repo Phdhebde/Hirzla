@@ -89,8 +89,7 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 En un secreto existente, si solo indica direcciones o etiquetas (sin `--identifiant` ni
 `--generer`), el valor no se vuelve a pedir.
 
-Respuesta: «Secret créé.» (*secreto creado*), «Secret modifié.» (*secreto modificado*) o «Rien
-à modifier.» (*nada que modificar*)
+Respuesta: «Secreto creado.», «Secreto modificado.» o «Nada que modificar.»
 
 ```sh
 hirzla set Messagerie --identifiant moi@exemple.fr --url https://mail.exemple.fr --generer 32
@@ -279,7 +278,7 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--casier` | casillero | casillero personal | Casillero de la conexión. |
 | `--tag` | texto, repetible | ninguna | Etiqueta. |
 
-Respuesta: «Connexion créée (id).» (*conexión creada*)
+Respuesta: «Conexión creada (id).»
 
 ```sh
 hirzla connexion ssh "Bastion" --hote bastion.exemple.fr --identifiant admin --cle "Clé admin"
@@ -313,7 +312,7 @@ hirzla connexion modifier NOM | --id ID [options de création] [--titre T] [--ef
 | `--titre` | texto | ninguno | Nuevo título. |
 | `--effacer` | campo, repetible | ninguno | Vacía un campo: `port`, `identifiant`, `domaine`, `mot-de-passe`, `cle`, `rebond`, `empreinte`, `notes`. |
 
-Respuesta: «Connexion modifiée.» (*conexión modificada*)
+Respuesta: «Conexión modificada.»
 
 ```sh
 hirzla connexion modifier "Bastion" --port 2222 --effacer empreinte
@@ -365,7 +364,7 @@ hirzla dossier supprimer CHEMIN [--oui] [--casier CASIER]
 | Subcomando | Efecto |
 | --- | --- |
 | `liste` | Árbol de carpetas, con el número de secretos y el identificador (`#…`) de cada una. |
-| `creer` | Crea la carpeta y las carpetas superiores que falten. Respuesta: «Dossier créé (#id).» (*carpeta creada*) |
+| `creer` | Crea la carpeta y las carpetas superiores que falten. Respuesta: «Carpeta creada (#id).» |
 | `renommer` | Cambia el nombre de la carpeta. |
 | `deplacer` | Mueve la carpeta bajo DESTINATION (`/`: la raíz del casillero). |
 | `supprimer` | Elimina la carpeta y sus subcarpetas; sus secretos van a la papelera. Sin `--oui`, muestra un resumen y pide escribir `oui` (se requiere un terminal). |

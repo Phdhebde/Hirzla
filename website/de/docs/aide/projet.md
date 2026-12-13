@@ -49,6 +49,7 @@ Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 | 1.2.0 | 2026-11-24 | Passkeys, bearbeitbare Adressen und Labels |
 | 2.1.0 | 2026-12-01 | Mehrere Tresore pro Gerät, Einrichtung in vier Schritten, Ihre Geräte und Löschung beim Widerruf, an den Arbeitsplatz gebundener Tresor (macOS) |
 | 2.2.0 | 2026-12-03 | Löschen eines Tresors, Ressourcengrenzen von `hirzlad` |
+| 2.3.0 | 2026-12-13 | Oberfläche in fünf Sprachen, Aktualisierung aus der Anwendung, Richtlinien-Schließfach der Organisation |
 
 Die Version 2.0.0 wurde nie veröffentlicht: Ihre Neuerungen kamen mit 2.1.0. Die Einzelheiten
 Version für Version finden Sie unter [Stand der Funktionen](../decouvrir/fonctions.md).
@@ -70,21 +71,6 @@ ist noch nicht entschieden. Siehe [Tests, Prüfung und Evaluierung](../securite/
 Diese Liste sagt ehrlich, was vorankommt und was nicht verfügbar ist. Sie enthält keine Daten:
 Nichts wird versprochen.
 
-### Nächste Version { #prochaine-version }
-
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-
-- **Nur noch Lizenz AGPL-3.0-or-later**, Beitragsvereinbarung in Version 1.1 (für das
-  Repository bereits in Kraft).
-- **Erweiterung**: Wahl des Schließfachs und des Ordners beim Speichern von Zugangsdaten oder
-  eines Passkeys; generiertes Passwort wird gespeichert und dann in der Seite ausgefüllt
-  (**Enregistrer et remplir** (*Speichern und ausfüllen*)); zuverlässigere Aktivierung der
-  Passkeys.
-- **Organisationsrichtlinie** (ADR 0086): Kontotypen und den Arbeitsplätzen auferlegte Regeln,
-  über die Befehlszeile (`hirzla organisation`) und auf Serverseite (Richtlinien-Schließfach);
-  die Anwendung zeigt bisher nur die Ablehnungsmeldungen an.
-
 ### In Entwicklung { #en-developpement }
 
 !!! note "In Entwicklung"
@@ -96,11 +82,9 @@ Nichts wird versprochen.
 ### Noch nicht verfügbar { #pas-encore-disponible }
 
 !!! warning "Noch nicht verfügbar"
-    Spezifiziert (ADR 0084, 0086, 0091, 0094…), aber noch nicht implementiert oder noch nicht
+    Spezifiziert (ADR 0084, 0086, 0091…), aber noch nicht implementiert oder noch nicht
     zusammengeführt.
 
-- Update aus einer konfigurierten Quelle (ADR 0094, in Prüfung, außerhalb des
-  Entwicklungszweigs).
 - Bildschirme „Organisation“ in der Anwendung (ADR 0086).
 - Zustimmung eines zweiten Geräts vor jeder Entsiegelung (ADR 0084, vorgeschlagen).
 - Abmeldung vom Server beim Löschen eines Tresors (ADR 0091, Teil B).

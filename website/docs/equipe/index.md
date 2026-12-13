@@ -151,11 +151,8 @@ hirzla serveur sync
 Pour créer d'emblée un nouveau coffre relié au serveur, à côté d'un coffre existant :
 `hirzla coffres rejoindre ALIAS LIEN`. Voir [Serveur, appareils, accords](../cli/serveur.md).
 
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-Sur la branche de développement, `hirzlad` produit un lien d'invitation **version 2** dès que
+Depuis la version 2.3.0, `hirzlad` produit un lien d'invitation **version 2** dès que
 l'organisation a enregistré un casier de politique (voir
-[Types de compte et politique d'organisation](organisation.md)). Hirzla 2.2.0 refuse ce lien
-comme non valide ; l'administrateur peut produire un lien de l'ancienne version avec
+[Types de compte et politique d'organisation](organisation.md)). Hirzla 2.2.0 ou antérieur
+refuse ce lien comme non valide ; l'administrateur peut produire un lien de l'ancienne version avec
 `hirzlad invitation --v1`.

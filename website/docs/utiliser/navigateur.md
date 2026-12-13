@@ -69,27 +69,23 @@ Pour qu'un secret soit proposé sur un site, ajoutez l'adresse exacte dans le ch
 1. Saisissez votre identifiant et votre mot de passe dans la page, sans encore valider.
 2. Ouvrez la fenêtre de l'extension et cliquez sur **Enregistrer l'identifiant saisi**.
 3. Le formulaire **Nouvel identifiant** reprend la saisie de la page. Vérifiez le **Titre** et
-   l'**Identifiant**. Avec plusieurs coffres ouverts, choisissez le **Coffre**.
+   l'**Identifiant**. Avec plusieurs coffres ouverts, choisissez le **Coffre**. Choisissez au
+   besoin le **Casier** et le **Dossier**.
 4. Cliquez sur **Enregistrer**. L'extension annonce « Identifiant enregistré. ».
 
 Le texte du formulaire rappelle que le mot de passe sera enregistré pour l'origine affichée
-uniquement. Dans la version 2.2.0, l'identifiant va dans le casier personnel du coffre choisi,
-à la racine. Sans choix de coffre, il va dans le coffre par défaut s'il est ouvert, sinon dans
-le premier coffre ouvert.
+uniquement. Les listes **Casier** et **Dossier** (avec l'option « Racine du casier ») proposent
+les casiers où vous pouvez écrire : le casier personnel, choisi par défaut, et en mode Serveur
+les casiers partagés où votre rôle est Éditeur ou plus. Sans choix de coffre, l'identifiant va
+dans le coffre par défaut s'il est ouvert, sinon dans le premier coffre ouvert. Avec un noyau
+2.2.0 ou antérieur, les listes n'apparaissent pas et l'identifiant va dans le casier personnel,
+à la racine.
 
 - Un identifiant qui existe déjà pour ce site, avec le même nom d'utilisateur, n'est jamais
   remplacé : « Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans
   l'application. ».
 - L'extension ne détecte pas l'envoi d'un formulaire : elle ne propose rien d'elle-même,
   c'est vous qui cliquez sur **Enregistrer l'identifiant saisi**.
-
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-Sur la branche de développement, le formulaire **Nouvel identifiant** gagne deux listes,
-**Casier** et **Dossier** (avec l'option « Racine du casier »). Elles proposent les casiers où
-vous pouvez écrire, y compris un casier partagé où votre rôle est Éditeur ou plus. Avec un
-noyau plus ancien, les listes n'apparaissent pas et l'identifiant va dans le casier personnel.
 
 ## Générer un mot de passe
 
@@ -98,20 +94,14 @@ La carte **Générateur** de la fenêtre tire un mot de passe par le noyau :
 1. Réglez la **Longueur** (8 à 128, 20 par défaut) et la case **Symboles** (cochée par défaut).
 2. Cliquez sur **Générer**.
 3. Sur une page d'inscription ou de changement de mot de passe, cliquez sur **Utiliser sur
-   cette page**. Dans la version 2.2.0, l'extension remplit les champs de nouveau mot de passe
-   de la page, puis ouvre le formulaire **Nouvel identifiant** pour l'enregistrer.
+   cette page**. Le formulaire **Nouvel identifiant** s'ouvre (« Le mot de passe généré sera
+   enregistré, puis rempli dans la page, pour … uniquement. »).
+4. Cliquez sur **Enregistrer et remplir**. Le mot de passe est enregistré dans le coffre avant
+   d'être rempli dans les champs de nouveau mot de passe de la page : il ne se perd pas si la
+   page est fermée. L'extension annonce « Identifiant enregistré et rempli dans la page. ».
 
 Ce générateur n'a ni modes ni profils. Pour une phrase de passe, un code PIN ou un profil,
 utilisez le [générateur de l'application](generateur.md).
-
-!!! info "Prochaine version"
-    Disponible sur la branche de développement, pas encore dans une version publiée (2.2.0).
-
-Sur la branche de développement, **Utiliser sur cette page** ouvre d'abord le formulaire
-(« Le mot de passe généré sera enregistré, puis rempli dans la page, pour … ») avec le bouton
-**Enregistrer et remplir**. Le mot de passe est enregistré dans le coffre avant d'être rempli :
-il ne peut plus se perdre si la page est fermée. L'extension annonce ensuite « Identifiant
-enregistré et rempli dans la page. ».
 
 ## Messages d'erreur
 

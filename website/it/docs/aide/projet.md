@@ -48,6 +48,7 @@ Presentazione del prodotto: [hirzla.fr](https://hirzla.fr/it/).
 | 1.2.0 | 2026-11-24 | Passkey, indirizzi ed etichette modificabili |
 | 2.1.0 | 2026-12-01 | Più casseforti per dispositivo, configurazione iniziale in quattro passaggi, gestione dei propri dispositivi e cancellazione alla revoca, cassaforte legata alla postazione (macOS) |
 | 2.2.0 | 2026-12-03 | Eliminazione di una cassaforte, limiti di risorse di `hirzlad` |
+| 2.3.0 | 2026-12-13 | Interfaccia in cinque lingue, aggiornamento dall'applicazione, armadietto dei criteri dell'organizzazione |
 
 La versione 2.0.0 non è mai stata pubblicata: le sue novità sono arrivate con la 2.1.0. Il
 dettaglio versione per versione si trova in [Stato delle funzioni](../decouvrir/fonctions.md).
@@ -68,20 +69,6 @@ non è ancora deciso. Vedere [Test, revisione e valutazione](../securite/evaluat
 Questo elenco indica onestamente che cosa avanza e che cosa non è disponibile. Non riporta date:
 nulla è promesso.
 
-### Prossima versione { #prochaine-version }
-
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-- **Solo licenza AGPL-3.0-or-later**, accordo di contribuzione in versione 1.1 (già in vigore
-  per il repository).
-- **Estensione**: scelta dell'armadietto e della cartella al salvataggio di una credenziale o di
-  una passkey; password generata salvata e poi compilata nella pagina (**Enregistrer et
-  remplir**, *Salva e compila*); attivazione più affidabile delle passkey.
-- **Criterio dell'organizzazione** (ADR 0086): tipi di account e regole imposte alle postazioni,
-  dalla riga di comando (`hirzla organisation`) e lato server (armadietto dei criteri);
-  l'applicazione mostra per ora solo i messaggi di rifiuto.
-
 ### In sviluppo { #en-developpement }
 
 !!! note "In sviluppo"
@@ -92,9 +79,8 @@ nulla è promesso.
 ### Non ancora disponibile { #pas-encore-disponible }
 
 !!! warning "Non ancora disponibile"
-    Specificato (ADR 0084, 0086, 0091, 0094…) ma non ancora implementato, o non ancora integrato.
+    Specificato (ADR 0084, 0086, 0091…) ma non ancora implementato, o non ancora integrato.
 
-- Aggiornamento da una fonte configurata (ADR 0094, in revisione, fuori dal ramo di sviluppo).
 - Schermate «Organisation» (*Organizzazione*) nell'applicazione (ADR 0086).
 - Approvazione da parte di un secondo dispositivo prima di ogni dissigillo (ADR 0084, proposto).
 - Uscita dal server all'eliminazione di una cassaforte (ADR 0091, parte B).

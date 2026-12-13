@@ -35,7 +35,7 @@ verificata.
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.2.0_amd64.deb
+    sudo apt install ./Hirzla_2.3.0_amd64.deb
     ```
 
     Il `./` è necessario: indica ad `apt` un file locale.
@@ -43,10 +43,10 @@ verificata.
 === "Fedora e distribuzioni rpm"
 
     ```sh
-    sudo dnf install ./Hirzla-2.2.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
     ```
 
-    Su openSUSE: `sudo zypper install ./Hirzla-2.2.0-1.x86_64.rpm`. Il pacchetto non è firmato
+    Su openSUSE: `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. Il pacchetto non è firmato
     in GPG: `rpm -K` segnala solo checksum, nessuna firma.
 
 Il pacchetto si chiama `hirzla`. Installa:
@@ -61,11 +61,10 @@ Il pacchetto non esegue alcuno script all'installazione, non dichiara l'host nat
 dell'estensione e non installa alcun servizio.
 
 Avvii **Hirzla** dal menu delle applicazioni, oppure `hirzla-desktop` in un terminale. Compare
-la schermata **Bienvenue dans Hirzla** (*Benvenuto in Hirzla*): faccia clic su **Créer mon
-coffre** (*Crea la mia cassaforte*) e segua [Primi passi](../utiliser/index.md).
+la schermata **Benvenuto in Hirzla**: faccia clic su **Crea la mia cassaforte** e segua [Primi passi](../utiliser/index.md).
 
-![Schermata «Bienvenue dans Hirzla» al primo avvio, con il pulsante «Créer mon coffre»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Bienvenue dans Hirzla» al primo avvio, con il pulsante «Créer mon coffre»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` se questa variabile è definita).
@@ -73,7 +72,7 @@ La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 ## Archivio della riga di comando { #archive-de-la-ligne-de-commande }
 
 Per un server, una postazione senza interfaccia grafica o una distribuzione senza un pacchetto
-adatto, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contiene:
+adatto, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contiene:
 
 | File | Ruolo |
 | --- | --- |
@@ -88,7 +87,7 @@ adatto, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contiene:
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.2.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Tenga `hirzla`, `hirzla-core`, `hirzla-native-host` e `hirzla-clients.manifest` **nella
@@ -122,7 +121,7 @@ e macOS, la memoria del nucleo non è bloccata (vedere
 ## Chiave di sicurezza FIDO2 { #cle-de-securite-fido2 }
 
 Una chiave di sicurezza FIDO2 che supporta l'estensione `hmac-secret` può sbloccare la
-cassaforte (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
+cassaforte (**Impostazioni › Sicurezza › Sblocco**).
 A seconda della distribuzione, l'accesso a una chiave USB può richiedere una regola udev della
 distribuzione o del produttore. Il chip TPM non viene usato. Vedere
 [Bloccare e sbloccare](../utiliser/deverrouillage.md).
@@ -130,8 +129,7 @@ distribuzione o del produttore. Il chip TPM non viene usato. Vedere
 ## Digitazione automatica { #saisie-automatique }
 
 La digitazione automatica in un'altra applicazione funziona su X11. Su Wayland senza un
-server X raggiungibile, il pulsante **Saisir dans une application…** (*Digita in
-un'applicazione…*) non compare.
+server X raggiungibile, il pulsante **Digita in un'applicazione…** non compare.
 
 ## Disinstallare { #desinstaller }
 

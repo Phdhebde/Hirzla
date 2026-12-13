@@ -1,22 +1,18 @@
 ---
 title: Account types and organisation policy
-description: "Account types (internal, contractor, machine) and signed organisation policy in Hirzla Server mode: next version, command line only."
+description: "Account types (internal, contractor, machine) and signed organisation policy in Hirzla Server mode, from the command line, since version 2.3.0."
 ---
 
 # Account types and organisation policy
 
 Account types and the organisation policy let the owners of an organisation impose rules on the
 vaults connected to their server: maximum lock delay, permitted unlock methods, export
-forbidden, contractor expiry date. These functions (ADR 0086, batch A) are not part of **any
-released version**: they exist on the development branch, on the command line only.
+forbidden, contractor expiry date, update source. These functions (ADR 0086, batch A) exist
+since version 2.3.0, from the command line only.
 
-!!! info "Next version"
-    Available on the development branch, not yet in a released version (2.2.0).
-
-Everything that follows describes this branch. The desktop application has **no screen** for
+The desktop application has **no screen** for
 these functions: it only displays the refusal messages they cause. Proposing a policy from the
-application replies “Une politique d'organisation se propose avec « hirzla organisation ».”
-(*An organisation policy is proposed with “hirzla organisation”.*).
+application replies “An organization policy is proposed with "hirzla organisation".”
 
 ## Account types { #types-de-compte }
 
@@ -64,6 +60,7 @@ the owners of the policy locker, like other [approvals](accords.md).
 | `presse_papiers_max` | Maximum clipboard clearing delay | Seconds, 5 to 600 |
 | `copie_entre_coffres` | Copying secrets to another vault | `oui` or `non` |
 | `export` | Encrypted export of a locker | `oui` or `non` |
+| `source_maj` | Source used to check for updates (rule 11) | `aucune` (checking forbidden) or an `https://` address (source imposed) |
 
 - For each setting, the core applies the stricter of the rule and the vault's local setting.
   The local setting is not overwritten: it takes effect again if the rule is dropped.
@@ -71,15 +68,12 @@ the owners of the policy locker, like other [approvals](accords.md).
   makes a vault impossible to unlock.
 - Without a policy, copying between vaults is forbidden; in any case, it does not yet exist in
   Hirzla.
-- A policy that the workstation cannot read keeps the vault locked: “La politique de
-  l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste fermé.
-  Mettez Hirzla à jour.” (*The organisation policy cannot be read by this version of Hirzla:
-  the vault stays locked. Update Hirzla.*).
-- An action refused by the policy displays “Refusé par la politique de l'organisation.”
-  (*Refused by the organisation policy.*); an account that has reached its expiry date, “Votre
-  compte a atteint son échéance : le coffre reste fermé. Demandez une prolongation à un
-  propriétaire de l'organisation.” (*Your account has reached its expiry date: the vault stays
-  locked. Ask an owner of the organisation for an extension.*).
+- A policy that the workstation cannot read keeps the vault locked: “The organization policy cannot be read by this version of Hirzla: the vault stays locked. Update Hirzla.”
+- An action refused by the policy displays “Refused by your organization policy.”
+  (*Refused by the organisation policy.*); an account that has reached its expiry date, “Your account has reached its expiry date: the vault stays locked. Ask an owner of the organization for an extension.”
+- A workstation running 2.2.0 or earlier cannot read the `source_maj` rule and refuses to
+  unlock the vault: update all workstations before setting it. See
+  [Update](../installer/mise-a-jour.md#pour-un-administrateur).
 - The policy only applies in Server mode. In Self mode, only local settings exist.
 
 Example file for `hirzla organisation proposer`:
@@ -114,7 +108,7 @@ See [Server, devices, approvals](../cli/serveur.md).
 ## Compatibility { #compatibilite }
 
 Once the policy locker has been registered, `hirzlad` produces version 2 invitation links, which
-Hirzla 2.2.0 refuses. The administrator can still produce a link in the old version with
+Hirzla 2.2.0 or earlier refuses. The administrator can still produce a link in the old version with
 `hirzlad invitation --v1`.
 
 ## Limitations { #limites }

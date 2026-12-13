@@ -6,7 +6,7 @@ description: Limiti di connessione, quote per armadietto, conservazione delle op
 # Limiti, quote e conservazione
 
 Questa pagina riunisce i limiti che `hirzlad` applica, quelli che può regolare, la durata di
-conservazione dei dati e i limiti noti della versione 2.2.0.
+conservazione dei dati e i limiti noti della versione 2.3.0.
 
 ## Limiti di connessione regolabili { #bornes-de-connexion-reglables }
 

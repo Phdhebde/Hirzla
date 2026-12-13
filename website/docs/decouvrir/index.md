@@ -11,7 +11,7 @@ une cryptographie hybride classique et post-quantique, et fonctionne sans compte
 Relié à un serveur `hirzlad` hébergé par votre organisation, il synchronise et partage des
 casiers sans que le serveur puisse lire un seul secret.
 
-Version actuelle : **2.2.0** (3 décembre 2026). Présentation commerciale et contact :
+Version actuelle : **2.3.0** (13 décembre 2026). Présentation commerciale et contact :
 [hirzla.fr](https://hirzla.fr).
 
 ![Accueil de Hirzla, coffre ouvert : nombre de secrets, cartes « Bien démarrer » et navigation par casiers et dossiers](../assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -58,7 +58,7 @@ Le détail, version par version, est dans [État des fonctions](fonctions.md).
 | Serveur aveugle | Le serveur ne reçoit ni ne stocke aucun secret en clair ni aucune clé capable d'en desceller un |
 | Rôles portés par des clés | Avoir un droit, c'est détenir une clé. L'administrateur du serveur ne peut pas s'accorder un accès |
 | Noyau isolé | Les clés vivent dans le seul processus `hirzla-core`. L'application, la ligne de commande et l'extension ne reçoivent que le secret demandé |
-| Hors ligne d'abord | Ni télémétrie ni recherche de mise à jour en ligne. Une panne du serveur n'empêche personne de lire son coffre |
+| Hors ligne d'abord | Ni télémétrie, ni recherche des nouvelles versions sans votre accord (désactivée par défaut). Une panne du serveur n'empêche personne de lire son coffre |
 | Logiciel libre | Code, format du coffre, protocole et modèle de menace sont publics |
 
 Pour le détail : [Comment Hirzla protège vos secrets](../securite/index.md) et

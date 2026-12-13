@@ -18,7 +18,7 @@ un coffre chiffré sur votre poste, avec une cryptographie hybride classique et 
 (ML-KEM, ML-DSA). Il fonctionne seul, sans compte ni réseau, ou relié à un serveur `hirzlad`
 que votre organisation héberge et qui ne peut rien lire.</p>
 
-[Télécharger Hirzla 2.2.0](installer/index.md){ .md-button .md-button--primary }
+[Télécharger Hirzla 2.3.0](installer/index.md){ .md-button .md-button--primary }
 [Découvrir Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
@@ -28,7 +28,7 @@ que votre organisation héberge et qui ne peut rien lire.</p>
 
 ## Hirzla en bref
 
-La version actuelle est la **2.2.0**, publiée le 3 décembre 2026. Hirzla est écrit en Rust,
+La version actuelle est la **2.3.0**, publiée le 13 décembre 2026. Hirzla est écrit en Rust,
 son code et ses spécifications sont publics, et il n'envoie rien sur le réseau tant que vous
 ne l'avez pas relié à un serveur.
 
@@ -60,8 +60,8 @@ jamais détenir une clé capable de les ouvrir.
 
 <div class="hz-carte" markdown>
 ### Hors ligne d'abord
-Ni télémétrie, ni recherche de mise à jour en ligne, ni CDN. Hirzla s'installe et
-s'utilise en réseau isolé.
+Ni télémétrie ni CDN ; la recherche des nouvelles versions est désactivée par défaut.
+Hirzla s'installe et s'utilise en réseau isolé.
 </div>
 
 <div class="hz-carte" markdown>

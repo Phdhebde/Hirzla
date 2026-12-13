@@ -18,7 +18,7 @@ verschlüsselten Tresor auf Ihrem Rechner auf, mit hybrider klassischer und Post
 (ML-KEM, ML-DSA). Er funktioniert eigenständig, ohne Konto und ohne Netzwerk, oder verbunden mit
 einem Server `hirzlad`, den Ihre Organisation betreibt und der nichts lesen kann.</p>
 
-[Hirzla 2.2.0 herunterladen](installer/index.md){ .md-button .md-button--primary }
+[Hirzla 2.3.0 herunterladen](installer/index.md){ .md-button .md-button--primary }
 [Hirzla kennenlernen](decouvrir/index.md){ .md-button }
 
 </div>
@@ -28,7 +28,7 @@ einem Server `hirzlad`, den Ihre Organisation betreibt und der nichts lesen kann
 
 ## Hirzla in Kürze { #hirzla-en-bref }
 
-Die aktuelle Version ist **2.2.0**, veröffentlicht am 3. Dezember 2026. Hirzla ist in Rust
+Die aktuelle Version ist **2.3.0**, veröffentlicht am 13. Dezember 2026. Hirzla ist in Rust
 geschrieben, Code und Spezifikationen sind öffentlich, und es sendet nichts ins Netzwerk, solange
 Sie es nicht mit einem Server verbunden haben.
 
@@ -60,8 +60,8 @@ jemals einen Schlüssel zu besitzen, der sie öffnen könnte.
 
 <div class="hz-carte" markdown>
 ### Offline zuerst { #hors-ligne-dabord }
-Keine Telemetrie, keine Online-Suche nach Updates, kein CDN. Hirzla lässt sich in einem
-isolierten Netzwerk installieren und nutzen.
+Keine Telemetrie, kein CDN; die Suche nach neuen Versionen ist standardmäßig deaktiviert.
+Hirzla lässt sich in einem isolierten Netzwerk installieren und nutzen.
 </div>
 
 <div class="hz-carte" markdown>

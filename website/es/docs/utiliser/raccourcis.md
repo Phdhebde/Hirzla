@@ -6,7 +6,7 @@ description: "Todos los atajos de teclado de Hirzla: paleta Ctrl+K, búsqueda, n
 # Atajos de teclado
 
 Hirzla se maneja con el teclado. Esta página enumera los atajos de la aplicación de escritorio
-2.2.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
+2.3.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
 
 ## Bóveda desbloqueada { #coffre-ouvert }
 
@@ -15,9 +15,9 @@ diálogo.
 
 | Atajo | Efecto |
 | --- | --- |
-| ++ctrl+k++ | Abre la paleta «Rechercher un secret ou une action» (*Buscar un secreto o una acción*) |
-| ++ctrl+f++ | Muestra la lista y coloca el cursor en «Filtrer la liste» (*Filtrar la lista*) |
-| ++ctrl+n++ | Abre «Nouveau secret» (*Nuevo secreto*) |
+| ++ctrl+k++ | Abre la paleta «Buscar un secreto o una acción» |
+| ++ctrl+f++ | Muestra la lista y coloca el cursor en «Filtrar la lista» |
+| ++ctrl+n++ | Abre «Nuevo secreto» |
 | ++ctrl+l++ | Bloquea la bóveda |
 | ++ctrl+g++ | Abre el generador |
 
@@ -52,16 +52,16 @@ Escribir en la búsqueda desde otra vista muestra la lista filtrada.
 
 | Atajo | Efecto |
 | --- | --- |
-| ++escape++ (menú **⋯** abierto) | Cierra el menú «Autres actions» (*Otras acciones*) |
+| ++escape++ (menú **⋯** abierto) | Cierra el menú «Más acciones» |
 | ++escape++ (cuadro de diálogo abierto) | Cierra el cuadro de diálogo sin guardar |
-| ++arrow-left++, ++arrow-right++ (pestañas de **Réglages**, *Ajustes*) | Pasa de una pestaña a otra: Général (*General*), Sécurité (*Seguridad*), Données (*Datos*) |
+| ++arrow-left++, ++arrow-right++ (pestañas de **Ajustes**, *Ajustes*) | Pasa de una pestaña a otra: General, Seguridad, Datos |
 | ++tab++ | Pasa al campo o al botón siguiente |
 
 ## Extensión de navegador { #extension-de-navigateur }
 
 | Atajo | Efecto |
 | --- | --- |
-| ++alt+shift+h++ | «Ouvrir Hirzla sur cette page» (*Abrir Hirzla en esta página*): abre la ventana de la extensión |
+| ++alt+shift+h++ | «Abrir Hirzla en esta página»: abre la ventana de la extensión |
 
 El navegador permite cambiar este atajo: en Firefox, en `about:addons`, menú de la rueda dentada;
 en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
@@ -69,6 +69,5 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 ## Qué no tiene atajo { #ce-qui-na-pas-de-raccourci }
 
 Ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
-icono del área de notificación, o **Saisir dans une application…** (*Escribir en una
-aplicación…*) en la ficha (consulte [Escritura automática](saisie-automatique.md)). Hirzla no añade
+icono del área de notificación, o **Escribir en una aplicación…** en la ficha (consulte [Escritura automática](saisie-automatique.md)). Hirzla no añade
 menú contextual, salvo en los campos de texto.

@@ -6,7 +6,7 @@ description: "Installare il gestore di password Hirzla su un Mac Apple Silicon (
 # Installare Hirzla su macOS
 
 Hirzla si installa su un Mac **Apple Silicon** (M1 e successivi) con macOS 11 o più recente,
-tramite il pacchetto `Hirzla_2.2.0_aarch64.pkg` o tramite Homebrew. Il pacchetto non è firmato
+tramite il pacchetto `Hirzla_2.3.0_aarch64.pkg` o tramite Homebrew. Il pacchetto non è firmato
 da un account Apple Developer: Gatekeeper si rifiuta quindi di aprirlo al primo tentativo, ed
 è necessario autorizzarlo nelle Impostazioni di Sistema.
 
@@ -17,7 +17,7 @@ da un account Apple Developer: Gatekeeper si rifiuta quindi di aprirlo al primo 
 
 ## Con il pacchetto `.pkg` { #avec-le-paquet-pkg }
 
-1. Scarichi `Hirzla_2.2.0_aarch64.pkg` e `SHA256SUMS`, poi verifichi il checksum
+1. Scarichi `Hirzla_2.3.0_aarch64.pkg` e `SHA256SUMS`, poi verifichi il checksum
    ([Scaricare](index.md#verifier-le-fichier-telecharge)).
 2. Faccia doppio clic sul pacchetto. macOS indica che non può verificare lo sviluppatore.
    Faccia clic su **OK**, e non su **Sposta nel Cestino**.
@@ -35,7 +35,7 @@ usi le Impostazioni di Sistema come indicato sopra.
 Può anche installare il pacchetto dal Terminale, il che evita l'avviso:
 
 ```sh
-sudo installer -pkg Hirzla_2.2.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /
 ```
 
 !!! warning "Limitazione"
@@ -77,19 +77,18 @@ avvia: reinstalli tramite il pacchetto.
 
 ## Primo avvio { #premier-lancement }
 
-L'applicazione avvia il nucleo, poi mostra la schermata **Bienvenue dans Hirzla**
-(*Benvenuto in Hirzla*). Faccia clic su **Créer mon coffre** (*Crea la mia cassaforte*) e
+L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**. Faccia clic su **Crea la mia cassaforte** e
 scelga la Sua password principale.
 
-![Passaggio «Choisissez votre mot de passe maître» della creazione della cassaforte, con i criteri «Au moins 12 caractères» e «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Passaggio «Choisissez votre mot de passe maître» della creazione della cassaforte, con i criteri «Au moins 12 caractères» e «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Passaggio «Scelga la Sua password principale» della creazione della cassaforte, con i criteri «Almeno 12 caratteri» e «Le due voci coincidono»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Passaggio «Scelga la Sua password principale» della creazione della cassaforte, con i criteri «Almeno 12 caratteri» e «Le due voci coincidono»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 
 ## Touch ID e Secure Enclave { #touch-id-et-secure-enclave }
 
 Una volta creata la cassaforte, può sbloccarla con Touch ID o con una chiave di sicurezza
-FIDO2 (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
+FIDO2 (**Impostazioni › Sicurezza › Sblocco**).
 Touch ID si basa su una crittografia classica: è disattivato per impostazione predefinita e si
 autorizza dopo un avviso. La cassaforte legata alla Secure Enclave del Mac esiste solo da riga
 di comando (`hirzla methods bind`). Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md).

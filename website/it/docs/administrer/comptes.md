@@ -16,12 +16,12 @@ di chiavi pubbliche, ne verifica l'impronta tramite un altro canale, poi lo iscr
 
 | Passaggio | Chi | Come |
 | --- | --- | --- |
-| 1. Esportare la propria identità | Il membro | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Server › La Sua identità › Salva la Sua chiave pubblica…*), oppure `hirzla serveur identite --sortie membre.pub` |
+| 1. Esportare la propria identità | Il membro | **Server › La Sua identità › Salva la Sua chiave pubblica…**, oppure `hirzla serveur identite --sortie membre.pub` |
 | 2. Trasmettere il file e l'impronta della propria chiave | Il membro | Il file con qualsiasi mezzo; l'impronta (20 caratteri) tramite un **altro canale** (telefono, di persona) |
 | 3. Creare l'account | L'amministratore | `hirzlad admin creer-compte` |
 | 4. Produrre il link di invito | L'amministratore | `hirzlad invitation` (una volta per tutti) |
 | 5. Trasmettere il link e l'impronta del server | L'amministratore | Il link tramite messaggistica interna, l'impronta del server tramite un altro canale |
-| 6. Unirsi | Il membro | **Serveur › Rejoindre un serveur** (*Server › Unisciti a un server*), oppure `hirzla serveur rejoindre LIEN` ([Unirsi a un server](../equipe/index.md)) |
+| 6. Unirsi | Il membro | **Server › Unirsi a un server**, oppure `hirzla serveur rejoindre LIEN` ([Unirsi a un server](../equipe/index.md)) |
 
 L'ordine dei passaggi 3 e 6 può essere invertito: una postazione che si unisce prima della
 creazione del proprio account viene collegata, ma il server la riconosce solo una volta creato
@@ -125,10 +125,7 @@ L'uscita si gestisce dalle postazioni:
 
 ## Tipi di account e armadietto dei criteri { #types-de-compte-et-casier-de-politique }
 
-!!! info "Prossima versione"
-    Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-
-La prossima versione introduce dei tipi di account (interno, fornitore esterno, macchina) e un
+Dalla versione 2.3.0, Hirzla prevede dei tipi di account (interno, fornitore esterno, macchina) e un
 criterio dell'organizzazione, pubblicati da un proprietario in uno **armadietto dei criteri**
 (ADR 0086). L'amministratore non sceglie né cambia il tipo di un account; il suo ruolo si
 limita a:
@@ -148,7 +145,7 @@ limita a:
    o precedente rifiuta un link versione 2: l'opzione `--v1` produce ancora un link
    versione 1.
 
-In questa versione, il server rifiuta anche la sessione di un account la cui scadenza è
+Il server rifiuta anche la sessione di un account la cui scadenza è
 passata. La registrazione dell'armadietto dei criteri porta la directory dei dati alla
 versione 6, senza ritorno possibile ([Aggiornare `hirzlad`](mise-a-jour.md)). Veda anche
 [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).

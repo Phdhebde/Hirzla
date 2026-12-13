@@ -17,12 +17,12 @@ prüfen deren Fingerabdruck über einen anderen Kanal und tragen sie dann ein.
 
 | Schritt | Wer | Wie |
 | --- | --- | --- |
-| 1. Die eigene Identität exportieren | Das Mitglied | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Server › Ihre Identität › Ihren öffentlichen Schlüssel speichern…*) oder `hirzla serveur identite --sortie membre.pub` |
+| 1. Die eigene Identität exportieren | Das Mitglied | **Server › Ihre Identität › Öffentlichen Schlüssel speichern…** oder `hirzla serveur identite --sortie membre.pub` |
 | 2. Die Datei und den Fingerabdruck des eigenen Schlüssels übermitteln | Das Mitglied | Die Datei auf beliebigem Weg; den Fingerabdruck (20 Zeichen) über einen **anderen Kanal** (Telefon, persönlich) |
 | 3. Das Konto anlegen | Die Administration | `hirzlad admin creer-compte` |
 | 4. Den Einladungslink erzeugen | Die Administration | `hirzlad invitation` (einmal für alle) |
 | 5. Den Link und den Fingerabdruck des Servers übermitteln | Die Administration | Den Link per interner Nachricht, den Fingerabdruck des Servers über einen anderen Kanal |
-| 6. Beitreten | Das Mitglied | **Serveur › Rejoindre un serveur** (*Server › Einem Server beitreten*) oder `hirzla serveur rejoindre LIEN` ([Einem Server beitreten](../equipe/index.md)) |
+| 6. Beitreten | Das Mitglied | **Server › Einem Server beitreten** oder `hirzla serveur rejoindre LIEN` ([Einem Server beitreten](../equipe/index.md)) |
 
 Die Reihenfolge der Schritte 3 und 6 kann sich umkehren: Ein Arbeitsplatz, der vor dem Anlegen
 seines Kontos beitritt, wird verbunden, aber der Server erkennt ihn erst an, wenn das Konto
@@ -127,11 +127,8 @@ löschen**. Das Ausscheiden wird von den Arbeitsplätzen aus geregelt:
 
 ## Kontotypen und Richtlinien-Schließfach { #types-de-compte-et-casier-de-politique }
 
-!!! info "Nächste Version"
-    Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
-
-Die nächste Version führt Kontotypen (intern, externer Dienstleister, Maschine) und eine
-Organisationsrichtlinie ein, die ein Eigentümer in einem **Richtlinien-Schließfach** veröffentlicht
+Seit Version 2.3.0 kennt Hirzla Kontotypen (intern, externer Dienstleister, Maschine) und eine
+Organisationsrichtlinie, die ein Eigentümer in einem **Richtlinien-Schließfach** veröffentlicht
 (ADR 0086). Die Administration wählt oder ändert den Typ eines Kontos nicht; ihre Aufgabe
 beschränkt sich darauf:
 
@@ -151,7 +148,7 @@ beschränkt sich darauf:
    Version 2.2.0 oder älter lehnt einen Link in Version 2 ab: Die Option `--v1` erzeugt weiterhin
    einen Link in Version 1.
 
-In dieser Version lehnt der Server außerdem die Sitzung eines Kontos ab, dessen Ablaufdatum
+Der Server lehnt außerdem die Sitzung eines Kontos ab, dessen Ablaufdatum
 überschritten ist. Die Registrierung des Richtlinien-Schließfachs hebt das Datenverzeichnis auf
 Version 6, ohne Rückweg ([`hirzlad` aktualisieren](mise-a-jour.md)). Siehe auch
 [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).

@@ -5,7 +5,7 @@ description: "Domande frequenti su Hirzla, gestore di password open source: prez
 
 # Domande frequenti
 
-Risposte brevi alle domande più comuni su Hirzla, versione 2.2.0. Ogni risposta rimanda alla pagina
+Risposte brevi alle domande più comuni su Hirzla, versione 2.3.0. Ogni risposta rimanda alla pagina
 che tratta l'argomento in dettaglio.
 
 ## Informazioni generali { #generalites }
@@ -47,8 +47,11 @@ Vedere [Hirzla su uno smartphone](../installer/telephones.md).
 
 ### Hirzla ha bisogno di Internet? { #hirzla-a-t-il-besoin-dinternet }
 
-No. Hirzla si installa e si usa senza rete; non invia alcuna telemetria e non cerca aggiornamenti
-online. In modalità Server, il nucleo si connette unicamente al server a cui l'avete collegato.
+No. Hirzla si installa e si usa senza rete; non invia alcuna telemetria. In modalità Server, il
+nucleo si connette unicamente al server a cui l'avete collegato. L'applicazione desktop può
+cercare le nuove versioni, ma questa funzione è disattivata per impostazione predefinita: nulla
+esce dalla postazione finché voi, o la vostra organizzazione, non la attivate
+([Aggiornare Hirzla](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)).
 Vedere [Distribuire in una rete isolata](../guides/reseau-isole.md).
 
 ### Bisogna creare un account? { #faut-il-creer-un-compte }
@@ -61,16 +64,16 @@ account sul proprio server, a partire dalla vostra chiave pubblica.
 
 ### Come importo le mie password da KeePass? { #comment-importer-mes-mots-de-passe-depuis-keepass }
 
-Nell'applicazione, aprite **Réglages** (*Impostazioni*) › Données ›
-**Importer depuis KeePass (KDBX)…** (*Importa da KeePass (KDBX)…*) e scegliete il vostro database.
+Nell'applicazione, aprite **Impostazioni** › Données ›
+**Importa da KeePass (KDBX)…** e scegliete il vostro database.
 Sono accettati i database KDBX 3.1 e 4, con password, file chiave o entrambi; i gruppi diventano
 cartelle e gli allegati vengono conservati. Vedere
 [Passare da KeePass a Hirzla](../guides/quitter-keepass.md).
 
 ### Come importo da Chrome, Firefox, Bitwarden o 1Password? { #comment-importer-depuis-chrome-firefox-bitwarden-ou-1password }
 
-Esportate le vostre credenziali in formato CSV, poi usate **Réglages** › Données ›
-**Importer un fichier CSV…** (*Importa un file CSV…*). Hirzla riconosce le colonne dalla loro
+Esportate le vostre credenziali in formato CSV, poi usate **Impostazioni** › Données ›
+**Importa un file CSV…**. Hirzla riconosce le colonne dalla loro
 intestazione (titolo, nome utente, password, indirizzo, note, gruppo). I codici TOTP di un file
 CSV non vengono importati. Eliminate poi il file CSV: contiene le vostre password in chiaro. Vedere
 [Importare da CSV](../guides/migrer-csv.md).
@@ -97,7 +100,7 @@ creazione. Vedere [Passkey](../utiliser/cles-d-acces.md).
 
 ### Posso aprire la mia cassaforte con Windows Hello, Touch ID o una chiave FIDO2? { #puis-je-ouvrir-mon-coffre-avec-windows-hello-touch-id-ou-une-cle-fido2 }
 
-Sì, dalla versione 1.1.0, in **Réglages** › Sécurité › Déverrouillage. Una chiave FIDO2 deve
+Sì, dalla versione 1.1.0, in **Impostazioni** › Sécurité › Déverrouillage. Una chiave FIDO2 deve
 supportare l'estensione `hmac-secret`. Windows Hello e Touch ID sono disattivati per impostazione
 predefinita, perché si basano su algoritmi classici: li autorizzate dopo un avviso. La password
 principale resta sempre valida. Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md).
@@ -112,7 +115,7 @@ della cassaforte. Vedere [Kit di recupero](../utiliser/recouvrement.md).
 ### Come scelgo una buona password principale? { #comment-choisir-un-bon-mot-de-passe-maitre }
 
 Usate una passphrase di almeno sei parole estratte a caso, per esempio con la modalità
-**Phrase de passe** (*Passphrase*) del generatore di Hirzla, e non riutilizzatela da nessuna
+**Passphrase** del generatore di Hirzla, e non riutilizzatela da nessuna
 parte. L'applicazione richiede almeno 12 caratteri. Vedere
 [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
 

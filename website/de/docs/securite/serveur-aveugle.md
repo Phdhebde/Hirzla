@@ -106,7 +106,7 @@ Ein verdächtiges Protokoll wird nie von selbst wieder gesund. Siehe
     **Austausch von Köpfen zwischen Arbeitsplätzen: teilweise.** Die Spezifikation sieht vor, dass
     jeder Arbeitsplatz regelmäßig seinen Kopf des Protokolls in einer Operation `Checkpoint`
     veröffentlicht, damit eine Gabelung (zwei verschiedene Protokolle, die zwei Arbeitsplätzen
-    gezeigt werden) beweisbar wird. In 2.2.0 **prüft** der Kern die empfangenen
+    gezeigt werden) beweisbar wird. In 2.3.0 **prüft** der Kern die empfangenen
     `Checkpoint`-Köpfe, **gibt aber selbst keine aus**. Eine abweichende Sicht, die zwei
     Arbeitsplätzen, die nicht miteinander kommunizieren, dauerhaft gezeigt wird, wird auf diesem
     Weg also nicht erkannt. Kein externer Zeuge zeichnet die Köpfe mit.
@@ -128,7 +128,7 @@ Einzelheiten: [Zustimmungen und Quorum](../equipe/accords.md) und
 ## Widerruf { #revocation }
 
 - **Ein Gerät widerrufen**: Der Mitgliedsschlüssel signiert den Widerruf, der Schlüssel jedes
-  betroffenen Schließfachs wird gewechselt, und die Liste **Vos appareils** (*Ihre Geräte*) zeigt
+  betroffenen Schließfachs wird gewechselt, und die Liste **Ihre Geräte** zeigt
   die Geheimnisse an, die das Gerät lesen konnte und die geändert werden müssen. Bei seiner
   nächsten Verbindung prüft das widerrufene Gerät den Widerruf und löscht seine geteilten
   Schließfächer und seine Serververbindung. Dieses Löschen ist kooperativ: Ein offline

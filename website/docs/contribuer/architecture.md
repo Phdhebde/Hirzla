@@ -95,7 +95,7 @@ restrictive sur le processus. Le détail et les limites sont dans
 | Poste ↔ serveur | TLS 1.3 avec échange de clé hybride, puis authentification par les clés hybrides du serveur et de l'appareil, liée à la session. Tout contenu est déjà chiffré de bout en bout avant d'entrer dans le canal (ADR 0003, 0032). |
 | Administration du serveur | Port distinct, certificat client exigé, outil `hirzlad admin` (ADR 0028, 0053). |
 | Serveur ↔ sceau | La clé racine du serveur est partagée entre dépositaires par Shamir ; le serveur démarre scellé et attend un quorum de parts. |
-| Éditeur ↔ poste | Manifeste des clients et paquets de mise à jour signés par la clé d'éditeur hybride ; aucune vérification en ligne (ADR 0042, 0043, 0063). |
+| Éditeur ↔ poste | Manifeste des clients, paquets de mise à jour et avis de version signés par la clé d'éditeur hybride ; aucune vérification de révocation en ligne. La recherche des nouvelles versions de l'application est désactivée par défaut (ADR 0042, 0043, 0063, 0094). |
 
 ## Pour aller plus loin
 

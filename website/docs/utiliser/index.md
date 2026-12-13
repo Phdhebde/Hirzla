@@ -7,7 +7,7 @@ description: "Créer votre coffre-fort de mots de passe Hirzla en quatre étapes
 
 Au premier lancement, Hirzla vous guide en quatre étapes : bienvenue, mot de passe maître, kit
 de recouvrement, premiers secrets. Vous obtenez un coffre local en mode Self, chiffré sur votre
-poste, qui fonctionne sans serveur et hors ligne. Ce parcours est celui de la version 2.2.0.
+poste, qui fonctionne sans serveur et hors ligne. Ce parcours est celui de la version 2.3.0.
 
 Hirzla doit d'abord être [installé](../installer/index.md). Au démarrage, l'application affiche
 « Connexion au noyau… » le temps de lancer le noyau, le processus qui seul détient les clés. Si

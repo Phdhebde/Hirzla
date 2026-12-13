@@ -11,11 +11,11 @@ clásica y poscuántica, y funciona sin cuenta ni red. Conectado a un servidor `
 por su organización, sincroniza y comparte casilleros sin que el servidor pueda leer un solo
 secreto.
 
-Versión actual: **2.2.0** (3 de diciembre de 2026). Presentación comercial y contacto:
+Versión actual: **2.3.0** (13 de diciembre de 2026). Presentación comercial y contacto:
 [hirzla.fr](https://hirzla.fr/es/).
 
-![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Bien démarrer» y navegación por casilleros y carpetas](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Bien démarrer» y navegación por casilleros y carpetas](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Primeros pasos» y navegación por casilleros y carpetas](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Primeros pasos» y navegación por casilleros y carpetas](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Lo que guarda Hirzla { #ce-que-hirzla-range }
 
@@ -57,7 +57,7 @@ El detalle, versión por versión, está en [Estado de las funciones](fonctions.
 | Servidor ciego | El servidor no recibe ni almacena ningún secreto en claro ni ninguna clave capaz de desellar uno |
 | Roles basados en claves | Tener un derecho es poseer una clave. El administrador del servidor no puede concederse acceso |
 | Núcleo aislado | Las claves viven únicamente en el proceso `hirzla-core`. La aplicación, la línea de comandos y la extensión solo reciben el secreto solicitado |
-| Sin conexión ante todo | Ni telemetría ni búsqueda de actualizaciones en línea. Una caída del servidor no impide a nadie leer su bóveda |
+| Sin conexión ante todo | Ni telemetría, ni búsqueda de nuevas versiones sin su consentimiento (desactivada por defecto). Una caída del servidor no impide a nadie leer su bóveda |
 | Software libre | El código, el formato de la bóveda, el protocolo y el modelo de amenazas son públicos |
 
 Para más detalle: [Cómo protege Hirzla sus secretos](../securite/index.md) y

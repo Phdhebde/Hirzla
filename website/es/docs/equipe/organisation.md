@@ -1,20 +1,17 @@
 ---
 title: Tipos de cuenta y política de la organización
-description: "Tipos de cuenta (interna, proveedor externo, máquina) y política firmada de la organización en Hirzla, modo Servidor: próxima versión, solo por CLI."
+description: "Tipos de cuenta (interna, proveedor externo, máquina) y política firmada de la organización en Hirzla, modo Servidor, por línea de comandos, desde la versión 2.3.0."
 ---
 
 # Tipos de cuenta y política de la organización
 
 Los tipos de cuenta y la política de la organización permiten a los propietarios de una
 organización imponer reglas a las bóvedas vinculadas a su servidor: plazo máximo de bloqueo,
-métodos de desbloqueo permitidos, exportación prohibida, vencimiento de un proveedor externo.
-Estas funciones (ADR 0086, lote A, en francés) no forman parte de **ninguna versión publicada**:
-existen en la rama de desarrollo, solo por línea de comandos.
+métodos de desbloqueo permitidos, exportación prohibida, vencimiento de un proveedor externo,
+origen de actualización. Estas funciones (ADR 0086, lote A, en francés) existen desde la versión
+2.3.0, solo por línea de comandos.
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-Todo lo que sigue describe esa rama. La aplicación de escritorio no tiene **ninguna pantalla**
+La aplicación de escritorio no tiene **ninguna pantalla**
 para estas funciones: solo muestra los mensajes de rechazo que provocan. Proponer una política
 desde la aplicación responde «Une politique d'organisation se propose avec « hirzla
 organisation ».» (*una política de la organización se propone con «hirzla organisation»*).
@@ -64,21 +61,19 @@ de los propietarios del casillero de política, como las demás [aprobaciones](a
 | `presse_papiers_max` | Plazo máximo de borrado del portapapeles | Segundos, de 5 a 600 |
 | `copie_entre_coffres` | Copia de secretos a otra bóveda | `oui` o `non` |
 | `export` | Exportación cifrada de un casillero | `oui` o `non` |
+| `source_maj` | Origen de la búsqueda de actualizaciones (regla 11) | `aucune` (búsqueda prohibida) o una dirección `https://` (origen impuesto) |
 
 - Para cada ajuste, el núcleo aplica el más estricto entre la regla y el ajuste local de la
   bóveda. El ajuste local no se sobrescribe: vuelve a tener efecto si la regla desaparece.
 - La contraseña maestra y el kit de recuperación siempre están permitidos, para que una
   política nunca deje una bóveda imposible de desbloquear.
 - Sin política, la copia entre bóvedas está prohibida; de todos modos, aún no existe en Hirzla.
-- Una política que el equipo no sabe leer mantiene la bóveda bloqueada: «La politique de
-  l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste fermé.
-  Mettez Hirzla à jour.» (*esta versión de Hirzla no puede leer la política de la
-  organización: la bóveda permanece bloqueada; actualice Hirzla*).
-- Una acción rechazada por la política muestra «Refusé par la politique de l'organisation.»
-  (*rechazado por la política de la organización*); una cuenta vencida, «Votre compte a atteint
-  son échéance : le coffre reste fermé. Demandez une prolongation à un propriétaire de
-  l'organisation.» (*su cuenta ha vencido: la bóveda permanece bloqueada; pida una prórroga a
-  un propietario de la organización*).
+- Una política que el equipo no sabe leer mantiene la bóveda bloqueada: «Esta versión de Hirzla no puede leer la política de la organización: la bóveda sigue bloqueada. Actualice Hirzla.»
+- Una acción rechazada por la política muestra «Rechazado por la política de la organización.»
+  (*rechazado por la política de la organización*); una cuenta vencida, «Su cuenta ha llegado a su fecha de vencimiento: la bóveda sigue bloqueada. Solicite una prórroga a un propietario de la organización.»
+- Un equipo 2.2.0 o anterior no sabe leer la regla `source_maj` y se niega a abrir la bóveda:
+  actualice todos los equipos antes de establecerla. Consulte
+  [Actualizar](../installer/mise-a-jour.md#pour-un-administrateur).
 - La política solo se aplica en modo Servidor. En modo Self, solo existen los ajustes locales.
 
 Ejemplo de archivo para `hirzla organisation proposer`:
@@ -113,7 +108,7 @@ Consulte [Servidor, dispositivos, aprobaciones](../cli/serveur.md).
 ## Compatibilidad { #compatibilite }
 
 Una vez registrado el casillero de política, `hirzlad` genera enlaces de invitación versión 2,
-que Hirzla 2.2.0 rechaza. El administrador todavía puede generar un enlace de la versión
+que Hirzla 2.2.0 o anterior rechaza. El administrador todavía puede generar un enlace de la versión
 anterior con `hirzlad invitation --v1`.
 
 ## Limitaciones { #limites }

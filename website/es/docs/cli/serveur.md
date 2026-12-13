@@ -114,7 +114,7 @@ hirzla serveur sync
 
 | Comando | Efecto |
 | --- | --- |
-| `serveur etat` | Dirección del servidor, huella (verificada o no), estado del registro de claves y, para cada casillero compartido: identificador, nombre, su rol, modificaciones por enviar, pendientes, en cuarentena, acceso retirado, escrituras congeladas. En modo Self: «Aucun serveur rattaché (mode Self).» (*ningún servidor vinculado, modo Self*) |
+| `serveur etat` | Dirección del servidor, huella (verificada o no), estado del registro de claves y, para cada casillero compartido: identificador, nombre, su rol, modificaciones por enviar, pendientes, en cuarentena, acceso retirado, escrituras congeladas. En modo Self: «Ningún servidor vinculado (modo Self).» |
 | `serveur sync` | Sincroniza los casilleros compartidos y muestra, por casillero, las operaciones recibidas, enviadas y rechazadas, y un posible acceso retirado. |
 
 ```sh
@@ -261,8 +261,8 @@ hirzla accord repondre 7c41 accepter
 ```
 
 Antes de aceptar, verifique de viva voz que la solicitud procede realmente de su autor. Tras
-`accord envoyer`, la CLI 2.2.0 aconseja «hirzla sync»: el comando exacto es `hirzla serveur sync`
-(corregido en la próxima versión).
+`accord envoyer`, la CLI aconseja `hirzla serveur sync` (las versiones 2.2.0 y anteriores
+aconsejaban por error «hirzla sync»).
 
 ### `accord voir`, `accord signer`, `accord ajouter` { #accord-voir-accord-signer-accord-ajouter }
 
@@ -360,12 +360,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 
 ## Organización { #organisation }
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
-
-Los comandos `organisation` gestionan los tipos de cuenta (interna, proveedor externo,
-máquina) y la política de la organización de un servidor. No figuran en ninguna versión
-publicada; su forma aún puede cambiar. Consulte
+Desde la versión 2.3.0. Los comandos `organisation` gestionan los tipos de cuenta (interna,
+proveedor externo, máquina) y la política de la organización de un servidor. La aplicación de
+escritorio todavía no tiene pantalla para estas funciones. Consulte
 [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
 ```text
@@ -377,7 +374,7 @@ hirzla organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
 hirzla organisation proposer FICHIER
 ```
 
-| Comando | Efecto previsto |
+| Comando | Efecto |
 | --- | --- |
 | `organisation politique` | Política aplicada a la bóveda: tipo de cuenta, fecha de vencimiento, casillero de política, reglas y ajustes impuestos. |
 | `organisation creer-politique` | Crea el casillero de política (una sola vez) y escribe su identificador y su huella, que deben transmitirse al administrador del servidor. |

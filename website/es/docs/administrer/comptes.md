@@ -16,12 +16,12 @@ recibe un archivo de claves públicas, verifica su huella por otro canal y despu
 
 | Paso | Quién | Cómo |
 | --- | --- | --- |
-| 1. Exportar su identidad | El miembro | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Servidor › Su identidad › Guardar su clave pública…*), o `hirzla serveur identite --sortie membre.pub` |
+| 1. Exportar su identidad | El miembro | **Servidor › Su identidad › Guardar su clave pública…**, o `hirzla serveur identite --sortie membre.pub` |
 | 2. Transmitir el archivo y la huella de su clave | El miembro | El archivo por cualquier medio; la huella (20 caracteres) por **otro canal** (teléfono, en persona) |
 | 3. Crear la cuenta | El administrador | `hirzlad admin creer-compte` |
 | 4. Generar el enlace de invitación | El administrador | `hirzlad invitation` (una vez para todos) |
 | 5. Transmitir el enlace y la huella del servidor | El administrador | El enlace por mensajería interna, la huella del servidor por otro canal |
-| 6. Unirse | El miembro | **Serveur › Rejoindre un serveur** (*Servidor › Unirse a un servidor*), o `hirzla serveur rejoindre LIEN` ([Unirse a un servidor](../equipe/index.md)) |
+| 6. Unirse | El miembro | **Servidor › Unirse a un servidor**, o `hirzla serveur rejoindre LIEN` ([Unirse a un servidor](../equipe/index.md)) |
 
 El orden de los pasos 3 y 6 puede invertirse: un equipo que se une antes de que se cree su
 cuenta queda vinculado, pero el servidor solo lo reconoce una vez creada la cuenta.
@@ -125,10 +125,7 @@ salida se gestiona desde los equipos:
 
 ## Tipos de cuenta y casillero de política { #types-de-compte-et-casier-de-politique }
 
-!!! info "Próxima versión"
-    Disponible en la rama de desarrollo, aún no en una versión publicada (2.2.0).
-
-La próxima versión introduce tipos de cuenta (interna, proveedor externo, máquina) y una
+Desde la versión 2.3.0, Hirzla tiene tipos de cuenta (interna, proveedor externo, máquina) y una
 política de la organización, publicados por un propietario en un **casillero de política**
 (ADR 0086). El administrador no elige ni cambia el tipo de una cuenta; su papel se limita a:
 
@@ -146,7 +143,7 @@ política de la organización, publicados por un propietario en un **casillero d
    invitation` lo hace automáticamente en cuanto está registrado. Un equipo con la versión 2.2.0
    o anterior rechaza un enlace versión 2: la opción `--v1` sigue generando un enlace versión 1.
 
-En esta versión, el servidor también rechaza la sesión de una cuenta cuyo vencimiento ha pasado.
+El servidor también rechaza la sesión de una cuenta cuyo vencimiento ha pasado.
 El registro del casillero de política hace pasar el directorio de datos a la versión 6, sin
 vuelta atrás posible ([Actualizar `hirzlad`](mise-a-jour.md)). Véase también
 [Tipos de cuenta y política de la organización](../equipe/organisation.md).

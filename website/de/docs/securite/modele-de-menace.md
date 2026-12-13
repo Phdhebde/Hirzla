@@ -5,7 +5,7 @@ description: "Bedrohungsmodell des Passwort-Managers Hirzla: Schutzgüter, Angre
 
 # Bedrohungsmodell und Grenzen
 
-Diese Seite erklärt, vor wem und wovor Hirzla 2.2.0 Ihre Geheimnisse schützt, und vor allem, wovor
+Diese Seite erklärt, vor wem und wovor Hirzla 2.3.0 Ihre Geheimnisse schützt, und vor allem, wovor
 es sie nicht schützt. Der Ausgangspunkt ist pessimistisch: Festplatte, Netzwerk, Server und eine
 einzelne Administratorin oder ein einzelner Administrator gelten als feindlich, und es wird
 angenommen, dass der heutige Datenverkehr aufgezeichnet wird, um später von einem Quantencomputer
@@ -16,7 +16,7 @@ Das Referenzdokument ist
 ergänzt durch das [Sicherheitsziel](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md) (auf Französisch).
 Beide Dokumente stammen vom 2026-11-15 und hinken dem Code in einigen Punkten hinterher
 (Hardware-Entsperrung, Einfrieren, Zustimmungen und Quarantäne wurden seitdem ausgeliefert). Diese
-Seite gibt den Stand von Version 2.2.0 wieder.
+Seite gibt den Stand von Version 2.3.0 wieder.
 
 ## Was geschützt wird (die Schutzgüter) { #ce-qui-est-protege-les-actifs }
 
@@ -136,7 +136,7 @@ Eigentümern und dem Standardquorum von 2 kann der jüngere den älteren nicht e
 ### Ein gestohlenes und entsperrtes Zertifizierungsgerät { #un-appareil-de-certification-vole-et-deverrouille }
 
 Es kann im Namen des Mitglieds Geräte von Angreifern zertifizieren. Das wird **erkannt** (Warnung
-„appareil inconnu inscrit à votre nom“, *unbekanntes Gerät in Ihrem Namen registriert*), aber nicht
+„Unbekanntes Gerät auf Ihren Namen eingetragen“, *unbekanntes Gerät in Ihrem Namen registriert*), aber nicht
 verhindert. Widerrufen Sie das fremde Gerät.
 
 ### Die Lieferkette { #la-chaine-de-livraison }
@@ -146,6 +146,14 @@ verhindert. Widerrufen Sie das fremde Gerät.
   [ADR 0073](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0073-signature-des-manifestes-dans-la-ci.md) (auf Französisch)).
 - Keine Online-Prüfung: Ein widerrufenes Zertifikat oder ein widerrufener Schlüssel bleibt bis zur
   nächsten Aktualisierung akzeptiert.
+- Die Suche nach neuen Versionen der Desktop-Anwendung
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  auf Französisch) ist standardmäßig deaktiviert. Wenn der Nutzer, die Organisationsrichtlinie oder
+  die Verwaltungsdatei des Rechners sie aktiviert, vertraut sie nur einer mit dem
+  Herausgeberschlüssel signierten Versionsmitteilung und prüft den SHA-384-Fingerabdruck des
+  Installationsprogramms vor dem Start. Eine abgeschnittene oder umgeleitete Quelle kann neue
+  Mitteilungen zurückhalten, aber keine fälschen: Sie wird nach 30 Tagen ohne Antwort oder beim
+  Ablauf der Mitteilung als „stumm“ gemeldet.
 - Wer in das Installationsverzeichnis schreiben kann, kann eine vollständige ältere Version neu
   installieren. Die Installationsprogramme (MSI, deb, rpm, pkg) verhindern kein Zurücksetzen.
 

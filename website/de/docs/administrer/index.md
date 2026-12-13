@@ -12,7 +12,7 @@ Schlüssel und ein signiertes Audit-Protokoll. Er ist **blind**: Er empfängt, s
 protokolliert kein Geheimnis im Klartext und keinen Schlüssel, der eines entschlüsseln könnte.
 
 Dieser Teil richtet sich an die Administratorin oder den Administrator des Servers. Er beschreibt
-die veröffentlichte Version 2.2.0; was nur im Entwicklungszweig existiert, ist gekennzeichnet.
+die veröffentlichte Version 2.3.0; was nur im Entwicklungszweig existiert, ist gekennzeichnet.
 
 ## Was `hirzlad` tut { #ce-que-fait-hirzlad }
 

@@ -6,7 +6,7 @@ description: Bornes de connexion, quotas par casier, rétention des opérations 
 # Limites, quotas et rétention
 
 Cette page rassemble les bornes que `hirzlad` applique, celles que vous pouvez régler, la
-durée de rétention des données et les limites connues de la version 2.2.0.
+durée de rétention des données et les limites connues de la version 2.3.0.
 
 ## Bornes de connexion réglables
 

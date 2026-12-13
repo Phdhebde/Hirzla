@@ -96,7 +96,7 @@ A suspect log never becomes healthy again on its own. See
 !!! warning "Limitation"
     **Exchange of heads between workstations: partial.** The specification provides for each
     workstation to periodically publish its log head in a `Checkpoint` operation, so that a fork
-    (two different logs shown to two workstations) becomes provable. In 2.2.0, the core
+    (two different logs shown to two workstations) becomes provable. In 2.3.0, the core
     **verifies** the `Checkpoint` heads it receives, but **emits none**. A divergent view shown
     persistently to two workstations that do not talk to each other is therefore not detected by
     this means. No external witness co-signs the heads.
@@ -119,7 +119,7 @@ Details: [Approvals and quorum](../equipe/accords.md) and
 ## Revocation { #revocation }
 
 - **Revoking a device**: the member key signs the revocation, the key of each locker concerned
-  is rotated, and the **Vos appareils** (*Your devices*) list shows the secrets the device could
+  is rotated, and the **Your devices** list shows the secrets the device could
   read and which must be changed. At its next connection, the revoked device verifies the
   revocation and erases its shared lockers and its connection to the server. This erasure is
   cooperative: a device that stays offline or has been modified does not apply it. The server

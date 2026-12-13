@@ -55,11 +55,16 @@ tourne encore. Fermez votre session ou redémarrez le poste.
 
 1. **Le serveur d'abord**, quand les notes de version le demandent. C'était le cas pour la
    2.1.0 (sans serveur à jour, un appareil révoqué n'efface rien) et pour la 2.2.0 (limites de
-   ressources du serveur). Mettez à jour `hirzla-audit-verify` en même temps que `hirzlad`.
+   ressources du serveur). Pour la 2.3.0, sauvegardez le répertoire de données du serveur avant
+   de le mettre à jour : il peut passer en version 6, sans retour. Mettez à jour
+   `hirzla-audit-verify` en même temps que `hirzlad`.
    Voir [Mettre à jour le serveur](../administrer/mise-a-jour.md).
-2. **Les postes ensuite**, chacun à son rythme.
+2. **Les postes ensuite**, chacun à son rythme. Avant de poser la règle 11 (clé `source_maj`)
+   dans une politique d'organisation, mettez à jour tous les postes : un poste 2.2.0 ou
+   antérieur refuse d'ouvrir un coffre dont la politique porte cette règle.
 
-Le protocole de synchronisation n'a pas changé de la 1.0.0 à la 2.2.0 : un poste et un
+Le protocole de synchronisation reste en version 1 de la 1.0.0 à la 2.3.0 (la 2.3.0 n'y fait
+que des ajouts compatibles) : un poste et un
 serveur de versions différentes continuent de se synchroniser. Dans un casier partagé qui
 utilise des dossiers, tous les postes doivent avoir au moins la 1.1.0.
 
@@ -95,9 +100,6 @@ le `.pkg`. Avec deb ou rpm, préférez le nouveau paquet, pour que le gestionnai
 reste à jour. Détails : [Mise à jour hors ligne](../cli/mise-a-jour.md).
 
 ## Mise à jour depuis une source configurée
-
-!!! note "Prochaine version"
-    Cette fonction (ADR 0094) arrive avec la version qui suivra la 2.2.0.
 
 Dans **Réglages › Général › Mise à jour**, cochez **Rechercher les nouvelles versions**.
 L'adresse proposée est celle des versions publiées sur GitHub. Vous pouvez la remplacer par un

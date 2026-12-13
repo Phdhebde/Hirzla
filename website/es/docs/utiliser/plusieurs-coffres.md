@@ -16,7 +16,7 @@ retirarlas de la lista se hace en la línea de comandos.
 
 ## Qué hace la aplicación { #ce-que-fait-lapplication }
 
-En cuanto hay dos bóvedas registradas, aparece una barra de pestañas **Coffres** (*Bóvedas*) en la
+En cuanto hay dos bóvedas registradas, aparece una barra de pestañas **Bóvedas** en la
 parte superior de la ventana, con una pestaña por bóveda, nombrada por su alias. Una forma indica
 el estado de cada bóveda: desbloqueada, bloqueada, por crear, no disponible.
 
@@ -28,8 +28,8 @@ el estado de cada bóveda: desbloqueada, bloqueada, por crear, no disponible.
 | Pasar de una bóveda a otra | Haga clic en su pestaña. Cambiar de pestaña no desbloquea ni bloquea nada: la vista se borra y luego se muestra el estado de la bóveda elegida. |
 | Desbloquear o bloquear una bóveda | En su pestaña, como una bóveda única: cada bóveda tiene su contraseña y su plazo de bloqueo. |
 | Crear el archivo de una bóveda registrada «por crear» | Su pestaña muestra el recorrido de creación. |
-| Buscar en todas las bóvedas desbloqueadas | ++ctrl+k++: la paleta agrupa los resultados de las demás bóvedas desbloqueadas bajo «Coffre « alias »» (*Bóveda «alias»*). Elegir un resultado cambia a la pestaña de esa bóveda. |
-| Bloquear todo | Menú del área de notificación › **Tout verrouiller** (*Bloquear todo*). El menú también enumera cada bóveda y su estado. |
+| Buscar en todas las bóvedas desbloqueadas | ++ctrl+k++: la paleta agrupa los resultados de las demás bóvedas desbloqueadas bajo «Coffre “ alias ”» (*Bóveda «alias»*). Elegir un resultado cambia a la pestaña de esa bóveda. |
+| Bloquear todo | Menú del área de notificación › **Bloquear todo**. El menú también enumera cada bóveda y su estado. |
 | Eliminar la bóveda mostrada | **Réglages › Données › Supprimer ce coffre…** (*Ajustes › Datos › Eliminar esta bóveda…*; desde la 2.2.0). Consulte [Eliminar una bóveda](supprimer-un-coffre.md). |
 
 ![Paleta Ctrl+K: resultados de la bóveda mostrada y de otra bóveda desbloqueada](/assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -42,7 +42,7 @@ alias» (*Bóveda: alias*). Una bóveda bloqueada nunca se consulta. Consulte
 ## Qué pasa por la línea de comandos { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registrar una bóveda más, cambiarle el nombre, cambiar la bóveda predeterminada o retirarla de la
-lista no se hace en la aplicación 2.2.0:
+lista no se hace en la aplicación 2.3.0:
 
 | Comando | Efecto |
 | --- | --- |

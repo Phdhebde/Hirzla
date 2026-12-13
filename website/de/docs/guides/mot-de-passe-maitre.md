@@ -50,7 +50,7 @@ Hirzla verlangsamt jeden Versuch, kann aber ein leicht zu erratendes Passwort ni
 
 ## Eine Passphrase mit Hirzla generieren { #generer-une-phrase-de-passe-avec-hirzla }
 
-Der Generator von Hirzla hat einen Modus **Phrase de passe** (*Passphrase*), der Wörter aus einer
+Der Generator von Hirzla hat einen Modus **Passphrase**, der Wörter aus einer
 in die Software eingebetteten französischen Liste mit 2 048 Wörtern zieht. Jedes gleichverteilt
 aus 2 048 gezogene Wort bringt 11 Bit Entropie; die Anzeige des Generators gibt die Summe an,
 gemessen an einer klassischen und an einer Quantensuche.
@@ -73,18 +73,18 @@ Passphrase in der Zwischenablage, die nach der eingestellten Frist geleert wird.
 
 ### Um das Master-Passwort zu ändern: die Anwendung { #pour-changer-de-mot-de-passe-maitre-lapplication }
 
-1. Entsperren Sie Ihren Tresor und öffnen Sie dann **Générateur** (*Generator*) in der linken
+1. Entsperren Sie Ihren Tresor und öffnen Sie dann **Generator** in der linken
    Leiste (++ctrl+g++).
-2. Wählen Sie den Modus **Phrase de passe**.
-3. Stellen Sie **Nombre de mots (3 à 32)** (*Anzahl der Wörter (3 bis 32)*), **Séparateur**
-   (*Trennzeichen*), **Chiffres ajoutés (0 à 4)** (*Hinzugefügte Ziffern (0 bis 4)*) und bei
-   Bedarf **Majuscule au début de chaque mot** (*Großbuchstabe am Anfang jedes Worts*) ein.
-4. Klicken Sie so lange auf **Générer** (*Generieren*), bis Sie eine Passphrase erhalten, die Sie
+2. Wählen Sie den Modus **Passphrase**.
+3. Stellen Sie **Anzahl der Wörter (3 bis 32)**, **Trennzeichen**
+   (*Trennzeichen*), **Hinzugefügte Ziffern (0 bis 4)** und bei
+   Bedarf **Jedes Wort großschreiben** ein.
+4. Klicken Sie so lange auf **Generieren**, bis Sie eine Passphrase erhalten, die Sie
    sich zu merken zutrauen. Ändern Sie sie nicht von Hand: Sie würden ihr Zufall nehmen.
 5. Gehen Sie zu Réglages › Sécurité › Mot de passe maître (*Einstellungen › Sicherheit ›
-   Master-Passwort*), geben Sie das **Mot de passe actuel** (*Aktuelles Passwort*), die neue
-   Passphrase und ihre **Confirmation** (*Bestätigung*) ein und klicken Sie dann auf
-   **Changer le mot de passe** (*Passwort ändern*).
+   Master-Passwort*), geben Sie das **Aktuelles Passwort**, die neue
+   Passphrase und ihre **Bestätigung** ein und klicken Sie dann auf
+   **Passwort ändern**.
 
 ![Generator von Hirzla im Passphrase-Modus, mit der Entropieanzeige](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator von Hirzla im Passphrase-Modus, mit der Entropieanzeige](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

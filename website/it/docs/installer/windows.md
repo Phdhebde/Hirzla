@@ -6,7 +6,7 @@ description: "Installare il gestore di password Hirzla su Windows 10 e 11 (x64) 
 # Installare Hirzla su Windows
 
 Hirzla si installa su Windows 10 e Windows 11, con processore x64, tramite il file
-`Hirzla_2.2.0_x64_fr-FR.msi`. Il programma di installazione non è firmato con un certificato
+`Hirzla_2.3.0_x64_fr-FR.msi`. Il programma di installazione non è firmato con un certificato
 Authenticode: Windows SmartScreen mostra quindi un avviso, che può superare dopo aver
 verificato il file.
 
@@ -19,7 +19,7 @@ verificato il file.
 
 ## Installare { #installer }
 
-1. Faccia doppio clic su `Hirzla_2.2.0_x64_fr-FR.msi`.
+1. Faccia doppio clic su `Hirzla_2.3.0_x64_fr-FR.msi`.
 2. Windows mostra «Windows ha protetto il PC». Faccia clic su **Ulteriori informazioni**,
    verifichi che il nome del file sia quello di cui ha controllato il checksum, poi faccia
    clic su **Esegui comunque**.
@@ -44,20 +44,19 @@ WebView2, l'applicazione non si apre; la riga di comando `hirzla` funziona comun
 
 ## Primo avvio { #premier-lancement }
 
-L'applicazione avvia il nucleo, poi mostra la schermata **Bienvenue dans Hirzla**
-(*Benvenuto in Hirzla*). Faccia clic su **Créer mon coffre** (*Crea la mia cassaforte*) e
+L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**. Faccia clic su **Crea la mia cassaforte** e
 scelga la Sua password principale. La cassaforte viene creata in
 `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Schermata «Bienvenue dans Hirzla» al primo avvio, con il pulsante «Créer mon coffre»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Bienvenue dans Hirzla» al primo avvio, con il pulsante «Créer mon coffre»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 
 ## Windows Hello e chiave di sicurezza { #windows-hello-et-cle-de-securite }
 
 Una volta creata la cassaforte, può sbloccarla con Windows Hello o con una chiave di sicurezza
-FIDO2 (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
+FIDO2 (**Impostazioni › Sicurezza › Sblocco**).
 Windows Hello si basa su una crittografia classica: è disattivato per impostazione predefinita
 e si autorizza dopo un avviso. Il chip TPM non viene usato. Vedere
 [Bloccare e sbloccare](../utiliser/deverrouillage.md).

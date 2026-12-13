@@ -10,7 +10,7 @@ autoalojado. Retransmite y ordena operaciones que los equipos ya han cifrado, ma
 de claves públicas y un registro de auditoría firmado. Es **ciego**: no recibe, no almacena ni
 registra ningún secreto en claro ni ninguna clave capaz de descifrarlo.
 
-Esta sección está dirigida al administrador del servidor. Describe la versión publicada 2.2.0;
+Esta sección está dirigida al administrador del servidor. Describe la versión publicada 2.3.0;
 lo que solo existe en la rama de desarrollo se indica expresamente.
 
 ## Lo que hace `hirzlad` { #ce-que-fait-hirzlad }

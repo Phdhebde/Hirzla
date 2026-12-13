@@ -11,11 +11,11 @@ hybrider klassischer und Post-Quanten-Kryptografie, und funktioniert ohne Konto 
 Netzwerk. Verbunden mit einem Server `hirzlad`, den Ihre Organisation betreibt, synchronisiert und
 teilt er Schließfächer, ohne dass der Server auch nur ein einziges Geheimnis lesen kann.
 
-Aktuelle Version: **2.2.0** (3. Dezember 2026). Produktvorstellung und Kontakt:
+Aktuelle Version: **2.3.0** (13. Dezember 2026). Produktvorstellung und Kontakt:
 [hirzla.fr](https://hirzla.fr/de/).
 
-![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Bien démarrer“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Bien démarrer“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Erste Schritte“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Erste Schritte“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Was Hirzla aufbewahrt { #ce-que-hirzla-range }
 
@@ -58,7 +58,7 @@ Die Einzelheiten, Version für Version, stehen unter [Stand der Funktionen](fonc
 | Blinder Server | Der Server empfängt und speichert kein Geheimnis im Klartext und keinen Schlüssel, der eines entsiegeln könnte |
 | Rollen durch Schlüssel | Ein Recht haben heißt, einen Schlüssel besitzen. Der Administrator des Servers kann sich keinen Zugang verschaffen |
 | Isolierter Kern | Die Schlüssel leben nur im Prozess `hirzla-core`. Die Anwendung, die Kommandozeile und die Erweiterung erhalten nur das angeforderte Geheimnis |
-| Offline zuerst | Keine Telemetrie und keine Online-Suche nach Updates. Ein Serverausfall hindert niemanden daran, seinen Tresor zu lesen |
+| Offline zuerst | Keine Telemetrie und keine Suche nach neuen Versionen ohne Ihre Zustimmung (standardmäßig deaktiviert). Ein Serverausfall hindert niemanden daran, seinen Tresor zu lesen |
 | Freie Software | Code, Tresorformat, Protokoll und Bedrohungsmodell sind öffentlich |
 
 Einzelheiten: [Wie Hirzla Ihre Geheimnisse schützt](../securite/index.md) und

@@ -13,18 +13,17 @@ code is displayed. Available since version 1.1.0.
 
 1. On the site, enable two-factor authentication. Below the QR code, choose manual entry: the site
    gives a secret key (in base32), or an address starting with `otpauth://totp/`.
-2. In Hirzla, open the site's password and click **Modifier** (*Edit*).
-3. Paste the key or address into **Double authentification (TOTP)** (*Two-factor authentication
-   (TOTP)*), then click **Enregistrer** (*Save*).
+2. In Hirzla, open the site's password and click **Edit**.
+3. Paste the key or address into **Two-factor authentication (TOTP)**, then click **Save**.
 4. Give the site the code shown on the details to complete activation.
 
 Hirzla does not read QR codes: always use manual entry.
 
 ## Creating a standalone TOTP code { #creer-un-code-totp-seul }
 
-For an account whose password is not in Hirzla, create a secret of the **Code TOTP** (*TOTP code*)
-type: **Nouveau secret** (*New secret*), type **Code TOTP**, then “Titre” (*Title*),
-“Identifiant” (*Username*), **Double authentification (TOTP)**, and, if you wish, web addresses,
+For an account whose password is not in Hirzla, create a secret of the **TOTP code**
+type: **New secret**, type **TOTP code**, then “Title”,
+“Username”, **Two-factor authentication (TOTP)**, and, if you wish, web addresses,
 tags and notes.
 
 ## Reading and copying the code { #lire-et-copier-le-code }
@@ -34,10 +33,8 @@ remaining, then the issuer, the number of digits and the period (“6 chiffres �
 *6 digits · every 30 s*), and the algorithm if it is not SHA-1. The code changes by itself at each
 period.
 
-**Copier le code TOTP** (*Copy TOTP code*) copies it: “Code TOTP copié. Le presse-papiers sera
-effacé dans 30 s.” (*TOTP code copied. The clipboard will be cleared in 30 s.*). On a password,
-this button follows **Copier le mot de passe** (*Copy password*) and **Copier l'identifiant**
-(*Copy username*); on a secret of the TOTP code type, it is the main action.
+**Copy the TOTP code** copies it: “TOTP code copied. The clipboard will be cleared in 30 s.” On a password,
+this button follows **Copy the password** and **Copy the username**; on a secret of the TOTP code type, it is the main action.
 
 ![Details of a password with its TOTP code, the ring and the seconds remaining](/assets/captures/code-totp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Details of a password with its TOTP code, the ring and the seconds remaining](/assets/captures/code-totp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -49,12 +46,12 @@ Displaying a code does not delay the vault's auto-lock.
 
 ## Replacing or removing a TOTP { #remplacer-ou-retirer-un-totp }
 
-Open the secret, then **Modifier**. The **Double authentification (TOTP)** field is empty: the
+Open the secret, then **Edit**. The **Two-factor authentication (TOTP)** field is empty: the
 current key is never displayed again.
 
 - Leave it empty to keep the current TOTP.
 - Paste a new key or address to replace it.
-- Tick **Retirer le TOTP actuel** (*Remove the current TOTP*) to delete it.
+- Tick **Remove the current TOTP** to delete it.
 
 ## What is accepted { #ce-qui-est-accepte }
 
@@ -66,9 +63,7 @@ current key is never displayed again.
 | Algorithm | HMAC-SHA-1, SHA-256, SHA-512 |
 | Refused | HOTP (counter-based) codes, Steam codes |
 
-Input in the wrong form is refused before saving: “Collez l'adresse « otpauth://totp/… » ou la clé
-secrète en base32 (au moins 16 caractères) donnée par le site.” (*Paste the “otpauth://totp/…”
-address or the base32 secret key (at least 16 characters) given by the site.*).
+Input in the wrong form is refused before saving: “Paste the ‘otpauth://totp/…’ address or the secret key in base32 (at least 16 characters) given by the site.”
 
 ![Edit form with the refusal message for a malformed TOTP key](/assets/captures/totp-refuse-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Edit form with the refusal message for a malformed TOTP key](/assets/captures/totp-refuse-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

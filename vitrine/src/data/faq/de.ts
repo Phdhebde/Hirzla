@@ -65,7 +65,7 @@ export const FAQ: FaqTheme[] = [
         id: 'faut-il-internet',
         q: 'Braucht Hirzla eine Internetverbindung?',
         a: 'Nein. Hirzla lässt sich auf einem Rechner ohne Netzwerk installieren, nutzen und aktualisieren und öffnet keine Verbindung, die Sie nicht konfiguriert haben.',
-        detail: 'Nur der Server-Modus öffnet eine Verbindung, und zwar nur zum Server Ihrer Organisation. Hirzla sucht nie online nach Updates.',
+        detail: 'Der Server-Modus verbindet sich nur mit dem Server Ihrer Organisation. Die Desktop-Anwendung kann nach neuen Versionen suchen, doch diese Funktion ist standardmäßig deaktiviert: Nichts verlässt den Rechner, solange Sie oder Ihre Organisation sie nicht aktivieren.',
         link: { href: '/hors-ligne/', label: 'Ein Offline-Passwort-Manager' },
       },
       {
@@ -100,7 +100,7 @@ export const FAQ: FaqTheme[] = [
         id: 'totp-et-cles-d-acces',
         q: 'Unterstützt Hirzla TOTP-Codes und Passkeys?',
         a: 'Ja. Hirzla erzeugt TOTP-Codes für die Zwei-Faktor-Authentifizierung, und seine Erweiterung erstellt und nutzt WebAuthn-Passkeys, deren privater Schlüssel den Kern nie verlässt.',
-        detail: 'Der Modus „Clés d’accès“ (Passkeys) der Erweiterung ist standardmäßig deaktiviert; einmal aktiviert, wird jede Erstellung oder Anmeldung in einem Hirzla-Fenster bestätigt. Aus KeePass importierte TOTP werden übernommen.',
+        detail: 'Der Modus „Passkeys“ der Erweiterung ist standardmäßig deaktiviert; einmal aktiviert, wird jede Erstellung oder Anmeldung in einem Hirzla-Fenster bestätigt. Aus KeePass importierte TOTP werden übernommen.',
         link: { href: '/guides/totp-et-passkeys/', label: 'Ratgeber: TOTP und Passkeys' },
       },
     ],
@@ -257,7 +257,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'appareil-perdu',
         q: 'Wie widerrufe ich ein verlorenes oder gestohlenes Gerät?',
-        a: 'Von Ihrem Zertifizierungsgerät aus, in der Liste „Vos appareils“ (Ihre Geräte): Der Widerruf entfernt das Gerät aus allen seinen Schließfächern und erneuert deren Schlüssel.',
+        a: 'Von Ihrem Zertifizierungsgerät aus, in der Liste „Ihre Geräte“: Der Widerruf entfernt das Gerät aus allen seinen Schließfächern und erneuert deren Schlüssel.',
         detail: 'Seit Version 2.1.0 löscht das widerrufene Gerät seine geteilten Schließfächer bei seiner nächsten Verbindung. Das ist eine kooperative Maßnahme: Ein Gerät, das offline bleibt, wendet sie nicht an, und der Widerruf nimmt nicht zurück, was bereits gelesen wurde. Die Anwendung listet die Geheimnisse auf, die geändert werden sollten.',
         link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Einem Server beitreten und die eigenen Geräte verwalten' },
       },
@@ -305,8 +305,8 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: 'Wie aktualisiere ich Hirzla?',
-        a: 'Indem Sie die neue Version über die alte installieren, oder offline mit dem signierten Aktualisierungspaket. Hirzla sucht nie online nach Updates.',
-        detail: 'Ihre Tresore bleiben erhalten. Nur die zuletzt veröffentlichte Version erhält Sicherheitskorrekturen.',
+        a: 'Indem Sie die neue Version über die alte installieren, offline mit dem signierten Aktualisierungspaket oder aus der Anwendung heraus, wenn Sie die standardmäßig deaktivierte Suche nach neuen Versionen aktivieren.',
+        detail: 'Ihre Tresore bleiben erhalten. Die Anwendung startet ein Installationsprogramm erst, nachdem sie die mit dem Herausgeberschlüssel signierte Versionsmitteilung und den SHA-384-Fingerabdruck der heruntergeladenen Datei geprüft hat. Nur die zuletzt veröffentlichte Version erhält Sicherheitskorrekturen.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Hirzla aktualisieren' },
       },
       {
