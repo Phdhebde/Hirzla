@@ -117,7 +117,7 @@ these names. The terms for the English documentation are set by
 
 We say “mode Self” and “mode Serveur” in French, with a capital letter (“Self mode” and
 “Server mode” in English). The server is written `hirzlad`, as code. The action verb is
-“déverrouiller” or “ouvrir” (*unlock*, *open*), the state is “ouvert” (*unlocked*). The full list,
+“déverrouiller” or “ouvrir” (*unlock*, *open*), the state is “unlocked”. The full list,
 with the meaning of each term, is in the [glossary](../aide/glossaire.md).
 
 ## On this site { #sur-ce-site }
@@ -126,9 +126,9 @@ In addition to the above, the pages of this site follow a few formatting rules:
 
 - a page covers one task or one question, and starts with a sentence that says what it lets you
   do;
-- exact interface labels are in bold (**Nouveau secret**), menu paths are written
+- exact interface labels are in bold (**New secret**), menu paths are written
   “Réglages › Sécurité › Coffre”; in the translations of this site, the French label is followed
-  at its first occurrence by its translation in italics: **Nouveau secret** (*New secret*);
+  at its first occurrence by its translation in italics: **New secret**;
 - commands, paths and fingerprints are in `code`;
 - no em dash as punctuation, no decorative emoji, no image or font loaded from another site;
 - anything not in a published version is flagged by a “Next version”, “Not yet available” or

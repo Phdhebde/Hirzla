@@ -29,32 +29,25 @@ verifica cada firma. Disponible desde la versión 1.0.0 (ADR 0044 y 0070, en fra
   solicitante ni el miembro afectado.
 - Con solo dos propietarios, el de menos antigüedad no puede, por tanto, retirar al de más
   antigüedad: hace falta un tercer propietario que firme.
-- El panel de miembros recuerda el quórum vigente: «Quorum : N propriétaires doivent agréer le
-  retrait d'un propriétaire plus ancien, un changement de son rôle ou du quorum.» (*quórum: N
-  propietarios deben aprobar la retirada de un propietario con más antigüedad, un cambio de su
-  rol o del quórum*).
+- El panel de miembros recuerda el quórum vigente: «Quórum: N propietarios deben aprobar la retirada de un propietario más antiguo, un cambio de su rol o del quórum.»
 
 ## Preparar una solicitud { #preparer-une-demande }
 
-1. Abra el casillero y, después, **Membres et rôles** (*Miembros y roles*).
+1. Abra el casillero y, después, **Miembros y roles**.
 2. En la línea del propietario afectado, haga clic en **Demander l'accord pour le retirer…**
    (*Solicitar la aprobación para retirarlo…*) o **Demander l'accord pour changer son rôle…**
    (*Solicitar la aprobación para cambiar su rol…*) (aparecen cuando la acción exige una
-   aprobación; **Retirer** (*Retirar*) aparece entonces atenuado, con el motivo). Para el
-   quórum, haga clic en **Changer le quorum…** (*Cambiar el quórum…*) e introduzca el **Nouveau
-   quorum (propriétaires qui doivent agréer)** (*Nuevo quórum, propietarios que deben
-   aprobar*).
-3. En **Demander l'accord des propriétaires** (*Solicitar la aprobación de los propietarios*),
-   haga clic en **Préparer la demande** (*Preparar la solicitud*).
+   aprobación; **Quitar** aparece entonces atenuado, con el motivo). Para el
+   quórum, haga clic en **Cambiar el quórum…** e introduzca el **Nuevo quórum (propietarios que deben aprobar)**.
+3. En **Solicitar la aprobación de los propietarios**,
+   haga clic en **Preparar la solicitud**.
 
 ![Panel Membres: la retirada de un propietario con más antigüedad requiere una aprobación](/assets/captures/membres-accord-requis-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Panel Membres: la retirada de un propietario con más antigüedad requiere una aprobación](/assets/captures/membres-accord-requis-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-La aplicación muestra «Demande préparée : 1 accord sur N (le vôtre).» (*solicitud preparada:
-1 aprobación de N, la suya*) y, a continuación, cómo se envía:
+La aplicación muestra «Solicitud preparada: 1 aprobación de N (la suya).» y, a continuación, cómo se envía:
 
-- «Elle est envoyée aux autres propriétaires par le serveur.» (*se envía a los demás
-  propietarios a través del servidor*);
+- «Se ha enviado a los demás propietarios a través del servidor.»;
 - o, si el servidor no está accesible, «elle partira à la prochaine synchronisation» (*se
   enviará en la próxima sincronización*);
 - o, en caso de fallo, una invitación a transmitirla por copia (botón **Copier la demande**,
@@ -67,20 +60,18 @@ El servidor no avisa al miembro afectado.
 
 ## Examinar y firmar una solicitud recibida { #examiner-et-signer-une-demande-recue }
 
-Las solicitudes llegan con la sincronización, en **Serveur › Accords entre propriétaires ›
-Demandes à examiner** (*Servidor › Aprobaciones entre propietarios › Solicitudes por
-examinar*). Cada una indica el casillero, la acción, «Demandée par …» (*solicitada por…*) con
-la huella del solicitante, y el «Membre visé» (*miembro afectado*).
+Las solicitudes llegan con la sincronización, en **Servidor › Aprobaciones entre propietarios ›
+Solicitudes por examinar**. Cada una indica el casillero, la acción, «Solicitada por…» con
+la huella del solicitante, y el «Miembro afectado».
 
 ![Solicitudes por examinar en la vista Serveur](/assets/captures/demandes-a-examiner-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Solicitudes por examinar en la vista Serveur](/assets/captures/demandes-a-examiner-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 1. **Verifique de viva voz** con el solicitante que la solicitud procede realmente de él:
    llámelo o reúnase con él.
-2. Haga clic en **Examiner et signer** (*Examinar y firmar*), relea la acción y confirme. La
-   aplicación indica «Accord signé et renvoyé à … par le serveur.» (*aprobación firmada y
-   devuelta a … a través del servidor*).
-3. Para rechazarla, haga clic en **Refuser** (*Rechazar*): el servidor avisa al solicitante de
+2. Haga clic en **Examinar y firmar**, relea la acción y confirme. La
+   aplicación indica «Aprobación firmada y devuelta a … a través del servidor.»
+3. Para rechazarla, haga clic en **Rechazar**: el servidor avisa al solicitante de
    su rechazo.
 
 ![Examen de una solicitud antes de firmarla](/assets/captures/examiner-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -92,43 +83,41 @@ firma.
 
 ## Seguir y aplicar su solicitud { #suivre-et-appliquer-votre-demande }
 
-**Serveur › Accords entre propriétaires › Vos demandes** (*Sus solicitudes*) lista sus
+**Servidor › Aprobaciones entre propietarios › Sus solicitudes** lista sus
 solicitudes en curso:
 
-- «Il manque N accord(s)» (*faltan N aprobaciones*) mientras no se alcance el quórum y, después,
-  «Quorum atteint» (*quórum alcanzado*);
-- «Refusée par …» (*rechazada por…*) si un propietario la ha rechazado;
+- «Faltan N aprobaciones» mientras no se alcance el quórum y, después,
+  «Quórum alcanzado»;
+- «Rechazada por …» si un propietario la ha rechazado;
 - el estado del envío («Envoyée …», *enviada…*; «Pas encore envoyée par le serveur», *aún no
   enviada por el servidor*; «En attente d'envoi : le serveur n'est pas joignable», *pendiente de
   envío: el servidor no está accesible*);
-- los botones **Copier la demande**, **Envoyer** (*Enviar*) o **Renvoyer** (*Reenviar*),
-  **Appliquer** (*Aplicar*) y **Abandonner** (*Abandonar*).
+- los botones **Copier la demande**, **Enviar** o **Reenviar**,
+  **Aplicar** y **Descartar**.
 
 Cuando se alcanza el quórum:
 
-1. Haga clic en **Appliquer** y confirme. La operación se firma en su equipo con las
+1. Haga clic en **Aplicar** y confirme. La operación se firma en su equipo con las
    aprobaciones obtenidas y se envía al servidor de inmediato.
-2. La aplicación indica «Demande appliquée avec les accords des propriétaires.» (*solicitud
-   aplicada con las aprobaciones de los propietarios*).
+2. La aplicación indica «Solicitud aplicada con las aprobaciones de los propietarios.»
 
 ![Vos demandes: quórum alcanzado, la solicitud puede aplicarse](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Vos demandes: quórum alcanzado, la solicitud puede aplicarse](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-**Abandonner** descarta la solicitud y las aprobaciones ya obtenidas. Una solicitud no caduca;
+**Descartar** descarta la solicitud y las aprobaciones ya obtenidas. Una solicitud no caduca;
 el servidor conserva el correo de las aprobaciones 30 días como máximo.
 
 ## Intercambiar por copia, sin pasar por el servidor { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Las solicitudes y las aprobaciones también son textos que puede transmitir por otro medio
-(mensajería, memoria USB). Despliegue **Échanger par copie, sans passer par le serveur**
-(*Intercambiar por copia, sin pasar por el servidor*):
+(mensajería, memoria USB). Despliegue **Intercambiar por copia, sin pasar por el servidor**:
 
 | Paso | Quién | Dónde |
 | --- | --- | --- |
 | Copiar la solicitud | Solicitante | **Copier la demande**: un texto que empieza por `hirzla-demande:` |
-| Firmar | Otro propietario | **Signer une demande reçue…** (*Firmar una solicitud recibida…*) › pegar la **Demande reçue** (*Solicitud recibida*) › **Examiner** (*Examinar*) (casillero, acción, solicitante, miembro afectado) › **Signer** (*Firmar*) › **Copier l'accord** (*Copiar la aprobación*) |
+| Firmar | Otro propietario | **Firmar una solicitud recibida…** › pegar la **Solicitud recibida** › **Examinar** (casillero, acción, solicitante, miembro afectado) › **Firmar** › **Copiar la aprobación** |
 | Devolver la aprobación | Otro propietario | Un texto que empieza por `hirzla-accord:`, devuelto al solicitante |
-| Añadir la aprobación | Solicitante | Pegar en **Ajouter un accord reçu** (*Añadir una aprobación recibida*) › **Ajouter l'accord** (*Añadir la aprobación*) y, después, **Appliquer** |
+| Añadir la aprobación | Solicitante | Pegar en **Añadir una aprobación recibida** › **Añadir la aprobación** y, después, **Aplicar** |
 
 ![Diálogo Signer une demande d'accord, tras el examen](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Diálogo Signer une demande d'accord, tras el examen](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

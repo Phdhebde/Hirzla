@@ -61,11 +61,11 @@ Das Paket führt bei der Installation kein Skript aus, registriert den nativen H
 Erweiterung nicht und installiert keinen Dienst.
 
 Starten Sie **Hirzla** aus dem Anwendungsmenü oder `hirzla-desktop` in einem Terminal. Der
-Bildschirm **Bienvenue dans Hirzla** (*Willkommen bei Hirzla*) erscheint: Klicken Sie auf
-**Créer mon coffre** (*Meinen Tresor anlegen*) und folgen Sie [Erste Schritte](../utiliser/index.md).
+Bildschirm **Willkommen bei Hirzla** erscheint: Klicken Sie auf
+**Meinen Tresor erstellen** und folgen Sie [Erste Schritte](../utiliser/index.md).
 
-![Bildschirm „Bienvenue dans Hirzla“ beim ersten Start, mit der Schaltfläche „Créer mon coffre“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Bienvenue dans Hirzla“ beim ersten Start, mit der Schaltfläche „Créer mon coffre“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Der Tresor wird unter `~/.local/share/hirzla/coffre.hirzla` angelegt (oder unter
 `$XDG_DATA_HOME/hirzla/coffre.hirzla`, wenn diese Variable gesetzt ist).
@@ -124,16 +124,14 @@ macOS wird der Speicher des Kerns nicht gesperrt (siehe
 ## FIDO2-Sicherheitsschlüssel { #cle-de-securite-fido2 }
 
 Ein FIDO2-Sicherheitsschlüssel, der die Erweiterung `hmac-secret` unterstützt, kann den Tresor
-entsperren (**Réglages › Sécurité › Déverrouillage** (*Einstellungen › Sicherheit ›
-Entsperren*)). Je nach Distribution kann der Zugriff auf einen USB-Schlüssel eine udev-Regel der
+entsperren (**Einstellungen › Sicherheit › Entsperren**). Je nach Distribution kann der Zugriff auf einen USB-Schlüssel eine udev-Regel der
 Distribution oder des Herstellers erfordern. Der TPM-Chip wird nicht verwendet. Siehe
 [Sperren und entsperren](../utiliser/deverrouillage.md).
 
 ## Auto-Type { #saisie-automatique }
 
 Auto-Type in einer anderen Anwendung funktioniert unter X11. Unter Wayland ohne
-erreichbaren X-Server erscheint die Schaltfläche **Saisir dans une application…** (*In eine
-Anwendung eingeben…*) nicht.
+erreichbaren X-Server erscheint die Schaltfläche **In eine Anwendung eingeben…** nicht.
 
 ## Deinstallieren { #desinstaller }
 

@@ -27,13 +27,13 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Funzione | Stato | Note |
 | --- | --- | --- |
 | Cassaforte locale cifrata, password principale | Disponibile (v1.0) | Argon2id calibrato sulla postazione |
-| Procedura di creazione in quattro passaggi, schermata iniziale «Bien démarrer» (*Per iniziare*) | Disponibile (v2.1) | |
+| Procedura di creazione in quattro passaggi, schermata iniziale «Per iniziare» | Disponibile (v2.1) | |
 | Tipo Password, tipo Nota | Disponibile (v1.0) | |
 | Connessioni SSH e RDP (archiviazione) | Disponibile (v1.0) | Le note di rilascio le collocano nella 1.1.0, ma i file 1.0.0 le contengono. Hirzla non apre la sessione |
 | Chiave SSH (da un file OpenSSH) | Disponibile (v1.0) | La chiave privata non viene mai restituita; non modificabile dopo la creazione |
-| Codici TOTP (autenticazione a due fattori) | Disponibile (v1.1) | Tipo «Code TOTP» (*Codice TOTP*) o TOTP associato a una password |
+| Codici TOTP (autenticazione a due fattori) | Disponibile (v1.1) | Tipo «Codice TOTP» o TOTP associato a una password |
 | Indirizzi web ed etichette modificabili dopo la creazione | Disponibile (v1.2) | |
-| Scheda «Clé d'accès» (*Passkey*) | Disponibile (v1.2) | Creata solo dall'estensione |
+| Scheda «Passkey» | Disponibile (v1.2) | Creata solo dall'estensione |
 | File allegati: visualizzazione, aggiunta, download | Non ancora disponibile | Importati da KeePass o da un'esportazione di armadietto, poi soltanto conteggiati; nessuna interfaccia né comando |
 | Preferiti, cestino, cronologia delle versioni e ripristino | Disponibile (v1.0) | |
 | Ricerca, palette ++ctrl+k++ | Disponibile (v1.0) | Palette raggruppata nella v2.1 |
@@ -60,9 +60,9 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Appunti cancellati dopo un intervallo, esclusi dalla cronologia e dal cloud | Disponibile (v1.0) | 30 s per impostazione predefinita, se il contenuto non è cambiato |
 | Windows Hello, Touch ID | Disponibile (v1.1) | Disattivati per impostazione predefinita (crittografia classica); Touch ID corretto nella v1.1.1 |
 | Chiave di sicurezza FIDO2 (`hmac-secret`) | Disponibile (v1.1) | Windows, macOS, Linux; corretta su Windows 11 nella v1.1.2 |
-| Cassaforte legata alla postazione (Secure Enclave) | Disponibile (v2.1) | macOS, solo da riga di comando (`hirzla methods bind`); l'applicazione 2.2.0 la mostra come «Méthode inconnue» (*Metodo sconosciuto*) (corretto nella prossima versione) |
+| Cassaforte legata alla postazione (Secure Enclave) | Disponibile (v2.1) | macOS, solo da riga di comando (`hirzla methods bind`); l'applicazione 2.2.0 la mostra come «Metodo sconosciuto» (corretto nella prossima versione) |
 | Chip TPM | Non ancora disponibile | Specificato (ADR 0014, 0052), prototipo escluso dai file pubblicati |
-| Area di notifica | Disponibile (v1.0) | Stato di ciascuna cassaforte e «Tout verrouiller» (*Blocca tutto*) nella v2.1 |
+| Area di notifica | Disponibile (v1.0) | Stato di ciascuna cassaforte e «Blocca tutto» nella v2.1 |
 | Finestra di sblocco in formato ridotto | Non ancora disponibile | Specificata (ADR 0071 § 3) |
 | Digitazione automatica in un'applicazione | Disponibile (v1.0) | Solo Windows e Linux X11 |
 | Digitazione automatica su macOS | Non ancora disponibile | Specificata (ADR 0072) |
@@ -80,7 +80,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Credenziali e passkey di ogni cassaforte sbloccata | Disponibile (v2.1, note 2.0) | |
 | Credenziali degli armadietti condivisi proposte per la compilazione | Disponibile (v2.2) | |
 | Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Prossima versione | |
-| «Enregistrer et remplir» (*Salva e compila*) una password generata | Prossima versione | |
+| «Salva e compila» una password generata | Prossima versione | |
 | Attivazione affidabile delle passkey quando il browser chiude la finestra | Prossima versione | |
 | Estensione negli store, pacchetto Firefox firmato, host nativo installato dal programma di installazione | Non ancora disponibile | Nessuno di questi elementi esiste oggi |
 
@@ -96,7 +96,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Nome visualizzato dei membri, confronto dell'impronta | Disponibile (v1.0) | |
 | Revocare il proprio dispositivo da un avviso | Disponibile (v1.0) | |
 | Aggiungere un dispositivo al proprio account (registrazione del dispositivo) | Disponibile (v2.1, note 2.0) | Su una postazione, il dispositivo che si collega passa da `hirzla coffres enroler` |
-| «Vos appareils» (*I Suoi dispositivi*), revoca, elenco dei segreti da cambiare | Disponibile (v2.1) | |
+| «I Suoi dispositivi», revoca, elenco dei segreti da cambiare | Disponibile (v2.1) | |
 | Cancellazione degli armadietti condivisi di un dispositivo revocato | Disponibile (v2.1) | Misura cooperativa: un dispositivo rimasto offline non la applica |
 | Tipi di account e criterio dell'organizzazione | Prossima versione | Solo da riga di comando (`hirzla organisation`) |
 | Schermate «Organisation» (*Organizzazione*) nell'applicazione | Non ancora disponibile | Specificate (`docs/api-locale.md` § 27.5, in francese) |

@@ -29,35 +29,25 @@ neither read nor sign them; each workstation verifies every signature. Available
   nor the member concerned.
 - With only two owners, the more recent one therefore cannot remove the more senior one: a
   third owner is needed to sign.
-- The members panel shows the quorum in force: “Quorum : N propriétaires doivent agréer le
-  retrait d'un propriétaire plus ancien, un changement de son rôle ou du quorum.” (*Quorum: N
-  owners must approve removing a more senior owner, changing their role or changing the
-  quorum.*).
+- The members panel shows the quorum in force: “Quorum: N owners must approve the removal of a senior owner, a change of their role, or of the quorum.”
 
 ## Preparing a request { #preparer-une-demande }
 
-1. Open the locker, then **Membres et rôles** (*Members and roles*).
-2. On the line of the owner concerned, click **Demander l'accord pour le retirer…** (*Request
-   approval to remove them…*) or **Demander l'accord pour changer son rôle…** (*Request approval
-   to change their role…*) (these appear when the action requires approval; **Retirer**
-   (*Remove*) is then greyed out, with the reason). For the quorum, click **Changer le
-   quorum…** (*Change the quorum…*) and enter the **Nouveau quorum (propriétaires qui doivent
-   agréer)** (*New quorum (owners who must approve)*).
-3. In **Demander l'accord des propriétaires** (*Request the owners' approval*), click
-   **Préparer la demande** (*Prepare the request*).
+1. Open the locker, then **Members and roles**.
+2. On the line of the owner concerned, click **Request approval to remove them…** or **Request approval to change their role…** (these appear when the action requires approval; **Retirer**
+   (*Remove*) is then greyed out, with the reason). For the quorum, click **Change the quorum…** and enter the **New quorum (owners who must approve)**.
+3. In **Request the owners' approval**, click
+   **Prepare the request**.
 
 ![Members panel: removing a more senior owner requires approval](/assets/captures/membres-accord-requis-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Members panel: removing a more senior owner requires approval](/assets/captures/membres-accord-requis-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-The application displays “Demande préparée : 1 accord sur N (le vôtre).” (*Request prepared: 1
-approval out of N (yours).*), then how it is sent:
+The application displays “Request prepared: 1 approval out of N (yours).”, then how it is sent:
 
-- “Elle est envoyée aux autres propriétaires par le serveur.” (*It is sent to the other owners
-  by the server.*);
+- “It has been sent to the other owners through the server.”;
 - or, if the server is unreachable, “elle partira à la prochaine synchronisation” (*it will be
   sent at the next synchronisation*);
-- or, if this fails, an invitation to pass it on by copying (**Copier la demande** (*Copy the
-  request*) button).
+- or, if this fails, an invitation to pass it on by copying (**Copy the request** button).
 
 ![Request prepared and sent to the other owners by the server](/assets/captures/demande-preparee-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Request prepared and sent to the other owners by the server](/assets/captures/demande-preparee-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -66,20 +56,18 @@ The member concerned is not notified by the server.
 
 ## Examining and signing a received request { #examiner-et-signer-une-demande-recue }
 
-Requests arrive at synchronisation, in **Serveur › Accords entre propriétaires › Demandes à
-examiner** (*Server › Approvals between owners › Requests to examine*). Each one shows the
-locker, the action, “Demandée par …” (*Requested by …*) with the requester's fingerprint, and
-the “Membre visé” (*Member concerned*).
+Requests arrive at synchronisation, in **Server › Approvals between owners › Requests to review**. Each one shows the
+locker, the action, “Requested by…” with the requester's fingerprint, and
+the “Targeted member”.
 
 ![Requests to examine in the Server view](/assets/captures/demandes-a-examiner-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Requests to examine in the Server view](/assets/captures/demandes-a-examiner-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 1. **Check in person** with the requester that the request really comes from them: call them or
    meet them.
-2. Click **Examiner et signer** (*Examine and sign*), read the action through again, then
-   confirm. The application announces “Accord signé et renvoyé à … par le serveur.” (*Approval
-   signed and returned to … by the server.*).
-3. To refuse, click **Refuser** (*Refuse*): the requester is notified of your refusal by the
+2. Click **Review and sign**, read the action through again, then
+   confirm. The application announces “Approval signed and returned to … through the server.”
+3. To refuse, click **Decline**: the requester is notified of your refusal by the
    server.
 
 ![Examining a request before signing](/assets/captures/examiner-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -91,43 +79,37 @@ displayed without a sign button.
 
 ## Following and applying your request { #suivre-et-appliquer-votre-demande }
 
-**Serveur › Accords entre propriétaires › Vos demandes** (*Server › Approvals between owners ›
-Your requests*) lists your pending requests:
+**Server › Approvals between owners › Your requests** lists your pending requests:
 
-- “Il manque N accord(s)” (*N approval(s) missing*) until the quorum is reached, then “Quorum
-  atteint” (*Quorum reached*);
-- “Refusée par …” (*Refused by …*) if an owner has refused;
-- the sending state (“Envoyée …” (*Sent …*), “Pas encore envoyée par le serveur” (*Not yet
-  sent by the server*), “En attente d'envoi : le serveur n'est pas joignable” (*Waiting to be
-  sent: the server is unreachable*));
-- the buttons **Copier la demande**, **Envoyer** (*Send*) or **Renvoyer** (*Resend*),
-  **Appliquer** (*Apply*) and **Abandonner** (*Abandon*).
+- “N approval(s) missing” until the quorum is reached, then “Quorum reached”;
+- “Declined by …” if an owner has refused;
+- the sending state (“Sent …”, “Not yet sent through the server”, “Waiting to be sent: the server is unreachable”);
+- the buttons **Copy the request**, **Send** or **Resend**,
+  **Apply** and **Abandon**.
 
 When the quorum is reached:
 
-1. Click **Appliquer**, then confirm. The operation is signed by your workstation with the
+1. Click **Apply**, then confirm. The operation is signed by your workstation with the
    approvals collected and sent to the server immediately.
-2. The application announces “Demande appliquée avec les accords des propriétaires.” (*Request
-   applied with the owners' approvals.*).
+2. The application announces “Request applied with the owners' approvals.”
 
 ![Your requests: quorum reached, the request can be applied](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Your requests: quorum reached, the request can be applied](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-**Abandonner** forgets the request and the approvals already collected. A request does not
+**Abandon** forgets the request and the approvals already collected. A request does not
 expire; the server keeps the approval mail for 30 days at most.
 
 ## Exchanging by copying, without going through the server { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Requests and approvals are also texts that you can pass on by other means (messaging, USB
-stick). Expand **Échanger par copie, sans passer par le serveur** (*Exchange by copying, without
-going through the server*):
+stick). Expand **Exchange by copy, without the server**:
 
 | Step | Who | Where |
 | --- | --- | --- |
-| Copy the request | Requester | **Copier la demande**: a text that starts with `hirzla-demande:` |
-| Sign | Other owner | **Signer une demande reçue…** (*Sign a received request…*) › paste the **Demande reçue** (*Received request*) › **Examiner** (*Examine*) (locker, action, requester, member concerned) › **Signer** (*Sign*) › **Copier l'accord** (*Copy the approval*) |
+| Copy the request | Requester | **Copy the request**: a text that starts with `hirzla-demande:` |
+| Sign | Other owner | **Sign a request received…** › paste the **Request received** › **Review** (locker, action, requester, member concerned) › **Sign** › **Copy the approval** |
 | Return the approval | Other owner | A text that starts with `hirzla-accord:`, sent back to the requester |
-| Add the approval | Requester | Paste into **Ajouter un accord reçu** (*Add a received approval*) › **Ajouter l'accord** (*Add the approval*), then **Appliquer** |
+| Add the approval | Requester | Paste into **Add an approval received** › **Add the approval**, then **Apply** |
 
 ![Sign an approval request dialogue, after examination](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Sign an approval request dialogue, after examination](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

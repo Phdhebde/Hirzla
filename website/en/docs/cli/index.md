@@ -83,9 +83,7 @@ channel and receives only the secret it asked for.
 
 Only these commands start the core if it is not running: `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` and `coffres supprimer`. The others reply “le noyau n'est pas démarré.
-Ouvrez le coffre avec « hirzla unlock »” (*the core is not started. Open the vault with
-“hirzla unlock”*). `lock`, `status` and `stop` reply without error when the core is stopped.
+`coffres enroler` and `coffres supprimer`. The others reply “the core is not running. Unlock the vault with "hirzla unlock".” `lock`, `status` and `stop` reply without error when the core is stopped.
 
 The CLI, the application, the native host and the core on the same workstation must all be the
 same version. After an update, an old core that is still running refuses the new clients
@@ -156,8 +154,7 @@ is entered at the terminal. See [Choosing a master password](../guides/mot-de-pa
 
 - if standard output is not a terminal (redirection, `$(…)`, pipe), or with `--stdout`, the
   value is written to standard output, followed by a newline;
-- otherwise, it is copied to the clipboard and the message “Copié dans le presse-papiers.
-  Effacement dans N s.” (*Copied to the clipboard. Clearing in N s.*) is displayed.
+- otherwise, it is copied to the clipboard and the message “Copied to the clipboard. Cleared in N s.” is displayed.
 
 The copy is handed to a small detached process that excludes the value from the clipboard
 history (and, on Windows, from cloud synchronisation), waits for the delay, then clears the

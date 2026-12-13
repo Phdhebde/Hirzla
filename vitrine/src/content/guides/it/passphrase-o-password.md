@@ -67,7 +67,7 @@ La passphrase è la scelta giusta per qualsiasi segreto che una persona deve ric
 
 - **La password principale** del Suo gestore, che digita ogni giorno a memoria. Veda [creare una password principale robusta](/it/guide/creare-una-password-principale/).
 - **La sessione della Sua postazione**, che il gestore non può compilare.
-- **Un segreto che ci si trasmette a voce**, come la password di un file cifrato consegnato a un collega: le parole si dettano senza chiedersi «è uno zero o una O?».
+- **Un segreto che ci si trasmette a voce**, come la password di un file cifrato consegnato a un collega: le parole si dettano senza chiedersi «è uno zero o una O?»
 - **Una console senza copia e incolla**: BIOS, console di una macchina virtuale, accesso remoto di emergenza.
 
 ## Quando preferire una password di caratteri
@@ -102,7 +102,7 @@ Il generatore di Hirzla offre cinque modalità, per scegliere la forma adatta a 
 Alcune precisazioni utili:
 
 - **Passphrase.** La lista conta 2.048 parole da 5 a 8 lettere, distinte già dalle prime quattro lettere una volta tolti gli accenti. Il separatore, l’iniziale maiuscola e un numero da 1 a 4 cifre inserito in una posizione casuale sono configurabili.
-- **Regole.** **Sans ambigus** (*senza caratteri ambigui*) toglie `0 O o 1 l I`. **Mêmes touches en AZERTY et en QWERTY** (*stessi tasti in AZERTY e in QWERTY*) conserva solo le 21 lettere di ogni tipo che non cambiano posizione e scarta tutte le cifre e i simboli. **Sans répétition** (*senza ripetizioni*), **commence par une lettre** (*inizia con una lettera*) e, per il PIN, **sans suite** (*senza sequenze*) completano l’elenco.
+- **Regole.** **Sans ambigus** (*senza caratteri ambigui*) toglie `0 O o 1 l I`. **Stessi tasti in AZERTY e QWERTY** conserva solo le 21 lettere di ogni tipo che non cambiano posizione e scarta tutte le cifre e i simboli. **Sans répétition** (*senza ripetizioni*), **commence par une lettre** (*inizia con una lettera*) e, per il PIN, **sans suite** (*senza sequenze*) completano l’elenco.
 - **Entropia esatta.** L’entropia mostrata è calcolata su ciò che le regole lasciano effettivamente passare, non stimata. È indicata rispetto a una ricerca classica, e dimezzata rispetto a una ricerca quantistica (algoritmo di Grover).
 - **Nessun aggiustamento silenzioso.** Un’impostazione contraddittoria viene rifiutata invece che corretta, così che il risultato non sia mai più debole di quanto lo schermo mostri.
 
@@ -112,11 +112,11 @@ Cinque profili compilano le impostazioni con un clic. La loro entropia è quella
 
 | Profilo | Impostazioni | Entropia | Obiettivo |
 | --- | --- | --- | --- |
-| **Par défaut** (*Predefinito*) | 24 caratteri, quattro famiglie (almeno 2 di ciascuna), simboli `!#$%&*+-=?@^_`, senza caratteri ambigui, senza ripetizioni, lettera iniziale | 145,1 bit | 128 bit |
+| **Predefinito** | 24 caratteri, quattro famiglie (almeno 2 di ciascuna), simboli `!#$%&*+-=?@^_`, senza caratteri ambigui, senza ripetizioni, lettera iniziale | 145,1 bit | 128 bit |
 | **Longue durée** (*Lunga durata*) | 40 caratteri, quattro famiglie, simboli predefiniti, nessuna regola | 259,6 bit | 256 bit |
-| **Site capricieux** (*Sito capriccioso*) | 16 caratteri, quattro famiglie, simboli `-_!`, senza ripetizioni, lettera iniziale | 94,6 bit | 80 bit |
+| **Sito esigente** | 16 caratteri, quattro famiglie, simboli `-_!`, senza ripetizioni, lettera iniziale | 94,6 bit | 80 bit |
 | **Wi-Fi** | 20 lettere e cifre, senza caratteri ambigui | 116,0 bit | 80 bit |
-| **Compte de service** (*Account di servizio*) | 32 caratteri, quattro famiglie, simboli `-_.+=^~`, senza ripetizioni | 194,7 bit | 128 bit |
+| **Account di servizio** | 32 caratteri, quattro famiglie, simboli `-_.+=^~`, senza ripetizioni | 194,7 bit | 128 bit |
 
 Il profilo «lunga durata» punta a 256 bit perché ne restino 128 rispetto a una ricerca quantistica. In passphrase, lo stesso obiettivo richiede 24 parole (264 bit): è qui che la password di caratteri conserva il vantaggio della compattezza. Per la questione quantistica in generale, veda [computer quantistici e password](/it/guide/computer-quantistici-e-password/).
 

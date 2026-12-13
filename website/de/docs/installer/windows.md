@@ -45,21 +45,19 @@ Ohne WebView2 öffnet sich die Anwendung nicht; die Kommandozeile `hirzla` funkt
 
 ## Erster Start { #premier-lancement }
 
-Die Anwendung startet den Kern und zeigt dann den Bildschirm **Bienvenue dans Hirzla**
-(*Willkommen bei Hirzla*) an. Klicken Sie auf **Créer mon coffre** (*Meinen Tresor anlegen*)
+Die Anwendung startet den Kern und zeigt dann den Bildschirm **Willkommen bei Hirzla** an. Klicken Sie auf **Meinen Tresor erstellen**
 und wählen Sie Ihr Master-Passwort. Der Tresor wird unter `%APPDATA%\Hirzla\coffre.hirzla`
 angelegt.
 
-![Bildschirm „Bienvenue dans Hirzla“ beim ersten Start, mit der Schaltfläche „Créer mon coffre“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Bienvenue dans Hirzla“ beim ersten Start, mit der Schaltfläche „Créer mon coffre“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 
 ## Windows Hello und Sicherheitsschlüssel { #windows-hello-et-cle-de-securite }
 
 Sobald der Tresor angelegt ist, können Sie ihn mit Windows Hello oder einem
-FIDO2-Sicherheitsschlüssel entsperren (**Réglages › Sécurité › Déverrouillage**
-(*Einstellungen › Sicherheit › Entsperren*)). Windows Hello beruht auf klassischer
+FIDO2-Sicherheitsschlüssel entsperren (**Einstellungen › Sicherheit › Entsperren**). Windows Hello beruht auf klassischer
 Kryptografie: Es ist standardmäßig deaktiviert und wird nach einer Warnung erlaubt. Der
 TPM-Chip wird nicht verwendet. Siehe [Sperren und entsperren](../utiliser/deverrouillage.md).
 

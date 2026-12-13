@@ -268,7 +268,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'appareil-perdu',
         q: 'How do I revoke a lost or stolen device?',
-        a: 'From your certifying device, in the “Vos appareils” (Your devices) list: revocation removes the device from all its lockers and rotates their keys.',
+        a: 'From your certifying device, in the “Your devices” list: revocation removes the device from all its lockers and rotates their keys.',
         detail: 'Since version 2.1.0, the revoked device erases its shared lockers the next time it connects. This is a cooperative measure: a device that stays offline does not apply it, and revocation does not undo what has already been read. The application lists the secrets to change.',
         link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Join a server and manage your devices' },
       },

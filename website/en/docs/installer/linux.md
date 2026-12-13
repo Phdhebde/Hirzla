@@ -61,11 +61,10 @@ The package runs no script during installation, does not declare the extension's
 and installs no service.
 
 Launch **Hirzla** from the applications menu, or run `hirzla-desktop` in a terminal. The
-**Bienvenue dans Hirzla** (*Welcome to Hirzla*) screen appears: click **Créer mon coffre**
-(*Create my vault*) and follow [Getting started](../utiliser/index.md).
+**Welcome to Hirzla** screen appears: click **Create my vault** and follow [Getting started](../utiliser/index.md).
 
-![“Bienvenue dans Hirzla” (Welcome to Hirzla) screen on first launch, with the “Créer mon coffre” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Bienvenue dans Hirzla” (Welcome to Hirzla) screen on first launch, with the “Créer mon coffre” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 The vault is created in `~/.local/share/hirzla/coffre.hirzla` (or
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` if this variable is set).
@@ -122,14 +121,14 @@ the core's memory is not locked (see
 ## FIDO2 security key { #cle-de-securite-fido2 }
 
 A FIDO2 security key that supports the `hmac-secret` extension can unlock the vault
-(**Réglages › Sécurité › Déverrouillage** (*Settings › Security › Unlocking*)). Depending on
+(**Settings › Security › Unlocking**). Depending on
 the distribution, access to a USB key may require a udev rule from the distribution or the
 manufacturer. The TPM chip is not used. See [Lock and unlock](../utiliser/deverrouillage.md).
 
 ## Auto-type { #saisie-automatique }
 
 Auto-type into another application works under X11. Under Wayland with no reachable X server,
-the **Saisir dans une application…** (*Type into an application…*) button does not appear.
+the **Type into an application…** button does not appear.
 
 ## Uninstall { #desinstaller }
 

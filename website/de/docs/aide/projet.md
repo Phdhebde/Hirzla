@@ -79,7 +79,7 @@ Nichts wird versprochen.
   Repository bereits in Kraft).
 - **Erweiterung**: Wahl des Schließfachs und des Ordners beim Speichern von Zugangsdaten oder
   eines Passkeys; generiertes Passwort wird gespeichert und dann in der Seite ausgefüllt
-  (**Enregistrer et remplir** (*Speichern und ausfüllen*)); zuverlässigere Aktivierung der
+  (**Speichern und ausfüllen**); zuverlässigere Aktivierung der
   Passkeys.
 - **Organisationsrichtlinie** (ADR 0086): Kontotypen und den Arbeitsplätzen auferlegte Regeln,
   über die Befehlszeile (`hirzla organisation`) und auf Serverseite (Richtlinien-Schließfach);

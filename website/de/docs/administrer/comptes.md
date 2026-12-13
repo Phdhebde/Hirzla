@@ -17,12 +17,12 @@ prüfen deren Fingerabdruck über einen anderen Kanal und tragen sie dann ein.
 
 | Schritt | Wer | Wie |
 | --- | --- | --- |
-| 1. Die eigene Identität exportieren | Das Mitglied | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Server › Ihre Identität › Ihren öffentlichen Schlüssel speichern…*) oder `hirzla serveur identite --sortie membre.pub` |
+| 1. Die eigene Identität exportieren | Das Mitglied | **Server › Ihre Identität › Öffentlichen Schlüssel speichern…** oder `hirzla serveur identite --sortie membre.pub` |
 | 2. Die Datei und den Fingerabdruck des eigenen Schlüssels übermitteln | Das Mitglied | Die Datei auf beliebigem Weg; den Fingerabdruck (20 Zeichen) über einen **anderen Kanal** (Telefon, persönlich) |
 | 3. Das Konto anlegen | Die Administration | `hirzlad admin creer-compte` |
 | 4. Den Einladungslink erzeugen | Die Administration | `hirzlad invitation` (einmal für alle) |
 | 5. Den Link und den Fingerabdruck des Servers übermitteln | Die Administration | Den Link per interner Nachricht, den Fingerabdruck des Servers über einen anderen Kanal |
-| 6. Beitreten | Das Mitglied | **Serveur › Rejoindre un serveur** (*Server › Einem Server beitreten*) oder `hirzla serveur rejoindre LIEN` ([Einem Server beitreten](../equipe/index.md)) |
+| 6. Beitreten | Das Mitglied | **Server › Einem Server beitreten** oder `hirzla serveur rejoindre LIEN` ([Einem Server beitreten](../equipe/index.md)) |
 
 Die Reihenfolge der Schritte 3 und 6 kann sich umkehren: Ein Arbeitsplatz, der vor dem Anlegen
 seines Kontos beitritt, wird verbunden, aber der Server erkennt ihn erst an, wenn das Konto

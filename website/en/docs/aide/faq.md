@@ -61,15 +61,14 @@ from your public key.
 
 ### How do I import my passwords from KeePass? { #comment-importer-mes-mots-de-passe-depuis-keepass }
 
-In the application, open Réglages › Données › **Importer depuis KeePass (KDBX)…** (*Settings ›
-Data › Import from KeePass (KDBX)…*) and choose your database. KDBX 3.1 and 4 databases are
+In the application, open Réglages › Données › **Import from KeePass (KDBX)…** and choose your database. KDBX 3.1 and 4 databases are
 accepted, with a password, a key file or both; groups become folders and attachments are kept.
 See [Switch from KeePass to Hirzla](../guides/quitter-keepass.md).
 
 ### How do I import from Chrome, Firefox, Bitwarden or 1Password? { #comment-importer-depuis-chrome-firefox-bitwarden-ou-1password }
 
 Export your credentials in CSV format, then use Réglages › Données ›
-**Importer un fichier CSV…** (*Import a CSV file…*). Hirzla recognises the columns by their
+**Import a CSV file…**. Hirzla recognises the columns by their
 header (title, username, password, address, notes, group). TOTP codes in a CSV are not imported.
 Delete the CSV file afterwards: it contains your passwords in plain text. See
 [Import from CSV](../guides/migrer-csv.md).
@@ -111,7 +110,7 @@ a kit, the vault is lost. Create it as soon as you create the vault. See
 ### How do I choose a good master password? { #comment-choisir-un-bon-mot-de-passe-maitre }
 
 Use a passphrase of at least six randomly chosen words, for example with the generator's
-**Phrase de passe** (*Passphrase*) mode in Hirzla, and do not reuse it anywhere. The application
+**Passphrase** mode in Hirzla, and do not reuse it anywhere. The application
 requires at least 12 characters. See [Choose a master password](../guides/mot-de-passe-maitre.md).
 
 ### Are my passwords synchronised between my devices? { #mes-mots-de-passe-sont-ils-synchronises-entre-mes-appareils }

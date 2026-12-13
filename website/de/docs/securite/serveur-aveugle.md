@@ -128,7 +128,7 @@ Einzelheiten: [Zustimmungen und Quorum](../equipe/accords.md) und
 ## Widerruf { #revocation }
 
 - **Ein Gerät widerrufen**: Der Mitgliedsschlüssel signiert den Widerruf, der Schlüssel jedes
-  betroffenen Schließfachs wird gewechselt, und die Liste **Vos appareils** (*Ihre Geräte*) zeigt
+  betroffenen Schließfachs wird gewechselt, und die Liste **Ihre Geräte** zeigt
   die Geheimnisse an, die das Gerät lesen konnte und die geändert werden müssen. Bei seiner
   nächsten Verbindung prüft das widerrufene Gerät den Widerruf und löscht seine geteilten
   Schließfächer und seine Serververbindung. Dieses Löschen ist kooperativ: Ein offline

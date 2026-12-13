@@ -34,26 +34,21 @@ Verfügbar seit Version 1.0.0 (ADR 0034).
 
 ## Kit erstellen { #creer-le-kit }
 
-Der Ablauf zum Erstellen des Tresors bietet das Kit im Schritt „Prévoyez l'oubli du mot de passe
-maître“ (*Sorgen Sie für den Fall vor, dass Sie das Master-Passwort vergessen*) an, mit **Créer le
-kit de recouvrement…** (*Wiederherstellungskit erstellen …*): 3 Anteile, von denen 2 benötigt
+Der Ablauf zum Erstellen des Tresors bietet das Kit im Schritt „Sorgen Sie für ein vergessenes Master-Passwort vor“ an, mit **Wiederherstellungskit erstellen…**: 3 Anteile, von denen 2 benötigt
 werden.
 
 ![Schritt Prévoyez l'oubli du mot de passe maître beim ersten Start](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Schritt Prévoyez l'oubli du mot de passe maître beim ersten Start](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Um die Anzahl selbst zu wählen, oder wenn Sie auf „Plus tard, depuis les réglages“ (*Später, in
-den Einstellungen*) geklickt haben:
+Um die Anzahl selbst zu wählen, oder wenn Sie auf „Später, in den Einstellungen“ geklickt haben:
 
-1. Öffnen Sie **Réglages › Sécurité › Kit de recouvrement** (*Einstellungen › Sicherheit ›
-   Wiederherstellungskit*).
+1. Öffnen Sie **Einstellungen › Sicherheit › Wiederherstellungskit**.
 2. Stellen Sie **Parts à créer** (*Zu erstellende Anteile*; n) und **Parts nécessaires**
    (*Benötigte Anteile*; t) ein.
 3. Klicken Sie auf **Créer le kit…** (*Kit erstellen …*; oder **Remplacer le kit…**, *Kit
    ersetzen …*, wenn bereits ein Kit existiert, nach einer Bestätigung) und wählen Sie einen
    Ordner.
-4. Die Anwendung zeigt „Kit N créé : t parts sur n rouvrent le coffre.“ (*Kit N erstellt: t von n
-   Anteilen öffnen den Tresor wieder.*) und die Liste der geschriebenen Dateien, die nur Ihr Konto
+4. Die Anwendung zeigt „Kit N erstellt: t von n Anteilen öffnen den Tresor wieder.“ und die Liste der geschriebenen Dateien, die nur Ihr Konto
    lesen kann.
 5. Übergeben Sie jeden Anteil einer anderen Person und löschen Sie dann die Dateien aus diesem
    Ordner.
@@ -61,25 +56,20 @@ den Einstellungen*) geklickt haben:
 ![Karte Kit de recouvrement der Einstellungen mit einem eingerichteten Kit](/assets/captures/kit-de-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Karte Kit de recouvrement der Einstellungen mit einem eingerichteten Kit](/assets/captures/kit-de-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Die Karte zeigt „Kit N en place : t parts sur n rouvrent le coffre.“ (*Kit N eingerichtet: t von
-n Anteilen öffnen den Tresor wieder.*) oder, ohne Kit, „Aucun kit de recouvrement : sans le mot de
-passe maître, le coffre ne peut pas être rouvert.“ (*Kein Wiederherstellungskit: Ohne das
-Master-Passwort lässt sich der Tresor nicht wieder öffnen.*). **Retirer le kit** (*Kit entfernen*)
+Die Karte zeigt „Kit N eingerichtet: t von n Anteilen öffnen den Tresor wieder.“ oder, ohne Kit, „Kein Wiederherstellungskit: Ohne das Master-Passwort kann der Tresor nicht wieder geöffnet werden.“ **Kit entfernen**
 löscht es: Seine Anteile öffnen den Tresor nicht mehr.
 
 ## Tresor mit dem Kit öffnen { #ouvrir-le-coffre-avec-le-kit }
 
 1. Bringen Sie mindestens t Anteile zusammen und kopieren Sie sie auf den Rechner.
-2. Klicken Sie auf dem Bildschirm „Ouvrir le coffre“ (*Tresor öffnen*) auf **Mot de passe perdu ?
+2. Klicken Sie auf dem Bildschirm „Tresor öffnen“ auf **Mot de passe perdu ?
    Ouvrir avec le kit de recouvrement** (*Passwort verloren? Mit dem Wiederherstellungskit
    öffnen*; der Link erscheint nur, wenn ein Kit existiert).
-3. Klicken Sie auf **Choisir les parts…** (*Anteile auswählen …*) und wählen Sie die Dateien
+3. Klicken Sie auf **Anteile auswählen…** und wählen Sie die Dateien
    `.hirzla-part`.
 4. Geben Sie ein **Nouveau mot de passe maître** (*Neues Master-Passwort*; mindestens 12 Zeichen)
-   und seine **Confirmation** (*Bestätigung*) ein.
-5. Klicken Sie auf **Ouvrir le coffre**. Die Anwendung meldet „Coffre ouvert avec le kit de
-   recouvrement. Votre nouveau mot de passe maître est en place.“ (*Tresor mit dem
-   Wiederherstellungskit entsperrt. Ihr neues Master-Passwort ist eingerichtet.*).
+   und seine **Bestätigung** ein.
+5. Klicken Sie auf **Tresor öffnen**. Die Anwendung meldet „Tresor mit dem Wiederherstellungskit geöffnet. Ihr neues Master-Passwort ist eingerichtet.“
 
 ![Dialog Ouvrir avec le kit de recouvrement: ausgewählte Anteile und neues Passwort](/assets/captures/ouvrir-avec-le-kit-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Dialog Ouvrir avec le kit de recouvrement: ausgewählte Anteile und neues Passwort](/assets/captures/ouvrir-avec-le-kit-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -91,12 +81,10 @@ Rechner.
 
 ## Master-Passwort ändern { #changer-le-mot-de-passe-maitre }
 
-1. Öffnen Sie **Réglages › Sécurité › Mot de passe maître** (*Einstellungen › Sicherheit ›
-   Master-Passwort*).
-2. Geben Sie das **Mot de passe actuel** (*Aktuelles Passwort*), das **Nouveau mot de passe**
-   (*Neues Passwort*; mindestens 12 Zeichen) und seine **Confirmation** ein.
-3. Klicken Sie auf **Changer le mot de passe** (*Passwort ändern*). Die Anwendung meldet „Mot de
-   passe maître changé.“ (*Master-Passwort geändert.*).
+1. Öffnen Sie **Einstellungen › Sicherheit › Master-Passwort**.
+2. Geben Sie das **Aktuelles Passwort**, das **Nouveau mot de passe**
+   (*Neues Passwort*; mindestens 12 Zeichen) und seine **Bestätigung** ein.
+3. Klicken Sie auf **Passwort ändern**. Die Anwendung meldet „Master-Passwort geändert.“
 
 Der Kern versiegelt den Tresorschlüssel neu unter dem neuen Passwort; Ihre Geheimnisse werden
 nicht neu verschlüsselt. Das alte Passwort öffnet den Tresor nicht mehr. Das

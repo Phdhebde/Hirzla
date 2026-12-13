@@ -31,8 +31,8 @@ Colori di stato:
 
 | Stato | Testo | Sfondo | Forma |
 | --- | --- | --- | --- |
-| Scellé (*Sigillato*) | `#1F6245` | `#E3F1EA` | quadrato |
-| Ouvert (*Sbloccato*) | `#8A3A12` | `#FDEBDD` | cerchio |
+| Sigillato | `#1F6245` | `#E3F1EA` | quadrato |
+| Sbloccato | `#8A3A12` | `#FDEBDD` | cerchio |
 | Alerte (*Avviso*) | `#9B2520` | `#FBE4E2` | triangolo |
 
 Regole:
@@ -87,7 +87,7 @@ impersonale).
 
 | Si scrive | Non si scrive |
 | --- | --- |
-| «Le coffre est verrouillé.» (*La cassaforte è bloccata.*) | «Oups, votre coffre est fermé !» (*Ops, la vostra cassaforte è chiusa!*) |
+| «La cassaforte è bloccata.» | «Oups, votre coffre est fermé !» (*Ops, la vostra cassaforte è chiusa!*) |
 | «Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire.» (*Accesso negato: il vostro ruolo non copre questo armadietto. Chiedete l'accesso al suo proprietario.*) | Un messaggio vago, o che fornisce un dettaglio utile a un attaccante |
 | «Conçu selon les recommandations de l'ANSSI. Ni certifié ni qualifié à ce jour.» (*Progettato secondo le raccomandazioni dell'ANSSI, l'agenzia nazionale francese per la cybersicurezza. A oggi né certificato né qualificato.*) | «certifié ANSSI», «qualifié», «conforme» a uno standard di riferimento |
 | Ciò che il prodotto fa realmente, con i suoi limiti | «sicurezza di livello militare», «inviolabile», «indecifrabile» |

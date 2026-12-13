@@ -158,8 +158,7 @@ quando viene digitata al terminale. Vedere [Scegliere una password principale](.
 
 - se lo standard output non è un terminale (reindirizzamento, `$(…)`, pipe), oppure con
   `--stdout`, il valore viene scritto sullo standard output, seguito da un a capo;
-- altrimenti viene copiato negli appunti e compare il messaggio «Copié dans le presse-papiers.
-  Effacement dans N s.» (*Copiato negli appunti. Cancellazione tra N s.*).
+- altrimenti viene copiato negli appunti e compare il messaggio «Copiato negli appunti. Verrà cancellato tra N s.»
 
 La copia è affidata a un piccolo processo separato che esclude il valore dalla cronologia degli
 appunti (e, su Windows, dalla sincronizzazione nel cloud), attende il tempo previsto e poi

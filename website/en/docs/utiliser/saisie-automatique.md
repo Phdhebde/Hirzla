@@ -22,7 +22,7 @@ session**.
 | Linux, Wayland session | No, even with XWayland: a Wayland session hides its windows from X programs |
 | macOS | No |
 
-On an unsupported system, the **Saisir dans une application…** (*Type into an application…*)
+On an unsupported system, the **Type into an application…**
 button does not appear on the secret's details.
 
 !!! warning "Not yet available"
@@ -31,15 +31,14 @@ button does not appear on the secret's details.
 ## Typing into an application { #saisir-dans-une-application }
 
 1. In the other application, place the cursor in the desired field.
-2. Go back to Hirzla, open the secret's details and click **Saisir dans une application…**.
-3. Under **Que saisir ?** (*What to type?*), choose the value, then click **Continuer**
+2. Go back to Hirzla, open the secret's details and click **Type into an application…**.
+3. Under **What should be typed?**, choose the value, then click **Continuer**
    (*Continue*).
 4. The Hirzla window is minimised. The application that takes back the keyboard within 3 seconds
-   is identified, then Hirzla returns and shows “Hirzla va saisir … de « titre » dans :” (*Hirzla
-   will type … from “title” into:*) followed by the application's name, its path and its window
+   is identified, then Hirzla returns and shows “Hirzla will type … of ‘titre’ into:” followed by the application's name, its path and its window
    title.
-5. Check that it is indeed the expected application, then click **Saisir** (*Type*). Otherwise,
-   **Annuler** (*Cancel*).
+5. Check that it is indeed the expected application, then click **Type**. Otherwise,
+   **Cancel**.
 6. Hirzla types the value and announces “Saisi dans … Validez vous-même dans l'application.”
    (*Typed into … Confirm in the application yourself.*). Confirm in the application.
 
@@ -54,12 +53,12 @@ the same as the one announced. If it has changed, nothing is typed.
 
 ## What can be typed { #ce-qui-peut-etre-saisi }
 
-| Type of secret | Choices offered under “Que saisir ?” |
+| Type of secret | Choices offered under “What should be typed?” |
 | --- | --- |
-| Password | “L'identifiant, Tab, puis le mot de passe” (*The username, Tab, then the password*), “Le mot de passe” (*The password*), “L'identifiant” (*The username*), “Le contenu ou les notes (une seule ligne)” (*The content or notes (single line)*) |
-| Note | “Le contenu ou les notes (une seule ligne)” |
-| SSH key | “La phrase de passe” (*The passphrase*) |
-| TOTP code | “L'identifiant” (the code itself is not offered) |
+| Password | “The username, Tab, then the password”, “The password”, “The username”, “The content or the notes (a single line)” |
+| Note | “The content or the notes (a single line)” |
+| SSH key | “The passphrase” |
+| TOTP code | “The username” (the code itself is not offered) |
 | SSH connection, RDP connection, Passkey | None: the button does not appear |
 
 Only the choices whose field is filled in are offered. A secret in the trash cannot be typed. The
@@ -68,21 +67,17 @@ refused.
 
 !!! warning "Not yet available"
     Specified (ADR 0072) but not yet coded: typing the one-time TOTP code. Copy the code from the
-    details with **Copier le code TOTP** (*Copy TOTP code*).
+    details with **Copy the TOTP code**.
 
 ## The warning and terminals { #lavertissement-et-les-terminaux }
 
-- In the warning, the **Ne plus m'avertir pour cette application** (*Do not warn me again for this
-  application*) box skips this step next time: Hirzla types as soon as the application is
+- In the warning, the **Do not warn me again for this application** box skips this step next time: Hirzla types as soon as the application is
   identified. The list of these applications is specific to the workstation. You manage it in
-  **Réglages › Général › Sur ce poste › Applications sans avertissement de saisie** (*Settings ›
-  General › On this workstation › Applications without typing warning*) (**Avertir de nouveau**
-  (*Warn again*), **Avertir de nouveau pour toutes** (*Warn again for all*)). See
+  **Settings › General › On this computer › Applications without an auto-type warning** (**Avertir de nouveau**
+  (*Warn again*), **Warn again for all**). See
   [Settings](reglages.md).
 - For a terminal or console (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty…), the warning is
-  always shown, with the note “C'est un terminal : ce qui y est saisi peut rester dans
-  l'historique des commandes.” (*This is a terminal: what is typed into it may remain in the
-  command history.*). The box is not offered there.
+  always shown, with the note “This is a terminal: what is typed there may stay in the command history.” The box is not offered there.
 
 ## Limitations { #limites }
 

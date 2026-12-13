@@ -116,7 +116,7 @@ hirzla serveur sync
 
 | Befehl | Wirkung |
 | --- | --- |
-| `serveur etat` | Adresse des Servers, Fingerabdruck (verifiziert oder nicht), Zustand des Schlüsselprotokolls und für jedes geteilte Schließfach: Kennung, Name, Ihre Rolle, zu sendende, ausstehende und in Quarantäne befindliche Änderungen, entzogener Zugriff, eingefrorene Schreibvorgänge. Im Self-Modus: „Aucun serveur rattaché (mode Self).“ (*Kein Server angebunden (Self-Modus).*) |
+| `serveur etat` | Adresse des Servers, Fingerabdruck (verifiziert oder nicht), Zustand des Schlüsselprotokolls und für jedes geteilte Schließfach: Kennung, Name, Ihre Rolle, zu sendende, ausstehende und in Quarantäne befindliche Änderungen, entzogener Zugriff, eingefrorene Schreibvorgänge. Im Self-Modus: „Kein Server verbunden (Self-Modus).“ |
 | `serveur sync` | Synchronisiert die geteilten Schließfächer und zeigt pro Schließfach die empfangenen, gesendeten und abgelehnten Operationen sowie einen eventuell entzogenen Zugriff an. |
 
 ```sh

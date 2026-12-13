@@ -31,45 +31,37 @@ e impone una nuova password principale. Disponibile dalla versione 1.0.0 (ADR 00
 
 ## Creare il kit { #creer-le-kit }
 
-Il percorso di creazione della cassaforte lo propone al passaggio «Prévoyez l'oubli du mot de
-passe maître» (*Preveda la perdita della password principale*), con **Créer le kit de
-recouvrement…** (*Crea il kit di recupero…*): 3 frammenti, di cui 2 necessari.
+Il percorso di creazione della cassaforte lo propone al passaggio «Preveda la dimenticanza della password principale», con **Crea il kit di recupero…**: 3 frammenti, di cui 2 necessari.
 
 ![Passaggio Prévoyez l'oubli du mot de passe maître del primo avvio](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Passaggio Prévoyez l'oubli du mot de passe maître del primo avvio](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Per scegliere i numeri, o se si è fatto clic su «Plus tard, depuis les réglages» (*Più tardi,
-dalle impostazioni*):
+Per scegliere i numeri, o se si è fatto clic su «Più tardi, dalle impostazioni»:
 
-1. Aprire **Réglages › Sécurité › Kit de recouvrement** (*Impostazioni › Sicurezza › Kit di
-   recupero*).
+1. Aprire **Impostazioni › Sicurezza › Kit di recupero**.
 2. Impostare **Parts à créer** (*Frammenti da creare*, n) e **Parts nécessaires** (*Frammenti
    necessari*, t).
-3. Fare clic su **Créer le kit…** (*Crea il kit…*) (o **Remplacer le kit…**, *Sostituisci il
+3. Fare clic su **Crea il kit…** (o **Remplacer le kit…**, *Sostituisci il
    kit…*, se esiste già un kit, dopo conferma) e scegliere una cartella.
-4. L'applicazione mostra «Kit N créé : t parts sur n rouvrent le coffre.» (*Kit N creato: t frammenti
-   su n riaprono la cassaforte.*) e l'elenco dei file scritti, leggibili solo dal Suo account.
+4. L'applicazione mostra «Kit N creato: t frammenti su n riaprono la cassaforte.» e l'elenco dei file scritti, leggibili solo dal Suo account.
 5. Consegnare ogni frammento a una persona diversa, poi cancellare i file da questa cartella.
 
 ![Scheda Kit de recouvrement delle impostazioni, con un kit attivo](/assets/captures/kit-de-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Kit de recouvrement delle impostazioni, con un kit attivo](/assets/captures/kit-de-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-La scheda indica «Kit N en place : t parts sur n rouvrent le coffre.» (*Kit N attivo: t frammenti su
-n riaprono la cassaforte.*) o, senza kit, «Aucun kit de recouvrement : sans le mot de passe
-maître, le coffre ne peut pas être rouvert.» (*Nessun kit di recupero: senza la password
-principale, la cassaforte non può essere riaperta.*). **Retirer le kit** (*Rimuovi il kit*) lo
+La scheda indica «Kit N attivo: t frammenti su n riaprono la cassaforte.» o, senza kit, «Nessun kit di recupero: senza la password principale, la cassaforte non può essere riaperta.» **Rimuovi il kit** lo
 elimina: i suoi frammenti non sbloccano più la cassaforte.
 
 ## Sbloccare la cassaforte con il kit { #ouvrir-le-coffre-avec-le-kit }
 
 1. Riunire almeno t frammenti e copiarli sulla postazione.
-2. Sulla schermata «Ouvrir le coffre» (*Sblocca la cassaforte*), fare clic su **Mot de passe
+2. Sulla schermata «Apri la cassaforte», fare clic su **Mot de passe
    perdu ? Ouvrir avec le kit de recouvrement** (*Password persa? Sblocca con il kit di
    recupero*; il link compare solo se esiste un kit).
-3. Fare clic su **Choisir les parts…** (*Scegli i frammenti…*) e selezionare i file `.hirzla-part`.
+3. Fare clic su **Scegli i frammenti…** e selezionare i file `.hirzla-part`.
 4. Inserire una **Nouveau mot de passe maître** (*Nuova password principale*, almeno 12
-   caratteri) e la sua **Confirmation** (*Conferma*).
-5. Fare clic su **Ouvrir le coffre** (*Sblocca la cassaforte*). L'applicazione annuncia «Coffre
+   caratteri) e la sua **Conferma**.
+5. Fare clic su **Apri la cassaforte**. L'applicazione annuncia «Coffre
    ouvert avec le kit de recouvrement. Votre nouveau mot de passe maître est en place.»
    (*Cassaforte sbloccata con il kit di recupero. La Sua nuova password principale è attiva.*).
 
@@ -82,12 +74,10 @@ stessa attesa imposta dopo diversi tentativi. Cancellare poi i frammenti dalla p
 
 ## Cambiare la password principale { #changer-le-mot-de-passe-maitre }
 
-1. Aprire **Réglages › Sécurité › Mot de passe maître** (*Impostazioni › Sicurezza › Password
-   principale*).
-2. Inserire la **Mot de passe actuel** (*Password attuale*), la **Nouveau mot de passe** (*Nuova
-   password*, almeno 12 caratteri) e la sua **Confirmation**.
-3. Fare clic su **Changer le mot de passe** (*Cambia la password*). L'applicazione annuncia «Mot
-   de passe maître changé.» (*Password principale cambiata.*).
+1. Aprire **Impostazioni › Sicurezza › Password principale**.
+2. Inserire la **Password attuale**, la **Nouveau mot de passe** (*Nuova
+   password*, almeno 12 caratteri) e la sua **Conferma**.
+3. Fare clic su **Cambia la password**. L'applicazione annuncia «Password principale cambiata.»
 
 Il nucleo sigilla di nuovo la chiave della cassaforte con la nuova password; i segreti non vengono
 cifrati di nuovo. La vecchia password non sblocca più la cassaforte. Il kit di recupero resta

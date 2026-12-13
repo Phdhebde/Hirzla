@@ -6,8 +6,7 @@ description: Add a workstation to your Hirzla account in Server mode, revoke a l
 # Your devices
 
 In Server mode, your account can have several devices: each one receives your shared lockers,
-with its own vault and its own master password. The **Serveur › Vos appareils** (*Server › Your
-devices*) card lists them, and lets you revoke a lost, stolen or deleted device. These functions
+with its own vault and its own master password. The **Server › Your devices** card lists them, and lets you revoke a lost, stolen or deleted device. These functions
 have been available since version 2.1.0, as has device enrolment (ADR 0081, announced in the
 notes for 2.0.0, which was not released).
 
@@ -20,15 +19,15 @@ enrol nor revoke.
 
 ## The list of your devices { #la-liste-de-vos-appareils }
 
-**Serveur › Vos appareils** shows the devices enrolled in your name, as this workstation has
+**Server › Your devices** shows the devices enrolled in your name, as this workstation has
 known them since the last synchronisation:
 
-- “Ce poste” (*This workstation*) first, then “Appareil” (*Device*) followed by the beginning of
+- “This computer” first, then “Appareil” (*Device*) followed by the beginning of
   its identifier;
 - the **code** the device displayed when it joined your account (20 characters in groups of
   five): this is what lets you recognise a phone or a workstation;
-- the enrolment date, then the number of lockers it reads, or “révoqué” (*revoked*);
-- a **Révoquer** (*Revoke*) button for each other active device.
+- the enrolment date, then the number of lockers it reads, or “revoked”;
+- a **Revoke** button for each other active device.
 
 ![Your devices card: this workstation, then another active device](/assets/captures/vos-appareils-clair.webp){ .capture width="1296" height="732" loading="lazy" }
 
@@ -51,37 +50,29 @@ close at hand, and at least **one shared locker** on your account.
 
 **On the certifying device** (E), in the application:
 
-3. Open **Serveur › Ajouter un appareil** (*Server › Add a device*).
-4. Enter the code in **Code affiché par l'appareil** (*Code displayed by the device*) and click
-   **Chercher l'appareil** (*Find the device*).
-5. The application displays the **Empreinte de votre clé de membre** (*Fingerprint of your
-   member key*). Compare it, character by character, with the one displayed by the new
-   workstation. If they are identical, click **Les empreintes sont identiques : ajouter** (*The
-   fingerprints are identical: add*); otherwise **Annuler** (*Cancel*): someone is intercepting.
-6. The application displays “Appareil certifié. Terminez sur l'appareil (mot de passe maître) ;
-   ce poste attend…” (*Device certified. Finish on the device (master password); this
-   workstation is waiting…*).
+3. Open **Server › Add a device**.
+4. Enter the code in **Code shown by the device** and click
+   **Find the device**.
+5. The application displays the **Fingerprint of your member key**. Compare it, character by character, with the one displayed by the new
+   workstation. If they are identical, click **The fingerprints are identical: add**; otherwise **Cancel**: someone is intercepting.
+6. The application displays “Device certified. Finish on the device (master password); this computer is waiting…”
 
 **Back on the new workstation**:
 
 7. Type `oui` if the fingerprints are identical.
 8. Choose the **master password** for this new vault (twice). It is specific to this device.
-9. The command replies “Appareil enrôlé : le coffre est rattaché à votre compte et
-   synchronisé.” (*Device enrolled: the vault is attached to your account and synchronised.*).
+9. The command replies “Device enrolled: the vault is attached to your account and synced.”
    The certifying device announces “Appareil ajouté à N casier(s) partagé(s).” (*Device added to
    N shared locker(s).*).
 
 On the command line, the certifying device carries out steps 3 to 6 with
 `hirzla appareil ajouter CODE`, and `hirzla serveur invitation` displays the link (with a QR
-code in a terminal). The application's **Afficher le lien d'invitation en code QR** (*Show the
-invitation link as a QR code*) button does the same.
+code in a terminal). The application's **Show the invitation link as a QR code** button does the same.
 
 !!! warning "Limitation"
     - The new device receives your **shared lockers**, not the certifying device's personal
       locker: each device has its own.
-    - The rendezvous lasts **10 minutes**. After this delay: “L'appareil ne s'est pas présenté
-      en 10 minutes : recommencez.” (*The device did not show up within 10 minutes: start
-      again.*).
+    - The rendezvous lasts **10 minutes**. After this delay: “The device did not show up within 10 minutes: start again.”
     - Without a shared locker on your account, adding is refused. First create a shared locker
       (see [Shared lockers and roles](casiers-partages.md)).
     - A server running version 1.x refuses enrolment: “Ce serveur ne permet pas encore
@@ -95,10 +86,10 @@ invitation link as a QR code*) button does the same.
 
 ## Revoking a device { #revoquer-un-appareil }
 
-1. From a **certifying device**, open **Serveur › Vos appareils** and synchronise.
-2. Recognise the device by its code, then click **Révoquer** on its line.
-3. Read the confirmation **Révoquer cet appareil ?** (*Revoke this device?*) and click
-   **Révoquer**.
+1. From a **certifying device**, open **Server › Your devices** and synchronise.
+2. Recognise the device by its code, then click **Revoke** on its line.
+3. Read the confirmation **Revoke this device?** and click
+   **Revoke**.
 4. The application announces “Appareil révoqué dans N casier(s). Leur clé a tourné.” (*Device
    revoked in N locker(s). Their key has been rotated.*) and displays the list of **secrets à
    changer** (*secrets to change*).
@@ -113,9 +104,7 @@ What revocation does:
 - it is **permanent**: a revoked device does not come back. To reuse it, add it as a new
   device.
 
-From a device that is not a certifying device: “Ce poste ne détient pas votre clé de membre.
-Révoquez l'appareil depuis un appareil de certification.” (*This workstation does not hold your
-member key. Revoke the device from a certifying device.*).
+From a device that is not a certifying device: “This computer does not hold your member key. Revoke the device from a certification device.”
 
 On the command line: `hirzla appareil revoquer APPAREIL` (confirm with `oui`, or `--oui`
 outside a terminal).
@@ -169,7 +158,6 @@ its file.
 
 ## If an unknown device appears { #si-un-appareil-inconnu-apparait }
 
-The key transparency log reports “Appareil inconnu inscrit à votre nom” (*Unknown device
-enrolled in your name*) when a device you did not enrol is registered under your identity. The
-alert carries a **Révoquer cet appareil** (*Revoke this device*) button. Revoke it if you do not
+The key transparency log reports “Unknown device registered in your name” when a device you did not enrol is registered under your identity. The
+alert carries a **Revoke this device** button. Revoke it if you do not
 recognise it, and inform your security administrator. See [Server mode alerts](alertes.md).

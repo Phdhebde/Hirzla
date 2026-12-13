@@ -14,8 +14,8 @@ the server being able to read a single secret.
 Current version: **2.2.0** (3 December 2026). Product overview and contact:
 [hirzla.fr](https://hirzla.fr/en/).
 
-![Hirzla home screen, vault unlocked: number of secrets, “Bien démarrer” (Getting started) cards and navigation by lockers and folders](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Hirzla home screen, vault unlocked: number of secrets, “Bien démarrer” (Getting started) cards and navigation by lockers and folders](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Hirzla home screen, vault unlocked: number of secrets, “Getting started” cards and navigation by lockers and folders](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Hirzla home screen, vault unlocked: number of secrets, “Getting started” cards and navigation by lockers and folders](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## What Hirzla stores { #ce-que-hirzla-range }
 

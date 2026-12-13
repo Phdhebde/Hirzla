@@ -121,7 +121,7 @@ Detalles: [Aprobaciones y quórum](../equipe/accords.md) y
 ## Revocación { #revocation }
 
 - **Revocar un dispositivo**: la clave de miembro firma la revocación, la clave de cada casillero
-  afectado se rota, y la lista **Vos appareils** (*Sus dispositivos*) indica los secretos que el
+  afectado se rota, y la lista **Sus dispositivos** indica los secretos que el
   dispositivo podía leer y que hay que cambiar. En su próxima conexión, el dispositivo revocado
   verifica la revocación y borra sus casilleros compartidos y su vinculación. Este borrado es
   cooperativo: un dispositivo que permanece sin conexión o que ha sido modificado no lo aplica. El

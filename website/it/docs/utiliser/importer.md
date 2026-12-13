@@ -6,8 +6,7 @@ description: "Migrare a Hirzla da KeePass, KeePassXC, Bitwarden, Firefox o Chrom
 # Importare da KeePass o da un file CSV
 
 Hirzla importa un database KeePass (KDBX 3.1 o 4) o un file CSV esportato da un altro gestore di
-password o da un browser. L'importazione si esegue in **Réglages › Données › Importer**
-(*Impostazioni › Dati › Importa*). Ogni voce viene creata dal nucleo nello **armadietto
+password o da un browser. L'importazione si esegue in **Impostazioni › Dati › Importa**. Ogni voce viene creata dal nucleo nello **armadietto
 personale**; nulla viene inviato fuori dalla Sua postazione.
 
 ![Scheda Importer delle impostazioni e finestra di importazione di un database KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -24,12 +23,12 @@ personale**; nulla viene inviato fuori dalla Sua postazione.
 È la via da preferire: il database resta cifrato fino al nucleo, che lo legge e lo decifra da sé.
 Nessun file in chiaro passa sul disco.
 
-1. Fare clic su **Importer depuis KeePass (KDBX)…** (*Importa da KeePass (KDBX)…*).
-2. Fare clic su **Choisir la base…** (*Scegli il database…*) e scegliere il file `.kdbx`.
-3. Inserire il **Mot de passe de la base KeePass** (*Password del database KeePass*). Se il
-   database è protetto da un file chiave, sceglierlo con **Fichier clé…** (*File chiave…*);
+1. Fare clic su **Importa da KeePass (KDBX)…**.
+2. Fare clic su **Scegli il database…** e scegliere il file `.kdbx`.
+3. Inserire il **Password del database KeePass**. Se il
+   database è protetto da un file chiave, sceglierlo con **File chiave…**;
    lasciare vuota la password se il database non ne ha una.
-4. Fare clic su **Importer** (*Importa*). Un resoconto indica che cosa è stato creato e che cosa
+4. Fare clic su **Importa**. Un resoconto indica che cosa è stato creato e che cosa
    no.
 
 ![Resoconto di un'importazione KeePass: segreti importati ed elementi non ripresi](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -87,8 +86,7 @@ hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 L'importazione CSV esiste solo nell'applicazione.
 
 1. Esportare le password in CSV dal gestore di password attuale o dal browser.
-2. In **Réglages › Données › Importer**, fare clic su **Importer un fichier CSV…** (*Importa un
-   file CSV…*) e scegliere il file.
+2. In **Impostazioni › Dati › Importa**, fare clic su **Importa un file CSV…** e scegliere il file.
 3. Leggere il resoconto, poi eliminare il file CSV.
 
 ![Resoconto di un'importazione CSV, con il promemoria di eliminare il file](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -119,8 +117,7 @@ nome compare due volte, conta la prima colonna.
 | TOTP | `totp`, `login_totp`, `otp`, `otpauth` |
 
 La prima riga deve indicare almeno una colonna **password** o **note**, e almeno una colonna
-**titolo**, **indirizzo web** o **nome utente**. Altrimenti il file viene rifiutato («Colonnes non
-reconnues…», *Colonne non riconosciute…*).
+**titolo**, **indirizzo web** o **nome utente**. Altrimenti il file viene rifiutato («Colonne non riconosciute…»).
 
 ### Come viene creata ogni riga { #comment-chaque-ligne-est-creee }
 

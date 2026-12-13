@@ -26,10 +26,10 @@ und einen Administrator des Servers. Zum Unterschied zwischen beiden Modi siehe
 Der Administrator legt Ihr Konto anhand Ihres öffentlichen Mitgliedsschlüssels an. Mit ihm lässt
 sich kein Geheimnis entsiegeln.
 
-1. Öffnen Sie **Serveur › Votre identité** (*Server › Ihre Identität*) und klicken Sie auf
-   **Enregistrer votre clé publique…** (*Ihren öffentlichen Schlüssel speichern…*). Übergeben
+1. Öffnen Sie **Server › Ihre Identität** und klicken Sie auf
+   **Öffentlichen Schlüssel speichern…**. Übergeben
    Sie die Datei dem Administrator.
-2. Lesen Sie ihm den **Empreinte de votre clé** (*Fingerabdruck Ihres Schlüssels*), der auf
+2. Lesen Sie ihm den **Fingerabdruck Ihres Schlüssels**, der auf
    derselben Karte angezeigt wird, über einen anderen Kanal vor: persönlich, per Telefon. Er
    vergleicht ihn, bevor er Ihr Konto anlegt.
 
@@ -52,20 +52,18 @@ die Anwendung erwartet. Siehe [hirzlad installieren und initialisieren](../admin
 
 ## 3. Mit dem Link beitreten { #3-rejoindre-avec-le-lien }
 
-1. Öffnen Sie **Serveur › Rejoindre un serveur** (*Server › Einem Server beitreten*) (oder auf
-   der Startseite die Karte **Votre organisation › Rejoindre** (*Ihre Organisation › Beitreten*)).
-2. Fügen Sie den Link in **Lien d'invitation** (*Einladungslink*) ein und klicken Sie auf
-   **Rejoindre avec le lien** (*Mit dem Link beitreten*).
+1. Öffnen Sie **Server › Einem Server beitreten** (oder auf
+   der Startseite die Karte **Ihre Organisation › Beitreten**).
+2. Fügen Sie den Link in **Einladungslink** ein und klicken Sie auf
+   **Mit dem Link beitreten**.
 
-![Karte „Rejoindre un serveur“ mit dem Feld „Lien d'invitation“](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Karte „Rejoindre un serveur“ mit dem Feld „Lien d'invitation“](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
+![Karte „Rejoindre un serveur“ mit dem Feld „Einladungslink“](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Karte „Rejoindre un serveur“ mit dem Feld „Einladungslink“](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
 
 Der Kern vergleicht den im Link enthaltenen Fingerabdruck mit dem Schlüssel, den der Server
 vorlegt, **bevor er ihm irgendetwas sendet**. Stimmen sie überein, meldet die Anwendung:
 
-- „Serveur rattaché par le lien d'invitation, empreinte vérifiée. Le serveur reconnaît votre
-  compte.“ (*Server über den Einladungslink angebunden, Fingerabdruck geprüft. Der Server kennt
-  Ihr Konto.*): Damit sind Sie fertig;
+- „Server über den Einladungslink verbunden, Fingerabdruck geprüft. Der Server erkennt Ihr Konto.“: Damit sind Sie fertig;
 - oder „… Le serveur ne connaît pas encore votre compte : transmettez votre identité à
   l'administrateur.“ (*… Der Server kennt Ihr Konto noch nicht: Übermitteln Sie Ihre Identität
   dem Administrator.*): Führen Sie Schritt 1 aus und klicken Sie dann auf **Synchroniser**
@@ -75,41 +73,35 @@ vorlegt, **bevor er ihm irgendetwas sendet**. Stimmen sie überein, meldet die A
 ![Server über den Einladungslink angebunden, Fingerabdruck geprüft](/assets/captures/rejoindre-par-lien-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Ein abgeschnittener, veränderter oder in einer unbekannten Version vorliegender Link wird
-abgelehnt: „Lien d'invitation non valide ou altéré. Demandez-le à nouveau à l'administrateur du
-serveur, ou saisissez l'adresse, l'autorité et l'empreinte séparément.“ (*Einladungslink
-ungültig oder verändert. Fordern Sie ihn erneut beim Serveradministrator an oder geben Sie
-Adresse, Zertifizierungsstelle und Fingerabdruck getrennt ein.*)
+abgelehnt: „Ungültiger oder veränderter Einladungslink. Fordern Sie ihn erneut beim Serveradministrator an, oder geben Sie Adresse, Zertifizierungsstelle und Fingerabdruck einzeln ein.“
 
 ![Abgelehnter, veränderter Einladungslink](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Abgelehnter, veränderter Einladungslink](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Ohne Link: die drei Angaben { #sans-lien-les-trois-elements }
 
-Unter „ou, sans lien, saisissez les trois éléments“ (*oder ohne Link die drei Angaben eingeben*):
+Unter „oder geben Sie ohne Link die drei Angaben ein“:
 
-1. **Adresse du serveur** (*Adresse des Servers*), wie in der Einladung angegeben, zum Beispiel
+1. **Serveradresse**, wie in der Einladung angegeben, zum Beispiel
    `hirzla://coffre.exemple.fr` (standardmäßig Port 7443).
-2. **Certificat de l'autorité du site** (*Zertifikat der Zertifizierungsstelle des Standorts*):
-   **Choisir le fichier…** (*Datei auswählen…*), dann die mit der Einladung übergebene PEM-Datei.
+2. **Zertifikat der Standortzertifizierungsstelle**:
+   **Datei auswählen…**, dann die mit der Einladung übergebene PEM-Datei.
    Sie dient dazu, die verschlüsselte Verbindung aufzubauen, nicht dazu, dem Server zu vertrauen.
-3. **Empreinte du serveur (facultative)** (*Fingerabdruck des Servers (optional)*): Wenn Sie
+3. **Fingerabdruck des Servers (optional)**: Wenn Sie
    ihn haben, geben Sie ihn ein. Der Kern vergleicht ihn vor jeder Übertragung, wie bei einem
    Link.
-4. Klicken Sie auf **Rejoindre le serveur** (*Dem Server beitreten*).
+4. Klicken Sie auf **Server beitreten**.
 
-Ohne eingegebenen Fingerabdruck erscheint die Karte **Confirmer l'empreinte du serveur**
-(*Fingerabdruck des Servers bestätigen*) mit dem Zustand „Empreinte non vérifiée“
-(*Fingerabdruck nicht geprüft*) und dem Fingerabdruck, den der Server vorgelegt hat. Vor Ihrer
+Ohne eingegebenen Fingerabdruck erscheint die Karte **Fingerabdruck des Servers bestätigen** mit dem Zustand „Fingerabdruck nicht geprüft“ und dem Fingerabdruck, den der Server vorgelegt hat. Vor Ihrer
 Bestätigung wird dem Server nichts gesendet.
 
 1. Vergleichen Sie ihn Zeichen für Zeichen mit dem, den Ihnen der Administrator über einen
    anderen Kanal übermittelt hat.
-2. Übertragen Sie den Fingerabdruck des Administrators in **Recopiez l'empreinte transmise par
-   l'administrateur** (*Vom Administrator übermittelten Fingerabdruck abschreiben*)
+2. Übertragen Sie den Fingerabdruck des Administrators in **Fingerabdruck des Administrators abschreiben**
    (Leerzeichen und Bindestriche werden ignoriert).
-3. Klicken Sie auf **Confirmer l'empreinte** (*Fingerabdruck bestätigen*).
+3. Klicken Sie auf **Fingerabdruck bestätigen**.
 
-![Karte „Confirmer l'empreinte du serveur“, Fingerabdruck nicht geprüft](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
+![Karte „Fingerabdruck des Servers bestätigen“, Fingerabdruck nicht geprüft](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
 ## Wenn der Fingerabdruck abweicht { #si-lempreinte-differe }
 
@@ -138,23 +130,19 @@ enthält nur die Buchstaben A bis Z und die Ziffern 2 bis 7 (nie 0 oder 1).
 
 ## Nach der Anbindung { #apres-le-rattachement }
 
-Die Karte **Connexion** (*Verbindung*) zeigt **Adresse** (*Adresse*), **Empreinte**
-(*Fingerabdruck*) („vérifiée“, *geprüft*) und **Dernière synchronisation** (*Letzte
-Synchronisierung*). Die obere Leiste zeigt den Zustand an („Synchronisé à 10:05“,
-*Synchronisiert um 10:05*) und eine Schaltfläche **Synchroniser**.
+Die Karte **Verbindung** zeigt **Adresse**, **Fingerabdruck** („geprüft“) und **Letzte Synchronisierung**. Die obere Leiste zeigt den Zustand an („Synchronisiert um 10:05“) und eine Schaltfläche **Synchroniser**.
 
 ![Ansicht „Serveur“ nach der Anbindung: Verbindung synchronisiert und Protokoll konsistent](/assets/captures/serveur-synchronise-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-- **Synchronisation automatique** (*Automatische Synchronisierung*): Désactivée
-  (*Deaktiviert*), Toutes les minutes (*Jede Minute*), **Toutes les 5 minutes** (*Alle 5
-  Minuten*) (Standard), Toutes les 15 minutes (*Alle 15 Minuten*), Toutes les heures (*Stündlich*).
+- **Automatische Synchronisierung**: Désactivée
+  (*Deaktiviert*), Jede Minute, **Alle 5 Minuten** (Standard), Alle 15 Minuten, Jede Stunde.
   Einstellung dieses Arbeitsplatzes.
 - Der Kern verbindet sich nur während einer Synchronisierung oder einer Freigabeaktion, und nur
   mit dem angebundenen Server.
 - Offline bleiben Ihre Schließfächer lesbar und änderbar; die Änderungen gehen bei der nächsten
   Synchronisierung hinaus. Zwei gleichzeitige Änderungen werden ohne Eingriff zusammengeführt;
   der verworfene Wert bleibt im Verlauf des Geheimnisses.
-- Tragen Sie anschließend Ihren **Nom affiché** (*Anzeigename*) ein (Serveur › Votre identité):
+- Tragen Sie anschließend Ihren **Anzeigename** ein (Serveur › Votre identité):
   Andere Mitglieder finden Sie nur über diesen Namen. Siehe
   [Geteilte Schließfächer und Rollen](casiers-partages.md).
 

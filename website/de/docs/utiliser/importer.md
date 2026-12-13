@@ -6,8 +6,8 @@ description: "Von KeePass, KeePassXC, Bitwarden, Firefox oder Chrome zu Hirzla w
 # Aus KeePass oder einer CSV-Datei importieren
 
 Hirzla importiert eine KeePass-Datenbank (KDBX 3.1 oder 4) oder eine CSV-Datei, die aus einem
-anderen Passwort-Manager oder einem Browser exportiert wurde. Der Import erfolgt unter **Réglages
-› Données › Importer** (*Einstellungen › Daten › Importieren*). Jeder Eintrag wird vom Kern in
+anderen Passwort-Manager oder einem Browser exportiert wurde. Der Import erfolgt unter **Einstellungen
+› Daten › Importieren**. Jeder Eintrag wird vom Kern in
 Ihrem **persönlichen Schließfach** erstellt; nichts verlässt Ihren Rechner.
 
 ![Karte Importer der Einstellungen und Importdialog für eine KeePass-KDBX-Datenbank](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -24,13 +24,13 @@ Ihrem **persönlichen Schließfach** erstellt; nichts verlässt Ihren Rechner.
 Das ist der bevorzugte Weg: Die Datenbank bleibt verschlüsselt, bis sie den Kern erreicht, der sie
 selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 
-1. Klicken Sie auf **Importer depuis KeePass (KDBX)…** (*Aus KeePass importieren (KDBX) …*).
-2. Klicken Sie auf **Choisir la base…** (*Datenbank auswählen …*) und wählen Sie die Datei
+1. Klicken Sie auf **Aus KeePass importieren (KDBX)…**.
+2. Klicken Sie auf **Datenbank auswählen…** und wählen Sie die Datei
    `.kdbx`.
-3. Geben Sie das **Mot de passe de la base KeePass** (*Passwort der KeePass-Datenbank*) ein. Ist
+3. Geben Sie das **Passwort der KeePass-Datenbank** ein. Ist
    die Datenbank durch eine Schlüsseldatei geschützt, wählen Sie sie mit **Fichier clé…**
    (*Schlüsseldatei …*); lassen Sie das Passwort leer, wenn die Datenbank keines hat.
-4. Klicken Sie auf **Importer** (*Importieren*). Ein Bericht nennt, was erstellt wurde und was
+4. Klicken Sie auf **Importieren**. Ein Bericht nennt, was erstellt wurde und was
    nicht.
 
 ![Bericht eines KeePass-Imports: importierte Geheimnisse und nicht übernommene Elemente](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -88,7 +88,8 @@ hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 Den CSV-Import gibt es nur in der Anwendung.
 
 1. Exportieren Sie Ihre Passwörter aus Ihrem bisherigen Passwort-Manager oder Browser als CSV.
-2. Klicken Sie unter **Réglages › Données › Importer** auf **Importer un fichier CSV…**
+2. Klicken Sie unter **Einstellungen
+› Daten › Importieren** auf **Importer un fichier CSV…**
    (*CSV-Datei importieren …*) und wählen Sie die Datei.
 3. Lesen Sie den Bericht und löschen Sie dann die CSV-Datei.
 
@@ -120,7 +121,7 @@ ignoriert. Kommt ein Name zweimal vor, zählt die erste Spalte.
 
 Die erste Zeile muss mindestens eine Spalte **Passwort** oder **Notizen** und mindestens eine
 Spalte **Titel**, **Webadresse** oder **Benutzername** benennen. Andernfalls wird die Datei
-abgelehnt („Colonnes non reconnues…“, *Spalten nicht erkannt …*).
+abgelehnt („Spalten nicht erkannt…“).
 
 ### Wie jede Zeile angelegt wird { #comment-chaque-ligne-est-creee }
 

@@ -18,7 +18,7 @@ whether the server must be updated first.
 
 1. Download the new version's file and verify it
    ([Download](index.md#verifier-le-fichier-telecharge)).
-2. Lock the vault and quit Hirzla (system tray menu › **Quitter** (*Quit*)).
+2. Lock the vault and quit Hirzla (system tray menu › **Quit**).
 3. Install the new version:
 
     | System | Command or action |
@@ -42,9 +42,7 @@ be the **same version**: they are delivered in the same installer, and the core 
 the executables in its manifest. Also update the browser extension with the zip file of the
 same version ([Extension](extension.md#mettre-a-jour-lextension)).
 
-If, just after an update, the application or `hirzla` displays “Accès refusé : cette
-application n'est pas autorisée à parler au noyau” (*Access denied: this application is not
-allowed to talk to the core*), the old version's core is still running. Log out or restart
+If, just after an update, the application or `hirzla` displays “Access denied: this application is not allowed to talk to the core”, the old version's core is still running. Log out or restart
 the workstation.
 
 !!! warning "Limitation"

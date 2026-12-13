@@ -50,7 +50,7 @@ Hirzla slows down each attempt, but it cannot make up for a password that is eas
 
 ## Generate a passphrase with Hirzla { #generer-une-phrase-de-passe-avec-hirzla }
 
-The Hirzla generator has a **Phrase de passe** (*Passphrase*) mode that draws words from a
+The Hirzla generator has a **Passphrase** mode that draws words from a
 French list of 2,048 words built into the software. Each word drawn uniformly from 2,048
 provides 11 bits of entropy; the generator's gauge shows the total, against a classical search
 and against a quantum search.
@@ -73,18 +73,17 @@ clipboard, which is cleared after the configured delay.
 
 ### To change your master password: the application { #pour-changer-de-mot-de-passe-maitre-lapplication }
 
-1. Unlock your vault, then open **Générateur** (*Generator*) in the left-hand bar
+1. Unlock your vault, then open **Generator** in the left-hand bar
    (++ctrl+g++).
-2. Choose the **Phrase de passe** mode.
-3. Set the **Nombre de mots (3 à 32)** (*Number of words (3 to 32)*), the **Séparateur**
-   (*Separator*), the **Chiffres ajoutés (0 à 4)** (*Added digits (0 to 4)*) and, if you
-   like, **Majuscule au début de chaque mot** (*Capital letter at the start of each word*).
-4. Click **Générer** (*Generate*) until you get a passphrase you think you can remember. Do
+2. Choose the **Passphrase** mode.
+3. Set the **Number of words (3 to 32)**, the **Séparateur**
+   (*Separator*), the **Added digits (0 to 4)** and, if you
+   like, **Capitalize each word**.
+4. Click **Generate** until you get a passphrase you think you can remember. Do
    not edit it by hand: you would take away some of its randomness.
 5. Go to Réglages › Sécurité › Mot de passe maître (*Settings › Security › Master password*),
-   enter the **Mot de passe actuel** (*Current password*), the new passphrase and its
-   **Confirmation**, then click **Changer le mot de passe** (*Change
-   password*).
+   enter the **Current password**, the new passphrase and its
+   **Confirmation**, then click **Change the password**.
 
 ![Hirzla generator in passphrase mode, with the entropy gauge](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Hirzla generator in passphrase mode, with the entropy gauge](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

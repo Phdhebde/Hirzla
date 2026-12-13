@@ -15,8 +15,7 @@ system, then what remains and where.
   master password or your recovery kit. This file can be unlocked with a new installation of
   Hirzla.
 - **Want to erase the vault from this workstation?** Delete it first from the application,
-  under **Réglages › Données › Supprimer ce coffre…** (*Settings › Data › Delete this
-  vault…*) (or `hirzla coffres supprimer ALIAS`). This deletion also removes the hardware
+  under **Settings › Data › Delete this vault…** (or `hirzla coffres supprimer ALIAS`). This deletion also removes the hardware
   keys of its unlock methods (Windows Hello, Touch ID), which simply deleting the file does
   not do. See [Delete a vault](../utiliser/supprimer-un-coffre.md).
 - **Is your vault connected to a server?** The device remains registered with the server and
@@ -32,7 +31,7 @@ system, then what remains and where.
 
 === "Windows"
 
-    1. Quit Hirzla (system tray › **Quitter** (*Quit*)).
+    1. Quit Hirzla (system tray › **Quit**).
     2. Open **Settings › Apps › Installed apps**, choose **Hirzla**, then **Uninstall**.
 
     The `C:\Program Files\Hirzla\` folder is removed.

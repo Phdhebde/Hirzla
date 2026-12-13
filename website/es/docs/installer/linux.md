@@ -61,11 +61,10 @@ El paquete no ejecuta ningún script durante la instalación, no declara el host
 extensión y no instala ningún servicio.
 
 Inicie **Hirzla** desde el menú de aplicaciones, o `hirzla-desktop` en un terminal. Aparece la
-pantalla **Bienvenue dans Hirzla** (*Bienvenido a Hirzla*): haga clic en **Créer mon coffre**
-(*Crear mi bóveda*) y siga [Primeros pasos](../utiliser/index.md).
+pantalla **Le damos la bienvenida a Hirzla**: haga clic en **Crear mi bóveda** y siga [Primeros pasos](../utiliser/index.md).
 
-![Pantalla «Bienvenue dans Hirzla» en el primer inicio, con el botón «Créer mon coffre»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Bienvenue dans Hirzla» en el primer inicio, con el botón «Créer mon coffre»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 La bóveda se crea en `~/.local/share/hirzla/coffre.hirzla` (o
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` si esta variable está definida).
@@ -131,7 +130,7 @@ fabricante. El chip TPM no se utiliza. Consulte
 ## Escritura automática { #saisie-automatique }
 
 La escritura automática en otra aplicación funciona en X11. En Wayland sin un servidor X accesible, el
-botón **Saisir dans une application…** (*Escribir en una aplicación…*) no aparece.
+botón **Escribir en una aplicación…** no aparece.
 
 ## Desinstalar { #desinstaller }
 

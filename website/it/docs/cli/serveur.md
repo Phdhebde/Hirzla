@@ -115,7 +115,7 @@ hirzla serveur sync
 
 | Comando | Effetto |
 | --- | --- |
-| `serveur etat` | Indirizzo del server, impronta (verificata o meno), stato del registro delle chiavi e, per ogni armadietto condiviso: identificativo, nome, il Suo ruolo, modifiche da inviare, in attesa, in quarantena, accesso revocato, scritture congelate. In modalità Self: «Aucun serveur rattaché (mode Self).» (*Nessun server collegato (modalità Self).*) |
+| `serveur etat` | Indirizzo del server, impronta (verificata o meno), stato del registro delle chiavi e, per ogni armadietto condiviso: identificativo, nome, il Suo ruolo, modifiche da inviare, in attesa, in quarantena, accesso revocato, scritture congelate. In modalità Self: «Nessun server collegato (modalità Self).» |
 | `serveur sync` | Sincronizza gli armadietti condivisi e mostra, per ogni armadietto, le operazioni ricevute, inviate, rifiutate e un eventuale accesso revocato. |
 
 ```sh

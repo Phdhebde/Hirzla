@@ -43,9 +43,7 @@ la **misma versión**: se entregan en el mismo instalador, y el núcleo solo ace
 ejecutables de su manifiesto. Actualice también la extensión de navegador con el zip de la misma
 versión ([Extensión](extension.md#mettre-a-jour-lextension)).
 
-Si, justo después de una actualización, la aplicación o `hirzla` muestra «Accès refusé : cette
-application n'est pas autorisée à parler au noyau» (*Acceso denegado: esta aplicación no está
-autorizada a comunicarse con el núcleo*), es que el núcleo de la versión anterior sigue en
+Si, justo después de una actualización, la aplicación o `hirzla` muestra «Acceso denegado: esta aplicación no está autorizada a comunicarse con el núcleo», es que el núcleo de la versión anterior sigue en
 ejecución. Cierre su sesión o reinicie el equipo.
 
 !!! warning "Limitación"

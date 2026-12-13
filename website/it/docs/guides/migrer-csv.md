@@ -7,8 +7,7 @@ description: "Importare le password in Hirzla da Chrome, Firefox, Bitwarden o 1P
 
 Per passare a Hirzla da un browser (Chrome, Edge, Firefox…) o da un altro gestore di password
 (Bitwarden, 1Password…), esporti le Sue credenziali in un file CSV, importi questo file
-nell'applicazione desktop (Réglages › Données › **Importer un fichier CSV…** (*Importa un file
-CSV…*)), poi elimini il CSV, che contiene le Sue password in chiaro. Questa pagina descrive
+nell'applicazione desktop (Réglages › Données › **Importa un file CSV…**), poi elimini il CSV, che contiene le Sue password in chiaro. Questa pagina descrive
 ogni passaggio e le colonne che Hirzla riconosce davvero.
 
 Proviene da KeePass o KeePassXC? Importi piuttosto direttamente il database `.kdbx`, senza file
@@ -54,12 +53,11 @@ versione all'altra. Scelga sempre il formato **CSV**, non cifrato.
 ## 2. Importare in Hirzla { #2-importer-dans-hirzla }
 
 1. Sblocchi la Sua cassaforte nell'applicazione desktop.
-2. Vada in Réglages › Données. Nella scheda **Importer** (*Importa*), faccia clic su
-   **Importer un fichier CSV…**.
+2. Vada in Réglages › Données. Nella scheda **Importa**, faccia clic su
+   **Importa un file CSV…**.
 3. Scelga il file esportato.
 4. Legga il resoconto: numero di segreti importati, righe ignorate o rifiutate, codici TOTP
-   non importati, e il promemoria «Pensez à supprimer le fichier CSV : il contient vos mots de
-   passe en clair.» (*Ricordi di eliminare il file CSV: contiene le Sue password in chiaro.*).
+   non importati, e il promemoria «Si ricordi di eliminare il file CSV: contiene le Sue password in chiaro.»
 
 ![Scheda Importer delle impostazioni, con il resoconto di un'importazione CSV](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Scheda Importer delle impostazioni, con il resoconto di un'importazione CSV](/assets/captures/import-csv-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -109,8 +107,7 @@ Regole di interpretazione:
 !!! warning "Limitazione"
     I codici TOTP di un file CSV **non vengono importati**: il resoconto indica «N code(s)
     TOTP non importé(s)» (*N codici TOTP non importati*). Li aggiunga poi a mano, modificando
-    il segreto (campo **Double authentification (TOTP)** (*Autenticazione a due fattori
-    (TOTP)*)). Nemmeno i campi personalizzati, gli allegati, le etichette originali (colonna
+    il segreto (campo **Autenticazione a due fattori (TOTP)**). Nemmeno i campi personalizzati, gli allegati, le etichette originali (colonna
     `tags`) e la cronologia passano attraverso il CSV.
 
 ### Esempi di esportazioni { #exemples-dexports }
@@ -135,9 +132,7 @@ editor di testo prima dell'importazione.
 | Virgolette | celle tra virgolette ammesse, con `""` per una virgoletta |
 | Dimensione | al massimo 32 MiB, 100 000 righe, 64 colonne, 1 MiB per cella |
 
-Possibili messaggi di rifiuto: «Fichier refusé : il n'est pas encodé en UTF-8.» (*File
-rifiutato: non è codificato in UTF-8.*), «Fichier refusé : un guillemet ouvert n'est jamais
-fermé.» (*File rifiutato: una virgoletta aperta non viene mai chiusa.*), «Colonnes non
+Possibili messaggi di rifiuto: «File rifiutato: non è codificato in UTF-8.», «File rifiutato: delle virgolette aperte non vengono mai chiuse.», «Colonnes non
 reconnues : la première ligne doit nommer au moins une colonne « mot de passe » (password) ou
 « notes ».» (*Colonne non riconosciute: la prima riga deve nominare almeno una colonna
 «password» o «notes».*). Le righe che il nucleo rifiuta (valore troppo lungo o non ammesso)

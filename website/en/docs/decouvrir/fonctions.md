@@ -27,13 +27,13 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Feature | Status | Notes |
 | --- | --- | --- |
 | Encrypted local vault, master password | Available (v1.0) | Argon2id calibrated on the workstation |
-| Four-step creation flow, “Bien démarrer” (*Getting started*) home screen | Available (v2.1) | |
+| Four-step creation flow, “Getting started” home screen | Available (v2.1) | |
 | Password type, Note type | Available (v1.0) | |
 | SSH and RDP connections (storage) | Available (v1.0) | The release notes list them under 1.1.0, but the 1.0.0 files contain them. Hirzla does not open the session |
 | SSH key (from an OpenSSH file) | Available (v1.0) | The private key is never returned; cannot be edited after creation |
-| TOTP codes (two-factor authentication) | Available (v1.1) | “Code TOTP” (*TOTP code*) type, or TOTP attached to a password |
+| TOTP codes (two-factor authentication) | Available (v1.1) | “TOTP code” type, or TOTP attached to a password |
 | Web addresses and tags editable after creation | Available (v1.2) | |
-| “Clé d'accès” (*Passkey*) entry | Available (v1.2) | Created by the extension only |
+| “Passkey” entry | Available (v1.2) | Created by the extension only |
 | Attachments: display, add, download | Not yet available | Imported from KeePass or a locker export, then only counted; no interface or command |
 | Favourites, trash, version history and restore | Available (v1.0) | |
 | Search, ++ctrl+k++ palette | Available (v1.0) | Palette grouped in v2.1 |
@@ -46,7 +46,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Encrypted export of a locker (`.hirzla-export`) and import | Available (v1.1) | Vault lockers only |
 | Recovery kit (*t* of *n* shares) | Available (v1.0) | |
 | Changing the master password | Available (v1.0) | |
-| Settings in three tabs (Général, Sécurité, Données (*General, Security, Data*)) | Available (v2.1) | |
+| Settings in three tabs (General, Security, Data) | Available (v2.1) | |
 | Several vaults on one device: tabs, shared palette | Available (v2.1, 2.0 notes) | Up to 16 vaults, one core per vault |
 | Several vaults: register, rename, remove, choose the default vault | Available (v2.1, 2.0 notes) | From the command line only (`hirzla coffres`) |
 | Delete a vault from the device | Available (v2.2) | Application and `hirzla coffres supprimer` |
@@ -60,9 +60,9 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Clipboard cleared after a delay, excluded from history and the cloud | Available (v1.0) | 30 s by default, if it has not changed |
 | Windows Hello, Touch ID | Available (v1.1) | Disabled by default (classical cryptography); Touch ID fixed in v1.1.1 |
 | FIDO2 security key (`hmac-secret`) | Available (v1.1) | Windows, macOS, Linux; fixed on Windows 11 in v1.1.2 |
-| Device-bound vault (Secure Enclave) | Available (v2.1) | macOS, from the command line only (`hirzla methods bind`); the 2.2.0 application shows it as “Méthode inconnue” (*Unknown method*) (fixed in the next version) |
+| Device-bound vault (Secure Enclave) | Available (v2.1) | macOS, from the command line only (`hirzla methods bind`); the 2.2.0 application shows it as “Unknown method” (fixed in the next version) |
 | TPM chip | Not yet available | Specified (ADR 0014, 0052), prototype not among the published files |
-| System tray | Available (v1.0) | State of each vault and “Tout verrouiller” (*Lock all*) in v2.1 |
+| System tray | Available (v1.0) | State of each vault and “Lock all” in v2.1 |
 | Reduced-size unlock window | Not yet available | Specified (ADR 0071 § 3) |
 | Auto-type in an application | Available (v1.0) | Windows and Linux X11 only |
 | Auto-type on macOS | Not yet available | Specified (ADR 0072) |
@@ -80,7 +80,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Credentials and passkeys from every unlocked vault | Available (v2.1, 2.0 notes) | |
 | Credentials from shared lockers offered for filling | Available (v2.2) | |
 | Choice of locker and folder when saving (credentials and passkey) | Next version | |
-| “Enregistrer et remplir” (*Save and fill*) for a generated password | Next version | |
+| “Save and fill” for a generated password | Next version | |
 | Reliable passkey activation when the browser closes the window | Next version | |
 | Extension in the stores, signed Firefox package, native host installed by the installer | Not yet available | None of these exists today |
 
@@ -96,7 +96,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Member display names, fingerprint comparison | Available (v1.0) | |
 | Revoke your own device from an alert | Available (v1.0) | |
 | Add a device to your account (enrolment) | Available (v2.1, 2.0 notes) | On a workstation, the joining device goes through `hirzla coffres enroler` |
-| “Vos appareils” (*Your devices*), revocation, list of secrets to change | Available (v2.1) | |
+| “Your devices”, revocation, list of secrets to change | Available (v2.1) | |
 | Erasure of shared lockers from a revoked device | Available (v2.1) | Cooperative measure: a device that stays offline does not apply it |
 | Account types and organisation policy | Next version | From the command line only (`hirzla organisation`) |
 | “Organisation” screens in the application | Not yet available | Specified (`docs/api-locale.md` § 27.5, in French) |

@@ -16,9 +16,7 @@ nur auf der Kommandozeile.
 
 Alles Folgende beschreibt diesen Zweig. Die Desktop-Anwendung hat **keinen Bildschirm** für diese
 Funktionen: Sie zeigt nur die Ablehnungsmeldungen an, die sie auslösen. Der Versuch, eine
-Richtlinie aus der Anwendung heraus vorzuschlagen, ergibt „Une politique d'organisation se
-propose avec « hirzla organisation ».“ (*Eine Organisationsrichtlinie wird mit „hirzla
-organisation“ vorgeschlagen.*)
+Richtlinie aus der Anwendung heraus vorzuschlagen, ergibt „Eine Organisationsrichtlinie wird mit ‚hirzla organisation‘ vorgeschlagen.“
 
 ## Kontotypen { #types-de-compte }
 
@@ -74,15 +72,9 @@ muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die
   Tresor nie unzugänglich macht.
 - Ohne Richtlinie ist das Kopieren zwischen Tresoren untersagt; es gibt diese Funktion in Hirzla
   ohnehin noch nicht.
-- Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „La
-  politique de l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste
-  fermé. Mettez Hirzla à jour.“ (*Die Organisationsrichtlinie ist für diese Version von
-  Hirzla nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.*)
+- Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „Die Organisationsrichtlinie ist für diese Hirzla-Version nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.“
 - Eine von der Richtlinie abgelehnte Aktion zeigt „Refusé par la politique de l'organisation.“
-  (*Von der Organisationsrichtlinie abgelehnt.*) an; ein abgelaufenes Konto „Votre compte a
-  atteint son échéance : le coffre reste fermé. Demandez une prolongation à un propriétaire de
-  l'organisation.“ (*Ihr Konto ist abgelaufen: Der Tresor bleibt gesperrt. Bitten Sie einen
-  Eigentümer der Organisation um eine Verlängerung.*)
+  (*Von der Organisationsrichtlinie abgelehnt.*) an; ein abgelaufenes Konto „Ihr Konto hat sein Ablaufdatum erreicht: Der Tresor bleibt gesperrt. Bitten Sie einen Eigentümer der Organisation um eine Verlängerung.“
 - Die Richtlinie gilt nur im Server-Modus. Im Self-Modus gibt es nur die lokalen Einstellungen.
 
 Beispieldatei für `hirzla organisation proposer`:

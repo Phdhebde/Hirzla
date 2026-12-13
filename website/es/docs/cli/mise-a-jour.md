@@ -56,8 +56,7 @@ hirzla mise-a-jour verifier FICHIER [--cle-editeur FICHIER]
 | --- | --- | --- | --- |
 | `--cle-editeur` | archivo | clave compilada | Clave pública del editor que se debe usar. Reservada al desarrollo: las versiones publicadas la rechazan. |
 
-La CLI muestra «Paquet authentique : signature hybride de l'éditeur vérifiée, contenu intact.»
-(*paquete auténtico: firma híbrida del editor verificada, contenido intacto*), la versión, el
+La CLI muestra «Paquete auténtico: firma híbrida del editor verificada, contenido intacto.», la versión, el
 sistema, cada archivo con su tamaño y su SHA-384, y si puede aplicarse en este equipo.
 
 ```sh
@@ -90,8 +89,7 @@ hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
 sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
 ```
 
-Respuesta: «Mise à jour X installée dans D. Redémarrez le noyau et l'application.»
-(*actualización X instalada en D; reinicie el núcleo y la aplicación*)
+Respuesta: «Actualización X instalada en D. Reinicie el núcleo y la aplicación.»
 
 !!! warning "Limitación"
     - En macOS, se rechaza la instalación en `Hirzla.app` (la firma de código de la aplicación

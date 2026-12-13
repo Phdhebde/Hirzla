@@ -6,8 +6,7 @@ description: Añada un equipo a su cuenta Hirzla en modo Servidor, revoque un di
 # Sus dispositivos
 
 En modo Servidor, su cuenta puede tener varios dispositivos: cada uno recibe sus casilleros
-compartidos, con su propia bóveda y su propia contraseña maestra. La tarjeta **Serveur › Vos
-appareils** (*Servidor › Sus dispositivos*) los lista y permite revocar un dispositivo perdido,
+compartidos, con su propia bóveda y su propia contraseña maestra. La tarjeta **Servidor › Sus dispositivos** los lista y permite revocar un dispositivo perdido,
 robado o eliminado. Estas funciones están disponibles desde la versión 2.1.0, al igual que el
 registro de un dispositivo (ADR 0081, en francés, anunciado en las notas de la 2.0.0, que no
 llegó a publicarse).
@@ -21,16 +20,16 @@ casilleros compartidos, pero no puede registrar ni revocar.
 
 ## La lista de sus dispositivos { #la-liste-de-vos-appareils }
 
-**Serveur › Vos appareils** muestra los dispositivos inscritos a su nombre, tal como este
+**Servidor › Sus dispositivos** muestra los dispositivos inscritos a su nombre, tal como este
 equipo los conoce desde la última sincronización:
 
-- «Ce poste» (*este equipo*) en primer lugar y, después, «Appareil» (*dispositivo*) seguido del
+- «Este equipo» en primer lugar y, después, «Appareil» (*dispositivo*) seguido del
   comienzo de su identificador;
 - el **código** que mostraba el dispositivo cuando se unió a su cuenta (20 caracteres en grupos
   de cinco): es lo que le permite reconocer un teléfono o un equipo;
 - la fecha de inscripción y, después, el número de casilleros que lee, o «révoqué»
   (*revocado*);
-- un botón **Révoquer** (*Revocar*) para cada uno de los demás dispositivos activos.
+- un botón **Revocar** para cada uno de los demás dispositivos activos.
 
 ![Tarjeta Vos appareils: este equipo y, después, otro dispositivo activo](/assets/captures/vos-appareils-clair.webp){ .capture width="1296" height="732" loading="lazy" }
 
@@ -54,38 +53,29 @@ certificación a mano y al menos **un casillero compartido** en su cuenta.
 
 **En el dispositivo de certificación** (E), en la aplicación:
 
-3. Abra **Serveur › Ajouter un appareil** (*Servidor › Añadir un dispositivo*).
-4. Introduzca el código en **Code affiché par l'appareil** (*Código mostrado por el
-   dispositivo*) y haga clic en **Chercher l'appareil** (*Buscar el dispositivo*).
-5. La aplicación muestra la **Empreinte de votre clé de membre** (*Huella de su clave de
-   miembro*). Compárela, carácter por carácter, con la que muestra el nuevo equipo. Si son
-   idénticas, haga clic en **Les empreintes sont identiques : ajouter** (*Las huellas son
-   idénticas: añadir*); si no, en **Annuler** (*Cancelar*): alguien se interpone.
-6. La aplicación muestra «Appareil certifié. Terminez sur l'appareil (mot de passe maître) ;
-   ce poste attend…» (*dispositivo certificado; termine en el dispositivo, con la contraseña
-   maestra; este equipo espera…*).
+3. Abra **Servidor › Añadir un dispositivo**.
+4. Introduzca el código en **Código mostrado por el dispositivo** y haga clic en **Buscar el dispositivo**.
+5. La aplicación muestra la **Huella de su clave de miembro**. Compárela, carácter por carácter, con la que muestra el nuevo equipo. Si son
+   idénticas, haga clic en **Las huellas son idénticas: añadir**; si no, en **Cancelar**: alguien se interpone.
+6. La aplicación muestra «Dispositivo certificado. Termine en el dispositivo (contraseña maestra); este equipo espera…»
 
 **De nuevo en el nuevo equipo**:
 
 7. Escriba `oui` si las huellas son idénticas.
 8. Elija la **contraseña maestra** de esta nueva bóveda (dos veces). Es propia de este
    dispositivo.
-9. El comando responde «Appareil enrôlé : le coffre est rattaché à votre compte et
-   synchronisé.» (*dispositivo registrado: la bóveda está vinculada a su cuenta y sincronizada*).
+9. El comando responde «Dispositivo registrado: la bóveda está vinculada a su cuenta y sincronizada.»
    El dispositivo de certificación indica «Appareil ajouté à N casier(s) partagé(s).»
    (*dispositivo añadido a N casilleros compartidos*).
 
 Por línea de comandos, el dispositivo de certificación realiza los pasos 3 a 6 con
 `hirzla appareil ajouter CODE`, y `hirzla serveur invitation` muestra el enlace (con un código
-QR en un terminal). El botón **Afficher le lien d'invitation en code QR** (*Mostrar el enlace de
-invitación como código QR*) de la aplicación hace lo mismo.
+QR en un terminal). El botón **Mostrar el enlace de invitación como código QR** de la aplicación hace lo mismo.
 
 !!! warning "Limitación"
     - El nuevo dispositivo recibe sus **casilleros compartidos**, no el casillero personal del
       dispositivo de certificación: cada dispositivo tiene el suyo.
-    - La cita dura **10 minutos**. Pasado ese plazo: «L'appareil ne s'est pas présenté en
-      10 minutes : recommencez.» (*el dispositivo no se ha presentado en 10 minutos: vuelva a
-      empezar*).
+    - La cita dura **10 minutos**. Pasado ese plazo: «El dispositivo no se ha presentado en 10 minutos: vuelva a empezar.»
     - Sin casillero compartido en su cuenta, la adición se rechaza. Cree primero un casillero
       compartido (consulte [Casilleros compartidos y roles](casiers-partages.md)).
     - Un servidor en versión 1.x rechaza el registro del dispositivo: «Ce serveur ne permet pas encore
@@ -99,10 +89,10 @@ invitación como código QR*) de la aplicación hace lo mismo.
 
 ## Revocar un dispositivo { #revoquer-un-appareil }
 
-1. Desde un **dispositivo de certificación**, abra **Serveur › Vos appareils** y sincronice.
-2. Reconozca el dispositivo por su código y haga clic en **Révoquer** en su línea.
-3. Lea la confirmación **Révoquer cet appareil ?** (*¿Revocar este dispositivo?*) y haga clic
-   en **Révoquer**.
+1. Desde un **dispositivo de certificación**, abra **Servidor › Sus dispositivos** y sincronice.
+2. Reconozca el dispositivo por su código y haga clic en **Revocar** en su línea.
+3. Lea la confirmación **¿Revocar este dispositivo?** y haga clic
+   en **Revocar**.
 4. La aplicación indica «Appareil révoqué dans N casier(s). Leur clé a tourné.» (*dispositivo
    revocado en N casilleros; su clave ha rotado*) y muestra la lista de **secrets à changer**
    (*secretos que cambiar*).
@@ -120,9 +110,7 @@ Qué hace la revocación:
 - es **definitiva**: un dispositivo revocado no vuelve. Para reutilizarlo, añádalo como un
   dispositivo nuevo.
 
-Desde un dispositivo que no es de certificación: «Ce poste ne détient pas votre clé de membre.
-Révoquez l'appareil depuis un appareil de certification.» (*este equipo no posee su clave de
-miembro; revoque el dispositivo desde un dispositivo de certificación*).
+Desde un dispositivo que no es de certificación: «Este equipo no tiene su clave de miembro. Revoque el dispositivo desde un dispositivo de certificación.»
 
 Por línea de comandos: `hirzla appareil revoquer APPAREIL` (confirmación con `oui`, o `--oui`
 fuera de un terminal).
@@ -177,8 +165,6 @@ conserva una copia de su archivo.
 
 ## Si aparece un dispositivo desconocido { #si-un-appareil-inconnu-apparait }
 
-El registro de transparencia de claves indica «Appareil inconnu inscrit à votre nom»
-(*dispositivo desconocido inscrito a su nombre*) cuando un dispositivo que usted no ha registrado
-figura con su identidad. La alerta incluye un botón **Révoquer cet appareil** (*Revocar este
-dispositivo*). Revóquelo si no lo reconoce y avise a su responsable de seguridad. Consulte
+El registro de transparencia de claves indica «Dispositivo desconocido inscrito a su nombre» cuando un dispositivo que usted no ha registrado
+figura con su identidad. La alerta incluye un botón **Revocar este dispositivo**. Revóquelo si no lo reconoce y avise a su responsable de seguridad. Consulte
 [Alertas del modo Servidor](alertes.md).

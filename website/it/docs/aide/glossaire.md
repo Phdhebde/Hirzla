@@ -27,7 +27,7 @@ glossario di riferimento del progetto,
 | Accesso temporaneo | Bail | `Lease` | Accesso a un segreto limitato nel tempo. |
 | Passphrase | Phrase de passe | `Passphrase` | Parole estratte a caso da un elenco, separate tra loro; una delle modalità del generatore. |
 | Modello | Modèle | `Template` | Schema che stabilisce la natura di ogni posizione di un valore generato (lettera, cifra, simbolo). |
-| Profilo di generazione | Profil de génération | `Profile` | Impostazioni del generatore salvate con un nome, per esempio «Site capricieux» (*Sito capriccioso*). |
+| Profilo di generazione | Profil de génération | `Profile` | Impostazioni del generatore salvate con un nome, per esempio «Sito esigente». |
 | Connessione SSH | Connexion SSH | `SshConnection` | Segreto che descrive un accesso SSH: host, porta, account, password o chiave collegata, host di salto, impronta dell'host. |
 | Connessione RDP | Connexion RDP | `RdpConnection` | Segreto che descrive un accesso Desktop remoto: host, porta, dominio, account, password, host di salto. |
 | Host di salto (bastione) | Rebond | `Jump` | Connessione SSH attraverso la quale passa un'altra connessione (bastione). |

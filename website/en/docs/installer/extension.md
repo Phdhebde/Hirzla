@@ -179,16 +179,16 @@ Restart the browser after placing the manifest. In Firefox, then reload the temp
    the vault itself.
 2. Go to an `https` page whose credentials are saved in Hirzla with its exact address.
 3. Click the Hirzla icon in the toolbar, or press ++alt+shift+h++. The extension window shows
-   “Ouvert” (*Unlocked*) and offers a **Remplir** (*Fill*) button for each set of
+   “Unlocked” and offers a **Fill** button for each set of
    credentials.
 
 | Message | Cause and fix |
 | --- | --- |
-| “L'hôte Hirzla n'est pas installé pour ce navigateur…” (*The Hirzla host is not installed for this browser…*) | The manifest cannot be found, its name is not `hirzla.native_host.json`, or the extension ID does not match (Chromium). Go back to step 2 |
-| “Le noyau Hirzla n'est pas démarré…” (*The Hirzla core is not running…*) | Open Hirzla or run `hirzla unlock` |
-| “Le coffre est verrouillé…” (*The vault is locked…*) | Unlock the vault in the application, then reopen the extension window |
-| “Hirzla ne remplit que les pages servies en https.” (*Hirzla only fills pages served over https.*) | The page uses `http`: Hirzla refuses to fill it |
-| “Aucun identifiant enregistré pour ce site exact.” (*No credentials saved for this exact site.*) | The saved address differs from the page (subdomain, `www.`): correct the secret's web addresses in the application |
+| “The Hirzla host is not installed for this browser…” | The manifest cannot be found, its name is not `hirzla.native_host.json`, or the extension ID does not match (Chromium). Go back to step 2 |
+| “The Hirzla core is not running…” | Open Hirzla or run `hirzla unlock` |
+| “The vault is locked.…” | Unlock the vault in the application, then reopen the extension window |
+| “Hirzla only fills pages served over https.” | The page uses `http`: Hirzla refuses to fill it |
+| “No login saved for this exact site.” | The saved address differs from the page (subdomain, `www.`): correct the secret's web addresses in the application |
 
 Usage is described in [Fill in and save in the browser](../utiliser/navigateur.md), passkeys in
 [Passkeys](../utiliser/cles-d-acces.md).

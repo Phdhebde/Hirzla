@@ -29,31 +29,25 @@ verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
   richiedente né il membro interessato.
 - Con due soli proprietari, il più recente non può quindi rimuovere il più anziano: serve un
   terzo proprietario per firmare.
-- Il pannello dei membri ricorda il quorum in vigore: «Quorum : N propriétaires doivent agréer le
-  retrait d'un propriétaire plus ancien, un changement de son rôle ou du quorum.» (*Quorum: N
-  proprietari devono approvare la rimozione di un proprietario più anziano, un cambio del suo
-  ruolo o del quorum.*).
+- Il pannello dei membri ricorda il quorum in vigore: «Quorum: N proprietari devono approvare la rimozione di un proprietario più anziano, un cambio del suo ruolo o del quorum.»
 
 ## Preparare una richiesta { #preparer-une-demande }
 
-1. Apra l'armadietto, poi **Membres et rôles** (*Membri e ruoli*).
+1. Apra l'armadietto, poi **Membri e ruoli**.
 2. Sulla riga del proprietario interessato, faccia clic su **Demander l'accord pour le retirer…**
    (*Chiedi l'approvazione per rimuoverlo…*) o **Demander l'accord pour changer son rôle…**
    (*Chiedi l'approvazione per cambiarne il ruolo…*) (compaiono quando l'azione richiede
-   un'approvazione; **Retirer** (*Rimuovi*) è allora disattivato, con il motivo). Per il quorum,
-   faccia clic su **Changer le quorum…** (*Cambia il quorum…*) e inserisca il **Nouveau quorum
-   (propriétaires qui doivent agréer)** (*Nuovo quorum (proprietari che devono approvare)*).
-3. In **Demander l'accord des propriétaires** (*Chiedi l'approvazione dei proprietari*), faccia
-   clic su **Préparer la demande** (*Prepara la richiesta*).
+   un'approvazione; **Rimuovi** è allora disattivato, con il motivo). Per il quorum,
+   faccia clic su **Cambia il quorum…** e inserisca il **Nuovo quorum (proprietari che devono approvare)**.
+3. In **Chiedere l'approvazione dei proprietari**, faccia
+   clic su **Prepara la richiesta**.
 
 ![Pannello Membri: la rimozione di un proprietario più anziano richiede un'approvazione](/assets/captures/membres-accord-requis-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pannello Membri: la rimozione di un proprietario più anziano richiede un'approvazione](/assets/captures/membres-accord-requis-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-L'applicazione mostra «Demande préparée : 1 accord sur N (le vôtre).» (*Richiesta preparata: 1
-approvazione su N (la Sua).*), poi come viene inoltrata:
+L'applicazione mostra «Richiesta preparata: 1 approvazione su N (la Sua).», poi come viene inoltrata:
 
-- «Elle est envoyée aux autres propriétaires par le serveur.» (*Viene inviata agli altri
-  proprietari tramite il server.*);
+- «È stata inviata agli altri proprietari tramite il server.»;
 - oppure, con il server non raggiungibile, «elle partira à la prochaine synchronisation»
   (*partirà alla prossima sincronizzazione*);
 - oppure, in caso di errore, un invito a trasmetterla tramite copia (pulsante **Copier la
@@ -66,20 +60,19 @@ Il membro interessato non viene avvisato dal server.
 
 ## Esaminare e firmare una richiesta ricevuta { #examiner-et-signer-une-demande-recue }
 
-Le richieste arrivano con la sincronizzazione, in **Serveur › Accords entre propriétaires ›
-Demandes à examiner** (*Server › Approvazioni tra proprietari › Richieste da esaminare*).
-Ciascuna indica l'armadietto, l'azione, «Demandée par …» (*Richiesta da …*) con l'impronta del
-richiedente, e il «Membre visé» (*Membro interessato*).
+Le richieste arrivano con la sincronizzazione, in **Server › Approvazioni tra proprietari ›
+Richieste da esaminare**.
+Ciascuna indica l'armadietto, l'azione, «Richiesta da…» con l'impronta del
+richiedente, e il «Membro interessato».
 
 ![Richieste da esaminare nella vista Server](/assets/captures/demandes-a-examiner-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Richieste da esaminare nella vista Server](/assets/captures/demandes-a-examiner-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 1. **Verifichi a voce** con il richiedente che la richiesta provenga davvero da lui: lo chiami o
    lo incontri.
-2. Faccia clic su **Examiner et signer** (*Esamina e firma*), rilegga l'azione, poi confermi.
-   L'applicazione annuncia «Accord signé et renvoyé à … par le serveur.» (*Approvazione firmata e
-   rinviata a … tramite il server.*).
-3. Per rifiutare, faccia clic su **Refuser** (*Rifiuta*): il richiedente viene avvisato del Suo
+2. Faccia clic su **Esamina e firma**, rilegga l'azione, poi confermi.
+   L'applicazione annuncia «Approvazione firmata e restituita a … tramite il server.»
+3. Per rifiutare, faccia clic su **Rifiuta**: il richiedente viene avvisato del Suo
    rifiuto tramite il server.
 
 ![Esame di una richiesta prima della firma](/assets/captures/examiner-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -91,43 +84,39 @@ mostrata senza pulsante di firma.
 
 ## Seguire e applicare la Sua richiesta { #suivre-et-appliquer-votre-demande }
 
-**Serveur › Accords entre propriétaires › Vos demandes** (*… › Le Sue richieste*) elenca le Sue
+**Server › Approvazioni tra proprietari › Le Sue richieste** elenca le Sue
 richieste in corso:
 
-- «Il manque N accord(s)» (*Mancano N approvazioni*) finché il quorum non è raggiunto, poi
-  «Quorum atteint» (*Quorum raggiunto*);
-- «Refusée par …» (*Rifiutata da …*) se un proprietario ha rifiutato;
-- lo stato dell'invio («Envoyée …» (*Inviata …*), «Pas encore envoyée par le serveur» (*Non
-  ancora inviata dal server*), «En attente d'envoi : le serveur n'est pas joignable» (*In attesa
-  di invio: il server non è raggiungibile*));
-- i pulsanti **Copier la demande**, **Envoyer** (*Invia*) o **Renvoyer** (*Invia di nuovo*),
-  **Appliquer** (*Applica*) e **Abandonner** (*Abbandona*).
+- «Mancano N approvazioni» finché il quorum non è raggiunto, poi
+  «Quorum raggiunto»;
+- «Rifiutata da …» se un proprietario ha rifiutato;
+- lo stato dell'invio («Inviata …», «Non ancora inviata tramite il server», «In attesa di invio: il server non è raggiungibile»);
+- i pulsanti **Copier la demande**, **Invia** o **Invia di nuovo**,
+  **Applica** e **Abbandona**.
 
 Quando il quorum è raggiunto:
 
-1. Faccia clic su **Appliquer**, poi confermi. L'operazione viene firmata dalla Sua postazione
+1. Faccia clic su **Applica**, poi confermi. L'operazione viene firmata dalla Sua postazione
    con le approvazioni raccolte e inviata subito al server.
-2. L'applicazione annuncia «Demande appliquée avec les accords des propriétaires.» (*Richiesta
-   applicata con le approvazioni dei proprietari.*).
+2. L'applicazione annuncia «Richiesta applicata con le approvazioni dei proprietari.»
 
 ![Le Sue richieste: quorum raggiunto, la richiesta può essere applicata](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Le Sue richieste: quorum raggiunto, la richiesta può essere applicata](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-**Abandonner** dimentica la richiesta e le approvazioni già raccolte. Una richiesta non scade; il
+**Abbandona** dimentica la richiesta e le approvazioni già raccolte. Una richiesta non scade; il
 server conserva la posta delle approvazioni al massimo 30 giorni.
 
 ## Scambiare tramite copia, senza passare dal server { #echanger-par-copie-sans-passer-par-le-serveur }
 
 Le richieste e le approvazioni sono anche testi che può trasmettere con un altro mezzo
-(messaggistica, chiavetta USB). Espanda **Échanger par copie, sans passer par le serveur**
-(*Scambia tramite copia, senza passare dal server*):
+(messaggistica, chiavetta USB). Espanda **Scambiare per copia, senza passare dal server**:
 
 | Passaggio | Chi | Dove |
 | --- | --- | --- |
 | Copiare la richiesta | Richiedente | **Copier la demande**: un testo che inizia con `hirzla-demande:` |
-| Firmare | Altro proprietario | **Signer une demande reçue…** (*Firma una richiesta ricevuta…*) › incollare la **Demande reçue** (*Richiesta ricevuta*) › **Examiner** (*Esamina*) (armadietto, azione, richiedente, membro interessato) › **Signer** (*Firma*) › **Copier l'accord** (*Copia l'approvazione*) |
+| Firmare | Altro proprietario | **Firma una richiesta ricevuta…** › incollare la **Richiesta ricevuta** › **Esamina** (armadietto, azione, richiedente, membro interessato) › **Firma** › **Copia l'approvazione** |
 | Restituire l'approvazione | Altro proprietario | Un testo che inizia con `hirzla-accord:`, rinviato al richiedente |
-| Aggiungere l'approvazione | Richiedente | Incollare in **Ajouter un accord reçu** (*Aggiungi un'approvazione ricevuta*) › **Ajouter l'accord** (*Aggiungi l'approvazione*), poi **Appliquer** |
+| Aggiungere l'approvazione | Richiedente | Incollare in **Aggiungi un'approvazione ricevuta** › **Aggiungi l'approvazione**, poi **Applica** |
 
 ![Finestra Firma una richiesta di approvazione, dopo l'esame](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Finestra Firma una richiesta di approvazione, dopo l'esame](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

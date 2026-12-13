@@ -18,7 +18,7 @@ Entfernen aus der Liste erfolgt über die Befehlszeile.
 ## Was die Anwendung kann { #ce-que-fait-lapplication }
 
 Sobald zwei Tresore eingetragen sind, erscheint oben im Fenster eine Registerkartenleiste
-**Coffres** (*Tresore*), eine Registerkarte pro Tresor, benannt nach seinem Alias. Eine Form zeigt
+**Tresore**, eine Registerkarte pro Tresor, benannt nach seinem Alias. Eine Form zeigt
 den Zustand jedes Tresors: entsperrt, gesperrt, zu erstellen, nicht verfügbar.
 
 ![Registerkartenleiste mit drei Tresoren über der Anwendung](/assets/captures/plusieurs-coffres-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -29,8 +29,8 @@ den Zustand jedes Tresors: entsperrt, gesperrt, zu erstellen, nicht verfügbar.
 | Zwischen Tresoren wechseln | Klicken Sie auf die Registerkarte. Ein Wechsel der Registerkarte entsperrt oder sperrt nichts: Die Anzeige wird geleert, dann erscheint der Zustand des gewählten Tresors. |
 | Tresor entsperren oder sperren | Auf seiner Registerkarte, wie bei einem einzelnen Tresor: Jeder Tresor hat sein eigenes Passwort und seine eigene Sperrfrist. |
 | Datei eines als „zu erstellen“ eingetragenen Tresors anlegen | Seine Registerkarte zeigt den Erstellungsablauf. |
-| In allen entsperrten Tresoren suchen | ++ctrl+k++: Die Palette gruppiert die Ergebnisse der anderen entsperrten Tresore unter „Coffre « alias »“ (*Tresor „Alias“*). Wählen Sie ein Ergebnis, wechselt die Anwendung zur Registerkarte dieses Tresors. |
-| Alle sperren | Menü des Infobereichs › **Tout verrouiller** (*Alle sperren*). Das Menü listet auch jeden Tresor mit seinem Zustand. |
+| In allen entsperrten Tresoren suchen | ++ctrl+k++: Die Palette gruppiert die Ergebnisse der anderen entsperrten Tresore unter „Tresor ‚alias‘“. Wählen Sie ein Ergebnis, wechselt die Anwendung zur Registerkarte dieses Tresors. |
+| Alle sperren | Menü des Infobereichs › **Alle sperren**. Das Menü listet auch jeden Tresor mit seinem Zustand. |
 | Angezeigten Tresor löschen | **Réglages › Données › Supprimer ce coffre…** (*Einstellungen › Daten › Diesen Tresor löschen …*; seit 2.2.0). Siehe [Tresor löschen](supprimer-un-coffre.md). |
 
 ![Palette Strg+K: Ergebnisse des angezeigten Tresors und eines anderen entsperrten Tresors](/assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

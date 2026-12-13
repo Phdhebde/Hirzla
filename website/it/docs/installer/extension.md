@@ -181,16 +181,16 @@ aggiuntivo temporaneo (passaggio 1).
 2. Vada su una pagina `https` le cui credenziali sono registrate in Hirzla con il relativo
    indirizzo esatto.
 3. Faccia clic sull'icona di Hirzla nella barra degli strumenti, oppure prema
-   ++alt+shift+h++. La finestra dell'estensione indica «Ouvert» (*Sbloccata*) e propone un
-   pulsante **Remplir** (*Compila*) per ciascuna credenziale.
+   ++alt+shift+h++. La finestra dell'estensione indica «Sbloccata» e propone un
+   pulsante **Compila** per ciascuna credenziale.
 
 | Messaggio | Causa e rimedio |
 | --- | --- |
-| «L'hôte Hirzla n'est pas installé pour ce navigateur…» (*L'host Hirzla non è installato per questo browser…*) | Il manifesto non viene trovato, il suo nome non è `hirzla.native_host.json`, oppure l'ID dell'estensione non corrisponde (Chromium). Riprenda il passaggio 2 |
-| «Le noyau Hirzla n'est pas démarré…» (*Il nucleo Hirzla non è avviato…*) | Apra Hirzla o esegua `hirzla unlock` |
-| «Le coffre est verrouillé…» (*La cassaforte è bloccata…*) | Sblocchi la cassaforte nell'applicazione, poi riapra la finestra dell'estensione |
-| «Hirzla ne remplit que les pages servies en https.» (*Hirzla compila solo le pagine servite in https.*) | La pagina è in `http`: Hirzla si rifiuta di compilarla |
-| «Aucun identifiant enregistré pour ce site exact.» (*Nessuna credenziale registrata per questo sito esatto.*) | L'indirizzo registrato è diverso dalla pagina (sottodominio, `www.`): corregga gli indirizzi web del segreto nell'applicazione |
+| «L'host Hirzla non è installato per questo browser…» | Il manifesto non viene trovato, il suo nome non è `hirzla.native_host.json`, oppure l'ID dell'estensione non corrisponde (Chromium). Riprenda il passaggio 2 |
+| «Il nucleo Hirzla non è avviato…» | Apra Hirzla o esegua `hirzla unlock` |
+| «La cassaforte è bloccata.…» | Sblocchi la cassaforte nell'applicazione, poi riapra la finestra dell'estensione |
+| «Hirzla compila solo le pagine servite in https.» | La pagina è in `http`: Hirzla si rifiuta di compilarla |
+| «Nessuna credenziale salvata per questo sito esatto.» | L'indirizzo registrato è diverso dalla pagina (sottodominio, `www.`): corregga gli indirizzi web del segreto nell'applicazione |
 
 L'uso è descritto in [Compilare e salvare nel browser](../utiliser/navigateur.md), le passkey
 in [Passkey](../utiliser/cles-d-acces.md).

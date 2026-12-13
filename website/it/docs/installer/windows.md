@@ -44,20 +44,19 @@ WebView2, l'applicazione non si apre; la riga di comando `hirzla` funziona comun
 
 ## Primo avvio { #premier-lancement }
 
-L'applicazione avvia il nucleo, poi mostra la schermata **Bienvenue dans Hirzla**
-(*Benvenuto in Hirzla*). Faccia clic su **Créer mon coffre** (*Crea la mia cassaforte*) e
+L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**. Faccia clic su **Crea la mia cassaforte** e
 scelga la Sua password principale. La cassaforte viene creata in
 `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Schermata «Bienvenue dans Hirzla» al primo avvio, con il pulsante «Créer mon coffre»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Bienvenue dans Hirzla» al primo avvio, con il pulsante «Créer mon coffre»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 
 ## Windows Hello e chiave di sicurezza { #windows-hello-et-cle-de-securite }
 
 Una volta creata la cassaforte, può sbloccarla con Windows Hello o con una chiave di sicurezza
-FIDO2 (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
+FIDO2 (**Impostazioni › Sicurezza › Sblocco**).
 Windows Hello si basa su una crittografia classica: è disattivato per impostazione predefinita
 e si autorizza dopo un avviso. Il chip TPM non viene usato. Vedere
 [Bloccare e sbloccare](../utiliser/deverrouillage.md).

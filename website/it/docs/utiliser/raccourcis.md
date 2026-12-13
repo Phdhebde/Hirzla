@@ -15,9 +15,9 @@ di dialogo.
 
 | Scorciatoia | Effetto |
 | --- | --- |
-| ++ctrl+k++ | Apre la palette «Rechercher un secret ou une action» (*Cerca un segreto o un'azione*) |
-| ++ctrl+f++ | Mostra l'elenco e posiziona il cursore in «Filtrer la liste» (*Filtra l'elenco*) |
-| ++ctrl+n++ | Apre «Nouveau secret» (*Nuovo segreto*) |
+| ++ctrl+k++ | Apre la palette «Cerca un segreto o un'azione» |
+| ++ctrl+f++ | Mostra l'elenco e posiziona il cursore in «Filtra l'elenco» |
+| ++ctrl+n++ | Apre «Nuovo segreto» |
 | ++ctrl+l++ | Blocca la cassaforte |
 | ++ctrl+g++ | Apre il generatore |
 
@@ -52,16 +52,16 @@ Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 
 | Scorciatoia | Effetto |
 | --- | --- |
-| ++escape++ (menu **⋯** aperto) | Chiude il menu «Autres actions» (*Altre azioni*) |
+| ++escape++ (menu **⋯** aperto) | Chiude il menu «Altre azioni» |
 | ++escape++ (finestra di dialogo aperta) | Chiude la finestra di dialogo senza salvare |
-| ++arrow-left++, ++arrow-right++ (schede di **Réglages**, *Impostazioni*) | Passa da una scheda all'altra: Général, Sécurité, Données (*Generale, Sicurezza, Dati*) |
+| ++arrow-left++, ++arrow-right++ (schede di **Réglages**, *Impostazioni*) | Passa da una scheda all'altra: Generale, Sicurezza, Dati |
 | ++tab++ | Passa al campo o al pulsante successivo |
 
 ## Estensione del browser { #extension-de-navigateur }
 
 | Scorciatoia | Effetto |
 | --- | --- |
-| ++alt+shift+h++ | «Ouvrir Hirzla sur cette page» (*Apri Hirzla in questa pagina*): apre la finestra dell'estensione |
+| ++alt+shift+h++ | «Apri Hirzla su questa pagina»: apre la finestra dell'estensione |
 
 Il browser permette di cambiare questa scorciatoia: in Firefox, in `about:addons`, menu
 dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
@@ -69,6 +69,5 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 ## Che cosa non ha una scorciatoia { #ce-qui-na-pas-de-raccourci }
 
 Nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
-usare l'icona dell'area di notifica, o **Saisir dans une application…** (*Digita in
-un'applicazione…*) sulla scheda (vedere [Digitazione automatica](saisie-automatique.md)). Hirzla
+usare l'icona dell'area di notifica, o **Digita in un'applicazione…** sulla scheda (vedere [Digitazione automatica](saisie-automatique.md)). Hirzla
 non aggiunge menu contestuali, tranne nei campi di testo.

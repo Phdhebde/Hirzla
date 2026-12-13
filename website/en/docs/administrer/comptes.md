@@ -16,12 +16,12 @@ check its fingerprint over another channel, then record it.
 
 | Step | Who | How |
 | --- | --- | --- |
-| 1. Export their identity | The member | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Server › Your identity › Save your public key…*), or `hirzla serveur identite --sortie membre.pub` |
+| 1. Export their identity | The member | **Server › Your identity › Save your public key…**, or `hirzla serveur identite --sortie membre.pub` |
 | 2. Send the file and their key fingerprint | The member | The file by any means; the fingerprint (20 characters) over **another channel** (telephone, in person) |
 | 3. Create the account | The administrator | `hirzlad admin creer-compte` |
 | 4. Produce the invitation link | The administrator | `hirzlad invitation` (once for everyone) |
 | 5. Send the link and the server fingerprint | The administrator | The link by internal messaging, the server fingerprint over another channel |
-| 6. Join | The member | **Serveur › Rejoindre un serveur** (*Server › Join a server*), or `hirzla serveur rejoindre LIEN` ([Joining a server](../equipe/index.md)) |
+| 6. Join | The member | **Server › Join a server**, or `hirzla serveur rejoindre LIEN` ([Joining a server](../equipe/index.md)) |
 
 Steps 3 and 6 can happen in either order: a workstation that joins before its account is
 created is connected, but the server only recognises it once the account exists.

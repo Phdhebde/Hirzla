@@ -6,8 +6,7 @@ description: Rechner zu Ihrem Hirzla-Konto im Server-Modus hinzufügen, verloren
 # Ihre Geräte
 
 Im Server-Modus kann Ihr Konto mehrere Geräte umfassen: Jedes erhält Ihre geteilten
-Schließfächer, mit eigenem Tresor und eigenem Master-Passwort. Die Karte **Serveur › Vos
-appareils** (*Server › Ihre Geräte*) listet sie auf und ermöglicht es, ein verlorenes,
+Schließfächer, mit eigenem Tresor und eigenem Master-Passwort. Die Karte **Server › Ihre Geräte** listet sie auf und ermöglicht es, ein verlorenes,
 gestohlenes oder gelöschtes Gerät zu widerrufen. Diese Funktionen sind seit Version 2.1.0
 verfügbar, ebenso wie die Geräteregistrierung (ADR 0081, angekündigt in den
 Versionshinweisen zu 2.0.0, die nicht veröffentlicht wurde).
@@ -22,16 +21,16 @@ registrieren noch widerrufen.
 
 ## Die Liste Ihrer Geräte { #la-liste-de-vos-appareils }
 
-**Serveur › Vos appareils** zeigt die auf Ihren Namen registrierten Geräte, so wie dieser
+**Server › Ihre Geräte** zeigt die auf Ihren Namen registrierten Geräte, so wie dieser
 Arbeitsplatz sie seit der letzten Synchronisierung kennt:
 
-- „Ce poste“ (*Dieser Arbeitsplatz*) zuerst, dann „Appareil“ (*Gerät*), gefolgt vom Anfang
+- „Dieser Computer“ zuerst, dann „Appareil“ (*Gerät*), gefolgt vom Anfang
   seiner Kennung;
 - der **Code**, den das Gerät anzeigte, als es Ihrem Konto beitrat (20 Zeichen in
   Fünfergruppen): An ihm erkennen Sie ein Telefon oder einen Arbeitsplatz wieder;
 - das Datum der Registrierung, dann die Anzahl der Schließfächer, die es liest, oder „révoqué“
   (*widerrufen*);
-- eine Schaltfläche **Révoquer** (*Widerrufen*) für jedes andere aktive Gerät.
+- eine Schaltfläche **Widerrufen** für jedes andere aktive Gerät.
 
 ![Karte „Vos appareils“: dieser Arbeitsplatz, dann ein weiteres aktives Gerät](/assets/captures/vos-appareils-clair.webp){ .capture width="1296" height="732" loading="lazy" }
 
@@ -54,39 +53,30 @@ Bestätigungsgerät in Reichweite und mindestens **ein geteiltes Schließfach** 
 
 **Auf dem Bestätigungsgerät** (E), in der Anwendung:
 
-3. Öffnen Sie **Serveur › Ajouter un appareil** (*Server › Gerät hinzufügen*).
-4. Geben Sie den Code in **Code affiché par l'appareil** (*Vom Gerät angezeigter Code*) ein und
-   klicken Sie auf **Chercher l'appareil** (*Gerät suchen*).
-5. Die Anwendung zeigt den **Empreinte de votre clé de membre** (*Fingerabdruck Ihres
-   Mitgliedsschlüssels*) an. Vergleichen Sie ihn Zeichen für Zeichen mit dem, den der neue
-   Arbeitsplatz anzeigt. Sind sie identisch, klicken Sie auf **Les empreintes sont identiques :
-   ajouter** (*Die Fingerabdrücke sind identisch: hinzufügen*); andernfalls auf **Annuler**
+3. Öffnen Sie **Server › Gerät hinzufügen**.
+4. Geben Sie den Code in **Vom Gerät angezeigter Code** ein und
+   klicken Sie auf **Gerät suchen**.
+5. Die Anwendung zeigt den **Fingerabdruck Ihres Mitgliedsschlüssels** an. Vergleichen Sie ihn Zeichen für Zeichen mit dem, den der neue
+   Arbeitsplatz anzeigt. Sind sie identisch, klicken Sie auf **Die Fingerabdrücke sind identisch: hinzufügen**; andernfalls auf **Annuler**
    (*Abbrechen*): Jemand schaltet sich dazwischen.
-6. Die Anwendung zeigt „Appareil certifié. Terminez sur l'appareil (mot de passe maître) ; ce
-   poste attend…“ (*Gerät bestätigt. Schließen Sie auf dem Gerät ab (Master-Passwort); dieser
-   Arbeitsplatz wartet…*) an.
+6. Die Anwendung zeigt „Gerät zertifiziert. Schließen Sie auf dem Gerät ab (Master-Passwort); dieser Computer wartet…“ an.
 
 **Wieder auf dem neuen Arbeitsplatz**:
 
 7. Tippen Sie `oui`, wenn die Fingerabdrücke identisch sind.
 8. Wählen Sie das **Master-Passwort** dieses neuen Tresors (zweimal). Es gilt nur für dieses
    Gerät.
-9. Der Befehl antwortet „Appareil enrôlé : le coffre est rattaché à votre compte et
-   synchronisé.“ (*Gerät registriert: Der Tresor ist an Ihr Konto angebunden und
-   synchronisiert.*). Das Bestätigungsgerät meldet „Appareil ajouté à N casier(s) partagé(s).“
+9. Der Befehl antwortet „Gerät registriert: Der Tresor ist mit Ihrem Konto verbunden und synchronisiert.“ Das Bestätigungsgerät meldet „Appareil ajouté à N casier(s) partagé(s).“
    (*Gerät zu N geteilten Schließfach/Schließfächern hinzugefügt.*).
 
 Per Kommandozeile erledigt das Bestätigungsgerät die Schritte 3 bis 6 mit
 `hirzla appareil ajouter CODE`, und `hirzla serveur invitation` zeigt den Link an (in einem
-Terminal mit QR-Code). Die Schaltfläche **Afficher le lien d'invitation en code QR**
-(*Einladungslink als QR-Code anzeigen*) der Anwendung tut dasselbe.
+Terminal mit QR-Code). Die Schaltfläche **Einladungslink als QR-Code anzeigen** der Anwendung tut dasselbe.
 
 !!! warning "Einschränkung"
     - Das neue Gerät erhält Ihre **geteilten Schließfächer**, nicht das persönliche Schließfach
       des Bestätigungsgeräts: Jedes Gerät hat sein eigenes.
-    - Das Zeitfenster beträgt **10 Minuten**. Danach: „L'appareil ne s'est pas présenté en
-      10 minutes : recommencez.“ (*Das Gerät hat sich nicht innerhalb von 10 Minuten gemeldet:
-      Beginnen Sie von vorn.*)
+    - Das Zeitfenster beträgt **10 Minuten**. Danach: „Das Gerät hat sich nicht innerhalb von 10 Minuten gemeldet: Beginnen Sie erneut.“
     - Ohne geteiltes Schließfach in Ihrem Konto wird das Hinzufügen abgelehnt. Legen Sie zuerst
       ein geteiltes Schließfach an (siehe [Geteilte Schließfächer und Rollen](casiers-partages.md)).
     - Ein Server in Version 1.x lehnt die Geräteregistrierung ab: „Ce serveur ne permet pas encore
@@ -101,11 +91,11 @@ Terminal mit QR-Code). Die Schaltfläche **Afficher le lien d'invitation en code
 
 ## Ein Gerät widerrufen { #revoquer-un-appareil }
 
-1. Öffnen Sie auf einem **Bestätigungsgerät** **Serveur › Vos appareils** und synchronisieren
+1. Öffnen Sie auf einem **Bestätigungsgerät** **Server › Ihre Geräte** und synchronisieren
    Sie.
-2. Erkennen Sie das Gerät an seinem Code und klicken Sie in seiner Zeile auf **Révoquer**.
-3. Lesen Sie die Bestätigung **Révoquer cet appareil ?** (*Dieses Gerät widerrufen?*) und
-   klicken Sie auf **Révoquer**.
+2. Erkennen Sie das Gerät an seinem Code und klicken Sie in seiner Zeile auf **Widerrufen**.
+3. Lesen Sie die Bestätigung **Dieses Gerät widerrufen?** und
+   klicken Sie auf **Widerrufen**.
 4. Die Anwendung meldet „Appareil révoqué dans N casier(s). Leur clé a tourné.“ (*Gerät in N
    Schließfach/Schließfächern widerrufen. Ihr Schlüssel wurde gewechselt.*) und zeigt die Liste
    der **secrets à changer** (*zu ändernde Geheimnisse*) an.
@@ -123,9 +113,7 @@ Was der Widerruf bewirkt:
 - er ist **endgültig**: Ein widerrufenes Gerät kommt nicht zurück. Um es wiederzuverwenden,
   fügen Sie es als neues Gerät hinzu.
 
-Auf einem Gerät, das kein Bestätigungsgerät ist: „Ce poste ne détient pas votre clé de membre.
-Révoquez l'appareil depuis un appareil de certification.“ (*Dieser Arbeitsplatz besitzt Ihren
-Mitgliedsschlüssel nicht. Widerrufen Sie das Gerät von einem Bestätigungsgerät aus.*)
+Auf einem Gerät, das kein Bestätigungsgerät ist: „Dieser Computer besitzt Ihren Mitgliedsschlüssel nicht. Widerrufen Sie das Gerät von einem Zertifizierungsgerät aus.“
 
 Per Kommandozeile: `hirzla appareil revoquer APPAREIL` (Bestätigung mit `oui` oder `--oui` ohne
 Terminal).
@@ -183,9 +171,7 @@ Kopie seiner Datei haben.
 
 ## Wenn ein unbekanntes Gerät erscheint { #si-un-appareil-inconnu-apparait }
 
-Das Transparenzprotokoll der Schlüssel meldet „Appareil inconnu inscrit à votre nom“
-(*Unbekanntes Gerät auf Ihren Namen registriert*), wenn ein Gerät, das Sie nicht registriert
-haben, unter Ihrer Identität eingetragen ist. Die Warnung trägt eine Schaltfläche **Révoquer cet
-appareil** (*Dieses Gerät widerrufen*). Widerrufen Sie es, wenn Sie es nicht wiedererkennen, und
+Das Transparenzprotokoll der Schlüssel meldet „Unbekanntes Gerät auf Ihren Namen eingetragen“, wenn ein Gerät, das Sie nicht registriert
+haben, unter Ihrer Identität eingetragen ist. Die Warnung trägt eine Schaltfläche **Dieses Gerät widerrufen**. Widerrufen Sie es, wenn Sie es nicht wiedererkennen, und
 benachrichtigen Sie Ihren Sicherheitsverantwortlichen. Siehe
 [Warnungen im Server-Modus](alertes.md).

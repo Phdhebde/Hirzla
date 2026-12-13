@@ -8,7 +8,7 @@ description: "Passwörter per CSV aus Chrome, Firefox, Bitwarden oder 1Password 
 Um von einem Browser (Chrome, Edge, Firefox…) oder einem anderen Passwort-Manager (Bitwarden,
 1Password…) zu Hirzla zu wechseln, exportieren Sie Ihre Zugangsdaten in eine CSV-Datei,
 importieren diese Datei in die Desktop-Anwendung (Réglages › Données ›
-**Importer un fichier CSV…** (*Einstellungen › Daten › CSV-Datei importieren…*)) und löschen
+**CSV-Datei importieren…**) und löschen
 dann die CSV-Datei, die Ihre Passwörter im Klartext enthält. Diese Seite beschreibt jeden Schritt
 und die Spalten, die Hirzla tatsächlich erkennt.
 
@@ -55,16 +55,14 @@ Die folgenden Menüs sind die der jeweiligen Programme: Sie können sich von Ver
 ## 2. In Hirzla importieren { #2-importer-dans-hirzla }
 
 1. Entsperren Sie Ihren Tresor in der Desktop-Anwendung.
-2. Gehen Sie zu Réglages › Données. Klicken Sie in der Karte **Importer** (*Importieren*) auf
-   **Importer un fichier CSV…**.
+2. Gehen Sie zu Réglages › Données. Klicken Sie in der Karte **Importieren** auf
+   **CSV-Datei importieren…**.
 3. Wählen Sie die exportierte Datei aus.
 4. Lesen Sie den Bericht: Anzahl der importierten Geheimnisse, ignorierte oder abgelehnte Zeilen,
-   nicht importierte TOTP-Codes und den Hinweis „Pensez à supprimer le fichier CSV : il contient
-   vos mots de passe en clair.“ (*Denken Sie daran, die CSV-Datei zu löschen: Sie enthält Ihre
-   Passwörter im Klartext.*).
+   nicht importierte TOTP-Codes und den Hinweis „Denken Sie daran, die CSV-Datei zu löschen: Sie enthält Ihre Passwörter im Klartext.“
 
-![Karte „Importer“ der Einstellungen, mit dem Bericht eines CSV-Imports](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Karte „Importer“ der Einstellungen, mit dem Bericht eines CSV-Imports](/assets/captures/import-csv-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Karte „Importieren“ der Einstellungen, mit dem Bericht eines CSV-Imports](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Karte „Importieren“ der Einstellungen, mit dem Bericht eines CSV-Imports](/assets/captures/import-csv-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Jede Zeile wird zu einem Geheimnis, das der Kern in Ihrem **persönlichen Schließfach** anlegt.
 Die Datei wird auf Ihrem Rechner gelesen, und nichts wird anderswohin gesendet.
@@ -101,7 +99,7 @@ Auslegungsregeln:
   oberste Ebene namens „Root“, „Racine“, „KeePass“, „Database“ oder „Base de données“ wird
   entfernt (`Root/Internet/Forums` ergibt das Schlagwort `Internet/Forums`).
 - **Favorit.** `1`, `true`, `yes`, `oui`, `vrai` oder `x` markieren das Geheimnis als Favorit.
-- **Typ.** `note`, `securenote` oder `secure note` legen eine **Note** (*Notiz*) an. Eine Zeile
+- **Typ.** `note`, `securenote` oder `secure note` legen eine **Notiz** an. Eine Zeile
   ohne Benutzername und Passwort, aber mit Notizen wird ebenfalls zu einer Notiz. Eine Notiz
   behält nur ihren Titel und ihre Notizen.
 - **Leere Zeile.** Eine Zeile ohne Passwort und ohne Notiz wird ignoriert und gezählt.
@@ -138,12 +136,7 @@ vor dem Import in einem Texteditor um.
 | Anführungszeichen | Zellen in Anführungszeichen erlaubt, mit `""` für ein Anführungszeichen |
 | Größe | höchstens 32 MiB, 100 000 Zeilen, 64 Spalten, 1 MiB pro Zelle |
 
-Mögliche Ablehnungsmeldungen: „Fichier refusé : il n'est pas encodé en UTF-8.“ (*Datei
-abgelehnt: Sie ist nicht UTF-8-kodiert.*), „Fichier refusé : un guillemet ouvert n'est jamais
-fermé.“ (*Datei abgelehnt: Ein geöffnetes Anführungszeichen wird nie geschlossen.*), „Colonnes
-non reconnues : la première ligne doit nommer au moins une colonne « mot de passe » (password)
-ou « notes ».“ (*Spalten nicht erkannt: Die erste Zeile muss mindestens eine Spalte
-„mot de passe“ (password) oder „notes“ benennen.*). Die Zeilen, die der Kern ablehnt (zu langer
+Mögliche Ablehnungsmeldungen: „Datei abgelehnt: Sie ist nicht in UTF-8 kodiert.“, „Datei abgelehnt: Ein geöffnetes Anführungszeichen wird nie geschlossen.“, „Spalten nicht erkannt: Die erste Zeile muss mindestens eine Spalte „Passwort“ (password) oder „Notizen“ (notes) benennen.“ Die Zeilen, die der Kern ablehnt (zu langer
 oder nicht erlaubter Wert), werden mit ihrer Nummer aufgeführt; die übrigen werden importiert.
 
 ## 3. Die CSV-Datei löschen { #3-supprimer-le-fichier-csv }

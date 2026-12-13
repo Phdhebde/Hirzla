@@ -34,15 +34,13 @@ obsoleto que muestra una base rechazada, están en
 1. En KeePass o KeePassXC, haga una copia de seguridad de su base y anote su contraseña y, si
    procede, la ubicación de su archivo de clave.
 2. Instale Hirzla y cree su bóveda ([Primeros pasos](../utiliser/index.md)).
-3. Abra Réglages › Données › Importer (*Ajustes › Datos › Importar*) y haga clic en **Importer
-   depuis KeePass (KDBX)…** (*Importar desde KeePass (KDBX)…*). Al final de la creación de la
-   bóveda, la tarjeta **Importer** (*Importar*) de la pantalla «Votre coffre est prêt» (*Su
-   bóveda está lista*) lleva al mismo lugar.
-4. Haga clic en **Choisir la base…** (*Elegir la base…*) y seleccione el archivo `.kdbx`.
-5. Introduzca la **Mot de passe de la base KeePass** (*Contraseña de la base de KeePass*). Si la
-   base utiliza un archivo de clave, haga clic en **Fichier clé…** (*Archivo de clave…*) y
+3. Abra Réglages › Données › Importer (*Ajustes › Datos › Importar*) y haga clic en **Importar desde KeePass (KDBX)…**. Al final de la creación de la
+   bóveda, la tarjeta **Importar** de la pantalla «Su bóveda está lista» lleva al mismo lugar.
+4. Haga clic en **Elegir la base de datos…** y seleccione el archivo `.kdbx`.
+5. Introduzca la **Contraseña de la base de KeePass**. Si la
+   base utiliza un archivo de clave, haga clic en **Archivo de clave…** y
    elíjalo; deje la contraseña vacía si la base no tiene.
-6. Haga clic en **Importer**. El informe indica el número de secretos creados y lo que no se ha
+6. Haga clic en **Importar**. El informe indica el número de secretos creados y lo que no se ha
    podido conservar.
 
 ![Cuadro de diálogo de importación de una base KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -59,12 +57,12 @@ necesidades.
 
 | En KeePass | En Hirzla |
 | --- | --- |
-| Una entrada | Un secreto de tipo **Mot de passe** (*Contraseña*); una entrada sin usuario, contraseña, dirección ni código de un solo uso se convierte en una **Note** (*Nota*) |
+| Una entrada | Un secreto de tipo **Contraseña**; una entrada sin usuario, contraseña, dirección ni código de un solo uso se convierte en una **Nota** |
 | Título | Título; en su defecto, el nombre de host de la dirección, luego el usuario, luego «Sans titre» (*Sin título*) |
 | Nombre de usuario, contraseña | Usuario, contraseña |
 | URL | Dirección web, que la extensión usa para el autorrelleno |
 | Notas | Notas |
-| Grupo | **Dossier** (*Carpeta*) del casillero personal, con la misma estructura |
+| Grupo | **Carpeta** del casillero personal, con la misma estructura |
 | Etiquetas (tags) | Etiquetas |
 | Campos personalizados | Campos personalizados, protegidos si lo estaban en KeePass |
 | Archivos adjuntos | Archivos adjuntos del secreto (64 como máximo por secreto) |

@@ -16,12 +16,12 @@ di chiavi pubbliche, ne verifica l'impronta tramite un altro canale, poi lo iscr
 
 | Passaggio | Chi | Come |
 | --- | --- | --- |
-| 1. Esportare la propria identità | Il membro | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Server › La Sua identità › Salva la Sua chiave pubblica…*), oppure `hirzla serveur identite --sortie membre.pub` |
+| 1. Esportare la propria identità | Il membro | **Server › La Sua identità › Salva la Sua chiave pubblica…**, oppure `hirzla serveur identite --sortie membre.pub` |
 | 2. Trasmettere il file e l'impronta della propria chiave | Il membro | Il file con qualsiasi mezzo; l'impronta (20 caratteri) tramite un **altro canale** (telefono, di persona) |
 | 3. Creare l'account | L'amministratore | `hirzlad admin creer-compte` |
 | 4. Produrre il link di invito | L'amministratore | `hirzlad invitation` (una volta per tutti) |
 | 5. Trasmettere il link e l'impronta del server | L'amministratore | Il link tramite messaggistica interna, l'impronta del server tramite un altro canale |
-| 6. Unirsi | Il membro | **Serveur › Rejoindre un serveur** (*Server › Unisciti a un server*), oppure `hirzla serveur rejoindre LIEN` ([Unirsi a un server](../equipe/index.md)) |
+| 6. Unirsi | Il membro | **Server › Unirsi a un server**, oppure `hirzla serveur rejoindre LIEN` ([Unirsi a un server](../equipe/index.md)) |
 
 L'ordine dei passaggi 3 e 6 può essere invertito: una postazione che si unisce prima della
 creazione del proprio account viene collegata, ma il server la riconosce solo una volta creato

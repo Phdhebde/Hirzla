@@ -50,11 +50,10 @@ hirzla unlock --materiel [RANG]
 | `--materiel` | `RANG` optional | erste verwendbare Methode | Entsperrt mit Windows Hello, Touch ID oder einem FIDO2-Sicherheitsschlüssel statt mit dem Passwort. Seit 1.1.0. |
 
 Mit `--materiel` wird die PIN des FIDO2-Schlüssels abgefragt, falls er eine verlangt; dann zeigt
-die CLI die Anweisung für die Geste an („Touchez votre clé…“, *Berühren Sie Ihren Schlüssel…*).
+die CLI die Anweisung für die Geste an („Berühren Sie Ihren Sicherheitsschlüssel…“).
 Schlägt das fehl, entsperrt das Master-Passwort den Tresor weiterhin.
 
-Antwort: „Coffre ouvert. Verrouillage automatique après N s d'inactivité.“ (*Tresor entsperrt.
-Automatische Sperre nach N s Inaktivität.*)
+Antwort: „Tresor entsperrt. Automatische Sperre nach N s Inaktivität.“
 
 ```sh
 hirzla unlock --materiel
@@ -74,7 +73,7 @@ hirzla status
 
 | Befehl | Wirkung |
 | --- | --- |
-| `lock` | Sperrt den Tresor. Antwort: „Coffre verrouillé.“ (*Tresor gesperrt.*) |
+| `lock` | Sperrt den Tresor. Antwort: „Tresor gesperrt.“ |
 | `stop` | Sperrt den Tresor und hält den Kern an. |
 | `status` | Zeigt den Zieltresor (Alias und Pfad, falls registriert), die Version des Kerns, den Zustand, die automatische Sperre, das Leeren der Zwischenablage und die Speicherschutzmaßnahmen an (Speicher gesperrt, Speicherabbilder untersagt, Tracing untersagt). |
 
@@ -115,7 +114,7 @@ hirzla settings --verrouillage 600 --presse-papiers 15
 hirzla passwd
 ```
 
-Keine Option. Antwort: „Mot de passe maître changé.“ (*Master-Passwort geändert.*)
+Keine Option. Antwort: „Master-Passwort geändert.“
 
 ```sh
 hirzla passwd
@@ -161,8 +160,7 @@ der Methode in Ihrer Sitzung gelesen hat und später über einen Quantencomputer
 das Geheimnis dieser Methode wiederherstellen und eine an jenem Tag angefertigte Kopie des
 Tresors ohne das Master-Passwort öffnen. FIDO2-Schlüssel haben dieses Risiko nicht.
 
-Antwort: „X ajouté au rang N. Le mot de passe maître reste valable.“ (*X auf Rang N
-hinzugefügt. Das Master-Passwort bleibt gültig.*)
+Antwort: „X an Stelle N hinzugefügt. Das Master-Passwort bleibt gültig.“
 
 ```sh
 hirzla methods add fido2
@@ -377,8 +375,7 @@ Keine Option. Ablauf:
 2. Geben Sie den Alias des Tresors erneut ein.
 3. Der Tresor wird gesperrt, dann wird das Master-Passwort abgefragt.
 
-Antwort: „Coffre « ALIAS » supprimé de cet appareil.“ (*Tresor „ALIAS“ von diesem Gerät
-gelöscht.*)
+Antwort: „Tresor ‚ALIAS‘ von diesem Gerät gelöscht.“
 
 ```sh
 hirzla coffres supprimer ancien

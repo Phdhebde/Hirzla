@@ -7,8 +7,7 @@ description: "Import your passwords into Hirzla from Chrome, Firefox, Bitwarden 
 
 To move to Hirzla from a browser (Chrome, Edge, Firefox…) or another password manager
 (Bitwarden, 1Password…), export your credentials to a CSV file, import that file into the
-desktop application (Réglages › Données › **Importer un fichier CSV…** (*Settings › Data ›
-Import a CSV file…*)), then delete the CSV file, which contains your passwords in plain text.
+desktop application (Réglages › Données › **Import a CSV file…**), then delete the CSV file, which contains your passwords in plain text.
 This page details each step and the columns that Hirzla actually recognises.
 
 Coming from KeePass or KeePassXC? Import the `.kdbx` database directly instead, with no
@@ -52,13 +51,11 @@ next. Always choose the unencrypted **CSV** format.
 ## 2. Import into Hirzla { #2-importer-dans-hirzla }
 
 1. Unlock your vault in the desktop application.
-2. Go to Réglages › Données (*Settings › Data*). In the **Importer** (*Import*) card, click
-   **Importer un fichier CSV…**.
+2. Go to Réglages › Données (*Settings › Data*). In the **Import** card, click
+   **Import a CSV file…**.
 3. Choose the exported file.
 4. Read the report: number of secrets imported, lines skipped or refused, TOTP codes not
-   imported, and the reminder “Pensez à supprimer le fichier CSV : il contient vos mots de
-   passe en clair.” (*Remember to delete the CSV file: it contains your passwords in plain
-   text.*).
+   imported, and the reminder “Remember to delete the CSV file: it holds your passwords in plain text.”
 
 ![Import card in the settings, with the report of a CSV import](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Import card in the settings, with the report of a CSV import](/assets/captures/import-csv-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -103,7 +100,7 @@ Interpretation rules:
 !!! warning "Limitation"
     TOTP codes in a CSV file **are not imported**: the report shows “N code(s) TOTP non
     importé(s)” (*N TOTP code(s) not imported*). Add them by hand afterwards by editing the
-    secret (**Double authentification (TOTP)** (*Two-factor authentication (TOTP)*) field).
+    secret (**Two-factor authentication (TOTP)** field).
     Custom fields, attachments, original tags (`tags` column) and history are not carried
     over by CSV either.
 
@@ -129,11 +126,7 @@ importing.
 | Quotes | quoted cells allowed, with `""` for a quotation mark |
 | Size | 32 MiB, 100,000 lines, 64 columns, 1 MiB per cell at most |
 
-Possible refusal messages: “Fichier refusé : il n'est pas encodé en UTF-8.” (*File refused:
-it is not UTF-8 encoded.*), “Fichier refusé : un guillemet ouvert n'est jamais fermé.” (*File
-refused: an opening quotation mark is never closed.*), “Colonnes non reconnues : la première
-ligne doit nommer au moins une colonne « mot de passe » (password) ou « notes ».” (*Columns not
-recognised: the first line must name at least one “password” or “notes” column.*). Lines that
+Possible refusal messages: “File refused: it is not encoded in UTF-8.”, “File refused: an opening quote is never closed.”, “Columns not recognized: the first line must name at least one "password" or "notes" column.” Lines that
 the core refuses (value too long or not allowed) are listed by number; the others are
 imported.
 

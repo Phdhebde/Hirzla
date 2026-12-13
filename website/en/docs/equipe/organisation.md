@@ -15,8 +15,7 @@ released version**: they exist on the development branch, on the command line on
 
 Everything that follows describes this branch. The desktop application has **no screen** for
 these functions: it only displays the refusal messages they cause. Proposing a policy from the
-application replies “Une politique d'organisation se propose avec « hirzla organisation ».”
-(*An organisation policy is proposed with “hirzla organisation”.*).
+application replies “An organization policy is proposed with "hirzla organisation".”
 
 ## Account types { #types-de-compte }
 
@@ -71,15 +70,9 @@ the owners of the policy locker, like other [approvals](accords.md).
   makes a vault impossible to unlock.
 - Without a policy, copying between vaults is forbidden; in any case, it does not yet exist in
   Hirzla.
-- A policy that the workstation cannot read keeps the vault locked: “La politique de
-  l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste fermé.
-  Mettez Hirzla à jour.” (*The organisation policy cannot be read by this version of Hirzla:
-  the vault stays locked. Update Hirzla.*).
+- A policy that the workstation cannot read keeps the vault locked: “The organization policy cannot be read by this version of Hirzla: the vault stays locked. Update Hirzla.”
 - An action refused by the policy displays “Refusé par la politique de l'organisation.”
-  (*Refused by the organisation policy.*); an account that has reached its expiry date, “Votre
-  compte a atteint son échéance : le coffre reste fermé. Demandez une prolongation à un
-  propriétaire de l'organisation.” (*Your account has reached its expiry date: the vault stays
-  locked. Ask an owner of the organisation for an extension.*).
+  (*Refused by the organisation policy.*); an account that has reached its expiry date, “Your account has reached its expiry date: the vault stays locked. Ask an owner of the organization for an extension.”
 - The policy only applies in Server mode. In Self mode, only local settings exist.
 
 Example file for `hirzla organisation proposer`:

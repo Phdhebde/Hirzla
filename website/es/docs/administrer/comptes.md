@@ -16,12 +16,12 @@ recibe un archivo de claves públicas, verifica su huella por otro canal y despu
 
 | Paso | Quién | Cómo |
 | --- | --- | --- |
-| 1. Exportar su identidad | El miembro | **Serveur › Votre identité › Enregistrer votre clé publique…** (*Servidor › Su identidad › Guardar su clave pública…*), o `hirzla serveur identite --sortie membre.pub` |
+| 1. Exportar su identidad | El miembro | **Servidor › Su identidad › Guardar su clave pública…**, o `hirzla serveur identite --sortie membre.pub` |
 | 2. Transmitir el archivo y la huella de su clave | El miembro | El archivo por cualquier medio; la huella (20 caracteres) por **otro canal** (teléfono, en persona) |
 | 3. Crear la cuenta | El administrador | `hirzlad admin creer-compte` |
 | 4. Generar el enlace de invitación | El administrador | `hirzlad invitation` (una vez para todos) |
 | 5. Transmitir el enlace y la huella del servidor | El administrador | El enlace por mensajería interna, la huella del servidor por otro canal |
-| 6. Unirse | El miembro | **Serveur › Rejoindre un serveur** (*Servidor › Unirse a un servidor*), o `hirzla serveur rejoindre LIEN` ([Unirse a un servidor](../equipe/index.md)) |
+| 6. Unirse | El miembro | **Servidor › Unirse a un servidor**, o `hirzla serveur rejoindre LIEN` ([Unirse a un servidor](../equipe/index.md)) |
 
 El orden de los pasos 3 y 6 puede invertirse: un equipo que se une antes de que se cree su
 cuenta queda vinculado, pero el servidor solo lo reconoce una vez creada la cuenta.

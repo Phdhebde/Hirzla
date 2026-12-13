@@ -25,9 +25,8 @@ administrador del servidor. Para la diferencia entre ambos modos, consulte
 El administrador crea su cuenta a partir de su clave pública de miembro. Esta clave no permite
 desellar ningún secreto.
 
-1. Abra **Serveur › Votre identité** (*Servidor › Su identidad*) y haga clic en **Enregistrer
-   votre clé publique…** (*Guardar su clave pública…*). Entregue el archivo al administrador.
-2. Léale la **Empreinte de votre clé** (*Huella de su clave*), que aparece en la misma tarjeta,
+1. Abra **Servidor › Su identidad** y haga clic en **Guardar su clave pública…**. Entregue el archivo al administrador.
+2. Léale la **Huella de su clave**, que aparece en la misma tarjeta,
    por otro canal: de viva voz, por teléfono. El administrador la compara antes de crear su
    cuenta.
 
@@ -50,11 +49,10 @@ secuencia hexadecimal de 96 caracteres (`server_key_fingerprint`, que también m
 
 ## 3. Unirse con el enlace { #3-rejoindre-avec-le-lien }
 
-1. Abra **Serveur › Rejoindre un serveur** (*Servidor › Unirse a un servidor*) (o, en la
-   pantalla de inicio, la tarjeta **Votre organisation › Rejoindre** (*Su organización ›
-   Unirse*)).
-2. Pegue el enlace en **Lien d'invitation** (*Enlace de invitación*) y haga clic en
-   **Rejoindre avec le lien** (*Unirse con el enlace*).
+1. Abra **Servidor › Unirse a un servidor** (o, en la
+   pantalla de inicio, la tarjeta **Su organización › Unirse**).
+2. Pegue el enlace en **Enlace de invitación** y haga clic en
+   **Unirse con el enlace**.
 
 ![Tarjeta Rejoindre un serveur, con el campo Lien d'invitation](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Rejoindre un serveur, con el campo Lien d'invitation](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
@@ -62,50 +60,39 @@ secuencia hexadecimal de 96 caracteres (`server_key_fingerprint`, que también m
 El núcleo compara la huella contenida en el enlace con la clave que presenta el servidor
 **antes de enviarle nada**. Si coinciden, la aplicación indica:
 
-- «Serveur rattaché par le lien d'invitation, empreinte vérifiée. Le serveur reconnaît votre
-  compte.» (*servidor vinculado mediante el enlace de invitación, huella verificada; el
-  servidor reconoce su cuenta*): ha terminado;
+- «Servidor vinculado mediante el enlace de invitación, huella verificada. El servidor reconoce su cuenta.»: ha terminado;
 - o «… Le serveur ne connaît pas encore votre compte : transmettez votre identité à
   l'administrateur.» (*el servidor aún no conoce su cuenta: transmita su identidad al
-  administrador*): realice el paso 1 y haga clic en **Synchroniser** (*Sincronizar*) una vez
+  administrador*): realice el paso 1 y haga clic en **Sincronizar** una vez
   creada la cuenta.
 
 ![Servidor vinculado mediante el enlace de invitación, huella verificada](/assets/captures/rejoindre-par-lien-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Servidor vinculado mediante el enlace de invitación, huella verificada](/assets/captures/rejoindre-par-lien-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Se rechaza un enlace truncado, modificado o de una versión desconocida: «Lien d'invitation non
-valide ou altéré. Demandez-le à nouveau à l'administrateur du serveur, ou saisissez l'adresse,
-l'autorité et l'empreinte séparément.» (*enlace de invitación no válido o alterado; vuelva a
-pedírselo al administrador del servidor o introduzca por separado la dirección, la autoridad y
-la huella*).
+Se rechaza un enlace truncado, modificado o de una versión desconocida: «Enlace de invitación no válido o alterado. Vuelva a solicitarlo al administrador del servidor, o introduzca la dirección, la autoridad y la huella por separado.»
 
 ![Enlace de invitación alterado rechazado](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Enlace de invitación alterado rechazado](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Sin enlace: los tres elementos { #sans-lien-les-trois-elements }
 
-Bajo «ou, sans lien, saisissez les trois éléments» (*o, sin enlace, introduzca los tres
-elementos*):
+Bajo «o, sin enlace, introduzca los tres elementos»:
 
-1. **Adresse du serveur** (*Dirección del servidor*), tal como figura en la invitación, por
+1. **Dirección del servidor**, tal como figura en la invitación, por
    ejemplo `hirzla://coffre.exemple.fr` (puerto 7443 por defecto).
-2. **Certificat de l'autorité du site** (*Certificado de la autoridad del sitio*): **Choisir
-   le fichier…** (*Elegir el archivo…*) y, después, el archivo PEM entregado con la
+2. **Certificado de la autoridad del sitio**: **Elegir el archivo…** y, después, el archivo PEM entregado con la
    invitación. Sirve para abrir la conexión cifrada, no para confiar en el servidor.
-3. **Empreinte du serveur (facultative)** (*Huella del servidor, opcional*): si la tiene,
+3. **Huella del servidor (opcional)**: si la tiene,
    introdúzcala. El núcleo la compara antes de enviar nada, como con un enlace.
-4. Haga clic en **Rejoindre le serveur** (*Unirse al servidor*).
+4. Haga clic en **Unirse al servidor**.
 
-Si no se introduce ninguna huella, aparece la tarjeta **Confirmer l'empreinte du serveur**
-(*Confirmar la huella del servidor*), con el estado «Empreinte non vérifiée» (*huella no
-verificada*) y la huella que ha presentado el servidor. No se envía nada al servidor antes de
+Si no se introduce ninguna huella, aparece la tarjeta **Confirmar la huella del servidor**, con el estado «Huella no verificada» y la huella que ha presentado el servidor. No se envía nada al servidor antes de
 su confirmación.
 
 1. Compárela, carácter por carácter, con la que el administrador le transmitió por otro canal.
-2. Copie la huella del administrador en **Recopiez l'empreinte transmise par
-   l'administrateur** (*Copie la huella transmitida por el administrador*) (se ignoran los
+2. Copie la huella del administrador en **Copie la huella transmitida por el administrador** (se ignoran los
    espacios y los guiones).
-3. Haga clic en **Confirmer l'empreinte** (*Confirmar la huella*).
+3. Haga clic en **Confirmar la huella**.
 
 ![Tarjeta Confirmer l'empreinte du serveur, huella no verificada](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
@@ -134,23 +121,20 @@ Z y los dígitos del 2 al 7 (nunca 0 ni 1).
 
 ## Después de la vinculación { #apres-le-rattachement }
 
-La tarjeta **Connexion** (*Conexión*) muestra la **Adresse** (*Dirección*), la **Empreinte**
-(*Huella*) («vérifiée», *verificada*) y la **Dernière synchronisation** (*Última
-sincronización*). La barra superior muestra el estado («Synchronisé à 10:05», *sincronizado a
-las 10:05*) y un botón **Synchroniser**.
+La tarjeta **Conexión** muestra la **Dirección**, la **Huella** («verificada») y la **Última sincronización**. La barra superior muestra el estado («Sincronizado a las 10:05») y un botón **Sincronizar**.
 
 ![Vista Serveur tras la vinculación: conexión sincronizada y registro coherente](/assets/captures/serveur-synchronise-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-- **Synchronisation automatique** (*Sincronización automática*): Désactivée (*Desactivada*),
+- **Sincronización automática**: Desactivada,
   Toutes les minutes (*Cada minuto*), **Toutes les 5 minutes** (*Cada 5 minutos*, por
-  defecto), Toutes les 15 minutes (*Cada 15 minutos*), Toutes les heures (*Cada hora*). Ajuste
+  defecto), Cada 15 minutos, Cada hora. Ajuste
   propio de este equipo.
 - El núcleo solo se conecta durante una sincronización o una acción de compartición, y solo
   con el servidor vinculado.
 - Sin conexión, sus casilleros siguen siendo legibles y modificables; las modificaciones se
   envían en la siguiente sincronización. Dos modificaciones concurrentes se fusionan sin
   intervención; el valor descartado queda en el historial del secreto.
-- A continuación, inscriba su **Nom affiché** (*Nombre visible*) (Serveur › Votre identité):
+- A continuación, inscriba su **Nombre visible** (Serveur › Votre identité):
   los demás miembros solo pueden encontrarle por ese nombre. Consulte
   [Casilleros compartidos y roles](casiers-partages.md).
 

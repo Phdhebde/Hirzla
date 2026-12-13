@@ -24,16 +24,16 @@ conserva la versione precedente. Questa pagina descrive l'applicazione desktop n
 | Chiave SSH | Una chiave privata OpenSSH, la sua chiave pubblica e la sua passphrase | Sì, da un file | No |
 | Passkey | Una passkey creata dall'estensione. Vedere [Passkey](cles-d-acces.md) | No, solo dall'estensione | No |
 
-Qualsiasi segreto può essere contrassegnato come **favori** (*preferito*) dalla sua scheda. Le
-**étiquettes** (*etichette*) si inseriscono nel modulo di creazione o di modifica.
+Qualsiasi segreto può essere contrassegnato come **preferito** dalla sua scheda. Le
+**etichette** si inseriscono nel modulo di creazione o di modifica.
 
 ## Creare un segreto { #creer-un-secret }
 
-1. Fare clic su **Nouveau secret** (*Nuovo segreto*), o ++ctrl+n++.
-2. Scegliere il **Type** (*Tipo*): **Mot de passe** (*Password*), **Note** (*Nota*),
-   **Connexion SSH** (*Connessione SSH*), **Connexion RDP** (*Connessione RDP*), **Clé SSH**
-   (*Chiave SSH*) o **Code TOTP** (*Codice TOTP*). I campi si adattano al tipo.
-3. Compilare i campi, poi fare clic su **Enregistrer** (*Salva*).
+1. Fare clic su **Nuovo segreto**, o ++ctrl+n++.
+2. Scegliere il **Tipo**: **Password**, **Nota**,
+   **Connessione SSH**, **Connessione RDP**, **Clé SSH**
+   (*Chiave SSH*) o **Codice TOTP**. I campi si adattano al tipo.
+3. Compilare i campi, poi fare clic su **Salva**.
 
 ![Modulo Nouveau secret: nome utente, password con il generatore aperto, TOTP, indirizzi web ed etichette](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Modulo Nouveau secret: nome utente, password con il generatore aperto, TOTP, indirizzi web ed etichette](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -42,19 +42,19 @@ I campi di una **password**:
 
 | Campo | Ruolo |
 | --- | --- |
-| Titre (*Titolo*) | Obbligatorio. È il nome visualizzato nell'elenco. |
-| Casier (*Armadietto*) | Compare solo se si può scrivere in più armadietti. |
-| Identifiant (*Nome utente*) | Il nome utente o l'indirizzo e-mail dell'account. |
-| Mot de passe (*Password*) | **Afficher** (*Mostra*) mostra il testo digitato; **Générer** (*Genera*) apre il generatore sotto il campo. |
+| Titolo | Obbligatorio. È il nome visualizzato nell'elenco. |
+| Armadietto | Compare solo se si può scrivere in più armadietti. |
+| Nome utente | Il nome utente o l'indirizzo e-mail dell'account. |
+| Password | **Mostra** mostra il testo digitato; **Genera** apre il generatore sotto il campo. |
 | Double authentification (TOTP) (*Autenticazione a due fattori*) | L'indirizzo `otpauth://totp/…` o la chiave base32 fornita dal sito. |
 | Adresses web (une par ligne) (*Indirizzi web, uno per riga*) | I siti in cui l'estensione proporrà questo nome utente. |
 | Étiquettes (séparées par des virgules) (*Etichette, separate da virgole*) | Parole per classificare e ritrovare il segreto. |
-| Notes (*Note*) | Testo libero, sigillato come la password. |
-| Favori (*Preferito*) | Aggiunge il segreto ai preferiti. |
+| Nota | Testo libero, sigillato come la password. |
+| Preferito | Aggiunge il segreto ai preferiti. |
 
-Sotto il campo della password, **Générer** propone un valore estratto secondo un profilo («Par
+Sotto il campo della password, **Genera** propone un valore estratto secondo un profilo («Par
 défaut», *Predefinito*, «Longue durée, 256 bits», *Lunga durata, 256 bit*…) con la sua entropia:
-**Autre valeur** (*Altro valore*) ne estrae uno nuovo, **Utiliser** (*Usa*) lo inserisce nel
+**Altro valore** ne estrae uno nuovo, **Usa** lo inserisce nel
 campo. Vedere [Generatore](generateur.md).
 
 Un segreto creato mentre è visualizzata una cartella viene archiviato in quella cartella.
@@ -78,34 +78,30 @@ conto. Indirizzi ed etichette si possono modificare dalla versione 1.2.0.
 Fare clic su un segreto dell'elenco per aprirne la scheda. In testa, il tipo, l'armadietto e la
 cartella, poi il titolo. A destra:
 
-- la stella **Ajouter aux favoris** (*Aggiungi ai preferiti*) / **Retirer des favoris**
+- la stella **Aggiungi ai preferiti** / **Retirer des favoris**
   (*Rimuovi dai preferiti*);
-- **Modifier** (*Modifica*);
-- il menu **⋯** («Autres actions», *Altre azioni*): **Déplacer…** (*Sposta…*, se l'armadietto ha
-  cartelle), **Historique** (*Cronologia*), **Mettre à la corbeille** (*Sposta nel cestino*).
+- **Modifica**;
+- il menu **⋯** («Altre azioni»): **Déplacer…** (*Sposta…*, se l'armadietto ha
+  cartelle), **Cronologia**, **Sposta nel cestino**.
 
-Sotto il titolo, le azioni più frequenti del tipo: **Copier le mot de passe** (*Copia la
-password*), **Copier l'identifiant** (*Copia il nome utente*), **Copier le code TOTP** (*Copia il
-codice TOTP*), **Copier le contenu** (*Copia il contenuto*, nota) o **Copier la clé publique**
-(*Copia la chiave pubblica*, chiave SSH), e **Saisir dans une application…** (*Digita in
-un'applicazione…*) quando il sistema lo consente (vedere
+Sotto il titolo, le azioni più frequenti del tipo: **Copia la password**, **Copia il nome utente**, **Copia il codice TOTP**, **Copier le contenu** (*Copia il contenuto*, nota) o **Copier la clé publique**
+(*Copia la chiave pubblica*, chiave SSH), e **Digita in un'applicazione…** quando il sistema lo consente (vedere
 [Digitazione automatica](saisie-automatique.md)).
 
 ### Rivelare un campo { #reveler-un-champ }
 
-Un campo segreto mostra dei punti e lo stato «Scellé» (*Sigillato*). Il pulsante a forma di occhio
-(«Révéler : mot de passe», *Rivela: password*) lo dissigilla: lo stato passa a «Descellé»
-(*Dissigillato*) e compare un conto alla rovescia «Masqué dans 15 s» (*Nascosto tra 15 s*). Il
+Un campo segreto mostra dei punti e lo stato «Sigillato». Il pulsante a forma di occhio
+(«Rivela: password») lo dissigilla: lo stato passa a «Dissigillato» e compare un conto alla rovescia «Nascosto tra 15 s». Il
 campo si nasconde da solo allo scadere del tempo, impostabile in **Réglages › Général ›
 Affichage** (*Impostazioni › Generale › Visualizzazione*: 5, 10, 15 o 30 secondi). Lo stesso
-pulsante («Masquer : mot de passe», *Nascondi: password*) lo richiude subito.
+pulsante («Nascondi: password») lo richiude subito.
 
-![Scheda di una password dissigillata, con il conto alla rovescia «Masqué dans 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Scheda di una password dissigillata, con il conto alla rovescia «Masqué dans 15 s»](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Scheda di una password dissigillata, con il conto alla rovescia «Nascosto tra 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Scheda di una password dissigillata, con il conto alla rovescia «Nascosto tra 15 s»](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Copiare, e gli appunti { #copier-et-le-presse-papiers }
 
-Ogni campo ha il suo pulsante di copia («Copier : mot de passe», *Copia: password*).
+Ogni campo ha il suo pulsante di copia («Copia: password»).
 L'applicazione annuncia, per esempio: «Mot de passe copié. Le presse-papiers sera effacé dans
 30 s.» (*Password copiata. Gli appunti verranno svuotati tra 30 s.*).
 
@@ -116,38 +112,35 @@ L'applicazione annuncia, per esempio: «Mot de passe copié. Le presse-papiers s
   si è copiato nel frattempo non viene toccato. Viene cancellato anche al blocco e quando si esce
   da Hirzla.
 
-Il tempo si imposta in **Réglages › Sécurité › Coffre** (*Impostazioni › Sicurezza ›
-Cassaforte*): 10, 20, 30, 60, 120 o 300 secondi, 30 per impostazione predefinita.
+Il tempo si imposta in **Impostazioni › Sicurezza › Cassaforte**: 10, 20, 30, 60, 120 o 300 secondi, 30 per impostazione predefinita.
 
 ## Modificare un segreto { #modifier-un-secret }
 
-Fare clic su **Modifier**. Il modulo «Modifier le secret» (*Modifica il segreto*) riprende il
+Fare clic su **Modifica**. Il modulo «Modifica il segreto» riprende il
 titolo, il nome utente, gli indirizzi e le etichette. I valori sigillati (password, TOTP, note)
 non vengono mostrati di nuovo:
 
 - lasciare il campo vuoto per mantenere il valore attuale;
 - inserire un nuovo valore per sostituirlo;
-- spuntare **Effacer le mot de passe actuel** (*Cancella la password attuale*), **Retirer le TOTP
-  actuel** (*Rimuovi il TOTP attuale*) o **Effacer les notes actuelles** (*Cancella le note
-  attuali*) per eliminarlo.
+- spuntare **Cancella la password attuale**, **Rimuovi il TOTP attuale** o **Cancella le note attuali** per eliminarlo.
 
-La chiave SSH e la passkey non si modificano: il pulsante **Modifier** non compare.
+La chiave SSH e la passkey non si modificano: il pulsante **Modifica** non compare.
 
 ## Ritrovare un segreto { #retrouver-un-secret }
 
 ### Elenco e filtri { #liste-et-filtres }
 
-**Tous les secrets** (*Tutti i segreti*) elenca i segreti attivi della cassaforte. Sopra
-l'elenco, i filtri a pillola filtrano per tipo: **Tout** (*Tutto*), **Mots de passe**
-(*Password*, codici TOTP inclusi), **Clés SSH** (*Chiavi SSH*), **Connexions** (*Connessioni*),
-**Notes**. Le passkey compaiono solo sotto **Tout**.
+**Tutti i segreti** elenca i segreti attivi della cassaforte. Sopra
+l'elenco, i filtri a pillola filtrano per tipo: **Tutto**, **Mots de passe**
+(*Password*, codici TOTP inclusi), **Chiavi SSH**, **Connessioni**,
+**Nota**. Le passkey compaiono solo sotto **Tutto**.
 
 Da tastiera: ++arrow-up++ e ++arrow-down++ scorrono l'elenco, ++home++ e ++end++ vanno al primo e
 all'ultimo, ++enter++ passa alla scheda.
 
 ### Ricerca { #recherche }
 
-Digitare in «Filtrer la liste» (*Filtra l'elenco*), in alto nella finestra, o premere ++ctrl+f++.
+Digitare in «Filtra l'elenco», in alto nella finestra, o premere ++ctrl+f++.
 Il nucleo cerca nel titolo, nel nome utente, negli indirizzi e nelle etichette, su tutta la
 cassaforte, armadietti condivisi leggibili inclusi. Il contenuto delle note e delle password non
 viene cercato.
@@ -160,40 +153,39 @@ l'elenco filtrato.
 
 ### Palette Ctrl+K { #palette-ctrlk }
 
-La palette «Rechercher un secret ou une action» (*Cerca un segreto o un'azione*) porta dritto a
+La palette «Cerca un segreto o un'azione» porta dritto a
 un segreto o a un comando:
 
 1. Premere ++ctrl+k++ (++cmd+k++ su macOS), o fare clic sul tasto **Ctrl K** della barra di
    ricerca.
-2. Digitare alcune lettere. I risultati sono raggruppati: «Favoris» (*Preferiti*, prima di
-   qualsiasi digitazione), «Secrets» (*Segreti*), i segreti delle **altre casseforti sbloccate**
-   («Coffre « alias »», *Cassaforte «alias»*), poi «Actions» (*Azioni*).
+2. Digitare alcune lettere. I risultati sono raggruppati: «Preferiti» (*Preferiti*, prima di
+   qualsiasi digitazione), «Segreti», i segreti delle **altre casseforti sbloccate**
+   («Coffre “ alias ”», *Cassaforte «alias»*), poi «Azioni».
 3. ++enter++ apre il segreto; ++ctrl+enter++ ne copia la password; ++arrow-up++ e ++arrow-down++
    selezionano; ++escape++ chiude.
 
 Scegliere un segreto di un'altra cassaforte passa alla scheda di quella cassaforte. Le azioni
-proposte: «Nouveau secret», «Accueil» (*Home*), «Importer des secrets» (*Importa segreti*),
-«Générateur de mots de passe» (*Generatore di password*), «Serveur» (*Server*), «Réglages»
-(*Impostazioni*), «Verrouiller le coffre» (*Blocca la cassaforte*).
+proposte: «Nuovo segreto», «Home», «Importa segreti»,
+«Generatore di password», «Server», «Impostazioni», «Blocca la cassaforte».
 
 ![Palette Ctrl+K aperta sulla digitazione «ma», con l'elenco dei segreti](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Palette Ctrl+K aperta sulla digitazione «ma», con l'elenco dei segreti](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Preferiti { #favoris }
 
-Fare clic sulla stella della scheda, o spuntare **Favori** nel modulo. I preferiti sono riuniti
-sotto **Favoris** (*Preferiti*), a sinistra, nella schermata iniziale e in cima alla palette.
+Fare clic sulla stella della scheda, o spuntare **Preferito** nel modulo. I preferiti sono riuniti
+sotto **Preferiti**, a sinistra, nella schermata iniziale e in cima alla palette.
 
 ## Cronologia e ripristino { #historique-et-restauration }
 
 Ogni modifica conserva la versione precedente.
 
-1. Sulla scheda, aprire il menu **⋯**, poi **Historique**.
-2. La finestra «Historique de « … »» (*Cronologia di «…»*) elenca le versioni, dalla più recente,
-   con la loro data e i campi modificati («Modifié : mot de passe», *Modificato: password*).
-3. Per ogni versione, **Révéler** (*Rivela*) e **Copier** (*Copia*) danno accesso ai vecchi
+1. Sulla scheda, aprire il menu **⋯**, poi **Cronologia**.
+2. La finestra «Historique de “ … ”» (*Cronologia di «…»*) elenca le versioni, dalla più recente,
+   con la loro data e i campi modificati («Modificato: password»).
+3. Per ogni versione, **Révéler** (*Rivela*) e **Copia** danno accesso ai vecchi
    valori.
-4. **Rétablir cette version** (*Ripristina questa versione*) la rende lo stato attuale del
+4. **Ripristina questa versione** la rende lo stato attuale del
    segreto, dopo conferma.
 
 Ripristinare una versione crea una nuova versione: nulla viene cancellato, e la versione
@@ -204,11 +196,11 @@ precedente resta nella cronologia.
 
 ## Cestino { #corbeille }
 
-- **Mettre à la corbeille**: menu **⋯** della scheda. Il segreto lascia l'elenco e va in
-  **Corbeille** (*Cestino*), a sinistra.
-- **Restaurer** (*Ripristina*): nel cestino, aprire il segreto e fare clic su **Restaurer**.
+- **Sposta nel cestino**: menu **⋯** della scheda. Il segreto lascia l'elenco e va in
+  **Cestino**, a sinistra.
+- **Ripristina**: nel cestino, aprire il segreto e fare clic su **Ripristina**.
   Torna nell'elenco.
-- **Supprimer définitivement** (*Elimina definitivamente*): nel cestino, menu **⋯**. Questa
+- **Elimina definitivamente**: nel cestino, menu **⋯**. Questa
   azione non può essere annullata.
 
 Eliminare una cartella sposta nel cestino anche i segreti che contiene. Il cestino non si svuota
@@ -226,9 +218,7 @@ resoconto dell'importazione li conta. Anche un'esportazione di armadietto li por
 !!! warning "Limitazione"
     L'applicazione e la riga di comando non hanno alcuna interfaccia per i file allegati: nella
     versione 2.2.0 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
-    «Fichier» (*File*) mostra «Ce type de secret s'affichera dans une prochaine version de
-    l'application.» (*Questo tipo di segreto verrà mostrato in una prossima versione
-    dell'applicazione.*).
+    «File» mostra «Questo tipo di segreto verrà mostrato in una prossima versione dell'applicazione.»
 
 ## Da riga di comando { #en-ligne-de-commande }
 

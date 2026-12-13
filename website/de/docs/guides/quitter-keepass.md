@@ -39,15 +39,14 @@ bei einer abgelehnten Datenbank erscheint, stehen unter
    Passwort und gegebenenfalls den Speicherort ihrer Schlüsseldatei.
 2. Installieren Sie Hirzla und legen Sie Ihren Tresor an ([Erste Schritte](../utiliser/index.md)).
 3. Öffnen Sie Réglages › Données › Importer (*Einstellungen › Daten › Importieren*) und klicken
-   Sie dann auf **Importer depuis KeePass (KDBX)…** (*Aus KeePass importieren (KDBX)…*). Am Ende
-   der Tresoreinrichtung führt die Karte **Importer** (*Importieren*) des Bildschirms „Votre
-   coffre est prêt“ (*Ihr Tresor ist bereit*) an dieselbe Stelle.
-4. Klicken Sie auf **Choisir la base…** (*Datenbank wählen…*) und wählen Sie die Datei `.kdbx`.
-5. Geben Sie das **Mot de passe de la base KeePass** (*Passwort der KeePass-Datenbank*) ein.
+   Sie dann auf **Aus KeePass importieren (KDBX)…**. Am Ende
+   der Tresoreinrichtung führt die Karte **Importieren** des Bildschirms „Ihr Tresor ist bereit“ an dieselbe Stelle.
+4. Klicken Sie auf **Datenbank auswählen…** und wählen Sie die Datei `.kdbx`.
+5. Geben Sie das **Passwort der KeePass-Datenbank** ein.
    Wenn die Datenbank eine Schlüsseldatei verwendet, klicken Sie auf **Fichier clé…**
    (*Schlüsseldatei…*) und wählen Sie sie aus; lassen Sie das Passwort leer, wenn die Datenbank
    keines hat.
-6. Klicken Sie auf **Importer**. Der Bericht nennt die Anzahl der angelegten Geheimnisse und
+6. Klicken Sie auf **Importieren**. Der Bericht nennt die Anzahl der angelegten Geheimnisse und
    das, was nicht übernommen werden konnte.
 
 ![Importdialog für eine KeePass-KDBX-Datenbank](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -64,7 +63,7 @@ Bedarf.
 
 | In KeePass | In Hirzla |
 | --- | --- |
-| Ein Eintrag | Ein Geheimnis vom Typ **Mot de passe** (*Passwort*); ein Eintrag ohne Benutzername, Passwort, Adresse und Einmalcode wird zu einer **Note** (*Notiz*) |
+| Ein Eintrag | Ein Geheimnis vom Typ **Passwort**; ein Eintrag ohne Benutzername, Passwort, Adresse und Einmalcode wird zu einer **Notiz** |
 | Titel | Titel; ersatzweise der Hostname der Adresse, dann der Benutzername, dann „Sans titre“ (*Ohne Titel*) |
 | Benutzername, Passwort | Benutzername, Passwort |
 | URL | Webadresse, von der Erweiterung zum Ausfüllen verwendet |

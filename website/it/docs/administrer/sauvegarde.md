@@ -53,7 +53,7 @@ visto.
 | Cosa succede | Dettaglio |
 | --- | --- |
 | Rilevamento | Ogni postazione che ha sincronizzato dopo la data del backup constata che il registro si è accorciato e lo segna come **sospetto**. |
-| Effetto su queste postazioni | «Registre suspect : partage suspendu» (*Registro sospetto: condivisione sospesa*). Niente più nuovi armadietti condivisi, nuove assegnazioni di ruolo né nuovi involucri di chiave. La lettura e la scrittura negli armadietti esistenti continuano. |
+| Effetto su queste postazioni | «Registro sospetto: condivisione sospesa». Niente più nuovi armadietti condivisi, nuove assegnazioni di ruolo né nuovi involucri di chiave. La lettura e la scrittura negli armadietti esistenti continuano. |
 | Durata | **Definitiva.** Un registro sospetto non torna integro da solo, e nessun comando né alcuna schermata permette oggi di uscirne. |
 | Postazioni non interessate | Una postazione che non ha sincronizzato dopo il backup, o una postazione nuova che si unisce in seguito, non rileva nulla. |
 | Dati persi | Le operazioni ricevute dopo il backup mancano sul server. Secondo il protocollo, ogni postazione rinvia le proprie operazioni pubblicate che il server ha perso: il recupero dipende dalle postazioni ancora in servizio, e il progetto non lo descrive come una procedura di ripristino collaudata. |

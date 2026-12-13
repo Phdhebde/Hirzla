@@ -86,9 +86,9 @@ El mismo compromiso existe para las llaves de acceso. Una llave física ofrece l
 
 ## ¿Qué hace Hirzla con los códigos TOTP?
 
-Hirzla calcula los códigos TOTP en su núcleo aislado, sin devolver nunca el secreto a la interfaz. Desde la versión 1.1.0, la ficha de un secreto muestra el código, un anillo que se vacía y los segundos restantes; **Copier le code TOTP** (*copiar el código TOTP*) lo coloca en el portapapeles, que se borra tras el plazo configurado. La interfaz de la aplicación está en francés.
+Hirzla calcula los códigos TOTP en su núcleo aislado, sin devolver nunca el secreto a la interfaz. Desde la versión 1.1.0, la ficha de un secreto muestra el código, un anillo que se vacía y los segundos restantes; **Copiar el código TOTP** lo coloca en el portapapeles, que se borra tras el plazo configurado. La interfaz de la aplicación está en francés.
 
-- **Añadir**: pegue la dirección `otpauth://totp/…` o la clave base32 que le da el sitio, en la ficha de una contraseña o en un secreto de tipo **Code TOTP** (*código TOTP*). No se ofrece la lectura de un código QR por cámara o captura de pantalla.
+- **Añadir**: pegue la dirección `otpauth://totp/…` o la clave base32 que le da el sitio, en la ficha de una contraseña o en un secreto de tipo **Código TOTP**. No se ofrece la lectura de un código QR por cámara o captura de pantalla.
 - **Importar**: se recuperan los TOTP de una base KeePass o KeePassXC (consulte [migrar a Hirzla](/es/guias/migrar-a-hirzla/)).
 - **Límites**: se rechazan los códigos HOTP (con contador) y Steam. El código depende del reloj del equipo, sin sincronización por red por parte de Hirzla. La extensión de navegador no proporciona códigos TOTP por ahora: el código se copia desde la aplicación o con `hirzla totp` en la línea de comandos.
 
@@ -96,7 +96,7 @@ El procedimiento figura en la [documentación sobre los códigos TOTP](https://d
 
 ## ¿Qué hace Hirzla con las llaves de acceso?
 
-Desde la versión 1.2.0, Hirzla crea y utiliza llaves de acceso en el navegador, mediante su extensión. El ajuste **Clés d’accès** (*llaves de acceso*) de la extensión está **desactivado por defecto**. Una vez activado, solicita acceso a los sitios `https`, y cada creación o inicio de sesión se confirma en una ventana de Hirzla; **Un autre appareil** (*otro dispositivo*) devuelve el control al autenticador del navegador.
+Desde la versión 1.2.0, Hirzla crea y utiliza llaves de acceso en el navegador, mediante su extensión. El ajuste **Llaves de acceso** de la extensión está **desactivado por defecto**. Una vez activado, solicita acceso a los sitios `https`, y cada creación o inicio de sesión se confirma en una ventana de Hirzla; **Un autre appareil** (*otro dispositivo*) devuelve el control al autenticador del navegador.
 
 - **El núcleo verifica el sitio**: solo firma para el dominio de la página o uno de sus dominios padre, nunca para un sufijo público (lista compilada en el software, sin llamada de red). Una extensión comprometida no puede hacerle firmar para otro sitio.
 - **La clave privada nunca sale del núcleo** y nunca se muestra. La llave de acceso se guarda en la bóveda, sincronizada y compartible como los demás secretos.

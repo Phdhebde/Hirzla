@@ -27,13 +27,13 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Funktion | Status | Anmerkungen |
 | --- | --- | --- |
 | Lokaler verschlüsselter Tresor, Master-Passwort | Verfügbar (v1.0) | Argon2id, auf den Rechner kalibriert |
-| Einrichtung in vier Schritten, Startseite „Bien démarrer“ (*Erste Schritte*) | Verfügbar (v2.1) | |
+| Einrichtung in vier Schritten, Startseite „Erste Schritte“ | Verfügbar (v2.1) | |
 | Typ Passwort, Typ Notiz | Verfügbar (v1.0) | |
 | SSH- und RDP-Verbindungen (Aufbewahrung) | Verfügbar (v1.0) | Die Versionshinweise ordnen sie 1.1.0 zu, aber die Dateien von 1.0.0 enthalten sie bereits. Hirzla öffnet die Sitzung nicht |
 | SSH-Schlüssel (aus einer OpenSSH-Datei) | Verfügbar (v1.0) | Der private Schlüssel wird nie herausgegeben; nach dem Anlegen nicht änderbar |
-| TOTP-Codes (Zwei-Faktor-Authentifizierung) | Verfügbar (v1.1) | Typ „Code TOTP“ (*TOTP-Code*) oder einem Passwort zugeordneter TOTP |
+| TOTP-Codes (Zwei-Faktor-Authentifizierung) | Verfügbar (v1.1) | Typ „TOTP-Code“ oder einem Passwort zugeordneter TOTP |
 | Webadressen und Schlagwörter nach dem Anlegen änderbar | Verfügbar (v1.2) | |
-| Karte „Clé d'accès“ (*Passkey*) | Verfügbar (v1.2) | Nur von der Erweiterung erstellt |
+| Karte „Passkey“ | Verfügbar (v1.2) | Nur von der Erweiterung erstellt |
 | Anhänge: anzeigen, hinzufügen, herunterladen | Noch nicht verfügbar | Werden aus KeePass oder einem Schließfach-Export importiert und dann nur gezählt; keine Oberfläche und kein Befehl |
 | Favoriten, Papierkorb, Versionsverlauf und Wiederherstellung | Verfügbar (v1.0) | |
 | Suche, Befehlspalette ++ctrl+k++ | Verfügbar (v1.0) | Palette in v2.1 gruppiert |
@@ -60,9 +60,9 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Zwischenablage nach einer Frist geleert, vom Verlauf und von der Cloud ausgenommen | Verfügbar (v1.0) | Standardmäßig 30 s, sofern sie sich nicht geändert hat |
 | Windows Hello, Touch ID | Verfügbar (v1.1) | Standardmäßig deaktiviert (klassische Kryptografie); Touch ID in v1.1.1 korrigiert |
 | FIDO2-Sicherheitsschlüssel (`hmac-secret`) | Verfügbar (v1.1) | Windows, macOS, Linux; unter Windows 11 in v1.1.2 korrigiert |
-| An den Rechner gebundener Tresor (Secure Enclave) | Verfügbar (v2.1) | macOS, nur über die Kommandozeile (`hirzla methods bind`); die Anwendung 2.2.0 zeigt ihn als „Méthode inconnue“ (*Unbekannte Methode*) an (in der nächsten Version korrigiert) |
+| An den Rechner gebundener Tresor (Secure Enclave) | Verfügbar (v2.1) | macOS, nur über die Kommandozeile (`hirzla methods bind`); die Anwendung 2.2.0 zeigt ihn als „Unbekannte Methode“ an (in der nächsten Version korrigiert) |
 | TPM-Chip | Noch nicht verfügbar | Spezifiziert (ADR 0014, 0052), Prototyp nicht Teil der veröffentlichten Dateien |
-| Infobereich | Verfügbar (v1.0) | Zustand jedes Tresors und „Tout verrouiller“ (*Alle sperren*) in v2.1 |
+| Infobereich | Verfügbar (v1.0) | Zustand jedes Tresors und „Alle sperren“ in v2.1 |
 | Verkleinertes Entsperrfenster | Noch nicht verfügbar | Spezifiziert (ADR 0071 § 3) |
 | Auto-Type in einer Anwendung | Verfügbar (v1.0) | Nur Windows und Linux X11 |
 | Auto-Type unter macOS | Noch nicht verfügbar | Spezifiziert (ADR 0072) |
@@ -80,7 +80,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Zugangsdaten und Passkeys jedes entsperrten Tresors | Verfügbar (v2.1, Hinweise 2.0) | |
 | Zugangsdaten aus geteilten Schließfächern zum Ausfüllen angeboten | Verfügbar (v2.2) | |
 | Wahl von Schließfach und Ordner beim Speichern (Zugangsdaten und Passkey) | Nächste Version | |
-| „Enregistrer et remplir“ (*Speichern und ausfüllen*) für ein generiertes Passwort | Nächste Version | |
+| „Speichern und ausfüllen“ für ein generiertes Passwort | Nächste Version | |
 | Zuverlässige Aktivierung der Passkeys, wenn der Browser das Fenster schließt | Nächste Version | |
 | Erweiterung in den Stores, signiertes Firefox-Paket, vom Installationsprogramm eingerichteter nativer Host | Noch nicht verfügbar | Keines dieser Elemente existiert heute |
 
@@ -96,7 +96,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 un
 | Anzeigename der Mitglieder, Vergleich des Fingerabdrucks | Verfügbar (v1.0) | |
 | Das eigene Gerät aus einer Warnung heraus widerrufen | Verfügbar (v1.0) | |
 | Ein Gerät zum eigenen Konto hinzufügen (Geräteregistrierung) | Verfügbar (v2.1, Hinweise 2.0) | Auf einem Rechner nutzt das beitretende Gerät `hirzla coffres enroler` |
-| „Vos appareils“ (*Ihre Geräte*), Widerruf, Liste der zu ändernden Geheimnisse | Verfügbar (v2.1) | |
+| „Ihre Geräte“, Widerruf, Liste der zu ändernden Geheimnisse | Verfügbar (v2.1) | |
 | Löschen der geteilten Schließfächer eines widerrufenen Geräts | Verfügbar (v2.1) | Kooperative Maßnahme: Ein Gerät, das offline bleibt, führt sie nicht aus |
 | Kontotypen und Organisationsrichtlinie | Nächste Version | Nur über die Kommandozeile (`hirzla organisation`) |
 | Ansichten „Organisation“ in der Anwendung | Noch nicht verfügbar | Spezifiziert (`docs/api-locale.md` § 27.5, auf Französisch) |

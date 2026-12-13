@@ -6,8 +6,7 @@ description: "Migrate to the Hirzla password manager from KeePass, KeePassXC, Bi
 # Importing from KeePass or a CSV file
 
 Hirzla imports a KeePass database (KDBX 3.1 or 4) or a CSV file exported from another password
-manager or a browser. Importing is done in **Réglages › Données › Importer** (*Settings › Data ›
-Import*). Each entry is created by the core in your **personal locker**; nothing is sent off your
+manager or a browser. Importing is done in **Settings › Data › Import**. Each entry is created by the core in your **personal locker**; nothing is sent off your
 workstation.
 
 ![Import card in the settings and KeePass KDBX database import dialog](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -24,12 +23,12 @@ workstation.
 This is the preferred route: the database stays encrypted all the way to the core, which reads and
 decrypts it itself. No plaintext file is written to disk.
 
-1. Click **Importer depuis KeePass (KDBX)…** (*Import from KeePass (KDBX)…*).
-2. Click **Choisir la base…** (*Choose the database…*) and choose the `.kdbx` file.
-3. Enter the **Mot de passe de la base KeePass** (*KeePass database password*). If the database
-   is protected by a key file, choose it with **Fichier clé…** (*Key file…*); leave the password
+1. Click **Import from KeePass (KDBX)…**.
+2. Click **Choose the database…** and choose the `.kdbx` file.
+3. Enter the **KeePass database password**. If the database
+   is protected by a key file, choose it with **Key file…**; leave the password
    empty if the database does not have one.
-4. Click **Importer** (*Import*). A report states what was created and what was not.
+4. Click **Import**. A report states what was created and what was not.
 
 ![KeePass import report: secrets imported and items not carried over](/assets/captures/import-kdbx-compte-rendu-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![KeePass import report: secrets imported and items not carried over](/assets/captures/import-kdbx-compte-rendu-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -84,8 +83,7 @@ hirzla import-kdbx ancienne-base.kdbx --fichier-cle ancienne-base.keyx
 CSV import is only available in the application.
 
 1. Export your passwords to CSV from your current password manager or your browser.
-2. In **Réglages › Données › Importer**, click **Importer un fichier CSV…** (*Import a CSV
-   file…*) and choose the file.
+2. In **Settings › Data › Import**, click **Import a CSV file…** and choose the file.
 3. Read the report, then delete the CSV file.
 
 ![CSV import report, with the reminder to delete the file](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -115,8 +113,7 @@ first column counts.
 | TOTP | `totp`, `login_totp`, `otp`, `otpauth` |
 
 The first row must name at least one **password** or **notes** column, and at least one
-**title**, **web address** or **username** column. Otherwise the file is refused (“Colonnes non
-reconnues…”, *Columns not recognised…*).
+**title**, **web address** or **username** column. Otherwise the file is refused (“Columns not recognized…”).
 
 ### How each row is created { #comment-chaque-ligne-est-creee }
 

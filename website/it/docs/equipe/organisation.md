@@ -74,15 +74,9 @@ il quorum dei proprietari dell'armadietto del criterio, come le altre
 - La password principale e il kit di recupero restano sempre ammessi, affinché un criterio non
   renda mai impossibile sbloccare una cassaforte.
 - Senza criterio, la copia tra casseforti è vietata; in ogni caso non esiste ancora in Hirzla.
-- Un criterio che la postazione non sa leggere mantiene la cassaforte bloccata: «La politique de
-  l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste fermé. Mettez
-  Hirzla à jour.» (*Il criterio dell'organizzazione non è leggibile da questa versione di Hirzla:
-  la cassaforte resta bloccata. Aggiorni Hirzla.*).
+- Un criterio che la postazione non sa leggere mantiene la cassaforte bloccata: «Il criterio dell'organizzazione non è leggibile da questa versione di Hirzla: la cassaforte resta bloccata. Aggiorni Hirzla.»
 - Un'azione rifiutata dal criterio mostra «Refusé par la politique de l'organisation.»
-  (*Rifiutato dal criterio dell'organizzazione.*); un account giunto a scadenza, «Votre compte a
-  atteint son échéance : le coffre reste fermé. Demandez une prolongation à un propriétaire de
-  l'organisation.» (*Il Suo account ha raggiunto la scadenza: la cassaforte resta bloccata. Chieda
-  una proroga a un proprietario dell'organizzazione.*).
+  (*Rifiutato dal criterio dell'organizzazione.*); un account giunto a scadenza, «Il Suo account ha raggiunto la scadenza: la cassaforte resta bloccata. Chieda una proroga a un proprietario dell'organizzazione.»
 - Il criterio si applica solo in modalità Server. In modalità Self esistono solo le impostazioni
   locali.
 

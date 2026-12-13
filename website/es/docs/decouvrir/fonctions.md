@@ -27,13 +27,13 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Función | Estado | Observaciones |
 | --- | --- | --- |
 | Bóveda local cifrada, contraseña maestra | Disponible (v1.0) | Argon2id calibrado en el equipo |
-| Proceso de creación en cuatro pasos, inicio «Bien démarrer» (*Para empezar*) | Disponible (v2.1) | |
+| Proceso de creación en cuatro pasos, inicio «Primeros pasos» | Disponible (v2.1) | |
 | Tipo Contraseña, tipo Nota | Disponible (v1.0) | |
 | Conexiones SSH y RDP (almacenamiento) | Disponible (v1.0) | Las notas de versión las sitúan en la 1.1.0, pero los archivos 1.0.0 ya las contienen. Hirzla no abre la sesión |
 | Clave SSH (desde un archivo OpenSSH) | Disponible (v1.0) | La clave privada nunca se devuelve; no se puede modificar después de crearla |
-| Códigos TOTP (autenticación de doble factor) | Disponible (v1.1) | Tipo «Code TOTP» (*Código TOTP*) o TOTP vinculado a una contraseña |
+| Códigos TOTP (autenticación de doble factor) | Disponible (v1.1) | Tipo «Código TOTP» o TOTP vinculado a una contraseña |
 | Direcciones web y etiquetas modificables después de la creación | Disponible (v1.2) | |
-| Ficha «Clé d'accès» (*Llave de acceso*) | Disponible (v1.2) | Solo la crea la extensión |
+| Ficha «Llave de acceso» | Disponible (v1.2) | Solo la crea la extensión |
 | Archivos adjuntos: visualización, adición, descarga | Aún no disponible | Se importan desde KeePass o desde una exportación de casillero, y después solo se cuentan; no hay interfaz ni comando |
 | Favoritos, papelera, historial de versiones y restauración | Disponible (v1.0) | |
 | Búsqueda, paleta ++ctrl+k++ | Disponible (v1.0) | Paleta agrupada en la v2.1 |
@@ -60,9 +60,9 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Portapapeles borrado tras un plazo, excluido del historial y de la nube | Disponible (v1.0) | 30 s por defecto, si no ha cambiado |
 | Windows Hello, Touch ID | Disponible (v1.1) | Desactivados por defecto (criptografía clásica); Touch ID corregido en la v1.1.1 |
 | Llave de seguridad FIDO2 (`hmac-secret`) | Disponible (v1.1) | Windows, macOS, Linux; corregido en Windows 11 en la v1.1.2 |
-| Bóveda vinculada al equipo (Secure Enclave) | Disponible (v2.1) | macOS, solo en línea de comandos (`hirzla methods bind`); la aplicación 2.2.0 la muestra como «Méthode inconnue» (*Método desconocido*) (corregido en la próxima versión) |
+| Bóveda vinculada al equipo (Secure Enclave) | Disponible (v2.1) | macOS, solo en línea de comandos (`hirzla methods bind`); la aplicación 2.2.0 la muestra como «Método desconocido» (corregido en la próxima versión) |
 | Chip TPM | Aún no disponible | Especificado (ADR 0014, 0052), prototipo fuera de los archivos publicados |
-| Área de notificación | Disponible (v1.0) | Estado de cada bóveda y «Tout verrouiller» (*Bloquear todo*) en la v2.1 |
+| Área de notificación | Disponible (v1.0) | Estado de cada bóveda y «Bloquear todo» en la v2.1 |
 | Ventana de desbloqueo en tamaño reducido | Aún no disponible | Especificada (ADR 0071 § 3) |
 | Escritura automática en una aplicación | Disponible (v1.0) | Solo Windows y Linux X11 |
 | Escritura automática en macOS | Aún no disponible | Especificado (ADR 0072) |
@@ -80,7 +80,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Credenciales y llaves de acceso de cada bóveda desbloqueada | Disponible (v2.1, notas 2.0) | |
 | Credenciales de los casilleros compartidos propuestas para el autorrelleno | Disponible (v2.2) | |
 | Elección del casillero y de la carpeta al guardar (credenciales y llave de acceso) | Próxima versión | |
-| «Enregistrer et remplir» (*Guardar y rellenar*) una contraseña generada | Próxima versión | |
+| «Guardar y rellenar» una contraseña generada | Próxima versión | |
 | Activación fiable de las llaves de acceso cuando el navegador cierra la ventana | Próxima versión | |
 | Extensión en las tiendas, paquete de Firefox firmado, host nativo instalado por el instalador | Aún no disponible | Ninguno de estos elementos existe hoy |
 
@@ -96,7 +96,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Nombre visible de los miembros, comparación de huellas | Disponible (v1.0) | |
 | Revocar su propio dispositivo desde una alerta | Disponible (v1.0) | |
 | Añadir un dispositivo a su cuenta (registro del dispositivo) | Disponible (v2.1, notas 2.0) | En un equipo, el dispositivo que se une pasa por `hirzla coffres enroler` |
-| «Vos appareils» (*Sus dispositivos*), revocación, lista de secretos que cambiar | Disponible (v2.1) | |
+| «Sus dispositivos», revocación, lista de secretos que cambiar | Disponible (v2.1) | |
 | Borrado de los casilleros compartidos de un dispositivo revocado | Disponible (v2.1) | Medida cooperativa: un dispositivo que permanece sin conexión no la aplica |
 | Tipos de cuenta y política de la organización | Próxima versión | Solo en línea de comandos (`hirzla organisation`) |
 | Pantallas «Organisation» (*Organización*) en la aplicación | Aún no disponible | Especificadas (`docs/api-locale.md` § 27.5) |

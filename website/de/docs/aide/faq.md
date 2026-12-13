@@ -62,8 +62,7 @@ eigenen Server an, anhand Ihres öffentlichen Schlüssels.
 
 ### Wie importiere ich meine Passwörter aus KeePass? { #comment-importer-mes-mots-de-passe-depuis-keepass }
 
-Öffnen Sie in der Anwendung Réglages › Données › **Importer depuis KeePass (KDBX)…**
-(*Einstellungen › Daten › Aus KeePass importieren (KDBX)…*) und wählen Sie Ihre Datenbank. Die
+Öffnen Sie in der Anwendung Réglages › Données › **Aus KeePass importieren (KDBX)…** und wählen Sie Ihre Datenbank. Die
 Datenbanken KDBX 3.1 und 4 werden akzeptiert, mit Passwort, Schlüsseldatei oder beidem; Gruppen
 werden zu Ordnern und Anhänge bleiben erhalten. Siehe
 [Von KeePass zu Hirzla wechseln](../guides/quitter-keepass.md).
@@ -71,7 +70,7 @@ werden zu Ordnern und Anhänge bleiben erhalten. Siehe
 ### Wie importiere ich aus Chrome, Firefox, Bitwarden oder 1Password? { #comment-importer-depuis-chrome-firefox-bitwarden-ou-1password }
 
 Exportieren Sie Ihre Zugangsdaten im CSV-Format und verwenden Sie dann Réglages › Données ›
-**Importer un fichier CSV…** (*CSV-Datei importieren…*). Hirzla erkennt die Spalten an ihrer
+**CSV-Datei importieren…**. Hirzla erkennt die Spalten an ihrer
 Überschrift (Titel, Benutzername, Passwort, Adresse, Notizen, Gruppe). TOTP-Codes aus einer CSV
 werden nicht importiert. Löschen Sie die CSV-Datei danach: Sie enthält Ihre Passwörter im
 Klartext. Siehe [Per CSV importieren](../guides/migrer-csv.md).
@@ -114,7 +113,7 @@ gleich beim Anlegen des Tresors an. Siehe [Wiederherstellungskit](../utiliser/re
 ### Wie wähle ich ein gutes Master-Passwort? { #comment-choisir-un-bon-mot-de-passe-maitre }
 
 Verwenden Sie eine Passphrase aus mindestens sechs zufällig gezogenen Wörtern, zum Beispiel mit
-dem Modus **Phrase de passe** (*Passphrase*) des Passwort-Generators von Hirzla, und verwenden
+dem Modus **Passphrase** des Passwort-Generators von Hirzla, und verwenden
 Sie sie nirgendwo sonst. Die Anwendung verlangt mindestens 12 Zeichen. Siehe
 [Ein Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
 

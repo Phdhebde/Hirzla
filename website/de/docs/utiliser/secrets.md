@@ -29,11 +29,11 @@ geben Sie im Formular zum Erstellen oder Bearbeiten ein.
 
 ## Geheimnis erstellen { #creer-un-secret }
 
-1. Klicken Sie auf **Nouveau secret** (*Neues Geheimnis*) oder drücken Sie ++ctrl+n++.
-2. Wählen Sie den **Type** (*Typ*): **Mot de passe** (*Passwort*), **Note** (*Notiz*),
-   **Connexion SSH** (*SSH-Verbindung*), **Connexion RDP** (*RDP-Verbindung*), **Clé SSH**
-   (*SSH-Schlüssel*) oder **Code TOTP** (*TOTP-Code*). Die Felder passen sich dem Typ an.
-3. Füllen Sie die Felder aus und klicken Sie auf **Enregistrer** (*Speichern*).
+1. Klicken Sie auf **Neues Geheimnis** oder drücken Sie ++ctrl+n++.
+2. Wählen Sie den **Typ**: **Passwort**, **Notiz**,
+   **SSH-Verbindung**, **RDP-Verbindung**, **Clé SSH**
+   (*SSH-Schlüssel*) oder **TOTP-Code**. Die Felder passen sich dem Typ an.
+3. Füllen Sie die Felder aus und klicken Sie auf **Speichern**.
 
 ![Formular Nouveau secret: Benutzername, Passwort mit geöffnetem Generator, TOTP, Webadressen und Schlagwörter](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Formular Nouveau secret: Benutzername, Passwort mit geöffnetem Generator, TOTP, Webadressen und Schlagwörter](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -42,20 +42,19 @@ Die Felder eines **Passworts**:
 
 | Feld | Zweck |
 | --- | --- |
-| Titre (*Titel*) | Pflichtfeld. Das ist der in der Liste angezeigte Name. |
-| Casier (*Schließfach*) | Erscheint nur, wenn Sie in mehrere Schließfächer schreiben dürfen. |
-| Identifiant (*Benutzername*) | Der Benutzername oder die E-Mail-Adresse des Kontos. |
-| Mot de passe (*Passwort*) | **Afficher** (*Anzeigen*) zeigt die Eingabe; **Générer** (*Generieren*) öffnet den Generator unter dem Feld. |
+| Titel | Pflichtfeld. Das ist der in der Liste angezeigte Name. |
+| Schließfach | Erscheint nur, wenn Sie in mehrere Schließfächer schreiben dürfen. |
+| Benutzername | Der Benutzername oder die E-Mail-Adresse des Kontos. |
+| Passwort | **Anzeigen** zeigt die Eingabe; **Generieren** öffnet den Generator unter dem Feld. |
 | Double authentification (TOTP) (*Zwei-Faktor-Authentifizierung*) | Die Adresse `otpauth://totp/…` oder der Base32-Schlüssel, den die Website angibt. |
 | Adresses web (une par ligne) (*Webadressen, eine pro Zeile*) | Die Websites, auf denen die Erweiterung diesen Benutzernamen vorschlägt. |
 | Étiquettes (séparées par des virgules) (*Schlagwörter, durch Kommas getrennt*) | Wörter, um das Geheimnis einzuordnen und wiederzufinden. |
-| Notes (*Notizen*) | Freier Text, versiegelt wie das Passwort. |
-| Favori (*Favorit*) | Fügt das Geheimnis den Favoriten hinzu. |
+| Notizen | Freier Text, versiegelt wie das Passwort. |
+| Favorit | Fügt das Geheimnis den Favoriten hinzu. |
 
-Unter dem Passwortfeld schlägt **Générer** einen Wert vor, der nach einem Profil erzeugt wird
+Unter dem Passwortfeld schlägt **Generieren** einen Wert vor, der nach einem Profil erzeugt wird
 („Par défaut“, *Standard*; „Longue durée, 256 bits“, *Langfristig, 256 Bit* …), zusammen mit
-seiner Entropie: **Autre valeur** (*Anderer Wert*) erzeugt einen neuen, **Utiliser**
-(*Verwenden*) setzt ihn in das Feld ein. Siehe [Generator](generateur.md).
+seiner Entropie: **Anderer Wert** erzeugt einen neuen, **Verwenden** setzt ihn in das Feld ein. Siehe [Generator](generateur.md).
 
 Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet in diesem Ordner.
 Andernfalls kommt es in die oberste Ebene des persönlichen Schließfachs (oder des gewählten
@@ -81,36 +80,31 @@ bearbeiten.
 Klicken Sie in der Liste auf ein Geheimnis, um seine Detailansicht zu öffnen. Oben stehen Typ,
 Schließfach und Ordner, dann der Titel. Rechts:
 
-- der Stern **Ajouter aux favoris** / **Retirer des favoris** (*Zu Favoriten hinzufügen* / *Aus
-  Favoriten entfernen*);
-- **Modifier** (*Bearbeiten*);
-- das Menü **⋯** („Autres actions“, *Weitere Aktionen*): **Déplacer…** (*Verschieben …*; wenn
-  das Schließfach Ordner hat), **Historique** (*Verlauf*), **Mettre à la corbeille** (*In den
-  Papierkorb verschieben*).
+- der Stern **Zu Favoriten hinzufügen** / **Aus Favoriten entfernen**;
+- **Bearbeiten**;
+- das Menü **⋯** („Weitere Aktionen“): **Déplacer…** (*Verschieben …*; wenn
+  das Schließfach Ordner hat), **Verlauf**, **In den Papierkorb verschieben**.
 
-Unter dem Titel stehen die häufigsten Aktionen des Typs: **Copier le mot de passe** (*Passwort
-kopieren*), **Copier l'identifiant** (*Benutzernamen kopieren*), **Copier le code TOTP**
-(*TOTP-Code kopieren*), **Copier le contenu** (*Inhalt kopieren*; Notiz) oder **Copier la clé
-publique** (*Öffentlichen Schlüssel kopieren*; SSH-Schlüssel), sowie **Saisir dans une
-application…** (*In eine Anwendung eingeben …*), wenn das System es erlaubt (siehe
+Unter dem Titel stehen die häufigsten Aktionen des Typs: **Passwort kopieren**, **Benutzernamen kopieren**, **TOTP-Code kopieren**, **Copier le contenu** (*Inhalt kopieren*; Notiz) oder **Copier la clé
+publique** (*Öffentlichen Schlüssel kopieren*; SSH-Schlüssel), sowie **In eine Anwendung eingeben…**, wenn das System es erlaubt (siehe
 [Auto-Type](saisie-automatique.md)).
 
 ### Ein Feld anzeigen { #reveler-un-champ }
 
-Ein geheimes Feld zeigt Punkte und den Zustand „Scellé“ (*Versiegelt*). Die Schaltfläche mit dem
-Auge („Révéler : mot de passe“, *Anzeigen: Passwort*) entsiegelt es: Der Zustand wechselt zu
-„Descellé“ (*Entsiegelt*), und ein Countdown „Masqué dans 15 s“ (*Ausgeblendet in 15 s*)
+Ein geheimes Feld zeigt Punkte und den Zustand „Versiegelt“. Die Schaltfläche mit dem
+Auge („Aufdecken: Passwort“) entsiegelt es: Der Zustand wechselt zu
+„Entsiegelt“, und ein Countdown „Ausgeblendet in 15 s“
 erscheint. Am Ende der Frist wird das Feld von selbst ausgeblendet; die Frist lässt sich unter
-**Réglages › Général › Affichage** (*Einstellungen › Allgemein › Anzeige*) einstellen (5, 10, 15
-oder 30 Sekunden). Dieselbe Schaltfläche („Masquer : mot de passe“, *Ausblenden: Passwort*)
+**Einstellungen › Allgemein › Anzeige** einstellen (5, 10, 15
+oder 30 Sekunden). Dieselbe Schaltfläche („Ausblenden: Passwort“)
 blendet es sofort wieder aus.
 
-![Detailansicht eines entsiegelten Passworts mit dem Countdown „Masqué dans 15 s“](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Detailansicht eines entsiegelten Passworts mit dem Countdown „Masqué dans 15 s“](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Detailansicht eines entsiegelten Passworts mit dem Countdown „Ausgeblendet in 15 s“](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Detailansicht eines entsiegelten Passworts mit dem Countdown „Ausgeblendet in 15 s“](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Kopieren und die Zwischenablage { #copier-et-le-presse-papiers }
 
-Jedes Feld hat seine eigene Kopierschaltfläche („Copier : mot de passe“, *Kopieren: Passwort*).
+Jedes Feld hat seine eigene Kopierschaltfläche („Kopieren: Passwort“).
 Die Anwendung meldet zum Beispiel: „Mot de passe copié. Le presse-papiers sera effacé dans 30 s.“
 (*Passwort kopiert. Die Zwischenablage wird in 30 s geleert.*).
 
@@ -121,39 +115,36 @@ Die Anwendung meldet zum Beispiel: „Mot de passe copié. Le presse-papiers ser
   Was Sie in der Zwischenzeit kopiert haben, bleibt unberührt. Er wird auch beim Sperren und
   beim Beenden von Hirzla gelöscht.
 
-Die Frist stellen Sie unter **Réglages › Sécurité › Coffre** (*Einstellungen › Sicherheit ›
-Tresor*) ein: 10, 20, 30, 60, 120 oder 300 Sekunden, standardmäßig 30.
+Die Frist stellen Sie unter **Einstellungen › Sicherheit › Tresor** ein: 10, 20, 30, 60, 120 oder 300 Sekunden, standardmäßig 30.
 
 ## Geheimnis bearbeiten { #modifier-un-secret }
 
-Klicken Sie auf **Modifier**. Das Formular „Modifier le secret“ (*Geheimnis bearbeiten*)
+Klicken Sie auf **Bearbeiten**. Das Formular „Geheimnis bearbeiten“
 übernimmt Titel, Benutzername, Adressen und Schlagwörter. Versiegelte Werte (Passwort, TOTP,
 Notizen) werden nicht erneut angezeigt:
 
 - Lassen Sie das Feld leer, um den aktuellen Wert zu behalten;
 - geben Sie einen neuen Wert ein, um ihn zu ersetzen;
-- aktivieren Sie **Effacer le mot de passe actuel** (*Aktuelles Passwort löschen*), **Retirer le
-  TOTP actuel** (*Aktuelles TOTP entfernen*) oder **Effacer les notes actuelles** (*Aktuelle
-  Notizen löschen*), um ihn zu entfernen.
+- aktivieren Sie **Aktuelles Passwort löschen**, **Aktuelles TOTP entfernen** oder **Aktuelle Notizen löschen**, um ihn zu entfernen.
 
-SSH-Schlüssel und Passkey lassen sich nicht bearbeiten: Die Schaltfläche **Modifier** erscheint
+SSH-Schlüssel und Passkey lassen sich nicht bearbeiten: Die Schaltfläche **Bearbeiten** erscheint
 nicht.
 
 ## Geheimnis wiederfinden { #retrouver-un-secret }
 
 ### Liste und Filter { #liste-et-filtres }
 
-**Tous les secrets** (*Alle Geheimnisse*) listet die aktiven Geheimnisse des Tresors auf. Über
-der Liste filtern Schaltflächen nach Typ: **Tout** (*Alle*), **Mots de passe** (*Passwörter*,
-einschließlich TOTP-Codes), **Clés SSH** (*SSH-Schlüssel*), **Connexions** (*Verbindungen*),
-**Notes** (*Notizen*). Passkeys erscheinen nur unter **Tout**.
+**Alle Geheimnisse** listet die aktiven Geheimnisse des Tresors auf. Über
+der Liste filtern Schaltflächen nach Typ: **Alle**, **Mots de passe** (*Passwörter*,
+einschließlich TOTP-Codes), **SSH-Schlüssel**, **Verbindungen**,
+**Notizen**. Passkeys erscheinen nur unter **Alle**.
 
 Mit der Tastatur: ++arrow-up++ und ++arrow-down++ blättern durch die Liste, ++home++ und ++end++
 springen zum ersten und letzten Eintrag, ++enter++ wechselt zur Detailansicht.
 
 ### Suche { #recherche }
 
-Tippen Sie in „Filtrer la liste“ (*Liste filtern*) oben im Fenster oder drücken Sie ++ctrl+f++.
+Tippen Sie in „Liste filtern“ oben im Fenster oder drücken Sie ++ctrl+f++.
 Der Kern durchsucht Titel, Benutzername, Adressen und Schlagwörter im gesamten Tresor,
 einschließlich der lesbaren geteilten Schließfächer. Der Inhalt von Notizen und Passwörtern wird
 nicht durchsucht.
@@ -166,42 +157,39 @@ tippen, erscheint die gefilterte Liste.
 
 ### Palette Strg+K { #palette-ctrlk }
 
-Die Palette „Rechercher un secret ou une action“ (*Geheimnis oder Aktion suchen*) führt direkt zu
+Die Palette „Geheimnis oder Aktion suchen“ führt direkt zu
 einem Geheimnis oder einem Befehl:
 
 1. Drücken Sie ++ctrl+k++ (++cmd+k++ unter macOS) oder klicken Sie in der Suchleiste auf die
    Taste **Ctrl K**.
-2. Tippen Sie einige Buchstaben. Die Ergebnisse sind gruppiert: „Favoris“ (*Favoriten*; vor jeder
-   Eingabe), „Secrets“ (*Geheimnisse*), die Geheimnisse der **anderen entsperrten Tresore**
-   („Coffre « alias »“, *Tresor „Alias“*), dann „Actions“ (*Aktionen*).
+2. Tippen Sie einige Buchstaben. Die Ergebnisse sind gruppiert: „Favoriten“ (*Favoriten*; vor jeder
+   Eingabe), „Geheimnisse“, die Geheimnisse der **anderen entsperrten Tresore**
+   („Tresor ‚alias‘“), dann „Aktionen“.
 3. ++enter++ öffnet das Geheimnis; ++ctrl+enter++ kopiert sein Passwort; ++arrow-up++ und
    ++arrow-down++ wählen aus; ++escape++ schließt.
 
 Wählen Sie ein Geheimnis aus einem anderen Tresor, wechselt die Anwendung zur Registerkarte
-dieses Tresors. Angebotene Aktionen: „Nouveau secret“ (*Neues Geheimnis*), „Accueil“
-(*Startseite*), „Importer des secrets“ (*Geheimnisse importieren*), „Générateur de mots de passe“
-(*Passwort-Generator*), „Serveur“ (*Server*), „Réglages“ (*Einstellungen*), „Verrouiller le
-coffre“ (*Tresor sperren*).
+dieses Tresors. Angebotene Aktionen: „Neues Geheimnis“, „Start“, „Geheimnisse importieren“, „Passwortgenerator“, „Server“, „Einstellungen“, „Tresor sperren“.
 
 ![Palette Strg+K geöffnet mit der Eingabe „ma“ und der Liste der Geheimnisse](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Palette Strg+K geöffnet mit der Eingabe „ma“ und der Liste der Geheimnisse](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Favoriten { #favoris }
 
-Klicken Sie auf den Stern in der Detailansicht oder aktivieren Sie **Favori** im Formular. Die
-Favoriten sind unter **Favoris** (*Favoriten*) links, auf der Startseite und oben in der Palette
+Klicken Sie auf den Stern in der Detailansicht oder aktivieren Sie **Favorit** im Formular. Die
+Favoriten sind unter **Favoriten** links, auf der Startseite und oben in der Palette
 versammelt.
 
 ## Verlauf und Wiederherstellen { #historique-et-restauration }
 
 Jede Änderung bewahrt die vorherige Version auf.
 
-1. Öffnen Sie in der Detailansicht das Menü **⋯** und dann **Historique**.
-2. Der Dialog „Historique de « … »“ (*Verlauf von „…“*) listet die Versionen auf, die neueste
-   zuerst, mit Datum und geänderten Feldern („Modifié : mot de passe“, *Geändert: Passwort*).
-3. Für jede Version geben **Révéler** (*Anzeigen*) und **Copier** (*Kopieren*) Zugriff auf ihre
+1. Öffnen Sie in der Detailansicht das Menü **⋯** und dann **Verlauf**.
+2. Der Dialog „Verlauf von ‚…‘“ listet die Versionen auf, die neueste
+   zuerst, mit Datum und geänderten Feldern („Geändert: Passwort“).
+3. Für jede Version geben **Révéler** (*Anzeigen*) und **Kopieren** Zugriff auf ihre
    alten Werte.
-4. **Rétablir cette version** (*Diese Version wiederherstellen*) macht sie nach einer Bestätigung
+4. **Diese Version wiederherstellen** macht sie nach einer Bestätigung
    zum aktuellen Stand des Geheimnisses.
 
 Das Wiederherstellen einer Version erzeugt eine neue Version: Nichts wird gelöscht, und die
@@ -212,11 +200,11 @@ vorherige Version bleibt im Verlauf.
 
 ## Papierkorb { #corbeille }
 
-- **Mettre à la corbeille**: Menü **⋯** der Detailansicht. Das Geheimnis verschwindet aus der
-  Liste und kommt in den **Corbeille** (*Papierkorb*) links.
-- **Restaurer** (*Wiederherstellen*): Öffnen Sie das Geheimnis im Papierkorb und klicken Sie auf
-  **Restaurer**. Es kehrt in die Liste zurück.
-- **Supprimer définitivement** (*Endgültig löschen*): im Papierkorb, Menü **⋯**. Diese Aktion
+- **In den Papierkorb verschieben**: Menü **⋯** der Detailansicht. Das Geheimnis verschwindet aus der
+  Liste und kommt in den **Papierkorb** links.
+- **Wiederherstellen**: Öffnen Sie das Geheimnis im Papierkorb und klicken Sie auf
+  **Wiederherstellen**. Es kehrt in die Liste zurück.
+- **Endgültig löschen**: im Papierkorb, Menü **⋯**. Diese Aktion
   lässt sich nicht rückgängig machen.
 
 Wird ein Ordner gelöscht, kommen auch die darin enthaltenen Geheimnisse in den Papierkorb. Der
@@ -234,9 +222,7 @@ Importbericht zählt sie. Ein Schließfach-Export nimmt sie ebenfalls mit.
 !!! warning "Einschränkung"
     Anwendung und Befehlszeile bieten keine Oberfläche für Dateianhänge: In Version 2.2.0 lassen
     sie sich weder hinzufügen noch anzeigen noch auf der Festplatte speichern. Ein Geheimnis vom
-    Typ „Fichier“ (*Datei*) zeigt „Ce type de secret s'affichera dans une prochaine version de
-    l'application.“ (*Diese Art von Geheimnis wird in einer künftigen Version der Anwendung
-    angezeigt.*).
+    Typ „Datei“ zeigt „Diese Art von Geheimnis wird in einer künftigen Version der Anwendung angezeigt.“
 
 ## Auf der Befehlszeile { #en-ligne-de-commande }
 

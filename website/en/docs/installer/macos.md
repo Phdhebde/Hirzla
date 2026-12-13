@@ -74,19 +74,18 @@ start: reinstall using the package.
 
 ## First launch { #premier-lancement }
 
-The application starts the core, then displays the **Bienvenue dans Hirzla** (*Welcome to
-Hirzla*) screen. Click **Créer mon coffre** (*Create my vault*) and choose your master
+The application starts the core, then displays the **Welcome to Hirzla** screen. Click **Create my vault** and choose your master
 password.
 
-![“Choisissez votre mot de passe maître” (Choose your master password) step of vault creation, with the criteria “Au moins 12 caractères” (At least 12 characters) and “Les deux saisies sont identiques” (Both entries match)](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Choisissez votre mot de passe maître” (Choose your master password) step of vault creation, with the criteria “Au moins 12 caractères” (At least 12 characters) and “Les deux saisies sont identiques” (Both entries match)](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“Choose your master password” step of vault creation, with the criteria “At least 12 characters” and “Both entries match”](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![“Choose your master password” step of vault creation, with the criteria “At least 12 characters” and “Both entries match”](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 What comes next is described in [Getting started](../utiliser/index.md).
 
 ## Touch ID and Secure Enclave { #touch-id-et-secure-enclave }
 
 Once the vault has been created, you can unlock it with Touch ID or a FIDO2 security key
-(**Réglages › Sécurité › Déverrouillage** (*Settings › Security › Unlocking*)). Touch ID
+(**Settings › Security › Unlocking**). Touch ID
 relies on classical cryptography: it is disabled by default and can be enabled after a
 warning. The vault bound to the Mac's Secure Enclave exists from the command line only
 (`hirzla methods bind`). See [Lock and unlock](../utiliser/deverrouillage.md).

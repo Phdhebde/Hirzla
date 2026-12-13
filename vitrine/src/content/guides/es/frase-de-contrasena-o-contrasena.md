@@ -67,7 +67,7 @@ La frase de contraseña es la opción adecuada para cualquier secreto que una pe
 
 - **La contraseña maestra** de su gestor, que teclea de memoria cada día. Consulte [crear una contraseña maestra sólida](/es/guias/crear-una-contrasena-maestra/).
 - **La sesión de su equipo**, que el gestor no puede rellenar.
-- **Un secreto que se transmite de viva voz**, como la contraseña de un archivo cifrado entregado a un compañero: las palabras se dictan sin «¿es un cero o una O?».
+- **Un secreto que se transmite de viva voz**, como la contraseña de un archivo cifrado entregado a un compañero: las palabras se dictan sin «¿es un cero o una O?»
 - **Una consola sin copiar y pegar**: BIOS, consola de máquina virtual, acceso remoto de emergencia.
 
 ## Cuándo preferir una contraseña de caracteres
@@ -102,7 +102,7 @@ El generador de Hirzla ofrece cinco modos, para elegir la forma adecuada a cada 
 Algunas precisiones útiles (la interfaz de la aplicación está en francés; los nombres de las opciones se indican tal como aparecen en ella):
 
 - **Frase de contraseña.** La lista tiene 2048 palabras de 5 a 8 letras, distintas desde sus cuatro primeras letras una vez quitados los acentos. El separador, la mayúscula inicial y un número de 1 a 4 cifras colocado al azar son configurables.
-- **Reglas.** **Sans ambigus** (*sin caracteres ambiguos*) quita `0 O o 1 l I`. **Mêmes touches en AZERTY et en QWERTY** (*mismas teclas en AZERTY y en QWERTY*) solo conserva las 21 letras de cada caja que no se mueven y descarta todas las cifras y los símbolos. **Sans répétition** (*sin repetición*), **commence par une lettre** (*empieza por una letra*) y, para el PIN, **sans suite** (*sin secuencias*) completan la lista.
+- **Reglas.** **Sans ambigus** (*sin caracteres ambiguos*) quita `0 O o 1 l I`. **Mismas teclas en AZERTY y QWERTY** solo conserva las 21 letras de cada caja que no se mueven y descarta todas las cifras y los símbolos. **Sans répétition** (*sin repetición*), **commence par une lettre** (*empieza por una letra*) y, para el PIN, **sans suite** (*sin secuencias*) completan la lista.
 - **Entropía exacta.** La entropía mostrada se calcula sobre lo que las reglas dejan pasar realmente, no se estima. Se da frente a una búsqueda clásica, y dividida por dos frente a una búsqueda cuántica (algoritmo de Grover).
 - **Ningún ajuste silencioso.** Una configuración contradictoria se rechaza en lugar de corregirse, para que el resultado nunca sea más débil de lo que muestra la pantalla.
 
@@ -112,11 +112,11 @@ Cinco perfiles rellenan los ajustes con un clic. Su entropía es la del sorteo r
 
 | Perfil | Ajustes | Entropía | Objetivo |
 | --- | --- | --- | --- |
-| **Par défaut** (*predeterminado*) | 24 caracteres, cuatro familias (al menos 2 de cada una), símbolos `!#$%&*+-=?@^_`, sin caracteres ambiguos, sin repetición, letra al principio | 145,1 bits | 128 bits |
+| **Predeterminado** | 24 caracteres, cuatro familias (al menos 2 de cada una), símbolos `!#$%&*+-=?@^_`, sin caracteres ambiguos, sin repetición, letra al principio | 145,1 bits | 128 bits |
 | **Longue durée** (*larga duración*) | 40 caracteres, cuatro familias, símbolos predeterminados, ninguna regla | 259,6 bits | 256 bits |
-| **Site capricieux** (*sitio caprichoso*) | 16 caracteres, cuatro familias, símbolos `-_!`, sin repetición, letra al principio | 94,6 bits | 80 bits |
+| **Sitio exigente** | 16 caracteres, cuatro familias, símbolos `-_!`, sin repetición, letra al principio | 94,6 bits | 80 bits |
 | **Wi-Fi** | 20 letras y cifras, sin caracteres ambiguos | 116,0 bits | 80 bits |
-| **Compte de service** (*cuenta de servicio*) | 32 caracteres, cuatro familias, símbolos `-_.+=^~`, sin repetición | 194,7 bits | 128 bits |
+| **Cuenta de servicio** | 32 caracteres, cuatro familias, símbolos `-_.+=^~`, sin repetición | 194,7 bits | 128 bits |
 
 El perfil de larga duración apunta a 256 bits para que queden 128 frente a una búsqueda cuántica. En frase de contraseña, el mismo objetivo requiere 24 palabras (264 bits): es ahí donde la contraseña de caracteres conserva la ventaja de ser compacta. Para la cuestión cuántica en general, consulte [ordenador cuántico y contraseñas](/es/guias/ordenadores-cuanticos-y-contrasenas/).
 

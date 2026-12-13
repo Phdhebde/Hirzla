@@ -114,7 +114,7 @@ hirzla serveur sync
 
 | Command | Effect |
 | --- | --- |
-| `serveur etat` | Server address, fingerprint (verified or not), state of the key log, and for each shared locker: identifier, name, your role, changes to send, pending, in quarantine, access withdrawn, writes frozen. In Self mode: “Aucun serveur rattaché (mode Self).” (*No server attached (Self mode).*) |
+| `serveur etat` | Server address, fingerprint (verified or not), state of the key log, and for each shared locker: identifier, name, your role, changes to send, pending, in quarantine, access withdrawn, writes frozen. In Self mode: “No server attached (Self mode).” |
 | `serveur sync` | Synchronises the shared lockers and displays, per locker, the operations received, sent and refused, and any withdrawn access. |
 
 ```sh

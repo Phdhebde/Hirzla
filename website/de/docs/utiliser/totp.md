@@ -14,9 +14,9 @@ versiegelt: Nur der Code wird angezeigt. Verfügbar seit Version 1.1.0.
 1. Aktivieren Sie auf der Website die Zwei-Faktor-Authentifizierung. Wählen Sie unter dem QR-Code
    die manuelle Eingabe: Die Website zeigt einen geheimen Schlüssel (in Base32) oder eine Adresse,
    die mit `otpauth://totp/` beginnt.
-2. Öffnen Sie in Hirzla das Passwort der Website und klicken Sie auf **Modifier** (*Bearbeiten*).
+2. Öffnen Sie in Hirzla das Passwort der Website und klicken Sie auf **Bearbeiten**.
 3. Fügen Sie den Schlüssel oder die Adresse in **Double authentification (TOTP)**
-   (*Zwei-Faktor-Authentifizierung (TOTP)*) ein und klicken Sie auf **Enregistrer** (*Speichern*).
+   (*Zwei-Faktor-Authentifizierung (TOTP)*) ein und klicken Sie auf **Speichern**.
 4. Geben Sie der Website den in der Detailansicht angezeigten Code ein, um die Aktivierung
    abzuschließen.
 
@@ -24,9 +24,7 @@ Hirzla liest keine QR-Codes: Verwenden Sie immer die manuelle Eingabe.
 
 ## Eigenständigen TOTP-Code erstellen { #creer-un-code-totp-seul }
 
-Für ein Konto, dessen Passwort nicht in Hirzla liegt, erstellen Sie ein Geheimnis vom Typ **Code
-TOTP** (*TOTP-Code*): **Nouveau secret** (*Neues Geheimnis*), Typ **Code TOTP**, dann „Titre“
-(*Titel*), „Identifiant“ (*Benutzername*), **Double authentification (TOTP)** und auf Wunsch
+Für ein Konto, dessen Passwort nicht in Hirzla liegt, erstellen Sie ein Geheimnis vom Typ **TOTP-Code**: **Neues Geheimnis**, Typ **TOTP-Code**, dann „Titel“, „Benutzername“, **Double authentification (TOTP)** und auf Wunsch
 Webadressen, Schlagwörter und Notizen.
 
 ## Code ablesen und kopieren { #lire-et-copier-le-code }
@@ -36,10 +34,9 @@ die verbleibenden Sekunden, dann den Aussteller, die Anzahl der Ziffern und die 
 chiffres · toutes les 30 s“, *6 Ziffern · alle 30 s*) sowie den Algorithmus, falls er nicht SHA-1
 ist. Der Code wechselt mit jeder Periode von selbst.
 
-**Copier le code TOTP** (*TOTP-Code kopieren*) kopiert ihn: „Code TOTP copié. Le presse-papiers
-sera effacé dans 30 s.“ (*TOTP-Code kopiert. Die Zwischenablage wird in 30 s geleert.*). Bei einem
-Passwort folgt diese Schaltfläche auf **Copier le mot de passe** (*Passwort kopieren*) und
-**Copier l'identifiant** (*Benutzernamen kopieren*); bei einem Geheimnis vom Typ TOTP-Code ist sie
+**TOTP-Code kopieren** kopiert ihn: „TOTP-Code kopiert. Die Zwischenablage wird in 30 s geleert.“ Bei einem
+Passwort folgt diese Schaltfläche auf **Passwort kopieren** und
+**Benutzernamen kopieren**; bei einem Geheimnis vom Typ TOTP-Code ist sie
 die Hauptaktion.
 
 ![Detailansicht eines Passworts mit seinem TOTP-Code, dem Ring und den verbleibenden Sekunden](/assets/captures/code-totp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -52,12 +49,12 @@ Das Anzeigen eines Codes verzögert das automatische Sperren des Tresors nicht.
 
 ## TOTP ersetzen oder entfernen { #remplacer-ou-retirer-un-totp }
 
-Öffnen Sie das Geheimnis und dann **Modifier**. Das Feld **Double authentification (TOTP)** ist
+Öffnen Sie das Geheimnis und dann **Bearbeiten**. Das Feld **Double authentification (TOTP)** ist
 leer: Der aktuelle Schlüssel wird nie erneut angezeigt.
 
 - Lassen Sie es leer, um das aktuelle TOTP zu behalten.
 - Fügen Sie einen neuen Schlüssel oder eine neue Adresse ein, um es zu ersetzen.
-- Aktivieren Sie **Retirer le TOTP actuel** (*Aktuelles TOTP entfernen*), um es zu löschen.
+- Aktivieren Sie **Aktuelles TOTP entfernen**, um es zu löschen.
 
 ## Was akzeptiert wird { #ce-qui-est-accepte }
 
@@ -69,10 +66,7 @@ leer: Der aktuelle Schlüssel wird nie erneut angezeigt.
 | Algorithmus | HMAC-SHA-1, SHA-256, SHA-512 |
 | Abgelehnt | HOTP-Codes (zählerbasiert), Steam-Codes |
 
-Eine Eingabe in falscher Form wird vor dem Speichern abgelehnt: „Collez l'adresse
-« otpauth://totp/… » ou la clé secrète en base32 (au moins 16 caractères) donnée par le site.“
-(*Fügen Sie die Adresse „otpauth://totp/…“ oder den geheimen Base32-Schlüssel (mindestens 16
-Zeichen) ein, den die Website angibt.*).
+Eine Eingabe in falscher Form wird vor dem Speichern abgelehnt: „Fügen Sie die vom Dienst angegebene Adresse ‚otpauth://totp/…‘ oder den geheimen Schlüssel in Base32 (mindestens 16 Zeichen) ein.“
 
 ![Bearbeitungsformular mit der Ablehnungsmeldung für einen fehlerhaften TOTP-Schlüssel](/assets/captures/totp-refuse-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bearbeitungsformular mit der Ablehnungsmeldung für einen fehlerhaften TOTP-Schlüssel](/assets/captures/totp-refuse-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

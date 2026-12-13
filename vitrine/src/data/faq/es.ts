@@ -103,7 +103,7 @@ export const FAQ: FaqTheme[] = [
         id: 'totp-et-cles-d-acces',
         q: '¿Hirzla gestiona los códigos TOTP y las llaves de acceso (passkeys)?',
         a: 'Sí. Hirzla genera los códigos de doble autenticación TOTP, y su extensión crea y usa llaves de acceso WebAuthn cuya clave privada nunca sale del núcleo.',
-        detail: 'El modo «Clés d’accès» (llaves de acceso) de la extensión está desactivado de forma predeterminada; una vez activado, cada creación o inicio de sesión se confirma en una ventana de Hirzla. Los TOTP importados de KeePass se conservan.',
+        detail: 'El modo «Llaves de acceso» de la extensión está desactivado de forma predeterminada; una vez activado, cada creación o inicio de sesión se confirma en una ventana de Hirzla. Los TOTP importados de KeePass se conservan.',
         link: { href: guide('totp-et-passkeys', 'totp-y-passkeys'), label: 'Guía: TOTP y passkeys' },
       },
     ],
@@ -260,7 +260,7 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'appareil-perdu',
         q: '¿Cómo revocar un dispositivo perdido o robado?',
-        a: 'Desde su dispositivo de certificación, en la lista «Vos appareils» (sus dispositivos): la revocación retira el dispositivo de todos sus casilleros y rota sus claves.',
+        a: 'Desde su dispositivo de certificación, en la lista «Sus dispositivos»: la revocación retira el dispositivo de todos sus casilleros y rota sus claves.',
         detail: 'Desde la versión 2.1.0, el dispositivo revocado borra sus casilleros compartidos en su siguiente conexión. Es una medida cooperativa: un dispositivo que siga sin conexión no la aplica, y la revocación no retira lo que ya se ha leído. La aplicación enumera los secretos que hay que cambiar.',
         link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Unirse a un servidor y gestionar sus dispositivos' },
       },

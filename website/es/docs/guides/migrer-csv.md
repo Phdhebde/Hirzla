@@ -53,12 +53,11 @@ de una versión a otra. Elija siempre el formato **CSV**, sin cifrar.
 ## 2. Importar en Hirzla { #2-importer-dans-hirzla }
 
 1. Desbloquee su bóveda en la aplicación de escritorio.
-2. Vaya a Réglages › Données. En la tarjeta **Importer** (*Importar*), haga clic en
+2. Vaya a Réglages › Données. En la tarjeta **Importar**, haga clic en
    **Importer un fichier CSV…**.
 3. Elija el archivo exportado.
 4. Lea el informe: número de secretos importados, líneas ignoradas o rechazadas, códigos TOTP no
-   importados, y el recordatorio «Pensez à supprimer le fichier CSV : il contient vos mots de
-   passe en clair.» (*Recuerde eliminar el archivo CSV: contiene sus contraseñas en claro.*).
+   importados, y el recordatorio «Recuerde eliminar el archivo CSV: contiene sus contraseñas en claro.»
 
 ![Tarjeta Importer de los ajustes, con el informe de una importación CSV](/assets/captures/import-csv-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Importer de los ajustes, con el informe de una importación CSV](/assets/captures/import-csv-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -98,7 +97,7 @@ Reglas de interpretación:
   elimina un primer nivel llamado «Root», «Racine», «KeePass», «Database» o «Base de données»
   (`Root/Internet/Forums` da la etiqueta `Internet/Forums`).
 - **Favorito.** `1`, `true`, `yes`, `oui`, `vrai` o `x` marcan el secreto como favorito.
-- **Tipo.** `note`, `securenote` o `secure note` crean una **Note** (*Nota*). Una línea sin
+- **Tipo.** `note`, `securenote` o `secure note` crean una **Nota**. Una línea sin
   usuario ni contraseña pero con notas también se convierte en una nota. Una nota solo conserva
   su título y sus notas.
 - **Línea vacía.** Una línea sin contraseña ni nota se ignora y se cuenta.
@@ -133,9 +132,7 @@ la importación.
 | Comillas | se admiten celdas entre comillas, con `""` para una comilla |
 | Tamaño | 32 MiB, 100 000 líneas, 64 columnas, 1 MiB por celda como máximo |
 
-Posibles mensajes de rechazo: «Fichier refusé : il n'est pas encodé en UTF-8.» (*Archivo
-rechazado: no está codificado en UTF-8.*), «Fichier refusé : un guillemet ouvert n'est jamais
-fermé.» (*Archivo rechazado: unas comillas abiertas nunca se cierran.*), «Colonnes non reconnues :
+Posibles mensajes de rechazo: «Archivo rechazado: no está codificado en UTF-8.», «Archivo rechazado: unas comillas abiertas nunca se cierran.», «Colonnes non reconnues :
 la première ligne doit nommer au moins une colonne « mot de passe » (password) ou « notes ». »
 (*Columnas no reconocidas: la primera línea debe nombrar al menos una columna «mot de passe»
 (password) o «notes».*). Las líneas que el núcleo rechaza (valor demasiado largo o no permitido)

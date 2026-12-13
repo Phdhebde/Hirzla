@@ -17,7 +17,7 @@ dall'elenco si fa da riga di comando.
 ## Che cosa fa l'applicazione { #ce-que-fait-lapplication }
 
 Non appena sono registrate due casseforti, in alto nella finestra compare una barra di schede
-**Coffres** (*Casseforti*), una scheda per cassaforte, denominata con il suo alias. Una forma
+**Casseforti**, una scheda per cassaforte, denominata con il suo alias. Una forma
 indica lo stato di ogni cassaforte: sbloccata, bloccata, da creare, non disponibile.
 
 ![Barra di schede di tre casseforti sopra l'applicazione](/assets/captures/plusieurs-coffres-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -28,8 +28,8 @@ indica lo stato di ogni cassaforte: sbloccata, bloccata, da creare, non disponib
 | Passare da una cassaforte all'altra | Fare clic sulla sua scheda. Cambiare scheda non sblocca né blocca nulla: la visualizzazione viene cancellata, poi compare lo stato della cassaforte scelta. |
 | Sbloccare o bloccare una cassaforte | Sulla sua scheda, come una cassaforte singola: ogni cassaforte ha la propria password e il proprio tempo di blocco. |
 | Creare il file di una cassaforte registrata «da creare» | La sua scheda mostra il percorso di creazione. |
-| Cercare in tutte le casseforti sbloccate | ++ctrl+k++: la palette raggruppa i risultati delle altre casseforti sbloccate sotto «Coffre « alias »» (*Cassaforte «alias»*). Scegliere un risultato passa alla scheda di quella cassaforte. |
-| Bloccare tutto | Menu dell'area di notifica › **Tout verrouiller** (*Blocca tutto*). Il menu elenca anche ogni cassaforte e il suo stato. |
+| Cercare in tutte le casseforti sbloccate | ++ctrl+k++: la palette raggruppa i risultati delle altre casseforti sbloccate sotto «Coffre “ alias ”» (*Cassaforte «alias»*). Scegliere un risultato passa alla scheda di quella cassaforte. |
+| Bloccare tutto | Menu dell'area di notifica › **Blocca tutto**. Il menu elenca anche ogni cassaforte e il suo stato. |
 | Eliminare la cassaforte visualizzata | **Réglages › Données › Supprimer ce coffre…** (*Impostazioni › Dati › Elimina questa cassaforte…*, dalla 2.2.0). Vedere [Eliminare una cassaforte](supprimer-un-coffre.md). |
 
 ![Palette Ctrl+K: risultati della cassaforte visualizzata e di un'altra cassaforte sbloccata](/assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

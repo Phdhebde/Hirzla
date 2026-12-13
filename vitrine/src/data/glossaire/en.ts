@@ -4,7 +4,7 @@
  * the page groups them by initial letter in the order of this list.
  *
  * Terms follow docs/traduction.md (glossary in five languages). For the in-house terms, `aka`
- * also gives the French word used in the application, whose interface is in French.
+ * also gives the French word.
  * Plain text only. Checked against release v2.2.0 on 2026-12-12.
  */
 import type { GlossaryEntry } from './types';

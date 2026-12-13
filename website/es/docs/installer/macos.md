@@ -76,8 +76,7 @@ instalar con el paquete.
 
 ## Primer inicio { #premier-lancement }
 
-La aplicación inicia el núcleo y después muestra la pantalla **Bienvenue dans Hirzla**
-(*Bienvenido a Hirzla*). Haga clic en **Créer mon coffre** (*Crear mi bóveda*) y elija su
+La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra.
 
 ![Paso «Choisissez votre mot de passe maître» de la creación de la bóveda, con los criterios «Au moins 12 caractères» y «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

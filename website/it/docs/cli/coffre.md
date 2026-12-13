@@ -51,11 +51,10 @@ hirzla unlock --materiel [RANG]
 | `--materiel` | `RANG` facoltativo | primo metodo utilizzabile | Sblocca con Windows Hello, Touch ID o una chiave di sicurezza FIDO2 invece della password. Dalla 1.1.0. |
 
 Con `--materiel`, viene richiesto il PIN della chiave FIDO2 se ne prevede uno, poi la CLI mostra
-l'istruzione per il gesto («Touchez votre clé…», *Tocchi la Sua chiave…*). In caso di errore, la
+l'istruzione per il gesto («Tocchi la Sua chiave di sicurezza…»). In caso di errore, la
 password principale sblocca sempre la cassaforte.
 
-Risposta: «Coffre ouvert. Verrouillage automatique après N s d'inactivité.» (*Cassaforte
-sbloccata. Blocco automatico dopo N s di inattività.*)
+Risposta: «Cassaforte sbloccata. Blocco automatico dopo N s di inattività.»
 
 ```sh
 hirzla unlock --materiel
@@ -75,7 +74,7 @@ hirzla status
 
 | Comando | Effetto |
 | --- | --- |
-| `lock` | Blocca la cassaforte. Risposta: «Coffre verrouillé.» (*Cassaforte bloccata.*) |
+| `lock` | Blocca la cassaforte. Risposta: «Cassaforte bloccata.» |
 | `stop` | Blocca la cassaforte e arresta il nucleo. |
 | `status` | Mostra la cassaforte indicata (alias e percorso se è registrata), la versione del nucleo, lo stato, il blocco automatico, la cancellazione degli appunti e le protezioni della memoria (bloccata, dump vietati, tracciamento vietato). |
 
@@ -116,7 +115,7 @@ Cambia la password principale. Viene richiesta la password attuale, poi la nuova
 hirzla passwd
 ```
 
-Nessuna opzione. Risposta: «Mot de passe maître changé.» (*Password principale cambiata.*)
+Nessuna opzione. Risposta: «Password principale cambiata.»
 
 ```sh
 hirzla passwd
@@ -162,8 +161,7 @@ pubblica del metodo nella Sua sessione e disponesse in futuro di un computer qua
 ricavare il segreto di quel metodo e sbloccare una copia della cassaforte presa quel giorno senza
 la password principale. Le chiavi FIDO2 non presentano questo rischio.
 
-Risposta: «X ajouté au rang N. Le mot de passe maître reste valable.» (*X aggiunto al rango N.
-La password principale resta valida.*)
+Risposta: «X aggiunto in posizione N. La password principale resta valida.»
 
 ```sh
 hirzla methods add fido2
@@ -378,7 +376,7 @@ Nessuna opzione. Procedura:
 2. Digiti di nuovo l'alias della cassaforte.
 3. La cassaforte viene bloccata, poi viene richiesta la password principale.
 
-Risposta: «Coffre « ALIAS » supprimé de cet appareil.» (*Cassaforte «ALIAS» eliminata da questo
+Risposta: «Coffre “ ALIAS ” supprimé de cet appareil.» (*Cassaforte «ALIAS» eliminata da questo
 dispositivo.*)
 
 ```sh

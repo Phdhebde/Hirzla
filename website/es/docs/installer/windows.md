@@ -44,12 +44,11 @@ WebView2, la aplicación no se abre; la línea de comandos `hirzla` funciona de 
 
 ## Primer inicio { #premier-lancement }
 
-La aplicación inicia el núcleo y después muestra la pantalla **Bienvenue dans Hirzla**
-(*Bienvenido a Hirzla*). Haga clic en **Créer mon coffre** (*Crear mi bóveda*) y elija su
+La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra. La bóveda se crea en `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Pantalla «Bienvenue dans Hirzla» en el primer inicio, con el botón «Créer mon coffre»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Bienvenue dans Hirzla» en el primer inicio, con el botón «Créer mon coffre»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 

@@ -114,7 +114,7 @@ hirzla serveur sync
 
 | Comando | Efecto |
 | --- | --- |
-| `serveur etat` | Dirección del servidor, huella (verificada o no), estado del registro de claves y, para cada casillero compartido: identificador, nombre, su rol, modificaciones por enviar, pendientes, en cuarentena, acceso retirado, escrituras congeladas. En modo Self: «Aucun serveur rattaché (mode Self).» (*ningún servidor vinculado, modo Self*) |
+| `serveur etat` | Dirección del servidor, huella (verificada o no), estado del registro de claves y, para cada casillero compartido: identificador, nombre, su rol, modificaciones por enviar, pendientes, en cuarentena, acceso retirado, escrituras congeladas. En modo Self: «Ningún servidor vinculado (modo Self).» |
 | `serveur sync` | Sincroniza los casilleros compartidos y muestra, por casillero, las operaciones recibidas, enviadas y rechazadas, y un posible acceso retirado. |
 
 ```sh

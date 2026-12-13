@@ -25,10 +25,10 @@ and a server administrator. For the difference between the two modes, see
 The administrator creates your account from your member public key. It cannot unseal any
 secret.
 
-1. Open **Serveur › Votre identité** (*Server › Your identity*) and click
-   **Enregistrer votre clé publique…** (*Save your public key…*). Give the file to the
+1. Open **Server › Your identity** and click
+   **Save your public key…**. Give the file to the
    administrator.
-2. Read out the **Empreinte de votre clé** (*Fingerprint of your key*), shown on the same card,
+2. Read out the **Your key fingerprint**, shown on the same card,
    to the administrator through another channel: in person, by phone. They compare it before
    creating your account.
 
@@ -50,10 +50,10 @@ The long 96-character hexadecimal string (`server_key_fingerprint`, also display
 
 ## 3. Join with the link { #3-rejoindre-avec-le-lien }
 
-1. Open **Serveur › Rejoindre un serveur** (*Server › Join a server*) (or, on the home screen,
-   the card **Votre organisation › Rejoindre** (*Your organisation › Join*)).
-2. Paste the link into **Lien d'invitation** (*Invitation link*) and click
-   **Rejoindre avec le lien** (*Join with the link*).
+1. Open **Server › Join a server** (or, on the home screen,
+   the card **Your organization › Join**).
+2. Paste the link into **Invitation link** and click
+   **Join with the link**.
 
 ![Join a server card, with the Invitation link field](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Join a server card, with the Invitation link field](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
@@ -61,50 +61,41 @@ The long 96-character hexadecimal string (`server_key_fingerprint`, also display
 The core compares the fingerprint contained in the link with the key presented by the server
 **before sending it anything at all**. If they match, the application announces:
 
-- “Serveur rattaché par le lien d'invitation, empreinte vérifiée. Le serveur reconnaît votre
-  compte.” (*Server attached via the invitation link, fingerprint verified. The server
-  recognises your account.*): you are done;
+- “Server joined with the invitation link, fingerprint verified. The server recognizes your account.”: you are done;
 - or “… Le serveur ne connaît pas encore votre compte : transmettez votre identité à
   l'administrateur.” (*… The server does not know your account yet: send your identity to the
-  administrator.*): do step 1, then click **Synchroniser** (*Sync*) once the account has
+  administrator.*): do step 1, then click **Sync** once the account has
   been created.
 
 ![Server attached via the invitation link, fingerprint verified](/assets/captures/rejoindre-par-lien-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Server attached via the invitation link, fingerprint verified](/assets/captures/rejoindre-par-lien-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-A link that is truncated, modified or from an unknown version is refused: “Lien d'invitation
-non valide ou altéré. Demandez-le à nouveau à l'administrateur du serveur, ou saisissez
-l'adresse, l'autorité et l'empreinte séparément.” (*Invitation link invalid or altered. Ask the
-server administrator for it again, or enter the address, authority and fingerprint
-separately.*)
+A link that is truncated, modified or from an unknown version is refused: “Invalid or altered invitation link. Ask the server administrator for it again, or enter the address, the authority, and the fingerprint separately.”
 
 ![Altered invitation link refused](/assets/captures/lien-d-invitation-altere-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Altered invitation link refused](/assets/captures/lien-d-invitation-altere-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Without a link: the three elements { #sans-lien-les-trois-elements }
 
-Under “ou, sans lien, saisissez les trois éléments” (*or, without a link, enter the three
-elements*):
+Under “or, without a link, enter the three items”:
 
-1. **Adresse du serveur** (*Server address*), as given in the invitation, for example
+1. **Server address**, as given in the invitation, for example
    `hirzla://coffre.exemple.fr` (port 7443 by default).
-2. **Certificat de l'autorité du site** (*Site authority certificate*): **Choisir le fichier…**
+2. **Site authority certificate**: **Choisir le fichier…**
    (*Choose file…*), then the PEM file supplied with the invitation. It is used to open the
    encrypted connection, not to trust the server.
-3. **Empreinte du serveur (facultative)** (*Server fingerprint (optional)*): if you have it,
+3. **Server fingerprint (optional)**: if you have it,
    enter it. The core compares it before sending anything, as with a link.
-4. Click **Rejoindre le serveur** (*Join the server*).
+4. Click **Join the server**.
 
-If no fingerprint is entered, the card **Confirmer l'empreinte du serveur** (*Confirm the server
-fingerprint*) appears, with the state “Empreinte non vérifiée” (*Fingerprint not verified*) and
+If no fingerprint is entered, the card **Confirm the server fingerprint** appears, with the state “Fingerprint not verified” and
 the fingerprint the server presented. Nothing is sent to the server before you confirm.
 
 1. Compare it, character by character, with the one the administrator sent you through another
    channel.
-2. Copy the administrator's fingerprint into **Recopiez l'empreinte transmise par
-   l'administrateur** (*Copy the fingerprint sent by the administrator*) (spaces and hyphens
+2. Copy the administrator's fingerprint into **Copy the fingerprint sent by the administrator** (spaces and hyphens
    are ignored).
-3. Click **Confirmer l'empreinte** (*Confirm the fingerprint*).
+3. Click **Confirm the fingerprint**.
 
 ![Confirm the server fingerprint card, fingerprint not verified](/assets/captures/confirmer-l-empreinte-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
@@ -133,23 +124,20 @@ letters A to Z and the digits 2 to 7 (never 0 or 1).
 
 ## After attaching { #apres-le-rattachement }
 
-The **Connexion** (*Connection*) card shows the **Adresse** (*Address*), the **Empreinte**
-(*Fingerprint*) (“vérifiée”, *verified*) and the **Dernière synchronisation** (*Last
-synchronisation*). The top bar displays the state (“Synchronisé à 10:05”, *Synchronised at
-10:05*) and a **Synchroniser** button.
+The **Connection** card shows the **Address**, the **Fingerprint** (“verified”) and the **Last sync**. The top bar displays the state (“Synced at 10:05”) and a **Sync** button.
 
 ![Server view after attaching: connection synchronised and log consistent](/assets/captures/serveur-synchronise-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
-- **Synchronisation automatique** (*Automatic synchronisation*): Désactivée (*Off*), Toutes
-  les minutes (*Every minute*), **Toutes les 5 minutes** (*Every 5 minutes*) (default), Toutes
-  les 15 minutes (*Every 15 minutes*), Toutes les heures (*Every hour*). A setting for this
+- **Automatic sync**: Off, Toutes
+  les minutes (*Every minute*), **Every 5 minutes** (default), Toutes
+  les 15 minutes (*Every 15 minutes*), Every hour. A setting for this
   workstation.
 - The core connects only during a synchronisation or a sharing action, and only to the attached
   server.
 - Offline, your lockers remain readable and editable; changes are sent at the next
   synchronisation. Two concurrent changes are merged without intervention; the discarded value
   stays in the secret's history.
-- Then record your **Nom affiché** (*Display name*) (Serveur › Votre identité): other members
+- Then record your **Display name** (Serveur › Votre identité): other members
   can only find you by this name. See [Shared lockers and roles](casiers-partages.md).
 
 ## On the command line { #en-ligne-de-commande }

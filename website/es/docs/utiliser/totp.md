@@ -13,18 +13,16 @@ sellada en la bóveda: solo se muestra el código. Disponible desde la versión 
 
 1. En el sitio, active la doble autenticación. Debajo del código QR, elija la introducción manual:
    el sitio da una clave secreta (en base32) o una dirección que empieza por `otpauth://totp/`.
-2. En Hirzla, abra la contraseña del sitio y haga clic en **Modifier** (*Modificar*).
-3. Pegue la clave o la dirección en **Double authentification (TOTP)** (*Doble autenticación,
-   TOTP*) y haga clic en **Enregistrer** (*Guardar*).
+2. En Hirzla, abra la contraseña del sitio y haga clic en **Modificar**.
+3. Pegue la clave o la dirección en **Autenticación en dos pasos (TOTP)** y haga clic en **Guardar**.
 4. Dé al sitio el código que aparece en la ficha para terminar la activación.
 
 Hirzla no lee códigos QR: use siempre la introducción manual.
 
 ## Crear un código TOTP independiente { #creer-un-code-totp-seul }
 
-Para una cuenta cuya contraseña no está en Hirzla, cree un secreto de tipo **Code TOTP** (*Código
-TOTP*): **Nouveau secret** (*Nuevo secreto*), tipo **Code TOTP** y, luego, «Titre» (*Título*),
-«Identifiant» (*Usuario*), **Double authentification (TOTP)** y, si lo desea, direcciones web,
+Para una cuenta cuya contraseña no está en Hirzla, cree un secreto de tipo **Código TOTP**: **Nuevo secreto**, tipo **Código TOTP** y, luego, «Título»,
+«Usuario», **Autenticación en dos pasos (TOTP)** y, si lo desea, direcciones web,
 etiquetas y notas.
 
 ## Leer y copiar el código { #lire-et-copier-le-code }
@@ -34,10 +32,8 @@ segundos restantes y, luego, el emisor, el número de cifras y el periodo («6 c
 30 s», *6 cifras · cada 30 s*), y el algoritmo si no es SHA-1. El código cambia solo en cada
 periodo.
 
-**Copier le code TOTP** (*Copiar el código TOTP*) lo copia: «Code TOTP copié. Le presse-papiers
-sera effacé dans 30 s.» (*Código TOTP copiado. El portapapeles se borrará en 30 s.*). En una
-contraseña, este botón sigue a **Copier le mot de passe** (*Copiar la contraseña*) y **Copier
-l'identifiant** (*Copiar el usuario*); en un secreto de tipo Código TOTP, es la acción principal.
+**Copiar el código TOTP** lo copia: «Código TOTP copiado. El portapapeles se borrará en 30 s.» En una
+contraseña, este botón sigue a **Copiar la contraseña** y **Copiar el usuario**; en un secreto de tipo Código TOTP, es la acción principal.
 
 ![Ficha de una contraseña con su código TOTP, el anillo y los segundos restantes](/assets/captures/code-totp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ficha de una contraseña con su código TOTP, el anillo y los segundos restantes](/assets/captures/code-totp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -49,12 +45,12 @@ Mostrar un código no retrasa el bloqueo automático de la bóveda.
 
 ## Sustituir o retirar un TOTP { #remplacer-ou-retirer-un-totp }
 
-Abra el secreto y, luego, **Modifier**. El campo **Double authentification (TOTP)** está vacío: la
+Abra el secreto y, luego, **Modificar**. El campo **Autenticación en dos pasos (TOTP)** está vacío: la
 clave actual nunca se vuelve a mostrar.
 
 - Déjelo vacío para conservar el TOTP actual.
 - Pegue una clave o dirección nueva para sustituirlo.
-- Marque **Retirer le TOTP actuel** (*Quitar el TOTP actual*) para eliminarlo.
+- Marque **Quitar el TOTP actual** para eliminarlo.
 
 ## Qué se admite { #ce-qui-est-accepte }
 

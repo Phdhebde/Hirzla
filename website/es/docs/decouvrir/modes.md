@@ -80,8 +80,7 @@ casillero y no puede concedérselo. Consulte [Casilleros compartidos y roles](..
 Desde la 2.1.0, un dispositivo adicional (un segundo equipo, por ejemplo) puede unirse a su
 cuenta: recibe sus casilleros compartidos, no su casillero personal, y conserva su propia
 contraseña maestra. En un equipo, el dispositivo que se une pasa por la línea de comandos
-(`hirzla coffres enroler`); la aprobación se hace en la aplicación, **Serveur › Ajouter un
-appareil** (*Servidor › Añadir un dispositivo*). Consulte [Sus dispositivos](../equipe/appareils.md).
+(`hirzla coffres enroler`); la aprobación se hace en la aplicación, **Servidor › Añadir un dispositivo**. Consulte [Sus dispositivos](../equipe/appareils.md).
 
 ## Pasar de un modo a otro { #passer-de-lun-a-lautre }
 

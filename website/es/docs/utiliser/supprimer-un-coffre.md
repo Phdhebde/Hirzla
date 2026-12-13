@@ -17,21 +17,19 @@ dispositivo, lo que se elimina no se puede recuperar.
 ## Desde la aplicación { #depuis-lapplication }
 
 1. Muestre la bóveda que desea eliminar (su pestaña, si tiene varias) y desbloquéela.
-2. Abra **Réglages › Données › Supprimer ce coffre** (*Ajustes › Datos › Eliminar esta
-   bóveda*) y haga clic en **Supprimer ce coffre…** (*Eliminar esta bóveda…*).
-3. El cuadro de diálogo **Supprimer « alias »** (*Eliminar «alias»*) recuerda lo que se perderá.
-   El botón muestra **Supprimer (5)** (*Eliminar (5)*) y permanece atenuado durante 5 segundos;
-   luego pasa a **Supprimer** (*Eliminar*). Haga clic en él.
-4. Segunda confirmación: escriba la **Mot de passe maître** (*Contraseña maestra*) y haga clic en
-   **Supprimer avec le mot de passe** (*Eliminar con la contraseña*), o use un método registrado
+2. Abra **Ajustes › Datos › Eliminar esta bóveda** y haga clic en **Eliminar esta bóveda…**.
+3. El cuadro de diálogo **Eliminar «alias»** recuerda lo que se perderá.
+   El botón muestra **Eliminar (5)** y permanece atenuado durante 5 segundos;
+   luego pasa a **Eliminar**. Haga clic en él.
+4. Segunda confirmación: escriba la **Contraseña maestra** y haga clic en
+   **Eliminar con la contraseña**, o use un método registrado
    (**Supprimer avec Windows Hello**, *Eliminar con Windows Hello*; **Supprimer avec Touch ID**,
    *Eliminar con Touch ID*; **Supprimer avec Clé de sécurité FIDO2**, *Eliminar con llave de
    seguridad FIDO2*).
-5. La aplicación anuncia «Coffre supprimé de ce poste.» (*Bóveda eliminada de este equipo.*) y
+5. La aplicación anuncia «Bóveda eliminada de este equipo.» y
    luego muestra la bóveda predeterminada, o la pantalla de creación si no queda ninguna.
 
-Si falla (contraseña incorrecta, gesto cancelado), el mensaje termina con «Rien n'a été
-supprimé.» (*No se ha eliminado nada.*) y puede volver a intentarlo.
+Si falla (contraseña incorrecta, gesto cancelado), el mensaje termina con «No se ha eliminado nada.» y puede volver a intentarlo.
 
 ### La prueba de 60 segundos { #la-preuve-de-60-secondes }
 
@@ -49,7 +47,7 @@ hirzla coffres supprimer ALIAS
 
 El comando muestra la advertencia, espera 5 segundos, le hace **volver a escribir el alias** y
 luego pide la contraseña maestra. Requiere un terminal: ninguna opción permite ejecutarlo en un
-script. Responde «Coffre « ALIAS » supprimé de cet appareil.» (*Bóveda «ALIAS» eliminada de este
+script. Responde «Coffre “ ALIAS ” supprimé de cet appareil.» (*Bóveda «ALIAS» eliminada de este
 dispositivo.*).
 
 No lo confunda con `hirzla coffres retirer ALIAS`, que solo retira la bóveda de la lista y
@@ -81,9 +79,8 @@ changent de clé.» (*Este equipo sigue inscrito en el servidor. Revóquelo desd
 de certificación, Servidor › Sus dispositivos, para que los casilleros compartidos cambien de
 clave.*)
 
-1. En otro de sus dispositivos de certificación, abra **Serveur › Vos appareils** (*Servidor ›
-   Sus dispositivos*).
-2. Haga clic en **Révoquer** (*Revocar*) en la fila del dispositivo eliminado. Los casilleros
+1. En otro de sus dispositivos de certificación, abra **Servidor › Sus dispositivos**.
+2. Haga clic en **Revocar** en la fila del dispositivo eliminado. Los casilleros
    compartidos cambian de clave.
 
 Consulte [Sus dispositivos](../equipe/appareils.md). Si el equipo eliminado era su único

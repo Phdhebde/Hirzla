@@ -39,13 +39,12 @@ di errore non aggiornato che mostra un database rifiutato, si trovano in
 2. Installi Hirzla e crei la Sua cassaforte ([Primi passi](../utiliser/index.md)).
 3. Apra Réglages › Données › Importer, poi faccia clic su **Importer depuis KeePass (KDBX)…**
    (*Importa da KeePass (KDBX)…*). Al termine della creazione della cassaforte, la scheda
-   **Importer** (*Importa*) della schermata «Votre coffre est prêt» (*La Sua cassaforte è
-   pronta*) porta allo stesso punto.
-4. Faccia clic su **Choisir la base…** (*Scegli il database…*) e selezioni il file `.kdbx`.
-5. Inserisca la **Mot de passe de la base KeePass** (*Password del database KeePass*). Se il
-   database usa un file chiave, faccia clic su **Fichier clé…** (*File chiave…*) e lo scelga;
+   **Importa** della schermata «La Sua cassaforte è pronta» porta allo stesso punto.
+4. Faccia clic su **Scegli il database…** e selezioni il file `.kdbx`.
+5. Inserisca la **Password del database KeePass**. Se il
+   database usa un file chiave, faccia clic su **File chiave…** e lo scelga;
    lasci vuota la password se il database non ne ha una.
-6. Faccia clic su **Importer**. Il resoconto indica il numero di segreti creati e ciò che non è
+6. Faccia clic su **Importa**. Il resoconto indica il numero di segreti creati e ciò che non è
    stato possibile riprendere.
 
 ![Finestra di importazione di un database KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -62,11 +61,11 @@ secondo le Sue esigenze.
 
 | In KeePass | In Hirzla |
 | --- | --- |
-| Una voce | Un segreto di tipo **Mot de passe** (*Password*); una voce senza nome utente, password, indirizzo né codice monouso diventa una **Note** (*Nota*) |
+| Una voce | Un segreto di tipo **Password**; una voce senza nome utente, password, indirizzo né codice monouso diventa una **Nota** |
 | Titolo | Titolo; in mancanza, il nome host dell'indirizzo, poi il nome utente, poi «Sans titre» (*Senza titolo*) |
 | Nome utente, password | Nome utente, password |
 | URL | Indirizzo web, usato dall'estensione per la compilazione |
-| Note | Note |
+| Nota | Nota |
 | Gruppo | **Cartella** dell'armadietto personale, con la stessa struttura |
 | Etichette (tag) | Etichette |
 | Campi personalizzati | Campi personalizzati, protetti se lo erano in KeePass |

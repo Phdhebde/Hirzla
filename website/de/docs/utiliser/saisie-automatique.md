@@ -22,8 +22,7 @@ X11-Sitzung**.
 | Linux, Wayland-Sitzung | Nein, auch nicht mit XWayland: Eine Wayland-Sitzung verbirgt ihre Fenster vor X-Programmen |
 | macOS | Nein |
 
-Auf einem nicht unterstützten System erscheint die Schaltfläche **Saisir dans une application…**
-(*In eine Anwendung eingeben …*) nicht in der Detailansicht des Geheimnisses.
+Auf einem nicht unterstützten System erscheint die Schaltfläche **In eine Anwendung eingeben…** nicht in der Detailansicht des Geheimnisses.
 
 !!! warning "Noch nicht verfügbar"
     Spezifiziert (ADR 0072), aber noch nicht programmiert: Auto-Type unter macOS.
@@ -32,15 +31,14 @@ Auf einem nicht unterstützten System erscheint die Schaltfläche **Saisir dans 
 
 1. Setzen Sie in der anderen Anwendung den Cursor in das gewünschte Feld.
 2. Kehren Sie zu Hirzla zurück, öffnen Sie die Detailansicht des Geheimnisses und klicken Sie auf
-   **Saisir dans une application…**.
-3. Wählen Sie unter **Que saisir ?** (*Was eingeben?*) den Wert und klicken Sie dann auf
-   **Continuer** (*Weiter*).
+   **In eine Anwendung eingeben…**.
+3. Wählen Sie unter **Was soll eingegeben werden?** den Wert und klicken Sie dann auf
+   **Weiter**.
 4. Das Hirzla-Fenster wird minimiert. Die Anwendung, die innerhalb von 3 Sekunden die Tastatur
-   übernimmt, wird erkannt; dann kehrt Hirzla zurück und zeigt „Hirzla va saisir … de « titre »
-   dans :“ (*Hirzla gibt … von „Titel“ ein in:*), gefolgt vom Namen der Anwendung, ihrem Pfad und
+   übernimmt, wird erkannt; dann kehrt Hirzla zurück und zeigt „Hirzla gibt … von ‚titre‘ ein in:“, gefolgt vom Namen der Anwendung, ihrem Pfad und
    dem Titel ihres Fensters.
 5. Prüfen Sie, ob es wirklich die erwartete Anwendung ist, und klicken Sie dann auf **Saisir**
-   (*Eingeben*). Andernfalls **Annuler** (*Abbrechen*).
+   (*Eingeben*). Andernfalls **Abbrechen**.
 6. Hirzla tippt den Wert und meldet „Saisi dans … Validez vous-même dans l'application.“
    (*Eingegeben in … Bestätigen Sie selbst in der Anwendung.*). Bestätigen Sie in der Anwendung.
 
@@ -55,12 +53,12 @@ Tastaturfokus dasselbe ist wie das angekündigte. Hat es sich geändert, wird ni
 
 ## Was eingegeben werden kann { #ce-qui-peut-etre-saisi }
 
-| Typ des Geheimnisses | Angebotene Auswahl unter „Que saisir ?“ |
+| Typ des Geheimnisses | Angebotene Auswahl unter „Was soll eingegeben werden?“ |
 | --- | --- |
-| Passwort | „L'identifiant, Tab, puis le mot de passe“ (*Benutzername, Tab, dann Passwort*), „Le mot de passe“ (*Das Passwort*), „L'identifiant“ (*Der Benutzername*), „Le contenu ou les notes (une seule ligne)“ (*Der Inhalt oder die Notizen (nur eine Zeile)*) |
-| Notiz | „Le contenu ou les notes (une seule ligne)“ |
-| SSH-Schlüssel | „La phrase de passe“ (*Die Passphrase*) |
-| TOTP-Code | „L'identifiant“ (der Code selbst wird nicht angeboten) |
+| Passwort | „Den Benutzernamen, Tab, dann das Passwort“, „Das Passwort“, „Den Benutzernamen“, „Den Inhalt oder die Notizen (eine einzige Zeile)“ |
+| Notiz | „Den Inhalt oder die Notizen (eine einzige Zeile)“ |
+| SSH-Schlüssel | „Die Passphrase“ |
+| TOTP-Code | „Den Benutzernamen“ (der Code selbst wird nicht angeboten) |
 | SSH-Verbindung, RDP-Verbindung, Passkey | Keine: Die Schaltfläche erscheint nicht |
 
 Angeboten wird nur, was ein ausgefülltes Feld hat. Ein Geheimnis im Papierkorb lässt sich nicht
@@ -69,21 +67,18 @@ enthalten: Eine mehrzeilige Notiz wird abgelehnt.
 
 !!! warning "Noch nicht verfügbar"
     Spezifiziert (ADR 0072), aber noch nicht programmiert: die Eingabe des TOTP-Einmalcodes.
-    Kopieren Sie den Code in der Detailansicht mit **Copier le code TOTP** (*TOTP-Code kopieren*).
+    Kopieren Sie den Code in der Detailansicht mit **TOTP-Code kopieren**.
 
 ## Die Warnung und Terminals { #lavertissement-et-les-terminaux }
 
-- In der Warnung überspringt das Kästchen **Ne plus m'avertir pour cette application** (*Für diese
-  Anwendung nicht mehr warnen*) diesen Schritt beim nächsten Mal: Hirzla tippt, sobald die
+- In der Warnung überspringt das Kästchen **Für diese Anwendung nicht mehr warnen** diesen Schritt beim nächsten Mal: Hirzla tippt, sobald die
   Anwendung erkannt ist. Die Liste dieser Anwendungen gilt nur für diesen Rechner. Sie verwalten
   sie unter **Réglages › Général › Sur ce poste › Applications sans avertissement de saisie**
   (*Einstellungen › Allgemein › Auf diesem Rechner › Anwendungen ohne Eingabewarnung*; **Avertir
   de nouveau**, *Wieder warnen*, **Avertir de nouveau pour toutes**, *Für alle wieder warnen*).
   Siehe [Einstellungen](reglages.md).
 - Bei einem Terminal oder einer Konsole (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty …)
-  erscheint die Warnung immer, mit dem Hinweis „C'est un terminal : ce qui y est saisi peut
-  rester dans l'historique des commandes.“ (*Dies ist ein Terminal: Was dort eingegeben wird, kann
-  im Befehlsverlauf bleiben.*). Das Kästchen wird dort nicht angeboten.
+  erscheint die Warnung immer, mit dem Hinweis „Dies ist ein Terminal: Was dort eingegeben wird, kann im Befehlsverlauf bleiben.“ Das Kästchen wird dort nicht angeboten.
 
 ## Einschränkungen { #limites }
 

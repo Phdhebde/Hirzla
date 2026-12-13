@@ -6,10 +6,9 @@ description: Todos los ajustes de la aplicación Hirzla, pestaña por pestaña (
 # Referencia de los ajustes
 
 Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.2.0, con su valor
-predeterminado y el lugar donde se guarda. Abra **Réglages** (*Ajustes*) en el panel
-izquierdo: sus tres pestañas, **Général** (*General*), **Sécurité** (*Seguridad*) y **Données**
-(*Datos*), se recorren con el ratón o con ++arrow-left++ y ++arrow-right++. Los ajustes del modo
-Servidor están en la vista **Serveur** (*Servidor*).
+predeterminado y el lugar donde se guarda. Abra **Ajustes** en el panel
+izquierdo: sus tres pestañas, **General**, **Seguridad** y **Datos**, se recorren con el ratón o con ++arrow-left++ y ++arrow-right++. Los ajustes del modo
+Servidor están en la vista **Servidor**.
 
 Los ajustes se guardan en tres lugares:
 
@@ -28,8 +27,8 @@ Los ajustes se guardan en tres lugares:
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
-| Thème (*Tema*) | Celui du système (*El del sistema*), Clair (*Claro*), Sombre (*Oscuro*) | El del sistema |
-| Durée d'affichage d'un secret révélé (*Duración de visualización de un secreto revelado*) | 5, 10, 15 o 30 segundos | 15 segundos |
+| Tema | El del sistema, Claro, Oscuro | El del sistema |
+| Tiempo de visualización de un secreto revelado | 5, 10, 15 o 30 segundos | 15 segundos |
 
 Estas dos opciones se aplican de inmediato.
 
@@ -37,17 +36,14 @@ Estas dos opciones se aplican de inmediato.
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |
-| Garder Hirzla dans la zone de notification (*Mantener Hirzla en el área de notificación*) | Marcado o no | Marcado |
-| Applications sans avertissement de saisie (*Aplicaciones sin aviso de escritura*) | Lista de las aplicaciones para las que marcó «Ne plus m'avertir pour cette application» (*No volver a avisarme para esta aplicación*) | Vacía |
+| Mantener Hirzla en el área de notificación | Marcado o no | Marcado |
+| Aplicaciones sin aviso de escritura | Lista de las aplicaciones para las que marcó «No volver a avisarme para esta aplicación» | Vacía |
 
 Si está marcado, cerrar la ventana la oculta sin bloquear la bóveda; si no, cerrar la ventana
-bloquea la bóveda y cierra Hirzla. En un escritorio sin área de notificación, la ayuda indica «Ce
-bureau n'a pas de zone de notification : fermer la fenêtre verrouille le coffre et arrête
-Hirzla.» (*Este escritorio no tiene área de notificación: cerrar la ventana bloquea la bóveda y
-cierra Hirzla.*). Consulte [Bloquear y desbloquear](deverrouillage.md).
+bloquea la bóveda y cierra Hirzla. En un escritorio sin área de notificación, la ayuda indica «Este escritorio no tiene área de notificación: cerrar la ventana bloquea la bóveda y cierra Hirzla.» Consulte [Bloquear y desbloquear](deverrouillage.md).
 
-En la lista de aplicaciones, **Avertir de nouveau** (*Volver a avisar*) restablece el aviso para
-una aplicación, y **Avertir de nouveau pour toutes** (*Volver a avisar para todas*), para todas.
+En la lista de aplicaciones, **Volver a avisar** restablece el aviso para
+una aplicación, y **Volver a avisar para todas**, para todas.
 Consulte [Escritura automática](saisie-automatique.md).
 
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -68,8 +64,7 @@ Haga clic en **Enregistrer les réglages** (*Guardar los ajustes*; «Réglages d
 enregistrés.», *Ajustes de la bóveda guardados.*). Estos ajustes se guardan en la bóveda. La
 bóveda también se bloquea cuando sale de Hirzla.
 
-La tarjeta muestra también la «Version du noyau» (*Versión del núcleo*) y la «Version de
-l'application» (*Versión de la aplicación*).
+La tarjeta muestra también la «Versión del núcleo» y la «Versión de la aplicación».
 
 En la línea de comandos, `hirzla settings` admite valores fuera de estas listas: bloqueo de
 30 segundos a 24 horas, portapapeles de 5 a 600 segundos. Un valor así aparece tal cual en la
@@ -86,19 +81,18 @@ lista de la aplicación.
 
 ### Contraseña maestra { #mot-de-passe-maitre }
 
-Campos «Mot de passe actuel» (*Contraseña actual*), «Nouveau mot de passe» (*Nueva contraseña*;
-12 caracteres como mínimo) y «Confirmation» (*Confirmación*), botón **Changer le mot de passe**
-(*Cambiar la contraseña*). El núcleo vuelve a sellar la clave de la bóveda; sus secretos no se
+Campos «Contraseña actual», «Nouveau mot de passe» (*Nueva contraseña*;
+12 caracteres como mínimo) y «Confirmación», botón **Cambiar la contraseña**. El núcleo vuelve a sellar la clave de la bóveda; sus secretos no se
 vuelven a cifrar, y la contraseña anterior ya no desbloquea la bóveda.
 
 ### Desbloqueo { #deverrouillage }
 
 | Elemento | Predeterminado |
 | --- | --- |
-| Lista de los métodos y su estado | Solo la contraseña maestra, «Toujours valable» (*Siempre válido*) |
-| Autoriser Windows Hello / Touch ID (*Permitir Windows Hello / Touch ID*) | Desmarcado (se guarda en este equipo) |
+| Lista de los métodos y su estado | Solo la contraseña maestra, «Siempre válida» |
+| Permitir Windows Hello / Touch ID | Desmarcado (se guarda en este equipo) |
 | Ajouter Clé de sécurité FIDO2… / Windows Hello… / Touch ID… (*Añadir llave de seguridad FIDO2… / Windows Hello… / Touch ID…*) | Según lo que permita el equipo |
-| Retirer (*Retirar*) | Solo en el último método |
+| Quitar | Solo en el último método |
 
 Consulte [Bloquear y desbloquear](deverrouillage.md).
 
@@ -106,27 +100,23 @@ Consulte [Bloquear y desbloquear](deverrouillage.md).
 
 | Ajuste | Límites | Predeterminado |
 | --- | --- | --- |
-| Parts à créer (*Fragmentos que crear*) | 2 a 16 | 3 |
-| Parts nécessaires (*Fragmentos necesarios*) | 2 a 16 | 2 |
+| Fragmentos que crear | 2 a 16 | 3 |
+| Fragmentos necesarios | 2 a 16 | 2 |
 
-**Créer le kit…** (*Crear el kit…*) escribe los fragmentos en una carpeta elegida; pasa a ser
-**Remplacer le kit…** (*Sustituir el kit…*) cuando existe un kit. **Retirer le kit** (*Retirar el
-kit*) lo elimina. Consulte [Kit de recuperación y contraseña maestra](recouvrement.md).
+**Crear el kit…** escribe los fragmentos en una carpeta elegida; pasa a ser
+**Sustituir el kit…** cuando existe un kit. **Quitar el kit** lo elimina. Consulte [Kit de recuperación y contraseña maestra](recouvrement.md).
 
 ### Protección de los procesos { #protection-des-processus }
 
-Una tabla, de solo lectura, indica para el **Noyau** (*Núcleo*) y la **Application**
-(*Aplicación*) el estado de tres medidas del sistema:
+Una tabla, de solo lectura, indica para el **Núcleo** y la **Aplicación** el estado de tres medidas del sistema:
 
 | Medida | Significado |
 | --- | --- |
-| Mémoire hors fichier d'échange (*Memoria fuera del archivo de paginación*) | La memoria del proceso no se escribe en el disco |
-| Vidages mémoire interdits (*Volcados de memoria prohibidos*) | Un bloqueo del programa no escribe la memoria en un archivo |
-| Traçage interdit (*Depuración prohibida*) | Otro programa no puede leer la memoria del proceso |
+| Memoria fuera del archivo de intercambio | La memoria del proceso no se escribe en el disco |
+| Volcados de memoria prohibidos | Un bloqueo del programa no escribe la memoria en un archivo |
+| Rastreo prohibido | Otro programa no puede leer la memoria del proceso |
 
-Cada medida está «Appliquée» (*Aplicada*), «Partielle» (*Parcial*), «Impossible sur ce système»
-(*Imposible en este sistema*), «Échec» (*Fallo*) o «Non tentée (moteur web)» (*No intentada,
-motor web*). El bloqueo de la memoria solo es posible en Linux, y solo si el sistema lo permite
+Cada medida está «Aplicada», «Parcial», «Imposible en este sistema», «Error» o «No intentada (motor web)». El bloqueo de la memoria solo es posible en Linux, y solo si el sistema lo permite
 (`LimitMEMLOCK=infinity` para el servicio, por ejemplo): consulte
 [Modelo de amenazas y limitaciones](../securite/modele-de-menace.md).
 
@@ -134,21 +124,21 @@ motor web*). El bloqueo de la memoria solo es posible en Linux, y solo si el sis
 
 | Tarjeta | Qué hace | Página |
 | --- | --- | --- |
-| Importer (*Importar*) | **Importer un fichier CSV…** (*Importar un archivo CSV…*), **Importer depuis KeePass (KDBX)…** (*Importar desde KeePass, KDBX…*), **Importer un export de casier…** (*Importar una exportación de casillero…*); todo va al casillero personal, salvo la exportación de casillero, que crea un casillero nuevo | [Importar](importer.md) |
-| Export chiffré d'un casier (*Exportación cifrada de un casillero*) | «Casier» (*Casillero*) y luego «Phrase de passe tirée par Hirzla (huit mots, recommandé)» (*Frase de contraseña generada por Hirzla, ocho palabras, recomendado*; predeterminado) o «Mot de passe choisi» (*Contraseña elegida*; 16 caracteres como mínimo), y **Exporter…** (*Exportar…*) | [Exportar un casillero](exporter-un-casier.md) |
-| Supprimer ce coffre (*Eliminar esta bóveda*) | **Supprimer ce coffre…** (*Eliminar esta bóveda…*) borra de este equipo la bóveda mostrada, tras dos confirmaciones | [Eliminar una bóveda](supprimer-un-coffre.md) |
+| Importar | **Importar un archivo CSV…**, **Importar desde KeePass (KDBX)…**, **Importar una exportación de casillero…**; todo va al casillero personal, salvo la exportación de casillero, que crea un casillero nuevo | [Importar](importer.md) |
+| Exportación cifrada de un casillero | «Casillero» y luego «Phrase de passe tirée par Hirzla (huit mots, recommandé)» (*Frase de contraseña generada por Hirzla, ocho palabras, recomendado*; predeterminado) o «Mot de passe choisi» (*Contraseña elegida*; 16 caracteres como mínimo), y **Exportar…** | [Exportar un casillero](exporter-un-casier.md) |
+| Eliminar esta bóveda | **Eliminar esta bóveda…** borra de este equipo la bóveda mostrada, tras dos confirmaciones | [Eliminar una bóveda](supprimer-un-coffre.md) |
 
 ## Vista Servidor { #vue-serveur }
 
-En modo Servidor, los ajustes de la conexión están en **Serveur**, no en **Réglages**:
+En modo Servidor, los ajustes de la conexión están en **Servidor**, no en **Ajustes**:
 
 | Ajuste | Opciones | Predeterminado | Se guarda |
 | --- | --- | --- | --- |
-| Synchronisation automatique (*Sincronización automática*) | Désactivée (*Desactivada*), Toutes les minutes (*Cada minuto*), Toutes les 5 minutes (*Cada 5 minutos*), Toutes les 15 minutes (*Cada 15 minutos*), Toutes les heures (*Cada hora*) | Cada 5 minutos | En la ventana, en este equipo |
-| Nom affiché (*Nombre visible*; tarjeta Votre identité, *Su identidad*) | Texto libre, **Enregistrer le nom** (*Guardar el nombre*) | Ninguno | Firmado e inscrito en el registro del servidor |
+| Sincronización automática | Desactivada, Cada minuto, Cada 5 minutos, Cada 15 minutos, Cada hora | Cada 5 minutos | En la ventana, en este equipo |
+| Nom affiché (*Nombre visible*; tarjeta Votre identité, *Su identidad*) | Texto libre, **Guardar el nombre** | Ninguno | Firmado e inscrito en el registro del servidor |
 
 El núcleo solo se conecta al servidor durante una sincronización o una acción de uso compartido, y
-solo con el servidor vinculado. El botón **Synchroniser** (*Sincronizar*), en la parte superior de
+solo con el servidor vinculado. El botón **Sincronizar**, en la parte superior de
 la ventana, inicia una sincronización en cualquier momento. Consulte
 [Unirse a un servidor](../equipe/index.md).
 

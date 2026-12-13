@@ -87,7 +87,7 @@ Sachlich, nüchtern, direkt, mit **Siezen** (im Französischen *vouvoiement*).
 
 | So schreiben wir | So nicht |
 | --- | --- |
-| „Le coffre est verrouillé.“ (*Der Tresor ist gesperrt.*) | „Oups, votre coffre est fermé !“ (*Hoppla, Ihr Tresor ist zu!*) |
+| „Der Tresor ist gesperrt.“ | „Oups, votre coffre est fermé !“ (*Hoppla, Ihr Tresor ist zu!*) |
 | „Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire.“ (*Zugriff verweigert: Ihre Rolle umfasst dieses Schließfach nicht. Bitten Sie seinen Eigentümer um Zugriff.*) | Eine vage Meldung oder eine, die einem Angreifer nützliche Einzelheiten verrät |
 | „Conçu selon les recommandations de l'ANSSI. Ni certifié ni qualifié à ce jour.“ (*Nach den Empfehlungen der ANSSI, der französischen Cybersicherheitsbehörde, entwickelt. Bis heute weder zertifiziert noch qualifiziert.*) | „ANSSI-zertifiziert“, „qualifiziert“, „konform“ mit einem Regelwerk |
 | Was das Produkt tatsächlich tut, mit seinen Grenzen | „Sicherheit auf militärischem Niveau“, „unverletzlich“, „unknackbar“ |

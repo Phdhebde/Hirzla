@@ -19,7 +19,7 @@ le note: indicano se il server deve essere aggiornato prima.
 
 1. Scarichi il file della nuova versione e lo verifichi
    ([Scaricare](index.md#verifier-le-fichier-telecharge)).
-2. Blocchi la cassaforte e chiuda Hirzla (menu dell'area di notifica › **Quitter** (*Esci*)).
+2. Blocchi la cassaforte e chiuda Hirzla (menu dell'area di notifica › **Esci**).
 3. Installi la nuova versione:
 
     | Sistema | Comando o azione |
@@ -44,9 +44,7 @@ nucleo accetta solo gli eseguibili del proprio manifesto. Aggiorni anche l'esten
 browser con lo zip della stessa versione
 ([Estensione](extension.md#mettre-a-jour-lextension)).
 
-Se, subito dopo un aggiornamento, l'applicazione o `hirzla` mostra «Accès refusé : cette
-application n'est pas autorisée à parler au noyau» (*Accesso negato: questa applicazione non è
-autorizzata a comunicare con il nucleo*), significa che il nucleo della versione precedente è
+Se, subito dopo un aggiornamento, l'applicazione o `hirzla` mostra «Accesso negato: questa applicazione non è autorizzata a comunicare con il nucleo», significa che il nucleo della versione precedente è
 ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
 
 !!! warning "Limitazione"

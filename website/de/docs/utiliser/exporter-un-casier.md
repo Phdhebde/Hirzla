@@ -12,18 +12,14 @@ Befehlszeile. Hirzla hat keinen Klartext-Export.
 
 ## Exportieren { #exporter }
 
-1. Öffnen Sie **Réglages › Données › Export chiffré d'un casier** (*Einstellungen › Daten ›
-   Verschlüsselter Export eines Schließfachs*).
-2. Wählen Sie das **Casier** (*Schließfach*).
-3. Behalten Sie unter **Mot de passe de l'export** (*Exportpasswort*) die Option **Phrase de passe
-   tirée par Hirzla (huit mots, recommandé)** (*Von Hirzla erzeugte Passphrase (acht Wörter,
-   empfohlen)*) bei, oder wählen Sie **Mot de passe choisi** (*Selbst gewähltes Passwort*) und
+1. Öffnen Sie **Einstellungen › Daten › Verschlüsselter Export eines Schließfachs**.
+2. Wählen Sie das **Schließfach**.
+3. Behalten Sie unter **Exportpasswort** die Option **Von Hirzla gezogene Passphrase (acht Wörter, empfohlen)** bei, oder wählen Sie **Gewähltes Passwort** und
    geben Sie es zweimal ein (mindestens 16 Zeichen, davon 8 verschiedene).
-4. Klicken Sie auf **Exporter…** (*Exportieren …*) und wählen Sie, wo die Datei `.hirzla-export`
+4. Klicken Sie auf **Exportieren…** und wählen Sie, wo die Datei `.hirzla-export`
    gespeichert wird.
 5. Das Ergebnis zeigt den Pfad der Datei, die Anzahl der Geheimnisse und Anhänge und bei einer
-   erzeugten Passphrase „Phrase de passe de l'export, affichée une seule fois :“ (*Passphrase des
-   Exports, wird nur einmal angezeigt:*). Notieren Sie sie oder klicken Sie auf **Copier**
+   erzeugten Passphrase „Passphrase des Exports, nur einmal angezeigt:“. Notieren Sie sie oder klicken Sie auf **Copier**
    (*Kopieren*).
 
 Die erzeugte Passphrase besteht aus acht Wörtern aus der französischen Wortliste des Generators,
@@ -46,13 +42,12 @@ getrennt durch Bindestriche. Sie wird nur einmal angezeigt: Hirzla bewahrt sie n
 
 ## Erhaltenen Export importieren { #importer-un-export-recu }
 
-1. Öffnen Sie **Réglages › Données › Importer** (*Einstellungen › Daten › Importieren*) und
-   klicken Sie auf **Importer un export de casier…** (*Schließfach-Export importieren …*).
-2. Klicken Sie auf **Choisir le fichier…** (*Datei auswählen …*).
-3. Geben Sie das **Mot de passe de l'export** ein. Vergeben Sie bei Bedarf einen **Nom du nouveau
-   casier (facultatif)** (*Name des neuen Schließfachs (optional)*); andernfalls wird der Name des
+1. Öffnen Sie **Einstellungen › Daten › Importieren** und
+   klicken Sie auf **Schließfachexport importieren…**.
+2. Klicken Sie auf **Datei auswählen…**.
+3. Geben Sie das **Exportpasswort** ein. Vergeben Sie bei Bedarf einen **Name des neuen Schließfachs (optional)**; andernfalls wird der Name des
    Exports übernommen.
-4. Klicken Sie auf **Importer** (*Importieren*). Die Anwendung meldet „Nouveau casier créé : N
+4. Klicken Sie auf **Importieren**. Die Anwendung meldet „Nouveau casier créé : N
    secret(s), N pièce(s) jointe(s).“ (*Neues Schließfach erstellt: N Geheimnis(se), N
    Anhang/Anhänge.*).
 
@@ -79,7 +74,7 @@ Siehe [Geheimnisse auf der Befehlszeile](../cli/secrets.md).
       Zugriff, behält er dennoch seine Kopie. Sie wird auch nicht synchronisiert: Spätere
       Änderungen sind darin nicht enthalten.
     - Die **geteilten Schließfächer** eines Servers lassen sich noch nicht exportieren. Die Liste
-      **Casier** bietet sie an, aber der Kern lehnt den Export ab. Nur die Schließfächer des
+      **Schließfach** bietet sie an, aber der Kern lehnt den Export ab. Nur die Schließfächer des
       Tresors (persönliches Schließfach und importierte Schließfächer) lassen sich exportieren.
     - Ein importiertes Schließfach ist ein Schließfach des Tresors, nie ein geteiltes
       Schließfach des Servers.

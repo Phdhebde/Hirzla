@@ -29,11 +29,9 @@ en el formulario de creación o de modificación.
 
 ## Crear un secreto { #creer-un-secret }
 
-1. Haga clic en **Nouveau secret** (*Nuevo secreto*), o pulse ++ctrl+n++.
-2. Elija el **Type** (*Tipo*): **Mot de passe** (*Contraseña*), **Note** (*Nota*), **Connexion
-   SSH** (*Conexión SSH*), **Connexion RDP** (*Conexión RDP*), **Clé SSH** (*Clave SSH*) o **Code
-   TOTP** (*Código TOTP*). Los campos se adaptan al tipo.
-3. Rellene los campos y haga clic en **Enregistrer** (*Guardar*).
+1. Haga clic en **Nuevo secreto**, o pulse ++ctrl+n++.
+2. Elija el **Tipo**: **Contraseña**, **Nota**, **Conexión SSH**, **Conexión RDP**, **Clave SSH** o **Código TOTP**. Los campos se adaptan al tipo.
+3. Rellene los campos y haga clic en **Guardar**.
 
 ![Formulario Nouveau secret: usuario, contraseña con el generador abierto, TOTP, direcciones web y etiquetas](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Formulario Nouveau secret: usuario, contraseña con el generador abierto, TOTP, direcciones web y etiquetas](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -42,19 +40,19 @@ Los campos de una **contraseña**:
 
 | Campo | Función |
 | --- | --- |
-| Titre (*Título*) | Obligatorio. Es el nombre que se muestra en la lista. |
-| Casier (*Casillero*) | Solo aparece si puede escribir en varios casilleros. |
-| Identifiant (*Usuario*) | El nombre de usuario o la dirección de correo electrónico de la cuenta. |
-| Mot de passe (*Contraseña*) | **Afficher** (*Mostrar*) muestra lo escrito; **Générer** (*Generar*) abre el generador debajo del campo. |
+| Título | Obligatorio. Es el nombre que se muestra en la lista. |
+| Casillero | Solo aparece si puede escribir en varios casilleros. |
+| Usuario | El nombre de usuario o la dirección de correo electrónico de la cuenta. |
+| Contraseña | **Mostrar** muestra lo escrito; **Generar** abre el generador debajo del campo. |
 | Double authentification (TOTP) (*Doble autenticación, TOTP*) | La dirección `otpauth://totp/…` o la clave base32 que da el sitio. |
 | Adresses web (une par ligne) (*Direcciones web, una por línea*) | Los sitios donde la extensión ofrecerá este usuario. |
 | Étiquettes (séparées par des virgules) (*Etiquetas, separadas por comas*) | Palabras para clasificar y encontrar el secreto. |
-| Notes (*Notas*) | Texto libre, sellado como la contraseña. |
-| Favori (*Favorito*) | Añade el secreto a los favoritos. |
+| Notas | Texto libre, sellado como la contraseña. |
+| Favorito | Añade el secreto a los favoritos. |
 
-Debajo del campo de la contraseña, **Générer** propone un valor generado según un perfil («Par
+Debajo del campo de la contraseña, **Generar** propone un valor generado según un perfil («Par
 défaut», *Predeterminado*; «Longue durée, 256 bits», *Larga duración, 256 bits*…) con su
-entropía: **Autre valeur** (*Otro valor*) genera uno nuevo y **Utiliser** (*Usar*) lo coloca en el
+entropía: **Otro valor** genera uno nuevo y **Usar** lo coloca en el
 campo. Consulte [Generador](generateur.md).
 
 Un secreto creado mientras se muestra una carpeta se guarda en esa carpeta. Si no, va a la raíz
@@ -78,34 +76,27 @@ en cuenta. Las direcciones y las etiquetas se pueden modificar desde la versión
 Haga clic en un secreto de la lista para abrir su ficha. Arriba aparecen el tipo, el casillero y
 la carpeta y, luego, el título. A la derecha:
 
-- la estrella **Ajouter aux favoris** (*Añadir a favoritos*) / **Retirer des favoris** (*Quitar de
-  favoritos*);
-- **Modifier** (*Modificar*);
-- el menú **⋯** («Autres actions», *Otras acciones*): **Déplacer…** (*Mover…*; si el casillero
-  tiene carpetas), **Historique** (*Historial*), **Mettre à la corbeille** (*Enviar a la
-  papelera*).
+- la estrella **Añadir a favoritos** / **Quitar de favoritos**;
+- **Modificar**;
+- el menú **⋯** («Más acciones»): **Déplacer…** (*Mover…*; si el casillero
+  tiene carpetas), **Historial**, **Mover a la papelera**.
 
-Debajo del título, las acciones más frecuentes del tipo: **Copier le mot de passe** (*Copiar la
-contraseña*), **Copier l'identifiant** (*Copiar el usuario*), **Copier le code TOTP** (*Copiar el
-código TOTP*), **Copier le contenu** (*Copiar el contenido*; nota) o **Copier la clé publique**
-(*Copiar la clave pública*; clave SSH), y **Saisir dans une application…** (*Escribir en una
-aplicación…*) cuando el sistema lo permite (consulte [Escritura automática](saisie-automatique.md)).
+Debajo del título, las acciones más frecuentes del tipo: **Copiar la contraseña**, **Copiar el usuario**, **Copiar el código TOTP**, **Copier le contenu** (*Copiar el contenido*; nota) o **Copier la clé publique**
+(*Copiar la clave pública*; clave SSH), y **Escribir en una aplicación…** cuando el sistema lo permite (consulte [Escritura automática](saisie-automatique.md)).
 
 ### Revelar un campo { #reveler-un-champ }
 
-Un campo secreto muestra puntos y el estado «Scellé» (*Sellado*). El botón con forma de ojo
-(«Révéler : mot de passe», *Revelar: contraseña*) lo desella: el estado pasa a «Descellé»
-(*Desellado*) y se muestra una cuenta atrás «Masqué dans 15 s» (*Se ocultará en 15 s*). El campo
+Un campo secreto muestra puntos y el estado «Sellado». El botón con forma de ojo
+(«Revelar: contraseña») lo desella: el estado pasa a «Desellado» y se muestra una cuenta atrás «Se ocultará en 15 s». El campo
 se oculta solo al final del plazo, configurable en **Réglages › Général › Affichage**
-(*Ajustes › General › Visualización*; 5, 10, 15 o 30 segundos). El mismo botón («Masquer :
-mot de passe», *Ocultar: contraseña*) lo vuelve a ocultar de inmediato.
+(*Ajustes › General › Visualización*; 5, 10, 15 o 30 segundos). El mismo botón («Ocultar: contraseña») lo vuelve a ocultar de inmediato.
 
-![Ficha de una contraseña desellada, con la cuenta atrás «Masqué dans 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Ficha de una contraseña desellada, con la cuenta atrás «Masqué dans 15 s»](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Ficha de una contraseña desellada, con la cuenta atrás «Se ocultará en 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ficha de una contraseña desellada, con la cuenta atrás «Se ocultará en 15 s»](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Copiar, y el portapapeles { #copier-et-le-presse-papiers }
 
-Cada campo tiene su botón de copia («Copier : mot de passe», *Copiar: contraseña*). La aplicación
+Cada campo tiene su botón de copia («Copiar: contraseña»). La aplicación
 anuncia, por ejemplo: «Mot de passe copié. Le presse-papiers sera effacé dans 30 s.» (*Contraseña
 copiada. El portapapeles se borrará en 30 s.*).
 
@@ -115,38 +106,35 @@ copiada. El portapapeles se borrará en 30 s.*).
 - Se borra tras el plazo, **solo si** el portapapeles todavía lo contiene: lo que haya copiado
   entretanto no se toca. También se borra al bloquear la bóveda y al salir de Hirzla.
 
-El plazo se ajusta en **Réglages › Sécurité › Coffre** (*Ajustes › Seguridad › Bóveda*): 10,
+El plazo se ajusta en **Ajustes › Seguridad › Bóveda**: 10,
 20, 30, 60, 120 o 300 segundos; 30 de forma predeterminada.
 
 ## Modificar un secreto { #modifier-un-secret }
 
-Haga clic en **Modifier**. El formulario «Modifier le secret» (*Modificar el secreto*) recoge el
+Haga clic en **Modificar**. El formulario «Modificar el secreto» recoge el
 título, el usuario, las direcciones y las etiquetas. Los valores sellados (contraseña, TOTP,
 notas) no se vuelven a mostrar:
 
 - deje el campo vacío para conservar el valor actual;
 - escriba un valor nuevo para sustituirlo;
-- marque **Effacer le mot de passe actuel** (*Borrar la contraseña actual*), **Retirer le TOTP
-  actuel** (*Quitar el TOTP actual*) o **Effacer les notes actuelles** (*Borrar las notas
-  actuales*) para eliminarlo.
+- marque **Borrar la contraseña actual**, **Quitar el TOTP actual** o **Borrar las notas actuales** para eliminarlo.
 
-La clave SSH y la llave de acceso no se pueden modificar: el botón **Modifier** no aparece.
+La clave SSH y la llave de acceso no se pueden modificar: el botón **Modificar** no aparece.
 
 ## Encontrar un secreto { #retrouver-un-secret }
 
 ### Lista y filtros { #liste-et-filtres }
 
-**Tous les secrets** (*Todos los secretos*) enumera los secretos activos de la bóveda. Encima de
-la lista, las pastillas filtran por tipo: **Tout** (*Todo*), **Mots de passe** (*Contraseñas*;
-códigos TOTP incluidos), **Clés SSH** (*Claves SSH*), **Connexions** (*Conexiones*), **Notes**
-(*Notas*). Las llaves de acceso solo aparecen en **Tout**.
+**Todos los secretos** enumera los secretos activos de la bóveda. Encima de
+la lista, las pastillas filtran por tipo: **Todo**, **Mots de passe** (*Contraseñas*;
+códigos TOTP incluidos), **Claves SSH**, **Conexiones**, **Notas**. Las llaves de acceso solo aparecen en **Todo**.
 
 Con el teclado: ++arrow-up++ y ++arrow-down++ recorren la lista, ++home++ y ++end++ van al primero
 y al último, ++enter++ pasa a la ficha.
 
 ### Búsqueda { #recherche }
 
-Escriba en «Filtrer la liste» (*Filtrar la lista*), en la parte superior de la ventana, o pulse
+Escriba en «Filtrar la lista», en la parte superior de la ventana, o pulse
 ++ctrl+f++. El núcleo busca en el título, el usuario, las direcciones y las etiquetas, en toda la
 bóveda, incluidos los casilleros compartidos que puede leer. No se busca en el contenido de las
 notas ni de las contraseñas.
@@ -159,42 +147,41 @@ lista filtrada.
 
 ### Paleta Ctrl+K { #palette-ctrlk }
 
-La paleta «Rechercher un secret ou une action» (*Buscar un secreto o una acción*) lleva
+La paleta «Buscar un secreto o una acción» lleva
 directamente a un secreto o a un comando:
 
 1. Pulse ++ctrl+k++ (++cmd+k++ en macOS), o haga clic en la tecla **Ctrl K** de la barra de
    búsqueda.
-2. Escriba unas letras. Los resultados se agrupan: «Favoris» (*Favoritos*; antes de escribir
-   nada), «Secrets» (*Secretos*), los secretos de las **demás bóvedas desbloqueadas** («Coffre
-   « alias »», *Bóveda «alias»*) y, luego, «Actions» (*Acciones*).
+2. Escriba unas letras. Los resultados se agrupan: «Favoritos» (*Favoritos*; antes de escribir
+   nada), «Secretos», los secretos de las **demás bóvedas desbloqueadas** («Coffre
+   « alias »», *Bóveda «alias»*) y, luego, «Acciones».
 3. ++enter++ abre el secreto; ++ctrl+enter++ copia su contraseña; ++arrow-up++ y ++arrow-down++
    eligen; ++escape++ cierra.
 
 Elegir un secreto de otra bóveda cambia a la pestaña de esa bóveda. Las acciones ofrecidas:
-«Nouveau secret», «Accueil» (*Inicio*), «Importer des secrets» (*Importar secretos*),
-«Générateur de mots de passe» (*Generador de contraseñas*), «Serveur» (*Servidor*), «Réglages»
-(*Ajustes*), «Verrouiller le coffre» (*Bloquear la bóveda*).
+«Nuevo secreto», «Inicio», «Importar secretos»,
+«Generador de contraseñas», «Servidor», «Ajustes», «Bloquear la bóveda».
 
 ![Paleta Ctrl+K abierta con la búsqueda «ma», con la lista de secretos](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Paleta Ctrl+K abierta con la búsqueda «ma», con la lista de secretos](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Favoritos { #favoris }
 
-Haga clic en la estrella de la ficha, o marque **Favori** en el formulario. Los favoritos se
-reúnen en **Favoris** (*Favoritos*), a la izquierda, en la pantalla de inicio y al principio de la
+Haga clic en la estrella de la ficha, o marque **Favorito** en el formulario. Los favoritos se
+reúnen en **Favoritos**, a la izquierda, en la pantalla de inicio y al principio de la
 paleta.
 
 ## Historial y restauración { #historique-et-restauration }
 
 Cada modificación conserva la versión anterior.
 
-1. En la ficha, abra el menú **⋯** y, luego, **Historique**.
-2. El cuadro de diálogo «Historique de « … »» (*Historial de «…»*) enumera las versiones, la más
+1. En la ficha, abra el menú **⋯** y, luego, **Historial**.
+2. El cuadro de diálogo «Historique de “ … ”» (*Historial de «…»*) enumera las versiones, la más
    reciente primero, con su fecha y los campos modificados («Modifié : mot de passe»,
    *Modificado: contraseña*).
-3. Para cada versión, **Révéler** (*Revelar*) y **Copier** (*Copiar*) dan acceso a sus valores
+3. Para cada versión, **Révéler** (*Revelar*) y **Copiar** dan acceso a sus valores
    anteriores.
-4. **Rétablir cette version** (*Restablecer esta versión*) la convierte en el estado actual del
+4. **Restablecer esta versión** la convierte en el estado actual del
    secreto, tras confirmar.
 
 Restablecer una versión crea una versión nueva: no se borra nada, y la versión anterior permanece
@@ -205,11 +192,11 @@ en el historial.
 
 ## Papelera { #corbeille }
 
-- **Mettre à la corbeille**: menú **⋯** de la ficha. El secreto sale de la lista y va a
-  **Corbeille** (*Papelera*), a la izquierda.
-- **Restaurer** (*Restaurar*): en la papelera, abra el secreto y haga clic en **Restaurer**.
+- **Mover a la papelera**: menú **⋯** de la ficha. El secreto sale de la lista y va a
+  **Papelera**, a la izquierda.
+- **Restaurar**: en la papelera, abra el secreto y haga clic en **Restaurar**.
   Vuelve a la lista.
-- **Supprimer définitivement** (*Eliminar definitivamente*): en la papelera, menú **⋯**. Esta
+- **Eliminar definitivamente**: en la papelera, menú **⋯**. Esta
   acción no se puede deshacer.
 
 Eliminar una carpeta también envía a la papelera los secretos que contiene. La papelera no se
@@ -227,9 +214,7 @@ informe de importación los contabiliza. Una exportación de casillero también 
 !!! warning "Limitación"
     La aplicación y la línea de comandos no tienen ninguna interfaz para los archivos adjuntos: en
     la versión 2.2.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
-    «Fichier» (*Archivo*) muestra «Ce type de secret s'affichera dans une prochaine version de
-    l'application.» (*Este tipo de secreto se mostrará en una próxima versión de la
-    aplicación.*).
+    «Archivo» muestra «Este tipo de secreto se mostrará en una próxima versión de la aplicación.»
 
 ## En la línea de comandos { #en-ligne-de-commande }
 

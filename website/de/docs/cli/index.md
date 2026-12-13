@@ -84,9 +84,7 @@ Anfragen über einen lokalen Kanal und erhält nur das angeforderte Geheimnis.
 
 Nur diese Befehle starten den Kern, wenn er nicht läuft: `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` und `coffres supprimer`. Die anderen antworten „le noyau n'est pas démarré.
-Ouvrez le coffre avec « hirzla unlock »“ (*der Kern ist nicht gestartet. Öffnen Sie den Tresor
-mit „hirzla unlock“*). `lock`, `status` und `stop` antworten ohne Fehler, wenn der Kern
+`coffres enroler` und `coffres supprimer`. Die anderen antworten „der Kern läuft nicht. Entsperren Sie den Tresor mit ‚hirzla unlock‘.“ `lock`, `status` und `stop` antworten ohne Fehler, wenn der Kern
 angehalten ist.
 
 CLI, Anwendung, nativer Host und Kern eines Arbeitsplatzes müssen dieselbe Version haben. Nach
@@ -158,8 +156,7 @@ wenn es am Terminal eingegeben wird. Siehe [Master-Passwort wählen](../guides/m
 
 - Ist die Standardausgabe kein Terminal (Umleitung, `$(…)`, Pipe), oder mit `--stdout`, wird
   der Wert auf die Standardausgabe geschrieben, gefolgt von einem Zeilenumbruch;
-- andernfalls wird er in die Zwischenablage kopiert und die Meldung „Copié dans le
-  presse-papiers. Effacement dans N s.“ (*In die Zwischenablage kopiert. Löschen in N s.*)
+- andernfalls wird er in die Zwischenablage kopiert und die Meldung „In die Zwischenablage kopiert. Wird in N s gelöscht.“
   erscheint.
 
 Das Kopieren übernimmt ein kleiner abgelöster Prozess, der den Wert vom Verlauf der

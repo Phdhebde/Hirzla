@@ -124,7 +124,7 @@ Dettagli: [Approvazioni e quorum](../equipe/accords.md) e
 ## Revoca { #revocation }
 
 - **Revocare un dispositivo**: la chiave di membro firma la revoca, la chiave di ogni armadietto
-  interessato viene rinnovata, e l'elenco **Vos appareils** (*I Suoi dispositivi*) indica i
+  interessato viene rinnovata, e l'elenco **I Suoi dispositivi** indica i
   segreti che il dispositivo poteva leggere e che occorre cambiare. Alla connessione successiva,
   il dispositivo revocato verifica la revoca e cancella i propri armadietti condivisi e il proprio
   collegamento. Questa cancellazione è cooperativa: un dispositivo rimasto offline o modificato

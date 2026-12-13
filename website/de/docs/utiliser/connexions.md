@@ -13,15 +13,15 @@ Dateien seit Version 1.0.0 enthalten (die Versionshinweise kündigen es mit 1.1.
 
 ## SSH-Schlüssel ablegen { #ranger-une-cle-ssh }
 
-1. Klicken Sie auf **Nouveau secret** (*Neues Geheimnis*), Typ **Clé SSH** (*SSH-Schlüssel*).
-2. Geben Sie einen **Titre** (*Titel*) ein.
-3. „Fichier de la clé privée“ (*Datei des privaten Schlüssels*): Klicken Sie auf **Choisir…**
+1. Klicken Sie auf **Neues Geheimnis**, Typ **SSH-Schlüssel**.
+2. Geben Sie einen **Titel** ein.
+3. „Datei des privaten Schlüssels“: Klicken Sie auf **Choisir…**
    (*Auswählen …*) und wählen Sie Ihren Schlüssel (OpenSSH-Format, das mit
    `-----BEGIN OPENSSH PRIVATE KEY-----` beginnt).
 4. Ist der Schlüssel geschützt, geben Sie seine „Phrase de passe de la clé (si elle en a une)“
    (*Passphrase des Schlüssels (falls vorhanden)*) ein.
-5. Fügen Sie bei Bedarf einen **Identifiant** (*Benutzername*) und Schlagwörter hinzu und klicken
-   Sie dann auf **Enregistrer** (*Speichern*).
+5. Fügen Sie bei Bedarf einen **Benutzername** und Schlagwörter hinzu und klicken
+   Sie dann auf **Speichern**.
 
 Liegt eine Datei `.pub` neben dem Schlüssel, wird der öffentliche Schlüssel mit abgelegt. Die
 Originaldatei wird nicht verändert.
@@ -31,7 +31,7 @@ Originaldatei wird nicht verändert.
 
 Die Detailansicht eines SSH-Schlüssels zeigt den „Clé publique“ (*Öffentlicher Schlüssel*;
 Schaltfläche **Copier la clé publique**, *Öffentlichen Schlüssel kopieren*) und die versiegelte
-„Phrase de passe“ (*Passphrase*).
+„Passphrase“.
 
 !!! warning "Einschränkung"
     Der private Schlüssel bleibt im Tresor versiegelt, und **kein Befehl gibt ihn heraus**: weder
@@ -41,40 +41,39 @@ Schaltfläche **Copier la clé publique**, *Öffentlichen Schlüssel kopieren*) 
 
 ## SSH-Verbindung erstellen { #creer-une-connexion-ssh }
 
-1. Klicken Sie auf **Nouveau secret**, Typ **Connexion SSH** (*SSH-Verbindung*).
+1. Klicken Sie auf **Neues Geheimnis**, Typ **SSH-Verbindung**.
 2. Füllen Sie aus:
 
     | Feld | Inhalt |
     | --- | --- |
-    | Titre (*Titel*) | Pflichtfeld |
+    | Titel | Pflichtfeld |
     | Hôte (nom ou adresse) (*Host (Name oder Adresse)*) | Pflichtfeld: Name des Rechners oder IP-Adresse |
     | Port | Optional, von 1 bis 65535; standardmäßig 22 |
-    | Identifiant (*Benutzername*) | Das Konto auf dem Rechner |
-    | Mot de passe (*Passwort*) | Optional; **Générer** (*Generieren*) erzeugt eines |
-    | Clé SSH du coffre (*SSH-Schlüssel aus dem Tresor*) | Ein bereits im Tresor abgelegter SSH-Schlüssel |
+    | Benutzername | Das Konto auf dem Rechner |
+    | Passwort | Optional; **Generieren** erzeugt eines |
+    | SSH-Schlüssel aus dem Tresor | Ein bereits im Tresor abgelegter SSH-Schlüssel |
     | Rebond (connexion SSH par laquelle passer) (*Sprunghost (SSH-Verbindung, über die verbunden wird)*) | Eine andere SSH-Verbindung, die als Bastion dient |
-    | Empreinte de la clé de l'hôte (*Fingerabdruck des Host-Schlüssels*) | Optional: `SHA256:` gefolgt von 43 Zeichen |
+    | Fingerabdruck des Hostschlüssels | Optional: `SHA256:` gefolgt von 43 Zeichen |
 
-3. Fügen Sie bei Bedarf Schlagwörter und Notizen hinzu, aktivieren Sie **Favori** (*Favorit*)
-   und klicken Sie dann auf **Enregistrer**.
+3. Fügen Sie bei Bedarf Schlagwörter und Notizen hinzu, aktivieren Sie **Favorit**
+   und klicken Sie dann auf **Speichern**.
 
 ![Formular einer SSH-Verbindung: Host, Port, Benutzername, SSH-Schlüssel aus dem Tresor und Sprunghost](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Formular einer SSH-Verbindung: Host, Port, Benutzername, SSH-Schlüssel aus dem Tresor und Sprunghost](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## RDP-Verbindung erstellen { #creer-une-connexion-rdp }
 
-Dasselbe Formular mit dem Typ **Connexion RDP** (*RDP-Verbindung*): „Hôte“ (*Host*), „Port“
-(standardmäßig 3389), „Identifiant“, **Domaine** (*Domäne*), „Mot de passe“, ein SSH-Sprunghost,
+Dasselbe Formular mit dem Typ **RDP-Verbindung**: „Host“, „Port“
+(standardmäßig 3389), „Benutzername“, **Domäne**, „Passwort“, ein SSH-Sprunghost,
 falls der Rechner nur über eine Bastion erreichbar ist, und der Fingerabdruck des
 Serverzertifikats. Eine RDP-Verbindung nimmt keinen SSH-Schlüssel auf.
 
 ## Die Detailansicht einer Verbindung { #la-fiche-dune-connexion }
 
-Die Detailansicht zeigt Host und Port („port 22 (par défaut)“, *Port 22 (Standard)*), den
+Die Detailansicht zeigt Host und Port („Port 22 (Standard)“), den
 Benutzernamen, die Domäne (RDP), das versiegelte Passwort, den verknüpften SSH-Schlüssel, die
 vollständige Kette der Sprunghosts mit der Adresse jedes einzelnen und den Fingerabdruck des
-Hosts. Die Aktionen **Copier le mot de passe** (*Passwort kopieren*), **Copier l'identifiant**
-(*Benutzernamen kopieren*) und **Saisir dans une application…** (*In eine Anwendung eingeben …*;
+Hosts. Die Aktionen **Passwort kopieren**, **Benutzernamen kopieren** und **Saisir dans une application…** (*In eine Anwendung eingeben …*;
 siehe [Auto-Type](saisie-automatique.md)) stehen oben.
 
 Klicken Sie auf den Namen des SSH-Schlüssels oder eines Sprunghosts, um dessen Detailansicht zu
@@ -93,23 +92,23 @@ Rechte. Fehlt das Ziel, weist die Detailansicht darauf hin:
 
 | Meldung | Ursache |
 | --- | --- |
-| „Lien rompu : la cible est absente de ce poste“ (*Verknüpfung defekt: Das Ziel fehlt auf diesem Rechner*) | Geheimnis gelöscht oder in einem Schließfach, das Sie nicht lesen können |
-| „Cible à la corbeille“ (*Ziel im Papierkorb*) | Stellen Sie das Ziel wieder her oder wählen Sie ein anderes |
-| „Lien refusé : la cible n'est pas du type attendu“ (*Verknüpfung abgelehnt: Das Ziel hat nicht den erwarteten Typ*) | Die Verknüpfung zeigt nicht auf einen SSH-Schlüssel oder eine SSH-Verbindung |
-| „Chaîne de rebonds trop longue ou qui boucle“ (*Kette der Sprunghosts zu lang oder zirkulär*) | Mehr als 8 Sprunghosts, oder A läuft über B, das über A läuft |
+| „Defekte Verknüpfung: Das Ziel fehlt auf diesem Computer“ | Geheimnis gelöscht oder in einem Schließfach, das Sie nicht lesen können |
+| „Ziel im Papierkorb“ | Stellen Sie das Ziel wieder her oder wählen Sie ein anderes |
+| „Verknüpfung abgelehnt: Das Ziel hat nicht den erwarteten Typ“ | Die Verknüpfung zeigt nicht auf einen SSH-Schlüssel oder eine SSH-Verbindung |
+| „Kette von Sprunghosts zu lang oder zirkulär“ | Mehr als 8 Sprunghosts, oder A läuft über B, das über A läuft |
 
 In einem geteilten Schließfach ist eine Verknüpfung zu Ihrem persönlichen Schließfach erlaubt,
 aber die anderen Mitglieder sehen sie als defekt.
 
 ## Ihre Verbindungen wiederfinden { #retrouver-vos-connexions }
 
-Der Filter **Connexions** (*Verbindungen*) über der Liste fasst die SSH- und RDP-Verbindungen
-zusammen; der Filter **Clés SSH** (*SSH-Schlüssel*) die Schlüssel.
+Der Filter **Verbindungen** über der Liste fasst die SSH- und RDP-Verbindungen
+zusammen; der Filter **SSH-Schlüssel** die Schlüssel.
 
 ## Verbindung bearbeiten { #modifier-une-connexion }
 
-Klicken Sie auf **Modifier** (*Bearbeiten*). Lassen Sie das Passwort leer, um es zu behalten, oder
-aktivieren Sie **Effacer le mot de passe actuel** (*Aktuelles Passwort löschen*). Die übrigen
+Klicken Sie auf **Bearbeiten**. Lassen Sie das Passwort leer, um es zu behalten, oder
+aktivieren Sie **Aktuelles Passwort löschen**. Die übrigen
 Felder lassen sich direkt ändern.
 
 ## Der Tresor öffnet keine Sitzung { #le-coffre-nouvre-pas-de-session }

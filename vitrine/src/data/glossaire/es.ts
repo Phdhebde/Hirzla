@@ -75,7 +75,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Llave de acceso',
     aka: ['passkey', 'credencial WebAuthn'],
     definition: 'Credencial de inicio de sesión que sustituye la contraseña por un par de claves: la clave privada se queda en manos del usuario y el sitio solo guarda la clave pública. Al estar vinculada al nombre del sitio, resiste el phishing. Se basa en los estándares WebAuthn y FIDO2.',
-    hirzla: 'La extensión crea y usa llaves de acceso cuya clave privada permanece en la bóveda y nunca sale del núcleo. El modo «Clés d’accès» (llaves de acceso) está desactivado de forma predeterminada. Sus algoritmos (ES256, Ed25519) los imponen los sitios y siguen siendo clásicos.',
+    hirzla: 'La extensión crea y usa llaves de acceso cuya clave privada permanece en la bóveda y nunca sale del núcleo. El modo «Llaves de acceso» está desactivado de forma predeterminada. Sus algoritmos (ES256, Ed25519) los imponen los sitios y siguen siendo clásicos.',
     see: ['fido2', 'totp', 'hameconnage'],
   },
   {

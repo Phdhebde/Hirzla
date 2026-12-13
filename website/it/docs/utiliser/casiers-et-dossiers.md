@@ -19,7 +19,7 @@ Le cartelle esistono dalla versione 1.1.0.
 
 ## Gli armadietti della cassaforte { #les-casiers-de-votre-coffre }
 
-La sezione «Casiers» (*Armadietti*) del riquadro di sinistra elenca gli armadietti della
+La sezione «Armadietti» del riquadro di sinistra elenca gli armadietti della
 cassaforte:
 
 - lo **armadietto personale**, creato con la cassaforte. Le importazioni CSV e KeePass vanno qui;
@@ -28,15 +28,14 @@ cassaforte:
 - in modalità Server, gli **armadietti condivisi** di cui si è membri.
 
 Fare clic su un armadietto mostra i segreti archiviati **nella sua radice**; quelli delle cartelle
-compaiono aprendo la cartella. **Tous les secrets** (*Tutti i segreti*) mostra tutto, comunque sia
+compaiono aprendo la cartella. **Tutti i segreti** mostra tutto, comunque sia
 organizzato.
 
 ### Armadietti condivisi { #casiers-partages }
 
 In modalità Server, **Nouveau casier partagé…** (*Nuovo armadietto condiviso…*, sotto l'elenco
 degli armadietti) crea un armadietto che si può aprire ad altri membri. L'intestazione di un
-armadietto condiviso ricorda il proprio ruolo («Casier partagé · votre rôle : …», *Armadietto
-condiviso · il Suo ruolo: …*) e propone **Membres et rôles** (*Membri e ruoli*). Vedere
+armadietto condiviso ricorda il proprio ruolo («Armadietto condiviso · il Suo ruolo: …») e propone **Membri e ruoli**. Vedere
 [Armadietti condivisi e ruoli](../equipe/casiers-partages.md).
 
 !!! warning "Limitazione"
@@ -54,49 +53,45 @@ percorso (per esempio «Personnel / Finances») e quattro pulsanti.
 ### Creare una cartella { #creer-un-dossier }
 
 1. Scegliere l'armadietto (per una cartella nella radice) o la cartella superiore.
-2. Fare clic su **Nouveau dossier** (*Nuova cartella*).
+2. Fare clic su **Nuova cartella**.
 3. Inserire il «Nom du dossier» (*Nome della cartella*, al massimo 255 byte), poi fare clic su
-   **Créer le dossier** (*Crea la cartella*).
+   **Crea la cartella**.
 
-La cartella compare sotto la cartella superiore, nel riquadro di sinistra; i pulsanti **Déplier**
-(*Espandi*) e **Replier** (*Comprimi*) aprono o chiudono la struttura ad albero. Due cartelle
+La cartella compare sotto la cartella superiore, nel riquadro di sinistra; i pulsanti **Espandi** e **Comprimi** aprono o chiudono la struttura ad albero. Due cartelle
 vicine possono avere lo stesso nome.
 
 ### Rinominare una cartella { #renommer-un-dossier }
 
-Scegliere la cartella, fare clic su **Renommer** (*Rinomina*), inserire il nuovo nome, poi
-**Renommer**.
+Scegliere la cartella, fare clic su **Rinomina**, inserire il nuovo nome, poi
+**Rinomina**.
 
 ### Spostare una cartella { #deplacer-un-dossier }
 
-1. Scegliere la cartella, poi **Déplacer…** (*Sposta…*).
-2. In «Destination» (*Destinazione*), scegliere un'altra cartella dello stesso armadietto, o
-   **Racine du casier** (*Radice dell'armadietto*).
-3. Fare clic su **Déplacer** (*Sposta*).
+1. Scegliere la cartella, poi **Sposta…**.
+2. In «Destinazione», scegliere un'altra cartella dello stesso armadietto, o
+   **Radice dell'armadietto**.
+3. Fare clic su **Sposta**.
 
 La cartella si sposta con le sue sottocartelle e i suoi segreti. Non può finire sotto se stessa né
 sotto una delle sue discendenti, né in un altro armadietto.
 
-![Finestra «Déplacer « Finances »» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Finestra «Déplacer « Finances »» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Finestra «Déplacer “ Finances ”» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Finestra «Déplacer “ Finances ”» con la destinazione Racine du casier](/assets/captures/deplacer-un-dossier-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Eliminare una cartella { #supprimer-un-dossier }
 
-Scegliere la cartella, poi **Supprimer…** (*Elimina…*). La conferma «Supprimer le dossier ?»
-(*Eliminare la cartella?*) indica le sottocartelle eliminate con essa e se alcuni segreti
-finiranno nel cestino. Dopo la conferma, l'applicazione annuncia per esempio «Dossier supprimé ;
-3 secrets mis à la corbeille.» (*Cartella eliminata; 3 segreti spostati nel cestino.*).
+Scegliere la cartella, poi **Elimina…**. La conferma «Eliminare la cartella?» indica le sottocartelle eliminate con essa e se alcuni segreti
+finiranno nel cestino. Dopo la conferma, l'applicazione annuncia per esempio «Cartella eliminata; 3 segreti spostati nel cestino.»
 
-I segreti non vengono cancellati: sono nel **Corbeille** (*Cestino*), da cui è possibile
+I segreti non vengono cancellati: sono nel **Cestino**, da cui è possibile
 ripristinarli. Un segreto ripristinato la cui cartella non esiste più compare nella cartella
 superiore più vicina, o nella radice.
 
 ## Archiviare un segreto { #ranger-un-secret }
 
 - **Alla creazione**: un segreto creato mentre è visualizzata una cartella viene archiviato lì.
-- **In seguito**: sulla scheda, menu **⋯** › **Déplacer…**, scegliere la destinazione, poi
-  **Déplacer**. «Le secret reste dans son casier : seul son rangement change.» (*Il segreto resta
-  nel suo armadietto: cambia solo la sua collocazione.*) Questo menu compare solo se l'armadietto
+- **In seguito**: sulla scheda, menu **⋯** › **Sposta…**, scegliere la destinazione, poi
+  **Sposta**. «Il segreto resta nel suo armadietto: cambia solo la sua collocazione.» Questo menu compare solo se l'armadietto
   ha almeno una cartella.
 
 ## Cartelle in modalità Server { #dossiers-en-mode-serveur }

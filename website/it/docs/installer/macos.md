@@ -77,8 +77,7 @@ avvia: reinstalli tramite il pacchetto.
 
 ## Primo avvio { #premier-lancement }
 
-L'applicazione avvia il nucleo, poi mostra la schermata **Bienvenue dans Hirzla**
-(*Benvenuto in Hirzla*). Faccia clic su **Créer mon coffre** (*Crea la mia cassaforte*) e
+L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**. Faccia clic su **Crea la mia cassaforte** e
 scelga la Sua password principale.
 
 ![Passaggio «Choisissez votre mot de passe maître» della creazione della cassaforte, con i criteri «Au moins 12 caractères» e «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -89,7 +88,7 @@ Il seguito è descritto in [Primi passi](../utiliser/index.md).
 ## Touch ID e Secure Enclave { #touch-id-et-secure-enclave }
 
 Una volta creata la cassaforte, può sbloccarla con Touch ID o con una chiave di sicurezza
-FIDO2 (**Réglages › Sécurité › Déverrouillage** (*Impostazioni › Sicurezza › Sblocco*)).
+FIDO2 (**Impostazioni › Sicurezza › Sblocco**).
 Touch ID si basa su una crittografia classica: è disattivato per impostazione predefinita e si
 autorizza dopo un avviso. La cassaforte legata alla Secure Enclave del Mac esiste solo da riga
 di comando (`hirzla methods bind`). Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md).

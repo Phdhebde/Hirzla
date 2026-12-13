@@ -77,8 +77,7 @@ vorbehalten ist (ADR 0065). Deshalb startet eine an einen anderen Ort gezogene K
 
 ## Erster Start { #premier-lancement }
 
-Die Anwendung startet den Kern und zeigt dann den Bildschirm **Bienvenue dans Hirzla**
-(*Willkommen bei Hirzla*) an. Klicken Sie auf **Créer mon coffre** (*Meinen Tresor anlegen*)
+Die Anwendung startet den Kern und zeigt dann den Bildschirm **Willkommen bei Hirzla** an. Klicken Sie auf **Meinen Tresor erstellen**
 und wählen Sie Ihr Master-Passwort.
 
 ![Schritt „Choisissez votre mot de passe maître“ beim Anlegen des Tresors, mit den Kriterien „Au moins 12 caractères“ und „Les deux saisies sont identiques“](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -89,8 +88,7 @@ Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 ## Touch ID und Secure Enclave { #touch-id-et-secure-enclave }
 
 Sobald der Tresor angelegt ist, können Sie ihn mit Touch ID oder einem
-FIDO2-Sicherheitsschlüssel entsperren (**Réglages › Sécurité › Déverrouillage**
-(*Einstellungen › Sicherheit › Entsperren*)). Touch ID beruht auf klassischer Kryptografie: Es
+FIDO2-Sicherheitsschlüssel entsperren (**Einstellungen › Sicherheit › Entsperren**). Touch ID beruht auf klassischer Kryptografie: Es
 ist standardmäßig deaktiviert und wird nach einer Warnung erlaubt. Der an die Secure Enclave
 des Mac gebundene Tresor ist nur über die Kommandozeile verfügbar (`hirzla methods bind`).
 Siehe [Sperren und entsperren](../utiliser/deverrouillage.md).

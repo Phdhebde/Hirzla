@@ -119,7 +119,7 @@ Details: [Approvals and quorum](../equipe/accords.md) and
 ## Revocation { #revocation }
 
 - **Revoking a device**: the member key signs the revocation, the key of each locker concerned
-  is rotated, and the **Vos appareils** (*Your devices*) list shows the secrets the device could
+  is rotated, and the **Your devices** list shows the secrets the device could
   read and which must be changed. At its next connection, the revoked device verifies the
   revocation and erases its shared lockers and its connection to the server. This erasure is
   cooperative: a device that stays offline or has been modified does not apply it. The server
