@@ -158,6 +158,12 @@
   "invalid.totp": "TOTP rechazado: pegue la dirección otpauth://totp/… que da el sitio (a menudo bajo el código QR), o su clave secreta en base32 (al menos 16 caracteres). Ni HOTP ni código Steam.",
   "invalid.tray_not_updated": "No se ha podido actualizar el área de notificación.",
   "invalid.unknown_method": "Método de desbloqueo desconocido.",
+  "invalid.update_busy": "Ya hay una actualización en curso.",
+  "invalid.update_no_source": "Ningún origen de actualización activo.",
+  "invalid.update_none_known": "No se conoce ninguna versión nueva.",
+  "invalid.update_package_manager": "En este sistema, instale la nueva versión con el gestor de paquetes.",
+  "invalid.update_source": "Dirección de origen rechazada: debe empezar por https:// y terminar en /, sin espacios, ? ni #.",
+  "invalid.update_source_fixed": "El origen de actualización lo fija su organización o su administrador.",
   "invalid.url_or_tag": "Dirección o etiqueta vacía o demasiado larga.",
   "invalid.value_too_long": "Valor demasiado largo.",
   "invalid.version_id": "Identificador de versión no válido.",
@@ -206,5 +212,14 @@
   "tray.tooltip_locked": "Hirzla: bóveda bloqueada",
   "tray.tooltip_none_open": "Hirzla: ninguna bóveda desbloqueada",
   "tray.tooltip_open": "Hirzla: bóveda desbloqueada",
-  "tray.vault_row": "{alias}: {state}"
+  "tray.vault_row": "{alias}: {state}",
+  "update.installer_mismatch": "El instalador descargado no corresponde al aviso firmado: se ha borrado.",
+  "update.io": "No se ha podido guardar el archivo de actualización.",
+  "update.no_key": "Esta versión de Hirzla no contiene la clave del editor: no es posible actualizar desde la aplicación.",
+  "update.notice_expired": "El aviso de versión del origen ha caducado: el origen ya no publica.",
+  "update.notice_invalid": "El aviso de versión no es válido: se ignora.",
+  "update.notice_platform": "El aviso de versión está destinado a otro sistema.",
+  "update.notice_replayed": "El origen ha servido un aviso más antiguo que uno ya recibido: se ignora.",
+  "update.notice_signature": "El aviso de versión no está firmado por el editor de Hirzla: se ignora.",
+  "update.unreachable": "El origen de actualización no ha respondido."
 }

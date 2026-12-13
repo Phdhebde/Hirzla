@@ -158,6 +158,12 @@
   "invalid.totp": "TOTP abgelehnt: Fügen Sie die vom Dienst angegebene Adresse otpauth://totp/… ein (oft unter dem QR-Code) oder seinen geheimen Schlüssel in Base32 (mindestens 16 Zeichen). Weder HOTP noch Steam-Codes.",
   "invalid.tray_not_updated": "Der Infobereich konnte nicht aktualisiert werden.",
   "invalid.unknown_method": "Unbekannte Entsperrmethode.",
+  "invalid.update_busy": "Eine Aktualisierung läuft bereits.",
+  "invalid.update_no_source": "Keine Aktualisierungsquelle aktiv.",
+  "invalid.update_none_known": "Keine neue Version bekannt.",
+  "invalid.update_package_manager": "Installieren Sie auf diesem System die neue Version über die Paketverwaltung.",
+  "invalid.update_source": "Quelladresse abgelehnt: Sie muss mit https:// beginnen und mit / enden, ohne Leerzeichen, ? oder #.",
+  "invalid.update_source_fixed": "Die Aktualisierungsquelle wird von Ihrer Organisation oder Ihrem Administrator festgelegt.",
   "invalid.url_or_tag": "Adresse oder Schlagwort leer oder zu lang.",
   "invalid.value_too_long": "Wert zu lang.",
   "invalid.version_id": "Ungültige Versionskennung.",
@@ -206,5 +212,14 @@
   "tray.tooltip_locked": "Hirzla: Tresor gesperrt",
   "tray.tooltip_none_open": "Hirzla: kein Tresor entsperrt",
   "tray.tooltip_open": "Hirzla: Tresor entsperrt",
-  "tray.vault_row": "{alias}: {state}"
+  "tray.vault_row": "{alias}: {state}",
+  "update.installer_mismatch": "Das heruntergeladene Installationsprogramm entspricht nicht dem signierten Hinweis: Es wurde gelöscht.",
+  "update.io": "Die Aktualisierungsdatei konnte nicht gespeichert werden.",
+  "update.no_key": "Diese Version von Hirzla enthält keinen Herausgeberschlüssel: Die Aktualisierung aus der Anwendung ist nicht möglich.",
+  "update.notice_expired": "Der Versionshinweis der Quelle ist abgelaufen: Die Quelle veröffentlicht nicht mehr.",
+  "update.notice_invalid": "Der Versionshinweis ist ungültig: Er wird ignoriert.",
+  "update.notice_platform": "Der Versionshinweis ist für ein anderes System bestimmt.",
+  "update.notice_replayed": "Die Quelle hat einen älteren Hinweis geliefert als einen bereits erhaltenen: Er wird ignoriert.",
+  "update.notice_signature": "Der Versionshinweis ist nicht vom Herausgeber von Hirzla signiert: Er wird ignoriert.",
+  "update.unreachable": "Die Aktualisierungsquelle hat nicht geantwortet."
 }

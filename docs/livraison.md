@@ -563,6 +563,48 @@ remplace aussi le manifeste. Pour deb et rpm, préférez le dépôt de
 paquets : écraser des fichiers suivis par `dpkg` ou `rpm` désynchronise le gestionnaire de
 paquets. La version de l'espace de travail Cargo doit être relevée à chaque livraison.
 
+### 8.1 Avis de version (ADR 0094)
+
+L'avis dit à l'application de bureau qu'une version existe et quel installeur prendre. Il est
+publié à côté des installeurs, un par plateforme : `hirzla-avis-<plateforme>.avis`
+(`hirzla-avis-windows-x86_64.avis`, `hirzla-avis-macos-aarch64.avis`,
+`hirzla-avis-linux-x86_64.avis`).
+
+**Construire** (job `avis` de `livraison.yml`, environnement `editeur`) :
+
+```sh
+hirzla-signer avis --cle editeur.cle --version 2.3.0 --plateforme windows-x86_64 \
+  --validite-jours 180 --sortie hirzla-avis-windows-x86_64.avis Hirzla_2.3.0_x64_fr-FR.msi
+hirzla-signer verifier --cles-hex "$HIRZLA_PUBLISHER_KEYS" --version 2.3.0 \
+  --plateforme windows-x86_64 hirzla-avis-windows-x86_64.avis
+```
+
+**Format** : l'enveloppe du § 8, type `V`, domaine `hirzla/v1/release-notice`, sans contenu
+après la signature. Manifeste :
+
+`{1: [majeur, mineur, correctif], 2: plateforme, 3: émis uint (ms depuis 1970), 4: expire uint (ms), 5: [{1: nom, 2: taille, 3: SHA-384 (48), 4: type uint}…]}`
+
+| Clé | Contrainte |
+| --- | --- |
+| 2 plateforme | comme au § 8 |
+| 3, 4 | `émis < expire`, et `expire − émis` ≤ 365 jours |
+| 5 installeurs | 1 à 8, triés par nom, sans répétition |
+| nom | 1 à 128 octets, `A–Z a–z 0–9 . _ + -`, ne commence pas par `.` ni `-`, se termine par l'extension de son type |
+| taille | 1 octet à 1 Gio |
+| type | 1 `msi` (`.msi`), 2 `pkg` (`.pkg`), 3 `deb` (`.deb`), 4 `rpm` (`.rpm`) ; un type inconnu rend l'avis mal formé |
+
+Règles de vérification (application de bureau) :
+
+- signature vérifiée **avant** le décodage, avec une clé compilée, les deux composantes ;
+  fichier de 64 Kio + 4 737 octets au plus, rien après la signature ;
+- plateforme égale à celle du poste ; `expire` dans le futur à l'horloge du poste ;
+- `émis` au moins égal à la plus grande date d'émission déjà acceptée sur ce poste (contre
+  le gel, ADR 0094 point 5) ; l'application garde cette date dans son fichier d'état ;
+- version strictement supérieure à la version installée, sinon « à jour » ;
+- installeur choisi : `msi` sous Windows, `pkg` sous macOS ; sous Linux, aucun (l'avis sert
+  seulement à signaler la version) ;
+- l'installeur téléchargé est haché en flux et comparé à temps constant ; taille exacte.
+
 ## 9. Points ouverts
 
 1. ~~Le noyau compare les **chemins** des clients, pas leurs signatures~~ : signature des

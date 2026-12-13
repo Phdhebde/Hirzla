@@ -5,9 +5,11 @@ description: "Actualice el gestor de contraseñas Hirzla sin Internet: nuevo ins
 
 # Actualizar Hirzla
 
-Hirzla nunca busca actualizaciones en línea ni le avisa de una nueva versión. Para actualizar un
-equipo, instale el archivo de la nueva versión sobre la anterior, o ejecute `brew upgrade` en
-macOS. Su bóveda se conserva.
+Por defecto, Hirzla no busca actualizaciones en línea ni le avisa de una nueva versión. Para
+actualizar un equipo, instale el archivo de la nueva versión sobre la anterior, o ejecute
+`brew upgrade` en macOS. En Windows y macOS, también puede activar la
+[actualización desde la aplicación](#mise-a-jour-depuis-une-source-configuree). Su bóveda se
+conserva.
 
 Las nuevas versiones se anuncian en la
 [página de versiones](https://github.com/Phdhebde/Hirzla/releases) del repositorio. Lea sus
@@ -96,7 +98,43 @@ es preferible el nuevo paquete, para que el gestor de paquetes siga al día. Det
 
 ## Actualización desde un origen configurado { #mise-a-jour-depuis-une-source-configuree }
 
-!!! warning "Aún no disponible"
-    Especificada (ADR 0094), pero todavía no programada en la rama de desarrollo. Está previsto
-    que una organización pueda designar un origen de actualización, desactivado por defecto;
-    nada de esto existe en la versión 2.2.0.
+!!! note "Próxima versión"
+    Esta función (ADR 0094) llega con la versión que seguirá a la 2.2.0.
+
+En **Ajustes › General › Actualización**, marque **Buscar nuevas versiones**. La dirección
+propuesta es la de las versiones publicadas en GitHub. Puede sustituirla por un espejo de su
+organización: una dirección `https://` que termine en `/`.
+
+- Mientras la casilla esté desmarcada, Hirzla no contacta con ningún servidor.
+- Marcada, Hirzla lee el **aviso de versión** del origen al iniciarse y después una vez al
+  día. No envía ni identificador de equipo ni identificador de bóveda.
+- El aviso está firmado con la clave del editor de Hirzla, con una firma híbrida clásica y
+  poscuántica. Un aviso sin firmar, modificado, caducado o más antiguo que uno ya recibido se
+  ignora.
+- Cuando existe una versión más reciente, **Ajustes** lo indica. **Instalar Hirzla … y
+  reiniciar** descarga el instalador, compara su tamaño y su huella con el aviso firmado,
+  bloquea sus bóvedas y ejecuta el instalador del sistema: `msiexec` en Windows (con la
+  solicitud de administrador habitual), Installer en macOS.
+- En Linux, la aplicación indica la versión: instálela con su gestor de paquetes.
+
+Un origen que deja de responder durante 30 días, o cuyo aviso ha caducado, se señala como
+«mudo»: compruébelo, puede haber sido cortado o desviado.
+
+### Para un administrador { #pour-un-administrateur }
+
+El origen puede imponerse o prohibirse, por encima del ajuste del usuario:
+
+- **mediante la política de la organización**, en modo Servidor: clave `source_maj` del
+  archivo de `hirzla organisation proposer` (`aucune` o una dirección). Actualice primero
+  todos los equipos: una versión anterior no sabe leer esta regla y se niega a abrir la
+  bóveda;
+- **mediante el archivo `mise-a-jour.conf`** del equipo, una sola línea
+  `source = <dirección>` o `source = aucune`:
+
+    | Sistema | Ubicación |
+    | --- | --- |
+    | Windows | carpeta de instalación de Hirzla (Program Files) |
+    | macOS | `/Library/Application Support/Hirzla/` (archivo de root) |
+    | Linux | `/etc/hirzla/` (archivo de root) |
+
+    Un archivo mal formado equivale a `aucune`.

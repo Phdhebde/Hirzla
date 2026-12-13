@@ -213,6 +213,9 @@ Avant la première vraie version, faites un **essai à blanc** (`livraison.md` �
    s'il est configuré), le job « client manifests » affiche *Waiting for review* : vérifiez
    que l'étiquette est bien celle que vous venez de poser, puis *Review deployments* ›
    cochez `editeur` › **Approve and deploy**. GitHub vous prévient aussi par courriel.
+   Plus tard, une fois les installeurs construits (et le MSI signé par SignPath s'il est
+   configuré), le job « release notices » attend à son tour : approuvez-le de la même façon.
+   Il signe les avis de version que lit l'application de bureau (ADR 0094).
 3. **Attendez le brouillon.** Le flux construit et contrôle les installeurs, puis crée le
    brouillon « Hirzla 1.0.0 » dans *Releases*, avec tous les fichiers. S'il échoue, le
    message dit pourquoi ; une fois corrigé, *Re-run all jobs* recommence tout (et redemande
@@ -247,11 +250,14 @@ la clé, les joignez au brouillon, et ajoutez leurs empreintes avant de signer :
   la nouvelle clé, puis retirez l'ancienne clé publique de la variable à la version
   suivante (`livraison.md` § 7).
 - **Compromission soupçonnée** (compte GitHub, dépôt, exécution inattendue du job « client
-  manifests ») : supprimez aussitôt le secret `HIRZLA_PUBLISHER_KEY`, changez le mot de
+  manifests » ou « release notices ») : supprimez aussitôt le secret `HIRZLA_PUBLISHER_KEY`, changez le mot de
   passe et les jetons du compte, examinez les exécutions et les étiquettes récentes. Avec
   la copie hors ligne, publiez au plus vite une version qui n'admet plus que la nouvelle
   clé, et prévenez les utilisateurs (`SECURITY.md`) : les postes installés font confiance
-  à l'ancienne clé jusqu'à leur mise à jour.
+  à l'ancienne clé jusqu'à leur mise à jour. Tant que l'ancienne clé est admise, un avis de
+  version signé avec elle peut faire installer un installeur piégé aux postes dont la
+  source de mise à jour est active (ADR 0094) : demandez aux organisations d'interdire la
+  source (règle 11, ou `mise-a-jour.conf` à `aucune`) jusqu'à la version corrective.
 - **Clé perdue** : la copie hors ligne la remplace ; sans elle, aucune mise à jour ne peut
   plus être signée pour les postes installés.
 

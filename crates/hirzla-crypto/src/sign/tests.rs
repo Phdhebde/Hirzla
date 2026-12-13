@@ -190,6 +190,17 @@ fn publisher_key_signs_only_its_domains() {
         vk.verify(Domain::ClientManifest, MSG, &package),
         Err(Error::InvalidSignature)
     );
+    // A release notice has its own domain too (ADR 0094).
+    let notice = publisher.sign(PublisherDomain::ReleaseNotice, MSG).unwrap();
+    vk.verify(Domain::ReleaseNotice, MSG, &notice).unwrap();
+    assert_eq!(
+        vk.verify(Domain::UpdatePackage, MSG, &notice),
+        Err(Error::InvalidSignature)
+    );
+    assert_eq!(
+        vk.verify(Domain::ReleaseNotice, MSG, &package),
+        Err(Error::InvalidSignature)
+    );
     // Another key's signature is refused.
     let other = PublisherSigningKey::generate().unwrap();
     let forged = other.sign(PublisherDomain::UpdatePackage, MSG).unwrap();

@@ -5,9 +5,10 @@ description: "Update the Hirzla password manager without Internet access: new in
 
 # Update Hirzla
 
-Hirzla never checks for updates online and does not notify you of a new version. To update a
-workstation, install the new version's file over the old one, or run `brew upgrade` on macOS.
-Your vault is kept.
+By default, Hirzla does not check for updates online and does not notify you of a new
+version. To update a workstation, install the new version's file over the old one, or run
+`brew upgrade` on macOS. On Windows and macOS, you can also turn on
+[updating from the application](#mise-a-jour-depuis-une-source-configuree). Your vault is kept.
 
 New versions are announced on the repository's
 [releases page](https://github.com/Phdhebde/Hirzla/releases). Read their notes: they say
@@ -95,7 +96,42 @@ stays up to date. Details: [Offline update](../cli/mise-a-jour.md).
 
 ## Update from a configured source { #mise-a-jour-depuis-une-source-configuree }
 
-!!! warning "Not yet available"
-    Specified (ADR 0094) but not yet implemented on the development branch. The plan is for
-    an organisation to be able to designate an update source, disabled by default; none of
-    this exists in version 2.2.0.
+!!! note "Next version"
+    This feature (ADR 0094) comes with the version after 2.2.0.
+
+In **Settings › General › Update**, tick **Check for new versions**. The address offered is
+that of the versions published on GitHub. You can replace it with a mirror of your
+organisation: an `https://` address that ends with `/`.
+
+- While the box is unticked, Hirzla contacts no server.
+- Ticked, Hirzla reads the source's **release notice** at start-up, then once a day. It sends
+  neither a workstation identifier nor a vault identifier.
+- The notice is signed by the publisher key of Hirzla, with a hybrid classical and
+  post-quantum signature. A notice that is unsigned, modified, expired or older than one
+  already received is ignored.
+- When a newer version exists, **Settings** shows it. **Install Hirzla … and restart**
+  downloads the installer, compares its size and fingerprint with the signed notice, locks
+  your vaults, then launches the system installer: `msiexec` on Windows (with the usual
+  administrator prompt), Installer on macOS.
+- On Linux, the application reports the version: install it with your package manager.
+
+A source that has not answered for 30 days, or whose notice has expired, is reported as
+"silent": check it, it may have been cut off or hijacked.
+
+### For an administrator { #pour-un-administrateur }
+
+The source can be imposed or forbidden, above the user's setting:
+
+- **by the organisation policy**, in Server mode: key `source_maj` of the file given to
+  `hirzla organisation proposer` (`aucune` or an address). Update every workstation first:
+  an older version cannot read this rule and refuses to open the vault;
+- **by the workstation's `mise-a-jour.conf` file**, a single line `source = <address>` or
+  `source = aucune`:
+
+    | System | Location |
+    | --- | --- |
+    | Windows | installation folder of Hirzla (Program Files) |
+    | macOS | `/Library/Application Support/Hirzla/` (file owned by root) |
+    | Linux | `/etc/hirzla/` (file owned by root) |
+
+    A malformed file counts as `aucune`.

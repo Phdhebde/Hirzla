@@ -56,7 +56,7 @@ mod tests {
 
     /// Namespaces of the message keys: a string literal of the sources that starts with one
     /// of them, followed by a dot, is a key.
-    const NAMESPACES: [&str; 10] = [
+    const NAMESPACES: [&str; 11] = [
         "core.",
         "error.",
         "server.",
@@ -67,6 +67,7 @@ mod tests {
         "autotype.",
         "dialog.",
         "tray.",
+        "update.",
     ];
 
     #[test]

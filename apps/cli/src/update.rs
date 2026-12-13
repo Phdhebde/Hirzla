@@ -27,6 +27,9 @@ fn message(e: ReleaseError) -> String {
         ReleaseError::NotNewer => tr!("update.not_newer"),
         ReleaseError::Inconsistent => tr!("update.inconsistent"),
         ReleaseError::AppBundle => tr!("update.app_bundle"),
+        // Release notices only (ADR 0094): never returned for a package.
+        ReleaseError::Expired => tr!("update.expired"),
+        ReleaseError::Replayed => tr!("update.replayed"),
         ReleaseError::Internal => tr!("update.internal"),
     }
 }

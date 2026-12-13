@@ -5,7 +5,7 @@
 //! data types and the codec of [`Rules`] and [`OrgRules`]; the control bodies themselves are in
 //! [`crate::control`], their authorisation in [`crate::authz`].
 //!
-//! Decoding is strict for the keys this version knows (1 to 10 of `Rules`, with the types and
+//! Decoding is strict for the keys this version knows (1 to 11 of `Rules`, with the types and
 //! bounds of the ADR) but, by exception, an unknown account kind or an unknown key of `Rules`
 //! leaves the operation **valid**: its status must be the same on every device, whatever
 //! their version. Such entries are kept as they are, so that re-encoding gives the same bytes,
@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 
 use hirzla_crypto::util::sha384;
-use hirzla_vault::cbor::{self, array_max, boolean, uint, uint_in, CborError, Value};
+use hirzla_vault::cbor::{self, array_max, boolean, text_max, uint, uint_in, CborError, Value};
 
 use crate::AccessError;
 
@@ -72,6 +72,8 @@ pub const RULE_GRACE_MAX: u64 = 8;
 pub const RULE_CROSS_VAULT_COPY: u64 = 9;
 /// Key 10 of `Rules`: `export`.
 pub const RULE_EXPORT: u64 = 10;
+/// Key 11 of `Rules`: `update_source` (ADR 0094).
+pub const RULE_UPDATE_SOURCE: u64 = 11;
 
 /// Keys of `Rules` this version knows but does not apply yet (lot B, ADR 0086 § 3).
 pub const RULES_NOT_APPLIED: [u64; 3] = [RULE_APPROVAL, RULE_APPROVER_DISTINCT, RULE_GRACE_MAX];
@@ -84,6 +86,63 @@ pub const CLIPBOARD_RANGE: core::ops::RangeInclusive<u64> = 5..=600;
 pub const GRACE_RANGE: core::ops::RangeInclusive<u64> = 0..=3_600;
 /// Bounds of `approval`.
 pub const APPROVAL_RANGE: core::ops::RangeInclusive<u64> = 0..=1;
+/// Longest update source address, in bytes (ADR 0094 point 11).
+pub const MAX_UPDATE_SOURCE: usize = 512;
+/// Shortest update source address: `https://` and a one-byte host, then `/`... rounded to the
+/// ADR's bound.
+pub const MIN_UPDATE_SOURCE: usize = 8;
+
+/// Rule 11, `update_source` (ADR 0094 point 11): the organisation forbids the search for
+/// updates, or imposes the source of its devices. It replaces the local setting of the
+/// desktop application; it is not a « stricter » setting.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UpdateSource {
+    /// The empty string: no search for updates.
+    Forbidden,
+    /// This source, active without a gesture of the user.
+    Imposed(String),
+}
+
+/// Whether `s` is an acceptable update source address: 8 to 512 ASCII bytes, starting with
+/// `https://`, ending with `/`, without space, control character, `"`, `?` or `#`, and with a
+/// host. Shared by the policy and by the desktop application's own settings.
+#[must_use]
+pub fn valid_update_source(s: &str) -> bool {
+    let Some(rest) = s.strip_prefix("https://") else {
+        return false;
+    };
+    (MIN_UPDATE_SOURCE..=MAX_UPDATE_SOURCE).contains(&s.len())
+        && s.ends_with('/')
+        && s.bytes()
+            .all(|b| b.is_ascii_graphic() && !matches!(b, b'"' | b'?' | b'#'))
+        && !rest.starts_with(['/', '@', ':'])
+}
+
+impl UpdateSource {
+    /// The wire value: empty for [`UpdateSource::Forbidden`].
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            UpdateSource::Forbidden => "",
+            UpdateSource::Imposed(s) => s,
+        }
+    }
+
+    /// Strict reading of the wire value.
+    ///
+    /// # Errors
+    /// [`CborError::Malformed`] for a source that [`valid_update_source`] refuses.
+    pub fn parse(s: &str) -> Result<UpdateSource, CborError> {
+        if s.is_empty() {
+            Ok(UpdateSource::Forbidden)
+        } else if valid_update_source(s) {
+            Ok(UpdateSource::Imposed(s.to_owned()))
+        } else {
+            Err(CborError::Malformed)
+        }
+    }
+}
+
 /// Most entries of `unlock_methods`.
 pub const MAX_UNLOCK_METHODS: usize = 16;
 
@@ -115,7 +174,10 @@ pub struct Rules {
     pub cross_vault_copy: Option<bool>,
     /// 10: `false` refuses the encrypted export of a locker.
     pub export: Option<bool>,
-    /// Keys outside 1 to 10, kept as received: they make the policy unreadable by this
+    /// 11: update source imposed or forbidden (ADR 0094); applied by the desktop
+    /// application, not by the core.
+    pub update_source: Option<UpdateSource>,
+    /// Keys outside 1 to 11, kept as received: they make the policy unreadable by this
     /// version, not the operation invalid.
     pub unknown: Vec<(u64, Value)>,
 }
@@ -193,11 +255,14 @@ impl Rules {
         if let Some(b) = self.export {
             e.push((RULE_EXPORT, Value::Bool(b)));
         }
+        if let Some(u) = &self.update_source {
+            e.push((RULE_UPDATE_SOURCE, Value::text(u.as_str())));
+        }
         e.extend(self.unknown.iter().map(|(k, v)| (*k, v.clone())));
         Value::map(e)
     }
 
-    /// Strict decoding of keys 1 to 10; other keys are kept in [`Rules::unknown`].
+    /// Strict decoding of keys 1 to 11; other keys are kept in [`Rules::unknown`].
     ///
     /// # Errors
     /// [`CborError`] on a wrong type, an out-of-range value or a key that is not an unsigned
@@ -218,6 +283,9 @@ impl Rules {
                 RULE_GRACE_MAX => r.grace_max_s = Some(uint_in(val, GRACE_RANGE)?),
                 RULE_CROSS_VAULT_COPY => r.cross_vault_copy = Some(boolean(val)?),
                 RULE_EXPORT => r.export = Some(boolean(val)?),
+                RULE_UPDATE_SOURCE => {
+                    r.update_source = Some(UpdateSource::parse(text_max(val, MAX_UPDATE_SOURCE)?)?);
+                }
                 other => r.unknown.push((other, val.clone())),
             }
         }

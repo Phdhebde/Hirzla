@@ -5,9 +5,11 @@ description: "Mettre à jour le gestionnaire de mots de passe Hirzla sans Intern
 
 # Mettre à jour Hirzla
 
-Hirzla ne cherche jamais de mise à jour en ligne et ne vous prévient pas d'une nouvelle
-version. Pour mettre à jour un poste, installez le fichier de la nouvelle version par-dessus
-l'ancien, ou lancez `brew upgrade` sous macOS. Votre coffre est gardé.
+Par défaut, Hirzla ne cherche aucune mise à jour en ligne et ne vous prévient pas d'une
+nouvelle version. Pour mettre à jour un poste, installez le fichier de la nouvelle version
+par-dessus l'ancien, ou lancez `brew upgrade` sous macOS. Sous Windows et macOS, vous pouvez
+aussi activer la [mise à jour depuis l'application](#mise-a-jour-depuis-une-source-configuree).
+Votre coffre est gardé.
 
 Les nouvelles versions sont annoncées sur la
 [page des versions](https://github.com/Phdhebde/Hirzla/releases) du dépôt. Lisez leurs notes :
@@ -94,7 +96,44 @@ reste à jour. Détails : [Mise à jour hors ligne](../cli/mise-a-jour.md).
 
 ## Mise à jour depuis une source configurée
 
-!!! warning "Pas encore disponible"
-    Spécifié (ADR 0094) mais pas encore codé dans la branche de développement. Il est prévu
-    qu'une organisation puisse désigner une source de mise à jour, désactivée par défaut ;
-    rien de cela n'existe dans la version 2.2.0.
+!!! note "Prochaine version"
+    Cette fonction (ADR 0094) arrive avec la version qui suivra la 2.2.0.
+
+Dans **Réglages › Général › Mise à jour**, cochez **Rechercher les nouvelles versions**.
+L'adresse proposée est celle des versions publiées sur GitHub. Vous pouvez la remplacer par un
+miroir de votre organisation : une adresse `https://` qui finit par `/`.
+
+- Tant que la case est décochée, Hirzla ne contacte aucun serveur.
+- Cochée, Hirzla lit l'**avis de version** de la source au démarrage, puis une fois par jour.
+  Il n'envoie ni identifiant de poste ni identifiant de coffre.
+- L'avis est signé par la clé d'éditeur de Hirzla, en signature hybride classique et
+  post-quantique. Un avis non signé, modifié, expiré ou plus ancien qu'un avis déjà reçu est
+  ignoré.
+- Quand une version plus récente existe, **Réglages** le signale. **Installer Hirzla … et
+  redémarrer** télécharge l'installeur, compare sa taille et son empreinte à l'avis signé,
+  verrouille vos coffres, puis lance l'installeur du système : `msiexec` sous Windows (avec
+  l'invite d'administration habituelle), Installer sous macOS.
+- Sous Linux, l'application signale la version : installez-la par votre gestionnaire de
+  paquets.
+
+Une source qui ne répond plus pendant 30 jours, ou dont l'avis a expiré, est signalée comme
+« muette » : vérifiez-la, elle peut avoir été coupée ou détournée.
+
+### Pour un administrateur
+
+La source peut être imposée ou interdite, au-dessus du réglage de l'utilisateur :
+
+- **par la politique de l'organisation**, en mode Serveur : clé `source_maj` du fichier de
+  `hirzla organisation proposer` (`aucune` ou une adresse). Mettez d'abord à jour tous les
+  postes : une version plus ancienne ne sait pas lire cette règle et refuse d'ouvrir le
+  coffre ;
+- **par le fichier `mise-a-jour.conf`** du poste, une seule ligne `source = <adresse>` ou
+  `source = aucune` :
+
+    | Système | Emplacement |
+    | --- | --- |
+    | Windows | dossier d'installation de Hirzla (Program Files) |
+    | macOS | `/Library/Application Support/Hirzla/` (fichier de root) |
+    | Linux | `/etc/hirzla/` (fichier de root) |
+
+    Un fichier mal formé vaut `aucune`.

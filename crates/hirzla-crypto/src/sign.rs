@@ -18,7 +18,7 @@
 //! | [`DeviceSigningKey`] | operation, approval, device authentication, exchange file, device enrolment, recovery share, device audit checkpoint |
 //! | [`ServerSigningKey`] | server authentication, receipt, audit checkpoint, key transparency log head |
 //! | [`HornnSigningKey`] | Hornn session grant (`docs/integration-hornn.md`) |
-//! | [`PublisherSigningKey`] | client manifest, update package (ADR 0042, 0043) |
+//! | [`PublisherSigningKey`] | client manifest, update package, release notice (ADR 0042, 0043, 0094) |
 //!
 //! | Object | Layout | Length |
 //! | --- | --- | --- |
@@ -93,6 +93,8 @@ pub enum Domain {
     ClientManifest,
     /// An offline update package (ADR 0043).
     UpdatePackage,
+    /// A release notice, read from a configured update source (ADR 0094).
+    ReleaseNotice,
 }
 
 impl Domain {
@@ -118,6 +120,7 @@ impl Domain {
             Domain::HornnSessionGrant => b"hirzla/v1/hornn-session-grant",
             Domain::ClientManifest => b"hirzla/v1/client-manifest",
             Domain::UpdatePackage => b"hirzla/v1/update-package",
+            Domain::ReleaseNotice => b"hirzla/v1/release-notice",
         }
     }
 
@@ -184,7 +187,7 @@ pub enum HornnDomain {
     SessionGrant,
 }
 
-/// Domains the publisher key may sign (ADR 0042, 0043). The private key lives on the
+/// Domains the publisher key may sign (ADR 0042, 0043, 0094). The private key lives on the
 /// publisher's offline signing station only; Hirzla verifies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PublisherDomain {
@@ -192,6 +195,8 @@ pub enum PublisherDomain {
     ClientManifest,
     /// An update package.
     UpdatePackage,
+    /// A release notice (ADR 0094).
+    ReleaseNotice,
 }
 
 impl From<PublisherDomain> for Domain {
@@ -199,6 +204,7 @@ impl From<PublisherDomain> for Domain {
         match d {
             PublisherDomain::ClientManifest => Domain::ClientManifest,
             PublisherDomain::UpdatePackage => Domain::UpdatePackage,
+            PublisherDomain::ReleaseNotice => Domain::ReleaseNotice,
         }
     }
 }

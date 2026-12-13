@@ -22,6 +22,7 @@ use hirzla_core::connections::proto::{ConnectionReply, ConnectionRequest};
 use hirzla_core::folders::proto::{FolderReply, FolderRequest};
 use hirzla_core::locker_export::proto::{ExportCode, ExportReply, ExportRequest};
 use hirzla_core::methods::proto::{MethodCode, MethodOp, MethodReply, MethodRequest};
+use hirzla_core::org::proto::{OrgReply, OrgRequest};
 use hirzla_core::proto::{ErrorCode, Op, Reply, Request, StatusInfo};
 use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::{SelfCode, SelfOp, SelfReply, SelfRequest};
@@ -508,6 +509,31 @@ impl CoreLink {
                 Err(ClientError::Io(_)) if !retried && is_idempotent_server(request.op()) => {
                     retried = true;
                 }
+                Err(e) => return Err(e.into()),
+            }
+        }
+    }
+
+    /// Reads the organisation policy of this vault (`OrgPolicyRead`, `docs/api-locale.md`
+    /// § 27), for the update source (ADR 0094 point 11). Changes nothing: sent again once
+    /// after a lost connection. The core's refusal comes back as is (`Locked`, `Unsupported`
+    /// in mode Self…).
+    ///
+    /// # Errors
+    /// [`DesktopError`] for the transport; the inner result carries the core's refusal.
+    pub fn read_org_policy(&mut self) -> Result<Result<OrgReply, ServerCode>, DesktopError> {
+        let mut retried = false;
+        loop {
+            let mut client = match self.client.take() {
+                Some(c) => c,
+                None => self.connect()?,
+            };
+            match client.call_org(&OrgRequest::OrgPolicyRead) {
+                Ok(result) => {
+                    self.client = Some(client);
+                    return Ok(result);
+                }
+                Err(ClientError::Io(_)) if !retried => retried = true,
                 Err(e) => return Err(e.into()),
             }
         }

@@ -257,3 +257,96 @@ fn verifies_a_manifest_against_keys_version_platform_and_executables() {
     ]);
     assert!(!o.status.success());
 }
+
+#[test]
+fn signs_and_verifies_a_release_notice() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    let p = |n: &str| d.join(n);
+    let a = |s: &str| Path::new(s).to_path_buf();
+    ok(&run(&[
+        &a("cle-generer"),
+        &a("--prive"),
+        &p("editeur.cle"),
+        &a("--publique"),
+        &p("editeur.pub"),
+    ]));
+    fs::create_dir(p("inst")).unwrap();
+    let msi = d.join("inst").join("Hirzla_2.3.0_x64_fr-FR.msi");
+    fs::write(&msi, b"windows installer").unwrap();
+    let avis = p("hirzla-avis-windows-x86_64.avis");
+    ok(&run(&[
+        &a("avis"),
+        &a("--cle"),
+        &p("editeur.cle"),
+        &a("--version"),
+        &a("2.3.0"),
+        &a("--plateforme"),
+        &a("windows-x86_64"),
+        &a("--sortie"),
+        &avis,
+        &msi,
+    ]));
+    assert_eq!(&fs::read(&avis).unwrap()[..8], b"HIRZLAV\x01");
+    let out = ok(&run(&[
+        &a("verifier"),
+        &a("--publique"),
+        &p("editeur.pub"),
+        &a("--version"),
+        &a("2.3.0"),
+        &a("--plateforme"),
+        &a("windows-x86_64"),
+        &a("--installeurs"),
+        &p("inst"),
+        &avis,
+    ]));
+    assert!(out.contains("Avis de version 2.3.0"), "{out}");
+    // Wrong version, wrong platform, changed installer, other key: refused.
+    for extra in [
+        vec![a("--version"), a("2.3.1")],
+        vec![a("--plateforme"), a("macos-aarch64")],
+    ] {
+        let mut args = vec![a("verifier"), a("--publique"), p("editeur.pub")];
+        args.extend(extra);
+        args.push(avis.clone());
+        let refs: Vec<&Path> = args.iter().map(|x| x.as_path()).collect();
+        assert!(!run(&refs).status.success());
+    }
+    fs::write(&msi, b"windows installer, changed").unwrap();
+    assert!(!run(&[
+        &a("verifier"),
+        &a("--publique"),
+        &p("editeur.pub"),
+        &a("--installeurs"),
+        &p("inst"),
+        &avis,
+    ])
+    .status
+    .success());
+    ok(&run(&[
+        &a("cle-generer"),
+        &a("--prive"),
+        &p("autre.cle"),
+        &a("--publique"),
+        &p("autre.pub"),
+    ]));
+    assert!(
+        !run(&[&a("verifier"), &a("--publique"), &p("autre.pub"), &avis])
+            .status
+            .success()
+    );
+    // A name that is not an installer is refused at signing.
+    fs::write(p("setup.exe"), b"x").unwrap();
+    assert!(!run(&[
+        &a("avis"),
+        &a("--cle"),
+        &p("editeur.cle"),
+        &a("--version"),
+        &a("2.3.0"),
+        &a("--sortie"),
+        &p("autre.avis"),
+        &p("setup.exe"),
+    ])
+    .status
+    .success());
+}
