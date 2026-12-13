@@ -58,7 +58,7 @@ Die Einzelheiten, Version für Version, stehen unter [Stand der Funktionen](fonc
 | Blinder Server | Der Server empfängt und speichert kein Geheimnis im Klartext und keinen Schlüssel, der eines entsiegeln könnte |
 | Rollen durch Schlüssel | Ein Recht haben heißt, einen Schlüssel besitzen. Der Administrator des Servers kann sich keinen Zugang verschaffen |
 | Isolierter Kern | Die Schlüssel leben nur im Prozess `hirzla-core`. Die Anwendung, die Kommandozeile und die Erweiterung erhalten nur das angeforderte Geheimnis |
-| Offline zuerst | Keine Telemetrie und keine Online-Suche nach Updates. Ein Serverausfall hindert niemanden daran, seinen Tresor zu lesen |
+| Offline zuerst | Keine Telemetrie und keine Suche nach neuen Versionen ohne Ihre Zustimmung (standardmäßig deaktiviert). Ein Serverausfall hindert niemanden daran, seinen Tresor zu lesen |
 | Freie Software | Code, Tresorformat, Protokoll und Bedrohungsmodell sind öffentlich |
 
 Einzelheiten: [Wie Hirzla Ihre Geheimnisse schützt](../securite/index.md) und

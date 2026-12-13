@@ -42,8 +42,9 @@ const jsonLd = [
       <h2>Que veut dire « hors ligne » chez Hirzla ?</h2>
       <p>
         Hirzla n’ouvre aucune connexion réseau que vous n’avez pas configurée. Pas de télémétrie, pas de chargement depuis
-        un CDN, pas de vérification de licence, pas de recherche de mise à jour. La seule connexion sortante possible est
-        celle vers un serveur <code>hirzlad</code> que vous avez vous-même rattaché. Sans serveur, il n’y en a aucune.
+        un CDN, pas de vérification de licence, et la recherche des nouvelles versions est désactivée par défaut. Les
+        seules connexions sortantes possibles sont celles que vous configurez : vers un serveur <code>hirzlad</code> que
+        vous avez vous-même rattaché, et vers la source de mise à jour si vous l’activez. Sans elles, il n’y en a aucune.
         La <a href={repoFile('docs/evaluation/revue-interne.md')}>revue de sécurité interne</a> a recherché dans le code
         tout client réseau et toute résolution de nom pour le vérifier.
       </p>
@@ -73,12 +74,19 @@ const jsonLd = [
         (<a href={docs('/installer/', lang)}>télécharger et vérifier Hirzla</a>).
       </p>
       <p>
-        Hirzla ne cherche jamais de mise à jour en ligne : vous choisissez quand mettre à jour. Trois voies existent : le
+        Par défaut, Hirzla ne cherche aucune mise à jour en ligne : vous choisissez quand mettre à jour. Trois voies existent : le
         nouvel installeur sous Windows et macOS, le paquet deb ou rpm sous Linux (par exemple depuis le dépôt de paquets
         interne de votre organisation), ou un paquet hors ligne <code>.hirzla-maj</code>. Ce paquet est signé en hybride
         par la clé d’éditeur ; un paquet altéré, d’un autre éditeur ou d’une version égale ou antérieure est refusé, et
         rien n’est modifié. La page de chaque version liste les fichiers réellement publiés. Procédure :
         <a href={docs('/installer/mise-a-jour/', lang)}>mettre à jour Hirzla</a>.
+      </p>
+      <p>
+        Sur un poste relié à Internet, l’application de bureau peut aussi rechercher les nouvelles versions, si vous
+        l’activez dans ses réglages ou si la politique de votre organisation ou le fichier d’administration du poste
+        impose une source. Elle ne fait confiance qu’à un avis de version signé par la clé d’éditeur et vérifie
+        l’empreinte SHA-384 de l’installeur avant de le lancer. En réseau isolé, rien ne change : le paquet hors ligne
+        signé et l’installeur restent les voies prévues.
       </p>
       <p>
         Une mise à jour ne touche pas au coffre. Au démarrage, le noyau vérifie le manifeste des clients signé par la clé
@@ -119,7 +127,7 @@ const jsonLd = [
           développement, pas encore publiées, et il n’y a pas d’interface web.
         </li>
         <li>
-          <strong>Mises à jour manuelles.</strong> Sans recherche automatique, c’est à vous de suivre les nouvelles versions
+          <strong>Mises à jour manuelles par défaut.</strong> Tant que la recherche des nouvelles versions reste désactivée, c’est à vous de suivre les nouvelles versions
           et leurs correctifs, par exemple dans le <a href={repoFile('CHANGELOG.md')}>journal des modifications</a>.
         </li>
       </ul>

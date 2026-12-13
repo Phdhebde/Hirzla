@@ -96,9 +96,6 @@ reste à jour. Détails : [Mise à jour hors ligne](../cli/mise-a-jour.md).
 
 ## Mise à jour depuis une source configurée
 
-!!! note "Prochaine version"
-    Cette fonction (ADR 0094) arrive avec la version qui suivra la 2.2.0.
-
 Dans **Réglages › Général › Mise à jour**, cochez **Rechercher les nouvelles versions**.
 L'adresse proposée est celle des versions publiées sur GitHub. Vous pouvez la remplacer par un
 miroir de votre organisation : une adresse `https://` qui finit par `/`.

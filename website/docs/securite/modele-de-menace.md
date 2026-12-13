@@ -141,6 +141,13 @@ inconnu inscrit à votre nom »), pas empêché. Révoquez l'appareil pirate.
   [ADR 0073](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0073-signature-des-manifestes-dans-la-ci.md)).
 - Aucune vérification en ligne : un certificat ou une clé révoqués restent acceptés jusqu'à la
   mise à jour suivante.
+- La recherche des nouvelles versions de l'application de bureau
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md))
+  est désactivée par défaut. Activée par l'utilisateur, la politique de l'organisation ou le
+  fichier d'administration du poste, elle ne fait confiance qu'à un avis de version signé par la
+  clé d'éditeur et vérifie l'empreinte SHA-384 de l'installeur avant de le lancer. Une source
+  coupée ou détournée peut retenir les nouveaux avis, pas en forger un : elle est signalée comme
+  « muette » après 30 jours sans réponse ou à l'expiration de l'avis.
 - Qui peut écrire dans le répertoire d'installation peut réinstaller une version complète plus
   ancienne. Les installeurs (MSI, deb, rpm, pkg) n'empêchent pas un retour en arrière.
 

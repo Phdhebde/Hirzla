@@ -72,4 +72,5 @@ See [Overview and prerequisites](../administrer/index.md).
 
 No system needs the Internet. In Self mode, Hirzla opens no connection. In Server mode, it
 connects only to the server you have connected it to (port 7443 by default, from the
-workstation's side). The Windows installer downloads nothing, not even WebView2.
+workstation's side). The Windows installer downloads nothing, not even WebView2. The desktop application's check for new versions, turned off by default,
+only contacts its source (GitHub or an internal mirror) if you turn it on.

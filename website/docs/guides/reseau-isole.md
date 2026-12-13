@@ -6,8 +6,8 @@ description: "Déployer Hirzla en réseau isolé sans Internet : aucun appel sor
 # Déployer en réseau isolé
 
 Hirzla fonctionne sans accès à Internet : il n'envoie aucune télémétrie, ne charge rien depuis un
-CDN et ne cherche pas de mise à jour en ligne. Le seul échange réseau possible est celui d'un
-poste en mode Serveur vers le serveur `hirzlad` que vous avez rattaché, et `hirzlad` lui-même
+CDN, et la recherche des nouvelles versions de l'application est désactivée par défaut. Le seul
+échange réseau possible est celui d'un poste en mode Serveur vers le serveur `hirzlad` que vous avez rattaché, et `hirzlad` lui-même
 n'ouvre aucune connexion sortante. Ce guide décrit un déploiement complet sur un réseau isolé :
 préparation des fichiers, installation des postes, serveur interne, mises à jour, et les limites
 actuelles.
@@ -133,7 +133,10 @@ La procédure complète est dans [Installer et initialiser hirzlad](../administr
 
 ## 5. Mettre à jour hors ligne
 
-Aucune mise à jour n'est cherchée en ligne. La voie réelle aujourd'hui :
+Rien ne change en réseau isolé : la recherche des nouvelles versions de l'application de bureau
+reste désactivée tant que personne ne l'active. Pour l'interdire sur tout le parc, posez sur
+chaque poste le fichier `mise-a-jour.conf` avec `source = aucune`, ou la règle correspondante de
+la politique d'organisation ([Pour un administrateur](../installer/mise-a-jour.md#pour-un-administrateur)). La voie réelle aujourd'hui :
 
 1. Lisez les notes de la nouvelle version. Quand elles disent « Mettez à jour le serveur »,
    mettez à jour `hirzlad` (et `hirzla-audit-verify`) avant les postes.

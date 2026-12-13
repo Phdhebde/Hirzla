@@ -74,4 +74,6 @@ Vedere [Panoramica e prerequisiti](../administrer/index.md).
 Nessun sistema ha bisogno di Internet. In modalità Self, Hirzla non apre alcuna connessione. In
 modalità Server, si connette solo al server che Lei ha collegato (porta 7443 per impostazione
 predefinita lato postazione). Il programma di installazione per Windows non scarica nulla,
-nemmeno WebView2.
+nemmeno WebView2. La ricerca delle nuove versioni dell'applicazione desktop, disattivata per
+impostazione predefinita, contatta la sua fonte (GitHub o un mirror interno) solo se Lei la
+attiva.

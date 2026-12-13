@@ -99,9 +99,6 @@ pacchetto, affinché il gestore di pacchetti resti aggiornato. Dettagli:
 
 ## Aggiornamento da una fonte configurata { #mise-a-jour-depuis-une-source-configuree }
 
-!!! note "Prossima versione"
-    Questa funzione (ADR 0094) arriva con la versione successiva alla 2.2.0.
-
 In **Impostazioni › Generali › Aggiornamento**, spunti **Cercare nuove versioni**. L'indirizzo
 proposto è quello delle versioni pubblicate su GitHub. Può sostituirlo con un mirror della Sua
 organizzazione: un indirizzo `https://` che termina con `/`.

@@ -56,7 +56,7 @@ The details, version by version, are in [Feature status](fonctions.md).
 | Blind server | The server never receives or stores any secret in plain text, nor any key capable of unsealing one |
 | Roles carried by keys | Having a right means holding a key. The server administrator cannot grant themselves access |
 | Isolated core | The keys live only in the `hirzla-core` process. The application, the command line and the extension receive only the secret requested |
-| Offline first | No telemetry and no online update checks. A server outage does not stop anyone from reading their vault |
+| Offline first | No telemetry, and no check for new versions unless you agree (turned off by default). A server outage does not stop anyone from reading their vault |
 | Free and open source software | The code, vault format, protocol and threat model are public |
 
 For details: [How Hirzla protects your secrets](../securite/index.md) and

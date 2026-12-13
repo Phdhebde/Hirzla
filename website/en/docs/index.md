@@ -60,8 +60,8 @@ ever holding a key that could open them.
 
 <div class="hz-carte" markdown>
 ### Offline first { #hors-ligne-dabord }
-No telemetry, no online update checks, no CDN. Hirzla installs and runs on an air-gapped
-network.
+No telemetry, no CDN; the check for new versions is turned off by default. Hirzla installs
+and runs on an air-gapped network.
 </div>
 
 <div class="hz-carte" markdown>

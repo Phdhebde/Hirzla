@@ -95,7 +95,7 @@ sul processo. I dettagli e i limiti si trovano in
 | Postazione ↔ server | TLS 1.3 con scambio di chiavi ibrido, poi autenticazione tramite le chiavi ibride del server e del dispositivo, legata alla sessione. Ogni contenuto è già cifrato end-to-end prima di entrare nel canale (ADR 0003, 0032). |
 | Amministrazione del server | Porta distinta, certificato client obbligatorio, strumento `hirzlad admin` (ADR 0028, 0053). |
 | Server ↔ sigillo | La chiave radice del server è suddivisa tra i depositari con Shamir; il server si avvia sigillato e attende un quorum di quote. |
-| Editore ↔ postazione | Manifesto dei client e pacchetti di aggiornamento firmati con la chiave dell'editore ibrida; nessuna verifica online (ADR 0042, 0043, 0063). |
+| Editore ↔ postazione | Manifesto dei client, pacchetti di aggiornamento e avvisi di versione firmati con la chiave dell'editore ibrida; nessuna verifica online della revoca. La ricerca delle nuove versioni dell'applicazione è disattivata per impostazione predefinita (ADR 0042, 0043, 0063, 0094). |
 
 ## Per approfondire { #pour-aller-plus-loin }
 

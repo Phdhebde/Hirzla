@@ -47,8 +47,11 @@ desarrolladores. Consulte [Hirzla en un teléfono](../installer/telephones.md).
 
 ### ¿Hirzla necesita Internet? { #hirzla-a-t-il-besoin-dinternet }
 
-No. Hirzla se instala y se utiliza sin red; no envía telemetría ni busca actualizaciones en
-línea. En modo Servidor, el núcleo solo se conecta al servidor al que usted lo ha vinculado.
+No. Hirzla se instala y se utiliza sin red; no envía telemetría. En modo Servidor, el núcleo solo
+se conecta al servidor al que usted lo ha vinculado. La aplicación de escritorio puede buscar
+nuevas versiones, pero esta función está desactivada por defecto: nada sale del equipo hasta que
+usted, o su organización, la activa
+([Actualizar Hirzla](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)).
 Consulte [Desplegar en una red aislada](../guides/reseau-isole.md).
 
 ### ¿Hay que crear una cuenta? { #faut-il-creer-un-compte }

@@ -94,9 +94,6 @@ stays up to date. Details: [Offline update](../cli/mise-a-jour.md).
 
 ## Update from a configured source { #mise-a-jour-depuis-une-source-configuree }
 
-!!! note "Next version"
-    This feature (ADR 0094) comes with the version after 2.2.0.
-
 In **Settings › General › Update**, tick **Check for new versions**. The address offered is
 that of the versions published on GitHub. You can replace it with a mirror of your
 organisation: an `https://` address that ends with `/`.

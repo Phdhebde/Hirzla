@@ -5,9 +5,9 @@ description: "Hirzla im isolierten Netzwerk ohne Internet einsetzen: keine ausge
 
 # Im isolierten Netzwerk einsetzen
 
-Hirzla funktioniert ohne Internetzugang: Es sendet keine Telemetrie, lädt nichts von einem CDN
-und sucht nicht online nach Updates. Der einzige mögliche Netzwerkverkehr ist der eines Rechners
-im Server-Modus zum verbundenen Server `hirzlad`, und `hirzlad` selbst öffnet keine ausgehende
+Hirzla funktioniert ohne Internetzugang: Es sendet keine Telemetrie, lädt nichts von einem CDN,
+und die Suche nach neuen Versionen der Anwendung ist standardmäßig deaktiviert. Der einzige
+mögliche Netzwerkverkehr ist der eines Rechners im Server-Modus zum verbundenen Server `hirzlad`, und `hirzlad` selbst öffnet keine ausgehende
 Verbindung. Diese Anleitung beschreibt einen vollständigen Einsatz in einem isolierten Netzwerk:
 Vorbereitung der Dateien, Installation der Rechner, interner Server, Updates und die derzeitigen
 Einschränkungen.
@@ -139,7 +139,11 @@ Das vollständige Vorgehen steht unter [hirzlad installieren und initialisieren]
 
 ## 5. Offline aktualisieren { #5-mettre-a-jour-hors-ligne }
 
-Es wird nie online nach Updates gesucht. Der heute tatsächlich gangbare Weg:
+In einem isolierten Netzwerk ändert sich nichts: Die Suche nach neuen Versionen der
+Desktop-Anwendung bleibt deaktiviert, solange niemand sie aktiviert. Um sie für den ganzen
+Bestand zu verbieten, legen Sie auf jedem Rechner die Datei `mise-a-jour.conf` mit
+`source = aucune` ab oder setzen die entsprechende Regel der Organisationsrichtlinie
+([Für Administratoren](../installer/mise-a-jour.md#pour-un-administrateur)). Der heute tatsächlich gangbare Weg:
 
 1. Lesen Sie die Hinweise zur neuen Version. Wenn dort „Mettez à jour le serveur“ (*Aktualisieren
    Sie den Server*) steht, aktualisieren Sie `hirzlad` (und `hirzla-audit-verify`) vor den

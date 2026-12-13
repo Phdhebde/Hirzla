@@ -75,4 +75,5 @@ Siehe [Überblick und Voraussetzungen](../administrer/index.md).
 Kein System benötigt Internet. Im Self-Modus öffnet Hirzla keine Verbindung. Im Server-Modus
 verbindet es sich nur mit dem Server, den Sie verbunden haben (standardmäßig Port 7443 auf
 Seiten des Rechners). Das Windows-Installationsprogramm lädt nichts herunter, nicht einmal
-WebView2.
+WebView2. Die Suche nach neuen Versionen der Desktop-Anwendung, standardmäßig deaktiviert,
+kontaktiert ihre Quelle (GitHub oder ein interner Spiegel) nur, wenn Sie sie aktivieren.

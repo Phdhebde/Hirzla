@@ -47,8 +47,11 @@ through a developer procedure. See [Hirzla on a phone](../installer/telephones.m
 
 ### Does Hirzla need the Internet? { #hirzla-a-t-il-besoin-dinternet }
 
-No. Hirzla installs and runs without a network; it sends no telemetry and does not check for
-updates online. In Server mode, the core connects only to the server you have joined. See
+No. Hirzla installs and runs without a network; it sends no telemetry. In Server mode, the core
+connects only to the server you have joined. The desktop application can check for new
+versions, but this is turned off by default: nothing leaves the computer until you, or your
+organisation, turn it on
+([Update Hirzla](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)). See
 [Deploy on an air-gapped network](../guides/reseau-isole.md).
 
 ### Do I need to create an account? { #faut-il-creer-un-compte }

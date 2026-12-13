@@ -48,9 +48,11 @@ Entwicklung: Sie sind weder im App Store noch bei Google Play erhältlich und la
 
 ### Braucht Hirzla Internet? { #hirzla-a-t-il-besoin-dinternet }
 
-Nein. Hirzla lässt sich ohne Netzwerk installieren und nutzen; es sendet keine Telemetrie und
-sucht nicht online nach Updates. Im Server-Modus verbindet sich der Kern ausschließlich mit dem
-Server, den Sie angebunden haben. Siehe [In einem isolierten Netzwerk bereitstellen](../guides/reseau-isole.md).
+Nein. Hirzla lässt sich ohne Netzwerk installieren und nutzen; es sendet keine Telemetrie. Im
+Server-Modus verbindet sich der Kern ausschließlich mit dem Server, den Sie angebunden haben. Die
+Desktop-Anwendung kann nach neuen Versionen suchen, doch diese Funktion ist standardmäßig
+deaktiviert: Nichts verlässt den Rechner, solange Sie oder Ihre Organisation sie nicht aktivieren
+([Hirzla aktualisieren](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)). Siehe [In einem isolierten Netzwerk bereitstellen](../guides/reseau-isole.md).
 
 ### Muss ich ein Konto anlegen? { #faut-il-creer-un-compte }
 

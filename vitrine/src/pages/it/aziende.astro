@@ -130,8 +130,10 @@ const jsonLd = [
       </p>
       <p>
         Lato postazioni, Hirzla è distribuito come MSI per Windows 10 e 11, come pacchetti deb e rpm per Linux e come <code>.pkg</code>
-        per macOS su chip Apple. Gli aggiornamenti non vengono mai cercati online: nuovo installer, repository di pacchetti
-        interno o pacchetto offline firmato (<a href={docs('/installer/mise-a-jour/', lang)}>aggiornare Hirzla</a>). Gli
+        per macOS su chip Apple. La ricerca delle nuove versioni da parte dell’applicazione è disattivata per
+        impostazione predefinita; un parco può imporre un mirror interno o vietarla, tramite il criterio dell’organizzazione
+        o il file <code>mise-a-jour.conf</code>. Le altre vie restano il nuovo installer, il repository di pacchetti
+        interno o il pacchetto offline firmato (<a href={docs('/installer/mise-a-jour/', lang)}>aggiornare Hirzla</a>). Gli
         installer non hanno ancora una firma Authenticode né Apple: prevedete l’avviso di SmartScreen o di
         Gatekeeper nella vostra procedura di distribuzione.
       </p>

@@ -70,8 +70,12 @@ sustituida por el servidor.
 
 - El modo Self funciona sin ninguna red. El modo Servidor solo contacta con el servidor que usted
   ha configurado.
-- Ninguna telemetría, ninguna búsqueda de actualizaciones en línea, ningún CDN, ninguna
-  verificación de certificados en línea.
+- Ninguna telemetría, ningún CDN, ninguna verificación de certificados en línea.
+- La búsqueda de nuevas versiones de la aplicación de escritorio (ADR 0094) está desactivada por
+  defecto: nada sale del equipo hasta que el usuario, la política de la organización o el archivo
+  de administración del equipo la activa. El aviso de versión está firmado con la clave del editor
+  y la huella SHA-384 del instalador se verifica antes de ejecutarlo. En una red aislada, nada
+  cambia: paquete de actualización sin conexión firmado e instalador.
 - `hirzlad` no abre ninguna conexión saliente: una prueba lo ejecuta bajo `strace` durante un
   ciclo de vida completo y falla en el primer `connect`.
 - Si designa el servidor por un nombre, el equipo lo resuelve con el DNS del sistema: la consulta

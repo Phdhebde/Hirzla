@@ -74,4 +74,6 @@ Consulte [Visión general y requisitos](../administrer/index.md).
 
 Ningún sistema necesita Internet. En modo Self, Hirzla no abre ninguna conexión. En modo
 Servidor, solo se conecta al servidor que usted haya vinculado (puerto 7443 por defecto del
-lado del equipo). El instalador de Windows no descarga nada, ni siquiera WebView2.
+lado del equipo). El instalador de Windows no descarga nada, ni siquiera WebView2. La búsqueda de nuevas versiones de la aplicación de escritorio,
+desactivada por defecto, solo contacta con su origen (GitHub o un espejo interno) si usted la
+activa.

@@ -76,7 +76,7 @@ export const FAQ: FaqTheme[] = [
         id: 'faut-il-internet',
         q: 'Hirzla ha bisogno di Internet?',
         a: 'No. Hirzla si installa, si usa e si aggiorna su una postazione senza rete, e non apre alcuna connessione che Lei non abbia configurato.',
-        detail: 'Solo la modalità Server apre una connessione, e soltanto verso il server della Sua organizzazione. Hirzla non cerca mai aggiornamenti online.',
+        detail: 'La modalità Server si collega soltanto al server della Sua organizzazione. L’applicazione desktop può cercare le nuove versioni, ma questa funzione è disattivata per impostazione predefinita: nulla esce dalla postazione finché Lei, o la Sua organizzazione, non la attiva.',
         link: { href: href('horsLigne', 'it'), label: 'Un gestore di password offline' },
       },
       {
@@ -316,8 +316,8 @@ export const FAQ: FaqTheme[] = [
       {
         id: 'mises-a-jour',
         q: 'Come si aggiorna Hirzla?',
-        a: 'Installando la nuova versione sopra la precedente, oppure offline con il pacchetto di aggiornamento firmato. Hirzla non cerca mai aggiornamenti online.',
-        detail: 'Le Sue casseforti vengono conservate. Solo l’ultima versione pubblicata riceve correzioni di sicurezza.',
+        a: 'Installando la nuova versione sopra la precedente, offline con il pacchetto di aggiornamento firmato, oppure dall’applicazione se attiva la ricerca delle nuove versioni, disattivata per impostazione predefinita.',
+        detail: 'Le Sue casseforti vengono conservate. L’applicazione avvia un programma di installazione solo dopo aver verificato l’avviso di versione firmato con la chiave dell’editore e l’impronta SHA-384 del file scaricato. Solo l’ultima versione pubblicata riceve correzioni di sicurezza.',
         link: { href: `${DOCS}/installer/mise-a-jour/`, label: 'Aggiornare Hirzla' },
       },
       {

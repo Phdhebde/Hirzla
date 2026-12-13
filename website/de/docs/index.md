@@ -60,8 +60,8 @@ jemals einen Schlüssel zu besitzen, der sie öffnen könnte.
 
 <div class="hz-carte" markdown>
 ### Offline zuerst { #hors-ligne-dabord }
-Keine Telemetrie, keine Online-Suche nach Updates, kein CDN. Hirzla lässt sich in einem
-isolierten Netzwerk installieren und nutzen.
+Keine Telemetrie, kein CDN; die Suche nach neuen Versionen ist standardmäßig deaktiviert.
+Hirzla lässt sich in einem isolierten Netzwerk installieren und nutzen.
 </div>
 
 <div class="hz-carte" markdown>

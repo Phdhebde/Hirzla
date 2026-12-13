@@ -96,7 +96,7 @@ Zugriffssteuerungsliste für den Prozess. Einzelheiten und Grenzen finden Sie un
 | Arbeitsplatz ↔ Server | TLS 1.3 mit hybridem Schlüsselaustausch, danach Authentifizierung über die hybriden Schlüssel von Server und Gerät, an die Sitzung gebunden. Jeder Inhalt ist bereits Ende-zu-Ende-verschlüsselt, bevor er in den Kanal gelangt (ADR 0003, 0032). |
 | Administration des Servers | Eigener Port, Client-Zertifikat erforderlich, Werkzeug `hirzlad admin` (ADR 0028, 0053). |
 | Server ↔ Siegel | Der Wurzelschlüssel des Servers wird mit Shamir auf Treuhänder aufgeteilt; der Server startet versiegelt und wartet auf ein Quorum von Anteilen. |
-| Herausgeber ↔ Arbeitsplatz | Client-Manifest und Aktualisierungspakete, signiert mit dem hybriden Herausgeberschlüssel; keine Online-Prüfung (ADR 0042, 0043, 0063). |
+| Herausgeber ↔ Arbeitsplatz | Client-Manifest, Aktualisierungspakete und Versionsmitteilungen, signiert mit dem hybriden Herausgeberschlüssel; keine Online-Widerrufsprüfung. Die Suche nach neuen Versionen der Anwendung ist standardmäßig deaktiviert (ADR 0042, 0043, 0063, 0094). |
 
 ## Weiterführend { #pour-aller-plus-loin }
 

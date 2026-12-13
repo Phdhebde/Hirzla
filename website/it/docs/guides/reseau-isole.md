@@ -6,8 +6,8 @@ description: "Hirzla in una rete isolata senza Internet: nessuna chiamata in usc
 # Installare in rete isolata
 
 Hirzla funziona senza accesso a Internet: non invia alcuna telemetria, non carica nulla da una
-CDN e non cerca aggiornamenti online. L'unico scambio di rete possibile è quello di una
-postazione in modalità Server verso il server `hirzlad` che Lei ha collegato, e `hirzlad`
+CDN, e la ricerca delle nuove versioni dell'applicazione è disattivata per impostazione
+predefinita. L'unico scambio di rete possibile è quello di una postazione in modalità Server verso il server `hirzlad` che Lei ha collegato, e `hirzlad`
 stesso non apre alcuna connessione in uscita. Questa guida descrive un'installazione completa
 su una rete isolata: preparazione dei file, installazione delle postazioni, server interno,
 aggiornamenti e limiti attuali.
@@ -136,7 +136,10 @@ La procedura completa si trova in [Installare e inizializzare hirzlad](../admini
 
 ## 5. Aggiornare offline { #5-mettre-a-jour-hors-ligne }
 
-Nessun aggiornamento viene cercato online. La procedura effettiva oggi:
+In una rete isolata non cambia nulla: la ricerca delle nuove versioni dell'applicazione desktop
+resta disattivata finché nessuno la attiva. Per vietarla su tutto il parco, collochi su ogni
+postazione il file `mise-a-jour.conf` con `source = aucune`, oppure la regola corrispondente del
+criterio dell'organizzazione ([Per un amministratore](../installer/mise-a-jour.md#pour-un-administrateur)). La procedura effettiva oggi:
 
 1. Legga le note della nuova versione. Quando indicano «Mettez à jour le serveur»
    (*Aggiornate il server*), aggiorni `hirzlad` (e `hirzla-audit-verify`) prima delle

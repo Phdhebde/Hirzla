@@ -148,6 +148,14 @@ Revochi il dispositivo pirata.
   in francese).
 - Nessuna verifica online: un certificato o una chiave revocati restano accettati fino
   all'aggiornamento successivo.
+- La ricerca delle nuove versioni dell'applicazione desktop
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  in francese) è disattivata per impostazione predefinita. Quando la attiva l'utente, il criterio
+  dell'organizzazione o il file di amministrazione della postazione, si fida solo di un avviso di
+  versione firmato con la chiave dell'editore e verifica l'impronta SHA-384 del programma di
+  installazione prima di avviarlo. Una fonte interrotta o dirottata può trattenere i nuovi avvisi,
+  ma non falsificarne uno: viene segnalata come «muta» dopo 30 giorni senza risposta o alla
+  scadenza dell'avviso.
 - Chi può scrivere nella directory di installazione può reinstallare una versione completa più
   vecchia. I programmi di installazione (MSI, deb, rpm, pkg) non impediscono un ritorno a una
   versione precedente.

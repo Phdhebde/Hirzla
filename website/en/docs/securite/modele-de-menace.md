@@ -142,6 +142,13 @@ Revoke the rogue device.
   [ADR 0073](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0073-signature-des-manifestes-dans-la-ci.md),
   in French).
 - No online check: a revoked certificate or key remains accepted until the next update.
+- The desktop application's check for new versions
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  in French) is turned off by default. When the user, the organisation policy or the computer's
+  administration file turns it on, it only trusts a release notice signed with the publisher key
+  and checks the installer's SHA-384 fingerprint before running it. A source that is cut off or
+  hijacked can withhold new notices but cannot forge one: it is reported as “silent” after 30
+  days without an answer or when the notice expires.
 - Anyone who can write to the installation directory can reinstall an older complete version.
   The installers (MSI, deb, rpm, pkg) do not prevent a rollback.
 

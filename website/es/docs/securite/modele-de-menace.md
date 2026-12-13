@@ -145,6 +145,13 @@ fraudulento.
   en francés).
 - Ninguna verificación en línea: un certificado o una clave revocados siguen aceptándose hasta la
   actualización siguiente.
+- La búsqueda de nuevas versiones de la aplicación de escritorio
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  en francés) está desactivada por defecto. Cuando la activa el usuario, la política de la
+  organización o el archivo de administración del equipo, solo confía en un aviso de versión
+  firmado con la clave del editor y verifica la huella SHA-384 del instalador antes de
+  ejecutarlo. Un origen cortado o desviado puede retener los nuevos avisos, pero no falsificar
+  ninguno: se señala como «mudo» tras 30 días sin respuesta o cuando el aviso caduca.
 - Quien pueda escribir en el directorio de instalación puede reinstalar una versión completa más
   antigua. Los instaladores (MSI, deb, rpm, pkg) no impiden una vuelta atrás.
 

@@ -57,7 +57,7 @@ El detalle, versión por versión, está en [Estado de las funciones](fonctions.
 | Servidor ciego | El servidor no recibe ni almacena ningún secreto en claro ni ninguna clave capaz de desellar uno |
 | Roles basados en claves | Tener un derecho es poseer una clave. El administrador del servidor no puede concederse acceso |
 | Núcleo aislado | Las claves viven únicamente en el proceso `hirzla-core`. La aplicación, la línea de comandos y la extensión solo reciben el secreto solicitado |
-| Sin conexión ante todo | Ni telemetría ni búsqueda de actualizaciones en línea. Una caída del servidor no impide a nadie leer su bóveda |
+| Sin conexión ante todo | Ni telemetría, ni búsqueda de nuevas versiones sin su consentimiento (desactivada por defecto). Una caída del servidor no impide a nadie leer su bóveda |
 | Software libre | El código, el formato de la bóveda, el protocolo y el modelo de amenazas son públicos |
 
 Para más detalle: [Cómo protege Hirzla sus secretos](../securite/index.md) y

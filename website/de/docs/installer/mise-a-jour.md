@@ -100,9 +100,6 @@ Paket, damit der Paketmanager auf dem aktuellen Stand bleibt. Einzelheiten:
 
 ## Aktualisierung aus einer konfigurierten Quelle { #mise-a-jour-depuis-une-source-configuree }
 
-!!! note "Nächste Version"
-    Diese Funktion (ADR 0094) kommt mit der Version nach 2.2.0.
-
 Aktivieren Sie unter **Einstellungen › Allgemein › Aktualisierung** das Kästchen **Nach neuen
 Versionen suchen**. Die vorgeschlagene Adresse ist die der auf GitHub veröffentlichten Versionen.
 Sie können sie durch einen Spiegel Ihrer Organisation ersetzen: eine `https://`-Adresse, die auf

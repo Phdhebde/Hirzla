@@ -60,8 +60,8 @@ jamais détenir une clé capable de les ouvrir.
 
 <div class="hz-carte" markdown>
 ### Hors ligne d'abord
-Ni télémétrie, ni recherche de mise à jour en ligne, ni CDN. Hirzla s'installe et
-s'utilise en réseau isolé.
+Ni télémétrie ni CDN ; la recherche des nouvelles versions est désactivée par défaut.
+Hirzla s'installe et s'utilise en réseau isolé.
 </div>
 
 <div class="hz-carte" markdown>

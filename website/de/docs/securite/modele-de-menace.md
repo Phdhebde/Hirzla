@@ -146,6 +146,14 @@ verhindert. Widerrufen Sie das fremde Gerät.
   [ADR 0073](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0073-signature-des-manifestes-dans-la-ci.md) (auf Französisch)).
 - Keine Online-Prüfung: Ein widerrufenes Zertifikat oder ein widerrufener Schlüssel bleibt bis zur
   nächsten Aktualisierung akzeptiert.
+- Die Suche nach neuen Versionen der Desktop-Anwendung
+  ([ADR 0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md),
+  auf Französisch) ist standardmäßig deaktiviert. Wenn der Nutzer, die Organisationsrichtlinie oder
+  die Verwaltungsdatei des Rechners sie aktiviert, vertraut sie nur einer mit dem
+  Herausgeberschlüssel signierten Versionsmitteilung und prüft den SHA-384-Fingerabdruck des
+  Installationsprogramms vor dem Start. Eine abgeschnittene oder umgeleitete Quelle kann neue
+  Mitteilungen zurückhalten, aber keine fälschen: Sie wird nach 30 Tagen ohne Antwort oder beim
+  Ablauf der Mitteilung als „stumm“ gemeldet.
 - Wer in das Installationsverzeichnis schreiben kann, kann eine vollständige ältere Version neu
   installieren. Die Installationsprogramme (MSI, deb, rpm, pkg) verhindern kein Zurücksetzen.
 

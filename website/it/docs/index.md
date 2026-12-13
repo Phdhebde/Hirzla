@@ -60,8 +60,8 @@ detenere una chiave in grado di aprirli.
 
 <div class="hz-carte" markdown>
 ### Prima di tutto offline { #hors-ligne-dabord }
-Nessuna telemetria, nessuna ricerca di aggiornamenti online, nessuna CDN. Hirzla si installa
-e si usa in rete isolata.
+Nessuna telemetria né CDN; la ricerca delle nuove versioni è disattivata per impostazione
+predefinita. Hirzla si installa e si usa in rete isolata.
 </div>
 
 <div class="hz-carte" markdown>

@@ -5,9 +5,9 @@ description: "Deploy Hirzla on an air-gapped network with no Internet: no outbou
 
 # Deploy on an air-gapped network
 
-Hirzla works without Internet access: it sends no telemetry, loads nothing from a CDN and does
-not check for updates online. The only possible network exchange is from a workstation in
-Server mode to the `hirzlad` server you have connected it to, and `hirzlad` itself opens no
+Hirzla works without Internet access: it sends no telemetry, loads nothing from a CDN, and the
+application's check for new versions is turned off by default. The only possible network
+exchange is from a workstation in Server mode to the `hirzlad` server you have connected it to, and `hirzlad` itself opens no
 outbound connection. This guide describes a complete deployment on an air-gapped network:
 preparing the files, installing the workstations, the internal server, updates, and the
 current limitations.
@@ -133,7 +133,10 @@ The full procedure is in [Install and initialise hirzlad](../administrer/install
 
 ## 5. Update offline { #5-mettre-a-jour-hors-ligne }
 
-No update is ever checked for online. The actual route today:
+Nothing changes on an air-gapped network: the desktop application's check for new versions
+stays off as long as nobody turns it on. To forbid it across the fleet, place the
+`mise-a-jour.conf` file with `source = aucune` on each workstation, or set the matching rule of
+the organisation policy ([For an administrator](../installer/mise-a-jour.md#pour-un-administrateur)). The actual route today:
 
 1. Read the notes for the new version. When they say “Update the server”, update `hirzlad`
    (and `hirzla-audit-verify`) before the workstations.

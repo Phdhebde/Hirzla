@@ -96,9 +96,6 @@ es preferible el nuevo paquete, para que el gestor de paquetes siga al día. Det
 
 ## Actualización desde un origen configurado { #mise-a-jour-depuis-une-source-configuree }
 
-!!! note "Próxima versión"
-    Esta función (ADR 0094) llega con la versión que seguirá a la 2.2.0.
-
 En **Ajustes › General › Actualización**, marque **Buscar nuevas versiones**. La dirección
 propuesta es la de las versiones publicadas en GitHub. Puede sustituirla por un espejo de su
 organización: una dirección `https://` que termine en `/`.

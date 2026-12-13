@@ -131,8 +131,10 @@ const jsonLd = [
       </p>
       <p>
         On workstations, Hirzla ships as an MSI for Windows 10 and 11, as deb and rpm packages for Linux and as a
-        <code>.pkg</code> for macOS on Apple silicon. Updates are never checked for online: a new installer, an internal
-        package repository or a signed offline package (<a href={docs('/installer/mise-a-jour/', lang)}>updating Hirzla</a>).
+        <code>.pkg</code> for macOS on Apple silicon. The application’s check for new versions is turned off by default; a
+        fleet can impose an internal mirror or forbid it, through the organisation policy or the
+        <code>mise-a-jour.conf</code> file. The other routes remain a new installer, an internal package repository or a
+        signed offline package (<a href={docs('/installer/mise-a-jour/', lang)}>updating Hirzla</a>).
         The installers do not yet carry an Authenticode or Apple signature: plan for the SmartScreen or Gatekeeper warning in
         your deployment procedure.
       </p>

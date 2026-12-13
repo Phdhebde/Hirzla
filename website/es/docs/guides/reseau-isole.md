@@ -5,9 +5,9 @@ description: "Hirzla en una red aislada sin Internet: ninguna conexión saliente
 
 # Implementar en una red aislada
 
-Hirzla funciona sin acceso a Internet: no envía ninguna telemetría, no carga nada desde un CDN y
-no busca actualizaciones en línea. El único intercambio de red posible es el de un equipo en modo
-Servidor hacia el servidor `hirzlad` que usted haya vinculado, y el propio `hirzlad` no abre
+Hirzla funciona sin acceso a Internet: no envía ninguna telemetría, no carga nada desde un CDN, y
+la búsqueda de nuevas versiones de la aplicación está desactivada por defecto. El único
+intercambio de red posible es el de un equipo en modo Servidor hacia el servidor `hirzlad` que usted haya vinculado, y el propio `hirzlad` no abre
 ninguna conexión saliente. Esta guía describe una implementación completa en una red aislada:
 preparación de los archivos, instalación de los equipos, servidor interno, actualizaciones y las
 limitaciones actuales.
@@ -136,7 +136,10 @@ El procedimiento completo está en [Instalar e inicializar hirzlad](../administr
 
 ## 5. Actualizar sin conexión { #5-mettre-a-jour-hors-ligne }
 
-No se busca ninguna actualización en línea. La vía real hoy:
+En una red aislada nada cambia: la búsqueda de nuevas versiones de la aplicación de escritorio
+sigue desactivada mientras nadie la active. Para prohibirla en todo el parque, coloque en cada
+equipo el archivo `mise-a-jour.conf` con `source = aucune`, o la regla correspondiente de la
+política de la organización ([Para un administrador](../installer/mise-a-jour.md#pour-un-administrateur)). La vía real hoy:
 
 1. Lea las notas de la nueva versión. Cuando indiquen «Mettez à jour le serveur» (*Actualice el
    servidor*), actualice `hirzlad` (y `hirzla-audit-verify`) antes que los equipos.

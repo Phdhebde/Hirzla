@@ -47,8 +47,11 @@ Vedere [Hirzla su uno smartphone](../installer/telephones.md).
 
 ### Hirzla ha bisogno di Internet? { #hirzla-a-t-il-besoin-dinternet }
 
-No. Hirzla si installa e si usa senza rete; non invia alcuna telemetria e non cerca aggiornamenti
-online. In modalità Server, il nucleo si connette unicamente al server a cui l'avete collegato.
+No. Hirzla si installa e si usa senza rete; non invia alcuna telemetria. In modalità Server, il
+nucleo si connette unicamente al server a cui l'avete collegato. L'applicazione desktop può
+cercare le nuove versioni, ma questa funzione è disattivata per impostazione predefinita: nulla
+esce dalla postazione finché voi, o la vostra organizzazione, non la attivate
+([Aggiornare Hirzla](../installer/mise-a-jour.md#mise-a-jour-depuis-une-source-configuree)).
 Vedere [Distribuire in una rete isolata](../guides/reseau-isole.md).
 
 ### Bisogna creare un account? { #faut-il-creer-un-compte }
