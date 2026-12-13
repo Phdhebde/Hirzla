@@ -18,18 +18,18 @@ ciò che esiste solo sul ramo di sviluppo è segnalato.
 
 | Funzione | Dettaglio |
 | --- | --- |
-| Sincronizzazione | Riceve, ordina e ridistribuisce le operazioni cifrate e firmate degli scomparti condivisi. Lo scomparto personale di ogni postazione non viene mai sincronizzato. |
+| Sincronizzazione | Riceve, ordina e ridistribuisce le operazioni cifrate e firmate degli armadietti condivisi. L'armadietto personale di ogni postazione non viene mai sincronizzato. |
 | Rubrica e registro di trasparenza | Tiene le chiavi pubbliche dei membri e dei loro dispositivi in un registro a sola aggiunta, di cui le postazioni verificano ogni testa firmata. |
 | Posta tra postazioni | Trasporta le richieste di approvazione tra proprietari e i pacchetti di registrazione di un nuovo dispositivo, sigillati end-to-end. |
 | Registro di audit | Scrive un registro concatenato e firmato delle connessioni, delle operazioni accettate e degli atti di amministrazione ([Registro di audit](audit.md)). |
 | Sigillo a quorum | Protegge la propria chiave radice suddividendola tra depositari; si avvia sempre sigillato ([Sigillo](sceau.md)). |
-| Limiti e quote | Limita le connessioni, la dimensione dei frame e il volume conservato per scomparto ([Limiti](limites.md)). |
+| Limiti e quote | Limita le connessioni, la dimensione dei frame e il volume conservato per armadietto ([Limiti](limites.md)). |
 
 ## Cosa `hirzlad` non fa { #ce-que-hirzlad-ne-fait-pas }
 
 | Cosa non fa | Conseguenza per Lei |
 | --- | --- |
-| Leggere un segreto | Nessuna chiave di scomparto gli arriva. Un server completamente compromesso non dissigilla nulla. |
+| Leggere un segreto | Nessuna chiave di armadietto gli arriva. Un server completamente compromesso non dissigilla nulla. |
 | Aprire una connessione in uscita | Nessuna telemetria, nessuna verifica online, nessuna risoluzione dei nomi. Funziona in rete isolata (air gap). |
 | Leggere un file di configurazione | Tutto passa per le opzioni della riga di comando. Non viene letta alcuna variabile d'ambiente. |
 | Scegliere una porta predefinita | `--listen` e `--admin-listen` sono obbligatorie. |
@@ -79,7 +79,7 @@ link di invito.
 | --- | --- |
 | Sistema | Linux x86-64 con la libreria C glibc. Il binario è compilato su Ubuntu 22.04 e collegato dinamicamente alla glibc: preveda una distribuzione almeno altrettanto recente. La versione minima esatta non è documentata. |
 | File | `hirzlad-<version>-linux-x86_64.tar.gz`, dalla [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases/latest), [verificato](../securite/verifier.md). |
-| Memoria RAM | Da dimensionare in base al volume conservato: al dissigillo, `hirzlad` rilegge tutto il proprio stato in memoria, compresi i frammenti dei file allegati. La quota è di 4 GiB di operazioni e 4 GiB di frammenti per scomparto ([Limiti](limites.md)). |
+| Memoria RAM | Da dimensionare in base al volume conservato: al dissigillo, `hirzlad` rilegge tutto il proprio stato in memoria, compresi i frammenti dei file allegati. La quota è di 4 GiB di operazioni e 4 GiB di frammenti per armadietto ([Limiti](limites.md)). |
 | Disco | Il volume dei dati, più altrettanto per la riscrittura periodica del registro (`records.log.tmp`, poi ridenominazione): calcoli circa il doppio della dimensione di `records.log`. |
 | Rete | Un indirizzo IP raggiungibile dalle postazioni, un altro (o un'interfaccia dedicata) per l'amministrazione. Le opzioni di ascolto accettano solo **indirizzi IP letterali**. |
 | Certificati | Un'autorità di certificazione per la porta dei dispositivi, una per l'amministrazione, in formato PEM ([Installare](installer.md)). |

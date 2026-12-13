@@ -32,7 +32,7 @@ system, then what remains and where.
 
 === "Windows"
 
-    1. Quit Hirzla (notification area › **Quitter** (*Quit*)).
+    1. Quit Hirzla (system tray › **Quitter** (*Quit*)).
     2. Open **Settings › Apps › Installed apps**, choose **Hirzla**, then **Uninstall**.
 
     The `C:\Program Files\Hirzla\` folder is removed.

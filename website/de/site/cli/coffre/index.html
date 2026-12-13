@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Automatisches Ausfüllen
+  Auto-Type
 
     
   </span>
@@ -4361,7 +4361,7 @@ Fähigkeit zurück, den Tresor auf jedem Arbeitsplatz zu entsperren.</p>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>hirzla<span class="w"> </span>methods<span class="w"> </span><span class="nb">bind</span>
 </code></pre></div>
 <h2 id="kit-de-recouvrement">Wiederherstellungskit<a class="headerlink" href="#kit-de-recouvrement" title="Permanent link">&para;</a></h2>
-<p>Ein Kit teilt die Möglichkeit, den Tresor zu öffnen, in N Teile auf, von denen T genügen
+<p>Ein Kit teilt die Möglichkeit, den Tresor zu öffnen, in N Anteile auf, von denen T genügen
 (Schwellenwert-Geheimnisteilung). Es dient, wenn Sie das Master-Passwort vergessen oder den
 Arbeitsplatz eines gebundenen Tresors verlieren. Siehe
 <a href="../../utiliser/recouvrement/">Wiederherstellungskit und Master-Passwort</a>.</p>
@@ -4380,26 +4380,26 @@ Arbeitsplatz eines gebundenen Tresors verlieren. Siehe
 <tbody>
 <tr>
 <td><code>recovery status</code></td>
-<td>„Kit id : T parts sur N rouvrent le coffre.“ (<em>Kit id: T von N Teilen öffnen den Tresor wieder.</em>) oder die Meldung, dass kein Kit existiert.</td>
+<td>„Kit id : T parts sur N rouvrent le coffre.“ (<em>Kit id: T von N Anteilen öffnen den Tresor wieder.</em>) oder die Meldung, dass kein Kit existiert.</td>
 </tr>
 <tr>
 <td><code>recovery create T N DOSSIER</code></td>
-<td>Erstellt ein Kit aus N Teilen (höchstens 16), von denen T genügen (mindestens 2). Schreibt die Dateien <code>hirzla-part-&lt;kit&gt;-&lt;i&gt;.hirzla-part</code> in DOSSIER, nur für Sie lesbar, ohne je eine Datei zu überschreiben. Ein altes Kit funktioniert nicht mehr.</td>
+<td>Erstellt ein Kit aus N Anteilen (höchstens 16), von denen T genügen (mindestens 2). Schreibt die Dateien <code>hirzla-part-&lt;kit&gt;-&lt;i&gt;.hirzla-part</code> in DOSSIER, nur für Sie lesbar, ohne je eine Datei zu überschreiben. Ein altes Kit funktioniert nicht mehr.</td>
 </tr>
 <tr>
 <td><code>recovery unlock PART…</code></td>
-<td>Entsperrt den Tresor mit T Teilen und fragt dann zweimal ein neues Master-Passwort ab (mindestens 12 Zeichen am Terminal). Startet den Kern bei Bedarf.</td>
+<td>Entsperrt den Tresor mit T Anteilen und fragt dann zweimal ein neues Master-Passwort ab (mindestens 12 Zeichen am Terminal). Startet den Kern bei Bedarf.</td>
 </tr>
 <tr>
 <td><code>recovery remove</code></td>
-<td>Entfernt das Kit: Seine Teile öffnen den Tresor nicht mehr.</td>
+<td>Entfernt das Kit: Seine Anteile öffnen den Tresor nicht mehr.</td>
 </tr>
 </tbody>
 </table>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>hirzla<span class="w"> </span>recovery<span class="w"> </span>create<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>./kit
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>hirzla<span class="w"> </span>recovery<span class="w"> </span>unlock<span class="w"> </span>/media/cle1/hirzla-part-1a2b-1.hirzla-part<span class="w"> </span>/media/cle2/hirzla-part-1a2b-2.hirzla-part
 </code></pre></div>
-<p>Geben Sie jeden Teil an eine andere Person oder einen anderen Ort, nie alle an dieselbe Stelle.</p>
+<p>Geben Sie jeden Anteil an eine andere Person oder einen anderen Ort, nie alle an dieselbe Stelle.</p>
 <h2 id="plusieurs-coffres">Mehrere Tresore<a class="headerlink" href="#plusieurs-coffres" title="Permanent link">&para;</a></h2>
 <p>Seit Version 2.1.0 kann ein Arbeitsplatz bis zu 16 Tresore tragen. Jeder hat seinen eigenen
 Kern, sein Master-Passwort und seine Methoden und wird einzeln entsperrt. Die <code>coffres</code>-Befehle

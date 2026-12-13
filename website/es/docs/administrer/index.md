@@ -19,7 +19,7 @@ lo que solo existe en la rama de desarrollo se indica expresamente.
 | --- | --- |
 | Sincronización | Recibe, ordena y redistribuye las operaciones cifradas y firmadas de los casilleros compartidos. El casillero personal de cada equipo nunca se sincroniza. |
 | Directorio y registro de transparencia | Mantiene las claves públicas de los miembros y de sus dispositivos en un registro de solo adición, cuya cabeza firmada verifican los equipos cada vez. |
-| Correo entre equipos | Transporta las solicitudes de aprobación entre propietarios y los paquetes de inscripción de un nuevo dispositivo, sellados de extremo a extremo. |
+| Correo entre equipos | Transporta las solicitudes de aprobación entre propietarios y los paquetes de registro de un nuevo dispositivo, sellados de extremo a extremo. |
 | Registro de auditoría | Escribe un registro encadenado y firmado de las conexiones, de las operaciones aceptadas y de los actos de administración ([Registro de auditoría](audit.md)). |
 | Sello con quórum | Protege su propia clave raíz mediante un reparto entre depositarios; siempre arranca sellado ([Sello](sceau.md)). |
 | Límites y cuotas | Limita las conexiones, el tamaño de las tramas y el volumen almacenado por casillero ([Límites](limites.md)). |
@@ -82,7 +82,7 @@ escribirlo en el enlace de invitación.
 | Disco | El volumen de los datos, más otro tanto para la reescritura periódica del registro (`records.log.tmp` y después renombrado): calcule aproximadamente el doble del tamaño de `records.log`. |
 | Red | Una dirección IP accesible para los equipos y otra (o una interfaz dedicada) para la administración. Las opciones de escucha solo aceptan **direcciones IP literales**. |
 | Certificados | Una autoridad de certificación para el puerto de dispositivos y otra para la administración, en formato PEM ([Instalar](installer.md)). |
-| Depositarios | Varias personas de confianza que custodien las partes del sello ([Sello](sceau.md)). |
+| Depositarios | Varias personas de confianza que custodien los fragmentos del sello ([Sello](sceau.md)). |
 | Acceso saliente | Ninguno. |
 
 !!! warning "Limitación"

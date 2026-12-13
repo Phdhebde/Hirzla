@@ -1,11 +1,11 @@
 ---
 title: Approvazioni e quorum
-description: "Far approvare da più proprietari la rimozione di un proprietario o un cambio di quorum in uno scomparto condiviso Hirzla: preparare, firmare, applicare."
+description: "Far approvare da più proprietari la rimozione di un proprietario o un cambio di quorum in un armadietto condiviso Hirzla: preparare, firmare, applicare."
 ---
 
 # Approvazioni e quorum
 
-In uno scomparto condiviso, le azioni che potrebbero privare un proprietario del suo scomparto
+In un armadietto condiviso, le azioni che potrebbero privare un proprietario del suo armadietto
 richiedono l'approvazione firmata di più proprietari: è il **quorum**. Una sola postazione
 compromessa non può quindi estromettere gli altri proprietari. Le richieste e le approvazioni
 viaggiano sigillate attraverso il server, che non può né leggerle né firmarle; ogni postazione
@@ -15,17 +15,17 @@ verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
 
 | Azione | Approvazione richiesta |
 | --- | --- |
-| Rimuovere un proprietario con **maggiore anzianità** della Sua nello scomparto | Sì |
+| Rimuovere un proprietario con **maggiore anzianità** della Sua nell'armadietto | Sì |
 | Cambiare il ruolo di un proprietario con maggiore anzianità della Sua | Sì |
-| Cambiare il quorum dello scomparto | Sì, secondo il quorum in vigore |
+| Cambiare il quorum dell'armadietto | Sì, secondo il quorum in vigore |
 | Rimuovere un proprietario più recente, o cambiarne il ruolo | No: il più anziano agisce da solo |
 | Qualsiasi altra azione (aggiungere un membro, cambiare il ruolo di un non proprietario…) | No |
 
 ## Il quorum { #le-quorum }
 
 - Il quorum è il numero di proprietari che devono approvare l'azione, **Lei compreso**. Vale
-  **2** per impostazione predefinita e si imposta da 2 a 16, scomparto per scomparto.
-- Un'approvazione può venire solo da un **altro proprietario** dello scomparto, che non sia né il
+  **2** per impostazione predefinita e si imposta da 2 a 16, armadietto per armadietto.
+- Un'approvazione può venire solo da un **altro proprietario** dell'armadietto, che non sia né il
   richiedente né il membro interessato.
 - Con due soli proprietari, il più recente non può quindi rimuovere il più anziano: serve un
   terzo proprietario per firmare.
@@ -36,7 +36,7 @@ verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
 
 ## Preparare una richiesta { #preparer-une-demande }
 
-1. Apra lo scomparto, poi **Membres et rôles** (*Membri e ruoli*).
+1. Apra l'armadietto, poi **Membres et rôles** (*Membri e ruoli*).
 2. Sulla riga del proprietario interessato, faccia clic su **Demander l'accord pour le retirer…**
    (*Chiedi l'approvazione per rimuoverlo…*) o **Demander l'accord pour changer son rôle…**
    (*Chiedi l'approvazione per cambiarne il ruolo…*) (compaiono quando l'azione richiede
@@ -68,7 +68,7 @@ Il membro interessato non viene avvisato dal server.
 
 Le richieste arrivano con la sincronizzazione, in **Serveur › Accords entre propriétaires ›
 Demandes à examiner** (*Server › Approvazioni tra proprietari › Richieste da esaminare*).
-Ciascuna indica lo scomparto, l'azione, «Demandée par …» (*Richiesta da …*) con l'impronta del
+Ciascuna indica l'armadietto, l'azione, «Demandée par …» (*Richiesta da …*) con l'impronta del
 richiedente, e il «Membre visé» (*Membro interessato*).
 
 ![Richieste da esaminare nella vista Server](/assets/captures/demandes-a-examiner-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -86,7 +86,7 @@ richiedente, e il «Membre visé» (*Membro interessato*).
 ![Esame di una richiesta prima della firma](/assets/captures/examiner-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 La Sua approvazione è firmata dalla chiave della Sua postazione e vale solo per questa richiesta.
-Se Lei è il membro interessato, o se non è più proprietario dello scomparto, la richiesta viene
+Se Lei è il membro interessato, o se non è più proprietario dell'armadietto, la richiesta viene
 mostrata senza pulsante di firma.
 
 ## Seguire e applicare la Sua richiesta { #suivre-et-appliquer-votre-demande }
@@ -125,7 +125,7 @@ Le richieste e le approvazioni sono anche testi che può trasmettere con un altr
 | Passaggio | Chi | Dove |
 | --- | --- | --- |
 | Copiare la richiesta | Richiedente | **Copier la demande**: un testo che inizia con `hirzla-demande:` |
-| Firmare | Altro proprietario | **Signer une demande reçue…** (*Firma una richiesta ricevuta…*) › incollare la **Demande reçue** (*Richiesta ricevuta*) › **Examiner** (*Esamina*) (scomparto, azione, richiedente, membro interessato) › **Signer** (*Firma*) › **Copier l'accord** (*Copia l'approvazione*) |
+| Firmare | Altro proprietario | **Signer une demande reçue…** (*Firma una richiesta ricevuta…*) › incollare la **Demande reçue** (*Richiesta ricevuta*) › **Examiner** (*Esamina*) (armadietto, azione, richiedente, membro interessato) › **Signer** (*Firma*) › **Copier l'accord** (*Copia l'approvazione*) |
 | Restituire l'approvazione | Altro proprietario | Un testo che inizia con `hirzla-accord:`, rinviato al richiedente |
 | Aggiungere l'approvazione | Richiedente | Incollare in **Ajouter un accord reçu** (*Aggiungi un'approvazione ricevuta*) › **Ajouter l'accord** (*Aggiungi l'approvazione*), poi **Appliquer** |
 

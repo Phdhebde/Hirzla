@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -2453,7 +2453,7 @@
   <a href="#types-de-compte-et-casier-de-politique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Tipi di account e scomparto dei criteri
+        Tipi di account e armadietto dei criteri
       </span>
     </span>
   </a>
@@ -3603,7 +3603,7 @@
   <a href="#types-de-compte-et-casier-de-politique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Tipi di account e scomparto dei criteri
+        Tipi di account e armadietto dei criteri
       </span>
     </span>
   </a>
@@ -3805,7 +3805,7 @@ l'account.</p>
 </tbody>
 </table>
 <p>L'iscrizione è pubblica all'interno del server: le postazioni verificano ogni chiave nel
-registro di trasparenza prima di condividere uno scomparto con essa.</p>
+registro di trasparenza prima di condividere un armadietto con essa.</p>
 <h2 id="produire-le-lien-dinvitation">Produrre il link di invito<a class="headerlink" href="#produire-le-lien-dinvitation" title="Permanent link">&para;</a></h2>
 <p>Il link di invito riunisce ciò che serve a una postazione per unirsi al server: l'indirizzo, il
 certificato dell'autorità del sito e l'impronta del server. È <strong>identico per tutti</strong> i membri e
@@ -3847,8 +3847,8 @@ SHA-384.</p>
 <p><code>hirzlad admin</code> non ha <strong>alcun comando per elencare, disattivare o eliminare un account</strong>.
 L'uscita si gestisce dalle postazioni:</p>
 <ol>
-<li>I proprietari di ogni scomparto condiviso rimuovono il membro; la chiave dello scomparto
-   viene rinnovata (<a href="../../equipe/casiers-partages/">Scomparti condivisi e ruoli</a>).</li>
+<li>I proprietari di ogni armadietto condiviso rimuovono il membro; la chiave dell'armadietto
+   viene rinnovata (<a href="../../equipe/casiers-partages/">Armadietti condivisi e ruoli</a>).</li>
 <li>Se collabora, il membro revoca i propri dispositivi dal suo dispositivo di certificazione
    (<a href="../../equipe/appareils/">I Suoi dispositivi</a>): una revoca è firmata dalla sua chiave di
    membro, nessun altro può farla. Il server rifiuta poi qualsiasi sessione di un dispositivo
@@ -3857,38 +3857,38 @@ L'uscita si gestisce dalle postazioni:</p>
 </ol>
 <div class="admonition warning">
 <p class="admonition-title">Limitazione</p>
-<p>La rimozione da uno scomparto non cancella ancora la copia che i dispositivi del membro ne
+<p>La rimozione da un armadietto non cancella ancora la copia che i dispositivi del membro ne
 conservano (ADR 0089, punto aperto). Un dispositivo revocato cancella la propria
 cassaforte alla connessione successiva (versione 2.1.0, server 2.1 o più recente), ma un
 dispositivo che non si riconnette mai conserva ciò che aveva già letto.</p>
 </div>
-<h2 id="types-de-compte-et-casier-de-politique">Tipi di account e scomparto dei criteri<a class="headerlink" href="#types-de-compte-et-casier-de-politique" title="Permanent link">&para;</a></h2>
+<h2 id="types-de-compte-et-casier-de-politique">Tipi di account e armadietto dei criteri<a class="headerlink" href="#types-de-compte-et-casier-de-politique" title="Permanent link">&para;</a></h2>
 <div class="admonition info">
 <p class="admonition-title">Prossima versione</p>
 <p>Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).</p>
 </div>
 <p>La prossima versione introduce dei tipi di account (interno, fornitore esterno, macchina) e un
-criterio dell'organizzazione, pubblicati da un proprietario in uno <strong>scomparto dei criteri</strong>
+criterio dell'organizzazione, pubblicati da un proprietario in uno <strong>armadietto dei criteri</strong>
 (ADR 0086). L'amministratore non sceglie né cambia il tipo di un account; il suo ruolo si
 limita a:</p>
 <ol>
 <li>
-<p>Registrare <strong>una volta</strong> lo scomparto dei criteri, con l'identificativo (32 caratteri
+<p>Registrare <strong>una volta</strong> l'armadietto dei criteri, con l'identificativo (32 caratteri
    esadecimali) e l'impronta che il proprietario gli comunica fuori banda:</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>hirzlad<span class="w"> </span>admin<span class="w"> </span>casier-de-politique<span class="w"> </span><span class="nv">$ADM</span><span class="w"> </span>--casier<span class="w"> </span>ID<span class="w"> </span>--empreinte<span class="w"> </span>EMPREINTE
 </code></pre></div>
-<p>Una seconda registrazione viene rifiutata: cambiare scomparto dei criteri equivale a
+<p>Una seconda registrazione viene rifiutata: cambiare armadietto dei criteri equivale a
 cambiare organizzazione.</p>
 </li>
 <li>
-<p>Produrre poi link di invito in <strong>versione 2</strong>, che contengono questo scomparto. <code>hirzlad
+<p>Produrre poi link di invito in <strong>versione 2</strong>, che contengono questo armadietto. <code>hirzlad
    invitation</code> lo fa automaticamente non appena è registrato. Una postazione in versione 2.2.0
    o precedente rifiuta un link versione 2: l'opzione <code>--v1</code> produce ancora un link
    versione 1.</p>
 </li>
 </ol>
 <p>In questa versione, il server rifiuta anche la sessione di un account la cui scadenza è
-passata. La registrazione dello scomparto dei criteri porta la directory dei dati alla
+passata. La registrazione dell'armadietto dei criteri porta la directory dei dati alla
 versione 6, senza ritorno possibile (<a href="../mise-a-jour/">Aggiornare <code>hirzlad</code></a>). Veda anche
 <a href="../../equipe/organisation/">Tipi di account e criterio dell'organizzazione</a>.</p>
 

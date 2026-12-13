@@ -366,7 +366,7 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch in keiner veröffentlichten Version (2.2.0).
 
-Die `organisation`-Befehle verwalten die Kontotypen (intern, Dienstleister, Maschine) und die
+Die `organisation`-Befehle verwalten die Kontotypen (intern, externer Dienstleister, Maschine) und die
 Organisationsrichtlinie eines Servers. Sie sind in keiner veröffentlichten Version enthalten;
 ihre Form kann sich noch ändern. Siehe
 [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).

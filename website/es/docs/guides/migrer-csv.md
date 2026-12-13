@@ -163,7 +163,7 @@ importación:
 2. Añada los códigos TOTP que no se hayan importado.
 3. Organice sus secretos en [carpetas](../utiliser/casiers-et-dossiers.md) si es necesario.
 4. Instale la [extensión de navegador](../installer/extension.md). Después, desactive el gestor
-   de contraseñas integrado del navegador, para evitar dos propuestas de relleno, y elimine las
+   de contraseñas integrado del navegador, para evitar dos propuestas de autorrelleno, y elimine las
    contraseñas que guardaba si ya no las necesita.
 5. Cree su [kit de recuperación](../utiliser/recouvrement.md) si aún no lo ha hecho.
 

@@ -30,7 +30,7 @@ el estado de cada bóveda: desbloqueada, bloqueada, por crear, no disponible.
 | Crear el archivo de una bóveda registrada «por crear» | Su pestaña muestra el recorrido de creación. |
 | Buscar en todas las bóvedas desbloqueadas | ++ctrl+k++: la paleta agrupa los resultados de las demás bóvedas desbloqueadas bajo «Coffre « alias »» (*Bóveda «alias»*). Elegir un resultado cambia a la pestaña de esa bóveda. |
 | Bloquear todo | Menú del área de notificación › **Tout verrouiller** (*Bloquear todo*). El menú también enumera cada bóveda y su estado. |
-| Eliminar la bóveda mostrada | **Réglages › Données › Supprimer ce coffre…** (*Configuración › Datos › Eliminar esta bóveda…*; desde la 2.2.0). Consulte [Eliminar una bóveda](supprimer-un-coffre.md). |
+| Eliminar la bóveda mostrada | **Réglages › Données › Supprimer ce coffre…** (*Ajustes › Datos › Eliminar esta bóveda…*; desde la 2.2.0). Consulte [Eliminar una bóveda](supprimer-un-coffre.md). |
 
 ![Paleta Ctrl+K: resultados de la bóveda mostrada y de otra bóveda desbloqueada](/assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Paleta Ctrl+K: resultados de la bóveda mostrada y de otra bóveda desbloqueada](/assets/captures/recherche-commune-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

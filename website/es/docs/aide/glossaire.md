@@ -24,13 +24,13 @@ glosario de referencia del proyecto,
 | Sellado / desellado | Scellé / descellé | `sealed` / `unsealed` | Estado de un secreto: cifrado en reposo, o descifrado en memoria. |
 | Bloqueado / desbloqueado | Verrouillé / ouvert | `locked` / `unlocked` | Estado de la bóveda: su clave no está disponible, o está disponible. |
 | Versión | Version | `Version` | Estado completo de un secreto en un momento dado; el historial conserva las versiones anteriores. |
-| Concesión temporal | Bail | `Lease` | Acceso temporal a un secreto. |
+| Acceso temporal | Bail | `Lease` | Acceso a un secreto concedido por un tiempo limitado. |
 | Frase de contraseña | Phrase de passe | `Passphrase` | Palabras elegidas al azar de una lista, separadas entre sí; uno de los modos del generador. |
-| Plantilla | Modèle | `Template` | Patrón que fija la naturaleza de cada posición de un valor generado (letra, cifra, símbolo). |
+| Patrón | Modèle | `Template` | Esquema que fija la naturaleza de cada posición de un valor generado (letra, cifra, símbolo). |
 | Perfil de generación | Profil de génération | `Profile` | Ajustes con nombre del generador, por ejemplo «Site capricieux» (*Sitio caprichoso*). |
-| Conexión SSH | Connexion SSH | `SshConnection` | Secreto que describe un acceso SSH: host, puerto, cuenta, contraseña o clave vinculada, salto, huella del host. |
-| Conexión RDP | Connexion RDP | `RdpConnection` | Secreto que describe un acceso de Escritorio remoto: host, puerto, dominio, cuenta, contraseña, salto. |
-| Salto (bastión) | Rebond | `Jump` | Conexión SSH por la que pasa otra conexión (bastión). |
+| Conexión SSH | Connexion SSH | `SshConnection` | Secreto que describe un acceso SSH: host, puerto, cuenta, contraseña o clave vinculada, host de salto, huella del host. |
+| Conexión RDP | Connexion RDP | `RdpConnection` | Secreto que describe un acceso de Escritorio remoto: host, puerto, dominio, cuenta, contraseña, host de salto. |
+| Host de salto (bastión) | Rebond | `Jump` | Conexión SSH por la que pasa otra conexión (bastión). |
 | Huella del host | Empreinte de l'hôte | `HostKey` | Huella SHA-256 de la clave de un host SSH o del certificado de un servidor RDP. |
 | Enlace de secreto | Lien de secret | `SecretLink` | Referencia de un secreto a otro; no otorga ningún derecho y puede romperse. |
 
@@ -39,10 +39,10 @@ glosario de referencia del proyecto,
 | Término | Francés | En el código | Definición |
 | --- | --- | --- | --- |
 | Núcleo | Noyau | `Core` | El proceso `hirzla-core`, único que posee las claves. La aplicación, la extensión y la línea de comandos se comunican con él sin ver sus claves. |
-| Dispositivo | Appareil | `Device` | Un equipo o un teléfono inscrito por un miembro. |
+| Dispositivo | Appareil | `Device` | Un equipo o un teléfono registrado por un miembro. |
 | Clave del dispositivo | Clé du poste | `DeviceKey` | Clave que abre la bóveda local. Cada método de desbloqueo (contraseña, Windows Hello, Touch ID, llave FIDO2, kit) la envuelve a su manera. |
-| Kit de recuperación | Kit de recouvrement | `RecoveryKit` | Partes de respaldo de una bóveda en modo Self; un número mínimo de partes vuelve a abrir la bóveda e impone una nueva contraseña maestra. |
-| Depositario | Dépositaire | `Trustee` | Persona que posee una parte de recuperación. |
+| Kit de recuperación | Kit de recouvrement | `RecoveryKit` | Fragmentos de respaldo de una bóveda en modo Self; un número mínimo de fragmentos vuelve a abrir la bóveda e impone una nueva contraseña maestra. |
+| Depositario | Dépositaire | `Trustee` | Persona que posee un fragmento de recuperación. |
 | Registro de bóvedas | Registre des coffres | `VaultRegistry` | Lista local de las bóvedas de un dispositivo, sin claves ni secretos. |
 | Alias de bóveda | Alias de coffre | `VaultAlias` | Nombre local de una bóveda, elegido por el usuario, legible sin desbloquear. |
 | Bóveda activa | Coffre actif | `ActiveVault` | En una aplicación, la bóveda a la que se dirigen las órdenes de la pantalla actual. |
@@ -61,7 +61,7 @@ glosario de referencia del proyecto,
 | Clave del miembro | Clé du membre | `MemberKey` | Clave de firma que identifica a un miembro y certifica sus dispositivos. |
 | Certificado de dispositivo | Certificat d'appareil | `DeviceCert` | Claves públicas de un dispositivo, firmadas con la clave del miembro. |
 | Dispositivo de certificación | Appareil de certification | `CertificationDevice` | Dispositivo que posee la clave privada del miembro; solo él añade o revoca dispositivos. |
-| Inscripción | Enrôlement | `Enrolment` | Incorporación de un dispositivo a un miembro. |
+| Registro del dispositivo | Enrôlement | `Enrolment` | Incorporación de un dispositivo a un miembro. |
 | Revocación de dispositivo | Révocation d'appareil | `DeviceRevocation` | Retirada definitiva de un dispositivo, firmada con la clave del miembro. |
 | Aviso de revocación | Avis de révocation | `DeviceRevokedNotice` | Mensaje del servidor que entrega a un dispositivo revocado su propia revocación. |
 | Borrado por revocación | Effacement à la révocation | `RevocationErase` | Retirada, por el propio dispositivo, de sus casilleros compartidos una vez verificada su revocación; el casillero personal se conserva. |
@@ -78,13 +78,13 @@ glosario de referencia del proyecto,
 | Huella | Empreinte | `Fingerprint` | Resumen corto de una clave pública, que se compara por otro canal (teléfono, en persona). |
 | Huella comparada | Empreinte comparée | `verified` | El usuario ha comparado por otro canal la huella de la clave actual de un miembro. |
 | Registro de transparencia | Registre de transparence | `KeyLog` | Registro público y verificable de las claves públicas, en el que solo se añaden entradas; cada equipo lo comprueba antes de compartir. |
-| Sello | Sceau | `Seal` | Lo que protege la clave raíz del servidor: un quórum de partes entregadas a depositarios. |
+| Sello | Sceau | `Seal` | Lo que protege la clave raíz del servidor: un quórum de fragmentos entregados a depositarios. |
 | Señuelo | Leurre | `Decoy` | Identificador ficticio destinado a señalar un robo. Previsto, aún no programado. |
 | Autorización de sesión | Autorisation de session | `SessionGrant` | Autorización firmada por el bastión Hornn, de un solo uso, antes de que un agente deselle un secreto. |
 | Tipo de cuenta | Type de compte | `AccountKind` | Interna, proveedor externo o máquina; firmado por un propietario de la organización. |
 | Casillero de política | Casier de politique | `PolicyLocker` | Casillero sin secretos que contiene los tipos de cuenta y la política de la organización. |
 | Política de la organización | Politique d'organisation | `OrgPolicy` | Reglas impuestas a las bóvedas vinculadas, por tipo de cuenta. |
-| Vencimiento | Échéance | `NotAfter` | Fecha a partir de la cual una cuenta de proveedor externo o de máquina ya no abre sesión ni su bóveda. |
+| Fecha de vencimiento | Échéance | `NotAfter` | Fecha a partir de la cual una cuenta de proveedor externo o de máquina ya no abre sesión ni su bóveda. |
 | Impuesto por la organización | Imposé par l'organisation | `PolicyEnforced` | Ajuste devuelto a la regla de la política, o acción rechazada por ella. |
 | Dispositivo de aprobación | Appareil d'approbation | `ApproverDevice` | Dispositivo de un miembro que da su aprobación antes de un desellado. Especificado, aún no programado. |
 | Lista de aprobación | Liste d'approbation | `ApproverSet` | Dispositivos de aprobación de un miembro, ordenados y firmados. Especificado, aún no programado. |

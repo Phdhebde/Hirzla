@@ -85,7 +85,7 @@ invitation link as a QR code*) button does the same.
     - Without a shared locker on your account, adding is refused. First create a shared locker
       (see [Shared lockers and roles](casiers-partages.md)).
     - A server running version 1.x refuses enrolment: “Ce serveur ne permet pas encore
-      l'enrôlement” (*This server does not yet allow enrolment*).
+      l'enrôlement” (*This server does not yet allow enrollment*).
 
 !!! note "In development"
     Outside the published files: the Android and iOS applications, whose “Rejoindre mon compte”

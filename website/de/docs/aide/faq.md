@@ -206,7 +206,7 @@ Eingangsbestätigung erfolgt innerhalb von 3 Werktagen. Siehe [Eine Sicherheitsl
 
 Mit dem Server-Modus: Sie installieren `hirzlad` auf Ihrer Infrastruktur, jedes Mitglied bindet
 seinen Tresor daran an, und ein Eigentümer legt geteilte Schließfächer an und weist Rollen zu
-(Eigentümer, Verwalter, Bearbeiter, Leser, Nutzer ohne Offenlegung, Prüfer). Siehe
+(Eigentümer, Verwalter, Bearbeiter, Leser, Nutzer ohne Einsicht, Prüfer). Siehe
 [Geteilte Schließfächer und Rollen](../equipe/casiers-partages.md).
 
 ### Lässt sich Hirzla selbst hosten? { #hirzla-peut-il-etre-auto-heberge }

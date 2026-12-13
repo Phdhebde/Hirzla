@@ -44,7 +44,7 @@ Presentazione del prodotto: [hirzla.fr](https://hirzla.fr/it/).
 | Versione | Data | Punti salienti |
 | --- | --- | --- |
 | 1.0.0 | 2026-11-17 | Prima versione: modalità Self e Server, estensione, CLI, `hirzlad`, connessioni SSH e RDP |
-| Dalla 1.1.0 alla 1.1.2 | 2026-11-18 e 19 | Windows Hello, Touch ID, chiavi FIDO2, codici TOTP, cartelle, esportazione cifrata di uno scomparto |
+| Dalla 1.1.0 alla 1.1.2 | 2026-11-18 e 19 | Windows Hello, Touch ID, chiavi FIDO2, codici TOTP, cartelle, esportazione cifrata di un armadietto |
 | 1.2.0 | 2026-11-24 | Passkey, indirizzi ed etichette modificabili |
 | 2.1.0 | 2026-12-01 | Più casseforti per dispositivo, configurazione iniziale in quattro passaggi, gestione dei propri dispositivi e cancellazione alla revoca, cassaforte legata alla postazione (macOS) |
 | 2.2.0 | 2026-12-03 | Eliminazione di una cassaforte, limiti di risorse di `hirzlad` |
@@ -75,11 +75,11 @@ nulla è promesso.
 
 - **Solo licenza AGPL-3.0-or-later**, accordo di contribuzione in versione 1.1 (già in vigore
   per il repository).
-- **Estensione**: scelta dello scomparto e della cartella al salvataggio di una credenziale o di
+- **Estensione**: scelta dell'armadietto e della cartella al salvataggio di una credenziale o di
   una passkey; password generata salvata e poi compilata nella pagina (**Enregistrer et
   remplir**, *Salva e compila*); attivazione più affidabile delle passkey.
 - **Criterio dell'organizzazione** (ADR 0086): tipi di account e regole imposte alle postazioni,
-  dalla riga di comando (`hirzla organisation`) e lato server (scomparto dei criteri);
+  dalla riga di comando (`hirzla organisation`) e lato server (armadietto dei criteri);
   l'applicazione mostra per ora solo i messaggi di rifiuto.
 
 ### In sviluppo { #en-developpement }
@@ -99,7 +99,7 @@ nulla è promesso.
 - Approvazione da parte di un secondo dispositivo prima di ogni dissigillo (ADR 0084, proposto).
 - Uscita dal server all'eliminazione di una cassaforte (ADR 0091, parte B).
 - Visualizzazione e aggiunta di file allegati nell'applicazione.
-- Compilazione automatica in macOS e in Wayland; inserimento di un codice TOTP (ADR 0072).
+- Digitazione automatica in macOS e in Wayland; inserimento di un codice TOTP (ADR 0072).
 - Sblocco tramite chip TPM (prototipo fuori dalle versioni pubblicate, ADR 0052).
 - Credenziali esca che segnalano un furto.
 - Lato server: replica su tre nodi (ADR 0029), sigillo tramite HSM o TPM, invio del registro a un

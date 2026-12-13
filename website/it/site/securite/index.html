@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3660,7 +3660,7 @@ del nucleo non è bloccata: un segreto può finire scritto nel file di paging (s
 </div>
 <h2 id="le-chiffrement-se-fait-sur-le-poste">La cifratura avviene sulla postazione<a class="headerlink" href="#le-chiffrement-se-fait-sur-le-poste" title="Permanent link">&para;</a></h2>
 <p>Ogni versione di un segreto è cifrata in AES-256-GCM con una chiave propria, a sua volta
-incapsulata dalla chiave del suo scomparto. Le chiavi di scomparto vengono trasmesse agli altri
+incapsulata dalla chiave del suo armadietto. Le chiavi di armadietto vengono trasmesse agli altri
 dispositivi tramite una definizione delle chiavi <strong>ibrida</strong>: curva ellittica P-384 e ML-KEM-1024
 (FIPS 203), combinate in modo che occorra violarle entrambe. Anche ogni firma è ibrida: ECDSA
 P-384 e ML-DSA-87 (FIPS 204), ed entrambe devono essere valide.</p>
@@ -3669,13 +3669,13 @@ con Argon2id. Dettagli, librerie ed eccezioni classiche:
 <a href="cryptographie/">Crittografia post-quantistica</a>.</p>
 <h2 id="le-serveur-est-aveugle">Il server è cieco<a class="headerlink" href="#le-serveur-est-aveugle" title="Permanent link">&para;</a></h2>
 <p>In modalità Server, <code>hirzlad</code> conserva e inoltra operazioni cifrate e firmate. Non detiene
-alcuna chiave di scomparto: un server completamente compromesso non dissigilla alcun segreto e
+alcuna chiave di armadietto: un server completamente compromesso non dissigilla alcun segreto e
 non può assegnarsi un ruolo. Vede invece dei metadati (identificativi, dimensioni, orari, grafo
 delle operazioni). Veda <a href="serveur-aveugle/">Server cieco e trasparenza delle chiavi</a>.</p>
 <h2 id="les-droits-sont-portes-par-des-cles">I diritti sono legati a chiavi<a class="headerlink" href="#les-droits-sont-portes-par-des-cles" title="Permanent link">&para;</a></h2>
-<p>Leggere uno scomparto presuppone di detenere un involucro della sua chiave, cifrato per il Suo
+<p>Leggere un armadietto presuppone di detenere un involucro della sua chiave, cifrato per il Suo
 dispositivo. Scrivere presuppone una firma del dispositivo che gli altri membri accettano.
-Rimuovere un membro fa rinnovare la chiave dello scomparto. Un <strong>registro di trasparenza</strong>
+Rimuovere un membro fa rinnovare la chiave dell'armadietto. Un <strong>registro di trasparenza</strong>
 permette a ogni postazione di rilevare una chiave pubblica sostituita dal server.</p>
 <h2 id="hors-ligne-sans-telemetrie">Offline, senza telemetria<a class="headerlink" href="#hors-ligne-sans-telemetrie" title="Permanent link">&para;</a></h2>
 <ul>

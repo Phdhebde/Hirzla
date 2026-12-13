@@ -53,25 +53,25 @@ sbloccata.*). La schermata «Prévoyez l'oubli du mot de passe maître» (*Preve
 della password principale*) propone subito un kit di recupero.
 
 1. Fare clic su **Créer le kit de recouvrement…** (*Crea il kit di recupero…*).
-2. Scegliere la cartella in cui scrivere le parti.
+2. Scegliere la cartella in cui scrivere i frammenti.
 3. Hirzla scrive tre file `.hirzla-part` e mostra «Kit … créé : 2 parts sur 3 rouvrent le
-   coffre.» (*Kit … creato: 2 parti su 3 riaprono la cassaforte.*), con l'elenco dei file.
+   coffre.» (*Kit … creato: 2 frammenti su 3 riaprono la cassaforte.*), con l'elenco dei file.
 4. Fare clic su **Continuer** (*Continua*).
 
-In questo passaggio, il kit conta sempre 3 parti, di cui 2 sono sufficienti. Consegnare ogni
-parte a una persona di fiducia diversa (chiavetta USB, cassaforte fisica…), poi cancellarle
-dalla cartella: una parte da sola non rivela nulla.
+In questo passaggio, il kit conta sempre 3 frammenti, di cui 2 sono sufficienti. Consegnare ogni
+frammento a una persona di fiducia diversa (chiavetta USB, cassaforte fisica…), poi cancellarli
+dalla cartella: un frammento da solo non rivela nulla.
 
 Il link **Plus tard, depuis les réglages** (*Più tardi, dalle impostazioni*) salta il passaggio.
-Sarà possibile creare il kit, o sceglierne il numero di parti, in **Réglages › Sécurité › Kit de
+Sarà possibile creare il kit, o sceglierne il numero di frammenti, in **Réglages › Sécurité › Kit de
 recouvrement** (*Impostazioni › Sicurezza › Kit di recupero*): vedere
 [Kit di recupero e password principale](recouvrement.md).
 
 ![Schermata «Prévoyez l'oubli du mot de passe maître» prima della creazione del kit](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Schermata «Prévoyez l'oubli du mot de passe maître» prima della creazione del kit](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-![Kit creato: 2 parti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit creato: 2 parti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Kit creato: 2 frammenti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Kit creato: 2 frammenti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Passaggio 4: Aggiungere i primi segreti { #etape-4-ajouter-vos-premiers-secrets }
 
@@ -89,7 +89,7 @@ La schermata «Votre coffre est prêt» (*La Sua cassaforte è pronta*) propone 
 ## La schermata iniziale della cassaforte { #laccueil-du-coffre }
 
 La cassaforte si apre sulla schermata **Accueil** (*Home*): «Bonjour» (*Buongiorno*) o
-«Bonsoir» (*Buonasera*) dopo le 18, poi il numero di segreti, di scomparti e di preferiti.
+«Bonsoir» (*Buonasera*) dopo le 18, poi il numero di segreti, di armadietti e di preferiti.
 
 Il blocco **Bien démarrer** (*Per iniziare*) conta i Suoi progressi («2 sur 4», *2 su 4*) su
 quattro schede al massimo:
@@ -103,7 +103,7 @@ quattro schede al massimo:
 
 Una scheda completata mostra «Fait» (*Fatto*). Il link **Masquer** (*Nascondi*) rimuove il
 blocco; questa scelta viene conservata su questa postazione. Seguono i blocchi **Favoris**
-(*Preferiti*, link **Tout voir**, *Vedi tutto*) e **Casiers** (*Scomparti*). Se la cassaforte è
+(*Preferiti*, link **Tout voir**, *Vedi tutto*) e **Casiers** (*Armadietti*). Se la cassaforte è
 vuota, la schermata iniziale mostra «Votre coffre est vide» (*La Sua cassaforte è vuota*),
 con **Nouveau secret** (*Nuovo segreto*) e **Importer…**.
 

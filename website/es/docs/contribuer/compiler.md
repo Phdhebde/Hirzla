@@ -184,7 +184,7 @@ Los procedimientos manuales están en
 
 Diecisiete objetivos de `cargo-fuzz` cubren los decodificadores expuestos a datos externos
 (formato de la bóveda, base de KeePass, CSV, mensajes del protocolo, de la API local y del host
-nativo, registro de auditoría, partes de recuperación, exportaciones de casillero…). La carpeta
+nativo, registro de auditoría, fragmentos de recuperación, exportaciones de casillero…). La carpeta
 `fuzz/` está fuera del espacio de trabajo y requiere Rust nightly:
 
 ```sh

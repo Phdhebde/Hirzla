@@ -70,11 +70,11 @@ La sincronización suele ser el criterio que decide en la práctica. Hágase tre
 - **¿Cómo se sincroniza?** Mediante el servicio del proveedor, mediante su propio servidor o copiando un archivo (carpeta sincronizada, memoria USB).
 - **¿Qué ocurre sin conexión?** Un buen gestor conserva una copia local utilizable sin red y fusiona los cambios al volver.
 
-## Extensión de navegador y autocompletado
+## Extensión de navegador y autorrelleno
 
 La extensión de navegador evita copiar y pegar las contraseñas, pero también es una superficie de ataque. Fíjese en cómo decide rellenar un campo:
 
-- **¿Autocompletado a petición o automático?** El autocompletado automático al cargar la página es más cómodo, pero más expuesto: una página trampa o un campo invisible puede recibir una contraseña sin que usted lo vea.
+- **¿Autorrelleno a petición o automático?** El autorrelleno automático al cargar la página es más cómodo, pero más expuesto: una página trampa o un campo invisible puede recibir una contraseña sin que usted lo vea.
 - **Coincidencia de la dirección.** Una extensión que comprueba el origen exacto (host y `https`) protege mejor contra el phishing que una coincidencia aproximada con el nombre de dominio.
 - **Distribución.** Una extensión publicada en las tiendas de los navegadores se instala y se actualiza con sencillez; una instalación manual requiere más pasos.
 
@@ -113,7 +113,7 @@ Esta tabla resume las preguntas que conviene plantear a cada gestor que esté co
 | Almacenamiento | ¿Local, en la nube o autoalojado? | Quién tiene una copia |
 | Sin conexión | ¿Funciona sin red? | Disponibilidad, equipos aislados |
 | Plataformas | ¿Son compatibles sus sistemas y sus teléfonos? | Uso diario |
-| Extensión | ¿Autocompletado a petición, en el origen exacto? | Phishing, páginas trampa |
+| Extensión | ¿Autorrelleno a petición, en el origen exacto? | Phishing, páginas trampa |
 | Uso compartido | ¿Roles, revocación, registro? | Trabajo en equipo |
 | Recuperación | ¿Qué salida si olvida la contraseña maestra? | Si no, pérdida definitiva |
 | Importación y exportación | ¿Formatos abiertos (CSV, KDBX)? | Cambiar de herramienta algún día |
@@ -128,7 +128,7 @@ Hirzla es un gestor de contraseñas libre (AGPL-3.0) y gratuito para Windows, ma
 - Bóveda local cifrada, sin cuenta ni telemetría, utilizable [completamente sin conexión](/es/gestor-de-contrasenas-sin-conexion/) (modo Self).
 - Sincronización y uso compartido mediante un servidor que usted mismo aloja, `hirzlad`, que no puede desellar ningún secreto ([modo Servidor](/es/servidor/)).
 - Contraseña maestra derivada con Argon2id (64 MiB de memoria como mínimo, calibrado en cada equipo), cifrado AES-256-GCM, intercambios de claves híbridos clásicos y [poscuánticos](/es/poscuantico/).
-- Código completo publicado, primitivas procedentes de bibliotecas auditadas, kit de recuperación repartido en partes, importación de KeePass (KDBX 3.1 y 4) y CSV.
+- Código completo publicado, primitivas procedentes de bibliotecas auditadas, kit de recuperación repartido en fragmentos, importación de KeePass (KDBX 3.1 y 4) y CSV.
 - Extensión para Firefox y Chromium que rellena a petición, en el origen exacto.
 
 **Lo que Hirzla no hace hoy:**

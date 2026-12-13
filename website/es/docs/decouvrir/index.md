@@ -24,7 +24,7 @@ Versión actual: **2.2.0** (3 de diciembre de 2026). Presentación comercial y c
 | Contraseña | Usuario, contraseña, direcciones web, código TOTP vinculado, etiquetas, notas |
 | Código TOTP | Autenticación de doble factor (RFC 6238), introducido mediante `otpauth://` o clave base32 |
 | Nota | Texto sellado |
-| Conexión SSH, conexión RDP | Host, puerto, usuario, dominio, salto (bastión), huella del host |
+| Conexión SSH, conexión RDP | Host, puerto, usuario, dominio, host de salto (bastión), huella del host |
 | Clave SSH | Clave privada OpenSSH, nunca devuelta por el núcleo; clave pública copiable |
 | Llave de acceso (passkey) | Creada y usada por la extensión de navegador; la clave privada no sale del núcleo |
 
@@ -34,7 +34,7 @@ desde la 1.0.
 
 ## Lo que Hirzla hace por usted { #ce-que-hirzla-fait-pour-vous }
 
-- **Genera** contraseñas, frases de contraseña, códigos PIN y valores según una plantilla, con
+- **Genera** contraseñas, frases de contraseña, códigos PIN y valores según un patrón, con
   la entropía de cada valor.
 - **Rellena** sus credenciales en Firefox y en los navegadores Chromium, a petición, solo en el
   sitio `https` exacto registrado.

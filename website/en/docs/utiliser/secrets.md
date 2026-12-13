@@ -1,6 +1,6 @@
 ---
 title: Managing your secrets
-description: "Create, copy, reveal and find your passwords in the Hirzla password manager: secret types, search, Ctrl+K palette, favourites, history and bin."
+description: "Create, copy, reveal and find your passwords in the Hirzla password manager: secret types, search, Ctrl+K palette, favourites, history and trash."
 ---
 
 # Managing your secrets
@@ -23,7 +23,7 @@ version. This page describes the desktop application in version 2.2.0.
 | SSH key | An OpenSSH private key, its public key and its passphrase | Yes, from a file | No |
 | Passkey | A passkey created by the extension. See [Passkeys](cles-d-acces.md) | No, by the extension only | No |
 
-Any secret can be marked as a **favori** (*favourite*) from its details. **Étiquettes** (*Tags*)
+Any secret can be marked as a **favori** (*favorite*) from its details. **Étiquettes** (*Tags*)
 are entered in the creation or edit form.
 
 ## Creating a secret { #creer-un-secret }
@@ -80,13 +80,13 @@ the title. On the right:
   favourites*) star;
 - **Modifier** (*Edit*);
 - the **⋯** menu (“Autres actions”, *More actions*): **Déplacer…** (*Move…*) (if the locker has
-  folders), **Historique** (*History*), **Mettre à la corbeille** (*Move to bin*).
+  folders), **Historique** (*History*), **Mettre à la corbeille** (*Move to trash*).
 
 Below the title are the type's most frequent actions: **Copier le mot de passe** (*Copy
 password*), **Copier l'identifiant** (*Copy username*), **Copier le code TOTP** (*Copy TOTP
 code*), **Copier le contenu** (*Copy content*) (note) or **Copier la clé publique** (*Copy public
 key*) (SSH key), and **Saisir dans une application…** (*Type into an application…*) when the system
-allows it (see [Autofill](saisie-automatique.md)).
+allows it (see [Auto-type](saisie-automatique.md)).
 
 ### Revealing a field { #reveler-un-champ }
 
@@ -159,7 +159,7 @@ The “Rechercher un secret ou une action” (*Search for a secret or an action*
 straight to a secret or a command:
 
 1. Press ++ctrl+k++ (++cmd+k++ on macOS), or click the **Ctrl K** key in the search bar.
-2. Type a few letters. The results are grouped: “Favoris” (*Favourites*) (before you type
+2. Type a few letters. The results are grouped: “Favoris” (*Favorites*) (before you type
    anything), “Secrets” (*Secrets*), the secrets of the **other unlocked vaults** (“Coffre
    « alias »”, *Vault “alias”*), then “Actions” (*Actions*).
 3. ++enter++ opens the secret; ++ctrl+enter++ copies its password; ++arrow-up++ and
@@ -198,13 +198,13 @@ the history.
 ## Bin { #corbeille }
 
 - **Mettre à la corbeille**: **⋯** menu on the details. The secret leaves the list and goes to
-  **Corbeille** (*Bin*), on the left.
-- **Restaurer** (*Restore*): in the bin, open the secret and click **Restaurer**. It returns to the
+  **Corbeille** (*Trash*), on the left.
+- **Restaurer** (*Restore*): in the trash, open the secret and click **Restaurer**. It returns to the
   list.
-- **Supprimer définitivement** (*Delete permanently*): in the bin, **⋯** menu. This action cannot
+- **Supprimer définitivement** (*Delete permanently*): in the trash, **⋯** menu. This action cannot
   be undone.
 
-Deleting a folder also sends the secrets it contains to the bin. The bin does not empty itself.
+Deleting a folder also sends the secrets it contains to the trash. The trash does not empty itself.
 
 ![Bin with a secret and its Restore button](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bin with a secret and its Restore button](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -230,7 +230,7 @@ hirzla get "Messagerie Proton"       # copies the password (cleared after the de
 hirzla set "Wi-Fi maison" --generer  # creates or edits, with a drawn value
 hirzla history "Messagerie Proton"   # versions
 hirzla restore "Messagerie Proton" --version 2
-hirzla rm "Ancien forum"             # bin; --purger to delete permanently
+hirzla rm "Ancien forum"             # trash; --purger to delete permanently
 ```
 
 See [Secrets, TOTP, connections, generator](../cli/secrets.md).

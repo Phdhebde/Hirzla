@@ -1,12 +1,12 @@
 ---
 title: SSH and RDP connections, SSH keys
-description: "Store SSH and RDP access in the Hirzla password manager: host, port, username, password, SSH key, jump host and host fingerprint, sealed in the vault."
+description: "Store SSH and RDP access in the Hirzla password manager: host, port, username, password, SSH key, jump host and host key fingerprint, sealed in the vault."
 ---
 
 # SSH and RDP connections, SSH keys
 
 A **connection** stores everything needed to reach a machine: host, port, username, password, SSH
-key, jump host (bastion) and host fingerprint. An **SSH key** stores a sealed OpenSSH private key.
+key, jump host (bastion) and host key fingerprint. An **SSH key** stores a sealed OpenSSH private key.
 Hirzla keeps them, displays them and copies their values; it **does not open a session** itself.
 Present in the published files since version 1.0.0 (the release notes announce it with 1.1.0).
 
@@ -51,7 +51,7 @@ The details of an SSH key show the “Clé publique” (*Public key*) (**Copier 
     | Rebond (connexion SSH par laquelle passer) (*Jump host (SSH connection to go through)*) | Another SSH connection that acts as a bastion |
     | Empreinte de la clé de l'hôte (*Host key fingerprint*) | Optional: `SHA256:` followed by 43 characters |
 
-3. If needed, add tags and notes, tick **Favori** (*Favourite*), then **Enregistrer**.
+3. If needed, add tags and notes, tick **Favori** (*Favorite*), then **Enregistrer**.
 
 ![SSH connection form: host, port, username, SSH key from the vault and jump host](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![SSH connection form: host, port, username, SSH key from the vault and jump host](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -67,9 +67,9 @@ does not take an SSH key.
 
 The details show the host and port (“port 22 (par défaut)”, *port 22 (default)*), the username,
 the domain (RDP), the sealed password, the linked SSH key, the full chain of jump hosts with the
-address of each, and the host fingerprint. The **Copier le mot de passe** (*Copy password*),
+address of each, and the host key fingerprint. The **Copier le mot de passe** (*Copy password*),
 **Copier l'identifiant** (*Copy username*) and **Saisir dans une application…** (*Type into an
-application…*) actions (see [Autofill](saisie-automatique.md)) are at the top.
+application…*) actions (see [Auto-type](saisie-automatique.md)) are at the top.
 
 Click the name of the SSH key or of a jump host to open its details.
 
@@ -87,7 +87,7 @@ missing, the details say so:
 | Message | Cause |
 | --- | --- |
 | “Lien rompu : la cible est absente de ce poste” (*Broken link: the target is not on this workstation*) | Secret deleted, or in a locker you cannot read |
-| “Cible à la corbeille” (*Target in the bin*) | Restore the target, or choose another one |
+| “Cible à la corbeille” (*Target in the trash*) | Restore the target, or choose another one |
 | “Lien refusé : la cible n'est pas du type attendu” (*Link refused: the target is not of the expected type*) | The link does not point to an SSH key or an SSH connection |
 | “Chaîne de rebonds trop longue ou qui boucle” (*Jump host chain too long or looping*) | More than 8 jump hosts, or A goes through B, which goes through A |
 

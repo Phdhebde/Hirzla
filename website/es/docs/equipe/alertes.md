@@ -99,7 +99,7 @@ La tarjeta **Registre de transparence des clés** también lista estas alertas:
 | Alerta | Significado | Qué hacer |
 | --- | --- | --- |
 | «Clé de membre usurpée» (*clave de miembro usurpada*) | Una clave que no es la suya está inscrita a su nombre | Avisar al responsable de seguridad |
-| «Appareil inconnu inscrit à votre nom» (*dispositivo desconocido inscrito a su nombre*) | Un dispositivo que usted no ha inscrito figura a su nombre | Botón **Révoquer cet appareil** (*Revocar este dispositivo*) si no lo reconoce y, después, avisar al responsable de seguridad |
+| «Appareil inconnu inscrit à votre nom» (*dispositivo desconocido inscrito a su nombre*) | Un dispositivo que usted no ha registrado figura a su nombre | Botón **Révoquer cet appareil** (*Revocar este dispositivo*) si no lo reconoce y, después, avisar al responsable de seguridad |
 | «Révocation inconnue» (*revocación desconocida*) | Una revocación que usted no ha hecho está inscrita a su nombre | Comprobar sus dispositivos, avisar al responsable de seguridad |
 | «Nom affiché inconnu inscrit à votre nom» (*nombre visible desconocido inscrito a su nombre*) | Un nombre visible que usted no ha elegido está inscrito a su nombre | Comprobar su nombre en **Serveur › Votre identité** (*Servidor › Su identidad*), avisar al responsable de seguridad |
 | «Retrait annoncé, non reçu» (*retirada anunciada, no recibida*) | Véase «Écritures gelées» más arriba | Sincronizar |

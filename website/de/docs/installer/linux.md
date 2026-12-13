@@ -129,9 +129,9 @@ Entsperren*)). Je nach Distribution kann der Zugriff auf einen USB-Schlüssel ei
 Distribution oder des Herstellers erfordern. Der TPM-Chip wird nicht verwendet. Siehe
 [Sperren und entsperren](../utiliser/deverrouillage.md).
 
-## Automatisches Ausfüllen { #saisie-automatique }
+## Auto-Type { #saisie-automatique }
 
-Das automatische Ausfüllen in einer anderen Anwendung funktioniert unter X11. Unter Wayland ohne
+Auto-Type in einer anderen Anwendung funktioniert unter X11. Unter Wayland ohne
 erreichbaren X-Server erscheint die Schaltfläche **Saisir dans une application…** (*In eine
 Anwendung eingeben…*) nicht.
 

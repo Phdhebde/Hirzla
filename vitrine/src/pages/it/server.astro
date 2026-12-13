@@ -20,13 +20,13 @@ const roles = [
   ['Gestore', 'Sì', 'Sì', 'Sì', 'No'],
   ['Editor', 'Sì', 'Sì', 'No', 'No'],
   ['Lettore', 'Sì', 'No', 'No', 'No'],
-  ['Auditor', 'No', 'No', 'No', 'No (vede il registro, senza valori)'],
+  ['Revisore', 'No', 'No', 'No', 'No (vede il registro, senza valori)'],
 ];
 
 const gouvernance = [
   ['Quorum', 'Solo un proprietario con maggiore anzianità agisce da solo. Rimuovere un proprietario più anziano richiede l’approvazione di più proprietari: due per impostazione predefinita.'],
   ['Quarantena', 'Una scrittura concorrente a una revoca non viene né applicata né diffusa: attende la decisione di un proprietario e, trascorso un termine, viene respinta per impostazione predefinita.'],
-  ['Scomparto congelato', 'Se il registro annuncia la rimozione di un membro ma il server non trasmette la revoca entro un’ora, ogni postazione congela le proprie scritture in quello scomparto. La lettura continua; il congelamento si toglie non appena arriva la revoca. Un server non può quindi trattenere una rimozione in silenzio.'],
+  ['Armadietto congelato', 'Se il registro annuncia la rimozione di un membro ma il server non trasmette la revoca entro un’ora, ogni postazione congela le proprie scritture in quell’armadietto. La lettura continua; il congelamento si toglie non appena arriva la revoca. Un server non può quindi trattenere una rimozione in silenzio.'],
   ['Approvazioni multiple', 'Un’azione sensibile reca le firme dei proprietari che la approvano. Il server trasporta le richieste senza poter decidere chi le riceve.'],
 ];
 
@@ -44,10 +44,10 @@ const server = targetsFor(lang).find((t) => t.id === 'server')!;
 const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', url: abs(href('serveur', lang)), about: { '@id': SOFTWARE_ID }, inLanguage: LANG_INFO[lang].schema };
 ---
 <Base route="serveur" title="Server self-hosted per password: hirzlad"
-  description="hirzlad, il server self-hosted e cieco di Hirzla: scomparti condivisi, diritti legati a chiavi, quorum, registro di trasparenza e registro di audit."
+  description="hirzlad, il server self-hosted e cieco di Hirzla: armadietti condivisi, diritti legati a chiavi, quorum, registro di trasparenza e registro di audit."
   crumbs={[{ name: 'Modalità Server', href: href('serveur', lang) }]} jsonLd={[page]}>
   <PageHeader eyebrow="Per team e organizzazioni" title="Un server che condivide i vostri segreti senza poterli leggere"
-    lead="hirzlad è il server self-hosted di Hirzla. Sincronizza le postazioni e condivide scomparti tra membri, con diritti per ruolo e un registro di audit. È cieco: non riceve, non memorizza e non registra alcun segreto in chiaro né alcuna chiave in grado di decifrarne uno.">
+    lead="hirzlad è il server self-hosted di Hirzla. Sincronizza le postazioni e condivide armadietti tra membri, con diritti per ruolo e un registro di audit. È cieco: non riceve, non memorizza e non registra alcun segreto in chiaro né alcuna chiave in grado di decifrarne uno.">
     <p class="boutons">
       <a class="bouton bouton-principal" href={docs('/administrer/', lang)}>Installare il server</a>
       <a class="bouton bouton-contour" href="#telecharger-hirzlad">Scaricare hirzlad</a>
@@ -62,7 +62,7 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
         <ul class="liste-points">
           <li>Un amministratore del server, o un aggressore che lo compromette, non può né leggere un segreto né attribuirsi un accesso.</li>
           <li>La connessione è protetta due volte: da TLS 1.3 fino al server e dalla cifratura end-to-end del contenuto.</li>
-          <li>Il server conosce alcuni metadati: identificativi opachi, dimensioni, orari di connessione. Nessun contenuto, nessun nome di scomparto.</li>
+          <li>Il server conosce alcuni metadati: identificativi opachi, dimensioni, orari di connessione. Nessun contenuto, nessun nome di armadietto.</li>
         </ul>
       </div>
       <SchemaServeur />
@@ -73,20 +73,20 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
     <div class="conteneur">
       <h2 id="t-droits">I diritti sono chiavi</h2>
       <p class="chapeau">
-        Dare accesso a uno scomparto significa cifrare la chiave dello scomparto per i dispositivi della
+        Dare accesso a un armadietto significa cifrare la chiave dell’armadietto per i dispositivi della
         persona. Lo fa la postazione stessa del proprietario, dopo aver verificato la chiave pubblica del
         destinatario nel registro di trasparenza. Il server trasporta questa busta senza poterla aprire
         e non può concedere un diritto al suo posto.
       </p>
       <div class="tableau" tabindex="0">
         <table>
-          <caption>I ruoli di uno scomparto</caption>
+          <caption>I ruoli di un armadietto</caption>
           <thead><tr><th scope="col">Ruolo</th><th scope="col">Leggere</th><th scope="col">Scrivere</th><th scope="col">Condividere</th><th scope="col">Gestire i ruoli</th></tr></thead>
           <tbody>{roles.map(([r, ...c]) => <tr><th scope="row">{r}</th>{c.map((v) => <td>{v}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <p class="texte-secondaire">L’amministratore del server gestisce gli account e gli inviti. Non ha accesso ad alcuno scomparto.</p>
-      <Capture name="membres-proprietaire" alt="Pannello dei membri di uno scomparto condiviso, visto da un proprietario, con il ruolo di ciascun membro (interfaccia in francese)" />
+      <p class="texte-secondaire">L’amministratore del server gestisce gli account e gli inviti. Non ha accesso ad alcun armadietto.</p>
+      <Capture name="membres-proprietaire" alt="Pannello dei membri di un armadietto condiviso, visto da un proprietario, con il ruolo di ciascun membro (interfaccia in francese)" />
     </div>
   </section>
 
@@ -121,8 +121,8 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
         <h3>Revoca di un dispositivo</h3>
         <p class="texte-secondaire">
           Un dispositivo smarrito si revoca da solo, senza toccare gli altri dispositivi della persona. Le
-          chiavi degli scomparti che poteva leggere cambiano; alla connessione successiva, il dispositivo
-          revocato verifica la propria revoca e cancella i suoi scomparti condivisi. La revoca non cancella
+          chiavi degli armadietti che poteva leggere cambiano; alla connessione successiva, il dispositivo
+          revocato verifica la propria revoca e cancella i suoi armadietti condivisi. La revoca non cancella
           ciò che ha già letto: l’applicazione elenca i segreti da cambiare.
         </p>
         <h3>Prima di tutto offline</h3>

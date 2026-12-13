@@ -53,7 +53,7 @@ visto.
 | Cosa succede | Dettaglio |
 | --- | --- |
 | Rilevamento | Ogni postazione che ha sincronizzato dopo la data del backup constata che il registro si è accorciato e lo segna come **sospetto**. |
-| Effetto su queste postazioni | «Registre suspect : partage suspendu» (*Registro sospetto: condivisione sospesa*). Niente più nuovi scomparti condivisi, nuove assegnazioni di ruolo né nuovi involucri di chiave. La lettura e la scrittura negli scomparti esistenti continuano. |
+| Effetto su queste postazioni | «Registre suspect : partage suspendu» (*Registro sospetto: condivisione sospesa*). Niente più nuovi armadietti condivisi, nuove assegnazioni di ruolo né nuovi involucri di chiave. La lettura e la scrittura negli armadietti esistenti continuano. |
 | Durata | **Definitiva.** Un registro sospetto non torna integro da solo, e nessun comando né alcuna schermata permette oggi di uscirne. |
 | Postazioni non interessate | Una postazione che non ha sincronizzato dopo il backup, o una postazione nuova che si unisce in seguito, non rileva nulla. |
 | Dati persi | Le operazioni ricevute dopo il backup mancano sul server. Secondo il protocollo, ogni postazione rinvia le proprie operazioni pubblicate che il server ha perso: il recupero dipende dalle postazioni ancora in servizio, e il progetto non lo descrive come una procedura di ripristino collaudata. |
@@ -88,9 +88,9 @@ sostituito da una versione più vecchia: solo le postazioni lo vedono.
 - Se lo stato sospetto blocca il lavoro di squadra, l'unica via d'uscita oggi è installare un
   nuovo server. Una cassaforte già collegata a un server non può unirsi a un altro: ogni membro
   crea una nuova cassaforte collegata al nuovo server
-  ([Più casseforti](../utiliser/plusieurs-coffres.md)), poi gli scomparti condivisi vengono
+  ([Più casseforti](../utiliser/plusieurs-coffres.md)), poi gli armadietti condivisi vengono
   ricreati, ricondivisi e i loro segreti reinseriti. L'esportazione cifrata non si applica
-  ancora agli scomparti condivisi. Questa migrazione è onerosa: basta da sola a giustificare
+  ancora agli armadietti condivisi. Questa migrazione è onerosa: basta da sola a giustificare
   che si evitino i ripristini.
 
 Veda anche [Quarantena, congelamento, registro sospetto](../equipe/alertes.md) per ciò che

@@ -122,7 +122,7 @@ Die Empfehlung der CNIL richtet sich an Stellen, die Passwörter **prüfen**, um
 
 | Empfehlung | Was Hirzla tut |
 | --- | --- |
-| Ein anderes Passwort pro Dienst (ANSSI R33, R34) | Integrierter Generator: Zeichen, Passphrasen aus französischen Wörtern, PIN, Vorlagen; Entropieanzeige gegenüber klassischer und gegenüber Quantensuche |
+| Ein anderes Passwort pro Dienst (ANSSI R33, R34) | Integrierter Generator: Zeichen, Passphrasen aus französischen Wörtern, PIN, Muster; Entropieanzeige gegenüber klassischer und gegenüber Quantensuche |
 | Passwort-Tresor (ANSSI R31, R34; Grundhygiene, Maßnahme 11) | Verschlüsselter Tresor, Geheimnisse versiegelt, bis sie angefordert werden, Zwischenablage nach dem Kopieren geleert, automatische Sperre |
 | Speicherintensive Funktion zur Ableitung des Passworts (ANSSI R29) | Argon2id, mindestens 64 MiB, pro Rechner kalibriert, für das Master-Passwort |
 | Starkes Master-Passwort (CNIL, Sensibilisierung) | Mindestens 12 Zeichen beim Anlegen verlangt; das ist eine Untergrenze, keine Garantie für 80 Bit: Eine zufällige Passphrase ist besser |

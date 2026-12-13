@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -4358,7 +4358,7 @@ capacidad de desbloquear la bóveda en cualquier equipo.</p>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>hirzla<span class="w"> </span>methods<span class="w"> </span><span class="nb">bind</span>
 </code></pre></div>
 <h2 id="kit-de-recouvrement">Kit de recuperación<a class="headerlink" href="#kit-de-recouvrement" title="Permanent link">&para;</a></h2>
-<p>Un kit divide la capacidad de desbloquear la bóveda en N partes, de las que bastan T (reparto de
+<p>Un kit divide la capacidad de desbloquear la bóveda en N fragmentos, de los que bastan T (reparto de
 secreto con umbral). Sirve si olvida la contraseña maestra o pierde el equipo de una bóveda
 vinculada. Consulte <a href="../../utiliser/recouvrement/">Kit de recuperación y contraseña maestra</a>.</p>
 <div class="language-text highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>hirzla recovery status
@@ -4376,26 +4376,26 @@ vinculada. Consulte <a href="../../utiliser/recouvrement/">Kit de recuperación 
 <tbody>
 <tr>
 <td><code>recovery status</code></td>
-<td>«Kit id : T parts sur N rouvrent le coffre.» (<em>kit id: T partes de N desbloquean la bóveda</em>), o la ausencia de kit.</td>
+<td>«Kit id : T parts sur N rouvrent le coffre.» (<em>kit id: T fragmentos de N desbloquean la bóveda</em>), o la ausencia de kit.</td>
 </tr>
 <tr>
 <td><code>recovery create T N DOSSIER</code></td>
-<td>Crea un kit de N partes (16 como máximo) de las que bastan T (2 como mínimo). Escribe los archivos <code>hirzla-part-&lt;kit&gt;-&lt;i&gt;.hirzla-part</code> en DOSSIER, legibles solo por usted, sin sobrescribir nunca un archivo. Un kit anterior deja de funcionar.</td>
+<td>Crea un kit de N fragmentos (16 como máximo) de los que bastan T (2 como mínimo). Escribe los archivos <code>hirzla-part-&lt;kit&gt;-&lt;i&gt;.hirzla-part</code> en DOSSIER, legibles solo por usted, sin sobrescribir nunca un archivo. Un kit anterior deja de funcionar.</td>
 </tr>
 <tr>
 <td><code>recovery unlock PART…</code></td>
-<td>Desbloquea la bóveda con T partes y, después, pide dos veces una nueva contraseña maestra (al menos 12 caracteres en el terminal). Inicia el núcleo si es necesario.</td>
+<td>Desbloquea la bóveda con T fragmentos y, después, pide dos veces una nueva contraseña maestra (al menos 12 caracteres en el terminal). Inicia el núcleo si es necesario.</td>
 </tr>
 <tr>
 <td><code>recovery remove</code></td>
-<td>Retira el kit: sus partes ya no desbloquean la bóveda.</td>
+<td>Retira el kit: sus fragmentos ya no desbloquean la bóveda.</td>
 </tr>
 </tbody>
 </table>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>hirzla<span class="w"> </span>recovery<span class="w"> </span>create<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>./kit
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>hirzla<span class="w"> </span>recovery<span class="w"> </span>unlock<span class="w"> </span>/media/cle1/hirzla-part-1a2b-1.hirzla-part<span class="w"> </span>/media/cle2/hirzla-part-1a2b-2.hirzla-part
 </code></pre></div>
-<p>Entregue cada parte a una persona o a un lugar distinto, nunca todas en el mismo sitio.</p>
+<p>Entregue cada fragmento a una persona o a un lugar distinto, nunca todos en el mismo sitio.</p>
 <h2 id="plusieurs-coffres">Varias bóvedas<a class="headerlink" href="#plusieurs-coffres" title="Permanent link">&para;</a></h2>
 <p>Desde la versión 2.1.0, un equipo puede alojar hasta 16 bóvedas. Cada una tiene su propio
 núcleo, su contraseña maestra y sus métodos, y se desbloquea por separado. Los comandos

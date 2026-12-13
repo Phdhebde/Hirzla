@@ -29,7 +29,7 @@ unlocked, locked, to be created, unavailable.
 | Unlock or lock a vault | On its tab, as with a single vault: each vault has its own password and lock timeout. |
 | Create the file of a vault registered as “to be created” | Its tab shows the creation walkthrough. |
 | Search all unlocked vaults | ++ctrl+k++: the palette groups the results from the other unlocked vaults under “Coffre « alias »” (*Vault “alias”*). Choosing a result switches to that vault's tab. |
-| Lock all | Notification area menu › **Tout verrouiller** (*Lock all*). The menu also lists each vault and its status. |
+| Lock all | System tray menu › **Tout verrouiller** (*Lock all*). The menu also lists each vault and its status. |
 | Delete the displayed vault | **Réglages › Données › Supprimer ce coffre…** (*Settings › Data › Delete this vault…*) (since 2.2.0). See [Deleting a vault](supprimer-un-coffre.md). |
 
 ![Ctrl+K palette: results from the displayed vault and from another unlocked vault](/assets/captures/recherche-commune-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

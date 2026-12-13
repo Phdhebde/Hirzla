@@ -105,7 +105,7 @@ Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 ### ¿Qué ocurre si olvido mi contraseña maestra? { #que-se-passe-t-il-si-joublie-mon-mot-de-passe-maitre }
 
 Nadie puede restablecerla: no está almacenada en ninguna parte. Su único recurso es el kit de
-recuperación, unas partes de respaldo de las que un número mínimo vuelve a abrir la bóveda e
+recuperación, unos fragmentos de respaldo de los que un número mínimo vuelve a abrir la bóveda e
 impone una nueva contraseña. Sin kit, la bóveda se pierde. Créelo en cuanto cree la bóveda.
 Consulte [Kit de recuperación](../utiliser/recouvrement.md).
 
@@ -167,7 +167,7 @@ tamaños, horas de conexión. Consulte
 
 Protege sus secretos frente al robo del archivo de la bóveda, un servidor comprometido, la red y
 un sitio de suplantación de identidad (phishing). No protege un equipo ya comprometido: un
-programa malicioso activo mientras la bóveda está abierta lee lo que usted lee. En un SSD, la
+programa malicioso activo mientras la bóveda está desbloqueada lee lo que usted lee. En un SSD, la
 eliminación no garantiza el borrado físico. Consulte
 [Modelo de amenazas y limitaciones](../securite/modele-de-menace.md).
 
@@ -212,7 +212,7 @@ gestor, editor, lector, usuario sin divulgación, auditor). Consulte
 
 Sí, es el único modo de servidor: no existe ningún servicio en línea de Hirzla. `hirzlad` es un
 archivo comprimido para Linux x86-64, sin dependencias de red, que arranca sellado y espera un
-quórum de partes entregadas a depositarios. Consulte
+quórum de fragmentos entregados a depositarios. Consulte
 [Visión general de la administración](../administrer/index.md).
 
 ### ¿Qué ocurre si un colaborador se marcha o pierde su ordenador? { #que-se-passe-t-il-si-un-collaborateur-part-ou-perd-son-ordinateur }

@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -3767,14 +3767,14 @@
 <p>En modo Servidor, su cuenta puede tener varios dispositivos: cada uno recibe sus casilleros
 compartidos, con su propia bóveda y su propia contraseña maestra. La tarjeta <strong>Serveur › Vos
 appareils</strong> (<em>Servidor › Sus dispositivos</em>) los lista y permite revocar un dispositivo perdido,
-robado o eliminado. Estas funciones están disponibles desde la versión 2.1.0, al igual que la
-inscripción de un dispositivo (ADR 0081, en francés, anunciado en las notas de la 2.0.0, que no
+robado o eliminado. Estas funciones están disponibles desde la versión 2.1.0, al igual que el
+registro de un dispositivo (ADR 0081, en francés, anunciado en las notas de la 2.0.0, que no
 llegó a publicarse).</p>
 <h2 id="appareil-de-certification">Dispositivo de certificación<a class="headerlink" href="#appareil-de-certification" title="Permanent link">&para;</a></h2>
 <p>El equipo que se unió primero al servidor posee su <strong>clave de miembro</strong>: es un <strong>dispositivo de
 certificación</strong>. Solo él puede añadir un dispositivo a su cuenta y revocar un dispositivo. Un
 dispositivo añadido después <strong>nunca</strong> es dispositivo de certificación: lee y escribe en sus
-casilleros compartidos, pero no puede inscribir ni revocar.</p>
+casilleros compartidos, pero no puede registrar ni revocar.</p>
 <h2 id="la-liste-de-vos-appareils">La lista de sus dispositivos<a class="headerlink" href="#la-liste-de-vos-appareils" title="Permanent link">&para;</a></h2>
 <p><strong>Serveur › Vos appareils</strong> muestra los dispositivos inscritos a su nombre, tal como este
 equipo los conoce desde la última sincronización:</p>
@@ -3821,7 +3821,7 @@ certificación a mano y al menos <strong>un casillero compartido</strong> en su 
 <li>Elija la <strong>contraseña maestra</strong> de esta nueva bóveda (dos veces). Es propia de este
    dispositivo.</li>
 <li>El comando responde «Appareil enrôlé : le coffre est rattaché à votre compte et
-   synchronisé.» (<em>dispositivo inscrito: la bóveda está vinculada a su cuenta y sincronizada</em>).
+   synchronisé.» (<em>dispositivo registrado: la bóveda está vinculada a su cuenta y sincronizada</em>).
    El dispositivo de certificación indica «Appareil ajouté à N casier(s) partagé(s).»
    (<em>dispositivo añadido a N casilleros compartidos</em>).</li>
 </ol>
@@ -3839,8 +3839,8 @@ invitación como código QR</em>) de la aplicación hace lo mismo.</p>
   empezar</em>).</li>
 <li>Sin casillero compartido en su cuenta, la adición se rechaza. Cree primero un casillero
   compartido (consulte <a href="../casiers-partages/">Casilleros compartidos y roles</a>).</li>
-<li>Un servidor en versión 1.x rechaza la inscripción: «Ce serveur ne permet pas encore
-  l'enrôlement» (<em>este servidor aún no permite la inscripción</em>).</li>
+<li>Un servidor en versión 1.x rechaza el registro del dispositivo: «Ce serveur ne permet pas encore
+  l'enrôlement» (<em>este servidor aún no permite el registro del dispositivo</em>).</li>
 </ul>
 </div>
 <div class="admonition note">
@@ -3924,7 +3924,7 @@ expuesta ni en la aplicación ni en la línea de comandos.</p>
 </div>
 <h2 id="si-un-appareil-inconnu-apparait">Si aparece un dispositivo desconocido<a class="headerlink" href="#si-un-appareil-inconnu-apparait" title="Permanent link">&para;</a></h2>
 <p>El registro de transparencia de claves indica «Appareil inconnu inscrit à votre nom»
-(<em>dispositivo desconocido inscrito a su nombre</em>) cuando un dispositivo que usted no ha inscrito
+(<em>dispositivo desconocido inscrito a su nombre</em>) cuando un dispositivo que usted no ha registrado
 figura con su identidad. La alerta incluye un botón <strong>Révoquer cet appareil</strong> (<em>Revocar este
 dispositivo</em>). Revóquelo si no lo reconoce y avise a su responsable de seguridad. Consulte
 <a href="../alertes/">Alertas del modo Servidor</a>.</p>

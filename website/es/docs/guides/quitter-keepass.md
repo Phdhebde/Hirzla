@@ -62,7 +62,7 @@ necesidades.
 | Una entrada | Un secreto de tipo **Mot de passe** (*Contraseña*); una entrada sin usuario, contraseña, dirección ni código de un solo uso se convierte en una **Note** (*Nota*) |
 | Título | Título; en su defecto, el nombre de host de la dirección, luego el usuario, luego «Sans titre» (*Sin título*) |
 | Nombre de usuario, contraseña | Usuario, contraseña |
-| URL | Dirección web, que la extensión usa para el relleno |
+| URL | Dirección web, que la extensión usa para el autorrelleno |
 | Notas | Notas |
 | Grupo | **Dossier** (*Carpeta*) del casillero personal, con la misma estructura |
 | Etiquetas (tags) | Etiquetas |
@@ -71,7 +71,7 @@ necesidades.
 | Código TOTP (KeePass 2, KeePassXC, complemento KeeTrayTOTP) | Código TOTP calculado por Hirzla, cuando la configuración es convertible |
 | Referencias entre entradas (`{REF:…@I:…}`) | Sustituidas por el valor al que apuntan |
 | Fecha de caducidad | Campo personalizado «Expiration» |
-| Ajustes de autocompletado no estándar | Campo personalizado «Saisie automatique KeePass» |
+| Ajustes de escritura automática no estándar | Campo personalizado «Saisie automatique KeePass» |
 
 ## Lo que no se conserva { #ce-qui-nest-pas-repris }
 
@@ -84,7 +84,7 @@ necesidades.
   64 campos, archivo adjunto demasiado grande o más allá de 64): se cuentan en el informe.
 - **Las referencias por título o por nombre de usuario** (`@T:`, `@U:`…): quedan escritas tal
   cual.
-- **Los iconos, los colores y las plantillas de autoescritura** de KeePass.
+- **Los iconos, los colores y las plantillas de escritura automática** de KeePass.
 
 Todo se importa en el **casillero personal**. Las entradas de un mismo grupo quedan en la misma
 carpeta, que después puede renombrar o mover.

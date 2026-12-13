@@ -16,7 +16,7 @@ Settings are kept in three places:
 | Where | What is kept there | Scope |
 | --- | --- | --- |
 | In the vault | Locking, clipboard, sleep, session | The vault, whichever workstation unlocks it |
-| On this workstation (`preferences.json`) | Notification area, typing warnings, permission for Windows Hello / Touch ID | This workstation |
+| On this workstation (`preferences.json`) | System tray, typing warnings, permission for Windows Hello / Touch ID | This workstation |
 | In the application window | Theme, display duration, automatic synchronisation, hidden “Bien démarrer” (*Get started*) block | This workstation |
 
 ![Settings, General tab: Display and On this workstation cards](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -37,21 +37,21 @@ These two choices take effect immediately.
 
 | Setting | Options | Default |
 | --- | --- | --- |
-| Garder Hirzla dans la zone de notification (*Keep Hirzla in the notification area*) | Ticked or not | Ticked |
+| Garder Hirzla dans la zone de notification (*Keep Hirzla in the system tray*) | Ticked or not | Ticked |
 | Applications sans avertissement de saisie (*Applications without typing warning*) | List of applications for which you ticked “Ne plus m'avertir pour cette application” (*Do not warn me again for this application*) | Empty |
 
 When ticked, closing the window hides it without locking the vault; when unticked, closing the
-window locks the vault and stops Hirzla. On a desktop without a notification area, the help text
+window locks the vault and stops Hirzla. On a desktop without a system tray, the help text
 says “Ce bureau n'a pas de zone de notification : fermer la fenêtre verrouille le coffre et arrête
-Hirzla.” (*This desktop has no notification area: closing the window locks the vault and stops
+Hirzla.” (*This desktop has no system tray: closing the window locks the vault and stops
 Hirzla.*). See [Locking and unlocking](deverrouillage.md).
 
 In the list of applications, **Avertir de nouveau** (*Warn again*) restores the warning for one
 application, **Avertir de nouveau pour toutes** (*Warn again for all*) for all of them. See
-[Autofill](saisie-automatique.md).
+[Auto-type](saisie-automatique.md).
 
-![On this workstation card: notification area and applications without typing warning](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![On this workstation card: notification area and applications without typing warning](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![On this workstation card: system tray and applications without typing warning](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![On this workstation card: system tray and applications without typing warning](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Security tab { #onglet-securite }
 
@@ -148,7 +148,7 @@ In Server mode, the connection settings are in **Serveur**, not in **Réglages**
 | Nom affiché (*Display name*) (Votre identité (*Your identity*) card) | Free text, **Enregistrer le nom** (*Save name*) | None | Signed and recorded in the server's log |
 
 The core only connects to the server during a synchronisation or a sharing action, and only to
-the attached server. The **Synchroniser** (*Synchronise*) button, at the top of the window, starts
+the attached server. The **Synchroniser** (*Sync*) button, at the top of the window, starts
 a synchronisation at any time. See [Joining a server](../equipe/index.md).
 
 ## Extension settings { #reglages-de-lextension }

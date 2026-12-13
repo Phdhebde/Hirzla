@@ -32,7 +32,7 @@ inattività, sospensione o blocco della sessione.*).
 
 Se esiste un kit di recupero, sotto il pulsante compare il link **Mot de passe perdu ? Ouvrir
 avec le kit de recouvrement** (*Password persa? Sblocca con il kit di recupero*). Riunire il
-numero di parti richiesto, scegliere una nuova password principale, poi fare clic su **Ouvrir le
+numero di frammenti richiesto, scegliere una nuova password principale, poi fare clic su **Ouvrir le
 coffre** (*Sblocca la cassaforte*). Vedere
 [Kit di recupero e password principale](recouvrement.md).
 

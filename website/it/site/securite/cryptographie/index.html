@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3815,7 +3815,7 @@ Salvo indicazione contraria, le primitive provengono da <strong>AWS-LC</strong>,
 <tr>
 <td>Definizione delle chiavi</td>
 <td>ECDH P-384 + ML-KEM-1024, combinati con HKDF-SHA-512</td>
-<td>Involucro delle chiavi di scomparto per ogni dispositivo, esportazione di scomparti, posta delle approvazioni</td>
+<td>Involucro delle chiavi di armadietto per ogni dispositivo, esportazione di armadietti, posta delle approvazioni</td>
 <td><code>aws-lc-rs</code></td>
 <td>FIPS 203, SP 800-56A</td>
 </tr>
@@ -3836,7 +3836,7 @@ Salvo indicazione contraria, le primitive provengono da <strong>AWS-LC</strong>,
 <tr>
 <td>Involucro di chiave</td>
 <td>AES-256-KW con padding</td>
-<td>Chiave dei dati sotto la chiave di scomparto, chiave del dispositivo sotto ogni metodo di sblocco</td>
+<td>Chiave dei dati sotto la chiave di armadietto, chiave del dispositivo sotto ogni metodo di sblocco</td>
 <td><code>aws-lc-rs</code></td>
 <td>RFC 5649</td>
 </tr>
@@ -3857,13 +3857,13 @@ Salvo indicazione contraria, le primitive provengono da <strong>AWS-LC</strong>,
 <tr>
 <td>Password</td>
 <td>Argon2id v1.3</td>
-<td>Password principale, password di esportazione di scomparto</td>
+<td>Password principale, password di esportazione di armadietto</td>
 <td>RustCrypto <code>argon2</code> 0.6</td>
 <td>RFC 9106</td>
 </tr>
 <tr>
 <td>Condivisione di segreto</td>
-<td>Shamir su GF(2^8), parti firmate in modo ibrido</td>
+<td>Shamir su GF(2^8), frammenti firmati in modo ibrido</td>
 <td>Kit di recupero, sigillo di <code>hirzlad</code></td>
 <td><code>vsss-rs</code> 6.0.1</td>
 <td>(nessuna norma)</td>
@@ -3924,7 +3924,7 @@ rifiutata, e viceversa.</p>
 <td>3 errori liberi, poi un'attesa che raddoppia a ogni errore, fino a 300 s</td>
 </tr>
 <tr>
-<td>Esportazione di scomparto</td>
+<td>Esportazione di armadietto</td>
 <td>Costo fisso: 256 MiB, 3 passaggi, parallelismo 4</td>
 </tr>
 </tbody>
@@ -3942,16 +3942,16 @@ apertura. Non sostituiscono una password robusta (veda
    dispositivi, e il profilo del membro.</li>
 <li><strong>Coppie del dispositivo</strong>: una coppia di scambio (ML-KEM-1024 + P-384) e una coppia di
    firma (ML-DSA-87 + P-384), certificate dalla chiave di membro e sigillate nella cassaforte.</li>
-<li><strong>Chiave di scomparto</strong>: una per scomparto e per epoca. È incapsulata in modo ibrido per ogni
+<li><strong>Chiave di armadietto</strong>: una per armadietto e per epoca. È incapsulata in modo ibrido per ogni
    dispositivo non revocato di ogni lettore. Cambia alla rimozione di un membro o di un
    dispositivo.</li>
 <li><strong>Chiave dei dati</strong>: una per versione di segreto, incapsulata in AES-KW sotto la chiave di
-   scomparto.</li>
+   armadietto.</li>
 <li><strong>Lato server</strong>: una chiave radice AES-256, suddivisa con Shamir tra <code>t</code> depositari su <code>n</code>,
    protegge una chiave di archiviazione (seconda sigillatura di ogni record) e la chiave di
    firma del server.</li>
 </ol>
-<p>I dati associati di ogni cifratura legano lo scomparto, l'identificativo del blocco, l'autore,
+<p>I dati associati di ogni cifratura legano l'armadietto, l'identificativo del blocco, l'autore,
 il suo rango e l'epoca: un blocco spostato o riprodotto non si decifra.</p>
 <div class="admonition warning">
 <p class="admonition-title">Limitazione</p>
@@ -4062,7 +4062,7 @@ end-to-end in ML-KEM-1024 ibrido. Il canale protegge solo i metadati.</p>
 Touch ID. Veda <a href="../../utiliser/deverrouillage/">Bloccare e sbloccare</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Cassaforte, esportazione e backup: simmetrici</p>
-<p>Il file della cassaforte, un'esportazione di scomparto e una copia di backup non contengono
+<p>Il file della cassaforte, un'esportazione di armadietto e una copia di backup non contengono
 alcuna chiave pubblica: sono protetti da AES-256 e Argon2id. Un algoritmo simmetrico con
 chiave a 256 bit è considerato robusto di fronte a un computer quantistico. La loro
 resistenza non deriva quindi dall'ibrido, ma dalla lunghezza della chiave e dalla forza

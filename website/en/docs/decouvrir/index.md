@@ -29,11 +29,11 @@ Current version: **2.2.0** (3 December 2026). Product overview and contact:
 | Passkey | Created and used by the browser extension; the private key never leaves the core |
 
 Secrets are kept in **lockers** (the unit of encryption and sharing) and, inside them, in
-**folders**. Favourites, search, version history and the bin have been available since 1.0.
+**folders**. Favourites, search, version history and the trash have been available since 1.0.
 
 ## What Hirzla does for you { #ce-que-hirzla-fait-pour-vous }
 
-- It **generates** passwords, passphrases, PIN codes and values that follow a template,
+- It **generates** passwords, passphrases, PIN codes and values that follow a pattern,
   showing the entropy of each value.
 - It **fills in** your credentials in Firefox and Chromium-based browsers, on request, and
   only on the exact `https` site that was saved.

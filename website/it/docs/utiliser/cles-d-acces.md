@@ -48,14 +48,14 @@ questi script e restituisce l'autorizzazione al browser.
 3. Verificare il sito mostrato in alto, poi fare clic su **Créer la clé d'accès** (*Crea la
    passkey*).
 
-La chiave viene archiviata nello scomparto personale della cassaforte (con più casseforti
+La chiave viene archiviata nell'armadietto personale della cassaforte (con più casseforti
 sbloccate: la cassaforte predefinita se è sbloccata, altrimenti la prima cassaforte sbloccata).
-Come tutto lo scomparto personale, resta su questo dispositivo: non viene inviata al server in
+Come tutto l'armadietto personale, resta su questo dispositivo: non viene inviata al server in
 modalità Server.
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
-    La finestra di creazione propone gli elenchi «Casier» (*Scomparto*) e «Dossier» (*Cartella*)
+    La finestra di creazione propone gli elenchi «Casier» (*Armadietto*) e «Dossier» (*Cartella*)
     per scegliere dove archiviare la chiave.
 
 ## Accedere con una passkey { #se-connecter-avec-une-cle-dacces }

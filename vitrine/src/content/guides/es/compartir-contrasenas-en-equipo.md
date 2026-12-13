@@ -125,7 +125,7 @@ Ninguna herramienta de uso compartido puede recuperar lo que ya se ha leído. Es
 
 - **Una persona retirada conserva lo que ya ha leído.** La rotación de la clave del casillero protege los valores futuros, no los que ha visto o copiado. Tras una retirada, cambie en los servicios afectados las contraseñas que haya podido leer.
 - **Compartir requiere un servidor.** Sin `hirzlad`, solo puede entregar a un compañero una copia cifrada de un casillero, puntual y no sincronizada, cuya contraseña se transmite por otro canal. Una copia entregada no se puede recuperar.
-- **El servidor lo administra usted.** `hirzlad` funciona en Linux x86-64; su instalación, sus certificados y la custodia de las partes de su sello corren de su cuenta.
+- **El servidor lo administra usted.** `hirzlad` funciona en Linux x86-64; su instalación, sus certificados y la custodia de los fragmentos de su sello corren de su cuenta.
 - **Ninguna aplicación móvil publicada ni interfaz web.** Los miembros del equipo utilizan la aplicación de escritorio (Windows, macOS con chip de Apple, Linux), la extensión o la línea de comandos.
 - **Ninguna auditoría externa independiente publicada hasta la fecha.** Hirzla está diseñado según las recomendaciones de la ANSSI (la agencia nacional de ciberseguridad de Francia). Ni certificado ni cualificado hasta la fecha.
 

@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3806,7 +3806,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0004-roles-portes-par-des-cles.md">0004</a></td>
 <td>I ruoli sono portati da chiavi</td>
 <td>accettato</td>
-<td>Leggere significa detenere la chiave dello scomparto; scrivere e gestire significa firmare operazioni ammesse.</td>
+<td>Leggere significa detenere la chiave dell'armadietto; scrivere e gestire significa firmare operazioni ammesse.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0005-synchronisation-par-operations.md">0005</a></td>
@@ -3902,7 +3902,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0020-roles-a-trois-niveaux-et-groupes.md">0020</a></td>
 <td>Ruoli a tre livelli, gruppi e azioni sensibili</td>
 <td>accettato</td>
-<td>Organizzazione, scomparto, segreto; gruppi; azioni a più persone.</td>
+<td>Organizzazione, armadietto, segreto; gruppi; azioni a più persone.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0021-journal-d-audit.md">0021</a></td>
@@ -3986,7 +3986,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0034-kit-de-recouvrement.md">0034</a></td>
 <td>Kit di recupero a quorum in modalità Self</td>
 <td>accettato</td>
-<td>Quote di Shamir firmate; una soglia riapre la cassaforte.</td>
+<td>Frammenti di Shamir firmati; una soglia riapre la cassaforte.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0040-persistance-du-mode-serveur.md">0040</a></td>
@@ -4140,7 +4140,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0066-revocation-d-un-appareil-sans-casier-porteur.md">0066</a></td>
-<td>Revocare un dispositivo che non compare in nessuno scomparto detenuto dalla postazione</td>
+<td>Revocare un dispositivo che non compare in nessun armadietto detenuto dalla postazione</td>
 <td>accettato (opzione B)</td>
 <td>Messaggio della postazione che deposita la revoca.</td>
 </tr>
@@ -4148,7 +4148,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0067-connexions-ssh-et-rdp.md">0067</a></td>
 <td>Connessioni SSH e RDP: formato della cassaforte v2 e API locale v6</td>
 <td>accettato</td>
-<td>Segreti di tipo connessione, con jump host e impronta dell'host.</td>
+<td>Segreti di tipo connessione, con host di salto e impronta dell'host.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0068-generateur-de-mots-de-passe.md">0068</a></td>
@@ -4176,7 +4176,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0072-saisie-automatique-dans-les-applications.md">0072</a></td>
-<td>Compilazione automatica nelle applicazioni della postazione</td>
+<td>Digitazione automatica nelle applicazioni della postazione</td>
 <td>accettato</td>
 <td>Digitazione simulata nella finestra in primo piano (Windows, X11).</td>
 </tr>
@@ -4200,15 +4200,15 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0076-dossiers-dans-les-casiers.md">0076</a></td>
-<td>Cartelle negli scomparti: formato della cassaforte v3 e API locale v11</td>
+<td>Cartelle negli armadietti: formato della cassaforte v3 e API locale v11</td>
 <td>accettato</td>
 <td>Struttura ad albero per l'organizzazione, senza chiavi né diritti.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0077-export-chiffre-d-un-casier.md">0077</a></td>
-<td>Esportazione cifrata di uno scomparto, senza modalità Server</td>
+<td>Esportazione cifrata di un armadietto, senza modalità Server</td>
 <td>accettato</td>
-<td>File cifrato con password, importato come nuovo scomparto.</td>
+<td>File cifrato con password, importato come nuovo armadietto.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0078-codes-totp.md">0078</a></td>
@@ -4232,7 +4232,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md">0081</a></td>
 <td>Registrazione di un dispositivo tramite il server</td>
 <td>accettato</td>
-<td>Punto d'incontro indirizzato dal codice di controllo; ogni dispositivo conserva il proprio scomparto personale.</td>
+<td>Punto d'incontro indirizzato dal codice di controllo; ogni dispositivo conserva il proprio armadietto personale.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md">0082</a></td>
@@ -4280,7 +4280,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0089-effacement-d-un-appareil-revoque.md">0089</a></td>
 <td>Cancellazione di un dispositivo revocato</td>
 <td>accettato</td>
-<td>Il dispositivo revocato cancella i propri scomparti condivisi dopo la verifica.</td>
+<td>Il dispositivo revocato cancella i propri armadietti condivisi dopo la verifica.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0090-application-ios.md">0090</a></td>
@@ -4298,7 +4298,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.</p>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0092-memoriser-la-cible-d-un-remplissage.md">0092</a></td>
 <td>Memorizzare la destinazione di una compilazione confermata</td>
 <td>accettato</td>
-<td>Scomparti condivisi proposti alla compilazione.</td>
+<td>Armadietti condivisi proposti alla compilazione.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0093-quotas-des-morceaux-trames-et-arret-de-hirzlad.md">0093</a></td>

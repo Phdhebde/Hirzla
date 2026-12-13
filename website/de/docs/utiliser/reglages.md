@@ -49,7 +49,7 @@ Infobereich: Das Schließen des Fensters sperrt den Tresor und beendet Hirzla.*)
 
 In der Liste der Anwendungen stellt **Avertir de nouveau** (*Wieder warnen*) die Warnung für eine
 Anwendung wieder her, **Avertir de nouveau pour toutes** (*Für alle wieder warnen*) für alle.
-Siehe [Automatisches Ausfüllen](saisie-automatique.md).
+Siehe [Auto-Type](saisie-automatique.md).
 
 ![Karte Sur ce poste: Infobereich und Anwendungen ohne Eingabewarnung](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Karte Sur ce poste: Infobereich und Anwendungen ohne Eingabewarnung](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -107,10 +107,10 @@ Siehe [Sperren und entsperren](deverrouillage.md).
 
 | Einstellung | Grenzen | Standard |
 | --- | --- | --- |
-| Parts à créer (*Zu erstellende Teile*) | 2 bis 16 | 3 |
-| Parts nécessaires (*Benötigte Teile*) | 2 bis 16 | 2 |
+| Parts à créer (*Zu erstellende Anteile*) | 2 bis 16 | 3 |
+| Parts nécessaires (*Benötigte Anteile*) | 2 bis 16 | 2 |
 
-**Créer le kit…** (*Kit erstellen …*) schreibt die Teile in einen gewählten Ordner; die
+**Créer le kit…** (*Kit erstellen …*) schreibt die Anteile in einen gewählten Ordner; die
 Schaltfläche wird zu **Remplacer le kit…** (*Kit ersetzen …*), wenn ein Kit existiert. **Retirer
 le kit** (*Kit entfernen*) löscht es. Siehe
 [Wiederherstellungskit und Master-Passwort](recouvrement.md).

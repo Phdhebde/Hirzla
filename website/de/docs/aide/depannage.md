@@ -161,7 +161,7 @@ Die Warnungen des Transparenzprotokolls werden unter
   standard.`**: Die CLI unterstützt die Zwischenablage nicht unter reinem Wayland, nur unter X11
   oder XWayland.
 - **Keine Schaltfläche „Saisir dans une application…“** (*In eine Anwendung eingeben…*): Das
-  automatische Ausfüllen erfordert X11; unter reinem Wayland und unter macOS gibt es das nicht.
+  Auto-Type erfordert X11; unter reinem Wayland und unter macOS gibt es das nicht.
 
 ## Import { #import }
 

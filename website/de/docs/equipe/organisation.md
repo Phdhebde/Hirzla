@@ -1,13 +1,13 @@
 ---
 title: Kontotypen und Organisationsrichtlinie
-description: "Kontotypen (intern, Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile."
+description: "Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile."
 ---
 
 # Kontotypen und Organisationsrichtlinie
 
 Kontotypen und Organisationsrichtlinie ermöglichen es den Eigentümern einer Organisation, den an
 ihren Server angebundenen Tresoren Regeln vorzuschreiben: maximale Sperrfrist, zulässige
-Entsperrmethoden, Exportverbot, Ablaufdatum eines Dienstleisters. Diese Funktionen (ADR 0086,
+Entsperrmethoden, Exportverbot, Ablaufdatum eines externen Dienstleisters. Diese Funktionen (ADR 0086,
 Paket A) sind in **keiner veröffentlichten Version** enthalten: Es gibt sie im Entwicklungszweig,
 nur auf der Kommandozeile.
 
@@ -25,10 +25,10 @@ organisation“ vorgeschlagen.*)
 | Typ | Für wen | Besonderheiten |
 | --- | --- | --- |
 | Intern | Mitglied der Organisation, die den Server betreibt | Kein Ablaufdatum |
-| Dienstleister | Externe Person, befristeter Auftrag | Ablaufdatum möglich |
+| Externer Dienstleister | Externe Person, befristeter Auftrag | Ablaufdatum möglich |
 | Maschine | Automatischer Agent (Bastion Hornn, Rotation) | Ablaufdatum möglich; ein Arbeitsplatz weigert sich, ihm die Rolle Eigentümer oder Verwalter zu geben |
 
-- Ein Konto ohne Typ wird als **Dienstleister ohne Ablaufdatum** behandelt, der strengste Typ.
+- Ein Konto ohne Typ wird als **externer Dienstleister ohne Ablaufdatum** behandelt, der strengste Typ.
 - Der Typ wird von einem **Eigentümer der Organisation** festgelegt, nicht vom
   Serveradministrator: Dieser legt die Konten an (`hirzlad admin creer-compte`), wählt aber
   weder Typ noch Regel.
@@ -76,10 +76,10 @@ muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die
   ohnehin noch nicht.
 - Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „La
   politique de l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste
-  fermé. Mettez Hirzla à jour.“ (*Die Richtlinie der Organisation ist für diese Version von
+  fermé. Mettez Hirzla à jour.“ (*Die Organisationsrichtlinie ist für diese Version von
   Hirzla nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.*)
 - Eine von der Richtlinie abgelehnte Aktion zeigt „Refusé par la politique de l'organisation.“
-  (*Von der Richtlinie der Organisation abgelehnt.*) an; ein abgelaufenes Konto „Votre compte a
+  (*Von der Organisationsrichtlinie abgelehnt.*) an; ein abgelaufenes Konto „Votre compte a
   atteint son échéance : le coffre reste fermé. Demandez une prolongation à un propriétaire de
   l'organisation.“ (*Ihr Konto ist abgelaufen: Der Tresor bleibt gesperrt. Bitten Sie einen
   Eigentümer der Organisation um eine Verlängerung.*)

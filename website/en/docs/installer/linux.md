@@ -24,7 +24,7 @@ distribution's repositories (or from its internal mirror):
 | --- | --- | --- |
 | `libwebkit2gtk-4.1-0` | `libwebkit2gtk-4.1.so.0` | The application's rendering engine |
 | `libgtk-3-0` | `libgtk-3.so.0` | Windows |
-| `libayatana-appindicator3-1` | `libayatana-appindicator3.so.1` | Icon in the notification area |
+| `libayatana-appindicator3-1` | `libayatana-appindicator3.so.1` | Icon in the system tray |
 | `libudev1` | `libudev.so.1` | USB FIDO2 security keys |
 
 On RHEL and openSUSE, the availability of WebKitGTK 4.1 and `ayatana-appindicator` has not
@@ -98,9 +98,9 @@ package, `hirzla-cli-2.2.0-linux-x86_64.tar.gz` contains:
 
 The archive does not contain the desktop application. glibc 2.34 is still required.
 
-## Notification area { #zone-de-notification }
+## System tray { #zone-de-notification }
 
-The Hirzla icon appears in the notification area if the desktop has one. GNOME has none
+The Hirzla icon appears in the system tray if the desktop has one. GNOME has none
 without an extension (for example “AppIndicator”): in that case, closing the window locks the
 vault and quits the application, and Hirzla tells you so.
 
@@ -126,9 +126,9 @@ A FIDO2 security key that supports the `hmac-secret` extension can unlock the va
 the distribution, access to a USB key may require a udev rule from the distribution or the
 manufacturer. The TPM chip is not used. See [Lock and unlock](../utiliser/deverrouillage.md).
 
-## Autofill { #saisie-automatique }
+## Auto-type { #saisie-automatique }
 
-Autofill into another application works under X11. Under Wayland with no reachable X server,
+Auto-type into another application works under X11. Under Wayland with no reachable X server,
 the **Saisir dans une application…** (*Type into an application…*) button does not appear.
 
 ## Uninstall { #desinstaller }

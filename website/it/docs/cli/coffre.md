@@ -208,7 +208,7 @@ hirzla methods bind
 
 ## Kit di recupero { #kit-de-recouvrement }
 
-Un kit suddivide la possibilità di sbloccare la cassaforte in N parti, di cui T sono sufficienti
+Un kit suddivide la possibilità di sbloccare la cassaforte in N frammenti, di cui T sono sufficienti
 (condivisione di segreto a soglia). Serve se dimentica la password principale o perde la
 postazione di una cassaforte vincolata. Vedere
 [Kit di recupero e password principale](../utiliser/recouvrement.md).
@@ -222,17 +222,17 @@ hirzla recovery remove
 
 | Comando | Effetto |
 | --- | --- |
-| `recovery status` | «Kit id : T parts sur N rouvrent le coffre.» (*Kit id: T parti su N sbloccano di nuovo la cassaforte.*), oppure l'assenza di kit. |
-| `recovery create T N DOSSIER` | Crea un kit di N parti (al massimo 16) di cui T sono sufficienti (almeno 2). Scrive i file `hirzla-part-<kit>-<i>.hirzla-part` in DOSSIER, leggibili solo da Lei, senza mai sovrascrivere un file. Un kit precedente smette di funzionare. |
-| `recovery unlock PART…` | Sblocca la cassaforte con T parti, poi chiede due volte una nuova password principale (almeno 12 caratteri al terminale). Avvia il nucleo se necessario. |
-| `recovery remove` | Rimuove il kit: le sue parti non sbloccano più la cassaforte. |
+| `recovery status` | «Kit id : T parts sur N rouvrent le coffre.» (*Kit id: T frammenti su N sbloccano di nuovo la cassaforte.*), oppure l'assenza di kit. |
+| `recovery create T N DOSSIER` | Crea un kit di N frammenti (al massimo 16) di cui T sono sufficienti (almeno 2). Scrive i file `hirzla-part-<kit>-<i>.hirzla-part` in DOSSIER, leggibili solo da Lei, senza mai sovrascrivere un file. Un kit precedente smette di funzionare. |
+| `recovery unlock PART…` | Sblocca la cassaforte con T frammenti, poi chiede due volte una nuova password principale (almeno 12 caratteri al terminale). Avvia il nucleo se necessario. |
+| `recovery remove` | Rimuove il kit: i suoi frammenti non sbloccano più la cassaforte. |
 
 ```sh
 hirzla recovery create 2 3 ./kit
 hirzla recovery unlock /media/cle1/hirzla-part-1a2b-1.hirzla-part /media/cle2/hirzla-part-1a2b-2.hirzla-part
 ```
 
-Affidi ogni parte a una persona o a un luogo diverso, mai tutte nello stesso posto.
+Affidi ogni frammento a una persona o a un luogo diverso, mai tutti nello stesso posto.
 
 ## Più casseforti { #plusieurs-coffres }
 

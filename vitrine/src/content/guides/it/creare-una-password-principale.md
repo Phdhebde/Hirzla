@@ -96,7 +96,7 @@ Non è necessario cambiarla regolarmente: la CNIL e il NIST hanno abbandonato il
 
 Una password principale robusta e non reimpostabile impone una via d’uscita di emergenza, preparata prima di averne bisogno. Due soluzioni:
 
-- **Un [kit di recupero](/it/glossario/#kit-de-recouvrement) in parti**, se il Suo gestore lo offre: una chiave di emergenza suddivisa in parti affidate a persone di fiducia, di cui un numero prestabilito basta a riaprire la cassaforte.
+- **Un [kit di recupero](/it/glossario/#kit-de-recouvrement) in frammenti**, se il Suo gestore lo offre: una chiave di emergenza suddivisa in frammenti affidati a persone di fiducia, di cui un numero prestabilito basta a riaprire la cassaforte.
 - **Una copia su carta** della password principale, custodita in un luogo sicuro, lontano dai Suoi dispositivi.
 
 Nelle prime settimane, digiti ogni giorno la Sua nuova passphrase invece di usare una scorciatoia: è così che si fissa nella memoria.
@@ -112,7 +112,7 @@ Hirzla applica questi principi, con alcune scelte da conoscere.
 - **Lunghezza minima.** L’applicazione richiede una password principale di almeno 12 caratteri. È una soglia minima, non un obiettivo: punti a una passphrase di 7 parole o più.
 - **Argon2id.** La password principale è derivata con Argon2id con almeno 64 MiB di memoria e 3 passaggi; i parametri sono calibrati sulla Sua postazione alla creazione della cassaforte, il che richiede qualche secondo.
 - **Generatore.** Il generatore integrato, la cui estrazione avviene nel nucleo, offre una modalità passphrase sulla lista francese di 2.048 parole (11 bit per parola) e mostra l’entropia ottenuta.
-- **Recupero.** Il kit di recupero suddivide una chiave di emergenza in 2-16 parti, con la soglia che sceglie Lei. Senza password principale e senza kit, la cassaforte è definitivamente illeggibile.
+- **Recupero.** Il kit di recupero suddivide una chiave di emergenza in 2-16 frammenti, con la soglia che sceglie Lei. Senza password principale e senza kit, la cassaforte è definitivamente illeggibile.
 - **Sblocco hardware.** Una chiave FIDO2 con l’estensione `hmac-secret`, Windows Hello o Touch ID possono aprire la cassaforte; la password principale resta sempre valida. Windows Hello e Touch ID sono disattivati per impostazione predefinita, perché si basano su una crittografia classica che un futuro computer quantistico potrebbe attaccare; la loro attivazione passa per un avviso.
 
 La documentazione descrive [la creazione del kit di recupero](https://docs.hirzla.fr/it/utiliser/recouvrement/) e [lo sblocco con Windows Hello, Touch ID o una chiave FIDO2](https://docs.hirzla.fr/it/utiliser/deverrouillage/). La pagina [sicurezza di Hirzla](/it/sicurezza/) descrive nel dettaglio la derivazione e la cifratura della cassaforte.

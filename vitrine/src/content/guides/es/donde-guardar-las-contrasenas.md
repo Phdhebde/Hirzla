@@ -105,9 +105,9 @@ Una copia de seguridad cifrada en un almacenamiento en línea no anula la ventaj
 
 La copia de seguridad protege el archivo, no la contraseña maestra. Si un gestor está bien diseñado, nadie puede restablecer esa contraseña por usted: por eso tiene que prever usted mismo una salida.
 
-La más robusta es un [kit de recuperación](/es/glosario/#kit-de-recouvrement) repartido en partes: una clave de emergencia dividida en varias partes confiadas a personas de confianza, de las que basta un número elegido para volver a abrir la bóveda. Con 2 partes necesarias de 3, la pérdida de una parte no le bloquea, y ningún depositario puede abrir su bóveda por sí solo. Esta técnica se basa en el [reparto de secretos de Shamir](/es/glosario/#shamir).
+La más robusta es un [kit de recuperación](/es/glosario/#kit-de-recouvrement) repartido en fragmentos: una clave de emergencia dividida en varios fragmentos confiados a personas de confianza, de los que basta un número elegido para volver a abrir la bóveda. Con 2 fragmentos necesarios de 3, la pérdida de un fragmento no le bloquea, y ningún depositario puede abrir su bóveda por sí solo. Esta técnica se basa en el [reparto de secretos de Shamir](/es/glosario/#shamir).
 
-En su defecto, apunte la contraseña maestra en papel y guárdela en un lugar seguro, separado de sus dispositivos (caja fuerte, sobre cerrado en casa de un allegado). Es menos flexible que un kit repartido en partes, pero mucho mejor que no tener ninguna salida.
+En su defecto, apunte la contraseña maestra en papel y guárdela en un lugar seguro, separado de sus dispositivos (caja fuerte, sobre cerrado en casa de un allegado). Es menos flexible que un kit repartido en fragmentos, pero mucho mejor que no tener ninguna salida.
 
 ## Lo que hace Hirzla
 
@@ -115,7 +115,7 @@ Hirzla es un gestor local: su bóveda es un archivo cifrado, `coffre.hirzla`, en
 
 - La contraseña maestra se deriva con Argon2id, con 64 MiB de memoria como mínimo y parámetros calibrados en su equipo. Los secretos se cifran con AES-256-GCM.
 - La bóveda se copia como cualquier otro archivo. No hay copia de seguridad automática hacia un servicio del editor, porque no hay servicio del editor.
-- El kit de recuperación divide una clave de emergencia en 2 a 16 partes, con el umbral que usted elija. Las partes son archivos que deben entregarse en soportes sin conexión.
+- El kit de recuperación divide una clave de emergencia en 2 a 16 fragmentos, con el umbral que usted elija. Los fragmentos son archivos que deben entregarse en soportes sin conexión.
 - Para recuperar sus secretos en varios equipos, el modo Servidor sincroniza los casilleros mediante un servidor que aloja su organización, sin que este pueda leerlos. En modo Self no hay sincronización automática.
 - Las aplicaciones móviles están en desarrollo, todavía no publicadas: hoy, Hirzla no guarda sus contraseñas en su teléfono.
 

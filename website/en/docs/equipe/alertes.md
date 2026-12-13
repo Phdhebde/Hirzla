@@ -71,7 +71,7 @@ frozen in a shared locker.*).
 
 - Reading and synchronisation continue; writes and administration of the locker are refused.
 - The freeze lifts by itself as soon as the operation arrives.
-- Click **Synchroniser** (*Synchronise*). If the freeze persists, inform your security
+- Click **Synchroniser** (*Sync*). If the freeze persists, inform your security
   administrator: the server may be withholding the operation.
 
 ![Shared locker with frozen writes, with the alert banner](/assets/captures/casier-gele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

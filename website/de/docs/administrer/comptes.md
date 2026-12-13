@@ -130,7 +130,7 @@ löschen**. Das Ausscheiden wird von den Arbeitsplätzen aus geregelt:
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
 
-Die nächste Version führt Kontotypen (intern, Dienstleister, Maschine) und eine
+Die nächste Version führt Kontotypen (intern, externer Dienstleister, Maschine) und eine
 Organisationsrichtlinie ein, die ein Eigentümer in einem **Richtlinien-Schließfach** veröffentlicht
 (ADR 0086). Die Administration wählt oder ändert den Typ eines Kontos nicht; ihre Aufgabe
 beschränkt sich darauf:

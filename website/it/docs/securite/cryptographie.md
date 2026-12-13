@@ -24,14 +24,14 @@ Salvo indicazione contraria, le primitive provengono da **AWS-LC**, tramite la l
 
 | Funzione | Primitiva | Uso in Hirzla | Libreria | Riferimento |
 | --- | --- | --- | --- | --- |
-| Definizione delle chiavi | ECDH P-384 + ML-KEM-1024, combinati con HKDF-SHA-512 | Involucro delle chiavi di scomparto per ogni dispositivo, esportazione di scomparti, posta delle approvazioni | `aws-lc-rs` | FIPS 203, SP 800-56A |
+| Definizione delle chiavi | ECDH P-384 + ML-KEM-1024, combinati con HKDF-SHA-512 | Involucro delle chiavi di armadietto per ogni dispositivo, esportazione di armadietti, posta delle approvazioni | `aws-lc-rs` | FIPS 203, SP 800-56A |
 | Firma | ECDSA P-384 (SHA-384) + ML-DSA-87 (variante pura, contesto vuoto, firma con casualità) | Operazioni, certificati di dispositivo, assegnazioni di ruolo, teste del registro, manifesto dei client, pacchetti di aggiornamento, parti di recupero | `aws-lc-rs` | FIPS 204, FIPS 186-5 |
 | Cifratura autenticata | AES-256-GCM, nonce a 96 bit generato dalla libreria, dati associati obbligatori | Ogni versione di segreto, sigillatura della cassaforte locale | `aws-lc-rs` | SP 800-38D |
-| Involucro di chiave | AES-256-KW con padding | Chiave dei dati sotto la chiave di scomparto, chiave del dispositivo sotto ogni metodo di sblocco | `aws-lc-rs` | RFC 5649 |
+| Involucro di chiave | AES-256-KW con padding | Chiave dei dati sotto la chiave di armadietto, chiave del dispositivo sotto ogni metodo di sblocco | `aws-lc-rs` | RFC 5649 |
 | Derivazione | HKDF-SHA-512, sale obbligatorio, contesto tipizzato (`hirzla/v1/…`) | Tutte le chiavi derivate | `aws-lc-rs` | RFC 5869 |
 | Hash | SHA-384, SHA-512; SHA3-256 | Registro di trasparenza e impronte; catena del registro di audit | `aws-lc-rs` | FIPS 180-4, FIPS 202 |
-| Password | Argon2id v1.3 | Password principale, password di esportazione di scomparto | RustCrypto `argon2` 0.6 | RFC 9106 |
-| Condivisione di segreto | Shamir su GF(2^8), parti firmate in modo ibrido | Kit di recupero, sigillo di `hirzlad` | `vsss-rs` 6.0.1 | (nessuna norma) |
+| Password | Argon2id v1.3 | Password principale, password di esportazione di armadietto | RustCrypto `argon2` 0.6 | RFC 9106 |
+| Condivisione di segreto | Shamir su GF(2^8), frammenti firmati in modo ibrido | Kit di recupero, sigillo di `hirzlad` | `vsss-rs` 6.0.1 | (nessuna norma) |
 | Confronto a tempo costante | `verify_slices_are_equal` | Tag, impronte, valori segreti | `aws-lc-rs` | |
 
 Ogni firma è preceduta da un'etichetta di dominio (una per ruolo di chiave): una firma prodotta
@@ -69,7 +69,7 @@ rifiutata, e viceversa.
 | Calibrazione alla creazione della cassaforte | Durata mirata di circa 1 secondo sulla postazione; memoria limitata a 1 GiB; parallelismo pari al numero di core, compreso tra 1 e 4. La calibrazione parte dal minimo, raddoppia la memoria, poi aggiunge passaggi |
 | Preparazione della password | Normalizzazione Unicode NFC, cancellazione dopo l'uso |
 | Freno ai tentativi | 3 errori liberi, poi un'attesa che raddoppia a ogni errore, fino a 300 s |
-| Esportazione di scomparto | Costo fisso: 256 MiB, 3 passaggi, parallelismo 4 |
+| Esportazione di armadietto | Costo fisso: 256 MiB, 3 passaggi, parallelismo 4 |
 
 I parametri scelti vengono scritti nell'intestazione della cassaforte e riutilizzati a ogni
 apertura. Non sostituiscono una password robusta (veda
@@ -85,16 +85,16 @@ apertura. Non sostituiscono una password robusta (veda
    dispositivi, e il profilo del membro.
 3. **Coppie del dispositivo**: una coppia di scambio (ML-KEM-1024 + P-384) e una coppia di
    firma (ML-DSA-87 + P-384), certificate dalla chiave di membro e sigillate nella cassaforte.
-4. **Chiave di scomparto**: una per scomparto e per epoca. È incapsulata in modo ibrido per ogni
+4. **Chiave di armadietto**: una per armadietto e per epoca. È incapsulata in modo ibrido per ogni
    dispositivo non revocato di ogni lettore. Cambia alla rimozione di un membro o di un
    dispositivo.
 5. **Chiave dei dati**: una per versione di segreto, incapsulata in AES-KW sotto la chiave di
-   scomparto.
+   armadietto.
 6. **Lato server**: una chiave radice AES-256, suddivisa con Shamir tra `t` depositari su `n`,
    protegge una chiave di archiviazione (seconda sigillatura di ogni record) e la chiave di
    firma del server.
 
-I dati associati di ogni cifratura legano lo scomparto, l'identificativo del blocco, l'autore,
+I dati associati di ogni cifratura legano l'armadietto, l'identificativo del blocco, l'autore,
 il suo rango e l'epoca: un blocco spostato o riprodotto non si decifra.
 
 !!! warning "Limitazione"
@@ -148,7 +148,7 @@ Lo sblocco con chiave FIDO2 (`hmac-secret`) è simmetrico e non ha il rischio di
 Touch ID. Veda [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
 !!! note "Cassaforte, esportazione e backup: simmetrici"
-    Il file della cassaforte, un'esportazione di scomparto e una copia di backup non contengono
+    Il file della cassaforte, un'esportazione di armadietto e una copia di backup non contengono
     alcuna chiave pubblica: sono protetti da AES-256 e Argon2id. Un algoritmo simmetrico con
     chiave a 256 bit è considerato robusto di fronte a un computer quantistico. La loro
     resistenza non deriva quindi dall'ibrido, ma dalla lunghezza della chiave e dalla forza

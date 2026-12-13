@@ -110,7 +110,7 @@ Sie genau diese Namen. Die deutsche Spalte gibt den Begriff an, der in der deuts
 | secret | Geheimnis | `Secret` | entrée, élément |
 | scellé / descellé | versiegelt / entsiegelt | `sealed` / `unsealed` | chiffré / déchiffré (für den Zustand eines Geheimnisses) |
 | verrouillé / ouvert | gesperrt / entsperrt | `locked` / `unlocked` | déverrouillé (für den Zustand des Tresors) |
-| bail | befristete Freigabe | `Lease` | accès temporaire, jeton |
+| bail | befristeter Zugriff | `Lease` | accès temporaire, jeton |
 | noyau | Kern | `Core` | moteur, démon, service |
 | appareil | Gerät | `Device` | terminal |
 | membre | Mitglied | `Member` | utilisateur (in einem Schließfach) |

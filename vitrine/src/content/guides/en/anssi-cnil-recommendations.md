@@ -122,7 +122,7 @@ The CNIL recommendation is aimed at organisations that **verify** passwords to a
 
 | Recommendation | What Hirzla does |
 | --- | --- |
-| A different password for each service (ANSSI R33, R34) | Built-in generator: characters, passphrases made of French words, PIN, templates; entropy gauge against a classical search and against a quantum search |
+| A different password for each service (ANSSI R33, R34) | Built-in generator: characters, passphrases made of French words, PIN, patterns; entropy gauge against a classical search and against a quantum search |
 | Password vault (ANSSI R31, R34; hygiene, measure 11) | Encrypted vault, secrets sealed until requested, clipboard cleared after a copy, automatic locking |
 | Memory-hard function to derive the password (ANSSI R29) | Argon2id, 64 MiB minimum, calibrated per workstation, for the master password |
 | Strong master password (CNIL, awareness) | At least 12 characters required at creation; this is a floor, not a guarantee of 80 bits: a random passphrase does better |
@@ -134,7 +134,7 @@ The CNIL recommendation is aimed at organisations that **verify** passwords to a
 The limits, for completeness:
 
 - Hirzla cannot prevent phone phishing or malware installed on the workstation, as ANSSI points out for any password vault. The extension limits the risk by filling only on the exact address saved.
-- Unlocking the vault in the application is not multi-factor: a FIDO2 security key, Windows Hello or Touch ID are alternative unlocking methods, and the master password always remains valid on its own. Its strength is therefore decisive.
+- Unlocking the vault in the application is not multi-factor: a FIDO2 security key, Windows Hello or Touch ID are alternative unlock methods, and the master password always remains valid on its own. Its strength is therefore decisive.
 - Keeping TOTP codes in the same vault as passwords is a debated trade-off (see [TOTP codes and passkeys](/en/guides/totp-and-passkeys/)).
 
 The technical details are published in [Hirzla’s cryptography file](https://github.com/Phdhebde/Hirzla/blob/main/docs/crypto.md) (in French), and the [Security](/en/security/) page presents the architecture. On the post-quantum transition, ANSSI has published a separate opinion, summarised in our guide on [quantum computers and passwords](/en/guides/quantum-computers-and-passwords/).

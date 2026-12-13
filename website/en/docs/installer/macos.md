@@ -92,7 +92,7 @@ warning. The vault bound to the Mac's Secure Enclave exists from the command lin
 (`hirzla methods bind`). See [Lock and unlock](../utiliser/deverrouillage.md).
 
 !!! warning "Limitation"
-    Autofill into another application is not available on macOS.
+    Auto-type into another application is not available on macOS.
 
 ## Command line { #ligne-de-commande }
 

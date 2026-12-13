@@ -127,9 +127,9 @@ A seconda della distribuzione, l'accesso a una chiave USB può richiedere una re
 distribuzione o del produttore. Il chip TPM non viene usato. Vedere
 [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
-## Compilazione automatica { #saisie-automatique }
+## Digitazione automatica { #saisie-automatique }
 
-La compilazione automatica in un'altra applicazione funziona su X11. Su Wayland senza un
+La digitazione automatica in un'altra applicazione funziona su X11. Su Wayland senza un
 server X raggiungibile, il pulsante **Saisir dans une application…** (*Digita in
 un'applicazione…*) non compare.
 

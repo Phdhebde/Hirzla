@@ -1,9 +1,9 @@
 ---
-title: Autocompletado en las aplicaciones
+title: Escritura automática en las aplicaciones
 description: Haga que Hirzla escriba un usuario o una contraseña en otra aplicación, en Windows o Linux X11, sin pulsar nunca Intro.
 ---
 
-# Autocompletado en las aplicaciones
+# Escritura automática en las aplicaciones
 
 Hirzla puede escribir con el teclado, en su lugar, el usuario o la contraseña de un secreto en
 otra aplicación: un cliente pesado, una consola de administración, una ventana de inicio de
@@ -15,7 +15,7 @@ X11**.
 
 ## Sistemas compatibles { #systemes-pris-en-charge }
 
-| Sistema | Autocompletado |
+| Sistema | Escritura automática |
 | --- | --- |
 | Windows | Sí |
 | Linux, sesión X11 | Sí, si el servidor X tiene la extensión XTEST |
@@ -26,7 +26,7 @@ En un sistema no compatible, el botón **Saisir dans une application…** (*Escr
 aplicación…*) no aparece en la ficha del secreto.
 
 !!! warning "Aún no disponible"
-    Especificado (ADR 0072) pero todavía no programado: el autocompletado en macOS.
+    Especificado (ADR 0072) pero todavía no programado: la escritura automática en macOS.
 
 ## Escribir en una aplicación { #saisir-dans-une-application }
 
@@ -75,10 +75,10 @@ control: una nota de varias líneas se rechaza.
 - En el aviso, la casilla **Ne plus m'avertir pour cette application** (*No volver a avisarme
   para esta aplicación*) omite este paso la vez siguiente: Hirzla escribe en cuanto identifica la
   aplicación. La lista de estas aplicaciones es propia del equipo. Se gestiona en **Réglages ›
-  Général › Sur ce poste › Applications sans avertissement de saisie** (*Configuración › General
+  Général › Sur ce poste › Applications sans avertissement de saisie** (*Ajustes › General
   › En este equipo › Aplicaciones sin aviso de escritura*), con **Avertir de nouveau** (*Volver a
   avisar*) y **Avertir de nouveau pour toutes** (*Volver a avisar para todas*). Consulte
-  [Configuración](reglages.md).
+  [Ajustes](reglages.md).
 - Para un terminal o una consola (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty…), el aviso
   se muestra siempre, con la mención «C'est un terminal : ce qui y est saisi peut rester dans
   l'historique des commandes.» (*Es un terminal: lo que se escribe en él puede quedar en el
@@ -92,5 +92,5 @@ control: una nota de varias líneas se rechaza.
     un indicio, no una prueba: un software malicioso puede llevar el nombre de un programa
     conocido. Hirzla nunca pulsa Intro: un campo mal elegido no confirma nada por sí solo.
 
-En la línea de comandos no existe el autocompletado: la CLI copia al portapapeles. Consulte
+En la línea de comandos no existe la escritura automática: la CLI copia al portapapeles. Consulte
 [Secretos en la línea de comandos](../cli/secrets.md).

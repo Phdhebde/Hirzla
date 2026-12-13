@@ -23,7 +23,7 @@ cuarentena). Esta página refleja la versión 2.2.0.
 - Los secretos, sus metadatos (títulos, direcciones, nombres de casillero) y su historial.
 - Las claves: clave del dispositivo, clave de miembro, claves de los dispositivos, claves de
   casillero, claves del servidor, clave del editor.
-- Las partes del kit de recuperación y del sello del servidor.
+- Los fragmentos del kit de recuperación y del sello del servidor.
 - El registro de auditoría y el registro de transparencia.
 - Las concesiones de rol y la lista de dispositivos de cada miembro.
 - El estado del modo Servidor en el equipo (clave del servidor fijada, operaciones no enviadas).
@@ -38,12 +38,12 @@ cuarentena). Esta página refleja la versión 2.2.0.
 | Administrador del servidor malintencionado | Atribuirse un rol, sustituir una clave pública | Concesiones firmadas por un propietario, clave del servidor fijada, alerta al miembro |
 | Ladrón de un equipo apagado | Copiar la bóveda en frío | Bóveda sellada, Argon2id; revocación solo de ese dispositivo |
 | Software malicioso sin derechos de administración | Comunicarse con el núcleo, sustituir un cliente | Canal local autenticado, manifiesto de clientes firmado, núcleo reforzado |
-| Sitio de phishing | Obtener un relleno | Relleno en el origen exacto, decidido por el núcleo |
+| Sitio de phishing | Obtener un autorrelleno | Autorrelleno en el origen exacto, decidido por el núcleo |
 | Miembro o dispositivo retirado | Seguir leyendo o escribiendo | Rotación de la clave del casillero, cuarentena de las escrituras concurrentes con la retirada |
 | Propietario de casillero malintencionado | Retirar a los demás propietarios | Quórum para retirar a un propietario con más antigüedad |
 | Atacante de la cadena de suministro | Entregar un binario o una actualización con trampa | Dependencias fijadas, `cargo deny`, manifiesto y paquetes con firma híbrida, procedencia Sigstore |
-| Autor de un archivo con trampa (KeePass, CSV, exportación, bóveda, parte) | Bloquear o agotar el núcleo | Decodificadores estrictos y acotados, 17 objetivos de fuzzing |
-| Ladrón de partes | Abrir una bóveda o desellar el servidor | Umbral `t` de Shamir, partes firmadas y verificadas, intentos frenados |
+| Autor de un archivo con trampa (KeePass, CSV, exportación, bóveda, fragmento) | Bloquear o agotar el núcleo | Decodificadores estrictos y acotados, 17 objetivos de fuzzing |
+| Ladrón de fragmentos | Abrir una bóveda o desellar el servidor | Umbral `t` de Shamir, fragmentos firmados y verificados, intentos frenados |
 
 ## Lo que Hirzla garantiza { #ce-que-hirzla-garantit }
 
@@ -61,10 +61,10 @@ cuarentena). Esta página refleja la versión 2.2.0.
 
 ## Lo que Hirzla no protege { #ce-que-hirzla-ne-protege-pas }
 
-### El equipo comprometido mientras la bóveda está abierta { #le-poste-compromis-pendant-que-le-coffre-est-ouvert }
+### El equipo comprometido mientras la bóveda está desbloqueada { #le-poste-compromis-pendant-que-le-coffre-est-ouvert }
 
 Un atacante con derechos de administrador en el equipo, o un software malicioso activo en su
-sesión mientras la bóveda está abierta, lee lo que usted lee. Un software de su cuenta también
+sesión mientras la bóveda está desbloqueada, lee lo que usted lee. Un software de su cuenta también
 puede lanzar y controlar un cliente firmado auténtico. El aislamiento del núcleo y el bloqueo
 automático reducen la ventana, pero no la cierran.
 
@@ -175,10 +175,10 @@ fraudulento.
 Estas protecciones se mantienen si:
 
 - el sistema del equipo no está comprometido a nivel de administrador mientras la bóveda está
-  abierta;
+  desbloqueada;
 - solo el administrador puede escribir en el directorio de los ejecutables;
 - usted elige una contraseña maestra robusta;
-- los depositarios del kit o del sello guardan sus partes por separado y sin conexión;
+- los depositarios del kit o del sello guardan sus fragmentos por separado y sin conexión;
 - las huellas se comparan por un canal externo antes del primer uso compartido sensible.
 
 Véase también [Cuarentena, congelación, registro sospechoso](../equipe/alertes.md) y

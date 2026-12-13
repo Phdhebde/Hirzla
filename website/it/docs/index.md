@@ -48,7 +48,7 @@ ML-DSA-87. Entrambi devono reggere.
 
 <div class="hz-carte" markdown>
 ### Modalità Self o modalità Server { #mode-self-ou-mode-serveur }
-Una cassaforte locale, senza server né account. Oppure scomparti condivisi, ruoli e un
+Una cassaforte locale, senza server né account. Oppure armadietti condivisi, ruoli e un
 registro di audit per un team.
 </div>
 
@@ -77,7 +77,7 @@ degli eseguibili firmato dall'editore.
 | Lei è | Cominci da | Poi |
 | --- | --- | --- |
 | **Utente**: vuole una cassaforte per sé | [Scaricare e installare](installer/index.md) | [Primi passi](utiliser/index.md), [Importare da KeePass o da un CSV](utiliser/importer.md), [Estensione del browser](installer/extension.md) |
-| **Team**: condivide credenziali | [Modalità Self e modalità Server](decouvrir/modes.md) | [Collegarsi a un server](equipe/index.md), [Scomparti condivisi e ruoli](equipe/casiers-partages.md) |
+| **Team**: condivide credenziali | [Modalità Self e modalità Server](decouvrir/modes.md) | [Collegarsi a un server](equipe/index.md), [Armadietti condivisi e ruoli](equipe/casiers-partages.md) |
 | **Amministratore**: ospita il server | [Panoramica e prerequisiti](administrer/index.md) | [Installare e inizializzare `hirzlad`](administrer/installer.md), [Backup e ripristino](administrer/sauvegarde.md) |
 | **Sicurezza**: valuta il prodotto | [Come Hirzla protegge i Suoi segreti](securite/index.md) | [Crittografia](securite/cryptographie.md), [Modello di minaccia e limiti](securite/modele-de-menace.md), [Verificare un download](securite/verifier.md) |
 | **Collaboratore**: vuole leggere o modificare il codice | [Contribuire](contribuer/index.md) | [Compilare dai sorgenti](contribuer/compiler.md), [Decisioni di architettura](contribuer/adr.md) |

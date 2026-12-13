@@ -85,7 +85,7 @@ are reported in the import report. See [Importing](importer.md).
   you can keep the TOTP elsewhere, or use a hardware security key.
 
 !!! warning "Limitation"
-    The browser extension does not fill in TOTP codes, and autofill in applications does not type
+    The browser extension does not fill in TOTP codes, and auto-type in applications does not type
     them: copy the code, then paste it.
 
 ## From the command line { #en-ligne-de-commande }

@@ -6,7 +6,7 @@ description: Mit Hirzla ein starkes Passwort, eine Passphrase aus französischen
 # Passwort-Generator
 
 Der Generator von Hirzla erzeugt Passwörter, Passphrasen, aussprechbare Werte, PINs oder Werte
-nach einer Vorlage. Jeder Wert wird vom Kern gleichverteilt aus dem Zufall des Systems gezogen, und
+nach einem Muster. Jeder Wert wird vom Kern gleichverteilt aus dem Zufall des Systems gezogen, und
 die Anzeige gibt seine Entropie an, auch gegenüber einem Quantencomputer. Standardmäßig erzeugt
 er 24 Zeichen, also mehr als 128 Bit Entropie.
 
@@ -19,7 +19,7 @@ er 24 Zeichen, also mehr als 128 Bit Entropie.
 ## Wert erzeugen und verwenden { #generer-et-utiliser-une-valeur }
 
 1. Wählen Sie oben einen Modus: **Caractères** (*Zeichen*), **Phrase de passe** (*Passphrase*),
-   **Prononçable** (*Aussprechbar*), **Code PIN** (*PIN*) oder **Modèle** (*Vorlage*).
+   **Prononçable** (*Aussprechbar*), **Code PIN** (*PIN*) oder **Modèle** (*Muster*).
 2. Wählen Sie ein Profil oder passen Sie die Einstellungen an: Bei jeder Änderung wird ein neuer
    Wert erzeugt.
 3. Verwenden Sie den Wert:
@@ -49,7 +49,7 @@ wird darunter angezeigt.
 | Phrase de passe (*Passphrase*) | „Nombre de mots (3 à 32)“ (*Anzahl der Wörter (3 bis 32)*); „Séparateur“ (*Trennzeichen*): Tiret (*Bindestrich*), Point (*Punkt*), Tiret bas (*Unterstrich*), Virgule (*Komma*), Espace (*Leerzeichen*); „Chiffres ajoutés (0 à 4)“ (*Angehängte Ziffern (0 bis 4)*); „Majuscule au début de chaque mot“ (*Großbuchstabe am Anfang jedes Worts*) | 6 Wörter, Bindestrich, 1 Ziffer |
 | Prononçable (*Aussprechbar*) | „Nombre de syllabes (4 à 128)“ (*Anzahl der Silben (4 bis 128)*); „Chiffres ajoutés (0 à 4)“; „Majuscule au début“ (*Großbuchstabe am Anfang*); „Écarter les caractères qui se confondent“ (*Verwechselbare Zeichen ausschließen*) | 12 Silben, 2 Ziffern |
 | Code PIN (*PIN*) | „Nombre de chiffres (4 à 12)“ (*Anzahl der Ziffern (4 bis 12)*); „Aucun chiffre répété à la suite“ (*Keine aufeinanderfolgende Wiederholung einer Ziffer*); „Aucune suite montante ou descendante“ (*Keine auf- oder absteigende Folge*; 123, 987) | 6 Ziffern |
-| Modèle (*Vorlage*) | Ein Muster; „Symboles autorisés“; „Caractères exclus“; Regeln | `Aa-9999-aaa-AA` |
+| Modèle (*Muster*) | Eine Platzhalterfolge; „Symboles autorisés“; „Caractères exclus“; Regeln | `Aa-9999-aaa-AA` |
 
 Die Regeln des Modus Caractères:
 
@@ -69,9 +69,9 @@ berücksichtigt angehängte Ziffern und Optionen.
 ![Generator im Modus Phrase de passe mit zehn Passphrasen auf einmal](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Generator im Modus Phrase de passe mit zehn Passphrasen auf einmal](/assets/captures/generateur-phrase-de-passe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-### Vorlage { #modele }
+### Muster { #modele }
 
-Jedes Zeichen der Vorlage legt die Art einer Position fest:
+Jedes Zeichen des Musters legt die Art einer Position fest:
 
 | Zeichen | Gezogen aus |
 | --- | --- |
@@ -82,7 +82,7 @@ Jedes Zeichen der Vorlage legt die Art einer Position fest:
 | `*` | einer der vier Zeichenklassen |
 | `\x` | dem Zeichen `x` selbst |
 
-Satzzeichen und Leerzeichen bleiben unverändert. Die Vorlage `Aa-9999-aaa-AA` ergibt zum Beispiel
+Satzzeichen und Leerzeichen bleiben unverändert. Das Muster `Aa-9999-aaa-AA` ergibt zum Beispiel
 `Kp-4071-mzr-QD`.
 
 ## Die Profile { #les-profils }

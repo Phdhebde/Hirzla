@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -3821,7 +3821,7 @@ que se indique lo contrario, las primitivas proceden de <strong>AWS-LC</strong>,
 <tr>
 <td>Firma</td>
 <td>ECDSA P-384 (SHA-384) + ML-DSA-87 (variante pura, contexto vacío, firma aleatorizada)</td>
-<td>Operaciones, certificados de dispositivo, concesiones de rol, cabezas del registro, manifiesto de clientes, paquetes de actualización, partes de recuperación</td>
+<td>Operaciones, certificados de dispositivo, concesiones de rol, cabezas del registro, manifiesto de clientes, paquetes de actualización, fragmentos de recuperación</td>
 <td><code>aws-lc-rs</code></td>
 <td>FIPS 204, FIPS 186-5</td>
 </tr>
@@ -3862,7 +3862,7 @@ que se indique lo contrario, las primitivas proceden de <strong>AWS-LC</strong>,
 </tr>
 <tr>
 <td>Reparto de secreto</td>
-<td>Shamir sobre GF(2^8), partes con firma híbrida</td>
+<td>Shamir sobre GF(2^8), fragmentos con firma híbrida</td>
 <td>Kit de recuperación, sello de <code>hirzlad</code></td>
 <td><code>vsss-rs</code> 6.0.1</td>
 <td>(sin norma)</td>
@@ -4062,7 +4062,7 @@ y Touch ID. Véase <a href="../../utiliser/deverrouillage/">Bloquear y desbloque
 <p>El archivo de la bóveda, una exportación de casillero y una copia de seguridad no contienen
 ninguna clave pública: están protegidos por AES-256 y Argon2id. Un algoritmo simétrico con
 clave de 256 bits se considera robusto frente a un ordenador cuántico. Su resistencia no
-procede, por tanto, del esquema híbrido, sino de la longitud de la clave y de la fortaleza de
+procede, por tanto, del esquema híbrido, sino de la longitud de la clave y de la robustez de
 la contraseña.</p>
 </div>
 <h2 id="bibliotheques-et-etat-de-leur-evaluation">Bibliotecas y estado de su evaluación<a class="headerlink" href="#bibliotheques-et-etat-de-leur-evaluation" title="Permanent link">&para;</a></h2>
@@ -4088,7 +4088,7 @@ la contraseña.</p>
 <tr>
 <td><code>vsss-rs</code> 6.0.1</td>
 <td>Reparto de Shamir</td>
-<td><strong>Ninguna auditoría publicada</strong> (no es una biblioteca de RustCrypto). Cubierta por pruebas de propiedades, una prueba de χ² y una prueba de tiempo constante de tipo dudect; partes autenticadas con firma híbrida</td>
+<td><strong>Ninguna auditoría publicada</strong> (no es una biblioteca de RustCrypto). Cubierta por pruebas de propiedades, una prueba de χ² y una prueba de tiempo constante de tipo dudect; fragmentos autenticados con firma híbrida</td>
 </tr>
 <tr>
 <td><code>rustls</code> 0.23</td>

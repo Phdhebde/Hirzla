@@ -40,11 +40,11 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Atajos ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponible (v1.0) | ++cmd++ en macOS |
 | Carpetas dentro de los casilleros | Disponible (v1.1) | Corregido en la v1.1.2 («Erreur inattendue» (*Error inesperado*) al hacer clic) |
 | Casillero personal | Disponible (v1.0) | La aplicación no crea ni renombra casilleros no compartidos |
-| Generador: cinco modos (caracteres, frase de contraseña, pronunciable, código PIN, plantilla) y cinco perfiles | Disponible (v1.0) | Generador rápido bajo el campo de contraseña en la v2.1 |
+| Generador: cinco modos (caracteres, frase de contraseña, pronunciable, código PIN, patrón) y cinco perfiles | Disponible (v1.0) | Generador rápido bajo el campo de contraseña en la v2.1 |
 | Importación CSV (KeePass, KeePassXC, Bitwarden, Firefox, Chrome, hojas de cálculo) | Disponible (v1.0) | Siempre en el casillero personal |
 | Importación KeePass KDBX 4 | Disponible (v1.0) | KDBX 3.1 y archivo de clave desde la v1.1 |
 | Exportación cifrada de un casillero (`.hirzla-export`) e importación | Disponible (v1.1) | Solo casilleros de la bóveda |
-| Kit de recuperación (*t* partes de *n*) | Disponible (v1.0) | |
+| Kit de recuperación (*t* fragmentos de *n*) | Disponible (v1.0) | |
 | Cambio de la contraseña maestra | Disponible (v1.0) | |
 | Ajustes en tres pestañas (Général, Sécurité, Données; *General, Seguridad, Datos*) | Disponible (v2.1) | |
 | Varias bóvedas en un dispositivo: pestañas, paleta común | Disponible (v2.1, notas 2.0) | Hasta 16 bóvedas, un núcleo por bóveda |
@@ -64,21 +64,21 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Chip TPM | Aún no disponible | Especificado (ADR 0014, 0052), prototipo fuera de los archivos publicados |
 | Área de notificación | Disponible (v1.0) | Estado de cada bóveda y «Tout verrouiller» (*Bloquear todo*) en la v2.1 |
 | Ventana de desbloqueo en tamaño reducido | Aún no disponible | Especificada (ADR 0071 § 3) |
-| Autocompletado en una aplicación | Disponible (v1.0) | Solo Windows y Linux X11 |
-| Autocompletado en macOS | Aún no disponible | Especificado (ADR 0072) |
-| Autocompletado de un código TOTP | Aún no disponible | Especificado (ADR 0072 § 3) |
+| Escritura automática en una aplicación | Disponible (v1.0) | Solo Windows y Linux X11 |
+| Escritura automática en macOS | Aún no disponible | Especificado (ADR 0072) |
+| Escritura automática de un código TOTP | Aún no disponible | Especificado (ADR 0072 § 3) |
 | Núcleo aislado y reforzado (rastreo y volcados de memoria prohibidos) | Disponible (v1.0) | Memoria bloqueada solo en Linux, si el límite `memlock` lo permite |
 
 ## Navegador { #navigateur }
 
 | Función | Estado | Observaciones |
 | --- | --- | --- |
-| Extensión para Firefox y Chromium: relleno a petición en el sitio `https` exacto | Disponible (v1.0) | Instalación manual (consulte [Extensión](../installer/extension.md)) |
+| Extensión para Firefox y Chromium: autorrelleno a petición en el sitio `https` exacto | Disponible (v1.0) | Instalación manual (consulte [Extensión](../installer/extension.md)) |
 | Guardar las credenciales introducidas en una página | Disponible (v1.0) | Nunca sustituye unas credenciales existentes |
 | Generador de la extensión | Disponible (v1.0) | Solo longitud y símbolos |
 | Llaves de acceso (passkeys) | Disponible (v1.2) | Desactivadas por defecto; ES256 o Ed25519 |
 | Credenciales y llaves de acceso de cada bóveda desbloqueada | Disponible (v2.1, notas 2.0) | |
-| Credenciales de los casilleros compartidos propuestas para el relleno | Disponible (v2.2) | |
+| Credenciales de los casilleros compartidos propuestas para el autorrelleno | Disponible (v2.2) | |
 | Elección del casillero y de la carpeta al guardar (credenciales y llave de acceso) | Próxima versión | |
 | «Enregistrer et remplir» (*Guardar y rellenar*) una contraseña generada | Próxima versión | |
 | Activación fiable de las llaves de acceso cuando el navegador cierra la ventana | Próxima versión | |
@@ -95,7 +95,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Cuarentena, congelación de escrituras, registro de transparencia de claves | Disponible (v1.0) | |
 | Nombre visible de los miembros, comparación de huellas | Disponible (v1.0) | |
 | Revocar su propio dispositivo desde una alerta | Disponible (v1.0) | |
-| Añadir un dispositivo a su cuenta (inscripción) | Disponible (v2.1, notas 2.0) | En un equipo, el dispositivo que se une pasa por `hirzla coffres enroler` |
+| Añadir un dispositivo a su cuenta (registro del dispositivo) | Disponible (v2.1, notas 2.0) | En un equipo, el dispositivo que se une pasa por `hirzla coffres enroler` |
 | «Vos appareils» (*Sus dispositivos*), revocación, lista de secretos que cambiar | Disponible (v2.1) | |
 | Borrado de los casilleros compartidos de un dispositivo revocado | Disponible (v2.1) | Medida cooperativa: un dispositivo que permanece sin conexión no la aplica |
 | Tipos de cuenta y política de la organización | Próxima versión | Solo en línea de comandos (`hirzla organisation`) |

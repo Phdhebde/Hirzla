@@ -17,7 +17,7 @@ presente dalla versione 1.0.0.
 
 | La chiave radice del server apre | Non apre |
 | --- | --- |
-| La chiave di archiviazione, che sigilla una seconda volta ogni record di `records.log` | I segreti dei membri: sono cifrati end-to-end con chiavi di scomparto che il server non detiene mai |
+| La chiave di archiviazione, che sigilla una seconda volta ogni record di `records.log` | I segreti dei membri: sono cifrati end-to-end con chiavi di armadietto che il server non detiene mai |
 | La chiave di firma del server (teste del registro di trasparenza, punti di controllo del registro di audit) | Le chiavi dei membri e dei loro dispositivi |
 
 Senza quorum, una copia della directory dei dati mostra solo l'intestazione `hirzlad.seal` e il

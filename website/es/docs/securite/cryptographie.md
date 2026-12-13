@@ -24,13 +24,13 @@ que se indique lo contrario, las primitivas proceden de **AWS-LC**, a través de
 | Función | Primitiva | Uso en Hirzla | Biblioteca | Referencia |
 | --- | --- | --- | --- | --- |
 | Establecimiento de claves | ECDH P-384 + ML-KEM-1024, combinados con HKDF-SHA-512 | Sobre de las claves de casillero para cada dispositivo, exportación de casillero, correo de aprobaciones | `aws-lc-rs` | FIPS 203, SP 800-56A |
-| Firma | ECDSA P-384 (SHA-384) + ML-DSA-87 (variante pura, contexto vacío, firma aleatorizada) | Operaciones, certificados de dispositivo, concesiones de rol, cabezas del registro, manifiesto de clientes, paquetes de actualización, partes de recuperación | `aws-lc-rs` | FIPS 204, FIPS 186-5 |
+| Firma | ECDSA P-384 (SHA-384) + ML-DSA-87 (variante pura, contexto vacío, firma aleatorizada) | Operaciones, certificados de dispositivo, concesiones de rol, cabezas del registro, manifiesto de clientes, paquetes de actualización, fragmentos de recuperación | `aws-lc-rs` | FIPS 204, FIPS 186-5 |
 | Cifrado autenticado | AES-256-GCM, nonce de 96 bits generado por la biblioteca, datos asociados obligatorios | Cada versión de secreto, sellado de la bóveda local | `aws-lc-rs` | SP 800-38D |
 | Envoltura de claves | AES-256-KW con relleno | Clave de datos bajo la clave de casillero, clave del dispositivo bajo cada método de desbloqueo | `aws-lc-rs` | RFC 5649 |
 | Derivación | HKDF-SHA-512, sal obligatoria, contexto tipado (`hirzla/v1/…`) | Todas las claves derivadas | `aws-lc-rs` | RFC 5869 |
 | Hash | SHA-384, SHA-512; SHA3-256 | Registro de transparencia y huellas; cadena del registro de auditoría | `aws-lc-rs` | FIPS 180-4, FIPS 202 |
 | Contraseña | Argon2id v1.3 | Contraseña maestra, contraseña de exportación de casillero | RustCrypto `argon2` 0.6 | RFC 9106 |
-| Reparto de secreto | Shamir sobre GF(2^8), partes con firma híbrida | Kit de recuperación, sello de `hirzlad` | `vsss-rs` 6.0.1 | (sin norma) |
+| Reparto de secreto | Shamir sobre GF(2^8), fragmentos con firma híbrida | Kit de recuperación, sello de `hirzlad` | `vsss-rs` 6.0.1 | (sin norma) |
 | Comparación en tiempo constante | `verify_slices_are_equal` | Etiquetas, huellas, valores secretos | `aws-lc-rs` | |
 
 Cada firma va precedida de una etiqueta de dominio (una por función de clave): una firma generada
@@ -148,7 +148,7 @@ y Touch ID. Véase [Bloquear y desbloquear](../utiliser/deverrouillage.md).
     El archivo de la bóveda, una exportación de casillero y una copia de seguridad no contienen
     ninguna clave pública: están protegidos por AES-256 y Argon2id. Un algoritmo simétrico con
     clave de 256 bits se considera robusto frente a un ordenador cuántico. Su resistencia no
-    procede, por tanto, del esquema híbrido, sino de la longitud de la clave y de la fortaleza de
+    procede, por tanto, del esquema híbrido, sino de la longitud de la clave y de la robustez de
     la contraseña.
 
 ## Bibliotecas y estado de su evaluación { #bibliotheques-et-etat-de-leur-evaluation }
@@ -157,7 +157,7 @@ y Touch ID. Véase [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 | --- | --- | --- |
 | AWS-LC (`aws-lc-rs` 1.19) | Todas las primitivas salvo Argon2id y Shamir | Compilada **sin** su modo FIPS. AWS-LC dispone de un módulo validado FIPS 140-3, pero Hirzla no usa esa variante: no puede invocarse esa validación |
 | RustCrypto `argon2` 0.6 | Argon2id | **Ninguna auditoría publicada**. Cubierta por el vector de la RFC 9106 y una prueba cruzada con la implementación de referencia en C |
-| `vsss-rs` 6.0.1 | Reparto de Shamir | **Ninguna auditoría publicada** (no es una biblioteca de RustCrypto). Cubierta por pruebas de propiedades, una prueba de χ² y una prueba de tiempo constante de tipo dudect; partes autenticadas con firma híbrida |
+| `vsss-rs` 6.0.1 | Reparto de Shamir | **Ninguna auditoría publicada** (no es una biblioteca de RustCrypto). Cubierta por pruebas de propiedades, una prueba de χ² y una prueba de tiempo constante de tipo dudect; fragmentos autenticados con firma híbrida |
 | `rustls` 0.23 | TLS 1.3 | Proveedor AWS-LC |
 
 Todas las versiones están fijadas en `Cargo.lock` y controladas por `cargo deny`.
