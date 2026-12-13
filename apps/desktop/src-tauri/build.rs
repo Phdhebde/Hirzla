@@ -18,6 +18,7 @@ const COMMANDS: &[&str] = &[
     "update_settings",
     "update_check",
     "update_install",
+    "open_site",
     "delete_secret",
     "generate_password",
     "copy_generated",
