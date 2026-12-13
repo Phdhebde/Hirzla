@@ -1968,7 +1968,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-access"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-crypto",
  "hirzla-vault",
@@ -1980,7 +1980,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-audit"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "cbor4ii",
  "hirzla-crypto",
@@ -1991,7 +1991,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-cli"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "arboard",
  "hirzla-core",
@@ -2006,7 +2006,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-core"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "data-encoding",
  "hirzla-access",
@@ -2029,7 +2029,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-crypto"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "aes-gcm",
  "aes-kw",
@@ -2053,7 +2053,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-desktop"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "arboard",
  "gio",
@@ -2078,14 +2078,14 @@ dependencies = [
 
 [[package]]
 name = "hirzla-i18n"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "hirzla-ios"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
@@ -2099,7 +2099,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-keystore"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "core-foundation",
@@ -2120,7 +2120,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-mobile"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
@@ -2135,7 +2135,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-mobile-core"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-core",
  "hirzla-keystore",
@@ -2144,7 +2144,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-mobile-vaults"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-core",
  "hirzla-vault",
@@ -2156,7 +2156,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-native-host"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "data-encoding",
  "hirzla-core",
@@ -2168,7 +2168,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-release-signer"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
@@ -2178,7 +2178,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-server"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "hirzla-access",
  "hirzla-audit",
@@ -2195,7 +2195,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-sync"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "base64 0.23.1",
  "hirzla-access",
@@ -2209,7 +2209,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-vault"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "base64 0.23.1",
  "cbor4ii",

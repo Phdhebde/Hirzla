@@ -10,6 +10,57 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+## [2.3.0] — 2026-12-13
+
+### À lire avant de mettre à jour un serveur `hirzlad`
+
+- **Sauvegardez le répertoire de données de `hirzlad` avant la mise à jour.** Le serveur 2.3.0
+  le fait passer en version 6 dès qu'un casier de politique d'organisation est enregistré
+  (dès `init` pour un nouveau serveur). Ce passage est **sans retour** : un `hirzlad` 2.2.0 ou
+  antérieur refuse ensuite ce répertoire, et la seule façon de revenir en arrière est de
+  restaurer la sauvegarde.
+- Mettez à jour tous les postes avant de poser la règle 11 `update_source` dans une politique
+  d'organisation : un noyau 2.2.0 ou antérieur refuse d'ouvrir un coffre dont la politique la
+  porte (ci-dessous, « Mise à jour depuis l'application »).
+
+### Interface en cinq langues (ADR 0096)
+
+- L'application de bureau, l'extension, la ligne de commande `hirzla`, l'outil
+  d'administration de `hirzlad`, l'hôte natif, les messages de démarrage du noyau et
+  `hirzla-audit-verify` existent en **français, anglais, espagnol, italien et allemand**.
+- Application de bureau : nouveau réglage **Langue** (`Système` par défaut). Extension : langue
+  du navigateur. Lignes de commande : `HIRZLA_LANG`, puis les variables de langue POSIX
+  (`LC_ALL`, `LC_MESSAGES`, `LANG`, `LANGUAGE`), puis la langue choisie dans l'application.
+  **Quand aucune des cinq langues n'est trouvée, l'interface est en anglais** : sur un poste
+  dont le système n'est pas en français, vérifiez ce réglage.
+- Ne changent pas de langue : sous-commandes et options de `hirzla` et `hirzlad`, codes de
+  sortie et d'erreur, sorties `--json`, journal d'audit, données du coffre, liste de mots du
+  générateur (française). Les scripts existants continuent de fonctionner.
+- Applications Android et iOS : toujours en français.
+
+### Mise à jour depuis l'application (ADR 0094)
+
+- L'application de bureau peut rechercher une nouvelle version, télécharger l'installeur et le
+  lancer. **Désactivée par défaut** : rien ne part sur le réseau tant que l'interrupteur de
+  Réglages n'est pas allumé. La source proposée est la page des versions GitHub de Hirzla ; un
+  miroir interne `https://` peut la remplacer.
+- L'application ne fait confiance qu'à un **avis de version signé par la clé d'éditeur**
+  (`hirzla-avis-<plateforme>.avis`, joint à chaque version à partir de celle-ci) et compare
+  l'empreinte SHA-384 de l'installeur téléchargé avant de le lancer. Windows : MSI lancé après
+  verrouillage des coffres. macOS : le `.pkg` s'ouvre dans Installer. Linux : l'application
+  signale la version, l'installation reste celle du gestionnaire de paquets.
+- Un parc peut imposer ou interdire la source : règle 11 `update_source` de la politique
+  d'organisation (mode Serveur) ou fichier d'administration `mise-a-jour.conf` (répertoire
+  d'installation sous Windows, `/Library/Application Support/Hirzla/` sous macOS,
+  `/etc/hirzla/` sous Linux).
+- En réseau isolé, rien ne change : la mise à jour hors ligne signée (`.hirzla-maj`) et
+  l'installeur restent les voies prévues.
+
+### Application de poste
+
+- Un **double-clic** sur un secret de la liste ouvre son site (première adresse `http` ou
+  `https`) dans le navigateur du système.
+
 ### Types de compte et politique d'organisation (ADR 0086, lot A)
 
 - Un compte peut être typé (interne, prestataire, machine) et une organisation peut
@@ -69,6 +120,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 ### Dépendances
 
 - `serde_json` 1.0.157 (RUSTSEC-2026-0649 et RUSTSEC-2026-0650).
+- `ecdsa` 0.17.1 et `serde` 1.0.230, à la place de versions retirées de crates.io.
+- Application de bureau seulement, pour la mise à jour en ligne : `ureq` 3.6 et
+  `rustls-platform-verifier` 0.7.
 
 ## [2.2.0] — 2026-12-03
 
