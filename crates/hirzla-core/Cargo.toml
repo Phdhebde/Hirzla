@@ -34,6 +34,9 @@ hirzla-vault = { path = "../hirzla-vault" }
 hirzla-access = { path = "../hirzla-access" }
 hirzla-keystore = { path = "../hirzla-keystore" }
 hirzla-sync = { path = "../hirzla-sync", features = ["net"] }
+# Languages of the messages of the core process on standard error (ADR 0096): no repository
+# dependency, serde_json only, already in Cargo.lock. Never the core's log.
+hirzla-i18n = { path = "../hirzla-i18n" }
 thiserror = "2.0"
 # Same parser as the vault index hosts (WHATWG URL Standard), already in the graph.
 url = "2.5.9"

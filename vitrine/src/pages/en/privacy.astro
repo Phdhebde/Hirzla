@@ -1,0 +1,145 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Champ from '../../components/Champ.astro';
+import { CONTACT_EMAIL } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const ui = t(lang);
+
+const traitements = [
+  {
+    quoi: 'Technical logs of the hosting provider',
+    donnees: 'IP address, date and time, page requested, response code, browser (User-Agent)',
+    finalite: 'Operation and security of the website (preventing abuse, diagnostics)',
+    base: 'Legitimate interest (Art. 6(1)(f) GDPR): running and protecting the website',
+    duree: 'Period set by OVHcloud, the hosting provider; the publisher keeps no copy',
+    destinataires: 'OVH SAS (France), hosting provider',
+  },
+  {
+    quoi: 'Emails received at ' + CONTACT_EMAIL,
+    donnees: 'Email address, name if given, content of the message',
+    finalite: 'Replying to your request',
+    base: 'Legitimate interest: replying to people who write in',
+    duree: 'For the duration of the exchange, then deleted within 12 months of the last message, unless required by law',
+    destinataires: 'The publisher; the email provider for contact@hirzla.fr',
+  },
+  {
+    quoi: '“Check for a newer version” button (Download page)',
+    donnees: 'IP address and technical headers of your browser, sent to GitHub',
+    finalite: 'Finding out whether a version newer than the one shown has been published',
+    base: 'Your request: the request is only sent if you click the button',
+    duree: 'According to GitHub’s policy; nothing is kept by the publisher',
+    destinataires: 'GitHub Inc. (United States)',
+  },
+  {
+    quoi: 'Downloading a file',
+    donnees: 'IP address and technical headers, sent to GitHub, which serves the file',
+    finalite: 'Delivering the file you requested',
+    base: 'Your request, by clicking a download link',
+    duree: 'According to GitHub’s policy; nothing is kept by the publisher',
+    destinataires: 'GitHub Inc. (United States)',
+  },
+] as const;
+---
+<Base route="confidentialite" title="Privacy policy" description="hirzla.fr sets no cookie and uses no tracker. Data processed, legal bases, retention periods, recipients and your rights under the GDPR."
+  crumbs={[{ name: 'Privacy', href: path('confidentialite', lang) }]}>
+  <PageHeader title="Privacy policy"
+    lead="This website sets no cookie, uses no tracker and loads no third-party resource. Only the hosting provider’s technical logs are processed, as on any website." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{ui.legalNotice}</p>
+      <p class="petit texte-secondaire">Last updated: 12 December 2026.</p>
+
+      <h2 id="cookies">Cookies and trackers</h2>
+      <p>
+        <strong>This website sets no cookie.</strong> It uses no audience measurement, no
+        pixel, no social media button, no embedded video, no captcha service and
+        no font or library loaded from another website. That is why no consent banner is
+        shown.
+      </p>
+      <p>
+        Only one piece of information is stored in your browser, and only if you use the
+        theme button: your choice between the light and dark themes, in local storage
+        (<code>localStorage</code>, key <code>hirzla-theme</code>). It never leaves your
+        browser, is used only to display the chosen theme and requires no consent, because it is
+        strictly necessary for the service you request (CNIL guidelines on cookies and other
+        trackers, article 82 of the French Data Protection Act). To delete it, switch back to the
+        automatic theme or clear the website’s data in your browser.
+      </p>
+      <p>
+        The <a href={href('generateur', lang)}>password generator</a> runs
+        entirely in your browser: nothing it produces is sent or stored.
+      </p>
+      <p>
+        If audience measurement were ever added, it would be hosted on this website and configured
+        to be exempt from consent under the conditions set by the CNIL; failing that, it would only
+        work after your explicit consent, with refusing made as easy as accepting, and
+        this page would be updated beforehand.
+      </p>
+
+      <h2 id="traitements">Data processed</h2>
+      <div class="tableau" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Processing</th><th scope="col">Data</th><th scope="col">Purpose</th><th scope="col">Legal basis</th><th scope="col">Retention</th><th scope="col">Recipients</th></tr></thead>
+          <tbody>
+            {traitements.map((t) => (
+              <tr>
+                <th scope="row">{t.quoi}</th><td>{t.donnees}</td><td>{t.finalite}</td><td>{t.base}</td>
+                <td>{t.duree}</td>
+                <td>{t.destinataires}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>No data is sold, transferred or used for advertising purposes. No profiling, no automated decision-making.</p>
+
+      <h2 id="transferts">Transfers outside the European Union</h2>
+      <p>
+        The website is hosted in France by OVH SAS. The downloadable files and the documentation
+        are served by GitHub Inc., in the United States: when you click a download link,
+        the “Check for a newer version” button or a link to the documentation, your
+        browser contacts GitHub directly, and GitHub’s
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>
+        applies. GitHub states that it covers these transfers with the EU–US Data Privacy Framework
+        and the European Commission’s standard contractual clauses. Nothing is sent to GitHub
+        simply by browsing this website.
+      </p>
+
+      <h2 id="logiciel">What about the Hirzla software?</h2>
+      <p>
+        The Hirzla software sends no data to the publisher, or to anyone: no account, no
+        telemetry, no online update check. In Server mode, it only connects to your organisation’s
+        server, which you have linked it to, and that server only receives
+        encrypted data it cannot read. This website and the software are two separate things.
+      </p>
+
+      <h2 id="responsable">Data controller</h2>
+      <p>Data controller: <Champ k="responsableTraitement" />, publisher of the website, who can be reached at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+
+      <h2 id="droits">Your rights</h2>
+      <p>
+        You have the right of access, rectification, erasure, restriction of processing
+        and objection, under the conditions of Articles 15 to 21 of the GDPR. To exercise them, write to
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You will receive a reply within
+        one month. For the technical logs, give the date and time of your visit and
+        your IP address, without which they cannot be found.
+      </p>
+      <p>
+        If you consider that your rights have not been respected, you may lodge a complaint with the
+        Commission nationale de l’informatique et des libertés (CNIL, the French data protection authority), 3 place de Fontenoy, TSA 80715,
+        75334 Paris Cedex 07, France, or at <a href="https://www.cnil.fr/fr/plaintes">cnil.fr/fr/plaintes</a> {ui.inFrench}.
+      </p>
+    </div>
+  </div>
+</Base>
+<style>
+  .tableau table { font-size: 0.88rem; min-width: 52rem; }
+  .prose { max-width: 64rem; }
+  .prose p, .prose h2 { max-width: var(--hz-largeur-texte); }
+</style>

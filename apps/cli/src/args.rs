@@ -1,5 +1,6 @@
-//! Command-line arguments of `hirzla`. Hand-written so that every message is in French;
-//! no secret is ever accepted as an argument (it would show in the process list).
+//! Command-line arguments of `hirzla`. Hand-written so that every message comes from the
+//! catalogs of the CLI (ADR 0096), in the language of the user; no secret is ever accepted
+//! as an argument (it would show in the process list).
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -12,242 +13,11 @@ use crate::methods::{
 };
 use crate::selfmode::{Recovery, SettingsChange};
 
-pub const USAGE: &str = "\
-Usage : hirzla [OPTIONS GLOBALES] COMMANDE [ARGUMENTS]
-
-Commandes :
-  init                    Crée le coffre. Le mot de passe maître est demandé deux fois.
-  unlock                  Ouvre le coffre (démarre le noyau si besoin).
-                          --materiel [RANG] : avec Windows Hello, Touch ID ou une clé de
-                          sécurité FIDO2 (la première méthode utilisable, ou celle du RANG).
-  lock                    Verrouille le coffre.
-  ls [RECHERCHE]          Liste les secrets. --corbeille : inclut la corbeille.
-  get NOM                 Copie un secret dans le presse-papiers (effacement différé),
-                          ou l'écrit sur la sortie standard si elle n'est pas un terminal.
-                          --champ CHAMP, --id ID, --stdout.
-  set NOM                 Crée le secret NOM, ou le modifie s'il existe. La valeur est
-                          demandée (ou lue sur l'entrée standard).
-                          --identifiant U, --url URL, --tag T, --note, --generer [LONGUEUR],
-                          --casier CASIER (casier partagé, à la création).
-                          Secret existant : --url et --tag ajoutent, --retirer-url URL et
-                          --retirer-tag T retirent ; sans --identifiant ni --generer, la
-                          valeur n'est pas redemandée.
-  rm NOM                  Met un secret à la corbeille. --purger : suppression définitive.
-                          --id ID.
-  gen [TAILLE]            Génère un mot de passe (24 caractères par défaut) et affiche
-                          son entropie. --stdout. TAILLE : caractères, mots, syllabes
-                          ou chiffres selon le mode.
-                          --mode caracteres|phrase|prononcable|pin|modele
-                          --profil defaut|longue-duree|site-capricieux|wifi|compte-de-service
-                          Caractères : --sans-minuscules, --sans-majuscules,
-                          --sans-chiffres, --sans-symboles, --min MIN,MAJ,CHIFFRES,SYMBOLES,
-                          --symboles LISTE, --exclure LISTE.
-                          Règles : --sans-ambigus, --memes-touches (AZERTY et QWERTY),
-                          --sans-repetition, --lettre-en-tete, --sans-suite (pin).
-                          Phrase, prononçable : --separateur C, --majuscule, --chiffres N.
-                          Modèle : --modele MODELE (a A 9 # * tirés, le reste recopié,
-                          \\x pour un x littéral), --symboles, --exclure.
-  history NOM             Versions d'un secret, la plus récente en premier. --id ID.
-                          --version N --champ CHAMP : un champ d'une version (comme get).
-  restore NOM             Sort un secret de la corbeille. --id ID.
-                          --version N : rétablit la version N (voir history).
-  import-kdbx FICHIER     Importe une base KeePass KDBX 3.1 ou 4 ; son mot de passe est demandé.
-                          --fichier-cle FICHIER : fichier clé de la base (mot de passe vide
-                          permis).
-  totp NOM                Copie le code TOTP actuel d'un secret (effacement différé), ou
-                          l'écrit sur la sortie standard si elle n'est pas un terminal.
-                          --id ID, --stdout, --suivant (code de la période suivante).
-  totp NOM --definir      Ajoute ou remplace le TOTP d'un mot de passe ou d'un code TOTP.
-                          L'URI otpauth:// ou le secret base32 est demandé sans écho.
-  totp NOM --retirer      Retire le TOTP d'un secret. --id ID.
-  totp NOM --creer        Range un nouveau secret de type code TOTP (URI ou secret
-                          demandé). --identifiant U, --casier CASIER, --tag T.
-  passwd                  Change le mot de passe maître.
-  settings                Affiche les réglages ; les change avec --verrouillage S,
-                          --presse-papiers S, --veille oui|non, --session oui|non.
-  connexion ssh NOM --hote H
-                          Range une connexion SSH. --port P, --identifiant U, --cle CLÉ,
-                          --rebond REBOND, --empreinte E, --mot-de-passe (demandé),
-                          --casier CASIER, --tag T.
-  connexion rdp NOM --hote H
-                          Range une connexion RDP. --port P, --identifiant U, --domaine D,
-                          --rebond REBOND, --empreinte E, --mot-de-passe (demandé),
-                          --casier CASIER, --tag T.
-  connexion voir NOM      Fiche d'une connexion, sans son mot de passe. --id ID.
-  connexion modifier NOM  Modifie une connexion : options de création (sauf --casier et
-                          --tag), --titre T, --effacer CHAMP. --id ID.
-  dossier liste           Arbre des dossiers d'un casier, avec le nombre de secrets de
-                          chacun et leur identifiant (#…). --casier CASIER.
-  dossier creer CHEMIN    Crée le dossier, et ses parents manquants. --casier CASIER.
-  dossier renommer CHEMIN NOM
-                          Renomme un dossier. --casier CASIER.
-  dossier deplacer CHEMIN DESTINATION
-                          Déplace un dossier (« / » : la racine du casier). --casier CASIER.
-  dossier supprimer CHEMIN
-                          Supprime un dossier et ses sous-dossiers ; leurs secrets vont à
-                          la corbeille. --oui (sans question), --casier CASIER.
-  mv NOM DESTINATION      Range un secret dans un dossier de son casier (« / » : la
-                          racine). --id ID.
-  cle-ssh ajouter NOM FICHIER
-                          Range une clé SSH privée existante (format OpenSSH).
-                          --publique FICHIER, --identifiant U, --phrase (demandée),
-                          --casier CASIER, --tag T.
-  methods                 Méthodes de déverrouillage du coffre et celles qu'on peut ajouter
-                          sur ce poste. Le mot de passe maître reste toujours valable.
-  methods add hello|touchid|fido2
-                          Ajoute Windows Hello, Touch ID ou une clé de sécurité FIDO2
-                          (coffre ouvert ; le mot de passe maître est redemandé).
-                          Windows Hello et Touch ID, cryptographie classique seulement :
-                          --accepter-risque-classique, après lecture de l'avertissement.
-  methods remove RANG     Retire la méthode matérielle du RANG (la dernière seulement).
-  methods bind [--sans-kit]
-                          Lie le coffre à ce poste (Secure Enclave du Mac, Keystore du
-                          téléphone) : le mot de passe seul ne l'ouvre plus ailleurs. Sans kit
-                          de recouvrement, --sans-kit accepte de perdre le coffre avec le poste.
-  methods unbind          Délie le coffre de ce poste.
-  recovery status         État du kit de recouvrement à quorum.
-  recovery create T N DOSSIER
-                          Crée un kit : N parts, T suffisent. Écrit les parts dans DOSSIER.
-  recovery unlock PART…   Ouvre le coffre avec T parts ; un nouveau mot de passe est demandé.
-  recovery remove         Retire le kit : ses parts n'ouvrent plus le coffre.
-  status                  État du noyau et du coffre.
-
-Mode Serveur :
-  serveur identite        Affiche l'empreinte de votre clé de membre et le code de contrôle
-                          du poste. --sortie FICHIER : écrit la clé publique de membre
-                          pour l'administrateur du serveur.
-  serveur invitation      Affiche le lien d'invitation du serveur rattaché et son code QR,
-                          à scanner avec l'appareil photo d'un téléphone à ajouter.
-  serveur rejoindre ADRESSE --ac PEM [--empreinte E]
-                          Rattache le coffre au serveur (hirzla://hôte[:port]). Sans
-                          --empreinte, confirmez ensuite l'empreinte affichée.
-  serveur rejoindre LIEN  Rattache le coffre avec le lien d'invitation de l'administrateur
-                          (hirzla-invitation:…, ou @FICHIER) : adresse, autorité et
-                          empreinte en un seul texte.
-  serveur confirmer EMPREINTE
-                          Confirme l'empreinte du serveur, vérifiée hors bande.
-  serveur etat            Serveur rattaché et état des casiers partagés.
-  serveur sync            Synchronise les casiers partagés.
-  serveur nom NOM         Donne à votre clé de membre le nom affiché aux autres membres
-                          du serveur (64 octets au plus), signé par cette clé et inscrit
-                          au registre. NOM vide (\"\") : retire le nom.
-  serveur chercher TEXTE  Cherche des membres du serveur par leur nom affiché. Un nom ne
-                          prouve rien : comparez l'empreinte avant de partager.
-  serveur verifier MEMBRE EMPREINTE
-                          Note que vous avez comparé hors bande l'empreinte d'un membre.
-  casier creer NOM        Crée un casier partagé.
-  casier membres CASIER   Liste les membres d'un casier partagé et leurs rôles.
-  casier ajouter CASIER MEMBRE ROLE [--empreinte E]
-                          Donne un rôle à un membre (ou change son rôle).
-  casier retirer CASIER MEMBRE
-                          Retire un membre du casier.
-  casier exporter CASIER FICHIER [--mot-de-passe]
-                          Écrit une copie chiffrée d'un casier du coffre (sans serveur).
-                          Sans --mot-de-passe, une phrase de passe est tirée et affichée
-                          une fois : transmettez-la par un autre canal que le fichier.
-                          --mot-de-passe : choisir le mot de passe (16 caractères au moins).
-  casier importer FICHIER [--nom NOM]
-                          Importe un export dans un nouveau casier du coffre (mot de passe
-                          demandé). --nom : nom du nouveau casier.
-  accord preparer CASIER retrait MEMBRE | role MEMBRE ROLE | quorum N
-                          Prépare une action qui demande l'accord d'autres propriétaires
-                          et écrit la demande (hirzla-demande:…) à leur transmettre.
-  accord voir DEMANDE     Montre ce qu'une demande ferait, sans la signer.
-  accord signer DEMANDE   Signe une demande et écrit l'accord (hirzla-accord:…) à rendre.
-  accord ajouter ACCORD   Joint un accord reçu à votre demande.
-  accord liste [CASIER]   Demandes en cours et accords recueillis.
-  accord appliquer ID     Publie l'action quand le quorum est atteint.
-  accord annuler ID       Abandonne une demande.
-  accord envoyer ID       Envoie la demande aux autres propriétaires, scellée par le
-                          serveur, qui ne peut ni la lire ni la signer.
-  accord recues           Demandes reçues par le serveur, à examiner.
-  accord repondre ID accepter|refuser
-                          Signe ou refuse une demande reçue et renvoie la réponse. Vérifiez
-                          d'abord de vive voix que la demande vient bien du demandeur.
-  quarantaine CASIER [accepter|rejeter OP…]
-                          Opérations en quarantaine d'un casier ; les accepte ou les
-                          rejette (propriétaires).
-  appareil liste          Vos appareils : identifiant, code affiché en rejoignant le
-                          compte, date d'inscription, révoqué ou non. Pour retrouver un
-                          téléphone perdu ou volé.
-  appareil revoquer APPAREIL [--oui]
-                          Révoque un autre appareil inscrit à votre nom (perdu, volé ou
-                          inconnu), depuis un appareil de certification. Définitif.
-                          --oui : sans demande de confirmation.
-  appareil ajouter CODE   Ajoute un nouvel appareil à votre compte (téléphone) : CODE est
-                          le code affiché par l'appareil. Depuis un appareil de
-                          certification rattaché au serveur.
-Organisation (mode Serveur) :
-  organisation politique  Politique appliquée à ce coffre : type du compte, échéance,
-                          casier de politique, règles et réglages ramenés.
-  organisation creer-politique
-                          Crée le casier de politique de l'organisation (une fois). Donnez
-                          son empreinte à l'administrateur du serveur, qui l'enregistre.
-  organisation confirmer EMPREINTE
-                          Confirme l'empreinte du casier de politique, comparée hors bande.
-  organisation comptes    Comptes du casier de politique et leurs types (propriétaires).
-  organisation type MEMBRE interne|prestataire|machine [--echeance DATE]
-                          Donne son type à un compte. --echeance : AAAA-MM-JJ (fin du jour,
-                          UTC) ou AAAA-MM-JJTHH:MMZ, prestataire ou machine seulement.
-  organisation proposer FICHIER
-                          Prépare une politique (une section par type : [interne],
-                          [prestataire], [machine] ; lignes « clé = valeur ») et écrit la
-                          demande à faire signer par d'autres propriétaires.
-  stop                    Verrouille le coffre et arrête le noyau.
-
-Plusieurs coffres sur cet appareil (chacun a son noyau et se déverrouille seul) :
-  coffres                 Liste les coffres inscrits et leur état. * : coffre par défaut.
-  coffres ajouter ALIAS FICHIER [--defaut]
-                          Inscrit un coffre existant sous le nom ALIAS (64 octets au
-                          plus). Ce nom est lisible sans déverrouiller le coffre.
-  coffres creer ALIAS [FICHIER] [--defaut] [--kdf-memory KIO --kdf-passes N]
-                          Crée un coffre de plus et l'inscrit sous le nom ALIAS. Sans
-                          FICHIER, il est rangé à côté du coffre par défaut.
-  coffres rejoindre ALIAS LIEN [FICHIER] [--defaut]
-                          Crée un coffre et le rattache au serveur du lien d'invitation
-                          (nouveau compte). LIEN : le texte, ou @FICHIER.
-  coffres enroler ALIAS LIEN [FICHIER] [--defaut]
-                          Rejoint votre compte sur le serveur du lien : enrôle cet
-                          appareil, à certifier depuis un autre (« appareil ajouter »).
-  coffres renommer ALIAS NOUVEL_ALIAS
-                          Change le nom d'un coffre inscrit.
-  coffres defaut ALIAS    Choisit le coffre des commandes sans --coffre.
-  coffres retirer ALIAS   Arrête le noyau du coffre et le retire de la liste. Son fichier
-                          n'est pas effacé.
-  coffres supprimer ALIAS Efface le coffre de cet appareil : fichier, annexe et clés de ses
-                          méthodes. Demande d'attendre 5 secondes, de retaper l'alias, puis
-                          le mot de passe maître. Exige un terminal.
-
-Mises à jour hors ligne (sans réseau ni noyau) :
-  mise-a-jour verifier FICHIER
-                          Vérifie un paquet de mise à jour signé et affiche son contenu.
-  mise-a-jour appliquer FICHIER [--repertoire DOSSIER]
-                          Vérifie puis installe le paquet dans DOSSIER (par défaut, celui
-                          de hirzla). Arrêtez le noyau et l'application avant. Refuse une
-                          version égale ou antérieure à celle installée.
-                          --cle-editeur FICHIER : clé publique d'éditeur (développement).
-
-Options globales :
-  --version               Affiche la version de hirzla.
-  --coffre ALIAS          Coffre auquel s'adresse la commande (ou HIRZLA_COFFRE) ; par
-                          défaut, le coffre par défaut de « hirzla coffres ».
-  --socket POINT          Point de connexion du noyau (ou HIRZLA_SOCKET).
-  --core EXÉCUTABLE       Exécutable du noyau attendu (par défaut : hirzla-core à côté
-                          de hirzla).
-  --vault FICHIER         Coffre, transmis au noyau quand hirzla le démarre (ou HIRZLA_VAULT).
-                          --socket et --vault ne passent pas par la liste des coffres et
-                          excluent --coffre.
-
-Champs : titre, identifiant, mot-de-passe, notes.
-CLÉ, REBOND : titre d'une clé SSH, d'une connexion SSH du coffre. --effacer accepte port,
-identifiant, domaine, mot-de-passe, cle, rebond, empreinte, notes.
-Rôles : proprietaire, gestionnaire, editeur, lecteur, sans-divulgation, auditeur.
-CASIER : nom d'un casier partagé (d'un casier du coffre pour « casier exporter ») ou
-début de son identifiant (4 chiffres hexadécimaux au moins). MEMBRE : identifiant du membre (32 chiffres hexadécimaux).
-DEMANDE, ACCORD, LIEN : le texte lui-même, ou @FICHIER. ID : début de l'identifiant de la
-demande (4 chiffres hexadécimaux au moins). OP : début de l'identifiant d'une opération
-(8 chiffres hexadécimaux au moins). APPAREIL : identifiant de l'appareil (32 chiffres
-hexadécimaux).";
+/// The help of `hirzla`, in the language of the user. Command names, option names and
+/// placeholders stay French in every language: they are what the user types.
+pub fn usage() -> String {
+    tr!("usage")
+}
 
 /// A command of the server mode (`docs/api-locale.md` § 15.6).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -674,7 +444,7 @@ pub struct Args {
 
 fn text(v: OsString, what: &str) -> Result<String, String> {
     v.into_string()
-        .map_err(|_| format!("{what} : texte non valide (UTF-8 attendu)."))
+        .map_err(|_| tr!("args.not_utf8", what = what))
 }
 
 /// Options of `gen`.
@@ -721,7 +491,7 @@ fn gen_spec(
             .iter()
             .find(|o| given(o) && !allowed.contains(o) && **o != "--mode")
         {
-            Some(o) => Err(format!("{o} ne s'applique pas à « {mode} ».")),
+            Some(o) => Err(tr!("args.not_for_mode", option = o, mode = mode)),
             None => Ok(()),
         }
     };
@@ -729,12 +499,12 @@ fn gen_spec(
     if let Some(id) = value("--profil") {
         only("--profil", &["--profil"])?;
         if size.is_some() || given("--mode") {
-            return Err("--profil fixe tous les réglages : ni TAILLE ni --mode.".into());
+            return Err(tr!("args.profile_fixed"));
         }
         return Profile::from_id(id).map(Profile::spec).ok_or_else(|| {
-            format!(
-                "--profil : profil inconnu. Profils : {}.",
-                Profile::ALL.map(Profile::id).join(", ")
+            tr!(
+                "args.unknown_profile",
+                profiles = Profile::ALL.map(Profile::id).join(", ")
             )
         });
     }
@@ -795,9 +565,7 @@ fn gen_spec(
                 None => families.map(|(_, bit)| u8::from(mask & bit != 0)),
                 Some(v) => {
                     let parts: Vec<&str> = v.split(',').collect();
-                    let parts: [&str; 4] = parts.try_into().map_err(|_| {
-                        "--min : quatre nombres attendus, MIN,MAJ,CHIFFRES,SYMBOLES.".to_owned()
-                    })?;
+                    let parts: [&str; 4] = parts.try_into().map_err(|_| tr!("args.min"))?;
                     let mut minimums = [0u8; 4];
                     for (slot, part) in minimums.iter_mut().zip(parts) {
                         *slot = number(part, "--min")?;
@@ -818,7 +586,7 @@ fn gen_spec(
             only(mode, &["--separateur", "--majuscule", "--chiffres"])?;
             let mut separator = value("--separateur").unwrap_or("-").chars();
             let (Some(separator), None) = (separator.next(), separator.next()) else {
-                return Err("--separateur : un seul caractère attendu.".into());
+                return Err(tr!("args.separator"));
             };
             Ok(Spec::Passphrase {
                 words: size.unwrap_or(6),
@@ -856,23 +624,23 @@ fn gen_spec(
                 ],
             )?;
             if size.is_some() {
-                return Err("le mode « modele » ne prend pas de TAILLE.".into());
+                return Err(tr!("args.pattern_size"));
             }
             Ok(Spec::Template {
                 template: value("--modele")
-                    .ok_or_else(|| "--modele MODELE attendu.".to_owned())?
+                    .ok_or_else(|| tr!("args.pattern_needed"))?
                     .to_owned(),
                 symbols: value("--symboles").map(str::to_owned),
                 excluded: value("--exclure").unwrap_or_default().to_owned(),
                 rules: rule_mask,
             })
         }
-        _ => Err("--mode : caracteres, phrase, prononcable, pin ou modele.".into()),
+        _ => Err(tr!("args.bad_mode")),
     }
 }
 
 fn number<T: std::str::FromStr>(v: &str, what: &str) -> Result<T, String> {
-    v.parse().map_err(|_| format!("{what} : nombre attendu."))
+    v.parse().map_err(|_| tr!("args.number", what = what))
 }
 
 pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Args, String> {
@@ -897,19 +665,19 @@ fn parse_with(
     let mut vault_alias: Option<String> = None;
     let command = loop {
         let Some(arg) = it.next() else {
-            return Err(USAGE.to_owned());
+            return Err(usage());
         };
         let arg = text(arg, "argument")?;
         let mut value = |name: &str| {
             it.next()
-                .ok_or_else(|| format!("{name} attend une valeur."))
+                .ok_or_else(|| tr!("args.needs_value", option = name))
         };
         match arg.as_str() {
             "--socket" => socket = Some(value("--socket")?),
             "--core" => core = Some(PathBuf::from(value("--core")?)),
             "--vault" => vault = Some(PathBuf::from(value("--vault")?)),
             "--coffre" => vault_alias = Some(text(value("--coffre")?, "--coffre")?),
-            "-h" | "--help" | "help" => return Err(USAGE.to_owned()),
+            "-h" | "--help" | "help" => return Err(usage()),
             "-V" | "--version" => {
                 return Ok(Args {
                     socket,
@@ -919,7 +687,13 @@ fn parse_with(
                     command: Command::Version,
                 })
             }
-            _ if arg.starts_with('-') => return Err(format!("option inconnue : {arg}\n\n{USAGE}")),
+            _ if arg.starts_with('-') => {
+                return Err(format!(
+                    "{}\n\n{}",
+                    tr!("args.unknown_option", option = arg),
+                    usage()
+                ))
+            }
             _ => break arg,
         }
     };
@@ -985,7 +759,7 @@ fn parse_with(
         } else if with_value.contains(&arg.as_str()) {
             let v = it
                 .next()
-                .ok_or_else(|| format!("{arg} attend une valeur."))?;
+                .ok_or_else(|| tr!("args.needs_value", option = arg))?;
             flags.push((arg.clone(), Some(text(v, &arg)?)));
         } else if arg.starts_with("--") {
             flags.push((arg, None));
@@ -1065,7 +839,11 @@ fn parse_with(
         _ => &[],
     };
     if let Some((f, _)) = flags.iter().find(|(f, _)| !allowed.contains(&f.as_str())) {
-        return Err(format!("option inconnue pour « {command} » : {f}"));
+        return Err(tr!(
+            "args.unknown_option_for",
+            command = command,
+            option = f
+        ));
     }
     let has = |name: &str| flags.iter().any(|(f, _)| f == name);
     let one = |name: &str| -> Result<Option<String>, String> {
@@ -1075,7 +853,7 @@ fn parse_with(
             .filter_map(|(_, v)| v.clone());
         let first = values.next();
         if values.next().is_some() {
-            return Err(format!("{name} ne peut être donné qu'une fois."));
+            return Err(tr!("args.once", option = name));
         }
         Ok(first)
     };
@@ -1088,7 +866,11 @@ fn parse_with(
     };
     let max_positional = |n: usize| -> Result<(), String> {
         if positional.len() > n {
-            Err(format!("trop d'arguments pour « {command} ».\n\n{USAGE}"))
+            Err(format!(
+                "{}\n\n{}",
+                tr!("args.too_many", command = command),
+                usage()
+            ))
         } else {
             Ok(())
         }
@@ -1108,7 +890,7 @@ fn parse_with(
                     .transpose()?
                     .unwrap_or(1),
             ))),
-            _ => Err("--kdf-memory et --kdf-passes vont ensemble.".to_owned()),
+            _ => Err(tr!("args.kdf_together")),
         }
     };
 
@@ -1131,19 +913,26 @@ fn parse_with(
             Command::Unlock
         }
         "methods" => {
-            let usage =
-                "« methods » attend rien, add hello|touchid|fido2, remove RANG, bind ou unbind.";
+            let usage = || tr!("args.methods_usage");
             if has(WITHOUT_RECOVERY_FLAG) && positional.first().map(String::as_str) != Some("bind")
             {
-                return Err(format!("{WITHOUT_RECOVERY_FLAG} va avec « methods bind »."));
+                return Err(tr!(
+                    "args.flag_with",
+                    flag = WITHOUT_RECOVERY_FLAG,
+                    command = "methods bind"
+                ));
             }
             Command::Methods(match positional.as_slice() {
                 [a, k] if a == "add" => MethodsCommand::Add {
-                    kind: kind_from_name(k).ok_or_else(|| usage.to_owned())?,
+                    kind: kind_from_name(k).ok_or_else(usage)?,
                     accept_classical_risk: has(ACCEPT_CLASSICAL_FLAG),
                 },
                 _ if has(ACCEPT_CLASSICAL_FLAG) => {
-                    return Err(format!("{ACCEPT_CLASSICAL_FLAG} va avec « methods add »."))
+                    return Err(tr!(
+                        "args.flag_with",
+                        flag = ACCEPT_CLASSICAL_FLAG,
+                        command = "methods add"
+                    ))
                 }
                 [] => MethodsCommand::List,
                 [a, r] if a == "remove" => MethodsCommand::Remove {
@@ -1153,7 +942,7 @@ fn parse_with(
                     without_recovery: has(WITHOUT_RECOVERY_FLAG),
                 },
                 [a] if a == "unbind" => MethodsCommand::Unbind,
-                _ => return Err(usage.to_owned()),
+                _ => return Err(usage()),
             })
         }
         "lock" => {
@@ -1180,20 +969,18 @@ fn parse_with(
             let name = positional.first().cloned();
             let id = one("--id")?;
             if name.is_some() == id.is_some() {
-                return Err(format!(
-                    "« {command} » attend un NOM ou --id ID, l'un des deux."
-                ));
+                return Err(tr!("args.name_or_id", command = command));
             }
             let version = one("--version")?
                 .map(|v| number::<usize>(&v, "--version"))
                 .transpose()?;
             if version == Some(0) {
-                return Err("--version : les versions sont numérotées à partir de 1.".into());
+                return Err(tr!("args.version_from_one"));
             }
             if command == "history" {
                 let field = one("--champ")?;
                 if field.is_some() != version.is_some() {
-                    return Err("--version et --champ vont ensemble avec « history ».".into());
+                    return Err(tr!("args.version_field"));
                 }
                 Command::History {
                     name,
@@ -1208,9 +995,10 @@ fn parse_with(
         }
         "import-kdbx" => {
             max_positional(1)?;
-            let file = positional.first().cloned().ok_or_else(|| {
-                "« import-kdbx » attend le FICHIER de la base KeePass.".to_owned()
-            })?;
+            let file = positional
+                .first()
+                .cloned()
+                .ok_or_else(|| tr!("args.import_kdbx"))?;
             Command::ImportKdbx {
                 file: PathBuf::from(file),
                 key_file: one("--fichier-cle")?.map(PathBuf::from),
@@ -1234,8 +1022,8 @@ fn parse_with(
             })
         }
         "recovery" => {
-            let usage = "« recovery » attend status, create T N DOSSIER, unlock PART… ou remove.";
-            let (action, rest) = positional.split_first().ok_or_else(|| usage.to_owned())?;
+            let usage = || tr!("args.recovery_usage");
+            let (action, rest) = positional.split_first().ok_or_else(usage)?;
             Command::Recovery(match (action.as_str(), rest) {
                 ("status", []) => Recovery::Status,
                 ("remove", []) => Recovery::Remove,
@@ -1247,7 +1035,7 @@ fn parse_with(
                 ("unlock", files) if !files.is_empty() => Recovery::Unlock {
                     files: files.iter().map(PathBuf::from).collect(),
                 },
-                _ => return Err(usage.to_owned()),
+                _ => return Err(usage()),
             })
         }
         "get" | "rm" => {
@@ -1255,9 +1043,7 @@ fn parse_with(
             let name = positional.first().cloned();
             let id = one("--id")?;
             if name.is_some() == id.is_some() {
-                return Err(format!(
-                    "« {command} » attend un NOM ou --id ID, l'un des deux."
-                ));
+                return Err(tr!("args.name_or_id", command = command));
             }
             if command == "get" {
                 Command::Get {
@@ -1283,24 +1069,22 @@ fn parse_with(
                 .filter(|a| has(a))
                 .count();
             if actions > 1 {
-                return Err(
-                    "« totp » prend une seule action : --definir, --retirer ou --creer.".into(),
-                );
+                return Err(tr!("args.totp_one_action"));
             }
             let creating = has("--creer");
             if creating && (name.is_none() || id.is_some()) {
-                return Err("« totp --creer » attend le NOM du nouveau secret, sans --id.".into());
+                return Err(tr!("args.totp_create_name"));
             }
             if !creating && name.is_some() == id.is_some() {
-                return Err("« totp » attend un NOM ou --id ID, l'un des deux.".into());
+                return Err(tr!("args.name_or_id", command = "totp"));
             }
             let code_only = ["--stdout", "--suivant"];
             let create_only = ["--identifiant", "--casier", "--tag"];
             if actions > 0 && code_only.iter().any(|f| has(f)) {
-                return Err("--stdout et --suivant ne valent que pour copier un code.".into());
+                return Err(tr!("args.totp_code_only"));
             }
             if !creating && create_only.iter().any(|f| has(f)) {
-                return Err("--identifiant, --casier et --tag ne valent qu'avec --creer.".into());
+                return Err(tr!("args.totp_create_only"));
             }
             let action = if creating {
                 TotpAction::Create {
@@ -1325,7 +1109,7 @@ fn parse_with(
             let name = positional
                 .first()
                 .cloned()
-                .ok_or_else(|| "« set » attend le NOM du secret.".to_owned())?;
+                .ok_or_else(|| tr!("args.set_name"))?;
             let generate = if has("--generer") {
                 Some(
                     one("--generer")?
@@ -1353,7 +1137,11 @@ fn parse_with(
             max_positional(2)?;
             let only = |names: &[&str]| -> Result<(), String> {
                 match flags.iter().find(|(f, _)| !names.contains(&f.as_str())) {
-                    Some((f, _)) => Err(format!("option inconnue pour « connexion {sub} » : {f}")),
+                    Some((f, _)) => Err(tr!(
+                        "args.unknown_option_for",
+                        command = format!("connexion {sub}"),
+                        option = f
+                    )),
                     None => Ok(()),
                 }
             };
@@ -1362,7 +1150,7 @@ fn parse_with(
                     .map(|p| number::<u16>(&p, "--port"))
                     .transpose()?;
                 if port == Some(0) {
-                    return Err("--port : de 1 à 65535.".to_owned());
+                    return Err(tr!("args.port_range"));
                 }
                 Ok(ConnectionOptions {
                     host: one("--hote")?,
@@ -1406,11 +1194,13 @@ fn parse_with(
                     }
                     let options = options()?;
                     if options.host.is_none() {
-                        return Err(format!("« connexion {sub} » attend --hote H."));
+                        return Err(tr!("args.conn_host", command = format!("connexion {sub}")));
                     }
                     ConnectionCommand::Create {
                         rdp,
-                        name: name.ok_or_else(|| format!("« connexion {sub} » attend le NOM."))?,
+                        name: name.ok_or_else(|| {
+                            tr!("args.conn_name", command = format!("connexion {sub}"))
+                        })?,
                         options,
                         locker: one("--casier")?,
                         tags: all("--tag"),
@@ -1420,9 +1210,7 @@ fn parse_with(
                     only(&["--id"])?;
                     let id = one("--id")?;
                     if name.is_some() == id.is_some() {
-                        return Err(
-                            "« connexion voir » attend un NOM ou --id ID, l'un des deux.".into(),
-                        );
+                        return Err(tr!("args.name_or_id", command = "connexion voir"));
                     }
                     ConnectionCommand::Show { name, id }
                 }
@@ -1442,10 +1230,7 @@ fn parse_with(
                     ])?;
                     let id = one("--id")?;
                     if name.is_some() == id.is_some() {
-                        return Err(
-                            "« connexion modifier » attend un NOM ou --id ID, l'un des deux."
-                                .into(),
-                        );
+                        return Err(tr!("args.name_or_id", command = "connexion modifier"));
                     }
                     let options = options()?;
                     let title = one("--titre")?;
@@ -1454,7 +1239,7 @@ fn parse_with(
                         && title.is_none()
                         && clear.is_empty()
                     {
-                        return Err("« connexion modifier » : rien à modifier.".into());
+                        return Err(tr!("args.conn_nothing"));
                     }
                     ConnectionCommand::Update {
                         name,
@@ -1466,7 +1251,9 @@ fn parse_with(
                 }
                 _ => {
                     return Err(format!(
-                        "sous-commande de « connexion » inconnue.\n\n{USAGE}"
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "connexion"),
+                        usage()
                     ))
                 }
             };
@@ -1476,20 +1263,27 @@ fn parse_with(
             max_positional(3)?;
             let sub = positional.first().map(String::as_str).unwrap_or_default();
             let arg = |i: usize, what: &str| -> Result<String, String> {
-                positional
-                    .get(i)
-                    .cloned()
-                    .ok_or_else(|| format!("« dossier {sub} » attend {what}."))
+                positional.get(i).cloned().ok_or_else(|| {
+                    tr!(
+                        "args.expects",
+                        command = format!("dossier {sub}"),
+                        what = what
+                    )
+                })
             };
             let at_most = |n: usize| -> Result<(), String> {
                 if positional.len() > n {
-                    Err(format!("trop d'arguments pour « dossier {sub} »."))
+                    Err(tr!("args.too_many", command = format!("dossier {sub}")))
                 } else {
                     Ok(())
                 }
             };
             if has("--oui") && sub != "supprimer" {
-                return Err(format!("option inconnue pour « dossier {sub} » : --oui"));
+                return Err(tr!(
+                    "args.unknown_option_for",
+                    command = format!("dossier {sub}"),
+                    option = "--oui"
+                ));
             }
             let locker = one("--casier")?;
             Command::Folder(match sub {
@@ -1500,29 +1294,35 @@ fn parse_with(
                 "creer" => {
                     at_most(2)?;
                     FolderCommand::Create {
-                        path: arg(1, "un CHEMIN")?,
+                        path: arg(1, &tr!("what.path"))?,
                         locker,
                     }
                 }
                 "renommer" => FolderCommand::Rename {
-                    path: arg(1, "un CHEMIN et un NOM")?,
-                    name: arg(2, "un CHEMIN et un NOM")?,
+                    path: arg(1, &tr!("what.path_name"))?,
+                    name: arg(2, &tr!("what.path_name"))?,
                     locker,
                 },
                 "deplacer" => FolderCommand::Move {
-                    path: arg(1, "un CHEMIN et une DESTINATION")?,
-                    destination: arg(2, "un CHEMIN et une DESTINATION")?,
+                    path: arg(1, &tr!("what.path_destination"))?,
+                    destination: arg(2, &tr!("what.path_destination"))?,
                     locker,
                 },
                 "supprimer" => {
                     at_most(2)?;
                     FolderCommand::Delete {
-                        path: arg(1, "un CHEMIN")?,
+                        path: arg(1, &tr!("what.path"))?,
                         locker,
                         yes: has("--oui"),
                     }
                 }
-                _ => return Err(format!("sous-commande de « dossier » inconnue.\n\n{USAGE}")),
+                _ => {
+                    return Err(format!(
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "dossier"),
+                        usage()
+                    ))
+                }
             })
         }
         "mv" => {
@@ -1531,7 +1331,7 @@ fn parse_with(
             let (name, destination) = match (positional.as_slice(), &id) {
                 ([name, destination], None) => (Some(name.clone()), destination.clone()),
                 ([destination], Some(_)) => (None, destination.clone()),
-                _ => return Err("« mv » attend NOM DESTINATION, ou --id ID DESTINATION.".into()),
+                _ => return Err(tr!("args.mv_usage")),
             };
             Command::Mv {
                 name,
@@ -1541,7 +1341,7 @@ fn parse_with(
         }
         "cle-ssh" => {
             max_positional(3)?;
-            let usage = "« cle-ssh » attend ajouter NOM FICHIER.";
+            let usage = || tr!("args.ssh_key_usage");
             match (
                 positional.first().map(String::as_str),
                 positional.get(1),
@@ -1556,20 +1356,27 @@ fn parse_with(
                     locker: one("--casier")?,
                     tags: all("--tag"),
                 }),
-                _ => return Err(usage.to_owned()),
+                _ => return Err(usage()),
             }
         }
         "serveur" => {
             let sub = positional.first().map(String::as_str).unwrap_or_default();
             let arg = |i: usize, what: &str| -> Result<String, String> {
-                positional
-                    .get(i)
-                    .cloned()
-                    .ok_or_else(|| format!("« serveur {sub} » attend {what}."))
+                positional.get(i).cloned().ok_or_else(|| {
+                    tr!(
+                        "args.expects",
+                        command = format!("serveur {sub}"),
+                        what = what
+                    )
+                })
             };
             let only = |names: &[&str]| -> Result<(), String> {
                 match flags.iter().find(|(f, _)| !names.contains(&f.as_str())) {
-                    Some((f, _)) => Err(format!("option inconnue pour « serveur {sub} » : {f}")),
+                    Some((f, _)) => Err(tr!(
+                        "args.unknown_option_for",
+                        command = format!("serveur {sub}"),
+                        option = f
+                    )),
                     None => Ok(()),
                 }
             };
@@ -1584,11 +1391,9 @@ fn parse_with(
                 "rejoindre" if !has("--ac") => {
                     max_positional(2)?;
                     only(&[])?;
-                    let link = arg(1, "le LIEN d'invitation, ou l'ADRESSE et --ac PEM")?;
+                    let link = arg(1, &tr!("what.link_or_address"))?;
                     if !link.starts_with('@') && !link.starts_with("hirzla-invitation:") {
-                        return Err("« serveur rejoindre » attend un lien hirzla-invitation:…, \
-                             @FICHIER, ou une ADRESSE avec --ac PEM."
-                            .to_owned());
+                        return Err(tr!("args.join_link"));
                     }
                     ServerCommand::JoinLink { link }
                 }
@@ -1596,10 +1401,10 @@ fn parse_with(
                     max_positional(2)?;
                     only(&["--ac", "--empreinte"])?;
                     ServerCommand::Join {
-                        url: arg(1, "l'ADRESSE du serveur")?,
+                        url: arg(1, &tr!("what.server_address"))?,
                         ca: one("--ac")?
                             .map(PathBuf::from)
-                            .ok_or_else(|| "« serveur rejoindre » attend --ac PEM.".to_owned())?,
+                            .ok_or_else(|| tr!("args.join_ca"))?,
                         fingerprint: one("--empreinte")?,
                     }
                 }
@@ -1607,7 +1412,7 @@ fn parse_with(
                     max_positional(2)?;
                     only(&[])?;
                     ServerCommand::Confirm {
-                        fingerprint: arg(1, "l'EMPREINTE du serveur")?,
+                        fingerprint: arg(1, &tr!("what.server_fingerprint"))?,
                     }
                 }
                 "etat" => {
@@ -1629,35 +1434,44 @@ fn parse_with(
                     max_positional(2)?;
                     only(&[])?;
                     ServerCommand::Name {
-                        name: arg(1, "le NOM à afficher (\"\" pour le retirer)")?,
+                        name: arg(1, &tr!("what.display_name"))?,
                     }
                 }
                 "chercher" => {
                     max_positional(2)?;
                     only(&[])?;
                     ServerCommand::Search {
-                        text: arg(1, "le TEXTE à chercher")?,
+                        text: arg(1, &tr!("what.search_text"))?,
                     }
                 }
                 "verifier" => {
                     max_positional(3)?;
                     only(&[])?;
                     ServerCommand::Verify {
-                        member: arg(1, "le MEMBRE et son EMPREINTE")?,
-                        fingerprint: arg(2, "le MEMBRE et son EMPREINTE")?,
+                        member: arg(1, &tr!("what.member_fingerprint"))?,
+                        fingerprint: arg(2, &tr!("what.member_fingerprint"))?,
                     }
                 }
-                _ => return Err(format!("sous-commande de « serveur » inconnue.\n\n{USAGE}")),
+                _ => {
+                    return Err(format!(
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "serveur"),
+                        usage()
+                    ))
+                }
             };
             Command::Server(sub_command)
         }
         "casier" => {
             let sub = positional.first().map(String::as_str).unwrap_or_default();
             let arg = |i: usize, what: &str| -> Result<String, String> {
-                positional
-                    .get(i)
-                    .cloned()
-                    .ok_or_else(|| format!("« casier {sub} » attend {what}."))
+                positional.get(i).cloned().ok_or_else(|| {
+                    tr!(
+                        "args.expects",
+                        command = format!("casier {sub}"),
+                        what = what
+                    )
+                })
             };
             for (option, owner) in [
                 ("--empreinte", "ajouter"),
@@ -1665,113 +1479,121 @@ fn parse_with(
                 ("--nom", "importer"),
             ] {
                 if sub != owner && has(option) {
-                    return Err(format!("option inconnue pour « casier {sub} » : {option}"));
+                    return Err(tr!(
+                        "args.unknown_option_for",
+                        command = format!("casier {sub}"),
+                        option = option
+                    ));
                 }
             }
             let sub_command = match sub {
                 "creer" => {
                     max_positional(2)?;
                     LockerCommand::Create {
-                        name: arg(1, "le NOM du casier")?,
+                        name: arg(1, &tr!("what.locker_name"))?,
                     }
                 }
                 "membres" => {
                     max_positional(2)?;
                     LockerCommand::Members {
-                        locker: arg(1, "le CASIER")?,
+                        locker: arg(1, &tr!("what.locker"))?,
                     }
                 }
                 "ajouter" => {
                     max_positional(4)?;
                     LockerCommand::Add {
-                        locker: arg(1, "le CASIER, le MEMBRE et le ROLE")?,
-                        member: arg(2, "le CASIER, le MEMBRE et le ROLE")?,
-                        role: arg(3, "le CASIER, le MEMBRE et le ROLE")?,
+                        locker: arg(1, &tr!("what.locker_member_role"))?,
+                        member: arg(2, &tr!("what.locker_member_role"))?,
+                        role: arg(3, &tr!("what.locker_member_role"))?,
                         fingerprint: one("--empreinte")?,
                     }
                 }
                 "retirer" => {
                     max_positional(3)?;
                     LockerCommand::Remove {
-                        locker: arg(1, "le CASIER et le MEMBRE")?,
-                        member: arg(2, "le CASIER et le MEMBRE")?,
+                        locker: arg(1, &tr!("what.locker_member"))?,
+                        member: arg(2, &tr!("what.locker_member"))?,
                     }
                 }
                 "exporter" => {
                     max_positional(3)?;
                     LockerCommand::Export {
-                        locker: arg(1, "le CASIER et le FICHIER")?,
-                        file: PathBuf::from(arg(2, "le CASIER et le FICHIER")?),
+                        locker: arg(1, &tr!("what.locker_file"))?,
+                        file: PathBuf::from(arg(2, &tr!("what.locker_file"))?),
                         choose_password: has("--mot-de-passe"),
                     }
                 }
                 "importer" => {
                     max_positional(2)?;
                     LockerCommand::Import {
-                        file: PathBuf::from(arg(1, "le FICHIER")?),
+                        file: PathBuf::from(arg(1, &tr!("what.file"))?),
                         name: one("--nom")?,
                     }
                 }
-                _ => return Err(format!("sous-commande de « casier » inconnue.\n\n{USAGE}")),
+                _ => {
+                    return Err(format!(
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "casier"),
+                        usage()
+                    ))
+                }
             };
             Command::Locker(sub_command)
         }
         "accord" => {
             let sub = positional.first().map(String::as_str).unwrap_or_default();
             let arg = |i: usize, what: &str| -> Result<String, String> {
-                positional
-                    .get(i)
-                    .cloned()
-                    .ok_or_else(|| format!("« accord {sub} » attend {what}."))
+                positional.get(i).cloned().ok_or_else(|| {
+                    tr!(
+                        "args.expects",
+                        command = format!("accord {sub}"),
+                        what = what
+                    )
+                })
             };
             let sub_command = match sub {
                 "preparer" => {
-                    let locker = arg(1, "le CASIER et l'action")?;
-                    let what =
-                        match positional.get(2).map(String::as_str) {
-                            Some("retrait") => {
-                                max_positional(4)?;
-                                QuorumWhat::Removal {
-                                    member: arg(3, "le MEMBRE")?,
-                                }
+                    let locker = arg(1, &tr!("what.locker_action"))?;
+                    let what = match positional.get(2).map(String::as_str) {
+                        Some("retrait") => {
+                            max_positional(4)?;
+                            QuorumWhat::Removal {
+                                member: arg(3, &tr!("what.member"))?,
                             }
-                            Some("role") => {
-                                max_positional(5)?;
-                                QuorumWhat::RoleChange {
-                                    member: arg(3, "le MEMBRE et le ROLE")?,
-                                    role: arg(4, "le MEMBRE et le ROLE")?,
-                                }
+                        }
+                        Some("role") => {
+                            max_positional(5)?;
+                            QuorumWhat::RoleChange {
+                                member: arg(3, &tr!("what.member_role"))?,
+                                role: arg(4, &tr!("what.member_role"))?,
                             }
-                            Some("quorum") => {
-                                max_positional(4)?;
-                                QuorumWhat::Policy {
-                                    quorum: number(&arg(3, "le quorum N")?, "quorum")?,
-                                }
+                        }
+                        Some("quorum") => {
+                            max_positional(4)?;
+                            QuorumWhat::Policy {
+                                quorum: number(&arg(3, &tr!("what.quorum_n"))?, "quorum")?,
                             }
-                            _ => return Err(
-                                "« accord preparer » attend : retrait MEMBRE, role MEMBRE ROLE \
-                                 ou quorum N."
-                                    .to_owned(),
-                            ),
-                        };
+                        }
+                        _ => return Err(tr!("args.prepare_usage")),
+                    };
                     QuorumCommand::Prepare { locker, what }
                 }
                 "voir" => {
                     max_positional(2)?;
                     QuorumCommand::Inspect {
-                        offer: arg(1, "la DEMANDE")?,
+                        offer: arg(1, &tr!("what.request"))?,
                     }
                 }
                 "signer" => {
                     max_positional(2)?;
                     QuorumCommand::Approve {
-                        offer: arg(1, "la DEMANDE")?,
+                        offer: arg(1, &tr!("what.request"))?,
                     }
                 }
                 "ajouter" => {
                     max_positional(2)?;
                     QuorumCommand::Collect {
-                        token: arg(1, "l'ACCORD")?,
+                        token: arg(1, &tr!("what.approval"))?,
                     }
                 }
                 "liste" => {
@@ -1783,19 +1605,19 @@ fn parse_with(
                 "appliquer" => {
                     max_positional(2)?;
                     QuorumCommand::Apply {
-                        request: arg(1, "l'ID de la demande")?,
+                        request: arg(1, &tr!("what.request_id"))?,
                     }
                 }
                 "annuler" => {
                     max_positional(2)?;
                     QuorumCommand::Cancel {
-                        request: arg(1, "l'ID de la demande")?,
+                        request: arg(1, &tr!("what.request_id"))?,
                     }
                 }
                 "envoyer" => {
                     max_positional(2)?;
                     QuorumCommand::Send {
-                        request: arg(1, "l'ID de la demande")?,
+                        request: arg(1, &tr!("what.request_id"))?,
                     }
                 }
                 "recues" | "reçues" => {
@@ -1804,17 +1626,21 @@ fn parse_with(
                 }
                 "repondre" | "répondre" => {
                     max_positional(3)?;
-                    let request = arg(1, "l'ID de la demande et accepter ou refuser")?;
-                    let accept = match arg(2, "accepter ou refuser")?.as_str() {
+                    let request = arg(1, &tr!("what.request_id_answer"))?;
+                    let accept = match arg(2, &tr!("what.accept_refuse"))?.as_str() {
                         "accepter" => true,
                         "refuser" => false,
-                        _ => {
-                            return Err("« accord repondre » attend accepter ou refuser.".to_owned())
-                        }
+                        _ => return Err(tr!("args.answer_usage")),
                     };
                     QuorumCommand::Respond { request, accept }
                 }
-                _ => return Err(format!("sous-commande de « accord » inconnue.\n\n{USAGE}")),
+                _ => {
+                    return Err(format!(
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "accord"),
+                        usage()
+                    ))
+                }
             };
             Command::Quorum(sub_command)
         }
@@ -1822,37 +1648,36 @@ fn parse_with(
             let locker = positional
                 .first()
                 .cloned()
-                .ok_or_else(|| "« quarantaine » attend le CASIER.".to_owned())?;
+                .ok_or_else(|| tr!("args.quarantine_locker"))?;
             let decide = match positional.get(1).map(String::as_str) {
                 None => None,
                 Some(verb @ ("accepter" | "rejeter")) => {
                     let ops: Vec<String> = positional[2..].to_vec();
                     if ops.is_empty() {
-                        return Err(format!(
-                            "« quarantaine CASIER {verb} » attend une OP au moins."
-                        ));
+                        return Err(tr!("args.quarantine_ops", verb = verb));
                     }
                     Some((verb == "accepter", ops))
                 }
-                Some(_) => {
-                    return Err(
-                        "« quarantaine CASIER » attend accepter OP… ou rejeter OP….".to_owned()
-                    )
-                }
+                Some(_) => return Err(tr!("args.quarantine_usage")),
             };
             Command::Quarantine(QuarantineCommand { locker, decide })
         }
         "organisation" => {
             let sub = positional.first().map(String::as_str).unwrap_or_default();
             let arg = |i: usize, what: &str| -> Result<String, String> {
-                positional
-                    .get(i)
-                    .cloned()
-                    .ok_or_else(|| format!("« organisation {sub} » attend {what}."))
+                positional.get(i).cloned().ok_or_else(|| {
+                    tr!(
+                        "args.expects",
+                        command = format!("organisation {sub}"),
+                        what = what
+                    )
+                })
             };
             if sub != "type" && has("--echeance") {
-                return Err(format!(
-                    "option inconnue pour « organisation {sub} » : --echeance"
+                return Err(tr!(
+                    "args.unknown_option_for",
+                    command = format!("organisation {sub}"),
+                    option = "--echeance"
                 ));
             }
             let sub_command = match sub {
@@ -1867,7 +1692,7 @@ fn parse_with(
                 "confirmer" => {
                     max_positional(2)?;
                     OrgCommand::Confirm {
-                        fingerprint: arg(1, "l'EMPREINTE du casier de politique")?,
+                        fingerprint: arg(1, &tr!("what.policy_fingerprint"))?,
                     }
                 }
                 "comptes" => {
@@ -1877,20 +1702,22 @@ fn parse_with(
                 "type" => {
                     max_positional(3)?;
                     OrgCommand::Kind {
-                        member: arg(1, "le MEMBRE et son TYPE")?,
-                        kind: arg(2, "le MEMBRE et son TYPE")?,
+                        member: arg(1, &tr!("what.member_kind"))?,
+                        kind: arg(2, &tr!("what.member_kind"))?,
                         deadline: one("--echeance")?,
                     }
                 }
                 "proposer" => {
                     max_positional(2)?;
                     OrgCommand::Propose {
-                        file: PathBuf::from(arg(1, "le FICHIER des règles")?),
+                        file: PathBuf::from(arg(1, &tr!("what.rules_file"))?),
                     }
                 }
                 _ => {
                     return Err(format!(
-                        "sous-commande de « organisation » inconnue.\n\n{USAGE}"
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "organisation"),
+                        usage()
                     ))
                 }
             };
@@ -1901,24 +1728,28 @@ fn parse_with(
             match positional.first().map(String::as_str) {
                 Some("liste") => {
                     if positional.len() > 1 {
-                        return Err("« appareil liste » ne prend pas d'argument.".to_owned());
+                        return Err(tr!("args.device_list"));
                     }
                     Command::DeviceList
                 }
                 Some("revoquer") => Command::DeviceRevoke(DeviceRevokeCommand {
-                    device: positional.get(1).cloned().ok_or_else(|| {
-                        "« appareil revoquer » attend l'identifiant de l'APPAREIL.".to_owned()
-                    })?,
+                    device: positional
+                        .get(1)
+                        .cloned()
+                        .ok_or_else(|| tr!("args.device_revoke"))?,
                     yes: has("--oui"),
                 }),
                 Some("ajouter") => Command::DeviceEnrol(DeviceEnrolCommand {
-                    code: positional.get(1).cloned().ok_or_else(|| {
-                        "« appareil ajouter » attend le CODE affiché par l'appareil.".to_owned()
-                    })?,
+                    code: positional
+                        .get(1)
+                        .cloned()
+                        .ok_or_else(|| tr!("args.device_enrol"))?,
                 }),
                 _ => {
                     return Err(format!(
-                        "sous-commande de « appareil » inconnue.\n\n{USAGE}"
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "appareil"),
+                        usage()
                     ))
                 }
             }
@@ -1928,34 +1759,29 @@ fn parse_with(
             let sub = positional.first().map(String::as_str);
             let creates = matches!(sub, Some("creer" | "rejoindre" | "enroler"));
             if has("--defaut") && !(creates || sub == Some("ajouter")) {
-                return Err(
-                    "--defaut ne s'applique qu'à « coffres ajouter », « creer », « rejoindre » \
-                     et « enroler »."
-                        .into(),
-                );
+                return Err(tr!("args.default_only"));
             }
             if sub != Some("creer")
                 && ["--kdf-memory", "--kdf-passes", "--kdf-lanes"]
                     .iter()
                     .any(|f| has(f))
             {
-                return Err(
-                    "--kdf-memory, --kdf-passes et --kdf-lanes ne s'appliquent qu'à \
-                            « coffres creer »."
-                        .into(),
-                );
+                return Err(tr!("args.kdf_only"));
             }
             let arg = |n: usize, what: &str| {
-                positional
-                    .get(n)
-                    .cloned()
-                    .ok_or_else(|| format!("« coffres {} » attend {what}.", sub.unwrap_or("")))
+                positional.get(n).cloned().ok_or_else(|| {
+                    tr!(
+                        "args.expects",
+                        command = format!("coffres {}", sub.unwrap_or("")),
+                        what = what
+                    )
+                })
             };
             let at_most = |n: usize| {
                 if positional.len() > n {
-                    Err(format!(
-                        "trop d'arguments pour « coffres {} ».",
-                        sub.unwrap_or("")
+                    Err(tr!(
+                        "args.too_many",
+                        command = format!("coffres {}", sub.unwrap_or(""))
                     ))
                 } else {
                     Ok(())
@@ -1970,76 +1796,79 @@ fn parse_with(
                 Some("ajouter") => {
                     at_most(3)?;
                     VaultsCommand::Add {
-                        alias: arg(1, "ALIAS FICHIER")?,
-                        file: PathBuf::from(arg(2, "ALIAS FICHIER")?),
+                        alias: arg(1, &tr!("what.alias_file"))?,
+                        file: PathBuf::from(arg(2, &tr!("what.alias_file"))?),
                         default: has("--defaut"),
                     }
                 }
                 Some("creer") => {
                     at_most(3)?;
                     VaultsCommand::Create {
-                        alias: arg(1, "ALIAS [FICHIER]")?,
+                        alias: arg(1, &tr!("what.alias_opt_file"))?,
                         file: positional.get(2).map(PathBuf::from),
                         default: has("--defaut"),
                         kdf: kdf_cost()?,
                     }
                 }
                 Some("rejoindre") => VaultsCommand::Join {
-                    alias: arg(1, "ALIAS LIEN [FICHIER]")?,
-                    link: arg(2, "ALIAS LIEN [FICHIER]")?,
+                    alias: arg(1, &tr!("what.alias_link"))?,
+                    link: arg(2, &tr!("what.alias_link"))?,
                     file: positional.get(3).map(PathBuf::from),
                     default: has("--defaut"),
                 },
                 Some("enroler") => VaultsCommand::Enrol {
-                    alias: arg(1, "ALIAS LIEN [FICHIER]")?,
-                    link: arg(2, "ALIAS LIEN [FICHIER]")?,
+                    alias: arg(1, &tr!("what.alias_link"))?,
+                    link: arg(2, &tr!("what.alias_link"))?,
                     file: positional.get(3).map(PathBuf::from),
                     default: has("--defaut"),
                 },
                 Some("renommer") => {
                     at_most(3)?;
                     VaultsCommand::Rename {
-                        alias: arg(1, "ALIAS NOUVEL_ALIAS")?,
-                        new_alias: arg(2, "ALIAS NOUVEL_ALIAS")?,
+                        alias: arg(1, &tr!("what.alias_new"))?,
+                        new_alias: arg(2, &tr!("what.alias_new"))?,
                     }
                 }
                 Some("defaut") => {
                     at_most(2)?;
                     VaultsCommand::Default {
-                        alias: arg(1, "l'ALIAS du coffre")?,
+                        alias: arg(1, &tr!("what.vault_alias"))?,
                     }
                 }
                 Some("retirer") => {
                     at_most(2)?;
                     VaultsCommand::Remove {
-                        alias: arg(1, "l'ALIAS du coffre")?,
+                        alias: arg(1, &tr!("what.vault_alias"))?,
                     }
                 }
                 Some("supprimer") => {
                     at_most(2)?;
                     VaultsCommand::Erase {
-                        alias: arg(1, "l'ALIAS du coffre")?,
+                        alias: arg(1, &tr!("what.vault_alias"))?,
                     }
                 }
                 Some(_) => {
-                    return Err(format!("sous-commande de « coffres » inconnue.\n\n{USAGE}"))
+                    return Err(format!(
+                        "{}\n\n{}",
+                        tr!("args.unknown_subcommand", command = "coffres"),
+                        usage()
+                    ))
                 }
             })
         }
         "mise-a-jour" => {
             max_positional(2)?;
-            let usage = "« mise-a-jour » attend verifier FICHIER ou appliquer FICHIER.";
-            let file = positional
-                .get(1)
-                .map(PathBuf::from)
-                .ok_or_else(|| usage.to_owned())?;
+            let usage = || tr!("args.update_usage");
+            let file = positional.get(1).map(PathBuf::from).ok_or_else(usage)?;
             let key = one("--cle-editeur")?.map(PathBuf::from);
             match positional.first().map(String::as_str) {
                 Some("verifier") => {
                     if has("--repertoire") {
-                        return Err(
-                            "option inconnue pour « mise-a-jour verifier » : --repertoire".into(),
-                        );
+                        return Err(tr!(
+                            "args.unknown_option_for",
+                            command = "mise-a-jour verifier",
+                            option = "--repertoire"
+                        ));
                     }
                     Command::Update(UpdateCommand::Verify { file, key })
                 }
@@ -2048,7 +1877,7 @@ fn parse_with(
                     dir: one("--repertoire")?.map(PathBuf::from),
                     key,
                 }),
-                _ => return Err(usage.to_owned()),
+                _ => return Err(usage()),
             }
         }
         "gen" => {
@@ -2073,23 +1902,25 @@ fn parse_with(
             max_positional(1)?;
             let seconds = positional
                 .first()
-                .map(|s| number(s, "durée"))
+                .map(|s| number(s, &tr!("args.duration")))
                 .transpose()?
-                .ok_or_else(|| "durée attendue.".to_owned())?;
+                .ok_or_else(|| tr!("args.duration_needed"))?;
             Command::ClipboardHelper { seconds }
         }
-        other => return Err(format!("commande inconnue : {other}\n\n{USAGE}")),
+        other => {
+            return Err(format!(
+                "{}\n\n{}",
+                tr!("args.unknown_command", command = other),
+                usage()
+            ))
+        }
     };
     // `--socket` and `--vault` name a core outside the registry (§ 25.5): with them, an
     // alias on the command line would be silently ignored, so it is refused; the alias of
     // the environment only gives way.
     let outside_registry = socket.is_some() || vault.is_some();
     if vault_alias.is_some() && outside_registry {
-        return Err(
-            "--coffre ne se combine pas avec --socket ni --vault (ni HIRZLA_SOCKET, \
-             HIRZLA_VAULT)."
-                .into(),
-        );
+        return Err(tr!("args.vault_alias_combine"));
     }
     let vault_alias = vault_alias.or(env_alias.filter(|_| !outside_registry));
     Ok(Args {

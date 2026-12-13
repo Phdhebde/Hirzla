@@ -1,0 +1,19 @@
+---
+/** Top of an inner page: optional eyebrow, the single h1, a direct answer / lead. */
+interface Props { title: string; eyebrow?: string; lead?: string; grid?: boolean }
+const { title, eyebrow, lead, grid = false } = Astro.props;
+---
+<header class:list={['tete-page', { 'fond-grille': grid }]}>
+  <div class="conteneur">
+    {eyebrow && <p class="surtitre">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {lead && <p class="chapeau">{lead}</p>}
+    <slot />
+  </div>
+</header>
+<style>
+  .tete-page { padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 5vw, 3.5rem); border-bottom: 1px solid var(--hz-bordure); }
+  h1 { max-width: 22ch; }
+  .chapeau { margin-bottom: 0; }
+  .tete-page :global(.boutons) { margin-top: 1.75rem; }
+</style>

@@ -4,6 +4,7 @@
 // secrets of its locker; it carries no key and no right.
 
 import { byId, showError } from "./dom.js";
+import { t } from "./i18n.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
 /** @typedef {import("./api.js").FolderTree} FolderTree */
@@ -103,7 +104,7 @@ export class Trees {
    * @returns {{ value: string, label: string }[]}
    */
   places(locker, exclude = new Set()) {
-    const out = [{ value: ROOT, label: "Racine du casier" }];
+    const out = [{ value: ROOT, label: t("folder.root") }];
     /** @param {string | null} parent @param {number} depth */
     const walk = (parent, depth) => {
       if (depth > 32) return;
@@ -182,12 +183,12 @@ export class FolderDialog {
     const error = byId("dossier-erreur");
     const name = this.name.value.trim();
     if (ask.name !== undefined && !name) {
-      showError(error, "Donnez un nom au dossier.");
+      showError(error, t("folder.nameRequired"));
       this.name.focus();
       return;
     }
     if (new TextEncoder().encode(name).length > 255) {
-      showError(error, "Nom trop long : 255 octets au plus.");
+      showError(error, t("folder.nameTooLong"));
       this.name.focus();
       return;
     }

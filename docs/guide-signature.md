@@ -117,9 +117,9 @@ par la clé d'éditeur.
 ### 2.1 Demander l'admission
 
 Formulaire : <https://signpath.org/apply>. Les conditions, selon ce qui est affiché par
-SignPath au moment de la demande, portent notamment sur : une licence approuvée par l'OSI
-(AGPL-3.0-or-later : oui), un dépôt public, des compilations faites sur les agents hébergés par
-GitHub (c'est le cas), et une **politique de signature de code** publiée dans le
+SignPath au moment de la demande, portent notamment sur : une licence approuvée par l'OSI,
+sans licence commerciale proposée à côté (AGPL-3.0-or-later seule : oui, ADR 0095), un dépôt
+public, des compilations faites sur les agents hébergés par GitHub (c'est le cas), et une **politique de signature de code** publiée dans le
 `README` ou sur le site (qui signe, qui approuve, ce qui est signé). Reprenez le texte exact
 que SignPath demande ; je l'ajoute au site et au `README` si besoin.
 

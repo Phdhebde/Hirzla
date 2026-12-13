@@ -168,8 +168,10 @@ before(async () => {
   context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
     headless: true,
-    env: { ...process.env, HIRZLA_SOCKET: sock },
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+    // Texts are checked in French, the reference language (ADR 0096): the browser's language
+    // picks the extension's catalog.
+    env: { ...process.env, HIRZLA_SOCKET: sock, LANGUAGE: 'fr' },
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--lang=fr'],
   });
   await context.route(/^https?:\/\/([a-z0-9-]+\.)*test(\/|$)/, (r) => {
     const body = route(r.request().url());

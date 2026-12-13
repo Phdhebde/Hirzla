@@ -1,11 +1,12 @@
-// The « Casier » and « Dossier » lists of the save form and of the passkey consent window
+// The locker and folder lists of the save form and of the passkey consent window
 // (`docs/api-locale.md` § 28). Options are set with textContent only.
 
 import { folderPaths } from './decide.js';
+import { t } from './i18n.js';
 
 /**
  * Fills `lockerSelect` with `targets` (the personal locker chosen) and keeps `folderSelect`
- * in step with the chosen locker (« Racine du casier » first). Returns a function that gives
+ * in step with the chosen locker (the root of the locker first). Returns a function that gives
  * the destination chosen: `{locker, folder?}`, or null without targets.
  * @param {HTMLSelectElement} lockerSelect
  * @param {HTMLSelectElement} folderSelect
@@ -18,14 +19,14 @@ export function bindDestination(lockerSelect, folderSelect, targets) {
     o.textContent = text;
     return o;
   };
-  lockerSelect.replaceChildren(...targets.map((t) => option(t.locker, t.name)));
-  const personal = targets.find((t) => t.personal) ?? targets[0];
+  lockerSelect.replaceChildren(...targets.map((x) => option(x.locker, x.name)));
+  const personal = targets.find((x) => x.personal) ?? targets[0];
   if (personal) lockerSelect.value = personal.locker;
   const folders = () => {
-    const t = targets.find((x) => x.locker === lockerSelect.value);
+    const chosen = targets.find((x) => x.locker === lockerSelect.value);
     folderSelect.replaceChildren(
-      option('', 'Racine du casier'),
-      ...folderPaths(t?.folders ?? []).map((f) => option(f.folder, f.label)),
+      option('', t('folder_root')),
+      ...folderPaths(chosen?.folders ?? []).map((f) => option(f.folder, f.label)),
     );
     folderSelect.value = '';
   };

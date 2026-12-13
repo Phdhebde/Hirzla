@@ -10,7 +10,7 @@
 export function byId(id) {
   const el = document.getElementById(id);
   if (!el) {
-    throw new Error(`élément absent : ${id}`);
+    throw new Error(`missing element: ${id}`);
   }
   return /** @type {T} */ (el);
 }
@@ -84,4 +84,18 @@ export function icon(name, cls = "") {
   svg.querySelector("use")?.setAttribute("href", `#i-${name}`);
   if (cls) svg.setAttribute("class", `icone ${cls}`);
   return svg;
+}
+
+/**
+ * Puts a translated sentence into `el`, each `{name}` it holds replaced by the node given for
+ * that name (a value in bold, for instance). The sentence itself is text, never HTML.
+ * @param {HTMLElement} el
+ * @param {string} text  A catalog text whose placeholders were left in (`t(key)` without them).
+ * @param {Record<string, Node>} nodes
+ */
+export function fillText(el, text, nodes) {
+  const parts = text.split(/\{([A-Za-z0-9_]+)\}/);
+  el.replaceChildren(
+    ...parts.map((part, i) => (i % 2 === 1 && nodes[part] ? nodes[part] : document.createTextNode(i % 2 === 1 ? `{${part}}` : part))),
+  );
 }

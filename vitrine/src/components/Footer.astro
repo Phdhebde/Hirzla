@@ -1,0 +1,89 @@
+---
+import Logo from './Logo.astro';
+import LangSwitcher from './LangSwitcher.astro';
+import { REPO_URL, CHANGELOG_URL, CONTACT_EMAIL, docs, ENTITY_DESCRIPTIONS } from '../config';
+import { navFor } from '../lib/nav';
+import { release } from '../lib/release';
+import { href, path } from '../i18n/routes';
+import { t, fill } from '../i18n/ui';
+import type { Lang } from '../i18n/langs';
+
+interface Props { lang: Lang; alternates: Partial<Record<Lang, string>> }
+const { lang, alternates } = Astro.props;
+const ui = t(lang);
+const f = ui.footer;
+const { solutions: SOLUTIONS_NAV, guides: GUIDES_NAV } = navFor(lang);
+
+const year = new Date().getFullYear();
+---
+<footer class="pied">
+  <div class="conteneur pied-grille">
+    <div class="pied-marque">
+      <a class="marque" href={path('home', lang)} aria-label={ui.homeLabel}>
+        <Logo size={28} />
+        <span class="logotype" aria-hidden="true">HIRZLA</span>
+      </a>
+      <p class="petit texte-secondaire">{ENTITY_DESCRIPTIONS[lang]}</p>
+      <p class="petit texte-secondaire">{f.anssi}</p>
+    </div>
+
+    <nav aria-label={f.product}>
+      <h2 class="pied-titre">{f.product}</h2>
+      <ul>
+        <li><a href={href('securite', lang)}>{f.securityCrypto}</a></li>
+        <li><a href={href('serveur', lang)}>{f.serverMode}</a></li>
+        <li><a href={href('telecharger', lang)}>{fill(f.downloadVersion, { version: release.version })}</a></li>
+        <li><a href={CHANGELOG_URL}>{f.releaseNotes}</a></li>
+        <li><a href={docs('/', lang)}>{f.documentation}</a></li>
+        <li><a href={REPO_URL}>{f.sourceCode}</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label={f.solutions}>
+      <h2 class="pied-titre">{f.solutions}</h2>
+      <ul>
+        {SOLUTIONS_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label={f.resources}>
+      <h2 class="pied-titre">{f.resources}</h2>
+      <ul>
+        {GUIDES_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label={f.information}>
+      <h2 class="pied-titre">{f.information}</h2>
+      <ul>
+        <li><a href={href('contact', lang)}>{f.contact}</a></li>
+        <li><a href={href('signaler', lang)}>{f.report}</a></li>
+        <li><a href={path('codeSigning', lang)} hreflang="en" lang={lang === 'en' ? undefined : 'en'}>Code signing policy</a></li>
+        <li><a href={href('licence', lang)}>{f.licence}</a></li>
+        <li><a href={href('mentionsLegales', lang)}>{f.legal}</a></li>
+        <li><a href={href('confidentialite', lang)}>{f.privacy}</a></li>
+        <li><a href={href('accessibilite', lang)}>{f.accessibility}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="conteneur pied-bas petit texte-secondaire">
+    <p>{f.freeSoftware}</p>
+    <LangSwitcher lang={lang} alternates={alternates} variant="footer" />
+    <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · © {year} Hirzla</p>
+  </div>
+</footer>
+
+<style>
+  .pied { border-top: 1px solid var(--hz-bordure); padding-block: 3.5rem 2rem; margin-top: auto; }
+  .pied-grille { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .pied-marque { grid-column: span 2; max-width: 24rem; }
+  @media (max-width: 40rem) { .pied-marque { grid-column: auto; } }
+  .marque { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--hz-texte); text-decoration: none; margin-bottom: 1rem; }
+  .logotype { font: 600 1.05rem/1 var(--hz-font-titre); letter-spacing: 0.06em; }
+  .pied-titre { font: 500 0.95rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.75rem; letter-spacing: 0; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  ul a { color: var(--hz-texte); text-decoration: none; font-size: 0.95rem; }
+  ul a:hover { text-decoration: underline; }
+  .pied-bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--hz-bordure); }
+  .pied-bas p { margin: 0; }
+</style>

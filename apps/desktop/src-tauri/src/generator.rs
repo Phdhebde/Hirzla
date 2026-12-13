@@ -17,8 +17,7 @@ use crate::error::DesktopError;
 /// Most values asked in one batch.
 pub const MAX_BATCH: u8 = 10;
 
-const REFUSED: &str = "Ces réglages sont refusés : ils sont hors limites, se contredisent, ou \
-                       leurs règles écartent presque tous les tirages.";
+const REFUSED: &str = "invalid.generator";
 
 /// Settings of the generator as the interface sends and receives them. Not secret.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -155,9 +154,7 @@ impl GeneratorSpec {
             } => {
                 let mut chars = separator.chars();
                 let (Some(separator), None) = (chars.next(), chars.next()) else {
-                    return Err(DesktopError::Invalid(
-                        "Le séparateur est un seul caractère.",
-                    ));
+                    return Err(DesktopError::Invalid("invalid.separator"));
                 };
                 Spec::Passphrase {
                     words: *words,
@@ -353,7 +350,7 @@ impl AppState {
     /// [`DesktopError`].
     pub fn generate_with(&self, spec: &GeneratorSpec, count: u8) -> Result<Batch, DesktopError> {
         if !(1..=MAX_BATCH).contains(&count) {
-            return Err(DesktopError::Invalid("Un lot compte de 1 à 10 valeurs."));
+            return Err(DesktopError::Invalid("invalid.batch_size"));
         }
         let request = Request::GenerateWith {
             spec: spec.to_core()?,
@@ -386,7 +383,7 @@ impl AppState {
         let value = guard(&self.generated_batch)
             .get(usize::from(index))
             .cloned()
-            .ok_or(DesktopError::Invalid("Aucune valeur générée à copier."))?;
+            .ok_or(DesktopError::Invalid("invalid.no_generated_value"))?;
         let delay = self
             .with_link(|l| l.status())
             .map_or(0, |s| s.clipboard_clear_s);

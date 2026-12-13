@@ -77,7 +77,7 @@ fn launch(address: &str) -> Result<(), DesktopError> {
     command
         .spawn()
         .map(drop)
-        .map_err(|_| DesktopError::Invalid("Le navigateur n'a pas pu être ouvert."))
+        .map_err(|_| DesktopError::Invalid("invalid.browser_unavailable"))
 }
 
 #[cfg(target_os = "macos")]

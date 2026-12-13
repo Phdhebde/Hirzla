@@ -2,9 +2,12 @@
 
 ## Signaler une vulnérabilité
 
-N'ouvrez pas de ticket public. Utilisez le signalement privé de GitHub :
+N'ouvrez pas de ticket public. Utilisez de préférence le signalement privé de GitHub :
 [signaler une vulnérabilité](https://github.com/Phdhebde/Hirzla/security/advisories/new)
 (onglet *Security* › *Report a vulnerability*).
+
+Sans compte GitHub, écrivez à **contact@hirzla.fr**, avec « Sécurité » dans l'objet. Pour un
+message chiffré, utilisez la clé GPG de livraison ci-dessous dès sa publication dans `docs/cles/`.
 
 Indiquez la version, le système, les étapes de reproduction et l'impact estimé.
 Nous accusons réception sous 3 jours ouvrés.

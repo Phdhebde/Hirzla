@@ -25,6 +25,7 @@ use crate::codesign::{self, ClientSignatures, SignatureMode};
 use crate::connections::proto::{is_connection_request, ConnectionReply, ConnectionRequest};
 use crate::events::{Event, LockReason, Log, Refusal, VaultRefusal};
 use crate::folders::proto::{is_folder_request, FolderReply, FolderRequest};
+use crate::i18n::{tr, trf};
 use crate::locker_export::proto::{is_export_request, ExportCode, ExportReply, ExportRequest};
 use crate::locker_export::service as export_service;
 use crate::methods::proto::{is_method_request, MethodCode, MethodReply, MethodRequest};
@@ -109,10 +110,10 @@ pub struct Options {
     pub client_manifest: Option<PathBuf>,
 }
 
-const USAGE: &str = "Usage : hirzla-core [--socket POINT] [--vault FICHIER] [--vault-id HEX] \
-[--provisional] [--log FICHIER] [--allow-exe EXÉCUTABLE]... [--allow-browser-exe EXÉCUTABLE]... [--auto-lock SECONDES] \
-[--hornn-issuer HEX --hornn-key FICHIER] [--client-signatures required|off] \
-[--publisher-key FICHIER] [--client-manifest FICHIER]";
+/// The usage line, in the current language (ADR 0096); the options never change.
+fn usage() -> String {
+    tr("usage")
+}
 
 /// The default vault file: `$XDG_DATA_HOME/hirzla/coffre.hirzla` (or
 /// `~/.local/share/hirzla/…`) on Linux, `~/Library/Application Support/Hirzla/coffre.hirzla`
@@ -141,7 +142,8 @@ pub fn default_vault_path() -> Option<PathBuf> {
 /// of that vault (`docs/api-locale.md` § 25.2).
 ///
 /// # Errors
-/// A message for the user, in French.
+/// A message for the user, in the current language (French unless the entry point chose
+/// another).
 pub fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<Options, String> {
     let mut endpoint = std::env::var_os("HIRZLA_SOCKET");
     let mut vault = std::env::var_os("HIRZLA_VAULT").map(PathBuf::from);
@@ -160,7 +162,7 @@ pub fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<Options, S
     while let Some(arg) = it.next() {
         let mut value = |name: &str| {
             it.next()
-                .ok_or_else(|| format!("{name} attend une valeur. {USAGE}"))
+                .ok_or_else(|| trf("arg.needs_value", &[("option", &name), ("usage", &usage())]))
         };
         match arg.to_str() {
             Some("--socket") => endpoint = Some(value("--socket")?),
@@ -170,7 +172,7 @@ pub fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<Options, S
                 vault_id = Some(
                     v.to_str()
                         .and_then(parse_id16)
-                        .ok_or_else(|| "--vault-id attend 32 chiffres hexadécimaux.".to_owned())?,
+                        .ok_or_else(|| tr("arg.vault_id"))?,
                 );
             }
             Some("--provisional") => provisional = true,
@@ -187,37 +189,30 @@ pub fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<Options, S
                     .to_str()
                     .and_then(|s| s.parse().ok())
                     .filter(|s| (1..=86_400).contains(s))
-                    .ok_or_else(|| {
-                        "--auto-lock attend un nombre de secondes entre 1 et 86400.".to_owned()
-                    })?;
+                    .ok_or_else(|| tr("arg.auto_lock"))?;
                 auto_lock = Some(Duration::from_secs(s));
             }
             Some("--hornn-issuer") => {
                 let v = value("--hornn-issuer")?;
-                hornn_issuer =
-                    Some(v.to_str().and_then(parse_id16).ok_or_else(|| {
-                        "--hornn-issuer attend 32 chiffres hexadécimaux.".to_owned()
-                    })?);
+                hornn_issuer = Some(
+                    v.to_str()
+                        .and_then(parse_id16)
+                        .ok_or_else(|| tr("arg.hornn_issuer"))?,
+                );
             }
             Some("--hornn-key") => hornn_key = Some(PathBuf::from(value("--hornn-key")?)),
             Some("--client-signatures") => {
                 client_signatures = match value("--client-signatures")?.to_str() {
                     Some("required") => SignatureMode::Required,
                     Some("off") if release::DELIVERY_BUILD => {
-                        return Err(
-                            "--client-signatures off : refusé dans une version de livraison."
-                                .to_owned(),
-                        )
+                        return Err(tr("arg.signatures_off_delivery"))
                     }
                     Some("off") => SignatureMode::Off,
-                    _ => return Err("--client-signatures attend required ou off.".to_owned()),
+                    _ => return Err(tr("arg.signatures_value")),
                 };
             }
             Some("--publisher-key") if release::DELIVERY_BUILD => {
-                return Err(
-                    "--publisher-key : refusé dans une version de livraison (clés compilées)."
-                        .to_owned(),
-                )
+                return Err(tr("arg.publisher_key_delivery"))
             }
             Some("--publisher-key") => {
                 publisher_key = Some(PathBuf::from(value("--publisher-key")?));
@@ -228,35 +223,28 @@ pub fn parse_args(args: impl IntoIterator<Item = OsString>) -> Result<Options, S
                     || value("--client-manifest"),
                 )?);
             }
-            Some("--help") | Some("-h") => return Err(USAGE.to_owned()),
-            _ => return Err(format!("argument inconnu. {USAGE}")),
+            Some("--help") | Some("-h") => return Err(usage()),
+            _ => return Err(trf("arg.unknown", &[("usage", &usage())])),
         }
     }
     // A provisional core is told where to listen and where to create: it has no vault
     // identifier yet, and never the default vault location by omission (§ 25.9).
     if provisional && (vault_id.is_some() || endpoint.is_none() || vault.is_none()) {
-        return Err(format!(
-            "--provisional exige --socket et --vault, et ne se combine pas avec --vault-id. \
-             {USAGE}"
-        ));
+        return Err(trf("arg.provisional", &[("usage", &usage())]));
     }
     let endpoint = match (endpoint, &vault_id) {
-        (Some(e), _) => {
-            Endpoint::parse(&e).map_err(|_| "point de connexion invalide.".to_owned())?
-        }
+        (Some(e), _) => Endpoint::parse(&e).map_err(|_| tr("arg.bad_endpoint"))?,
         // The core of a registered vault listens on the endpoint of that vault.
-        (None, Some(id)) => Endpoint::for_vault(id)
-            .map_err(|_| "impossible de déterminer le point de connexion.".to_owned())?,
-        (None, None) => Endpoint::default_for_user()
-            .map_err(|_| "impossible de déterminer le point de connexion.".to_owned())?,
+        (None, Some(id)) => Endpoint::for_vault(id).map_err(|_| tr("arg.no_endpoint"))?,
+        (None, None) => Endpoint::default_for_user().map_err(|_| tr("arg.no_endpoint"))?,
     };
-    let vault = vault.or_else(default_vault_path).ok_or_else(|| {
-        "impossible de déterminer l'emplacement du coffre ; utilisez --vault.".to_owned()
-    })?;
+    let vault = vault
+        .or_else(default_vault_path)
+        .ok_or_else(|| tr("arg.no_vault_path"))?;
     let hornn = match (hornn_issuer, hornn_key) {
         (Some(i), Some(k)) => Some((i, k)),
         (None, None) => None,
-        _ => return Err("--hornn-issuer et --hornn-key vont ensemble.".to_owned()),
+        _ => return Err(tr("arg.hornn_pair")),
     };
     Ok(Options {
         clients: ClientPolicy::Executables,
@@ -283,11 +271,7 @@ fn client_manifest_option(
     value: impl FnOnce() -> Result<OsString, String>,
 ) -> Result<PathBuf, String> {
     if !allowed {
-        return Err(
-            "--client-manifest : refusé dans une version de livraison (manifeste lu \
-             à son emplacement par défaut seulement)."
-                .to_owned(),
-        );
+        return Err(tr("arg.manifest_delivery"));
     }
     value().map(PathBuf::from)
 }
@@ -313,8 +297,8 @@ fn load_hornn(issuer: Id16, key: &PathBuf) -> Result<HornnTrust, String> {
     let mut bytes = Vec::new();
     std::fs::File::open(key)
         .and_then(|f| f.take(HORNN_KEY_READ_LIMIT).read_to_end(&mut bytes))
-        .map_err(|_| "impossible de lire la clé de Hornn.".to_owned())?;
-    HornnTrust::new(issuer, &bytes).map_err(|_| "clé de Hornn invalide.".to_owned())
+        .map_err(|_| tr("start.hornn_unreadable"))?;
+    HornnTrust::new(issuer, &bytes).map_err(|_| tr("start.hornn_invalid"))
 }
 
 fn open_log(path: Option<&PathBuf>) -> std::io::Result<Box<dyn std::io::Write + Send>> {
@@ -336,24 +320,26 @@ fn open_log(path: Option<&PathBuf>) -> std::io::Result<Box<dyn std::io::Write + 
 /// Entry point of `hirzla-core`. Hardens the process before anything else.
 pub fn main() -> ExitCode {
     let hardening = platform::harden_process();
+    // The language of the messages on standard error (ADR 0096), never of the core's log.
+    hirzla_i18n::set_current(hirzla_i18n::Locale::for_command_line());
     let options = match parse_args(std::env::args_os().skip(1)) {
         Ok(o) => o,
         Err(msg) => {
-            eprintln!("hirzla-core : {msg}");
+            eprintln!("{}", trf("error", &[("message", &msg)]));
             return ExitCode::from(2);
         }
     };
     let log = match open_log(options.log.as_ref()) {
         Ok(l) => Arc::new(Log::new(l)),
         Err(_) => {
-            eprintln!("hirzla-core : impossible d'ouvrir le journal.");
+            eprintln!("{}", trf("error", &[("message", &tr("start.log"))]));
             return ExitCode::from(1);
         }
     };
     match run(&options, hardening, &log) {
         Ok(()) => ExitCode::SUCCESS,
         Err(msg) => {
-            eprintln!("hirzla-core : {msg}");
+            eprintln!("{}", trf("error", &[("message", &msg)]));
             ExitCode::from(1)
         }
     }
@@ -561,12 +547,9 @@ fn end_process() {
 /// Runs the core until a `Shutdown` request.
 ///
 /// # Errors
-/// A message for the user, in French, if the endpoint cannot be opened.
+/// A message for the user, in the current language, if the endpoint cannot be opened.
 pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Result<(), String> {
-    let me = || {
-        std::env::current_exe()
-            .map_err(|_| "impossible de déterminer l'exécutable du noyau.".to_owned())
-    };
+    let me = || std::env::current_exe().map_err(|_| tr("start.no_executable"));
     let gate = match options.clients {
         ClientPolicy::Executables => Gate::Executables {
             allow: match &options.allow {
@@ -604,16 +587,11 @@ pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Res
     if let Some(expected) = &options.vault_id {
         if let Some(reason) = vault_file_refusal(&options.vault, expected) {
             log.record(Event::VaultRefused { reason });
-            return Err(match reason {
-                VaultRefusal::Absent => "aucun coffre à l'emplacement inscrit.",
-                VaultRefusal::Unreadable => {
-                    "le fichier à l'emplacement inscrit n'est pas un coffre lisible."
-                }
-                VaultRefusal::IdMismatch | VaultRefusal::Exists => {
-                    "le coffre à cet emplacement n'est pas celui qui est inscrit."
-                }
-            }
-            .to_owned());
+            return Err(tr(match reason {
+                VaultRefusal::Absent => "start.vault_absent",
+                VaultRefusal::Unreadable => "start.vault_unreadable",
+                VaultRefusal::IdMismatch | VaultRefusal::Exists => "start.vault_other",
+            }));
         }
     }
     // A provisional core only creates (§ 25.9): with anything at the vault path it would
@@ -627,16 +605,14 @@ pub fn run(options: &Options, hardening: HardeningReport, log: &Arc<Log>) -> Res
         log.record(Event::VaultRefused {
             reason: VaultRefusal::Exists,
         });
-        return Err("un fichier existe déjà là où le coffre doit être créé.".to_owned());
+        return Err(tr("start.vault_exists"));
     }
-    let mut listener = Listener::bind(&options.endpoint).map_err(|e| match e {
-        crate::transport::TransportError::InUse => {
-            "un noyau est déjà à l'écoute sur ce point de connexion.".to_owned()
-        }
-        crate::transport::TransportError::Unsafe => {
-            "le répertoire du point de connexion n'est pas réservé à l'utilisateur.".to_owned()
-        }
-        _ => "impossible d'ouvrir le point de connexion.".to_owned(),
+    let mut listener = Listener::bind(&options.endpoint).map_err(|e| {
+        tr(match e {
+            crate::transport::TransportError::InUse => "start.in_use",
+            crate::transport::TransportError::Unsafe => "start.unsafe_dir",
+            _ => "start.cannot_listen",
+        })
     })?;
     log.record(Event::Started {
         pid: std::process::id(),
@@ -779,41 +755,23 @@ fn client_signatures(
         return Ok(ClientSignatures::off());
     }
     let keys = match &options.publisher_key {
-        Some(path) => PublisherKeys::from_file(path)
-            .map_err(|_| "clé d'éditeur illisible ou invalide.".to_owned())?,
-        None => {
-            PublisherKeys::compiled().map_err(|_| "clé d'éditeur compilée invalide.".to_owned())?
-        }
+        Some(path) => PublisherKeys::from_file(path).map_err(|_| tr("sig.publisher_key_file"))?,
+        None => PublisherKeys::compiled().map_err(|_| tr("sig.publisher_key_compiled"))?,
     };
     let manifest = options
         .client_manifest
         .clone()
         .unwrap_or_else(|| codesign::default_manifest_path(core_executable));
     ClientSignatures::setup(SignatureMode::Required, &manifest, &keys).map_err(|e| match e {
-        codesign::SetupError::CoreNotSigned => {
-            "signature des clients exigée (signature du système), mais le noyau n'est pas signé."
-                .to_owned()
-        }
-        codesign::SetupError::NoPublisherKey => {
-            "signature des clients exigée, mais aucune clé d'éditeur n'est disponible.".to_owned()
-        }
-        codesign::SetupError::Manifest(_) => {
-            "signature des clients exigée, mais le manifeste des clients est absent ou refusé."
-                .to_owned()
-        }
-        codesign::SetupError::ManifestNotProtected => {
-            "signature des clients exigée, mais le manifeste des clients n'est pas protégé \
-             (propriétaire root exigé, modifiable par root seul)."
-                .to_owned()
-        }
-        codesign::SetupError::ManifestVersion => format!(
-            "signature des clients exigée, mais le manifeste des clients n'est pas celui de \
-             la version {} du noyau : réinstallez la version complète.",
-            release::Version::current()
+        codesign::SetupError::CoreNotSigned => tr("sig.core_not_signed"),
+        codesign::SetupError::NoPublisherKey => tr("sig.no_publisher_key"),
+        codesign::SetupError::Manifest(_) => tr("sig.manifest"),
+        codesign::SetupError::ManifestNotProtected => tr("sig.manifest_not_protected"),
+        codesign::SetupError::ManifestVersion => trf(
+            "sig.manifest_version",
+            &[("version", &release::Version::current())],
         ),
-        codesign::SetupError::Unsupported => {
-            "signature des clients exigée, mais ce système ne permet pas de la vérifier.".to_owned()
-        }
+        codesign::SetupError::Unsupported => tr("sig.unsupported"),
     })
 }
 

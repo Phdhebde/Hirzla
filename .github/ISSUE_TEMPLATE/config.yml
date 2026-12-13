@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/Phdhebde/Hirzla/security/advisories/new
     about: Signalement privé. N'ouvrez jamais de ticket public pour une faille. / Private report, never a public issue.
   - name: Documentation et questions fréquentes
-    url: https://phdhebde.github.io/Hirzla/aide/faq/
+    url: https://docs.hirzla.fr/aide/faq/
     about: Installation, utilisation et administration du serveur.

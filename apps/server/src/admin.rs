@@ -1,5 +1,5 @@
-//! `hirzlad admin`: the administration tool of the server (ADR 0053), in French, over the
-//! administration port (TLS 1.3 hybrid, administrator certificate).
+//! `hirzlad admin`: the administration tool of the server (ADR 0053), in the language of the
+//! interface (ADR 0096; French is the reference), over the administration port (TLS 1.3 hybrid, administrator certificate).
 //!
 //! ```text
 //! hirzlad admin etat              OPTIONS
@@ -41,30 +41,7 @@ use hirzla_server::{tls, ServerError};
 use hirzla_vault::model::MemberKeys;
 use zeroize::Zeroizing;
 
-/// Usage of `hirzlad admin`, in French.
-pub const USAGE: &str = "usage :
-  hirzlad admin etat              OPTIONS
-        État du sceau : scellé ou descellé, parts reçues, empreinte de la clé du serveur.
-  hirzlad admin desceller         OPTIONS --part FICHIER
-        Remet la part d'un dépositaire (fichier share-N.bin de « hirzlad init »).
-  hirzlad admin creer-compte      OPTIONS --membre FICHIER [--empreinte EMPREINTE]
-        Crée le compte d'un membre à partir de sa clé publique (« hirzla serveur
-        identite --sortie »). Avec --empreinte, refuse une clé d'une autre empreinte.
-  hirzlad admin casier-de-politique OPTIONS --casier ID --empreinte EMPREINTE
-        Enregistre le casier de politique de l'organisation, une seule fois : identifiant
-        (32 caractères hexadécimaux) et empreinte donnés par un propriétaire de
-        l'organisation (« hirzla organisation creer-politique »).
-  hirzlad admin point-de-controle OPTIONS --sortie FICHIER
-        Fait signer un point de contrôle du journal d'audit et l'écrit dans FICHIER.
-  hirzlad admin arreter           OPTIONS
-        Arrête le serveur proprement.
-
-OPTIONS (toutes obligatoires) :
-  --serveur IP:PORT   adresse du port d'administration (une adresse IP, jamais un nom)
-  --nom NOM           nom inscrit dans le certificat TLS du serveur
-  --ac PEM            autorité de certification qui a émis le certificat du serveur
-  --certificat PEM    votre certificat d'administrateur
-  --cle PEM           la clé privée de ce certificat";
+use crate::i18n::{tr, trf, trp};
 
 /// Largest share file accepted (a share is a few kilobytes; the server takes 64 KiB).
 const MAX_SHARE: u64 = 64 * 1024;
@@ -74,14 +51,18 @@ const MAX_MEMBER_KEYS: u64 = 64 * 1024;
 const FINGERPRINT_LEN: usize = 20;
 const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
-/// Runs `hirzlad admin …` and returns the text for the operator, or an error message in
-/// French.
+/// Runs `hirzlad admin …` and returns the text for the operator, or an error message, in the
+/// current language.
 ///
 /// # Errors
 /// A message for the operator.
 pub fn run(args: &[String]) -> Result<String, String> {
     let Some((command, rest)) = args.split_first() else {
-        return Err(format!("commande manquante.\n{USAGE}"));
+        return Err(format!(
+            "{}\n{}",
+            tr("admin.missing_command"),
+            tr("admin.usage")
+        ));
     };
     let o = options(rest)?;
     let allowed: &[&str] = match command.as_str() {
@@ -90,59 +71,73 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "creer-compte" => &["membre", "empreinte"],
         "casier-de-politique" => &["casier", "empreinte"],
         "point-de-controle" => &["sortie"],
-        _ => return Err(format!("commande inconnue : {command}.\n{USAGE}")),
+        _ => {
+            return Err(format!(
+                "{}\n{}",
+                trf("admin.unknown_command", &[("command", command)]),
+                tr("admin.usage")
+            ))
+        }
     };
     for k in o.keys() {
         let common = ["serveur", "nom", "ac", "certificat", "cle"];
         if !common.contains(&k.as_str()) && !allowed.contains(&k.as_str()) {
-            return Err(format!("option inconnue pour {command} : --{k}."));
+            return Err(trf(
+                "admin.unknown_option",
+                &[("command", command), ("option", k)],
+            ));
         }
     }
     // Read and check the local files before connecting: nothing is sent on a bad input.
     match command.as_str() {
         "desceller" => {
-            let share = read_limited(Path::new(get(&o, "part")?), MAX_SHARE, "part")?;
+            let share = read_limited(Path::new(get(&o, "part")?), MAX_SHARE, FileKind::Share)?;
             let mut c = connect(&o)?;
             let st = c.unseal(&share).map_err(|e| refused(&e, "part"))?;
-            Ok(format!("Part acceptée.\n{}", status_text(&st)))
+            Ok(format!(
+                "{}\n{}",
+                tr("admin.share_accepted"),
+                status_text(&st)
+            ))
         }
         "creer-compte" => {
-            let bytes = read_limited(Path::new(get(&o, "membre")?), MAX_MEMBER_KEYS, "clé")?;
+            let bytes = read_limited(
+                Path::new(get(&o, "membre")?),
+                MAX_MEMBER_KEYS,
+                FileKind::MemberKeys,
+            )?;
             let keys = member_keys(&bytes)?;
             let fp = fingerprint(&keys.sig);
             if let Some(expected) = o.get("empreinte") {
                 if normalise(expected).as_deref() != Some(fp.as_str()) {
-                    return Err(format!(
-                        "empreinte différente : le fichier porte la clé {}. Aucun compte n'a \
-                         été créé ; vérifiez le fichier avec le membre.",
-                        grouped(&fp)
+                    return Err(trf(
+                        "admin.fingerprint_mismatch_file",
+                        &[("fingerprint", &grouped(&fp))],
                     ));
                 }
             }
             let mut c = connect(&o)?;
             let (account, index) = c.create_account(&keys).map_err(|e| refused(&e, "compte"))?;
-            Ok(format!(
-                "Compte créé.\nMembre : {}\nEmpreinte de la clé de membre : {}\nCompte : {}\n\
-                 Rang dans le journal des clés : {index}",
-                hex(&keys.member),
-                grouped(&fp),
-                hex(&account),
+            Ok(trf(
+                "admin.account_created",
+                &[
+                    ("member", &hex(&keys.member)),
+                    ("fingerprint", &grouped(&fp)),
+                    ("account", &hex(&account)),
+                    ("index", &index),
+                ],
             ))
         }
         "casier-de-politique" => {
             let locker = locker_id(get(&o, "casier")?)?;
-            let fp = normalise(get(&o, "empreinte")?).ok_or_else(|| {
-                "empreinte non valide : 20 caractères (lettres A à Z, chiffres 2 à 7).".to_owned()
-            })?;
+            let fp =
+                normalise(get(&o, "empreinte")?).ok_or_else(|| tr("admin.invalid_fingerprint"))?;
             let mut c = connect(&o)?;
             c.register_policy_locker(&locker, &fp)
                 .map_err(|e| refused(&e, "casier"))?;
-            Ok(format!(
-                "Casier de politique enregistré.\nCasier : {}\nEmpreinte : {}\nLes liens \
-                 d'invitation (« hirzlad invitation ») le portent désormais ; les postes déjà \
-                 enrôlés l'apprennent à leur prochaine synchronisation.",
-                hex(&locker),
-                grouped(&fp)
+            Ok(trf(
+                "admin.policy_registered",
+                &[("locker", &hex(&locker)), ("fingerprint", &grouped(&fp))],
             ))
         }
         "point-de-controle" => {
@@ -150,16 +145,15 @@ pub fn run(args: &[String]) -> Result<String, String> {
             let mut c = connect(&o)?;
             let cp = c.checkpoint().map_err(|e| refused(&e, "point"))?;
             write_new(out, &cp)?;
-            Ok(format!(
-                "Point de contrôle signé écrit dans {} ({} octets). Vérifiez-le avec \
-                 hirzla-audit-verify.",
-                out.display(),
-                cp.len()
+            Ok(trp(
+                "admin.checkpoint_written",
+                cp.len() as u64,
+                &[("path", &out.display())],
             ))
         }
         "arreter" => {
             connect(&o)?.shutdown().map_err(|e| refused(&e, "arrêt"))?;
-            Ok("Arrêt demandé : le serveur termine ses connexions puis s'arrête.".to_owned())
+            Ok(tr("admin.shutdown_requested"))
         }
         _ => {
             let st = connect(&o)?.status().map_err(|e| refused(&e, "état"))?;
@@ -173,90 +167,81 @@ fn options(args: &[String]) -> Result<BTreeMap<String, String>, String> {
     let mut it = args.iter();
     while let Some(k) = it.next() {
         let Some(name) = k.strip_prefix("--") else {
-            return Err(format!("argument inattendu : {k}."));
+            return Err(trf("admin.unexpected_argument", &[("argument", k)]));
         };
         let v = it
             .next()
-            .ok_or_else(|| format!("valeur manquante pour --{name}."))?;
+            .ok_or_else(|| trf("admin.missing_value", &[("option", &name)]))?;
         if m.insert(name.to_owned(), v.clone()).is_some() {
-            return Err(format!("option répétée : --{name}."));
+            return Err(trf("admin.repeated_option", &[("option", &name)]));
         }
     }
     Ok(m)
 }
 
 fn get<'a>(o: &'a BTreeMap<String, String>, k: &str) -> Result<&'a str, String> {
-    o.get(k)
-        .map(String::as_str)
-        .ok_or_else(|| format!("option manquante : --{k}.\n{USAGE}"))
+    o.get(k).map(String::as_str).ok_or_else(|| {
+        format!(
+            "{}\n{}",
+            trf("admin.missing_option", &[("option", &k)]),
+            tr("admin.usage")
+        )
+    })
 }
 
 fn connect(o: &BTreeMap<String, String>) -> Result<AdminClient, String> {
     let addr: SocketAddr = get(o, "serveur")?
         .parse()
-        .map_err(|_| "--serveur attend une adresse IP:PORT, jamais un nom.".to_owned())?;
+        .map_err(|_| tr("admin.bad_address"))?;
     let name = get(o, "nom")?;
     let roots = tls::load_certs(Path::new(get(o, "ac")?))
         .and_then(tls::roots)
-        .map_err(|_| "autorité de certification illisible (--ac).".to_owned())?;
+        .map_err(|_| tr("admin.unreadable_ca"))?;
     let certs = tls::load_certs(Path::new(get(o, "certificat")?))
-        .map_err(|_| "certificat d'administrateur illisible (--certificat).".to_owned())?;
-    let key = tls::load_key(Path::new(get(o, "cle")?))
-        .map_err(|_| "clé privée illisible (--cle).".to_owned())?;
+        .map_err(|_| tr("admin.unreadable_certificate"))?;
+    let key = tls::load_key(Path::new(get(o, "cle")?)).map_err(|_| tr("admin.unreadable_key"))?;
     let config = tls::client_config(roots, Some((certs, key)))
-        .map_err(|_| "certificat ou clé d'administrateur refusés.".to_owned())?;
-    AdminClient::connect(addr, name, &config).map_err(|_| {
-        "connexion impossible : serveur injoignable, certificat du serveur non reconnu ou \
-         certificat d'administrateur refusé."
-            .to_owned()
-    })
+        .map_err(|_| tr("admin.credentials_refused"))?;
+    AdminClient::connect(addr, name, &config).map_err(|_| tr("admin.connection_failed"))
 }
 
 /// The operator's message for a refusal; never a detail of the input.
 fn refused(e: &ServerError, what: &str) -> String {
-    match (e, what) {
-        (ServerError::Refused(code::AUTH), "part") => {
-            "part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise."
-                .to_owned()
-        }
-        (ServerError::Refused(code::ACCESS), "compte") => {
-            "compte refusé : clé de membre non valide ou déjà inscrite.".to_owned()
-        }
-        (ServerError::Refused(code::ACCESS), "casier") => {
-            "casier refusé : aucun casier partagé de cet identifiant sur ce serveur.".to_owned()
-        }
-        (ServerError::Refused(code::SIGNATURE), "casier") => {
-            "empreinte différente : ce casier ne redonne pas cette empreinte. Rien n'a été \
-             enregistré ; vérifiez l'empreinte avec le propriétaire."
-                .to_owned()
-        }
-        (ServerError::Refused(code::FORK), "casier") => {
-            "un casier de politique est déjà enregistré : il ne change jamais (changer de \
-             casier, c'est changer d'organisation)."
-                .to_owned()
-        }
-        (ServerError::Refused(code::UNAVAILABLE), "part") => {
-            "le serveur n'a pas pu se desceller (stockage indisponible).".to_owned()
-        }
-        (ServerError::Refused(code::UNAVAILABLE), _) => {
-            "le serveur est scellé ou indisponible : descellez-le d'abord.".to_owned()
-        }
-        (ServerError::Refused(_), _) => "requête refusée par le serveur.".to_owned(),
-        _ => "échange interrompu avec le serveur.".to_owned(),
-    }
+    let key = match (e, what) {
+        (ServerError::Refused(code::AUTH), "part") => "admin.refused.share",
+        (ServerError::Refused(code::ACCESS), "compte") => "admin.refused.account",
+        (ServerError::Refused(code::ACCESS), "casier") => "admin.refused.locker_unknown",
+        (ServerError::Refused(code::SIGNATURE), "casier") => "admin.refused.locker_fingerprint",
+        (ServerError::Refused(code::FORK), "casier") => "admin.refused.locker_registered",
+        (ServerError::Refused(code::UNAVAILABLE), "part") => "admin.refused.unseal_failed",
+        (ServerError::Refused(code::UNAVAILABLE), _) => "admin.refused.sealed",
+        (ServerError::Refused(_), _) => "admin.refused.generic",
+        _ => "admin.interrupted",
+    };
+    tr(key)
+}
+
+/// What a file read by [`read_limited`] holds, for its messages.
+#[derive(Clone, Copy)]
+enum FileKind {
+    /// A custodian share (`desceller`).
+    Share,
+    /// Public member keys (`creer-compte`).
+    MemberKeys,
 }
 
 /// Reads a whole file of at most `max` bytes into an erasing buffer.
-fn read_limited(path: &Path, max: u64, what: &str) -> Result<Zeroizing<Vec<u8>>, String> {
+fn read_limited(path: &Path, max: u64, kind: FileKind) -> Result<Zeroizing<Vec<u8>>, String> {
+    let (unreadable, invalid) = match kind {
+        FileKind::Share => ("admin.unreadable_share_file", "admin.invalid_share_file"),
+        FileKind::MemberKeys => ("admin.unreadable_key_file", "admin.invalid_key_file"),
+    };
     let mut buf = Zeroizing::new(Vec::with_capacity(4096));
     std::fs::File::open(path)
         .and_then(|f| f.take(max + 1).read_to_end(&mut buf))
-        .map_err(|_| format!("fichier de {what} illisible : {}.", path.display()))?;
+        .map_err(|_| trf(unreadable, &[("path", &path.display())]))?;
     if buf.len() as u64 > max || buf.is_empty() {
-        return Err(format!(
-            "fichier de {what} non valide : {}.",
-            path.display()
-        ));
+        return Err(trf(invalid, &[("path", &path.display())]));
     }
     Ok(buf)
 }
@@ -265,10 +250,7 @@ fn member_keys(bytes: &[u8]) -> Result<MemberKeys, String> {
     hirzla_vault::cbor::decode(bytes)
         .ok()
         .and_then(|v| MemberKeys::from_value(&v).ok())
-        .ok_or_else(|| {
-            "fichier de clé de membre non valide (attendu : « hirzla serveur identite --sortie »)."
-                .to_owned()
-        })
+        .ok_or_else(|| tr("admin.invalid_member_keys"))
 }
 
 fn write_new(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -276,28 +258,34 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), String> {
         .write(true)
         .create_new(true)
         .open(path)
-        .map_err(|_| {
-            format!(
-                "écriture impossible (le fichier existe-t-il déjà ?) : {}.",
-                path.display()
-            )
-        })?;
+        .map_err(|_| trf("admin.write_exists", &[("path", &path.display())]))?;
     f.write_all(bytes)
         .and_then(|()| f.sync_all())
-        .map_err(|_| format!("écriture impossible : {}.", path.display()))
+        .map_err(|_| trf("admin.write_failed", &[("path", &path.display())]))
 }
 
 fn status_text(st: &AdminStatus) -> String {
-    let state = if st.sealed { "scellé" } else { "descellé" };
+    let state = tr(if st.sealed {
+        "admin.state.sealed"
+    } else {
+        "admin.state.unsealed"
+    });
     let shares = if st.threshold > 0 {
-        format!("{} sur {}", st.shares, st.threshold)
+        trf(
+            "admin.shares_of",
+            &[("shares", &st.shares), ("threshold", &st.threshold)],
+        )
     } else {
         st.shares.to_string()
     };
-    format!(
-        "État : {state}\nParts reçues : {shares}\nServeur : {}\nEmpreinte de la clé du serveur : {}",
-        hex(&st.server_id),
-        hex(&st.server_key_fingerprint)
+    trf(
+        "admin.status",
+        &[
+            ("state", &state),
+            ("shares", &shares),
+            ("server", &hex(&st.server_id)),
+            ("fingerprint", &hex(&st.server_key_fingerprint)),
+        ],
     )
 }
 
@@ -340,7 +328,7 @@ fn locker_id(typed: &str) -> Result<[u8; 16], String> {
         .bytes()
         .filter(|b| !b.is_ascii_whitespace() && *b != b'-')
         .collect();
-    let bad = || "identifiant de casier non valide : 32 caractères hexadécimaux.".to_owned();
+    let bad = || tr("admin.invalid_locker_id");
     if digits.len() != 32 {
         return Err(bad());
     }
@@ -390,6 +378,8 @@ mod tests {
 
     #[test]
     fn unknown_commands_and_options_are_refused_before_any_connection() {
+        // The French reference texts; the process-wide language is French in tests.
+        hirzla_i18n::set_current(hirzla_i18n::Locale::Fr);
         let s = |v: &[&str]| v.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
         assert!(run(&s(&[])).is_err());
         assert!(run(&s(&["inconnue"]))

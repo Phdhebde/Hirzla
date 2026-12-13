@@ -51,6 +51,7 @@ fn serve_args(pki: &Pki, data: &Path) -> Vec<String> {
 /// the bounds line it printed.
 fn start(pki: &Pki, data: &Path, extra: &[&str]) -> (Serve, SocketAddr, String) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+        .env("HIRZLA_LANG", "en")
         .args(serve_args(pki, data))
         .args(extra)
         .stdin(Stdio::null())
@@ -128,6 +129,7 @@ fn per_source_ceiling_from_the_command_line_is_applied() {
 /// Runs `hirzlad serve ARGS` expecting a refusal; returns standard error.
 fn refused(args: &[String]) -> String {
     let out = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+        .env("HIRZLA_LANG", "en")
         .args(args)
         .stdin(Stdio::null())
         .output()

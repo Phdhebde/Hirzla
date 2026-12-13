@@ -15,17 +15,13 @@ use crate::args::FolderCommand;
 use crate::{call, client_message, hex, refusal_message, resolve, say, server, term, Session};
 
 fn unexpected() -> String {
-    "réponse non valide du noyau.".into()
+    tr!("client.protocol")
 }
 
 fn folder_message(code: ErrorCode) -> String {
     match code {
-        ErrorCode::InvalidInput => "opération refusée : nom de dossier non valide (1 à 255 \
-             octets, sans caractère de contrôle), dossier d'un autre casier, déplacement sous \
-             lui-même, plus de 32 niveaux ou de 2 048 dossiers, ou écriture non permise dans ce \
-             casier."
-            .into(),
-        ErrorCode::NotFound => "dossier, secret ou casier introuvable.".into(),
+        ErrorCode::InvalidInput => tr!("folder.invalid"),
+        ErrorCode::NotFound => tr!("folder.not_found_any"),
         code => refusal_message(&ErrorReply::new(code)),
     }
 }
@@ -61,7 +57,7 @@ fn pick_locker(lockers: &[LockerEntry], typed: Option<&str>) -> Result<LockerEnt
             .iter()
             .find(|l| l.personal)
             .cloned()
-            .ok_or_else(|| "aucun casier personnel : précisez --casier.".to_owned());
+            .ok_or_else(|| tr!("folder.no_personal"));
     };
     let lower = typed.to_ascii_lowercase();
     let by_prefix = lower.len() >= 4 && lower.chars().all(|ch| ch.is_ascii_hexdigit());
@@ -77,10 +73,8 @@ fn pick_locker(lockers: &[LockerEntry], typed: Option<&str>) -> Result<LockerEnt
         .collect();
     match hits.as_slice() {
         [one] => Ok((*one).clone()),
-        [] => Err(format!("casier introuvable : {typed}.")),
-        _ => {
-            Err("plusieurs casiers correspondent : précisez avec le début de l'identifiant.".into())
-        }
+        [] => Err(tr!("folder.locker_not_found", locker = typed)),
+        _ => Err(tr!("folder.lockers_ambiguous")),
     }
 }
 
@@ -153,13 +147,8 @@ impl<'a> Folders<'a> {
             [] => Ok(None),
             [one] => Ok(Some(one.id)),
             _ => Err(match step {
-                Step::Id(p) => {
-                    format!("plusieurs dossiers commencent par #{p} : donnez plus de chiffres.")
-                }
-                Step::Name(n) => format!(
-                    "plusieurs dossiers « {n} » au même endroit : désignez-le par son \
-                     identifiant (#…, voir « hirzla dossier liste »)."
-                ),
+                Step::Id(p) => tr!("folder.id_ambiguous", prefix = p),
+                Step::Name(n) => tr!("folder.name_ambiguous", name = n),
             }),
         }
     }
@@ -170,7 +159,7 @@ impl<'a> Folders<'a> {
         for (i, s) in steps(path).iter().enumerate() {
             at = Some(
                 self.step(at, i == 0, s)?
-                    .ok_or_else(|| format!("dossier introuvable : {path}."))?,
+                    .ok_or_else(|| tr!("folder.not_found", path = path))?,
             );
         }
         Ok(at)
@@ -188,7 +177,7 @@ impl<'a> Folders<'a> {
                         .iter()
                         .map(|s| match s {
                             Step::Name(n) => Ok(*n),
-                            Step::Id(p) => Err(format!("dossier introuvable : #{p}.")),
+                            Step::Id(p) => Err(tr!("folder.not_found", path = format!("#{p}"))),
                         })
                         .collect::<Result<Vec<_>, _>>()?;
                     return Ok((at, rest));
@@ -258,9 +247,12 @@ fn print_tree(locker: &LockerEntry, tree: &LockerTree, entries: &[ListEntry]) {
     let mut out = std::io::stdout();
     let _ = writeln!(
         out,
-        "Casier « {} » : {} secret(s) à la racine.",
-        locker.name.as_str(),
-        count_of(&counts, None)
+        "{}",
+        trn!(
+            "folder.tree_root",
+            count_of(&counts, None),
+            locker = locker.name.as_str()
+        )
     );
     // Depth first, siblings in the order of the reply (by name, without case).
     let mut stack: Vec<(Id16, usize)> = folders
@@ -323,9 +315,9 @@ pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
             let (mut at, rest) = folders.existing(path)?;
             if rest.is_empty() {
                 return Err(if at.is_none() {
-                    "« dossier creer » attend un CHEMIN.".into()
+                    tr!("folder.create_needs_path")
                 } else {
-                    format!("le dossier existe déjà : {path}.")
+                    tr!("folder.exists", path = path)
                 });
             }
             for name in rest {
@@ -343,13 +335,13 @@ pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
                 at = Some(new);
             }
             let created = at.map(|a| hex(&a[..4])).unwrap_or_default();
-            say(&format!("Dossier créé (#{created})."));
+            say(&tr!("folder.created", id = created));
             Ok(())
         }
         FolderCommand::Rename { path, name, .. } => {
             let folder = folders
                 .resolve(path)?
-                .ok_or_else(|| "la racine d'un casier ne se renomme pas.".to_owned())?;
+                .ok_or_else(|| tr!("folder.root_rename"))?;
             call_folder(
                 &mut c,
                 &FolderRequest::Rename {
@@ -358,7 +350,7 @@ pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
                     name: z(name),
                 },
             )?;
-            say("Dossier renommé.");
+            say(&tr!("folder.renamed"));
             Ok(())
         }
         FolderCommand::Move {
@@ -366,10 +358,10 @@ pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
         } => {
             let folder = folders
                 .resolve(path)?
-                .ok_or_else(|| "la racine d'un casier ne se déplace pas.".to_owned())?;
+                .ok_or_else(|| tr!("folder.root_move"))?;
             let parent = folders.resolve(destination)?;
             if parent.is_some_and(|p| folders.subtree(folder).contains(&p)) {
-                return Err("un dossier ne se range pas sous lui-même.".into());
+                return Err(tr!("folder.under_itself"));
             }
             call_folder(
                 &mut c,
@@ -379,28 +371,28 @@ pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
                     parent,
                 },
             )?;
-            say("Dossier déplacé.");
+            say(&tr!("folder.moved"));
             Ok(())
         }
         FolderCommand::Delete { path, yes, .. } => {
             let folder = folders
                 .resolve(path)?
-                .ok_or_else(|| "la racine d'un casier ne se supprime pas.".to_owned())?;
+                .ok_or_else(|| tr!("folder.root_delete"))?;
             if !yes {
                 if !term::interactive() {
-                    return Err("confirmez la suppression avec --oui.".into());
+                    return Err(tr!("folder.confirm_with_yes"));
                 }
                 let under = folders.subtree(folder);
                 let counts = counts(&t, &entries);
                 let secrets: usize = under.iter().map(|f| count_of(&counts, Some(*f))).sum();
-                server::note(&format!(
-                    "« {} » et ses {} sous-dossier(s) seront supprimés ; {secrets} secret(s) \
-                     iront à la corbeille.",
-                    folders.path(folder),
-                    under.len() - 1
+                server::note(&tr!(
+                    "folder.delete_warning",
+                    path = folders.path(folder),
+                    subfolders = trn!("folder.subfolders", under.len() - 1),
+                    secrets = trn!("folder.secrets_to_trash", secrets)
                 ));
-                if !server::confirm("Supprimer ce dossier ? Tapez « oui » pour confirmer : ")? {
-                    say("Suppression abandonnée.");
+                if !server::confirm(&tr!("prompt.delete_folder"))? {
+                    say(&tr!("folder.delete_abandoned"));
                     return Ok(());
                 }
             }
@@ -409,9 +401,7 @@ pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
             else {
                 return Err(unexpected());
             };
-            say(&format!(
-                "Dossier supprimé ; {n} secret(s) mis à la corbeille."
-            ));
+            say(&trn!("folder.deleted", n));
             Ok(())
         }
     }
@@ -440,8 +430,8 @@ pub fn move_secret(
         },
     )?;
     say(&match folder {
-        Some(f) => format!("Secret rangé dans « {} ».", folders.path(f)),
-        None => "Secret rangé à la racine de son casier.".to_owned(),
+        Some(f) => tr!("folder.secret_moved", path = folders.path(f)),
+        None => tr!("folder.secret_moved_root"),
     });
     Ok(())
 }

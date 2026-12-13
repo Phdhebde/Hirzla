@@ -276,8 +276,8 @@ hirzla-audit-verify --key serveur.pub --export json journal > journal.jsonl
 Un export partiel (commencé par un point de contrôle d'ancrage) est signalé : l'outil indique
 les séquences absentes du fichier.
 
-Codes de sortie : 0 journal valide, 1 journal invalide (message en français avec le rang
-fautif), 2 erreur d'usage ou de lecture.
+Codes de sortie : 0 journal valide, 1 journal invalide (message dans la langue de l'interface,
+ADR 0096, avec le rang fautif), 2 erreur d'usage ou de lecture.
 
 ## 7. Intégration au noyau et au serveur
 

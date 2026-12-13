@@ -106,6 +106,7 @@
     "allow-search-vaults",
     "allow-get-preferences",
     "allow-set-preferences",
+    "allow-set-language",
     "allow-auto-type-available",
     "allow-auto-type-prepare",
     "allow-auto-type-confirm",

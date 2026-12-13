@@ -25,6 +25,8 @@ signature-systeme = ["hirzla-core/signature-systeme"]
 [dependencies]
 hirzla-core = { path = "../../crates/hirzla-core" }
 hirzla-crypto = { path = "../../crates/hirzla-crypto" }
+# ADR 0096: catalogs of the messages, choice of the language.
+hirzla-i18n = { path = "../../crates/hirzla-i18n" }
 hirzla-keystore = { path = "../../crates/hirzla-keystore" }
 hirzla-vault = { path = "../../crates/hirzla-vault" }
 zeroize = "1.8"

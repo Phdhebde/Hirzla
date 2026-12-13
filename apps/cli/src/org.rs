@@ -16,28 +16,28 @@ use crate::server::{bad_reply, grouped, member_arg, note, server_message};
 use crate::{client_message, hex, methods, say, selfmode, Session};
 
 /// The name of a rule key (`Rules`, ADR 0086 § 3).
-fn rule_label(key: u64) -> &'static str {
+fn rule_label(key: u64) -> String {
     match key {
-        RULE_AUTO_LOCK_MAX => "verrouillage automatique",
-        RULE_LOCK_ON_SLEEP => "verrouillage à la mise en veille",
-        RULE_LOCK_ON_SESSION_LOCK => "verrouillage avec la session",
-        RULE_UNLOCK_METHODS => "méthodes de déverrouillage",
-        RULE_CLIPBOARD_CLEAR_MAX => "effacement du presse-papiers",
-        RULE_APPROVAL => "approbation des accès",
-        RULE_APPROVER_DISTINCT => "approbateur distinct",
-        RULE_GRACE_MAX => "délai de grâce",
-        RULE_CROSS_VAULT_COPY => "copie entre coffres",
-        RULE_EXPORT => "export de casier",
-        _ => "règle inconnue",
+        RULE_AUTO_LOCK_MAX => tr!("rule.auto_lock"),
+        RULE_LOCK_ON_SLEEP => tr!("rule.lock_on_sleep"),
+        RULE_LOCK_ON_SESSION_LOCK => tr!("rule.lock_on_session"),
+        RULE_UNLOCK_METHODS => tr!("rule.unlock_methods"),
+        RULE_CLIPBOARD_CLEAR_MAX => tr!("rule.clipboard"),
+        RULE_APPROVAL => tr!("rule.approval"),
+        RULE_APPROVER_DISTINCT => tr!("rule.approver_distinct"),
+        RULE_GRACE_MAX => tr!("rule.grace"),
+        RULE_CROSS_VAULT_COPY => tr!("rule.cross_vault_copy"),
+        RULE_EXPORT => tr!("rule.export"),
+        _ => tr!("rule.unknown"),
     }
 }
 
 pub(crate) fn kind_name(code: u64) -> String {
     match AccountKind::from_code(code) {
-        Some(AccountKind::Internal) => "interne".into(),
-        Some(AccountKind::Contractor) => "prestataire".into(),
-        Some(AccountKind::Machine) => "machine".into(),
-        None => format!("type inconnu ({code})"),
+        Some(AccountKind::Internal) => tr!("kind.internal"),
+        Some(AccountKind::Contractor) => tr!("kind.contractor"),
+        Some(AccountKind::Machine) => tr!("kind.machine"),
+        None => tr!("kind.unknown", code = code),
     }
 }
 
@@ -46,9 +46,7 @@ fn kind_arg(typed: &str) -> Result<AccountKind, String> {
         "interne" => Ok(AccountKind::Internal),
         "prestataire" => Ok(AccountKind::Contractor),
         "machine" => Ok(AccountKind::Machine),
-        _ => Err(format!(
-            "type inconnu : {typed}. Types : interne, prestataire, machine."
-        )),
+        _ => Err(tr!("org.unknown_kind", kind = typed)),
     }
 }
 
@@ -66,9 +64,7 @@ fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
 
 /// `--echeance`: `AAAA-MM-JJ` (the end of that day, UTC) or `AAAA-MM-JJTHH:MMZ`.
 pub(crate) fn deadline_arg(typed: &str) -> Result<u64, String> {
-    let bad = || {
-        format!("échéance non valide : {typed}. Formats : AAAA-MM-JJ (fin du jour, UTC) ou AAAA-MM-JJTHH:MMZ.")
-    };
+    let bad = || tr!("org.bad_deadline", deadline = typed);
     let (day, time) = match typed.split_once('T') {
         Some((d, t)) => (d, Some(t.strip_suffix('Z').ok_or_else(bad)?)),
         None => (typed, None),
@@ -119,31 +115,21 @@ pub(crate) fn deadline_arg(typed: &str) -> Result<u64, String> {
 fn org_message(command: &OrgCommand, code: ServerCode) -> String {
     match (command, code) {
         (_, ServerCode::General(ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation)) => {
-            "ce noyau ne connaît pas la politique d'organisation : mettez Hirzla à jour.".into()
+            tr!("org.old_core")
         }
-        (_, ServerCode::General(ErrorCode::Unsupported)) => {
-            "aucun serveur rattaché : la politique d'organisation ne vaut qu'en mode Serveur."
-                .into()
-        }
+        (_, ServerCode::General(ErrorCode::Unsupported)) => tr!("org.no_server"),
         (OrgCommand::CreatePolicyLocker, ServerCode::General(ErrorCode::Unauthorized)) => {
-            "un casier de politique est déjà épinglé sur ce coffre.".into()
+            tr!("org.already_pinned")
         }
-        (_, ServerCode::General(ErrorCode::Unauthorized)) => {
-            "réservé aux propriétaires du casier de politique de l'organisation (ou aucun \
-             casier de politique n'est encore épinglé sur ce coffre)."
-                .into()
-        }
+        (_, ServerCode::General(ErrorCode::Unauthorized)) => tr!("org.owners_only"),
         (OrgCommand::Confirm { .. }, ServerCode::General(ErrorCode::InvalidInput)) => {
-            "l'empreinte ne correspond pas au casier de politique épinglé : rien n'a été \
-             confirmé. Vérifiez-la auprès de l'administrateur du serveur."
-                .into()
+            tr!("org.fingerprint_mismatch")
         }
         (OrgCommand::Confirm { .. }, ServerCode::General(ErrorCode::NotFound)) => {
-            "aucun casier de politique épinglé : synchronisez d'abord (« hirzla serveur sync »)."
-                .into()
+            tr!("org.none_pinned_sync")
         }
         (OrgCommand::Kind { .. }, ServerCode::General(ErrorCode::InvalidInput)) => {
-            "valeur refusée : une échéance ne vaut que pour un prestataire ou une machine.".into()
+            tr!("org.deadline_kind")
         }
         (_, code) => server_message(code),
     }
@@ -158,65 +144,79 @@ fn call(c: &mut Client, command: &OrgCommand, request: &OrgRequest) -> Result<Or
 }
 
 fn designation_line(d: &Designation) -> String {
-    format!(
-        "Casier de politique : {}, empreinte {}{}",
-        hex(&d.locker[..4]),
-        grouped(&d.fingerprint),
-        if d.verified {
-            " (confirmée)"
-        } else {
-            " (à confirmer : comparez-la avec celle de l'administrateur, puis « hirzla \
-             organisation confirmer EMPREINTE »)"
-        }
-    )
+    if d.verified {
+        tr!(
+            "org.designation_confirmed",
+            id = hex(&d.locker[..4]),
+            fingerprint = grouped(&d.fingerprint)
+        )
+    } else {
+        tr!(
+            "org.designation_unconfirmed",
+            id = hex(&d.locker[..4]),
+            fingerprint = grouped(&d.fingerprint)
+        )
+    }
 }
 
 fn seconds(s: u64) -> String {
-    format!("{s} s au plus")
+    tr!("org.seconds_max", s = s)
 }
 
-fn switch(on: bool, what: &str) -> String {
+fn switch(on: bool) -> String {
     if on {
-        format!("{what} imposé")
+        tr!("org.lock_enforced")
     } else {
-        "laissé au réglage local".into()
+        tr!("org.left_local")
     }
 }
 
 /// One line per rule that is set.
 fn rule_lines(r: &Rules) -> Vec<String> {
     let mut out = Vec::new();
-    let mut line = |key: u64, value: String| out.push(format!("  {} : {value}", rule_label(key)));
+    let mut line = |key: u64, value: String| {
+        out.push(format!(
+            "  {}",
+            tr!("org.rule_line", rule = rule_label(key), value = value)
+        ));
+    };
     if let Some(s) = r.auto_lock_max_s {
         line(RULE_AUTO_LOCK_MAX, seconds(s));
     }
     if let Some(b) = r.lock_on_sleep {
-        line(RULE_LOCK_ON_SLEEP, switch(b, "verrouillage"));
+        line(RULE_LOCK_ON_SLEEP, switch(b));
     }
     if let Some(b) = r.lock_on_session_lock {
-        line(RULE_LOCK_ON_SESSION_LOCK, switch(b, "verrouillage"));
+        line(RULE_LOCK_ON_SESSION_LOCK, switch(b));
     }
     if let Some(m) = &r.unlock_methods {
-        let names: Vec<&str> = m
+        let names: Vec<String> = m
             .iter()
-            .map(|k| u8::try_from(*k).map_or("méthode inconnue", methods::kind_label))
+            .map(|k| u8::try_from(*k).map_or_else(|_| tr!("method.unknown"), methods::kind_label))
             .collect();
         line(
             RULE_UNLOCK_METHODS,
-            format!(
-                "{} (le mot de passe maître et le kit de recouvrement restent permis)",
-                names.join(", ")
-            ),
+            tr!("org.methods_allowed", names = names.join(", ")),
         );
     }
     if let Some(s) = r.clipboard_clear_max_s {
         line(RULE_CLIPBOARD_CLEAR_MAX, seconds(s));
     }
     if let Some(a) = r.approval {
-        line(RULE_APPROVAL, if a == 0 { "non" } else { "oui" }.into());
+        line(
+            RULE_APPROVAL,
+            if a == 0 {
+                tr!("word.no")
+            } else {
+                tr!("word.yes")
+            },
+        );
     }
     if let Some(b) = r.approver_distinct {
-        line(RULE_APPROVER_DISTINCT, if b { "oui" } else { "non" }.into());
+        line(
+            RULE_APPROVER_DISTINCT,
+            if b { tr!("word.yes") } else { tr!("word.no") },
+        );
     }
     if let Some(s) = r.grace_max_s {
         line(RULE_GRACE_MAX, seconds(s));
@@ -224,11 +224,22 @@ fn rule_lines(r: &Rules) -> Vec<String> {
     if let Some(b) = r.cross_vault_copy {
         line(
             RULE_CROSS_VAULT_COPY,
-            if b { "permise" } else { "interdite" }.into(),
+            if b {
+                tr!("org.copy_allowed")
+            } else {
+                tr!("org.copy_forbidden")
+            },
         );
     }
     if let Some(b) = r.export {
-        line(RULE_EXPORT, if b { "permis" } else { "interdit" }.into());
+        line(
+            RULE_EXPORT,
+            if b {
+                tr!("org.export_allowed")
+            } else {
+                tr!("org.export_forbidden")
+            },
+        );
     }
     out
 }
@@ -236,88 +247,80 @@ fn rule_lines(r: &Rules) -> Vec<String> {
 fn setting(v: SettingValue) -> String {
     match v {
         SettingValue::Uint(s) => format!("{s} s"),
-        SettingValue::Bool(true) => "oui".into(),
-        SettingValue::Bool(false) => "non".into(),
+        SettingValue::Bool(true) => tr!("word.yes"),
+        SettingValue::Bool(false) => tr!("word.no"),
     }
 }
 
 fn policy_lines(v: &PolicyView) -> Vec<String> {
-    let mut out = vec![format!("Type du compte : {}", kind_name(v.account_kind))];
+    let mut out = vec![tr!("org.account_kind", kind = kind_name(v.account_kind))];
     if let Some(t) = v.not_after_ms {
-        out.push(format!("Échéance : {}", selfmode::date(t)));
+        out.push(tr!("org.deadline", date = selfmode::date(t)));
     }
-    out.push(v.designation.as_ref().map_or_else(
-        || "Casier de politique : aucun épinglé sur ce coffre.".to_owned(),
-        designation_line,
-    ));
+    out.push(
+        v.designation
+            .as_ref()
+            .map_or_else(|| tr!("org.no_designation"), designation_line),
+    );
     if !v.received {
-        out.push(
-            "Aucune politique reçue : les règles par défaut d'un prestataire s'appliquent.".into(),
-        );
+        out.push(tr!("org.no_policy"));
     }
     let rules = rule_lines(&v.rules);
     if rules.is_empty() {
-        out.push("Règles : aucune contrainte.".into());
+        out.push(tr!("org.rules_none"));
     } else {
-        out.push("Règles :".into());
+        out.push(tr!("org.rules"));
         out.extend(rules);
     }
     if !v.forced.is_empty() {
-        out.push("Réglages locaux ramenés à la règle :".into());
+        out.push(tr!("org.forced"));
         for f in &v.forced {
             out.push(format!(
-                "  {} : {} → {}",
-                rule_label(f.key),
-                setting(f.local),
-                setting(f.applied)
+                "  {}",
+                tr!(
+                    "org.forced_line",
+                    rule = rule_label(f.key),
+                    local = setting(f.local),
+                    applied = setting(f.applied)
+                )
             ));
         }
     }
     if !v.not_applied.is_empty() {
-        let names: Vec<&str> = v.not_applied.iter().map(|k| rule_label(*k)).collect();
-        out.push(format!(
-            "Pas encore appliqué par cette version : {}.",
-            names.join(", ")
-        ));
+        let names: Vec<String> = v.not_applied.iter().map(|k| rule_label(*k)).collect();
+        out.push(tr!("org.not_applied", names = names.join(", ")));
     }
     if !v.alerts.is_empty() {
-        out.push("Alertes :".into());
+        out.push(tr!("org.alerts"));
         out.extend(v.alerts.iter().map(|a| format!("  {}", alert_text(*a))));
     }
     out
 }
 
-/// An alert of § 27.1, in French.
+/// An alert of § 27.1, in the language of the interface.
 fn alert_text(code: u64) -> String {
     match code {
-        1 => "le serveur ou un lien désigne un autre casier de politique que celui épinglé : \
-              désignation refusée. Prévenez l'administrateur du serveur."
-            .into(),
-        2 => "un type de compte ou une politique a été publié dans un autre casier que le \
-              casier de politique : sans effet ici."
-            .into(),
-        3 => "le casier de politique contient un secret : il ne devrait en contenir aucun.".into(),
-        4 => "un compte machine est propriétaire ou gestionnaire d'un casier.".into(),
-        n => format!("alerte inconnue ({n})."),
+        1 => tr!("org.alert_designation"),
+        2 => tr!("org.alert_elsewhere"),
+        3 => tr!("org.alert_secret"),
+        4 => tr!("org.alert_machine"),
+        n => tr!("org.alert_unknown", n = n),
     }
 }
 
 fn account_line(a: &AccountInfo) -> String {
     let mut line = format!("{}  {}", hex(&a.member), kind_name(a.account_kind));
     if let Some(t) = a.not_after_ms {
-        line.push_str(&format!("  jusqu'au {}", selfmode::date(t)));
+        line.push_str(&format!("  {}", tr!("org.until", date = selfmode::date(t))));
     }
     if let Some(n) = &a.name {
-        line.push_str(&format!("  « {} »", n.as_str()));
+        line.push_str(&format!("  {}", tr!("org.quoted_name", name = n.as_str())));
     }
     if !a.reader {
-        line.push_str("  (sans rôle dans le casier de politique : ne reçoit pas la politique)");
+        line.push_str(&format!("  ({})", tr!("org.not_reader")));
     }
     if a.expired {
-        line.push_str(
-            "  (échéance passée : retirez ce compte des casiers où il a un rôle, « hirzla \
-             casier retirer »)",
-        );
+        line.push_str(&format!("  ({})", tr!("org.expired")));
     }
     line
 }
@@ -338,12 +341,7 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
             else {
                 return bad_reply();
             };
-            note(&format!(
-                "Casier de politique créé ({}). Donnez à l'administrateur du serveur son \
-                 identifiant et son empreinte, qu'il enregistre avec « hirzlad admin \
-                 casier-de-politique » :",
-                hex(&d.locker[..4])
-            ));
+            note(&tr!("org.created", id = hex(&d.locker[..4])));
             say(&format!("{} {}", hex(&d.locker), grouped(&d.fingerprint)));
         }
         OrgCommand::Confirm { fingerprint } => {
@@ -354,7 +352,7 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
                     fingerprint: fingerprint.clone(),
                 },
             )?;
-            say("Empreinte du casier de politique confirmée.");
+            say(&tr!("org.confirmed"));
         }
         OrgCommand::Accounts => {
             let OrgReply::Accounts(list) = call(&mut c, command, &OrgRequest::AccountKindList)?
@@ -362,7 +360,7 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
                 return bad_reply();
             };
             if list.is_empty() {
-                say("Aucun compte dans le casier de politique.");
+                say(&tr!("org.no_accounts"));
             }
             for a in &list {
                 say(&account_line(a));
@@ -378,15 +376,10 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
             if q.action != QuorumAction::OrgPolicy {
                 return bad_reply();
             }
-            note(&format!(
-                "Demande {} préparée : changement de la politique de l'organisation.\n\
-                 Transmettez le texte ci-dessous à {} autre(s) propriétaire(s) du casier de \
-                 politique (ou « hirzla accord envoyer {} ») ; ils le signent avec « hirzla \
-                 accord signer ». Ensuite : « hirzla accord ajouter » et « hirzla accord \
-                 appliquer ».",
-                hex(&q.request[..4]),
+            note(&trn!(
+                "org.proposed",
                 q.required.saturating_sub(1),
-                hex(&q.request[..4]),
+                id = hex(&q.request[..4])
             ));
             say(&q.offer);
         }
@@ -399,7 +392,7 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
             let account_kind = kind_arg(kind)?;
             let not_after_ms = deadline.as_deref().map(deadline_arg).transpose()?;
             if account_kind == AccountKind::Internal && not_after_ms.is_some() {
-                return Err("un compte interne n'a pas d'échéance.".into());
+                return Err(tr!("org.internal_no_deadline"));
             }
             call(
                 &mut c,
@@ -411,16 +404,16 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
                 },
             )?;
             say(&match not_after_ms {
-                Some(t) => format!(
-                    "Compte {} : {} jusqu'au {}.",
-                    hex(&member[..4]),
-                    kind_name(account_kind.code()),
-                    selfmode::date(t)
+                Some(t) => tr!(
+                    "org.kind_set_until",
+                    id = hex(&member[..4]),
+                    kind = kind_name(account_kind.code()),
+                    date = selfmode::date(t)
                 ),
-                None => format!(
-                    "Compte {} : {}.",
-                    hex(&member[..4]),
-                    kind_name(account_kind.code())
+                None => tr!(
+                    "org.kind_set",
+                    id = hex(&member[..4]),
+                    kind = kind_name(account_kind.code())
                 ),
             });
         }
@@ -434,12 +427,12 @@ fn read_rules(path: &std::path::Path) -> Result<hirzla_core::org::proto::OrgRule
     let shown = path.display();
     let mut text = String::new();
     std::fs::File::open(path)
-        .map_err(|_| format!("lecture de {shown} impossible."))?
+        .map_err(|_| tr!("self.cannot_read", path = shown))?
         .take(crate::policy_file::MAX_FILE + 1)
         .read_to_string(&mut text)
-        .map_err(|_| format!("{shown} n'est pas un texte UTF-8 lisible."))?;
+        .map_err(|_| tr!("org.not_utf8", path = shown))?;
     if text.len() as u64 > crate::policy_file::MAX_FILE {
-        return Err(format!("{shown} est trop grand (64 Kio au plus)."));
+        return Err(tr!("org.file_too_large", path = shown));
     }
     crate::policy_file::parse(&text).map_err(|e| format!("{shown}, {e}"))
 }

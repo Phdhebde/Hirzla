@@ -1,0 +1,73 @@
+---
+title: Raccourcis clavier
+description: "Tous les raccourcis clavier de Hirzla : palette Ctrl+K, recherche, nouveau secret, verrouillage, générateur, liste et extension de navigateur."
+---
+
+# Raccourcis clavier
+
+Hirzla se pilote au clavier. Cette page liste les raccourcis de l'application de poste 2.2.0 et
+celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++.
+
+## Coffre ouvert
+
+Ces raccourcis valent quand le coffre est ouvert et qu'aucun dialogue n'est affiché.
+
+| Raccourci | Effet |
+| --- | --- |
+| ++ctrl+k++ | Ouvre la palette « Rechercher un secret ou une action » |
+| ++ctrl+f++ | Affiche la liste et place le curseur dans « Filtrer la liste » |
+| ++ctrl+n++ | Ouvre « Nouveau secret » |
+| ++ctrl+l++ | Verrouille le coffre |
+| ++ctrl+g++ | Ouvre le générateur |
+
+## Recherche
+
+| Raccourci | Effet |
+| --- | --- |
+| ++escape++ | Vide la recherche |
+| ++arrow-down++ | Passe de la recherche à la liste |
+
+Taper dans la recherche depuis une autre vue affiche la liste filtrée.
+
+## Liste des secrets
+
+| Raccourci | Effet |
+| --- | --- |
+| ++arrow-up++, ++arrow-down++ | Secret précédent, secret suivant |
+| ++home++ | Premier secret |
+| ++end++ | Dernier secret |
+| ++enter++ | Passe à la fiche du secret sélectionné |
+
+## Palette
+
+| Raccourci | Effet |
+| --- | --- |
+| ++arrow-up++, ++arrow-down++ | Choisit un résultat |
+| ++enter++ | Ouvre le secret, ou lance l'action |
+| ++ctrl+enter++ | Copie le mot de passe du secret choisi |
+| ++escape++ | Ferme la palette |
+
+## Fiche, dialogues et réglages
+
+| Raccourci | Effet |
+| --- | --- |
+| ++escape++ (menu **⋯** ouvert) | Ferme le menu « Autres actions » |
+| ++escape++ (dialogue ouvert) | Ferme le dialogue sans enregistrer |
+| ++arrow-left++, ++arrow-right++ (onglets des Réglages) | Passe d'un onglet à l'autre : Général, Sécurité, Données |
+| ++tab++ | Passe au champ ou au bouton suivant |
+
+## Extension de navigateur
+
+| Raccourci | Effet |
+| --- | --- |
+| ++alt+shift+h++ | « Ouvrir Hirzla sur cette page » : ouvre la fenêtre de l'extension |
+
+Le navigateur permet de changer ce raccourci : sous Firefox, dans `about:addons`, menu de la roue
+dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
+
+## Ce qui n'a pas de raccourci
+
+Aucun raccourci global du système n'ouvre Hirzla ou ne saisit un secret depuis une autre
+application : utilisez l'icône de la zone de notification, ou **Saisir dans une application…** sur
+la fiche (voir [Saisie automatique](saisie-automatique.md)). Hirzla n'ajoute pas de menu
+contextuel, sauf dans les champs de saisie.

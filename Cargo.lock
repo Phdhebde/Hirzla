@@ -1984,6 +1984,7 @@ version = "2.2.0"
 dependencies = [
  "cbor4ii",
  "hirzla-crypto",
+ "hirzla-i18n",
  "tempfile",
  "thiserror 2.0.21",
 ]
@@ -1995,6 +1996,7 @@ dependencies = [
  "arboard",
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-keystore",
  "hirzla-vault",
  "qrcodegen",
@@ -2009,6 +2011,7 @@ dependencies = [
  "data-encoding",
  "hirzla-access",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-keystore",
  "hirzla-server",
  "hirzla-sync",
@@ -2056,6 +2059,7 @@ dependencies = [
  "gio",
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-keystore",
  "hirzla-vault",
  "qrcodegen",
@@ -2068,6 +2072,13 @@ dependencies = [
  "thiserror 2.0.21",
  "x11rb",
  "zeroize",
+]
+
+[[package]]
+name = "hirzla-i18n"
+version = "2.2.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]
@@ -2170,6 +2181,7 @@ dependencies = [
  "hirzla-access",
  "hirzla-audit",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-sync",
  "hirzla-vault",
  "rcgen",

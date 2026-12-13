@@ -16,6 +16,8 @@ use hirzla_sync::testing::TestMember;
 /// Runs `hirzlad admin <args> OPTIONS`; returns (success, standard error).
 fn admin(pki: &Pki, addr: std::net::SocketAddr, args: &[&str]) -> (bool, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+        // The assertions are written in French, the reference language.
+        .env("HIRZLA_LANG", "fr")
         .arg("admin")
         .args(args)
         .arg("--serveur")
@@ -139,6 +141,8 @@ fn without_an_administrator_certificate_nothing_is_done() {
     let share = write(tmp.path(), "share-1.bin", data.shares[0].as_bytes());
     // The server's own certificate is not issued by the administration CA.
     let out = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+        // The assertions are written in French, the reference language.
+        .env("HIRZLA_LANG", "fr")
         .args(["admin", "desceller", "--part", &share, "--serveur"])
         .arg(running.admin_addr.to_string())
         .args(["--nom", SERVER_NAME])
@@ -164,4 +168,42 @@ fn without_an_administrator_certificate_nothing_is_done() {
     .unwrap();
     assert_eq!(c.status().unwrap().shares, 0);
     running.stop();
+}
+
+/// The language changes the text only: the subcommands, the options and the exit codes stay.
+#[test]
+fn messages_follow_the_language() {
+    let run = |lang: &str, args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+            .env("HIRZLA_LANG", lang)
+            .args(args)
+            .output()
+            .unwrap();
+        (out.status.code(), String::from_utf8(out.stderr).unwrap())
+    };
+    let (code, err) = run("en", &["admin", "inconnue"]);
+    assert_eq!(code, Some(1));
+    assert!(err.contains("error: unknown command: inconnue."), "{err}");
+    assert!(err.contains("hirzlad admin creer-compte"), "{err}");
+    let (code, out) = run("de", &["admin", "aide"]);
+    assert_eq!(code, Some(0));
+    assert!(out.contains("OPTIONEN (alle erforderlich):"), "{out}");
+    let (code, err) = run("es", &["admin", "etat", "--part", "x"]);
+    assert_eq!(code, Some(1));
+    assert!(
+        err.contains("opción desconocida para etat: --part."),
+        "{err}"
+    );
+    let (code, err) = run("it", &["serve", "--max-connections", "0"]);
+    assert_eq!(code, Some(2));
+    assert!(
+        err.contains("configurazione non valida: un limite di connessioni non può essere zero"),
+        "{err}"
+    );
+    assert!(err.contains("hirzlad serve --data DIR"), "{err}");
+    let (_, err) = run("fr", &["inconnue"]);
+    assert!(
+        err.contains("configuration non valide : commande inconnue"),
+        "{err}"
+    );
 }

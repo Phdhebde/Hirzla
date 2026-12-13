@@ -2,15 +2,15 @@
 
 ## Licence et accord de contribution
 
-Hirzla est sous double licence : AGPL 3.0 ou ultérieure, et licence commerciale accordée par
-l'auteur ([LICENSING.md](LICENSING.md), ADR 0074). Pour que l'auteur puisse continuer à
-proposer les deux, une contribution n'est acceptée qu'à deux conditions :
+Hirzla est un logiciel libre sous AGPL 3.0 ou ultérieure ([LICENSING.md](LICENSING.md),
+ADR 0095). Pour que l'auteur garde le choix de la licence du projet à l'avenir, une
+contribution n'est acceptée qu'à deux conditions :
 
 1. **Accord de contribution signé.** À votre première demande de fusion, **CLA Assistant**
    (cla-assistant.io, application GitHub) publie un commentaire avec un lien vers l'accord
    ([CLA.md](CLA.md)). Lisez-le et signez-le en vous connectant avec votre compte GitHub.
    Vous gardez vos droits d'auteur ; vous accordez à l'auteur une licence qui lui permet de
-   distribuer votre contribution sous les deux licences. Tant que l'accord n'est pas signé,
+   distribuer votre contribution sous la licence du projet et sous d'autres licences. Tant que l'accord n'est pas signé,
    la vérification `license/cla` reste en échec et la demande ne peut pas être fusionnée. Si
    vous contribuez pour le compte d'un employeur, assurez-vous qu'il vous y autorise.
 2. **Ligne `Signed-off-by` dans chaque commit** (Developer Certificate of Origin,

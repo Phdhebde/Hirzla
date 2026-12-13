@@ -1,0 +1,17 @@
+---
+/**
+ * "The application is in French for now": shown on the home and download pages of the
+ * languages other than French (the application interface exists in French only).
+ * Renders nothing on a French page.
+ */
+import { langFromPath } from '../i18n/langs';
+import { t } from '../i18n/ui';
+
+interface Props { class?: string }
+const lang = langFromPath(Astro.url.pathname);
+---
+{lang !== 'fr' && <p class:list={['avis-langue', 'petit', Astro.props.class]}>{t(lang).appInFrench}</p>}
+<style>
+  .avis-langue { display: inline-flex; align-items: center; gap: 0.5rem; margin: 1.25rem 0 0; color: var(--hz-texte-secondaire); }
+  .avis-langue::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--hz-repere); }
+</style>

@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { CONTACT_EMAIL } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const ui = t(lang);
+---
+<Base route="accessibilite" title="Accessibility statement" description="Accessibility statement for hirzla.fr: target level RGAA 4.1 and WCAG 2.2 AA, compliance status, exemptions and contact."
+  crumbs={[{ name: 'Accessibility', href: path('accessibilite', lang) }]}>
+  <PageHeader title="Accessibility statement" lead="The hirzla.fr website aims to comply with RGAA 4.1 (the French accessibility framework) and WCAG 2.2, level AA. It is partially compliant: no full audit has been carried out yet." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{ui.legalNotice}</p>
+      <p class="petit texte-secondaire">Drawn up on 12 December 2026.</p>
+      <h2>Compliance status</h2>
+      <p>
+        The website is <strong>partially compliant</strong> with RGAA 4.1. This status means that no
+        full audit of the required sample of pages has been carried out yet; it does not indicate any
+        known non-compliance.
+      </p>
+      <h2>What is checked</h2>
+      <ul>
+        <li>Automated tests on every change: axe-core on the main pages, in light and dark themes, and Lighthouse (accessibility ≥ 95).</li>
+        <li>Full keyboard navigation, visible focus, a skip link to the content, a single level-1 heading per page and a continuous heading hierarchy.</li>
+        <li>Contrast checked against the brand colours: orange text on a light background uses dark Braise, never white text on Braise.</li>
+        <li>Each state is recognisable by its shape as well as its colour: square (sealed), circle (unlocked), triangle (alert).</li>
+        <li>Animations removed when the system requests reduced motion; no animation lasts more than five seconds without action on your part, and the animated diagrams have a button to replay them.</li>
+        <li>The 3D scene on the home page is decorative and hidden from assistive technologies; its text equivalent is in the page.</li>
+        <li>The website works without JavaScript, and all information and all download links remain accessible.</li>
+      </ul>
+      <h2>Known limitations</h2>
+      <ul>
+        <li>Some technical terms and commands are left untranslated (algorithm names, commands to copy).</li>
+        <li>The “Code signing policy” page is written in English, with a summary in French.</li>
+        <li>Linked documents hosted elsewhere (documentation, GitHub repository) are not covered by this statement.</li>
+      </ul>
+      <h2>Technologies used</h2>
+      <p>HTML, CSS, SVG, JavaScript (progressive enhancement), WebGL (decorative).</p>
+      <h2>Feedback and contact</h2>
+      <p>If you cannot access a piece of content or a service, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>: an accessible alternative will be offered to you.</p>
+      <h2>Means of redress</h2>
+      <p>If you notice an accessibility defect that prevents you from accessing content, you have reported it and you have not received a satisfactory response, you may refer the matter to the <a href="https://formulaire.defenseurdesdroits.fr/">Défenseur des droits</a> (the French Defender of Rights) {ui.inFrench}.</p>
+    </div>
+  </div>
+</Base>

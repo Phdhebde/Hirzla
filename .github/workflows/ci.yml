@@ -272,6 +272,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Type check
         run: npm run check
+      - name: Catalogs of the interface (ADR 0096)
+        run: npm test
       - name: Embedded fonts match their fingerprints
         working-directory: apps/desktop/ui/fonts
         run: sha256sum -c SHA256SUMS

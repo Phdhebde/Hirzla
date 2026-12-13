@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { getCollection } from 'astro:content';
+import { docs } from '../../config';
+import { abs } from '../../lib/schema';
+import { faqFor } from '../../data/faq';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path, routeKeyOf } from '../../i18n/routes';
+import { guideLang, guideUrl, sourceId } from '../../lib/guides';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const FAQ = faqFor(lang);
+const DOCS_PREFIX = 'https://docs.hirzla.fr';
+const here = path('faq', lang);
+const guides = await getCollection('guides');
+
+/**
+ * The data keeps the French showcase paths: map them to their version in this language
+ * (French while it is not translated). Documentation links go through docs().
+ */
+function rewrite(link: string): string {
+  if (link.startsWith(DOCS_PREFIX)) return docs(link.slice(DOCS_PREFIX.length) || '/', lang);
+  if (!link.startsWith('/')) return link;
+  const [p = '/', hash] = link.split('#');
+  const suffix = hash ? `#${hash}` : '';
+  const guide = p.match(/^\/guides\/([^/]+)\/$/);
+  if (guide) {
+    const own = guides.find((g) => guideLang(g) === lang && sourceId(g) === guide[1]);
+    return `${own ? guideUrl(own) : p}${suffix}`;
+  }
+  const route = routeKeyOf(p);
+  return `${route ? href(route.key, lang) : p}${suffix}`;
+}
+
+function rewriteHtml(html: string): string {
+  return html.replace(/href="([^"]*)"/g, (_m, url: string) => `href="${rewrite(url)}"`);
+}
+
+function plain(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
+}
+
+const faqPage = {
+  '@type': 'FAQPage',
+  '@id': abs(`${here}#faq`),
+  url: abs(here),
+  name: 'Häufige Fragen zu Hirzla',
+  inLanguage: LANG_INFO[lang].schema,
+  dateModified: '2026-12-12',
+  mainEntity: FAQ.flatMap((t) =>
+    t.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      url: abs(`${here}#${item.id}`),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.detail ? `${item.a} ${plain(item.detail)}` : item.a,
+      },
+    })),
+  ),
+};
+---
+<Base route="faq"
+  title="Häufige Fragen zum Passwort-Manager Hirzla"
+  description="Preis, AGPL-Lizenz, Systeme, Post-Quanten-Kryptografie, vergessenes Master-Passwort, blinder Server, ANSSI, Datenschutz: direkte Antworten zu Hirzla."
+  crumbs={[{ name: 'FAQ', href: here }]}
+  jsonLd={[faqPage]}
+>
+  <PageHeader
+    eyebrow="FAQ"
+    title="Häufige Fragen zu Hirzla"
+    lead="Hirzla ist ein freier und kostenloser Passwort-Manager mit hybrider Post-Quanten-Verschlüsselung, der allein auf einem Rechner läuft oder mit einem Server verbunden wird, der nichts lesen kann. Hier finden Sie direkte Antworten auf die häufigsten Fragen, nach Thema geordnet."
+  />
+
+  <section class="section-serree sans-trait">
+    <nav class="conteneur" aria-labelledby="index-themes">
+      <h2 id="index-themes" class="index-titre">Themen</h2>
+      <ul class="index">
+        {FAQ.map((t) => (
+          <li><a href={`#${t.id}`}>{t.theme}</a> <span class="texte-secondaire petit">({t.items.length})</span></li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+
+  {FAQ.map((t) => (
+    <section class="section theme" aria-labelledby={t.id}>
+      <div class="conteneur-texte">
+        <h2 id={t.id}>{t.theme}</h2>
+        {t.items.map((item) => (
+          <article id={item.id} class="question">
+            <h3><a class="ancre" href={`#${item.id}`}>{item.q}</a></h3>
+            <p class="reponse">{item.a}</p>
+            {item.detail && <p class="detail" set:html={rewriteHtml(item.detail)} />}
+            {item.link && (
+              <p class="lien petit"><a href={rewrite(item.link.href)}>{item.link.label}</a></p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="section-serree">
+    <div class="conteneur-texte">
+      <p class="texte-secondaire">
+        Ihre Frage ist nicht dabei? Schritt-für-Schritt-Anleitungen finden Sie in den
+        <a href={docs('/aide/faq/', lang)}>häufigen Fragen der Dokumentation</a> und in der
+        <a href={docs('/aide/depannage/', lang)}>Fehlerbehebung</a>. Fachbegriffe werden im
+        <a href={href('glossaire', lang)}>Glossar</a> erklärt. Antworten geprüft am 12. Dezember 2026.
+      </p>
+    </div>
+  </section>
+
+  <Cta />
+</Base>
+
+<style>
+  .index-titre { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.75rem; color: var(--hz-texte-secondaire); }
+  .index { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+  .theme h2 { scroll-margin-top: 5rem; }
+  .question { padding-block: 1.25rem; border-top: 1px solid var(--hz-bordure); scroll-margin-top: 5rem; }
+  .question:first-of-type { border-top: 0; }
+  .question h3 { font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem); margin: 0 0 0.6rem; }
+  .ancre { color: inherit; text-decoration: none; }
+  .ancre:hover, .ancre:focus-visible { text-decoration: underline; }
+  .reponse { margin: 0 0 0.6rem; }
+  .detail { margin: 0 0 0.6rem; }
+  .lien { margin: 0; }
+</style>

@@ -8,6 +8,9 @@ members = [
     "crates/hirzla-keystore",
     "crates/hirzla-audit",
     "crates/hirzla-core",
+    # Languages of the interface (ADR 0096): catalogs and plural rules, no secret, no I/O
+    # beyond the environment variables that name the language.
+    "crates/hirzla-i18n",
     "apps/cli",
     "apps/native-host",
     "apps/server",

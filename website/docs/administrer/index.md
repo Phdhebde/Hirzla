@@ -1,101 +1,105 @@
 ---
-title: Installer le serveur hirzlad
-description: Installer hirzlad, le serveur auto-hébergé de Hirzla, sous Linux - prérequis, initialisation du sceau par quorum, certificats TLS, port d'administration distinct, descellement au démarrage.
+title: Administrer hirzlad, vue d'ensemble
+description: Ce que fait et ne fait pas hirzlad, le serveur auto-hébergé et aveugle du gestionnaire de mots de passe Hirzla, et les prérequis Linux pour l'installer.
 ---
 
-# Installer le serveur
+# Administrer `hirzlad` : vue d'ensemble
 
-`hirzlad` est le serveur du mode Serveur. Il relaie la synchronisation, tient l'annuaire des
-clés publiques et le journal d'audit. Il est **aveugle** : il ne reçoit, ne stocke et ne
-journalise aucun secret en clair ni aucune clé capable d'en déchiffrer un.
+`hirzlad` est le serveur du mode Serveur de Hirzla, un gestionnaire de mots de passe
+post-quantique auto-hébergé. Il relaie et ordonne des opérations déjà chiffrées par les postes,
+tient le registre des clés publiques et un journal d'audit signé. Il est **aveugle** : il ne
+reçoit, ne stocke et ne journalise aucun secret en clair ni aucune clé capable d'en déchiffrer un.
 
-Cette page s'adresse à l'administrateur. La référence complète est le
-[guide d'administration](https://github.com/Phdhebde/Hirzla/blob/main/docs/evaluation/guide-agd.md)
-du dépôt.
+Cette partie s'adresse à l'administrateur du serveur. Elle décrit la version publiée 2.2.0 ;
+ce qui n'existe que sur la branche de développement est signalé.
 
-## Ce qu'il vous faut
+## Ce que fait `hirzlad`
 
-| | |
+| Fonction | Détail |
 | --- | --- |
-| Système | Linux x86-64 |
-| Fichier | `hirzlad-<version>-linux-x86_64.tar.gz`, [téléchargé et vérifié](../installer/index.md) |
-| Réseau | Une adresse IP joignable par les postes (port 7443 par défaut), et une interface d'administration séparée |
-| Certificats | Un certificat TLS pour le serveur, émis par l'autorité de votre site ; un certificat pour le port d'administration ; une autorité pour les certificats clients des administrateurs |
-| Dépositaires | Des personnes de confiance qui garderont les parts du sceau, par exemple 3 |
-| Accès sortant | Aucun. `hirzlad` n'ouvre aucune connexion sortante |
+| Synchronisation | Reçoit, ordonne et redistribue les opérations chiffrées et signées des casiers partagés. Le casier personnel de chaque poste n'est jamais synchronisé. |
+| Annuaire et registre de transparence | Tient les clés publiques des membres et de leurs appareils dans un registre en ajout seul, dont les postes vérifient chaque tête signée. |
+| Courrier entre postes | Transporte les demandes d'accord entre propriétaires et les paquets d'enrôlement d'un nouvel appareil, scellés de bout en bout. |
+| Journal d'audit | Écrit un journal chaîné et signé des connexions, des opérations acceptées et des actes d'administration ([Journal d'audit](audit.md)). |
+| Sceau à quorum | Protège sa propre clé racine par un partage entre dépositaires ; il démarre toujours scellé ([Sceau](sceau.md)). |
+| Bornes et quotas | Limite les connexions, la taille des trames et le volume stocké par casier ([Limites](limites.md)). |
 
-## 1. Préparer le système
+## Ce que `hirzlad` ne fait pas
 
-- Créez un compte de service dédié, sans shell.
-- Répertoire de données en `0700`, clés TLS en `0600`.
-- Ne versionnez jamais les fichiers `*.pem`, `*.key` ni les parts du sceau.
+| Ce qu'il ne fait pas | Conséquence pour vous |
+| --- | --- |
+| Lire un secret | Aucune clé de casier ne lui parvient. Un serveur entièrement compromis ne descelle rien. |
+| Ouvrir une connexion sortante | Pas de télémétrie, pas de vérification en ligne, pas de résolution de nom. Il fonctionne en réseau isolé. |
+| Lire un fichier de configuration | Tout passe par les options de la ligne de commande. Aucune variable d'environnement n'est lue. |
+| Choisir un port par défaut | `--listen` et `--admin-listen` sont obligatoires. |
+| Produire des certificats TLS | Vous fournissez les certificats et les autorités au format PEM ([Installer](installer.md)). |
+| Créer son utilisateur système ou une unité systemd | Aucun script ni aucune unité n'est livré. La page [Installer](installer.md) donne un exemple. |
+| Désactiver ou supprimer un compte | Aucune commande ne le permet ([Comptes](comptes.md)). |
+| Exporter le journal vers un SIEM en continu | L'export se fait hors ligne par `hirzla-audit-verify` ([Journal d'audit](audit.md)). |
+| Se répliquer | Un seul nœud, sans haute disponibilité ([Limites](limites.md)). |
+| Se mettre à jour | Vous remplacez le binaire vous-même ([Mise à jour](mise-a-jour.md)). |
 
-## 2. Initialiser le serveur
+## Schéma de déploiement
 
-Une seule fois. Le **sceau** protège la clé racine du serveur. Il est partagé entre des
-dépositaires : il en faut `--threshold` parmi `--shares` pour desceller le serveur.
+`hirzlad` écoute sur deux ports TCP distincts, tous deux en TLS 1.3 avec un échange de clés
+hybride (`X25519MLKEM768`, classique et post-quantique) :
 
-```sh
-hirzlad init --data /var/lib/hirzlad --threshold 2 --shares 3 --shares-out /root/parts
+| Qui se connecte | Port | Option | Authentification |
+| --- | --- | --- | --- |
+| Postes des membres (application, ligne de commande, extension par le noyau) | Port des appareils | `--listen IP:PORT` | Certificat serveur émis par l'autorité de votre site ; chaque appareil prouve ensuite sa clé |
+| Administrateurs et dépositaires (`hirzlad admin`) | Port d'administration | `--admin-listen IP:PORT` | Certificat serveur, plus un **certificat client** obligatoire émis par `--admin-client-ca` |
+
+```text
+ Postes des membres                         Poste d'administration
+ (Windows, macOS, Linux)                    (hirzlad admin)
+        |                                          |
+        | TLS 1.3 hybride                          | TLS 1.3 hybride
+        |                                          | + certificat client
+        v                                          v
+ +--------------------------------------------------------------+
+ |  port des appareils            port d'administration         |
+ |  --listen 192.0.2.10:7443      --admin-listen 10.0.0.10:7444 |
+ |                                                              |
+ |                          hirzlad                             |
+ |                                                              |
+ |  répertoire de données (--data) :                            |
+ |  hirzlad.seal, records.log, audit/server.log, hirzlad.lock   |
+ +--------------------------------------------------------------+
+                  aucune connexion sortante
 ```
 
-1. Remettez `share-1.bin` … `share-3.bin` aux dépositaires, puis effacez `/root/parts`.
-2. Notez `server_key_fingerprint` : c'est l'**empreinte du serveur**, que les postes
-   vérifient en le rejoignant.
+Les adresses de ce schéma sont des exemples. Le poste utilise le port 7443 quand le lien
+`hirzla://HÔTE` n'en précise pas ; choisir 7443 pour `--listen` évite donc de l'écrire dans
+le lien d'invitation.
 
-!!! info "Ce que le sceau protège"
-    Les parts descellent la clé racine **du serveur**. Elles n'ouvrent aucun secret
-    d'utilisateur : le serveur n'en détient pas les clés.
+## Prérequis
 
-## 3. Démarrer le serveur
+| Élément | Exigence |
+| --- | --- |
+| Système | Linux x86-64 avec la bibliothèque C glibc. Le binaire est compilé sur Ubuntu 22.04 et lié dynamiquement à la glibc : prévoyez une distribution au moins aussi récente. La version minimale exacte n'est pas documentée. |
+| Fichier | `hirzlad-<version>-linux-x86_64.tar.gz`, depuis la [page des versions](https://github.com/Phdhebde/Hirzla/releases/latest), [vérifié](../securite/verifier.md). |
+| Mémoire vive | À dimensionner selon le volume stocké : au descellement, `hirzlad` relit tout son état en mémoire, y compris les morceaux de fichiers joints. Le quota est de 4 Gio d'opérations et 4 Gio de morceaux par casier ([Limites](limites.md)). |
+| Disque | Le volume des données, plus autant pour la réécriture périodique du journal (`records.log.tmp`, puis renommage) : comptez environ deux fois la taille de `records.log`. |
+| Réseau | Une adresse IP joignable par les postes, une autre (ou une interface dédiée) pour l'administration. Les options d'écoute n'acceptent que des **adresses IP littérales**. |
+| Certificats | Une autorité de certification pour le port des appareils, une pour l'administration, au format PEM ([Installer](installer.md)). |
+| Dépositaires | Plusieurs personnes de confiance pour garder les parts du sceau ([Sceau](sceau.md)). |
+| Accès sortant | Aucun. |
 
-```sh
-hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
-  --cert serveur.pem --key serveur.key \
-  --admin-listen 127.0.0.1:7444 --admin-cert admin.pem --admin-key admin.key \
-  --admin-client-ca ac-admin.pem
-```
+!!! warning "Limite"
+    Le serveur n'a pas de supervision dédiée : pas de métriques, pas de sonde de santé, pas de
+    journal d'exploitation. Ses seules sorties sont deux lignes sur la sortie d'erreur au
+    démarrage, `hirzlad admin etat` et le journal d'audit.
 
-- **Adresses IP seulement** : un nom demanderait une résolution, donc une requête sortante.
-- **Le port d'administration est distinct** et exige un certificat client signé par
-  `--admin-client-ca`. Ne l'exposez que sur une interface d'administration.
-- Filtrez et limitez le débit en amont par votre pare-feu.
+## Pages de cette partie
 
-## 4. Desceller
+1. [Installer et initialiser `hirzlad`](installer.md)
+2. [Sceau, dépositaires et descellement](sceau.md)
+3. [Comptes et invitations](comptes.md)
+4. [Journal d'audit et SIEM](audit.md)
+5. [Sauvegarde et restauration](sauvegarde.md)
+6. [Mettre à jour `hirzlad`](mise-a-jour.md)
+7. [Limites, quotas et rétention](limites.md)
+8. [Référence des commandes](reference.md)
 
-Le serveur démarre **scellé**. Les dépositaires remettent leurs parts par le port
-d'administration, jusqu'au quorum :
-
-```sh
-ADM="--serveur 127.0.0.1:7444 --nom hirzlad.exemple --ac ac-site.pem \
-     --certificat administrateur.pem --cle administrateur.key"
-
-hirzlad admin etat $ADM                           # scellé ou descellé, parts reçues
-hirzlad admin desceller $ADM --part share-1.bin   # chaque dépositaire, jusqu'au quorum
-```
-
-`--serveur` est une adresse IP. `--nom` est le nom inscrit dans le certificat TLS du serveur ;
-il n'est jamais résolu. Effacez la part du poste d'administration après usage si elle n'y est
-pas conservée sur un support amovible.
-
-Le serveur est prêt : [créez les comptes et invitez les postes](comptes.md).
-
-## Options de `hirzlad serve`
-
-Chaque port est borné. Les valeurs par défaut conviennent à la plupart des sites.
-
-| Option | Par défaut | Valeurs admises |
-| --- | --- | --- |
-| `--max-connections N` (appareils, total) | 1 024 | 1 à 65 536 |
-| `--max-per-source N` (appareils, par adresse source) | 32 | 1 à 65 536, au plus le total |
-| `--auth-timeout SECONDES` (délai pour s'authentifier) | 60 | 10 à 3 600 |
-| `--admin-max-connections N` (administration, total) | 16 | 1 à 65 536 |
-| `--admin-max-per-source N` (administration, par source) | 4 | 1 à 65 536, au plus le total |
-| `--late-retention-days JOURS` (conservation des écritures d'un membre déjà retiré) | 30 | 8 à 365 |
-
-- Un site dont beaucoup de postes sortent par une même adresse (NAT) relève
-  `--max-per-source`.
-- Choisissez `--late-retention-days` supérieur au plus long délai de quarantaine réglé dans
-  les casiers du site (7 jours par défaut).
-- Une valeur hors bornes ou une option inconnue arrête `hirzlad` avant qu'il lise les clés et
-  ouvre les ports.
+Pour le fonctionnement côté membres, voir [Rejoindre un serveur](../equipe/index.md) et
+[Serveur aveugle et transparence des clés](../securite/serveur-aveugle.md).

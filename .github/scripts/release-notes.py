@@ -27,10 +27,9 @@ TEMPLATE = os.path.join(ROOT, ".github", "release-notes.md")
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 
 # Hidden once published: the reminder is for the publisher editing the draft.
-STATE = (
-    "<!-- Avant de publier : signer SHA256SUMS en GPG (gpg --detach-sign --armor "
-    "SHA256SUMS), joindre SHA256SUMS.asc, relire ces notes, puis « Publish release ». -->"
-)
+# The notes promise no GPG signature: SHA256SUMS.asc is only mentioned once the delivery key
+# is published (SECURITY.md) and the publisher attaches the signature.
+STATE = "<!-- Avant de publier : relire ces notes, puis « Publish release ». -->"
 
 # Visible in a dry run, and kept if the draft were ever published by mistake.
 ESSAI = (

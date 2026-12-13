@@ -1,0 +1,360 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path as routePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+/** Link to a guide: its Spanish version once it exists, the French one until then. */
+const ES_GUIDES = Object.keys(import.meta.glob('/src/content/guides/es/*.md', { query: '?raw', import: 'default' }));
+function guide(fr: string, es: string): string {
+  return ES_GUIDES.includes(`/src/content/guides/es/${es}.md`) ? `${routePath('guides', lang)}${es}/` : `/guides/${fr}/`;
+}
+
+const title = 'Comparativa de gestores de contraseñas';
+const description =
+  'Hirzla frente a KeePassXC, Bitwarden, 1Password y Proton Pass: licencia, precio, sin conexión, autoalojamiento, poscuántico, auditorías. Fuentes oficiales.';
+const path = routePath('comparatif', lang);
+const verifie = 'verificado el 12 de diciembre de 2026';
+
+type Cellule = { v: string; n?: string };
+type Ligne = { critere: string; cellules: [Cellule, Cellule, Cellule, Cellule, Cellule] };
+
+const produits = ['Hirzla', 'KeePassXC', 'Bitwarden', '1Password', 'Proton Pass'];
+
+const lignes: Ligne[] = [
+  {
+    critere: 'Licencia',
+    cellules: [
+      { v: 'AGPL-3.0-or-later', n: 'licencia única, código completo en GitHub' },
+      { v: 'GPLv3' },
+      { v: 'GPL-3.0 y AGPL-3.0', n: 'clientes con GPL-3.0, servidor con AGPL-3.0; algunos módulos del servidor con la Bitwarden License, que no es libre según la OSI' },
+      { v: 'Propietaria', n: 'licencia de uso limitada; ingeniería inversa prohibida por las condiciones Business' },
+      { v: 'Código abierto', n: 'GPL-3.0 para la aplicación Android; Proton indica que todas las aplicaciones Pass son abiertas' },
+    ],
+  },
+  {
+    critere: 'Precio',
+    cellules: [
+      { v: 'Gratuito', n: 'ninguna oferta de pago' },
+      { v: 'Gratuito', n: 'se aceptan donaciones' },
+      { v: 'Gratuito y de pago', n: 'Premium 19,80 $ al año; Teams 4 $ y Enterprise 6 $ por usuario y mes, con facturación anual' },
+      { v: 'De pago', n: 'prueba de 14 días; Individual 3,99 $ al mes a precio habitual, con facturación anual' },
+      { v: 'Gratuito y de pago', n: 'oferta gratuita con uso compartido limitado; Pass Plus 4,99 $ al mes a precio de catálogo' },
+    ],
+  },
+  {
+    critere: 'Sin cuenta ni nube',
+    cellules: [
+      { v: 'Sí', n: 'ninguna cuenta, ninguna llamada de red no configurada' },
+      { v: 'Sí', n: 'base cifrada en un archivo local' },
+      { v: 'Parcial', n: 'cuenta obligatoria; sin conexión, la bóveda es de solo lectura' },
+      { v: 'No', n: 'cuenta obligatoria; ninguna bóveda puramente local (equipo de 1Password, enero de 2025)' },
+      { v: 'Parcial', n: 'servicio vinculado a una cuenta de Proton; bóvedas consultables sin conexión en las aplicaciones' },
+    ],
+  },
+  {
+    critere: 'Autoalojamiento',
+    cellules: [
+      { v: 'Sí', n: 'servidor hirzlad, Linux x86-64, ninguna conexión saliente' },
+      { v: 'No aplica', n: 'sin servidor' },
+      { v: 'Sí', n: 'servidor Bitwarden en su red' },
+      { v: 'No', n: 'versión autoalojada «en estudio» (enero de 2025)' },
+      { v: 'No anunciado' },
+    ],
+  },
+  {
+    critere: 'Criptografía poscuántica',
+    cellules: [
+      { v: 'Sí, híbrida', n: 'ML-KEM-1024 + ECDH P-384 y ML-DSA-87 + ECDSA P-384 de extremo a extremo; canal TLS con ML-KEM-768' },
+      { v: 'No anunciado' },
+      { v: 'Parcial', n: 'TLS 1.3 poscuántico con los clientes compatibles; claves de identidad ML-DSA para las cuentas nuevas (2026.11.0); uso compartido todavía con RSA, ML-KEM híbrido previsto en 2027' },
+      { v: 'Parcial', n: 'TLS híbrido poscuántico (2026), passkeys ML-DSA (octubre de 2026); fin de la migración previsto en 2027' },
+      { v: 'No anunciado para Pass', n: 'clave de la bóveda protegida con OpenPGP sobre Curve25519; el anuncio poscuántico de mayo de 2026 se refiere a Proton Mail' },
+    ],
+  },
+  {
+    critere: 'Ordenador',
+    cellules: [
+      { v: 'Windows, macOS, Linux', n: 'macOS solo en Mac con chip de Apple; sin interfaz web' },
+      { v: 'Windows, macOS, Linux' },
+      { v: 'Windows, macOS, Linux', n: 'más una aplicación web' },
+      { v: 'Windows, macOS, Linux' },
+      { v: 'Windows, macOS, Linux', n: 'más una aplicación web' },
+    ],
+  },
+  {
+    critere: 'Aplicaciones móviles',
+    cellules: [
+      { v: 'No', n: 'Android e iOS en desarrollo, aún no publicadas' },
+      { v: 'No oficiales', n: 'aplicaciones de terceros recomendadas: KeePassDX, Keepass2Android, Strongbox, KeePassium' },
+      { v: 'Sí', n: 'App Store, Google Play, F-Droid' },
+      { v: 'Sí', n: 'iOS y Android' },
+      { v: 'Sí', n: 'iOS y Android' },
+    ],
+  },
+  {
+    critere: 'Extensión de navegador en tienda',
+    cellules: [
+      { v: 'No', n: 'Firefox 128+ y Chromium, instalación manual' },
+      { v: 'Sí', n: 'Firefox Add-ons y Chrome Web Store' },
+      { v: 'Sí', n: 'Chrome, Firefox, Edge, Safari, Opera, Brave y otros' },
+      { v: 'Sí', n: 'Chrome, Firefox, Safari, Edge, Brave' },
+      { v: 'Sí', n: 'Chrome, Firefox, Edge, Brave, Safari' },
+    ],
+  },
+  {
+    critere: 'Cifrado de extremo a extremo',
+    cellules: [
+      { v: 'Sí', n: 'servidor ciego: ninguna clave de secreto en el servidor' },
+      { v: 'No aplica', n: 'archivo cifrado localmente' },
+      { v: 'Sí', n: '«zero knowledge»' },
+      { v: 'Sí', n: 'mencionado en su página de seguridad' },
+      { v: 'Sí', n: 'AES-256-GCM, metadatos incluidos' },
+    ],
+  },
+  {
+    critere: 'Auditoría externa publicada',
+    cellules: [
+      { v: 'No', n: 'revisión interna publicada; evaluación CSPN prevista, no obtenida' },
+      { v: 'Sí', n: 'revisión independiente de enero de 2023; visado de seguridad de la ANSSI (CSPN) anunciado para la versión 2.7.9' },
+      { v: 'Sí', n: 'informes publicados de 2018 a 2025 (Cure53, ETH Zúrich, IOActive…)' },
+      { v: 'Sí', n: 'ISE (2020), Onica; pruebas de intrusión anuales a través de su Trust Center' },
+      { v: 'Sí', n: 'Cure53 (2023), Recurity Labs (2026)' },
+    ],
+  },
+  {
+    critere: 'Uso compartido en equipo',
+    cellules: [
+      { v: 'Sí', n: 'modo Servidor: casilleros compartidos, roles, quórum, registro de auditoría' },
+      { v: 'Parcial', n: 'función KeeShare para compartir grupos' },
+      { v: 'Sí', n: 'organizaciones, ofertas Teams y Enterprise' },
+      { v: 'Sí', n: 'ofertas Teams y Business' },
+      { v: 'Sí', n: 'uso compartido de bóvedas y elementos; ofertas Business' },
+    ],
+  },
+];
+
+const sources: { produit: string; liens: { href: string; label: string }[] }[] = [
+  {
+    produit: 'KeePassXC',
+    liens: [
+      { href: 'https://keepassxc.org/', label: 'keepassxc.org: licencia, precio, plataformas, visado CSPN de la versión 2.7.9' },
+      { href: 'https://keepassxc.org/docs/', label: 'Documentación: auditoría de 2023, extensión en tienda, aplicaciones móviles de terceros' },
+      { href: 'https://keepassxc.org/docs/KeePassXC_UserGuide', label: 'Guía del usuario: KeeShare' },
+    ],
+  },
+  {
+    produit: 'Bitwarden',
+    liens: [
+      { href: 'https://bitwarden.com/pricing/', label: 'Precios, autoalojamiento, uso compartido' },
+      { href: 'https://bitwarden.com/help/is-bitwarden-audited/', label: 'Auditorías de seguridad' },
+      { href: 'https://bitwarden.com/blog/delivering-post-quantum-cryptography/', label: 'Artículo «Delivering post-quantum cryptography» (7 de diciembre de 2026)' },
+      { href: 'https://bitwarden.com/help/what-encryption-is-used/', label: 'Protocolos de cifrado' },
+      { href: 'https://bitwarden.com/blog/configuring-bitwarden-clients-for-offline-access/', label: 'Acceso sin conexión' },
+      { href: 'https://bitwarden.com/download/', label: 'Descargas y plataformas' },
+      { href: 'https://github.com/bitwarden/clients', label: 'Repositorio de los clientes (GPL-3.0)' },
+      { href: 'https://github.com/bitwarden/server/blob/main/LICENSE_FAQ.md', label: 'Preguntas frecuentes sobre las licencias del servidor' },
+    ],
+  },
+  {
+    produit: '1Password',
+    liens: [
+      { href: 'https://1password.com/pricing/password-manager', label: 'Precios de las ofertas personales' },
+      { href: 'https://1password.com/pricing', label: 'Precios para empresas' },
+      { href: 'https://1password.com/legal/terms-of-service', label: 'Condiciones de uso' },
+      { href: 'https://1password.com/blog/what-nsas-post-quantum-guidance-means-for-1password-customers', label: 'Artículo sobre su migración poscuántica (4 de diciembre de 2026)' },
+      { href: 'https://support.1password.com/security-assessments/', label: 'Evaluaciones de seguridad' },
+      { href: 'https://1password.com/downloads/', label: 'Descargas y plataformas' },
+      { href: 'https://1password.com/security', label: 'Página de seguridad' },
+      { href: 'https://www.1password.community/1password-at-home-31/how-can-i-create-a-local-only-vault-14515', label: 'Respuesta del equipo de 1Password sobre las bóvedas locales (enero de 2025)' },
+    ],
+  },
+  {
+    produit: 'Proton Pass',
+    liens: [
+      { href: 'https://proton.me/pass/pricing', label: 'Precios y uso compartido' },
+      { href: 'https://proton.me/pass/security', label: 'Página de seguridad: cifrado, código abierto, plataformas' },
+      { href: 'https://proton.me/business/pass/security', label: 'Seguridad para empresas: auditorías de Cure53 y Recurity Labs' },
+      { href: 'https://proton.me/pass/download', label: 'Descargas y plataformas' },
+      { href: 'https://proton.me/support/pass-offline-access', label: 'Acceso sin conexión' },
+      { href: 'https://proton.me/blog/introducing-post-quantum-encryption', label: 'Anuncio poscuántico (Proton Mail, mayo de 2026)' },
+      { href: 'https://github.com/protonpass/android-pass', label: 'Repositorio de la aplicación Android (GPL-3.0)' },
+    ],
+  },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: [
+      { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+      { '@type': 'SoftwareApplication', name: 'KeePassXC', url: 'https://keepassxc.org/' },
+      { '@type': 'SoftwareApplication', name: 'Bitwarden', url: 'https://bitwarden.com/' },
+      { '@type': 'SoftwareApplication', name: '1Password', url: 'https://1password.com/' },
+      { '@type': 'SoftwareApplication', name: 'Proton Pass', url: 'https://proton.me/pass' },
+    ],
+  },
+];
+---
+<Base route="comparatif" title={title} description={description} crumbs={[{ name: 'Comparativa', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Comparativa"
+    title="Hirzla, KeePassXC, Bitwarden, 1Password, Proton Pass"
+    lead="Hirzla es el único de estos cinco gestores de contraseñas que combina un funcionamiento sin cuenta ni nube, un servidor autoalojado opcional y un cifrado híbrido poscuántico de extremo a extremo. Los demás tienen ventajas que él todavía no tiene: aplicaciones móviles publicadas, extensiones en las tiendas, auditorías externas y varios años de uso."
+  />
+
+  <section class="section">
+    <div class="conteneur">
+      <div class="prose">
+        <h2>La tabla</h2>
+        <p>
+          Cada celda de los competidores se basa en una página oficial del editor (sitio web, documentación, precios,
+          repositorio de código), enumerada al final de la página y {verifie}. Los precios son los que se muestran en
+          dólares estadounidenses, sin promociones. Las celdas de Hirzla remiten a su repositorio y a su documentación.
+        </p>
+      </div>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Comparación factual, {verifie}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Criterio</th>
+              {produits.map((p) => <th scope="col">{p}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {lignes.map((l) => (
+              <tr>
+                <th scope="row">{l.critere}</th>
+                {l.cellules.map((c) => (
+                  <td>
+                    <span class="valeur">{c.v}</span>
+                    {c.n && <span class="note">{c.n}</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Lo que los demás hacen mejor</h2>
+      <p>
+        Bitwarden, 1Password y Proton Pass publican aplicaciones para Android e iOS y extensiones en las tiendas
+        de los navegadores, con una aplicación web en el caso de Bitwarden y Proton Pass. Hirzla todavía no tiene
+        ninguna aplicación móvil publicada: Android e iOS están en desarrollo. Su extensión para Firefox y Chromium
+        se instala a mano, con la declaración del host nativo (<a href={docs('/installer/extension/', lang)}>instalar la extensión</a>).
+      </p>
+      <p>
+        Los otros cuatro tienen auditorías externas publicadas; KeePassXC anuncia además un visado de seguridad de la ANSSI
+        (la agencia nacional de ciberseguridad de Francia), una CSPN, para su versión 2.7.9. Hirzla todavía no tiene
+        ninguna auditoría externa independiente: publica una
+        <a href={repoFile('docs/evaluation/revue-interne.md')}>revisión de seguridad interna</a> {t(lang).inFrench} y prepara
+        un expediente de evaluación CSPN, prevista pero no obtenida. Diseñado según las recomendaciones de la ANSSI. Ni
+        certificado ni cualificado hasta la fecha.
+      </p>
+      <p>
+        Sus instaladores no llevan firma Authenticode ni de Apple: Windows SmartScreen y macOS Gatekeeper
+        muestran una advertencia durante la instalación. Hirzla es además un proyecto joven, sin la comunidad ni
+        el ecosistema de complementos que KeePass y KeePassXC han construido a lo largo de los años.
+      </p>
+
+      <h2>Lo que Hirzla hace de otra manera</h2>
+      <ul>
+        <li>
+          <strong>Poscuántico allí donde interviene una clave pública</strong>, no solo en el canal: uso compartido
+          de los casilleros, firma de cada modificación, concesión de los roles, manifiesto de los ejecutables, paquetes de
+          actualización. Cada operación combina un algoritmo clásico y un algoritmo poscuántico; hay que romper
+          los dos. Más detalles en la página <a href={href('postQuantique', lang)}>gestor de contraseñas poscuántico</a>.
+        </li>
+        <li>
+          <strong>Ni cuenta ni nube en modo Self</strong>: la bóveda es un archivo cifrado en su equipo, y Hirzla
+          no abre ninguna conexión. Consulte <a href={href('horsLigne', lang)}>Hirzla sin conexión</a>.
+        </li>
+        <li>
+          <strong>Un servidor que usted aloja y que no puede leer nada</strong>: <code>hirzlad</code> guarda bloques
+          cifrados y firmados, no abre ninguna conexión saliente y no puede concederse ningún derecho. Consulte
+          <a href={href('serveur', lang)}>el modo Servidor</a> y <a href={href('entreprise', lang)}>Hirzla para las organizaciones</a>.
+        </li>
+        <li>
+          <strong>Un núcleo aislado</strong>: las claves solo existen en el proceso <code>hirzla-core</code>;
+          la aplicación, la extensión y la línea de comandos solo reciben el secreto solicitado.
+        </li>
+      </ul>
+
+      <h2>Cómo leer esta tabla</h2>
+      <p>
+        «Parcial» significa que la función existe con una limitación indicada debajo del valor. «No aplica» significa que
+        la pregunta no tiene sentido para ese software: KeePassXC no tiene servidor, su base es un archivo cifrado que
+        usted mismo traslada. «No anunciado» significa que las páginas oficiales consultadas no describen la
+        función; no es una prueba de que no exista. Las ofertas evolucionan deprisa, en particular en lo
+        poscuántico: Bitwarden y 1Password publicaron sus hojas de ruta a principios de diciembre de 2026. Consulte la página
+        del editor antes de decidir.
+      </p>
+
+      <h2>¿Cuál elegir?</h2>
+      <p>
+        Si hoy necesita una aplicación móvil publicada y una extensión que se instale con un clic,
+        Bitwarden, 1Password o Proton Pass responden mejor. Si quiere una bóveda local, gratuita y probada, KeePassXC
+        es una referencia; la página <a href={href('alternativeKeepass', lang)}>Hirzla como alternativa a KeePass</a> detalla las
+        diferencias. Hirzla está pensado para quienes quieren guardar sus secretos en casa, en un equipo o un servidor que
+        controlan, con una protección concebida para durar frente al ordenador cuántico. Para los criterios que hay que sopesar,
+        lea la guía <a href={guide('choisir-un-gestionnaire-de-mots-de-passe', 'elegir-un-gestor-de-contrasenas')}>elegir un gestor de contraseñas</a>;
+        sobre la amenaza en sí, <a href={guide('ordinateur-quantique-et-mots-de-passe', 'ordenadores-cuanticos-y-contrasenas')}>ordenadores cuánticos y contraseñas</a>;
+        para cambiar de herramienta, <a href={guide('migrer-vers-hirzla', 'migrar-a-hirzla')}>migrar a Hirzla</a>.
+      </p>
+
+      <h2>Fuentes</h2>
+      <p class="texte-secondaire">Todas las páginas siguientes se han {verifie}.</p>
+      {sources.map((s) => (
+        <>
+          <h3>{s.produit}</h3>
+          <ul class="petit">
+            {s.liens.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}
+          </ul>
+        </>
+      ))}
+      <h3>Hirzla</h3>
+      <ul class="petit">
+        <li><a href={repoFile('LICENSING.md')}>Licencia (LICENSING.md)</a> {t(lang).inFrench}</li>
+        <li><a href={repoFile('docs/crypto.md')}>Expediente criptográfico (docs/crypto.md)</a> {t(lang).inFrench}</li>
+        <li><a href={repoFile('docs/modele-de-menace.md')}>Modelo de amenazas, riesgos residuales asumidos</a> {t(lang).inFrench}</li>
+        <li><a href={docs('/decouvrir/modes/', lang)}>Modo Self y modo Servidor</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <Cta
+    title="Juzgue por sí mismo"
+    text="Hirzla es gratuito, sin cuenta, y su código es público. Instálelo en un equipo de prueba y compare."
+    primary={{ href: href('telecharger', lang), label: 'Descargar Hirzla' }}
+    secondary={{ href: href('securite', lang), label: 'Leer la página de seguridad' }}
+  />
+</Base>
+
+<style>
+  table { min-width: 56rem; }
+  td .valeur { display: block; font-weight: 500; }
+  td .note { display: block; margin-top: 0.25rem; font-size: 0.85rem; color: var(--hz-texte-secondaire); }
+  tbody th { min-width: 9rem; }
+</style>

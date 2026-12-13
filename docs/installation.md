@@ -17,11 +17,16 @@ Les fichiers de chaque version sont publiés sur la page *Releases* du dépôt G
 | Système | Fichier |
 | --- | --- |
 | Windows 10 et 11 (x64) | `Hirzla_<version>_x64_fr-FR.msi` |
-| macOS 11 et suivants | paquet d'installation `.pkg` (ADR 0065) |
-| Debian, Ubuntu | `Hirzla_<version>_amd64.deb` |
-| Fedora, RHEL, openSUSE | `Hirzla-<version>-1.x86_64.rpm` |
-| Autres Linux | `Hirzla_<version>_amd64.AppImage` |
-| Tous | `SHA256SUMS`, `SHA256SUMS.asc`, nomenclatures `*.cdx.json`, `hirzla-clients.manifest` |
+| macOS 11 et suivants (Apple Silicon) | paquet d'installation `.pkg` (ADR 0065) |
+| Debian, Ubuntu (x86-64) | `Hirzla_<version>_amd64.deb` |
+| Fedora, RHEL, openSUSE (x86-64) | `Hirzla-<version>-1.x86_64.rpm` |
+| Autres Linux | ligne de commande seule : `hirzla-cli-<version>-linux-x86_64.tar.gz` |
+| Tous | `SHA256SUMS`, nomenclatures `*.cdx.json`, `hirzla-clients-<plateforme>.manifest` |
+
+Aucune AppImage n'est publiée : linuxdeploy réécrit les exécutables, qui ne seraient plus ceux
+du manifeste signé, et le flux de livraison l'écarte. `SHA256SUMS` n'est signé en GPG que pour
+la 1.0.0 (`SHA256SUMS.asc`), tant que la clé de livraison n'est pas publiée. Guide à jour :
+<https://docs.hirzla.fr/installer/>.
 
 Chaque installeur dépose quatre exécutables **dans le même répertoire** : `hirzla-desktop`
 (l'application), `hirzla-core` (le noyau, seul à voir vos clés), `hirzla` (la ligne de
@@ -35,6 +40,12 @@ Faites ces vérifications **avant** d'installer, surtout pour un poste sensible.
 demandent aucun compte et peuvent se faire sur un autre poste que celui qui sera équipé.
 
 ### 2.1 Empreintes signées par GPG
+
+> **État au 2026-12-12** : seule la 1.0.0 porte `SHA256SUMS.asc`, et la clé de livraison
+> `hirzla-livraison.asc` n'est pas encore publiée. Pour les autres versions, vérifiez
+> `SHA256SUMS` seul, puis la provenance (§ 2.2) et le manifeste des clients
+> (<https://docs.hirzla.fr/securite/verifier/>). Cette section s'applique dès que la clé et la
+> signature sont publiées.
 
 1. Récupérez la clé GPG de livraison de l'éditeur (`hirzla-livraison.asc`) et comparez son
    empreinte avec celle publiée dans `SECURITY.md`, par un canal que vous jugez sûr :
@@ -143,7 +154,7 @@ l'application par le paquet sont listés par l'ADR 0065. Votre coffre n'est pas 
 
 Préférez le paquet deb ou rpm : les exécutables sont alors posés par root dans `/usr/bin`, un
 répertoire que vous ne pouvez pas modifier sans droits d'administrateur. C'est une hypothèse
-de la configuration évaluée (`cible-de-securite.md`, H13) ; l'AppImage ne la remplit pas.
+de la configuration évaluée (`cible-de-securite.md`, H13).
 
 - **Debian, Ubuntu** :
 
@@ -151,27 +162,18 @@ de la configuration évaluée (`cible-de-securite.md`, H13) ; l'AppImage ne la r
   sudo apt install ./Hirzla_<version>_amd64.deb
   ```
 
-  WebKitGTK 4.1 et GTK 3 sont tirés du dépôt de la distribution (ou de son miroir interne).
+  WebKitGTK 4.1, GTK 3, libudev et libayatana-appindicator sont tirés du dépôt de la
+  distribution (ou de son miroir interne). glibc 2.34 ou plus.
   Désinstaller : `sudo apt remove hirzla`.
 
 - **Fedora, RHEL, openSUSE** :
 
   ```sh
-  rpm -K Hirzla-<version>-1.x86_64.rpm      # si le paquet est signé : « digests signatures OK »
   sudo dnf install ./Hirzla-<version>-1.x86_64.rpm      # ou zypper install
   ```
 
   Désinstaller : `sudo dnf remove hirzla`.
 
-- **AppImage** :
-
-  ```sh
-  chmod +x Hirzla_<version>_amd64.AppImage
-  ./Hirzla_<version>_amd64.AppImage
-  ```
-
-  Gardez le fichier dans un répertoire que vous seul pouvez modifier. Désinstaller : supprimez
-  le fichier.
 
 **Mémoire verrouillée.** Pour que le noyau verrouille sa mémoire (aucun secret écrit dans le
 fichier d'échange), lancez-le par l'unité systemd utilisateur du guide AGD (§ 2), ou relevez la

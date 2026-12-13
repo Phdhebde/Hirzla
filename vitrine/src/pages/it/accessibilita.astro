@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { CONTACT_EMAIL } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const ui = t(lang);
+---
+<Base route="accessibilite" title="Accessibilità" description="Dichiarazione di accessibilità di hirzla.fr: livello perseguito RGAA 4.1 e WCAG 2.2 AA, stato di conformità, deroghe e contatti."
+  crumbs={[{ name: 'Accessibilità', href: href('accessibilite', lang) }]}>
+  <PageHeader title="Dichiarazione di accessibilità" lead="Il sito hirzla.fr punta alla conformità al RGAA 4.1 (il quadro di riferimento francese per l’accessibilità) e alle WCAG 2.2, livello AA. È parzialmente conforme: non è ancora stato effettuato alcun audit completo." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{ui.legalNotice}</p>
+      <p class="petit texte-secondaire">Redatta il 12 dicembre 2026.</p>
+      <h2>Stato di conformità</h2>
+      <p>
+        Il sito è <strong>parzialmente conforme</strong> al RGAA 4.1. Questo stato significa che non è
+        ancora stato condotto alcun audit completo sul campione di pagine richiesto; non indica alcuna
+        non conformità nota.
+      </p>
+      <h2>Che cosa viene verificato</h2>
+      <ul>
+        <li>Test automatici a ogni modifica: axe-core sulle pagine principali, con tema chiaro e scuro, e Lighthouse (accessibilità ≥ 95).</li>
+        <li>Navigazione completa da tastiera, focus visibile, collegamento per saltare al contenuto, un solo titolo di livello 1 per pagina e una gerarchia dei titoli continua.</li>
+        <li>Contrasti verificati a partire dai colori dell’identità visiva: testo arancione su sfondo chiaro in Braise scuro, mai testo bianco su Braise.</li>
+        <li>Ogni stato si riconosce dalla forma oltre che dal colore: quadrato (sigillato), cerchio (sbloccato), triangolo (avviso).</li>
+        <li>Animazioni disattivate quando il sistema chiede di ridurre il movimento; nessuna animazione dura più di cinque secondi senza un Suo intervento, e gli schemi animati hanno un pulsante per riprodurli di nuovo.</li>
+        <li>La scena 3D della home page è decorativa e nascosta alle tecnologie assistive; il suo equivalente testuale si trova nella pagina.</li>
+        <li>Il sito funziona senza JavaScript; tutte le informazioni e tutti i link di download restano accessibili.</li>
+      </ul>
+      <h2>Limiti noti</h2>
+      <ul>
+        <li>Alcuni termini e comandi tecnici sono in inglese (nomi di algoritmi, comandi da ricopiare).</li>
+        <li>La pagina «Code signing policy» è redatta in inglese, con un riassunto in francese.</li>
+        <li>I documenti collegati ospitati altrove (documentazione, repository GitHub) non rientrano in questa dichiarazione.</li>
+      </ul>
+      <h2>Tecnologie utilizzate</h2>
+      <p>HTML, CSS, SVG, JavaScript (miglioramento progressivo), WebGL (decorativo).</p>
+      <h2>Segnalazioni e contatti</h2>
+      <p>Se non riesce ad accedere a un contenuto o a un servizio, scriva a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>: Le sarà proposta un’alternativa accessibile.</p>
+      <h2>Procedura di ricorso</h2>
+      <p>Se riscontra un difetto di accessibilità che Le impedisce di accedere a un contenuto, lo ha segnalato e non ha ottenuto una risposta soddisfacente, può rivolgersi al <a href="https://formulaire.defenseurdesdroits.fr/">Défenseur des droits</a> (l’autorità indipendente francese per la tutela dei diritti) {ui.inFrench}.</p>
+    </div>
+  </div>
+</Base>
