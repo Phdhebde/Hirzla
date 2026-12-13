@@ -19,7 +19,7 @@ Sie benötigen die Hirzla-Erweiterung und ihren nativen Host: siehe
 2. Klicken Sie in der Karte **Passkeys**, die „Deaktiviert: Hirzla liest keine Seite.“ anzeigt, auf **Aktivieren**.
 3. Der Browser fragt Sie, ob Sie die Erweiterung auf allen `https`-Websites zulassen: Stimmen Sie
    zu.
-4. Die Karte zeigt „Activées : Hirzla propose ses clés d'accès sur les sites en https.“
+4. Die Karte zeigt „Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.“
    (*Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.*).
 
 Um die Anmeldeanfragen der Websites zu sehen, muss die Erweiterung ein kleines Skript in jede
@@ -44,7 +44,7 @@ Skripte und gibt die Berechtigung an den Browser zurück.
    (oft in den Sicherheitseinstellungen Ihres Kontos).
 2. Ein Hirzla-Fenster „Neuer Passkey“ öffnet sich: „Hirzla-Passkey für diese Website erstellen:“ mit dem
    Namen der Website und des Kontos.
-3. Prüfen Sie die oben angezeigte Website und klicken Sie dann auf **Créer la clé d'accès**
+3. Prüfen Sie die oben angezeigte Website und klicken Sie dann auf **Passkey erstellen**
    (*Passkey erstellen*).
 
 Der Passkey wird im persönlichen Schließfach Ihres Tresors abgelegt (bei mehreren entsperrten

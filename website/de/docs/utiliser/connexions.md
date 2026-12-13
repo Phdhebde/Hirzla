@@ -18,7 +18,7 @@ Dateien seit Version 1.0.0 enthalten (die Versionshinweise kündigen es mit 1.1.
 3. „Datei des privaten Schlüssels“: Klicken Sie auf **Choisir…**
    (*Auswählen …*) und wählen Sie Ihren Schlüssel (OpenSSH-Format, das mit
    `-----BEGIN OPENSSH PRIVATE KEY-----` beginnt).
-4. Ist der Schlüssel geschützt, geben Sie seine „Phrase de passe de la clé (si elle en a une)“
+4. Ist der Schlüssel geschützt, geben Sie seine „Passphrase des Schlüssels (falls vorhanden)“
    (*Passphrase des Schlüssels (falls vorhanden)*) ein.
 5. Fügen Sie bei Bedarf einen **Benutzername** und Schlagwörter hinzu und klicken
    Sie dann auf **Speichern**.
@@ -30,7 +30,7 @@ Originaldatei wird nicht verändert.
 ![Formular Nouveau secret vom Typ Clé SSH: Datei des privaten Schlüssels, Passphrase, Benutzername](/assets/captures/nouvelle-cle-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Die Detailansicht eines SSH-Schlüssels zeigt den „Clé publique“ (*Öffentlicher Schlüssel*;
-Schaltfläche **Copier la clé publique**, *Öffentlichen Schlüssel kopieren*) und die versiegelte
+Schaltfläche **Öffentlichen Schlüssel kopieren**, *Öffentlichen Schlüssel kopieren*) und die versiegelte
 „Passphrase“.
 
 !!! warning "Einschränkung"

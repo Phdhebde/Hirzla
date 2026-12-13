@@ -76,7 +76,7 @@ controllo: una nota su più righe viene rifiutata.
   l'applicazione viene individuata. L'elenco di queste applicazioni è specifico della
   postazione. Lo si gestisce in **Réglages › Général › Sur ce poste › Applications sans
   avertissement de saisie** (*Impostazioni › Generale › Su questa postazione › Applicazioni
-  senza avviso di digitazione*: **Avertir de nouveau**, *Avvisa di nuovo*, **Avertir de nouveau
+  senza avviso di digitazione*: **Avvisa di nuovo**, *Avvisa di nuovo*, **Avertir de nouveau
   pour toutes**, *Avvisa di nuovo per tutte*). Vedere [Impostazioni](reglages.md).
 - Per un terminale o una console (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty…), l'avviso
   compare sempre, con la dicitura «È un terminale: ciò che vi viene digitato può restare nella cronologia dei comandi.» La casella non viene proposta.

@@ -14,8 +14,8 @@ teilt er Schließfächer, ohne dass der Server auch nur ein einziges Geheimnis l
 Aktuelle Version: **2.2.0** (3. Dezember 2026). Produktvorstellung und Kontakt:
 [hirzla.fr](https://hirzla.fr/de/).
 
-![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Bien démarrer“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Bien démarrer“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Erste Schritte“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Startseite von Hirzla bei entsperrtem Tresor: Anzahl der Geheimnisse, Karten „Erste Schritte“ und Navigation nach Schließfächern und Ordnern](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Was Hirzla aufbewahrt { #ce-que-hirzla-range }
 

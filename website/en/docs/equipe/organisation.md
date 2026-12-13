@@ -71,7 +71,7 @@ the owners of the policy locker, like other [approvals](accords.md).
 - Without a policy, copying between vaults is forbidden; in any case, it does not yet exist in
   Hirzla.
 - A policy that the workstation cannot read keeps the vault locked: “The organization policy cannot be read by this version of Hirzla: the vault stays locked. Update Hirzla.”
-- An action refused by the policy displays “Refusé par la politique de l'organisation.”
+- An action refused by the policy displays “Refused by your organization policy.”
   (*Refused by the organisation policy.*); an account that has reached its expiry date, “Your account has reached its expiry date: the vault stays locked. Ask an owner of the organization for an extension.”
 - The policy only applies in Server mode. In Self mode, only local settings exist.
 

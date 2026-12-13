@@ -6,8 +6,8 @@ description: "Glossario del gestore di password Hirzla: cassaforte, armadietto, 
 # Glossario
 
 Questo glossario definisce i termini usati da Hirzla, nell'applicazione come in questa
-documentazione. Per ogni termine indica il nome francese, quello che compare nell'interfaccia
-dell'applicazione (per ora in francese), e il nome usato nel codice, in inglese. Riprende il
+documentazione. Per ogni termine indica il nome francese, quello che compare nell'applicazione in
+francese, e il nome usato nel codice, in inglese. Riprende il
 glossario di riferimento del progetto,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (in francese).
 

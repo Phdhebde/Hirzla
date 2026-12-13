@@ -130,7 +130,7 @@ nur, wenn das System es erlaubt (zum Beispiel `LimitMEMLOCK=infinity` für den D
 | --- | --- | --- |
 | Importieren | **CSV-Datei importieren…**, **Aus KeePass importieren (KDBX)…**, **Schließfachexport importieren…**; alles landet im persönlichen Schließfach, außer dem Schließfach-Export, der ein neues Schließfach erstellt | [Importieren](importer.md) |
 | Verschlüsselter Export eines Schließfachs | „Schließfach“, dann „Phrase de passe tirée par Hirzla (huit mots, recommandé)“ (*Von Hirzla erzeugte Passphrase (acht Wörter, empfohlen)*; Standard) oder „Mot de passe choisi“ (*Selbst gewähltes Passwort*; mindestens 16 Zeichen), und **Exportieren…** | [Schließfach exportieren](exporter-un-casier.md) |
-| Diesen Tresor löschen | **Supprimer ce coffre…** löscht den angezeigten Tresor nach zwei Bestätigungen von diesem Rechner | [Tresor löschen](supprimer-un-coffre.md) |
+| Diesen Tresor löschen | **Diesen Tresor löschen…** löscht den angezeigten Tresor nach zwei Bestätigungen von diesem Rechner | [Tresor löschen](supprimer-un-coffre.md) |
 
 ## Server-Ansicht { #vue-serveur }
 

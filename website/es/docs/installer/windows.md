@@ -55,7 +55,7 @@ Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 ## Windows Hello y llave de seguridad { #windows-hello-et-cle-de-securite }
 
 Una vez creada la bóveda, puede desbloquearla con Windows Hello o con una llave de seguridad
-FIDO2 (**Réglages › Sécurité › Déverrouillage**, *Ajustes › Seguridad › Desbloqueo*). Windows
+FIDO2 (**Ajustes › Seguridad › Desbloqueo**, *Ajustes › Seguridad › Desbloqueo*). Windows
 Hello se basa en una criptografía clásica: está desactivado por defecto y se autoriza tras una
 advertencia. El chip TPM no se utiliza. Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 

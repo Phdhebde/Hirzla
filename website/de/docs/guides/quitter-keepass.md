@@ -43,7 +43,7 @@ bei einer abgelehnten Datenbank erscheint, stehen unter
    der Tresoreinrichtung führt die Karte **Importieren** des Bildschirms „Ihr Tresor ist bereit“ an dieselbe Stelle.
 4. Klicken Sie auf **Datenbank auswählen…** und wählen Sie die Datei `.kdbx`.
 5. Geben Sie das **Passwort der KeePass-Datenbank** ein.
-   Wenn die Datenbank eine Schlüsseldatei verwendet, klicken Sie auf **Fichier clé…**
+   Wenn die Datenbank eine Schlüsseldatei verwendet, klicken Sie auf **Schlüsseldatei…**
    (*Schlüsseldatei…*) und wählen Sie sie aus; lassen Sie das Passwort leer, wenn die Datenbank
    keines hat.
 6. Klicken Sie auf **Importieren**. Der Bericht nennt die Anzahl der angelegten Geheimnisse und

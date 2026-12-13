@@ -31,7 +31,7 @@ Qualsiasi segreto può essere contrassegnato come **preferito** dalla sua scheda
 
 1. Fare clic su **Nuovo segreto**, o ++ctrl+n++.
 2. Scegliere il **Tipo**: **Password**, **Nota**,
-   **Connessione SSH**, **Connessione RDP**, **Clé SSH**
+   **Connessione SSH**, **Connessione RDP**, **Chiave SSH**
    (*Chiave SSH*) o **Codice TOTP**. I campi si adattano al tipo.
 3. Compilare i campi, poi fare clic su **Salva**.
 
@@ -53,7 +53,7 @@ I campi di una **password**:
 | Preferito | Aggiunge il segreto ai preferiti. |
 
 Sotto il campo della password, **Genera** propone un valore estratto secondo un profilo («Par
-défaut», *Predefinito*, «Longue durée, 256 bits», *Lunga durata, 256 bit*…) con la sua entropia:
+défaut», *Predefinito*, «Lunga durata, 256 bit», *Lunga durata, 256 bit*…) con la sua entropia:
 **Altro valore** ne estrae uno nuovo, **Usa** lo inserisce nel
 campo. Vedere [Generatore](generateur.md).
 
@@ -78,7 +78,7 @@ conto. Indirizzi ed etichette si possono modificare dalla versione 1.2.0.
 Fare clic su un segreto dell'elenco per aprirne la scheda. In testa, il tipo, l'armadietto e la
 cartella, poi il titolo. A destra:
 
-- la stella **Aggiungi ai preferiti** / **Retirer des favoris**
+- la stella **Aggiungi ai preferiti** / **Rimuovi dai preferiti**
   (*Rimuovi dai preferiti*);
 - **Modifica**;
 - il menu **⋯** («Altre azioni»): **Déplacer…** (*Sposta…*, se l'armadietto ha

@@ -80,8 +80,8 @@ avvia: reinstalli tramite il pacchetto.
 L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**. Faccia clic su **Crea la mia cassaforte** e
 scelga la Sua password principale.
 
-![Passaggio «Choisissez votre mot de passe maître» della creazione della cassaforte, con i criteri «Au moins 12 caractères» e «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Passaggio «Choisissez votre mot de passe maître» della creazione della cassaforte, con i criteri «Au moins 12 caractères» e «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Passaggio «Scelga la Sua password principale» della creazione della cassaforte, con i criteri «Almeno 12 caratteri» e «Le due voci coincidono»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Passaggio «Scelga la Sua password principale» della creazione della cassaforte, con i criteri «Almeno 12 caratteri» e «Le due voci coincidono»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 

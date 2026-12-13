@@ -41,7 +41,7 @@ Per scegliere i numeri, o se si è fatto clic su «Più tardi, dalle impostazion
 1. Aprire **Impostazioni › Sicurezza › Kit di recupero**.
 2. Impostare **Parts à créer** (*Frammenti da creare*, n) e **Parts nécessaires** (*Frammenti
    necessari*, t).
-3. Fare clic su **Crea il kit…** (o **Remplacer le kit…**, *Sostituisci il
+3. Fare clic su **Crea il kit…** (o **Sostituisci il kit…**, *Sostituisci il
    kit…*, se esiste già un kit, dopo conferma) e scegliere una cartella.
 4. L'applicazione mostra «Kit N creato: t frammenti su n riaprono la cassaforte.» e l'elenco dei file scritti, leggibili solo dal Suo account.
 5. Consegnare ogni frammento a una persona diversa, poi cancellare i file da questa cartella.

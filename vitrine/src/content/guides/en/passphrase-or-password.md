@@ -102,7 +102,7 @@ The Hirzla generator offers five modes, so you can choose the form suited to eac
 A few useful details:
 
 - **Passphrase.** The list has 2,048 words of 5 to 8 letters, distinct from their first four letters once accents are removed. The separator, the initial capital letter and a number of 1 to 4 digits placed at random can be adjusted.
-- **Rules.** “Sans ambigus” (*no ambiguous characters*) removes `0 O o 1 l I`. “Same keys on AZERTY and QWERTY” keeps only the 21 letters of each case that do not move and excludes all digits and symbols. “Sans répétition” (*no repetition*), “commence par une lettre” (*starts with a letter*) and, for the PIN, “sans suite” (*no sequence*) complete the list. The application interface is in French; these are its labels.
+- **Rules.** “Avoid look-alike characters” removes `0 O o 1 l I`. “Same keys on AZERTY and QWERTY” keeps only the 21 letters of each case that do not move and excludes all digits and symbols. “No character repeated in a row”, “Start with a letter” and, for the PIN, “No ascending or descending sequence” complete the list.
 - **Exact entropy.** The entropy displayed is calculated on what the rules actually let through, not estimated. It is given against a classical search, and halved against a quantum search (Grover’s algorithm).
 - **No silent adjustment.** A contradictory setting is refused rather than corrected, so that the result is never weaker than what the screen shows.
 
@@ -113,12 +113,12 @@ Five profiles fill in the settings in one click. Their entropy is that of the ac
 | Profile | Settings | Entropy | Target |
 | --- | --- | --- | --- |
 | Default | 24 characters, four families (at least 2 of each), symbols `!#$%&*+-=?@^_`, no ambiguous characters, no repetition, starts with a letter | 145.1 bits | 128 bits |
-| Longue durée (*Long term*) | 40 characters, four families, default symbols, no rules | 259.6 bits | 256 bits |
+| Long term | 40 characters, four families, default symbols, no rules | 259.6 bits | 256 bits |
 | Picky site | 16 characters, four families, symbols `-_!`, no repetition, starts with a letter | 94.6 bits | 80 bits |
 | Wi-Fi | 20 letters and digits, no ambiguous characters | 116.0 bits | 80 bits |
 | Service account | 32 characters, four families, symbols `-_.+=^~`, no repetition | 194.7 bits | 128 bits |
 
-The “Longue durée” (*long term*) profile targets 256 bits so that 128 remain against a quantum search. As a passphrase, the same target takes 24 words (264 bits): this is where the character password keeps the advantage of compactness. For the quantum question in general, see [quantum computers and passwords](/en/guides/quantum-computers-and-passwords/).
+The “Long term” profile targets 256 bits so that 128 remain against a quantum search. As a passphrase, the same target takes 24 words (264 bits): this is where the character password keeps the advantage of compactness. For the quantum question in general, see [quantum computers and passwords](/en/guides/quantum-computers-and-passwords/).
 
 The [website’s password generator](/en/password-generator/) lets you try these formats. In the application, the generator is described in [the documentation on secrets](https://docs.hirzla.fr/en/utiliser/secrets/), and the details of the rules and of the entropy calculation in ADR 0068, cited in the sources.
 

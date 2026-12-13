@@ -76,14 +76,14 @@ borra tras el plazo configurado.
 1. Desbloquee su bóveda y abra **Generador** en la barra de la izquierda
    (++ctrl+g++).
 2. Elija el modo **Frase de contraseña**.
-3. Ajuste el **Número de palabras (3 a 32)**, el **Séparateur**
+3. Ajuste el **Número de palabras (3 a 32)**, el **Separador**
    (*Separador*), los **Dígitos añadidos (0 a 4)** y, si lo desea,
    **Mayúscula al inicio de cada palabra**.
 4. Haga clic en **Generar** hasta obtener una frase que crea poder recordar. No la
    modifique a mano: le quitaría aleatoriedad.
 5. Vaya a Réglages › Sécurité › Mot de passe maître (*Ajustes › Seguridad › Contraseña
    maestra*), introduzca la **Contraseña actual**, la nueva frase y su
-   **Confirmación**, y después haga clic en **Changer le mot de passe**
+   **Confirmación**, y después haga clic en **Cambiar la contraseña**
    (*Cambiar la contraseña*).
 
 ![Generador de Hirzla en modo frase de contraseña, con el indicador de entropía](/assets/captures/generateur-phrase-de-passe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

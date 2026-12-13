@@ -103,9 +103,11 @@ hirzlad admin COMMANDE OPTIONS [options propres]
 hirzlad admin aide
 ```
 
-A tool in French, client of the administration port (ADR 0053). Local files are read and
-checked **before** connecting: invalid input sends nothing. Output goes to standard error;
-code 0 on success, 1 on refusal (`erreur : …`). `aide`, `--help`, `-h` or no command display
+Client of the administration port (ADR 0053). Its commands and options stay in French; its
+messages follow `HIRZLA_LANG`, then the system language variables, in French, English, Spanish,
+Italian or German (ADR 0096). Local files are read and checked **before** connecting: invalid
+input sends nothing. Output goes to standard error; code 0 on success, 1 on refusal
+(`error: …` in English). `aide`, `--help`, `-h` or no command display
 the usage.
 
 ### Common options, all required { #options-communes-toutes-obligatoires }

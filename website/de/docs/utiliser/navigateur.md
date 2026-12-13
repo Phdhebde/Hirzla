@@ -20,9 +20,9 @@ Wie Sie die Erweiterung und ihren nativen Host installieren, lesen Sie unter
   zeigt das Fenster der Erweiterung „Der Tresor ist gesperrt. Entsperren Sie ihn mit der Anwendung oder ‚hirzla unlock‘ und öffnen Sie Hirzla erneut.“ und eine Schaltfläche
   **Hirzla öffnen**.
 - **Hirzla öffnen** holt das Fenster der Anwendung in den Vordergrund. Die Anwendung wird dadurch
-  nicht gestartet: Läuft sie nicht, antwortet die Erweiterung „Ouvrez Hirzla sur ce poste.“
+  nicht gestartet: Läuft sie nicht, antwortet die Erweiterung „Öffnen Sie Hirzla auf diesem Computer.“
   (*Öffnen Sie Hirzla auf diesem Rechner.*).
-- Die Schaltfläche mit dem Vorhängeschloss oben im Fenster (**Verrouiller le coffre**, *Tresor
+- Die Schaltfläche mit dem Vorhängeschloss oben im Fenster (**Tresor sperren**, *Tresor
   sperren*) sperrt alle auf diesem Rechner entsperrten Tresore.
 
 ## Zugangsdaten ausfüllen { #remplir-un-identifiant }
@@ -30,8 +30,8 @@ Wie Sie die Erweiterung und ihren nativen Host installieren, lesen Sie unter
 1. Rufen Sie die Anmeldeseite der Website auf.
 2. Klicken Sie auf das Hirzla-Symbol in der Browserleiste oder drücken Sie ++alt+shift+h++
    (Tastenkombination in den Browsereinstellungen änderbar).
-3. Das Fenster zeigt den exakten Ursprung der Seite und „Site vérifié : domaine exact, en https“
-   (*Website geprüft: exakte Domain, über https*). Klicken Sie unter **Identifiants pour ce site**
+3. Das Fenster zeigt den exakten Ursprung der Seite und „Website geprüft: exakte Domain, über https“
+   (*Website geprüft: exakte Domain, über https*). Klicken Sie unter **Zugangsdaten für diese Website**
    (*Zugangsdaten für diese Website*) neben dem gewünschten Konto auf **Ausfüllen**.
 
 Die Erweiterung füllt das Passwort aus und den Benutzernamen, sofern er im selben Formular vor dem
@@ -91,7 +91,7 @@ falls er entsperrt ist, sonst im ersten entsperrten Tresor.
 !!! info "Nächste Version"
     Im Entwicklungszweig verfügbar, noch nicht in einer veröffentlichten Version (2.2.0).
 
-Im Entwicklungszweig erhält das Formular **Neue Zugangsdaten** zwei Listen, **Schließfach** und **Dossier** (*Ordner*; mit der Option „Racine du casier“, *Oberste Ebene des
+Im Entwicklungszweig erhält das Formular **Neue Zugangsdaten** zwei Listen, **Schließfach** und **Dossier** (*Ordner*; mit der Option „Stammebene des Schließfachs“, *Oberste Ebene des
 Schließfachs*). Sie bieten die Schließfächer an, in die Sie schreiben dürfen, einschließlich eines
 geteilten Schließfachs, in dem Ihre Rolle Bearbeiter oder höher ist. Mit einem älteren Kern
 erscheinen die Listen nicht, und die Zugangsdaten landen im persönlichen Schließfach.

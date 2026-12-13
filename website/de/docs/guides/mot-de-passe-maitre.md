@@ -76,7 +76,7 @@ Passphrase in der Zwischenablage, die nach der eingestellten Frist geleert wird.
 1. Entsperren Sie Ihren Tresor und öffnen Sie dann **Generator** in der linken
    Leiste (++ctrl+g++).
 2. Wählen Sie den Modus **Passphrase**.
-3. Stellen Sie **Anzahl der Wörter (3 bis 32)**, **Séparateur**
+3. Stellen Sie **Anzahl der Wörter (3 bis 32)**, **Trennzeichen**
    (*Trennzeichen*), **Hinzugefügte Ziffern (0 bis 4)** und bei
    Bedarf **Jedes Wort großschreiben** ein.
 4. Klicken Sie so lange auf **Generieren**, bis Sie eine Passphrase erhalten, die Sie

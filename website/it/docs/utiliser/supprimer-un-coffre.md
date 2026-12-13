@@ -23,8 +23,8 @@ dispositivi, ciò che viene eliminato non può essere recuperato.
    (*Elimina*). Farvi clic.
 4. Seconda conferma: inserire la **Password principale** e fare clic su
    **Elimina con la password**, oppure usare un metodo
-   registrato (**Supprimer avec Windows Hello**, *Elimina con Windows Hello*, **Supprimer avec
-   Touch ID**, *Elimina con Touch ID*, **Supprimer avec Clé de sécurité FIDO2**, *Elimina con
+   registrato (**Elimina con Windows Hello**, *Elimina con Windows Hello*, **Supprimer avec
+   Touch ID**, *Elimina con Touch ID*, **Elimina con Chiave di sicurezza FIDO2**, *Elimina con
    chiave di sicurezza FIDO2*).
 5. L'applicazione annuncia «Cassaforte eliminata da questo computer.», poi mostra la cassaforte predefinita, o la schermata di creazione se non ne
    resta nessuna.
@@ -78,7 +78,7 @@ appareil de certification (Serveur › Vos appareils) pour que les casiers parta
 clé.» (*Questa postazione resta registrata sul server. La revochi da un altro dispositivo di
 certificazione, Server › I propri dispositivi, affinché gli armadietti condivisi cambino chiave.*)
 
-1. Su un altro dei propri dispositivi di certificazione, aprire **Serveur › Vos appareils**
+1. Su un altro dei propri dispositivi di certificazione, aprire **Server › I Suoi dispositivi**
    (*Server › I propri dispositivi*).
 2. Fare clic su **Revoca** sulla riga del dispositivo eliminato. Gli armadietti
    condivisi cambiano chiave.

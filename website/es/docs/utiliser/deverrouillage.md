@@ -63,7 +63,7 @@ que usan un secreto simétrico (`hmac-secret`), no presentan ese riesgo.
 
 Para permitirlos en este equipo:
 
-1. Abra **Réglages › Sécurité**, tarjeta **Desbloqueo**.
+1. Abra **Ajustes › Seguridad**, tarjeta **Desbloqueo**.
 2. Marque **Permitir Windows Hello / Touch ID**.
 3. Lea la advertencia «¿Permitir Windows Hello y Touch ID?», marque «He entendido este riesgo y permito estos métodos en este equipo.» y haga clic en **Autoriser**
    (*Permitir*).
@@ -76,11 +76,11 @@ sigue desbloqueando la bóveda hasta que usted lo retire.
 
 ### Añadir un método { #ajouter-une-methode }
 
-1. Con la bóveda desbloqueada, vaya a **Réglages › Sécurité › Déverrouillage**.
+1. Con la bóveda desbloqueada, vaya a **Ajustes › Seguridad › Desbloqueo**.
 2. Haga clic en **Añadir Llave de seguridad FIDO2…**,
    **Añadir Windows Hello…** o **Añadir Touch ID…**. Solo se ofrecen los métodos posibles en este equipo, y Windows Hello o Touch ID solo
    una vez permitidos.
-3. Escriba su «Contraseña maestra» (y el «Code PIN de la clé de sécurité», *PIN de la llave de
+3. Escriba su «Contraseña maestra» (y el «PIN de la llave de seguridad», *PIN de la llave de
    seguridad*, si la llave lo pide), haga clic en **Añadir** y siga la solicitud del
    sistema. Para una llave FIDO2: conéctela y tóquela cuando parpadee.
 
@@ -107,7 +107,7 @@ falla, el mensaje recuerda que la contraseña maestra siempre desbloquea la bóv
 
 ### Retirar un método { #retirer-une-methode }
 
-En **Réglages › Sécurité › Déverrouillage**, haga clic en **Quitar** junto al último
+En **Ajustes › Seguridad › Desbloqueo**, haga clic en **Quitar** junto al último
 método de la lista. Solo se puede retirar el último: para retirar otro, retire primero los que lo
 siguen. Una clave de Windows Hello retirada también se elimina de Windows.
 
@@ -147,7 +147,7 @@ desbloquear la bóveda. Consulte [Bóvedas, desbloqueo, recuperación](../cli/co
 
 ## Bloqueo automático { #verrouillage-automatique }
 
-Las reglas se encuentran en **Réglages › Sécurité**, tarjeta **Bóveda**:
+Las reglas se encuentran en **Ajustes › Seguridad**, tarjeta **Bóveda**:
 
 | Ajuste | Opciones | Predeterminado |
 | --- | --- | --- |

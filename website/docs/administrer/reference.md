@@ -103,9 +103,11 @@ hirzlad admin COMMANDE OPTIONS [options propres]
 hirzlad admin aide
 ```
 
-Outil en français, client du port d'administration (ADR 0053). Les fichiers locaux sont lus et
-contrôlés **avant** la connexion : une entrée invalide n'envoie rien. Sortie sur la sortie
-d'erreur ; code 0 en cas de succès, 1 en cas de refus (`erreur : …`). `aide`, `--help`, `-h` ou
+Client du port d'administration (ADR 0053). Ses commandes et options restent en français ; ses
+messages suivent `HIRZLA_LANG`, puis les variables de langue du système, en français, anglais,
+espagnol, italien ou allemand (ADR 0096). Les fichiers locaux sont lus et contrôlés **avant** la
+connexion : une entrée invalide n'envoie rien. Sortie sur la sortie d'erreur ; code 0 en cas de
+succès, 1 en cas de refus (`erreur : …` en français). `aide`, `--help`, `-h` ou
 aucune commande affichent l'usage.
 
 ### Options communes, toutes obligatoires

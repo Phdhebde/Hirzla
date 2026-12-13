@@ -73,7 +73,7 @@ refused.
 
 - In the warning, the **Do not warn me again for this application** box skips this step next time: Hirzla types as soon as the application is
   identified. The list of these applications is specific to the workstation. You manage it in
-  **Settings › General › On this computer › Applications without an auto-type warning** (**Avertir de nouveau**
+  **Settings › General › On this computer › Applications without an auto-type warning** (**Warn again**
   (*Warn again*), **Warn again for all**). See
   [Settings](reglages.md).
 - For a terminal or console (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty…), the warning is

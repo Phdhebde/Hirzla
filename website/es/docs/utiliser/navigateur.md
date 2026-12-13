@@ -23,7 +23,7 @@ propia página: [Llaves de acceso](cles-d-acces.md).
   (*Abrir Hirzla*).
 - **Ouvrir Hirzla** trae la ventana de la aplicación al primer plano. No inicia la aplicación: si
   no está en ejecución, la extensión responde «Abra Hirzla en este equipo.»
-- El botón del candado en la parte superior de la ventana (**Verrouiller le coffre**, *Bloquear la
+- El botón del candado en la parte superior de la ventana (**Bloquear la bóveda**, *Bloquear la
   bóveda*) bloquea todas las bóvedas desbloqueadas en este equipo.
 
 ## Rellenar un usuario { #remplir-un-identifiant }
@@ -31,7 +31,7 @@ propia página: [Llaves de acceso](cles-d-acces.md).
 1. Vaya a la página de inicio de sesión del sitio.
 2. Haga clic en el icono de Hirzla de la barra del navegador, o pulse ++alt+shift+h++ (atajo
    modificable en la configuración del navegador).
-3. La ventana muestra el origen exacto de la página y «Site vérifié : domaine exact, en https»
+3. La ventana muestra el origen exacto de la página y «Sitio verificado: dominio exacto, en https»
    (*Sitio verificado: dominio exacto, por https*). En **Credenciales para este sitio**, haga clic en **Rellenar** junto a la cuenta deseada.
 
 La extensión rellena la contraseña, y el usuario si está visible en el mismo formulario, antes del
@@ -74,7 +74,7 @@ Para que un secreto se ofrezca en un sitio, añada la dirección exacta en el ca
 3. El formulario **Nueva credencial** recoge lo escrito en la página.
    Compruebe el **Título** y el **Usuario**. Con varias bóvedas
    desbloqueadas, elija la **Bóveda**.
-4. Haga clic en **Guardar**. La extensión anuncia «Identifiant enregistré.»
+4. Haga clic en **Guardar**. La extensión anuncia «Credencial guardada.»
    (*Usuario guardado.*).
 
 El texto del formulario recuerda que la contraseña se guardará únicamente para el origen
@@ -102,7 +102,7 @@ La tarjeta **Generador** de la ventana genera una contraseña a través del núc
 1. Ajuste la **Longueur** (*Longitud*; 8 a 128, 20 de forma predeterminada) y la casilla
    **Symboles** (*Símbolos*; marcada de forma predeterminada).
 2. Haga clic en **Generar**.
-3. En una página de registro o de cambio de contraseña, haga clic en **Utiliser sur cette page**
+3. En una página de registro o de cambio de contraseña, haga clic en **Usar en esta página**
    (*Usar en esta página*). En la versión 2.2.0, la extensión rellena los campos de nueva
    contraseña de la página y luego abre el formulario **Nueva credencial** para guardarla.
 
@@ -112,7 +112,7 @@ el [generador de la aplicación](generateur.md).
 !!! info "Próxima versión"
     Disponible en la rama de desarrollo, todavía no en una versión publicada (2.2.0).
 
-En la rama de desarrollo, **Utiliser sur cette page** abre primero el formulario («Le mot de passe
+En la rama de desarrollo, **Usar en esta página** abre primero el formulario («Le mot de passe
 généré sera enregistré, puis rempli dans la page, pour …», *La contraseña generada se guardará y
 luego se rellenará en la página, para …*) con el botón **Guardar y rellenar**. La contraseña se guarda en la bóveda antes de rellenarse: ya no puede perderse si se
 cierra la página. Después, la extensión anuncia «Credencial guardada y rellenada en la página.»

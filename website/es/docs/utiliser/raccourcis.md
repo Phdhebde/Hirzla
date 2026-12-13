@@ -54,7 +54,7 @@ Escribir en la búsqueda desde otra vista muestra la lista filtrada.
 | --- | --- |
 | ++escape++ (menú **⋯** abierto) | Cierra el menú «Más acciones» |
 | ++escape++ (cuadro de diálogo abierto) | Cierra el cuadro de diálogo sin guardar |
-| ++arrow-left++, ++arrow-right++ (pestañas de **Réglages**, *Ajustes*) | Pasa de una pestaña a otra: General, Seguridad, Datos |
+| ++arrow-left++, ++arrow-right++ (pestañas de **Ajustes**, *Ajustes*) | Pasa de una pestaña a otra: General, Seguridad, Datos |
 | ++tab++ | Pasa al campo o al botón siguiente |
 
 ## Extensión de navegador { #extension-de-navigateur }

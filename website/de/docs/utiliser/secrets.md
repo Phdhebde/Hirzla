@@ -31,7 +31,7 @@ geben Sie im Formular zum Erstellen oder Bearbeiten ein.
 
 1. Klicken Sie auf **Neues Geheimnis** oder drücken Sie ++ctrl+n++.
 2. Wählen Sie den **Typ**: **Passwort**, **Notiz**,
-   **SSH-Verbindung**, **RDP-Verbindung**, **Clé SSH**
+   **SSH-Verbindung**, **RDP-Verbindung**, **SSH-Schlüssel**
    (*SSH-Schlüssel*) oder **TOTP-Code**. Die Felder passen sich dem Typ an.
 3. Füllen Sie die Felder aus und klicken Sie auf **Speichern**.
 
@@ -53,7 +53,7 @@ Die Felder eines **Passworts**:
 | Favorit | Fügt das Geheimnis den Favoriten hinzu. |
 
 Unter dem Passwortfeld schlägt **Generieren** einen Wert vor, der nach einem Profil erzeugt wird
-(„Par défaut“, *Standard*; „Longue durée, 256 bits“, *Langfristig, 256 Bit* …), zusammen mit
+(„Standard“, *Standard*; „Langfristig, 256 Bit“, *Langfristig, 256 Bit* …), zusammen mit
 seiner Entropie: **Anderer Wert** erzeugt einen neuen, **Verwenden** setzt ihn in das Feld ein. Siehe [Generator](generateur.md).
 
 Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet in diesem Ordner.

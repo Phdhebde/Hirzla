@@ -79,15 +79,15 @@ instalar con el paquete.
 La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra.
 
-![Paso «Choisissez votre mot de passe maître» de la creación de la bóveda, con los criterios «Au moins 12 caractères» y «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Paso «Choisissez votre mot de passe maître» de la creación de la bóveda, con los criterios «Au moins 12 caractères» y «Les deux saisies sont identiques»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Paso «Elija su contraseña maestra» de la creación de la bóveda, con los criterios «Al menos 12 caracteres» y «Las dos entradas coinciden»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Paso «Elija su contraseña maestra» de la creación de la bóveda, con los criterios «Al menos 12 caracteres» y «Las dos entradas coinciden»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 
 ## Touch ID y Secure Enclave { #touch-id-et-secure-enclave }
 
 Una vez creada la bóveda, puede desbloquearla con Touch ID o con una llave de seguridad FIDO2
-(**Réglages › Sécurité › Déverrouillage**, *Ajustes › Seguridad › Desbloqueo*). Touch ID se basa
+(**Ajustes › Seguridad › Desbloqueo**, *Ajustes › Seguridad › Desbloqueo*). Touch ID se basa
 en una criptografía clásica: está desactivado por defecto y se autoriza tras una advertencia. La
 bóveda vinculada al Secure Enclave del Mac solo existe en línea de comandos
 (`hirzla methods bind`). Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).

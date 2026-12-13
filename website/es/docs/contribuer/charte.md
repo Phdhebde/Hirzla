@@ -87,7 +87,7 @@ Factual, sobrio, directo, con tratamiento de **usted** (*vouvoiement* en francé
 
 | Se escribe | No se escribe |
 | --- | --- |
-| « La bóveda está bloqueada. » | « Oups, votre coffre est fermé ! » (*¡Uy, su bóveda está cerrada!*) |
+| « Le coffre est verrouillé. » (*La bóveda está bloqueada.*) | « Oups, votre coffre est fermé ! » (*¡Uy, su bóveda está cerrada!*) |
 | « Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire. » (*Acceso denegado: su rol no cubre este casillero. Solicite acceso a su propietario.*) | Un mensaje vago, o que da un detalle útil para un atacante |
 | « Conçu selon les recommandations de l'ANSSI. Ni certifié ni qualifié à ce jour. » (*Diseñado según las recomendaciones de la ANSSI, la agencia nacional de ciberseguridad de Francia. A día de hoy, no certificado ni cualificado.*) | «certificado por la ANSSI», «cualificado», «conforme» a un marco de referencia |
 | Lo que realmente hace el producto, con sus limitaciones | «seguridad de nivel militar», «inviolable», «irrompible» |
@@ -131,9 +131,9 @@ Además de lo anterior, las páginas de este sitio siguen algunas reglas de form
 
 - una página trata una tarea o una pregunta, y empieza con una frase que dice lo que permite
   hacer;
-- los textos exactos de la interfaz van en negrita (**Nouveau secret**, *Nuevo secreto*), y las rutas de
-  menú se escriben «Ajustes › Seguridad › Bóveda»; en las traducciones, el texto francés va seguido de su
-  traducción en cursiva la primera vez que aparece;
+- los textos exactos de la interfaz van en negrita (**Nouveau secret**), y las rutas de
+  menú se escriben «Ajustes › Seguridad › Bóveda»; las traducciones citan el texto que muestra la
+  aplicación en su idioma: **Nuevo secreto**, «Ajustes › Seguridad › Bóveda»;
 - los comandos, rutas y huellas van en `código`;
 - nada de raya como signo de puntuación, nada de emojis decorativos, ninguna imagen ni fuente
   cargada desde otro sitio;

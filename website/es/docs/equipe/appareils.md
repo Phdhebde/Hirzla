@@ -27,7 +27,7 @@ equipo los conoce desde la última sincronización:
   comienzo de su identificador;
 - el **código** que mostraba el dispositivo cuando se unió a su cuenta (20 caracteres en grupos
   de cinco): es lo que le permite reconocer un teléfono o un equipo;
-- la fecha de inscripción y, después, el número de casilleros que lee, o «révoqué»
+- la fecha de inscripción y, después, el número de casilleros que lee, o «revocado»
   (*revocado*);
 - un botón **Revocar** para cada uno de los demás dispositivos activos.
 
@@ -84,7 +84,7 @@ QR en un terminal). El botón **Mostrar el enlace de invitación como código QR
 !!! note "En desarrollo"
     Fuera de los archivos publicados: las aplicaciones Android e iOS, cuya pantalla «Rejoindre
     mon compte» (*Unirme a mi cuenta*) desempeña el papel del nuevo dispositivo. La tarjeta
-    **Ajouter un appareil** ya menciona un teléfono; en la versión 2.2.0, solo un equipo con la
+    **Añadir un dispositivo** ya menciona un teléfono; en la versión 2.2.0, solo un equipo con la
     línea de comandos puede unirse a su cuenta. Consulte [Teléfonos](../installer/telephones.md).
 
 ## Revocar un dispositivo { #revoquer-un-appareil }

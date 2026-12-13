@@ -19,7 +19,7 @@ system, then what remains and where.
   keys of its unlock methods (Windows Hello, Touch ID), which simply deleting the file does
   not do. See [Delete a vault](../utiliser/supprimer-un-coffre.md).
 - **Is your vault connected to a server?** The device remains registered with the server and
-  in the shared lockers. Revoke it from another of your devices (**Serveur › Vos appareils**
+  in the shared lockers. Revoke it from another of your devices (**Server › Your devices**
   (*Server › Your devices*)) so that the lockers change keys. See
   [Your devices](../equipe/appareils.md).
 

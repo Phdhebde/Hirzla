@@ -18,7 +18,7 @@ rilascio la annunciano con la 1.1.0).
 3. «File della chiave privata»: fare clic su **Choisir…**
    (*Scegli…*) e selezionare la chiave (formato OpenSSH, che inizia con
    `-----BEGIN OPENSSH PRIVATE KEY-----`).
-4. Se la chiave è protetta, inserire la sua «Phrase de passe de la clé (si elle en a une)»
+4. Se la chiave è protetta, inserire la sua «Passphrase della chiave (se ne ha una)»
    (*Passphrase della chiave, se ne ha una*).
 5. Aggiungere se necessario un **Nome utente** e delle etichette, poi
    **Salva**.
@@ -62,7 +62,7 @@ publique**, *Copia la chiave pubblica*) e la «Passphrase», sigillata.
 
 ## Creare una connessione RDP { #creer-une-connexion-rdp }
 
-Stesso modulo con il tipo **Connessione RDP**: «Hôte», «Porta» (3389 per
+Stesso modulo con il tipo **Connessione RDP**: «Host», «Porta» (3389 per
 impostazione predefinita), «Nome utente», **Dominio**, «Password», un host di salto
 SSH se la macchina è raggiungibile solo tramite un bastione, e l'impronta del certificato del
 server. Una connessione RDP non accetta una chiave SSH.
@@ -114,7 +114,7 @@ direttamente.
 Hirzla non avvia né un client SSH né un client Desktop remoto, non gestisce un agente SSH e non
 passa la password al client RDP. Per connettersi:
 
-1. copiare il nome utente e la password dalla scheda, o usare **Saisir dans une application…**
+1. copiare il nome utente e la password dalla scheda, o usare **Digita in un'applicazione…**
    nella finestra del client;
 2. confrontare l'impronta mostrata dal client con quella della scheda;
 3. per una connessione con chiave, usare il proprio file di chiave.

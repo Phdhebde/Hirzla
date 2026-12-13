@@ -23,8 +23,8 @@ dispositivo, lo que se elimina no se puede recuperar.
    luego pasa a **Eliminar**. Haga clic en él.
 4. Segunda confirmación: escriba la **Contraseña maestra** y haga clic en
    **Eliminar con la contraseña**, o use un método registrado
-   (**Supprimer avec Windows Hello**, *Eliminar con Windows Hello*; **Supprimer avec Touch ID**,
-   *Eliminar con Touch ID*; **Supprimer avec Clé de sécurité FIDO2**, *Eliminar con llave de
+   (**Eliminar con Windows Hello**, *Eliminar con Windows Hello*; **Eliminar con Touch ID**,
+   *Eliminar con Touch ID*; **Eliminar con Llave de seguridad FIDO2**, *Eliminar con llave de
    seguridad FIDO2*).
 5. La aplicación anuncia «Bóveda eliminada de este equipo.» y
    luego muestra la bóveda predeterminada, o la pantalla de creación si no queda ninguna.

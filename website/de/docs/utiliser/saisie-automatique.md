@@ -73,9 +73,9 @@ enthalten: Eine mehrzeilige Notiz wird abgelehnt.
 
 - In der Warnung überspringt das Kästchen **Für diese Anwendung nicht mehr warnen** diesen Schritt beim nächsten Mal: Hirzla tippt, sobald die
   Anwendung erkannt ist. Die Liste dieser Anwendungen gilt nur für diesen Rechner. Sie verwalten
-  sie unter **Réglages › Général › Sur ce poste › Applications sans avertissement de saisie**
+  sie unter **Einstellungen › Allgemein › Auf diesem Computer › Anwendungen ohne Auto-Type-Warnung**
   (*Einstellungen › Allgemein › Auf diesem Rechner › Anwendungen ohne Eingabewarnung*; **Avertir
-  de nouveau**, *Wieder warnen*, **Avertir de nouveau pour toutes**, *Für alle wieder warnen*).
+  de nouveau**, *Wieder warnen*, **Für alle wieder warnen**, *Für alle wieder warnen*).
   Siehe [Einstellungen](reglages.md).
 - Bei einem Terminal oder einer Konsole (PowerShell, `cmd`, GNOME Terminal, Konsole, kitty …)
   erscheint die Warnung immer, mit dem Hinweis „Dies ist ein Terminal: Was dort eingegeben wird, kann im Befehlsverlauf bleiben.“ Das Kästchen wird dort nicht angeboten.

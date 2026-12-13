@@ -80,7 +80,7 @@ code in a terminal). The application's **Show the invitation link as a QR code**
 
 !!! note "In development"
     Outside the published files: the Android and iOS applications, whose “Rejoindre mon compte”
-    (*Join my account*) screen plays the role of the new device. The **Ajouter un appareil**
+    (*Join my account*) screen plays the role of the new device. The **Add a device**
     card already mentions a phone; in version 2.2.0, only a workstation with the command line
     can join your account. See [Phones](../installer/telephones.md).
 

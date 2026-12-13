@@ -20,7 +20,7 @@ To install the extension and its native host, see
   window shows “The vault is locked. Unlock it with the application or "hirzla unlock", then reopen Hirzla.” and an **Open Hirzla** button.
 - **Open Hirzla** brings the application window to the front. It does not launch the
   application: if it is not running, the extension replies “Open Hirzla on this computer.”
-- The padlock button at the top of the window (**Verrouiller le coffre**, *Lock the vault*) locks
+- The padlock button at the top of the window (**Lock the vault**, *Lock the vault*) locks
   all the vaults unlocked on this workstation.
 
 ## Filling in a login { #remplir-un-identifiant }
@@ -28,7 +28,7 @@ To install the extension and its native host, see
 1. Go to the site's sign-in page.
 2. Click the Hirzla icon in the browser toolbar, or press ++alt+shift+h++ (shortcut can be changed
    in the browser settings).
-3. The window shows the exact origin of the page and “Site vérifié : domaine exact, en https”
+3. The window shows the exact origin of the page and “Verified site: exact domain, over https”
    (*Site verified: exact domain, over https*). Under **Logins for this site**, click **Fill** next to the desired account.
 
 The extension fills in the password, and the username if it is visible in the same form, before

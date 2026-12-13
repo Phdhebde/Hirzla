@@ -4,8 +4,9 @@
  *
  * Vocabulary: docs/traduction.md (glossary in five languages). Formal address everywhere:
  * vous / you / usted / Lei / Sie. Never "certified": Hirzla follows the ANSSI
- * recommendations, it is neither certified nor qualified. Never announce a translated
- * application interface: the application is in French only (`appInFrench`).
+ * recommendations, it is neither certified nor qualified. The desktop application, the
+ * extension and the command line exist in the five languages (ADR 0096); the mobile
+ * applications are in French only.
  *
  * Pure data, no import but the language list: also read by scripts/postbuild.mjs.
  */
@@ -28,8 +29,6 @@ const fr = {
   languageMenu: 'Choisir la langue',
   languagesHeading: 'Langues',
   ogImageAlt: 'Hirzla, coffre-fort de mots de passe post-quantique',
-  /** Shown on the home and download pages of the languages other than French. */
-  appInFrench: 'L’application Hirzla est pour l’instant en français.',
   /** Top of a translated legal page (mentions, privacy, licence, accessibility). */
   legalNotice: 'La version française de cette page fait foi.',
   /** After a link to a resource that exists only in French (specification, ADR, CLA). */
@@ -190,13 +189,14 @@ const fr = {
       'Import KeePass (KDBX 3.1 et 4) et CSV',
       'Extension Firefox et Chromium, remplissage sur l’origine exacte',
       'Serveur auto-hébergé aveugle hirzlad : casiers partagés, rôles, quorum, registre de transparence, journal d’audit',
+      'Interface en français, anglais, espagnol, italien et allemand',
     ],
   },
 
   /** llms.txt and llms-full.txt of the language (scripts/postbuild.mjs). */
   llms: {
     intro: 'Hirzla est un logiciel libre (AGPL-3.0-or-later), gratuit, sans compte ni télémétrie. Toute l’asymétrie est hybride : ECDH P-384 + ML-KEM-1024 (FIPS 203) pour l’établissement de clé, ECDSA P-384 + ML-DSA-87 (FIPS 204) pour la signature ; il faut casser les deux. Conçu selon les recommandations de l’ANSSI ; ni certifié ni qualifié à ce jour.',
-    appLanguage: 'L’interface de l’application est en français.',
+    appLanguage: 'L’interface de l’application existe en français, anglais, espagnol, italien et allemand ; les applications mobiles sont en français.',
     product: 'Produit',
     solutions: 'Solutions',
     guides: 'Guides',
@@ -231,7 +231,6 @@ const en: UiStrings = {
   languageMenu: 'Choose the language',
   languagesHeading: 'Languages',
   ogImageAlt: 'Hirzla, post-quantum password vault',
-  appInFrench: 'The Hirzla application is currently available in French only.',
   legalNotice: 'The French version of this page is authoritative; this translation is provided for information only.',
   inFrench: '(in French)',
   homeInLang: 'Home page in English',
@@ -388,12 +387,13 @@ const en: UiStrings = {
       'KeePass (KDBX 3.1 and 4) and CSV import',
       'Firefox and Chromium extension, autofill on the exact origin',
       'Self-hosted blind server hirzlad: shared lockers, roles, quorum, transparency log, audit log',
+      'Interface in French, English, Spanish, Italian and German',
     ],
   },
 
   llms: {
     intro: 'Hirzla is free and open source software (AGPL-3.0-or-later), free of charge, with no account and no telemetry. All asymmetric cryptography is hybrid: ECDH P-384 + ML-KEM-1024 (FIPS 203) for key establishment, ECDSA P-384 + ML-DSA-87 (FIPS 204) for signatures; both must be broken. Designed according to the recommendations of ANSSI (the French national cybersecurity agency); neither certified nor qualified to date.',
-    appLanguage: 'The application interface is in French.',
+    appLanguage: 'The application interface exists in French, English, Spanish, Italian and German; the mobile applications are in French.',
     product: 'Product',
     solutions: 'Solutions',
     guides: 'Guides',
@@ -426,7 +426,6 @@ const es: UiStrings = {
   languageMenu: 'Elegir el idioma',
   languagesHeading: 'Idiomas',
   ogImageAlt: 'Hirzla, bóveda de contraseñas poscuántica',
-  appInFrench: 'Por ahora, la aplicación Hirzla solo está disponible en francés.',
   legalNotice: 'La versión francesa de esta página es la única vinculante; esta traducción se ofrece a título informativo.',
   inFrench: '(en francés)',
   homeInLang: 'Página de inicio en español',
@@ -583,12 +582,13 @@ const es: UiStrings = {
       'Importación de KeePass (KDBX 3.1 y 4) y CSV',
       'Extensión para Firefox y Chromium, autorrelleno en el origen exacto',
       'Servidor ciego autoalojado hirzlad: casilleros compartidos, roles, quórum, registro de transparencia, registro de auditoría',
+      'Interfaz en francés, inglés, español, italiano y alemán',
     ],
   },
 
   llms: {
     intro: 'Hirzla es software libre (AGPL-3.0-or-later), gratuito, sin cuenta ni telemetría. Toda la criptografía asimétrica es híbrida: ECDH P-384 + ML-KEM-1024 (FIPS 203) para el establecimiento de claves, ECDSA P-384 + ML-DSA-87 (FIPS 204) para la firma; hay que romper ambas. Diseñado según las recomendaciones de la ANSSI (la agencia nacional de ciberseguridad de Francia); ni certificado ni cualificado hasta la fecha.',
-    appLanguage: 'La interfaz de la aplicación está en francés.',
+    appLanguage: 'La interfaz de la aplicación existe en francés, inglés, español, italiano y alemán; las aplicaciones móviles están en francés.',
     product: 'Producto',
     solutions: 'Soluciones',
     guides: 'Guías',
@@ -621,7 +621,6 @@ const it: UiStrings = {
   languageMenu: 'Scegliere la lingua',
   languagesHeading: 'Lingue',
   ogImageAlt: 'Hirzla, cassaforte per password post-quantistica',
-  appInFrench: 'Per ora l’applicazione Hirzla è disponibile solo in francese.',
   legalNotice: 'Fa fede la versione francese di questa pagina; la presente traduzione è fornita a titolo informativo.',
   inFrench: '(in francese)',
   homeInLang: 'Home page in italiano',
@@ -778,12 +777,13 @@ const it: UiStrings = {
       'Importazione da KeePass (KDBX 3.1 e 4) e CSV',
       'Estensione per Firefox e Chromium, compilazione automatica sull’origine esatta',
       'Server cieco self-hosted hirzlad: armadietti condivisi, ruoli, quorum, registro di trasparenza, registro di audit',
+      'Interfaccia in francese, inglese, spagnolo, italiano e tedesco',
     ],
   },
 
   llms: {
     intro: 'Hirzla è software libero (AGPL-3.0-or-later), gratuito, senza account né telemetria. Tutta la crittografia asimmetrica è ibrida: ECDH P-384 + ML-KEM-1024 (FIPS 203) per la definizione delle chiavi, ECDSA P-384 + ML-DSA-87 (FIPS 204) per la firma; bisogna romperle entrambe. Progettato secondo le raccomandazioni dell’ANSSI (l’agenzia nazionale francese per la cybersicurezza); né certificato né qualificato a oggi.',
-    appLanguage: 'L’interfaccia dell’applicazione è in francese.',
+    appLanguage: 'L’interfaccia dell’applicazione esiste in francese, inglese, spagnolo, italiano e tedesco; le applicazioni mobili sono in francese.',
     product: 'Prodotto',
     solutions: 'Soluzioni',
     guides: 'Guide',
@@ -816,7 +816,6 @@ const de: UiStrings = {
   languageMenu: 'Sprache wählen',
   languagesHeading: 'Sprachen',
   ogImageAlt: 'Hirzla, postquantensicherer Passwort-Tresor',
-  appInFrench: 'Die Hirzla-Anwendung ist derzeit nur auf Französisch verfügbar.',
   legalNotice: 'Maßgeblich ist die französische Fassung dieser Seite; diese Übersetzung dient nur zur Information.',
   inFrench: '(auf Französisch)',
   homeInLang: 'Startseite auf Deutsch',
@@ -973,12 +972,13 @@ const de: UiStrings = {
       'Import aus KeePass (KDBX 3.1 und 4) und CSV',
       'Erweiterung für Firefox und Chromium, automatisches Ausfüllen nur auf dem exakten Ursprung',
       'Selbst gehosteter blinder Server hirzlad: geteilte Schließfächer, Rollen, Quorum, Transparenzprotokoll, Audit-Protokoll',
+      'Oberfläche auf Französisch, Englisch, Spanisch, Italienisch und Deutsch',
     ],
   },
 
   llms: {
     intro: 'Hirzla ist freie Software (AGPL-3.0-or-later), kostenlos, ohne Konto und ohne Telemetrie. Die gesamte asymmetrische Kryptografie ist hybrid: ECDH P-384 + ML-KEM-1024 (FIPS 203) für die Schlüsselvereinbarung, ECDSA P-384 + ML-DSA-87 (FIPS 204) für Signaturen; beide müssen gebrochen werden. Entwickelt nach den Empfehlungen der ANSSI (die französische Cybersicherheitsbehörde); bislang weder zertifiziert noch qualifiziert.',
-    appLanguage: 'Die Oberfläche der Anwendung ist auf Französisch.',
+    appLanguage: 'Die Oberfläche der Anwendung gibt es auf Französisch, Englisch, Spanisch, Italienisch und Deutsch; die mobilen Apps sind auf Französisch.',
     product: 'Produkt',
     solutions: 'Lösungen',
     guides: 'Ratgeber',

@@ -136,7 +136,7 @@ Eigentümern und dem Standardquorum von 2 kann der jüngere den älteren nicht e
 ### Ein gestohlenes und entsperrtes Zertifizierungsgerät { #un-appareil-de-certification-vole-et-deverrouille }
 
 Es kann im Namen des Mitglieds Geräte von Angreifern zertifizieren. Das wird **erkannt** (Warnung
-„appareil inconnu inscrit à votre nom“, *unbekanntes Gerät in Ihrem Namen registriert*), aber nicht
+„Unbekanntes Gerät auf Ihren Namen eingetragen“, *unbekanntes Gerät in Ihrem Namen registriert*), aber nicht
 verhindert. Widerrufen Sie das fremde Gerät.
 
 ### Die Lieferkette { #la-chaine-de-livraison }

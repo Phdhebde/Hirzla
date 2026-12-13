@@ -80,8 +80,8 @@ vorbehalten ist (ADR 0065). Deshalb startet eine an einen anderen Ort gezogene K
 Die Anwendung startet den Kern und zeigt dann den Bildschirm **Willkommen bei Hirzla** an. Klicken Sie auf **Meinen Tresor erstellen**
 und wählen Sie Ihr Master-Passwort.
 
-![Schritt „Choisissez votre mot de passe maître“ beim Anlegen des Tresors, mit den Kriterien „Au moins 12 caractères“ und „Les deux saisies sont identiques“](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schritt „Choisissez votre mot de passe maître“ beim Anlegen des Tresors, mit den Kriterien „Au moins 12 caractères“ und „Les deux saisies sont identiques“](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schritt „Wählen Sie Ihr Master-Passwort“ beim Anlegen des Tresors, mit den Kriterien „Mindestens 12 Zeichen“ und „Beide Eingaben stimmen überein“](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Schritt „Wählen Sie Ihr Master-Passwort“ beim Anlegen des Tresors, mit den Kriterien „Mindestens 12 Zeichen“ und „Beide Eingaben stimmen überein“](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 

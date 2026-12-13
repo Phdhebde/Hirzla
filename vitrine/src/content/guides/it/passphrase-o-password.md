@@ -102,18 +102,18 @@ Il generatore di Hirzla offre cinque modalità, per scegliere la forma adatta a 
 Alcune precisazioni utili:
 
 - **Passphrase.** La lista conta 2.048 parole da 5 a 8 lettere, distinte già dalle prime quattro lettere una volta tolti gli accenti. Il separatore, l’iniziale maiuscola e un numero da 1 a 4 cifre inserito in una posizione casuale sono configurabili.
-- **Regole.** **Sans ambigus** (*senza caratteri ambigui*) toglie `0 O o 1 l I`. **Stessi tasti in AZERTY e QWERTY** conserva solo le 21 lettere di ogni tipo che non cambiano posizione e scarta tutte le cifre e i simboli. **Sans répétition** (*senza ripetizioni*), **commence par une lettre** (*inizia con una lettera*) e, per il PIN, **sans suite** (*senza sequenze*) completano l’elenco.
+- **Regole.** **Escludi i caratteri che si confondono** toglie `0 O o 1 l I`. **Stessi tasti in AZERTY e QWERTY** conserva solo le 21 lettere di ogni tipo che non cambiano posizione e scarta tutte le cifre e i simboli. **Nessun carattere ripetuto di seguito**, **Inizia con una lettera** e, per il PIN, **Nessuna sequenza crescente o decrescente** completano l’elenco.
 - **Entropia esatta.** L’entropia mostrata è calcolata su ciò che le regole lasciano effettivamente passare, non stimata. È indicata rispetto a una ricerca classica, e dimezzata rispetto a una ricerca quantistica (algoritmo di Grover).
 - **Nessun aggiustamento silenzioso.** Un’impostazione contraddittoria viene rifiutata invece che corretta, così che il risultato non sia mai più debole di quanto lo schermo mostri.
 
 ## I profili integrati
 
-Cinque profili compilano le impostazioni con un clic. La loro entropia è quella dell’estrazione reale, regole comprese (l’interfaccia dell’applicazione è in francese; i nomi dei profili sono tradotti tra parentesi):
+Cinque profili compilano le impostazioni con un clic. La loro entropia è quella dell’estrazione reale, regole comprese:
 
 | Profilo | Impostazioni | Entropia | Obiettivo |
 | --- | --- | --- | --- |
 | **Predefinito** | 24 caratteri, quattro famiglie (almeno 2 di ciascuna), simboli `!#$%&*+-=?@^_`, senza caratteri ambigui, senza ripetizioni, lettera iniziale | 145,1 bit | 128 bit |
-| **Longue durée** (*Lunga durata*) | 40 caratteri, quattro famiglie, simboli predefiniti, nessuna regola | 259,6 bit | 256 bit |
+| **Lunga durata** | 40 caratteri, quattro famiglie, simboli predefiniti, nessuna regola | 259,6 bit | 256 bit |
 | **Sito esigente** | 16 caratteri, quattro famiglie, simboli `-_!`, senza ripetizioni, lettera iniziale | 94,6 bit | 80 bit |
 | **Wi-Fi** | 20 lettere e cifre, senza caratteri ambigui | 116,0 bit | 80 bit |
 | **Account di servizio** | 32 caratteri, quattro famiglie, simboli `-_.+=^~`, senza ripetizioni | 194,7 bit | 128 bit |

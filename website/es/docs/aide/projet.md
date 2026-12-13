@@ -78,7 +78,7 @@ promete nada.
   el repositorio).
 - **Extensión**: elección del casillero y de la carpeta al guardar un inicio de sesión o una llave
   de acceso; contraseña generada que se guarda y después se rellena en la página
-  (**Enregistrer et remplir**, *Guardar y rellenar*); activación más fiable de las llaves de
+  (**Guardar y rellenar**, *Guardar y rellenar*); activación más fiable de las llaves de
   acceso.
 - **Política de la organización** (ADR 0086): tipos de cuenta y reglas impuestas a los equipos,
   desde la línea de comandos (`hirzla organisation`) y en el servidor (casillero de política); la

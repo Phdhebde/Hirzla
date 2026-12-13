@@ -6,8 +6,8 @@ description: "Risoluzione dei problemi di Hirzla: SmartScreen, Gatekeeper, acces
 # Risoluzione dei problemi
 
 Questa pagina aiuta a risolvere i problemi più comuni di Hirzla 2.2.0 partendo dal messaggio esatto
-visualizzato. L'applicazione è per ora in francese: i messaggi sono riportati nella forma originale,
-seguiti dalla traduzione in italiano. Cercate il messaggio con ++ctrl+f++ nel browser. I messaggi
+visualizzato. I messaggi sono riportati come li mostra l'applicazione in italiano; i pochi ancora
+citati in francese sono seguiti dalla traduzione. Cerchi il messaggio con ++ctrl+f++ nel browser. I messaggi
 della riga di comando sono gli stessi, con l'iniziale minuscola e il prefisso `hirzla :`.
 
 ## Installazione { #installation }
@@ -54,7 +54,7 @@ Vedere [Installare su Linux](../installer/linux.md).
 | Messaggio | Causa | Cosa fare |
 | --- | --- | --- |
 | «Accès refusé : cette application n'est pas autorisée à parler au noyau. Si Hirzla vient d'être mis à jour, le noyau de la version précédente tourne encore : fermez votre session ou redémarrez le poste. Sinon, réinstallez Hirzla.» (*Accesso negato: questa applicazione non è autorizzata a comunicare con il nucleo. Se Hirzla è appena stato aggiornato, il nucleo della versione precedente è ancora in esecuzione: chiudete la sessione o riavviate la postazione. Altrimenti, reinstallate Hirzla.*) | Subito dopo un aggiornamento, il vecchio nucleo è ancora in esecuzione; oppure un eseguibile è stato spostato, sostituito o mescolato con un'altra versione | Chiudete la sessione o riavviate. Se il messaggio persiste, reinstallate Hirzla da un file verificato. |
-| «Il nucleo di Hirzla non risponde e non è stato possibile avviarlo.» (schermata «Le noyau ne répond pas», *Il nucleo non risponde*) | `hirzla-core` assente o rifiutato all'avvio | Fate clic su **Riprova**. Altrimenti, reinstallate: il nucleo deve trovarsi nella stessa cartella dell'applicazione. |
+| «Il nucleo di Hirzla non risponde e non è stato possibile avviarlo.» (schermata «Il nucleo non risponde», *Il nucleo non risponde*) | `hirzla-core` assente o rifiutato all'avvio | Fate clic su **Riprova**. Altrimenti, reinstallate: il nucleo deve trovarsi nella stessa cartella dell'applicazione. |
 | «Il processo in ascolto non è il nucleo di Hirzla previsto, oppure il suo punto di connessione non è riservato al Suo account. Non gli è stato inviato nulla.» | Il nucleo non corrisponde al manifesto dei client, oppure un altro processo occupa il suo punto di connessione | Reinstallate da un file verificato. Se il problema si ripresenta, trattatelo come un incidente di sicurezza. |
 | `hirzla : la signature du noyau n'est pas reconnue (éditeur différent ou manifeste des clients non conforme) : connexion refusée, rien n'a été envoyé.` (*la firma del nucleo non è riconosciuta (editore diverso o manifesto dei client non conforme): connessione rifiutata, non è stato inviato nulla.*) | Il nucleo vicino non è firmato con la stessa chiave dell'editore | Non mescolate eseguibili di versioni o provenienze diverse. Reinstallate. |
 | «Il nucleo non supporta questa versione dell'applicazione.» | Applicazione e nucleo di versioni diverse | Reinstallate la stessa versione di tutti i componenti. |
@@ -158,7 +158,7 @@ Gli avvisi del registro di trasparenza sono descritti in dettaglio in
 - **`hirzla : presse-papiers indisponible. Utilisez --stdout pour écrire le secret sur la sortie
   standard.`** (*appunti non disponibili. Usate --stdout per scrivere il segreto sullo standard
   output.*): la CLI non gestisce gli appunti in Wayland puro, ma solo in X11 o XWayland.
-- **Nessun pulsante «Saisir dans une application…»** (*Digita in un'applicazione…*): la
+- **Nessun pulsante «Digita in un'applicazione…»** (*Digita in un'applicazione…*): la
   digitazione automatica richiede X11; non esiste in Wayland puro, né in macOS.
 
 ## Importazione { #import }

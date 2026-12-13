@@ -122,7 +122,7 @@ y macOS, la memoria del núcleo no se bloquea (consulte
 ## Llave de seguridad FIDO2 { #cle-de-securite-fido2 }
 
 Una llave de seguridad FIDO2 compatible con la extensión `hmac-secret` puede desbloquear la
-bóveda (**Réglages › Sécurité › Déverrouillage**, *Ajustes › Seguridad › Desbloqueo*). Según la
+bóveda (**Ajustes › Seguridad › Desbloqueo**, *Ajustes › Seguridad › Desbloqueo*). Según la
 distribución, el acceso a una llave USB puede requerir una regla udev de la distribución o del
 fabricante. El chip TPM no se utiliza. Consulte
 [Bloquear y desbloquear](../utiliser/deverrouillage.md).

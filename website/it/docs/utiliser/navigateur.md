@@ -22,9 +22,9 @@ Per installare l'estensione e il suo host nativo, vedere
   l'applicazione o con «hirzla unlock», poi riapra Hirzla.*) e un pulsante **Ouvrir Hirzla**
   (*Apri Hirzla*).
 - **Ouvrir Hirzla** porta in primo piano la finestra dell'applicazione. Non avvia
-  l'applicazione: se non è in esecuzione, l'estensione risponde «Ouvrez Hirzla sur ce poste.»
+  l'applicazione: se non è in esecuzione, l'estensione risponde «Apra Hirzla su questo computer.»
   (*Apra Hirzla su questa postazione.*).
-- Il pulsante a forma di lucchetto in alto nella finestra (**Verrouiller le coffre**, *Blocca la
+- Il pulsante a forma di lucchetto in alto nella finestra (**Blocca la cassaforte**, *Blocca la
   cassaforte*) blocca tutte le casseforti sbloccate su questa postazione.
 
 ## Compilare un nome utente { #remplir-un-identifiant }
@@ -32,7 +32,7 @@ Per installare l'estensione e il suo host nativo, vedere
 1. Andare sulla pagina di accesso del sito.
 2. Fare clic sull'icona Hirzla nella barra del browser, o premere ++alt+shift+h++ (scorciatoia
    modificabile nelle impostazioni del browser).
-3. La finestra mostra l'origine esatta della pagina e «Site vérifié : domaine exact, en https»
+3. La finestra mostra l'origine esatta della pagina e «Sito verificato: dominio esatto, in https»
    (*Sito verificato: dominio esatto, in https*). Sotto **Credenziali per questo sito**, fare clic su **Compila** accanto all'account desiderato.
 
 L'estensione compila la password, e il nome utente se è visibile nello stesso modulo, prima del
@@ -75,7 +75,7 @@ Perché un segreto venga proposto su un sito, aggiungere l'indirizzo esatto nel 
 3. Il modulo **Nuova credenziale** riprende quanto digitato nella pagina.
    Verificare il **Titolo** e l'**Nome utente**. Con più casseforti
    sbloccate, scegliere la **Cassaforte**.
-4. Fare clic su **Salva**. L'estensione annuncia «Identifiant enregistré.»
+4. Fare clic su **Salva**. L'estensione annuncia «Credenziale salvata.»
    (*Nome utente salvato.*).
 
 Il testo del modulo ricorda che la password verrà salvata solo per l'origine visualizzata. Nella
@@ -91,7 +91,7 @@ prima cassaforte sbloccata.
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
 
-Sul ramo di sviluppo, il modulo **Nuova credenziale** acquisisce due elenchi, **Armadietto** e **Dossier** (*Cartella*, con l'opzione «Racine du casier», *Radice dell'armadietto*). Propongono gli armadietti in cui si può scrivere, compreso un armadietto condiviso in
+Sul ramo di sviluppo, il modulo **Nuova credenziale** acquisisce due elenchi, **Armadietto** e **Dossier** (*Cartella*, con l'opzione «Radice dell'armadietto», *Radice dell'armadietto*). Propongono gli armadietti in cui si può scrivere, compreso un armadietto condiviso in
 cui il proprio ruolo è Editor o superiore. Con un nucleo meno recente, gli elenchi non compaiono e
 il nome utente va nell'armadietto personale.
 
@@ -102,7 +102,7 @@ La scheda **Generatore** della finestra estrae una password tramite il nucleo:
 1. Impostare la **Longueur** (*Lunghezza*, da 8 a 128, 20 per impostazione predefinita) e la
    casella **Symboles** (*Simboli*, spuntata per impostazione predefinita).
 2. Fare clic su **Genera**.
-3. Su una pagina di registrazione o di cambio password, fare clic su **Utiliser sur cette page**
+3. Su una pagina di registrazione o di cambio password, fare clic su **Usa su questa pagina**
    (*Usa in questa pagina*). Nella versione 2.2.0, l'estensione compila i campi della nuova
    password nella pagina, poi apre il modulo **Nuova credenziale** per salvarla.
 
@@ -112,7 +112,7 @@ Questo generatore non ha né modalità né profili. Per una passphrase, un PIN o
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
 
-Sul ramo di sviluppo, **Utiliser sur cette page** apre prima il modulo («Le mot de passe généré
+Sul ramo di sviluppo, **Usa su questa pagina** apre prima il modulo («Le mot de passe généré
 sera enregistré, puis rempli dans la page, pour …», *La password generata verrà salvata, poi
 compilata nella pagina, per …*) con il pulsante **Salva e compila**. La
 password viene salvata nella cassaforte prima di essere compilata: non può più andare persa se la

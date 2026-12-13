@@ -76,7 +76,7 @@ clipboard, which is cleared after the configured delay.
 1. Unlock your vault, then open **Generator** in the left-hand bar
    (++ctrl+g++).
 2. Choose the **Passphrase** mode.
-3. Set the **Number of words (3 to 32)**, the **Séparateur**
+3. Set the **Number of words (3 to 32)**, the **Separator**
    (*Separator*), the **Added digits (0 to 4)** and, if you
    like, **Capitalize each word**.
 4. Click **Generate** until you get a passphrase you think you can remember. Do

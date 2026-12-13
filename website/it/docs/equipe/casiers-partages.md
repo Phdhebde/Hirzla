@@ -14,7 +14,7 @@ Server (vedere [Unirsi a un server](index.md)). Disponibile dalla versione 1.0.0
 
 1. Faccia clic su **Nuovo armadietto condiviso…**, nella barra
    laterale (sezione **Casiers**, *Armadietti*) oppure in **Server › Armadietti condivisi**.
-2. Inserisca il **Nome dell'armadietto** e faccia clic su **Créer le casier**
+2. Inserisca il **Nome dell'armadietto** e faccia clic su **Crea l'armadietto**
    (*Crea l'armadietto*).
 3. L'applicazione annuncia «Casier partagé “ … ” créé. Vous en êtes le propriétaire.» (*Armadietto
    condiviso «…» creato. Lei ne è il proprietario.*).

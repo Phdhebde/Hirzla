@@ -19,7 +19,7 @@ Necesita la extensión de Hirzla y su host nativo instalados: consulte
 2. En la tarjeta **Llaves de acceso**, que indica «Desactivadas: Hirzla no lee ninguna página.», haga clic en **Activer**
    (*Activar*).
 3. El navegador le pide que autorice la extensión en todos los sitios `https`: acepte.
-4. La tarjeta indica «Activées : Hirzla propose ses clés d'accès sur les sites en https.»
+4. La tarjeta indica «Activadas: Hirzla ofrece sus llaves de acceso en los sitios https.»
    (*Activadas: Hirzla ofrece sus llaves de acceso en los sitios https.*).
 
 Para ver las solicitudes de inicio de sesión de los sitios, la extensión debe colocar un pequeño
@@ -106,7 +106,7 @@ dominio de la llave; la página no puede dibujar en esa ventana ni hacer clic en
 
 ## En la aplicación { #dans-lapplication }
 
-Una llave de acceso aparece en la lista con el tipo «Clé d'accès» (con el filtro **Tout**,
+Una llave de acceso aparece en la lista con el tipo «Llave de acceso» (con el filtro **Tout**,
 *Todo*). Su ficha muestra el «Sitio», el «Usuario» y el «Nombre visible», y recuerda:
 
 - «Clave privada»: guardada en la bóveda, nunca se muestra ni se copia; firma solo

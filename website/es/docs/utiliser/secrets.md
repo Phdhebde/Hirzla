@@ -51,7 +51,7 @@ Los campos de una **contraseña**:
 | Favorito | Añade el secreto a los favoritos. |
 
 Debajo del campo de la contraseña, **Generar** propone un valor generado según un perfil («Par
-défaut», *Predeterminado*; «Longue durée, 256 bits», *Larga duración, 256 bits*…) con su
+défaut», *Predeterminado*; «Larga duración, 256 bits», *Larga duración, 256 bits*…) con su
 entropía: **Otro valor** genera uno nuevo y **Usar** lo coloca en el
 campo. Consulte [Generador](generateur.md).
 
@@ -177,7 +177,7 @@ Cada modificación conserva la versión anterior.
 
 1. En la ficha, abra el menú **⋯** y, luego, **Historial**.
 2. El cuadro de diálogo «Historique de “ … ”» (*Historial de «…»*) enumera las versiones, la más
-   reciente primero, con su fecha y los campos modificados («Modifié : mot de passe»,
+   reciente primero, con su fecha y los campos modificados («Modificado: contraseña»,
    *Modificado: contraseña*).
 3. Para cada versión, **Révéler** (*Revelar*) y **Copiar** dan acceso a sus valores
    anteriores.

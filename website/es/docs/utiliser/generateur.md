@@ -18,7 +18,7 @@ macOS).
 
 ## Generar y usar un valor { #generer-et-utiliser-une-valeur }
 
-1. Elija un modo en la parte superior: **Caracteres**, **Frase de contraseña**, **Pronunciable**, **PIN** o **Modèle**
+1. Elija un modo en la parte superior: **Caracteres**, **Frase de contraseña**, **Pronunciable**, **PIN** o **Patrón**
    (*Patrón*).
 2. Elija un perfil o ajuste la configuración: con cada cambio se genera un valor nuevo.
 3. Use el valor:

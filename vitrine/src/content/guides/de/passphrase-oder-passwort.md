@@ -102,7 +102,7 @@ Der Generator von Hirzla bietet fünf Modi, damit Sie für jeden Zweck die passe
 Einige nützliche Details:
 
 - **Passphrase.** Die Liste umfasst 2.048 Wörter mit 5 bis 8 Buchstaben, die sich nach dem Entfernen der Akzente bereits in ihren ersten vier Buchstaben unterscheiden. Trennzeichen, großer Anfangsbuchstabe und eine zufällig platzierte Zahl mit 1 bis 4 Ziffern sind einstellbar.
-- **Regeln.** Die Anwendung ist auf Französisch; die Regeln heißen dort wie folgt. **Sans ambigus** (*ohne mehrdeutige Zeichen*) entfernt `0 O o 1 l I`. **Gleiche Tasten auf AZERTY und QWERTY** behält nur die 21 Buchstaben jeder Schreibweise, die ihren Platz nicht wechseln, und schließt alle Ziffern und Sonderzeichen aus. **Sans répétition** (*ohne Wiederholung*), **commence par une lettre** (*beginnt mit einem Buchstaben*) und, für die PIN, **sans suite** (*ohne Zahlenfolge*) vervollständigen die Liste.
+- **Regeln.** **Verwechselbare Zeichen vermeiden** entfernt `0 O o 1 l I`. **Gleiche Tasten auf AZERTY und QWERTY** behält nur die 21 Buchstaben jeder Schreibweise, die ihren Platz nicht wechseln, und schließt alle Ziffern und Sonderzeichen aus. **Kein Zeichen direkt wiederholt**, **Mit einem Buchstaben beginnen** und, für die PIN, **Keine auf- oder absteigende Folge** vervollständigen die Liste.
 - **Exakte Entropie.** Die angezeigte Entropie wird anhand dessen berechnet, was die Regeln tatsächlich zulassen, nicht geschätzt. Sie wird gegenüber einer klassischen Suche angegeben und gegenüber einer Quantensuche (Grover-Algorithmus) halbiert.
 - **Keine stillschweigende Anpassung.** Eine widersprüchliche Einstellung wird abgelehnt statt korrigiert, damit das Ergebnis nie schwächer ist als das, was der Bildschirm anzeigt.
 
@@ -113,9 +113,9 @@ Fünf Profile füllen die Einstellungen mit einem Klick aus. Ihre Entropie ist d
 | Profil | Einstellungen | Entropie | Ziel |
 | --- | --- | --- | --- |
 | **Standard** | 24 Zeichen, vier Familien (mindestens 2 aus jeder), Sonderzeichen `!#$%&*+-=?@^_`, ohne mehrdeutige Zeichen, ohne Wiederholung, Buchstabe am Anfang | 145,1 Bit | 128 Bit |
-| **Longue durée** (*Langfristig*) | 40 Zeichen, vier Familien, Standard-Sonderzeichen, keine Regel | 259,6 Bit | 256 Bit |
+| **Langfristig** | 40 Zeichen, vier Familien, Standard-Sonderzeichen, keine Regel | 259,6 Bit | 256 Bit |
 | **Wählerische Website** | 16 Zeichen, vier Familien, Sonderzeichen `-_!`, ohne Wiederholung, Buchstabe am Anfang | 94,6 Bit | 80 Bit |
-| **Wi-Fi** (*WLAN*) | 20 Buchstaben und Ziffern, ohne mehrdeutige Zeichen | 116,0 Bit | 80 Bit |
+| **WLAN** | 20 Buchstaben und Ziffern, ohne mehrdeutige Zeichen | 116,0 Bit | 80 Bit |
 | **Dienstkonto** | 32 Zeichen, vier Familien, Sonderzeichen `-_.+=^~`, ohne Wiederholung | 194,7 Bit | 128 Bit |
 
 Das Profil „Langfristig“ zielt auf 256 Bit, damit gegenüber einer Quantensuche 128 übrig bleiben. Als Passphrase erfordert dasselbe Ziel 24 Wörter (264 Bit): Hier behält das Passwort aus Zeichen den Vorteil der Kompaktheit. Zur Quantenfrage im Allgemeinen siehe [Quantencomputer und Passwörter](/de/ratgeber/quantencomputer-und-passwoerter/).

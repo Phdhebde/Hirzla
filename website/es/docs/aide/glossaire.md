@@ -6,8 +6,8 @@ description: "Glosario del gestor de contraseñas Hirzla: bóveda, casillero, se
 # Glosario
 
 Este glosario define los términos que emplea Hirzla, tanto en la aplicación como en esta
-documentación. Para cada término indica el término francés, que es el que muestra la interfaz de
-la aplicación (hoy en francés), y el nombre que se utiliza en el código, en inglés. Retoma el
+documentación. Para cada término indica el término francés, el que muestra la aplicación en francés, y el
+nombre que se utiliza en el código, en inglés. Retoma el
 glosario de referencia del proyecto,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (en francés).
 

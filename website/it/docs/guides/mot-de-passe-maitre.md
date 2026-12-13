@@ -76,12 +76,12 @@ cancellati dopo l'intervallo impostato.
 1. Sblocchi la Sua cassaforte, poi apra **Generatore** nella barra a sinistra
    (++ctrl+g++).
 2. Scelga la modalità **Passphrase**.
-3. Regoli **Numero di parole (da 3 a 32)**, **Séparateur**
+3. Regoli **Numero di parole (da 3 a 32)**, **Separatore**
    (*Separatore*), **Cifre aggiunte (da 0 a 4)** e, se lo
    desidera, **Maiuscola all'inizio di ogni parola**.
 4. Faccia clic su **Genera** finché non ottiene una frase che pensa di poter
    ricordare. Non la modifichi a mano: le toglierebbe casualità.
-5. Vada in Réglages › Sécurité › Mot de passe maître, inserisca il **Mot de passe actuel**
+5. Vada in Réglages › Sécurité › Mot de passe maître, inserisca il **Password attuale**
    (*Password attuale*), la nuova frase e la sua **Conferma**, poi faccia clic
    su **Cambia la password**.
 

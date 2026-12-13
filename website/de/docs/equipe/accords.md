@@ -69,7 +69,7 @@ Fingerabdruck des Antragstellers und das „Betroffenes Mitglied“.
 1. **Prüfen Sie mündlich** beim Antragsteller, dass die Anfrage wirklich von ihm stammt: Rufen
    Sie ihn an oder treffen Sie ihn.
 2. Klicken Sie auf **Prüfen und signieren**, lesen Sie die Aktion erneut
-   und bestätigen Sie dann. Die Anwendung meldet „Accord signé et renvoyé à … par le serveur.“
+   und bestätigen Sie dann. Die Anwendung meldet „Zustimmung signiert und über den Server an … zurückgesendet.“
    (*Zustimmung signiert und über den Server an … zurückgesendet.*)
 3. Zum Ablehnen klicken Sie auf **Ablehnen**: Der Antragsteller wird vom Server über
    Ihre Ablehnung informiert.
@@ -98,8 +98,8 @@ Wenn das Quorum erreicht ist:
    Arbeitsplatz mit den gesammelten Zustimmungen signiert und sofort an den Server gesendet.
 2. Die Anwendung meldet „Anfrage mit den Zustimmungen der Eigentümer angewendet.“
 
-![„Vos demandes“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![„Vos demandes“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![„Ihre Anfragen“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![„Ihre Anfragen“: Quorum erreicht, die Anfrage kann angewandt werden](/assets/captures/accords-quorum-atteint-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 **Verwerfen** verwirft die Anfrage und die bereits gesammelten Zustimmungen. Eine Anfrage läuft
 nicht ab; der Server bewahrt die Zustimmungspost höchstens 30 Tage auf.
@@ -116,8 +116,8 @@ Anfragen und Zustimmungen sind auch Texte, die Sie auf anderem Weg übermitteln 
 | Zustimmung zurückgeben | Anderer Eigentümer | Ein Text, der mit `hirzla-accord:` beginnt, an den Antragsteller zurückgesendet |
 | Zustimmung hinzufügen | Antragsteller | In **Erhaltene Zustimmung hinzufügen** einfügen › **Zustimmung hinzufügen**, dann **Anwenden** |
 
-![Dialog „Signer une demande d'accord“ nach der Prüfung](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Dialog „Signer une demande d'accord“ nach der Prüfung](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Dialog „Zustimmungsanfrage signieren“ nach der Prüfung](/assets/captures/signer-une-demande-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Dialog „Zustimmungsanfrage signieren“ nach der Prüfung](/assets/captures/signer-une-demande-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ![Signierte Zustimmung, an den Antragsteller zurückzugeben](/assets/captures/accord-signe-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Signierte Zustimmung, an den Antragsteller zurückzugeben](/assets/captures/accord-signe-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

@@ -68,9 +68,9 @@ Elija la carpeta, haga clic en **Cambiar nombre**, escriba el nuevo nombre y, lu
 ### Mover una carpeta { #deplacer-un-dossier }
 
 1. Elija la carpeta y, luego, **Mover…**.
-2. En «Destino», elija otra carpeta del mismo casillero o **Racine du casier**
+2. En «Destino», elija otra carpeta del mismo casillero o **Raíz del casillero**
    (*Raíz del casillero*).
-3. Haga clic en **Déplacer**.
+3. Haga clic en **Mover**.
 
 La carpeta se mueve con sus subcarpetas y sus secretos. No puede colocarse dentro de sí misma ni
 dentro de una de sus descendientes, ni en otro casillero.
@@ -90,7 +90,7 @@ la raíz.
 ## Guardar un secreto en una carpeta { #ranger-un-secret }
 
 - **Al crearlo**: un secreto creado mientras se muestra una carpeta se guarda en ella.
-- **Después**: en la ficha, menú **⋯** › **Mover…**, elija el destino y, luego, **Déplacer**.
+- **Después**: en la ficha, menú **⋯** › **Mover…**, elija el destino y, luego, **Mover**.
   «El secreto permanece en su casillero: solo cambia su ubicación.» Este menú solo aparece si el casillero tiene al menos
   una carpeta.
 

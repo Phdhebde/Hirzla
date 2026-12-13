@@ -132,7 +132,7 @@ more recent owner cannot remove the more senior one.
 ### A stolen, unlocked certifying device { #un-appareil-de-certification-vole-et-deverrouille }
 
 It can certify rogue devices in the member's name. This is **detected** (alert
-“appareil inconnu inscrit à votre nom”, *unknown device enrolled in your name*), not prevented.
+“unknown device registered in your name”, *unknown device enrolled in your name*), not prevented.
 Revoke the rogue device.
 
 ### The delivery chain { #la-chaine-de-livraison }

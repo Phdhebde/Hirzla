@@ -14,8 +14,8 @@ secreto.
 Versión actual: **2.2.0** (3 de diciembre de 2026). Presentación comercial y contacto:
 [hirzla.fr](https://hirzla.fr/es/).
 
-![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Bien démarrer» y navegación por casilleros y carpetas](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Bien démarrer» y navegación por casilleros y carpetas](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Primeros pasos» y navegación por casilleros y carpetas](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Inicio de Hirzla, bóveda desbloqueada: número de secretos, tarjetas «Primeros pasos» y navegación por casilleros y carpetas](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Lo que guarda Hirzla { #ce-que-hirzla-range }
 

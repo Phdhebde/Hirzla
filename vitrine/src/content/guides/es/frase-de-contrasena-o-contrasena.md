@@ -99,10 +99,10 @@ El generador de Hirzla ofrece cinco modos, para elegir la forma adecuada a cada 
 | Código PIN | Cifras | De 4 a 12 cifras | 3,32 |
 | Patrón | Una posición por carácter del patrón (`a`, `A`, `9`, `#`, `*`) | 256 bytes como máximo | Según la posición |
 
-Algunas precisiones útiles (la interfaz de la aplicación está en francés; los nombres de las opciones se indican tal como aparecen en ella):
+Algunas precisiones útiles:
 
 - **Frase de contraseña.** La lista tiene 2048 palabras de 5 a 8 letras, distintas desde sus cuatro primeras letras una vez quitados los acentos. El separador, la mayúscula inicial y un número de 1 a 4 cifras colocado al azar son configurables.
-- **Reglas.** **Sans ambigus** (*sin caracteres ambiguos*) quita `0 O o 1 l I`. **Mismas teclas en AZERTY y QWERTY** solo conserva las 21 letras de cada caja que no se mueven y descarta todas las cifras y los símbolos. **Sans répétition** (*sin repetición*), **commence par une lettre** (*empieza por una letra*) y, para el PIN, **sans suite** (*sin secuencias*) completan la lista.
+- **Reglas.** **Evitar los caracteres que se confunden** quita `0 O o 1 l I`. **Mismas teclas en AZERTY y QWERTY** solo conserva las 21 letras de cada caja que no se mueven y descarta todas las cifras y los símbolos. **Ningún carácter repetido seguido**, **Empezar por una letra** y, para el PIN, **Ninguna secuencia ascendente o descendente** completan la lista.
 - **Entropía exacta.** La entropía mostrada se calcula sobre lo que las reglas dejan pasar realmente, no se estima. Se da frente a una búsqueda clásica, y dividida por dos frente a una búsqueda cuántica (algoritmo de Grover).
 - **Ningún ajuste silencioso.** Una configuración contradictoria se rechaza en lugar de corregirse, para que el resultado nunca sea más débil de lo que muestra la pantalla.
 
@@ -113,7 +113,7 @@ Cinco perfiles rellenan los ajustes con un clic. Su entropía es la del sorteo r
 | Perfil | Ajustes | Entropía | Objetivo |
 | --- | --- | --- | --- |
 | **Predeterminado** | 24 caracteres, cuatro familias (al menos 2 de cada una), símbolos `!#$%&*+-=?@^_`, sin caracteres ambiguos, sin repetición, letra al principio | 145,1 bits | 128 bits |
-| **Longue durée** (*larga duración*) | 40 caracteres, cuatro familias, símbolos predeterminados, ninguna regla | 259,6 bits | 256 bits |
+| **Larga duración** | 40 caracteres, cuatro familias, símbolos predeterminados, ninguna regla | 259,6 bits | 256 bits |
 | **Sitio exigente** | 16 caracteres, cuatro familias, símbolos `-_!`, sin repetición, letra al principio | 94,6 bits | 80 bits |
 | **Wi-Fi** | 20 letras y cifras, sin caracteres ambiguos | 116,0 bits | 80 bits |
 | **Cuenta de servicio** | 32 caracteres, cuatro familias, símbolos `-_.+=^~`, sin repetición | 194,7 bits | 128 bits |

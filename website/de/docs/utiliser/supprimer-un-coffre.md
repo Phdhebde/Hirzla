@@ -24,8 +24,8 @@ Gerät lässt sich das Gelöschte nicht wiederherstellen.
    **Löschen**. Klicken Sie darauf.
 4. Zweite Bestätigung: Geben Sie das **Master-Passwort** ein und klicken
    Sie auf **Mit dem Passwort löschen**, oder verwenden Sie
-   eine eingerichtete Methode (**Supprimer avec Windows Hello**, *Mit Windows Hello löschen*;
-   **Supprimer avec Touch ID**, *Mit Touch ID löschen*; **Supprimer avec Clé de sécurité FIDO2**,
+   eine eingerichtete Methode (**Mit Windows Hello löschen**, *Mit Windows Hello löschen*;
+   **Mit Touch ID löschen**, *Mit Touch ID löschen*; **Mit FIDO2-Sicherheitsschlüssel löschen**,
    *Mit FIDO2-Sicherheitsschlüssel löschen*).
 5. Die Anwendung meldet „Tresor von diesem Computer gelöscht.“ und
    zeigt dann den Standardtresor oder den Erstellungsbildschirm, falls keiner mehr übrig ist.
@@ -80,7 +80,7 @@ casiers partagés changent de clé.“ (*Dieser Rechner bleibt auf dem Server re
 Sie ihn von einem anderen Zertifizierungsgerät aus (Server › Ihre Geräte), damit die geteilten
 Schließfächer neue Schlüssel erhalten.*)
 
-1. Öffnen Sie auf einem Ihrer anderen Zertifizierungsgeräte **Serveur › Vos appareils**
+1. Öffnen Sie auf einem Ihrer anderen Zertifizierungsgeräte **Server › Ihre Geräte**
    (*Server › Ihre Geräte*).
 2. Klicken Sie in der Zeile des gelöschten Geräts auf **Widerrufen**. Die geteilten
    Schließfächer erhalten neue Schlüssel.

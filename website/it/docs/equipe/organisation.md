@@ -75,7 +75,7 @@ il quorum dei proprietari dell'armadietto del criterio, come le altre
   renda mai impossibile sbloccare una cassaforte.
 - Senza criterio, la copia tra casseforti è vietata; in ogni caso non esiste ancora in Hirzla.
 - Un criterio che la postazione non sa leggere mantiene la cassaforte bloccata: «Il criterio dell'organizzazione non è leggibile da questa versione di Hirzla: la cassaforte resta bloccata. Aggiorni Hirzla.»
-- Un'azione rifiutata dal criterio mostra «Refusé par la politique de l'organisation.»
+- Un'azione rifiutata dal criterio mostra «Rifiutato dal criterio dell'organizzazione.»
   (*Rifiutato dal criterio dell'organizzazione.*); un account giunto a scadenza, «Il Suo account ha raggiunto la scadenza: la cassaforte resta bloccata. Chieda una proroga a un proprietario dell'organizzazione.»
 - Il criterio si applica solo in modalità Server. In modalità Self esistono solo le impostazioni
   locali.

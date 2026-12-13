@@ -5,7 +5,6 @@
  * scene is decorative: its text equivalent is the visually hidden paragraph below.
  */
 import { Picture } from 'astro:assets';
-import AvisLangueApp from './AvisLangueApp.astro';
 import poster from '../assets/coffre-scelle.png';
 import { langFromPath } from '../i18n/langs';
 import { href } from '../i18n/routes';
@@ -32,7 +31,6 @@ const h = t(lang).hero;
         <ul class="heros-faits">
           {h.facts.map((f) => <li>{f}</li>)}
         </ul>
-        <AvisLangueApp />
       </div>
       <div class="heros-visuel">
         <div class="scene-3d" data-scene>

@@ -18,7 +18,7 @@ Servono l'estensione Hirzla e il suo host nativo installati: vedere
 1. Aprire la finestra dell'estensione (icona Hirzla o ++alt+shift+h++).
 2. Nella scheda **Passkey**, che indica «Disattivate: Hirzla non legge alcuna pagina.», fare clic su **Attiva**.
 3. Il browser chiede di consentire l'estensione su tutti i siti `https`: accettare.
-4. La scheda indica «Activées : Hirzla propose ses clés d'accès sur les sites en https.»
+4. La scheda indica «Attivate: Hirzla propone le sue passkey sui siti https.»
    (*Attivate: Hirzla propone le sue passkey sui siti https.*).
 
 Per vedere le richieste di accesso dei siti, l'estensione deve inserire un piccolo script in ogni

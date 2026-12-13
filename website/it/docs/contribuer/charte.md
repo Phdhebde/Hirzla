@@ -9,7 +9,7 @@ Questa pagina raccoglie ciò che occorre rispettare per scrivere un testo dell'i
 pagina di documentazione o una schermata di Hirzla: colori, caratteri tipografici, logo, tono e
 vocabolario. Il riferimento è la cartella [`brand/`](https://github.com/Phdhebde/Hirzla/tree/main/brand)
 del repository (`README.md`, `tokens.css`, `tokens.json`). Le regole di tono e di vocabolario
-riguardano i testi in francese, lingua dell'applicazione e lingua di origine della documentazione;
+riguardano i testi in francese, lingua di origine dell'applicazione e della documentazione;
 le traduzioni seguono [`docs/traduction.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/traduction.md)
 (in francese).
 
@@ -31,8 +31,8 @@ Colori di stato:
 
 | Stato | Testo | Sfondo | Forma |
 | --- | --- | --- | --- |
-| Sigillato | `#1F6245` | `#E3F1EA` | quadrato |
-| Sbloccato | `#8A3A12` | `#FDEBDD` | cerchio |
+| Scellé (*Sigillato*) | `#1F6245` | `#E3F1EA` | quadrato |
+| Ouvert (*Sbloccato*) | `#8A3A12` | `#FDEBDD` | cerchio |
 | Alerte (*Avviso*) | `#9B2520` | `#FBE4E2` | triangolo |
 
 Regole:
@@ -87,7 +87,7 @@ impersonale).
 
 | Si scrive | Non si scrive |
 | --- | --- |
-| «La cassaforte è bloccata.» | «Oups, votre coffre est fermé !» (*Ops, la vostra cassaforte è chiusa!*) |
+| «La cassaforte è bloccata.» (*La cassaforte è bloccata.*) | «Oups, votre coffre est fermé !» (*Ops, la vostra cassaforte è chiusa!*) |
 | «Accès refusé : votre rôle ne couvre pas ce casier. Demandez l'accès à son propriétaire.» (*Accesso negato: il vostro ruolo non copre questo armadietto. Chiedete l'accesso al suo proprietario.*) | Un messaggio vago, o che fornisce un dettaglio utile a un attaccante |
 | «Conçu selon les recommandations de l'ANSSI. Ni certifié ni qualifié à ce jour.» (*Progettato secondo le raccomandazioni dell'ANSSI, l'agenzia nazionale francese per la cybersicurezza. A oggi né certificato né qualificato.*) | «certifié ANSSI», «qualifié», «conforme» a uno standard di riferimento |
 | Ciò che il prodotto fa realmente, con i suoi limiti | «sicurezza di livello militare», «inviolabile», «indecifrabile» |
@@ -128,8 +128,9 @@ Oltre a quanto precede, le pagine di questo sito seguono alcune regole formali:
 
 - una pagina tratta un'attività o una domanda, e inizia con una frase che dice che cosa
   permette di fare;
-- i libelli esatti dell'interfaccia sono in grassetto (**Nouveau secret**, *Nuovo segreto*), i
-  percorsi dei menu si scrivono «Réglages › Sécurité › Coffre»;
+- i libelli esatti dell'interfaccia sono in grassetto (**Nouveau secret**), i
+  percorsi dei menu si scrivono «Réglages › Sécurité › Coffre»; le traduzioni citano il libello
+  mostrato dall'applicazione nella loro lingua: **Nuovo segreto**, «Impostazioni › Sicurezza › Cassaforte»;
 - i comandi, i percorsi e le impronte sono in `code`;
 - niente lineetta lunga come punteggiatura, niente emoji decorative, nessuna immagine né
   carattere caricati da un altro sito;

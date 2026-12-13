@@ -76,7 +76,7 @@ nothing is promised.
 - **AGPL-3.0-or-later licence only**, contributor agreement at version 1.1 (already in force
   for the repository).
 - **Extension**: choice of locker and folder when saving a credential or a passkey; generated
-  password saved and then filled into the page (**Enregistrer et remplir**, *Save and fill*);
+  password saved and then filled into the page (**Save and fill**, *Save and fill*);
   more reliable activation of passkeys.
 - **Organisation policy** (ADR 0086): account types and rules imposed on workstations, from the
   command line (`hirzla organisation`) and on the server side (policy locker); the application

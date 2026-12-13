@@ -57,8 +57,8 @@ die Anwendung erwartet. Siehe [hirzlad installieren und initialisieren](../admin
 2. Fügen Sie den Link in **Einladungslink** ein und klicken Sie auf
    **Mit dem Link beitreten**.
 
-![Karte „Rejoindre un serveur“ mit dem Feld „Einladungslink“](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Karte „Rejoindre un serveur“ mit dem Feld „Einladungslink“](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
+![Karte „Einem Server beitreten“ mit dem Feld „Einladungslink“](/assets/captures/rejoindre-un-serveur-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Karte „Einem Server beitreten“ mit dem Feld „Einladungslink“](/assets/captures/rejoindre-un-serveur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
 
 Der Kern vergleicht den im Link enthaltenen Fingerabdruck mit dem Schlüssel, den der Server
 vorlegt, **bevor er ihm irgendetwas sendet**. Stimmen sie überein, meldet die Anwendung:

@@ -14,8 +14,8 @@ che il server possa leggere un solo segreto.
 Versione attuale: **2.2.0** (3 dicembre 2026). Presentazione commerciale e contatti:
 [hirzla.fr](https://hirzla.fr/it/).
 
-![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Bien démarrer» e navigazione per armadietti e cartelle](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Bien démarrer» e navigazione per armadietti e cartelle](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Per iniziare» e navigazione per armadietti e cartelle](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Per iniziare» e navigazione per armadietti e cartelle](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Che cosa custodisce Hirzla { #ce-que-hirzla-range }
 

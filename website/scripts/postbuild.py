@@ -48,10 +48,12 @@ Faits à retenir :
 - Secrets : mots de passe, notes, codes TOTP, clés d'accès (passkeys), connexions SSH et RDP, clés
   SSH. Déverrouillage par mot de passe maître (Argon2id), Windows Hello, Touch ID ou clé FIDO2.
 - Fonctionne hors ligne et en réseau isolé : aucune télémétrie, aucun appel réseau non configuré.
+  La recherche de mise à jour de l'application de bureau est désactivée par défaut.
 - Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est ni certifié ni qualifié à ce
   jour, et n'a pas été audité par un tiers indépendant.
-- Langue de l'interface : français. Documentation en français (version de référence), anglais,
-  espagnol, italien et allemand : {root}en/, {root}es/, {root}it/, {root}de/.
+- Langues de l'interface : français, anglais, espagnol, italien et allemand (application de
+  bureau, extension, ligne de commande) ; applications mobiles en français. Documentation en
+  français (version de référence), anglais, espagnol, italien et allemand : {root}en/, {root}es/, {root}it/, {root}de/.
 - Contact : contact@hirzla.fr. Failles : signalement privé GitHub (https://github.com/Phdhebde/Hirzla/security/advisories/new).
 """,
     "en": """\
@@ -71,12 +73,14 @@ Key facts:
   stores). `hirzlad` server on Linux x86-64. Android and iOS apps in development, not published.
 - Secrets: passwords, notes, TOTP codes, passkeys, SSH and RDP connections, SSH keys. Unlock with
   a master password (Argon2id), Windows Hello, Touch ID or a FIDO2 key.
-- Works offline and on air-gapped networks: no telemetry, no unconfigured network call.
+- Works offline and on air-gapped networks: no telemetry, no unconfigured network call. The
+  desktop application's update check is turned off by default.
 - Hirzla is designed following the recommendations of ANSSI (the French national cybersecurity
   agency). It is neither certified nor qualified to date and has not been audited by an
   independent third party.
-- Application interface: French only. Documentation in French (reference version), English,
-  Spanish, Italian and German: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
+- Interface languages: French, English, Spanish, Italian and German (desktop application,
+  extension, command line); mobile apps in French. Documentation in French (reference version),
+  English, Spanish, Italian and German: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
 - Contact: contact@hirzla.fr. Vulnerabilities: private GitHub report (https://github.com/Phdhebde/Hirzla/security/advisories/new).
 """,
     "es": """\
@@ -98,11 +102,13 @@ Datos clave:
 - Secretos: contraseñas, notas, códigos TOTP, llaves de acceso (passkeys), conexiones SSH y RDP,
   claves SSH. Desbloqueo con contraseña maestra (Argon2id), Windows Hello, Touch ID o llave FIDO2.
 - Funciona sin conexión y en red aislada: sin telemetría, sin llamadas de red no configuradas.
+  La búsqueda de actualizaciones de la aplicación de escritorio está desactivada por defecto.
 - Hirzla está diseñado según las recomendaciones de la ANSSI (la agencia nacional de
   ciberseguridad de Francia). No tiene certificación ni cualificación hasta la fecha y no ha sido
   auditado por un tercero independiente.
-- Interfaz de la aplicación: solo en francés. Documentación en francés (versión de referencia),
-  inglés, español, italiano y alemán: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
+- Idiomas de la interfaz: francés, inglés, español, italiano y alemán (aplicación de escritorio,
+  extensión, línea de comandos); aplicaciones móviles en francés. Documentación en francés
+  (versión de referencia), inglés, español, italiano y alemán: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
 - Contacto: contact@hirzla.fr. Vulnerabilidades: informe privado en GitHub (https://github.com/Phdhebde/Hirzla/security/advisories/new).
 """,
     "it": """\
@@ -123,10 +129,12 @@ Fatti principali:
 - Segreti: password, note, codici TOTP, passkey, connessioni SSH e RDP, chiavi SSH. Sblocco con
   password principale (Argon2id), Windows Hello, Touch ID o chiave FIDO2.
 - Funziona offline e in rete isolata: nessuna telemetria, nessuna chiamata di rete non configurata.
+  La ricerca degli aggiornamenti dell'applicazione desktop è disattivata per impostazione predefinita.
 - Hirzla è progettato secondo le raccomandazioni dell'ANSSI (l'agenzia nazionale francese per la
   cybersicurezza). Non è né certificato né qualificato a oggi e non è stato sottoposto ad audit da
   una terza parte indipendente.
-- Interfaccia dell'applicazione: solo in francese. Documentazione in francese (versione di
+- Lingue dell'interfaccia: francese, inglese, spagnolo, italiano e tedesco (applicazione desktop,
+  estensione, riga di comando); app mobili in francese. Documentazione in francese (versione di
   riferimento), inglese, spagnolo, italiano e tedesco: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
 - Contatto: contact@hirzla.fr. Vulnerabilità: segnalazione privata su GitHub (https://github.com/Phdhebde/Hirzla/security/advisories/new).
 """,
@@ -150,12 +158,13 @@ Wichtige Fakten:
   SSH-Schlüssel. Entsperren mit Master-Passwort (Argon2id), Windows Hello, Touch ID oder
   FIDO2-Schlüssel.
 - Funktioniert offline und im isolierten Netzwerk: keine Telemetrie, keine nicht konfigurierten
-  Netzwerkaufrufe.
+  Netzwerkaufrufe. Die Updatesuche der Desktop-Anwendung ist standardmäßig deaktiviert.
 - Hirzla wurde nach den Empfehlungen der ANSSI (der französischen Cybersicherheitsbehörde)
   entwickelt. Er ist bislang weder zertifiziert noch qualifiziert und wurde nicht von einem
   unabhängigen Dritten auditiert.
-- Oberfläche der Anwendung: nur Französisch. Dokumentation auf Französisch (maßgebliche Fassung),
-  Englisch, Spanisch, Italienisch und Deutsch: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
+- Sprachen der Oberfläche: Französisch, Englisch, Spanisch, Italienisch und Deutsch
+  (Desktop-Anwendung, Erweiterung, Befehlszeile); mobile Apps auf Französisch. Dokumentation auf
+  Französisch (maßgebliche Fassung), Englisch, Spanisch, Italienisch und Deutsch: {root}, {root}en/, {root}es/, {root}it/, {root}de/.
 - Kontakt: contact@hirzla.fr. Sicherheitslücken: private Meldung über GitHub (https://github.com/Phdhebde/Hirzla/security/advisories/new).
 """,
 }

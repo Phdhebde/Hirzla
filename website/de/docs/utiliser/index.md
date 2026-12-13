@@ -29,15 +29,15 @@ Klicken Sie auf **Meinen Tresor erstellen**.
 
 1. Geben Sie Ihr Master-Passwort in „Master-Passwort“ ein und danach
    erneut in „Bestätigung“.
-2. Während der Eingabe werden die beiden Kriterien abgehakt: „Au moins 12 caractères“
+2. Während der Eingabe werden die beiden Kriterien abgehakt: „Mindestens 12 Zeichen“
    (*Mindestens 12 Zeichen*) und „Beide Eingaben stimmen überein“.
 3. Klicken Sie auf **Tresor erstellen**. Die Schaltfläche zeigt „Tresor wird erstellt…“: Beim Erstellen wird die Verschlüsselung auf diesen
    Rechner abgestimmt, das dauert einige Sekunden.
 
 Der Link **Zurück** führt zum vorherigen Bildschirm.
 
-![Bildschirm „Choisissez votre mot de passe maître“ mit seinen beiden Kriterien](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Choisissez votre mot de passe maître“ mit seinen beiden Kriterien](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Wählen Sie Ihr Master-Passwort“ mit seinen beiden Kriterien](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Bildschirm „Wählen Sie Ihr Master-Passwort“ mit seinen beiden Kriterien](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 !!! warning "Das Master-Passwort lässt sich nicht wiederherstellen"
     Es wird nirgends gespeichert, und niemand kann es zurücksetzen, auch nicht der Herausgeber.
@@ -113,7 +113,7 @@ Das Fenster besteht aus drei Bereichen:
   Schaltfläche **Neues Geheimnis**, der Zustand des Tresors und **Sperren**;
 - **links**: „Coffre“ (*Tresor*: **Start**, **Alle Geheimnisse**,
   **Favoris**, **Papierkorb**), „Schließfächer“ mit ihren Ordnern und „Outils“
-  (*Werkzeuge*: **Generator**, **Server**, **Réglages**
+  (*Werkzeuge*: **Generator**, **Server**, **Einstellungen**
   (*Einstellungen*));
 - **in der Mitte**: die gewählte Ansicht, zum Beispiel die Liste der Geheimnisse und die
   Detailansicht des ausgewählten Geheimnisses.
@@ -123,7 +123,7 @@ Das Fenster besteht aus drei Bereichen:
 1. Klicken Sie auf **Neues Geheimnis** (oder ++ctrl+n++).
 2. Behalten Sie den Typ **Passwort** bei, geben Sie einen **Titel**,
    den **Benutzername** und das **Passwort** ein (oder klicken Sie auf
-   **Générer**, *Generieren*).
+   **Generieren**, *Generieren*).
 3. Tragen Sie unter „Webadressen (eine pro Zeile)“ die Adresse
    der Website ein: Die Browsererweiterung schlägt diesen Benutzernamen nur auf genau dieser
    Website vor.

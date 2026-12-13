@@ -29,13 +29,13 @@ Haga clic en **Crear mi bóveda**.
 1. Escriba su contraseña maestra en «Contraseña maestra» y de nuevo en
    «Confirmación».
 2. Los dos criterios se marcan a medida que escribe: «Al menos 12 caracteres» y «Las dos entradas coinciden».
-3. Haga clic en **Crear la bóveda**. El botón muestra «Création du coffre…»
+3. Haga clic en **Crear la bóveda**. El botón muestra «Creando la bóveda…»
    (*Creando la bóveda…*): la creación calibra el cifrado en este equipo; cuente unos segundos.
 
 El enlace **Volver** lleva a la pantalla anterior.
 
-![Pantalla «Choisissez votre mot de passe maître» con sus dos criterios](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Choisissez votre mot de passe maître» con sus dos criterios](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pantalla «Elija su contraseña maestra» con sus dos criterios](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Pantalla «Elija su contraseña maestra» con sus dos criterios](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 !!! warning "La contraseña maestra no se puede recuperar"
     No se almacena en ninguna parte y nadie puede restablecerla, ni siquiera el editor. Sin ella,
@@ -107,7 +107,7 @@ La ventana se compone de tres partes:
 - **arriba**: la búsqueda «Filtrer la liste» (*Filtrar la lista*; tecla **Ctrl K** para la
   paleta), el botón **Nuevo secreto**, el estado de la bóveda y **Bloquear**;
 - **a la izquierda**: «Coffre» (*Bóveda*: **Inicio**, **Todos los secretos**, **Favoritos**, **Papelera**), «Casilleros» con sus carpetas y «Outils»
-  (*Herramientas*: **Generador**, **Servidor**, **Réglages**
+  (*Herramientas*: **Generador**, **Servidor**, **Ajustes**
   (*Ajustes*));
 - **en el centro**: la vista elegida, por ejemplo la lista de secretos y la ficha del secreto
   seleccionado.
@@ -116,7 +116,7 @@ La ventana se compone de tres partes:
 
 1. Haga clic en **Nuevo secreto** (o ++ctrl+n++).
 2. Mantenga el tipo **Contraseña** e indique un **Título**, el
-   **Usuario** y el **Contraseña** (o haga clic en **Générer**, *Generar*).
+   **Usuario** y el **Contraseña** (o haga clic en **Generar**, *Generar*).
 3. En «Direcciones web (una por línea)», indique la dirección del
    sitio: la extensión de navegador solo ofrecerá este usuario en ese sitio exacto.
 4. Haga clic en **Guardar**.

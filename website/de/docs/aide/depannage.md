@@ -6,8 +6,9 @@ description: "Fehlerbehebung bei Hirzla: SmartScreen, Gatekeeper, Zugriff vom Ke
 # Fehlerbehebung
 
 Diese Seite hilft Ihnen, häufige Probleme mit Hirzla 2.2.0 anhand der genauen angezeigten
-Meldung zu lösen. Die Anwendung ist auf Französisch: Suchen Sie die französische Meldung mit
-++ctrl+f++ in Ihrem Browser. Die Meldungen der Befehlszeile sind dieselben, mit kleinem
+Meldung zu lösen. Die Meldungen werden so zitiert, wie die Anwendung sie auf Deutsch anzeigt; die
+wenigen, die noch auf Französisch zitiert sind, folgen mit einer Übersetzung. Suchen Sie die
+Meldung mit ++ctrl+f++ in Ihrem Browser. Die Meldungen der Befehlszeile sind dieselben, mit kleinem
 Anfangsbuchstaben und dem Präfix `hirzla :`.
 
 ## Installation { #installation }
@@ -159,7 +160,7 @@ Die Warnungen des Transparenzprotokolls werden unter
 - **`hirzla : presse-papiers indisponible. Utilisez --stdout pour écrire le secret sur la sortie
   standard.`**: Die CLI unterstützt die Zwischenablage nicht unter reinem Wayland, nur unter X11
   oder XWayland.
-- **Keine Schaltfläche „Saisir dans une application…“** (*In eine Anwendung eingeben…*): Das
+- **Keine Schaltfläche „In eine Anwendung eingeben…“** (*In eine Anwendung eingeben…*): Das
   Auto-Type erfordert X11; unter reinem Wayland und unter macOS gibt es das nicht.
 
 ## Import { #import }

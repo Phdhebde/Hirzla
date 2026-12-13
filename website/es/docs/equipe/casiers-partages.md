@@ -14,7 +14,7 @@ modo Servidor (consulte [Unirse a un servidor](index.md)). Disponible desde la v
 
 1. Haga clic en **Nuevo casillero compartido…**, en la barra
    lateral (sección **Casiers**, *Casilleros*) o en **Servidor › Casilleros compartidos**.
-2. Introduzca el **Nombre del casillero** y haga clic en **Créer le casier**
+2. Introduzca el **Nombre del casillero** y haga clic en **Crear el casillero**
    (*Crear el casillero*).
 3. La aplicación indica «Casier partagé “ … ” créé. Vous en êtes le propriétaire.» (*casillero
    compartido «…» creado; usted es su propietario*).

@@ -73,7 +73,7 @@ muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die
 - Ohne Richtlinie ist das Kopieren zwischen Tresoren untersagt; es gibt diese Funktion in Hirzla
   ohnehin noch nicht.
 - Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „Die Organisationsrichtlinie ist für diese Hirzla-Version nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.“
-- Eine von der Richtlinie abgelehnte Aktion zeigt „Refusé par la politique de l'organisation.“
+- Eine von der Richtlinie abgelehnte Aktion zeigt „Von der Organisationsrichtlinie abgelehnt.“
   (*Von der Organisationsrichtlinie abgelehnt.*) an; ein abgelaufenes Konto „Ihr Konto hat sein Ablaufdatum erreicht: Der Tresor bleibt gesperrt. Bitten Sie einen Eigentümer der Organisation um eine Verlängerung.“
 - Die Richtlinie gilt nur im Server-Modus. Im Self-Modus gibt es nur die lokalen Einstellungen.
 

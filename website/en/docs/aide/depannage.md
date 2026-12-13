@@ -6,8 +6,8 @@ description: "Troubleshooting the Hirzla password manager: SmartScreen, Gatekeep
 # Troubleshooting
 
 This page helps you solve common problems with Hirzla 2.2.0, starting from the exact message
-displayed. The application is in French, so messages are quoted in French, followed by an English
-translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
+displayed. Messages are quoted as the application shows them in English; the few still quoted in
+French are followed by a translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
 same, with a lower-case first letter and the prefix `hirzla :`.
 
 ## Installation { #installation }

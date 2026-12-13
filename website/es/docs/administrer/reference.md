@@ -103,10 +103,11 @@ hirzlad admin COMMANDE OPTIONS [options propres]
 hirzlad admin aide
 ```
 
-Herramienta con comandos y mensajes en francés, cliente del puerto de administración (ADR 0053).
-Los archivos locales se leen y se comprueban **antes** de la conexión: una entrada no válida no
-envía nada. Salida en la salida de error; código 0 en caso de éxito, 1 en caso de rechazo
-(`erreur : …`). `aide`, `--help`, `-h` o la ausencia de comando muestran el uso.
+Cliente del puerto de administración (ADR 0053). Sus comandos y opciones siguen en francés; sus
+mensajes siguen `HIRZLA_LANG` y, después, las variables de idioma del sistema, en francés, inglés,
+español, italiano o alemán (ADR 0096). Los archivos locales se leen y se comprueban **antes** de la
+conexión: una entrada no válida no envía nada. Salida en la salida de error; código 0 en caso de
+éxito, 1 en caso de rechazo (`error: …` en español). `aide`, `--help`, `-h` o la ausencia de comando muestran el uso.
 
 ### Opciones comunes, todas obligatorias { #options-communes-toutes-obligatoires }
 

@@ -74,7 +74,7 @@ added: it still unlocks the vault until you remove it.
 
 ### Adding a method { #ajouter-une-methode }
 
-1. With the vault unlocked, go to **Réglages › Sécurité › Déverrouillage**.
+1. With the vault unlocked, go to **Settings › Security › Unlocking**.
 2. Click **Add FIDO2 security key…**, **Add Windows Hello…** or **Add Touch ID…**. Only the methods
    available on this workstation are offered, and Windows Hello or Touch ID only once allowed.
 3. Enter your “Master password” (and the “Security key PIN” if the key asks for one), click **Add**, then follow the system prompt. For a
@@ -100,7 +100,7 @@ fails, the message reminds you that the master password still unlocks the vault.
 
 ### Removing a method { #retirer-une-methode }
 
-In **Réglages › Sécurité › Déverrouillage**, click **Remove** next to the last method
+In **Settings › Security › Unlocking**, click **Remove** next to the last method
 in the list. Only the last one can be removed: to remove another, first remove the ones that
 follow it. A removed Windows Hello key is also deleted from Windows.
 

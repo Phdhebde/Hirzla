@@ -61,7 +61,7 @@ sellada.
 
 ## Crear una conexión RDP { #creer-une-connexion-rdp }
 
-El mismo formulario con el tipo **Conexión RDP**: «Hôte», «Puerto» (3389 de forma
+El mismo formulario con el tipo **Conexión RDP**: «Host», «Puerto» (3389 de forma
 predeterminada), «Usuario», **Dominio**, «Contraseña», un host de salto SSH si la
 máquina solo es accesible a través de un bastión, y la huella del certificado del servidor. Una
 conexión RDP no admite clave SSH.
@@ -113,7 +113,7 @@ directamente.
 Hirzla no inicia ningún cliente SSH ni de Escritorio remoto, no mantiene un agente SSH y no entrega
 la contraseña al cliente RDP. Para conectarse:
 
-1. copie el usuario y la contraseña desde la ficha, o use **Saisir dans une application…** en la
+1. copie el usuario y la contraseña desde la ficha, o use **Escribir en una aplicación…** en la
    ventana del cliente;
 2. compare la huella que muestra su cliente con la de la ficha;
 3. para una conexión con clave, use su propio archivo de clave.

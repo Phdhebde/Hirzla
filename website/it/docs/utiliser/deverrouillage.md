@@ -62,7 +62,7 @@ usano un segreto simmetrico (`hmac-secret`), non presentano questo rischio.
 
 Per consentirli su questa postazione:
 
-1. Aprire **Réglages › Sécurité**, scheda **Sblocco**.
+1. Aprire **Impostazioni › Sicurezza**, scheda **Sblocco**.
 2. Spuntare **Consenti Windows Hello / Touch ID**.
 3. Leggere l'avviso «Consentire Windows Hello e Touch ID?», spuntare «Ho compreso questo rischio e consento questi metodi su questo computer.», poi fare clic su
    **Consenti**.
@@ -75,11 +75,11 @@ già aggiunto: continua a sbloccare la cassaforte finché non lo si rimuove.
 
 ### Aggiungere un metodo { #ajouter-une-methode }
 
-1. Con la cassaforte sbloccata, andare in **Réglages › Sécurité › Déverrouillage**.
+1. Con la cassaforte sbloccata, andare in **Impostazioni › Sicurezza › Sblocco**.
 2. Fare clic su **Aggiungi Chiave di sicurezza FIDO2…**,
    **Aggiungi Windows Hello…** o **Aggiungi Touch ID…**. Sono proposti solo i metodi possibili su questa postazione, e Windows Hello o
    Touch ID solo dopo essere stati consentiti.
-3. Inserire la «Password principale» (e il «Code PIN de la clé de sécurité», *PIN della chiave di
+3. Inserire la «Password principale» (e il «PIN della chiave di sicurezza», *PIN della chiave di
    sicurezza*, se ne richiede uno), fare clic su **Aggiungi**, poi seguire la
    richiesta del sistema. Per una chiave FIDO2: collegarla, poi toccarla quando lampeggia.
 
@@ -105,7 +105,7 @@ cassaforte.
 
 ### Rimuovere un metodo { #retirer-une-methode }
 
-In **Réglages › Sécurité › Déverrouillage**, fare clic su **Rimuovi** accanto
+In **Impostazioni › Sicurezza › Sblocco**, fare clic su **Rimuovi** accanto
 all'ultimo metodo dell'elenco. Solo l'ultimo può essere rimosso: per rimuoverne un altro,
 rimuovere prima quelli che lo seguono. Una chiave Windows Hello rimossa viene eliminata anche da
 Windows.
@@ -147,7 +147,7 @@ riapre la cassaforte. Vedere [Casseforti, sblocco, recupero](../cli/coffre.md).
 
 ## Blocco automatico { #verrouillage-automatique }
 
-Le regole si trovano in **Réglages › Sécurité**, scheda **Cassaforte**:
+Le regole si trovano in **Impostazioni › Sicurezza**, scheda **Cassaforte**:
 
 | Impostazione | Scelte | Predefinito |
 | --- | --- | --- |

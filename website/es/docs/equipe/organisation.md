@@ -71,7 +71,7 @@ de los propietarios del casillero de política, como las demás [aprobaciones](a
   política nunca deje una bóveda imposible de desbloquear.
 - Sin política, la copia entre bóvedas está prohibida; de todos modos, aún no existe en Hirzla.
 - Una política que el equipo no sabe leer mantiene la bóveda bloqueada: «Esta versión de Hirzla no puede leer la política de la organización: la bóveda sigue bloqueada. Actualice Hirzla.»
-- Una acción rechazada por la política muestra «Refusé par la politique de l'organisation.»
+- Una acción rechazada por la política muestra «Rechazado por la política de la organización.»
   (*rechazado por la política de la organización*); una cuenta vencida, «Su cuenta ha llegado a su fecha de vencimiento: la bóveda sigue bloqueada. Solicite una prórroga a un propietario de la organización.»
 - La política solo se aplica en modo Servidor. En modo Self, solo existen los ajustes locales.
 

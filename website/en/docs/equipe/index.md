@@ -81,7 +81,7 @@ Under “or, without a link, enter the three items”:
 
 1. **Server address**, as given in the invitation, for example
    `hirzla://coffre.exemple.fr` (port 7443 by default).
-2. **Site authority certificate**: **Choisir le fichier…**
+2. **Site authority certificate**: **Choose the file…**
    (*Choose file…*), then the PEM file supplied with the invitation. It is used to open the
    encrypted connection, not to trust the server.
 3. **Server fingerprint (optional)**: if you have it,

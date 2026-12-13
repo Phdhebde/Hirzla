@@ -28,7 +28,7 @@ selbst liest und entschlüsselt. Keine Klartextdatei landet auf der Festplatte.
 2. Klicken Sie auf **Datenbank auswählen…** und wählen Sie die Datei
    `.kdbx`.
 3. Geben Sie das **Passwort der KeePass-Datenbank** ein. Ist
-   die Datenbank durch eine Schlüsseldatei geschützt, wählen Sie sie mit **Fichier clé…**
+   die Datenbank durch eine Schlüsseldatei geschützt, wählen Sie sie mit **Schlüsseldatei…**
    (*Schlüsseldatei …*); lassen Sie das Passwort leer, wenn die Datenbank keines hat.
 4. Klicken Sie auf **Importieren**. Ein Bericht nennt, was erstellt wurde und was
    nicht.

@@ -30,7 +30,7 @@ Click **Create my vault**.
    “Confirm”.
 2. The two criteria are ticked as you type: “At least 12 characters”
    and “Both entries match”.
-3. Click **Create the vault**. The button shows “Création du coffre…”
+3. Click **Create the vault**. The button shows “Creating the vault…”
    (*Creating the vault…*): creation calibrates the encryption on this workstation, so allow a
    few seconds.
 

@@ -16,7 +16,7 @@ Los ajustes se guardan en tres lugares:
 | --- | --- | --- |
 | En la bóveda | Bloqueo, portapapeles, suspensión, sesión | La bóveda, sea cual sea el equipo que la desbloquee |
 | En este equipo (`preferences.json`) | Área de notificación, avisos de escritura, permiso de Windows Hello / Touch ID | Este equipo |
-| En la ventana de la aplicación | Tema, duración de visualización, sincronización automática, bloque «Bien démarrer» oculto | Este equipo |
+| En la ventana de la aplicación | Tema, duración de visualización, sincronización automática, bloque «Primeros pasos» oculto | Este equipo |
 
 ![Ajustes, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Ajustes, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

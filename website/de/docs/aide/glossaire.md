@@ -6,8 +6,8 @@ description: "Glossar des Passwort-Managers Hirzla: Tresor, Schließfach, versie
 # Glossar
 
 Dieses Glossar definiert die Begriffe, die Hirzla in der Anwendung und in dieser Dokumentation
-verwendet. Zu jedem Begriff nennt es den französischen Begriff, wie er in der (französischen)
-Anwendung erscheint, und den englischen Namen, der im Code verwendet wird. Es übernimmt das
+verwendet. Zu jedem Begriff nennt es den französischen Begriff, wie er in der französischen Fassung
+der Anwendung erscheint, und den englischen Namen, der im Code verwendet wird. Es übernimmt das
 Referenzglossar des Projekts,
 [`docs/glossaire.md`](https://github.com/Phdhebde/Hirzla/blob/main/docs/glossaire.md) (auf Französisch).
 

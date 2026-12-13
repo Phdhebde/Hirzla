@@ -28,11 +28,11 @@ Arbeitsplatz sie seit der letzten Synchronisierung kennt:
   seiner Kennung;
 - der **Code**, den das Gerät anzeigte, als es Ihrem Konto beitrat (20 Zeichen in
   Fünfergruppen): An ihm erkennen Sie ein Telefon oder einen Arbeitsplatz wieder;
-- das Datum der Registrierung, dann die Anzahl der Schließfächer, die es liest, oder „révoqué“
+- das Datum der Registrierung, dann die Anzahl der Schließfächer, die es liest, oder „widerrufen“
   (*widerrufen*);
 - eine Schaltfläche **Widerrufen** für jedes andere aktive Gerät.
 
-![Karte „Vos appareils“: dieser Arbeitsplatz, dann ein weiteres aktives Gerät](/assets/captures/vos-appareils-clair.webp){ .capture width="1296" height="732" loading="lazy" }
+![Karte „Ihre Geräte“: dieser Arbeitsplatz, dann ein weiteres aktives Gerät](/assets/captures/vos-appareils-clair.webp){ .capture width="1296" height="732" loading="lazy" }
 
 Per Kommandozeile: `hirzla appareil liste`.
 
@@ -85,7 +85,7 @@ Terminal mit QR-Code). Die Schaltfläche **Einladungslink als QR-Code anzeigen**
 !!! note "In Entwicklung"
     Nicht in den veröffentlichten Dateien: die Anwendungen für Android und iOS, deren Bildschirm
     „Rejoindre mon compte“ (*Meinem Konto beitreten*) die Rolle des neuen Geräts übernimmt. Die
-    Karte **Ajouter un appareil** spricht bereits von einem Telefon; in Version 2.2.0 kann nur
+    Karte **Gerät hinzufügen** spricht bereits von einem Telefon; in Version 2.2.0 kann nur
     ein Arbeitsplatz mit der Kommandozeile Ihrem Konto beitreten. Siehe
     [Telefone](../installer/telephones.md).
 
@@ -100,7 +100,7 @@ Terminal mit QR-Code). Die Schaltfläche **Einladungslink als QR-Code anzeigen**
    Schließfach/Schließfächern widerrufen. Ihr Schlüssel wurde gewechselt.*) und zeigt die Liste
    der **secrets à changer** (*zu ändernde Geheimnisse*) an.
 
-![„Vos appareils“ nach einem Widerruf: widerrufene Geräte und Liste der zu ändernden Geheimnisse](/assets/captures/appareil-revoque-clair.webp){ .capture width="1296" height="1308" loading="lazy" }
+![„Ihre Geräte“ nach einem Widerruf: widerrufene Geräte und Liste der zu ändernden Geheimnisse](/assets/captures/appareil-revoque-clair.webp){ .capture width="1296" height="1308" loading="lazy" }
 
 Was der Widerruf bewirkt:
 

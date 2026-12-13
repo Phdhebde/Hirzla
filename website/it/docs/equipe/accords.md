@@ -34,8 +34,8 @@ verifica ogni firma. Disponibile dalla versione 1.0.0 (ADR 0044 e 0070).
 ## Preparare una richiesta { #preparer-une-demande }
 
 1. Apra l'armadietto, poi **Membri e ruoli**.
-2. Sulla riga del proprietario interessato, faccia clic su **Demander l'accord pour le retirer…**
-   (*Chiedi l'approvazione per rimuoverlo…*) o **Demander l'accord pour changer son rôle…**
+2. Sulla riga del proprietario interessato, faccia clic su **Chiedi l'approvazione per rimuoverlo…**
+   (*Chiedi l'approvazione per rimuoverlo…*) o **Chiedi l'approvazione per cambiarne il ruolo…**
    (*Chiedi l'approvazione per cambiarne il ruolo…*) (compaiono quando l'azione richiede
    un'approvazione; **Rimuovi** è allora disattivato, con il motivo). Per il quorum,
    faccia clic su **Cambia il quorum…** e inserisca il **Nuovo quorum (proprietari che devono approvare)**.
@@ -91,7 +91,7 @@ richieste in corso:
   «Quorum raggiunto»;
 - «Rifiutata da …» se un proprietario ha rifiutato;
 - lo stato dell'invio («Inviata …», «Non ancora inviata tramite il server», «In attesa di invio: il server non è raggiungibile»);
-- i pulsanti **Copier la demande**, **Invia** o **Invia di nuovo**,
+- i pulsanti **Copia la richiesta**, **Invia** o **Invia di nuovo**,
   **Applica** e **Abbandona**.
 
 Quando il quorum è raggiunto:
@@ -113,7 +113,7 @@ Le richieste e le approvazioni sono anche testi che può trasmettere con un altr
 
 | Passaggio | Chi | Dove |
 | --- | --- | --- |
-| Copiare la richiesta | Richiedente | **Copier la demande**: un testo che inizia con `hirzla-demande:` |
+| Copiare la richiesta | Richiedente | **Copia la richiesta**: un testo che inizia con `hirzla-demande:` |
 | Firmare | Altro proprietario | **Firma una richiesta ricevuta…** › incollare la **Richiesta ricevuta** › **Esamina** (armadietto, azione, richiedente, membro interessato) › **Firma** › **Copia l'approvazione** |
 | Restituire l'approvazione | Altro proprietario | Un testo che inizia con `hirzla-accord:`, rinviato al richiedente |
 | Aggiungere l'approvazione | Richiedente | Incollare in **Aggiungi un'approvazione ricevuta** › **Aggiungi l'approvazione**, poi **Applica** |

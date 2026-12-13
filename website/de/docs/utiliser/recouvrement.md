@@ -43,9 +43,9 @@ werden.
 Um die Anzahl selbst zu wählen, oder wenn Sie auf „Später, in den Einstellungen“ geklickt haben:
 
 1. Öffnen Sie **Einstellungen › Sicherheit › Wiederherstellungskit**.
-2. Stellen Sie **Parts à créer** (*Zu erstellende Anteile*; n) und **Parts nécessaires**
+2. Stellen Sie **Parts à créer** (*Zu erstellende Anteile*; n) und **Benötigte Anteile**
    (*Benötigte Anteile*; t) ein.
-3. Klicken Sie auf **Créer le kit…** (*Kit erstellen …*; oder **Remplacer le kit…**, *Kit
+3. Klicken Sie auf **Créer le kit…** (*Kit erstellen …*; oder **Kit ersetzen…**, *Kit
    ersetzen …*, wenn bereits ein Kit existiert, nach einer Bestätigung) und wählen Sie einen
    Ordner.
 4. Die Anwendung zeigt „Kit N erstellt: t von n Anteilen öffnen den Tresor wieder.“ und die Liste der geschriebenen Dateien, die nur Ihr Konto
@@ -82,7 +82,7 @@ Rechner.
 ## Master-Passwort ändern { #changer-le-mot-de-passe-maitre }
 
 1. Öffnen Sie **Einstellungen › Sicherheit › Master-Passwort**.
-2. Geben Sie das **Aktuelles Passwort**, das **Nouveau mot de passe**
+2. Geben Sie das **Aktuelles Passwort**, das **Neues Passwort**
    (*Neues Passwort*; mindestens 12 Zeichen) und seine **Bestätigung** ein.
 3. Klicken Sie auf **Passwort ändern**. Die Anwendung meldet „Master-Passwort geändert.“
 

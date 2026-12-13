@@ -34,8 +34,8 @@ Fare clic su **Crea la mia cassaforte**.
 
 Il link **Indietro** riporta alla schermata precedente.
 
-![Schermata «Choisissez votre mot de passe maître» con i suoi due criteri](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Choisissez votre mot de passe maître» con i suoi due criteri](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Scelga la Sua password principale» con i suoi due criteri](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Schermata «Scelga la Sua password principale» con i suoi due criteri](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 !!! warning "La password principale non può essere recuperata"
     Non è memorizzata da nessuna parte e nessuno può reimpostarla, nemmeno l'editore. Senza di
@@ -108,9 +108,9 @@ La finestra si compone di tre parti:
 - **in alto**: la ricerca «Filtra l'elenco» (tasto **Ctrl K** per la
   palette), il pulsante **Nuovo segreto**, lo stato della cassaforte e **Verrouiller**
   (*Blocca*);
-- **a sinistra**: «Coffre» (*Cassaforte*: **Home**, **Tous les secrets**, *Tutti i segreti*,
+- **a sinistra**: «Coffre» (*Cassaforte*: **Home**, **Tutti i segreti**, *Tutti i segreti*,
   **Favoris**, **Corbeille**, *Cestino*), «Armadietti» con le relative cartelle, e «Outils»
-  (*Strumenti*: **Générateur**, *Generatore*, **Serveur**, *Server*, **Réglages**,
+  (*Strumenti*: **Generatore**, *Generatore*, **Serveur**, *Server*, **Impostazioni**,
   *Impostazioni*);
 - **al centro**: la vista scelta, per esempio l'elenco dei segreti e la scheda del segreto
   selezionato.
@@ -119,12 +119,12 @@ La finestra si compone di tre parti:
 
 1. Fare clic su **Nuovo segreto** (o ++ctrl+n++).
 2. Mantenere il tipo **Password**, indicare un **Titolo**,
-   l'**Nome utente** e il **Password** (o fare clic su **Générer**, *Genera*).
+   l'**Nome utente** e il **Password** (o fare clic su **Genera**, *Genera*).
 3. In «Indirizzi web (uno per riga)», indicare l'indirizzo del
    sito: l'estensione del browser proporrà questo nome utente solo su quel sito esatto.
 4. Fare clic su **Salva**.
 
-Il segreto compare in **Tous les secrets**. La sua scheda propone **Copia la password** e **Copia il nome utente**; per impostazione
+Il segreto compare in **Tutti i segreti**. La sua scheda propone **Copia la password** e **Copia il nome utente**; per impostazione
 predefinita gli appunti vengono svuotati dopo 30 secondi. Dettagli in
 [Gestire i segreti](secrets.md).
 

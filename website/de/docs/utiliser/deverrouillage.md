@@ -15,7 +15,7 @@ nach 5 Minuten Inaktivität, beim Ruhezustand und wenn Ihre Sitzung gesperrt wir
 Der Bildschirm „Tresor öffnen“ zeigt „Der Tresor ist gesperrt.“
 
 1. Geben Sie Ihr Passwort in „Master-Passwort“ ein. Die Schaltfläche mit
-   dem Auge blendet die Eingabe ein oder aus; „Verrouillage des majuscules activé.“
+   dem Auge blendet die Eingabe ein oder aus; „Feststelltaste ist aktiviert.“
    (*Feststelltaste aktiviert.*) warnt Sie, wenn die Feststelltaste eingerastet ist.
 2. Klicken Sie auf **Öffnen**.
 
@@ -64,10 +64,10 @@ ein symmetrisches Geheimnis verwenden (`hmac-secret`), haben dieses Risiko nicht
 
 So erlauben Sie die Methoden auf diesem Rechner:
 
-1. Öffnen Sie **Einstellungen › Sicherheit**, Karte **Déverrouillage**
+1. Öffnen Sie **Einstellungen › Sicherheit**, Karte **Entsperren**
    (*Entsperren*).
 2. Aktivieren Sie **Windows Hello / Touch ID erlauben**.
-3. Lesen Sie die Warnung „Windows Hello und Touch ID erlauben?“, aktivieren Sie „J'ai compris ce risque et j'autorise ces méthodes sur ce poste.“
+3. Lesen Sie die Warnung „Windows Hello und Touch ID erlauben?“, aktivieren Sie „Ich habe dieses Risiko verstanden und erlaube diese Methoden auf diesem Computer.“
    (*Ich habe dieses Risiko verstanden und erlaube diese Methoden auf diesem Rechner.*) und
    klicken Sie auf **Erlauben**.
 
@@ -79,11 +79,11 @@ bereits hinzugefügte Methode: Sie entsperrt den Tresor weiterhin, bis Sie sie e
 
 ### Methode hinzufügen { #ajouter-une-methode }
 
-1. Gehen Sie bei entsperrtem Tresor zu **Réglages › Sécurité › Déverrouillage**.
+1. Gehen Sie bei entsperrtem Tresor zu **Einstellungen › Sicherheit › Entsperren**.
 2. Klicken Sie auf **FIDO2-Sicherheitsschlüssel hinzufügen…**,
    **Windows Hello hinzufügen…** oder **Touch ID hinzufügen…**. Angeboten werden nur die auf diesem Rechner möglichen Methoden, Windows
    Hello oder Touch ID erst, nachdem sie erlaubt wurden.
-3. Geben Sie Ihr „Master-Passwort“ ein (und den „Code PIN de la clé de sécurité“, *PIN des
+3. Geben Sie Ihr „Master-Passwort“ ein (und den „PIN des Sicherheitsschlüssels“, *PIN des
    Sicherheitsschlüssels*, falls er eine verlangt), klicken Sie auf **Hinzufügen**
    und folgen Sie der Aufforderung des Systems. Bei einem FIDO2-Schlüssel: Stecken Sie ihn ein
    und berühren Sie ihn, sobald er blinkt.
@@ -110,7 +110,7 @@ Master-Passwort den Tresor immer entsperrt.
 
 ### Methode entfernen { #retirer-une-methode }
 
-Klicken Sie unter **Réglages › Sécurité › Déverrouillage** neben der letzten Methode der Liste auf
+Klicken Sie unter **Einstellungen › Sicherheit › Entsperren** neben der letzten Methode der Liste auf
 **Entfernen**. Nur die letzte lässt sich entfernen: Um eine andere zu entfernen,
 entfernen Sie zuerst die nachfolgenden. Ein entfernter Windows-Hello-Schlüssel wird auch aus
 Windows gelöscht.
@@ -148,8 +148,8 @@ Wiederherstellungskit den Tresor wieder. Siehe
 
 !!! warning "Einschränkung"
     Die Anwendung hat keinen Bildschirm, um einen Tresor zu binden oder die Bindung zu lösen.
-    Unter **Réglages › Sécurité › Déverrouillage** erscheint ein gebundener Tresor in 2.2.0 unter
-    dem Namen „Méthode inconnue“ (*Unbekannte Methode*; „Coffre lié au poste“, *An den Rechner
+    Unter **Einstellungen › Sicherheit › Entsperren** erscheint ein gebundener Tresor in 2.2.0 unter
+    dem Namen „Méthode inconnue“ (*Unbekannte Methode*; „An den Computer gebundener Tresor“, *An den Rechner
     gebundener Tresor*, in der nächsten Version). Weder Windows noch Linux bieten diesen Modus an.
 
 ## Automatisches Sperren { #verrouillage-automatique }

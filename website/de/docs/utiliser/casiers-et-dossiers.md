@@ -96,7 +96,7 @@ erscheint im nächstgelegenen übergeordneten Ordner oder in der obersten Ebene.
 - **Beim Erstellen**: Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet
   in diesem Ordner.
 - **Danach**: Wählen Sie in der Detailansicht Menü **⋯** › **Verschieben…**, wählen Sie das Ziel und
-  klicken Sie auf **Verschieben**. „Le secret reste dans son casier : seul son rangement change.“
+  klicken Sie auf **Verschieben**. „Das Geheimnis bleibt in seinem Schließfach: Nur seine Ablage ändert sich.“
   (*Das Geheimnis bleibt in seinem Schließfach: Nur seine Ablage ändert sich.*) Dieses Menü
   erscheint nur, wenn das Schließfach mindestens einen Ordner hat.
 

@@ -104,10 +104,11 @@ hirzlad admin COMMANDE OPTIONS [options propres]
 hirzlad admin aide
 ```
 
-Werkzeug mit französischen Befehlen und Meldungen, Client des Verwaltungsports (ADR 0053). Die
-lokalen Dateien werden **vor** der Verbindung gelesen und geprüft: Eine ungültige Eingabe sendet
-nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei Erfolg, 1 bei Ablehnung
-(`erreur : …`). `aide`, `--help`, `-h` oder kein Befehl zeigen die Verwendung an.
+Client des Verwaltungsports (ADR 0053). Befehle und Optionen bleiben französisch; die Meldungen
+folgen `HIRZLA_LANG`, dann den Sprachvariablen des Systems, auf Französisch, Englisch, Spanisch,
+Italienisch oder Deutsch (ADR 0096). Die lokalen Dateien werden **vor** der Verbindung gelesen und
+geprüft: Eine ungültige Eingabe sendet nichts. Ausgabe auf der Standardfehlerausgabe; Code 0 bei
+Erfolg, 1 bei Ablehnung (`Fehler: …` auf Deutsch). `aide`, `--help`, `-h` oder kein Befehl zeigen die Verwendung an.
 
 ### Gemeinsame Optionen, alle Pflicht { #options-communes-toutes-obligatoires }
 

@@ -41,8 +41,8 @@ Sie nicht in deren Suchergebnissen.
 Der Name wird mit Ihrem Schlüssel signiert und in das Schlüsselprotokoll eingetragen; der Server
 kann ihn lesen. Ein Name allein beweist nichts: Maßgeblich ist der Fingerabdruck des Schlüssels.
 
-![Karte „Votre identité“: Mitglied, Fingerabdruck des Schlüssels und Anzeigename](/assets/captures/nom-affiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Karte „Votre identité“: Mitglied, Fingerabdruck des Schlüssels und Anzeigename](/assets/captures/nom-affiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Karte „Ihre Identität“: Mitglied, Fingerabdruck des Schlüssels und Anzeigename](/assets/captures/nom-affiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Karte „Ihre Identität“: Mitglied, Fingerabdruck des Schlüssels und Anzeigename](/assets/captures/nom-affiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Ein Mitglied hinzufügen { #ajouter-un-membre }
 
@@ -58,7 +58,7 @@ Eigentümer und Verwalter fügen Mitglieder hinzu.
 
 Ohne Anzeigenamen taucht ein Mitglied in der Suche nicht auf: Klappen Sie **Über die Mitgliedskennung hinzufügen** auf und geben Sie seine
 **Mitgliedskennung** (32 Hexadezimalzeichen, abzulesen auf seiner
-Karte „Votre identité“) und den **Fingerabdruck seines Schlüssels (empfohlen)** ein.
+Karte „Ihre Identität“) und den **Fingerabdruck seines Schlüssels (empfohlen)** ein.
 
 ![Bereich „Mitglieder“ eines Schließfachs aus Sicht eines Eigentümers](/assets/captures/membres-proprietaire-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bereich „Mitglieder“ eines Schließfachs aus Sicht eines Eigentümers](/assets/captures/membres-proprietaire-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }

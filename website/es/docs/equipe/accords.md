@@ -34,8 +34,8 @@ verifica cada firma. Disponible desde la versión 1.0.0 (ADR 0044 y 0070, en fra
 ## Preparar una solicitud { #preparer-une-demande }
 
 1. Abra el casillero y, después, **Miembros y roles**.
-2. En la línea del propietario afectado, haga clic en **Demander l'accord pour le retirer…**
-   (*Solicitar la aprobación para retirarlo…*) o **Demander l'accord pour changer son rôle…**
+2. En la línea del propietario afectado, haga clic en **Solicitar aprobación para retirarlo…**
+   (*Solicitar la aprobación para retirarlo…*) o **Solicitar aprobación para cambiar su rol…**
    (*Solicitar la aprobación para cambiar su rol…*) (aparecen cuando la acción exige una
    aprobación; **Quitar** aparece entonces atenuado, con el motivo). Para el
    quórum, haga clic en **Cambiar el quórum…** e introduzca el **Nuevo quórum (propietarios que deben aprobar)**.
@@ -50,7 +50,7 @@ La aplicación muestra «Solicitud preparada: 1 aprobación de N (la suya).» y,
 - «Se ha enviado a los demás propietarios a través del servidor.»;
 - o, si el servidor no está accesible, «elle partira à la prochaine synchronisation» (*se
   enviará en la próxima sincronización*);
-- o, en caso de fallo, una invitación a transmitirla por copia (botón **Copier la demande**,
+- o, en caso de fallo, una invitación a transmitirla por copia (botón **Copiar la solicitud**,
   *Copiar la solicitud*).
 
 ![Solicitud preparada y enviada a los demás propietarios a través del servidor](/assets/captures/demande-preparee-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
@@ -89,10 +89,10 @@ solicitudes en curso:
 - «Faltan N aprobaciones» mientras no se alcance el quórum y, después,
   «Quórum alcanzado»;
 - «Rechazada por …» si un propietario la ha rechazado;
-- el estado del envío («Envoyée …», *enviada…*; «Pas encore envoyée par le serveur», *aún no
-  enviada por el servidor*; «En attente d'envoi : le serveur n'est pas joignable», *pendiente de
+- el estado del envío («Enviada …», *enviada…*; «Aún no enviada a través del servidor», *aún no
+  enviada por el servidor*; «Pendiente de envío: el servidor no está accesible», *pendiente de
   envío: el servidor no está accesible*);
-- los botones **Copier la demande**, **Enviar** o **Reenviar**,
+- los botones **Copiar la solicitud**, **Enviar** o **Reenviar**,
   **Aplicar** y **Descartar**.
 
 Cuando se alcanza el quórum:
@@ -114,7 +114,7 @@ Las solicitudes y las aprobaciones también son textos que puede transmitir por 
 
 | Paso | Quién | Dónde |
 | --- | --- | --- |
-| Copiar la solicitud | Solicitante | **Copier la demande**: un texto que empieza por `hirzla-demande:` |
+| Copiar la solicitud | Solicitante | **Copiar la solicitud**: un texto que empieza por `hirzla-demande:` |
 | Firmar | Otro propietario | **Firmar una solicitud recibida…** › pegar la **Solicitud recibida** › **Examinar** (casillero, acción, solicitante, miembro afectado) › **Firmar** › **Copiar la aprobación** |
 | Devolver la aprobación | Otro propietario | Un texto que empieza por `hirzla-accord:`, devuelto al solicitante |
 | Añadir la aprobación | Solicitante | Pegar en **Añadir una aprobación recibida** › **Añadir la aprobación** y, después, **Aplicar** |

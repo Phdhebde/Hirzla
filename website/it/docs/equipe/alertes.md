@@ -41,7 +41,7 @@ mostrata ai membri che non sono proprietari.
    (*Ramo divergente*)) e data di **Rifiuto automatico**.
 3. Selezioni le modifiche, poi faccia clic su **Accetta** o **Rifiuta**.
    La decisione viene firmata dalla Sua postazione e inviata al server.
-4. Se l'autore non dovrebbe più scrivere, faccia clic su **Retirer ce membre du casier**
+4. Se l'autore non dovrebbe più scrivere, faccia clic su **Rimuovi il membro**
    (*Rimuovi questo membro dall'armadietto*): tutti i suoi dispositivi vengono rimossi dall'armadietto, la cui chiave ruota. Per rimuovere solo il dispositivo in questione, gli chieda di
    revocarlo (vedere [I Suoi dispositivi](appareils.md)).
 
