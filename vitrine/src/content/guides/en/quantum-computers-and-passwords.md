@@ -122,7 +122,7 @@ What Hirzla does not do, or not yet:
 
 - **SLH-DSA (FIPS 205) is not used today**: the chosen cryptographic library does not expose it.
 - **TOTP codes, passkeys and the SSH agent remain classical**: these mechanisms are imposed by the website or the server, and are outside Hirzla’s post-quantum scope. They protect none of Hirzla’s data (see the guide [TOTP codes and passkeys](/en/guides/totp-and-passkeys/)).
-- **Windows Hello and Touch ID rely on classical cryptography.** That is why these unlocking methods are disabled by default, and can only be turned on after a warning. A FIDO2 security key does not carry this risk, and the master password always remains valid.
+- **Windows Hello and Touch ID rely on classical cryptography.** That is why these unlock methods are disabled by default, and can only be turned on after a warning. A FIDO2 security key does not carry this risk, and the master password always remains valid.
 - **No certification.** Hirzla is designed according to the recommendations of ANSSI. Neither certified nor qualified to date.
 
 The application’s password generator shows the entropy against a classical search and against a quantum search, which makes a password’s margin concrete. To go further, the page [Hirzla and post-quantum cryptography](/en/post-quantum/) and the [documentation on post-quantum encryption](https://docs.hirzla.fr/en/decouvrir/post-quantique/) explain these choices in detail.

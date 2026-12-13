@@ -71,5 +71,5 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 Keine systemweite Tastenkombination öffnet Hirzla oder gibt ein Geheimnis aus einer anderen
 Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **Saisir dans une
 application…** (*In eine Anwendung eingeben …*) in der Detailansicht (siehe
-[Automatisches Ausfüllen](saisie-automatique.md)). Hirzla fügt kein Kontextmenü hinzu, außer in
+[Auto-Type](saisie-automatique.md)). Hirzla fügt kein Kontextmenü hinzu, außer in
 Eingabefeldern.

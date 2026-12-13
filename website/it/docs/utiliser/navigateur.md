@@ -49,8 +49,8 @@ l'applicazione.*).
 
 - I segreti di tipo **Mot de passe** (*Password*), esclusi quelli nel cestino, che hanno un
   indirizzo web.
-- Dalla versione 2.2.0, quelli degli **scomparti condivisi** che si possono leggere (modalità
-  Server). Prima veniva proposto solo lo scomparto personale.
+- Dalla versione 2.2.0, quelli degli **armadietti condivisi** che si possono leggere (modalità
+  Server). Prima veniva proposto solo l'armadietto personale.
 - Con più casseforti sbloccate (dalla 2.1.0), i nomi utente di ogni cassaforte sbloccata,
   ciascuno contrassegnato «Coffre : alias» (*Cassaforte: alias*). Una cassaforte bloccata non
   viene mai interrogata: l'estensione lo segnala («Coffre verrouillé : …», *Cassaforte bloccata:
@@ -85,7 +85,7 @@ web (une par ligne)** (*Indirizzi web, uno per riga*) del segreto, nell'applicaz
    (*Nome utente salvato.*).
 
 Il testo del modulo ricorda che la password verrà salvata solo per l'origine visualizzata. Nella
-versione 2.2.0, il nome utente va nello scomparto personale della cassaforte scelta, nella radice.
+versione 2.2.0, il nome utente va nell'armadietto personale della cassaforte scelta, nella radice.
 Senza scelta della cassaforte, va nella cassaforte predefinita se è sbloccata, altrimenti nella
 prima cassaforte sbloccata.
 
@@ -99,10 +99,9 @@ prima cassaforte sbloccata.
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
 
 Sul ramo di sviluppo, il modulo **Nouvel identifiant** acquisisce due elenchi, **Casier**
-(*Scomparto*) e **Dossier** (*Cartella*, con l'opzione «Racine du casier», *Radice dello
-scomparto*). Propongono gli scomparti in cui si può scrivere, compreso uno scomparto condiviso in
+(*Armadietto*) e **Dossier** (*Cartella*, con l'opzione «Racine du casier», *Radice dell'armadietto*). Propongono gli armadietti in cui si può scrivere, compreso un armadietto condiviso in
 cui il proprio ruolo è Editor o superiore. Con un nucleo meno recente, gli elenchi non compaiono e
-il nome utente va nello scomparto personale.
+il nome utente va nell'armadietto personale.
 
 ## Generare una password { #generer-un-mot-de-passe }
 

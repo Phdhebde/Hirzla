@@ -178,11 +178,11 @@ hours; a value set this way appears as is in the application's list.
 
 !!! warning "Limitation"
     On Linux, sleep and session lock are detected by the desktop application: it must be running
-    (even with the window closed, in the notification area). On Windows and macOS, these
+    (even with the window closed, in the system tray). On Windows and macOS, these
     notifications have not yet been tried on real workstations. The inactivity timeout, for its
     part, is enforced by the core.
 
-## Notification area { #zone-de-notification }
+## System tray { #zone-de-notification }
 
 By default, closing the Hirzla window **hides it without locking** the vault: it stays unlocked
 until the inactivity timeout, sleep, your session lock or **Verrouiller**.
@@ -194,9 +194,9 @@ ouvert” (*Hirzla: vault unlocked*) or “Hirzla : coffre verrouillé” (*Hirz
 the icon turns grey when no vault is unlocked.
 
 **Quitter** locks the vault and stops Hirzla. To make closing the window do the same, untick
-**Garder Hirzla dans la zone de notification** (*Keep Hirzla in the notification area*) in
+**Garder Hirzla dans la zone de notification** (*Keep Hirzla in the system tray*) in
 **Réglages › Général › Sur ce poste** (*Settings › General › On this workstation*). On a desktop
-without a notification area (GNOME without an extension, for example), closing the window always
+without a system tray (GNOME without an extension, for example), closing the window always
 locks the vault and stops Hirzla.
 
 ## Unlock window { #fenetre-de-deverrouillage }

@@ -10,7 +10,7 @@ ci-dessous s'impose à toutes les traductions, comme `docs/glossaire.md` s'impos
 | Code | Langue | Variante | Registre | Guillemets |
 | --- | --- | --- | --- | --- |
 | `fr` | Français | France | vouvoiement | « … » |
-| `en` | Anglais | britannique (*licence*, *organisation*, *colour*) | *you* | “…” |
+| `en` | Anglais | britannique dans la prose (*licence*, *organisation*) ; libellés de l'interface cités tels quels (américains) | *you* | “…” |
 | `es` | Espagnol | neutre, compris en Espagne et en Amérique latine | *usted* | «…» ou “…” |
 | `it` | Italien | standard | *Lei* (forme de politesse) ou tournure impersonnelle | «…» |
 | `de` | Allemand | Allemagne, orthographe réformée | *Sie* | „…“ |
@@ -28,8 +28,9 @@ superlatif commercial, pas de promesse que le logiciel ne tient pas.
    cybersecurity agency)*, *ANSSI (la agencia nacional de ciberseguridad de Francia)*, *ANSSI
    (l'agenzia nazionale francese per la cybersicurezza)*, *ANSSI (die französische
    Cybersicherheitsbehörde)*.
-3. **Interface de l'application.** L'application est aujourd'hui en français. Tant qu'une version
-   traduite n'est pas publiée, aucune traduction n'annonce une interface dans une autre langue.
+3. **Interface de l'application.** L'interface est traduite sur `dev` (lexique ci-dessous), mais la
+   version publiée est en français. Tant qu'une version traduite n'est pas publiée, aucune
+   traduction n'annonce une interface dans une autre langue.
    Dans la documentation, un libellé de l'application reste en français, en gras, suivi de sa
    traduction en italique entre parenthèses à sa première occurrence dans la page :
    **Nouveau secret** (*New secret*). Les libellés de Windows, macOS ou d'un navigateur sont
@@ -55,6 +56,9 @@ superlatif commercial, pas de promesse que le logiciel ne tient pas.
 ## Glossaire en cinq langues
 
 Les termes maison sont fixés. Une fois choisi, un terme ne varie plus dans la langue.
+**Pour tout terme de l'interface, le lexique de l'application, [`docs/lexique-traduction.md`](lexique-traduction.md),
+fait foi** : les sites et la documentation reprennent ses mots. La table ci-dessous le suit et
+ajoute les termes propres aux sites.
 
 ### Produit et coffre
 
@@ -63,29 +67,30 @@ Les termes maison sont fixés. Une fois choisi, un terme ne varie plus dans la l
 | coffre-fort de mots de passe | password vault | bóveda de contraseñas | cassaforte per password | Passwort-Tresor |
 | gestionnaire de mots de passe | password manager | gestor de contraseñas | gestore di password | Passwort-Manager |
 | coffre | vault | bóveda | cassaforte | Tresor |
-| casier | locker | casillero | scomparto | Schließfach |
-| casier personnel | personal locker | casillero personal | scomparto personale | persönliches Schließfach |
-| casier partagé | shared locker | casillero compartido | scomparto condiviso | geteiltes Schließfach |
+| casier | locker | casillero | armadietto | Schließfach |
+| casier personnel | personal locker | casillero personal | armadietto personale | persönliches Schließfach |
+| casier partagé | shared locker | casillero compartido | armadietto condiviso | geteiltes Schließfach |
 | dossier | folder | carpeta | cartella | Ordner |
 | secret | secret | secreto | segreto | Geheimnis |
 | scellé / descellé | sealed / unsealed | sellado / desellado | sigillato / dissigillato | versiegelt / entsiegelt |
 | sceller / desceller | seal / unseal | sellar / desellar | sigillare / dissigillare | versiegeln / entsiegeln |
 | verrouillé / ouvert | locked / unlocked | bloqueado / desbloqueado | bloccato / sbloccato | gesperrt / entsperrt |
 | verrouiller / déverrouiller | lock / unlock | bloquear / desbloquear | bloccare / sbloccare | sperren / entsperren |
-| bail | lease | concesión temporal | concessione temporanea | befristete Freigabe |
+| bail | lease | acceso temporal | accesso temporaneo | befristeter Zugriff |
 | version (d'un secret) | version | versión | versione | Version |
 | historique | history | historial | cronologia | Verlauf |
 | noyau | core | núcleo | nucleo | Kern |
 | mot de passe maître | master password | contraseña maestra | password principale | Master-Passwort |
 | phrase de passe | passphrase | frase de contraseña | passphrase | Passphrase |
 | générateur de mots de passe | password generator | generador de contraseñas | generatore di password | Passwort-Generator |
-| modèle (générateur) | template | plantilla | modello | Vorlage |
-| profil de génération | generation profile | perfil de generación | profilo di generazione | Generierungsprofil |
+| modèle (générateur) | pattern | patrón | modello | Muster |
+| profil de génération | generator profile | perfil de generación | profilo di generazione | Generierungsprofil |
 | code TOTP | TOTP code | código TOTP | codice TOTP | TOTP-Code |
 | clé d'accès (passkey) | passkey | llave de acceso (passkey) | passkey | Passkey |
 | connexion SSH / RDP | SSH / RDP connection | conexión SSH / RDP | connessione SSH / RDP | SSH-/RDP-Verbindung |
-| rebond | jump host | salto (bastión) | jump host (bastione) | Sprung-Host |
-| saisie automatique | autofill | autocompletado | compilazione automatica | automatisches Ausfüllen |
+| rebond | jump host | host de salto | host di salto | Sprunghost |
+| saisie automatique (application) | auto-type | escritura automática | digitazione automatica | Auto-Type |
+| remplissage (extension) | autofill | autorrelleno | compilazione automatica | automatisches Ausfüllen |
 | extension de navigateur | browser extension | extensión de navegador | estensione del browser | Browsererweiterung |
 | kit de recouvrement | recovery kit | kit de recuperación | kit di recupero | Wiederherstellungskit |
 | recouvrement | recovery | recuperación | recupero | Wiederherstellung |
@@ -107,7 +112,7 @@ Les termes maison sont fixés. Une fois choisi, un terme ne varie plus dans la l
 | poste | workstation (computer) | equipo | postazione | Arbeitsplatz (Rechner) |
 | appareil | device | dispositivo | dispositivo | Gerät |
 | clé du poste | device key | clave del dispositivo | chiave del dispositivo | Geräteschlüssel |
-| enrôlement | enrolment | inscripción | registrazione | Registrierung |
+| enrôlement | enrollment | registro del dispositivo | registrazione del dispositivo | Geräteregistrierung |
 | membre | member | miembro | membro | Mitglied |
 | membre machine | machine member | miembro máquina | membro macchina | Maschinenmitglied |
 | rôle | role | rol | ruolo | Rolle |
@@ -115,7 +120,7 @@ Les termes maison sont fixés. Une fois choisi, un terme ne varie plus dans la l
 | Gestionnaire | Manager | Gestor | Gestore | Verwalter |
 | Éditeur | Editor | Editor | Editor | Bearbeiter |
 | Lecteur | Reader | Lector | Lettore | Leser |
-| Auditeur | Auditor | Auditor | Auditor | Prüfer |
+| Auditeur | Auditor | Auditor | Revisore | Prüfer |
 | attribution | grant | concesión | assegnazione | Zuweisung |
 | accord | approval | aprobación | approvazione | Zustimmung |
 | quorum | quorum | quórum | quorum | Quorum |

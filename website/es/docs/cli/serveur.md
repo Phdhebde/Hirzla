@@ -379,7 +379,7 @@ hirzla organisation proposer FICHIER
 
 | Comando | Efecto previsto |
 | --- | --- |
-| `organisation politique` | Política aplicada a la bóveda: tipo de cuenta, vencimiento, casillero de política, reglas y ajustes impuestos. |
+| `organisation politique` | Política aplicada a la bóveda: tipo de cuenta, fecha de vencimiento, casillero de política, reglas y ajustes impuestos. |
 | `organisation creer-politique` | Crea el casillero de política (una sola vez) y escribe su identificador y su huella, que deben transmitirse al administrador del servidor. |
 | `organisation confirmer` | Confirma la huella del casillero de política, comparada fuera de banda. |
 | `organisation comptes` | Cuentas y tipos (propietarios del casillero de política). |

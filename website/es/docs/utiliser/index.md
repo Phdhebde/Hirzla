@@ -52,26 +52,26 @@ desbloqueada.*). La pantalla «Prévoyez l'oubli du mot de passe maître» (*Pre
 contraseña maestra*) le ofrece de inmediato un kit de recuperación.
 
 1. Haga clic en **Créer le kit de recouvrement…** (*Crear el kit de recuperación…*).
-2. Elija la carpeta donde escribir las partes.
+2. Elija la carpeta donde escribir los fragmentos.
 3. Hirzla escribe tres archivos `.hirzla-part` y muestra «Kit … créé : 2 parts sur 3 rouvrent le
-   coffre.» (*Kit … creado: 2 partes de 3 vuelven a desbloquear la bóveda.*), con la lista de
+   coffre.» (*Kit … creado: 2 fragmentos de 3 vuelven a desbloquear la bóveda.*), con la lista de
    archivos.
 4. Haga clic en **Continuer** (*Continuar*).
 
-En este paso, el kit tiene siempre 3 partes, de las que bastan 2. Entregue cada parte a una
-persona de confianza distinta (memoria USB, caja fuerte de papel…) y luego bórrelas de la carpeta:
-una parte por sí sola no revela nada.
+En este paso, el kit tiene siempre 3 fragmentos, de los que bastan 2. Entregue cada fragmento a una
+persona de confianza distinta (memoria USB, caja fuerte de papel…) y luego bórrelos de la carpeta:
+un fragmento por sí solo no revela nada.
 
-El enlace **Plus tard, depuis les réglages** (*Más tarde, desde la configuración*) omite el paso.
-Podrá crear el kit, o elegir su número de partes, en **Réglages › Sécurité › Kit de recouvrement**
-(*Configuración › Seguridad › Kit de recuperación*): consulte
+El enlace **Plus tard, depuis les réglages** (*Más tarde, desde los ajustes*) omite el paso.
+Podrá crear el kit, o elegir su número de fragmentos, en **Réglages › Sécurité › Kit de recouvrement**
+(*Ajustes › Seguridad › Kit de recuperación*): consulte
 [Kit de recuperación y contraseña maestra](recouvrement.md).
 
 ![Pantalla «Prévoyez l'oubli du mot de passe maître» antes de crear el kit](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Pantalla «Prévoyez l'oubli du mot de passe maître» antes de crear el kit](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-![Kit creado: 2 partes de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit creado: 2 partes de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Kit creado: 2 fragmentos de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Kit creado: 2 fragmentos de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Paso 4: Añadir sus primeros secretos { #etape-4-ajouter-vos-premiers-secrets }
 
@@ -79,7 +79,7 @@ La pantalla «Votre coffre est prêt» (*Su bóveda está lista*) ofrece tres op
 
 | Opción | Efecto |
 | --- | --- |
-| **Importer** (*Importar*) | Abre **Réglages › Données › Importer** (*Configuración › Datos › Importar*): Bitwarden, Chrome, Firefox, KeePass… Consulte [Importar](importer.md). |
+| **Importer** (*Importar*) | Abre **Réglages › Données › Importer** (*Ajustes › Datos › Importar*): Bitwarden, Chrome, Firefox, KeePass… Consulte [Importar](importer.md). |
 | **Créer un premier secret** (*Crear un primer secreto*) | Abre el formulario «Nouveau secret» (*Nuevo secreto*). Consulte [Gestionar sus secretos](secrets.md). |
 | **Ouvrir mon coffre** (*Abrir mi bóveda*) | Muestra la pantalla de inicio de la bóveda. |
 
@@ -117,7 +117,7 @@ La ventana se compone de tres partes:
 - **a la izquierda**: «Coffre» (*Bóveda*: **Accueil**, **Tous les secrets** (*Todos los
   secretos*), **Favoris**, **Corbeille** (*Papelera*)), «Casiers» con sus carpetas y «Outils»
   (*Herramientas*: **Générateur** (*Generador*), **Serveur** (*Servidor*), **Réglages**
-  (*Configuración*));
+  (*Ajustes*));
 - **en el centro**: la vista elegida, por ejemplo la lista de secretos y la ficha del secreto
   seleccionado.
 

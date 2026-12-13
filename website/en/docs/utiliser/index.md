@@ -101,7 +101,7 @@ four cards:
 | Votre organisation (*Your organisation*) | **Rejoindre** (*Join*) | Always |
 
 A completed card shows “Fait” (*Done*). The **Masquer** (*Hide*) link removes the block; this
-choice is kept on this workstation. Next come the **Favoris** (*Favourites*) block (with a
+choice is kept on this workstation. Next come the **Favoris** (*Favorites*) block (with a
 **Tout voir** (*See all*) link) and the **Casiers** (*Lockers*) block. If the vault is empty, the
 home screen shows “Votre coffre est vide” (*Your vault is empty*), with **Nouveau secret** (*New
 secret*) and **Importer…**.
@@ -114,7 +114,7 @@ The window has three parts:
 - **at the top**: the “Filtrer la liste” (*Filter the list*) search (**Ctrl K** for the palette),
   the **Nouveau secret** button, the vault status and **Verrouiller** (*Lock*);
 - **on the left**: “Coffre” (*Vault*) (**Accueil**, **Tous les secrets** (*All secrets*),
-  **Favoris**, **Corbeille** (*Bin*)), “Casiers” with their folders, and “Outils” (*Tools*)
+  **Favoris**, **Corbeille** (*Trash*)), “Casiers” with their folders, and “Outils” (*Tools*)
   (**Générateur** (*Generator*), **Serveur** (*Server*), **Réglages** (*Settings*));
 - **in the centre**: the selected view, for example the list of secrets and the details of the
   selected secret.

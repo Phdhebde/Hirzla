@@ -117,7 +117,7 @@ filter). Its details show the “Site” (*Site*), the “Identifiant” (*Usern
 - “Protection” (*Protection*): a passkey kept in a vault is less well protected than a hardware
   security key: it is as exposed as a file on your workstation.
 
-You can mark it as a favourite, move it to the bin or delete it like any secret. It cannot be
+You can mark it as a favourite, move it to the trash or delete it like any secret. It cannot be
 edited, and the application cannot create one. The command line lists it (`hirzla ls`) but never
 signs.
 

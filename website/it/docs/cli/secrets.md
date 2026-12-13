@@ -7,7 +7,7 @@ description: "Gestire le password con la CLI hirzla: leggere, creare, generare, 
 
 Questa pagina descrive i comandi `hirzla` che leggono e scrivono i segreti della cassaforte:
 password, codici TOTP, connessioni SSH e RDP, chiavi SSH, generatore, cartelle, importazione
-KeePass ed esportazione cifrata di uno scomparto. La cassaforte deve essere sbloccata
+KeePass ed esportazione cifrata di un armadietto. La cassaforte deve essere sbloccata
 (`hirzla unlock`), tranne per `gen` che avvia il nucleo da solo. Per gli appunti e l'uso negli
 script, vedere [Primi passi](index.md).
 
@@ -21,7 +21,7 @@ script, vedere [Primi passi](index.md).
 Campi (`--champ`): `titre`, `identifiant`, `mot-de-passe`, `notes` (anche `title`,
 `username`, `password`, `note`).
 
-`CASIER` (opzione `--casier`): nome di uno scomparto (`Personnel` per il Suo scomparto
+`CASIER` (opzione `--casier`): nome di un armadietto (`Personnel` per il Suo armadietto
 personale) o inizio del suo identificativo, almeno 4 cifre esadecimali.
 
 ## Leggere e scrivere segreti { #lire-et-ecrire-des-secrets }
@@ -81,7 +81,7 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 | `--tag` | testo, ripetibile | nessuna | Aggiunge un'etichetta. |
 | `--note` | nessuno | assente | Crea una nota sicura. Fuori da un terminale, viene letto l'intero standard input (al massimo 1 MiB). |
 | `--generer` | lunghezza facoltativa | 24 | Genera il valore invece di richiederlo, con tutte le famiglie di caratteri. Non usa le modalità né i profili di `gen`. |
-| `--casier` | scomparto | scomparto personale | Scomparto in cui creare il segreto. Limita anche a questo scomparto la ricerca di un segreto esistente. |
+| `--casier` | armadietto | armadietto personale | Armadietto in cui creare il segreto. Limita anche a questo armadietto la ricerca di un segreto esistente. |
 | `--retirer-url` | indirizzo, ripetibile | nessuno | Segreto esistente: rimuove un indirizzo. Dalla 1.2.0. |
 | `--retirer-tag` | testo, ripetibile | nessuna | Segreto esistente: rimuove un'etichetta. Dalla 1.2.0. |
 
@@ -252,7 +252,7 @@ hirzla totp Messagerie
 ## Connessioni SSH e RDP { #connexions-ssh-et-rdp }
 
 Una connessione conserva l'host, la porta, il nome utente, l'eventuale password, la chiave SSH,
-i jump host e l'impronta attesa dell'host. La CLI non avvia la connessione: `connexion voir`
+gli host di salto e l'impronta attesa dell'host. La CLI non avvia la connessione: `connexion voir`
 mostra il comando `ssh` da usare. Vedere [SSH e RDP](../utiliser/connexions.md).
 
 ### `connexion ssh` e `connexion rdp` { #connexion-ssh-et-connexion-rdp }
@@ -271,10 +271,10 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--identifiant` | testo | nessuno | Account sull'host. |
 | `--cle` | titolo | nessuna | Solo SSH: titolo di una chiave SSH della cassaforte (vedere `cle-ssh ajouter`). |
 | `--domaine` | testo | nessuno | Solo RDP: dominio Windows. |
-| `--rebond` | titolo | nessuno | Titolo di una connessione SSH della cassaforte che funge da jump host (bastione). |
+| `--rebond` | titolo | nessuno | Titolo di una connessione SSH della cassaforte che funge da host di salto (bastione). |
 | `--empreinte` | testo | nessuna | Impronta attesa della chiave dell'host. |
 | `--mot-de-passe` | nessuno | assente | Chiede la password due volte e la conserva. |
-| `--casier` | scomparto | scomparto personale | Scomparto della connessione. |
+| `--casier` | armadietto | armadietto personale | Armadietto della connessione. |
 | `--tag` | testo, ripetibile | nessuna | Etichetta. |
 
 Risposta: «Connexion créée (id).» (*Connessione creata (id).*)
@@ -287,7 +287,7 @@ hirzla connexion ssh "Base interne" --hote 10.0.4.12 --rebond "Bastion" --identi
 ### `connexion voir` { #connexion-voir }
 
 Mostra la scheda di una connessione, senza password né note: tipo, titolo, host e porta, dominio,
-nome utente, presenza di una password, chiave SSH e relativa chiave pubblica, catena di jump host
+nome utente, presenza di una password, chiave SSH e relativa chiave pubblica, catena di host di salto
 (al massimo 8), impronta, etichette e, per SSH, la riga
 `Commande : ssh [-p P] [-J …] identifiant@hôte`.
 
@@ -332,20 +332,19 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 | `--publique` | file | `FICHIER.pub` se esiste | Chiave pubblica associata. |
 | `--identifiant` | testo | nessuno | Nome utente associato. |
 | `--phrase` | nessuno | assente | Chiede la passphrase della chiave e la conserva. |
-| `--casier` | scomparto | scomparto personale | Scomparto della chiave. |
+| `--casier` | armadietto | armadietto personale | Armadietto della chiave. |
 | `--tag` | testo, ripetibile | nessuna | Etichetta. |
 
 ```sh
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
-## Scomparti e cartelle { #casiers-et-dossiers }
+## Armadietti e cartelle { #casiers-et-dossiers }
 
-Un segreto appartiene a uno scomparto (il Suo scomparto personale `Personnel`, oppure uno
-scomparto condiviso in modalità Server), e può essere collocato in una cartella di quello
-scomparto. Per creare uno scomparto condiviso e aggiungervi membri, vedere
+Un segreto appartiene a un armadietto (il Suo armadietto personale `Personnel`, oppure un
+armadietto condiviso in modalità Server), e può essere collocato in una cartella di quell'armadietto. Per creare un armadietto condiviso e aggiungervi membri, vedere
 [Server, dispositivi, approvazioni](serveur.md#casiers-partages). Vedere anche
-[Scomparti e cartelle](../utiliser/casiers-et-dossiers.md).
+[Armadietti e cartelle](../utiliser/casiers-et-dossiers.md).
 
 ### `dossier` { #dossier }
 
@@ -365,12 +364,12 @@ hirzla dossier supprimer CHEMIN [--oui] [--casier CASIER]
 | `liste` | Albero delle cartelle, con il numero di segreti e l'identificativo (`#…`) di ciascuna. |
 | `creer` | Crea la cartella e le cartelle superiori mancanti. Risposta: «Dossier créé (#id).» (*Cartella creata (#id).*) |
 | `renommer` | Rinomina la cartella. |
-| `deplacer` | Sposta la cartella sotto DESTINATION (`/`: la radice dello scomparto). |
+| `deplacer` | Sposta la cartella sotto DESTINATION (`/`: la radice dell'armadietto). |
 | `supprimer` | Elimina la cartella e le sue sottocartelle; i loro segreti vanno nel cestino. Senza `--oui`, mostra un riepilogo e chiede di digitare `oui` (terminale richiesto). |
 
 | Opzione | Valore | Predefinito | Effetto |
 | --- | --- | --- | --- |
-| `--casier` | scomparto | scomparto personale | Scomparto di cui si gestiscono le cartelle. |
+| `--casier` | armadietto | armadietto personale | Armadietto di cui si gestiscono le cartelle. |
 | `--oui` | nessuno | assente | Solo `supprimer`: senza domanda. Obbligatoria fuori da un terminale. |
 
 ```sh
@@ -380,14 +379,14 @@ hirzla dossier liste
 
 ### `mv` { #mv }
 
-Dalla 1.1.0. Colloca un segreto in una cartella del suo scomparto.
+Dalla 1.1.0. Colloca un segreto in una cartella del suo armadietto.
 
 ```text
 hirzla mv NOM DESTINATION
 hirzla mv --id ID DESTINATION
 ```
 
-DESTINATION: percorso di una cartella, oppure `/` per la radice dello scomparto. Risposta:
+DESTINATION: percorso di una cartella, oppure `/` per la radice dell'armadietto. Risposta:
 «Secret rangé dans « … ».» (*Segreto collocato in «…».*)
 
 ```sh
@@ -421,9 +420,9 @@ hirzla import-kdbx ~/Documents/perso.kdbx --fichier-cle ~/Documents/perso.keyx
 
 ### `casier exporter` { #casier-exporter }
 
-Dalla 1.1.0. Scrive una copia cifrata di uno scomparto della cassaforte, senza server, per
+Dalla 1.1.0. Scrive una copia cifrata di un armadietto della cassaforte, senza server, per
 trasmetterla o conservarla. Non esiste un'esportazione in chiaro. Vedere
-[Esportare uno scomparto](../utiliser/exporter-un-casier.md).
+[Esportare un armadietto](../utiliser/exporter-un-casier.md).
 
 ```text
 hirzla casier exporter CASIER FICHIER [--mot-de-passe]
@@ -431,12 +430,12 @@ hirzla casier exporter CASIER FICHIER [--mot-de-passe]
 
 | Opzione | Valore | Predefinito | Effetto |
 | --- | --- | --- | --- |
-| `CASIER` | scomparto | nessuno | Scomparto da esportare, per esempio `Personnel`. |
+| `CASIER` | armadietto | nessuno | Armadietto da esportare, per esempio `Personnel`. |
 | `--mot-de-passe` | nessuno | passphrase generata | Scegliere la password dell'esportazione (almeno 16 caratteri, richiesta due volte). Senza questa opzione, viene generata una passphrase mostrata **una sola volta**, sullo standard error. |
 
 Risposta: «Export écrit : chemin (N secret(s), M pièce(s) jointe(s)).» (*Esportazione scritta:
 percorso (N segreti, M allegati).*) I segreti nel cestino non vengono esportati; i collegamenti
-verso un altro scomparto vengono rimossi.
+verso un altro armadietto vengono rimossi.
 
 ```sh
 hirzla casier exporter Personnel ~/sauvegarde/personnel.hirzla-export
@@ -444,11 +443,11 @@ hirzla casier exporter Personnel ~/sauvegarde/personnel.hirzla-export
 
 !!! warning "Limitazione"
     Trasmetta la password attraverso un canale diverso da quello del file. Chiunque possieda
-    entrambi legge tutto lo scomparto, e un'esportazione non si può revocare.
+    entrambi legge tutto l'armadietto, e un'esportazione non si può revocare.
 
 ### `casier importer` { #casier-importer }
 
-Dalla 1.1.0. Importa un'esportazione in un **nuovo** scomparto della cassaforte. Viene richiesta
+Dalla 1.1.0. Importa un'esportazione in un **nuovo** armadietto della cassaforte. Viene richiesta
 la password dell'esportazione.
 
 ```text
@@ -457,9 +456,9 @@ hirzla casier importer FICHIER [--nom NOM]
 
 | Opzione | Valore | Predefinito | Effetto |
 | --- | --- | --- | --- |
-| `--nom` | testo | nome originale | Nome del nuovo scomparto. |
+| `--nom` | testo | nome originale | Nome del nuovo armadietto. |
 
-Risposta: «Casier importé (id) : N secret(s), M pièce(s) jointe(s).» (*Scomparto importato (id):
+Risposta: «Casier importé (id) : N secret(s), M pièce(s) jointe(s).» (*Armadietto importato (id):
 N segreti, M allegati.*), poi il numero di cartelle ricreate e di elementi non ripresi.
 
 ```sh
@@ -471,7 +470,7 @@ hirzla casier importer personnel.hirzla-export --nom "Archive 2025"
 | Funzione | Dove trovarla |
 | --- | --- |
 | Importazione CSV (Bitwarden, browser, 1Password, fogli di calcolo) | Solo nell'applicazione: [Importare](../utiliser/importer.md), [Importare da CSV](../guides/migrer-csv.md). |
-| File allegati | Né la CLI né l'applicazione li mostrano. Vengono creati solo dall'importazione KeePass e dall'importazione di un'esportazione di scomparto. |
+| File allegati | Né la CLI né l'applicazione li mostrano. Vengono creati solo dall'importazione KeePass e dall'importazione di un'esportazione di armadietto. |
 | Passkey | Applicazione ed estensione: [Passkey](../utiliser/cles-d-acces.md). |
 | Avviare una connessione SSH o RDP | `connexion voir` mostra il comando `ssh`; lo avvii Lei stesso. |
 | Metodo TPM | Non ancora distribuito. |

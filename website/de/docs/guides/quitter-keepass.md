@@ -70,7 +70,7 @@ Bedarf.
 | URL | Webadresse, von der Erweiterung zum Ausfüllen verwendet |
 | Notizen | Notizen |
 | Gruppe | **Ordner** des persönlichen Schließfachs, mit derselben Baumstruktur |
-| Tags | Etiketten |
+| Tags | Schlagwörter |
 | Benutzerdefinierte Felder | Benutzerdefinierte Felder, geschützt, wenn sie es in KeePass waren |
 | Anhänge | Anhänge des Geheimnisses (höchstens 64 pro Geheimnis) |
 | TOTP-Code (KeePass 2, KeePassXC, Plug-in KeeTrayTOTP) | Von Hirzla berechneter TOTP-Code, sofern die Konfiguration umwandelbar ist |

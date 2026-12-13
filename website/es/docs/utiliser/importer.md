@@ -7,11 +7,11 @@ description: "Migre a Hirzla desde KeePass, KeePassXC, Bitwarden, Firefox o Chro
 
 Hirzla importa una base de KeePass (KDBX 3.1 o 4) o un archivo CSV exportado de otro gestor de
 contraseñas o de un navegador. La importación se hace en **Réglages › Données › Importer**
-(*Configuración › Datos › Importar*). El núcleo crea cada entrada en su **casillero personal**;
+(*Ajustes › Datos › Importar*). El núcleo crea cada entrada en su **casillero personal**;
 no se envía nada fuera de su equipo.
 
-![Tarjeta Importer de la configuración y cuadro de diálogo de importación de una base KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Tarjeta Importer de la configuración y cuadro de diálogo de importación de una base KeePass KDBX](/assets/captures/import-kdbx-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Tarjeta Importer de los ajustes y cuadro de diálogo de importación de una base KeePass KDBX](/assets/captures/import-kdbx-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Tarjeta Importer de los ajustes y cuadro de diálogo de importación de una base KeePass KDBX](/assets/captures/import-kdbx-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 | Origen | Aplicación | Línea de comandos |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Es la vía preferible: la base permanece cifrada hasta llegar al núcleo, que la
 | Archivos adjuntos | Archivos adjuntos del secreto (64 por entrada, 100 MiB cada uno como máximo) |
 | Referencias entre entradas (`{REF:…@I:…}`) | Sustituidas por el valor al que apuntan |
 | TOTP de KeePassXC (`otp`), de KeePass 2 (`TimeOtp-*`) y de KeeTrayTOTP | TOTP del secreto |
-| Caducidad, autoescritura de KeePass, HOTP, TOTP no convertibles (Steam, fuera de límites) | Conservados tal cual en campos |
+| Caducidad, escritura automática de KeePass, HOTP, TOTP no convertibles (Steam, fuera de límites) | Conservados tal cual en campos |
 | Historial de las entradas, papelera de KeePass | No se importan; se contabilizan en el informe |
 
 !!! warning "Limitación"

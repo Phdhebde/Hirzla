@@ -99,7 +99,7 @@ nothing is promised.
 - Approval by a second device before each unsealing (ADR 0084, proposed).
 - Leaving the server when a vault is deleted (ADR 0091, part B).
 - Viewing and adding attached files in the application.
-- Autofill on macOS and under Wayland; typing a TOTP code (ADR 0072).
+- Auto-type on macOS and under Wayland; typing a TOTP code (ADR 0072).
 - Unlocking with the TPM chip (prototype outside published versions, ADR 0052).
 - Decoy credentials that signal a theft.
 - On the server side: replication across three nodes (ADR 0029), seal by HSM or TPM, sending the

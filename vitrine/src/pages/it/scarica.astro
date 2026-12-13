@@ -52,7 +52,7 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
   <section class="section" aria-labelledby="titre-serveur">
     <div class="conteneur">
       <h2 id="titre-serveur">Server hirzlad</h2>
-      <p class="texte-secondaire">Per la modalità Server: sincronizzazione, scomparti condivisi, ruoli e registro di audit, sulla vostra macchina Linux. <a href={href('serveur', lang)}>Scoprire la modalità Server</a>.</p>
+      <p class="texte-secondaire">Per la modalità Server: sincronizzazione, armadietti condivisi, ruoli e registro di audit, sulla vostra macchina Linux. <a href={href('serveur', lang)}>Scoprire la modalità Server</a>.</p>
       <div class="grille grille-3 cartes">
         {serveur.map((t) => <CarteTelechargement target={t} />)}
       </div>

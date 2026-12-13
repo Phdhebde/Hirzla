@@ -194,7 +194,7 @@ Eine Option, die für den gewählten Modus nicht gilt, wird abgelehnt.
 | `--separateur` | ein ASCII-Zeichen, weder Buchstabe noch Ziffer | `-` | Modus `phrase`: Trennzeichen zwischen den Wörtern. |
 | `--majuscule` | keiner | nicht gesetzt | Modus `phrase`: Großbuchstabe am Anfang jedes Wortes. Modus `prononcable`: erster Buchstabe groß. |
 | `--chiffres` | 0 bis 4 | 0 | Modus `phrase`: eine N-stellige Zahl zwischen den Wörtern. Modus `prononcable`: ein letzter Block aus N Ziffern. |
-| `--modele` | Vorlage | keine | `a` Kleinbuchstabe, `A` Großbuchstabe, `9` Ziffer, `#` Sonderzeichen, `*` beliebiges Zeichen; `\x` für ein wörtliches `x`; Satzzeichen und Leerzeichen werden übernommen, jeder andere Buchstabe oder jede andere Ziffer wird abgelehnt. Höchstens 256 Byte. |
+| `--modele` | Muster | keine | `a` Kleinbuchstabe, `A` Großbuchstabe, `9` Ziffer, `#` Sonderzeichen, `*` beliebiges Zeichen; `\x` für ein wörtliches `x`; Satzzeichen und Leerzeichen werden übernommen, jeder andere Buchstabe oder jede andere Ziffer wird abgelehnt. Höchstens 256 Byte. |
 | `--profil` | Profil | keines | Fertige Einstellungen (siehe unten). Schließt TAILLE, `--mode` und jede andere Option außer `--stdout` aus. |
 | `--stdout` | keiner | nicht gesetzt | Schreibt den Wert auch in einem Terminal auf die Standardausgabe. |
 
@@ -253,7 +253,7 @@ hirzla totp Messagerie
 ## SSH- und RDP-Verbindungen { #connexions-ssh-et-rdp }
 
 Eine Verbindung speichert Host, Port, Benutzernamen, gegebenenfalls das Passwort, den
-SSH-Schlüssel, die Sprung-Hosts und den erwarteten Fingerabdruck des Hosts. Die CLI startet die
+SSH-Schlüssel, die Sprunghosts und den erwarteten Host-Fingerabdruck. Die CLI startet die
 Verbindung nicht: `connexion voir` zeigt den zu verwendenden `ssh`-Befehl an. Siehe
 [SSH und RDP](../utiliser/connexions.md).
 
@@ -273,7 +273,7 @@ hirzla connexion rdp NOM --hote H [--port P] [--identifiant U] [--domaine D] [--
 | `--identifiant` | Text | keiner | Konto auf dem Host. |
 | `--cle` | Titel | keiner | Nur SSH: Titel eines SSH-Schlüssels im Tresor (siehe `cle-ssh ajouter`). |
 | `--domaine` | Text | keine | Nur RDP: Windows-Domäne. |
-| `--rebond` | Titel | keiner | Titel einer SSH-Verbindung im Tresor, die als Sprung-Host dient. |
+| `--rebond` | Titel | keiner | Titel einer SSH-Verbindung im Tresor, die als Sprunghost dient. |
 | `--empreinte` | Text | keiner | Erwarteter Fingerabdruck des Host-Schlüssels. |
 | `--mot-de-passe` | keiner | nicht gesetzt | Fragt das Passwort zweimal ab und speichert es. |
 | `--casier` | Schließfach | persönliches Schließfach | Schließfach der Verbindung. |
@@ -290,7 +290,7 @@ hirzla connexion ssh "Base interne" --hote 10.0.4.12 --rebond "Bastion" --identi
 
 Zeigt den Eintrag einer Verbindung an, ohne Passwort und Notizen: Typ, Titel, Host und Port,
 Domäne, Benutzername, ob ein Passwort vorhanden ist, SSH-Schlüssel und sein öffentlicher
-Schlüssel, Kette der Sprung-Hosts (höchstens 8), Fingerabdruck, Schlagwörter und bei SSH die
+Schlüssel, Kette der Sprunghosts (höchstens 8), Fingerabdruck, Schlagwörter und bei SSH die
 Zeile `Commande : ssh [-p P] [-J …] identifiant@hôte`.
 
 ```text

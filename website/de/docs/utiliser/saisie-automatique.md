@@ -1,9 +1,9 @@
 ---
-title: Automatisches Ausfüllen in Anwendungen
+title: Auto-Type in Anwendungen
 description: Hirzla einen Benutzernamen oder ein Passwort unter Windows oder Linux X11 in eine andere Anwendung tippen lassen, ohne je die Eingabetaste zu drücken.
 ---
 
-# Automatisches Ausfüllen in Anwendungen
+# Auto-Type in Anwendungen
 
 Hirzla kann den Benutzernamen oder das Passwort eines Geheimnisses an Ihrer Stelle über die
 Tastatur in eine andere Anwendung tippen: einen Desktop-Client, eine Verwaltungskonsole, ein
@@ -15,7 +15,7 @@ X11-Sitzung**.
 
 ## Unterstützte Systeme { #systemes-pris-en-charge }
 
-| System | Automatisches Ausfüllen |
+| System | Auto-Type |
 | --- | --- |
 | Windows | Ja |
 | Linux, X11-Sitzung | Ja, wenn der X-Server die Erweiterung XTEST hat |
@@ -26,7 +26,7 @@ Auf einem nicht unterstützten System erscheint die Schaltfläche **Saisir dans 
 (*In eine Anwendung eingeben …*) nicht in der Detailansicht des Geheimnisses.
 
 !!! warning "Noch nicht verfügbar"
-    Spezifiziert (ADR 0072), aber noch nicht programmiert: automatisches Ausfüllen unter macOS.
+    Spezifiziert (ADR 0072), aber noch nicht programmiert: Auto-Type unter macOS.
 
 ## In eine Anwendung eingeben { #saisir-dans-une-application }
 
@@ -93,5 +93,5 @@ enthalten: Eine mehrzeilige Notiz wird abgelehnt.
     Hinweis, kein Beweis: Schadsoftware kann den Namen eines bekannten Programms tragen.
     Hirzla drückt nie die Eingabetaste: Ein falsch angesteuertes Feld bestätigt nichts von selbst.
 
-Auf der Befehlszeile gibt es kein automatisches Ausfüllen: Die CLI kopiert in die Zwischenablage.
+Auf der Befehlszeile gibt es kein Auto-Type: Die CLI kopiert in die Zwischenablage.
 Siehe [Geheimnisse auf der Befehlszeile](../cli/secrets.md).

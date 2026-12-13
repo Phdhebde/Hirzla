@@ -21,7 +21,7 @@ const suite = [
   ['Hash', 'SHA-384, SHA-512; SHA3-256 para el registro de auditoría', 'FIPS 180-4, FIPS 202', 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final'],
   ['Derivación', 'HKDF-SHA-512, con contexto y destinatario vinculados', 'RFC 5869', 'https://www.rfc-editor.org/rfc/rfc5869'],
   ['Contraseña maestra', 'Argon2id, 64 MiB como mínimo, calibrado por equipo', 'RFC 9106', 'https://www.rfc-editor.org/rfc/rfc9106'],
-  ['Compartición de secretos', 'Shamir sobre GF(2⁸), partes con firma híbrida', '—', ''],
+  ['Compartición de secretos', 'Shamir sobre GF(2⁸), fragmentos con firma híbrida', '—', ''],
 ];
 
 const cles = [
@@ -35,7 +35,7 @@ const cles = [
 const voit = [
   ['Núcleo hirzla-core', 'Su equipo', 'Sí, en memoria, el tiempo necesario para entregárselo'],
   ['Aplicación', 'Su equipo', 'Solo el secreto mostrado'],
-  ['Extensión', 'Su equipo', 'Solo la credencial autocompletada, en el origen verificado'],
+  ['Extensión', 'Su equipo', 'Solo la credencial rellenada, en el origen verificado'],
   ['Línea de comandos hirzla', 'Su equipo', 'Solo el secreto solicitado'],
   ['Bóveda coffre.hirzla', 'Su equipo', 'No, todo está cifrado'],
   ['Servidor hirzlad', 'Su organización', 'No'],
@@ -49,11 +49,11 @@ const adversaires = [
   ['Administrador del servidor malintencionado', 'Atribuirse un rol, sustituir una clave pública', 'Concesiones firmadas por un propietario, clave del servidor fijada, alerta si se inscribe una clave sin que usted lo sepa'],
   ['Equipo robado o perdido', 'Leer el disco, copiar la bóveda', 'Bóveda sellada, Argon2id con 64 MiB como mínimo; revocación de ese dispositivo solo, con rotación de las claves de casillero'],
   ['Software malicioso sin derechos de administrador', 'Hablar con el núcleo, reemplazar un cliente', 'Canal local autenticado, firma de los clientes verificada por el núcleo, memoria que no se vuelca'],
-  ['Sitio de phishing', 'Obtener un autocompletado', 'Autocompletado solo en el origen exacto, decidido por el núcleo'],
+  ['Sitio de phishing', 'Obtener un autorrelleno', 'Autorrelleno solo en el origen exacto, decidido por el núcleo'],
   ['Miembro o dispositivo revocado', 'Seguir escribiendo con fechas anteriores', 'Rotación de la clave del casillero, cuarentena de las operaciones concurrentes con la retirada'],
   ['Propietario reciente malintencionado', 'Retirar a los demás propietarios', 'Solo un propietario más antiguo actúa por sí solo; retirar a uno más antiguo exige un quórum'],
   ['Actualización manipulada o antigua', 'Instalar un binario modificado, volver a una versión vulnerable', 'Paquete con firma híbrida, verificado antes de decodificarlo, versión estrictamente superior'],
-  ['Archivo manipulado (KDBX, CSV, exportación, parte…)', 'Bloquear o agotar el núcleo', 'Decodificadores estrictos y acotados, diecisiete objetivos de fuzzing'],
+  ['Archivo manipulado (KDBX, CSV, exportación, fragmento…)', 'Bloquear o agotar el núcleo', 'Decodificadores estrictos y acotados, diecisiete objetivos de fuzzing'],
   ['Ruptura de un algoritmo', 'Romper ML-KEM, ML-DSA o las curvas', 'El híbrido resiste mientras uno de los dos resista; agilidad mediante identificador de suite'],
 ];
 
@@ -64,7 +64,7 @@ const residuels = [
   ['Metadatos conocidos por el servidor', 'Identificadores, tamaños con relleno, horas de conexión, grafo de las operaciones. Ningún contenido, ningún nombre de casillero, ninguna clave de secreto.'],
   ['Vuelta atrás de una bóveda local', 'No hay contador de hardware conectado. La sincronización lo detecta en modo Servidor.'],
   ['Memoria no bloqueada en macOS, Windows, y Linux sin ajustes', 'Límites del sistema. Los secretos se borran después de usarlos; la guía pide un archivo de intercambio cifrado.'],
-  ['Bibliotecas sin informe de auditoría publicado (Argon2id de RustCrypto, Shamir de vsss-rs)', 'No hay alternativa auditada en Rust. Versiones fijadas, vectores oficiales, pruebas cruzadas, partes autenticadas.'],
+  ['Bibliotecas sin informe de auditoría publicado (Argon2id de RustCrypto, Shamir de vsss-rs)', 'No hay alternativa auditada en Rust. Versiones fijadas, vectores oficiales, pruebas cruzadas, fragmentos autenticados.'],
   ['Lo que ya se ha leído', 'Una persona retirada de un casillero conserva lo que ya ha leído. Después de una retirada, cambie la contraseña en el servicio afectado.'],
 ];
 
@@ -167,7 +167,7 @@ const page = {
         <div>
           <ul class="liste-points">
             <li>El núcleo solo responde a los programas Hirzla firmados instalados junto a él; verifica la firma de cada cliente, y cada cliente verifica el núcleo.</li>
-            <li>Solo el núcleo decide el origen exacto en el que la extensión puede autocompletar una credencial.</li>
+            <li>Solo el núcleo decide el origen exacto en el que la extensión puede rellenar una credencial.</li>
             <li>Los secretos en memoria están tipados y se borran después de usarlos; en Linux, la memoria del núcleo puede bloquearse.</li>
             <li>La bóveda se bloquea tras un periodo de inactividad, al suspender el equipo y al bloquear la sesión.</li>
           </ul>

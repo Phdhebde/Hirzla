@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3768,7 +3768,7 @@
 <h1 id="server-cieco-e-trasparenza-delle-chiavi">Server cieco e trasparenza delle chiavi<a class="headerlink" href="#server-cieco-e-trasparenza-delle-chiavi" title="Permanent link">&para;</a></h1>
 <p>Questa pagina spiega che cosa vede il server <code>hirzlad</code>, che cosa non vede, e come le postazioni
 rilevano un server che barasse. In sintesi: <code>hirzlad</code> inoltra operazioni cifrate e firmate sulle
-postazioni; non detiene alcuna chiave di scomparto, non può né leggere un segreto né assegnarsi
+postazioni; non detiene alcuna chiave di armadietto, non può né leggere un segreto né assegnarsi
 un diritto, e un registro di trasparenza permette alle postazioni di individuare una chiave
 sostituita.</p>
 <h2 id="ce-que-voit-hirzlad-et-ce-quil-ne-voit-pas">Che cosa vede <code>hirzlad</code>, e che cosa non vede<a class="headerlink" href="#ce-que-voit-hirzlad-et-ce-quil-ne-voit-pas" title="Permanent link">&para;</a></h2>
@@ -3781,7 +3781,7 @@ sostituita.</p>
 </thead>
 <tbody>
 <tr>
-<td>Gli identificativi (casuali) dei membri, dei dispositivi e degli scomparti</td>
+<td>Gli identificativi (casuali) dei membri, dei dispositivi e degli armadietti</td>
 <td>Il contenuto dei segreti, la loro cronologia</td>
 </tr>
 <tr>
@@ -3790,11 +3790,11 @@ sostituita.</p>
 </tr>
 <tr>
 <td>Gli orari di connessione, la data dell'ultima autenticazione (al giorno)</td>
-<td>I nomi degli scomparti</td>
+<td>I nomi degli armadietti</td>
 </tr>
 <tr>
 <td>Il grafo delle operazioni (che cosa dipende da che cosa), le conferme di compattazione</td>
-<td>Le chiavi di scomparto e le chiavi dei dati</td>
+<td>Le chiavi di armadietto e le chiavi dei dati</td>
 </tr>
 <tr>
 <td>Il nome visualizzato che ogni membro si è scelto (facoltativo)</td>
@@ -3819,20 +3819,20 @@ uscita.</p>
 <h2 id="des-roles-portes-par-des-cles">Ruoli legati a chiavi<a class="headerlink" href="#des-roles-portes-par-des-cles" title="Permanent link">&para;</a></h2>
 <p>Un diritto non è una riga in un database del server: è una chiave o una firma.</p>
 <ul>
-<li><strong>Leggere</strong> uno scomparto presuppone di detenere un involucro della sua chiave, cifrato in modo
+<li><strong>Leggere</strong> un armadietto presuppone di detenere un involucro della sua chiave, cifrato in modo
   ibrido (ML-KEM-1024 + P-384) per uno dei Suoi dispositivi.</li>
 <li><strong>Scrivere</strong> presuppone una firma del dispositivo che le altre postazioni ammettono, in base
   alle assegnazioni già ricevute.</li>
-<li>Le <strong>assegnazioni</strong> sono firmate da un proprietario dello scomparto. Il server non può
+<li>Le <strong>assegnazioni</strong> sono firmate da un proprietario dell'armadietto. Il server non può
   fabbricarne.</li>
 <li>Esistono sei ruoli: <code>Owner</code> (proprietario), <code>Manager</code> (gestore), <code>Editor</code>, <code>Reader</code>,
-  <code>BlindUser</code> (utente senza divulgazione, per il bastione Hornn) e <code>Auditor</code>, assegnati scomparto
-  per scomparto. I livelli organizzazione e segreto e i gruppi sono specificati (ADR 0020) e
+  <code>BlindUser</code> (utente senza divulgazione, per il bastione Hornn) e <code>Auditor</code>, assegnati armadietto
+  per armadietto. I livelli organizzazione e segreto e i gruppi sono specificati (ADR 0020) e
   compresi dal motore dei diritti, ma nessun client li assegna ancora.</li>
 </ul>
 <p>Il nucleo verifica i diritti prima di emettere un'operazione; il server filtra a sua volta, ma
 non è la sua decisione a proteggere. Veda
-<a href="../../equipe/casiers-partages/">Scomparti condivisi e ruoli</a>.</p>
+<a href="../../equipe/casiers-partages/">Armadietti condivisi e ruoli</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Limitazione</p>
 <p>Il criterio dell'organizzazione (tipi di account, regole) è firmato, ma applicato dal nucleo
@@ -3844,13 +3844,13 @@ una, riceverebbe la condivisione successiva. Il registro rende rilevabile questa
 <h3 id="comment-il-fonctionne">Come funziona<a class="headerlink" href="#comment-il-fonctionne" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>hirzlad</code> tiene un registro <strong>a sola aggiunta</strong>: chiave di ogni membro, certificato di ogni
-  dispositivo, ogni revoca di dispositivo, ogni rimozione di un membro da uno scomparto, profilo
+  dispositivo, ogni revoca di dispositivo, ogni rimozione di un membro da un armadietto, profilo
   (nome visualizzato) di ogni membro.</li>
 <li>Le voci formano un albero di Merkle (RFC 9162) in SHA-384. Dopo ogni aggiunta, il server firma
   una <strong>testa</strong> (dimensione e radice) con la propria chiave ibrida, fissata dalle postazioni.</li>
 <li>Ogni postazione della modalità Server <strong>replica tutte le voci</strong>, ricalcola da sé la radice e
   conserva l'ultima testa. Verifica che un destinatario sia iscritto, con la chiave corretta,
-  prima di incapsulare per lui una chiave di scomparto.</li>
+  prima di incapsulare per lui una chiave di armadietto.</li>
 </ul>
 <h3 id="ce-quil-detecte">Che cosa rileva<a class="headerlink" href="#ce-quil-detecte" title="Permanent link">&para;</a></h3>
 <table>
@@ -3879,7 +3879,7 @@ una, riceverebbe la condivisione successiva. Il registro rende rilevabile questa
 </tr>
 <tr>
 <td>Una revoca annunciata ma trattenuta per più di un'ora</td>
-<td>Lo scomparto passa in sola lettura (congelamento)</td>
+<td>L'armadietto passa in sola lettura (congelamento)</td>
 </tr>
 <tr>
 <td>Il Suo dispositivo non iscritto entro un'ora</td>
@@ -3931,7 +3931,7 @@ quindi rilevata con questo mezzo. Nessun testimone esterno cofirma le teste.</p>
 </tr>
 <tr>
 <td><strong>Congelamento</strong></td>
-<td>Se una revoca annunciata dal registro non arriva entro un'ora, la postazione sospende le proprie scritture nello scomparto e non incapsula più chiavi per il membro interessato</td>
+<td>Se una revoca annunciata dal registro non arriva entro un'ora, la postazione sospende le proprie scritture nell'armadietto e non incapsula più chiavi per il membro interessato</td>
 </tr>
 </tbody>
 </table>
@@ -3939,13 +3939,13 @@ quindi rilevata con questo mezzo. Nessun testimone esterno cofirma le teste.</p>
 <a href="../../equipe/alertes/">Quarantena, congelamento, registro sospetto</a>.</p>
 <h2 id="revocation">Revoca<a class="headerlink" href="#revocation" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Revocare un dispositivo</strong>: la chiave di membro firma la revoca, la chiave di ogni scomparto
+<li><strong>Revocare un dispositivo</strong>: la chiave di membro firma la revoca, la chiave di ogni armadietto
   interessato viene rinnovata, e l'elenco <strong>Vos appareils</strong> (<em>I Suoi dispositivi</em>) indica i
   segreti che il dispositivo poteva leggere e che occorre cambiare. Alla connessione successiva,
-  il dispositivo revocato verifica la revoca e cancella i propri scomparti condivisi e il proprio
+  il dispositivo revocato verifica la revoca e cancella i propri armadietti condivisi e il proprio
   collegamento. Questa cancellazione è cooperativa: un dispositivo rimasto offline o modificato
   non la applica. Il server non può attivarla senza una revoca firmata dalla chiave di membro.</li>
-<li><strong>Rimuovere un membro da uno scomparto</strong>: la chiave dello scomparto viene rinnovata e i segreti
+<li><strong>Rimuovere un membro da un armadietto</strong>: la chiave dell'armadietto viene rinnovata e i segreti
   vengono risigillati man mano che si scrive. Ciò che ha già letto resta in suo possesso.</li>
 </ul>
 <p>Veda <a href="../../equipe/appareils/">I Suoi dispositivi: aggiungere, revocare, dispositivo perso</a>.</p>

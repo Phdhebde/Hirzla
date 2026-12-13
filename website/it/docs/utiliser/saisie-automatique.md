@@ -1,9 +1,9 @@
 ---
-title: Compilazione automatica nelle applicazioni
+title: Digitazione automatica nelle applicazioni
 description: Far digitare a Hirzla un nome utente o una password in un'altra applicazione, su Windows o Linux X11, senza mai premere Invio.
 ---
 
-# Compilazione automatica nelle applicazioni
+# Digitazione automatica nelle applicazioni
 
 Hirzla può digitare da tastiera, al posto Suo, il nome utente o la password di un segreto in
 un'altra applicazione: un client desktop, una console di amministrazione, una finestra di
@@ -15,7 +15,7 @@ X11**.
 
 ## Sistemi supportati { #systemes-pris-en-charge }
 
-| Sistema | Compilazione automatica |
+| Sistema | Digitazione automatica |
 | --- | --- |
 | Windows | Sì |
 | Linux, sessione X11 | Sì, se il server X ha l'estensione XTEST |
@@ -26,7 +26,7 @@ Su un sistema non supportato, il pulsante **Saisir dans une application…** (*D
 un'applicazione…*) non compare sulla scheda del segreto.
 
 !!! warning "Non ancora disponibile"
-    Specificata (ADR 0072) ma non ancora implementata: la compilazione automatica su macOS.
+    Specificata (ADR 0072) ma non ancora implementata: la digitazione automatica su macOS.
 
 ## Digitare in un'applicazione { #saisir-dans-une-application }
 
@@ -93,5 +93,5 @@ controllo: una nota su più righe viene rifiutata.
     un indizio, non una prova: un software malevolo può avere il nome di un programma noto.
     Hirzla non preme mai Invio: un campo selezionato per errore non conferma nulla da sé.
 
-Da riga di comando, la compilazione automatica non esiste: la CLI copia negli appunti. Vedere
+Da riga di comando, la digitazione automatica non esiste: la CLI copia negli appunti. Vedere
 [Segreti da riga di comando](../cli/secrets.md).

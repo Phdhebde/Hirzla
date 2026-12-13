@@ -76,7 +76,7 @@ const jsonLd = [
       <h2>Che cosa cambia</h2>
       <ul>
         <li>
-          <strong>Post-quantistico ibrido.</strong> Ovunque Hirzla utilizzi una chiave pubblica (condivisione di uno scomparto, firma
+          <strong>Post-quantistico ibrido.</strong> Ovunque Hirzla utilizzi una chiave pubblica (condivisione di un armadietto, firma
           di una modifica, ruoli, aggiornamenti), combina P-384 e un algoritmo standardizzato dal NIST, ML-KEM-1024 o
           ML-DSA-87. Vedere <a href={href('postQuantique', lang)}>gestore di password post-quantistico</a>.
         </li>
@@ -87,12 +87,12 @@ const jsonLd = [
         </li>
         <li>
           <strong>Un server per i team, se lo desiderate.</strong> Invece di condividere un file, la modalità Server
-          sincronizza scomparti tramite un server <code>hirzlad</code> ospitato da voi e che non può leggere nulla. Vedere
+          sincronizza armadietti tramite un server <code>hirzlad</code> ospitato da voi e che non può leggere nulla. Vedere
           <a href={href('serveur', lang)}>la modalità Server</a>.
         </li>
         <li>
           <strong>Più tipi di segreti.</strong> Codici TOTP, passkey, connessioni SSH e RDP, file
-          allegati, con cartelle, cronologia e cestino, e un kit di recupero a quote se perdete la password principale.
+          allegati, con cartelle, cronologia e cestino, e un kit di recupero a frammenti se perdete la password principale.
         </li>
       </ul>
     </div>
@@ -154,7 +154,7 @@ const jsonLd = [
         Hirzla accetta i database KDBX 3.1 e 4 di KeePass 2 e KeePassXC, cifrati con AES-256 o ChaCha20. Riprende il
         titolo, il nome utente, la password, l’indirizzo, le note, le etichette, i campi personalizzati, gli
         allegati, i riferimenti tra voci e i TOTP (formato <code>otp</code> di KeePassXC, campi
-        <code>TimeOtp-*</code> di KeePass 2, KeeTrayTOTP). Ogni gruppo diventa una cartella dello scomparto, nella stessa posizione.
+        <code>TimeOtp-*</code> di KeePass 2, KeeTrayTOTP). Ogni gruppo diventa una cartella dell’armadietto, nella stessa posizione.
       </p>
       <p>
         Non vengono importati: la cronologia delle voci, il cestino di KeePass e i database cifrati con Twofish. I dati

@@ -198,7 +198,7 @@ write to contact@hirzla.fr with “Sécurité” in the subject line. An acknowl
 
 With Server mode: you install `hirzlad` on your infrastructure, each member joins their vault to
 it, then an owner creates shared lockers and assigns roles (owner, manager, editor, reader,
-non-disclosure user, auditor). See
+blind user, auditor). See
 [Shared lockers and roles](../equipe/casiers-partages.md).
 
 ### Can Hirzla be self-hosted? { #hirzla-peut-il-etre-auto-heberge }

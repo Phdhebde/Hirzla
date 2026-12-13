@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Limiti di connessione, quote per scomparto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.">
+        <meta name="description" content="Limiti di connessione, quote per armadietto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.">
       
       
         <meta name="author" content="Progetto Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/administrer/limites/">
   <meta property="og:title" content="Limiti, quote e conservazione">
-  <meta property="og:description" content="Limiti di connessione, quote per scomparto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.">
+  <meta property="og:description" content="Limiti di connessione, quote per armadietto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.">
   <meta property="og:url" content="https://docs.hirzla.fr/it/administrer/limites/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, gestore di password post-quantistico, libero e gratuito">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Limiti, quote e conservazione">
-  <meta name="twitter:description" content="Limiti di connessione, quote per scomparto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.">
+  <meta name="twitter:description" content="Limiti di connessione, quote per armadietto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/it/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Limiti, quote e conservazione",
-    "description": "Limiti di connessione, quote per scomparto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.",
+    "description": "Limiti di connessione, quote per armadietto, conservazione delle operazioni tardive e limiti noti di hirzlad, server del gestore di password Hirzla.",
     "url": "https://docs.hirzla.fr/it/administrer/limites/",
     "inLanguage": "it-IT",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1896,7 +1896,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2113,7 +2113,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -2528,7 +2528,7 @@
   <a href="#quotas-par-casier" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Quote per scomparto
+        Quote per armadietto
       </span>
     </span>
   </a>
@@ -3570,7 +3570,7 @@
   <a href="#quotas-par-casier" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Quote per scomparto
+        Quote per armadietto
       </span>
     </span>
   </a>
@@ -3818,7 +3818,7 @@ descrittori e di task del sistema (<code>LimitNOFILE</code>, <code>TasksMax</cod
 </tr>
 </tbody>
 </table>
-<h2 id="quotas-par-casier">Quote per scomparto<a class="headerlink" href="#quotas-par-casier" title="Permanent link">&para;</a></h2>
+<h2 id="quotas-par-casier">Quote per armadietto<a class="headerlink" href="#quotas-par-casier" title="Permanent link">&para;</a></h2>
 <p>Non regolabili. Oltre, la postazione riceve il rifiuto «quota superata» (codice 8).</p>
 <table>
 <thead>
@@ -3830,17 +3830,17 @@ descrittori e di task del sistema (<code>LimitNOFILE</code>, <code>TasksMax</cod
 </thead>
 <tbody>
 <tr>
-<td>Operazioni nel registro di uno scomparto</td>
+<td>Operazioni nel registro di un armadietto</td>
 <td>1.000.000</td>
 <td>1.0.0</td>
 </tr>
 <tr>
-<td>Byte di operazioni nel registro di uno scomparto</td>
+<td>Byte di operazioni nel registro di un armadietto</td>
 <td>4 GiB</td>
 <td>1.0.0</td>
 </tr>
 <tr>
-<td>Frammenti dei file allegati di uno scomparto, conteggiati a parte</td>
+<td>Frammenti dei file allegati di un armadietto, conteggiati a parte</td>
 <td>4 GiB; oltre, l'invio di un file allegato viene rifiutato, le scritture di segreti continuano</td>
 <td>2.2.0</td>
 </tr>
@@ -3887,8 +3887,8 @@ quote.</p>
 </tbody>
 </table>
 <p>Scelga <code>--late-retention-days</code> <strong>più lungo del più lungo periodo di quarantena</strong> impostato nei
-Suoi scomparti (7 giorni per impostazione predefinita). Il server non può leggere questo
-periodo, sigillato negli scomparti. La durata applicata viene mostrata all'avvio
+Suoi armadietti (7 giorni per impostazione predefinita). Il server non può leggere questo
+periodo, sigillato negli armadietti. La durata applicata viene mostrata all'avvio
 (<code>late operations kept N days</code>), ma non in <code>hirzlad admin etat</code>.</p>
 <p>La riscrittura del registro passa per un file temporaneo: preveda circa il doppio della
 dimensione di <code>records.log</code> sul disco.</p>
@@ -3903,7 +3903,7 @@ arresto viene iscritto nel registro di audit (ADR 0093, punto 5, da decidere).
 <div class="admonition warning">
 <p class="admonition-title">Limitazione</p>
 <p><strong>Frammenti dei file allegati mai cancellati.</strong> I frammenti di un file allegato rimosso da
-un segreto restano sul server; solo la quota di 4 GiB per scomparto ne limita la crescita
+un segreto restano sul server; solo la quota di 4 GiB per armadietto ne limita la crescita
 (ADR 0093, punto 4, da decidere). Sorvegli la dimensione della directory dei dati.</p>
 </div>
 <div class="admonition warning">

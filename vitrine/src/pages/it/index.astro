@@ -49,12 +49,12 @@ const forces = [
 
 const fonctions = [
   ['Segreti', 'Password, note, codici TOTP, passkey, connessioni SSH e RDP, file allegati.'],
-  ['Organizzazione', 'Scomparti e cartelle, ricerca, preferiti, cronologia delle versioni, cestino.'],
+  ['Organizzazione', 'Armadietti e cartelle, ricerca, preferiti, cronologia delle versioni, cestino.'],
   ['Sblocco', 'Password principale (Argon2id), Windows Hello, Touch ID o chiave di sicurezza FIDO2.'],
   ['Più casseforti', 'Fino a 16 casseforti per dispositivo, ciascuna con il proprio nucleo.'],
-  ['Recupero', 'Kit a quote: un numero scelto di quote firmate riapre la cassaforte senza la password principale.'],
+  ['Recupero', 'Kit a frammenti: un numero scelto di frammenti firmati riapre la cassaforte senza la password principale.'],
   ['Generatore', 'Caratteri, passphrase, pronunciabile, codice PIN o modello, con l’entropia esatta.'],
-  ['Importazione ed esportazione', 'Database KeePass (KDBX 3.1 e 4) e CSV; esportazione cifrata di uno scomparto.'],
+  ['Importazione ed esportazione', 'Database KeePass (KDBX 3.1 e 4) e CSV; esportazione cifrata di un armadietto.'],
   ['Estensione', 'Firefox e browser Chromium: compilazione su richiesta, sull’origine esatta, decisa dal nucleo.'],
   ['Riga di comando', 'hirzla, con le stesse funzioni dell’applicazione.'],
 ];
@@ -64,7 +64,7 @@ const comparaison = [
   ['Dove si trovano i segreti', 'Nella cassaforte locale della postazione', 'Nella cassaforte locale di ogni postazione, e in copia cifrata sul server'],
   ['Server', 'Nessuno', 'hirzlad, ospitato dalla vostra organizzazione'],
   ['Rete', 'Nessuna', 'Solo verso il server a cui vi siete collegati'],
-  ['Condivisione', 'Esportazione cifrata di uno scomparto', 'Scomparti condivisi, diritti per ruolo'],
+  ['Condivisione', 'Esportazione cifrata di un armadietto', 'Armadietti condivisi, diritti per ruolo'],
   ['Tracciabilità', '—', 'Registro di audit concatenato e firmato, registro di trasparenza delle chiavi'],
 ];
 
@@ -83,7 +83,7 @@ const date = formatDate(release.publishedAt, lang);
       <p class="chapeau">
         Hirzla è un gestore di password che custodisce i vostri segreti in una cassaforte cifrata
         sulla vostra postazione. Un team può aggiungervi un server self-hosted per condividere
-        scomparti: il formato della cassaforte, il nucleo e la cifratura restano gli stessi.
+        armadietti: il formato della cassaforte, il nucleo e la cifratura restano gli stessi.
       </p>
       <div class="grille grille-2 modes">
         <article class="carte apparait">
@@ -95,8 +95,8 @@ const date = formatDate(release.publishedAt, lang);
         <article class="carte apparait">
           <p class="etiquette">Modalità Server</p>
           <h3>Condividere senza affidare i propri segreti</h3>
-          <p class="texte-secondaire">La vostra organizzazione ospita hirzlad. Ogni postazione conserva la propria cassaforte completa e sincronizza scomparti condivisi, con diritti legati a chiavi.</p>
-          <Capture name="casiers-partages" alt="Scomparti condivisi nell’applicazione Hirzla, collegata a un server" sizes="(min-width: 64rem) 540px, 92vw" />
+          <p class="texte-secondaire">La vostra organizzazione ospita hirzlad. Ogni postazione conserva la propria cassaforte completa e sincronizza armadietti condivisi, con diritti legati a chiavi.</p>
+          <Capture name="casiers-partages" alt="Armadietti condivisi nell’applicazione Hirzla, collegata a un server" sizes="(min-width: 64rem) 540px, 92vw" />
         </article>
       </div>
     </div>
@@ -182,7 +182,7 @@ const date = formatDate(release.publishedAt, lang);
           </tbody>
         </table>
       </div>
-      <p class="petit texte-secondaire">Una cassaforte Self si collega a un server in un’unica operazione: i vostri segreti personali restano nel vostro scomparto personale.</p>
+      <p class="petit texte-secondaire">Una cassaforte Self si collega a un server in un’unica operazione: i vostri segreti personali restano nel vostro armadietto personale.</p>
     </div>
   </section>
 
@@ -192,7 +192,7 @@ const date = formatDate(release.publishedAt, lang);
         <p class="surtitre">Modalità Server</p>
         <h2 id="titre-serveur">Un server che conserva i vostri segreti senza poterli leggere.</h2>
         <p class="texte-secondaire">
-          Dare accesso a uno scomparto significa cifrare la chiave dello scomparto per quella persona:
+          Dare accesso a un armadietto significa cifrare la chiave dell’armadietto per quella persona:
           il server non può attribuirsi un diritto. Rimuovere un proprietario con maggiore anzianità
           richiede un quorum, le scritture concorrenti a una revoca vengono messe in quarantena e un
           registro di trasparenza rileva qualsiasi chiave sostituita.

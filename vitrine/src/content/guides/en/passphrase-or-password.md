@@ -97,7 +97,7 @@ The Hirzla generator offers five modes, so you can choose the form suited to eac
 | Passphrase | Words from the French BIP-39 list, without accents | 3 to 32 words | 11 |
 | Pronounceable | Consonant-vowel syllables, in blocks of three separated by `-` | 4 to 128 syllables | 6.4 (85 syllables) |
 | PIN | Digits | 4 to 12 digits | 3.32 |
-| Template | One position per character of the template (`a`, `A`, `9`, `#`, `*`) | 256 bytes at most | Depends on the position |
+| Pattern | One position per character of the pattern (`a`, `A`, `9`, `#`, `*`) | 256 bytes at most | Depends on the position |
 
 A few useful details:
 

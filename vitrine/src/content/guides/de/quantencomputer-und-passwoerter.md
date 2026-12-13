@@ -116,7 +116,7 @@ Hirzla kombiniert für jede Public-Key-Operation einen klassischen und einen sta
 | Ableitung | HKDF-SHA-512 | RFC 5869 |
 | Master-Passwort | Argon2id, mindestens 64 MiB, pro Rechner kalibriert | RFC 9106 |
 
-ML-KEM-1024 und ML-DSA-87 entsprechen NIST-Stufe 5, die die ANSSI vorzugsweise empfiehlt. Post-Quanten-Verfahren schützen das Teilen der Schließfächer, die Signatur jeder Änderung, die Zuweisung der Rollen, das Manifest der ausführbaren Dateien und die Update-Pakete. Der Transport zum Server nutzt TLS 1.3 mit einer hybriden Gruppe, doch der Inhalt ist ohnehin Ende-zu-Ende-verschlüsselt, bevor er übertragen wird.
+ML-KEM-1024 und ML-DSA-87 entsprechen NIST-Stufe 5, die die ANSSI vorzugsweise empfiehlt. Post-Quanten-Verfahren schützen das Teilen der Schließfächer, die Signatur jeder Änderung, die Zuweisung der Rollen, das Manifest der ausführbaren Dateien und die Aktualisierungspakete. Der Transport zum Server nutzt TLS 1.3 mit einer hybriden Gruppe, doch der Inhalt ist ohnehin Ende-zu-Ende-verschlüsselt, bevor er übertragen wird.
 
 Was Hirzla nicht oder noch nicht tut:
 

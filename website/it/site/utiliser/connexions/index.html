@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, jump host e impronta dell&#x27;host, sigillati nella cassaforte.">
+        <meta name="description" content="Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, host di salto e impronta dell&#x27;host, sigillati nella cassaforte.">
       
       
         <meta name="author" content="Progetto Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/utiliser/connexions/">
   <meta property="og:title" content="Connessioni SSH e RDP, chiavi SSH">
-  <meta property="og:description" content="Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, jump host e impronta dell'host, sigillati nella cassaforte.">
+  <meta property="og:description" content="Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, host di salto e impronta dell'host, sigillati nella cassaforte.">
   <meta property="og:url" content="https://docs.hirzla.fr/it/utiliser/connexions/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, gestore di password post-quantistico, libero e gratuito">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Connessioni SSH e RDP, chiavi SSH">
-  <meta name="twitter:description" content="Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, jump host e impronta dell'host, sigillati nella cassaforte.">
+  <meta name="twitter:description" content="Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, host di salto e impronta dell'host, sigillati nella cassaforte.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/it/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Connessioni SSH e RDP, chiavi SSH",
-    "description": "Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, jump host e impronta dell\u0027host, sigillati nella cassaforte.",
+    "description": "Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, host di salto e impronta dell\u0027host, sigillati nella cassaforte.",
     "url": "https://docs.hirzla.fr/it/utiliser/connexions/",
     "inLanguage": "it-IT",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1412,7 +1412,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1726,7 +1726,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1780,7 +1780,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -2053,7 +2053,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2270,7 +2270,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3809,7 +3809,7 @@
 
 <h1 id="connessioni-ssh-e-rdp-chiavi-ssh">Connessioni SSH e RDP, chiavi SSH<a class="headerlink" href="#connessioni-ssh-e-rdp-chiavi-ssh" title="Permanent link">&para;</a></h1>
 <p>Una <strong>connessione</strong> archivia tutto ciò che serve per raggiungere una macchina: host, porta, nome
-utente, password, chiave SSH, jump host (bastione) e impronta dell'host. Una <strong>chiave SSH</strong>
+utente, password, chiave SSH, host di salto (bastione) e impronta dell'host. Una <strong>chiave SSH</strong>
 archivia una chiave privata OpenSSH sigillata. Hirzla le conserva, le mostra e ne copia i valori;
 <strong>non apre sessioni</strong> da sé. Presente nei file pubblicati dalla versione 1.0.0 (le note di
 rilascio la annunciano con la 1.1.0).</p>
@@ -3876,7 +3876,7 @@ non si può modificare dopo la creazione.</p>
 <td>Una chiave SSH già archiviata nella cassaforte</td>
 </tr>
 <tr>
-<td>Rebond (connexion SSH par laquelle passer) (<em>Jump host, connessione SSH attraverso cui passare</em>)</td>
+<td>Rebond (connexion SSH par laquelle passer) (<em>Host di salto, connessione SSH attraverso cui passare</em>)</td>
 <td>Un'altra connessione SSH che funge da bastione</td>
 </tr>
 <tr>
@@ -3891,27 +3891,27 @@ non si può modificare dopo la creazione.</p>
    <strong>Enregistrer</strong>.</p>
 </li>
 </ol>
-<p><img alt="Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e jump host" class="capture clair" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-clair.webp" width="1600" />
-<img alt="Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e jump host" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-sombre.webp" width="1600" /></p>
+<p><img alt="Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e host di salto" class="capture clair" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-clair.webp" width="1600" />
+<img alt="Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e host di salto" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-sombre.webp" width="1600" /></p>
 <h2 id="creer-une-connexion-rdp">Creare una connessione RDP<a class="headerlink" href="#creer-une-connexion-rdp" title="Permanent link">&para;</a></h2>
 <p>Stesso modulo con il tipo <strong>Connexion RDP</strong> (<em>Connessione RDP</em>): «Hôte», «Port» (3389 per
-impostazione predefinita), «Identifiant», <strong>Domaine</strong> (<em>Dominio</em>), «Mot de passe», un jump host
+impostazione predefinita), «Identifiant», <strong>Domaine</strong> (<em>Dominio</em>), «Mot de passe», un host di salto
 SSH se la macchina è raggiungibile solo tramite un bastione, e l'impronta del certificato del
 server. Una connessione RDP non accetta una chiave SSH.</p>
 <h2 id="la-fiche-dune-connexion">La scheda di una connessione<a class="headerlink" href="#la-fiche-dune-connexion" title="Permanent link">&para;</a></h2>
 <p>La scheda mostra l'host e la porta («port 22 (par défaut)», <em>porta 22, predefinita</em>), il nome
-utente, il dominio (RDP), la password sigillata, la chiave SSH collegata, la catena completa dei
-jump host con l'indirizzo di ciascuno, e l'impronta dell'host. Le azioni <strong>Copier le mot de
+utente, il dominio (RDP), la password sigillata, la chiave SSH collegata, la catena completa degli
+host di salto con l'indirizzo di ciascuno, e l'impronta dell'host. Le azioni <strong>Copier le mot de
 passe</strong> (<em>Copia la password</em>), <strong>Copier l'identifiant</strong> (<em>Copia il nome utente</em>) e <strong>Saisir dans
 une application…</strong> (<em>Digita in un'applicazione…</em>, vedere
-<a href="../saisie-automatique/">Compilazione automatica</a>) sono in testa.</p>
-<p>Fare clic sul nome della chiave SSH o di un jump host per aprirne la scheda.</p>
-<p><img alt="Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, jump host e impronta" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-clair.webp" width="1600" />
-<img alt="Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, jump host e impronta" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-sombre.webp" width="1600" /></p>
-<p><img alt="Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e jump host" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-clair.webp" width="1600" />
-<img alt="Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e jump host" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-sombre.webp" width="1600" /></p>
+<a href="../saisie-automatique/">Digitazione automatica</a>) sono in testa.</p>
+<p>Fare clic sul nome della chiave SSH o di un host di salto per aprirne la scheda.</p>
+<p><img alt="Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, host di salto e impronta" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-clair.webp" width="1600" />
+<img alt="Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, host di salto e impronta" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-sombre.webp" width="1600" /></p>
+<p><img alt="Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e host di salto" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-clair.webp" width="1600" />
+<img alt="Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e host di salto" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-sombre.webp" width="1600" /></p>
 <h3 id="liens-rompus">Collegamenti interrotti<a class="headerlink" href="#liens-rompus" title="Permanent link">&para;</a></h3>
-<p>La chiave e il jump host sono <strong>collegamenti</strong> ad altri segreti: non conferiscono alcun diritto.
+<p>La chiave e l'host di salto sono <strong>collegamenti</strong> ad altri segreti: non conferiscono alcun diritto.
 Se la destinazione manca, la scheda lo segnala:</p>
 <table>
 <thead>
@@ -3923,7 +3923,7 @@ Se la destinazione manca, la scheda lo segnala:</p>
 <tbody>
 <tr>
 <td>«Lien rompu : la cible est absente de ce poste» (<em>Collegamento interrotto: la destinazione è assente da questa postazione</em>)</td>
-<td>Segreto eliminato, o in uno scomparto che non si può leggere</td>
+<td>Segreto eliminato, o in un armadietto che non si può leggere</td>
 </tr>
 <tr>
 <td>«Cible à la corbeille» (<em>Destinazione nel cestino</em>)</td>
@@ -3934,12 +3934,12 @@ Se la destinazione manca, la scheda lo segnala:</p>
 <td>Il collegamento non punta a una chiave SSH o a una connessione SSH</td>
 </tr>
 <tr>
-<td>«Chaîne de rebonds trop longue ou qui boucle» (<em>Catena di jump host troppo lunga o circolare</em>)</td>
-<td>Più di 8 jump host, oppure A passa per B che passa per A</td>
+<td>«Chaîne de rebonds trop longue ou qui boucle» (<em>Catena di host di salto troppo lunga o circolare</em>)</td>
+<td>Più di 8 host di salto, oppure A passa per B che passa per A</td>
 </tr>
 </tbody>
 </table>
-<p>In uno scomparto condiviso, un collegamento verso il proprio scomparto personale è consentito, ma
+<p>In un armadietto condiviso, un collegamento verso il proprio armadietto personale è consentito, ma
 gli altri membri lo vedono interrotto.</p>
 <h2 id="retrouver-vos-connexions">Ritrovare le connessioni<a class="headerlink" href="#retrouver-vos-connexions" title="Permanent link">&para;</a></h2>
 <p>Il filtro <strong>Connexions</strong> (<em>Connessioni</em>), sopra l'elenco, riunisce le connessioni SSH e RDP; il

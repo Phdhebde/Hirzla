@@ -84,7 +84,7 @@ sensibile.
 
 !!! warning "Limitazione"
     - Nessuna copia né spostamento di segreti da una cassaforte all'altra. Passare per
-      un'[esportazione di scomparto](exporter-un-casier.md), che crea un nuovo scomparto nella
+      un'[esportazione di armadietto](exporter-un-casier.md), che crea un nuovo armadietto nella
       cassaforte di destinazione.
     - Una cassaforte è collegata a un solo server. Per due organizzazioni, tenere due casseforti.
     - Registrare, rinominare, scegliere la cassaforte predefinita e rimuovere dall'elenco: solo da

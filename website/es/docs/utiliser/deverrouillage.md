@@ -32,13 +32,13 @@ bloqueo de la sesión.*).
 
 Si existe un kit de recuperación, el enlace **Mot de passe perdu ? Ouvrir avec le kit de
 recouvrement** (*¿Contraseña perdida? Desbloquear con el kit de recuperación*) aparece debajo del
-botón. Reúna el número de partes necesario, elija una nueva contraseña maestra y haga clic en
+botón. Reúna el número de fragmentos necesario, elija una nueva contraseña maestra y haga clic en
 **Ouvrir le coffre** (*Desbloquear la bóveda*). Consulte
 [Kit de recuperación y contraseña maestra](recouvrement.md).
 
 ### Cambiar la contraseña maestra { #changer-le-mot-de-passe-maitre }
 
-En **Réglages › Sécurité › Mot de passe maître** (*Configuración › Seguridad › Contraseña
+En **Réglages › Sécurité › Mot de passe maître** (*Ajustes › Seguridad › Contraseña
 maestra*), escriba la contraseña actual y, luego, la nueva (12 caracteres como mínimo) y su
 confirmación, y haga clic en **Changer le mot de passe** (*Cambiar la contraseña*). El núcleo
 vuelve a sellar la clave de la bóveda con la nueva contraseña; sus secretos no se vuelven a cifrar.
@@ -105,8 +105,8 @@ poste, avec son code PIN» (*Listo en este equipo, con su PIN*) o «Indisponible
 maître ouvre ce coffre sur ce poste.» (*Solo la contraseña maestra desbloquea esta bóveda en este
 equipo.*).
 
-![Configuración, tarjeta Déverrouillage: contraseña maestra, casilla Autoriser Windows Hello / Touch ID, adición de una llave FIDO2](/assets/captures/reglages-deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Configuración, tarjeta Déverrouillage: contraseña maestra, casilla Autoriser Windows Hello / Touch ID, adición de una llave FIDO2](/assets/captures/reglages-deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Ajustes, tarjeta Déverrouillage: contraseña maestra, casilla Autoriser Windows Hello / Touch ID, adición de una llave FIDO2](/assets/captures/reglages-deverrouillage-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ajustes, tarjeta Déverrouillage: contraseña maestra, casilla Autoriser Windows Hello / Touch ID, adición de una llave FIDO2](/assets/captures/reglages-deverrouillage-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Desbloquear con el método { #ouvrir-avec-la-methode }
 
@@ -172,7 +172,7 @@ Las reglas se encuentran en **Réglages › Sécurité**, tarjeta **Coffre** (*B
 | Bloquear también la bóveda «à la mise en veille du poste» (*al suspender el equipo*) | Marcado o no | Marcado |
 | Bloquear también la bóveda «au verrouillage de votre session» (*al bloquear su sesión*) | Marcado o no | Marcado |
 
-Haga clic en **Enregistrer les réglages** (*Guardar la configuración*). Estos ajustes se guardan en
+Haga clic en **Enregistrer les réglages** (*Guardar los ajustes*). Estos ajustes se guardan en
 la bóveda. La bóveda también se bloquea cuando sale de Hirzla, y el portapapeles se borra entonces
 si todavía contiene un secreto copiado. Mostrar un código TOTP no retrasa el bloqueo automático.
 
@@ -204,7 +204,7 @@ desbloqueada.
 
 **Quitter** bloquea la bóveda y cierra Hirzla. Para que cerrar la ventana haga lo mismo, desmarque
 **Garder Hirzla dans la zone de notification** (*Mantener Hirzla en el área de notificación*) en
-**Réglages › Général › Sur ce poste** (*Configuración › General › En este equipo*). En un
+**Réglages › Général › Sur ce poste** (*Ajustes › General › En este equipo*). En un
 escritorio sin área de notificación (GNOME sin extensión, por ejemplo), cerrar la ventana bloquea
 la bóveda y cierra Hirzla siempre.
 

@@ -28,10 +28,10 @@ const path = href('entreprise', lang);
 const besoins = [
   { besoin: 'Conservare i segreti sulla vostra infrastruttura', reponse: 'Server hirzlad self-hosted su Linux x86-64, senza alcuna connessione in uscita.' },
   { besoin: 'Evitare che il provider di hosting diventi un punto di fuga', reponse: 'Server cieco: non detiene alcuna chiave in grado di dissigillare un segreto.' },
-  { besoin: 'Sapere chi ha accesso a cosa', reponse: 'Cinque ruoli per scomparto, assegnati e firmati dai suoi proprietari.' },
-  { besoin: 'Impedire che una sola persona si appropri di uno scomparto', reponse: 'Quorum per rimuovere un proprietario più anziano, quarantena, congelamento dello scomparto.' },
+  { besoin: 'Sapere chi ha accesso a cosa', reponse: 'Cinque ruoli per armadietto, assegnati e firmati dai suoi proprietari.' },
+  { besoin: 'Impedire che una sola persona si appropri di un armadietto', reponse: 'Quorum per rimuovere un proprietario più anziano, quarantena, congelamento dell’armadietto.' },
   { besoin: 'Tracciare per l’audit interno', reponse: 'Registro concatenato e firmato, senza valori di segreti, esportato tramite syslog TLS verso il vostro SIEM.' },
-  { besoin: 'Reagire a una postazione smarrita o a un’uscita dall’organizzazione', reponse: 'Revoca del solo dispositivo o rimozione di un membro, con rotazione delle chiavi degli scomparti.' },
+  { besoin: 'Reagire a una postazione smarrita o a un’uscita dall’organizzazione', reponse: 'Revoca del solo dispositivo o rimozione di un membro, con rotazione delle chiavi degli armadietti.' },
 ];
 
 const jsonLd = [
@@ -85,14 +85,14 @@ const jsonLd = [
     <div class="conteneur prose">
       <h2>Come sono garantiti i diritti?</h2>
       <p>
-        In Hirzla un diritto è una chiave. Dare accesso a uno scomparto significa cifrare la chiave di quello scomparto per la persona,
+        In Hirzla un diritto è una chiave. Dare accesso a un armadietto significa cifrare la chiave di quell’armadietto per la persona,
         dalla postazione di un proprietario. Il server non può farlo al suo posto né attribuirsi un diritto. L’amministratore
         del server crea gli account, dissigilla ed esegue il backup del server e consulta il registro di audit; non legge alcun
-        segreto, non si aggiunge ad alcuno scomparto e non reimposta alcuna password principale
+        segreto, non si aggiunge ad alcun armadietto e non reimposta alcuna password principale
         (<a href={docs('/administrer/comptes/', lang)}>account e inviti</a>).
       </p>
       <p>
-        Ogni scomparto ha i propri ruoli: Proprietario, Gestore, Editor, Lettore e Auditor, quest’ultimo vede il registro
+        Ogni armadietto ha i propri ruoli: Proprietario, Gestore, Editor, Lettore e Revisore, quest’ultimo vede il registro
         senza alcun valore. Solo un proprietario con maggiore anzianità agisce da solo; rimuovere un proprietario più anziano richiede un
         <a href={`${href('glossaire', lang)}#quorum`}>quorum</a>, due per impostazione predefinita. Le operazioni concorrenti a una revoca vengono messe in
         <a href={`${href('glossaire', lang)}#quarantaine`}>quarantena</a>. Un <a href={`${href('glossaire', lang)}#registre-de-transparence`}>registro di
@@ -105,13 +105,12 @@ const jsonLd = [
       <h2>Uscite, postazioni smarrite, tracciabilità</h2>
       <ul>
         <li>
-          <strong>Postazione smarrita</strong>: un dispositivo si revoca da solo, senza rimuovere il membro; le chiavi degli scomparti interessati
-          vengono ruotate. Dalla versione 2.1.0, un dispositivo revocato che si riconnette cancella da sé le proprie copie degli scomparti
+          <strong>Postazione smarrita</strong>: un dispositivo si revoca da solo, senza rimuovere il membro; le chiavi degli armadietti interessati
+          vengono ruotate. Dalla versione 2.1.0, un dispositivo revocato che si riconnette cancella da sé le proprie copie degli armadietti
           condivisi (cancellazione cooperativa: un dispositivo rimasto offline conserva la sua copia cifrata).
         </li>
         <li>
-          <strong>Uscita</strong>: i proprietari rimuovono il membro da ogni scomparto, il che rinnova la chiave dello
-          scomparto. Cambiate poi le password che ha potuto leggere: chi ha potuto leggere ha potuto copiare.
+          <strong>Uscita</strong>: i proprietari rimuovono il membro da ogni armadietto, il che rinnova la chiave dell’armadietto. Cambiate poi le password che ha potuto leggere: chi ha potuto leggere ha potuto copiare.
         </li>
         <li>
           <strong>Audit</strong>: il server tiene un <a href={`${href('glossaire', lang)}#journal-d-audit`}>registro di audit</a> concatenato e
@@ -164,7 +163,7 @@ const jsonLd = [
       <ul>
         <li>Nessuna applicazione mobile pubblicata: Android e iOS sono in sviluppo.</li>
         <li>Nessuna interfaccia web: ogni membro usa l’applicazione per postazione, la riga di comando o l’estensione.</li>
-        <li>Il server conosce alcuni metadati: identificativi, dimensioni con riempimento, orari di connessione, grafo delle operazioni. Mai un contenuto né un nome di scomparto.</li>
+        <li>Il server conosce alcuni metadati: identificativi, dimensioni con riempimento, orari di connessione, grafo delle operazioni. Mai un contenuto né un nome di armadietto.</li>
         <li>La gestione del server è a vostro carico: backup, certificati e custodia delle quote del sigillo.</li>
       </ul>
       <p>

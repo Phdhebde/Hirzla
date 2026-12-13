@@ -1,12 +1,12 @@
 ---
-title: Referencia de la configuración
+title: Referencia de los ajustes
 description: Todos los ajustes de la aplicación Hirzla, pestaña por pestaña (General, Seguridad, Datos) y en la vista Servidor, con sus valores predeterminados.
 ---
 
-# Referencia de la configuración
+# Referencia de los ajustes
 
 Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.2.0, con su valor
-predeterminado y el lugar donde se guarda. Abra **Réglages** (*Configuración*) en el panel
+predeterminado y el lugar donde se guarda. Abra **Réglages** (*Ajustes*) en el panel
 izquierdo: sus tres pestañas, **Général** (*General*), **Sécurité** (*Seguridad*) y **Données**
 (*Datos*), se recorren con el ratón o con ++arrow-left++ y ++arrow-right++. Los ajustes del modo
 Servidor están en la vista **Serveur** (*Servidor*).
@@ -19,8 +19,8 @@ Los ajustes se guardan en tres lugares:
 | En este equipo (`preferences.json`) | Área de notificación, avisos de escritura, permiso de Windows Hello / Touch ID | Este equipo |
 | En la ventana de la aplicación | Tema, duración de visualización, sincronización automática, bloque «Bien démarrer» oculto | Este equipo |
 
-![Configuración, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Configuración, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Ajustes, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Ajustes, pestaña Général: tarjetas Affichage y Sur ce poste](/assets/captures/reglages-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Pestaña General { #onglet-general }
 
@@ -48,7 +48,7 @@ cierra Hirzla.*). Consulte [Bloquear y desbloquear](deverrouillage.md).
 
 En la lista de aplicaciones, **Avertir de nouveau** (*Volver a avisar*) restablece el aviso para
 una aplicación, y **Avertir de nouveau pour toutes** (*Volver a avisar para todas*), para todas.
-Consulte [Autocompletado](saisie-automatique.md).
+Consulte [Escritura automática](saisie-automatique.md).
 
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Tarjeta Sur ce poste: área de notificación y aplicaciones sin aviso de escritura](/assets/captures/reglages-sur-ce-poste-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -64,8 +64,8 @@ Consulte [Autocompletado](saisie-automatique.md).
 | Bloquear también la bóveda: al suspender el equipo | Marcado o no | Marcado |
 | Bloquear también la bóveda: al bloquear su sesión | Marcado o no | Marcado |
 
-Haga clic en **Enregistrer les réglages** (*Guardar la configuración*; «Réglages du coffre
-enregistrés.», *Configuración de la bóveda guardada.*). Estos ajustes se guardan en la bóveda. La
+Haga clic en **Enregistrer les réglages** (*Guardar los ajustes*; «Réglages du coffre
+enregistrés.», *Ajustes de la bóveda guardados.*). Estos ajustes se guardan en la bóveda. La
 bóveda también se bloquea cuando sale de Hirzla.
 
 La tarjeta muestra también la «Version du noyau» (*Versión del núcleo*) y la «Version de
@@ -106,10 +106,10 @@ Consulte [Bloquear y desbloquear](deverrouillage.md).
 
 | Ajuste | Límites | Predeterminado |
 | --- | --- | --- |
-| Parts à créer (*Partes que crear*) | 2 a 16 | 3 |
-| Parts nécessaires (*Partes necesarias*) | 2 a 16 | 2 |
+| Parts à créer (*Fragmentos que crear*) | 2 a 16 | 3 |
+| Parts nécessaires (*Fragmentos necesarios*) | 2 a 16 | 2 |
 
-**Créer le kit…** (*Crear el kit…*) escribe las partes en una carpeta elegida; pasa a ser
+**Créer le kit…** (*Crear el kit…*) escribe los fragmentos en una carpeta elegida; pasa a ser
 **Remplacer le kit…** (*Sustituir el kit…*) cuando existe un kit. **Retirer le kit** (*Retirar el
 kit*) lo elimina. Consulte [Kit de recuperación y contraseña maestra](recouvrement.md).
 
@@ -152,8 +152,8 @@ solo con el servidor vinculado. El botón **Synchroniser** (*Sincronizar*), en l
 la ventana, inicia una sincronización en cualquier momento. Consulte
 [Unirse a un servidor](../equipe/index.md).
 
-## Configuración de la extensión { #reglages-de-lextension }
+## Ajustes de la extensión { #reglages-de-lextension }
 
-La ventana de la extensión tiene su propia configuración: **Clés d'accès** (*Llaves de acceso*;
+La ventana de la extensión tiene sus propios ajustes: **Clés d'accès** (*Llaves de acceso*;
 desactivadas de forma predeterminada) y el generador (longitud 20, símbolos marcados). Consulte
 [Llaves de acceso](cles-d-acces.md) y [Rellenar y guardar en el navegador](navigateur.md).

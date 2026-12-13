@@ -20,7 +20,7 @@ teléfono, según el procedimiento que se resume a continuación.
 Según las notas de versión 2.0.0 a 2.2.0, ambas aplicaciones pueden crear y desbloquear una
 bóveda, listar, revelar y copiar los secretos, mostrar los códigos TOTP, modificar un secreto,
 gestionar varias bóvedas, unirse a su cuenta en modo Servidor y sincronizar. Android ofrece
-además el autocompletado en las demás aplicaciones; iOS se desbloquea con Face ID.
+además el autorrelleno en las demás aplicaciones; iOS se desbloquea con Face ID.
 
 !!! warning "Limitación"
     Una compilación de publicación del núcleo de Android se niega a arrancar mientras no esté
@@ -46,7 +46,7 @@ en un equipo y después la instala en el teléfono conectado por USB. La versió
 
 Cada script comprueba primero el equipo y el teléfono, e indica lo que falta. Después de la
 primera instalación en un iPhone, apruebe su cuenta de desarrollador en
-**Ajustes › General › VPN y gestión de dispositivos**. En Android, active el autocompletado
+**Ajustes › General › VPN y gestión de dispositivos**. En Android, active el autorrelleno
 desde Hirzla › Réglages (*Ajustes*) › **Choisir Hirzla dans les réglages d'Android** (*Elegir
 Hirzla en los ajustes de Android*).
 

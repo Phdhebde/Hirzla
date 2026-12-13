@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Kontotypen (intern, Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.">
+        <meta name="description" content="Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.">
       
       
         <meta name="author" content="Projekt Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/equipe/organisation/">
   <meta property="og:title" content="Kontotypen und Organisationsrichtlinie">
-  <meta property="og:description" content="Kontotypen (intern, Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.">
+  <meta property="og:description" content="Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.">
   <meta property="og:url" content="https://docs.hirzla.fr/de/equipe/organisation/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, kostenloser Post-Quanten-Passwort-Manager, Open Source">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kontotypen und Organisationsrichtlinie">
-  <meta name="twitter:description" content="Kontotypen (intern, Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.">
+  <meta name="twitter:description" content="Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/de/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Kontotypen und Organisationsrichtlinie",
-    "description": "Kontotypen (intern, Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.",
+    "description": "Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus: nächste Version, nur per Kommandozeile.",
     "url": "https://docs.hirzla.fr/de/equipe/organisation/",
     "inLanguage": "de-DE",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Automatisches Ausfüllen
+  Auto-Type
 
     
   </span>
@@ -3710,7 +3710,7 @@
 <h1 id="kontotypen-und-organisationsrichtlinie">Kontotypen und Organisationsrichtlinie<a class="headerlink" href="#kontotypen-und-organisationsrichtlinie" title="Permanent link">&para;</a></h1>
 <p>Kontotypen und Organisationsrichtlinie ermöglichen es den Eigentümern einer Organisation, den an
 ihren Server angebundenen Tresoren Regeln vorzuschreiben: maximale Sperrfrist, zulässige
-Entsperrmethoden, Exportverbot, Ablaufdatum eines Dienstleisters. Diese Funktionen (ADR 0086,
+Entsperrmethoden, Exportverbot, Ablaufdatum eines externen Dienstleisters. Diese Funktionen (ADR 0086,
 Paket A) sind in <strong>keiner veröffentlichten Version</strong> enthalten: Es gibt sie im Entwicklungszweig,
 nur auf der Kommandozeile.</p>
 <div class="admonition info">
@@ -3738,7 +3738,7 @@ organisation“ vorgeschlagen.</em>)</p>
 <td>Kein Ablaufdatum</td>
 </tr>
 <tr>
-<td>Dienstleister</td>
+<td>Externer Dienstleister</td>
 <td>Externe Person, befristeter Auftrag</td>
 <td>Ablaufdatum möglich</td>
 </tr>
@@ -3750,7 +3750,7 @@ organisation“ vorgeschlagen.</em>)</p>
 </tbody>
 </table>
 <ul>
-<li>Ein Konto ohne Typ wird als <strong>Dienstleister ohne Ablaufdatum</strong> behandelt, der strengste Typ.</li>
+<li>Ein Konto ohne Typ wird als <strong>externer Dienstleister ohne Ablaufdatum</strong> behandelt, der strengste Typ.</li>
 <li>Der Typ wird von einem <strong>Eigentümer der Organisation</strong> festgelegt, nicht vom
   Serveradministrator: Dieser legt die Konten an (<code>hirzlad admin creer-compte</code>), wählt aber
   weder Typ noch Regel.</li>
@@ -3832,10 +3832,10 @@ muss das Quorum der Eigentümer des Richtlinien-Schließfachs erreichen, wie die
   ohnehin noch nicht.</li>
 <li>Eine Richtlinie, die der Arbeitsplatz nicht lesen kann, hält den Tresor gesperrt: „La
   politique de l'organisation n'est pas lisible par cette version de Hirzla : le coffre reste
-  fermé. Mettez Hirzla à jour.“ (<em>Die Richtlinie der Organisation ist für diese Version von
+  fermé. Mettez Hirzla à jour.“ (<em>Die Organisationsrichtlinie ist für diese Version von
   Hirzla nicht lesbar: Der Tresor bleibt gesperrt. Aktualisieren Sie Hirzla.</em>)</li>
 <li>Eine von der Richtlinie abgelehnte Aktion zeigt „Refusé par la politique de l'organisation.“
-  (<em>Von der Richtlinie der Organisation abgelehnt.</em>) an; ein abgelaufenes Konto „Votre compte a
+  (<em>Von der Organisationsrichtlinie abgelehnt.</em>) an; ein abgelaufenes Konto „Votre compte a
   atteint son échéance : le coffre reste fermé. Demandez une prolongation à un propriétaire de
   l'organisation.“ (<em>Ihr Konto ist abgelaufen: Der Tresor bleibt gesperrt. Bitten Sie einen
   Eigentümer der Organisation um eine Verlängerung.</em>)</li>

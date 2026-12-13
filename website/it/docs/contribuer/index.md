@@ -23,7 +23,7 @@ due modelli proposti:
 - **Proposer une amélioration** (*Proporre un miglioramento*): che cosa cercate di fare, e perché
   oggi è difficile.
 
-Non incollate mai in un ticket un segreto, un file `.hirzla`, una quota del kit di recupero né un
+Non incollate mai in un ticket un segreto, un file `.hirzla`, un frammento del kit di recupero né un
 registro non riletto.
 
 !!! warning "Una vulnerabilità di sicurezza non si segnala in un ticket pubblico"

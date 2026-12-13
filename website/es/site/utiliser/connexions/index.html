@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, salto (bastión) y huella del host, sellados en la bóveda.">
+        <meta name="description" content="Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, host de salto (bastión) y huella del host, sellados en la bóveda.">
       
       
         <meta name="author" content="Proyecto Hirzla">
@@ -105,7 +105,7 @@
   
   <link rel="alternate" hreflang="x-default" href="https://docs.hirzla.fr/utiliser/connexions/">
   <meta property="og:title" content="Conexiones SSH y RDP, claves SSH">
-  <meta property="og:description" content="Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, salto (bastión) y huella del host, sellados en la bóveda.">
+  <meta property="og:description" content="Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, host de salto (bastión) y huella del host, sellados en la bóveda.">
   <meta property="og:url" content="https://docs.hirzla.fr/es/utiliser/connexions/">
   <meta property="og:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <meta property="og:image:width" content="1200">
@@ -113,7 +113,7 @@
   <meta property="og:image:alt" content="Hirzla, gestor de contraseñas poscuántico, libre y gratuito">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Conexiones SSH y RDP, claves SSH">
-  <meta name="twitter:description" content="Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, salto (bastión) y huella del host, sellados en la bóveda.">
+  <meta name="twitter:description" content="Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, host de salto (bastión) y huella del host, sellados en la bóveda.">
   <meta name="twitter:image" content="https://docs.hirzla.fr/assets/hirzla-partage.png">
   <link rel="alternate" type="text/plain" href="https://docs.hirzla.fr/es/llms.txt" title="llms.txt">
   
@@ -122,7 +122,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Conexiones SSH y RDP, claves SSH",
-    "description": "Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, salto (bastión) y huella del host, sellados en la bóveda.",
+    "description": "Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, contraseña, clave SSH, host de salto (bastión) y huella del host, sellados en la bóveda.",
     "url": "https://docs.hirzla.fr/es/utiliser/connexions/",
     "inLanguage": "es-ES",
     "image": "https://docs.hirzla.fr/assets/hirzla-partage.png",
@@ -1726,7 +1726,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1888,7 +1888,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -3809,7 +3809,7 @@
 
 <h1 id="conexiones-ssh-y-rdp-claves-ssh">Conexiones SSH y RDP, claves SSH<a class="headerlink" href="#conexiones-ssh-y-rdp-claves-ssh" title="Permanent link">&para;</a></h1>
 <p>Una <strong>conexión</strong> guarda todo lo necesario para llegar a una máquina: host, puerto, usuario,
-contraseña, clave SSH, salto (bastión) y huella del host. Una <strong>clave SSH</strong> guarda una clave
+contraseña, clave SSH, host de salto (bastión) y huella del host. Una <strong>clave SSH</strong> guarda una clave
 privada OpenSSH sellada. Hirzla las conserva, las muestra y copia sus valores; <strong>no abre ninguna
 sesión</strong> por sí mismo. Presente en los archivos publicados desde la versión 1.0.0 (las notas de la
 versión lo anuncian con la 1.1.0).</p>
@@ -3877,7 +3877,7 @@ se puede modificar después de crearla.</p>
 <td>Una clave SSH ya guardada en la bóveda</td>
 </tr>
 <tr>
-<td>Rebond (connexion SSH par laquelle passer) (<em>Salto, conexión SSH por la que pasar</em>)</td>
+<td>Rebond (connexion SSH par laquelle passer) (<em>Host de salto, conexión SSH por la que pasar</em>)</td>
 <td>Otra conexión SSH que hace de bastión</td>
 </tr>
 <tr>
@@ -3892,27 +3892,27 @@ se puede modificar después de crearla.</p>
    <strong>Enregistrer</strong>.</p>
 </li>
 </ol>
-<p><img alt="Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y salto" class="capture clair" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-clair.webp" width="1600" />
-<img alt="Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y salto" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-sombre.webp" width="1600" /></p>
+<p><img alt="Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y host de salto" class="capture clair" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-clair.webp" width="1600" />
+<img alt="Formulario de una conexión SSH: host, puerto, usuario, clave SSH de la bóveda y host de salto" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/nouvelle-connexion-ssh-sombre.webp" width="1600" /></p>
 <h2 id="creer-une-connexion-rdp">Crear una conexión RDP<a class="headerlink" href="#creer-une-connexion-rdp" title="Permanent link">&para;</a></h2>
 <p>El mismo formulario con el tipo <strong>Connexion RDP</strong> (<em>Conexión RDP</em>): «Hôte», «Port» (3389 de forma
-predeterminada), «Identifiant», <strong>Domaine</strong> (<em>Dominio</em>), «Mot de passe», un salto SSH si la
+predeterminada), «Identifiant», <strong>Domaine</strong> (<em>Dominio</em>), «Mot de passe», un host de salto SSH si la
 máquina solo es accesible a través de un bastión, y la huella del certificado del servidor. Una
 conexión RDP no admite clave SSH.</p>
 <h2 id="la-fiche-dune-connexion">La ficha de una conexión<a class="headerlink" href="#la-fiche-dune-connexion" title="Permanent link">&para;</a></h2>
 <p>La ficha muestra el host y el puerto («port 22 (par défaut)», <em>puerto 22, predeterminado</em>), el
 usuario, el dominio (RDP), la contraseña sellada, la clave SSH vinculada, la cadena completa de
-saltos con la dirección de cada uno y la huella del host. Las acciones <strong>Copier le mot de passe</strong>
+hosts de salto con la dirección de cada uno y la huella del host. Las acciones <strong>Copier le mot de passe</strong>
 (<em>Copiar la contraseña</em>), <strong>Copier l'identifiant</strong> (<em>Copiar el usuario</em>) y <strong>Saisir dans une
-application…</strong> (<em>Escribir en una aplicación…</em>; consulte <a href="../saisie-automatique/">Autocompletado</a>)
+application…</strong> (<em>Escribir en una aplicación…</em>; consulte <a href="../saisie-automatique/">Escritura automática</a>)
 están arriba.</p>
-<p>Haga clic en el nombre de la clave SSH o de un salto para abrir su ficha.</p>
-<p><img alt="Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, salto y huella" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-clair.webp" width="1600" />
-<img alt="Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, salto y huella" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-sombre.webp" width="1600" /></p>
-<p><img alt="Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y salto" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-clair.webp" width="1600" />
-<img alt="Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y salto" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-sombre.webp" width="1600" /></p>
+<p>Haga clic en el nombre de la clave SSH o de un host de salto para abrir su ficha.</p>
+<p><img alt="Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, host de salto y huella" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-clair.webp" width="1600" />
+<img alt="Ficha de una conexión SSH: host, usuario, contraseña sellada, clave SSH, host de salto y huella" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-ssh-sombre.webp" width="1600" /></p>
+<p><img alt="Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y host de salto" class="capture clair" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-clair.webp" width="1600" />
+<img alt="Ficha de una conexión RDP: host, puerto 3389, usuario, dominio y host de salto" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/connexion-rdp-sombre.webp" width="1600" /></p>
 <h3 id="liens-rompus">Vínculos rotos<a class="headerlink" href="#liens-rompus" title="Permanent link">&para;</a></h3>
-<p>La clave y el salto son <strong>vínculos</strong> hacia otros secretos: no otorgan ningún permiso. Si falta el
+<p>La clave y el host de salto son <strong>vínculos</strong> hacia otros secretos: no otorgan ningún permiso. Si falta el
 destino, la ficha lo indica:</p>
 <table>
 <thead>
@@ -3935,8 +3935,8 @@ destino, la ficha lo indica:</p>
 <td>El vínculo no apunta a una clave SSH ni a una conexión SSH</td>
 </tr>
 <tr>
-<td>«Chaîne de rebonds trop longue ou qui boucle» (<em>Cadena de saltos demasiado larga o en bucle</em>)</td>
-<td>Más de 8 saltos, o A pasa por B, que pasa por A</td>
+<td>«Chaîne de rebonds trop longue ou qui boucle» (<em>Cadena de hosts de salto demasiado larga o en bucle</em>)</td>
+<td>Más de 8 hosts de salto, o A pasa por B, que pasa por A</td>
 </tr>
 </tbody>
 </table>

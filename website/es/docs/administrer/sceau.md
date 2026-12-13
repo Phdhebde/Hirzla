@@ -1,6 +1,6 @@
 ---
 title: Sello, depositarios y desellado
-description: "Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de las partes, desellado."
+description: "Cómo protege el sello con quórum la clave raíz de hirzlad, servidor autoalojado de Hirzla: depositarios, custodia de los fragmentos, desellado."
 ---
 
 # Sello, depositarios y desellado
@@ -9,8 +9,8 @@ Esta página explica el sello de `hirzlad` y el procedimiento de desellado que s
 depositarios en cada arranque del servidor.
 
 El **sello** protege la clave raíz del servidor. Esta clave se reparte mediante el esquema de
-Shamir entre `N` **depositarios**: `T` partes de entre `N` bastan para reconstruirla. Cada parte
-está firmada, y el servidor verifica la firma con una clave fijada en la inicialización. El sello
+Shamir entre `N` **depositarios**: `T` fragmentos de entre `N` bastan para reconstruirla. Cada fragmento
+está firmado, y el servidor verifica la firma con una clave fijada en la inicialización. El sello
 existe desde la versión 1.0.0.
 
 ## Lo que el sello protege y lo que no { #ce-que-le-sceau-protege-et-ce-quil-ne-protege-pas }
@@ -25,29 +25,29 @@ registro de auditoría, ambos en claro, y registros sellados.
 
 ## Elegir los depositarios y el umbral { #choisir-les-depositaires-et-le-seuil }
 
-- El umbral `T` vale como mínimo 2; el número de partes `N` va de `T` a 255.
+- El umbral `T` vale como mínimo 2; el número de fragmentos `N` va de `T` a 255.
 - Elija un `N` mayor que `T` para tolerar la ausencia o la pérdida de depositarios: con 3 de 5,
-  pueden faltar dos partes.
+  pueden faltar dos fragmentos.
 - Elija personas localizables con rapidez: hacen falta `T` de ellas en **cada** reinicio,
   incluso tras una avería o una actualización.
-- Un depositario no tiene por qué ser administrador, pero debe poder entregar su parte a través
+- Un depositario no tiene por qué ser administrador, pero debe poder entregar su fragmento a través
   del puerto de administración, lo que requiere un certificado de administrador (véase más
   abajo).
 
-El umbral y el número de partes se fijan en la inicialización. Ningún comando permite rehacer las
-partes de un servidor existente.
+El umbral y el número de fragmentos se fijan en la inicialización. Ningún comando permite rehacer los
+fragmentos de un servidor existente.
 
 !!! warning "Limitación"
-    Una parte perdida no puede sustituirse, y una parte comprometida no puede revocarse. Si
-    quedan disponibles menos de `T` partes, el servidor ya no puede desellarse: hay que instalar
+    Un fragmento perdido no puede sustituirse, y un fragmento comprometido no puede revocarse. Si
+    quedan disponibles menos de `T` fragmentos, el servidor ya no puede desellarse: hay que instalar
     uno nuevo, y cada miembro tendrá que unirse a él.
 
-## Custodiar las partes { #garder-les-parts }
+## Custodiar los fragmentos { #garder-les-parts }
 
-- Un archivo `share-N.bin` es una parte **en claro**, sin contraseña. Guárdelo sin conexión,
+- Un archivo `share-N.bin` es un fragmento **en claro**, sin contraseña. Guárdelo sin conexión,
   bajo la responsabilidad de su depositario (caja fuerte física, soporte cifrado).
-- No reúna nunca `T` partes en el mismo lugar fuera de un desellado.
-- No almacene las partes junto con las copias de seguridad del directorio de datos.
+- No reúna nunca `T` fragmentos en el mismo lugar fuera de un desellado.
+- No almacene los fragmentos junto con las copias de seguridad del directorio de datos.
 - Tras la inicialización, borre del servidor la carpeta `--shares-out`.
 
 ## Desellar el servidor { #desceller-le-serveur }
@@ -57,7 +57,7 @@ partes de un servidor existente.
 - el puerto de dispositivos responde «no disponible» a cualquier solicitud;
 - el puerto de administración solo acepta de forma útil `etat`, `desceller` y `arreter`.
 
-Cada depositario entrega su parte desde un equipo que posee un certificado de administrador
+Cada depositario entrega su fragmento desde un equipo que posee un certificado de administrador
 emitido por la autoridad `--admin-client-ca`. Prepare las opciones comunes una sola vez:
 
 ```sh
@@ -85,7 +85,7 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
     La huella mostrada es el SHA-384 completo en hexadecimal (`server_key_fingerprint` en la
     inicialización). Compárela con la que anotó.
 
-2. Cada depositario entrega su parte:
+2. Cada depositario entrega su fragmento:
 
     ```sh
     hirzlad admin desceller $ADM --part share-2.bin
@@ -97,9 +97,9 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
     Parts reçues : 1 sur 3
     ```
 
-    El umbral se muestra tras la primera parte aceptada.
+    El umbral se muestra tras el primer fragmento aceptado.
 
-3. Con la parte número `T`, el servidor se desella:
+3. Con el fragmento número `T`, el servidor se desella:
 
     ```text
     Part acceptée.
@@ -112,19 +112,19 @@ ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac ac-admin.pem \
     estaba sellado y empieza a atender a los equipos. El tiempo de carga depende del volumen
     almacenado.
 
-4. El depositario borra su parte del equipo de administración si no estaba en un soporte
+4. El depositario borra su fragmento del equipo de administración si no estaba en un soporte
    extraíble.
 
 ### Rechazos posibles { #refus-possibles }
 
 | Mensaje | Causa |
 | --- | --- |
-| `part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.` | Parte de otro servidor, archivo modificado o parte ya recibida desde el arranque. |
-| `le serveur n'a pas pu se desceller (stockage indisponible).` | Quórum alcanzado, pero no se pudo abrir el directorio de datos. Las partes recibidas se olvidan: hay que volver a entregarlas. |
+| `part refusée : elle n'appartient pas à ce serveur, est altérée ou a déjà été remise.` | Fragmento de otro servidor, archivo modificado o fragmento ya recibido desde el arranque. |
+| `le serveur n'a pas pu se desceller (stockage indisponible).` | Quórum alcanzado, pero no se pudo abrir el directorio de datos. Los fragmentos recibidos se olvidan: hay que volver a entregarlos. |
 | `connexion impossible : serveur injoignable, certificat du serveur non reconnu ou certificat d'administrateur refusé.` | Dirección, `--nom`, `--ac` o certificado de cliente incorrectos, o filtrado de red. |
 | `le serveur est scellé ou indisponible : descellez-le d'abord.` | Comando que requiere un servidor desellado (`creer-compte`, `point-de-controle`…). |
 
-Una parte entregada durante un arranque solo cuenta para ese arranque. Tras una parada, el
+Un fragmento entregado durante un arranque solo cuenta para ese arranque. Tras una parada, el
 recuento vuelve a cero.
 
 ## Conexiones de administración mientras está sellado { #connexions-dadministration-pendant-le-scellement }

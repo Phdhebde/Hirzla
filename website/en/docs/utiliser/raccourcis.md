@@ -68,6 +68,6 @@ Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
 ## What has no shortcut { #ce-qui-na-pas-de-raccourci }
 
 No system-wide shortcut opens Hirzla or types a secret from another application: use the
-notification area icon, or **Saisir dans une application…** (*Type into an application…*) on the
-details (see [Autofill](saisie-automatique.md)). Hirzla adds no context menu, except in input
+system tray icon, or **Saisir dans une application…** (*Type into an application…*) on the
+details (see [Auto-type](saisie-automatique.md)). Hirzla adds no context menu, except in input
 fields.

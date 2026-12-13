@@ -57,24 +57,24 @@ vor, dass Sie das Master-Passwort vergessen*) bietet Ihnen sofort ein Wiederhers
 1. Klicken Sie auf **Créer le kit de recouvrement…** (*Wiederherstellungskit erstellen …*).
 2. Wählen Sie den Ordner, in den die Teile geschrieben werden.
 3. Hirzla schreibt drei Dateien `.hirzla-part` und zeigt „Kit … créé : 2 parts sur 3 rouvrent le
-   coffre.“ (*Kit … erstellt: 2 von 3 Teilen öffnen den Tresor wieder.*) mit der Liste der
+   coffre.“ (*Kit … erstellt: 2 von 3 Anteilen öffnen den Tresor wieder.*) mit der Liste der
    Dateien.
 4. Klicken Sie auf **Continuer** (*Weiter*).
 
-In diesem Schritt besteht das Kit immer aus 3 Teilen, von denen 2 genügen. Übergeben Sie jeden
+In diesem Schritt besteht das Kit immer aus 3 Anteilen, von denen 2 genügen. Übergeben Sie jeden
 Teil einer anderen Vertrauensperson (USB-Stick, Papiertresor …) und löschen Sie die Teile danach
 aus dem Ordner: Ein einzelner Teil verrät nichts.
 
 Der Link **Plus tard, depuis les réglages** (*Später, in den Einstellungen*) überspringt den
-Schritt. Sie können das Kit später erstellen oder die Anzahl seiner Teile wählen, unter
+Schritt. Sie können das Kit später erstellen oder die Anzahl seiner Anteile wählen, unter
 **Réglages › Sécurité › Kit de recouvrement** (*Einstellungen › Sicherheit ›
 Wiederherstellungskit*): siehe [Wiederherstellungskit und Master-Passwort](recouvrement.md).
 
 ![Bildschirm „Prévoyez l'oubli du mot de passe maître“ vor dem Erstellen des Kits](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Bildschirm „Prévoyez l'oubli du mot de passe maître“ vor dem Erstellen des Kits](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-![Kit erstellt: 2 von 3 Teilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit erstellt: 2 von 3 Teilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Kit erstellt: 2 von 3 Anteilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Kit erstellt: 2 von 3 Anteilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Schritt 4: Erste Geheimnisse hinzufügen { #etape-4-ajouter-vos-premiers-secrets }
 

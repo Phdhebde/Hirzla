@@ -65,7 +65,7 @@ bemessen, das durch diese Kontingente begrenzt ist.
 | Verspätete Operationen (geschrieben von einem bereits entfernten Mitglied oder Gerät) | Inhalt 30 Tage aufbewahrt, danach nicht mehr ausgeliefert und beim nächsten Neuschreiben des Protokolls gelöscht | `--late-retention-days`: 8 bis 365 Tage, nur in Ziffern angegeben (ADR 0047, ADR 0058) |
 | Inhalte der nach einer stabilen Kompaktierung beschnittenen Operationen | Gelöscht durch das vollständige Neuschreiben des Protokolls, bei der Entsiegelung und sobald 64 MiB zu bereinigen sind | Keine (ADR 0040) |
 | Inaktives Gerät | Nach 90 Tagen ohne Verbindung von einer Kompaktierung nicht mehr abgewartet | Keine |
-| Registrierungspakete eines neuen Geräts | 10 Minuten; 8 KiB je Paket, insgesamt 256 | Keine |
+| Pakete der Geräteregistrierung eines neuen Geräts | 10 Minuten; 8 KiB je Paket, insgesamt 256 | Keine |
 
 Wählen Sie `--late-retention-days` **länger als die längste Quarantänefrist**, die in Ihren
 Schließfächern eingestellt ist (standardmäßig 7 Tage). Der Server kann diese in den Schließfächern

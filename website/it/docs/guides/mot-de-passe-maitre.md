@@ -105,12 +105,12 @@ cassaforte.
 Nessuno può reimpostare la Sua password principale: non è memorizzata da nessuna parte, e la
 modalità Self non ha un server. Il **kit di recupero** è l'unico rimedio.
 
-Il kit divide una chiave di emergenza in più quote (file `.hirzla-part`); un numero minimo di
-esse sblocca la cassaforte e impone una nuova password principale. Alla creazione della
-cassaforte, Hirzla propone 3 quote di cui 2 sono sufficienti; in Réglages › Sécurité › Kit de
-recouvrement, si sceglie da 2 a 16 quote.
+Il kit divide una chiave di emergenza in più frammenti (file `.hirzla-part`); un numero minimo di
+essi sblocca la cassaforte e impone una nuova password principale. Alla creazione della
+cassaforte, Hirzla propone 3 frammenti di cui 2 sono sufficienti; in Réglages › Sécurité › Kit de
+recouvrement, si sceglie da 2 a 16 frammenti.
 
-Affidi ciascuna quota a una persona o a un luogo diverso (chiavetta USB, cassaforte fisica),
+Affidi ciascun frammento a una persona o a un luogo diverso (chiavetta USB, cassaforte fisica),
 poi cancelli i file dalla cartella in cui Hirzla li ha scritti. Dettagli:
 [Kit di recupero e password principale](../utiliser/recouvrement.md).
 

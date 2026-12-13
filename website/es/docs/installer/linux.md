@@ -128,9 +128,9 @@ distribución, el acceso a una llave USB puede requerir una regla udev de la dis
 fabricante. El chip TPM no se utiliza. Consulte
 [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
-## Autocompletado { #saisie-automatique }
+## Escritura automática { #saisie-automatique }
 
-El autocompletado en otra aplicación funciona en X11. En Wayland sin un servidor X accesible, el
+La escritura automática en otra aplicación funciona en X11. En Wayland sin un servidor X accesible, el
 botón **Saisir dans une application…** (*Escribir en una aplicación…*) no aparece.
 
 ## Desinstalar { #desinstaller }

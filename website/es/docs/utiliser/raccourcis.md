@@ -48,13 +48,13 @@ Escribir en la búsqueda desde otra vista muestra la lista filtrada.
 | ++ctrl+enter++ | Copia la contraseña del secreto elegido |
 | ++escape++ | Cierra la paleta |
 
-## Ficha, cuadros de diálogo y configuración { #fiche-dialogues-et-reglages }
+## Ficha, cuadros de diálogo y ajustes { #fiche-dialogues-et-reglages }
 
 | Atajo | Efecto |
 | --- | --- |
 | ++escape++ (menú **⋯** abierto) | Cierra el menú «Autres actions» (*Otras acciones*) |
 | ++escape++ (cuadro de diálogo abierto) | Cierra el cuadro de diálogo sin guardar |
-| ++arrow-left++, ++arrow-right++ (pestañas de **Réglages**, *Configuración*) | Pasa de una pestaña a otra: Général (*General*), Sécurité (*Seguridad*), Données (*Datos*) |
+| ++arrow-left++, ++arrow-right++ (pestañas de **Réglages**, *Ajustes*) | Pasa de una pestaña a otra: Général (*General*), Sécurité (*Seguridad*), Données (*Datos*) |
 | ++tab++ | Pasa al campo o al botón siguiente |
 
 ## Extensión de navegador { #extension-de-navigateur }
@@ -70,5 +70,5 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
 Ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
 icono del área de notificación, o **Saisir dans une application…** (*Escribir en una
-aplicación…*) en la ficha (consulte [Autocompletado](saisie-automatique.md)). Hirzla no añade
+aplicación…*) en la ficha (consulte [Escritura automática](saisie-automatique.md)). Hirzla no añade
 menú contextual, salvo en los campos de texto.

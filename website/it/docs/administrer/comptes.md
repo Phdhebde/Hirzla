@@ -57,7 +57,7 @@ Rang dans le journal des clés : 4
 | `fichier de clé de membre non valide (attendu : « hirzla serveur identite --sortie »).` | Non è un file di identità Hirzla. |
 
 L'iscrizione è pubblica all'interno del server: le postazioni verificano ogni chiave nel
-registro di trasparenza prima di condividere uno scomparto con essa.
+registro di trasparenza prima di condividere un armadietto con essa.
 
 ## Produrre il link di invito { #produire-le-lien-dinvitation }
 
@@ -109,8 +109,8 @@ printf %s "EMPREINTE_HEXADECIMALE_DE_96_CARACTERES" | tr a-f A-F \
 `hirzlad admin` non ha **alcun comando per elencare, disattivare o eliminare un account**.
 L'uscita si gestisce dalle postazioni:
 
-1. I proprietari di ogni scomparto condiviso rimuovono il membro; la chiave dello scomparto
-   viene rinnovata ([Scomparti condivisi e ruoli](../equipe/casiers-partages.md)).
+1. I proprietari di ogni armadietto condiviso rimuovono il membro; la chiave dell'armadietto
+   viene rinnovata ([Armadietti condivisi e ruoli](../equipe/casiers-partages.md)).
 2. Se collabora, il membro revoca i propri dispositivi dal suo dispositivo di certificazione
    ([I Suoi dispositivi](../equipe/appareils.md)): una revoca è firmata dalla sua chiave di
    membro, nessun altro può farla. Il server rifiuta poi qualsiasi sessione di un dispositivo
@@ -118,37 +118,37 @@ L'uscita si gestisce dalle postazioni:
 3. Cambi le password dei segreti che il membro poteva leggere.
 
 !!! warning "Limitazione"
-    La rimozione da uno scomparto non cancella ancora la copia che i dispositivi del membro ne
+    La rimozione da un armadietto non cancella ancora la copia che i dispositivi del membro ne
     conservano (ADR 0089, punto aperto). Un dispositivo revocato cancella la propria
     cassaforte alla connessione successiva (versione 2.1.0, server 2.1 o più recente), ma un
     dispositivo che non si riconnette mai conserva ciò che aveva già letto.
 
-## Tipi di account e scomparto dei criteri { #types-de-compte-et-casier-de-politique }
+## Tipi di account e armadietto dei criteri { #types-de-compte-et-casier-de-politique }
 
 !!! info "Prossima versione"
     Disponibile sul ramo di sviluppo, non ancora in una versione pubblicata (2.2.0).
 
 La prossima versione introduce dei tipi di account (interno, fornitore esterno, macchina) e un
-criterio dell'organizzazione, pubblicati da un proprietario in uno **scomparto dei criteri**
+criterio dell'organizzazione, pubblicati da un proprietario in uno **armadietto dei criteri**
 (ADR 0086). L'amministratore non sceglie né cambia il tipo di un account; il suo ruolo si
 limita a:
 
-1. Registrare **una volta** lo scomparto dei criteri, con l'identificativo (32 caratteri
+1. Registrare **una volta** l'armadietto dei criteri, con l'identificativo (32 caratteri
    esadecimali) e l'impronta che il proprietario gli comunica fuori banda:
 
     ```sh
     hirzlad admin casier-de-politique $ADM --casier ID --empreinte EMPREINTE
     ```
 
-    Una seconda registrazione viene rifiutata: cambiare scomparto dei criteri equivale a
+    Una seconda registrazione viene rifiutata: cambiare armadietto dei criteri equivale a
     cambiare organizzazione.
 
-2. Produrre poi link di invito in **versione 2**, che contengono questo scomparto. `hirzlad
+2. Produrre poi link di invito in **versione 2**, che contengono questo armadietto. `hirzlad
    invitation` lo fa automaticamente non appena è registrato. Una postazione in versione 2.2.0
    o precedente rifiuta un link versione 2: l'opzione `--v1` produce ancora un link
    versione 1.
 
 In questa versione, il server rifiuta anche la sessione di un account la cui scadenza è
-passata. La registrazione dello scomparto dei criteri porta la directory dei dati alla
+passata. La registrazione dell'armadietto dei criteri porta la directory dei dati alla
 versione 6, senza ritorno possibile ([Aggiornare `hirzlad`](mise-a-jour.md)). Veda anche
 [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).

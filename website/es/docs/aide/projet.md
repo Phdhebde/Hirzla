@@ -104,7 +104,7 @@ promete nada.
 - Aprobación de un segundo dispositivo antes de cada desellado (ADR 0084, propuesto).
 - Salida del servidor al eliminar una bóveda (ADR 0091, parte B).
 - Visualización e incorporación de archivos adjuntos en la aplicación.
-- Autocompletado en macOS y en Wayland; escritura de un código TOTP (ADR 0072).
+- Escritura automática en macOS y en Wayland; escritura de un código TOTP (ADR 0072).
 - Desbloqueo mediante el chip TPM (prototipo fuera de las versiones publicadas, ADR 0052).
 - Inicios de sesión señuelo que señalan un robo.
 - En el servidor: replicación en tres nodos (ADR 0029), sello mediante HSM o TPM, envío del

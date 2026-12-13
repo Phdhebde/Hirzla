@@ -128,7 +128,7 @@ Hirzla è un gestore di password libero (AGPL-3.0) e gratuito per Windows, macOS
 - Cassaforte locale cifrata, senza account né telemetria, utilizzabile [interamente offline](/it/gestore-di-password-offline/) (modalità Self).
 - Sincronizzazione e condivisione tramite un server ospitato da Lei, `hirzlad`, che non può dissigillare alcun segreto ([modalità Server](/it/server/)).
 - Password principale derivata con Argon2id (almeno 64 MiB di memoria, calibrato per postazione), cifratura AES-256-GCM, scambi di chiavi ibridi classici e [post-quantistici](/it/post-quantistico/).
-- Codice interamente pubblicato, primitive provenienti da librerie sottoposte ad audit, kit di recupero in parti, importazione KeePass (KDBX 3.1 e 4) e CSV.
+- Codice interamente pubblicato, primitive provenienti da librerie sottoposte ad audit, kit di recupero in frammenti, importazione KeePass (KDBX 3.1 e 4) e CSV.
 - Estensione per Firefox e Chromium che compila su richiesta, sull’origine esatta.
 
 **Che cosa Hirzla non fa oggi:**

@@ -31,7 +31,7 @@ organisation ».» (*una política de la organización se propone con «hirzla o
   estricto.
 - El tipo lo fija un **propietario de la organización**, no el administrador del servidor:
   este crea las cuentas (`hirzlad admin creer-compte`), pero no elige ni tipo ni regla.
-- **Vencimiento**: pasada la fecha, el servidor rechaza las sesiones de la cuenta, y la bóveda
+- **Fecha de vencimiento**: pasada la fecha, el servidor rechaza las sesiones de la cuenta, y la bóveda
   de sus dispositivos se bloquea y se niega a desbloquearse. Solo retirar al miembro de sus
   casilleros (la clave rota) le quita realmente el acceso: el vencimiento no borra lo que ya ha
   leído.
@@ -101,7 +101,7 @@ export = non
 
 | Comando | Efecto |
 | --- | --- |
-| `hirzla organisation politique` | Muestra la política aplicada a esta bóveda: tipo de cuenta, vencimiento, casillero de política, reglas, ajustes impuestos. |
+| `hirzla organisation politique` | Muestra la política aplicada a esta bóveda: tipo de cuenta, fecha de vencimiento, casillero de política, reglas, ajustes impuestos. |
 | `hirzla organisation creer-politique` | Crea el casillero de política (una sola vez) y muestra su identificador y su huella. |
 | `hirzla organisation confirmer EMPREINTE` | Confirma la huella del casillero de política, comparada fuera de banda. |
 | `hirzla organisation comptes` | Lista las cuentas y sus tipos (propietarios). |

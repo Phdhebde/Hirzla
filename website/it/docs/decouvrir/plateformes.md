@@ -45,7 +45,7 @@ installato con il pacchetto del sistema. Vedere [Estensione del browser](../inst
 | Chiave di sicurezza FIDO2 | Sì | Sì | Sì (pacchetto `libudev`) |
 | Cassaforte legata alla postazione | | Sì, da riga di comando | |
 | Chip TPM | No | | No |
-| Compilazione automatica in un'applicazione | Sì | No | Solo su X11, non su Wayland puro |
+| Digitazione automatica in un'applicazione | Sì | No | Solo su X11, non su Wayland puro |
 | Area di notifica | Sì | Sì | Dipende dal desktop (GNOME richiede un'estensione) |
 | Memoria del nucleo bloccata (esclusa dal file di paging) | No | No | Sì, se il limite `memlock` dell'account lo consente |
 | Blocco alla sospensione | Sì | Sì | Solo quando l'applicazione è in esecuzione |

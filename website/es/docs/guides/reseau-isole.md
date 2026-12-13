@@ -103,7 +103,7 @@ mano el manifiesto del host nativo: ningún instalador lo hace. Consulte
 ## 3. Comprobar que no sale ninguna conexión { #3-verifier-quaucun-appel-ne-sort }
 
 - Bloquee todo el tráfico saliente de los equipos, salvo hacia el servidor `hirzlad` si lo usa, y
-  compruebe que Hirzla funciona: creación de la bóveda, desbloqueo, relleno en el navegador,
+  compruebe que Hirzla funciona: creación de la bóveda, desbloqueo, autorrelleno en el navegador,
   sincronización.
 - Observe las conexiones de un equipo con sus herramientas habituales (registro del cortafuegos,
   `ss -tnp` en Linux): solo debe aparecer el núcleo en modo Servidor, hacia la dirección del

@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Autocompletado
+  Escritura automática
 
     
   </span>
@@ -1731,7 +1731,7 @@
   <span class="md-ellipsis">
     
   
-  Configuración
+  Ajustes
 
     
   </span>
@@ -4154,7 +4154,7 @@ Ejecútelas de forma deliberada:</p>
 <h2 id="fuzzing">Fuzzing<a class="headerlink" href="#fuzzing" title="Permanent link">&para;</a></h2>
 <p>Diecisiete objetivos de <code>cargo-fuzz</code> cubren los decodificadores expuestos a datos externos
 (formato de la bóveda, base de KeePass, CSV, mensajes del protocolo, de la API local y del host
-nativo, registro de auditoría, partes de recuperación, exportaciones de casillero…). La carpeta
+nativo, registro de auditoría, fragmentos de recuperación, exportaciones de casillero…). La carpeta
 <code>fuzz/</code> está fuera del espacio de trabajo y requiere Rust nightly:</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cargo<span class="w"> </span>install<span class="w"> </span>cargo-fuzz
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">cd</span><span class="w"> </span>fuzz<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cargo<span class="w"> </span>+nightly<span class="w"> </span>fuzz<span class="w"> </span>run<span class="w"> </span>decode_secret_body<span class="w"> </span>--<span class="w"> </span>-max_total_time<span class="o">=</span><span class="m">60</span>

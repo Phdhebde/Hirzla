@@ -83,7 +83,7 @@ Leerzeichen: `login_uri`, `Login URI` und `login uri` sind gleichwertig. Eine Sp
 | Passwort | `password`, `login password`, `mot de passe`, `pass`, `passwd` |
 | Webadresse | `url`, `uri`, `login uri`, `website`, `web site`, `site`, `site web`, `adresse web`, `adresse` |
 | Notizen | `notes`, `note`, `extra`, `comments`, `comment`, `commentaire`, `commentaires` |
-| Etikett (aus einer Gruppe) | `group`, `groupe`, `folder`, `dossier`, `grouping`, `category`, `catégorie` |
+| Schlagwort (aus einer Gruppe) | `group`, `groupe`, `folder`, `dossier`, `grouping`, `category`, `catégorie` |
 | Favorit | `favorite`, `favourite`, `favori`, `fav` |
 | Typ | `type` |
 | TOTP-Code (nicht importiert) | `totp`, `login totp`, `otp`, `otpauth` |
@@ -97,9 +97,9 @@ Auslegungsregeln:
   „Sans titre“ (*Ohne Titel*). Das betrifft die Exporte von Firefox, die keine Titelspalte
   haben.
 - **Mehrere Adressen** in einer Zelle, eine pro Zeile, ergeben mehrere Webadressen.
-- **Gruppe oder Ordner.** Der Wert wird zu einem **Etikett**, nicht zu einem Hirzla-Ordner. Eine
+- **Gruppe oder Ordner.** Der Wert wird zu einem **Schlagwort**, nicht zu einem Hirzla-Ordner. Eine
   oberste Ebene namens „Root“, „Racine“, „KeePass“, „Database“ oder „Base de données“ wird
-  entfernt (`Root/Internet/Forums` ergibt das Etikett `Internet/Forums`).
+  entfernt (`Root/Internet/Forums` ergibt das Schlagwort `Internet/Forums`).
 - **Favorit.** `1`, `true`, `yes`, `oui`, `vrai` oder `x` markieren das Geheimnis als Favorit.
 - **Typ.** `note`, `securenote` oder `secure note` legen eine **Note** (*Notiz*) an. Eine Zeile
   ohne Benutzername und Passwort, aber mit Notizen wird ebenfalls zu einer Notiz. Eine Notiz
@@ -113,7 +113,7 @@ Auslegungsregeln:
     TOTP non importé(s)“ (*N TOTP-Code(s) nicht importiert*). Fügen Sie sie anschließend von Hand
     hinzu, indem Sie das Geheimnis bearbeiten (Feld **Double authentification (TOTP)**
     (*Zwei-Faktor-Authentifizierung (TOTP)*)). Benutzerdefinierte Felder, Anhänge, die
-    ursprünglichen Etiketten (Spalte `tags`) und der Verlauf werden über CSV ebenfalls nicht
+    ursprünglichen Schlagwörter (Spalte `tags`) und der Verlauf werden über CSV ebenfalls nicht
     übernommen.
 
 ### Beispiele für Exporte { #exemples-dexports }
@@ -123,7 +123,7 @@ Auslegungsregeln:
 | Chrome und Ableger | `name`, `url`, `username`, `password` und je nach Version `note` | alles |
 | Firefox | `url`, `username`, `password`, dann technische Spalten | Adresse, Benutzername, Passwort; Titel aus der Adresse abgeleitet |
 | Bitwarden | `folder`, `favorite`, `type`, `name`, `notes`, `fields`, `reprompt`, `login_uri`, `login_username`, `login_password`, `login_totp` | alles außer `fields`, `reprompt` und dem TOTP |
-| KeePassXC | `Group`, `Title`, `Username`, `Password`, `URL`, `Notes`, `TOTP`, … | alles außer dem TOTP; die Gruppe wird zu einem Etikett |
+| KeePassXC | `Group`, `Title`, `Username`, `Password`, `URL`, `Notes`, `TOTP`, … | alles außer dem TOTP; die Gruppe wird zu einem Schlagwort |
 
 Vergleichen Sie bei einem anderen Passwort-Manager die erste Zeile Ihrer Datei mit der Tabelle
 der erkannten Spalten. Weicht eine Überschrift ab (zum Beispiel `Web Address`), benennen Sie sie

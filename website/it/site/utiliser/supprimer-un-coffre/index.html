@@ -1412,7 +1412,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1574,7 +1574,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1628,7 +1628,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -2009,7 +2009,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2226,7 +2226,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3725,7 +3725,7 @@ file, tutti i suoi segreti e le chiavi dei suoi metodi di sblocco. Senza backup 
 dispositivi, ciò che viene eliminato non può essere recuperato.</p>
 <div class="admonition warning">
 <p class="admonition-title">Prima di eliminare</p>
-<p>Esegua un'<a href="../exporter-un-casier/">esportazione cifrata</a> degli scomparti da conservare, o una
+<p>Esegua un'<a href="../exporter-un-casier/">esportazione cifrata</a> degli armadietti da conservare, o una
 copia del file della cassaforte, se potrebbe averne bisogno. L'eliminazione è irreversibile.</p>
 </div>
 <h2 id="depuis-lapplication">Dall'applicazione<a class="headerlink" href="#depuis-lapplication" title="Permanent link">&para;</a></h2>
@@ -3778,10 +3778,10 @@ dall'elenco e ne <strong>conserva</strong> il file. Vedere <a href="../plusieurs
 </tr>
 <tr>
 <td>Le chiavi hardware dei suoi metodi (Windows Hello, Touch ID, chiave FIDO2, legame alla postazione)</td>
-<td>Le parti del kit di recupero consegnate a terzi (senza il file non sbloccano più nulla)</td>
+<td>I frammenti del kit di recupero consegnati a terzi (senza il file non sbloccano più nulla)</td>
 </tr>
 <tr>
-<td>L'allegato della modalità Server e la copia locale degli scomparti condivisi</td>
+<td>L'allegato della modalità Server e la copia locale degli armadietti condivisi</td>
 <td>La registrazione del dispositivo sul server (vedere più avanti)</td>
 </tr>
 <tr>
@@ -3795,25 +3795,25 @@ dall'elenco e ne <strong>conserva</strong> il file. Vedere <a href="../plusieurs
 <p>Hirzla elimina il file senza sovrascriverlo. Su un disco SSD o su un file system con
 journaling, sovrascrivere con zeri non garantisce nulla: blocchi del vecchio file possono
 restare leggibili sul supporto. Restano cifrati e si sbloccano solo con la password
-principale o con t parti del kit. Per un supporto da distruggere, cifrare l'intero disco
+principale o con t frammenti del kit. Per un supporto da distruggere, cifrare l'intero disco
 (BitLocker, FileVault, LUKS) e cancellarlo con gli strumenti del sistema.</p>
 </div>
 <h2 id="coffre-relie-a-un-serveur">Cassaforte collegata a un server<a class="headerlink" href="#coffre-relie-a-un-serveur" title="Permanent link">&para;</a></h2>
-<p>In modalità Server, l'eliminazione cancella anche la copia locale degli scomparti condivisi e il
-collegamento al server. Ma il dispositivo <strong>resta registrato</strong> sul server e negli scomparti
+<p>In modalità Server, l'eliminazione cancella anche la copia locale degli armadietti condivisi e il
+collegamento al server. Ma il dispositivo <strong>resta registrato</strong> sul server e negli armadietti
 condivisi. La finestra lo dice: «Ce poste reste inscrit au serveur. Révoquez-le depuis un autre
 appareil de certification (Serveur › Vos appareils) pour que les casiers partagés changent de
 clé.» (<em>Questa postazione resta registrata sul server. La revochi da un altro dispositivo di
-certificazione, Server › I propri dispositivi, affinché gli scomparti condivisi cambino chiave.</em>)</p>
+certificazione, Server › I propri dispositivi, affinché gli armadietti condivisi cambino chiave.</em>)</p>
 <ol>
 <li>Su un altro dei propri dispositivi di certificazione, aprire <strong>Serveur › Vos appareils</strong>
    (<em>Server › I propri dispositivi</em>).</li>
-<li>Fare clic su <strong>Révoquer</strong> (<em>Revoca</em>) sulla riga del dispositivo eliminato. Gli scomparti
+<li>Fare clic su <strong>Révoquer</strong> (<em>Revoca</em>) sulla riga del dispositivo eliminato. Gli armadietti
    condivisi cambiano chiave.</li>
 </ol>
 <p>Vedere <a href="../../equipe/appareils/">I propri dispositivi</a>. Se la postazione eliminata era il Suo unico
 dispositivo di certificazione, non può più revocarla da sé: chieda ai proprietari dei Suoi
-scomparti condivisi di rimuoverLa e avvisi l'amministratore del server.</p>
+armadietti condivisi di rimuoverLa e avvisi l'amministratore del server.</p>
 <div class="admonition warning">
 <p class="admonition-title">Non ancora disponibile</p>
 <p>Proposta (ADR 0091, parte B) ma non ancora implementata: l'uscita del dispositivo dal server

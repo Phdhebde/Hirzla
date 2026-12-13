@@ -105,7 +105,7 @@ principale resta sempre valida. Vedere [Bloccare e sbloccare](../utiliser/deverr
 ### Che cosa succede se dimentico la password principale? { #que-se-passe-t-il-si-joublie-mon-mot-de-passe-maitre }
 
 Nessuno può reimpostarla: non è memorizzata da nessuna parte. L'unica soluzione è il kit di
-recupero, un insieme di quote di emergenza di cui un numero minimo riapre la cassaforte e impone
+recupero, un insieme di frammenti di emergenza di cui un numero minimo riapre la cassaforte e impone
 una nuova password. Senza kit, la cassaforte è persa. Createlo subito, al momento della creazione
 della cassaforte. Vedere [Kit di recupero](../utiliser/recouvrement.md).
 
@@ -118,9 +118,9 @@ parte. L'applicazione richiede almeno 12 caratteri. Vedere
 
 ### Le mie password sono sincronizzate tra i miei dispositivi? { #mes-mots-de-passe-sont-ils-synchronises-entre-mes-appareils }
 
-Solo gli scomparti condivisi, in modalità Server. Lo scomparto personale di ogni dispositivo non è
-mai sincronizzato: per ritrovare dei segreti su un'altra postazione, riponeteli in uno scomparto
-condiviso, oppure trasferite un'esportazione cifrata dello scomparto. In modalità Self non c'è
+Solo gli armadietti condivisi, in modalità Server. L'armadietto personale di ogni dispositivo non è
+mai sincronizzato: per ritrovare dei segreti su un'altra postazione, riponeteli in un armadietto
+condiviso, oppure trasferite un'esportazione cifrata dell'armadietto. In modalità Self non c'è
 sincronizzazione. Vedere [Modalità Self e modalità Server](../decouvrir/modes.md).
 
 ### Posso avere più casseforti? { #puis-je-avoir-plusieurs-coffres }
@@ -136,7 +136,7 @@ La cassaforte è un file cifrato (`coffre.hirzla`): copiatelo regolarmente su un
 preferibilmente dopo aver chiuso Hirzla. Una copia si apre solo con la vostra password principale,
 una chiave FIDO2 registrata o il kit di recupero; quella di una cassaforte legata alla postazione
 si apre solo su quella postazione, o con il kit. Per consegnare dei segreti a qualcuno, usate
-l'esportazione cifrata di uno scomparto. Vedere
+l'esportazione cifrata di un armadietto. Vedere
 [Kit di recupero e password principale](../utiliser/recouvrement.md).
 
 ## Sicurezza { #securite }
@@ -158,7 +158,7 @@ Vedere [Crittografia post-quantistica](../securite/cryptographie.md).
 ### Il server può leggere le mie password? { #le-serveur-peut-il-lire-mes-mots-de-passe }
 
 No. `hirzlad` riceve solo operazioni cifrate e firmate sulle postazioni; non detiene alcuna chiave
-di scomparto. Vede invece dei metadati: identificativi degli scomparti e dei membri, dimensioni,
+di armadietto. Vede invece dei metadati: identificativi degli armadietti e dei membri, dimensioni,
 orari di connessione. Vedere
 [Server cieco e trasparenza delle chiavi](../securite/serveur-aveugle.md).
 
@@ -202,9 +202,9 @@ arriva entro 3 giorni lavorativi. Vedere [Segnalare una vulnerabilità](../secur
 ### Come si condividono le password in un team? { #comment-partager-des-mots-de-passe-en-equipe }
 
 Con la modalità Server: installate `hirzlad` sulla vostra infrastruttura, ogni membro vi collega
-la propria cassaforte, poi un proprietario crea degli scomparti condivisi e assegna dei ruoli
+la propria cassaforte, poi un proprietario crea degli armadietti condivisi e assegna dei ruoli
 (proprietario, gestore, editor, lettore, utente senza divulgazione, auditor). Vedere
-[Scomparti condivisi e ruoli](../equipe/casiers-partages.md).
+[Armadietti condivisi e ruoli](../equipe/casiers-partages.md).
 
 ### Hirzla può essere self-hosted? { #hirzla-peut-il-etre-auto-heberge }
 
@@ -214,9 +214,9 @@ dei depositari. Vedere [Panoramica dell'amministrazione](../administrer/index.md
 
 ### Che cosa succede se un collaboratore se ne va o perde il computer? { #que-se-passe-t-il-si-un-collaborateur-part-ou-perd-son-ordinateur }
 
-Rimuovete il membro dai suoi scomparti: la chiave dello scomparto viene rinnovata e le nuove
+Rimuovete il membro dai suoi armadietti: la chiave dell'armadietto viene rinnovata e le nuove
 versioni gli diventano illeggibili. Un dispositivo perso si revoca da un altro dispositivo dello
-stesso membro; il dispositivo revocato cancella i suoi scomparti condivisi quando si riconnette.
+stesso membro; il dispositivo revocato cancella i suoi armadietti condivisi quando si riconnette.
 Ciò che una persona ha già letto resta leggibile per lei: cambiate i segreti interessati. Vedere
 [I vostri dispositivi](../equipe/appareils.md).
 
@@ -231,7 +231,7 @@ il registro a un SIEM: l'inoltro va fatto con i vostri strumenti. Vedere
 
 No, non ancora: `hirzlad` funziona su un solo nodo. La replica su tre nodi è stata decisa ma non è
 ancora implementata. Un guasto del server non blocca nessuno: ogni postazione conserva i propri
-scomparti e resta utilizzabile, poi si sincronizza al ritorno del server. Vedere
+armadietti e resta utilizzabile, poi si sincronizza al ritorno del server. Vedere
 [Backup e ripristino](../administrer/sauvegarde.md).
 
 ## Licenza e progetto { #licence-et-projet }

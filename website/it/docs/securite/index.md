@@ -44,7 +44,7 @@ di comando. Dalla 2.1.0, ogni cassaforte aperta ha il proprio nucleo (al massimo
 ## La cifratura avviene sulla postazione { #le-chiffrement-se-fait-sur-le-poste }
 
 Ogni versione di un segreto è cifrata in AES-256-GCM con una chiave propria, a sua volta
-incapsulata dalla chiave del suo scomparto. Le chiavi di scomparto vengono trasmesse agli altri
+incapsulata dalla chiave del suo armadietto. Le chiavi di armadietto vengono trasmesse agli altri
 dispositivi tramite una definizione delle chiavi **ibrida**: curva ellittica P-384 e ML-KEM-1024
 (FIPS 203), combinate in modo che occorra violarle entrambe. Anche ogni firma è ibrida: ECDSA
 P-384 e ML-DSA-87 (FIPS 204), ed entrambe devono essere valide.
@@ -56,15 +56,15 @@ con Argon2id. Dettagli, librerie ed eccezioni classiche:
 ## Il server è cieco { #le-serveur-est-aveugle }
 
 In modalità Server, `hirzlad` conserva e inoltra operazioni cifrate e firmate. Non detiene
-alcuna chiave di scomparto: un server completamente compromesso non dissigilla alcun segreto e
+alcuna chiave di armadietto: un server completamente compromesso non dissigilla alcun segreto e
 non può assegnarsi un ruolo. Vede invece dei metadati (identificativi, dimensioni, orari, grafo
 delle operazioni). Veda [Server cieco e trasparenza delle chiavi](serveur-aveugle.md).
 
 ## I diritti sono legati a chiavi { #les-droits-sont-portes-par-des-cles }
 
-Leggere uno scomparto presuppone di detenere un involucro della sua chiave, cifrato per il Suo
+Leggere un armadietto presuppone di detenere un involucro della sua chiave, cifrato per il Suo
 dispositivo. Scrivere presuppone una firma del dispositivo che gli altri membri accettano.
-Rimuovere un membro fa rinnovare la chiave dello scomparto. Un **registro di trasparenza**
+Rimuovere un membro fa rinnovare la chiave dell'armadietto. Un **registro di trasparenza**
 permette a ogni postazione di rilevare una chiave pubblica sostituita dal server.
 
 ## Offline, senza telemetria { #hors-ligne-sans-telemetrie }

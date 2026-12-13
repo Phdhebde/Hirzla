@@ -46,7 +46,7 @@ Ein Recht ist keine Zeile in einer Datenbank des Servers: Es ist ein Schlüssel 
 - Die **Zuweisungen** werden von einem Eigentümer des Schließfachs signiert. Der Server kann keine
   erzeugen.
 - Es gibt sechs Rollen: `Owner` (Eigentümer), `Manager` (Verwalter), `Editor`, `Reader`,
-  `BlindUser` (Benutzer ohne Offenlegung, für den Bastion-Host Hornn) und `Auditor`, Schließfach
+  `BlindUser` (Nutzer ohne Einsicht, für den Bastion-Host Hornn) und `Auditor`, Schließfach
   für Schließfach zugewiesen. Die Ebenen Organisation und Geheimnis sowie die Gruppen sind
   spezifiziert (ADR 0020) und werden von der Rechte-Engine verstanden, aber noch kein Client weist
   sie zu.

@@ -23,9 +23,9 @@ duraderas.
 crear. `records.log.tmp`, si existe, es una reescritura en curso: `hirzlad` lo elimina al
 arrancar.
 
-**Las partes del sello no forman parte de la copia de seguridad.** Permanecen en manos de los
-depositarios. Sin el quórum de partes, una copia de seguridad no puede desellarse; con las partes
-y la copia reunidas, cualquiera puede desellar el servidor. No las almacene nunca juntas.
+**Los fragmentos del sello no forman parte de la copia de seguridad.** Permanecen en manos de los
+depositarios. Sin el quórum de fragmentos, una copia de seguridad no puede desellarse; con los fragmentos
+y la copia reunidos, cualquiera puede desellar el servidor. No los almacene nunca juntos.
 
 ## Obtener una copia coherente { #obtenir-une-copie-coherente }
 

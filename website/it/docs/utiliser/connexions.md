@@ -1,12 +1,12 @@
 ---
 title: Connessioni SSH e RDP, chiavi SSH
-description: "Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, jump host e impronta dell'host, sigillati nella cassaforte."
+description: "Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome utente, password, chiave SSH, host di salto e impronta dell'host, sigillati nella cassaforte."
 ---
 
 # Connessioni SSH e RDP, chiavi SSH
 
 Una **connessione** archivia tutto ciò che serve per raggiungere una macchina: host, porta, nome
-utente, password, chiave SSH, jump host (bastione) e impronta dell'host. Una **chiave SSH**
+utente, password, chiave SSH, host di salto (bastione) e impronta dell'host. Una **chiave SSH**
 archivia una chiave privata OpenSSH sigillata. Hirzla le conserva, le mostra e ne copia i valori;
 **non apre sessioni** da sé. Presente nei file pubblicati dalla versione 1.0.0 (le note di
 rilascio la annunciano con la 1.1.0).
@@ -51,52 +51,52 @@ publique**, *Copia la chiave pubblica*) e la «Phrase de passe» (*Passphrase*),
     | Identifiant (*Nome utente*) | L'account sulla macchina |
     | Mot de passe (*Password*) | Facoltativo; **Générer** (*Genera*) ne estrae una |
     | Clé SSH du coffre (*Chiave SSH della cassaforte*) | Una chiave SSH già archiviata nella cassaforte |
-    | Rebond (connexion SSH par laquelle passer) (*Jump host, connessione SSH attraverso cui passare*) | Un'altra connessione SSH che funge da bastione |
+    | Rebond (connexion SSH par laquelle passer) (*Host di salto, connessione SSH attraverso cui passare*) | Un'altra connessione SSH che funge da bastione |
     | Empreinte de la clé de l'hôte (*Impronta della chiave dell'host*) | Facoltativa: `SHA256:` seguito da 43 caratteri |
 
 3. Aggiungere se necessario etichette, note, spuntare **Favori** (*Preferito*), poi
    **Enregistrer**.
 
-![Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e jump host](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e jump host](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e host di salto](/assets/captures/nouvelle-connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Modulo di una connessione SSH: host, porta, nome utente, chiave SSH della cassaforte e host di salto](/assets/captures/nouvelle-connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ## Creare una connessione RDP { #creer-une-connexion-rdp }
 
 Stesso modulo con il tipo **Connexion RDP** (*Connessione RDP*): «Hôte», «Port» (3389 per
-impostazione predefinita), «Identifiant», **Domaine** (*Dominio*), «Mot de passe», un jump host
+impostazione predefinita), «Identifiant», **Domaine** (*Dominio*), «Mot de passe», un host di salto
 SSH se la macchina è raggiungibile solo tramite un bastione, e l'impronta del certificato del
 server. Una connessione RDP non accetta una chiave SSH.
 
 ## La scheda di una connessione { #la-fiche-dune-connexion }
 
 La scheda mostra l'host e la porta («port 22 (par défaut)», *porta 22, predefinita*), il nome
-utente, il dominio (RDP), la password sigillata, la chiave SSH collegata, la catena completa dei
-jump host con l'indirizzo di ciascuno, e l'impronta dell'host. Le azioni **Copier le mot de
+utente, il dominio (RDP), la password sigillata, la chiave SSH collegata, la catena completa degli
+host di salto con l'indirizzo di ciascuno, e l'impronta dell'host. Le azioni **Copier le mot de
 passe** (*Copia la password*), **Copier l'identifiant** (*Copia il nome utente*) e **Saisir dans
 une application…** (*Digita in un'applicazione…*, vedere
-[Compilazione automatica](saisie-automatique.md)) sono in testa.
+[Digitazione automatica](saisie-automatique.md)) sono in testa.
 
-Fare clic sul nome della chiave SSH o di un jump host per aprirne la scheda.
+Fare clic sul nome della chiave SSH o di un host di salto per aprirne la scheda.
 
-![Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, jump host e impronta](/assets/captures/connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, jump host e impronta](/assets/captures/connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, host di salto e impronta](/assets/captures/connexion-ssh-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Scheda di una connessione SSH: host, nome utente, password sigillata, chiave SSH, host di salto e impronta](/assets/captures/connexion-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-![Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e jump host](/assets/captures/connexion-rdp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e jump host](/assets/captures/connexion-rdp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e host di salto](/assets/captures/connexion-rdp-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Scheda di una connessione RDP: host, porta 3389, nome utente, dominio e host di salto](/assets/captures/connexion-rdp-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 ### Collegamenti interrotti { #liens-rompus }
 
-La chiave e il jump host sono **collegamenti** ad altri segreti: non conferiscono alcun diritto.
+La chiave e l'host di salto sono **collegamenti** ad altri segreti: non conferiscono alcun diritto.
 Se la destinazione manca, la scheda lo segnala:
 
 | Messaggio | Causa |
 | --- | --- |
-| «Lien rompu : la cible est absente de ce poste» (*Collegamento interrotto: la destinazione è assente da questa postazione*) | Segreto eliminato, o in uno scomparto che non si può leggere |
+| «Lien rompu : la cible est absente de ce poste» (*Collegamento interrotto: la destinazione è assente da questa postazione*) | Segreto eliminato, o in un armadietto che non si può leggere |
 | «Cible à la corbeille» (*Destinazione nel cestino*) | Ripristinare la destinazione, o sceglierne un'altra |
 | «Lien refusé : la cible n'est pas du type attendu» (*Collegamento rifiutato: la destinazione non è del tipo previsto*) | Il collegamento non punta a una chiave SSH o a una connessione SSH |
-| «Chaîne de rebonds trop longue ou qui boucle» (*Catena di jump host troppo lunga o circolare*) | Più di 8 jump host, oppure A passa per B che passa per A |
+| «Chaîne de rebonds trop longue ou qui boucle» (*Catena di host di salto troppo lunga o circolare*) | Più di 8 host di salto, oppure A passa per B che passa per A |
 
-In uno scomparto condiviso, un collegamento verso il proprio scomparto personale è consentito, ma
+In un armadietto condiviso, un collegamento verso il proprio armadietto personale è consentito, ma
 gli altri membri lo vedono interrotto.
 
 ## Ritrovare le connessioni { #retrouver-vos-connexions }

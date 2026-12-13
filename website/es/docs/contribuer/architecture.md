@@ -70,7 +70,7 @@ Reglas:
 
 | Proceso | Ve datos en claro | Se comunica con |
 | --- | --- | --- |
-| `hirzla-core`, uno por bóveda abierta (16 como máximo, ADR 0085) | Sí, en memoria | Sus clientes locales; el servidor vinculado, durante una sincronización |
+| `hirzla-core`, uno por bóveda desbloqueada (16 como máximo, ADR 0085) | Sí, en memoria | Sus clientes locales; el servidor vinculado, durante una sincronización |
 | Aplicación de escritorio: proceso Rust | El secreto solicitado, el tiempo necesario para copiarlo o mostrarlo | El núcleo |
 | Aplicación de escritorio: vista web | Solo el secreto mostrado | Su proceso Rust, mediante comandos declarados |
 | `hirzla` (CLI) | El secreto solicitado | El núcleo |
@@ -95,7 +95,7 @@ restrictiva sobre el proceso. El detalle y las limitaciones están en
 | Extensión ↔ núcleo | Además: el host nativo recibe un perfil restringido. Sin listado de la bóveda, ninguna lectura fuera del origen exacto de la página, sin contraseña maestra (ADR 0026). |
 | Equipo ↔ servidor | TLS 1.3 con intercambio de claves híbrido y, después, autenticación mediante las claves híbridas del servidor y del dispositivo, vinculada a la sesión. Todo contenido ya está cifrado de extremo a extremo antes de entrar en el canal (ADR 0003, 0032). |
 | Administración del servidor | Puerto distinto, certificado de cliente obligatorio, herramienta `hirzlad admin` (ADR 0028, 0053). |
-| Servidor ↔ sello | La clave raíz del servidor se reparte entre depositarios mediante Shamir; el servidor arranca sellado y espera un quórum de partes. |
+| Servidor ↔ sello | La clave raíz del servidor se reparte entre depositarios mediante Shamir; el servidor arranca sellado y espera un quórum de fragmentos. |
 | Editor ↔ equipo | Manifiesto de clientes y paquetes de actualización firmados con la clave híbrida del editor; ninguna comprobación en línea (ADR 0042, 0043, 0063). |
 
 ## Para saber más { #pour-aller-plus-loin }

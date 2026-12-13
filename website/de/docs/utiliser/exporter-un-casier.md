@@ -41,7 +41,7 @@ getrennt durch Bindestriche. Sie wird nur einmal angezeigt: Hirzla bewahrt sie n
 | Der aktuelle Wert jedes aktiven Geheimnisses mit allen Feldern: Passwörter, Notizen, TOTP, SSH-Schlüssel, Passkeys, benutzerdefinierte Felder | Geheimnisse im Papierkorb |
 | Die Dateianhänge | Der Versionsverlauf |
 | Schlagwörter, Adressen und Ordner jedes Geheimnisses | Mitglieder, Rollen und Regeln eines Schließfachs |
-| Verknüpfungen zwischen Geheimnissen desselben Schließfachs (SSH-Schlüssel einer Verbindung, Sprung-Host) | Verknüpfungen zu einem Geheimnis in einem anderen Schließfach, entfernt und gezählt |
+| Verknüpfungen zwischen Geheimnissen desselben Schließfachs (SSH-Schlüssel einer Verbindung, Sprunghost) | Verknüpfungen zu einem Geheimnis in einem anderen Schließfach, entfernt und gezählt |
 | Name, Beschreibung, Farbe und Symbol des Schließfachs | Jegliche Schlüssel und Kennungen, das Operationsprotokoll |
 
 ## Erhaltenen Export importieren { #importer-un-export-recu }

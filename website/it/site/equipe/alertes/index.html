@@ -1407,7 +1407,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti e cartelle
+  Armadietti e cartelle
 
     
   </span>
@@ -1569,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-  Compilazione automatica
+  Digitazione automatica
 
     
   </span>
@@ -1623,7 +1623,7 @@
   <span class="md-ellipsis">
     
   
-  Esportare uno scomparto
+  Esportare un armadietto
 
     
   </span>
@@ -1901,7 +1901,7 @@
   <span class="md-ellipsis">
     
   
-  Scomparti condivisi e ruoli
+  Armadietti condivisi e ruoli
 
     
   </span>
@@ -2264,7 +2264,7 @@
   <span class="md-ellipsis">
     
   
-  Segreti, scomparti, generatore
+  Segreti, armadietti, generatore
 
     
   </span>
@@ -3776,7 +3776,7 @@
 <h1 id="avvisi-della-modalita-server">Avvisi della modalità Server<a class="headerlink" href="#avvisi-della-modalita-server" title="Permanent link">&para;</a></h1>
 <p>In modalità Server, ogni postazione verifica ciò che il server le trasmette: firme, diritti,
 registro di trasparenza delle chiavi. Quando qualcosa non torna, Hirzla non lo applica in
-silenzio: mette una modifica in quarantena, congela le scritture di uno scomparto o sospende la
+silenzio: mette una modifica in quarantena, congela le scritture di un armadietto o sospende la
 condivisione, e glielo comunica. Questa pagina spiega ogni avviso e che cosa occorre fare. Queste
 protezioni esistono dalla versione 1.0.0 (ADR 0045, 0059).</p>
 <p>Gli avvisi compaiono in un banner nella parte superiore dell'applicazione (pulsante <strong>Voir le
@@ -3809,7 +3809,7 @@ détail</strong>, <em>Vedi i dettagli</em>), nell'indicatore di stato della barr
 </tr>
 <tr>
 <td>«Accès perdu» (<em>Accesso perso</em>)</td>
-<td>Il server non Le fornisce più uno scomparto</td>
+<td>Il server non Le fornisce più un armadietto</td>
 <td>Chiedere l'accesso al suo proprietario</td>
 </tr>
 <tr>
@@ -3832,11 +3832,11 @@ détail</strong>, <em>Vedi i dettagli</em>), nell'indicatore di stato della barr
 <h2 id="quarantaine">Quarantena<a class="headerlink" href="#quarantaine" title="Permanent link">&para;</a></h2>
 <p>Una modifica va in quarantena quando è stata scritta <strong>mentre il suo autore veniva rimosso</strong> (per
 esempio da un dispositivo che non aveva ancora ricevuto la sua rimozione), oppure quando
-appartiene a un <strong>ramo divergente</strong> della storia dello scomparto. Non viene né applicata né
+appartiene a un <strong>ramo divergente</strong> della storia dell'armadietto. Non viene né applicata né
 mostrata ai membri che non sono proprietari.</p>
 <ol>
-<li>In <strong>Serveur › Casiers partagés</strong> (<em>Server › Scomparti condivisi</em>), faccia clic su
-   <strong>Quarantaine</strong> (<em>Quarantena</em>) nella riga dello scomparto.</li>
+<li>In <strong>Serveur › Casiers partagés</strong> (<em>Server › Armadietti condivisi</em>), faccia clic su
+   <strong>Quarantaine</strong> (<em>Quarantena</em>) nella riga dell'armadietto.</li>
 <li>La finestra <strong>Quarantaine de « … »</strong> (<em>Quarantena di «…»</em>) elenca ogni modifica:
    <strong>Modification</strong> (<em>Modifica</em>), <strong>Auteur</strong> (<em>Autore</em>), <strong>Cause</strong> (<em>Causa</em>) («Écrite pendant le
    retrait de son auteur» (<em>Scritta durante la rimozione del suo autore</em>) o «Branche divergente»
@@ -3844,16 +3844,15 @@ mostrata ai membri che non sono proprietari.</p>
 <li>Selezioni le modifiche, poi faccia clic su <strong>Accepter</strong> (<em>Accetta</em>) o <strong>Rejeter</strong> (<em>Rifiuta</em>).
    La decisione viene firmata dalla Sua postazione e inviata al server.</li>
 <li>Se l'autore non dovrebbe più scrivere, faccia clic su <strong>Retirer ce membre du casier</strong>
-   (<em>Rimuovi questo membro dallo scomparto</em>): tutti i suoi dispositivi vengono rimossi dallo
-   scomparto, la cui chiave ruota. Per rimuovere solo il dispositivo in questione, gli chieda di
+   (<em>Rimuovi questo membro dall'armadietto</em>): tutti i suoi dispositivi vengono rimossi dall'armadietto, la cui chiave ruota. Per rimuovere solo il dispositivo in questione, gli chieda di
    revocarlo (vedere <a href="../appareils/">I Suoi dispositivi</a>).</li>
 </ol>
-<p><img alt="Finestra Quarantena di uno scomparto: modifica, autore, causa e data di rifiuto automatico" class="capture clair" height="1031" loading="lazy" src="/assets/captures/quarantaine-clair.webp" width="1600" />
-<img alt="Finestra Quarantena di uno scomparto: modifica, autore, causa e data di rifiuto automatico" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/quarantaine-sombre.webp" width="1600" /></p>
+<p><img alt="Finestra Quarantena di un armadietto: modifica, autore, causa e data di rifiuto automatico" class="capture clair" height="1031" loading="lazy" src="/assets/captures/quarantaine-clair.webp" width="1600" />
+<img alt="Finestra Quarantena di un armadietto: modifica, autore, causa e data di rifiuto automatico" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/quarantaine-sombre.webp" width="1600" /></p>
 <ul>
-<li>Solo un <strong>proprietario</strong> dello scomparto accetta o rifiuta; gli altri vedono «Seul un
+<li>Solo un <strong>proprietario</strong> dell'armadietto accetta o rifiuta; gli altri vedono «Seul un
   propriétaire du casier peut accepter ou rejeter ces modifications.» (<em>Solo un proprietario
-  dello scomparto può accettare o rifiutare queste modifiche.</em>).</li>
+  dell'armadietto può accettare o rifiutare queste modifiche.</em>).</li>
 <li>Si possono accettare solo le modifiche ai dati. Un'operazione di controllo (ruolo, membro)
   messa in quarantena non si accetta: va rifatta.</li>
 <li>Senza decisione, la modifica viene <strong>rifiutata automaticamente dopo 7 giorni</strong>, dalla prima
@@ -3863,21 +3862,21 @@ mostrata ai membri che non sono proprietari.</p>
 <p>Da riga di comando: <code>hirzla quarantaine CASIER</code>, poi <code>hirzla quarantaine CASIER accepter OP…</code>
 o <code>rejeter OP…</code>.</p>
 <h2 id="ecritures-gelees">Scritture congelate<a class="headerlink" href="#ecritures-gelees" title="Permanent link">&para;</a></h2>
-<p>Il registro delle chiavi annuncia la rimozione di un membro da uno scomparto, ma il server non Le
+<p>Il registro delle chiavi annuncia la rimozione di un membro da un armadietto, ma il server non Le
 ha trasmesso l'operazione corrispondente da <strong>più di un'ora</strong>. Per non scrivere segreti che un
 membro rimosso potrebbe ancora leggere, la postazione <strong>congela le scritture</strong> di questo
-scomparto: lo stato dello scomparto diventa «Écritures gelées» (<em>Scritture congelate</em>) e il
-banner mostra «Écritures gelées dans un casier partagé.» (<em>Scritture congelate in uno scomparto
+armadietto: lo stato dell'armadietto diventa «Écritures gelées» (<em>Scritture congelate</em>) e il
+banner mostra «Écritures gelées dans un casier partagé.» (<em>Scritture congelate in un armadietto
 condiviso.</em>).</p>
 <ul>
-<li>La lettura e la sincronizzazione continuano; le scritture e l'amministrazione dello scomparto
+<li>La lettura e la sincronizzazione continuano; le scritture e l'amministrazione dell'armadietto
   vengono rifiutate.</li>
 <li>Il congelamento si scioglie da solo non appena l'operazione arriva.</li>
 <li>Faccia clic su <strong>Synchroniser</strong> (<em>Sincronizza</em>). Se il congelamento persiste, avvisi il Suo
   responsabile della sicurezza: forse il server sta trattenendo l'operazione.</li>
 </ul>
-<p><img alt="Scomparto condiviso con scritture congelate, con il banner di avviso" class="capture clair" height="1031" loading="lazy" src="/assets/captures/casier-gele-clair.webp" width="1600" />
-<img alt="Scomparto condiviso con scritture congelate, con il banner di avviso" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/casier-gele-sombre.webp" width="1600" /></p>
+<p><img alt="Armadietto condiviso con scritture congelate, con il banner di avviso" class="capture clair" height="1031" loading="lazy" src="/assets/captures/casier-gele-clair.webp" width="1600" />
+<img alt="Armadietto condiviso con scritture congelate, con il banner di avviso" class="capture sombre" height="1031" loading="lazy" src="/assets/captures/casier-gele-sombre.webp" width="1600" /></p>
 <h2 id="registre-suspect">Registro sospetto<a class="headerlink" href="#registre-suspect" title="Permanent link">&para;</a></h2>
 <p>La scheda <strong>Registre de transparence des clés</strong> (<em>Registro di trasparenza delle chiavi</em>) mostra
 «Registre suspect : partage suspendu» quando il server presenta un registro incoerente: radice
@@ -3885,8 +3884,8 @@ ricalcolata diversa da quella firmata, registro più corto di un registro già v
 backup o storia riscritta), voce che viola le regole, testa diversa da quella vista da un'altra
 postazione, o prova contraddittoria.</p>
 <ul>
-<li>I Suoi scomparti restano leggibili e modificabili.</li>
-<li>Il nucleo rifiuta qualsiasi nuova assegnazione di ruolo e qualsiasi nuovo scomparto condiviso.</li>
+<li>I Suoi armadietti restano leggibili e modificabili.</li>
+<li>Il nucleo rifiuta qualsiasi nuova assegnazione di ruolo e qualsiasi nuovo armadietto condiviso.</li>
 <li>Lo stato non torna sano da solo. Avvisi il Suo responsabile della sicurezza.</li>
 </ul>
 <h2 id="alertes-du-registre-des-cles">Avvisi del registro delle chiavi<a class="headerlink" href="#alertes-du-registre-des-cles" title="Permanent link">&para;</a></h2>
@@ -3945,15 +3944,15 @@ postazione, o prova contraddittoria.</p>
 <p>Per revocare un dispositivo sconosciuto, veda anche <a href="../appareils/">I Suoi dispositivi</a>.</p>
 <h2 id="acces-perdu">Accesso perso<a class="headerlink" href="#acces-perdu" title="Permanent link">&para;</a></h2>
 <p>«Accès perdu : le serveur ne vous sert plus ce casier. Demandez l'accès à son propriétaire.»
-(<em>Accesso perso: il server non Le fornisce più questo scomparto. Chieda l'accesso al suo
-proprietario.</em>) È stato rimosso dallo scomparto, oppure il server non glielo trasmette più. Chieda
-a un proprietario dello scomparto di aggiungerLa di nuovo.</p>
+(<em>Accesso perso: il server non Le fornisce più questo armadietto. Chieda l'accesso al suo
+proprietario.</em>) È stato rimosso dall'armadietto, oppure il server non glielo trasmette più. Chieda
+a un proprietario dell'armadietto di aggiungerLa di nuovo.</p>
 <h2 id="serveur-injoignable">Server non raggiungibile<a class="headerlink" href="#serveur-injoignable" title="Permanent link">&para;</a></h2>
 <p>«Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis
 réessayez. Vos secrets restent disponibles sur ce poste.» (<em>Server non raggiungibile, o
 connessione sicura impossibile. Verifichi l'indirizzo e la rete, poi riprovi. I Suoi segreti
 restano disponibili su questa postazione.</em>)</p>
-<p>Nulla va perso: i Suoi scomparti restano leggibili e modificabili, e le modifiche partono alla
+<p>Nulla va perso: i Suoi armadietti restano leggibili e modificabili, e le modifiche partono alla
 sincronizzazione successiva. Se la connessione non riesce su una rete funzionante, avvisi
 l'amministratore del server.</p>
 <h2 id="le-serveur-refuse-ce-poste">Il server rifiuta questa postazione<a class="headerlink" href="#le-serveur-refuse-ce-poste" title="Permanent link">&para;</a></h2>
