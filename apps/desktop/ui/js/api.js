@@ -5,6 +5,14 @@
 import { t } from "./i18n.js";
 
 /**
+ * Update from a configured source (ADR 0094).
+ * @typedef {{ state: "eteinte" | "active" | "interdite", decided_by: "organisation" | "administrateur" | "utilisateur",
+ *   conflict: boolean, source: string | null, user_enabled: boolean, user_source: string, editable: boolean,
+ *   installed: string, last_check_ms: number | null, last_ok_ms: number | null, silent: boolean,
+ *   available: string | null, installable: boolean, up_to_date: boolean, busy: boolean, error: string | null }} UpdateStatus
+ */
+
+/**
  * @typedef {{ code: string, message: string, retry_after_s: number | null }} ApiError
  * @typedef {{ memory_locked: string, dumps_disabled: string, tracing_blocked: string }} Hardening
  * @typedef {{ state: "absent" | "locked" | "unlocked", auto_lock_s: number, clipboard_clear_s: number,
@@ -175,6 +183,8 @@ export const api = {
   update: (target, changes) => call("update_secret", { target, changes }),
   /** @param {SecretRef} target @returns {Promise<{ urls: string[], tags: string[] }>} */
   secretSets: (target) => call("secret_sets", { target }),
+  /** @param {SecretRef} target @returns {Promise<void>} */
+  openSite: (target) => call("open_site", { target }),
   /** @param {SecretRef} target @param {boolean} purge @returns {Promise<void>} */
   remove: (target, purge) => call("delete_secret", { target, purge }),
   /** @param {{length: number, lower: boolean, upper: boolean, digits: boolean, symbols: boolean}} options @returns {Promise<string>} */
@@ -247,6 +257,14 @@ export const api = {
   // This workstation (ADR 0071).
   /** @returns {Promise<LocalPreferences>} */
   getPreferences: () => call("get_preferences"),
+  /** @returns {Promise<UpdateStatus>} */
+  updateStatus: () => call("update_status"),
+  /** @param {boolean} enabled @param {string} source @returns {Promise<UpdateStatus>} */
+  updateSettings: (enabled, source) => call("update_settings", { enabled, source }),
+  /** @returns {Promise<UpdateStatus>} */
+  updateCheck: () => call("update_check"),
+  /** @returns {Promise<void>} */
+  updateInstall: () => call("update_install"),
   /** @param {boolean} keepInTray @returns {Promise<LocalPreferences>} */
   setPreferences: (keepInTray) => call("set_preferences", { keep_in_tray: keepInTray }),
   /**

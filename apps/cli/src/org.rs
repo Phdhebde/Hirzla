@@ -4,9 +4,9 @@
 use hirzla_core::client::Client;
 use hirzla_core::org::proto::{
     AccountInfo, AccountKind, Designation, OrgReply, OrgRequest, PolicyView, Rules, SettingValue,
-    RULE_APPROVAL, RULE_APPROVER_DISTINCT, RULE_AUTO_LOCK_MAX, RULE_CLIPBOARD_CLEAR_MAX,
-    RULE_CROSS_VAULT_COPY, RULE_EXPORT, RULE_GRACE_MAX, RULE_LOCK_ON_SESSION_LOCK,
-    RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS,
+    UpdateSource, RULE_APPROVAL, RULE_APPROVER_DISTINCT, RULE_AUTO_LOCK_MAX,
+    RULE_CLIPBOARD_CLEAR_MAX, RULE_CROSS_VAULT_COPY, RULE_EXPORT, RULE_GRACE_MAX,
+    RULE_LOCK_ON_SESSION_LOCK, RULE_LOCK_ON_SLEEP, RULE_UNLOCK_METHODS, RULE_UPDATE_SOURCE,
 };
 use hirzla_core::proto::ErrorCode;
 use hirzla_core::server_mode::proto::{QuorumAction, ServerCode};
@@ -28,6 +28,7 @@ fn rule_label(key: u64) -> String {
         RULE_GRACE_MAX => tr!("rule.grace"),
         RULE_CROSS_VAULT_COPY => tr!("rule.cross_vault_copy"),
         RULE_EXPORT => tr!("rule.export"),
+        RULE_UPDATE_SOURCE => tr!("rule.update_source"),
         _ => tr!("rule.unknown"),
     }
 }
@@ -240,6 +241,13 @@ fn rule_lines(r: &Rules) -> Vec<String> {
                 tr!("org.export_forbidden")
             },
         );
+    }
+    match &r.update_source {
+        Some(UpdateSource::Forbidden) => line(RULE_UPDATE_SOURCE, tr!("org.update_forbidden")),
+        Some(UpdateSource::Imposed(s)) => {
+            line(RULE_UPDATE_SOURCE, tr!("org.update_imposed", source = s))
+        }
+        None => {}
     }
     out
 }

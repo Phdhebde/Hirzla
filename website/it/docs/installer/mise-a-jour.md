@@ -5,9 +5,11 @@ description: "Aggiornare il gestore di password Hirzla senza Internet: nuovo ins
 
 # Aggiornare Hirzla
 
-Hirzla non cerca mai aggiornamenti online e non La avvisa dell'uscita di una nuova versione.
-Per aggiornare una postazione, installi il file della nuova versione sopra quello precedente,
-oppure esegua `brew upgrade` su macOS. La Sua cassaforte viene conservata.
+Per impostazione predefinita, Hirzla non cerca aggiornamenti online e non La avvisa
+dell'uscita di una nuova versione. Per aggiornare una postazione, installi il file della nuova
+versione sopra quello precedente, oppure esegua `brew upgrade` su macOS. Su Windows e macOS può
+anche attivare l'[aggiornamento dall'applicazione](#mise-a-jour-depuis-une-source-configuree).
+La Sua cassaforte viene conservata.
 
 Le nuove versioni sono annunciate nella
 [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases) del repository. Ne legga
@@ -99,7 +101,45 @@ pacchetto, affinché il gestore di pacchetti resti aggiornato. Dettagli:
 
 ## Aggiornamento da una fonte configurata { #mise-a-jour-depuis-une-source-configuree }
 
-!!! warning "Non ancora disponibile"
-    Specificato (ADR 0094) ma non ancora sviluppato nel ramo di sviluppo. È previsto che
-    un'organizzazione possa designare una fonte di aggiornamento, disattivata per impostazione
-    predefinita; nulla di tutto ciò esiste nella versione 2.2.0.
+!!! note "Prossima versione"
+    Questa funzione (ADR 0094) arriva con la versione successiva alla 2.2.0.
+
+In **Impostazioni › Generali › Aggiornamento**, spunti **Cercare nuove versioni**. L'indirizzo
+proposto è quello delle versioni pubblicate su GitHub. Può sostituirlo con un mirror della Sua
+organizzazione: un indirizzo `https://` che termina con `/`.
+
+- Finché la casella non è spuntata, Hirzla non contatta alcun server.
+- Spuntata, Hirzla legge l'**avviso di versione** della fonte all'avvio, poi una volta al
+  giorno. Non invia né un identificativo della postazione né un identificativo della
+  cassaforte.
+- L'avviso è firmato con la chiave dell'editore di Hirzla, con una firma ibrida classica e
+  post-quantistica. Un avviso non firmato, modificato, scaduto o più vecchio di uno già
+  ricevuto viene ignorato.
+- Quando esiste una versione più recente, **Impostazioni** lo segnala. **Installa Hirzla … e
+  riavvia** scarica il programma di installazione, confronta la sua dimensione e la sua
+  impronta con l'avviso firmato, blocca le Sue casseforti, poi avvia il programma di
+  installazione del sistema: `msiexec` su Windows (con la consueta richiesta di
+  amministratore), Installer su macOS.
+- Su Linux, l'applicazione segnala la versione: la installi con il Suo gestore di pacchetti.
+
+Una fonte che non risponde per 30 giorni, o il cui avviso è scaduto, viene segnalata come
+«muta»: la verifichi, potrebbe essere stata interrotta o dirottata.
+
+### Per un amministratore { #pour-un-administrateur }
+
+La fonte può essere imposta o vietata, al di sopra dell'impostazione dell'utente:
+
+- **dalla politica dell'organizzazione**, in modalità Server: chiave `source_maj` del file di
+  `hirzla organisation proposer` (`aucune` o un indirizzo). Aggiorni prima tutte le
+  postazioni: una versione precedente non sa leggere questa regola e rifiuta di aprire la
+  cassaforte;
+- **dal file `mise-a-jour.conf`** della postazione, una sola riga `source = <indirizzo>` o
+  `source = aucune`:
+
+    | Sistema | Posizione |
+    | --- | --- |
+    | Windows | cartella di installazione di Hirzla (Program Files) |
+    | macOS | `/Library/Application Support/Hirzla/` (file di root) |
+    | Linux | `/etc/hirzla/` (file di root) |
+
+    Un file malformato vale `aucune`.

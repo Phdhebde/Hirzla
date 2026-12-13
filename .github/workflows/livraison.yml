@@ -22,7 +22,11 @@ name: Livraison
 #                        Hirzla.app of step 2 (macos-pkg.sh, ADR 0065), no disk image.
 #   6. authenticode-msi  optional, like step 3: Authenticode signature of the MSI. It changes
 #                        the MSI, not the files inside it, so the manifest stays valid.
-#   7. publish           bills of materials, extension, SHA256SUMS, Sigstore provenance, and a
+#   7. notices           environment `editeur` again (ADR 0094): one release notice per
+#                        platform, signed with the publisher key, naming the final installers
+#                        (the Authenticode-signed MSI when step 6 ran) with their SHA-384;
+#                        each one verified against HIRZLA_PUBLISHER_KEYS and the installers.
+#   8. publish           bills of materials, extension, SHA256SUMS, Sigstore provenance, and a
 #                        DRAFT release with every file. The publisher signs SHA256SUMS with
 #                        GPG, attaches SHA256SUMS.asc and publishes by hand: this workflow
 #                        never publishes a release.
@@ -35,7 +39,8 @@ name: Livraison
 # with the real ones.
 #
 # Secrets: HIRZLA_PUBLISHER_KEY (base64 of editeur.cle) and HIRZLA_PUBLISHER_KEY_ESSAI live in
-# the protected environment `editeur` and are read by ONE step of the manifests job only;
+# the protected environment `editeur` and are read by ONE step of the manifests job and ONE
+# step of the notices job only (ADR 0073, 0094);
 # SIGNPATH_API_TOKEN lives in the environment `signpath`. HIRZLA_PUBLISHER_KEYS and
 # HIRZLA_PUBLISHER_KEYS_ESSAI are repository variables holding public keys; every job takes
 # the keys of the mode from the version job, never from the variables directly. No secret
@@ -778,13 +783,125 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------------------
+  # Release notices (ADR 0094, docs/livraison.md § 8.1): what the desktop application reads
+  # from its update source. After authenticode-msi: a notice holds the SHA-384 of the final
+  # files. Same key handling as the manifests job: one step sees the key, then deletes it.
+  # ---------------------------------------------------------------------------------------
+  notices:
+    name: release notices (publisher key)
+    needs: [version, installers, authenticode-msi]
+    if: >-
+      !cancelled() && needs.installers.result == 'success' &&
+      (needs.authenticode-msi.result == 'success' || needs.authenticode-msi.result == 'skipped')
+    runs-on: ubuntu-24.04
+    environment: editeur
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ESSAI: ${{ needs.version.outputs.essai }}
+      HIRZLA_PUBLISHER_KEYS: ${{ needs.version.outputs.publisher_keys }}
+      AUTHENTICODE: ${{ needs.authenticode-msi.result == 'success' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: dl
+      # The files the draft will carry: .msi (signed when SignPath ran), .pkg, .deb and .rpm.
+      - name: Final installers
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p final/windows-x86_64 final/macos-aarch64 final/linux-x86_64
+          cp dl/installers-windows-x86_64/*.msi final/windows-x86_64/
+          if [ "$AUTHENTICODE" = "true" ]; then
+            msi=(dl/installers-windows-x86_64-signes/*.msi)
+            if [ "${#msi[@]}" -ne 1 ] || [ ! -f "final/windows-x86_64/$(basename "${msi[0]}")" ]; then
+              echo "::error::Signed MSI missing or renamed."
+              exit 1
+            fi
+            cp -f "${msi[0]}" final/windows-x86_64/
+          fi
+          cp dl/installers-macos-aarch64/*.pkg final/macos-aarch64/
+          cp dl/installers-linux-x86_64/*.deb dl/installers-linux-x86_64/*.rpm final/linux-x86_64/
+          for p in windows-x86_64 macos-aarch64 linux-x86_64; do
+            files=(final/$p/*)
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo "::error::No installer for $p."
+              exit 1
+            fi
+          done
+          ls -lR final
+      - name: Toolchain
+        run: rustup toolchain install
+      - name: Build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake
+      # From the tagged commit, before the key is decoded.
+      - name: hirzla-signer
+        run: cargo build --locked --release -p hirzla-release-signer
+      # The only step that sees the key. Each expression is empty outside its mode.
+      - name: Sign the release notices
+        shell: bash
+        env:
+          KEY_B64_REAL: ${{ needs.version.outputs.essai != 'true' && secrets.HIRZLA_PUBLISHER_KEY || '' }}
+          KEY_B64_ESSAI: ${{ needs.version.outputs.essai == 'true' && secrets.HIRZLA_PUBLISHER_KEY_ESSAI || '' }}
+        run: |
+          set +x
+          umask 077
+          key="$RUNNER_TEMP/editeur.cle"
+          trap 'rm -f "$key"' EXIT
+          if [ "$ESSAI" = "true" ]; then
+            name=HIRZLA_PUBLISHER_KEY_ESSAI key_b64="$KEY_B64_ESSAI"
+          else
+            name=HIRZLA_PUBLISHER_KEY key_b64="$KEY_B64_REAL"
+          fi
+          unset KEY_B64_REAL KEY_B64_ESSAI
+          if [ -z "$key_b64" ]; then
+            echo "::error::The secret $name of the environment 'editeur' is empty or missing (docs/guide-signature.md)."
+            exit 1
+          fi
+          if ! printf '%s' "$key_b64" | tr -d ' \r\n' | base64 -d > "$key" 2> /dev/null; then
+            echo "::error::The secret $name is not valid base64 (base64 of editeur.cle, docs/guide-signature.md)."
+            exit 1
+          fi
+          unset key_b64
+          signer="$GITHUB_WORKSPACE/target/release/hirzla-signer"
+          mkdir -p avis
+          for p in windows-x86_64 macos-aarch64 linux-x86_64; do
+            echo "Release notice $VERSION for $p"
+            "$signer" avis --cle "$key" --version "$VERSION" --plateforme "$p" \
+              --validite-jours 180 --sortie "avis/hirzla-avis-$p.avis" final/$p/*
+          done
+      - name: Delete the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/editeur.cle"
+      # Both signature components by a key of HIRZLA_PUBLISHER_KEYS, version, platform, and
+      # exactly the installers of the draft, same sizes and SHA-384.
+      - name: Verify the release notices
+        run: |
+          for p in windows-x86_64 macos-aarch64 linux-x86_64; do
+            target/release/hirzla-signer verifier --cles-hex "$HIRZLA_PUBLISHER_KEYS" \
+              --version "$VERSION" --plateforme "$p" --installeurs "final/$p" \
+              "avis/hirzla-avis-$p.avis"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avis
+          path: avis/
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------------------
   # Bills of materials, extension, fingerprints, provenance, and the draft release.
   # ---------------------------------------------------------------------------------------
   publish:
     name: draft release
-    needs: [version, manifests, installers, authenticode-msi]
+    needs: [version, manifests, installers, authenticode-msi, notices]
     if: >-
       !cancelled() && needs.manifests.result == 'success' && needs.installers.result == 'success' &&
+      needs.notices.result == 'success' &&
       (needs.authenticode-msi.result == 'success' || needs.authenticode-msi.result == 'skipped')
     runs-on: ubuntu-24.04
     permissions:
@@ -811,6 +928,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: signed
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: avis
           path: release
       # The three platforms; macOS as a .pkg, never a disk image (ADR 0065). Windows: the
       # Authenticode-signed MSI when SignPath signed it, under the same name.

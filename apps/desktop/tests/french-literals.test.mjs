@@ -14,7 +14,7 @@ import ts from "typescript";
 const js = fileURLToPath(new URL("../ui/js/", import.meta.url));
 
 // i18n.js holds the languages' own names (« Français »).
-const FILES = ["api.js", "app.js", "autotype.js", "dom.js", "folders.js", "form.js", "home.js", "palette.js", "prefs.js", "server.js", "tools.js", "vault.js", "vaults.js"];
+const FILES = ["api.js", "app.js", "autotype.js", "dom.js", "folders.js", "form.js", "home.js", "palette.js", "prefs.js", "server.js", "tools.js", "update.js", "vault.js", "vaults.js"];
 
 /** Literals that look French but are not shown: `file: [literal, …]`. */
 const ALLOWED = {

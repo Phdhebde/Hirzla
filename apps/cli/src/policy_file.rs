@@ -6,14 +6,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use hirzla_core::org::proto::{
-    AccountKind, OrgRules, Rules, APPROVAL_RANGE, AUTO_LOCK_RANGE, CLIPBOARD_RANGE, GRACE_RANGE,
-    MAX_UNLOCK_METHODS,
+    AccountKind, OrgRules, Rules, UpdateSource, APPROVAL_RANGE, AUTO_LOCK_RANGE, CLIPBOARD_RANGE,
+    GRACE_RANGE, MAX_UNLOCK_METHODS,
 };
 
 /// Largest file read.
 pub const MAX_FILE: u64 = 64 * 1024;
 
-const KEYS: [&str; 10] = [
+const KEYS: [&str; 11] = [
     "verrouillage_max",
     "verrouillage_veille",
     "verrouillage_session",
@@ -24,6 +24,7 @@ const KEYS: [&str; 10] = [
     "grace_max",
     "copie_entre_coffres",
     "export",
+    "source_maj",
 ];
 
 fn section(name: &str) -> Option<AccountKind> {
@@ -107,6 +108,14 @@ fn set(r: &mut Rules, key: &str, v: &str) -> Result<(), String> {
         "grace_max" => r.grace_max_s = Some(seconds(v, &GRACE_RANGE)?),
         "copie_entre_coffres" => r.cross_vault_copy = Some(yes_no(v)?),
         "export" => r.export = Some(yes_no(v)?),
+        // ADR 0094: « aucune » forbids the search for updates, an https:// address imposes it.
+        "source_maj" => {
+            r.update_source = Some(if v == "aucune" {
+                UpdateSource::Forbidden
+            } else {
+                UpdateSource::parse(v).map_err(|_| tr!("policy.bad_update_source", value = v))?
+            });
+        }
         _ => return Err(tr!("policy.unknown_key", key = key)),
     }
     Ok(())
@@ -178,15 +187,23 @@ mod tests {
              grace_max = 0\n\
              copie_entre_coffres = non\n\
              export = non\n\
+             source_maj = https://maj.exemple.fr/hirzla/\n\
              \n\
              [interne]\n\
+             source_maj = aucune\n\
              \n\
              [machine]\n\
              verrouillage_max = 86400\n",
         )
         .unwrap();
         assert_eq!(r.by_kind.len(), 3);
-        assert_eq!(r.by_kind[&1], Rules::default());
+        assert_eq!(
+            r.by_kind[&1],
+            Rules {
+                update_source: Some(UpdateSource::Forbidden),
+                ..Rules::default()
+            }
+        );
         let p = &r.by_kind[&2];
         assert_eq!(
             p,
@@ -201,6 +218,9 @@ mod tests {
                 grace_max_s: Some(0),
                 cross_vault_copy: Some(false),
                 export: Some(false),
+                update_source: Some(UpdateSource::Imposed(
+                    "https://maj.exemple.fr/hirzla/".to_owned()
+                )),
                 ..Rules::default()
             }
         );

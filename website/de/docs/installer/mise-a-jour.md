@@ -5,9 +5,11 @@ description: "Den Passwort-Manager Hirzla ohne Internet aktualisieren: neues Ins
 
 # Hirzla aktualisieren
 
-Hirzla sucht nie online nach Updates und weist Sie nicht auf eine neue Version hin. Um einen
-Rechner zu aktualisieren, installieren Sie die Datei der neuen Version über die alte oder führen
-unter macOS `brew upgrade` aus. Ihr Tresor bleibt erhalten.
+Standardmäßig sucht Hirzla nicht online nach Aktualisierungen und weist Sie nicht auf eine
+neue Version hin. Um einen Rechner zu aktualisieren, installieren Sie die Datei der neuen Version
+über die alte oder führen unter macOS `brew upgrade` aus. Unter Windows und macOS können Sie
+auch die [Aktualisierung aus der Anwendung](#mise-a-jour-depuis-une-source-configuree)
+aktivieren. Ihr Tresor bleibt erhalten.
 
 Neue Versionen werden auf der [Release-Seite](https://github.com/Phdhebde/Hirzla/releases) des
 Repositorys angekündigt. Lesen Sie die Versionshinweise: Sie geben an, ob zuerst der Server
@@ -98,9 +100,46 @@ in `Hirzla.app` abgewiesen: Verwenden Sie das `.pkg`. Mit deb oder rpm bevorzuge
 Paket, damit der Paketmanager auf dem aktuellen Stand bleibt. Einzelheiten:
 [Offline-Update](../cli/mise-a-jour.md).
 
-## Update aus einer konfigurierten Quelle { #mise-a-jour-depuis-une-source-configuree }
+## Aktualisierung aus einer konfigurierten Quelle { #mise-a-jour-depuis-une-source-configuree }
 
-!!! warning "Noch nicht verfügbar"
-    Spezifiziert (ADR 0094), aber noch nicht im Entwicklungszweig programmiert. Vorgesehen ist,
-    dass eine Organisation eine Updatequelle festlegen kann, standardmäßig deaktiviert; nichts
-    davon existiert in Version 2.2.0.
+!!! note "Nächste Version"
+    Diese Funktion (ADR 0094) kommt mit der Version nach 2.2.0.
+
+Aktivieren Sie unter **Einstellungen › Allgemein › Aktualisierung** das Kästchen **Nach neuen
+Versionen suchen**. Die vorgeschlagene Adresse ist die der auf GitHub veröffentlichten Versionen.
+Sie können sie durch einen Spiegel Ihrer Organisation ersetzen: eine `https://`-Adresse, die auf
+`/` endet.
+
+- Solange das Kästchen nicht aktiviert ist, kontaktiert Hirzla keinen Server.
+- Aktiviert liest Hirzla den **Versionshinweis** der Quelle beim Start und danach einmal
+  täglich. Es sendet weder eine Kennung des Rechners noch eine Kennung des Tresors.
+- Der Hinweis ist mit dem Herausgeberschlüssel von Hirzla signiert, hybrid klassisch und
+  Post-Quanten. Ein unsignierter, veränderter, abgelaufener oder älterer Hinweis als ein bereits
+  erhaltener wird ignoriert.
+- Gibt es eine neuere Version, zeigt **Einstellungen** dies an. **Hirzla … installieren und neu
+  starten** lädt das Installationsprogramm herunter, vergleicht Größe und Fingerabdruck mit dem
+  signierten Hinweis, sperrt Ihre Tresore und startet dann das Installationsprogramm des Systems:
+  `msiexec` unter Windows (mit der üblichen Administratorabfrage), Installer unter macOS.
+- Unter Linux meldet die Anwendung die Version: Installieren Sie sie über Ihre Paketverwaltung.
+
+Eine Quelle, die 30 Tage lang nicht antwortet oder deren Hinweis abgelaufen ist, wird als
+„stumm“ gemeldet: Prüfen Sie sie, sie kann abgeschaltet oder umgeleitet worden sein.
+
+### Für Administratoren { #pour-un-administrateur }
+
+Die Quelle kann über der Einstellung des Benutzers vorgegeben oder verboten werden:
+
+- **durch die Richtlinie der Organisation**, im Server-Modus: Schlüssel `source_maj` der Datei
+  für `hirzla organisation proposer` (`aucune` oder eine Adresse). Aktualisieren Sie zuerst
+  alle Rechner: Eine ältere Version kann diese Regel nicht lesen und verweigert das Öffnen des
+  Tresors;
+- **durch die Datei `mise-a-jour.conf`** des Rechners, eine einzige Zeile
+  `source = <Adresse>` oder `source = aucune`:
+
+    | System | Speicherort |
+    | --- | --- |
+    | Windows | Installationsordner von Hirzla (Program Files) |
+    | macOS | `/Library/Application Support/Hirzla/` (Datei von root) |
+    | Linux | `/etc/hirzla/` (Datei von root) |
+
+    Eine fehlerhafte Datei gilt als `aucune`.

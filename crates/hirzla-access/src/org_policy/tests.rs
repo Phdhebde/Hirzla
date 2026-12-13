@@ -49,6 +49,9 @@ fn full_rules_round_trip() {
         grace_max_s: Some(300),
         cross_vault_copy: Some(false),
         export: Some(false),
+        update_source: Some(UpdateSource::Imposed(
+            "https://maj.exemple.fr/hirzla/".to_owned(),
+        )),
         unknown: vec![],
     };
     let mut by_kind = BTreeMap::new();
@@ -100,7 +103,7 @@ fn unknown_kinds_and_keys_leave_the_operation_valid_but_unreadable() {
     let rules = Value::map(vec![
         (
             2,
-            rules_value(vec![(11, Value::text("futur")), (0, Value::Null)]),
+            rules_value(vec![(12, Value::text("futur")), (0, Value::Null)]),
         ),
         (7, rules_value(vec![(1, Value::Uint(60))])),
     ]);
@@ -283,4 +286,43 @@ proptest! {
             prop_assert_eq!(body.encode().unwrap(), bytes);
         }
     }
+}
+
+#[test]
+fn update_source_rule_is_strict() {
+    let decode_rule = |v: Value| Rules::from_value(&rules_value(vec![(RULE_UPDATE_SOURCE, v)]));
+    assert_eq!(
+        decode_rule(Value::text("")).unwrap().update_source,
+        Some(UpdateSource::Forbidden)
+    );
+    assert_eq!(
+        decode_rule(Value::text(
+            "https://github.com/Phdhebde/Hirzla/releases/latest/download/"
+        ))
+        .unwrap()
+        .update_source,
+        Some(UpdateSource::Imposed(
+            "https://github.com/Phdhebde/Hirzla/releases/latest/download/".to_owned()
+        ))
+    );
+    for bad in [
+        "http://exemple.fr/",
+        "https://exemple.fr",
+        "https:///",
+        "https://exemple.fr/a b/",
+        "https://exemple.fr/?x/",
+        "https://exemple.fr/#/",
+        "https://exemple.fr/\"/",
+        "https://exemple.fr/é/",
+        "ftp://exemple.fr/",
+    ] {
+        assert!(decode_rule(Value::text(bad)).is_err(), "{bad}");
+    }
+    let long = format!("https://exemple.fr/{}/", "a".repeat(MAX_UPDATE_SOURCE));
+    assert!(decode_rule(Value::text(&long)).is_err());
+    assert!(decode_rule(Value::Bool(false)).is_err());
+    // Known key: the policy stays readable.
+    let mut by_kind = BTreeMap::new();
+    by_kind.insert(1, decode_rule(Value::text("")).unwrap());
+    assert!(OrgRules { by_kind }.is_readable());
 }
