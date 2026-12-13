@@ -657,6 +657,7 @@ export default /** @type {Record<string, string>} */ ({
   "record.unsealed": "Dissigillato",
   "record.hiddenIn": "Nascosto tra {n} s",
   "record.copied": "Copiato: {label}. Gli appunti verranno cancellati tra {s} s.",
+  "record.siteOpened": "Sito di «{title}» aperto nel browser.",
   "record.noValue": "{label}: nessun valore.",
   "record.favorited": "Aggiunto ai preferiti.",
   "record.unfavorited": "Rimosso dai preferiti.",
