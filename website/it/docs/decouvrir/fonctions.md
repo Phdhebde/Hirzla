@@ -7,18 +7,18 @@ description: Tutte le funzioni del gestore di password Hirzla, con la versione d
 
 Questa pagina indica, per ogni funzione di Hirzla, se è disponibile e da quale versione, se
 arriva nella prossima versione o se non esiste ancora. È redatta a partire dal codice e dai
-file pubblicati della versione **2.2.0** (3 dicembre 2026).
+file pubblicati della versione **2.3.0** (13 dicembre 2026).
 
 ## Come leggere gli stati { #comment-lire-les-statuts }
 
 | Stato | Significato |
 | --- | --- |
 | **Disponibile (vX.Y)** | Presente nei file pubblicati dalla versione X.Y |
-| **Prossima versione** | Sviluppata sul ramo di sviluppo (`dev`), assente dalla 2.2.0 |
+| **Prossima versione** | Sviluppata sul ramo di sviluppo (`dev`), assente dalla 2.3.0 |
 | **Non ancora disponibile** | Specificata (ADR o specifica), non ancora sviluppata o non ancora integrata |
 | **In sviluppo** | Sviluppata, ma esclusa dai file pubblicati (app Android e iOS) |
 
-Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 e 2.2.0. La 2.0.0 non è
+Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0 e 2.3.0. La 2.0.0 non è
 mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arrivate con la
 **2.1.0**, e la tabella lo indica con «v2.1 (note 2.0)».
 
@@ -38,6 +38,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Preferiti, cestino, cronologia delle versioni e ripristino | Disponibile (v1.0) | |
 | Ricerca, palette ++ctrl+k++ | Disponibile (v1.0) | Palette raggruppata nella v2.1 |
 | Scorciatoie ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponibile (v1.0) | ++cmd++ su macOS |
+| Doppio clic su un segreto: apre il suo sito | Disponibile (v2.3) | Primo indirizzo `http` o `https`, nel browser del sistema |
 | Cartelle negli armadietti | Disponibile (v1.1) | Corretto nella v1.1.2 («Erreur inattendue» (*Errore imprevisto*) al clic) |
 | Armadietto personale | Disponibile (v1.0) | L'applicazione non crea né rinomina armadietti non condivisi |
 | Generatore: cinque modalità (caratteri, passphrase, pronunciabile, codice PIN, modello) e cinque profili | Disponibile (v1.0) | Generatore rapido sotto il campo della password nella v2.1 |
@@ -47,6 +48,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Kit di recupero (frammenti *t* su *n*) | Disponibile (v1.0) | |
 | Modifica della password principale | Disponibile (v1.0) | |
 | Impostazioni in tre schede (Général, Sécurité, Données) | Disponibile (v2.1) | |
+| Interfaccia in francese, inglese, spagnolo, italiano e tedesco | Disponibile (v2.3) | Impostazione «Lingua» («Sistema» per impostazione predefinita); estensione: lingua del browser; righe di comando: `HIRZLA_LANG`, poi le variabili POSIX; inglese se nessuna delle cinque lingue viene trovata. App Android e iOS ed elenco di parole del generatore in francese |
 | Più casseforti su un dispositivo: schede, palette comune | Disponibile (v2.1, note 2.0) | Fino a 16 casseforti, un nucleo per cassaforte |
 | Più casseforti: registrare, rinominare, rimuovere, scegliere la cassaforte predefinita | Disponibile (v2.1, note 2.0) | Solo da riga di comando (`hirzla coffres`) |
 | Eliminare una cassaforte dal dispositivo | Disponibile (v2.2) | Applicazione e `hirzla coffres supprimer` |
@@ -60,7 +62,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Appunti cancellati dopo un intervallo, esclusi dalla cronologia e dal cloud | Disponibile (v1.0) | 30 s per impostazione predefinita, se il contenuto non è cambiato |
 | Windows Hello, Touch ID | Disponibile (v1.1) | Disattivati per impostazione predefinita (crittografia classica); Touch ID corretto nella v1.1.1 |
 | Chiave di sicurezza FIDO2 (`hmac-secret`) | Disponibile (v1.1) | Windows, macOS, Linux; corretta su Windows 11 nella v1.1.2 |
-| Cassaforte legata alla postazione (Secure Enclave) | Disponibile (v2.1) | macOS, solo da riga di comando (`hirzla methods bind`); l'applicazione 2.2.0 la mostra come «Metodo sconosciuto» (corretto nella prossima versione) |
+| Cassaforte legata alla postazione (Secure Enclave) | Disponibile (v2.1) | macOS, solo da riga di comando (`hirzla methods bind`); mostrata come «Cassaforte legata al computer» nell'applicazione dalla 2.3.0 («Metodo sconosciuto» nella 2.2.0) |
 | Chip TPM | Non ancora disponibile | Specificato (ADR 0014, 0052), prototipo escluso dai file pubblicati |
 | Area di notifica | Disponibile (v1.0) | Stato di ciascuna cassaforte e «Blocca tutto» nella v2.1 |
 | Finestra di sblocco in formato ridotto | Non ancora disponibile | Specificata (ADR 0071 § 3) |
@@ -79,9 +81,9 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Passkey | Disponibile (v1.2) | Disattivate per impostazione predefinita; ES256 o Ed25519 |
 | Credenziali e passkey di ogni cassaforte sbloccata | Disponibile (v2.1, note 2.0) | |
 | Credenziali degli armadietti condivisi proposte per la compilazione | Disponibile (v2.2) | |
-| Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Prossima versione | |
-| «Salva e compila» una password generata | Prossima versione | |
-| Attivazione affidabile delle passkey quando il browser chiude la finestra | Prossima versione | |
+| Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Disponibile (v2.3) | |
+| «Salva e compila» una password generata | Disponibile (v2.3) | |
+| Attivazione affidabile delle passkey quando il browser chiude la finestra | Disponibile (v2.3) | |
 | Estensione negli store, pacchetto Firefox firmato, host nativo installato dal programma di installazione | Non ancora disponibile | Nessuno di questi elementi esiste oggi |
 
 ## Modalità Server, lato utente { #mode-serveur-cote-utilisateur }
@@ -98,7 +100,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Aggiungere un dispositivo al proprio account (registrazione del dispositivo) | Disponibile (v2.1, note 2.0) | Su una postazione, il dispositivo che si collega passa da `hirzla coffres enroler` |
 | «I Suoi dispositivi», revoca, elenco dei segreti da cambiare | Disponibile (v2.1) | |
 | Cancellazione degli armadietti condivisi di un dispositivo revocato | Disponibile (v2.1) | Misura cooperativa: un dispositivo rimasto offline non la applica |
-| Tipi di account e criterio dell'organizzazione | Prossima versione | Solo da riga di comando (`hirzla organisation`) |
+| Tipi di account e criterio dell'organizzazione | Disponibile (v2.3) | Solo da riga di comando (`hirzla organisation`) |
 | Schermate «Organisation» (*Organizzazione*) nell'applicazione | Non ancora disponibile | Specificate (`docs/api-locale.md` § 27.5, in francese) |
 | Gruppi e diritti per segreto | Non ancora disponibile | Specificati (ADR 0020), senza interfaccia né comando |
 | Registro dell'armadietto visibile al Revisore | Non ancora disponibile | Nessuna schermata |
@@ -117,7 +119,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Registro di audit concatenato e firmato, esportazione su file, `hirzla-audit-verify` | Disponibile (v1.0) | |
 | Limiti di connessione, conservazione configurabile delle operazioni tardive | Disponibile (v1.0) | |
 | Quote di risorse, blocco `hirzlad.lock` | Disponibile (v2.2) | |
-| Link di invito versione 2, armadietto del criterio | Prossima versione | Una postazione 2.2.0 rifiuta un link v2 |
+| Link di invito versione 2, armadietto del criterio | Disponibile (v2.3) | Una postazione 2.2.0 rifiuta un link v2; la directory dei dati passa alla versione 6, senza ritorno |
 | Trasporto syslog TLS verso un SIEM | Non ancora disponibile | Specificato (ADR 0022); esiste solo il formato |
 | Replica su tre nodi | Non ancora disponibile | Specificata (ADR 0029); un solo nodo |
 | Sigillo tramite HSM o TPM | Non ancora disponibile | Solo interfaccia (ADR 0028) |
@@ -132,8 +134,8 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | `SHA256SUMS`, provenienza Sigstore, distinte base CycloneDX | Disponibile (v1.0) | |
 | Manifesto degli eseguibili firmato con la chiave dell'editore | Disponibile (v1.0) | Verificato dal nucleo e da ciascun client |
 | Comando di aggiornamento offline (`hirzla mise-a-jour`) | Disponibile (v1.0) | Nessun pacchetto `.hirzla-maj` pubblicato ad oggi |
-| Aggiornamento da una fonte configurata | Non ancora disponibile | ADR 0094, non ancora integrato nel codice |
-| Solo licenza AGPL-3.0-or-later, senza opzione commerciale | In vigore sul repository dal 12 dicembre 2026; i file dalla 1.0.0 alla 2.2.0 dichiarano ancora la doppia licenza | ADR 0095; vedere [Licenza](../aide/licence.md) |
+| Aggiornamento dall'applicazione | Disponibile (v2.3) | Disattivato per impostazione predefinita; avviso firmato con la chiave dell'editore, impronta SHA-384 del programma di installazione verificata; su Linux, la versione viene solo segnalata. Vedere [Aggiornamenti](../installer/mise-a-jour.md) |
+| Solo licenza AGPL-3.0-or-later, senza opzione commerciale | In vigore dalla 2.3.0; i file dalla 1.0.0 alla 2.2.0 dichiarano ancora la doppia licenza | ADR 0095; vedere [Licenza](../aide/licence.md) |
 
 ## App mobili { #applications-mobiles }
 
@@ -149,7 +151,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 ## Limiti noti { #limites-connues }
 
 !!! warning "Limitazione"
-    Questi limiti valgono per la 2.2.0. Riprendono le note di rilascio e ciò che mostra il
+    Questi limiti valgono per la 2.3.0. Riprendono le note di rilascio e ciò che mostra il
     codice.
 
 - **Firma dei programmi di installazione**: né Authenticode su Windows, né firma Apple su

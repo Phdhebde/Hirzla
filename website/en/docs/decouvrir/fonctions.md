@@ -7,18 +7,18 @@ description: Every feature of the Hirzla password manager, with the version that
 
 For each Hirzla feature, this page states whether it is available and since which version,
 whether it is coming in the next version, or whether it does not exist yet. It is based on
-the code and the published files of version **2.2.0** (3 December 2026).
+the code and the published files of version **2.3.0** (13 December 2026).
 
 ## How to read the statuses { #comment-lire-les-statuts }
 
 | Status | Meaning |
 | --- | --- |
 | **Available (vX.Y)** | Present in the published files since version X.Y |
-| **Next version** | Implemented on the development branch (`dev`), not in 2.2.0 |
+| **Next version** | Implemented on the development branch (`dev`), not in 2.3.0 |
 | **Not yet available** | Specified (ADR or specification), not yet implemented or not yet integrated |
 | **In development** | Implemented, but not among the published files (Android and iOS apps) |
 
-The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 and 2.2.0. Version 2.0.0
+The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0 and 2.3.0. Version 2.0.0
 was never published: the features described in its release notes arrived with **2.1.0**,
 and the table shows this as “v2.1, 2.0 notes”.
 
@@ -38,6 +38,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Favourites, trash, version history and restore | Available (v1.0) | |
 | Search, ++ctrl+k++ palette | Available (v1.0) | Palette grouped in v2.1 |
 | ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ shortcuts | Available (v1.0) | ++cmd++ on macOS |
+| Double-click on a secret: opens its site | Available (v2.3) | First `http` or `https` address, in the system browser |
 | Folders in lockers | Available (v1.1) | Fixed in v1.1.2 (“Erreur inattendue” (*Unexpected error*) on click) |
 | Personal locker | Available (v1.0) | The application neither creates nor renames non-shared lockers |
 | Generator: five modes (characters, passphrase, pronounceable, PIN code, pattern) and five profiles | Available (v1.0) | Quick generator below the password field in v2.1 |
@@ -47,6 +48,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Recovery kit (*t* of *n* shares) | Available (v1.0) | |
 | Changing the master password | Available (v1.0) | |
 | Settings in three tabs (General, Security, Data) | Available (v2.1) | |
+| Interface in French, English, Spanish, Italian and German | Available (v2.3) | “Language” setting (“System” by default); extension: browser language; command lines: `HIRZLA_LANG`, then the POSIX variables; English when none of the five languages is found. Android and iOS apps and the generator word list in French |
 | Several vaults on one device: tabs, shared palette | Available (v2.1, 2.0 notes) | Up to 16 vaults, one core per vault |
 | Several vaults: register, rename, remove, choose the default vault | Available (v2.1, 2.0 notes) | From the command line only (`hirzla coffres`) |
 | Delete a vault from the device | Available (v2.2) | Application and `hirzla coffres supprimer` |
@@ -60,7 +62,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Clipboard cleared after a delay, excluded from history and the cloud | Available (v1.0) | 30 s by default, if it has not changed |
 | Windows Hello, Touch ID | Available (v1.1) | Disabled by default (classical cryptography); Touch ID fixed in v1.1.1 |
 | FIDO2 security key (`hmac-secret`) | Available (v1.1) | Windows, macOS, Linux; fixed on Windows 11 in v1.1.2 |
-| Device-bound vault (Secure Enclave) | Available (v2.1) | macOS, from the command line only (`hirzla methods bind`); the 2.2.0 application shows it as “Unknown method” (fixed in the next version) |
+| Device-bound vault (Secure Enclave) | Available (v2.1) | macOS, from the command line only (`hirzla methods bind`); shown as “Vault bound to this computer” in the application since 2.3.0 (“Unknown method” in 2.2.0) |
 | TPM chip | Not yet available | Specified (ADR 0014, 0052), prototype not among the published files |
 | System tray | Available (v1.0) | State of each vault and “Lock all” in v2.1 |
 | Reduced-size unlock window | Not yet available | Specified (ADR 0071 § 3) |
@@ -79,9 +81,9 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Passkeys | Available (v1.2) | Disabled by default; ES256 or Ed25519 |
 | Credentials and passkeys from every unlocked vault | Available (v2.1, 2.0 notes) | |
 | Credentials from shared lockers offered for filling | Available (v2.2) | |
-| Choice of locker and folder when saving (credentials and passkey) | Next version | |
-| “Save and fill” for a generated password | Next version | |
-| Reliable passkey activation when the browser closes the window | Next version | |
+| Choice of locker and folder when saving (credentials and passkey) | Available (v2.3) | |
+| “Save and fill” for a generated password | Available (v2.3) | |
+| Reliable passkey activation when the browser closes the window | Available (v2.3) | |
 | Extension in the stores, signed Firefox package, native host installed by the installer | Not yet available | None of these exists today |
 
 ## Server mode, user side { #mode-serveur-cote-utilisateur }
@@ -98,7 +100,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Add a device to your account (enrolment) | Available (v2.1, 2.0 notes) | On a workstation, the joining device goes through `hirzla coffres enroler` |
 | “Your devices”, revocation, list of secrets to change | Available (v2.1) | |
 | Erasure of shared lockers from a revoked device | Available (v2.1) | Cooperative measure: a device that stays offline does not apply it |
-| Account types and organisation policy | Next version | From the command line only (`hirzla organisation`) |
+| Account types and organisation policy | Available (v2.3) | From the command line only (`hirzla organisation`) |
 | “Organisation” screens in the application | Not yet available | Specified (`docs/api-locale.md` § 27.5, in French) |
 | Groups and per-secret rights | Not yet available | Specified (ADR 0020), with no interface or command |
 | Locker log visible to the Auditor | Not yet available | No screen |
@@ -117,7 +119,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Chained, signed audit log, export to file, `hirzla-audit-verify` | Available (v1.0) | |
 | Connection limits, configurable retention of late operations | Available (v1.0) | |
 | Resource quotas, `hirzlad.lock` lock | Available (v2.2) | |
-| Version 2 invitation link, policy locker | Next version | A 2.2.0 workstation refuses a v2 link |
+| Version 2 invitation link, policy locker | Available (v2.3) | A 2.2.0 workstation refuses a v2 link; the data directory moves to version 6, irreversibly |
 | Syslog TLS transport to a SIEM | Not yet available | Specified (ADR 0022); only the format exists |
 | Three-node replication | Not yet available | Specified (ADR 0029); a single node |
 | HSM or TPM seal | Not yet available | Interface only (ADR 0028) |
@@ -132,8 +134,8 @@ and the table shows this as “v2.1, 2.0 notes”.
 | `SHA256SUMS`, Sigstore provenance, CycloneDX bills of materials | Available (v1.0) | |
 | Executables manifest signed with the publisher key | Available (v1.0) | Verified by the core and by each client |
 | Offline update command (`hirzla mise-a-jour`) | Available (v1.0) | No `.hirzla-maj` package published to date |
-| Update from a configured source | Not yet available | ADR 0094, not yet integrated into the code |
-| AGPL-3.0-or-later licence only, with no commercial option | In force in the repository since 12 December 2026; files 1.0.0 to 2.2.0 still state the dual licence | ADR 0095; see [Licence](../aide/licence.md) |
+| Update from the application | Available (v2.3) | Disabled by default; notice signed by the publisher key, SHA-384 of the installer checked; on Linux, the version is only reported. See [Updates](../installer/mise-a-jour.md) |
+| AGPL-3.0-or-later licence only, with no commercial option | In force since 2.3.0; files 1.0.0 to 2.2.0 still state the dual licence | ADR 0095; see [Licence](../aide/licence.md) |
 
 ## Mobile apps { #applications-mobiles }
 
@@ -149,7 +151,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 ## Known limitations { #limites-connues }
 
 !!! warning "Limitation"
-    These limitations apply to 2.2.0. They are taken from the release notes and from what the
+    These limitations apply to 2.3.0. They are taken from the release notes and from what the
     code shows.
 
 - **Installer signing**: no Authenticode on Windows, no Apple signature on macOS. SmartScreen

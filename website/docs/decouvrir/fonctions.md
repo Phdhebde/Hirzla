@@ -7,18 +7,18 @@ description: Toutes les fonctions du gestionnaire de mots de passe Hirzla, avec 
 
 Cette page dit, pour chaque fonction de Hirzla, si elle est disponible et depuis quelle
 version, si elle arrive dans la prochaine version, ou si elle n'existe pas encore. Elle est
-établie à partir du code et des fichiers publiés de la version **2.2.0** (3 décembre 2026).
+établie à partir du code et des fichiers publiés de la version **2.3.0** (13 décembre 2026).
 
 ## Comment lire les statuts
 
 | Statut | Signification |
 | --- | --- |
 | **Disponible (vX.Y)** | Présente dans les fichiers publiés depuis la version X.Y |
-| **Prochaine version** | Codée sur la branche de développement (`dev`), absente de la 2.2.0 |
+| **Prochaine version** | Codée sur la branche de développement (`dev`), absente de la 2.3.0 |
 | **Pas encore disponible** | Spécifiée (ADR ou spécification), pas encore codée ou pas encore intégrée |
 | **En développement** | Codée, mais hors des fichiers publiés (applications Android et iOS) |
 
-Les versions publiées sont 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0 et 2.2.0. La 2.0.0 n'a
+Les versions publiées sont 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0 et 2.3.0. La 2.0.0 n'a
 jamais été publiée : les fonctions décrites dans ses notes de version sont arrivées avec la
 **2.1.0**, et le tableau l'indique par « v2.1 (notes 2.0) ».
 
@@ -38,6 +38,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Favoris, corbeille, historique des versions et restauration | Disponible (v1.0) | |
 | Recherche, palette ++ctrl+k++ | Disponible (v1.0) | Palette groupée en v2.1 |
 | Raccourcis ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponible (v1.0) | ++cmd++ sous macOS |
+| Double-clic sur un secret : ouvre son site | Disponible (v2.3) | Première adresse `http` ou `https`, dans le navigateur du système |
 | Dossiers dans les casiers | Disponible (v1.1) | Corrigé en v1.1.2 (« Erreur inattendue » au clic) |
 | Casier personnel | Disponible (v1.0) | L'application ne crée ni ne renomme de casier non partagé |
 | Générateur : cinq modes (caractères, phrase de passe, prononçable, code PIN, modèle) et cinq profils | Disponible (v1.0) | Générateur rapide sous le champ du mot de passe en v2.1 |
@@ -47,6 +48,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Kit de recouvrement (parts *t* parmi *n*) | Disponible (v1.0) | |
 | Changement du mot de passe maître | Disponible (v1.0) | |
 | Réglages en trois onglets (Général, Sécurité, Données) | Disponible (v2.1) | |
+| Interface en français, anglais, espagnol, italien et allemand | Disponible (v2.3) | Réglage « Langue » (« Système » par défaut) ; extension : langue du navigateur ; lignes de commande : `HIRZLA_LANG`, puis les variables POSIX ; anglais si aucune des cinq langues n'est trouvée. Applications Android et iOS et liste de mots du générateur en français |
 | Plusieurs coffres sur un appareil : onglets, palette commune | Disponible (v2.1, notes 2.0) | Jusqu'à 16 coffres, un noyau par coffre |
 | Plusieurs coffres : inscrire, renommer, retirer, choisir le coffre par défaut | Disponible (v2.1, notes 2.0) | En ligne de commande seulement (`hirzla coffres`) |
 | Supprimer un coffre de l'appareil | Disponible (v2.2) | Application et `hirzla coffres supprimer` |
@@ -60,7 +62,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Presse-papiers effacé après délai, exclu de l'historique et du nuage | Disponible (v1.0) | 30 s par défaut, s'il n'a pas changé |
 | Windows Hello, Touch ID | Disponible (v1.1) | Désactivés par défaut (cryptographie classique) ; Touch ID corrigé en v1.1.1 |
 | Clé de sécurité FIDO2 (`hmac-secret`) | Disponible (v1.1) | Windows, macOS, Linux ; corrigé sous Windows 11 en v1.1.2 |
-| Coffre lié au poste (Secure Enclave) | Disponible (v2.1) | macOS, en ligne de commande seulement (`hirzla methods bind`) ; l'application 2.2.0 l'affiche « Méthode inconnue » (corrigé dans la prochaine version) |
+| Coffre lié au poste (Secure Enclave) | Disponible (v2.1) | macOS, en ligne de commande seulement (`hirzla methods bind`) ; affiché « Coffre lié au poste » dans l'application depuis la 2.3.0 (« Méthode inconnue » en 2.2.0) |
 | Puce TPM | Pas encore disponible | Spécifiée (ADR 0014, 0052), prototype hors des fichiers publiés |
 | Zone de notification | Disponible (v1.0) | État de chaque coffre et « Tout verrouiller » en v2.1 |
 | Fenêtre de déverrouillage en taille réduite | Pas encore disponible | Spécifiée (ADR 0071 § 3) |
@@ -79,9 +81,9 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Clés d'accès (passkeys) | Disponible (v1.2) | Désactivées par défaut ; ES256 ou Ed25519 |
 | Identifiants et clés d'accès de chaque coffre ouvert | Disponible (v2.1, notes 2.0) | |
 | Identifiants des casiers partagés proposés au remplissage | Disponible (v2.2) | |
-| Choix du casier et du dossier à l'enregistrement (identifiant et clé d'accès) | Prochaine version | |
-| « Enregistrer et remplir » un mot de passe généré | Prochaine version | |
-| Activation fiable des clés d'accès quand le navigateur ferme la fenêtre | Prochaine version | |
+| Choix du casier et du dossier à l'enregistrement (identifiant et clé d'accès) | Disponible (v2.3) | |
+| « Enregistrer et remplir » un mot de passe généré | Disponible (v2.3) | |
+| Activation fiable des clés d'accès quand le navigateur ferme la fenêtre | Disponible (v2.3) | |
 | Extension sur les boutiques, paquet Firefox signé, hôte natif posé par l'installeur | Pas encore disponible | Aucun de ces éléments n'existe aujourd'hui |
 
 ## Mode Serveur, côté utilisateur
@@ -98,7 +100,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Ajouter un appareil à son compte (enrôlement) | Disponible (v2.1, notes 2.0) | Sur un poste, l'appareil qui rejoint passe par `hirzla coffres enroler` |
 | « Vos appareils », révocation, liste des secrets à changer | Disponible (v2.1) | |
 | Effacement des casiers partagés d'un appareil révoqué | Disponible (v2.1) | Mesure coopérative : un appareil resté hors ligne ne l'applique pas |
-| Types de compte et politique d'organisation | Prochaine version | En ligne de commande seulement (`hirzla organisation`) |
+| Types de compte et politique d'organisation | Disponible (v2.3) | En ligne de commande seulement (`hirzla organisation`) |
 | Écrans « Organisation » dans l'application | Pas encore disponible | Spécifiés (`docs/api-locale.md` § 27.5) |
 | Groupes et droits par secret | Pas encore disponible | Spécifiés (ADR 0020), sans interface ni commande |
 | Journal du casier visible par l'Auditeur | Pas encore disponible | Aucun écran |
@@ -117,7 +119,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Journal d'audit chaîné et signé, export par fichier, `hirzla-audit-verify` | Disponible (v1.0) | |
 | Bornes de connexion, rétention configurable des opérations tardives | Disponible (v1.0) | |
 | Quotas de ressources, verrou `hirzlad.lock` | Disponible (v2.2) | |
-| Lien d'invitation version 2, casier de politique | Prochaine version | Un poste 2.2.0 refuse un lien v2 |
+| Lien d'invitation version 2, casier de politique | Disponible (v2.3) | Un poste 2.2.0 refuse un lien v2 ; le répertoire de données passe en version 6, sans retour |
 | Transport syslog TLS vers un SIEM | Pas encore disponible | Spécifié (ADR 0022) ; seul le format existe |
 | Réplication sur trois nœuds | Pas encore disponible | Spécifiée (ADR 0029) ; un seul nœud |
 | Sceau par HSM ou TPM | Pas encore disponible | Interface seulement (ADR 0028) |
@@ -132,8 +134,8 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | `SHA256SUMS`, provenance Sigstore, nomenclatures CycloneDX | Disponible (v1.0) | |
 | Manifeste des exécutables signé par la clé d'éditeur | Disponible (v1.0) | Vérifié par le noyau et par chaque client |
 | Commande de mise à jour hors ligne (`hirzla mise-a-jour`) | Disponible (v1.0) | Aucun paquet `.hirzla-maj` publié à ce jour |
-| Mise à jour depuis une source configurée | Pas encore disponible | ADR 0094, pas encore intégré au code |
-| Licence AGPL-3.0-or-later seule, sans option commerciale | En vigueur sur le dépôt depuis le 12 décembre 2026 ; les fichiers 1.0.0 à 2.2.0 annoncent encore la double licence | ADR 0095 ; voir [Licence](../aide/licence.md) |
+| Mise à jour depuis l'application | Disponible (v2.3) | Désactivée par défaut ; avis signé par la clé d'éditeur, empreinte SHA-384 de l'installeur vérifiée ; sous Linux, la version est seulement signalée. Voir [Mises à jour](../installer/mise-a-jour.md) |
+| Licence AGPL-3.0-or-later seule, sans option commerciale | En vigueur depuis la 2.3.0 ; les fichiers 1.0.0 à 2.2.0 annoncent encore la double licence | ADR 0095 ; voir [Licence](../aide/licence.md) |
 
 ## Applications mobiles
 
@@ -149,7 +151,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 ## Limites connues
 
 !!! warning "Limite"
-    Ces limites valent pour la 2.2.0. Elles reprennent les notes de version et ce que montre
+    Ces limites valent pour la 2.3.0. Elles reprennent les notes de version et ce que montre
     le code.
 
 - **Signature des installeurs** : ni Authenticode sous Windows, ni signature Apple sous macOS.
