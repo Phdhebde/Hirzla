@@ -110,16 +110,10 @@ impl Columns {
             }
         }
         if c.password.is_none() && c.notes.is_none() {
-            return Err(DesktopError::Import(
-                "Colonnes non reconnues : la première ligne doit nommer au moins une colonne \
-                 « mot de passe » (password) ou « notes ».",
-            ));
+            return Err(DesktopError::Import("import.columns_secret"));
         }
         if c.title.is_none() && c.url.is_none() && c.username.is_none() {
-            return Err(DesktopError::Import(
-                "Colonnes non reconnues : la première ligne doit nommer une colonne « titre » \
-                 (title, name), « url » ou « identifiant » (username).",
-            ));
+            return Err(DesktopError::Import("import.columns_title"));
         }
         Ok(c)
     }
@@ -282,14 +276,12 @@ impl Sink for crate::link::CoreLink {
 
 fn csv_error(e: CsvError) -> DesktopError {
     DesktopError::Import(match e {
-        CsvError::UnterminatedQuote(_) => {
-            "Fichier refusé : un guillemet ouvert n'est jamais fermé."
-        }
-        CsvError::StrayQuote(_) => "Fichier refusé : guillemet mal placé dans une cellule.",
-        CsvError::TooManyRows => "Fichier refusé : plus de 100 000 lignes.",
-        CsvError::TooManyColumns(_) => "Fichier refusé : plus de 64 colonnes.",
-        CsvError::CellTooLong(_) => "Fichier refusé : une cellule dépasse 1 Mio.",
-        CsvError::Empty => "Fichier vide.",
+        CsvError::UnterminatedQuote(_) => "import.unterminated_quote",
+        CsvError::StrayQuote(_) => "import.stray_quote",
+        CsvError::TooManyRows => "import.too_many_rows",
+        CsvError::TooManyColumns(_) => "import.too_many_columns",
+        CsvError::CellTooLong(_) => "import.cell_too_long",
+        CsvError::Empty => "import.empty",
     })
 }
 
@@ -305,7 +297,7 @@ pub fn import_csv_text(text: &str, sink: &mut impl Sink) -> Result<ImportReport,
     let rows = csv::parse(text, csv::guess_separator(text)).map_err(csv_error)?;
     let (header, rows) = rows
         .split_first()
-        .ok_or(DesktopError::Import("Fichier vide."))?;
+        .ok_or(DesktopError::Import("import.empty"))?;
     let cols = Columns::from_header(header)?;
     let mut report = ImportReport::default();
     for row in rows {
@@ -331,11 +323,11 @@ pub fn import_csv_text(text: &str, sink: &mut impl Sink) -> Result<ImportReport,
 /// # Errors
 /// [`DesktopError::Import`].
 pub fn read_file(path: &Path) -> Result<Zeroizing<String>, DesktopError> {
-    let unreadable = DesktopError::Import("Le fichier ne peut pas être lu.");
+    let unreadable = DesktopError::Import("import.unreadable");
     let mut file = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
     let len = file.metadata().map_err(|_| unreadable.clone())?.len();
     if len > MAX_FILE {
-        return Err(DesktopError::Import("Fichier refusé : plus de 32 Mio."));
+        return Err(DesktopError::Import("import.too_large"));
     }
     let cap = usize::try_from(len).map_err(|_| unreadable.clone())?;
     let mut bytes = Zeroizing::new(Vec::with_capacity(cap.saturating_add(1)));
@@ -348,8 +340,7 @@ pub fn read_file(path: &Path) -> Result<Zeroizing<String>, DesktopError> {
     if bytes.len() > cap {
         return Err(unreadable);
     }
-    let text = std::str::from_utf8(&bytes)
-        .map_err(|_| DesktopError::Import("Fichier refusé : il n'est pas encodé en UTF-8."))?;
+    let text = std::str::from_utf8(&bytes).map_err(|_| DesktopError::Import("import.not_utf8"))?;
     let mut out = Zeroizing::new(String::with_capacity(text.len()));
     out.push_str(text);
     Ok(out)

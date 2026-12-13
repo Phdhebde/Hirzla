@@ -1,0 +1,13 @@
+---
+/** Guides in es (/es/guias/<slug>/): only the guides of this language. */
+import GuidePage from '../../../components/guides/GuidePage.astro';
+import { allGuides, guideLang, guideSlug, type Guide } from '../../../lib/guides';
+
+export async function getStaticPaths() {
+  const all = await allGuides();
+  return all.filter((g) => guideLang(g) === 'es').map((g) => ({ params: { slug: guideSlug(g) }, props: { guide: g, all } }));
+}
+interface Props { guide: Guide; all: Guide[] }
+const { guide, all } = Astro.props;
+---
+<GuidePage guide={guide} all={all} />

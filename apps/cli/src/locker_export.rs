@@ -15,36 +15,20 @@ use crate::args::LockerCommand;
 use crate::{client_message, hex, refusal_message, say, term, Session};
 
 fn unexpected() -> String {
-    "réponse non valide du noyau.".into()
+    tr!("client.protocol")
 }
 
 fn export_message(code: ExportCode) -> String {
     match code {
-        ExportCode::PasswordWeak => format!(
-            "mot de passe trop faible : au moins {MIN_PASSWORD_CHARS} caractères, dont 8 \
-             différents. Sans --mot-de-passe, une phrase de passe est tirée pour vous."
-        ),
-        ExportCode::KeyRejected => {
-            "mot de passe incorrect, ou fichier d'export altéré : rien n'a été importé.".into()
-        }
-        ExportCode::Malformed => {
-            "ce fichier n'est pas un export de casier Hirzla lisible : rien n'a été importé.".into()
-        }
-        ExportCode::TooLarge => "export trop volumineux (256 Mio au plus).".into(),
-        ExportCode::FileExists => {
-            "ce fichier existe déjà : choisissez un autre nom, rien n'est remplacé.".into()
-        }
-        ExportCode::Unsupported => "ce casier ne peut pas être exporté : un casier partagé \
-             par le serveur ne s'exporte pas dans cette version, et un export d'une version \
-             plus récente de Hirzla ne s'importe pas."
-            .into(),
-        ExportCode::General(ErrorCode::NotFound) => "casier ou fichier introuvable.".into(),
-        ExportCode::General(ErrorCode::InvalidInput) => {
-            "valeur refusée : chemin non absolu, nom de casier vide ou trop long.".into()
-        }
-        ExportCode::General(ErrorCode::Unauthorized) => {
-            "accès refusé : ce programme n'est pas autorisé à exporter ou importer.".into()
-        }
+        ExportCode::PasswordWeak => tr!("export.weak", min = MIN_PASSWORD_CHARS),
+        ExportCode::KeyRejected => tr!("export.key_rejected"),
+        ExportCode::Malformed => tr!("export.malformed"),
+        ExportCode::TooLarge => tr!("export.too_large"),
+        ExportCode::FileExists => tr!("export.file_exists"),
+        ExportCode::Unsupported => tr!("export.unsupported"),
+        ExportCode::General(ErrorCode::NotFound) => tr!("export.not_found"),
+        ExportCode::General(ErrorCode::InvalidInput) => tr!("export.invalid"),
+        ExportCode::General(ErrorCode::Unauthorized) => tr!("export.unauthorized"),
         ExportCode::General(code) => refusal_message(&ErrorReply::new(code)),
     }
 }
@@ -84,35 +68,31 @@ fn resolve_locker(c: &mut Client, typed: &str) -> Result<Id16, String> {
         .collect();
     match hits.as_slice() {
         [one] => Ok(one.id),
-        [] => Err(format!("casier introuvable : {typed}.")),
-        _ => {
-            Err("plusieurs casiers correspondent : précisez avec le début de l'identifiant.".into())
-        }
+        [] => Err(tr!("folder.locker_not_found", locker = typed)),
+        _ => Err(tr!("folder.lockers_ambiguous")),
     }
 }
 
 /// The absolute path of a file that does not exist yet: its directory must.
 fn new_file_path(file: &Path) -> Result<String, String> {
-    let name = file
-        .file_name()
-        .ok_or_else(|| "nom de fichier attendu.".to_owned())?;
+    let name = file.file_name().ok_or_else(|| tr!("export.file_name"))?;
     let dir = match file.parent() {
         Some(d) if !d.as_os_str().is_empty() => d.to_path_buf(),
         _ => PathBuf::from("."),
     };
-    let dir = std::fs::canonicalize(dir).map_err(|_| "dossier introuvable.".to_owned())?;
+    let dir = std::fs::canonicalize(dir).map_err(|_| tr!("export.no_dir"))?;
     dir.join(name)
         .to_str()
         .map(str::to_owned)
-        .ok_or_else(|| "chemin non valide (UTF-8 attendu).".to_owned())
+        .ok_or_else(|| tr!("export.not_utf8"))
 }
 
 fn existing_file_path(file: &Path) -> Result<String, String> {
     std::fs::canonicalize(file)
-        .map_err(|_| "fichier introuvable.".to_owned())?
+        .map_err(|_| tr!("export.no_file"))?
         .to_str()
         .map(str::to_owned)
-        .ok_or_else(|| "chemin non valide (UTF-8 attendu).".to_owned())
+        .ok_or_else(|| tr!("export.not_utf8"))
 }
 
 /// `casier exporter` and `casier importer`.
@@ -127,12 +107,12 @@ pub fn run(session: &Session, command: &LockerCommand) -> Result<(), String> {
             let mut c = session.connect(false)?;
             let locker = resolve_locker(&mut c, locker)?;
             let password = if *choose_password {
-                let p = term::read_secret("Mot de passe de l'export : ", true, MAX_PASSWORD)?;
+                let p = term::read_secret(&tr!("prompt.export_password"), true, MAX_PASSWORD)?;
                 Some(p)
             } else {
                 None
             };
-            eprintln!("Chiffrement du casier… (cela peut prendre quelques secondes)");
+            eprintln!("{}", tr!("export.encrypting"));
             let ExportReply::Exported { password, report } = call(
                 &mut c,
                 &ExportRequest::LockerExport {
@@ -144,38 +124,31 @@ pub fn run(session: &Session, command: &LockerCommand) -> Result<(), String> {
             else {
                 return Err(unexpected());
             };
-            say(&format!(
-                "Export écrit : {path} ({} secret(s), {} pièce(s) jointe(s)).",
-                report.secrets, report.attachments
+            say(&tr!(
+                "export.written",
+                path = path,
+                secrets = trn!("count.secrets", report.secrets),
+                attachments = trn!("count.attachments", report.attachments)
             ));
             if report.trashed > 0 {
-                say(&format!(
-                    "{} secret(s) de la corbeille non exporté(s).",
-                    report.trashed
-                ));
+                say(&trn!("export.trashed", report.trashed));
             }
             if report.links_dropped > 0 {
-                say(&format!(
-                    "{} lien(s) vers un autre casier retiré(s).",
-                    report.links_dropped
-                ));
+                say(&trn!("export.links_dropped", report.links_dropped));
             }
             if let Some(phrase) = password {
                 // On the error output, never on the standard output that a script may keep.
-                eprintln!("Phrase de passe de l'export (affichée une seule fois) :");
+                eprintln!("{}", tr!("export.phrase"));
                 eprintln!("  {}", phrase.as_str());
             }
-            eprintln!(
-                "Transmettez le mot de passe par un autre canal que le fichier. Quiconque a \
-                 les deux lit tout le casier, et l'export ne se révoque pas."
-            );
+            eprintln!("{}", tr!("export.other_channel"));
             Ok(())
         }
         LockerCommand::Import { file, name } => {
             let path = existing_file_path(file)?;
             let mut c = session.connect(false)?;
-            let password = term::read_secret("Mot de passe de l'export : ", false, MAX_PASSWORD)?;
-            eprintln!("Déchiffrement de l'export… (cela peut prendre quelques secondes)");
+            let password = term::read_secret(&tr!("prompt.export_password"), false, MAX_PASSWORD)?;
+            eprintln!("{}", tr!("export.decrypting"));
             let ExportReply::Imported { locker, report } = call(
                 &mut c,
                 &ExportRequest::LockerImport {
@@ -187,20 +160,17 @@ pub fn run(session: &Session, command: &LockerCommand) -> Result<(), String> {
             else {
                 return Err(unexpected());
             };
-            say(&format!(
-                "Casier importé ({}) : {} secret(s), {} pièce(s) jointe(s).",
-                hex(&locker[..4]),
-                report.secrets,
-                report.attachments
+            say(&tr!(
+                "export.imported",
+                id = hex(&locker[..4]),
+                secrets = trn!("count.secrets", report.secrets),
+                attachments = trn!("count.attachments", report.attachments)
             ));
             if report.folders > 0 {
-                say(&format!("{} dossier(s) recréé(s).", report.folders));
+                say(&trn!("export.folders", report.folders));
             }
             if report.refused > 0 {
-                say(&format!(
-                    "{} élément(s) non repris (étiquette trop longue ou trop nombreuses).",
-                    report.refused
-                ));
+                say(&trn!("export.refused", report.refused));
             }
             Ok(())
         }

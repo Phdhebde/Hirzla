@@ -6,6 +6,7 @@
 import { api } from './lib/actions.js';
 import { sanitizeTargets } from './lib/decide.js';
 import { bindDestination } from './lib/destination.js';
+import { localizePage, t } from './lib/i18n.js';
 import { passkeyMessage } from './lib/passkey.js';
 
 const $ = (id) => document.getElementById(id);
@@ -59,12 +60,12 @@ function renderAccounts(candidates) {
     badge.textContent = ((c.displayName || c.userName || c.title).trim()[0] ?? '?').toUpperCase();
     const names = document.createElement('span');
     names.className = 'names';
-    const t = document.createElement('span');
-    t.className = 'title';
-    t.textContent = c.userName || c.displayName || c.title;
-    names.append(t);
+    const title = document.createElement('span');
+    title.className = 'title';
+    title.textContent = c.userName || c.displayName || c.title;
+    names.append(title);
     const sub = c.displayName && c.userName ? c.displayName : c.title;
-    if (sub && sub !== t.textContent) {
+    if (sub && sub !== title.textContent) {
       const u = document.createElement('span');
       u.className = 'user';
       u.textContent = sub;
@@ -74,12 +75,12 @@ function renderAccounts(candidates) {
     if (c.alias) {
       const v = document.createElement('span');
       v.className = 'user';
-      v.textContent = `Coffre : ${c.alias}`;
+      v.textContent = t('entry_vault', c.alias);
       names.append(v);
     }
     const go = document.createElement('span');
     go.className = 'fill';
-    go.textContent = 'Utiliser';
+    go.textContent = t('passkey_use');
     b.append(badge, names, go);
     b.addEventListener('click', () => choose('use', c.index));
     li.append(b);
@@ -96,11 +97,11 @@ async function load() {
   }
   $('origin').textContent = d.origin;
   $('site-note').textContent =
-    d.rpId === new URL(d.origin).hostname ? 'Site vu par le navigateur, en https' : `Domaine de la clé : ${d.rpId}`;
+    d.rpId === new URL(d.origin).hostname ? t('passkey_site_seen') : t('passkey_rp_domain', d.rpId);
   say(d.error);
   show('retry', Boolean(d.error));
   if (d.kind === 'create') {
-    $('heading').textContent = 'Nouvelle clé d’accès';
+    $('heading').textContent = t('passkey_heading_create');
     $('create-name').textContent = d.rpName || d.rpId;
     $('create-user').textContent = d.userName || d.displayName || '';
     const targets = sanitizeTargets(d.targets);
@@ -110,11 +111,13 @@ async function load() {
     show('use', !d.error);
     if (!d.error) $('use').focus();
   } else {
-    $('heading').textContent = 'Connexion par clé d’accès';
+    $('heading').textContent = t('passkey_heading_get');
     renderAccounts(d.candidates ?? []);
     show('choose', !d.error && d.candidates.length > 0);
   }
 }
+
+localizePage(document);
 
 $('use').addEventListener('click', () => choose('use', 0));
 $('retry').addEventListener('click', () => {

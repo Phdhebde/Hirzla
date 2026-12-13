@@ -6,16 +6,17 @@
 
 import { api } from "./api.js";
 import { byId, h } from "./dom.js";
+import { t } from "./i18n.js";
 
 /** @typedef {import("./api.js").VaultInfo} VaultInfo */
 
-/** Shape and wording of each state (square sealed, round open, triangle alert). */
+/** Shape and wording (a key of the catalog) of each state (square sealed, round open, triangle alert). */
 /** @type {Record<string, [string, string]>} */
 const STATES = {
-  unlocked: ["forme-rond", "ouvert"],
-  locked: ["forme-carre", "verrouillé"],
-  absent: ["forme-triangle", "à créer"],
-  unavailable: ["forme-triangle", "indisponible"],
+  unlocked: ["forme-rond", "vaults.state.unlocked"],
+  locked: ["forme-carre", "vaults.state.locked"],
+  absent: ["forme-triangle", "vaults.state.absent"],
+  unavailable: ["forme-triangle", "vaults.state.unavailable"],
 };
 
 /**
@@ -83,7 +84,9 @@ export class VaultBar {
     const focused = document.activeElement?.getAttribute("data-coffre");
     this.list.replaceChildren(
       ...this.vaults.map((v) => {
-        const [shape, word] = STATES[v.state] ?? STATES.unavailable;
+        const [shape, wordKey] = STATES[v.state] ?? STATES.unavailable;
+        // i18n-keys: vaults.state.
+        const word = t(wordKey);
         return h("li", {}, [
           h(
             "button",
@@ -92,12 +95,12 @@ export class VaultBar {
               type: "button",
               "data-coffre": v.id,
               "aria-current": v.active ? "true" : null,
-              title: `Coffre « ${v.alias} » : ${word}`,
+              title: t("vaults.tabTitle", { alias: v.alias, state: word }),
             },
             [
               h("span", { class: `forme ${shape}`, "aria-hidden": "true" }),
               h("span", { text: v.alias }),
-              h("span", { class: "visuellement-cache", text: `, ${word}${v.active ? ", coffre affiché" : ""}` }),
+              h("span", { class: "visuellement-cache", text: v.active ? t("vaults.labelShown", { state: word }) : t("vaults.label", { state: word }) }),
             ],
           ),
         ]);

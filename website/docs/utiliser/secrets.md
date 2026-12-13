@@ -1,159 +1,229 @@
 ---
 title: Gérer vos secrets
-description: Utiliser Hirzla au quotidien - créer un mot de passe ou une note, codes TOTP, générer un mot de passe, copier et révéler, rechercher, favoris, historique des versions, corbeille, casiers.
+description: "Créer, copier, révéler et retrouver vos mots de passe dans Hirzla : types de secrets, recherche, palette Ctrl+K, favoris, historique et corbeille."
 ---
 
 # Gérer vos secrets
 
-![Liste des secrets et fiche d'un mot de passe dans Hirzla](../assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
-![Liste des secrets et fiche d'un mot de passe dans Hirzla](../assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
+Un secret est une entrée du coffre : mot de passe, note, code TOTP, connexion, clé SSH, clé
+d'accès. Il reste **scellé** (chiffré) tant que vous ne le révélez pas ou ne le copiez pas, et
+chaque modification garde la version précédente. Cette page décrit l'application de poste en
+version 2.2.0.
 
-## Le vocabulaire
+![Liste des secrets à gauche et fiche d'un mot de passe à droite](../assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Liste des secrets à gauche et fiche d'un mot de passe à droite](../assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-| Terme | Sens |
-| --- | --- |
-| Coffre | L'ensemble de vos casiers. Il est **verrouillé** ou **ouvert** |
-| Casier | Un groupe de secrets qui partagent une clé et des droits |
-| Secret | Une entrée : un mot de passe ou une note. Il est **scellé** (chiffré) ou **descellé** (révélé) |
+## Les types de secrets
+
+| Type | Ce qu'il contient | Créer dans l'application | Modifier |
+| --- | --- | --- | --- |
+| Mot de passe | Identifiant, mot de passe, TOTP facultatif, adresses web, notes | Oui | Oui |
+| Note | Un texte scellé | Oui | Oui |
+| Code TOTP | Un code de double authentification seul. Voir [Codes TOTP](totp.md) | Oui | Oui |
+| Connexion SSH, Connexion RDP | Hôte, port, identifiant, mot de passe, rebond. Voir [SSH et RDP](connexions.md) | Oui | Oui |
+| Clé SSH | Une clé privée OpenSSH, sa clé publique et sa phrase de passe | Oui, depuis un fichier | Non |
+| Clé d'accès | Une passkey créée par l'extension. Voir [Clés d'accès](cles-d-acces.md) | Non, par l'extension seulement | Non |
+
+Tout secret peut être marqué **favori** depuis sa fiche. Les **étiquettes** se saisissent dans le
+formulaire de création ou de modification.
 
 ## Créer un secret
 
-1. Cliquez sur **Nouveau secret**.
-2. Choisissez le type : **Mot de passe**, **Note**, **Connexion SSH**, **Connexion RDP**,
-   **Clé SSH** ou **Code TOTP**.
-3. Renseignez le titre, l'identifiant et le mot de passe, ou cliquez sur **Générer**.
-4. Dans « Adresses web », indiquez l'adresse du site, une par ligne. L'extension ne remplira
-   l'identifiant que sur ces sites.
-5. Ajoutez si besoin des étiquettes et des notes, cochez **Favori**, puis **Enregistrer**.
+1. Cliquez sur **Nouveau secret**, ou ++ctrl+n++.
+2. Choisissez le **Type** : **Mot de passe**, **Note**, **Connexion SSH**, **Connexion RDP**,
+   **Clé SSH** ou **Code TOTP**. Les champs s'adaptent au type.
+3. Remplissez les champs, puis cliquez sur **Enregistrer**.
 
-## Connexions SSH et RDP
+![Formulaire Nouveau secret : identifiant, mot de passe avec le générateur ouvert, TOTP, adresses web et étiquettes](../assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Formulaire Nouveau secret : identifiant, mot de passe avec le générateur ouvert, TOTP, adresses web et étiquettes](../assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Une connexion range ce qu'il faut pour joindre une machine : hôte, port, identifiant, mot de
-passe, et pour le RDP le domaine. Hirzla la conserve et l'affiche ; il n'ouvre pas encore la
-session lui-même.
+Les champs d'un **mot de passe** :
 
-- **Clé SSH** : choisissez le fichier de votre clé privée (format OpenSSH). Elle est rangée
-  scellée, avec sa clé publique si le fichier « .pub » est à côté, et sa phrase de passe si
-  vous la donnez. Aucune commande ne rend la clé privée : conservez votre fichier.
-- **Connexion SSH** : vous pouvez lui attacher une clé SSH du coffre et un **rebond**, c'est-à-dire
-  une autre connexion SSH par laquelle passer. La fiche montre toute la chaîne des rebonds.
-- **Connexion RDP** : identifiant, domaine et mot de passe, avec un rebond SSH si besoin.
-- **Empreinte de l'hôte** : facultative, sous la forme « SHA256:… », pour la comparer à celle que
-  votre client affiche.
+| Champ | Rôle |
+| --- | --- |
+| Titre | Obligatoire. C'est le nom affiché dans la liste. |
+| Casier | Apparaît seulement si vous pouvez écrire dans plusieurs casiers. |
+| Identifiant | Le nom d'utilisateur ou l'adresse électronique du compte. |
+| Mot de passe | **Afficher** montre la saisie ; **Générer** ouvre le générateur sous le champ. |
+| Double authentification (TOTP) | L'adresse `otpauth://totp/…` ou la clé base32 donnée par le site. |
+| Adresses web (une par ligne) | Les sites où l'extension proposera cet identifiant. |
+| Étiquettes (séparées par des virgules) | Des mots pour classer et retrouver le secret. |
+| Notes | Texte libre, scellé comme le mot de passe. |
+| Favori | Ajoute le secret aux favoris. |
 
-Si la clé ou le rebond d'une connexion part à la corbeille ou disparaît, la fiche le signale.
-Le filtre **Connexions** du volet de gauche les réunit.
+Sous le champ du mot de passe, **Générer** propose une valeur tirée selon un profil (« Par
+défaut », « Longue durée, 256 bits »…) avec son entropie : **Autre valeur** en tire une
+nouvelle, **Utiliser** la place dans le champ. Voir [Générateur](generateur.md).
 
-## Codes de double authentification (TOTP)
+Un secret créé pendant qu'un dossier est affiché est rangé dans ce dossier. Sinon, il va à la
+racine du casier personnel (ou du casier choisi).
 
-Hirzla calcule les codes à 6 ou 8 chiffres que demandent les sites protégés par une double
-authentification, à la place d'une application d'authentification. La clé du TOTP reste
-scellée dans le coffre : seul le code s'affiche.
+### Adresses web
 
-1. Sur le site, activez la double authentification. Sous le QR code, choisissez la saisie
-   manuelle : le site donne une clé secrète, ou une adresse qui commence par `otpauth://totp/`.
-2. Dans Hirzla, ouvrez le mot de passe du site, cliquez sur **Modifier**, et collez la clé ou
-   l'adresse dans **Double authentification (TOTP)**. Pour un TOTP seul, créez plutôt un
-   secret de type **Code TOTP**.
-3. Enregistrez, puis donnez au site le code affiché sur la fiche pour terminer l'activation.
+L'extension de navigateur ne propose un identifiant que sur une page `https` dont l'hôte est
+**exactement** une des adresses du secret : ni sous-domaine, ni domaine parent. Indiquez donc
+chaque hôte utile, un par ligne (par exemple `https://compte.exemple.fr` et
+`https://www.exemple.fr`). Les adresses s'ajoutent aux types Mot de passe et Code TOTP. Voir
+[Remplir et enregistrer dans le navigateur](navigateur.md).
 
-La fiche montre le code, un anneau qui se vide jusqu'au changement et les secondes restantes ;
-l'anneau change de couleur dans les cinq dernières secondes. **Copier le code TOTP** le place
-dans le presse-papiers, effacé après le délai réglé. Les TOTP importés de KeePass s'affichent
-de la même façon.
+### Étiquettes
 
-- Pour remplacer le TOTP, collez la nouvelle clé dans le formulaire ; pour le retirer, cochez
-  **Retirer le TOTP actuel**. Laissé vide, le champ garde le TOTP actuel.
-- Hirzla refuse les codes HOTP (à compteur) et les codes Steam.
-- Le code dépend de l'heure du poste : si le site le refuse, vérifiez que l'horloge du système
-  est à l'heure.
-- En ligne de commande : `hirzla totp NOM` (voir [Ligne de commande](ligne-de-commande.md)).
+Séparez les étiquettes par des virgules : `banque, famille`. Elles s'affichent sur la fiche et la
+recherche les prend en compte. Adresses et étiquettes se modifient depuis la version 1.2.0.
 
-## Générer un mot de passe
+## La fiche d'un secret
 
-L'outil **Générateur** produit des valeurs aléatoires, tirées par le noyau. Cinq modes : caractères,
-phrase de passe (mots français), prononçable, code PIN et modèle position par position. Vous réglez
-la longueur, le minimum par famille, les symboles autorisés, les caractères exclus et des règles
-(pas de caractères qui se confondent, mêmes touches en AZERTY et en QWERTY, pas de répétition).
-Les profils (par défaut, longue durée à 256 bits, site capricieux, Wi-Fi, compte de service)
-remplissent ces réglages. La jauge donne l'entropie en bits, face à une recherche classique et face
-à une recherche quantique. Un réglage contradictoire est refusé, jamais ajusté en silence.
+Cliquez sur un secret de la liste pour ouvrir sa fiche. En tête, le type, le casier et le dossier,
+puis le titre. À droite :
 
-![Générateur de mots de passe de Hirzla](../assets/captures/generateur-clair.webp){ .capture .clair width="1600" height="1030" loading="lazy" }
-![Générateur de mots de passe de Hirzla](../assets/captures/generateur-sombre.webp){ .capture .sombre width="1600" height="1030" loading="lazy" }
+- l'étoile **Ajouter aux favoris** / **Retirer des favoris** ;
+- **Modifier** ;
+- le menu **⋯** (« Autres actions ») : **Déplacer…** (si le casier a des dossiers),
+  **Historique**, **Mettre à la corbeille**.
 
-## Lire et copier
+Sous le titre, les actions les plus fréquentes du type : **Copier le mot de passe**, **Copier
+l'identifiant**, **Copier le code TOTP**, **Copier le contenu** (note) ou **Copier la clé
+publique** (clé SSH), et **Saisir dans une application…** quand le système le permet (voir
+[Saisie automatique](saisie-automatique.md)).
 
-Sur la fiche d'un secret, la valeur reste scellée tant que vous ne la demandez pas.
+### Révéler un champ
 
-- **Copier** place la valeur dans le presse-papiers, qui est effacé après le délai réglé.
-- **Révéler** affiche la valeur à l'écran.
+Un champ secret affiche des points et l'état « Scellé ». Le bouton en forme d'œil (« Révéler : mot
+de passe ») le descelle : l'état passe à « Descellé » et un décompte « Masqué dans 15 s »
+s'affiche. Le champ se masque seul à la fin du délai, réglable dans **Réglages › Général ›
+Affichage** (5, 10, 15 ou 30 secondes). Le même bouton (« Masquer : mot de passe ») le referme
+aussitôt.
+
+![Fiche d'un mot de passe descellé, avec le décompte « Masqué dans 15 s »](../assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Fiche d'un mot de passe descellé, avec le décompte « Masqué dans 15 s »](../assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+### Copier, et le presse-papiers
+
+Chaque champ a son bouton de copie (« Copier : mot de passe »). L'application annonce, par exemple : « Mot de passe copié.
+Le presse-papiers sera effacé dans 30 s. ».
+
+- La valeur passe du noyau au presse-papiers sans traverser la page de l'application.
+- Elle est marquée pour rester hors de l'historique du presse-papiers et de sa synchronisation
+  dans le nuage (Windows), ou comme contenu masqué (macOS).
+- Elle est effacée après le délai, **seulement si** le presse-papiers la contient encore : ce que
+  vous avez copié entre-temps n'est pas touché. Elle est aussi effacée au verrouillage et quand
+  vous quittez Hirzla.
+
+Le délai se règle dans **Réglages › Sécurité › Coffre** : 10, 20, 30, 60, 120 ou 300 secondes,
+30 par défaut.
+
+## Modifier un secret
+
+Cliquez sur **Modifier**. Le formulaire « Modifier le secret » reprend le titre, l'identifiant,
+les adresses et les étiquettes. Les valeurs scellées (mot de passe, TOTP, notes) ne sont pas
+réaffichées :
+
+- laissez le champ vide pour garder la valeur actuelle ;
+- saisissez une nouvelle valeur pour la remplacer ;
+- cochez **Effacer le mot de passe actuel**, **Retirer le TOTP actuel** ou **Effacer les notes
+  actuelles** pour la supprimer.
+
+La clé SSH et la clé d'accès ne se modifient pas : le bouton **Modifier** n'apparaît pas.
 
 ## Retrouver un secret
 
-- Le champ **Filtrer la liste** (++ctrl+f++) filtre la liste.
-- La palette (++ctrl+k++) mène à un secret ou à une action depuis le clavier ; ++ctrl+enter++ y copie le mot de passe.
-- **Favoris** regroupe les secrets marqués d'une étoile.
-- Les casiers, à gauche, filtrent par casier.
+### Liste et filtres
 
-## Ranger dans des dossiers
+**Tous les secrets** liste les secrets actifs du coffre. Au-dessus de la liste, les pastilles
+filtrent par type : **Tout**, **Mots de passe** (codes TOTP compris), **Clés SSH**,
+**Connexions**, **Notes**. Les clés d'accès n'apparaissent que sous **Tout**.
 
-Chaque casier peut ranger ses secrets dans des dossiers, et des dossiers dans d'autres. Un
-dossier ne sert qu'au rangement : les droits restent ceux du casier.
+Au clavier : ++arrow-up++ et ++arrow-down++ parcourent la liste, ++home++ et ++end++ vont au
+premier et au dernier, ++enter++ passe à la fiche.
 
-- Choisissez un casier ou un dossier à gauche, puis **Nouveau dossier**, **Renommer**,
-  **Déplacer…** ou **Supprimer…** au-dessus de la liste. Supprimer un dossier met ses secrets à
-  la corbeille ; la confirmation dit combien.
-- Sur la fiche d'un secret, **⋯ › Déplacer…** le range dans un autre dossier de son casier.
-- Un secret créé pendant qu'un dossier est affiché y est rangé.
-- La recherche porte sur tout le coffre ; chaque résultat montre son dossier.
+### Recherche
 
-En ligne de commande : `hirzla dossier liste`, `hirzla dossier creer Banque/Comptes`,
-`hirzla mv "Messagerie" Internet`.
+Tapez dans « Filtrer la liste », en haut de la fenêtre, ou appuyez sur ++ctrl+f++. Le noyau
+cherche dans le titre, l'identifiant, les adresses et les étiquettes, sur tout le coffre, casiers
+partagés lisibles compris. Le contenu des notes et des mots de passe n'est pas cherché.
 
-## Modifier, historique et corbeille
+++escape++ vide la recherche ; ++arrow-down++ passe à la liste. Taper depuis une autre vue affiche
+la liste filtrée.
 
-- **Modifier** enregistre une nouvelle version du secret. L'**historique** garde les versions
-  précédentes et permet d'en restaurer une.
-- **Mettre à la corbeille** retire le secret de la liste. Vous pouvez le restaurer depuis la
-  **Corbeille**.
+![Recherche « routeur » : un seul secret trouvé, sa fiche à droite](../assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Recherche « routeur » : un seul secret trouvé, sa fiche à droite](../assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-## Changer le mot de passe maître
+### Palette Ctrl+K
 
-Dans **Réglages › Mot de passe maître**, saisissez le mot de passe actuel puis le nouveau
-(12 caractères au moins), et cliquez sur **Changer le mot de passe**. L'ancien mot de passe
-n'ouvre plus le coffre.
+La palette « Rechercher un secret ou une action » va droit à un secret ou à une commande :
 
-## Remplir dans le navigateur
+1. Appuyez sur ++ctrl+k++ (++cmd+k++ sous macOS), ou cliquez sur la touche **Ctrl K** de la
+   barre de recherche.
+2. Tapez quelques lettres. Les résultats sont groupés : « Favoris » (avant toute saisie),
+   « Secrets », les secrets des **autres coffres ouverts** (« Coffre « alias » »), puis
+   « Actions ».
+3. ++enter++ ouvre le secret ; ++ctrl+enter++ copie son mot de passe ; ++arrow-up++ et
+   ++arrow-down++ choisissent ; ++escape++ ferme.
 
-Avec l'[extension](../installer/extension.md), ouvrez le coffre, allez sur le site, puis
-cliquez sur l'icône Hirzla ou tapez ++alt+shift+h++. L'identifiant n'est rempli que si l'adresse
-du site est exactement celle enregistrée avec le secret, en `https`.
+Choisir un secret d'un autre coffre bascule sur l'onglet de ce coffre. Les actions proposées :
+« Nouveau secret », « Accueil », « Importer des secrets », « Générateur de mots de passe »,
+« Serveur », « Réglages », « Verrouiller le coffre ».
 
-## Saisir un secret dans une autre application
+![Palette Ctrl+K ouverte sur la saisie « ma », avec la liste des secrets](../assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Palette Ctrl+K ouverte sur la saisie « ma », avec la liste des secrets](../assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
-Pour une application qui n'est pas un navigateur (client lourd, bureau à distance, fenêtre de
-connexion), Hirzla peut taper la valeur à votre place, sans passer par le presse-papiers.
-Disponible sous Windows, et sous Linux avec une session X11 ; pas encore sous macOS ni sous
-Wayland, où le bouton n'apparaît pas.
+### Favoris
 
-1. Dans l'autre application, placez le curseur dans le champ à remplir.
-2. Dans Hirzla, ouvrez le secret et cliquez sur **Saisir dans une application…**, puis
-   choisissez quoi saisir : le mot de passe, l'identifiant, ou les deux séparés par Tab.
-3. Hirzla réduit sa fenêtre, repère l'application qui reprend le clavier, puis revient vous
-   la nommer, avec le chemin de son programme. Vérifiez que c'est la bonne et cliquez sur
-   **Saisir**.
+Cliquez sur l'étoile de la fiche, ou cochez **Favori** dans le formulaire. Les favoris sont
+réunis sous **Favoris**, à gauche, sur l'accueil et en tête de la palette.
 
-Hirzla n'appuie jamais sur Entrée : vous validez vous-même. Si une autre fenêtre prend le
-clavier entre votre accord et la frappe, rien n'est saisi. Un champ de plusieurs lignes ne
-peut pas être saisi : copiez-le.
+## Historique et restauration
 
-Cochez **Ne plus m'avertir pour cette application** pour que la saisie parte directement les
-fois suivantes. La case vaut pour une application, sur ce poste ; elle n'est jamais proposée
-pour un terminal, où ce qui est saisi peut rester dans l'historique des commandes. La liste
-se consulte et se vide dans **Réglages**, carte « Sur ce poste ».
+Chaque modification garde la version précédente.
 
-!!! warning "Ce que Hirzla ne protège plus"
-    Une fois saisie, la valeur est visible de l'application qui la reçoit et de tout
-    programme qui observe le clavier, comme une frappe à la main.
+1. Sur la fiche, ouvrez le menu **⋯**, puis **Historique**.
+2. Le dialogue « Historique de « … » » liste les versions, la plus récente en premier, avec leur
+   date et les champs modifiés (« Modifié : mot de passe »).
+3. Pour chaque version, **Révéler** et **Copier** donnent accès à ses anciennes valeurs.
+4. **Rétablir cette version** en fait l'état actuel du secret, après confirmation.
 
+Rétablir une version crée une nouvelle version : rien n'est effacé, et la version d'avant reste
+dans l'historique.
+
+![Dialogue Historique d'un secret, avec ses versions et le bouton Rétablir cette version](../assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Dialogue Historique d'un secret, avec ses versions et le bouton Rétablir cette version](../assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+## Corbeille
+
+- **Mettre à la corbeille** : menu **⋯** de la fiche. Le secret quitte la liste et va dans
+  **Corbeille**, à gauche.
+- **Restaurer** : dans la corbeille, ouvrez le secret et cliquez sur **Restaurer**. Il revient
+  dans la liste.
+- **Supprimer définitivement** : dans la corbeille, menu **⋯**. Cette action ne peut pas être
+  annulée.
+
+Supprimer un dossier envoie aussi à la corbeille les secrets qu'il contient. La corbeille ne se
+vide pas seule.
+
+![Corbeille avec un secret et son bouton Restaurer](../assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
+![Corbeille avec un secret et son bouton Restaurer](../assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+
+## Fichiers joints
+
+Un import KeePass (KDBX) ou l'import d'un export de casier reprend les pièces jointes : elles sont
+gardées scellées dans le coffre, avec le secret auquel elles appartiennent, et le compte rendu
+d'import les compte. Un export de casier les emporte aussi.
+
+!!! warning "Limite"
+    L'application et la ligne de commande n'ont aucune interface pour les fichiers joints :
+    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.2.0.
+    Un secret du type « Fichier » affiche « Ce type de secret s'affichera dans une prochaine
+    version de l'application. ».
+
+## En ligne de commande
+
+```sh
+hirzla ls banque                     # liste, avec une recherche
+hirzla get "Messagerie Proton"       # copie le mot de passe (effacement après le délai)
+hirzla set "Wi-Fi maison" --generer  # crée ou modifie, avec une valeur tirée
+hirzla history "Messagerie Proton"   # versions
+hirzla restore "Messagerie Proton" --version 2
+hirzla rm "Ancien forum"             # corbeille ; --purger pour supprimer définitivement
+```
+
+Voir [Secrets, TOTP, connexions, générateur](../cli/secrets.md).

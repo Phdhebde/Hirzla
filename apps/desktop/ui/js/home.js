@@ -6,6 +6,7 @@
 
 import { api } from "./api.js";
 import { byId, h, icon } from "./dom.js";
+import { t, tp } from "./i18n.js";
 import { savePrefs } from "./prefs.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
@@ -71,7 +72,7 @@ export class HomeView {
   /** Reads the listing and the states of the vault, then draws the view. */
   async refresh() {
     const token = ++this.token;
-    byId("accueil-titre").textContent = new Date().getHours() >= 18 ? "Bonsoir" : "Bonjour";
+    byId("accueil-titre").textContent = new Date().getHours() >= 18 ? t("home.evening") : t("home.hello");
     let listing;
     try {
       listing = await api.list("", false);
@@ -106,11 +107,8 @@ export class HomeView {
   renderSummary(live, lockers) {
     const n = live.length;
     const favourites = live.filter((e) => e.favorite).length;
-    const parts = [
-      n === 0 ? "Aucun secret" : n === 1 ? "1 secret" : `${n} secrets`,
-      lockers.length === 1 ? "1 casier" : `${lockers.length} casiers`,
-    ];
-    if (favourites) parts.push(favourites === 1 ? "1 favori" : `${favourites} favoris`);
+    const parts = [n === 0 ? t("home.noSecret") : tp("count.secrets", n), tp("count.lockers", lockers.length)];
+    if (favourites) parts.push(tp("count.favorites", favourites));
     byId("accueil-resume").textContent = parts.join(" · ");
   }
 
@@ -147,7 +145,7 @@ export class HomeView {
             h("span", { class: "carte-casier-nom", text: l.name }),
             h("span", {
               class: "texte-secondaire",
-              text: `${n === 1 ? "1 secret" : `${n} secrets`}${l.personal ? " · personnel" : ""}`,
+              text: l.personal ? tp("home.personalLockerCount", n) : tp("count.secrets", n),
             }),
           ]),
         ]);
@@ -169,9 +167,9 @@ export class HomeView {
       {
         id: "kit",
         icon: "secret",
-        title: "Kit de recouvrement",
-        text: "Rouvrez le coffre si vous oubliez le mot de passe maître.",
-        action: "Créer le kit",
+        title: t("common.recoveryKit"),
+        text: t("home.stepKitText"),
+        action: t("home.stepKitAction"),
         done: !!kit,
         go: () => this.hooks.openSettings("reglages-recouvrement"),
       },
@@ -181,9 +179,9 @@ export class HomeView {
       steps.push({
         id: "rapide",
         icon: "verrou",
-        title: "Ouverture rapide",
-        text: "Ouvrez le coffre avec Touch ID, Windows Hello ou une clé FIDO2.",
-        action: "Configurer",
+        title: t("home.stepQuick"),
+        text: t("home.stepQuickText"),
+        action: t("home.stepQuickAction"),
         done: quick,
         go: () => this.hooks.openSettings("reglages-methodes"),
       });
@@ -192,18 +190,18 @@ export class HomeView {
       {
         id: "secrets",
         icon: "fichier",
-        title: "Vos premiers secrets",
-        text: "Importez depuis Bitwarden, Chrome, Firefox, KeePass…",
-        action: "Importer",
+        title: t("home.stepSecrets"),
+        text: t("home.stepSecretsText"),
+        action: t("common.import"),
         done: live.length > 0,
         go: () => this.hooks.openSettings("reglages-import"),
       },
       {
         id: "serveur",
         icon: "membres",
-        title: "Votre organisation",
-        text: "Rejoignez un serveur Hirzla pour partager des casiers.",
-        action: "Rejoindre",
+        title: t("home.stepServer"),
+        text: t("home.stepServerText"),
+        action: t("home.stepServerAction"),
         done: server.joined,
         go: () => this.hooks.openServer(),
       },
@@ -217,13 +215,13 @@ export class HomeView {
     const done = steps ? steps.filter((s) => s.done).length : 0;
     box.hidden = !steps || this.prefs.start_hidden || done === steps.length;
     if (box.hidden || !steps) return;
-    byId("accueil-progression").textContent = `${done} sur ${steps.length}`;
+    byId("accueil-progression").textContent = t("home.progress", { done, total: steps.length });
     // What is left first, what is done after.
     const ordered = [...steps.filter((s) => !s.done), ...steps.filter((s) => s.done)];
     byId("accueil-etapes").replaceChildren(
       ...ordered.map((s) => {
         const link = /** @type {HTMLButtonElement} */ (
-          h("button", { class: "lien carte-demarrer-action", type: "button", disabled: s.done }, [s.done ? "Fait" : s.action, !s.done && icon("fleche")])
+          h("button", { class: "lien carte-demarrer-action", type: "button", disabled: s.done }, [s.done ? t("home.stepDone") : s.action, !s.done && icon("fleche")])
         );
         link.addEventListener("click", s.go);
         return h("li", { class: `carte-demarrer${s.done ? " fait" : ""}`, "data-etape": s.id }, [

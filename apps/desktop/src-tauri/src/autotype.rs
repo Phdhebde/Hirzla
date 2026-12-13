@@ -23,6 +23,7 @@ use zeroize::Zeroizing;
 
 use crate::commands::{guard, AppState, FieldName, SecretRef, State};
 use crate::error::DesktopError;
+use crate::i18n;
 use crate::prefs::{trusted_path_is_valid, Preferences, MAX_TRUSTED};
 
 const WINDOW: &str = "main";
@@ -153,7 +154,7 @@ fn describe(window: &TargetWindow) -> TargetDto {
     let executable = window.executable.as_deref();
     TargetDto {
         name: executable.and_then(Path::file_name).map_or_else(
-            || "Application inconnue".to_owned(),
+            || i18n::t("autotype.unknown_app"),
             |n| n.to_string_lossy().into_owned(),
         ),
         path: executable.map_or_else(String::new, |p| p.to_string_lossy().into_owned()),
@@ -165,21 +166,12 @@ fn describe(window: &TargetWindow) -> TargetDto {
 
 fn refusal(e: AutoTypeError) -> DesktopError {
     DesktopError::Invalid(match e {
-        AutoTypeError::Unsupported => {
-            "La saisie automatique n'est pas disponible sur ce poste. Copiez la valeur."
-        }
-        AutoTypeError::NoTarget => "Aucune application n'a pris le clavier. Rien n'a été saisi.",
-        AutoTypeError::TargetChanged => {
-            "L'application au premier plan a changé. La saisie a été arrêtée."
-        }
-        AutoTypeError::Refused => {
-            "Ce champ contient un retour à la ligne ou est trop long : il ne peut pas être \
-             saisi. Copiez-le."
-        }
-        AutoTypeError::Denied => {
-            "L'application a refusé la saisie (fenêtre de privilège plus élevé). Copiez la valeur."
-        }
-        AutoTypeError::Failed => "La saisie a échoué. Copiez la valeur.",
+        AutoTypeError::Unsupported => "autotype.unsupported",
+        AutoTypeError::NoTarget => "autotype.no_target",
+        AutoTypeError::TargetChanged => "autotype.target_changed",
+        AutoTypeError::Refused => "autotype.refused",
+        AutoTypeError::Denied => "autotype.denied",
+        AutoTypeError::Failed => "autotype.failed",
     })
 }
 
@@ -268,9 +260,7 @@ impl AppState {
             return Ok(());
         }
         if prefs.auto_type_trusted.len() >= MAX_TRUSTED {
-            return Err(DesktopError::Invalid(
-                "La liste des applications sans avertissement est pleine.",
-            ));
+            return Err(DesktopError::Invalid("autotype.trust_list_full"));
         }
         prefs.auto_type_trusted.push(key);
         store.set(prefs)
@@ -366,7 +356,7 @@ pub fn auto_type_confirm<R: Runtime>(
 ) -> Result<(), DesktopError> {
     let pending = guard(&state.pending_auto_type)
         .take()
-        .ok_or(DesktopError::Invalid("Aucune saisie en attente."))?;
+        .ok_or(DesktopError::Invalid("autotype.nothing_pending"))?;
     step_aside(&app);
     let result = wait_for(|w| w.same_window(&pending.window))
         .map_err(|e| match e {

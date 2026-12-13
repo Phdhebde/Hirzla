@@ -1,0 +1,44 @@
+---
+/**
+ * Real screenshot of the application (website/docs/assets/captures), light and dark.
+ * Both are rendered; CSS shows the one matching the active theme. Hidden lazy images are
+ * not downloaded.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: 'casiers-partages' | 'creation-du-coffre' | 'generateur' | 'import-kdbx' | 'liste-et-fiche' | 'membres-proprietaire' | 'reglages' | 'rejoindre-un-serveur';
+  alt: string;
+  caption?: string;
+  eager?: boolean;
+  sizes?: string;
+}
+const { name, alt, caption, eager = false, sizes = '(min-width: 1200px) 1100px, 100vw' } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../../website/docs/assets/captures/*.webp', { eager: true });
+const pick = (theme: string) => {
+  const f = Object.entries(files).find(([k]) => k.endsWith(`/${name}-${theme}.webp`));
+  if (!f) throw new Error(`Missing screenshot ${name}-${theme}`);
+  return f[1].default;
+};
+const light = pick('clair');
+const dark = pick('sombre');
+const common = { alt, fallbackFormat: 'webp' as const, widths: [640, 1024, 1600], sizes, formats: ['avif', 'webp'] as const, loading: eager ? ('eager' as const) : ('lazy' as const), decoding: 'async' as const };
+---
+<figure class="capture">
+  <Picture src={light} {...common} formats={['avif', 'webp']} class="capture-clair" pictureAttributes={{ class: 'capture-clair' }} />
+  <Picture src={dark} {...common} formats={['avif', 'webp']} class="capture-sombre" pictureAttributes={{ class: 'capture-sombre' }} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .capture { margin: 0; }
+  .capture :global(img) { width: 100%; height: auto; border-radius: var(--hz-rayon); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55), 0 0 0 1px var(--hz-bordure); }
+  figcaption { margin-top: 0.75rem; color: var(--hz-texte-secondaire); font-size: 0.9rem; }
+  .capture :global(.capture-clair) { display: none; }
+  @media (prefers-color-scheme: light) {
+    :global(html:not([data-theme="dark"])) .capture :global(.capture-clair) { display: block; }
+    :global(html:not([data-theme="dark"])) .capture :global(.capture-sombre) { display: none; }
+  }
+  :global(html[data-theme="light"]) .capture :global(.capture-clair) { display: block; }
+  :global(html[data-theme="light"]) .capture :global(.capture-sombre) { display: none; }
+</style>

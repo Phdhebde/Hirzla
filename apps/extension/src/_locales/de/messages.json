@@ -1,0 +1,408 @@
+{
+  "ext_name": {
+    "message": "Hirzla",
+    "description": "Name of the extension (brand, not translated)."
+  },
+  "ext_description": {
+    "message": "Füllt Ihre Hirzla-Zugangsdaten auf genau der Website aus, auf der Sie sie gespeichert haben, und stellt Ihre Passkeys bereit.",
+    "description": "Description of the extension in the browser and the stores (132 characters at most)."
+  },
+  "command_open": {
+    "message": "Hirzla auf dieser Seite öffnen",
+    "description": "Keyboard shortcut that opens the popup on the current page."
+  },
+  "lock_vault": {
+    "message": "Tresor sperren",
+    "description": "Button (icon) that locks the vault, label and tooltip."
+  },
+  "state_open": {
+    "message": "Entsperrt",
+    "description": "State of the vault in the popup header."
+  },
+  "state_locked": {
+    "message": "Gesperrt",
+    "description": "State of the vault in the popup header."
+  },
+  "open_app": {
+    "message": "Hirzla öffnen",
+    "description": "Button that brings the desktop application to the front."
+  },
+  "site_verified": {
+    "message": "Website geprüft: exakte Domain, über https",
+    "description": "Note under the origin of the page when the core answered for it."
+  },
+  "logins_heading": {
+    "message": "Zugangsdaten für diese Website",
+    "description": "Heading of the list of logins saved for the page."
+  },
+  "logins_truncated": {
+    "message": "Es gibt weitere Zugangsdaten: Verwenden Sie die Anwendung.",
+    "description": "Shown when the list of logins is cut."
+  },
+  "entry_vault": {
+    "message": "Tresor: $alias$",
+    "description": "Under a login or an account, the vault it comes from.",
+    "placeholders": {
+      "alias": {
+        "content": "$1",
+        "example": "Pro"
+      }
+    }
+  },
+  "fill": {
+    "message": "Ausfüllen",
+    "description": "Action shown on a login: fill it into the page."
+  },
+  "locked_vaults_one": {
+    "message": "Gesperrter Tresor: $names$. Zugangsdaten eines gesperrten Tresors werden nicht angeboten: Entsperren Sie ihn in der Anwendung.",
+    "description": "Names of the locked vaults (one or, in French, zero).",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "Pro"
+      }
+    }
+  },
+  "locked_vaults_other": {
+    "message": "Gesperrte Tresore: $names$. Zugangsdaten eines gesperrten Tresors werden nicht angeboten: Entsperren Sie sie in der Anwendung.",
+    "description": "Names of the locked vaults (several).",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "Pro, Famille"
+      }
+    }
+  },
+  "save_heading": {
+    "message": "Neue Zugangsdaten",
+    "description": "Heading of the form that saves a login."
+  },
+  "save_title_label": {
+    "message": "Titel",
+    "description": "Field: title of the new login."
+  },
+  "save_username_label": {
+    "message": "Benutzername",
+    "description": "Field: user name of the new login."
+  },
+  "vault_label": {
+    "message": "Tresor",
+    "description": "Field: vault the login is saved into."
+  },
+  "locker_label": {
+    "message": "Schließfach",
+    "description": "Field: locker the login or passkey is saved into."
+  },
+  "folder_label": {
+    "message": "Ordner",
+    "description": "Field: folder the login or passkey is saved into."
+  },
+  "folder_root": {
+    "message": "Oberste Ebene des Schließfachs",
+    "description": "First choice of the folder list: no folder."
+  },
+  "save_hint_read": {
+    "message": "Das auf der Seite eingegebene Passwort wird nur für $origin$ gespeichert.",
+    "description": "Under the save form; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_hint_generated": {
+    "message": "Das generierte Passwort wird gespeichert und dann auf der Seite ausgefüllt, nur für $origin$.",
+    "description": "Under the save form of a generated password; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save": {
+    "message": "Speichern",
+    "description": "Button: save the login."
+  },
+  "save_and_fill": {
+    "message": "Speichern und ausfüllen",
+    "description": "Button: save the generated password, then fill it."
+  },
+  "cancel": {
+    "message": "Abbrechen",
+    "description": "Button: cancel."
+  },
+  "propose_save": {
+    "message": "Eingegebene Zugangsdaten speichern",
+    "description": "Button: offer to save the login typed in the page."
+  },
+  "saved": {
+    "message": "Zugangsdaten gespeichert.",
+    "description": "After a login was saved."
+  },
+  "saved_filled": {
+    "message": "Zugangsdaten gespeichert und auf der Seite ausgefüllt.",
+    "description": "After a generated password was saved and filled."
+  },
+  "saved_not_filled": {
+    "message": "Zugangsdaten gespeichert, aber nicht ausgefüllt: $reason$",
+    "description": "A generated password was saved but could not be filled; the reason follows.",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Aucun champ de mot de passe visible sur cette page."
+      }
+    }
+  },
+  "passkeys_heading": {
+    "message": "Passkeys",
+    "description": "Heading of the passkey section of the popup."
+  },
+  "passkeys_off": {
+    "message": "Deaktiviert: Hirzla liest keine Seite.",
+    "description": "State of the passkey mode: off."
+  },
+  "passkeys_on": {
+    "message": "Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.",
+    "description": "State of the passkey mode: on."
+  },
+  "passkeys_enable": {
+    "message": "Aktivieren",
+    "description": "Button: turn the passkey mode on."
+  },
+  "passkeys_disable": {
+    "message": "Deaktivieren",
+    "description": "Button: turn the passkey mode off."
+  },
+  "passkeys_help": {
+    "message": "Um Passkeys in Ihrem Tresor zu erstellen und zu verwenden, muss Hirzla die Anmeldeanfragen jeder https-Website sehen. Der Browser fragt Sie nach dieser Berechtigung.",
+    "description": "Why the passkey mode asks for a browser permission."
+  },
+  "passkeys_failed": {
+    "message": "Passkeys konnten nicht aktiviert werden.",
+    "description": "The passkey mode could not be turned on."
+  },
+  "generator_heading": {
+    "message": "Generator",
+    "description": "Heading of the password generator."
+  },
+  "generator_length": {
+    "message": "Länge",
+    "description": "Field: length of the generated password."
+  },
+  "generator_symbols": {
+    "message": "Sonderzeichen",
+    "description": "Checkbox: include symbols."
+  },
+  "generate": {
+    "message": "Generieren",
+    "description": "Button: generate a password."
+  },
+  "generator_use": {
+    "message": "Auf dieser Seite verwenden",
+    "description": "Button: use the generated password on the page."
+  },
+  "error_unsupported_page": {
+    "message": "Hirzla füllt nur über https bereitgestellte Seiten aus.",
+    "description": "Error."
+  },
+  "error_host_unavailable": {
+    "message": "Der Hirzla-Host ist für diesen Browser nicht installiert. Siehe die Installationsanleitung der Erweiterung.",
+    "description": "Error."
+  },
+  "error_host_error": {
+    "message": "Ungültige Antwort des Hirzla-Hosts.",
+    "description": "Error."
+  },
+  "error_core_not_running": {
+    "message": "Der Hirzla-Kern läuft nicht. Entsperren Sie den Tresor mit der Anwendung oder „hirzla unlock“.",
+    "description": "Error."
+  },
+  "error_untrusted_core": {
+    "message": "Der lauschende Prozess ist nicht der erwartete Hirzla-Kern: Verbindung abgelehnt.",
+    "description": "Error."
+  },
+  "error_core_error": {
+    "message": "Die Verbindung zum Hirzla-Kern ist fehlgeschlagen.",
+    "description": "Error."
+  },
+  "error_no_vault": {
+    "message": "Kein Tresor. Erstellen Sie ihn mit der Anwendung oder „hirzla init“.",
+    "description": "Error."
+  },
+  "error_locked": {
+    "message": "Der Tresor ist gesperrt. Entsperren Sie ihn mit der Anwendung oder „hirzla unlock“ und öffnen Sie Hirzla erneut.",
+    "description": "Error."
+  },
+  "error_no_app": {
+    "message": "Öffnen Sie Hirzla auf diesem Computer.",
+    "description": "Error."
+  },
+  "error_not_found": {
+    "message": "Keine Zugangsdaten für genau diese Website gespeichert.",
+    "description": "Error, also shown when no login is saved for the page."
+  },
+  "error_unauthorized": {
+    "message": "Vorgang vom Kern für die Erweiterung abgelehnt.",
+    "description": "Error."
+  },
+  "error_invalid_origin": {
+    "message": "Die Adresse der Seite ist kein gültiger https-Ursprung.",
+    "description": "Error."
+  },
+  "error_invalid_input": {
+    "message": "Wert abgelehnt: zu lang oder fehlerhaft.",
+    "description": "Error."
+  },
+  "error_bad_request": {
+    "message": "Nachricht vom Hirzla-Host abgelehnt.",
+    "description": "Error."
+  },
+  "error_throttled": {
+    "message": "Zu viele Versuche. Versuchen Sie es später erneut.",
+    "description": "Error."
+  },
+  "error_busy": {
+    "message": "Der Kern ist beschäftigt. Versuchen Sie es erneut.",
+    "description": "Error."
+  },
+  "error_navigated": {
+    "message": "Die Seite hat sich inzwischen geändert. Öffnen Sie Hirzla erneut auf der gewünschten Seite.",
+    "description": "Error."
+  },
+  "error_frame": {
+    "message": "Automatisches Ausfüllen abgelehnt: Nur das Hauptdokument der Seite wird ausgefüllt.",
+    "description": "Error."
+  },
+  "error_origin": {
+    "message": "Automatisches Ausfüllen abgelehnt: Der Ursprung der Seite stimmt nicht überein.",
+    "description": "Error."
+  },
+  "error_inject": {
+    "message": "Auf dieser Seite ist keine Aktion möglich.",
+    "description": "Error."
+  },
+  "error_no_field": {
+    "message": "Kein sichtbares Passwortfeld auf dieser Seite.",
+    "description": "Error."
+  },
+  "error_hidden": {
+    "message": "Automatisches Ausfüllen abgelehnt: Das Passwortfeld ist ausgeblendet oder verdeckt.",
+    "description": "Error."
+  },
+  "error_no_password": {
+    "message": "Geben Sie zuerst ein Passwort auf der Seite ein.",
+    "description": "Error."
+  },
+  "error_exists": {
+    "message": "Für diese Website gibt es bereits Zugangsdaten mit diesem Benutzernamen. Bearbeiten Sie sie in der Anwendung.",
+    "description": "Error."
+  },
+  "error_too_large": {
+    "message": "Antwort zu groß.",
+    "description": "Error."
+  },
+  "error_unknown_vault": {
+    "message": "Dieser Tresor ist auf diesem Computer nicht mehr eingetragen. Öffnen Sie Hirzla erneut.",
+    "description": "Error."
+  },
+  "error_unsupported_version": {
+    "message": "Der Hirzla-Kern dieses Computers ist für diesen Vorgang zu alt. Aktualisieren Sie Hirzla.",
+    "description": "Error."
+  },
+  "error_generic": {
+    "message": "Vorgang nicht möglich.",
+    "description": "Error with an unknown code."
+  },
+  "passkey_window_title": {
+    "message": "Hirzla — Passkey",
+    "description": "Title of the passkey consent window."
+  },
+  "passkey_heading": {
+    "message": "Passkey",
+    "description": "Heading of the consent window before it knows the request."
+  },
+  "passkey_heading_create": {
+    "message": "Neuer Passkey",
+    "description": "Heading: a site asks to create a passkey."
+  },
+  "passkey_heading_get": {
+    "message": "Anmeldung mit Passkey",
+    "description": "Heading: a site asks to sign in with a passkey."
+  },
+  "passkey_site_seen": {
+    "message": "Website laut Browser, über https",
+    "description": "Note under the origin when the key is for this exact host."
+  },
+  "passkey_rp_domain": {
+    "message": "Domain des Schlüssels: $domain$",
+    "description": "Note under the origin when the key is for a parent domain.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "passkey_create_intro": {
+    "message": "Hirzla-Passkey für diese Website erstellen:",
+    "description": "Before the account a new passkey is for."
+  },
+  "passkey_create_hint": {
+    "message": "Der Schlüssel wird in Ihrem Tresor aufbewahrt und wie Ihre anderen Geheimnisse synchronisiert. Er ist weniger geschützt als ein Hardware-Sicherheitsschlüssel.",
+    "description": "Where a new passkey is kept, and its limit."
+  },
+  "passkey_choose_intro": {
+    "message": "Anmelden mit:",
+    "description": "Before the list of accounts to sign in with."
+  },
+  "passkey_use": {
+    "message": "Verwenden",
+    "description": "Action shown on an account: sign in with it."
+  },
+  "passkey_create": {
+    "message": "Passkey erstellen",
+    "description": "Button: create the passkey."
+  },
+  "retry": {
+    "message": "Erneut versuchen",
+    "description": "Button: try again."
+  },
+  "passkey_other_device": {
+    "message": "Anderes Gerät verwenden",
+    "description": "Button: let the browser use another authenticator."
+  },
+  "passkey_error_locked": {
+    "message": "Der Tresor ist gesperrt. Entsperren Sie ihn in Hirzla und klicken Sie dann auf „Erneut versuchen“.",
+    "description": "Passkey error."
+  },
+  "passkey_error_no_vault": {
+    "message": "Kein Tresor auf diesem Computer. Erstellen Sie ihn in der Hirzla-Anwendung.",
+    "description": "Passkey error."
+  },
+  "passkey_error_verification_required": {
+    "message": "Diese Website verlangt eine aktuelle Überprüfung. Sperren und entsperren Sie den Tresor in Hirzla (Passwort, Touch ID oder Windows Hello) und klicken Sie dann auf „Erneut versuchen“.",
+    "description": "Passkey error."
+  },
+  "passkey_error_credential_excluded": {
+    "message": "Für dieses Konto auf dieser Website gibt es bereits einen Hirzla-Passkey.",
+    "description": "Passkey error."
+  },
+  "passkey_error_algorithm_unsupported": {
+    "message": "Diese Website verlangt einen Algorithmus, den Hirzla nicht unterstützt.",
+    "description": "Passkey error."
+  },
+  "passkey_error_invalid_rp": {
+    "message": "Diese Website kann diese Domainkennung nicht verwenden: Anfrage abgelehnt.",
+    "description": "Passkey error (invalid_input, invalid_origin)."
+  },
+  "passkey_error_unavailable": {
+    "message": "Hirzla antwortet nicht. Öffnen Sie die Hirzla-Anwendung und klicken Sie dann auf „Erneut versuchen“.",
+    "description": "Passkey error (host_unavailable, core_not_running)."
+  },
+  "passkey_error_generic": {
+    "message": "Die Anfrage war nicht erfolgreich.",
+    "description": "Passkey error with another code."
+  }
+}

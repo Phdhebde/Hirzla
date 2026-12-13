@@ -1,0 +1,10 @@
+---
+/** Shows a legal value, or a visible «À REMPLIR» placeholder while it is missing. */
+import { LEGAL, type LegalKey } from '../data/legal';
+interface Props { k: LegalKey }
+const field = LEGAL[Astro.props.k];
+---
+{field.value ? <Fragment set:text={field.value} /> : <mark class="a-remplir">«À REMPLIR : {field.todo}»</mark>}
+<style>
+  .a-remplir { background: var(--hz-alerte-fond); color: var(--hz-alerte); padding: 0.05em 0.3em; border-radius: 4px; }
+</style>

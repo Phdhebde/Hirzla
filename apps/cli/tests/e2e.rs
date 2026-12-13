@@ -83,7 +83,7 @@ impl Drop for Core {
 
 /// The core with its default allow list: the executables next to it, `hirzla` among them.
 fn start_core(dir: &Path, sock: &str) -> Core {
-    let child = Command::new(core_exe())
+    let child = in_french(&mut Command::new(core_exe()))
         .args(["--socket", sock, "--log"])
         .arg(dir.join("core.log"))
         .arg("--vault")
@@ -96,8 +96,22 @@ fn start_core(dir: &Path, sock: &str) -> Core {
     Core(child)
 }
 
+/// The messages are checked in French, the reference language (ADR 0096), whatever the
+/// language of the person running the tests.
+fn in_french(cmd: &mut Command) -> &mut Command {
+    for var in ["LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"] {
+        cmd.env_remove(var);
+    }
+    cmd.env("HIRZLA_LANG", "fr")
+}
+
 fn hirzla(sock: &str, args: &[&str], stdin: Option<&str>) -> Output {
-    let mut child = Command::new(cli_exe())
+    hirzla_in(sock, args, stdin, "fr")
+}
+
+fn hirzla_in(sock: &str, args: &[&str], stdin: Option<&str>, lang: &str) -> Output {
+    let mut child = in_french(&mut Command::new(cli_exe()))
+        .env("HIRZLA_LANG", lang)
         .arg("--socket")
         .arg(sock)
         .args(args)
@@ -537,9 +551,10 @@ fn self_mode_v5_commands() {
     let kdbx = kdbx.to_str().unwrap();
     assert!(fails(&hirzla(&sock, &["import-kdbx", kdbx], Some("faux"))).contains("incorrect"));
     let out = ok(&hirzla(&sock, &["import-kdbx", kdbx], Some("hirzla-test")));
-    assert!(out.contains("5 secret(s) importé(s)"), "{out}");
+    assert!(out.contains("5 secrets importés."), "{out}");
     // The attachment of « Banque » is imported now: nothing to report.
-    assert!(!out.contains("pièce(s) jointe(s)"), "{out}");
+    assert!(!out.contains("pièce jointe non importée"), "{out}");
+    assert!(!out.contains("pièces jointes non importées"), "{out}");
     assert_eq!(ok(&hirzla(&sock, &["get", "Banque"], None)), "Pa55w0rd!\n");
     // A database opened by its key file alone: an empty password on the standard input.
     let fixtures =
@@ -553,7 +568,10 @@ fn self_mode_v5_commands() {
         &["import-kdbx", only, "--fichier-cle", key],
         Some(""),
     ));
-    assert!(out.contains("secret(s) importé(s)"), "{out}");
+    assert!(
+        out.contains("secret importé.") || out.contains("secrets importés."),
+        "{out}"
+    );
     assert!(fails(&hirzla(
         &sock,
         &["import-kdbx", only, "--fichier-cle", "/absent.keyx"],
@@ -899,7 +917,7 @@ fn locker_export_from_the_command_line() {
     );
     let stdout = ok(&out);
     let stderr = String::from_utf8(out.stderr.clone()).unwrap();
-    assert!(stdout.contains("1 secret(s)"), "{stdout}");
+    assert!(stdout.contains("1 secret,"), "{stdout}");
     let phrase = stderr
         .lines()
         .find(|l| l.starts_with("  "))
@@ -952,7 +970,7 @@ fn locker_export_from_the_command_line() {
         Some(CHOSEN),
     ));
     assert!(
-        out.contains("Casier importé") && out.contains("1 secret(s)"),
+        out.contains("Casier importé") && out.contains("1 secret,"),
         "{out}"
     );
     assert_eq!(
@@ -1001,7 +1019,7 @@ fn folders_from_the_command_line() {
     assert!(refused.contains("existe déjà"), "{refused}");
     ok(&hirzla(&sock, &["mv", "Banque", "/Finances/Comptes"], None));
     let tree = ok(&hirzla(&sock, &["dossier", "liste"], None));
-    assert!(tree.contains("0 secret(s) à la racine"), "{tree}");
+    assert!(tree.contains("0 secret à la racine"), "{tree}");
     assert!(tree.contains("Finances  (0)"), "{tree}");
     assert!(tree.contains("  Comptes  (1)"), "{tree}");
 
@@ -1037,7 +1055,7 @@ fn folders_from_the_command_line() {
         &["dossier", "supprimer", "Comptes", "--oui"],
         None,
     ));
-    assert!(out.contains("1 secret(s) mis à la corbeille"), "{out}");
+    assert!(out.contains("1 secret mis à la corbeille"), "{out}");
     let listed = ok(&hirzla(&sock, &["ls", "--corbeille"], None));
     assert!(
         listed.contains("Banque") && listed.contains("(corbeille)"),

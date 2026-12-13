@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,7 +12,7 @@
       <img src="icons/hirzla-32.png" alt="" width="22" height="22" />
       <span class="brand">HIRZLA</span>
       <span id="state" class="state" hidden><span class="dot" aria-hidden="true"></span><span id="state-text"></span></span>
-      <button id="lock" type="button" class="icon-button" aria-label="Verrouiller le coffre" title="Verrouiller le coffre" hidden>
+      <button id="lock" type="button" class="icon-button" data-i18n-aria-label="lock_vault" data-i18n-title="lock_vault" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
       </button>
     </header>
@@ -24,58 +24,58 @@
 
     <main>
       <p id="message" class="message" role="status" hidden></p>
-      <button id="open-app" type="button" class="primary" hidden>Ouvrir Hirzla</button>
+      <button id="open-app" type="button" class="primary" data-i18n="open_app" hidden></button>
       <p id="locked-vaults" class="hint" hidden></p>
 
       <section id="logins" hidden>
-        <h2>Identifiants pour ce site</h2>
+        <h2 data-i18n="logins_heading"></h2>
         <ul id="entries"></ul>
-        <p id="truncated" class="hint" hidden>D’autres identifiants existent : utilisez l’application.</p>
+        <p id="truncated" class="hint" data-i18n="logins_truncated" hidden></p>
       </section>
 
       <form id="save" class="card" hidden>
-        <h2>Nouvel identifiant</h2>
-        <label>Titre <input id="save-title" type="text" maxlength="512" autocomplete="off" /></label>
-        <label>Identifiant <input id="save-username" type="text" maxlength="1024" autocomplete="off" /></label>
-        <label id="save-vault-field" hidden>Coffre <select id="save-vault"></select></label>
+        <h2 data-i18n="save_heading"></h2>
+        <label><span data-i18n="save_title_label"></span> <input id="save-title" type="text" maxlength="512" autocomplete="off" /></label>
+        <label><span data-i18n="save_username_label"></span> <input id="save-username" type="text" maxlength="1024" autocomplete="off" /></label>
+        <label id="save-vault-field" hidden><span data-i18n="vault_label"></span> <select id="save-vault"></select></label>
         <div id="save-where" class="row" hidden>
-          <label class="grow">Casier <select id="save-locker"></select></label>
-          <label class="grow">Dossier <select id="save-folder"></select></label>
+          <label class="grow"><span data-i18n="locker_label"></span> <select id="save-locker"></select></label>
+          <label class="grow"><span data-i18n="folder_label"></span> <select id="save-folder"></select></label>
         </div>
-        <p class="hint"><span id="save-what">Le mot de passe saisi dans la page sera enregistré</span> pour <code id="save-origin"></code> uniquement.</p>
+        <p id="save-hint" class="hint"></p>
         <div class="row">
-          <button id="save-submit" type="submit" class="primary">Enregistrer</button>
-          <button id="save-cancel" type="button">Annuler</button>
+          <button id="save-submit" type="submit" class="primary" data-i18n="save"></button>
+          <button id="save-cancel" type="button" data-i18n="cancel"></button>
         </div>
       </form>
 
       <section id="passkeys" class="card">
         <div class="switch-row">
           <div class="grow">
-            <h2 class="grow">Clés d’accès</h2>
-            <p id="passkeys-state" class="hint">Désactivées : Hirzla ne lit aucune page.</p>
+            <h2 class="grow" data-i18n="passkeys_heading"></h2>
+            <p id="passkeys-state" class="hint" data-i18n="passkeys_off"></p>
           </div>
-          <button id="passkeys-toggle" type="button">Activer</button>
+          <button id="passkeys-toggle" type="button" data-i18n="passkeys_enable"></button>
         </div>
-        <p id="passkeys-help" class="hint">Pour créer et utiliser des clés d’accès gardées dans votre coffre, Hirzla doit voir les demandes de connexion de chaque site en https. Le navigateur vous demandera cette autorisation.</p>
+        <p id="passkeys-help" class="hint" data-i18n="passkeys_help"></p>
       </section>
 
       <section id="generator" class="card">
         <div class="row">
-          <h2 class="grow">Générateur</h2>
-          <label class="inline">Longueur <input id="gen-length" type="number" min="8" max="128" value="20" /></label>
-          <label class="inline"><input id="gen-symbols" type="checkbox" checked /> Symboles</label>
+          <h2 class="grow" data-i18n="generator_heading"></h2>
+          <label class="inline"><span data-i18n="generator_length"></span> <input id="gen-length" type="number" min="8" max="128" value="20" /></label>
+          <label class="inline"><input id="gen-symbols" type="checkbox" checked /> <span data-i18n="generator_symbols"></span></label>
         </div>
         <p id="gen-output" class="secret" hidden><code id="gen-value"></code></p>
         <div class="row">
-          <button id="gen" type="button">Générer</button>
-          <button id="gen-use" type="button" hidden>Utiliser sur cette page</button>
+          <button id="gen" type="button" data-i18n="generate"></button>
+          <button id="gen-use" type="button" data-i18n="generator_use" hidden></button>
         </div>
       </section>
     </main>
 
     <footer id="actions" hidden>
-      <button id="propose" type="button" class="primary">Enregistrer l’identifiant saisi</button>
+      <button id="propose" type="button" class="primary" data-i18n="propose_save"></button>
     </footer>
   </body>
 </html>

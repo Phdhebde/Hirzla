@@ -49,27 +49,27 @@ fn read(
 ) -> Result<Zeroizing<String>, String> {
     if interactive() {
         let first = platform::read_password_from_terminal(prompt, max)
-            .map_err(|_| "lecture du terminal impossible.".to_owned())?;
+            .map_err(|_| tr!("term.read_failed"))?;
         if confirm {
-            let again = platform::read_password_from_terminal("Confirmez : ", max)
-                .map_err(|_| "lecture du terminal impossible.".to_owned())?;
+            let again = platform::read_password_from_terminal(&tr!("prompt.confirm"), max)
+                .map_err(|_| tr!("term.read_failed"))?;
             if !hirzla_crypto::util::constant_time_eq(first.as_bytes(), again.as_bytes()) {
-                return Err("les deux saisies diffèrent.".to_owned());
+                return Err(tr!("term.mismatch"));
             }
         }
         if first.is_empty() && !allow_empty {
-            return Err("valeur vide.".to_owned());
+            return Err(tr!("term.empty"));
         }
         Ok(first)
     } else {
-        let mut stdin = raw_stdin().map_err(|_| "entrée standard illisible.".to_owned())?;
+        let mut stdin = raw_stdin().map_err(|_| tr!("term.stdin_unreadable"))?;
         let line = platform::read_secret_line(&mut stdin, max).map_err(|e| match e.kind() {
-            io::ErrorKind::InvalidInput => "valeur trop longue.".to_owned(),
-            io::ErrorKind::InvalidData => "valeur non valide (UTF-8 attendu).".to_owned(),
-            _ => "entrée standard illisible.".to_owned(),
+            io::ErrorKind::InvalidInput => tr!("term.too_long"),
+            io::ErrorKind::InvalidData => tr!("term.not_utf8"),
+            _ => tr!("term.stdin_unreadable"),
         })?;
         if line.is_empty() && !allow_empty {
-            return Err("valeur vide sur l'entrée standard.".to_owned());
+            return Err(tr!("term.empty_stdin"));
         }
         Ok(line)
     }
@@ -78,7 +78,7 @@ fn read(
 /// Reads the whole standard input (a note piped in), at most `max` bytes, into an erasing
 /// buffer reserved in advance.
 pub fn read_all_stdin(max: usize) -> Result<Zeroizing<String>, String> {
-    let mut stdin = raw_stdin().map_err(|_| "entrée standard illisible.".to_owned())?;
+    let mut stdin = raw_stdin().map_err(|_| tr!("term.stdin_unreadable"))?;
     let mut all = Zeroizing::new(Vec::with_capacity(max));
     let mut chunk = Zeroizing::new([0u8; 4096]);
     loop {
@@ -86,10 +86,10 @@ pub fn read_all_stdin(max: usize) -> Result<Zeroizing<String>, String> {
             Ok(0) => break,
             Ok(n) => n,
             Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-            Err(_) => return Err("entrée standard illisible.".to_owned()),
+            Err(_) => return Err(tr!("term.stdin_unreadable")),
         };
         if all.len() + n > max {
-            return Err("valeur trop longue.".to_owned());
+            return Err(tr!("term.too_long"));
         }
         all.extend_from_slice(&chunk[..n]);
     }
@@ -100,7 +100,7 @@ pub fn read_all_stdin(max: usize) -> Result<Zeroizing<String>, String> {
         Ok(s) => Ok(Zeroizing::new(s)),
         Err(e) => {
             drop(Zeroizing::new(e.into_bytes()));
-            Err("valeur non valide (UTF-8 attendu).".to_owned())
+            Err(tr!("term.not_utf8"))
         }
     }
 }

@@ -114,7 +114,9 @@ relevée).
 # Une fois : répertoire de données, sceau par quorum (t parmi n dépositaires).
 hirzlad init --data /var/lib/hirzlad --threshold 2 --shares 3 --shares-out /root/parts
 # Remettre share-1.bin … share-3.bin aux dépositaires, puis effacer /root/parts.
-# Noter server_key_fingerprint : c'est l'empreinte à transmettre aux postes.
+# Noter la ligne « fingerprint » (20 caractères en base32) : c'est l'empreinte à transmettre
+# aux postes. server_key_fingerprint (96 caractères hexadécimaux) est le SHA-384 complet de la
+# même clé : le poste ne l'accepte pas, il sert à contrôler la clé publique (hirzla-audit-verify --key).
 
 hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
   --cert serveur.pem --key serveur.key \

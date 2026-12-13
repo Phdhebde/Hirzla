@@ -1,7 +1,7 @@
 ---
-title: Coffre-fort de mots de passe post-quantique, libre et gratuit
-title_seo: Hirzla · Coffre-fort de mots de passe post-quantique, libre et gratuit
-description: Hirzla est un gestionnaire de mots de passe gratuit et open source (AGPL-3.0) pour Windows, macOS et Linux. Chiffrement post-quantique hybride, fonctionnement hors ligne, serveur auto-hébergé qui ne peut rien lire.
+title: Coffre-fort de mots de passe post-quantique, libre et hors ligne
+title_seo: Hirzla · Coffre-fort de mots de passe post-quantique, libre et hors ligne
+description: "Hirzla, gestionnaire de mots de passe open source (AGPL-3.0) pour Windows, macOS et Linux : chiffré en post-quantique hybride, hors ligne ou auto-hébergé."
 hide:
   - navigation
   - toc
@@ -10,94 +10,87 @@ hide:
 
 <div class="hz-accueil" markdown>
 
-# Le coffre-fort de mots de passe post-quantique, libre et gratuit
+# Hirzla, le coffre-fort de mots de passe post-quantique
 
-<p class="hz-chapeau">Hirzla garde vos mots de passe, identifiants et notes dans un coffre chiffré
-sur votre poste. Il fonctionne seul, sans compte ni réseau, ou relié à un serveur de votre
-organisation qui ne peut rien lire. Pour Windows, macOS et Linux.</p>
+<p class="hz-chapeau">Hirzla est un gestionnaire de mots de passe libre (AGPL-3.0) pour
+Windows, macOS et Linux. Il garde vos mots de passe, codes TOTP, clés SSH et clés d'accès dans
+un coffre chiffré sur votre poste, avec une cryptographie hybride classique et post-quantique
+(ML-KEM, ML-DSA). Il fonctionne seul, sans compte ni réseau, ou relié à un serveur `hirzlad`
+que votre organisation héberge et qui ne peut rien lire.</p>
 
-[Installer Hirzla](installer/index.md){ .md-button .md-button--primary }
-[Découvrir le fonctionnement](decouvrir/index.md){ .md-button }
+[Télécharger Hirzla 2.2.0](installer/index.md){ .md-button .md-button--primary }
+[Découvrir Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
 
-![Fenêtre principale de Hirzla : la liste des secrets et la fiche d'un mot de passe scellé](assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1030" }
-![Fenêtre principale de Hirzla : la liste des secrets et la fiche d'un mot de passe scellé](assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1030" }
+![Fenêtre principale de Hirzla : la liste des secrets à gauche et la fiche d'un mot de passe scellé à droite](assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
+![Fenêtre principale de Hirzla : la liste des secrets à gauche et la fiche d'un mot de passe scellé à droite](assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
 
 ## Hirzla en bref
 
-Hirzla est un gestionnaire de mots de passe **gratuit et open source** (licence AGPL-3.0),
-écrit en Rust. Il s'adresse aux particuliers, aux équipes et aux organisations qui veulent
-garder la main sur leurs secrets, y compris dans un environnement sensible ou sans accès à
-Internet.
+La version actuelle est la **2.2.0**, publiée le 3 décembre 2026. Hirzla est écrit en Rust,
+son code et ses spécifications sont publics, et il n'envoie rien sur le réseau tant que vous
+ne l'avez pas relié à un serveur.
 
 <div class="hz-cartes" markdown>
 
 <div class="hz-carte" markdown>
 ### Chiffré sur votre poste
-Tout est chiffré et déchiffré sur votre ordinateur. Vos clés ne le quittent jamais.
+Le noyau `hirzla-core` chiffre et déchiffre sur votre ordinateur. Il est le seul processus
+qui détient les clés.
 </div>
 
 <div class="hz-carte" markdown>
 ### Post-quantique hybride
-Chaque échange de clé et chaque signature combine un algorithme classique et un algorithme
-post-quantique normalisé par le NIST (ML-KEM, ML-DSA).
+Chaque échange de clé combine ECDH P-384 et ML-KEM-1024, chaque signature ECDSA P-384 et
+ML-DSA-87. Les deux doivent tenir.
 </div>
 
 <div class="hz-carte" markdown>
-### Deux modes
-*Self* : un coffre local, sans serveur. *Serveur* : casiers partagés, rôles, synchronisation
-et journal d'audit pour une équipe.
+### Mode Self ou mode Serveur
+Un coffre local, sans serveur ni compte. Ou des casiers partagés, des rôles et un journal
+d'audit pour une équipe.
 </div>
 
 <div class="hz-carte" markdown>
-### Un serveur qui ne lit rien
+### Un serveur aveugle
 Le serveur `hirzlad` s'héberge chez vous. Il range et distribue des blocs chiffrés, sans
 jamais détenir une clé capable de les ouvrir.
 </div>
 
 <div class="hz-carte" markdown>
 ### Hors ligne d'abord
-Aucune télémétrie, aucun appel réseau non configuré. Hirzla s'installe, s'utilise et se met à
-jour sur un poste débranché.
+Ni télémétrie, ni recherche de mise à jour en ligne, ni CDN. Hirzla s'installe et
+s'utilise en réseau isolé.
 </div>
 
 <div class="hz-carte" markdown>
 ### Libre et vérifiable
-Code public, spécifications publiées, installeurs à empreintes signées et provenance de
-compilation vérifiable.
+Licence AGPL-3.0, empreintes `SHA256SUMS`, provenance de compilation Sigstore et manifeste
+des exécutables signé par l'éditeur.
 </div>
 
 </div>
 
-## Pour qui ?
+## Par où commencer
 
-| Vous êtes | Hirzla vous apporte | Par où commencer |
+| Vous êtes | Commencez par | Ensuite |
 | --- | --- | --- |
-| Une personne seule | Un coffre local, sans compte, sans abonnement, importable depuis KeePass | [Installer](installer/index.md), puis [premiers pas](utiliser/index.md) |
-| Une équipe | Des casiers partagés avec des droits par rôle, utilisables hors ligne | [Mode Self et mode Serveur](decouvrir/modes.md) |
-| Un administrateur | Un serveur auto-hébergé, sans dépendance externe, avec journal d'audit exportable | [Installer le serveur](administrer/index.md) |
-| Un site sensible ou isolé | Un produit qui fonctionne sans Internet, avec des mises à jour hors ligne signées | [Comment Hirzla protège vos secrets](decouvrir/fonctionnement.md) |
+| **Utilisateur** : vous voulez un coffre pour vous | [Télécharger et installer](installer/index.md) | [Premiers pas](utiliser/index.md), [Importer depuis KeePass ou un CSV](utiliser/importer.md), [Extension de navigateur](installer/extension.md) |
+| **Équipe** : vous partagez des identifiants | [Mode Self et mode Serveur](decouvrir/modes.md) | [Rejoindre un serveur](equipe/index.md), [Casiers partagés et rôles](equipe/casiers-partages.md) |
+| **Administrateur** : vous hébergez le serveur | [Vue d'ensemble et prérequis](administrer/index.md) | [Installer et initialiser `hirzlad`](administrer/installer.md), [Sauvegarde et restauration](administrer/sauvegarde.md) |
+| **Sécurité** : vous évaluez le produit | [Comment Hirzla protège vos secrets](securite/index.md) | [Cryptographie](securite/cryptographie.md), [Modèle de menace et limites](securite/modele-de-menace.md), [Vérifier un téléchargement](securite/verifier.md) |
+| **Contributeur** : vous voulez lire ou modifier le code | [Contribuer](contribuer/index.md) | [Construire depuis les sources](contribuer/compiler.md), [Décisions d'architecture](contribuer/adr.md) |
 
-## Ce que contient la version 1
-
-- Application de poste en français pour Windows, macOS et Linux, ligne de commande `hirzla`,
-  extension pour Firefox et les navigateurs Chromium.
-- Coffre local : casiers, favoris, recherche, historique des versions, corbeille, générateur
-  de mots de passe, verrouillage automatique.
-- Import depuis KeePass (KDBX 3.1 et 4) et depuis un fichier CSV.
-- Kit de recouvrement : des parts confiées à des personnes de confiance rouvrent le coffre si
-  le mot de passe maître est perdu.
-- Mode Serveur : synchronisation, casiers partagés, rôles, accords à plusieurs, registre de
-  transparence des clés, journal d'audit.
-
-!!! note "Déverrouillage"
-    Dans la version 1, le coffre s'ouvre par le **mot de passe maître**. Le déverrouillage par
-    le matériel (Windows Hello, Touch ID, puce TPM, clé FIDO2) est prévu pour la version 1.1.
+Pour savoir précisément ce que contient chaque version, et ce qui n'est pas encore
+disponible, voyez [État des fonctions](decouvrir/fonctions.md).
 
 ## Transparence
 
-Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est **ni certifié ni qualifié** à
-ce jour. Le code, les spécifications du format et du protocole, et le modèle de menace sont
-publics dans le [dépôt GitHub](https://github.com/Phdhebde/Hirzla) : chacun peut les relire.
-Voir [Sécurité et projet](aide/projet.md).
+Hirzla est conçu selon les recommandations de l'ANSSI. Il n'est ni certifié ni qualifié à
+ce jour, et aucun audit par un tiers n'a encore eu lieu. Les applications Android et iOS sont
+en développement et ne font pas partie des fichiers publiés.
+
+Présentation du produit : [hirzla.fr](https://hirzla.fr). Code, spécifications et décisions
+d'architecture : [dépôt GitHub](https://github.com/Phdhebde/Hirzla). Contact :
+`contact@hirzla.fr`.

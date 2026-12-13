@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { repoFile, RELEASES_URL } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const fr = t(lang).inFrench;
+---
+<Base route="licence" title="Lizenz AGPL-3.0 und Beiträge" description="Hirzla ist freie Software unter AGPL-3.0-or-later, kostenlos für alle: was die Lizenz erlaubt und verlangt, Beitragsvereinbarung (CLA), Drittkomponenten."
+  crumbs={[{ name: 'Lizenz', href: path('licence', lang) }]}>
+  <PageHeader title="Lizenz von Hirzla"
+    lead="Hirzla ist freie Software, vertrieben unter der GNU Affero General Public License, Version 3 oder später (AGPL-3.0-or-later). Das ist ihre einzige Lizenz, für alle gleich und kostenlos." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{t(lang).legalNotice}</p>
+      <p class="encadre petit">
+        Diese Seite fasst die Lizenz zusammen, um Ihnen zu helfen. Sie ist keine Rechtsberatung und ersetzt
+        nicht <a href={repoFile('LICENSE')}>den Lizenztext</a>. Wenden Sie sich im Zweifel an Ihre
+        Rechtsabteilung.
+      </p>
+
+      <h2>Was die Lizenz Ihnen erlaubt</h2>
+      <p>Sie dürfen Hirzla nutzen, untersuchen, ändern und weitergeben, privat oder beruflich, ohne etwas zu bezahlen. Es gibt weder eine kostenpflichtige Version noch eine kommerzielle Lizenz.</p>
+
+      <h2>Was sie von Ihnen verlangt</h2>
+      <ul>
+        <li><strong>Wenn Sie Hirzla weitergeben</strong>, verändert oder nicht (Installationsprogramm, Image, Appliance), stellen Sie den entsprechenden Quellcode unter derselben Lizenz bereit, mit den Hinweisen aus <code>LICENSE</code> und <code>NOTICE</code>.</li>
+        <li><strong>Wenn Sie Hirzla ändern</strong> und Nutzer über ein Netzwerk mit der geänderten Version interagieren, bieten Sie ihnen den Quellcode dieser Version an (Artikel 13 der AGPL). Das unterscheidet die AGPL von der GPL.</li>
+      </ul>
+
+      <h2>hirzlad in Ihrer Organisation einsetzen</h2>
+      <div class="tableau" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Situation</th><th scope="col">Was Sie tun</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Unveränderte Version, interne Nutzung</th><td>Nichts Besonderes. Der Quellcode bleibt im öffentlichen Repository verfügbar; es genügt, Ihre Nutzer nicht daran zu hindern, darauf zuzugreifen.</td></tr>
+            <tr><th scope="row">Geänderte Version, nur von Ihren Beschäftigten genutzt</th><td>Bieten Sie ihnen den Quellcode Ihrer Version an (ein internes Repository genügt).</td></tr>
+            <tr><th scope="row">Geänderte Version, Dritten angeboten</th><td>Veröffentlichen Sie den Quellcode Ihrer Version unter der AGPL.</td></tr>
+            <tr><th scope="row">Konfiguration (Einstellungen, Rollen, Richtlinien)</th><td>Das ist keine Änderung des Programms.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Marke</h2>
+      <p>Die Lizenz gewährt keinerlei Rechte am Namen „Hirzla“, an seinem Logo oder an seinem Corporate Design (AGPL, Artikel 7 e). Eine abgeleitete Version, die von Dritten vertrieben wird, trägt einen anderen Namen, sofern der Herausgeber nicht zustimmt.</p>
+
+      <h2>Beitragen: die Beitragsvereinbarung</h2>
+      <p>
+        Beiträge werden nach Unterzeichnung der Beitragsvereinbarung angenommen,
+        <a href={repoFile('CLA.md')}>CLA Version 1.1</a> {fr}. Sie bleiben Inhaber Ihrer Urheberrechte:
+        Sie erteilen eine Lizenz, Sie treten nichts ab. Diese Lizenz lässt dem Autor die Wahl der künftigen
+        Lizenz des Projekts; im Gegenzug verpflichtet er sich, jeden Beitrag weiterhin unter mindestens einer
+        von der OSI oder der FSF anerkannten freien Lizenz anzubieten. Das Vorgehen ist in
+        <a href={repoFile('CONTRIBUTING.md')}>CONTRIBUTING.md</a> {fr} beschrieben.
+      </p>
+
+      <h2>Frühere Versionen</h2>
+      <ul>
+        <li>Die vor dem 17. November 2026 unter Apache 2.0 veröffentlichten Commits bleiben für alle, die sie erhalten haben, unter dieser Lizenz verfügbar.</li>
+        <li>Die Versionen 1.0.0 bis 2.2.0 bleiben unter der AGPL.</li>
+      </ul>
+
+      <h2>Drittkomponenten</h2>
+      <p>
+        Hirzla stützt sich auf freie Bibliotheken (AWS-LC, RustCrypto, Tauri…), jede unter ihrer eigenen
+        Lizenz, die bei jeder Änderung von <code>cargo deny</code> geprüft wird. Die genaue Liste der
+        Komponenten, ihrer Versionen und ihrer Lizenzen wird mit jeder Version in den CycloneDX-Software-Stücklisten
+        (<code>*.cdx.json</code>) auf der <a href={RELEASES_URL}>Versionsseite</a> veröffentlicht, und die
+        Datei <a href={repoFile('NOTICE')}>NOTICE</a> enthält die erforderlichen Hinweise.
+      </p>
+      <p>Die Schriften dieser Website stehen unter der SIL Open Font License; die 3D-Szene verwendet three.js (MIT). Siehe das <a href={href('mentionsLegales', lang)}>Impressum</a>.</p>
+      <p><a href={repoFile('LICENSING.md')}>Ausführliche Erläuterungen: LICENSING.md</a> {fr}</p>
+    </div>
+  </div>
+</Base>

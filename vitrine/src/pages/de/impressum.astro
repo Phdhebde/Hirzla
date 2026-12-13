@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Champ from '../../components/Champ.astro';
+import { CONTACT_EMAIL, REPO_URL, repoFile } from '../../config';
+import { LEGAL, type LegalKey } from '../../data/legal';
+import { langFromPath } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+/**
+ * German rendering of the legal values written in French in src/data/legal.ts. A translation
+ * is shown only while the French value is still exactly the one it translates; otherwise the
+ * French value (or its «À REMPLIR» placeholder) is shown through <Champ>.
+ */
+const TRANSLATED: Partial<Record<LegalKey, { fr: string; de: string }>> = {
+  editeurAdresse: {
+    fr: 'Non publiée. L’éditeur, personne physique agissant à titre non professionnel, a choisi de préserver son anonymat (art. 6 III-2 de la LCEN) ; ses coordonnées ont été communiquées à l’hébergeur, OVH SAS.',
+    de: 'Nicht veröffentlicht. Der Herausgeber, eine natürliche Person, die nicht beruflich handelt, hat sich entschieden, anonym zu bleiben (Art. 6 III-2 LCEN); seine Kontaktdaten wurden dem Hosting-Anbieter OVH SAS mitgeteilt.',
+  },
+  editeurTelephone: { fr: 'Non publié (même motif)', de: 'Nicht veröffentlicht (aus demselben Grund)' },
+  editeurSiren: { fr: 'Aucune activité déclarée', de: 'Keine angemeldete Tätigkeit' },
+  marque: {
+    fr: 'Le nom « Hirzla », le logo et la charte graphique ne font l’objet d’aucun dépôt de marque à ce jour. Le logo et la charte sont des œuvres protégées par le droit d’auteur, dont l’éditeur est titulaire.',
+    de: 'Für den Namen „Hirzla“, das Logo und das Corporate Design ist bislang keine Marke angemeldet. Logo und Corporate Design sind urheberrechtlich geschützte Werke, deren Rechte beim Herausgeber liegen.',
+  },
+};
+function de(k: LegalKey): string | null {
+  const tr = TRANSLATED[k];
+  return tr && LEGAL[k].value === tr.fr ? tr.de : null;
+}
+---
+<Base route="mentionsLegales" title="Impressum" description="Impressum der Website hirzla.fr: Herausgeber, verantwortlich für den Inhalt, Hosting-Anbieter, geistiges Eigentum und Bildnachweise."
+  crumbs={[{ name: 'Impressum', href: path('mentionsLegales', lang) }]}>
+  <PageHeader title="Impressum" lead="Angaben nach Artikel 6 III des französischen Gesetzes Nr. 2004-575 vom 21. Juni 2004 über das Vertrauen in die digitale Wirtschaft (LCEN)." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{t(lang).legalNotice}</p>
+      <h2>Herausgeber der Website</h2>
+      <p>Die Website hirzla.fr wird von einer natürlichen Person herausgegeben:</p>
+      <ul>
+        <li>Name: <Champ k="editeurNom" /></li>
+        <li>Anschrift: {de('editeurAdresse') ?? <Champ k="editeurAdresse" />}</li>
+        <li>Telefon: {de('editeurTelephone') ?? <Champ k="editeurTelephone" />}</li>
+        <li>E-Mail: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        <li>SIREN (französische Unternehmensnummer): {de('editeurSiren') ?? <Champ k="editeurSiren" />}</li>
+      </ul>
+      <p>Verantwortlich für den Inhalt (directeur de la publication): <Champ k="directeurPublication" />.</p>
+
+      <h2>Hosting</h2>
+      <p>
+        Die Website wird gehostet von <strong>OVH SAS</strong>, einer vereinfachten Aktiengesellschaft
+        (société par actions simplifiée), eingetragen im Handels- und Gesellschaftsregister (RCS) Lille
+        Métropole unter der Nummer 424 761 419, 2 rue Kellermann, 59100 Roubaix, Frankreich.
+        Telefon: 1007. Website: <a href="https://www.ovhcloud.com/fr/">www.ovhcloud.com</a>.
+      </p>
+      <p>
+        Die Dokumentation der Software wird von GitHub Inc. (GitHub Pages) gehostet. Der Quellcode und die
+        herunterladbaren Dateien werden von GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco,
+        CA 94107, USA, auf <a href={REPO_URL}>github.com/Phdhebde/Hirzla</a> gehostet.
+      </p>
+
+      <h2>Geistiges Eigentum</h2>
+      <ul>
+        <li>
+          Die Software Hirzla und der Code dieser Website werden unter der
+          <a href={href('licence', lang)}>GNU Affero General Public License 3.0 oder später</a> (AGPL-3.0-or-later) vertrieben.
+        </li>
+        <li>Name, Logo und Corporate Design: {de('marque') ?? <Champ k="marque" />} Die Lizenz der Software gewährt keinerlei Rechte am Namen „Hirzla“, an seinem Logo oder an seinem Corporate Design (<a href={repoFile('LICENSING.md')}>LICENSING.md</a> {t(lang).inFrench}).</li>
+        <li>Die Bildschirmfotos zeigen die echte Hirzla-Anwendung.</li>
+      </ul>
+
+      <h2>Bildnachweise und verwendete Software</h2>
+      <ul>
+        <li>Schriften Space Grotesk, Inter und JetBrains Mono, unter der SIL Open Font License 1.1, von dieser Website ausgeliefert: <a href="/fonts/LICENCE-space-grotesk.txt">Lizenz Space Grotesk</a>, <a href="/fonts/LICENCE-inter.txt">Lizenz Inter</a>, <a href="/fonts/LICENCE-jetbrains-mono.txt">Lizenz JetBrains Mono</a>.</li>
+        <li>3D-Szene: <a href="https://threejs.org/">three.js</a>, MIT-Lizenz.</li>
+        <li>Erstellung der Website: <a href="https://astro.build/">Astro</a>, MIT-Lizenz; Bilder optimiert mit sharp (Apache 2.0).</li>
+        <li>Wortliste des Generators: französische Liste von BIP-39, MIT-Lizenz, ohne Akzente.</li>
+      </ul>
+
+      <h2>Personenbezogene Daten</h2>
+      <p>Diese Website setzt keine Cookies und verwendet keine Tracker. Siehe die <a href={href('confidentialite', lang)}>Datenschutzerklärung</a>.</p>
+
+      <h2>Inhalte melden</h2>
+      <p>Um einen Inhalt oder einen Fehler zu melden: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Für eine Sicherheitslücke in der Software: <a href={href('signaler', lang)}>Sicherheitslücke melden</a>.</p>
+    </div>
+  </div>
+</Base>

@@ -5,6 +5,7 @@
 
 import { api } from "./api.js";
 import { announce, byId, showError } from "./dom.js";
+import { formatDate, t } from "./i18n.js";
 
 /** @typedef {import("./api.js").UpdateStatus} UpdateStatus */
 
@@ -12,32 +13,25 @@ import { announce, byId, showError } from "./dom.js";
 const POLL_MS = 10 * 60 * 1000;
 
 /** @param {number | null} ms */
-const date = (ms) =>
-  ms === null ? "" : new Date(ms).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+const date = (ms) => (ms === null ? "" : formatDate(ms, { dateStyle: "long", timeStyle: "short" }));
 
-const DECIDED = {
-  organisation: "votre organisation",
-  administrateur: "l'administrateur de ce poste",
-  utilisateur: "vous",
-};
+/** Who fixed the setting: the organisation, or the administrator of this workstation. @param {UpdateStatus} s */
+const byOrganisation = (s) => s.decided_by === "organisation";
 
 /** @param {UpdateStatus} s */
 function sentence(s) {
-  if (s.state === "eteinte") return "Recherche des mises à jour désactivée : Hirzla ne contacte aucun serveur.";
+  if (s.state === "eteinte") return t("update.off");
   if (s.state === "interdite") {
-    return s.conflict
-      ? "Recherche des mises à jour désactivée : deux coffres imposent des sources différentes."
-      : `Recherche des mises à jour interdite par ${DECIDED[s.decided_by]}.`;
+    if (s.conflict) return t("update.conflict");
+    return byOrganisation(s) ? t("update.forbiddenByOrganisation") : t("update.forbiddenByAdministrator");
   }
-  if (s.busy) return "Recherche en cours…";
-  if (s.available) return `Hirzla ${s.available} est disponible (version installée : ${s.installed}).`;
+  if (s.busy) return t("update.busy");
+  if (s.available) return t("update.available", { available: s.available, installed: s.installed });
   if (s.silent) {
-    return s.last_ok_ms
-      ? `Source de mise à jour muette depuis le ${date(s.last_ok_ms)} : vérifiez-la.`
-      : "La source de mise à jour n'a jamais répondu : vérifiez-la.";
+    return s.last_ok_ms ? t("update.silentSince", { date: date(s.last_ok_ms) }) : t("update.neverAnswered");
   }
-  if (s.up_to_date) return `Hirzla ${s.installed} est à jour (vérifié le ${date(s.last_check_ms)}).`;
-  return `Version installée : ${s.installed}. Aucune recherche faite pour le moment.`;
+  if (s.up_to_date) return t("update.upToDate", { installed: s.installed, date: date(s.last_check_ms) });
+  return t("update.notChecked", { installed: s.installed });
 }
 
 export class UpdateView {
@@ -93,8 +87,12 @@ export class UpdateView {
     fixed.textContent = s.editable
       ? ""
       : s.state === "active"
-        ? `Source imposée par ${DECIDED[s.decided_by]} : ${s.source}`
-        : `Réglage fixé par ${DECIDED[s.decided_by]}.`;
+        ? byOrganisation(s)
+          ? t("update.imposedByOrganisation", { source: s.source ?? "" })
+          : t("update.imposedByAdministrator", { source: s.source ?? "" })
+        : byOrganisation(s)
+          ? t("update.fixedByOrganisation")
+          : t("update.fixedByAdministrator");
     const box = /** @type {HTMLInputElement} */ (byId("maj-active"));
     const source = /** @type {HTMLInputElement} */ (byId("maj-source"));
     box.checked = s.editable ? s.user_enabled : s.state === "active";
@@ -108,11 +106,11 @@ export class UpdateView {
     const install = /** @type {HTMLButtonElement} */ (byId("maj-installer"));
     install.hidden = !(s.available && s.installable);
     install.disabled = s.busy;
-    install.textContent = s.available ? `Installer Hirzla ${s.available} et redémarrer` : "";
+    install.textContent = s.available ? t("update.install", { version: s.available }) : "";
     showError(byId("maj-erreur"), s.error);
     if (s.available && !s.installable) {
       showError(byId("maj-erreur"), null);
-      byId("maj-etat").textContent += " Installez-la par le gestionnaire de paquets de votre système.";
+      byId("maj-etat").textContent += ` ${t("update.usePackageManager")}`;
     }
   }
 
@@ -122,7 +120,7 @@ export class UpdateView {
     const source = /** @type {HTMLInputElement} */ (byId("maj-source")).value.trim();
     try {
       this.render(await api.updateSettings(enabled, source));
-      announce(enabled ? "Recherche des mises à jour activée." : "Recherche des mises à jour désactivée.");
+      announce(enabled ? t("update.enabled") : t("update.disabled"));
     } catch (e) {
       this.fail(e);
     }
@@ -130,7 +128,7 @@ export class UpdateView {
 
   async check() {
     showError(byId("maj-erreur"), null);
-    byId("maj-etat").textContent = "Recherche en cours…";
+    byId("maj-etat").textContent = t("update.busy");
     /** @type {HTMLButtonElement} */ (byId("maj-rechercher")).disabled = true;
     try {
       const s = await api.updateCheck();
@@ -145,8 +143,7 @@ export class UpdateView {
     showError(byId("maj-erreur"), null);
     const button = /** @type {HTMLButtonElement} */ (byId("maj-installer"));
     button.disabled = true;
-    byId("maj-etat").textContent =
-      "Téléchargement et vérification de l'installeur… Hirzla verrouillera vos coffres et se fermera pour l'installation.";
+    byId("maj-etat").textContent = t("update.downloading");
     try {
       await api.updateInstall();
     } catch (e) {

@@ -1,0 +1,279 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import SchemaCouches from '../../../components/SchemaCouches.astro';
+import Cta from '../../../components/Cta.astro';
+import { repoFile, docs, REPO_URL } from '../../../config';
+import { abs, SOFTWARE_ID } from '../../../lib/schema';
+import { langFromPath, LANG_INFO } from '../../../i18n/langs';
+import { href } from '../../../i18n/routes';
+import { t } from '../../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const inFrench = t(lang).inFrench;
+
+const suite = [
+  ['Schlüsselvereinbarung', 'ECDH P-384 + ML-KEM-1024, kombiniert durch HKDF-SHA-512', 'FIPS 203', 'https://csrc.nist.gov/pubs/fips/203/final'],
+  ['Signatur', 'ECDSA P-384 + ML-DSA-87, beide müssen gültig sein', 'FIPS 204', 'https://csrc.nist.gov/pubs/fips/204/final'],
+  ['Authentifizierte Verschlüsselung', 'AES-256-GCM, ein Schlüssel pro Version eines Geheimnisses', 'NIST SP 800-38D', 'https://csrc.nist.gov/pubs/sp/800/38/d/final'],
+  ['Schlüsselumhüllung', 'AES-256-KW mit Padding', 'RFC 5649', 'https://www.rfc-editor.org/rfc/rfc5649'],
+  ['Hashing', 'SHA-384, SHA-512; SHA3-256 für das Audit-Protokoll', 'FIPS 180-4, FIPS 202', 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final'],
+  ['Ableitung', 'HKDF-SHA-512, Kontext und Empfänger gebunden', 'RFC 5869', 'https://www.rfc-editor.org/rfc/rfc5869'],
+  ['Master-Passwort', 'Argon2id, mindestens 64 MiB, pro Rechner kalibriert', 'RFC 9106', 'https://www.rfc-editor.org/rfc/rfc9106'],
+  ['Secret Sharing', 'Shamir über GF(2⁸), hybrid signierte Anteile', '—', ''],
+];
+
+const cles = [
+  ['Geräteschlüssel', 'Öffnet den lokalen Tresor. Mit Argon2id aus dem Master-Passwort abgeleitet oder durch Windows Hello, Touch ID oder einen FIDO2-Schlüssel freigegeben.'],
+  ['Mitgliedsschlüssel', 'Hybrides Signaturschlüsselpaar, Wurzel Ihrer Identität. Er signiert nur Gerätezertifikate und Gerätewiderrufe.'],
+  ['Schlüsselpaare des Geräts', 'Ein hybrides Austausch- und ein hybrides Signaturschlüsselpaar, eigen für jedes Gerät und vom Mitgliedsschlüssel zertifiziert.'],
+  ['Schließfachschlüssel', 'Einer pro Schließfach und Epoche, für jedes berechtigte Gerät umhüllt. Er wechselt, wenn ein Mitglied oder ein Gerät entfernt wird.'],
+  ['Datenschlüssel', 'Einer pro Version eines Geheimnisses, vom Schließfachschlüssel umhüllt.'],
+];
+
+const voit = [
+  ['Kern hirzla-core', 'Ihr Rechner', 'Ja, im Arbeitsspeicher, solange er es Ihnen übergibt'],
+  ['Anwendung', 'Ihr Rechner', 'Nur das angezeigte Geheimnis'],
+  ['Erweiterung', 'Ihr Rechner', 'Nur die ausgefüllten Zugangsdaten, auf dem geprüften Ursprung'],
+  ['Befehlszeile hirzla', 'Ihr Rechner', 'Nur das angeforderte Geheimnis'],
+  ['Tresor coffre.hirzla', 'Ihr Rechner', 'Nein, alles darin ist verschlüsselt'],
+  ['Server hirzlad', 'Ihre Organisation', 'Nein'],
+  ['Audit-Protokoll', 'Server', 'Nein'],
+];
+
+const adversaires = [
+  ['Abhören des Netzwerks, künftiger Quantencomputer', 'Heute speichern, später entschlüsseln', 'Hybrid auf allen Kanälen und Ende-zu-Ende'],
+  ['Kompromittierter Server', 'Lesen und ändern, was der Server speichert', 'Blinder Server, signierte Operationen, Schlüsseltransparenz'],
+  ['Wiederhergestellter Server oder Server mit abweichenden Ansichten', 'Einen Widerruf vergessen machen, jedem ein anderes Protokoll zeigen', 'Kopf des Protokolls auf jedem Rechner gespeichert; kleinerer Kopf oder andere Wurzel: Protokoll verdächtig, Teilen gestoppt'],
+  ['Böswilliger Server-Administrator', 'Sich eine Rolle verschaffen, einen öffentlichen Schlüssel austauschen', 'Von einem Eigentümer signierte Zuweisungen, angehefteter Serverschlüssel, Warnung, wenn ohne Ihr Wissen ein Schlüssel eingetragen wird'],
+  ['Gestohlener oder verlorener Rechner', 'Die Festplatte lesen, den Tresor kopieren', 'Versiegelter Tresor, Argon2id mit mindestens 64 MiB; Widerruf nur dieses Geräts mit Rotation der Schließfachschlüssel'],
+  ['Schadsoftware ohne Administratorrechte', 'Mit dem Kern sprechen, einen Client ersetzen', 'Authentifizierter lokaler Kanal, Signatur der Clients vom Kern geprüft, nicht auslesbarer Speicher'],
+  ['Phishing-Website', 'Ein automatisches Ausfüllen erreichen', 'Ausfüllen nur auf dem exakten Ursprung, vom Kern entschieden'],
+  ['Widerrufenes Mitglied oder Gerät', 'Durch Rückdatierung weiter schreiben', 'Rotation des Schließfachschlüssels, Quarantäne der Operationen, die mit dem Entfernen konkurrieren'],
+  ['Böswilliger neuer Eigentümer', 'Die anderen Eigentümer entfernen', 'Nur ein dienstälterer Eigentümer handelt allein; einen dienstälteren zu entfernen, erfordert ein Quorum'],
+  ['Manipuliertes oder veraltetes Update', 'Ein verändertes Programm installieren, zu einer verwundbaren Version zurückkehren', 'Hybrid signiertes Paket, vor dem Dekodieren geprüft, Version streng höher'],
+  ['Manipulierte Datei (KDBX, CSV, Export, Anteil…)', 'Den Kern zum Absturz bringen oder erschöpfen', 'Strikte und begrenzte Decoder, siebzehn Fuzzing-Ziele'],
+  ['Bruch eines Algorithmus', 'ML-KEM, ML-DSA oder die Kurven brechen', 'Das Hybridverfahren hält, solange eines hält; Agilität über die Suite-Kennung'],
+];
+
+const residuels = [
+  ['Ein auf Administratorebene kompromittierter Rechner, während der Tresor entsperrt ist', 'Der Angreifer liest, was der Nutzer entsperrt. Die Isolierung des Kerns und das automatische Sperren verkleinern das Zeitfenster, schließen es aber nicht.'],
+  ['Windows Hello und Touch ID beruhen auf klassischer Kryptografie', 'Ein Gegner, der den öffentlichen Schlüssel der Methode in der geöffneten Sitzung gelesen hätte und später über einen Quantencomputer verfügte, könnte eine an diesem Tag erstellte Kopie des Tresors öffnen. Beide Methoden sind standardmäßig deaktiviert; FIDO2-Schlüssel haben dieses Risiko nicht.'],
+  ['TLS-Kanal mit ML-KEM-768 statt ML-KEM-1024', 'In den veröffentlichten Bibliotheken ist keine hybride TLS-Gruppe mit P-384 verfügbar. Der Inhalt bleibt hybrid mit ML-KEM-1024 Ende-zu-Ende-verschlüsselt; der Kanal schützt nur die Metadaten.'],
+  ['Dem Server bekannte Metadaten', 'Kennungen, aufgefüllte Größen, Verbindungszeiten, Graph der Operationen. Kein Inhalt, kein Name eines Schließfachs, kein Schlüssel eines Geheimnisses.'],
+  ['Zurücksetzen eines lokalen Tresors auf einen älteren Stand', 'Kein Hardware-Zähler angebunden. Im Server-Modus durch die Synchronisierung erkannt.'],
+  ['Nicht gesperrter Arbeitsspeicher unter macOS, Windows und Linux ohne Einstellung', 'Grenzen des Systems. Geheimnisse werden nach Gebrauch gelöscht; die Anleitung verlangt eine verschlüsselte Auslagerungsdatei.'],
+  ['Bibliotheken ohne veröffentlichten Auditbericht (Argon2id von RustCrypto, Shamir von vsss-rs)', 'Keine geprüfte Alternative in Rust. Festgeschriebene Versionen, offizielle Testvektoren, Kreuztests, authentifizierte Anteile.'],
+  ['Was bereits gelesen wurde', 'Eine aus einem Schließfach entfernte Person behält, was sie bereits gelesen hat. Ändern Sie nach dem Entfernen das Passwort beim betreffenden Dienst.'],
+];
+
+const page = {
+  '@type': 'WebPage',
+  name: 'Sicherheit und Kryptografie von Hirzla',
+  url: abs(href('securite', lang)),
+  about: { '@id': SOFTWARE_ID },
+  inLanguage: LANG_INFO[lang].schema,
+};
+---
+<Base route="securite" title="Sicherheit und Kryptografie von Hirzla"
+  description="Hybride Post-Quanten-Suite (ML-KEM-1024, ML-DSA-87), isolierter Kern, Bedrohungsmodell, Restrisiken und prüfbare Auslieferung: die Sicherheit von Hirzla."
+  crumbs={[{ name: 'Sicherheit', href: href('securite', lang) }]} jsonLd={[page]}>
+  <PageHeader eyebrow="Sicherheit und Innovation" title="Wie Hirzla Ihre Geheimnisse schützt" grid
+    lead="Hirzla verschlüsselt alles auf Ihrem Rechner mit hybrider Kryptografie, klassisch und postquantensicher: Beide Verfahren müssen gebrochen werden, um ein Geheimnis zu lesen. Die Schlüssel existieren nur in einem isolierten Prozess, der Server kann nichts lesen, und jede ausgelieferte Datei lässt sich überprüfen." />
+
+  <nav class="conteneur sommaire" aria-label="Auf dieser Seite">
+    <ul>
+      <li><a href="#suite">Kryptografische Suite</a></li>
+      <li><a href="#hybride">Hybride Kombination</a></li>
+      <li><a href="#cles">Schlüsselhierarchie</a></li>
+      <li><a href="#noyau">Isolierter Kern</a></li>
+      <li><a href="#menaces">Bedrohungsmodell</a></li>
+      <li><a href="#residuels">Restrisiken</a></li>
+      <li><a href="#livraison">Prüfbare Auslieferung</a></li>
+      <li><a href="#anssi">Stand gegenüber der ANSSI</a></li>
+    </ul>
+  </nav>
+
+  <section class="section sans-trait" id="suite" aria-labelledby="t-suite">
+    <div class="conteneur">
+      <h2 id="t-suite">Die kryptografische Suite V1</h2>
+      <p class="chapeau">Jede asymmetrische Operation kombiniert einen klassischen und einen standardisierten Post-Quanten-Algorithmus. Symmetrisch wird überall mit 256 Bit gearbeitet.</p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Suite V1 (Kennung <code>0x0001</code>), nach <a href={repoFile('docs/crypto.md')}>docs/crypto.md</a> {inFrench}</caption>
+          <thead><tr><th scope="col">Funktion</th><th scope="col">Mechanismus</th><th scope="col">Referenz</th></tr></thead>
+          <tbody>
+            {suite.map(([f, m, r, u]) => (
+              <tr><th scope="row">{f}</th><td>{m}</td><td>{u ? <a href={u}>{r}</a> : r}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="grille grille-3">
+        <div class="carte"><h3>Keine selbst gebaute Kryptografie</h3><p class="texte-secondaire">Hirzla implementiert keinen einzigen Algorithmus selbst. Es setzt die Primitive von AWS-LC (über <code>aws-lc-rs</code>) zusammen und, wo AWS-LC sie nicht bereitstellt, die von RustCrypto: Argon2id und Shamir.</p></div>
+        <div class="carte"><h3>Offizielle Testvektoren</h3><p class="texte-secondaire">Jedes Primitiv wird mit den Testvektoren des NIST (ACVP, CAVP), von Wycheproof oder aus den RFCs getestet sowie durch Kreuztests zwischen zwei unabhängigen Bibliotheken.</p></div>
+        <div class="carte"><h3>Agilität</h3><p class="texte-secondaire">Jedes verschlüsselte oder signierte Objekt trägt die Kennung seiner Suite. Eine Suite kann für das Schreiben gesperrt werden und dennoch lesbar bleiben, bis alles neu verschlüsselt ist.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-grille" id="hybride" aria-labelledby="t-hybride">
+    <div class="conteneur">
+      <h2 id="t-hybride">Die hybride Kombination, einfach erklärt</h2>
+      <p class="chapeau">
+        Um einen Schlüssel für Sie zu verschlüsseln, vereinbart Hirzla zwei Geheimnisse: eines per
+        ECDH P-384, das andere per ML-KEM-1024. Es mischt sie in einer einzigen HKDF-SHA-512-Ableitung,
+        zusammen mit beiden Chiffraten und Ihrem öffentlichen Schlüssel. Um das Ergebnis zu
+        rekonstruieren, braucht man beide Geheimnisse.
+      </p>
+      <pre class="formule" tabindex="0"><code>secret = HKDF-SHA-512(
+  ikm  = secret_ECDH ‖ secret_ML-KEM,
+  sel  = "hirzla/kem/v1",
+  info = suite ‖ chiffré_ECDH ‖ chiffré_ML-KEM ‖ clé_publique_destinataire ‖ contexte )</code></pre>
+      <p>
+        Ebenso enthält eine Hirzla-Signatur eine ECDSA-P-384- und eine ML-DSA-87-Signatur: Sie ist
+        nur gültig, wenn <strong>beide</strong> verifiziert werden, und es werden immer beide
+        geprüft. Dieses Hybridprinzip empfiehlt die ANSSI (die französische
+        Cybersicherheitsbehörde) für den Übergang zur Post-Quanten-Kryptografie.
+      </p>
+      <SchemaCouches id="schema-couches-securite" />
+    </div>
+  </section>
+
+  <section class="section" id="cles" aria-labelledby="t-cles">
+    <div class="conteneur cles-grille">
+      <div>
+        <h2 id="t-cles">Die Schlüsselhierarchie</h2>
+        <p class="texte-secondaire">Jede Ebene schützt die nächste. Die zugehörigen Daten jeder Verschlüsselung binden das Schließfach, eine undurchsichtige Blockkennung, den Autor und die Epoche: Ein verschobener oder anderswo wiedereingespielter Block lässt sich nicht entschlüsseln.</p>
+        <p class="texte-secondaire">Auf dem Server verschlüsselt ein versiegelter Wurzelschlüssel den Speicher ein zweites Mal. Er öffnet kein einziges Geheimnis.</p>
+      </div>
+      <ol class="cles">
+        {cles.map(([t, d], i) => (
+          <li class="apparait"><span class="cle-niveau mono">{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="noyau" aria-labelledby="t-noyau">
+    <div class="conteneur">
+      <h2 id="t-noyau">Der isolierte Kern</h2>
+      <p class="chapeau">
+        Die Schlüssel und die Geheimnisse im Klartext existieren nur in einem Prozess: dem Kern <code>hirzla-core</code>.
+        Anwendung, Erweiterung und Befehlszeile sprechen über einen authentifizierten lokalen Kanal mit
+        ihm und erhalten nur das angeforderte Geheimnis, niemals einen Schlüssel.
+      </p>
+      <div class="grille grille-2">
+        <div>
+          <ul class="liste-points">
+            <li>Der Kern antwortet nur signierten Hirzla-Programmen, die neben ihm installiert sind; er prüft die Signatur jedes Clients, und jeder Client prüft den Kern.</li>
+            <li>Allein der Kern entscheidet, auf welchem exakten Ursprung die Erweiterung Zugangsdaten ausfüllen darf.</li>
+            <li>Geheimnisse im Arbeitsspeicher sind typisiert und werden nach Gebrauch gelöscht; unter Linux kann der Speicher des Kerns gesperrt werden.</li>
+            <li>Der Tresor sperrt sich nach Inaktivität, im Ruhezustand und beim Sperren der Sitzung.</li>
+          </ul>
+        </div>
+        <div class="tableau" tabindex="0">
+          <table>
+            <caption>Was jede Komponente sieht</caption>
+            <thead><tr><th scope="col">Komponente</th><th scope="col">Wo</th><th scope="col">Sieht ein Geheimnis im Klartext</th></tr></thead>
+            <tbody>{voit.map(([c, o, v]) => <tr><th scope="row">{c}</th><td>{o}</td><td>{v}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="menaces" aria-labelledby="t-menaces">
+    <div class="conteneur">
+      <h2 id="t-menaces">Das Bedrohungsmodell, zusammengefasst</h2>
+      <p class="chapeau">Ausgangshypothese: Festplatte, Netzwerk, Server und ein einzelner Administrator sind feindlich, und jeder heute verschlüsselte Datenverkehr wird aufgezeichnet, um später entschlüsselt zu werden.</p>
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Gegner und Gegenmaßnahmen, nach <a href={repoFile('docs/modele-de-menace.md')}>docs/modele-de-menace.md</a> {inFrench}</caption>
+          <thead><tr><th scope="col">Gegner</th><th scope="col">Was er anstrebt</th><th scope="col">Gegenmaßnahme</th></tr></thead>
+          <tbody>{adversaires.map(([a, c, p]) => <tr><th scope="row">{a}</th><td>{c}</td><td>{p}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="residuels" aria-labelledby="t-residuels">
+    <div class="conteneur">
+      <h2 id="t-residuels">Die bewusst getragenen Restrisiken</h2>
+      <p class="chapeau">Keine Software schützt vor allem. Hier steht, was Hirzla nicht oder nicht vollständig abdeckt und was das Risiko begrenzt. Die vollständige Liste ist öffentlich.</p>
+      <dl class="residuels">
+        {residuels.map(([r, b]) => (
+          <div class="carte apparait"><dt><span class="etat etat-alerte"><span class="visually-hidden">Risiko: </span></span>{r}</dt><dd>{b}</dd></div>
+        ))}
+      </dl>
+      <p><a href={repoFile('docs/modele-de-menace.md')}>Das vollständige Bedrohungsmodell und alle Restrisiken lesen</a> {inFrench}</p>
+    </div>
+  </section>
+
+  <section class="section" id="livraison" aria-labelledby="t-livraison">
+    <div class="conteneur">
+      <h2 id="t-livraison">Eine prüfbare Lieferkette</h2>
+      <p class="chapeau">Sie können jede veröffentlichte Datei vor der Installation prüfen, und danach prüft sich das Produkt selbst.</p>
+      <div class="grille grille-3">
+        <div class="carte"><h3>SHA-256-Prüfsummen</h3><p class="texte-secondaire">Jede Version veröffentlicht <code>SHA256SUMS</code>. Die Download-Seite zeigt die Prüfsumme jeder Datei an.</p></div>
+        <div class="carte"><h3>Sigstore-Provenienz</h3><p class="texte-secondaire">Jedes Installationsprogramm trägt eine Attestierung, die es mit seinem Build auf GitHub verknüpft: <code>gh attestation verify</code>.</p></div>
+        <div class="carte"><h3>CycloneDX-Stücklisten</h3><p class="texte-secondaire">Jedes Programm wird mit seiner Softwarestückliste (<code>*.cdx.json</code>) ausgeliefert: alle Abhängigkeiten und ihre Versionen.</p></div>
+        <div class="carte"><h3>Reproduzierbare Builds</h3><p class="texte-secondaire">Die Linux-Programme lassen sich bytegenau aus dem Tag der Version neu bauen.</p></div>
+        <div class="carte"><h3>Signiertes Manifest</h3><p class="texte-secondaire">Die installierten Programme sind in einem Manifest aufgeführt, das mit dem Herausgeberschlüssel hybrid signiert ist. Der Kern verweigert den Start, wenn es sich nicht verifizieren lässt.</p></div>
+        <div class="carte"><h3>Festgeschriebene Abhängigkeiten</h3><p class="texte-secondaire">Festgeschriebene Versionen, Prüfung von Lizenzen, Sicherheitshinweisen und Quellen durch <code>cargo deny</code>, keine Abhängigkeit aus einem Git-Repository.</p></div>
+      </div>
+      <p class="boutons"><a class="bouton bouton-contour" href={`${href('telecharger', lang)}#verifier`}>Einen Download prüfen</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="anssi" aria-labelledby="t-anssi">
+    <div class="conteneur prose">
+      <h2 id="t-anssi">Offener Code und Stand gegenüber der ANSSI</h2>
+      <p>
+        Hirzla wird nach den Empfehlungen der ANSSI entwickelt. Es ist bislang weder zertifiziert
+        noch qualifiziert. Unterlagen für eine CSPN-Evaluierung (ein Sicherheitsbewertungsverfahren
+        der ANSSI) sind in Vorbereitung: Die Evaluierung wird angestrebt, sie ist nicht erreicht.
+        Hirzla wurde noch nicht von einer unabhängigen Stelle geprüft.
+      </p>
+      <p>
+        Damit jeder nachprüfen kann, ist alles öffentlich: der Code, die
+        <a href={repoFile('docs/crypto.md')}>Kryptografie</a>, das
+        <a href={repoFile('docs/format.md')}>Tresorformat</a>, das
+        <a href={repoFile('docs/sync-protocol.md')}>Synchronisierungsprotokoll</a>, das
+        <a href={repoFile('docs/roles.md')}>Rollenmodell</a>, das
+        <a href={repoFile('docs/cible-de-securite.md')}>Sicherheitsziel</a> und jede
+        Architekturentscheidung (<a href={`${REPO_URL}/tree/main/docs/adr`}>ADR</a>); diese Dokumente
+        sind auf Französisch.
+      </p>
+      <p>Sie haben eine Sicherheitslücke gefunden? <a href={href('signaler', lang)}>Melden Sie sie vertraulich</a>, niemals über ein öffentliches Ticket.</p>
+      <p><a href={docs('/decouvrir/fonctionnement/', lang)}>Die Funktionsweise ohne Kryptografie erklärt, in der Dokumentation</a>.</p>
+    </div>
+  </section>
+
+  <Cta title="Prüfen Sie selbst." text="Code, Spezifikationen und Bedrohungsmodell sind öffentlich."
+    primary={{ href: href('telecharger', lang), label: 'Herunterladen' }}
+    secondary={{ href: REPO_URL, label: 'Den Code auf GitHub lesen' }} />
+</Base>
+
+<style>
+  .sommaire { padding-top: 1.5rem; }
+  .sommaire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sommaire a { display: inline-block; padding: 0.35rem 0.85rem; border-radius: 999px; background: var(--hz-surface-2); color: var(--hz-texte); text-decoration: none; font: 500 0.9rem/1.3 var(--hz-font-titre); }
+  .sommaire a:hover { background: var(--hz-survol); }
+  .tableau { margin-block: 1.5rem 2rem; }
+  .formule { margin: 1.5rem 0; font-size: 0.85rem; }
+  #hybride :global(.couches) { margin-top: 2rem; }
+  .cles-grille { display: grid; gap: 2.5rem; }
+  @media (min-width: 64rem) { .cles-grille { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; } }
+  .cles { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .cles li { display: flex; gap: 1rem; align-items: flex-start; background: var(--hz-surface-2); border-radius: var(--hz-rayon); padding: 1rem 1.15rem; }
+  .cles li:nth-child(2) { margin-left: 1rem; } .cles li:nth-child(3) { margin-left: 2rem; } .cles li:nth-child(4) { margin-left: 3rem; } .cles li:nth-child(5) { margin-left: 4rem; }
+  @media (max-width: 40rem) { .cles li { margin-left: 0 !important; } }
+  .cles p { margin: 0.2rem 0 0; color: var(--hz-texte-secondaire); font-size: 0.95rem; }
+  .cle-niveau { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; background: var(--hz-fond); color: var(--hz-repere); font-size: 0.9rem; }
+  .liste-points { padding-left: 1.2rem; display: grid; gap: 0.7rem; }
+  .residuels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-top: 1.5rem; }
+  .residuels dt { font: 500 1.02rem/1.35 var(--hz-font-titre); display: flex; gap: 0.5rem; align-items: baseline; margin-bottom: 0.5rem; }
+  .residuels dd { margin: 0; color: var(--hz-texte-secondaire); font-size: 0.95rem; }
+</style>

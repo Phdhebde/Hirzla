@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Champ from '../../components/Champ.astro';
+import { CONTACT_EMAIL } from '../../config';
+import { LEGAL } from '../../data/legal';
+import { langFromPath } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t as ui } from '../../i18n/ui';
+
+const lang = langFromPath(Astro.url.pathname);
+
+const traitements = [
+  {
+    quoi: 'Registros técnicos del proveedor de alojamiento',
+    donnees: 'Dirección IP, fecha y hora, página solicitada, código de respuesta, navegador (User-Agent)',
+    finalite: 'Funcionamiento y seguridad del sitio (lucha contra los abusos, diagnóstico)',
+    base: 'Interés legítimo (art. 6.1.f RGPD): hacer funcionar y proteger el sitio',
+    duree: 'dureeJournauxOvh',
+    destinataires: 'OVH SAS (Francia), proveedor de alojamiento',
+  },
+  {
+    quoi: 'Correos electrónicos recibidos en ' + CONTACT_EMAIL,
+    donnees: 'Dirección de correo electrónico, nombre si se indica, contenido del mensaje',
+    finalite: 'Responder a su solicitud',
+    base: 'Interés legítimo: responder a las personas que escriben',
+    duree: 'El tiempo que dure el intercambio y, después, supresión en los 12 meses siguientes al último mensaje, salvo obligación legal',
+    destinataires: 'El editor; el proveedor del correo de contact@hirzla.fr',
+  },
+  {
+    quoi: 'Botón «Comprobar si hay una versión más reciente» (página Descargar)',
+    donnees: 'Dirección IP y cabeceras técnicas de su navegador, enviadas a GitHub',
+    finalite: 'Saber si se ha publicado una versión más reciente que la mostrada',
+    base: 'Su solicitud: la petición solo sale si hace clic en el botón',
+    duree: 'Según la política de GitHub; el editor no conserva nada',
+    destinataires: 'GitHub Inc. (Estados Unidos)',
+  },
+  {
+    quoi: 'Descarga de un archivo',
+    donnees: 'Dirección IP y cabeceras técnicas, enviadas a GitHub, que sirve el archivo',
+    finalite: 'Entregarle el archivo solicitado',
+    base: 'Su solicitud, al hacer clic en un enlace de descarga',
+    duree: 'Según la política de GitHub; el editor no conserva nada',
+    destinataires: 'GitHub Inc. (Estados Unidos)',
+  },
+] as const;
+// Spanish wording of the French value of src/data/legal.ts (dureeJournauxOvh).
+const dureeJournauxOvh = 'Plazo fijado por OVHcloud, proveedor de alojamiento; el editor no conserva ninguna copia';
+---
+<Base route="confidentialite" title="Política de privacidad" description="hirzla.fr no instala ninguna cookie ni usa rastreadores. Datos tratados, bases jurídicas, plazos de conservación, destinatarios y sus derechos."
+  crumbs={[{ name: 'Privacidad', href: href('confidentialite', lang) }]}>
+  <PageHeader title="Política de privacidad"
+    lead="Este sitio no instala ninguna cookie, no utiliza ningún rastreador y no carga ningún recurso de terceros. Solo se tratan los registros técnicos del proveedor de alojamiento, como en cualquier sitio web." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{ui(lang).legalNotice}</p>
+      <p class="petit texte-secondaire">Última actualización: 12 de diciembre de 2026.</p>
+
+      <h2 id="cookies">Cookies y rastreadores</h2>
+      <p>
+        <strong>Este sitio no instala ninguna cookie.</strong> No utiliza ninguna medición de audiencia,
+        ningún píxel, ningún botón de redes sociales, ningún vídeo incrustado, ningún servicio de captcha
+        y ninguna fuente o biblioteca cargada desde otro sitio. Por eso no aparece ningún banner de
+        consentimiento.
+      </p>
+      <p>
+        Solo se guarda un dato en su navegador, y únicamente si usa el botón de tema: su elección
+        entre tema claro y tema oscuro, en el almacenamiento local (<code>localStorage</code>, clave
+        <code>hirzla-theme</code>). Nunca sale de su navegador, solo sirve para mostrar el tema elegido
+        y no requiere consentimiento, porque es estrictamente necesario para el servicio que usted
+        solicita (directrices de la CNIL, la autoridad francesa de protección de datos, sobre las
+        cookies y otros rastreadores; artículo 82 de la ley francesa Informatique et Libertés). Para
+        borrarlo, vuelva al tema automático o elimine los datos del sitio en su navegador.
+      </p>
+      <p>
+        El <a href={href('generateur', lang)}>generador de contraseñas</a> funciona por completo en su
+        navegador: nada de lo que produce se envía ni se conserva.
+      </p>
+      <p>
+        Si algún día se añadiera una medición de audiencia, estaría alojada en este sitio y configurada
+        para quedar exenta de consentimiento según las condiciones de la CNIL; en su defecto, solo
+        funcionaría tras su consentimiento explícito, con un rechazo tan sencillo como la aceptación, y
+        esta página se actualizaría antes.
+      </p>
+
+      <h2 id="traitements">Datos tratados</h2>
+      <div class="tableau" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Tratamiento</th><th scope="col">Datos</th><th scope="col">Finalidad</th><th scope="col">Base jurídica</th><th scope="col">Plazo</th><th scope="col">Destinatarios</th></tr></thead>
+          <tbody>
+            {traitements.map((t) => (
+              <tr>
+                <th scope="row">{t.quoi}</th><td>{t.donnees}</td><td>{t.finalite}</td><td>{t.base}</td>
+                <td>{t.duree === 'dureeJournauxOvh' ? (LEGAL.dureeJournauxOvh.value ? dureeJournauxOvh : <Champ k="dureeJournauxOvh" />) : t.duree}</td>
+                <td>{t.destinataires}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Ningún dato se vende, se cede ni se utiliza con fines publicitarios. Ninguna elaboración de perfiles, ninguna decisión automatizada.</p>
+
+      <h2 id="transferts">Transferencias fuera de la Unión Europea</h2>
+      <p>
+        El sitio está alojado en Francia por OVH SAS. Los archivos descargables y la documentación
+        los sirve GitHub Inc., en Estados Unidos: cuando hace clic en un enlace de descarga, en el
+        botón «Comprobar si hay una versión más reciente» o en un enlace a la documentación, su
+        navegador se dirige directamente a GitHub, cuya
+        <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>
+        se aplica. GitHub declara enmarcar estas transferencias en el Marco de Privacidad de Datos
+        UE-EE. UU. (Data Privacy Framework) y en las cláusulas contractuales tipo de la Comisión
+        Europea. La simple consulta de este sitio no envía nada a GitHub.
+      </p>
+
+      <h2 id="logiciel">¿Y el software Hirzla?</h2>
+      <p>
+        El software Hirzla no transmite ningún dato al editor ni a nadie: sin cuenta, sin telemetría,
+        sin búsqueda de actualizaciones en línea. En modo Servidor, solo se conecta al servidor de su
+        organización, al que usted lo ha vinculado, y ese servidor solo recibe datos cifrados que no
+        puede leer. Este sitio y el software son dos cosas distintas.
+      </p>
+
+      <h2 id="responsable">Responsable del tratamiento</h2>
+      <p>Responsable del tratamiento: <Champ k="responsableTraitement" />, editor del sitio, con quien puede contactar en <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+
+      <h2 id="droits">Sus derechos</h2>
+      <p>
+        Usted dispone de los derechos de acceso, rectificación, supresión, limitación del tratamiento
+        y oposición, en las condiciones de los artículos 15 a 21 del RGPD. Para ejercerlos, escriba a
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Recibirá una respuesta en el plazo
+        de un mes. Para los registros técnicos, indique la fecha y la hora de su visita y su dirección
+        IP, sin las cuales no se pueden localizar.
+      </p>
+      <p>
+        Si considera que no se respetan sus derechos, puede presentar una reclamación ante la
+        Commission nationale de l’informatique et des libertés (CNIL), 3 place de Fontenoy, TSA 80715,
+        75334 Paris Cedex 07, o en <a href="https://www.cnil.fr/fr/plaintes">cnil.fr/fr/plaintes</a> {ui(lang).inFrench}.
+      </p>
+    </div>
+  </div>
+</Base>
+<style>
+  .tableau table { font-size: 0.88rem; min-width: 52rem; }
+  .prose { max-width: 64rem; }
+  .prose p, .prose h2 { max-width: var(--hz-largeur-texte); }
+</style>

@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { CONTACT_EMAIL, ADVISORY_URL, REPO_URL, docs } from '../../config';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const page = { '@type': 'ContactPage', name: 'Contattare Hirzla', url: 'https://hirzla.fr/it/contatti/', inLanguage: LANG_INFO[lang].schema };
+---
+<Base route="contact" title="Contatti" description="Contattare l’editore di Hirzla via e-mail, segnalare una vulnerabilità in privato o un bug su GitHub." crumbs={[{ name: 'Contatti', href: href('contact', lang) }]} jsonLd={[page]}>
+  <PageHeader title="Contattare Hirzla" lead="Scriva all’editore via e-mail. Non c’è alcun modulo di contatto: questo sito non ha un server per riceverlo." />
+  <section class="section sans-trait">
+    <div class="conteneur grille grille-3">
+      <div class="carte">
+        <h2 class="h3">Una domanda, la stampa, una collaborazione</h2>
+        <p class="texte-secondaire">Via e-mail, in francese o in inglese.</p>
+        <p class="boutons"><a class="bouton bouton-principal" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+      </div>
+      <div class="carte">
+        <h2 class="h3">Una vulnerabilità</h2>
+        <p class="texte-secondaire">Sempre in privato, tramite la segnalazione di sicurezza di GitHub. Mai con una segnalazione pubblica.</p>
+        <p class="boutons"><a class="bouton bouton-contour" href={ADVISORY_URL}>Segnalare in privato</a></p>
+        <p class="petit"><a href={href('signaler', lang)}>Come segnalare una vulnerabilità</a></p>
+      </div>
+      <div class="carte">
+        <h2 class="h3">Un bug, una richiesta</h2>
+        <p class="texte-secondaire">Su GitHub, con il modello di segnalazione corrispondente. Consulti prima le domande frequenti e la risoluzione dei problemi.</p>
+        <p class="boutons"><a class="bouton bouton-contour" href={`${REPO_URL}/issues/new/choose`}>Aprire una segnalazione</a></p>
+        <p class="petit"><a href={href('faq', lang)}>Domande frequenti</a> · <a href={docs('/aide/depannage/', lang)}>Risoluzione dei problemi</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>.h3 { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); } .boutons { margin-top: 1rem; } .carte .bouton { overflow-wrap: anywhere; }</style>

@@ -1,0 +1,190 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs, repoFile, REPO_URL } from '../../config';
+import { abs, PUBLISHER_ID, SOFTWARE_ID, WEBSITE_ID } from '../../lib/schema';
+import { allGuides, guideLang, guideUrl, sourceId } from '../../lib/guides';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const enFrances = t(lang).inFrench;
+
+/** Link to a guide in this language, or to the French guide (marked) while it is not translated. */
+const guides = await allGuides();
+function guide(id: string): { href: string; note: string } {
+  const g = guides.find((x) => guideLang(x) === lang && sourceId(x) === id);
+  return g ? { href: guideUrl(g), note: '' } : { href: `/guides/${id}/`, note: ` ${enFrances}` };
+}
+const gChoisir = guide('choisir-un-gestionnaire-de-mots-de-passe');
+const gAnssi = guide('recommandations-anssi-cnil');
+const glossaire = href('glossaire', lang);
+
+const title = 'Gestor de contraseñas de código abierto';
+const description =
+  'Hirzla, gestor de contraseñas libre (AGPL): código, formato, protocolo y modelo de amenazas publicados, compilación reproducible en Linux y SBOM.';
+const path = href('openSource', lang);
+
+const publies = [
+  { fichier: 'docs/format.md', role: 'Formato de la bóveda: cómo se cifra y se guarda en el disco cada secreto, casillero e historial.' },
+  { fichier: 'docs/sync-protocol.md', role: 'Protocolo de sincronización del modo Servidor: operaciones cifradas y firmadas, fusión determinista.' },
+  { fichier: 'docs/crypto.md', role: 'Expediente criptográfico: suite híbrida, jerarquía de claves, transporte, mecanismos de interoperabilidad.' },
+  { fichier: 'docs/modele-de-menace.md', role: 'Modelo de amenazas: adversarios, contramedidas, hipótesis y riesgos residuales asumidos.' },
+  { fichier: 'docs/cible-de-securite.md', role: 'Objetivo de seguridad: alcance preparado para una evaluación CSPN.' },
+  { fichier: 'docs/adr', role: 'Decisiones de arquitectura (ADR): cada elección, las opciones descartadas y sus consecuencias.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${abs(path)}#page`,
+    url: abs(path),
+    name: title,
+    description,
+    inLanguage: LANG_INFO[lang].schema,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': PUBLISHER_ID },
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
+  },
+];
+---
+<Base route="openSource" title={title} description={description} crumbs={[{ name: 'Código abierto', href: path }]} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Software libre"
+    title="Un gestor de contraseñas de código abierto, verificable de principio a fin"
+    lead="Hirzla es un gestor de contraseñas libre y gratuito, publicado con licencia AGPL-3.0-or-later. Su código, el formato de su bóveda, su protocolo de sincronización y su modelo de amenazas son públicos: puede verificar lo que hace con sus secretos en lugar de creerlo a ciegas."
+  />
+
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Por qué el código abierto importa en un gestor de contraseñas</h2>
+      <p>
+        Un gestor de contraseñas guarda las llaves de todo lo demás. Con un software cerrado, usted confía en una promesa:
+        que el cifrado es el anunciado, que ningún dato se envía a otra parte, que no existe ninguna puerta trasera. Con un
+        software abierto, esas afirmaciones se vuelven verificables. Cualquiera puede leer el código, compilarlo, comparar el
+        resultado con los archivos publicados e informar de una discrepancia.
+      </p>
+      <p>
+        La apertura también protege su futuro. Si el editor desaparece o cambia de rumbo, el código sigue disponible y el
+        formato de la bóveda está documentado: sus datos no quedan encerrados en un formato que ya no podría leer.
+      </p>
+
+      <h2>¿Qué se publica?</h2>
+      <p>
+        Todo el código de Hirzla está en el <a href={REPO_URL}>repositorio de GitHub</a>: el núcleo, la aplicación, la línea
+        de comandos, la extensión y el servidor <code>hirzlad</code>. Hirzla no implementa él mismo ningún algoritmo: ensambla
+        primitivas de bibliotecas auditadas, AWS-LC mediante <code>aws-lc-rs</code> y crates de RustCrypto. Además del código,
+        el repositorio publica las especificaciones que permiten revisarlo (en francés):
+      </p>
+    </div>
+    <div class="conteneur">
+      <div class="tableau" tabindex="0">
+        <table>
+          <caption>Especificaciones publicadas en el repositorio {enFrances}</caption>
+          <thead>
+            <tr><th scope="col">Documento</th><th scope="col">Lo que describe</th></tr>
+          </thead>
+          <tbody>
+            {publies.map((d) => (
+              <tr>
+                <th scope="row"><a href={repoFile(d.fichier)}><code>{d.fichier}</code></a></th>
+                <td>{d.role}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="conteneur prose">
+      <p>
+        El formato y el protocolo se especifican antes de programarse: un cambio de formato requiere una decisión escrita y
+        un número de versión. Las decisiones difíciles se explican, incluso cuando dejan un riesgo, como el canal TLS con
+        ML-KEM-768 o Windows Hello y Touch ID con criptografía clásica. Estos riesgos figuran en el
+        <a href={repoFile('docs/modele-de-menace.md')}>modelo de amenazas</a>, no en letra pequeña.
+      </p>
+
+      <h2>¿Qué dice la licencia AGPL?</h2>
+      <p>
+        Hirzla se distribuye bajo la GNU Affero General Public License, versión 3 o posterior. Es su única licencia, la misma
+        para todos, de forma gratuita. Puede utilizarlo, estudiarlo, modificarlo y redistribuirlo, a título personal o
+        profesional. Si distribuye una versión, o si permite que los usuarios interactúen a través de la red con una versión
+        modificada, debe proporcionarles el código fuente correspondiente. Una organización que despliega
+        <code>hirzlad</code> sin modificarlo no tiene que realizar ningún trámite. El resumen completo está en la página
+        <a href={href('licence', lang)}>licencia</a> y en <a href={repoFile('LICENSING.md')}><code>LICENSING.md</code></a> {enFrances}.
+      </p>
+
+      <h2>¿Cómo verificar que el binario corresponde al código?</h2>
+      <p>
+        Leer el código no sirve de nada si el archivo que instala se ha compilado a partir de otra cosa. Hirzla publica tres
+        elementos para vincular ambos:
+      </p>
+      <ul>
+        <li>
+          <strong>Compilación reproducible de los ejecutables de Linux</strong>: dos compilaciones de la misma etiqueta
+          producen los mismos bytes, y la CI lo comprueba en cada solicitud de fusión. Los paquetes de instalación en sí no son
+          reproducibles; lo son los ejecutables que contienen.
+        </li>
+        <li>
+          <strong>Lista de componentes de software</strong> (<a href={`${glossaire}#sbom`}>SBOM</a>, CycloneDX 1.5) de cada
+          ejecutable y de cada plataforma, publicada con cada versión en archivos <code>*.cdx.json</code>.
+        </li>
+        <li>
+          <strong>Atestación de <a href={`${glossaire}#provenance`}>procedencia</a> Sigstore</strong> para cada archivo,
+          verificable con <code>gh attestation verify &lt;archivo&gt; --repo Phdhebde/Hirzla</code>.
+        </li>
+      </ul>
+      <p>
+        Cada versión publica también un archivo <code>SHA256SUMS</code> y un manifiesto de los clientes con firma híbrida de
+        la clave del editor: el núcleo se niega a arrancar si este manifiesto no se verifica. El procedimiento está en la
+        documentación <a href={docs('/installer/', lang)}>descargar y verificar Hirzla</a>.
+      </p>
+
+      <h2>Código abierto no significa auditado</h2>
+      <div class="encadre">
+        <p>
+          Hirzla aún no ha sido auditado por un tercero independiente. Que el código sea público permite una auditoría; no
+          garantiza que se haya realizado.
+        </p>
+      </div>
+      <p>
+        Lo que existe hoy: una <a href={repoFile('docs/evaluation/revue-interne.md')}>revisión de seguridad interna</a>
+        {enFrances} publicada con sus hallazgos y sus correcciones, pruebas con los vectores oficiales del NIST (ACVP, CAVP),
+        los vectores Wycheproof y los de la RFC 9106, diecisiete objetivos de fuzzing ejecutados por la CI y una prueba de
+        tiempo constante para la compartición de secretos. Se está preparando un expediente de evaluación CSPN: la evaluación
+        es un objetivo, no se ha obtenido. Diseñado según las recomendaciones de la ANSSI (la agencia nacional de
+        ciberseguridad de Francia). Ni certificado ni cualificado hasta la fecha.
+      </p>
+      <p>
+        ¿Ha encontrado una vulnerabilidad? La página <a href={href('signaler', lang)}>informar de una vulnerabilidad</a>
+        explica cómo comunicarla en privado.
+      </p>
+
+      <h2>¿Y para contribuir?</h2>
+      <p>
+        Las contribuciones se aceptan tras la firma de un acuerdo de contribución: usted conserva sus derechos de autor. La
+        licencia no concede ningún derecho sobre el nombre ni el logotipo: una versión derivada distribuida por un tercero
+        lleva otro nombre. Los demás gestores libres, como KeePassXC, Bitwarden o Proton Pass, tienen cada uno su licencia y
+        su historial de auditorías: la <a href={href('comparatif', lang)}>comparativa</a> los pone uno al lado del otro.
+      </p>
+
+      <h2>Para saber más</h2>
+      <ul>
+        <li><a href={gChoisir.href}>Elegir un gestor de contraseñas</a>{gChoisir.note}: los criterios que realmente importan.</li>
+        <li><a href={gAnssi.href}>Recomendaciones de la ANSSI y de la CNIL</a>{gAnssi.note} sobre las contraseñas.</li>
+        <li><a href={href('securite', lang)}>La seguridad de Hirzla</a>, en detalle.</li>
+      </ul>
+    </div>
+  </section>
+
+  <Cta
+    title="Lea el código y después instale"
+    text="Todo es público: el código, las especificaciones, los riesgos asumidos. Hirzla es gratuito y sin cuenta."
+    primary={{ href: href('telecharger', lang), label: 'Descargar Hirzla' }}
+    secondary={{ href: REPO_URL, label: 'Ver el código en GitHub' }}
+  />
+</Base>

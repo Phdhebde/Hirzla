@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cta from '../../components/Cta.astro';
+import { docs } from '../../config';
+import { abs } from '../../lib/schema';
+import { faqFor } from '../../data/faq';
+import { langFromPath, LANG_INFO } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+
+const FAQ = faqFor(lang);
+const DOCS_PREFIX = 'https://docs.hirzla.fr';
+const here = path('faq', lang);
+
+/** Documentation links are written in full in the data; route them through docs(). */
+function rewrite(href: string): string {
+  return href.startsWith(DOCS_PREFIX) ? docs(href.slice(DOCS_PREFIX.length) || '/', lang) : href;
+}
+
+function rewriteHtml(html: string): string {
+  return html.replace(/href="(https:\/\/docs\.hirzla\.fr[^"]*)"/g, (_m, url: string) => `href="${rewrite(url)}"`);
+}
+
+function plain(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
+}
+
+const faqPage = {
+  '@type': 'FAQPage',
+  '@id': abs(`${here}#faq`),
+  url: abs(here),
+  name: 'Preguntas frecuentes sobre Hirzla',
+  inLanguage: LANG_INFO[lang].schema,
+  dateModified: '2026-12-12',
+  mainEntity: FAQ.flatMap((t) =>
+    t.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      url: abs(`${here}#${item.id}`),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.detail ? `${item.a} ${plain(item.detail)}` : item.a,
+      },
+    })),
+  ),
+};
+---
+<Base route="faq"
+  title="Preguntas frecuentes sobre Hirzla"
+  description="Precio, licencia AGPL, sistemas, poscuántico, contraseña maestra olvidada, servidor ciego, ANSSI, privacidad: respuestas directas sobre Hirzla."
+  crumbs={[{ name: 'Preguntas frecuentes', href: here }]}
+  jsonLd={[faqPage]}
+>
+  <PageHeader
+    eyebrow="Preguntas frecuentes"
+    title="Preguntas frecuentes sobre Hirzla"
+    lead="Hirzla es un gestor de contraseñas libre y gratuito, con cifrado híbrido poscuántico, que funciona solo en un equipo o conectado a un servidor que no puede leer nada. Estas son las respuestas directas a las preguntas más habituales, agrupadas por tema."
+  />
+
+  <section class="section-serree sans-trait">
+    <nav class="conteneur" aria-labelledby="index-themes">
+      <h2 id="index-themes" class="index-titre">Temas</h2>
+      <ul class="index">
+        {FAQ.map((t) => (
+          <li><a href={`#${t.id}`}>{t.theme}</a> <span class="texte-secondaire petit">({t.items.length})</span></li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+
+  {FAQ.map((t) => (
+    <section class="section theme" aria-labelledby={t.id}>
+      <div class="conteneur-texte">
+        <h2 id={t.id}>{t.theme}</h2>
+        {t.items.map((item) => (
+          <article id={item.id} class="question">
+            <h3><a class="ancre" href={`#${item.id}`}>{item.q}</a></h3>
+            <p class="reponse">{item.a}</p>
+            {item.detail && <p class="detail" set:html={rewriteHtml(item.detail)} />}
+            {item.link && (
+              <p class="lien petit"><a href={rewrite(item.link.href)}>{item.link.label}</a></p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="section-serree">
+    <div class="conteneur-texte">
+      <p class="texte-secondaire">
+        ¿Una pregunta sin respuesta aquí? Los procedimientos paso a paso están en las
+        <a href={docs('/aide/faq/', lang)}>preguntas frecuentes de la documentación</a> y en la
+        <a href={docs('/aide/depannage/', lang)}>guía de solución de problemas</a>. Los términos técnicos se definen en el
+        <a href={href('glossaire', lang)}>glosario</a>. Respuestas verificadas el 12 de diciembre de 2026.
+      </p>
+    </div>
+  </section>
+
+  <Cta />
+</Base>
+
+<style>
+  .index-titre { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.75rem; color: var(--hz-texte-secondaire); }
+  .index { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+  .theme h2 { scroll-margin-top: 5rem; }
+  .question { padding-block: 1.25rem; border-top: 1px solid var(--hz-bordure); scroll-margin-top: 5rem; }
+  .question:first-of-type { border-top: 0; }
+  .question h3 { font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem); margin: 0 0 0.6rem; }
+  .ancre { color: inherit; text-decoration: none; }
+  .ancre:hover, .ancre:focus-visible { text-decoration: underline; }
+  .reponse { margin: 0 0 0.6rem; }
+  .detail { margin: 0 0 0.6rem; }
+  .lien { margin: 0; }
+</style>

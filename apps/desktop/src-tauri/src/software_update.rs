@@ -374,32 +374,19 @@ pub enum UpdateError {
 }
 
 impl UpdateError {
-    /// Message for the user, in French.
+    /// Catalog key of the message for the user (ADR 0096).
     #[must_use]
-    pub fn message(self) -> &'static str {
+    pub fn key(self) -> &'static str {
         match self {
-            UpdateError::Unreachable => "La source de mise à jour n'a pas répondu.",
-            UpdateError::Notice(ReleaseError::Signature) => {
-                "L'avis de version n'est pas signé par l'éditeur de Hirzla : il est ignoré."
-            }
-            UpdateError::Notice(ReleaseError::Platform) => {
-                "L'avis de version est destiné à un autre système."
-            }
-            UpdateError::Notice(ReleaseError::Expired) => {
-                "L'avis de version de la source a expiré : la source ne publie plus."
-            }
-            UpdateError::Notice(ReleaseError::Replayed) => {
-                "La source a servi un avis plus ancien qu'un avis déjà reçu : il est ignoré."
-            }
-            UpdateError::Notice(_) => "L'avis de version n'est pas valide : il est ignoré.",
-            UpdateError::Installer => {
-                "L'installeur téléchargé ne correspond pas à l'avis signé : il a été effacé."
-            }
-            UpdateError::Io => "Le fichier de mise à jour n'a pas pu être enregistré.",
-            UpdateError::NoKey => {
-                "Cette version de Hirzla ne contient pas de clé d'éditeur : la mise à jour \
-                 depuis l'application n'est pas possible."
-            }
+            UpdateError::Unreachable => "update.unreachable",
+            UpdateError::Notice(ReleaseError::Signature) => "update.notice_signature",
+            UpdateError::Notice(ReleaseError::Platform) => "update.notice_platform",
+            UpdateError::Notice(ReleaseError::Expired) => "update.notice_expired",
+            UpdateError::Notice(ReleaseError::Replayed) => "update.notice_replayed",
+            UpdateError::Notice(_) => "update.notice_invalid",
+            UpdateError::Installer => "update.installer_mismatch",
+            UpdateError::Io => "update.io",
+            UpdateError::NoKey => "update.no_key",
         }
     }
 }
@@ -488,10 +475,11 @@ fn launch_installer(path: &Path) -> Result<(), UpdateError> {
         c.arg(path);
         c
     };
+    // Linux: the package manager installs (the interface says so); nothing is launched.
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         let _ = path;
-        return Err(UpdateError::Io);
+        Err(UpdateError::Io)
     }
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     {
@@ -581,8 +569,8 @@ pub struct UpdateStatus {
     up_to_date: bool,
     /// A check or a download is running.
     busy: bool,
-    /// The last failure, in French.
-    error: Option<&'static str>,
+    /// The last failure, in the interface language.
+    error: Option<String>,
 }
 
 impl UpdateManager {
@@ -683,7 +671,7 @@ impl UpdateManager {
             up_to_date: matches!(inner.last, Last::UpToDate),
             busy: inner.busy,
             error: match inner.last {
-                Last::Failed(e) => Some(e.message()),
+                Last::Failed(e) => Some(crate::i18n::t(e.key())),
                 _ => None,
             },
         }
@@ -703,16 +691,11 @@ impl UpdateManager {
                     ..
                 }
         ) {
-            return Err(DesktopError::Invalid(
-                "La source de mise à jour est fixée par votre organisation ou votre administrateur.",
-            ));
+            return Err(DesktopError::Invalid("invalid.update_source_fixed"));
         }
         let source = source.trim();
         if !hirzla_core::org::proto::valid_update_source(source) {
-            return Err(DesktopError::Invalid(
-                "Adresse de source refusée : elle doit commencer par https:// et finir par /, \
-                 sans espace, ? ni #.",
-            ));
+            return Err(DesktopError::Invalid("invalid.update_source"));
         }
         if source != inner.stored.source {
             // Another source: its notices start a new history.
@@ -803,31 +786,26 @@ impl UpdateManager {
     /// cores, then quits.
     ///
     /// # Errors
-    /// [`DesktopError::Invalid`] with the reason, in French.
+    /// [`DesktopError::Invalid`] with the catalog key of the reason.
     pub fn download_and_launch(&self) -> Result<(), DesktopError> {
         let (source, installer, dir) = {
             let mut inner = guard(&self.0);
             let Some(source) = Self::effective(&inner).source().map(str::to_owned) else {
-                return Err(DesktopError::Invalid(
-                    "Aucune source de mise à jour active.",
-                ));
+                return Err(DesktopError::Invalid("invalid.update_no_source"));
             };
             let Last::Available(notice) = &inner.last else {
-                return Err(DesktopError::Invalid("Aucune nouvelle version connue."));
+                return Err(DesktopError::Invalid("invalid.update_none_known"));
             };
             let installer = InstallerKind::launchable_on(std::env::consts::OS)
                 .and_then(|k| notice.installer(k))
                 .cloned()
-                .ok_or(DesktopError::Invalid(
-                    "Sur ce système, installez la nouvelle version par le gestionnaire de \
-                     paquets.",
-                ))?;
+                .ok_or(DesktopError::Invalid("invalid.update_package_manager"))?;
             let dir = inner
                 .downloads
                 .clone()
-                .ok_or(DesktopError::Invalid(UpdateError::Io.message()))?;
+                .ok_or(DesktopError::Invalid(UpdateError::Io.key()))?;
             if inner.busy {
-                return Err(DesktopError::Invalid("Une mise à jour est déjà en cours."));
+                return Err(DesktopError::Invalid("invalid.update_busy"));
             }
             inner.busy = true;
             (source, installer, dir)
@@ -838,7 +816,7 @@ impl UpdateManager {
         inner.busy = false;
         if let Err(e) = result {
             inner.last = Last::Failed(e);
-            return Err(DesktopError::Invalid(e.message()));
+            return Err(DesktopError::Invalid(e.key()));
         }
         Ok(())
     }

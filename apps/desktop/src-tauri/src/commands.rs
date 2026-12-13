@@ -20,6 +20,7 @@ use zeroize::Zeroizing;
 
 use crate::clipboard::SecretClipboard;
 use crate::error::DesktopError;
+use crate::i18n;
 use crate::import::{self, ImportReport};
 use crate::link::CoreLink;
 use crate::vaults::Vaults;
@@ -194,7 +195,7 @@ pub(crate) fn hex(bytes: &[u8]) -> String {
 }
 
 pub(crate) fn id16(s: &str) -> Result<Id16, DesktopError> {
-    let bad = DesktopError::Invalid("Identifiant de secret non valide.");
+    let bad = DesktopError::Invalid("invalid.secret_id");
     let b = s.as_bytes();
     if b.len() != 32 {
         return Err(bad);
@@ -494,7 +495,7 @@ fn checked_changes(
 
 fn checked_text(t: Zeroizing<String>, max: usize) -> Result<ApiValue, DesktopError> {
     if t.len() > max {
-        return Err(DesktopError::Invalid("Valeur trop longue."));
+        return Err(DesktopError::Invalid("invalid.value_too_long"));
     }
     Ok(ApiValue::Text(t))
 }
@@ -505,15 +506,13 @@ fn checked_items(
     max_len: usize,
 ) -> Result<Vec<Zeroizing<String>>, DesktopError> {
     if items.len() > MAX_ITEMS {
-        return Err(DesktopError::Invalid("Trop d'adresses ou d'étiquettes."));
+        return Err(DesktopError::Invalid("invalid.too_many_urls_or_tags"));
     }
     if items
         .iter()
         .any(|i| i.trim().is_empty() || i.len() > max_len)
     {
-        return Err(DesktopError::Invalid(
-            "Adresse ou étiquette vide ou trop longue.",
-        ));
+        return Err(DesktopError::Invalid("invalid.url_or_tag"));
     }
     Ok(items)
 }
@@ -521,7 +520,7 @@ fn checked_items(
 impl NewSecret {
     fn into_request(self) -> Result<Request, DesktopError> {
         if self.title.trim().is_empty() {
-            return Err(DesktopError::Invalid("Le titre est obligatoire."));
+            return Err(DesktopError::Invalid("invalid.title_required"));
         }
         let locker = self.locker.as_deref().map(id16).transpose()?;
         let mut fields = vec![(Field::Title, checked_text(self.title, MAX_QUERY)?)];
@@ -530,9 +529,7 @@ impl NewSecret {
             NewKind::Note => SecretType::Note,
         };
         if self.kind == NewKind::Note && (self.username.is_some() || self.password.is_some()) {
-            return Err(DesktopError::Invalid(
-                "Une note n'a ni identifiant ni mot de passe.",
-            ));
+            return Err(DesktopError::Invalid("invalid.note_fields"));
         }
         for (f, v) in [
             (Field::Username, self.username),
@@ -561,7 +558,7 @@ impl SecretChanges {
         let mut set = Vec::new();
         if let Some(t) = self.title {
             if t.trim().is_empty() {
-                return Err(DesktopError::Invalid("Le titre est obligatoire."));
+                return Err(DesktopError::Invalid("invalid.title_required"));
             }
             set.push((Field::Title, checked_text(t, MAX_QUERY)?));
         }
@@ -579,7 +576,7 @@ impl SecretChanges {
         }
         let clear: Vec<Field> = self.clear.iter().map(|f| f.field()).collect();
         if clear.contains(&Field::Title) {
-            return Err(DesktopError::Invalid("Le titre est obligatoire."));
+            return Err(DesktopError::Invalid("invalid.title_required"));
         }
         let sets = SetChanges {
             add_urls: checked_changes(self.add_urls, MAX_URL)?,
@@ -588,7 +585,7 @@ impl SecretChanges {
             remove_tags: checked_changes(self.remove_tags, MAX_TAG)?,
         };
         if set.is_empty() && clear.is_empty() && sets.is_empty() {
-            return Err(DesktopError::Invalid("Aucune modification."));
+            return Err(DesktopError::Invalid("invalid.no_change"));
         }
         let both = |a: &[Zeroizing<String>], r: &[Zeroizing<String>]| {
             a.iter().any(|x| r.iter().any(|y| x.as_str() == y.as_str()))
@@ -598,7 +595,7 @@ impl SecretChanges {
             || both(&sets.add_urls, &sets.remove_urls)
             || both(&sets.add_tags, &sets.remove_tags)
         {
-            return Err(DesktopError::Invalid("Modification incohérente."));
+            return Err(DesktopError::Invalid("invalid.inconsistent_change"));
         }
         Ok(Request::Update {
             selector,
@@ -611,9 +608,7 @@ impl SecretChanges {
 
 pub(crate) fn check_master(password: &str) -> Result<(), DesktopError> {
     if password.is_empty() || password.len() > MAX_PASSWORD {
-        return Err(DesktopError::Invalid(
-            "Le mot de passe maître doit compter de 1 à 4 096 octets.",
-        ));
+        return Err(DesktopError::Invalid("invalid.master_password_bytes"));
     }
     Ok(())
 }
@@ -646,9 +641,7 @@ impl AppState {
     ) -> Result<(), DesktopError> {
         check_master(&password)?;
         if password.chars().count() < MIN_MASTER_CHARS {
-            return Err(DesktopError::Invalid(
-                "Le mot de passe maître doit compter au moins 12 caractères.",
-            ));
+            return Err(DesktopError::Invalid("invalid.master_password_short"));
         }
         if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
             return Err(DesktopError::Mismatch);
@@ -690,7 +683,7 @@ impl AppState {
     ) -> Result<ListDto, DesktopError> {
         let query = query.filter(|q| !q.trim().is_empty());
         if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
-            return Err(DesktopError::Invalid("Recherche trop longue."));
+            return Err(DesktopError::Invalid("invalid.search_too_long"));
         }
         match self.call(&Request::List {
             query,
@@ -714,7 +707,7 @@ impl AppState {
             field: field.field(),
         })? {
             Reply::Value(ApiValue::Text(t)) => Ok(t),
-            Reply::Value(ApiValue::Bool(_)) => Err(DesktopError::Invalid("Champ non textuel.")),
+            Reply::Value(ApiValue::Bool(_)) => Err(DesktopError::Invalid("invalid.not_text_field")),
             _ => Err(DesktopError::Protocol),
         }
     }
@@ -799,9 +792,7 @@ impl AppState {
     /// [`DesktopError`].
     pub fn generate(&self, options: GenerateOptions) -> Result<Zeroizing<String>, DesktopError> {
         if !GENERATE_LENGTH.contains(&u64::from(options.length)) {
-            return Err(DesktopError::Invalid(
-                "La longueur doit être comprise entre 8 et 128 caractères.",
-            ));
+            return Err(DesktopError::Invalid("invalid.length_range"));
         }
         let mut mask = 0;
         for (on, bit) in [
@@ -815,9 +806,7 @@ impl AppState {
             }
         }
         if mask == 0 {
-            return Err(DesktopError::Invalid(
-                "Choisissez au moins une famille de caractères.",
-            ));
+            return Err(DesktopError::Invalid("invalid.charset_required"));
         }
         match self.call(&Request::Generate {
             length: options.length,
@@ -838,7 +827,7 @@ impl AppState {
     pub fn copy_generated(&self) -> Result<u64, DesktopError> {
         let value = guard(&self.generated)
             .clone()
-            .ok_or(DesktopError::Invalid("Aucun mot de passe généré."))?;
+            .ok_or(DesktopError::Invalid("invalid.nothing_generated"))?;
         let delay = self
             .with_link(|l| l.status())
             .map_or(0, |s| s.clipboard_clear_s);
@@ -884,7 +873,7 @@ pub(crate) fn on_main_thread<T: Send + 'static>(
         .run_on_main_thread(move || {
             let _ = tx.send(f(&parent));
         })
-        .map_err(|_| DesktopError::Invalid("Le sélecteur de fichier n'a pas pu s'ouvrir."))?;
+        .map_err(|_| DesktopError::Invalid("invalid.file_picker"))?;
     rx.recv()
         .map_err(|_| DesktopError::Cancelled)?
         .ok_or(DesktopError::Cancelled)
@@ -1000,7 +989,7 @@ pub fn import_csv(
 ) -> Result<ImportReport, DesktopError> {
     let path = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Importer un fichier CSV")
+            .set_title(i18n::t("dialog.import_csv"))
             .add_filter("CSV", &["csv", "txt"])
             .set_parent(parent)
             .pick_file()

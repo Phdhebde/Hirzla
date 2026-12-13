@@ -29,6 +29,8 @@ tauri-build = { version = "2.7.4", default-features = false }
 [dependencies]
 hirzla-core = { path = "../../../crates/hirzla-core" }
 hirzla-crypto = { path = "../../../crates/hirzla-crypto" }
+# ADR 0096: catalogs of the Rust messages (errors, file pickers, notification area menu).
+hirzla-i18n = { path = "../../../crates/hirzla-i18n" }
 hirzla-keystore = { path = "../../../crates/hirzla-keystore" }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }
 # ADR 0024: Tauri 2 shell without the default features we do not use (no devtools, no

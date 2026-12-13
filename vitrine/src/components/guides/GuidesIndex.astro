@@ -1,0 +1,46 @@
+---
+/** Guides index of a language (rendered by the thin route files under src/pages). */
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../PageHeader.astro';
+import Cta from '../Cta.astro';
+import { abs } from '../../lib/schema';
+import { guideUrl, type Guide } from '../../lib/guides';
+import type { Lang } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+interface Props { lang: Lang; guides: Guide[] }
+const { lang, guides } = Astro.props;
+const x = t(lang).guidesIndex;
+const list = {
+  '@type': 'CollectionPage',
+  name: x.title,
+  url: abs(path('guides', lang)),
+  hasPart: guides.map((g) => ({ '@type': 'Article', headline: g.data.h1, url: abs(guideUrl(g)) })),
+};
+---
+<Base title={x.title} description={x.description} route="guides"
+  crumbs={[{ name: t(lang).guide.crumb, href: path('guides', lang) }]} jsonLd={[list]}>
+  <PageHeader eyebrow={x.eyebrow} title={x.title} lead={x.lead} />
+  <section class="section sans-trait">
+    <div class="conteneur grille grille-2">
+      {guides.map((g) => (
+        <a class="carte carte-lien" href={guideUrl(g)}>
+          <h2 class="h3">{g.data.h1}</h2>
+          <p class="texte-secondaire">{g.data.answer}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="section">
+    <div class="conteneur grille grille-3">
+      <a class="carte carte-lien" href={href('faq', lang)}><h2 class="h3">{x.faq}</h2><p class="texte-secondaire">{x.faqText}</p></a>
+      <a class="carte carte-lien" href={href('comparatif', lang)}><h2 class="h3">{x.comparatif}</h2><p class="texte-secondaire">{x.comparatifText}</p></a>
+      <a class="carte carte-lien" href={href('glossaire', lang)}><h2 class="h3">{x.glossaire}</h2><p class="texte-secondaire">{x.glossaireText}</p></a>
+    </div>
+  </section>
+  <Cta />
+</Base>
+<style>
+  .h3 { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); }
+</style>

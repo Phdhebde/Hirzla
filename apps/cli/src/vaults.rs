@@ -18,7 +18,9 @@ use crate::{client_message, expected_core, hex, registry_message, route_message,
 const ERASE_DELAY: Duration = Duration::from_secs(5);
 
 /// What the alias of a vault is: said at registration, since it is stored in the clear.
-pub(crate) const ALIAS_NOTICE: &str = "Ce nom est lisible sans déverrouiller le coffre.";
+pub(crate) fn alias_notice() -> String {
+    tr!("vaults.alias_notice")
+}
 
 pub(crate) fn router() -> Result<VaultRouter, String> {
     VaultRouter::for_user().ok_or_else(|| registry_message(RegistryError::Io))
@@ -45,32 +47,33 @@ pub fn no_default_message(router: &VaultRouter) -> String {
                 .join(", ")
         })
         .unwrap_or_default();
-    format!(
-        "plusieurs coffres sont inscrits et aucun n'est le coffre par défaut. Précisez --coffre \
-         ALIAS ({aliases}), ou choisissez-en un avec « hirzla coffres defaut ALIAS »."
-    )
+    tr!("vaults.no_default", aliases = aliases)
 }
 
 /// State and mode of one vault, asked from its core if it runs. Never starts a core.
-fn describe(route: &Route, core: &std::path::Path) -> (&'static str, String) {
+fn describe(route: &Route, core: &std::path::Path) -> (String, String) {
     let mut client: Client = match route.connect(Some(core)) {
         Ok(c) => c,
-        Err(RouteError::Client(ClientError::NotRunning)) => return ("noyau arrêté", String::new()),
-        Err(RouteError::WrongVault) => return ("autre coffre à l'écoute", String::new()),
-        Err(_) => return ("noyau injoignable", String::new()),
+        Err(RouteError::Client(ClientError::NotRunning)) => {
+            return (tr!("vaults.core_stopped"), String::new())
+        }
+        Err(RouteError::WrongVault) => return (tr!("vaults.other_vault"), String::new()),
+        Err(_) => return (tr!("vaults.unreachable"), String::new()),
     };
     let state = match client.call(&Request::Status) {
         Ok(Reply::Status(s)) => match s.state {
-            VaultState::Absent => "fichier absent",
-            VaultState::Locked => "verrouillé",
-            VaultState::Unlocked => "ouvert",
+            VaultState::Absent => tr!("vaults.file_absent"),
+            VaultState::Locked => tr!("state.locked"),
+            VaultState::Unlocked => tr!("state.unlocked"),
         },
-        _ => "noyau injoignable",
+        _ => tr!("vaults.unreachable"),
     };
     let mode = match client.call(&Request::VaultInfo) {
         Ok(Reply::VaultInfo(info)) => match (info.mode, info.server) {
-            (Some(VaultMode::Server), Some(server)) => format!("Serveur {server}"),
-            (Some(VaultMode::Server), None) => "Serveur".to_owned(),
+            (Some(VaultMode::Server), Some(server)) => {
+                format!("{} {server}", tr!("vaults.mode_server"))
+            }
+            (Some(VaultMode::Server), None) => tr!("vaults.mode_server"),
             (Some(VaultMode::Standalone), _) => "Self".to_owned(),
             (None, _) => String::new(),
         },
@@ -83,7 +86,7 @@ fn list(args: &Args) -> Result<(), String> {
     let router = router()?;
     let registry = load(&router)?;
     if registry.is_empty() {
-        say("Aucun coffre inscrit.");
+        say(&tr!("vaults.none"));
         return Ok(());
     }
     let core = expected_core(args)?;
@@ -100,7 +103,7 @@ fn list(args: &Args) -> Result<(), String> {
     for e in registry.vaults() {
         let (state, mode) = match router.route_of(e) {
             Ok(route) => describe(&route, &core),
-            Err(_) => ("noyau injoignable", String::new()),
+            Err(_) => (tr!("vaults.unreachable"), String::new()),
         };
         let mark = if default == Some(e.vault_id) {
             '*'
@@ -144,10 +147,7 @@ fn stop_core(router: &VaultRouter, entry: &VaultEntry, args: &Args) -> Result<bo
 /// leaves the registry.
 fn erase(args: &Args, alias: &str) -> Result<(), String> {
     if !term::interactive() || !std::io::stderr().is_terminal() {
-        return Err(
-            "« coffres supprimer » demande une confirmation au terminal : rien n'a été supprimé."
-                .to_owned(),
-        );
+        return Err(tr!("vaults.erase_needs_terminal"));
     }
     let router = router()?;
     let entry = load(&router)?
@@ -162,33 +162,35 @@ fn erase(args: &Args, alias: &str) -> Result<(), String> {
     let call = |client: &mut Client, r: &Request| client.call(r).map_err(|e| client_message(&e));
     let (vault_id, server) = match call(&mut client, &Request::VaultInfo)? {
         Reply::VaultInfo(info) => (info.vault_id, info.mode == Some(VaultMode::Server)),
-        _ => return Err("réponse inattendue du noyau.".to_owned()),
+        _ => return Err(tr!("client.protocol")),
     };
     let alias = entry.alias.as_str();
     eprintln!(
-        "Le coffre « {alias} » ({}) et tous ses secrets seront effacés de cet appareil, avec \
-         les clés de ses méthodes de déverrouillage. Sans sauvegarde ni autre appareil, ils \
-         ne pourront pas être récupérés.",
-        entry.path.display()
+        "{}",
+        tr!(
+            "vaults.erase_warning",
+            alias = alias,
+            path = entry.path.display()
+        )
     );
     if server {
-        eprintln!("{SERVER_NOTICE}");
+        eprintln!("{}", tr!("vaults.server_notice"));
     }
-    eprintln!("Attendez {} secondes…", ERASE_DELAY.as_secs());
+    eprintln!("{}", tr!("vaults.wait", s = ERASE_DELAY.as_secs()));
     std::thread::sleep(ERASE_DELAY);
-    eprint!("Tapez le nom du coffre pour confirmer : ");
+    eprint!("{}", tr!("prompt.type_alias"));
     let _ = std::io::stderr().flush();
     let mut typed = String::new();
     std::io::stdin()
         .lock()
         .read_line(&mut typed)
-        .map_err(|_| "lecture du terminal impossible.".to_owned())?;
+        .map_err(|_| tr!("term.read_failed"))?;
     if typed.trim_end_matches(['\r', '\n']) != alias {
-        return Err("le nom saisi diffère : rien n'a été supprimé.".to_owned());
+        return Err(tr!("vaults.alias_mismatch"));
     }
     // The second confirmation: the vault locked, then opened again by the master password.
     call(&mut client, &Request::Lock)?;
-    let password = term::read_secret("Mot de passe maître : ", false, MAX_PASSWORD)?;
+    let password = term::read_secret(&tr!("prompt.master"), false, MAX_PASSWORD)?;
     call(&mut client, &Request::Unlock { password })?;
     call(&mut client, &Request::VaultErase { vault: vault_id })?;
     let mut registry = load(&router)?;
@@ -196,17 +198,13 @@ fn erase(args: &Args, alias: &str) -> Result<(), String> {
         .forget_erased(&vault_id)
         .map_err(registry_message)?;
     save(&router, &registry)?;
-    say(&format!("Coffre « {alias} » supprimé de cet appareil."));
+    say(&tr!("vaults.erased", alias = alias));
     if server {
-        say(SERVER_NOTICE);
+        // What a vault attached to a server leaves behind once erased (ADR 0091, part A.7).
+        say(&tr!("vaults.server_notice"));
     }
     Ok(())
 }
-
-/// What a vault attached to a server leaves behind once erased (ADR 0091, part A.7).
-const SERVER_NOTICE: &str = "Cet appareil reste inscrit au serveur. Révoquez-le depuis un \
-     appareil de certification (« hirzla appareil revoquer ») pour que les casiers partagés \
-     changent de clé.";
 
 pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
     match command {
@@ -230,12 +228,12 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
                 registry.set_default(alias).map_err(registry_message)?;
             }
             save(&router, &registry)?;
-            say(&format!("Coffre « {alias} » inscrit. {ALIAS_NOTICE}"));
+            say(&tr!("vaults.added", alias = alias, notice = alias_notice()));
             if registry
                 .default_entry()
                 .is_some_and(|e| e.alias.matches(alias))
             {
-                say("C'est le coffre par défaut.");
+                say(&tr!("vaults.is_default"));
             }
             Ok(())
         }
@@ -246,8 +244,11 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
                 .rename(alias, new_alias)
                 .map_err(registry_message)?;
             save(&router, &registry)?;
-            say(&format!(
-                "Coffre « {alias} » renommé « {new_alias} ». {ALIAS_NOTICE}"
+            say(&tr!(
+                "vaults.renamed",
+                alias = alias,
+                new_alias = new_alias,
+                notice = alias_notice()
             ));
             Ok(())
         }
@@ -256,7 +257,7 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
             let mut registry = load(&router)?;
             registry.set_default(alias).map_err(registry_message)?;
             save(&router, &registry)?;
-            say(&format!("Coffre par défaut : « {alias} »."));
+            say(&tr!("vaults.default", alias = alias));
             Ok(())
         }
         VaultsCommand::Remove { alias } => {
@@ -270,22 +271,26 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
             let stopped = stop_core(&router, &entry, args)?;
             registry.remove(alias).map_err(registry_message)?;
             save(&router, &registry)?;
-            say(&format!(
-                "Coffre « {} » retiré de la liste{}. Son fichier n'est pas effacé : {}",
-                entry.alias.as_str(),
-                if stopped { ", son noyau arrêté" } else { "" },
-                entry.path.display()
-            ));
+            say(&if stopped {
+                tr!(
+                    "vaults.removed_stopped",
+                    alias = entry.alias.as_str(),
+                    path = entry.path.display()
+                )
+            } else {
+                tr!(
+                    "vaults.removed",
+                    alias = entry.alias.as_str(),
+                    path = entry.path.display()
+                )
+            });
             // An empty registry adopts the vault of the default location again (§ 25.5).
             if registry.is_empty()
                 && router
                     .route_of(&entry)
                     .is_ok_and(|route| route.legacy.is_some())
             {
-                say(
-                    "Ce coffre est à l'emplacement par défaut : il sera inscrit de nouveau à la \
-                     prochaine commande.",
-                );
+                say(&tr!("vaults.legacy_again"));
             }
             Ok(())
         }

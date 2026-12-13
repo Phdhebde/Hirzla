@@ -20,9 +20,9 @@ use zeroize::Zeroizing;
 
 use crate::commands::{guard, hex, id16, on_main_thread, AppState, SecretRef, State};
 use crate::error::DesktopError;
+use crate::i18n;
 
-const REFUSED: &str = "Valeur refusée : vérifiez l'hôte, le port, l'identifiant, l'empreinte \
-                       (« SHA256:… »), la clé ou le rebond choisis, et vos droits sur ce casier.";
+const REFUSED: &str = "invalid.connection";
 
 /// Kind of connection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -43,14 +43,14 @@ fn link(target: &SecretRef) -> Result<SecretLink, DesktopError> {
 
 fn text(value: Zeroizing<String>) -> Result<Zeroizing<String>, DesktopError> {
     if value.is_empty() || value.len() > MAX_TEXT {
-        return Err(DesktopError::Invalid("Valeur vide ou trop longue."));
+        return Err(DesktopError::Invalid("invalid.empty_or_too_long"));
     }
     Ok(value)
 }
 
 fn tags(items: Vec<Zeroizing<String>>) -> Result<Vec<Zeroizing<String>>, DesktopError> {
     if items.len() > MAX_ITEMS {
-        return Err(DesktopError::Invalid("Trop d'étiquettes."));
+        return Err(DesktopError::Invalid("invalid.too_many_tags"));
     }
     items.into_iter().map(text).collect()
 }
@@ -133,19 +133,13 @@ impl NewConnection {
     fn into_request(self) -> Result<ConnectionRequest, DesktopError> {
         let fields = self.fields.into_fields()?;
         if fields.title.is_none() || fields.host.is_none() {
-            return Err(DesktopError::Invalid(
-                "Le titre et l'hôte sont obligatoires.",
-            ));
+            return Err(DesktopError::Invalid("invalid.title_and_host_required"));
         }
         if self.kind == ConnectionKind::Rdp && fields.ssh_key.is_some() {
-            return Err(DesktopError::Invalid(
-                "Une clé SSH ne s'attache qu'à une connexion SSH.",
-            ));
+            return Err(DesktopError::Invalid("invalid.ssh_key_only_ssh"));
         }
         if self.kind == ConnectionKind::Ssh && fields.domain.is_some() {
-            return Err(DesktopError::Invalid(
-                "Le domaine ne concerne que les connexions RDP.",
-            ));
+            return Err(DesktopError::Invalid("invalid.domain_only_rdp"));
         }
         Ok(ConnectionRequest::Create {
             locker: self.locker.as_deref().map(id16).transpose()?,
@@ -304,8 +298,8 @@ impl std::fmt::Debug for NewSshKey {
 /// Reads a private key file: at most [`MAX_PRIVATE_KEY`] bytes, never more even if the file
 /// grows meanwhile.
 fn read_private_key(path: &Path) -> Result<Zeroizing<Vec<u8>>, DesktopError> {
-    let unreadable = DesktopError::Import("Le fichier de la clé ne peut pas être lu.");
-    let too_large = DesktopError::Import("Fichier refusé : une clé privée fait moins de 64 Kio.");
+    let unreadable = DesktopError::Import("import.key_unreadable");
+    let too_large = DesktopError::Import("import.key_too_large");
     let file = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
     let limit = u64::try_from(MAX_PRIVATE_KEY).map_err(|_| unreadable.clone())?;
     let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_PRIVATE_KEY.saturating_add(1)));
@@ -477,7 +471,7 @@ pub fn choose_ssh_key_file(
 ) -> Result<String, DesktopError> {
     let path: PathBuf = on_main_thread(&window, |parent| {
         rfd::FileDialog::new()
-            .set_title("Choisir une clé privée SSH")
+            .set_title(i18n::t("dialog.choose_ssh_key"))
             .set_parent(parent)
             .pick_file()
     })?;
@@ -491,9 +485,7 @@ pub fn choose_ssh_key_file(
 pub fn create_ssh_key(state: State<'_>, key: NewSshKey) -> Result<SecretRef, DesktopError> {
     let path = guard(&state.pending_ssh_key)
         .clone()
-        .ok_or(DesktopError::Invalid(
-            "Choisissez d'abord le fichier de la clé.",
-        ))?;
+        .ok_or(DesktopError::Invalid("invalid.choose_key_file"))?;
     let created = state.create_ssh_key(&path, key)?;
     *guard(&state.pending_ssh_key) = None;
     Ok(created)

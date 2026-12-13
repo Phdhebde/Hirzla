@@ -1,0 +1,21 @@
+---
+/**
+ * Flat "layers" symbol from brand/logo (same geometry, never rotated, openings never
+ * aligned, no gradient, no shadow, braise only at the centre). Ring colours follow the
+ * theme exactly like the fond-sombre / fond-clair files: outer ring = text colour
+ * (Givre / Fonte), inner ring = secondary text (Brume / Acier).
+ */
+interface Props { size?: number; label?: string; class?: string }
+const { size = 32, label, class: cls } = Astro.props;
+---
+<svg class:list={['logo-symbole', cls]} viewBox="0 0 64 64" width={size} height={size}
+  role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
+  <path class="logo-ext" d="M32 5 L55.38 18.5 L55.38 45.5 L32 59 L8.62 45.5 L8.62 18.5 Z" fill="none" stroke="#F5F7F8" stroke-width="5" stroke-dasharray="34.5 12 115.5 0"/>
+  <path class="logo-int" d="M32 15 L46.72 23.5 L46.72 40.5 L32 49 L17.28 40.5 L17.28 23.5 Z" fill="none" stroke="#A9B4BA" stroke-width="5" stroke-dasharray="71.5 10 20.5 0"/>
+  <polygon points="32,25 38.06,28.5 38.06,35.5 32,39 25.94,35.5 25.94,28.5" fill="#EF753C"/>
+</svg>
+<style>
+  .logo-symbole { flex: none; }
+  .logo-ext { stroke: var(--hz-texte); }
+  .logo-int { stroke: var(--hz-texte-secondaire); }
+</style>

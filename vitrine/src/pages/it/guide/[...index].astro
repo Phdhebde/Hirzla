@@ -1,0 +1,13 @@
+---
+/** Guides index in it (/it/guide/), generated only when the language has a guide. */
+import GuidesIndex from '../../../components/guides/GuidesIndex.astro';
+import { guidesOf, type Guide } from '../../../lib/guides';
+
+export async function getStaticPaths() {
+  const guides = await guidesOf('it');
+  return guides.length ? [{ params: { index: undefined }, props: { guides } }] : [];
+}
+interface Props { guides: Guide[] }
+const { guides } = Astro.props;
+---
+<GuidesIndex lang="it" guides={guides} />

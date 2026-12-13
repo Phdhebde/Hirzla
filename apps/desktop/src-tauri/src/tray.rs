@@ -26,6 +26,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use crate::commands::{guard, AppState, State};
 use crate::error::DesktopError;
+use crate::i18n;
 use crate::prefs::{Preferences, PrefsStore};
 use crate::vaults::VaultDto;
 
@@ -36,15 +37,15 @@ const WINDOW: &str = "main";
 /// after the last one.
 const POLL: Duration = Duration::from_secs(2);
 
-/// The entries of the menu, identifier and label: all of them, fixed.
+/// The entries of the menu, identifier and catalog key of the label: all of them, fixed.
 pub const MENU: [(&str, &str); 3] = [
-    ("open", "Ouvrir Hirzla"),
-    ("lock", "Verrouiller"),
-    ("quit", "Quitter"),
+    ("open", "tray.open"),
+    ("lock", "tray.lock"),
+    ("quit", "tray.quit"),
 ];
 
-/// Label of the lock entry when several vaults are registered: it locks them all.
-pub const LOCK_ALL: &str = "Tout verrouiller";
+/// Catalog key of the lock entry when several vaults are registered: it locks them all.
+pub const LOCK_ALL: &str = "tray.lock_all";
 
 /// What the icon shows of the vaults.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -69,13 +70,14 @@ impl Shown {
         }
     }
 
-    /// The tooltip: a fixed text, never anything from the vault.
+    /// The tooltip: a fixed text in the language of the interface, never anything from the
+    /// vault.
     #[must_use]
-    pub fn tooltip(self) -> &'static str {
+    pub fn tooltip(self) -> String {
         match self {
-            Shown::Unknown => "Hirzla",
-            Shown::Locked => "Hirzla : coffre verrouillé",
-            Shown::Open => "Hirzla : coffre ouvert",
+            Shown::Unknown => "Hirzla".to_owned(),
+            Shown::Locked => i18n::t("tray.tooltip_locked"),
+            Shown::Open => i18n::t("tray.tooltip_open"),
         }
     }
 }
@@ -95,20 +97,20 @@ impl Default for Summary {
     fn default() -> Self {
         Summary {
             shown: Shown::Unknown,
-            tooltip: Shown::Unknown.tooltip().to_owned(),
+            tooltip: Shown::Unknown.tooltip(),
             rows: Vec::new(),
         }
     }
 }
 
 /// The state of a vault in a line of the menu.
-fn state_label(state: &str) -> &'static str {
-    match state {
-        "unlocked" => "ouvert",
-        "locked" => "verrouillé",
-        "absent" => "à créer",
-        _ => "indisponible",
-    }
+fn state_label(state: &str) -> String {
+    i18n::t(match state {
+        "unlocked" => "tray.state_unlocked",
+        "locked" => "tray.state_locked",
+        "absent" => "tray.state_absent",
+        _ => "tray.state_unavailable",
+    })
 }
 
 /// What to show for `vaults`. One vault, or none: exactly as before the registry existed.
@@ -121,7 +123,7 @@ pub fn summarize(vaults: &[VaultDto]) -> Summary {
             .map_or(Shown::Unknown, |v| Shown::from_state(v.state()));
         return Summary {
             shown,
-            tooltip: shown.tooltip().to_owned(),
+            tooltip: shown.tooltip(),
             rows: Vec::new(),
         };
     }
@@ -133,17 +135,26 @@ pub fn summarize(vaults: &[VaultDto]) -> Summary {
     } else {
         Shown::Unknown
     };
+    let total = vaults.len();
     let tooltip = match open {
-        0 => "Hirzla : aucun coffre ouvert".to_owned(),
-        1 => format!("Hirzla : 1 coffre ouvert sur {}", vaults.len()),
-        n => format!("Hirzla : {n} coffres ouverts sur {}", vaults.len()),
+        0 => i18n::t("tray.tooltip_none_open"),
+        n => i18n::plural(
+            "tray.tooltip_count",
+            u64::try_from(n).unwrap_or(u64::MAX),
+            &[("total", &total)],
+        ),
     };
     Summary {
         shown,
         tooltip,
         rows: vaults
             .iter()
-            .map(|v| format!("{} : {}", v.alias(), state_label(v.state())))
+            .map(|v| {
+                i18n::fmt(
+                    "tray.vault_row",
+                    &[("alias", &v.alias()), ("state", &state_label(v.state()))],
+                )
+            })
             .collect(),
     }
 }
@@ -274,8 +285,8 @@ pub fn on_close_requested<R: Runtime>(app: &AppHandle<R>) -> bool {
 fn menu_for<R: Runtime>(app: &AppHandle<R>, summary: &Summary) -> tauri::Result<Menu<R>> {
     let [open, lock, quit] = MENU;
     let mut menu =
-        MenuBuilder::new(app).item(&MenuItemBuilder::with_id(open.0, open.1).build(app)?);
-    let lock_label = if summary.rows.is_empty() {
+        MenuBuilder::new(app).item(&MenuItemBuilder::with_id(open.0, i18n::t(open.1)).build(app)?);
+    let lock_key = if summary.rows.is_empty() {
         lock.1
     } else {
         menu = menu.separator();
@@ -288,15 +299,21 @@ fn menu_for<R: Runtime>(app: &AppHandle<R>, summary: &Summary) -> tauri::Result<
         menu = menu.separator();
         LOCK_ALL
     };
-    menu.item(&MenuItemBuilder::with_id(lock.0, lock_label).build(app)?)
-        .item(&MenuItemBuilder::with_id(quit.0, quit.1).build(app)?)
+    menu.item(&MenuItemBuilder::with_id(lock.0, i18n::t(lock_key)).build(app)?)
+        .item(&MenuItemBuilder::with_id(quit.0, i18n::t(quit.1)).build(app)?)
         .build()
 }
 
 fn refresh<R: Runtime>(app: &AppHandle<R>, summary: Summary) {
+    update(app, summary, false);
+}
+
+/// Shows `summary`. The menu is built again when its lines change, or always with
+/// `relabel` (a new language: the fixed entries change too).
+fn update<R: Runtime>(app: &AppHandle<R>, summary: Summary, relabel: bool) {
     let state = app.state::<TrayState>();
     let before = std::mem::replace(&mut *guard(&state.summary), summary.clone());
-    if before == summary {
+    if before == summary && !relabel {
         return;
     }
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
@@ -304,7 +321,7 @@ fn refresh<R: Runtime>(app: &AppHandle<R>, summary: Summary) {
             let _ = tray.set_icon(icon_for(app, summary.shown));
         }
         let _ = tray.set_tooltip(Some(summary.tooltip.as_str()));
-        if before.rows != summary.rows {
+        if relabel || before.rows != summary.rows {
             if let Ok(menu) = menu_for(app, &summary) {
                 let _ = tray.set_menu(Some(menu));
             }
@@ -387,13 +404,17 @@ fn apply<R: Runtime>(app: &AppHandle<R>, keep_in_tray: bool) {
     }
 }
 
-/// At start: loads the preferences, installs the icon if they ask for it, and starts the
-/// thread that asks the core whether the window was called for.
+/// At start: loads the preferences, takes their language (else the system's, else English)
+/// so that the menu is readable before the interface says which one it shows, installs the
+/// icon if they ask for it, and starts the thread that asks the core whether the window was
+/// called for.
 pub fn start<R: Runtime>(app: &AppHandle<R>) {
     if let Ok(dir) = app.path().app_config_dir() {
         *guard(&app.state::<AppState>().prefs) = PrefsStore::load(&dir);
     }
-    let keep_in_tray = guard(&app.state::<AppState>().prefs).get().keep_in_tray;
+    let prefs = guard(&app.state::<AppState>().prefs).get();
+    hirzla_i18n::set_current(i18n::startup_locale(prefs.language.as_deref()));
+    let keep_in_tray = prefs.keep_in_tray;
     apply(app, keep_in_tray);
     let app = app.clone();
     let _ = std::thread::Builder::new()
@@ -416,20 +437,72 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
 }
 
 /// What the settings screen shows of the local preferences.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct PreferencesDto {
     keep_in_tray: bool,
     /// Whether this desktop has a notification area.
     tray_available: bool,
+    /// The language chosen in the settings (`fr`, `en`, `es`, `it`, `de`), or `null` to
+    /// follow the system's.
+    language: Option<String>,
+}
+
+impl From<&Preferences> for PreferencesDto {
+    fn from(p: &Preferences) -> PreferencesDto {
+        PreferencesDto {
+            keep_in_tray: p.keep_in_tray,
+            tray_available: available(),
+            language: p.language.clone(),
+        }
+    }
 }
 
 /// The local preferences.
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn get_preferences(state: State<'_>) -> PreferencesDto {
-    PreferencesDto {
-        keep_in_tray: guard(&state.prefs).get().keep_in_tray,
-        tray_available: available(),
+    PreferencesDto::from(&guard(&state.prefs).get())
+}
+
+/// The language of the interface (ADR 0096): `language` is the choice kept in the
+/// preferences (`None`: follow the system), `effective` the language the window shows, which
+/// the Rust messages and the notification area menu take at once.
+///
+/// # Errors
+/// [`DesktopError::Invalid`] if either is not one of the five tags, or if the preferences
+/// cannot be written; nothing changes then.
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn set_language<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_>,
+    language: Option<String>,
+    effective: String,
+) -> Result<(), DesktopError> {
+    let effective = i18n::exact_tag(&effective).ok_or(DesktopError::Invalid("invalid.language"))?;
+    let language = match language {
+        None => None,
+        Some(tag) => Some(
+            i18n::exact_tag(&tag)
+                .ok_or(DesktopError::Invalid("invalid.language"))?
+                .tag()
+                .to_owned(),
+        ),
+    };
+    {
+        let mut store = guard(&state.prefs);
+        let prefs = store.get();
+        if prefs.language != language {
+            store.set(Preferences { language, ..prefs })?;
+        }
     }
+    hirzla_i18n::set_current(effective);
+    if !app.state::<TrayState>().is_active() {
+        return Ok(());
+    }
+    let summary = summarize(&state.list_vaults());
+    let handle = app.clone();
+    app.run_on_main_thread(move || update(&handle, summary, true))
+        .map_err(|_| DesktopError::Invalid("invalid.tray_not_updated"))?;
+    Ok(())
 }
 
 /// Changes the local preferences; the icon follows at once.
@@ -452,13 +525,8 @@ pub fn set_preferences<R: Runtime>(
     }
     let handle = app.clone();
     app.run_on_main_thread(move || apply(&handle, keep_in_tray))
-        .map_err(|_| {
-            DesktopError::Invalid("La zone de notification n'a pas pu être mise à jour.")
-        })?;
-    Ok(PreferencesDto {
-        keep_in_tray,
-        tray_available: available(),
-    })
+        .map_err(|_| DesktopError::Invalid("invalid.tray_not_updated"))?;
+    Ok(PreferencesDto::from(&guard(&state.prefs).get()))
 }
 
 #[cfg(test)]
@@ -468,9 +536,16 @@ mod tests {
     /// ADR 0071: three fixed entries, and fixed tooltips.
     #[test]
     fn menu_and_tooltips_are_fixed_texts() {
+        let fr = |key| i18n::CATALOG.fmt_in(i18n::Locale::Fr, key, &[]);
         assert_eq!(
-            MENU.map(|(_, label)| label),
+            MENU.map(|(_, key)| fr(key)),
             ["Ouvrir Hirzla", "Verrouiller", "Quitter"]
+        );
+        assert_eq!(fr(LOCK_ALL), "Tout verrouiller");
+        let en = |key| i18n::CATALOG.fmt_in(i18n::Locale::En, key, &[]);
+        assert_eq!(
+            MENU.map(|(_, key)| en(key)),
+            ["Open Hirzla", "Lock", "Quit"]
         );
         assert_eq!(Shown::from_state("unlocked"), Shown::Open);
         assert_eq!(Shown::from_state("locked"), Shown::Locked);

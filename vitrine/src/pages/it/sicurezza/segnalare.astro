@@ -1,0 +1,39 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { ADVISORY_URL, CONTACT_EMAIL, repoFile } from '../../../config';
+import { langFromPath } from '../../../i18n/langs';
+import { href } from '../../../i18n/routes';
+import { t } from '../../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+---
+<Base route="signaler" title="Segnalare una vulnerabilità di sicurezza" description="Segnalare in privato una vulnerabilità di Hirzla tramite gli avvisi di sicurezza di GitHub: ambito, informazioni da fornire, tempi di risposta."
+  crumbs={[{ name: 'Sicurezza', href: href('securite', lang) }, { name: 'Segnalare una vulnerabilità', href: href('signaler', lang) }]}>
+  <PageHeader title="Segnalare una vulnerabilità"
+    lead="Segnalate una vulnerabilità in privato, tramite la segnalazione di sicurezza di GitHub. Non aprite un ticket pubblico: esporrebbe gli utenti prima che esista una correzione.">
+    <p class="boutons"><a class="bouton bouton-principal" href={ADVISORY_URL}>Segnalare una vulnerabilità su GitHub</a></p>
+  </PageHeader>
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <h2>Come procedere</h2>
+      <ol>
+        <li>Aprite il <a href={ADVISORY_URL}>modulo di segnalazione privata</a> del repository (scheda <em>Security</em> › <em>Report a vulnerability</em>). È necessario un account GitHub.</li>
+        <li>Indicate la versione, il sistema, i passaggi per riprodurre il problema e l’impatto stimato.</li>
+        <li>Confermiamo la ricezione entro 3 giorni lavorativi.</li>
+      </ol>
+      <p>Senza account GitHub, scrivete a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> indicando soltanto che avete una vulnerabilità da segnalare; vi verrà proposto un canale privato. Non inviate i dettagli in chiaro per e-mail.</p>
+
+      <h2>Ambito</h2>
+      <p>Tutto ciò che consente di leggere un segreto senza autorizzazione, di usurpare un ruolo, di falsificare il registro di audit, di far accettare una chiave pubblica non legittima o di far uscire una chiave dal nucleo.</p>
+      <p>Solo l’ultima versione pubblicata riceve correzioni di sicurezza: verificate il problema sull’<a href={href('telecharger', lang)}>ultima versione</a> prima di segnalarlo.</p>
+
+      <h2>Chiavi dell’editore</h2>
+      <p>Le chiavi che servono a verificare i rilasci (chiave dell’editore ibrida, provenienza della compilazione) sono pubblicate in <a href={repoFile('SECURITY.md')}>SECURITY.md</a> {t(lang).inFrench}.</p>
+
+      <h2>File security.txt</h2>
+      <p>Queste informazioni sono pubblicate anche nel formato standard RFC 9116: <a href="/.well-known/security.txt"><code>/.well-known/security.txt</code></a>.</p>
+    </div>
+  </div>
+</Base>

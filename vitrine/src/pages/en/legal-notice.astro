@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Champ from '../../components/Champ.astro';
+import { CONTACT_EMAIL, REPO_URL, repoFile } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href, path } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+/** Language of the page, from its address (a translated copy keeps this line). */
+const lang = langFromPath(Astro.url.pathname);
+const ui = t(lang);
+---
+<Base route="mentionsLegales" title="Legal notice" description="Legal notice of the hirzla.fr website: publisher, publication director, hosting provider, intellectual property and credits."
+  crumbs={[{ name: 'Legal notice', href: path('mentionsLegales', lang) }]}>
+  <PageHeader title="Legal notice" lead="Information required by article 6 III of French law no. 2004-575 of 21 June 2004 on confidence in the digital economy (LCEN)." />
+  <div class="section sans-trait">
+    <div class="conteneur prose">
+      <p class="encadre petit">{ui.legalNotice}</p>
+
+      <h2>Website publisher</h2>
+      <p>The hirzla.fr website is published by a natural person:</p>
+      <ul>
+        <li>Name: <Champ k="editeurNom" /></li>
+        <li>Address: not published. The publisher, a natural person acting in a non-professional capacity, has chosen to remain anonymous (article 6 III-2 of the LCEN); their contact details have been provided to the hosting provider, OVH SAS.</li>
+        <li>Telephone: not published (same reason)</li>
+        <li>Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        <li>SIREN (French business registration number): no registered business activity</li>
+      </ul>
+      <p>Publication director: <Champ k="directeurPublication" />.</p>
+
+      <h2>Hosting</h2>
+      <p>
+        The website is hosted by <strong>OVH SAS</strong>, a French simplified joint-stock company (société par actions simplifiée)
+        registered with the Lille Métropole Trade and Companies Register under number 424 761 419, 2 rue Kellermann, 59100 Roubaix, France.
+        Telephone: 1007. Website: <a href="https://www.ovhcloud.com/fr/">www.ovhcloud.com</a>.
+      </p>
+      <p>
+        The software documentation is hosted by GitHub Inc. (GitHub Pages). The source code and the
+        downloadable files are hosted by GitHub Inc., 88 Colin P. Kelly Jr. Street, San
+        Francisco, CA 94107, United States, at <a href={REPO_URL}>github.com/Phdhebde/Hirzla</a>.
+      </p>
+
+      <h2>Intellectual property</h2>
+      <ul>
+        <li>
+          The Hirzla software and the code of this website are distributed under the
+          <a href={href('licence', lang)}>GNU Affero General Public License 3.0 or later</a> (AGPL-3.0-or-later).
+        </li>
+        <li>Name, logo and visual identity: the name “Hirzla”, the logo and the visual identity are not registered as trade marks to date. The logo and the visual identity are works protected by copyright, held by the publisher. The software licence grants no rights to the name “Hirzla”, its logo or its visual identity (<a href={repoFile('LICENSING.md')}>LICENSING.md</a> {ui.inFrench}).</li>
+        <li>The screenshots show the real Hirzla application.</li>
+      </ul>
+
+      <h2>Credits</h2>
+      <ul>
+        <li>Space Grotesk, Inter and JetBrains Mono typefaces, under the SIL Open Font License 1.1, served from this website: <a href="/fonts/LICENCE-space-grotesk.txt">Space Grotesk licence</a>, <a href="/fonts/LICENCE-inter.txt">Inter licence</a>, <a href="/fonts/LICENCE-jetbrains-mono.txt">JetBrains Mono licence</a>.</li>
+        <li>3D scene: <a href="https://threejs.org/">three.js</a>, MIT licence.</li>
+        <li>Website build: <a href="https://astro.build/">Astro</a>, MIT licence; images optimised by sharp (Apache 2.0).</li>
+        <li>Generator word list: French BIP-39 list, MIT licence, accents removed.</li>
+      </ul>
+
+      <h2>Personal data</h2>
+      <p>This website sets no cookie and uses no tracker. See the <a href={href('confidentialite', lang)}>privacy policy</a>.</p>
+
+      <h2>Reporting content</h2>
+      <p>To report content or an error: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. For a vulnerability in the software: <a href={href('signaler', lang)}>report a vulnerability</a>.</p>
+    </div>
+  </div>
+</Base>
