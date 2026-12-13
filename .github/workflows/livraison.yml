@@ -1062,7 +1062,8 @@ jobs:
               echo "Fichiers Windows sans signature Authenticode (SignPath non configuré)."
             fi
             echo
-            echo "1. Téléchargez \`SHA256SUMS\` du brouillon $GITHUB_REF_NAME."
-            echo "2. \`gpg --detach-sign --armor SHA256SUMS\`, puis \`gpg --verify SHA256SUMS.asc SHA256SUMS\`."
-            echo "3. Joignez \`SHA256SUMS.asc\` au brouillon, relisez les notes, puis **Publish release**."
+            echo "1. Relisez les notes et la liste des fichiers du brouillon $GITHUB_REF_NAME."
+            echo "2. **Publish release** (cochez *Set as the latest release*)."
+            echo
+            echo "\`SHA256SUMS.asc\` (GPG) n'est joint qu'une fois la clé de livraison publiée (SECURITY.md) ; les notes ne le promettent pas."
           } >> "$GITHUB_STEP_SUMMARY"
