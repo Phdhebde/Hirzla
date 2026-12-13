@@ -112,7 +112,14 @@ jobs:
         with:
           ref: ${{ github.event_name == 'release' && 'main' || github.ref }}
           persist-credentials: false
-          sparse-checkout: vitrine/scripts
+          # check-dist.mjs imports the route and language tables from src/i18n.
+          sparse-checkout: |
+            vitrine/scripts
+            vitrine/src/i18n
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Same as verify: Node 24 runs the .ts imports of check-dist.mjs natively.
+          node-version: "24"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: vitrine-dist
