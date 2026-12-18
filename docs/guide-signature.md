@@ -85,7 +85,8 @@ GnuPG est libre (Linux : `gnupg` ; Windows : Gpg4win ; macOS : GPG Suite ou
 
 ```sh
 gpg --full-generate-key
-#   type : ECC (Curve 25519) ou RSA 4096 ; expiration : 2y
+#   type : ECC, courbe NIST P-384 (ou RSA 4096) ; expiration : 2y
+#   pas de Curve 25519 : l'ANSSI demande au moins 384 bits (avis du 18/12/2026)
 #   nom : Hirzla Release Signing ; adresse : votre adresse de contact sécurité
 gpg --list-secret-keys --keyid-format long     # relevez l'empreinte
 gpg --armor --export <EMPREINTE> > hirzla-livraison.asc

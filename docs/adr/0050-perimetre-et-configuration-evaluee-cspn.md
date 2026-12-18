@@ -53,7 +53,8 @@ Recommandation : **évaluer ce qui existe et est testé, et le dire**. La cible 
    catégorie 3) et le dit comme écart au dossier cryptographique ; passage à
    `SecP384r1MLKEM1024` dès qu'une version publiée de `rustls`/`aws-lc-rs` le fournit. Le
    contenu reste chiffré de bout en bout en ML-KEM-1024 hybride : le canal ne protège que les
-   métadonnées.
+   métadonnées. *(2026-12-18 : `SecP384r1MLKEM1024` en place, `rustls` 0.23.49 ;
+   `X25519MLKEM768` reste accepté pour les postes livrés avant, voir l'ADR 0028.)*
 5. **Mode Serveur évalué** : nœud unique, sceau par quorum de dépositaires, sans grappe, sans
    HSM, sans export syslog TLS (export par fichier vérifiable avec `hirzla-audit-verify`).
 6. **Avant le dépôt du dossier**, trois manques sont à combler, car l'évaluateur doit pouvoir

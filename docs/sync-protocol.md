@@ -1003,8 +1003,9 @@ Ensuite :
 
 ### 11.9 Ajouts de l'étape 11 (`hirzlad`, ADR 0028, proposé)
 
-- **Groupe TLS en vigueur** : `X25519MLKEM768` seul, en attendant `SecP384r1MLKEM1024` dans la
-  bibliothèque TLS (ADR 0028, point 1). Aucun groupe classique n'est accepté.
+- **Groupe TLS en vigueur** : `SecP384r1MLKEM1024` en premier depuis `rustls` 0.23.49
+  (2026-12-18), `X25519MLKEM768` accepté pour les postes livrés jusqu'à la 2.3.0 (ADR 0028,
+  point 1). Aucun groupe classique n'est accepté.
 - **`MailboxGet` avant `Auth`** : après `Hello`, un appareil en cours d'enrôlement (§ 14), qui
   n'a pas encore de certificat, peut lire la boîte aux lettres de son propre `device`, et rien
   d'autre. Une lecture consomme le premier paquet non expiré ; sans paquet : code 4.

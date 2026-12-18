@@ -175,3 +175,14 @@ de `rustls`/`aws-lc-rs` le fournit, sans assemblage maison). Le transport n'est 
 couche : tout contenu reste chiffré de bout en bout avec la suite V1 (P-384 + ML-KEM-1024)
 et l'authentification applicative reste hybride P-384 + ML-DSA-87. Les autres choix de cet
 ADR sont acceptés tels quels ; le certificat d'administration hybride reste un point ouvert.
+
+## Mise à jour (2026-12-18) : option C en place
+
+`rustls` 0.23.49 fournit `SECP384R1MLKEM1024` avec `aws-lc-rs`. `HYBRID_GROUPS` devient
+`[SecP384r1MLKEM1024, X25519MLKEM768]` : le groupe strict en premier, le groupe de
+compatibilité gardé pour que les postes et serveurs livrés jusqu'à la 2.3.0, qui n'offrent que
+`X25519MLKEM768`, continuent de se connecter. Un poste à jour envoie sa part de clé pour le
+groupe strict, qui est donc négocié entre pairs à jour (`apps/server/tests/tls_groups.rs`).
+`X25519MLKEM768` sera retiré quand plus aucune version supportée ne dépendra de lui. Cela
+répond aussi à l'avis de l'ANSSI du 18 décembre 2026, qui demande des courbes d'au moins
+384 bits (`crypto.md`, § Avis de l'ANSSI).
