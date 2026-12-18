@@ -232,13 +232,47 @@ quel secret change (`docs/format.md` § 7.2).
 
 ## Transport
 
-TLS 1.3 uniquement. Groupes : `SecP384r1MLKEM1024` (profil strict), `X25519MLKEM768`
-(compatibilité). Le TLS n'est qu'une première couche : le contenu est déjà chiffré de bout en bout.
+TLS 1.3 uniquement. Groupes : `SecP384r1MLKEM1024` (profil strict, en premier), `X25519MLKEM768`
+(compatibilité, pour les postes livrés jusqu'à la 2.3.0, à retirer ensuite ; ADR 0028). Le TLS
+n'est qu'une première couche : le contenu est déjà chiffré de bout en bout.
 
 ## Agilité
 
 Tout objet chiffré ou signé porte son `SuiteId` sur deux octets. Une suite peut être interdite
 en écriture tout en restant lisible, le temps d'un rechiffrement en tâche de fond.
+
+## Avis de l'ANSSI du 18 décembre 2026
+
+Avis « Courbes elliptiques et transition post-quantique » : la confiance dans le logarithme
+discret sur courbes elliptiques est remise en question ; l'ANSSI demande d'accélérer la
+transition post-quantique, des courbes d'au moins 384 bits et un RSA d'au moins 3 072 bits à
+titre transitoire, l'hybridation, un inventaire cryptographique et la crypto-agilité. Position
+de Hirzla :
+
+| Exigence de l'avis | Hirzla |
+| --- | --- |
+| Hybrider classique et post-quantique, échange de clés hybride au plus tôt | Tenu : toute la suite V1 est hybride (règle 2 de `CLAUDE.md`) |
+| Courbes d'au moins 384 bits | Tenu pour tout ce qui protège une donnée Hirzla : P-384 partout dans la suite V1 ; TLS en `SecP384r1MLKEM1024` depuis le 2026-12-18 |
+| Signatures transitoires d'au moins 384 bits | Tenu : ECDSA P-384 + ML-DSA-87 (clés de membre, d'appareil, d'éditeur, manifestes). Clé GPG de livraison en P-384 ou RSA 4096 (`guide-signature.md` § 1.5) |
+| Inventaire cryptographique | Ce document, listes exhaustives |
+| Crypto-agilité | `SuiteId` sur chaque objet, suite interdite en écriture puis rechiffrée (§ Agilité) |
+
+Écarts connus, tous hors de la protection cryptographique des données :
+
+- **TLS `X25519MLKEM768`** encore accepté pour les postes livrés jusqu'à la 2.3.0 : hybride,
+  mais X25519 fait 255 bits. Le contenu transporté est déjà chiffré en P-384 + ML-KEM-1024.
+  À retirer quand plus aucune version supportée n'en dépend.
+- **Déverrouillage par Windows Hello (RSA 2048) et Touch ID (P-256)** (ADR 0075) : imposés par
+  le matériel, désactivés par défaut, ajoutés au mot de passe maître sans le remplacer. La clé publique
+  de la méthode n'est jamais écrite dans le coffre, donc un fichier volé ne donne aucune prise
+  à une attaque « stocker maintenant, déchiffrer plus tard ».
+- **Attestations de construction GitHub** (Sigstore, ECDSA P-256) : en complément seulement de
+  la signature hybride de la clé d'éditeur, jamais à sa place.
+- **Mécanismes d'interopérabilité** (section suivante) : choisis par le tiers, ils ne protègent
+  jamais une donnée Hirzla.
+
+L'annexe de l'avis sur les protocoles (`ECC256_annexe.pdf`) reste à relire : elle n'a pas pu
+être téléchargée depuis l'environnement de développement le 2026-12-18.
 
 ## Mécanismes d'interopérabilité
 

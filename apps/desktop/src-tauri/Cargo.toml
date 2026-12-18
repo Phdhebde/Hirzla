@@ -52,7 +52,7 @@ zeroize = { version = "1.8", features = ["serde"] }
 # holds unsafe for the system APIs), so that an internal mirror works without a setting.
 # Network only when a source is active; the core never links it.
 ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
-rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "std"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
 # ADR 0016: same clipboard crate as the command line, with history and cloud exclusion.
 arboard = { version = "3.7.0", default-features = false }
 

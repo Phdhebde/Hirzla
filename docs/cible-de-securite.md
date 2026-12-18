@@ -146,7 +146,7 @@ Propriétés distinctives :
 | Binaires | Version de livraison : `hirzla-core` et `hirzla` compilés avec la fonctionnalité `livraison` et sans `signature-systeme` (signature des clients exigée, contrôlée par le manifeste des clients, clés d'éditeur compilées seules admises : ADR 0063 § 1) |
 | Installation | Les trois exécutables dans le même répertoire, posé par root (`/usr/bin` pour deb et rpm), manifeste des clients signé à côté du noyau ; sous macOS, `Hirzla.app` dans `/Applications` et manifeste dans `/Library/Application Support/Hirzla/`, posés à root par le paquet `.pkg` (`livraison.md` § 1, § 3 et § 7, ADR 0065) |
 | Suite cryptographique | Suite V1 (`SuiteId 0x0001`) seule |
-| TLS | TLS 1.3, groupe `X25519MLKEM768` seul (**écart** au dossier cryptographique, qui vise `SecP384r1MLKEM1024` : ADR 0028 option A, ADR 0050 point 4) |
+| TLS | TLS 1.3, groupe `SecP384r1MLKEM1024` en premier, `X25519MLKEM768` accepté pour les postes livrés jusqu'à la 2.3.0 (ADR 0028 option C, `rustls` 0.23.49) |
 | Déverrouillage | Mot de passe maître (Argon2id, 64 Mio minimum) ; kit de recouvrement à quorum autorisé |
 | Mémoire du noyau | `LimitMEMLOCK=infinity` pour le noyau (mémoire verrouillée), fichier d'échange chiffré, Yama `ptrace_scope` ≥ 1 (guide `docs/evaluation/guide-agd.md`) |
 | Verrouillage | Inactivité, veille et verrouillage de session actifs (défauts) ; application de poste lancée pour la veille et la session sous Linux (ADR 0033) |
@@ -443,7 +443,8 @@ exécutable autorisé et signé ; le client vérifie le noyau avant d'envoyer le
   (`client_of_another_user_is_refused`, `client_not_in_the_list_is_refused`) et de
   `transport.rs` (`unsafe_socket_directories_are_refused`) ; `two_postes_share_a_locker_through_the_server`,
   `refusals` (`apps/server/tests/e2e.rs`) ; `refusals` (`tests/server_mode.rs`).
-- **Écart** : groupe `X25519MLKEM768` au lieu de `SecP384r1MLKEM1024` (§ 3.3).
+- **Groupe TLS** : `SecP384r1MLKEM1024` entre postes et serveur à jour ; `X25519MLKEM768`,
+  hybride lui aussi, reste accepté pour les postes livrés avant (§ 3.3).
 
 ### F9 — Authenticité des clés publiques
 

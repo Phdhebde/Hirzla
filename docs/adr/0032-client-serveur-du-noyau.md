@@ -27,7 +27,8 @@ de session quittent `apps/server` pour `hirzla_sync::net`, comme prévu par l'AD
 deux bouts partagent une seule définition des groupes hybrides (`HYBRID_GROUPS`).
 
 - Groupe TLS : `X25519MLKEM768` seul, provisoire (ADR 0028, décision du mainteneur, option A) ;
-  `SecP384r1MLKEM1024` dès qu'une version publiée de `rustls`/`aws-lc-rs` le fournit.
+  `SecP384r1MLKEM1024` dès qu'une version publiée de `rustls`/`aws-lc-rs` le fournit (fait le
+  2026-12-18, voir la mise à jour de l'ADR 0028).
 - Liaison au canal : exportateur TLS `EXPORTER-hirzla-v1-auth` (§ 11.3), inchangé.
 - **Dépendance** : `rustls` 0.23.46 (`aws_lc_rs`, `std`, sans fonctionnalités par défaut)
   devient une dépendance **optionnelle** de `hirzla-sync`, activée par `net`. Elle est déjà dans

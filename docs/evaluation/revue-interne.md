@@ -90,7 +90,7 @@ la cible v2 les marque, l'ADR 0050 propose le périmètre qui en tient compte.
 | --- | --- | --- |
 | Garde matérielle de la clé du poste (TPM, Secure Enclave, FIDO2) non branchée | Élevée si la cible l'annonce ; nulle si elle sort de la configuration évaluée | ADR 0050 point 2 ; cible § 3.2, F3 |
 | F15 (TOTP, WebAuthn, agent SSH) non implémentée | Idem | ADR 0050 point 3 ; cible § 3.4 |
-| TLS `X25519MLKEM768` au lieu de `SecP384r1MLKEM1024` | Moyenne (à déclarer) | ADR 0028, ADR 0050 point 4 |
+| TLS : `X25519MLKEM768` encore accepté pour les postes livrés avant la bascule vers `SecP384r1MLKEM1024` (2026-12-18) | Faible (à déclarer, à retirer à la version suivante) | ADR 0028, ADR 0050 point 4 |
 | Sceau HSM et TPM de `hirzlad` : interfaces seulement | Nulle (hors configuration) | Cible F14 |
 | Pas de journal d'audit local du noyau ni d'événement d'usage signé ; transport syslog TLS non écrit | Moyenne si la cible l'annonce | Cible F6 |
 | ~~Pas d'outil d'administration de `hirzlad` en ligne de commande~~ **Levé** : `hirzlad admin etat, desceller, creer-compte, point-de-controle, arreter` | Élevée pour la reproductibilité de l'évaluation | ADR 0053 ; guide § 5.1 ; `apps/server/tests/admin_cli.rs` |
