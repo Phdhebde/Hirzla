@@ -147,8 +147,10 @@ impl Serialize for MobileError {
     }
 }
 
-/// French message for a refusal of the core (`docs/api-locale.md` § 7).
-fn refusal_message(r: &ErrorReply) -> String {
+/// French message for a refusal of the core (`docs/api-locale.md` § 7), shared by Android
+/// and iOS.
+#[must_use]
+pub fn refusal_message(r: &ErrorReply) -> String {
     match r.code {
         ErrorCode::NoVault => "Aucun coffre. Créez-le pour commencer.".into(),
         ErrorCode::VaultExists => "Un coffre existe déjà.".into(),
