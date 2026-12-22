@@ -142,8 +142,10 @@ Un doppio clic su un segreto dell'elenco apre il suo sito nel browser del sistem
 indirizzo `http` o `https` del segreto. Senza indirizzo, l'applicazione lo indica («Questo
 segreto non ha alcun indirizzo web da aprire.»).
 
-Nella scheda, ogni sito di **Siti** è un link: un clic apre, nello stesso browser, il primo
-indirizzo del segreto su quel sito.
+!!! info "Prossima versione"
+
+    Nella scheda, ogni sito di **Siti** è un link: un clic apre, nello stesso browser, il primo
+    indirizzo del segreto su quel sito.
 
 ### Ricerca { #recherche }
 

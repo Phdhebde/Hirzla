@@ -134,8 +134,10 @@ Double-clicking a secret in the list opens its site in the system browser: the s
 `http` or `https` address. Without an address, the application says so (“This secret has no web
 address to open.”).
 
-In the details, each site under **Sites** is a link: a click opens, in the same browser, the
-secret's first address on that site.
+!!! info "Next version"
+
+    In the details, each site under **Sites** is a link: a click opens, in the same browser, the
+    secret's first address on that site.
 
 ### Search { #recherche }
 
