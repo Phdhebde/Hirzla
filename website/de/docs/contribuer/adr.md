@@ -31,7 +31,6 @@ Diese ADR sind nicht oder nicht vollständig entschieden:
 | --- | --- | --- |
 | 0050 | Umfang der CSPN-Evaluierung | vorgeschlagen |
 | 0060 | Gesperrter und überschriebener Allokator für den Kern | vorgeschlagen, nichts ist implementiert |
-| 0082 | Adressen und Labels bearbeiten | in der Datei als vorgeschlagen geführt, obwohl die Funktion seit 1.2.0 ausgeliefert ist |
 | 0083 | Signatur der Android-App | vorgeschlagen |
 | 0084 | Zustimmung eines Geräts vor der Entsiegelung | vorgeschlagen, nichts ist implementiert |
 | 0091 | Einen Tresor löschen, Teil B (Abmeldung vom Server) | Teil A angenommen und ausgeliefert, Teil B vorgeschlagen |
@@ -123,7 +122,7 @@ umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementier
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Passkeys: Berechnung im Kern, lokale API v14 und Erweiterung | angenommen | Der Kern signiert die Challenges; Modus in der Erweiterung standardmäßig deaktiviert. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Android-App | angenommen | Tauri 2 und separater Dienst `:core`; in Entwicklung. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Geräteregistrierung über den Server | angenommen | Über den Prüfcode adressiertes Treffen; jedes Gerät behält sein persönliches Schließfach. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Adressen und Labels eines Geheimnisses bearbeiten: lokale API v15 | **vorgeschlagen** (Funktion in 1.2.0 ausgeliefert) | Bearbeitbare Webadressen und Labels. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Adressen und Labels eines Geheimnisses bearbeiten: lokale API v15 | angenommen (Funktion in 1.2.0 ausgeliefert) | Bearbeitbare Webadressen und Labels. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signatur und Auslieferung der Android-App | **vorgeschlagen** | Eigener Android-Signaturschlüssel. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Zustimmung eines Geräts vor der Entsiegelung, Wecken durch den Server | **vorgeschlagen** (ein Punkt am 2026-11-26 entschieden) | Ein zweites Gerät genehmigt jede Entsiegelung. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Mehrere Tresore pro Gerät, ein Kern pro Tresor | angenommen | Bis zu 16 Tresore, jeder mit seinem Kern. |

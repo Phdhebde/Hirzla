@@ -1,6 +1,6 @@
 # ADR 0082 — Modifier les adresses et les étiquettes d'un secret : API locale v15
 
-- Statut : proposé
+- Statut : accepté (2026-12-22, décision du mainteneur) ; livré depuis la version 1.2.0
 - Date : 2026-11-24
 
 ## Contexte
@@ -63,6 +63,40 @@ Version **15** de l'API locale, pour les opérations générales :
 - La CLI et l'application de poste parlent encore à un noyau v8 pour tout le reste.
 - L'application Android (ADR 0080) n'a pas encore de formulaire de modification ; elle
   reprendra ces opérations quand elle en aura un.
+
+## Relecture à l'acceptation (2026-12-22, HIR-17)
+
+La section « Décision » a été relue contre le code de `dev`. Les quatre points sont livrés
+tels qu'écrits :
+
+| Point | Où |
+| --- | --- |
+| 1. `ReadSets` (15), profil complet seulement, étiquettes triées | `hirzla-core` : `proto.rs`, `service.rs` (`read_sets`), `auth.rs` |
+| 2. `Update` version 15, clés 4 à 7, bornes et refus | `hirzla-core` : `proto.rs` (`SETS_VERSION`, `set_list`) |
+| 3. Le client calcule la différence | ligne de commande : `SetChanges::between` ; application de poste : son interface envoie les éléments à ajouter et à retirer |
+| 4. Clients : formulaire du poste, `hirzla set --url`, `--tag`, `--retirer-url`, `--retirer-tag` | `apps/desktop`, `apps/cli` |
+
+Deux refus du code ne figuraient pas dans le texte ; ils sont retenus :
+
+- une liste qui porte deux fois le même élément est refusée (`Malformed`) ;
+- un `Update` sans champ ni élément d'ensemble est refusé (`InvalidInput`).
+
+Ce qui a changé depuis la rédaction :
+
+- **Versions.** `Status` annonce aujourd'hui `[1, 2, 7, 8, 15, 16, 17, 18, 19, 20]`. Depuis
+  l'ADR 0088, chaque livraison a un seul numéro d'API locale : la phrase « la CLI et
+  l'application de poste parlent encore à un noyau v8 pour tout le reste » ne vaut plus.
+- **Android.** L'application n'a toujours pas de formulaire de modification (ADR 0080 : lister,
+  révéler, copier, créer un identifiant). Cet ADR ne lui en impose pas. Elle utilise ces
+  opérations pour un seul geste : `ReadSets` puis `Update` avec une adresse à ajouter, quand
+  l'utilisateur enregistre le site d'un remplissage confirmé (ADR 0092 § 2). Un formulaire
+  de modification sur Android est une fonction à part, à décider pour elle-même.
+- **iOS.** L'application (ADR 0090) a un formulaire de modification, avec **une seule**
+  adresse. Elle lit `ReadSets` et envoie la différence, comme le veut le point 3, mais contre
+  une liste d'un seul élément : enregistrer le formulaire retire toutes les autres adresses
+  du secret, et le champ est prérempli avec le seul hôte de la première (`https://hôte`, sans
+  chemin). Renommer un secret sur iOS lui fait donc perdre ses autres adresses. C'est un
+  écart au point 3, suivi dans HIR-73.
 
 ## Alternatives écartées
 

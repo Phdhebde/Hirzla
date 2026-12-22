@@ -29,7 +29,6 @@ These ADRs are not, or not entirely, decided:
 | --- | --- | --- |
 | 0050 | Scope of the CSPN evaluation | proposed |
 | 0060 | Locked and zeroed allocator for the core | proposed, nothing implemented |
-| 0082 | Editing addresses and tags | proposed in the file, although the feature has shipped since 1.2.0 |
 | 0083 | Signing the Android application | proposed |
 | 0084 | Device approval before unsealing | proposed, nothing implemented |
 | 0091 | Deleting a vault, part B (leaving the server) | part A accepted and shipped, part B proposed |
@@ -121,7 +120,7 @@ transport), 0029, 0030.
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Passkeys: computation in the core, local API v14 and extension | accepted | The core signs the challenges; mode disabled by default in the extension. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Android application | accepted | Tauri 2 and separate `:core` service; in development. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Device enrolment through the server | accepted | Rendezvous addressed by the check code; each device keeps its personal locker. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Editing a secret's addresses and tags: local API v15 | **proposed** (feature shipped in 1.2.0) | Editable web addresses and tags. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Editing a secret's addresses and tags: local API v15 | accepted (feature shipped in 1.2.0) | Editable web addresses and tags. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signing and releasing the Android application | **proposed** | Dedicated Android signing key. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Device approval before unsealing, wake-up by the server | **proposed** (one point decided on 2026-11-26) | A second device approves each unsealing. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Several vaults per device, one core per vault | accepted | Up to 16 vaults, each with its own core. |

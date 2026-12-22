@@ -30,7 +30,6 @@ Questi ADR non sono decisi, o non lo sono del tutto:
 | --- | --- | --- |
 | 0050 | Perimetro della valutazione CSPN | proposto |
 | 0060 | Allocatore bloccato e azzerato per il nucleo | proposto, non è implementato nulla |
-| 0082 | Modificare gli indirizzi e le etichette | proposto nel file, benché la funzione sia distribuita dalla 1.2.0 |
 | 0083 | Firma dell'app Android | proposto |
 | 0084 | Approvazione da parte di un dispositivo prima del dissigillo | proposto, non è implementato nulla |
 | 0091 | Eliminare una cassaforte, parte B (uscita dal server) | parte A accettata e distribuita, parte B proposta |
@@ -122,7 +121,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Passkey: calcolo nel nucleo, API locale v14 ed estensione | accettato | Il nucleo firma le sfide; modalità disattivata per impostazione predefinita nell'estensione. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | App Android | accettato | Tauri 2 e servizio `:core` separato; in sviluppo. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Registrazione di un dispositivo tramite il server | accettato | Punto d'incontro indirizzato dal codice di controllo; ogni dispositivo conserva il proprio armadietto personale. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modificare gli indirizzi e le etichette di un segreto: API locale v15 | **proposto** (funzione distribuita nella 1.2.0) | Indirizzi web ed etichette modificabili. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modificare gli indirizzi e le etichette di un segreto: API locale v15 | accettato (funzione distribuita nella 1.2.0) | Indirizzi web ed etichette modificabili. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Firma e distribuzione dell'app Android | **proposto** | Chiave di firma Android dedicata. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Approvazione da parte di un dispositivo prima del dissigillo, risveglio tramite il server | **proposto** (un punto deciso il 2026-11-26) | Un secondo dispositivo approva ogni dissigillo. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Più casseforti per dispositivo, un nucleo per cassaforte | accettato | Fino a 16 casseforti, ciascuna con il proprio nucleo. |
