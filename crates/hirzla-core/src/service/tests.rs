@@ -848,8 +848,10 @@ fn application_links_are_exact() {
     assert_eq!(c.vault().unwrap().format_version(), 3);
 
     // The link is stored once, and the file becomes version 5.
-    c.handle(link_update(&sel(insta), &[&instagram], &[])).unwrap();
-    c.handle(link_update(&sel(insta), &[&instagram], &[])).unwrap();
+    c.handle(link_update(&sel(insta), &[&instagram], &[]))
+        .unwrap();
+    c.handle(link_update(&sel(insta), &[&instagram], &[]))
+        .unwrap();
     assert!(apps_of(&mut c, &sel(insta)) == [instagram.clone()]);
     assert_eq!(c.vault().unwrap().format_version(), 5);
 
@@ -879,7 +881,10 @@ fn application_links_are_exact() {
         assert_eq!(code(fill_app(&mut c, insta, &near)), ErrorCode::NotFound);
     }
     // Another secret, an unknown secret, a secret of another locker: `NotFound`, no reason.
-    assert_eq!(code(fill_app(&mut c, other, &instagram)), ErrorCode::NotFound);
+    assert_eq!(
+        code(fill_app(&mut c, other, &instagram)),
+        ErrorCode::NotFound
+    );
     assert_eq!(
         code(fill_app(&mut c, (insta.0, [9; 16]), &instagram)),
         ErrorCode::NotFound
@@ -894,15 +899,21 @@ fn application_links_are_exact() {
 
     // A namesake signed by another key is a second link of the same secret.
     let namesake = app("com.instagram.android", 0xa2);
-    c.handle(link_update(&sel(insta), &[&namesake], &[])).unwrap();
+    c.handle(link_update(&sel(insta), &[&namesake], &[]))
+        .unwrap();
     assert_eq!(apps_of(&mut c, &sel(insta)).len(), 2);
     assert_eq!(matches_app(&mut c, &namesake).len(), 1);
     // Removed: it no longer matches; removing it again changes nothing.
-    c.handle(link_update(&sel(insta), &[], &[&namesake])).unwrap();
-    c.handle(link_update(&sel(insta), &[], &[&namesake])).unwrap();
+    c.handle(link_update(&sel(insta), &[], &[&namesake]))
+        .unwrap();
+    c.handle(link_update(&sel(insta), &[], &[&namesake]))
+        .unwrap();
     assert!(apps_of(&mut c, &sel(insta)) == [instagram.clone()]);
     assert!(matches_app(&mut c, &namesake).is_empty());
-    assert_eq!(code(fill_app(&mut c, insta, &namesake)), ErrorCode::NotFound);
+    assert_eq!(
+        code(fill_app(&mut c, insta, &namesake)),
+        ErrorCode::NotFound
+    );
 
     // A type without links refuses one; a 33rd link is refused; nothing changed.
     assert_eq!(

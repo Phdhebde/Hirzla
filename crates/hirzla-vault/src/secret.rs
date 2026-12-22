@@ -1102,9 +1102,7 @@ impl SecretBody {
             .into_iter()
             .flat_map(OrSet::visible)
             .filter_map(|v| match v {
-                SetValue::App(a) => {
-                    Some((cbor::encode_public(&a.to_value()).ok()?, a.clone()))
-                }
+                SetValue::App(a) => Some((cbor::encode_public(&a.to_value()).ok()?, a.clone())),
                 _ => None,
             })
             .collect();

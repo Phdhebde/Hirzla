@@ -1311,7 +1311,10 @@ fn application_links_are_version_21() {
     };
     assert_eq!(urls_only.min_version(), 15);
 
-    reply_round_trip(Op::ReadApps, Ok(Reply::Apps(vec![app.clone(), other.clone()])));
+    reply_round_trip(
+        Op::ReadApps,
+        Ok(Reply::Apps(vec![app.clone(), other.clone()])),
+    );
     reply_round_trip(Op::ReadApps, Ok(Reply::Apps(vec![])));
     reply_round_trip(Op::MatchApp, Ok(Reply::Matches(vec![])));
     reply_round_trip(
@@ -1338,7 +1341,10 @@ fn application_links_are_version_21() {
             ),
             (Op::ReadApps, Value::map(vec![(1, sel.to_value())])),
         ] {
-            assert_eq!(refused(&versioned(v, op, args)), (3, ErrorCode::UnknownOperation));
+            assert_eq!(
+                refused(&versioned(v, op, args)),
+                (3, ErrorCode::UnknownOperation)
+            );
         }
         let b = versioned(
             v,
@@ -1382,14 +1388,16 @@ fn application_links_are_version_21() {
     let many: Vec<&AppLink> = many.iter().collect();
     assert_eq!(bad(vec![(8, list(&many))]), ErrorCode::Malformed);
     assert_eq!(bad(vec![(10, list(&[&app]))]), ErrorCode::Malformed);
-    assert_eq!(bad(vec![(8, Value::text("com.example.app"))]), ErrorCode::Malformed);
+    assert_eq!(
+        bad(vec![(8, Value::text("com.example.app"))]),
+        ErrorCode::Malformed
+    );
 
     // The link itself: its shape is `Malformed`, its rules `InvalidInput`.
     let fp = || Value::bytes(&[7; 32]);
     let id = || Value::text("com.example.app");
-    let match_app = |link: Value| {
-        refused(&versioned(21, Op::MatchApp, Value::map(vec![(1, link)]))).1
-    };
+    let match_app =
+        |link: Value| refused(&versioned(21, Op::MatchApp, Value::map(vec![(1, link)]))).1;
     for (what, value, code) in [
         (
             "unknown platform",
@@ -1398,12 +1406,20 @@ fn application_links_are_version_21() {
         ),
         (
             "not a package name",
-            Value::map(vec![(1, Value::Uint(1)), (2, Value::text("instagram")), (3, fp())]),
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, Value::text("instagram")),
+                (3, fp()),
+            ]),
             ErrorCode::InvalidInput,
         ),
         (
             "a wildcard",
-            Value::map(vec![(1, Value::Uint(1)), (2, Value::text("com.example.*")), (3, fp())]),
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, Value::text("com.example.*")),
+                (3, fp()),
+            ]),
             ErrorCode::InvalidInput,
         ),
         (
@@ -1422,12 +1438,20 @@ fn application_links_are_version_21() {
         ),
         (
             "short fingerprint",
-            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, Value::bytes(&[7; 31]))]),
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, id()),
+                (3, Value::bytes(&[7; 31])),
+            ]),
             ErrorCode::Malformed,
         ),
         (
             "fingerprint in hexadecimal text",
-            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, Value::text(&"07".repeat(32)))]),
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, id()),
+                (3, Value::text(&"07".repeat(32))),
+            ]),
             ErrorCode::Malformed,
         ),
         (
@@ -1437,10 +1461,19 @@ fn application_links_are_version_21() {
         ),
         (
             "unknown key",
-            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, fp()), (4, Value::Bool(true))]),
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, id()),
+                (3, fp()),
+                (4, Value::Bool(true)),
+            ]),
             ErrorCode::Malformed,
         ),
-        ("a text", Value::text("com.example.app"), ErrorCode::Malformed),
+        (
+            "a text",
+            Value::text("com.example.app"),
+            ErrorCode::Malformed,
+        ),
     ] {
         assert_eq!(match_app(value), code, "{what}");
     }
@@ -1477,5 +1510,8 @@ fn application_links_are_version_21() {
 
     // Nothing of a link is printed.
     let shown = format!("{:?} {:?}", app, Request::MatchApp { app: app.clone() });
-    assert!(!shown.contains("instagram") && !shown.contains("171"), "{shown}");
+    assert!(
+        !shown.contains("instagram") && !shown.contains("171"),
+        "{shown}"
+    );
 }

@@ -803,8 +803,7 @@ impl Core {
                 edit.remove.extend(text(SetKind::Urls, sets.remove_urls));
                 edit.remove.extend(text(SetKind::Tags, sets.remove_tags));
                 let apps = |list: Vec<AppLink>| {
-                    list.into_iter()
-                        .map(|a| (SetKind::Apps, SetValue::App(a)))
+                    list.into_iter().map(|a| (SetKind::Apps, SetValue::App(a)))
                 };
                 edit.add.extend(apps(sets.add_apps));
                 edit.remove.extend(apps(sets.remove_apps));
@@ -841,9 +840,7 @@ impl Core {
             }
             Request::Match { origin } => self.matches(&origin),
             Request::Fill { locker, id, origin } => self.fill(locker, id, &origin),
-            Request::MatchApp { app } => {
-                self.matching(Vec::new(), |e| fillable_in(e, &app))
-            }
+            Request::MatchApp { app } => self.matching(Vec::new(), |e| fillable_in(e, &app)),
             Request::FillApp { locker, id, app } => {
                 self.fill_if(locker, id, |e| fillable_in(e, &app))
             }
@@ -1386,9 +1383,7 @@ fn fillable(e: &IndexEntry, host: &String) -> bool {
 /// Whether a secret can be filled in the application `app`: active, of type password, linked
 /// to exactly that application (`docs/api-locale.md` § 29, `MatchApp` and `FillApp`).
 fn fillable_in(e: &IndexEntry, app: &AppLink) -> bool {
-    e.state == SecretState::Active
-        && e.secret_type == SecretType::Password
-        && e.apps.contains(app)
+    e.state == SecretState::Active && e.secret_type == SecretType::Password && e.apps.contains(app)
 }
 
 /// The answer of `Fill`: the user name if any, and the password, which must exist.

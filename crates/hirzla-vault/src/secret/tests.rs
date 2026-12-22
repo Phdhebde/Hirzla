@@ -973,7 +973,12 @@ fn application_links_are_bounded_merged_and_removed_as_a_set() {
 
     // Add wins over a concurrent remove; two concurrent adds both stay.
     let left = edit_apps(&base, 5, Vec::new(), vec![official.clone()]);
-    let right = edit_apps(&base, 6, vec![official.clone(), namesake.clone()], Vec::new());
+    let right = edit_apps(
+        &base,
+        6,
+        vec![official.clone(), namesake.clone()],
+        Vec::new(),
+    );
     let merged = merge(&[left.clone(), right.clone()]).unwrap();
     assert!(merged.app_links() == merge(&[right, left]).unwrap().app_links());
     assert_eq!(merged.app_links().len(), 2);
@@ -1017,17 +1022,14 @@ fn the_index_carries_application_links_sorted_and_refuses_a_bad_key_12() {
         v
     };
     assert!(IndexEntry::from_value(&entry_with(Value::Array(Vec::new()))).is_err());
-    assert!(IndexEntry::from_value(&entry_with(Value::Array(vec![
-        a.to_value(),
-        c.to_value()
-    ])))
-    .is_err());
+    assert!(
+        IndexEntry::from_value(&entry_with(Value::Array(vec![a.to_value(), c.to_value()])))
+            .is_err()
+    );
     assert!(IndexEntry::from_value(&entry_with(Value::Array(vec![Value::text("a.b")]))).is_err());
-    assert!(IndexEntry::from_value(&entry_with(Value::Array(vec![
-        c.to_value(),
-        a.to_value()
-    ])))
-    .is_ok());
+    assert!(
+        IndexEntry::from_value(&entry_with(Value::Array(vec![c.to_value(), a.to_value()]))).is_ok()
+    );
 }
 
 proptest::proptest! {

@@ -832,10 +832,7 @@ fn a_shared_secret_is_matched_and_filled_in_its_linked_application() {
         .core
         .handle(Request::MatchApp { app: a.clone() })
     {
-        Ok(Reply::Matches(entries)) => entries
-            .iter()
-            .map(|e| (e.locker, e.id))
-            .collect::<Vec<_>>(),
+        Ok(Reply::Matches(entries)) => entries.iter().map(|e| (e.locker, e.id)).collect::<Vec<_>>(),
         other => panic!("unexpected {other:?}"),
     };
     let filled_in = |m: &mut Member, id: Id16, a: &AppLink| match m.core.handle(Request::FillApp {

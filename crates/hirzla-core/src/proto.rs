@@ -785,7 +785,10 @@ impl Request {
                 }
                 for (k, list) in [(8, &sets.add_apps), (9, &sets.remove_apps)] {
                     if !list.is_empty() {
-                        m.push((k, Value::Array(list.iter().map(AppLink::to_value).collect())));
+                        m.push((
+                            k,
+                            Value::Array(list.iter().map(AppLink::to_value).collect()),
+                        ));
                     }
                 }
                 Some(Value::map(m))
@@ -1751,8 +1754,9 @@ impl Reply {
                 }
                 Op::ReadApps => {
                     let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
-                    let items = array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_APP_LINKS)
-                        .map_err(|_| ErrorCode::Malformed)?;
+                    let items =
+                        array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_APP_LINKS)
+                            .map_err(|_| ErrorCode::Malformed)?;
                     Reply::Apps(
                         items
                             .iter()
