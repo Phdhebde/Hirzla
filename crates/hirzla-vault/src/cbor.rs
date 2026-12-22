@@ -178,6 +178,22 @@ pub fn encode(v: &Value) -> Result<Zeroizing<Vec<u8>>, CborError> {
     Ok(Zeroizing::new(w.into_inner()))
 }
 
+/// Encodes `v` like [`encode`] into a plain buffer, for public data only.
+///
+/// # Errors
+/// As [`encode`].
+pub fn encode_public(v: &Value) -> Result<Vec<u8>, CborError> {
+    Ok(encode(v)?.to_vec())
+}
+
+/// SHA-384 of the canonical encoding of `v`, as the key log names objects.
+///
+/// # Errors
+/// As [`encode`].
+pub fn object_hash(v: &Value) -> Result<[u8; 48], CborError> {
+    Ok(hirzla_crypto::util::sha384(&encode(v)?))
+}
+
 /// Decodes `bytes` strictly: one complete item, nothing after it, canonical form only.
 ///
 /// # Errors
@@ -381,6 +397,33 @@ pub fn boolean(v: &Value) -> Result<bool, CborError> {
 pub fn fixed<const N: usize>(v: &Value) -> Result<[u8; N], CborError> {
     match v {
         Value::Bytes(b) => b.as_slice().try_into().map_err(|_| CborError::Malformed),
+        _ => Err(CborError::Malformed),
+    }
+}
+
+/// Reads a 16-byte identifier (`Id16`).
+///
+/// # Errors
+/// [`CborError::Malformed`].
+pub fn id(v: &Value) -> Result<[u8; 16], CborError> {
+    fixed::<16>(v)
+}
+
+/// Reads an operation identifier (`OpId`, SHA-384 of an encoded operation).
+///
+/// # Errors
+/// [`CborError::Malformed`].
+pub fn op_id(v: &Value) -> Result<[u8; 48], CborError> {
+    fixed::<48>(v)
+}
+
+/// Reads a byte string of exactly `len` bytes into a plain buffer (public data only).
+///
+/// # Errors
+/// [`CborError::Malformed`].
+pub fn bytes_exact(v: &Value, len: usize) -> Result<Vec<u8>, CborError> {
+    match v {
+        Value::Bytes(b) if b.len() == len => Ok(b.clone()),
         _ => Err(CborError::Malformed),
     }
 }

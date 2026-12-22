@@ -21,6 +21,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use zeroize::Zeroizing;
 
 use crate::cbor::{self, Fields, Value};
+use crate::context;
 use crate::error::VaultError;
 use crate::model::{
     decode_header, lens, DeviceCert, DevicePrivate, Header, HeaderError, Id16, Identity,
@@ -131,7 +132,7 @@ pub struct Vault {
 // -----------------------------------------------------------------------------------------
 
 fn aad(entries: Vec<(u64, Value)>) -> Result<Zeroizing<Vec<u8>>, VaultError> {
-    Ok(cbor::encode(&Value::map(entries))?)
+    Ok(context::encode(entries)?)
 }
 
 fn aad_header(body: &[u8]) -> Result<Zeroizing<Vec<u8>>, VaultError> {
@@ -167,14 +168,7 @@ fn aad_key_cache(
 }
 
 fn aad_op(op: &Operation) -> Result<Zeroizing<Vec<u8>>, VaultError> {
-    aad(vec![
-        (1, Value::text("hirzla/v1/op-payload")),
-        (2, Value::bytes(&op.locker_id)),
-        (3, Value::bytes(&op.opref.member)),
-        (4, Value::bytes(&op.opref.device)),
-        (5, Value::Uint(op.opref.seq)),
-        (6, op.epoch.to_value()),
-    ])
+    Ok(context::op_payload(&op.locker_id, &op.opref, &op.epoch)?)
 }
 
 fn aad_chunk(
@@ -198,13 +192,7 @@ fn locker_key_context(
     member: &Id16,
     device: &Id16,
 ) -> Result<Zeroizing<Vec<u8>>, VaultError> {
-    aad(vec![
-        (1, Value::text("hirzla/v1/locker-key")),
-        (2, Value::bytes(locker)),
-        (3, epoch.to_value()),
-        (4, Value::bytes(member)),
-        (5, Value::bytes(device)),
-    ])
+    Ok(context::locker_key(locker, epoch, member, device)?)
 }
 
 /// Pads then seals (§ 3.2, § 11).
@@ -213,8 +201,11 @@ pub(crate) fn seal_padded(
     aad: &[u8],
     content: &[u8],
 ) -> Result<Vec<u8>, VaultError> {
-    let padded = pad::pad(content).ok_or(VaultError::InvalidInput)?;
-    Ok(sym::seal(kek, aad, &padded)?.as_bytes().to_vec())
+    match pad::seal(kek, aad, content) {
+        Ok(b) => Ok(b.as_bytes().to_vec()),
+        Err(pad::SealError::TooLong) => Err(VaultError::InvalidInput),
+        Err(pad::SealError::Crypto) => Err(VaultError::Crypto),
+    }
 }
 
 /// Unseals then removes the padding strictly. Any failure is [`VaultError::Corrupt`].
@@ -224,9 +215,7 @@ pub(crate) fn unseal_padded(
     sealed: &[u8],
 ) -> Result<Zeroizing<Vec<u8>>, VaultError> {
     let b = SealedBox::from_bytes(sealed).map_err(|_| VaultError::Corrupt)?;
-    let padded = sym::unseal(kek, aad, &b).map_err(|_| VaultError::Corrupt)?;
-    let content = pad::unpad(&padded).ok_or(VaultError::Corrupt)?;
-    Ok(Zeroizing::new(content.to_vec()))
+    pad::unseal(kek, aad, &b).ok_or(VaultError::Corrupt)
 }
 
 pub(crate) fn now_ms() -> u64 {

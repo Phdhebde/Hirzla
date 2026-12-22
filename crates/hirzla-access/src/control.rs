@@ -11,9 +11,12 @@ use hirzla_crypto::kem;
 use hirzla_crypto::sign::{Domain, Signature, VerifyingKey};
 use hirzla_crypto::util::sha384;
 use hirzla_vault::cbor::{
-    self, array_max, boolean, check_sorted, fixed, uint, uint_in, CborError, Fields, Value,
+    self, array_max, boolean, bytes_exact, check_sorted, fixed, id, uint, uint_in, CborError,
+    Fields, Value,
 };
-use hirzla_vault::model::{lens, DeviceCert, Id16, KeyEnvelopeEntry, MemberKeys, OpId, OpRef};
+use hirzla_vault::model::{
+    lens, op_ids_value, DeviceCert, Id16, KeyEnvelopeEntry, MemberKeys, OpId, OpRef,
+};
 
 use crate::keylog::KeyLogHead;
 use crate::org_policy::{AccountKind, OrgRules};
@@ -74,17 +77,6 @@ pub const QUORUM_RANGE: core::ops::RangeInclusive<u64> = 2..=16;
 /// Default owner-removal quorum (§ 9.2).
 pub const DEFAULT_QUORUM: u8 = 2;
 
-fn id(v: &Value) -> Result<Id16, CborError> {
-    fixed::<16>(v)
-}
-
-fn bytes_exact(v: &Value, len: usize) -> Result<Vec<u8>, CborError> {
-    match v {
-        Value::Bytes(b) if b.len() == len => Ok(b.clone()),
-        _ => Err(CborError::Malformed),
-    }
-}
-
 fn bytes_max(v: &Value, max: usize) -> Result<Vec<u8>, CborError> {
     match v {
         Value::Bytes(b) if b.len() <= max => Ok(b.clone()),
@@ -112,14 +104,6 @@ fn decode_envelopes(v: &Value) -> Result<Vec<KeyEnvelopeEntry>, CborError> {
         return Err(CborError::Malformed);
     }
     Ok(envs)
-}
-
-/// A sorted list of operation identifiers (quarantine decisions, `Compact`): sorted, without
-/// duplicates, written sorted (`sync-protocol.md` § 16, point 27).
-fn op_ids_value(ids: &[OpId]) -> Result<Value, CborError> {
-    Ok(Value::Array(cbor::sorted(
-        ids.iter().map(|i| Value::bytes(i)).collect(),
-    )?))
 }
 
 /// Strict decoding of a sorted, non-empty list of operation identifiers: an empty decision or
@@ -185,14 +169,6 @@ fn role_of(v: &Value) -> Result<Role, CborError> {
 #[must_use]
 pub fn key_id(encoded_key: &[u8]) -> [u8; 48] {
     sha384(encoded_key)
-}
-
-/// SHA-384 of the canonical encoding of a structure, as the key log names objects.
-///
-/// # Errors
-/// [`AccessError::Malformed`] if it cannot be encoded.
-pub fn object_hash(v: &Value) -> Result<[u8; 48], AccessError> {
-    Ok(sha384(&cbor::encode(v)?))
 }
 
 /// Parses the member key of `keys`.
