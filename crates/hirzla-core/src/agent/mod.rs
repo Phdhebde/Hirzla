@@ -406,7 +406,7 @@ impl MachineMember {
                     s.visible()
                         .filter_map(|x| match x {
                             SetValue::Text(t) => Some(Zeroizing::new(t.to_string())),
-                            SetValue::Attachment(_) => None,
+                            SetValue::Attachment(_) | SetValue::App(_) => None,
                         })
                         .collect()
                 })

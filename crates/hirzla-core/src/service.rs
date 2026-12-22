@@ -10,8 +10,8 @@ use hirzla_keystore::platform::HardeningReport;
 use hirzla_keystore::unlock::{system_factors, UnlockFactor};
 use hirzla_vault::model::{Id16, Settings};
 use hirzla_vault::secret::{
-    Field, FieldValue, IndexEntry, SecretBody, SecretEdit, SecretState, SecretType, SetKind,
-    SetValue,
+    AppLink, Field, FieldValue, IndexEntry, SecretBody, SecretEdit, SecretState, SecretType,
+    SetKind, SetValue,
 };
 use hirzla_vault::{CreateOptions, KdfCost, Vault, VaultError};
 use zeroize::Zeroizing;
@@ -802,6 +802,12 @@ impl Core {
                 edit.add.extend(text(SetKind::Tags, sets.add_tags));
                 edit.remove.extend(text(SetKind::Urls, sets.remove_urls));
                 edit.remove.extend(text(SetKind::Tags, sets.remove_tags));
+                let apps = |list: Vec<AppLink>| {
+                    list.into_iter()
+                        .map(|a| (SetKind::Apps, SetValue::App(a)))
+                };
+                edit.add.extend(apps(sets.add_apps));
+                edit.remove.extend(apps(sets.remove_apps));
                 if let Some(t) = self.shared_type(&locker, &id) {
                     self.write_shared(&locker, Some(id), t, edit)?;
                 } else {
@@ -835,6 +841,13 @@ impl Core {
             }
             Request::Match { origin } => self.matches(&origin),
             Request::Fill { locker, id, origin } => self.fill(locker, id, &origin),
+            Request::MatchApp { app } => {
+                self.matching(Vec::new(), |e| fillable_in(e, &app))
+            }
+            Request::FillApp { locker, id, app } => {
+                self.fill_if(locker, id, |e| fillable_in(e, &app))
+            }
+            Request::ReadApps { selector } => self.read_apps(&selector),
         }
     }
 
@@ -1221,8 +1234,21 @@ impl Core {
     /// personal lockers and in the readable shared lockers (`docs/api-locale.md` § 6, `Match`;
     /// § 15.4; ADR 0092 § 5).
     fn matches(&mut self, origin: &str) -> Result<Reply, ErrorReply> {
-        let vault = self.vault()?;
+        self.vault()?;
         let host = origin_host(origin).ok_or_else(|| ErrorReply::new(ErrorCode::InvalidInput))?;
+        // Only what the browser needs: neither the secret's other hosts nor its tags.
+        self.matching(vec![host.clone()], |e| fillable(e, &host))
+    }
+
+    /// The `eligible` secrets of the personal lockers and of the readable shared lockers, as
+    /// `Match` and `MatchApp` answer them: index data, sorted as `List`, with `hosts` in place
+    /// of the hosts of each secret and no tag.
+    fn matching(
+        &mut self,
+        hosts: Vec<String>,
+        eligible: impl Fn(&IndexEntry) -> bool,
+    ) -> Result<Reply, ErrorReply> {
+        let vault = self.vault()?;
         let mut raw: Vec<(Id16, IndexEntry)> = Vec::new();
         for l in vault.lockers() {
             for e in vault.list(l.id).map_err(vault_error)? {
@@ -1238,12 +1264,10 @@ impl Core {
         }
         let mut entries: Vec<ListEntry> = raw
             .iter()
-            .filter(|(_, e)| fillable(e, &host))
+            .filter(|(_, e)| eligible(e))
             .map(|(l, e)| {
-                // Only what the browser needs: neither the secret's other hosts nor its
-                // tags (docs/api-locale.md § 6, `Match`).
                 let mut entry = list_entry(*l, e);
-                entry.hosts = vec![host.clone()];
+                entry.hosts.clone_from(&hosts);
                 entry.tags = Vec::new();
                 entry
             })
@@ -1259,14 +1283,26 @@ impl Core {
     }
 
     /// User name and password of one secret, only if it is an active password secret whose
-    /// hosts contain exactly the host of `origin` (`docs/api-locale.md` § 6, `Fill`). A secret
-    /// of a shared locker is read in the server's copy, as `Read` does (§ 15.4, ADR 0092 § 5).
-    /// Every other case is `NotFound`, without saying which condition failed.
+    /// hosts contain exactly the host of `origin` (`docs/api-locale.md` § 6, `Fill`). Every
+    /// other case is `NotFound`, without saying which condition failed.
     fn fill(&mut self, locker: Id16, id: Id16, origin: &str) -> Result<Reply, ErrorReply> {
         self.vault()?;
         let host = origin_host(origin).ok_or_else(|| ErrorReply::new(ErrorCode::InvalidInput))?;
+        self.fill_if(locker, id, |e| fillable(e, &host))
+    }
+
+    /// User name and password of the secret `id`, only if its index entry is `eligible`
+    /// (`Fill`, `FillApp`). A secret of a shared locker is read in the server's copy, as
+    /// `Read` does (§ 15.4, ADR 0092 § 5). Every other case is `NotFound`.
+    fn fill_if(
+        &mut self,
+        locker: Id16,
+        id: Id16,
+        eligible: impl Fn(&IndexEntry) -> bool,
+    ) -> Result<Reply, ErrorReply> {
+        self.vault()?;
         let not_found = || ErrorReply::new(ErrorCode::NotFound);
-        let eligible = |e: &IndexEntry| e.secret_id == id && fillable(e, &host);
+        let eligible = |e: &IndexEntry| e.secret_id == id && eligible(e);
         if self.is_shared(&locker) {
             let server = self.server().ok_or_else(not_found)?;
             if !server.entries(&locker).iter().any(eligible) {
@@ -1314,6 +1350,20 @@ impl Core {
         Ok(sets_reply(&body))
     }
 
+    /// Application links of a secret (`ReadApps`, version 21).
+    fn read_apps(&mut self, selector: &Selector) -> Result<Reply, ErrorReply> {
+        let (locker, id) = self.resolve(selector)?;
+        if self.is_shared(&locker) {
+            let body = self
+                .server()
+                .and_then(|s| s.read(&locker, &id))
+                .ok_or_else(|| ErrorReply::new(ErrorCode::NotFound))?;
+            return Ok(Reply::Apps(body.app_links()));
+        }
+        let body = self.vault()?.read_secret(locker, id).map_err(vault_error)?;
+        Ok(Reply::Apps(body.app_links()))
+    }
+
     /// The type of a secret of a shared locker, `None` if `locker` is not shared.
     fn shared_type(&mut self, locker: &Id16, id: &Id16) -> Option<SecretType> {
         let server = self.server()?;
@@ -1331,6 +1381,14 @@ fn fillable(e: &IndexEntry, host: &String) -> bool {
     e.state == SecretState::Active
         && e.secret_type == SecretType::Password
         && e.hosts.contains(host)
+}
+
+/// Whether a secret can be filled in the application `app`: active, of type password, linked
+/// to exactly that application (`docs/api-locale.md` § 29, `MatchApp` and `FillApp`).
+fn fillable_in(e: &IndexEntry, app: &AppLink) -> bool {
+    e.state == SecretState::Active
+        && e.secret_type == SecretType::Password
+        && e.apps.contains(app)
 }
 
 /// The answer of `Fill`: the user name if any, and the password, which must exist.

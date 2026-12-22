@@ -125,6 +125,10 @@ impl ClientProfile {
                 | Request::AutoTyped { .. }
                 // Erasing a vault is for the applications only (ADR 0091).
                 | Request::VaultErase { .. }
+                // The extension fills no application (ADR 0092 § 3).
+                | Request::MatchApp { .. }
+                | Request::FillApp { .. }
+                | Request::ReadApps { .. }
                 | Request::Shutdown => false,
             },
         }
@@ -374,6 +378,11 @@ mod tests {
             locker: [1; 16],
             id: [2; 16],
         };
+        let app = || hirzla_vault::secret::AppLink {
+            platform: hirzla_vault::secret::AppPlatform::Android,
+            id: "com.example.app".to_owned(),
+            fingerprint: [3; 32],
+        };
         let create = |locker: Option<[u8; 16]>, t: SecretType, urls: Vec<Zeroizing<String>>| {
             Request::Create {
                 locker,
@@ -447,6 +456,13 @@ mod tests {
             },
             Request::Shutdown,
             Request::VaultErase { vault: [4; 16] },
+            Request::MatchApp { app: app() },
+            Request::FillApp {
+                locker: [1; 16],
+                id: [2; 16],
+                app: app(),
+            },
+            Request::ReadApps { selector: sel() },
             create(None, SecretType::Password, vec![]),
             create(None, SecretType::Note, vec![z("https://a.example")]),
             create(

@@ -1387,15 +1387,17 @@ Fichiers dans `crates/hirzla-vault/tests/fixtures/v1/` :
 | `unlock.expected.txt` | Pour la méthode mot de passe : paramètres Argon2id, `vault_id`, `wrapped_device_key` et la `DeviceKey` attendue. Ce calcul est déterministe et se vérifie seul |
 
 Les tests de refus dérivent leurs fichiers du coffre de référence, en mémoire : contenu
-d'opération déplacé vers une autre ligne, fichier tronqué, `format_version = 4`,
+d'opération déplacé vers une autre ligne, fichier tronqué, `format_version = 6`,
 `user_version` différent, table en trop, déclencheur, vue, mode WAL, bourrage non nul,
 `suites_read` modifié, paramètres Argon2id sous le plancher.
 
-Ces fichiers sont en **version 1** et le restent : ils prouvent qu'un lecteur v3 lit la v1.
+Ces fichiers sont en **version 1** et le restent : ils prouvent qu'un lecteur v5 lit la v1.
 Les tests des versions 2 et 3 en partent : ouverture sans réécriture, montée en v2 à la
 première connexion écrite, en v3 au premier dossier écrit (en-tête, `user_version`, relecture),
 absence de montée quand l'écriture échoue, refus d'un `user_version` différent de l'en-tête et
-d'un `format_version = 4`.
+d'un `format_version = 6`. Les tests de la version 5 partent d'un coffre neuf : montée en v5 à
+la première liaison d'application écrite, relecture, absence de montée quand la liaison est
+refusée.
 
 L'extension `.hirzla.fixture` évite que la protection de secrets de l'intégration continue
 (fichiers `*.hirzla` suivis) bloque les fichiers de référence.
@@ -1736,7 +1738,7 @@ Un secret :
 | 1 | `type` | `uint` | Type de secret (§ 8.1) |
 | 2 | `fields` | map | Champ → valeur, mêmes codes, valeurs et limites qu'au § 8.2 et § 8.3 ; les champs de lien en sont exclus |
 | 3? | `links` | map | Champ de lien (§ 8.5 : `ssh_key`, `jump`) → rang de la cible dans `secrets`, différent du rang du secret |
-| 4? | `sets` | map | `{1?: étiquettes, 2?: adresses, 4?: hôtes}`, tableaux de `tstr` triés sans doublon, bornes du § 8.2 |
+| 4? | `sets` | map | `{1?: étiquettes, 2?: adresses, 4?: hôtes}`, tableaux de `tstr` triés sans doublon, bornes du § 8.2. Les liaisons d'application (`apps`, § 8.3) ne sont **pas** exportées : une liaison est le consentement d'un utilisateur, pas un contenu du casier à remettre à un destinataire |
 | 5? | `custom` | `array<map>` | `{1: libellé, 2: valeur, 3: sensible bool}`, bornes du § 8.3 |
 | 6? | `attachments` | `array<uint>` | Rangs dans `attachments`, triés sans doublon, 64 au plus |
 | 7? | `folder` | `array<tstr>` | Chemin de dossier de la racine vers le dossier, 1 à 16 noms de 1 à 256 octets |

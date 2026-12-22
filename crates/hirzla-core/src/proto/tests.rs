@@ -887,6 +887,7 @@ fn urls_and_tags_are_version_15() {
         remove_urls: vec![z("https://old.example")],
         add_tags: vec![z("perso"), z("banque")],
         remove_tags: vec![z("pro")],
+        ..SetChanges::default()
     };
     let update = Request::Update {
         selector: sel.clone(),
@@ -1120,8 +1121,11 @@ fn vault_info_is_version_16() {
 /// refusals 200 to 202 are general codes.
 #[test]
 fn version_18_is_announced_with_its_codes() {
-    assert_eq!(PROTOCOL_VERSION, 20);
-    assert_eq!(SUPPORTED_VERSIONS, &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20]);
+    assert_eq!(PROTOCOL_VERSION, 21);
+    assert_eq!(
+        SUPPORTED_VERSIONS,
+        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21]
+    );
     for (n, c) in [
         (200, ErrorCode::PolicyEnforced),
         (201, ErrorCode::AccountExpired),
@@ -1237,4 +1241,241 @@ fn save_targets_and_create_in_are_version_19() {
             id: [7; 16],
         }),
     );
+}
+
+fn link(id: &str, byte: u8) -> AppLink {
+    AppLink {
+        platform: AppPlatform::Android,
+        id: id.to_owned(),
+        fingerprint: [byte; 32],
+    }
+}
+
+/// `MatchApp`, `FillApp`, `ReadApps` and the link keys of `Update` (version 21, ADR 0092
+/// § 3, `docs/api-locale.md` § 29).
+#[test]
+fn application_links_are_version_21() {
+    assert!(SUPPORTED_VERSIONS.contains(&APPS_VERSION));
+    let sel = Selector::Id {
+        locker: [1; 16],
+        id: [2; 16],
+    };
+    let app = link("com.instagram.android", 0xab);
+    let other = link("com.example.app", 0x01);
+    let requests = [
+        Request::MatchApp { app: app.clone() },
+        Request::FillApp {
+            locker: [1; 16],
+            id: [2; 16],
+            app: app.clone(),
+        },
+        Request::ReadApps {
+            selector: sel.clone(),
+        },
+        // Links only, and links with fields and URLs: one update.
+        Request::Update {
+            selector: sel.clone(),
+            set: vec![],
+            clear: vec![],
+            sets: SetChanges {
+                add_apps: vec![app.clone()],
+                ..SetChanges::default()
+            },
+        },
+        Request::Update {
+            selector: sel.clone(),
+            set: vec![(Field::Title, ApiValue::Text(z("t")))],
+            clear: vec![],
+            sets: SetChanges {
+                add_urls: vec![z("https://a.example")],
+                add_apps: vec![app.clone()],
+                remove_apps: vec![other.clone()],
+                ..SetChanges::default()
+            },
+        },
+    ];
+    for r in requests {
+        assert_eq!(r.min_version(), 21);
+        let b = r.encode(3).unwrap();
+        assert!(Request::decode_versioned(&b).unwrap() == (3, 21, r));
+    }
+    // An update without links keeps its earlier version.
+    let urls_only = Request::Update {
+        selector: sel.clone(),
+        set: vec![],
+        clear: vec![],
+        sets: SetChanges {
+            add_urls: vec![z("https://a.example")],
+            ..SetChanges::default()
+        },
+    };
+    assert_eq!(urls_only.min_version(), 15);
+
+    reply_round_trip(Op::ReadApps, Ok(Reply::Apps(vec![app.clone(), other.clone()])));
+    reply_round_trip(Op::ReadApps, Ok(Reply::Apps(vec![])));
+    reply_round_trip(Op::MatchApp, Ok(Reply::Matches(vec![])));
+    reply_round_trip(
+        Op::FillApp,
+        Ok(Reply::Filled {
+            username: Some(z("camille")),
+            password: z("app-password"),
+        }),
+    );
+    // A reply of version 21 cannot be written for a request of version 20.
+    assert!(Reply::encode_versioned(20, 3, &Ok(Reply::Apps(vec![]))).is_err());
+
+    // Earlier versions know neither the operations nor the new keys of `Update`.
+    for v in [1, 2, 7, 8, 15, 16, 17, 18, 19, 20] {
+        for (op, args) in [
+            (Op::MatchApp, Value::map(vec![(1, app.to_value())])),
+            (
+                Op::FillApp,
+                Value::map(vec![
+                    (1, Value::bytes(&[1; 16])),
+                    (2, Value::bytes(&[2; 16])),
+                    (3, app.to_value()),
+                ]),
+            ),
+            (Op::ReadApps, Value::map(vec![(1, sel.to_value())])),
+        ] {
+            assert_eq!(refused(&versioned(v, op, args)), (3, ErrorCode::UnknownOperation));
+        }
+        let b = versioned(
+            v,
+            Op::Update,
+            Value::map(vec![
+                (1, sel.to_value()),
+                (8, Value::Array(vec![app.to_value()])),
+            ]),
+        );
+        assert_eq!(refused(&b), (3, ErrorCode::Malformed));
+    }
+
+    let bad = |args: Vec<(u64, Value)>| {
+        let mut m = vec![(1, sel.to_value())];
+        m.extend(args);
+        refused(&versioned(21, Op::Update, Value::map(m))).1
+    };
+    let list = |links: &[&AppLink]| Value::Array(links.iter().map(|l| l.to_value()).collect());
+    // Empty list, repeated link, link both added and removed, too many, unknown key.
+    assert_eq!(bad(vec![(8, list(&[]))]), ErrorCode::Malformed);
+    assert_eq!(bad(vec![(9, list(&[&app, &app]))]), ErrorCode::Malformed);
+    assert_eq!(
+        bad(vec![(8, list(&[&app])), (9, list(&[&app]))]),
+        ErrorCode::InvalidInput
+    );
+    // The same package under another signing key is another link: both may be named.
+    let namesake = link("com.instagram.android", 0xcd);
+    let b = versioned(
+        21,
+        Op::Update,
+        Value::map(vec![
+            (1, sel.to_value()),
+            (8, list(&[&app])),
+            (9, list(&[&namesake])),
+        ]),
+    );
+    assert!(Request::decode_versioned(&b).is_ok());
+    let many: Vec<AppLink> = (0..=MAX_APP_LINKS)
+        .map(|i| link(&format!("com.example.app{i}"), 1))
+        .collect();
+    let many: Vec<&AppLink> = many.iter().collect();
+    assert_eq!(bad(vec![(8, list(&many))]), ErrorCode::Malformed);
+    assert_eq!(bad(vec![(10, list(&[&app]))]), ErrorCode::Malformed);
+    assert_eq!(bad(vec![(8, Value::text("com.example.app"))]), ErrorCode::Malformed);
+
+    // The link itself: its shape is `Malformed`, its rules `InvalidInput`.
+    let fp = || Value::bytes(&[7; 32]);
+    let id = || Value::text("com.example.app");
+    let match_app = |link: Value| {
+        refused(&versioned(21, Op::MatchApp, Value::map(vec![(1, link)]))).1
+    };
+    for (what, value, code) in [
+        (
+            "unknown platform",
+            Value::map(vec![(1, Value::Uint(2)), (2, id()), (3, fp())]),
+            ErrorCode::InvalidInput,
+        ),
+        (
+            "not a package name",
+            Value::map(vec![(1, Value::Uint(1)), (2, Value::text("instagram")), (3, fp())]),
+            ErrorCode::InvalidInput,
+        ),
+        (
+            "a wildcard",
+            Value::map(vec![(1, Value::Uint(1)), (2, Value::text("com.example.*")), (3, fp())]),
+            ErrorCode::InvalidInput,
+        ),
+        (
+            "empty identifier",
+            Value::map(vec![(1, Value::Uint(1)), (2, Value::text("")), (3, fp())]),
+            ErrorCode::Malformed,
+        ),
+        (
+            "identifier too long",
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, Value::text(&format!("a.{}", "b".repeat(254)))),
+                (3, fp()),
+            ]),
+            ErrorCode::Malformed,
+        ),
+        (
+            "short fingerprint",
+            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, Value::bytes(&[7; 31]))]),
+            ErrorCode::Malformed,
+        ),
+        (
+            "fingerprint in hexadecimal text",
+            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, Value::text(&"07".repeat(32)))]),
+            ErrorCode::Malformed,
+        ),
+        (
+            "no fingerprint",
+            Value::map(vec![(1, Value::Uint(1)), (2, id())]),
+            ErrorCode::Malformed,
+        ),
+        (
+            "unknown key",
+            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, fp()), (4, Value::Bool(true))]),
+            ErrorCode::Malformed,
+        ),
+        ("a text", Value::text("com.example.app"), ErrorCode::Malformed),
+    ] {
+        assert_eq!(match_app(value), code, "{what}");
+    }
+    // `MatchApp` and `ReadApps` take one argument and nothing else.
+    let b = versioned(
+        21,
+        Op::MatchApp,
+        Value::map(vec![(1, app.to_value()), (2, Value::Bool(true))]),
+    );
+    assert_eq!(refused(&b), (3, ErrorCode::Malformed));
+    let b = versioned(
+        21,
+        Op::ReadApps,
+        Value::map(vec![(1, sel.to_value()), (2, Value::Bool(true))]),
+    );
+    assert_eq!(refused(&b), (3, ErrorCode::Malformed));
+
+    // A reply that holds a bad link, or too many, is refused by the client.
+    let reply = |links: Vec<Value>| {
+        encode_map(vec![
+            (1, Value::Uint(21)),
+            (2, Value::Uint(3)),
+            (3, Value::Uint(0)),
+            (4, Value::map(vec![(1, Value::Array(links))])),
+        ])
+    };
+    assert!(Reply::decode(Op::ReadApps, &reply(vec![app.to_value()])).is_ok());
+    assert!(Reply::decode(Op::ReadApps, &reply(vec![Value::text("com.example.app")])).is_err());
+    assert!(Reply::decode(
+        Op::ReadApps,
+        &reply(many.iter().map(|l| l.to_value()).collect())
+    )
+    .is_err());
+
+    // Nothing of a link is printed.
+    let shown = format!("{:?} {:?}", app, Request::MatchApp { app: app.clone() });
+    assert!(!shown.contains("instagram") && !shown.contains("171"), "{shown}");
 }
