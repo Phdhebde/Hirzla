@@ -4,7 +4,7 @@
 // and launches; this page only shows the state and passes the user's choices.
 
 import { api } from "./api.js";
-import { announce, byId, showError } from "./dom.js";
+import { announce, asApiError, byId, showError } from "./dom.js";
 import { formatDate, t } from "./i18n.js";
 
 /** @typedef {import("./api.js").UpdateStatus} UpdateStatus */
@@ -155,7 +155,7 @@ export class UpdateView {
 
   /** @param {unknown} e */
   fail(e) {
-    const err = /** @type {import("./api.js").ApiError} */ (e);
+    const err = asApiError(e);
     if (!this.onError(err)) showError(byId("maj-erreur"), err.message);
   }
 }

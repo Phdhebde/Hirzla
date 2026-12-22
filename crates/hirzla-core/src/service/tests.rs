@@ -2,47 +2,16 @@
 //! and a log that never contains what the requests carried.
 #![allow(clippy::unwrap_used, clippy::panic)]
 
-use std::io::Write;
-use std::sync::Mutex;
-
 use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
-use hirzla_keystore::platform::HardeningStatus;
 use hirzla_vault::secret::SecretType;
-use zeroize::Zeroizing;
 
 use super::*;
 use crate::generator::{Profile, Spec};
 use crate::proto::{classes, SetChanges};
+use crate::test_support::{hardening, tempdir, z, Sink, PASSWORD};
 
-const PASSWORD: &str = "maître-mot-de-passe-de-test";
 const SECRET: &str = "S3cr3t-Valeur-Unique-7f1c";
 const TITLE: &str = "Titre-Confidentiel-GitHub";
-
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-/// A temporary directory reached without symbolic links (`/var` is a link on macOS, which
-/// `SQLITE_OPEN_NOFOLLOW` refuses).
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
 
 fn core(dir: &Path, auto_lock: Option<Duration>) -> (Core, Sink) {
     let sink = Sink::default();
@@ -50,11 +19,7 @@ fn core(dir: &Path, auto_lock: Option<Duration>) -> (Core, Sink) {
     let config = Config {
         vault_path: dir.join("sub").join("coffre.hirzla"),
         auto_lock,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
+        hardening: hardening(),
     };
     (Core::new(config, log), sink)
 }
@@ -291,7 +256,7 @@ fn life_cycle_and_log_hygiene() {
     );
     assert_eq!(text(read(&mut c, TITLE, Field::Password).unwrap()), "autre");
 
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(log.contains("event=unlocked"));
     assert!(log.contains("event=request op=read result=ambiguous"));
     for needle in [PASSWORD, SECRET, TITLE, "nouveau", "autre", "max", "github"] {
@@ -349,7 +314,7 @@ fn inactivity_locks_the_vault() {
     assert!(c.is_unlocked());
     c.tick(Instant::now() + Duration::from_secs(6));
     assert!(!c.is_unlocked());
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(log.contains("event=locked reason=inactivity"));
 }
 
@@ -585,7 +550,7 @@ fn window_call_works_locked_and_is_not_activity() {
     assert!(c.handle(Request::AppPoll) == Ok(Reply::Flag(true)));
     assert!(c.handle(Request::AppPoll) == Ok(Reply::Flag(false)));
     assert_eq!(c.last_activity, before);
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(log.contains("op=show_app"), "{log}");
 }
 
@@ -600,7 +565,7 @@ fn auto_typed_is_one_log_line_of_fixed_words() {
             terminal: true
         }) == Ok(Reply::Done)
     );
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(
         log.contains("event=auto_type what=password target=terminal"),
         "{log}"
@@ -773,7 +738,7 @@ fn urls_and_tags_are_read_and_changed() {
     );
 
     // The log names the operation, never a URL or a tag.
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(log.contains("read_sets"), "{log}");
     for leak in ["gitlab", "github", "code", "absente"] {
         assert!(!log.contains(leak), "{leak}: {log}");
@@ -829,7 +794,7 @@ fn vault_info_names_the_vault_served() {
     // A file that is not a vault.
     std::fs::write(&c.config.vault_path, b"pas un coffre").unwrap();
     assert_eq!(vault_info(&mut c), Err(ErrorCode::Corrupt));
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(log.contains("event=request op=vault_info result=ok"));
     assert!(log.contains("event=request op=vault_info result=no_vault"));
     assert!(log.contains("event=request op=vault_info result=corrupt"));
@@ -909,7 +874,7 @@ fn a_core_refuses_a_vault_that_is_not_the_one_expected() {
         ErrorCode::Locked
     );
     // The refusal is not a failed unlock: the password was right, nothing is throttled.
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(
         log.contains("event=vault_refused reason=id_mismatch"),
         "{log}"
@@ -987,7 +952,7 @@ fn erase_deletes_the_vault_on_a_fresh_proof_only() {
     assert_eq!(status(&mut c).state, VaultState::Absent);
     assert_eq!(code(erase(&mut c, id)), ErrorCode::NoVault);
 
-    let log = String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
+    let log = sink.text();
     assert!(log.contains("event=locked reason=erase"));
     assert!(log.contains("event=vault_erased"));
     assert!(log.contains("op=vault_erase"));
