@@ -11,10 +11,11 @@ use hirzla_crypto::envelope::{self, KeyEnvelope};
 use hirzla_crypto::kem;
 use hirzla_crypto::shamir::{self, SignedShare};
 use hirzla_crypto::sign::{DeviceSigningKey, MemberSigningKey, VerifyingKey};
-use hirzla_crypto::sym::{self, SealedBox, SymmetricKey};
+use hirzla_crypto::sym::{SealedBox, SymmetricKey};
 use hirzla_crypto::util::{constant_time_eq, random_array};
 use hirzla_crypto::SuiteId;
 use hirzla_vault::cbor::{self, fixed, Fields, Value};
+use hirzla_vault::context;
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys};
 use hirzla_vault::pad;
 use zeroize::Zeroizing;
@@ -34,33 +35,34 @@ fn fail<E>(_: E) -> AccessError {
 }
 
 fn kit_aad(member: &Id16, kit_id: &Id16) -> Result<Zeroizing<Vec<u8>>, AccessError> {
-    Ok(cbor::encode(&Value::map(vec![
+    Ok(context::encode(vec![
         (1, Value::text(KIT_LABEL)),
         (2, Value::bytes(member)),
         (3, Value::bytes(kit_id)),
-    ]))?)
+    ])?)
 }
 
 fn parcel_context(parcel_id: &Id16, member: &Id16, device: &Id16) -> Result<Vec<u8>, AccessError> {
-    Ok(cbor::encode(&Value::map(vec![
+    Ok(context::encode(vec![
         (1, Value::text(PARCEL_LABEL)),
         (2, Value::bytes(parcel_id)),
         (3, Value::bytes(member)),
         (4, Value::bytes(device)),
-    ]))?
+    ])?
     .to_vec())
 }
 
 fn seal_value(key: &SymmetricKey, aad: &[u8], v: &Value) -> Result<SealedBox, AccessError> {
     let content = cbor::encode(v)?;
-    let padded = pad::pad(&content).ok_or(AccessError::Malformed)?;
-    sym::seal(key, aad, &padded).map_err(|_| AccessError::Crypto)
+    pad::seal(key, aad, &content).map_err(|e| match e {
+        pad::SealError::TooLong => AccessError::Malformed,
+        pad::SealError::Crypto => AccessError::Crypto,
+    })
 }
 
 fn unseal_value(key: &SymmetricKey, aad: &[u8], sealed: &SealedBox) -> Result<Value, AccessError> {
-    let padded = sym::unseal(key, aad, sealed).map_err(fail)?;
-    let content = pad::unpad(&padded).ok_or(AccessError::Recovery)?;
-    cbor::decode(content).map_err(fail)
+    let content = pad::unseal(key, aad, sealed).ok_or(AccessError::Recovery)?;
+    cbor::decode(&content).map_err(fail)
 }
 
 /// A device that receives a parcel: identifiers and the `KemPublicKey` of its certificate,
