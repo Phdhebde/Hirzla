@@ -5,7 +5,7 @@
 // user asked not to be warned for that application.
 
 import { api } from "./api.js";
-import { announce, byId, fillText, h, icon, showError } from "./dom.js";
+import { announce, asApiError, byId, fillText, h, icon, showError } from "./dom.js";
 import { t } from "./i18n.js";
 
 /** @typedef {import("./api.js").TypedWhat} TypedWhat */
@@ -115,7 +115,7 @@ export class AutoType {
         this.done(name);
       }
     } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
+      const err = asApiError(e);
       // A refusal after the warning ends that attempt: back to the first step.
       this.step(false);
       if (err.code === "not_found") showError(error, t("autotype.empty"));

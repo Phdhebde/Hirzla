@@ -8,9 +8,9 @@
 // them goes to the core as elements to add and to remove, never as a whole new list (ADR 0082).
 
 import { api } from "./api.js";
-import { announce, byId, h, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, h, showError } from "./dom.js";
 import { t } from "./i18n.js";
-import { profileName } from "./tools.js";
+import { profileName } from "./generator.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp"} FormKind */
@@ -22,7 +22,7 @@ const KINDS = /** @type {FormKind[]} */ (["password", "note", "ssh", "rdp", "ssh
  * least 16 base32 characters (10 bytes). The core decides; this only catches a slip early.
  * @param {string} text
  */
-export function looksLikeTotp(text) {
+function looksLikeTotp(text) {
   const t = text.trim();
   if (/^otpauth:\/\/totp\//i.test(t)) return true;
   const b32 = t.replace(/[\s=-]/g, "");
@@ -40,7 +40,7 @@ const tagList = (text) => text.split(",").map((t) => t.trim()).filter(Boolean);
  * @param {string[]} before @param {string[]} after
  * @returns {{ add: string[], remove: string[] }}
  */
-export function listChanges(before, after) {
+function listChanges(before, after) {
   const add = [...new Set(after.filter((x) => !before.includes(x)))];
   const remove = [...new Set(before.filter((x) => !after.includes(x)))];
   return { add, remove };
@@ -201,7 +201,7 @@ export class SecretForm {
     try {
       entries = (await api.list("", false)).entries;
     } catch (e) {
-      this.hooks.onError(/** @type {import("./api.js").ApiError} */ (e));
+      this.hooks.onError(asApiError(e));
       return false;
     }
     const self = this.editing?.id;
@@ -235,7 +235,7 @@ export class SecretForm {
       try {
         this.card = await api.connectionCard({ locker: entry.locker, id: entry.id });
       } catch (e) {
-        const err = /** @type {import("./api.js").ApiError} */ (e);
+        const err = asApiError(e);
         if (!this.hooks.onError(err)) announce(err.message, 6000);
         return;
       }
@@ -345,7 +345,7 @@ export class SecretForm {
       try {
         this.profiles = await api.generatorProfiles();
       } catch (e) {
-        const err = /** @type {import("./api.js").ApiError} */ (e);
+        const err = asApiError(e);
         if (!this.hooks.onError(err)) showError(this.error, err.message);
         return;
       }
@@ -377,7 +377,7 @@ export class SecretForm {
   /** A value of the chosen profile, shown in the panel with its strength. */
   async generate() {
     if (!this.spec) return;
-    try {
+    await busy({ onError: this.hooks.onError, errorBox: this.error }, async () => {
       const r = await api.generateWith(this.spec, 1);
       this.generated = r.values[0] ?? "";
       const out = byId("generateur-rapide-valeur");
@@ -387,10 +387,7 @@ export class SecretForm {
         easing: "cubic-bezier(0.23, 1, 0.32, 1)",
       });
       byId("generateur-rapide-force").textContent = t("form.entropy", { n: Math.floor(r.strength.entropy_millibits / 1000) });
-    } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (!this.hooks.onError(err)) showError(this.error, err.message);
-    }
+    });
   }
 
   /** Puts the value shown into the password field and closes the panel. */
@@ -414,18 +411,14 @@ export class SecretForm {
   /** Asks the application for a private key file: the page only learns its name. */
   async chooseKey() {
     showError(this.error, null);
-    try {
+    await busy({ onError: this.hooks.onError, errorBox: this.error, quiet: "cancelled" }, async () => {
       const name = await api.chooseSshKeyFile();
       const file = byId("secret-fichier-nom");
       file.textContent = name;
       file.classList.add("choisi");
       this.keyChosen = true;
       if (!this.title.value) this.title.value = name;
-    } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (err.code === "cancelled") return;
-      if (!this.hooks.onError(err)) showError(this.error, err.message);
-    }
+    });
   }
 
   /**
@@ -541,7 +534,7 @@ export class SecretForm {
     }
     this.saving = true;
     byId("secret-enregistrer").setAttribute("disabled", "");
-    try {
+    await busy({ onError: this.hooks.onError, dialog: this.dialog, errorBox: this.error }, async () => {
       let ref = null;
       const kind = this.kind();
       const tags = () => tagList(this.tags.value);
@@ -654,7 +647,7 @@ export class SecretForm {
             await api.totpSet(ref, typedTotp);
           } catch (e) {
             // The secret exists: say what was not stored, and let the user fix it from its record.
-            const err = /** @type {import("./api.js").ApiError} */ (e);
+            const err = asApiError(e);
             this.dialog.close();
             this.hooks.onSaved(ref);
             announce(t("form.createdWithoutTotp", { error: err.message }), 8000);
@@ -665,13 +658,8 @@ export class SecretForm {
       }
       this.dialog.close();
       this.hooks.onSaved(ref);
-    } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(this.error, err.message);
-    } finally {
-      this.saving = false;
-      byId("secret-enregistrer").removeAttribute("disabled");
-    }
+    });
+    this.saving = false;
+    byId("secret-enregistrer").removeAttribute("disabled");
   }
 }
