@@ -6,15 +6,15 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const js = fileURLToPath(new URL("../ui/js/", import.meta.url));
 
-// i18n.js holds the languages' own names (« Français »).
-const FILES = ["api.js", "app.js", "autotype.js", "dom.js", "folders.js", "form.js", "home.js", "palette.js", "prefs.js", "server.js", "tools.js", "update.js", "vault.js", "vaults.js"];
+// Every module but i18n.js, which holds the languages' own names (« Français »).
+const FILES = readdirSync(js).filter((f) => f.endsWith(".js") && f !== "i18n.js").sort();
 
 /** Literals that look French but are not shown: `file: [literal, …]`. */
 const ALLOWED = {

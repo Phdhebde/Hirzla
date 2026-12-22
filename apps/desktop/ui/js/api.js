@@ -119,7 +119,7 @@ async function call(cmd, args) {
  * @param {unknown} e
  * @returns {ApiError}
  */
-export function toApiError(e) {
+function toApiError(e) {
   if (e && typeof e === "object" && "code" in e && "message" in e) {
     const o = /** @type {any} */ (e);
     return { code: String(o.code), message: String(o.message), retry_after_s: o.retry_after_s ?? null };
