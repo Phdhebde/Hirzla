@@ -545,3 +545,38 @@ fn hex_helper_round_trips() {
     assert_eq!(hex("00ff10"), vec![0x00, 0xff, 0x10]);
     assert_eq!(to_hex(&[0xab, 0x01]), "ab01");
 }
+
+#[test]
+fn private_key_parts_round_trip() {
+    let sk = PrivateKey::generate().unwrap();
+    let other = PrivateKey::generate().unwrap();
+    let (scalar, dk) = sk.to_parts().unwrap();
+    assert_eq!(dk.len(), MLKEM_DK_LEN);
+    // The parts are the encoding without the suite, in order.
+    let bytes = sk.to_bytes().unwrap();
+    assert_eq!(
+        &bytes[..],
+        &[&SuiteId::V1.to_be_bytes()[..], &scalar[..], &dk[..]].concat()[..]
+    );
+    let reloaded = PrivateKey::from_parts(&scalar, &dk, sk.public_key()).unwrap();
+    assert_eq!(reloaded.to_bytes().unwrap(), bytes);
+    let (ct, ss) = encapsulate(sk.public_key(), CONTEXT).unwrap();
+    assert_eq!(
+        reloaded.decapsulate(&ct, CONTEXT).unwrap().as_bytes(),
+        ss.as_bytes()
+    );
+    // Same checks as from_bytes: wrong public key, mixed parts, truncated key.
+    assert_eq!(
+        PrivateKey::from_parts(&scalar, &dk, other.public_key()).err(),
+        Some(Error::InvalidKey)
+    );
+    let (_, other_dk) = other.to_parts().unwrap();
+    assert_eq!(
+        PrivateKey::from_parts(&scalar, &other_dk, sk.public_key()).err(),
+        Some(Error::InvalidKey)
+    );
+    assert_eq!(
+        PrivateKey::from_parts(&scalar, &dk[1..], sk.public_key()).err(),
+        Some(Error::InvalidKey)
+    );
+}

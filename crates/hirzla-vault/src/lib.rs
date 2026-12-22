@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cbor;
+pub mod context;
 mod error;
 pub mod export;
 pub mod file;

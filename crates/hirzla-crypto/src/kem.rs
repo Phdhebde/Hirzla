@@ -40,19 +40,24 @@ use crate::{check_suite, Error, SuiteId};
 const ECDH_POINT_LEN: usize = 97;
 /// Tag of an uncompressed SEC 1 point.
 const SEC1_UNCOMPRESSED: u8 = 0x04;
-/// Big-endian P-384 scalar.
-const ECDH_SCALAR_LEN: usize = 48;
+/// Length of the big-endian P-384 scalar of a [`PrivateKey`].
+pub const ECDH_SCALAR_LEN: usize = 48;
 /// P-384 shared secret: the x-coordinate of the shared point.
 const ECDH_SECRET_LEN: usize = 48;
 
 const MLKEM_EK_LEN: usize = 1568;
 const MLKEM_CT_LEN: usize = 1568;
-const MLKEM_DK_LEN: usize = 3168;
+/// Length of the ML-KEM-1024 expanded decapsulation key of a [`PrivateKey`].
+pub const MLKEM_DK_LEN: usize = 3168;
 const MLKEM_SECRET_LEN: usize = 32;
 /// FIPS 203, § 7.1: `dk = dk_pke (384·k) ‖ ek (384·k + 32) ‖ H(ek) (32) ‖ z (32)`, k = 4.
 const MLKEM_DK_EK_OFFSET: usize = 1536;
 const MLKEM_DK_HASH_OFFSET: usize = MLKEM_DK_EK_OFFSET + MLKEM_EK_LEN;
 const MLKEM_DK_HASH_LEN: usize = 32;
+
+/// The two parts of a [`PrivateKey`]: the P-384 scalar and the ML-KEM-1024 expanded
+/// decapsulation key, each in an erasing buffer.
+pub type PrivateKeyParts = (Zeroizing<[u8; ECDH_SCALAR_LEN]>, Zeroizing<Vec<u8>>);
 
 /// Length of an encoded [`PublicKey`].
 pub const PUBLIC_KEY_LEN: usize = SuiteId::LEN + ECDH_POINT_LEN + MLKEM_EK_LEN;
@@ -280,6 +285,40 @@ impl PrivateKey {
         out.extend_from_slice(scalar.as_ref());
         out.extend_from_slice(dk.as_ref());
         Ok(out)
+    }
+
+    /// Loads a private key from its two parts, as [`Self::from_bytes`] does from their
+    /// encoding, with the same checks. `mlkem_dk` must be [`MLKEM_DK_LEN`] bytes long.
+    ///
+    /// # Errors
+    /// [`Error::InvalidKey`].
+    pub fn from_parts(
+        ecdh_scalar: &[u8; ECDH_SCALAR_LEN],
+        mlkem_dk: &[u8],
+        public: &PublicKey,
+    ) -> Result<Self, Error> {
+        let mut private = Zeroizing::new(Vec::with_capacity(PRIVATE_KEY_LEN));
+        private.extend_from_slice(&SuiteId::V1.to_be_bytes());
+        private.extend_from_slice(ecdh_scalar);
+        private.extend_from_slice(mlkem_dk);
+        Self::from_bytes(&private, public)
+    }
+
+    /// The two parts of the private key ([`Self::to_bytes`] without the suite): the P-384
+    /// scalar and the ML-KEM decapsulation key. The returned buffers are erased on drop.
+    ///
+    /// # Errors
+    /// [`Error::KeyEstablishment`] if the underlying library fails.
+    pub fn to_parts(&self) -> Result<PrivateKeyParts, Error> {
+        let bytes = self.to_bytes()?;
+        let (scalar, dk) = bytes
+            .get(SuiteId::LEN..)
+            .filter(|p| p.len() == ECDH_SCALAR_LEN + MLKEM_DK_LEN)
+            .map(|p| p.split_at(ECDH_SCALAR_LEN))
+            .ok_or(Error::KeyEstablishment)?;
+        let mut ecdh = Zeroizing::new([0u8; ECDH_SCALAR_LEN]);
+        ecdh.copy_from_slice(scalar);
+        Ok((ecdh, Zeroizing::new(dk.to_vec())))
     }
 
     /// The matching public key.
