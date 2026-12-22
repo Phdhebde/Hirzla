@@ -8,14 +8,7 @@ use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
 use hirzla_vault::{CreateOptions, KdfCost, Vault};
 
 use super::*;
-
-/// A temporary directory reached without symbolic links (`/var` is a link on macOS).
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
+use crate::test_support::tempdir;
 
 /// An absolute path on this system, never opened.
 fn abs(name: &str) -> PathBuf {

@@ -486,12 +486,7 @@ mod tests {
     use p256::ecdsa::signature::Verifier;
     use p256::pkcs8::DecodePublicKey;
 
-    fn hex(s: &str) -> Vec<u8> {
-        (0..s.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
-            .collect()
-    }
+    use crate::test_support::hex;
 
     /// A private COSE_Key built by hand from a known Ed25519 seed (RFC 8032 § 7.1, test 1).
     fn rfc8032_key() -> (PasskeyPrivateKey, Vec<u8>) {
