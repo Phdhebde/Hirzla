@@ -157,7 +157,7 @@ Revoke the rogue device.
 !!! warning "Not yet available"
     Specified but not yet coded: **decoy credentials** (thief traps), announced in
     `docs/architecture.md`, do not exist; only an audit event type is reserved, and it is never
-    emitted. Likewise, approval of a device before unsealing (ADR 0084, proposed) and the locked
+    emitted. Likewise, approval of a device before unsealing (ADR 0084, accepted) and the locked
     allocator (ADR 0060, proposed) have no code.
 
 ### Everything else { #le-reste }

@@ -30,7 +30,6 @@ These ADRs are not, or not entirely, decided:
 | 0050 | Scope of the CSPN evaluation | proposed |
 | 0060 | Locked and zeroed allocator for the core | proposed, nothing implemented |
 | 0083 | Signing the Android application | proposed |
-| 0084 | Device approval before unsealing | proposed, nothing implemented |
 | 0091 | Deleting a vault, part B (leaving the server) | part A accepted and shipped, part B proposed |
 | 0093 | `hirzlad` quotas and shutdown | proposed; points 1 to 3, 6 and 7 implemented, points 4 and 5 to be decided |
 | 0097 | Unwired code, consistency proof, master password length | point 4 (12 characters, enforced by the core) accepted and implemented; points 1 to 3 proposed |
@@ -38,7 +37,7 @@ These ADRs are not, or not entirely, decided:
 
 Accepted with reservations: 0011 and 0088 “in principle”; 0051 to 0056 and 0061 “recommendation
 implemented, to be confirmed by the maintainer”. Accepted but not implemented: 0017, 0022 (TLS
-transport), 0029, 0030.
+transport), 0029, 0030, 0084.
 
 ## All ADRs { #tous-les-adr }
 
@@ -122,7 +121,7 @@ transport), 0029, 0030.
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Device enrolment through the server | accepted | Rendezvous addressed by the check code; each device keeps its personal locker. |
 | [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Editing a secret's addresses and tags: local API v15 | accepted (feature shipped in 1.2.0) | Editable web addresses and tags. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signing and releasing the Android application | **proposed** | Dedicated Android signing key. |
-| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Device approval before unsealing, wake-up by the server | **proposed** (one point decided on 2026-11-26) | A second device approves each unsealing. |
+| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Device approval before unsealing, wake-up by the server | accepted, nothing implemented | A second device approves each unsealing. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Several vaults per device, one core per vault | accepted | Up to 16 vaults, each with its own core. |
 | [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Account types, organisation policy, approver devices | accepted (2026-12-03) | Account types and policy signed by the organisation's owners; batch A shipped in 2.3.0. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | Device-bound vault: password combined with hardware | accepted (option C) | The password alone no longer opens the vault; macOS and Android first. |

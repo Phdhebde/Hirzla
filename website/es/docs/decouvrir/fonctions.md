@@ -104,7 +104,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Pantallas «Organisation» (*Organización*) en la aplicación | Aún no disponible | Especificadas (`docs/api-locale.md` § 27.5) |
 | Grupos y derechos por secreto | Aún no disponible | Especificados (ADR 0020), sin interfaz ni comando |
 | Registro del casillero visible para el Auditor | Aún no disponible | Ninguna pantalla |
-| Aprobación de un dispositivo antes del desellado | Aún no disponible | ADR 0084 en estado «propuesto» |
+| Aprobación de un dispositivo antes del desellado | Aún no disponible | ADR 0084 aceptado, aún no programado |
 | Borrar un casillero en el dispositivo de un miembro retirado | Aún no disponible | Punto abierto del ADR 0089 |
 | Abandonar el servidor al eliminar la bóveda | Aún no disponible | ADR 0091, parte B |
 | Exportación cifrada de un casillero compartido | Aún no disponible | El núcleo la rechaza |

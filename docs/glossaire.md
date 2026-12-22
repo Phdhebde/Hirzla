@@ -83,3 +83,12 @@ l'anglais dans le code.
 | Imposé par l'organisation | `PolicyEnforced` | Réglage local ramené à la règle de la politique, ou action refusée par elle (ADR 0086) |
 | Appareil d'approbation | `ApproverDevice` | Appareil d'un membre qui donne l'accord avant un descellement (ADR 0084, ADR 0086 lot B) |
 | Liste d'approbation | `ApproverSet` | Appareils d'approbation d'un membre, ordonnés, signés par sa clé (ADR 0086 lot B) |
+| Champ protégé | `ProtectedField` | Champ d'un secret scellé sous une clé de donnée que seule la clé d'accord ouvre (ADR 0084) |
+| Clé d'accord | `ApprovalKey` | Paire KEM hybride d'une époque, dont seuls les appareils d'approbation ont la partie privée (ADR 0084) |
+| Clé de secours du membre | `ApprovalRecoveryKey` | Paire KEM hybride du membre, scellée sous sa clé de récupération, pour laquelle la clé d'accord est aussi enveloppée (ADR 0084) |
+| Demande de descellement | `UnsealRequest` | Demande signée d'un appareil pour la clé de donnée d'une écriture (ADR 0084) |
+| Accord de descellement | `UnsealGrant` | Clé de donnée enveloppée pour l'appareil demandeur, signée par l'appareil d'approbation (ADR 0084) |
+| Fenêtre de grâce | `GraceWindow` | Durée pendant laquelle une clé de donnée accordée reste en mémoire (ADR 0084) |
+| Session de veille | `WatchSession` | Session qui ne reçoit que des réveils, ouverte par un jeton de veille (ADR 0084) |
+| Jeton de veille | `WatchToken` | Valeur aléatoire qui ouvre une session de veille, sans donner aucun accès (ADR 0084) |
+| Réveil | `Wake` | Message sans contenu du serveur : du courrier attend l'appareil (ADR 0084) |

@@ -104,7 +104,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Schermate «Organisation» (*Organizzazione*) nell'applicazione | Non ancora disponibile | Specificate (`docs/api-locale.md` § 27.5, in francese) |
 | Gruppi e diritti per segreto | Non ancora disponibile | Specificati (ADR 0020), senza interfaccia né comando |
 | Registro dell'armadietto visibile al Revisore | Non ancora disponibile | Nessuna schermata |
-| Approvazione di un dispositivo prima della dissigillatura | Non ancora disponibile | ADR 0084 allo stato «proposto» |
+| Approvazione di un dispositivo prima della dissigillatura | Non ancora disponibile | ADR 0084 accettato, non ancora implementato |
 | Cancellare un armadietto presso un membro rimosso | Non ancora disponibile | Punto aperto dell'ADR 0089 |
 | Lasciare il server quando si elimina la cassaforte | Non ancora disponibile | ADR 0091, parte B |
 | Esportazione cifrata di un armadietto condiviso | Non ancora disponibile | Rifiutata dal nucleo |

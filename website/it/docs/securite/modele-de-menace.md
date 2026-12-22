@@ -166,7 +166,7 @@ Revochi il dispositivo pirata.
     Specificato ma non ancora implementato: le **credenziali esca** (trappole per i ladri),
     annunciate da `docs/architecture.md`, non esistono; è riservato solo un tipo di evento di
     audit, che non viene mai emesso. Allo stesso modo, l'approvazione di un dispositivo prima del
-    dissigillo (ADR 0084, proposto) e l'allocatore bloccato (ADR 0060, proposto) non hanno alcun
+    dissigillo (ADR 0084, accettato) e l'allocatore bloccato (ADR 0060, proposto) non hanno alcun
     codice.
 
 ### Il resto { #le-reste }
