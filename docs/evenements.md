@@ -286,7 +286,7 @@ Le noyau et le serveur sont écrits en parallèle de cette étape. Ce paragraphe
 ### 7.1 API d'émission
 
 ```rust
-use hirzla_audit::{AuditEmitter, AuditLog, CheckpointPolicy, Event};
+use hirzla_audit::{AuditLog, CheckpointPolicy, Event};
 
 // hirzlad : la clé de signature du serveur, ouverte sous le sceau.
 let mut log = AuditLog::create(&chemin, &server_key, CheckpointPolicy::default(), None)?;
@@ -299,7 +299,7 @@ let cp = log.checkpoint()?;                               // à pousser vers le 
 
 | Élément | Rôle |
 | --- | --- |
-| `AuditEmitter::emit(Event) -> Result<u64>` | Trait à injecter dans le code métier ; implémenté par `AuditLog` |
+| `AuditLog::emit(Event) -> Result<u64>` | Enregistre l'événement maintenant ; `emit_at` pour une heure donnée |
 | `AuditLog<S: CheckpointSigner>` | Fichier en ajout seul, un seul écrivain : à placer derrière un `Mutex` |
 | `CheckpointSigner` | Implémenté pour `ServerSigningKey` et `DeviceSigningKey` de `hirzla-crypto` ; la clé reste là où elle vit |
 | `CheckpointPolicy` | `every_entries` (64), `sync_each_record` (`true`) |

@@ -17,9 +17,7 @@ use super::{
     Body, Content, Decoded, OpStatus, Opened, PendingReason, QuarantineCause, RejectReason,
     Replica, SecretView,
 };
-use crate::authz::{
-    AuthorizationState, Authorizer, AuthzInput, DataTarget, OpBody, OpFacts, Verdict,
-};
+use crate::authz::{AuthzInput, DataTarget, OpBody, OpFacts, Verdict};
 use crate::causal::Causality;
 use crate::codec::{key_id, open_epoch_wrap, verify_device_cert};
 use crate::compact::{decode_compact_past, PrunedPast};
@@ -74,7 +72,7 @@ pub(super) struct DataInfo {
     pub(super) parents: Vec<OpId>,
 }
 
-impl<A: Authorizer> Replica<A> {
+impl Replica {
     /// Recomputes the whole view from the set of operations held.
     ///
     /// A stub counts only through a `Compact` that is not rejected (§ 10.3): the listings of

@@ -12,16 +12,6 @@ use crate::time::Timestamp;
 use crate::verify::{parse_file_lenient, verify_records, Header, VerifyOptions};
 use crate::Error;
 
-/// Anything that records audit events: what `hirzla-core` and `hirzlad` call.
-pub trait AuditEmitter {
-    /// Records `event` now and returns its sequence number.
-    ///
-    /// # Errors
-    /// The implementation's errors; an event that cannot be recorded must not be lost
-    /// silently: the caller refuses the audited action or raises an alarm.
-    fn emit(&mut self, event: Event) -> Result<u64, Error>;
-}
-
 /// When the log signs checkpoints by itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CheckpointPolicy {
@@ -168,6 +158,16 @@ impl<S: CheckpointSigner> AuditLog<S> {
         (self.chain.last_seq().unwrap_or(0), self.chain.head())
     }
 
+    /// Records `event` now and returns its sequence number: what `hirzlad` calls. An event
+    /// that cannot be recorded must not be lost silently: the caller refuses the audited
+    /// action or raises an alarm.
+    ///
+    /// # Errors
+    /// As [`AuditLog::emit_at`].
+    pub fn emit(&mut self, event: Event) -> Result<u64, Error> {
+        self.emit_at(Timestamp::now(), event)
+    }
+
     /// Records `event` at `time`. Signs a checkpoint when the policy says so.
     ///
     /// # Errors
@@ -217,12 +217,6 @@ impl<S: CheckpointSigner> AuditLog<S> {
             self.poisoned = true;
         }
         Ok(result?)
-    }
-}
-
-impl<S: CheckpointSigner> AuditEmitter for AuditLog<S> {
-    fn emit(&mut self, event: Event) -> Result<u64, Error> {
-        self.emit_at(Timestamp::now(), event)
     }
 }
 

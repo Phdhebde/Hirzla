@@ -39,6 +39,7 @@ fn control_code_is_base32_of_the_hash() {
         (1, Value::bytes(&e.cert.sig)),
         (2, Value::bytes(&e.cert.kem)),
     ]);
+    const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     let d = sha384(&cbor::encode(&v).unwrap());
     let mut bits = String::new();
     for b in &d[..13] {

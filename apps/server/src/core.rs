@@ -990,7 +990,8 @@ impl Core {
     }
 
     fn audit(&mut self, e: Event) -> Result<(), ServerError> {
-        hirzla_audit::AuditEmitter::emit(&mut self.audit, e)
+        self.audit
+            .emit(e)
             .map(|_| ())
             .map_err(|_| ServerError::Audit)
     }

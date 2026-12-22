@@ -26,7 +26,7 @@ use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, FieldValue, SecretEdit, SecretType, SetKind, SetValue};
 use zeroize::Zeroizing;
 
-pub type R = Replica<AccessAuthorizer>;
+pub type R = Replica;
 
 /// Start of the agents' cores in the simulation.
 pub const START_MS: u64 = 1_800_000_000_000;

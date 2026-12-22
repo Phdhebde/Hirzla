@@ -66,7 +66,7 @@ use self::proto::{
 use crate::proto::ErrorCode;
 
 /// A replica of a shared locker.
-pub type SharedReplica = Replica<AccessAuthorizer>;
+pub type SharedReplica = Replica;
 
 /// Version of the annex file written (`format.md` § 15.2, ADR 0040, ADR 0044, ADR 0045,
 /// ADR 0069, ADR 0070, ADR 0086). Versions 1 to 5 are still read.
@@ -1926,7 +1926,7 @@ fn emit_error(e: SyncError) -> ServerCode {
 }
 
 /// Whether the genesis of the locker is a local operation not yet acknowledged by the server.
-fn genesis_unsent(r: &Replica<AccessAuthorizer>) -> bool {
+fn genesis_unsent(r: &Replica) -> bool {
     r.genesis()
         .is_some_and(|g| r.unsent().iter().any(|(o, _)| *o == g))
 }

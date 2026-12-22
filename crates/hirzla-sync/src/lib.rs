@@ -6,7 +6,7 @@
 //! | Module | Content |
 //! | --- | --- |
 //! | [`replica`] | One locker journal: validation (§ 6), merge (§ 8), compaction (§ 10), emission (§ 5) |
-//! | [`authz`] | The [`Authorizer`] trait and its production adapter over `hirzla-access` |
+//! | [`authz`] | [`AccessAuthorizer`], the boundary with the roles of `hirzla-access` |
 //! | [`compact`] | The causal past a `Compact` carries for the operations it prunes (ADR 0017) |
 //! | [`keylog`] | Hooks of the key transparency log (`transparence.md` § 6) |
 //! | [`exchange`] | Self mode exchange file (§ 13.1) |
@@ -31,6 +31,7 @@ pub mod device;
 pub mod enrol;
 mod error;
 pub mod exchange;
+pub mod frame;
 pub mod keylog;
 pub mod mail;
 mod merge;
@@ -52,9 +53,7 @@ pub mod testing;
 #[cfg(test)]
 mod tests;
 
-pub use authz::{
-    AccessAuthorizer, AccessState, AuthorizationState, Authorizer, AuthzInput, OpFacts, Verdict,
-};
+pub use authz::{AccessAuthorizer, AccessState, AuthzInput, OpFacts, Verdict};
 pub use device::LocalDevice;
 pub use error::SyncError;
 pub use replica::{OpStatus, Replica};

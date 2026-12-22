@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use crate::control::DeviceRevocation;
 use crate::wire::OpItem;
-use crate::{Authorizer, LocalDevice, Replica};
+use crate::{LocalDevice, Replica};
 use hirzla_crypto::sign::{Domain, Signature, VerifyingKey};
 use hirzla_crypto::util::random_array;
 use hirzla_vault::model::{Id16, OpId};
@@ -526,9 +526,9 @@ impl Client {
     ///
     /// # Errors
     /// Network errors, or [`NetError::Malformed`] if the replica refuses the input.
-    pub fn sync<A: Authorizer>(
+    pub fn sync(
         &mut self,
-        replica: &mut Replica<A>,
+        replica: &mut Replica,
         cursor: &mut u64,
     ) -> Result<Vec<PushItem>, NetError> {
         let unsent = replica.unsent();

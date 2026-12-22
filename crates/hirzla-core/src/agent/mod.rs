@@ -133,8 +133,6 @@ fn internal<E>(_: E) -> AgentError {
     AgentError::Internal
 }
 
-const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-
 /// Control code of a device (`sync-protocol.md` § 14): the first 20 characters of the
 /// RFC 4648 base32 of `SHA-384(CBOR({1: sig, 2: kem}))`. A display encoding, not a
 /// cryptographic one: 100 bits of the hash.
@@ -147,22 +145,7 @@ pub fn control_code(cert: &DeviceCert) -> Result<String, AgentError> {
         (2, Value::bytes(&cert.kem)),
     ]);
     let digest = sha384(&cbor::encode(&v).map_err(|_| AgentError::Internal)?);
-    let mut out = String::with_capacity(20);
-    let mut acc: u32 = 0;
-    let mut bits = 0;
-    for b in digest {
-        acc = (acc << 8) | u32::from(b);
-        bits += 8;
-        while bits >= 5 && out.len() < 20 {
-            bits -= 5;
-            out.push(char::from(BASE32[((acc >> bits) & 31) as usize]));
-        }
-        acc &= (1 << bits) - 1;
-        if out.len() == 20 {
-            break;
-        }
-    }
-    Ok(out)
+    Ok(hirzla_sync::text::base32_prefix(&digest, 20))
 }
 
 /// Generates the machine's identity: a member key, a device with its own signing and
@@ -216,7 +199,7 @@ pub struct SessionCredentials {
     pub hosts: Vec<Zeroizing<String>>,
 }
 
-type R = Replica<AccessAuthorizer>;
+type R = Replica;
 
 fn system_ms() -> u64 {
     std::time::SystemTime::now()
