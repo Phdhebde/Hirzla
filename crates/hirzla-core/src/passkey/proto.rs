@@ -11,6 +11,7 @@ use hirzla_vault::cbor::{self, array_max, bytes_max, fixed, text_max, uint, Fiel
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
+use crate::proto::wire::{self, z};
 use crate::proto::{peek_op, ErrorCode, MAX_ITEMS, MAX_ORIGIN};
 
 /// Version of the protocol that carries the passkey operations.
@@ -41,39 +42,15 @@ const MAX_BLOB: usize = 8 * 1024;
 /// origin of [`MAX_ORIGIN`] bytes fit.
 const MAX_CLIENT_DATA: usize = 4 * 1024;
 
-/// Passkey operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PasskeyOp {
-    /// Create a credential for a site.
-    PasskeyCreate = 180,
-    /// The credentials a site may use.
-    PasskeyCandidates = 181,
-    /// Sign a challenge with a credential.
-    PasskeyAssert = 182,
-}
-
-impl PasskeyOp {
-    /// All operations.
-    pub const ALL: [PasskeyOp; 3] = [
-        PasskeyOp::PasskeyCreate,
-        PasskeyOp::PasskeyCandidates,
-        PasskeyOp::PasskeyAssert,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<PasskeyOp> {
-        PasskeyOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            PasskeyOp::PasskeyCreate => "passkey_create",
-            PasskeyOp::PasskeyCandidates => "passkey_candidates",
-            PasskeyOp::PasskeyAssert => "passkey_assert",
-        }
+crate::proto::wire::wire_enum! {
+    /// Passkey operation codes.
+    pub enum PasskeyOp {
+        /// Create a credential for a site.
+        PasskeyCreate = 180 => "passkey_create",
+        /// The credentials a site may use.
+        PasskeyCandidates = 181 => "passkey_candidates",
+        /// Sign a challenge with a credential.
+        PasskeyAssert = 182 => "passkey_assert",
     }
 }
 
@@ -302,10 +279,6 @@ pub fn is_passkey_request(frame: &[u8]) -> bool {
 
 type R<T> = Result<T, cbor::CborError>;
 
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
 fn signed(v: &Value) -> R<i64> {
     match v {
         Value::Uint(n) => i64::try_from(*n).map_err(|_| cbor::CborError::Malformed),
@@ -437,13 +410,7 @@ impl PasskeyRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        cbor::encode(&Value::map(vec![
-            (1, Value::Uint(self.version())),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-            (4, self.args()),
-        ]))
-        .map_err(|_| ErrorCode::Internal)
+        wire::encode_request(self.version(), id, self.op() as u64, Some(self.args()))
     }
 
     /// Strict decoding of a passkey request. Returns the identifier (0 if unreadable) with
@@ -465,31 +432,16 @@ impl PasskeyRequest {
     pub fn decode_versioned(
         frame: &[u8],
     ) -> Result<(u64, u64, PasskeyRequest), (u64, u64, ErrorCode)> {
-        let at = |v: u64| move |(id, c): (u64, ErrorCode)| (id, v, c);
-        let (id, version, r) = Self::decode_inner(frame).map_err(at(PASSKEY_VERSION))?;
-        let r = r.map_err(at(version))?;
-        Ok((id, version, r))
-    }
-
-    #[allow(clippy::type_complexity)]
-    fn decode_inner(
-        frame: &[u8],
-    ) -> Result<(u64, u64, Result<PasskeyRequest, (u64, ErrorCode)>), (u64, ErrorCode)> {
-        let malformed = ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if !PASSKEY_VERSIONS.contains(&version) {
-            return Err((id, ErrorCode::UnsupportedVersion));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed));
-        let op = op.and_then(|op| PasskeyOp::from_u64(op).ok_or((id, ErrorCode::UnknownOperation)));
-        let request = op.and_then(|op| {
-            let args = f.opt(4).ok_or((id, malformed))?;
-            Self::decode_args(op, version, args).map_err(|_| (id, malformed))
-        });
-        Ok((id, version, request))
+        wire::decode_request_versioned(
+            frame,
+            |v| PASSKEY_VERSIONS.contains(&v),
+            |op, _| PasskeyOp::from_u64(op),
+            |op, version, args| {
+                Self::decode_args(op, version, args.ok_or(ErrorCode::Malformed)?)
+                    .map_err(|_| ErrorCode::Malformed)
+            },
+        )
+        .map_err(|(id, version, c)| (id, version.unwrap_or(PASSKEY_VERSION), c))
     }
 
     fn decode_args(op: PasskeyOp, version: u64, args: &Value) -> R<PasskeyRequest> {
@@ -642,28 +594,19 @@ impl PasskeyReply {
         if !PASSKEY_VERSIONS.contains(&version) {
             return Err(ErrorCode::Internal);
         }
-        let mut e = vec![(1, Value::Uint(version)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                e.push((4, r.body()));
-            }
-            Err(c) => {
-                e.push((3, Value::Uint(c.status())));
-                if *c == PasskeyCode::General(ErrorCode::UnsupportedVersion) {
-                    e.push((
-                        4,
-                        Value::map(vec![(
-                            2,
-                            Value::Array(
-                                PASSKEY_VERSIONS.iter().map(|v| Value::Uint(*v)).collect(),
-                            ),
-                        )]),
-                    ));
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        let (status, body) = match result {
+            Ok(r) => (0, Some(r.body())),
+            Err(c) => (
+                c.status(),
+                (*c == PasskeyCode::General(ErrorCode::UnsupportedVersion)).then(|| {
+                    Value::map(vec![(
+                        2,
+                        Value::Array(PASSKEY_VERSIONS.iter().map(|v| Value::Uint(*v)).collect()),
+                    )])
+                }),
+            ),
+        };
+        wire::encode_reply(version, id, status, body)
     }
 
     /// Decodes the reply to a passkey request of operation `op` (client side, tests).
@@ -674,22 +617,22 @@ impl PasskeyReply {
         op: PasskeyOp,
         frame: &[u8],
     ) -> Result<(u64, Result<PasskeyReply, PasskeyCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        let version = f.req(1).and_then(uint).map_err(bad)?;
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        if status != 0 {
-            let code = PasskeyCode::from_status(status).ok_or(ErrorCode::Malformed)?;
-            return Ok((id, Err(code)));
-        }
-        if !PASSKEY_VERSIONS.contains(&version) {
-            return Err(ErrorCode::Malformed);
-        }
-        let body = f.opt(4).ok_or(ErrorCode::Malformed)?;
-        let reply = Self::decode_body(op, body).map_err(bad)?;
-        Ok((id, Ok(reply)))
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            let version = r.version;
+            let id = r.id;
+            let status = r.status;
+            if status != 0 {
+                let code = PasskeyCode::from_status(status).ok_or(ErrorCode::Malformed)?;
+                return Ok((id, Err(code)));
+            }
+            if !PASSKEY_VERSIONS.contains(&version) {
+                return Err(ErrorCode::Malformed);
+            }
+            let body = r.body()?;
+            let reply = Self::decode_body(op, body).map_err(bad)?;
+            Ok((id, Ok(reply)))
+        })
     }
 
     fn decode_body(op: PasskeyOp, body: &Value) -> R<PasskeyReply> {
