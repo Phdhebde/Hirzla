@@ -146,8 +146,10 @@ Ein Doppelklick auf ein Geheimnis der Liste öffnet seine Website im Browser des
 `http`- oder `https`-Adresse des Geheimnisses. Ohne Adresse meldet die Anwendung das („Dieses
 Geheimnis hat keine Webadresse zum Öffnen.“).
 
-In der Detailansicht ist jede Website unter **Websites** ein Link: Ein Klick öffnet im selben Browser die
-erste Adresse des Geheimnisses auf dieser Website.
+!!! info "Nächste Version"
+
+    In der Detailansicht ist jede Website unter **Websites** ein Link: Ein Klick öffnet im selben Browser die
+    erste Adresse des Geheimnisses auf dieser Website.
 
 ### Suche { #recherche }
 
