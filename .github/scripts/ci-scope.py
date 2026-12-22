@@ -31,6 +31,7 @@ GLOBAL = (
     "deny.toml",
     ".cargo/",
     ".github/workflows/ci.yml",
+    ".github/actions/",
     ".github/scripts/ci-scope.py",
 )
 

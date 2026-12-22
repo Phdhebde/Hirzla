@@ -31,13 +31,10 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - name: Toolchain
-        run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - name: Build tools
-        run: >-
-          sudo rm -f /var/lib/man-db/auto-update &&
-          sudo apt-get update && sudo apt-get install -y cmake libclang-dev
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-save-if: true
+          apt-packages: cmake libclang-dev
       - name: dudect
         run: cargo test --release -p hirzla-crypto -- --ignored dudect --nocapture
 
@@ -47,15 +44,12 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - name: Toolchain
-        run: rustup toolchain install nightly --profile minimal
-      - uses: Swatinem/rust-cache@v2
+      - uses: ./.github/actions/setup-rust
         with:
-          workspaces: fuzz -> target
-      - name: Build tools
-        run: >-
-          sudo rm -f /var/lib/man-db/auto-update &&
-          sudo apt-get update && sudo apt-get install -y cmake libclang-dev libssl-dev
+          toolchain: nightly --profile minimal
+          cache-save-if: true
+          cache-workspaces: fuzz -> target
+          apt-packages: cmake libclang-dev libssl-dev
       - name: cargo-fuzz
         run: cargo +nightly install cargo-fuzz --locked
       - name: Fuzz each decoder for 60 seconds
