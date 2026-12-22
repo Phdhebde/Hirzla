@@ -2,18 +2,23 @@ name: Site
 
 # Builds the public site (website/, Zensical) on every change, and publishes it on GitHub
 # Pages from main. Pages must be enabled once in the repository settings, with
-# « GitHub Actions » as the source (website/README.md).
+# « GitHub Actions » as the source (website/README.md). After each deployment the URLs are
+# submitted to IndexNow (.github/scripts/indexnow.py).
 
 on:
   push:
     branches: [main]
-    paths: ["website/**", ".github/workflows/site.yml"]
+    paths: ["website/**", ".github/workflows/site.yml", ".github/scripts/indexnow.py"]
   pull_request:
-    paths: ["website/**", ".github/workflows/site.yml"]
+    paths: ["website/**", ".github/workflows/site.yml", ".github/scripts/indexnow.py"]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  # Public IndexNow key (not a secret): served as docs/<key>.txt, see .github/scripts/indexnow.py.
+  INDEXNOW_KEY: 46f084e030de18b3e257fd7ade55b528
 
 concurrency:
   group: site-${{ github.ref }}
@@ -44,6 +49,9 @@ jobs:
       - name: Expected files
         working-directory: website/site
         run: test -s sitemap.xml && test -s robots.txt && test -s llms.txt && test -s llms-full.txt && for l in en es it de; do test -s $l/index.html && test -s $l/sitemap.xml && test -s $l/llms.txt || exit 1; done
+      - name: IndexNow key file
+        working-directory: website/site
+        run: test "$(cat "$INDEXNOW_KEY.txt")" = "$INDEXNOW_KEY"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -55,6 +63,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -63,3 +72,15 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      # Tells Bing and the other IndexNow engines that the pages changed. Never fails the deployment.
+      - name: Submit the URLs to IndexNow
+        continue-on-error: true
+        run: |
+          sleep 30
+          python3 .github/scripts/indexnow.py --host docs.hirzla.fr --key "$INDEXNOW_KEY" \
+            https://docs.hirzla.fr/sitemap.xml https://docs.hirzla.fr/en/sitemap.xml https://docs.hirzla.fr/es/sitemap.xml \
+            https://docs.hirzla.fr/it/sitemap.xml https://docs.hirzla.fr/de/sitemap.xml
