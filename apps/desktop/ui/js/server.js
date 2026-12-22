@@ -124,6 +124,10 @@ export class ServerView {
       e.preventDefault();
       void this.join();
     });
+    // A refusal is about what was sent: it goes away as soon as the entry changes.
+    for (const [form, error] of [["form-lien", "lien-erreur"], ["form-rejoindre", "rejoindre-erreur"], ["form-confirmer", "confirmer-erreur"]]) {
+      byId(form).addEventListener("input", () => showError(byId(error), null));
+    }
     byId("rejoindre-ac").addEventListener("click", () => void this.chooseCa());
     byId("form-confirmer").addEventListener("submit", (e) => {
       e.preventDefault();

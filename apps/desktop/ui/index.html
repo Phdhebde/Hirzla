@@ -45,6 +45,7 @@
     <symbol id="i-empreinte" viewBox="0 0 24 24"><path d="M7 7.5a7 7 0 0 1 10 0M5 11a7 7 0 0 1 14 0v2M8.5 20c-.4-1.2-.5-2.5-.5-4v-4a4 4 0 0 1 8 0v3M12 12v4c0 1.6.4 3 1 4.3M16 18.5c.2.5.3 1 .5 1.5"/></symbol>
     <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-synchro" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></symbol>
     <symbol id="i-historique" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4l3 2"/></symbol>
     <symbol id="i-membres" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></symbol>
   </svg>
@@ -178,7 +179,7 @@
       <p class="etat etat-scelle"><span class="forme forme-carre" aria-hidden="true"></span><span data-i18n="unlock.locked">Le coffre est verrouillé.</span></p>
       <h1 data-i18n="common.unlockVault" class="titre-ecran" tabindex="-1">Ouvrir le coffre</h1>
       <!-- Hardware method first, when one is usable on this workstation (ADR 0075). -->
-      <div id="deverrouillage-materiel" hidden>
+      <div id="deverrouillage-materiel" class="pile" hidden>
         <label id="deverrouillage-pin-champ" class="champ" hidden>
           <span data-i18n="common.pinLabel" class="champ-libelle">Code PIN de la clé de sécurité</span>
           <input id="deverrouillage-pin" class="saisie saisie-mono" type="password" autocomplete="off"
@@ -224,7 +225,7 @@
       <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlocked" id="etat-coffre-texte">Coffre ouvert</span><span id="etat-coffre-delai" class="etat-delai"></span></p>
       <button data-i18n-attr="title:header.serverState" id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
               title="Voir l'état de la connexion au serveur"></button>
-      <button data-i18n="header.sync" id="bouton-synchroniser" class="bouton bouton-secondaire" type="button" hidden>Synchroniser</button>
+      <button data-i18n-attr="aria-label:header.sync" id="bouton-synchroniser" class="bouton bouton-secondaire" type="button" aria-label="Synchroniser" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg><span data-i18n="header.sync" class="libelle">Synchroniser</span></button>
       <button data-i18n-attr="title:header.lockTitle" id="bouton-verrouiller" class="bouton bouton-secondaire" type="button" title="Verrouiller (Ctrl+L)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg><span data-i18n="header.lock" class="libelle">Verrouiller</span></button>
     </header>
 
@@ -546,7 +547,7 @@
         <p class="texte-secondaire"><span data-i18n="server.joinCard.intro1">Ce coffre fonctionne seul (mode Self). Relié au serveur</span> <span class="mono">hirzlad</span>
           <span data-i18n="server.joinCard.intro2">de votre organisation, il synchronise vos casiers partagés. Le serveur est aveugle : il transporte des
           opérations scellées sur ce poste et ne reçoit jamais un secret en clair ni une clé capable d'en desceller un.</span></p>
-        <form id="form-lien" novalidate>
+        <form id="form-lien" class="pile" novalidate>
           <label class="champ">
             <span data-i18n="server.joinCard.link" class="champ-libelle">Lien d'invitation</span>
             <textarea id="lien-saisie" class="saisie saisie-mono saisie-texte" rows="3" autocomplete="off" spellcheck="false"
@@ -564,7 +565,7 @@
           </div>
         </form>
         <p class="separateur"><span data-i18n="server.joinCard.or">ou, sans lien, saisissez les trois éléments</span></p>
-        <form id="form-rejoindre" novalidate>
+        <form id="form-rejoindre" class="pile" novalidate>
           <label class="champ">
             <span data-i18n="server.joinCard.address" class="champ-libelle">Adresse du serveur</span>
             <input data-i18n-attr="placeholder:server.joinCard.addressPlaceholder" id="rejoindre-adresse" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
@@ -608,7 +609,7 @@
           pas, et prévenez l'administrateur.</p>
         <p id="confirmer-empreinte" class="empreinte"></p>
         <p id="confirmer-adresse" class="aide"></p>
-        <form id="form-confirmer" novalidate>
+        <form id="form-confirmer" class="pile" novalidate>
           <label class="champ">
             <span data-i18n="server.confirmCard.label" class="champ-libelle">Recopiez l'empreinte transmise par l'administrateur</span>
             <input id="confirmer-saisie" class="saisie saisie-mono" type="text" autocomplete="off" spellcheck="false"
@@ -696,7 +697,7 @@
           d'un casier, quand le noyau répond que l'action exige l'accord de plusieurs propriétaires.</p>
         <details class="repli">
           <summary data-i18n="server.approvals.byCopy">Échanger par copie, sans passer par le serveur</summary>
-        <form id="form-accord-ajout" class="encadre" novalidate>
+        <form id="form-accord-ajout" class="encadre pile" novalidate>
           <label class="champ">
             <span data-i18n="server.approvals.addLabel" class="champ-libelle">Ajouter un accord reçu</span>
             <textarea id="accord-ajout-saisie" class="saisie saisie-mono saisie-texte" rows="2" autocomplete="off"
@@ -743,7 +744,7 @@
           <textarea data-i18n-attr="aria-label:server.joinCard.link" id="appareil-lien-texte" class="saisie saisie-mono saisie-texte" rows="3" readonly
                     spellcheck="false" aria-label="Lien d'invitation"></textarea>
         </div>
-        <form id="form-appareil" class="encadre" novalidate>
+        <form id="form-appareil" class="encadre pile" novalidate>
           <label class="champ" for="appareil-code">
             <span data-i18n="server.enrol.code" class="champ-libelle">Code affiché par l'appareil</span>
           </label>
@@ -757,7 +758,7 @@
             <p></p>
           </div>
         </form>
-        <div id="appareil-trouve" class="encadre" hidden>
+        <div id="appareil-trouve" class="encadre pile" hidden>
           <p data-i18n="server.enrol.compare">Comparez, caractère par caractère, cette empreinte avec celle qu'affiche l'appareil. Si elles
             diffèrent, n'allez pas plus loin : quelqu'un s'interpose.</p>
           <dl class="tableau-etat">
@@ -781,7 +782,7 @@
           <dt data-i18n="server.identity.device">Poste</dt><dd id="identite-poste" class="mono"></dd>
           <dt data-i18n="server.identity.code">Code de contrôle du poste</dt><dd id="identite-code" class="mono"></dd>
         </dl>
-        <form id="form-nom" class="encadre" novalidate hidden>
+        <form id="form-nom" class="encadre pile" novalidate hidden>
           <label class="champ" for="identite-nom">
             <span data-i18n="server.identity.name" class="champ-libelle">Nom affiché</span>
           </label>
@@ -855,7 +856,7 @@
           pour que fermer la fenêtre verrouille le coffre et arrête Hirzla.</p>
         <p data-i18n="settings.trayAbsent" id="reglage-zone-absente" class="aide" hidden>Ce bureau n'a pas de zone de notification : fermer la fenêtre
           verrouille le coffre et arrête Hirzla.</p>
-        <div id="reglage-saisie">
+        <div id="reglage-saisie" class="pile">
           <h3 data-i18n="settings.trusted" class="champ-libelle">Applications sans avertissement de saisie</h3>
           <p data-i18n="settings.trustedNone" id="reglage-saisie-vide" class="aide">Aucune. Hirzla vous nomme l'application avant chaque saisie
             automatique.</p>
@@ -875,7 +876,7 @@
         <h2 data-i18n="update.title" id="reglages-maj" class="titre-carte">Mise à jour</h2>
         <p id="maj-etat" aria-live="polite"></p>
         <p id="maj-fixee" class="aide" hidden></p>
-        <form id="form-maj" novalidate>
+        <form id="form-maj" class="pile" novalidate>
           <label class="case"><input type="checkbox" id="maj-active" aria-describedby="maj-aide"> <span data-i18n="update.enable">Rechercher les nouvelles versions</span></label>
           <label class="champ">
             <span data-i18n="update.source" class="champ-libelle">Source de mise à jour</span>
@@ -982,7 +983,7 @@
           saisir le mot de passe maître. Le mot de passe maître reste toujours valable : gardez-le.</p>
         <p id="methodes-resume" class="methodes-resume" role="status"></p>
         <ul id="methodes-liste" class="methodes"></ul>
-        <div id="methodes-classiques" hidden>
+        <div id="methodes-classiques" class="pile" hidden>
           <label class="case"><input type="checkbox" id="reglage-classiques" aria-describedby="reglage-classiques-aide">
             <span data-i18n="settings.allowClassical">Autoriser Windows Hello / Touch ID</span></label>
           <p data-i18n="settings.allowClassicalHelp" id="reglage-classiques-aide" class="aide">Désactivés par défaut : ces méthodes du système reposent sur une
@@ -1055,7 +1056,7 @@
         <p data-i18n="settings.exportText" class="texte-secondaire">Une copie chiffrée d'un casier de ce coffre, à remettre à un collègue qui
           l'importe dans son propre coffre, sans serveur. Le noyau scelle le fichier ; la corbeille et l'historique
           ne sont pas exportés.</p>
-        <form id="form-export" novalidate>
+        <form id="form-export" class="pile" novalidate>
           <label class="champ">
             <span data-i18n="common.locker" class="champ-libelle">Casier</span>
             <select id="export-casier" class="saisie"></select>
@@ -1066,7 +1067,7 @@
               par Hirzla (huit mots, recommandé)</span></label>
             <label class="case"><input type="radio" name="export-mode" value="choisi"> <span data-i18n="settings.exportChosen">Mot de passe choisi</span></label>
           </fieldset>
-          <div id="export-choisi" hidden>
+          <div id="export-choisi" class="pile" hidden>
             <label class="champ">
               <span data-i18n="settings.exportPasswordLabel" class="champ-libelle">Mot de passe (16 caractères au moins)</span>
               <input id="export-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
@@ -1091,7 +1092,7 @@
         </form>
         <div id="export-resultat" class="encadre" role="status" hidden>
           <p id="export-compte"></p>
-          <div id="export-phrase-bloc" hidden>
+          <div id="export-phrase-bloc" class="pile" hidden>
             <p data-i18n="settings.exportPassphrase">Phrase de passe de l'export, affichée une seule fois :</p>
             <p id="export-phrase" class="mono"></p>
             <div class="ligne-actions">
@@ -1254,7 +1255,7 @@
       <p data-i18n="erase.server" id="suppression-serveur" class="texte-secondaire" hidden>Ce poste reste inscrit au serveur. Révoquez-le
         depuis un autre appareil de certification (Serveur › Vos appareils) pour que les casiers partagés changent
         de clé.</p>
-      <div id="suppression-preuve" hidden>
+      <div id="suppression-preuve" class="pile" hidden>
         <label class="champ">
           <span data-i18n="common.masterPassword" class="champ-libelle">Mot de passe maître</span>
           <input id="suppression-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
@@ -1467,7 +1468,7 @@
   <dialog id="dialogue-saisie" class="dialogue dialogue-etroit" aria-labelledby="saisie-titre">
     <form id="form-saisie" method="dialog" novalidate>
       <h2 data-i18n="autotype.title" id="saisie-titre" class="titre-carte">Saisir dans une application</h2>
-      <div id="saisie-etape-choix">
+      <div id="saisie-etape-choix" class="pile">
         <p data-i18n="autotype.intro" class="texte-secondaire">Placez d'abord le curseur dans le champ voulu de l'autre application, puis revenez
           ici. Hirzla se met en retrait, repère l'application qui reprend le clavier et vous la nomme avant de
           saisir.</p>
@@ -1477,7 +1478,7 @@
         </fieldset>
         <p data-i18n="autotype.noEnter" class="aide">Hirzla n'appuie jamais sur Entrée : vous validez vous-même.</p>
       </div>
-      <div id="saisie-etape-avertissement" hidden>
+      <div id="saisie-etape-avertissement" class="pile" hidden>
         <!-- Filled by autotype.js: the sentence comes from the catalog, its values in <strong>. -->
         <p id="saisie-phrase"></p>
         <p class="cible-saisie"><strong id="saisie-application"></strong><span id="saisie-chemin" class="mono"></span>
@@ -1515,7 +1516,7 @@
             <span class="forme forme-triangle" aria-hidden="true"></span>
             <p></p>
           </div>
-      <div id="preparer-resultat" hidden>
+      <div id="preparer-resultat" class="pile" hidden>
         <p class="etat etat-ouvert etat-gauche"><span class="forme forme-rond" aria-hidden="true"></span><span id="preparer-compte"></span></p>
         <p id="preparer-envoi" class="texte-secondaire"></p>
         <label class="champ">
@@ -1547,7 +1548,7 @@
             <span class="forme forme-triangle" aria-hidden="true"></span>
             <p></p>
           </div>
-      <div id="signer-detail" class="encadre" hidden>
+      <div id="signer-detail" class="encadre pile" hidden>
         <dl class="tableau-etat">
           <dt data-i18n="common.locker">Casier</dt><dd id="signer-casier"></dd>
           <dt data-i18n="server.action">Action</dt><dd id="signer-action"></dd>
@@ -1642,7 +1643,7 @@
   <dialog id="dialogue-classiques" class="dialogue dialogue-etroit" aria-labelledby="classiques-titre" aria-describedby="classiques-texte">
     <form id="form-classiques" method="dialog" novalidate>
       <h2 data-i18n="classical.title" id="classiques-titre" class="titre-carte">Autoriser Windows Hello et Touch ID ?</h2>
-      <div id="classiques-texte">
+      <div id="classiques-texte" class="pile">
         <p data-i18n="classical.p1">Le fichier du coffre seul reste aussi solide que votre mot de passe maître : ces méthodes ne retirent
           rien à sa protection.</p>
         <p data-i18n="classical.p2">Mais Windows Hello et Touch ID utilisent une cryptographie classique. Quelqu'un qui aurait lu la clé
