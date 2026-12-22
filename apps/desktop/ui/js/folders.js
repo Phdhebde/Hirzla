@@ -3,7 +3,7 @@
 // and the dialog that names or moves a folder, or puts a secret in one. A folder arranges the
 // secrets of its locker; it carries no key and no right.
 
-import { byId, showError } from "./dom.js";
+import { asApiError, byId, showError } from "./dom.js";
 import { t } from "./i18n.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
@@ -199,7 +199,7 @@ export class FolderDialog {
       await ask.run(name, place);
       this.dialog.close();
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (this.handles(err)) this.dialog.close();
       else showError(error, err.message);
     } finally {

@@ -9,14 +9,7 @@ use hirzla_vault::{CreateOptions, KdfCost, Vault};
 
 use super::*;
 use crate::registry::REGISTRY_FILE;
-
-/// A temporary directory reached without symbolic links (`/var` is a link on macOS).
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
+use crate::test_support::tempdir;
 
 fn create_vault(path: &Path) -> Id16 {
     let options = CreateOptions {

@@ -4,14 +4,9 @@
 //! names the site or the account.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
-use std::io::Write;
-use std::path::Path;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
 use hirzla_crypto::webauthn::{sha256, AAGUID, FLAG_AT, FLAG_BE, FLAG_BS, FLAG_UP, FLAG_UV};
-use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::Id16;
 use p256::ecdsa::signature::Verifier;
@@ -22,74 +17,14 @@ use super::proto::{
     is_passkey_request, Assertion, Candidate, CreateArgs, Created, PasskeyCode, PasskeyOp,
     PasskeyReply, PasskeyRequest, UserVerification, PASSKEY_VERSION,
 };
-use crate::events::Log;
-use crate::proto::{ErrorCode, KdfParams, Reply, Request};
-use crate::service::{Config, Core};
+use crate::proto::{ErrorCode, Reply, Request};
+use crate::service::Core;
+use crate::test_support::{open_core, tempdir, z, PASSWORD};
 
-const PASSWORD: &str = "maître-mot-de-passe-de-test";
 const ORIGIN: &str = "https://login.forge-exemple-7c1a.example.com";
 const RP_ID: &str = "forge-exemple-7c1a.example.com";
 const USER: &str = "alice-3f9e@forge.example";
 const DISPLAY: &str = "Alice Testeuse 3f9e";
-
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Sink {
-    fn text(&self) -> String {
-        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
-fn config(dir: &Path) -> Config {
-    Config {
-        vault_path: dir.join("coffre.hirzla"),
-        auto_lock: None,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
-    }
-}
-
-/// A core with a new, open vault at the cheapest allowed cost.
-fn open_core(dir: &Path) -> (Core, Sink) {
-    let sink = Sink::default();
-    let log = Arc::new(Log::new(Box::new(sink.clone())));
-    let mut c = Core::new(config(dir), log);
-    c.handle(Request::Init {
-        password: z(PASSWORD),
-        kdf: Some(KdfParams {
-            m_kib: MIN_M_KIB,
-            t: MIN_T,
-            p: 1,
-        }),
-    })
-    .unwrap();
-    (c, sink)
-}
 
 fn create_args(algorithms: Vec<i64>) -> CreateArgs {
     CreateArgs {

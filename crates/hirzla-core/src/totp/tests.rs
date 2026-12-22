@@ -3,13 +3,9 @@
 //! automatic lock left alone, and a log that never contains a code nor a TOTP text.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
-use std::io::Write;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
-use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
@@ -18,73 +14,19 @@ use zeroize::Zeroizing;
 use super::proto::{
     is_totp_request, TotpCodeInfo, TotpOp, TotpReply, TotpRequest, MAX_TOTP_INPUT, TOTP_VERSION,
 };
-use crate::events::Log;
-use crate::proto::{ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector};
-use crate::service::{Config, Core};
+use crate::proto::{ApiValue, ErrorCode, ListEntry, Reply, Request, Selector};
+use crate::service::Core;
+use crate::test_support::{self, tempdir, z, Sink};
 
-const PASSWORD: &str = "maître-mot-de-passe-de-test";
 /// RFC 6238 appendix B seeds, in base32.
 const SHA1_B32: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 const SHA256_B32: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZA";
 const SHA512_B32: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNA";
 const ISSUER: &str = "Forge-Exemple-4d2c";
 
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Sink {
-    fn text(&self) -> String {
-        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
-fn config(dir: &Path) -> Config {
-    Config {
-        vault_path: dir.join("coffre.hirzla"),
-        auto_lock: None,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
-    }
-}
-
 /// A core with a new, open vault at the cheapest allowed cost, its TOTP clock at 59 s.
 fn open_core(dir: &Path) -> (Core, Sink) {
-    let sink = Sink::default();
-    let log = Arc::new(Log::new(Box::new(sink.clone())));
-    let mut c = Core::new(config(dir), log);
-    c.handle(Request::Init {
-        password: z(PASSWORD),
-        kdf: Some(KdfParams {
-            m_kib: MIN_M_KIB,
-            t: MIN_T,
-            p: 1,
-        }),
-    })
-    .unwrap();
+    let (mut c, sink) = test_support::open_core(dir);
     c.set_totp_clock(|| Some(59));
     (c, sink)
 }

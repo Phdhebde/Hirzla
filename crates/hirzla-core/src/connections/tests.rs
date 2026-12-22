@@ -3,12 +3,6 @@
 //! requests carried.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
-use std::io::Write;
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-
-use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
-use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretLink, SecretType};
@@ -18,12 +12,11 @@ use super::proto::{
     is_connection_request, ConnectionCard, ConnectionFields, ConnectionKey, ConnectionOp,
     ConnectionReply, ConnectionRequest, LinkState, ResolvedLink, CONNECTION_VERSION, MAX_JUMPS,
 };
-use crate::events::Log;
-use crate::proto::{ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector};
+use crate::proto::{ApiValue, ErrorCode, ListEntry, Reply, Request, Selector};
 use crate::selfmode::proto::{SelfReply, SelfRequest};
-use crate::service::{Config, Core};
+use crate::service::Core;
+use crate::test_support::{new_core, open_core, tempdir, z};
 
-const PASSWORD: &str = "maître-mot-de-passe-de-test";
 const CONNECTION_PASSWORD: &str = "Mot-De-Passe-Connexion-7f3a";
 const PASSPHRASE: &str = "Phrase-De-Passe-Cle-52bd";
 const NOTES: &str = "Notes-Confidentielles-c81e";
@@ -32,65 +25,6 @@ const HOST_KEY: &str = "SHA256:nThbg6kXUpJWGl7E1IGOCspRomTxdCARLviKw6E5SY8";
 const PRIVATE_KEY: &[u8] =
     b"-----BEGIN OPENSSH PRIVATE KEY-----\nContenu-De-Cle-Privee-9a41\n-----END OPENSSH PRIVATE KEY-----\n";
 const PUBLIC_KEY: &str = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample deploiement";
-
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Sink {
-    fn text(&self) -> String {
-        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
-fn config(dir: &Path) -> Config {
-    Config {
-        vault_path: dir.join("coffre.hirzla"),
-        auto_lock: None,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
-    }
-}
-
-/// A core with a new, open vault at the cheapest allowed cost.
-fn open_core(dir: &Path) -> (Core, Sink) {
-    let sink = Sink::default();
-    let log = Arc::new(Log::new(Box::new(sink.clone())));
-    let mut c = Core::new(config(dir), log);
-    c.handle(Request::Init {
-        password: z(PASSWORD),
-        kdf: Some(KdfParams {
-            m_kib: MIN_M_KIB,
-            t: MIN_T,
-            p: 1,
-        }),
-    })
-    .unwrap();
-    (c, sink)
-}
 
 fn fields(title: &str, host: &str) -> ConnectionFields {
     ConnectionFields {
@@ -1024,11 +958,7 @@ fn ssh_keys_are_stored_and_the_private_key_is_never_returned() {
 #[test]
 fn a_locked_or_absent_vault_refuses() {
     let dir = tempdir();
-    let sink = Sink::default();
-    let mut c = Core::new(
-        config(dir.path()),
-        Arc::new(Log::new(Box::new(sink.clone()))),
-    );
+    let (mut c, _sink) = new_core(dir.path());
     let read = || ConnectionRequest::Read {
         locker: [1; 16],
         id: [2; 16],

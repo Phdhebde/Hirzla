@@ -15,10 +15,7 @@ const TIMEOUT: Duration = Duration::from_millis(200);
 /// A temporary directory reached without symbolic links (`/var` is a link on macOS), and
 /// private (mode 0700 on Unix): a client refuses a socket in a directory open to others.
 fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    let dir = tempfile::tempdir_in(base).unwrap();
+    let dir = crate::test_support::tempdir();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
