@@ -55,15 +55,22 @@ mod tests {
     use super::CATALOG;
 
     /// Every key the code reads: the literal of each `tr!`, and `….one` / `….other` for
-    /// each `trn!`, in every source file of the crate.
+    /// each `trn!`, in every source file of the crate (subdirectories included).
     fn used_keys() -> BTreeSet<String> {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        let mut keys = BTreeSet::new();
-        for entry in std::fs::read_dir(dir).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().and_then(|e| e.to_str()) != Some("rs") {
-                continue;
+        let mut dirs = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut files = Vec::new();
+        while let Some(dir) = dirs.pop() {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    dirs.push(path);
+                } else if path.extension().and_then(|e| e.to_str()) == Some("rs") {
+                    files.push(path);
+                }
             }
+        }
+        let mut keys = BTreeSet::new();
+        for path in files {
             let text = std::fs::read_to_string(&path).unwrap();
             for (marker, plural) in [("tr!(", false), ("trn!(", true)] {
                 let mut rest = text.as_str();

@@ -36,7 +36,7 @@ use crate::proto::{
 };
 use crate::seal::{SealProvider, Unsealer};
 use crate::store::{DirLock, SealHeader};
-use crate::ServerError;
+use crate::{ConfigDetail, ServerError};
 
 /// Total deadline of the TLS handshake.
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
@@ -95,10 +95,10 @@ impl Limits {
     /// [`ServerError::Config`] naming the zero bound.
     pub fn validate(&self) -> Result<(), ServerError> {
         if self.max_connections == 0 || self.max_per_source == 0 {
-            return Err(ServerError::Config("a connection ceiling cannot be zero"));
+            return Err(ServerError::Config(ConfigDetail::CeilingZero));
         }
         if self.handshake_timeout.is_zero() || self.auth_timeout.is_zero() {
-            return Err(ServerError::Config("a connection deadline cannot be zero"));
+            return Err(ServerError::Config(ConfigDetail::DeadlineZero));
         }
         Ok(())
     }
@@ -289,9 +289,7 @@ pub fn start_with_limits(
     device_limits.validate()?;
     admin_limits.validate()?;
     if config.listen.port() != 0 && config.listen.port() == config.admin_listen.port() {
-        return Err(ServerError::Config(
-            "the administration port must differ from the device port",
-        ));
+        return Err(ServerError::Config(ConfigDetail::SamePort));
     }
     let lock = DirLock::acquire(&config.data_dir)?;
     let header = SealHeader::read(&config.data_dir)?;
