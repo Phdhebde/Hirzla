@@ -1,6 +1,7 @@
-//! What the web view may load and do, checked on the files themselves: the brand assets are
-//! the ones of `brand/`, the content security policy stays strict, nothing remote is
-//! referenced, and the window may call only the application's commands.
+//! What the web view may load and do, checked on the files themselves, for the desktop
+//! interface and for the Android one (`apps/mobile`): the brand assets are the ones of
+//! `brand/`, the content security policy stays strict, nothing remote is referenced, and the
+//! window may call only the application's commands.
 
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic)]
@@ -19,6 +20,15 @@ fn repo() -> PathBuf {
     desktop().parent().unwrap().parent().unwrap().to_path_buf()
 }
 
+fn mobile() -> PathBuf {
+    repo().join("apps/mobile")
+}
+
+/// The applications whose web view these rules hold for: each has `ui/` and `src-tauri/`.
+fn applications() -> [PathBuf; 2] {
+    [desktop(), mobile()]
+}
+
 fn files(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in fs::read_dir(dir).unwrap() {
         let p = e.unwrap().path();
@@ -32,28 +42,44 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 #[test]
 fn brand_assets_are_copies_of_brand() {
-    let ui = desktop().join("ui");
-    assert_eq!(
-        fs::read(ui.join("css/tokens.css")).unwrap(),
-        fs::read(repo().join("brand/tokens.css")).unwrap(),
-        "ui/css/tokens.css must be a copy of brand/tokens.css"
-    );
-    for logo in [
-        "hirzla-symbole-fond-clair.svg",
-        "hirzla-symbole-fond-sombre.svg",
-    ] {
+    for app in applications() {
+        let ui = app.join("ui");
         assert_eq!(
-            fs::read(ui.join("img").join(logo)).unwrap(),
-            fs::read(repo().join("brand/logo").join(logo)).unwrap(),
-            "{logo}"
+            fs::read(ui.join("css/tokens.css")).unwrap(),
+            fs::read(repo().join("brand/tokens.css")).unwrap(),
+            "{}: ui/css/tokens.css must be a copy of brand/tokens.css",
+            app.display()
         );
+        for logo in [
+            "hirzla-symbole-fond-clair.svg",
+            "hirzla-symbole-fond-sombre.svg",
+        ] {
+            assert_eq!(
+                fs::read(ui.join("img").join(logo)).unwrap(),
+                fs::read(repo().join("brand/logo").join(logo)).unwrap(),
+                "{}: {logo}",
+                app.display()
+            );
+        }
     }
+}
+
+#[test]
+fn the_android_interface_shares_the_language_module() {
+    // One module of languages for both interfaces; each brings its own catalogs.
+    assert_eq!(
+        fs::read(mobile().join("ui/js/i18n.js")).unwrap(),
+        fs::read(desktop().join("ui/js/i18n.js")).unwrap(),
+        "apps/mobile/ui/js/i18n.js must be a copy of apps/desktop/ui/js/i18n.js"
+    );
 }
 
 #[test]
 fn the_interface_references_nothing_remote_and_runs_no_inline_code() {
     let mut all = Vec::new();
-    files(&desktop().join("ui"), &mut all);
+    for app in applications() {
+        files(&app.join("ui"), &mut all);
+    }
     for p in all {
         let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("");
         if !["html", "css", "js", "svg"].contains(&ext) {
@@ -96,10 +122,20 @@ fn the_interface_references_nothing_remote_and_runs_no_inline_code() {
 
 #[test]
 fn content_security_policy_is_strict() {
+    for app in applications() {
+        content_security_policy_is_strict_in(&app);
+    }
     let conf: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(desktop().join("src-tauri/tauri.conf.json")).unwrap(),
     )
     .unwrap();
+    assert_eq!(conf["mainBinaryName"], "hirzla-desktop");
+}
+
+fn content_security_policy_is_strict_in(app: &Path) {
+    let conf: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(app.join("src-tauri/tauri.conf.json")).unwrap())
+            .unwrap();
     let csp = &conf["app"]["security"]["csp"];
     assert_eq!(csp["default-src"], "'none'");
     for (directive, value) in csp.as_object().unwrap() {
@@ -129,25 +165,28 @@ fn content_security_policy_is_strict() {
     assert_eq!(conf["app"]["windows"][0]["devtools"], false);
     assert!(
         conf["build"].get("devUrl").is_none(),
-        "no development server"
+        "{}: no development server",
+        app.display()
     );
-    assert_eq!(conf["mainBinaryName"], "hirzla-desktop");
 }
 
 #[test]
 fn the_window_may_call_only_the_application_commands() {
-    let cap: serde_json::Value = serde_json::from_str(
-        &fs::read_to_string(desktop().join("src-tauri/capabilities/main.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(cap["local"], true);
-    assert!(cap.get("remote").is_none());
-    for p in cap["permissions"].as_array().unwrap() {
-        let p = p.as_str().unwrap();
-        assert!(
-            p.starts_with("allow-") && !p.contains(':'),
-            "{p}: only the application's own commands, no plugin or core permission"
-        );
+    for app in applications() {
+        let cap: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(app.join("src-tauri/capabilities/main.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(cap["local"], true);
+        assert!(cap.get("remote").is_none());
+        for p in cap["permissions"].as_array().unwrap() {
+            let p = p.as_str().unwrap();
+            assert!(
+                p.starts_with("allow-") && !p.contains(':'),
+                "{}: {p}: only the application's own commands, no plugin or core permission",
+                app.display()
+            );
+        }
     }
 }
 
