@@ -12,16 +12,17 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use hirzla_core::methods::proto::{MethodCode, MethodReply, MethodRequest};
 use hirzla_core::proto::{
-    classes, ApiValue, ListEntry, Reply, Request, Selector, SetChanges, VaultState, MAX_PASSWORD,
-    MAX_QUERY, MAX_TEXT,
+    classes, ApiValue, ListEntry, Reply, Request, Selector, SetChanges, VaultState, MAX_QUERY,
+    MAX_TEXT,
 };
-use hirzla_core::registry::{id_hex, parse_id_hex};
+use hirzla_core::registry::id_hex;
 use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
+use hirzla_mobile_vaults::dto::{check_master, check_new_master, id16, text};
+pub use hirzla_mobile_vaults::dto::{FieldName, MIN_MASTER_CHARS};
 use hirzla_mobile_vaults::error::MobileError;
 use hirzla_mobile_vaults::link::CoreLink;
 use hirzla_mobile_vaults::vaults::{vault_id, Platform, VaultDto, Vaults};
-use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -30,9 +31,6 @@ use crate::error::IosError;
 
 /// `kind` of the iOS keychain unlock method (`docs/format.md` § 4.2.1, ADR 0090).
 pub const KIND_IOS_KEYCHAIN: u8 = 9;
-/// Shortest master password accepted when creating a vault, in characters (as on the
-/// desktop and on Android).
-pub const MIN_MASTER_CHARS: usize = 12;
 /// Longest URL of a login, bytes.
 const MAX_URL: usize = 2048;
 /// Longest invitation link, bytes.
@@ -188,28 +186,6 @@ pub struct Login {
     notes: Option<Zeroizing<String>>,
 }
 
-/// Fields the interface may read.
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum FieldName {
-    /// User name.
-    Username,
-    /// Password.
-    Password,
-    /// Notes.
-    Notes,
-}
-
-impl FieldName {
-    fn field(self) -> Field {
-        match self {
-            FieldName::Username => Field::Username,
-            FieldName::Password => Field::Password,
-            FieldName::Notes => Field::Notes,
-        }
-    }
-}
-
 /// State of the vault, for the first screen.
 #[derive(Debug, Serialize, PartialEq, Eq)]
 pub struct StatusDto {
@@ -280,45 +256,11 @@ fn guard<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn id16(s: &str) -> Result<Id16, IosError> {
-    parse_id_hex(s).ok_or(IosError::Invalid("Identifiant de secret non valide."))
-}
-
 fn selector(locker: &str, id: &str) -> Result<Selector, IosError> {
     Ok(Selector::Id {
         locker: id16(locker)?,
         id: id16(id)?,
     })
-}
-
-fn check_master(password: &str) -> Result<(), IosError> {
-    if password.is_empty() || password.len() > MAX_PASSWORD {
-        return Err(IosError::Invalid(
-            "Le mot de passe maître doit compter de 1 à 4 096 octets.",
-        ));
-    }
-    Ok(())
-}
-
-/// The master password of a vault to create, typed twice.
-fn check_new_master(password: &str, confirmation: &str) -> Result<(), IosError> {
-    check_master(password)?;
-    if password.chars().count() < MIN_MASTER_CHARS {
-        return Err(IosError::Invalid(
-            "Le mot de passe maître doit compter au moins 12 caractères.",
-        ));
-    }
-    if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
-        return Err(IosError::Invalid("Les deux saisies diffèrent."));
-    }
-    Ok(())
-}
-
-fn text(t: Zeroizing<String>, max: usize) -> Result<ApiValue, IosError> {
-    if t.len() > max {
-        return Err(IosError::Invalid("Valeur trop longue."));
-    }
-    Ok(ApiValue::Text(t))
 }
 
 fn nonempty(v: Option<Zeroizing<String>>) -> Option<Zeroizing<String>> {

@@ -10,7 +10,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
 use hirzla_core::proto::{
     ApiValue, ErrorCode, ListEntry, Reply, Request, Selector, SetChanges, Typed, VaultState,
-    MAX_PASSWORD, MAX_QUERY, MAX_TEXT,
+    MAX_QUERY, MAX_TEXT,
 };
 use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
 use hirzla_vault::model::Id16;
@@ -23,10 +23,8 @@ use crate::link::CoreLink;
 use crate::native::{AutofillState, AutofillTarget, Native};
 use crate::vaults::{self, VaultDto, Vaults};
 use hirzla_crypto::util::to_hex;
-
-/// Shortest master password accepted when creating a vault, in characters (as on the
-/// desktop).
-pub const MIN_MASTER_CHARS: usize = 12;
+use hirzla_mobile_vaults::dto::{check_master, check_new_master, id16, text};
+pub use hirzla_mobile_vaults::dto::{FieldName, MIN_MASTER_CHARS};
 
 /// `kind` of the Android Keystore unlock method (`docs/format.md` § 4.2).
 const KIND_ANDROID: u8 = 7;
@@ -177,28 +175,6 @@ impl SecretRef {
     }
 }
 
-/// Fields the interface may read.
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum FieldName {
-    /// User name.
-    Username,
-    /// Password.
-    Password,
-    /// Notes.
-    Notes,
-}
-
-impl FieldName {
-    fn field(self) -> Field {
-        match self {
-            FieldName::Username => Field::Username,
-            FieldName::Password => Field::Password,
-            FieldName::Notes => Field::Notes,
-        }
-    }
-}
-
 /// A new login. No `Debug`: it holds the password.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -209,27 +185,6 @@ pub struct NewLogin {
     url: Option<Zeroizing<String>>,
     /// Locker, hexadecimal; the personal locker when absent.
     locker: Option<String>,
-}
-
-fn id16(s: &str) -> Result<Id16, MobileError> {
-    hirzla_crypto::util::from_hex(s)
-        .ok_or(MobileError::Invalid("Identifiant de secret non valide."))
-}
-
-fn check_master(password: &str) -> Result<(), MobileError> {
-    if password.is_empty() || password.len() > MAX_PASSWORD {
-        return Err(MobileError::Invalid(
-            "Le mot de passe maître doit compter de 1 à 4 096 octets.",
-        ));
-    }
-    Ok(())
-}
-
-fn text(t: Zeroizing<String>, max: usize) -> Result<ApiValue, MobileError> {
-    if t.len() > max {
-        return Err(MobileError::Invalid("Valeur trop longue."));
-    }
-    Ok(ApiValue::Text(t))
 }
 
 fn status_info(
@@ -266,23 +221,6 @@ fn read_text(
     field: FieldName,
 ) -> Result<Zeroizing<String>, MobileError> {
     read_text_in(state, native, None, target, field)
-}
-
-/// The master password of a vault to create, typed twice.
-fn check_new_master(
-    password: &Zeroizing<String>,
-    confirmation: Zeroizing<String>,
-) -> Result<(), MobileError> {
-    check_master(password)?;
-    if password.chars().count() < MIN_MASTER_CHARS {
-        return Err(MobileError::Invalid(
-            "Le mot de passe maître doit compter au moins 12 caractères.",
-        ));
-    }
-    if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
-        return Err(MobileError::Invalid("Les deux saisies diffèrent."));
-    }
-    Ok(())
 }
 
 /// State of the vault and of the fingerprint method.
@@ -365,7 +303,7 @@ pub async fn create_vault(
     confirmation: Zeroizing<String>,
     alias: Option<String>,
 ) -> Result<(), MobileError> {
-    check_new_master(&password, confirmation)?;
+    check_new_master(&password, &confirmation)?;
     guard(&state.vaults).create(&*native, alias.as_deref(), &password, None)
 }
 
@@ -603,7 +541,7 @@ pub async fn enrol_finish(
     confirmation: Zeroizing<String>,
     fingerprint: String,
 ) -> Result<(), MobileError> {
-    check_new_master(&password, confirmation)?;
+    check_new_master(&password, &confirmation)?;
     guard(&state.vaults).enrol_finish(&*native, &password, &fingerprint, None)
 }
 
