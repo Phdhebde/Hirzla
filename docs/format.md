@@ -1,17 +1,20 @@
-# Format du coffre `.hirzla` — spécification v4
+# Format du coffre `.hirzla` — spécification v5
 
 - Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
-- `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087).
-  Les versions 1 à 3 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
+- `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087),
+  5 dès qu'un secret porte une liaison d'application (§ 8.3, ADR 0092).
+  Les versions 1 à 4 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
   épinglé (ADR 0086) vit dans l'annexe du mode Serveur (§ 15, version 6), pas dans le coffre :
   il ne change pas `FORMAT_VERSION`.
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
-  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076.
+  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092.
 
 La version 2 ajoute les connexions SSH et RDP : types de secret 7 et 8, champs 50 à 55, lien
 de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier : clé 3 de
 `LockerBody`, champ 4 de `SecretBody`, clés optionnelles de l'index (§ 7.5, § 8.2, § 10). La
-version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). Tout le
+version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). La
+version 5 ajoute les liaisons d'application d'un secret : ensemble 5 `apps`, `AppLink`, clé 12
+de l'index (§ 8.3, § 10, ADR 0092 § 3). Tout le
 reste est celui de la version 1. Les étiquettes
 `hirzla/v1/…` (§ 2.5) nomment la génération du schéma cryptographique, qui ne change pas.
 
@@ -679,24 +682,31 @@ Dans cet ordre. Le premier échec arrête l'ouverture.
 Un fichier dont `format_version` est inconnu est refusé, même plus récent. Un `user_version`
 différent du `format_version` de l'en-tête est refusé (`Corrupt`).
 
-**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087).** Un lecteur v4
-ouvre les fichiers v1 à v4, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
+**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092).** Un lecteur v5
+ouvre les fichiers v1 à v5, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
 reste dans sa version tant qu'aucun objet d'une version plus récente n'y est écrit :
 
 - objets v2 : secret de type 7 ou 8 (§ 8.1) ;
 - objets v3 : `LockerBody` qui porte des dossiers (§ 7.5), version de secret qui porte le
   champ `folder` (§ 8.2) ;
-- objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2).
+- objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2) ;
+- objet v5 : version de secret dont `sets` porte la clé 5 `apps` (§ 8.3), même si tous ses
+  éléments ont été retirés.
 
 Le rédacteur monte le fichier **dans la transaction** qui écrit le premier de ces objets, à la
-version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3) : il
+version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3, une
+liaison d'application le passe directement en v5) : il
 réécrit `header.body` avec le nouveau `format_version`, `header.auth`, et `user_version`, avec
 l'opération elle-même. Il n'y a pas de retour en arrière. Un rédacteur n'écrit jamais un objet
 d'une version plus récente que celle du fichier.
 
 Une migration qui **transformerait** des données existantes reste une opération explicite qui
-écrit un nouveau fichier. Les montées v1 → v2 → v3 n'en sont pas : elles sont additives et ne
-touchent que l'en-tête.
+écrit un nouveau fichier. Les montées v1 → v2 → v3 → v4 → v5 n'en sont pas : elles sont
+additives et ne touchent que l'en-tête.
+
+Un fichier v5 n'exige pas la méthode `kind = 8` : la version dit seulement quels objets le
+fichier **peut** porter. Un lecteur v4 refuse un fichier v5, comme tout fichier d'une version
+qu'il ne connaît pas.
 
 ### 5.4 En-tête
 
@@ -1071,6 +1081,7 @@ Règle de fusion par champ, appliquée selon `sync-protocol.md` § 8 :
 | 1, 7, 8 | 11 | `fields` | `password` | `tstr` | R | Oui | 4 096 |
 | 1, 3 | 12 | `fields` | `totp` | `TotpConfig` | R | Oui | |
 | 1, 3 | 2 | `sets` | `urls` | `tstr` (URL absolue) | S | Non | 2 048, 32 éléments |
+| 1, 3 | 5 | `sets` | `apps` | `AppLink` (ci-dessous) | S | Non | 32 éléments, v5 |
 | 2 | 20 | `fields` | `private_key` | `bstr` (format `openssh-key-v1`) | R | Oui | 64 Kio |
 | 2 | 21 | `fields` | `public_key` | `tstr` (ligne OpenSSH) | R | Non | 16 Kio |
 | 2 | 22 | `fields` | `passphrase` | `tstr` | R | Oui | 1 024 |
@@ -1111,6 +1122,24 @@ champs communs : sa valeur est `notes`.
 | 1 | `label` | `tstr(≤256)` | |
 | 2 | `value` | `tstr(≤65536)` | |
 | 3 | `sensitive` | `bool` | |
+
+`AppLink` (v5, ADR 0092 § 3) : une **liaison d'application**, c'est-à-dire l'application dans
+laquelle l'utilisateur a accepté que ce secret soit rempli sans avertissement.
+
+| Clé | Nom | Type | Contraintes |
+| --- | --- | --- | --- |
+| 1 | `platform` | `uint` | `1` Android. Toute autre valeur est refusée tant qu'un ADR ne l'a pas définie |
+| 2 | `id` | `tstr` | Nom de paquet : 1 à 255 octets parmi `A-Z a-z 0-9 _ .`, au moins un point, ni point initial ni point final. Aucune normalisation |
+| 3 | `fingerprint` | `bstr(32)` | SHA-256 du certificat de signature de l'application, 32 octets exactement |
+
+Les trois clés sont obligatoires. Deux liaisons sont égales si leurs trois valeurs le sont,
+octet pour octet : le nom de paquet seul ne lie rien, une application homonyme signée par une
+autre clé est une autre liaison. Comme pour tout ensemble, la limite de 32 porte sur les
+éléments visibles.
+
+Un lecteur antérieur à la v5 ne connaît pas la clé 5 de `sets` : il refuse la version de
+secret qui la porte et garde la dernière version lisible du secret (`sync-protocol.md` § 8,
+comme pour les dossiers, ADR 0076 § 7).
 
 ### 8.4 Fichiers joints
 
@@ -1252,11 +1281,16 @@ AAD = `CBOR({1: "hirzla/v1/index", 2: vault_id, 3: locker_id})`.
 | 9 | `state` | `uint` | |
 | 10 | `updated` | `Stamp` | Plus grande `Stamp` du secret |
 | 11 | `folder` | `ID16` | v3, optionnelle : le champ `folder` du secret, omis s'il est absent ou `null` |
+| 12 | `apps` | `array<AppLink>` | v5, optionnelle : les éléments visibles de l'ensemble `apps` du secret (§ 8.3), triés, sans doublon. Omise si le secret n'en a aucun |
 
 Règle des `hosts` : chaque URL est analysée selon le *URL Standard* du WHATWG ; son hôte, en
 ASCII (A-label IDNA, minuscules), entre dans `hosts`. Une URL sans hôte ou qui ne s'analyse
 pas n'y entre pas, mais reste stockée telle quelle dans le secret. Le remplissage automatique
 compare ces hôtes exactement (`modele-de-menace.md`).
+
+`apps` sert au remplissage dans une application (`api-locale.md` § 29) : la liaison demandée
+est comparée **exactement** à celles de l'entrée, sans desceller le secret. La recherche
+textuelle ne porte pas sur `apps`.
 
 Pour une connexion (types 7 et 8, v2), `hosts` contient le champ `host` en minuscules ASCII :
 la recherche trouve une connexion par son hôte. Le remplissage automatique du navigateur ne

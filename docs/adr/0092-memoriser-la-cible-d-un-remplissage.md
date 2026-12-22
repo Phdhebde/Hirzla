@@ -128,6 +128,26 @@ et sont réexaminées après sa mise à jour. La note de version le dit.
 Le profil navigateur ne reçoit aucune de ces opérations : l'extension ne remplit pas
 d'application.
 
+#### 3.1 Précisions apportées au codage (2026-12-22, HIR-32)
+
+- **Numéros.** Version 21 de l'API locale (`api-locale.md` § 29) : `MatchApp` (20),
+  `FillApp` (21), et dans `Update` les clés 8 « liaison à ajouter » et 9 « liaison à
+  retirer ». Une troisième opération s'ajoute, `ReadApps` (22) : la fiche du secret doit
+  montrer les applications enregistrées et permettre de les retirer (« Conséquences »), ce
+  que ni `List` ni `ReadSets` ne rendent. `ReadSets` ne change pas.
+- **Objet v5.** Une version de secret est un objet v5 dès que son `sets` porte la clé 5,
+  même quand toutes les liaisons en ont été retirées : les points de retrait y restent.
+- **Types.** `apps` est permis sur les types 1 et 3, comme `urls`. `MatchApp` et `FillApp`
+  ne rendent que le type 1, comme `Match` et `Fill`.
+- **Android.** Comme pour un site (§ 2.1), l'interface ne connaît ni le droit d'écriture ni
+  le nombre de liaisons : la case s'affiche pour toute application dont le certificat a pu
+  être lu, et un refus du noyau donne seulement « La cible n'a pas été enregistrée pour ce
+  secret. ». Le service de saisie automatique ne change pas : il transmettait déjà le nom de
+  paquet et l'empreinte.
+- **Autres clients.** La fiche Android montre les liaisons et permet de les retirer.
+  L'application de poste, l'application iOS et la ligne de commande ne les affichent pas
+  encore ; elles les conservent quand elles modifient le secret. À suivre dans un ticket.
+
 **Remplissage d'une application sur Android.** `autofill_request` appelle `MatchApp` avec
 le paquet et l'empreinte lus par `HirzlaAutofillService`. Un secret lié est proposé en tête
 et rempli sur un seul geste, par `FillApp`, sans avertissement, comme un secret enregistré

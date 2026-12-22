@@ -221,6 +221,9 @@ Le premier lot de code s'écarte du texte ci-dessus sur ces points, qui font foi
   coffre : c'est l'objet d'un ADR à venir. D'ici là, l'utilisateur choisit le secret à
   chaque saisie, et l'avertissement de l'ADR 0072 § 3 s'affiche **toujours**, avec le nom
   de l'application et son nom de paquet.
+  *Amendé par l'ADR 0092 § 3 (accepté le 2026-12-02, codé avec HIR-32) : l'association se
+  range désormais dans l'ensemble `apps` du secret (format v5), sur une case de l'écran de
+  confirmation. Un secret lié est ensuite rempli sur un seul geste, sans avertissement.*
 - **Navigateurs** : le domaine d'un navigateur de la liste figée, en `https`, devient
   l'origine de `Match` et de `Fill` (`api-locale.md` § 6.1) : un secret enregistré pour
   exactement cet hôte est rempli sur un seul geste, comme dans l'extension. Tout autre secret
