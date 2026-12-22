@@ -8,7 +8,7 @@ const KEY = "hirzla.preferences";
 /** @typedef {{ theme: "systeme" | "clair" | "sombre", reveal_s: number, sync_min: number, start_hidden: boolean }} Prefs */
 
 /** Intervals of the background synchronisation, in minutes; 0 turns it off. */
-export const SYNC_MINUTES = [0, 1, 5, 15, 60];
+const SYNC_MINUTES = [0, 1, 5, 15, 60];
 
 /** @type {Prefs} */
 const DEFAULTS = { theme: "systeme", reveal_s: 15, sync_min: 5, start_hidden: false };
