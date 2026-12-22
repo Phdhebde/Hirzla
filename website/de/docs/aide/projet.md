@@ -86,7 +86,7 @@ Nichts wird versprochen.
     zusammengeführt.
 
 - Bildschirme „Organisation“ in der Anwendung (ADR 0086).
-- Zustimmung eines zweiten Geräts vor jeder Entsiegelung (ADR 0084, vorgeschlagen).
+- Zustimmung eines zweiten Geräts vor jeder Entsiegelung (ADR 0084, angenommen, noch nicht implementiert).
 - Abmeldung vom Server beim Löschen eines Tresors (ADR 0091, Teil B).
 - Anzeigen und Hinzufügen von Dateianhängen in der Anwendung.
 - Auto-Type unter macOS und unter Wayland; Eingabe eines TOTP-Codes (ADR 0072).

@@ -156,7 +156,7 @@ inconnu inscrit à votre nom »), pas empêché. Révoquez l'appareil pirate.
 !!! warning "Pas encore disponible"
     Spécifié mais pas encore codé : les **identifiants leurres** (pièges à voleur), annoncés par
     `docs/architecture.md`, n'existent pas ; seul un type d'événement d'audit est réservé et il
-    n'est jamais émis. De même, l'accord d'un appareil avant descellement (ADR 0084, proposé) et
+    n'est jamais émis. De même, l'accord d'un appareil avant descellement (ADR 0084, accepté) et
     l'allocateur verrouillé (ADR 0060, proposé) n'ont aucun code.
 
 ### Le reste

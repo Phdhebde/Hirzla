@@ -163,7 +163,7 @@ verhindert. Widerrufen Sie das fremde Gerät.
     Spezifiziert, aber noch nicht programmiert: Die **Köder-Zugangsdaten** (Diebesfallen), die in
     `docs/architecture.md` angekündigt sind, existieren nicht; nur ein Audit-Ereignistyp ist
     reserviert, und er wird nie ausgegeben. Ebenso haben die Zustimmung eines Geräts vor der
-    Entsiegelung (ADR 0084, vorgeschlagen) und der gesperrte Allokator (ADR 0060, vorgeschlagen)
+    Entsiegelung (ADR 0084, angenommen) und der gesperrte Allokator (ADR 0060, vorgeschlagen)
     keinen Code.
 
 ### Der Rest { #le-reste }

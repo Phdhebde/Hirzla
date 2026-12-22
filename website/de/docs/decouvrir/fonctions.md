@@ -104,7 +104,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2
 | Ansichten „Organisation“ in der Anwendung | Noch nicht verfügbar | Spezifiziert (`docs/api-locale.md` § 27.5, auf Französisch) |
 | Gruppen und Rechte pro Geheimnis | Noch nicht verfügbar | Spezifiziert (ADR 0020), ohne Oberfläche und ohne Befehl |
 | Protokoll des Schließfachs für den Prüfer sichtbar | Noch nicht verfügbar | Keine Ansicht |
-| Zustimmung eines Geräts vor der Entsiegelung | Noch nicht verfügbar | ADR 0084 im Status „vorgeschlagen“ |
+| Zustimmung eines Geräts vor der Entsiegelung | Noch nicht verfügbar | ADR 0084 angenommen, noch nicht implementiert |
 | Ein Schließfach bei einem entfernten Mitglied löschen | Noch nicht verfügbar | Offener Punkt von ADR 0089 |
 | Den Server verlassen, wenn man den Tresor löscht | Noch nicht verfügbar | ADR 0091, Teil B |
 | Verschlüsselter Export eines geteilten Schließfachs | Noch nicht verfügbar | Vom Kern abgelehnt |

@@ -1,7 +1,7 @@
 # ADR 0084 — Accord d'un appareil avant le descellement, réveil par le serveur
 
-- Statut : proposé ; un point tranché le 2026-11-26 (session de veille portée par l'interface,
-  voir « Décisions du mainteneur »)
+- Statut : accepté (2026-12-22, décisions du mainteneur, voir « Décisions du mainteneur ») ;
+  rien n'est codé
 - Date : 2026-11-24
 
 ## Contexte
@@ -38,7 +38,7 @@ de l'utilisateur. Le serveur transporte et réveille, sans rien pouvoir lire ni 
 
 - Mode Serveur, casiers partagés. Le casier personnel est propre à chaque appareil
   (ADR 0081) : aucun autre appareil n'en a la réplique pour approuver ; il est hors périmètre.
-  Le mode Self aussi (point ouvert 6).
+  Le mode Self aussi (décision du 2026-12-22, point 6).
 - L'accord est **exigé par défaut pour tous les casiers partagés** (ADR 0086,
   `approval = 1`). L'organisation peut le lever par sa politique.
 - Lire les métadonnées, chercher, proposer une entrée à la saisie automatique, **écrire** une
@@ -199,8 +199,10 @@ services de notification des systèmes.
   `sync-protocol.md`, `api-locale.md`, `crypto.md`), puis `hirzla-vault` et `hirzla-sync`,
   puis `hirzlad`, puis Android, puis les interfaces.
 - **Perdre tous ses appareils d'approbation, c'est perdre la lecture des champs protégés** des
-  casiers dont on est seul membre. L'interface exige d'en désigner deux, ou de l'avoir
-  refusé en connaissance de cause (point ouvert 1).
+  casiers dont on est seul membre, **sauf si une récupération est configurée** : la clé
+  d'accord est alors aussi enveloppée pour la clé de secours du membre (décision du
+  2026-12-22, point 1). Sans récupération, l'interface exige de désigner deux appareils
+  d'approbation, ou de l'avoir refusé en connaissance de cause.
 - Ajouter un lecteur à un casier, ou un appareil d'approbation à un membre, demande un
   appareil d'approbation en ligne pour envelopper la clé d'accord.
 - La cible de sécurité et le modèle de menace gagnent un bien (la clé d'accord), un canal
@@ -255,26 +257,63 @@ services de notification des systèmes.
    page servie par le serveur, qui fournirait alors le code qui manipule la clé d'accord
    (règle 3), sans KEM post-quantique dans le navigateur (règle 2).
 
+## Décisions du mainteneur (2026-12-22, HIR-10)
+
+Les sept points laissés ouverts à la rédaction sont tranchés. L'ADR est accepté.
+
+1. **Secours de la clé d'accord : oui, sous la clé de récupération.** Quand une récupération
+   est configurée pour le membre (ADR 0020 point 6), la partie privée de la clé d'accord de
+   chaque époque est aussi enveloppée pour une **clé de secours du membre**, elle-même
+   scellée sous sa clé de récupération. Même construction que les enveloppes du § 2 (KEM
+   hybride de la suite, aucune primitive nouvelle), avec un contexte propre, à fixer dans
+   `crypto.md`. Sans récupération configurée, il n'y a pas de secours : la règle des deux
+   appareils d'approbation reste.
+   - Ce que cela rend possible : un membre qui a perdu tous ses appareils retrouve, après
+     récupération, les champs protégés des casiers dont il est seul membre.
+   - Ce que cela coûte : les dépositaires réunis, qui reconstituaient déjà la clé du membre,
+     peuvent aussi lire ses champs protégés. La cible de sécurité et le modèle de menace le
+     diront.
+2. **Champs protégés : la liste du § 2, et l'identifiant de connexion n'en fait pas partie.**
+   Protégés : mot de passe, graine TOTP, clé privée (SSH, clé d'accès), note, champ
+   personnalisé masqué, fichier joint. L'identifiant reste scellé sous la clé de casier : la
+   liste, la recherche et la proposition de saisie automatique l'affichent sans accord.
+3. **Écriture hors politique : rejetée.** Dès qu'une époque d'un casier a une clé d'accord,
+   une opération de cette époque qui fixe un champ protégé hors d'une boîte scellée sous une
+   clé de donnée est invalide. Tous les noyaux la rejettent à la fusion, par une règle
+   déterministe qui ne dépend que de l'époque de l'opération, comme les autres opérations
+   invalides (`sync-protocol.md` § 8, à compléter). Les versions écrites avant la migration
+   restent valides (§ 7). Conséquence : tous les postes qui écrivent dans un casier doivent
+   avoir un noyau qui connaît la clé d'accord avant sa migration ; la note de version le
+   dira.
+4. **Leurres : non retenus.** Aucune demande factice. Le serveur apprend donc quand un
+   appareil demande un accord, comme l'écrit le § 6.
+5. **iPhone : demande comme tout appareil, approuve au premier plan seulement.** Le texte
+   d'origine précédait l'application iOS (ADR 0090). Quand l'iPhone sera un appareil d'un
+   membre (second lot de l'ADR 0090, mode Serveur) :
+   - il demande un accord comme tout appareil ;
+   - il peut être appareil d'approbation, et tient la session de veille **tant que Hirzla
+     est à l'écran**. Application fermée ou en arrière-plan, il n'est pas réveillé : la règle
+     des 30 secondes fait passer la demande au rang suivant ;
+   - aucun APNs (règle 7). `NEAppPushProvider`, Bluetooth et l'extension de tunnel ne sont
+     pas retenus dans ce lot ;
+   - le § 5 s'applique : la clé d'accord y est gardée sous la méthode matérielle de l'iPhone
+     (`kind` 9, ADR 0090 § 4), dont la lecture demande Face ID ou Touch ID à chaque usage. À
+     vérifier à la spécification, cette méthode étant une valeur du trousseau et non une clé
+     de l'enclave.
+   Un iPhone ne devrait donc pas être le seul appareil d'approbation d'un membre :
+   l'interface le dit à la désignation.
+6. **Sans serveur : hors de ce lot.** Pas d'accord par le réseau local ni par Bluetooth. Le
+   mode Self reste hors périmètre ; serveur injoignable, seul un appareil qui s'approuve
+   lui-même lit encore (§ 6). Un ADR ultérieur si le besoin se confirme.
+7. **Numéros** des messages, opérations et versions : fixés à l'écriture de `format.md`,
+   `sync-protocol.md` et `api-locale.md`, première étape de la mise en œuvre. Ceux du § 7
+   restent des propositions.
+
 ## Points ouverts
 
-1. **Secours de la clé d'accord** : envelopper aussi la clé d'accord pour une clé de secours du
-   membre, scellée sous sa clé de récupération (ADR 0020 point 6) ? Cela rend la récupération
-   possible, et donne aux dépositaires réunis la lecture des champs protégés.
-2. **Liste des champs protégés** par type de secret, et sort de l'identifiant de connexion.
-3. **Écriture hors politique** : un client modifié peut écrire un champ protégé sous la seule
-   clé de casier. Les lecteurs le signalent ; faut-il le rejeter ?
-4. **Leurres** : des demandes factices à rythme fixe cacheraient la fréquence des lectures au
-   serveur, au prix de la batterie. Non retenu par défaut.
-5. **iPhone** : une application fermée n'y est réveillée que par APNs. Trois pistes sans
-   APNs, toutes partielles : connexion locale de l'extension réseau (`NEAppPushProvider`, sur
-   des réseaux Wi-Fi désignés, avec une autorisation d'Apple), réveil par Bluetooth basse
-   consommation depuis le poste voisin, extension de tunnel. Hors de ce lot ; aucune
-   application iOS n'existe.
-6. **Sans serveur** : accord par le réseau local (`sync-protocol.md` § 13.2) ou par Bluetooth,
-   pour le mode Self et pour un serveur injoignable.
-7. **Numéros** des messages, opérations et versions : à fixer dans les spécifications.
+Aucun. Les sept points ouverts à la rédaction sont tranchés ci-dessus.
 
-## Vocabulaire proposé (à inscrire dans `glossaire.md` à l'acceptation)
+## Vocabulaire (inscrit dans `glossaire.md` à l'acceptation)
 
 | Français | Code | Sens |
 | --- | --- | --- |
@@ -286,3 +325,4 @@ services de notification des systèmes.
 | Session de veille | `WatchSession` | Session qui ne reçoit que des réveils, ouverte par un jeton de veille |
 | Jeton de veille | `WatchToken` | Valeur aléatoire qui ouvre une session de veille, sans donner aucun accès |
 | Réveil | `Wake` | Message sans contenu du serveur : du courrier attend l'appareil |
+| Clé de secours du membre | `ApprovalRecoveryKey` | Paire KEM hybride du membre, scellée sous sa clé de récupération, pour laquelle la clé d'accord est aussi enveloppée |

@@ -82,7 +82,7 @@ de date : rien n'est promis.
     Spécifié (ADR 0084, 0086, 0091…) mais pas encore codé, ou pas encore fusionné.
 
 - Écrans « Organisation » dans l'application (ADR 0086).
-- Accord d'un second appareil avant chaque descellement (ADR 0084, proposé).
+- Accord d'un second appareil avant chaque descellement (ADR 0084, accepté, pas encore codé).
 - Départ du serveur à la suppression d'un coffre (ADR 0091, partie B).
 - Affichage et ajout de fichiers joints dans l'application.
 - Saisie automatique sous macOS et sous Wayland ; saisie d'un code TOTP (ADR 0072).

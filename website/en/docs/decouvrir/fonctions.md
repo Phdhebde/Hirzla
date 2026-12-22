@@ -104,7 +104,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | “Organisation” screens in the application | Not yet available | Specified (`docs/api-locale.md` § 27.5, in French) |
 | Groups and per-secret rights | Not yet available | Specified (ADR 0020), with no interface or command |
 | Locker log visible to the Auditor | Not yet available | No screen |
-| Device approval before unsealing | Not yet available | ADR 0084 with “proposed” status |
+| Device approval before unsealing | Not yet available | ADR 0084 accepted, not yet implemented |
 | Erase a locker on a removed member's devices | Not yet available | Open point in ADR 0089 |
 | Leave the server when deleting the vault | Not yet available | ADR 0091, part B |
 | Encrypted export of a shared locker | Not yet available | Refused by the core |
