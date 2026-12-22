@@ -10,7 +10,7 @@ use hirzla_vault::secret::Field;
 use hirzla_vault::MAX_SHARE_FILE;
 use zeroize::Zeroizing;
 
-use crate::proto::{field_from_u64, ApiValue, ErrorCode, MAX_PASSWORD, MAX_TEXT};
+use crate::proto::{field_from_u64, peek_op, ApiValue, ErrorCode, MAX_PASSWORD, MAX_TEXT};
 
 /// Version of the protocol that carries the Self-mode operations.
 pub const SELF_VERSION: u64 = 5;
@@ -365,15 +365,7 @@ impl std::fmt::Debug for SelfReply {
 /// Whether `frame` is a Self-mode request: its operation code (key 3) is in [`SELF_OPS`].
 #[must_use]
 pub fn is_self_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| SELF_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| SELF_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, SelfCode> {

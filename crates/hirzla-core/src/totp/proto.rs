@@ -11,7 +11,7 @@ use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, uint_i
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_ITEMS};
+use crate::proto::{peek_op, ErrorCode, MAX_ITEMS};
 
 /// Version of the protocol that carries the TOTP operations.
 pub const TOTP_VERSION: u64 = 13;
@@ -162,15 +162,7 @@ impl std::fmt::Debug for TotpReply {
 /// Whether `frame` is a TOTP request: its operation code (key 3) is in [`TOTP_OPS`].
 #[must_use]
 pub fn is_totp_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| TOTP_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| TOTP_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ErrorCode> {

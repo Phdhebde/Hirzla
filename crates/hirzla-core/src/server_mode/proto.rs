@@ -12,6 +12,7 @@ use hirzla_vault::cbor::{
 use hirzla_vault::model::{Id16, OpId, MAX_SERVER_URL};
 use zeroize::Zeroizing;
 
+use crate::proto::peek_op;
 use crate::proto::ErrorCode;
 
 /// Version of the protocol that carries the server mode operations.
@@ -1092,18 +1093,16 @@ pub enum ServerReply {
 /// [`SERVER_OPS`], [`GOVERNANCE_OPS`], [`DIRECTORY_OPS`] or [`ENROL_OPS`]. Anything else, readable or not, goes to the other decoders.
 #[must_use]
 pub fn is_server_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3).and_then(uint).is_ok_and(|op| {
-        SERVER_OPS.contains(&op)
-            || GOVERNANCE_OPS.contains(&op)
-            || DIRECTORY_OPS.contains(&op)
-            || ENROL_OPS.contains(&op)
-    })
+    peek_op(frame).is_some_and(is_server_op)
+}
+
+/// Whether `op` is a server mode operation: server, governance, directory or enrolment.
+#[must_use]
+pub fn is_server_op(op: u64) -> bool {
+    SERVER_OPS.contains(&op)
+        || GOVERNANCE_OPS.contains(&op)
+        || DIRECTORY_OPS.contains(&op)
+        || ENROL_OPS.contains(&op)
 }
 
 /// Normalises a typed fingerprint: spaces and dashes removed, upper case; then exactly 20

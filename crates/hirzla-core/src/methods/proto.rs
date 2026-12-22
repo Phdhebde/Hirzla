@@ -5,7 +5,7 @@
 use hirzla_vault::cbor::{self, array_max, boolean, text_max, uint, uint_in, Fields, Value};
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_PASSWORD};
+use crate::proto::{peek_op, ErrorCode, MAX_PASSWORD};
 
 /// Version of the protocol that carries the hardware unlock method operations.
 pub const METHODS_VERSION: u64 = 12;
@@ -244,15 +244,7 @@ pub enum MethodReply {
 /// [`METHOD_OPS`].
 #[must_use]
 pub fn is_method_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| METHOD_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| METHOD_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, MethodCode> {

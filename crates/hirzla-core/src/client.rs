@@ -9,6 +9,8 @@ pub mod router;
 
 use std::path::{Path, PathBuf};
 
+use zeroize::Zeroizing;
+
 use crate::agent::proto::{AgentCode, AgentReply, AgentRequest};
 use crate::auth::{self, ServerRefusal, CORE_EXECUTABLE};
 use crate::codesign::CoreSignature;
@@ -53,6 +55,16 @@ impl From<TransportError> for ClientError {
             TransportError::NotRunning => ClientError::NotRunning,
             TransportError::InUse | TransportError::Unsafe => ClientError::UnsafeEndpoint,
             TransportError::Io(e) => ClientError::Io(e),
+        }
+    }
+}
+
+impl From<FrameError> for ClientError {
+    fn from(e: FrameError) -> Self {
+        match e {
+            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
+            FrameError::TooLarge => ClientError::Protocol,
+            FrameError::Io(e) => ClientError::Io(e),
         }
     }
 }
@@ -135,11 +147,7 @@ impl Client {
             }
             return Err(ClientError::Io(e));
         }
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
+        let frame = read_frame(&mut self.conn)?;
         let (reply_id, result) =
             Reply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
         // A refusal of the connection itself (unauthorised client) carries identifier 0.
@@ -147,6 +155,27 @@ impl Client {
             return Err(ClientError::Protocol);
         }
         result.map_err(ClientError::Refused)
+    }
+
+    /// One exchange of a family other than the general one: a fresh identifier, the request
+    /// encoded and written (its buffer wiped as soon as it is sent), the reply read and
+    /// decoded, and its identifier checked. The inner result is the core's answer or refusal.
+    fn exchange<T, E1, E2>(
+        &mut self,
+        encode: impl FnOnce(u64) -> Result<Zeroizing<Vec<u8>>, E1>,
+        decode: impl FnOnce(&[u8]) -> Result<(u64, T), E2>,
+    ) -> Result<T, ClientError> {
+        let id = self.next_id;
+        self.next_id = self.next_id.wrapping_add(1);
+        let body = encode(id).map_err(|_| ClientError::Protocol)?;
+        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
+        drop(body);
+        let frame = read_frame(&mut self.conn)?;
+        let (reply_id, result) = decode(&frame).map_err(|_| ClientError::Protocol)?;
+        if reply_id != id {
+            return Err(ClientError::Protocol);
+        }
+        Ok(result)
     }
 
     /// Sends one server mode request (`docs/api-locale.md` § 15) and waits for its reply.
@@ -158,21 +187,10 @@ impl Client {
         &mut self,
         request: &ServerRequest,
     ) -> Result<Result<ServerReply, ServerCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            ServerReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| ServerReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one agent request (`docs/api-locale.md` § 14) and waits for its reply. The
@@ -184,21 +202,10 @@ impl Client {
         &mut self,
         request: &AgentRequest,
     ) -> Result<Result<AgentReply, AgentCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            AgentReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| AgentReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one Self-mode request (`docs/api-locale.md` § 16) and waits for its reply. The
@@ -211,21 +218,10 @@ impl Client {
         &mut self,
         request: &SelfRequest,
     ) -> Result<Result<SelfReply, (SelfCode, Option<u64>)>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            SelfReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| SelfReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one hardware unlock method request (`docs/api-locale.md` § 21) and waits for its
@@ -238,22 +234,10 @@ impl Client {
         &mut self,
         request: &MethodRequest,
     ) -> Result<Result<MethodReply, (MethodCode, Option<u64>)>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        drop(body);
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            MethodReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| MethodReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one connection request (`docs/api-locale.md` § 17) and waits for its reply. The
@@ -265,21 +249,10 @@ impl Client {
         &mut self,
         request: &ConnectionRequest,
     ) -> Result<Result<ConnectionReply, ErrorCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            ConnectionReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| ConnectionReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one folder request (`docs/api-locale.md` § 20) and waits for its reply. The inner
@@ -291,21 +264,10 @@ impl Client {
         &mut self,
         request: &FolderRequest,
     ) -> Result<Result<FolderReply, ErrorCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            FolderReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| FolderReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one export request (`docs/api-locale.md` § 19) and waits for its reply. The inner
@@ -317,21 +279,10 @@ impl Client {
         &mut self,
         request: &ExportRequest,
     ) -> Result<Result<ExportReply, ExportCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            ExportReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| ExportReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one TOTP request (`docs/api-locale.md` § 22) and waits for its reply. The inner
@@ -343,21 +294,10 @@ impl Client {
         &mut self,
         request: &TotpRequest,
     ) -> Result<Result<TotpReply, ErrorCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            TotpReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| TotpReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one organisation policy request (`docs/api-locale.md` § 27) and waits for its
@@ -369,21 +309,10 @@ impl Client {
         &mut self,
         request: &OrgRequest,
     ) -> Result<Result<OrgReply, ServerCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            OrgReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| OrgReply::decode(request.op(), frame),
+        )
     }
 
     /// Sends one passkey request (`docs/api-locale.md` § 23) and waits for its reply. The
@@ -395,21 +324,10 @@ impl Client {
         &mut self,
         request: &PasskeyRequest,
     ) -> Result<Result<PasskeyReply, PasskeyCode>, ClientError> {
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1);
-        let body = request.encode(id).map_err(|_| ClientError::Protocol)?;
-        write_frame(&mut self.conn, &body).map_err(ClientError::Io)?;
-        let frame = read_frame(&mut self.conn).map_err(|e| match e {
-            FrameError::Closed => ClientError::Io(std::io::ErrorKind::UnexpectedEof.into()),
-            FrameError::TooLarge => ClientError::Protocol,
-            FrameError::Io(e) => ClientError::Io(e),
-        })?;
-        let (reply_id, result) =
-            PasskeyReply::decode(request.op(), &frame).map_err(|_| ClientError::Protocol)?;
-        if reply_id != id {
-            return Err(ClientError::Protocol);
-        }
-        Ok(result)
+        self.exchange(
+            |id| request.encode(id),
+            |frame| PasskeyReply::decode(request.op(), frame),
+        )
     }
 }
 

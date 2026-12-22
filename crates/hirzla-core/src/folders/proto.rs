@@ -6,6 +6,7 @@ use hirzla_vault::cbor::{self, array_max, fixed, text_max, uint, Fields, Value};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
+use crate::proto::peek_op;
 use crate::proto::ErrorCode;
 
 /// Version of the protocol that carries the folder operations.
@@ -177,15 +178,7 @@ impl std::fmt::Debug for FolderReply {
 /// Whether a frame carries a folder operation (code 150 to 159), whatever its version.
 #[must_use]
 pub fn is_folder_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| FOLDER_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| FOLDER_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ErrorCode> {

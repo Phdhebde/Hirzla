@@ -3,23 +3,19 @@
 //! carried.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
-use std::io::Write;
 use std::path::Path;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard};
 
 use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
-use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::export::ExportCost;
 use hirzla_vault::model::Id16;
-use zeroize::Zeroizing;
 
 use super::proto::{ExportCode, ExportReply, ExportReport, ExportRequest, ImportReport};
 use super::service::{serve, PASSPHRASE_WORDS};
-use crate::events::Log;
-use crate::proto::{ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector};
-use crate::service::{Config, Core};
+use crate::proto::{ApiValue, ErrorCode, ListEntry, Reply, Request, Selector};
+use crate::service::Core;
+use crate::test_support::{tempdir, z, Sink, PASSWORD};
 
-const MASTER: &str = "maître-mot-de-passe-de-test";
 const SECRET: &str = "Valeur-Partagée-7b1f";
 const CHOSEN: &str = "une phrase choisie assez longue";
 const COST: ExportCost = ExportCost {
@@ -28,59 +24,9 @@ const COST: ExportCost = ExportCost {
     p: 1,
 };
 
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Sink {
-    fn text(&self) -> String {
-        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
 /// A core with a new, open vault at the cheapest allowed cost.
 fn open_core(dir: &Path) -> (Mutex<Core>, Sink) {
-    let sink = Sink::default();
-    let log = Arc::new(Log::new(Box::new(sink.clone())));
-    let config = Config {
-        vault_path: dir.join("coffre.hirzla"),
-        auto_lock: None,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
-    };
-    let mut c = Core::new(config, log);
-    c.handle(Request::Init {
-        password: z(MASTER),
-        kdf: Some(KdfParams {
-            m_kib: MIN_M_KIB,
-            t: MIN_T,
-            p: 1,
-        }),
-    })
-    .unwrap();
+    let (c, sink) = crate::test_support::open_core(dir);
     (Mutex::new(c), sink)
 }
 
@@ -213,7 +159,7 @@ fn a_locker_goes_from_one_core_to_another() {
             "Routeur",
             "equipe",
             "Reçu",
-            MASTER,
+            PASSWORD,
         ] {
             assert!(!log.contains(leak), "{leak} in {log}");
         }

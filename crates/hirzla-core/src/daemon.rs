@@ -3,6 +3,7 @@
 
 use std::ffi::OsString;
 use std::io::Read;
+use std::ops::RangeInclusive;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -16,31 +17,31 @@ use hirzla_access::hornn::HornnTrust;
 use hirzla_vault::export::ExportCost;
 use hirzla_vault::model::Id16;
 
-use crate::agent::proto::{is_agent_request, AgentCode, AgentReply, AgentRequest};
+use crate::agent::proto::{AgentCode, AgentReply, AgentRequest, AGENT_OPS};
 use crate::agent::service::{AgentConfig, AgentService};
 #[cfg(any(target_os = "android", target_os = "ios"))]
 use crate::auth::authorize_same_app;
 use crate::auth::{authorize_client_profile, AllowList, ClientProfile};
 use crate::codesign::{self, ClientSignatures, SignatureMode};
-use crate::connections::proto::{is_connection_request, ConnectionReply, ConnectionRequest};
+use crate::connections::proto::{ConnectionReply, ConnectionRequest, CONNECTION_OPS};
 use crate::events::{Event, LockReason, Log, Refusal, VaultRefusal};
-use crate::folders::proto::{is_folder_request, FolderReply, FolderRequest};
+use crate::folders::proto::{FolderReply, FolderRequest, FOLDER_OPS};
 use crate::i18n::{tr, trf};
-use crate::locker_export::proto::{is_export_request, ExportCode, ExportReply, ExportRequest};
+use crate::locker_export::proto::{ExportCode, ExportReply, ExportRequest, EXPORT_OPS};
 use crate::locker_export::service as export_service;
-use crate::methods::proto::{is_method_request, MethodCode, MethodReply, MethodRequest};
+use crate::methods::proto::{MethodCode, MethodReply, MethodRequest, METHOD_OPS};
 use crate::methods::service::{run_gesture, Prepared};
-use crate::org::proto::{is_org_request, OrgReply, OrgRequest};
-use crate::passkey::proto::{is_passkey_request, PasskeyReply, PasskeyRequest};
+use crate::org::proto::{OrgReply, OrgRequest, ORG_OPS};
+use crate::passkey::proto::{PasskeyReply, PasskeyRequest, PASSKEY_OPS};
 use crate::proto::{
-    read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Op, Reply, Request,
+    peek_op, read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Op, Reply, Request,
 };
 use crate::release::{self, PublisherKeys};
 use crate::selfmode::import;
-use crate::selfmode::proto::{is_self_request, SelfCode, SelfReply, SelfRequest, SystemEventKind};
-use crate::server_mode::proto::{is_server_request, ServerCode, ServerReply, ServerRequest};
+use crate::selfmode::proto::{SelfCode, SelfReply, SelfRequest, SystemEventKind, SELF_OPS};
+use crate::server_mode::proto::{is_server_op, ServerCode, ServerReply, ServerRequest};
 use crate::service::{vault_file_refusal, Config, Core};
-use crate::totp::proto::{is_totp_request, TotpReply, TotpRequest};
+use crate::totp::proto::{TotpReply, TotpRequest, TOTP_OPS};
 use crate::transport::{Connection, Endpoint, Listener};
 
 /// Most connections served at once.
@@ -1247,7 +1248,9 @@ fn serve(
             }
             Err(FrameError::Closed | FrameError::Io(_)) => break,
         };
-        if is_self_request(&frame) {
+        let op = peek_op(&frame);
+        let has = |ops: RangeInclusive<u64>| op.is_some_and(|o| ops.contains(&o));
+        if has(SELF_OPS) {
             // The Self-mode operations are for the desktop application and the command line
             // (full clients), never for the browser profile.
             let ok = if profile == ClientProfile::Full {
@@ -1260,56 +1263,56 @@ fn serve(
             }
             break;
         }
-        if is_method_request(&frame) {
+        if has(METHOD_OPS) {
             if serve_methods(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
-        if is_connection_request(&frame) {
+        if has(CONNECTION_OPS) {
             if serve_connection(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
-        if is_totp_request(&frame) {
+        if has(TOTP_OPS) {
             if serve_totp(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
-        if is_passkey_request(&frame) {
+        if has(PASSKEY_OPS) {
             if serve_passkey(&mut conn, core, log, &frame) {
                 continue;
             }
             break;
         }
-        if is_export_request(&frame) {
+        if has(EXPORT_OPS) {
             if serve_export(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
-        if is_org_request(&frame) {
+        if has(ORG_OPS) {
             if serve_org(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
-        if is_folder_request(&frame) {
+        if has(FOLDER_OPS) {
             if serve_folder(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
-        if is_server_request(&frame) {
+        if op.is_some_and(is_server_op) {
             if serve_server(&mut conn, core, log, &frame, profile) {
                 continue;
             }
             break;
         }
         if let Some(agent) = agent {
-            if is_agent_request(&frame) {
+            if has(AGENT_OPS) {
                 // The agent operations are for the gateway (a full client), never for the
                 // browser profile.
                 let ok = if profile == ClientProfile::Full {

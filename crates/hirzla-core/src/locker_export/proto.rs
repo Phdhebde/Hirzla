@@ -6,7 +6,7 @@ use hirzla_vault::cbor::{self, fixed, text_max, uint, Fields, Value};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_PASSWORD};
+use crate::proto::{peek_op, ErrorCode, MAX_PASSWORD};
 
 /// Version of the protocol that carries the export operations.
 pub const EXPORT_VERSION: u64 = 10;
@@ -207,15 +207,7 @@ impl std::fmt::Debug for ExportReply {
 /// Whether `frame` is an export request: its operation code (key 3) is in [`EXPORT_OPS`].
 #[must_use]
 pub fn is_export_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| EXPORT_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| EXPORT_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ExportCode> {
