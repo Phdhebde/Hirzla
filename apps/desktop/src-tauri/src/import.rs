@@ -183,7 +183,8 @@ fn host_like(url: &str) -> &str {
 
 /// What to do with one row.
 enum Plan {
-    Create(Request),
+    /// Boxed: a request is much larger than the empty case.
+    Create(Box<Request>),
     Empty,
 }
 
@@ -247,13 +248,13 @@ fn plan_row(cols: &Columns, row: &Row) -> Plan {
         .and_then(|g| group_tag(g))
         .into_iter()
         .collect();
-    Plan::Create(Request::Create {
+    Plan::Create(Box::new(Request::Create {
         locker: None,
         secret_type,
         fields,
         urls,
         tags,
-    })
+    }))
 }
 
 /// Where the planned requests go: the core, or a test double.

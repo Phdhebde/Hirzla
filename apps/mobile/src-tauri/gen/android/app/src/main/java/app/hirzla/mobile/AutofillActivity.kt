@@ -33,7 +33,8 @@ class AutofillActivity : Activity() {
       pkg,
       intent.getStringExtra(HirzlaAutofillService.EXTRA_LABEL) ?: pkg,
       intent.getStringExtra(HirzlaAutofillService.EXTRA_CERTIFICATE) ?: "",
-      intent.getBooleanExtra(HirzlaAutofillService.EXTRA_BROWSER, false),
+      // Absent: taken for a web form, which is never registered.
+      intent.getBooleanExtra(HirzlaAutofillService.EXTRA_WEB, true),
       intent.getStringExtra(HirzlaAutofillService.EXTRA_DOMAIN),
       intent.getParcelableExtra(HirzlaAutofillService.EXTRA_USERNAME, AutofillId::class.java),
       intent.getParcelableExtra(HirzlaAutofillService.EXTRA_PASSWORD, AutofillId::class.java),

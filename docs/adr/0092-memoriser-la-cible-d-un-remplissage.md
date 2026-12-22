@@ -143,17 +143,31 @@ d'application.
   le nombre de liaisons : la case s'affiche pour toute application dont le certificat a pu
   être lu, et un refus du noyau donne seulement « La cible n'a pas été enregistrée pour ce
   secret. ». Le service de saisie automatique transmettait déjà le nom de paquet et
-  l'empreinte ; il dit en plus si l'application est un navigateur de la liste fixe.
-- **Navigateurs.** Un navigateur de la liste fixe (ADR 0080 § 6) n'est jamais lié à un
-  secret, même pour un formulaire qui n'annonce aucun domaine : l'application ne cherche
-  pas de liaison pour lui (`MatchApp` et `FillApp` ne sont pas envoyés) et n'affiche pas la
-  case. Lié, le navigateur vaudrait pour toutes les pages dont il ne donne pas le domaine,
-  ce que l'ADR 0080 écarte déjà pour les domaines. Un tel formulaire garde l'avertissement
-  à chaque remplissage. La règle est tenue par l'application, pas par le noyau, qui ne
-  connaît pas la liste.
+  l'empreinte ; il dit en plus si le formulaire peut être une page web.
+- **Formulaire qui peut être une page web.** Une application n'est jamais liée à un secret
+  quand son formulaire peut être une page web, même s'il n'annonce aucun domaine. C'est le
+  cas d'un navigateur de la liste fixe (ADR 0080 § 6), de toute application qui se propose
+  pour ouvrir un lien web quelconque (un navigateur hors liste), et d'un formulaire dont un
+  champ est du contenu web (nœud HTML, vue web, domaine annoncé). L'application Android ne
+  cherche alors pas de liaison (`MatchApp` et `FillApp` ne sont pas envoyés) et n'affiche
+  pas la case. Liée, une telle application vaudrait pour toutes les pages dont elle ne
+  donne pas le domaine, ce que l'ADR 0080 écarte déjà pour les domaines. Ces formulaires
+  gardent l'avertissement à chaque remplissage. La règle est tenue par l'application, pas
+  par le noyau, qui ne voit ni la liste ni le formulaire. Limite : une application qui
+  dessine elle-même des pages web sans les déclarer au système et sans se proposer pour
+  ouvrir des liens reste vue comme une application ordinaire.
+- **Réponse liée à la demande.** Chaque demande de saisie automatique porte un numéro, que
+  l'écran rend avec le choix de l'utilisateur. Si une autre demande l'a remplacée entre-temps
+  (Hirzla resté visible à côté d'une autre application), rien n'est rempli ni enregistré :
+  le secret a été choisi, et l'avertissement lu, pour une autre application. Sans cela, la
+  liaison rendrait durable une confusion d'un instant.
+- **Formulaire mixte.** Le service refuse désormais tout formulaire dont un seul champ
+  annonce un domaine web qu'il ne croit pas, et tout formulaire dont l'identifiant et le mot
+  de passe n'ont pas le même schéma et le même domaine. Avant, seul le champ du mot de
+  passe était regardé.
 - **Autres clients.** La fiche Android montre les liaisons et permet de les retirer.
   L'application de poste, l'application iOS et la ligne de commande ne les affichent pas
-  encore ; elles les conservent quand elles modifient le secret. À suivre dans un ticket.
+  encore ; elles les conservent quand elles modifient le secret. Suivi : HIR-72.
 
 **Remplissage d'une application sur Android.** `autofill_request` appelle `MatchApp` avec
 le paquet et l'empreinte lus par `HirzlaAutofillService`. Un secret lié est proposé en tête

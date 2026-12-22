@@ -1,6 +1,7 @@
 package app.hirzla.mobile
 
 import android.view.autofill.AutofillId
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * The autofill request in progress (ADR 0080 § 6), shared by the activities of the interface
@@ -10,6 +11,8 @@ import android.view.autofill.AutofillId
  * here; the values filled are held only between the answer and its delivery.
  */
 object AutofillBridge {
+  private val serials = AtomicLong()
+
   /** The form to fill, as the autofill service read it. */
   class Request(
     /** Package of the application that shows the form. */
@@ -19,15 +22,22 @@ object AutofillBridge {
     /** SHA-256 of its signing certificate, hexadecimal; empty when unknown. */
     val certificate: String,
     /**
-     * The application is a browser of the fixed list. Such a browser is never registered in
-     * a secret as an application (ADR 0092 § 3): it would stand for every site it shows.
+     * The form may be a web page: the application is a browser, or its fields are web
+     * content. Such an application is never registered in a secret (ADR 0092 § 3): it
+     * would stand for every site it shows.
      */
-    val browser: Boolean,
+    val web: Boolean,
     /** Web domain of the form, only when the application is a browser of the fixed list. */
     val domain: String?,
     val username: AutofillId?,
     val password: AutofillId?,
-  )
+  ) {
+    /**
+     * Number of the request in this process. The screens give it back with their answer:
+     * values confirmed for one request never go to the request that replaced it.
+     */
+    val id: Long = serials.incrementAndGet()
+  }
 
   /** The values chosen by the user. Wiped once handed to the system. */
   class Answer(val username: CharArray?, val password: CharArray?) {
@@ -52,10 +62,13 @@ object AutofillBridge {
   @Synchronized
   fun pending(): Request? = if (answer == null) request else null
 
-  /** Records the answer to the request in progress. False (and wiped) when there is none. */
+  /**
+   * Records the answer to the request `id`, if it is still the one in progress. False (and
+   * wiped) otherwise.
+   */
   @Synchronized
-  fun answer(a: Answer): Boolean {
-    if (request == null || answer != null) {
+  fun answer(a: Answer, id: Long): Boolean {
+    if (request?.id != id || answer != null) {
       a.wipe()
       return false
     }

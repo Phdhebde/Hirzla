@@ -560,6 +560,9 @@ pub async fn enrol_finish(
 /// matches hold titles and user names.
 #[derive(Serialize)]
 pub struct AutofillDto {
+    /// Number of the request: `autofill_fill` gives it back, so that what the user chose or
+    /// confirmed on this screen never answers a request that replaced it.
+    request: u64,
     /// Label of the application.
     app: String,
     /// Its package name.
@@ -567,7 +570,7 @@ pub struct AutofillDto {
     /// Web domain of the form, for a browser of the fixed list.
     domain: Option<String>,
     /// The application can be registered in a secret (ADR 0092 § 3): its form is no web
-    /// page, it is no browser of the fixed list and its signing certificate was read.
+    /// page, it is no browser and its signing certificate was read.
     linkable: bool,
     /// Secrets registered for exactly that domain, or linked to exactly that application,
     /// in every open vault.
@@ -631,11 +634,12 @@ fn autofill_origin(target: &AutofillTarget) -> Option<String> {
 }
 
 /// The application of an autofill request, as a secret stores it (ADR 0092 § 3). `None` for
-/// a web form, for a browser of the fixed list (it would then stand for every site it
-/// shows, ADR 0080 § 6) and for an application whose signing certificate was not read: none
-/// of them is ever matched or registered.
+/// a form that may be a web page (a browser, of the fixed list or not, or fields that are
+/// web content: the application would then stand for every site it shows, ADR 0080 § 6) and
+/// for an application whose signing certificate was not read: none of them is ever matched
+/// or registered.
 fn autofill_app(target: &AutofillTarget) -> Option<AppLink> {
-    if target.domain.is_some() || target.browser {
+    if target.domain.is_some() || target.web {
         return None;
     }
     app_link(&target.package, &target.certificate)
@@ -669,6 +673,7 @@ pub async fn autofill_request(
         })
         .collect();
     Ok(Some(AutofillDto {
+        request: target.request,
         app: target.label,
         package: target.package,
         domain: target.domain,
@@ -685,6 +690,10 @@ pub async fn autofill_request(
 /// (ADR 0072 § 3). `vault` names the vault of a proposed secret; without it, the secret is
 /// one of the active vault. The web view never sees the values.
 ///
+/// `request` is the number of the request the web view showed. When another request
+/// replaced it meanwhile, nothing is filled and nothing is stored: the secret was chosen,
+/// and the warning read, for another application.
+///
 /// With `remember`, a confirmed fill then stores its target in the secret (ADR 0092): the
 /// exact origin of a web form among its URLs (§ 2), the application of any other form
 /// among its application links (§ 3), so that the next fill there proposes it. The fill
@@ -693,6 +702,7 @@ pub async fn autofill_request(
 pub async fn autofill_fill(
     state: State<'_>,
     native: NativeState<'_>,
+    request: u64,
     target: SecretRef,
     vault: Option<String>,
     confirmed: bool,
@@ -701,6 +711,7 @@ pub async fn autofill_fill(
     let vault = vault.as_deref().map(vaults::vault_id).transpose()?;
     let form = native
         .autofill_pending()?
+        .filter(|form| form.request == request)
         .ok_or(MobileError::Invalid("invalid.autofill_none"))?;
     let Selector::Id { locker, id } = target.selector()? else {
         return Err(MobileError::Protocol);
@@ -756,7 +767,8 @@ pub async fn autofill_fill(
         (None, Some(_)) => Typed::Password,
         (None, None) => return Err(MobileError::Invalid("invalid.autofill_nothing")),
     };
-    native.autofill_fill(username.as_ref(), password.as_ref())?;
+    // The Kotlin layer checks the number again when it takes the values.
+    native.autofill_fill(form.request, username.as_ref(), password.as_ref())?;
     // A line of the core's log (fixed words only, ADR 0072 § 8); the fill is already done.
     let _ = state.with_vault(&native, vault, |l| {
         l.call(&Request::AutoTyped {
@@ -991,13 +1003,13 @@ mod tests {
     #[test]
     fn only_an_application_whose_certificate_was_read_gives_a_link() {
         const CERT: &str = "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
-        let target = |package: &str, certificate: &str, browser: bool, domain: Option<&str>| {
+        let target = |package: &str, certificate: &str, web: bool, domain: Option<&str>| {
             serde_json::from_value::<AutofillTarget>(serde_json::json!({
                 "pending": true,
                 "package": package,
                 "label": "Banque",
                 "certificate": certificate,
-                "browser": browser,
+                "web": web,
                 "domain": domain,
                 "username": true,
                 "password": true,
@@ -1027,8 +1039,8 @@ mod tests {
         for bad in ["", "bank", ".example.bank", "com.example.", "com.exa mple"] {
             assert!(autofill_app(&target(bad, CERT, false, None)).is_none());
         }
-        // A web form is matched by its domain, never by the browser that shows it; and a
-        // browser of the fixed list is never linked, even for a form without domain.
+        // A web form is matched by its domain, never by the browser that shows it; and an
+        // application whose form may be a web page is never linked, even without domain.
         assert!(autofill_app(&target(
             "com.android.chrome",
             CERT,
@@ -1037,6 +1049,14 @@ mod tests {
         ))
         .is_none());
         assert!(autofill_app(&target("com.android.chrome", CERT, true, None)).is_none());
+        // So is a target whose Kotlin layer does not say what the form is.
+        let silent: AutofillTarget = serde_json::from_value(serde_json::json!({
+            "pending": true,
+            "package": "com.example.bank",
+            "certificate": CERT,
+        }))
+        .unwrap();
+        assert!(autofill_app(&silent).is_none());
         // What the web view sends is checked the same way.
         let sent = |package: &str, fingerprint: &str| AppLinkDto {
             package: package.to_owned(),

@@ -226,8 +226,9 @@ $("liste-hors-ligne").addEventListener("click", () => void synchroniser(true));
 
 /** A secret proposed for a form: `vault` and `alias` name the vault that holds it.
  * @typedef {Entree & { vault?: string, alias?: string }} Proposition */
-/** `linkable`: the application can be registered in a secret (ADR 0092 § 3).
- * @typedef {{ app: string, package: string, domain: string | null, linkable: boolean, matches: Proposition[] }} Demande */
+/** `request`: the number of the request, given back with its answer. `linkable`: the
+ * application can be registered in a secret (ADR 0092 § 3).
+ * @typedef {{ request: number, app: string, package: string, domain: string | null, linkable: boolean, matches: Proposition[] }} Demande */
 
 /** @type {Demande | null} */
 let demande = null;
@@ -320,15 +321,30 @@ async function remplir(e, confirme) {
   const memoriser = confirme && !!demande && memorisable(demande) && input("remplir-memoriser-case").checked;
   /** @type {boolean} */
   let enregistre;
+  const vue = demande;
+  if (!vue) return;
   try {
     enregistre = await invoke("autofill_fill", {
+      request: vue.request,
       target: { locker: e.locker, id: e.id },
       vault: e.vault ?? null,
       confirmed: confirme,
       remember: memoriser,
     });
   } catch (err) {
-    if (confirme) erreur($("remplir-confirmation"), err);
+    // Another request replaced the one on screen (Hirzla stayed visible beside the other
+    // application): nothing was filled, and the screen now shows the request in progress.
+    /** @type {Demande | null} */
+    let actuelle = null;
+    try {
+      actuelle = await invoke("autofill_request");
+    } catch {
+      // The refusal below says enough.
+    }
+    if (actuelle?.request !== vue.request) {
+      annoncer(message(err));
+      if (!(await afficherRemplir())) await afficherListe();
+    } else if (confirme) erreur($("remplir-confirmation"), err);
     else annoncer(message(err));
     return;
   }
