@@ -9,12 +9,12 @@
   </head>
   <body class="consent">
     <header>
-      <img src="icons/hirzla-32.png" alt="" width="22" height="22" />
+      <span class="symbol" aria-hidden="true"></span>
       <span class="brand">HIRZLA</span>
     </header>
 
     <p class="site verified">
-      <span class="square" aria-hidden="true"></span>
+      <span class="shape" aria-hidden="true"></span>
       <span class="site-text"><code id="origin"></code><span id="site-note" class="site-note"></span></span>
     </p>
 
@@ -40,8 +40,10 @@
       <div class="row stack">
         <button id="use" type="button" class="primary" data-i18n="passkey_create" hidden></button>
         <button id="retry" type="button" class="primary" data-i18n="retry" hidden></button>
-        <button id="other" type="button" data-i18n="passkey_other_device"></button>
-        <button id="cancel" type="button" data-i18n="cancel"></button>
+        <div class="pair">
+          <button id="other" type="button" data-i18n="passkey_other_device"></button>
+          <button id="cancel" type="button" data-i18n="cancel"></button>
+        </div>
       </div>
     </main>
   </body>

@@ -31,6 +31,23 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
   navigateur du système, la première adresse `http` ou `https` du secret sur ce site (HIR-48).
 
+### Extension
+
+- La fenêtre de l'extension et celle des clés d'accès suivent la **charte** de l'application
+  (HIR-75) : polices Space Grotesk et JetBrains Mono embarquées, boutons en pilule, action
+  principale en Fonte et non plus en Braise, cartes à fond gris sans bordure, survol et focus
+  en gris neutre, thème sombre sur fond Fonte avec le logo qui s'y lit.
+- La fenêtre tient dans la **hauteur que le navigateur lui accorde** : l'en-tête, le site et
+  le bouton du bas restent en place, le reste défile. Le formulaire d'enregistrement s'affiche
+  seul, ses boutons toujours visibles.
+- Un coffre verrouillé ou à créer s'annonce comme un **état**, plus comme une alerte ; avec
+  plusieurs coffres, « Ouvrir Hirzla » vient après la phrase qui l'explique et n'est plus une
+  seconde action principale.
+- Sans l'hôte ou le noyau, le générateur n'est plus proposé ; le réglage des clés d'accès ne
+  reste que si le mode est activé, pour pouvoir le désactiver.
+- La politique de sécurité du contenu des pages de l'extension gagne `font-src 'self'`, pour
+  ses seules polices embarquées. Aucune ressource distante n'est chargée.
+
 ### Application Android
 
 - L'interface existe en **français, anglais, espagnol, italien et allemand** et suit la langue

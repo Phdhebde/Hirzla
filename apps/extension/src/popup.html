@@ -9,23 +9,24 @@
   </head>
   <body>
     <header>
-      <img src="icons/hirzla-32.png" alt="" width="22" height="22" />
+      <span class="symbol" aria-hidden="true"></span>
       <span class="brand">HIRZLA</span>
-      <span id="state" class="state" hidden><span class="dot" aria-hidden="true"></span><span id="state-text"></span></span>
+      <span id="state" class="state" hidden><span class="shape" aria-hidden="true"></span><span id="state-text"></span></span>
       <button id="lock" type="button" class="icon-button" data-i18n-aria-label="lock_vault" data-i18n-title="lock_vault" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
       </button>
     </header>
 
     <p id="site" class="site" hidden>
-      <span class="square" aria-hidden="true"></span>
+      <span class="shape" aria-hidden="true"></span>
       <span class="site-text"><code id="origin"></code><span id="site-note" class="site-note"></span></span>
     </p>
 
     <main>
       <p id="message" class="message" role="status" hidden></p>
-      <button id="open-app" type="button" class="primary" data-i18n="open_app" hidden></button>
       <p id="locked-vaults" class="hint" hidden></p>
+      <!-- The main action when the vault cannot be read; a plain one beside the logins. -->
+      <button id="open-app" type="button" data-i18n="open_app" hidden></button>
 
       <section id="logins" hidden>
         <h2 data-i18n="logins_heading"></h2>
@@ -43,7 +44,7 @@
           <label class="grow"><span data-i18n="folder_label"></span> <select id="save-folder"></select></label>
         </div>
         <p id="save-hint" class="hint"></p>
-        <div class="row">
+        <div class="row actions">
           <button id="save-submit" type="submit" class="primary" data-i18n="save"></button>
           <button id="save-cancel" type="button" data-i18n="cancel"></button>
         </div>

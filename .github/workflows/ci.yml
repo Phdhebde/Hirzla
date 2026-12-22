@@ -276,6 +276,9 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Unit tests
         run: npm test
+      - name: Embedded fonts match their fingerprints
+        working-directory: apps/extension/src/fonts
+        run: sha256sum -c SHA256SUMS
       - name: Chromium
         run: npx playwright install --with-deps chromium
       - name: Core, command line and native host

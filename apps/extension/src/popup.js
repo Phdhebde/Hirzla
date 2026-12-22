@@ -32,6 +32,15 @@ let vaults = [];
 let pending = null;
 /** The locker and folder chosen in the save form, or null when none is offered. */
 let destination = () => null;
+/** Whether the host and the core answer; without them the generator has nothing to call. */
+let reachable = true;
+/** Whether the passkey mode is on, as last read. */
+let passkeysOn = false;
+
+/** Refusals that say nothing wrong happened: the vault only waits to be created or opened. */
+const EXPECTED = ['locked', 'no_vault'];
+/** Refusals that mean the host or the core cannot be reached at all. */
+const UNREACHABLE = ['host_unavailable', 'host_error', 'core_not_running', 'untrusted_core', 'core_error'];
 
 function show(id, on = true) {
   $(id).hidden = !on;
@@ -42,6 +51,23 @@ function say(code, alert = true) {
   m.textContent = code === null ? '' : messageFor(code);
   m.classList.toggle('alert', alert);
   m.hidden = code === null;
+}
+
+/**
+ * The tools under the logins. Without the core the generator is hidden, and the passkey
+ * setting only stays when the mode is on, since turning it off needs no core.
+ */
+function showTools() {
+  show('generator', reachable);
+  show('passkeys', reachable || passkeysOn);
+}
+
+/**
+ * While the save form is open it stands alone under the site (see `body.saving` in the
+ * style sheet), so that its buttons stay in view; a refusal is still shown above it.
+ */
+function showSaving(on) {
+  document.body.classList.toggle('saving', on);
 }
 
 function sayText(text) {
@@ -142,6 +168,7 @@ function openSaveForm(login, generated = false) {
   loadDestinations();
   show('save');
   show('actions', false);
+  showSaving(true);
 }
 
 /** The vault chosen in the save form, or '' when no choice is offered. */
@@ -171,6 +198,7 @@ function closeSaveForm() {
   $('save').reset();
   show('save', false);
   show('actions', origin !== null);
+  showSaving(false);
 }
 
 async function refresh() {
@@ -186,8 +214,15 @@ async function refresh() {
   $('site').classList.toggle('verified', r.ok);
   $('site-note').textContent = r.ok ? t('site_verified') : '';
   showState(r.ok ? true : r.error === 'locked' ? false : null);
+  reachable = r.ok || !UNREACHABLE.includes(r.error);
+  showTools();
+  // "Open Hirzla" is the main action only when the vault cannot be read at all.
+  $('open-app').classList.toggle('primary', !r.ok);
   if (!r.ok) {
-    say(r.error);
+    // A vault to create or to open is a state, not an alert.
+    say(r.error, !EXPECTED.includes(r.error));
+    // A login waiting in the save form is dropped with the vault it was meant for.
+    if (pending) closeSaveForm();
     show('logins', false);
     show('actions', false);
     show('lock', r.error !== 'locked' && r.error !== 'no_vault' && origin !== null);
@@ -208,6 +243,8 @@ async function refresh() {
 }
 
 function showPasskeys(on) {
+  passkeysOn = on;
+  showTools();
   $('passkeys-toggle').textContent = t(on ? 'passkeys_disable' : 'passkeys_enable');
   $('passkeys-toggle').dataset.on = String(on);
   $('passkeys-state').textContent = t(on ? 'passkeys_on' : 'passkeys_off');
