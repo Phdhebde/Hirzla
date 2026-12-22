@@ -2148,6 +2148,7 @@ version = "2.3.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-vault",
  "serde",
  "tempfile",

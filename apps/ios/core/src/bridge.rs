@@ -12,14 +12,14 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use hirzla_core::methods::proto::{MethodCode, MethodReply, MethodRequest};
 use hirzla_core::proto::{
-    classes, ApiValue, ListEntry, Reply, Request, Selector, SetChanges, VaultState, MAX_QUERY,
-    MAX_TEXT,
+    classes, ApiValue, ErrorCode, ListEntry, Reply, Request, Selector, SetChanges, VaultState,
+    MAX_QUERY, MAX_TEXT,
 };
 use hirzla_core::registry::id_hex;
 use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
+pub use hirzla_mobile_vaults::dto::FieldName;
 use hirzla_mobile_vaults::dto::{check_master, check_new_master, id16, text};
-pub use hirzla_mobile_vaults::dto::{FieldName, MIN_MASTER_CHARS};
 use hirzla_mobile_vaults::error::MobileError;
 use hirzla_mobile_vaults::link::CoreLink;
 use hirzla_mobile_vaults::vaults::{vault_id, Platform, VaultDto, Vaults};
@@ -269,14 +269,18 @@ fn nonempty(v: Option<Zeroizing<String>>) -> Option<Zeroizing<String>> {
 
 fn check_url(u: &Option<Zeroizing<String>>) -> Result<(), IosError> {
     if u.as_ref().is_some_and(|u| u.len() > MAX_URL) {
-        return Err(IosError::Invalid("Adresse trop longue."));
+        return Err(IosError::Mobile(MobileError::Invalid(
+            "invalid.url_too_long",
+        )));
     }
     Ok(())
 }
 
 fn check_title(t: &str) -> Result<(), IosError> {
     if t.trim().is_empty() {
-        return Err(IosError::Invalid("Le titre est obligatoire."));
+        return Err(IosError::Mobile(MobileError::Invalid(
+            "invalid.title_required",
+        )));
     }
     Ok(())
 }
@@ -288,7 +292,8 @@ pub(crate) fn ok_reply<T: Serialize>(value: &T) -> Result<Zeroizing<Vec<u8>>, Io
         ok: &'a T,
     }
     let mut out = Zeroizing::new(Vec::with_capacity(REPLY_RESERVE));
-    serde_json::to_writer(&mut *out, &Ok { ok: value }).map_err(|_| IosError::Protocol)?;
+    serde_json::to_writer(&mut *out, &Ok { ok: value })
+        .map_err(|_| IosError::Mobile(MobileError::Protocol))?;
     Ok(out)
 }
 
@@ -351,7 +356,7 @@ impl<P: Platform> Bridge<P> {
                     .map(|m| m.rank),
                 enrollable.contains(&KIND_IOS_KEYCHAIN),
             )),
-            _ => Err(IosError::Protocol),
+            _ => Err(IosError::Mobile(MobileError::Protocol)),
         }
     }
 
@@ -361,7 +366,9 @@ impl<P: Platform> Bridge<P> {
     pub fn handle(&self, input: &[u8]) -> Zeroizing<Vec<u8>> {
         let command = match serde_json::from_slice::<Command>(input) {
             Ok(c) => c,
-            Err(_) => return error_reply(&IosError::Invalid("Commande non reconnue.")),
+            Err(_) => {
+                return error_reply(&IosError::Mobile(MobileError::Invalid("invalid.command")))
+            }
         };
         self.run(command).unwrap_or_else(|e| error_reply(&e))
     }
@@ -407,7 +414,10 @@ impl<P: Platform> Bridge<P> {
                     }
                     None => {
                         let (rank, _) = self.biometrics()?;
-                        let rank = rank.ok_or(IosError::Method(MethodCode::Unavailable))?;
+                        let rank = rank.ok_or(IosError::Mobile(MobileError::Method(
+                            MethodCode::Unavailable,
+                            None,
+                        )))?;
                         self.call_methods(&MethodRequest::UnlockWithMethod { rank, pin: None })?;
                     }
                 }
@@ -416,7 +426,9 @@ impl<P: Platform> Bridge<P> {
             }
             Command::EnrolStart { link, alias } => {
                 if link.len() > MAX_LINK {
-                    return Err(IosError::Invalid("Lien trop long."));
+                    return Err(IosError::Mobile(MobileError::Invalid(
+                        "invalid.link_too_long",
+                    )));
                 }
                 let code =
                     guard(&self.vaults).enrol_start(&self.platform, alias.as_deref(), &link)?;
@@ -442,7 +454,7 @@ impl<P: Platform> Bridge<P> {
             }
             Command::ServerSync {} => match self.call_server(&ServerRequest::ServerSync)? {
                 ServerReply::Synced(r) => ok_reply(&(r.len() as u64)),
-                _ => Err(IosError::Protocol),
+                _ => Err(IosError::Mobile(MobileError::Protocol)),
             },
             Command::DeviceCode {} => match self.call_server(&ServerRequest::MemberDevices) {
                 Ok(ServerReply::Devices(d)) => ok_reply(
@@ -450,7 +462,7 @@ impl<P: Platform> Bridge<P> {
                         .find(|x| x.this_device)
                         .and_then(|x| x.enrol_code),
                 ),
-                Ok(_) => Err(IosError::Protocol),
+                Ok(_) => Err(IosError::Mobile(MobileError::Protocol)),
                 Err(IosError::Mobile(MobileError::Server(ServerCode::NotJoined))) => {
                     ok_reply(&None::<String>)
                 }
@@ -463,7 +475,10 @@ impl<P: Platform> Bridge<P> {
             }
             Command::UnlockBiometrics {} => {
                 let (rank, _) = self.biometrics()?;
-                let rank = rank.ok_or(IosError::Method(MethodCode::Unavailable))?;
+                let rank = rank.ok_or(IosError::Mobile(MobileError::Method(
+                    MethodCode::Unavailable,
+                    None,
+                )))?;
                 self.call_methods(&MethodRequest::UnlockWithMethod { rank, pin: None })?;
                 ok_reply(&())
             }
@@ -476,7 +491,7 @@ impl<P: Platform> Bridge<P> {
                     accept_classical_risk: false,
                 })? {
                     MethodReply::Enrolled { rank } => ok_reply(&rank),
-                    _ => Err(IosError::Protocol),
+                    _ => Err(IosError::Mobile(MobileError::Protocol)),
                 }
             }
             Command::RemoveBiometrics {} => {
@@ -498,7 +513,7 @@ impl<P: Platform> Bridge<P> {
                 };
                 match self.call(&request)? {
                     Reply::Value(ApiValue::Text(t)) => ok_reply(&t),
-                    _ => Err(IosError::Protocol),
+                    _ => Err(IosError::Mobile(MobileError::Protocol)),
                 }
             }
             Command::CreateLogin(login) => self.create_login(login),
@@ -514,9 +529,9 @@ impl<P: Platform> Bridge<P> {
             }
             Command::Generate { length, symbols } => {
                 if !(8..=128).contains(&length) {
-                    return Err(IosError::Invalid(
-                        "La longueur doit être comprise entre 8 et 128 caractères.",
-                    ));
+                    return Err(IosError::Mobile(MobileError::Invalid(
+                        "invalid.length_range",
+                    )));
                 }
                 let classes = if symbols {
                     classes::ALL
@@ -525,7 +540,7 @@ impl<P: Platform> Bridge<P> {
                 };
                 match self.call(&Request::Generate { length, classes })? {
                     Reply::Generated(p) => ok_reply(&p),
-                    _ => Err(IosError::Protocol),
+                    _ => Err(IosError::Mobile(MobileError::Protocol)),
                 }
             }
             Command::Totp { locker, id } => match self.call_totp(&TotpRequest::Code {
@@ -538,11 +553,11 @@ impl<P: Platform> Bridge<P> {
                     seconds_left: info.seconds_left,
                     period: info.period,
                 }),
-                _ => Err(IosError::Protocol),
+                _ => Err(IosError::Mobile(MobileError::Protocol)),
             },
             Command::SetTotp { locker, id, input } => {
                 if input.trim().is_empty() || input.len() > MAX_QUERY {
-                    return Err(IosError::Invalid("Clé TOTP vide ou trop longue."));
+                    return Err(IosError::Totp(ErrorCode::InvalidInput));
                 }
                 self.call_totp(&TotpRequest::Set {
                     locker: id16(&locker)?,
@@ -557,7 +572,7 @@ impl<P: Platform> Bridge<P> {
     fn status(&self) -> Result<StatusDto, IosError> {
         let info = match self.call(&Request::Status)? {
             Reply::Status(s) => s,
-            _ => return Err(IosError::Protocol),
+            _ => return Err(IosError::Mobile(MobileError::Protocol)),
         };
         let (biometrics, can_enrol_biometrics) = match info.state {
             VaultState::Absent => (false, false),
@@ -600,7 +615,9 @@ impl<P: Platform> Bridge<P> {
     fn list(&self, query: Option<Zeroizing<String>>) -> Result<Zeroizing<Vec<u8>>, IosError> {
         let query = query.filter(|q| !q.trim().is_empty());
         if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
-            return Err(IosError::Invalid("Recherche trop longue."));
+            return Err(IosError::Mobile(MobileError::Invalid(
+                "invalid.search_too_long",
+            )));
         }
         match self.call(&Request::List {
             query,
@@ -610,7 +627,7 @@ impl<P: Platform> Bridge<P> {
                 let entries: Vec<EntryDto> = entries.into_iter().map(Into::into).collect();
                 ok_reply(&entries)
             }
-            _ => Err(IosError::Protocol),
+            _ => Err(IosError::Mobile(MobileError::Protocol)),
         }
     }
 
@@ -639,7 +656,7 @@ impl<P: Platform> Bridge<P> {
                 locker: id_hex(&locker),
                 id: id_hex(&id),
             }),
-            _ => Err(IosError::Protocol),
+            _ => Err(IosError::Mobile(MobileError::Protocol)),
         }
     }
 
@@ -663,7 +680,7 @@ impl<P: Platform> Bridge<P> {
             selector: target.clone(),
         })? {
             Reply::Sets { urls, .. } => urls,
-            _ => return Err(IosError::Protocol),
+            _ => return Err(IosError::Mobile(MobileError::Protocol)),
         };
         let new_url = nonempty(login.url);
         let mut sets = SetChanges::default();

@@ -107,7 +107,7 @@ hirzla settings --verrouillage 600 --presse-papiers 15
 ### `passwd` { #passwd }
 
 Cambia la contraseña maestra. Se pide la contraseña actual y, después, la nueva dos veces (al
-menos 12 caracteres cuando se introduce en el terminal).
+menos 12 caracteres).
 
 ```text
 hirzla passwd
@@ -218,7 +218,7 @@ hirzla recovery remove
 | --- | --- |
 | `recovery status` | «Kit id : T parts sur N rouvrent le coffre.» (*kit id: T fragmentos de N desbloquean la bóveda*), o la ausencia de kit. |
 | `recovery create T N DOSSIER` | Crea un kit de N fragmentos (16 como máximo) de los que bastan T (2 como mínimo). Escribe los archivos `hirzla-part-<kit>-<i>.hirzla-part` en DOSSIER, legibles solo por usted, sin sobrescribir nunca un archivo. Un kit anterior deja de funcionar. |
-| `recovery unlock PART…` | Desbloquea la bóveda con T fragmentos y, después, pide dos veces una nueva contraseña maestra (al menos 12 caracteres en el terminal). Inicia el núcleo si es necesario. |
+| `recovery unlock PART…` | Desbloquea la bóveda con T fragmentos y, después, pide dos veces una nueva contraseña maestra (al menos 12 caracteres). Inicia el núcleo si es necesario. |
 | `recovery remove` | Retira el kit: sus fragmentos ya no desbloquean la bóveda. |
 
 ```sh

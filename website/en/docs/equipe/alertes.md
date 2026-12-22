@@ -107,7 +107,7 @@ locker to add you again.
 
 ## Unreachable server { #serveur-injoignable }
 
-“Server unreachable, or a secure connection is not possible. Check the address and the network, then try again. Your secrets remain available on this computer.”
+“Server unreachable, or a secure connection is not possible. Check the address and the network, then try again. Your secrets remain available on this device.”
 
 Nothing is lost: your lockers remain readable and editable, and changes are sent at the next
 synchronisation. If the connection fails on a network that works, inform the server
@@ -115,12 +115,7 @@ administrator.
 
 ## The server refuses this workstation { #le-serveur-refuse-ce-poste }
 
-“Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
-son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
-appareils, c'est définitif : il ne recevra plus rien.” (*The server refuses this workstation. If
-your account does not exist yet, send your identity to its administrator, then synchronise. If
-this workstation has been revoked from another of your devices, this is permanent: it will no
-longer receive anything.*)
+“Le serveur refuse cet appareil. Si votre compte n'existe pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si cet appareil a été révoqué depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien.” (*The server refuses this device. If your account does not exist yet, send your identity to its administrator, then sync. If this device was revoked from another of your devices, this is permanent: it will receive nothing more.*)
 
 The server deliberately does not say which of the two causes applies. If your account has just
 been requested, wait for it to be created; if the device has been revoked, add it to your

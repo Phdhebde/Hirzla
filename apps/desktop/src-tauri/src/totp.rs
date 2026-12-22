@@ -13,8 +13,6 @@ use zeroize::Zeroizing;
 use crate::commands::{hex, id16, AppState, SecretRef, State};
 use crate::error::DesktopError;
 
-const REFUSED: &str = "invalid.totp";
-
 /// A code, ready to show: never the TOTP secret.
 #[derive(Clone, Serialize)]
 pub struct TotpCodeDto {
@@ -79,7 +77,7 @@ fn text(value: Zeroizing<String>) -> Result<Zeroizing<String>, DesktopError> {
 
 fn input(value: Zeroizing<String>) -> Result<Zeroizing<String>, DesktopError> {
     if value.trim().is_empty() || value.len() > MAX_TOTP_INPUT {
-        return Err(DesktopError::Invalid(REFUSED));
+        return Err(DesktopError::Totp);
     }
     Ok(value)
 }
@@ -88,7 +86,7 @@ fn input(value: Zeroizing<String>) -> Result<Zeroizing<String>, DesktopError> {
 #[must_use]
 pub fn refusal(code: ErrorCode) -> DesktopError {
     if code == ErrorCode::InvalidInput {
-        DesktopError::Invalid(REFUSED)
+        DesktopError::Totp
     } else {
         DesktopError::Refused(ErrorReply {
             code,

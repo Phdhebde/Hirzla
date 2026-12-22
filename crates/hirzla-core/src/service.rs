@@ -20,8 +20,9 @@ use crate::events::{Event, LockReason, Log, VaultRefusal};
 use crate::generator;
 use crate::origin::origin_host;
 use crate::proto::{
-    ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, LockerEntry, Reply, Request, SaveTarget,
-    Selector, StatusInfo, VaultInfo, VaultMode, VaultState, SUPPORTED_VERSIONS,
+    master_long_enough, ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, LockerEntry, Reply,
+    Request, SaveTarget, Selector, StatusInfo, VaultInfo, VaultMode, VaultState,
+    SUPPORTED_VERSIONS,
 };
 use crate::selfmode::proto::SystemEventKind;
 use crate::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
@@ -189,6 +190,15 @@ fn device_label() -> String {
         end -= 1;
     }
     name[..end].to_owned()
+}
+
+/// Refuses a new master password under the floor (ADR 0097, point 4).
+pub(crate) fn check_master(password: &str) -> Result<(), ErrorReply> {
+    if master_long_enough(password) {
+        Ok(())
+    } else {
+        Err(ErrorReply::new(ErrorCode::PasswordTooShort))
+    }
 }
 
 /// Creates the directories above the vault, private to the user on Unix.
@@ -555,6 +565,8 @@ impl Core {
         {
             return Err(ServerCode::FingerprintMismatch);
         }
+        // Before the identity is taken: another password can still be given.
+        check_master(password).map_err(|e| ServerCode::General(e.code))?;
         let enrolled = self
             .enrolling
             .take()
@@ -879,6 +891,7 @@ impl Core {
         if self.vault.is_some() || self.config.vault_path.exists() {
             return Err(ErrorReply::new(ErrorCode::VaultExists));
         }
+        check_master(password)?;
         create_parent(&self.config.vault_path)?;
         let kdf = match kdf {
             Some(k) => KdfCost::Params {

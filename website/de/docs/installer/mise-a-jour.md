@@ -45,7 +45,7 @@ akzeptiert nur die ausführbaren Dateien aus seinem Manifest. Aktualisieren Sie 
 Browsererweiterung mit der ZIP-Datei derselben Version
 ([Erweiterung](extension.md#mettre-a-jour-lextension)).
 
-Wenn die Anwendung oder `hirzla` direkt nach einem Update „Zugriff verweigert: Diese Anwendung darf nicht mit dem Kern kommunizieren“ anzeigt, läuft noch der Kern der alten Version. Melden Sie sich ab oder
+Wenn die Anwendung oder `hirzla` direkt nach einem Update „Zugriff verweigert: Dieses Programm darf nicht mit dem Kern kommunizieren“ anzeigt, läuft noch der Kern der alten Version. Melden Sie sich ab oder
 starten Sie den Rechner neu.
 
 !!! warning "Einschränkung"

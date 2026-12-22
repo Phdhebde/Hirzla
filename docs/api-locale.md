@@ -427,9 +427,24 @@ ADR 0026).
 | 15 | `Busy` | Trop de connexions | — |
 | 16 | `Corrupt` | Coffre corrompu ou altéré | — |
 | 17 | `Internal` | Défaillance interne | — |
+| 18 | `PasswordTooShort` (v20) | Nouveau mot de passe maître de moins de 12 caractères (§ 7.1) | — |
 
 Une erreur ne contient jamais de donnée secrète ni de détail utile à un attaquant (pas de
 chemin, pas de cause cryptographique). Un code n'est jamais réutilisé.
+
+Le texte montré à l'utilisateur pour chaque refus, dans les cinq langues, est le même pour tous
+les clients : `hirzla_core::messages` (ADR 0096 § 1). Un client peut y ajouter un geste qui lui
+est propre (une commande à taper), jamais une autre formulation.
+
+### 7.1 Longueur du mot de passe maître
+
+Un nouveau mot de passe maître compte au moins **12 caractères** (`MIN_MASTER_CHARS`, ADR 0097
+point 4), c'est-à-dire 12 points de code Unicode après la normalisation NFC que le coffre lui
+applique (`format.md`) : un même mot de passe compte pareil quel que soit le clavier. Le noyau
+refuse un mot de passe plus court par `PasswordTooShort` à `Init`, `DeviceEnrolFinish`,
+`ChangePassword` et `RecoveryUnlock`, avant tout effet : rien n'est créé, le coffre reste
+verrouillé, l'inscription en cours est gardée, aucun essai n'est compté. `Unlock` n'est jamais
+concerné : un coffre créé avant cette règle s'ouvre avec son mot de passe.
 
 ## 8. Journal du noyau
 
@@ -499,7 +514,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **19** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **20** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
 - La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
 - La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 5. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
 - La version 17 ajoute `VaultErase` (17) (§ 26, ADR 0091). Elle ne change rien aux autres opérations ; dans une requête d'une version antérieure : `UnknownOperation`. Un client n'envoie la version 17 que pour `VaultErase` ; un noyau plus ancien répond `UnsupportedVersion`, et le client dit que ce noyau ne sait pas supprimer un coffre.
@@ -604,7 +620,7 @@ Décisions : ADR 0024. Code : `apps/desktop`.
   toutes les trois secondes. Une connexion perdue après ce durcissement ne peut pas être
   rouverte sous Linux : l'application demande alors à être redémarrée.
 - Requêtes : `Status` (sondage), `Init` (sans paramètres : calibrage par le noyau ; mot de
-  passe d'au moins 12 caractères exigé par l'application), `Unlock`, `Lock`, `List`, `Read`
+  passe d'au moins 12 caractères, § 7.1), `Unlock`, `Lock`, `List`, `Read`
   (révélation d'un champ, ou copie faite par le processus Rust sans passer par la vue web),
   `Create`, `Update`, `Delete`, `Generate`. Un `Create` par ligne pour l'import CSV.
 - Adresses et étiquettes (§ 24) : le formulaire de modification lit `ReadSets` et envoie la
@@ -1351,7 +1367,7 @@ cryptographique ; le journal du noyau n'écrit que l'opération et le nom du ré
 | `recovery remove` | `RecoveryRemove` |
 
 `N` de `--version` est le numéro qu'affiche `history` : 1 pour la version actuelle, puis en
-remontant le temps (l'application de poste numérote de même). Un nouveau mot de passe tapé au terminal doit compter au moins 12 caractères.
+remontant le temps (l'application de poste numérote de même). Un nouveau mot de passe maître compte au moins 12 caractères, tapé au terminal ou lu sur l'entrée standard (§ 7.1).
 
 ### 16.6 Points ouverts
 

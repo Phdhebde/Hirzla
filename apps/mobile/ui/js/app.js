@@ -11,6 +11,8 @@ translateDom();
 /** @type {(cmd: string, args?: object) => Promise<any>} */
 // @ts-ignore -- injected by Tauri (withGlobalTauri)
 const invoke = window.__TAURI__.core.invoke;
+// The refusals and the fingerprint prompts, written by the Rust side, take the same language.
+invoke("set_language", { language: locale() }).catch(() => {});
 
 /** @param {string} id */
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));

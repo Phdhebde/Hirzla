@@ -35,7 +35,7 @@ Questi ADR non sono decisi, o non lo sono del tutto:
 | 0084 | Approvazione da parte di un dispositivo prima del dissigillo | proposto, non è implementato nulla |
 | 0091 | Eliminare una cassaforte, parte B (uscita dal server) | parte A accettata e distribuita, parte B proposta |
 | 0093 | Quote e arresto di `hirzlad` | proposto; punti da 1 a 3, 6 e 7 implementati, punti 4 e 5 da decidere |
-| 0097 | Codice non collegato, prova di coerenza, lunghezza della password principale | proposto, nulla di implementato |
+| 0097 | Codice non collegato, prova di coerenza, lunghezza della password principale | punto 4 (12 caratteri, imposti dal nucleo) accettato e implementato; punti da 1 a 3 proposti |
 
 Accettati con riserva: 0011 e 0088 «in linea di principio»; da 0051 a 0056 e 0061
 «raccomandazione implementata, da confermare da parte del manutentore». Accettati ma non
@@ -136,7 +136,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030.
 | [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Aggiornamento da una fonte configurata | accettato (2026-12-08) | Disattivato per impostazione predefinita; avviso di versione firmato con la chiave dell'editore; rilasciato nella 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licenza: solo AGPL 3.0 o successiva, fine della licenza commerciale | accettato (2026-12-12), sostituisce 0074 | Una sola licenza; CLA mantenuto. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Lingue dell'interfaccia | accettato (2026-12-12) | Francese, inglese, spagnolo, italiano e tedesco; rilasciato nella 2.3.0, app mobili in francese. |
-| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Codice specificato ma non collegato, prova di coerenza e lunghezza della password principale | **proposto** | Togliere dalle build il codice senza chiamanti e imporre almeno 12 caratteri nel nucleo. |
+| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Codice specificato ma non collegato, prova di coerenza e lunghezza della password principale | **accettato in parte** | Togliere dalle build il codice senza chiamanti e imporre almeno 12 caratteri nel nucleo. |
 
 ## Lacune nella numerazione { #trous-de-numerotation }
 

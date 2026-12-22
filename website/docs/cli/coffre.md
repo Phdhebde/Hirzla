@@ -107,7 +107,7 @@ hirzla settings --verrouillage 600 --presse-papiers 15
 ### `passwd`
 
 Change le mot de passe maître. Le mot de passe actuel est demandé, puis le nouveau deux fois
-(12 caractères au moins quand il est saisi au terminal).
+(12 caractères au moins).
 
 ```text
 hirzla passwd
@@ -218,7 +218,7 @@ hirzla recovery remove
 | --- | --- |
 | `recovery status` | « Kit id : T parts sur N rouvrent le coffre. », ou l'absence de kit. |
 | `recovery create T N DOSSIER` | Crée un kit de N parts (16 au plus) dont T suffisent (2 au moins). Écrit les fichiers `hirzla-part-<kit>-<i>.hirzla-part` dans DOSSIER, lisibles par vous seul, sans jamais écraser un fichier. Un ancien kit cesse de fonctionner. |
-| `recovery unlock PART…` | Ouvre le coffre avec T parts, puis demande deux fois un nouveau mot de passe maître (12 caractères au moins au terminal). Démarre le noyau si besoin. |
+| `recovery unlock PART…` | Ouvre le coffre avec T parts, puis demande deux fois un nouveau mot de passe maître (12 caractères au moins). Démarre le noyau si besoin. |
 | `recovery remove` | Retire le kit : ses parts n'ouvrent plus le coffre. |
 
 ```sh

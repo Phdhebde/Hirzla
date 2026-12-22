@@ -58,7 +58,7 @@ pub fn call(input: &[u8]) -> Zeroizing<Vec<u8>> {
     }
     match APP.get() {
         Some(bridge) => bridge.handle(input),
-        None => error_reply(&IosError::CoreNotRunning),
+        None => error_reply(&IosError::Mobile(MobileError::CoreNotRunning)),
     }
 }
 
@@ -82,12 +82,10 @@ pub struct Threads {
 
 impl Threads {
     fn new(dir: PathBuf) -> Result<Threads, IosError> {
-        let failed = |m: &str| IosError::CoreFailed(m.to_owned());
         if !dir.is_absolute() {
-            return Err(failed("répertoire de l'application invalide."));
+            return Err(IosError::CoreDirectory);
         }
-        std::fs::create_dir_all(&dir)
-            .map_err(|_| failed("répertoire de l'application illisible."))?;
+        std::fs::create_dir_all(&dir).map_err(|_| IosError::CoreDirectory)?;
         Ok(Threads {
             dir,
             running: Mutex::new(Vec::new()),

@@ -13,6 +13,7 @@ workspace = true
 [dependencies]
 hirzla-core = { path = "../../../crates/hirzla-core" }
 hirzla-crypto = { path = "../../../crates/hirzla-crypto" }
+hirzla-i18n = { path = "../../../crates/hirzla-i18n" }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"

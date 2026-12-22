@@ -83,8 +83,8 @@ par un canal local et ne reçoit que le secret demandé.
 
 Seules ces commandes démarrent le noyau s'il ne tourne pas : `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` et `coffres supprimer`. Les autres répondent « le noyau n'est pas démarré.
-Ouvrez le coffre avec « hirzla unlock » ». `lock`, `status` et `stop` répondent sans erreur
+`coffres enroler` et `coffres supprimer`. Les autres répondent « Le noyau Hirzla n'est pas
+démarré ou ne répond pas. Relancez Hirzla, puis réessayez. Commande : « hirzla unlock ». » `lock`, `status` et `stop` répondent sans erreur
 quand le noyau est arrêté.
 
 La CLI, l'application, l'hôte natif et le noyau d'un même poste doivent être de la même
@@ -148,8 +148,9 @@ Aucun secret n'est accepté en argument : il apparaîtrait dans la liste des pro
 - `coffres supprimer`, `coffres enroler` et `appareil ajouter` exigent un terminal.
   `dossier supprimer` et `appareil revoquer` hors terminal exigent `--oui`.
 
-`passwd` et `recovery unlock` exigent un nouveau mot de passe maître de 12 caractères au moins
-quand il est saisi au terminal. Voir [Choisir un mot de passe maître](../guides/mot-de-passe-maitre.md).
+`passwd` et `recovery unlock` exigent un nouveau mot de passe maître de 12 caractères au moins,
+comme `init` et `coffres creer` : le noyau refuse un mot de passe plus court, même lu sur
+l'entrée standard. L'ouverture d'un coffre existant n'est pas concernée. Voir [Choisir un mot de passe maître](../guides/mot-de-passe-maitre.md).
 
 ## Presse-papiers
 

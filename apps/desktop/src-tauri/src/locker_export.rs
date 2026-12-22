@@ -9,12 +9,11 @@ use hirzla_core::locker_export::proto::{
     ExportCode, ExportReply, ExportRequest, MAX_LOCKER_NAME, MAX_PATH,
 };
 use hirzla_core::proto::{ErrorCode, ErrorReply, MAX_PASSWORD};
-use hirzla_vault::export::{MIN_PASSWORD_CHARS, MIN_PASSWORD_DISTINCT};
 use serde::Serialize;
 use zeroize::Zeroizing;
 
 use crate::commands::{guard, hex, id16, on_main_thread, AppState, State};
-use crate::error::{refusal_message, DesktopError};
+use crate::error::DesktopError;
 use crate::i18n;
 
 /// Extension of an export file.
@@ -61,28 +60,6 @@ pub fn refusal(code: ExportCode) -> DesktopError {
         }
         ExportCode::General(c) => DesktopError::Refused(ErrorReply::new(c)),
         other => DesktopError::Export(other),
-    }
-}
-
-/// Message for a refusal of an export request, in the language of the interface.
-#[must_use]
-pub fn message(code: ExportCode) -> String {
-    match code {
-        ExportCode::PasswordWeak => i18n::fmt(
-            "export.password_weak",
-            &[
-                ("chars", &MIN_PASSWORD_CHARS),
-                ("distinct", &MIN_PASSWORD_DISTINCT),
-            ],
-        ),
-        ExportCode::KeyRejected => i18n::t("export.key_rejected"),
-        ExportCode::Malformed => i18n::t("export.malformed"),
-        ExportCode::TooLarge => i18n::t("export.too_large"),
-        ExportCode::FileExists => i18n::t("export.file_exists"),
-        ExportCode::Unsupported => i18n::t("export.unsupported"),
-        ExportCode::General(ErrorCode::NotFound) => i18n::t("export.not_found"),
-        ExportCode::General(ErrorCode::InvalidInput) => i18n::t("export.invalid_input"),
-        ExportCode::General(c) => refusal_message(&ErrorReply::new(c)),
     }
 }
 

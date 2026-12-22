@@ -9,8 +9,9 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use hirzla_core::proto::{
-    classes, ApiValue, ListEntry, LockerEntry, Reply, Request, Selector, SetChanges, StatusInfo,
-    VaultState, GENERATE_LENGTH, MAX_FIELDS, MAX_ITEMS, MAX_PASSWORD, MAX_QUERY, MAX_TEXT,
+    classes, master_long_enough, ApiValue, ErrorCode, ErrorReply, ListEntry, LockerEntry, Reply,
+    Request, Selector, SetChanges, StatusInfo, VaultState, GENERATE_LENGTH, MAX_FIELDS, MAX_ITEMS,
+    MAX_PASSWORD, MAX_QUERY, MAX_TEXT,
 };
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::model::Id16;
@@ -25,8 +26,6 @@ use crate::import::{self, ImportReport};
 use crate::link::CoreLink;
 use crate::vaults::Vaults;
 
-/// Shortest master password accepted when creating a vault, in characters.
-pub const MIN_MASTER_CHARS: usize = 12;
 /// Longest URL and longest tag the vault keeps (`docs/format.md` § 8.2).
 const MAX_URL: usize = 2048;
 const MAX_TAG: usize = 128;
@@ -625,8 +624,10 @@ impl AppState {
         confirmation: Zeroizing<String>,
     ) -> Result<(), DesktopError> {
         check_master(&password)?;
-        if password.chars().count() < MIN_MASTER_CHARS {
-            return Err(DesktopError::Invalid("invalid.master_password_short"));
+        if !master_long_enough(&password) {
+            return Err(DesktopError::Refused(ErrorReply::new(
+                ErrorCode::PasswordTooShort,
+            )));
         }
         if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
             return Err(DesktopError::Mismatch);

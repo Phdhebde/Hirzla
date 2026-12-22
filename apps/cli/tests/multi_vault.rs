@@ -300,7 +300,7 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
         (["coffres", "ajouter", "autre", a_str], "déjà inscrit"),
         (
             ["coffres", "ajouter", long.as_str(), a_str],
-            "nom de coffre refusé",
+            "Nom de coffre refusé",
         ),
         (
             ["coffres", "ajouter", "absent", absent.to_str().unwrap()],
@@ -316,15 +316,15 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
         ),
         (
             ["coffres", "renommer", "inconnu", "y"],
-            "aucun coffre ne porte ce nom",
+            "Aucun coffre ne porte ce nom",
         ),
     ] {
         let err = fails(&s.run(&args, None));
         assert!(err.contains(message), "{args:?}: {err}");
     }
-    assert!(fails(&s.run(&["coffres", "defaut", "inconnu"], None)).contains("aucun coffre"));
-    assert!(fails(&s.run(&["coffres", "retirer", "inconnu"], None)).contains("aucun coffre"));
-    assert!(fails(&s.run(&["--coffre", "inconnu", "ls"], None)).contains("aucun coffre"));
+    assert!(fails(&s.run(&["coffres", "defaut", "inconnu"], None)).contains("Aucun coffre"));
+    assert!(fails(&s.run(&["coffres", "retirer", "inconnu"], None)).contains("Aucun coffre"));
+    assert!(fails(&s.run(&["--coffre", "inconnu", "ls"], None)).contains("Aucun coffre"));
     assert_eq!(std::fs::read(s.registry()).unwrap(), before);
 
     // No core runs yet, and listing starts none.
@@ -346,7 +346,7 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
         "{listing}"
     );
     assert!(line_of(&listing, "Client X").ends_with(b_str), "{listing}");
-    assert!(fails(&s.run(&["ls"], None)).contains("noyau n'est pas démarré"));
+    assert!(fails(&s.run(&["ls"], None)).contains("noyau Hirzla n'est pas démarré"));
     let status = ok(&s.run(&["--coffre", "perso", "status"], None));
     assert!(
         status.contains("Coffre « perso »") && status.contains("arrêté"),
@@ -359,7 +359,7 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
     ok(&s.run(&["unlock"], Some(MASTER_A)));
     // The password of one vault does not open the other.
     let err = fails(&s.run(&["--coffre", "client x", "unlock"], Some(MASTER_A)));
-    assert!(err.contains("déverrouillage refusé"), "{err}");
+    assert!(err.contains("Déverrouillage refusé"), "{err}");
     ok(&s.run(&["--coffre", "client x", "unlock"], Some(MASTER_B)));
 
     let listing = ok(&s.run(&["coffres"], None));
@@ -432,7 +432,7 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
     assert!(renamed.contains("lisible sans déverrouiller"), "{renamed}");
     s.started("client");
     assert!(ok(&s.run(&["--coffre", "client", "ls"], None)).contains("Client-VPN"));
-    assert!(fails(&s.run(&["--coffre", "Client X", "ls"], None)).contains("aucun coffre"));
+    assert!(fails(&s.run(&["--coffre", "Client X", "ls"], None)).contains("Aucun coffre"));
     ok(&s.run(&["coffres", "defaut", "client"], None));
     assert!(ok(&s.run(&["ls"], None)).contains("Client-VPN"));
     let listing = ok(&s.run(&["coffres"], None));
@@ -460,7 +460,7 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
     std::fs::rename(&a, &saved).unwrap();
     std::fs::copy(&b, &a).unwrap();
     let err = fails(&s.run(&["--coffre", "perso", "unlock"], Some(MASTER_B)));
-    assert!(err.contains("n'est plus le coffre inscrit"), "{err}");
+    assert!(err.contains("n'est pas le coffre inscrit"), "{err}");
     // Its file gone: said as well, and no vault is created in its place.
     std::fs::remove_file(&a).unwrap();
     let err = fails(&s.run(&["--coffre", "perso", "unlock"], Some(MASTER_A)));
@@ -488,7 +488,7 @@ fn two_vaults_are_open_at_the_same_time_in_two_cores() {
         "{removed}"
     );
     assert!(b.is_file());
-    assert!(fails(&s.run(&["--coffre", "client", "ls"], None)).contains("aucun coffre"));
+    assert!(fails(&s.run(&["--coffre", "client", "ls"], None)).contains("Aucun coffre"));
     // No default vault any more, but a single vault left: it is the one meant.
     let listing = ok(&s.run(&["coffres"], None));
     assert!(!listing.contains("client"), "{listing}");
@@ -810,7 +810,7 @@ fn a_vault_of_more_is_created_through_a_provisional_core() {
     );
     assert!(line_of(&listing, "perso").ends_with(a_str), "{listing}");
     // The password given at the creation opens it; another one does not.
-    assert!(fails(&s.run(&["unlock"], Some(MASTER_B))).contains("déverrouillage refusé"));
+    assert!(fails(&s.run(&["unlock"], Some(MASTER_B))).contains("Déverrouillage refusé"));
     ok(&s.run(&["unlock"], Some(MASTER_A)));
     ok(&s.run(&["set", "Perso-Banque"], Some(SECRET_A)));
 
@@ -870,7 +870,7 @@ fn a_vault_of_more_is_created_through_a_provisional_core() {
         ),
         (
             ["coffres", "creer", long.as_str(), free_str],
-            "nom de coffre refusé",
+            "Nom de coffre refusé",
         ),
     ] {
         let err = fails(&s.run(&args, Some(MASTER_A)));
@@ -929,7 +929,7 @@ fn a_vault_created_before_a_refused_join_is_registered() {
     );
     s.started("société");
     let err = fails(&out);
-    assert!(err.contains("lien d'invitation non valide"), "{err}");
+    assert!(err.contains("Lien d'invitation non valide"), "{err}");
     assert!(err.contains("créé et inscrit, sans serveur"), "{err}");
     let said = String::from_utf8(out.stdout.clone()).unwrap();
     assert!(said.contains("« société » créé et inscrit"), "{said}");

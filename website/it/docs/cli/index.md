@@ -84,9 +84,10 @@ attraverso un canale locale e riceve soltanto il segreto richiesto.
 
 Solo questi comandi avviano il nucleo se non è in esecuzione: `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` e `coffres supprimer`. Gli altri rispondono «le noyau n'est pas démarré.
-Ouvrez le coffre avec « hirzla unlock »» (*il nucleo non è avviato. Apra la cassaforte con
-«hirzla unlock»*). `lock`, `status` e `stop` rispondono senza errore quando il nucleo è fermo.
+`coffres enroler` e `coffres supprimer`. Gli altri rispondono «Le noyau Hirzla n'est pas
+démarré ou ne répond pas. Relancez Hirzla, puis réessayez. Commande : « hirzla unlock ».»
+(*Il nucleo di Hirzla non è avviato o non risponde. Riavvii Hirzla, poi riprovi.
+Comando: «hirzla unlock».*). `lock`, `status` e `stop` rispondono senza errore quando il nucleo è fermo.
 
 La CLI, l'applicazione, l'host nativo e il nucleo di una stessa postazione devono avere la stessa
 versione. Dopo un aggiornamento, un vecchio nucleo ancora in esecuzione rifiuta i nuovi client
@@ -149,8 +150,9 @@ Nessun segreto è accettato come argomento: comparirebbe nell'elenco dei process
 - `coffres supprimer`, `coffres enroler` e `appareil ajouter` richiedono un terminale.
   `dossier supprimer` e `appareil revoquer` fuori da un terminale richiedono `--oui`.
 
-`passwd` e `recovery unlock` richiedono una nuova password principale di almeno 12 caratteri
-quando viene digitata al terminale. Vedere [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
+`passwd` e `recovery unlock` richiedono una nuova password principale di almeno 12 caratteri,
+come `init` e `coffres creer`: il nucleo rifiuta una password più corta, anche se letta dallo
+standard input. Lo sblocco di una cassaforte esistente non è interessato. Vedere [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
 
 ## Appunti { #presse-papiers }
 

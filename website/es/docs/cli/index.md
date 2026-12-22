@@ -82,9 +82,10 @@ un canal local y solo recibe el secreto solicitado.
 
 Solo estos comandos inician el núcleo si no está en ejecución: `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` y `coffres supprimer`. Los demás responden «le noyau n'est pas démarré.
-Ouvrez le coffre avec « hirzla unlock »» (*el núcleo no está iniciado; abra la bóveda con
-«hirzla unlock»*). `lock`, `status` y `stop` responden sin error cuando el núcleo está detenido.
+`coffres enroler` y `coffres supprimer`. Los demás responden «Le noyau Hirzla n'est pas
+démarré ou ne répond pas. Relancez Hirzla, puis réessayez. Commande : « hirzla unlock ».»
+(*El núcleo de Hirzla no está iniciado o no responde. Reinicie Hirzla y vuelva a intentarlo.
+Comando: «hirzla unlock».*). `lock`, `status` y `stop` responden sin error cuando el núcleo está detenido.
 
 La CLI, la aplicación, el host nativo y el núcleo de un mismo equipo deben tener la misma
 versión. Tras una actualización, un núcleo antiguo que siga en ejecución rechaza los nuevos
@@ -147,8 +148,9 @@ No se acepta ningún secreto como argumento: aparecería en la lista de procesos
 - `coffres supprimer`, `coffres enroler` y `appareil ajouter` exigen un terminal.
   `dossier supprimer` y `appareil revoquer` fuera de un terminal exigen `--oui`.
 
-`passwd` y `recovery unlock` exigen una nueva contraseña maestra de al menos 12 caracteres
-cuando se introduce en el terminal. Consulte [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
+`passwd` y `recovery unlock` exigen una nueva contraseña maestra de al menos 12 caracteres,
+al igual que `init` y `coffres creer`: el núcleo rechaza una contraseña más corta, incluso si se
+lee de la entrada estándar. El desbloqueo de una bóveda existente no se ve afectado. Consulte [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
 
 ## Portapapeles { #presse-papiers }
 

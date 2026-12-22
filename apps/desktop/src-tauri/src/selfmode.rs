@@ -9,7 +9,7 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use hirzla_core::proto::{ApiValue, MAX_PASSWORD};
+use hirzla_core::proto::{master_long_enough, ApiValue, ErrorCode, ErrorReply, MAX_PASSWORD};
 use hirzla_core::selfmode::proto::{
     ImportReport, RecoveryInfo, SelfReply, SelfRequest, SettingsArgs, SystemEventKind, VersionInfo,
     MAX_PATH,
@@ -24,7 +24,6 @@ use zeroize::Zeroizing;
 
 use crate::commands::{
     check_master, guard, hex, on_main_thread, AppState, FieldName, SecretRef, State,
-    MIN_MASTER_CHARS,
 };
 use crate::error::DesktopError;
 use crate::i18n;
@@ -212,8 +211,10 @@ fn check_new_master(
     confirmation: Zeroizing<String>,
 ) -> Result<(), DesktopError> {
     check_master(password)?;
-    if password.chars().count() < MIN_MASTER_CHARS {
-        return Err(DesktopError::Invalid("invalid.master_password_short"));
+    if !master_long_enough(password) {
+        return Err(DesktopError::Refused(ErrorReply::new(
+            ErrorCode::PasswordTooShort,
+        )));
     }
     if !hirzla_crypto::util::constant_time_eq(password.as_bytes(), confirmation.as_bytes()) {
         return Err(DesktopError::Mismatch);

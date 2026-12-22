@@ -108,7 +108,7 @@ hirzla settings --verrouillage 600 --presse-papiers 15
 ### `passwd` { #passwd }
 
 Changes the master password. The current password is requested, then the new one twice (at
-least 12 characters when it is entered at the terminal).
+least 12 characters).
 
 ```text
 hirzla passwd
@@ -219,7 +219,7 @@ hirzla recovery remove
 | --- | --- |
 | `recovery status` | “Kit id : T parts sur N rouvrent le coffre.” (*Kit id: T shares out of N unlock the vault.*), or that there is no kit. |
 | `recovery create T N DOSSIER` | Creates a kit of N shares (16 at most) of which T are enough (at least 2). Writes the files `hirzla-part-<kit>-<i>.hirzla-part` to DOSSIER, readable only by you, never overwriting a file. Any previous kit stops working. |
-| `recovery unlock PART…` | Unlocks the vault with T shares, then asks twice for a new master password (at least 12 characters at the terminal). Starts the core if needed. |
+| `recovery unlock PART…` | Unlocks the vault with T shares, then asks twice for a new master password (at least 12 characters). Starts the core if needed. |
 | `recovery remove` | Removes the kit: its shares no longer unlock the vault. |
 
 ```sh

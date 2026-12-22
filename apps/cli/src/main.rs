@@ -14,6 +14,7 @@ mod clipboard;
 mod connections;
 mod folders;
 mod locker_export;
+mod messages;
 mod methods;
 mod org;
 mod policy_file;
@@ -31,12 +32,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use hirzla_core::auth::ServerRefusal;
 use hirzla_core::client::router::{Route, RouteError, VaultRouter};
 use hirzla_core::client::{sibling_core, Client, ClientError};
 use hirzla_core::proto::{
-    ApiValue, ErrorCode, ErrorReply, KdfParams, ListEntry, Reply, Request, Selector, SetChanges,
-    StatusInfo, VaultState, MAX_PASSWORD,
+    ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector, SetChanges, StatusInfo,
+    VaultState, MAX_PASSWORD,
 };
 use hirzla_core::registry::RegistryError;
 use hirzla_core::transport::Endpoint;
@@ -82,86 +82,13 @@ fn main() -> ExitCode {
 // Messages
 // -----------------------------------------------------------------------------------------
 
-fn refusal_message(e: &ErrorReply) -> String {
-    match e.code {
-        ErrorCode::Malformed => tr!("refusal.malformed"),
-        ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => {
-            tr!("refusal.unsupported_version")
-        }
-        ErrorCode::Unauthorized => tr!("refusal.unauthorized"),
-        ErrorCode::NoVault => tr!("refusal.no_vault"),
-        ErrorCode::VaultExists => tr!("refusal.vault_exists"),
-        ErrorCode::Locked => tr!("refusal.locked"),
-        ErrorCode::AlreadyUnlocked => tr!("refusal.already_unlocked"),
-        ErrorCode::UnlockFailed => tr!("refusal.unlock_failed"),
-        ErrorCode::Throttled => tr!("refusal.throttled", s = e.retry_after_s.unwrap_or(1)),
-        ErrorCode::NotFound => tr!("refusal.not_found"),
-        ErrorCode::Ambiguous => tr!("refusal.ambiguous"),
-        ErrorCode::InvalidInput => tr!("refusal.invalid_input"),
-        ErrorCode::Unsupported => tr!("refusal.unsupported"),
-        ErrorCode::Busy => tr!("refusal.busy"),
-        ErrorCode::Corrupt => tr!("refusal.corrupt"),
-        ErrorCode::Internal => tr!("refusal.internal"),
-        ErrorCode::PolicyEnforced => tr!("refusal.policy_enforced"),
-        ErrorCode::AccountExpired => match e.detail {
-            Some(t) => tr!("refusal.account_expired_on", date = selfmode::date(t)),
-            None => tr!("refusal.account_expired"),
-        },
-        ErrorCode::PolicyUnreadable => tr!("refusal.policy_unreadable"),
-    }
-}
-
-fn client_message(e: &ClientError) -> String {
-    match e {
-        ClientError::NotRunning => tr!("client.not_running"),
-        ClientError::UnsafeEndpoint => tr!("client.unsafe_endpoint"),
-        ClientError::UntrustedCore(ServerRefusal::SignatureNotAccepted) => {
-            tr!("client.signature_not_accepted")
-        }
-        ClientError::UntrustedCore(_) => tr!("client.untrusted_core"),
-        ClientError::Refused(r) => refusal_message(r),
-        ClientError::Protocol => tr!("client.protocol"),
-        ClientError::Io(_) => tr!("client.io"),
-    }
-}
-
 /// The reply of a request of a family, or the text of its refusal (`refusal`) or of the
 /// client error.
 fn family<T, C>(
     result: Result<Result<T, C>, ClientError>,
     refusal: impl FnOnce(C) -> String,
 ) -> Result<T, String> {
-    result.map_err(|e| client_message(&e))?.map_err(refusal)
-}
-
-fn registry_message(e: RegistryError) -> String {
-    match e {
-        RegistryError::Malformed => tr!("registry.malformed"),
-        RegistryError::SymlinkInPath => tr!("registry.symlink"),
-        RegistryError::NotPrivate => tr!("registry.not_private"),
-        RegistryError::TooManyVaults => tr!("registry.too_many"),
-        RegistryError::InvalidAlias => tr!("registry.invalid_alias"),
-        RegistryError::InvalidPath => tr!("registry.invalid_path"),
-        RegistryError::DuplicateAlias => tr!("registry.duplicate_alias"),
-        RegistryError::DuplicateVault => tr!("registry.duplicate_vault"),
-        RegistryError::UnknownAlias => tr!("registry.unknown_alias"),
-        RegistryError::NoVault => tr!("registry.no_vault"),
-        RegistryError::NotAVault => tr!("registry.not_a_vault"),
-        RegistryError::VaultMismatch => tr!("registry.vault_mismatch"),
-        RegistryError::Io => tr!("registry.io"),
-    }
-}
-
-fn route_message(e: &RouteError) -> String {
-    match e {
-        RouteError::Registry(e) => registry_message(*e),
-        RouteError::UnknownAlias => registry_message(RegistryError::UnknownAlias),
-        RouteError::NoDefault => tr!("route.no_default"),
-        RouteError::NoEndpoint => tr!("route.no_endpoint"),
-        RouteError::WrongVault => tr!("route.wrong_vault"),
-        RouteError::CoreNotStarted => tr!("route.core_not_started"),
-        RouteError::Client(e) => client_message(e),
-    }
+    result.map_err(|e| messages::client(&e))?.map_err(refusal)
 }
 
 fn type_name(t: u64) -> String {
@@ -247,11 +174,11 @@ impl Session {
                 (Some(router), alias) => match router.route(alias.as_deref()) {
                     Ok(route) => route,
                     Err(RouteError::NoDefault) => return Err(vaults::no_default_message(&router)),
-                    Err(e) => return Err(route_message(&e)),
+                    Err(e) => return Err(messages::route(&e)),
                 },
                 // No configuration directory, hence no registry: the single vault, as before.
                 (None, None) => Route::unregistered(default_endpoint()?, true, Vec::new()),
-                (None, Some(_)) => return Err(registry_message(RegistryError::Io)),
+                (None, Some(_)) => return Err(messages::registry(RegistryError::Io)),
             }
         };
         Ok(Session {
@@ -277,7 +204,7 @@ impl Session {
         } else {
             self.route.connect(Some(&self.core))
         }
-        .map_err(|e| route_message(&e))?;
+        .map_err(|e| messages::route(&e))?;
         let _ = hirzla_keystore::platform::harden_process();
         Ok(client)
     }
@@ -295,13 +222,13 @@ impl Session {
 }
 
 fn call(client: &mut Client, request: &Request) -> Result<Reply, String> {
-    client.call(request).map_err(|e| client_message(&e))
+    client.call(request).map_err(|e| messages::client(&e))
 }
 
 fn status(client: &mut Client) -> Result<StatusInfo, String> {
     match call(client, &Request::Status)? {
         Reply::Status(s) => Ok(s),
-        _ => Err(tr!("client.protocol")),
+        _ => Err(messages::protocol()),
     }
 }
 
@@ -314,7 +241,7 @@ fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<Lis
         },
     )? {
         Reply::List { entries, .. } => Ok(entries),
-        _ => Err(tr!("client.protocol")),
+        _ => Err(messages::protocol()),
     }
 }
 
@@ -440,10 +367,10 @@ fn run(args: &Args) -> Result<(), String> {
                 return Err(if session.route.entry.is_some() {
                     tr!("main.init_exists")
                 } else {
-                    refusal_message(&ErrorReply::new(ErrorCode::VaultExists))
+                    messages::refused(ErrorCode::VaultExists)
                 });
             }
-            let password = term::read_secret(&tr!("prompt.new_master"), true, MAX_PASSWORD)?;
+            let password = selfmode::new_password(&tr!("prompt.new_master"))?;
             call(
                 &mut c,
                 &Request::Init {
@@ -461,9 +388,7 @@ fn run(args: &Args) -> Result<(), String> {
                     say(&tr!("main.already_unlocked"));
                     return Ok(());
                 }
-                VaultState::Absent => {
-                    return Err(refusal_message(&ErrorReply::new(ErrorCode::NoVault)))
-                }
+                VaultState::Absent => return Err(messages::refused(ErrorCode::NoVault)),
                 VaultState::Locked => {}
             }
             let password = term::read_secret(&tr!("prompt.master"), false, MAX_PASSWORD)?;
@@ -473,7 +398,7 @@ fn run(args: &Args) -> Result<(), String> {
                 Err(ClientError::Refused(e)) if e.code == ErrorCode::Unsupported => {
                     return Err(tr!("main.bound_elsewhere"));
                 }
-                Err(e) => return Err(client_message(&e)),
+                Err(e) => return Err(messages::client(&e)),
             }
             let s = status(&mut c)?;
             say(&tr!("main.unlocked", s = s.auto_lock_s));
@@ -486,7 +411,7 @@ fn run(args: &Args) -> Result<(), String> {
                 say(&tr!("main.locked_stopped"));
                 Ok(())
             }
-            Err(e) => Err(route_message(&e)),
+            Err(e) => Err(messages::route(&e)),
             Ok(mut c) => {
                 call(&mut c, &Request::Lock)?;
                 say(&tr!("main.locked"));
@@ -501,7 +426,7 @@ fn run(args: &Args) -> Result<(), String> {
                 say(&tr!("main.status_stopped"));
                 Ok(())
             }
-            Err(e) => Err(route_message(&e)),
+            Err(e) => Err(messages::route(&e)),
             Ok(mut c) => {
                 let s = status(&mut c)?;
                 if let Some(line) = session.vault_line() {
@@ -535,7 +460,7 @@ fn run(args: &Args) -> Result<(), String> {
                 say(&tr!("main.core_not_running"));
                 Ok(())
             }
-            Err(e) => Err(route_message(&e)),
+            Err(e) => Err(messages::route(&e)),
             Ok(mut c) => {
                 call(&mut c, &Request::Shutdown)?;
                 say(&tr!("main.stopped"));
@@ -579,7 +504,7 @@ fn run(args: &Args) -> Result<(), String> {
                 Reply::Value(ApiValue::Bool(b)) => {
                     Zeroizing::new(if b { "oui" } else { "non" }.to_owned())
                 }
-                _ => return Err(tr!("client.protocol")),
+                _ => return Err(messages::protocol()),
             };
             let clear_s = status(&mut c)?.clipboard_clear_s;
             deliver(&value, *stdout, clear_s)
@@ -588,11 +513,11 @@ fn run(args: &Args) -> Result<(), String> {
             let mut c = session.connect(true)?;
             let generated = match c.call(&Request::GenerateWith { spec: spec.clone() }) {
                 Ok(Reply::GeneratedWith(g)) => g,
-                Ok(_) => return Err(tr!("client.protocol")),
+                Ok(_) => return Err(messages::protocol()),
                 Err(ClientError::Refused(e)) if e.code == ErrorCode::InvalidInput => {
                     return Err(tr!("main.gen_refused"))
                 }
-                Err(e) => return Err(client_message(&e)),
+                Err(e) => return Err(messages::client(&e)),
             };
             let clear_s = status(&mut c)?.clipboard_clear_s;
             deliver(&generated.value, *stdout, clear_s)?;
@@ -699,7 +624,7 @@ fn set_changes(
         },
     )?
     else {
-        return Err(tr!("client.protocol"));
+        return Err(messages::protocol());
     };
     let next = |old: &[Zeroizing<String>], add: &[String], remove: &[String]| {
         let mut out: Vec<Zeroizing<String>> = old.to_vec();
@@ -748,7 +673,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
         })
         .collect();
     if existing.len() > 1 {
-        return Err(refusal_message(&ErrorReply::new(ErrorCode::Ambiguous)));
+        return Err(messages::refused(ErrorCode::Ambiguous));
     }
     let existing = existing.into_iter().next();
     let is_note = match &existing {
@@ -802,7 +727,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
             },
         )? {
             Reply::Generated(p) => p,
-            _ => return Err(tr!("client.protocol")),
+            _ => return Err(messages::protocol()),
         },
         None if is_note && !term::interactive() => term::read_all_stdin(term::MAX_SECRET)?,
         None => term::read_secret(&tr!("prompt.value", name = name), true, term::MAX_SECRET)?,

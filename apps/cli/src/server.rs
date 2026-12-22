@@ -3,7 +3,7 @@
 //! every key; this module only formats requests and replies.
 
 use hirzla_core::client::Client;
-use hirzla_core::proto::{ErrorCode, ErrorReply, LockerEntry, Reply, Request};
+use hirzla_core::proto::{ErrorCode, LockerEntry, Reply, Request};
 use hirzla_core::server_mode::proto::{
     normalise_fingerprint, AlertKind, KeyLogStatus, QuarantinedOp, QuorumAction, QuorumState,
     ReceivedRequest, Role, ServerCode, ServerReply, ServerRequest, SuspectReason,
@@ -16,31 +16,8 @@ use crate::args::{
     QuorumWhat, ServerCommand,
 };
 use crate::family;
-use crate::{client_message, hex, refusal_message, say, Session};
-
-pub(crate) fn server_message(code: ServerCode) -> String {
-    match code {
-        ServerCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        ServerCode::NotJoined => tr!("server.not_joined"),
-        ServerCode::AlreadyJoined => tr!("server.already_joined"),
-        ServerCode::ServerUnverified => tr!("server.unverified"),
-        ServerCode::FingerprintMismatch => tr!("server.fingerprint_mismatch"),
-        ServerCode::ServerUnreachable => tr!("server.unreachable"),
-        ServerCode::DeviceRevoked => tr!("server.device_revoked"),
-        ServerCode::ServerRefused(3) => tr!("server.refused_device"),
-        ServerCode::ServerRefused(c) => tr!("server.refused", code = c),
-        ServerCode::Forbidden => tr!("server.forbidden"),
-        ServerCode::UnknownMember => tr!("server.unknown_member"),
-        ServerCode::KeyLogRejected => tr!("server.keylog_rejected"),
-        ServerCode::ApprovalInvalid => tr!("server.approval_invalid"),
-        ServerCode::QuorumNotMet(counted, required) => {
-            trn!("server.quorum_not_met", counted, required = required)
-        }
-        ServerCode::LockerFrozen => tr!("server.locker_frozen"),
-        ServerCode::InvitationInvalid => tr!("server.invitation_invalid"),
-        ServerCode::AlreadyRevoked => tr!("server.already_revoked"),
-    }
-}
+use crate::messages;
+use crate::{hex, say, Session};
 
 /// A text argument: the text itself, or `@FILE` to read it from a file.
 pub(crate) fn text_arg(typed: &str) -> Result<String, String> {
@@ -60,11 +37,11 @@ pub(crate) fn note(text: &str) {
 }
 
 pub(crate) fn call_server(c: &mut Client, request: &ServerRequest) -> Result<ServerReply, String> {
-    family(c.call_server(request), server_message)
+    family(c.call_server(request), messages::server)
 }
 
 pub(crate) fn bad_reply<T>() -> Result<T, String> {
-    Err(tr!("client.protocol"))
+    Err(messages::protocol())
 }
 
 /// A fingerprint in groups of five characters, easier to compare aloud.
@@ -122,7 +99,7 @@ fn shared_lockers(c: &mut Client) -> Result<Vec<LockerEntry>, String> {
             query: None,
             include_trash: false,
         })
-        .map_err(|e| client_message(&e))?
+        .map_err(|e| messages::client(&e))?
     {
         Reply::List { lockers, .. } => Ok(lockers.into_iter().filter(|l| !l.personal).collect()),
         _ => bad_reply(),
@@ -459,10 +436,10 @@ fn say_account(account: bool) {
 
 /// The member identifier inside an encoded `MemberKeys`.
 fn member_id(member_keys: &[u8]) -> Result<Id16, String> {
-    let v = hirzla_vault::cbor::decode(member_keys).map_err(|_| tr!("client.protocol"))?;
+    let v = hirzla_vault::cbor::decode(member_keys).map_err(|_| messages::protocol())?;
     hirzla_vault::model::MemberKeys::from_value(&v)
         .map(|k| k.member)
-        .map_err(|_| tr!("client.protocol"))
+        .map_err(|_| messages::protocol())
 }
 
 pub fn run_locker(session: &Session, command: &LockerCommand) -> Result<(), String> {
@@ -597,7 +574,7 @@ pub fn run_device_list(session: &Session) -> Result<(), String> {
             .unwrap_or_else(|| "—".into());
         let when = d
             .logged_ms
-            .map(|t| tr!("device.logged", date = crate::selfmode::date(t)))
+            .map(|t| tr!("device.logged", date = messages::date(t)))
             .unwrap_or_else(|| tr!("device.not_logged"));
         say(&format!(
             "{}  {}  {code}  {when}  {}",
@@ -630,7 +607,7 @@ pub fn run_device_revoke(session: &Session, command: &DeviceRevokeCommand) -> Re
     let reply = match c.call_server(&ServerRequest::DeviceRevoke { device }) {
         Ok(Ok(r)) => r,
         Ok(Err(code)) => return Err(device_revoke_message(code)),
-        Err(e) => return Err(client_message(&e)),
+        Err(e) => return Err(messages::client(&e)),
     };
     let ServerReply::DeviceRevoked { lockers } = reply else {
         return bad_reply();
@@ -690,7 +667,7 @@ pub(crate) fn device_enrol_message(code: ServerCode) -> String {
         ServerCode::General(ErrorCode::InvalidInput) => tr!("device.enrol_bad_code"),
         ServerCode::FingerprintMismatch => tr!("device.enrol_mismatch"),
         ServerCode::General(ErrorCode::Unsupported) => tr!("device.enrol_no_locker"),
-        other => server_message(other),
+        other => messages::server(other),
     }
 }
 
@@ -700,7 +677,7 @@ fn device_revoke_message(code: ServerCode) -> String {
         ServerCode::Forbidden => tr!("device.revoke_forbidden"),
         ServerCode::General(ErrorCode::Unsupported) => tr!("device.revoke_no_locker"),
         ServerCode::General(ErrorCode::NotFound) => tr!("device.revoke_not_found"),
-        other => server_message(other),
+        other => messages::server(other),
     }
 }
 

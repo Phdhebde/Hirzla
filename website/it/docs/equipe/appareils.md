@@ -129,11 +129,7 @@ sensibili.
 Alla successiva connessione al server, un dispositivo revocato verifica la propria revoca firmata,
 poi **cancella i suoi armadietti condivisi** e il suo collegamento al server. Il suo armadietto
 personale e la sua cassaforte vengono conservati; torna in modalità Self. L'applicazione mostra:
-«Ce poste a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été
-effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez ce poste à votre compte
-comme un nouvel appareil.» (*Questa postazione è stata revocata da un altro dei Suoi dispositivi.
-Gli armadietti condivisi sono stati cancellati; il Suo armadietto personale è stato conservato. Per
-ritrovarli, aggiunga questa postazione al Suo account come nuovo dispositivo.*).
+«Cet appareil a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez-le à votre compte comme un nouvel appareil.» (*Questo dispositivo è stato revocato da un altro dei Suoi dispositivi. Gli armadietti condivisi vi sono stati cancellati; il Suo armadietto personale è conservato. Per ritrovarli, lo aggiunga al Suo account come nuovo dispositivo.*).
 
 !!! warning "Limitazione"
     La cancellazione è **cooperativa**: richiede un server in versione 2.1.0 o successiva e un

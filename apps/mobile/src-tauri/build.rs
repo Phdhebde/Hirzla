@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 const COMMANDS: &[&str] = &[
+    "set_language",
     "app_status",
     "list_vaults",
     "select_vault",

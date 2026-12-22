@@ -122,12 +122,7 @@ starting with the most sensitive.
 
 The next time it connects to the server, a revoked device checks its signed revocation, then
 **erases its shared lockers** and its attachment to the server. Its personal locker and its
-vault are kept; it returns to Self mode. The application displays on it: “Ce poste a été révoqué
-depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier
-personnel est gardé. Pour les retrouver, ajoutez ce poste à votre compte comme un nouvel
-appareil.” (*This workstation has been revoked from another of your devices. The shared lockers
-have been erased from it; your personal locker has been kept. To get them back, add this
-workstation to your account as a new device.*).
+vault are kept; it returns to Self mode. The application displays on it: “Cet appareil a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez-le à votre compte comme un nouvel appareil.” (*This device was revoked from another of your devices. The shared lockers were erased from it; your personal locker is kept. To get them back, add it to your account as a new device.*).
 
 !!! warning "Limitation"
     Erasure is **cooperative**: it requires a server running version 2.1.0 or later, and a

@@ -152,8 +152,7 @@ Bestand zu verbieten, legen Sie auf jedem Rechner die Datei `mise-a-jour.conf` m
 3. Installieren Sie das neue Installationsprogramm über das alte: MSI, `.pkg` oder `apt`/`dnf`
    mit dem neuen lokalen Paket.
 4. Auf jedem Rechner müssen Anwendung, CLI, nativer Host und Kern dieselbe Version haben. Läuft
-   der alte Kern noch, zeigt die Anwendung „Accès refusé : cette application n'est pas autorisée
-   à parler au noyau…“ (*Zugriff verweigert: Diese Anwendung darf nicht mit dem Kern
+   der alte Kern noch, zeigt die Anwendung „Accès refusé : ce programme n'est pas autorisé à parler au noyau…“ (*Zugriff verweigert: Dieses Programm darf nicht mit dem Kern
    kommunizieren…*) an: Melden Sie sich ab oder starten Sie den Rechner neu. Das macOS-Paket
    beendet den alten Kern selbst.
 

@@ -8,27 +8,28 @@ use hirzla_core::connections::proto::{
     ConnectionCard, ConnectionFields, ConnectionKey, ConnectionReply, ConnectionRequest, LinkState,
     ResolvedLink, MAX_PRIVATE_KEY, MAX_PUBLIC_KEY,
 };
-use hirzla_core::proto::{ErrorCode, ErrorReply, ListEntry, MAX_PASSWORD};
+use hirzla_core::proto::{ErrorCode, ListEntry, MAX_PASSWORD};
 use hirzla_vault::secret::{SecretLink, SecretType};
 use zeroize::Zeroizing;
 
 use crate::args::{ConnectionCommand, ConnectionOptions, SshKeyAdd};
 use crate::family;
-use crate::{hex, list, refusal_message, resolve, say, server, term, Session};
+use crate::messages;
+use crate::{hex, list, resolve, say, server, term, Session};
 
 fn z(s: &str) -> Zeroizing<String> {
     Zeroizing::new(s.to_owned())
 }
 
 fn unexpected() -> String {
-    tr!("client.protocol")
+    messages::protocol()
 }
 
 fn connection_message(code: ErrorCode) -> String {
     match code {
         ErrorCode::InvalidInput => tr!("conn.invalid"),
         ErrorCode::NotFound => tr!("conn.not_found"),
-        code => refusal_message(&ErrorReply::new(code)),
+        code => messages::refused(code),
     }
 }
 

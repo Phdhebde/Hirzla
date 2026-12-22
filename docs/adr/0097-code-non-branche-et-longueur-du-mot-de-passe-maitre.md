@@ -1,6 +1,6 @@
 # ADR 0097 — Code spécifié mais non branché, preuve de cohérence et longueur du mot de passe maître
 
-- Statut : proposé
+- Statut : point 4 **accepté** (2026-12-22, décision de Max) et implémenté (HIR-71) ; points 1 à 3 proposés
 - Date : 2026-12-22
 
 ## Contexte
@@ -53,8 +53,8 @@ sur `dev` le 2026-12-22 :
 
 ## Décision
 
-Proposition, à trancher point par point par le mainteneur. L'implémentation fera l'objet d'un
-ticket distinct, après décision.
+Proposition, à trancher point par point par le mainteneur. Le point 4 est accepté ; les points
+1 à 3 restent à trancher (HIR-65), et rien n'en est codé.
 
 1. **Code non branché de `hirzla-access`.**
    - `recovery.rs`, `revocation.rs` et `group.rs` passent derrière une fonctionnalité Cargo
@@ -90,16 +90,16 @@ ticket distinct, après décision.
      reprendrait le registre depuis une tête déjà connue sans tout rejouer. Cela ajoute un
      chemin de code à la configuration évaluée sans gain de sécurité tant que les postes
      répliquent tout ; à ne faire qu'avec le premier client qui ne réplique pas.
-4. **Mot de passe maître.** `hirzla-core` définit `MIN_MASTER_CHARS = 12` (caractères Unicode
-   du mot de passe reçu, comme le compte aujourd'hui chaque client ; compter après la
-   normalisation NFC de `hirzla-vault` est une variante à trancher) et refuse, par un code
-   d'erreur de l'API locale, la création d'un coffre et le changement de mot de passe sous un
-   mot de passe plus court, quel que soit le client. Les quatre constantes des clients sont
+4. **Mot de passe maître** (accepté). `hirzla-core` définit `MIN_MASTER_CHARS = 12` (caractères Unicode,
+   comptés après la normalisation NFC de `hirzla-vault` : le même mot de passe compte pareil
+   quel que soit le clavier qui compose ses accents) et refuse, par un code
+   d'erreur de l'API locale, la création d'un coffre, l'inscription d'un appareil, le changement de mot
+   de passe et le recouvrement sous un mot de passe plus court, quel que soit le client. Les quatre constantes des clients sont
    supprimées : les interfaces gardent un contrôle de confort (attribut `minlength`, message
    immédiat) mais lisent la valeur exposée par le noyau, et la CLI applique la même règle en
-   mode non interactif. Le déverrouillage d'un coffre existant n'est pas concerné. Le nouveau
-   code d'erreur et son message dans les cinq langues font partie du ticket d'implémentation
-   (`docs/api-locale.md`, catalogues de l'ADR 0096).
+   mode non interactif. Le déverrouillage d'un coffre existant n'est pas concerné. Le refus est
+   l'erreur 18 `PasswordTooShort`, version 20 de l'API locale (`docs/api-locale.md` § 7.1 et
+   § 10) ; son message est le même pour tous les clients, dans les cinq langues (ADR 0096).
 
 ## Conséquences
 

@@ -1,12 +1,15 @@
 //! Errors shown to the interface. Each one carries a stable code and a message for the user,
-//! in the language of the interface (ADR 0096, catalog in `locales/`); none carries a secret,
+//! in the language of the interface (ADR 0096): the text every client shares for a refusal
+//! (`hirzla_core::messages`), or one of this application (`locales/`). None carries a secret,
 //! a path or a cryptographic cause. The codes never depend on the language.
 
 use crate::i18n;
 use hirzla_core::client::ClientError;
 use hirzla_core::locker_export::proto::ExportCode;
+use hirzla_core::messages;
 use hirzla_core::methods::proto::MethodCode;
 use hirzla_core::proto::{ErrorCode, ErrorReply};
+use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::SelfCode;
 use hirzla_core::server_mode::proto::ServerCode;
 use serde::ser::SerializeStruct;
@@ -71,6 +74,12 @@ pub enum DesktopError {
     /// The core refused an export request (`docs/api-locale.md` § 19.3).
     #[error("the core refused the export request: {}", .0.name())]
     Export(ExportCode),
+    /// The core refused the import of a KeePass database (`docs/api-locale.md` § 16.4).
+    #[error("the core refused the import: {}", .0.name())]
+    Kdbx(SelfCode),
+    /// The TOTP secret given is not one (`docs/api-locale.md` § 22.4).
+    #[error("invalid TOTP secret")]
+    Totp,
 }
 
 impl DesktopError {
@@ -98,6 +107,8 @@ impl DesktopError {
             DesktopError::Server(c) => c.name(),
             DesktopError::Method(c) => c.name(),
             DesktopError::Export(c) => c.name(),
+            DesktopError::Kdbx(_) => "import",
+            DesktopError::Totp => "invalid",
         }
     }
 
@@ -105,24 +116,26 @@ impl DesktopError {
     #[must_use]
     pub fn message(&self) -> String {
         match self {
-            DesktopError::Refused(r) => refusal_message(r),
-            DesktopError::CoreNotRunning => i18n::t("error.core_not_running"),
-            DesktopError::UntrustedCore => i18n::t("error.untrusted_core"),
+            DesktopError::Refused(r) => messages::refusal(r),
+            DesktopError::CoreNotRunning => messages::not_running(),
+            DesktopError::UntrustedCore => messages::untrusted_core(),
             DesktopError::CoreLost => i18n::t("error.core_lost"),
-            DesktopError::Connection => i18n::t("error.connection"),
-            DesktopError::VaultMissing => i18n::t("error.vault_missing"),
-            DesktopError::WrongVault => i18n::t("error.wrong_vault"),
+            DesktopError::Connection => messages::connection_failed(),
+            DesktopError::VaultMissing => messages::registry(RegistryError::NoVault),
+            DesktopError::WrongVault => messages::wrong_vault(),
             DesktopError::Registry => i18n::t("error.registry"),
-            DesktopError::Protocol => i18n::t("error.protocol"),
+            DesktopError::Protocol => messages::protocol(),
             DesktopError::Invalid(key) => i18n::t(key),
             DesktopError::Mismatch => i18n::t("error.mismatch"),
             DesktopError::Clipboard => i18n::t("error.clipboard"),
             DesktopError::Import(key) => i18n::t(key),
             DesktopError::Cancelled => i18n::t("error.cancelled"),
             DesktopError::NoWebAddress => i18n::t("error.no_web_address"),
-            DesktopError::Server(c) => server_message(*c),
-            DesktopError::Method(c) => method_message(*c),
-            DesktopError::Export(c) => crate::locker_export::message(*c),
+            DesktopError::Server(c) => messages::server(*c),
+            DesktopError::Method(c) => messages::method(*c, None),
+            DesktopError::Export(c) => messages::export(*c),
+            DesktopError::Kdbx(c) => messages::self_mode(*c, None),
+            DesktopError::Totp => messages::totp(ErrorCode::InvalidInput),
         }
     }
 
@@ -172,9 +185,7 @@ impl DesktopError {
                 versions: Vec::new(),
                 detail: retry_after_s,
             }),
-            SelfCode::ImportUnsupported => DesktopError::Import("import.kdbx_unsupported"),
-            SelfCode::ImportKeyRejected => DesktopError::Import("import.kdbx_key_rejected"),
-            SelfCode::ImportMalformed => DesktopError::Import("import.kdbx_malformed"),
+            code => DesktopError::Kdbx(code),
         }
     }
 
@@ -211,92 +222,6 @@ impl From<ClientError> for DesktopError {
             ClientError::Protocol => DesktopError::Protocol,
             ClientError::Io(_) => DesktopError::Connection,
         }
-    }
-}
-
-/// Message for a refusal of a server mode request (`docs/api-locale.md` § 15.5).
-#[must_use]
-pub fn server_message(code: ServerCode) -> String {
-    match code {
-        ServerCode::General(ErrorCode::InvalidInput) => i18n::t("server.invalid_input"),
-        ServerCode::General(ErrorCode::NotFound) => i18n::t("server.not_found"),
-        ServerCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        ServerCode::NotJoined => i18n::t("server.not_joined"),
-        ServerCode::AlreadyJoined => i18n::t("server.already_joined"),
-        ServerCode::ServerUnverified => i18n::t("server.unverified"),
-        ServerCode::FingerprintMismatch => i18n::t("server.fingerprint_mismatch"),
-        ServerCode::ServerUnreachable => i18n::t("server.unreachable"),
-        // Code 3 says neither « revoked » nor « unknown » (`sync-protocol.md` § 11.7): both
-        // causes are named.
-        ServerCode::ServerRefused(3) => i18n::t("server.refused_device"),
-        ServerCode::DeviceRevoked => i18n::t("server.device_revoked"),
-        ServerCode::ServerRefused(4) => i18n::t("server.access_lost"),
-        ServerCode::ServerRefused(8) => i18n::t("server.quota"),
-        ServerCode::ServerRefused(10) => i18n::t("server.unavailable"),
-        ServerCode::ServerRefused(c) => i18n::fmt("server.refused_code", &[("code", &c)]),
-        ServerCode::Forbidden => i18n::t("server.forbidden"),
-        ServerCode::UnknownMember => i18n::t("server.unknown_member"),
-        ServerCode::KeyLogRejected => i18n::t("server.keylog_rejected"),
-        ServerCode::AlreadyRevoked => i18n::t("server.already_revoked"),
-        ServerCode::ApprovalInvalid => i18n::t("server.approval_invalid"),
-        ServerCode::QuorumNotMet(counted, required) => i18n::fmt(
-            "server.quorum_not_met",
-            &[("counted", &counted), ("required", &required)],
-        ),
-        ServerCode::LockerFrozen => i18n::t("server.locker_frozen"),
-        ServerCode::InvitationInvalid => i18n::t("server.invitation_invalid"),
-    }
-}
-
-/// Message for a refusal of a hardware unlock method request
-/// (`docs/api-locale.md` § 21).
-#[must_use]
-pub fn method_message(code: MethodCode) -> String {
-    match code {
-        MethodCode::General(ErrorCode::UnlockFailed) => i18n::t("method.unlock_failed"),
-        MethodCode::General(ErrorCode::InvalidInput) => i18n::t("method.invalid_input"),
-        MethodCode::General(ErrorCode::NotFound) => i18n::t("method.not_found"),
-        MethodCode::General(ErrorCode::Unsupported) => i18n::t("method.only_last"),
-        MethodCode::General(ErrorCode::Busy) => i18n::t("method.busy"),
-        MethodCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        MethodCode::Unavailable => i18n::t("method.unavailable"),
-        MethodCode::Cancelled => i18n::t("error.cancelled"),
-        MethodCode::Invalidated => i18n::t("method.invalidated"),
-        MethodCode::PinRequired => i18n::t("method.pin_required"),
-        MethodCode::PinBlocked => i18n::t("method.pin_blocked"),
-        MethodCode::RecoveryRequired => i18n::t("method.recovery_required"),
-        MethodCode::ClassicalFactorNotAccepted => i18n::t("method.classical_not_accepted"),
-    }
-}
-
-/// Message for a refusal of the core (`docs/api-locale.md` § 7).
-#[must_use]
-pub fn refusal_message(e: &ErrorReply) -> String {
-    match e.code {
-        ErrorCode::Malformed => i18n::t("core.malformed"),
-        ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => {
-            i18n::t("core.unsupported_version")
-        }
-        ErrorCode::Unauthorized => i18n::t("core.unauthorized"),
-        ErrorCode::NoVault => i18n::t("core.no_vault"),
-        ErrorCode::VaultExists => i18n::t("core.vault_exists"),
-        ErrorCode::Locked => i18n::t("core.locked"),
-        ErrorCode::AlreadyUnlocked => i18n::t("core.already_unlocked"),
-        ErrorCode::UnlockFailed => i18n::t("core.unlock_failed"),
-        ErrorCode::Throttled => i18n::fmt(
-            "core.throttled",
-            &[("seconds", &e.retry_after_s.unwrap_or(1))],
-        ),
-        ErrorCode::NotFound => i18n::t("core.not_found"),
-        ErrorCode::Ambiguous => i18n::t("core.ambiguous"),
-        ErrorCode::InvalidInput => i18n::t("core.invalid_input"),
-        ErrorCode::Unsupported => i18n::t("core.unsupported"),
-        ErrorCode::Busy => i18n::t("core.busy"),
-        ErrorCode::Corrupt => i18n::t("core.corrupt"),
-        ErrorCode::Internal => i18n::t("core.internal"),
-        ErrorCode::PolicyEnforced => i18n::t("core.policy_enforced"),
-        ErrorCode::AccountExpired => i18n::t("core.account_expired"),
-        ErrorCode::PolicyUnreadable => i18n::t("core.policy_unreadable"),
     }
 }
 
@@ -369,15 +294,5 @@ mod tests {
             DesktopError::from_server(ServerCode::General(ErrorCode::Locked)).code(),
             "locked"
         );
-    }
-
-    #[test]
-    fn every_refusal_has_a_french_message() {
-        for n in 1..=17 {
-            let code = ErrorCode::from_u64(n).unwrap();
-            let m = refusal_message(&ErrorReply::new(code));
-            assert!(!m.is_empty());
-            assert!(m.ends_with('.'), "{m}");
-        }
     }
 }

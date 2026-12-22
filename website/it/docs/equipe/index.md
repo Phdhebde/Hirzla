@@ -103,10 +103,7 @@ conferma.
 Con un link o un'impronta inserita, il nucleo rifiuta: «Empreinte inattendue : elle ne
 correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez l'empreinte
 auprès de son détenteur par un autre canal ; si elle est exacte, quelqu'un s'interpose
-peut-être entre vous et le serveur.» (*Impronta inattesa: non corrisponde alla chiave
-presentata. Nulla è stato registrato né inviato. Verifichi l'impronta con chi la detiene
-attraverso un altro canale; se è esatta, forse qualcuno si sta interponendo tra Lei e il
-server.*)
+peut-être entre vous et le serveur.» (*Impronta inattesa: non corrisponde alla chiave presentata. Nulla è stato salvato né inviato. Verifichi l'impronta con il suo detentore tramite un altro canale; se è corretta, qualcuno potrebbe interporsi tra Lei e il server.*)
 
 ![Rifiuto Impronta inattesa: nulla è stato registrato né inviato](/assets/captures/empreinte-inattendue-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 

@@ -19,12 +19,13 @@ use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 use crate::error::MobileError;
+use crate::i18n;
 use crate::link::CoreLink;
 use crate::native::{AutofillState, AutofillTarget, Native};
 use crate::vaults::{self, VaultDto, Vaults};
 use hirzla_crypto::util::to_hex;
+pub use hirzla_mobile_vaults::dto::FieldName;
 use hirzla_mobile_vaults::dto::{check_master, check_new_master, id16, text};
-pub use hirzla_mobile_vaults::dto::{FieldName, MIN_MASTER_CHARS};
 
 /// `kind` of the Android Keystore unlock method (`docs/format.md` § 4.2).
 const KIND_ANDROID: u8 = 7;
@@ -287,6 +288,17 @@ pub async fn select_vault(
     guard(&state.vaults).select(&*native, vaults::vault_id(&vault)?)
 }
 
+/// The language the interface shows (ADR 0096), one of the five tags: the messages of this
+/// process and the fingerprint prompts take it.
+#[tauri::command]
+pub async fn set_language(language: String) -> Result<(), MobileError> {
+    if i18n::set_language(&language) {
+        Ok(())
+    } else {
+        Err(MobileError::Invalid("invalid.language"))
+    }
+}
+
 /// Locks every vault whose core runs.
 #[tauri::command]
 pub async fn lock_all(state: State<'_>, native: NativeState<'_>) -> Result<(), MobileError> {
@@ -328,10 +340,11 @@ pub async fn unlock_fingerprint(
     let (rank, _) = state.fingerprint(&native)?;
     let rank = rank.ok_or(MobileError::Method(
         hirzla_core::methods::proto::MethodCode::Unavailable,
+        None,
     ))?;
     native.authenticate(
-        "Ouvrir le coffre",
-        "Posez votre doigt pour desceller le coffre.",
+        &i18n::t("prompt.unlock_title"),
+        &i18n::t("prompt.unlock_text"),
     )?;
     state
         .call_methods(
@@ -349,10 +362,7 @@ pub async fn enroll_fingerprint(
     password: Zeroizing<String>,
 ) -> Result<u8, MobileError> {
     check_master(&password)?;
-    native.authenticate(
-        "Ajouter l'empreinte",
-        "Posez votre doigt pour lier le coffre à ce téléphone.",
-    )?;
+    native.authenticate(&i18n::t("prompt.add_title"), &i18n::t("prompt.add_text"))?;
     match state.call_methods(
         &native,
         &MethodRequest::EnrollMethod {
@@ -390,10 +400,11 @@ pub async fn erase_vault(
             let (rank, _) = state.fingerprint(&native)?;
             let rank = rank.ok_or(MobileError::Method(
                 hirzla_core::methods::proto::MethodCode::Unavailable,
+                None,
             ))?;
             native.authenticate(
-                "Supprimer le coffre",
-                "Posez votre doigt pour confirmer la suppression du coffre.",
+                &i18n::t("prompt.erase_title"),
+                &i18n::t("prompt.erase_text"),
             )?;
             state.call_methods(
                 &native,
@@ -419,7 +430,7 @@ pub async fn list_secrets(
 ) -> Result<ListDto, MobileError> {
     let query = query.filter(|q| !q.trim().is_empty());
     if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
-        return Err(MobileError::Invalid("Recherche trop longue."));
+        return Err(MobileError::Invalid("invalid.search_too_long"));
     }
     match state.call(
         &native,
@@ -476,7 +487,7 @@ pub async fn create_login(
     login: NewLogin,
 ) -> Result<(), MobileError> {
     if login.title.trim().is_empty() {
-        return Err(MobileError::Invalid("Le titre est obligatoire."));
+        return Err(MobileError::Invalid("invalid.title_required"));
     }
     let mut fields = vec![(Field::Title, text(login.title, MAX_QUERY)?)];
     for (f, v) in [
@@ -488,7 +499,7 @@ pub async fn create_login(
         }
     }
     let urls = match login.url.filter(|u| !u.trim().is_empty()) {
-        Some(u) if u.len() > 2048 => return Err(MobileError::Invalid("Adresse trop longue.")),
+        Some(u) if u.len() > 2048 => return Err(MobileError::Invalid("invalid.url_too_long")),
         Some(u) => vec![u],
         None => Vec::new(),
     };
@@ -517,7 +528,7 @@ pub async fn enrol_start(
     alias: Option<String>,
 ) -> Result<String, MobileError> {
     if link.len() > 128 * 1024 {
-        return Err(MobileError::Invalid("Lien trop long."));
+        return Err(MobileError::Invalid("invalid.link_too_long"));
     }
     guard(&state.vaults).enrol_start(&*native, alias.as_deref(), &link)
 }
@@ -632,9 +643,9 @@ pub async fn autofill_fill(
     remember: bool,
 ) -> Result<bool, MobileError> {
     let vault = vault.as_deref().map(vaults::vault_id).transpose()?;
-    let form = native.autofill_pending()?.ok_or(MobileError::Invalid(
-        "Aucune demande de saisie automatique en cours.",
-    ))?;
+    let form = native
+        .autofill_pending()?
+        .ok_or(MobileError::Invalid("invalid.autofill_none"))?;
     let Selector::Id { locker, id } = target.selector()? else {
         return Err(MobileError::Protocol);
     };
@@ -662,11 +673,7 @@ pub async fn autofill_fill(
     let already = registered.is_some();
     let (username, password) = match registered {
         Some(pair) => pair,
-        None if !confirmed => {
-            return Err(MobileError::Invalid(
-                "Ce secret n'est pas enregistré pour cette cible : confirmez la saisie.",
-            ))
-        }
+        None if !confirmed => return Err(MobileError::Invalid("invalid.autofill_unconfirmed")),
         None => {
             let field = |f| match read_text_in(&state, &native, vault, &target, f) {
                 Ok(v) => Ok(Some(v)),
@@ -683,11 +690,7 @@ pub async fn autofill_fill(
         (Some(_), Some(_)) => Typed::UsernameAndPassword,
         (Some(_), None) => Typed::Username,
         (None, Some(_)) => Typed::Password,
-        (None, None) => {
-            return Err(MobileError::Invalid(
-                "Ce secret n'a rien à saisir dans ce formulaire.",
-            ))
-        }
+        (None, None) => return Err(MobileError::Invalid("invalid.autofill_nothing")),
     };
     native.autofill_fill(username.as_ref(), password.as_ref())?;
     // A line of the core's log (fixed words only, ADR 0072 § 8); the fill is already done.

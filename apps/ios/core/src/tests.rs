@@ -184,7 +184,7 @@ fn create_unlock_and_read_a_login() {
     // The master password is checked by the bridge before the core sees it.
     assert_eq!(
         p.error(&json!({"cmd": "create", "password": "court", "confirmation": "court"})),
-        "invalid"
+        "password_too_short"
     );
     assert_eq!(
         p.error(&json!({"cmd": "create", "password": MASTER, "confirmation": "autre chose"})),

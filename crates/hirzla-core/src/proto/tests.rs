@@ -1120,8 +1120,8 @@ fn vault_info_is_version_16() {
 /// refusals 200 to 202 are general codes.
 #[test]
 fn version_18_is_announced_with_its_codes() {
-    assert_eq!(PROTOCOL_VERSION, 19);
-    assert_eq!(SUPPORTED_VERSIONS, &[1, 2, 7, 8, 15, 16, 17, 18, 19]);
+    assert_eq!(PROTOCOL_VERSION, 20);
+    assert_eq!(SUPPORTED_VERSIONS, &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20]);
     for (n, c) in [
         (200, ErrorCode::PolicyEnforced),
         (201, ErrorCode::AccountExpired),
@@ -1134,6 +1134,21 @@ fn version_18_is_announced_with_its_codes() {
         Op::Unlock,
         Err(ErrorReply::with_detail(ErrorCode::PolicyEnforced, 10)),
     );
+}
+
+/// Version 20 (ADR 0097, point 4): code 18, for a new master password under the floor.
+#[test]
+fn version_20_adds_the_refusal_of_a_short_master_password() {
+    assert_eq!(ErrorCode::from_u64(18), Some(ErrorCode::PasswordTooShort));
+    for op in [Op::Init, Op::Unlock] {
+        reply_round_trip(op, Err(ErrorReply::new(ErrorCode::PasswordTooShort)));
+    }
+    assert!(!master_long_enough("onze-lettre"));
+    assert!(master_long_enough("douze-lettre"));
+    // Counted in characters, once composed: neither in bytes nor in code points.
+    assert!(!master_long_enough(&"é".repeat(11)));
+    assert!(!master_long_enough(&"e\u{301}".repeat(11)));
+    assert!(master_long_enough(&"e\u{301}".repeat(12)));
 }
 
 /// `SaveTargets` and `CreateIn` (version 19, HIR-44, `docs/api-locale.md` § 28).

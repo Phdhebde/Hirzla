@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use hirzla_core::client::router::{Route, RouteError, VaultRouter};
 use hirzla_core::client::{Client, ClientError};
 use hirzla_core::proto::{KdfParams, ListEntry, Reply, Request, VaultState};
-use hirzla_core::registry::{self, VaultEntry};
+use hirzla_core::registry::{self, RegistryError, VaultEntry};
 use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
 use hirzla_core::slots::{SlotLayout, SlotStart, SLOTS};
 use hirzla_core::transport::Endpoint;
@@ -252,7 +252,9 @@ impl Vaults {
         let default = registry.default_id();
         let mut vaults = Vec::with_capacity(registry.vaults().len());
         for entry in registry.vaults() {
-            let slot = layout.slot_of(&entry.path).ok_or(MobileError::Registry)?;
+            let slot = layout
+                .slot_of(&entry.path)
+                .ok_or(MobileError::Registry(RegistryError::Malformed))?;
             let link = self
                 .vaults
                 .iter_mut()
@@ -535,10 +537,12 @@ impl Vaults {
             abandoned.stop();
         }
         let layout = self.layout(platform)?;
-        let slot = self.free_slot(&layout).ok_or(MobileError::Invalid(
-            "Ce téléphone tient déjà 16 coffres, le maximum.",
-        ))?;
-        let path = layout.vault(slot).ok_or(MobileError::Registry)?;
+        let slot = self
+            .free_slot(&layout)
+            .ok_or(MobileError::Registry(RegistryError::TooManyVaults))?;
+        let path = layout
+            .vault(slot)
+            .ok_or(MobileError::Registry(RegistryError::Malformed))?;
         Vaults::router(&layout)
             .registry()?
             .check_new(&path, alias)?;
@@ -621,7 +625,7 @@ impl Vaults {
             self.synced = false;
             return Ok(());
         }
-        let alias = alias.ok_or(MobileError::Invalid("Donnez un nom à ce coffre."))?;
+        let alias = alias.ok_or(MobileError::Invalid("invalid.alias_required"))?;
         let mut creation = self.begin(platform, alias)?;
         if let Err(e) = creation.link.call(&init()) {
             creation.stop();
@@ -651,11 +655,13 @@ impl Vaults {
             _ => Err(MobileError::Protocol),
         };
         if self.vaults.is_empty() {
-            return self.with(platform, None, |l| l.call_server(&request).and_then(code));
+            return self.with(platform, None, |l| {
+                l.call_enrolment(&request).and_then(code)
+            });
         }
-        let alias = alias.ok_or(MobileError::Invalid("Donnez un nom à ce coffre."))?;
+        let alias = alias.ok_or(MobileError::Invalid("invalid.alias_required"))?;
         let mut creation = self.begin(platform, alias)?;
-        match creation.link.call_server(&request).and_then(code) {
+        match creation.link.call_enrolment(&request).and_then(code) {
             Ok(code) => {
                 self.creation = Some(creation);
                 Ok(code)
@@ -691,7 +697,7 @@ impl Vaults {
     /// [`MobileError`].
     pub fn enrol_wait(&mut self, platform: &dyn Platform) -> Result<Option<String>, MobileError> {
         self.enrolling(platform, |l| {
-            match l.call_server(&ServerRequest::DeviceEnrolWait)? {
+            match l.call_enrolment(&ServerRequest::DeviceEnrolWait)? {
                 ServerReply::EnrolState(fingerprint) => Ok(fingerprint),
                 _ => Err(MobileError::Protocol),
             }
@@ -712,7 +718,7 @@ impl Vaults {
         kdf: Option<KdfParams>,
     ) -> Result<(), MobileError> {
         let finish = |l: &mut CoreLink| {
-            l.call_server(&ServerRequest::DeviceEnrolFinish {
+            l.call_enrolment(&ServerRequest::DeviceEnrolFinish {
                 password: password.clone(),
                 kdf,
                 fingerprint: fingerprint.to_owned(),
@@ -747,10 +753,13 @@ impl Vaults {
     pub fn enrol_cancel(&mut self, platform: &dyn Platform) -> Result<(), MobileError> {
         let Some(mut creation) = self.creation.take() else {
             return self.with(platform, None, |l| {
-                l.call_server(&ServerRequest::DeviceEnrolCancel).map(drop)
+                l.call_enrolment(&ServerRequest::DeviceEnrolCancel)
+                    .map(drop)
             });
         };
-        let _ = creation.link.call_server(&ServerRequest::DeviceEnrolCancel);
+        let _ = creation
+            .link
+            .call_enrolment(&ServerRequest::DeviceEnrolCancel);
         creation.stop();
         Ok(())
     }
@@ -761,7 +770,7 @@ impl Vaults {
 /// # Errors
 /// [`MobileError::Invalid`].
 pub fn vault_id(hex: &str) -> Result<Id16, MobileError> {
-    registry::parse_id_hex(hex).ok_or(MobileError::Invalid("Identifiant de coffre non valide."))
+    registry::parse_id_hex(hex).ok_or(MobileError::Invalid("invalid.id"))
 }
 
 #[cfg(all(test, unix))]

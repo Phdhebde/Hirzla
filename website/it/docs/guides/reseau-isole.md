@@ -149,8 +149,7 @@ criterio dell'organizzazione ([Per un amministratore](../installer/mise-a-jour.m
    `apt`/`dnf` del nuovo pacchetto locale.
 4. Su ogni postazione, l'applicazione, la CLI, l'host nativo e il nucleo devono avere la stessa
    versione. Se il vecchio nucleo è ancora in esecuzione, l'applicazione mostra «Accès refusé :
-   cette application n'est pas autorisée à parler au noyau…» (*Accesso negato: questa
-   applicazione non è autorizzata a comunicare con il nucleo…*): chiuda la sessione o riavvii
+   ce programme n'est pas autorisé à parler au noyau…» (*Accesso negato: questo programma non è autorizzato a comunicare con il nucleo…*): chiuda la sessione o riavvii
    la postazione. Il pacchetto macOS arresta da sé il vecchio nucleo.
 
 !!! warning "Limitazione"
