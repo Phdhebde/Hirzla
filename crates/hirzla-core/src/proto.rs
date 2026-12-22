@@ -2154,6 +2154,16 @@ pub enum FrameError {
     Io(io::Error),
 }
 
+/// The operation of a request frame (key 3 of its envelope), read without decoding its
+/// arguments: the daemon routes a frame to its family by this number, the families' ranges
+/// being disjoint. `None` when the frame is not a request envelope (keys 1 to 4 only).
+#[must_use]
+pub fn peek_op(frame: &[u8]) -> Option<u64> {
+    let v = cbor::decode(frame).ok()?;
+    let f = Fields::new(&v, &[1, 2, 3, 4]).ok()?;
+    f.req(3).and_then(uint).ok()
+}
+
 /// Reads one frame into an erasing buffer.
 ///
 /// # Errors

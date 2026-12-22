@@ -9,7 +9,7 @@ use hirzla_vault::model::{Id16, OpId};
 use hirzla_vault::secret::Field;
 use zeroize::Zeroizing;
 
-use crate::proto::{field_from_u64, ErrorCode, MAX_TEXT};
+use crate::proto::{field_from_u64, peek_op, ErrorCode, MAX_TEXT};
 
 /// Version of the protocol that carries the agent operations.
 pub const AGENT_VERSION: u64 = 3;
@@ -246,15 +246,7 @@ impl std::fmt::Debug for AgentReply {
 /// [`AGENT_OPS`]. Anything else, readable or not, goes to the general decoder.
 #[must_use]
 pub fn is_agent_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| AGENT_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| AGENT_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, AgentCode> {

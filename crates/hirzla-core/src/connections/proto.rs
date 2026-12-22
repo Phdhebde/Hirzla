@@ -9,7 +9,7 @@ use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{SecretLink, SecretType};
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_ITEMS, MAX_TEXT};
+use crate::proto::{peek_op, ErrorCode, MAX_ITEMS, MAX_TEXT};
 
 /// Version of the protocol that carries the connection operations.
 pub const CONNECTION_VERSION: u64 = 6;
@@ -501,15 +501,7 @@ impl std::fmt::Debug for ConnectionReply {
 /// [`CONNECTION_OPS`].
 #[must_use]
 pub fn is_connection_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| CONNECTION_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| CONNECTION_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ErrorCode> {

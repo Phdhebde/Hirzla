@@ -11,7 +11,7 @@ use hirzla_vault::cbor::{self, array_max, bytes_max, fixed, text_max, uint, Fiel
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_ITEMS, MAX_ORIGIN};
+use crate::proto::{peek_op, ErrorCode, MAX_ITEMS, MAX_ORIGIN};
 
 /// Version of the protocol that carries the passkey operations.
 pub const PASSKEY_VERSION: u64 = 14;
@@ -297,15 +297,7 @@ impl std::fmt::Debug for PasskeyReply {
 /// Whether `frame` is a passkey request: its operation code (key 3) is in [`PASSKEY_OPS`].
 #[must_use]
 pub fn is_passkey_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| PASSKEY_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| PASSKEY_OPS.contains(&op))
 }
 
 type R<T> = Result<T, cbor::CborError>;

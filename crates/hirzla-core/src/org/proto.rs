@@ -15,6 +15,7 @@ use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, Fields
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
+use crate::proto::peek_op;
 use crate::proto::ErrorCode;
 use crate::server_mode::proto::{code_details, code_from, quorum_from, quorum_value};
 use crate::server_mode::proto::{QuorumState, ServerCode};
@@ -240,15 +241,7 @@ pub enum OrgReply {
 /// [`ORG_OPS`].
 #[must_use]
 pub fn is_org_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| ORG_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| ORG_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ServerCode> {
