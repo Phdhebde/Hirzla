@@ -2957,6 +2957,15 @@ fn a_second_device_is_enrolled_through_the_server() {
             Err(ServerCode::FingerprintMismatch)
         );
     }
+    // A master password under the floor too: another one can still be given.
+    assert_eq!(
+        phone.handle_server(ServerRequest::DeviceEnrolFinish {
+            password: z("onze-lettre"),
+            kdf: None,
+            fingerprint: alice.fingerprint.clone(),
+        }),
+        Err(ServerCode::General(ErrorCode::PasswordTooShort))
+    );
     assert!(!phone_vault.exists());
     // The fingerprint as shown, grouped and in lower case, is accepted.
     phone

@@ -44,7 +44,7 @@ nucleo accetta solo gli eseguibili del proprio manifesto. Aggiorni anche l'esten
 browser con lo zip della stessa versione
 ([Estensione](extension.md#mettre-a-jour-lextension)).
 
-Se, subito dopo un aggiornamento, l'applicazione o `hirzla` mostra «Accesso negato: questa applicazione non è autorizzata a comunicare con il nucleo», significa che il nucleo della versione precedente è
+Se, subito dopo un aggiornamento, l'applicazione o `hirzla` mostra «Accesso negato: questo programma non è autorizzato a comunicare con il nucleo», significa che il nucleo della versione precedente è
 ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
 
 !!! warning "Limitazione"

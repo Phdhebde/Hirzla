@@ -42,6 +42,16 @@ impl CoreLink {
             .map_err(MobileError::Server)
     }
 
+    /// Sends a request of the enrolment of this device, whose refusals have their own texts.
+    ///
+    /// # Errors
+    /// [`MobileError`]; a refusal is [`MobileError::Enrolment`].
+    pub fn call_enrolment(&mut self, request: &ServerRequest) -> Result<ServerReply, MobileError> {
+        self.client
+            .call_server(request)?
+            .map_err(MobileError::Enrolment)
+    }
+
     /// Sends a request of the hardware methods family.
     ///
     /// # Errors
@@ -49,7 +59,7 @@ impl CoreLink {
     pub fn call_methods(&mut self, request: &MethodRequest) -> Result<MethodReply, MobileError> {
         self.client
             .call_methods(request)?
-            .map_err(|(code, _)| MobileError::Method(code))
+            .map_err(|(code, wait)| MobileError::Method(code, wait))
     }
 
     /// Sends a request of the TOTP family (`docs/api-locale.md`, ADR 0078).

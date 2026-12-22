@@ -102,6 +102,24 @@ fn life_cycle_and_log_hygiene() {
         ErrorCode::NoVault
     );
 
+    // A master password under the floor creates nothing (ADR 0097, point 4), however its
+    // accents are composed: « e » and U+0301 are one character.
+    for short in [
+        "",
+        "onze-lettre",
+        "e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}",
+    ] {
+        assert_eq!(
+            code(c.handle(Request::Init {
+                password: z(short),
+                kdf: floor()
+            })),
+            ErrorCode::PasswordTooShort,
+            "{short}"
+        );
+    }
+    assert_eq!(status(&mut c).state, VaultState::Absent);
+
     c.handle(Request::Init {
         password: z(PASSWORD),
         kdf: floor(),

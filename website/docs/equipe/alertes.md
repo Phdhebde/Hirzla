@@ -110,8 +110,7 @@ propriétaire du casier de vous ajouter de nouveau.
 
 ## Serveur injoignable
 
-« Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis
-réessayez. Vos secrets restent disponibles sur ce poste. »
+« Serveur injoignable, ou connexion sécurisée impossible. Vérifiez l'adresse et le réseau, puis réessayez. Vos secrets restent disponibles sur cet appareil. »
 
 Rien n'est perdu : vos casiers restent lisibles et modifiables, et les modifications partent à
 la synchronisation suivante. Si la connexion échoue sur un réseau qui fonctionne, prévenez
@@ -119,9 +118,7 @@ l'administrateur du serveur.
 
 ## Le serveur refuse ce poste
 
-« Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
-son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
-appareils, c'est définitif : il ne recevra plus rien. »
+« Le serveur refuse cet appareil. Si votre compte n'existe pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si cet appareil a été révoqué depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien. »
 
 Le serveur ne dit volontairement pas laquelle des deux causes s'applique. Si votre compte vient
 d'être demandé, attendez sa création ; si l'appareil a été révoqué, ajoutez-le de nouveau à

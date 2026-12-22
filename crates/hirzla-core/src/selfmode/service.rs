@@ -13,7 +13,7 @@ use super::proto::{
 };
 use crate::events::Event;
 use crate::proto::{ApiValue, ErrorCode, ErrorReply};
-use crate::service::{vault_error, Core};
+use crate::service::{check_master, vault_error, Core};
 
 /// A refusal of a Self-mode request, with the wait of a `Throttled` refusal.
 pub type SelfRefusal = (SelfCode, Option<u64>);
@@ -80,6 +80,7 @@ impl Core {
                 Ok(SelfReply::Done)
             }
             SelfRequest::ChangePassword { current, new } => {
+                check_master(&new).map_err(general)?;
                 self.check_throttle().map_err(general)?;
                 let vault = self.vault().map_err(general)?;
                 // Same cost as the current password, under a new salt.
@@ -280,6 +281,7 @@ impl Core {
         {
             return Err(code(ErrorCode::NotFound));
         }
+        check_master(new_password).map_err(general)?;
         self.check_throttle().map_err(general)?;
         let mut shares = Vec::with_capacity(files.len());
         for f in files {

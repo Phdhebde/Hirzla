@@ -132,12 +132,7 @@ Sie sie dann hier.*) Ändern Sie sie, beginnend mit den sensibelsten.
 Bei seiner nächsten Verbindung zum Server prüft ein widerrufenes Gerät seinen signierten Widerruf
 und **löscht dann seine geteilten Schließfächer** sowie seine Anbindung an den Server. Sein
 persönliches Schließfach und sein Tresor bleiben erhalten; es kehrt in den Self-Modus zurück. Die
-Anwendung zeigt dort an: „Ce poste a été révoqué depuis un autre de vos appareils. Les casiers
-partagés en ont été effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez ce
-poste à votre compte comme un nouvel appareil.“ (*Dieser Arbeitsplatz wurde von einem Ihrer
-anderen Geräte aus widerrufen. Die geteilten Schließfächer wurden darauf gelöscht; Ihr
-persönliches Schließfach bleibt erhalten. Um sie zurückzuerhalten, fügen Sie diesen Arbeitsplatz
-Ihrem Konto als neues Gerät hinzu.*)
+Anwendung zeigt dort an: „Cet appareil a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez-le à votre compte comme un nouvel appareil.“ (*Dieses Gerät wurde von einem Ihrer anderen Geräte aus widerrufen. Die geteilten Schließfächer wurden darauf gelöscht; Ihr persönliches Schließfach bleibt erhalten. Um sie zurückzuerhalten, fügen Sie es Ihrem Konto als neues Gerät hinzu.*)
 
 !!! warning "Einschränkung"
     Das Löschen ist **kooperativ**: Es setzt einen Server in Version 2.1.0 oder höher voraus und

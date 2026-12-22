@@ -12,7 +12,8 @@ use hirzla_core::proto::{Reply, Request, VaultMode, VaultState, MAX_PASSWORD};
 use hirzla_core::registry::{RegistryError, VaultEntry, VaultRegistry};
 
 use crate::args::{Args, VaultsCommand};
-use crate::{client_message, expected_core, hex, registry_message, route_message, say, term};
+use crate::messages;
+use crate::{expected_core, hex, say, term};
 
 /// How long the first confirmation of `coffres supprimer` is held back (ADR 0091).
 const ERASE_DELAY: Duration = Duration::from_secs(5);
@@ -23,15 +24,15 @@ pub(crate) fn alias_notice() -> String {
 }
 
 pub(crate) fn router() -> Result<VaultRouter, String> {
-    VaultRouter::for_user().ok_or_else(|| registry_message(RegistryError::Io))
+    VaultRouter::for_user().ok_or_else(|| messages::registry(RegistryError::Io))
 }
 
 fn load(router: &VaultRouter) -> Result<VaultRegistry, String> {
-    router.registry().map_err(registry_message)
+    router.registry().map_err(messages::registry)
 }
 
 fn save(router: &VaultRouter, registry: &VaultRegistry) -> Result<(), String> {
-    router.save(registry).map_err(registry_message)
+    router.save(registry).map_err(messages::registry)
 }
 
 /// The refusal of a command without `--coffre` when several vaults are registered and none
@@ -130,15 +131,15 @@ fn list(args: &Args) -> Result<(), String> {
 
 /// Stops the core of `entry` if it runs and serves that vault. Returns whether one stopped.
 fn stop_core(router: &VaultRouter, entry: &VaultEntry, args: &Args) -> Result<bool, String> {
-    let route = router.route_of(entry).map_err(|e| route_message(&e))?;
+    let route = router.route_of(entry).map_err(|e| messages::route(&e))?;
     match route.connect(Some(&expected_core(args)?)) {
         Ok(mut client) => client
             .call(&Request::Shutdown)
             .map(|_| true)
-            .map_err(|e| route_message(&e.into())),
+            .map_err(|e| messages::route(&e.into())),
         // Nothing to stop: no core, or a core that serves another vault and is left alone.
         Err(RouteError::Client(ClientError::NotRunning)) | Err(RouteError::WrongVault) => Ok(false),
-        Err(e) => Err(route_message(&e)),
+        Err(e) => Err(messages::route(&e)),
     }
 }
 
@@ -153,16 +154,16 @@ fn erase(args: &Args, alias: &str) -> Result<(), String> {
     let entry = load(&router)?
         .find(alias)
         .cloned()
-        .ok_or_else(|| registry_message(RegistryError::UnknownAlias))?;
-    let route = router.route_of(&entry).map_err(|e| route_message(&e))?;
+        .ok_or_else(|| messages::registry(RegistryError::UnknownAlias))?;
+    let route = router.route_of(&entry).map_err(|e| messages::route(&e))?;
     let mut client = route
         .connect_or_start(&expected_core(args)?, crate::START_TIMEOUT)
-        .map_err(|e| route_message(&e))?;
+        .map_err(|e| messages::route(&e))?;
     let _ = hirzla_keystore::platform::harden_process();
-    let call = |client: &mut Client, r: &Request| client.call(r).map_err(|e| client_message(&e));
+    let call = |client: &mut Client, r: &Request| client.call(r).map_err(|e| messages::client(&e));
     let (vault_id, server) = match call(&mut client, &Request::VaultInfo)? {
         Reply::VaultInfo(info) => (info.vault_id, info.mode == Some(VaultMode::Server)),
-        _ => return Err(tr!("client.protocol")),
+        _ => return Err(messages::protocol()),
     };
     let alias = entry.alias.as_str();
     eprintln!(
@@ -196,7 +197,7 @@ fn erase(args: &Args, alias: &str) -> Result<(), String> {
     let mut registry = load(&router)?;
     registry
         .forget_erased(&vault_id)
-        .map_err(registry_message)?;
+        .map_err(messages::registry)?;
     save(&router, &registry)?;
     say(&tr!("vaults.erased", alias = alias));
     if server {
@@ -222,10 +223,12 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
             let mut registry = load(&router)?;
             // Absolute, without resolving links: the vault refuses a path through one.
             let file = std::path::absolute(file)
-                .map_err(|_| registry_message(RegistryError::InvalidPath))?;
-            registry.add_file(&file, alias).map_err(registry_message)?;
+                .map_err(|_| messages::registry(RegistryError::InvalidPath))?;
+            registry
+                .add_file(&file, alias)
+                .map_err(messages::registry)?;
             if *default {
-                registry.set_default(alias).map_err(registry_message)?;
+                registry.set_default(alias).map_err(messages::registry)?;
             }
             save(&router, &registry)?;
             say(&tr!("vaults.added", alias = alias, notice = alias_notice()));
@@ -242,7 +245,7 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
             let mut registry = load(&router)?;
             registry
                 .rename(alias, new_alias)
-                .map_err(registry_message)?;
+                .map_err(messages::registry)?;
             save(&router, &registry)?;
             say(&tr!(
                 "vaults.renamed",
@@ -255,7 +258,7 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
         VaultsCommand::Default { alias } => {
             let router = router()?;
             let mut registry = load(&router)?;
-            registry.set_default(alias).map_err(registry_message)?;
+            registry.set_default(alias).map_err(messages::registry)?;
             save(&router, &registry)?;
             say(&tr!("vaults.default", alias = alias));
             Ok(())
@@ -266,10 +269,10 @@ pub fn run(args: &Args, command: &VaultsCommand) -> Result<(), String> {
             let entry = registry
                 .find(alias)
                 .cloned()
-                .ok_or_else(|| registry_message(RegistryError::UnknownAlias))?;
+                .ok_or_else(|| messages::registry(RegistryError::UnknownAlias))?;
             // The core first: a vault removed from the registry leaves no core behind.
             let stopped = stop_core(&router, &entry, args)?;
-            registry.remove(alias).map_err(registry_message)?;
+            registry.remove(alias).map_err(messages::registry)?;
             save(&router, &registry)?;
             say(&if stopped {
                 tr!(

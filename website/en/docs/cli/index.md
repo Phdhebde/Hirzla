@@ -83,7 +83,7 @@ channel and receives only the secret it asked for.
 
 Only these commands start the core if it is not running: `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` and `coffres supprimer`. The others reply “the core is not running. Unlock the vault with "hirzla unlock".” `lock`, `status` and `stop` reply without error when the core is stopped.
+`coffres enroler` and `coffres supprimer`. The others reply “The Hirzla core is not running or not responding. Restart Hirzla, then try again. Command: "hirzla unlock".” `lock`, `status` and `stop` reply without error when the core is stopped.
 
 The CLI, the application, the native host and the core on the same workstation must all be the
 same version. After an update, an old core that is still running refuses the new clients
@@ -145,8 +145,9 @@ No secret is accepted as an argument: it would appear in the process list.
 - `coffres supprimer`, `coffres enroler` and `appareil ajouter` require a terminal.
   `dossier supprimer` and `appareil revoquer` outside a terminal require `--oui`.
 
-`passwd` and `recovery unlock` require a new master password of at least 12 characters when it
-is entered at the terminal. See [Choosing a master password](../guides/mot-de-passe-maitre.md).
+`passwd` and `recovery unlock` require a new master password of at least 12 characters,
+as do `init` and `coffres creer`: the core refuses a shorter password, even one read from
+standard input. Unlocking an existing vault is not affected. See [Choosing a master password](../guides/mot-de-passe-maitre.md).
 
 ## Clipboard { #presse-papiers }
 

@@ -5,48 +5,34 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use hirzla_core::client::Client;
-use hirzla_core::proto::{ApiValue, ErrorReply, MAX_PASSWORD};
+use hirzla_core::proto::{master_long_enough, ApiValue, ErrorCode, MAX_PASSWORD};
 use hirzla_core::selfmode::proto::{
-    ImportReport, SelfCode, SelfReply, SelfRequest, SettingsArgs, VersionInfo,
+    ImportReport, SelfReply, SelfRequest, SettingsArgs, VersionInfo,
 };
 use hirzla_vault::MAX_SHARE_FILE;
 use zeroize::Zeroizing;
 
 use crate::family;
-use crate::{field_by_name, hex, refusal_message, resolve, resolve_in, say, term, Session};
-
-/// Shortest master password accepted by the command line for a new password.
-const MIN_NEW_PASSWORD: usize = 12;
-
-fn self_message(code: SelfCode, retry_after_s: Option<u64>) -> String {
-    match code {
-        SelfCode::General(code) => refusal_message(&ErrorReply {
-            code,
-            retry_after_s,
-            versions: Vec::new(),
-            detail: retry_after_s,
-        }),
-        SelfCode::ImportUnsupported => tr!("self.import_unsupported"),
-        SelfCode::ImportKeyRejected => tr!("self.import_key_rejected"),
-        SelfCode::ImportMalformed => tr!("self.import_malformed"),
-    }
-}
+use crate::messages;
+use crate::{field_by_name, hex, resolve, resolve_in, say, term, Session};
 
 /// Sends one Self-mode request; an old core answers `UnsupportedVersion`.
 pub fn call(client: &mut Client, request: &SelfRequest) -> Result<SelfReply, String> {
     family(client.call_self(request), |(code, retry)| {
-        self_message(code, retry)
+        messages::self_mode(code, retry)
     })
 }
 
 fn unexpected() -> String {
-    tr!("client.protocol")
+    messages::protocol()
 }
 
-fn new_password(prompt: &str) -> Result<Zeroizing<String>, String> {
+/// Reads a new master password twice. The floor is the core's, which applies it too: said
+/// here before anything else is asked.
+pub(crate) fn new_password(prompt: &str) -> Result<Zeroizing<String>, String> {
     let p = term::read_secret(prompt, true, MAX_PASSWORD)?;
-    if term::interactive() && p.chars().count() < MIN_NEW_PASSWORD {
-        return Err(tr!("self.password_short", min = MIN_NEW_PASSWORD));
+    if !master_long_enough(&p) {
+        return Err(messages::refused(ErrorCode::PasswordTooShort));
     }
     Ok(p)
 }
@@ -114,23 +100,6 @@ pub fn import_kdbx(session: &Session, file: &Path, key_file: Option<&Path>) -> R
     Ok(())
 }
 
-pub(crate) fn date(wall_ms: u64) -> String {
-    // Days since 1970-01-01 to a civil date (proleptic Gregorian), UTC.
-    let secs = wall_ms / 1000;
-    let days = i64::try_from(secs / 86_400).unwrap_or(0);
-    let (h, m) = ((secs % 86_400) / 3600, (secs % 3600) / 60);
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let mo = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = yoe + era * 400 + i64::from(mo <= 2);
-    format!("{y:04}-{mo:02}-{d:02} {h:02}:{m:02} UTC")
-}
-
 fn field_label(n: u64) -> String {
     match n {
         1 => tr!("field.title"),
@@ -192,7 +161,7 @@ pub fn history(session: &Session, name: Option<&str>, id: Option<&str>) -> Resul
             out,
             "{:>3}  {}  {}{}  {}{}",
             i + 1,
-            date(v.wall_ms),
+            messages::date(v.wall_ms),
             v.title.as_str(),
             state,
             tr!(
@@ -338,7 +307,7 @@ pub fn settings(session: &Session, change: &SettingsChange) -> Result<(), String
                 .unwrap_or(s.lock_on_session_lock),
         };
         call(&mut c, &SelfRequest::SetSettings(s)).map_err(|e| {
-            if e == tr!("refusal.invalid_input") {
+            if e == messages::refused(ErrorCode::InvalidInput) {
                 tr!("self.settings_refused")
             } else {
                 e
@@ -469,30 +438,5 @@ pub fn recovery(session: &Session, what: &Recovery) -> Result<(), String> {
             say(&tr!("self.kit_removed"));
             Ok(())
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use hirzla_core::proto::ErrorCode;
-
-    #[test]
-    fn dates_are_civil_utc() {
-        assert_eq!(date(0), "1970-01-01 00:00 UTC");
-        assert_eq!(date(951_782_400_000), "2000-02-29 00:00 UTC");
-        assert_eq!(date(1_763_208_000_000 + 3_660_000), "2025-11-15 13:01 UTC");
-    }
-
-    #[test]
-    fn messages_name_no_secret() {
-        for c in [
-            SelfCode::ImportUnsupported,
-            SelfCode::ImportKeyRejected,
-            SelfCode::ImportMalformed,
-        ] {
-            assert!(!self_message(c, None).is_empty());
-        }
-        assert!(self_message(SelfCode::General(ErrorCode::Throttled), Some(4)).contains('4'));
     }
 }

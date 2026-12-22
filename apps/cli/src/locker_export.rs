@@ -5,38 +5,23 @@
 use std::path::{Path, PathBuf};
 
 use hirzla_core::client::Client;
-use hirzla_core::locker_export::proto::{ExportCode, ExportReply, ExportRequest};
-use hirzla_core::proto::{ErrorCode, ErrorReply, LockerEntry, Reply, Request, MAX_PASSWORD};
-use hirzla_vault::export::MIN_PASSWORD_CHARS;
+use hirzla_core::locker_export::proto::{ExportReply, ExportRequest};
+use hirzla_core::proto::{LockerEntry, Reply, Request, MAX_PASSWORD};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::args::LockerCommand;
 use crate::family;
-use crate::{client_message, hex, refusal_message, say, term, Session};
+use crate::messages;
+use crate::{hex, say, term, Session};
 
 fn unexpected() -> String {
-    tr!("client.protocol")
-}
-
-fn export_message(code: ExportCode) -> String {
-    match code {
-        ExportCode::PasswordWeak => tr!("export.weak", min = MIN_PASSWORD_CHARS),
-        ExportCode::KeyRejected => tr!("export.key_rejected"),
-        ExportCode::Malformed => tr!("export.malformed"),
-        ExportCode::TooLarge => tr!("export.too_large"),
-        ExportCode::FileExists => tr!("export.file_exists"),
-        ExportCode::Unsupported => tr!("export.unsupported"),
-        ExportCode::General(ErrorCode::NotFound) => tr!("export.not_found"),
-        ExportCode::General(ErrorCode::InvalidInput) => tr!("export.invalid"),
-        ExportCode::General(ErrorCode::Unauthorized) => tr!("export.unauthorized"),
-        ExportCode::General(code) => refusal_message(&ErrorReply::new(code)),
-    }
+    messages::protocol()
 }
 
 /// Sends one export request; an old core answers `UnknownOperation`.
 fn call(client: &mut Client, request: &ExportRequest) -> Result<ExportReply, String> {
-    family(client.call_export(request), export_message)
+    family(client.call_export(request), messages::export)
 }
 
 /// Finds a locker of the vault by exact name (case-insensitive) or by identifier prefix.
@@ -46,7 +31,7 @@ fn resolve_locker(c: &mut Client, typed: &str) -> Result<Id16, String> {
             query: None,
             include_trash: false,
         })
-        .map_err(|e| client_message(&e))?
+        .map_err(|e| messages::client(&e))?
     {
         Reply::List { lockers, .. } => lockers,
         _ => return Err(unexpected()),
@@ -186,21 +171,5 @@ mod tests {
         assert!(Path::new(&p).is_absolute());
         assert!(p.ends_with("x.hirzla-export"));
         assert!(new_file_path(Path::new("/absent-dir-hirzla/x")).is_err());
-    }
-
-    #[test]
-    fn every_refusal_has_a_message() {
-        for code in [
-            ExportCode::PasswordWeak,
-            ExportCode::KeyRejected,
-            ExportCode::Malformed,
-            ExportCode::TooLarge,
-            ExportCode::FileExists,
-            ExportCode::Unsupported,
-            ExportCode::General(ErrorCode::NotFound),
-            ExportCode::General(ErrorCode::Locked),
-        ] {
-            assert!(!export_message(code).is_empty());
-        }
     }
 }

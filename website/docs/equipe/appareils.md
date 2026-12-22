@@ -126,10 +126,7 @@ en commençant par les plus sensibles.
 
 À sa prochaine connexion au serveur, un appareil révoqué vérifie sa révocation signée, puis
 **efface ses casiers partagés** et son rattachement au serveur. Son casier personnel et son
-coffre sont gardés ; il revient en mode Self. L'application y affiche : « Ce poste a été révoqué
-depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier
-personnel est gardé. Pour les retrouver, ajoutez ce poste à votre compte comme un nouvel
-appareil. ».
+coffre sont gardés ; il revient en mode Self. L'application y affiche : « Cet appareil a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez-le à votre compte comme un nouvel appareil. ».
 
 !!! warning "Limite"
     L'effacement est **coopératif** : il demande un serveur en version 2.1.0 ou plus, et un

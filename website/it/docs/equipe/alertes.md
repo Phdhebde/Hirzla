@@ -111,7 +111,7 @@ a un proprietario dell'armadietto di aggiungerLa di nuovo.
 
 ## Server non raggiungibile { #serveur-injoignable }
 
-«Server irraggiungibile, oppure connessione sicura impossibile. Verifichi l'indirizzo e la rete, poi riprovi. I Suoi segreti restano disponibili su questo computer.»
+«Server irraggiungibile, oppure connessione sicura impossibile. Verifichi l'indirizzo e la rete, poi riprovi. I Suoi segreti restano disponibili su questo dispositivo.»
 
 Nulla va perso: i Suoi armadietti restano leggibili e modificabili, e le modifiche partono alla
 sincronizzazione successiva. Se la connessione non riesce su una rete funzionante, avvisi
@@ -119,12 +119,7 @@ l'amministratore del server.
 
 ## Il server rifiuta questa postazione { #le-serveur-refuse-ce-poste }
 
-«Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
-son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
-appareils, c'est définitif : il ne recevra plus rien.» (*Il server rifiuta questa postazione. Se
-il Suo account non esiste ancora, trasmetta la Sua identità al suo amministratore, poi
-sincronizzi. Se questa postazione è stata revocata da un altro dei Suoi dispositivi, la revoca è
-definitiva: non riceverà più nulla.*)
+«Le serveur refuse cet appareil. Si votre compte n'existe pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si cet appareil a été révoqué depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien.» (*Il server rifiuta questo dispositivo. Se il Suo account non esiste ancora, trasmetta la Sua identità all'amministratore, poi sincronizzi. Se questo dispositivo è stato revocato da un altro dei Suoi dispositivi, è definitivo: non riceverà più nulla.*)
 
 Il server volutamente non dice quale delle due cause si applica. Se il Suo account è stato appena
 richiesto, ne attenda la creazione; se il dispositivo è stato revocato, lo aggiunga di nuovo al

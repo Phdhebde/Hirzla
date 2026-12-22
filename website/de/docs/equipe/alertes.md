@@ -112,7 +112,7 @@ hinzuzufügen.
 
 ## Server nicht erreichbar { #serveur-injoignable }
 
-„Server nicht erreichbar, oder keine sichere Verbindung möglich. Prüfen Sie die Adresse und das Netzwerk und versuchen Sie es dann erneut. Ihre Geheimnisse bleiben auf diesem Computer verfügbar.“
+„Server nicht erreichbar, oder keine sichere Verbindung möglich. Prüfen Sie die Adresse und das Netzwerk und versuchen Sie es dann erneut. Ihre Geheimnisse bleiben auf diesem Gerät verfügbar.“
 
 Nichts geht verloren: Ihre Schließfächer bleiben lesbar und änderbar, und die Änderungen gehen
 bei der nächsten Synchronisierung hinaus. Schlägt die Verbindung in einem funktionierenden
@@ -120,12 +120,7 @@ Netzwerk fehl, benachrichtigen Sie den Serveradministrator.
 
 ## Der Server lehnt diesen Arbeitsplatz ab { #le-serveur-refuse-ce-poste }
 
-„Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
-son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
-appareils, c'est définitif : il ne recevra plus rien.“ (*Der Server lehnt diesen Arbeitsplatz
-ab. Existiert Ihr Konto noch nicht, übermitteln Sie Ihre Identität seinem Administrator und
-synchronisieren Sie dann. Wurde dieser Arbeitsplatz von einem Ihrer anderen Geräte aus
-widerrufen, ist das endgültig: Er erhält nichts mehr.*)
+„Le serveur refuse cet appareil. Si votre compte n'existe pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si cet appareil a été révoqué depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien.“ (*Der Server lehnt dieses Gerät ab. Wenn Ihr Konto noch nicht existiert, übermitteln Sie Ihre Identität an seinen Administrator und synchronisieren Sie dann. Wenn dieses Gerät von einem Ihrer anderen Geräte aus widerrufen wurde, ist das endgültig: Es erhält nichts mehr.*)
 
 Der Server sagt absichtlich nicht, welcher der beiden Gründe zutrifft. Wurde Ihr Konto gerade
 beantragt, warten Sie auf seine Anlage; wurde das Gerät widerrufen, fügen Sie es Ihrem Konto

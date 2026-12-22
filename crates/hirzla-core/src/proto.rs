@@ -18,11 +18,12 @@ use crate::folders::proto::{folder_from, folder_value, WireFolder, MAX_ITEMS as 
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 19;
+pub const PROTOCOL_VERSION: u64 = 20;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
 /// belong to families of operations with their own code ranges. Version 18 carries the
-/// organisation policy (operations 200 to 205, `crate::org`).
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19];
+/// organisation policy (operations 200 to 205, `crate::org`). Version 20 adds the refusal
+/// [`ErrorCode::PasswordTooShort`].
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).
@@ -37,6 +38,9 @@ pub const MAX_SERVER_ADDRESS: usize = 2048;
 pub const MAX_FRAME: usize = 8 * 1024 * 1024;
 /// Longest master password, in bytes.
 pub const MAX_PASSWORD: usize = 4096;
+/// Shortest master password a vault is given, in characters (ADR 0097, point 4), as counted
+/// by [`master_long_enough`]. Never applied to unlock.
+pub const MIN_MASTER_CHARS: usize = 12;
 /// Longest text of a field, in bytes (the vault applies its own, smaller, limits per field).
 pub const MAX_TEXT: usize = 1024 * 1024;
 /// Longest search query, in bytes.
@@ -56,6 +60,14 @@ const MAX_TARGETS: usize = 4096;
 const MAX_VERSION_TEXT: usize = 64;
 /// Most entries in a listing reply.
 const MAX_ENTRIES: usize = 1 << 20;
+
+/// Whether a new master password has [`MIN_MASTER_CHARS`] characters, counted after its NFC
+/// normalisation. The core applies it to every operation that sets one; a client may ask
+/// first, to answer before a request.
+#[must_use]
+pub fn master_long_enough(password: &str) -> bool {
+    hirzla_vault::password_chars(password) >= MIN_MASTER_CHARS
+}
 
 crate::proto::wire::wire_enum! {
     /// Error codes of the local API (§ 7). Stable: a code is never reused.
@@ -94,6 +106,8 @@ crate::proto::wire::wire_enum! {
         Corrupt = 16 => "corrupt",
         /// Internal failure.
         Internal = 17 => "internal",
+        /// The new master password is shorter than [`MIN_MASTER_CHARS`] (version 20).
+        PasswordTooShort = 18 => "password_too_short",
         /// Refused by the organisation policy (version 18, ADR 0086): the key of `Rules` in the
         /// details.
         PolicyEnforced = 200 => "policy_enforced",

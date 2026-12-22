@@ -84,7 +84,7 @@ Anfragen über einen lokalen Kanal und erhält nur das angeforderte Geheimnis.
 
 Nur diese Befehle starten den Kern, wenn er nicht läuft: `init`, `unlock`,
 `unlock --materiel`, `gen`, `recovery unlock`, `coffres creer`, `coffres rejoindre`,
-`coffres enroler` und `coffres supprimer`. Die anderen antworten „der Kern läuft nicht. Entsperren Sie den Tresor mit ‚hirzla unlock‘.“ `lock`, `status` und `stop` antworten ohne Fehler, wenn der Kern
+`coffres enroler` und `coffres supprimer`. Die anderen antworten „Der Hirzla-Kern läuft nicht oder antwortet nicht. Starten Sie Hirzla neu und versuchen Sie es dann erneut. Befehl: ‚hirzla unlock‘.“ `lock`, `status` und `stop` antworten ohne Fehler, wenn der Kern
 angehalten ist.
 
 CLI, Anwendung, nativer Host und Kern eines Arbeitsplatzes müssen dieselbe Version haben. Nach
@@ -148,7 +148,8 @@ Kein Geheimnis wird als Argument akzeptiert: Es wäre in der Prozessliste sichtb
   `dossier supprimer` und `appareil revoquer` verlangen ohne Terminal `--oui`.
 
 `passwd` und `recovery unlock` verlangen ein neues Master-Passwort von mindestens 12 Zeichen,
-wenn es am Terminal eingegeben wird. Siehe [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
+ebenso `init` und `coffres creer`: Der Kern lehnt ein kürzeres Passwort ab, auch wenn es von der
+Standardeingabe gelesen wird. Das Entsperren eines bestehenden Tresors ist nicht betroffen. Siehe [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
 
 ## Zwischenablage { #presse-papiers }
 

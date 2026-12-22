@@ -10,6 +10,22 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Mot de passe maître : 12 caractères au moins, tenus par le noyau (ADR 0097)
+
+- Le noyau refuse un **nouveau** mot de passe maître de moins de 12 caractères, à la création
+  d'un coffre, à l'inscription d'un appareil, au changement de mot de passe et au recouvrement,
+  quel que soit le client. Un coffre existant s'ouvre toujours avec son mot de passe (HIR-71).
+- **Scripts** : `hirzla init`, `passwd`, `coffres creer`, `coffres rejoindre`,
+  `coffres enroler` et `recovery unlock` refusent désormais un mot de passe plus court lu sur
+  l'entrée standard.
+- API locale version 20 : erreur 18 `PasswordTooShort`.
+
+### Messages de refus
+
+- Un même refus se dit maintenant **de la même façon** dans la ligne de commande, l'application
+  de bureau, Android et iOS, dans les cinq langues. Un script qui lisait le texte des messages de
+  `hirzla` doit être revu ; les codes de sortie ne changent pas (HIR-59).
+
 ### Application de poste
 
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
@@ -18,7 +34,7 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 ### Application Android
 
 - L'interface existe en **français, anglais, espagnol, italien et allemand** et suit la langue
-  du téléphone (HIR-63).
+  du téléphone (HIR-63), messages de refus et demandes d'empreinte compris (HIR-59).
 
 ## [2.3.0] — 2026-12-13
 

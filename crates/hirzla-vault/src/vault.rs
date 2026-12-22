@@ -223,6 +223,21 @@ pub(crate) fn now_ms() -> u64 {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
+/// The number of characters of a password as the vault keeps it, after its NFC normalisation:
+/// the same password counts the same however the keyboard composes its accents.
+#[must_use]
+pub fn password_chars(password: &str) -> usize {
+    match icu_normalizer::ComposingNormalizerBorrowed::new_nfc().normalize(password) {
+        std::borrow::Cow::Borrowed(same) => same.chars().count(),
+        // The normaliser allocated a copy of the password: wipe it once counted.
+        std::borrow::Cow::Owned(mut copy) => {
+            let n = copy.chars().count();
+            zeroize::Zeroize::zeroize(&mut copy);
+            n
+        }
+    }
+}
+
 pub(crate) fn nfc(password: &str) -> Result<Password, VaultError> {
     if password.is_empty() {
         return Err(VaultError::InvalidInput);

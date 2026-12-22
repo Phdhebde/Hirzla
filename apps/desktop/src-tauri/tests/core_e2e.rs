@@ -153,7 +153,7 @@ fn the_application_drives_a_real_core() {
             .create_vault(z("trop-court"), z("trop-court"))
             .unwrap_err()
             .code(),
-        "invalid"
+        "password_too_short"
     );
     assert_eq!(
         state

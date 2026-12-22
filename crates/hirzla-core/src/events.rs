@@ -560,7 +560,7 @@ mod tests {
         for n in 1..=16 {
             let op = Op::from_u64(n).unwrap_or(Op::Status);
             events.push(Event::Request { op, error: None });
-            for c in (1..=17).chain(200..=202) {
+            for c in (1..=18).chain(200..=202) {
                 events.push(Event::Request {
                     op,
                     error: ErrorCode::from_u64(c),

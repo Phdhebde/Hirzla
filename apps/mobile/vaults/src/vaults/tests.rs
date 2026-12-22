@@ -21,7 +21,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 
 use hirzla_core::proto::{ApiValue, KdfParams, Reply, Request, VaultState};
-use hirzla_core::registry::{self, VaultRegistry};
+use hirzla_core::registry::{self, RegistryError, VaultRegistry};
 use hirzla_core::slots::{SlotLayout, SlotStart};
 use hirzla_vault::secret::{Field, SecretType};
 use zeroize::Zeroizing;
@@ -315,7 +315,7 @@ fn one_more_vault_is_created_in_a_free_slot_and_ends_locked() {
     ));
     assert!(matches!(
         vaults.create(&station, Some(registry::ADOPTED_ALIAS), &z(MASTER_B), KDF),
-        Err(MobileError::Invalid(_))
+        Err(MobileError::Registry(RegistryError::DuplicateAlias))
     ));
     assert!(!station.asked().iter().any(|(slot, _)| *slot != 0));
     assert!(!layout.vault(1).unwrap().exists());
@@ -459,11 +459,14 @@ fn a_registry_entry_outside_the_slots_refuses_the_registry() {
     registry.save(&layout.registry()).unwrap();
 
     let mut vaults = Vaults::default();
-    assert!(matches!(vaults.list(&station), Err(MobileError::Registry)));
+    assert!(matches!(
+        vaults.list(&station),
+        Err(MobileError::Registry(_))
+    ));
     let asked = station.asked().len();
     assert!(matches!(
         vaults.with(&station, None, |l| l.call(&Request::Status)),
-        Err(MobileError::Registry)
+        Err(MobileError::Registry(_))
     ));
     // Nothing was started for it.
     assert_eq!(station.asked().len(), asked);

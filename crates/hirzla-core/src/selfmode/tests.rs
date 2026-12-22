@@ -202,6 +202,20 @@ fn a_clock_jump_means_the_system_slept() {
 fn password_change_and_its_brake() {
     let dir = tempdir();
     let (mut c, sink) = open_core(dir.path());
+    // A new password under the floor is refused before the current one is looked at: it is
+    // no attempt, and starts no brake.
+    for current in [PASSWORD, "pas-le-bon", "pas-le-bon", "pas-le-bon"] {
+        assert_eq!(
+            refused(
+                &mut c,
+                SelfRequest::ChangePassword {
+                    current: z(current),
+                    new: z("onze-lettre"),
+                }
+            ),
+            general(ErrorCode::PasswordTooShort)
+        );
+    }
     for _ in 0..3 {
         assert_eq!(
             refused(
@@ -402,6 +416,18 @@ fn quorum_recovery() {
         ),
         general(ErrorCode::InvalidInput)
     );
+    // Enough parts, but a new password under the floor: the vault stays closed.
+    assert_eq!(
+        refused(
+            &mut c,
+            SelfRequest::RecoveryUnlock {
+                shares: vec![shares[2].clone(), shares[0].clone()],
+                new_password: z("onze-lettre"),
+            }
+        ),
+        general(ErrorCode::PasswordTooShort)
+    );
+    assert!(!c.is_unlocked());
     // Two of three: the vault opens and takes the new password.
     assert_eq!(
         ok(

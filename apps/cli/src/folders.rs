@@ -7,23 +7,24 @@ use std::io::Write;
 
 use hirzla_core::client::Client;
 use hirzla_core::folders::proto::{FolderReply, FolderRequest, LockerTree, WireFolder};
-use hirzla_core::proto::{ErrorCode, ErrorReply, ListEntry, LockerEntry, Reply, Request};
+use hirzla_core::proto::{ErrorCode, ListEntry, LockerEntry, Reply, Request};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::args::FolderCommand;
 use crate::family;
-use crate::{call, hex, refusal_message, resolve, say, server, term, Session};
+use crate::messages;
+use crate::{call, hex, resolve, say, server, term, Session};
 
 fn unexpected() -> String {
-    tr!("client.protocol")
+    messages::protocol()
 }
 
 fn folder_message(code: ErrorCode) -> String {
     match code {
         ErrorCode::InvalidInput => tr!("folder.invalid"),
         ErrorCode::NotFound => tr!("folder.not_found_any"),
-        code => refusal_message(&ErrorReply::new(code)),
+        code => messages::refused(code),
     }
 }
 

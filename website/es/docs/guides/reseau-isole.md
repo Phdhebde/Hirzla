@@ -148,8 +148,7 @@ política de la organización ([Para un administrador](../installer/mise-a-jour.
    local.
 4. En cada equipo, la aplicación, la CLI, el host nativo y el núcleo deben ser de la misma
    versión. Si el núcleo anterior sigue en ejecución, la aplicación muestra «Accès refusé :
-   cette application n'est pas autorisée à parler au noyau…» (*Acceso denegado: esta aplicación
-   no está autorizada a comunicarse con el núcleo…*): cierre la sesión o reinicie el equipo. El
+   ce programme n'est pas autorisé à parler au noyau…» (*Acceso denegado: este programa no está autorizado a comunicarse con el núcleo…*): cierre la sesión o reinicie el equipo. El
    paquete de macOS detiene por sí mismo el núcleo anterior.
 
 !!! warning "Limitación"

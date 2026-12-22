@@ -128,12 +128,7 @@ sensibles.
 
 En su siguiente conexión al servidor, un dispositivo revocado verifica su revocación firmada y,
 después, **borra sus casilleros compartidos** y su vinculación al servidor. Su casillero
-personal y su bóveda se conservan; vuelve al modo Self. La aplicación muestra en él: «Ce poste a
-été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre
-casier personnel est gardé. Pour les retrouver, ajoutez ce poste à votre compte comme un nouvel
-appareil.» (*este equipo ha sido revocado desde otro de sus dispositivos; se han borrado de él
-los casilleros compartidos y se conserva su casillero personal; para recuperarlos, añada este
-equipo a su cuenta como un dispositivo nuevo*).
+personal y su bóveda se conservan; vuelve al modo Self. La aplicación muestra en él: «Cet appareil a été révoqué depuis un autre de vos appareils. Les casiers partagés en ont été effacés ; votre casier personnel est gardé. Pour les retrouver, ajoutez-le à votre compte comme un nouvel appareil.» (*Este dispositivo se revocó desde otro de sus dispositivos. Se han borrado de él los casilleros compartidos; su casillero personal se conserva. Para recuperarlos, añádalo a su cuenta como un dispositivo nuevo.*).
 
 !!! warning "Limitación"
     El borrado es **cooperativo**: requiere un servidor en versión 2.1.0 o posterior, y un

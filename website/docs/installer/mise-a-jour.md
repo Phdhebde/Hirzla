@@ -43,8 +43,7 @@ la **même version** : ils sont livrés dans le même installeur, et le noyau n'
 exécutables de son manifeste. Mettez aussi à jour l'extension de navigateur avec le zip de la
 même version ([Extension](extension.md#mettre-a-jour-lextension)).
 
-Si, juste après une mise à jour, l'application ou `hirzla` affiche « Accès refusé : cette
-application n'est pas autorisée à parler au noyau », c'est que le noyau de l'ancienne version
+Si, juste après une mise à jour, l'application ou `hirzla` affiche « Accès refusé : ce programme n'est pas autorisé à parler au noyau », c'est que le noyau de l'ancienne version
 tourne encore. Fermez votre session ou redémarrez le poste.
 
 !!! warning "Limite"

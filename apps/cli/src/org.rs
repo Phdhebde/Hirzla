@@ -13,8 +13,9 @@ use hirzla_core::server_mode::proto::{QuorumAction, ServerCode};
 
 use crate::args::OrgCommand;
 use crate::family;
-use crate::server::{bad_reply, grouped, member_arg, note, server_message};
-use crate::{hex, methods, say, selfmode, Session};
+use crate::messages;
+use crate::server::{bad_reply, grouped, member_arg, note};
+use crate::{hex, methods, say, Session};
 
 /// The name of a rule key (`Rules`, ADR 0086 § 3).
 fn rule_label(key: u64) -> String {
@@ -53,7 +54,7 @@ fn kind_arg(typed: &str) -> Result<AccountKind, String> {
 }
 
 /// Days since 1970-01-01 of a civil date (proleptic Gregorian), the inverse of
-/// [`selfmode::date`].
+/// [`messages::date`].
 fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
@@ -133,7 +134,7 @@ fn org_message(command: &OrgCommand, code: ServerCode) -> String {
         (OrgCommand::Kind { .. }, ServerCode::General(ErrorCode::InvalidInput)) => {
             tr!("org.deadline_kind")
         }
-        (_, code) => server_message(code),
+        (_, code) => messages::server(code),
     }
 }
 
@@ -260,7 +261,7 @@ fn setting(v: SettingValue) -> String {
 fn policy_lines(v: &PolicyView) -> Vec<String> {
     let mut out = vec![tr!("org.account_kind", kind = kind_name(v.account_kind))];
     if let Some(t) = v.not_after_ms {
-        out.push(tr!("org.deadline", date = selfmode::date(t)));
+        out.push(tr!("org.deadline", date = messages::date(t)));
     }
     out.push(
         v.designation
@@ -316,7 +317,7 @@ fn alert_text(code: u64) -> String {
 fn account_line(a: &AccountInfo) -> String {
     let mut line = format!("{}  {}", hex(&a.member), kind_name(a.account_kind));
     if let Some(t) = a.not_after_ms {
-        line.push_str(&format!("  {}", tr!("org.until", date = selfmode::date(t))));
+        line.push_str(&format!("  {}", tr!("org.until", date = messages::date(t))));
     }
     if let Some(n) = &a.name {
         line.push_str(&format!("  {}", tr!("org.quoted_name", name = n.as_str())));
@@ -413,7 +414,7 @@ pub fn run(session: &Session, command: &OrgCommand) -> Result<(), String> {
                     "org.kind_set_until",
                     id = hex(&member[..4]),
                     kind = kind_name(account_kind.code()),
-                    date = selfmode::date(t)
+                    date = messages::date(t)
                 ),
                 None => tr!(
                     "org.kind_set",
@@ -451,13 +452,13 @@ mod tests {
     fn deadlines_are_read_in_utc() {
         // 2027-06-30: the end of that day.
         let end = deadline_arg("2027-06-30").unwrap();
-        assert_eq!(selfmode::date(end), "2027-06-30 23:59 UTC");
+        assert_eq!(messages::date(end), "2027-06-30 23:59 UTC");
         assert_eq!(end % 86_400_000, 86_399_999);
         let t = deadline_arg("2027-06-30T08:15Z").unwrap();
-        assert_eq!(selfmode::date(t), "2027-06-30 08:15 UTC");
+        assert_eq!(messages::date(t), "2027-06-30 08:15 UTC");
         assert_eq!(deadline_arg("1970-01-01T00:00Z"), Ok(0));
         assert_eq!(
-            selfmode::date(deadline_arg("2028-02-29").unwrap()),
+            messages::date(deadline_arg("2028-02-29").unwrap()),
             "2028-02-29 23:59 UTC"
         );
         for bad in [

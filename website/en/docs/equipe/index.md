@@ -104,9 +104,7 @@ the fingerprint the server presented. Nothing is sent to the server before you c
 With a link or an entered fingerprint, the core refuses: “Empreinte inattendue : elle ne
 correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez l'empreinte
 auprès de son détenteur par un autre canal ; si elle est exacte, quelqu'un s'interpose
-peut-être entre vous et le serveur.” (*Unexpected fingerprint: it does not match the key
-presented. Nothing has been saved or sent. Check the fingerprint with its holder through another
-channel; if it is correct, someone may be intercepting traffic between you and the server.*)
+peut-être entre vous et le serveur.” (*Unexpected fingerprint: it does not match the key presented. Nothing was saved or sent. Check the fingerprint with its holder through another channel; if it is correct, someone may be intercepting traffic between you and the server.*)
 
 ![Unexpected fingerprint refusal: nothing has been saved or sent](/assets/captures/empreinte-inattendue-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 
