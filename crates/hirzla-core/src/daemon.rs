@@ -3,7 +3,6 @@
 
 use std::ffi::OsString;
 use std::io::Read;
-use std::ops::RangeInclusive;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -30,15 +29,16 @@ use crate::i18n::{tr, trf};
 use crate::locker_export::proto::{ExportCode, ExportReply, ExportRequest, EXPORT_OPS};
 use crate::locker_export::service as export_service;
 use crate::methods::proto::{MethodCode, MethodReply, MethodRequest, METHOD_OPS};
-use crate::methods::service::{run_gesture, Prepared};
+use crate::methods::service::{run_gesture, MethodRefusal, Prepared};
 use crate::org::proto::{OrgReply, OrgRequest, ORG_OPS};
-use crate::passkey::proto::{PasskeyReply, PasskeyRequest, PASSKEY_OPS};
+use crate::passkey::proto::{PasskeyCode, PasskeyReply, PasskeyRequest, PASSKEY_OPS};
 use crate::proto::{
     peek_op, read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Op, Reply, Request,
 };
 use crate::release::{self, PublisherKeys};
 use crate::selfmode::import;
 use crate::selfmode::proto::{SelfCode, SelfReply, SelfRequest, SystemEventKind, SELF_OPS};
+use crate::selfmode::service::SelfRefusal;
 use crate::server_mode::proto::{is_server_op, ServerCode, ServerReply, ServerRequest};
 use crate::service::{vault_file_refusal, Config, Core};
 use crate::totp::proto::{TotpReply, TotpRequest, TOTP_OPS};
@@ -346,40 +346,26 @@ pub fn main() -> ExitCode {
     }
 }
 
-/// Entry point of the core on Android (ADR 0080 § 2, `docs/api-locale.md` § 25.13), called
-/// by the service of the process of `slot` with the application's private directory and how
-/// to start. The core derives everything from its slot ([`crate::slots`]): the vault file,
-/// the endpoint, the log `core/core-<slot>.log`. It admits the processes of the application.
-/// Returns only if the core cannot start.
+/// The options of a core started for its slot on a mobile device ([`crate::slots`]): the
+/// application's processes as clients, the endpoint, the vault and the log of the slot.
 ///
 /// # Errors
-/// A message in French. A delivery build refuses to start: the check of the APK's own signing
-/// certificate (ADR 0080 § 2) is not written yet, and the core fails closed.
-#[cfg(target_os = "android")]
-pub fn run_android(
-    files_dir: &std::path::Path,
+/// A message in French.
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn slot_options(
+    layout: &crate::slots::SlotLayout,
     slot: u8,
     start: &crate::slots::SlotStart,
-) -> Result<(), String> {
-    use crate::slots::{SlotLayout, SlotStart};
+) -> Result<Options, String> {
+    use crate::slots::SlotStart;
 
-    if release::DELIVERY_BUILD {
-        return Err(
-            "la vérification du certificat de l'application n'est pas encore en place.".to_owned(),
-        );
-    }
-    let hardening = platform::harden_process();
-    // `getFilesDir()` is under `/data/user/0`, a symbolic link to `/data/data` set by the
-    // system; the vault refuses a path through a link, so resolve it once here.
-    let layout = SlotLayout::resolve(files_dir)
-        .map_err(|_| "répertoire de l'application illisible.".to_owned())?;
     let no_slot = || "emplacement de noyau invalide.".to_owned();
     // The first vault lives in slot 0 only: anywhere else it would be a second default
     // endpoint on another file.
     if matches!(start, SlotStart::First) && slot != 0 {
         return Err(no_slot());
     }
-    let options = Options {
+    Ok(Options {
         clients: ClientPolicy::SameApp,
         endpoint: layout
             .endpoint(slot, start)
@@ -398,7 +384,37 @@ pub fn run_android(
         client_signatures: SignatureMode::Off,
         publisher_key: None,
         client_manifest: None,
-    };
+    })
+}
+
+/// Entry point of the core on Android (ADR 0080 § 2, `docs/api-locale.md` § 25.13), called
+/// by the service of the process of `slot` with the application's private directory and how
+/// to start. The core derives everything from its slot ([`crate::slots`]): the vault file,
+/// the endpoint, the log `core/core-<slot>.log`. It admits the processes of the application.
+/// Returns only if the core cannot start.
+///
+/// # Errors
+/// A message in French. A delivery build refuses to start: the check of the APK's own signing
+/// certificate (ADR 0080 § 2) is not written yet, and the core fails closed.
+#[cfg(target_os = "android")]
+pub fn run_android(
+    files_dir: &std::path::Path,
+    slot: u8,
+    start: &crate::slots::SlotStart,
+) -> Result<(), String> {
+    use crate::slots::SlotLayout;
+
+    if release::DELIVERY_BUILD {
+        return Err(
+            "la vérification du certificat de l'application n'est pas encore en place.".to_owned(),
+        );
+    }
+    let hardening = platform::harden_process();
+    // `getFilesDir()` is under `/data/user/0`, a symbolic link to `/data/data` set by the
+    // system; the vault refuses a path through a link, so resolve it once here.
+    let layout = SlotLayout::resolve(files_dir)
+        .map_err(|_| "répertoire de l'application illisible.".to_owned())?;
+    let options = slot_options(&layout, slot, start)?;
     // The listener creates the directory 0700; the log needs it first.
     std::fs::create_dir_all(layout.core_dir())
         .map_err(|_| "répertoire du noyau illisible.".to_owned())?;
@@ -426,35 +442,12 @@ pub fn run_ios(
     slot: u8,
     start: &crate::slots::SlotStart,
 ) -> Result<(), String> {
-    use crate::slots::{SlotLayout, SlotStart};
+    use crate::slots::SlotLayout;
 
     let hardening = platform::harden_process_without_memory_lock();
     let layout = SlotLayout::resolve(files_dir)
         .map_err(|_| "répertoire de l'application illisible.".to_owned())?;
-    let no_slot = || "emplacement de noyau invalide.".to_owned();
-    if matches!(start, SlotStart::First) && slot != 0 {
-        return Err(no_slot());
-    }
-    let options = Options {
-        clients: ClientPolicy::SameApp,
-        endpoint: layout
-            .endpoint(slot, start)
-            .map_err(|_| "point de connexion invalide.".to_owned())?,
-        vault: layout.vault(slot).ok_or_else(no_slot)?,
-        vault_id: match start {
-            SlotStart::Vault(id) => Some(*id),
-            SlotStart::First | SlotStart::New => None,
-        },
-        provisional: matches!(start, SlotStart::New),
-        log: Some(layout.log(slot).ok_or_else(no_slot)?),
-        allow: None,
-        allow_browser: None,
-        auto_lock: None,
-        hornn: None,
-        client_signatures: SignatureMode::Off,
-        publisher_key: None,
-        client_manifest: None,
-    };
+    let options = slot_options(&layout, slot, start)?;
     // The listener refuses a directory open to others, and the umask of an iOS application
     // is 022: create it 0700 here, before the log needs it.
     {
@@ -808,53 +801,254 @@ fn refuse(mut conn: Connection, code: ErrorCode) {
     conn.finish();
 }
 
-/// Answers an agent request (`docs/api-locale.md` § 14). Returns `false` if the connection
-/// must close.
-fn serve_agent(
-    conn: &mut Connection,
-    agent: &Mutex<AgentService>,
-    log: &Log,
-    frame: &[u8],
-) -> bool {
-    let (id, result) = match AgentRequest::decode(frame) {
-        Ok((id, request)) => (
-            id,
-            agent
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle(request),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
+/// A family of operations served on a connection besides the general one: how its requests
+/// are read, refused to a client whose profile does not permit them, and answered.
+trait Family {
+    type Request;
+    type Reply;
+    type Refusal;
+    /// Strict decoding: `(id, version, request)`, or `(id, version, refusal)` to answer. The
+    /// version is 0 for a family that speaks one version.
+    fn decode(frame: &[u8]) -> Decoded<Self>;
+    /// Records the refusal of `request` to a client whose profile does not permit it, and
+    /// returns it.
+    fn unauthorized(log: &Log, request: &Self::Request) -> Self::Refusal;
+    /// Encodes the reply to request `id`.
+    fn encode(
+        version: u64,
+        id: u64,
+        result: &Result<Self::Reply, Self::Refusal>,
+    ) -> Result<Zeroizing<Vec<u8>>, ErrorCode>;
+}
+
+type Decoded<F> = Result<(u64, u64, <F as Family>::Request), (u64, u64, <F as Family>::Refusal)>;
+
+/// A family that speaks one version, whose refusals are its own code.
+macro_rules! family {
+    ($family:ident, $request:ty, $reply:ty, $refusal:ty, $event:ident, $unauthorized:expr) => {
+        struct $family;
+
+        impl Family for $family {
+            type Request = $request;
+            type Reply = $reply;
+            type Refusal = $refusal;
+
+            fn decode(frame: &[u8]) -> Decoded<Self> {
+                <$request>::decode(frame)
+                    .map(|(id, r)| (id, 0, r))
+                    .map_err(|(id, c)| (id, 0, c))
+            }
+
+            fn unauthorized(log: &Log, request: &$request) -> $refusal {
+                let code = $unauthorized;
+                log.record(Event::$event {
+                    op: request.op(),
+                    result: code.name(),
+                });
+                code
+            }
+
+            fn encode(
+                _: u64,
+                id: u64,
+                result: &Result<$reply, $refusal>,
+            ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
+                <$reply>::encode(id, result)
+            }
         }
     };
-    let Ok(body) = AgentReply::encode(id, &result) else {
+}
+
+family!(
+    Agent,
+    AgentRequest,
+    AgentReply,
+    AgentCode,
+    AgentRequest,
+    AgentCode::General(ErrorCode::Unauthorized)
+);
+family!(
+    Server,
+    ServerRequest,
+    ServerReply,
+    ServerCode,
+    ServerRequest,
+    ServerCode::General(ErrorCode::Unauthorized)
+);
+family!(
+    Connections,
+    ConnectionRequest,
+    ConnectionReply,
+    ErrorCode,
+    ConnectionRequest,
+    ErrorCode::Unauthorized
+);
+family!(
+    Totp,
+    TotpRequest,
+    TotpReply,
+    ErrorCode,
+    TotpRequest,
+    ErrorCode::Unauthorized
+);
+family!(
+    Export,
+    ExportRequest,
+    ExportReply,
+    ExportCode,
+    ExportRequest,
+    ExportCode::General(ErrorCode::Unauthorized)
+);
+family!(
+    Org,
+    OrgRequest,
+    OrgReply,
+    ServerCode,
+    OrgRequest,
+    ServerCode::General(ErrorCode::Unauthorized)
+);
+family!(
+    Folders,
+    FolderRequest,
+    FolderReply,
+    ErrorCode,
+    FolderRequest,
+    ErrorCode::Unauthorized
+);
+
+/// The Self mode (`docs/api-locale.md` § 16): several versions, a wait with `Throttled`.
+struct SelfMode;
+
+impl Family for SelfMode {
+    type Request = SelfRequest;
+    type Reply = SelfReply;
+    type Refusal = SelfRefusal;
+
+    fn decode(frame: &[u8]) -> Decoded<Self> {
+        SelfRequest::decode_versioned(frame).map_err(|(id, v, c)| (id, v, (c, None)))
+    }
+
+    fn unauthorized(log: &Log, request: &SelfRequest) -> SelfRefusal {
+        let code = SelfCode::General(ErrorCode::Unauthorized);
+        log.record(Event::SelfRequest {
+            op: request.op(),
+            result: code.name(),
+        });
+        (code, None)
+    }
+
+    fn encode(
+        version: u64,
+        id: u64,
+        result: &Result<SelfReply, SelfRefusal>,
+    ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
+        SelfReply::encode_versioned(version, id, result.as_ref().map_err(|e| *e))
+    }
+}
+
+/// The hardware unlock methods (`docs/api-locale.md` § 21): a wait with `Throttled`.
+struct Methods;
+
+impl Family for Methods {
+    type Request = MethodRequest;
+    type Reply = MethodReply;
+    type Refusal = MethodRefusal;
+
+    fn decode(frame: &[u8]) -> Decoded<Self> {
+        MethodRequest::decode(frame)
+            .map(|(id, r)| (id, 0, r))
+            .map_err(|(id, c)| (id, 0, (c, None)))
+    }
+
+    fn unauthorized(log: &Log, request: &MethodRequest) -> MethodRefusal {
+        let code = MethodCode::General(ErrorCode::Unauthorized);
+        log.record(Event::MethodRequest {
+            op: request.op(),
+            kind: "-",
+            result: code.name(),
+        });
+        (code, None)
+    }
+
+    fn encode(
+        _: u64,
+        id: u64,
+        result: &Result<MethodReply, MethodRefusal>,
+    ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
+        MethodReply::encode(id, result.as_ref().map_err(|e| *e))
+    }
+}
+
+/// The passkeys (`docs/api-locale.md` § 23): several versions.
+struct Passkeys;
+
+impl Family for Passkeys {
+    type Request = PasskeyRequest;
+    type Reply = PasskeyReply;
+    type Refusal = PasskeyCode;
+
+    fn decode(frame: &[u8]) -> Decoded<Self> {
+        PasskeyRequest::decode_versioned(frame).map_err(|(id, v, c)| (id, v, c.into()))
+    }
+
+    fn unauthorized(log: &Log, request: &PasskeyRequest) -> PasskeyCode {
+        let code = PasskeyCode::General(ErrorCode::Unauthorized);
+        log.record(Event::PasskeyRequest {
+            op: request.op(),
+            result: code.name(),
+        });
+        code
+    }
+
+    fn encode(
+        version: u64,
+        id: u64,
+        result: &Result<PasskeyReply, PasskeyCode>,
+    ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
+        PasskeyReply::encode_versioned(version, id, result)
+    }
+}
+
+/// Answers one request of family `F`: refused with `Unauthorized` when the client's profile
+/// does not permit the family, otherwise handled by `handle`. A frame that cannot be decoded
+/// is logged as `bad_message` and answered with its refusal. Returns `false` if the
+/// connection must close.
+fn serve_family<F: Family>(
+    conn: &mut Connection,
+    log: &Log,
+    frame: &[u8],
+    permitted: bool,
+    handle: impl FnOnce(F::Request) -> Result<F::Reply, F::Refusal>,
+) -> bool {
+    let (id, version, result) = match F::decode(frame) {
+        Ok((id, version, request)) if !permitted => {
+            (id, version, Err(F::unauthorized(log, &request)))
+        }
+        Ok((id, version, request)) => (id, version, handle(request)),
+        Err((id, version, refusal)) => {
+            log.record(Event::BadMessage);
+            (id, version, Err(refusal))
+        }
+    };
+    let Ok(body) = F::encode(version, id, &result) else {
         return false;
     };
     drop(result);
     write_frame(conn, &body).is_ok()
 }
 
-/// Answers a Self-mode request (`docs/api-locale.md` § 16). Returns `false` if the
-/// connection must close.
-///
-/// A KDBX import derives the database key and decrypts it outside the core's lock: a long
-/// Argon2 does not stop the other clients nor the automatic lock.
-fn serve_self(conn: &mut Connection, core: &Mutex<Core>, log: &Log, frame: &[u8]) -> bool {
+/// A Self-mode request. A KDBX import derives the database key and decrypts it outside the
+/// core's lock: a long Argon2 does not stop the other clients nor the automatic lock.
+fn handle_self(core: &Mutex<Core>, request: SelfRequest) -> Result<SelfReply, SelfRefusal> {
     let lock = || core.lock().unwrap_or_else(PoisonError::into_inner);
-    let (id, version, result) = match SelfRequest::decode_versioned(frame) {
-        Ok((
-            id,
-            version,
-            SelfRequest::ImportKdbx {
-                path,
-                password,
-                locker,
-                key_file,
-            },
-        )) => {
-            let result = if lock().is_unlocked() {
+    match request {
+        SelfRequest::ImportKdbx {
+            path,
+            password,
+            locker,
+            key_file,
+        } => {
+            if lock().is_unlocked() {
                 import::read_database(&path, &password, key_file.as_deref())
                     .map_err(|c| (c, None))
                     .and_then(|db| lock().import_database(db, locker))
@@ -865,304 +1059,27 @@ fn serve_self(conn: &mut Connection, core: &Mutex<Core>, log: &Log, frame: &[u8]
                     locker,
                     key_file,
                 })
-            };
-            (id, version, result)
+            }
         }
-        Ok((id, version, request)) => (id, version, lock().handle_self(request)),
-        Err((id, version, code)) => {
-            log.record(Event::BadMessage);
-            (id, version, Err((code, None)))
-        }
-    };
-    let Ok(body) = SelfReply::encode_versioned(version, id, result.as_ref().map_err(|e| *e)) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
+        request => lock().handle_self(request),
+    }
 }
 
-/// Answers a hardware unlock method request (`docs/api-locale.md` § 21, ADR 0075). The
-/// browser profile is refused. The user's gesture runs outside the core's lock: the other
-/// clients and the automatic lock go on meanwhile. Returns `false` if the connection must
-/// close.
-fn serve_methods(
-    conn: &mut Connection,
+/// A hardware unlock method request. The user's gesture runs outside the core's lock: the
+/// other clients and the automatic lock go on meanwhile.
+fn handle_methods(
     core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
+    request: MethodRequest,
+) -> Result<MethodReply, MethodRefusal> {
     let lock = || core.lock().unwrap_or_else(PoisonError::into_inner);
-    let (id, result) = match MethodRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = MethodCode::General(ErrorCode::Unauthorized);
-            log.record(Event::MethodRequest {
-                op: request.op(),
-                kind: "-",
-                result: code.name(),
-            });
-            (id, Err((code, None)))
+    let prepared = lock().methods_prepare(request);
+    match prepared {
+        Prepared::Done(r) => r,
+        Prepared::Gesture(pending) => {
+            let outcome = run_gesture(&pending);
+            lock().methods_finish(pending, outcome)
         }
-        Ok((id, request)) => {
-            let prepared = lock().methods_prepare(request);
-            let result = match prepared {
-                Prepared::Done(r) => r,
-                Prepared::Gesture(pending) => {
-                    let outcome = run_gesture(&pending);
-                    lock().methods_finish(pending, outcome)
-                }
-            };
-            (id, result)
-        }
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err((code, None)))
-        }
-    };
-    let Ok(body) = MethodReply::encode(id, result.as_ref().map_err(|e| *e)) else {
-        return false;
-    };
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers a server mode request (`docs/api-locale.md` § 15). The browser profile is refused
-/// (§ 15.1). Returns `false` if the connection must close.
-fn serve_server(
-    conn: &mut Connection,
-    core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
-    let (id, result) = match ServerRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = ServerCode::General(ErrorCode::Unauthorized);
-            log.record(Event::ServerRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
-        }
-        Ok((id, request)) => (
-            id,
-            core.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle_server(request),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
-        }
-    };
-    let Ok(body) = ServerReply::encode(id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers a connection request (`docs/api-locale.md` § 17). The browser profile is refused
-/// (§ 17.1). Returns `false` if the connection must close.
-fn serve_connection(
-    conn: &mut Connection,
-    core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
-    let (id, result) = match ConnectionRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = ErrorCode::Unauthorized;
-            log.record(Event::ConnectionRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
-        }
-        Ok((id, request)) => (
-            id,
-            core.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle_connection(request),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
-        }
-    };
-    let Ok(body) = ConnectionReply::encode(id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers a TOTP request (`docs/api-locale.md` § 22). The browser profile is refused
-/// (§ 22.1). Returns `false` if the connection must close.
-fn serve_totp(
-    conn: &mut Connection,
-    core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
-    let (id, result) = match TotpRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = ErrorCode::Unauthorized;
-            log.record(Event::TotpRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
-        }
-        Ok((id, request)) => (
-            id,
-            core.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle_totp(request),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
-        }
-    };
-    let Ok(body) = TotpReply::encode(id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers a passkey request (`docs/api-locale.md` § 23, ADR 0079). Both the full and the
-/// browser profiles are served: the core checks the relying party against the origin
-/// itself. Returns `false` if the connection must close.
-fn serve_passkey(conn: &mut Connection, core: &Mutex<Core>, log: &Log, frame: &[u8]) -> bool {
-    let (id, version, result) = match PasskeyRequest::decode_versioned(frame) {
-        Ok((id, version, request)) => (
-            id,
-            version,
-            core.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle_passkey(request),
-        ),
-        Err((id, version, code)) => {
-            log.record(Event::BadMessage);
-            (id, version, Err(code.into()))
-        }
-    };
-    let Ok(body) = PasskeyReply::encode_versioned(version, id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers an export request (`docs/api-locale.md` § 19). The browser profile is refused
-/// (§ 19.1). Argon2id, the sealing and the file run outside the core's lock. Returns `false`
-/// if the connection must close.
-fn serve_export(
-    conn: &mut Connection,
-    core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
-    let lock = || core.lock().unwrap_or_else(PoisonError::into_inner);
-    let (id, result) = match ExportRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = ExportCode::General(ErrorCode::Unauthorized);
-            log.record(Event::ExportRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
-        }
-        Ok((id, request)) => (
-            id,
-            export_service::serve(lock, request, ExportCost::DEFAULT),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
-        }
-    };
-    let Ok(body) = ExportReply::encode(id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers an organisation policy request (`docs/api-locale.md` § 27). The browser profile
-/// is refused. Returns `false` if the connection must close.
-fn serve_org(
-    conn: &mut Connection,
-    core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
-    let (id, result) = match OrgRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = ServerCode::General(ErrorCode::Unauthorized);
-            log.record(Event::OrgRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
-        }
-        Ok((id, request)) => (
-            id,
-            core.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle_org(request),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
-        }
-    };
-    let Ok(body) = OrgReply::encode(id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
-}
-
-/// Answers a folder request (`docs/api-locale.md` § 20). The browser profile is refused
-/// (§ 20.1). Returns `false` if the connection must close.
-fn serve_folder(
-    conn: &mut Connection,
-    core: &Mutex<Core>,
-    log: &Log,
-    frame: &[u8],
-    profile: ClientProfile,
-) -> bool {
-    let (id, result) = match FolderRequest::decode(frame) {
-        Ok((id, request)) if profile != ClientProfile::Full => {
-            let code = ErrorCode::Unauthorized;
-            log.record(Event::FolderRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
-        }
-        Ok((id, request)) => (
-            id,
-            core.lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .handle_folder(request),
-        ),
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
-        }
-    };
-    let Ok(body) = FolderReply::encode(id, &result) else {
-        return false;
-    };
-    drop(result);
-    write_frame(conn, &body).is_ok()
+    }
 }
 
 /// What a profile receives of a reply. The browser profile learns from `VaultInfo` only
@@ -1183,48 +1100,64 @@ fn for_profile(
     }
 }
 
-/// Refuses a Self-mode request from a client whose profile does not permit it.
-fn refuse_self(conn: &mut Connection, log: &Log, frame: &[u8]) -> bool {
-    let (id, version, code) = match SelfRequest::decode_versioned(frame) {
-        Ok((id, version, request)) => {
-            let code = SelfCode::General(ErrorCode::Unauthorized);
-            log.record(Event::SelfRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, version, code)
+/// Serves `frame` when its operation belongs to a family other than the general one (the
+/// families' ranges are disjoint), and returns `false` if the connection must close; `None`
+/// for a general operation. The agent operations belong to a family only when the agent is
+/// enabled.
+fn serve_families(
+    c: &mut Connection,
+    core: &Mutex<Core>,
+    agent: Option<&Mutex<AgentService>>,
+    log: &Log,
+    frame: &[u8],
+    profile: ClientProfile,
+) -> Option<bool> {
+    let op = peek_op(frame)?;
+    let lock = || core.lock().unwrap_or_else(PoisonError::into_inner);
+    // Every family but the passkeys is for the full clients only (desktop application,
+    // command line, gateway), never for the browser profile.
+    let full = profile == ClientProfile::Full;
+    Some(match op {
+        o if SELF_OPS.contains(&o) => {
+            serve_family::<SelfMode>(c, log, frame, full, |r| handle_self(core, r))
         }
-        Err((id, version, code)) => {
-            log.record(Event::BadMessage);
-            (id, version, code)
+        o if METHOD_OPS.contains(&o) => {
+            serve_family::<Methods>(c, log, frame, full, |r| handle_methods(core, r))
         }
-    };
-    match SelfReply::encode_versioned(version, id, Err((code, None))) {
-        Ok(body) => write_frame(conn, &body).is_ok(),
-        Err(_) => false,
-    }
-}
-
-/// Refuses an agent request from a client whose profile does not permit it.
-fn refuse_agent(conn: &mut Connection, log: &Log, frame: &[u8]) -> bool {
-    let (id, result) = match AgentRequest::decode(frame) {
-        Ok((id, request)) => {
-            let code = AgentCode::General(ErrorCode::Unauthorized);
-            log.record(Event::AgentRequest {
-                op: request.op(),
-                result: code.name(),
-            });
-            (id, Err(code))
+        o if CONNECTION_OPS.contains(&o) => {
+            serve_family::<Connections>(c, log, frame, full, |r| lock().handle_connection(r))
         }
-        Err((id, code)) => {
-            log.record(Event::BadMessage);
-            (id, Err(code))
+        o if TOTP_OPS.contains(&o) => {
+            serve_family::<Totp>(c, log, frame, full, |r| lock().handle_totp(r))
         }
-    };
-    match AgentReply::encode(id, &result) {
-        Ok(body) => write_frame(conn, &body).is_ok(),
-        Err(_) => false,
-    }
+        // Both profiles: the core checks the relying party against the origin itself.
+        o if PASSKEY_OPS.contains(&o) => {
+            serve_family::<Passkeys>(c, log, frame, true, |r| lock().handle_passkey(r))
+        }
+        // Argon2id, the sealing and the file run outside the core's lock.
+        o if EXPORT_OPS.contains(&o) => serve_family::<Export>(c, log, frame, full, |r| {
+            export_service::serve(lock, r, ExportCost::DEFAULT)
+        }),
+        o if ORG_OPS.contains(&o) => {
+            serve_family::<Org>(c, log, frame, full, |r| lock().handle_org(r))
+        }
+        o if FOLDER_OPS.contains(&o) => {
+            serve_family::<Folders>(c, log, frame, full, |r| lock().handle_folder(r))
+        }
+        o if is_server_op(o) => {
+            serve_family::<Server>(c, log, frame, full, |r| lock().handle_server(r))
+        }
+        o if AGENT_OPS.contains(&o) => {
+            let agent = agent?;
+            serve_family::<Agent>(c, log, frame, full, |r| {
+                agent
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .handle(r)
+            })
+        }
+        _ => return None,
+    })
 }
 
 fn serve(
@@ -1248,83 +1181,10 @@ fn serve(
             }
             Err(FrameError::Closed | FrameError::Io(_)) => break,
         };
-        let op = peek_op(&frame);
-        let has = |ops: RangeInclusive<u64>| op.is_some_and(|o| ops.contains(&o));
-        if has(SELF_OPS) {
-            // The Self-mode operations are for the desktop application and the command line
-            // (full clients), never for the browser profile.
-            let ok = if profile == ClientProfile::Full {
-                serve_self(&mut conn, core, log, &frame)
-            } else {
-                refuse_self(&mut conn, log, &frame)
-            };
-            if ok {
-                continue;
-            }
-            break;
-        }
-        if has(METHOD_OPS) {
-            if serve_methods(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if has(CONNECTION_OPS) {
-            if serve_connection(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if has(TOTP_OPS) {
-            if serve_totp(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if has(PASSKEY_OPS) {
-            if serve_passkey(&mut conn, core, log, &frame) {
-                continue;
-            }
-            break;
-        }
-        if has(EXPORT_OPS) {
-            if serve_export(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if has(ORG_OPS) {
-            if serve_org(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if has(FOLDER_OPS) {
-            if serve_folder(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if op.is_some_and(is_server_op) {
-            if serve_server(&mut conn, core, log, &frame, profile) {
-                continue;
-            }
-            break;
-        }
-        if let Some(agent) = agent {
-            if has(AGENT_OPS) {
-                // The agent operations are for the gateway (a full client), never for the
-                // browser profile.
-                let ok = if profile == ClientProfile::Full {
-                    serve_agent(&mut conn, agent, log, &frame)
-                } else {
-                    refuse_agent(&mut conn, log, &frame)
-                };
-                if ok {
-                    continue;
-                }
-                break;
-            }
+        match serve_families(&mut conn, core, agent, log, &frame, profile) {
+            Some(true) => continue,
+            Some(false) => break,
+            None => {}
         }
         let (id, version, result, shutdown) = match Request::decode_versioned(&frame) {
             Ok((id, version, request)) if !profile.permits(&request) => {
@@ -1369,267 +1229,4 @@ fn serve(
 }
 
 #[cfg(test)]
-mod tests {
-    #![allow(clippy::unwrap_used)]
-    use super::*;
-
-    fn args(a: &[&str]) -> Vec<OsString> {
-        a.iter().map(OsString::from).collect()
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn parses_every_option() {
-        let o = parse_args(args(&[
-            "--socket",
-            "/tmp/x/core.sock",
-            "--vault",
-            "/tmp/v.hirzla",
-            "--log",
-            "/tmp/core.log",
-            "--allow-exe",
-            "/a",
-            "--allow-exe",
-            "/b",
-            "--allow-browser-exe",
-            "/c",
-            "--auto-lock",
-            "5",
-        ]))
-        .unwrap();
-        assert_eq!(o.endpoint.display(), "/tmp/x/core.sock");
-        assert_eq!(o.vault, PathBuf::from("/tmp/v.hirzla"));
-        assert_eq!(o.allow.unwrap().len(), 2);
-        assert_eq!(o.allow_browser.unwrap(), vec![PathBuf::from("/c")]);
-        assert_eq!(o.auto_lock, Some(Duration::from_secs(5)));
-        assert!(o.hornn.is_none());
-        assert_eq!(o.client_signatures, SignatureMode::default_for_build());
-    }
-
-    #[test]
-    fn parses_the_client_signature_options() {
-        let o = parse_args(args(&[
-            "--vault",
-            "v",
-            "--client-signatures",
-            "required",
-            "--client-manifest",
-            "m",
-        ]));
-        if release::DELIVERY_BUILD {
-            // Delivery build, every system: the manifest is read at its default path only.
-            assert!(o.is_err());
-        } else {
-            let o = o.unwrap();
-            assert_eq!(o.client_signatures, SignatureMode::Required);
-            assert_eq!(o.client_manifest, Some(PathBuf::from("m")));
-        }
-        assert!(parse_args(args(&["--vault", "v", "--client-signatures", "maybe"])).is_err());
-        let off = parse_args(args(&["--vault", "v", "--client-signatures", "off"]));
-        let key = parse_args(args(&["--vault", "v", "--publisher-key", "k"]));
-        if release::DELIVERY_BUILD {
-            // Cannot be disabled, and only compiled keys count.
-            assert!(off.is_err());
-            assert!(key.is_err());
-        } else {
-            assert_eq!(off.unwrap().client_signatures, SignatureMode::Off);
-            assert_eq!(key.unwrap().publisher_key, Some(PathBuf::from("k")));
-        }
-    }
-
-    /// The decision behind `--client-manifest`, both ways, whatever this build is: refused
-    /// when overrides are not allowed (delivery builds), without reading the value.
-    #[test]
-    fn client_manifest_override_decision() {
-        assert_eq!(
-            client_manifest_option(true, || Ok(OsString::from("m"))),
-            Ok(PathBuf::from("m"))
-        );
-        assert!(client_manifest_option(true, || Err("no value".to_owned())).is_err());
-        let refused = client_manifest_option(false, || -> Result<OsString, String> {
-            unreachable!("the value of a refused option is not read")
-        });
-        assert!(refused.unwrap_err().contains("livraison"));
-    }
-
-    /// A genuine manifest of another version than the core's: the core refuses to start, and
-    /// says why.
-    #[cfg(not(feature = "signature-systeme"))]
-    #[test]
-    fn manifest_of_another_version_stops_the_core() {
-        use crate::release::update::entry_for;
-        use crate::release::{current_platform, sign, Kind, Manifest, Version};
-        use hirzla_crypto::sign::PublisherSigningKey;
-
-        let dir = tempfile::tempdir().unwrap();
-        let key = PublisherSigningKey::generate().unwrap();
-        let name = format!("hirzla{}", std::env::consts::EXE_SUFFIX);
-        let client = dir.path().join(&name);
-        std::fs::write(&client, b"client").unwrap();
-        let own = Version::current();
-        let manifest = Manifest {
-            version: Version {
-                patch: own.patch + 1,
-                ..own
-            },
-            platform: current_platform(),
-            files: vec![entry_for(&name, &client, true).unwrap()],
-        };
-        let path = dir.path().join(release::CLIENT_MANIFEST_FILE);
-        std::fs::write(&path, sign(Kind::ClientManifest, &manifest, &key).unwrap()).unwrap();
-        let pub_key = dir.path().join("editeur.pub");
-        std::fs::write(&pub_key, key.verifying_key().as_bytes()).unwrap();
-        let mut o = parse_args(args(&["--vault", "v"])).unwrap();
-        o.client_signatures = SignatureMode::Required;
-        o.publisher_key = Some(pub_key);
-        o.client_manifest = Some(path);
-        let err = client_signatures(&o, &dir.path().join("hirzla-core")).unwrap_err();
-        if !codesign::FIXED_MANIFEST_PATH {
-            assert!(err.contains(&format!("version {own}")), "{err}");
-        }
-    }
-
-    /// A core that must check signatures but cannot refuses to start: no manifest (kind
-    /// `manifeste`, every system), unsigned test binary (kind `systeme`).
-    #[test]
-    fn required_signatures_fail_closed() {
-        let dir = tempfile::tempdir().unwrap();
-        let mut o = parse_args(args(&["--vault", "v"])).unwrap();
-        o.client_signatures = SignatureMode::Required;
-        o.client_manifest = Some(dir.path().join("absent.manifest"));
-        assert!(client_signatures(&o, &dir.path().join("hirzla-core")).is_err());
-        o.client_signatures = SignatureMode::Off;
-        assert_eq!(
-            client_signatures(&o, &dir.path().join("hirzla-core"))
-                .unwrap()
-                .mode(),
-            SignatureMode::Off
-        );
-    }
-
-    #[test]
-    fn parses_the_agent_profile() {
-        let o = parse_args(args(&[
-            "--vault",
-            "v",
-            "--hornn-issuer",
-            "000102030405060708090a0b0c0d0e0f",
-            "--hornn-key",
-            "hornn.key",
-        ]))
-        .unwrap();
-        let (issuer, key) = o.hornn.unwrap();
-        assert_eq!(issuer[15], 15);
-        assert_eq!(key, PathBuf::from("hornn.key"));
-        assert!(parse_args(args(&["--vault", "v", "--hornn-issuer", "00"])).is_err());
-        assert!(parse_args(args(&["--vault", "v", "--hornn-key", "k"])).is_err());
-        assert!(parse_args(args(&[
-            "--vault",
-            "v",
-            "--hornn-key",
-            "k",
-            "--hornn-issuer",
-            "zz0102030405060708090a0b0c0d0e0f"
-        ]))
-        .is_err());
-        assert!(load_hornn([0; 16], &PathBuf::from("/nonexistent/hornn.key")).is_err());
-    }
-
-    /// `--vault-id` (`docs/api-locale.md` § 25.3): the core of one registered vault. Without
-    /// an endpoint it listens on the endpoint of that vault; an endpoint given wins.
-    #[test]
-    fn parses_the_vault_identifier() {
-        let hex = "000102030405060708090a0b0c0d0e0f";
-        let mut id = [0u8; 16];
-        for (i, b) in id.iter_mut().enumerate() {
-            *b = u8::try_from(i).unwrap();
-        }
-        let plain = parse_args(args(&["--vault", "v"])).unwrap();
-        assert_eq!(plain.vault_id, None);
-        let o = parse_args(args(&["--vault", "v", "--vault-id", hex])).unwrap();
-        assert_eq!(o.vault_id, Some(id));
-        // The environment may name an endpoint (`HIRZLA_SOCKET`), as for any core.
-        if std::env::var_os("HIRZLA_SOCKET").is_none() {
-            assert_eq!(o.endpoint, Endpoint::for_vault(&id).unwrap());
-            assert_ne!(o.endpoint, plain.endpoint);
-            assert_eq!(plain.endpoint, Endpoint::default_for_user().unwrap());
-        }
-        let given = Endpoint::for_vault(&[0xee; 16]).unwrap();
-        let o = parse_args(args(&[
-            "--vault-id",
-            hex,
-            "--socket",
-            &given.display(),
-            "--vault",
-            "v",
-        ]))
-        .unwrap();
-        assert_eq!((o.endpoint, o.vault_id), (given, Some(id)));
-        for bad in ["", "00", "zz0102030405060708090a0b0c0d0e0f", &hex[..31]] {
-            assert!(parse_args(args(&["--vault", "v", "--vault-id", bad])).is_err());
-        }
-        assert!(parse_args(args(&["--vault", "v", "--vault-id"])).is_err());
-    }
-    /// `--provisional` (`docs/api-locale.md` § 25.9): told where to listen and where to
-    /// create, never for a vault that already has an identifier.
-    #[test]
-    fn parses_the_provisional_option() {
-        let ep = Endpoint::provisional().unwrap().display();
-        assert!(!parse_args(args(&["--vault", "v"])).unwrap().provisional);
-        let o = parse_args(args(&["--socket", &ep, "--vault", "v", "--provisional"])).unwrap();
-        assert!(o.provisional);
-        assert_eq!(o.vault_id, None);
-        assert_eq!(o.endpoint.display(), ep);
-        let hex = "000102030405060708090a0b0c0d0e0f";
-        assert!(parse_args(args(&[
-            "--socket",
-            &ep,
-            "--vault",
-            "v",
-            "--provisional",
-            "--vault-id",
-            hex
-        ]))
-        .is_err());
-        // The environment may name an endpoint or a vault, as for any core.
-        if std::env::var_os("HIRZLA_SOCKET").is_none() {
-            assert!(parse_args(args(&["--vault", "v", "--provisional"])).is_err());
-        }
-        if std::env::var_os("HIRZLA_VAULT").is_none() {
-            assert!(parse_args(args(&["--socket", &ep, "--provisional"])).is_err());
-        }
-    }
-
-    /// `VaultInfo` for the browser profile (§ 25.4): the vault identifier only.
-    #[test]
-    fn the_browser_profile_learns_the_vault_identifier_only() {
-        let info = crate::proto::VaultInfo {
-            vault_id: [7; 16],
-            mode: Some(crate::proto::VaultMode::Server),
-            server: Some("hirzla://serveur.example:8443".to_owned()),
-        };
-        let full = for_profile(ClientProfile::Full, Ok(Reply::VaultInfo(info.clone())));
-        assert!(matches!(full, Ok(Reply::VaultInfo(i)) if i == info));
-        let reduced = crate::proto::VaultInfo {
-            vault_id: [7; 16],
-            mode: None,
-            server: None,
-        };
-        let seen = for_profile(ClientProfile::Browser, Ok(Reply::VaultInfo(info)));
-        assert!(matches!(seen, Ok(Reply::VaultInfo(i)) if i == reduced));
-        // Other replies and refusals pass unchanged.
-        assert!(matches!(
-            for_profile(ClientProfile::Browser, Ok(Reply::Done)),
-            Ok(Reply::Done)
-        ));
-    }
-
-    #[test]
-    fn refuses_bad_arguments() {
-        assert!(parse_args(args(&["--nope"])).is_err());
-        assert!(parse_args(args(&["--auto-lock", "0", "--vault", "v"])).is_err());
-        assert!(parse_args(args(&["--auto-lock", "x", "--vault", "v"])).is_err());
-        assert!(parse_args(args(&["--vault"])).is_err());
-        assert!(parse_args(args(&["--socket", "relative", "--vault", "v"])).is_err());
-    }
-}
+mod tests;

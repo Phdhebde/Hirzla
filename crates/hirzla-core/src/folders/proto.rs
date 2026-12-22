@@ -7,6 +7,7 @@ use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::proto::peek_op;
+use crate::proto::wire::{self, m};
 use crate::proto::ErrorCode;
 
 /// Version of the protocol that carries the folder operations.
@@ -20,51 +21,21 @@ pub(crate) const MAX_ITEMS: usize = 1 << 20;
 /// Most lockers in a reply.
 const MAX_LOCKERS: usize = 1 << 16;
 
-/// Folder operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FolderOp {
-    /// The shown tree of each locker, and where its secrets are.
-    FolderTree = 150,
-    /// Create a folder.
-    FolderCreate = 151,
-    /// Rename a folder.
-    FolderRename = 152,
-    /// Move a folder.
-    FolderMove = 153,
-    /// Delete a folder and its sub-folders; their active secrets go to the trash.
-    FolderDelete = 154,
-    /// Put a secret in a folder of its locker, or at its root.
-    SecretMove = 155,
-}
-
-impl FolderOp {
-    /// All operations.
-    pub const ALL: [FolderOp; 6] = [
-        FolderOp::FolderTree,
-        FolderOp::FolderCreate,
-        FolderOp::FolderRename,
-        FolderOp::FolderMove,
-        FolderOp::FolderDelete,
-        FolderOp::SecretMove,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<FolderOp> {
-        FolderOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            FolderOp::FolderTree => "folder_tree",
-            FolderOp::FolderCreate => "folder_create",
-            FolderOp::FolderRename => "folder_rename",
-            FolderOp::FolderMove => "folder_move",
-            FolderOp::FolderDelete => "folder_delete",
-            FolderOp::SecretMove => "secret_move",
-        }
+crate::proto::wire::wire_enum! {
+    /// Folder operation codes.
+    pub enum FolderOp {
+        /// The shown tree of each locker, and where its secrets are.
+        FolderTree = 150 => "folder_tree",
+        /// Create a folder.
+        FolderCreate = 151 => "folder_create",
+        /// Rename a folder.
+        FolderRename = 152 => "folder_rename",
+        /// Move a folder.
+        FolderMove = 153 => "folder_move",
+        /// Delete a folder and its sub-folders; their active secrets go to the trash.
+        FolderDelete = 154 => "folder_delete",
+        /// Put a secret in a folder of its locker, or at its root.
+        SecretMove = 155 => "secret_move",
     }
 }
 
@@ -181,10 +152,6 @@ pub fn is_folder_request(frame: &[u8]) -> bool {
     peek_op(frame).is_some_and(|op| FOLDER_OPS.contains(&op))
 }
 
-fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ErrorCode> {
-    r.map_err(|_| ErrorCode::Malformed)
-}
-
 fn name_from(v: &Value) -> Result<Zeroizing<String>, cbor::CborError> {
     text_max(v, MAX_NAME).map(|s| Zeroizing::new(s.to_owned()))
 }
@@ -261,13 +228,7 @@ impl FolderRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        cbor::encode(&Value::map(vec![
-            (1, Value::Uint(FOLDER_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-            (4, self.args()),
-        ]))
-        .map_err(|_| ErrorCode::Internal)
+        wire::encode_request(FOLDER_VERSION, id, self.op() as u64, Some(self.args()))
     }
 
     /// Decodes a request frame. The error carries the request identifier (0 if unknown).
@@ -275,20 +236,9 @@ impl FolderRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, FolderRequest), (u64, ErrorCode)> {
-        let malformed = ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != FOLDER_VERSION {
-            return Err((id, ErrorCode::UnsupportedVersion));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op = FolderOp::from_u64(op).ok_or((id, ErrorCode::UnknownOperation))?;
-        let args = f.opt(4).ok_or((id, malformed))?;
-        Self::decode_args(op, args)
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(frame, FOLDER_VERSION, FolderOp::from_u64, |op, args| {
+            Self::decode_args(op, args.ok_or(ErrorCode::Malformed)?)
+        })
     }
 
     fn decode_args(op: FolderOp, args: &Value) -> Result<FolderRequest, ErrorCode> {
@@ -418,25 +368,11 @@ impl FolderReply {
         id: u64,
         result: &Result<FolderReply, ErrorCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(FOLDER_VERSION)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
-            Err(c) => {
-                e.push((3, Value::Uint(*c as u64)));
-                if *c == ErrorCode::UnsupportedVersion {
-                    e.push((
-                        4,
-                        Value::map(vec![(2, Value::Array(vec![Value::Uint(FOLDER_VERSION)]))]),
-                    ));
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_general_reply(
+            FOLDER_VERSION,
+            id,
+            result.as_ref().map(Self::body).map_err(|c| *c),
+        )
     }
 
     /// Decodes the reply to an operation `op`.
@@ -447,47 +383,44 @@ impl FolderReply {
         op: FolderOp,
         frame: &[u8],
     ) -> Result<(u64, Result<FolderReply, ErrorCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        if f.req(1).and_then(uint).map_err(bad)? != FOLDER_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        if status != 0 {
-            let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
-            return Ok((id, Err(code)));
-        }
-        let body = || f.opt(4).ok_or(ErrorCode::Malformed);
-        let reply = match op {
-            FolderOp::FolderRename | FolderOp::FolderMove | FolderOp::SecretMove => {
-                if f.opt(4).is_some() {
-                    return Err(ErrorCode::Malformed);
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            if r.version != FOLDER_VERSION {
+                return Err(ErrorCode::Malformed);
+            }
+            let id = r.id;
+            let status = r.status;
+            if status != 0 {
+                let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
+                return Ok((id, Err(code)));
+            }
+            let reply = match op {
+                FolderOp::FolderRename | FolderOp::FolderMove | FolderOp::SecretMove => {
+                    r.empty()?;
+                    FolderReply::Done
                 }
-                FolderReply::Done
-            }
-            FolderOp::FolderTree => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                FolderReply::Trees(
-                    b.req(1)
-                        .and_then(|l| array_max(l, MAX_LOCKERS))
-                        .map_err(bad)?
-                        .iter()
-                        .map(tree_from)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                )
-            }
-            FolderOp::FolderCreate => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                FolderReply::Created(b.req(1).and_then(fixed::<16>).map_err(bad)?)
-            }
-            FolderOp::FolderDelete => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                FolderReply::Trashed(b.req(1).and_then(uint).map_err(bad)?)
-            }
-        };
-        Ok((id, Ok(reply)))
+                FolderOp::FolderTree => {
+                    let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
+                    FolderReply::Trees(
+                        b.req(1)
+                            .and_then(|l| array_max(l, MAX_LOCKERS))
+                            .map_err(bad)?
+                            .iter()
+                            .map(tree_from)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                    )
+                }
+                FolderOp::FolderCreate => {
+                    let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
+                    FolderReply::Created(b.req(1).and_then(fixed::<16>).map_err(bad)?)
+                }
+                FolderOp::FolderDelete => {
+                    let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
+                    FolderReply::Trashed(b.req(1).and_then(uint).map_err(bad)?)
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }

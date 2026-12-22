@@ -254,6 +254,7 @@ impl MachineMember {
     }
 
     /// Replaces the wall clock (tests), here and in the replicas.
+    #[doc(hidden)]
     pub fn set_clock(&mut self, clock: fn() -> u64) {
         self.clock = clock;
         for r in self.replicas.values_mut() {

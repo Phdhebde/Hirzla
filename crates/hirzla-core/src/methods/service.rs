@@ -222,6 +222,7 @@ pub fn run_gesture(pending: &PendingGesture) -> GestureOutcome {
 
 impl Core {
     /// Replaces the hardware factors of this core (tests, or a build that offers fewer).
+    #[doc(hidden)]
     pub fn set_unlock_factors(&mut self, factors: Vec<Arc<dyn UnlockFactor>>) {
         self.factors = factors;
     }

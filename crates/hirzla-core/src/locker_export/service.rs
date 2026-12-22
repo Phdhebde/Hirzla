@@ -23,10 +23,6 @@ use crate::service::{vault_error, Core};
 /// Words of the passphrase the core draws when the client gives no password (88 bits).
 pub const PASSPHRASE_WORDS: u32 = 8;
 
-fn general(c: ErrorCode) -> ExportCode {
-    ExportCode::General(c)
-}
-
 /// The code of a vault refusal.
 fn code_of(e: VaultError) -> ExportCode {
     match e {
@@ -35,7 +31,7 @@ fn code_of(e: VaultError) -> ExportCode {
         VaultError::Export(ExportRefusal::TooLarge) => ExportCode::TooLarge,
         VaultError::Export(ExportRefusal::Unsupported) => ExportCode::Unsupported,
         VaultError::Export(_) => ExportCode::Malformed,
-        e => general(vault_error(e).code),
+        e => ExportCode::General(vault_error(e).code),
     }
 }
 
@@ -57,8 +53,7 @@ pub fn export_password(
         separator: '-',
         capitalize: false,
         digits: 0,
-    })
-    .map_err(general)?;
+    })?;
     Ok((drawn.value, true))
 }
 
@@ -66,7 +61,7 @@ pub fn export_password(
 fn check_new_path(path: &str) -> Result<&Path, ExportCode> {
     let p = Path::new(path);
     if !p.is_absolute() {
-        return Err(general(ErrorCode::InvalidInput));
+        return Err(ExportCode::General(ErrorCode::InvalidInput));
     }
     if std::fs::symlink_metadata(p).is_ok() {
         return Err(ExportCode::FileExists);
@@ -86,13 +81,13 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), ExportCode> {
     }
     let mut f = opts.open(path).map_err(|e| match e.kind() {
         std::io::ErrorKind::AlreadyExists => ExportCode::FileExists,
-        std::io::ErrorKind::NotFound => general(ErrorCode::NotFound),
-        _ => general(ErrorCode::InvalidInput),
+        std::io::ErrorKind::NotFound => ExportCode::General(ErrorCode::NotFound),
+        _ => ExportCode::General(ErrorCode::InvalidInput),
     })?;
     if f.write_all(bytes).and_then(|()| f.sync_all()).is_err() {
         drop(f);
         let _ = std::fs::remove_file(path);
-        return Err(general(ErrorCode::Internal));
+        return Err(ExportCode::General(ErrorCode::Internal));
     }
     Ok(())
 }
@@ -105,9 +100,9 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), ExportCode> {
 pub fn read_file(path: &str) -> Result<Vec<u8>, ExportCode> {
     let path = Path::new(path);
     if !path.is_absolute() {
-        return Err(general(ErrorCode::InvalidInput));
+        return Err(ExportCode::General(ErrorCode::InvalidInput));
     }
-    let unreadable = general(ErrorCode::NotFound);
+    let unreadable = ExportCode::General(ErrorCode::NotFound);
     let mut file = std::fs::File::open(path).map_err(|_| unreadable)?;
     let meta = file.metadata().map_err(|_| unreadable)?;
     if !meta.is_file() {
@@ -151,12 +146,12 @@ impl Core {
         &mut self,
         locker: Id16,
     ) -> Result<(ExportContent, ExportStats), ExportCode> {
-        self.vault().map_err(|e| general(e.code))?;
+        self.vault().map_err(|e| e.code)?;
         if self.is_shared(&locker) {
-            return Err(general(ErrorCode::Unsupported));
+            return Err(ExportCode::General(ErrorCode::Unsupported));
         }
         self.vault()
-            .map_err(|e| general(e.code))?
+            .map_err(|e| e.code)?
             .export_locker(locker)
             .map_err(code_of)
     }
@@ -170,7 +165,7 @@ impl Core {
         content: &ExportContent,
         name: Option<&str>,
     ) -> Result<ExportReply, ExportCode> {
-        let vault = self.vault().map_err(|e| general(e.code))?;
+        let vault = self.vault().map_err(|e| e.code)?;
         let (locker, s) = vault.import_locker(content, name).map_err(code_of)?;
         Ok(ExportReply::Imported {
             locker,
@@ -255,7 +250,7 @@ fn import_from<G: DerefMut<Target = Core>>(
     name: Option<&str>,
 ) -> Result<ExportReply, ExportCode> {
     // Locked or absent vault: refused before reading anything.
-    lock().vault().map_err(|e| general(e.code))?;
+    lock().vault().map_err(|e| e.code)?;
     let bytes = read_file(path)?;
     let content = open_file(&bytes, password)?;
     drop(bytes);

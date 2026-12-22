@@ -29,10 +29,6 @@ pub const VERIFICATION_WINDOW: Duration = Duration::from_secs(5 * 60);
 /// Length of a new credential identifier.
 const CREDENTIAL_ID_LEN: usize = 16;
 
-fn general(c: ErrorCode) -> PasskeyCode {
-    PasskeyCode::General(c)
-}
-
 fn text(body: &SecretBody, f: Field) -> Option<&Zeroizing<String>> {
     match body.fields.get(&f).map(|e| &e.value) {
         Some(FieldValue::Text(t)) => Some(t),
@@ -101,16 +97,16 @@ impl Core {
 
     /// Every active passkey of the vault for `rp_id`, with its locker.
     fn passkeys_for(&mut self, rp_id: &str) -> Result<Vec<(Id16, SecretBody)>, PasskeyCode> {
-        let vault = self.vault().map_err(|e| general(e.code))?;
+        let vault = self.vault().map_err(|e| e.code)?;
         let mut out = Vec::new();
         for l in vault.lockers() {
-            for e in vault.list(l.id).map_err(|e| general(vault_error(e).code))? {
+            for e in vault.list(l.id).map_err(|e| vault_error(e).code)? {
                 if e.secret_type != SecretType::Passkey || e.state != SecretState::Active {
                     continue;
                 }
                 let body = vault
                     .read_secret(l.id, e.secret_id)
-                    .map_err(|e| general(vault_error(e).code))?;
+                    .map_err(|e| vault_error(e).code)?;
                 if is_passkey_for(&body, rp_id) {
                     out.push((l.id, body));
                 }
@@ -128,7 +124,7 @@ impl Core {
                 allow,
             } => {
                 if !rp_id_allowed(&origin, &rp_id) {
-                    return Err(general(ErrorCode::InvalidInput));
+                    return Err(PasskeyCode::General(ErrorCode::InvalidInput));
                 }
                 let mut list = Vec::new();
                 for (locker, body) in self.passkeys_for(&rp_id)? {
@@ -166,13 +162,13 @@ impl Core {
                 uv,
             } => {
                 if !rp_id_allowed(&origin, &rp_id) {
-                    return Err(general(ErrorCode::InvalidInput));
+                    return Err(PasskeyCode::General(ErrorCode::InvalidInput));
                 }
                 // Any other secret, site or state: `NotFound`, without saying why.
-                let not_found = || general(ErrorCode::NotFound);
+                let not_found = || PasskeyCode::General(ErrorCode::NotFound);
                 let body = self
                     .secret_body(&locker, &id)
-                    .map_err(|e| general(e.code))?
+                    .map_err(|e| e.code)?
                     .filter(|b| is_passkey_for(b, &rp_id))
                     .ok_or_else(not_found)?;
                 let flags = self.flags(uv)?;
@@ -191,14 +187,14 @@ impl Core {
                 );
                 let client_data_json = client_data_json(false, &challenge, &origin);
                 let authenticator_data = wa::authenticator_data(&rp_id, flags, None)
-                    .map_err(|_| general(ErrorCode::InvalidInput))?;
+                    .map_err(|_| ErrorCode::InvalidInput)?;
                 let signature = wa::sign(
                     algorithm,
                     &key,
                     &authenticator_data,
                     &wa::sha256(&client_data_json),
                 )
-                .map_err(|_| general(ErrorCode::Corrupt))?;
+                .map_err(|_| ErrorCode::Corrupt)?;
                 Ok(PasskeyReply::Assertion(Box::new(Assertion {
                     credential_id,
                     client_data_json,
@@ -212,7 +208,7 @@ impl Core {
 
     fn passkey_create(&mut self, a: &CreateArgs) -> Result<PasskeyReply, PasskeyCode> {
         if !rp_id_allowed(&a.origin, &a.rp_id) {
-            return Err(general(ErrorCode::InvalidInput));
+            return Err(PasskeyCode::General(ErrorCode::InvalidInput));
         }
         let algorithm = a
             .algorithms
@@ -229,9 +225,8 @@ impl Core {
             }
         }
         let flags = self.flags(a.uv)?;
-        let key = wa::generate(algorithm).map_err(|_| general(ErrorCode::Internal))?;
-        let credential_id =
-            wa::random_bytes(CREDENTIAL_ID_LEN).map_err(|_| general(ErrorCode::Internal))?;
+        let key = wa::generate(algorithm).map_err(|_| ErrorCode::Internal)?;
+        let credential_id = wa::random_bytes(CREDENTIAL_ID_LEN).map_err(|_| ErrorCode::Internal)?;
         let title = a
             .rp_name
             .as_ref()
@@ -264,16 +259,13 @@ impl Core {
             set.retain(|(f, _)| *f != Field::Username);
         }
         // The personal locker, unless the request names one (version 19, § 28.2).
-        let locker = self.target_locker(a.locker).map_err(general)?;
+        let locker = self.target_locker(a.locker)?;
         let mut edit = SecretEdit {
             set,
             ..SecretEdit::default()
         };
-        self.put_in_folder(&locker, a.folder, &mut edit)
-            .map_err(general)?;
-        let id = self
-            .create_in(locker, SecretType::Passkey, edit)
-            .map_err(general)?;
+        self.put_in_folder(&locker, a.folder, &mut edit)?;
+        let id = self.create_in(locker, SecretType::Passkey, edit)?;
         let authenticator_data = wa::authenticator_data(
             &a.rp_id,
             flags,
@@ -282,9 +274,9 @@ impl Core {
                 public_cose: &key.public_cose,
             }),
         )
-        .map_err(|_| general(ErrorCode::InvalidInput))?;
-        let attestation_object = wa::attestation_object_none(&authenticator_data)
-            .map_err(|_| general(ErrorCode::Internal))?;
+        .map_err(|_| ErrorCode::InvalidInput)?;
+        let attestation_object =
+            wa::attestation_object_none(&authenticator_data).map_err(|_| ErrorCode::Internal)?;
         Ok(PasskeyReply::Created(Box::new(Created {
             locker,
             id,
