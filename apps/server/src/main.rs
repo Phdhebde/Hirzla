@@ -35,7 +35,7 @@ use hirzla_server::core::LateRetention;
 use hirzla_server::net::{self, Config, Limits};
 use hirzla_server::seal::ShamirSeal;
 use hirzla_server::store::{SealHeader, Store};
-use hirzla_server::{tls, ServerError};
+use hirzla_server::{tls, ConfigDetail, ServerError};
 use hirzla_sync::text::{fingerprint, Invitation};
 
 use i18n::{error_text, tr, trf};
@@ -55,11 +55,13 @@ fn options(args: &[String]) -> Result<BTreeMap<String, String>, ServerError> {
     let mut it = args.iter();
     while let Some(k) = it.next() {
         let Some(name) = k.strip_prefix("--") else {
-            return Err(ServerError::Config("unexpected argument"));
+            return Err(ServerError::Config(ConfigDetail::UnexpectedArgument));
         };
-        let v = it.next().ok_or(ServerError::Config("missing value"))?;
+        let v = it
+            .next()
+            .ok_or(ServerError::Config(ConfigDetail::MissingValue))?;
         if m.insert(name.to_owned(), v.clone()).is_some() {
-            return Err(ServerError::Config("repeated option"));
+            return Err(ServerError::Config(ConfigDetail::RepeatedOption));
         }
     }
     Ok(m)
@@ -68,7 +70,7 @@ fn options(args: &[String]) -> Result<BTreeMap<String, String>, ServerError> {
 fn get<'a>(o: &'a BTreeMap<String, String>, k: &'static str) -> Result<&'a str, ServerError> {
     o.get(k)
         .map(String::as_str)
-        .ok_or(ServerError::Config("missing option"))
+        .ok_or(ServerError::Config(ConfigDetail::MissingOption))
 }
 
 fn write_private(path: &Path, bytes: &[u8]) -> Result<(), ServerError> {
@@ -90,10 +92,10 @@ fn init(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     let out = PathBuf::from(get(o, "shares-out")?);
     let threshold: u8 = get(o, "threshold")?
         .parse()
-        .map_err(|_| ServerError::Config("threshold"))?;
+        .map_err(|_| ServerError::Config(ConfigDetail::Threshold))?;
     let count: u8 = get(o, "shares")?
         .parse()
-        .map_err(|_| ServerError::Config("shares"))?;
+        .map_err(|_| ServerError::Config(ConfigDetail::Shares))?;
     let setup = ShamirSeal::generate(threshold, count)?;
     let header = Store::init(&dir, &setup.seal, Some(setup.dealer.clone()))?;
     std::fs::create_dir_all(&out)?;
@@ -129,7 +131,7 @@ fn invitation(o: &BTreeMap<String, String>, v1: bool) -> Result<(), ServerError>
         .strip_prefix("hirzla://")
         .is_some_and(|h| !h.is_empty() && !h.contains(['/', '@', '?', '#']));
     if !ok {
-        return Err(ServerError::Config("the address is hirzla://HOST[:PORT]"));
+        return Err(ServerError::Config(ConfigDetail::Address));
     }
     let ca = Path::new(get(o, "ca")?);
     tls::load_certs(ca)?;
@@ -141,7 +143,7 @@ fn invitation(o: &BTreeMap<String, String>, v1: bool) -> Result<(), ServerError>
         policy_locker: if v1 { None } else { header.policy_locker },
     }
     .encode()
-    .map_err(|_| ServerError::Config("the CA is too large for a link"))?;
+    .map_err(|_| ServerError::Config(ConfigDetail::CaTooLarge))?;
     writeln!(std::io::stdout().lock(), "{link}")?;
     Ok(())
 }
@@ -150,7 +152,7 @@ fn addr(o: &BTreeMap<String, String>, k: &'static str) -> Result<SocketAddr, Ser
     // Addresses only: a name would need a resolver, that is an outbound request.
     get(o, k)?
         .parse()
-        .map_err(|_| ServerError::Config("an address is IP:port, never a name"))
+        .map_err(|_| ServerError::Config(ConfigDetail::IpAddress))
 }
 
 /// Options of `serve`. Any other is refused: a mistyped bound must not be ignored.
@@ -184,12 +186,12 @@ fn ceiling(o: &BTreeMap<String, String>, k: &str) -> Result<Option<usize>, Serve
     };
     let n: usize = v
         .parse()
-        .map_err(|_| ServerError::Config("a connection ceiling is a whole number"))?;
+        .map_err(|_| ServerError::Config(ConfigDetail::CeilingNumber))?;
     if n == 0 {
-        return Err(ServerError::Config("a connection ceiling cannot be zero"));
+        return Err(ServerError::Config(ConfigDetail::CeilingZero));
     }
     if n > MAX_CEILING {
-        return Err(ServerError::Config("a connection ceiling is at most 65536"));
+        return Err(ServerError::Config(ConfigDetail::CeilingMax));
     }
     Ok(Some(n))
 }
@@ -214,22 +216,18 @@ fn limits(o: &BTreeMap<String, String>) -> Result<(Limits, Limits), ServerError>
     if let Some(v) = o.get("auth-timeout") {
         let secs: u64 = v
             .parse()
-            .map_err(|_| ServerError::Config("the authentication deadline is in seconds"))?;
+            .map_err(|_| ServerError::Config(ConfigDetail::DeadlineSeconds))?;
         if secs == 0 {
-            return Err(ServerError::Config("a connection deadline cannot be zero"));
+            return Err(ServerError::Config(ConfigDetail::DeadlineZero));
         }
         if !AUTH_TIMEOUT_SECS.contains(&secs) {
-            return Err(ServerError::Config(
-                "the authentication deadline is 10 to 3600 seconds",
-            ));
+            return Err(ServerError::Config(ConfigDetail::DeadlineRange));
         }
         device.auth_timeout = Duration::from_secs(secs);
     }
     for l in [&device, &admin] {
         if l.max_per_source > l.max_connections {
-            return Err(ServerError::Config(
-                "the per-source ceiling cannot exceed the total ceiling",
-            ));
+            return Err(ServerError::Config(ConfigDetail::PerSource));
         }
         l.validate()?;
     }
@@ -244,7 +242,7 @@ fn late_retention(o: &BTreeMap<String, String>) -> Result<LateRetention, ServerE
 
 fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     if o.keys().any(|k| !SERVE_OPTIONS.contains(&k.as_str())) {
-        return Err(ServerError::Config("unknown option"));
+        return Err(ServerError::Config(ConfigDetail::UnknownOption));
     }
     // Checked before reading any key or binding any port.
     let (device_limits, admin_limits) = limits(o)?;
@@ -336,7 +334,7 @@ fn main() -> ExitCode {
                 },
             };
         }
-        _ => Err(ServerError::Config("unknown command")),
+        _ => Err(ServerError::Config(ConfigDetail::UnknownCommand)),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

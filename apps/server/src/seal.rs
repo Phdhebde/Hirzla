@@ -20,7 +20,7 @@ use hirzla_crypto::shamir::{self, SignedShare};
 use hirzla_crypto::sign::{DeviceSigningKey, VerifyingKey};
 use hirzla_crypto::sym::{self, SymmetricKey, WrappedKey};
 
-use crate::ServerError;
+use crate::{ConfigDetail, ServerError};
 
 /// The seal providers, as recorded in the storage header.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,7 +101,7 @@ impl ShamirSeal {
     /// [`ServerError::Config`] on invalid parameters, [`ServerError::Crypto`].
     pub fn generate(threshold: u8, count: u8) -> Result<ShamirSetup, ServerError> {
         if threshold < shamir::MIN_THRESHOLD || count < threshold {
-            return Err(ServerError::Config("quorum: 2 <= threshold <= shares"));
+            return Err(ServerError::Config(ConfigDetail::Quorum));
         }
         let root = SymmetricKey::generate()?;
         let dealer = DeviceSigningKey::generate()?;

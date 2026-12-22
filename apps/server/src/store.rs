@@ -38,7 +38,7 @@ use hirzla_vault::cbor::{self, bytes_max, fixed, uint, Fields, Value};
 use hirzla_vault::model::{DeviceCert, Id16, MemberKeys, OpId};
 
 use crate::seal::{SealKind, SealProvider};
-use crate::ServerError;
+use crate::{ConfigDetail, ServerError};
 
 const HEADER_FILE: &str = "hirzlad.seal";
 const RECORDS_FILE: &str = "records.log";
@@ -702,9 +702,9 @@ impl DirLock {
             .open(dir.join(LOCK_FILE))?;
         match file.try_lock() {
             Ok(()) => Ok(DirLock { _file: file }),
-            Err(fs::TryLockError::WouldBlock) => Err(ServerError::Config(
-                "the data directory is in use by another hirzlad process",
-            )),
+            Err(fs::TryLockError::WouldBlock) => {
+                Err(ServerError::Config(ConfigDetail::DataDirectoryInUse))
+            }
             Err(fs::TryLockError::Error(e)) => Err(ServerError::Io(e)),
         }
     }
@@ -735,9 +735,7 @@ impl Store {
         fs::create_dir_all(dir)?;
         let _lock = DirLock::acquire(dir)?;
         if dir.join(HEADER_FILE).exists() {
-            return Err(ServerError::Config(
-                "the data directory already holds a server",
-            ));
+            return Err(ServerError::Config(ConfigDetail::DataDirectoryTaken));
         }
         let server_id: Id16 = hirzla_crypto::util::random_array()?;
         let storage = SymmetricKey::generate()?;
