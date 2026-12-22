@@ -250,7 +250,7 @@ fn a_locker_goes_from_one_vault_to_another() {
         .visible()
         .find_map(|v| match v {
             SetValue::Attachment(a) => Some(a.clone()),
-            SetValue::Text(_) => None,
+            _ => None,
         })
         .unwrap();
     let (_, src_mail) = find(&src.vault, src.locker, "Messagerie");
@@ -258,7 +258,7 @@ fn a_locker_goes_from_one_vault_to_another() {
         .visible()
         .find_map(|v| match v {
             SetValue::Attachment(a) => Some(a.clone()),
-            SetValue::Text(_) => None,
+            _ => None,
         })
         .unwrap();
     assert_ne!(att.id, src_att.id);
@@ -384,7 +384,7 @@ fn folders_come_back_as_folders() {
         .visible()
         .filter_map(|v| match v {
             SetValue::Text(t) => Some(t.as_str().to_owned()),
-            SetValue::Attachment(_) => None,
+            _ => None,
         })
         .collect();
     assert_eq!(tags, ["travail"]);

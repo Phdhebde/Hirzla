@@ -10,7 +10,9 @@ use std::io::{self, Read, Write};
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, uint_in, Fields, Value};
 use hirzla_vault::model::Id16;
-use hirzla_vault::secret::{Field, SecretType};
+use hirzla_vault::secret::{
+    is_valid_app_id, AppLink, AppPlatform, Field, SecretType, MAX_APP_ID, MAX_APP_LINKS,
+};
 use zeroize::Zeroizing;
 
 use crate::folders::proto::{folder_from, folder_value, WireFolder, MAX_ITEMS as FOLDER_ITEMS};
@@ -18,12 +20,12 @@ use crate::folders::proto::{folder_from, folder_value, WireFolder, MAX_ITEMS as 
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 20;
+pub const PROTOCOL_VERSION: u64 = 21;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
 /// belong to families of operations with their own code ranges. Version 18 carries the
 /// organisation policy (operations 200 to 205, `crate::org`). Version 20 adds the refusal
-/// [`ErrorCode::PasswordTooShort`].
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20];
+/// [`ErrorCode::PasswordTooShort`]. Version 21 carries the application links of a secret.
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).
@@ -32,6 +34,9 @@ pub const VAULT_INFO_VERSION: u64 = 16;
 pub const ERASE_VERSION: u64 = 17;
 /// First version that knows `SaveTargets` and `CreateIn` (HIR-44, § 28).
 pub const TARGETS_VERSION: u64 = 19;
+/// First version that knows the application links of a secret: `MatchApp`, `FillApp`,
+/// `ReadApps`, and the links `Update` adds and removes (ADR 0092 § 3, § 29).
+pub const APPS_VERSION: u64 = 21;
 /// Longest server address in a `VaultInfo` reply, in bytes (`docs/format.md` § 5.5).
 pub const MAX_SERVER_ADDRESS: usize = 2048;
 /// Largest frame accepted, in bytes (length prefix excluded).
@@ -161,6 +166,13 @@ crate::proto::wire::wire_enum! {
         SaveTargets = 18 => "save_targets",
         /// Create a secret in a given locker and folder (version 19, § 28).
         CreateIn = 19 => "create_in",
+        /// Password secrets linked to exactly one application (version 21, § 29).
+        MatchApp = 20 => "match_app",
+        /// User name and password of one secret, for an application it is linked to
+        /// (version 21, § 29).
+        FillApp = 21 => "fill_app",
+        /// Application links of one secret (version 21, § 29).
+        ReadApps = 22 => "read_apps",
         /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
         ShowApp = 130 => "show_app",
         /// The desktop application asks whether its window was called for (version 8, ADR 0071).
@@ -183,6 +195,7 @@ impl Op {
             Op::VaultInfo => VAULT_INFO_VERSION,
             Op::VaultErase => ERASE_VERSION,
             Op::SaveTargets | Op::CreateIn => TARGETS_VERSION,
+            Op::MatchApp | Op::FillApp | Op::ReadApps => APPS_VERSION,
             _ => 1,
         }
     }
@@ -405,7 +418,7 @@ pub enum Request {
         set: Vec<(Field, ApiValue)>,
         /// Fields to clear.
         clear: Vec<Field>,
-        /// URLs and tags to add or remove (version 15).
+        /// URLs and tags (version 15) and application links (version 21) to add or remove.
         sets: SetChanges,
     },
     /// URLs and tags of one secret (version 15).
@@ -470,6 +483,25 @@ pub enum Request {
         /// The vault the user chose.
         vault: Id16,
     },
+    /// Active password secrets linked to exactly the application `app` (v21).
+    MatchApp {
+        /// The application that shows the form.
+        app: AppLink,
+    },
+    /// User name and password of one secret, if it is linked to exactly `app` (v21).
+    FillApp {
+        /// Locker.
+        locker: Id16,
+        /// Secret.
+        id: Id16,
+        /// The application that shows the form.
+        app: AppLink,
+    },
+    /// Application links of one secret (v21).
+    ReadApps {
+        /// The secret.
+        selector: Selector,
+    },
 }
 
 /// What the desktop application typed into another application (ADR 0072).
@@ -506,8 +538,9 @@ impl Typed {
     }
 }
 
-/// URLs and tags added to or removed from a secret by `Update` (version 15, ADR 0082). Each
-/// list holds distinct texts; an element is never both added and removed.
+/// URLs and tags (version 15, ADR 0082) and application links (version 21, ADR 0092) added
+/// to or removed from a secret by `Update`. Each list holds distinct elements; an element is
+/// never both added and removed.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct SetChanges {
     /// URLs to add.
@@ -518,6 +551,10 @@ pub struct SetChanges {
     pub add_tags: Vec<Zeroizing<String>>,
     /// Tags to remove.
     pub remove_tags: Vec<Zeroizing<String>>,
+    /// Application links to add (version 21).
+    pub add_apps: Vec<AppLink>,
+    /// Application links to remove (version 21).
+    pub remove_apps: Vec<AppLink>,
 }
 
 impl SetChanges {
@@ -528,6 +565,14 @@ impl SetChanges {
             && self.remove_urls.is_empty()
             && self.add_tags.is_empty()
             && self.remove_tags.is_empty()
+            && !self.has_apps()
+    }
+
+    /// Whether an application link is added or removed: the request then needs
+    /// [`APPS_VERSION`].
+    #[must_use]
+    pub fn has_apps(&self) -> bool {
+        !self.add_apps.is_empty() || !self.remove_apps.is_empty()
     }
 
     /// The changes that turn the list `old` into `new`, for URLs (`old_urls` to `new_urls`)
@@ -546,6 +591,7 @@ impl SetChanges {
             remove_urls,
             add_tags,
             remove_tags,
+            ..SetChanges::default()
         }
     }
 }
@@ -605,6 +651,9 @@ impl Request {
             Request::VaultErase { .. } => Op::VaultErase,
             Request::CreateIn { .. } => Op::CreateIn,
             Request::SaveTargets => Op::SaveTargets,
+            Request::MatchApp { .. } => Op::MatchApp,
+            Request::FillApp { .. } => Op::FillApp,
+            Request::ReadApps { .. } => Op::ReadApps,
         }
     }
 
@@ -734,9 +783,25 @@ impl Request {
                         m.push((k, texts(list)));
                     }
                 }
+                for (k, list) in [(8, &sets.add_apps), (9, &sets.remove_apps)] {
+                    if !list.is_empty() {
+                        m.push((
+                            k,
+                            Value::Array(list.iter().map(AppLink::to_value).collect()),
+                        ));
+                    }
+                }
                 Some(Value::map(m))
             }
-            Request::ReadSets { selector } => Some(Value::map(vec![(1, selector.to_value())])),
+            Request::ReadSets { selector } | Request::ReadApps { selector } => {
+                Some(Value::map(vec![(1, selector.to_value())]))
+            }
+            Request::MatchApp { app } => Some(Value::map(vec![(1, app.to_value())])),
+            Request::FillApp { locker, id, app } => Some(Value::map(vec![
+                (1, Value::bytes(locker)),
+                (2, Value::bytes(id)),
+                (3, app.to_value()),
+            ])),
             Request::Delete { selector, purge } => {
                 let mut m = vec![(1, selector.to_value())];
                 if *purge {
@@ -758,11 +823,13 @@ impl Request {
         }
     }
 
-    /// The first protocol version that knows this request: [`Op::min_version`], or
-    /// [`SETS_VERSION`] for an `Update` that adds or removes URLs or tags.
+    /// The first protocol version that knows this request: [`Op::min_version`], or for an
+    /// `Update`, [`APPS_VERSION`] if it adds or removes application links, else
+    /// [`SETS_VERSION`] if it adds or removes URLs or tags.
     #[must_use]
     pub fn min_version(&self) -> u64 {
         match self {
+            Request::Update { sets, .. } if sets.has_apps() => APPS_VERSION,
             Request::Update { sets, .. } if !sets.is_empty() => SETS_VERSION,
             _ => self.op().min_version(),
         }
@@ -915,7 +982,9 @@ impl Request {
                 })
             }
             Op::Update => {
-                let keys: &[u64] = if version >= SETS_VERSION {
+                let keys: &[u64] = if version >= APPS_VERSION {
+                    &[1, 2, 3, 4, 5, 6, 7, 8, 9]
+                } else if version >= SETS_VERSION {
                     &[1, 2, 3, 4, 5, 6, 7]
                 } else {
                     &[1, 2, 3]
@@ -944,11 +1013,19 @@ impl Request {
                         .transpose()
                         .map(Option::unwrap_or_default)
                 };
+                let apps = |k| {
+                    f.opt(k)
+                        .map(app_list)
+                        .transpose()
+                        .map(Option::unwrap_or_default)
+                };
                 let sets = SetChanges {
                     add_urls: list(4)?,
                     remove_urls: list(5)?,
                     add_tags: list(6)?,
                     remove_tags: list(7)?,
+                    add_apps: apps(8)?,
+                    remove_apps: apps(9)?,
                 };
                 if set.is_empty() && clear.is_empty() && sets.is_empty() {
                     return Err(ErrorCode::InvalidInput);
@@ -961,6 +1038,7 @@ impl Request {
                 };
                 if both(&sets.add_urls, &sets.remove_urls)
                     || both(&sets.add_tags, &sets.remove_tags)
+                    || sets.add_apps.iter().any(|a| sets.remove_apps.contains(a))
                 {
                     return Err(ErrorCode::InvalidInput);
                 }
@@ -1015,6 +1093,27 @@ impl Request {
                     locker: id16(req(1)?)?,
                     id: id16(req(2)?)?,
                     origin: origin(req(3)?)?,
+                })
+            }
+            Op::MatchApp => {
+                let f = fields(args()?, &[1])?;
+                Ok(Request::MatchApp {
+                    app: app_link(f.req(1).map_err(|_| ErrorCode::Malformed)?)?,
+                })
+            }
+            Op::FillApp => {
+                let f = fields(args()?, &[1, 2, 3])?;
+                let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
+                Ok(Request::FillApp {
+                    locker: id16(req(1)?)?,
+                    id: id16(req(2)?)?,
+                    app: app_link(req(3)?)?,
+                })
+            }
+            Op::ReadApps => {
+                let f = fields(args()?, &[1])?;
+                Ok(Request::ReadApps {
+                    selector: Selector::from_value(f.req(1).map_err(|_| ErrorCode::Malformed)?)?,
                 })
             }
         }
@@ -1158,6 +1257,8 @@ pub enum Reply {
     VaultInfo(VaultInfo),
     /// Lockers a secret may be created in, with their folders (v19).
     SaveTargets(Vec<SaveTarget>),
+    /// Application links of a secret (v21).
+    Apps(Vec<AppLink>),
 }
 
 /// A locker a secret may be created in, with its active folders (§ 28).
@@ -1189,6 +1290,7 @@ impl std::fmt::Debug for Reply {
             Reply::Sets { .. } => "Reply::Sets",
             Reply::VaultInfo(_) => "Reply::VaultInfo",
             Reply::SaveTargets(_) => "Reply::SaveTargets",
+            Reply::Apps(_) => "Reply::Apps",
         })
     }
 }
@@ -1387,6 +1489,10 @@ impl Reply {
                 }
                 Some(Value::map(m))
             }
+            Reply::Apps(apps) => Some(Value::map(vec![(
+                1,
+                Value::Array(apps.iter().map(AppLink::to_value).collect()),
+            )])),
             Reply::SaveTargets(targets) => Some(Value::map(vec![(
                 1,
                 Value::Array(
@@ -1418,6 +1524,7 @@ impl Reply {
             Reply::Sets { .. } => SETS_VERSION,
             Reply::VaultInfo(_) => VAULT_INFO_VERSION,
             Reply::SaveTargets(_) => TARGETS_VERSION,
+            Reply::Apps(_) => APPS_VERSION,
             _ => 1,
         }
     }
@@ -1645,7 +1752,19 @@ impl Reply {
                         },
                     })
                 }
-                Op::Match => {
+                Op::ReadApps => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    let items =
+                        array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_APP_LINKS)
+                            .map_err(|_| ErrorCode::Malformed)?;
+                    Reply::Apps(
+                        items
+                            .iter()
+                            .map(|a| AppLink::from_value(a).map_err(|_| ErrorCode::Malformed))
+                            .collect::<Result<_, _>>()?,
+                    )
+                }
+                Op::Match | Op::MatchApp => {
                     let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
                     Reply::Matches(
                         array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_ENTRIES)
@@ -1688,7 +1807,7 @@ impl Reply {
                         server,
                     })
                 }
-                Op::Fill => {
+                Op::Fill | Op::FillApp => {
                     let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
                     Reply::Filled {
                         username: b.opt(1).map(|u| text(u, MAX_TEXT)).transpose()?,
@@ -1988,6 +2107,47 @@ fn set_list(v: &Value) -> Result<Vec<Zeroizing<String>>, ErrorCode> {
         }
     }
     Ok(items)
+}
+
+/// An application link (`docs/api-locale.md` § 29): a value that has not its shape is
+/// `Malformed`; an unknown platform or an identifier that is not a package name is
+/// `InvalidInput`.
+fn app_link(v: &Value) -> Result<AppLink, ErrorCode> {
+    let f = fields(v, &[1, 2, 3])?;
+    let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
+    let platform = uint(req(1)?).map_err(|_| ErrorCode::Malformed)?;
+    let id = text_max(req(2)?, MAX_APP_ID).map_err(|_| ErrorCode::Malformed)?;
+    if id.is_empty() {
+        return Err(ErrorCode::Malformed);
+    }
+    let fingerprint = fixed::<32>(req(3)?).map_err(|_| ErrorCode::Malformed)?;
+    let platform = AppPlatform::from_u64(platform).ok_or(ErrorCode::InvalidInput)?;
+    if !is_valid_app_id(id) {
+        return Err(ErrorCode::InvalidInput);
+    }
+    Ok(AppLink {
+        platform,
+        id: id.to_owned(),
+        fingerprint,
+    })
+}
+
+/// A list of application links to add or remove (`Update`, version 21): 1 to
+/// [`MAX_APP_LINKS`] distinct links.
+fn app_list(v: &Value) -> Result<Vec<AppLink>, ErrorCode> {
+    let items = array_max(v, MAX_APP_LINKS).map_err(|_| ErrorCode::Malformed)?;
+    if items.is_empty() {
+        return Err(ErrorCode::Malformed);
+    }
+    let mut out: Vec<AppLink> = Vec::with_capacity(items.len());
+    for i in items {
+        let link = app_link(i)?;
+        if out.contains(&link) {
+            return Err(ErrorCode::Malformed);
+        }
+        out.push(link);
+    }
+    Ok(out)
 }
 
 fn field_values(v: &Value) -> Result<Vec<(Field, ApiValue)>, ErrorCode> {

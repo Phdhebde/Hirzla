@@ -567,6 +567,7 @@ impl SecretChanges {
             remove_urls: checked_changes(self.remove_urls, MAX_URL)?,
             add_tags: checked_changes(self.add_tags, MAX_TAG)?,
             remove_tags: checked_changes(self.remove_tags, MAX_TAG)?,
+            ..SetChanges::default()
         };
         if set.is_empty() && clear.is_empty() && sets.is_empty() {
             return Err(DesktopError::Invalid("invalid.no_change"));

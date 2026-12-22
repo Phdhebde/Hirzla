@@ -70,6 +70,7 @@ l'anglais dans le code.
 | Lien de secret | `SecretLink` | Référence faible d'un secret vers un autre (casier et secret) ; ne donne aucun droit et peut être rompue |
 | Rebond | `Jump` | Connexion SSH par laquelle passe une autre connexion (bastion) |
 | Empreinte de l'hôte | `HostKey` | Empreinte SHA-256 de la clé publique d'un hôte SSH ou du certificat d'un serveur RDP, comparée à la connexion |
+| Liaison d'application | `AppLink` | Application (plateforme, nom de paquet, empreinte du certificat de signature) dans laquelle un secret est rempli sans avertissement, rangée dans le secret (ADR 0092 § 3) |
 | Registre des coffres | `VaultRegistry` | Liste locale des coffres d'un appareil, sans clé ni secret (ADR 0085) |
 | Alias de coffre | `VaultAlias` | Nom local d'un coffre, choisi par l'utilisateur, lisible sans déverrouiller (ADR 0085) |
 | Aiguillage | `VaultRouter` | Partie du client qui trouve, lance et vérifie le noyau d'un coffre (ADR 0085) |

@@ -539,6 +539,21 @@ Un noyau qui ne lit pas la version 3 rejette (`TypeRule`) la `LockerMetaPut` por
 dossiers et la version portant un `folder`, comme tout contenu qu'il ne sait pas décoder. Les
 opérations restent stockées ; après mise à jour, il les réexamine (§ 6) et les applique.
 
+### 8.6 Liaisons d'application d'un secret (ADR 0092)
+
+Les liaisons d'application (`format.md` § 8.3, v5) sont l'ensemble `apps` d'une `SecretPut` :
+un ensemble ordinaire, fusionné par la règle S du § 8.2. Aucune opération nouvelle, aucun
+contrôle nouveau : le serveur ne voit qu'une opération de données scellée. Lier une
+application est une écriture du secret, avec les mêmes droits.
+
+Un noyau qui ne lit pas la version 5 rejette (`TypeRule`) la version qui porte `apps`, comme
+tout contenu qu'il ne sait pas décoder, et garde la dernière version lisible du secret. Les
+versions suivantes du même secret la citent dans leurs `parents` et portent le même
+ensemble : il ne les applique pas non plus. Les opérations restent stockées ; après mise à
+jour, il les réexamine (§ 6) et les applique. Tant qu'un poste d'un casier partagé n'est pas
+à jour, il ne voit donc plus les modifications d'un secret lié à une application : la note de
+version le dit.
+
 ## 9. Autorisations, révocation, quarantaine
 
 ### 9.1 Principe

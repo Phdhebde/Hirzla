@@ -829,7 +829,7 @@ fn kdbx_import_keepass2() {
             .visible()
             .filter_map(|v| match v {
                 SetValue::Attachment(a) => Some(a.clone()),
-                SetValue::Text(_) => None,
+                _ => None,
             })
             .collect();
         let mut names: Vec<&str> = atts.iter().map(|a| a.name.as_str()).collect();

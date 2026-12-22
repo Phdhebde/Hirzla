@@ -14,7 +14,7 @@ use hirzla_core::proto::{
 };
 use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
 use hirzla_vault::model::Id16;
-use hirzla_vault::secret::{Field, SecretType};
+use hirzla_vault::secret::{AppLink, AppPlatform, Field, SecretType};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
@@ -23,7 +23,7 @@ use crate::i18n;
 use crate::link::CoreLink;
 use crate::native::{AutofillState, AutofillTarget, Native};
 use crate::vaults::{self, VaultDto, Vaults};
-use hirzla_crypto::util::to_hex;
+use hirzla_crypto::util::{from_hex, to_hex};
 pub use hirzla_mobile_vaults::dto::FieldName;
 use hirzla_mobile_vaults::dto::{check_master, check_new_master, id16, text};
 
@@ -560,15 +560,58 @@ pub async fn enrol_finish(
 /// matches hold titles and user names.
 #[derive(Serialize)]
 pub struct AutofillDto {
+    /// Number of the request: `autofill_fill` gives it back, so that what the user chose or
+    /// confirmed on this screen never answers a request that replaced it.
+    request: u64,
     /// Label of the application.
     app: String,
     /// Its package name.
     package: String,
     /// Web domain of the form, for a browser of the fixed list.
     domain: Option<String>,
-    /// Secrets registered for exactly that domain, in every open vault (none for an
-    /// application).
+    /// The application can be registered in a secret (ADR 0092 § 3): its form is no web
+    /// page, it is no browser and its signing certificate was read.
+    linkable: bool,
+    /// Secrets registered for exactly that domain, or linked to exactly that application,
+    /// in every open vault.
     matches: Vec<MatchDto>,
+}
+
+/// An application registered in a secret (ADR 0092 § 3), as the web view shows and names
+/// it. Android is the only platform. No secret: a package name and a public fingerprint.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppLinkDto {
+    /// Package name.
+    package: String,
+    /// SHA-256 of the signing certificate, 64 lower-case hexadecimal digits.
+    fingerprint: String,
+}
+
+impl AppLinkDto {
+    fn link(&self) -> Result<AppLink, MobileError> {
+        app_link(&self.package, &self.fingerprint).ok_or(MobileError::Invalid("invalid.id"))
+    }
+}
+
+impl From<AppLink> for AppLinkDto {
+    fn from(a: AppLink) -> Self {
+        AppLinkDto {
+            fingerprint: to_hex(&a.fingerprint),
+            package: a.id,
+        }
+    }
+}
+
+/// The link of an Android application, when `package` is a package name and `fingerprint`
+/// 64 lower-case hexadecimal digits (`docs/format.md` § 8.3).
+fn app_link(package: &str, fingerprint: &str) -> Option<AppLink> {
+    let link = AppLink {
+        platform: AppPlatform::Android,
+        id: package.to_owned(),
+        fingerprint: from_hex::<32>(fingerprint)?,
+    };
+    link.is_valid().then_some(link)
 }
 
 /// A secret proposed for a form, with the vault that holds it (`docs/api-locale.md`
@@ -590,8 +633,20 @@ fn autofill_origin(target: &AutofillTarget) -> Option<String> {
     hirzla_core::origin::origin_host(&origin).map(|_| origin)
 }
 
-/// The autofill request waiting for an answer, with the secrets of its domain. `None` when
-/// Hirzla was not opened to fill a form.
+/// The application of an autofill request, as a secret stores it (ADR 0092 § 3). `None` for
+/// a form that may be a web page (a browser, of the fixed list or not, or fields that are
+/// web content: the application would then stand for every site it shows, ADR 0080 § 6) and
+/// for an application whose signing certificate was not read: none of them is ever matched
+/// or registered.
+fn autofill_app(target: &AutofillTarget) -> Option<AppLink> {
+    if target.domain.is_some() || target.web {
+        return None;
+    }
+    app_link(&target.package, &target.certificate)
+}
+
+/// The autofill request waiting for an answer, with the secrets of its domain or of its
+/// application. `None` when Hirzla was not opened to fill a form.
 #[tauri::command]
 pub async fn autofill_request(
     state: State<'_>,
@@ -600,43 +655,54 @@ pub async fn autofill_request(
     let Some(target) = native.autofill_pending()? else {
         return Ok(None);
     };
-    let matches = match autofill_origin(&target) {
-        Some(origin) => guard(&state.vaults)
-            .matches(&*native, &origin)?
-            .into_iter()
-            .flat_map(|found| {
-                let vault = hirzla_core::registry::id_hex(&found.vault);
-                found.entries.into_iter().map(move |entry| MatchDto {
-                    vault: vault.clone(),
-                    alias: found.alias.clone(),
-                    entry: entry.into(),
-                })
-            })
-            .collect(),
-        None => Vec::new(),
+    let app = autofill_app(&target);
+    let found = match (autofill_origin(&target), &app) {
+        (Some(origin), _) => guard(&state.vaults).matches(&*native, &origin)?,
+        (None, Some(app)) => guard(&state.vaults).matches_app(&*native, app)?,
+        (None, None) => Vec::new(),
     };
+    let matches = found
+        .into_iter()
+        .flat_map(|found| {
+            let vault = hirzla_core::registry::id_hex(&found.vault);
+            found.entries.into_iter().map(move |entry| MatchDto {
+                vault: vault.clone(),
+                alias: found.alias.clone(),
+                entry: entry.into(),
+            })
+        })
+        .collect();
     Ok(Some(AutofillDto {
+        request: target.request,
         app: target.label,
         package: target.package,
         domain: target.domain,
+        linkable: app.is_some(),
         matches,
     }))
 }
 
 /// Fills the form of the autofill request with the user name and the password of `target`,
 /// then gives the front back to the application. A secret registered for exactly the domain
-/// of the form is filled as the extension does (`Fill`); any other, and every form of an
-/// application, needs `confirmed`: the user read the warning that names the secret and the
-/// application (ADR 0072 § 3). `vault` names the vault of a proposed secret; without it, the
-/// secret is one of the active vault. The web view never sees the values.
+/// of the form is filled as the extension does (`Fill`), and so is a secret linked to
+/// exactly the application that shows it (`FillApp`, ADR 0092 § 3); any other needs
+/// `confirmed`: the user read the warning that names the secret and the application
+/// (ADR 0072 § 3). `vault` names the vault of a proposed secret; without it, the secret is
+/// one of the active vault. The web view never sees the values.
 ///
-/// With `remember`, a confirmed fill of a web form then adds the exact origin of the form to
-/// the URLs of the secret (ADR 0092 § 2), so that the next fill of that host proposes it.
-/// The fill does not depend on it: the answer says only whether the origin is now stored.
+/// `request` is the number of the request the web view showed. When another request
+/// replaced it meanwhile, nothing is filled and nothing is stored: the secret was chosen,
+/// and the warning read, for another application.
+///
+/// With `remember`, a confirmed fill then stores its target in the secret (ADR 0092): the
+/// exact origin of a web form among its URLs (§ 2), the application of any other form
+/// among its application links (§ 3), so that the next fill there proposes it. The fill
+/// does not depend on it: the answer says only whether the target is now stored.
 #[tauri::command]
 pub async fn autofill_fill(
     state: State<'_>,
     native: NativeState<'_>,
+    request: u64,
     target: SecretRef,
     vault: Option<String>,
     confirmed: bool,
@@ -645,22 +711,31 @@ pub async fn autofill_fill(
     let vault = vault.as_deref().map(vaults::vault_id).transpose()?;
     let form = native
         .autofill_pending()?
+        .filter(|form| form.request == request)
         .ok_or(MobileError::Invalid("invalid.autofill_none"))?;
     let Selector::Id { locker, id } = target.selector()? else {
         return Err(MobileError::Protocol);
     };
     let origin = autofill_origin(&form);
-    let registered = match &origin {
-        Some(origin) => match state.with_vault(&native, vault, |l| {
-            l.call(&Request::Fill {
-                locker,
-                id,
-                origin: origin.clone(),
-            })
-        }) {
+    let app = autofill_app(&form);
+    let exact = match (&origin, &app) {
+        (Some(origin), _) => Some(Request::Fill {
+            locker,
+            id,
+            origin: origin.clone(),
+        }),
+        (None, Some(app)) => Some(Request::FillApp {
+            locker,
+            id,
+            app: app.clone(),
+        }),
+        (None, None) => None,
+    };
+    let registered = match &exact {
+        Some(request) => match state.with_vault(&native, vault, |l| l.call(request)) {
             Ok(Reply::Filled { username, password }) => Some((username, Some(password))),
             Ok(_) => return Err(MobileError::Protocol),
-            // Not a secret of this domain: the manual choice below.
+            // Not a secret of this domain or of this application: the manual choice below.
             Err(MobileError::Refused(r))
                 if matches!(r.code, ErrorCode::NotFound | ErrorCode::InvalidInput) =>
             {
@@ -692,7 +767,8 @@ pub async fn autofill_fill(
         (None, Some(_)) => Typed::Password,
         (None, None) => return Err(MobileError::Invalid("invalid.autofill_nothing")),
     };
-    native.autofill_fill(username.as_ref(), password.as_ref())?;
+    // The Kotlin layer checks the number again when it takes the values.
+    native.autofill_fill(form.request, username.as_ref(), password.as_ref())?;
     // A line of the core's log (fixed words only, ADR 0072 § 8); the fill is already done.
     let _ = state.with_vault(&native, vault, |l| {
         l.call(&Request::AutoTyped {
@@ -700,14 +776,18 @@ pub async fn autofill_fill(
             terminal: false,
         })
     });
-    match origin {
-        // Already registered for this host: nothing to store.
-        _ if already => Ok(true),
-        Some(origin) if remember && confirmed => {
-            Ok(remember_origin(&state, &native, vault, &target, &origin).is_ok())
-        }
-        _ => Ok(false),
+    // Already registered for this target: nothing to store.
+    if already {
+        return Ok(true);
     }
+    if !(remember && confirmed) {
+        return Ok(false);
+    }
+    Ok(match (origin, app) {
+        (Some(origin), _) => remember_origin(&state, &native, vault, &target, &origin).is_ok(),
+        (None, Some(app)) => remember_app(&state, &native, vault, &target, app).is_ok(),
+        (None, None) => false,
+    })
 }
 
 /// Adds `origin` to the URLs of `target` (ADR 0092 § 2), unless it is there already. Sends
@@ -741,6 +821,77 @@ fn remember_origin(
     };
     state.with_vault(native, vault, |l| l.call(&update))?;
     Ok(())
+}
+
+/// Adds `app` to the application links of `target` (ADR 0092 § 3), unless it is there
+/// already. Sends only the difference: a link added elsewhere is kept.
+fn remember_app(
+    state: &AppState,
+    native: &Native<tauri::Wry>,
+    vault: Option<Id16>,
+    target: &SecretRef,
+    app: AppLink,
+) -> Result<(), MobileError> {
+    let selector = target.selector()?;
+    let read = Request::ReadApps {
+        selector: selector.clone(),
+    };
+    let apps = match state.with_vault(native, vault, |l| l.call(&read))? {
+        Reply::Apps(apps) => apps,
+        _ => return Err(MobileError::Protocol),
+    };
+    if apps.contains(&app) {
+        return Ok(());
+    }
+    let update = Request::Update {
+        selector,
+        set: Vec::new(),
+        clear: Vec::new(),
+        sets: SetChanges {
+            add_apps: vec![app],
+            ..SetChanges::default()
+        },
+    };
+    state.with_vault(native, vault, |l| l.call(&update))?;
+    Ok(())
+}
+
+/// The applications registered in a secret of the active vault (ADR 0092 § 3), for its
+/// detail screen.
+#[tauri::command]
+pub async fn list_app_links(
+    state: State<'_>,
+    native: NativeState<'_>,
+    target: SecretRef,
+) -> Result<Vec<AppLinkDto>, MobileError> {
+    let read = Request::ReadApps {
+        selector: target.selector()?,
+    };
+    match state.call(&native, &read)? {
+        Reply::Apps(apps) => Ok(apps.into_iter().map(Into::into).collect()),
+        _ => Err(MobileError::Protocol),
+    }
+}
+
+/// Removes one application from a secret of the active vault: its next fill there asks for
+/// the confirmation again.
+#[tauri::command]
+pub async fn remove_app_link(
+    state: State<'_>,
+    native: NativeState<'_>,
+    target: SecretRef,
+    app: AppLinkDto,
+) -> Result<(), MobileError> {
+    let update = Request::Update {
+        selector: target.selector()?,
+        set: Vec::new(),
+        clear: Vec::new(),
+        sets: SetChanges {
+            remove_apps: vec![app.link()?],
+            ..SetChanges::default()
+        },
+    };
+    state.call(&native, &update).map(drop)
 }
 
 /// Abandons the autofill request and gives the front back to the application.
@@ -847,5 +998,74 @@ mod tests {
     fn unknown_fields_are_refused() {
         assert!(serde_json::from_str::<FieldName>("\"ssh_private_key\"").is_err());
         assert!(serde_json::from_str::<SecretRef>(r#"{"locker":"","id":"","x":1}"#).is_err());
+    }
+
+    #[test]
+    fn only_an_application_whose_certificate_was_read_gives_a_link() {
+        const CERT: &str = "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
+        let target = |package: &str, certificate: &str, web: bool, domain: Option<&str>| {
+            serde_json::from_value::<AutofillTarget>(serde_json::json!({
+                "pending": true,
+                "package": package,
+                "label": "Banque",
+                "certificate": certificate,
+                "web": web,
+                "domain": domain,
+                "username": true,
+                "password": true,
+            }))
+            .unwrap()
+        };
+        let link = autofill_app(&target("com.example.bank", CERT, false, None)).unwrap();
+        assert_eq!(link.platform, AppPlatform::Android);
+        assert_eq!(link.id, "com.example.bank");
+        assert_eq!(link.fingerprint, [0x5a; 32]);
+        // The web view names it the same way, and gets it back.
+        let dto = AppLinkDto::from(link.clone());
+        assert_eq!(dto.package, "com.example.bank");
+        assert_eq!(dto.fingerprint, CERT);
+        assert_eq!(dto.link().unwrap(), link);
+
+        // A certificate that was not read, or is not 64 lower-case hexadecimal digits.
+        for bad in [
+            "",
+            &CERT[..62],
+            &CERT.to_uppercase(),
+            &format!("{}zz", &CERT[..62]),
+        ] {
+            assert!(autofill_app(&target("com.example.bank", bad, false, None)).is_none());
+        }
+        // Not a package name.
+        for bad in ["", "bank", ".example.bank", "com.example.", "com.exa mple"] {
+            assert!(autofill_app(&target(bad, CERT, false, None)).is_none());
+        }
+        // A web form is matched by its domain, never by the browser that shows it; and an
+        // application whose form may be a web page is never linked, even without domain.
+        assert!(autofill_app(&target(
+            "com.android.chrome",
+            CERT,
+            true,
+            Some("bank.example")
+        ))
+        .is_none());
+        assert!(autofill_app(&target("com.android.chrome", CERT, true, None)).is_none());
+        // So is a target whose Kotlin layer does not say what the form is.
+        let silent: AutofillTarget = serde_json::from_value(serde_json::json!({
+            "pending": true,
+            "package": "com.example.bank",
+            "certificate": CERT,
+        }))
+        .unwrap();
+        assert!(autofill_app(&silent).is_none());
+        // What the web view sends is checked the same way.
+        let sent = |package: &str, fingerprint: &str| AppLinkDto {
+            package: package.to_owned(),
+            fingerprint: fingerprint.to_owned(),
+        };
+        assert!(matches!(
+            sent("bank", CERT).link(),
+            Err(MobileError::Invalid("invalid.id"))
+        ));
+        assert!(sent("com.example.bank", "5a").link().is_err());
     }
 }

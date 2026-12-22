@@ -2,7 +2,7 @@
 //! schema of the eight secret types (§ 8), the merge rules (`sync-protocol.md` § 8) and the
 //! index entries (§ 10). Types 7 and 8 (SSH and RDP connections) belong to format version 2
 //! (§ 8.5, ADR 0067); the `folder` field and the folders of a locker to version 3 (§ 7.5,
-//! ADR 0076).
+//! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092).
 
 use std::collections::BTreeMap;
 
@@ -185,14 +185,17 @@ pub enum SetKind {
     Attachments = 3,
     /// SSH hosts.
     Hosts = 4,
+    /// Application links (format version 5, ADR 0092).
+    Apps = 5,
 }
 
 impl SetKind {
-    const ALL: [SetKind; 4] = [
+    const ALL: [SetKind; 5] = [
         SetKind::Tags,
         SetKind::Urls,
         SetKind::Attachments,
         SetKind::Hosts,
+        SetKind::Apps,
     ];
 
     /// The set from its number (§ 8).
@@ -322,6 +325,7 @@ fn field_spec(t: SecretType, f: Field) -> Option<FieldSpec> {
 enum ElemKind {
     Text(usize),
     Attachment,
+    App,
 }
 
 struct SetSpec {
@@ -347,6 +351,10 @@ fn set_spec(t: SecretType, s: SetKind) -> Option<SetSpec> {
         SetKind::Hosts if t == T::SshKey => Some(SetSpec {
             elem: ElemKind::Text(255),
             max: 64,
+        }),
+        SetKind::Apps if matches!(t, T::Password | T::Totp) => Some(SetSpec {
+            elem: ElemKind::App,
+            max: MAX_APP_LINKS,
         }),
         _ => None,
     }
@@ -436,6 +444,100 @@ pub struct AttachmentRef {
     pub chunks: u64,
 }
 
+/// First format version that may carry application links (`docs/format.md` § 5.3).
+pub const APPS_FORMAT_VERSION: u16 = 5;
+/// Most application links of one secret (§ 8.3).
+pub const MAX_APP_LINKS: usize = 32;
+/// Longest identifier of an application link, in bytes (§ 8.3).
+pub const MAX_APP_ID: usize = 255;
+
+/// Platform of an application link (§ 8.3). A value this build does not know is refused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum AppPlatform {
+    /// Android: the identifier is a package name, the fingerprint that of its signing
+    /// certificate.
+    Android = 1,
+}
+
+impl AppPlatform {
+    /// The platform from its number (§ 8.3).
+    #[must_use]
+    pub fn from_u64(n: u64) -> Option<Self> {
+        (n == AppPlatform::Android as u64).then_some(AppPlatform::Android)
+    }
+}
+
+/// Whether `s` is an acceptable identifier of an application link (§ 8.3): an Android
+/// package name, 1 to 255 bytes among `A-Z a-z 0-9 _ .`, with at least one dot, none of them
+/// first or last. Compared byte for byte, never normalised.
+#[must_use]
+pub fn is_valid_app_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= MAX_APP_ID
+        && s.contains('.')
+        && !s.starts_with('.')
+        && !s.ends_with('.')
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.'))
+}
+
+/// An application link (§ 8.3, format version 5, ADR 0092 § 3): the application in which the
+/// user accepted that the secret be filled without a warning. Both the identifier and the
+/// fingerprint must match: a namesake signed by another key is another link.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct AppLink {
+    /// Platform.
+    pub platform: AppPlatform,
+    /// Package name.
+    pub id: String,
+    /// SHA-256 of the signing certificate.
+    pub fingerprint: [u8; 32],
+}
+
+impl std::fmt::Debug for AppLink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Never the application: it says where the user has an account.
+        f.write_str("AppLink")
+    }
+}
+
+impl AppLink {
+    /// Whether the link follows the rules of § 8.3.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        is_valid_app_id(&self.id)
+    }
+
+    /// Canonical value.
+    #[must_use]
+    pub fn to_value(&self) -> Value {
+        Value::map(vec![
+            (1, Value::Uint(self.platform as u64)),
+            (2, Value::text(&self.id)),
+            (3, Value::bytes(&self.fingerprint)),
+        ])
+    }
+
+    /// Strict decoding.
+    ///
+    /// # Errors
+    /// [`CborError::Malformed`] for an unknown key or platform, an identifier that is not a
+    /// package name, or a fingerprint that is not 32 bytes.
+    pub fn from_value(v: &Value) -> Result<Self, CborError> {
+        let f = Fields::new(v, &[1, 2, 3])?;
+        let platform = AppPlatform::from_u64(uint(f.req(1)?)?).ok_or(CborError::Malformed)?;
+        let id = text_max(f.req(2)?, MAX_APP_ID)?;
+        if !is_valid_app_id(id) {
+            return Err(CborError::Malformed);
+        }
+        Ok(AppLink {
+            platform,
+            id: id.to_owned(),
+            fingerprint: fixed::<32>(f.req(3)?)?,
+        })
+    }
+}
+
 /// Link to another secret (§ 8.5): a weak reference, which grants nothing and may dangle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SecretLink {
@@ -487,6 +589,8 @@ pub enum SetValue {
     Text(Zeroizing<String>),
     /// Attachment.
     Attachment(AttachmentRef),
+    /// Application link (format version 5).
+    App(AppLink),
 }
 
 impl SetValue {
@@ -643,6 +747,7 @@ fn set_value_to_value(v: &SetValue) -> Value {
             (5, Value::Uint(a.size)),
             (6, Value::Uint(a.chunks)),
         ]),
+        SetValue::App(a) => a.to_value(),
     }
 }
 
@@ -673,6 +778,7 @@ fn set_value_from_value(kind: ElemKind, v: &Value) -> Result<SetValue, CborError
                 chunks,
             })
         }
+        ElemKind::App => SetValue::App(AppLink::from_value(v)?),
     })
 }
 
@@ -972,15 +1078,37 @@ impl SecretBody {
         Ok(())
     }
 
-    /// The first format version that can hold this version (`docs/format.md` § 5.3): 3 if it
-    /// carries a folder (ADR 0076), else that of its type.
+    /// The first format version that can hold this version (`docs/format.md` § 5.3): 5 if its
+    /// sets carry application links, even all removed (ADR 0092), 3 if it carries a folder
+    /// (ADR 0076), else that of its type.
     #[must_use]
     pub fn min_format_version(&self) -> u16 {
-        if self.fields.contains_key(&Field::Folder) {
+        if self.sets.contains_key(&SetKind::Apps) {
+            APPS_FORMAT_VERSION
+        } else if self.fields.contains_key(&Field::Folder) {
             3
         } else {
             self.secret_type.min_format_version()
         }
+    }
+
+    /// The visible application links of the secret, each once, in the order of their
+    /// canonical encoding (§ 10).
+    #[must_use]
+    pub fn app_links(&self) -> Vec<AppLink> {
+        let mut keyed: Vec<(Vec<u8>, AppLink)> = self
+            .sets
+            .get(&SetKind::Apps)
+            .into_iter()
+            .flat_map(OrSet::visible)
+            .filter_map(|v| match v {
+                SetValue::App(a) => Some((cbor::encode_public(&a.to_value()).ok()?, a.clone())),
+                _ => None,
+            })
+            .collect();
+        keyed.sort_by(|a, b| a.0.cmp(&b.0));
+        keyed.dedup_by(|a, b| a.0 == b.0);
+        keyed.into_iter().map(|(_, a)| a).collect()
     }
 
     /// The `folder` register: the folder the secret was put in, `None` for the root (field
@@ -1173,6 +1301,7 @@ pub fn apply_edit(
             (ElemKind::Attachment, SetValue::Attachment(a)) => {
                 a.size <= MAX_ATTACHMENT && a.chunks == chunk_count(a.size)
             }
+            (ElemKind::App, SetValue::App(a)) => a.is_valid(),
             _ => false,
         };
         if !ok {
@@ -1475,6 +1604,8 @@ pub struct IndexEntry {
     pub updated: Stamp,
     /// The `folder` register (format version 3); `None` at the root.
     pub folder: Option<Id16>,
+    /// Application links (format version 5), sorted by canonical encoding, each once.
+    pub apps: Vec<AppLink>,
 }
 
 /// Host of a URL per the WHATWG URL Standard, in ASCII, or `None`.
@@ -1502,7 +1633,7 @@ impl IndexEntry {
                     s.visible()
                         .filter_map(|v| match v {
                             SetValue::Text(t) => Some(t.clone()),
-                            SetValue::Attachment(_) => None,
+                            SetValue::Attachment(_) | SetValue::App(_) => None,
                         })
                         .collect()
                 })
@@ -1538,6 +1669,7 @@ impl IndexEntry {
             state: body.state.0,
             updated: body.updated(),
             folder: body.folder(),
+            apps: body.app_links(),
         }
     }
 
@@ -1569,11 +1701,19 @@ impl IndexEntry {
         if let Some(f) = &self.folder {
             e.push((11, Value::bytes(f)));
         }
+        if !self.apps.is_empty() {
+            e.push((
+                12,
+                Value::Array(cbor::sorted(
+                    self.apps.iter().map(AppLink::to_value).collect(),
+                )?),
+            ));
+        }
         Ok(Value::map(e))
     }
 
     fn from_value(v: &Value) -> Result<Self, CborError> {
-        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])?;
+        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])?;
         let texts = |v: &Value, max_len: usize| -> Result<Vec<String>, CborError> {
             let items = array_max(v, 4096)?;
             check_sorted(items)?;
@@ -1608,6 +1748,21 @@ impl IndexEntry {
             },
             updated: Stamp::from_value(f.req(10)?)?,
             folder: f.opt(11).map(fixed::<16>).transpose()?,
+            apps: match f.opt(12) {
+                None => Vec::new(),
+                Some(a) => {
+                    let items = array_max(a, MAX_APP_LINKS)?;
+                    // Omitted when empty, sorted, each once (§ 10).
+                    if items.is_empty() {
+                        return Err(CborError::Malformed);
+                    }
+                    check_sorted(items)?;
+                    items
+                        .iter()
+                        .map(AppLink::from_value)
+                        .collect::<Result<_, _>>()?
+                }
+            },
         })
     }
 }

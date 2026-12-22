@@ -24,6 +24,7 @@ use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
 use hirzla_core::slots::{SlotLayout, SlotStart, SLOTS};
 use hirzla_core::transport::Endpoint;
 use hirzla_vault::model::Id16;
+use hirzla_vault::secret::AppLink;
 use serde::Serialize;
 use zeroize::Zeroizing;
 
@@ -71,14 +72,14 @@ pub struct VaultDto {
     pub state: &'static str,
 }
 
-/// The secrets one open vault holds for an origin. No `Debug`: the entries hold titles and
+/// The secrets one open vault holds for an origin or an application. No `Debug`: the entries hold titles and
 /// user names.
 pub struct VaultMatches {
     /// Identifier of the vault.
     pub vault: Id16,
     /// Its local name.
     pub alias: String,
-    /// The secrets registered for the origin.
+    /// The secrets registered for the origin, or linked to the application.
     pub entries: Vec<ListEntry>,
 }
 
@@ -497,6 +498,34 @@ impl Vaults {
         platform: &dyn Platform,
         origin: &str,
     ) -> Result<Vec<VaultMatches>, MobileError> {
+        self.matching(
+            platform,
+            &Request::Match {
+                origin: origin.to_owned(),
+            },
+        )
+    }
+
+    /// The secrets linked to the application `app` in every **open** vault (ADR 0092 § 3):
+    /// `MatchApp` is sent to each core that runs, as [`Vaults::matches`] does for a site.
+    ///
+    /// # Errors
+    /// [`MobileError::Registry`].
+    pub fn matches_app(
+        &mut self,
+        platform: &dyn Platform,
+        app: &AppLink,
+    ) -> Result<Vec<VaultMatches>, MobileError> {
+        self.matching(platform, &Request::MatchApp { app: app.clone() })
+    }
+
+    /// Sends `request` (`Match` or `MatchApp`) to every core that runs and gathers the
+    /// non-empty answers. A locked vault is neither started nor unlocked.
+    fn matching(
+        &mut self,
+        platform: &dyn Platform,
+        request: &Request,
+    ) -> Result<Vec<VaultMatches>, MobileError> {
         self.sync(platform)?;
         let mut found = Vec::new();
         for vault in &mut self.vaults {
@@ -506,9 +535,7 @@ impl Vaults {
             let Some(link) = vault.link.as_mut() else {
                 continue;
             };
-            match link.call(&Request::Match {
-                origin: origin.to_owned(),
-            }) {
+            match link.call(request) {
                 Ok(Reply::Matches(entries)) if !entries.is_empty() => found.push(VaultMatches {
                     vault: vault.entry.vault_id,
                     alias: vault.entry.alias.as_str().to_owned(),

@@ -73,6 +73,8 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::device_code,
             commands::autofill_request,
             commands::autofill_fill,
+            commands::list_app_links,
+            commands::remove_app_link,
             commands::autofill_cancel,
             commands::autofill_state,
             commands::autofill_settings,

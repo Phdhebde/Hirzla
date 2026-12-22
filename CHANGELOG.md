@@ -35,6 +35,30 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 - L'interface existe en **français, anglais, espagnol, italien et allemand** et suit la langue
   du téléphone (HIR-63), messages de refus et demandes d'empreinte compris (HIR-59).
+- **Saisie automatique dans une application** (ADR 0092 § 3, HIR-32) : après un remplissage
+  confirmé, la case « Enregistrer l'application *Nom* (*paquet*) pour ce secret » range
+  l'application dans le secret, par son nom de paquet et l'empreinte de son certificat de
+  signature. La fois suivante, le secret est proposé en tête et rempli sur un seul geste. La
+  fiche du secret liste les applications enregistrées et permet de les retirer.
+- Une application dont le formulaire peut être une page web (navigateur, vue web) n'est
+  jamais enregistrée : l'avertissement reste à chaque remplissage.
+- Le service de saisie automatique refuse un formulaire dont l'identifiant et le mot de
+  passe n'appartiennent pas à la même page, et une réponse ne va plus à une demande qui a
+  remplacé celle que vous aviez à l'écran.
+
+### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
+
+- Un secret peut porter des **liaisons d'application** (`apps`). Le fichier passe en
+  version 5, **sans retour**, à la première liaison enregistrée ; un coffre sans liaison
+  garde sa version.
+- API locale version 21 : `MatchApp`, `FillApp`, `ReadApps`, et les liaisons à ajouter ou à
+  retirer dans `Update`. Profil complet seulement.
+- **Casiers partagés** : un noyau antérieur met de côté la version d'un secret qui porte une
+  liaison, garde la dernière version qu'il sait lire, et n'applique pas les modifications
+  suivantes de ce secret tant qu'il n'est pas mis à jour. Mettez à jour tous les postes d'un
+  casier partagé avant d'y enregistrer une application.
+- L'application de poste, iOS et la ligne de commande conservent les liaisons mais ne les
+  affichent pas encore (HIR-72).
 
 ## [2.3.0] — 2026-12-13
 

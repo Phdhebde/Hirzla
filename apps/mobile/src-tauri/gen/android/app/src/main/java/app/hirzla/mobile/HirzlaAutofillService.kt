@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.app.assist.AssistStructure
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.CancellationSignal
 import android.service.autofill.AutofillService
 import android.service.autofill.Dataset
@@ -36,6 +37,7 @@ class HirzlaAutofillService : AutofillService() {
     const val EXTRA_PACKAGE = "app.hirzla.mobile.autofill.PACKAGE"
     const val EXTRA_LABEL = "app.hirzla.mobile.autofill.LABEL"
     const val EXTRA_CERTIFICATE = "app.hirzla.mobile.autofill.CERTIFICATE"
+    const val EXTRA_WEB = "app.hirzla.mobile.autofill.WEB"
     const val EXTRA_DOMAIN = "app.hirzla.mobile.autofill.DOMAIN"
     const val EXTRA_USERNAME = "app.hirzla.mobile.autofill.USERNAME"
     const val EXTRA_PASSWORD = "app.hirzla.mobile.autofill.PASSWORD"
@@ -70,8 +72,17 @@ class HirzlaAutofillService : AutofillService() {
     )
   }
 
-  /** A text field of the form, with the web origin it belongs to. */
-  private class Target(val id: AutofillId, val scheme: String?, val domain: String?)
+  /**
+   * A text field of the form, with the web origin it belongs to. `web`: the field is web
+   * content (it or a node above it names a web domain, describes HTML or is a web view),
+   * whether or not its domain is believed.
+   */
+  private class Target(
+    val id: AutofillId,
+    val scheme: String?,
+    val domain: String?,
+    val web: Boolean,
+  )
 
   private class Form {
     var username: Target? = null
@@ -106,7 +117,7 @@ class HirzlaAutofillService : AutofillService() {
 
     val form = Form()
     for (i in 0 until structure.windowNodeCount) {
-      walk(structure.getWindowNodeAt(i).rootViewNode, null, null, form)
+      walk(structure.getWindowNodeAt(i).rootViewNode, null, null, false, form)
     }
     val password = form.password
     val username = form.username ?: if (password != null) form.lastText else null
@@ -118,16 +129,21 @@ class HirzlaAutofillService : AutofillService() {
     // Both fields must belong to the same https page of a listed browser.
     val domain = origin?.domain?.takeIf {
       browser && origin.scheme == "https" &&
-        (username == null || password == null || username.domain == password.domain)
+        (username == null || password == null ||
+          (username.domain == password.domain && username.scheme == password.scheme))
     }
     // A web form whose domain cannot be believed is not filled at all: the browser would
-    // then stand for every site it shows.
-    if (origin?.domain != null && domain == null) return null
+    // then stand for every site it shows. One field with a web domain is enough to refuse.
+    if ((username?.domain != null || password?.domain != null) && domain == null) return null
+    // The application is never registered in a secret (ADR 0092 § 3) when the form may be
+    // a web page: a browser, of the list or not, or fields that are web content.
+    val web = browser || opensWebLinks(target) || username?.web == true || password?.web == true
 
     val intent = Intent(this, AutofillActivity::class.java)
       .putExtra(EXTRA_PACKAGE, target)
       .putExtra(EXTRA_LABEL, labelOf(target))
       .putExtra(EXTRA_CERTIFICATE, certificate)
+      .putExtra(EXTRA_WEB, web)
       .putExtra(EXTRA_DOMAIN, domain)
       .putExtra(EXTRA_USERNAME, username?.id)
       .putExtra(EXTRA_PASSWORD, password?.id)
@@ -155,17 +171,20 @@ class HirzlaAutofillService : AutofillService() {
     node: AssistStructure.ViewNode,
     scheme: String?,
     domain: String?,
+    web: Boolean,
     form: Form,
   ) {
     // A node that names a web domain sets the origin of everything below it.
     val nodeDomain = node.webDomain?.lowercase()?.takeIf { it.isNotEmpty() }
     val here = nodeDomain ?: domain
     val hereScheme = if (nodeDomain != null) node.webScheme?.lowercase() else scheme
+    val hereWeb = web || node.webDomain != null || node.htmlInfo != null ||
+      node.className == "android.webkit.WebView"
     val id = node.autofillId
     if (id != null && node.autofillType == View.AUTOFILL_TYPE_TEXT &&
       node.visibility == View.VISIBLE
     ) {
-      val target = Target(id, hereScheme, here)
+      val target = Target(id, hereScheme, here, hereWeb)
       when (kind(node)) {
         Kind.PASSWORD -> if (form.password == null) form.password = target
         Kind.USERNAME -> if (form.username == null && form.password == null) form.username = target
@@ -173,7 +192,7 @@ class HirzlaAutofillService : AutofillService() {
         Kind.OTHER -> {}
       }
     }
-    for (i in 0 until node.childCount) walk(node.getChildAt(i), hereScheme, here, form)
+    for (i in 0 until node.childCount) walk(node.getChildAt(i), hereScheme, here, hereWeb, form)
   }
 
   private enum class Kind { USERNAME, PASSWORD, TEXT, OTHER }
@@ -228,6 +247,25 @@ class HirzlaAutofillService : AutofillService() {
         .joinToString("") { "%02x".format(it) }
     } catch (e: Exception) {
       ""
+    }
+  }
+
+  /**
+   * Whether `pkg` offers to open any web link: a browser, of the fixed list or not. An
+   * application that opens only the links of its own sites does not answer for this host,
+   * which no one owns. When the answer cannot be read, it is taken for a browser.
+   */
+  private fun opensWebLinks(pkg: String): Boolean {
+    return try {
+      val view = Intent(Intent.ACTION_VIEW, Uri.parse("https://hirzla.invalid/"))
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .setPackage(pkg)
+      packageManager.queryIntentActivities(
+        view,
+        PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong()),
+      ).isNotEmpty()
+    } catch (e: Exception) {
+      true
     }
   }
 

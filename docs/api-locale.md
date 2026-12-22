@@ -15,7 +15,8 @@ chiffré d'un casier (version 10, § 19) par l'ADR 0077 ; les méthodes de déve
 matérielles (version 12, § 21) par l'ADR 0075 ; les codes TOTP (version 13, § 22) par
 l'ADR 0078 ; les clés d'accès (version 14, § 23) par l'ADR 0079 ; la lecture et la
 modification des adresses et des étiquettes (version 15, § 24) par l'ADR 0082 ; plusieurs
-coffres par appareil (version 16, § 25) par l'ADR 0085 (accepté).
+coffres par appareil (version 16, § 25) par l'ADR 0085 (accepté) ; les liaisons d'application
+d'un secret (version 21, § 29) par l'ADR 0092 § 3 (accepté).
 
 Code : `crates/hirzla-core` (`proto`, `transport`, `auth`, `service`, `daemon`, `client`,
 `registry`),
@@ -238,6 +239,7 @@ Les tampons de trame et les textes décodés sont effacés à leur libération d
 | Champ | `uint`, numérotation de `format.md` § 8 : 1 titre, 2 notes, 3 favori, 10 identifiant, 11 mot de passe, 21 clé publique SSH, 22 phrase de passe SSH. Les autres champs (octets, TOTP, clés d'accès) passent par des opérations dédiées (ADR 0010) : `Unsupported`. Le TOTP (12) n'est jamais lu : son code s'obtient par `TotpCode` (§ 22) |
 | Valeur de champ | `tstr` (≤ 1 Mio ; le coffre applique ses propres limites par champ), `bool` pour le favori |
 | Sélecteur | `{1: casier, 2: secret}` **ou** `{3: titre}` (exactement l'un des deux) |
+| Liaison d'application (v21) | `{1: plateforme uint, 2: identifiant tstr, 3: empreinte bstr(32)}` : l'`AppLink` de `format.md` § 8.3, voir § 29 |
 | Type de secret | `uint` de `format.md` § 8.1 ; création possible en v1 : 1 mot de passe, 5 note. Les connexions (7, 8) et les clés SSH (2) se créent par la version 6 (§ 17) |
 | Origine (v2) | `tstr` (1 à 2 048 octets) : origine web sérialisée `https://hôte[:port]`, voir § 6.1 |
 
@@ -256,7 +258,7 @@ secret non purgé (corbeille comprise).
 | 5 | `List` | ouvert | `{1?: recherche, 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier]}` |
 | 6 | `Read` | ouvert | `{1: sélecteur, 2: champ}` | `{1: valeur}` |
 | 7 | `Create` | ouvert | `{1?: casier, 2: type, 3: {champ: valeur}, 4?: [url], 5?: [étiquette]}` | `{1: casier, 2: secret}` |
-| 8 | `Update` | ouvert | `{1: sélecteur, 2?: {champ: valeur}, 3?: [champ à effacer]}` ; en v15 aussi `4?: [url à ajouter], 5?: [url à retirer], 6?: [étiquette à ajouter], 7?: [étiquette à retirer]` (§ 24) | — |
+| 8 | `Update` | ouvert | `{1: sélecteur, 2?: {champ: valeur}, 3?: [champ à effacer]}` ; en v15 aussi `4?: [url à ajouter], 5?: [url à retirer], 6?: [étiquette à ajouter], 7?: [étiquette à retirer]` (§ 24) ; en v21 aussi `8?: [liaison à ajouter], 9?: [liaison à retirer]` (§ 29) | — |
 | 9 | `Delete` | ouvert | `{1: sélecteur, 2?: purger}` | — |
 | 10 | `Generate` | non | `{1: longueur 8..128, 2: classes}` | `{1: mot de passe}` |
 | 11 | `Shutdown` | non | — | — (le noyau verrouille, répond, puis s'arrête) |
@@ -266,6 +268,11 @@ secret non purgé (corbeille comprise).
 | 15 | `ReadSets` (v15) | ouvert | `{1: sélecteur}` | `{1: [url], 2: [étiquette]}` (§ 24) |
 | 16 | `VaultInfo` (v16) | présent | — | `{1: vault_id, 2?: mode, 3?: serveur}` (§ 25.4) |
 | 17 | `VaultErase` (v17) | ouvert depuis moins de 60 s | `{1: vault_id bstr(16)}` | — (le noyau efface le coffre, répond, puis s'arrête ; § 26) |
+| 18 | `SaveTargets` (v19) | ouvert | — | casiers où créer, avec leurs dossiers (§ 28) |
+| 19 | `CreateIn` (v19) | ouvert | casier, dossier, type, champs, URL, étiquettes (§ 28) | `{1: casier, 2: secret}` |
+| 20 | `MatchApp` (v21) | ouvert | `{1: liaison}` | `{1: [entrée]}` (§ 29) |
+| 21 | `FillApp` (v21) | ouvert | `{1: casier, 2: secret, 3: liaison}` | `{1?: identifiant, 2: mot de passe}` (§ 29) |
+| 22 | `ReadApps` (v21) | ouvert | `{1: sélecteur}` | `{1: [liaison]}` (§ 29) |
 
 Détails :
 
@@ -297,8 +304,8 @@ Détails :
    `Unsupported`.
 7. **`Create`** — au plus 32 champs, 64 URL, 64 étiquettes. Casier personnel par défaut. Le
    coffre refuse un champ non permis pour le type ou un titre manquant (`InvalidInput`).
-8. **`Update`** — au moins un champ à poser ou à effacer, ou (v15) un élément à ajouter ou à
-   retirer ; un même champ ne peut pas être posé et effacé, ni un même élément ajouté et
+8. **`Update`** — au moins un champ à poser ou à effacer, ou (v15, v21) un élément à ajouter
+   ou à retirer ; un même champ ne peut pas être posé et effacé, ni un même élément ajouté et
    retiré (`InvalidInput`).
 9. **`Delete`** — corbeille par défaut ; `purger` est définitif (`format.md` § 9.2).
 10. **`Generate`** — classes en masque : 1 minuscules, 2 majuscules, 4 chiffres, 8 symboles
@@ -514,7 +521,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **20** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **21** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
 - La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
 - La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
 - La version 18 porte la politique d'organisation (§ 27, ADR 0086, lot A) : opérations 200 à 205, erreurs 200 à 202, action d'accord 5. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 18 que pour ces opérations ; un noyau plus ancien répond `UnsupportedVersion`, et le client n'affiche pas la politique.
@@ -2786,7 +2794,9 @@ l'application visent le coffre actif.
 
 **Saisie automatique** (ADR 0080 § 6.1). Pour le domaine d'un navigateur de la liste figée,
 `Match` est envoyé à **chaque coffre ouvert** ; chaque proposition porte l'alias de son
-coffre, et `Fill` est envoyé au noyau du coffre de la proposition choisie. Un coffre
+coffre, et `Fill` est envoyé au noyau du coffre de la proposition choisie. Pour le
+formulaire d'une application dont le certificat a pu être lu, `MatchApp` et `FillApp` font
+de même avec la liaison de l'application (§ 29.3, ADR 0092 § 3). Un coffre
 verrouillé n'est ni lancé ni ouvert d'office. La recherche manuelle d'un autre secret
 porte sur le coffre actif. Rien d'autre ne change : avertissement, liste des navigateurs,
 pas d'enregistrement depuis un formulaire.
@@ -3082,3 +3092,100 @@ que `CreateIn`. Les clés 11 et 12 en version 14 : `Malformed`.
 - Fenêtre de consentement d'une création de clé d'accès : les mêmes listes.
 - `targets` refusé (noyau ancien, coffre verrouillé) : pas de liste, enregistrement dans le
   casier personnel comme avant.
+
+## 29. Liaisons d'application d'un secret (version 21)
+
+Décision : ADR 0092 § 3 (accepté). Format : `format.md` § 8.3 (ensemble `apps`, `AppLink`,
+format v5) et § 10 (clé 12 de l'index). Ticket : HIR-32. Code :
+`crates/hirzla-core/src/proto.rs`, `service.rs` ; `apps/mobile`.
+
+Une **liaison d'application** dit dans quelle application l'utilisateur a accepté qu'un
+secret soit rempli sans avertissement : `{1: plateforme, 2: identifiant, 3: empreinte}`, avec
+les règles de `format.md` § 8.3 (plateforme `1` Android ; nom de paquet ; SHA-256 du
+certificat de signature, 32 octets). Sur le canal, une liaison qui n'a pas cette forme (pas
+un map de ces trois clés, empreinte d'une autre longueur, identifiant vide ou de plus de
+255 octets) est `Malformed` ; une plateforme inconnue ou un identifiant qui n'est pas un nom
+de paquet est `InvalidInput`.
+
+### 29.1 Opérations
+
+| Code | Nom | Coffre requis | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 20 | `MatchApp` | ouvert | `{1: liaison}` | `{1: [entrée]}` |
+| 21 | `FillApp` | ouvert | `{1: casier, 2: secret, 3: liaison}` | `{1?: identifiant, 2: mot de passe}` |
+| 22 | `ReadApps` | ouvert | `{1: sélecteur}` | `{1: [liaison]}` |
+| 8 | `Update` (v21) | ouvert | comme en v15, et `8?: [liaison à ajouter], 9?: [liaison à retirer]` | — |
+
+1. **`MatchApp`** — les secrets **actifs** de type mot de passe dont les `apps` de l'index
+   (`format.md` § 10) contiennent **exactement** la liaison demandée : même plateforme, même
+   identifiant octet pour octet, même empreinte. Même ordre et mêmes entrées que `Match`
+   (§ 6, point 11), réduites de même : `hôtes` et `étiquettes` sont vides. Liste vide si rien
+   ne correspond. Aucun rapprochement : une application homonyme signée par une autre clé ne
+   correspond pas, pas plus que la même application après un changement de clé de signature.
+   Les casiers partagés lisibles en font partie, comme pour `Match`.
+2. **`FillApp`** — l'identifiant (s'il existe) et le mot de passe d'**un** secret, **si et
+   seulement si** il est actif, de type mot de passe, et que ses `apps` contiennent
+   exactement la liaison. Sinon `NotFound`, sans dire lequel de ces points manque. Pas de
+   mot de passe : `NotFound`. Un secret d'un casier partagé est lu dans la copie du serveur,
+   comme `Read`.
+3. **`ReadApps`** — les liaisons visibles du secret, chacune une fois, triées dans l'ordre de
+   leur encodage canonique. Un type sans liaisons (note, clé SSH, connexion…) rend une liste
+   vide. Casier partagé : lu dans la copie du serveur, comme `Read`.
+4. **`Update`** — les clés 8 et 9 ajoutent et retirent des liaisons dans la **même**
+   modification que les champs et les clés 4 à 7 (une seule version, une seule opération de
+   synchronisation). Chaque liste présente compte de 1 à 32 liaisons, sans doublon
+   (`Malformed` sinon) ; une liaison ajoutée et retirée dans la même requête :
+   `InvalidInput`. Retirer une liaison absente ne fait rien. Le coffre refuse une liaison sur
+   un type qui n'en porte pas et un ensemble qui dépasserait 32 liaisons : `InvalidInput`.
+   La première liaison écrite monte le fichier du coffre en v5 (`format.md` § 5.3).
+5. **Profils** — profil complet seulement. Le profil navigateur ne reçoit aucune de ces
+   opérations (`Unauthorized`), et `Update` lui était déjà refusé : l'extension ne remplit
+   pas d'application et n'écrit pas dans un secret existant (ADR 0026).
+6. **Versions** — `MatchApp`, `FillApp` ou `ReadApps` dans une requête d'une version
+   antérieure : `UnknownOperation`. Un `Update` d'une version antérieure qui porte la clé 8
+   ou 9 : `Malformed`. Un `Update` sans ces clés reste envoyé dans sa plus petite version
+   (1 ou 15).
+7. `MatchApp`, `FillApp` et `ReadApps` comptent comme une activité pour le verrouillage
+   automatique, comme `Match` et `Fill`.
+8. Le client qui ajoute une liaison lit d'abord `ReadApps` et n'envoie l'ajout que si la
+   liaison n'y est pas, en différence (§ 24.1, point 4).
+
+### 29.2 Journal
+
+`event=request op=<match_app|fill_app|read_apps|update> result=<ok|nom>`, comme les autres
+opérations générales : jamais un nom de paquet, une empreinte ni un identifiant de secret.
+
+### 29.3 Application Android
+
+Le service de saisie automatique lit le nom de paquet de l'application qui montre le
+formulaire et l'empreinte de son certificat (`certificateOf`, ADR 0080 § 6). Une empreinte
+vide (certificat illisible, plusieurs signataires) ne donne pas de liaison : l'application
+se comporte alors comme avant cette version.
+
+- **Proposer.** Pour le formulaire d'une application (pas de domaine web), `MatchApp` est
+  envoyé à chaque coffre ouvert. Un secret lié est proposé en tête, avec l'alias de son
+  coffre, et rempli sur un seul geste par `FillApp`, sans avertissement, comme un secret
+  enregistré pour le domaine exact d'un site.
+- **Enregistrer.** L'écran de confirmation d'un autre secret (ADR 0072 § 3) porte la case
+  « Enregistrer l'application *Nom* (*paquet*) pour ce secret », cochée par défaut, qui nomme
+  le paquet en entier. Le remplissage se fait d'abord ; ensuite, case cochée, l'application
+  lit `ReadApps` puis envoie `Update` avec la liaison à ajouter. Un refus (lecture seule,
+  32 liaisons, noyau antérieur à la version 21) laisse le formulaire rempli et donne
+  seulement « La cible n'a pas été enregistrée pour ce secret. ».
+- **Voir et retirer.** La fiche d'un secret montre ses applications enregistrées (nom de
+  paquet et début de l'empreinte) et permet de retirer chacune (`ReadApps`, puis `Update`
+  avec la liaison à retirer). C'est le seul moyen de défaire une liaison faite par erreur.
+
+Le formulaire web d'un navigateur ne donne jamais lieu à une liaison d'application : son
+domaine est la cible (§ 25.13). Une application dont le formulaire peut être une page web
+(navigateur de la liste fixe ou non, champ de contenu web) n'est pas liée non plus, même
+sans domaine : elle vaudrait alors pour toutes les pages dont elle ne donne pas le domaine.
+L'application Android n'envoie ni `MatchApp` ni `FillApp` pour elle et n'affiche pas la
+case ; l'avertissement reste, à chaque remplissage (ADR 0092 § 3.1).
+
+Le choix de l'utilisateur répond à la demande qu'il a vue : chaque demande porte un numéro,
+rendu avec la réponse. Si une autre demande l'a remplacée, rien n'est rempli ni enregistré.
+
+L'application de poste, l'application iOS et la ligne de
+commande n'affichent pas encore les liaisons ; elles les conservent à chaque modification
+du secret.
