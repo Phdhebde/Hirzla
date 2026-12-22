@@ -113,6 +113,15 @@ signaler dans le suivi.
 3. passer à `max-age=31536000` ;
 4. `preload` seulement avec l'accord de l'éditeur (inscription difficile à annuler).
 
+### IndexNow
+
+Après chaque déploiement, le flux envoie toutes les URL du sitemap à IndexNow
+(`.github/scripts/indexnow.py`), qui les transmet à Bing, Yandex, Seznam, Naver et Yep.
+La clé est publique (ce n'est pas un secret) : `INDEXNOW_KEY` dans le flux, servie par
+`public/46f084e030de18b3e257fd7ade55b528.txt`. Pour la changer, renommer ce fichier, changer son contenu et la variable
+ensemble ; la construction vérifie qu'ils concordent. L'étape ne fait jamais échouer un
+déploiement.
+
 ## Sécurité et vie privée
 
 - CSP sans `unsafe-inline` ni `unsafe-eval`, Trusted Types exigés : tout script et toute

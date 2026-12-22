@@ -87,3 +87,12 @@ typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/…`)
 Le flux `.github/workflows/site.yml` construit les cinq langues à chaque changement de
 `website/` et publie depuis `main`. Le domaine `docs.hirzla.fr` se règle dans **Settings ›
 Pages › Custom domain** (pas de fichier `CNAME`), avec **Source : GitHub Actions**.
+
+### IndexNow
+
+Après chaque déploiement, le flux envoie toutes les URL du sitemap à IndexNow
+(`.github/scripts/indexnow.py`), qui les transmet à Bing, Yandex, Seznam, Naver et Yep.
+La clé est publique (ce n'est pas un secret) : `INDEXNOW_KEY` dans le flux, servie par
+`docs/46f084e030de18b3e257fd7ade55b528.txt`. Pour la changer, renommer ce fichier, changer son contenu et la variable
+ensemble ; la construction vérifie qu'ils concordent. L'étape ne fait jamais échouer un
+déploiement.
