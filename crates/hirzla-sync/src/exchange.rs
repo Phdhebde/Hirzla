@@ -1,14 +1,16 @@
 //! Self mode exchange file `.hirzla-sync` (§ 13.1): operations carried between the devices
 //! of one member, on a USB key for instance. The whole content is sealed.
 
-use hirzla_crypto::sign::{DeviceDomain, Signature, VerifyingKey};
+use hirzla_crypto::sign::DeviceDomain;
 use hirzla_crypto::sym::SymmetricKey;
 use hirzla_crypto::util::random_array;
 use hirzla_vault::cbor::{self, array_max, bytes_max, uint, CborError, Fields, Value};
 use hirzla_vault::model::{lens, DeviceCert, Id16, KeyEnvelopeEntry, MAX_OPERATION_LEN};
 use zeroize::Zeroizing;
 
-use crate::codec::{aad, bytes_exact, encode_public, id, seal_padded, unseal_padded};
+use crate::codec::{
+    aad, bytes_exact, encode_public, id, seal_padded, sign_entries, unseal_padded, verify_sig,
+};
 use crate::device::{envelope_with_context, LocalDevice};
 use crate::wire::Vector;
 use crate::SyncError;
@@ -195,11 +197,8 @@ pub fn export(
         &box_aad(&member, &from, &file_id)?,
         &content.encode()?,
     )?;
-    let mut entries = header_entries(&member, &from, &file_id, &envelopes, &sealed);
-    let signed = encode_public(&Value::map(entries.clone()))?;
-    let sig = device.sign(DeviceDomain::ExchangeFile, &signed)?;
-    entries.push((8, Value::bytes(&sig)));
-    encode_public(&Value::map(entries))
+    let entries = header_entries(&member, &from, &file_id, &envelopes, &sealed);
+    sign_entries(device, DeviceDomain::ExchangeFile, entries, 8)
 }
 
 /// Reads an exchange file (§ 13.1): checks that `from_device` is an unrevoked device of
@@ -246,13 +245,7 @@ pub fn import(
     let signed = encode_public(&Value::map(header_entries(
         &member, &from, &file_id, &envelopes, &sealed,
     )))?;
-    VerifyingKey::from_bytes(&sender.sig)?
-        .verify(
-            DeviceDomain::ExchangeFile,
-            &signed,
-            &Signature::from_bytes(&sig)?,
-        )
-        .map_err(|_| SyncError::Crypto)?;
+    verify_sig(&sender.sig, DeviceDomain::ExchangeFile, &signed, &sig)?;
     let mine = envelopes
         .iter()
         .find(|e| device.is_recipient(e))

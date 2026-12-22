@@ -86,7 +86,7 @@ plus au secret `OVH_SFTP_KNOWN_HOSTS`, le job échoue au lieu de se connecter.
 
 Le job envoie `dist/` en miroir (`lftp mirror --reverse --delete --only-newer`) **dans
 `OVH_FTP_DIR` uniquement** : rien hors de ce dossier n'est touché. Puis il vérifie en ligne
-les en-têtes de sécurité, la redirection `http` → `https`, la page Télécharger et
+les en-têtes de sécurité, le cache, la redirection `http` → `https`, la page Télécharger et
 `security.txt`, et échoue visiblement sinon.
 
 ### Si OVH ignore un en-tête
@@ -113,6 +113,27 @@ signaler dans le suivi.
 3. passer à `max-age=31536000` ;
 4. `preload` seulement avec l'accord de l'éditeur (inscription difficile à annuler).
 
+### Cache
+
+| Fichiers | `Cache-Control` |
+| --- | --- |
+| `/_astro/` (styles, scripts, polices, images : le nom change avec le contenu) | un an, `immutable` |
+| pages HTML, `.txt`, `.xml`, `.webmanifest` | `no-cache` (revalidation à chaque visite) |
+| icônes et image de partage à la racine | un jour |
+
+Un style, un script ou une police s'importe donc depuis `src/`, jamais depuis `public/`
+(`check-dist` le vérifie). La règle d'un an vit dans `public/_astro/.htaccess`, dans un
+`<FilesMatch>` : sans lui, Apache ferait gagner la règle d'un jour du `.htaccess` racine.
+
+### IndexNow
+
+Après chaque déploiement, le flux envoie toutes les URL du sitemap à IndexNow
+(`.github/scripts/indexnow.py`), qui les transmet à Bing, Yandex, Seznam, Naver et Yep.
+La clé est publique (ce n'est pas un secret) : `INDEXNOW_KEY` dans le flux, servie par
+`public/46f084e030de18b3e257fd7ade55b528.txt`. Pour la changer, renommer ce fichier, changer son contenu et la variable
+ensemble ; la construction vérifie qu'ils concordent. L'étape ne fait jamais échouer un
+déploiement.
+
 ## Sécurité et vie privée
 
 - CSP sans `unsafe-inline` ni `unsafe-eval`, Trusted Types exigés : tout script et toute
@@ -131,7 +152,7 @@ signaler dans le suivi.
 ```text
 vitrine/
   astro.config.mjs        sortie statique, aucun script ni style en ligne
-  public/                 .htaccess, robots.txt, .well-known/security.txt, polices, icônes
+  public/                 .htaccess, robots.txt, .well-known/security.txt, icônes
   scripts/                release, post-build, contrôles, captures, image du coffre
   src/config.ts           drapeaux et adresses
   src/i18n/               langues, adresses, textes partagés (voir « Langues »)

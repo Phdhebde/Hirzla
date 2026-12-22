@@ -2,10 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 
 use super::*;
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
+use crate::test_support::z;
 
 fn requests() -> Vec<ExportRequest> {
     vec![

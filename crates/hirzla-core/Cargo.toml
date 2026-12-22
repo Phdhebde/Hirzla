@@ -62,6 +62,6 @@ hirzla-vault = { path = "../hirzla-vault", features = ["test-support"] }
 # Same versions and features as apps/server; tests only, never linked into the core.
 hirzla-server = { path = "../../apps/server" }
 rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "pem"] }
-rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "std"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
 # Simulated hardware unlock factors (ADR 0075 § 9); tests only.
 hirzla-keystore = { path = "../hirzla-keystore", features = ["test-software"] }

@@ -4,18 +4,10 @@
 // (checked by tests/i18n.test.mjs). Nothing here touches a value of the vault: placeholders
 // are filled through textContent like any other text, never parsed as HTML.
 
-// Two groups of catalogs, so that the screens of the server mode keep their own files (keys
-// under `server.`); together they form one catalog per language.
-import fr from "../locales/app/fr.js";
-import en from "../locales/app/en.js";
-import es from "../locales/app/es.js";
-import it from "../locales/app/it.js";
-import de from "../locales/app/de.js";
-import srvFr from "../locales/serveur/fr.js";
-import srvEn from "../locales/serveur/en.js";
-import srvEs from "../locales/serveur/es.js";
-import srvIt from "../locales/serveur/it.js";
-import srvDe from "../locales/serveur/de.js";
+// This file is shared byte for byte by the desktop and Android interfaces (checked by
+// apps/desktop/src-tauri/tests/ui_policy.rs); each brings its own catalogs in
+// ../locales/index.js, one merged catalog per language.
+import catalogs from "../locales/index.js";
 
 /** @typedef {"fr" | "en" | "es" | "it" | "de"} Locale */
 
@@ -32,15 +24,9 @@ export const NATIVE_NAMES = /** @type {Record<Locale, string>} */ ({
 });
 
 /** The language used when none of the system's languages is offered. */
-export const FALLBACK = /** @type {Locale} */ ("en");
+const FALLBACK = /** @type {Locale} */ ("en");
 
-const CATALOGS = /** @type {Record<Locale, Record<string, string>>} */ ({
-  fr: { ...fr, ...srvFr },
-  en: { ...en, ...srvEn },
-  es: { ...es, ...srvEs },
-  it: { ...it, ...srvIt },
-  de: { ...de, ...srvDe },
-});
+const CATALOGS = /** @type {Record<Locale, Record<string, string>>} */ (catalogs);
 
 /** @type {Locale} */
 let current = "fr";
@@ -60,7 +46,7 @@ export function parseLocale(tag) {
  * @param {readonly string[]} wanted
  * @returns {Locale}
  */
-export function negotiate(wanted) {
+function negotiate(wanted) {
   for (const w of wanted) {
     const l = parseLocale(w);
     if (l) return l;
@@ -137,7 +123,7 @@ export function tp(key, n, args = {}) {
  * @param {number} n
  * @param {Intl.NumberFormatOptions} [options]
  */
-export function formatNumber(n, options) {
+function formatNumber(n, options) {
   return new Intl.NumberFormat(current, options).format(n);
 }
 

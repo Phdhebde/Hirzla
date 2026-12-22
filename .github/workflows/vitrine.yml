@@ -10,7 +10,7 @@ name: Vitrine
 #           cookies and third-party requests), axe-core, Lighthouse CI.
 #   deploy  push to main, published release (the download page then shows the new version a
 #           few minutes later) or manual run; protected environment `vitrine-ovh`. Mirrors
-#           dist/ to OVH_FTP_DIR, then checks the live headers.
+#           dist/ to OVH_FTP_DIR, checks the live headers, then submits the URLs to IndexNow.
 #
 # Actions are pinned by commit SHA. Secrets live in the environment `vitrine-ovh` only and are
 # never echoed.
@@ -37,6 +37,8 @@ defaults:
 
 env:
   LHCI_VERSION: "0.17.0"
+  # Public IndexNow key (not a secret): served as public/<key>.txt, see .github/scripts/indexnow.py.
+  INDEXNOW_KEY: 46f084e030de18b3e257fd7ade55b528
 
 jobs:
   verify:
@@ -70,6 +72,8 @@ jobs:
         run: npm run size
       - name: Security, privacy and SEO checks of dist/
         run: npm run check:dist
+      - name: IndexNow key file
+        run: test "$(cat "dist/$INDEXNOW_KEY.txt")" = "$INDEXNOW_KEY"
       - name: HTML validation
         run: npx html-validate "dist/**/*.html"
       - name: Playwright browsers
@@ -114,6 +118,7 @@ jobs:
           persist-credentials: false
           # check-dist.mjs imports the route and language tables from src/i18n.
           sparse-checkout: |
+            .github/scripts
             vitrine/scripts
             vitrine/src/i18n
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -155,7 +160,7 @@ jobs:
             set net:max-retries 3; set net:timeout 30; set cmd:fail-exit yes;
             mirror --reverse --delete --only-newer --parallel=4 --no-perms --verbose=1 dist/ $OVH_FTP_DIR;
             bye"
-      - name: Live checks (headers, redirection, download page)
+      - name: Live checks (headers, redirection, cache, download page)
         run: |
           set -euo pipefail
           sleep 20
@@ -172,7 +177,14 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://hirzla.fr/)"
           echo "http → $code"
           case "$code" in 301\ https://hirzla.fr/*) ;; *) echo "::error::http://hirzla.fr/ does not redirect to https (got $code)"; exit 1;; esac
+          asset="$(curl -sS https://hirzla.fr/ | grep -oE '/_astro/[^"]+\.css' | sed -n 1p)"
+          curl -sSI "https://hirzla.fr$asset" | grep -qiE '^cache-control:.*max-age=31536000' || { echo "::error::$asset is not cached for a year (see vitrine/public/_astro/.htaccess)"; exit 1; }
           page="$(curl -sS https://hirzla.fr/telecharger/)"
           echo "$page" | grep -q "Télécharger Hirzla" || { echo "::error::download page not served"; exit 1; }
           curl -sS -o /dev/null -w '%{http_code}\n' https://hirzla.fr/.well-known/security.txt | grep -q 200 || { echo "::error::security.txt missing"; exit 1; }
           echo "Live site OK"
+      # Tells Bing and the other IndexNow engines that the pages changed. Never fails the deployment.
+      - name: Submit the URLs to IndexNow
+        continue-on-error: true
+        working-directory: .
+        run: python3 .github/scripts/indexnow.py --host hirzla.fr --key "$INDEXNOW_KEY" https://hirzla.fr/sitemap.xml

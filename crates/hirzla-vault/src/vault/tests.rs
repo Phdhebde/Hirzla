@@ -6,47 +6,8 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 use crate::secret::{CustomField, Field, SetKind, SetValue, TotpConfig};
+use crate::test_support::{diag, new_vault, options, tempdir, PASSWORD};
 use crate::test_support::{hex, to_hex};
-
-const PASSWORD: &str = "correct horse battery staple";
-
-fn options() -> CreateOptions {
-    CreateOptions {
-        device_label: "test device".into(),
-        personal_locker_name: "Personnel".into(),
-        kdf: KdfCost::Params {
-            m_kib: password::MIN_M_KIB,
-            t: password::MIN_T,
-            p: 1,
-        },
-    }
-}
-
-/// A temporary directory reached without symbolic links. On macOS the system temporary
-/// directory is under `/var`, a link to `/private/var`, which `SQLITE_OPEN_NOFOLLOW` refuses.
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
-/// Unwraps, and on failure reports the extended SQLite code behind a storage error.
-fn diag<T>(r: Result<T, VaultError>, what: &str) -> T {
-    r.unwrap_or_else(|e| {
-        panic!(
-            "{what}: {e:?} (extended SQLite code {:?})",
-            crate::error::diagnostics::last_sqlite_code()
-        )
-    })
-}
-
-fn new_vault() -> (tempfile::TempDir, PathBuf, Vault) {
-    let dir = tempdir();
-    let path = dir.path().join("test.hirzla");
-    let v = diag(Vault::create(&path, PASSWORD, &options()), "create");
-    (dir, path, v)
-}
 
 /// The container file is created readable by its owner only, whatever the umask.
 #[cfg(unix)]

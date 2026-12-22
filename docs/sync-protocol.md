@@ -1003,8 +1003,9 @@ Ensuite :
 
 ### 11.9 Ajouts de l'étape 11 (`hirzlad`, ADR 0028, proposé)
 
-- **Groupe TLS en vigueur** : `X25519MLKEM768` seul, en attendant `SecP384r1MLKEM1024` dans la
-  bibliothèque TLS (ADR 0028, point 1). Aucun groupe classique n'est accepté.
+- **Groupe TLS en vigueur** : `SecP384r1MLKEM1024` en premier depuis `rustls` 0.23.49
+  (2026-12-18), `X25519MLKEM768` accepté pour les postes livrés jusqu'à la 2.3.0 (ADR 0028,
+  point 1). Aucun groupe classique n'est accepté.
 - **`MailboxGet` avant `Auth`** : après `Hello`, un appareil en cours d'enrôlement (§ 14), qui
   n'a pas encore de certificat, peut lire la boîte aux lettres de son propre `device`, et rien
   d'autre. Une lecture consomme le premier paquet non expiré ; sans paquet : code 4.
@@ -1376,7 +1377,8 @@ l'implémentation ; les suivants restent ouverts.
 24. **Frontière avec `hirzla-access`** : trait `Authorizer` défini par `hirzla-sync`
     (ADR 0018). Résolu au lot d'intégration : `hirzla-sync` dépend de `hirzla-access`
     (`access ← sync`, comme le dit `CLAUDE.md`), et `AccessAuthorizer` implémente le trait
-    au-dessus de `hirzla_access::authz`.
+    au-dessus de `hirzla_access::authz`. Seule implémentation, il a depuis remplacé le trait
+    (note de mise en œuvre de l'ADR 0018, 2026-12-22).
 25. **Ancrage de la genèse** (ADR 0018) : genèse donnée à l'ouverture, ou unique
     `LockerCreate` reçue ; plusieurs rendent le casier ambigu (tout en attente) ; toute
     opération qui descend d'une autre `LockerCreate` est rejetée.

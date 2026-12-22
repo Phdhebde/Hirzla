@@ -566,6 +566,7 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .lien { color: var(--hz-lien); }
 button.lien { border: 0; background: none; padding: 6px 0; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 button.lien:hover { color: var(--hz-texte); }
+button.lien-site { font-size: 14px; padding: 2px 0; margin-right: 14px; overflow-wrap: anywhere; text-align: left; }
 
 /* Generator and settings. */
 .resultat-generateur {

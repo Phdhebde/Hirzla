@@ -9,7 +9,8 @@ use hirzla_vault::model::{Id16, OpId};
 use hirzla_vault::secret::Field;
 use zeroize::Zeroizing;
 
-use crate::proto::{field_from_u64, ErrorCode, MAX_TEXT};
+use crate::proto::wire;
+use crate::proto::{field_from_u64, peek_op, ErrorCode, MAX_TEXT};
 
 /// Version of the protocol that carries the agent operations.
 pub const AGENT_VERSION: u64 = 3;
@@ -24,58 +25,25 @@ const MAX_ENROLMENT: usize = 16 * 1024;
 /// Most URLs or hosts returned with a session.
 const MAX_ITEMS: usize = 64;
 
-/// Agent operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AgentOp {
-    /// State of the machine member.
-    AgentStatus = 20,
-    /// Generate the machine identity.
-    AgentEnrol = 21,
-    /// Serve a locker.
-    AgentJoin = 22,
-    /// Receive operations of a locker.
-    AgentIngest = 23,
-    /// Operations to send to the relay.
-    AgentOutbox = 24,
-    /// Operations accepted by the relay.
-    AgentAck = 25,
-    /// Open a session under a Hornn grant.
-    SessionOpen = 26,
-    /// Rotate a password under a Hornn grant.
-    Rotate = 27,
-}
-
-impl AgentOp {
-    const ALL: [AgentOp; 8] = [
-        AgentOp::AgentStatus,
-        AgentOp::AgentEnrol,
-        AgentOp::AgentJoin,
-        AgentOp::AgentIngest,
-        AgentOp::AgentOutbox,
-        AgentOp::AgentAck,
-        AgentOp::SessionOpen,
-        AgentOp::Rotate,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<AgentOp> {
-        AgentOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            AgentOp::AgentStatus => "agent_status",
-            AgentOp::AgentEnrol => "agent_enrol",
-            AgentOp::AgentJoin => "agent_join",
-            AgentOp::AgentIngest => "agent_ingest",
-            AgentOp::AgentOutbox => "agent_outbox",
-            AgentOp::AgentAck => "agent_ack",
-            AgentOp::SessionOpen => "session_open",
-            AgentOp::Rotate => "rotate",
-        }
+crate::proto::wire::wire_enum! {
+    /// Agent operation codes.
+    pub enum AgentOp {
+        /// State of the machine member.
+        AgentStatus = 20 => "agent_status",
+        /// Generate the machine identity.
+        AgentEnrol = 21 => "agent_enrol",
+        /// Serve a locker.
+        AgentJoin = 22 => "agent_join",
+        /// Receive operations of a locker.
+        AgentIngest = 23 => "agent_ingest",
+        /// Operations to send to the relay.
+        AgentOutbox = 24 => "agent_outbox",
+        /// Operations accepted by the relay.
+        AgentAck = 25 => "agent_ack",
+        /// Open a session under a Hornn grant.
+        SessionOpen = 26 => "session_open",
+        /// Rotate a password under a Hornn grant.
+        Rotate = 27 => "rotate",
     }
 }
 
@@ -246,15 +214,7 @@ impl std::fmt::Debug for AgentReply {
 /// [`AGENT_OPS`]. Anything else, readable or not, goes to the general decoder.
 #[must_use]
 pub fn is_agent_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| AGENT_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| AGENT_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, AgentCode> {
@@ -327,15 +287,7 @@ impl AgentRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![
-            (1, Value::Uint(AGENT_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-        ];
-        if let Some(a) = self.args() {
-            e.push((4, a));
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_request(AGENT_VERSION, id, self.op() as u64, self.args())
     }
 
     /// Strict decoding of an agent request. Returns the identifier (0 if unreadable) with
@@ -344,20 +296,9 @@ impl AgentRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, AgentRequest), (u64, AgentCode)> {
-        let malformed = AgentCode::General(ErrorCode::Malformed);
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != AGENT_VERSION {
-            return Err((id, AgentCode::General(ErrorCode::UnsupportedVersion)));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op =
-            AgentOp::from_u64(op).ok_or((id, AgentCode::General(ErrorCode::UnknownOperation)))?;
-        Self::decode_args(op, f.opt(4))
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(frame, AGENT_VERSION, AgentOp::from_u64, |op, args| {
+            Self::decode_args(op, args)
+        })
     }
 
     fn decode_args(op: AgentOp, args: Option<&Value>) -> Result<AgentRequest, AgentCode> {
@@ -493,31 +434,22 @@ impl AgentReply {
         id: u64,
         result: &Result<AgentReply, AgentCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(AGENT_VERSION)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
-            Err(c) => {
-                e.push((3, Value::Uint(c.status())));
+        let (status, body) = match result {
+            Ok(r) => (0, r.body()),
+            Err(c) => (
+                c.status(),
                 match c {
                     AgentCode::GrantRefused(reason) => {
-                        e.push((4, Value::map(vec![(1, Value::Uint(*reason))])));
+                        Some(Value::map(vec![(1, Value::Uint(*reason))]))
                     }
                     AgentCode::General(ErrorCode::UnsupportedVersion) => {
-                        e.push((
-                            4,
-                            Value::map(vec![(2, Value::Array(vec![Value::Uint(AGENT_VERSION)]))]),
-                        ));
+                        Some(wire::supported_versions(AGENT_VERSION))
                     }
-                    _ => {}
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+                    _ => None,
+                },
+            ),
+        };
+        wire::encode_reply(AGENT_VERSION, id, status, body)
     }
 
     /// Decodes the reply to an agent request of operation `op` (client side, tests).
@@ -528,139 +460,139 @@ impl AgentReply {
         op: AgentOp,
         frame: &[u8],
     ) -> Result<(u64, Result<AgentReply, AgentCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        if f.req(1).and_then(uint).map_err(bad)? != AGENT_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        let body = f.opt(4);
-        if status != 0 {
-            let code = match status {
-                30 => AgentCode::NotEnrolled,
-                31 => AgentCode::AlreadyEnrolled,
-                32 => {
-                    let d = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1]).map_err(bad)?;
-                    AgentCode::GrantRefused(d.req(1).and_then(uint).map_err(bad)?)
-                }
-                33 => AgentCode::TransportRefused,
-                34 => AgentCode::PublishPending,
-                35 => AgentCode::UnknownLocker,
-                n => AgentCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
-            };
-            return Ok((id, Err(code)));
-        }
-        let body = || body.ok_or(ErrorCode::Malformed);
-        let reply = match op {
-            AgentOp::AgentJoin | AgentOp::AgentAck => {
-                if f.opt(4).is_some() {
-                    return Err(ErrorCode::Malformed);
-                }
-                AgentReply::Done
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            if r.version != AGENT_VERSION {
+                return Err(ErrorCode::Malformed);
             }
-            AgentOp::AgentStatus => {
-                let b = Fields::new(body()?, &[1, 2, 3, 4, 5, 6]).map_err(bad)?;
-                let enrolled = b.req(1).and_then(boolean).map_err(bad)?;
-                let identity = if enrolled {
-                    Some((
-                        b.req(2).and_then(fixed::<16>).map_err(bad)?,
-                        b.req(3).and_then(fixed::<16>).map_err(bad)?,
-                    ))
-                } else {
-                    None
+            let id = r.id;
+            let status = r.status;
+            let body = r.body;
+            if status != 0 {
+                let code = match status {
+                    30 => AgentCode::NotEnrolled,
+                    31 => AgentCode::AlreadyEnrolled,
+                    32 => {
+                        let d =
+                            Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1]).map_err(bad)?;
+                        AgentCode::GrantRefused(d.req(1).and_then(uint).map_err(bad)?)
+                    }
+                    33 => AgentCode::TransportRefused,
+                    34 => AgentCode::PublishPending,
+                    35 => AgentCode::UnknownLocker,
+                    n => AgentCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
                 };
-                AgentReply::Status {
-                    identity,
-                    lockers: b
-                        .req(4)
-                        .and_then(|l| array_max(l, crate::agent::MAX_LOCKERS))
-                        .map_err(bad)?
-                        .iter()
-                        .map(fixed::<16>)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                    issuer: b.req(5).and_then(fixed::<16>).map_err(bad)?,
-                    started_ms: b.req(6).and_then(uint).map_err(bad)?,
-                }
+                return Ok((id, Err(code)));
             }
-            AgentOp::AgentEnrol => {
-                let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
-                AgentReply::Enrolled {
-                    enrolment: b
-                        .req(1)
-                        .and_then(|x| bytes_max(x, MAX_ENROLMENT))
-                        .map_err(bad)?
-                        .to_vec(),
-                    control_code: b
-                        .req(2)
-                        .and_then(|x| text_max(x, 64))
-                        .map_err(bad)?
-                        .to_owned(),
+            let body = || body.ok_or(ErrorCode::Malformed);
+            let reply = match op {
+                AgentOp::AgentJoin | AgentOp::AgentAck => {
+                    r.empty()?;
+                    AgentReply::Done
                 }
-            }
-            AgentOp::AgentIngest => {
-                let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
-                AgentReply::Ingested {
-                    added: b.req(1).and_then(uint).map_err(bad)?,
-                    duplicates: b.req(2).and_then(uint).map_err(bad)?,
+                AgentOp::AgentStatus => {
+                    let b = Fields::new(body()?, &[1, 2, 3, 4, 5, 6]).map_err(bad)?;
+                    let enrolled = b.req(1).and_then(boolean).map_err(bad)?;
+                    let identity = if enrolled {
+                        Some((
+                            b.req(2).and_then(fixed::<16>).map_err(bad)?,
+                            b.req(3).and_then(fixed::<16>).map_err(bad)?,
+                        ))
+                    } else {
+                        None
+                    };
+                    AgentReply::Status {
+                        identity,
+                        lockers: b
+                            .req(4)
+                            .and_then(|l| array_max(l, crate::agent::MAX_LOCKERS))
+                            .map_err(bad)?
+                            .iter()
+                            .map(fixed::<16>)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                        issuer: b.req(5).and_then(fixed::<16>).map_err(bad)?,
+                        started_ms: b.req(6).and_then(uint).map_err(bad)?,
+                    }
                 }
-            }
-            AgentOp::AgentOutbox => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                let mut out = Vec::new();
-                for it in b.req(1).and_then(|x| array_max(x, MAX_OPS)).map_err(bad)? {
-                    let i = Fields::new(it, &[1, 2]).map_err(bad)?;
-                    out.push((
-                        i.req(1).and_then(fixed::<48>).map_err(bad)?,
-                        i.req(2)
-                            .and_then(|x| bytes_max(x, MAX_OP_LEN))
+                AgentOp::AgentEnrol => {
+                    let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
+                    AgentReply::Enrolled {
+                        enrolment: b
+                            .req(1)
+                            .and_then(|x| bytes_max(x, MAX_ENROLMENT))
                             .map_err(bad)?
                             .to_vec(),
-                    ));
+                        control_code: b
+                            .req(2)
+                            .and_then(|x| text_max(x, 64))
+                            .map_err(bad)?
+                            .to_owned(),
+                    }
                 }
-                AgentReply::Outbox(out)
-            }
-            AgentOp::SessionOpen => {
-                let b = Fields::new(body()?, &[1, 2, 3]).map_err(bad)?;
-                let Value::Map(entries) = b.req(1).map_err(bad)? else {
-                    return Err(ErrorCode::Malformed);
-                };
-                let mut fields = Vec::new();
-                for (k, v) in entries {
-                    let fl = field_from_u64(uint(k).map_err(bad)?).ok_or(ErrorCode::Malformed)?;
-                    fields.push((
-                        fl,
-                        Zeroizing::new(text_max(v, MAX_TEXT).map_err(bad)?.to_owned()),
-                    ));
+                AgentOp::AgentIngest => {
+                    let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
+                    AgentReply::Ingested {
+                        added: b.req(1).and_then(uint).map_err(bad)?,
+                        duplicates: b.req(2).and_then(uint).map_err(bad)?,
+                    }
                 }
-                let texts = |k| -> Result<Vec<Zeroizing<String>>, ErrorCode> {
-                    b.req(k)
-                        .and_then(|x| array_max(x, MAX_ITEMS))
-                        .map_err(bad)?
-                        .iter()
-                        .map(|t| {
-                            text_max(t, MAX_TEXT)
-                                .map(|s| Zeroizing::new(s.to_owned()))
-                                .map_err(bad)
-                        })
-                        .collect()
-                };
-                AgentReply::Session {
-                    fields,
-                    urls: texts(2)?,
-                    hosts: texts(3)?,
+                AgentOp::AgentOutbox => {
+                    let b = Fields::new(body()?, &[1]).map_err(bad)?;
+                    let mut out = Vec::new();
+                    for it in b.req(1).and_then(|x| array_max(x, MAX_OPS)).map_err(bad)? {
+                        let i = Fields::new(it, &[1, 2]).map_err(bad)?;
+                        out.push((
+                            i.req(1).and_then(fixed::<48>).map_err(bad)?,
+                            i.req(2)
+                                .and_then(|x| bytes_max(x, MAX_OP_LEN))
+                                .map_err(bad)?
+                                .to_vec(),
+                        ));
+                    }
+                    AgentReply::Outbox(out)
                 }
-            }
-            AgentOp::Rotate => {
-                let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
-                AgentReply::Rotated {
-                    op: b.req(1).and_then(fixed::<48>).map_err(bad)?,
-                    confirmed: b.req(2).and_then(boolean).map_err(bad)?,
+                AgentOp::SessionOpen => {
+                    let b = Fields::new(body()?, &[1, 2, 3]).map_err(bad)?;
+                    let Value::Map(entries) = b.req(1).map_err(bad)? else {
+                        return Err(ErrorCode::Malformed);
+                    };
+                    let mut fields = Vec::new();
+                    for (k, v) in entries {
+                        let fl =
+                            field_from_u64(uint(k).map_err(bad)?).ok_or(ErrorCode::Malformed)?;
+                        fields.push((
+                            fl,
+                            Zeroizing::new(text_max(v, MAX_TEXT).map_err(bad)?.to_owned()),
+                        ));
+                    }
+                    let texts = |k| -> Result<Vec<Zeroizing<String>>, ErrorCode> {
+                        b.req(k)
+                            .and_then(|x| array_max(x, MAX_ITEMS))
+                            .map_err(bad)?
+                            .iter()
+                            .map(|t| {
+                                text_max(t, MAX_TEXT)
+                                    .map(|s| Zeroizing::new(s.to_owned()))
+                                    .map_err(bad)
+                            })
+                            .collect()
+                    };
+                    AgentReply::Session {
+                        fields,
+                        urls: texts(2)?,
+                        hosts: texts(3)?,
+                    }
                 }
-            }
-        };
-        Ok((id, Ok(reply)))
+                AgentOp::Rotate => {
+                    let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
+                    AgentReply::Rotated {
+                        op: b.req(1).and_then(fixed::<48>).map_err(bad)?,
+                        confirmed: b.req(2).and_then(boolean).map_err(bad)?,
+                    }
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }

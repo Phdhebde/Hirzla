@@ -12,7 +12,6 @@ use super::support::*;
 use crate::authz::AccessAuthorizer;
 use crate::control::Approval;
 use crate::replica::{OpStatus, QuarantineCause, RejectReason};
-use crate::AuthorizationState;
 use hirzla_access::approval::{ApprovalRequest, SensitiveAction};
 use hirzla_access::Role;
 

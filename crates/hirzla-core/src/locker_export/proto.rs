@@ -6,7 +6,8 @@ use hirzla_vault::cbor::{self, fixed, text_max, uint, Fields, Value};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_PASSWORD};
+use crate::proto::wire;
+use crate::proto::{peek_op, ErrorCode, MAX_PASSWORD};
 
 /// Version of the protocol that carries the export operations.
 pub const EXPORT_VERSION: u64 = 10;
@@ -17,32 +18,13 @@ pub const MAX_PATH: usize = 4096;
 /// Longest locker name, in bytes (`docs/format.md` § 7.4).
 pub const MAX_LOCKER_NAME: usize = 256;
 
-/// Export operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ExportOp {
-    /// Write an encrypted export of a locker.
-    LockerExport = 140,
-    /// Import an export as a new locker.
-    LockerImport = 141,
-}
-
-impl ExportOp {
-    /// All operations.
-    pub const ALL: [ExportOp; 2] = [ExportOp::LockerExport, ExportOp::LockerImport];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<ExportOp> {
-        ExportOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            ExportOp::LockerExport => "locker_export",
-            ExportOp::LockerImport => "locker_import",
-        }
+crate::proto::wire::wire_enum! {
+    /// Export operation codes.
+    pub enum ExportOp {
+        /// Write an encrypted export of a locker.
+        LockerExport = 140 => "locker_export",
+        /// Import an export as a new locker.
+        LockerImport = 141 => "locker_import",
     }
 }
 
@@ -207,15 +189,7 @@ impl std::fmt::Debug for ExportReply {
 /// Whether `frame` is an export request: its operation code (key 3) is in [`EXPORT_OPS`].
 #[must_use]
 pub fn is_export_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| EXPORT_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| EXPORT_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ExportCode> {
@@ -280,13 +254,7 @@ impl ExportRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        cbor::encode(&Value::map(vec![
-            (1, Value::Uint(EXPORT_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-            (4, self.args()),
-        ]))
-        .map_err(|_| ErrorCode::Internal)
+        wire::encode_request(EXPORT_VERSION, id, self.op() as u64, Some(self.args()))
     }
 
     /// Strict decoding of an export request. Returns the identifier (0 if unreadable) with the
@@ -295,21 +263,9 @@ impl ExportRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, ExportRequest), (u64, ExportCode)> {
-        let malformed = ExportCode::General(ErrorCode::Malformed);
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != EXPORT_VERSION {
-            return Err((id, ExportCode::General(ErrorCode::UnsupportedVersion)));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op =
-            ExportOp::from_u64(op).ok_or((id, ExportCode::General(ErrorCode::UnknownOperation)))?;
-        let args = f.opt(4).ok_or((id, malformed))?;
-        Self::decode_args(op, args)
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(frame, EXPORT_VERSION, ExportOp::from_u64, |op, args| {
+            Self::decode_args(op, args.ok_or(ExportCode::General(ErrorCode::Malformed))?)
+        })
     }
 
     fn decode_args(op: ExportOp, args: &Value) -> Result<ExportRequest, ExportCode> {
@@ -404,33 +360,24 @@ impl ExportReply {
         id: u64,
         result: &Result<ExportReply, ExportCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(EXPORT_VERSION)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                e.push((4, r.body()));
-            }
-            Err(c) => {
-                e.push((3, Value::Uint(c.status())));
-                if *c == ExportCode::General(ErrorCode::UnsupportedVersion) {
-                    e.push((
-                        4,
-                        Value::map(vec![(2, Value::Array(vec![Value::Uint(EXPORT_VERSION)]))]),
-                    ));
-                }
-                // The rule that refused (`docs/api-locale.md` § 27.3): `export`, key 10.
-                if *c == ExportCode::General(ErrorCode::PolicyEnforced) {
-                    e.push((
-                        4,
-                        Value::map(vec![(
-                            1,
-                            Value::Uint(hirzla_access::org_policy::RULE_EXPORT),
-                        )]),
-                    ));
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        let (status, body) = match result {
+            Ok(r) => (0, Some(r.body())),
+            Err(c) => (
+                c.status(),
+                match c {
+                    ExportCode::General(ErrorCode::UnsupportedVersion) => {
+                        Some(wire::supported_versions(EXPORT_VERSION))
+                    }
+                    // The rule that refused (`docs/api-locale.md` § 27.3): `export`, key 10.
+                    ExportCode::General(ErrorCode::PolicyEnforced) => Some(Value::map(vec![(
+                        1,
+                        Value::Uint(hirzla_access::org_policy::RULE_EXPORT),
+                    )])),
+                    _ => None,
+                },
+            ),
+        };
+        wire::encode_reply(EXPORT_VERSION, id, status, body)
     }
 
     /// Decodes the reply to an export request of operation `op` (client side, tests).
@@ -441,56 +388,58 @@ impl ExportReply {
         op: ExportOp,
         frame: &[u8],
     ) -> Result<(u64, Result<ExportReply, ExportCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        let version = f.req(1).and_then(uint).map_err(bad)?;
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        if status != 0 {
-            // A core that does not speak version 10 answers in its own version.
-            let code = ExportCode::from_status(status).ok_or(ErrorCode::Malformed)?;
-            return Ok((id, Err(code)));
-        }
-        if version != EXPORT_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let body = f.req(4).map_err(bad)?;
-        let reply = match op {
-            ExportOp::LockerExport => {
-                let b = Fields::new(body, &[1, 2]).map_err(bad)?;
-                let [secrets, trashed, attachments, links_dropped] =
-                    b.req(2).and_then(counts_from).map_err(bad)?;
-                ExportReply::Exported {
-                    password: b
-                        .opt(1)
-                        .map(|p| text_max(p, MAX_PASSWORD).map(|s| Zeroizing::new(s.to_owned())))
-                        .transpose()
-                        .map_err(bad)?,
-                    report: ExportReport {
-                        secrets,
-                        trashed,
-                        attachments,
-                        links_dropped,
-                    },
-                }
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            let version = r.version;
+            let id = r.id;
+            let status = r.status;
+            if status != 0 {
+                // A core that does not speak version 10 answers in its own version.
+                let code = ExportCode::from_status(status).ok_or(ErrorCode::Malformed)?;
+                return Ok((id, Err(code)));
             }
-            ExportOp::LockerImport => {
-                let b = Fields::new(body, &[1, 2]).map_err(bad)?;
-                let [secrets, attachments, folders, refused] =
-                    b.req(2).and_then(counts_from).map_err(bad)?;
-                ExportReply::Imported {
-                    locker: b.req(1).and_then(fixed::<16>).map_err(bad)?,
-                    report: ImportReport {
-                        secrets,
-                        attachments,
-                        folders,
-                        refused,
-                    },
-                }
+            if version != EXPORT_VERSION {
+                return Err(ErrorCode::Malformed);
             }
-        };
-        Ok((id, Ok(reply)))
+            let body = r.body()?;
+            let reply = match op {
+                ExportOp::LockerExport => {
+                    let b = Fields::new(body, &[1, 2]).map_err(bad)?;
+                    let [secrets, trashed, attachments, links_dropped] =
+                        b.req(2).and_then(counts_from).map_err(bad)?;
+                    ExportReply::Exported {
+                        password: b
+                            .opt(1)
+                            .map(|p| {
+                                text_max(p, MAX_PASSWORD).map(|s| Zeroizing::new(s.to_owned()))
+                            })
+                            .transpose()
+                            .map_err(bad)?,
+                        report: ExportReport {
+                            secrets,
+                            trashed,
+                            attachments,
+                            links_dropped,
+                        },
+                    }
+                }
+                ExportOp::LockerImport => {
+                    let b = Fields::new(body, &[1, 2]).map_err(bad)?;
+                    let [secrets, attachments, folders, refused] =
+                        b.req(2).and_then(counts_from).map_err(bad)?;
+                    ExportReply::Imported {
+                        locker: b.req(1).and_then(fixed::<16>).map_err(bad)?,
+                        report: ImportReport {
+                            secrets,
+                            attachments,
+                            folders,
+                            refused,
+                        },
+                    }
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }
 

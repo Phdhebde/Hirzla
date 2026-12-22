@@ -337,9 +337,12 @@ const S = Object.assign(
       const e = entries.find((x) => x.id === a.target.id);
       if (!e) return refuse("not_found", "Secret ou champ introuvable.");
       const urls = ["password", "totp"].includes(e.kind) ? urlsOf(e) : [];
-      // The application keeps the first http or https address (browser.rs); the mock, the first one.
-      if (urls.length === 0) return refuse("no_web_address", "Ce secret n'a aucune adresse web à ouvrir.");
-      (window.__HIRZLA_MOCK_OPENED__ ||= []).push(urls[0]);
+      // The application keeps the first http or https address (browser.rs), on the site asked
+      // for if any; the mock, the first one whose host matches.
+      const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ""; } };
+      const url = a.host === undefined ? urls[0] : urls.find((u) => hostOf(u) === a.host.toLowerCase());
+      if (!url) return refuse("no_web_address", "Ce secret n'a aucune adresse web à ouvrir.");
+      (window.__HIRZLA_MOCK_OPENED__ ||= []).push(url);
     },
     delete_secret: (a) => {
       const i = entries.findIndex((x) => x.id === a.target.id);

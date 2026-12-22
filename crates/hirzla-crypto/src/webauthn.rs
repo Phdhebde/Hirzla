@@ -14,7 +14,6 @@
 //! CBOR values that briefly hold it while it is encoded or decoded are erased before they
 //! are dropped.
 
-use aws_lc_rs::digest::{digest, SHA256};
 use aws_lc_rs::encoding::{AsBigEndian, AsDer, EcPrivateKeyBin};
 use aws_lc_rs::signature::{EcdsaKeyPair, Ed25519KeyPair, KeyPair, ECDSA_P256_SHA256_ASN1_SIGNING};
 use coset::cbor::value::Value;
@@ -22,6 +21,7 @@ use coset::iana::{self, EnumI64};
 use coset::{AsCborValue, CborOrdering, CborSerializable, CoseKey, CoseKeyBuilder, Label};
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::util::sha256;
 use crate::Error;
 
 /// The AAGUID of Hirzla (ADR 0079 § 2): identifies the product, the same for every user.
@@ -357,14 +357,6 @@ pub fn public_of(
     }
 }
 
-/// SHA-256 of `data` (the `rpIdHash` and the hash of `clientDataJSON`).
-#[must_use]
-pub fn sha256(data: &[u8]) -> [u8; 32] {
-    let mut out = [0u8; 32];
-    out.copy_from_slice(digest(&SHA256, data).as_ref());
-    out
-}
-
 /// The attested credential data of a new credential (§ 6.5.1).
 pub struct AttestedCredential<'a> {
     /// The credential identifier, 1 to [`MAX_CREDENTIAL_ID`] bytes.
@@ -486,12 +478,7 @@ mod tests {
     use p256::ecdsa::signature::Verifier;
     use p256::pkcs8::DecodePublicKey;
 
-    fn hex(s: &str) -> Vec<u8> {
-        (0..s.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
-            .collect()
-    }
+    use crate::test_support::hex;
 
     /// A private COSE_Key built by hand from a known Ed25519 seed (RFC 8032 § 7.1, test 1).
     fn rfc8032_key() -> (PasskeyPrivateKey, Vec<u8>) {

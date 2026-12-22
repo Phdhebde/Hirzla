@@ -140,6 +140,11 @@ Un double-clic sur un secret de la liste ouvre son site dans le navigateur du sy
 première adresse `http` ou `https` du secret. Sans adresse, l'application l'indique (« Ce secret
 n'a aucune adresse web à ouvrir. »).
 
+!!! info "Prochaine version"
+
+    Dans la fiche, chaque site de la rubrique **Sites** est un lien : un clic ouvre, dans le même
+    navigateur, la première adresse du secret sur ce site.
+
 ### Recherche
 
 Tapez dans « Filtrer la liste », en haut de la fenêtre, ou appuyez sur ++ctrl+f++. Le noyau

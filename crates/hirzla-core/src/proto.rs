@@ -57,222 +57,106 @@ const MAX_VERSION_TEXT: usize = 64;
 /// Most entries in a listing reply.
 const MAX_ENTRIES: usize = 1 << 20;
 
-/// Error codes of the local API (§ 7). Stable: a code is never reused.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ErrorCode {
-    /// Malformed frame or message.
-    Malformed = 1,
-    /// Protocol version not supported.
-    UnsupportedVersion = 2,
-    /// Unknown operation code.
-    UnknownOperation = 3,
-    /// The calling process is not authorised.
-    Unauthorized = 4,
-    /// No vault at the configured path.
-    NoVault = 5,
-    /// A vault already exists at the configured path.
-    VaultExists = 6,
-    /// The vault is locked.
-    Locked = 7,
-    /// The vault is already unlocked.
-    AlreadyUnlocked = 8,
-    /// Unlock failed.
-    UnlockFailed = 9,
-    /// Too many failed unlocks: wait.
-    Throttled = 10,
-    /// No such secret or field.
-    NotFound = 11,
-    /// Several secrets carry that title.
-    Ambiguous = 12,
-    /// Invalid value (field not allowed for the type, too long, missing title…).
-    InvalidInput = 13,
-    /// Not supported by this version.
-    Unsupported = 14,
-    /// Too many connections.
-    Busy = 15,
-    /// The vault is corrupted or has been tampered with.
-    Corrupt = 16,
-    /// Internal failure.
-    Internal = 17,
-    /// Refused by the organisation policy (version 18, ADR 0086): the key of `Rules` in the
-    /// details.
-    PolicyEnforced = 200,
-    /// The account's deadline has passed (version 18): the vault stays locked; the deadline
-    /// in the details.
-    AccountExpired = 201,
-    /// The organisation policy cannot be read by this version (version 18): the vault stays
-    /// locked.
-    PolicyUnreadable = 202,
-}
-
-impl ErrorCode {
-    const ALL: [ErrorCode; 20] = [
-        ErrorCode::Malformed,
-        ErrorCode::UnsupportedVersion,
-        ErrorCode::UnknownOperation,
-        ErrorCode::Unauthorized,
-        ErrorCode::NoVault,
-        ErrorCode::VaultExists,
-        ErrorCode::Locked,
-        ErrorCode::AlreadyUnlocked,
-        ErrorCode::UnlockFailed,
-        ErrorCode::Throttled,
-        ErrorCode::NotFound,
-        ErrorCode::Ambiguous,
-        ErrorCode::InvalidInput,
-        ErrorCode::Unsupported,
-        ErrorCode::Busy,
-        ErrorCode::Corrupt,
-        ErrorCode::Internal,
-        ErrorCode::PolicyEnforced,
-        ErrorCode::AccountExpired,
-        ErrorCode::PolicyUnreadable,
-    ];
-
-    /// The code from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<ErrorCode> {
-        ErrorCode::ALL.into_iter().find(|c| *c as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            ErrorCode::Malformed => "malformed",
-            ErrorCode::UnsupportedVersion => "unsupported_version",
-            ErrorCode::UnknownOperation => "unknown_operation",
-            ErrorCode::Unauthorized => "unauthorized",
-            ErrorCode::NoVault => "no_vault",
-            ErrorCode::VaultExists => "vault_exists",
-            ErrorCode::Locked => "locked",
-            ErrorCode::AlreadyUnlocked => "already_unlocked",
-            ErrorCode::UnlockFailed => "unlock_failed",
-            ErrorCode::Throttled => "throttled",
-            ErrorCode::NotFound => "not_found",
-            ErrorCode::Ambiguous => "ambiguous",
-            ErrorCode::InvalidInput => "invalid_input",
-            ErrorCode::Unsupported => "unsupported",
-            ErrorCode::Busy => "busy",
-            ErrorCode::Corrupt => "corrupt",
-            ErrorCode::Internal => "internal",
-            ErrorCode::PolicyEnforced => "policy_enforced",
-            ErrorCode::AccountExpired => "account_expired",
-            ErrorCode::PolicyUnreadable => "policy_unreadable",
-        }
+crate::proto::wire::wire_enum! {
+    /// Error codes of the local API (§ 7). Stable: a code is never reused.
+    pub enum ErrorCode {
+        /// Malformed frame or message.
+        Malformed = 1 => "malformed",
+        /// Protocol version not supported.
+        UnsupportedVersion = 2 => "unsupported_version",
+        /// Unknown operation code.
+        UnknownOperation = 3 => "unknown_operation",
+        /// The calling process is not authorised.
+        Unauthorized = 4 => "unauthorized",
+        /// No vault at the configured path.
+        NoVault = 5 => "no_vault",
+        /// A vault already exists at the configured path.
+        VaultExists = 6 => "vault_exists",
+        /// The vault is locked.
+        Locked = 7 => "locked",
+        /// The vault is already unlocked.
+        AlreadyUnlocked = 8 => "already_unlocked",
+        /// Unlock failed.
+        UnlockFailed = 9 => "unlock_failed",
+        /// Too many failed unlocks: wait.
+        Throttled = 10 => "throttled",
+        /// No such secret or field.
+        NotFound = 11 => "not_found",
+        /// Several secrets carry that title.
+        Ambiguous = 12 => "ambiguous",
+        /// Invalid value (field not allowed for the type, too long, missing title…).
+        InvalidInput = 13 => "invalid_input",
+        /// Not supported by this version.
+        Unsupported = 14 => "unsupported",
+        /// Too many connections.
+        Busy = 15 => "busy",
+        /// The vault is corrupted or has been tampered with.
+        Corrupt = 16 => "corrupt",
+        /// Internal failure.
+        Internal = 17 => "internal",
+        /// Refused by the organisation policy (version 18, ADR 0086): the key of `Rules` in the
+        /// details.
+        PolicyEnforced = 200 => "policy_enforced",
+        /// The account's deadline has passed (version 18): the vault stays locked; the deadline
+        /// in the details.
+        AccountExpired = 201 => "account_expired",
+        /// The organisation policy cannot be read by this version (version 18): the vault stays
+        /// locked.
+        PolicyUnreadable = 202 => "policy_unreadable",
     }
 }
 
-/// Operation codes (§ 6).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Op {
-    /// State of the core.
-    Status = 1,
-    /// Create the vault.
-    Init = 2,
-    /// Unlock.
-    Unlock = 3,
-    /// Lock.
-    Lock = 4,
-    /// List secrets (index only).
-    List = 5,
-    /// Read one field of one secret.
-    Read = 6,
-    /// Create a secret.
-    Create = 7,
-    /// Change a secret.
-    Update = 8,
-    /// Move to the trash, or purge.
-    Delete = 9,
-    /// Generate a password.
-    Generate = 10,
-    /// Lock and stop the core.
-    Shutdown = 11,
-    /// Password secrets registered for exactly one web origin (version 2).
-    Match = 12,
-    /// User name and password of one secret, for its exact web origin (version 2).
-    Fill = 13,
-    /// Generate a password, a passphrase, a PIN… from full settings (version 7, ADR 0068).
-    GenerateWith = 14,
-    /// URLs and tags of one secret (version 15, ADR 0082).
-    ReadSets = 15,
-    /// Identifier, mode and server of the vault this core serves (version 16, ADR 0085).
-    VaultInfo = 16,
-    /// Erase the vault this core serves, then stop (version 17, ADR 0091).
-    VaultErase = 17,
-    /// Lockers a secret may be created in, with their folders (version 19, § 28).
-    SaveTargets = 18,
-    /// Create a secret in a given locker and folder (version 19, § 28).
-    CreateIn = 19,
-    /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
-    ShowApp = 130,
-    /// The desktop application asks whether its window was called for (version 8, ADR 0071).
-    AppPoll = 131,
-    /// The desktop application typed a value into another application (version 8, ADR 0072).
-    AutoTyped = 132,
+crate::proto::wire::wire_enum! {
+    /// Operation codes (§ 6).
+    pub enum Op {
+        /// State of the core.
+        Status = 1 => "status",
+        /// Create the vault.
+        Init = 2 => "init",
+        /// Unlock.
+        Unlock = 3 => "unlock",
+        /// Lock.
+        Lock = 4 => "lock",
+        /// List secrets (index only).
+        List = 5 => "list",
+        /// Read one field of one secret.
+        Read = 6 => "read",
+        /// Create a secret.
+        Create = 7 => "create",
+        /// Change a secret.
+        Update = 8 => "update",
+        /// Move to the trash, or purge.
+        Delete = 9 => "delete",
+        /// Generate a password.
+        Generate = 10 => "generate",
+        /// Lock and stop the core.
+        Shutdown = 11 => "shutdown",
+        /// Password secrets registered for exactly one web origin (version 2).
+        Match = 12 => "match",
+        /// User name and password of one secret, for its exact web origin (version 2).
+        Fill = 13 => "fill",
+        /// Generate a password, a passphrase, a PIN… from full settings (version 7, ADR 0068).
+        GenerateWith = 14 => "generate_with",
+        /// URLs and tags of one secret (version 15, ADR 0082).
+        ReadSets = 15 => "read_sets",
+        /// Identifier, mode and server of the vault this core serves (version 16, ADR 0085).
+        VaultInfo = 16 => "vault_info",
+        /// Erase the vault this core serves, then stop (version 17, ADR 0091).
+        VaultErase = 17 => "vault_erase",
+        /// Lockers a secret may be created in, with their folders (version 19, § 28).
+        SaveTargets = 18 => "save_targets",
+        /// Create a secret in a given locker and folder (version 19, § 28).
+        CreateIn = 19 => "create_in",
+        /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
+        ShowApp = 130 => "show_app",
+        /// The desktop application asks whether its window was called for (version 8, ADR 0071).
+        AppPoll = 131 => "app_poll",
+        /// The desktop application typed a value into another application (version 8, ADR 0072).
+        AutoTyped = 132 => "auto_typed",
+    }
 }
 
 impl Op {
-    const ALL: [Op; 22] = [
-        Op::Status,
-        Op::Init,
-        Op::Unlock,
-        Op::Lock,
-        Op::List,
-        Op::Read,
-        Op::Create,
-        Op::Update,
-        Op::Delete,
-        Op::Generate,
-        Op::Shutdown,
-        Op::Match,
-        Op::Fill,
-        Op::GenerateWith,
-        Op::ReadSets,
-        Op::VaultInfo,
-        Op::VaultErase,
-        Op::SaveTargets,
-        Op::CreateIn,
-        Op::ShowApp,
-        Op::AppPoll,
-        Op::AutoTyped,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<Op> {
-        Op::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            Op::Status => "status",
-            Op::Init => "init",
-            Op::Unlock => "unlock",
-            Op::Lock => "lock",
-            Op::List => "list",
-            Op::Read => "read",
-            Op::Create => "create",
-            Op::Update => "update",
-            Op::Delete => "delete",
-            Op::Generate => "generate",
-            Op::Shutdown => "shutdown",
-            Op::Match => "match",
-            Op::Fill => "fill",
-            Op::GenerateWith => "generate_with",
-            Op::ReadSets => "read_sets",
-            Op::VaultInfo => "vault_info",
-            Op::VaultErase => "vault_erase",
-            Op::SaveTargets => "save_targets",
-            Op::CreateIn => "create_in",
-            Op::ShowApp => "show_app",
-            Op::AppPoll => "app_poll",
-            Op::AutoTyped => "auto_typed",
-        }
-    }
-
     /// The first protocol version that knows this operation. A request is sent with it, so
     /// that a recent client still talks to an older core for what the older core knows.
     #[must_use]
@@ -876,15 +760,7 @@ impl Request {
     /// # Errors
     /// [`ErrorCode::Internal`] if encoding fails.
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut m = vec![
-            (1, Value::Uint(self.min_version())),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-        ];
-        if let Some(a) = self.args() {
-            m.push((4, a));
-        }
-        cbor::encode(&Value::map(m)).map_err(|_| ErrorCode::Internal)
+        wire::encode_request(self.min_version(), id, self.op() as u64, self.args())
     }
 
     /// Decodes a frame body. On failure, returns the request identifier when it could be
@@ -904,28 +780,13 @@ impl Request {
     /// # Errors
     /// `(id, version, code)`.
     pub fn decode_versioned(body: &[u8]) -> Result<(u64, u64, Request), (u64, u64, ErrorCode)> {
-        let v = cbor::decode(body).map_err(|_| (0, 1, ErrorCode::Malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, 1, ErrorCode::Malformed))?;
-        let id = f
-            .req(2)
-            .and_then(uint)
-            .map_err(|_| (0, 1, ErrorCode::Malformed))?;
-        let version = f
-            .req(1)
-            .and_then(uint)
-            .map_err(|_| (id, 1, ErrorCode::Malformed))?;
-        if !SUPPORTED_VERSIONS.contains(&version) {
-            return Err((id, 1, ErrorCode::UnsupportedVersion));
-        }
-        let op = f
-            .req(3)
-            .and_then(uint)
-            .map_err(|_| (id, version, ErrorCode::Malformed))?;
-        let op = Op::from_u64(op)
-            .filter(|o| o.min_version() <= version)
-            .ok_or((id, version, ErrorCode::UnknownOperation))?;
-        let req = Self::decode_args(op, version, f.opt(4)).map_err(|c| (id, version, c))?;
-        Ok((id, version, req))
+        wire::decode_request_versioned(
+            body,
+            |v| SUPPORTED_VERSIONS.contains(&v),
+            |op, version| Op::from_u64(op).filter(|o| o.min_version() <= version),
+            Self::decode_args,
+        )
+        .map_err(|(id, version, c)| (id, version.unwrap_or(1), c))
     }
 
     fn decode_args(op: Op, version: u64, args: Option<&Value>) -> Result<Request, ErrorCode> {
@@ -1574,34 +1435,28 @@ impl Reply {
         {
             return Err(ErrorCode::Internal);
         }
-        let mut m = vec![(1, Value::Uint(version)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                m.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    m.push((4, b));
-                }
-            }
-            Err(e) => {
-                m.push((3, Value::Uint(e.code as u64)));
-                let mut d = Vec::new();
-                // Key 1: the wait of `Throttled`, the key of `PolicyEnforced` or the deadline
-                // of `AccountExpired` (§ 7, § 27.3).
-                if let Some(s) = e.retry_after_s.or(e.detail) {
-                    d.push((1, Value::Uint(s)));
-                }
-                if !e.versions.is_empty() {
-                    d.push((
-                        2,
-                        Value::Array(e.versions.iter().map(|v| Value::Uint(*v)).collect()),
-                    ));
-                }
-                if !d.is_empty() {
-                    m.push((4, Value::map(d)));
-                }
-            }
+        let e = match result {
+            Ok(r) => return wire::encode_reply(version, id, 0, r.body()),
+            Err(e) => e,
+        };
+        let mut d = Vec::new();
+        // Key 1: the wait of `Throttled`, the key of `PolicyEnforced` or the deadline of
+        // `AccountExpired` (§ 7, § 27.3).
+        if let Some(s) = e.retry_after_s.or(e.detail) {
+            d.push((1, Value::Uint(s)));
         }
-        cbor::encode(&Value::map(m)).map_err(|_| ErrorCode::Internal)
+        if !e.versions.is_empty() {
+            d.push((
+                2,
+                Value::Array(e.versions.iter().map(|v| Value::Uint(*v)).collect()),
+            ));
+        }
+        wire::encode_reply(
+            version,
+            id,
+            e.code as u64,
+            (!d.is_empty()).then(|| Value::map(d)),
+        )
     }
 
     /// Decodes the reply to a request of operation `op`. Returns the request identifier and
@@ -1610,227 +1465,225 @@ impl Reply {
     /// # Errors
     /// [`ErrorCode::Malformed`] if the reply does not follow the protocol.
     pub fn decode(op: Op, frame: &[u8]) -> Result<(u64, Result<Reply, ErrorReply>), ErrorCode> {
-        let v = cbor::decode(frame).map_err(|_| ErrorCode::Malformed)?;
-        let f = fields(&v, &[1, 2, 3, 4])?;
-        let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
-        let version = uint(req(1)?).map_err(|_| ErrorCode::Malformed)?;
-        if !SUPPORTED_VERSIONS.contains(&version) {
-            return Err(ErrorCode::Malformed);
-        }
-        let id = uint(req(2)?).map_err(|_| ErrorCode::Malformed)?;
-        let status = uint(req(3)?).map_err(|_| ErrorCode::Malformed)?;
-        let body = f.opt(4);
-        if status != 0 {
-            let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
-            let mut e = ErrorReply {
-                code,
-                retry_after_s: None,
-                versions: Vec::new(),
-                detail: None,
-            };
-            if let Some(b) = body {
-                let d = fields(b, &[1, 2])?;
-                let first = d
-                    .opt(1)
-                    .map(uint)
-                    .transpose()
-                    .map_err(|_| ErrorCode::Malformed)?;
-                if matches!(code, ErrorCode::PolicyEnforced | ErrorCode::AccountExpired) {
-                    e.detail = first;
-                } else {
-                    e.retry_after_s = first;
-                }
-                if let Some(vs) = d.opt(2) {
-                    e.versions = array_max(vs, 16)
-                        .map_err(|_| ErrorCode::Malformed)?
-                        .iter()
-                        .map(uint)
-                        .collect::<Result<_, _>>()
-                        .map_err(|_| ErrorCode::Malformed)?;
-                }
+        wire::decode_reply(frame, |r| {
+            if !SUPPORTED_VERSIONS.contains(&r.version) {
+                return Err(ErrorCode::Malformed);
             }
-            return Ok((id, Err(e)));
-        }
-        let reply = match op {
-            Op::Init
-            | Op::Unlock
-            | Op::Lock
-            | Op::Update
-            | Op::Delete
-            | Op::Shutdown
-            | Op::VaultErase
-            | Op::AutoTyped => {
-                if body.is_some() {
-                    return Err(ErrorCode::Malformed);
-                }
-                Reply::Done
-            }
-            Op::Status => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3, 4, 5, 6])?;
-                let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
-                let state = match uint(req(1)?).map_err(|_| ErrorCode::Malformed)? {
-                    0 => VaultState::Absent,
-                    1 => VaultState::Locked,
-                    2 => VaultState::Unlocked,
-                    _ => return Err(ErrorCode::Malformed),
+            let id = r.id;
+            let status = r.status;
+            let body = r.body;
+            if status != 0 {
+                let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
+                let mut e = ErrorReply {
+                    code,
+                    retry_after_s: None,
+                    versions: Vec::new(),
+                    detail: None,
                 };
-                Reply::Status(StatusInfo {
-                    state,
-                    auto_lock_s: uint(req(2)?).map_err(|_| ErrorCode::Malformed)?,
-                    clipboard_clear_s: uint(req(3)?).map_err(|_| ErrorCode::Malformed)?,
-                    hardening: hardening_from(req(4)?)?,
-                    core_version: text_max(req(5)?, MAX_VERSION_TEXT)
-                        .map_err(|_| ErrorCode::Malformed)?
-                        .to_owned(),
-                    versions: array_max(req(6)?, 16)
-                        .map_err(|_| ErrorCode::Malformed)?
-                        .iter()
+                if let Some(b) = body {
+                    let d = fields(b, &[1, 2])?;
+                    let first = d
+                        .opt(1)
                         .map(uint)
-                        .collect::<Result<_, _>>()
-                        .map_err(|_| ErrorCode::Malformed)?,
-                })
-            }
-            Op::List => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
-                let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
-                let entries = array_max(req(1)?, MAX_ENTRIES)
-                    .map_err(|_| ErrorCode::Malformed)?
-                    .iter()
-                    .map(entry_from)
-                    .collect::<Result<_, _>>()?;
-                let lockers = array_max(req(2)?, MAX_ENTRIES)
-                    .map_err(|_| ErrorCode::Malformed)?
-                    .iter()
-                    .map(|l| {
-                        let lf = fields(l, &[1, 2, 3])?;
-                        let r = |k| lf.req(k).map_err(|_| ErrorCode::Malformed);
-                        Ok(LockerEntry {
-                            id: id16(r(1)?)?,
-                            name: text(r(2)?, MAX_TEXT)?,
-                            personal: boolean(r(3)?).map_err(|_| ErrorCode::Malformed)?,
-                        })
-                    })
-                    .collect::<Result<_, ErrorCode>>()?;
-                Reply::List { entries, lockers }
-            }
-            Op::Read => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
-                let v = b.req(1).map_err(|_| ErrorCode::Malformed)?;
-                Reply::Value(match v {
-                    Value::Bool(x) => ApiValue::Bool(*x),
-                    other => ApiValue::Text(text(other, MAX_TEXT)?),
-                })
-            }
-            Op::SaveTargets => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
-                let items = array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_TARGETS)
-                    .map_err(|_| ErrorCode::Malformed)?;
-                let targets = items
-                    .iter()
-                    .map(|t| {
-                        let g = fields(t, &[1, 2, 3, 4])?;
-                        let req = |k| g.req(k).map_err(|_| ErrorCode::Malformed);
-                        Ok(SaveTarget {
-                            locker: id16(req(1)?)?,
-                            name: text(req(2)?, MAX_TEXT)?,
-                            personal: boolean(req(3)?).map_err(|_| ErrorCode::Malformed)?,
-                            folders: array_max(req(4)?, FOLDER_ITEMS)
-                                .map_err(|_| ErrorCode::Malformed)?
-                                .iter()
-                                .map(|f| folder_from(f).map_err(|_| ErrorCode::Malformed))
-                                .collect::<Result<_, ErrorCode>>()?,
-                        })
-                    })
-                    .collect::<Result<_, ErrorCode>>()?;
-                Reply::SaveTargets(targets)
-            }
-            Op::Create | Op::CreateIn => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
-                let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
-                Reply::Created {
-                    locker: id16(req(1)?)?,
-                    id: id16(req(2)?)?,
+                        .transpose()
+                        .map_err(|_| ErrorCode::Malformed)?;
+                    if matches!(code, ErrorCode::PolicyEnforced | ErrorCode::AccountExpired) {
+                        e.detail = first;
+                    } else {
+                        e.retry_after_s = first;
+                    }
+                    if let Some(vs) = d.opt(2) {
+                        e.versions = array_max(vs, 16)
+                            .map_err(|_| ErrorCode::Malformed)?
+                            .iter()
+                            .map(uint)
+                            .collect::<Result<_, _>>()
+                            .map_err(|_| ErrorCode::Malformed)?;
+                    }
                 }
+                return Ok((id, Err(e)));
             }
-            Op::Generate => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
-                Reply::Generated(text(b.req(1).map_err(|_| ErrorCode::Malformed)?, 1024)?)
-            }
-            Op::ShowApp | Op::AppPoll => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
-                Reply::Flag(
-                    boolean(b.req(1).map_err(|_| ErrorCode::Malformed)?)
-                        .map_err(|_| ErrorCode::Malformed)?,
-                )
-            }
-            Op::GenerateWith => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3])?;
-                let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
-                Reply::GeneratedWith(Generated {
-                    value: text(req(1)?, 1024)?,
-                    estimate: Estimate {
-                        entropy_millibits: uint(req(2)?).map_err(|_| ErrorCode::Malformed)?,
-                        pool: match b.opt(3) {
-                            None => 0,
-                            Some(v) => {
-                                uint_in(v, 1..=u64::MAX).map_err(|_| ErrorCode::Malformed)?
-                            }
-                        },
-                    },
-                })
-            }
-            Op::Match => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
-                Reply::Matches(
-                    array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_ENTRIES)
+            let reply = match op {
+                Op::Init
+                | Op::Unlock
+                | Op::Lock
+                | Op::Update
+                | Op::Delete
+                | Op::Shutdown
+                | Op::VaultErase
+                | Op::AutoTyped => {
+                    if body.is_some() {
+                        return Err(ErrorCode::Malformed);
+                    }
+                    Reply::Done
+                }
+                Op::Status => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3, 4, 5, 6])?;
+                    let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
+                    let state = match uint(req(1)?).map_err(|_| ErrorCode::Malformed)? {
+                        0 => VaultState::Absent,
+                        1 => VaultState::Locked,
+                        2 => VaultState::Unlocked,
+                        _ => return Err(ErrorCode::Malformed),
+                    };
+                    Reply::Status(StatusInfo {
+                        state,
+                        auto_lock_s: uint(req(2)?).map_err(|_| ErrorCode::Malformed)?,
+                        clipboard_clear_s: uint(req(3)?).map_err(|_| ErrorCode::Malformed)?,
+                        hardening: hardening_from(req(4)?)?,
+                        core_version: text_max(req(5)?, MAX_VERSION_TEXT)
+                            .map_err(|_| ErrorCode::Malformed)?
+                            .to_owned(),
+                        versions: array_max(req(6)?, 16)
+                            .map_err(|_| ErrorCode::Malformed)?
+                            .iter()
+                            .map(uint)
+                            .collect::<Result<_, _>>()
+                            .map_err(|_| ErrorCode::Malformed)?,
+                    })
+                }
+                Op::List => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
+                    let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
+                    let entries = array_max(req(1)?, MAX_ENTRIES)
                         .map_err(|_| ErrorCode::Malformed)?
                         .iter()
                         .map(entry_from)
-                        .collect::<Result<_, _>>()?,
-                )
-            }
-            Op::ReadSets => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
-                let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
-                Reply::Sets {
-                    urls: text_list(req(1)?)?,
-                    tags: text_list(req(2)?)?,
+                        .collect::<Result<_, _>>()?;
+                    let lockers = array_max(req(2)?, MAX_ENTRIES)
+                        .map_err(|_| ErrorCode::Malformed)?
+                        .iter()
+                        .map(|l| {
+                            let lf = fields(l, &[1, 2, 3])?;
+                            let r = |k| lf.req(k).map_err(|_| ErrorCode::Malformed);
+                            Ok(LockerEntry {
+                                id: id16(r(1)?)?,
+                                name: text(r(2)?, MAX_TEXT)?,
+                                personal: boolean(r(3)?).map_err(|_| ErrorCode::Malformed)?,
+                            })
+                        })
+                        .collect::<Result<_, ErrorCode>>()?;
+                    Reply::List { entries, lockers }
                 }
-            }
-            Op::VaultInfo => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3])?;
-                let mode = match b.opt(2).map(uint).transpose() {
-                    Ok(None) => None,
-                    Ok(Some(0)) => Some(VaultMode::Standalone),
-                    Ok(Some(1)) => Some(VaultMode::Server),
-                    _ => return Err(ErrorCode::Malformed),
-                };
-                let server = b
-                    .opt(3)
-                    .map(|s| text_max(s, MAX_SERVER_ADDRESS).map(str::to_owned))
-                    .transpose()
-                    .map_err(|_| ErrorCode::Malformed)?;
-                // The server goes with the server mode, and only with it.
-                if server.as_ref().is_some_and(String::is_empty)
-                    || server.is_some() != (mode == Some(VaultMode::Server))
-                {
-                    return Err(ErrorCode::Malformed);
+                Op::Read => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    let v = b.req(1).map_err(|_| ErrorCode::Malformed)?;
+                    Reply::Value(match v {
+                        Value::Bool(x) => ApiValue::Bool(*x),
+                        other => ApiValue::Text(text(other, MAX_TEXT)?),
+                    })
                 }
-                Reply::VaultInfo(VaultInfo {
-                    vault_id: id16(b.req(1).map_err(|_| ErrorCode::Malformed)?)?,
-                    mode,
-                    server,
-                })
-            }
-            Op::Fill => {
-                let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
-                Reply::Filled {
-                    username: b.opt(1).map(|u| text(u, MAX_TEXT)).transpose()?,
-                    password: text(b.req(2).map_err(|_| ErrorCode::Malformed)?, MAX_TEXT)?,
+                Op::SaveTargets => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    let items = array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_TARGETS)
+                        .map_err(|_| ErrorCode::Malformed)?;
+                    let targets = items
+                        .iter()
+                        .map(|t| {
+                            let g = fields(t, &[1, 2, 3, 4])?;
+                            let req = |k| g.req(k).map_err(|_| ErrorCode::Malformed);
+                            Ok(SaveTarget {
+                                locker: id16(req(1)?)?,
+                                name: text(req(2)?, MAX_TEXT)?,
+                                personal: boolean(req(3)?).map_err(|_| ErrorCode::Malformed)?,
+                                folders: array_max(req(4)?, FOLDER_ITEMS)
+                                    .map_err(|_| ErrorCode::Malformed)?
+                                    .iter()
+                                    .map(|f| folder_from(f).map_err(|_| ErrorCode::Malformed))
+                                    .collect::<Result<_, ErrorCode>>()?,
+                            })
+                        })
+                        .collect::<Result<_, ErrorCode>>()?;
+                    Reply::SaveTargets(targets)
                 }
-            }
-        };
-        Ok((id, Ok(reply)))
+                Op::Create | Op::CreateIn => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
+                    let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
+                    Reply::Created {
+                        locker: id16(req(1)?)?,
+                        id: id16(req(2)?)?,
+                    }
+                }
+                Op::Generate => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    Reply::Generated(text(b.req(1).map_err(|_| ErrorCode::Malformed)?, 1024)?)
+                }
+                Op::ShowApp | Op::AppPoll => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    Reply::Flag(
+                        boolean(b.req(1).map_err(|_| ErrorCode::Malformed)?)
+                            .map_err(|_| ErrorCode::Malformed)?,
+                    )
+                }
+                Op::GenerateWith => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3])?;
+                    let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
+                    Reply::GeneratedWith(Generated {
+                        value: text(req(1)?, 1024)?,
+                        estimate: Estimate {
+                            entropy_millibits: uint(req(2)?).map_err(|_| ErrorCode::Malformed)?,
+                            pool: match b.opt(3) {
+                                None => 0,
+                                Some(v) => {
+                                    uint_in(v, 1..=u64::MAX).map_err(|_| ErrorCode::Malformed)?
+                                }
+                            },
+                        },
+                    })
+                }
+                Op::Match => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    Reply::Matches(
+                        array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_ENTRIES)
+                            .map_err(|_| ErrorCode::Malformed)?
+                            .iter()
+                            .map(entry_from)
+                            .collect::<Result<_, _>>()?,
+                    )
+                }
+                Op::ReadSets => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
+                    let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
+                    Reply::Sets {
+                        urls: text_list(req(1)?)?,
+                        tags: text_list(req(2)?)?,
+                    }
+                }
+                Op::VaultInfo => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3])?;
+                    let mode = match b.opt(2).map(uint).transpose() {
+                        Ok(None) => None,
+                        Ok(Some(0)) => Some(VaultMode::Standalone),
+                        Ok(Some(1)) => Some(VaultMode::Server),
+                        _ => return Err(ErrorCode::Malformed),
+                    };
+                    let server = b
+                        .opt(3)
+                        .map(|s| text_max(s, MAX_SERVER_ADDRESS).map(str::to_owned))
+                        .transpose()
+                        .map_err(|_| ErrorCode::Malformed)?;
+                    // The server goes with the server mode, and only with it.
+                    if server.as_ref().is_some_and(String::is_empty)
+                        || server.is_some() != (mode == Some(VaultMode::Server))
+                    {
+                        return Err(ErrorCode::Malformed);
+                    }
+                    Reply::VaultInfo(VaultInfo {
+                        vault_id: id16(b.req(1).map_err(|_| ErrorCode::Malformed)?)?,
+                        mode,
+                        server,
+                    })
+                }
+                Op::Fill => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
+                    Reply::Filled {
+                        username: b.opt(1).map(|u| text(u, MAX_TEXT)).transpose()?,
+                        password: text(b.req(2).map_err(|_| ErrorCode::Malformed)?, MAX_TEXT)?,
+                    }
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }
 
@@ -2154,6 +2007,16 @@ pub enum FrameError {
     Io(io::Error),
 }
 
+/// The operation of a request frame (key 3 of its envelope), read without decoding its
+/// arguments: the daemon routes a frame to its family by this number, the families' ranges
+/// being disjoint. `None` when the frame is not a request envelope (keys 1 to 4 only).
+#[must_use]
+pub fn peek_op(frame: &[u8]) -> Option<u64> {
+    let v = cbor::decode(frame).ok()?;
+    let f = Fields::new(&v, &[1, 2, 3, 4]).ok()?;
+    f.req(3).and_then(uint).ok()
+}
+
 /// Reads one frame into an erasing buffer.
 ///
 /// # Errors
@@ -2200,6 +2063,8 @@ pub fn write_frame(w: &mut impl Write, body: &[u8]) -> io::Result<()> {
     w.write_all(&frame)?;
     w.flush()
 }
+
+pub(crate) mod wire;
 
 #[cfg(test)]
 mod tests;

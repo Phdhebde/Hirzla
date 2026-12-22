@@ -136,6 +136,11 @@ Un doble clic en un secreto de la lista abre su sitio en el navegador del sistem
 dirección `http` o `https` del secreto. Sin dirección, la aplicación lo indica («Este secreto no
 tiene ninguna dirección web que abrir.»).
 
+!!! info "Próxima versión"
+
+    En la ficha, cada sitio de **Sitios** es un enlace: un clic abre, en el mismo navegador, la
+    primera dirección del secreto en ese sitio.
+
 ### Búsqueda { #recherche }
 
 Escriba en «Filtrar la lista», en la parte superior de la ventana, o pulse

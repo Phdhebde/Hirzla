@@ -7,7 +7,6 @@
 //! do (computed by the core). The site CA file is chosen with the system's picker and read by
 //! this process: the web view only learns its name.
 
-use std::io::Read;
 use std::path::Path;
 
 use hirzla_core::proto::ErrorCode;
@@ -635,15 +634,7 @@ fn search_arg(typed: &str) -> Result<String, DesktopError> {
 }
 
 fn hex_id<const N: usize>(typed: &str) -> Result<[u8; N], DesktopError> {
-    let bad = DesktopError::Invalid("invalid.id");
-    if typed.len() != 2 * N || !typed.is_ascii() {
-        return Err(bad);
-    }
-    let mut out = [0u8; N];
-    for (i, b) in out.iter_mut().enumerate() {
-        *b = u8::from_str_radix(&typed[2 * i..2 * i + 2], 16).map_err(|_| bad.clone())?;
-    }
-    Ok(out)
+    hirzla_crypto::util::from_hex_any_case(typed).ok_or(DesktopError::Invalid("invalid.id"))
 }
 
 fn locker_name_arg(typed: &str) -> Result<Zeroizing<String>, DesktopError> {
@@ -656,17 +647,15 @@ fn locker_name_arg(typed: &str) -> Result<Zeroizing<String>, DesktopError> {
 
 /// Reads a site CA file: at most [`MAX_ROOTS`] bytes, with at least one PEM certificate.
 fn read_ca(path: &Path) -> Result<Vec<u8>, DesktopError> {
-    let unreadable = DesktopError::Invalid("invalid.ca_unreadable");
-    let f = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
-    let mut pem = Vec::new();
-    f.take(MAX_ROOTS as u64 + 1)
-        .read_to_end(&mut pem)
-        .map_err(|_| unreadable)?;
+    let not_pem = DesktopError::Invalid("invalid.ca_not_pem");
+    let pem = hirzla_vault::file::read_bounded(path, MAX_ROOTS)
+        .map_err(|_| DesktopError::Invalid("invalid.ca_unreadable"))?
+        .ok_or_else(|| not_pem.clone())?;
     let marker = b"-----BEGIN CERTIFICATE-----";
-    if pem.len() > MAX_ROOTS || !pem.windows(marker.len()).any(|w| w == marker) {
-        return Err(DesktopError::Invalid("invalid.ca_not_pem"));
+    if !pem.windows(marker.len()).any(|w| w == marker) {
+        return Err(not_pem);
     }
-    Ok(pem)
+    Ok(pem.to_vec())
 }
 
 fn file_name(path: &Path) -> String {

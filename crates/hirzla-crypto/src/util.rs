@@ -1,10 +1,23 @@
 //! Small primitives other Hirzla crates need without touching `aws-lc-rs` directly:
-//! SHA-384, SHA3-256, the WebAuthn PRF salt, random bytes and constant-time comparison.
+//! SHA-256, SHA-384, SHA3-256, the WebAuthn PRF salt, random bytes, constant-time comparison,
+//! and the hexadecimal form of public identifiers.
 
 use aws_lc_rs::constant_time::verify_slices_are_equal;
 use aws_lc_rs::digest::{digest, Context, SHA256, SHA384, SHA3_256};
 
 use crate::Error;
+
+/// Length of a SHA-256 digest.
+pub const SHA256_LEN: usize = 32;
+
+/// SHA-256 of `data` (FIPS 180-4): KDBX keys and header hashes, WebAuthn `rpIdHash` and
+/// the hash of `clientDataJSON`.
+#[must_use]
+pub fn sha256(data: &[u8]) -> [u8; SHA256_LEN] {
+    let mut out = [0u8; SHA256_LEN];
+    out.copy_from_slice(digest(&SHA256, data).as_ref());
+    out
+}
 
 /// Length of a SHA-384 digest.
 pub const SHA384_LEN: usize = 48;
@@ -107,11 +120,99 @@ pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     verify_slices_are_equal(a, b).is_ok()
 }
 
+/// Lower-case hexadecimal of public bytes: identifiers, fingerprints, digests shown to a
+/// person. **Never for a secret**: the result is a plain `String`, which is not erased.
+#[must_use]
+pub fn to_hex(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(2 * bytes.len());
+    for b in bytes {
+        s.push(char::from(DIGITS[usize::from(b >> 4)]));
+        s.push(char::from(DIGITS[usize::from(b & 0xf)]));
+    }
+    s
+}
+
+/// The `N` public bytes written by [`to_hex`]: exactly `2 * N` lower-case hexadecimal
+/// digits. `None` for anything else. **Never for a secret** (no erasure).
+#[must_use]
+pub fn from_hex<const N: usize>(s: &str) -> Option<[u8; N]> {
+    from_hex_with(s, false)
+}
+
+/// [`from_hex`], upper-case digits accepted too (identifiers typed by a person).
+#[must_use]
+pub fn from_hex_any_case<const N: usize>(s: &str) -> Option<[u8; N]> {
+    from_hex_with(s, true)
+}
+
+/// Public bytes of any length from hexadecimal digits of either case (keys and digests
+/// read from a file). `None` for an odd length or any other character. **Never for a
+/// secret** (no erasure).
+#[must_use]
+pub fn from_hex_vec(s: &str) -> Option<Vec<u8>> {
+    let (pairs, rest) = s.as_bytes().as_chunks::<2>();
+    if !rest.is_empty() {
+        return None;
+    }
+    pairs.iter().map(|pair| byte(*pair, true)).collect()
+}
+
+fn from_hex_with<const N: usize>(s: &str, upper: bool) -> Option<[u8; N]> {
+    let (pairs, rest) = s.as_bytes().as_chunks::<2>();
+    if pairs.len() != N || !rest.is_empty() {
+        return None;
+    }
+    let mut out = [0u8; N];
+    for (o, pair) in out.iter_mut().zip(pairs) {
+        *o = byte(*pair, upper)?;
+    }
+    Some(out)
+}
+
+/// The byte of two hexadecimal digits.
+fn byte([high, low]: [u8; 2], upper: bool) -> Option<u8> {
+    let digit = |c: u8| match c {
+        b'0'..=b'9' => Some(c - b'0'),
+        b'a'..=b'f' => Some(c - b'a' + 10),
+        b'A'..=b'F' if upper => Some(c - b'A' + 10),
+        _ => None,
+    };
+    Some((digit(high)? << 4) | digit(low)?)
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
     use crate::test_support::hex;
+
+    #[test]
+    fn hex_round_trips_and_refuses_malformed_text() {
+        let id = [0x00, 0x1f, 0xa0, 0xff];
+        assert_eq!(to_hex(&id), "001fa0ff");
+        assert_eq!(to_hex(&[]), "");
+        assert_eq!(from_hex::<4>("001fa0ff"), Some(id));
+        assert_eq!(from_hex::<4>("001FA0FF"), None);
+        assert_eq!(from_hex_any_case::<4>("001FA0ff"), Some(id));
+        for bad in [
+            "001fa0f",
+            "001fa0fff",
+            "001fa0fg",
+            "+01fa0ff",
+            " 01fa0ff",
+            "001fa0f\u{e9}",
+        ] {
+            assert_eq!(from_hex::<4>(bad), None, "{bad}");
+            assert_eq!(from_hex_any_case::<4>(bad), None, "{bad}");
+        }
+        assert_eq!(from_hex::<0>(""), Some([]));
+        assert_eq!(from_hex_vec("001FA0ff"), Some(id.to_vec()));
+        assert_eq!(from_hex_vec(""), Some(Vec::new()));
+        for bad in ["001fa0f", "+01fa0ff", "0x1fa0ff", "001fa0f\u{e9}"] {
+            assert_eq!(from_hex_vec(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn sha384_matches_fips_180_4_example() {

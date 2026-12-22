@@ -1,7 +1,12 @@
 // @ts-check
 // Hirzla Android — the screens (ADR 0080 § 8). The only door out of the web view is the
 // application's Rust commands (src-tauri/src/commands.rs): no fetch, no network, no file.
-// Text is set with textContent only.
+// Text is set with textContent only, from the catalogs of ../locales (ADR 0096).
+
+import { locale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
+
+setLocale(systemLocale());
+translateDom();
 
 /** @type {(cmd: string, args?: object) => Promise<any>} */
 // @ts-ignore -- injected by Tauri (withGlobalTauri)
@@ -23,7 +28,7 @@ function montrer(nom) {
 /** @param {unknown} e */
 function message(e) {
   if (e && typeof e === "object" && "message" in e) return String(e.message);
-  return "Erreur inattendue.";
+  return t("app.unexpected");
 }
 
 /** @param {HTMLFormElement | HTMLElement} form @param {unknown} e */
@@ -75,7 +80,7 @@ function changerIcone(b, nom) {
 
 /** The first letter of a title, for its disc: a whole character, even outside the BMP.
  * @param {string} titre */
-const initiale = (titre) => (Array.from(titre.trim())[0] ?? "").toLocaleUpperCase("fr");
+const initiale = (titre) => (Array.from(titre.trim())[0] ?? "").toLocaleUpperCase(locale());
 
 /** A row of a list: a disc, a title and a line under it, a chevron.
  * @param {Node} disque @param {string} titre @param {string} sousTitre @param {() => void} choisir */
@@ -147,7 +152,7 @@ let synchronise = false;
 
 async function demarrer() {
   montrer("attente");
-  $("attente-texte").textContent = "Connexion au noyau…";
+  $("attente-texte").textContent = t("waiting.connecting");
   $("attente-reessayer").hidden = true;
   try {
     etat = await invoke("app_status");
@@ -190,7 +195,7 @@ async function synchroniser(dire) {
   try {
     const n = await invoke("server_sync");
     $("liste-hors-ligne").hidden = true;
-    if (dire) annoncer(`${n} casier(s) partagé(s) synchronisé(s).`);
+    if (dire) annoncer(tp("sync.done", n));
     if (!$("ecran-liste").hidden) await chargerListe();
   } catch (e) {
     // Unreachable: the bar says so until a synchronisation succeeds, a tap tries again.
@@ -232,7 +237,7 @@ let remplirMinuteur;
  * @param {Proposition} e @param {(e: Proposition) => void} choisir */
 function ligneSecret(e, choisir) {
   const casier = casiers.find((c) => c.id === e.locker);
-  const coffre = e.alias && etat && etat.vaults > 1 ? `Coffre ${e.alias}` : null;
+  const coffre = e.alias && etat && etat.vaults > 1 ? t("list.vaultOf", { alias: e.alias }) : null;
   const sous = [e.username, e.hosts[0], casier && !casier.personal ? casier.name : null, coffre].filter(Boolean).join(" · ");
   return ligne(vignette(e.title), e.title, sous, () => choisir(e));
 }
@@ -247,10 +252,10 @@ async function afficherRemplir() {
   }
   if (!demande) return false;
   aRemplir = null;
-  $("remplir-app").textContent = demande.app;
+  $("remplir-titre").textContent = t("autofill.title", { app: demande.app });
   $("remplir-cible").textContent = demande.domain
-    ? `Site : ${demande.domain}`
-    : `Application : ${demande.package}`;
+    ? t("autofill.site", { domain: demande.domain })
+    : t("autofill.application", { package: demande.package });
   const ul = $("remplir-correspondances");
   ul.replaceChildren();
   // A secret registered for exactly this site is filled at once, as the extension does.
@@ -287,13 +292,12 @@ async function chercherRemplir() {
 function confirmerRemplir(e) {
   if (!demande) return;
   aRemplir = e;
-  $("remplir-avertissement").textContent =
-    `Hirzla va remplir l'identifiant et le mot de passe de « ${e.title} » dans « ${demande.app} ».`;
+  $("remplir-avertissement").textContent = t("autofill.warning", { title: e.title, app: demande.app });
   $("remplir-avertissement-cible").textContent = demande.domain ?? demande.package;
   // A site can be stored in the secret, by its exact host (ADR 0092 § 2); an application
   // not yet (§ 3).
   $("remplir-memoriser").hidden = !demande.domain;
-  $("remplir-memoriser-texte").textContent = demande.domain ? `Enregistrer ${demande.domain} pour ce secret` : "";
+  $("remplir-memoriser-texte").textContent = demande.domain ? t("autofill.remember", { domain: demande.domain }) : "";
   input("remplir-memoriser-case").checked = true;
   erreur($("remplir-confirmation"), null);
   $("remplir-choix").hidden = true;
@@ -319,7 +323,7 @@ async function remplir(e, confirme) {
     return;
   }
   // The form is filled either way: only the storing failed (read-only shared locker, 32 URLs).
-  if (memoriser && !enregistre) annoncer("La cible n'a pas été enregistrée pour ce secret.");
+  if (memoriser && !enregistre) annoncer(t("autofill.notRemembered"));
   // Hirzla left the front; the next time it shows, it is the list again.
   demande = null;
   aRemplir = null;
@@ -405,7 +409,7 @@ $("form-lien").addEventListener("submit", (ev) => {
       alias: nouveauNom,
     });
     $("rejoindre-code-valeur").textContent = grouper(code);
-    $("rejoindre-attente").textContent = "En attente du poste…";
+    $("rejoindre-attente").textContent = t("join.waiting");
     erreur($("rejoindre-code"), null);
     etape("rejoindre-code");
     rejoindreActif = true;
@@ -430,7 +434,7 @@ async function relever() {
     // A network loss (screen off, application in the background) is not the end: the
     // package waits 10 minutes in the mailbox. Anything else stops.
     if (e && typeof e === "object" && "code" in e && e.code === "server_unreachable") {
-      $("rejoindre-attente").textContent = "Réseau indisponible, nouvel essai…";
+      $("rejoindre-attente").textContent = t("join.retrying");
       releve = setTimeout(relever, 3000);
       return;
     }
@@ -439,7 +443,7 @@ async function relever() {
     $("rejoindre-attente").textContent = "";
     return;
   }
-  $("rejoindre-attente").textContent = "En attente du poste…";
+  $("rejoindre-attente").textContent = t("join.waiting");
   releve = setTimeout(relever, 2000);
 }
 
@@ -467,9 +471,7 @@ $("form-rejoindre-mdp").addEventListener("submit", (ev) => {
     input("rejoindre-confirmation").value = "";
     synchronise = false;
     annoncer(
-      nouveauNom === null
-        ? "Coffre créé. Votre poste ajoute ce téléphone à vos casiers partagés."
-        : "Coffre créé et inscrit. Ouvrez-le avec son mot de passe.",
+      nouveauNom === null ? t("join.done") : t("join.doneOther"),
     );
     nouveauNom = null;
     await demarrer();
@@ -537,7 +539,7 @@ async function afficherCoffres() {
     const forme = document.createElement("span");
     forme.className = ouvert ? "forme forme-rond" : "forme forme-carre";
     disque.append(forme);
-    const sous = [ouvert ? "Ouvert" : "Verrouillé", c.active ? "affiché" : null, c.default ? "par défaut" : null]
+    const sous = [ouvert ? t("vaults.unlocked") : t("vaults.locked"), c.active ? t("vaults.shown") : null, c.default ? t("vaults.default") : null]
       .filter(Boolean).join(" · ");
     ul.append(ligne(disque, c.alias, sous, () => void choisirCoffre(c)));
   }
@@ -577,7 +579,7 @@ $("coffres-verrouiller").addEventListener("click", async () => {
   try {
     await invoke("lock_all");
     synchronise = false;
-    annoncer("Tous les coffres sont verrouillés.");
+    annoncer(t("vaults.allLocked"));
   } catch (e) {
     annoncer(message(e));
   }
@@ -608,7 +610,7 @@ $("form-nouveau").addEventListener("submit", (ev) => {
     input("nouveau-mdp").value = "";
     input("nouveau-confirmation").value = "";
     synchronise = false;
-    annoncer("Coffre créé. Ouvrez-le avec son mot de passe.");
+    annoncer(t("newVault.done"));
     await demarrer();
   });
 });
@@ -616,7 +618,7 @@ $("form-nouveau").addEventListener("submit", (ev) => {
 $("nouveau-rejoindre").addEventListener("click", () => {
   const nom = input("nouveau-nom").value.trim();
   if (!nom) {
-    erreur($("form-nouveau"), { message: "Donnez un nom à ce coffre." });
+    erreur($("form-nouveau"), { message: t("newVault.nameMissing") });
     return;
   }
   input("nouveau-mdp").value = "";
@@ -696,7 +698,7 @@ $("liste-ajouter").addEventListener("click", () => {
 });
 
 /** @param {Casier} c */
-const portee = (c) => (c.personal ? "Ce téléphone seulement" : "Partagé");
+const portee = (c) => (c.personal ? t("add.scopePersonal") : t("add.scopeShared"));
 
 /** Shows the chosen locker in its field. */
 function montrerCasier() {
@@ -709,8 +711,8 @@ function montrerCasier() {
 $("ajout-casier-bouton").addEventListener("click", () => {
   const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
   ouvrirFeuille(
-    "Casier",
-    "Où ranger ce secret. Un casier partagé est aussi lu par les autres membres qui y ont accès.",
+    t("common.locker"),
+    t("add.lockerHelp"),
     casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c), icone: "casier" })),
     select.value,
     (v) => {
@@ -731,10 +733,10 @@ $("liste-reglages").addEventListener("click", async () => {
   input("empreinte-mdp").value = "";
   erreur($("form-empreinte"), null);
   $("empreinte-etat").textContent = etat.fingerprint
-    ? "L'empreinte ouvre ce coffre."
+    ? t("settings.fingerprintOn")
     : etat.can_enrol
-      ? "L'empreinte n'est pas encore ajoutée."
-      : "Ce téléphone ne permet pas l'empreinte : il faut la puce StrongBox et une empreinte enregistrée dans les réglages d'Android.";
+      ? t("settings.fingerprintOff")
+      : t("settings.fingerprintUnsupported");
   $("empreinte-ajout").hidden = etat.fingerprint || !etat.can_enrol;
   await afficherSaisie();
   await afficherAppareil();
@@ -761,7 +763,7 @@ function masquer() {
   const b = $("detail-afficher");
   $("detail-mdp").textContent = "••••••••••••";
   b.setAttribute("aria-pressed", "false");
-  b.setAttribute("aria-label", "Afficher le mot de passe");
+  b.setAttribute("aria-label", t("detail.show"));
   changerIcone(b, "oeil");
 }
 
@@ -785,7 +787,7 @@ $("detail-afficher").addEventListener("click", async () => {
     });
     $("detail-mdp").textContent = v;
     b.setAttribute("aria-pressed", "true");
-    b.setAttribute("aria-label", "Masquer le mot de passe");
+    b.setAttribute("aria-label", t("detail.hide"));
     changerIcone(b, "oeil-barre");
   } catch (e) {
     annoncer(message(e));
@@ -811,7 +813,7 @@ async function copier(field, b) {
       b.classList.remove("copie");
       changerIcone(b, "copier");
     }, 1600));
-    annoncer(`Copié. Effacé du presse-papiers dans ${delai} s.`);
+    annoncer(t("detail.copied", { s: delai }));
   } catch (e) {
     annoncer(message(e));
   }
@@ -838,7 +840,7 @@ $("form-ajout").addEventListener("submit", (ev) => {
       },
     });
     input("ajout-mdp").value = "";
-    annoncer("Secret enregistré.");
+    annoncer(t("add.saved"));
     await afficherListe();
   });
 });
@@ -977,10 +979,10 @@ async function afficherSaisie() {
   try {
     const s = await invoke("autofill_state");
     $("saisie-etat").textContent = !s.supported
-      ? "Ce téléphone ne permet pas la saisie automatique."
+      ? t("settings.autofillUnsupported")
       : s.enabled
-        ? "Hirzla est le service de saisie automatique de ce téléphone."
-        : "Hirzla n'est pas encore le service de saisie automatique de ce téléphone.";
+        ? t("settings.autofillOn")
+        : t("settings.autofillOff");
     bouton.hidden = !s.supported || s.enabled;
   } catch (e) {
     $("saisie-etat").textContent = message(e);
@@ -1017,7 +1019,7 @@ $("form-empreinte").addEventListener("submit", (ev) => {
   occupe(form, async () => {
     await invoke("enroll_fingerprint", { password: input("empreinte-mdp").value });
     input("empreinte-mdp").value = "";
-    annoncer("Empreinte ajoutée.");
+    annoncer(t("settings.fingerprintAdded"));
     await afficherListe();
   });
 });
@@ -1037,7 +1039,7 @@ function quitterSuppression() {
 $("reglages-supprimer").addEventListener("click", () => {
   if (!etat) return;
   const confirmer = /** @type {HTMLButtonElement} */ ($("suppression-confirmer"));
-  $("suppression-titre").textContent = etat.alias ? `Supprimer « ${etat.alias} »` : "Supprimer ce coffre";
+  $("suppression-titre").textContent = etat.alias ? t("erase.titleAlias", { alias: etat.alias }) : t("erase.title");
   $("suppression-serveur").hidden = !etat.joined;
   $("suppression-preuve").hidden = true;
   $("suppression-boutons").hidden = true;
@@ -1048,16 +1050,16 @@ $("reglages-supprimer").addEventListener("click", () => {
   let reste = ATTENTE_SUPPRESSION;
   confirmer.hidden = false;
   confirmer.disabled = true;
-  confirmer.textContent = `Supprimer (${reste})`;
+  confirmer.textContent = t("erase.countdown", { n: reste });
   clearInterval(decompte);
   decompte = setInterval(() => {
     reste -= 1;
     if (reste > 0) {
-      confirmer.textContent = `Supprimer (${reste})`;
+      confirmer.textContent = t("erase.countdown", { n: reste });
       return;
     }
     clearInterval(decompte);
-    confirmer.textContent = "Supprimer";
+    confirmer.textContent = t("erase.confirm");
     confirmer.disabled = false;
   }, 1000);
   montrer("suppression");
@@ -1079,14 +1081,14 @@ function supprimer(motDePasse) {
       await invoke("erase_vault", { password: motDePasse });
     } catch (e) {
       // The vault was locked by this confirmation; the screen stays to try again.
-      throw { message: `${message(e)} Rien n'a été supprimé.` };
+      throw { message: t("erase.failed", { error: message(e) }) };
     }
     quitterSuppression();
     casiers = [];
     courant = null;
     synchronise = false;
     $("liste").replaceChildren();
-    annoncer("Coffre supprimé de ce téléphone.");
+    annoncer(t("erase.done"));
     await demarrer();
   });
 }
@@ -1095,7 +1097,7 @@ $("form-suppression").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const mdp = input("suppression-mdp").value;
   if (!mdp) {
-    erreur($("form-suppression"), { message: "Saisissez le mot de passe maître." });
+    erreur($("form-suppression"), { message: t("erase.enterPassword") });
     return;
   }
   supprimer(mdp);

@@ -12,5 +12,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": ["ui/js/**/*.js", "ui/locales/**/*.js"]
+  "include": ["ui/js/**/*.js", "ui/locales/**/*.js", "../mobile/ui/js/**/*.js", "../mobile/ui/locales/**/*.js"]
 }

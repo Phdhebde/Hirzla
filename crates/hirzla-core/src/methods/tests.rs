@@ -3,49 +3,22 @@
 //! format, and a log that never holds what the requests carried.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
-use std::io::Write;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
-use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
-use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_keystore::unlock::software::{Next, SoftwareFactor};
 use hirzla_keystore::unlock::{FactorKind, UnlockFactor};
-use zeroize::Zeroizing;
 
 use super::proto::{
     is_method_request, MethodCode, MethodEntry, MethodOp, MethodReply, MethodRequest,
 };
 use super::service::{run_gesture, MethodRefusal, Prepared};
-use crate::events::{LockReason, Log};
-use crate::proto::{ErrorCode, KdfParams, Reply, Request};
-use crate::service::{Config, Core};
+use crate::events::LockReason;
+use crate::proto::{ErrorCode, Reply, Request};
+use crate::service::Core;
+use crate::test_support::{init, new_core, tempdir, z, Sink, PASSWORD};
 
-const PASSWORD: &str = "maître-mot-de-passe-de-test";
 const PIN: &str = "4862";
-
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Sink {
-    fn text(&self) -> String {
-        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
 
 struct Fixture {
     _dir: tempfile::TempDir,
@@ -58,36 +31,14 @@ struct Fixture {
 
 /// A core with a new, open vault and the three simulated factors.
 fn fixture() -> Fixture {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    let dir = tempfile::tempdir_in(base).unwrap();
-    let sink = Sink::default();
-    let log = Arc::new(Log::new(Box::new(sink.clone())));
-    let config = Config {
-        vault_path: dir.path().join("coffre.hirzla"),
-        auto_lock: None,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
-    };
-    let mut core = Core::new(config, log);
+    let dir = tempdir();
+    let (mut core, sink) = new_core(dir.path());
     let hello = Arc::new(SoftwareFactor::new(FactorKind::WindowsHello));
     let enclave = Arc::new(SoftwareFactor::new(FactorKind::SecureEnclave));
     let fido = Arc::new(SoftwareFactor::new(FactorKind::Fido2));
     let factors: Vec<Arc<dyn UnlockFactor>> = vec![hello.clone(), enclave.clone(), fido.clone()];
     core.set_unlock_factors(factors);
-    core.handle(Request::Init {
-        password: z(PASSWORD),
-        kdf: Some(KdfParams {
-            m_kib: MIN_M_KIB,
-            t: MIN_T,
-            p: 1,
-        }),
-    })
-    .unwrap();
+    init(&mut core);
     Fixture {
         _dir: dir,
         core,
@@ -1024,6 +975,6 @@ fn erase_forgets_the_hardware_keys() {
     assert_eq!(f.hello.key_count(), 0);
     assert_eq!(f.enclave.key_count(), 0);
     assert!(!f.core.config.vault_path.exists());
-    let log = String::from_utf8(f.sink.0.lock().unwrap().clone()).unwrap();
+    let log = f.sink.text();
     assert!(log.contains("event=vault_erased"));
 }

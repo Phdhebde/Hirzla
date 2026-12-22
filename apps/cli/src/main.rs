@@ -125,6 +125,15 @@ fn client_message(e: &ClientError) -> String {
     }
 }
 
+/// The reply of a request of a family, or the text of its refusal (`refusal`) or of the
+/// client error.
+fn family<T, C>(
+    result: Result<Result<T, C>, ClientError>,
+    refusal: impl FnOnce(C) -> String,
+) -> Result<T, String> {
+    result.map_err(|e| client_message(&e))?.map_err(refusal)
+}
+
 fn registry_message(e: RegistryError) -> String {
     match e {
         RegistryError::Malformed => tr!("registry.malformed"),
@@ -178,13 +187,7 @@ fn hardening_name(s: HardeningStatus) -> String {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes.iter().fold(String::new(), |mut s, b| {
-        let _ = write!(s, "{b:02x}");
-        s
-    })
-}
+use hirzla_crypto::util::to_hex as hex;
 
 fn field_by_name(name: &str) -> Result<Field, String> {
     match name {

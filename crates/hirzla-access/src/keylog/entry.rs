@@ -2,8 +2,7 @@
 //! proofs.
 
 use hirzla_crypto::sign::{Domain, ServerDomain, ServerSigningKey, Signature, VerifyingKey};
-use hirzla_crypto::util::sha384;
-use hirzla_vault::cbor::{self, array_max, fixed, uint, uint_in, CborError, Fields, Value};
+use hirzla_vault::cbor::{self, array_max, fixed, id, uint, uint_in, CborError, Fields, Value};
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys, OpId};
 
 use super::merkle::{self, Sha384, MAX_PROOF_LEN};
@@ -13,10 +12,6 @@ use crate::{AccessError, KeyLogFailure};
 
 /// Most items in a [`KeyLogProof`].
 pub const MAX_PROOF_ITEMS: usize = 65;
-
-fn id(v: &Value) -> Result<Id16, CborError> {
-    fixed::<16>(v)
-}
 
 /// What an entry records (`transparence.md` § 3.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -83,7 +78,7 @@ pub struct KeyLogEntry {
 /// # Errors
 /// [`AccessError::Malformed`].
 pub fn member_keys_object(keys: &MemberKeys) -> Result<[u8; 48], AccessError> {
-    Ok(sha384(&cbor::encode(&keys.to_value())?))
+    Ok(cbor::object_hash(&keys.to_value())?)
 }
 
 /// SHA-384 of the complete `CBOR(DeviceCert)`.
@@ -91,7 +86,7 @@ pub fn member_keys_object(keys: &MemberKeys) -> Result<[u8; 48], AccessError> {
 /// # Errors
 /// [`AccessError::Malformed`].
 pub fn device_cert_object(cert: &DeviceCert) -> Result<[u8; 48], AccessError> {
-    Ok(sha384(&cbor::encode(&cert.to_value())?))
+    Ok(cbor::object_hash(&cert.to_value())?)
 }
 
 /// SHA-384 of the complete `CBOR(DeviceRevocation)`.
@@ -99,7 +94,7 @@ pub fn device_cert_object(cert: &DeviceCert) -> Result<[u8; 48], AccessError> {
 /// # Errors
 /// [`AccessError::Malformed`].
 pub fn revocation_object(rev: &DeviceRevocation) -> Result<[u8; 48], AccessError> {
-    Ok(sha384(&cbor::encode(&rev.to_value())?))
+    Ok(cbor::object_hash(&rev.to_value())?)
 }
 
 impl KeyLogEntry {

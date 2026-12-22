@@ -2,37 +2,11 @@
 //! restoration.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::path::PathBuf;
-
 use super::*;
 use crate::model::{RecoveryParams, UNLOCK_RECOVERY};
 use crate::secret::{CustomField, Field, SetKind, SetValue};
+use crate::test_support::{cost, new_vault, PASSWORD};
 use hirzla_crypto::shamir::SignedShare;
-
-const PASSWORD: &str = "correct horse battery staple";
-
-fn cost() -> KdfCost {
-    KdfCost::Params {
-        m_kib: password::MIN_M_KIB,
-        t: password::MIN_T,
-        p: 1,
-    }
-}
-
-fn new_vault() -> (tempfile::TempDir, PathBuf, Vault) {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    let dir = tempfile::tempdir_in(base).unwrap();
-    let path = dir.path().join("test.hirzla");
-    let options = CreateOptions {
-        device_label: "test device".into(),
-        personal_locker_name: "Personnel".into(),
-        kdf: cost(),
-    };
-    let v = Vault::create(&path, PASSWORD, &options).unwrap();
-    (dir, path, v)
-}
 
 fn text_of(b: &SecretBody, f: Field) -> String {
     match b.fields.get(&f).map(|e| &e.value) {

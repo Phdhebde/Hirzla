@@ -10,7 +10,8 @@ use hirzla_vault::secret::Field;
 use hirzla_vault::MAX_SHARE_FILE;
 use zeroize::Zeroizing;
 
-use crate::proto::{field_from_u64, ApiValue, ErrorCode, MAX_PASSWORD, MAX_TEXT};
+use crate::proto::wire;
+use crate::proto::{field_from_u64, peek_op, ApiValue, ErrorCode, MAX_PASSWORD, MAX_TEXT};
 
 /// Version of the protocol that carries the Self-mode operations.
 pub const SELF_VERSION: u64 = 5;
@@ -29,78 +30,35 @@ const MAX_VERSION_FIELDS: usize = 64;
 /// Longest title or user name in `History` (the vault's limits are lower).
 const MAX_INDEX_TEXT: usize = 64 * 1024;
 
-/// Self-mode operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SelfOp {
-    /// The system goes to sleep or locks the session.
-    SystemEvent = 60,
-    /// Settings of the vault.
-    GetSettings = 61,
-    /// Change the settings of the vault.
-    SetSettings = 62,
-    /// Change the master password.
-    ChangePassword = 63,
-    /// Take a secret out of the trash.
-    RestoreSecret = 64,
-    /// Versions of a secret.
-    History = 65,
-    /// One field of an earlier version.
-    ReadVersion = 66,
-    /// Restore an earlier version.
-    RestoreVersion = 67,
-    /// Whether a recovery kit exists.
-    RecoveryStatus = 68,
-    /// Make a recovery kit.
-    RecoveryCreate = 69,
-    /// Open the vault with recovery shares and set a new password.
-    RecoveryUnlock = 70,
-    /// Remove the recovery kit.
-    RecoveryRemove = 71,
-    /// Import a KeePass KDBX 4 database.
-    ImportKdbx = 72,
-}
-
-impl SelfOp {
-    const ALL: [SelfOp; 13] = [
-        SelfOp::SystemEvent,
-        SelfOp::GetSettings,
-        SelfOp::SetSettings,
-        SelfOp::ChangePassword,
-        SelfOp::RestoreSecret,
-        SelfOp::History,
-        SelfOp::ReadVersion,
-        SelfOp::RestoreVersion,
-        SelfOp::RecoveryStatus,
-        SelfOp::RecoveryCreate,
-        SelfOp::RecoveryUnlock,
-        SelfOp::RecoveryRemove,
-        SelfOp::ImportKdbx,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<SelfOp> {
-        SelfOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            SelfOp::SystemEvent => "system_event",
-            SelfOp::GetSettings => "get_settings",
-            SelfOp::SetSettings => "set_settings",
-            SelfOp::ChangePassword => "change_password",
-            SelfOp::RestoreSecret => "restore_secret",
-            SelfOp::History => "history",
-            SelfOp::ReadVersion => "read_version",
-            SelfOp::RestoreVersion => "restore_version",
-            SelfOp::RecoveryStatus => "recovery_status",
-            SelfOp::RecoveryCreate => "recovery_create",
-            SelfOp::RecoveryUnlock => "recovery_unlock",
-            SelfOp::RecoveryRemove => "recovery_remove",
-            SelfOp::ImportKdbx => "import_kdbx",
-        }
+crate::proto::wire::wire_enum! {
+    /// Self-mode operation codes.
+    pub enum SelfOp {
+        /// The system goes to sleep or locks the session.
+        SystemEvent = 60 => "system_event",
+        /// Settings of the vault.
+        GetSettings = 61 => "get_settings",
+        /// Change the settings of the vault.
+        SetSettings = 62 => "set_settings",
+        /// Change the master password.
+        ChangePassword = 63 => "change_password",
+        /// Take a secret out of the trash.
+        RestoreSecret = 64 => "restore_secret",
+        /// Versions of a secret.
+        History = 65 => "history",
+        /// One field of an earlier version.
+        ReadVersion = 66 => "read_version",
+        /// Restore an earlier version.
+        RestoreVersion = 67 => "restore_version",
+        /// Whether a recovery kit exists.
+        RecoveryStatus = 68 => "recovery_status",
+        /// Make a recovery kit.
+        RecoveryCreate = 69 => "recovery_create",
+        /// Open the vault with recovery shares and set a new password.
+        RecoveryUnlock = 70 => "recovery_unlock",
+        /// Remove the recovery kit.
+        RecoveryRemove = 71 => "recovery_remove",
+        /// Import a KeePass KDBX 4 database.
+        ImportKdbx = 72 => "import_kdbx",
     }
 }
 
@@ -365,15 +323,7 @@ impl std::fmt::Debug for SelfReply {
 /// Whether `frame` is a Self-mode request: its operation code (key 3) is in [`SELF_OPS`].
 #[must_use]
 pub fn is_self_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| SELF_OPS.contains(&op))
+    peek_op(frame).is_some_and(|op| SELF_OPS.contains(&op))
 }
 
 fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, SelfCode> {
@@ -519,15 +469,7 @@ impl SelfRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![
-            (1, Value::Uint(self.version())),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-        ];
-        if let Some(a) = self.args() {
-            e.push((4, a));
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_request(self.version(), id, self.op() as u64, self.args())
     }
 
     /// Strict decoding of a Self-mode request. Returns the identifier (0 if unreadable) with
@@ -548,27 +490,13 @@ impl SelfRequest {
     /// `(id, version, code)`.
     #[allow(clippy::type_complexity)]
     pub fn decode_versioned(frame: &[u8]) -> Result<(u64, u64, SelfRequest), (u64, u64, SelfCode)> {
-        let five = |(id, c)| (id, SELF_VERSION, c);
-        let malformed = SelfCode::General(ErrorCode::Malformed);
-        let v = cbor::decode(frame).map_err(|_| five((0, malformed)))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| five((0, malformed)))?;
-        let id = f.req(2).and_then(uint).map_err(|_| five((0, malformed)))?;
-        let version = f.req(1).and_then(uint).map_err(|_| five((id, malformed)))?;
-        if !SELF_VERSIONS.contains(&version) {
-            return Err(five((id, SelfCode::General(ErrorCode::UnsupportedVersion))));
-        }
-        let op = f
-            .req(3)
-            .and_then(uint)
-            .map_err(|_| (id, version, malformed))?;
-        let op = SelfOp::from_u64(op).ok_or((
-            id,
-            version,
-            SelfCode::General(ErrorCode::UnknownOperation),
-        ))?;
-        Self::decode_args(op, f.opt(4), version)
-            .map(|r| (id, version, r))
-            .map_err(|c| (id, version, c))
+        wire::decode_request_versioned(
+            frame,
+            |v| SELF_VERSIONS.contains(&v),
+            |op, _| SelfOp::from_u64(op),
+            |op, version, args| Self::decode_args(op, args, version),
+        )
+        .map_err(|(id, version, c)| (id, version.unwrap_or(SELF_VERSION), c))
     }
 
     fn decode_args(
@@ -830,39 +758,24 @@ impl SelfReply {
         id: u64,
         result: Result<&SelfReply, (SelfCode, Option<u64>)>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(version)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
-            Err((c, retry_after_s)) => {
-                e.push((3, Value::Uint(c.status())));
+        let (status, body) = match result {
+            Ok(r) => (0, r.body()),
+            Err((c, retry_after_s)) => (
+                c.status(),
                 match c {
-                    SelfCode::General(ErrorCode::UnsupportedVersion) => {
-                        e.push((
-                            4,
-                            Value::map(vec![(
-                                2,
-                                Value::Array(
-                                    SELF_VERSIONS.iter().map(|v| Value::Uint(*v)).collect(),
-                                ),
-                            )]),
-                        ));
-                    }
-                    SelfCode::General(ErrorCode::Throttled) => {
-                        e.push((
-                            4,
-                            Value::map(vec![(1, Value::Uint(retry_after_s.unwrap_or(1)))]),
-                        ));
-                    }
-                    _ => {}
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+                    SelfCode::General(ErrorCode::UnsupportedVersion) => Some(Value::map(vec![(
+                        2,
+                        Value::Array(SELF_VERSIONS.iter().map(|v| Value::Uint(*v)).collect()),
+                    )])),
+                    SelfCode::General(ErrorCode::Throttled) => Some(Value::map(vec![(
+                        1,
+                        Value::Uint(retry_after_s.unwrap_or(1)),
+                    )])),
+                    _ => None,
+                },
+            ),
+        };
+        wire::encode_reply(version, id, status, body)
     }
 
     /// Decodes the reply to a Self-mode request of operation `op` (client side, tests). A
@@ -875,122 +788,120 @@ impl SelfReply {
         op: SelfOp,
         frame: &[u8],
     ) -> Result<(u64, Result<SelfReply, (SelfCode, Option<u64>)>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        if !SELF_VERSIONS.contains(&f.req(1).and_then(uint).map_err(bad)?) {
-            return Err(ErrorCode::Malformed);
-        }
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        let body = f.opt(4);
-        if status != 0 {
-            let code = match status {
-                60 => SelfCode::ImportUnsupported,
-                61 => SelfCode::ImportKeyRejected,
-                62 => SelfCode::ImportMalformed,
-                n => SelfCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
-            };
-            let retry = match (code, body) {
-                (SelfCode::General(ErrorCode::Throttled), Some(b)) => {
-                    let d = Fields::new(b, &[1]).map_err(bad)?;
-                    Some(d.req(1).and_then(uint).map_err(bad)?)
-                }
-                _ => None,
-            };
-            return Ok((id, Err((code, retry))));
-        }
-        let body = || body.ok_or(ErrorCode::Malformed);
-        let reply = match op {
-            SelfOp::SetSettings
-            | SelfOp::ChangePassword
-            | SelfOp::RestoreSecret
-            | SelfOp::RestoreVersion
-            | SelfOp::RecoveryUnlock
-            | SelfOp::RecoveryRemove => {
-                if f.opt(4).is_some() {
-                    return Err(ErrorCode::Malformed);
-                }
-                SelfReply::Done
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            if !SELF_VERSIONS.contains(&r.version) {
+                return Err(ErrorCode::Malformed);
             }
-            SelfOp::SystemEvent => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                SelfReply::SystemEvent {
-                    locked: b.req(1).and_then(boolean).map_err(bad)?,
-                }
-            }
-            SelfOp::GetSettings => SelfReply::Settings(settings_from(body()?).map_err(bad)?),
-            SelfOp::History => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                SelfReply::History(
-                    b.req(1)
-                        .and_then(|l| array_max(l, MAX_VERSIONS))
-                        .map_err(bad)?
-                        .iter()
-                        .map(version_from)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                )
-            }
-            SelfOp::ReadVersion => {
-                let b = Fields::new(body()?, &[1]).map_err(bad)?;
-                let v = b.req(1).map_err(bad)?;
-                SelfReply::Value(match v {
-                    Value::Bool(x) => ApiValue::Bool(*x),
-                    _ => ApiValue::Text(Zeroizing::new(
-                        text_max(v, MAX_TEXT).map_err(bad)?.to_owned(),
-                    )),
-                })
-            }
-            SelfOp::RecoveryStatus => {
-                let b = Fields::new(body()?, &[1, 2, 3, 4]).map_err(bad)?;
-                let present = b.req(1).and_then(boolean).map_err(bad)?;
-                SelfReply::RecoveryStatus(if present {
-                    Some(RecoveryInfo {
-                        kit_id: b.req(2).and_then(fixed::<16>).map_err(bad)?,
-                        threshold: b.req(3).and_then(uint).map_err(bad)?,
-                        count: b.req(4).and_then(uint).map_err(bad)?,
-                    })
-                } else {
-                    if b.opt(2).is_some() || b.opt(3).is_some() || b.opt(4).is_some() {
-                        return Err(ErrorCode::Malformed);
+            let id = r.id;
+            let status = r.status;
+            let body = r.body;
+            if status != 0 {
+                let code = match status {
+                    60 => SelfCode::ImportUnsupported,
+                    61 => SelfCode::ImportKeyRejected,
+                    62 => SelfCode::ImportMalformed,
+                    n => SelfCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
+                };
+                let retry = match (code, body) {
+                    (SelfCode::General(ErrorCode::Throttled), Some(b)) => {
+                        let d = Fields::new(b, &[1]).map_err(bad)?;
+                        Some(d.req(1).and_then(uint).map_err(bad)?)
                     }
-                    None
-                })
+                    _ => None,
+                };
+                return Ok((id, Err((code, retry))));
             }
-            SelfOp::RecoveryCreate => {
-                let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
-                SelfReply::RecoveryKit {
-                    kit_id: b.req(1).and_then(fixed::<16>).map_err(bad)?,
-                    shares: b
-                        .req(2)
-                        .and_then(|l| array_max(l, usize::from(RECOVERY_MAX_COUNT)))
-                        .map_err(bad)?
-                        .iter()
-                        .map(|s| {
-                            bytes_max(s, MAX_SHARE_FILE)
-                                .map(|x| Zeroizing::new(x.to_vec()))
-                                .map_err(bad)
-                        })
-                        .collect::<Result<_, _>>()?,
+            let body = || body.ok_or(ErrorCode::Malformed);
+            let reply = match op {
+                SelfOp::SetSettings
+                | SelfOp::ChangePassword
+                | SelfOp::RestoreSecret
+                | SelfOp::RestoreVersion
+                | SelfOp::RecoveryUnlock
+                | SelfOp::RecoveryRemove => {
+                    r.empty()?;
+                    SelfReply::Done
                 }
-            }
-            SelfOp::ImportKdbx => {
-                let b = Fields::new(body()?, &[1, 2, 3, 4, 5, 6, 7, 8]).map_err(bad)?;
-                let n = |k| b.req(k).and_then(uint).map_err(bad);
-                SelfReply::Imported(ImportReport {
-                    imported: n(1)?,
-                    empty: n(2)?,
-                    recycled: n(3)?,
-                    attachments: n(4)?,
-                    history: n(5)?,
-                    custom_skipped: n(6)?,
-                    totp: n(7)?,
-                    refused: n(8)?,
-                })
-            }
-        };
-        Ok((id, Ok(reply)))
+                SelfOp::SystemEvent => {
+                    let b = Fields::new(body()?, &[1]).map_err(bad)?;
+                    SelfReply::SystemEvent {
+                        locked: b.req(1).and_then(boolean).map_err(bad)?,
+                    }
+                }
+                SelfOp::GetSettings => SelfReply::Settings(settings_from(body()?).map_err(bad)?),
+                SelfOp::History => {
+                    let b = Fields::new(body()?, &[1]).map_err(bad)?;
+                    SelfReply::History(
+                        b.req(1)
+                            .and_then(|l| array_max(l, MAX_VERSIONS))
+                            .map_err(bad)?
+                            .iter()
+                            .map(version_from)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                    )
+                }
+                SelfOp::ReadVersion => {
+                    let b = Fields::new(body()?, &[1]).map_err(bad)?;
+                    let v = b.req(1).map_err(bad)?;
+                    SelfReply::Value(match v {
+                        Value::Bool(x) => ApiValue::Bool(*x),
+                        _ => ApiValue::Text(Zeroizing::new(
+                            text_max(v, MAX_TEXT).map_err(bad)?.to_owned(),
+                        )),
+                    })
+                }
+                SelfOp::RecoveryStatus => {
+                    let b = Fields::new(body()?, &[1, 2, 3, 4]).map_err(bad)?;
+                    let present = b.req(1).and_then(boolean).map_err(bad)?;
+                    SelfReply::RecoveryStatus(if present {
+                        Some(RecoveryInfo {
+                            kit_id: b.req(2).and_then(fixed::<16>).map_err(bad)?,
+                            threshold: b.req(3).and_then(uint).map_err(bad)?,
+                            count: b.req(4).and_then(uint).map_err(bad)?,
+                        })
+                    } else {
+                        if b.opt(2).is_some() || b.opt(3).is_some() || b.opt(4).is_some() {
+                            return Err(ErrorCode::Malformed);
+                        }
+                        None
+                    })
+                }
+                SelfOp::RecoveryCreate => {
+                    let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
+                    SelfReply::RecoveryKit {
+                        kit_id: b.req(1).and_then(fixed::<16>).map_err(bad)?,
+                        shares: b
+                            .req(2)
+                            .and_then(|l| array_max(l, usize::from(RECOVERY_MAX_COUNT)))
+                            .map_err(bad)?
+                            .iter()
+                            .map(|s| {
+                                bytes_max(s, MAX_SHARE_FILE)
+                                    .map(|x| Zeroizing::new(x.to_vec()))
+                                    .map_err(bad)
+                            })
+                            .collect::<Result<_, _>>()?,
+                    }
+                }
+                SelfOp::ImportKdbx => {
+                    let b = Fields::new(body()?, &[1, 2, 3, 4, 5, 6, 7, 8]).map_err(bad)?;
+                    let n = |k| b.req(k).and_then(uint).map_err(bad);
+                    SelfReply::Imported(ImportReport {
+                        imported: n(1)?,
+                        empty: n(2)?,
+                        recycled: n(3)?,
+                        attachments: n(4)?,
+                        history: n(5)?,
+                        custom_skipped: n(6)?,
+                        totp: n(7)?,
+                        refused: n(8)?,
+                    })
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }
 

@@ -6,8 +6,8 @@
 use zeroize::Zeroizing;
 
 use crate::cbor::{
-    self, array_max, boolean, check_sorted, fixed, text_max, uint, uint_in, CborError, Fields,
-    Value,
+    self, array_max, boolean, bytes_exact, check_sorted, fixed, id, op_id, text_max, uint, uint_in,
+    CborError, Fields, Value,
 };
 
 /// 16-byte random identifier.
@@ -47,21 +47,6 @@ pub const MAX_OPERATION_LEN: usize = 4 * 1024 * 1024;
 pub const MAX_OPERATION_ITEMS: usize = 1 << 19;
 /// Most dependencies of an operation (§ 7.2).
 pub const MAX_DEPS: usize = 256;
-
-fn id(v: &Value) -> Result<Id16, CborError> {
-    fixed::<16>(v)
-}
-
-fn op_id(v: &Value) -> Result<OpId, CborError> {
-    fixed::<48>(v)
-}
-
-fn bytes_exact(v: &Value, len: usize) -> Result<Vec<u8>, CborError> {
-    match v {
-        Value::Bytes(b) if b.len() == len => Ok(b.clone()),
-        _ => Err(CborError::Malformed),
-    }
-}
 
 /// A sorted array of operation identifiers.
 pub fn op_ids_value(ids: &[OpId]) -> Result<Value, CborError> {

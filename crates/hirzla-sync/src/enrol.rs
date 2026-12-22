@@ -16,7 +16,7 @@
 
 use hirzla_crypto::envelope::{self, KeyEnvelope};
 use hirzla_crypto::kem;
-use hirzla_crypto::sign::{DeviceDomain, DeviceSigningKey, Signature, VerifyingKey};
+use hirzla_crypto::sign::{DeviceDomain, DeviceSigningKey, VerifyingKey};
 use hirzla_crypto::sym::SymmetricKey;
 use hirzla_crypto::util::{constant_time_eq, random_array, sha384};
 use hirzla_vault::cbor::{self, bytes_max, uint, uint_in, Fields, Value};
@@ -24,9 +24,11 @@ use hirzla_vault::model::{lens, DeviceCert, Id16, KeyEnvelopeEntry, MemberKeys, 
 use zeroize::Zeroizing;
 
 use crate::codec::{
-    aad, bytes_exact, encode_public, id, key_id, seal_padded, unseal_padded, verify_device_cert,
+    aad, bytes_exact, encode_public, id, key_id, seal_padded, sign_entries, unseal_padded,
+    verify_device_cert, verify_sig,
 };
 use crate::device::{envelope_with_context, LocalDevice};
+use crate::text::{base32_prefix, BASE32};
 use crate::SyncError;
 
 /// Label of the KEM context, the associated data and the signature (§ 14, step 4).
@@ -39,8 +41,6 @@ pub const CODE_LEN: usize = 20;
 pub const MAX_REQUEST_LEN: usize = 8 * 1024;
 /// Largest encoded package (the mailbox carries at most 64 KiB, § 11.5).
 pub const MAX_PACKAGE_LEN: usize = 64 * 1024;
-
-const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 /// The control code of an enrolment request: the first 20 characters of
 /// `base32(SHA-384(CBOR({1: device_id, 2: sig, 3: kem})))`, the hash of the request dropped
@@ -55,23 +55,7 @@ pub fn control_code(device: &Id16, sig: &[u8], kem: &[u8]) -> Result<String, Syn
         (2, Value::bytes(sig)),
         (3, Value::bytes(kem)),
     ]);
-    let digest = sha384(&encode_public(&v)?);
-    let mut out = String::with_capacity(CODE_LEN);
-    let mut acc: u32 = 0;
-    let mut bits = 0;
-    for b in digest {
-        acc = (acc << 8) | u32::from(b);
-        bits += 8;
-        while bits >= 5 && out.len() < CODE_LEN {
-            bits -= 5;
-            out.push(char::from(BASE32[((acc >> bits) & 31) as usize]));
-        }
-        acc &= (1 << bits) - 1;
-        if out.len() == CODE_LEN {
-            break;
-        }
-    }
-    Ok(out)
+    Ok(base32_prefix(&sha384(&encode_public(&v)?), CODE_LEN))
 }
 
 /// A control code as typed: spaces and dashes removed, upper case, exactly 20 base32
@@ -235,17 +219,14 @@ pub fn seal_package(
     let env = envelope_with_context(&ctx, cert, &key)?;
     let plain = cbor::encode(&content_value(&content))?;
     let sealed = seal_padded(&key, &ctx, &plain)?;
-    let mut entries = vec![
+    let entries = vec![
         (1, Value::Uint(1)),
         (2, env.to_value()),
         (3, Value::bytes(&sealed)),
         (5, issuer.cert().to_value()),
     ];
-    let signed = encode_public(&Value::map(entries.clone()))?;
-    let sig = issuer.sign(DeviceDomain::DeviceEnrol, &signed)?;
-    entries.push((4, Value::bytes(&sig)));
-    entries.sort_by_key(|(k, _)| *k);
-    encode_public(&Value::map(entries))
+    // The canonical encoding sorts the keys: the signature lands at key 4, between 3 and 5.
+    sign_entries(issuer, DeviceDomain::DeviceEnrol, entries, 4)
 }
 
 /// A device being enrolled: its identifier and private keys, drawn once, kept in memory
@@ -331,13 +312,12 @@ impl PendingDevice {
             (3, Value::bytes(&sealed)),
             (5, issuer.to_value()),
         ]))?;
-        VerifyingKey::from_bytes(&issuer.sig)?
-            .verify(
-                hirzla_crypto::sign::Domain::DeviceEnrol,
-                &signed,
-                &Signature::from_bytes(&sig)?,
-            )
-            .map_err(|_| SyncError::Crypto)?;
+        verify_sig(
+            &issuer.sig,
+            hirzla_crypto::sign::Domain::DeviceEnrol,
+            &signed,
+            &sig,
+        )?;
         let member = &content.member;
         if issuer.member != member.member
             || content.cert.member != member.member

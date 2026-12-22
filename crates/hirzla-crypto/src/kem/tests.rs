@@ -275,7 +275,7 @@ fn private_key_must_match_its_public_key() {
 fn tampered_mlkem_private_key_fails_the_fips_203_check() {
     let sk = PrivateKey::generate().unwrap();
     let bytes = sk.to_bytes().unwrap();
-    let dk_start = SUITE_LEN + ECDH_SCALAR_LEN;
+    let dk_start = SuiteId::LEN + ECDH_SCALAR_LEN;
     // One byte of the embedded ek, one byte of the embedded H(ek).
     for offset in [MLKEM_DK_EK_OFFSET + 7, MLKEM_DK_HASH_OFFSET + 3] {
         let mut s = bytes.to_vec();
@@ -461,7 +461,7 @@ fn public_key_with_an_invalid_mlkem_key_is_rejected() {
         .filter(|r| field(r, "passed") == [0])
     {
         let mut pk = sk.public_key().as_bytes().to_vec();
-        pk[SUITE_LEN + ECDH_POINT_LEN..].copy_from_slice(&field(r, "ek"));
+        pk[SuiteId::LEN + ECDH_POINT_LEN..].copy_from_slice(&field(r, "ek"));
         assert_eq!(
             PublicKey::from_bytes(&pk).err(),
             Some(Error::InvalidEncoding),
@@ -544,4 +544,39 @@ fn frozen_hybrid_vector() {
 fn hex_helper_round_trips() {
     assert_eq!(hex("00ff10"), vec![0x00, 0xff, 0x10]);
     assert_eq!(to_hex(&[0xab, 0x01]), "ab01");
+}
+
+#[test]
+fn private_key_parts_round_trip() {
+    let sk = PrivateKey::generate().unwrap();
+    let other = PrivateKey::generate().unwrap();
+    let (scalar, dk) = sk.to_parts().unwrap();
+    assert_eq!(dk.len(), MLKEM_DK_LEN);
+    // The parts are the encoding without the suite, in order.
+    let bytes = sk.to_bytes().unwrap();
+    assert_eq!(
+        &bytes[..],
+        &[&SuiteId::V1.to_be_bytes()[..], &scalar[..], &dk[..]].concat()[..]
+    );
+    let reloaded = PrivateKey::from_parts(&scalar, &dk, sk.public_key()).unwrap();
+    assert_eq!(reloaded.to_bytes().unwrap(), bytes);
+    let (ct, ss) = encapsulate(sk.public_key(), CONTEXT).unwrap();
+    assert_eq!(
+        reloaded.decapsulate(&ct, CONTEXT).unwrap().as_bytes(),
+        ss.as_bytes()
+    );
+    // Same checks as from_bytes: wrong public key, mixed parts, truncated key.
+    assert_eq!(
+        PrivateKey::from_parts(&scalar, &dk, other.public_key()).err(),
+        Some(Error::InvalidKey)
+    );
+    let (_, other_dk) = other.to_parts().unwrap();
+    assert_eq!(
+        PrivateKey::from_parts(&scalar, &other_dk, sk.public_key()).err(),
+        Some(Error::InvalidKey)
+    );
+    assert_eq!(
+        PrivateKey::from_parts(&scalar, &dk[1..], sk.public_key()).err(),
+        Some(Error::InvalidKey)
+    );
 }

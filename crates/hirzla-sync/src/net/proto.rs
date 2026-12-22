@@ -12,7 +12,10 @@
 use std::io::{Read, Write};
 
 use hirzla_crypto::sign::{ServerDomain, ServerSigningKey, Signature, VerifyingKey};
-use hirzla_vault::cbor::{self, array_max, bytes_max, fixed, uint, uint_in, Fields, Value};
+use hirzla_vault::cbor::{
+    self, array_max, bytes_exact as exact, bytes_max, fixed, id, op_id, uint, uint_in, Fields,
+    Value,
+};
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys, OpId};
 
 use zeroize::Zeroize;
@@ -25,8 +28,7 @@ use crate::wire::OpItem;
 pub const ALPN: &[u8] = b"hirzla/1";
 /// Protocol version.
 pub const VERSION: u64 = 1;
-/// Largest frame (§ 11.2).
-pub const MAX_FRAME: usize = 16 * 1024 * 1024;
+pub use crate::frame::{Message, EXPORTER_LEN, MAX_FRAME};
 /// Most CBOR items a frame sent to the server may decode to, containers and map keys
 /// included (§ 11.2, ADR 0093). Counted while decoding: a frame over it is refused before its
 /// value is built.
@@ -58,8 +60,6 @@ pub const MAX_PULL: u64 = 1000;
 pub const MAX_MAILBOX_BLOB: usize = 64 * 1024;
 /// Label of the TLS exporter (§ 11.3).
 pub const EXPORTER_LABEL: &[u8] = b"EXPORTER-hirzla-v1-auth";
-/// Length of the TLS exporter output (§ 11.3).
-pub const EXPORTER_LEN: usize = 48;
 
 /// Message types (§ 11.3, § 11.5, `transparence.md` § 4, ADR 0028).
 #[allow(missing_docs)]
@@ -157,24 +157,7 @@ pub mod code {
 // Frames
 // -----------------------------------------------------------------------------------------
 
-/// `Message` = `{1: type, 2: req, 3: body}` (§ 11.2).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Message {
-    /// Type.
-    pub kind: u64,
-    /// Request number; 0 for a spontaneous server message.
-    pub req: u64,
-    /// Body, a map.
-    pub body: Value,
-}
-
 impl Message {
-    /// A message.
-    #[must_use]
-    pub fn new(kind: u64, req: u64, body: Value) -> Self {
-        Message { kind, req, body }
-    }
-
     /// `Error` (40) answering `req`.
     #[must_use]
     pub fn error(req: u64, code: u64) -> Self {
@@ -189,53 +172,6 @@ impl Message {
         }
         let f = Fields::new(&self.body, &[1]).ok()?;
         uint(f.req(1).ok()?).ok()
-    }
-
-    /// Canonical encoding of the frame, length prefix included.
-    ///
-    /// # Errors
-    /// [`NetError::Malformed`] if the body does not encode or the frame is too large.
-    pub fn to_frame(&self) -> Result<Vec<u8>, NetError> {
-        let enc = cbor::encode(&Value::map(vec![
-            (1, Value::Uint(self.kind)),
-            (2, Value::Uint(self.req)),
-            (3, self.body.clone()),
-        ]))?;
-        if enc.len() > MAX_FRAME {
-            return Err(NetError::Malformed);
-        }
-        let len = u32::try_from(enc.len()).map_err(|_| NetError::Malformed)?;
-        let mut out = Vec::with_capacity(4 + enc.len());
-        out.extend_from_slice(&len.to_be_bytes());
-        out.extend_from_slice(&enc);
-        Ok(out)
-    }
-
-    /// Strict decoding of a frame body (without its length prefix) that holds at most
-    /// `max_items` CBOR items: [`MAX_ITEMS_TO_SERVER`] for a frame a server reads,
-    /// [`MAX_ITEMS_FROM_SERVER`] for a frame a device reads.
-    ///
-    /// # Errors
-    /// [`NetError::Malformed`], also above the budget.
-    pub fn decode(bytes: &[u8], max_items: usize) -> Result<Self, NetError> {
-        let mut v = cbor::decode_bounded(bytes, max_items)?;
-        let (kind, req) = {
-            let f = Fields::new(&v, &[1, 2, 3])?;
-            if !matches!(f.req(3)?, Value::Map(_)) {
-                return Err(NetError::Malformed);
-            }
-            (uint(f.req(1)?)?, uint(f.req(2)?)?)
-        };
-        // Take the body out instead of cloning it: a copy would double the memory held.
-        let Value::Map(entries) = &mut v else {
-            return Err(NetError::Malformed);
-        };
-        let body = entries
-            .iter_mut()
-            .find(|(k, _)| *k == Value::Uint(3))
-            .map(|(_, b)| std::mem::replace(b, Value::Null))
-            .ok_or(NetError::Malformed)?;
-        Ok(Message { kind, req, body })
     }
 }
 
@@ -263,7 +199,7 @@ pub fn read_message<R: Read>(r: &mut R) -> Result<Message, NetError> {
     }
     let mut buf = vec![0u8; len];
     r.read_exact(&mut buf)?;
-    Message::decode(&buf, MAX_ITEMS_FROM_SERVER)
+    Ok(Message::decode(&buf, MAX_ITEMS_FROM_SERVER)?)
 }
 
 /// Accumulates bytes read without blocking and cuts them into frames.
@@ -340,7 +276,7 @@ impl FrameBuffer {
         self.buf.spare_capacity_mut()[..before - after]
             .iter_mut()
             .for_each(|b| *b = std::mem::MaybeUninit::new(0));
-        m.map(Some)
+        Ok(Some(m?))
     }
 }
 
@@ -354,31 +290,12 @@ impl Drop for FrameBuffer {
 // Small helpers
 // -----------------------------------------------------------------------------------------
 
-fn id(v: &Value) -> Result<Id16, NetError> {
-    Ok(fixed::<16>(v)?)
-}
-
-fn op_id(v: &Value) -> Result<OpId, NetError> {
-    Ok(fixed::<48>(v)?)
-}
-
 fn bytes(v: &Value, max: usize) -> Result<Vec<u8>, NetError> {
     Ok(bytes_max(v, max)?.to_vec())
 }
 
-fn exact(v: &Value, len: usize) -> Result<Vec<u8>, NetError> {
-    match v {
-        Value::Bytes(b) if b.len() == len => Ok(b.clone()),
-        _ => Err(NetError::Malformed),
-    }
-}
-
 fn boolean(v: &Value) -> Result<bool, NetError> {
     Ok(cbor::boolean(v)?)
-}
-
-fn encode(v: &Value) -> Result<Vec<u8>, NetError> {
-    Ok(cbor::encode(v)?.to_vec())
 }
 
 // -----------------------------------------------------------------------------------------
@@ -443,14 +360,14 @@ pub fn transcript(
     member: &Id16,
     device: &Id16,
 ) -> Result<Vec<u8>, NetError> {
-    encode(&Value::map(vec![
+    Ok(cbor::encode_public(&Value::map(vec![
         (1, Value::bytes(exporter)),
         (2, Value::bytes(client_nonce)),
         (3, Value::bytes(server_nonce)),
         (4, Value::bytes(server_id)),
         (5, Value::bytes(member)),
         (6, Value::bytes(device)),
-    ]))
+    ]))?)
 }
 
 /// `HelloAck` (2).
@@ -748,7 +665,10 @@ impl Receipt {
             sig: Vec::new(),
         };
         r.sig = key
-            .sign(ServerDomain::Receipt, &encode(&r.signed_value())?)?
+            .sign(
+                ServerDomain::Receipt,
+                &cbor::encode_public(&r.signed_value())?,
+            )?
             .as_bytes()
             .to_vec();
         Ok(r)
@@ -763,7 +683,7 @@ impl Receipt {
         server_key
             .verify(
                 hirzla_crypto::sign::Domain::Receipt,
-                &encode(&self.signed_value())?,
+                &cbor::encode_public(&self.signed_value())?,
                 &sig,
             )
             .map_err(|_| NetError::Crypto)
@@ -1034,7 +954,7 @@ pub fn id_value(i: &Id16) -> Value {
 /// [`NetError::Malformed`].
 pub fn read_id(v: &Value) -> Result<Id16, NetError> {
     let f = Fields::new(v, &[1])?;
-    id(f.req(1)?)
+    Ok(id(f.req(1)?)?)
 }
 
 /// `MailboxPut` (32) body.

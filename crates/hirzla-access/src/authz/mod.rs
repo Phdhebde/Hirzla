@@ -149,13 +149,13 @@ pub struct DataOp {
 
 /// A member removal treated by the loop of § 9.4.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TreatedRemoval {
+struct TreatedRemoval {
     /// The `Revoke` (or the `Grant` changing an owner's role).
-    pub op_id: OpId,
+    op_id: OpId,
     /// Member targeted.
-    pub target: Id16,
+    target: Id16,
     /// `true` for a removal, `false` for an owner's role change.
-    pub removes: bool,
+    removes: bool,
 }
 
 /// A device revocation published in the locker.
@@ -372,12 +372,6 @@ impl AuthzState {
     #[must_use]
     pub fn state(&self) -> &LockerState {
         &self.state
-    }
-
-    /// Member removals treated by § 9.4, in treatment order.
-    #[must_use]
-    pub fn treated_removals(&self) -> &[TreatedRemoval] {
-        &self.treated
     }
 
     /// Device revocations published in the locker.

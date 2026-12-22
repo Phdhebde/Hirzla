@@ -1,5 +1,9 @@
 ---
 import '../styles/global.css';
+// `?url`: emitted under /_astro/ with a fingerprint in the name, so cached for a year.
+import spaceGrotesk from '../assets/fonts/space-grotesk-latin-wght-normal.woff2?url';
+import inter from '../assets/fonts/inter-latin-wght-normal.woff2?url';
+import themeInit from '../scripts/theme-init.js?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -87,8 +91,8 @@ if (import.meta.env.DEV) {
   <link rel="icon" href="/favicon-sombre.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={spaceGrotesk} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
 
   <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content="Hirzla" />
@@ -103,7 +107,7 @@ if (import.meta.env.DEV) {
   <meta property="og:image:alt" content={t(lang).ogImageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <script is:inline src="/js/theme-init.js"></script>
+  <script is:inline src={themeInit}></script>
   <slot name="head" />
   <script type="application/ld+json" set:html={graph(nodes)} />
 </head>

@@ -23,7 +23,7 @@ use hirzla_server::seal::ShamirSeal;
 use hirzla_server::store::Store;
 use hirzla_server::tls;
 use hirzla_sync::testing::TestMember;
-use hirzla_sync::{AccessAuthorizer, LocalDevice, Replica};
+use hirzla_sync::{LocalDevice, Replica};
 use hirzla_vault::model::DeviceCert;
 use rcgen::{
     BasicConstraints, CertificateParams, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
@@ -34,7 +34,7 @@ use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::ClientConfig;
 use zeroize::Zeroizing;
 
-pub type R = Replica<AccessAuthorizer>;
+pub type R = Replica;
 
 pub const SERVER_NAME: &str = "hirzlad.test";
 

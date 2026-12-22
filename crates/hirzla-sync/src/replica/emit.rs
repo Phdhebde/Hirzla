@@ -19,7 +19,7 @@ use hirzla_vault::secret::{
 };
 
 use super::{Body, Content, Entry, OpStatus, Replica};
-use crate::authz::{AuthorizationState, Authorizer};
+use crate::authz::{AccessAuthorizer, AccessState};
 use crate::codec::{copy_key, seal_epoch_wrap};
 use crate::compact::{compact_past_value, MAX_PRUNED};
 use crate::control::{
@@ -59,7 +59,7 @@ fn sorted_envelopes(mut v: Vec<KeyEnvelopeEntry>) -> Vec<KeyEnvelopeEntry> {
     v
 }
 
-impl<A: Authorizer> Replica<A> {
+impl Replica {
     /// Creates a locker (`format.md` § 13): `LockerCreate`, then `LockerMetaPut` with its
     /// name. Returns the replica; its genesis is pinned.
     ///
@@ -67,7 +67,7 @@ impl<A: Authorizer> Replica<A> {
     /// [`SyncError::InvalidInput`] for an invalid name, or a cryptographic failure.
     pub fn create_locker(
         device: Arc<LocalDevice>,
-        authorizer: A,
+        authorizer: AccessAuthorizer,
         personal: bool,
         name: &str,
     ) -> Result<Self, SyncError> {
@@ -81,7 +81,7 @@ impl<A: Authorizer> Replica<A> {
     /// As [`Self::create_locker`].
     pub fn create_locker_with_proof(
         device: Arc<LocalDevice>,
-        authorizer: A,
+        authorizer: AccessAuthorizer,
         personal: bool,
         name: &str,
         keylog_proof: Option<Vec<u8>>,
@@ -420,7 +420,7 @@ impl<A: Authorizer> Replica<A> {
     // Control
     // ---------------------------------------------------------------------------------
 
-    fn state(&self) -> Result<&A::State, SyncError> {
+    fn state(&self) -> Result<&AccessState, SyncError> {
         self.authz.as_ref().ok_or(SyncError::NoCurrentEpoch)
     }
 
@@ -903,12 +903,6 @@ impl<A: Authorizer> Replica<A> {
         )
     }
 
-    /// Whether a vector covers a `Compact` (§ 10.3, Self mode stability).
-    #[must_use]
-    pub fn covers_compact(&self, vector: &crate::wire::Vector, compact: &OpId) -> bool {
-        self.op_ref(compact).is_some_and(|r| vector.covers(&r))
-    }
-
     /// Replaces the bodies listed by a stable, applied `Compact` with what the replica
     /// needs to keep (ADR 0017). Returns the number of operations pruned.
     ///
@@ -1116,7 +1110,7 @@ fn rewrite_folders(into: &mut Folders, old: &Folders, own: Stamp, stamp: Stamp) 
     }
 }
 
-impl<A: Authorizer> Replica<A> {
+impl Replica {
     /// Emits a removed control operation again on the current state: new envelopes for
     /// the current readers, new wraps; approvals are carried over (they sign the request,
     /// not the operation).

@@ -6,12 +6,9 @@
 //!   or accepted, so a peer that does not speak a hybrid group cannot connect.
 //! - The provider is `aws-lc-rs`, the cryptographic base of `hirzla-crypto` (ADR 0009).
 //!
-//! **Group.** The suite of the project is P-384 + ML-KEM-1024 (ADR 0002) and the protocol names
-//! `SecP384r1MLKEM1024` first. `rustls` 0.23 with `aws-lc-rs` does not provide it (only
-//! `X25519MLKEM768`, `SECP256R1MLKEM768` and the pure ML-KEM groups); it is the subject of
-//! ADR 0028 (proposed). Until it is decided, the profile is `X25519MLKEM768`, the
-//! compatibility group of § 11.1, which is hybrid. Changing [`HYBRID_GROUPS`] is the only
-//! change needed when the strict group becomes available.
+//! **Groups.** The suite of the project is P-384 + ML-KEM-1024 (ADR 0002): the server prefers
+//! `SecP384r1MLKEM1024` (ADR 0028 option C, `rustls` 0.23.49 and later) and still accepts
+//! `X25519MLKEM768`, the compatibility group of § 11.1, for the devices released up to 2.3.0.
 //!
 //! The certificate of the server is not its identity (§ 11.1): devices pin the hybrid server
 //! key at the application level, bound to the session by the TLS exporter (§ 11.3). The
@@ -27,7 +24,7 @@ use rustls::server::WebPkiClientVerifier;
 use rustls::{ClientConfig, RootCertStore, ServerConfig};
 
 use crate::proto::ALPN;
-use crate::ServerError;
+use crate::{ConfigDetail, ServerError};
 
 /// The profile shared with the devices (`hirzla_sync::net::tls`): one definition of the
 /// hybrid groups for both ends.
@@ -39,11 +36,11 @@ pub use hirzla_sync::net::tls::{provider, HYBRID_GROUPS};
 /// [`ServerError::Config`].
 pub fn load_certs(path: &Path) -> Result<Vec<CertificateDer<'static>>, ServerError> {
     let certs: Vec<CertificateDer<'static>> = CertificateDer::pem_file_iter(path)
-        .map_err(|_| ServerError::Config("unreadable certificate file"))?
+        .map_err(|_| ServerError::Config(ConfigDetail::UnreadableCertificate))?
         .collect::<Result<_, _>>()
-        .map_err(|_| ServerError::Config("malformed certificate file"))?;
+        .map_err(|_| ServerError::Config(ConfigDetail::MalformedCertificate))?;
     if certs.is_empty() {
-        return Err(ServerError::Config("empty certificate file"));
+        return Err(ServerError::Config(ConfigDetail::EmptyCertificate));
     }
     Ok(certs)
 }
@@ -53,7 +50,7 @@ pub fn load_certs(path: &Path) -> Result<Vec<CertificateDer<'static>>, ServerErr
 /// # Errors
 /// [`ServerError::Config`].
 pub fn load_key(path: &Path) -> Result<PrivateKeyDer<'static>, ServerError> {
-    PrivateKeyDer::from_pem_file(path).map_err(|_| ServerError::Config("unreadable private key"))
+    PrivateKeyDer::from_pem_file(path).map_err(|_| ServerError::Config(ConfigDetail::UnreadableKey))
 }
 
 /// Root store from PEM certificates.
@@ -65,7 +62,7 @@ pub fn roots(certs: Vec<CertificateDer<'static>>) -> Result<RootCertStore, Serve
     for c in certs {
         store
             .add(c)
-            .map_err(|_| ServerError::Config("invalid CA certificate"))?;
+            .map_err(|_| ServerError::Config(ConfigDetail::InvalidCa))?;
     }
     Ok(store)
 }

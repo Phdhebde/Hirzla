@@ -16,7 +16,7 @@ use crate::replica::{OpStatus, Replica};
 use crate::testing::TestMember;
 use crate::SyncError;
 
-pub type R = Replica<AccessAuthorizer>;
+pub type R = Replica;
 
 pub fn fixed_clock() -> u64 {
     1_000

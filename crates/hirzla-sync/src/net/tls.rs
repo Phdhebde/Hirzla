@@ -15,10 +15,18 @@ use rustls::{ClientConfig, RootCertStore};
 use super::proto::ALPN;
 use super::NetError;
 
-/// The key exchange groups offered and accepted: hybrid only. `SecP384r1MLKEM1024` is the
-/// target as soon as a published `rustls`/`aws-lc-rs` provides it (ADR 0028, decision of the
-/// maintainer); until then `X25519MLKEM768`. No classical group, ever.
-pub static HYBRID_GROUPS: &[&dyn SupportedKxGroup] = &[aws_lc_rs::kx_group::X25519MLKEM768];
+/// The key exchange groups offered and accepted, in order of preference: hybrid only.
+///
+/// `SecP384r1MLKEM1024` first, the strict profile of the suite (P-384 + ML-KEM-1024, ADR 0028
+/// option C, available since `rustls` 0.23.49): it meets the 384-bit floor on elliptic curves
+/// of the ANSSI notice of 2026-12-18. `X25519MLKEM768` stays accepted for the devices and
+/// servers released before (up to 2.3.0), which offer nothing else; it is hybrid too. A
+/// current device sends its key share for the strict group, so two current peers negotiate
+/// it without a retry. No classical group, ever.
+pub static HYBRID_GROUPS: &[&dyn SupportedKxGroup] = &[
+    aws_lc_rs::kx_group::SECP384R1MLKEM1024,
+    aws_lc_rs::kx_group::X25519MLKEM768,
+];
 
 /// The `aws-lc-rs` provider restricted to [`HYBRID_GROUPS`].
 #[must_use]

@@ -184,34 +184,11 @@ pub struct SecretRef {
     pub id: String,
 }
 
-pub(crate) fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut s = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        s.push(char::from(DIGITS[usize::from(b >> 4)]));
-        s.push(char::from(DIGITS[usize::from(b & 0xf)]));
-    }
-    s
-}
+use hirzla_crypto::util::from_hex;
+pub(crate) use hirzla_crypto::util::to_hex as hex;
 
 pub(crate) fn id16(s: &str) -> Result<Id16, DesktopError> {
-    let bad = DesktopError::Invalid("invalid.secret_id");
-    let b = s.as_bytes();
-    if b.len() != 32 {
-        return Err(bad);
-    }
-    let digit = |c: u8| match c {
-        b'0'..=b'9' => Some(c - b'0'),
-        b'a'..=b'f' => Some(c - b'a' + 10),
-        _ => None,
-    };
-    let mut out = [0u8; 16];
-    for (i, o) in out.iter_mut().enumerate() {
-        let hi = digit(b[2 * i]).ok_or_else(|| bad.clone())?;
-        let lo = digit(b[2 * i + 1]).ok_or_else(|| bad.clone())?;
-        *o = (hi << 4) | lo;
-    }
-    Ok(out)
+    from_hex(s).ok_or(DesktopError::Invalid("invalid.secret_id"))
 }
 
 impl SecretRef {

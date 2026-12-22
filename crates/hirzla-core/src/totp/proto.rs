@@ -7,11 +7,12 @@
 //! parameters and the seconds it has left. The text a client sends to set a TOTP (an
 //! `otpauth://` URI or a base32 secret) is secret and lives in erased memory.
 
-use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, uint_in, Fields, Value};
+use hirzla_vault::cbor::{self, boolean, fixed, text_max, uint_in, Fields, Value};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
-use crate::proto::{ErrorCode, MAX_ITEMS};
+use crate::proto::wire::{self, m, tags_from, z};
+use crate::proto::{peek_op, ErrorCode};
 
 /// Version of the protocol that carries the TOTP operations.
 pub const TOTP_VERSION: u64 = 13;
@@ -23,43 +24,17 @@ pub const MAX_TOTP_INPUT: usize = hirzla_vault::totp::MAX_INPUT;
 /// smaller, limits per field.
 const MAX_SHORT: usize = 4096;
 
-/// TOTP operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TotpOp {
-    /// The current code of a secret.
-    TotpCode = 170,
-    /// Set or replace the TOTP of a secret.
-    TotpSet = 171,
-    /// Remove the TOTP of a secret.
-    TotpClear = 172,
-    /// Create a secret of type TOTP.
-    TotpCreate = 173,
-}
-
-impl TotpOp {
-    /// All operations.
-    pub const ALL: [TotpOp; 4] = [
-        TotpOp::TotpCode,
-        TotpOp::TotpSet,
-        TotpOp::TotpClear,
-        TotpOp::TotpCreate,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<TotpOp> {
-        TotpOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            TotpOp::TotpCode => "totp_code",
-            TotpOp::TotpSet => "totp_set",
-            TotpOp::TotpClear => "totp_clear",
-            TotpOp::TotpCreate => "totp_create",
-        }
+crate::proto::wire::wire_enum! {
+    /// TOTP operation codes.
+    pub enum TotpOp {
+        /// The current code of a secret.
+        TotpCode = 170 => "totp_code",
+        /// Set or replace the TOTP of a secret.
+        TotpSet = 171 => "totp_set",
+        /// Remove the TOTP of a secret.
+        TotpClear = 172 => "totp_clear",
+        /// Create a secret of type TOTP.
+        TotpCreate = 173 => "totp_create",
     }
 }
 
@@ -162,30 +137,7 @@ impl std::fmt::Debug for TotpReply {
 /// Whether `frame` is a TOTP request: its operation code (key 3) is in [`TOTP_OPS`].
 #[must_use]
 pub fn is_totp_request(frame: &[u8]) -> bool {
-    let Ok(v) = cbor::decode(frame) else {
-        return false;
-    };
-    let Ok(f) = Fields::new(&v, &[1, 2, 3, 4]) else {
-        return false;
-    };
-    f.req(3)
-        .and_then(uint)
-        .is_ok_and(|op| TOTP_OPS.contains(&op))
-}
-
-fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ErrorCode> {
-    r.map_err(|_| ErrorCode::Malformed)
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-fn tags_from(v: &Value) -> Result<Vec<Zeroizing<String>>, cbor::CborError> {
-    array_max(v, MAX_ITEMS)?
-        .iter()
-        .map(|t| text_max(t, MAX_SHORT).map(z))
-        .collect()
+    peek_op(frame).is_some_and(|op| TOTP_OPS.contains(&op))
 }
 
 /// The TOTP text of a request: present, not blank (`InvalidInput`), at most
@@ -268,13 +220,7 @@ impl TotpRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        cbor::encode(&Value::map(vec![
-            (1, Value::Uint(TOTP_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-            (4, self.args()),
-        ]))
-        .map_err(|_| ErrorCode::Internal)
+        wire::encode_request(TOTP_VERSION, id, self.op() as u64, Some(self.args()))
     }
 
     /// Strict decoding of a TOTP request. Returns the identifier (0 if unreadable) with the
@@ -283,20 +229,9 @@ impl TotpRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, TotpRequest), (u64, ErrorCode)> {
-        let malformed = ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != TOTP_VERSION {
-            return Err((id, ErrorCode::UnsupportedVersion));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op = TotpOp::from_u64(op).ok_or((id, ErrorCode::UnknownOperation))?;
-        let args = f.opt(4).ok_or((id, malformed))?;
-        Self::decode_args(op, args)
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(frame, TOTP_VERSION, TotpOp::from_u64, |op, args| {
+            Self::decode_args(op, args.ok_or(ErrorCode::Malformed)?)
+        })
     }
 
     fn decode_args(op: TotpOp, args: &Value) -> Result<TotpRequest, ErrorCode> {
@@ -405,25 +340,11 @@ impl TotpReply {
         id: u64,
         result: &Result<TotpReply, ErrorCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(TOTP_VERSION)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
-            Err(c) => {
-                e.push((3, Value::Uint(*c as u64)));
-                if *c == ErrorCode::UnsupportedVersion {
-                    e.push((
-                        4,
-                        Value::map(vec![(2, Value::Array(vec![Value::Uint(TOTP_VERSION)]))]),
-                    ));
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_general_reply(
+            TOTP_VERSION,
+            id,
+            result.as_ref().map(Self::body).map_err(|c| *c),
+        )
     }
 
     /// Decodes the reply to a TOTP request of operation `op` (client side, tests).
@@ -434,37 +355,36 @@ impl TotpReply {
         op: TotpOp,
         frame: &[u8],
     ) -> Result<(u64, Result<TotpReply, ErrorCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        // A core that does not know version 13 answers with version 1 (`UnsupportedVersion`).
-        let version = f.req(1).and_then(uint).map_err(bad)?;
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        if status != 0 {
-            let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
-            return Ok((id, Err(code)));
-        }
-        if version != TOTP_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let body = || f.opt(4).ok_or(ErrorCode::Malformed);
-        let reply = match op {
-            TotpOp::TotpSet | TotpOp::TotpClear => {
-                if f.opt(4).is_some() {
-                    return Err(ErrorCode::Malformed);
-                }
-                TotpReply::Done
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            // A core that does not know version 13 answers with version 1 (`UnsupportedVersion`).
+            let version = r.version;
+            let id = r.id;
+            let status = r.status;
+            if status != 0 {
+                let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
+                return Ok((id, Err(code)));
             }
-            TotpOp::TotpCreate => {
-                let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
-                TotpReply::Created {
-                    locker: b.req(1).and_then(fixed::<16>).map_err(bad)?,
-                    id: b.req(2).and_then(fixed::<16>).map_err(bad)?,
-                }
+            if version != TOTP_VERSION {
+                return Err(ErrorCode::Malformed);
             }
-            TotpOp::TotpCode => TotpReply::Code(Box::new(code_info_from(body()?).map_err(bad)?)),
-        };
-        Ok((id, Ok(reply)))
+            let reply = match op {
+                TotpOp::TotpSet | TotpOp::TotpClear => {
+                    r.empty()?;
+                    TotpReply::Done
+                }
+                TotpOp::TotpCreate => {
+                    let b = Fields::new(r.body()?, &[1, 2]).map_err(bad)?;
+                    TotpReply::Created {
+                        locker: b.req(1).and_then(fixed::<16>).map_err(bad)?,
+                        id: b.req(2).and_then(fixed::<16>).map_err(bad)?,
+                    }
+                }
+                TotpOp::TotpCode => {
+                    TotpReply::Code(Box::new(code_info_from(r.body()?).map_err(bad)?))
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }

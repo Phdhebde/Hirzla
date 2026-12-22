@@ -1,7 +1,7 @@
 //! Commands of the Self mode (local API version 5, `docs/api-locale.md` § 16): KeePass
 //! import, version history, password change, settings, recovery kit.
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use hirzla_core::client::Client;
@@ -12,9 +12,8 @@ use hirzla_core::selfmode::proto::{
 use hirzla_vault::MAX_SHARE_FILE;
 use zeroize::Zeroizing;
 
-use crate::{
-    client_message, field_by_name, hex, refusal_message, resolve, resolve_in, say, term, Session,
-};
+use crate::family;
+use crate::{field_by_name, hex, refusal_message, resolve, resolve_in, say, term, Session};
 
 /// Shortest master password accepted by the command line for a new password.
 const MIN_NEW_PASSWORD: usize = 12;
@@ -35,11 +34,9 @@ fn self_message(code: SelfCode, retry_after_s: Option<u64>) -> String {
 
 /// Sends one Self-mode request; an old core answers `UnsupportedVersion`.
 pub fn call(client: &mut Client, request: &SelfRequest) -> Result<SelfReply, String> {
-    match client.call_self(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err((code, retry))) => Err(self_message(code, retry)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(client.call_self(request), |(code, retry)| {
+        self_message(code, retry)
+    })
 }
 
 fn unexpected() -> String {
@@ -379,16 +376,9 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 /// Reads a share file (at most 16 Kio) into an erasing buffer.
 fn read_share(path: &Path) -> Result<Zeroizing<Vec<u8>>, String> {
-    let f =
-        std::fs::File::open(path).map_err(|_| tr!("self.cannot_read", path = path.display()))?;
-    let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_SHARE_FILE + 1));
-    f.take(MAX_SHARE_FILE as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| tr!("self.cannot_read", path = path.display()))?;
-    if bytes.len() > MAX_SHARE_FILE {
-        return Err(tr!("self.not_a_share", path = path.display()));
-    }
-    Ok(bytes)
+    hirzla_vault::file::read_bounded(path, MAX_SHARE_FILE)
+        .map_err(|_| tr!("self.cannot_read", path = path.display()))?
+        .ok_or_else(|| tr!("self.not_a_share", path = path.display()))
 }
 
 /// What `recovery` does.

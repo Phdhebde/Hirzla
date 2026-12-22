@@ -26,7 +26,7 @@ connexion avant le noyau (refusé : répertoire vérifié, `FILE_FLAG_FIRST_PIPE
 
 | Rubrique | Valeur |
 | --- | --- |
-| Transport | TCP, port 7443 par défaut ; TLS 1.3, groupe `X25519MLKEM768` seul, ALPN `hirzla/1` ; administration sur un port séparé avec certificat client |
+| Transport | TCP, port 7443 par défaut ; TLS 1.3, groupe `SecP384r1MLKEM1024` (et `X25519MLKEM768` pour les postes livrés jusqu'à la 2.3.0), ALPN `hirzla/1` ; administration sur un port séparé avec certificat client |
 | Authentification | `Hello`/`HelloAck` (clé hybride du serveur, comparée à l'empreinte épinglée avant `Auth`) ; `Auth` signé par la clé d'appareil et lié à la session par l'exportateur `EXPORTER-hirzla-v1-auth` |
 | Trame | 4 octets de longueur (au plus 16 Mio) + CBOR `{1: type, 2: requête, 3: corps}` |
 | Messages | 1 à 4 (session), 10 à 16 (`Pull`, `Ops`, `Push`, `PushResult`, `Subscribe`, `Ack`, `Stable`), 20 à 22 (morceaux), 30 à 34 (clés de membre, boîte aux lettres), 40 à 43 (erreur, ping, fin), 60 à 67 (registre de transparence), 100 à 107 (administration) |
