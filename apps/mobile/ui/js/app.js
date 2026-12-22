@@ -226,7 +226,8 @@ $("liste-hors-ligne").addEventListener("click", () => void synchroniser(true));
 
 /** A secret proposed for a form: `vault` and `alias` name the vault that holds it.
  * @typedef {Entree & { vault?: string, alias?: string }} Proposition */
-/** @typedef {{ app: string, package: string, domain: string | null, matches: Proposition[] }} Demande */
+/** `linkable`: the application can be registered in a secret (ADR 0092 § 3).
+ * @typedef {{ app: string, package: string, domain: string | null, linkable: boolean, matches: Proposition[] }} Demande */
 
 /** @type {Demande | null} */
 let demande = null;
@@ -260,9 +261,11 @@ async function afficherRemplir() {
     : t("autofill.application", { package: demande.package });
   const ul = $("remplir-correspondances");
   ul.replaceChildren();
-  // A secret registered for exactly this site is filled at once, as the extension does.
+  // A secret registered for exactly this site, or linked to exactly this application, is
+  // filled at once, as the extension does.
   for (const e of demande.matches) ul.append(ligneSecret(e, (s) => void remplir(s, false)));
-  $("remplir-aucun").hidden = !demande.domain || demande.matches.length > 0;
+  $("remplir-aucun").textContent = demande.domain ? t("autofill.none") : t("autofill.noneApp");
+  $("remplir-aucun").hidden = !(demande.domain || demande.linkable) || demande.matches.length > 0;
   input("remplir-recherche").value = "";
   $("remplir-resultats").replaceChildren();
   $("remplir-choix").hidden = false;
@@ -296,10 +299,12 @@ function confirmerRemplir(e) {
   aRemplir = e;
   $("remplir-avertissement").textContent = t("autofill.warning", { title: e.title, app: demande.app });
   $("remplir-avertissement-cible").textContent = demande.domain ?? demande.package;
-  // A site can be stored in the secret, by its exact host (ADR 0092 § 2); an application
-  // not yet (§ 3).
-  $("remplir-memoriser").hidden = !demande.domain;
-  $("remplir-memoriser-texte").textContent = demande.domain ? t("autofill.remember", { domain: demande.domain }) : "";
+  // The target can be stored in the secret (ADR 0092): a site by its exact host (§ 2), an
+  // application by its package name and its signing certificate (§ 3).
+  $("remplir-memoriser").hidden = !memorisable(demande);
+  $("remplir-memoriser-texte").textContent = demande.domain
+    ? t("autofill.remember", { domain: demande.domain })
+    : t("autofill.rememberApp", { app: demande.app, package: demande.package });
   input("remplir-memoriser-case").checked = true;
   erreur($("remplir-confirmation"), null);
   $("remplir-choix").hidden = true;
@@ -307,9 +312,12 @@ function confirmerRemplir(e) {
   window.scrollTo(0, 0);
 }
 
+/** Whether the target of the request can be stored in a secret. @param {Demande} d */
+const memorisable = (d) => !!d.domain || d.linkable;
+
 /** @param {Proposition} e @param {boolean} confirme */
 async function remplir(e, confirme) {
-  const memoriser = confirme && !!demande?.domain && input("remplir-memoriser-case").checked;
+  const memoriser = confirme && !!demande && memorisable(demande) && input("remplir-memoriser-case").checked;
   /** @type {boolean} */
   let enregistre;
   try {
@@ -324,7 +332,8 @@ async function remplir(e, confirme) {
     else annoncer(message(err));
     return;
   }
-  // The form is filled either way: only the storing failed (read-only shared locker, 32 URLs).
+  // The form is filled either way: only the storing failed (read-only shared locker, 32 URLs
+  // or 32 applications).
   if (memoriser && !enregistre) annoncer(t("autofill.notRemembered"));
   // Hirzla left the front; the next time it shows, it is the list again.
   demande = null;
@@ -758,7 +767,61 @@ function afficherDetail(e) {
   $("detail-identifiant").textContent = e.username ?? "—";
   $("detail-vignette").textContent = initiale(e.title);
   masquer();
+  $("detail-applications").hidden = true;
   montrer("detail");
+  void chargerApplications(e);
+}
+
+/** An application registered in a secret (ADR 0092 § 3).
+ * @typedef {{ package: string, fingerprint: string }} Application */
+
+/** Shows the applications registered in the secret, each with its removal.
+ * @param {Entree} e */
+async function chargerApplications(e) {
+  const cible = { locker: e.locker, id: e.id };
+  /** @type {Application[]} */
+  let applications;
+  try {
+    applications = await invoke("list_app_links", { target: cible });
+  } catch {
+    // The secret stays readable without them.
+    applications = [];
+  }
+  // Another secret was opened meanwhile.
+  if (courant !== e) return;
+  const liste = $("detail-applications-liste");
+  liste.replaceChildren();
+  for (const a of applications) {
+    const rang = document.createElement("div");
+    rang.className = "ligne-champ";
+    const texte = document.createElement("div");
+    const nom = document.createElement("span");
+    nom.className = "valeur mono";
+    nom.textContent = a.package;
+    // The start of the fingerprint tells two namesakes apart; the whole of it is compared.
+    const empreinte = document.createElement("span");
+    empreinte.className = "libelle mono";
+    empreinte.textContent = t("detail.appFingerprint", { start: a.fingerprint.slice(0, 16) });
+    texte.append(nom, empreinte);
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.className = "bouton bouton-icone";
+    retirer.setAttribute("aria-label", t("detail.removeApp", { package: a.package }));
+    retirer.append(icone("corbeille"));
+    retirer.addEventListener("click", async () => {
+      retirer.disabled = true;
+      try {
+        await invoke("remove_app_link", { target: cible, app: a });
+        annoncer(t("detail.appRemoved"));
+      } catch (err) {
+        signaler(err);
+      }
+      if (courant === e) await chargerApplications(e);
+    });
+    rang.append(texte, retirer);
+    liste.append(rang);
+  }
+  $("detail-applications").hidden = applications.length === 0;
 }
 
 function masquer() {

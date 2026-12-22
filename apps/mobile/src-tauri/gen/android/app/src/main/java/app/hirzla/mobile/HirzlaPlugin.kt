@@ -136,6 +136,7 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
       ret.put("package", r.packageName)
       ret.put("label", r.label)
       ret.put("certificate", r.certificate)
+      ret.put("browser", r.browser)
       if (r.domain != null) ret.put("domain", r.domain)
       ret.put("username", r.username != null)
       ret.put("password", r.password != null)

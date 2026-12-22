@@ -27,6 +27,8 @@ const COMMANDS: &[&str] = &[
     "device_code",
     "autofill_request",
     "autofill_fill",
+    "list_app_links",
+    "remove_app_link",
     "autofill_cancel",
     "autofill_state",
     "autofill_settings",

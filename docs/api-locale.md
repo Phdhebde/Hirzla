@@ -3177,6 +3177,9 @@ se comporte alors comme avant cette version.
   avec la liaison à retirer). C'est le seul moyen de défaire une liaison faite par erreur.
 
 Le formulaire web d'un navigateur ne donne jamais lieu à une liaison d'application : son
-domaine est la cible (§ 25.13). L'application de poste, l'application iOS et la ligne de
+domaine est la cible (§ 25.13). Un navigateur de la liste fixe n'est pas lié non plus pour
+un formulaire sans domaine : il vaudrait alors pour toutes les pages dont il ne donne pas
+le domaine. L'application n'envoie ni `MatchApp` ni `FillApp` pour lui et n'affiche pas la
+case ; l'avertissement reste, à chaque remplissage (ADR 0092 § 3.1). L'application de poste, l'application iOS et la ligne de
 commande n'affichent pas encore les liaisons ; elles les conservent à chaque modification
 du secret.

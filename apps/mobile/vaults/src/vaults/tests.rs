@@ -20,10 +20,10 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 
-use hirzla_core::proto::{ApiValue, KdfParams, Reply, Request, VaultState};
+use hirzla_core::proto::{ApiValue, KdfParams, Reply, Request, Selector, SetChanges, VaultState};
 use hirzla_core::registry::{self, RegistryError, VaultRegistry};
 use hirzla_core::slots::{SlotLayout, SlotStart};
-use hirzla_vault::secret::{Field, SecretType};
+use hirzla_vault::secret::{AppLink, AppPlatform, Field, SecretType};
 use zeroize::Zeroizing;
 
 use super::{Platform, VaultDto, Vaults};
@@ -380,6 +380,45 @@ fn one_more_vault_is_created_in_a_free_slot_and_ends_locked() {
             ),
         ]
     );
+    // An application linked to a secret is proposed by the vault that holds it, and only for
+    // its exact signing certificate (ADR 0092 § 3).
+    let app = AppLink {
+        platform: AppPlatform::Android,
+        id: "com.example.bank".to_owned(),
+        fingerprint: [0x5a; 32],
+    };
+    let link = |l: &mut CoreLink| {
+        let selector = match l.call(&Request::List {
+            query: None,
+            include_trash: false,
+        })? {
+            Reply::List { entries, .. } => Selector::Id {
+                locker: entries[0].locker,
+                id: entries[0].id,
+            },
+            _ => return Err(MobileError::Protocol),
+        };
+        l.call(&Request::Update {
+            selector,
+            set: vec![],
+            clear: vec![],
+            sets: SetChanges {
+                add_apps: vec![app.clone()],
+                ..SetChanges::default()
+            },
+        })
+    };
+    vaults.with(&station, None, link).unwrap();
+    let linked = vaults.matches_app(&station, &app).unwrap();
+    assert_eq!(linked.len(), 1);
+    assert_eq!(linked[0].alias, registry::ADOPTED_ALIAS);
+    assert_eq!(linked[0].entries[0].title.as_str(), "Banque personnelle");
+    let namesake = AppLink {
+        fingerprint: [0x5b; 32],
+        ..app.clone()
+    };
+    assert!(vaults.matches_app(&station, &namesake).unwrap().is_empty());
+
     // A command that names a vault reaches that vault, whatever the active one.
     let named = vaults
         .with(&station, Some(id_b), |l| {

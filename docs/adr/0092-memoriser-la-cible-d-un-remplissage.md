@@ -142,8 +142,15 @@ d'application.
 - **Android.** Comme pour un site (§ 2.1), l'interface ne connaît ni le droit d'écriture ni
   le nombre de liaisons : la case s'affiche pour toute application dont le certificat a pu
   être lu, et un refus du noyau donne seulement « La cible n'a pas été enregistrée pour ce
-  secret. ». Le service de saisie automatique ne change pas : il transmettait déjà le nom de
-  paquet et l'empreinte.
+  secret. ». Le service de saisie automatique transmettait déjà le nom de paquet et
+  l'empreinte ; il dit en plus si l'application est un navigateur de la liste fixe.
+- **Navigateurs.** Un navigateur de la liste fixe (ADR 0080 § 6) n'est jamais lié à un
+  secret, même pour un formulaire qui n'annonce aucun domaine : l'application ne cherche
+  pas de liaison pour lui (`MatchApp` et `FillApp` ne sont pas envoyés) et n'affiche pas la
+  case. Lié, le navigateur vaudrait pour toutes les pages dont il ne donne pas le domaine,
+  ce que l'ADR 0080 écarte déjà pour les domaines. Un tel formulaire garde l'avertissement
+  à chaque remplissage. La règle est tenue par l'application, pas par le noyau, qui ne
+  connaît pas la liste.
 - **Autres clients.** La fiche Android montre les liaisons et permet de les retirer.
   L'application de poste, l'application iOS et la ligne de commande ne les affichent pas
   encore ; elles les conservent quand elles modifient le secret. À suivre dans un ticket.

@@ -237,8 +237,7 @@
         <h1 id="remplir-titre" class="grand-titre"></h1>
         <p id="remplir-cible" class="secondaire"></p>
       </div>
-      <p data-i18n="autofill.none" id="remplir-aucun" class="secondaire" hidden>Aucun secret n'est enregistré pour cette adresse. Cherchez-en un
-        ci-dessous.</p>
+      <p id="remplir-aucun" class="secondaire" hidden></p>
       <ul id="remplir-correspondances" class="liste liste-courte"></ul>
       <label class="recherche">
         <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
@@ -283,6 +282,14 @@
         <button data-i18n-attr="aria-label:detail.show" id="detail-afficher" class="bouton bouton-icone" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icone"><use href="#i-oeil"/></svg></button>
         <button data-i18n-attr="aria-label:detail.copyPassword" id="detail-copier-mdp" class="bouton bouton-icone" type="button" aria-label="Copier le mot de passe"><svg class="icone"><use href="#i-copier"/></svg></button>
       </div>
+    </section>
+    <!-- The applications registered in the secret (ADR 0092 § 3): shown when there are some. -->
+    <section id="detail-applications" class="pile" hidden>
+      <div>
+        <h2 data-i18n="detail.apps">Applications enregistrées</h2>
+        <p data-i18n="detail.appsHelp" class="secondaire">Hirzla remplit ce secret dans ces applications sans demander de confirmation.</p>
+      </div>
+      <div id="detail-applications-liste" class="groupe"></div>
     </section>
   </main>
 

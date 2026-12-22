@@ -78,6 +78,9 @@ pub struct AutofillTarget {
     /// SHA-256 of its signing certificate, hexadecimal; empty when unknown.
     #[serde(default)]
     pub certificate: String,
+    /// The application is a browser of the fixed list (package name and certificate).
+    #[serde(default)]
+    pub browser: bool,
     /// Web domain of the form, given only for a browser of the fixed list.
     #[serde(default)]
     pub domain: Option<String>,

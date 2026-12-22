@@ -18,6 +18,11 @@ object AutofillBridge {
     val label: String,
     /** SHA-256 of its signing certificate, hexadecimal; empty when unknown. */
     val certificate: String,
+    /**
+     * The application is a browser of the fixed list. Such a browser is never registered in
+     * a secret as an application (ADR 0092 § 3): it would stand for every site it shows.
+     */
+    val browser: Boolean,
     /** Web domain of the form, only when the application is a browser of the fixed list. */
     val domain: String?,
     val username: AutofillId?,

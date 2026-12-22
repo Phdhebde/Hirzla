@@ -33,6 +33,7 @@ class AutofillActivity : Activity() {
       pkg,
       intent.getStringExtra(HirzlaAutofillService.EXTRA_LABEL) ?: pkg,
       intent.getStringExtra(HirzlaAutofillService.EXTRA_CERTIFICATE) ?: "",
+      intent.getBooleanExtra(HirzlaAutofillService.EXTRA_BROWSER, false),
       intent.getStringExtra(HirzlaAutofillService.EXTRA_DOMAIN),
       intent.getParcelableExtra(HirzlaAutofillService.EXTRA_USERNAME, AutofillId::class.java),
       intent.getParcelableExtra(HirzlaAutofillService.EXTRA_PASSWORD, AutofillId::class.java),

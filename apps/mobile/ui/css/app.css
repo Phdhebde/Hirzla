@@ -274,6 +274,8 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .groupe .bouton-icone:active:not(:disabled) { background: var(--hz-appui); }
 .libelle { display: block; font-size: .8125rem; color: var(--hz-texte-secondaire); margin-bottom: 2px; }
 .valeur { display: block; overflow-wrap: anywhere; font-size: .9375rem; }
+/* Under a value (an application and the start of its fingerprint), the label comes second. */
+.valeur + .libelle { margin: 2px 0 0; overflow-wrap: anywhere; }
 
 /* ---- Settings ------------------------------------------------------------------------------ */
 .groupe-reglage { padding: 16px; display: flex; flex-direction: column; gap: 14px; }

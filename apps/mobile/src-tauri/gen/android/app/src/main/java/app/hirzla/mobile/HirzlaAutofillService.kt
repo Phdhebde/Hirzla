@@ -36,6 +36,7 @@ class HirzlaAutofillService : AutofillService() {
     const val EXTRA_PACKAGE = "app.hirzla.mobile.autofill.PACKAGE"
     const val EXTRA_LABEL = "app.hirzla.mobile.autofill.LABEL"
     const val EXTRA_CERTIFICATE = "app.hirzla.mobile.autofill.CERTIFICATE"
+    const val EXTRA_BROWSER = "app.hirzla.mobile.autofill.BROWSER"
     const val EXTRA_DOMAIN = "app.hirzla.mobile.autofill.DOMAIN"
     const val EXTRA_USERNAME = "app.hirzla.mobile.autofill.USERNAME"
     const val EXTRA_PASSWORD = "app.hirzla.mobile.autofill.PASSWORD"
@@ -128,6 +129,7 @@ class HirzlaAutofillService : AutofillService() {
       .putExtra(EXTRA_PACKAGE, target)
       .putExtra(EXTRA_LABEL, labelOf(target))
       .putExtra(EXTRA_CERTIFICATE, certificate)
+      .putExtra(EXTRA_BROWSER, browser)
       .putExtra(EXTRA_DOMAIN, domain)
       .putExtra(EXTRA_USERNAME, username?.id)
       .putExtra(EXTRA_PASSWORD, password?.id)

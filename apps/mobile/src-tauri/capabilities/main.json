@@ -27,6 +27,8 @@
     "allow-device-code",
     "allow-autofill-request",
     "allow-autofill-fill",
+    "allow-list-app-links",
+    "allow-remove-app-link",
     "allow-autofill-cancel",
     "allow-autofill-state",
     "allow-autofill-settings"
