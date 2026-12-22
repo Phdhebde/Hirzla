@@ -61,8 +61,18 @@ PATH_JOBS = (
     ("apps/desktop/", {"desktop_ui"}),
     ("apps/extension/", {"extension"}),
     ("apps/ios/", {"ios"}),
+    # Type check, catalogs and fonts of the Android interface run in the desktop_ui job.
+    ("apps/mobile/ui/", {"desktop_ui", "android"}),
     ("apps/mobile/", {"android"}),
     ("sdk/go/", {"go"}),
+)
+
+# Paths outside a package that a package embeds or checks in its tests: a change there
+# affects the package. The desktop application embeds its interface, and its test
+# tests/ui_policy.rs also checks the Android one.
+PATH_PACKAGES = (
+    ("apps/desktop/ui/", "hirzla-desktop"),
+    ("apps/mobile/ui/", "hirzla-desktop"),
 )
 
 # Jobs that build workspace packages: they run when one of these is affected.
@@ -158,6 +168,7 @@ def scope(files: list[str]) -> tuple[dict[str, bool], list[str], list[str]]:
             if path.endswith("/Cargo.toml"):
                 run["deny"] = True
             continue
+        changed.update(pkg for rule, pkg in PATH_PACKAGES if matches(path, rule))
         jobs = next((jobs for rule, jobs in PATH_JOBS if matches(path, rule)), None)
         if jobs is not None:
             for job in jobs:

@@ -253,8 +253,9 @@ jobs:
           path: apps/ios/TestResults.xcresult
           retention-days: 7
 
-  # Interface of the desktop application: type check of the JavaScript (no build step, the
-  # checked files are the shipped ones) and fingerprints of the embedded fonts.
+  # Interfaces of the desktop and Android applications: type check of the JavaScript (no build
+  # step, the checked files are the shipped ones), catalogs, and fingerprints of the embedded
+  # fonts.
   desktop-ui:
     name: desktop interface
     needs: changes
@@ -272,10 +273,13 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Type check
         run: npm run check
-      - name: Catalogs of the interface (ADR 0096)
+      - name: Catalogs of the interfaces (ADR 0096)
         run: npm test
       - name: Embedded fonts match their fingerprints
         working-directory: apps/desktop/ui/fonts
+        run: sha256sum -c SHA256SUMS
+      - name: Embedded fonts match their fingerprints (Android)
+        working-directory: apps/mobile/ui/fonts
         run: sha256sum -c SHA256SUMS
 
   # Browser extension (step 8): unit tests of its decisions, then the real extension in
