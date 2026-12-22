@@ -39,29 +39,37 @@ const CHECK_LEN: usize = 4;
 #[error("malformed text object")]
 pub struct TextError;
 
-const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+/// RFC 4648 base32 alphabet.
+pub(crate) const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/// The first `n` characters of the RFC 4648 base32 of `digest` (no padding): the display
+/// encoding of fingerprints and control codes. Only whole 5-bit groups are emitted: at most
+/// `8 * digest.len() / 5` characters.
+#[must_use]
+pub fn base32_prefix(digest: &[u8], n: usize) -> String {
+    let mut out = String::with_capacity(n);
+    let mut acc: u32 = 0;
+    let mut bits = 0;
+    for b in digest.iter().copied() {
+        acc = (acc << 8) | u32::from(b);
+        bits += 8;
+        while bits >= 5 && out.len() < n {
+            bits -= 5;
+            out.push(char::from(BASE32[((acc >> bits) & 31) as usize]));
+        }
+        acc &= (1 << bits) - 1;
+        if out.len() == n {
+            break;
+        }
+    }
+    out
+}
 
 /// Fingerprint of a public key (`format.md` § 3.1): the first 20 characters of the RFC 4648
 /// base32 of `key_id(k) = SHA-384(k)`. A display encoding of 100 bits of the hash.
 #[must_use]
 pub fn fingerprint(key: &[u8]) -> String {
-    let hash = sha384(key);
-    let mut out = String::with_capacity(FINGERPRINT_LEN);
-    let mut acc: u32 = 0;
-    let mut bits = 0;
-    for b in hash {
-        acc = (acc << 8) | u32::from(b);
-        bits += 8;
-        while bits >= 5 && out.len() < FINGERPRINT_LEN {
-            bits -= 5;
-            out.push(char::from(BASE32[((acc >> bits) & 31) as usize]));
-        }
-        acc &= (1 << bits) - 1;
-        if out.len() == FINGERPRINT_LEN {
-            break;
-        }
-    }
-    out
+    base32_prefix(&sha384(key), FINGERPRINT_LEN)
 }
 
 /// Whether `s` is a fingerprint as written: 20 characters of the base32 alphabet.
@@ -420,6 +428,18 @@ mod tests {
             fingerprint: fingerprint(b"server key"),
             policy_locker: None,
         }
+    }
+
+    #[test]
+    fn base32_prefix_matches_rfc_4648() {
+        // RFC 4648 § 10 test vectors, truncated to whole 5-bit groups: the last partial
+        // group is never emitted.
+        assert_eq!(base32_prefix(b"foobar", 10), "MZXW6YTBO");
+        assert_eq!(base32_prefix(b"foobar", 9), "MZXW6YTBO");
+        assert_eq!(base32_prefix(b"fooba", 8), "MZXW6YTB");
+        assert_eq!(base32_prefix(b"foobar", 4), "MZXW");
+        assert_eq!(base32_prefix(b"f", 1), "M");
+        assert_eq!(base32_prefix(b"", 5), "");
     }
 
     #[test]

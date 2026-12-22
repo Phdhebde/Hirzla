@@ -2,10 +2,9 @@
 //!
 //! `hirzla-sync` decodes, verifies signatures and sealed contents, rebuilds the causal graph
 //! and merges data. It never decides whether an author **had the right** to emit an
-//! operation: that is the authorization state of § 9.4, computed by an [`Authorizer`]. The
-//! production authorizer is [`AccessAuthorizer`], an adapter over `hirzla_access::authz`
-//! (decision of the maintainer on ADR 0018); the trait stays so that the replica can be tested
-//! against other implementations.
+//! operation: that is the authorization state of § 9.4, computed by [`AccessAuthorizer`], an
+//! adapter over `hirzla_access::authz` (decision of the maintainer on ADR 0018). It was a
+//! trait with this single implementation; the replica now uses the adapter directly.
 //!
 //! # Contract
 //!
@@ -17,7 +16,7 @@
 //!    of its type checked, approvals' signatures and transparency proofs verified. Control
 //!    and data operations alike. Pruned operations and stubs are not in it: their verdict was
 //!    settled before the pruning; they only count in [`AuthzInput::causality`].
-//! 2. **Purity.** [`Authorizer::evaluate`] must be a deterministic function of its input:
+//! 2. **Purity.** [`AccessAuthorizer::evaluate`] must be a deterministic function of its input:
 //!    same set of operations, same verdicts, whatever the arrival order. Wall clocks, local
 //!    reception times and randomness are forbidden in it. This is what makes all replicas
 //!    converge (§ 1.5).
@@ -109,38 +108,6 @@ pub enum Verdict {
     Pending,
 }
 
-/// Result of an evaluation: the authorization state `S` and the verdicts.
-pub trait AuthorizationState {
-    /// Verdict on an input operation. An operation that was not in the input is `Rejected`.
-    fn verdict(&self, op: &OpId) -> Verdict;
-
-    /// Current epoch of the whole accepted set (§ 7.4), used to emit. `None` if there is
-    /// none: the emitter must rotate first (§ 5).
-    fn current_epoch(&self) -> Option<OpRef>;
-
-    /// Role of a member in `S(A)`, `None` if it holds none.
-    fn role(&self, member: &Id16) -> Option<Role>;
-
-    /// Member key of a member known to `S(A)` (removed members included).
-    fn member_keys(&self, member: &Id16) -> Option<MemberKeys>;
-
-    /// Reader devices of `S(A)` (§ 2): unrevoked devices of the members whose role reads,
-    /// with the certificate the state holds for them. Sorted by `(member, device)`.
-    fn reader_devices(&self) -> Vec<DeviceCert>;
-
-    /// Whether `device` of `member` is present and unrevoked in `S(A)`.
-    fn device_active(&self, member: &Id16, device: &Id16) -> bool;
-}
-
-/// Computes the authorization state of a locker (§ 9.4). See the module contract.
-pub trait Authorizer {
-    /// The state it produces.
-    type State: AuthorizationState;
-
-    /// Evaluates the whole set. Must be deterministic (contract, point 2).
-    fn evaluate(&self, input: &AuthzInput<'_>) -> Self::State;
-}
-
 impl access_authz::Causality for Causality {
     fn precedes(&self, a: &OpId, b: &OpId) -> bool {
         Causality::precedes(self, a, b)
@@ -155,7 +122,7 @@ impl access_authz::Causality for Causality {
 // The production authorizer
 // -----------------------------------------------------------------------------------------
 
-/// The production [`Authorizer`]: `hirzla_access::authz::compute` on the control
+/// The authorizer: `hirzla_access::authz::compute` on the control
 /// operations, then `classify_data` on each data operation (§ 9.4).
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AccessAuthorizer;
@@ -182,24 +149,36 @@ impl AccessState {
     }
 }
 
-impl AuthorizationState for AccessState {
-    fn verdict(&self, op: &OpId) -> Verdict {
+impl AccessState {
+    /// Verdict on an input operation. An operation that was not in the input is `Rejected`.
+    #[must_use]
+    pub fn verdict(&self, op: &OpId) -> Verdict {
         self.verdicts.get(op).copied().unwrap_or(Verdict::Rejected)
     }
 
-    fn current_epoch(&self) -> Option<OpRef> {
+    /// Current epoch of the whole accepted set (§ 7.4), used to emit. `None` if there is
+    /// none: the emitter must rotate first (§ 5).
+    #[must_use]
+    pub fn current_epoch(&self) -> Option<OpRef> {
         self.authz.state().current_epoch()
     }
 
-    fn role(&self, member: &Id16) -> Option<Role> {
+    /// Role of a member in `S(A)`, `None` if it holds none.
+    #[must_use]
+    pub fn role(&self, member: &Id16) -> Option<Role> {
         self.authz.state().role(member)
     }
 
-    fn member_keys(&self, member: &Id16) -> Option<MemberKeys> {
+    /// Member key of a member known to `S(A)` (removed members included).
+    #[must_use]
+    pub fn member_keys(&self, member: &Id16) -> Option<MemberKeys> {
         self.authz.state().member(member).map(|e| e.keys.clone())
     }
 
-    fn reader_devices(&self) -> Vec<DeviceCert> {
+    /// Reader devices of `S(A)` (§ 2): unrevoked devices of the members whose role reads,
+    /// with the certificate the state holds for them. Sorted by `(member, device)`.
+    #[must_use]
+    pub fn reader_devices(&self) -> Vec<DeviceCert> {
         // A `BTreeMap` keyed by `(member, device)`: already sorted.
         self.authz
             .state()
@@ -209,15 +188,18 @@ impl AuthorizationState for AccessState {
             .collect()
     }
 
-    fn device_active(&self, member: &Id16, device: &Id16) -> bool {
+    /// Whether `device` of `member` is present and unrevoked in `S(A)`.
+    #[must_use]
+    pub fn device_active(&self, member: &Id16, device: &Id16) -> bool {
         self.authz.state().active_device(member, device).is_some()
     }
 }
 
-impl Authorizer for AccessAuthorizer {
-    type State = AccessState;
-
-    fn evaluate(&self, input: &AuthzInput<'_>) -> AccessState {
+impl AccessAuthorizer {
+    /// Computes the authorization state of a locker (§ 9.4). Deterministic (contract,
+    /// point 2).
+    #[must_use]
+    pub fn evaluate(&self, input: &AuthzInput<'_>) -> AccessState {
         let ctx = LockerContext {
             locker_id: input.locker_id,
             genesis: input.genesis,

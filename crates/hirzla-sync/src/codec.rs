@@ -8,6 +8,7 @@
 //! of the maintainer): one definition, one codec.
 
 use hirzla_access::control::EpochWrap;
+use hirzla_crypto::sign::{DeviceDomain, Domain, Signature, VerifyingKey};
 use hirzla_crypto::sym::{self, SealedBox, SymmetricKey};
 use hirzla_vault::cbor::{self, uint_in, CborError, Value};
 use hirzla_vault::context;
@@ -15,6 +16,7 @@ use hirzla_vault::model::{DeviceCert, MemberKeys, OpRef};
 use hirzla_vault::pad;
 use zeroize::Zeroizing;
 
+use crate::device::LocalDevice;
 use crate::SyncError;
 
 pub(crate) use hirzla_vault::cbor::{bytes_exact, id, op_id};
@@ -54,6 +56,33 @@ pub(crate) fn unseal_padded(
 ) -> Result<Zeroizing<Vec<u8>>, SyncError> {
     let b = SealedBox::from_bytes(sealed).map_err(|_| SyncError::Crypto)?;
     pad::unseal(kek, aad, &b).ok_or(SyncError::Crypto)
+}
+
+/// Signs the canonical encoding of the map `entries` with the device key in `domain`, adds
+/// the signature under `sig_key` and returns the canonical encoding of the whole map.
+pub(crate) fn sign_entries(
+    device: &LocalDevice,
+    domain: DeviceDomain,
+    mut entries: Vec<(u64, Value)>,
+    sig_key: u64,
+) -> Result<Vec<u8>, SyncError> {
+    let signed = encode_public(&Value::map(entries.clone()))?;
+    let sig = device.sign(domain, &signed)?;
+    entries.push((sig_key, Value::bytes(&sig)));
+    encode_public(&Value::map(entries))
+}
+
+/// Checks the hybrid signature `sig` of `message` in `domain` with the encoded verifying key
+/// `key`. A bad signature is [`SyncError::Crypto`].
+pub(crate) fn verify_sig(
+    key: &[u8],
+    domain: impl Into<Domain>,
+    message: &[u8],
+    sig: &[u8],
+) -> Result<(), SyncError> {
+    VerifyingKey::from_bytes(key)?
+        .verify(domain, message, &Signature::from_bytes(sig)?)
+        .map_err(|_| SyncError::Crypto)
 }
 
 /// Copies a symmetric key (the type is deliberately not `Clone`).

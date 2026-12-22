@@ -7,14 +7,16 @@
 //! device under a context that names both ends, a padded sealed box, a hybrid signature of
 //! the sending device over everything. No new mechanism.
 
-use hirzla_crypto::sign::{DeviceDomain, Signature, VerifyingKey};
+use hirzla_crypto::sign::DeviceDomain;
 use hirzla_crypto::sym::SymmetricKey;
 use hirzla_crypto::util::random_array;
 use hirzla_vault::cbor::{self, bytes_max, text_max, uint, uint_in, Fields, Value};
 use hirzla_vault::model::{lens, DeviceCert, Id16, KeyEnvelopeEntry};
 use zeroize::Zeroizing;
 
-use crate::codec::{aad, bytes_exact, encode_public, id, seal_padded, unseal_padded};
+use crate::codec::{
+    aad, bytes_exact, encode_public, id, seal_padded, sign_entries, unseal_padded, verify_sig,
+};
 use crate::device::{envelope_with_context, LocalDevice};
 use crate::text::{self, TextKind};
 use crate::SyncError;
@@ -272,11 +274,9 @@ pub fn seal(
     let key = SymmetricKey::generate()?;
     let envelope = envelope_with_context(&ctx, to, &key)?;
     let sealed = seal_padded(&key, &ctx, &plain)?;
-    let mut entries = header.entries(&envelope, &sealed);
-    let signed = encode_public(&Value::map(entries.clone()))?;
-    let sig = device.sign(DeviceDomain::QuorumMail, &signed)?;
-    entries.push((9, Value::bytes(&sig)));
-    Ok((header.mail_id, encode_public(&Value::map(entries))?))
+    let entries = header.entries(&envelope, &sealed);
+    let bytes = sign_entries(device, DeviceDomain::QuorumMail, entries, 9)?;
+    Ok((header.mail_id, bytes))
 }
 
 /// A mail opened by its recipient. Its signature is not checked yet: the sender's
@@ -301,13 +301,12 @@ impl OpenedMail {
         if sender.member != self.header.from_member || sender.device != self.header.from_device {
             return Err(SyncError::InvalidInput);
         }
-        VerifyingKey::from_bytes(&sender.sig)?
-            .verify(
-                DeviceDomain::QuorumMail,
-                &self.signed,
-                &Signature::from_bytes(&self.sig)?,
-            )
-            .map_err(|_| SyncError::Crypto)
+        verify_sig(
+            &sender.sig,
+            DeviceDomain::QuorumMail,
+            &self.signed,
+            &self.sig,
+        )
     }
 }
 

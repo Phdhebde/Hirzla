@@ -1,5 +1,5 @@
 //! A replica of one locker journal: reception, validation (§ 6), authorization through the
-//! [`Authorizer`] (§ 9), merge (§ 8), compaction (§ 10) and emission (§ 5).
+//! [`AccessAuthorizer`](crate::AccessAuthorizer) (§ 9), merge (§ 8), compaction (§ 10) and emission (§ 5).
 //!
 //! The state is recomputed from the **set** of operations held, never from their arrival
 //! order: decoding, signature checks and opened contents are cached per operation, and the
@@ -20,7 +20,7 @@ use hirzla_vault::model::{
 };
 use hirzla_vault::secret::{LockerBody, SecretBody};
 
-use crate::authz::{AuthorizationState, Authorizer};
+use crate::authz::{AccessAuthorizer, AccessState};
 use crate::causal::Causality;
 use crate::codec::copy_key;
 use crate::compact::PrunedPast;
@@ -248,9 +248,9 @@ pub struct SecretView {
 }
 
 /// A replica of one locker.
-pub struct Replica<A: Authorizer> {
+pub struct Replica {
     pub(crate) device: Arc<LocalDevice>,
-    pub(crate) authorizer: A,
+    pub(crate) authorizer: AccessAuthorizer,
     pub(crate) locker_id: Id16,
     pub(crate) genesis: Option<OpId>,
     pub(crate) limits: Limits,
@@ -272,7 +272,7 @@ pub struct Replica<A: Authorizer> {
     // Computed view.
     pub(crate) status: BTreeMap<OpId, OpStatus>,
     pub(crate) causality: Causality,
-    pub(crate) authz: Option<A::State>,
+    pub(crate) authz: Option<AccessState>,
     pub(crate) deps_heads: Vec<OpId>,
     pub(crate) secrets: BTreeMap<Id16, SecretView>,
     pub(crate) meta: Option<(Vec<OpId>, LockerBody)>,
@@ -305,8 +305,8 @@ fn system_ms() -> u64 {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
-impl<A: Authorizer> Replica<A> {
-    fn empty(device: Arc<LocalDevice>, authorizer: A, locker_id: Id16) -> Self {
+impl Replica {
+    fn empty(device: Arc<LocalDevice>, authorizer: AccessAuthorizer, locker_id: Id16) -> Self {
         Replica {
             device,
             authorizer,
@@ -498,7 +498,7 @@ impl<A: Authorizer> Replica<A> {
     #[must_use]
     pub fn join(
         device: Arc<LocalDevice>,
-        authorizer: A,
+        authorizer: AccessAuthorizer,
         locker_id: Id16,
         genesis: Option<OpId>,
     ) -> Self {
@@ -734,16 +734,14 @@ impl<A: Authorizer> Replica<A> {
 
     /// Authorization state of the last evaluation.
     #[must_use]
-    pub fn authorization(&self) -> Option<&A::State> {
+    pub fn authorization(&self) -> Option<&AccessState> {
         self.authz.as_ref()
     }
 
     /// Current epoch (§ 7.4).
     #[must_use]
     pub fn current_epoch(&self) -> Option<OpRef> {
-        self.authz
-            .as_ref()
-            .and_then(AuthorizationState::current_epoch)
+        self.authz.as_ref().and_then(AccessState::current_epoch)
     }
 
     /// Merged secrets, by identifier. Purged secrets are included with no content.

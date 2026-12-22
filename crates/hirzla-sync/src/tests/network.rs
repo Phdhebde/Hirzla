@@ -13,7 +13,6 @@ use hirzla_vault::secret::{FieldValue, LockerField, SecretEdit, SecretType, SetK
 
 use super::support::*;
 use crate::testing::{MemoryRelay, PushStatus};
-use crate::AuthorizationState;
 use hirzla_access::Role;
 
 /// SplitMix64: a reproducible schedule for the test, not a cryptographic generator.
