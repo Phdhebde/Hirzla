@@ -2,42 +2,15 @@
 //! replaced by fixed material: what the enclave or the Android Keystore would release.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::*;
 use crate::model::decode_header;
 use crate::model::hardware::{HardwareKey, P256_PUBLIC_LEN};
 use crate::model::{UNLOCK_BOUND, UNLOCK_RECOVERY};
+use crate::test_support::{cost, new_vault, PASSWORD};
 
-const PASSWORD: &str = "correct horse battery staple";
 const MATERIAL: [u8; 32] = [0x5a; 32];
-
-fn new_vault() -> (tempfile::TempDir, PathBuf, Vault) {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    let dir = tempfile::tempdir_in(base).unwrap();
-    let path = dir.path().join("test.hirzla");
-    let options = CreateOptions {
-        device_label: "test device".into(),
-        personal_locker_name: "Personnel".into(),
-        kdf: KdfCost::Params {
-            m_kib: password::MIN_M_KIB,
-            t: password::MIN_T,
-            p: 1,
-        },
-    };
-    let v = Vault::create(&path, PASSWORD, &options).unwrap();
-    (dir, path, v)
-}
-
-fn cost() -> KdfCost {
-    KdfCost::Params {
-        m_kib: password::MIN_M_KIB,
-        t: password::MIN_T,
-        p: 1,
-    }
-}
 
 fn enclave() -> HardwareKey {
     HardwareKey::SecureEnclave {
