@@ -1,8 +1,11 @@
 # Fingerprinted build files (name changes with content): cache for a year, never revalidate.
+# The <FilesMatch> is required: Apache applies <FilesMatch> sections after bare directives,
+# whatever the folder, so a bare Header here would lose to the one-day rule of ../.htaccess.
 <IfModule mod_headers.c>
-  Header set Cache-Control "public, max-age=31536000, immutable"
+  <FilesMatch ".">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>
 <IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresDefault "access plus 1 year"
+  ExpiresActive Off
 </IfModule>

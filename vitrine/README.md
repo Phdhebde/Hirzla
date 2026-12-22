@@ -86,7 +86,7 @@ plus au secret `OVH_SFTP_KNOWN_HOSTS`, le job échoue au lieu de se connecter.
 
 Le job envoie `dist/` en miroir (`lftp mirror --reverse --delete --only-newer`) **dans
 `OVH_FTP_DIR` uniquement** : rien hors de ce dossier n'est touché. Puis il vérifie en ligne
-les en-têtes de sécurité, la redirection `http` → `https`, la page Télécharger et
+les en-têtes de sécurité, le cache, la redirection `http` → `https`, la page Télécharger et
 `security.txt`, et échoue visiblement sinon.
 
 ### Si OVH ignore un en-tête
@@ -112,6 +112,18 @@ signaler dans le suivi.
 2. passer à `max-age=86400`, attendre une semaine sans incident ;
 3. passer à `max-age=31536000` ;
 4. `preload` seulement avec l'accord de l'éditeur (inscription difficile à annuler).
+
+### Cache
+
+| Fichiers | `Cache-Control` |
+| --- | --- |
+| `/_astro/` (styles, scripts, polices, images : le nom change avec le contenu) | un an, `immutable` |
+| pages HTML, `.txt`, `.xml`, `.webmanifest` | `no-cache` (revalidation à chaque visite) |
+| icônes et image de partage à la racine | un jour |
+
+Un style, un script ou une police s'importe donc depuis `src/`, jamais depuis `public/`
+(`check-dist` le vérifie). La règle d'un an vit dans `public/_astro/.htaccess`, dans un
+`<FilesMatch>` : sans lui, Apache ferait gagner la règle d'un jour du `.htaccess` racine.
 
 ### IndexNow
 
@@ -140,7 +152,7 @@ déploiement.
 ```text
 vitrine/
   astro.config.mjs        sortie statique, aucun script ni style en ligne
-  public/                 .htaccess, robots.txt, .well-known/security.txt, polices, icônes
+  public/                 .htaccess, robots.txt, .well-known/security.txt, icônes
   scripts/                release, post-build, contrôles, captures, image du coffre
   src/config.ts           drapeaux et adresses
   src/i18n/               langues, adresses, textes partagés (voir « Langues »)
