@@ -37,6 +37,7 @@ Estos ADR no están decididos, o no del todo:
 | 0091 | Eliminar una bóveda, parte B (salida del servidor) | parte A aceptada y distribuida, parte B propuesta |
 | 0093 | Cuotas y parada de `hirzlad` | propuesto; puntos 1 a 3, 6 y 7 programados, puntos 4 y 5 por decidir |
 | 0097 | Código no conectado, prueba de coherencia, longitud de la contraseña maestra | punto 4 (12 caracteres, exigidos por el núcleo) aceptado y programado; puntos 1 a 3 propuestos |
+| 0098 | Android: abrir «Unirme a mi cuenta» con el enlace de invitación leído en un código QR | propuesto, nada está programado |
 
 Aceptados con reserva: 0011 y 0088 «en principio»; 0051 a 0056 y 0061 «recomendación
 implementada, pendiente de confirmación por el mantenedor». Aceptados pero no programados: 0017,
@@ -138,6 +139,7 @@ implementada, pendiente de confirmación por el mantenedor». Aceptados pero no 
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licencia: solo AGPL 3.0 o posterior, fin de la licencia comercial | aceptado (2026-12-12), sustituye a 0074 | Una sola licencia; se mantiene el CLA. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Idiomas de la interfaz | aceptado (2026-12-12) | Francés, inglés, español, italiano y alemán; distribuido en la 2.3.0, aplicaciones móviles en francés. |
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Código especificado pero no conectado, prueba de coherencia y longitud de la contraseña maestra | **aceptado en parte** | Sacar de las compilaciones el código sin llamadas y exigir 12 caracteres como mínimo en el núcleo. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: abrir «Unirme a mi cuenta» con el enlace de invitación leído en un código QR | **propuesto** | La cámara lee el código QR del equipo y abre Hirzla con el enlace ya rellenado. |
 
 ## Huecos en la numeración { #trous-de-numerotation }
 
