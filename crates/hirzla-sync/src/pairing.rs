@@ -7,99 +7,26 @@
 //! (see `docs/sync-protocol.md`, open points). Once authenticated, the exchange itself is
 //! [`crate::Replica::missing_for`] on each side.
 
-use hirzla_crypto::sign::{DeviceDomain, Signature, VerifyingKey};
+use hirzla_crypto::sign::DeviceDomain;
 use hirzla_vault::cbor::{self, array_max, uint, CborError, Fields, Value};
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys};
 
-use crate::codec::{bytes_exact, encode_public, id, verify_device_cert};
+use crate::codec::{bytes_exact, encode_public, id, verify_device_cert, verify_sig};
 use crate::device::LocalDevice;
 use crate::wire::Vector;
 use crate::SyncError;
 
-/// Largest frame (§ 11.2).
-pub const MAX_FRAME: usize = 16 * 1024 * 1024;
-/// Length of the TLS exporter value (§ 11.3).
-pub const EXPORTER_LEN: usize = 48;
+pub use crate::frame::{Message, EXPORTER_LEN, MAX_FRAME};
+
 /// Protocol versions spoken.
 pub const VERSIONS: &[u64] = &[1];
 
 /// Message types of § 13.2.
 pub mod msg {
-    /// `PeerHello`.
-    pub const PEER_HELLO: u64 = 50;
-    /// `PeerAuth`.
-    pub const PEER_AUTH: u64 = 51;
-    /// `Vector`.
-    pub const VECTOR: u64 = 52;
     /// `Ops`.
     pub const OPS: u64 = 11;
     /// `Bye`.
     pub const BYE: u64 = 43;
-}
-
-/// A message: `{1: type, 2: req, 3: body}` (§ 11.2).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Message {
-    /// Type.
-    pub kind: u64,
-    /// Request number.
-    pub req: u64,
-    /// Body, a map.
-    pub body: Value,
-}
-
-impl Message {
-    /// A frame: 4-byte big-endian length, then the canonical message.
-    ///
-    /// # Errors
-    /// [`SyncError::Malformed`] if the body is not a map or the frame is too large.
-    pub fn to_frame(&self) -> Result<Vec<u8>, SyncError> {
-        if !matches!(self.body, Value::Map(_)) {
-            return Err(SyncError::Malformed);
-        }
-        let m = encode_public(&Value::map(vec![
-            (1, Value::Uint(self.kind)),
-            (2, Value::Uint(self.req)),
-            (3, self.body.clone()),
-        ]))?;
-        if m.len() > MAX_FRAME {
-            return Err(SyncError::Malformed);
-        }
-        let len = u32::try_from(m.len()).map_err(|_| SyncError::Malformed)?;
-        let mut out = len.to_be_bytes().to_vec();
-        out.extend_from_slice(&m);
-        Ok(out)
-    }
-
-    /// Reads one frame; returns the message and the bytes used.
-    ///
-    /// # Errors
-    /// [`SyncError::Malformed`] on a short, oversized or non-canonical frame.
-    pub fn from_frame(bytes: &[u8]) -> Result<(Self, usize), SyncError> {
-        let len: [u8; 4] = bytes
-            .get(..4)
-            .and_then(|b| b.try_into().ok())
-            .ok_or(SyncError::Malformed)?;
-        let len = usize::try_from(u32::from_be_bytes(len)).map_err(|_| SyncError::Malformed)?;
-        if len > MAX_FRAME {
-            return Err(SyncError::Malformed);
-        }
-        let body = bytes.get(4..4 + len).ok_or(SyncError::Malformed)?;
-        let v = cbor::decode(body)?;
-        let f = Fields::new(&v, &[1, 2, 3])?;
-        let inner = f.req(3)?;
-        if !matches!(inner, Value::Map(_)) {
-            return Err(SyncError::Malformed);
-        }
-        Ok((
-            Message {
-                kind: uint(f.req(1)?)?,
-                req: uint(f.req(2)?)?,
-                body: inner.clone(),
-            },
-            4 + len,
-        ))
-    }
 }
 
 /// `PeerHello` (50).
@@ -232,13 +159,12 @@ pub fn verify_peer(
     verify_device_cert(member, &peer.cert)?;
     let f = Fields::new(auth, &[1])?;
     let sig = bytes_exact(f.req(1)?, lens::SIGNATURE)?;
-    VerifyingKey::from_bytes(&peer.cert.sig)?
-        .verify(
-            DeviceDomain::DeviceAuth,
-            &transcript(exporter, initiator, responder)?,
-            &Signature::from_bytes(&sig)?,
-        )
-        .map_err(|_| SyncError::Crypto)
+    verify_sig(
+        &peer.cert.sig,
+        DeviceDomain::DeviceAuth,
+        &transcript(exporter, initiator, responder)?,
+        &sig,
+    )
 }
 
 /// `Vector` (52) body: one vector per locker.

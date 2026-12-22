@@ -1377,7 +1377,8 @@ l'implémentation ; les suivants restent ouverts.
 24. **Frontière avec `hirzla-access`** : trait `Authorizer` défini par `hirzla-sync`
     (ADR 0018). Résolu au lot d'intégration : `hirzla-sync` dépend de `hirzla-access`
     (`access ← sync`, comme le dit `CLAUDE.md`), et `AccessAuthorizer` implémente le trait
-    au-dessus de `hirzla_access::authz`.
+    au-dessus de `hirzla_access::authz`. Seule implémentation, il a depuis remplacé le trait
+    (note de mise en œuvre de l'ADR 0018, 2026-12-22).
 25. **Ancrage de la genèse** (ADR 0018) : genèse donnée à l'ouverture, ou unique
     `LockerCreate` reçue ; plusieurs rendent le casier ambigu (tout en attente) ; toute
     opération qui descend d'une autre `LockerCreate` est rejetée.

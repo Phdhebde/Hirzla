@@ -8,9 +8,8 @@ use hirzla_core::totp::proto::{TotpReply, TotpRequest, MAX_TOTP_INPUT};
 use zeroize::Zeroizing;
 
 use crate::args::{TotpAction, TotpCommand};
-use crate::{
-    client_message, deliver, hex, refusal_message, resolve, say, server, status, term, Session,
-};
+use crate::family;
+use crate::{deliver, hex, refusal_message, resolve, say, server, status, term, Session};
 
 /// Below this many seconds left, the command says that the code is about to expire.
 const SHORT_S: u32 = 5;
@@ -31,11 +30,7 @@ fn totp_message(code: ErrorCode) -> String {
 
 /// Sends one TOTP request; an old core answers `UnsupportedVersion`.
 fn call(client: &mut Client, request: &TotpRequest) -> Result<TotpReply, String> {
-    match client.call_totp(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(totp_message(code)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(client.call_totp(request), totp_message)
 }
 
 fn read_input() -> Result<Zeroizing<String>, String> {

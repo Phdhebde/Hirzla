@@ -24,7 +24,7 @@ use rustls::server::WebPkiClientVerifier;
 use rustls::{ClientConfig, RootCertStore, ServerConfig};
 
 use crate::proto::ALPN;
-use crate::ServerError;
+use crate::{ConfigDetail, ServerError};
 
 /// The profile shared with the devices (`hirzla_sync::net::tls`): one definition of the
 /// hybrid groups for both ends.
@@ -36,11 +36,11 @@ pub use hirzla_sync::net::tls::{provider, HYBRID_GROUPS};
 /// [`ServerError::Config`].
 pub fn load_certs(path: &Path) -> Result<Vec<CertificateDer<'static>>, ServerError> {
     let certs: Vec<CertificateDer<'static>> = CertificateDer::pem_file_iter(path)
-        .map_err(|_| ServerError::Config("unreadable certificate file"))?
+        .map_err(|_| ServerError::Config(ConfigDetail::UnreadableCertificate))?
         .collect::<Result<_, _>>()
-        .map_err(|_| ServerError::Config("malformed certificate file"))?;
+        .map_err(|_| ServerError::Config(ConfigDetail::MalformedCertificate))?;
     if certs.is_empty() {
-        return Err(ServerError::Config("empty certificate file"));
+        return Err(ServerError::Config(ConfigDetail::EmptyCertificate));
     }
     Ok(certs)
 }
@@ -50,7 +50,7 @@ pub fn load_certs(path: &Path) -> Result<Vec<CertificateDer<'static>>, ServerErr
 /// # Errors
 /// [`ServerError::Config`].
 pub fn load_key(path: &Path) -> Result<PrivateKeyDer<'static>, ServerError> {
-    PrivateKeyDer::from_pem_file(path).map_err(|_| ServerError::Config("unreadable private key"))
+    PrivateKeyDer::from_pem_file(path).map_err(|_| ServerError::Config(ConfigDetail::UnreadableKey))
 }
 
 /// Root store from PEM certificates.
@@ -62,7 +62,7 @@ pub fn roots(certs: Vec<CertificateDer<'static>>) -> Result<RootCertStore, Serve
     for c in certs {
         store
             .add(c)
-            .map_err(|_| ServerError::Config("invalid CA certificate"))?;
+            .map_err(|_| ServerError::Config(ConfigDetail::InvalidCa))?;
     }
     Ok(store)
 }

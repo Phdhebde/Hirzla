@@ -136,3 +136,14 @@ donc de `hirzla-access`, conformément au sens des dépendances de `CLAUDE.md`, 
 - `hirzla-access` reçoit en plus, pour chaque opération, le certificat qui a vérifié la
   signature (`signer`) et l'indication de bifurcation (`forked`) : le calcul vérifie que
   l'appareil actif est bien ce certificat, et met en quarantaine les opérations bifurquées.
+
+## Note de mise en œuvre (simplification, 2026-12-22)
+
+La décision ci-dessus est inchangée. `MemoryAuthorizer` retiré, `AccessAuthorizer` restait
+la seule implémentation des traits `Authorizer` et `AuthorizationState` : ils sont supprimés
+(HIR-56). `Replica` n'est plus générique ; il appelle directement
+`AccessAuthorizer::evaluate`, et `AccessState` porte en méthodes propres ce que le trait
+`AuthorizationState` déclarait (verdict, époque courante, rôle, clé de membre, appareils
+lecteurs, appareil actif). Le contrat du module `authz` (entrée, pureté, ce que l'autorisation
+vérifie, sortie) s'applique tel quel à `AccessAuthorizer`. Les blocs de code plus haut
+décrivent la frontière telle qu'elle a été proposée.

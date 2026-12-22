@@ -39,7 +39,7 @@ use crate::proto::{
 };
 use crate::store::{Record, SealHeader, Store};
 use crate::view::{refuses, LockerView};
-use crate::ServerError;
+use crate::{ConfigDetail, ServerError};
 use hirzla_audit::field::AccountKind as AuditAccountKind;
 use hirzla_sync::text::PolicyLockerRef;
 use hirzla_vault::model::policy_locker_fingerprint;
@@ -107,9 +107,7 @@ impl LateRetention {
         if (Self::MIN_DAYS..=Self::MAX_DAYS).contains(&days) {
             Ok(LateRetention { days })
         } else {
-            Err(ServerError::Config(
-                "the retention of late operations is 8 to 365 days",
-            ))
+            Err(ServerError::Config(ConfigDetail::RetentionRange))
         }
     }
 
@@ -120,13 +118,11 @@ impl LateRetention {
     /// [`ServerError::Config`] for anything else, or a value out of bounds.
     pub fn parse_days(text: &str) -> Result<Self, ServerError> {
         if text.is_empty() || text.len() > 3 || !text.bytes().all(|b| b.is_ascii_digit()) {
-            return Err(ServerError::Config(
-                "the retention of late operations is a number of days",
-            ));
+            return Err(ServerError::Config(ConfigDetail::RetentionDays));
         }
-        let days: u16 = text.parse().map_err(|_| {
-            ServerError::Config("the retention of late operations is 8 to 365 days")
-        })?;
+        let days: u16 = text
+            .parse()
+            .map_err(|_| ServerError::Config(ConfigDetail::RetentionRange))?;
         Self::from_days(days)
     }
 
@@ -990,7 +986,8 @@ impl Core {
     }
 
     fn audit(&mut self, e: Event) -> Result<(), ServerError> {
-        hirzla_audit::AuditEmitter::emit(&mut self.audit, e)
+        self.audit
+            .emit(e)
             .map(|_| ())
             .map_err(|_| ServerError::Audit)
     }
@@ -1007,7 +1004,7 @@ impl Core {
     /// for a bad key, [`ServerError::Audit`], [`ServerError::Storage`].
     pub fn create_account(&mut self, keys: &MemberKeys) -> Result<(Id16, u64), ServerError> {
         if self.accounts.contains_key(&keys.member) {
-            return Err(ServerError::Config("account exists"));
+            return Err(ServerError::Config(ConfigDetail::AccountExists));
         }
         hirzla_access::control::member_verifying_key(keys)?;
         let now = (self.clock)();

@@ -34,36 +34,37 @@ use aws_lc_rs::kem::{
 use aws_lc_rs::rand::SystemRandom;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
-use crate::{Error, SuiteId};
-
-/// The only suite this module implements.
-const SUITE: SuiteId = SuiteId::V1;
-const SUITE_LEN: usize = 2;
+use crate::{check_suite, Error, SuiteId};
 
 /// Uncompressed SEC 1 encoding of a P-384 point.
 const ECDH_POINT_LEN: usize = 97;
 /// Tag of an uncompressed SEC 1 point.
 const SEC1_UNCOMPRESSED: u8 = 0x04;
-/// Big-endian P-384 scalar.
-const ECDH_SCALAR_LEN: usize = 48;
+/// Length of the big-endian P-384 scalar of a [`PrivateKey`].
+pub const ECDH_SCALAR_LEN: usize = 48;
 /// P-384 shared secret: the x-coordinate of the shared point.
 const ECDH_SECRET_LEN: usize = 48;
 
 const MLKEM_EK_LEN: usize = 1568;
 const MLKEM_CT_LEN: usize = 1568;
-const MLKEM_DK_LEN: usize = 3168;
+/// Length of the ML-KEM-1024 expanded decapsulation key of a [`PrivateKey`].
+pub const MLKEM_DK_LEN: usize = 3168;
 const MLKEM_SECRET_LEN: usize = 32;
 /// FIPS 203, § 7.1: `dk = dk_pke (384·k) ‖ ek (384·k + 32) ‖ H(ek) (32) ‖ z (32)`, k = 4.
 const MLKEM_DK_EK_OFFSET: usize = 1536;
 const MLKEM_DK_HASH_OFFSET: usize = MLKEM_DK_EK_OFFSET + MLKEM_EK_LEN;
 const MLKEM_DK_HASH_LEN: usize = 32;
 
+/// The two parts of a [`PrivateKey`]: the P-384 scalar and the ML-KEM-1024 expanded
+/// decapsulation key, each in an erasing buffer.
+pub type PrivateKeyParts = (Zeroizing<[u8; ECDH_SCALAR_LEN]>, Zeroizing<Vec<u8>>);
+
 /// Length of an encoded [`PublicKey`].
-pub const PUBLIC_KEY_LEN: usize = SUITE_LEN + ECDH_POINT_LEN + MLKEM_EK_LEN;
+pub const PUBLIC_KEY_LEN: usize = SuiteId::LEN + ECDH_POINT_LEN + MLKEM_EK_LEN;
 /// Length of an encoded [`Ciphertext`].
-pub const CIPHERTEXT_LEN: usize = SUITE_LEN + ECDH_POINT_LEN + MLKEM_CT_LEN;
+pub const CIPHERTEXT_LEN: usize = SuiteId::LEN + ECDH_POINT_LEN + MLKEM_CT_LEN;
 /// Length of an encoded [`PrivateKey`].
-pub const PRIVATE_KEY_LEN: usize = SUITE_LEN + ECDH_SCALAR_LEN + MLKEM_DK_LEN;
+pub const PRIVATE_KEY_LEN: usize = SuiteId::LEN + ECDH_SCALAR_LEN + MLKEM_DK_LEN;
 /// Length of a [`SharedSecret`].
 pub const SHARED_SECRET_LEN: usize = 32;
 /// Longest accepted context.
@@ -101,32 +102,32 @@ impl PublicKey {
     /// The suite of this key.
     #[must_use]
     pub fn suite(&self) -> SuiteId {
-        SUITE
+        SuiteId::V1
     }
 
     fn from_parts(ecdh: &[u8], mlkem: &[u8]) -> Result<Self, Error> {
         let mut bytes = [0u8; PUBLIC_KEY_LEN];
-        let (suite, rest) = bytes.split_at_mut(SUITE_LEN);
+        let (suite, rest) = bytes.split_at_mut(SuiteId::LEN);
         let (e, m) = rest.split_at_mut(ECDH_POINT_LEN);
-        suite.copy_from_slice(&SUITE.to_be_bytes());
+        suite.copy_from_slice(&SuiteId::V1.to_be_bytes());
         copy_exact(e, ecdh)?;
         copy_exact(m, mlkem)?;
         Ok(PublicKey { bytes })
     }
 
     fn ecdh(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN..SUITE_LEN + ECDH_POINT_LEN]
+        &self.bytes[SuiteId::LEN..SuiteId::LEN + ECDH_POINT_LEN]
     }
 
     fn mlkem(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN + ECDH_POINT_LEN..]
+        &self.bytes[SuiteId::LEN + ECDH_POINT_LEN..]
     }
 }
 
 impl core::fmt::Debug for PublicKey {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("PublicKey")
-            .field("suite", &SUITE)
+            .field("suite", &SuiteId::V1)
             .finish_non_exhaustive()
     }
 }
@@ -158,27 +159,27 @@ impl Ciphertext {
 
     fn from_parts(ecdh: &[u8], mlkem: &[u8]) -> Result<Self, Error> {
         let mut bytes = [0u8; CIPHERTEXT_LEN];
-        let (suite, rest) = bytes.split_at_mut(SUITE_LEN);
+        let (suite, rest) = bytes.split_at_mut(SuiteId::LEN);
         let (e, m) = rest.split_at_mut(ECDH_POINT_LEN);
-        suite.copy_from_slice(&SUITE.to_be_bytes());
+        suite.copy_from_slice(&SuiteId::V1.to_be_bytes());
         copy_exact(e, ecdh)?;
         copy_exact(m, mlkem)?;
         Ok(Ciphertext { bytes })
     }
 
     fn ecdh(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN..SUITE_LEN + ECDH_POINT_LEN]
+        &self.bytes[SuiteId::LEN..SuiteId::LEN + ECDH_POINT_LEN]
     }
 
     fn mlkem(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN + ECDH_POINT_LEN..]
+        &self.bytes[SuiteId::LEN + ECDH_POINT_LEN..]
     }
 }
 
 impl core::fmt::Debug for Ciphertext {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Ciphertext")
-            .field("suite", &SUITE)
+            .field("suite", &SuiteId::V1)
             .finish_non_exhaustive()
     }
 }
@@ -245,7 +246,7 @@ impl PrivateKey {
             return Err(Error::InvalidKey);
         }
         check_suite(private)?;
-        let (ecdh_sk, mlkem_dk) = private[SUITE_LEN..].split_at(ECDH_SCALAR_LEN);
+        let (ecdh_sk, mlkem_dk) = private[SuiteId::LEN..].split_at(ECDH_SCALAR_LEN);
 
         check_mlkem_decapsulation_key(mlkem_dk, public.mlkem())?;
         let mlkem = DecapsulationKey::new(&ML_KEM_1024, mlkem_dk).map_err(|_| Error::InvalidKey)?;
@@ -280,10 +281,44 @@ impl PrivateKey {
             return Err(Error::KeyEstablishment);
         }
         let mut out = Zeroizing::new(Vec::with_capacity(PRIVATE_KEY_LEN));
-        out.extend_from_slice(&SUITE.to_be_bytes());
+        out.extend_from_slice(&SuiteId::V1.to_be_bytes());
         out.extend_from_slice(scalar.as_ref());
         out.extend_from_slice(dk.as_ref());
         Ok(out)
+    }
+
+    /// Loads a private key from its two parts, as [`Self::from_bytes`] does from their
+    /// encoding, with the same checks. `mlkem_dk` must be [`MLKEM_DK_LEN`] bytes long.
+    ///
+    /// # Errors
+    /// [`Error::InvalidKey`].
+    pub fn from_parts(
+        ecdh_scalar: &[u8; ECDH_SCALAR_LEN],
+        mlkem_dk: &[u8],
+        public: &PublicKey,
+    ) -> Result<Self, Error> {
+        let mut private = Zeroizing::new(Vec::with_capacity(PRIVATE_KEY_LEN));
+        private.extend_from_slice(&SuiteId::V1.to_be_bytes());
+        private.extend_from_slice(ecdh_scalar);
+        private.extend_from_slice(mlkem_dk);
+        Self::from_bytes(&private, public)
+    }
+
+    /// The two parts of the private key ([`Self::to_bytes`] without the suite): the P-384
+    /// scalar and the ML-KEM decapsulation key. The returned buffers are erased on drop.
+    ///
+    /// # Errors
+    /// [`Error::KeyEstablishment`] if the underlying library fails.
+    pub fn to_parts(&self) -> Result<PrivateKeyParts, Error> {
+        let bytes = self.to_bytes()?;
+        let (scalar, dk) = bytes
+            .get(SuiteId::LEN..)
+            .filter(|p| p.len() == ECDH_SCALAR_LEN + MLKEM_DK_LEN)
+            .map(|p| p.split_at(ECDH_SCALAR_LEN))
+            .ok_or(Error::KeyEstablishment)?;
+        let mut ecdh = Zeroizing::new([0u8; ECDH_SCALAR_LEN]);
+        ecdh.copy_from_slice(scalar);
+        Ok((ecdh, Zeroizing::new(dk.to_vec())))
     }
 
     /// The matching public key.
@@ -374,7 +409,7 @@ fn combine(
     ikm[..ECDH_SECRET_LEN].copy_from_slice(ss_ecdh);
     ikm[ECDH_SECRET_LEN..].copy_from_slice(ss_mlkem);
 
-    let suite = SUITE.to_be_bytes();
+    let suite = SuiteId::V1.to_be_bytes();
     let info: [&[u8]; 5] = [
         &suite,
         ciphertext.ecdh(),
@@ -403,14 +438,6 @@ fn copy_ecdh_secret(z: &[u8]) -> Result<Zeroizing<[u8; ECDH_SECRET_LEN]>, Error>
     let mut out = Zeroizing::new([0u8; ECDH_SECRET_LEN]);
     copy_exact(out.as_mut(), z).map_err(|_| Error::KeyEstablishment)?;
     Ok(out)
-}
-
-fn check_suite(bytes: &[u8]) -> Result<(), Error> {
-    match bytes.get(..SUITE_LEN) {
-        Some(&[a, b]) if SuiteId::from_be_bytes([a, b]) == SUITE => Ok(()),
-        Some(_) => Err(Error::UnsupportedSuite),
-        None => Err(Error::InvalidEncoding),
-    }
 }
 
 fn check_context(context: &[u8]) -> Result<(), Error> {

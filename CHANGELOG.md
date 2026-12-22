@@ -15,6 +15,11 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
   navigateur du système, la première adresse `http` ou `https` du secret sur ce site (HIR-48).
 
+### Application Android
+
+- L'interface existe en **français, anglais, espagnol, italien et allemand** et suit la langue
+  du téléphone (HIR-63).
+
 ## [2.3.0] — 2026-12-13
 
 ### À lire avant de mettre à jour un serveur `hirzlad`

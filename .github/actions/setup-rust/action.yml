@@ -1,0 +1,64 @@
+name: Set up Rust
+description: >-
+  Rust toolchain (rust-toolchain.toml unless another is named), extra targets, the dependency
+  cache, CMake and Linux packages: the steps the Rust jobs of ci.yml and analyses.yml share.
+
+inputs:
+  toolchain:
+    description: >-
+      Arguments of `rustup toolchain install`. Empty: the toolchain and components pinned in
+      rust-toolchain.toml, then `rustup show`.
+    default: ""
+  targets:
+    description: Targets added with `rustup target add`, separated by spaces.
+    default: ""
+  cache:
+    description: Restore (and maybe save) the dependency cache with Swatinem/rust-cache.
+    default: "true"
+  cache-save-if:
+    # Dependencies only (Cargo home and target/deps). Saved from main and dev alone: a pull
+    # request restores the cache of its base branch (dev) or of main, and never writes one.
+    description: The `save-if` of Swatinem/rust-cache.
+    default: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' }}
+  cache-workspaces:
+    description: The `workspaces` of Swatinem/rust-cache (its own default).
+    default: ". -> target"
+  cmake:
+    # aws-lc-rs builds the AWS-LC C library (ADR 0009) with CMake on every OS.
+    description: Install CMake 3.31 with jwlawson/actions-setup-cmake.
+    default: "false"
+  apt-packages:
+    description: Packages installed with apt-get on Linux runners, separated by spaces.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Toolchain
+      shell: bash
+      env:
+        TOOLCHAIN: ${{ inputs.toolchain }}
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        # shellcheck disable=SC2086 # both lists split on spaces on purpose
+        rustup toolchain install $TOOLCHAIN
+        if [ -n "$TARGETS" ]; then rustup target add $TARGETS; fi
+        if [ -z "$TOOLCHAIN" ]; then rustup show; fi
+    - if: inputs.cache == 'true'
+      uses: Swatinem/rust-cache@v2
+      with:
+        save-if: ${{ inputs.cache-save-if }}
+        workspaces: ${{ inputs.cache-workspaces }}
+    - name: CMake
+      if: inputs.cmake == 'true'
+      uses: jwlawson/actions-setup-cmake@v2
+      with:
+        cmake-version: "3.31.x"
+    - name: Linux packages
+      if: inputs.apt-packages != '' && runner.os == 'Linux'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.apt-packages }}
+      run: |
+        # shellcheck disable=SC2086
+        sudo rm -f /var/lib/man-db/auto-update && sudo apt-get update && sudo apt-get install -y $PACKAGES

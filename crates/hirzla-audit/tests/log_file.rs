@@ -10,8 +10,7 @@ use common::{device_event, server_event};
 use hirzla_audit::field::Count;
 use hirzla_audit::verify::{parse_file, MAX_TORN_TAIL};
 use hirzla_audit::{
-    verify_file, AuditEmitter, AuditLog, CheckpointPolicy, Error, Event, Keeper, KnownHead, Record,
-    VerifyOptions,
+    verify_file, AuditLog, CheckpointPolicy, Error, Event, Keeper, KnownHead, Record, VerifyOptions,
 };
 use hirzla_crypto::sign::{DeviceSigningKey, ServerSigningKey};
 

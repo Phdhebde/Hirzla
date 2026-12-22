@@ -343,8 +343,8 @@ fn modified_signature_bytes_are_rejected() {
     let sig = device.sign(DeviceDomain::Operation, MSG).unwrap();
     let bytes = sig.as_bytes();
     // Every byte of the ECDSA part, then a stride through the ML-DSA part.
-    let positions = (SUITE_LEN..SUITE_LEN + ECDSA_SIG_LEN)
-        .chain((SUITE_LEN + ECDSA_SIG_LEN..SIGNATURE_LEN).step_by(23))
+    let positions = (SuiteId::LEN..SuiteId::LEN + ECDSA_SIG_LEN)
+        .chain((SuiteId::LEN + ECDSA_SIG_LEN..SIGNATURE_LEN).step_by(23))
         .chain([SIGNATURE_LEN - 1]);
     for i in positions {
         let mut m = bytes.to_vec();
@@ -613,4 +613,33 @@ fn nist_ecdsa_p384_keypair() {
         .unwrap();
         assert_eq!(point.as_ref(), &q[..]);
     }
+}
+
+#[test]
+fn private_key_parts_round_trip() {
+    let a = MemberSigningKey::generate().unwrap();
+    let b = MemberSigningKey::generate().unwrap();
+    let (scalar, seed) = a.to_parts().unwrap();
+    // The parts are the encoding without the suite, in order.
+    let bytes = a.to_bytes().unwrap();
+    assert_eq!(
+        &bytes[..],
+        &[&SuiteId::V1.to_be_bytes()[..], &scalar[..], &seed[..]].concat()[..]
+    );
+    let reloaded = MemberSigningKey::from_parts(&scalar, &seed, a.verifying_key()).unwrap();
+    assert_eq!(reloaded.to_bytes().unwrap(), bytes);
+    let sig = reloaded.sign(MemberDomain::Profile, MSG).unwrap();
+    a.verifying_key()
+        .verify(Domain::MemberProfile, MSG, &sig)
+        .unwrap();
+    // Same checks as from_bytes: the parts must yield the public key.
+    assert_eq!(
+        MemberSigningKey::from_parts(&scalar, &seed, b.verifying_key()).err(),
+        Some(Error::InvalidKey)
+    );
+    let (_, other_seed) = b.to_parts().unwrap();
+    assert_eq!(
+        MemberSigningKey::from_parts(&scalar, &other_seed, a.verifying_key()).err(),
+        Some(Error::InvalidKey)
+    );
 }

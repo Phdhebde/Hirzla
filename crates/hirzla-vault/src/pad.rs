@@ -4,6 +4,7 @@
 //! P = u32_be(len(C)) || C || 0x00 × (T − 4 − len(C)),  T = max(512, padme(4 + len(C)))
 //! ```
 
+use hirzla_crypto::sym::{self, SealedBox, SymmetricKey};
 use zeroize::Zeroizing;
 
 /// Smallest padded length.
@@ -55,6 +56,33 @@ pub fn unpad(padded: &[u8]) -> Option<&[u8]> {
         return None;
     }
     Some(content)
+}
+
+/// Why [`seal`] failed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SealError {
+    /// The content cannot be padded (above 4 GiB).
+    TooLong,
+    /// The symmetric sealing failed.
+    Crypto,
+}
+
+/// Pads then seals `content` (§ 3.2, § 11). Each caller maps [`SealError`] to its own error.
+///
+/// # Errors
+/// See [`SealError`].
+pub fn seal(kek: &SymmetricKey, aad: &[u8], content: &[u8]) -> Result<SealedBox, SealError> {
+    let padded = pad(content).ok_or(SealError::TooLong)?;
+    sym::seal(kek, aad, &padded).map_err(|_| SealError::Crypto)
+}
+
+/// Unseals then removes the padding strictly. `None` on any failure, which callers report
+/// as one error.
+#[must_use]
+pub fn unseal(kek: &SymmetricKey, aad: &[u8], sealed: &SealedBox) -> Option<Zeroizing<Vec<u8>>> {
+    let padded = sym::unseal(kek, aad, sealed).ok()?;
+    let content = unpad(&padded)?;
+    Some(Zeroizing::new(content.to_vec()))
 }
 
 #[cfg(test)]

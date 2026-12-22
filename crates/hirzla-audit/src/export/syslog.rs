@@ -200,14 +200,6 @@ impl<T: SyslogTransport> SyslogExporter<T> {
         self.transport.send(&frame(&msg))
     }
 
-    /// Sends one checkpoint.
-    ///
-    /// # Errors
-    /// [`Error::Io`].
-    pub fn send_checkpoint(&mut self, c: &Checkpoint) -> Result<(), Error> {
-        self.transport.send(&frame(&checkpoint(&self.config, c)))
-    }
-
     /// Gives the transport back.
     pub fn into_transport(self) -> T {
         self.transport

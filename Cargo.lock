@@ -2147,6 +2147,7 @@ name = "hirzla-mobile-vaults"
 version = "2.3.0"
 dependencies = [
  "hirzla-core",
+ "hirzla-crypto",
  "hirzla-vault",
  "serde",
  "tempfile",

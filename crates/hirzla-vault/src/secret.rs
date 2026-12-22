@@ -384,12 +384,6 @@ pub fn text_set_bounds(t: SecretType, s: SetKind) -> Option<(usize, usize)> {
     }
 }
 
-/// Encodes a field value as stored in a version (§ 8.3, § 8.5).
-#[must_use]
-pub fn field_value_to_value(v: &FieldValue) -> Value {
-    field_to_value(v)
-}
-
 /// Decodes the value of field `f` of a secret of type `t`, under the rules of § 8.3.
 ///
 /// # Errors
@@ -514,7 +508,7 @@ pub struct CustomField {
     pub sensitive: bool,
 }
 
-fn field_to_value(v: &FieldValue) -> Value {
+pub(crate) fn field_to_value(v: &FieldValue) -> Value {
     match v {
         FieldValue::Text(t) => Value::text(t),
         FieldValue::Bytes(b) => Value::bytes(b),

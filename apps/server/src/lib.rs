@@ -28,4 +28,4 @@ pub mod store;
 pub mod tls;
 pub mod view;
 
-pub use error::ServerError;
+pub use error::{ConfigDetail, ServerError};

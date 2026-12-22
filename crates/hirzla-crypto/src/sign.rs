@@ -34,24 +34,23 @@ use aws_lc_rs::signature::{
 };
 use zeroize::{Zeroize, Zeroizing};
 
-use crate::{Error, SuiteId};
-
-const SUITE: SuiteId = SuiteId::V1;
-const SUITE_LEN: usize = 2;
+use crate::{check_suite, Error, SuiteId};
 
 const ECDSA_POINT_LEN: usize = 97;
-const ECDSA_SCALAR_LEN: usize = 48;
+/// Length of the big-endian ECDSA P-384 scalar of a private signing key.
+pub const ECDSA_SCALAR_LEN: usize = 48;
 const ECDSA_SIG_LEN: usize = 96;
 const MLDSA_PK_LEN: usize = 2592;
-const MLDSA_SEED_LEN: usize = 32;
+/// Length of the ML-DSA-87 seed of a private signing key.
+pub const MLDSA_SEED_LEN: usize = 32;
 const MLDSA_SIG_LEN: usize = 4627;
 
 /// Length of an encoded [`VerifyingKey`].
-pub const VERIFYING_KEY_LEN: usize = SUITE_LEN + ECDSA_POINT_LEN + MLDSA_PK_LEN;
+pub const VERIFYING_KEY_LEN: usize = SuiteId::LEN + ECDSA_POINT_LEN + MLDSA_PK_LEN;
 /// Length of an encoded [`Signature`].
-pub const SIGNATURE_LEN: usize = SUITE_LEN + ECDSA_SIG_LEN + MLDSA_SIG_LEN;
+pub const SIGNATURE_LEN: usize = SuiteId::LEN + ECDSA_SIG_LEN + MLDSA_SIG_LEN;
 /// Length of an encoded private signing key.
-pub const SIGNING_KEY_LEN: usize = SUITE_LEN + ECDSA_SCALAR_LEN + MLDSA_SEED_LEN;
+pub const SIGNING_KEY_LEN: usize = SuiteId::LEN + ECDSA_SCALAR_LEN + MLDSA_SEED_LEN;
 
 /// Domain separators. The label is the first part of every signed message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -307,18 +306,18 @@ impl VerifyingKey {
     }
 
     fn ecdsa(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN..SUITE_LEN + ECDSA_POINT_LEN]
+        &self.bytes[SuiteId::LEN..SuiteId::LEN + ECDSA_POINT_LEN]
     }
 
     fn mldsa(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN + ECDSA_POINT_LEN..]
+        &self.bytes[SuiteId::LEN + ECDSA_POINT_LEN..]
     }
 }
 
 impl core::fmt::Debug for VerifyingKey {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("VerifyingKey")
-            .field("suite", &SUITE)
+            .field("suite", &SuiteId::V1)
             .finish_non_exhaustive()
     }
 }
@@ -351,21 +350,28 @@ impl Signature {
     }
 
     fn ecdsa(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN..SUITE_LEN + ECDSA_SIG_LEN]
+        &self.bytes[SuiteId::LEN..SuiteId::LEN + ECDSA_SIG_LEN]
     }
 
     fn mldsa(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN + ECDSA_SIG_LEN..]
+        &self.bytes[SuiteId::LEN + ECDSA_SIG_LEN..]
     }
 }
 
 impl core::fmt::Debug for Signature {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Signature")
-            .field("suite", &SUITE)
+            .field("suite", &SuiteId::V1)
             .finish_non_exhaustive()
     }
 }
+
+/// The two parts of a private signing key: the ECDSA P-384 scalar and the ML-DSA-87 seed,
+/// each in an erasing buffer.
+pub type SigningKeyParts = (
+    Zeroizing<[u8; ECDSA_SCALAR_LEN]>,
+    Zeroizing<[u8; MLDSA_SEED_LEN]>,
+);
 
 /// The hybrid key pair shared by every role. Not exported: roles restrict the domains.
 struct HybridSigningKey {
@@ -391,7 +397,7 @@ impl HybridSigningKey {
             return Err(Error::InvalidKey);
         }
         check_suite(private)?;
-        let (scalar, seed_bytes) = private[SUITE_LEN..].split_at(ECDSA_SCALAR_LEN);
+        let (scalar, seed_bytes) = private[SuiteId::LEN..].split_at(ECDSA_SCALAR_LEN);
         // Recompute the public point from the scalar ourselves rather than trusting the pair.
         let point = aws_lc_rs::agreement::PrivateKey::from_private_key(
             &aws_lc_rs::agreement::ECDH_P384,
@@ -424,7 +430,7 @@ impl HybridSigningKey {
         mldsa_seed: Zeroizing<[u8; MLDSA_SEED_LEN]>,
     ) -> Result<Self, Error> {
         let mut bytes = Vec::with_capacity(VERIFYING_KEY_LEN);
-        bytes.extend_from_slice(&SUITE.to_be_bytes());
+        bytes.extend_from_slice(&SuiteId::V1.to_be_bytes());
         bytes.extend_from_slice(ecdsa.public_key().as_ref());
         bytes.extend_from_slice(mldsa.public_key().as_ref());
         let public = VerifyingKey::from_bytes(&bytes).map_err(|_| Error::InvalidKey)?;
@@ -446,10 +452,36 @@ impl HybridSigningKey {
             return Err(Error::Internal);
         }
         let mut out = Zeroizing::new(Vec::with_capacity(SIGNING_KEY_LEN));
-        out.extend_from_slice(&SUITE.to_be_bytes());
+        out.extend_from_slice(&SuiteId::V1.to_be_bytes());
         out.extend_from_slice(scalar.as_ref());
         out.extend_from_slice(self.mldsa_seed.as_ref());
         Ok(out)
+    }
+
+    fn from_parts(
+        ecdsa_scalar: &[u8; ECDSA_SCALAR_LEN],
+        mldsa_seed: &[u8; MLDSA_SEED_LEN],
+        public: &VerifyingKey,
+    ) -> Result<Self, Error> {
+        let mut private = Zeroizing::new(Vec::with_capacity(SIGNING_KEY_LEN));
+        private.extend_from_slice(&SuiteId::V1.to_be_bytes());
+        private.extend_from_slice(ecdsa_scalar);
+        private.extend_from_slice(mldsa_seed);
+        Self::from_bytes(&private, public)
+    }
+
+    fn to_parts(&self) -> Result<SigningKeyParts, Error> {
+        let bytes = self.to_bytes()?;
+        let (scalar, seed) = bytes
+            .get(SuiteId::LEN..)
+            .filter(|p| p.len() == ECDSA_SCALAR_LEN + MLDSA_SEED_LEN)
+            .map(|p| p.split_at(ECDSA_SCALAR_LEN))
+            .ok_or(Error::Internal)?;
+        let mut ecdsa = Zeroizing::new([0u8; ECDSA_SCALAR_LEN]);
+        ecdsa.copy_from_slice(scalar);
+        let mut mldsa = Zeroizing::new([0u8; MLDSA_SEED_LEN]);
+        mldsa.copy_from_slice(seed);
+        Ok((ecdsa, mldsa))
     }
 
     fn sign(&self, domain: Domain, message: &[u8]) -> Result<Signature, Error> {
@@ -467,7 +499,7 @@ impl HybridSigningKey {
             return Err(Error::Internal);
         }
         let mut bytes = Vec::with_capacity(SIGNATURE_LEN);
-        bytes.extend_from_slice(&SUITE.to_be_bytes());
+        bytes.extend_from_slice(&SuiteId::V1.to_be_bytes());
         bytes.extend_from_slice(ecdsa.as_ref());
         bytes.extend_from_slice(&mldsa);
         mldsa.zeroize();
@@ -506,6 +538,28 @@ macro_rules! role_key {
             /// [`Error::Internal`] if the underlying library fails.
             pub fn to_bytes(&self) -> Result<Zeroizing<Vec<u8>>, Error> {
                 self.0.to_bytes()
+            }
+
+            /// Loads a private key from its two parts, as [`Self::from_bytes`] does from
+            /// their encoding, with the same checks.
+            ///
+            /// # Errors
+            /// [`Error::InvalidKey`].
+            pub fn from_parts(
+                ecdsa_scalar: &[u8; ECDSA_SCALAR_LEN],
+                mldsa_seed: &[u8; MLDSA_SEED_LEN],
+                public: &VerifyingKey,
+            ) -> Result<Self, Error> {
+                HybridSigningKey::from_parts(ecdsa_scalar, mldsa_seed, public).map($name)
+            }
+
+            /// The two parts of the private key ([`Self::to_bytes`] without the suite).
+            /// The returned buffers are erased on drop.
+            ///
+            /// # Errors
+            /// [`Error::Internal`] if the underlying library fails.
+            pub fn to_parts(&self) -> Result<SigningKeyParts, Error> {
+                self.0.to_parts()
             }
 
             /// The matching verifying key.
@@ -579,14 +633,6 @@ impl MemberSigningKey {
     /// [`Error::Internal`] if the underlying library fails.
     pub fn sign_profile(&self, profile_body: &[u8]) -> Result<Signature, Error> {
         self.sign(MemberDomain::Profile, profile_body)
-    }
-}
-
-fn check_suite(bytes: &[u8]) -> Result<(), Error> {
-    match bytes.get(..SUITE_LEN) {
-        Some(&[a, b]) if SuiteId::from_be_bytes([a, b]) == SUITE => Ok(()),
-        Some(_) => Err(Error::UnsupportedSuite),
-        None => Err(Error::InvalidEncoding),
     }
 }
 

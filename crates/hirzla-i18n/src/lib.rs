@@ -56,18 +56,6 @@ impl Locale {
         }
     }
 
-    /// The name of the language in itself, as a language menu shows it.
-    #[must_use]
-    pub fn native_name(self) -> &'static str {
-        match self {
-            Locale::Fr => "Français",
-            Locale::En => "English",
-            Locale::Es => "Español",
-            Locale::It => "Italiano",
-            Locale::De => "Deutsch",
-        }
-    }
-
     fn index(self) -> usize {
         match self {
             Locale::Fr => 0,
@@ -101,8 +89,9 @@ impl Locale {
 
     /// The first offered language among `wanted`, in order of preference; [`FALLBACK`] when
     /// none is offered.
+    #[cfg(test)]
     #[must_use]
-    pub fn negotiate<'a>(wanted: impl IntoIterator<Item = &'a str>) -> Locale {
+    pub(crate) fn negotiate<'a>(wanted: impl IntoIterator<Item = &'a str>) -> Locale {
         wanted
             .into_iter()
             .find_map(Locale::parse)
@@ -119,7 +108,7 @@ impl Locale {
     }
 
     /// [`Locale::from_env`] with the variables read by `get`, for tests.
-    pub fn from_vars(get: impl Fn(&str) -> Option<String>) -> Option<Locale> {
+    pub(crate) fn from_vars(get: impl Fn(&str) -> Option<String>) -> Option<Locale> {
         if let Some(v) = get("HIRZLA_LANG").filter(|v| !v.trim().is_empty()) {
             if let Some(l) = Locale::parse(&v) {
                 return Some(l);
@@ -146,7 +135,7 @@ impl Locale {
     /// (ADR 0071, field `language`): `None` when the file is absent, unreadable, larger than
     /// 64 KiB, or says « system ».
     #[must_use]
-    pub fn from_desktop_preferences() -> Option<Locale> {
+    pub(crate) fn from_desktop_preferences() -> Option<Locale> {
         let path = desktop_preferences_path(|name| std::env::var_os(name))?;
         let meta = std::fs::metadata(&path).ok()?;
         if !meta.is_file() || meta.len() > 64 * 1024 {
@@ -173,7 +162,7 @@ impl Locale {
 
     /// The plural category of `n` in this language (CLDR rules, integers only).
     #[must_use]
-    pub fn plural_category(self, n: u64) -> Plural {
+    pub(crate) fn plural_category(self, n: u64) -> Plural {
         match self {
             // French: 0 and 1 are singular.
             Locale::Fr => {
@@ -220,7 +209,7 @@ pub const DESKTOP_IDENTIFIER: &str = "app.hirzla.desktop";
 /// Where the desktop application keeps `preferences.json`, as Tauri's configuration directory
 /// places it: `%APPDATA%` on Windows, `~/Library/Application Support` on macOS,
 /// `$XDG_CONFIG_HOME` or `~/.config` elsewhere.
-pub fn desktop_preferences_path(
+pub(crate) fn desktop_preferences_path(
     var: impl Fn(&str) -> Option<std::ffi::OsString>,
 ) -> Option<std::path::PathBuf> {
     use std::path::PathBuf;
@@ -306,7 +295,7 @@ impl Catalog {
     /// The text of `key` in `locale`, with no value put in. Falls back to English, then to
     /// French, then to the key itself: never a panic, and `check` keeps it from happening.
     #[must_use]
-    pub fn get_in<'a>(&'a self, locale: Locale, key: &'a str) -> &'a str {
+    pub(crate) fn get_in<'a>(&'a self, locale: Locale, key: &'a str) -> &'a str {
         let maps = self.maps();
         [locale, Locale::En, Locale::Fr]
             .into_iter()

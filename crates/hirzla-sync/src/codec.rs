@@ -8,70 +8,32 @@
 //! of the maintainer): one definition, one codec.
 
 use hirzla_access::control::EpochWrap;
+use hirzla_crypto::sign::{DeviceDomain, Domain, Signature, VerifyingKey};
 use hirzla_crypto::sym::{self, SealedBox, SymmetricKey};
-use hirzla_vault::cbor::{self, fixed, uint_in, CborError, Value};
-use hirzla_vault::model::{DeviceCert, Id16, MemberKeys, OpId, OpRef};
+use hirzla_vault::cbor::{self, uint_in, CborError, Value};
+use hirzla_vault::context;
+use hirzla_vault::model::{DeviceCert, MemberKeys, OpRef};
 use hirzla_vault::pad;
 use zeroize::Zeroizing;
 
+use crate::device::LocalDevice;
 use crate::SyncError;
 
-pub(crate) fn id(v: &Value) -> Result<Id16, CborError> {
-    fixed::<16>(v)
-}
-
-pub(crate) fn op_id(v: &Value) -> Result<OpId, CborError> {
-    fixed::<48>(v)
-}
-
-pub(crate) fn bytes_exact(v: &Value, len: usize) -> Result<Vec<u8>, CborError> {
-    match v {
-        Value::Bytes(b) if b.len() == len => Ok(b.clone()),
-        _ => Err(CborError::Malformed),
-    }
-}
+pub(crate) use hirzla_vault::cbor::{bytes_exact, id, op_id};
 
 /// Encodes a value canonically into a plain buffer (public data only).
 pub(crate) fn encode_public(v: &Value) -> Result<Vec<u8>, SyncError> {
-    Ok(cbor::encode(v)?.to_vec())
+    Ok(cbor::encode_public(v)?)
 }
 
-/// Associated data or KEM context: `CBOR(map)`, key 1 carrying the label (format § 2.4).
+/// Associated data or KEM context (format § 2.4), see [`context::encode`].
 pub(crate) fn aad(entries: Vec<(u64, Value)>) -> Result<Zeroizing<Vec<u8>>, SyncError> {
-    Ok(cbor::encode(&Value::map(entries))?)
+    Ok(context::encode(entries)?)
 }
 
-/// AAD of the sealed content of an operation (format § 7.2).
-pub(crate) fn op_payload_aad(
-    locker: &Id16,
-    opref: &OpRef,
-    epoch: &OpRef,
-) -> Result<Zeroizing<Vec<u8>>, SyncError> {
-    aad(vec![
-        (1, Value::text("hirzla/v1/op-payload")),
-        (2, Value::bytes(locker)),
-        (3, Value::bytes(&opref.member)),
-        (4, Value::bytes(&opref.device)),
-        (5, Value::Uint(opref.seq)),
-        (6, epoch.to_value()),
-    ])
-}
-
-/// KEM context of a locker-key envelope (format § 3.3).
-pub(crate) fn locker_key_context(
-    locker: &Id16,
-    epoch: &OpRef,
-    member: &Id16,
-    device: &Id16,
-) -> Result<Zeroizing<Vec<u8>>, SyncError> {
-    aad(vec![
-        (1, Value::text("hirzla/v1/locker-key")),
-        (2, Value::bytes(locker)),
-        (3, epoch.to_value()),
-        (4, Value::bytes(member)),
-        (5, Value::bytes(device)),
-    ])
-}
+pub(crate) use hirzla_vault::context::{
+    locker_key as locker_key_context, op_payload as op_payload_aad,
+};
 
 /// Pads then seals (format § 3.2, § 11).
 pub(crate) fn seal_padded(
@@ -79,8 +41,11 @@ pub(crate) fn seal_padded(
     aad: &[u8],
     content: &[u8],
 ) -> Result<Vec<u8>, SyncError> {
-    let padded = pad::pad(content).ok_or(SyncError::InvalidInput)?;
-    Ok(sym::seal(kek, aad, &padded)?.as_bytes().to_vec())
+    match pad::seal(kek, aad, content) {
+        Ok(b) => Ok(b.as_bytes().to_vec()),
+        Err(pad::SealError::TooLong) => Err(SyncError::InvalidInput),
+        Err(pad::SealError::Crypto) => Err(SyncError::Crypto),
+    }
 }
 
 /// Unseals then removes the padding strictly. Any failure is [`SyncError::Crypto`].
@@ -90,9 +55,34 @@ pub(crate) fn unseal_padded(
     sealed: &[u8],
 ) -> Result<Zeroizing<Vec<u8>>, SyncError> {
     let b = SealedBox::from_bytes(sealed).map_err(|_| SyncError::Crypto)?;
-    let padded = sym::unseal(kek, aad, &b).map_err(|_| SyncError::Crypto)?;
-    let content = pad::unpad(&padded).ok_or(SyncError::Crypto)?;
-    Ok(Zeroizing::new(content.to_vec()))
+    pad::unseal(kek, aad, &b).ok_or(SyncError::Crypto)
+}
+
+/// Signs the canonical encoding of the map `entries` with the device key in `domain`, adds
+/// the signature under `sig_key` and returns the canonical encoding of the whole map.
+pub(crate) fn sign_entries(
+    device: &LocalDevice,
+    domain: DeviceDomain,
+    mut entries: Vec<(u64, Value)>,
+    sig_key: u64,
+) -> Result<Vec<u8>, SyncError> {
+    let signed = encode_public(&Value::map(entries.clone()))?;
+    let sig = device.sign(domain, &signed)?;
+    entries.push((sig_key, Value::bytes(&sig)));
+    encode_public(&Value::map(entries))
+}
+
+/// Checks the hybrid signature `sig` of `message` in `domain` with the encoded verifying key
+/// `key`. A bad signature is [`SyncError::Crypto`].
+pub(crate) fn verify_sig(
+    key: &[u8],
+    domain: impl Into<Domain>,
+    message: &[u8],
+    sig: &[u8],
+) -> Result<(), SyncError> {
+    VerifyingKey::from_bytes(key)?
+        .verify(domain, message, &Signature::from_bytes(sig)?)
+        .map_err(|_| SyncError::Crypto)
 }
 
 /// Copies a symmetric key (the type is deliberately not `Clone`).

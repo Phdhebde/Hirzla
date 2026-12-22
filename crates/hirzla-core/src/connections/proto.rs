@@ -9,7 +9,8 @@ use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{SecretLink, SecretType};
 use zeroize::Zeroizing;
 
-use crate::proto::{peek_op, ErrorCode, MAX_ITEMS, MAX_TEXT};
+use crate::proto::wire::{self, m, tags_from};
+use crate::proto::{peek_op, ErrorCode, MAX_TEXT};
 
 /// Version of the protocol that carries the connection operations.
 pub const CONNECTION_VERSION: u64 = 6;
@@ -25,43 +26,17 @@ pub const MAX_JUMPS: usize = 8;
 /// vault applies its own, smaller, limits per field.
 const MAX_SHORT: usize = 4096;
 
-/// Connection operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ConnectionOp {
-    /// Create an SSH or RDP connection.
-    ConnectionCreate = 100,
-    /// The card of a connection, without sensitive values.
-    ConnectionRead = 101,
-    /// Set or clear fields of a connection.
-    ConnectionUpdate = 102,
-    /// Store an existing SSH key.
-    SshKeyCreate = 103,
-}
-
-impl ConnectionOp {
-    /// All operations.
-    pub const ALL: [ConnectionOp; 4] = [
-        ConnectionOp::ConnectionCreate,
-        ConnectionOp::ConnectionRead,
-        ConnectionOp::ConnectionUpdate,
-        ConnectionOp::SshKeyCreate,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<ConnectionOp> {
-        ConnectionOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            ConnectionOp::ConnectionCreate => "connection_create",
-            ConnectionOp::ConnectionRead => "connection_read",
-            ConnectionOp::ConnectionUpdate => "connection_update",
-            ConnectionOp::SshKeyCreate => "ssh_key_create",
-        }
+crate::proto::wire::wire_enum! {
+    /// Connection operation codes.
+    pub enum ConnectionOp {
+        /// Create an SSH or RDP connection.
+        ConnectionCreate = 100 => "connection_create",
+        /// The card of a connection, without sensitive values.
+        ConnectionRead = 101 => "connection_read",
+        /// Set or clear fields of a connection.
+        ConnectionUpdate = 102 => "connection_update",
+        /// Store an existing SSH key.
+        SshKeyCreate = 103 => "ssh_key_create",
     }
 }
 
@@ -504,19 +479,8 @@ pub fn is_connection_request(frame: &[u8]) -> bool {
     peek_op(frame).is_some_and(|op| CONNECTION_OPS.contains(&op))
 }
 
-fn m<T>(r: Result<T, cbor::CborError>) -> Result<T, ErrorCode> {
-    r.map_err(|_| ErrorCode::Malformed)
-}
-
 fn tags_value(tags: &[Zeroizing<String>]) -> Value {
     Value::Array(tags.iter().map(|t| Value::text(t)).collect())
-}
-
-fn tags_from(v: &Value) -> Result<Vec<Zeroizing<String>>, cbor::CborError> {
-    array_max(v, MAX_ITEMS)?
-        .iter()
-        .map(|t| text_max(t, MAX_SHORT).map(|s| Zeroizing::new(s.to_owned())))
-        .collect()
 }
 
 fn opt_text(
@@ -620,13 +584,7 @@ impl ConnectionRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        cbor::encode(&Value::map(vec![
-            (1, Value::Uint(CONNECTION_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-            (4, self.args()),
-        ]))
-        .map_err(|_| ErrorCode::Internal)
+        wire::encode_request(CONNECTION_VERSION, id, self.op() as u64, Some(self.args()))
     }
 
     /// Strict decoding of a connection request. Returns the identifier (0 if unreadable)
@@ -635,20 +593,12 @@ impl ConnectionRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, ConnectionRequest), (u64, ErrorCode)> {
-        let malformed = ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != CONNECTION_VERSION {
-            return Err((id, ErrorCode::UnsupportedVersion));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op = ConnectionOp::from_u64(op).ok_or((id, ErrorCode::UnknownOperation))?;
-        let args = f.opt(4).ok_or((id, malformed))?;
-        Self::decode_args(op, args)
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(
+            frame,
+            CONNECTION_VERSION,
+            ConnectionOp::from_u64,
+            |op, args| Self::decode_args(op, args.ok_or(ErrorCode::Malformed)?),
+        )
     }
 
     fn decode_args(op: ConnectionOp, args: &Value) -> Result<ConnectionRequest, ErrorCode> {
@@ -794,28 +744,11 @@ impl ConnectionReply {
         id: u64,
         result: &Result<ConnectionReply, ErrorCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(CONNECTION_VERSION)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
-            Err(c) => {
-                e.push((3, Value::Uint(*c as u64)));
-                if *c == ErrorCode::UnsupportedVersion {
-                    e.push((
-                        4,
-                        Value::map(vec![(
-                            2,
-                            Value::Array(vec![Value::Uint(CONNECTION_VERSION)]),
-                        )]),
-                    ));
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_general_reply(
+            CONNECTION_VERSION,
+            id,
+            result.as_ref().map(Self::body).map_err(|c| *c),
+        )
     }
 
     /// Decodes the reply to a connection request of operation `op` (client side, tests).
@@ -826,37 +759,34 @@ impl ConnectionReply {
         op: ConnectionOp,
         frame: &[u8],
     ) -> Result<(u64, Result<ConnectionReply, ErrorCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        if f.req(1).and_then(uint).map_err(bad)? != CONNECTION_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        if status != 0 {
-            let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
-            return Ok((id, Err(code)));
-        }
-        let body = || f.opt(4).ok_or(ErrorCode::Malformed);
-        let reply = match op {
-            ConnectionOp::ConnectionUpdate => {
-                if f.opt(4).is_some() {
-                    return Err(ErrorCode::Malformed);
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            if r.version != CONNECTION_VERSION {
+                return Err(ErrorCode::Malformed);
+            }
+            let id = r.id;
+            let status = r.status;
+            if status != 0 {
+                let code = ErrorCode::from_u64(status).ok_or(ErrorCode::Malformed)?;
+                return Ok((id, Err(code)));
+            }
+            let reply = match op {
+                ConnectionOp::ConnectionUpdate => {
+                    r.empty()?;
+                    ConnectionReply::Done
                 }
-                ConnectionReply::Done
-            }
-            ConnectionOp::ConnectionCreate | ConnectionOp::SshKeyCreate => {
-                let b = Fields::new(body()?, &[1, 2]).map_err(bad)?;
-                ConnectionReply::Created {
-                    locker: b.req(1).and_then(fixed::<16>).map_err(bad)?,
-                    id: b.req(2).and_then(fixed::<16>).map_err(bad)?,
+                ConnectionOp::ConnectionCreate | ConnectionOp::SshKeyCreate => {
+                    let b = Fields::new(r.body()?, &[1, 2]).map_err(bad)?;
+                    ConnectionReply::Created {
+                        locker: b.req(1).and_then(fixed::<16>).map_err(bad)?,
+                        id: b.req(2).and_then(fixed::<16>).map_err(bad)?,
+                    }
                 }
-            }
-            ConnectionOp::ConnectionRead => {
-                ConnectionReply::Card(Box::new(card_from(body()?).map_err(bad)?))
-            }
-        };
-        Ok((id, Ok(reply)))
+                ConnectionOp::ConnectionRead => {
+                    ConnectionReply::Card(Box::new(card_from(r.body()?).map_err(bad)?))
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }

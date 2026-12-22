@@ -5,6 +5,7 @@
 use hirzla_vault::cbor::{self, array_max, boolean, text_max, uint, uint_in, Fields, Value};
 use zeroize::Zeroizing;
 
+use crate::proto::wire;
 use crate::proto::{peek_op, ErrorCode, MAX_PASSWORD};
 
 /// Version of the protocol that carries the hardware unlock method operations.
@@ -29,51 +30,21 @@ pub fn is_classical_kind(kind: u8) -> bool {
     CLASSICAL_KINDS.contains(&kind)
 }
 
-/// Operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MethodOp {
-    /// The unlock methods of the vault, and what this device can enrol.
-    UnlockMethods = 160,
-    /// Enrol a hardware method.
-    EnrollMethod = 161,
-    /// Open the vault with a hardware method.
-    UnlockWithMethod = 162,
-    /// Remove a hardware method.
-    RemoveMethod = 163,
-    /// Bind the vault to this device (ADR 0087).
-    BindToDevice = 164,
-    /// Unbind the vault from this device (ADR 0087).
-    Unbind = 165,
-}
-
-impl MethodOp {
-    /// Every operation.
-    pub const ALL: [MethodOp; 6] = [
-        MethodOp::UnlockMethods,
-        MethodOp::EnrollMethod,
-        MethodOp::UnlockWithMethod,
-        MethodOp::RemoveMethod,
-        MethodOp::BindToDevice,
-        MethodOp::Unbind,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<MethodOp> {
-        MethodOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            MethodOp::UnlockMethods => "unlock_methods",
-            MethodOp::EnrollMethod => "enroll_method",
-            MethodOp::UnlockWithMethod => "unlock_with_method",
-            MethodOp::RemoveMethod => "remove_method",
-            MethodOp::BindToDevice => "bind_to_device",
-            MethodOp::Unbind => "unbind",
-        }
+crate::proto::wire::wire_enum! {
+    /// Operation codes.
+    pub enum MethodOp {
+        /// The unlock methods of the vault, and what this device can enrol.
+        UnlockMethods = 160 => "unlock_methods",
+        /// Enrol a hardware method.
+        EnrollMethod = 161 => "enroll_method",
+        /// Open the vault with a hardware method.
+        UnlockWithMethod = 162 => "unlock_with_method",
+        /// Remove a hardware method.
+        RemoveMethod = 163 => "remove_method",
+        /// Bind the vault to this device (ADR 0087).
+        BindToDevice = 164 => "bind_to_device",
+        /// Unbind the vault from this device (ADR 0087).
+        Unbind = 165 => "unbind",
     }
 }
 
@@ -334,15 +305,7 @@ impl MethodRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![
-            (1, Value::Uint(METHODS_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-        ];
-        if let Some(a) = self.args() {
-            e.push((4, a));
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_request(METHODS_VERSION, id, self.op() as u64, self.args())
     }
 
     /// Strict decoding. Returns the identifier (0 if unreadable) with the code to answer on
@@ -351,20 +314,9 @@ impl MethodRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, MethodRequest), (u64, MethodCode)> {
-        let malformed = MethodCode::General(ErrorCode::Malformed);
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != METHODS_VERSION {
-            return Err((id, MethodCode::General(ErrorCode::UnsupportedVersion)));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op =
-            MethodOp::from_u64(op).ok_or((id, MethodCode::General(ErrorCode::UnknownOperation)))?;
-        Self::decode_args(op, f.opt(4))
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(frame, METHODS_VERSION, MethodOp::from_u64, |op, args| {
+            Self::decode_args(op, args)
+        })
     }
 
     fn decode_args(op: MethodOp, args: Option<&Value>) -> Result<MethodRequest, MethodCode> {
@@ -481,36 +433,27 @@ impl MethodReply {
         id: u64,
         result: Result<&MethodReply, (MethodCode, Option<u64>)>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(METHODS_VERSION)), (2, Value::Uint(id))];
-        match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
-            Err((c, retry_after_s)) => {
-                e.push((3, Value::Uint(c.status())));
+        let (status, body) = match result {
+            Ok(r) => (0, r.body()),
+            Err((c, retry_after_s)) => (
+                c.status(),
                 match c {
-                    MethodCode::General(ErrorCode::UnsupportedVersion) => e.push((
-                        4,
-                        Value::map(vec![(2, Value::Array(vec![Value::Uint(METHODS_VERSION)]))]),
-                    )),
-                    MethodCode::General(ErrorCode::Throttled) => e.push((
-                        4,
-                        Value::map(vec![(1, Value::Uint(retry_after_s.unwrap_or(1)))]),
-                    )),
+                    MethodCode::General(ErrorCode::UnsupportedVersion) => {
+                        Some(wire::supported_versions(METHODS_VERSION))
+                    }
+                    MethodCode::General(ErrorCode::Throttled) => Some(Value::map(vec![(
+                        1,
+                        Value::Uint(retry_after_s.unwrap_or(1)),
+                    )])),
                     // The key of `Rules` or the deadline (`docs/api-locale.md` § 27.3).
                     MethodCode::General(ErrorCode::PolicyEnforced | ErrorCode::AccountExpired) => {
-                        if let Some(d) = retry_after_s {
-                            e.push((4, Value::map(vec![(1, Value::Uint(d))])));
-                        }
+                        retry_after_s.map(|d| Value::map(vec![(1, Value::Uint(d))]))
                     }
-                    _ => {}
-                }
-            }
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+                    _ => None,
+                },
+            ),
+        };
+        wire::encode_reply(METHODS_VERSION, id, status, body)
     }
 
     /// Decodes the reply to a request of operation `op` (client side, tests). A refusal comes
@@ -523,90 +466,90 @@ impl MethodReply {
         op: MethodOp,
         frame: &[u8],
     ) -> Result<(u64, Result<MethodReply, (MethodCode, Option<u64>)>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        if f.req(1).and_then(uint).map_err(bad)? != METHODS_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        let body = f.opt(4);
-        if status != 0 {
-            let code = MethodCode::from_status(status).ok_or(ErrorCode::Malformed)?;
-            let retry = match (code, body) {
-                (
-                    MethodCode::General(
-                        ErrorCode::Throttled
-                        | ErrorCode::PolicyEnforced
-                        | ErrorCode::AccountExpired,
-                    ),
-                    Some(b),
-                ) => {
-                    let d = Fields::new(b, &[1]).map_err(bad)?;
-                    Some(d.req(1).and_then(uint).map_err(bad)?)
-                }
-                _ => None,
-            };
-            return Ok((id, Err((code, retry))));
-        }
-        let reply = match op {
-            MethodOp::UnlockWithMethod
-            | MethodOp::RemoveMethod
-            | MethodOp::BindToDevice
-            | MethodOp::Unbind => {
-                if body.is_some() {
-                    return Err(ErrorCode::Malformed);
-                }
-                MethodReply::Done
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            if r.version != METHODS_VERSION {
+                return Err(ErrorCode::Malformed);
             }
-            MethodOp::UnlockMethods => {
-                let b =
-                    Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3, 4]).map_err(bad)?;
-                let flag = |k: u64| -> Result<bool, ErrorCode> {
-                    b.opt(k)
-                        .map(boolean)
-                        .transpose()
-                        .map_err(bad)
-                        .map(|o| o == Some(true))
+            let id = r.id;
+            let status = r.status;
+            let body = r.body;
+            if status != 0 {
+                let code = MethodCode::from_status(status).ok_or(ErrorCode::Malformed)?;
+                let retry = match (code, body) {
+                    (
+                        MethodCode::General(
+                            ErrorCode::Throttled
+                            | ErrorCode::PolicyEnforced
+                            | ErrorCode::AccountExpired,
+                        ),
+                        Some(b),
+                    ) => {
+                        let d = Fields::new(b, &[1]).map_err(bad)?;
+                        Some(d.req(1).and_then(uint).map_err(bad)?)
+                    }
+                    _ => None,
                 };
-                MethodReply::Methods {
-                    bound: flag(3)?,
-                    bindable: flag(4)?,
-                    methods: b
-                        .req(1)
-                        .and_then(|l| array_max(l, 8))
-                        .map_err(bad)?
-                        .iter()
-                        .map(entry_from)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                    enrollable: b
-                        .req(2)
-                        .and_then(|l| array_max(l, 8))
-                        .map_err(bad)?
-                        .iter()
-                        .map(|k| {
-                            uint_in(k, 0..=255)
-                                .ok()
-                                .and_then(|k| u8::try_from(k).ok())
-                                .ok_or(ErrorCode::Malformed)
-                        })
-                        .collect::<Result<_, _>>()?,
-                }
+                return Ok((id, Err((code, retry))));
             }
-            MethodOp::EnrollMethod => {
-                let b = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1]).map_err(bad)?;
-                MethodReply::Enrolled {
-                    rank: b
-                        .req(1)
-                        .and_then(|r| uint_in(r, 0..=MAX_RANK))
-                        .ok()
-                        .and_then(|r| u8::try_from(r).ok())
-                        .ok_or(ErrorCode::Malformed)?,
+            let reply = match op {
+                MethodOp::UnlockWithMethod
+                | MethodOp::RemoveMethod
+                | MethodOp::BindToDevice
+                | MethodOp::Unbind => {
+                    if body.is_some() {
+                        return Err(ErrorCode::Malformed);
+                    }
+                    MethodReply::Done
                 }
-            }
-        };
-        Ok((id, Ok(reply)))
+                MethodOp::UnlockMethods => {
+                    let b = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3, 4])
+                        .map_err(bad)?;
+                    let flag = |k: u64| -> Result<bool, ErrorCode> {
+                        b.opt(k)
+                            .map(boolean)
+                            .transpose()
+                            .map_err(bad)
+                            .map(|o| o == Some(true))
+                    };
+                    MethodReply::Methods {
+                        bound: flag(3)?,
+                        bindable: flag(4)?,
+                        methods: b
+                            .req(1)
+                            .and_then(|l| array_max(l, 8))
+                            .map_err(bad)?
+                            .iter()
+                            .map(entry_from)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                        enrollable: b
+                            .req(2)
+                            .and_then(|l| array_max(l, 8))
+                            .map_err(bad)?
+                            .iter()
+                            .map(|k| {
+                                uint_in(k, 0..=255)
+                                    .ok()
+                                    .and_then(|k| u8::try_from(k).ok())
+                                    .ok_or(ErrorCode::Malformed)
+                            })
+                            .collect::<Result<_, _>>()?,
+                    }
+                }
+                MethodOp::EnrollMethod => {
+                    let b = Fields::new(body.ok_or(ErrorCode::Malformed)?, &[1]).map_err(bad)?;
+                    MethodReply::Enrolled {
+                        rank: b
+                            .req(1)
+                            .and_then(|r| uint_in(r, 0..=MAX_RANK))
+                            .ok()
+                            .and_then(|r| u8::try_from(r).ok())
+                            .ok_or(ErrorCode::Malformed)?,
+                    }
+                }
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }

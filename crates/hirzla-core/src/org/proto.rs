@@ -15,8 +15,8 @@ use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, Fields
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
-use crate::proto::peek_op;
 use crate::proto::ErrorCode;
+use crate::proto::{peek_op, wire};
 use crate::server_mode::proto::{code_details, code_from, quorum_from, quorum_value};
 use crate::server_mode::proto::{QuorumState, ServerCode};
 
@@ -47,51 +47,21 @@ pub const ALERT_SECRET_IN_POLICY_LOCKER: u64 = 3;
 /// Alert 4: a machine account `Owner` or `Manager` of a locker held here.
 pub const ALERT_MACHINE_OWNER: u64 = 4;
 
-/// Organisation policy operation codes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OrgOp {
-    /// The policy applied to this vault, its account kind and the policy locker.
-    OrgPolicyRead = 200,
-    /// Create the policy locker.
-    PolicyLockerCreate = 201,
-    /// Confirm the fingerprint of the pinned policy locker.
-    PolicyLockerConfirm = 202,
-    /// Publish the kind of an account.
-    AccountKindSet = 203,
-    /// The accounts known to the policy locker.
-    AccountKindList = 204,
-    /// Prepare an organisation policy, to be approved by the quorum.
-    OrgPolicyPropose = 205,
-}
-
-impl OrgOp {
-    /// All operations.
-    pub const ALL: [OrgOp; 6] = [
-        OrgOp::OrgPolicyRead,
-        OrgOp::PolicyLockerCreate,
-        OrgOp::PolicyLockerConfirm,
-        OrgOp::AccountKindSet,
-        OrgOp::AccountKindList,
-        OrgOp::OrgPolicyPropose,
-    ];
-
-    /// The operation from its number.
-    #[must_use]
-    pub fn from_u64(n: u64) -> Option<OrgOp> {
-        OrgOp::ALL.into_iter().find(|o| *o as u64 == n)
-    }
-
-    /// Stable short name, for logs.
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            OrgOp::OrgPolicyRead => "org_policy_read",
-            OrgOp::PolicyLockerCreate => "policy_locker_create",
-            OrgOp::PolicyLockerConfirm => "policy_locker_confirm",
-            OrgOp::AccountKindSet => "account_kind_set",
-            OrgOp::AccountKindList => "account_kind_list",
-            OrgOp::OrgPolicyPropose => "org_policy_propose",
-        }
+crate::proto::wire::wire_enum! {
+    /// Organisation policy operation codes.
+    pub enum OrgOp {
+        /// The policy applied to this vault, its account kind and the policy locker.
+        OrgPolicyRead = 200 => "org_policy_read",
+        /// Create the policy locker.
+        PolicyLockerCreate = 201 => "policy_locker_create",
+        /// Confirm the fingerprint of the pinned policy locker.
+        PolicyLockerConfirm = 202 => "policy_locker_confirm",
+        /// Publish the kind of an account.
+        AccountKindSet = 203 => "account_kind_set",
+        /// The accounts known to the policy locker.
+        AccountKindList = 204 => "account_kind_list",
+        /// Prepare an organisation policy, to be approved by the quorum.
+        OrgPolicyPropose = 205 => "org_policy_propose",
     }
 }
 
@@ -310,15 +280,7 @@ impl OrgRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![
-            (1, Value::Uint(ORG_VERSION)),
-            (2, Value::Uint(id)),
-            (3, Value::Uint(self.op() as u64)),
-        ];
-        if let Some(a) = self.args() {
-            e.push((4, a));
-        }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
+        wire::encode_request(ORG_VERSION, id, self.op() as u64, self.args())
     }
 
     /// Strict decoding of an organisation policy request. Returns the identifier (0 if
@@ -327,20 +289,9 @@ impl OrgRequest {
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, OrgRequest), (u64, ServerCode)> {
-        let malformed = ServerCode::General(ErrorCode::Malformed);
-        let v = cbor::decode(frame).map_err(|_| (0, malformed))?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(|_| (0, malformed))?;
-        let id = f.req(2).and_then(uint).map_err(|_| (0, malformed))?;
-        let version = f.req(1).and_then(uint).map_err(|_| (id, malformed))?;
-        if version != ORG_VERSION {
-            return Err((id, ServerCode::General(ErrorCode::UnsupportedVersion)));
-        }
-        let op = f.req(3).and_then(uint).map_err(|_| (id, malformed))?;
-        let op =
-            OrgOp::from_u64(op).ok_or((id, ServerCode::General(ErrorCode::UnknownOperation)))?;
-        Self::decode_args(op, f.opt(4))
-            .map(|r| (id, r))
-            .map_err(|c| (id, c))
+        wire::decode_request(frame, ORG_VERSION, OrgOp::from_u64, |op, args| {
+            Self::decode_args(op, args)
+        })
     }
 
     fn decode_args(op: OrgOp, args: Option<&Value>) -> Result<OrgRequest, ServerCode> {
@@ -486,22 +437,12 @@ impl OrgReply {
         id: u64,
         result: &Result<OrgReply, ServerCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        let mut e = vec![(1, Value::Uint(ORG_VERSION)), (2, Value::Uint(id))];
         match result {
-            Ok(r) => {
-                e.push((3, Value::Uint(0)));
-                if let Some(b) = r.body() {
-                    e.push((4, b));
-                }
-            }
+            Ok(r) => wire::encode_reply(ORG_VERSION, id, 0, r.body()),
             Err(c) => {
-                e.push((3, Value::Uint(c.status())));
-                if let Some(d) = code_details(*c, ORG_VERSION) {
-                    e.push((4, d));
-                }
+                wire::encode_reply(ORG_VERSION, id, c.status(), code_details(*c, ORG_VERSION))
             }
         }
-        cbor::encode(&Value::map(e)).map_err(|_| ErrorCode::Internal)
     }
 
     /// Decodes the reply to a request of operation `op` (client side, tests).
@@ -512,74 +453,69 @@ impl OrgReply {
         op: OrgOp,
         frame: &[u8],
     ) -> Result<(u64, Result<OrgReply, ServerCode>), ErrorCode> {
-        let bad = |_| ErrorCode::Malformed;
-        let v = cbor::decode(frame).map_err(bad)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(bad)?;
-        let version = f.req(1).and_then(uint).map_err(bad)?;
-        let id = f.req(2).and_then(uint).map_err(bad)?;
-        let status = f.req(3).and_then(uint).map_err(bad)?;
-        if status != 0 {
-            // A core that does not speak version 18 answers `UnsupportedVersion` in its own.
-            return Ok((id, Err(code_from(status, f.opt(4))?)));
-        }
-        if version != ORG_VERSION {
-            return Err(ErrorCode::Malformed);
-        }
-        let reply = match op {
-            OrgOp::PolicyLockerConfirm | OrgOp::AccountKindSet => {
-                if f.opt(4).is_some() {
-                    return Err(ErrorCode::Malformed);
+        wire::decode_reply(frame, |r| {
+            let bad = |_| ErrorCode::Malformed;
+            let version = r.version;
+            let id = r.id;
+            let status = r.status;
+            if status != 0 {
+                // A core that does not speak version 18 answers `UnsupportedVersion` in its own.
+                return Ok((id, Err(code_from(status, r.body)?)));
+            }
+            if version != ORG_VERSION {
+                return Err(ErrorCode::Malformed);
+            }
+            let reply = match op {
+                OrgOp::PolicyLockerConfirm | OrgOp::AccountKindSet => {
+                    r.empty()?;
+                    OrgReply::Done
                 }
-                OrgReply::Done
-            }
-            OrgOp::OrgPolicyRead => {
-                let b =
-                    Fields::new(f.req(4).map_err(bad)?, &[1, 2, 3, 4, 5, 6, 7, 8]).map_err(bad)?;
-                OrgReply::Policy(PolicyView {
-                    designation: b.opt(1).map(designation_from).transpose().map_err(bad)?,
-                    account_kind: b.req(2).and_then(uint).map_err(bad)?,
-                    not_after_ms: b.opt(3).map(uint).transpose().map_err(bad)?,
-                    rules: b.req(4).and_then(Rules::from_value).map_err(bad)?,
-                    forced: array_max(b.req(5).map_err(bad)?, MAX_FORCED)
-                        .map_err(bad)?
-                        .iter()
-                        .map(forced_from)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                    received: b.req(6).and_then(boolean).map_err(bad)?,
-                    not_applied: array_max(b.req(7).map_err(bad)?, MAX_NOT_APPLIED)
-                        .map_err(bad)?
-                        .iter()
-                        .map(uint)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                    alerts: array_max(b.req(8).map_err(bad)?, MAX_ALERTS)
-                        .map_err(bad)?
-                        .iter()
-                        .map(uint)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                })
-            }
-            OrgOp::PolicyLockerCreate => {
-                let b = Fields::new(f.req(4).map_err(bad)?, &[1]).map_err(bad)?;
-                OrgReply::Created(b.req(1).and_then(designation_from).map_err(bad)?)
-            }
-            OrgOp::AccountKindList => {
-                let b = Fields::new(f.req(4).map_err(bad)?, &[1]).map_err(bad)?;
-                OrgReply::Accounts(
-                    array_max(b.req(1).map_err(bad)?, MAX_ACCOUNTS)
-                        .map_err(bad)?
-                        .iter()
-                        .map(account_from)
-                        .collect::<Result<_, _>>()
-                        .map_err(bad)?,
-                )
-            }
-            OrgOp::OrgPolicyPropose => {
-                OrgReply::Request(quorum_from(f.req(4).map_err(bad)?).map_err(bad)?)
-            }
-        };
-        Ok((id, Ok(reply)))
+                OrgOp::OrgPolicyRead => {
+                    let b = Fields::new(r.body()?, &[1, 2, 3, 4, 5, 6, 7, 8]).map_err(bad)?;
+                    OrgReply::Policy(PolicyView {
+                        designation: b.opt(1).map(designation_from).transpose().map_err(bad)?,
+                        account_kind: b.req(2).and_then(uint).map_err(bad)?,
+                        not_after_ms: b.opt(3).map(uint).transpose().map_err(bad)?,
+                        rules: b.req(4).and_then(Rules::from_value).map_err(bad)?,
+                        forced: array_max(b.req(5).map_err(bad)?, MAX_FORCED)
+                            .map_err(bad)?
+                            .iter()
+                            .map(forced_from)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                        received: b.req(6).and_then(boolean).map_err(bad)?,
+                        not_applied: array_max(b.req(7).map_err(bad)?, MAX_NOT_APPLIED)
+                            .map_err(bad)?
+                            .iter()
+                            .map(uint)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                        alerts: array_max(b.req(8).map_err(bad)?, MAX_ALERTS)
+                            .map_err(bad)?
+                            .iter()
+                            .map(uint)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                    })
+                }
+                OrgOp::PolicyLockerCreate => {
+                    let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
+                    OrgReply::Created(b.req(1).and_then(designation_from).map_err(bad)?)
+                }
+                OrgOp::AccountKindList => {
+                    let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
+                    OrgReply::Accounts(
+                        array_max(b.req(1).map_err(bad)?, MAX_ACCOUNTS)
+                            .map_err(bad)?
+                            .iter()
+                            .map(account_from)
+                            .collect::<Result<_, _>>()
+                            .map_err(bad)?,
+                    )
+                }
+                OrgOp::OrgPolicyPropose => OrgReply::Request(quorum_from(r.body()?).map_err(bad)?),
+            };
+            Ok((id, Ok(reply)))
+        })
     }
 }

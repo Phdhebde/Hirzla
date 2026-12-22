@@ -68,6 +68,7 @@ FIDO2, KeePass, TOTP, SSH, RDP, Wi-Fi, BIP-39, ML-KEM, ML-DSA.
 | clé de sécurité | security key | llave de seguridad | chiave di sicurezza | Sicherheitsschlüssel |
 | méthode de déverrouillage | unlock method | método de desbloqueo | metodo di sblocco | Entsperrmethode |
 | saisie automatique | auto-type | escritura automática | digitazione automatica | Auto-Type |
+| saisie automatique (Android) | autofill | autorrelleno | compilazione automatica | automatisches Ausfüllen |
 | remplissage (extension) | autofill | autorrelleno | compilazione automatica | automatisches Ausfüllen |
 | zone de notification | system tray | área de notificación | area di notifica | Infobereich |
 | presse-papiers | clipboard | portapapeles | appunti | Zwischenablage |

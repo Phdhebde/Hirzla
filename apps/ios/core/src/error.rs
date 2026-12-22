@@ -4,7 +4,7 @@
 use hirzla_core::client::ClientError;
 use hirzla_core::methods::proto::MethodCode;
 use hirzla_core::proto::{ErrorCode, ErrorReply};
-use hirzla_mobile_vaults::error::MobileError;
+use hirzla_mobile_vaults::error::{refusal_message, MobileError};
 use serde::Serialize;
 
 /// Why a command of the interface failed.
@@ -106,26 +106,6 @@ fn mobile_code(e: &MobileError) -> &'static str {
         MobileError::UnknownVault => "unknown_vault",
         MobileError::NoFingerprint => "fingerprint",
         _ => "native",
-    }
-}
-
-fn refusal_message(r: &ErrorReply) -> String {
-    match r.code {
-        ErrorCode::NoVault => "Aucun coffre. Créez-le pour commencer.".into(),
-        ErrorCode::VaultExists => "Un coffre existe déjà.".into(),
-        ErrorCode::Locked => "Le coffre est verrouillé.".into(),
-        ErrorCode::AlreadyUnlocked => "Le coffre est déjà ouvert.".into(),
-        ErrorCode::UnlockFailed => "Mot de passe maître incorrect.".into(),
-        ErrorCode::Throttled => format!(
-            "Trop d'essais. Réessayez dans {} s.",
-            r.retry_after_s.unwrap_or(1)
-        ),
-        ErrorCode::NotFound => "Secret ou champ introuvable.".into(),
-        ErrorCode::InvalidInput => "Valeur refusée par le noyau.".into(),
-        ErrorCode::Busy => "Le noyau est occupé. Réessayez.".into(),
-        ErrorCode::Corrupt => "Le coffre est corrompu ou a été modifié.".into(),
-        ErrorCode::Unauthorized => "Le noyau a refusé cette application.".into(),
-        _ => "Le noyau a refusé la demande.".into(),
     }
 }
 
