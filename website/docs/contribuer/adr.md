@@ -29,7 +29,6 @@ Ces ADR ne sont pas, ou pas entièrement, tranchés :
 | --- | --- | --- |
 | 0050 | Périmètre de l'évaluation CSPN | proposé |
 | 0060 | Allocateur verrouillé et effacé pour le noyau | proposé, rien n'est codé |
-| 0082 | Modifier les adresses et les étiquettes | proposé dans le fichier, alors que la fonction est livrée depuis la 1.2.0 |
 | 0083 | Signature de l'application Android | proposé |
 | 0084 | Accord d'un appareil avant descellement | proposé, rien n'est codé |
 | 0091 | Supprimer un coffre, partie B (départ du serveur) | partie A acceptée et livrée, partie B proposée |
@@ -120,7 +119,7 @@ TLS), 0029, 0030.
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Clés d'accès (passkeys) : calcul dans le noyau, API locale v14 et extension | accepté | Le noyau signe les défis ; mode désactivé par défaut dans l'extension. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Application Android | accepté | Tauri 2 et service `:core` séparé ; en développement. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Enrôlement d'un appareil par le serveur | accepté | Rendez-vous adressé par le code de contrôle ; chaque appareil garde son casier personnel. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modifier les adresses et les étiquettes d'un secret : API locale v15 | **proposé** (fonction livrée en 1.2.0) | Adresses web et étiquettes modifiables. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modifier les adresses et les étiquettes d'un secret : API locale v15 | accepté (fonction livrée en 1.2.0) | Adresses web et étiquettes modifiables. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signature et livraison de l'application Android | **proposé** | Clé de signature Android dédiée. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Accord d'un appareil avant le descellement, réveil par le serveur | **proposé** (un point tranché le 2026-11-26) | Un second appareil approuve chaque descellement. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Plusieurs coffres par appareil, un noyau par coffre | accepté | Jusqu'à 16 coffres, chacun avec son noyau. |

@@ -31,7 +31,6 @@ Estos ADR no están decididos, o no del todo:
 | --- | --- | --- |
 | 0050 | Alcance de la evaluación CSPN | propuesto |
 | 0060 | Asignador bloqueado y borrado para el núcleo | propuesto, no hay nada programado |
-| 0082 | Modificar las direcciones y las etiquetas | propuesto en el archivo, aunque la función se distribuye desde la 1.2.0 |
 | 0083 | Firma de la aplicación Android | propuesto |
 | 0084 | Aprobación de un dispositivo antes del desellado | propuesto, no hay nada programado |
 | 0091 | Eliminar una bóveda, parte B (salida del servidor) | parte A aceptada y distribuida, parte B propuesta |
@@ -122,7 +121,7 @@ implementada, pendiente de confirmación por el mantenedor». Aceptados pero no 
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Llaves de acceso (passkeys): cálculo en el núcleo, API local v14 y extensión | aceptado | El núcleo firma los desafíos; modo desactivado por defecto en la extensión. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Aplicación Android | aceptado | Tauri 2 y servicio `:core` separado; en desarrollo. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Registro de un dispositivo a través del servidor | aceptado | Punto de encuentro identificado por el código de control; cada dispositivo conserva su casillero personal. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modificar las direcciones y las etiquetas de un secreto: API local v15 | **propuesto** (función distribuida en la 1.2.0) | Direcciones web y etiquetas modificables. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modificar las direcciones y las etiquetas de un secreto: API local v15 | aceptado (función distribuida en la 1.2.0) | Direcciones web y etiquetas modificables. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Firma y distribución de la aplicación Android | **propuesto** | Clave de firma Android dedicada. |
 | [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Aprobación de un dispositivo antes del desellado, activación por el servidor | **propuesto** (un punto decidido el 2026-11-26) | Un segundo dispositivo aprueba cada desellado. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Varias bóvedas por dispositivo, un núcleo por bóveda | aceptado | Hasta 16 bóvedas, cada una con su núcleo. |
