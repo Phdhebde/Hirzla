@@ -1,7 +1,6 @@
 //! SSH and RDP connections and SSH keys (local API version 6, `docs/api-locale.md` § 17,
 //! ADR 0067). The command line stores and shows them; it opens no session.
 
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use hirzla_core::client::Client;
@@ -392,16 +391,9 @@ pub fn run(session: &Session, command: &ConnectionCommand) -> Result<(), String>
 
 /// Reads at most `max` bytes of a file into an erasing buffer reserved in advance.
 fn read_bounded(path: &Path, max: usize, what: &str) -> Result<Zeroizing<Vec<u8>>, String> {
-    let f =
-        std::fs::File::open(path).map_err(|_| tr!("self.cannot_read", path = path.display()))?;
-    let mut bytes = Zeroizing::new(Vec::with_capacity(max + 1));
-    f.take(max as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| tr!("self.cannot_read", path = path.display()))?;
-    if bytes.len() > max {
-        return Err(tr!("conn.too_large", path = path.display(), what = what));
-    }
-    Ok(bytes)
+    hirzla_vault::file::read_bounded(path, max)
+        .map_err(|_| tr!("self.cannot_read", path = path.display()))?
+        .ok_or_else(|| tr!("conn.too_large", path = path.display(), what = what))
 }
 
 /// The first line of a public key file (`ssh-ed25519 AAAA… comment`).

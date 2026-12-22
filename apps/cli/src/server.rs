@@ -115,15 +115,7 @@ fn device_arg(typed: &str) -> Result<Id16, String> {
 }
 
 fn id_arg(typed: &str, what: &str) -> Result<Id16, String> {
-    let bad = || tr!("server.bad_id", what = what);
-    if typed.len() != 32 || !typed.is_ascii() {
-        return Err(bad());
-    }
-    let mut id = [0u8; 16];
-    for (i, b) in id.iter_mut().enumerate() {
-        *b = u8::from_str_radix(&typed[2 * i..2 * i + 2], 16).map_err(|_| bad())?;
-    }
-    Ok(id)
+    hirzla_crypto::util::from_hex_any_case(typed).ok_or_else(|| tr!("server.bad_id", what = what))
 }
 
 /// The shared lockers the core lists.

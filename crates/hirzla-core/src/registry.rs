@@ -5,7 +5,7 @@
 //! already replace a vault file. The core never reads it and checks by itself the identifier
 //! of the vault it serves (`--vault-id`, § 25.3).
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use hirzla_vault::cbor::{self, fixed, text_max, uint_in, Fields, Value};
@@ -143,32 +143,13 @@ pub fn id_hex(id: &Id16) -> String {
 /// digits. `None` for anything else.
 #[must_use]
 pub fn parse_id_hex(s: &str) -> Option<Id16> {
-    let digit = |c: u8| match c {
-        b'0'..=b'9' => Some(c - b'0'),
-        b'a'..=b'f' => Some(c - b'a' + 10),
-        _ => None,
-    };
-    let (pairs, rest) = s.as_bytes().as_chunks::<2>();
-    if pairs.len() != 16 || !rest.is_empty() {
-        return None;
-    }
-    let mut id = [0u8; 16];
-    for (out, &[high, low]) in id.iter_mut().zip(pairs) {
-        *out = (digit(high)? << 4) | digit(low)?;
-    }
-    Some(id)
+    hirzla_crypto::util::from_hex(s)
 }
 
 /// Bytes in lower-case hexadecimal: identifiers and random name parts, never a secret.
 #[must_use]
 pub fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes
-        .iter()
-        .fold(String::with_capacity(2 * bytes.len()), |mut s, b| {
-            let _ = write!(s, "{b:02x}");
-            s
-        })
+    hirzla_crypto::util::to_hex(bytes)
 }
 
 /// The registry file of the current user: `$XDG_CONFIG_HOME/hirzla/coffres` (or
@@ -567,13 +548,10 @@ impl VaultRegistry {
             Err(_) => return Err(RegistryError::Io),
         };
         check_private(&md)?;
-        let mut bytes = Vec::new();
-        std::fs::File::open(path)
-            .and_then(|f| f.take(MAX_FILE + 1).read_to_end(&mut bytes))
-            .map_err(|_| RegistryError::Io)?;
-        if u64::try_from(bytes.len()).map_or(true, |n| n > MAX_FILE) {
-            return Err(RegistryError::Malformed);
-        }
+        let max = usize::try_from(MAX_FILE).map_err(|_| RegistryError::Malformed)?;
+        let bytes = hirzla_vault::file::read_bounded(path, max)
+            .map_err(|_| RegistryError::Io)?
+            .ok_or(RegistryError::Malformed)?;
         VaultRegistry::decode(&bytes)
     }
 

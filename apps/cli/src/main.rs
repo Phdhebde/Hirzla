@@ -178,13 +178,7 @@ fn hardening_name(s: HardeningStatus) -> String {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes.iter().fold(String::new(), |mut s, b| {
-        let _ = write!(s, "{b:02x}");
-        s
-    })
-}
+use hirzla_crypto::util::to_hex as hex;
 
 fn field_by_name(name: &str) -> Result<Field, String> {
     match name {

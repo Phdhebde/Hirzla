@@ -394,14 +394,7 @@ impl Manifest {
 pub struct PublisherKeys(Vec<VerifyingKey>);
 
 fn decode_hex(s: &str) -> Option<Vec<u8>> {
-    let s = s.trim();
-    if !s.len().is_multiple_of(2) || !s.is_ascii() {
-        return None;
-    }
-    (0..s.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok())
-        .collect()
+    hirzla_crypto::util::from_hex_vec(s.trim())
 }
 
 impl PublisherKeys {
@@ -443,12 +436,7 @@ impl PublisherKeys {
     /// # Errors
     /// [`ReleaseError::Io`] or [`ReleaseError::BadPublisherKey`].
     pub fn from_file(path: &Path) -> Result<PublisherKeys, ReleaseError> {
-        let mut bytes = Vec::new();
-        std::fs::File::open(path)
-            .and_then(|f| f.take(VERIFYING_KEY_LEN as u64 + 1).read_to_end(&mut bytes))
-            .map_err(|_| ReleaseError::Io)?;
-        let key = VerifyingKey::from_bytes(&bytes).map_err(|_| ReleaseError::BadPublisherKey)?;
-        Ok(PublisherKeys(vec![key]))
+        Ok(PublisherKeys(vec![read_verifying_key(path)?]))
     }
 
     /// Whether no key is available.
@@ -464,6 +452,19 @@ impl PublisherKeys {
             .iter()
             .any(|k| k.verify(domain, message, signature).is_ok())
     }
+}
+
+/// The verifying key of a file holding it raw (2 691 bytes), as written by
+/// `hirzla-signer cle-generer`.
+///
+/// # Errors
+/// [`ReleaseError::Io`] or [`ReleaseError::BadPublisherKey`].
+pub fn read_verifying_key(path: &Path) -> Result<VerifyingKey, ReleaseError> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|f| f.take(VERIFYING_KEY_LEN as u64 + 1).read_to_end(&mut bytes))
+        .map_err(|_| ReleaseError::Io)?;
+    VerifyingKey::from_bytes(&bytes).map_err(|_| ReleaseError::BadPublisherKey)
 }
 
 /// The signed part of a document: header, length and manifest.

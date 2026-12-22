@@ -209,20 +209,7 @@ pub(crate) fn destination_of(o: &Object) -> Result<(Option<Id16>, Option<Id16>),
 
 pub(crate) fn id16(o: &Object, key: &str) -> Result<Id16, HostError> {
     let t = text(o, key)?.ok_or(HostError::BadRequest)?;
-    let b = t.as_bytes();
-    if b.len() != 32 {
-        return Err(HostError::BadRequest);
-    }
-    let mut out = [0u8; 16];
-    for (i, pair) in b.chunks(2).enumerate() {
-        let digit = |c: u8| match c {
-            b'0'..=b'9' => Ok(c - b'0'),
-            b'a'..=b'f' => Ok(c - b'a' + 10),
-            _ => Err(HostError::BadRequest),
-        };
-        out[i] = digit(pair[0])? << 4 | digit(pair[1])?;
-    }
-    Ok(out)
+    hirzla_core::registry::parse_id_hex(t).ok_or(HostError::BadRequest)
 }
 
 fn bounded(
@@ -338,14 +325,7 @@ pub(crate) fn client_error(e: &ClientError) -> Zeroizing<String> {
     })
 }
 
-pub(crate) fn hex(bytes: &[u8]) -> String {
-    const HEX: &[u8; 16] = b"0123456789abcdef";
-    bytes
-        .iter()
-        .flat_map(|b| [HEX[usize::from(b >> 4)], HEX[usize::from(b & 0xf)]])
-        .map(char::from)
-        .collect()
-}
+pub(crate) use hirzla_core::registry::hex;
 
 /// `,"vault":…,"alias":…` of an element that comes from a vault of the registry.
 pub(crate) fn tag_json(w: &mut Writer, tag: Option<&VaultTag>) {
