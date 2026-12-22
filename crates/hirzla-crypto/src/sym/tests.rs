@@ -76,7 +76,7 @@ fn any_modified_byte_makes_unsealing_fail() {
             m[i] ^= bit;
             let result = SealedBox::from_bytes(&m).and_then(|b| unseal(&k, AAD, &b));
             assert!(result.is_err(), "byte {i} bit {bit:#x} accepted");
-            if i >= SUITE_LEN {
+            if i >= SuiteId::LEN {
                 assert_eq!(result.err(), Some(Error::Unseal), "byte {i}");
             }
         }
@@ -96,7 +96,7 @@ fn every_unsealing_failure_is_the_same_error() {
     assert_eq!(unseal(&k, b"", &sealed).err(), Some(Error::Unseal));
     // A box carrying another box's block identifier.
     let mut moved = sealed.as_bytes().to_vec();
-    moved[SUITE_LEN..SUITE_LEN + BLOCK_ID_LEN].copy_from_slice(other.block_id().as_bytes());
+    moved[SuiteId::LEN..SuiteId::LEN + BLOCK_ID_LEN].copy_from_slice(other.block_id().as_bytes());
     let moved = SealedBox::from_bytes(&moved).unwrap();
     assert_eq!(unseal(&k, AAD, &moved).err(), Some(Error::Unseal));
     // Truncation that keeps a valid structure.

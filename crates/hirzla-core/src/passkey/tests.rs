@@ -6,7 +6,8 @@
 
 use std::time::{Duration, Instant};
 
-use hirzla_crypto::webauthn::{sha256, AAGUID, FLAG_AT, FLAG_BE, FLAG_BS, FLAG_UP, FLAG_UV};
+use hirzla_crypto::util::sha256;
+use hirzla_crypto::webauthn::{AAGUID, FLAG_AT, FLAG_BE, FLAG_BS, FLAG_UP, FLAG_UV};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::Id16;
 use p256::ecdsa::signature::Verifier;

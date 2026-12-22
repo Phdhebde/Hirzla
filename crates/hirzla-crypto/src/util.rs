@@ -1,11 +1,23 @@
 //! Small primitives other Hirzla crates need without touching `aws-lc-rs` directly:
-//! SHA-384, SHA3-256, the WebAuthn PRF salt, random bytes, constant-time comparison, and the
-//! hexadecimal form of public identifiers.
+//! SHA-256, SHA-384, SHA3-256, the WebAuthn PRF salt, random bytes, constant-time comparison,
+//! and the hexadecimal form of public identifiers.
 
 use aws_lc_rs::constant_time::verify_slices_are_equal;
 use aws_lc_rs::digest::{digest, Context, SHA256, SHA384, SHA3_256};
 
 use crate::Error;
+
+/// Length of a SHA-256 digest.
+pub const SHA256_LEN: usize = 32;
+
+/// SHA-256 of `data` (FIPS 180-4): KDBX keys and header hashes, WebAuthn `rpIdHash` and
+/// the hash of `clientDataJSON`.
+#[must_use]
+pub fn sha256(data: &[u8]) -> [u8; SHA256_LEN] {
+    let mut out = [0u8; SHA256_LEN];
+    out.copy_from_slice(digest(&SHA256, data).as_ref());
+    out
+}
 
 /// Length of a SHA-384 digest.
 pub const SHA384_LEN: usize = 48;

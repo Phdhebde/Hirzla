@@ -275,7 +275,7 @@ fn private_key_must_match_its_public_key() {
 fn tampered_mlkem_private_key_fails_the_fips_203_check() {
     let sk = PrivateKey::generate().unwrap();
     let bytes = sk.to_bytes().unwrap();
-    let dk_start = SUITE_LEN + ECDH_SCALAR_LEN;
+    let dk_start = SuiteId::LEN + ECDH_SCALAR_LEN;
     // One byte of the embedded ek, one byte of the embedded H(ek).
     for offset in [MLKEM_DK_EK_OFFSET + 7, MLKEM_DK_HASH_OFFSET + 3] {
         let mut s = bytes.to_vec();
@@ -461,7 +461,7 @@ fn public_key_with_an_invalid_mlkem_key_is_rejected() {
         .filter(|r| field(r, "passed") == [0])
     {
         let mut pk = sk.public_key().as_bytes().to_vec();
-        pk[SUITE_LEN + ECDH_POINT_LEN..].copy_from_slice(&field(r, "ek"));
+        pk[SuiteId::LEN + ECDH_POINT_LEN..].copy_from_slice(&field(r, "ek"));
         assert_eq!(
             PublicKey::from_bytes(&pk).err(),
             Some(Error::InvalidEncoding),
