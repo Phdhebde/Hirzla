@@ -12,8 +12,9 @@ use hirzla_core::proto::ErrorCode;
 use hirzla_core::server_mode::proto::{QuorumAction, ServerCode};
 
 use crate::args::OrgCommand;
+use crate::family;
 use crate::server::{bad_reply, grouped, member_arg, note, server_message};
-use crate::{client_message, hex, methods, say, selfmode, Session};
+use crate::{hex, methods, say, selfmode, Session};
 
 /// The name of a rule key (`Rules`, ADR 0086 § 3).
 fn rule_label(key: u64) -> String {
@@ -137,11 +138,7 @@ fn org_message(command: &OrgCommand, code: ServerCode) -> String {
 }
 
 fn call(c: &mut Client, command: &OrgCommand, request: &OrgRequest) -> Result<OrgReply, String> {
-    match c.call_org(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(org_message(command, code)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(c.call_org(request), |code| org_message(command, code))
 }
 
 fn designation_line(d: &Designation) -> String {

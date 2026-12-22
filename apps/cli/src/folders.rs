@@ -12,7 +12,8 @@ use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::args::FolderCommand;
-use crate::{call, client_message, hex, refusal_message, resolve, say, server, term, Session};
+use crate::family;
+use crate::{call, hex, refusal_message, resolve, say, server, term, Session};
 
 fn unexpected() -> String {
     tr!("client.protocol")
@@ -28,11 +29,7 @@ fn folder_message(code: ErrorCode) -> String {
 
 /// Sends one folder request; an old core answers `UnsupportedVersion`.
 fn call_folder(client: &mut Client, request: &FolderRequest) -> Result<FolderReply, String> {
-    match client.call_folder(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(folder_message(code)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(client.call_folder(request), folder_message)
 }
 
 /// The active secrets and the lockers this device holds.

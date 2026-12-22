@@ -13,7 +13,8 @@ use hirzla_vault::secret::{SecretLink, SecretType};
 use zeroize::Zeroizing;
 
 use crate::args::{ConnectionCommand, ConnectionOptions, SshKeyAdd};
-use crate::{client_message, hex, list, refusal_message, resolve, say, server, term, Session};
+use crate::family;
+use crate::{hex, list, refusal_message, resolve, say, server, term, Session};
 
 fn z(s: &str) -> Zeroizing<String> {
     Zeroizing::new(s.to_owned())
@@ -33,11 +34,7 @@ fn connection_message(code: ErrorCode) -> String {
 
 /// Sends one connection request; an old core answers `UnsupportedVersion`.
 fn call(client: &mut Client, request: &ConnectionRequest) -> Result<ConnectionReply, String> {
-    match client.call_connection(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(connection_message(code)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(client.call_connection(request), connection_message)
 }
 
 /// The active secret of type `wanted` with that exact title (case-insensitive).
