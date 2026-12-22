@@ -569,7 +569,7 @@ fn kdbx3_hashed_blocks() {
     let block = b"payload";
     let mut data = Vec::new();
     data.extend_from_slice(&0u32.to_le_bytes());
-    data.extend_from_slice(&hirzla_crypto::kdbx::sha256(block));
+    data.extend_from_slice(&hirzla_crypto::util::sha256(block));
     data.extend_from_slice(&7i32.to_le_bytes());
     data.extend_from_slice(block);
     data.extend_from_slice(&1u32.to_le_bytes());

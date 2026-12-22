@@ -31,7 +31,7 @@ use chacha20::ChaCha20;
 use salsa20::Salsa20;
 use zeroize::Zeroizing;
 
-use crate::util::constant_time_eq;
+use crate::util::{constant_time_eq, sha256};
 use crate::Error;
 
 /// Most Argon2 memory accepted, KiB (1 GiB, the largest the vault calibration uses).
@@ -197,14 +197,6 @@ fn composite_of(password: Option<&[u8]>, key_file: Option<&[u8; 32]>) -> Composi
     let mut out = Zeroizing::new([0u8; 32]);
     out.copy_from_slice(ctx.finish().as_ref());
     CompositeKey(out)
-}
-
-/// SHA-256.
-#[must_use]
-pub fn sha256(data: &[u8]) -> [u8; 32] {
-    let mut out = [0u8; 32];
-    out.copy_from_slice(digest::digest(&SHA256, data).as_ref());
-    out
 }
 
 fn sha512_of(parts: &[&[u8]]) -> Zeroizing<[u8; 64]> {
