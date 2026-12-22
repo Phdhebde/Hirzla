@@ -29,30 +29,17 @@
     resolve(d.result);
   });
 
-  const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-
+  // Base64url without padding, through the browser's own base64 (this script cannot import
+  // the extension's modules: same as lib/passkey.js).
   function toB64u(bytes) {
-    let out = '';
-    for (let i = 0; i < bytes.length; i += 3) {
-      const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
-      out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63];
-      if (i + 1 < bytes.length) out += B64[(n >> 6) & 63];
-      if (i + 2 < bytes.length) out += B64[n & 63];
-    }
-    return out;
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
   function buf(text) {
-    const out = new Uint8Array(Math.floor((text.length * 3) / 4));
-    let o = 0;
-    for (let i = 0; i < text.length; i += 4) {
-      const c = [0, 1, 2, 3].map((k) => (i + k < text.length ? B64.indexOf(text[i + k]) : 0));
-      const n = (c[0] << 18) | (c[1] << 12) | (c[2] << 6) | c[3];
-      out[o++] = (n >> 16) & 255;
-      if (i + 2 < text.length) out[o++] = (n >> 8) & 255;
-      if (i + 3 < text.length) out[o++] = n & 255;
-    }
-    return out.buffer;
+    const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(bin, (c) => c.charCodeAt(0)).buffer;
   }
 
   /** A structured-clone-safe copy of the options: byte sources as {$b: base64url}. */

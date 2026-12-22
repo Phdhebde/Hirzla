@@ -9,81 +9,24 @@
 // answers and sends what the user typed.
 
 import { api } from "./api.js";
-import { announce, byId, h, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, confirmDialog, h, showError } from "./dom.js";
+import { ApprovalsCard } from "./approvals.js";
+import { MembersDialog } from "./members.js";
 import { savePrefs } from "./prefs.js";
-import { confirmDialog } from "./vault.js";
-import { formatDate, locale, lower, t, tp } from "./i18n.js";
+import { QuarantineDialog } from "./quarantine.js";
+import { grouped, quoted, ROLE_NAMES, timeOf, when } from "./server-common.js";
+import { t, tp } from "./i18n.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
 /** @typedef {import("./api.js").ServerStatus} ServerStatus */
 /** @typedef {import("./api.js").SharedLocker} SharedLocker */
-/** @typedef {import("./api.js").RoleName} RoleName */
-/** @typedef {import("./api.js").Refusal} Refusal */
-/** @typedef {import("./api.js").Member} Member */
-/** @typedef {import("./api.js").QuorumRequest} QuorumRequest */
-/** @typedef {import("./api.js").QuorumActionName} QuorumActionName */
-/** @typedef {import("./api.js").QuarantinedOp} QuarantinedOp */
-/** @typedef {import("./api.js").ReceivedRequest} ReceivedRequest */
-/** @typedef {import("./api.js").FoundMember} FoundMember */
-/** @typedef {import("./prefs.js").Prefs} Prefs */
-
-/** The roles, in the order of `roles.md`. */
-const ROLES = /** @type {RoleName[]} */ (["owner", "manager", "editor", "reader", "blind_user", "auditor"]);
-
-/**
- * A table of texts by role, read from the catalog each time it is read, so that it follows the
- * current language.
- * @param {(role: RoleName) => string} text
- * @returns {Readonly<Record<RoleName, string>>}
- */
-function byRole(text) {
-  const table = {};
-  for (const r of ROLES) Object.defineProperty(table, r, { get: () => text(r), enumerable: true });
-  return /** @type {Readonly<Record<RoleName, string>>} */ (Object.freeze(table));
-}
-
-/** Role names, in the order of `roles.md`. */
-// i18n-keys: server.role.
-export const ROLE_NAMES = byRole((r) => t(`server.role.${r}`));
-
-/** What each role may do in a locker, in one line (docs/roles.md), shown under the choice. */
-// i18n-keys: server.roleHint.
-export const ROLE_HINTS = byRole((r) => t(`server.roleHint.${r}`));
-
-/**
- * A role name inside a sentence: lower case, except in German, where nouns keep their capital.
- * @param {RoleName} role
- */
-function roleInline(role) {
-  return locale() === "de" ? ROLE_NAMES[role] : lower(ROLE_NAMES[role]);
-}
-
-/** Roles that may write secrets in a shared locker. */
-export const WRITING_ROLES = /** @type {RoleName[]} */ (["owner", "manager", "editor"]);
-
-/**
- * Why a control is disabled, by action (`docs/api-locale.md` § 15.2, refusal codes).
- * @param {"grant" | "change" | "remove"} action @param {Refusal} code
- */
-function refusal(action, code) {
-  if (code === "access_lost") return t("server.refusal.accessLost");
-  // i18n-keys: server.refusal.
-  return t(`server.refusal.${action}.${code}`);
-}
+/** @typedef {import("./server-common.js").ServerHooks} ServerHooks */
 
 /** Refusals of a device revocation (ADR 0059), by error code. */
 const REVOKE_DEVICE_REFUSALS = ["forbidden", "unsupported", "not_found"];
 
 /** Reasons why the key log is suspect, by code of the core. */
 const SUSPECT_REASONS = ["root", "shorter", "rule", "peer", "proof"];
-
-/**
- * A name between the quotation marks of the language.
- * @param {string} name
- */
-function quoted(name) {
-  return t("server.quoted", { name });
-}
 
 /** @param {import("./api.js").KeyLogAlert} a */
 function alertText(a) {
@@ -130,99 +73,6 @@ function alertText(a) {
 }
 
 /**
- * How a member is called: its display name when the core verified one, else the start of its
- * identifier. The fingerprint, shown next to it, stays the proof.
- * @param {string | null | undefined} name @param {string | null | undefined} member
- */
-function memberLabel(name, member) {
-  return name || (member ? `${member.slice(0, 8)}…` : t("server.member.unknown"));
-}
-
-/**
- * @param {QuorumActionName} action @param {string} who  The member targeted, as {@link memberLabel} calls it.
- * @param {RoleName | null} role @param {number | null} quorum
- */
-function actionText(action, who, role, quorum) {
-  if (action === "owner_removal") return t("server.action.ownerRemoval", { who });
-  if (action === "owner_role_change") return t("server.action.ownerRoleChange", { who, role: role ? roleInline(role) : "?" });
-  return t("server.action.policy", { quorum: quorum ?? "?" });
-}
-
-/**
- * A fingerprint for a sentence: grouped, or « unknown here » when this device has none.
- * @param {string | null | undefined} fp
- */
-function fingerprintOrUnknown(fp) {
-  return fp ? grouped(fp) : t("server.fingerprint.unknownHere");
-}
-
-/**
- * The state of a member key: compared out of band by the user, or not yet.
- * @param {boolean} verified
- */
-function keyState(verified) {
-  return verified
-    ? h("span", { class: "etat etat-scelle" }, [h("span", { class: "forme forme-carre", "aria-hidden": "true" }), t("server.key.verified")])
-    : h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), t("server.key.toVerify")]);
-}
-
-/**
- * Asks the user to compare the fingerprint of a member out of band, and records the
- * comparison in the core (ADR 0069).
- * @param {string} member @param {string} label @param {string} fingerprint
- * @returns {Promise<boolean>} True once the core recorded it. A refusal is thrown.
- */
-async function compareFingerprint(member, label, fingerprint) {
-  const dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-empreinte"));
-  byId("empreinte-titre").textContent = t("server.compare.title", { name: label });
-  byId("empreinte-texte").textContent = t("server.compare.text", { name: label });
-  byId("empreinte-valeur").textContent = grouped(fingerprint);
-  dialog.returnValue = "";
-  dialog.showModal();
-  const same = await new Promise((resolve) => {
-    dialog.addEventListener("close", () => resolve(dialog.returnValue === "oui"), { once: true });
-  });
-  if (!same) return false;
-  await api.memberVerify(member, fingerprint);
-  announce(t("server.compare.done", { name: label }), 6000);
-  return true;
-}
-
-/**
- * Copies a non-secret text (a request, an approval) and selects it, so that it can also be
- * copied by hand when the clipboard is refused.
- * @param {HTMLTextAreaElement} area
- */
-async function copyText(area) {
-  area.select();
-  try {
-    await navigator.clipboard.writeText(area.value);
-    announce(t("server.copied"));
-  } catch {
-    announce(t("server.copySelected"));
-  }
-}
-
-/**
- * A fingerprint in groups of five characters, easier to compare aloud.
- * @param {string | null | undefined} fp
- */
-export function grouped(fp) {
-  return (fp ?? "").replace(/(.{5})(?=.)/g, "$1 ");
-}
-
-/** The hour and minute of a moment, for the current language. @param {number} ms */
-function timeOf(ms) {
-  return formatDate(ms, { hour: "2-digit", minute: "2-digit" });
-}
-
-/** A moment: « today at » and the time, or the date and time. @param {number} ms */
-function when(ms) {
-  const today = new Date().toDateString() === new Date(ms).toDateString();
-  return today ? t("server.todayAt", { time: timeOf(ms) }) : formatDate(ms);
-}
-
-/**
  * @param {HTMLElement} el
  * @param {"scelle" | "ouvert" | "alerte" | "neutre"} kind
  * @param {"carre" | "rond" | "triangle"} shape
@@ -233,15 +83,6 @@ function setState(el, kind, shape, text) {
   if (!el.classList.contains("etat")) el.classList.add("etat");
   el.replaceChildren(h("span", { class: `forme forme-${shape}`, "aria-hidden": "true" }), text);
 }
-
-/**
- * @typedef {object} ServerHooks
- * @property {Prefs} prefs  Display preferences, including the background synchronisation.
- * @property {(e: ApiError) => boolean} onError  True when handled globally (locked vault, lost core).
- * @property {() => Promise<void>} onChanged  The lockers may have changed: refresh the list.
- * @property {(status: ServerStatus | null) => void} onStatus  New state of the server mode.
- * @property {() => void} onShow  Show the server view.
- */
 
 export class ServerView {
   /** @param {ServerHooks} hooks */
@@ -319,7 +160,7 @@ export class ServerView {
     try {
       inv = await api.serverInvitation();
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (!this.hooks.onError(err)) showError(byId("appareil-erreur"), err.message);
       return;
     }
@@ -362,16 +203,13 @@ export class ServerView {
   async enrolFetch() {
     const input = /** @type {HTMLInputElement} */ (byId("appareil-code"));
     showError(byId("appareil-erreur"), null);
-    try {
+    await busy({ onError: this.hooks.onError, errorBox: byId("appareil-erreur") }, async () => {
       const peer = await api.enrolFetch(input.value);
       this.enrolDevice = peer.device;
       byId("appareil-empreinte").textContent = grouped(peer.fingerprint);
       byId("form-appareil").hidden = true;
       byId("appareil-trouve").hidden = false;
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) showError(byId("appareil-erreur"), err.message);
-    }
+    });
   }
 
   /** Certifies the device, then waits until it authenticated to add it to the shared lockers. */
@@ -399,7 +237,7 @@ export class ServerView {
         showError(byId("appareil-erreur"), t("server.enrol.timeout"));
       }
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       this.enrolReset();
       if (!this.hooks.onError(err)) showError(byId("appareil-erreur"), err.message);
     }
@@ -454,7 +292,7 @@ export class ServerView {
     try {
       this.status = await api.serverStatus();
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (!this.hooks.onError(err)) announce(err.message, 6000);
       return;
     }
@@ -486,7 +324,7 @@ export class ServerView {
       announce(tp("server.revoke.done", n), 6000);
       await this.showSecretsToChange(device, lockers);
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       // i18n-keys: server.revokeRefusal.
       if (!this.hooks.onError(err)) announce(REVOKE_DEVICE_REFUSALS.includes(err.code) ? t(`server.revokeRefusal.${err.code}`) : err.message, 8000);
     }
@@ -504,7 +342,7 @@ export class ServerView {
     try {
       devices = await api.memberDevices();
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (!this.hooks.onError(err)) announce(err.message, 6000);
       return;
     }
@@ -578,17 +416,14 @@ export class ServerView {
   }
 
   async loadIdentity() {
-    try {
+    await busy({ onError: this.hooks.onError, onRefusal: (err) => announce(err.message, 6000) }, async () => {
       const id = await api.serverIdentity();
       byId("identite-membre").textContent = id.member;
       byId("identite-empreinte").textContent = grouped(id.fingerprint);
       byId("identite-poste").textContent = id.device;
       byId("identite-code").textContent = grouped(id.control_code);
       /** @type {HTMLInputElement} */ (byId("identite-nom")).value = id.name ?? "";
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) announce(err.message, 6000);
-    }
+    });
   }
 
   /** Inscribes the display name typed, or withdraws it when empty (ADR 0069). */
@@ -596,18 +431,12 @@ export class ServerView {
     const input = /** @type {HTMLInputElement} */ (byId("identite-nom"));
     const error = byId("identite-nom-erreur");
     showError(error, null);
-    try {
+    const onRefusal = (/** @type {ApiError} */ err) => showError(error, err.code === "invalid" ? t("server.name.invalid") : err.message);
+    await busy({ onError: this.hooks.onError, onRefusal }, async () => {
       await api.profileSet(input.value);
       announce(input.value.trim() ? t("server.name.saved") : t("server.name.removed"), 6000);
       await this.loadIdentity();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) return;
-      showError(
-        error,
-        err.code === "invalid" ? t("server.name.invalid") : err.message,
-      );
-    }
+    });
   }
 
   render() {
@@ -775,7 +604,7 @@ export class ServerView {
     try {
       byId("rejoindre-ac-nom").textContent = await api.chooseServerCa();
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code !== "cancelled" && !this.hooks.onError(err)) showError(error, err.message);
     }
   }
@@ -790,9 +619,8 @@ export class ServerView {
       return;
     }
     showError(error, null);
-    button.disabled = true;
-    button.textContent = t("server.join.connecting");
-    try {
+    const labels = /** @type {[string, string]} */ ([t("server.join.connecting"), t("server.join.withLink")]);
+    await busy({ onError: this.hooks.onError, button, labels, errorBox: error }, async () => {
       const r = await api.serverJoinLink(area.value);
       area.value = "";
       announce(
@@ -801,13 +629,7 @@ export class ServerView {
       );
       await this.refresh();
       byId("connexion-synchroniser").focus();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) showError(error, err.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = t("server.join.withLink");
-    }
+    });
   }
 
   async join() {
@@ -826,9 +648,8 @@ export class ServerView {
       return;
     }
     showError(error, null);
-    button.disabled = true;
-    button.textContent = t("server.join.connecting");
-    try {
+    const labels = /** @type {[string, string]} */ ([t("server.join.connecting"), t("server.join.submit")]);
+    await busy({ onError: this.hooks.onError, button, labels, errorBox: error }, async () => {
       const r = await api.serverJoin(address.value, fp.value.trim() || null);
       address.value = "";
       fp.value = "";
@@ -843,13 +664,7 @@ export class ServerView {
       }
       await this.refresh();
       byId(r.verified ? "connexion-synchroniser" : "confirmer-saisie").focus();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) showError(error, err.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = t("server.join.submit");
-    }
+    });
   }
 
   async confirm() {
@@ -861,7 +676,7 @@ export class ServerView {
       return;
     }
     showError(error, null);
-    try {
+    await busy({ onError: this.hooks.onError, errorBox: error }, async () => {
       const account = await api.serverConfirm(input.value);
       input.value = "";
       announce(
@@ -870,10 +685,7 @@ export class ServerView {
       );
       await this.refresh();
       byId("connexion-synchroniser").focus();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) showError(error, err.message);
-    }
+    });
   }
 
   /** @param {boolean} [background] From the timer: no announcement, nothing moves. */
@@ -900,7 +712,7 @@ export class ServerView {
         announce(text);
       }
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (this.hooks.onError(err)) return;
       if (err.code === "device_revoked") {
         // Revoked from another device (ADR 0089): the shared lockers are gone, the vault is
@@ -922,7 +734,7 @@ export class ServerView {
       const name = await api.exportServerIdentity();
       announce(t("server.identity.exported", { file: name }), 6000);
     } catch (e) {
-      const err = /** @type {ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code !== "cancelled" && !this.hooks.onError(err)) announce(err.message, 6000);
     }
   }
@@ -965,937 +777,12 @@ class LockerDialog {
       return;
     }
     const button = /** @type {HTMLButtonElement} */ (byId("casier-creer"));
-    button.disabled = true;
-    button.textContent = t("server.newLocker.creating");
-    try {
+    const labels = /** @type {[string, string]} */ ([t("server.newLocker.creating"), t("server.newLocker.submit")]);
+    await busy({ onError: this.hooks.onError, button, labels, dialog: this.dialog, errorBox: error }, async () => {
       const id = await api.createSharedLocker(name);
       this.dialog.close();
       announce(t("server.newLocker.created", { name: quoted(name) }));
       await this.onCreated(id);
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(error, err.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = t("server.newLocker.submit");
-    }
-  }
-}
-
-/** Members and roles of a shared locker. Every control follows what the core allows. */
-class MembersDialog {
-  /**
-   * @param {ServerHooks} hooks
-   * @param {() => void} onChanged
-   */
-  constructor(hooks, onChanged) {
-    this.hooks = hooks;
-    this.onChanged = onChanged;
-    this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-membres"));
-    /** @type {string | null} */
-    this.locker = null;
-    this.name = "";
-    this.busy = false;
-    /** @type {(locker: string, action: QuorumActionName, target: Member | null) => void} */
-    this.onPrepare = () => {};
-    /** @type {FoundMember | null} Member chosen among the results of a search. */
-    this.chosen = null;
-    byId("ajout-envoyer").addEventListener("click", () => void this.add());
-    byId("ajout-chercher").addEventListener("click", () => void this.search());
-    byId("ajout-recherche").addEventListener("keydown", (e) => {
-      // Enter searches; it must not close the dialog (its form has method="dialog").
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      void this.search();
     });
-    byId("membres-quorum-changer").addEventListener("click", () => {
-      if (!this.locker) return;
-      const locker = this.locker;
-      this.dialog.close();
-      this.onPrepare(locker, "policy", null);
-    });
-    this.dialog.addEventListener("close", () => this.wipe());
-    // A click on the backdrop, left of the panel, closes it: it holds no typing to lose
-    // (the search field only finds; nothing is sent until "Ajouter").
-    this.dialog.addEventListener("click", (e) => {
-      if (e.target !== this.dialog || this.busy) return;
-      if (e.clientX < this.dialog.getBoundingClientRect().left) this.dialog.close();
-    });
-    byId("ajout-role").addEventListener("change", () => this.showRoleHint());
-  }
-
-  /** The line under the role chosen for a new member: what it may do. */
-  showRoleHint() {
-    const role = /** @type {RoleName} */ (/** @type {HTMLSelectElement} */ (byId("ajout-role")).value);
-    byId("ajout-role-aide").textContent = ROLES.includes(role) ? ROLE_HINTS[role] : "";
-  }
-
-  wipe() {
-    this.locker = null;
-    this.chosen = null;
-    byId("membres-lignes").replaceChildren();
-    byId("ajout-resultats").replaceChildren();
-    byId("ajout-resultats-note").textContent = "";
-    for (const id of ["ajout-membre", "ajout-empreinte", "ajout-recherche"]) /** @type {HTMLInputElement} */ (byId(id)).value = "";
-    showError(byId("membres-erreur"), null);
-  }
-
-  /** @param {string} locker @param {string} name */
-  async open(locker, name) {
-    this.locker = locker;
-    this.name = name;
-    showError(byId("membres-erreur"), null);
-    byId("membres-titre").textContent = t("server.members.titleOf", { name: quoted(name) });
-    if (!(await this.load())) return;
-    if (!this.dialog.open) this.dialog.showModal();
-    const first = /** @type {HTMLElement | null} */ (this.dialog.querySelector("select:not(:disabled), input:not(:disabled), button:not(:disabled)"));
-    first?.focus();
-  }
-
-  /** @returns {Promise<boolean>} */
-  async load() {
-    if (!this.locker) return false;
-    let m;
-    try {
-      m = await api.lockerMembers(this.locker);
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) {
-        if (this.dialog.open) showError(byId("membres-erreur"), err.message);
-        else announce(err.message, 6000);
-      }
-      return false;
-    }
-    const me = m.members.find((x) => x.me);
-    byId("membres-role").textContent = me
-      ? t("server.members.myRole", { role: roleInline(me.role), count: tp("server.members.count", m.members.length) })
-      : t("server.members.noRole");
-    byId("membres-lignes").replaceChildren(...m.members.map((x) => this.row(x)));
-    byId("membres-quorum").textContent = m.quorum ? t("server.members.quorum", { n: m.quorum }) : "";
-    byId("membres-quorum-changer").hidden = me?.role !== "owner";
-
-    // Adding a member.
-    const fieldset = /** @type {HTMLFieldSetElement} */ (byId("membres-ajout"));
-    const select = /** @type {HTMLSelectElement} */ (byId("ajout-role"));
-    select.replaceChildren(
-      ...(m.grantable.length
-        ? m.grantable.map((r) => h("option", { value: r, text: ROLE_NAMES[r] }))
-        : [h("option", { value: "", text: t("server.members.noGrantable") })]),
-    );
-    if (m.grantable.includes("reader")) select.value = "reader";
-    this.showRoleHint();
-    fieldset.disabled = m.grantable.length === 0;
-    const help = byId("ajout-aide");
-    if (m.grant_refusal) {
-      help.textContent = refusal("grant", m.grant_refusal);
-    } else {
-      help.textContent = m.grantable.includes("owner")
-        ? t("server.members.addHelp")
-        : `${t("server.members.addHelp")} ${t("server.members.addHelpOwnerOnly")}`;
-    }
-    return true;
-  }
-
-  /** @param {Member} x */
-  row(x) {
-    const label = x.me ? t("server.members.yourself") : memberLabel(x.name, x.member);
-    const display = x.name ?? t("server.members.noName");
-    const who = h("td", {}, [
-      h("span", { class: "nom-membre", text: x.me ? t("server.members.you", { name: display }) : display }),
-      h("span", { class: "refus mono", text: `${x.member.slice(0, 16)}…`, title: x.member }),
-      h("span", { class: "refus", text: tp("server.members.devices", x.devices) }),
-    ]);
-
-    /** @type {HTMLElement} */
-    let role;
-    if (x.change_to.length > 0) {
-      const select = /** @type {HTMLSelectElement} */ (
-        h("select", { class: "saisie" }, [
-          h("option", { value: x.role, text: ROLE_NAMES[x.role], selected: true }),
-          ...x.change_to.map((r) => h("option", { value: r, text: ROLE_NAMES[r] })),
-        ])
-      );
-      select.setAttribute("aria-label", t("server.members.roleOf", { name: label }));
-      select.addEventListener("change", () => void this.change(x, /** @type {RoleName} */ (select.value), select));
-      const readerLimit = ["owner", "manager", "editor", "reader"].includes(x.role)
-        ? h("span", { class: "refus", text: t("server.members.readerLimit") })
-        : null;
-      role = h("td", {}, [select, readerLimit]);
-    } else {
-      role = h("td", {}, [
-        h("span", { text: ROLE_NAMES[x.role] }),
-        x.change_refusal ? h("span", { class: "refus", text: refusal("change", x.change_refusal) }) : null,
-      ]);
-    }
-
-    /** @type {HTMLButtonElement | null} */
-    let compare = null;
-    if (!x.me && !x.verified) {
-      compare = /** @type {HTMLButtonElement} */ (h("button", { class: "lien", type: "button", text: t("server.members.compare") }));
-      compare.setAttribute("aria-label", t("server.compare.title", { name: label }));
-      compare.addEventListener("click", () => void this.run(async () => void (await compareFingerprint(x.member, label, x.fingerprint))));
-    }
-    const fp = h("td", {}, [
-      h("span", { class: "mono", text: grouped(x.fingerprint) }),
-      x.me ? null : keyState(x.verified),
-      x.proven ? null : h("span", { class: "preuve-absente", text: t("server.members.unproven") }),
-      compare,
-    ]);
-
-    const remove = /** @type {HTMLButtonElement} */ (
-      h("button", {
-        class: "bouton bouton-secondaire bouton-danger bouton-petit",
-        type: "button",
-        text: x.me ? t("server.members.leave") : t("common.remove"),
-      })
-    );
-    remove.disabled = !!x.remove_refusal;
-    const why = x.remove_refusal
-      ? h("span", { class: "refus", id: `refus-retrait-${x.member}`, text: refusal("remove", x.remove_refusal) })
-      : null;
-    if (why) remove.setAttribute("aria-describedby", `refus-retrait-${x.member}`);
-    remove.addEventListener("click", () => void this.remove(x));
-    /** @type {HTMLElement[]} */
-    const ask = [];
-    const prepare = (/** @type {QuorumActionName} */ action, /** @type {string} */ text) => {
-      const b = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text }));
-      b.addEventListener("click", () => {
-        if (!this.locker) return;
-        const locker = this.locker;
-        this.dialog.close();
-        this.onPrepare(locker, action, x);
-      });
-      ask.push(b);
-    };
-    if (x.remove_refusal === "quorum") prepare("owner_removal", t("server.members.askRemove"));
-    if (x.change_refusal === "quorum") prepare("owner_role_change", t("server.members.askRoleChange"));
-    // Explicit roles: in the side panel the table is laid out as blocks, and keeps its meaning.
-    const row = h("tr", { role: "row" }, [who, role, fp, h("td", { class: "membre-actions" }, [remove, why, ...ask])]);
-    for (const cell of row.children) cell.setAttribute("role", "cell");
-    return row;
-  }
-
-  /**
-   * @param {Member} x
-   * @param {RoleName} to
-   * @param {HTMLSelectElement} select
-   */
-  async change(x, to, select) {
-    const roles = { from: roleInline(x.role), to: roleInline(to) };
-    const ok = await confirmDialog(
-      t("server.members.changeTitle", { role: roleInline(to) }),
-      x.me ? t("server.members.changeTextSelf", roles) : t("server.members.changeTextOther", { name: memberLabel(x.name, x.member), ...roles }),
-      t("server.members.changeConfirm"),
-    );
-    if (!ok || !this.locker) {
-      select.value = x.role;
-      return;
-    }
-    await this.run(async () => {
-      if (!this.locker) return;
-      await api.grantRole(this.locker, x.member, to, null);
-      announce(t("server.members.roleGiven", { role: roleInline(to) }));
-    });
-  }
-
-  /** @param {Member} x */
-  async remove(x) {
-    const ok = await confirmDialog(
-      x.me ? t("server.members.leaveTitle", { name: quoted(this.name) }) : t("server.members.removeTitle"),
-      x.me ? t("server.members.leaveText") : t("server.members.removeText", { name: memberLabel(x.name, x.member) }),
-      x.me ? t("server.members.leaveConfirm") : t("common.remove"),
-    );
-    if (!ok) return;
-    await this.run(async () => {
-      if (!this.locker) return;
-      await api.revokeRole(this.locker, x.member);
-      announce(x.me ? t("server.members.left") : t("server.members.removed"));
-    });
-  }
-
-  /** Searches the members of the server by display name (ADR 0069). */
-  async search() {
-    const input = /** @type {HTMLInputElement} */ (byId("ajout-recherche"));
-    const note = byId("ajout-resultats-note");
-    const list = byId("ajout-resultats");
-    showError(byId("membres-erreur"), null);
-    this.chosen = null;
-    if (input.value.trim().length < 2) {
-      list.replaceChildren();
-      note.textContent = t("server.search.tooShort");
-      input.focus();
-      return;
-    }
-    /** @type {import("./api.js").MemberSearch} */
-    let found;
-    try {
-      found = await api.memberSearch(input.value);
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(byId("membres-erreur"), err.message);
-      return;
-    }
-    note.textContent =
-      found.members.length === 0
-        ? t("server.search.none")
-        : found.more
-          ? t("server.search.more")
-          : "";
-    list.replaceChildren(
-      ...found.members.map((m) => {
-        const radio = /** @type {HTMLInputElement} */ (h("input", { type: "radio", name: "ajout-choix", value: m.member }));
-        radio.addEventListener("change", () => {
-          this.chosen = m;
-        });
-        return h("li", { class: "demande" }, [
-          h("label", { class: "demande-ligne" }, [
-            radio,
-            h("span", { class: "demande-qui" }, [
-              h("span", { class: "demande-titre", text: m.name }),
-              h("span", { class: "demande-sous mono", text: t("server.search.fingerprint", { fingerprint: grouped(m.fingerprint) }) }),
-            ]),
-            keyState(m.verified),
-          ]),
-        ]);
-      }),
-    );
-    if (found.members.length === 1) {
-      const only = /** @type {HTMLInputElement | null} */ (list.querySelector("input"));
-      if (only) only.checked = true;
-      this.chosen = found.members[0];
-    }
-  }
-
-  async add() {
-    const member = /** @type {HTMLInputElement} */ (byId("ajout-membre"));
-    const fp = /** @type {HTMLInputElement} */ (byId("ajout-empreinte"));
-    const role = /** @type {RoleName} */ (/** @type {HTMLSelectElement} */ (byId("ajout-role")).value);
-    const chosen = this.chosen;
-    if (chosen) {
-      await this.run(async () => {
-        if (!this.locker) return;
-        // A name proves nothing: before a first sharing, the fingerprint is compared once.
-        if (!chosen.verified && !(await compareFingerprint(chosen.member, chosen.name, chosen.fingerprint))) {
-          showError(byId("membres-erreur"), t("server.add.notCompared", { name: chosen.name }));
-          return;
-        }
-        await api.grantRole(this.locker, chosen.member, role, chosen.fingerprint);
-        this.chosen = null;
-        byId("ajout-resultats").replaceChildren();
-        /** @type {HTMLInputElement} */ (byId("ajout-recherche")).value = "";
-        announce(t("server.add.added", { name: chosen.name, role: roleInline(role) }), 6000);
-      });
-      return;
-    }
-    if (!member.value.trim()) {
-      showError(byId("membres-erreur"), t("server.add.missing"));
-      byId("ajout-recherche").focus();
-      return;
-    }
-    await this.run(async () => {
-      if (!this.locker) return;
-      const got = await api.grantRole(this.locker, member.value, role, fp.value.trim() || null);
-      member.value = "";
-      fp.value = "";
-      announce(t("server.add.addedById", { role: roleInline(role), fingerprint: grouped(got) }), 6000);
-    });
-  }
-
-  /** Runs one change, then reloads the members and the state. @param {() => Promise<void>} f */
-  async run(f) {
-    if (this.busy) return;
-    this.busy = true;
-    showError(byId("membres-erreur"), null);
-    try {
-      await f();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) {
-        this.dialog.close();
-        return;
-      }
-      showError(byId("membres-erreur"), err.message);
-    } finally {
-      this.busy = false;
-    }
-    await this.load();
-    this.onChanged();
-  }
-}
-
-/** Preparing an approval request (ADR 0044): the core checks that it is needed and possible. */
-class PrepareDialog {
-  /**
-   * @param {ServerHooks} hooks
-   * @param {() => Promise<void>} onPrepared
-   */
-  constructor(hooks, onPrepared) {
-    this.hooks = hooks;
-    this.onPrepared = onPrepared;
-    this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-accord-preparer"));
-    /** @type {{ locker: string, action: QuorumActionName, target: Member | null } | null} */
-    this.what = null;
-    this.role = /** @type {HTMLSelectElement} */ (h("select", { class: "saisie", id: "preparer-role" }, [
-      h("option", { value: "manager", text: ROLE_NAMES.manager }),
-      h("option", { value: "editor", text: ROLE_NAMES.editor }),
-      h("option", { value: "reader", text: ROLE_NAMES.reader }),
-    ]));
-    this.roleField = h("label", { class: "champ", hidden: true }, [
-      h("span", { class: "champ-libelle", text: t("server.prepare.newRole") }),
-      this.role,
-    ]);
-    byId("preparer-quorum-champ").after(this.roleField);
-    byId("form-preparer").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.send();
-    });
-    byId("preparer-copier").addEventListener("click", () => void copyText(/** @type {HTMLTextAreaElement} */ (byId("preparer-demande"))));
-    this.dialog.addEventListener("close", () => this.wipe());
-  }
-
-  wipe() {
-    this.what = null;
-    /** @type {HTMLTextAreaElement} */ (byId("preparer-demande")).value = "";
-    byId("preparer-resultat").hidden = true;
-    byId("preparer-copier").hidden = true;
-    byId("preparer-envoyer").hidden = false;
-    showError(byId("preparer-erreur"), null);
-  }
-
-  /** @param {string} locker @param {QuorumActionName} action @param {Member | null} target */
-  open(locker, action, target) {
-    this.wipe();
-    this.what = { locker, action, target };
-    const who = target ? t("server.prepare.who", { name: memberLabel(target.name, target.member), fingerprint: grouped(target.fingerprint) }) : "";
-    byId("preparer-action").textContent =
-      action === "owner_removal"
-        ? t("server.prepare.ownerRemoval", { who })
-        : action === "owner_role_change"
-          ? t("server.prepare.ownerRoleChange", { who })
-          : t("server.prepare.policy");
-    byId("preparer-quorum-champ").hidden = action !== "policy";
-    this.roleField.hidden = action !== "owner_role_change";
-    this.dialog.showModal();
-  }
-
-  async send() {
-    if (!this.what) return;
-    const { locker, action, target } = this.what;
-    const quorum = action === "policy" ? Number(/** @type {HTMLInputElement} */ (byId("preparer-quorum")).value) : null;
-    const role = action === "owner_role_change" ? /** @type {RoleName} */ (this.role.value) : null;
-    showError(byId("preparer-erreur"), null);
-    try {
-      const q = await api.quorumPrepare(locker, action, target?.member ?? null, role, quorum);
-      /** @type {HTMLTextAreaElement} */ (byId("preparer-demande")).value = q.offer;
-      // The request leaves through the server at once; the copy route stays open below.
-      let sent = t("server.prepare.notSent");
-      try {
-        const state = await api.quorumSend(q.request);
-        sent = state.queued > 0 ? t("server.prepare.queued") : t("server.prepare.sent");
-      } catch (e) {
-        if (this.hooks.onError(/** @type {ApiError} */ (e))) {
-          this.dialog.close();
-          return;
-        }
-      }
-      byId("preparer-compte").textContent = t("server.prepare.count", { counted: q.counted.length, required: q.required });
-      byId("preparer-envoi").textContent = sent;
-      byId("preparer-resultat").hidden = false;
-      byId("preparer-copier").hidden = false;
-      byId("preparer-envoyer").hidden = true;
-      byId("preparer-copier").focus();
-      await this.onPrepared();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(byId("preparer-erreur"), err.message);
-    }
-  }
-}
-
-/** Signing a request received from another owner (ADR 0044): inspect first, then sign. */
-class SignDialog {
-  /** @param {ServerHooks} hooks */
-  constructor(hooks) {
-    this.hooks = hooks;
-    this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-accord-signer"));
-    this.input = /** @type {HTMLTextAreaElement} */ (byId("signer-saisie"));
-    this.input.addEventListener("input", () => this.reset());
-    byId("signer-examiner").addEventListener("click", () => void this.inspect());
-    byId("form-signer").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.sign();
-    });
-    byId("signer-copier").addEventListener("click", () => void copyText(/** @type {HTMLTextAreaElement} */ (byId("signer-accord"))));
-    this.dialog.addEventListener("close", () => this.wipe());
-  }
-
-  reset() {
-    byId("signer-detail").hidden = true;
-    byId("signer-resultat").hidden = true;
-    byId("signer-copier").hidden = true;
-    /** @type {HTMLButtonElement} */ (byId("signer-envoyer")).disabled = true;
-    /** @type {HTMLTextAreaElement} */ (byId("signer-accord")).value = "";
-    showError(byId("signer-erreur"), null);
-  }
-
-  wipe() {
-    this.input.value = "";
-    this.reset();
-  }
-
-  open() {
-    this.wipe();
-    this.dialog.showModal();
-    this.input.focus();
-  }
-
-  async inspect() {
-    this.reset();
-    if (!this.input.value.trim()) {
-      showError(byId("signer-erreur"), t("server.sign.missing", { prefix: "hirzla-demande:" }));
-      this.input.focus();
-      return;
-    }
-    try {
-      const d = await api.quorumInspect(this.input.value);
-      byId("signer-casier").textContent = `${d.name ?? t("server.locker.unnamed")} (${d.locker.slice(0, 8)})`;
-      byId("signer-action").textContent = actionText(d.action, memberLabel(d.target_name, d.target), d.role, d.quorum);
-      byId("signer-demandeur").textContent = t("server.withFingerprint", {
-        name: memberLabel(d.issuer_name, d.issuer),
-        fingerprint: fingerprintOrUnknown(d.issuer_fingerprint),
-      });
-      byId("signer-cible").textContent = d.target
-        ? t("server.withFingerprint", { name: memberLabel(d.target_name, d.target), fingerprint: fingerprintOrUnknown(d.target_fingerprint) })
-        : t("server.sign.noTarget");
-      byId("signer-detail").hidden = false;
-      /** @type {HTMLButtonElement} */ (byId("signer-envoyer")).disabled = !d.can_sign;
-      if (!d.can_sign) {
-        showError(
-          byId("signer-erreur"),
-          t("server.sign.cannot"),
-        );
-      }
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(byId("signer-erreur"), err.message);
-    }
-  }
-
-  async sign() {
-    try {
-      const token = await api.quorumApprove(this.input.value);
-      /** @type {HTMLTextAreaElement} */ (byId("signer-accord")).value = token;
-      byId("signer-resultat").hidden = false;
-      byId("signer-copier").hidden = false;
-      /** @type {HTMLButtonElement} */ (byId("signer-envoyer")).disabled = true;
-      byId("signer-copier").focus();
-      announce(t("server.sign.signed"));
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(byId("signer-erreur"), err.message);
-    }
-  }
-}
-
-/** Pending approval requests of this device, and approvals received (ADR 0044). */
-class ApprovalsCard {
-  /**
-   * @param {ServerHooks} hooks
-   * @param {() => void} onApplied
-   */
-  constructor(hooks, onApplied) {
-    this.hooks = hooks;
-    this.onApplied = onApplied;
-    this.prepare = new PrepareDialog(hooks, () => this.load());
-    this.sign = new SignDialog(hooks);
-    /** @type {QuorumRequest[]} */
-    this.list = [];
-    /** @type {ReceivedRequest[]} Requests received through the server, to examine. */
-    this.inbox = [];
-    /** @type {Map<string, string>} Display names of the members of the lockers concerned. */
-    this.names = new Map();
-    byId("accords-signer").addEventListener("click", () => this.sign.open());
-    byId("form-accord-ajout").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.collect();
-    });
-  }
-
-  wipe() {
-    this.list = [];
-    this.inbox = [];
-    this.names = new Map();
-    byId("accords-lignes").replaceChildren();
-    byId("recues-lignes").replaceChildren();
-    this.renderCount();
-    /** @type {HTMLTextAreaElement} */ (byId("accord-ajout-saisie")).value = "";
-    showError(byId("accord-ajout-erreur"), null);
-  }
-
-  async load() {
-    try {
-      this.list = await api.quorumList(null);
-      this.inbox = await api.quorumInbox();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) announce(err.message, 6000);
-      return;
-    }
-    // Names of the members the pending requests speak of: one reading per locker concerned.
-    const names = new Map();
-    for (const locker of new Set(this.list.map((q) => q.locker))) {
-      try {
-        for (const m of (await api.lockerMembers(locker)).members) if (m.name) names.set(m.member, m.name);
-      } catch {
-        // Without the members, a request shows identifiers: nothing else is lost.
-      }
-    }
-    this.names = names;
-    byId("accords-vide").hidden = this.list.length > 0;
-    byId("accords-lignes").replaceChildren(...this.list.map((q) => this.row(q)));
-    byId("recues-vide").hidden = this.inbox.length > 0;
-    byId("recues-lignes").replaceChildren(...this.inbox.map((r) => this.received(r)));
-    this.renderCount();
-  }
-
-  /** The number of requests to examine, next to « Serveur » in the navigation. */
-  renderCount() {
-    const badge = byId("compte-serveur");
-    const n = this.inbox.length;
-    badge.hidden = n === 0;
-    badge.textContent = n === 0 ? "" : String(n);
-    if (n === 0) badge.removeAttribute("aria-label");
-    else badge.setAttribute("aria-label", tp("server.approvals.toExamine", n));
-  }
-
-  /** @param {string | null} member */
-  who(member) {
-    return memberLabel(member ? this.names.get(member) : null, member);
-  }
-
-  /**
-   * A request received through the server (ADR 0070). The approver knows the quorum required,
-   * never how many approvals the initiator already holds.
-   * @param {ReceivedRequest} r
-   */
-  received(r) {
-    const issuer = memberLabel(r.issuer_name, r.issuer);
-    const what = actionText(r.action, memberLabel(r.target_name, r.target), r.role, r.quorum);
-    const locker = r.name ?? t("server.approvals.lockerId", { id: r.locker.slice(0, 8) });
-    const sign = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-principal", type: "button", text: t("server.approvals.examineSign") }));
-    sign.disabled = !r.can_sign;
-    sign.addEventListener("click", () => void this.respond(r, true));
-    const decline = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-secondaire", type: "button", text: t("server.approvals.decline") }));
-    decline.addEventListener("click", () => void this.respond(r, false));
-    const copy = /** @type {HTMLButtonElement} */ (h("button", { class: "lien", type: "button", text: t("server.approvals.copyRequest") }));
-    const area = /** @type {HTMLTextAreaElement} */ (h("textarea", { class: "visuellement-cache", readonly: true, tabindex: "-1" }));
-    area.value = r.offer;
-    copy.addEventListener("click", () => void copyText(area));
-    return h("li", { class: "demande" }, [
-      h("div", { class: "demande-ligne" }, [
-        h("span", { class: "demande-qui" }, [
-          h("span", { class: "demande-titre", text: `${what} · ${locker}` }),
-          h("span", {
-            class: "demande-sous",
-            text: t("server.approvals.requestedBy", { name: issuer, fingerprint: fingerprintOrUnknown(r.issuer_fingerprint), when: when(r.received_ms) }),
-          }),
-          r.target
-            ? h("span", {
-                class: "demande-sous",
-                text: t("server.approvals.target", { name: memberLabel(r.target_name, r.target), fingerprint: fingerprintOrUnknown(r.target_fingerprint) }),
-              })
-            : null,
-        ]),
-        keyState(r.issuer_verified),
-      ]),
-      h("p", {
-        class: "demande-sous",
-        text: tp("server.approvals.required", r.required),
-      }),
-      h("p", { class: "rappel", text: t("server.approvals.checkVoice", { name: issuer }) }),
-      r.can_sign
-        ? null
-        : h("p", { class: "demande-sous", text: t("server.approvals.cannotSign") }),
-      h("div", { class: "ligne-actions" }, [sign, decline, copy, area]),
-    ]);
-  }
-
-  /**
-   * Signs or declines a received request; the answer goes back through the server.
-   * @param {ReceivedRequest} r
-   * @param {boolean} accept
-   */
-  async respond(r, accept) {
-    const issuer = memberLabel(r.issuer_name, r.issuer);
-    const what = actionText(r.action, memberLabel(r.target_name, r.target), r.role, r.quorum);
-    const ok = accept
-      ? await confirmDialog(
-          t("server.question", { what }),
-          r.issuer_verified
-            ? t("server.approvals.signText", { name: issuer, fingerprint: fingerprintOrUnknown(r.issuer_fingerprint) })
-            : t("server.approvals.signTextUnverified", { name: issuer, fingerprint: fingerprintOrUnknown(r.issuer_fingerprint) }),
-          t("server.approvals.sign"),
-        )
-      : await confirmDialog(t("server.approvals.declineTitle"), t("server.approvals.declineText", { name: issuer }), t("server.approvals.decline"));
-    if (!ok) return;
-    try {
-      await api.quorumRespond(r.locker, r.request, accept);
-      announce(accept ? t("server.approvals.signedSent", { name: issuer }) : t("server.approvals.declined", { name: issuer }), 6000);
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) return;
-      announce(err.message, 8000);
-    }
-    await this.load();
-  }
-
-  /** Sends one of this device's requests to the other owners through the server. @param {QuorumRequest} q */
-  async send(q) {
-    try {
-      const state = await api.quorumSend(q.request);
-      announce(
-        state.queued > 0 ? t("server.approvals.queued") : t("server.approvals.sentDone"),
-        6000,
-      );
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) return;
-      announce(err.message, 8000);
-    }
-    await this.load();
-  }
-
-  /** @param {QuorumRequest} q */
-  row(q) {
-    const button = (/** @type {string} */ text, /** @type {string} */ kind) =>
-      /** @type {HTMLButtonElement} */ (h("button", { class: `bouton ${kind} bouton-petit`, type: "button", text }));
-    const copy = button(t("server.approvals.copyRequest"), "bouton-secondaire");
-    const area = /** @type {HTMLTextAreaElement} */ (h("textarea", { class: "visuellement-cache", readonly: true, tabindex: "-1" }));
-    area.value = q.offer;
-    copy.addEventListener("click", () => void copyText(area));
-    const met = q.counted.length >= q.required;
-    const apply = button(t("server.approvals.apply"), met ? "bouton-principal" : "bouton-secondaire");
-    apply.disabled = !met;
-    apply.addEventListener("click", () => void this.apply(q));
-    const cancel = button(t("server.approvals.abandon"), "bouton-secondaire bouton-danger");
-    cancel.addEventListener("click", () => void this.cancel(q));
-    const send = button(q.sent_ms ? t("server.approvals.resend") : t("server.approvals.send"), "bouton-secondaire");
-    send.addEventListener("click", () => void this.send(q));
-    const journey =
-      q.queued > 0
-        ? t("server.approvals.waiting")
-        : q.sent_ms
-          ? t("server.approvals.sentAt", { when: when(q.sent_ms) })
-          : t("server.approvals.notSent");
-    return h("tr", {}, [
-      h("td", {}, [
-        h("span", { text: actionText(q.action, this.who(q.target), q.role, q.quorum) }),
-        h("span", { class: "refus", text: journey }),
-        h("span", { class: "refus mono", text: t("server.approvals.ids", { request: q.request.slice(0, 8), locker: q.locker.slice(0, 8) }) }),
-      ]),
-      h("td", {}, [
-        h("span", { text: t("server.approvals.progress", { counted: q.counted.length, required: q.required }) }),
-        h("span", { class: "refus", text: met ? t("server.approvals.met") : tp("server.approvals.missing", q.required - q.counted.length) }),
-        q.declined.length
-          ? h("span", { class: "preuve-absente", text: t("server.approvals.declinedBy", { names: q.declined.map((m) => this.who(m)).join(", ") }) })
-          : null,
-      ]),
-      h("td", {}, [met ? null : send, met ? null : " ", copy, " ", apply, " ", cancel, area]),
-    ]);
-  }
-
-  async collect() {
-    const area = /** @type {HTMLTextAreaElement} */ (byId("accord-ajout-saisie"));
-    const error = byId("accord-ajout-erreur");
-    if (!area.value.trim()) {
-      showError(error, t("server.collect.missing", { prefix: "hirzla-accord:" }));
-      area.focus();
-      return;
-    }
-    showError(error, null);
-    try {
-      const q = await api.quorumCollect(area.value);
-      area.value = "";
-      announce(
-        q.counted.length >= q.required
-          ? t("server.collect.met")
-          : t("server.collect.progress", { counted: q.counted.length, required: q.required }),
-        6000,
-      );
-      await this.load();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) showError(error, err.message);
-    }
-  }
-
-  /** @param {QuorumRequest} q */
-  async apply(q) {
-    const ok = await confirmDialog(
-      t("server.question", { what: actionText(q.action, this.who(q.target), q.role, q.quorum) }),
-      t("server.apply.text"),
-      t("server.approvals.apply"),
-    );
-    if (!ok) return;
-    try {
-      await api.quorumApply(q.request);
-      announce(t("server.apply.done"));
-      await this.load();
-      this.onApplied();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) announce(err.message, 8000);
-    }
-  }
-
-  /** @param {QuorumRequest} q */
-  async cancel(q) {
-    const ok = await confirmDialog(t("server.cancel.title"), t("server.cancel.text"), t("server.approvals.abandon"));
-    if (!ok) return;
-    try {
-      await api.quorumCancel(q.request);
-      await this.load();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) announce(err.message, 6000);
-    }
-  }
-}
-
-/** Quarantined operations of a shared locker (ADR 0045): an owner accepts or rejects them. */
-class QuarantineDialog {
-  /**
-   * @param {ServerHooks} hooks
-   * @param {() => Promise<void>} onDecided
-   */
-  constructor(hooks, onDecided) {
-    this.hooks = hooks;
-    this.onDecided = onDecided;
-    this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-quarantaine"));
-    /** @type {string | null} */
-    this.locker = null;
-    this.name = "";
-    /** @type {string | null} The current member, never offered to remove. */
-    this.me = null;
-    byId("quarantaine-accepter").addEventListener("click", () => void this.decide(true));
-    byId("quarantaine-rejeter").addEventListener("click", () => void this.decide(false));
-    this.dialog.addEventListener("close", () => this.wipe());
-  }
-
-  wipe() {
-    this.locker = null;
-    byId("quarantaine-lignes").replaceChildren();
-    showError(byId("quarantaine-erreur"), null);
-  }
-
-  /** @param {string} locker @param {string} name */
-  async open(locker, name) {
-    this.locker = locker;
-    this.name = name;
-    byId("quarantaine-titre").textContent = t("server.quarantine.titleOf", { name: quoted(name) });
-    if (!(await this.load())) return;
-    if (!this.dialog.open) this.dialog.showModal();
-  }
-
-  /** @returns {Promise<boolean>} */
-  async load() {
-    if (!this.locker) return false;
-    let q;
-    try {
-      q = await api.quarantineList(this.locker);
-      if (this.me === null) this.me = (await api.serverIdentity()).member;
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (!this.hooks.onError(err)) announce(err.message, 6000);
-      return false;
-    }
-    byId("quarantaine-lignes").replaceChildren(...q.ops.map((o) => this.row(o, q.can_decide)));
-    for (const id of ["quarantaine-accepter", "quarantaine-rejeter"]) {
-      /** @type {HTMLButtonElement} */ (byId(id)).disabled = !q.can_decide || q.ops.length === 0;
-    }
-    byId("quarantaine-aide").textContent = q.ops.length === 0
-      ? t("server.quarantine.empty")
-      : q.can_decide
-        ? t("server.quarantine.canDecide")
-        : t("server.quarantine.cannotDecide");
-    return true;
-  }
-
-  /** @param {QuarantinedOp} o @param {boolean} canDecide */
-  row(o, canDecide) {
-    const box = /** @type {HTMLInputElement} */ (h("input", { type: "checkbox", value: o.op_id }));
-    box.disabled = !canDecide;
-    const what = o.title ?? (o.class === "control" ? t("server.quarantine.control") : t("server.quarantine.unreadable"));
-    box.setAttribute("aria-label", t("server.quarantine.choose", { what }));
-    /** @type {HTMLButtonElement | null} */
-    let remove = null;
-    if (canDecide && o.member !== this.me) {
-      remove = /** @type {HTMLButtonElement} */ (
-        h("button", { class: "bouton bouton-secondaire bouton-danger", type: "button", text: t("server.quarantine.removeMember") })
-      );
-      remove.addEventListener("click", () => void this.removeMember(o.member));
-    }
-    return h("tr", {}, [
-      h("td", {}, [box]),
-      h("td", {}, [
-        h("span", { text: what }),
-        h("span", { class: "refus mono", text: o.wall_ms ? t("server.quarantine.opWritten", { id: o.op_id.slice(0, 16), when: when(o.wall_ms) }) : `${o.op_id.slice(0, 16)}…` }),
-      ]),
-      h("td", { class: "mono", text: `${o.member.slice(0, 8)}…` }),
-      h("td", { text: o.cause === "fork" ? t("server.quarantine.fork") : t("server.quarantine.duringRemoval") }),
-      h("td", { text: when(o.due_ms) }),
-      h("td", {}, [remove]),
-    ]);
-  }
-
-  /**
-   * Removes the author of a quarantined operation from the locker (ADR 0059, part 2): the
-   * existing `RoleRevoke`, the only removal an owner can sign for another member's device.
-   * @param {string} member
-   */
-  async removeMember(member) {
-    const ok = await confirmDialog(
-      t("server.quarantine.removeTitle"),
-      t("server.quarantine.removeText", { member: member.slice(0, 8), name: quoted(this.name) }),
-      t("common.remove"),
-    );
-    if (!ok || !this.locker) return;
-    showError(byId("quarantaine-erreur"), null);
-    try {
-      await api.revokeRole(this.locker, member);
-      announce(t("server.members.removed"));
-      await this.load();
-      await this.onDecided();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(byId("quarantaine-erreur"), err.message);
-    }
-  }
-
-  /** @param {boolean} accept */
-  async decide(accept) {
-    if (!this.locker) return;
-    const ops = [...this.dialog.querySelectorAll("#quarantaine-lignes input:checked")].map((b) => /** @type {HTMLInputElement} */ (b).value);
-    if (ops.length === 0) {
-      showError(byId("quarantaine-erreur"), t("server.quarantine.noneChecked"));
-      return;
-    }
-    showError(byId("quarantaine-erreur"), null);
-    try {
-      await api.quarantineDecide(this.locker, ops, accept);
-      announce(accept ? tp("server.quarantine.accepted", ops.length) : tp("server.quarantine.rejected", ops.length));
-      await this.load();
-      await this.onDecided();
-    } catch (e) {
-      const err = /** @type {ApiError} */ (e);
-      if (this.hooks.onError(err)) this.dialog.close();
-      else showError(byId("quarantaine-erreur"), err.message);
-    }
   }
 }
