@@ -903,12 +903,6 @@ impl<A: Authorizer> Replica<A> {
         )
     }
 
-    /// Whether a vector covers a `Compact` (§ 10.3, Self mode stability).
-    #[must_use]
-    pub fn covers_compact(&self, vector: &crate::wire::Vector, compact: &OpId) -> bool {
-        self.op_ref(compact).is_some_and(|r| vector.covers(&r))
-    }
-
     /// Replaces the bodies listed by a stable, applied `Compact` with what the replica
     /// needs to keep (ADR 0017). Returns the number of operations pruned.
     ///

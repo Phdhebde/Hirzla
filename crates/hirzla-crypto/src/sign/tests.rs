@@ -343,8 +343,8 @@ fn modified_signature_bytes_are_rejected() {
     let sig = device.sign(DeviceDomain::Operation, MSG).unwrap();
     let bytes = sig.as_bytes();
     // Every byte of the ECDSA part, then a stride through the ML-DSA part.
-    let positions = (SUITE_LEN..SUITE_LEN + ECDSA_SIG_LEN)
-        .chain((SUITE_LEN + ECDSA_SIG_LEN..SIGNATURE_LEN).step_by(23))
+    let positions = (SuiteId::LEN..SuiteId::LEN + ECDSA_SIG_LEN)
+        .chain((SuiteId::LEN + ECDSA_SIG_LEN..SIGNATURE_LEN).step_by(23))
         .chain([SIGNATURE_LEN - 1]);
     for i in positions {
         let mut m = bytes.to_vec();

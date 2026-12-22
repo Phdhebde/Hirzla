@@ -13,8 +13,7 @@
 //! refused rather than hashed: hashing it would open nothing and hide the cause.
 
 use base64::Engine as _;
-use hirzla_crypto::kdbx as kc;
-use hirzla_crypto::util::constant_time_eq;
+use hirzla_crypto::util::{constant_time_eq, sha256};
 use quick_xml::events::Event;
 use quick_xml::Reader;
 use zeroize::Zeroizing;
@@ -44,7 +43,7 @@ pub fn key_file_key(data: &[u8]) -> Result<Zeroizing<[u8; 32]>, KdbxRefusal> {
             return Ok(k);
         }
     }
-    Ok(Zeroizing::new(kc::sha256(data)))
+    Ok(Zeroizing::new(sha256(data)))
 }
 
 /// 64 hexadecimal digits (whitespace ignored) into 32 bytes; `None` otherwise.
@@ -148,7 +147,7 @@ fn xml_key(data: &[u8]) -> Result<Option<Zeroizing<[u8; 32]>>, KdbxRefusal> {
                 .as_deref()
                 .map(|h| h.trim().to_ascii_lowercase())
                 .ok_or(KdbxRefusal::Malformed)?;
-            let digest = kc::sha256(key.as_ref());
+            let digest = sha256(key.as_ref());
             let actual: String = digest[..4].iter().map(|b| format!("{b:02x}")).collect();
             if !constant_time_eq(actual.as_bytes(), expected.as_bytes()) {
                 return Err(KdbxRefusal::Malformed);
@@ -178,12 +177,12 @@ mod tests {
         let not_hex = "z".repeat(64);
         assert_eq!(
             *key_file_key(not_hex.as_bytes()).unwrap(),
-            kc::sha256(not_hex.as_bytes())
+            sha256(not_hex.as_bytes())
         );
-        assert_eq!(*key_file_key(b"any file").unwrap(), kc::sha256(b"any file"));
+        assert_eq!(*key_file_key(b"any file").unwrap(), sha256(b"any file"));
         // XML that is not a key file: hashed like any file.
         let other = b"<?xml version=\"1.0\"?><Other/>";
-        assert_eq!(*key_file_key(other).unwrap(), kc::sha256(other));
+        assert_eq!(*key_file_key(other).unwrap(), sha256(other));
     }
 
     #[test]

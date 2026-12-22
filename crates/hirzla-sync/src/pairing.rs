@@ -25,12 +25,6 @@ pub const VERSIONS: &[u64] = &[1];
 
 /// Message types of § 13.2.
 pub mod msg {
-    /// `PeerHello`.
-    pub const PEER_HELLO: u64 = 50;
-    /// `PeerAuth`.
-    pub const PEER_AUTH: u64 = 51;
-    /// `Vector`.
-    pub const VECTOR: u64 = 52;
     /// `Ops`.
     pub const OPS: u64 = 11;
     /// `Bye`.

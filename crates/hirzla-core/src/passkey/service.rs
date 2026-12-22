@@ -196,7 +196,7 @@ impl Core {
                     algorithm,
                     &key,
                     &authenticator_data,
-                    &wa::sha256(&client_data_json),
+                    &hirzla_crypto::util::sha256(&client_data_json),
                 )
                 .map_err(|_| general(ErrorCode::Corrupt))?;
                 Ok(PasskeyReply::Assertion(Box::new(Assertion {
