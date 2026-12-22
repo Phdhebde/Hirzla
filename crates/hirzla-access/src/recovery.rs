@@ -10,10 +10,11 @@
 use hirzla_crypto::envelope::{self, KeyEnvelope};
 use hirzla_crypto::kem;
 use hirzla_crypto::shamir::{self, SignedShare};
-use hirzla_crypto::sign::{DeviceSigningKey, MemberSigningKey, VerifyingKey};
+use hirzla_crypto::sign::{
+    DeviceSigningKey, MemberSigningKey, VerifyingKey, ECDSA_SCALAR_LEN, MLDSA_SEED_LEN,
+};
 use hirzla_crypto::sym::{SealedBox, SymmetricKey};
 use hirzla_crypto::util::{constant_time_eq, random_array};
-use hirzla_crypto::SuiteId;
 use hirzla_vault::cbor::{self, fixed, Fields, Value};
 use hirzla_vault::context;
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys};
@@ -25,8 +26,6 @@ use crate::AccessError;
 
 const KIT_LABEL: &str = "hirzla/v1/recovery-kit";
 const PARCEL_LABEL: &str = "hirzla/v1/recovery-parcel";
-const ECDSA_SCALAR_LEN: usize = 48;
-const MLDSA_SEED_LEN: usize = 32;
 /// Largest encoded parcel box accepted.
 const MAX_PARCEL_BOX: usize = 64 * 1024;
 
@@ -262,13 +261,11 @@ pub fn prepare(
     }
     verify_device_cert(dealer_cert, member).map_err(fail)?;
 
-    let private = member_key.to_bytes().map_err(|_| AccessError::Crypto)?;
-    let (ecdsa, seed) = private
-        .get(2..)
-        .filter(|p| p.len() == ECDSA_SCALAR_LEN + MLDSA_SEED_LEN)
-        .map(|p| p.split_at(ECDSA_SCALAR_LEN))
-        .ok_or(AccessError::Crypto)?;
-    let member_private = Value::map(vec![(1, Value::bytes(ecdsa)), (2, Value::bytes(seed))]);
+    let (ecdsa, seed) = member_key.to_parts().map_err(|_| AccessError::Crypto)?;
+    let member_private = Value::map(vec![
+        (1, Value::bytes(ecdsa.as_ref())),
+        (2, Value::bytes(seed.as_ref())),
+    ]);
 
     let kit_id: Id16 = random_array().map_err(|_| AccessError::Crypto)?;
     let recovery_key = SymmetricKey::generate().map_err(|_| AccessError::Crypto)?;
@@ -333,18 +330,16 @@ pub fn recover(
         &kit,
     )?;
     let f = Fields::new(&v, &[1, 2]).map_err(fail)?;
-    let part = |key: u64, len: usize| -> Result<&[u8], AccessError> {
+    let part = |key: u64| -> Result<&[u8], AccessError> {
         match f.req(key).map_err(fail)? {
-            Value::Bytes(b) if b.len() == len => Ok(b.as_slice()),
+            Value::Bytes(b) => Ok(b.as_slice()),
             _ => Err(AccessError::Recovery),
         }
     };
-    let mut private = Zeroizing::new(Vec::with_capacity(2 + ECDSA_SCALAR_LEN + MLDSA_SEED_LEN));
-    private.extend_from_slice(&SuiteId::V1.to_be_bytes());
-    private.extend_from_slice(part(1, ECDSA_SCALAR_LEN)?);
-    private.extend_from_slice(part(2, MLDSA_SEED_LEN)?);
+    let ecdsa = <&[u8; ECDSA_SCALAR_LEN]>::try_from(part(1)?).map_err(fail)?;
+    let seed = <&[u8; MLDSA_SEED_LEN]>::try_from(part(2)?).map_err(fail)?;
     let public = VerifyingKey::from_bytes(&expected.sig).map_err(fail)?;
-    let key = MemberSigningKey::from_bytes(&private, &public).map_err(fail)?;
+    let key = MemberSigningKey::from_parts(ecdsa, seed, &public).map_err(fail)?;
     if !constant_time_eq(key.verifying_key().as_bytes(), &expected.sig) {
         return Err(AccessError::Recovery);
     }

@@ -38,7 +38,6 @@ use crate::secret::{
 use crate::store::{self, status};
 
 const SUITE: u64 = 1;
-const SUITE_BYTES: [u8; 2] = [0x00, 0x01];
 
 /// Cost of the password derivation chosen at creation.
 #[derive(Debug, Clone, Copy)]
@@ -239,14 +238,6 @@ pub(crate) fn nfc(password: &str) -> Result<Password, VaultError> {
     }
 }
 
-fn split_private(encoded: &[u8], first: usize) -> Result<(&[u8], &[u8]), VaultError> {
-    let rest = encoded.get(2..).ok_or(VaultError::Crypto)?;
-    if rest.len() < first {
-        return Err(VaultError::Crypto);
-    }
-    Ok(rest.split_at(first))
-}
-
 fn edit_error(e: EditError) -> VaultError {
     match e {
         EditError::NotAllowed | EditError::Incomplete => VaultError::InvalidInput,
@@ -441,37 +432,15 @@ impl Vault {
             }
         };
 
-        let kem_bytes = device_kem.to_bytes()?;
-        let (ecdh, dk) = split_private(&kem_bytes, 48)?;
-        let sign_bytes = device_sign.to_bytes()?;
-        let (ecdsa, seed) = split_private(&sign_bytes, 48)?;
-        let member_bytes = member_key
-            .as_ref()
-            .map(MemberSigningKey::to_bytes)
-            .transpose()?;
-        let fixed = |b: &[u8]| -> Result<Zeroizing<[u8; 48]>, VaultError> {
-            let mut out = Zeroizing::new([0u8; 48]);
-            if b.len() != 48 {
-                return Err(VaultError::Crypto);
-            }
-            out.copy_from_slice(b);
-            Ok(out)
-        };
-        let seed32 = |b: &[u8]| -> Result<Zeroizing<[u8; 32]>, VaultError> {
-            let mut out = Zeroizing::new([0u8; 32]);
-            if b.len() != 32 {
-                return Err(VaultError::Crypto);
-            }
-            out.copy_from_slice(b);
-            Ok(out)
-        };
+        let (ecdh_sk, mlkem_dk) = device_kem.to_parts()?;
+        let (ecdsa_sk, mldsa_seed) = device_sign.to_parts()?;
         let personal_locker: Id16 = random_array()?;
-        let member_private = match &member_bytes {
-            Some(b) => {
-                let (m_ecdsa, m_seed) = split_private(b, 48)?;
+        let member_private = match &member_key {
+            Some(k) => {
+                let (ecdsa_sk, mldsa_seed) = k.to_parts()?;
                 Some(MemberPrivate {
-                    ecdsa_sk: fixed(m_ecdsa)?,
-                    mldsa_seed: seed32(m_seed)?,
+                    ecdsa_sk,
+                    mldsa_seed,
                 })
             }
             None => None,
@@ -480,10 +449,10 @@ impl Vault {
             member,
             device_cert: cert,
             device_private: DevicePrivate {
-                ecdh_sk: fixed(ecdh)?,
-                mlkem_dk: Zeroizing::new(dk.to_vec()),
-                ecdsa_sk: fixed(ecdsa)?,
-                mldsa_seed: seed32(seed)?,
+                ecdh_sk,
+                mlkem_dk,
+                ecdsa_sk,
+                mldsa_seed,
             },
             member_private,
             device_label: Zeroizing::new(options.device_label.clone()),
@@ -616,32 +585,15 @@ impl Vault {
             .map_err(|_| VaultError::Corrupt)?;
         let kem_public = kem::PublicKey::from_bytes(&cert.kem).map_err(|_| VaultError::Corrupt)?;
         let dp = &identity.device_private;
-        let kem_private =
-            Zeroizing::new([&SUITE_BYTES[..], dp.ecdh_sk.as_ref(), &dp.mlkem_dk].concat());
         // FIPS 203 consistency check and ECDH check (§ 3.5), done by hirzla-crypto.
-        let device_kem = kem::PrivateKey::from_bytes(&kem_private, &kem_public)
+        let device_kem = kem::PrivateKey::from_parts(&dp.ecdh_sk, &dp.mlkem_dk, &kem_public)
             .map_err(|_| VaultError::Corrupt)?;
         let device_vk = VerifyingKey::from_bytes(&cert.sig).map_err(|_| VaultError::Corrupt)?;
-        let sign_private = Zeroizing::new(
-            [
-                &SUITE_BYTES[..],
-                dp.ecdsa_sk.as_ref(),
-                dp.mldsa_seed.as_ref(),
-            ]
-            .concat(),
-        );
-        let device_sign = DeviceSigningKey::from_bytes(&sign_private, &device_vk)
+        let device_sign = DeviceSigningKey::from_parts(&dp.ecdsa_sk, &dp.mldsa_seed, &device_vk)
             .map_err(|_| VaultError::Corrupt)?;
         if let Some(mp) = &identity.member_private {
-            let m = Zeroizing::new(
-                [
-                    &SUITE_BYTES[..],
-                    mp.ecdsa_sk.as_ref(),
-                    mp.mldsa_seed.as_ref(),
-                ]
-                .concat(),
-            );
-            MemberSigningKey::from_bytes(&m, &member_vk).map_err(|_| VaultError::Corrupt)?;
+            MemberSigningKey::from_parts(&mp.ecdsa_sk, &mp.mldsa_seed, &member_vk)
+                .map_err(|_| VaultError::Corrupt)?;
         }
 
         // Settings must be readable.
@@ -901,15 +853,8 @@ impl Vault {
             .ok_or(VaultError::Unsupported)?;
         let member_vk =
             VerifyingKey::from_bytes(&self.identity.member.sig).map_err(|_| VaultError::Corrupt)?;
-        let m = Zeroizing::new(
-            [
-                &SUITE_BYTES[..],
-                mp.ecdsa_sk.as_ref(),
-                mp.mldsa_seed.as_ref(),
-            ]
-            .concat(),
-        );
-        MemberSigningKey::from_bytes(&m, &member_vk).map_err(|_| VaultError::Corrupt)
+        MemberSigningKey::from_parts(&mp.ecdsa_sk, &mp.mldsa_seed, &member_vk)
+            .map_err(|_| VaultError::Corrupt)
     }
 
     /// Signs with the member key, inside the vault, the revocation of `device`, another
