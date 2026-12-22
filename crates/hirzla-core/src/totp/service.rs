@@ -95,6 +95,7 @@ impl Core {
     }
 
     /// Replaces the clock of the TOTP codes, for tests that need a fixed time.
+    #[doc(hidden)]
     pub fn set_totp_clock(&mut self, clock: fn() -> Option<u64>) {
         self.totp_clock = Some(clock);
     }

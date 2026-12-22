@@ -58,6 +58,7 @@ impl AgentService {
     }
 
     /// Replaces the wall clock (tests).
+    #[doc(hidden)]
     pub fn set_clock(&mut self, clock: fn() -> u64) {
         self.clock = Some(clock);
         if let Some(m) = &mut self.member {
