@@ -12,7 +12,10 @@
 use std::io::{Read, Write};
 
 use hirzla_crypto::sign::{ServerDomain, ServerSigningKey, Signature, VerifyingKey};
-use hirzla_vault::cbor::{self, array_max, bytes_max, fixed, uint, uint_in, Fields, Value};
+use hirzla_vault::cbor::{
+    self, array_max, bytes_exact as exact, bytes_max, fixed, id, op_id, uint, uint_in, Fields,
+    Value,
+};
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys, OpId};
 
 use zeroize::Zeroize;
@@ -354,31 +357,12 @@ impl Drop for FrameBuffer {
 // Small helpers
 // -----------------------------------------------------------------------------------------
 
-fn id(v: &Value) -> Result<Id16, NetError> {
-    Ok(fixed::<16>(v)?)
-}
-
-fn op_id(v: &Value) -> Result<OpId, NetError> {
-    Ok(fixed::<48>(v)?)
-}
-
 fn bytes(v: &Value, max: usize) -> Result<Vec<u8>, NetError> {
     Ok(bytes_max(v, max)?.to_vec())
 }
 
-fn exact(v: &Value, len: usize) -> Result<Vec<u8>, NetError> {
-    match v {
-        Value::Bytes(b) if b.len() == len => Ok(b.clone()),
-        _ => Err(NetError::Malformed),
-    }
-}
-
 fn boolean(v: &Value) -> Result<bool, NetError> {
     Ok(cbor::boolean(v)?)
-}
-
-fn encode(v: &Value) -> Result<Vec<u8>, NetError> {
-    Ok(cbor::encode(v)?.to_vec())
 }
 
 // -----------------------------------------------------------------------------------------
@@ -443,14 +427,14 @@ pub fn transcript(
     member: &Id16,
     device: &Id16,
 ) -> Result<Vec<u8>, NetError> {
-    encode(&Value::map(vec![
+    Ok(cbor::encode_public(&Value::map(vec![
         (1, Value::bytes(exporter)),
         (2, Value::bytes(client_nonce)),
         (3, Value::bytes(server_nonce)),
         (4, Value::bytes(server_id)),
         (5, Value::bytes(member)),
         (6, Value::bytes(device)),
-    ]))
+    ]))?)
 }
 
 /// `HelloAck` (2).
@@ -748,7 +732,10 @@ impl Receipt {
             sig: Vec::new(),
         };
         r.sig = key
-            .sign(ServerDomain::Receipt, &encode(&r.signed_value())?)?
+            .sign(
+                ServerDomain::Receipt,
+                &cbor::encode_public(&r.signed_value())?,
+            )?
             .as_bytes()
             .to_vec();
         Ok(r)
@@ -763,7 +750,7 @@ impl Receipt {
         server_key
             .verify(
                 hirzla_crypto::sign::Domain::Receipt,
-                &encode(&self.signed_value())?,
+                &cbor::encode_public(&self.signed_value())?,
                 &sig,
             )
             .map_err(|_| NetError::Crypto)
@@ -1034,7 +1021,7 @@ pub fn id_value(i: &Id16) -> Value {
 /// [`NetError::Malformed`].
 pub fn read_id(v: &Value) -> Result<Id16, NetError> {
     let f = Fields::new(v, &[1])?;
-    id(f.req(1)?)
+    Ok(id(f.req(1)?)?)
 }
 
 /// `MailboxPut` (32) body.
