@@ -18,7 +18,7 @@ use hirzla_crypto::kdbx::{
     self as kc, AesKdfParams, Argon2Params, Argon2Variant, InnerStream, KdfParams, OuterCipher,
     TAG_LEN,
 };
-use hirzla_crypto::util::constant_time_eq;
+use hirzla_crypto::util::{constant_time_eq, sha256};
 use zeroize::Zeroizing;
 
 pub use crate::error::KdbxRefusal;
@@ -461,7 +461,7 @@ fn hashed_blocks(data: &[u8]) -> Result<Zeroizing<Vec<u8>>, KdbxRefusal> {
             }
             break;
         }
-        if !constant_time_eq(&kc::sha256(block), hash) {
+        if !constant_time_eq(&sha256(block), hash) {
             return Err(KdbxRefusal::Malformed);
         }
         out.extend_from_slice(block);
@@ -608,7 +608,7 @@ fn read_database(file: &[u8], key: KdbxKey<'_>) -> Result<KdbxDatabase, KdbxRefu
         None => {
             let hash = c.take(32)?;
             // Integrity first: a mismatch here is a damaged file, not a wrong password.
-            if !constant_time_eq(&kc::sha256(header_bytes), hash) {
+            if !constant_time_eq(&sha256(header_bytes), hash) {
                 return Err(KdbxRefusal::Malformed);
             }
             let mac = c.take(TAG_LEN)?;
@@ -638,7 +638,7 @@ fn read_database(file: &[u8], key: KdbxKey<'_>) -> Result<KdbxDatabase, KdbxRefu
             }
             let db = read_payload3(&plaintext[32..], header.gzip, &v3)?;
             if let Some(h) = &db.header_hash {
-                if !constant_time_eq(&kc::sha256(header_bytes), h) {
+                if !constant_time_eq(&sha256(header_bytes), h) {
                     return Err(KdbxRefusal::Malformed);
                 }
             }

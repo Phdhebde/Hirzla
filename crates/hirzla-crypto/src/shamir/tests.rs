@@ -200,7 +200,7 @@ fn invalid_parameters_and_encodings_are_refused() {
         m[pos] = v;
         SignedShare::from_bytes(&m).err()
     };
-    let tpos = SUITE_LEN + SET_ID_LEN;
+    let tpos = SuiteId::LEN + SET_ID_LEN;
     assert_eq!(at(1, 0x02), Some(Error::InvalidShare)); // suite
     assert_eq!(at(tpos, 1), Some(Error::InvalidShare)); // threshold < 2
     assert_eq!(at(tpos + 1, 1), Some(Error::InvalidShare)); // count < threshold

@@ -30,14 +30,12 @@ use crate::sign::{DeviceDomain, DeviceSigningKey, Domain, Signature, VerifyingKe
 use crate::sym::{SymmetricKey, KEY_LEN};
 use crate::{Error, SuiteId};
 
-const SUITE: SuiteId = SuiteId::V1;
-const SUITE_LEN: usize = 2;
 /// Length of a share set identifier.
 pub const SET_ID_LEN: usize = 16;
 const DIGEST_LEN: usize = 48;
 /// Length of a signer fingerprint.
 pub const FINGERPRINT_LEN: usize = 48;
-const HEADER_LEN: usize = SUITE_LEN + SET_ID_LEN + 3 + DIGEST_LEN + FINGERPRINT_LEN + 2;
+const HEADER_LEN: usize = SuiteId::LEN + SET_ID_LEN + 3 + DIGEST_LEN + FINGERPRINT_LEN + 2;
 /// Length of one `vsss-rs` share of a 32-byte secret.
 const SHARE_VALUE_LEN: usize = 1 + KEY_LEN;
 /// Length of an encoded [`SignedShare`] of a 32-byte secret.
@@ -68,9 +66,8 @@ impl SignedShare {
         if bytes.len() != SIGNED_SHARE_LEN {
             return Err(Error::InvalidShare);
         }
-        match bytes.get(..SUITE_LEN) {
-            Some(&[a, b]) if SuiteId::from_be_bytes([a, b]) == SUITE => {}
-            _ => return Err(Error::InvalidShare),
+        if SuiteId::prefix_of(bytes) != Some(SuiteId::V1) {
+            return Err(Error::InvalidShare);
         }
         let share = SignedShare {
             bytes: bytes.to_vec(),
@@ -93,36 +90,36 @@ impl SignedShare {
     /// Identifier of the split this share belongs to.
     #[must_use]
     pub fn set_id(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN..SUITE_LEN + SET_ID_LEN]
+        &self.bytes[SuiteId::LEN..SuiteId::LEN + SET_ID_LEN]
     }
 
     /// Number of shares needed to recombine.
     #[must_use]
     pub fn threshold(&self) -> u8 {
-        self.bytes[SUITE_LEN + SET_ID_LEN]
+        self.bytes[SuiteId::LEN + SET_ID_LEN]
     }
 
     /// Number of shares of the split.
     #[must_use]
     pub fn count(&self) -> u8 {
-        self.bytes[SUITE_LEN + SET_ID_LEN + 1]
+        self.bytes[SuiteId::LEN + SET_ID_LEN + 1]
     }
 
     /// Rank of this share, from 1.
     #[must_use]
     pub fn index(&self) -> u8 {
-        self.bytes[SUITE_LEN + SET_ID_LEN + 2]
+        self.bytes[SuiteId::LEN + SET_ID_LEN + 2]
     }
 
     /// Fingerprint of the key that signed this share.
     #[must_use]
     pub fn signer_fingerprint(&self) -> &[u8] {
-        let start = SUITE_LEN + SET_ID_LEN + 3 + DIGEST_LEN;
+        let start = SuiteId::LEN + SET_ID_LEN + 3 + DIGEST_LEN;
         &self.bytes[start..start + FINGERPRINT_LEN]
     }
 
     fn digest(&self) -> &[u8] {
-        let start = SUITE_LEN + SET_ID_LEN + 3;
+        let start = SuiteId::LEN + SET_ID_LEN + 3;
         &self.bytes[start..start + DIGEST_LEN]
     }
 
@@ -178,7 +175,7 @@ pub fn split(
             return Err(Error::Internal);
         }
         let mut bytes = Vec::with_capacity(SIGNED_SHARE_LEN);
-        bytes.extend_from_slice(&SUITE.to_be_bytes());
+        bytes.extend_from_slice(&SuiteId::V1.to_be_bytes());
         bytes.extend_from_slice(&set_id);
         bytes.extend_from_slice(&[threshold, count, i]);
         bytes.extend_from_slice(secret_digest.as_ref());

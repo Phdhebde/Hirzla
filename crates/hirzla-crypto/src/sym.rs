@@ -18,9 +18,6 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use crate::{Error, SuiteId};
 
-const SUITE: SuiteId = SuiteId::V1;
-const SUITE_LEN: usize = 2;
-
 /// Length of a symmetric key.
 pub const KEY_LEN: usize = 32;
 /// Length of a wrapped 32-byte key.
@@ -33,7 +30,7 @@ pub const NONCE_LEN: usize = 12;
 pub const TAG_LEN: usize = 16;
 /// Fixed part of an encoded [`SealedBox`].
 pub const SEALED_BOX_OVERHEAD: usize =
-    SUITE_LEN + BLOCK_ID_LEN + WRAPPED_KEY_LEN + NONCE_LEN + TAG_LEN;
+    SuiteId::LEN + BLOCK_ID_LEN + WRAPPED_KEY_LEN + NONCE_LEN + TAG_LEN;
 /// Largest plaintext accepted by [`seal`].
 pub const MAX_PLAINTEXT_LEN: usize = 1 << 30;
 /// Longest associated data accepted by [`seal`].
@@ -179,9 +176,8 @@ impl SealedBox {
         {
             return Err(Error::InvalidEncoding);
         }
-        match bytes.get(..SUITE_LEN) {
-            Some(&[a, b]) if SuiteId::from_be_bytes([a, b]) == SUITE => {}
-            _ => return Err(Error::UnsupportedSuite),
+        if SuiteId::prefix_of(bytes) != Some(SuiteId::V1) {
+            return Err(Error::UnsupportedSuite);
         }
         Ok(SealedBox {
             bytes: bytes.to_vec(),
@@ -198,22 +194,22 @@ impl SealedBox {
     #[must_use]
     pub fn block_id(&self) -> BlockId {
         let mut id = [0u8; BLOCK_ID_LEN];
-        id.copy_from_slice(&self.bytes[SUITE_LEN..SUITE_LEN + BLOCK_ID_LEN]);
+        id.copy_from_slice(&self.bytes[SuiteId::LEN..SuiteId::LEN + BLOCK_ID_LEN]);
         BlockId(id)
     }
 
     fn wrapped_key(&self) -> &[u8] {
-        let start = SUITE_LEN + BLOCK_ID_LEN;
+        let start = SuiteId::LEN + BLOCK_ID_LEN;
         &self.bytes[start..start + WRAPPED_KEY_LEN]
     }
 
     fn nonce(&self) -> &[u8] {
-        let start = SUITE_LEN + BLOCK_ID_LEN + WRAPPED_KEY_LEN;
+        let start = SuiteId::LEN + BLOCK_ID_LEN + WRAPPED_KEY_LEN;
         &self.bytes[start..start + NONCE_LEN]
     }
 
     fn ciphertext_and_tag(&self) -> &[u8] {
-        &self.bytes[SUITE_LEN + BLOCK_ID_LEN + WRAPPED_KEY_LEN + NONCE_LEN..]
+        &self.bytes[SuiteId::LEN + BLOCK_ID_LEN + WRAPPED_KEY_LEN + NONCE_LEN..]
     }
 }
 
@@ -248,7 +244,7 @@ pub fn seal(kek: &SymmetricKey, aad: &[u8], plaintext: &[u8]) -> Result<SealedBo
     let ct = gcm_seal(data_key.as_bytes(), &nonce, &full_aad, plaintext)?;
 
     let mut bytes = Vec::with_capacity(SEALED_BOX_OVERHEAD + plaintext.len());
-    bytes.extend_from_slice(&SUITE.to_be_bytes());
+    bytes.extend_from_slice(&SuiteId::V1.to_be_bytes());
     bytes.extend_from_slice(block_id.as_bytes());
     bytes.extend_from_slice(wrapped.as_bytes());
     bytes.extend_from_slice(&nonce);

@@ -276,7 +276,7 @@ fn secret_value(s: &ExportSecret) -> Result<Value, VaultError> {
             Value::Map(
                 s.fields
                     .iter()
-                    .map(|(f, v)| (Value::Uint(*f as u64), secret::field_value_to_value(v)))
+                    .map(|(f, v)| (Value::Uint(*f as u64), secret::field_to_value(v)))
                     .collect(),
             ),
         ),
