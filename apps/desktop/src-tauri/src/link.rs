@@ -12,6 +12,7 @@
 //! each to the route of its registry entry, and the hardening is shared ([`Hardening`]): this
 //! process hardens itself only after it has tried to join every core.
 
+use std::convert::Infallible;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -185,6 +186,27 @@ fn is_idempotent_server(op: ServerOp) -> bool {
     )
 }
 
+/// Hardware unlock method requests that may be sent again: only the list, a gesture is
+/// never asked for twice.
+fn is_idempotent_method(op: MethodOp) -> bool {
+    op == MethodOp::UnlockMethods
+}
+
+/// Connection requests that may be sent again: only the read.
+fn is_idempotent_connection(request: &ConnectionRequest) -> bool {
+    matches!(request, ConnectionRequest::Read { .. })
+}
+
+/// Folder requests that may be sent again: only the tree, which changes nothing.
+fn is_idempotent_folder(request: &FolderRequest) -> bool {
+    matches!(request, FolderRequest::Tree { .. })
+}
+
+/// TOTP requests that may be sent again: only a code, which changes nothing.
+fn is_idempotent_totp(request: &TotpRequest) -> bool {
+    matches!(request, TotpRequest::Code { .. })
+}
+
 impl CoreLink {
     /// A link not yet connected, with its own hardening.
     #[must_use]
@@ -284,37 +306,57 @@ impl CoreLink {
         }
     }
 
-    /// Sends one request; reconnects once if the connection broke and the request is safe
-    /// to send again.
-    ///
-    /// # Errors
-    /// [`DesktopError`].
-    pub fn call(&mut self, request: &Request) -> Result<Reply, DesktopError> {
+    /// Sends one request of any family: takes the open connection or opens one, keeps it
+    /// after a reply or a refusal (except a refusal of the connection itself, identifier 0,
+    /// after which the core closes it), and opens a new one once if the connection broke and
+    /// `idempotent` says the request is safe to send again. Any other client error drops the
+    /// connection.
+    fn exchange<T, C>(
+        &mut self,
+        idempotent: bool,
+        mut send: impl FnMut(&mut Client) -> Result<Result<T, C>, ClientError>,
+        unauthorized: impl Fn(&C) -> bool,
+        refusal: impl FnOnce(C) -> DesktopError,
+    ) -> Result<T, DesktopError> {
         let mut retried = false;
         loop {
             let mut client = match self.client.take() {
                 Some(c) => c,
                 None => self.connect()?,
             };
-            match client.call(request) {
-                Ok(reply) => {
+            match send(&mut client) {
+                Ok(Ok(reply)) => {
                     self.client = Some(client);
                     return Ok(reply);
                 }
-                Err(ClientError::Refused(r)) => {
-                    // A refusal of the request leaves the connection usable, except a refusal
-                    // of the connection itself (identifier 0), after which the core closes it.
-                    if r.code != ErrorCode::Unauthorized {
+                Ok(Err(code)) => {
+                    if !unauthorized(&code) {
                         self.client = Some(client);
                     }
-                    return Err(DesktopError::Refused(r));
+                    return Err(refusal(code));
                 }
-                Err(ClientError::Io(_)) if !retried && is_idempotent(request.op()) => {
-                    retried = true;
-                }
+                Err(ClientError::Io(_)) if !retried && idempotent => retried = true,
                 Err(e) => return Err(e.into()),
             }
         }
+    }
+
+    /// Sends one request; reconnects once if the connection broke and the request is safe
+    /// to send again.
+    ///
+    /// # Errors
+    /// [`DesktopError`].
+    pub fn call(&mut self, request: &Request) -> Result<Reply, DesktopError> {
+        self.exchange(
+            is_idempotent(request.op()),
+            |c| match c.call(request) {
+                Ok(reply) => Ok(Ok(reply)),
+                Err(ClientError::Refused(r)) => Ok(Err(r)),
+                Err(e) => Err(e),
+            },
+            |r| r.code == ErrorCode::Unauthorized,
+            DesktopError::Refused,
+        )
     }
 
     /// Sends one Self-mode request (`docs/api-locale.md` § 16, version 5), with the same
@@ -323,29 +365,12 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`]; a refusal of the core through [`DesktopError::from_self`].
     pub fn call_self(&mut self, request: &SelfRequest) -> Result<SelfReply, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_self(request) {
-                Ok(Ok(reply)) => {
-                    self.client = Some(client);
-                    return Ok(reply);
-                }
-                Ok(Err((code, retry_after_s))) => {
-                    if code != SelfCode::General(ErrorCode::Unauthorized) {
-                        self.client = Some(client);
-                    }
-                    return Err(DesktopError::from_self(code, retry_after_s));
-                }
-                Err(ClientError::Io(_)) if !retried && is_idempotent_self(request.op()) => {
-                    retried = true;
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            is_idempotent_self(request.op()),
+            |c| c.call_self(request),
+            |(code, _)| *code == SelfCode::General(ErrorCode::Unauthorized),
+            |(code, retry_after_s)| DesktopError::from_self(code, retry_after_s),
+        )
     }
 
     /// Sends one hardware unlock method request (`docs/api-locale.md` § 21, version 12). Only
@@ -354,29 +379,12 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`]; a refusal of the core through [`DesktopError::from_method`].
     pub fn call_methods(&mut self, request: &MethodRequest) -> Result<MethodReply, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_methods(request) {
-                Ok(Ok(reply)) => {
-                    self.client = Some(client);
-                    return Ok(reply);
-                }
-                Ok(Err((code, retry_after_s))) => {
-                    if code != MethodCode::General(ErrorCode::Unauthorized) {
-                        self.client = Some(client);
-                    }
-                    return Err(DesktopError::from_method(code, retry_after_s));
-                }
-                Err(ClientError::Io(_)) if !retried && request.op() == MethodOp::UnlockMethods => {
-                    retried = true;
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            is_idempotent_method(request.op()),
+            |c| c.call_methods(request),
+            |(code, _)| *code == MethodCode::General(ErrorCode::Unauthorized),
+            |(code, retry_after_s)| DesktopError::from_method(code, retry_after_s),
+        )
     }
 
     /// Sends one connection request (`docs/api-locale.md` § 17, version 6). Only the read is
@@ -388,31 +396,12 @@ impl CoreLink {
         &mut self,
         request: &ConnectionRequest,
     ) -> Result<ConnectionReply, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_connection(request) {
-                Ok(Ok(reply)) => {
-                    self.client = Some(client);
-                    return Ok(reply);
-                }
-                Ok(Err(code)) => {
-                    if code != ErrorCode::Unauthorized {
-                        self.client = Some(client);
-                    }
-                    return Err(crate::connections::refusal(code));
-                }
-                Err(ClientError::Io(_))
-                    if !retried && matches!(request, ConnectionRequest::Read { .. }) =>
-                {
-                    retried = true;
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            is_idempotent_connection(request),
+            |c| c.call_connection(request),
+            |code| *code == ErrorCode::Unauthorized,
+            crate::connections::refusal,
+        )
     }
 
     /// Sends one folder request (`docs/api-locale.md` § 20, version 11). Only the tree, which
@@ -421,31 +410,12 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`]; a refusal of the core through [`crate::folders::refusal`].
     pub fn call_folder(&mut self, request: &FolderRequest) -> Result<FolderReply, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_folder(request) {
-                Ok(Ok(reply)) => {
-                    self.client = Some(client);
-                    return Ok(reply);
-                }
-                Ok(Err(code)) => {
-                    if code != ErrorCode::Unauthorized {
-                        self.client = Some(client);
-                    }
-                    return Err(crate::folders::refusal(code));
-                }
-                Err(ClientError::Io(_))
-                    if !retried && matches!(request, FolderRequest::Tree { .. }) =>
-                {
-                    retried = true;
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            is_idempotent_folder(request),
+            |c| c.call_folder(request),
+            |code| *code == ErrorCode::Unauthorized,
+            crate::folders::refusal,
+        )
     }
 
     /// Sends one TOTP request (`docs/api-locale.md` § 22, version 13), with the same
@@ -455,31 +425,12 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`]; a refusal of the core through [`crate::totp::refusal`].
     pub fn call_totp(&mut self, request: &TotpRequest) -> Result<TotpReply, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_totp(request) {
-                Ok(Ok(reply)) => {
-                    self.client = Some(client);
-                    return Ok(reply);
-                }
-                Ok(Err(code)) => {
-                    if code != ErrorCode::Unauthorized {
-                        self.client = Some(client);
-                    }
-                    return Err(crate::totp::refusal(code));
-                }
-                Err(ClientError::Io(_))
-                    if !retried && matches!(request, TotpRequest::Code { .. }) =>
-                {
-                    retried = true;
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            is_idempotent_totp(request),
+            |c| c.call_totp(request),
+            |code| *code == ErrorCode::Unauthorized,
+            crate::totp::refusal,
+        )
     }
 
     /// Sends one server mode request (`docs/api-locale.md` § 15, version 4), with the same
@@ -489,54 +440,31 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`]; a refusal of the core through [`DesktopError::from_server`].
     pub fn call_server(&mut self, request: &ServerRequest) -> Result<ServerReply, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_server(request) {
-                Ok(Ok(reply)) => {
-                    self.client = Some(client);
-                    return Ok(reply);
-                }
-                Ok(Err(code)) => {
-                    if code != ServerCode::General(ErrorCode::Unauthorized) {
-                        self.client = Some(client);
-                    }
-                    return Err(DesktopError::from_server(code));
-                }
-                Err(ClientError::Io(_)) if !retried && is_idempotent_server(request.op()) => {
-                    retried = true;
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            is_idempotent_server(request.op()),
+            |c| c.call_server(request),
+            |code| *code == ServerCode::General(ErrorCode::Unauthorized),
+            DesktopError::from_server,
+        )
     }
 
     /// Reads the organisation policy of this vault (`OrgPolicyRead`, `docs/api-locale.md`
     /// § 27), for the update source (ADR 0094 point 11). Changes nothing: sent again once
     /// after a lost connection. The core's refusal comes back as is (`Locked`, `Unsupported`
-    /// in mode Self…).
+    /// in mode Self…), and the connection is kept whatever it is.
     ///
     /// # Errors
     /// [`DesktopError`] for the transport; the inner result carries the core's refusal.
     pub fn read_org_policy(&mut self) -> Result<Result<OrgReply, ServerCode>, DesktopError> {
-        let mut retried = false;
-        loop {
-            let mut client = match self.client.take() {
-                Some(c) => c,
-                None => self.connect()?,
-            };
-            match client.call_org(&OrgRequest::OrgPolicyRead) {
-                Ok(result) => {
-                    self.client = Some(client);
-                    return Ok(result);
-                }
-                Err(ClientError::Io(_)) if !retried => retried = true,
-                Err(e) => return Err(e.into()),
-            }
-        }
+        self.exchange(
+            true,
+            |c| {
+                c.call_org(&OrgRequest::OrgPolicyRead)
+                    .map(Ok::<_, Infallible>)
+            },
+            |never: &Infallible| match *never {},
+            |never| match never {},
+        )
     }
 
     /// Sends one export request (`docs/api-locale.md` § 19, version 10). Never sent again:
@@ -545,23 +473,12 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`]; a refusal of the core through [`crate::locker_export::refusal`].
     pub fn call_export(&mut self, request: &ExportRequest) -> Result<ExportReply, DesktopError> {
-        let mut client = match self.client.take() {
-            Some(c) => c,
-            None => self.connect()?,
-        };
-        match client.call_export(request) {
-            Ok(Ok(reply)) => {
-                self.client = Some(client);
-                Ok(reply)
-            }
-            Ok(Err(code)) => {
-                if code != ExportCode::General(ErrorCode::Unauthorized) {
-                    self.client = Some(client);
-                }
-                Err(crate::locker_export::refusal(code))
-            }
-            Err(e) => Err(e.into()),
-        }
+        self.exchange(
+            false,
+            |c| c.call_export(request),
+            |code| *code == ExportCode::General(ErrorCode::Unauthorized),
+            crate::locker_export::refusal,
+        )
     }
 
     /// The state of the core.
@@ -584,6 +501,8 @@ impl CoreLink {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hirzla_core::connections::proto::ConnectionFields;
+    use zeroize::Zeroizing;
 
     #[test]
     fn only_harmless_requests_are_sent_again() {
@@ -610,5 +529,53 @@ mod tests {
         assert!(!is_idempotent_server(ServerOp::RoleGrant));
         assert!(!is_idempotent_server(ServerOp::RoleRevoke));
         assert!(!is_idempotent_server(ServerOp::SharedLockerCreate));
+    }
+
+    #[test]
+    fn only_the_method_list_is_sent_again() {
+        for op in MethodOp::ALL {
+            assert_eq!(
+                is_idempotent_method(op),
+                op == MethodOp::UnlockMethods,
+                "{op:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_the_reads_of_connections_folders_and_codes_are_sent_again() {
+        let (locker, id) = ([1u8; 16], [2u8; 16]);
+        let name = || Zeroizing::new("x".to_owned());
+        assert!(is_idempotent_connection(&ConnectionRequest::Read {
+            locker,
+            id
+        }));
+        assert!(!is_idempotent_connection(&ConnectionRequest::Update {
+            locker,
+            id,
+            set: ConnectionFields::default(),
+            clear: Vec::new(),
+        }));
+        assert!(is_idempotent_folder(&FolderRequest::Tree { locker: None }));
+        assert!(!is_idempotent_folder(&FolderRequest::Create {
+            locker,
+            name: name(),
+            parent: None,
+        }));
+        assert!(!is_idempotent_folder(&FolderRequest::Delete {
+            locker,
+            folder: id
+        }));
+        assert!(is_idempotent_totp(&TotpRequest::Code {
+            locker,
+            id,
+            next: false
+        }));
+        assert!(!is_idempotent_totp(&TotpRequest::Set {
+            locker,
+            id,
+            input: name(),
+        }));
+        assert!(!is_idempotent_totp(&TotpRequest::Clear { locker, id }));
     }
 }

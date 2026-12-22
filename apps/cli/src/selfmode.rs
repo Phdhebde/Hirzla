@@ -12,9 +12,8 @@ use hirzla_core::selfmode::proto::{
 use hirzla_vault::MAX_SHARE_FILE;
 use zeroize::Zeroizing;
 
-use crate::{
-    client_message, field_by_name, hex, refusal_message, resolve, resolve_in, say, term, Session,
-};
+use crate::family;
+use crate::{field_by_name, hex, refusal_message, resolve, resolve_in, say, term, Session};
 
 /// Shortest master password accepted by the command line for a new password.
 const MIN_NEW_PASSWORD: usize = 12;
@@ -35,11 +34,9 @@ fn self_message(code: SelfCode, retry_after_s: Option<u64>) -> String {
 
 /// Sends one Self-mode request; an old core answers `UnsupportedVersion`.
 pub fn call(client: &mut Client, request: &SelfRequest) -> Result<SelfReply, String> {
-    match client.call_self(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err((code, retry))) => Err(self_message(code, retry)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(client.call_self(request), |(code, retry)| {
+        self_message(code, retry)
+    })
 }
 
 fn unexpected() -> String {

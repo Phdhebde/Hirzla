@@ -15,6 +15,7 @@ use crate::args::{
     DeviceEnrolCommand, DeviceRevokeCommand, LockerCommand, QuarantineCommand, QuorumCommand,
     QuorumWhat, ServerCommand,
 };
+use crate::family;
 use crate::{client_message, hex, refusal_message, say, Session};
 
 pub(crate) fn server_message(code: ServerCode) -> String {
@@ -59,11 +60,7 @@ pub(crate) fn note(text: &str) {
 }
 
 pub(crate) fn call_server(c: &mut Client, request: &ServerRequest) -> Result<ServerReply, String> {
-    match c.call_server(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(server_message(code)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(c.call_server(request), server_message)
 }
 
 pub(crate) fn bad_reply<T>() -> Result<T, String> {
@@ -650,11 +647,7 @@ pub fn run_device_enrol(session: &Session, command: &DeviceEnrolCommand) -> Resu
         return Err(tr!("device.enrol_terminal"));
     }
     let mut c = session.connect(false)?;
-    let mut call = |r: &ServerRequest| match c.call_server(r) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(device_enrol_message(code)),
-        Err(e) => Err(client_message(&e)),
-    };
+    let mut call = |r: &ServerRequest| family(c.call_server(r), device_enrol_message);
     let ServerReply::EnrolPeer {
         fingerprint,
         device,

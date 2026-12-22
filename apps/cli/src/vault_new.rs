@@ -12,11 +12,10 @@ use hirzla_core::registry::RegistryError;
 use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 
 use crate::args::{Args, VaultsCommand};
+use crate::family;
 use crate::server::{bad_reply, call_server, confirm, grouped, note, server_message, text_arg};
 use crate::vaults::{alias_notice, router};
-use crate::{
-    call, client_message, expected_core, registry_message, route_message, say, term, START_TIMEOUT,
-};
+use crate::{call, expected_core, registry_message, route_message, say, term, START_TIMEOUT};
 
 /// Pause between two looks at the mailbox of a device being enrolled (§ 15.11).
 const ENROL_POLL: Duration = Duration::from_secs(2);
@@ -171,12 +170,9 @@ fn enrol(
     }
     let link = text_arg(link)?;
     let mut creation = begin(args, alias, file)?;
-    let ask =
-        |creation: &mut VaultCreation, r: &ServerRequest| match creation.client().call_server(r) {
-            Ok(Ok(r)) => Ok(r),
-            Ok(Err(code)) => Err(enrol_message(code)),
-            Err(e) => Err(client_message(&e)),
-        };
+    let ask = |creation: &mut VaultCreation, r: &ServerRequest| {
+        family(creation.client().call_server(r), enrol_message)
+    };
     let ServerReply::EnrolCode(code) =
         ask(&mut creation, &ServerRequest::DeviceEnrolStart { link })?
     else {

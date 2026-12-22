@@ -12,6 +12,7 @@ use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::args::LockerCommand;
+use crate::family;
 use crate::{client_message, hex, refusal_message, say, term, Session};
 
 fn unexpected() -> String {
@@ -35,11 +36,7 @@ fn export_message(code: ExportCode) -> String {
 
 /// Sends one export request; an old core answers `UnknownOperation`.
 fn call(client: &mut Client, request: &ExportRequest) -> Result<ExportReply, String> {
-    match client.call_export(request) {
-        Ok(Ok(r)) => Ok(r),
-        Ok(Err(code)) => Err(export_message(code)),
-        Err(e) => Err(client_message(&e)),
-    }
+    family(client.call_export(request), export_message)
 }
 
 /// Finds a locker of the vault by exact name (case-insensitive) or by identifier prefix.
