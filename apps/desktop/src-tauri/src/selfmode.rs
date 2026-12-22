@@ -6,7 +6,7 @@
 //! receives a path it could change, only file names to show. The share files of a recovery
 //! kit go from the core to the chosen folder without passing through the web view.
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use hirzla_core::proto::{ApiValue, MAX_PASSWORD};
@@ -138,24 +138,7 @@ impl From<VersionInfo> for VersionDto {
 }
 
 fn op_id(s: &str) -> Result<OpId, DesktopError> {
-    let bad = DesktopError::Invalid("invalid.version_id");
-    let b = s.as_bytes();
-    let mut out = [0u8; 48];
-    if b.len() != 2 * out.len() {
-        return Err(bad);
-    }
-    let digit = |c: u8| match c {
-        b'0'..=b'9' => Some(c - b'0'),
-        b'a'..=b'f' => Some(c - b'a' + 10),
-        _ => None,
-    };
-    for (o, &[h, l]) in out.iter_mut().zip(b.as_chunks::<2>().0) {
-        let (Some(hi), Some(lo)) = (digit(h), digit(l)) else {
-            return Err(bad);
-        };
-        *o = (hi << 4) | lo;
-    }
-    Ok(out)
+    hirzla_crypto::util::from_hex(s).ok_or(DesktopError::Invalid("invalid.version_id"))
 }
 
 /// The recovery kit of the vault, without its shares.
@@ -257,16 +240,9 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<(), DesktopError> {
 
 /// Reads a share file (at most [`MAX_SHARE_FILE`] bytes) into an erasing buffer.
 fn read_share(path: &Path) -> Result<Zeroizing<Vec<u8>>, DesktopError> {
-    let unreadable = DesktopError::Invalid("invalid.share_unreadable");
-    let f = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
-    let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_SHARE_FILE + 1));
-    f.take(MAX_SHARE_FILE as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| unreadable)?;
-    if bytes.len() > MAX_SHARE_FILE {
-        return Err(DesktopError::Invalid("invalid.not_a_share"));
-    }
-    Ok(bytes)
+    hirzla_vault::file::read_bounded(path, MAX_SHARE_FILE)
+        .map_err(|_| DesktopError::Invalid("invalid.share_unreadable"))?
+        .ok_or(DesktopError::Invalid("invalid.not_a_share"))
 }
 
 // -----------------------------------------------------------------------------------------

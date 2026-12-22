@@ -38,17 +38,8 @@ use hirzla_server::store::{SealHeader, Store};
 use hirzla_server::{tls, ServerError};
 use hirzla_sync::text::{fingerprint, Invitation};
 
+use hirzla_crypto::util::to_hex;
 use i18n::{error_text, tr, trf};
-
-fn hex(b: &[u8]) -> String {
-    const D: &[u8; 16] = b"0123456789abcdef";
-    let mut s = String::with_capacity(b.len() * 2);
-    for x in b {
-        s.push(char::from(D[usize::from(x >> 4)]));
-        s.push(char::from(D[usize::from(x & 15)]));
-    }
-    s
-}
 
 fn options(args: &[String]) -> Result<BTreeMap<String, String>, ServerError> {
     let mut m = BTreeMap::new();
@@ -103,8 +94,8 @@ fn init(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     // The first three lines are fixed words and values, the same in every language.
     report(&format!(
         "server_id {}\nserver_key_fingerprint {}\nfingerprint {}\n{}",
-        hex(&header.server_id),
-        hex(&hirzla_crypto::util::sha384(header.server_key.as_bytes())),
+        to_hex(&header.server_id),
+        to_hex(&hirzla_crypto::util::sha384(header.server_key.as_bytes())),
         fingerprint(header.server_key.as_bytes()),
         trf(
             "init.shares",

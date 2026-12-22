@@ -12,6 +12,7 @@ use hirzla_core::release::{
 
 use crate::args::UpdateCommand;
 use crate::say;
+use hirzla_crypto::util::to_hex;
 
 fn message(e: ReleaseError) -> String {
     match e {
@@ -42,10 +43,6 @@ fn keys(key: Option<&PathBuf>) -> Result<PublisherKeys, String> {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
-
 fn describe(m: &Manifest) {
     say(&tr!("update.version", version = m.version));
     say(&tr!("update.system", platform = m.platform));
@@ -55,7 +52,7 @@ fn describe(m: &Manifest) {
             "update.file",
             name = f.name,
             size = f.size,
-            sha = hex(&f.sha384)
+            sha = to_hex(&f.sha384)
         ));
     }
 }

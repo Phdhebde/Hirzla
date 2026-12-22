@@ -20,8 +20,8 @@ use hirzla_core::release::notice::{
 };
 use hirzla_core::release::update::{verify_package, write_package, PackageInput};
 use hirzla_core::release::{
-    allowed_names, current_platform, load_client_manifest, sign, update, Kind, Manifest,
-    PublisherKeys, Version, CLIENT_MANIFEST_FILE, HEADER_LEN, MAGIC,
+    allowed_names, current_platform, load_client_manifest, read_verifying_key, sign, update, Kind,
+    Manifest, PublisherKeys, ReleaseError, Version, CLIENT_MANIFEST_FILE, HEADER_LEN, MAGIC,
 };
 use hirzla_crypto::sign::{PublisherSigningKey, VerifyingKey, SIGNING_KEY_LEN, VERIFYING_KEY_LEN};
 use zeroize::Zeroizing;
@@ -199,11 +199,10 @@ fn generate(p: &Parsed) -> Result<(), String> {
 }
 
 fn read_public(path: &Path) -> Result<VerifyingKey, String> {
-    let mut bytes = Vec::new();
-    File::open(path)
-        .and_then(|f| f.take(VERIFYING_KEY_LEN as u64 + 1).read_to_end(&mut bytes))
-        .map_err(|_| "clé publique illisible.".to_owned())?;
-    VerifyingKey::from_bytes(&bytes).map_err(|_| "clé publique invalide.".to_owned())
+    read_verifying_key(path).map_err(|e| match e {
+        ReleaseError::Io => "clé publique illisible.".to_owned(),
+        _ => "clé publique invalide.".to_owned(),
+    })
 }
 
 fn read_private(path: &Path) -> Result<PublisherSigningKey, String> {
@@ -225,11 +224,7 @@ fn read_private(path: &Path) -> Result<PublisherSigningKey, String> {
 
 fn key_hex(p: &Parsed) -> Result<(), String> {
     let key = read_public(p.req("--publique")?)?;
-    say(&key
-        .as_bytes()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<String>());
+    say(&hirzla_crypto::util::to_hex(key.as_bytes()));
     Ok(())
 }
 

@@ -6,7 +6,6 @@
 //! field, through `reveal_field` and `copy_field`. A private key is read from the file the
 //! user chose with the system's file picker, sent to the core, and readable by nothing after.
 
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use hirzla_core::connections::proto::{
@@ -298,15 +297,11 @@ impl std::fmt::Debug for NewSshKey {
 /// Reads a private key file: at most [`MAX_PRIVATE_KEY`] bytes, never more even if the file
 /// grows meanwhile.
 fn read_private_key(path: &Path) -> Result<Zeroizing<Vec<u8>>, DesktopError> {
-    let unreadable = DesktopError::Import("import.key_unreadable");
     let too_large = DesktopError::Import("import.key_too_large");
-    let file = std::fs::File::open(path).map_err(|_| unreadable.clone())?;
-    let limit = u64::try_from(MAX_PRIVATE_KEY).map_err(|_| unreadable.clone())?;
-    let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_PRIVATE_KEY.saturating_add(1)));
-    file.take(limit.saturating_add(1))
-        .read_to_end(&mut bytes)
-        .map_err(|_| unreadable)?;
-    if bytes.is_empty() || bytes.len() > MAX_PRIVATE_KEY {
+    let bytes = hirzla_vault::file::read_bounded(path, MAX_PRIVATE_KEY)
+        .map_err(|_| DesktopError::Import("import.key_unreadable"))?
+        .ok_or_else(|| too_large.clone())?;
+    if bytes.is_empty() {
         return Err(too_large);
     }
     Ok(bytes)
@@ -317,15 +312,7 @@ fn read_private_key(path: &Path) -> Result<Zeroizing<Vec<u8>>, DesktopError> {
 fn sibling_public_key(private: &Path) -> Option<Zeroizing<String>> {
     let mut name = private.as_os_str().to_owned();
     name.push(".pub");
-    let file = std::fs::File::open(PathBuf::from(name)).ok()?;
-    let limit = u64::try_from(MAX_PUBLIC_KEY).ok()?;
-    let mut bytes = Vec::with_capacity(1024);
-    file.take(limit.saturating_add(1))
-        .read_to_end(&mut bytes)
-        .ok()?;
-    if bytes.len() > MAX_PUBLIC_KEY {
-        return None;
-    }
+    let bytes = hirzla_vault::file::read_bounded(Path::new(&name), MAX_PUBLIC_KEY).ok()??;
     let line = bytes.split(|b| *b == b'\n').next()?;
     let line = std::str::from_utf8(line).ok()?.trim();
     if line.is_empty() {

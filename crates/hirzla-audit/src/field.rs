@@ -94,15 +94,7 @@ fn required(v: Option<&Value>) -> Result<&Value, Error> {
     v.ok_or(Error::Malformed)
 }
 
-pub(crate) fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut s = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        s.push(char::from(DIGITS[usize::from(b >> 4)]));
-        s.push(char::from(DIGITS[usize::from(b & 0x0f)]));
-    }
-    s
-}
+pub(crate) use hirzla_crypto::util::to_hex as hex;
 
 macro_rules! id16 {
     ($(#[$doc:meta])* $name:ident, $kind:expr) => {

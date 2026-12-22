@@ -22,6 +22,7 @@ use crate::error::MobileError;
 use crate::link::CoreLink;
 use crate::native::{AutofillState, AutofillTarget, Native};
 use crate::vaults::{self, VaultDto, Vaults};
+use hirzla_crypto::util::to_hex;
 
 /// Shortest master password accepted when creating a vault, in characters (as on the
 /// desktop).
@@ -135,8 +136,8 @@ pub struct EntryDto {
 impl From<ListEntry> for EntryDto {
     fn from(e: ListEntry) -> Self {
         EntryDto {
-            locker: hex(&e.locker),
-            id: hex(&e.id),
+            locker: to_hex(&e.locker),
+            id: to_hex(&e.id),
             title: e.title,
             username: e.username,
             hosts: e.hosts,
@@ -210,36 +211,9 @@ pub struct NewLogin {
     locker: Option<String>,
 }
 
-fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut s = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        s.push(char::from(DIGITS[usize::from(b >> 4)]));
-        s.push(char::from(DIGITS[usize::from(b & 0xf)]));
-    }
-    s
-}
-
 fn id16(s: &str) -> Result<Id16, MobileError> {
-    let bad = MobileError::Invalid("Identifiant de secret non valide.");
-    let b = s.as_bytes();
-    if b.len() != 32 {
-        return Err(bad);
-    }
-    let digit = |c: u8| match c {
-        b'0'..=b'9' => Some(c - b'0'),
-        b'a'..=b'f' => Some(c - b'a' + 10),
-        _ => None,
-    };
-    let mut out = [0u8; 16];
-    let (pairs, _) = b.as_chunks::<2>();
-    for (i, &[high, low]) in pairs.iter().enumerate() {
-        match (digit(high), digit(low)) {
-            (Some(h), Some(l)) => out[i] = (h << 4) | l,
-            _ => return Err(bad),
-        }
-    }
-    Ok(out)
+    hirzla_crypto::util::from_hex(s)
+        .ok_or(MobileError::Invalid("Identifiant de secret non valide."))
 }
 
 fn check_master(password: &str) -> Result<(), MobileError> {
@@ -521,7 +495,7 @@ pub async fn list_secrets(
             lockers: lockers
                 .into_iter()
                 .map(|l| LockerDto {
-                    id: hex(&l.id),
+                    id: to_hex(&l.id),
                     name: l.name,
                     personal: l.personal,
                 })
@@ -922,7 +896,7 @@ mod tests {
     #[test]
     fn identifiers_round_trip_and_bad_ones_are_refused() {
         let id = [0xab; 16];
-        assert_eq!(id16(&hex(&id)).unwrap(), id);
+        assert_eq!(id16(&to_hex(&id)).unwrap(), id);
         for bad in ["", "ab", &"AB".repeat(16), &"zz".repeat(16)] {
             assert!(id16(bad).is_err(), "{bad}");
         }

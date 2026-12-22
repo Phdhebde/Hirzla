@@ -30,7 +30,7 @@
 //! request (rule 7). `--nom` is the name in the server's TLS certificate, never resolved.
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::SocketAddr;
 use std::path::Path;
 
@@ -42,6 +42,7 @@ use hirzla_vault::model::MemberKeys;
 use zeroize::Zeroizing;
 
 use crate::i18n::{tr, trf, trp};
+use hirzla_crypto::util::to_hex;
 
 /// Largest share file accepted (a share is a few kilobytes; the server takes 64 KiB).
 const MAX_SHARE: u64 = 64 * 1024;
@@ -121,9 +122,9 @@ pub fn run(args: &[String]) -> Result<String, String> {
             Ok(trf(
                 "admin.account_created",
                 &[
-                    ("member", &hex(&keys.member)),
+                    ("member", &to_hex(&keys.member)),
                     ("fingerprint", &grouped(&fp)),
-                    ("account", &hex(&account)),
+                    ("account", &to_hex(&account)),
                     ("index", &index),
                 ],
             ))
@@ -137,7 +138,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
                 .map_err(|e| refused(&e, "casier"))?;
             Ok(trf(
                 "admin.policy_registered",
-                &[("locker", &hex(&locker)), ("fingerprint", &grouped(&fp))],
+                &[("locker", &to_hex(&locker)), ("fingerprint", &grouped(&fp))],
             ))
         }
         "point-de-controle" => {
@@ -236,12 +237,13 @@ fn read_limited(path: &Path, max: u64, kind: FileKind) -> Result<Zeroizing<Vec<u
         FileKind::Share => ("admin.unreadable_share_file", "admin.invalid_share_file"),
         FileKind::MemberKeys => ("admin.unreadable_key_file", "admin.invalid_key_file"),
     };
-    let mut buf = Zeroizing::new(Vec::with_capacity(4096));
-    std::fs::File::open(path)
-        .and_then(|f| f.take(max + 1).read_to_end(&mut buf))
-        .map_err(|_| trf(unreadable, &[("path", &path.display())]))?;
-    if buf.len() as u64 > max || buf.is_empty() {
-        return Err(trf(invalid, &[("path", &path.display())]));
+    let invalid = || trf(invalid, &[("path", &path.display())]);
+    let max = usize::try_from(max).map_err(|_| invalid())?;
+    let buf = hirzla_vault::file::read_bounded(path, max)
+        .map_err(|_| trf(unreadable, &[("path", &path.display())]))?
+        .ok_or_else(invalid)?;
+    if buf.is_empty() {
+        return Err(invalid());
     }
     Ok(buf)
 }
@@ -283,8 +285,8 @@ fn status_text(st: &AdminStatus) -> String {
         &[
             ("state", &state),
             ("shares", &shares),
-            ("server", &hex(&st.server_id)),
-            ("fingerprint", &hex(&st.server_key_fingerprint)),
+            ("server", &to_hex(&st.server_id)),
+            ("fingerprint", &to_hex(&st.server_key_fingerprint)),
         ],
     )
 }
@@ -324,20 +326,11 @@ fn normalise(typed: &str) -> Option<String> {
 
 /// A locker identifier typed as 32 hexadecimal characters (spaces and hyphens ignored).
 fn locker_id(typed: &str) -> Result<[u8; 16], String> {
-    let digits: Vec<u8> = typed
-        .bytes()
-        .filter(|b| !b.is_ascii_whitespace() && *b != b'-')
+    let digits: String = typed
+        .chars()
+        .filter(|c| !c.is_ascii_whitespace() && *c != '-')
         .collect();
-    let bad = || tr("admin.invalid_locker_id");
-    if digits.len() != 32 {
-        return Err(bad());
-    }
-    let mut out = [0u8; 16];
-    for (i, pair) in digits.chunks(2).enumerate() {
-        let text = std::str::from_utf8(pair).map_err(|_| bad())?;
-        out[i] = u8::from_str_radix(text, 16).map_err(|_| bad())?;
-    }
-    Ok(out)
+    hirzla_crypto::util::from_hex_any_case(&digits).ok_or_else(|| tr("admin.invalid_locker_id"))
 }
 
 fn grouped(fp: &str) -> String {
@@ -346,16 +339,6 @@ fn grouped(fp: &str) -> String {
         .map(|c| String::from_utf8_lossy(c).into_owned())
         .collect::<Vec<_>>()
         .join(" ")
-}
-
-fn hex(b: &[u8]) -> String {
-    const D: &[u8; 16] = b"0123456789abcdef";
-    let mut s = String::with_capacity(b.len() * 2);
-    for x in b {
-        s.push(char::from(D[usize::from(x >> 4)]));
-        s.push(char::from(D[usize::from(x & 15)]));
-    }
-    s
 }
 
 #[cfg(test)]

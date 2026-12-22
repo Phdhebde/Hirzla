@@ -8,6 +8,7 @@
 pub mod cbor;
 mod error;
 pub mod export;
+pub mod file;
 pub mod folder;
 pub mod kdbx;
 pub mod model;

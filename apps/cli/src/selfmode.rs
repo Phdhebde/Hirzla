@@ -1,7 +1,7 @@
 //! Commands of the Self mode (local API version 5, `docs/api-locale.md` § 16): KeePass
 //! import, version history, password change, settings, recovery kit.
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use hirzla_core::client::Client;
@@ -379,16 +379,9 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 /// Reads a share file (at most 16 Kio) into an erasing buffer.
 fn read_share(path: &Path) -> Result<Zeroizing<Vec<u8>>, String> {
-    let f =
-        std::fs::File::open(path).map_err(|_| tr!("self.cannot_read", path = path.display()))?;
-    let mut bytes = Zeroizing::new(Vec::with_capacity(MAX_SHARE_FILE + 1));
-    f.take(MAX_SHARE_FILE as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| tr!("self.cannot_read", path = path.display()))?;
-    if bytes.len() > MAX_SHARE_FILE {
-        return Err(tr!("self.not_a_share", path = path.display()));
-    }
-    Ok(bytes)
+    hirzla_vault::file::read_bounded(path, MAX_SHARE_FILE)
+        .map_err(|_| tr!("self.cannot_read", path = path.display()))?
+        .ok_or_else(|| tr!("self.not_a_share", path = path.display()))
 }
 
 /// What `recovery` does.
