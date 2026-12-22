@@ -45,6 +45,15 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - Le service de saisie automatique refuse un formulaire dont l'identifiant et le mot de
   passe n'appartiennent pas à la même page, et une réponse ne va plus à une demande qui a
   remplacé celle que vous aviez à l'écran.
+- Passe d'interface (HIR-75) :
+  - l'écran **« Supprimer ce coffre »** se lit depuis le haut, comme les autres formulaires ;
+  - une **action destructrice** est une pilule à contour rouge, plus un simple texte ;
+  - avec plusieurs coffres, le **nom du coffre** garde sa place dans la barre d'un petit
+    téléphone, et sa pastille a la hauteur d'un doigt ;
+  - une **recherche sans résultat** le dit (« Aucun secret ne correspond à cette
+    recherche. ») au lieu d'inviter à ajouter un premier identifiant ;
+  - un secret **sans identifiant** n'affiche plus de ligne « Identifiant » vide avec un
+    bouton de copie.
 
 ### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
 

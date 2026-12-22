@@ -140,6 +140,8 @@ function montrerCoffre() {
   $("ouverture-coffre").hidden = !plusieurs;
   $("liste-coffre").textContent = nom;
   $("liste-coffre").hidden = !plusieurs;
+  // On a narrow phone the name of the vault takes the room of the words beside it.
+  $("ecran-liste").classList.toggle("plusieurs-coffres", plusieurs);
   $("remplir-coffre").textContent = nom;
   $("remplir-coffre").hidden = !plusieurs;
   // Without a registered vault there is nothing to choose: the first vault comes first.
@@ -676,8 +678,9 @@ async function afficherListe() {
 async function chargerListe() {
   /** @type {Entree[]} */
   let entrees;
+  const recherche = input("liste-recherche").value;
   try {
-    const liste = await invoke("list_secrets", { query: input("liste-recherche").value || null });
+    const liste = await invoke("list_secrets", { query: recherche || null });
     entrees = liste.entries;
     casiers = liste.lockers;
   } catch (e) {
@@ -688,7 +691,9 @@ async function chargerListe() {
   const ul = $("liste");
   ul.replaceChildren();
   for (const e of entrees) ul.append(ligneSecret(e, afficherDetail));
-  $("liste-vide").hidden = entrees.length > 0;
+  // An empty vault invites to add; a search without result says so, and nothing more.
+  $("liste-vide").hidden = entrees.length > 0 || recherche !== "";
+  $("liste-sans-resultat").hidden = entrees.length > 0 || recherche === "";
 }
 
 $("liste-recherche").addEventListener("input", () => {
@@ -780,7 +785,9 @@ function afficherDetail(e) {
   courant = e;
   $("detail-titre").textContent = e.title;
   $("detail-hotes").textContent = e.hosts.join(", ");
-  $("detail-identifiant").textContent = e.username ?? "—";
+  // A secret without username has no username row: nothing to read, nothing to copy.
+  $("detail-identifiant").textContent = e.username ?? "";
+  $("detail-ligne-identifiant").hidden = !e.username;
   $("detail-vignette").textContent = initiale(e.title);
   masquer();
   $("detail-applications").hidden = true;

@@ -192,7 +192,9 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .bouton-secondaire:active:not(:disabled) { background: var(--hz-surface-2); }
 .bouton-texte { color: var(--hz-texte-secondaire); min-height: 44px; padding: 8px 12px; font-size: .9375rem; }
 .bouton-texte:active:not(:disabled) { color: var(--hz-texte); }
-.bouton-danger { color: var(--hz-alerte); }
+/* A destructive action is a button like the others, outlined in the alert colour. */
+.bouton-danger { color: var(--hz-alerte); border-color: currentColor; }
+.bouton-danger:active:not(:disabled) { background: var(--hz-alerte-fond); }
 .bouton-danger:disabled { opacity: 0.5; }
 .vignette-danger { color: var(--hz-alerte); }
 /* Icon buttons: a grey disc, 44 px, the size of a finger. */
@@ -205,12 +207,27 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 /* With the fingerprint offered, it is the main action: the password arrow steps back to grey. */
 #ouverture-empreinte:not([hidden]) ~ .saisie-groupe .bouton-envoyer { background: var(--hz-surface-2); color: var(--hz-texte); }
 #ouverture-empreinte:not([hidden]) ~ .saisie-groupe .bouton-envoyer:active:not(:disabled) { background: var(--hz-appui); }
-/* A small grey pill: the active vault in the bar. */
+/* A small grey pill: the active vault in the bar. It is a button: 44 px under the finger,
+   of which the fill only takes the middle 36 (transparent borders above and below). */
 .bouton-puce {
-  background: var(--hz-surface-2); min-height: 32px; padding: 4px 12px; font-size: .875rem;
+  background: var(--hz-surface-2) padding-box; min-height: 44px; padding: 4px 12px; font-size: .875rem;
+  border-width: 4px 0;
 }
-.bouton-puce:active:not(:disabled) { background: var(--hz-appui); }
-.coffre-nom { min-width: 0; max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.bouton-puce:active:not(:disabled) { background-color: var(--hz-appui); }
+/* The name of the vault takes the room the bar has left, and no more than it needs. */
+.coffre-nom { flex: 0 1 auto; min-width: 3.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+/* With several vaults the name comes first: on a phone the alert keeps its triangle, and
+   on a narrow one the state keeps its shape; their words stay for screen readers. */
+@media (max-width: 480px) {
+  .plusieurs-coffres .barre .puce-mot {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .plusieurs-coffres .barre .etat-mot {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
 /* The main action of the list floats above it, at the right, where the thumb rests. */
 .flottant {
   position: fixed; z-index: 3;
@@ -267,7 +284,7 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
   background: var(--hz-surface-2); border-radius: var(--hz-rayon-groupe); padding: 4px 16px;
 }
 .ligne-champ { display: flex; align-items: center; gap: 8px; padding: 14px 0; min-height: 72px; }
-.ligne-champ + .ligne-champ { border-top: 1px solid var(--hz-bordure); }
+.ligne-champ:not([hidden]) + .ligne-champ { border-top: 1px solid var(--hz-bordure); }
 .ligne-champ > div { flex: 1; min-width: 0; }
 /* On a grey group, the discs take the page colour. */
 .groupe .bouton-icone { background: var(--hz-fond); }
@@ -397,8 +414,8 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .choix-bouton:focus:not(:focus-visible) { border-color: transparent; background: var(--hz-surface-2); }
 
 /* The server could not be reached: alert colours and the triangle, a tap tries again. */
-.puce-alerte { background: var(--hz-alerte-fond); color: var(--hz-alerte); gap: 6px; white-space: nowrap; flex: none; }
-.puce-alerte:active:not(:disabled) { background: var(--hz-alerte-fond); }
+.puce-alerte { background-color: var(--hz-alerte-fond); color: var(--hz-alerte); gap: 6px; white-space: nowrap; flex: none; min-width: 44px; }
+.puce-alerte:active:not(:disabled) { background-color: var(--hz-alerte-fond); }
 .puce-alerte .forme-triangle { width: 10px; height: 9px; }
 /* The chip says more than "Open", which goes without saying on the list: it takes its place. */
 .barre:has(#liste-hors-ligne:not([hidden])) .etat { display: none; }
