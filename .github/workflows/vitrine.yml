@@ -155,7 +155,7 @@ jobs:
             set net:max-retries 3; set net:timeout 30; set cmd:fail-exit yes;
             mirror --reverse --delete --only-newer --parallel=4 --no-perms --verbose=1 dist/ $OVH_FTP_DIR;
             bye"
-      - name: Live checks (headers, redirection, download page)
+      - name: Live checks (headers, redirection, cache, download page)
         run: |
           set -euo pipefail
           sleep 20
@@ -172,6 +172,8 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://hirzla.fr/)"
           echo "http → $code"
           case "$code" in 301\ https://hirzla.fr/*) ;; *) echo "::error::http://hirzla.fr/ does not redirect to https (got $code)"; exit 1;; esac
+          asset="$(curl -sS https://hirzla.fr/ | grep -oE '/_astro/[^"]+\.css' | sed -n 1p)"
+          curl -sSI "https://hirzla.fr$asset" | grep -qiE '^cache-control:.*max-age=31536000' || { echo "::error::$asset is not cached for a year (see vitrine/public/_astro/.htaccess)"; exit 1; }
           page="$(curl -sS https://hirzla.fr/telecharger/)"
           echo "$page" | grep -q "Télécharger Hirzla" || { echo "::error::download page not served"; exit 1; }
           curl -sS -o /dev/null -w '%{http_code}\n' https://hirzla.fr/.well-known/security.txt | grep -q 200 || { echo "::error::security.txt missing"; exit 1; }

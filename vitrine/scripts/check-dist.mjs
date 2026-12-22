@@ -4,6 +4,7 @@
 //
 //  - no inline script (JSON-LD data blocks excepted), no inline style, no event handler attribute;
 //  - no third-party resource: everything a page loads comes from the site itself;
+//  - scripts, stylesheets and fonts come from /_astro/ (fingerprinted names, cached for a year);
 //  - scripts: no cookie, no storage but the theme key, no network call but api.github.com;
 //  - download links only under https://github.com/Phdhebde/Hirzla/releases/download/;
 //  - one h1, a unique <title> ≤ 60 characters and a unique description ≤ 155 per page;
@@ -64,6 +65,7 @@ for (const f of html) {
     else if (m[2].trim()) err(r, '<script src> with inline content');
     const src = /\bsrc="([^"]+)"/.exec(attrs)?.[1] ?? '';
     if (/^(https?:)?\/\//.test(src)) err(r, `third-party script ${src}`);
+    else if (src && !src.startsWith('/_astro/')) err(r, `script without a fingerprint: ${src}`);
   }
   if (/<style[\s>]/.test(s)) err(r, 'inline <style>');
   if (/\sstyle="/.test(s)) err(r, 'style="" attribute');
@@ -75,6 +77,7 @@ for (const f of html) {
   for (const m of s.matchAll(/<(link|img|source|video|audio|track|image|use)\b[^>]*>/g)) {
     const tag = m[0];
     if (/^<link/.test(tag) && /rel="(canonical|alternate)"/.test(tag)) continue;
+    if (/rel="(stylesheet|preload|modulepreload)"/.test(tag) && !/href="\/_astro\//.test(tag)) err(r, `file without a fingerprint in ${tag.slice(0, 90)}`);
     for (const a of tag.matchAll(/\b(?:src|href|srcset|poster|xlink:href)="([^"]+)"/g)) {
       const v = a[1];
       if (/(^|,\s*)(https?:)?\/\//.test(v)) err(r, `third-party resource in ${tag.slice(0, 60)}…`);
@@ -157,6 +160,7 @@ for (const f of css) {
   const s = await readFile(f, 'utf8');
   if (/@import\s+(url\()?["']?(https?:)?\/\//.test(s)) err(rel(f), 'remote @import');
   if (/url\(\s*["']?(https?:)?\/\//.test(s)) err(rel(f), 'remote url()');
+  for (const m of s.matchAll(/url\(\s*["']?([^"')]+\.woff2)/g)) if (!m[1].startsWith('/_astro/')) err(rel(f), `font without a fingerprint: ${m[1]}`);
 }
 
 // Scripts: storage, cookies, network.
