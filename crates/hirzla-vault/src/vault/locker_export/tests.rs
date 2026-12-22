@@ -14,7 +14,8 @@ use hirzla_crypto::password;
 use super::*;
 use crate::export::{open, seal, ExportCost};
 use crate::secret::{CustomField, Field, SecretEdit, SecretType, TotpConfig, CHUNK_LEN};
-use crate::{CreateOptions, KdfCost};
+use crate::test_support::{options, tempdir};
+use crate::CreateOptions;
 
 const MASTER: &str = "correct horse battery staple";
 const EXPORT_PASSWORD: &str = "lune-girafe-crayon-orage-tulipe-violon-sabre-pivot";
@@ -24,23 +25,11 @@ const COST: ExportCost = ExportCost {
     p: 1,
 };
 
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
 fn new_vault(dir: &tempfile::TempDir, name: &str) -> (PathBuf, Vault) {
     let path = dir.path().join(name);
     let options = CreateOptions {
         device_label: "poste".into(),
-        personal_locker_name: "Personnel".into(),
-        kdf: KdfCost::Params {
-            m_kib: password::MIN_M_KIB,
-            t: password::MIN_T,
-            p: 1,
-        },
+        ..options()
     };
     let v = Vault::create(&path, MASTER, &options).unwrap();
     (path, v)

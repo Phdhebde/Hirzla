@@ -3,12 +3,6 @@
 //! never contains a folder name.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
-use std::io::Write;
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-
-use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
-use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
@@ -17,70 +11,11 @@ use zeroize::Zeroizing;
 use super::proto::{
     is_folder_request, FolderOp, FolderReply, FolderRequest, LockerTree, WireFolder, FOLDER_VERSION,
 };
-use crate::events::Log;
-use crate::proto::{ApiValue, ErrorCode, KdfParams, Reply, Request, Selector};
-use crate::service::{Config, Core};
+use crate::proto::{ApiValue, ErrorCode, Reply, Request, Selector};
+use crate::service::Core;
+use crate::test_support::{new_core, open_core, tempdir, z};
 
-const PASSWORD: &str = "maître-mot-de-passe-de-test";
 const FOLDER_NAME: &str = "Dossier-Confidentiel-4e2b";
-
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Sink {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Sink {
-    fn text(&self) -> String {
-        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
-    }
-}
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
-
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
-fn config(dir: &Path) -> Config {
-    Config {
-        vault_path: dir.join("coffre.hirzla"),
-        auto_lock: None,
-        hardening: HardeningReport {
-            memory_locked: HardeningStatus::Unsupported,
-            dumps_disabled: HardeningStatus::Applied,
-            tracing_blocked: HardeningStatus::Applied,
-        },
-    }
-}
-
-fn open_core(dir: &Path) -> (Core, Sink) {
-    let sink = Sink::default();
-    let log = Arc::new(Log::new(Box::new(sink.clone())));
-    let mut c = Core::new(config(dir), log);
-    c.handle(Request::Init {
-        password: z(PASSWORD),
-        kdf: Some(KdfParams {
-            m_kib: MIN_M_KIB,
-            t: MIN_T,
-            p: 1,
-        }),
-    })
-    .unwrap();
-    (c, sink)
-}
 
 fn note(c: &mut Core, title: &str) -> (Id16, Id16) {
     match c
@@ -347,11 +282,7 @@ fn folders_and_secret_moves_in_the_vault() {
 #[test]
 fn a_locked_or_absent_vault_refuses() {
     let dir = tempdir();
-    let sink = Sink::default();
-    let mut c = Core::new(
-        config(dir.path()),
-        Arc::new(Log::new(Box::new(sink.clone()))),
-    );
+    let (mut c, _sink) = new_core(dir.path());
     let t = || FolderRequest::Tree { locker: None };
     assert_eq!(c.handle_folder(t()).err(), Some(ErrorCode::NoVault));
     drop(c);

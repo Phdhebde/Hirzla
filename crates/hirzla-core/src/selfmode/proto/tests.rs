@@ -3,10 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
 
 use super::*;
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
+use crate::test_support::z;
 
 const L: Id16 = [1; 16];
 const S: Id16 = [2; 16];

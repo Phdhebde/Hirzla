@@ -2,32 +2,12 @@
 //! material: what a key would release.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::*;
 use crate::model::decode_header;
 use crate::model::hardware::{HardwareKey, P256_PUBLIC_LEN};
-
-const PASSWORD: &str = "correct horse battery staple";
-
-fn new_vault() -> (tempfile::TempDir, PathBuf, Vault) {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    let dir = tempfile::tempdir_in(base).unwrap();
-    let path = dir.path().join("test.hirzla");
-    let options = CreateOptions {
-        device_label: "test device".into(),
-        personal_locker_name: "Personnel".into(),
-        kdf: KdfCost::Params {
-            m_kib: password::MIN_M_KIB,
-            t: password::MIN_T,
-            p: 1,
-        },
-    };
-    let v = Vault::create(&path, PASSWORD, &options).unwrap();
-    (dir, path, v)
-}
+use crate::test_support::{new_vault, PASSWORD};
 
 fn fido(n: u8) -> HardwareKey {
     HardwareKey::Fido2 {

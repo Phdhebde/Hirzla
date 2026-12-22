@@ -2,11 +2,8 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 
 use super::*;
+use crate::test_support::z;
 use hirzla_keystore::platform::HardeningStatus;
-
-fn z(s: &str) -> Zeroizing<String> {
-    Zeroizing::new(s.to_owned())
-}
 
 fn round_trip(r: &Request) {
     let bytes = r.encode(7).unwrap();

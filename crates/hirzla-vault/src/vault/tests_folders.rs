@@ -3,53 +3,16 @@
 //! that writes its first folder.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::path::{Path, PathBuf};
-
 use super::*;
 use crate::folder::MAX_FOLDER_DEPTH;
-use crate::model::decode_header;
 use crate::secret::Field;
+use crate::test_support::{new_vault, stored_versions, tempdir, PASSWORD};
 
-const PASSWORD: &str = "correct horse battery staple";
 const FIXTURE_V1: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/tests/fixtures/v1/vault.hirzla.fixture"
 );
 const FIXTURE_PASSWORD: &str = "hirzla fixture v1 — mot de passe";
-
-fn tempdir() -> tempfile::TempDir {
-    let base = std::env::temp_dir();
-    #[cfg(unix)]
-    let base = base.canonicalize().unwrap();
-    tempfile::tempdir_in(base).unwrap()
-}
-
-fn new_vault() -> (tempfile::TempDir, PathBuf, Vault) {
-    let dir = tempdir();
-    let path = dir.path().join("test.hirzla");
-    let options = CreateOptions {
-        device_label: "test device".into(),
-        personal_locker_name: "Personnel".into(),
-        kdf: KdfCost::Params {
-            m_kib: password::MIN_M_KIB,
-            t: password::MIN_T,
-            p: 1,
-        },
-    };
-    let v = Vault::create(&path, PASSWORD, &options).unwrap();
-    (dir, path, v)
-}
-
-fn stored_versions(path: &Path) -> (i64, u16) {
-    let conn = Connection::open(path).unwrap();
-    let user: i64 = conn
-        .pragma_query_value(None, "user_version", |r| r.get(0))
-        .unwrap();
-    let body: Vec<u8> = conn
-        .query_row("SELECT body FROM header", [], |r| r.get(0))
-        .unwrap();
-    (user, decode_header(&body).unwrap().format_version)
-}
 
 fn note(v: &mut Vault, l: Id16, title: &str) -> Id16 {
     v.create_secret(
