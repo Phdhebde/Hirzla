@@ -759,7 +759,7 @@ export class VaultView {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
       fields.append(required(t("common.password"), "password"));
       if (totp) fields.append(this.totpField(ref, token));
-      if (entry.hosts.length) fields.append(listField(t("record.sites"), entry.hosts, "mono"));
+      if (entry.hosts.length) fields.append(this.sitesField(entry));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
       if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "note") {
@@ -769,7 +769,7 @@ export class VaultView {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
       if (entry.trash || !has("totp")) fields.append(emptyField(t("common.totpCode")));
       else fields.append(this.totpField(ref, token));
-      if (entry.hosts.length) fields.append(listField(t("record.sites"), entry.hosts, "mono"));
+      if (entry.hosts.length) fields.append(this.sitesField(entry));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
       if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "ssh_key") {
@@ -1162,15 +1162,44 @@ export class VaultView {
   }
 
   /**
-   * Opens the first web address of a secret in the default browser (double click in the list).
-   * The application reads the address from the vault: the interface names only the secret.
-   * @param {string} id
+   * The sites of a record: each one a link that opens the secret's address on that site. A
+   * secret in the trash shows them as plain text, since it opens nothing.
+   * @param {Entry} entry
    */
-  async openSite(id) {
+  sitesField(entry) {
+    if (entry.trash) return listField(t("record.sites"), entry.hosts, "mono");
+    return h("div", { class: "champ-fiche" }, [
+      h("dt", { text: t("record.sites") }),
+      h(
+        "dd",
+        {},
+        entry.hosts.map((host) => {
+          const b = h("button", {
+            type: "button",
+            class: "lien lien-site mono",
+            title: t("record.openSite"),
+            "aria-label": t("record.openSiteName", { host }),
+            text: host,
+          });
+          b.addEventListener("click", () => void this.openSite(entry.id, host));
+          return b;
+        }),
+      ),
+    ]);
+  }
+
+  /**
+   * Opens a web address of a secret in the default browser: the first one (double click in
+   * the list), or the first one on `host` (a site of the record). The application reads the
+   * address from the vault: the interface names only the secret and a site it shows.
+   * @param {string} id
+   * @param {string} [host]
+   */
+  async openSite(id, host) {
     const entry = this.shown.find((e) => e.id === id);
     if (!entry || entry.trash) return;
     try {
-      await api.openSite({ locker: entry.locker, id: entry.id });
+      await api.openSite({ locker: entry.locker, id: entry.id }, host);
       announce(t("record.siteOpened", { title: entry.title }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);

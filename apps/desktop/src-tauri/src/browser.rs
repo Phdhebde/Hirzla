@@ -6,6 +6,7 @@
 
 use std::process::{Command, Stdio};
 
+use hirzla_vault::secret::url_host;
 use zeroize::Zeroizing;
 
 use crate::commands::{AppState, SecretRef, State};
@@ -59,10 +60,19 @@ fn is_host_and_port(s: &str) -> bool {
     })
 }
 
-/// The first web address among the URLs of a secret.
+/// The first web address among the URLs of a secret, or, given a host, the first one whose
+/// host is that one (the hosts the record shows, ADR 0082).
 #[must_use]
-pub fn first_web_address(urls: &[Zeroizing<String>]) -> Option<String> {
-    urls.iter().find_map(|u| web_address(u))
+pub fn first_web_address(urls: &[Zeroizing<String>], host: Option<&str>) -> Option<String> {
+    urls.iter().find_map(|u| {
+        let address = web_address(u)?;
+        match host {
+            None => Some(address),
+            Some(h) => url_host(&address)
+                .is_some_and(|a| a.eq_ignore_ascii_case(h.trim()))
+                .then_some(address),
+        }
+    })
 }
 
 /// Hands an address to the system, which opens it in the default browser. No shell is
@@ -105,21 +115,26 @@ fn system_opener() -> Command {
 }
 
 impl AppState {
-    /// Opens the first web address of a secret in the default browser.
+    /// Opens the first web address of a secret in the default browser: the first one of all
+    /// (double click in the list), or the first one on `host` (a site of the record).
     ///
     /// # Errors
-    /// [`DesktopError`]; `no_web_address` when the secret has none.
-    pub fn open_site(&self, target: &SecretRef) -> Result<(), DesktopError> {
+    /// [`DesktopError`]; `no_web_address` when the secret has none, or none on `host`.
+    pub fn open_site(&self, target: &SecretRef, host: Option<&str>) -> Result<(), DesktopError> {
         let sets = self.secret_sets(target)?;
-        let address = first_web_address(sets.urls()).ok_or(DesktopError::NoWebAddress)?;
+        let address = first_web_address(sets.urls(), host).ok_or(DesktopError::NoWebAddress)?;
         launch(&address)
     }
 }
 
 /// See [`AppState::open_site`].
 #[tauri::command(async, rename_all = "snake_case")]
-pub fn open_site(state: State<'_>, target: SecretRef) -> Result<(), DesktopError> {
-    state.open_site(&target)
+pub fn open_site(
+    state: State<'_>,
+    target: SecretRef,
+    host: Option<String>,
+) -> Result<(), DesktopError> {
+    state.open_site(&target, host.as_deref())
 }
 
 #[cfg(test)]
@@ -188,9 +203,31 @@ mod tests {
             Zeroizing::new("https://autre.fr".to_owned()),
         ];
         assert_eq!(
-            first_web_address(&urls).as_deref(),
+            first_web_address(&urls, None).as_deref(),
             Some("https://exemple.fr")
         );
-        assert_eq!(first_web_address(&urls[..1]), None);
+        assert_eq!(first_web_address(&urls[..1], None), None);
+    }
+
+    #[test]
+    fn a_site_of_the_record_opens_its_own_address() {
+        let urls = [
+            Zeroizing::new("android://com.exemple".to_owned()),
+            Zeroizing::new("https://exemple.fr/connexion".to_owned()),
+            Zeroizing::new("https://Autre.fr:8443/espace".to_owned()),
+            Zeroizing::new("https://autre.fr/second".to_owned()),
+        ];
+        assert_eq!(
+            first_web_address(&urls, Some("autre.fr")).as_deref(),
+            Some("https://Autre.fr:8443/espace")
+        );
+        assert_eq!(
+            first_web_address(&urls, Some("EXEMPLE.fr")).as_deref(),
+            Some("https://exemple.fr/connexion")
+        );
+        // A host the secret has no web address on opens nothing, not another site.
+        assert_eq!(first_web_address(&urls, Some("com.exemple")), None);
+        assert_eq!(first_web_address(&urls, Some("inconnu.fr")), None);
+        assert_eq!(first_web_address(&urls, Some("")), None);
     }
 }

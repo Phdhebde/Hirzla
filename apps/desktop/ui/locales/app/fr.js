@@ -658,6 +658,8 @@ export default /** @type {Record<string, string>} */ ({
   "record.hiddenIn": "Masqué dans {n} s",
   "record.copied": "{label} copié. Le presse-papiers sera effacé dans {s} s.",
   "record.siteOpened": "Site de « {title} » ouvert dans le navigateur.",
+  "record.openSite": "Ouvrir dans le navigateur",
+  "record.openSiteName": "Ouvrir {host} dans le navigateur",
   "record.noValue": "{label} : aucune valeur.",
   "record.favorited": "Ajouté aux favoris.",
   "record.unfavorited": "Retiré des favoris.",
