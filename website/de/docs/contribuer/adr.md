@@ -6,7 +6,7 @@ description: "Alle Architekturentscheidungen (ADR) von Hirzla, dem postquantensi
 # Architekturentscheidungen (ADR)
 
 Diese Seite listet alle Architekturentscheidungen (ADR) des Hirzla-Repositorys auf, mit ihrem
-tatsächlichen Status am 13. Dezember 2026 und einer einzeiligen Zusammenfassung. Jedes ADR ist
+tatsächlichen Status am 22. Dezember 2026 und einer einzeiligen Zusammenfassung. Jedes ADR ist
 eine Datei in
 [`docs/adr/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/adr) (auf Französisch): Kontext,
 Entscheidung, Folgen und verworfene Alternativen.
@@ -36,6 +36,7 @@ Diese ADR sind nicht oder nicht vollständig entschieden:
 | 0084 | Zustimmung eines Geräts vor der Entsiegelung | vorgeschlagen, nichts ist implementiert |
 | 0091 | Einen Tresor löschen, Teil B (Abmeldung vom Server) | Teil A angenommen und ausgeliefert, Teil B vorgeschlagen |
 | 0093 | Kontingente und Beenden von `hirzlad` | vorgeschlagen; Punkte 1 bis 3, 6 und 7 implementiert, Punkte 4 und 5 zu entscheiden |
+| 0097 | Nicht angebundener Code, Konsistenzbeweis, Länge des Master-Passworts | vorgeschlagen, nichts implementiert |
 
 Mit Vorbehalt angenommen: 0011 und 0088 „im Grundsatz“; 0051 bis 0056 und 0061 „Empfehlung
 umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementiert: 0017, 0022
@@ -136,6 +137,7 @@ umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementier
 | [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Aktualisierung aus einer konfigurierten Quelle | angenommen (2026-12-08) | Standardmäßig deaktiviert; mit dem Herausgeberschlüssel signierter Versionshinweis; in 2.3.0 ausgeliefert. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Lizenz: nur AGPL 3.0 oder später, Ende der kommerziellen Lizenz | angenommen (2026-12-12), ersetzt 0074 | Eine einzige Lizenz; CLA beibehalten. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Sprachen der Oberfläche | angenommen (2026-12-12) | Französisch, Englisch, Spanisch, Italienisch, Deutsch; in 2.3.0 ausgeliefert, mobile Apps auf Französisch. |
+| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Spezifizierter, aber nicht angebundener Code, Konsistenzbeweis und Länge des Master-Passworts | **vorgeschlagen** | Code ohne Aufrufer aus den Builds nehmen, mindestens 12 Zeichen im Kern erzwingen. |
 
 ## Lücken in der Nummerierung { #trous-de-numerotation }
 

@@ -658,6 +658,8 @@ export default /** @type {Record<string, string>} */ ({
   "record.hiddenIn": "Ausgeblendet in {n} s",
   "record.copied": "{label} kopiert. Die Zwischenablage wird in {s} s geleert.",
   "record.siteOpened": "Website von „{title}“ im Browser geöffnet.",
+  "record.openSite": "Im Browser öffnen",
+  "record.openSiteName": "{host} im Browser öffnen",
   "record.noValue": "{label}: kein Wert.",
   "record.favorited": "Zu Favoriten hinzugefügt.",
   "record.unfavorited": "Aus Favoriten entfernt.",

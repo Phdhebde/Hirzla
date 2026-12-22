@@ -5,14 +5,16 @@
 
 import { api } from "./api.js";
 import { AutoType, loadAutoType } from "./autotype.js";
-import { announce, byId, h, icon, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, h, icon, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
 import { HomeView } from "./home.js";
 import { parseLocale, setLocale, systemLocale, t, translateDom } from "./i18n.js";
 import { Palette } from "./palette.js";
 import { applyTheme, loadPrefs } from "./prefs.js";
-import { ROLE_NAMES, ServerView, WRITING_ROLES } from "./server.js";
-import { GeneratorView, SettingsView } from "./tools.js";
+import { ServerView } from "./server.js";
+import { ROLE_NAMES, WRITING_ROLES } from "./server-common.js";
+import { GeneratorView } from "./generator.js";
+import { SettingsView } from "./settings.js";
 import { UpdateView } from "./update.js";
 import { VaultView } from "./vault.js";
 import { VaultBar } from "./vaults.js";
@@ -111,7 +113,7 @@ async function switchVault(id) {
   try {
     await vaultBar.select(id);
   } catch (e) {
-    const err = /** @type {ApiError} */ (e);
+    const err = asApiError(e);
     announce(err.message, 6000);
     void vaultBar.refresh();
     return false;
@@ -149,12 +151,9 @@ const form = new SecretForm({
     const target = createIn;
     createIn = null;
     if (ref && target && ref.locker === target.locker) {
-      try {
+      await busy({ onError: onGlobalError, onRefusal: (err) => announce(err.message, 6000) }, async () => {
         await api.moveSecret(ref, target.folder);
-      } catch (e) {
-        const err = /** @type {ApiError} */ (e);
-        if (!onGlobalError(err)) announce(err.message, 6000);
-      }
+      });
     }
     await vault.refresh();
     if (ref) vault.select(ref.id, false);
@@ -356,7 +355,7 @@ async function poll() {
       byId("etat-coffre").title = t("header.unlockedTitle", { delay });
     }
   } catch (e) {
-    const err = /** @type {ApiError} */ (e);
+    const err = asApiError(e);
     showWaiting(err);
     if (err.code === "core_lost") return;
   }
@@ -394,26 +393,19 @@ byId("form-creation").addEventListener("submit", async (ev) => {
     confirm.focus();
     return;
   }
-  button.disabled = true;
-  button.textContent = t("onboarding.creating");
   showError(error, null);
-  try {
+  const labels = /** @type {[string, string]} */ ([t("onboarding.creating"), t("onboarding.create")]);
+  await busy({ onError: onGlobalError, button, labels, errorBox: error }, async () => {
     await api.createVault(pw.value, confirm.value);
     pw.value = "";
     confirm.value = "";
     onboarding = true;
     // The step says it (« Coffre créé. Il est ouvert. »), read with its heading.
     showStep("recouvrement");
-  } catch (e) {
-    const err = /** @type {ApiError} */ (e);
-    if (!onGlobalError(err)) showError(error, err.message);
-  } finally {
-    pw.value = "";
-    confirm.value = "";
-    button.disabled = false;
-    button.textContent = t("onboarding.create");
-    checkCriteria();
-  }
+  });
+  pw.value = "";
+  confirm.value = "";
+  checkCriteria();
 });
 
 // --- Onboarding ------------------------------------------------------------------------
@@ -462,8 +454,7 @@ byId("parcours-kit").addEventListener("click", async () => {
   const error = byId("parcours-kit-erreur");
   const box = byId("parcours-kit-resultat");
   showError(error, null);
-  button.disabled = true;
-  try {
+  await busy({ onError: onGlobalError, button, errorBox: error, quiet: "cancelled" }, async () => {
     const made = await api.createRecoveryKit(2, 3);
     box.replaceChildren(
       h("p", { text: t("kit.created", { kit: made.kit, threshold: made.threshold, count: made.count }) }),
@@ -476,12 +467,7 @@ byId("parcours-kit").addEventListener("click", async () => {
     byId("parcours-kit-passer").hidden = true;
     byId("parcours-kit-suite").hidden = false;
     byId("parcours-kit-suite").focus();
-  } catch (e) {
-    const err = /** @type {ApiError} */ (e);
-    if (err.code !== "cancelled" && !onGlobalError(err)) showError(error, err.message);
-  } finally {
-    button.disabled = false;
-  }
+  });
 });
 byId("parcours-kit-suite").addEventListener("click", () => showStep("pret"));
 byId("parcours-kit-passer").addEventListener("click", () => showStep("pret"));
@@ -539,7 +525,7 @@ byId("form-deverrouillage").addEventListener("submit", async (ev) => {
     pw.value = "";
     await poll();
   } catch (e) {
-    const err = /** @type {ApiError} */ (e);
+    const err = asApiError(e);
     if (err.code === "already_unlocked") {
       await poll();
     } else if (!onGlobalError(err)) {
@@ -652,7 +638,7 @@ byId("deverrouillage-materiel-bouton").addEventListener("click", async () => {
     await api.unlockWithMethod(method.rank, method.needs_pin ? pin.value : null);
     await poll();
   } catch (e) {
-    const err = /** @type {ApiError} */ (e);
+    const err = asApiError(e);
     if (err.code === "already_unlocked") {
       await poll();
     } else if (err.code === "pin_required") {
@@ -740,15 +726,12 @@ byId("dialogue-recouvrement").addEventListener("close", wipeRecovery);
 byId("recouvrement-choisir").addEventListener("click", async () => {
   const error = byId("recouvrement-ouvrir-erreur");
   showError(error, null);
-  try {
+  await busy({ onError: onGlobalError, errorBox: error, quiet: "cancelled" }, async () => {
     const names = await api.chooseRecoveryShares();
     byId("recouvrement-fichiers").replaceChildren(...names.map((n) => h("li", { text: n })));
     /** @type {HTMLButtonElement} */ (byId("recouvrement-ouvrir")).disabled = false;
     byId("recouvrement-mdp").focus();
-  } catch (e) {
-    const err = /** @type {ApiError} */ (e);
-    if (err.code !== "cancelled" && !onGlobalError(err)) showError(error, err.message);
-  }
+  });
 });
 
 byId("form-recouvrement-ouvrir").addEventListener("submit", async (ev) => {
@@ -776,7 +759,7 @@ byId("form-recouvrement-ouvrir").addEventListener("submit", async (ev) => {
     announce(t("recovery.done"), 8000);
     await poll();
   } catch (e) {
-    const err = /** @type {ApiError} */ (e);
+    const err = asApiError(e);
     if (!onGlobalError(err)) showError(error, err.message);
   } finally {
     pw.value = "";
@@ -902,7 +885,7 @@ async function lockNow() {
     await api.lock();
     announce(t("header.locked"));
   } catch (e) {
-    onGlobalError(/** @type {ApiError} */ (e));
+    onGlobalError(asApiError(e));
   }
   await poll();
 }

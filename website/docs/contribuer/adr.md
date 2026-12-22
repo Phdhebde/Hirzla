@@ -6,7 +6,7 @@ description: "Toutes les décisions d'architecture (ADR) de Hirzla, gestionnaire
 # Décisions d'architecture (ADR)
 
 Cette page liste toutes les décisions d'architecture (ADR) du dépôt Hirzla, avec leur statut
-réel au 13 décembre 2026 et un résumé d'une ligne. Chaque ADR est un fichier de
+réel au 22 décembre 2026 et un résumé d'une ligne. Chaque ADR est un fichier de
 [`docs/adr/`](https://github.com/Phdhebde/Hirzla/tree/main/docs/adr) : contexte, décision,
 conséquences et alternatives écartées.
 
@@ -34,6 +34,7 @@ Ces ADR ne sont pas, ou pas entièrement, tranchés :
 | 0084 | Accord d'un appareil avant descellement | proposé, rien n'est codé |
 | 0091 | Supprimer un coffre, partie B (départ du serveur) | partie A acceptée et livrée, partie B proposée |
 | 0093 | Quotas et arrêt de `hirzlad` | proposé ; points 1 à 3, 6 et 7 codés, points 4 et 5 à trancher |
+| 0097 | Code non branché, preuve de cohérence, longueur du mot de passe maître | proposé, rien n'est codé |
 
 Accepté avec réserve : 0011 et 0088 « sur le principe » ; 0051 à 0056 et 0061 « recommandation
 implémentée, à confirmer par le mainteneur ». Accepté mais non codé : 0017, 0022 (transport
@@ -134,6 +135,7 @@ TLS), 0029, 0030.
 | [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Mise à jour depuis une source configurée | accepté (2026-12-08) | Désactivée par défaut ; avis de version signé par la clé d'éditeur ; livrée en 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence : AGPL 3.0 ou ultérieure seule, fin de la licence commerciale | accepté (2026-12-12), remplace 0074 | Une seule licence ; CLA conservé. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Langues de l'interface | accepté (2026-12-12) | Français, anglais, espagnol, italien, allemand ; livré en 2.3.0, applications mobiles en français. |
+| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Code spécifié mais non branché, preuve de cohérence et longueur du mot de passe maître | **proposé** | Sortir des builds le code sans appelant, fixer 12 caractères minimum dans le noyau. |
 
 ## Trous de numérotation
 
