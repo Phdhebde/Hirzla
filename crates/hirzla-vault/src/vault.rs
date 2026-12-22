@@ -1958,6 +1958,8 @@ mod tests_connections;
 mod tests_keys;
 
 #[cfg(test)]
+mod tests_apps;
+#[cfg(test)]
 mod tests_bound;
 #[cfg(test)]
 mod tests_folders;
