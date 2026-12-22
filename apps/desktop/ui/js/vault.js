@@ -2,7 +2,7 @@
 // The open vault: lockers, list of secrets, search and the record of one secret.
 
 import { api } from "./api.js";
-import { announce, byId, h, icon, mask } from "./dom.js";
+import { announce, asApiError, byId, confirmCopy, confirmDialog, h, icon, iconButton, mask, setIconButton } from "./dom.js";
 import { FolderDialog, Trees } from "./folders.js";
 import { formatDate, locale, lower, t, tp } from "./i18n.js";
 
@@ -759,7 +759,7 @@ export class VaultView {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
       fields.append(required(t("common.password"), "password"));
       if (totp) fields.append(this.totpField(ref, token));
-      if (entry.hosts.length) fields.append(listField(t("record.sites"), entry.hosts, "mono"));
+      if (entry.hosts.length) fields.append(this.sitesField(entry));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
       if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "note") {
@@ -769,7 +769,7 @@ export class VaultView {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
       if (entry.trash || !has("totp")) fields.append(emptyField(t("common.totpCode")));
       else fields.append(this.totpField(ref, token));
-      if (entry.hosts.length) fields.append(listField(t("record.sites"), entry.hosts, "mono"));
+      if (entry.hosts.length) fields.append(this.sitesField(entry));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
       if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "ssh_key") {
@@ -829,7 +829,7 @@ export class VaultView {
       if (button) confirmCopy(button);
       announce(t("record.totpCopied", { s }));
     } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code === "not_found") announce(t("record.noTotp"));
       else this.hooks.onError(err);
     }
@@ -880,7 +880,7 @@ export class VaultView {
       } catch (e) {
         if (mine !== fetchToken || token !== this.recordToken) return;
         stop();
-        const err = /** @type {import("./api.js").ApiError} */ (e);
+        const err = asApiError(e);
         if (err.code === "not_found") row.replaceWith(emptyField(t("common.totpCode")));
         else this.hooks.onError(err);
         return;
@@ -925,7 +925,7 @@ export class VaultView {
       card = await api.connectionCard(ref);
     } catch (e) {
       if (token !== this.recordToken) return;
-      const err = /** @type {import("./api.js").ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code === "not_found") fields.append(info(t("record.connection"), t("record.connectionGone")));
       else this.hooks.onError(err);
       return;
@@ -1098,7 +1098,7 @@ export class VaultView {
       try {
         text = await api.reveal(ref, field);
       } catch (e) {
-        const err = /** @type {import("./api.js").ApiError} */ (e);
+        const err = asApiError(e);
         if (err.code === "not_found") {
           row.replaceWith(emptyField(label));
           return;
@@ -1155,22 +1155,51 @@ export class VaultView {
       if (button) confirmCopy(button);
       announce(t("record.copied", { label, s }));
     } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code === "not_found") announce(t("record.noValue", { label }));
       else this.hooks.onError(err);
     }
   }
 
   /**
-   * Opens the first web address of a secret in the default browser (double click in the list).
-   * The application reads the address from the vault: the interface names only the secret.
-   * @param {string} id
+   * The sites of a record: each one a link that opens the secret's address on that site. A
+   * secret in the trash shows them as plain text, since it opens nothing.
+   * @param {Entry} entry
    */
-  async openSite(id) {
+  sitesField(entry) {
+    if (entry.trash) return listField(t("record.sites"), entry.hosts, "mono");
+    return h("div", { class: "champ-fiche" }, [
+      h("dt", { text: t("record.sites") }),
+      h(
+        "dd",
+        {},
+        entry.hosts.map((host) => {
+          const b = h("button", {
+            type: "button",
+            class: "lien lien-site mono",
+            title: t("record.openSite"),
+            "aria-label": t("record.openSiteName", { host }),
+            text: host,
+          });
+          b.addEventListener("click", () => void this.openSite(entry.id, host));
+          return b;
+        }),
+      ),
+    ]);
+  }
+
+  /**
+   * Opens a web address of a secret in the default browser: the first one (double click in
+   * the list), or the first one on `host` (a site of the record). The application reads the
+   * address from the vault: the interface names only the secret and a site it shows.
+   * @param {string} id
+   * @param {string} [host]
+   */
+  async openSite(id, host) {
     const entry = this.shown.find((e) => e.id === id);
     if (!entry || entry.trash) return;
     try {
-      await api.openSite({ locker: entry.locker, id: entry.id });
+      await api.openSite({ locker: entry.locker, id: entry.id }, host);
       announce(t("record.siteOpened", { title: entry.title }));
     } catch (e) {
       const err = /** @type {import("./api.js").ApiError} */ (e);
@@ -1278,7 +1307,7 @@ export class VaultView {
     try {
       text = await api.revealVersion(ref, version, field);
     } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code === "not_found") announce(t("history.noValue", { label }));
       else this.hooks.onError(err);
       return;
@@ -1306,7 +1335,7 @@ export class VaultView {
       const s = await api.copyVersion(ref, version, field);
       announce(t("record.copied", { label, s }));
     } catch (e) {
-      const err = /** @type {import("./api.js").ApiError} */ (e);
+      const err = asApiError(e);
       if (err.code === "not_found") announce(t("history.noValue", { label }));
       else this.hooks.onError(err);
     }
@@ -1470,18 +1499,6 @@ export class VaultView {
 }
 
 /**
- * A button that shows only an icon; its name is its `aria-label` and its tooltip.
- * @param {string} name  Icon.
- * @param {string} label
- * @returns {HTMLButtonElement}
- */
-function iconButton(name, label) {
-  const b = /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-icone bouton-discret", type: "button" }));
-  setIconButton(b, name, label);
-  return b;
-}
-
-/**
  * A value that changes in place (masked ↔ revealed) settles from a slight blur, so the two
  * states blend instead of swapping abruptly. Opacity only when motion is reduced.
  * @param {Element} el
@@ -1495,56 +1512,11 @@ function settle(el) {
 }
 
 /**
- * Feedback of a copy on the button pressed: its icon becomes a tick, then comes back. The
- * swap is blurred so that it reads as one icon changing, not two icons trading places.
- * @param {HTMLElement} button
- */
-export function confirmCopy(button) {
-  const use = button.querySelector("svg use");
-  if (!use) return;
-  const svg = use.closest("svg");
-  if (!svg) return;
-  const back = button.dataset.iconeCopie ?? use.getAttribute("href") ?? "#i-copier";
-  button.dataset.iconeCopie = back;
-  clearTimeout(Number(button.dataset.minuteurCopie ?? 0));
-  const swap = (/** @type {string} */ href) => {
-    use.setAttribute("href", href);
-    button.classList.toggle("copie", href === "#i-coche");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    svg.animate(
-      [
-        { opacity: 0.3, filter: "blur(2px)", transform: "scale(0.85)" },
-        { opacity: 1, filter: "blur(0)", transform: "scale(1)" },
-      ],
-      { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-    );
-  };
-  swap("#i-coche");
-  button.dataset.minuteurCopie = String(
-    window.setTimeout(() => {
-      swap(back);
-      delete button.dataset.iconeCopie;
-    }, 1600),
-  );
-}
-
-/**
- * @param {HTMLButtonElement} b
- * @param {string} name
- * @param {string} label
- */
-function setIconButton(b, name, label) {
-  b.replaceChildren(icon(name));
-  b.setAttribute("aria-label", label);
-  b.title = label;
-}
-
-/**
  * A code with its digits grouped by three (six digits) or four (seven or eight), easier to read
  * and to type: « 287 082 », « 9428 7082 ».
  * @param {string} code
  */
-export function groupDigits(code) {
+function groupDigits(code) {
   const cut = code.length === 6 ? 3 : code.length > 6 ? 4 : 0;
   return cut ? `${code.slice(0, cut)} ${code.slice(cut)}` : code;
 }
@@ -1620,23 +1592,4 @@ function listField(label, items, cls) {
     h("dt", { text: label }),
     h("dd", {}, items.map((t) => h("span", { class: cls === "etiquette" ? "etiquette" : "mono etiquette", text: t }))),
   ]);
-}
-
-/**
- * Asks for confirmation in a modal dialog.
- * @param {string} title
- * @param {string} text
- * @param {string} yes
- * @returns {Promise<boolean>}
- */
-export function confirmDialog(title, text, yes) {
-  const dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-confirmation"));
-  byId("confirmation-titre").textContent = title;
-  byId("confirmation-texte").textContent = text;
-  byId("confirmation-oui").textContent = yes;
-  dialog.returnValue = "";
-  dialog.showModal();
-  return new Promise((resolve) => {
-    dialog.addEventListener("close", () => resolve(dialog.returnValue === "oui"), { once: true });
-  });
 }

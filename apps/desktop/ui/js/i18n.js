@@ -24,7 +24,7 @@ export const NATIVE_NAMES = /** @type {Record<Locale, string>} */ ({
 });
 
 /** The language used when none of the system's languages is offered. */
-export const FALLBACK = /** @type {Locale} */ ("en");
+const FALLBACK = /** @type {Locale} */ ("en");
 
 const CATALOGS = /** @type {Record<Locale, Record<string, string>>} */ (catalogs);
 
@@ -46,7 +46,7 @@ export function parseLocale(tag) {
  * @param {readonly string[]} wanted
  * @returns {Locale}
  */
-export function negotiate(wanted) {
+function negotiate(wanted) {
   for (const w of wanted) {
     const l = parseLocale(w);
     if (l) return l;
@@ -123,7 +123,7 @@ export function tp(key, n, args = {}) {
  * @param {number} n
  * @param {Intl.NumberFormatOptions} [options]
  */
-export function formatNumber(n, options) {
+function formatNumber(n, options) {
   return new Intl.NumberFormat(current, options).format(n);
 }
 

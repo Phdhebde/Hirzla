@@ -10,6 +10,11 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Application de poste
+
+- Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
+  navigateur du système, la première adresse `http` ou `https` du secret sur ce site (HIR-48).
+
 ## [2.3.0] — 2026-12-13
 
 ### À lire avant de mettre à jour un serveur `hirzlad`
