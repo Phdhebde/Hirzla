@@ -171,3 +171,20 @@ fn invalid_bounds_are_refused_before_starting() {
     let err = refused(&args);
     assert!(err.contains("cannot be zero"), "{err}");
 }
+
+/// The reader of standard error (a supervisor, a log pipeline) may leave: a line that cannot
+/// be written never stops the server.
+#[test]
+fn a_closed_standard_error_stops_nothing() {
+    for args in [&["--version"][..], &["admin", "aide"]] {
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let status = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+            .args(args)
+            .stdin(Stdio::null())
+            .stderr(writer)
+            .status()
+            .unwrap();
+        assert!(status.success(), "{args:?}: {status}");
+    }
+}

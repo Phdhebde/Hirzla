@@ -324,8 +324,8 @@ pub fn start_with_limits(
         let tls = config.tls;
         let gate = Gate::new(device_limits);
         threads.push(std::thread::spawn(move || {
-            accept_loop(&device, &shared, &gate, move |sh, tcp| {
-                device_connection(sh, &tls, device_limits, tcp)
+            accept_loop(&device, &shared, &gate, move |sh, tcp, ip| {
+                device_connection(sh, &tls, device_limits, tcp, ip)
             });
         }));
     }
@@ -334,8 +334,8 @@ pub fn start_with_limits(
         let tls = config.admin_tls;
         let gate = Gate::new(admin_limits);
         threads.push(std::thread::spawn(move || {
-            accept_loop(&admin, &shared, &gate, move |sh, tcp| {
-                admin_connection(sh, &tls, admin_limits, tcp)
+            accept_loop(&admin, &shared, &gate, move |sh, tcp, ip| {
+                admin_connection(sh, &tls, admin_limits, tcp, ip)
             });
         }));
     }
@@ -372,7 +372,11 @@ fn sweep_loop(shared: &Shared) {
 
 fn accept_loop<F>(listener: &TcpListener, shared: &Arc<Shared>, gate: &Arc<Gate>, handler: F)
 where
-    F: Fn(&Arc<Shared>, TcpStream) -> Result<(), ServerError> + Send + Sync + Clone + 'static,
+    F: Fn(&Arc<Shared>, TcpStream, IpAddr) -> Result<(), ServerError>
+        + Send
+        + Sync
+        + Clone
+        + 'static,
 {
     if listener.set_nonblocking(true).is_err() {
         return;
@@ -408,7 +412,7 @@ where
         let handler = handler.clone();
         let spawned = std::thread::Builder::new().spawn(move || {
             let _slot = slot;
-            let _ = handler(&shared, tcp);
+            let _ = handler(&shared, tcp, peer.ip());
         });
         if spawned.is_err() {
             // No thread left: the connection (and its slot) went with the closure.
@@ -426,9 +430,8 @@ fn handshake(
     tls: &Arc<ServerConfig>,
     tcp: TcpStream,
     deadline: Instant,
-) -> Result<(Tls, IpAddr, [u8; EXPORTER_LEN]), ServerError> {
+) -> Result<(Tls, [u8; EXPORTER_LEN]), ServerError> {
     tcp.set_nodelay(true)?;
-    let ip = tcp.peer_addr()?.ip();
     let mut s = StreamOwned::new(ServerConnection::new(Arc::clone(tls))?, tcp);
     while s.conn.is_handshaking() {
         let left = deadline
@@ -447,7 +450,7 @@ fn handshake(
         .export_keying_material(&mut exporter, EXPORTER_LABEL, Some(&[]))?;
     s.sock.set_read_timeout(Some(POLL))?;
     s.sock.set_write_timeout(Some(HANDSHAKE_TIMEOUT))?;
-    Ok((s, ip, exporter))
+    Ok((s, exporter))
 }
 
 /// Reads what is available; `Ok(false)` when the peer closed.
@@ -470,9 +473,10 @@ fn device_connection(
     tls: &Arc<ServerConfig>,
     limits: Limits,
     tcp: TcpStream,
+    ip: IpAddr,
 ) -> Result<(), ServerError> {
     let accepted = Instant::now();
-    let (mut s, ip, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
+    let (mut s, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
     let mut session = Session::new(ip, exporter);
     // Small frames only until the device has proved its key (ADR 0093).
     let mut fb = FrameBuffer::with_limit(PREAUTH_MAX_FRAME);
@@ -701,15 +705,15 @@ fn admin_connection(
     tls: &Arc<ServerConfig>,
     limits: Limits,
     tcp: TcpStream,
+    ip: IpAddr,
 ) -> Result<(), ServerError> {
-    let peer_ip = tcp.peer_addr().map(|a| a.ip()).ok();
     let deadline = Instant::now() + limits.handshake_timeout;
-    let (mut s, ip, _) = match handshake(tls, tcp, deadline) {
+    let (mut s, _) = match handshake(tls, tcp, deadline) {
         Ok(x) => x,
         Err(e) => {
-            if let Some(ip) = peer_ip {
-                let _ = admin_event(shared, Event::AdminLoginFailed { ip });
-            }
+            // `ip` comes from `accept`: a peer that has already reset the connection has no
+            // address any more, and must not escape the log.
+            let _ = admin_event(shared, Event::AdminLoginFailed { ip });
             return Err(e);
         }
     };

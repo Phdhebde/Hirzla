@@ -20,6 +20,7 @@ use hirzla_audit::{
 };
 use hirzla_server::audit::AuditFileMax;
 use hirzla_server::client::NetError;
+use hirzla_server::net::Limits;
 use hirzla_server::proto::code;
 use hirzla_server::store::SealHeader;
 use hirzla_sync::testing::TestMember;
@@ -88,7 +89,15 @@ fn a_flood_of_failures_is_grouped_and_hides_nobody_else() {
     let tmp = tempfile::tempdir().unwrap();
     let pki = Pki::new(tmp.path());
     let data = init_data(&tmp.path().join("data"));
-    let server = Server::start(pki, &data);
+    // Room for every attempt below: a connection above the ceiling is closed before its
+    // handshake and is not a failed login. A slow disk keeps the previous ones open while they
+    // wait to be recorded.
+    let admin = Limits {
+        max_connections: 64,
+        max_per_source: 64,
+        ..Limits::ADMIN
+    };
+    let server = Server::start_with_limits(pki, &data, Limits::DEVICE, admin);
 
     let alice = TestMember::new();
     server.register(&alice);

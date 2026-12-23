@@ -81,6 +81,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   refuse un journal qui contient les nouveaux événements.
 - **Boîte aux lettres** (ADR 0099, HIR-26) : un pair non authentifié ne peut plus retirer le
   message destiné à un appareil. Les postes déjà installés n'ont rien à changer.
+- `hirzlad` ne s'arrête plus quand le programme qui lit sa sortie d'erreur se ferme (HIR-80).
+- Une connexion au port d'administration coupée aussitôt par le pair est maintenant inscrite au
+  journal comme les autres échecs (HIR-80).
 
 ### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
 
