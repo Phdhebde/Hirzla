@@ -5,7 +5,7 @@
 
 import { api } from "./api.js";
 import { AutoType, loadAutoType } from "./autotype.js";
-import { announce, asApiError, busy, byId, h, icon, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, clearAnnouncements, h, icon, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
 import { HomeView } from "./home.js";
 import { parseLocale, setLocale, systemLocale, t, translateDom } from "./i18n.js";
@@ -286,6 +286,8 @@ const home = new HomeView(prefs, {
 
 /** Forgets everything the vault showed. */
 function wipe() {
+  // First: an announcement can carry the title of a secret (« … copié »).
+  clearAnnouncements();
   vault.wipe();
   home.wipe();
   palette.close();
@@ -881,13 +883,16 @@ byId("bouton-nouveau").addEventListener("click", () => newSecret());
 async function lockNow() {
   userLocked = true;
   wipe();
+  let locked = false;
   try {
     await api.lock();
-    announce(t("header.locked"));
+    locked = true;
   } catch (e) {
     onGlobalError(asApiError(e));
   }
   await poll();
+  // After the poll: reaching the lock screen clears the announcements.
+  if (locked) announce(t("header.locked"));
 }
 byId("bouton-verrouiller").addEventListener("click", () => void lockNow());
 
