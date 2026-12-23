@@ -173,6 +173,14 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve()
   }
 
+  /** The invitation link another application opened (ADR 0098), given once. */
+  @Command
+  fun invitationTake(invoke: Invoke) {
+    val ret = JSObject()
+    InvitationBridge.take()?.let { ret.put("link", it) }
+    invoke.resolve(ret)
+  }
+
   /** Whether Hirzla is the autofill service chosen in the system settings. */
   @Command
   fun autofillState(invoke: Invoke) {

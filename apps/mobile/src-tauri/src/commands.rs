@@ -533,6 +533,34 @@ pub async fn enrol_start(
     guard(&state.vaults).enrol_start(&*native, alias.as_deref(), &link)
 }
 
+/// An invitation link another application opened (ADR 0098 § 2).
+#[derive(Serialize)]
+pub struct InvitationDto {
+    link: String,
+    /// An autofill request is waiting: the screen drops the link (§ 3).
+    autofill: bool,
+}
+
+/// The invitation link another application opened, given once. It prefills the field of
+/// `enrol_start` and nothing else.
+#[tauri::command]
+pub async fn invitation_take(
+    native: NativeState<'_>,
+) -> Result<Option<InvitationDto>, MobileError> {
+    let Some(link) = native.invitation_take()? else {
+        return Ok(None);
+    };
+    let autofill = native.autofill_pending()?.is_some();
+    Ok(Some(InvitationDto { link, autofill }))
+}
+
+/// The server an invitation link designates (`host:port`), shown under the field; `None`
+/// when the link is malformed. Display only: `enrol_start` alone judges the link.
+#[tauri::command]
+pub async fn invitation_server(link: String) -> Option<String> {
+    hirzla_core::server_mode::invitation_server(&link)
+}
+
 /// Looks once for the package: the member fingerprint once it arrived, `None` while waiting.
 #[tauri::command]
 pub async fn enrol_wait(

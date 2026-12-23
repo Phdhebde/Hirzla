@@ -31,6 +31,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- The invitation link read as a QR code by the camera (ADR 0098 § 1): it only
+                 prefills a field. No BROWSABLE: a web page cannot send one. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="hirzla-invitation" />
+            </intent-filter>
         </activity>
 
         <!-- Autofill (ADR 0080 § 6). The service is bound by the system only

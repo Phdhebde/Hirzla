@@ -110,6 +110,13 @@ pub struct AutofillState {
     pub enabled: bool,
 }
 
+/// The invitation link another application opened, if any (ADR 0098).
+#[derive(Deserialize)]
+struct Invitation {
+    #[serde(default)]
+    link: Option<String>,
+}
+
 #[derive(Serialize)]
 struct Fill<'a> {
     request: u64,
@@ -259,6 +266,25 @@ impl<R: Runtime> Native<R> {
         #[cfg(not(target_os = "android"))]
         {
             Err(MobileError::Native)
+        }
+    }
+
+    /// The invitation link another application opened (ADR 0098 § 2): given once, then
+    /// forgotten by the Kotlin layer. No secret, and nothing it says is trusted.
+    ///
+    /// # Errors
+    /// [`MobileError::Native`].
+    pub fn invitation_take(&self) -> Result<Option<String>, MobileError> {
+        #[cfg(target_os = "android")]
+        {
+            self.run("invitationTake", ())
+                .map(|i: Invitation| i.link)
+                .map_err(|_| MobileError::Native)
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let _ = |i: Invitation| i.link;
+            Ok(None)
         }
     }
 
