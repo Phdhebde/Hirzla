@@ -11,6 +11,9 @@ members = [
     # Languages of the interface (ADR 0096): catalogs and plural rules, no secret, no I/O
     # beyond the environment variables that name the language.
     "crates/hirzla-i18n",
+    # What every client shows the same way: the organisation policy (ADR 0086). No key, no
+    # network, no file: it talks to the core through the client that calls it.
+    "crates/hirzla-screens",
     "apps/cli",
     "apps/native-host",
     "apps/server",

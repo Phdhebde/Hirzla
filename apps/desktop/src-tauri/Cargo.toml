@@ -32,6 +32,8 @@ hirzla-crypto = { path = "../../../crates/hirzla-crypto" }
 # ADR 0096: catalogs of the Rust messages (errors, file pickers, notification area menu).
 hirzla-i18n = { path = "../../../crates/hirzla-i18n" }
 hirzla-keystore = { path = "../../../crates/hirzla-keystore" }
+# The organisation screens, the same for every client (ADR 0086).
+hirzla-screens = { path = "../../../crates/hirzla-screens" }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }
 # ADR 0024: Tauri 2 shell without the default features we do not use (no devtools, no
 # updater). ADR 0071: `tray-icon`, the notification area icon. The web view calls only this application's commands.

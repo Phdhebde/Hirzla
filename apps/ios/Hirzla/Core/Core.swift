@@ -5,6 +5,8 @@ enum JSONValue: Encodable, Sendable {
     case string(String)
     case int(Int)
     case bool(Bool)
+    case array([JSONValue])
+    case object([String: JSONValue])
     case null
 
     func encode(to encoder: Encoder) throws {
@@ -13,6 +15,8 @@ enum JSONValue: Encodable, Sendable {
         case .string(let s): try c.encode(s)
         case .int(let i): try c.encode(i)
         case .bool(let b): try c.encode(b)
+        case .array(let a): try c.encode(a)
+        case .object(let o): try c.encode(o)
         case .null: try c.encodeNil()
         }
     }
@@ -167,6 +171,59 @@ final class Core: Sendable {
     /// The code this iPhone showed while joining, `nil` when no server is joined.
     func deviceCode() async throws(CoreError) -> String? {
         try await send("device_code", as: Optional<String>.self)
+    }
+
+    // MARK: Organisation (ADR 0086)
+
+    /// `nil` in Self mode.
+    func orgOverview() async throws(CoreError) -> OrgOverview? {
+        try await send("org_overview", as: Optional<OrgOverview>.self)
+    }
+
+    func orgCreate() async throws(CoreError) -> PolicyLocker {
+        try await send("org_create")
+    }
+
+    func orgConfirm(fingerprint: String) async throws(CoreError) {
+        try await done("org_confirm", ["fingerprint": .string(fingerprint)])
+    }
+
+    func orgManagement() async throws(CoreError) -> OrgManagement {
+        try await send("org_management")
+    }
+
+    func orgFind(_ text: String) async throws(CoreError) -> [OrgAccount] {
+        try await send("org_find", ["text": .string(text)])
+    }
+
+    func orgSetKind(member: String, _ draft: KindDraft) async throws(CoreError) {
+        try await done(
+            "org_set_kind",
+            [
+                "member": .string(member), "kind": .string(draft.kind.rawValue),
+                "not_after_ms": draft.notAfterMs.map(JSONValue.int) ?? .null,
+            ])
+    }
+
+    func orgRemoveExpired(member: String) async throws(CoreError) -> OrgRemoval {
+        try await send("org_remove_expired", ["member": .string(member)])
+    }
+
+    func orgPropose(_ draft: PolicyDraft) async throws(CoreError) -> PolicyProposal {
+        try await send("org_propose", ["kinds": draft.json])
+    }
+
+    func orgRespond(_ received: PolicyReceived, accept: Bool) async throws(CoreError) {
+        try await done(
+            "org_respond",
+            [
+                "locker": .string(received.locker), "request": .string(received.request),
+                "accept": .bool(accept),
+            ])
+    }
+
+    func orgProceed(_ proposal: PolicyProposal, _ step: ProposalStep) async throws(CoreError) {
+        try await done("org_proceed", ["request": .string(proposal.request), "step": .string(step.rawValue)])
     }
 
     func unlock(password: String) async throws(CoreError) {

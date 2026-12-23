@@ -12,6 +12,7 @@ use hirzla_core::proto::{ErrorCode, ErrorReply};
 use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::SelfCode;
 use hirzla_core::server_mode::proto::ServerCode;
+use hirzla_screens::org::Refusal;
 use serde::ser::SerializeStruct;
 
 /// An error of the desktop application, as the web view receives it.
@@ -77,6 +78,10 @@ pub enum DesktopError {
     /// The core refused the import of a KeePass database (`docs/api-locale.md` § 16.4).
     #[error("the core refused the import: {}", .0.name())]
     Kdbx(SelfCode),
+    /// The core refused a request of the organisation policy, or the form was filled with a
+    /// value it does not offer (`docs/api-locale.md` § 27.2).
+    #[error("the organisation request was refused: {}", .0.code())]
+    Org(Refusal),
     /// The TOTP secret given is not one (`docs/api-locale.md` § 22.4).
     #[error("invalid TOTP secret")]
     Totp,
@@ -108,6 +113,7 @@ impl DesktopError {
             DesktopError::Method(c) => c.name(),
             DesktopError::Export(c) => c.name(),
             DesktopError::Kdbx(_) => "import",
+            DesktopError::Org(r) => r.code(),
             DesktopError::Totp => "invalid",
         }
     }
@@ -135,6 +141,7 @@ impl DesktopError {
             DesktopError::Method(c) => messages::method(*c, None),
             DesktopError::Export(c) => messages::export(*c),
             DesktopError::Kdbx(c) => messages::self_mode(*c, None),
+            DesktopError::Org(r) => r.message(),
             DesktopError::Totp => messages::totp(ErrorCode::InvalidInput),
         }
     }

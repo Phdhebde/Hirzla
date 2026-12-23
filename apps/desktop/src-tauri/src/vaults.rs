@@ -548,13 +548,13 @@ impl Vaults {
     /// stays in force.
     #[must_use]
     pub fn update_rules(&self) -> Vec<(String, Option<hirzla_core::org::proto::UpdateSource>)> {
-        use hirzla_core::org::proto::OrgReply;
+        use hirzla_core::org::proto::{OrgReply, OrgRequest};
         let mut out = Vec::new();
         for Handle { vault, link, .. } in self.links(false) {
             let Ok(mut link) = link.try_lock() else {
                 continue;
             };
-            match link.read_org_policy() {
+            match link.call_org(&OrgRequest::OrgPolicyRead) {
                 Ok(Ok(OrgReply::Policy(view))) => {
                     out.push((vault.id, view.rules.update_source.clone()));
                 }

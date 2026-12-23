@@ -433,6 +433,18 @@ impl ServerMode {
         Ok(out)
     }
 
+    /// `OrgRulesRead` (206): the rules of every account kind, for whoever holds a role in the
+    /// policy locker: it already holds the signed operation that carries them.
+    pub(crate) fn org_rules(&self) -> Result<Option<OrgRules>, ServerCode> {
+        let me = self.device.member_id();
+        self.policy_shared()
+            .and_then(|(_, s)| s.replica.authorization())
+            .map(|a| a.access().state())
+            .filter(|st| st.role(&me).is_some())
+            .map(|st| st.org_policy().map(|p| p.rules.clone()))
+            .ok_or(general(ErrorCode::Unauthorized))
+    }
+
     /// `OrgPolicyPropose` (205): an approval request of action 5 carrying the rules.
     pub(crate) fn org_policy_propose(
         &mut self,

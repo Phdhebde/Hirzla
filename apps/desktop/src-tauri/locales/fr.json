@@ -95,7 +95,7 @@
   "invalid.not_text_field": "Champ non textuel.",
   "invalid.note_fields": "Une note n'a ni identifiant ni mot de passe.",
   "invalid.nothing_generated": "Aucun mot de passe généré.",
-  "invalid.org_policy_cli": "Une politique d'organisation se propose avec « hirzla organisation ».",
+  "invalid.org_policy": "Une politique d'organisation se propose depuis « Organisation », avec ses règles.",
   "invalid.password_too_long": "Mot de passe trop long.",
   "invalid.paste_approval": "Collez l'accord complet : il commence par « hirzla-accord: ».",
   "invalid.paste_invitation": "Collez le lien d'invitation complet : il commence par « hirzla-invitation: ».",

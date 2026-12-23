@@ -7,7 +7,7 @@
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -383,6 +383,16 @@ async function quiet(p) {
   await p.waitForFunction(() => document.querySelectorAll("#annonces .annonce").length === 0, null, { timeout: 15000 });
 }
 
+/** What a core answers for an organisation, with dates and names fit for a screenshot. */
+function organisation() {
+  const o = JSON.parse(readFileSync(new URL("../../../crates/hirzla-screens/tests/organisation.json", import.meta.url), "utf8"));
+  const end = Date.UTC(2027, 2, 31, 21, 59);
+  o.overview.not_after_ms = end;
+  o.overview.alerts = o.overview.alerts.slice(0, 1);
+  o.management.accounts.filter((a) => a.not_after_ms !== null).forEach((a) => (a.not_after_ms = Date.UTC(2026, 10, 1)));
+  return o;
+}
+
 const SYNCED = { joined: true, verified: true, synced: true, lastSync: Date.UTC(2026, 10, 15, 13, 42) };
 
 for (const theme of only && only !== "serveur" ? [] : ["clair", "sombre"]) {
@@ -650,6 +660,36 @@ for (const theme of only && only !== "gouvernance" ? [] : ["clair", "sombre"]) {
     card.closest(".vue").scrollTop = card.offsetTop - 16;
   });
   await shot(p, "41-nom-affiche", theme);
+  await p.close();
+
+  // Organisation policy (ADR 0086): what applies, the accounts and the form of an owner, a
+  // policy to approve, then the settings it greys out.
+  const { overview, management, rules } = organisation();
+  p = await page(theme, "unlocked", { ...SYNCED, organisation: { overview, management }, policyRequest: rules });
+  await serverView(p);
+  await p.waitForSelector("#organisation .org-regles");
+  const show = (id) =>
+    p.evaluate((i) => {
+      const node = document.querySelector(i);
+      node.closest(".vue").scrollTop += node.getBoundingClientRect().top - 90;
+    }, id);
+  await show("#serveur-organisation");
+  await shot(p, "50-organisation", theme);
+  await p.click("#organisation button:has-text('Gérer')");
+  await p.waitForSelector("#organisation .org-comptes");
+  await show("#organisation .org-comptes");
+  await shot(p, "51-organisation-comptes", theme);
+  await p.evaluate(() => document.querySelectorAll("#organisation details").forEach((d) => (d.open = true)));
+  await show("#organisation .org-politique");
+  await shot(p, "52-organisation-politique", theme);
+  await show("#serveur-accords");
+  await shot(p, "53-politique-a-approuver", theme);
+  await p.click("[data-vue='reglages']");
+  await p.click("#onglet-securite");
+  await p.waitForSelector("#reglage-auto-impose:not([hidden])");
+  if (!(await p.isDisabled("#reglage-auto"))) errors.push(`${theme}: réglage imposé modifiable`);
+  await show("#form-reglages-coffre");
+  await shot(p, "54-reglages-imposes", theme);
   await p.close();
 }
 

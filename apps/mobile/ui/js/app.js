@@ -4,6 +4,7 @@
 // Text is set with textContent only, from the catalogs of ../locales (ADR 0096).
 
 import { locale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
+import { OrganisationPanel } from "./organisation.js";
 
 setLocale(systemLocale());
 translateDom();
@@ -19,11 +20,13 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages", "organisation", "suppression"];
 
 /** @param {string} nom */
 function montrer(nom) {
   for (const e of ECRANS) $(`ecran-${e}`).hidden = e !== nom;
+  // Whatever leads elsewhere (back, lock, a link received), its content does not stay behind.
+  if (nom !== "organisation") organisation.wipe();
   window.scrollTo(0, 0);
 }
 
@@ -837,6 +840,74 @@ $("ajout-casier-bouton").addEventListener("click", () => {
   );
 });
 
+// ---- Organisation (ADR 0086) ----------------------------------------------------------
+
+/** The Android method in the rules of an organisation (ADR 0086 § 3). */
+const METHODE_ANDROID = 7;
+
+const organisation = new OrganisationPanel($("organisation"), {
+  api: {
+    overview: () => invoke("org_overview"),
+    create: () => invoke("org_create"),
+    confirm: (fingerprint) => invoke("org_confirm", { fingerprint }),
+    management: () => invoke("org_management"),
+    find: (text) => invoke("org_find", { text }),
+    setKind: (member, kind, notAfterMs) => invoke("org_set_kind", { member, kind, not_after_ms: notAfterMs }),
+    removeExpired: (member) => invoke("org_remove_expired", { member }),
+    propose: (kinds) => invoke("org_propose", { kinds }),
+  },
+  // Closing the sheet declines: nothing is done without a press on its only line.
+  confirm: (titre, texte, bouton) =>
+    new Promise((repondre) => {
+      let oui = false;
+      ouvrirFeuille(titre, texte, [{ valeur: "oui", titre: bouton, sousTitre: "", icone: "coche" }], "", () => (oui = true));
+      $("feuille").addEventListener("feuille-fermee", () => repondre(oui), { once: true });
+    }),
+  announce: (texte) => annoncer(texte, 6000),
+  refusal: message,
+  approvals: {
+    respond: (locker, request, accept) => invoke("org_respond", { locker, request, accept }),
+    proceed: (request, step) => invoke("org_proceed", { request, step }),
+  },
+});
+
+/** The organisation in the settings: nothing before the account is joined. */
+async function afficherOrganisation() {
+  /** @type {import("./organisation.js").OrgOverview | null} */
+  let vue = null;
+  try {
+    vue = await invoke("org_overview");
+  } catch (e) {
+    annoncer(message(e));
+  }
+  $("reglages-organisation").hidden = !vue;
+  $("reglages-organisation-type").textContent = vue?.kind_name ?? "";
+  const permises = vue?.limits.methods ?? null;
+  const interdite = permises !== null && !permises.includes(METHODE_ANDROID);
+  $("empreinte-interdite").hidden = !interdite || $("empreinte-ajout").hidden;
+  if (interdite) $("empreinte-ajout").hidden = true;
+}
+
+$("organisation-ouvrir").addEventListener("click", async () => {
+  montrer("organisation");
+  await organisation.load();
+});
+
+/** Back in the application on this screen: what was typed stays, if the vault is still open. */
+async function reprendreOrganisation() {
+  try {
+    if ((await invoke("app_status"))?.state === "unlocked") return;
+  } catch {
+    // Said by the restart below.
+  }
+  await demarrer();
+}
+
+$("organisation-retour").addEventListener("click", async () => {
+  await afficherOrganisation();
+  montrer("reglages");
+});
+
 $("liste-reglages").addEventListener("click", async () => {
   try {
     etat = await invoke("app_status");
@@ -853,6 +924,7 @@ $("liste-reglages").addEventListener("click", async () => {
       ? t("settings.fingerprintOff")
       : t("settings.fingerprintUnsupported");
   $("empreinte-ajout").hidden = etat.fingerprint || !etat.can_enrol;
+  await afficherOrganisation();
   await afficherSaisie();
   await afficherAppareil();
   montrer("reglages");
@@ -1085,6 +1157,7 @@ function fermerFeuille(parHistorique) {
     if (!parHistorique) history.back();
   }
   feuilleRetour?.focus({ preventScroll: true });
+  f.dispatchEvent(new Event("feuille-fermee"));
 }
 
 window.addEventListener("popstate", () => {
@@ -1288,6 +1361,12 @@ document.addEventListener("visibilitychange", () => {
   // refusal stays on screen. Only a link received meanwhile is looked for (ADR 0098).
   if (["rejoindre", "nouveau", "suppression"].some((e) => !$(`ecran-${e}`).hidden)) {
     if (visible) void recevoirLien();
+    return;
+  }
+  // Nor on the organisation, whose fingerprint is read in another application, unless the
+  // vault locked meanwhile.
+  if (!$("ecran-organisation").hidden) {
+    if (visible) void reprendreOrganisation();
     return;
   }
   if (visible) demarrer();

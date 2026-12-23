@@ -8,6 +8,7 @@ use hirzla_core::server_mode::proto::{
     normalise_fingerprint, AlertKind, KeyLogStatus, QuarantinedOp, QuorumAction, QuorumState,
     ReceivedRequest, Role, ServerCode, ServerReply, ServerRequest, SuspectReason,
 };
+use hirzla_screens::org::text;
 use hirzla_vault::model::{Id16, OpId};
 use zeroize::Zeroizing;
 
@@ -943,6 +944,20 @@ pub fn run_quorum(session: &Session, command: &QuorumCommand) -> Result<(), Stri
                 )),
                 issuer = who(&issuer, &issuer_fingerprint, &issuer_name)
             ));
+            // An organisation policy: the approver sees the rules before signing (ADR 0086 § 3).
+            for k in text::offer_lines(&offer).unwrap_or_default() {
+                note(&if k.rules.is_empty() {
+                    tr!("quorum.kind_no_rule", kind = k.name)
+                } else {
+                    tr!("quorum.kind_rules", kind = k.name)
+                });
+                for r in &k.rules {
+                    note(&format!(
+                        "  {}",
+                        tr!("org.rule_line", rule = r.name, value = r.value)
+                    ));
+                }
+            }
             if matches!(command, QuorumCommand::Inspect { .. }) {
                 note(&if can_sign {
                     tr!("quorum.can_sign")

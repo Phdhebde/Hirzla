@@ -1,0 +1,22 @@
+[package]
+name = "hirzla-screens"
+description = "What every client of the core shows the same way: the organisation policy, its accounts and its form (ADR 0086), in five languages. Holds no key."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hirzla-core = { path = "../hirzla-core" }
+hirzla-i18n = { path = "../hirzla-i18n" }
+hirzla-vault = { path = "../hirzla-vault" }
+# Already in Cargo.lock (desktop, mobile, iOS): the types handed to the interfaces.
+serde = { version = "1.0", features = ["derive"] }
+zeroize = { version = "1.8", features = ["serde"] }
+
+[dev-dependencies]
+serde_json = "1.0"

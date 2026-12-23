@@ -192,6 +192,14 @@ fn is_idempotent_method(op: MethodOp) -> bool {
     op == MethodOp::UnlockMethods
 }
 
+/// Organisation policy requests that may be sent again: those that read only.
+fn is_idempotent_org(request: &OrgRequest) -> bool {
+    matches!(
+        request,
+        OrgRequest::OrgPolicyRead | OrgRequest::AccountKindList | OrgRequest::OrgRulesRead
+    )
+}
+
 /// Connection requests that may be sent again: only the read.
 fn is_idempotent_connection(request: &ConnectionRequest) -> bool {
     matches!(request, ConnectionRequest::Read { .. })
@@ -448,20 +456,20 @@ impl CoreLink {
         )
     }
 
-    /// Reads the organisation policy of this vault (`OrgPolicyRead`, `docs/api-locale.md`
-    /// § 27), for the update source (ADR 0094 point 11). Changes nothing: sent again once
-    /// after a lost connection. The core's refusal comes back as is (`Locked`, `Unsupported`
-    /// in mode Self…), and the connection is kept whatever it is.
+    /// Sends one organisation policy request (`docs/api-locale.md` § 27, versions 18 and 22).
+    /// Only the reads are sent again after a lost connection. The core's refusal comes back as
+    /// is (`Locked`, `Unsupported` in mode Self…): what it means depends on the request
+    /// (`hirzla_screens::org::Refusal`). The connection is kept whatever it is.
     ///
     /// # Errors
     /// [`DesktopError`] for the transport; the inner result carries the core's refusal.
-    pub fn read_org_policy(&mut self) -> Result<Result<OrgReply, ServerCode>, DesktopError> {
+    pub fn call_org(
+        &mut self,
+        request: &OrgRequest,
+    ) -> Result<Result<OrgReply, ServerCode>, DesktopError> {
         self.exchange(
-            true,
-            |c| {
-                c.call_org(&OrgRequest::OrgPolicyRead)
-                    .map(Ok::<_, Infallible>)
-            },
+            is_idempotent_org(request),
+            |c| c.call_org(request).map(Ok::<_, Infallible>),
             |never: &Infallible| match *never {},
             |never| match never {},
         )
@@ -502,6 +510,7 @@ impl CoreLink {
 mod tests {
     use super::*;
     use hirzla_core::connections::proto::ConnectionFields;
+    use hirzla_core::org::proto::OrgRules;
     use zeroize::Zeroizing;
 
     #[test]
@@ -529,6 +538,28 @@ mod tests {
         assert!(!is_idempotent_server(ServerOp::RoleGrant));
         assert!(!is_idempotent_server(ServerOp::RoleRevoke));
         assert!(!is_idempotent_server(ServerOp::SharedLockerCreate));
+    }
+
+    #[test]
+    fn only_the_reads_of_the_policy_are_sent_again() {
+        for r in [
+            OrgRequest::OrgPolicyRead,
+            OrgRequest::AccountKindList,
+            OrgRequest::OrgRulesRead,
+        ] {
+            assert!(is_idempotent_org(&r), "{r:?}");
+        }
+        for r in [
+            OrgRequest::PolicyLockerCreate,
+            OrgRequest::PolicyLockerConfirm {
+                fingerprint: String::new(),
+            },
+            OrgRequest::OrgPolicyPropose {
+                rules: OrgRules::default(),
+            },
+        ] {
+            assert!(!is_idempotent_org(&r), "{r:?}");
+        }
     }
 
     #[test]

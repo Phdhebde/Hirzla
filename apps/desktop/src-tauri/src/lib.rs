@@ -24,6 +24,8 @@
 //!   state of the key transparency log (local API version 4, ADR 0041);
 //! - [`locker_export`]: encrypted export of a locker and its import into a new locker
 //!   (local API version 10, ADR 0077);
+//! - [`org`]: account kind, organisation policy and its management (local API versions 18
+//!   and 22, ADR 0086);
 //! - [`prefs`]: what belongs to this workstation, in a local file (ADR 0071);
 //! - [`i18n`]: the language of the Rust messages and of the notification area (ADR 0096);
 //! - [`vaults`]: several vaults, one link per registered vault and one active vault (local
@@ -50,6 +52,7 @@ pub mod import;
 pub mod link;
 pub mod locker_export;
 pub mod methods;
+pub mod org;
 pub mod prefs;
 pub mod selfmode;
 pub mod servermode;
@@ -199,6 +202,14 @@ pub fn run() -> Result<(), tauri::Error> {
             servermode::device_enrol_fetch,
             servermode::device_enrol_approve,
             servermode::device_enrol_complete,
+            org::org_overview,
+            org::org_create,
+            org::org_confirm,
+            org::org_management,
+            org::org_find,
+            org::org_set_kind,
+            org::org_remove_expired,
+            org::org_propose,
             vaults::list_vaults,
             vaults::select_vault,
             vaults::search_vaults,

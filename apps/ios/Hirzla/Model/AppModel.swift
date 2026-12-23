@@ -34,6 +34,12 @@ final class AppModel {
     private(set) var enrolment: EnrolStep?
     /// When the shared lockers were last synchronised.
     private(set) var syncedAt: Date?
+    /// The kind of the account and the rules applied (ADR 0086); `nil` without a server.
+    private(set) var organisation: OrgOverview?
+    /// The accounts and the policy, for an owner of the policy locker; read on demand.
+    private(set) var management: OrgManagement?
+    /// What the last action on the organisation did, in French.
+    var notice: String?
     /// The last refusal, in French, for a banner.
     var message: String?
     private(set) var busy = false
@@ -100,6 +106,7 @@ final class AppModel {
         }
         self.status = status
         if let list = try? await core.listVaults() { vaults = list }
+        if status.state != .unlocked || !status.joined { forgetOrganisation() }
         switch status.state {
         case .absent: phase = .absent
         case .locked: phase = .locked; entries = []
@@ -116,6 +123,7 @@ final class AppModel {
         guard !vault.active else { return }
         query = ""
         entries = []
+        forgetOrganisation()
         if await run({ () async throws(CoreError) in try await core.selectVault(vault.id) }) != nil {
             await refresh()
         }
@@ -154,6 +162,7 @@ final class AppModel {
         entries = []
         query = ""
         syncedAt = nil
+        forgetOrganisation()
         await refresh()
         return true
     }
@@ -229,6 +238,140 @@ final class AppModel {
 
     func deviceCode() async -> String? {
         await run { () async throws(CoreError) in try await core.deviceCode() } ?? nil
+    }
+
+    // MARK: Organisation (ADR 0086)
+
+    private func forgetOrganisation() {
+        organisation = nil
+        management = nil
+        notice = nil
+    }
+
+    /// Reads the organisation again, and its management when it was open.
+    func loadOrganisation() async {
+        guard phase == .unlocked, status?.joined == true else { return }
+        guard let answer = await run({ () async throws(CoreError) in try await core.orgOverview() }) else { return }
+        organisation = answer
+        if answer?.owner != true {
+            management = nil
+        } else if management != nil {
+            await openManagement()
+        }
+    }
+
+    /// Reads the accounts and the policy: every shared locker is read, so only on demand.
+    func openManagement() async {
+        if let answer = await run({ () async throws(CoreError) in try await core.orgManagement() }) {
+            management = answer
+        }
+    }
+
+    /// An action succeeded: says so, over what is true now.
+    private func organised(_ said: String) async {
+        await loadOrganisation()
+        notice = said
+    }
+
+    @discardableResult
+    func createPolicyLocker() async -> Bool {
+        notice = nil
+        let done = await run { () async throws(CoreError) in try await core.orgCreate() } != nil
+        if done {
+            await organised("Casier de politique créé. Donnez son identifiant et son empreinte à l'administrateur du serveur.")
+        }
+        return done
+    }
+
+    /// Confirms the fingerprint of the policy locker, as typed from what the administrator gave.
+    @discardableResult
+    func confirmPolicyLocker(fingerprint: String) async -> Bool {
+        notice = nil
+        let done = await run { () async throws(CoreError) in
+            try await core.orgConfirm(fingerprint: fingerprint)
+        } != nil
+        if done { await organised("Empreinte du casier de politique confirmée.") }
+        return done
+    }
+
+    /// Accounts of the directory whose kind is not published yet.
+    func findAccounts(_ text: String) async -> [OrgAccount]? {
+        notice = nil
+        guard let found = await run({ () async throws(CoreError) in try await core.orgFind(text) }) else { return nil }
+        let published = Set((management?.accounts ?? []).filter(\.published).map(\.member))
+        let rest = found.filter { !published.contains($0.member) }
+        if rest.isEmpty { notice = "Aucun autre compte trouvé." }
+        return rest
+    }
+
+    /// Publishes the kind of accounts, in one gesture; stops at the first refusal.
+    @discardableResult
+    func publishKinds(_ choices: [(account: OrgAccount, draft: KindDraft)]) async -> Bool {
+        notice = nil
+        for choice in choices {
+            let done = await run { () async throws(CoreError) in
+                try await core.orgSetKind(member: choice.account.member, choice.draft)
+            } != nil
+            guard done else { return false }
+        }
+        if choices.count == 1, let only = choices.first {
+            await organised("Type publié pour \(only.account.label).")
+        } else {
+            await organised("Types publiés pour \(counted(choices.count, "compte", "comptes")).")
+        }
+        return true
+    }
+
+    @discardableResult
+    func removeExpired(_ account: OrgAccount) async -> Bool {
+        notice = nil
+        guard let removal = await run({ () async throws(CoreError) in
+            try await core.orgRemoveExpired(member: account.member)
+        }) else { return false }
+        var said = "\(account.label) retiré de \(counted(removal.removed, "casier", "casiers"))."
+        if removal.left > 0 {
+            said += " \(counted(removal.left, "casier garde", "casiers gardent")) ce compte : demandez à un propriétaire de le retirer."
+        }
+        await organised(said)
+        return true
+    }
+
+    @discardableResult
+    func propose(_ draft: PolicyDraft) async -> Bool {
+        notice = nil
+        guard let proposal = await run({ () async throws(CoreError) in try await core.orgPropose(draft) }) else {
+            return false
+        }
+        await organised(
+            proposal.sent
+                ? "Politique proposée aux autres propriétaires."
+                : "Politique préparée, mais pas encore envoyée : renvoyez-la quand le serveur répondra.")
+        return true
+    }
+
+    /// Approves or declines a policy proposed by another owner.
+    func respond(to received: PolicyReceived, accept: Bool) async {
+        notice = nil
+        let done = await run { () async throws(CoreError) in
+            try await core.orgRespond(received, accept: accept)
+        } != nil
+        guard done else { return }
+        await organised(
+            accept
+                ? "Accord signé et envoyé à \(received.issuerLabel)."
+                : "Politique refusée. \(received.issuerLabel) en sera prévenu.")
+    }
+
+    /// Sends, publishes or abandons a policy proposed from this iPhone.
+    func proceed(_ proposal: PolicyProposal, _ step: ProposalStep) async {
+        notice = nil
+        let done = await run { () async throws(CoreError) in try await core.orgProceed(proposal, step) } != nil
+        guard done else { return }
+        switch step {
+        case .send: await organised("Demande envoyée aux autres propriétaires.")
+        case .apply: await organised("Politique publiée. Chaque appareil l'applique à sa prochaine synchronisation.")
+        case .cancel: await organised("Proposition abandonnée.")
+        }
     }
 
     /// The application left the screen: the time is noted. The system may suspend the core

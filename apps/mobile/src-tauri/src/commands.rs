@@ -38,8 +38,8 @@ pub struct AppState {
     vaults: Mutex<Vaults>,
 }
 
-type NativeState<'a> = tauri::State<'a, Native<tauri::Wry>>;
-type State<'a> = tauri::State<'a, AppState>;
+pub(crate) type NativeState<'a> = tauri::State<'a, Native<tauri::Wry>>;
+pub(crate) type State<'a> = tauri::State<'a, AppState>;
 
 fn guard<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
@@ -56,7 +56,7 @@ impl AppState {
         guard(&self.vaults).with(native, vault, f)
     }
 
-    fn with_link<T>(
+    pub(crate) fn with_link<T>(
         &self,
         native: &Native<tauri::Wry>,
         f: impl Fn(&mut CoreLink) -> Result<T, MobileError>,

@@ -1,0 +1,1041 @@
+{
+  "management": {
+    "accounts": [
+      {
+        "expired": false,
+        "fingerprint": "FP1",
+        "kind": "internal",
+        "kind_name": "Interne",
+        "lockers": 0,
+        "me": true,
+        "member": "01010101010101010101010101010101",
+        "name": null,
+        "not_after_ms": null,
+        "published": true
+      },
+      {
+        "expired": true,
+        "fingerprint": "FP3",
+        "kind": "contractor",
+        "kind_name": "Prestataire",
+        "lockers": 2,
+        "me": false,
+        "member": "03030303030303030303030303030303",
+        "name": "Carol",
+        "not_after_ms": 5,
+        "published": true
+      },
+      {
+        "expired": false,
+        "fingerprint": "FP2",
+        "kind": "contractor",
+        "kind_name": "Prestataire",
+        "lockers": 0,
+        "me": false,
+        "member": "02020202020202020202020202020202",
+        "name": null,
+        "not_after_ms": null,
+        "published": false
+      },
+      {
+        "expired": false,
+        "fingerprint": "FP4",
+        "kind": "contractor",
+        "kind_name": "Prestataire",
+        "lockers": 0,
+        "me": false,
+        "member": "04040404040404040404040404040404",
+        "name": "Dave",
+        "not_after_ms": null,
+        "published": false
+      }
+    ],
+    "form": [
+      {
+        "fields": [
+          {
+            "help": null,
+            "id": "auto_lock",
+            "input": "choice",
+            "label": "Verrouillage automatique",
+            "options": [
+              {
+                "label": "Sans limite",
+                "value": ""
+              },
+              {
+                "label": "1 min",
+                "value": "60"
+              },
+              {
+                "label": "2 min",
+                "value": "120"
+              },
+              {
+                "label": "5 min",
+                "value": "300"
+              },
+              {
+                "label": "10 min",
+                "value": "600"
+              },
+              {
+                "label": "15 min",
+                "value": "900"
+              },
+              {
+                "label": "1234 s",
+                "value": "1234"
+              },
+              {
+                "label": "30 min",
+                "value": "1800"
+              },
+              {
+                "label": "1 h",
+                "value": "3600"
+              },
+              {
+                "label": "4 h",
+                "value": "14400"
+              }
+            ],
+            "value": [
+              "1234"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "lock_on_sleep",
+            "input": "choice",
+            "label": "À la mise en veille",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Verrouillage imposé",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "lock_on_session",
+            "input": "choice",
+            "label": "Au verrouillage de la session",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Verrouillage imposé",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "clipboard",
+            "input": "choice",
+            "label": "Effacement du presse-papiers",
+            "options": [
+              {
+                "label": "Sans limite",
+                "value": ""
+              },
+              {
+                "label": "10 s",
+                "value": "10"
+              },
+              {
+                "label": "20 s",
+                "value": "20"
+              },
+              {
+                "label": "30 s",
+                "value": "30"
+              },
+              {
+                "label": "1 min",
+                "value": "60"
+              },
+              {
+                "label": "2 min",
+                "value": "120"
+              },
+              {
+                "label": "5 min",
+                "value": "300"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "unlock_limit",
+            "input": "choice",
+            "label": "Méthodes de déverrouillage",
+            "options": [
+              {
+                "label": "Toutes permises",
+                "value": ""
+              },
+              {
+                "label": "Limitées à une liste",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": "Le mot de passe maître et le kit de recouvrement restent toujours permis.",
+            "id": "unlock_methods",
+            "input": "set",
+            "label": "Méthodes permises",
+            "options": [
+              {
+                "label": "TPM",
+                "value": "2"
+              },
+              {
+                "label": "Touch ID",
+                "value": "3"
+              },
+              {
+                "label": "Clé de sécurité FIDO2",
+                "value": "4"
+              },
+              {
+                "label": "Windows Hello",
+                "value": "5"
+              },
+              {
+                "label": "Empreinte Android",
+                "value": "7"
+              },
+              {
+                "label": "Mot de passe lié à ce poste",
+                "value": "8"
+              },
+              {
+                "label": "Face ID ou Touch ID (iPhone)",
+                "value": "9"
+              }
+            ],
+            "value": [],
+            "when": {
+              "field": "unlock_limit",
+              "value": "1"
+            }
+          },
+          {
+            "help": null,
+            "id": "cross_vault_copy",
+            "input": "choice",
+            "label": "Copie vers un autre coffre",
+            "options": [
+              {
+                "label": "Permis",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "export",
+            "input": "choice",
+            "label": "Export d'un casier",
+            "options": [
+              {
+                "label": "Permis",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "update_source",
+            "input": "choice",
+            "label": "Mises à jour de l'application de poste",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "forbidden"
+              },
+              {
+                "label": "Source imposée",
+                "value": "imposed"
+              }
+            ],
+            "value": [
+              "imposed"
+            ],
+            "when": null
+          },
+          {
+            "help": "Une adresse « https:// » qui finit par « / ».",
+            "id": "update_url",
+            "input": "text",
+            "label": "Adresse de la source",
+            "options": [],
+            "value": [
+              "https://maj.example/"
+            ],
+            "when": {
+              "field": "update_source",
+              "value": "imposed"
+            }
+          }
+        ],
+        "kept": null,
+        "kind": "internal",
+        "name": "Interne"
+      },
+      {
+        "fields": [
+          {
+            "help": null,
+            "id": "auto_lock",
+            "input": "choice",
+            "label": "Verrouillage automatique",
+            "options": [
+              {
+                "label": "Sans limite",
+                "value": ""
+              },
+              {
+                "label": "1 min",
+                "value": "60"
+              },
+              {
+                "label": "2 min",
+                "value": "120"
+              },
+              {
+                "label": "5 min",
+                "value": "300"
+              },
+              {
+                "label": "10 min",
+                "value": "600"
+              },
+              {
+                "label": "15 min",
+                "value": "900"
+              },
+              {
+                "label": "30 min",
+                "value": "1800"
+              },
+              {
+                "label": "1 h",
+                "value": "3600"
+              },
+              {
+                "label": "4 h",
+                "value": "14400"
+              }
+            ],
+            "value": [
+              "300"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "lock_on_sleep",
+            "input": "choice",
+            "label": "À la mise en veille",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Verrouillage imposé",
+                "value": "1"
+              }
+            ],
+            "value": [
+              "1"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "lock_on_session",
+            "input": "choice",
+            "label": "Au verrouillage de la session",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Verrouillage imposé",
+                "value": "1"
+              }
+            ],
+            "value": [
+              "1"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "clipboard",
+            "input": "choice",
+            "label": "Effacement du presse-papiers",
+            "options": [
+              {
+                "label": "Sans limite",
+                "value": ""
+              },
+              {
+                "label": "10 s",
+                "value": "10"
+              },
+              {
+                "label": "20 s",
+                "value": "20"
+              },
+              {
+                "label": "30 s",
+                "value": "30"
+              },
+              {
+                "label": "1 min",
+                "value": "60"
+              },
+              {
+                "label": "2 min",
+                "value": "120"
+              },
+              {
+                "label": "5 min",
+                "value": "300"
+              }
+            ],
+            "value": [
+              "20"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "unlock_limit",
+            "input": "choice",
+            "label": "Méthodes de déverrouillage",
+            "options": [
+              {
+                "label": "Toutes permises",
+                "value": ""
+              },
+              {
+                "label": "Limitées à une liste",
+                "value": "1"
+              }
+            ],
+            "value": [
+              "1"
+            ],
+            "when": null
+          },
+          {
+            "help": "Le mot de passe maître et le kit de recouvrement restent toujours permis.",
+            "id": "unlock_methods",
+            "input": "set",
+            "label": "Méthodes permises",
+            "options": [
+              {
+                "label": "TPM",
+                "value": "2"
+              },
+              {
+                "label": "Touch ID",
+                "value": "3"
+              },
+              {
+                "label": "Clé de sécurité FIDO2",
+                "value": "4"
+              },
+              {
+                "label": "Windows Hello",
+                "value": "5"
+              },
+              {
+                "label": "Empreinte Android",
+                "value": "7"
+              },
+              {
+                "label": "Mot de passe lié à ce poste",
+                "value": "8"
+              },
+              {
+                "label": "Face ID ou Touch ID (iPhone)",
+                "value": "9"
+              },
+              {
+                "label": "Méthode inconnue",
+                "value": "12"
+              }
+            ],
+            "value": [
+              "4",
+              "12"
+            ],
+            "when": {
+              "field": "unlock_limit",
+              "value": "1"
+            }
+          },
+          {
+            "help": null,
+            "id": "cross_vault_copy",
+            "input": "choice",
+            "label": "Copie vers un autre coffre",
+            "options": [
+              {
+                "label": "Permis",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "1"
+              }
+            ],
+            "value": [
+              "1"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "export",
+            "input": "choice",
+            "label": "Export d'un casier",
+            "options": [
+              {
+                "label": "Permis",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "1"
+              }
+            ],
+            "value": [
+              "1"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "update_source",
+            "input": "choice",
+            "label": "Mises à jour de l'application de poste",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "forbidden"
+              },
+              {
+                "label": "Source imposée",
+                "value": "imposed"
+              }
+            ],
+            "value": [
+              "forbidden"
+            ],
+            "when": null
+          },
+          {
+            "help": "Une adresse « https:// » qui finit par « / ».",
+            "id": "update_url",
+            "input": "text",
+            "label": "Adresse de la source",
+            "options": [],
+            "value": [
+              ""
+            ],
+            "when": {
+              "field": "update_source",
+              "value": "imposed"
+            }
+          }
+        ],
+        "kept": "Règles gardées telles quelles, pas encore appliquées par cette version : approbation des accès, approbateur distinct, délai de grâce.",
+        "kind": "contractor",
+        "name": "Prestataire"
+      },
+      {
+        "fields": [
+          {
+            "help": null,
+            "id": "auto_lock",
+            "input": "choice",
+            "label": "Verrouillage automatique",
+            "options": [
+              {
+                "label": "Sans limite",
+                "value": ""
+              },
+              {
+                "label": "1 min",
+                "value": "60"
+              },
+              {
+                "label": "2 min",
+                "value": "120"
+              },
+              {
+                "label": "5 min",
+                "value": "300"
+              },
+              {
+                "label": "10 min",
+                "value": "600"
+              },
+              {
+                "label": "15 min",
+                "value": "900"
+              },
+              {
+                "label": "30 min",
+                "value": "1800"
+              },
+              {
+                "label": "1 h",
+                "value": "3600"
+              },
+              {
+                "label": "4 h",
+                "value": "14400"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "lock_on_sleep",
+            "input": "choice",
+            "label": "À la mise en veille",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Verrouillage imposé",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "lock_on_session",
+            "input": "choice",
+            "label": "Au verrouillage de la session",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Verrouillage imposé",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "clipboard",
+            "input": "choice",
+            "label": "Effacement du presse-papiers",
+            "options": [
+              {
+                "label": "Sans limite",
+                "value": ""
+              },
+              {
+                "label": "10 s",
+                "value": "10"
+              },
+              {
+                "label": "20 s",
+                "value": "20"
+              },
+              {
+                "label": "30 s",
+                "value": "30"
+              },
+              {
+                "label": "1 min",
+                "value": "60"
+              },
+              {
+                "label": "2 min",
+                "value": "120"
+              },
+              {
+                "label": "5 min",
+                "value": "300"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "unlock_limit",
+            "input": "choice",
+            "label": "Méthodes de déverrouillage",
+            "options": [
+              {
+                "label": "Toutes permises",
+                "value": ""
+              },
+              {
+                "label": "Limitées à une liste",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": "Le mot de passe maître et le kit de recouvrement restent toujours permis.",
+            "id": "unlock_methods",
+            "input": "set",
+            "label": "Méthodes permises",
+            "options": [
+              {
+                "label": "TPM",
+                "value": "2"
+              },
+              {
+                "label": "Touch ID",
+                "value": "3"
+              },
+              {
+                "label": "Clé de sécurité FIDO2",
+                "value": "4"
+              },
+              {
+                "label": "Windows Hello",
+                "value": "5"
+              },
+              {
+                "label": "Empreinte Android",
+                "value": "7"
+              },
+              {
+                "label": "Mot de passe lié à ce poste",
+                "value": "8"
+              },
+              {
+                "label": "Face ID ou Touch ID (iPhone)",
+                "value": "9"
+              }
+            ],
+            "value": [],
+            "when": {
+              "field": "unlock_limit",
+              "value": "1"
+            }
+          },
+          {
+            "help": null,
+            "id": "cross_vault_copy",
+            "input": "choice",
+            "label": "Copie vers un autre coffre",
+            "options": [
+              {
+                "label": "Permis",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "1"
+              }
+            ],
+            "value": [
+              "1"
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "export",
+            "input": "choice",
+            "label": "Export d'un casier",
+            "options": [
+              {
+                "label": "Permis",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "1"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": null,
+            "id": "update_source",
+            "input": "choice",
+            "label": "Mises à jour de l'application de poste",
+            "options": [
+              {
+                "label": "Au choix de chacun",
+                "value": ""
+              },
+              {
+                "label": "Interdit",
+                "value": "forbidden"
+              },
+              {
+                "label": "Source imposée",
+                "value": "imposed"
+              }
+            ],
+            "value": [
+              ""
+            ],
+            "when": null
+          },
+          {
+            "help": "Une adresse « https:// » qui finit par « / ».",
+            "id": "update_url",
+            "input": "text",
+            "label": "Adresse de la source",
+            "options": [],
+            "value": [
+              ""
+            ],
+            "when": {
+              "field": "update_source",
+              "value": "imposed"
+            }
+          }
+        ],
+        "kept": null,
+        "kind": "machine",
+        "name": "Machine"
+      }
+    ],
+    "owners": 2,
+    "proposals": [
+      {
+        "counted": 1,
+        "declined": 0,
+        "request": "09090909090909090909090909090909",
+        "required": 2,
+        "rules": [],
+        "sent": true
+      }
+    ],
+    "received": []
+  },
+  "overview": {
+    "alerts": [
+      "Un compte machine est propriétaire ou gestionnaire d'un casier.",
+      "Alerte inconnue (77)."
+    ],
+    "kind": "contractor",
+    "kind_name": "Prestataire",
+    "limits": {
+      "auto_lock_max_s": 300,
+      "clipboard_clear_max_s": null,
+      "export": false,
+      "forced": [
+        1
+      ],
+      "lock_on_session_lock": false,
+      "lock_on_sleep": false,
+      "methods": null
+    },
+    "locker": {
+      "fingerprint": "ABCDEFGHIJKLMNOPQRST",
+      "id": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+      "verified": false
+    },
+    "not_after_ms": 5,
+    "not_applied": "Pas encore appliqué par cette version : approbation des accès.",
+    "owner": true,
+    "received": true,
+    "rules": [
+      {
+        "key": 1,
+        "local": "15 min",
+        "name": "Verrouillage automatique",
+        "value": "5 min au plus"
+      },
+      {
+        "key": 6,
+        "local": null,
+        "name": "Approbation des accès",
+        "value": "oui"
+      },
+      {
+        "key": 10,
+        "local": null,
+        "name": "Export de casier",
+        "value": "interdit"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "name": "Interne",
+      "rules": [
+        {
+          "key": 1,
+          "name": "Verrouillage automatique",
+          "value": "1234 s au plus"
+        },
+        {
+          "key": 9,
+          "name": "Copie entre coffres",
+          "value": "permise"
+        },
+        {
+          "key": 11,
+          "name": "Source de mise à jour",
+          "value": "imposée, https://maj.example/"
+        }
+      ]
+    },
+    {
+      "name": "Prestataire",
+      "rules": [
+        {
+          "key": 1,
+          "name": "Verrouillage automatique",
+          "value": "5 min au plus"
+        },
+        {
+          "key": 2,
+          "name": "Verrouillage à la mise en veille",
+          "value": "verrouillage imposé"
+        },
+        {
+          "key": 3,
+          "name": "Verrouillage avec la session",
+          "value": "verrouillage imposé"
+        },
+        {
+          "key": 4,
+          "name": "Méthodes de déverrouillage",
+          "value": "mot de passe maître, clé de sécurité FIDO2, kit de recouvrement, méthode inconnue (le mot de passe maître et le kit de recouvrement restent permis)"
+        },
+        {
+          "key": 5,
+          "name": "Effacement du presse-papiers",
+          "value": "20 s au plus"
+        },
+        {
+          "key": 6,
+          "name": "Approbation des accès",
+          "value": "oui"
+        },
+        {
+          "key": 7,
+          "name": "Approbateur distinct",
+          "value": "oui"
+        },
+        {
+          "key": 8,
+          "name": "Délai de grâce",
+          "value": "1 min au plus"
+        },
+        {
+          "key": 9,
+          "name": "Copie entre coffres",
+          "value": "interdite"
+        },
+        {
+          "key": 10,
+          "name": "Export de casier",
+          "value": "interdit"
+        },
+        {
+          "key": 11,
+          "name": "Source de mise à jour",
+          "value": "recherche de mise à jour interdite"
+        }
+      ]
+    },
+    {
+      "name": "Machine",
+      "rules": [
+        {
+          "key": 9,
+          "name": "Copie entre coffres",
+          "value": "interdite"
+        }
+      ]
+    }
+  ]
+}

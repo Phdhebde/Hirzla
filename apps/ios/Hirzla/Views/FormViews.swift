@@ -148,6 +148,9 @@ struct SettingsView: View {
                             Button("Désactiver \(name)", role: .destructive) {
                                 Task { await model.removeBiometrics() }
                             }
+                        } else if model.organisation?.limits.allowBiometrics == false {
+                            LabeledContent(name, value: "Non permis")
+                            ImposedNote()
                         } else if enrolling {
                             MasterField(label: "Mot de passe maître", text: $password,
                                 identifier: "settings.password")
@@ -176,9 +179,12 @@ struct SettingsView: View {
                     )
                 }
                 ServerSection()
+                if let organisation = model.organisation { OrganisationSection(overview: organisation) }
                 Section {
                     LabeledContent("Verrouillage automatique", value: "\(model.status?.autoLockS ?? 0) s")
+                    if model.organisation?.limits.forced.contains(RuleLine.autoLock) == true { ImposedNote() }
                     LabeledContent("Effacement du presse-papiers", value: "\(model.status?.clipboardClearS ?? 0) s")
+                    if model.organisation?.limits.forced.contains(RuleLine.clipboard) == true { ImposedNote() }
                 } header: {
                     Text("Coffre").font(Theme.ui(13)).textCase(nil)
                 }
@@ -205,6 +211,7 @@ struct SettingsView: View {
                 EraseVaultView { dismiss() }
             }
         }
+        .task { await model.loadOrganisation() }
         .onDisappear { password = "" }
     }
 }

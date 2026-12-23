@@ -52,6 +52,7 @@ Dans ces cas : propose un ADR (copie `docs/adr/0000-modele.md`), n'implémente p
 | `crates/hirzla-keystore` | TPM, Secure Enclave, Windows Hello, FIDO2, HSM. |
 | `crates/hirzla-audit` | Journal chaîné et signé, export. |
 | `crates/hirzla-i18n` | Langues de l'interface : catalogues, pluriels, choix de la langue (ADR 0096). Aucun secret. |
+| `crates/hirzla-screens` | Écran « Organisation » commun à tous les clients (ADR 0086) : lectures, formulaire, mots en cinq langues. Aucune clé. |
 | `crates/hirzla-core` | Le noyau : assemble le tout, tourne en processus isolé. |
 | `apps/cli` | `hirzla`, ligne de commande. |
 | `apps/server` | `hirzlad`, serveur aveugle. |
@@ -68,6 +69,7 @@ Dans ces cas : propose un ADR (copie `docs/adr/0000-modele.md`), n'implémente p
 | `brand/` | Logo, couleurs, typographies. |
 
 Sens des dépendances : `crypto` ← `vault` ← `access` ← `sync` ← `core` ← `apps/*` ; `crypto` ← `audit` ← `apps/server`
+`hirzla-screens` se place entre `core` et `apps/*`.
 (`access` réutilise le CBOR canonique et les structures de `vault`, ADR 0020).
 `hirzla-crypto` ne dépend d'aucun autre module du dépôt. `hirzla-i18n` non plus ; seuls le noyau,
 les applications et le binaire `hirzla-audit-verify` (fonctionnalité `verify-cli`) l'utilisent.

@@ -3266,7 +3266,7 @@ fn a_second_device_is_enrolled_through_the_server() {
 // -----------------------------------------------------------------------------------------
 
 use hirzla_access::org_policy::{AccountKind, OrgRules, Rules, RULE_AUTO_LOCK_MAX};
-use hirzla_core::org::proto::{OrgReply, OrgRequest, PolicyView};
+use hirzla_core::org::proto::{offer_rules, OrgReply, OrgRequest, PolicyView};
 
 fn org(m: &mut Member, r: OrgRequest) -> Result<OrgReply, ServerCode> {
     m.core.handle_org(r)
@@ -3368,6 +3368,10 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
     );
     assert_eq!(v.rules, hirzla_access::org_policy::default_rules());
     assert!(v.forced.is_empty());
+    assert_eq!(
+        org(alice, OrgRequest::OrgRulesRead),
+        refused(ErrorCode::Unauthorized)
+    );
     assert_eq!(
         org(alice, OrgRequest::AccountKindList),
         refused(ErrorCode::Unauthorized)
@@ -3517,17 +3521,33 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
         Err(ServerCode::QuorumNotMet(1, 2))
     );
     assert_eq!(
-        org(carol, OrgRequest::OrgPolicyPropose { rules }),
+        org(
+            carol,
+            OrgRequest::OrgPolicyPropose {
+                rules: rules.clone()
+            }
+        ),
         refused(ErrorCode::Unauthorized)
     );
     bob.sync();
     // Carol is only a reader there: she cannot approve.
     assert_eq!(approve(carol, &q.offer), Err(ServerCode::Forbidden));
+    // Bob is shown the rules before he signs; nothing is in force yet.
+    assert_eq!(offer_rules(&q.offer), Some(rules.clone()));
+    assert_eq!(
+        org(bob, OrgRequest::OrgRulesRead),
+        Ok(OrgReply::Rules(None))
+    );
     let token = approve(bob, &q.offer).unwrap();
     collect(alice, &token).unwrap();
     alice
         .server(ServerRequest::QuorumApply { request: q.request })
         .unwrap();
+    // The whole policy, for whoever holds a role in the policy locker.
+    assert_eq!(
+        org(alice, OrgRequest::OrgRulesRead),
+        Ok(OrgReply::Rules(Some(rules.clone())))
+    );
 
     // Carol synchronises: the rules of her kind apply, her local settings are not changed.
     carol.sync();

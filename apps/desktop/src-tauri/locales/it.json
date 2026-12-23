@@ -95,7 +95,7 @@
   "invalid.not_text_field": "Campo non testuale.",
   "invalid.note_fields": "Una nota non ha né nome utente né password.",
   "invalid.nothing_generated": "Nessuna password generata.",
-  "invalid.org_policy_cli": "Un criterio dell'organizzazione si propone con «hirzla organisation».",
+  "invalid.org_policy": "Un criterio dell'organizzazione si propone da «Organizzazione», con le sue regole.",
   "invalid.password_too_long": "Password troppo lunga.",
   "invalid.paste_approval": "Incolli l'approvazione completa: inizia con «hirzla-accord:».",
   "invalid.paste_invitation": "Incolli il link di invito completo: inizia con «hirzla-invitation:».",

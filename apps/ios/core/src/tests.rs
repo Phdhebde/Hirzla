@@ -457,3 +457,32 @@ fn erase_vault_asks_the_master_password_again() {
     assert_eq!(p.ok(&json!({"cmd": "status"}))["alias"], "principal");
     assert_eq!(p.ok(&json!({"cmd": "list"}))[0]["title"], "Perso");
 }
+
+/// The « Organisation » commands (ADR 0086): nothing to show in Self mode, strict arguments.
+#[test]
+fn organisation_commands_without_a_server() {
+    let p = phone();
+    p.ok(&json!({"cmd": "create", "password": MASTER, "confirmation": MASTER}));
+    assert_eq!(p.ok(&json!({"cmd": "org_overview"})), Value::Null);
+    let member = "01".repeat(16);
+    for command in [
+        json!({"cmd": "org_create"}),
+        json!({"cmd": "org_management"}),
+        json!({"cmd": "org_set_kind", "member": member, "kind": "internal", "not_after_ms": null}),
+        json!({"cmd": "org_propose", "kinds": [{"kind": "internal", "values": {"export": ["1"]}}]}),
+    ] {
+        assert_eq!(p.error(&command), "org_no_server", "{command}");
+    }
+    assert_eq!(
+        p.error(&json!({"cmd": "org_confirm", "fingerprint": "ABCDE"})),
+        "org_fingerprint_mismatch"
+    );
+    for command in [
+        json!({"cmd": "org_remove_expired", "member": "pas-hexa"}),
+        json!({"cmd": "org_set_kind", "member": "pas-hexa", "kind": "internal"}),
+        json!({"cmd": "org_proceed", "request": member, "step": "force"}),
+        json!({"cmd": "org_overview", "vault": member}),
+    ] {
+        assert_eq!(p.error(&command), "invalid", "{command}");
+    }
+}

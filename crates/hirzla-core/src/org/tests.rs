@@ -1,4 +1,4 @@
-//! Operations 200 to 205 (`docs/api-locale.md` § 27): round trips, the strict decoding and
+//! Operations 200 to 206 (`docs/api-locale.md` § 27): round trips, the strict decoding and
 //! its refusals, and how the rules bring the local settings down.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -12,7 +12,7 @@ use zeroize::Zeroizing;
 
 use super::proto::{
     is_org_request, AccountInfo, Designation, Forced, OrgOp, OrgReply, OrgRequest, PolicyView,
-    SettingValue, ORG_VERSION,
+    SettingValue, ORG_RULES_VERSION, ORG_VERSION,
 };
 use super::service::{applied_keys, forced};
 use crate::proto::ErrorCode;
@@ -63,6 +63,7 @@ fn requests() -> Vec<OrgRequest> {
         },
         OrgRequest::AccountKindList,
         OrgRequest::OrgPolicyPropose { rules: rules() },
+        OrgRequest::OrgRulesRead,
     ]
 }
 
@@ -74,10 +75,10 @@ fn every_request_round_trips_and_is_routed() {
         assert!(is_org_request(&frame), "{:?}", r.op());
         assert_eq!(OrgRequest::decode(&frame), Ok((id, r)));
     }
-    assert_eq!(OrgOp::ALL.len(), 6);
+    assert_eq!(OrgOp::ALL.len(), 7);
     for op in OrgOp::ALL {
         assert_eq!(OrgOp::from_u64(op as u64), Some(op));
-        assert!((200..=205).contains(&(op as u64)));
+        assert!((200..=206).contains(&(op as u64)));
     }
 }
 
@@ -151,6 +152,8 @@ fn every_reply_round_trips() {
         (OrgOp::AccountKindSet, OrgReply::Done),
         (OrgOp::AccountKindList, OrgReply::Accounts(accounts)),
         (OrgOp::OrgPolicyPropose, OrgReply::Request(quorum)),
+        (OrgOp::OrgRulesRead, OrgReply::Rules(None)),
+        (OrgOp::OrgRulesRead, OrgReply::Rules(Some(rules()))),
     ];
     for (op, reply) in cases {
         let frame = OrgReply::encode(9, &Ok(reply.clone())).unwrap();
@@ -209,10 +212,22 @@ fn strict_decoding_refuses_each_case() {
         refused(&frame(17, 200, None)),
         ServerCode::General(ErrorCode::UnsupportedVersion)
     );
-    assert!(!is_org_request(&frame(ORG_VERSION, 206, None)));
+    assert!(!is_org_request(&frame(ORG_VERSION, 207, None)));
+    // Each operation in its own version only.
+    for (version, op) in [
+        (ORG_VERSION, 206),
+        (ORG_VERSION, 207),
+        (ORG_RULES_VERSION, 200),
+        (ORG_RULES_VERSION, 205),
+    ] {
+        assert_eq!(
+            refused(&frame(version, op, None)),
+            ServerCode::General(ErrorCode::UnknownOperation)
+        );
+    }
     assert_eq!(
-        refused(&frame(ORG_VERSION, 206, None)),
-        ServerCode::General(ErrorCode::UnknownOperation)
+        refused(&frame(ORG_RULES_VERSION, 206, Some(Value::map(vec![])))),
+        malformed
     );
     // Arguments where none are expected, none where some are.
     for op in [200, 201, 204] {

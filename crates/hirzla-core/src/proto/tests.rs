@@ -1121,10 +1121,10 @@ fn vault_info_is_version_16() {
 /// refusals 200 to 202 are general codes.
 #[test]
 fn version_18_is_announced_with_its_codes() {
-    assert_eq!(PROTOCOL_VERSION, 21);
+    assert_eq!(PROTOCOL_VERSION, 22);
     assert_eq!(
         SUPPORTED_VERSIONS,
-        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21]
+        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22]
     );
     for (n, c) in [
         (200, ErrorCode::PolicyEnforced),

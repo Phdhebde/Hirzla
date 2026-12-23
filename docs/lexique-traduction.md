@@ -45,6 +45,7 @@ FIDO2, KeePass, TOTP, SSH, RDP, Wi-Fi, BIP-39, ML-KEM, ML-DSA.
 | demande d'accord | approval request | solicitud de aprobación | richiesta di approvazione | Zustimmungsanfrage |
 | quorum | quorum | quórum | quorum | Quorum |
 | quarantaine | quarantine | cuarentena | quarantena | Quarantäne |
+| casier de politique | policy locker | casillero de política | armadietto del criterio | Richtlinien-Schließfach |
 | casier gelé | frozen locker | casillero congelado | armadietto congelato | eingefrorenes Schließfach |
 | registre de transparence | transparency log | registro de transparencia | registro di trasparenza | Transparenzprotokoll |
 | kit de recouvrement | recovery kit | kit de recuperación | kit di recupero | Wiederherstellungskit |

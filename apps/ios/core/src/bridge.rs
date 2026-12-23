@@ -23,6 +23,8 @@ use hirzla_mobile_vaults::dto::{check_master, check_new_master, id16, text};
 use hirzla_mobile_vaults::error::MobileError;
 use hirzla_mobile_vaults::link::CoreLink;
 use hirzla_mobile_vaults::vaults::{vault_id, Platform, VaultDto, Vaults};
+use hirzla_screens::org::form::KindValues;
+use hirzla_screens::org::screen::{self, Step};
 use hirzla_vault::secret::{Field, SecretType};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -173,6 +175,58 @@ pub enum Command {
         id: String,
         /// `otpauth://totp/` URI or base32 key.
         input: Zeroizing<String>,
+    },
+    /// The kind of this account and the rules applied, `null` in Self mode (ADR 0086).
+    OrgOverview {},
+    /// Create the policy locker.
+    OrgCreate {},
+    /// Confirm the fingerprint of the policy locker, as typed.
+    OrgConfirm {
+        /// The fingerprint the administrator gave.
+        fingerprint: String,
+    },
+    /// The accounts and the policy, for an owner of the policy locker.
+    OrgManagement {},
+    /// Accounts of the directory.
+    OrgFind {
+        /// Display name or identifier.
+        text: String,
+    },
+    /// Publish the kind of an account.
+    OrgSetKind {
+        /// Member, hexadecimal.
+        member: String,
+        /// Stable name of the kind.
+        kind: String,
+        /// Deadline, milliseconds since 1970.
+        #[serde(default)]
+        not_after_ms: Option<u64>,
+    },
+    /// Remove an expired account from the shared lockers.
+    OrgRemoveExpired {
+        /// Member, hexadecimal.
+        member: String,
+    },
+    /// Propose a policy to the other owners.
+    OrgPropose {
+        /// The form, kind by kind.
+        kinds: Vec<KindValues>,
+    },
+    /// Approve or decline a policy proposed by another owner.
+    OrgRespond {
+        /// Policy locker, hexadecimal.
+        locker: String,
+        /// Request, hexadecimal.
+        request: String,
+        /// Sign it.
+        accept: bool,
+    },
+    /// Send, publish or abandon a policy proposed from this iPhone.
+    OrgProceed {
+        /// Request, hexadecimal.
+        request: String,
+        /// `send`, `apply` or `cancel`.
+        step: Step,
     },
 }
 
@@ -565,6 +619,38 @@ impl<P: Platform> Bridge<P> {
                     input,
                 })?;
                 ok_reply(&())
+            }
+            Command::OrgOverview {} => ok_reply(&self.with(screen::overview)?),
+            Command::OrgCreate {} => ok_reply(&self.with(screen::create)?),
+            Command::OrgConfirm { fingerprint } => {
+                ok_reply(&self.with(|l| screen::confirm(l, &fingerprint))?)
+            }
+            Command::OrgManagement {} => ok_reply(&self.with(screen::management)?),
+            Command::OrgFind { text } => ok_reply(&self.with(|l| screen::find(l, &text))?),
+            Command::OrgSetKind {
+                member,
+                kind,
+                not_after_ms,
+            } => {
+                let member = id16(&member)?;
+                ok_reply(&self.with(|l| screen::set_kind(l, member, &kind, not_after_ms))?)
+            }
+            Command::OrgRemoveExpired { member } => {
+                let member = id16(&member)?;
+                ok_reply(&self.with(|l| screen::remove_expired(l, member))?)
+            }
+            Command::OrgPropose { kinds } => ok_reply(&self.with(|l| screen::propose(l, &kinds))?),
+            Command::OrgRespond {
+                locker,
+                request,
+                accept,
+            } => {
+                let (locker, request) = (id16(&locker)?, id16(&request)?);
+                ok_reply(&self.with(|l| screen::respond(l, locker, request, accept))?)
+            }
+            Command::OrgProceed { request, step } => {
+                let request = id16(&request)?;
+                ok_reply(&self.with(|l| screen::proceed(l, request, step))?)
             }
         }
     }

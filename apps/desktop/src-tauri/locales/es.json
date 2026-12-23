@@ -95,7 +95,7 @@
   "invalid.not_text_field": "Campo no textual.",
   "invalid.note_fields": "Una nota no tiene ni usuario ni contraseña.",
   "invalid.nothing_generated": "No se ha generado ninguna contraseña.",
-  "invalid.org_policy_cli": "Una política de la organización se propone con «hirzla organisation».",
+  "invalid.org_policy": "Una política de la organización se propone desde «Organización», con sus reglas.",
   "invalid.password_too_long": "Contraseña demasiado larga.",
   "invalid.paste_approval": "Pegue la aprobación completa: empieza por «hirzla-accord:».",
   "invalid.paste_invitation": "Pegue el enlace de invitación completo: empieza por «hirzla-invitation:».",

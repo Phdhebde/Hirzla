@@ -92,13 +92,22 @@ const S = Object.assign(
       request: "7c2e9a4b1d6f3a8c5e0b2d4f6a8c0e1b", locker: C, name: "Comptabilité", action: "owner_removal",
       target: others.paul, target_fingerprint: fpOf(others.paul), target_name: NAMES[others.paul], target_verified: true,
       role: null, quorum: null, issuer: others.claire, issuer_fingerprint: fpOf(others.claire), issuer_name: NAMES[others.claire],
-      issuer_verified: true, can_sign: true, required: 2, received_ms: Date.UTC(2026, 10, 16, 13, 5),
+      issuer_verified: true, can_sign: true, required: 2, received_ms: Date.UTC(2026, 10, 16, 13, 5), rules: null,
       offer: "hirzla-demande:pGEBYQKCUGofDC6bjU8Xo8XgLSL6jBQAx7Kq3mZp9TfR2wVbN4cHdL8sJ6gYkE1uQ0oA5iX",
     }];
     S.requests = [{
       request: "b83d5f1a9c7e2b4d6f8a0c2e4b6d8f0a", locker: W, action: "owner_role_change", target: others.claire, role: "manager", quorum: null,
       counted: [ME], required: 2, offer: "hirzla-demande:pGEBYQKCUHs9XyFanH4rTdbwoMLuS2AFy7Lq3nZq0UgS3xWcO5dIeM9tK7hZlF2vR1pB6jY",
-      created_ms: Date.UTC(2026, 10, 15, 16, 28), sent_ms: Date.UTC(2026, 10, 15, 16, 30), declined: [], queued: 0,
+      created_ms: Date.UTC(2026, 10, 15, 16, 28), sent_ms: Date.UTC(2026, 10, 15, 16, 30), declined: [], queued: 0, rules: null,
+    }];
+  }
+  if (S.policyRequest) {
+    S.inbox = [{
+      request: "9d4b7e2a1c5f3a8c5e0b2d4f6a8c0e1b", locker: "a0".repeat(16), name: "Politique de l'organisation", action: "org_policy",
+      target: null, target_fingerprint: null, target_name: null, target_verified: false,
+      role: null, quorum: null, issuer: others.claire, issuer_fingerprint: fpOf(others.claire), issuer_name: NAMES[others.claire],
+      issuer_verified: true, can_sign: true, required: 2, received_ms: Date.UTC(2026, 10, 16, 13, 5),
+      offer: "hirzla-demande:pGEBYQKCUGofDC6bjU8Xo8XgLSL6jBQAx7Kq3mZp9TfR2wVbN4cHdL8sJ6gYkE1uQ0oA5iX", rules: S.policyRequest,
     }];
   }
   const READERS = ["owner", "manager", "editor", "reader"];
@@ -793,6 +802,29 @@ const S = Object.assign(
     },
     quorum_apply: () => { S.requests = []; },
     quorum_cancel: () => { S.requests = []; },
+    // Organisation (ADR 0086): `organisation` holds what the core answers, from the fixture of
+    // crates/hirzla-screens. Without it, the account has no organisation to show.
+    org_overview: () => S.organisation?.overview ?? null,
+    org_create: () => {
+      const locker = { id: "a0".repeat(16), fingerprint: "ABCDEFGHIJKLMNOPQRST", verified: true };
+      Object.assign(S.organisation.overview, { locker, owner: true });
+      return locker;
+    },
+    org_confirm: (a) => {
+      const { locker } = S.organisation.overview;
+      if (norm(a.fingerprint) !== locker.fingerprint) {
+        return refuse("org_fingerprint_mismatch", "Cette empreinte n'est pas celle du casier de politique.");
+      }
+      locker.verified = true;
+    },
+    org_management: () => S.organisation.management,
+    org_find: () => [],
+    org_set_kind: (a) => {
+      const account = S.organisation.management.accounts.find((x) => x.member === a.member);
+      Object.assign(account, { kind: a.kind, not_after_ms: a.not_after_ms, published: true });
+    },
+    org_remove_expired: () => ({ removed: 1, left: 1 }),
+    org_propose: () => S.organisation.management.proposals[0],
     quarantine_list: () => ({ ops: quarantined(), can_decide: true }),
     quarantine_decide: () => { S.quarantine = false; },
   };
