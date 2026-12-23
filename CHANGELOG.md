@@ -26,6 +26,20 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   de bureau, Android et iOS, dans les cinq langues. Un script qui lisait le texte des messages de
   `hirzla` doit être revu ; les codes de sortie ne changent pas (HIR-59).
 
+### Organisation : écrans sur le poste, Android et iOS (ADR 0086, HIR-39)
+
+- Écran **« Organisation »** en mode Serveur : type du compte, échéance, règles appliquées,
+  empreinte du casier de politique et sa confirmation. Sur le poste, dans la page Serveur ; sur
+  un téléphone, dans les réglages.
+- Un réglage que l'organisation impose est **grisé**, avec « Imposé par l'organisation ». Votre
+  propre réglage est gardé et reprend effet si la règle tombe.
+- Un propriétaire du casier de politique fixe le type et l'échéance de chaque compte, retire
+  un compte échu des casiers partagés et propose une politique depuis un formulaire. La ligne de
+  commande reste possible.
+- Avant d'approuver une politique, l'application et `hirzla` affichent **toutes les règles
+  proposées**, type de compte par type de compte.
+- API locale version 22 : `OrgRulesRead`, la politique en vigueur pour tous les types.
+
 ### Application de poste
 
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le

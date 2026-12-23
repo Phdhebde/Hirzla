@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/organisation.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -714,6 +715,13 @@
         </details>
       </section>
 
+      <!-- Organisation policy (ADR 0086), drawn by organisation.js. -->
+      <section id="serveur-organisation" class="carte" aria-labelledby="serveur-organisation-titre" hidden>
+        <h2 data-i18n="server.org.title" id="serveur-organisation-titre" class="titre-carte">Organisation</h2>
+        <p data-i18n="server.org.text" class="texte-secondaire">Le type de votre compte et les règles que votre organisation impose à ce coffre.</p>
+        <div id="organisation" class="org"></div>
+      </section>
+
       <section id="serveur-appareils" class="carte" aria-labelledby="serveur-appareils-titre" hidden>
         <h2 data-i18n="server.devices.title" id="serveur-appareils-titre" class="titre-carte">Vos appareils</h2>
         <p data-i18n="server.devices.text" class="texte-secondaire">Les appareils inscrits à votre nom, tels que ce poste les connaît depuis la dernière
@@ -903,7 +911,7 @@
         <form id="form-reglages-coffre" novalidate>
           <label class="champ">
             <span data-i18n="settings.autoLock" class="champ-libelle">Verrouillage automatique après inactivité</span>
-            <select id="reglage-auto" class="saisie" aria-describedby="reglage-auto-aide">
+            <select id="reglage-auto" class="saisie" aria-describedby="reglage-auto-impose reglage-auto-aide">
               <option data-i18n="common.minute1" value="60">1 minute</option>
               <option data-i18n="common.minutes2" value="120">2 minutes</option>
               <option data-i18n="common.minutes5" value="300">5 minutes</option>
@@ -915,10 +923,11 @@
               <option data-i18n="settings.hours8" value="28800">8 heures</option>
             </select>
           </label>
+          <p data-i18n="settings.imposed" id="reglage-auto-impose" class="org-impose" hidden>Imposé par l'organisation</p>
           <p data-i18n="settings.autoLockHelp" id="reglage-auto-aide" class="aide">Le coffre se verrouille seul quand vous ne l'utilisez plus pendant cette durée.</p>
           <label class="champ">
             <span data-i18n="settings.clipboard" class="champ-libelle">Effacement du presse-papiers après une copie</span>
-            <select id="reglage-pp" class="saisie">
+            <select id="reglage-pp" class="saisie" aria-describedby="reglage-pp-impose">
               <option data-i18n="common.seconds10" value="10">10 secondes</option>
               <option data-i18n="settings.seconds20" value="20">20 secondes</option>
               <option data-i18n="common.seconds30" value="30">30 secondes</option>
@@ -927,10 +936,13 @@
               <option data-i18n="common.minutes5" value="300">5 minutes</option>
             </select>
           </label>
+          <p data-i18n="settings.imposed" id="reglage-pp-impose" class="org-impose" hidden>Imposé par l'organisation</p>
           <fieldset class="cases">
             <legend data-i18n="settings.lockAlso" class="champ-libelle">Verrouiller aussi le coffre</legend>
-            <label class="case"><input type="checkbox" id="reglage-veille"> <span data-i18n="settings.onSleep">à la mise en veille du poste</span></label>
-            <label class="case"><input type="checkbox" id="reglage-session"> <span data-i18n="settings.onSessionLock">au verrouillage de votre session</span></label>
+            <label class="case"><input type="checkbox" id="reglage-veille" aria-describedby="reglage-veille-impose"> <span data-i18n="settings.onSleep">à la mise en veille du poste</span></label>
+            <p data-i18n="settings.imposed" id="reglage-veille-impose" class="org-impose" hidden>Imposé par l'organisation</p>
+            <label class="case"><input type="checkbox" id="reglage-session" aria-describedby="reglage-session-impose"> <span data-i18n="settings.onSessionLock">au verrouillage de votre session</span></label>
+            <p data-i18n="settings.imposed" id="reglage-session-impose" class="org-impose" hidden>Imposé par l'organisation</p>
           </fieldset>
           <div id="reglages-coffre-erreur" class="alerte" role="alert" hidden>
             <span class="forme forme-triangle" aria-hidden="true"></span>
@@ -989,6 +1001,7 @@
             cryptographie classique. Une méthode déjà ajoutée ouvre toujours le coffre.</p>
         </div>
         <div id="methodes-ajouter" class="ligne-actions"></div>
+        <p id="methodes-imposees" class="org-impose" hidden></p>
         <p data-i18n="settings.noHardware" id="methodes-aucune" class="encadre" role="status" hidden>Aucune méthode matérielle n'est disponible sur ce
           poste.</p>
         <div id="methodes-erreur" class="alerte" role="alert" hidden>
@@ -1085,6 +1098,7 @@
             <span class="forme forme-triangle" aria-hidden="true"></span>
             <p></p>
           </div>
+          <p data-i18n="settings.exportForbidden" id="export-interdit" class="org-impose" hidden>Export d'un casier interdit : imposé par l'organisation.</p>
           <div class="ligne-actions">
             <button data-i18n="settings.exportRun" id="export-lancer" class="bouton bouton-principal" type="submit">Exporter…</button>
           </div>
@@ -1554,6 +1568,8 @@
           <dt data-i18n="server.sign.requestedBy">Demandée par</dt><dd id="signer-demandeur" class="mono"></dd>
           <dt data-i18n="server.sign.target">Membre visé</dt><dd id="signer-cible" class="mono"></dd>
         </dl>
+        <p data-i18n="server.sign.rules" id="signer-regles-titre" class="champ-libelle" hidden>Règles proposées</p>
+        <div id="signer-regles" hidden></div>
         <p data-i18n="server.sign.warning" id="signer-avertissement" class="aide">Avant de signer, vérifiez avec le demandeur, par un autre canal, que la
           demande vient bien de lui : comparez l'empreinte de sa clé. Votre accord est signé par la clé de ce poste et
           ne vaut que pour cette demande.</p>

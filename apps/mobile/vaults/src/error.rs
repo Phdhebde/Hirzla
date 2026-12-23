@@ -7,6 +7,7 @@ use hirzla_core::methods::proto::MethodCode;
 use hirzla_core::proto::ErrorReply;
 use hirzla_core::registry::RegistryError;
 use hirzla_core::server_mode::proto::ServerCode;
+use hirzla_screens::org::Refusal;
 use serde::Serialize;
 
 use crate::i18n;
@@ -29,6 +30,9 @@ pub enum MobileError {
     /// The enrolment of this phone was refused (`docs/api-locale.md` § 15.11).
     #[error("enrolment refused")]
     Enrolment(ServerCode),
+    /// A request of the organisation screens was refused (`docs/api-locale.md` § 27.2).
+    #[error("organisation request refused")]
+    Org(Refusal),
     /// The fingerprint was not given (cancelled, too many tries, none enrolled).
     #[error("fingerprint not given")]
     NoFingerprint,
@@ -54,6 +58,12 @@ pub enum MobileError {
     /// No registered vault carries this identifier.
     #[error("unknown vault")]
     UnknownVault,
+}
+
+impl From<Refusal> for MobileError {
+    fn from(r: Refusal) -> Self {
+        MobileError::Org(r)
+    }
 }
 
 impl From<RegistryError> for MobileError {
@@ -105,6 +115,7 @@ impl MobileError {
             MobileError::Refused(r) => r.code.name(),
             MobileError::Method(..) => "method",
             MobileError::Server(c) | MobileError::Enrolment(c) => c.name(),
+            MobileError::Org(r) => r.code(),
             MobileError::NoFingerprint => "fingerprint",
             MobileError::Invalid(_)
             | MobileError::Registry(
@@ -131,6 +142,7 @@ impl MobileError {
             MobileError::Method(c, wait) => messages::method(*c, *wait),
             MobileError::Server(c) => messages::server(*c),
             MobileError::Enrolment(c) => messages::enrolment(*c),
+            MobileError::Org(r) => r.message(),
             MobileError::NoFingerprint => i18n::t("error.fingerprint"),
             MobileError::Invalid(key) => i18n::t(key),
             MobileError::Protocol => messages::protocol(),

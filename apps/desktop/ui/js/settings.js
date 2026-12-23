@@ -4,6 +4,7 @@
 
 import { api } from "./api.js";
 import { announce, asApiError, busy, byId, confirmDialog, h, icon, showError } from "./dom.js";
+import { RULE } from "./organisation.js";
 import { applyTheme, savePrefs } from "./prefs.js";
 import { LOCALES, NATIVE_NAMES, locale, parseLocale, systemLocale, t, tp } from "./i18n.js";
 
@@ -32,6 +33,10 @@ function methodName(kind) {
 function listOf(names) {
   return new Intl.ListFormat(locale(), { type: "conjunction" }).format(names);
 }
+
+/** Methods an organisation may leave out, by their number in the rules (ADR 0086 § 3). */
+/** @type {Record<string, number>} */
+const METHOD_RULES = { tpm: 2, touchid: 3, fido2: 4, hello: 5, bound: 8 };
 
 /** Icon of each method in the list of the settings. */
 /** @type {Record<string, string>} */
@@ -109,6 +114,14 @@ export class SettingsView {
       prefs.reveal_s = Number(reveal.value);
       savePrefs(prefs);
     });
+    /** @type {import("./organisation.js").OrgOverview | null} What the organisation imposes. */
+    this.policy = null;
+    /**
+     * Local settings the policy brings down: shown greyed with the value applied, and saved
+     * back untouched (docs/api-locale.md § 27.4).
+     * @type {Partial<import("./api.js").VaultSettings>}
+     */
+    this.imposed = {};
     byId("import-csv").addEventListener("click", () => void this.importCsv());
     byId("import-kdbx").addEventListener("click", () => this.openKdbx());
     byId("kdbx-choisir").addEventListener("click", () => void this.chooseKdbx());
@@ -238,8 +251,9 @@ export class SettingsView {
     byId("methodes-classiques").hidden = !this.classicalAllowed && !m.enrollable.some(classical);
     /** @type {HTMLInputElement} */ (byId("reglage-classiques")).checked = this.classicalAllowed;
     // Windows Hello and Touch ID are one per workstation: once added, no « Ajouter » for them.
+    const allowed = this.policy?.limits.methods ?? null;
     const offered = m.enrollable.filter(
-      (k) => (this.classicalAllowed || !classical(k)) && !(classical(k) && m.methods.some((x) => x.kind === k)),
+      (k) => (allowed === null || allowed.includes(METHOD_RULES[k])) && (this.classicalAllowed || !classical(k)) && !(classical(k) && m.methods.some((x) => x.kind === k)),
     );
     byId("methodes-ajouter").replaceChildren(
       ...offered.map((kind) => {
@@ -248,6 +262,9 @@ export class SettingsView {
         return b;
       }),
     );
+    const rule = this.policy?.rules.find((r) => r.key === RULE.methods);
+    byId("methodes-imposees").hidden = !rule;
+    byId("methodes-imposees").textContent = rule ? t("method.limited", { value: rule.value }) : "";
     byId("methodes-aucune").hidden = m.enrollable.length > 0;
   }
 
@@ -543,14 +560,55 @@ export class SettingsView {
       this.renderTray(await api.getPreferences());
       this.renderTrusted(await api.autoTypeTrusted());
       const s = await api.getSettings();
-      this.choose("reglage-auto", s.auto_lock_s);
-      this.choose("reglage-pp", s.clipboard_clear_s);
-      /** @type {HTMLInputElement} */ (byId("reglage-veille")).checked = s.lock_on_sleep;
-      /** @type {HTMLInputElement} */ (byId("reglage-session")).checked = s.lock_on_session_lock;
+      this.policy = await api.organisation.overview();
+      this.renderVaultSettings(s);
       this.renderKit(await api.recoveryStatus());
       await this.loadMethods();
       this.renderLockers((await api.list("", false)).lockers);
     });
+  }
+
+  /** The settings of the vault, under the rules of the organisation. @param {import("./api.js").VaultSettings} s */
+  renderVaultSettings(s) {
+    const limits = this.policy?.limits;
+    this.imposed = {};
+    this.renderDelay("reglage-auto", "auto_lock_s", s, limits?.auto_lock_max_s ?? null, RULE.autoLock);
+    this.renderDelay("reglage-pp", "clipboard_clear_s", s, limits?.clipboard_clear_max_s ?? null, RULE.clipboard);
+    this.renderLock("reglage-veille", "lock_on_sleep", s, !!limits?.lock_on_sleep);
+    this.renderLock("reglage-session", "lock_on_session_lock", s, !!limits?.lock_on_session_lock);
+  }
+
+  /**
+   * A delay the organisation may limit. Above the limit, the setting is greyed on the value
+   * applied; under it, the longer delays cannot be chosen.
+   * @param {string} id @param {"auto_lock_s" | "clipboard_clear_s"} name
+   * @param {import("./api.js").VaultSettings} s @param {number | null} max @param {number} rule
+   */
+  renderDelay(id, name, s, max, rule) {
+    const select = /** @type {HTMLSelectElement} */ (byId(id));
+    // 0 is « never » for the automatic lock: longer than any limit.
+    const beyond = (/** @type {number} */ v) => max !== null && (v === 0 || v > max);
+    const imposed = max !== null && (beyond(s[name]) || !!this.policy?.limits.forced.includes(rule));
+    if (imposed) this.imposed[name] = s[name];
+    this.choose(id, imposed ? max : s[name]);
+    select.disabled = imposed;
+    for (const o of select.options) o.disabled = beyond(Number(o.value));
+    const note = byId(`${id}-impose`);
+    note.hidden = max === null;
+    note.textContent = imposed ? t("settings.imposed") : t("settings.limited");
+  }
+
+  /**
+   * A lock the organisation may impose.
+   * @param {string} id @param {"lock_on_sleep" | "lock_on_session_lock"} name
+   * @param {import("./api.js").VaultSettings} s @param {boolean} imposed
+   */
+  renderLock(id, name, s, imposed) {
+    const box = /** @type {HTMLInputElement} */ (byId(id));
+    if (imposed) this.imposed[name] = s[name];
+    box.checked = imposed || s[name];
+    box.disabled = imposed;
+    byId(`${id}-impose`).hidden = !imposed;
   }
 
   /**
@@ -562,7 +620,13 @@ export class SettingsView {
     const kept = select.value;
     select.replaceChildren(...lockers.map((l) => h("option", { value: l.id, text: l.name })));
     if (lockers.some((l) => l.id === kept)) select.value = kept;
-    /** @type {HTMLButtonElement} */ (byId("export-lancer")).disabled = lockers.length === 0;
+    /** @type {HTMLButtonElement} */ (byId("export-lancer")).disabled = lockers.length === 0 || !this.mayExport();
+    byId("export-interdit").hidden = this.mayExport();
+  }
+
+  /** @returns {boolean} The organisation lets a locker be exported. */
+  mayExport() {
+    return this.policy?.limits.export !== false;
   }
 
   /** @returns {boolean} The user chooses the password of the export. */
@@ -681,6 +745,8 @@ export class SettingsView {
 
   /** Forgets what the settings view holds: called when the vault locks. */
   wipe() {
+    this.policy = null;
+    this.imposed = {};
     for (const id of [
       "mdp-actuel",
       "mdp-nouveau",
@@ -728,11 +794,13 @@ export class SettingsView {
   async saveVaultSettings() {
     const error = byId("reglages-coffre-erreur");
     showError(error, null);
+    // What the organisation imposes is not written over the user's own settings.
     const settings = {
       auto_lock_s: this.number("reglage-auto"),
       clipboard_clear_s: this.number("reglage-pp"),
       lock_on_sleep: /** @type {HTMLInputElement} */ (byId("reglage-veille")).checked,
       lock_on_session_lock: /** @type {HTMLInputElement} */ (byId("reglage-session")).checked,
+      ...this.imposed,
     };
     await busy({ onError: this.onError, errorBox: error }, async () => {
       await api.setSettings(settings);

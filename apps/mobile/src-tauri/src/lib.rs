@@ -12,6 +12,7 @@
 //! - [`native`]: the Kotlin layer (`HirzlaPlugin`): private directory, `BiometricPrompt`,
 //!   sensitive clipboard; never reachable from the web view;
 //! - [`commands`]: what the web view may ask, checked strictly;
+//! - [`org`]: the organisation policy (ADR 0086);
 //! - [`error`]: refusals, without detail useful to an attacker;
 //! - [`i18n`]: the messages of the mobile applications alone, in five languages.
 
@@ -19,6 +20,7 @@
 
 pub mod commands;
 pub mod native;
+pub mod org;
 // Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
 pub use hirzla_mobile_vaults::{error, i18n, link, vaults};
 
@@ -71,6 +73,16 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::enrol_cancel,
             commands::server_sync,
             commands::device_code,
+            org::org_overview,
+            org::org_create,
+            org::org_confirm,
+            org::org_management,
+            org::org_find,
+            org::org_set_kind,
+            org::org_remove_expired,
+            org::org_propose,
+            org::org_respond,
+            org::org_proceed,
             commands::autofill_request,
             commands::autofill_fill,
             commands::list_app_links,

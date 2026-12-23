@@ -480,7 +480,7 @@ identifiant de secret, ni chemin).
 | `server_request` | `op` (nom de l'opération du mode Serveur), `result` (`ok` ou nom de l'erreur, § 15) |
 | `totp_request` | `op` (`totp_code`, `totp_set`, `totp_clear`, `totp_create`), `result` (`ok` ou nom de l'erreur, § 22) ; jamais un code |
 | `vault_refused` | `reason` (`absent`, `unreadable`, `id_mismatch`) : le fichier du coffre n'est pas celui que le noyau a été lancé pour servir (§ 25.3) ; `reason=exists` : un noyau provisoire a trouvé un fichier là où il devait créer un coffre (§ 25.9) ; jamais un identifiant ni un chemin |
-| `org_request` | `op` (nom de l'opération 200 à 205), `result` (`ok` ou nom de l'erreur, § 27) |
+| `org_request` | `op` (nom de l'opération 200 à 206), `result` (`ok` ou nom de l'erreur, § 27) |
 | `org_policy_applied` | `keys` : ensemble des clés de `Rules` appliquées, en bits (bit `k` pour la clé `k`) ; écrit quand cet ensemble change, jamais une valeur (§ 27.4) |
 | `org_alert` | `kind` (code de l'alerte, § 27.1) ; écrit quand l'alerte apparaît |
 | `account_expired`, `policy_unreadable`, `policy_locker_pinned`, `policy_locker_confirmed` | — ; jamais d'identifiant de casier ni d'empreinte (§ 27.4) |
@@ -521,7 +521,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **21** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **22** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
 - La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
 - La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
 - La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
@@ -2890,7 +2890,7 @@ retirer` garde son sens : retirer l'entrée sans effacer le fichier.
 
 Décision : ADR 0086 (accepté), lot A. Types de compte, casier de politique et règles 1 à 5, 9
 et 10. Les appareils d'approbation et les règles 6 à 8 viennent avec l'ADR 0084 (lot B).
-Opérations **200 à 205**, erreurs **200 à 202**, profil complet seulement (le profil
+Opérations **200 à 205**, plus **206** (version 22), erreurs **200 à 202**, profil complet seulement (le profil
 navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serveur
 (`Locked`, `NoVault` ; en mode Self : `Unsupported`).
 
@@ -2915,6 +2915,7 @@ navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serv
 | 203 | `AccountKindSet` | oui | `{1: membre, 2: type de compte, 3?: échéance uint (ms)}` | — : publie l'`AccountPut`, puis le `Grant` de `Reader` si le membre n'a pas de rôle dans le casier de politique |
 | 204 | `AccountKindList` | non | — | `{1: [{1: membre, 2: type de compte, 3?: échéance uint, 4?: nom affiché, 5: lecteur bool, 6: expiré bool}]}` : comptes connus du casier de politique ; 5 `false` si le `Grant` manque ; 6 `true` si l'échéance est passée à l'heure du serveur estimée : l'interface propose aux propriétaires le `Revoke` du compte dans les casiers où il tient un rôle (ADR 0086 § 1) |
 | 205 | `OrgPolicyPropose` | oui | `{1: {type de compte: règles}}` | état d'une demande (§ 15.2) : prépare une `OrgPolicy` ; le quorum se réunit par `QuorumSend`, `QuorumInbox` et `QuorumRespond` (§ 15), action 5 ; la demande porte les règles proposées (`sync-protocol.md` § 7.8, clé 9) |
+| 206 | `OrgRulesRead` (v22) | non | — | `{1?: {type de compte: règles}}` : la politique entière en vigueur, pour tous les types ; 1 absent tant qu'aucune `OrgPolicy` n'est lue |
 
 - **Règle 11 `update_source`** (ADR 0094) : elle passe dans les règles appliquées (clé 4
   de 200) et dans les règles proposées (205) comme les autres, sans nouvelle version du
@@ -2922,6 +2923,15 @@ navigateur reçoit `Unauthorized`). Toutes exigent un coffre ouvert en mode Serv
   coffre et n'entre jamais dans les réglages imposés (clé 5) : c'est l'application de bureau
   qui l'applique (ADR 0094 point 11). Un noyau antérieur à l'ADR 0094 la tient pour une clé
   inconnue et répond `PolicyUnreadable`.
+- **206 est en version 22**, les autres restent en version 18 ; une opération demandée dans la
+  version d'une autre répond `UnknownOperation`. Une `OrgPolicy` remplace toute la politique :
+  un client lit d'abord 206, pour repartir des règles en vigueur de chaque type et ne pas en
+  retirer sans le dire. 206 exige un rôle dans le casier de politique (sinon
+  `Unauthorized`) : ce membre tient déjà l'opération signée qui porte ces règles.
+- **Règles d'une demande** : avant de signer une demande d'action 5, l'approbateur voit les
+  règles proposées (ADR 0086 § 3). Elles sont dans le texte `hirzla-demande:` (`offer` de
+  `QuorumInspect` et `QuorumInbox`, clé 9) ; le client les lit par
+  `hirzla_core::org::proto::offer_rules`, sans opération de plus.
 - 201, 203 et 205 exigent que le membre courant soit `Owner` du casier de politique (201 : qu'il
   n'y en ait pas encore d'épinglé) ; sinon `Unauthorized`.
 - 201, 203 et 205 répondent aussi les codes du mode Serveur (§ 15.5).
@@ -3020,9 +3030,26 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans
   section sont refusés avec le numéro de la ligne ; rien n'est envoyé. Une section vide est
   permise (aucune contrainte pour ce type). Un type absent du fichier n'a pas de règles.
-- **Application de poste, Android, iOS** : réglages ramenés grisés, « Imposé par
-  l'organisation » ; écran « Organisation » (type du compte, échéance, empreinte du casier de
-  politique et confirmation) ; pour un `Owner`, gestion des types et de la politique.
+- **Application de poste, Android, iOS** : écran « Organisation » (page Serveur sur le poste,
+  Réglages sur un téléphone), présent seulement si un serveur est joint : type du compte et
+  échéance, alertes, identifiant et empreinte du casier de politique, confirmation (202),
+  règles appliquées (200). Pour un `Owner` du casier de politique : types des comptes (203,
+  204) et politique, dont le formulaire part de celle en vigueur (206) et se propose par 205.
+  Ce qui est lu, les mots et le formulaire sont communs (`crates/hirzla-screens`) ; aucun
+  client ne décide d'une règle, le noyau seul les applique.
+  - **Réglages imposés** : un réglage ramené (clé 5 de 200) est grisé sur la valeur appliquée,
+    avec « Imposé par l'organisation » ; enregistrer les réglages renvoie sa valeur locale
+    inchangée. Un délai limité sans être ramené ne propose plus les valeurs au-delà. L'export
+    interdit et les méthodes non permises ne se proposent plus.
+  - **Comptes** : ceux de 204, puis les membres des casiers partagés sans type publié, à
+    publier d'un seul geste, « interne » étant proposé. Un compte absent de tout casier se
+    cherche par son nom (`MemberSearch`) ou par son identifiant. Un compte échu se retire en
+    un geste des casiers partagés où le rôle du membre le permet, jamais du casier de
+    politique, qui porte son échéance.
+  - **Politique** : le formulaire ne couvre pas les règles 6 à 8 (lot B) ni une règle
+    inconnue ; elles sont gardées telles quelles, et l'écran le dit. Avant un accord, chaque
+    client affiche toutes les règles proposées, type par type ; une demande dont les règles ne
+    se lisent pas ne se signe pas depuis cet écran.
 
 ## 28. Destination d'un enregistrement depuis le navigateur (version 19)
 

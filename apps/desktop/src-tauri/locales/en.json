@@ -95,7 +95,7 @@
   "invalid.not_text_field": "Not a text field.",
   "invalid.note_fields": "A note has neither a username nor a password.",
   "invalid.nothing_generated": "No password generated.",
-  "invalid.org_policy_cli": "An organization policy is proposed with \"hirzla organisation\".",
+  "invalid.org_policy": "An organization policy is proposed from “Organization”, with its rules.",
   "invalid.password_too_long": "Password too long.",
   "invalid.paste_approval": "Paste the complete approval: it starts with \"hirzla-accord:\".",
   "invalid.paste_invitation": "Paste the complete invitation link: it starts with \"hirzla-invitation:\".",

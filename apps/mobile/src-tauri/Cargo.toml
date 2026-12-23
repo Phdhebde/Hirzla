@@ -22,6 +22,8 @@ tauri-build = { version = "2.7.4", default-features = false , features = [] }
 [dependencies]
 hirzla-core = { path = "../../../crates/hirzla-core" }
 hirzla-crypto = { path = "../../../crates/hirzla-crypto" }
+# The organisation screens, the same for every client (ADR 0086).
+hirzla-screens = { path = "../../../crates/hirzla-screens" }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }
 hirzla-mobile-vaults = { path = "../vaults" }
 # ADR 0024 and 0080 § 8: same Tauri shell as the desktop application, no plugin.

@@ -1,5 +1,5 @@
 //! Organisation policy operations of the local API (`docs/api-locale.md` § 27): version 18,
-//! operation codes 200 to 205. Same frames, same CBOR profile and same strict decoding as the
+//! operation codes 200 to 205, and version 22 for the operation 206. Same frames, same CBOR profile and same strict decoding as the
 //! rest of the API (`crate::proto`). Refusals are the general codes (§ 7), those of the server
 //! mode (§ 15.5) for what goes through the server, and 200 to 202 (§ 27.3).
 
@@ -25,8 +25,10 @@ const MAX_NAME: usize = hirzla_access::profile::MAX_DISPLAY_NAME;
 
 /// Version of the protocol that carries the organisation policy operations.
 pub const ORG_VERSION: u64 = 18;
+/// Version of the protocol that carries [`OrgOp::OrgRulesRead`], and nothing else here.
+pub const ORG_RULES_VERSION: u64 = 22;
 /// Operation codes of the organisation policy (ADR 0086).
-pub const ORG_OPS: std::ops::RangeInclusive<u64> = 200..=205;
+pub const ORG_OPS: std::ops::RangeInclusive<u64> = 200..=206;
 /// Length of a policy locker fingerprint (`docs/format.md` § 5.5).
 pub const FINGERPRINT_LEN: usize = hirzla_vault::model::POLICY_LOCKER_FINGERPRINT_LEN;
 /// Most accounts listed (`AccountKindList`).
@@ -62,7 +64,33 @@ crate::proto::wire::wire_enum! {
         AccountKindList = 204 => "account_kind_list",
         /// Prepare an organisation policy, to be approved by the quorum.
         OrgPolicyPropose = 205 => "org_policy_propose",
+        /// The whole organisation policy in force, for every account kind (version 22).
+        OrgRulesRead = 206 => "org_rules_read",
     }
+}
+
+impl OrgOp {
+    /// The one version of the protocol that carries the operation.
+    #[must_use]
+    pub fn version(self) -> u64 {
+        match self {
+            OrgOp::OrgRulesRead => ORG_RULES_VERSION,
+            _ => ORG_VERSION,
+        }
+    }
+
+    /// The operation of code `code` in `version`.
+    fn in_version(code: u64, version: u64) -> Option<OrgOp> {
+        OrgOp::from_u64(code).filter(|op| op.version() == version)
+    }
+}
+
+/// The rules an approval request of action 5 carries (`sync-protocol.md` § 7.8, key 9): what
+/// the approver must be shown before signing (ADR 0086 § 3). `None` for another action, or a
+/// text that is not a request.
+#[must_use]
+pub fn offer_rules(offer: &str) -> Option<OrgRules> {
+    hirzla_sync::text::ApprovalOffer::decode(offer).ok()?.rules
 }
 
 /// The policy locker as the device pinned it (§ 27.1, « Désignation »).
@@ -190,6 +218,8 @@ pub enum OrgRequest {
         /// The rules proposed, by account kind.
         rules: OrgRules,
     },
+    /// 206.
+    OrgRulesRead,
 }
 
 /// A successful reply to an organisation policy request.
@@ -205,6 +235,8 @@ pub enum OrgReply {
     Accounts(Vec<AccountInfo>),
     /// 205.
     Request(QuorumState),
+    /// 206: `None` as long as no `OrgPolicy` was read.
+    Rules(Option<OrgRules>),
 }
 
 /// Whether `frame` is an organisation policy request: its operation code (key 3) is in
@@ -246,6 +278,7 @@ impl OrgRequest {
             OrgRequest::AccountKindSet { .. } => OrgOp::AccountKindSet,
             OrgRequest::AccountKindList => OrgOp::AccountKindList,
             OrgRequest::OrgPolicyPropose { .. } => OrgOp::OrgPolicyPropose,
+            OrgRequest::OrgRulesRead => OrgOp::OrgRulesRead,
         }
     }
 
@@ -253,7 +286,8 @@ impl OrgRequest {
         match self {
             OrgRequest::OrgPolicyRead
             | OrgRequest::PolicyLockerCreate
-            | OrgRequest::AccountKindList => None,
+            | OrgRequest::AccountKindList
+            | OrgRequest::OrgRulesRead => None,
             OrgRequest::PolicyLockerConfirm { fingerprint } => {
                 Some(Value::map(vec![(1, Value::text(fingerprint))]))
             }
@@ -280,31 +314,41 @@ impl OrgRequest {
     /// # Errors
     /// [`ErrorCode::Internal`].
     pub fn encode(&self, id: u64) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
-        wire::encode_request(ORG_VERSION, id, self.op() as u64, self.args())
+        wire::encode_request(self.op().version(), id, self.op() as u64, self.args())
     }
 
     /// Strict decoding of an organisation policy request. Returns the identifier (0 if
-    /// unreadable) with the code to answer on failure.
+    /// unreadable) with the code to answer on failure. An operation asked in the version of
+    /// another one is unknown.
     ///
     /// # Errors
     /// `(id, code)`.
     pub fn decode(frame: &[u8]) -> Result<(u64, OrgRequest), (u64, ServerCode)> {
-        wire::decode_request(frame, ORG_VERSION, OrgOp::from_u64, |op, args| {
-            Self::decode_args(op, args)
-        })
+        wire::decode_request_versioned(
+            frame,
+            |v| [ORG_VERSION, ORG_RULES_VERSION].contains(&v),
+            OrgOp::in_version,
+            |op, _, args| Self::decode_args(op, args),
+        )
+        .map(|(id, _, r)| (id, r))
+        .map_err(|(id, _, c)| (id, c))
     }
 
     fn decode_args(op: OrgOp, args: Option<&Value>) -> Result<OrgRequest, ServerCode> {
         let malformed = ServerCode::General(ErrorCode::Malformed);
         let invalid = ServerCode::General(ErrorCode::InvalidInput);
         match op {
-            OrgOp::OrgPolicyRead | OrgOp::PolicyLockerCreate | OrgOp::AccountKindList => {
+            OrgOp::OrgPolicyRead
+            | OrgOp::PolicyLockerCreate
+            | OrgOp::AccountKindList
+            | OrgOp::OrgRulesRead => {
                 if args.is_some() {
                     return Err(malformed);
                 }
                 Ok(match op {
                     OrgOp::OrgPolicyRead => OrgRequest::OrgPolicyRead,
                     OrgOp::PolicyLockerCreate => OrgRequest::PolicyLockerCreate,
+                    OrgOp::OrgRulesRead => OrgRequest::OrgRulesRead,
                     _ => OrgRequest::AccountKindList,
                 })
             }
@@ -426,6 +470,15 @@ impl OrgReply {
                 Value::Array(list.iter().map(account_value).collect()),
             )])),
             OrgReply::Request(q) => Some(quorum_value(q)),
+            OrgReply::Rules(r) => Some(Value::map(r.iter().map(|r| (1, r.to_value())).collect())),
+        }
+    }
+
+    /// The version of a successful reply: that of the request it answers.
+    fn version(&self) -> u64 {
+        match self {
+            OrgReply::Rules(_) => ORG_RULES_VERSION,
+            _ => ORG_VERSION,
         }
     }
 
@@ -438,7 +491,7 @@ impl OrgReply {
         result: &Result<OrgReply, ServerCode>,
     ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
         match result {
-            Ok(r) => wire::encode_reply(ORG_VERSION, id, 0, r.body()),
+            Ok(r) => wire::encode_reply(r.version(), id, 0, r.body()),
             Err(c) => {
                 wire::encode_reply(ORG_VERSION, id, c.status(), code_details(*c, ORG_VERSION))
             }
@@ -462,7 +515,7 @@ impl OrgReply {
                 // A core that does not speak version 18 answers `UnsupportedVersion` in its own.
                 return Ok((id, Err(code_from(status, r.body)?)));
             }
-            if version != ORG_VERSION {
+            if version != op.version() {
                 return Err(ErrorCode::Malformed);
             }
             let reply = match op {
@@ -514,6 +567,15 @@ impl OrgReply {
                     )
                 }
                 OrgOp::OrgPolicyPropose => OrgReply::Request(quorum_from(r.body()?).map_err(bad)?),
+                OrgOp::OrgRulesRead => {
+                    let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
+                    OrgReply::Rules(
+                        b.opt(1)
+                            .map(OrgRules::from_value)
+                            .transpose()
+                            .map_err(bad)?,
+                    )
+                }
             };
             Ok((id, Ok(reply)))
         })

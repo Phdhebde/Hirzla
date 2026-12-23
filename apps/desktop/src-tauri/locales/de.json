@@ -95,7 +95,7 @@
   "invalid.not_text_field": "Kein Textfeld.",
   "invalid.note_fields": "Eine Notiz hat weder Benutzername noch Passwort.",
   "invalid.nothing_generated": "Kein Passwort erzeugt.",
-  "invalid.org_policy_cli": "Eine Organisationsrichtlinie wird mit „hirzla organisation“ vorgeschlagen.",
+  "invalid.org_policy": "Eine Organisationsrichtlinie wird unter „Organisation“ mit ihren Regeln vorgeschlagen.",
   "invalid.password_too_long": "Passwort zu lang.",
   "invalid.paste_approval": "Fügen Sie die vollständige Zustimmung ein: Sie beginnt mit „hirzla-accord:“.",
   "invalid.paste_invitation": "Fügen Sie den vollständigen Einladungslink ein: Er beginnt mit „hirzla-invitation:“.",

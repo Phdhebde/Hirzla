@@ -1998,6 +1998,7 @@ dependencies = [
  "hirzla-crypto",
  "hirzla-i18n",
  "hirzla-keystore",
+ "hirzla-screens",
  "hirzla-vault",
  "qrcodegen",
  "tempfile",
@@ -2061,6 +2062,7 @@ dependencies = [
  "hirzla-crypto",
  "hirzla-i18n",
  "hirzla-keystore",
+ "hirzla-screens",
  "hirzla-vault",
  "qrcodegen",
  "rfd",
@@ -2090,6 +2092,7 @@ dependencies = [
  "hirzla-core",
  "hirzla-crypto",
  "hirzla-mobile-vaults",
+ "hirzla-screens",
  "hirzla-vault",
  "serde",
  "serde_json",
@@ -2125,6 +2128,7 @@ dependencies = [
  "hirzla-core",
  "hirzla-crypto",
  "hirzla-mobile-vaults",
+ "hirzla-screens",
  "hirzla-vault",
  "serde",
  "serde_json",
@@ -2149,6 +2153,7 @@ dependencies = [
  "hirzla-core",
  "hirzla-crypto",
  "hirzla-i18n",
+ "hirzla-screens",
  "hirzla-vault",
  "serde",
  "tempfile",
@@ -2175,6 +2180,18 @@ dependencies = [
  "hirzla-core",
  "hirzla-crypto",
  "tempfile",
+ "zeroize",
+]
+
+[[package]]
+name = "hirzla-screens"
+version = "2.3.0"
+dependencies = [
+ "hirzla-core",
+ "hirzla-i18n",
+ "hirzla-vault",
+ "serde",
+ "serde_json",
  "zeroize",
 ]
 

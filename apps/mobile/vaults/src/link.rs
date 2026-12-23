@@ -5,10 +5,12 @@
 
 use hirzla_core::client::Client;
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
+use hirzla_core::org::proto::{OrgReply, OrgRequest};
 use hirzla_core::proto::ErrorReply;
 use hirzla_core::proto::{Reply, Request};
-use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
+use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
+use hirzla_screens::org::Caller;
 
 use crate::error::MobileError;
 
@@ -70,5 +72,26 @@ impl CoreLink {
         self.client
             .call_totp(request)?
             .map_err(|code| MobileError::Refused(ErrorReply::new(code)))
+    }
+}
+
+/// The organisation screens (`docs/api-locale.md` § 27.5) read and write through this link.
+impl Caller for CoreLink {
+    type Error = MobileError;
+
+    fn org(&mut self, request: &OrgRequest) -> Result<Result<OrgReply, ServerCode>, MobileError> {
+        Ok(self.client.call_org(request)?)
+    }
+
+    fn server(&mut self, request: &ServerRequest) -> Result<ServerReply, MobileError> {
+        self.call_server(request)
+    }
+
+    fn refused(code: ServerCode) -> MobileError {
+        MobileError::Server(code)
+    }
+
+    fn protocol() -> MobileError {
+        MobileError::Protocol
     }
 }

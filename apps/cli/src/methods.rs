@@ -11,6 +11,7 @@ use zeroize::Zeroizing;
 
 use crate::messages;
 use crate::{say, status, term, Session};
+use hirzla_screens::org::text::method_name;
 
 /// `methods …`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,20 +48,6 @@ pub fn kind_from_name(name: &str) -> Option<u8> {
     }
 }
 
-pub(crate) fn kind_label(kind: u8) -> String {
-    match kind {
-        1 => tr!("method.master"),
-        2 => "TPM".into(),
-        3 => "Touch ID".into(),
-        4 => tr!("method.fido2"),
-        5 => "Windows Hello".into(),
-        6 => tr!("method.recovery"),
-        7 => tr!("method.android"),
-        8 => tr!("method.bound"),
-        _ => tr!("method.unknown"),
-    }
-}
-
 /// The option that accepts the residual post-quantum risk of Windows Hello and Touch ID.
 pub const ACCEPT_CLASSICAL_FLAG: &str = "--accepter-risque-classique";
 
@@ -69,7 +56,7 @@ pub const ACCEPT_CLASSICAL_FLAG: &str = "--accepter-risque-classique";
 fn classical_warning(kind: u8) -> String {
     tr!(
         "method.classical_warning",
-        method = kind_label(kind),
+        method = method_name(kind.into()),
         kind = if kind == 3 { "touchid" } else { "hello" },
         flag = ACCEPT_CLASSICAL_FLAG,
     )
@@ -146,7 +133,11 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                 } else {
                     format!(" ({})", notes.join(", "))
                 };
-                say(&format!("{}  {}{notes}", m.rank, kind_label(m.kind)));
+                say(&format!(
+                    "{}  {}{notes}",
+                    m.rank,
+                    method_name(m.kind.into())
+                ));
             }
             if enrollable.is_empty() {
                 say(&tr!("method.none_enrollable"));
@@ -182,7 +173,7 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                     Ok(MethodReply::Enrolled { rank }) => {
                         say(&tr!(
                             "method.added",
-                            method = kind_label(*kind),
+                            method = method_name((*kind).into()),
                             rank = rank
                         ));
                         return Ok(());

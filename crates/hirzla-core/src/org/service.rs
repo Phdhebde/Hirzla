@@ -1,5 +1,5 @@
 //! What the core does with the organisation policy (`docs/api-locale.md` § 27.4, ADR 0086):
-//! the operations 200 to 205, and the policy applied to the open vault at each opening and
+//! the operations 200 to 206, and the policy applied to the open vault at each opening and
 //! after each request to the server.
 //!
 //! - An expired account or a policy this version cannot read locks the vault at once and
@@ -237,6 +237,9 @@ impl Core {
             OrgRequest::OrgPolicyPropose { rules } => self
                 .with_server(|vault, server| server.org_policy_propose(vault, rules))
                 .map(OrgReply::Request),
+            OrgRequest::OrgRulesRead => self
+                .with_server(|_, server| server.org_rules())
+                .map(OrgReply::Rules),
         }
     }
 }

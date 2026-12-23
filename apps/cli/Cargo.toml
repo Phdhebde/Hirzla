@@ -28,6 +28,8 @@ hirzla-crypto = { path = "../../crates/hirzla-crypto" }
 # ADR 0096: catalogs of the messages, choice of the language.
 hirzla-i18n = { path = "../../crates/hirzla-i18n" }
 hirzla-keystore = { path = "../../crates/hirzla-keystore" }
+# The words of the organisation policy, the same in every client (ADR 0086).
+hirzla-screens = { path = "../../crates/hirzla-screens" }
 hirzla-vault = { path = "../../crates/hirzla-vault" }
 zeroize = "1.8"
 # QR code of the invitation link (ADR 0081), shown in the terminal: Nayuki's reference

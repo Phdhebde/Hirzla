@@ -65,13 +65,16 @@ fn brand_assets_are_copies_of_brand() {
 }
 
 #[test]
-fn the_android_interface_shares_the_language_module() {
-    // One module of languages for both interfaces; each brings its own catalogs.
-    assert_eq!(
-        fs::read(mobile().join("ui/js/i18n.js")).unwrap(),
-        fs::read(desktop().join("ui/js/i18n.js")).unwrap(),
-        "apps/mobile/ui/js/i18n.js must be a copy of apps/desktop/ui/js/i18n.js"
-    );
+fn both_interfaces_share_their_common_modules() {
+    // One module of languages, each interface bringing its own catalogs, and one screen of the
+    // organisation (ADR 0086).
+    for file in ["js/i18n.js", "js/organisation.js", "css/organisation.css"] {
+        assert_eq!(
+            fs::read(mobile().join("ui").join(file)).unwrap(),
+            fs::read(desktop().join("ui").join(file)).unwrap(),
+            "apps/mobile/ui/{file} must be a copy of apps/desktop/ui/{file}"
+        );
+    }
 }
 
 #[test]
