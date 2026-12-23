@@ -119,7 +119,9 @@ postes jugent. Une donnée d'un membre ou d'un appareil retiré est gardée et m
 - **`MailboxGet` avant `Auth`** : un appareil en cours d'enrôlement n'a pas encore de
   certificat (il le reçoit dans le paquet, § 14). Après `Hello`, il peut lire la boîte de
   **son** `device`, et rien d'autre. Le paquet est illisible sans sa clé privée.
-- Boîte aux lettres en mémoire seulement (10 minutes), lecture qui consomme.
+- Boîte aux lettres en mémoire seulement (10 minutes), lecture qui consomme. Mise à jour
+  (ADR 0099) : avant `Auth`, la lecture ne retire rien et la boîte d'un appareil déjà inscrit
+  est fermée.
 
 ### 9. Emplacement du protocole
 
