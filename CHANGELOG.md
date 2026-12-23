@@ -69,6 +69,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
     Serveur, les réglages et plusieurs dialogues ;
   - un refus du lien d'invitation, de l'adresse ou de l'empreinte du serveur **disparaît dès
     que vous corrigez la saisie**.
+- Une **annonce** (« Mot de passe de … copié », par exemple) ne reste plus à l'écran quand
+  le coffre se verrouille : elle pouvait y laisser le titre d'un secret quelques secondes
+  (HIR-81).
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
   navigateur du système, la première adresse `http` ou `https` du secret sur ce site (HIR-48).
 

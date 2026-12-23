@@ -68,6 +68,14 @@ export function announce(text, ms = 4000) {
 }
 
 /**
+ * Removes every announcement at once. An announcement may name a secret, a locker or a
+ * member: none of them stays on a screen that no longer shows the vault.
+ */
+export function clearAnnouncements() {
+  byId("annonces").replaceChildren();
+}
+
+/**
  * Masked rendering of a secret, independent of its length.
  * @returns {string}
  */
