@@ -100,6 +100,9 @@ p { margin: 0; }
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+/* A hidden text is positioned: the pane that scrolls it must be its containing block, or
+   it stays where it was laid out, far below the window, and the whole window scrolls. */
+.vue-page, .navigation, .colonne-liste, .fiche { position: relative; }
 
 /* Visible focus everywhere, in the text colour: highest contrast in both themes. */
 :focus-visible { outline: 2px solid var(--hz-focus); outline-offset: 2px; }
@@ -289,6 +292,14 @@ textarea.saisie { resize: vertical; }
 .saisie-groupe .saisie { flex: 1; }
 .fichier-choisi { display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hz-texte-secondaire); }
 .fichier-choisi.choisi { color: var(--hz-texte); }
+/* A stack: the fields, help texts and actions of a form or of a step, one under the other,
+   evenly spaced. A help text stays close to what it explains, a label to its field. */
+.pile { display: flex; flex-direction: column; gap: 14px; }
+.pile > :is(.champ, .saisie-groupe, .cases, .case, .champ-libelle) + .aide { margin-top: -8px; }
+.pile > .champ + .saisie-groupe { margin-top: -8px; }
+.pile > .case { align-self: flex-start; }
+.pile > :is(ul, p):empty { display: none; }
+.pile > :is(.cible-saisie, .liste-simple) { margin-bottom: 0; }
 /* Settings forms: their fields are siblings, not grid cells. */
 #form-reglages-coffre, #form-mdp, #form-recouvrement { display: flex; flex-direction: column; gap: 16px; }
 #form-reglages-coffre .aide { margin: -10px 0 0; }
@@ -399,6 +410,12 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .barre .etat { margin-left: auto; white-space: nowrap; background: transparent; color: var(--hz-texte-secondaire); padding: 0; }
 .barre .etat .forme { color: var(--hz-braise); }
 .barre .etat-delai { margin-left: -8px; }  /* cancels the gap of .etat: one word space only */
+/* The state of the server is a button: it keeps the padding and the thin border of a pill,
+   and the colours of an alert when it asks for something. */
+.barre .etat-bouton { padding: 4px 10px; flex: none; border: 1px solid var(--hz-bordure); }
+.barre .etat-bouton.etat-alerte { background: var(--hz-alerte-fond); color: var(--hz-alerte); border-color: transparent; }
+.barre .etat-bouton.etat-alerte .forme { color: currentColor; }
+.barre .etat-bouton.etat-alerte:hover { border-color: currentColor; }
 .recherche .saisie { flex: 1; min-width: 0; }
 .navigation {
   grid-area: nav; padding: 20px 14px 24px; border-right: 1px solid var(--hz-bordure);
@@ -470,7 +487,7 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 .vide { color: var(--hz-texte-secondaire); padding: 24px 16px; text-align: center; }
 .vide-fiche { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 
-.fiche { overflow-y: auto; padding: 24px 32px 48px; min-height: 0; }
+.fiche { overflow-y: auto; padding: 24px 32px 48px; min-height: 0; container-type: inline-size; }
 .fiche-entete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
 .fiche-identite { flex: 1 1 220px; min-width: 0; }
 .fiche-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -511,6 +528,15 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
   transition: opacity 150ms ease; pointer-events: none;
 }
 .champ-fiche.descelle .scellement-reste { opacity: 0.8; }
+/* A narrow record pane (small window): a smaller title, each label above its value, and
+   buttons that wrap their text instead of leaving the window. */
+@container (max-width: 420px) {
+  .titre-fiche { font-size: 24px; }
+  .fiche-principales .bouton { max-width: 100%; white-space: normal; text-align: left; }
+  .champ-fiche { grid-template-columns: minmax(0, 1fr) auto; }
+  .champ-fiche dt { grid-column: 1 / -1; }
+  .scellement-reste { left: 0; }
+}
 
 /* Menu of the secondary actions of a record. */
 .menu { position: relative; }
@@ -724,6 +750,20 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .dialogue-tiroir .tableau-membres .membre-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dialogue-tiroir .tableau-membres .membre-actions .bouton { white-space: normal; text-align: left; }
 .dialogue form { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
+/* A long dialog scrolls between its title and its buttons, which stay in place; the margins
+   cancel the paddings, so a short dialog looks as before. */
+.dialogue form > .titre-carte:first-child {
+  position: sticky; top: 0; z-index: 2; margin: -24px -24px -10px; padding: 24px 24px 10px;
+  background: var(--hz-surface);
+}
+.dialogue form > .ligne-actions:last-child {
+  position: sticky; bottom: 0; z-index: 2; margin: -12px -24px -24px; padding: 12px 24px 24px;
+  background: var(--hz-surface);
+}
+/* A refusal just above the buttons stays in view with them (74 px: one row of buttons and
+   its paddings; under the buttons if they ever wrap). */
+.dialogue form > .alerte:has(+ .ligne-actions:last-child) { position: sticky; bottom: 74px; z-index: 1; }
+.dialogue { scroll-padding: 64px 0 86px; }
 
 /* Server mode. */
 .etat-neutre { background: transparent; color: var(--hz-texte-secondaire); border: 1px solid var(--hz-bordure); }
@@ -815,13 +855,21 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 @media (max-width: 1180px) {
   .barre .etat-delai { display: none; }
 }
+/* In Server mode the bar holds two more items: its buttons drop their words sooner, so
+   that the search field keeps its room. */
+@media (max-width: 1440px) {
+  .barre:has(#bouton-synchroniser:not([hidden])) :is(#bouton-nouveau, #bouton-verrouiller) .libelle { display: none; }
+  .barre:has(#bouton-synchroniser:not([hidden])) :is(#bouton-nouveau, #bouton-verrouiller) { width: 40px; padding: 0; }
+}
 @media (max-width: 1060px) {
   .barre .bouton .libelle { display: none; }
-  .barre #bouton-nouveau, .barre #bouton-verrouiller { width: 40px; padding: 0; }
+  .barre #bouton-nouveau, .barre #bouton-verrouiller, .barre #bouton-synchroniser { width: 40px; padding: 0; }
   .vue-page { padding: 28px 32px 56px; }
 }
 @media (max-width: 980px) {
   .coffre { grid-template-columns: 200px minmax(0, 1fr); }
+  .vue-secrets { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); }
+  .fiche { padding: 20px 20px 40px; }
   .barre .marque { width: auto; }
   .barre .logotype { display: none; }
   .grille-ajout { grid-template-columns: minmax(0, 1fr); }
@@ -878,7 +926,7 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .liste-simple { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }
 .separateur-ou { text-align: center; margin: 4px 0 0; }
 .ligne-application { display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
-#reglage-saisie { margin-top: 16px; }
+#reglage-saisie { margin-top: 16px; gap: 10px; }
 
 /* Folders of a locker (ADR 0076): a nested list under the locker, foldable. */
 .nav-dossiers { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 2px; }

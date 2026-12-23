@@ -46,6 +46,9 @@ export function showError(box, message) {
   const p = box.querySelector("p");
   if (p) p.textContent = message ?? "";
   box.hidden = !message;
+  // A refusal at the end of a long form or dialog is brought into view; one already in
+  // view does not move anything.
+  if (message) box.scrollIntoView({ block: "nearest" });
 }
 
 /**

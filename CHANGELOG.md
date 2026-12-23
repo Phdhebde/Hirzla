@@ -56,6 +56,19 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ### Application de poste
 
+- Passe d'interface (HIR-75) :
+  - en mode Serveur, la **fenêtre entière ne défile plus** : seule la page Serveur défile ;
+  - à la **taille minimale de la fenêtre**, la fiche d'un secret tient dans sa colonne :
+    titre plus petit, libellé au-dessus de la valeur, boutons qui restent dans la fenêtre ;
+  - en mode Serveur, la **barre du haut** garde un champ de recherche utilisable : ses
+    boutons deviennent des icônes plus tôt, l'état du serveur est une vraie pastille, rouge
+    quand l'empreinte reste à confirmer ;
+  - dans un **dialogue long** (nouveau secret, modification), le titre et les boutons
+    restent en place et le refus s'affiche juste au-dessus des boutons ;
+  - les champs, leurs aides et leurs boutons sont **espacés régulièrement** dans la page
+    Serveur, les réglages et plusieurs dialogues ;
+  - un refus du lien d'invitation, de l'adresse ou de l'empreinte du serveur **disparaît dès
+    que vous corrigez la saisie**.
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
   navigateur du système, la première adresse `http` ou `https` du secret sur ce site (HIR-48).
 
