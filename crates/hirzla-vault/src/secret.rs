@@ -442,8 +442,13 @@ pub struct AttachmentRef {
     pub size: u64,
     /// Number of chunks.
     pub chunks: u64,
+    /// SHA-384 of the content in clear (format version 6, ADR 0100). `None` only for an
+    /// attachment added before version 6.
+    pub digest: Option<[u8; 48]>,
 }
 
+/// First format version whose attachments carry the digest of their content (§ 8.4).
+pub const DIGEST_FORMAT_VERSION: u16 = 6;
 /// First format version that may carry application links (`docs/format.md` § 5.3).
 pub const APPS_FORMAT_VERSION: u16 = 5;
 /// Most application links of one secret (§ 8.3).
@@ -735,18 +740,26 @@ fn kind_matches(kind: Kind, v: &FieldValue) -> bool {
 pub const CHUNK_LEN: u64 = 1_048_572;
 /// Largest attachment.
 pub const MAX_ATTACHMENT: u64 = 104_857_600;
+/// Most chunks of one attachment: those of the largest one.
+pub const MAX_CHUNKS: u64 = MAX_ATTACHMENT.div_ceil(CHUNK_LEN);
 
 fn set_value_to_value(v: &SetValue) -> Value {
     match v {
         SetValue::Text(t) => Value::text(t),
-        SetValue::Attachment(a) => Value::map(vec![
-            (1, Value::bytes(&a.id)),
-            (2, Value::bytes(a.key.as_ref())),
-            (3, Value::text(&a.name)),
-            (4, Value::text(&a.media_type)),
-            (5, Value::Uint(a.size)),
-            (6, Value::Uint(a.chunks)),
-        ]),
+        SetValue::Attachment(a) => {
+            let mut entries = vec![
+                (1, Value::bytes(&a.id)),
+                (2, Value::bytes(a.key.as_ref())),
+                (3, Value::text(&a.name)),
+                (4, Value::text(&a.media_type)),
+                (5, Value::Uint(a.size)),
+                (6, Value::Uint(a.chunks)),
+            ];
+            if let Some(d) = &a.digest {
+                entries.push((7, Value::bytes(d)));
+            }
+            Value::map(entries)
+        }
         SetValue::App(a) => a.to_value(),
     }
 }
@@ -761,7 +774,7 @@ fn set_value_from_value(kind: ElemKind, v: &Value) -> Result<SetValue, CborError
     Ok(match kind {
         ElemKind::Text(max) => SetValue::Text(Zeroizing::new(text_max(v, max)?.to_owned())),
         ElemKind::Attachment => {
-            let f = Fields::new(v, &[1, 2, 3, 4, 5, 6])?;
+            let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7])?;
             let mut key = Zeroizing::new([0u8; 32]);
             key.copy_from_slice(&fixed::<32>(f.req(2)?)?);
             let size = uint_in(f.req(5)?, 0..=MAX_ATTACHMENT)?;
@@ -776,6 +789,7 @@ fn set_value_from_value(kind: ElemKind, v: &Value) -> Result<SetValue, CborError
                 media_type: text_max(f.req(4)?, 128)?.to_owned(),
                 size,
                 chunks,
+                digest: f.opt(7).map(fixed::<48>).transpose()?,
             })
         }
         ElemKind::App => SetValue::App(AppLink::from_value(v)?),
@@ -1078,12 +1092,20 @@ impl SecretBody {
         Ok(())
     }
 
-    /// The first format version that can hold this version (`docs/format.md` § 5.3): 5 if its
-    /// sets carry application links, even all removed (ADR 0092), 3 if it carries a folder
-    /// (ADR 0076), else that of its type.
+    /// The first format version that can hold this version (`docs/format.md` § 5.3): 6 if it
+    /// carries an attachment with a digest, even removed (ADR 0100), 5 if its sets carry
+    /// application links, even all removed (ADR 0092), 3 if it carries a folder (ADR 0076),
+    /// else that of its type.
     #[must_use]
     pub fn min_format_version(&self) -> u16 {
-        if self.sets.contains_key(&SetKind::Apps) {
+        let digest = self.sets.get(&SetKind::Attachments).is_some_and(|s| {
+            s.elems
+                .iter()
+                .any(|e| matches!(&e.value, SetValue::Attachment(a) if a.digest.is_some()))
+        });
+        if digest {
+            DIGEST_FORMAT_VERSION
+        } else if self.sets.contains_key(&SetKind::Apps) {
             APPS_FORMAT_VERSION
         } else if self.fields.contains_key(&Field::Folder) {
             3

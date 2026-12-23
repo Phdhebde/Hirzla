@@ -104,7 +104,7 @@ Was es im Alltag bietet:
 
 Im Team, mit einem selbst gehosteten `hirzlad`-Server:
 
-- **Ein Mitglied zu entfernen** erneuert den Schlüssel des Schließfachs und versiegelt die Geheimnisse unter dem neuen Schlüssel neu. Die Dokumentation erinnert daran: Wer lesen konnte, konnte kopieren; anschließend müssen die betroffenen Passwörter bei den Diensten geändert werden (siehe die [Dokumentation zum Teilen](https://docs.hirzla.fr/de/utiliser/partager/)).
+- **Ein Mitglied zu entfernen** erneuert den Schlüssel des Schließfachs und versiegelt die Geheimnisse unter dem neuen Schlüssel neu. Die Dokumentation erinnert daran: Wer lesen konnte, konnte kopieren; anschließend müssen die betroffenen Passwörter bei den Diensten geändert werden (siehe die [Dokumentation zum Teilen](https://docs.hirzla.fr/de/equipe/casiers-partages/)).
 - **Ein verlorenes oder kompromittiertes Gerät zu widerrufen** führt ebenfalls zur Rotation der Schließfachschlüssel; seit Version 2.1.0 löscht das widerrufene Gerät seine geteilten Schließfächer bei der nächsten Verbindung. Das ist eine kooperative Maßnahme: Ein Gerät, das offline bleibt, führt sie nicht aus.
 - **Das Transparenzprotokoll der Schlüssel** meldet ein unbekanntes Gerät, das unter Ihrem Namen registriert wurde.
 - **Das Audit-Protokoll**, verkettet und signiert, ermöglicht es nachzuvollziehen, wer was getan hat, ohne einen einzigen Geheimniswert zu enthalten; die Rolle Prüfer kann es einsehen, ohne die Passwörter zu sehen.

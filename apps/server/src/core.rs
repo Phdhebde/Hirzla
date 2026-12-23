@@ -63,7 +63,11 @@ const QUOTA_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 /// Quota: most bytes of sealed attachment chunks held for one locker (`sync-protocol.md`
 /// § 11.8, point 6). Counted apart from the journal, so that a reader who fills it cannot
 /// stop the writers of the locker from pushing operations.
-pub const QUOTA_CHUNK_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+pub const QUOTA_CHUNK_BYTES: u64 = 1024 * 1024 * 1024;
+/// Quota: most bytes of sealed attachment chunks held for all lockers together. The server
+/// keeps them in memory: without it, a member who creates lockers has no limit (ADR 0093,
+/// point 1).
+pub const QUOTA_CHUNK_BYTES_TOTAL: u64 = 4 * 1024 * 1024 * 1024;
 /// A device that has not authenticated for this long is not waited for by a compaction
 /// (`sync-protocol.md` § 10.2, step 5; § 16, point 15): 90 days.
 pub const INACTIVE_MS: u64 = 90 * 24 * 3600 * 1000;
@@ -280,6 +284,9 @@ pub struct Core {
     chunk_bytes: BTreeMap<Id16, u64>,
     /// The chunk quota in force: [`QUOTA_CHUNK_BYTES`], lowered by the tests.
     chunk_quota: u64,
+    /// The chunk quota of all lockers together: [`QUOTA_CHUNK_BYTES_TOTAL`], lowered by the
+    /// tests.
+    chunk_quota_total: u64,
     /// Last authentication (or inscription) of each device, for the inactivity rule.
     seen: BTreeMap<(Id16, Id16), u64>,
     /// Bytes of bodies pruned in memory and still in the journal on disk.
@@ -377,6 +384,7 @@ impl Core {
             chunks: BTreeMap::new(),
             chunk_bytes: BTreeMap::new(),
             chunk_quota: QUOTA_CHUNK_BYTES,
+            chunk_quota_total: QUOTA_CHUNK_BYTES_TOTAL,
             seen: BTreeMap::new(),
             purgeable: 0,
             late_seen: BTreeMap::new(),
@@ -1456,16 +1464,24 @@ impl Core {
             }
             kind::PUT_CHUNK => {
                 let c = PutChunk::from_value(&m.body)?;
+                // Only the roles that write (§ 11.5, ADR 0100): the first chunk stored for a
+                // rank is the one served, and a reader holds the key that seals it.
                 let writer = self.lockers.get(&c.locker).is_some_and(|l| {
-                    l.view.role(&member).is_some_and(Role::is_reader)
+                    l.view.role(&member).is_some_and(Role::writes)
                         && l.view.active(&member, &device)
                 });
                 if !writer {
                     return err(code::ACCESS);
                 }
                 let k = (c.locker, c.attachment, c.chunk);
-                if self.chunks.contains_key(&k) {
-                    return Ok(Vec::new());
+                // A chunk sent again is not an error; another content for the same rank is
+                // refused, never dropped in silence (ADR 0100).
+                if let Some((n, held)) = self.chunks.get(&k) {
+                    return if *n == c.chunks && *held == c.sealed {
+                        Ok(Vec::new())
+                    } else {
+                        err(code::MALFORMED)
+                    };
                 }
                 // Every chunk of one attachment announces the same total (`format.md` § 8.4
                 // binds it in the AAD): another total is refused.
@@ -1478,7 +1494,10 @@ impl Core {
                 // 6. Quotas (§ 11.8): chunks are counted per locker, apart from the journal.
                 let size = c.sealed.len() as u64;
                 let held = self.chunk_bytes.get(&c.locker).copied().unwrap_or(0);
-                if held.saturating_add(size) > self.chunk_quota {
+                let total: u64 = self.chunk_bytes.values().sum();
+                if held.saturating_add(size) > self.chunk_quota
+                    || total.saturating_add(size) > self.chunk_quota_total
+                {
                     return err(code::QUOTA);
                 }
                 self.store.append(&Record::Chunk {
@@ -2326,6 +2345,13 @@ impl Core {
     #[doc(hidden)]
     pub fn set_chunk_quota_for_tests(&mut self, bytes: u64) {
         self.chunk_quota = bytes;
+    }
+
+    /// Lowers the chunk quota of all lockers together, for the tests that reach it; as
+    /// [`Self::set_chunk_quota_for_tests`].
+    #[doc(hidden)]
+    pub fn set_total_chunk_quota_for_tests(&mut self, bytes: u64) {
+        self.chunk_quota_total = bytes;
     }
 
     /// Operations of a locker served as stubs after a stable compaction (tests,

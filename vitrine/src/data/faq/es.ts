@@ -159,7 +159,7 @@ export const FAQ: FaqTheme[] = [
         q: '¿Dónde se guardan las claves de cifrado?',
         a: 'Solo en el núcleo hirzla-core, un proceso separado de la interfaz. La aplicación, la extensión y la línea de comandos solo reciben el secreto solicitado, a través de un canal local autenticado.',
         detail: 'El núcleo verifica la firma de cada cliente antes de responderle, y cada cliente verifica el núcleo. La bóveda se bloquea tras un periodo de inactividad, al entrar en suspensión y al bloquear la sesión; el portapapeles se borra después de una copia.',
-        link: { href: `${DOCS}/decouvrir/fonctionnement/`, label: 'Cómo funciona Hirzla' },
+        link: { href: `${DOCS}/securite/`, label: 'Cómo funciona Hirzla' },
       },
       {
         id: 'signaler-une-vulnerabilite',
@@ -193,7 +193,7 @@ export const FAQ: FaqTheme[] = [
         q: '¿Por qué un cifrado «híbrido»?',
         a: 'Porque hay que romper los dos algoritmos para llegar a sus secretos. Si el algoritmo poscuántico, más reciente, revelara una debilidad, el algoritmo clásico seguiría protegiendo; si un ordenador cuántico rompiera el clásico, el poscuántico resistiría.',
         detail: 'Los dos secretos establecidos se combinan mediante HKDF-SHA-512, y una firma solo es válida si las dos firmas se verifican. Es el enfoque que recomienda la ANSSI para la transición poscuántica.',
-        link: { href: `${DOCS}/decouvrir/post-quantique/`, label: 'Qué significa híbrido' },
+        link: { href: `${DOCS}/guides/post-quantique/`, label: 'Qué significa híbrido' },
       },
       {
         id: 'quels-algorithmes',
@@ -234,7 +234,7 @@ export const FAQ: FaqTheme[] = [
         q: '¿Qué roles se pueden asignar en un casillero compartido?',
         a: 'Cinco roles: propietario (leer, escribir, compartir, gestionar los roles), gestor (leer, escribir, compartir), editor (leer, escribir), lector (leer) y auditor (ver el registro, sin ningún valor de secreto).',
         detail: 'Solo un propietario con más antigüedad puede retirar a un propietario; retirar a un propietario con más antigüedad exige un <strong>quórum</strong> de propietarios, dos de forma predeterminada.',
-        link: { href: `${DOCS}/utiliser/partager/`, label: 'Compartir un casillero' },
+        link: { href: `${DOCS}/equipe/casiers-partages/`, label: 'Compartir un casillero' },
       },
       {
         id: 'serveur-lit-mes-mots-de-passe',
@@ -255,14 +255,14 @@ export const FAQ: FaqTheme[] = [
         q: '¿Qué pasa si el servidor deja de funcionar?',
         a: 'Nadie queda bloqueado. Cada equipo conserva una copia completa y cifrada de sus casilleros y sigue leyendo y escribiendo; los cambios se fusionan automáticamente cuando el servidor vuelve.',
         detail: 'La fusión es determinista: no hay conflictos que resolver a mano.',
-        link: { href: `${DOCS}/administrer/exploitation/`, label: 'Operar el servidor' },
+        link: { href: `${DOCS}/administrer/`, label: 'Operar el servidor' },
       },
       {
         id: 'appareil-perdu',
         q: '¿Cómo revocar un dispositivo perdido o robado?',
         a: 'Desde su dispositivo de certificación, en la lista «Sus dispositivos»: la revocación retira el dispositivo de todos sus casilleros y rota sus claves.',
         detail: 'Desde la versión 2.1.0, el dispositivo revocado borra sus casilleros compartidos en su siguiente conexión. Es una medida cooperativa: un dispositivo que siga sin conexión no la aplica, y la revocación no retira lo que ya se ha leído. La aplicación enumera los secretos que hay que cambiar.',
-        link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Unirse a un servidor y gestionar sus dispositivos' },
+        link: { href: `${DOCS}/equipe/`, label: 'Unirse a un servidor y gestionar sus dispositivos' },
       },
       {
         id: 'journal-d-audit',

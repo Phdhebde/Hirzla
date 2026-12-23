@@ -52,7 +52,7 @@ typographies et ses captures (chemins absolus `/stylesheets/…`, `/assets/…`)
 | `overrides/main.html` | Métadonnées de partage et données structurées (schema.org), pour les cinq langues, `hreflang` |
 | `scripts/build.sh` | Construit les cinq langues dans `site/` |
 | `scripts/i18n_sync.py`, `scripts/i18n_nav.py` | Configuration des traductions, ancres, pages manquantes |
-| `scripts/postbuild.py` | `llms.txt`, `llms-full.txt`, FAQPage par langue, sélecteur de langue, redirections de l'ancien résumé anglais |
+| `scripts/postbuild.py` | `llms.txt`, `llms-full.txt`, FAQPage par langue, sélecteur de langue, redirections des pages supprimées, titres ≤ 60 caractères |
 | `docs/robots.txt` | Robots, adresses des plans du site |
 
 ## Règles de rédaction

@@ -1,5 +1,5 @@
 ---
-title: Geheimnisse, TOTP, Verbindungen und Generator per Kommandozeile
+title: Geheimnisse, TOTP und Generator per Kommandozeile
 description: "Passwörter im Tresor mit hirzla verwalten: lesen, anlegen, erzeugen, TOTP-Codes, SSH- und RDP-Verbindungen, Ordner, KeePass-Import, verschlüsselter Export."
 ---
 

@@ -126,7 +126,7 @@ Dans cet ordre. Le statut renvoie à `format.md` § 5.2.
 | 3 | Signature hybride valide avec la clé de l'appareil | Rejetée (3) |
 | 4 | `prev` présent, `seq = seq(prev) + 1` ; pas de bifurcation | En attente (0), ou bifurcation (§ 9.6) |
 | 5 | Clé de l'époque `epoch` disponible | En attente (0) |
-| 6 | `sealed` se descelle | Rejetée (3) |
+| 6 | `sealed` se descelle et se décode en 2^20 éléments CBOR au plus (`format.md` § 7.2) | Rejetée (3) |
 | 7 | `deps` disponibles, `prev ∈ deps`, règle de `lamport` | En attente (0), ou rejetée (3) si la règle est violée |
 | 8 | Règles du type d'opération (§ 7, § 8), accords joints (§ 7.7) | Rejetée (3) |
 | 9 | Autorisation, révocations d'appareil et époque (§ 7.4, § 9) | Rejetée (3) ou en quarantaine (2) |
@@ -903,7 +903,7 @@ appareil. `PeerVector` = `{1: device, 2: vector (array<VectorEntry>)}`. Tableaux
 | 14 | `Subscribe` | P → S | `{1: lockers (array<{1: locker, 2: after}>)}`. Le serveur envoie ensuite des `Ops` spontanés |
 | 15 | `Ack` | P → S | `{1: locker, 2: compact (OpId)}` |
 | 16 | `Stable` | S → P | `{1: locker, 2: compact (OpId)}`, spontané : en réponse à `Ack`, et poussé aux sessions ouvertes (§ 11.9) |
-| 20 | `PutChunk` | P → S | `{1: locker, 2: attachment_id, 3: chunk, 4: chunks, 5: box (bstr)}` |
+| 20 | `PutChunk` | P → S | `{1: locker, 2: attachment_id, 3: chunk, 4: chunks, 5: box (bstr)}`. `chunks` de 1 à 101, `box` d'au plus un morceau plein scellé (`format.md` § 8.4). Réservé aux rôles qui écrivent (§ 11.8, ADR 0100) |
 | 21 | `GetChunk` | P → S | `{1: locker, 2: attachment_id, 3: chunk}` |
 | 22 | `Chunk` | S → P | `{1: box (bstr)}` |
 | 30 | `GetMemberKeys` | P → S | `{1: member}` |
@@ -996,12 +996,20 @@ Les erreurs ne donnent aucun détail exploitable.
 6. les quotas, par casier : au plus 1 000 000 opérations et 4 Gio d'opérations encodées dans
    son journal (refus : code 8).
 
-Les morceaux de fichiers joints (`PutChunk`) ont leur propre quota par casier, compté à part
-du journal : 4 Gio de morceaux scellés (champ `box`), chaque morceau une fois ; au-delà, code 8
-(ADR 0093). Un lecteur qui le remplit ne bloque donc pas les écritures de secrets. Le compte
-est reconstruit au démarrage du serveur. Un morceau qui annonce un nombre total de morceaux
-différent de celui des morceaux déjà gardés du même fichier joint est refusé (code 1). Le
-serveur ne retire aucun morceau ; la règle de retrait est à trancher (ADR 0093, point 4).
+Un morceau de fichier joint (`PutChunk`) n'est accepté que d'un appareil actif dont le membre a
+un rôle qui écrit dans le casier (`Owner`, `Manager`, `Editor`) ; sinon, code 4 (ADR 0100).
+
+Les morceaux ont leurs propres quotas, comptés à part du journal, sur les octets scellés (champ
+`box`), chaque morceau une fois : **1 Gio** par casier et **4 Gio** pour tous les casiers du
+serveur ; au-delà, code 8 (ADR 0093). Les remplir ne bloque pas les écritures de secrets. Le
+compte est reconstruit au démarrage du serveur.
+
+Renvoyer un morceau déjà gardé, à l'identique, est sans effet. Un autre contenu pour le même
+rang, ou un nombre total de morceaux différent de celui des morceaux déjà gardés du même fichier
+joint, est refusé (code 1).
+
+Le serveur ne retire encore aucun morceau. La règle décidée, liée à une `Compact` stable, viendra
+avec le transport des morceaux par les clients (ADR 0093, point 4).
 
 Ensuite :
 
@@ -1235,7 +1243,8 @@ sur clé USB par exemple.
   destinataire})`.
 - AAD de `box` : `CBOR({1: "hirzla/v1/exchange-file", 2: member, 3: from_device, 4: file_id})`.
 - Contenu de `box` : `{1: ops (array<bstr>), 2: chunks (array<ChunkItem>), 3: vector
-  (array<VectorEntry>)}`. `ChunkItem` reprend les champs 1 à 5 de `PutChunk`.
+  (array<VectorEntry>)}`. `ChunkItem` reprend les champs 1 à 5 de `PutChunk`,
+  avec les mêmes bornes.
 - Export : par défaut, les opérations absentes du vecteur `exported` ; ou tout le journal.
 - Import : vérifier que `from_device` est un appareil non révoqué du membre et que la
   signature est valide ; ouvrir son enveloppe ; desceller ; traiter chaque opération comme une

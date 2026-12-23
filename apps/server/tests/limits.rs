@@ -259,7 +259,7 @@ fn put_ok(c: &mut Client, locker: &Id16, attachment: &Id16, chunk: u64, chunks: 
     c.ping().unwrap();
 }
 
-/// A reader of a locker fills its chunk quota: the next chunk is refused with code 8, a
+/// A writer of a locker fills its chunk quota: the next chunk is refused with code 8, a
 /// chunk announcing another total for the same attachment with code 1; the writers still
 /// push operations (separate quota); the count survives a restart.
 #[test]
@@ -281,7 +281,7 @@ fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
     let mk = ac.member_keys(&bob.id()).unwrap();
     ra.grant_with_proof(
         bob.keys.clone(),
-        Role::Reader,
+        Role::Editor,
         mk.devices,
         None,
         mk.keylog_proof,
@@ -321,6 +321,18 @@ fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
     );
     // A chunk already held is not counted twice.
     put_ok(&mut bc, &locker, &a1, 0, 2);
+    // The quota of all lockers together, below that of this one.
+    server
+        .running
+        .with_core(|c| {
+            c.set_chunk_quota_for_tests(2 * quota);
+            c.set_total_chunk_quota_for_tests(quota);
+        })
+        .unwrap();
+    assert_eq!(
+        refusal(bc.request(kind::PUT_CHUNK, put(&locker, &a2, 1, 4))),
+        code::QUOTA
+    );
     // The chunks do not take the place of the operations.
     ra.put_secret(None, SecretType::Password, edit("v0"))
         .unwrap();
@@ -354,6 +366,72 @@ fn attachment_chunks_are_bounded_per_locker_and_counted_again_at_restart() {
     assert_eq!(
         proto::read_blob(&back.body, MAX_FRAME).unwrap(),
         vec![1; CHUNK]
+    );
+}
+
+/// Only the roles that write store chunks: a reader holds the key of an attachment and could
+/// seal another content in the place of a chunk not yet sent. Another content for a rank
+/// already held is refused, the first one stays (ADR 0100).
+#[test]
+fn a_reader_stores_no_chunk_and_a_held_chunk_is_not_replaced() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = init_data(&tmp.path().join("data"));
+    let pki_dir = tmp.path().join("pki");
+    std::fs::create_dir_all(&pki_dir).unwrap();
+    let server = Server::start(Pki::new(&pki_dir), &data);
+    let (alice, bob) = (TestMember::new(), TestMember::new());
+    server.register(&alice);
+    server.register(&bob);
+    let (a_dev, b_dev) = (alice.device(), bob.device());
+    server.connect(&b_dev).bye().unwrap();
+
+    let mut ac = server.connect(&a_dev);
+    let mut ra = R::create_locker(Arc::clone(&a_dev), AccessAuthorizer, false, "Équipe").unwrap();
+    let locker = ra.locker_id();
+    let mk = ac.member_keys(&bob.id()).unwrap();
+    ra.grant_with_proof(
+        bob.keys.clone(),
+        Role::Reader,
+        mk.devices,
+        None,
+        mk.keylog_proof,
+    )
+    .unwrap();
+    let mut ca = 0;
+    ac.sync(&mut ra, &mut ca).unwrap();
+
+    let mut bc = server.connect(&b_dev);
+    let att = [0xa1; 16];
+    assert_eq!(
+        refusal(bc.request(kind::PUT_CHUNK, put(&locker, &att, 0, 1))),
+        code::ACCESS
+    );
+    assert_eq!(
+        server
+            .running
+            .with_core(|c| c.chunk_bytes(&locker))
+            .unwrap(),
+        0
+    );
+    put_ok(&mut ac, &locker, &att, 0, 1);
+    let other = PutChunk {
+        locker,
+        attachment: att,
+        chunk: 0,
+        chunks: 1,
+        sealed: vec![0xee; CHUNK],
+    };
+    assert_eq!(
+        refusal(ac.request(kind::PUT_CHUNK, other.to_value())),
+        code::MALFORMED
+    );
+    // The reader still reads the chunk of the owner.
+    let back = bc
+        .request(kind::GET_CHUNK, proto::get_chunk_value(&locker, &att, 0))
+        .unwrap();
+    assert_eq!(
+        proto::read_blob(&back.body, MAX_FRAME).unwrap(),
+        vec![0; CHUNK]
     );
 }
 

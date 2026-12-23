@@ -60,7 +60,7 @@ impl ChunkItem {
         let f = Fields::new(v, &[1, 2, 3, 4, 5])?;
         let chunk = uint(f.req(3)?)?;
         let chunks = uint(f.req(4)?)?;
-        if chunks == 0 || chunk >= chunks {
+        if chunks == 0 || chunks > hirzla_vault::secret::MAX_CHUNKS || chunk >= chunks {
             return Err(CborError::Malformed);
         }
         Ok(ChunkItem {

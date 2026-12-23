@@ -96,7 +96,8 @@ const fr = {
     facts: ['Sans compte ni télémétrie', 'ML-KEM-1024 + ECDH P-384', 'Licence AGPL-3.0'],
     sealed: 'Coffre scellé',
     gyro: 'Suivre l’inclinaison du téléphone',
-    illustration: 'Illustration : une porte de coffre-fort hexagonale en métal sombre. Deux anneaux hexagonaux, la couche classique et la couche post-quantique, entourent un noyau orange. Au défilement, la porte se ferme, les anneaux se resserrent sans aligner leurs ouvertures, les pênes se verrouillent et le noyau passe de l’état ouvert à l’état scellé.',
+    illustrationAlt: 'Une porte de coffre-fort hexagonale en métal sombre',
+    illustration: 'Deux anneaux hexagonaux, la couche classique et la couche post-quantique, entourent un noyau orange. Au défilement, la porte se ferme, les anneaux se resserrent sans aligner leurs ouvertures, les pênes se verrouillent et le noyau passe de l’état ouvert à l’état scellé.',
     next: 'Découvrir les deux modes',
   },
 
@@ -295,7 +296,8 @@ const en: UiStrings = {
     facts: ['No account, no telemetry', 'ML-KEM-1024 + ECDH P-384', 'AGPL-3.0 licence'],
     sealed: 'Vault sealed',
     gyro: 'Follow the tilt of the phone',
-    illustration: 'Illustration: a hexagonal vault door in dark metal. Two hexagonal rings, the classical layer and the post-quantum layer, surround an orange core. As you scroll, the door closes, the rings tighten without aligning their openings, the bolts lock and the core goes from unlocked to sealed.',
+    illustrationAlt: 'A hexagonal vault door in dark metal',
+    illustration: 'Two hexagonal rings, the classical layer and the post-quantum layer, surround an orange core. As you scroll, the door closes, the rings tighten without aligning their openings, the bolts lock and the core goes from unlocked to sealed.',
     next: 'Discover the two modes',
   },
 
@@ -490,7 +492,8 @@ const es: UiStrings = {
     facts: ['Sin cuenta ni telemetría', 'ML-KEM-1024 + ECDH P-384', 'Licencia AGPL-3.0'],
     sealed: 'Bóveda sellada',
     gyro: 'Seguir la inclinación del teléfono',
-    illustration: 'Ilustración: una puerta de caja fuerte hexagonal de metal oscuro. Dos anillos hexagonales, la capa clásica y la capa poscuántica, rodean un núcleo naranja. Al desplazarse, la puerta se cierra, los anillos se estrechan sin alinear sus aberturas, los pestillos se bloquean y el núcleo pasa del estado desbloqueado al estado sellado.',
+    illustrationAlt: 'Una puerta de caja fuerte hexagonal de metal oscuro',
+    illustration: 'Dos anillos hexagonales, la capa clásica y la capa poscuántica, rodean un núcleo naranja. Al desplazarse, la puerta se cierra, los anillos se estrechan sin alinear sus aberturas, los pestillos se bloquean y el núcleo pasa del estado desbloqueado al estado sellado.',
     next: 'Descubrir los dos modos',
   },
 
@@ -685,7 +688,8 @@ const it: UiStrings = {
     facts: ['Senza account né telemetria', 'ML-KEM-1024 + ECDH P-384', 'Licenza AGPL-3.0'],
     sealed: 'Cassaforte sigillata',
     gyro: 'Seguire l’inclinazione del telefono',
-    illustration: 'Illustrazione: una porta blindata esagonale in metallo scuro. Due anelli esagonali, lo strato classico e lo strato post-quantistico, circondano un nucleo arancione. Scorrendo la pagina, la porta si chiude, gli anelli si stringono senza allineare le aperture, i chiavistelli si bloccano e il nucleo passa dallo stato sbloccato allo stato sigillato.',
+    illustrationAlt: 'Una porta blindata esagonale in metallo scuro',
+    illustration: 'Due anelli esagonali, lo strato classico e lo strato post-quantistico, circondano un nucleo arancione. Scorrendo la pagina, la porta si chiude, gli anelli si stringono senza allineare le aperture, i chiavistelli si bloccano e il nucleo passa dallo stato sbloccato allo stato sigillato.',
     next: 'Scoprire le due modalità',
   },
 
@@ -880,7 +884,8 @@ const de: UiStrings = {
     facts: ['Ohne Konto und Telemetrie', 'ML-KEM-1024 + ECDH P-384', 'Lizenz AGPL-3.0'],
     sealed: 'Tresor versiegelt',
     gyro: 'Der Neigung des Telefons folgen',
-    illustration: 'Illustration: eine sechseckige Tresortür aus dunklem Metall. Zwei sechseckige Ringe, die klassische Schicht und die Post-Quanten-Schicht, umgeben einen orangefarbenen Kern. Beim Scrollen schließt sich die Tür, die Ringe ziehen sich zusammen, ohne ihre Öffnungen auszurichten, die Riegel rasten ein und der Kern wechselt vom entsperrten in den versiegelten Zustand.',
+    illustrationAlt: 'Eine sechseckige Tresortür aus dunklem Metall',
+    illustration: 'Zwei sechseckige Ringe, die klassische Schicht und die Post-Quanten-Schicht, umgeben einen orangefarbenen Kern. Beim Scrollen schließt sich die Tür, die Ringe ziehen sich zusammen, ohne ihre Öffnungen auszurichten, die Riegel rasten ein und der Kern wechselt vom entsperrten in den versiegelten Zustand.',
     next: 'Die beiden Modi entdecken',
   },
 

@@ -1852,6 +1852,7 @@ impl Vault {
             media_type: media_type.to_owned(),
             size,
             chunks,
+            digest: Some(hirzla_crypto::util::sha384(data)),
         })
     }
 
@@ -1873,7 +1874,9 @@ impl Vault {
         Ok(())
     }
 
-    /// Reads an attachment back, checking every chunk's rank and count.
+    /// Reads an attachment back, checking every chunk's rank and count, then the size and the
+    /// digest its reference gives (§ 8.4): every reader of the locker holds the key, so the
+    /// seal alone does not tell who wrote a chunk (ADR 0100).
     ///
     /// # Errors
     /// [`VaultError::NotFound`], [`VaultError::Corrupt`].
@@ -1904,6 +1907,11 @@ impl Vault {
         }
         if u64::try_from(out.len()).ok() != Some(attachment.size) {
             return Err(VaultError::Corrupt);
+        }
+        if let Some(d) = &attachment.digest {
+            if !hirzla_crypto::util::constant_time_eq(&hirzla_crypto::util::sha384(&out), d) {
+                return Err(VaultError::Corrupt);
+            }
         }
         Ok(out)
     }
@@ -1959,6 +1967,8 @@ mod tests_keys;
 
 #[cfg(test)]
 mod tests_apps;
+#[cfg(test)]
+mod tests_attachments;
 #[cfg(test)]
 mod tests_bound;
 #[cfg(test)]
