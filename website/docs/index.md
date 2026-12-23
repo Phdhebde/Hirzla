@@ -1,6 +1,6 @@
 ---
-title: Coffre-fort de mots de passe post-quantique, libre et hors ligne
-title_seo: Hirzla · Coffre-fort de mots de passe post-quantique, libre et hors ligne
+title: Coffre-fort de mots de passe post-quantique, libre
+title_seo: Hirzla · Coffre-fort de mots de passe post-quantique, libre
 description: "Hirzla, gestionnaire de mots de passe open source (AGPL-3.0) pour Windows, macOS et Linux : chiffré en post-quantique hybride, hors ligne ou auto-hébergé."
 hide:
   - navigation

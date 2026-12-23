@@ -3,7 +3,7 @@
 
 use std::fs::{File, OpenOptions};
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::chain::{Chain, Checkpoint, CheckpointSigner, Record};
 use crate::event::Event;
@@ -39,6 +39,8 @@ pub struct AuditLog<S: CheckpointSigner> {
     chain: Chain,
     signer: S,
     file: File,
+    /// Bytes in the file.
+    size: u64,
     policy: CheckpointPolicy,
     since_checkpoint: u64,
     poisoned: bool,
@@ -66,11 +68,13 @@ impl<S: CheckpointSigner> AuditLog<S> {
             keeper: signer.keeper(),
         };
         let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
-        file.write_all(&header.to_bytes()?)?;
+        let header = header.to_bytes()?;
+        file.write_all(&header)?;
         let mut log = AuditLog {
             chain: Chain::new(log_id, signer.keeper()),
             signer,
             file,
+            size: header.len() as u64,
             policy,
             since_checkpoint: 0,
             poisoned: false,
@@ -111,8 +115,8 @@ impl<S: CheckpointSigner> AuditLog<S> {
                 allow_uncovered: true,
             },
         )?;
+        let len = u64::try_from(parsed.complete_len).map_err(|_| Error::Limit)?;
         if parsed.torn_tail {
-            let len = u64::try_from(parsed.complete_len).map_err(|_| Error::Limit)?;
             let truncate = OpenOptions::new().write(true).open(path)?;
             truncate.set_len(len)?;
             truncate.sync_all()?;
@@ -127,6 +131,7 @@ impl<S: CheckpointSigner> AuditLog<S> {
             ),
             signer,
             file,
+            size: len,
             policy,
             since_checkpoint: 0,
             poisoned: false,
@@ -156,6 +161,12 @@ impl<S: CheckpointSigner> AuditLog<S> {
     #[must_use]
     pub fn head(&self) -> (u64, EntryHash) {
         (self.chain.last_seq().unwrap_or(0), self.chain.head())
+    }
+
+    /// Size of the file, in bytes: what tells the keeper to call [`AuditLog::rotate`].
+    #[must_use]
+    pub fn size(&self) -> u64 {
+        self.size
     }
 
     /// Records `event` now and returns its sequence number: what `hirzlad` calls. An event
@@ -204,6 +215,81 @@ impl<S: CheckpointSigner> AuditLog<S> {
         Ok(cp)
     }
 
+    /// Closes the log, written at `path`, and starts the next one there: signs a last
+    /// checkpoint, renames the file to `archive`, which must not exist, and writes on in a new
+    /// log whose [`Event::LogStarted`] names this one and its last head.
+    ///
+    /// The new log is complete on disk before the first rename, so that a crash at any point
+    /// leaves nothing to repair but the last rename ([`AuditLog::finish_rotation`]).
+    ///
+    /// # Errors
+    /// [`Error::InvalidState`] on a poisoned log or an existing archive, [`Error::Io`],
+    /// [`Error::Crypto`]. After an error the log goes on in its file, unless it is poisoned.
+    pub fn rotate(&mut self, path: &Path, archive: &Path) -> Result<(), Error>
+    where
+        S: Clone,
+    {
+        if self.poisoned || archive.exists() {
+            return Err(Error::InvalidState);
+        }
+        if self.since_checkpoint > 0 {
+            self.checkpoint()?;
+        }
+        self.file.sync_all()?;
+        let new = next_path(path);
+        remove_if_present(&new)?;
+        let previous = Some((self.chain.log_id(), self.chain.head()));
+        let next = AuditLog::create(&new, self.signer.clone(), self.policy, previous)
+            .and_then(|log| {
+                log.file.sync_all()?;
+                Ok(log)
+            })
+            .and_then(|log| {
+                std::fs::rename(path, archive)?;
+                Ok(log)
+            });
+        let next = match next {
+            Ok(log) => log,
+            Err(e) => {
+                let _ = std::fs::remove_file(&new);
+                return Err(e);
+            }
+        };
+        if let Err(e) = std::fs::rename(&new, path) {
+            // Back to the state before the call; if even that fails, nothing may be written
+            // any more: the next start finishes the rotation.
+            if std::fs::rename(archive, path).is_err() {
+                self.poisoned = true;
+            } else {
+                let _ = std::fs::remove_file(&new);
+            }
+            return Err(e.into());
+        }
+        *self = next;
+        // The new log is in place and in use: a directory that cannot be flushed must not
+        // make the caller believe otherwise.
+        let _ = sync_parent(path);
+        Ok(())
+    }
+
+    /// Ends a rotation of the log at `path` that a crash interrupted: puts the new log in
+    /// place if the old one was already archived, drops it if not. To call before
+    /// [`AuditLog::open`] or [`AuditLog::create`].
+    ///
+    /// # Errors
+    /// [`Error::Io`].
+    pub fn finish_rotation(path: &Path) -> Result<(), Error> {
+        let new = next_path(path);
+        if path.exists() {
+            remove_if_present(&new)
+        } else if new.exists() {
+            std::fs::rename(&new, path)?;
+            sync_parent(path)
+        } else {
+            Ok(())
+        }
+    }
+
     fn write(&mut self, record: &Record) -> Result<(), Error> {
         let bytes = record.to_bytes()?;
         let result = self.file.write_all(&bytes).and_then(|()| {
@@ -215,6 +301,8 @@ impl<S: CheckpointSigner> AuditLog<S> {
         });
         if result.is_err() {
             self.poisoned = true;
+        } else {
+            self.size += bytes.len() as u64;
         }
         Ok(result?)
     }
@@ -226,4 +314,29 @@ fn check_policy(policy: CheckpointPolicy) -> Result<(), Error> {
     } else {
         Ok(())
     }
+}
+
+/// Where the next log is prepared during a rotation: `server.log.new` for `server.log`.
+fn next_path(path: &Path) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(".new");
+    PathBuf::from(name)
+}
+
+fn remove_if_present(path: &Path) -> Result<(), Error> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
+        _ => Ok(()),
+    }
+}
+
+/// Flushes the renames in the directory of `path` to disk, where the system supports it.
+fn sync_parent(path: &Path) -> Result<(), Error> {
+    #[cfg(unix)]
+    if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+        File::open(dir)?.sync_all()?;
+    }
+    #[cfg(not(unix))]
+    let _ = path;
+    Ok(())
 }

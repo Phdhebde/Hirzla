@@ -38,7 +38,7 @@ node tests/serve-dist.mjs   # sert dist/ avec les en-têtes de .htaccess (CSP r�
 | `npx astro check` | Types TypeScript stricts |
 | `npm run test:unit` | Générateur de mots de passe : port fidèle de `hirzla-core` (ADR 0068), entropies du tableau de l'ADR ; table des langues et des adresses |
 | `npm run size` | Budgets : site ≤ 20 Mo visé (cinq langues), échec au-delà de 50 Mo ; page ≤ 150 Ko gzip hors 3D ; scène 3D ≤ 400 Ko gzip ; image ≤ 300 Ko |
-| `npm run check:dist` | Aucun script ni style en ligne, aucune ressource tierce, aucun cookie, aucun stockage hors `hirzla-theme`, aucun appel réseau hors `api.github.com`, liens de téléchargement, un `h1`, titres ≤ 60 et descriptions ≤ 155 uniques, liens internes, `<html lang>` et `hreflang` réciproques avec `x-default` |
+| `npm run check:dist` | Aucun script ni style en ligne, aucune ressource tierce, aucun cookie, aucun stockage hors `hirzla-theme`, aucun appel réseau hors `api.github.com`, liens de téléchargement, un `h1`, titres ≤ 60 et descriptions ≤ 155 uniques, liens internes et vers la documentation, `alt` des images, `<html lang>` et `hreflang` réciproques avec `x-default` |
 | `npx html-validate "dist/**/*.html"` | Validation HTML |
 | `npx playwright test` | Pages (traductions comprises) sous la CSP réelle, sélecteur de langue, téléchargement avec et sans JavaScript, thèmes, mouvement réduit, cookies et requêtes tierces, axe-core (WCAG 2.2 AA) en clair et en sombre, bureau et mobile |
 | `npx @lhci/cli@0.17.0 autorun` | Lighthouse mobile ≥ 95 dans les quatre catégories, LCP < 2 s, CLS < 0,05 |

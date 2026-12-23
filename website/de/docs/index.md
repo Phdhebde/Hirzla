@@ -1,6 +1,6 @@
 ---
-title: Postquantensicherer Passwort-Tresor, frei und offline
-title_seo: Hirzla · Postquantensicherer Passwort-Tresor, frei und offline
+title: Postquantensicherer Passwort-Tresor, frei, offline
+title_seo: Hirzla · Postquantensicherer Passwort-Tresor, frei, offline
 description: "Hirzla, Open-Source-Passwort-Manager (AGPL-3.0) für Windows, macOS und Linux: hybrid postquantensicher verschlüsselt, offline oder selbst gehostet."
 hide:
   - navigation

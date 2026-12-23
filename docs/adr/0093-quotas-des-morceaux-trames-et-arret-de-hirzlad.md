@@ -1,10 +1,20 @@
 # ADR 0093 — Quotas des morceaux, trames avant authentification, verrou et arrêt de `hirzlad`
 
-- Statut : proposé (points 1 à 3, 6 et 7 implémentés, à confirmer par le mainteneur ;
-  points 4 et 5 et le contenu scellé du point 6 à trancher ; limite d'éléments par
-  opération du point 6 et événement d'audit du point 7 décidés par le mainteneur le
-  2026-12-02)
+- Statut : **accepté** (2026-12-23, par Claude, à qui le mainteneur a délégué les décisions
+  techniques ; ticket HIR-30). La limite d'éléments par opération du point 6 et l'événement
+  d'audit du point 7 avaient été décidés par le mainteneur le 2026-12-02
 - Date : 2026-12-02
+- Complété par : ADR 0100 (qui dépose un morceau, HIR-27), ADR 0101 (contenu scellé, HIR-33)
+
+| Point | Décision du 2026-12-23 |
+| --- | --- |
+| 1. Quota des morceaux | Confirmé, avec deux changements : **1 Gio** par casier au lieu de 4, et un plafond de **4 Gio** pour tous les casiers réunis. Implémenté |
+| 2. Trames avant `Auth` | Confirmé : 64 Kio, et 128 Kio sur le port d'administration |
+| 3. Verrou du répertoire de données | Confirmé |
+| 4. Retrait des morceaux | Option **B** (lié à une `Compact` stable), avec **D** en complément. À implémenter avec le transport des morceaux par les clients |
+| 5. Arrêt sur `SIGTERM` | Option **D** : ne rien changer |
+| 6. Budget d'éléments | Confirmé. Contenu scellé : 2^20 éléments (ADR 0101) |
+| 7. File d'administration | Confirmé : 256 échecs et 256 autres événements |
 
 ## Contexte
 
@@ -54,11 +64,19 @@ le sont pas. Le point 7 ajoute un événement au catalogue d'audit.
 ### 1. Quota des morceaux par casier (implémenté)
 
 - Le serveur compte, par casier, les octets scellés des morceaux qu'il garde (champ `box` de
-  `PutChunk`, chaque morceau une seule fois). Au-delà de **4 Gio** par casier
-  (`QUOTA_CHUNK_BYTES`), `PutChunk` est refusé avec le code 8.
-- Ce quota est **distinct** de celui du journal (`QUOTA_BYTES`, 4 Gio) : un lecteur qui le
-  remplit bloque les nouveaux fichiers joints du casier, pas les écritures de secrets.
-  Un quota commun aurait permis à un `Reader` d'empêcher les `Editor` d'écrire.
+  `PutChunk`, chaque morceau une seule fois). Au-delà de **1 Gio** par casier
+  (`QUOTA_CHUNK_BYTES`), `PutChunk` est refusé avec le code 8. La première version de ce point
+  disait 4 Gio.
+- **Plafond global (2026-12-23).** Tous les casiers réunis, le serveur garde au plus **4 Gio**
+  de morceaux (`QUOTA_CHUNK_BYTES_TOTAL`), même refus. Il les tient tous en mémoire, et tout
+  membre peut créer des casiers : un quota par casier seul ne borne rien. 1 Gio par casier
+  laisse la place à dix fichiers joints de la plus grande taille, et aucun casier ne prend à lui
+  seul tout le plafond. Un membre qui crée quatre casiers peut encore le remplir : il bloque les
+  nouveaux fichiers joints du serveur, pas les secrets, et le serveur ne tombe pas. Un quota
+  par membre et des valeurs réglables attendront que les morceaux soient lus sur le disque au
+  lieu d'être tenus en mémoire.
+- Ce quota est **distinct** de celui du journal (`QUOTA_BYTES`, 4 Gio) : qui le remplit bloque
+  les nouveaux fichiers joints du casier, pas les écritures de secrets.
 - Le compte est reconstruit à chaque démarrage depuis les enregistrements `Chunk` du
   journal : un redémarrage ne le remet pas à zéro.
 - Un morceau qui annonce un nombre total de morceaux différent de celui des morceaux déjà
@@ -94,7 +112,7 @@ le sont pas. Le point 7 ajoute un événement au catalogue d'audit.
 - `Running::stop` et `Running::wait` attendent aussi la fin des connexions : le verrou n'est
   rendu qu'une fois que plus rien ne touche le répertoire.
 
-### 4. Retrait des morceaux (à trancher)
+### 4. Retrait des morceaux (décidé : B, avec D ; à implémenter)
 
 Le serveur ne sait pas quels fichiers joints sont encore cités : la référence
 (`AttachmentRef`) est dans une version scellée d'un secret. Toute règle de retrait est donc
@@ -113,10 +131,21 @@ stabilité d'une `Compact`), garde le serveur aveugle et ne laisse aucun apparei
 d'un effacement. A est plus simple à coder mais donne à un seul rédacteur le pouvoir d'effacer
 un fichier qu'une version conservée cite encore. C est écarté sans bail.
 
-En attendant, le quota du point 1 borne la croissance : un casier ne garde pas plus de 4 Gio
-de morceaux, même si aucun n'est jamais retiré.
+**Décision (2026-12-23) : B, avec D.** Rien n'est codé maintenant, pour deux raisons :
 
-### 5. Arrêt sur `SIGTERM` (à trancher)
+- aucun client n'envoie encore de morceaux par le serveur : il n'y a rien à retirer ;
+- la liste portée par la `Compact` est un champ du corps de contrôle en clair. Un poste qui ne
+  le connaît pas rejette la `Compact`, et son état diverge de celui des autres. Le champ doit
+  donc arriver avec le lot qui fait envoyer les morceaux par les clients, dans la même version
+  du protocole.
+
+Ce lot ne doit pas être livré sans ce retrait (HIR-77). D (envois incomplets) y entre aussi : elle
+demande la date de réception de chaque morceau, que `records.log` ne garde pas encore.
+
+En attendant, les quotas du point 1 bornent la croissance : 1 Gio de morceaux par casier et
+4 Gio en tout, même si aucun n'est jamais retiré.
+
+### 5. Arrêt sur `SIGTERM` (décidé : ne rien changer)
 
 Aujourd'hui, `SIGTERM` (et `SIGINT`) arrête le processus aussitôt. Ce n'est pas une perte :
 chaque enregistrement de `records.log` et chaque événement du journal d'audit est écrit et
@@ -133,7 +162,7 @@ idempotentes, § 11.6). Le journal d'audit n'a pas d'événement d'arrêt : le d
 | C. systemd `ExecStop=hirzlad admin arreter …` | Arrêt propre par le port d'administration | Le certificat et la clé d'un administrateur doivent rester sur l'hôte du serveur, lisibles par le service : affaiblit la séparation de l'administration (ADR 0028, point 6) |
 | D. Laisser tel quel | Arrêt immédiat, sans perte (voir ci-dessus) | Une demande en cours n'a pas de réponse ; le poste la renvoie |
 
-**Recommandation** : D. L'arrêt immédiat ne perd rien et n'ajoute ni dépendance ni
+**Décision (2026-12-23)** : D. L'arrêt immédiat ne perd rien et n'ajoute ni dépendance ni
 `unsafe`. Le guide le dit (`guide-agd.md` § 5.3) et garde `hirzlad admin arreter` pour un
 arrêt propre. À reconsidérer si le catalogue d'événements gagne un événement d'arrêt signé, qui
 demanderait l'option B avec une exception écrite à la règle 6.
@@ -203,15 +232,11 @@ demanderait l'option B avec une exception écrite à la règle 6.
     `EnvelopeAdd` de 2 200 enveloppes (3,97 Mio), 19 837. La limite laisse une marge de 8.
   - `FORMAT_VERSION` ne change pas : aucun appareil n'a pu écrire une opération au-delà de
     la limite, donc aucun coffre ni journal existant n'est refusé.
-- **À trancher : le contenu scellé d'une opération (R20).** Une fois descellé, le contenu
-  (`SealedPayload`, jusqu'à 4 Mio) est décodé par chaque appareil du casier avec
-  `cbor::decode` sans budget. Un membre qui a le droit d'écrire dans un casier partagé peut
-  donc faire tenir de l'ordre de 130 à 200 Mo à chaque appareil qui lit son opération
-  (estimation, non mesurée) ; le serveur, qui ne descelle rien, n'est pas concerné. La limite
-  de 2^19 ne convient pas telle quelle : le passé causal d'une `Compact` qui remplit une
-  opération atteint, d'après le format de `PrunedPast`, de l'ordre de 540 000 éléments
-  (calcul, non mesuré). Il faut une limite propre, par exemple 2^20, et la vérifier sur les
-  plus grands `SecretBody` et `CompactPast` légitimes : non implémenté.
+- **Contenu scellé d'une opération (R20, décidé le 2026-12-23, implémenté).** Une fois
+  descellé, le contenu (`SealedPayload`, jusqu'à 4 Mio) était décodé sans budget par chaque
+  appareil du casier : environ 170 Mo mesurés pour la pire forme. La limite de 2^19 ne convient
+  pas : le passé causal d'une `Compact` qui remplit une opération atteint 546 381 éléments
+  (mesuré). Le contenu scellé a sa propre limite, 2^20 éléments : ADR 0101.
 
 ### 7. File bornée des événements d'administration pendant le scellement (implémenté)
 
@@ -240,14 +265,14 @@ demanderait l'option B avec une exception écrite à la règle 6.
 
 ## Conséquences
 
-- Un lecteur d'un casier ne peut plus remplir le serveur par des morceaux : il en range au
-  plus 4 Gio par casier où il lit, et ne bloque pas les écritures de secrets.
-- Le quota est par casier : un membre qui crée beaucoup de casiers garde de quoi consommer
-  davantage, comme pour les opérations aujourd'hui. Un quota par membre ou global est un
-  reste à faire (« quotas réglables », ADR 0028, point 11).
-- Les bornes du décodeur de `PutChunk` restent celles du protocole (2^20 morceaux, 4 Mio par
-  morceau), plus larges que celles du format (100 Mio par fichier joint, morceaux de 1 Mio,
-  `format.md` § 8.4). Les resserrer est un changement du protocole, laissé à l'option B.
+- Un membre ne peut plus remplir le serveur par des morceaux : au plus 1 Gio par casier et
+  4 Gio en tout, sans bloquer les écritures de secrets. Un lecteur n'en dépose plus aucun
+  (ADR 0100).
+- Les opérations n'ont pas de plafond global : un membre qui crée beaucoup de casiers garde de
+  quoi consommer davantage. Un quota par membre reste à faire (« quotas réglables », ADR 0028,
+  point 11).
+- Les bornes du décodeur de `PutChunk` sont celles du format depuis l'ADR 0100 (101 morceaux,
+  1 Mio de contenu bourré par morceau).
 - Un appareil qui envoie un `Auth` de plus de 64 Kio est coupé : impossible avec les clés
   actuelles ; une suite future plus lourde devra relever le plafond (constante
   `PREAUTH_MAX_FRAME`).
@@ -261,7 +286,7 @@ demanderait l'option B avec une exception écrite à la règle 6.
   refusé : chaque type a déjà une borne par tableau qui le tient sous le budget. Le contenu
   des opérations d'un `Push`, décodé ensuite, a sa propre limite : 2^19 éléments par
   opération, pour le serveur comme pour les appareils (point 6, R19). Le contenu scellé,
-  que seuls les appareils décodent, n'est pas encore borné (R20).
+  que seuls les appareils décodent, a la sienne : 2^20 (R20, ADR 0101).
 - Pendant le scellement, des échecs de connexion d'administration au-delà de 256 ne sont plus
   journalisés un à un : le journal signé en porte le nombre (`admin_events_dropped`), pas
   l'adresse source de chacun. Les connexions réussies restent journalisées jusqu'à 256.
@@ -300,9 +325,8 @@ demanderait l'option B avec une exception écrite à la règle 6.
 
 - **Compter les morceaux dans le quota du journal** (`QUOTA_BYTES`) : plus simple, mais un
   `Reader` qui remplit le quota empêche les rédacteurs d'écrire des secrets.
-- **Réserver `PutChunk` aux rédacteurs** : un `Reader` n'a pas à ajouter de fichier joint, mais
-  c'est un changement du modèle de rôles vu par le serveur, à trancher à part (`CLAUDE.md`,
-  « Quand t'arrêter et demander »).
+- **Réserver `PutChunk` aux rédacteurs** : écarté ici parce que c'est un changement du modèle
+  de rôles vu par le serveur, à trancher à part. Décidé depuis par l'ADR 0100.
 - **Plafond de trame unique abaissé pour tout le monde** : une opération de 4 Mio, un `Push`
   (16 Mio au total) ou une réponse `Ops` ont besoin du plafond du § 11.2.
 - **Verrou par caisse externe (`fs2`, `fd-lock`, `libc`)** : la bibliothèque standard le

@@ -1,5 +1,5 @@
 ---
-title: Vaults, unlocking and recovery from the command line
+title: Vaults and recovery from the command line
 description: "Create, unlock and lock a password vault with hirzla: multiple vaults, Windows Hello, Touch ID, FIDO2, recovery kit."
 ---
 

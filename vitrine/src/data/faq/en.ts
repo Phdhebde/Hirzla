@@ -167,7 +167,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Where are the encryption keys kept?',
         a: 'Only in the hirzla-core core, a process separate from the interface. The application, the extension and the command line only receive the secret requested, over an authenticated local channel.',
         detail: 'The core checks the signature of each client before answering it, and each client checks the core. The vault locks after inactivity, when the computer goes to sleep and when the session is locked; the clipboard is cleared after a copy.',
-        link: { href: `${DOCS}/decouvrir/fonctionnement/`, label: 'How Hirzla works' },
+        link: { href: `${DOCS}/securite/`, label: 'How Hirzla works' },
       },
       {
         id: 'signaler-une-vulnerabilite',
@@ -201,7 +201,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Why “hybrid” encryption?',
         a: 'Because both algorithms have to be broken to reach your secrets. If the post-quantum algorithm, which is more recent, revealed a weakness, the classical algorithm would still protect them; if a quantum computer broke the classical one, the post-quantum one would hold.',
         detail: 'The two established secrets are combined with HKDF-SHA-512, and a signature is valid only if both signatures verify. This is the approach ANSSI recommends for the post-quantum transition.',
-        link: { href: `${DOCS}/decouvrir/post-quantique/`, label: 'What hybrid means' },
+        link: { href: `${DOCS}/guides/post-quantique/`, label: 'What hybrid means' },
       },
       {
         id: 'quels-algorithmes',
@@ -242,7 +242,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Which roles can be given in a shared locker?',
         a: 'Five roles: Owner (read, write, share, manage roles), Manager (read, write, share), Editor (read, write), Reader (read) and Auditor (view the log, without any secret value).',
         detail: 'Only a more senior owner can remove an owner; removing a more senior owner requires a <strong>quorum</strong> of owners, two by default.',
-        link: { href: `${DOCS}/utiliser/partager/`, label: 'Share a locker' },
+        link: { href: `${DOCS}/equipe/casiers-partages/`, label: 'Share a locker' },
       },
       {
         id: 'serveur-lit-mes-mots-de-passe',
@@ -263,14 +263,14 @@ export const FAQ: FaqTheme[] = [
         q: 'What happens if the server goes down?',
         a: 'Nobody is blocked. Each computer keeps a full, encrypted copy of its lockers and continues to read and write; changes are merged automatically when the server comes back.',
         detail: 'The merge is deterministic: there are no conflicts to resolve by hand.',
-        link: { href: `${DOCS}/administrer/exploitation/`, label: 'Operate the server' },
+        link: { href: `${DOCS}/administrer/`, label: 'Operate the server' },
       },
       {
         id: 'appareil-perdu',
         q: 'How do I revoke a lost or stolen device?',
         a: 'From your certifying device, in the “Your devices” list: revocation removes the device from all its lockers and rotates their keys.',
         detail: 'Since version 2.1.0, the revoked device erases its shared lockers the next time it connects. This is a cooperative measure: a device that stays offline does not apply it, and revocation does not undo what has already been read. The application lists the secrets to change.',
-        link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Join a server and manage your devices' },
+        link: { href: `${DOCS}/equipe/`, label: 'Join a server and manage your devices' },
       },
       {
         id: 'journal-d-audit',

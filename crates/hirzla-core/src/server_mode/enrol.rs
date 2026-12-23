@@ -215,7 +215,7 @@ impl Enrolling {
     }
 }
 
-fn bracket(host: &str) -> String {
+pub(super) fn bracket(host: &str) -> String {
     if host.contains(':') {
         format!("[{host}]")
     } else {

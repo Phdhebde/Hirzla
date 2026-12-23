@@ -1,5 +1,5 @@
 ---
-title: Importer depuis un navigateur ou un gestionnaire (CSV)
+title: Importer depuis un navigateur ou un CSV
 description: "Importer vos mots de passe dans Hirzla depuis Chrome, Firefox, Bitwarden ou 1Password par CSV : colonnes reconnues, import, suppression du fichier."
 ---
 

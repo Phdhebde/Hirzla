@@ -35,7 +35,7 @@ Diese ADR sind nicht oder nicht vollständig entschieden:
 | 0091 | Einen Tresor löschen, Teil B (Abmeldung vom Server) | Teil A angenommen und ausgeliefert, Teil B vorgeschlagen |
 | 0093 | Kontingente und Beenden von `hirzlad` | vorgeschlagen; Punkte 1 bis 3, 6 und 7 implementiert, Punkte 4 und 5 zu entscheiden |
 | 0097 | Nicht angebundener Code, Konsistenzbeweis, Länge des Master-Passworts | Punkt 4 (12 Zeichen, vom Kern erzwungen) angenommen und implementiert; Punkte 1 bis 3 vorgeschlagen |
-| 0098 | Android: „Meinem Konto beitreten“ über den als QR-Code gelesenen Einladungslink öffnen | vorgeschlagen, nichts ist implementiert |
+| 0098 | Android: „Meinem Konto beitreten“ über den als QR-Code gelesenen Einladungslink öffnen | angenommen und implementiert; Öffnen über die Kamera und Lesen eines dichten Codes auf einem echten Telefon **nicht geprüft** |
 
 Mit Vorbehalt angenommen: 0011 und 0088 „im Grundsatz“; 0051 bis 0056 und 0061 „Empfehlung
 umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementiert: 0017, 0022
@@ -137,7 +137,9 @@ umgesetzt, vom Maintainer zu bestätigen“. Angenommen, aber nicht implementier
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Lizenz: nur AGPL 3.0 oder später, Ende der kommerziellen Lizenz | angenommen (2026-12-12), ersetzt 0074 | Eine einzige Lizenz; CLA beibehalten. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Sprachen der Oberfläche | angenommen (2026-12-12) | Französisch, Englisch, Spanisch, Italienisch, Deutsch; in 2.3.0 ausgeliefert, mobile Apps auf Französisch. |
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Spezifizierter, aber nicht angebundener Code, Konsistenzbeweis und Länge des Master-Passworts | **teilweise angenommen** | Code ohne Aufrufer aus den Builds nehmen, mindestens 12 Zeichen im Kern erzwingen. |
-| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: „Meinem Konto beitreten“ über den als QR-Code gelesenen Einladungslink öffnen | **vorgeschlagen** | Die Kamera liest den QR-Code des Rechners und öffnet Hirzla mit vorausgefülltem Link. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: „Meinem Konto beitreten“ über den als QR-Code gelesenen Einladungslink öffnen | angenommen | Die Kamera liest den QR-Code des Rechners und öffnet Hirzla mit vorausgefülltem Link. |
+| [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Das Postfach vor `Auth` lesen, ohne es zu leeren | angenommen (2026-12-23) | Ein nicht authentifizierter Peer kann die Nachricht eines Geräts nicht mehr entfernen. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Audit-Protokoll des Servers: Rotation und gruppierte Fehlschläge | angenommen (2026-12-23) | Das Protokoll wechselt ab einer bestimmten Größe die Datei; ein Unbekannter kann es nicht mehr füllen. |
 
 ## Lücken in der Nummerierung { #trous-de-numerotation }
 

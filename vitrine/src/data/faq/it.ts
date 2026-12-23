@@ -167,7 +167,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Dove sono custodite le chiavi di cifratura?',
         a: 'Solo nel nucleo hirzla-core, un processo separato dall’interfaccia. L’applicazione, l’estensione e la riga di comando ricevono solo il segreto richiesto, tramite un canale locale autenticato.',
         detail: 'Il nucleo verifica la firma di ogni client prima di rispondergli, e ogni client verifica il nucleo. La cassaforte si blocca dopo un periodo di inattività, alla sospensione e al blocco della sessione; gli appunti vengono svuotati dopo una copia.',
-        link: { href: `${DOCS}/decouvrir/fonctionnement/`, label: 'Come funziona Hirzla' },
+        link: { href: `${DOCS}/securite/`, label: 'Come funziona Hirzla' },
       },
       {
         id: 'signaler-une-vulnerabilite',
@@ -201,7 +201,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Perché una cifratura «ibrida»?',
         a: 'Perché bisogna violare entrambi gli algoritmi per arrivare ai Suoi segreti. Se l’algoritmo post-quantistico, più recente, rivelasse una debolezza, l’algoritmo classico continuerebbe a proteggere; se un computer quantistico violasse quello classico, il post-quantistico reggerebbe.',
         detail: 'I due segreti definiti vengono combinati con HKDF-SHA-512, e una firma è valida solo se entrambe le firme risultano verificate. È l’approccio raccomandato dall’ANSSI per la transizione post-quantistica.',
-        link: { href: `${DOCS}/decouvrir/post-quantique/`, label: 'Che cosa significa ibrido' },
+        link: { href: `${DOCS}/guides/post-quantique/`, label: 'Che cosa significa ibrido' },
       },
       {
         id: 'quels-algorithmes',
@@ -242,7 +242,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Quali ruoli si possono assegnare in un armadietto condiviso?',
         a: 'Cinque ruoli: Proprietario (leggere, scrivere, condividere, gestire i ruoli), Gestore (leggere, scrivere, condividere), Editor (leggere, scrivere), Lettore (leggere) e Revisore (consultare il registro, senza alcun valore di segreto).',
         detail: 'Solo un proprietario con maggiore anzianità può rimuovere un proprietario; rimuovere un proprietario con maggiore anzianità richiede un <strong>quorum</strong> di proprietari, due per impostazione predefinita.',
-        link: { href: `${DOCS}/utiliser/partager/`, label: 'Condividere un armadietto' },
+        link: { href: `${DOCS}/equipe/casiers-partages/`, label: 'Condividere un armadietto' },
       },
       {
         id: 'serveur-lit-mes-mots-de-passe',
@@ -263,14 +263,14 @@ export const FAQ: FaqTheme[] = [
         q: 'Che cosa succede se il server smette di funzionare?',
         a: 'Nessuno resta bloccato. Ogni postazione conserva una copia completa e cifrata dei propri armadietti e continua a leggere e a scrivere; le modifiche si uniscono automaticamente quando il server torna disponibile.',
         detail: 'L’unione è deterministica: non ci sono conflitti da risolvere a mano.',
-        link: { href: `${DOCS}/administrer/exploitation/`, label: 'Gestire il server in esercizio' },
+        link: { href: `${DOCS}/administrer/`, label: 'Gestire il server in esercizio' },
       },
       {
         id: 'appareil-perdu',
         q: 'Come si revoca un dispositivo perso o rubato?',
         a: 'Dal Suo dispositivo di certificazione, nell’elenco «I Suoi dispositivi»: la revoca rimuove il dispositivo da tutti i suoi armadietti e fa ruotare le relative chiavi.',
         detail: 'Dalla versione 2.1.0, il dispositivo revocato cancella i propri armadietti condivisi alla connessione successiva. È una misura cooperativa: un dispositivo rimasto offline non la applica, e la revoca non elimina ciò che è già stato letto. L’applicazione elenca i segreti da cambiare.',
-        link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Collegarsi a un server e gestire i propri dispositivi' },
+        link: { href: `${DOCS}/equipe/`, label: 'Collegarsi a un server e gestire i propri dispositivi' },
       },
       {
         id: 'journal-d-audit',

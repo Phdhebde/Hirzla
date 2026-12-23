@@ -1,5 +1,5 @@
 ---
-title: Aus einem Browser oder Passwort-Manager importieren (CSV)
+title: Aus Browser oder Passwort-Manager importieren (CSV)
 description: "Passwörter per CSV aus Chrome, Firefox, Bitwarden oder 1Password in Hirzla importieren: erkannte Spalten, Import, Löschen der Datei."
 ---
 

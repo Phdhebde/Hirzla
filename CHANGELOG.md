@@ -10,6 +10,20 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Fichiers joints et format du coffre (ADR 0093, 0100, 0101)
+
+- La référence d'un **fichier joint** porte maintenant l'empreinte de son contenu : un contenu
+  remplacé par une autre personne du casier est refusé à la lecture (HIR-27). C'est la
+  **version 6** du format. Un coffre y passe au premier fichier joint ajouté (import KeePass ou
+  import d'un casier) ; une version antérieure de Hirzla ne l'ouvre plus ensuite. Les coffres
+  existants s'ouvrent sans changement.
+- **Casiers partagés** : mettez à jour tous les postes. Un poste plus ancien ne voit pas les
+  modifications d'un secret qui porte un tel fichier joint.
+- Serveur : seuls les rôles qui écrivent peuvent déposer un fichier joint. Quota de 1 Gio par
+  casier (4 Gio avant) et de 4 Gio pour tout le serveur (HIR-30).
+- Le contenu d'une opération reçue est décodé dans une limite fixe : un membre d'un casier
+  partagé ne peut plus faire réserver autant de mémoire aux postes des autres (HIR-33).
+
 ### Mot de passe maître : 12 caractères au moins, tenus par le noyau (ADR 0097)
 
 - Le noyau refuse un **nouveau** mot de passe maître de moins de 12 caractères, à la création
@@ -45,6 +59,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - Le service de saisie automatique refuse un formulaire dont l'identifiant et le mot de
   passe n'appartiennent pas à la même page, et une réponse ne va plus à une demande qui a
   remplacé celle que vous aviez à l'écran.
+- **Rejoindre un compte par le code QR** (ADR 0098, HIR-19) : Hirzla se déclare au système pour
+  ouvrir les liens `hirzla-invitation:`. L'appareil photo qui lit le code affiché par le poste
+  peut alors ouvrir « Rejoindre mon compte », lien prérempli ; rien ne part avant
+  « Continuer ». Non vérifié sur un téléphone réel : si l'appareil photo ne propose pas Hirzla,
+  copiez le texte lu et collez-le, comme avant.
+- « Rejoindre mon compte » affiche l'adresse du serveur désigné par le lien, collé ou reçu.
 - Passe d'interface (HIR-75) :
   - l'écran **« Supprimer ce coffre »** se lit depuis le haut, comme les autres formulaires ;
   - une **action destructrice** est une pilule à contour rouge, plus un simple texte ;
@@ -54,6 +74,22 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
     recherche. ») au lieu d'inviter à ajouter un premier identifiant ;
   - un secret **sans identifiant** n'affiche plus de ligne « Identifiant » vide avec un
     bouton de copie.
+
+### Serveur `hirzlad`
+
+- **Rotation du journal d'audit** (ADR 0102, HIR-28) : au-delà de 64 Mio
+  (`--audit-file-max-mib`, 1 à 1 024), `audit/server.log` est fermé sous le nom
+  `server-<date>-<identifiant>.log` et un nouveau journal lui fait suite. Le serveur ne supprime
+  jamais un fichier fermé : archivez-les hors du serveur. Un script qui ne lit que `server.log`
+  doit aussi lire les fichiers fermés ; les séquences repartent à 0 dans chaque fichier.
+- **Échecs d'authentification regroupés** : au-delà de 8 en 10 minutes pour une même source ou
+  un même appareil, ils sont comptés dans un seul événement, `authentication_failures_grouped`
+  (4) ou `admin_login_failures_grouped` (46). Un inconnu ne peut plus remplir le journal.
+- `hirzla-audit-verify` accepte plusieurs journaux, du plus ancien au plus récent, et vérifie que
+  chacun continue le précédent. **Mettez-le à jour avec le serveur** : une version antérieure
+  refuse un journal qui contient les nouveaux événements.
+- **Boîte aux lettres** (ADR 0099, HIR-26) : un pair non authentifié ne peut plus retirer le
+  message destiné à un appareil. Les postes déjà installés n'ont rien à changer.
 
 ### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
 

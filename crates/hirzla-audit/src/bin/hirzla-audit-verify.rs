@@ -14,8 +14,8 @@ use std::process::ExitCode;
 use hirzla_audit::export::{cef, json, syslog};
 use hirzla_audit::field::{EntryHash, KeyFingerprint, LockerId};
 use hirzla_audit::{
-    encode_file, redact, verify_file, Checkpoint, Error, Keeper, KnownHead, Record, Scope,
-    VerifyOptions,
+    encode_file, previous_log, redact, verify_continuation, verify_file, Checkpoint, Error, Keeper,
+    KnownHead, ParsedFile, Record, Report, Scope, VerifyOptions,
 };
 use hirzla_crypto::sign::{VerifyingKey, VERIFYING_KEY_LEN};
 
@@ -47,12 +47,15 @@ struct Args {
     lockers: Vec<LockerId>,
     export: Option<Format>,
     syslog_host: String,
-    log: PathBuf,
+    /// Oldest first: each one continues the one before.
+    logs: Vec<PathBuf>,
 }
 
 enum Failure {
     Usage(String),
     Invalid(Error),
+    /// One of several logs is refused.
+    InvalidFile(PathBuf, Error),
 }
 
 /// A usage or read error, by the key of its message.
@@ -85,13 +88,11 @@ fn parse_args(raw: Vec<OsString>) -> Result<Args, Failure> {
     let mut lockers = Vec::new();
     let mut export = None;
     let mut syslog_host = "-".to_owned();
-    let mut log = None;
+    let mut logs = Vec::new();
     let mut it = raw.into_iter();
     while let Some(arg) = it.next() {
         let Some(a) = arg.to_str() else {
-            if log.replace(PathBuf::from(arg)).is_some() {
-                return Err(usage("usage.one_log"));
-            }
+            logs.push(PathBuf::from(arg));
             continue;
         };
         let mut value = || it.next().ok_or_else(|| usage("usage.missing_value"));
@@ -142,22 +143,31 @@ fn parse_args(raw: Vec<OsString>) -> Result<Args, Failure> {
                     .map_err(|_| usage("usage.syslog_ascii"))?;
             }
             s if s.starts_with('-') => return Err(usage("usage.unknown_option")),
-            _ => {
-                if log.replace(PathBuf::from(arg)).is_some() {
-                    return Err(usage("usage.one_log"));
-                }
-            }
+            _ => logs.push(PathBuf::from(arg)),
+        }
+    }
+    let key = key.ok_or_else(|| usage("usage.key_required"))?;
+    if logs.is_empty() {
+        return Err(usage("usage.missing_log"));
+    }
+    if logs.len() > 1 {
+        // A bare head does not say which log it belongs to; a native file holds one log.
+        if !known_heads.is_empty() {
+            return Err(usage("usage.known_head_one_log"));
+        }
+        if export == Some(Format::Native) {
+            return Err(usage("usage.native_one_log"));
         }
     }
     Ok(Args {
-        key: key.ok_or_else(|| usage("usage.key_required"))?,
+        key,
         keeper,
         known_checkpoints,
         known_heads,
         lockers,
         export,
         syslog_host,
-        log: log.ok_or_else(|| usage("usage.missing_log"))?,
+        logs,
     })
 }
 
@@ -173,35 +183,15 @@ fn known_checkpoint(bytes: &[u8]) -> Result<Checkpoint, Error> {
     }
 }
 
-fn run(args: &Args) -> Result<(), Failure> {
-    let key_bytes = read_binary_or_hex(&args.key, Some(VERIFYING_KEY_LEN))?;
-    let key = VerifyingKey::from_bytes(&key_bytes).map_err(|_| usage("usage.invalid_key"))?;
-    let mut known = args.known_heads.clone();
-    for path in &args.known_checkpoints {
-        let bytes = read_binary_or_hex(path, None)?;
-        let cp = known_checkpoint(&bytes).map_err(Failure::Invalid)?;
-        known.push(KnownHead::from_checkpoint(&cp, &key, args.keeper).map_err(Failure::Invalid)?);
-    }
-    let log = std::fs::read(&args.log).map_err(|_| usage("usage.unreadable_log"))?;
-    let options = VerifyOptions {
-        key: &key,
-        keeper: args.keeper,
-        known: &known,
-        allow_uncovered: false,
-    };
-    let (parsed, report) = verify_file(&log, &options).map_err(Failure::Invalid)?;
-
-    let partial = match report.anchor {
-        Some(seq) => trf("summary.partial", &[("seq", &seq)]),
-        None => String::new(),
-    };
-    let summary = trf(
+/// What a verified log is, for the reader.
+fn summary(key: &VerifyingKey, parsed: &ParsedFile, report: &Report, known: u64) -> String {
+    let mut text = trf(
         "summary",
         &[
             ("log", &report.log_id),
             // A fixed word of the log format (`server`, `device`), not translated.
             ("keeper", &report.keeper.name()),
-            ("fingerprint", &KeyFingerprint::of(&key)),
+            ("fingerprint", &KeyFingerprint::of(key)),
             ("first", &report.first_seq),
             ("last", &report.last_seq),
             ("visible", &report.entries),
@@ -209,32 +199,103 @@ fn run(args: &Args) -> Result<(), Failure> {
             ("checkpoints", &report.checkpoints),
             ("last_checkpoint", &report.last_checkpoint),
             ("head", &report.head),
-            (
-                "known_checked",
-                &(known.len() as u64 - report.known_unchecked),
-            ),
+            ("known_checked", &(known - report.known_unchecked)),
             ("known_unchecked", &report.known_unchecked),
             ("regressions", &report.time_regressions),
         ],
-    ) + &partial;
+    );
+    if let Some((log, _)) = previous_log(&parsed.records) {
+        text += &trf("summary.continues", &[("log", &log)]);
+    }
+    if let Some(seq) = report.anchor {
+        text += &trf("summary.partial", &[("seq", &seq)]);
+    }
+    text
+}
+
+fn run(args: &Args) -> Result<(), Failure> {
+    let key_bytes = read_binary_or_hex(&args.key, Some(VERIFYING_KEY_LEN))?;
+    let key = VerifyingKey::from_bytes(&key_bytes).map_err(|_| usage("usage.invalid_key"))?;
+    // Each checkpoint goes to the log it names.
+    let mut checkpoints = Vec::new();
+    for path in &args.known_checkpoints {
+        let bytes = read_binary_or_hex(path, None)?;
+        let cp = known_checkpoint(&bytes).map_err(Failure::Invalid)?;
+        let head = KnownHead::from_checkpoint(&cp, &key, args.keeper).map_err(Failure::Invalid)?;
+        checkpoints.push((cp.log_id, head));
+    }
+    let mut verified: Vec<(ParsedFile, Report)> = Vec::new();
+    let mut summaries = String::new();
+    for path in &args.logs {
+        let refused = |e| match args.logs.len() {
+            1 => Failure::Invalid(e),
+            _ => Failure::InvalidFile(path.clone(), e),
+        };
+        let bytes = std::fs::read(path).map_err(|_| usage("usage.unreadable_log"))?;
+        let header = hirzla_audit::verify::parse_header(&bytes).map_err(refused)?;
+        let mut known = args.known_heads.clone();
+        known.extend(
+            checkpoints
+                .iter()
+                .filter(|(log, _)| *log == header.log_id)
+                .map(|(_, head)| *head),
+        );
+        let options = VerifyOptions {
+            key: &key,
+            keeper: args.keeper,
+            known: &known,
+            allow_uncovered: false,
+        };
+        let (parsed, report) = verify_file(&bytes, &options).map_err(refused)?;
+        if let Some((_, previous)) = verified.last() {
+            verify_continuation(previous, &parsed.records).map_err(refused)?;
+            summaries.push('\n');
+        }
+        summaries += &summary(&key, &parsed, &report, known.len() as u64);
+        verified.push((parsed, report));
+    }
+    // A checkpoint of a log that is not here proves nothing about these: refused, never
+    // ignored, since the log it names may have been replaced.
+    if checkpoints
+        .iter()
+        .any(|(log, _)| verified.iter().all(|(_, r)| r.log_id != *log))
+    {
+        return Err(Failure::Invalid(Error::KnownLogMissing));
+    }
 
     let Some(format) = args.export else {
         let mut out = std::io::stdout().lock();
-        out.write_all(summary.as_bytes())
+        out.write_all(summaries.as_bytes())
             .map_err(|_| usage("usage.write_failed"))?;
         return Ok(());
     };
-    eprint!("{summary}");
+    eprint!("{summaries}");
+    let mut out: Vec<u8> = Vec::new();
+    for (parsed, _) in verified {
+        export(args, format, parsed, &mut out)?;
+    }
+    std::io::stdout()
+        .lock()
+        .write_all(&out)
+        .map_err(|_| usage("usage.write_failed"))
+}
+
+/// Appends a verified log to `out` in `format`.
+fn export(
+    args: &Args,
+    format: Format,
+    parsed: ParsedFile,
+    out: &mut Vec<u8>,
+) -> Result<(), Failure> {
     let records = if args.lockers.is_empty() {
         parsed.records
     } else {
         redact(&parsed.records, &Scope::Lockers(args.lockers.clone())).map_err(Failure::Invalid)?
     };
     let log_id = parsed.header.log_id;
-    let mut out: Vec<u8> = Vec::new();
     match format {
         Format::Native => {
-            out = encode_file(parsed.header, &records).map_err(Failure::Invalid)?;
+            out.extend(encode_file(parsed.header, &records).map_err(Failure::Invalid)?);
         }
         Format::Json => {
             for r in &records {
@@ -275,10 +336,7 @@ fn run(args: &Args) -> Result<(), Failure> {
             }
         }
     }
-    std::io::stdout()
-        .lock()
-        .write_all(&out)
-        .map_err(|_| usage("usage.write_failed"))
+    Ok(())
 }
 
 /// The message for a refusal, in the current language. Sequence numbers locate the fault;
@@ -300,6 +358,8 @@ fn explain(e: Error) -> String {
         Error::EmptyLog => tr("invalid.empty"),
         Error::Uncovered(s) => at("invalid.uncovered", s),
         Error::KnownCheckpointMissing(s) => at("invalid.known_missing", s),
+        Error::NotContinued => tr("invalid.not_continued"),
+        Error::KnownLogMissing => tr("invalid.known_log_missing"),
         _ => tr("invalid.unknown"),
     }
 }
@@ -320,6 +380,16 @@ fn main() -> ExitCode {
         }
         Err(Failure::Invalid(e)) => {
             eprintln!("{}", trf("invalid_log", &[("reason", &explain(e))]));
+            ExitCode::from(1)
+        }
+        Err(Failure::InvalidFile(path, e)) => {
+            eprintln!(
+                "{}",
+                trf(
+                    "invalid_log_file",
+                    &[("file", &path.display()), ("reason", &explain(e))]
+                )
+            );
             ExitCode::from(1)
         }
     }

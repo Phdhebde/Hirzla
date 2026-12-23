@@ -98,8 +98,10 @@ tamaño de `records.log` en el disco.
     variantes PKCS#11 y TPM solo existen como interfaz, sin opción para elegirlas (ADR 0028).
 
 !!! warning "Limitación"
-    **Sin rotación del registro de auditoría.** `audit/server.log` crece sin fin; el servidor
-    nunca lo divide. No lo trunque a mano: la cadena se rompería.
+    **Sin rotación del registro de auditoría en la versión 2.3.0.** `audit/server.log` crece sin
+    fin. No lo trunque a mano: la cadena se rompería. La próxima versión cierra el archivo a
+    partir de cierto tamaño y abre otro ([Registro de auditoría](audit.md)); nunca elimina los
+    archivos cerrados.
 
 !!! warning "Limitación"
     **Sin gestión de las cuentas tras su creación.** Ningún comando lista, desactiva o elimina

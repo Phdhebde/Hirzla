@@ -17,11 +17,13 @@ use hirzla_vault::cbor::{
     Value,
 };
 use hirzla_vault::model::{lens, DeviceCert, Id16, MemberKeys, OpId};
+use hirzla_vault::secret::MAX_CHUNKS;
 
 use zeroize::Zeroize;
 
 use super::NetError;
 use crate::control::DeviceRevocation;
+use crate::exchange::MAX_CHUNK_BOX;
 use crate::wire::OpItem;
 
 /// ALPN of the protocol (§ 11.1).
@@ -890,19 +892,20 @@ impl PutChunk {
         ])
     }
 
-    /// Strict decoding.
+    /// Strict decoding, within the bounds of the format (`format.md` § 8.4): the chunks of the
+    /// largest attachment, one full sealed chunk (ADR 0100).
     ///
     /// # Errors
     /// [`NetError::Malformed`].
     pub fn from_value(v: &Value) -> Result<Self, NetError> {
         let f = Fields::new(v, &[1, 2, 3, 4, 5])?;
-        let chunks = uint_in(f.req(4)?, 1..=1 << 20)?;
+        let chunks = uint_in(f.req(4)?, 1..=MAX_CHUNKS)?;
         Ok(PutChunk {
             locker: id(f.req(1)?)?,
             attachment: id(f.req(2)?)?,
             chunk: uint_in(f.req(3)?, 0..=chunks - 1)?,
             chunks,
-            sealed: bytes(f.req(5)?, MAX_OP)?,
+            sealed: bytes(f.req(5)?, MAX_CHUNK_BOX)?,
         })
     }
 }
@@ -1588,6 +1591,29 @@ pub fn empty() -> Value {
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
+
+    /// `PutChunk` takes what the format can seal, nothing larger (ADR 0100).
+    #[test]
+    fn a_chunk_beyond_the_format_is_refused() {
+        let put = |chunk: u64, chunks: u64, len: usize| {
+            PutChunk::from_value(
+                &PutChunk {
+                    locker: [1; 16],
+                    attachment: [2; 16],
+                    chunk,
+                    chunks,
+                    sealed: vec![0; len],
+                }
+                .to_value(),
+            )
+        };
+        assert_eq!(MAX_CHUNKS, 101, "100 MiB in chunks of 1,048,572 bytes");
+        assert!(put(100, 101, MAX_CHUNK_BOX).is_ok());
+        assert!(put(0, 102, 1).is_err());
+        assert!(put(101, 101, 1).is_err());
+        assert!(put(0, 0, 1).is_err());
+        assert!(put(0, 1, MAX_CHUNK_BOX + 1).is_err());
+    }
 
     #[test]
     fn policy_locker_messages() {
