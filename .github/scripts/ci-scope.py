@@ -7,8 +7,10 @@ A changed file belongs to the workspace package whose directory holds it. A pack
 affected when it changed or when it depends, directly or not, on a package that changed
 (dependencies, dev-dependencies and build-dependencies alike, read from the manifests).
 Each job runs when one of the packages it builds is affected or when one of its own paths
-changed. A file that no rule knows runs everything: forgetting a job is worse than running
-one for nothing.
+changed. The iOS job is the exception (HIR-69): it runs only when the iOS application itself
+changed; what another crate breaks there shows on the push to dev, which runs every job.
+A file that no rule knows runs everything: forgetting a job is worse than running one for
+nothing.
 
 Writes `name=true|false` lines and `packages=...` (cargo -p arguments, or --workspace) to
 $GITHUB_OUTPUT, and a table to $GITHUB_STEP_SUMMARY. Standard library only.
@@ -41,6 +43,7 @@ NO_JOB = (
     "docs/",
     "website/",
     "brand/",
+    "vitrine/",  # vitrine.yml builds and checks it
     "fuzz/",
     ".gitignore",
     ".gitattributes",
@@ -81,7 +84,6 @@ PACKAGE_JOBS = {
     "tpm": {"hirzla-keystore"},
     "fido2": {"hirzla-keystore", "hirzla-core"},
     "android": {"hirzla-mobile-core", "hirzla-mobile", "hirzla-mobile-vaults"},
-    "ios": {"hirzla-ios"},
     "extension": {"hirzla-core", "hirzla-cli", "hirzla-native-host"},
     "reproducible": {
         "hirzla-core",
@@ -90,6 +92,11 @@ PACKAGE_JOBS = {
         "hirzla-native-host",
         "hirzla-desktop",
     },
+}
+
+# Jobs that run only when one of these packages changed itself, not through a dependency.
+DIRECT_JOBS = {
+    "ios": {"hirzla-ios"},
 }
 
 JOBS = (
@@ -197,6 +204,9 @@ def scope(files: list[str]) -> tuple[dict[str, bool], list[str], list[str]]:
     run["rust"] = bool(affected)
     for job, needs in PACKAGE_JOBS.items():
         if affected & needs:
+            run[job] = True
+    for job, needs in DIRECT_JOBS.items():
+        if changed & needs:
             run[job] = True
     return run, sorted(affected), []
 
