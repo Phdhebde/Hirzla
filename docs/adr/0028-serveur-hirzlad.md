@@ -147,7 +147,8 @@ répertoire de données v2, enregistrements 7 à 10, purge différée) ; effacem
 `late` après 30 jours ; preuves pour une tête antérieure (`size`) ; remontée des journaux d'audit
 des appareils (`evenements.md` § 7.2, message non spécifié) ; export SIEM (ADR 0022) ; quotas et
 limites de débit réglables (quota des morceaux de fichiers joints par casier ajouté, non
-réglable : ADR 0093 ; retrait des morceaux : ADR 0093, point 4) ; rotation du journal d'audit ;
+réglable : ADR 0093 ; retrait des morceaux : ADR 0093, point 4) ; ~~rotation du journal d'audit~~
+(fait, ADR 0102) ;
 ~~verrou sur le répertoire de données~~ (ADR 0093, point 3).
 
 ## Conséquences

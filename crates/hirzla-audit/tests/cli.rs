@@ -8,7 +8,7 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 use common::server_log;
-use hirzla_audit::{encode_file, Record};
+use hirzla_audit::{encode_file, AuditLog, CheckpointPolicy, Record};
 use hirzla_crypto::sign::ServerSigningKey;
 
 /// Runs the verifier in French, the reference language the assertions are written in.
@@ -219,7 +219,6 @@ fn usage_errors_exit_two() {
             "xml".as_ref(),
             os(&f.log),
         ],
-        vec!["--key".as_ref(), os(&f.key), os(&f.log), os(&f.log)],
         vec!["--key".as_ref(), os(&f.key), "missing.log".as_ref()],
     ] {
         let out = run(&args);
@@ -285,4 +284,79 @@ fn exports_after_verification() {
     ]);
     assert_eq!(out.status.code(), Some(1));
     assert!(out.stdout.is_empty());
+}
+
+/// Logs of a rotation: verified together, oldest first, each one the continuation of the one
+/// before; a missing, reordered or cut log is refused.
+#[test]
+fn rotated_logs_verify_as_one_chain() {
+    let dir = tempfile::tempdir().unwrap();
+    let signer = ServerSigningKey::generate().unwrap();
+    let key = dir.path().join("server.pub");
+    std::fs::write(&key, signer.verifying_key().as_bytes()).unwrap();
+    let current = dir.path().join("server.log");
+    let mut log = AuditLog::create(&current, &signer, CheckpointPolicy::default(), None).unwrap();
+    let mut files = Vec::new();
+    let mut first_checkpoint = None;
+    for i in 0..2u64 {
+        log.emit(common::server_event(i)).unwrap();
+        first_checkpoint.get_or_insert(log.checkpoint().unwrap());
+        log.emit(common::server_event(i)).unwrap();
+        let closed = dir.path().join(format!("closed-{i}.log"));
+        log.rotate(&current, &closed).unwrap();
+        files.push(closed);
+    }
+    files.push(current);
+    let run_with = |options: &[&std::ffi::OsStr], logs: &[&std::path::PathBuf]| {
+        let mut args: Vec<&std::ffi::OsStr> = vec!["--key".as_ref(), os(&key)];
+        args.extend(options);
+        args.extend(logs.iter().map(|p| os(p)));
+        run(&args)
+    };
+    let [a, b, c] = [&files[0], &files[1], &files[2]];
+
+    let out = run_with(&[], &[a, b, c]);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(text.matches("Journal valide.").count(), 3);
+    assert_eq!(text.matches("Fait suite à").count(), 2);
+    // Each one alone too.
+    assert_eq!(run_with(&[], &[b]).status.code(), Some(0));
+    for (logs, file) in [(&[a, c][..], "server.log"), (&[b, a], "closed-0.log")] {
+        let out = run_with(&[], logs);
+        assert_eq!(out.status.code(), Some(1));
+        let err = String::from_utf8(out.stderr).unwrap();
+        assert!(
+            err.contains(file) && err.contains("ne continue pas"),
+            "{err}"
+        );
+    }
+
+    // A checkpoint kept outside is looked up in the log it names; that log must be given.
+    let cp = dir.path().join("cp.bin");
+    std::fs::write(&cp, first_checkpoint.unwrap().to_bytes().unwrap()).unwrap();
+    let known: [&std::ffi::OsStr; 2] = ["--known-checkpoint".as_ref(), os(&cp)];
+    let out = run_with(&known, &[a, b, c]);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(String::from_utf8(out.stdout)
+        .unwrap()
+        .contains("Têtes connues    : 1 vérifiées"));
+    let out = run_with(&known, &[b, c]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8(out.stderr)
+        .unwrap()
+        .contains("n'est pas parmi les fichiers"));
+
+    // Exports follow each other; what holds for one log only is refused.
+    let out = run_with(&["--export".as_ref(), "json".as_ref()], &[a, b, c]);
+    assert_eq!(out.status.code(), Some(0));
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(text.matches("\"event\":\"log_started\"").count(), 3);
+    let head = format!("1:{}", "00".repeat(32));
+    for options in [
+        ["--export", "native"].map(std::ffi::OsStr::new),
+        ["--known-head", &head].map(std::ffi::OsStr::new),
+    ] {
+        assert_eq!(run_with(&options, &[a, b]).status.code(), Some(2));
+    }
 }

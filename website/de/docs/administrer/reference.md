@@ -89,6 +89,11 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | nein | 4 | 1 bis 65 536, höchstens `--admin-max-connections`. |
 | `--late-retention-days JOURS` | nein | 30 | 8 bis 365, in Ziffern (1 bis 3). |
 
+!!! info "Nächste Version"
+
+    `--audit-file-max-mib N`: Größe in MiB, ab der das Audit-Protokoll die Datei wechselt. 1 bis
+    1 024, Standard 64 ([Audit-Protokoll](audit.md)).
+
 Die Grenzen werden vor jedem Lesen eines Schlüssels und jedem Öffnen eines Ports geprüft. Beim
 Start zeigt `hirzlad` die Lauschadressen, den versiegelten Zustand, die Aufbewahrung verspäteter
 Operationen und die angewendeten Grenzen an. Der Prozess läuft bis `hirzlad admin arreter` oder
@@ -164,6 +169,13 @@ Kontrollpunkt abgedeckt. Öffnet keine Verbindung und schreibt nur auf seine Sta
 | `--syslog-host NOM` | nein | Feld HOSTNAME der syslog-Nachrichten, standardmäßig `-`. |
 | `-h`, `--help` | nein | Zeigt die Hilfe an. |
 
+!!! info "Nächste Version"
+
+    Mehrere Protokolle können nacheinander angegeben werden, vom ältesten zum neuesten:
+    `hirzla-audit-verify --key FICHIER [options] JOURNAL...`. `--known-checkpoint` gilt für das
+    Protokoll, das der Kontrollpunkt nennt; es muss unter den angegebenen Dateien sein.
+    `--known-head` und `--export native` lassen nur ein Protokoll zu.
+
 | Exit-Code | Bedeutung |
 | --- | --- |
 | 0 | Gültiges Protokoll (oder Hilfe angezeigt). |
@@ -183,6 +195,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Versiegelte Datensätze. |
 | `records.log.tmp` | Laufendes Neuschreiben, beim Start gelöscht, falls noch vorhanden. |
 | `audit/server.log` | Audit-Protokoll, im Klartext. |
+| `audit/server-*.log` | Durch die Rotation geschlossene Audit-Protokolle, im Klartext (nächste Version). |
 | `hirzlad.lock` | Exklusive Sperre; während des Betriebs nicht löschen. |
 
 Version des Verzeichnisses: 5 bis Version 2.2.0; 6 seit 2.3.0, ab der Registrierung des

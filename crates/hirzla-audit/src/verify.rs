@@ -8,7 +8,8 @@ use std::collections::BTreeMap;
 use hirzla_crypto::sign::VerifyingKey;
 
 use crate::cbor::{self, Fields, Value};
-use crate::chain::{check_placement, Checkpoint, Keeper, Record, VERSION};
+use crate::chain::{check_placement, Checkpoint, Entry, Keeper, Record, VERSION};
+use crate::event::Event;
 use crate::field::{EntryHash, LockerId, LogId};
 use crate::Error;
 
@@ -67,6 +68,14 @@ impl Header {
     pub fn to_bytes(self) -> Result<Vec<u8>, Error> {
         cbor::encode(&self.to_value())
     }
+}
+
+/// Reads the header of a file, alone: which log it is, before verifying it.
+///
+/// # Errors
+/// The decoding errors of [`Error`].
+pub fn parse_header(bytes: &[u8]) -> Result<Header, Error> {
+    Header::from_value(&cbor::decode_one(bytes)?.0)
 }
 
 /// Encodes a whole file.
@@ -363,6 +372,37 @@ pub fn verify_records(
         anchor,
         time_regressions,
     })
+}
+
+/// The log and last head that this one continues, as its first entry states them (`None`: the
+/// first log of its keeper, a partial export, or a hidden first entry).
+#[must_use]
+pub fn previous_log(records: &[Record]) -> Option<(LogId, EntryHash)> {
+    match records.first() {
+        Some(Record::Entry(Entry {
+            seq: 0,
+            event:
+                Event::LogStarted {
+                    previous_log: Some(log),
+                    previous_head: Some(head),
+                },
+            ..
+        })) => Some((*log, *head)),
+        _ => None,
+    }
+}
+
+/// Checks that a verified log is the one that followed `previous`, verified too: no log was
+/// removed between them, and `previous` was not cut at its end (`docs/evenements.md` § 7.3).
+///
+/// # Errors
+/// [`Error::NotContinued`].
+pub fn verify_continuation(previous: &Report, records: &[Record]) -> Result<(), Error> {
+    if previous_log(records) == Some((previous.log_id, previous.head)) {
+        Ok(())
+    } else {
+        Err(Error::NotContinued)
+    }
 }
 
 fn next_link(cur: Option<(u64, EntryHash)>) -> Result<(u64, EntryHash), Error> {

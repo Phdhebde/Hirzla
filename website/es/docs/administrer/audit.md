@@ -49,6 +49,24 @@ fallo `expired`. El catálogo completo está en
 Vigile con prioridad: `admin_login_failed`, `admin_events_dropped`, las ráfagas de
 `authentication_failed` y cualquier `admin_login` inesperado.
 
+!!! info "Próxima versión"
+
+    **Rotación** (ADR 0102). A partir de 64 MiB (opción `--audit-file-max-mib`), el servidor
+    cierra `server.log`, lo renombra `audit/server-<fecha>-<identificador>.log` y empieza un nuevo
+    `server.log`, cuya primera entrada nombra el anterior y su última cabeza. Las secuencias
+    vuelven a empezar en 0. **El servidor nunca elimina un archivo cerrado**: cópielos fuera del
+    servidor y elimínelos después según su plazo de conservación.
+
+    **Fallos agrupados.** A partir de 8 fallos en 10 minutos para un mismo origen o un mismo
+    dispositivo, los siguientes se cuentan en un único evento:
+
+    | Código | Evento | Qué hacer |
+    | --- | --- | --- |
+    | 4 | `authentication_failures_grouped` | Con `ip`: limite o bloquee el origen en el cortafuegos, o corrija el equipo. Con `device`: localice ese dispositivo, revocado o caducado. Sin ninguno de los dos: ataque desde más de 256 orígenes, filtre antes del servidor. |
+    | 46 | `admin_login_failures_grouped` | Siempre anormal: el puerto de administración solo debe ser accesible desde los equipos de administración. |
+
+    Vigile también el espacio en disco del directorio de datos.
+
 !!! warning "Limitación"
     Algunos tipos del catálogo nunca los emite el servidor: `operation_rejected` (11),
     `quarantine_resolved` (13), `decoy_triggered` (35), `account_disabled` (43),
@@ -142,6 +160,15 @@ del servidor figura en el registro: un registro truncado o reescrito desde enton
 (`la tête connue de la séquence … est absente`). Conserve los puntos de control sucesivos: la
 opción se puede repetir y cada punto de control anterior debe encontrarse en el registro.
 
+!!! info "Próxima versión"
+
+    `hirzla-audit-verify` acepta varios registros, del más antiguo al más reciente, y verifica que
+    cada uno continúa el anterior. Se rechaza la serie si falta un archivo intermedio.
+
+    ```sh
+    hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
+    ```
+
 !!! note "Herramienta 2.2.0 o anterior"
     Desde la versión 2.3.0, `--known-checkpoint` acepta tal cual el archivo que escribe
     `hirzlad admin point-de-controle`. Un `hirzla-audit-verify` 2.2.0 o anterior rechaza sus dos
@@ -182,21 +209,37 @@ que le concierne.
     #!/bin/sh
     set -eu
     D=/srv/hirzla-audit
+    A=/var/lib/hirzlad/audit
     T=$(date -u +%Y%m%dT%H%M%SZ)
     ADM="--serveur 10.0.0.10:7444 --nom hirzlad-admin.exemple.fr --ac $D/ac-admin.pem \
          --certificat $D/administrateur.pem --cle $D/administrateur.key"
 
     hirzlad admin point-de-controle $ADM --sortie "$D/points/$T.bin"
-    ssh hirzlad-hote sudo cat /var/lib/hirzlad/audit/server.log > "$D/copies/$T.log"
-    python3 -I "$D/couper.py" "$D/copies/$T.log" "$D/points/$T.bin" \
-        "$D/copies/$T.extrait" "$D/points/$T.tete"
+    ssh hirzlad-hote sudo cat "$A/server.log" > "$D/copies/$T.log"
+    python3 -I "$D/couper.py" "$D/copies/$T.log" "$D/points/$T.bin" "$D/copies/$T.extrait"
 
-    DERNIER=$(cat "$D/dernier-seq" 2>/dev/null || echo -1)
-    hirzla-audit-verify --key "$D/cle-serveur.bin" --known-checkpoint "$D/points/$T.tete" \
-        --export json "$D/copies/$T.extrait" > "$D/copies/$T.jsonl" 2> "$D/copies/$T.resume"
-    jq -c --argjson n "$DERNIER" 'select(.type == "entry" and .seq > $n)' \
+    # Archivos cerrados por la rotación: se copian una sola vez.
+    for F in $(ssh hirzlad-hote sudo ls "$A"); do
+        case "$F" in server-*.log) ;; *) continue ;; esac
+        [ -e "$D/fermes/$F" ] && continue
+        ssh hirzlad-hote sudo cat "$A/$F" > "$D/copies/$F.part"
+        mv "$D/copies/$F.part" "$D/fermes/$F"
+    done
+    set -- "$D"/fermes/server-*.log
+    [ -e "$1" ] || shift
+
+    hirzla-audit-verify --key "$D/cle-serveur.bin" --known-checkpoint "$D/points/$T.bin" \
+        --export json "$@" "$D/copies/$T.extrait" > "$D/copies/$T.jsonl" 2> "$D/copies/$T.resume"
+
+    # Última secuencia ya transmitida, por registro.
+    [ -e "$D/etat.json" ] || echo '{}' > "$D/etat.json"
+    jq -c --slurpfile etat "$D/etat.json" \
+        'select(.type == "entry" and .seq > ($etat[0][.log] // -1))' \
         "$D/copies/$T.jsonl" >> "$D/siem/hirzlad-audit.jsonl"
-    jq -s 'map(select(.type == "entry")) | last | .seq' "$D/copies/$T.jsonl" > "$D/dernier-seq"
+    jq -n --slurpfile etat "$D/etat.json" \
+        'reduce (inputs | select(.type == "entry")) as $e ($etat[0]; .[$e.log] = $e.seq)' \
+        "$D/copies/$T.jsonl" > "$D/etat.json.part"
+    mv "$D/etat.json.part" "$D/etat.json"
     ```
 
     Si el registro no es válido, `hirzla-audit-verify` sale con el código 1, no escribe nada y el
@@ -205,5 +248,5 @@ que le concierne.
 ## Véase también { #voir-aussi }
 
 - [Referencia de `hirzla-audit-verify`](reference.md)
-- [Límites conocidos](limites.md): rotación del registro no programada
+- [Límites conocidos](limites.md): exportación continua no programada
 - [ADR 0022, transporte syslog TLS](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0022-transport-syslog-tls.md) (en francés)

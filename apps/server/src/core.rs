@@ -23,7 +23,7 @@ use hirzla_audit::field::{
     AccountId, AuthFailure, ControlKind, Count, DeviceId, KeyFingerprint, LockerId, MemberId,
     OpClass, OpId as AuditOpId,
 };
-use hirzla_audit::{AuditLog, Checkpoint, CheckpointPolicy, CheckpointSigner, Event, Keeper};
+use hirzla_audit::{Checkpoint, Event};
 use hirzla_crypto::sign::{ServerDomain, ServerSigningKey, Signature, VerifyingKey};
 use hirzla_crypto::util::{random_array, sha384};
 use hirzla_sync::op::verify_signature;
@@ -32,6 +32,8 @@ use hirzla_sync::wire::{OpItem, Stub};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::{DeviceCert, Id16, MemberKeys, OpId, Operation, CLASS_DATA};
 
+use crate::audit::{AuditFileMax, FailureGroups, ServerAudit, SharedKey};
+use crate::net::source_key;
 use crate::proto::{
     self, code, kind, Auth, AuthOk, FoundMember, Hello, HelloAck, LockerCursor, MemberKeysResult,
     MembersFound, Message, Ops, Pull, PushItem, PushStatus, PutChunk, Receipt, EXPORTER_LEN,
@@ -157,22 +159,6 @@ pub fn now_ms() -> u64 {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
-/// The server signing key, shared by the core and the audit log.
-#[derive(Clone)]
-pub struct SharedKey(pub Arc<ServerSigningKey>);
-
-impl CheckpointSigner for SharedKey {
-    fn keeper(&self) -> Keeper {
-        Keeper::Server
-    }
-    fn verifying_key(&self) -> &VerifyingKey {
-        self.0.verifying_key()
-    }
-    fn sign_checkpoint(&self, body: &[u8]) -> Result<Signature, hirzla_audit::Error> {
-        Ok(self.0.sign(ServerDomain::AuditCheckpoint, body)?)
-    }
-}
-
 /// State of a connection.
 enum State {
     Start,
@@ -267,7 +253,13 @@ pub struct Core {
     server_id: Id16,
     key: Arc<ServerSigningKey>,
     store: Store,
-    audit: AuditLog<SharedKey>,
+    audit: ServerAudit,
+    /// Failed authentications (ADR 0102), grouped by source while the peer proved nothing,
+    /// by device once it proved it holds the device key.
+    failed_sources: FailureGroups<IpAddr>,
+    failed_devices: FailureGroups<Id16>,
+    /// Failed administration logins, by source.
+    failed_admins: FailureGroups<IpAddr>,
     keylog: KeyLog,
     accounts: BTreeMap<Id16, (Id16, MemberKeys)>,
     member_devices: BTreeMap<Id16, Vec<Id16>>,
@@ -352,7 +344,8 @@ fn audit_role(r: Role) -> hirzla_audit::field::Role {
 impl Core {
     /// Opens the server with the storage key the seal released: opens the signing key,
     /// replays the storage, opens (or creates) the audit log. The bodies of the `late`
-    /// operations are kept for `late_retention`.
+    /// operations are kept for `late_retention`; an audit log file beyond `audit_file_max` is
+    /// closed and a new one started (ADR 0102).
     ///
     /// # Errors
     /// [`ServerError::Crypto`] (wrong key), [`ServerError::Storage`], [`ServerError::Audit`].
@@ -361,21 +354,23 @@ impl Core {
         header: &SealHeader,
         storage_key: hirzla_crypto::sym::SymmetricKey,
         late_retention: LateRetention,
+        audit_file_max: AuditFileMax,
     ) -> Result<Self, ServerError> {
         let key = Arc::new(header.open_server_key(&storage_key)?);
         let (store, records) = Store::open(dir, header, storage_key)?;
-        let audit_path = store.audit_dir().join("server.log");
-        let signer = SharedKey(Arc::clone(&key));
-        let audit = if audit_path.exists() {
-            AuditLog::open(&audit_path, signer, CheckpointPolicy::default())?
-        } else {
-            AuditLog::create(&audit_path, signer, CheckpointPolicy::default(), None)?
-        };
+        let audit = ServerAudit::open(
+            &store.audit_dir(),
+            SharedKey(Arc::clone(&key)),
+            audit_file_max,
+        )?;
         let mut core = Core {
             server_id: header.server_id,
             key,
             store,
             audit,
+            failed_sources: FailureGroups::new(),
+            failed_devices: FailureGroups::new(),
+            failed_admins: FailureGroups::new(),
             keylog: KeyLog::new(header.server_id),
             accounts: BTreeMap::new(),
             member_devices: BTreeMap::new(),
@@ -998,10 +993,98 @@ impl Core {
     }
 
     fn audit(&mut self, e: Event) -> Result<(), ServerError> {
-        self.audit
-            .emit(e)
-            .map(|_| ())
-            .map_err(|_| ServerError::Audit)
+        self.audit.emit(e).map_err(|_| ServerError::Audit)
+    }
+
+    /// Records a failed authentication, or counts it in the group of its origin (ADR 0102).
+    /// `proven`: the peer showed that it holds the key of `device`, which is then the origin;
+    /// a device identifier only claimed is worth nothing, the origin is the source.
+    fn authentication_failed(
+        &mut self,
+        ip: IpAddr,
+        device: Id16,
+        reason: AuthFailure,
+        proven: bool,
+    ) -> Result<(), ServerError> {
+        self.sweep()?;
+        let now = (self.clock)();
+        let alone = if proven {
+            self.failed_devices.admit(device, now)
+        } else {
+            self.failed_sources.admit(source_key(ip), now)
+        };
+        if !alone {
+            return Ok(());
+        }
+        self.audit(Event::AuthenticationFailed {
+            device: Some(did(&device)),
+            ip,
+            reason,
+        })
+    }
+
+    /// Records a failed administration login, or counts it in the group of its source.
+    ///
+    /// # Errors
+    /// [`ServerError::Audit`].
+    pub fn admin_login_failed(&mut self, ip: IpAddr) -> Result<(), ServerError> {
+        self.sweep()?;
+        if !self.failed_admins.admit(source_key(ip), (self.clock)()) {
+            return Ok(());
+        }
+        self.audit(Event::AdminLoginFailed { ip })
+    }
+
+    /// Records the groups of failures whose window ended. Called every second.
+    ///
+    /// # Errors
+    /// [`ServerError::Audit`].
+    pub fn sweep(&mut self) -> Result<(), ServerError> {
+        let now = (self.clock)();
+        let sources = self.failed_sources.take_ended(now);
+        let devices = self.failed_devices.take_ended(now);
+        let admins = self.failed_admins.take_ended(now);
+        self.record_groups(sources, devices, admins)
+    }
+
+    /// Records every group of failures, ended or not: the server stops.
+    ///
+    /// # Errors
+    /// [`ServerError::Audit`].
+    pub fn close(&mut self) -> Result<(), ServerError> {
+        let sources = self.failed_sources.take_all();
+        let devices = self.failed_devices.take_all();
+        let admins = self.failed_admins.take_all();
+        self.record_groups(sources, devices, admins)
+    }
+
+    fn record_groups(
+        &mut self,
+        sources: Vec<(Option<IpAddr>, u64)>,
+        devices: Vec<(Option<Id16>, u64)>,
+        admins: Vec<(Option<IpAddr>, u64)>,
+    ) -> Result<(), ServerError> {
+        for (ip, n) in sources {
+            self.audit(Event::AuthenticationFailuresGrouped {
+                device: None,
+                ip,
+                count: Count(n),
+            })?;
+        }
+        for (device, n) in devices {
+            self.audit(Event::AuthenticationFailuresGrouped {
+                device: device.as_ref().map(did),
+                ip: None,
+                count: Count(n),
+            })?;
+        }
+        for (ip, n) in admins {
+            self.audit(Event::AdminLoginFailuresGrouped {
+                ip,
+                count: Count(n),
+            })?;
+        }
+        Ok(())
     }
 
     // -------------------------------------------------------------------------------------
@@ -1197,13 +1280,10 @@ impl Core {
         req: u64,
         device: Id16,
         reason: AuthFailure,
+        proven: bool,
     ) -> Result<Vec<Message>, ServerError> {
         s.closed = true;
-        self.audit(Event::AuthenticationFailed {
-            device: Some(did(&device)),
-            ip: s.ip,
-            reason,
-        })?;
+        self.authentication_failed(s.ip, device, reason, proven)?;
         Ok(vec![Message::error(req, code::AUTH)])
     }
 
@@ -1224,10 +1304,10 @@ impl Core {
         let (member, device, client_nonce, server_nonce) =
             (hello.member, hello.device, hello.nonce, *server_nonce);
         let Ok(auth) = Auth::from_value(&m.body) else {
-            return self.auth_failed(s, m.req, device, AuthFailure::Protocol);
+            return self.auth_failed(s, m.req, device, AuthFailure::Protocol, false);
         };
         let Some(keys) = self.registered(&member).cloned() else {
-            return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
+            return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice, false);
         };
         let inscribed = self.cert(&member, &device);
         let cert = match (&auth.cert, inscribed) {
@@ -1237,13 +1317,13 @@ impl Core {
                     && verify_device_cert(c, &keys).is_ok()
                     && known.as_ref().is_none_or(|k| k == c);
                 if !valid {
-                    return self.auth_failed(s, m.req, device, AuthFailure::BadCertificate);
+                    return self.auth_failed(s, m.req, device, AuthFailure::BadCertificate, false);
                 }
                 c.clone()
             }
             (None, Some(k)) => k,
             (None, None) => {
-                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
+                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice, false);
             }
         };
         let t = proto::transcript(
@@ -1264,18 +1344,14 @@ impl Core {
             })
             .is_ok();
         if !sig_ok {
-            return self.auth_failed(s, m.req, device, AuthFailure::BadSignature);
+            return self.auth_failed(s, m.req, device, AuthFailure::BadSignature, false);
         }
         // A revoked device that proved it holds its key gets its own revocation back, signed
         // by the member key, so that it can erase its shared lockers (ADR 0089); anyone else
         // keeps getting code 3. The revocation is already public to the members (key log).
         if let Some(rev) = self.revocation_of(&member, &device) {
             s.closed = true;
-            self.audit(Event::AuthenticationFailed {
-                device: Some(did(&device)),
-                ip: s.ip,
-                reason: AuthFailure::Revoked,
-            })?;
+            self.authentication_failed(s.ip, device, AuthFailure::Revoked, true)?;
             return Ok(vec![Message::new(
                 kind::DEVICE_REVOKED_NOTICE,
                 m.req,
@@ -1283,12 +1359,12 @@ impl Core {
             )]);
         }
         if self.revoked_in_log(&member, &device) {
-            return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
+            return self.auth_failed(s, m.req, device, AuthFailure::Revoked, true);
         }
         // An account past its deadline opens no session (ADR 0086 § 1), judged at the
         // server's clock; code 3, without detail.
         if self.not_after(&member).is_some_and(|t| now > t) {
-            return self.auth_failed(s, m.req, device, AuthFailure::Expired);
+            return self.auth_failed(s, m.req, device, AuthFailure::Expired, true);
         }
         // The device must be present and not revoked in the personal locker (§ 11.3); the
         // first device of an account, before its personal locker exists, may create it.
@@ -1298,7 +1374,7 @@ impl Core {
                 .get(pl)
                 .is_some_and(|l| l.view.active(&member, &device));
             if !active {
-                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
+                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice, true);
             }
         }
         self.inscribe_device(&cert, now)?;

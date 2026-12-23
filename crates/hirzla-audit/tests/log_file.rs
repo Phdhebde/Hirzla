@@ -10,7 +10,8 @@ use common::{device_event, server_event};
 use hirzla_audit::field::Count;
 use hirzla_audit::verify::{parse_file, MAX_TORN_TAIL};
 use hirzla_audit::{
-    verify_file, AuditLog, CheckpointPolicy, Error, Event, Keeper, KnownHead, Record, VerifyOptions,
+    verify_continuation, verify_file, verify_records, AuditLog, CheckpointPolicy, Error, Event,
+    Keeper, KnownHead, Record, Report, VerifyOptions,
 };
 use hirzla_crypto::sign::{DeviceSigningKey, ServerSigningKey};
 
@@ -263,4 +264,104 @@ fn device_log_is_kept_by_the_device_key() {
         allow_uncovered: false,
     };
     assert!(verify_file(&std::fs::read(&path).unwrap(), &opts).is_ok());
+}
+
+/// The records of the log at `path`, verified, and its report.
+fn verified(path: &std::path::Path, key: &ServerSigningKey) -> (Vec<Record>, Report) {
+    let (parsed, report) = verify_file(&std::fs::read(path).unwrap(), &options(key)).unwrap();
+    (parsed.records, report)
+}
+
+#[test]
+fn a_rotation_links_the_new_log_to_the_closed_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("audit.log");
+    let closed = dir.path().join("closed.log");
+    let key = ServerSigningKey::generate().unwrap();
+    let mut log = AuditLog::create(&path, &key, policy(100), None).unwrap();
+    for i in 1..=5 {
+        log.emit(server_event(i)).unwrap();
+    }
+    assert_eq!(log.size(), std::fs::metadata(&path).unwrap().len());
+    let old = log.log_id();
+    log.rotate(&path, &closed).unwrap();
+    assert_ne!(log.log_id(), old);
+    // It writes on in the new file.
+    assert_eq!(log.emit(server_event(6)).unwrap(), 1);
+    log.checkpoint().unwrap();
+    assert_eq!(log.size(), std::fs::metadata(&path).unwrap().len());
+    drop(log);
+
+    let (_, first) = verified(&closed, &key);
+    let (records, second) = verified(&path, &key);
+    assert_eq!((first.log_id, first.last_seq), (old, 5));
+    assert_eq!(second.last_seq, 1);
+    verify_continuation(&first, &records).unwrap();
+    // Neither the other way round, nor after a cut at an earlier checkpoint of the closed log.
+    let (closed_records, _) = verified(&closed, &key);
+    assert_eq!(
+        verify_continuation(&second, &closed_records),
+        Err(Error::NotContinued)
+    );
+    let cut = closed_records
+        .iter()
+        .position(|r| matches!(r, Record::Checkpoint(_)))
+        .unwrap();
+    let header = parse_file(&std::fs::read(&closed).unwrap()).unwrap().header;
+    let shorter = verify_records(header, &closed_records[..=cut], &options(&key)).unwrap();
+    assert_eq!(
+        verify_continuation(&shorter, &records),
+        Err(Error::NotContinued)
+    );
+
+    // The new log reopens like any other, its size known.
+    let log = AuditLog::open(&path, &key, policy(100)).unwrap();
+    assert_eq!(log.size(), std::fs::metadata(&path).unwrap().len());
+}
+
+#[test]
+fn a_rotation_that_fails_leaves_the_log_in_use() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("audit.log");
+    let key = ServerSigningKey::generate().unwrap();
+    let mut log = AuditLog::create(&path, &key, policy(100), None).unwrap();
+    // The archive exists: never overwritten.
+    let taken = dir.path().join("taken.log");
+    std::fs::write(&taken, b"kept").unwrap();
+    assert_eq!(log.rotate(&path, &taken), Err(Error::InvalidState));
+    assert_eq!(std::fs::read(&taken).unwrap(), b"kept");
+    // The archive cannot be created.
+    let nowhere = dir.path().join("missing").join("closed.log");
+    assert_eq!(log.rotate(&path, &nowhere), Err(Error::Io));
+    assert!(!dir.path().join("audit.log.new").exists());
+    log.emit(server_event(1)).unwrap();
+    log.checkpoint().unwrap();
+    assert_eq!(verified(&path, &key).1.last_seq, 1);
+}
+
+/// A crash between any two steps of a rotation is repaired at the next start.
+#[test]
+fn an_interrupted_rotation_is_finished() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("audit.log");
+    let new = dir.path().join("audit.log.new");
+    let closed = dir.path().join("closed.log");
+    let key = ServerSigningKey::generate().unwrap();
+    let mut log = AuditLog::create(&path, &key, policy(100), None).unwrap();
+    log.emit(server_event(1)).unwrap();
+    // Before the first rename: the new log, complete or not, is dropped.
+    std::fs::write(&new, b"half").unwrap();
+    AuditLog::<&ServerSigningKey>::finish_rotation(&path).unwrap();
+    assert!(!new.exists() && path.exists());
+    // Between the renames: the new log takes its place.
+    log.rotate(&path, &closed).unwrap();
+    drop(log);
+    std::fs::rename(&path, &new).unwrap();
+    AuditLog::<&ServerSigningKey>::finish_rotation(&path).unwrap();
+    assert!(!new.exists());
+    let (_, first) = verified(&closed, &key);
+    verify_continuation(&first, &verified(&path, &key).0).unwrap();
+    // Nothing to finish: no effect, with or without a log.
+    AuditLog::<&ServerSigningKey>::finish_rotation(&path).unwrap();
+    AuditLog::<&ServerSigningKey>::finish_rotation(&dir.path().join("none.log")).unwrap();
 }

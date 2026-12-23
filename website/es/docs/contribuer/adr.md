@@ -139,6 +139,7 @@ implementada, pendiente de confirmación por el mantenedor». Aceptados pero no 
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Código especificado pero no conectado, prueba de coherencia y longitud de la contraseña maestra | **aceptado en parte** | Sacar de las compilaciones el código sin llamadas y exigir 12 caracteres como mínimo en el núcleo. |
 | [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: abrir «Unirme a mi cuenta» con el enlace de invitación leído en un código QR | **propuesto** | La cámara lee el código QR del equipo y abre Hirzla con el enlace ya rellenado. |
 | [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Leer el buzón antes de `Auth` sin vaciarlo | aceptado (2026-12-23) | Un par no autenticado ya no puede retirar el mensaje de un dispositivo. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Registro de auditoría del servidor: rotación y fallos agrupados | aceptado (2026-12-23) | El registro cambia de archivo a partir de cierto tamaño; un desconocido ya no puede llenarlo. |
 
 ## Huecos en la numeración { #trous-de-numerotation }
 
