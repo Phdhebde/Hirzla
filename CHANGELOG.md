@@ -59,6 +59,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - Le service de saisie automatique refuse un formulaire dont l'identifiant et le mot de
   passe n'appartiennent pas à la même page, et une réponse ne va plus à une demande qui a
   remplacé celle que vous aviez à l'écran.
+- **Rejoindre un compte par le code QR** (ADR 0098, HIR-19) : Hirzla se déclare au système pour
+  ouvrir les liens `hirzla-invitation:`. L'appareil photo qui lit le code affiché par le poste
+  peut alors ouvrir « Rejoindre mon compte », lien prérempli ; rien ne part avant
+  « Continuer ». Non vérifié sur un téléphone réel : si l'appareil photo ne propose pas Hirzla,
+  copiez le texte lu et collez-le, comme avant.
+- « Rejoindre mon compte » affiche l'adresse du serveur désigné par le lien, collé ou reçu.
 
 ### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
 

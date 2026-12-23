@@ -33,7 +33,7 @@ These ADRs are not, or not entirely, decided:
 | 0091 | Deleting a vault, part B (leaving the server) | part A accepted and shipped, part B proposed |
 | 0093 | `hirzlad` quotas and shutdown | proposed; points 1 to 3, 6 and 7 implemented, points 4 and 5 to be decided |
 | 0097 | Unwired code, consistency proof, master password length | point 4 (12 characters, enforced by the core) accepted and implemented; points 1 to 3 proposed |
-| 0098 | Android: opening “Join my account” from the invitation link read as a QR code | proposed, nothing is implemented |
+| 0098 | Android: opening “Join my account” from the invitation link read as a QR code | accepted and implemented; opening from the camera and reading a dense code **not verified** on a real phone |
 
 Accepted with reservations: 0011 and 0088 “in principle”; 0051 to 0056 and 0061 “recommendation
 implemented, to be confirmed by the maintainer”. Accepted but not implemented: 0017, 0022 (TLS
@@ -135,7 +135,7 @@ transport), 0029, 0030, 0084.
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence: AGPL 3.0 or later only, end of the commercial licence | accepted (2026-12-12), supersedes 0074 | A single licence; CLA retained. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Interface languages | accepted (2026-12-12) | French, English, Spanish, Italian, German; shipped in 2.3.0, mobile apps in French. |
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Specified but unwired code, consistency proof and master password length | **partly accepted** | Take code without callers out of the builds, enforce 12 characters minimum in the core. |
-| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: opening “Join my account” from the invitation link read as a QR code | **proposed** | The camera reads the computer's QR code and opens Hirzla with the link prefilled. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: opening “Join my account” from the invitation link read as a QR code | accepted | The camera reads the computer's QR code and opens Hirzla with the link prefilled. |
 | [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Reading the mailbox before `Auth` without emptying it | accepted (2026-12-23) | An unauthenticated peer can no longer remove a device's message. |
 
 ## Gaps in the numbering { #trous-de-numerotation }

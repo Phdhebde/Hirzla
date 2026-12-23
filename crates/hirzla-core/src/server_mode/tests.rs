@@ -89,6 +89,37 @@ fn addresses_are_parsed_strictly() {
 }
 
 #[test]
+fn invitation_server_names_the_server_of_a_valid_link_only() {
+    let link = |address: &str| {
+        hirzla_sync::text::Invitation {
+            address: address.into(),
+            roots: b"PEM".to_vec(),
+            fingerprint: "ABCDEFGHIJKLMNOPQR23".into(),
+            policy_locker: None,
+        }
+        .encode()
+        .unwrap()
+    };
+    let good = link("hirzla://Coffre.Example.org");
+    assert_eq!(
+        invitation_server(&good),
+        Some(format!("coffre.example.org:{DEFAULT_PORT}"))
+    );
+    assert_eq!(
+        invitation_server(&link("hirzla://[::1]:9000")).as_deref(),
+        Some("[::1]:9000")
+    );
+    // An address the enrolment refuses, a damaged link, another object, nothing.
+    assert_eq!(invitation_server(&link("https://coffre.example.org")), None);
+    assert_eq!(invitation_server(&good[..good.len() - 1]), None);
+    assert_eq!(
+        invitation_server(&good.replace("invitation", "demande")),
+        None
+    );
+    assert_eq!(invitation_server(""), None);
+}
+
+#[test]
 fn fingerprint_is_twenty_base32_characters() {
     let f = fingerprint(b"key");
     assert_eq!(f.len(), proto::FINGERPRINT_LEN);

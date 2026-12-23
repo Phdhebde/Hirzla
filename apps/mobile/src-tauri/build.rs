@@ -20,6 +20,8 @@ const COMMANDS: &[&str] = &[
     "copy_field",
     "create_login",
     "enrol_start",
+    "invitation_take",
+    "invitation_server",
     "enrol_wait",
     "enrol_finish",
     "enrol_cancel",
