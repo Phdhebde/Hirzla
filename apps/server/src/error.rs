@@ -110,6 +110,7 @@ config_details! {
     PerSource => "the per-source ceiling cannot exceed the total ceiling", "config.per_source";
     RetentionDays => "the retention of late operations is a number of days", "config.retention_days";
     RetentionRange => "the retention of late operations is 8 to 365 days", "config.retention_range";
+    AuditFileMax => "the size of an audit log file is 1 to 1024 MiB", "config.audit_file_max";
     SamePort => "the administration port must differ from the device port", "config.same_port";
     UnreadableCertificate => "unreadable certificate file", "config.unreadable_certificate";
     MalformedCertificate => "malformed certificate file", "config.malformed_certificate";

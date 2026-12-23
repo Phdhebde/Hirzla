@@ -28,6 +28,6 @@ pub use event::{Event, EventKind, Origin, Severity};
 pub use log::{AuditLog, CheckpointPolicy};
 pub use time::Timestamp;
 pub use verify::{
-    encode_file, parse_file, redact, verify_file, verify_records, Header, KnownHead, Report, Scope,
-    VerifyOptions,
+    encode_file, parse_file, previous_log, redact, verify_continuation, verify_file,
+    verify_records, Header, KnownHead, ParsedFile, Report, Scope, VerifyOptions,
 };

@@ -90,6 +90,11 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | non | 4 | 1 à 65 536, au plus `--admin-max-connections`. |
 | `--late-retention-days JOURS` | non | 30 | 8 à 365, en chiffres (1 à 3). |
 
+!!! info "Prochaine version"
+
+    `--audit-file-max-mib N` : taille au-delà de laquelle le journal d'audit change de fichier,
+    en Mio. De 1 à 1 024, 64 par défaut ([Journal d'audit](audit.md)).
+
 Les bornes sont contrôlées avant toute lecture de clé et toute ouverture de port. Au démarrage,
 `hirzlad` affiche les adresses d'écoute, l'état scellé, la rétention des opérations tardives et
 les bornes appliquées. Le processus tourne jusqu'à `hirzlad admin arreter` ou un signal.
@@ -165,6 +170,13 @@ contrôle. N'ouvre aucune connexion et n'écrit que sur ses sorties standard.
 | `--syslog-host NOM` | non | Champ HOSTNAME des messages syslog, `-` par défaut. |
 | `-h`, `--help` | non | Affiche l'aide. |
 
+!!! info "Prochaine version"
+
+    Plusieurs journaux se donnent à la suite, du plus ancien au plus récent :
+    `hirzla-audit-verify --key FICHIER [options] JOURNAL...`. `--known-checkpoint` s'applique au
+    journal que le point de contrôle nomme, qui doit être parmi les fichiers donnés.
+    `--known-head` et `--export native` n'admettent qu'un seul journal.
+
 | Code de sortie | Sens |
 | --- | --- |
 | 0 | Journal valide (ou aide affichée). |
@@ -184,6 +196,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Enregistrements scellés. |
 | `records.log.tmp` | Réécriture en cours, supprimée au démarrage si elle reste. |
 | `audit/server.log` | Journal d'audit, en clair. |
+| `audit/server-*.log` | Journaux d'audit fermés par la rotation, en clair (prochaine version). |
 | `hirzlad.lock` | Verrou exclusif ; ne pas supprimer pendant le service. |
 
 Version du répertoire : 5 jusqu'à la version 2.2.0 ; 6 depuis la 2.3.0, dès l'enregistrement du

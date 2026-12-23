@@ -11,6 +11,7 @@
 //! | [`store`] | Local storage sealed a second time under the root key |
 //! | [`seal`] | Seal of the root key: Shamir quorum, PKCS#11 and TPM interfaces |
 //! | [`tls`] | TLS 1.3 profile: hybrid groups only |
+//! | [`audit`] | Audit log on disk: rotation, grouping of failed authentications |
 //! | [`net`] | Device and administration ports; the server opens no outbound connection |
 //! | [`client`] | Device client (from `hirzla-sync`, shared with the core) and administration client |
 //!
@@ -18,6 +19,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod audit;
 pub mod client;
 pub mod core;
 mod error;

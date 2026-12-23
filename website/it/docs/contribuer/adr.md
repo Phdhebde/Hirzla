@@ -138,6 +138,7 @@ implementati: 0017, 0022 (trasporto TLS), 0029, 0030, 0084.
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Codice specificato ma non collegato, prova di coerenza e lunghezza della password principale | **accettato in parte** | Togliere dalle build il codice senza chiamanti e imporre almeno 12 caratteri nel nucleo. |
 | [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: aprire «Collegarmi al mio account» dal link di invito letto in un codice QR | **proposto** | La fotocamera legge il codice QR del computer e apre Hirzla con il link già inserito. |
 | [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Leggere la casella postale prima di `Auth` senza svuotarla | accettato (2026-12-23) | Un peer non autenticato non può più ritirare il messaggio di un dispositivo. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Registro di audit del server: rotazione e fallimenti raggruppati | accettato (2026-12-23) | Il registro cambia file oltre una certa dimensione; uno sconosciuto non può più riempirlo. |
 
 ## Lacune nella numerazione { #trous-de-numerotation }
 

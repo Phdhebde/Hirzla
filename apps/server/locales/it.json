@@ -44,6 +44,7 @@
   "admin.write_exists": "scrittura impossibile (il file esiste già?): {path}.",
   "admin.write_failed": "scrittura impossibile: {path}.",
   "config.address": "l'indirizzo ha la forma hirzla://HOST[:PORTA]",
+  "config.audit_file_max": "la dimensione di un file del registro di audit va da 1 a 1024 MiB",
   "config.ca_too_large": "l'autorità di certificazione è troppo grande per un collegamento",
   "config.ceiling_max": "un limite di connessioni è al massimo 65536",
   "config.ceiling_number": "un limite di connessioni è un numero intero",
@@ -83,5 +84,5 @@
   "error.storage": "errore di archiviazione",
   "error.tls": "errore TLS",
   "init.shares": "{count} frammenti, soglia {threshold}: consegni un frammento a ciascun depositario, poi elimini {dir}",
-  "usage": "uso:\n  hirzlad init  --data DIR --threshold T --shares N --shares-out DIR\n  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]\n                (versione 2 con l'armadietto dei criteri una volta registrato; --v1: versione 1 senza)\n  hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM \\\n                --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM \\\n                [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS] \\\n                [--admin-max-connections N] [--admin-max-per-source N] \\\n                [--late-retention-days DAYS]   (da 8 a 365, predefinito 30)\n  hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter …\n                (hirzlad admin aide)\n  hirzlad --version"
+  "usage": "uso:\n  hirzlad init  --data DIR --threshold T --shares N --shares-out DIR\n  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]\n                (versione 2 con l'armadietto dei criteri una volta registrato; --v1: versione 1 senza)\n  hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM \\\n                --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM \\\n                [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS] \\\n                [--admin-max-connections N] [--admin-max-per-source N] \\\n                [--late-retention-days DAYS]   (da 8 a 365, predefinito 30) \\\n                [--audit-file-max-mib N]   (da 1 a 1024, predefinito 64)\n  hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter …\n                (hirzlad admin aide)\n  hirzlad --version"
 }

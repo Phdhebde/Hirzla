@@ -137,6 +137,7 @@ TLS), 0029, 0030, 0084.
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Code spécifié mais non branché, preuve de cohérence et longueur du mot de passe maître | **accepté en partie** | Sortir des builds le code sans appelant, fixer 12 caractères minimum dans le noyau. |
 | [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | **proposé** | L'appareil photo lit le code QR du poste et ouvre Hirzla, lien prérempli. |
 | [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Lire la boîte aux lettres avant `Auth` sans la vider | accepté (2026-12-23) | Un pair non authentifié ne peut plus retirer le message d'un appareil. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Journal d'audit du serveur : rotation et échecs regroupés | accepté (2026-12-23) | Le journal change de fichier au-delà d'une taille ; un inconnu ne peut plus le remplir. |
 
 ## Trous de numérotation
 

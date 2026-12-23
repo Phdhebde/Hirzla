@@ -194,6 +194,17 @@ events! {
         /// Reason.
         reason: AuthFailure = 4,
     }
+    /// Refused authentications that were counted instead of being recorded one by one, the
+    /// first ones of the same origin having been (ADR 0102).
+    AuthenticationFailuresGrouped = 4, "authentication_failures_grouped", Server, Warning {
+        /// Device that proved it holds its key (revoked, expired), when it is the origin.
+        device: Option<DeviceId> = 2,
+        /// Source address (the /64 prefix for IPv6), when it is the origin. Neither: origins
+        /// too numerous to be told apart.
+        ip: Option<IpAddr> = 3,
+        /// Number of failures.
+        count: Count = 4,
+    }
 
     // --- Synchronisation (server) ------------------------------------------------------
     /// The server accepted an operation.
@@ -418,6 +429,15 @@ events! {
     AdminEventsDropped = 45, "admin_events_dropped", Server, Warning {
         /// Number of events not recorded.
         count: Count = 2,
+    }
+    /// Refused administrator logins that were counted instead of being recorded one by one
+    /// (ADR 0102).
+    AdminLoginFailuresGrouped = 46, "admin_login_failures_grouped", Server, Warning {
+        /// Source address (the /64 prefix for IPv6); absent: sources too numerous to be told
+        /// apart.
+        ip: Option<IpAddr> = 2,
+        /// Number of failures.
+        count: Count = 3,
     }
 
     // --- The log itself ----------------------------------------------------------------

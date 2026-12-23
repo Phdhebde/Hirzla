@@ -148,6 +148,7 @@ hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
   | `--auth-timeout SECONDES` (appareils, délai pour s'authentifier) | 60 | 10 à 3 600 |
   | `--admin-max-connections N` (administration, total) | 16 | 1 à 65 536 |
   | `--admin-max-per-source N` (administration, par source) | 4 | 1 à 65 536, au plus le total |
+  | `--audit-file-max-mib N` (taille d'un fichier du journal d'audit, en Mio) | 64 | 1 à 1 024 |
 
   Un site dont beaucoup de postes sortent par une même adresse (NAT) relève
   `--max-per-source`. Une valeur nulle, hors bornes, non entière, une borne par source
@@ -222,8 +223,32 @@ hirzla serveur sync
   chaque enregistrement et chaque événement d'audit est écrit sur disque avant la réponse, un
   enregistrement déchiré est coupé au démarrage suivant, et le poste renvoie une demande
   restée sans réponse. Le serveur redémarre **scellé** dans les deux cas (ADR 0093, point 5).
-- Journal d'audit : vérifier régulièrement l'export avec `hirzla-audit-verify` et la clé du
-  serveur épinglée par l'auditeur.
+- Journal d'audit : vérifier régulièrement les fichiers de `audit/` avec `hirzla-audit-verify`
+  et la clé du serveur épinglée par l'auditeur, du plus ancien au plus récent :
+  `hirzla-audit-verify --key serveur.pub server-*.log server.log`. Garder hors du serveur les
+  points de contrôle de `hirzlad admin point-de-controle` et les redonner par
+  `--known-checkpoint` : eux seuls révèlent une fin de journal coupée.
+- Rotation (ADR 0102) : au-delà de `--audit-file-max-mib`, `server.log` est fermé sous le nom
+  `server-<date>-<identifiant>.log` et un nouveau commence. **Le serveur ne supprime jamais un
+  fichier fermé** : les copier hors du serveur, les vérifier, puis les supprimer selon la durée
+  de conservation du site. Ne jamais tronquer ni renommer `server.log`.
+
+**À surveiller** dans le journal d'audit et sur la machine :
+
+| Signal | Ce qu'il indique | Que faire |
+| --- | --- | --- |
+| `authentication_failures_grouped` (4) | Plus de 8 échecs d'authentification d'une même source ou d'un même appareil en 10 minutes ; `count` donne le nombre en plus | Avec `ip` : bloquer ou limiter la source au pare-feu, ou corriger le poste. Avec `device` : cet appareil détient sa clé mais n'est plus admis (révoqué, expiré) ; le retrouver |
+| `authentication_failures_grouped` sans `ip` ni `device` | Plus de 256 origines échouent en même temps : attaque répartie | Filtrer en amont, réduire l'exposition du port |
+| `admin_login_failures_grouped` (46), `admin_login_failed` (41) | Tentatives sur le port d'administration | Toute occurrence est anormale : ce port n'est joignable que des postes d'administration |
+| `authentication_failed` (3), raison `revoked` ou `bad_signature` | Appareil révoqué encore utilisé, ou identifiant d'un appareil présenté sans sa clé | Identifier l'appareil et son détenteur |
+| `admin_login` (40) inattendu | Certificat d'administrateur utilisé hors procédure | Révoquer le certificat, voir ce qui a suivi |
+| `admin_events_dropped` (45) | Rafale sur le port d'administration pendant le scellement | Comme 46 |
+| `log_resumed` (51) non expliqué par un arrêt connu | Redémarrage non prévu | Vérifier la machine |
+| Espace disque du répertoire de données | Fichiers fermés de `audit/`, enregistrements, fichiers joints. Disque plein, plus rien n'est accepté | Alerte à 80 %, archiver les fichiers fermés |
+
+Un arrêt par `SIGTERM` ou une panne perd les nombres des regroupements en cours (10 minutes au
+plus) ; les 8 premiers échecs de chaque origine sont déjà écrits. `hirzlad admin arreter` écrit
+ces nombres avant de s'arrêter.
 
 ## 6. Reproduire la configuration évaluée sur Linux
 

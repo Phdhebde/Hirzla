@@ -94,8 +94,9 @@ disk.
     variants exist only as an interface, with no option to select them (ADR 0028).
 
 !!! warning "Limitation"
-    **No audit log rotation.** `audit/server.log` grows without end; the server never splits
-    it. Do not truncate it by hand: the chain would be broken.
+    **No audit log rotation in version 2.3.0.** `audit/server.log` grows without end. Do not
+    truncate it by hand: the chain would be broken. The next version closes the file beyond a
+    size and starts another ([Audit log](audit.md)); it never deletes closed files.
 
 !!! warning "Limitation"
     **No account management after creation.** No command lists, disables or deletes an account

@@ -60,6 +60,22 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   passe n'appartiennent pas à la même page, et une réponse ne va plus à une demande qui a
   remplacé celle que vous aviez à l'écran.
 
+### Serveur `hirzlad`
+
+- **Rotation du journal d'audit** (ADR 0102, HIR-28) : au-delà de 64 Mio
+  (`--audit-file-max-mib`, 1 à 1 024), `audit/server.log` est fermé sous le nom
+  `server-<date>-<identifiant>.log` et un nouveau journal lui fait suite. Le serveur ne supprime
+  jamais un fichier fermé : archivez-les hors du serveur. Un script qui ne lit que `server.log`
+  doit aussi lire les fichiers fermés ; les séquences repartent à 0 dans chaque fichier.
+- **Échecs d'authentification regroupés** : au-delà de 8 en 10 minutes pour une même source ou
+  un même appareil, ils sont comptés dans un seul événement, `authentication_failures_grouped`
+  (4) ou `admin_login_failures_grouped` (46). Un inconnu ne peut plus remplir le journal.
+- `hirzla-audit-verify` accepte plusieurs journaux, du plus ancien au plus récent, et vérifie que
+  chacun continue le précédent. **Mettez-le à jour avec le serveur** : une version antérieure
+  refuse un journal qui contient les nouveaux événements.
+- **Boîte aux lettres** (ADR 0099, HIR-26) : un pair non authentifié ne peut plus retirer le
+  message destiné à un appareil. Les postes déjà installés n'ont rien à changer.
+
 ### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
 
 - Un secret peut porter des **liaisons d'application** (`apps`). Le fichier passe en

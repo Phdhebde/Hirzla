@@ -115,6 +115,13 @@ Un journal refuse un événement d'une autre origine, à l'émission comme à la
 | 1 | `session_opened` | S | info | 2 `member` : `MemberId` ; 3 `device` : `DeviceId` ; 4 `ip` : `IpAddr` |
 | 2 | `session_closed` | S | info | 2 `member` ; 3 `device` |
 | 3 | `authentication_failed` | S | avertissement | 2 `device` : `DeviceId?` ; 3 `ip` ; 4 `reason` : `AuthFailure` |
+| 4 | `authentication_failures_grouped` | S | avertissement | 2 `device` : `DeviceId?` ; 3 `ip` : `IpAddr?` ; 4 `count` : `Count` (échecs comptés sans être écrits un par un ; ADR 0102) |
+
+Par origine et par fenêtre de 10 minutes, les 8 premiers échecs sont des `authentication_failed` ;
+les suivants sont comptés dans un seul `authentication_failures_grouped`, écrit à la fin de la
+fenêtre. L'origine est l'appareil s'il a prouvé sa clé (`device`), sinon la source (`ip` :
+adresse IPv4, ou adresse du préfixe IPv6 /64). Sans `device` ni `ip`, l'entrée compte les
+échecs des origines au-delà des 256 suivies.
 
 ### 4.2 Synchronisation (serveur)
 
@@ -162,6 +169,7 @@ Un journal refuse un événement d'une autre origine, à l'émission comme à la
 | 43 | `account_disabled` | S | notice | 2 `account` ; 3 `member` |
 | 44 | `policy_changed` | S | notice | 2 `account` ; 3 `policy` : `PolicyKind` |
 | 45 | `admin_events_dropped` | S | avertissement | 2 `count` : `Count` (événements d'administration vus pendant le scellement et non enregistrés, la file d'attente étant pleine ; ADR 0093, point 7) |
+| 46 | `admin_login_failures_grouped` | S | avertissement | 2 `ip` : `IpAddr?` ; 3 `count` : `Count` (échecs au-delà des 8 premiers d'une source en 10 minutes, regroupés comme au § 4.1 ; ADR 0102) |
 
 Tant que le serveur est scellé, son journal est fermé : les `admin_login` et
 `admin_login_failed` attendent dans une file bornée (256 de chaque) et sont écrits au
@@ -195,7 +203,7 @@ débordé, et seulement dans ce cas.
 | `ExportFormat` | 1 `native`, 2 `json`, 3 `cef`, 4 `syslog` |
 
 Un code inconnu, une clé inconnue, un champ obligatoire absent ou une longueur inattendue est
-refusé. Les codes 4 à 9, 15 à 19, 28 à 29, 36 à 39, 46 à 49 et 55 et plus sont réservés.
+refusé. Les codes 5 à 9, 15 à 19, 28 à 29, 36 à 39, 47 à 49 et 55 et plus sont réservés.
 
 ## 5. Fichier de journal
 
@@ -241,6 +249,8 @@ jamais lue dans le fichier) et, s'il en a, des têtes connues. Il refuse :
 | Aucune entrée, visible ou masquée (point de contrôle d'ancrage seul) | `EmptyLog` | Journal remplacé par un point de contrôle |
 | Entrées après le dernier point de contrôle | `Uncovered(n)` | Entrées ajoutées sans la clé, queue tronquée puis complétée |
 | Tête connue absente ou différente | `KnownCheckpointMissing(n)` | Troncature jusqu'à un point de contrôle antérieur, réécriture |
+| Plusieurs fichiers : `log_started` ne nomme pas le journal précédent et sa dernière tête | `NotContinued` | Fichier manquant dans la suite, remplacé ou coupé (§ 7.3) |
+| Plusieurs fichiers : point de contrôle connu d'un journal absent des fichiers donnés | `KnownLogMissing` | Fichier retiré de la suite |
 
 **Limite à connaître.** Couper la fin d'un journal juste après un point de contrôle donne un
 journal valide. Seule une tête conservée ailleurs le révèle : point de contrôle envoyé au SIEM
@@ -262,16 +272,21 @@ hirzla-audit-verify --key serveur.pub --known-head 4096:<hex> journal.hirzla-aud
 hirzla-audit-verify --key appareil.pub --keeper device journal-appareil.hirzla-audit
 hirzla-audit-verify --key serveur.pub --scope-locker <hex> --export native journal > vue.hirzla-audit
 hirzla-audit-verify --key serveur.pub --export json journal > journal.jsonl
+hirzla-audit-verify --key serveur.pub audit/server-*.log audit/server.log
 ```
+
+Plusieurs journaux se donnent du plus ancien au plus récent (ADR 0102) : l'outil vérifie chacun,
+puis que chacun continue le précédent. Les exports `json`, `cef` et `syslog` sont alors écrits à
+la suite.
 
 | Option | Rôle |
 | --- | --- |
 | `--key` | Clé de vérification, 2 691 octets bruts ou en hexadécimal. L'outil affiche son empreinte SHA-384, à comparer hors bande |
 | `--keeper server\|device` | Gardien attendu (défaut `server`) |
-| `--known-checkpoint` | Point de contrôle conservé ailleurs, CBOR brut ou hexadécimal (champ `cbor` de l'export JSON) ; sa signature est vérifiée. Répétable |
-| `--known-head <seq>:<hex>` | Tête connue d'une source de confiance. Répétable |
+| `--known-checkpoint` | Point de contrôle conservé ailleurs, CBOR brut ou hexadécimal (champ `cbor` de l'export JSON) ; sa signature est vérifiée. Il s'applique au journal qu'il nomme, qui doit être parmi les fichiers donnés. Répétable |
+| `--known-head <seq>:<hex>` | Tête connue d'une source de confiance. Répétable ; un seul journal |
 | `--scope-locker <hex>` | Ne garder que les événements de ces casiers dans l'export ; les autres sont masqués. Répétable |
-| `--export json\|cef\|syslog\|native` | Écrire le journal vérifié, rien si la vérification échoue |
+| `--export json\|cef\|syslog\|native` | Écrire le journal vérifié, rien si la vérification échoue ; `native` : un seul journal |
 
 Un export partiel (commencé par un point de contrôle d'ancrage) est signalé : l'outil indique
 les séquences absentes du fichier.
@@ -304,7 +319,9 @@ let cp = log.checkpoint()?;                               // à pousser vers le 
 | `CheckpointSigner` | Implémenté pour `ServerSigningKey` et `DeviceSigningKey` de `hirzla-crypto` ; la clé reste là où elle vit |
 | `CheckpointPolicy` | `every_entries` (64), `sync_each_record` (`true`) |
 | `Chain` | État pur de la chaîne, sans fichier, pour un stockage propre (base de données du serveur) |
+| `AuditLog::size`, `rotate(chemin, archive)`, `finish_rotation(chemin)` | Rotation (§ 7.3) et réparation d'une rotation interrompue |
 | `verify_file`, `verify_records`, `redact`, `Scope` | Vérification et vues limitées |
+| `verify_continuation` | Un journal vérifié continue le précédent |
 | `export::{json, cef, syslog}` | Exports (§ 8) |
 
 Règles :
@@ -343,9 +360,15 @@ En mode Self, le journal de l'appareil reste local et se vérifie avec l'outil.
 
 ### 7.3 Rotation, conservation
 
-Le serveur ferme un fichier et en ouvre un nouveau par `AuditLog::create(…, Some((log_id,
-tête)))`. La durée de conservation suit la politique `retention` du site ; supprimer un vieux
-fichier n'invalide pas les suivants, qui portent sa dernière tête.
+Au-delà d'une taille (`--audit-file-max-mib`, 64 Mio par défaut), le serveur ferme
+`audit/server.log` par un point de contrôle, le renomme `audit/server-<AAAAMMJJTHHMMSSZ>-<log_id>.log`
+et ouvre un nouveau `audit/server.log`, dont le `log_started` porte le `log_id` et la dernière
+tête du précédent (`AuditLog::rotate`, ADR 0102). Les séquences repartent à 0 : une entrée
+s'identifie par (`log`, `seq`).
+
+Le serveur ne supprime aucun fichier fermé. La durée de conservation suit la politique
+`retention` du site ; supprimer un vieux fichier n'invalide pas les suivants, qui portent sa
+dernière tête.
 
 ### 7.4 Rôle Auditeur : consultation sans accès aux secrets
 
