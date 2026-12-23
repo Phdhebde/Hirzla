@@ -1,5 +1,5 @@
 ---
-title: Secrets, TOTP, connections and generator from the command line
+title: Secrets, TOTP and generator from the command line
 description: "Manage vault passwords with hirzla: read, create, generate, TOTP codes, SSH and RDP connections, folders, KeePass import and encrypted locker export."
 ---
 

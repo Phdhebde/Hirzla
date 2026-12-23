@@ -1,5 +1,5 @@
 ---
-title: Casseforti, sblocco e recupero da riga di comando
+title: Casseforti e recupero da riga di comando
 description: "Creare, sbloccare e bloccare una cassaforte per password con hirzla: più casseforti, Windows Hello, Touch ID, FIDO2, kit di recupero."
 ---
 

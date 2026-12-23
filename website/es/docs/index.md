@@ -1,6 +1,6 @@
 ---
-title: Bóveda de contraseñas poscuántica, libre y sin conexión
-title_seo: Hirzla · Bóveda de contraseñas poscuántica, libre y sin conexión
+title: Bóveda de contraseñas poscuántica, sin conexión
+title_seo: Hirzla · Bóveda de contraseñas poscuántica, sin conexión
 description: "Hirzla, gestor de contraseñas de código abierto (AGPL-3.0) para Windows, macOS y Linux: cifrado híbrido poscuántico, sin conexión o autoalojado."
 hide:
   - navigation

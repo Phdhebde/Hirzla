@@ -1,5 +1,5 @@
 ---
-title: Servidor, dispositivos y aprobaciones por línea de comandos
+title: Servidor y dispositivos por línea de comandos
 description: "Conecte una bóveda a un servidor hirzlad con hirzla: invitación, sincronización, casilleros compartidos y roles, aprobaciones, cuarentena y dispositivos."
 ---
 

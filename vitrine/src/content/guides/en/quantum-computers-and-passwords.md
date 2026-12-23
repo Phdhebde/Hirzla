@@ -125,4 +125,4 @@ What Hirzla does not do, or not yet:
 - **Windows Hello and Touch ID rely on classical cryptography.** That is why these unlock methods are disabled by default, and can only be turned on after a warning. A FIDO2 security key does not carry this risk, and the master password always remains valid.
 - **No certification.** Hirzla is designed according to the recommendations of ANSSI. Neither certified nor qualified to date.
 
-The application’s password generator shows the entropy against a classical search and against a quantum search, which makes a password’s margin concrete. To go further, the page [Hirzla and post-quantum cryptography](/en/post-quantum/) and the [documentation on post-quantum encryption](https://docs.hirzla.fr/en/decouvrir/post-quantique/) explain these choices in detail.
+The application’s password generator shows the entropy against a classical search and against a quantum search, which makes a password’s margin concrete. To go further, the page [Hirzla and post-quantum cryptography](/en/post-quantum/) and the [documentation on post-quantum encryption](https://docs.hirzla.fr/en/guides/post-quantique/) explain these choices in detail.

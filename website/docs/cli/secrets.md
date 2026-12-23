@@ -1,5 +1,5 @@
 ---
-title: Secrets, TOTP, connexions et générateur en ligne de commande
+title: Secrets, TOTP et générateur en ligne de commande
 description: "Gérer les mots de passe du coffre avec hirzla : lire, créer, générer, codes TOTP, connexions SSH et RDP, dossiers, import KeePass et export chiffré de casier."
 ---
 

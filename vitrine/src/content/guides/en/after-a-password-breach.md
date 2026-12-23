@@ -104,7 +104,7 @@ What it brings day to day:
 
 In a team, with a self-hosted `hirzlad` server:
 
-- **Removing a member** renews the locker key and reseals the secrets under the new key. The documentation points out that anyone who could read could copy, so you must then change the passwords concerned on the services (see the [sharing documentation](https://docs.hirzla.fr/en/utiliser/partager/)).
+- **Removing a member** renews the locker key and reseals the secrets under the new key. The documentation points out that anyone who could read could copy, so you must then change the passwords concerned on the services (see the [sharing documentation](https://docs.hirzla.fr/en/equipe/casiers-partages/)).
 - **Revoking a device** that is lost or compromised also rotates the locker keys; since version 2.1.0, the revoked device erases its shared lockers the next time it connects. This is a cooperative measure: a device that stays offline does not apply it.
 - **The key transparency log** flags an unknown device enrolled in your name.
 - **The audit log**, chained and signed, lets you reconstruct who did what, without containing any secret value; the Auditor role can consult it without seeing the passwords.

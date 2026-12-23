@@ -1,5 +1,5 @@
 ---
-title: Tresore, Entsperren und Wiederherstellung per Kommandozeile
+title: Tresore und Wiederherstellung per Kommandozeile
 description: "Passwort-Tresor mit hirzla anlegen, entsperren und sperren: mehrere Tresore, Windows Hello, Touch ID, FIDO2, Wiederherstellungskit."
 ---
 

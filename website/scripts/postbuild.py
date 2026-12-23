@@ -7,7 +7,7 @@ the Markdown sources and the navigation of zensical.toml:
 - llms-full.txt  the whole documentation as one plain Markdown file;
 adds FAQPage structured data (schema.org) to the FAQ page, built from its questions; points the
 language selector of each page to the same page in the other languages; writes redirect pages
-for the URLs of the former English summary.
+for the URLs of removed pages; fails if a page title is too long for search engines.
 
 Standard library only. Exits with an error if a page of the navigation is missing.
 """
@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import tomllib
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -200,6 +201,16 @@ OLD_EN = {
     "server": "administrer/", "faq": "aide/faq/",
 }
 
+# Pages removed when the documentation was rewritten (December 2026), redirected in every language.
+OLD_PAGES = {
+    "administrer/exploitation": "administrer/", "decouvrir/fonctionnement": "securite/",
+    "decouvrir/post-quantique": "guides/post-quantique/", "utiliser/ligne-de-commande": "cli/",
+    "utiliser/partager": "equipe/casiers-partages/", "utiliser/rejoindre-un-serveur": "equipe/",
+}
+
+# Search engines cut longer titles, and Bing reports them as an error. Same limit as hirzla.fr.
+TITLE_MAX = 60
+
 
 def front_matter(text: str) -> tuple[dict[str, str], str]:
     """Splits a page into its (flat) front matter and its body."""
@@ -341,21 +352,38 @@ def language_links() -> int:
     return count
 
 
-def old_english_pages() -> None:
-    """Redirect pages for the URLs of the former English summary."""
-    for old, new in OLD_EN.items():
-        target = f"https://docs.hirzla.fr/en/{new}"
-        page = SITE / "en" / old / "index.html"
+def redirect_pages() -> None:
+    """Redirect pages for the URLs of removed pages (GitHub Pages has no server-side redirect)."""
+    moves = [("en", old, new) for old, new in OLD_EN.items()]
+    moves += [(lang, old, new) for lang in LANGS for old, new in OLD_PAGES.items()]
+    for lang, old, new in moves:
+        path = "" if lang == "fr" else f"{lang}/"
+        target = f"https://docs.hirzla.fr/{path}{new}"
+        page = SITE / path / old / "index.html"
         if page.exists():
-            raise SystemExit(f"en/{old}/ exists: remove it from OLD_EN")
+            raise SystemExit(f"{path}{old}/ exists: remove it from the redirections")
+        if not (SITE / path / new / "index.html").is_file():
+            raise SystemExit(f"{path}{old}/ redirects to a missing page: {path}{new}")
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(
-            f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hirzla</title>'
+            f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>Hirzla</title>'
             f'<link rel="canonical" href="{target}"><meta name="robots" content="noindex">'
             f'<meta http-equiv="refresh" content="0; url={target}"></head>'
             f'<body><p><a href="{target}">{target}</a></p></body></html>\n',
             encoding="utf-8",
         )
+
+
+def check_titles() -> None:
+    """Fails if the <title> of a page is longer than TITLE_MAX characters."""
+    long = []
+    for f in sorted(SITE.rglob("*.html")):
+        m = re.search(r"<title>(.*?)</title>", f.read_text(encoding="utf-8"), re.S)
+        title = unescape(m.group(1)).strip() if m else ""
+        if len(title) > TITLE_MAX:
+            long.append(f"{f.relative_to(SITE)}: title of {len(title)} characters (max {TITLE_MAX}): {title}")
+    if long:
+        raise SystemExit("\n".join(long))
 
 
 def main() -> int:
@@ -368,7 +396,8 @@ def main() -> int:
             return 1
     faq = {lang: build_language(lang) for lang in LANGS}
     switched = language_links()
-    old_english_pages()
+    redirect_pages()
+    check_titles()
     print(f"llms.txt and llms-full.txt in {len(LANGS)} languages, FAQPage {faq}, language selector on {switched} pages")
     return 0
 

@@ -1,5 +1,5 @@
 ---
-title: Bóvedas, desbloqueo y recuperación por línea de comandos
+title: Bóvedas y recuperación por línea de comandos
 description: "Crear, desbloquear y bloquear una bóveda de contraseñas con hirzla: varias bóvedas, Windows Hello, Touch ID, FIDO2 y kit de recuperación."
 ---
 
