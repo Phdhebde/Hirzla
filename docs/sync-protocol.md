@@ -1031,7 +1031,10 @@ Ensuite :
   point 1). Aucun groupe classique n'est accepté.
 - **`MailboxGet` avant `Auth`** : après `Hello`, un appareil en cours d'enrôlement (§ 14), qui
   n'a pas encore de certificat, peut lire la boîte aux lettres de son propre `device`, et rien
-  d'autre. Une lecture consomme le premier paquet non expiré ; sans paquet : code 4.
+  d'autre. Rien ne prouve encore qui demande (ADR 0099) : la lecture rend le premier paquet non
+  expiré **sans le retirer** et le replace en fin de file, où il reste jusqu'à son expiration ;
+  la boîte d'un appareil inscrit au registre est refusée. Sans paquet ou refusé : code 4.
+  Après `Auth`, une lecture retire le premier paquet non expiré.
 - **`MailboxPut` avant `Auth`** (ADR 0081) : après `Hello`, une fois par session, vers une
   adresse quelconque, `blob` ≤ 8 Kio (sinon code 4) ; au plus 256 paquets déposés avant
   `Auth` gardés à la fois, tous destinataires confondus (sinon code 8), en mémoire seulement.

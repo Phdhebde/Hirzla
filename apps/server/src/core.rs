@@ -274,6 +274,9 @@ pub struct Core {
     lockers: BTreeMap<Id16, Locker>,
     personal: BTreeMap<Id16, Id16>,
     mailbox: BTreeMap<Id16, VecDeque<(Vec<u8>, u64)>>,
+    /// Expiry and address of every blob put in `mailbox`, oldest first (all live as long):
+    /// what expires leaves memory even if nobody reads that address (ADR 0099).
+    mailbox_expiry: VecDeque<(u64, Id16)>,
     /// Expiry of each blob dropped before `Auth` still held (ADR 0081 § 3), in memory only.
     preauth: VecDeque<u64>,
     /// Sealed approval mails held for each recipient device, oldest first (ADR 0070).
@@ -379,6 +382,7 @@ impl Core {
             lockers: BTreeMap::new(),
             personal: BTreeMap::new(),
             mailbox: BTreeMap::new(),
+            mailbox_expiry: VecDeque::new(),
             preauth: VecDeque::new(),
             mail: BTreeMap::new(),
             chunks: BTreeMap::new(),
@@ -1126,7 +1130,8 @@ impl Core {
             (State::Hello { .. }, kind::AUTH) => self.on_auth(s, &m, now),
             (State::Hello { hello, .. }, kind::MAILBOX_GET) => {
                 // Before its certificate exists, a device being enrolled may fetch its
-                // enrolment package, readable only with its own private key (§ 14, ADR 0028).
+                // enrolment package, readable only with its own private key (§ 14, ADR 0028),
+                // without taking it out of the mailbox (ADR 0099).
                 let own = hello.device;
                 proto::read_id(&m.body)
                     .map_err(ServerError::from)
@@ -1626,12 +1631,10 @@ impl Core {
             }
             kind::MAILBOX_PUT => {
                 let (to, blob) = proto::read_mailbox_put(&m.body)?;
-                let q = self.mailbox.entry(to).or_default();
-                q.retain(|(_, exp)| *exp > now);
-                if q.len() >= MAILBOX_PER_DEVICE {
+                self.expire_mailbox(now);
+                if !self.mailbox_push(to, blob, now) {
                     return err(code::QUOTA);
                 }
-                q.push_back((blob, now + MAILBOX_TTL_MS));
                 Ok(Vec::new())
             }
             kind::MAILBOX_GET => {
@@ -1833,6 +1836,12 @@ impl Core {
         self.mail.get(to).map_or(0, Vec::len)
     }
 
+    /// Number of blobs in the mailboxes, every address together (tests, administration).
+    #[must_use]
+    pub fn held_blobs(&self) -> usize {
+        self.mailbox.values().map(VecDeque::len).sum()
+    }
+
     /// `MailboxPut` before `Auth`: a device being enrolled drops its public keys at the
     /// rendezvous address derived from its control code, once per session, at most
     /// [`PREAUTH_BLOB_MAX`] bytes, [`PREAUTH_BLOBS_MAX`] held at once (ADR 0081 § 3).
@@ -1849,20 +1858,50 @@ impl Core {
             return Ok(vec![Message::error(m.req, code::ACCESS)]);
         }
         self.preauth.retain(|exp| *exp > now);
-        let q = self.mailbox.entry(to).or_default();
-        q.retain(|(_, exp)| *exp > now);
-        if self.preauth.len() >= PREAUTH_BLOBS_MAX || q.len() >= MAILBOX_PER_DEVICE {
+        self.expire_mailbox(now);
+        if self.preauth.len() >= PREAUTH_BLOBS_MAX || !self.mailbox_push(to, blob, now) {
             return Ok(vec![Message::error(m.req, code::QUOTA)]);
         }
         s.preauth_put = true;
-        q.push_back((blob, now + MAILBOX_TTL_MS));
         self.preauth.push_back(now + MAILBOX_TTL_MS);
         Ok(Vec::new())
+    }
+
+    /// Puts a blob in the mailbox of `to`; `false`, and nothing kept, when it is full.
+    fn mailbox_push(&mut self, to: Id16, blob: Vec<u8>, now: u64) -> bool {
+        let q = self.mailbox.entry(to).or_default();
+        if q.len() >= MAILBOX_PER_DEVICE {
+            return false;
+        }
+        let exp = now + MAILBOX_TTL_MS;
+        q.push_back((blob, exp));
+        self.mailbox_expiry.push_back((exp, to));
+        true
+    }
+
+    /// Drops the expired blobs of every mailbox, and the mailboxes left empty.
+    fn expire_mailbox(&mut self, now: u64) {
+        while let Some((exp, to)) = self.mailbox_expiry.front().copied() {
+            if exp > now {
+                break;
+            }
+            self.mailbox_expiry.pop_front();
+            if let Some(q) = self.mailbox.get_mut(&to) {
+                q.retain(|(_, exp)| *exp > now);
+                if q.is_empty() {
+                    self.mailbox.remove(&to);
+                }
+            }
+        }
     }
 
     /// `MailboxGet`: a device reads its own mailbox; an authenticated device may also read
     /// a rendezvous address, one that is no inscribed device's (ADR 0081 § 3), so that no
     /// device ever reads another device's mailbox.
+    ///
+    /// Before `Auth` nothing proves who asks (ADR 0099): the mailbox of an inscribed device
+    /// is closed, since that device can authenticate; any other is read without taking the
+    /// blob out, which goes to the back of the queue and stays until it expires.
     fn on_mailbox_get(
         &mut self,
         own: Id16,
@@ -1871,15 +1910,24 @@ impl Core {
         req: u64,
         now: u64,
     ) -> Result<Vec<Message>, ServerError> {
-        if own != asked && (!authenticated || self.is_inscribed_device(&asked)) {
+        let allowed = match (authenticated, own == asked) {
+            (true, true) => true,
+            (true, false) | (false, true) => !self.is_inscribed_device(&asked),
+            (false, false) => false,
+        };
+        if !allowed {
             return Ok(vec![Message::error(req, code::ACCESS)]);
         }
+        self.expire_mailbox(now);
         let blob = self.mailbox.get_mut(&asked).and_then(|q| {
-            q.retain(|(_, exp)| *exp > now);
-            q.pop_front()
+            let (blob, exp) = q.pop_front()?;
+            if !authenticated {
+                q.push_back((blob.clone(), exp));
+            }
+            Some(blob)
         });
         Ok(vec![match blob {
-            Some((b, _)) => Message::new(kind::MAILBOX_BLOB, req, proto::blob_value(&b)),
+            Some(b) => Message::new(kind::MAILBOX_BLOB, req, proto::blob_value(&b)),
             None => Message::error(req, code::ACCESS),
         }])
     }

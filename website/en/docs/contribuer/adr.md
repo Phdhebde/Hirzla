@@ -136,6 +136,7 @@ transport), 0029, 0030, 0084.
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Interface languages | accepted (2026-12-12) | French, English, Spanish, Italian, German; shipped in 2.3.0, mobile apps in French. |
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Specified but unwired code, consistency proof and master password length | **partly accepted** | Take code without callers out of the builds, enforce 12 characters minimum in the core. |
 | [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: opening “Join my account” from the invitation link read as a QR code | **proposed** | The camera reads the computer's QR code and opens Hirzla with the link prefilled. |
+| [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Reading the mailbox before `Auth` without emptying it | accepted (2026-12-23) | An unauthenticated peer can no longer remove a device's message. |
 
 ## Gaps in the numbering { #trous-de-numerotation }
 
