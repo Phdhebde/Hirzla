@@ -295,12 +295,18 @@ fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
 
 /// Operator output: to standard error, so that standard output stays free for scripting.
 fn report(s: &str) {
-    eprintln!("hirzlad: {s}");
+    write_line(&format!("hirzlad: {s}"));
 }
 
 /// Output of the administration tool, to standard error like the rest of `hirzlad`.
 fn report_admin(s: &str) {
-    eprintln!("{s}");
+    write_line(s);
+}
+
+/// Writes a line to standard error. Not `eprintln!`, which panics when the reader has closed
+/// the pipe: a supervisor that stops reading must not stop the server.
+fn write_line(s: &str) {
+    let _ = writeln!(std::io::stderr(), "{s}");
 }
 
 fn main() -> ExitCode {
