@@ -357,3 +357,50 @@ fn compact_past_decoding_is_strict() {
     assert!(with(7, Value::Uint(3)));
     assert!(with(11, Value::Uint(0)));
 }
+
+/// The causal past of a `Compact` as dense as the format allows, filling the size of an
+/// operation: the largest legitimate sealed content fits the item budget (ADR 0101).
+#[test]
+fn the_largest_compact_past_fits_the_item_budget_of_a_payload() {
+    use crate::compact::{compact_past_value, PrunedPast};
+    use hirzla_vault::model::{OpRef, MAX_OPERATION_LEN, MAX_PAYLOAD_ITEMS};
+    use hirzla_vault::secret::SecretType;
+
+    fn items(v: &Value) -> usize {
+        1 + match v {
+            Value::Array(a) => a.iter().map(items).sum(),
+            Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+            _ => 0,
+        }
+    }
+    // The smallest integers and the fewest identifiers: the most items per byte.
+    let r = OpRef {
+        member: [1; 16],
+        device: [2; 16],
+        seq: 2,
+    };
+    for (secret, expected) in [
+        (None, 522_091),
+        (Some(([5; 16], SecretType::Note)), 546_381),
+    ] {
+        let one = PrunedPast {
+            op_id: [3; 48],
+            opref: r,
+            prev: Some([4; 48]),
+            lamport: 1,
+            deps: vec![[4; 48]],
+            epoch: r,
+            secret,
+            parents: Vec::new(),
+        };
+        let v = one.to_value().unwrap();
+        let len = hirzla_vault::cbor::encode(&v).unwrap().len();
+        // More than fits in reality: the clear list of the `Compact`, the envelope and the
+        // signature share the same 4 MiB.
+        let count = MAX_OPERATION_LEN / len;
+        let past = compact_past_value(&vec![one; count]).unwrap();
+        let n = items(&past);
+        assert_eq!(n, expected);
+        assert!(n + 10 < MAX_PAYLOAD_ITEMS / 3 * 2);
+    }
+}

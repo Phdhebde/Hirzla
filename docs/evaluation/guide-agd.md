@@ -156,9 +156,9 @@ hirzlad serve --data /var/lib/hirzlad --listen 192.0.2.10:7443 \
   bornes appliquées sur la sortie d'erreur (`bounds: devices … ; administration …`).
 - Avant de s'authentifier, un appareil ne peut envoyer que des trames de 64 Kio au plus ; le
   port d'administration, 128 Kio (ADR 0093). Au-delà, la connexion est coupée.
-- Quotas par casier, non réglables : 1 000 000 opérations et 4 Gio d'opérations, plus 4 Gio
-  de morceaux de fichiers joints comptés à part (ADR 0093). Au-delà, le poste reçoit le
-  code 8 (quota dépassé). Le serveur ne retire pas encore les morceaux des fichiers joints
+- Quotas par casier, non réglables : 1 000 000 opérations et 4 Gio d'opérations, plus 1 Gio
+  de morceaux de fichiers joints comptés à part, et 4 Gio de morceaux pour tout le serveur
+  (ADR 0093). Au-delà, le poste reçoit le code 8 (quota dépassé). Le serveur ne retire pas encore les morceaux des fichiers joints
   supprimés (ADR 0093, point 4) : surveiller la taille du répertoire de données.
 - Un répertoire de données ne sert qu'un processus : `hirzlad serve` et `hirzlad init` y
   prennent un verrou exclusif (fichier vide `hirzlad.lock`, à ne pas supprimer pendant que le

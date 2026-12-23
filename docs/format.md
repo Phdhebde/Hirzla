@@ -1,20 +1,22 @@
-# Format du coffre `.hirzla` — spécification v5
+# Format du coffre `.hirzla` — spécification v6
 
 - Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
 - `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087),
-  5 dès qu'un secret porte une liaison d'application (§ 8.3, ADR 0092).
-  Les versions 1 à 4 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
+  5 dès qu'un secret porte une liaison d'application (§ 8.3, ADR 0092), 6 dès qu'il porte un
+  fichier joint avec son empreinte (§ 8.4, ADR 0100).
+  Les versions 1 à 5 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
   épinglé (ADR 0086) vit dans l'annexe du mode Serveur (§ 15, version 6), pas dans le coffre :
   il ne change pas `FORMAT_VERSION`.
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
-  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092.
+  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092, 0100, 0101.
 
 La version 2 ajoute les connexions SSH et RDP : types de secret 7 et 8, champs 50 à 55, lien
 de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier : clé 3 de
 `LockerBody`, champ 4 de `SecretBody`, clés optionnelles de l'index (§ 7.5, § 8.2, § 10). La
 version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). La
 version 5 ajoute les liaisons d'application d'un secret : ensemble 5 `apps`, `AppLink`, clé 12
-de l'index (§ 8.3, § 10, ADR 0092 § 3). Tout le
+de l'index (§ 8.3, § 10, ADR 0092 § 3). La version 6 ajoute l'empreinte du contenu d'un
+fichier joint : clé 7 d'`AttachmentRef` (§ 8.4, ADR 0100). Tout le
 reste est celui de la version 1. Les étiquettes
 `hirzla/v1/…` (§ 2.5) nomment la génération du schéma cryptographique, qui ne change pas.
 
@@ -682,8 +684,8 @@ Dans cet ordre. Le premier échec arrête l'ouverture.
 Un fichier dont `format_version` est inconnu est refusé, même plus récent. Un `user_version`
 différent du `format_version` de l'en-tête est refusé (`Corrupt`).
 
-**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092).** Un lecteur v5
-ouvre les fichiers v1 à v5, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
+**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092, ADR 0100).** Un lecteur v6
+ouvre les fichiers v1 à v6, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
 reste dans sa version tant qu'aucun objet d'une version plus récente n'y est écrit :
 
 - objets v2 : secret de type 7 ou 8 (§ 8.1) ;
@@ -691,21 +693,23 @@ reste dans sa version tant qu'aucun objet d'une version plus récente n'y est é
   champ `folder` (§ 8.2) ;
 - objet v4 : méthode de déverrouillage `kind = 8` (§ 4.2.2) ;
 - objet v5 : version de secret dont `sets` porte la clé 5 `apps` (§ 8.3), même si tous ses
-  éléments ont été retirés.
+  éléments ont été retirés ;
+- objet v6 : version de secret dont un élément d'`attachments`, même retiré, porte la clé 7
+  `digest` (§ 8.4).
 
 Le rédacteur monte le fichier **dans la transaction** qui écrit le premier de ces objets, à la
 version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3, une
-liaison d'application le passe directement en v5) : il
+liaison d'application en v5, un fichier joint en v6) : il
 réécrit `header.body` avec le nouveau `format_version`, `header.auth`, et `user_version`, avec
 l'opération elle-même. Il n'y a pas de retour en arrière. Un rédacteur n'écrit jamais un objet
 d'une version plus récente que celle du fichier.
 
 Une migration qui **transformerait** des données existantes reste une opération explicite qui
-écrit un nouveau fichier. Les montées v1 → v2 → v3 → v4 → v5 n'en sont pas : elles sont
+écrit un nouveau fichier. Les montées v1 → v2 → v3 → v4 → v5 → v6 n'en sont pas : elles sont
 additives et ne touchent que l'en-tête.
 
-Un fichier v5 n'exige pas la méthode `kind = 8` : la version dit seulement quels objets le
-fichier **peut** porter. Un lecteur v4 refuse un fichier v5, comme tout fichier d'une version
+Un fichier v5 ou v6 n'exige pas la méthode `kind = 8` : la version dit seulement quels objets le
+fichier **peut** porter. Un lecteur v5 refuse un fichier v6, comme tout fichier d'une version
 qu'il ne connaît pas.
 
 ### 5.4 En-tête
@@ -715,7 +719,7 @@ qu'il ne connaît pas.
 | Clé | Nom | Type | Contraintes |
 | --- | --- | --- | --- |
 | 1 | `magic` | `tstr` | `"hirzla"` |
-| 2 | `format_version` | `uint` | `1`, `2` ou `3` (§ 5.3) |
+| 2 | `format_version` | `uint` | `1` à `6` (§ 5.3) |
 | 3 | `vault_id` | `ID16` | |
 | 4 | `suite_write` | `uint` | Suite des nouvelles écritures, `1` |
 | 5 | `suites_read` | `array<uint>` | Trié, contient `suite_write` |
@@ -917,6 +921,13 @@ secret.
 | 3 | `deps` | `array<OpId>` | Trié, 1 à 256 éléments, contient `prev` s'il existe. Vide seulement pour `LockerCreate` |
 | 4 | `wall_ms` | `uint` | Heure murale de l'auteur en millisecondes. Indicatif, jamais utilisé pour décider |
 | 5 | `content` | `SecretBody`, `LockerBody`, `CompactPast`, ou absent | Selon `kind`. Si `kind = 0`, absent, sauf pour une `Compact` qui porte obligatoirement son `CompactPast` (`sync-protocol.md` § 10.2, ADR 0017) |
+
+Nombre d'éléments CBOR du contenu descellé : au plus **2^20** (1 048 576), comptés comme au
+§ 7.1. Le lecteur compte pendant le décodage et refuse le contenu (`Limit`) dès que la limite
+est dépassée, sans construire sa valeur (ADR 0101). Le plus grand contenu légitime est le passé
+causal d'une `Compact` qui remplit une opération, 546 381 éléments ; la plus grande version de
+secret en compte 443 839. Aucun coffre existant n'est touché et `FORMAT_VERSION` ne change pas
+pour cette règle.
 
 ### 7.3 Version de secret (`SecretBody`)
 
@@ -1152,7 +1163,8 @@ comme pour les dossiers, ADR 0076 § 7).
 | 3 | `name` | `tstr(≤512)` | |
 | 4 | `media_type` | `tstr(≤128)` | |
 | 5 | `size` | `uint` | ≤ 104 857 600 (100 Mio) |
-| 6 | `chunks` | `uint` | `max(1, ⌈size / 1 048 572⌉)` |
+| 6 | `chunks` | `uint` | `max(1, ⌈size / 1 048 572⌉)`, donc 101 au plus |
+| 7 | `digest` | `bstr(48)` | v6. SHA-384 du contenu en clair, entier. Absente seulement d'une référence écrite avant la v6 |
 
 Le contenu est découpé en morceaux de **1 048 572 octets** (le dernier est plus court).
 Avec les 4 octets de longueur du bourrage, un morceau plein fait exactement 1 Mio.
@@ -1166,6 +1178,17 @@ Chaque morceau est une `SealedBox` :
 L'AAD fixe le rang et le nombre de morceaux : un morceau échangé, retiré ou ajouté est refusé.
 La clé du fichier joint n'est lisible que dans une version scellée du secret. Un fichier joint
 est immuable. Le modifier, c'est retirer l'ancien et en ajouter un nouveau.
+
+**Empreinte (v6, ADR 0100).** Tout lecteur du casier détient la clé du fichier joint : le sceau
+d'un morceau ne prouve pas qui l'a écrit. L'empreinte, dans la version signée du secret, le
+prouve. Le rédacteur l'écrit pour tout fichier joint qu'il ajoute ; il reprend telle quelle une
+référence ancienne qui n'en a pas. Le lecteur descelle tous les morceaux, vérifie la taille,
+puis compare l'empreinte à temps constant. Une différence refuse le fichier entier (`Corrupt`),
+et aucun octet n'est rendu avant ce contrôle. Une référence sans empreinte se lit sans lui.
+
+Un lecteur antérieur à la v6 ne connaît pas la clé 7 : il refuse la version de secret qui la
+porte et garde la dernière version lisible du secret, comme pour les liaisons d'application
+(§ 8.3).
 
 ### 8.5 Connexions SSH et RDP (v2)
 
@@ -1391,13 +1414,15 @@ d'opération déplacé vers une autre ligne, fichier tronqué, `format_version =
 `user_version` différent, table en trop, déclencheur, vue, mode WAL, bourrage non nul,
 `suites_read` modifié, paramètres Argon2id sous le plancher.
 
-Ces fichiers sont en **version 1** et le restent : ils prouvent qu'un lecteur v5 lit la v1.
+Ces fichiers sont en **version 1** et le restent : ils prouvent qu'un lecteur v6 lit la v1.
 Les tests des versions 2 et 3 en partent : ouverture sans réécriture, montée en v2 à la
 première connexion écrite, en v3 au premier dossier écrit (en-tête, `user_version`, relecture),
 absence de montée quand l'écriture échoue, refus d'un `user_version` différent de l'en-tête et
-d'un `format_version = 6`. Les tests de la version 5 partent d'un coffre neuf : montée en v5 à
+d'un `format_version = 7`. Les tests de la version 5 partent d'un coffre neuf : montée en v5 à
 la première liaison d'application écrite, relecture, absence de montée quand la liaison est
-refusée.
+refusée. Ceux de la version 6 aussi : montée au premier fichier joint cité avec son empreinte,
+relecture d'une référence sans empreinte, refus d'un contenu scellé par un autre détenteur de la
+clé.
 
 L'extension `.hirzla.fixture` évite que la protection de secrets de l'intégration continue
 (fichiers `*.hirzla` suivis) bloque les fichiers de référence.

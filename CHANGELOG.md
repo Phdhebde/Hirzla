@@ -10,6 +10,20 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Fichiers joints et format du coffre (ADR 0093, 0100, 0101)
+
+- La référence d'un **fichier joint** porte maintenant l'empreinte de son contenu : un contenu
+  remplacé par une autre personne du casier est refusé à la lecture (HIR-27). C'est la
+  **version 6** du format. Un coffre y passe au premier fichier joint ajouté (import KeePass ou
+  import d'un casier) ; une version antérieure de Hirzla ne l'ouvre plus ensuite. Les coffres
+  existants s'ouvrent sans changement.
+- **Casiers partagés** : mettez à jour tous les postes. Un poste plus ancien ne voit pas les
+  modifications d'un secret qui porte un tel fichier joint.
+- Serveur : seuls les rôles qui écrivent peuvent déposer un fichier joint. Quota de 1 Gio par
+  casier (4 Gio avant) et de 4 Gio pour tout le serveur (HIR-30).
+- Le contenu d'une opération reçue est décodé dans une limite fixe : un membre d'un casier
+  partagé ne peut plus faire réserver autant de mémoire aux postes des autres (HIR-33).
+
 ### Mot de passe maître : 12 caractères au moins, tenus par le noyau (ADR 0097)
 
 - Le noyau refuse un **nouveau** mot de passe maître de moins de 12 caractères, à la création
