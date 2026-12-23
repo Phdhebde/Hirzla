@@ -72,7 +72,7 @@ export function targetsFor(lang: Lang): Target[] {
     target('macos', 'macos', new RegExp(`^Hirzla_${v}_aarch64\\.pkg$`), '/installer/macos/'),
     target('deb', 'linux', new RegExp(`^Hirzla_${v}_amd64\\.deb$`), '/installer/linux/'),
     target('rpm', 'linux', new RegExp(`^Hirzla-${v}-1\\.x86_64\\.rpm$`), '/installer/linux/'),
-    target('cli', 'linux', new RegExp(`^hirzla-cli-${v}-linux-x86_64\\.tar\\.gz$`), '/utiliser/ligne-de-commande/'),
+    target('cli', 'linux', new RegExp(`^hirzla-cli-${v}-linux-x86_64\\.tar\\.gz$`), '/cli/'),
     target('extension', 'any', new RegExp(`^hirzla-extension-${v}\\.zip$`), '/installer/extension/'),
     target('server', 'linux', new RegExp(`^hirzlad-${v}-linux-x86_64\\.tar\\.gz$`), '/administrer/'),
   ];

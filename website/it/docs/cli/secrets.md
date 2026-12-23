@@ -1,5 +1,5 @@
 ---
-title: Segreti, TOTP, connessioni e generatore da riga di comando
+title: Segreti, TOTP e generatore da riga di comando
 description: "Gestire le password con la CLI hirzla: leggere, creare, generare, codici TOTP, connessioni SSH e RDP, cartelle, importazione KeePass, esportazione cifrata."
 ---
 

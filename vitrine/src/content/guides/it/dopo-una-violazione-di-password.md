@@ -104,7 +104,7 @@ Che cosa offre nell’uso quotidiano:
 
 In team, con un server `hirzlad` self-hosted:
 
-- **Rimuovere un membro** rinnova la chiave dell’armadietto e sigilla di nuovo i segreti con la nuova chiave. La documentazione lo ricorda: chi ha potuto leggere ha potuto copiare, occorre poi cambiare le password interessate sui servizi (veda la [documentazione sulla condivisione](https://docs.hirzla.fr/it/utiliser/partager/)).
+- **Rimuovere un membro** rinnova la chiave dell’armadietto e sigilla di nuovo i segreti con la nuova chiave. La documentazione lo ricorda: chi ha potuto leggere ha potuto copiare, occorre poi cambiare le password interessate sui servizi (veda la [documentazione sulla condivisione](https://docs.hirzla.fr/it/equipe/casiers-partages/)).
 - **Revocare un dispositivo** smarrito o compromesso comporta anche la rotazione delle chiavi degli armadietti; dalla versione 2.1.0, il dispositivo revocato cancella i suoi armadietti condivisi alla connessione successiva. È una misura cooperativa: un dispositivo rimasto offline non la applica.
 - **Il registro di trasparenza delle chiavi** segnala un dispositivo sconosciuto iscritto a Suo nome.
 - **Il registro di audit**, concatenato e firmato, permette di ricostruire chi ha fatto che cosa, senza contenere alcun valore di segreto; il ruolo Revisore lo consulta senza vedere le password.

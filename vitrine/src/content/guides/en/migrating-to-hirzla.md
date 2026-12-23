@@ -59,7 +59,7 @@ Accepted databases:
 
 A database encrypted with **Twofish** is rejected. If that is your case, first change the encryption algorithm in KeePass (database settings), save, then import.
 
-The KDBX import is also available on the command line, with `hirzla import-kdbx` (see the [command line documentation](https://docs.hirzla.fr/en/utiliser/ligne-de-commande/)).
+The KDBX import is also available on the command line, with `hirzla import-kdbx` (see the [command line documentation](https://docs.hirzla.fr/en/cli/)).
 
 ## What is carried over from a KeePass database?
 

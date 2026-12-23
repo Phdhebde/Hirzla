@@ -1,5 +1,5 @@
 ---
-title: Coffres, déverrouillage et recouvrement en ligne de commande
+title: Coffres et recouvrement en ligne de commande
 description: "Créer, ouvrir et verrouiller un coffre de mots de passe avec hirzla : plusieurs coffres, Windows Hello, Touch ID, FIDO2, kit de recouvrement."
 ---
 

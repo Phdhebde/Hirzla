@@ -156,7 +156,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Wo werden die Verschlüsselungsschlüssel aufbewahrt?',
         a: 'Nur im Kern hirzla-core, einem von der Oberfläche getrennten Prozess. Die Anwendung, die Erweiterung und die Befehlszeile erhalten nur das angeforderte Geheimnis, über einen authentifizierten lokalen Kanal.',
         detail: 'Der Kern prüft die Signatur jedes Clients, bevor er ihm antwortet, und jeder Client prüft den Kern. Der Tresor sperrt sich nach Inaktivität, beim Ruhezustand und beim Sperren der Sitzung; die Zwischenablage wird nach dem Kopieren geleert.',
-        link: { href: `${DOCS}/decouvrir/fonctionnement/`, label: 'Wie Hirzla funktioniert' },
+        link: { href: `${DOCS}/securite/`, label: 'Wie Hirzla funktioniert' },
       },
       {
         id: 'signaler-une-vulnerabilite',
@@ -190,7 +190,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Warum eine „hybride“ Verschlüsselung?',
         a: 'Weil beide Algorithmen gebrochen werden müssen, um an Ihre Geheimnisse zu gelangen. Würde der neuere Post-Quanten-Algorithmus eine Schwäche offenbaren, schützte der klassische Algorithmus weiterhin; würde ein Quantencomputer den klassischen brechen, hielte der Post-Quanten-Algorithmus stand.',
         detail: 'Die beiden vereinbarten Geheimnisse werden mit HKDF-SHA-512 kombiniert, und eine Signatur ist nur gültig, wenn beide Signaturen verifiziert werden. Das ist der Ansatz, den die ANSSI für den Übergang zur Post-Quanten-Kryptografie empfiehlt.',
-        link: { href: `${DOCS}/decouvrir/post-quantique/`, label: 'Was hybrid bedeutet' },
+        link: { href: `${DOCS}/guides/post-quantique/`, label: 'Was hybrid bedeutet' },
       },
       {
         id: 'quels-algorithmes',
@@ -231,7 +231,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Welche Rollen lassen sich in einem geteilten Schließfach vergeben?',
         a: 'Fünf Rollen: Eigentümer (lesen, schreiben, teilen, Rollen verwalten), Verwalter (lesen, schreiben, teilen), Bearbeiter (lesen, schreiben), Leser (lesen) und Prüfer (das Protokoll einsehen, ohne jeden Geheimniswert).',
         detail: 'Nur ein Eigentümer mit höherem Dienstalter kann einen Eigentümer entfernen; einen Eigentümer mit höherem Dienstalter zu entfernen, erfordert ein <strong>Quorum</strong> von Eigentümern, standardmäßig zwei.',
-        link: { href: `${DOCS}/utiliser/partager/`, label: 'Ein Schließfach teilen' },
+        link: { href: `${DOCS}/equipe/casiers-partages/`, label: 'Ein Schließfach teilen' },
       },
       {
         id: 'serveur-lit-mes-mots-de-passe',
@@ -252,14 +252,14 @@ export const FAQ: FaqTheme[] = [
         q: 'Was passiert, wenn der Server ausfällt?',
         a: 'Niemand wird blockiert. Jeder Rechner behält eine vollständige, verschlüsselte Kopie seiner Schließfächer und kann weiter lesen und schreiben; die Änderungen werden automatisch zusammengeführt, sobald der Server zurück ist.',
         detail: 'Die Zusammenführung ist deterministisch: Es gibt keinen Konflikt, der von Hand gelöst werden müsste.',
-        link: { href: `${DOCS}/administrer/exploitation/`, label: 'Den Server betreiben' },
+        link: { href: `${DOCS}/administrer/`, label: 'Den Server betreiben' },
       },
       {
         id: 'appareil-perdu',
         q: 'Wie widerrufe ich ein verlorenes oder gestohlenes Gerät?',
         a: 'Von Ihrem Zertifizierungsgerät aus, in der Liste „Ihre Geräte“: Der Widerruf entfernt das Gerät aus allen seinen Schließfächern und erneuert deren Schlüssel.',
         detail: 'Seit Version 2.1.0 löscht das widerrufene Gerät seine geteilten Schließfächer bei seiner nächsten Verbindung. Das ist eine kooperative Maßnahme: Ein Gerät, das offline bleibt, wendet sie nicht an, und der Widerruf nimmt nicht zurück, was bereits gelesen wurde. Die Anwendung listet die Geheimnisse auf, die geändert werden sollten.',
-        link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Einem Server beitreten und die eigenen Geräte verwalten' },
+        link: { href: `${DOCS}/equipe/`, label: 'Einem Server beitreten und die eigenen Geräte verwalten' },
       },
       {
         id: 'journal-d-audit',

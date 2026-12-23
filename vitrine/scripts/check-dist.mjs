@@ -8,10 +8,13 @@
 //  - scripts: no cookie, no storage but the theme key, no network call but api.github.com;
 //  - download links only under https://github.com/Phdhebde/Hirzla/releases/download/;
 //  - one h1, a unique <title> ≤ 60 characters and a unique description ≤ 155 per page;
-//  - no "http://" link, no internal link to a missing page;
+//  - no "http://" link, no internal link to a missing page, no link to a missing page of the
+//    documentation (docs.hirzla.fr, sources in website/docs);
+//  - every <img> has a non-empty alt;
 //  - languages: <html lang> matches the address (/en/… is English), every indexable page has
 //    hreflang links including x-default, and each hreflang points to an existing page of
 //    that language which links back.
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +48,7 @@ const titles = new Map();
 const descs = new Map();
 const linkDomains = new Map();
 const internalLinks = [];
+const docsLinks = [];
 const hreflangs = new Map(); // URL → { file, lang, links: [{ hreflang, href }] }
 let todo = 0;
 const SITE = 'https://hirzla.fr';
@@ -95,7 +99,12 @@ for (const f of html) {
     if (/^https:\/\//.test(href)) {
       const host = new URL(href).host;
       linkDomains.set(host, (linkDomains.get(host) ?? 0) + 1);
+      if (host === 'docs.hirzla.fr') docsLinks.push([r, href]);
     }
+  }
+
+  for (const m of s.matchAll(/<img\b[^>]*>/g)) {
+    if (!/\balt="[^"]*[^"\s][^"]*"/.test(m[0])) err(r, `image without alt text: ${m[0].slice(0, 90)}`);
   }
 
   // SEO basics (404/500 excepted from uniqueness).
@@ -153,6 +162,14 @@ for (const [r, href] of internalLinks) {
   if (!p) continue;
   const ok = exists.has(p) || exists.has(`${p.replace(/\/$/, '')}/index.html`) || exists.has(p.replace(/\/$/, ''));
   if (!ok) err(r, `internal link to a missing page: ${href}`);
+}
+
+// Documentation links: the source page exists in website/ (translations keep the French paths).
+const website = fileURLToPath(new URL('../../website/', import.meta.url));
+for (const [r, href] of docsLinks) {
+  const [, lang = '', p] = /^\/(?:(en|es|it|de)(?=\/|$))?\/?(.*?)\/?$/.exec(decodeURIComponent(new URL(href).pathname));
+  const base = path.join(website, lang, 'docs', p);
+  if (![`${base}.md`, path.join(base, 'index.md')].some((f) => existsSync(f))) err(r, `link to a missing page of the documentation: ${href}`);
 }
 
 // Stylesheets: no remote import, font or image.
