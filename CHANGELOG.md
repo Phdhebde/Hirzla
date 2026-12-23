@@ -10,6 +10,22 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+## [2.4.0] — 2026-12-23
+
+### À lire avant de mettre à jour
+
+- **Mettez à jour tous les postes d'un casier partagé** avant d'y ajouter un fichier joint ou d'y
+  enregistrer une application. Le format du coffre passe en version 5 à la première liaison
+  d'application et en version 6 au premier fichier joint ajouté. Ce passage est **sans retour** :
+  une version 2.3.0 ou antérieure n'ouvre plus ce coffre. Un coffre sans l'un ni l'autre garde
+  sa version. Faites une sauvegarde avant la mise à jour.
+- **Serveur** : mettez à jour `hirzla-audit-verify` en même temps que `hirzlad`, et prévoyez
+  l'archivage des journaux d'audit fermés, que le serveur ne supprime jamais.
+- **Scripts** : un nouveau mot de passe maître de moins de 12 caractères est refusé, et le texte
+  de certains messages de `hirzla` a changé ; les codes de sortie restent les mêmes.
+- Les écrans « Organisation » et l'ouverture par le code QR sur Android n'ont pas encore été
+  essayés sur un téléphone réel.
+
 ### Fichiers joints et format du coffre (ADR 0093, 0100, 0101)
 
 - La référence d'un **fichier joint** porte maintenant l'empreinte de son contenu : un contenu
@@ -135,6 +151,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - `hirzla-audit-verify` accepte plusieurs journaux, du plus ancien au plus récent, et vérifie que
   chacun continue le précédent. **Mettez-le à jour avec le serveur** : une version antérieure
   refuse un journal qui contient les nouveaux événements.
+- **TLS** : le canal des appareils négocie d'abord `SecP384r1MLKEM1024` (P-384 et ML-KEM-1024),
+  conforme à l'avis de l'ANSSI du 18 décembre 2026 sur les courbes d'au moins 384 bits.
+  `X25519MLKEM768` reste accepté pour les postes en version 2.3.0 ou antérieure.
 - **Boîte aux lettres** (ADR 0099, HIR-26) : un pair non authentifié ne peut plus retirer le
   message destiné à un appareil. Les postes déjà installés n'ont rien à changer.
 - `hirzlad` ne s'arrête plus quand le programme qui lit sa sortie d'erreur se ferme (HIR-80).
