@@ -1,13 +1,33 @@
-/* Hirzla popup. Colours from brand/tokens.css (copied: the extension loads nothing from
-   outside its own package). Fonts: system fallbacks of the brand stacks. */
+/* Hirzla popup and passkey window. They follow brand/README.md as the desktop application
+   does (apps/desktop/ui/css/app.css): flat surfaces, one typeface, pill buttons, neutral
+   grey for hover and selection; Braise only marks the logo and the states. Colours are
+   copied from brand/tokens.css and the fonts are embedded: the extension loads nothing
+   from outside its own package. */
+
+/* Embedded fonts (SIL Open Font License 1.1, see fonts/OFL-*.txt): the files of the desktop
+   application, checked by fonts/SHA256SUMS. */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/SpaceGrotesk-wght.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-wght.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: block;
+}
+
 :root {
+  color-scheme: light;
   --hz-braise: #ef753c;
   --hz-braise-foncee: #b8501c;
   --hz-fonte: #1b2023;
-  --hz-ardoise: #30373c;
   --hz-acier: #5c6870;
   --hz-brume: #a9b4ba;
-  --hz-trait: #dde3e6;
   --hz-givre: #f5f7f8;
   --hz-alerte: #9b2520;
   --hz-alerte-fond: #fbe4e2;
@@ -15,154 +35,223 @@
   --hz-scelle-fond: #e3f1ea;
   --hz-ouvert: #8a3a12;
   --hz-ouvert-fond: #fdebdd;
-  --hz-font-titre: "Space Grotesk", system-ui, sans-serif;
-  --hz-font-texte: "Inter", system-ui, sans-serif;
+  /* One typeface for the whole interface; the mono for every value one copies. */
+  --hz-font: "Space Grotesk", system-ui, sans-serif;
   --hz-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --hz-fond: #ffffff;
-  --hz-surface: #ffffff;
-  --hz-creux: var(--hz-givre);
+  --hz-surface-2: #f4f5f6; /* grey fills: cards, discs, the site strip */
+  --hz-survol: #f0f2f3;
+  --hz-selection: #eaedee;
   --hz-texte: var(--hz-fonte);
   --hz-texte-secondaire: var(--hz-acier);
-  --hz-bordure: var(--hz-trait);
-  --hz-lien: var(--hz-braise-foncee);
+  --hz-bordure: #e6e9eb;
+  --hz-principal: var(--hz-fonte);
+  --hz-principal-texte: var(--hz-givre);
+  --hz-principal-survol: #000000;
+  --hz-focus: var(--hz-fonte);
+  --hz-symbole: url("img/hirzla-symbole-petit-fond-clair.svg");
 }
+/* Dark: Fonte everywhere, the same flat structure; state colours quieter than the tokens,
+   whose light backgrounds glare on Fonte (same hues, same shapes). */
 @media (prefers-color-scheme: dark) {
   :root {
-    --hz-fond: #262c30;
-    --hz-surface: var(--hz-ardoise);
-    --hz-creux: var(--hz-fonte);
+    color-scheme: dark;
+    --hz-fond: var(--hz-fonte);
+    --hz-surface-2: #23292d;
+    --hz-survol: #262c30;
+    --hz-selection: #2c3338;
     --hz-texte: var(--hz-givre);
     --hz-texte-secondaire: var(--hz-brume);
-    --hz-bordure: #434c52;
-    --hz-lien: var(--hz-braise);
-    --hz-alerte: #f0a39e;
-    --hz-alerte-fond: #40201e;
-    --hz-scelle: #8fd3b3;
-    --hz-scelle-fond: #1c3329;
-    --hz-ouvert: #f3a57c;
-    --hz-ouvert-fond: #3d2c22;
+    --hz-bordure: #30373c;
+    --hz-principal: var(--hz-givre);
+    --hz-principal-texte: var(--hz-fonte);
+    --hz-principal-survol: #ffffff;
+    --hz-focus: var(--hz-givre);
+    --hz-symbole: url("img/hirzla-symbole-petit-fond-sombre.svg");
+    --hz-scelle: #8fd6b1;
+    --hz-scelle-fond: #1e3a2e;
+    --hz-ouvert: #f5b08a;
+    --hz-ouvert-fond: #45291a;
+    --hz-alerte: #f3a6a1;
+    --hz-alerte-fond: #4a2220;
   }
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* A browser popup is at most 600 px high: the header and the action at the bottom stay in
+   place, what is between them scrolls. */
 body {
   margin: 0;
   width: 380px;
-  font: 14px/1.45 var(--hz-font-texte);
+  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+  font: 400 14px/1.45 var(--hz-font);
   background: var(--hz-fond);
   color: var(--hz-texte);
 }
 header {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--hz-bordure);
 }
-.brand { font: 600 14px var(--hz-font-titre); letter-spacing: 0.06em; flex: 1; }
+.symbol { width: 22px; height: 22px; flex: none; background: var(--hz-symbole) center / contain no-repeat; }
+/* The logotype: the only text in weight 600. */
+.brand { font: 600 14px var(--hz-font); letter-spacing: 0.06em; flex: 1; }
+
+/* States: each one has its shape (square locked, round open, triangle alert). */
 .state {
-  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
-  border-radius: 13px; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px;
+  border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap;
   background: var(--hz-scelle-fond); color: var(--hz-scelle);
 }
-.state .dot { width: 8px; height: 8px; background: currentColor; }
+.shape { width: 9px; height: 9px; flex: none; background: currentColor; border-radius: 1px; }
 .state.open { background: var(--hz-ouvert-fond); color: var(--hz-ouvert); }
-.state.open .dot { border-radius: 50%; }
+.state.open .shape { border-radius: 50%; }
+
 .site {
+  flex: none;
   display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px;
-  background: var(--hz-creux); color: var(--hz-texte-secondaire); font-size: 12.5px;
-  border-bottom: 1px solid var(--hz-bordure);
+  background: var(--hz-surface-2); color: var(--hz-texte-secondaire); font-size: 13px;
 }
-.site .square { width: 9px; height: 9px; flex: none; background: currentColor; }
-.site.verified { background: var(--hz-scelle-fond); color: var(--hz-scelle); border-bottom-color: transparent; }
+.site.verified { background: var(--hz-scelle-fond); color: var(--hz-scelle); }
 .site-text { display: flex; flex-direction: column; min-width: 0; }
-.site code { color: var(--hz-texte); font-weight: 500; font-size: 13px; word-break: break-all; }
-main { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
-h2 {
-  font: 600 11px var(--hz-font-texte); letter-spacing: 0.08em; text-transform: uppercase;
-  margin: 2px 0 6px; color: var(--hz-texte-secondaire);
+/* An origin breaks where it must, never in the middle of a label when a dot is near. */
+.site code { color: var(--hz-texte); font-weight: 500; font-size: 13px; overflow-wrap: anywhere; }
+
+main {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+  padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px;
 }
+main > * { flex: none; }
+/* Section titles: sentence case, 13 px, secondary text. */
+h2 { font: 500 13px var(--hz-font); margin: 0 0 6px; color: var(--hz-texte-secondaire); }
 h2.grow { flex: 1; margin: 0; }
 code, .secret { font-family: var(--hz-font-mono); }
-.message {
-  margin: 0; padding: 9px 10px; border-radius: 8px; font-size: 13px;
-  background: var(--hz-creux); border: 1px solid var(--hz-bordure);
+
+.message { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: var(--hz-surface-2); }
+.message.alert { display: flex; align-items: flex-start; gap: 8px; background: var(--hz-alerte-fond); color: var(--hz-alerte); }
+/* The alert's triangle is a shape beside the text, which stays aligned over several lines. */
+.message.alert::before {
+  content: ""; flex: none; width: 12px; height: 11px; margin-top: 4px;
+  background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.message.alert { background: var(--hz-alerte-fond); color: var(--hz-alerte); border-color: transparent; }
-.message.alert::before { content: "▲ "; }
-.hint { color: var(--hz-texte-secondaire); font-size: 12px; margin: 6px 0; }
+.hint { color: var(--hz-texte-secondaire); font-size: 13px; margin: 0; }
+
 ul { list-style: none; margin: 0 -6px; padding: 0; }
 li + li { margin-top: 2px; }
+
+/* Buttons: pills. The main action of a zone is a near-black pill (Givre in the dark
+   theme), one per zone; the others are pills outlined in the text colour. Braise is not a
+   button colour. */
 button {
-  font: inherit; font-size: 13px; font-weight: 600;
+  font: inherit; font-size: 14px; font-weight: 500;
   cursor: pointer;
-  min-height: 36px;
-  border-radius: 8px;
-  border: 1px solid var(--hz-bordure);
-  background: var(--hz-surface);
+  min-height: 38px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--hz-texte);
+  background: transparent;
   color: var(--hz-texte);
-  padding: 0 12px;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
 }
-button:hover:not(:disabled) { border-color: var(--hz-texte-secondaire); }
-button:disabled { opacity: 0.6; cursor: default; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--hz-braise); outline-offset: 1px; }
-button.primary { background: var(--hz-braise); color: var(--hz-fonte); border-color: var(--hz-braise); }
-button.primary:hover:not(:disabled) { border-color: var(--hz-braise-foncee); }
-button.icon-button { width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+button:hover:not(:disabled) { background: var(--hz-survol); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--hz-focus); outline-offset: 2px; }
+button.primary { background: var(--hz-principal); color: var(--hz-principal-texte); border-color: transparent; }
+button.primary:hover:not(:disabled) { background: var(--hz-principal-survol); }
+/* Icon buttons: a grey disc, no outline. */
+button.icon-button {
+  width: 36px; min-height: 36px; padding: 0; flex: none; border-color: transparent;
+  background: var(--hz-surface-2); display: inline-flex; align-items: center; justify-content: center;
+}
+button.icon-button:hover:not(:disabled) { background: var(--hz-selection); }
+
+/* A login or an account: the whole row is the button. Hover and focus are neutral grey. */
 button.entry {
-  width: 100%; min-height: 56px; padding: 6px 8px; text-align: left; font-weight: 400; font-size: 14px;
-  display: flex; align-items: center; gap: 12px; border: 0; background: none;
+  width: 100%; min-height: 56px; padding: 8px; text-align: left; font-weight: 400; white-space: normal;
+  display: flex; align-items: center; gap: 12px; border: 0; border-radius: 12px; background: none;
 }
-button.entry:hover:not(:disabled), button.entry:focus-visible { background: var(--hz-ouvert-fond); }
+button.entry:hover:not(:disabled) { background: var(--hz-survol); }
+button.entry:focus-visible { outline-offset: -2px; }
 button.entry .badge {
   width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center;
-  border-radius: 8px; background: var(--hz-creux); border: 1px solid var(--hz-bordure);
-  font: 600 14px var(--hz-font-titre);
+  border-radius: 50%; background: var(--hz-surface-2); color: var(--hz-texte-secondaire);
+  font: 500 14px var(--hz-font);
 }
+button.entry:hover:not(:disabled) .badge { background: var(--hz-selection); }
 button.entry .names { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-button.entry .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-button.entry .user {
-  color: var(--hz-texte-secondaire); font-size: 12.5px;
+button.entry .title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.entry .user, button.entry .vault {
+  color: var(--hz-texte-secondaire); font-size: 13px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-button.entry .vault { color: var(--hz-texte-secondaire); font-size: 11.5px; }
-button.entry .fill { font-size: 12.5px; font-weight: 600; color: var(--hz-ouvert); }
-.card { margin: 0; padding: 12px; border: 1px solid var(--hz-bordure); border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
+/* What a click on the row does, as a grey pill. */
+button.entry .fill {
+  flex: none; padding: 5px 12px; border-radius: 999px; background: var(--hz-selection);
+  font-size: 13px; font-weight: 500;
+}
+
+/* Cards: a grey fill, no border. */
+.card { margin: 0; padding: 12px; border-radius: 12px; background: var(--hz-surface-2); display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-/* Casier et dossier : deux listes côte à côte, qui passent l'une sous l'autre si l'espace manque. */
+/* The save form stands alone while it is open: the list, the tools and the notes leave it
+   the room, and only a refusal is shown above it. Its buttons stay in view whatever the
+   length of the form. */
+body.saving :is(#logins, #locked-vaults, #open-app, #passkeys, #generator, .message:not(.alert)) { display: none; }
+form .row.actions {
+  position: sticky; bottom: 0; margin: 0 -12px -12px; padding: 8px 12px 12px;
+  border-radius: 0 0 12px 12px; background: var(--hz-surface-2);
+}
+/* Locker and folder: two lists side by side, one under the other when space is short. */
 label.grow { flex: 1 1 140px; min-width: 0; }
-label { display: block; font-size: 13px; }
-label.inline { display: inline-flex; gap: 4px; align-items: center; margin: 0; color: var(--hz-texte-secondaire); font-size: 12.5px; }
+label { display: block; font-size: 13px; font-weight: 500; }
+label.inline {
+  display: inline-flex; gap: 6px; align-items: center; margin: 0;
+  color: var(--hz-texte-secondaire); font-weight: 400;
+}
 input[type="text"], input[type="number"], select {
-  font: inherit;
+  font: inherit; font-weight: 400;
   width: 100%;
-  min-height: 34px;
+  min-height: 38px;
   margin-top: 4px;
-  padding: 4px 8px;
+  padding: 6px 10px;
   border: 1px solid var(--hz-bordure);
-  border-radius: 8px;
-  background: var(--hz-surface);
+  border-radius: 10px;
+  background: var(--hz-fond);
   color: var(--hz-texte);
 }
-input[type="number"] { width: 60px; margin-top: 0; }
-input[type="checkbox"] { accent-color: var(--hz-braise-foncee); }
+input[type="text"]:hover, input[type="number"]:hover, select:hover { border-color: var(--hz-texte-secondaire); }
+select { text-overflow: ellipsis; }
+input[type="number"] { width: 64px; margin-top: 0; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--hz-braise-foncee); }
 .secret {
-  margin: 0; font-size: 13px; word-break: break-all; padding: 8px; background: var(--hz-creux);
-  border: 1px solid var(--hz-bordure); border-radius: 8px; user-select: all;
+  margin: 0; font-size: 13px; overflow-wrap: anywhere; padding: 8px 10px; background: var(--hz-fond);
+  border: 1px solid var(--hz-bordure); border-radius: 10px; user-select: all;
 }
-footer { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--hz-bordure); }
+footer { flex: none; display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--hz-bordure); }
 footer button { flex: 1; min-height: 40px; }
 
 /* Passkey mode (ADR 0079): the setting in the popup and the consent window. */
 .switch-row { display: flex; align-items: flex-start; gap: 10px; }
-.switch-row .grow { flex: 1; }
-.switch-row p { margin: 2px 0 0; }
-body.consent { width: auto; min-width: 360px; }
-body.consent h1 { font: 600 18px var(--hz-font-titre); margin: 4px 0 0; }
+.switch-row .grow { flex: 1; min-width: 0; }
+.switch-row h2 { margin: 0; color: var(--hz-texte); font-size: 14px; }
+/* The consent window is a window of its own: it takes its height, not the popup's limit. */
+body.consent { width: auto; min-width: 360px; max-height: none; min-height: 100vh; }
+body.consent main { overflow-y: visible; }
+body.consent h1 { font: 500 20px var(--hz-font); letter-spacing: -0.02em; margin: 4px 0 0; }
 body.consent p { margin: 0; }
 .account { flex-direction: column; gap: 2px; }
-.account .title { font-weight: 600; }
+.account .title { font-weight: 500; }
 .account .user { color: var(--hz-texte-secondaire); font-size: 13px; }
-.row.stack { flex-direction: column; align-items: stretch; margin-top: 4px; }
+/* The actions of the consent window: the main one alone on its line, the ways out under it. */
+.row.stack { flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin-top: 4px; }
 .row.stack button { min-height: 40px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
