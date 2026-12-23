@@ -109,6 +109,15 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   « Continuer ». Non vérifié sur un téléphone réel : si l'appareil photo ne propose pas Hirzla,
   copiez le texte lu et collez-le, comme avant.
 - « Rejoindre mon compte » affiche l'adresse du serveur désigné par le lien, collé ou reçu.
+- Passe d'interface (HIR-75) :
+  - l'écran **« Supprimer ce coffre »** se lit depuis le haut, comme les autres formulaires ;
+  - une **action destructrice** est une pilule à contour rouge, plus un simple texte ;
+  - avec plusieurs coffres, le **nom du coffre** garde sa place dans la barre d'un petit
+    téléphone, et sa pastille a la hauteur d'un doigt ;
+  - une **recherche sans résultat** le dit (« Aucun secret ne correspond à cette
+    recherche. ») au lieu d'inviter à ajouter un premier identifiant ;
+  - un secret **sans identifiant** n'affiche plus de ligne « Identifiant » vide avec un
+    bouton de copie.
 
 ### Serveur `hirzlad`
 

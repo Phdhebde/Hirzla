@@ -206,11 +206,11 @@
   <main id="ecran-liste" class="ecran ecran-liste" hidden>
     <div class="entete-collant">
       <header class="barre">
-        <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> <span data-i18n="list.unlocked">Ouvert</span></span>
+        <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> <span data-i18n="list.unlocked" class="etat-mot">Ouvert</span></span>
         <button id="liste-coffre" class="bouton bouton-puce coffre-nom" type="button" hidden></button>
         <!-- The last synchronisation could not reach the server: said until one succeeds. -->
         <button data-i18n-attr="aria-label:list.offlineRetry" id="liste-hors-ligne" class="bouton bouton-puce puce-alerte" type="button" aria-label="Serveur injoignable : synchroniser de nouveau" hidden>
-          <span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="list.offline">Hors ligne</span></button>
+          <span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="list.offline" class="puce-mot">Hors ligne</span></button>
         <span class="espace"></span>
         <button data-i18n-attr="aria-label:list.sync" id="liste-synchroniser" class="bouton bouton-icone" type="button" aria-label="Synchroniser" hidden><svg class="icone"><use href="#i-synchro"/></svg></button>
         <button data-i18n-attr="aria-label:common.settings" id="liste-reglages" class="bouton bouton-icone" type="button" aria-label="Réglages"><svg class="icone"><use href="#i-reglages"/></svg></button>
@@ -225,7 +225,11 @@
     <div id="liste-vide" class="vide" hidden>
       <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-verrou"/></svg></span>
       <p data-i18n="list.empty">Aucun secret.</p>
-      <p data-i18n="list.emptyText" class="secondaire">Ajoutez votre premier identifiant, ou modifiez la recherche.</p>
+      <p data-i18n="list.emptyText" class="secondaire">Ajoutez votre premier identifiant.</p>
+    </div>
+    <div id="liste-sans-resultat" class="vide" hidden>
+      <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-recherche"/></svg></span>
+      <p data-i18n="list.emptySearch">Aucun secret ne correspond à cette recherche.</p>
     </div>
     <button id="liste-ajouter" class="bouton bouton-principal flottant" type="button"><svg class="icone"><use href="#i-plus"/></svg><span data-i18n="common.add">Ajouter</span></button>
   </main>
@@ -278,7 +282,7 @@
       <p id="detail-hotes" class="secondaire"></p>
     </div>
     <section class="groupe">
-      <div class="ligne-champ">
+      <div id="detail-ligne-identifiant" class="ligne-champ">
         <div><span data-i18n="common.username" class="libelle">Identifiant</span><span id="detail-identifiant" class="valeur mono"></span></div>
         <button data-i18n-attr="aria-label:detail.copyUsername" id="detail-copier-identifiant" class="bouton bouton-icone" type="button" aria-label="Copier l'identifiant"><svg class="icone"><use href="#i-copier"/></svg></button>
       </div>
@@ -409,7 +413,7 @@
        then the master password or the fingerprint. -->
   <main id="ecran-suppression" class="ecran" hidden>
     <form id="form-suppression" class="formulaire" novalidate>
-      <div class="haut">
+      <div class="pile">
         <header class="barre">
           <button data-i18n-attr="aria-label:common.back" id="suppression-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
         </header>
