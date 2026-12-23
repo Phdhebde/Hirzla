@@ -5,7 +5,7 @@ description: "How the Hirzla password manager protects your secrets: isolated co
 
 # How Hirzla protects your secrets
 
-This page summarises the protections in Hirzla 2.3.0 and points to the detailed pages. In short:
+This page summarises the protections in Hirzla 2.4.0 and points to the detailed pages. In short:
 your secrets are encrypted and decrypted on your workstation, by a separate process (the core)
 which alone holds the keys. In Server mode, the `hirzlad` server only relays encrypted data and
 holds no key capable of opening it.

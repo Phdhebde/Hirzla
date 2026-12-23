@@ -66,7 +66,7 @@ Hirzla le dit plutôt que de le cacher :
 | Touch ID | ECDH P-256 avec la Secure Enclave | Imposé par le matériel Apple. Désactivé par défaut, même avertissement. |
 | Clés d'accès (passkeys) | ES256 ou Ed25519 | Imposé par les sites et la norme WebAuthn. Désactivé par défaut dans l'extension. |
 | Codes TOTP | HMAC-SHA-1, SHA-256 ou SHA-512 | Imposé par les sites (exception déclarée, ADR 0010). |
-| Canal TLS vers `hirzlad` | X25519 + ML-KEM-768 | Hybride, mais de niveau ML-KEM-768 : le groupe P-384 + ML-KEM-1024 n'est pas disponible dans la bibliothèque TLS. Le contenu est de toute façon déjà chiffré de bout en bout en ML-KEM-1024 hybride. |
+| Canal TLS vers `hirzlad` | P-384 + ML-KEM-1024 | Hybride. Depuis la version 2.4.0 ; avec un poste ou un serveur plus ancien, la connexion se fait en X25519 + ML-KEM-768. Le contenu est de toute façon déjà chiffré de bout en bout en ML-KEM-1024 hybride. |
 | Certificat TLS du serveur | signature classique | Compensé : l'identité du serveur repose sur sa clé hybride, épinglée et liée à la session. |
 
 !!! warning "Limite"

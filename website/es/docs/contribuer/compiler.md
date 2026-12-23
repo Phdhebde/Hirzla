@@ -7,7 +7,7 @@ description: "Compilar Hirzla desde el código fuente: requisitos por sistema, R
 
 Esta página indica los requisitos y los comandos para compilar y probar Hirzla desde el
 repositorio: núcleo, línea de comandos, servidor `hirzlad`, aplicación de escritorio, extensión y
-host nativo. Describe el estado de la rama `dev` (espacio de trabajo en la versión 2.3.0).
+host nativo. Describe el estado de la rama `dev` (espacio de trabajo en la versión 2.4.0).
 
 ## Requisitos { #prerequis }
 

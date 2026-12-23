@@ -39,6 +39,7 @@ postazioni.**
 | 2.1.0 | **Aggiorni il server.** Avvisa un dispositivo revocato, che cancella allora la propria cassaforte alla connessione successiva. Un server precedente continua a rifiutare il dispositivo senza fargli cancellare nulla. |
 | 2.2.0 | **Aggiorni il server.** Correzioni dei limiti sulle risorse emerse da una revisione interna (quota dei frammenti dei file allegati, dimensione dei frame prima dell'autenticazione, lock della directory dei dati, coda limitata degli eventi di amministrazione). |
 | 2.3.0 | **Esegua un backup della directory dei dati prima dell'aggiornamento** (passaggio alla versione 6, senza ritorno, vedere sopra). Aggiorni `hirzla-audit-verify` insieme al server. Aggiorni tutte le postazioni prima di impostare la regola 11 (chiave `source_maj`) in un criterio dell'organizzazione: una postazione 2.2.0 o precedente rifiuta di aprire una cassaforte il cui criterio la contiene. |
+| 2.4.0 | **Aggiorni `hirzla-audit-verify` insieme al server**: uno strumento precedente rifiuta un registro che contiene gli eventi 4 o 46. Il registro di audit cambia file oltre 64 MiB: adatti gli script che leggono solo `server.log` e archivi i file chiusi, che il server non elimina mai. La quota dei file allegati passa a 1 GiB per armadietto e 4 GiB per tutto il server. |
 
 Legga le note di ogni versione sulla
 [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases/latest) prima di aggiornare.
@@ -56,6 +57,8 @@ strumento rifiuta un registro che contiene un tipo di evento che non conosce
   aggiorni lo strumento prima di registrare un armadietto dei criteri, assegnare un tipo a un
   account o pubblicare un criterio. Accetta anche così com'è il file di
   `hirzlad admin point-de-controle` passato a `--known-checkpoint`.
+- La versione 2.4.0 aggiunge gli eventi 4 (`authentication_failures_grouped`) e 46
+  (`admin_login_failures_grouped`): uno strumento precedente rifiuta un registro che li contiene.
 
 ## Procedura { #procedure }
 

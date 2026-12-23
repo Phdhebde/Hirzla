@@ -6,7 +6,7 @@ description: Verbindungsgrenzen, Kontingente je Schließfach, Aufbewahrung versp
 # Grenzen, Kontingente und Aufbewahrung
 
 Diese Seite fasst die Grenzen zusammen, die `hirzlad` anwendet, diejenigen, die Sie einstellen
-können, die Aufbewahrungsdauer der Daten und die bekannten Grenzen der Version 2.3.0.
+können, die Aufbewahrungsdauer der Daten und die bekannten Grenzen der Version 2.4.0.
 
 ## Einstellbare Verbindungsgrenzen { #bornes-de-connexion-reglables }
 
@@ -51,7 +51,7 @@ Nicht einstellbar. Darüber hinaus erhält der Arbeitsplatz die Ablehnung „quo
 | --- | --- | --- |
 | Operationen im Protokoll eines Schließfachs | 1 000 000 | 1.0.0 |
 | Bytes an Operationen im Protokoll eines Schließfachs | 4 GiB | 1.0.0 |
-| Teilstücke angehängter Dateien eines Schließfachs, getrennt gezählt | 4 GiB; darüber wird das Hochladen einer angehängten Datei abgelehnt, das Schreiben von Geheimnissen geht weiter | 2.2.0 |
+| Teilstücke angehängter Dateien, getrennt gezählt | 1 GiB je Schließfach und 4 GiB für den gesamten Server; darüber wird das Hochladen einer angehängten Datei abgelehnt, das Schreiben von Geheimnissen geht weiter | 2.4.0 (4 GiB je Schließfach, ohne Gesamtgrenze, in 2.2.0 und 2.3.0) |
 | Post für Zustimmungen zwischen Eigentümern | 256 Pakete je Empfängergerät, höchstens 30 Tage aufbewahrt | 1.0.0 |
 
 Der gesamte Zustand, einschließlich der Teilstücke angehängter Dateien, wird bei der Entsiegelung
@@ -85,7 +85,7 @@ Größe von `records.log` auf der Festplatte ein.
 
 !!! warning "Einschränkung"
     **Teilstücke angehängter Dateien werden nie gelöscht.** Die Teilstücke einer aus einem
-    Geheimnis entfernten angehängten Datei bleiben auf dem Server; nur das Kontingent von 4 GiB je
+    Geheimnis entfernten angehängten Datei bleiben auf dem Server; nur das Kontingent von 1 GiB je
     Schließfach begrenzt ihr Wachstum (ADR 0093, Punkt 4, noch zu entscheiden). Überwachen Sie die
     Größe des Datenverzeichnisses.
 
@@ -101,10 +101,11 @@ Größe von `records.log` auf der Festplatte ein.
     sie auszuwählen (ADR 0028).
 
 !!! warning "Einschränkung"
-    **Keine Rotation des Audit-Protokolls in Version 2.3.0.** `audit/server.log` wächst
-    unbegrenzt. Kürzen Sie es nicht von Hand: Die Kette wäre gebrochen. Die nächste Version
-    schließt die Datei ab einer bestimmten Größe und beginnt eine neue
-    ([Audit-Protokoll](audit.md)); geschlossene Dateien löscht sie nie.
+    **Geschlossene Audit-Protokolle werden nie gelöscht.** Seit Version 2.4.0 wechselt
+    `audit/server.log` ab 64 MiB die Datei, aber der Server löscht nie eine geschlossene Datei.
+    Archivieren Sie sie außerhalb des Servers und überwachen Sie den Speicherplatz
+    ([Audit-Protokoll](audit.md)). Kürzen Sie ein Protokoll nie von Hand: Die Kette wäre
+    gebrochen.
 
 !!! warning "Einschränkung"
     **Keine Kontoverwaltung nach dem Anlegen.** Kein Befehl listet, deaktiviert oder löscht ein

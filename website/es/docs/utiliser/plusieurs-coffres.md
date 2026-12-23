@@ -42,7 +42,7 @@ alias» (*Bóveda: alias*). Una bóveda bloqueada nunca se consulta. Consulte
 ## Qué pasa por la línea de comandos { #ce-qui-passe-par-la-ligne-de-commande }
 
 Registrar una bóveda más, cambiarle el nombre, cambiar la bóveda predeterminada o retirarla de la
-lista no se hace en la aplicación 2.3.0:
+lista no se hace en la aplicación 2.4.0:
 
 | Comando | Efecto |
 | --- | --- |

@@ -42,7 +42,7 @@ L'extension de navigateur interroge chaque coffre ouvert et marque chaque identi
 ## Ce qui passe par la ligne de commande
 
 Inscrire un coffre de plus, le renommer, changer le coffre par défaut ou le retirer de la liste
-ne se fait pas dans l'application 2.3.0 :
+ne se fait pas dans l'application 2.4.0 :
 
 | Commande | Effet |
 | --- | --- |

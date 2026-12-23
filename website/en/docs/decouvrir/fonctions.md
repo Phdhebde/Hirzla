@@ -7,18 +7,18 @@ description: Every feature of the Hirzla password manager, with the version that
 
 For each Hirzla feature, this page states whether it is available and since which version,
 whether it is coming in the next version, or whether it does not exist yet. It is based on
-the code and the published files of version **2.3.0** (13 December 2026).
+the code and the published files of version **2.4.0** (23 December 2026).
 
 ## How to read the statuses { #comment-lire-les-statuts }
 
 | Status | Meaning |
 | --- | --- |
 | **Available (vX.Y)** | Present in the published files since version X.Y |
-| **Next version** | Implemented on the development branch (`dev`), not in 2.3.0 |
+| **Next version** | Implemented on the development branch (`dev`), not in 2.4.0 |
 | **Not yet available** | Specified (ADR or specification), not yet implemented or not yet integrated |
 | **In development** | Implemented, but not among the published files (Android and iOS apps) |
 
-The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0 and 2.3.0. Version 2.0.0
+The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0 and 2.4.0. Version 2.0.0
 was never published: the features described in its release notes arrived with **2.1.0**,
 and the table shows this as “v2.1, 2.0 notes”.
 
@@ -35,10 +35,12 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Web addresses and tags editable after creation | Available (v1.2) | |
 | “Passkey” entry | Available (v1.2) | Created by the extension only |
 | Attachments: display, add, download | Not yet available | Imported from KeePass or a locker export, then only counted; no interface or command |
+| Digest of the content of attached files | Available (v2.4) | The vault moves to format 6 when the first attached file is imported, irreversibly |
 | Favourites, trash, version history and restore | Available (v1.0) | |
 | Search, ++ctrl+k++ palette | Available (v1.0) | Palette grouped in v2.1 |
 | ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ shortcuts | Available (v1.0) | ++cmd++ on macOS |
 | Double-click on a secret: opens its site | Available (v2.3) | First `http` or `https` address, in the system browser |
+| Clickable sites in the details of a secret | Available (v2.4) | Opens the secret's first `http` or `https` address on that site |
 | Folders in lockers | Available (v1.1) | Fixed in v1.1.2 (“Erreur inattendue” (*Unexpected error*) on click) |
 | Personal locker | Available (v1.0) | The application neither creates nor renames non-shared lockers |
 | Generator: five modes (characters, passphrase, pronounceable, PIN code, pattern) and five profiles | Available (v1.0) | Quick generator below the password field in v2.1 |
@@ -48,7 +50,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Recovery kit (*t* of *n* shares) | Available (v1.0) | |
 | Changing the master password | Available (v1.0) | |
 | Settings in three tabs (General, Security, Data) | Available (v2.1) | |
-| Interface in French, English, Spanish, Italian and German | Available (v2.3) | “Language” setting (“System” by default); extension: browser language; command lines: `HIRZLA_LANG`, then the POSIX variables; English when none of the five languages is found. Android and iOS apps and the generator word list in French |
+| Interface in French, English, Spanish, Italian and German | Available (v2.3) | “Language” setting (“System” by default); extension: browser language; command lines: `HIRZLA_LANG`, then the POSIX variables; English when none of the five languages is found. iOS app and the generator word list in French |
 | Several vaults on one device: tabs, shared palette | Available (v2.1, 2.0 notes) | Up to 16 vaults, one core per vault |
 | Several vaults: register, rename, remove, choose the default vault | Available (v2.1, 2.0 notes) | From the command line only (`hirzla coffres`) |
 | Delete a vault from the device | Available (v2.2) | Application and `hirzla coffres supprimer` |
@@ -100,8 +102,8 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Add a device to your account (enrolment) | Available (v2.1, 2.0 notes) | On a workstation, the joining device goes through `hirzla coffres enroler` |
 | “Your devices”, revocation, list of secrets to change | Available (v2.1) | |
 | Erasure of shared lockers from a revoked device | Available (v2.1) | Cooperative measure: a device that stays offline does not apply it |
-| Account types and organisation policy | Available (v2.3) | From the command line only (`hirzla organisation`) |
-| “Organisation” screens in the application | Not yet available | Specified (`docs/api-locale.md` § 27.5, in French) |
+| Account types and organisation policy | Available (v2.3) | Command line (`hirzla organisation`); screens in the application since v2.4 |
+| “Organization” screen in the application | Available (v2.4) | Server page; creating the policy locker is still done from the command line |
 | Groups and per-secret rights | Not yet available | Specified (ADR 0020), with no interface or command |
 | Locker log visible to the Auditor | Not yet available | No screen |
 | Device approval before unsealing | Not yet available | ADR 0084 accepted, not yet implemented |
@@ -120,6 +122,8 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Connection limits, configurable retention of late operations | Available (v1.0) | |
 | Resource quotas, `hirzlad.lock` lock | Available (v2.2) | |
 | Version 2 invitation link, policy locker | Available (v2.3) | A 2.2.0 workstation refuses a v2 link; the data directory moves to version 6, irreversibly |
+| TLS `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) | Available (v2.4) | `X25519MLKEM768` still accepted for versions 2.3.0 and earlier |
+| Audit log rotation, grouped authentication failures | Available (v2.4) | Closed files are never deleted; update `hirzla-audit-verify` together with the server |
 | Syslog TLS transport to a SIEM | Not yet available | Specified (ADR 0022); only the format exists |
 | Three-node replication | Not yet available | Specified (ADR 0029); a single node |
 | HSM or TPM seal | Not yet available | Interface only (ADR 0028) |
@@ -151,7 +155,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 ## Known limitations { #limites-connues }
 
 !!! warning "Limitation"
-    These limitations apply to 2.3.0. They are taken from the release notes and from what the
+    These limitations apply to 2.4.0. They are taken from the release notes and from what the
     code shows.
 
 - **Installer signing**: no Authenticode on Windows, no Apple signature on macOS. SmartScreen
@@ -167,7 +171,7 @@ and the table shows this as “v2.1, 2.0 notes”.
   does not apply it.
 - **Deleting a vault**: physical erasure on an SSD is not guaranteed; a vault connected to a
   server remains registered with the server.
-- **Server**: the chunks of a removed attachment are not yet erased (4 GiB quota per locker);
+- **Server**: the chunks of a removed attachment are not yet erased (1 GiB quota per locker);
   `hirzlad` stops immediately on `SIGTERM`, with no shutdown event in the log; no command
   deletes an account.
 - **Unique local API number per release** (ADR 0088): not yet enforced.

@@ -66,7 +66,7 @@ bases KDBX 4 protegidas solo por contraseña.
 | Historial de las entradas, papelera de KeePass | No se importan; se contabilizan en el informe |
 
 !!! warning "Limitación"
-    Los archivos adjuntos importados se conservan en la bóveda, pero la aplicación 2.3.0 todavía
+    Los archivos adjuntos importados se conservan en la bóveda, pero la aplicación 2.4.0 todavía
     no sabe mostrarlos ni guardarlos en el disco. Acompañan al secreto en una
     [exportación de casillero](exporter-un-casier.md).
 

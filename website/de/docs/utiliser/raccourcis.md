@@ -6,7 +6,7 @@ description: "Alle Tastenkombinationen von Hirzla: Palette Strg+K, Suche, neues 
 # Tastenkombinationen
 
 Hirzla lässt sich mit der Tastatur bedienen. Diese Seite listet die Tastenkombinationen der
-Desktop-Anwendung 2.3.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
+Desktop-Anwendung 2.4.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
 ++ctrl++.
 
 ## Tresor entsperrt { #coffre-ouvert }

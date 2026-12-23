@@ -10,7 +10,7 @@ post-quantique auto-hébergé. Il relaie et ordonne des opérations déjà chiff
 tient le registre des clés publiques et un journal d'audit signé. Il est **aveugle** : il ne
 reçoit, ne stocke et ne journalise aucun secret en clair ni aucune clé capable d'en déchiffrer un.
 
-Cette partie s'adresse à l'administrateur du serveur. Elle décrit la version publiée 2.3.0 ;
+Cette partie s'adresse à l'administrateur du serveur. Elle décrit la version publiée 2.4.0 ;
 ce qui n'existe que sur la branche de développement est signalé.
 
 ## Ce que fait `hirzlad`
@@ -42,7 +42,7 @@ ce qui n'existe que sur la branche de développement est signalé.
 ## Schéma de déploiement
 
 `hirzlad` écoute sur deux ports TCP distincts, tous deux en TLS 1.3 avec un échange de clés
-hybride (`X25519MLKEM768`, classique et post-quantique) :
+hybride (`SecP384r1MLKEM1024`, classique et post-quantique) :
 
 | Qui se connecte | Port | Option | Authentification |
 | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ le lien d'invitation.
 | --- | --- |
 | Système | Linux x86-64 avec la bibliothèque C glibc. Le binaire est compilé sur Ubuntu 22.04 et lié dynamiquement à la glibc : prévoyez une distribution au moins aussi récente. La version minimale exacte n'est pas documentée. |
 | Fichier | `hirzlad-<version>-linux-x86_64.tar.gz`, depuis la [page des versions](https://github.com/Phdhebde/Hirzla/releases/latest), [vérifié](../securite/verifier.md). |
-| Mémoire vive | À dimensionner selon le volume stocké : au descellement, `hirzlad` relit tout son état en mémoire, y compris les morceaux de fichiers joints. Le quota est de 4 Gio d'opérations et 4 Gio de morceaux par casier ([Limites](limites.md)). |
+| Mémoire vive | À dimensionner selon le volume stocké : au descellement, `hirzlad` relit tout son état en mémoire, y compris les morceaux de fichiers joints. Le quota est de 4 Gio d'opérations et 1 Gio de morceaux par casier ([Limites](limites.md)). |
 | Disque | Le volume des données, plus autant pour la réécriture périodique du journal (`records.log.tmp`, puis renommage) : comptez environ deux fois la taille de `records.log`. |
 | Réseau | Une adresse IP joignable par les postes, une autre (ou une interface dédiée) pour l'administration. Les options d'écoute n'acceptent que des **adresses IP littérales**. |
 | Certificats | Une autorité de certification pour le port des appareils, une pour l'administration, au format PEM ([Installer](installer.md)). |

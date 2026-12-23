@@ -5,7 +5,7 @@ description: "Fehlerbehebung bei Hirzla: SmartScreen, Gatekeeper, Zugriff vom Ke
 
 # Fehlerbehebung
 
-Diese Seite hilft Ihnen, häufige Probleme mit Hirzla 2.3.0 anhand der genauen angezeigten
+Diese Seite hilft Ihnen, häufige Probleme mit Hirzla 2.4.0 anhand der genauen angezeigten
 Meldung zu lösen. Die Meldungen werden so zitiert, wie die Anwendung sie auf Deutsch anzeigt; die
 wenigen, die noch auf Französisch zitiert sind, folgen mit einer Übersetzung. Suchen Sie die
 Meldung mit ++ctrl+f++ in Ihrem Browser. Die Meldungen der Befehlszeile sind dieselben, mit kleinem
@@ -34,7 +34,7 @@ Das Paket `.pkg` ist nicht von Apple signiert. Wenn macOS das Öffnen verweigert
 3. Starten Sie das Paket erneut.
 
 Sie können es auch über die Befehlszeile installieren:
-`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. Je nach macOS-Version reicht
+`sudo installer -pkg Hirzla_2.4.0_aarch64.pkg -target /`. Je nach macOS-Version reicht
 Rechtsklick › **Öffnen** möglicherweise nicht mehr aus. Siehe [Unter macOS installieren](../installer/macos.md).
 
 !!! warning "Einschränkung"
@@ -46,7 +46,7 @@ Rechtsklick › **Öffnen** möglicherweise nicht mehr aus. Siehe [Unter macOS i
 
 Das deb-Paket benötigt `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` und
 `libgtk-3-0`; erforderlich ist glibc 2.34 oder neuer. Installieren Sie die Datei mit
-`sudo apt install ./Hirzla_2.3.0_amd64.deb` (oder `dnf install` für das rpm), das die
+`sudo apt install ./Hirzla_2.4.0_amd64.deb` (oder `dnf install` für das rpm), das die
 Abhängigkeiten auflöst. Auf einer zu alten Distribution verwenden Sie das Archiv der
 Befehlszeile. Siehe [Unter Linux installieren](../installer/linux.md).
 

@@ -49,23 +49,21 @@ Version 2.3.0 adds `account_kind_set` (26), `org_policy_changed` (27) and the fa
 Watch first for: `admin_login_failed`, `admin_events_dropped`, bursts of
 `authentication_failed` and any unexpected `admin_login`.
 
-!!! info "Next version"
+**Rotation** (ADR 0102, since version 2.4.0). Beyond 64 MiB (option `--audit-file-max-mib`), the server closes
+`server.log`, renames it `audit/server-<date>-<identifier>.log` and starts a new
+`server.log`, whose first entry names the previous one and its last head. Sequences start
+again at 0. **The server never deletes a closed file**: copy them off the server, then delete
+them according to your retention period.
 
-    **Rotation** (ADR 0102). Beyond 64 MiB (option `--audit-file-max-mib`), the server closes
-    `server.log`, renames it `audit/server-<date>-<identifier>.log` and starts a new
-    `server.log`, whose first entry names the previous one and its last head. Sequences start
-    again at 0. **The server never deletes a closed file**: copy them off the server, then delete
-    them according to your retention period.
+**Grouped failures.** Beyond 8 failures in 10 minutes for the same source or the same
+device, the following ones are counted in a single event:
 
-    **Grouped failures.** Beyond 8 failures in 10 minutes for the same source or the same
-    device, the following ones are counted in a single event:
+| Code | Event | What to do |
+| --- | --- | --- |
+| 4 | `authentication_failures_grouped` | With `ip`: limit or block the source at the firewall, or fix the workstation. With `device`: find that device, revoked or expired. With neither: attack from more than 256 sources, filter upstream. |
+| 46 | `admin_login_failures_grouped` | Always abnormal: the administration port must be reachable only from administration workstations. |
 
-    | Code | Event | What to do |
-    | --- | --- | --- |
-    | 4 | `authentication_failures_grouped` | With `ip`: limit or block the source at the firewall, or fix the workstation. With `device`: find that device, revoked or expired. With neither: attack from more than 256 sources, filter upstream. |
-    | 46 | `admin_login_failures_grouped` | Always abnormal: the administration port must be reachable only from administration workstations. |
-
-    Also monitor the disk space of the data directory.
+Also monitor the disk space of the data directory.
 
 !!! warning "Limitation"
     Some types in the catalogue are never emitted by the server: `operation_rejected` (11),
@@ -160,14 +158,12 @@ indeed in the log: a log truncated or rewritten since then is refused
 (`la tête connue de la séquence … est absente`). Keep successive checkpoints: the option can be
 repeated, and every past checkpoint must be found in the log.
 
-!!! info "Next version"
+`hirzla-audit-verify` accepts several logs, from oldest to newest, and checks that each one
+continues the previous one. A file missing in the middle of the series is refused.
 
-    `hirzla-audit-verify` accepts several logs, from oldest to newest, and checks that each one
-    continues the previous one. A file missing in the middle of the series is refused.
-
-    ```sh
-    hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
-    ```
+```sh
+hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
+```
 
 !!! note "Tool 2.2.0 or earlier"
     Since version 2.3.0, `--known-checkpoint` accepts as is the file written by

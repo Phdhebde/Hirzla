@@ -11,7 +11,7 @@ classical and post-quantum cryptography, and works with no account and no networ
 to a `hirzlad` server hosted by your organisation, it synchronises and shares lockers without
 the server being able to read a single secret.
 
-Current version: **2.3.0** (13 December 2026). Product overview and contact:
+Current version: **2.4.0** (23 December 2026). Product overview and contact:
 [hirzla.fr](https://hirzla.fr/en/).
 
 ![Hirzla home screen, vault unlocked: number of secrets, “Getting started” cards and navigation by lockers and folders](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }

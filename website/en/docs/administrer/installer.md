@@ -23,15 +23,15 @@ them with the system's own tools. The paths (`/opt/hirzlad`, `/var/lib/hirzlad`,
 3. Extract the archive and install the two executables:
 
     ```sh
-    tar xzf hirzlad-2.3.0-linux-x86_64.tar.gz
+    tar xzf hirzlad-2.4.0-linux-x86_64.tar.gz
     sudo install -d -m 0755 /opt/hirzlad
-    sudo install -m 0755 hirzlad-2.3.0-linux-x86_64/hirzlad \
-        hirzlad-2.3.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
+    sudo install -m 0755 hirzlad-2.4.0-linux-x86_64/hirzlad \
+        hirzlad-2.4.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
     /opt/hirzlad/hirzlad --version
     ```
 
 The archive contains exactly `hirzlad`, `hirzla-audit-verify` (audit log verification),
-`LICENSE` and `NOTICE`. `hirzlad --version` writes `hirzlad: 2.3.0` to standard error.
+`LICENSE` and `NOTICE`. `hirzlad --version` writes `hirzlad: 2.4.0` to standard error.
 
 ## 2. Creating the user and the data directory { #2-creer-lutilisateur-et-le-repertoire-de-donnees }
 
@@ -111,7 +111,7 @@ number of shares, is refused; the number of shares can go up to 255.
 | Administration authority | `--admin-client-ca` | Issues the administrators' client certificates. Without a client certificate issued by it, the administration port refuses the connection. |
 | Administrators' certificates | `--certificat`, `--cle` of `hirzlad admin` | One per administrator, with the “client authentication” usage. |
 
-The channel uses TLS 1.3 only, with a hybrid key exchange (`X25519MLKEM768`). The certificates
+The channel uses TLS 1.3 only, with a hybrid key exchange (`SecP384r1MLKEM1024`). The certificates
 themselves remain classical (ECDSA P-384 recommended). The certificate is not the server's
 identity: workstations pin its hybrid key, whose fingerprint is in the invitation link.
 

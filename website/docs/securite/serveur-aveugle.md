@@ -100,7 +100,7 @@ Un registre suspect ne redevient jamais sain tout seul. Voir
 !!! warning "Limite"
     **Échange de têtes entre postes : partiel.** La spécification prévoit que chaque poste publie
     périodiquement sa tête du registre dans une opération `Checkpoint`, pour qu'une bifurcation
-    (deux registres différents montrés à deux postes) devienne prouvable. En 2.3.0, le noyau
+    (deux registres différents montrés à deux postes) devienne prouvable. En 2.4.0, le noyau
     **vérifie** les têtes `Checkpoint` qu'il reçoit, mais **n'en émet aucune**. Une vue divergente
     montrée durablement à deux postes qui ne se parlent pas n'est donc pas détectée par ce moyen.
     Aucun témoin externe ne cosigne les têtes.

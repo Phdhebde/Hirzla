@@ -49,23 +49,21 @@ d'échec `expired`. Le catalogue complet est dans
 À surveiller en priorité : `admin_login_failed`, `admin_events_dropped`, les rafales
 d'`authentication_failed` et tout `admin_login` inattendu.
 
-!!! info "Prochaine version"
+**Rotation** (ADR 0102, depuis la version 2.4.0). Au-delà de 64 Mio (option `--audit-file-max-mib`), le serveur ferme
+`server.log`, le renomme `audit/server-<date>-<identifiant>.log` et commence un nouveau
+`server.log`, dont la première entrée nomme le précédent et sa dernière tête. Les séquences
+repartent à 0. **Le serveur ne supprime jamais un fichier fermé** : copiez-les hors du
+serveur, puis supprimez-les selon votre durée de conservation.
 
-    **Rotation** (ADR 0102). Au-delà de 64 Mio (option `--audit-file-max-mib`), le serveur ferme
-    `server.log`, le renomme `audit/server-<date>-<identifiant>.log` et commence un nouveau
-    `server.log`, dont la première entrée nomme le précédent et sa dernière tête. Les séquences
-    repartent à 0. **Le serveur ne supprime jamais un fichier fermé** : copiez-les hors du
-    serveur, puis supprimez-les selon votre durée de conservation.
+**Échecs regroupés.** Au-delà de 8 échecs en 10 minutes pour une même source ou un même
+appareil, les suivants sont comptés dans un seul événement :
 
-    **Échecs regroupés.** Au-delà de 8 échecs en 10 minutes pour une même source ou un même
-    appareil, les suivants sont comptés dans un seul événement :
+| Code | Événement | Que faire |
+| --- | --- | --- |
+| 4 | `authentication_failures_grouped` | Avec `ip` : limitez ou bloquez la source au pare-feu, ou corrigez le poste. Avec `device` : retrouvez cet appareil, révoqué ou expiré. Sans l'un ni l'autre : attaque depuis plus de 256 sources, filtrez en amont. |
+| 46 | `admin_login_failures_grouped` | Toujours anormal : le port d'administration ne doit être joignable que des postes d'administration. |
 
-    | Code | Événement | Que faire |
-    | --- | --- | --- |
-    | 4 | `authentication_failures_grouped` | Avec `ip` : limitez ou bloquez la source au pare-feu, ou corrigez le poste. Avec `device` : retrouvez cet appareil, révoqué ou expiré. Sans l'un ni l'autre : attaque depuis plus de 256 sources, filtrez en amont. |
-    | 46 | `admin_login_failures_grouped` | Toujours anormal : le port d'administration ne doit être joignable que des postes d'administration. |
-
-    Surveillez aussi l'espace disque du répertoire de données.
+Surveillez aussi l'espace disque du répertoire de données.
 
 !!! warning "Limite"
     Certains types du catalogue ne sont jamais émis par le serveur : `operation_rejected` (11),
@@ -160,14 +158,12 @@ serveur figure bien dans le journal : un journal tronqué ou réécrit depuis es
 (`la tête connue de la séquence … est absente`). Gardez les points de contrôle successifs : l'option est répétable, et chaque
 point de contrôle passé doit se retrouver dans le journal.
 
-!!! info "Prochaine version"
+`hirzla-audit-verify` accepte plusieurs journaux, du plus ancien au plus récent, et vérifie
+que chacun continue le précédent. Un fichier manquant au milieu de la suite est refusé.
 
-    `hirzla-audit-verify` accepte plusieurs journaux, du plus ancien au plus récent, et vérifie
-    que chacun continue le précédent. Un fichier manquant au milieu de la suite est refusé.
-
-    ```sh
-    hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
-    ```
+```sh
+hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
+```
 
 !!! note "Outil 2.2.0 ou antérieur"
     Depuis la version 2.3.0, `--known-checkpoint` accepte tel quel le fichier écrit par

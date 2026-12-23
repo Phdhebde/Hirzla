@@ -32,19 +32,19 @@ Il n'existe aucune vérification de licence, de révocation de certificat ni de 
 
     | Fichier | Pour |
     | --- | --- |
-    | `Hirzla_2.3.0_x64_fr-FR.msi` | postes Windows 10 et 11, x64 |
-    | `Hirzla_2.3.0_aarch64.pkg` | postes macOS 11 et suivants, Apple Silicon |
-    | `Hirzla_2.3.0_amd64.deb`, `Hirzla-2.3.0-1.x86_64.rpm` | postes Linux x86-64 |
-    | `hirzla-cli-2.3.0-linux-x86_64.tar.gz` | CLI, noyau et hôte natif pour une autre distribution Linux, et modèles de manifeste de l'hôte natif |
-    | `hirzla-extension-2.3.0.zip` | extension de navigateur |
-    | `hirzlad-2.3.0-linux-x86_64.tar.gz` | serveur `hirzlad` et `hirzla-audit-verify` |
+    | `Hirzla_2.4.0_x64_fr-FR.msi` | postes Windows 10 et 11, x64 |
+    | `Hirzla_2.4.0_aarch64.pkg` | postes macOS 11 et suivants, Apple Silicon |
+    | `Hirzla_2.4.0_amd64.deb`, `Hirzla-2.4.0-1.x86_64.rpm` | postes Linux x86-64 |
+    | `hirzla-cli-2.4.0-linux-x86_64.tar.gz` | CLI, noyau et hôte natif pour une autre distribution Linux, et modèles de manifeste de l'hôte natif |
+    | `hirzla-extension-2.4.0.zip` | extension de navigateur |
+    | `hirzlad-2.4.0-linux-x86_64.tar.gz` | serveur `hirzlad` et `hirzla-audit-verify` |
 
 2. Vérifiez les empreintes, puis, tant que vous avez du réseau, la provenance (voir
    [Vérifier un téléchargement](../securite/verifier.md)) :
 
     ```sh
     sha256sum -c --ignore-missing SHA256SUMS
-    gh attestation verify Hirzla_2.3.0_amd64.deb --repo Phdhebde/Hirzla
+    gh attestation verify Hirzla_2.4.0_amd64.deb --repo Phdhebde/Hirzla
     ```
 
     `sha256sum` fonctionne hors ligne ; `gh attestation verify` demande un accès au réseau.
@@ -78,7 +78,7 @@ Il n'existe aucune vérification de licence, de révocation de certificat ni de 
 === "macOS"
 
     1. Installez le paquet en ligne de commande :
-       `sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`.
+       `sudo installer -pkg Hirzla_2.4.0_aarch64.pkg -target /`.
     2. Le paquet n'est pas signé par Apple : Gatekeeper peut le bloquer s'il est ouvert depuis
        le Finder. Voir [Installer sous macOS](../installer/macos.md).
     3. Homebrew demande un accès au réseau : il ne convient pas à un réseau isolé.
@@ -86,12 +86,12 @@ Il n'existe aucune vérification de licence, de révocation de certificat ni de 
 === "Linux"
 
     1. Rendez les dépendances disponibles par votre miroir interne.
-    2. Installez le paquet local : `sudo apt install ./Hirzla_2.3.0_amd64.deb` ou
-       `sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm`.
+    2. Installez le paquet local : `sudo apt install ./Hirzla_2.4.0_amd64.deb` ou
+       `sudo dnf install ./Hirzla-2.4.0-1.x86_64.rpm`.
     3. Il faut glibc 2.34 ou plus récente (Ubuntu 22.04, Debian 12 ou plus récents) et
        WebKitGTK 4.1.
 
-Pour l'extension, chargez le dossier décompressé de `hirzla-extension-2.3.0.zip` et posez le
+Pour l'extension, chargez le dossier décompressé de `hirzla-extension-2.4.0.zip` et posez le
 manifeste de l'hôte natif à la main : aucun installeur ne le fait. Voir
 [Installer l'extension](../installer/extension.md).
 

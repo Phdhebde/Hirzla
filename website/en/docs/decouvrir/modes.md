@@ -92,7 +92,7 @@ the shared lockers are added alongside it. See [Join a server](../equipe/index.m
     ([Several vaults](../utiliser/plusieurs-coffres.md)).
 
 Since version 2.3.0, Server mode also has account types (internal, contractor, machine) and an
-organisation policy signed by the owners, from the command line only. See
+organisation policy signed by the owners. See
 [Account types and organisation policy](../equipe/organisation.md).
 
 ## Which one should you choose? { #lequel-choisir }

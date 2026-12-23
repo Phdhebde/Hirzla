@@ -12,7 +12,7 @@ Schlüssel und ein signiertes Audit-Protokoll. Er ist **blind**: Er empfängt, s
 protokolliert kein Geheimnis im Klartext und keinen Schlüssel, der eines entschlüsseln könnte.
 
 Dieser Teil richtet sich an die Administratorin oder den Administrator des Servers. Er beschreibt
-die veröffentlichte Version 2.3.0; was nur im Entwicklungszweig existiert, ist gekennzeichnet.
+die veröffentlichte Version 2.4.0; was nur im Entwicklungszweig existiert, ist gekennzeichnet.
 
 ## Was `hirzlad` tut { #ce-que-fait-hirzlad }
 
@@ -43,7 +43,7 @@ die veröffentlichte Version 2.3.0; was nur im Entwicklungszweig existiert, ist 
 ## Bereitstellungsschema { #schema-de-deploiement }
 
 `hirzlad` lauscht auf zwei getrennten TCP-Ports, beide mit TLS 1.3 und hybridem
-Schlüsselaustausch (`X25519MLKEM768`, klassisch und postquantensicher):
+Schlüsselaustausch (`SecP384r1MLKEM1024`, klassisch und postquantensicher):
 
 | Wer sich verbindet | Port | Option | Authentifizierung |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ Einladungslink schreiben.
 | --- | --- |
 | System | Linux x86-64 mit der C-Bibliothek glibc. Die Binärdatei wird unter Ubuntu 22.04 kompiliert und dynamisch gegen die glibc gelinkt: Planen Sie eine mindestens ebenso aktuelle Distribution ein. Die genaue Mindestversion ist nicht dokumentiert. |
 | Datei | `hirzlad-<version>-linux-x86_64.tar.gz` von der [Seite der Versionen](https://github.com/Phdhebde/Hirzla/releases/latest), [geprüft](../securite/verifier.md). |
-| Arbeitsspeicher | Nach gespeichertem Volumen zu bemessen: Bei der Entsiegelung liest `hirzlad` seinen gesamten Zustand in den Speicher ein, einschließlich der Teilstücke angehängter Dateien. Das Kontingent beträgt 4 GiB Operationen und 4 GiB Teilstücke je Schließfach ([Grenzen](limites.md)). |
+| Arbeitsspeicher | Nach gespeichertem Volumen zu bemessen: Bei der Entsiegelung liest `hirzlad` seinen gesamten Zustand in den Speicher ein, einschließlich der Teilstücke angehängter Dateien. Das Kontingent beträgt 4 GiB Operationen und 1 GiB Teilstücke je Schließfach ([Grenzen](limites.md)). |
 | Festplatte | Das Datenvolumen, dazu noch einmal so viel für das regelmäßige Neuschreiben des Protokolls (`records.log.tmp`, dann Umbenennung): Rechnen Sie mit etwa der doppelten Größe von `records.log`. |
 | Netzwerk | Eine für die Arbeitsplätze erreichbare IP-Adresse, eine weitere (oder eine eigene Schnittstelle) für die Verwaltung. Die Lauschoptionen akzeptieren nur **literale IP-Adressen**. |
 | Zertifikate | Eine Zertifizierungsstelle für den Geräteport, eine für die Verwaltung, im PEM-Format ([Installieren](installer.md)). |

@@ -106,7 +106,7 @@ Ein verdächtiges Protokoll wird nie von selbst wieder gesund. Siehe
     **Austausch von Köpfen zwischen Arbeitsplätzen: teilweise.** Die Spezifikation sieht vor, dass
     jeder Arbeitsplatz regelmäßig seinen Kopf des Protokolls in einer Operation `Checkpoint`
     veröffentlicht, damit eine Gabelung (zwei verschiedene Protokolle, die zwei Arbeitsplätzen
-    gezeigt werden) beweisbar wird. In 2.3.0 **prüft** der Kern die empfangenen
+    gezeigt werden) beweisbar wird. In 2.4.0 **prüft** der Kern die empfangenen
     `Checkpoint`-Köpfe, **gibt aber selbst keine aus**. Eine abweichende Sicht, die zwei
     Arbeitsplätzen, die nicht miteinander kommunizieren, dauerhaft gezeigt wird, wird auf diesem
     Weg also nicht erkannt. Kein externer Zeuge zeichnet die Köpfe mit.

@@ -6,7 +6,7 @@ description: "Instale el gestor de contraseñas Hirzla en un Mac con Apple Silic
 # Instalar Hirzla en macOS
 
 Hirzla se instala en un Mac con **Apple Silicon** (M1 y posteriores) con macOS 11 o más
-reciente, mediante el paquete `Hirzla_2.3.0_aarch64.pkg` o con Homebrew. El paquete no está
+reciente, mediante el paquete `Hirzla_2.4.0_aarch64.pkg` o con Homebrew. El paquete no está
 firmado con una cuenta de Apple Developer: por eso Gatekeeper se niega a abrirlo en el primer
 intento, y hay que autorizarlo en Ajustes del Sistema.
 
@@ -17,7 +17,7 @@ intento, y hay que autorizarlo en Ajustes del Sistema.
 
 ## Con el paquete `.pkg` { #avec-le-paquet-pkg }
 
-1. Descargue `Hirzla_2.3.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
+1. Descargue `Hirzla_2.4.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
    ([Descargar](index.md#verifier-le-fichier-telecharge)).
 2. Haga doble clic en el paquete. macOS indica que no puede verificar al desarrollador. Haga
    clic en **OK**, y no en **Trasladar a la papelera**.
@@ -34,7 +34,7 @@ para omitir la advertencia: utilice Ajustes del Sistema como se indica más arri
 También puede instalar el paquete desde el Terminal, lo que evita la advertencia:
 
 ```sh
-sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.4.0_aarch64.pkg -target /
 ```
 
 !!! warning "Limitación"

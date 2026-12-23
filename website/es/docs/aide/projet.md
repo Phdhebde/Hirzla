@@ -49,6 +49,7 @@ Presentación del producto: [hirzla.fr](https://hirzla.fr/es/).
 | 2.1.0 | 2026-12-01 | Varias bóvedas por dispositivo, primeros pasos en cuatro etapas, sus dispositivos y borrado por revocación, bóveda vinculada al equipo (macOS) |
 | 2.2.0 | 2026-12-03 | Eliminación de una bóveda, límites de recursos de `hirzlad` |
 | 2.3.0 | 2026-12-13 | Interfaz en cinco idiomas, actualización desde la aplicación, casillero de política de la organización |
+| 2.4.0 | 2026-12-23 | Pantalla «Organización», TLS con P-384 + ML-KEM-1024, rotación del registro de auditoría, contraseña maestra de 12 caracteres como mínimo |
 
 La versión 2.0.0 nunca se publicó: sus novedades llegaron con la 2.1.0. El detalle versión por
 versión figura en [Estado de las funciones](../decouvrir/fonctions.md).
@@ -84,7 +85,6 @@ promete nada.
     Especificado (ADR 0084, 0086, 0091…) pero todavía no programado, o todavía no
     fusionado.
 
-- Pantallas « Organisation » (*Organización*) en la aplicación (ADR 0086).
 - Aprobación de un segundo dispositivo antes de cada desellado (ADR 0084, aceptado, aún no programado).
 - Salida del servidor al eliminar una bóveda (ADR 0091, parte B).
 - Visualización e incorporación de archivos adjuntos en la aplicación.

@@ -49,7 +49,7 @@ zu verschärfen oder zu umgehen, ist es schon.
 
 ## Unterstützte Versionen { #versions-prises-en-charge }
 
-Nur die **zuletzt veröffentlichte Version** erhält Sicherheitskorrekturen: derzeit 2.3.0.
+Nur die **zuletzt veröffentlichte Version** erhält Sicherheitskorrekturen: derzeit 2.4.0.
 Aktualisieren Sie, bevor Sie ein Problem melden, und prüfen Sie, ob es weiterhin besteht (siehe
 [Aktualisieren](../installer/mise-a-jour.md)).
 

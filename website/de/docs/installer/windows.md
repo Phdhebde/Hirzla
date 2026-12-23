@@ -6,7 +6,7 @@ description: "Den Passwort-Manager Hirzla unter Windows 10 und 11 (x64) per MSI 
 # Hirzla unter Windows installieren
 
 Hirzla lässt sich unter Windows 10 und Windows 11 auf x64-Prozessoren mit der Datei
-`Hirzla_2.3.0_x64_fr-FR.msi` installieren. Das Installationsprogramm ist nicht mit einem
+`Hirzla_2.4.0_x64_fr-FR.msi` installieren. Das Installationsprogramm ist nicht mit einem
 Authenticode-Zertifikat signiert: Windows SmartScreen zeigt daher eine Warnung an, die Sie
 übergehen können, nachdem Sie die Datei überprüft haben.
 
@@ -19,7 +19,7 @@ Authenticode-Zertifikat signiert: Windows SmartScreen zeigt daher eine Warnung a
 
 ## Installieren { #installer }
 
-1. Doppelklicken Sie auf `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Doppelklicken Sie auf `Hirzla_2.4.0_x64_fr-FR.msi`.
 2. Windows zeigt „Der Computer wurde durch Windows geschützt“ an. Klicken Sie auf **Weitere
    Informationen**, prüfen Sie, dass der Dateiname derjenige ist, dessen Prüfsumme Sie
    kontrolliert haben, und klicken Sie dann auf **Trotzdem ausführen**.

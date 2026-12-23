@@ -6,7 +6,7 @@ description: "Install the Hirzla password manager on Windows 10 and 11 (x64) wit
 # Install Hirzla on Windows
 
 Hirzla installs on Windows 10 and Windows 11, on x64 processors, with the
-`Hirzla_2.3.0_x64_fr-FR.msi` file. The installer is not signed with an Authenticode
+`Hirzla_2.4.0_x64_fr-FR.msi` file. The installer is not signed with an Authenticode
 certificate: Windows SmartScreen therefore displays a warning, which you can get past after
 verifying the file.
 
@@ -19,7 +19,7 @@ verifying the file.
 
 ## Install { #installer }
 
-1. Double-click `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Double-click `Hirzla_2.4.0_x64_fr-FR.msi`.
 2. Windows displays “Windows protected your PC”. Click **More info**, check that the file
    name is the one whose checksum you verified, then click **Run anyway**.
 3. Follow the installer. Hirzla installs in `C:\Program Files\Hirzla\` and appears in the

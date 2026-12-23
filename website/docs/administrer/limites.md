@@ -6,7 +6,7 @@ description: Bornes de connexion, quotas par casier, rétention des opérations 
 # Limites, quotas et rétention
 
 Cette page rassemble les bornes que `hirzlad` applique, celles que vous pouvez régler, la
-durée de rétention des données et les limites connues de la version 2.3.0.
+durée de rétention des données et les limites connues de la version 2.4.0.
 
 ## Bornes de connexion réglables
 
@@ -49,7 +49,7 @@ Non réglables. Au-delà, le poste reçoit le refus « quota dépassé » (code 
 | --- | --- | --- |
 | Opérations dans le journal d'un casier | 1 000 000 | 1.0.0 |
 | Octets d'opérations dans le journal d'un casier | 4 Gio | 1.0.0 |
-| Morceaux de fichiers joints d'un casier, comptés à part | 4 Gio ; au-delà, l'envoi d'un fichier joint est refusé, les écritures de secrets continuent | 2.2.0 |
+| Morceaux de fichiers joints, comptés à part | 1 Gio par casier et 4 Gio pour tout le serveur ; au-delà, l'envoi d'un fichier joint est refusé, les écritures de secrets continuent | 2.4.0 (4 Gio par casier, sans total, en 2.2.0 et 2.3.0) |
 | Courrier des accords entre propriétaires | 256 paquets par appareil destinataire, gardés 30 jours au plus | 1.0.0 |
 
 Tout l'état, y compris les morceaux de fichiers joints, est relu en mémoire au descellement :
@@ -82,7 +82,7 @@ de `records.log` sur le disque.
 
 !!! warning "Limite"
     **Morceaux de fichiers joints jamais effacés.** Les morceaux d'un fichier joint retiré d'un
-    secret restent sur le serveur ; seul le quota de 4 Gio par casier borne leur croissance
+    secret restent sur le serveur ; seul le quota de 1 Gio par casier borne leur croissance
     (ADR 0093, point 4, à trancher). Surveillez la taille du répertoire de données.
 
 !!! warning "Limite"
@@ -97,10 +97,11 @@ de `records.log` sur le disque.
     choisir (ADR 0028).
 
 !!! warning "Limite"
-    **Pas de rotation du journal d'audit en version 2.3.0.** `audit/server.log` grandit sans
-    fin. Ne le tronquez pas à la main : la chaîne serait rompue. La prochaine version ferme le
-    fichier au-delà d'une taille et en ouvre un autre ([Journal d'audit](audit.md)) ; elle ne
-    supprime jamais les fichiers fermés.
+    **Aucune purge des journaux d'audit fermés.** Depuis la version 2.4.0, `audit/server.log`
+    change de fichier au-delà de 64 Mio, mais le serveur ne supprime jamais un fichier fermé.
+    Archivez-les hors du serveur et surveillez l'espace disque
+    ([Journal d'audit](audit.md)). Ne tronquez jamais un journal à la main : la chaîne serait
+    rompue.
 
 !!! warning "Limite"
     **Pas de gestion des comptes après création.** Aucune commande ne liste, désactive ou

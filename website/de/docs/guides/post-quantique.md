@@ -69,7 +69,7 @@ Hirzla sagt das, statt es zu verschweigen:
 | Touch ID | ECDH P-256 mit der Secure Enclave | Von der Apple-Hardware vorgegeben. Standardmäßig deaktiviert, dieselbe Warnung. |
 | Passkeys | ES256 oder Ed25519 | Von den Websites und der Norm WebAuthn vorgegeben. In der Erweiterung standardmäßig deaktiviert. |
 | TOTP-Codes | HMAC-SHA-1, SHA-256 oder SHA-512 | Von den Websites vorgegeben (erklärte Ausnahme, ADR 0010). |
-| TLS-Kanal zu `hirzlad` | X25519 + ML-KEM-768 | Hybrid, aber auf dem Niveau von ML-KEM-768: Die Gruppe P-384 + ML-KEM-1024 ist in der TLS-Bibliothek nicht verfügbar. Der Inhalt ist ohnehin bereits Ende-zu-Ende-verschlüsselt mit hybridem ML-KEM-1024. |
+| TLS-Kanal zu `hirzlad` | P-384 + ML-KEM-1024 | Hybrid. Seit Version 2.4.0; mit einem älteren Arbeitsplatz oder Server verwendet die Verbindung X25519 + ML-KEM-768. Der Inhalt ist ohnehin bereits Ende-zu-Ende-verschlüsselt mit hybridem ML-KEM-1024. |
 | TLS-Zertifikat des Servers | klassische Signatur | Ausgeglichen: Die Identität des Servers beruht auf seinem hybriden Schlüssel, der gepinnt und an die Sitzung gebunden ist. |
 
 !!! warning "Einschränkung"

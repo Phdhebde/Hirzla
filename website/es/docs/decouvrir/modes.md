@@ -95,8 +95,8 @@ los casilleros compartidos se añaden. Consulte [Unirse a un servidor](../equipe
     ([Varias bóvedas](../utiliser/plusieurs-coffres.md)).
 
 Desde la versión 2.3.0, el modo Servidor tiene también tipos de cuenta (interna, proveedor
-externo, máquina) y una política de la organización firmada por los propietarios, solo en línea
-de comandos. Consulte [Tipos de cuenta y política de la organización](../equipe/organisation.md).
+externo, máquina) y una política de la organización firmada por los propietarios.
+Consulte [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
 ## ¿Cuál elegir? { #lequel-choisir }
 

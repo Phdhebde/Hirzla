@@ -357,8 +357,8 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ## Organisation { #organisation }
 
 Since version 2.3.0. The `organisation` commands manage account types (internal, contractor,
-machine) and the organisation policy of a server. The desktop application has no screen for
-these functions yet. See [Account types and organisation policy](../equipe/organisation.md).
+machine) and the organisation policy of a server. Since version 2.4.0, the desktop
+application also has an “Organization” screen, except for creating the policy locker. See [Account types and organisation policy](../equipe/organisation.md).
 
 ```text
 hirzla organisation politique

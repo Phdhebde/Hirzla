@@ -7,7 +7,7 @@ description: "Compiler Hirzla depuis les sources : prérequis par système, Rust
 
 Cette page donne les prérequis et les commandes pour compiler et tester Hirzla depuis le dépôt :
 noyau, ligne de commande, serveur `hirzlad`, application de poste, extension et hôte natif.
-Elle décrit l'état de la branche `dev` (espace de travail en version 2.3.0).
+Elle décrit l'état de la branche `dev` (espace de travail en version 2.4.0).
 
 ## Prérequis
 
