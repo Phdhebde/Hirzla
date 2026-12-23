@@ -1047,3 +1047,86 @@ proptest::proptest! {
         proptest::prop_assert_eq!(password_with(vec![link]).is_ok(), ok);
     }
 }
+
+/// The largest version the rules of § 7.3 and § 8 allow, whatever its size: every set of the
+/// type with the most sets, full of removed elements, every custom field, the most parents.
+/// It stays far below the item budget of a sealed content (ADR 0101).
+#[test]
+fn the_largest_secret_body_fits_the_item_budget_of_a_payload() {
+    use crate::model::MAX_PAYLOAD_ITEMS;
+
+    fn items(v: &Value) -> usize {
+        1 + match v {
+            Value::Array(a) => a.iter().map(items).sum(),
+            Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+            _ => 0,
+        }
+    }
+    let stamp = Stamp {
+        lamport: 1,
+        member: [1; 16],
+        device: [2; 16],
+    };
+    let dots: Vec<Dot> = (0..4096)
+        .map(|idx| Dot {
+            member: [1; 16],
+            device: [2; 16],
+            seq: 1,
+            idx,
+        })
+        .collect();
+    let full = |value: SetValue| OrSet {
+        elems: dots
+            .iter()
+            .map(|d| OrElem {
+                value: value.clone(),
+                dot: *d,
+            })
+            .collect(),
+        removed: dots.clone(),
+    };
+    let mut body = password_with(Vec::new()).unwrap();
+    body.parents = (0..256u16)
+        .map(|i| {
+            let mut p = [0; 48];
+            p[..2].copy_from_slice(&i.to_be_bytes());
+            p
+        })
+        .collect();
+    let attachment = SetValue::Attachment(AttachmentRef {
+        id: [3; 16],
+        key: Zeroizing::new([4; 32]),
+        name: String::new(),
+        media_type: String::new(),
+        size: 0,
+        chunks: 1,
+        digest: Some([5; 48]),
+    });
+    for (kind, value) in [
+        (SetKind::Tags, SetValue::Text(Zeroizing::new("t".into()))),
+        (SetKind::Urls, SetValue::Text(Zeroizing::new("u".into()))),
+        (SetKind::Apps, SetValue::App(app("a.b", 1))),
+        (SetKind::Attachments, attachment),
+    ] {
+        body.sets.insert(kind, full(value));
+    }
+    for i in 0..64u8 {
+        body.custom.insert(
+            [i; 16],
+            CustomEntry {
+                value: Some(CustomField {
+                    label: "l".into(),
+                    value: Zeroizing::new("v".into()),
+                    sensitive: true,
+                }),
+                stamp,
+            },
+        );
+    }
+    let v = body.to_value().unwrap();
+    // A reader takes it: the bounds above are those of the decoder.
+    assert!(SecretBody::from_value(&v).is_ok());
+    let n = items(&v);
+    assert_eq!(n, 443_839);
+    assert!(n < MAX_PAYLOAD_ITEMS / 2);
+}

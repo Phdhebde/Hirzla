@@ -45,6 +45,15 @@ pub const MAX_OPERATION_LEN: usize = 4 * 1024 * 1024;
 /// epochs that fit in 4 MiB, under 80,000 items with the envelope of the operation
 /// (`hirzla-access`, test `the_largest_control_bodies_fit_the_item_budget_of_an_operation`).
 pub const MAX_OPERATION_ITEMS: usize = 1 << 19;
+/// Most CBOR items the sealed content of an operation may decode to, containers and map keys
+/// included (§ 7.2, ADR 0101).
+///
+/// Whoever may write in a shared locker seals what it wants for every device of the locker:
+/// without this limit, 4 MiB of small items take about 170 MB to decode. The largest
+/// legitimate content is the causal past of a `Compact` that fills an operation (`hirzla-sync`,
+/// test `the_largest_compact_past_fits_the_item_budget_of_a_payload`); a secret version is
+/// bounded by its own rules (test `the_largest_secret_body_fits_the_item_budget_of_a_payload`).
+pub const MAX_PAYLOAD_ITEMS: usize = 1 << 20;
 /// Most dependencies of an operation (§ 7.2).
 pub const MAX_DEPS: usize = 256;
 
@@ -1063,15 +1072,22 @@ impl SealedPayload {
         cbor::encode(&Value::map(entries))
     }
 
-    /// Strict decoding.
+    /// Strict decoding, within [`MAX_PAYLOAD_ITEMS`].
     ///
     /// # Errors
-    /// [`CborError`].
+    /// [`CborError`], [`CborError::Limit`] above the item limit.
     pub fn decode(bytes: &[u8]) -> Result<Self, CborError> {
-        let v = cbor::decode(bytes)?;
-        let f = Fields::new(&v, &[1, 2, 3, 4, 5])?;
+        let mut v = cbor::decode_bounded(bytes, MAX_PAYLOAD_ITEMS)?;
+        // Take the content out instead of cloning it: a copy would double the memory held.
+        let content = match &mut v {
+            Value::Map(entries) => entries
+                .iter()
+                .position(|(k, _)| *k == Value::Uint(5))
+                .map(|i| entries.swap_remove(i).1),
+            _ => return Err(CborError::Malformed),
+        };
+        let f = Fields::new(&v, &[1, 2, 3, 4])?;
         let kind = uint_in(f.req(1)?, 0..=2)?;
-        let content = f.opt(5).cloned();
         // A data operation always carries its body. A control operation carries none, except
         // a `Compact`, which carries the causal past of what it prunes (ADR 0017): the control
         // kind is in the clear body, so `hirzla-sync` enforces that rule.

@@ -620,6 +620,7 @@ fn check_secret(s: &ExportSecret, attachments: &[(u64, u64)]) -> Result<(), Vaul
                 media_type: String::new(),
                 size,
                 chunks,
+                digest: Some([0; 48]),
             })
         })
         .collect::<Result<_, VaultError>>()?;
