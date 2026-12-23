@@ -104,7 +104,7 @@ Lo que aporta en el día a día:
 
 En equipo, con un servidor `hirzlad` autoalojado:
 
-- **Retirar a un miembro** renueva la clave del casillero y vuelve a sellar los secretos con la nueva clave. La documentación lo recuerda: quien pudo leer pudo copiar, y después hay que cambiar las contraseñas afectadas en los servicios (consulte la [documentación sobre el uso compartido](https://docs.hirzla.fr/es/utiliser/partager/)).
+- **Retirar a un miembro** renueva la clave del casillero y vuelve a sellar los secretos con la nueva clave. La documentación lo recuerda: quien pudo leer pudo copiar, y después hay que cambiar las contraseñas afectadas en los servicios (consulte la [documentación sobre el uso compartido](https://docs.hirzla.fr/es/equipe/casiers-partages/)).
 - **Revocar un dispositivo** perdido o comprometido conlleva también la rotación de las claves de los casilleros; desde la versión 2.1.0, el dispositivo revocado borra sus casilleros compartidos en su siguiente conexión. Es una medida cooperativa: un dispositivo que permanece sin conexión no la aplica.
 - **El registro de transparencia de claves** señala un dispositivo desconocido inscrito a su nombre.
 - **El registro de auditoría**, encadenado y firmado, permite reconstruir quién hizo qué, sin contener ningún valor de secreto; el rol Auditor lo consulta sin ver las contraseñas.

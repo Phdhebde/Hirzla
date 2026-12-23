@@ -156,7 +156,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Où sont gardées les clés de chiffrement ?',
         a: 'Seulement dans le noyau hirzla-core, un processus séparé de l’interface. L’application, l’extension et la ligne de commande ne reçoivent que le secret demandé, par un canal local authentifié.',
         detail: 'Le noyau vérifie la signature de chaque client avant de lui répondre, et chaque client vérifie le noyau. Le coffre se verrouille après inactivité, à la mise en veille et au verrouillage de session ; le presse-papiers est effacé après une copie.',
-        link: { href: `${DOCS}/decouvrir/fonctionnement/`, label: 'Comment fonctionne Hirzla' },
+        link: { href: `${DOCS}/securite/`, label: 'Comment fonctionne Hirzla' },
       },
       {
         id: 'signaler-une-vulnerabilite',
@@ -190,7 +190,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Pourquoi un chiffrement « hybride » ?',
         a: 'Parce qu’il faut casser les deux algorithmes pour atteindre vos secrets. Si l’algorithme post-quantique, plus récent, révélait une faiblesse, l’algorithme classique protégerait encore ; si un ordinateur quantique cassait le classique, le post-quantique tiendrait.',
         detail: 'Les deux secrets établis sont combinés par HKDF-SHA-512, et une signature n’est valide que si les deux signatures vérifient. C’est l’approche que recommande l’ANSSI pour la transition post-quantique.',
-        link: { href: `${DOCS}/decouvrir/post-quantique/`, label: 'Ce que veut dire hybride' },
+        link: { href: `${DOCS}/guides/post-quantique/`, label: 'Ce que veut dire hybride' },
       },
       {
         id: 'quels-algorithmes',
@@ -231,7 +231,7 @@ export const FAQ: FaqTheme[] = [
         q: 'Quels rôles peut-on donner dans un casier partagé ?',
         a: 'Cinq rôles : propriétaire (lire, écrire, partager, gérer les rôles), gestionnaire (lire, écrire, partager), éditeur (lire, écrire), lecteur (lire) et auditeur (voir le journal, sans aucune valeur de secret).',
         detail: 'Seul un propriétaire plus ancien peut retirer un propriétaire ; retirer un propriétaire plus ancien exige un <strong>quorum</strong> de propriétaires, deux par défaut.',
-        link: { href: `${DOCS}/utiliser/partager/`, label: 'Partager un casier' },
+        link: { href: `${DOCS}/equipe/casiers-partages/`, label: 'Partager un casier' },
       },
       {
         id: 'serveur-lit-mes-mots-de-passe',
@@ -252,14 +252,14 @@ export const FAQ: FaqTheme[] = [
         q: 'Que se passe-t-il si le serveur tombe en panne ?',
         a: 'Personne n’est bloqué. Chaque poste garde une copie complète et chiffrée de ses casiers et continue à lire et à écrire ; les modifications se fusionnent automatiquement au retour du serveur.',
         detail: 'La fusion est déterministe : il n’y a pas de conflit à résoudre à la main.',
-        link: { href: `${DOCS}/administrer/exploitation/`, label: 'Exploiter le serveur' },
+        link: { href: `${DOCS}/administrer/`, label: 'Exploiter le serveur' },
       },
       {
         id: 'appareil-perdu',
         q: 'Comment révoquer un appareil perdu ou volé ?',
         a: 'Depuis votre appareil de certification, dans la liste « Vos appareils » : la révocation retire l’appareil de tous ses casiers et fait tourner leurs clés.',
         detail: 'Depuis la version 2.1.0, l’appareil révoqué efface ses casiers partagés à sa prochaine connexion. C’est une mesure coopérative : un appareil resté hors ligne ne l’applique pas, et la révocation ne retire pas ce qui a déjà été lu. L’application liste les secrets à changer.',
-        link: { href: `${DOCS}/utiliser/rejoindre-un-serveur/`, label: 'Rejoindre un serveur et gérer ses appareils' },
+        link: { href: `${DOCS}/equipe/`, label: 'Rejoindre un serveur et gérer ses appareils' },
       },
       {
         id: 'journal-d-audit',

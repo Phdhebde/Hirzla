@@ -404,7 +404,7 @@ impl Core {
                 s.visible()
                     .filter_map(|v| match v {
                         SetValue::Text(t) => Some(t.clone()),
-                        SetValue::Attachment(_) => None,
+                        SetValue::Attachment(_) | SetValue::App(_) => None,
                     })
                     .collect()
             })

@@ -12,6 +12,7 @@ import { api } from "./api.js";
 import { announce, asApiError, busy, byId, confirmDialog, h, showError } from "./dom.js";
 import { ApprovalsCard } from "./approvals.js";
 import { MembersDialog } from "./members.js";
+import { OrganisationPanel } from "./organisation.js";
 import { savePrefs } from "./prefs.js";
 import { QuarantineDialog } from "./quarantine.js";
 import { grouped, quoted, ROLE_NAMES, timeOf, when } from "./server-common.js";
@@ -105,6 +106,20 @@ export class ServerView {
       await this.refresh();
       await this.hooks.onChanged();
     });
+    this.organisation = new OrganisationPanel(byId("organisation"), {
+      api: api.organisation,
+      confirm: confirmDialog,
+      announce: (text) => announce(text, 6000),
+      refusal: (e) => {
+        const err = asApiError(e);
+        return this.hooks.onError(err) ? null : err.message;
+      },
+      // They have their own card, with the other actions that take approvals.
+      approvals: null,
+      // Nothing to show before the account is joined.
+      onOverview: () => (byId("serveur-organisation").hidden = !byId("organisation").hasChildNodes()),
+      onChanged: () => this.refreshState(),
+    });
     /** @type {number | null} Timer of the background synchronisation. */
     this.timer = null;
 
@@ -124,6 +139,10 @@ export class ServerView {
       e.preventDefault();
       void this.join();
     });
+    // A refusal is about what was sent: it goes away as soon as the entry changes.
+    for (const [form, error] of [["form-lien", "lien-erreur"], ["form-rejoindre", "rejoindre-erreur"], ["form-confirmer", "confirmer-erreur"]]) {
+      byId(form).addEventListener("input", () => showError(byId(error), null));
+    }
     byId("rejoindre-ac").addEventListener("click", () => void this.chooseCa());
     byId("form-confirmer").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -269,6 +288,7 @@ export class ServerView {
     this.schedule();
     this.members.wipe();
     this.approvals.wipe();
+    this.organisation.wipe();
     this.quarantine.wipe();
     this.enrolReset();
     /** @type {HTMLTextAreaElement} */ (byId("lien-saisie")).value = "";
@@ -287,6 +307,18 @@ export class ServerView {
     this.render();
   }
 
+  /** After an action of the organisation panel, which reads itself again: the rest of the page. */
+  async refreshState() {
+    try {
+      this.status = await api.serverStatus();
+    } catch (e) {
+      this.hooks.onError(asApiError(e));
+      return;
+    }
+    this.render();
+    await this.approvals.load();
+  }
+
   /** Reads the state of the server mode from the core and shows it. */
   async refresh() {
     try {
@@ -301,6 +333,7 @@ export class ServerView {
     if (this.timer === null) this.schedule();
     if (this.status?.joined && this.status.verified) {
       await this.approvals.load();
+      await this.organisation.load();
       await this.loadDevices();
     }
   }
@@ -446,7 +479,7 @@ export class ServerView {
     byId("form-nom").hidden = !verified;
     byId("serveur-rejoindre").hidden = !s || joined;
     byId("serveur-confirmer").hidden = !joined || verified;
-    for (const id of ["serveur-connexion", "serveur-registre", "serveur-casiers", "serveur-accords"]) byId(id).hidden = !verified;
+    for (const id of ["serveur-connexion", "serveur-registre", "serveur-casiers", "serveur-accords", "serveur-organisation"]) byId(id).hidden = !verified;
     byId("serveur-appareil").hidden = !verified;
     byId("serveur-appareils").hidden = !verified;
     byId("bouton-synchroniser").hidden = !verified;

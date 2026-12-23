@@ -37,6 +37,7 @@ class CopyArgs {
 
 @InvokeArg
 class FillArgs {
+  var request: Long = 0
   var username: String? = null
   var password: String? = null
 }
@@ -136,6 +137,8 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
       ret.put("package", r.packageName)
       ret.put("label", r.label)
       ret.put("certificate", r.certificate)
+      ret.put("request", r.id)
+      ret.put("web", r.web)
       if (r.domain != null) ret.put("domain", r.domain)
       ret.put("username", r.username != null)
       ret.put("password", r.password != null)
@@ -153,7 +156,7 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
     val answer = AutofillBridge.Answer(args.username?.toCharArray(), args.password?.toCharArray())
     args.username = null
     args.password = null
-    if (!AutofillBridge.answer(answer)) {
+    if (!AutofillBridge.answer(answer, args.request)) {
       invoke.reject("no request")
       return
     }
@@ -168,6 +171,14 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
     AutofillBridge.cancel()
     if (had) activity.runOnUiThread { activity.moveTaskToBack(true) }
     invoke.resolve()
+  }
+
+  /** The invitation link another application opened (ADR 0098), given once. */
+  @Command
+  fun invitationTake(invoke: Invoke) {
+    val ret = JSObject()
+    InvitationBridge.take()?.let { ret.put("link", it) }
+    invoke.resolve(ret)
   }
 
   /** Whether Hirzla is the autofill service chosen in the system settings. */

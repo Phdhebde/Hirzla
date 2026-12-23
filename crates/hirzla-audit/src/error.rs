@@ -55,6 +55,13 @@ pub enum Error {
     /// the log was truncated or rewritten.
     #[error("known checkpoint at sequence {0} not found in the log")]
     KnownCheckpointMissing(u64),
+    /// A log given as the next one of another does not name that log and its last head: a log
+    /// is missing between them, or one was replaced.
+    #[error("the log does not continue the previous one")]
+    NotContinued,
+    /// A checkpoint held outside belongs to none of the logs given.
+    #[error("known checkpoint of a log that is not given")]
+    KnownLogMissing,
     /// An invalid configuration value (syslog name, identifier).
     #[error("invalid configuration")]
     InvalidConfig,

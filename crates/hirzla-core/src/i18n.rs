@@ -25,7 +25,11 @@ mod tests {
     use hirzla_i18n::Locale;
 
     /// The sources where the keys are used.
-    const SOURCES: &[&str] = &[include_str!("daemon.rs"), include_str!("i18n.rs")];
+    const SOURCES: &[&str] = &[
+        include_str!("daemon.rs"),
+        include_str!("i18n.rs"),
+        include_str!("messages.rs"),
+    ];
 
     /// The quoted words of the sources shaped like a key: dotted lowercase words with a known
     /// first segment, or a key without a dot that the catalog holds.
@@ -61,15 +65,21 @@ mod tests {
     fn every_used_key_exists_and_every_key_is_used() {
         let fr = CATALOG.keys();
         let used = literal_keys();
+        // A plural is named without its category: `key` stands for `key.one` and `key.other`.
+        let base = |k: &str| {
+            k.strip_suffix(".one")
+                .or_else(|| k.strip_suffix(".other"))
+                .map(str::to_owned)
+        };
         for k in &used {
             assert!(
-                fr.contains(&k.as_str()),
+                fr.iter().any(|f| f == k || base(f).as_ref() == Some(k)),
                 "key used but absent from fr.json: {k}"
             );
         }
         for k in fr {
             assert!(
-                used.iter().any(|u| u == k),
+                used.iter().any(|u| u == k || base(k).as_ref() == Some(u)),
                 "key of fr.json never used: {k}"
             );
         }

@@ -69,6 +69,7 @@ export function memberLabel(name, member) {
 export function actionText(action, who, role, quorum) {
   if (action === "owner_removal") return t("server.action.ownerRemoval", { who });
   if (action === "owner_role_change") return t("server.action.ownerRoleChange", { who, role: role ? roleInline(role) : "?" });
+  if (action === "org_policy") return t("server.action.orgPolicy");
   return t("server.action.policy", { quorum: quorum ?? "?" });
 }
 

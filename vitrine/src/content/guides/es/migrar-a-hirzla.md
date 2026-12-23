@@ -59,7 +59,7 @@ Bases aceptadas:
 
 Una base cifrada con **Twofish** se rechaza. Si es su caso, cambie primero el algoritmo de cifrado en KeePass (ajustes de la base), guarde y después importe.
 
-La importación KDBX también existe en la línea de comandos, con `hirzla import-kdbx` (consulte la [documentación de la línea de comandos](https://docs.hirzla.fr/es/utiliser/ligne-de-commande/)).
+La importación KDBX también existe en la línea de comandos, con `hirzla import-kdbx` (consulte la [documentación de la línea de comandos](https://docs.hirzla.fr/es/cli/)).
 
 ## ¿Qué se conserva de una base KeePass?
 

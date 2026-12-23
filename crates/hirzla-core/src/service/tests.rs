@@ -102,6 +102,24 @@ fn life_cycle_and_log_hygiene() {
         ErrorCode::NoVault
     );
 
+    // A master password under the floor creates nothing (ADR 0097, point 4), however its
+    // accents are composed: « e » and U+0301 are one character.
+    for short in [
+        "",
+        "onze-lettre",
+        "e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}",
+    ] {
+        assert_eq!(
+            code(c.handle(Request::Init {
+                password: z(short),
+                kdf: floor()
+            })),
+            ErrorCode::PasswordTooShort,
+            "{short}"
+        );
+    }
+    assert_eq!(status(&mut c).state, VaultState::Absent);
+
     c.handle(Request::Init {
         password: z(PASSWORD),
         kdf: floor(),
@@ -629,7 +647,7 @@ fn urls_and_tags_are_read_and_changed() {
             add_urls: vec![z("https://gitlab.example:8443/users/sign_in")],
             remove_urls: vec![z("https://github.com/login")],
             add_tags: vec![z("code")],
-            remove_tags: vec![],
+            ..SetChanges::default()
         },
     })
     .unwrap();
@@ -741,6 +759,219 @@ fn urls_and_tags_are_read_and_changed() {
     let log = sink.text();
     assert!(log.contains("read_sets"), "{log}");
     for leak in ["gitlab", "github", "code", "absente"] {
+        assert!(!log.contains(leak), "{leak}: {log}");
+    }
+}
+
+fn app(id: &str, byte: u8) -> AppLink {
+    AppLink {
+        platform: hirzla_vault::secret::AppPlatform::Android,
+        id: id.to_owned(),
+        fingerprint: [byte; 32],
+    }
+}
+
+fn apps_of(c: &mut Core, selector: &Selector) -> Vec<AppLink> {
+    match c
+        .handle(Request::ReadApps {
+            selector: selector.clone(),
+        })
+        .unwrap()
+    {
+        Reply::Apps(a) => a,
+        _ => panic!(),
+    }
+}
+
+fn matches_app(c: &mut Core, app: &AppLink) -> Vec<ListEntry> {
+    match c.handle(Request::MatchApp { app: app.clone() }).unwrap() {
+        Reply::Matches(e) => e,
+        _ => panic!(),
+    }
+}
+
+fn fill_app(c: &mut Core, (locker, id): (Id16, Id16), app: &AppLink) -> Result<Reply, ErrorReply> {
+    c.handle(Request::FillApp {
+        locker,
+        id,
+        app: app.clone(),
+    })
+}
+
+fn link_update(selector: &Selector, add: &[&AppLink], remove: &[&AppLink]) -> Request {
+    sets_update(
+        selector,
+        SetChanges {
+            add_apps: add.iter().map(|a| (*a).clone()).collect(),
+            remove_apps: remove.iter().map(|a| (*a).clone()).collect(),
+            ..SetChanges::default()
+        },
+    )
+}
+
+/// `MatchApp`, `FillApp`, `ReadApps` and the link changes of `Update` (version 21, ADR 0092
+/// § 3): the package name **and** the certificate, exactly, active password secrets only.
+#[test]
+fn application_links_are_exact() {
+    let dir = tempdir();
+    let (mut c, sink) = core(dir.path(), None);
+    let instagram = app("com.instagram.android", 0xa1);
+    assert_eq!(
+        code(c.handle(Request::MatchApp {
+            app: instagram.clone()
+        })),
+        ErrorCode::NoVault
+    );
+    c.handle(Request::Init {
+        password: z(PASSWORD),
+        kdf: floor(),
+    })
+    .unwrap();
+    let insta = create_for(
+        &mut c,
+        "Instagram",
+        SecretType::Password,
+        &["https://www.instagram.com"],
+    );
+    let other = create_for(&mut c, "Autre", SecretType::Password, &[]);
+    let note = create_for(&mut c, "Note", SecretType::Note, &[]);
+    let sel = |(locker, id): (Id16, Id16)| Selector::Id { locker, id };
+
+    // Nothing is linked yet: no match, no fill, an empty list; the file is not raised.
+    assert!(matches_app(&mut c, &instagram).is_empty());
+    assert_eq!(
+        code(fill_app(&mut c, insta, &instagram)),
+        ErrorCode::NotFound
+    );
+    assert!(apps_of(&mut c, &sel(insta)).is_empty());
+    assert!(apps_of(&mut c, &sel(note)).is_empty());
+    assert_eq!(c.vault().unwrap().format_version(), 3);
+
+    // The link is stored once, and the file becomes version 5.
+    c.handle(link_update(&sel(insta), &[&instagram], &[]))
+        .unwrap();
+    c.handle(link_update(&sel(insta), &[&instagram], &[]))
+        .unwrap();
+    assert!(apps_of(&mut c, &sel(insta)) == [instagram.clone()]);
+    assert_eq!(c.vault().unwrap().format_version(), 5);
+
+    // Matched with index data only, reduced as `Match` reduces it: no host, no tag.
+    let found = matches_app(&mut c, &instagram);
+    assert_eq!(found.len(), 1);
+    assert_eq!((found[0].locker, found[0].id), insta);
+    assert_eq!(found[0].title.as_str(), "Instagram");
+    assert!(found[0].hosts.is_empty() && found[0].tags.is_empty());
+    match fill_app(&mut c, insta, &instagram).unwrap() {
+        Reply::Filled { username, password } => {
+            assert_eq!(username.as_deref().map(String::as_str), Some("max"));
+            assert_eq!(password.as_str(), SECRET);
+        }
+        _ => panic!(),
+    }
+
+    // No approximation: another signing key, another package, a prefix, another case.
+    for near in [
+        app("com.instagram.android", 0xa2),
+        app("com.instagram.android.beta", 0xa1),
+        app("com.instagram", 0xa1),
+        app("com.Instagram.android", 0xa1),
+        app("com.facebook.katana", 0xa1),
+    ] {
+        assert!(matches_app(&mut c, &near).is_empty());
+        assert_eq!(code(fill_app(&mut c, insta, &near)), ErrorCode::NotFound);
+    }
+    // Another secret, an unknown secret, a secret of another locker: `NotFound`, no reason.
+    assert_eq!(
+        code(fill_app(&mut c, other, &instagram)),
+        ErrorCode::NotFound
+    );
+    assert_eq!(
+        code(fill_app(&mut c, (insta.0, [9; 16]), &instagram)),
+        ErrorCode::NotFound
+    );
+    assert_eq!(
+        code(fill_app(&mut c, ([9; 16], insta.1), &instagram)),
+        ErrorCode::NotFound
+    );
+    // The link says nothing to the web side: the host of the secret still decides there.
+    assert_eq!(matches(&mut c, "https://www.instagram.com"), ["Instagram"]);
+    assert!(matches(&mut c, "https://instagram.com").is_empty());
+
+    // A namesake signed by another key is a second link of the same secret.
+    let namesake = app("com.instagram.android", 0xa2);
+    c.handle(link_update(&sel(insta), &[&namesake], &[]))
+        .unwrap();
+    assert_eq!(apps_of(&mut c, &sel(insta)).len(), 2);
+    assert_eq!(matches_app(&mut c, &namesake).len(), 1);
+    // Removed: it no longer matches; removing it again changes nothing.
+    c.handle(link_update(&sel(insta), &[], &[&namesake]))
+        .unwrap();
+    c.handle(link_update(&sel(insta), &[], &[&namesake]))
+        .unwrap();
+    assert!(apps_of(&mut c, &sel(insta)) == [instagram.clone()]);
+    assert!(matches_app(&mut c, &namesake).is_empty());
+    assert_eq!(
+        code(fill_app(&mut c, insta, &namesake)),
+        ErrorCode::NotFound
+    );
+
+    // A type without links refuses one; a 33rd link is refused; nothing changed.
+    assert_eq!(
+        code(c.handle(link_update(&sel(note), &[&instagram], &[]))),
+        ErrorCode::InvalidInput
+    );
+    let many: Vec<AppLink> = (0..32)
+        .map(|i| app(&format!("com.example.app{i}"), 1))
+        .collect();
+    let many: Vec<&AppLink> = many.iter().collect();
+    assert_eq!(
+        code(c.handle(link_update(&sel(insta), &many, &[]))),
+        ErrorCode::InvalidInput
+    );
+    assert!(apps_of(&mut c, &sel(insta)) == [instagram.clone()]);
+
+    // In the trash: neither matched nor filled.
+    c.handle(Request::Delete {
+        selector: sel(insta),
+        purge: false,
+    })
+    .unwrap();
+    assert!(matches_app(&mut c, &instagram).is_empty());
+    assert_eq!(
+        code(fill_app(&mut c, insta, &instagram)),
+        ErrorCode::NotFound
+    );
+
+    // Locked: nothing is answered.
+    c.handle(Request::Lock).unwrap();
+    assert_eq!(
+        code(c.handle(Request::MatchApp {
+            app: instagram.clone()
+        })),
+        ErrorCode::Locked
+    );
+    assert_eq!(code(fill_app(&mut c, insta, &instagram)), ErrorCode::Locked);
+    assert_eq!(
+        code(c.handle(Request::ReadApps {
+            selector: sel(insta)
+        })),
+        ErrorCode::Locked
+    );
+
+    // The vault opens again in version 5, and the link is still there.
+    c.handle(Request::Unlock {
+        password: z(PASSWORD),
+    })
+    .unwrap();
+    assert!(apps_of(&mut c, &sel(insta)) == [instagram.clone()]);
+    assert_eq!(c.vault().unwrap().format_version(), 5);
+
+    // The log names the operations, never a package, a fingerprint or a title.
+    let log = sink.text();
+    for op in ["match_app", "fill_app", "read_apps"] {
+        assert!(log.contains(op), "{op}: {log}");
+    }
+    for leak in ["instagram", "katana", "a1a1", "Instagram", SECRET] {
         assert!(!log.contains(leak), "{leak}: {log}");
     }
 }

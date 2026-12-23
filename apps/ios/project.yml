@@ -58,7 +58,11 @@ targets:
   HirzlaTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [HirzlaTests]
+    sources:
+      - path: HirzlaTests
+      # What the core answers for an organisation, written by the tests of `hirzla-screens`.
+      - path: ../../crates/hirzla-screens/tests/organisation.json
+        buildPhase: resources
     dependencies:
       - target: Hirzla
     settings:

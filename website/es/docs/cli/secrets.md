@@ -1,5 +1,5 @@
 ---
-title: Secretos, TOTP, conexiones y generador por línea de comandos
+title: Secretos, TOTP y generador por línea de comandos
 description: "Gestione las contraseñas de la bóveda con hirzla: leer, crear, generar, códigos TOTP, conexiones SSH y RDP, carpetas, importar KeePass, exportar cifrado."
 ---
 

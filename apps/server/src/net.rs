@@ -30,6 +30,7 @@ use hirzla_crypto::util::sha384;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::audit::AuditFileMax;
 use crate::core::{Core, LateRetention, PolicyLockerRefusal, Session};
 use crate::proto::{
     self, code, kind, AdminStatus, FrameBuffer, Message, ALPN, EXPORTER_LABEL, EXPORTER_LEN,
@@ -42,6 +43,8 @@ use crate::{ConfigDetail, ServerError};
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 /// Poll period of a connection (spontaneous messages, stop flag).
 const POLL: Duration = Duration::from_millis(50);
+/// Period of the sweep of the grouped authentication failures.
+const SWEEP: Duration = Duration::from_secs(1);
 /// A connection silent for this long is closed.
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// Longest pause of the accept loop after repeated `accept` errors.
@@ -106,7 +109,7 @@ impl Limits {
 
 /// The key a source is counted under: the IPv4 address, or the /64 prefix of an IPv6 address
 /// (one host usually holds a whole /64). An IPv4-mapped IPv6 address counts as IPv4.
-fn source_key(ip: IpAddr) -> IpAddr {
+pub(crate) fn source_key(ip: IpAddr) -> IpAddr {
     match ip {
         IpAddr::V4(_) => ip,
         IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
@@ -205,6 +208,8 @@ pub struct Config {
     pub admin_tls: Arc<ServerConfig>,
     /// Retention of the bodies of `late` operations (ADR 0047, ADR 0058).
     pub late_retention: LateRetention,
+    /// Size beyond which the audit log starts a new file (ADR 0102).
+    pub audit_file_max: AuditFileMax,
 }
 
 struct Shared {
@@ -214,6 +219,7 @@ struct Shared {
     dir: PathBuf,
     header: SealHeader,
     late_retention: LateRetention,
+    audit_file_max: AuditFileMax,
     core: Mutex<Option<Core>>,
     unsealer: Mutex<Unsealer>,
     /// Administration events seen while sealed, recorded once the audit log opens.
@@ -253,6 +259,9 @@ impl Running {
         while Arc::strong_count(&shared) > 1 {
             std::thread::sleep(Duration::from_millis(10));
         }
+        // Nobody else is left: what the audit log still counts is recorded (ADR 0102).
+        let closed = lock(&shared.core).map(|mut g| g.as_mut().map(Core::close));
+        drop(closed);
     }
 
     /// Runs `f` on the unsealed core (tests: memory image, members).
@@ -299,6 +308,7 @@ pub fn start_with_limits(
         dir: config.data_dir.clone(),
         header,
         late_retention: config.late_retention,
+        audit_file_max: config.audit_file_max,
         core: Mutex::new(None),
         unsealer: Mutex::new(Unsealer::new(dealer)),
         pending_admin: Mutex::new(SealedQueue::default()),
@@ -314,8 +324,8 @@ pub fn start_with_limits(
         let tls = config.tls;
         let gate = Gate::new(device_limits);
         threads.push(std::thread::spawn(move || {
-            accept_loop(&device, &shared, &gate, move |sh, tcp| {
-                device_connection(sh, &tls, device_limits, tcp)
+            accept_loop(&device, &shared, &gate, move |sh, tcp, ip| {
+                device_connection(sh, &tls, device_limits, tcp, ip)
             });
         }));
     }
@@ -324,10 +334,14 @@ pub fn start_with_limits(
         let tls = config.admin_tls;
         let gate = Gate::new(admin_limits);
         threads.push(std::thread::spawn(move || {
-            accept_loop(&admin, &shared, &gate, move |sh, tcp| {
-                admin_connection(sh, &tls, admin_limits, tcp)
+            accept_loop(&admin, &shared, &gate, move |sh, tcp, ip| {
+                admin_connection(sh, &tls, admin_limits, tcp, ip)
             });
         }));
+    }
+    {
+        let shared = Arc::clone(&shared);
+        threads.push(std::thread::spawn(move || sweep_loop(&shared)));
     }
     Ok(Running {
         addr,
@@ -337,9 +351,32 @@ pub fn start_with_limits(
     })
 }
 
+/// Records, every second, the groups of failed authentications whose window ended, even when
+/// nobody connects any more (ADR 0102).
+fn sweep_loop(shared: &Shared) {
+    let mut last = Instant::now();
+    while !shared.stop.load(Ordering::SeqCst) {
+        std::thread::sleep(POLL);
+        if last.elapsed() < SWEEP {
+            continue;
+        }
+        last = Instant::now();
+        if let Ok(mut g) = shared.core.lock() {
+            if let Some(core) = g.as_mut() {
+                // An audit log that no longer writes refuses every audited action by itself.
+                let _ = core.sweep();
+            }
+        }
+    }
+}
+
 fn accept_loop<F>(listener: &TcpListener, shared: &Arc<Shared>, gate: &Arc<Gate>, handler: F)
 where
-    F: Fn(&Arc<Shared>, TcpStream) -> Result<(), ServerError> + Send + Sync + Clone + 'static,
+    F: Fn(&Arc<Shared>, TcpStream, IpAddr) -> Result<(), ServerError>
+        + Send
+        + Sync
+        + Clone
+        + 'static,
 {
     if listener.set_nonblocking(true).is_err() {
         return;
@@ -375,7 +412,7 @@ where
         let handler = handler.clone();
         let spawned = std::thread::Builder::new().spawn(move || {
             let _slot = slot;
-            let _ = handler(&shared, tcp);
+            let _ = handler(&shared, tcp, peer.ip());
         });
         if spawned.is_err() {
             // No thread left: the connection (and its slot) went with the closure.
@@ -393,9 +430,8 @@ fn handshake(
     tls: &Arc<ServerConfig>,
     tcp: TcpStream,
     deadline: Instant,
-) -> Result<(Tls, IpAddr, [u8; EXPORTER_LEN]), ServerError> {
+) -> Result<(Tls, [u8; EXPORTER_LEN]), ServerError> {
     tcp.set_nodelay(true)?;
-    let ip = tcp.peer_addr()?.ip();
     let mut s = StreamOwned::new(ServerConnection::new(Arc::clone(tls))?, tcp);
     while s.conn.is_handshaking() {
         let left = deadline
@@ -414,7 +450,7 @@ fn handshake(
         .export_keying_material(&mut exporter, EXPORTER_LABEL, Some(&[]))?;
     s.sock.set_read_timeout(Some(POLL))?;
     s.sock.set_write_timeout(Some(HANDSHAKE_TIMEOUT))?;
-    Ok((s, ip, exporter))
+    Ok((s, exporter))
 }
 
 /// Reads what is available; `Ok(false)` when the peer closed.
@@ -437,9 +473,10 @@ fn device_connection(
     tls: &Arc<ServerConfig>,
     limits: Limits,
     tcp: TcpStream,
+    ip: IpAddr,
 ) -> Result<(), ServerError> {
     let accepted = Instant::now();
-    let (mut s, ip, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
+    let (mut s, exporter) = handshake(tls, tcp, accepted + limits.handshake_timeout)?;
     let mut session = Session::new(ip, exporter);
     // Small frames only until the device has proved its key (ADR 0093).
     let mut fb = FrameBuffer::with_limit(PREAUTH_MAX_FRAME);
@@ -550,7 +587,10 @@ impl SealedQueue {
 fn admin_event(shared: &Shared, e: Event) -> Result<(), ServerError> {
     let mut g = lock(&shared.core)?;
     match g.as_mut() {
-        Some(core) => core.audit_admin(e),
+        Some(core) => match e {
+            Event::AdminLoginFailed { ip } => core.admin_login_failed(ip),
+            e => core.audit_admin(e),
+        },
         None => {
             lock(&shared.pending_admin)?.push(e);
             Ok(())
@@ -567,7 +607,13 @@ fn unseal(shared: &Shared, share: &[u8]) -> Result<(), ServerError> {
     };
     let storage = seal.unwrap(&shared.header.wrapped_storage_key)?;
     drop(seal);
-    let mut core = Core::open(&shared.dir, &shared.header, storage, shared.late_retention)?;
+    let mut core = Core::open(
+        &shared.dir,
+        &shared.header,
+        storage,
+        shared.late_retention,
+        shared.audit_file_max,
+    )?;
     let events = lock(&shared.pending_admin)?.take();
     for e in events {
         core.audit_admin(e)?;
@@ -659,15 +705,15 @@ fn admin_connection(
     tls: &Arc<ServerConfig>,
     limits: Limits,
     tcp: TcpStream,
+    ip: IpAddr,
 ) -> Result<(), ServerError> {
-    let peer_ip = tcp.peer_addr().map(|a| a.ip()).ok();
     let deadline = Instant::now() + limits.handshake_timeout;
-    let (mut s, ip, _) = match handshake(tls, tcp, deadline) {
+    let (mut s, _) = match handshake(tls, tcp, deadline) {
         Ok(x) => x,
         Err(e) => {
-            if let Some(ip) = peer_ip {
-                let _ = admin_event(shared, Event::AdminLoginFailed { ip });
-            }
+            // `ip` comes from `accept`: a peer that has already reset the connection has no
+            // address any more, and must not escape the log.
+            let _ = admin_event(shared, Event::AdminLoginFailed { ip });
             return Err(e);
         }
     };

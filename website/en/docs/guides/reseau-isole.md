@@ -145,8 +145,7 @@ the organisation policy ([For an administrator](../installer/mise-a-jour.md#pour
    package.
 4. On each workstation, the application, the CLI, the native host and the core must be the
    same version. If the old core is still running, the application displays “Accès refusé :
-   cette application n'est pas autorisée à parler au noyau…” (*Access denied: this application
-   is not allowed to talk to the core…*): log out or restart the workstation. The macOS
+   ce programme n'est pas autorisé à parler au noyau…” (*Access denied: this program is not allowed to talk to the core…*): log out or restart the workstation. The macOS
    package stops the old core itself.
 
 !!! warning "Limitation"

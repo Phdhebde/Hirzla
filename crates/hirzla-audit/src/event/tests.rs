@@ -143,6 +143,8 @@ fn unknown_or_missing_fields_are_refused() {
             let result = Event::from_value(&Value::Map(fewer));
             let optional = match kind.example() {
                 Event::AuthenticationFailed { .. } => f.name == "device",
+                Event::AuthenticationFailuresGrouped { .. } => f.name == "device" || f.name == "ip",
+                Event::AdminLoginFailuresGrouped { .. } => f.name == "ip",
                 Event::OperationAccepted { .. } => f.name == "control",
                 Event::SecretUsed { .. } => f.name == "secret",
                 Event::DecoyTriggered { .. } => f.name == "secret" || f.name == "ip",

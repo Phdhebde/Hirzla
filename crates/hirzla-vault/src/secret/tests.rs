@@ -714,3 +714,419 @@ fn locker_metadata_with_folders_reads_back_and_without_them_keeps_its_v2_form() 
     let merged = merge_locker(&[meta, with.clone()]).unwrap();
     assert!(merged.folders == with.folders);
 }
+
+// -----------------------------------------------------------------------------------------
+// Application links (§ 8.3, format version 5, ADR 0092)
+// -----------------------------------------------------------------------------------------
+
+fn app(id: &str, byte: u8) -> AppLink {
+    AppLink {
+        platform: AppPlatform::Android,
+        id: id.to_owned(),
+        fingerprint: [byte; 32],
+    }
+}
+
+fn password_with(add: Vec<AppLink>) -> Result<SecretBody, EditError> {
+    apply_edit(
+        None,
+        [7; 16],
+        SecretType::Password,
+        Vec::new(),
+        SecretEdit {
+            set: vec![(Field::Title, FieldValue::text("Instagram"))],
+            add: add
+                .into_iter()
+                .map(|a| (SetKind::Apps, SetValue::App(a)))
+                .collect(),
+            ..SecretEdit::default()
+        },
+        stamp(1),
+        dot(1),
+        || [9; 16],
+    )
+}
+
+fn edit_apps(base: &SecretBody, l: u64, add: Vec<AppLink>, remove: Vec<AppLink>) -> SecretBody {
+    let set = |list: Vec<AppLink>| {
+        list.into_iter()
+            .map(|a| (SetKind::Apps, SetValue::App(a)))
+            .collect()
+    };
+    apply_edit(
+        Some(base),
+        base.secret_id,
+        base.secret_type,
+        Vec::new(),
+        SecretEdit {
+            add: set(add),
+            remove: set(remove),
+            ..SecretEdit::default()
+        },
+        stamp(l),
+        dot(l),
+        || [9; 16],
+    )
+    .unwrap()
+}
+
+/// The encoding of `body` with the value of its only application link replaced by `link`.
+fn with_app_value(body: &SecretBody, link: Value) -> Value {
+    let mut v = body.to_value().unwrap();
+    let Value::Map(top) = &mut v else { panic!() };
+    for (k, sets) in top.iter_mut() {
+        if *k != Value::Uint(5) {
+            continue;
+        }
+        let Value::Map(sets) = sets else { panic!() };
+        for (kind, set) in sets.iter_mut() {
+            if *kind != Value::Uint(SetKind::Apps as u64) {
+                continue;
+            }
+            let Value::Map(set) = set else { panic!() };
+            let Value::Array(elems) = &mut set[0].1 else {
+                panic!()
+            };
+            let Value::Map(elem) = &mut elems[0] else {
+                panic!()
+            };
+            elem[0].1 = link.clone();
+        }
+    }
+    v
+}
+
+#[test]
+fn an_application_link_reads_back_and_makes_a_version_5_object() {
+    let plain = password_with(Vec::new()).unwrap();
+    assert_eq!(plain.min_format_version(), 1);
+    assert!(plain.app_links().is_empty());
+    assert!(IndexEntry::of(&plain, Vec::new()).apps.is_empty());
+
+    let link = app("com.instagram.android", 0xab);
+    let b = password_with(vec![link.clone()]).unwrap();
+    assert!(roundtrip(&b) == b);
+    assert_eq!(b.min_format_version(), APPS_FORMAT_VERSION);
+    assert!(b.app_links() == [link.clone()]);
+    assert!(IndexEntry::of(&b, Vec::new()).apps == [link.clone()]);
+
+    // A TOTP secret may carry one too; the other types may not.
+    for (t, allowed) in [
+        (SecretType::Totp, true),
+        (SecretType::Note, false),
+        (SecretType::SshKey, false),
+        (SecretType::Passkey, false),
+        (SecretType::File, false),
+    ] {
+        let r = apply_edit(
+            None,
+            [7; 16],
+            t,
+            Vec::new(),
+            SecretEdit {
+                set: vec![(Field::Title, FieldValue::text("t"))],
+                add: vec![(SetKind::Apps, SetValue::App(link.clone()))],
+                ..SecretEdit::default()
+            },
+            stamp(1),
+            dot(1),
+            || [9; 16],
+        );
+        match r {
+            Ok(_) => assert!(allowed, "{t:?}"),
+            Err(e) => assert!(!allowed && e == EditError::NotAllowed, "{t:?}"),
+        }
+    }
+}
+
+#[test]
+fn application_identifiers_follow_the_package_name_rule() {
+    for good in [
+        "com.instagram.android",
+        "a.b",
+        "org.mozilla.firefox_beta",
+        "Com.Example.APP2",
+    ] {
+        assert!(is_valid_app_id(good), "{good}");
+        assert!(password_with(vec![app(good, 1)]).is_ok(), "{good}");
+    }
+    let long = format!("a.{}", "b".repeat(MAX_APP_ID - 1));
+    for bad in [
+        "",
+        "instagram",
+        ".com.example",
+        "com.example.",
+        "com.exa mple",
+        "com.example/app",
+        "com.exämple.app",
+        "com.example-app",
+        "*.example",
+        long.as_str(),
+    ] {
+        assert!(!is_valid_app_id(bad), "{bad}");
+        assert!(
+            password_with(vec![app(bad, 1)]) == Err(EditError::NotAllowed),
+            "{bad}"
+        );
+    }
+    let longest = format!("a.{}", "b".repeat(MAX_APP_ID - 2));
+    assert!(is_valid_app_id(&longest));
+}
+
+#[test]
+fn malformed_application_links_are_refused_on_decode() {
+    let b = password_with(vec![app("com.example.app", 3)]).unwrap();
+    let fingerprint = || Value::bytes(&[3; 32]);
+    let id = || Value::text("com.example.app");
+    let good = Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, fingerprint())]);
+    assert!(SecretBody::from_value(&with_app_value(&b, good)).is_ok());
+    for (what, bad) in [
+        (
+            "unknown platform",
+            Value::map(vec![(1, Value::Uint(2)), (2, id()), (3, fingerprint())]),
+        ),
+        (
+            "platform zero",
+            Value::map(vec![(1, Value::Uint(0)), (2, id()), (3, fingerprint())]),
+        ),
+        (
+            "not a package name",
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, Value::text("instagram")),
+                (3, fingerprint()),
+            ]),
+        ),
+        (
+            "short fingerprint",
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, id()),
+                (3, Value::bytes(&[3; 31])),
+            ]),
+        ),
+        (
+            "long fingerprint",
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, id()),
+                (3, Value::bytes(&[3; 33])),
+            ]),
+        ),
+        (
+            "fingerprint as text",
+            Value::map(vec![(1, Value::Uint(1)), (2, id()), (3, Value::text("x"))]),
+        ),
+        (
+            "missing fingerprint",
+            Value::map(vec![(1, Value::Uint(1)), (2, id())]),
+        ),
+        (
+            "unknown key",
+            Value::map(vec![
+                (1, Value::Uint(1)),
+                (2, id()),
+                (3, fingerprint()),
+                (4, Value::Uint(0)),
+            ]),
+        ),
+        ("a text, as a URL", Value::text("android://com.example.app")),
+    ] {
+        assert!(
+            SecretBody::from_value(&with_app_value(&b, bad)).is_err(),
+            "{what}"
+        );
+    }
+}
+
+#[test]
+fn application_links_are_bounded_merged_and_removed_as_a_set() {
+    // The same package signed by another key is another link.
+    let official = app("com.example.app", 1);
+    let namesake = app("com.example.app", 2);
+    let b = password_with(vec![official.clone(), namesake.clone()]).unwrap();
+    assert_eq!(b.app_links().len(), 2);
+
+    // 32 links at most.
+    let many: Vec<AppLink> = (0..MAX_APP_LINKS)
+        .map(|i| app(&format!("com.example.app{i}"), 1))
+        .collect();
+    let full = password_with(many.clone()).unwrap();
+    assert_eq!(full.app_links().len(), MAX_APP_LINKS);
+    let mut over = many;
+    over.push(app("com.example.one.more", 1));
+    assert!(password_with(over) == Err(EditError::NotAllowed));
+
+    // Added twice: shown once. Removing takes every adding point of the value.
+    let base = password_with(vec![official.clone()]).unwrap();
+    let again = edit_apps(&base, 2, vec![official.clone()], Vec::new());
+    assert!(again.app_links() == [official.clone()]);
+    let removed = edit_apps(&again, 3, Vec::new(), vec![official.clone()]);
+    assert!(removed.app_links().is_empty());
+    assert!(IndexEntry::of(&removed, Vec::new()).apps.is_empty());
+    // The removal points stay: still an object of version 5, and it reads back.
+    assert_eq!(removed.min_format_version(), APPS_FORMAT_VERSION);
+    assert!(roundtrip(&removed) == removed);
+    // Removing a link that is not there changes nothing.
+    let same = edit_apps(&base, 4, Vec::new(), vec![namesake.clone()]);
+    assert!(same.app_links() == [official.clone()]);
+
+    // Add wins over a concurrent remove; two concurrent adds both stay.
+    let left = edit_apps(&base, 5, Vec::new(), vec![official.clone()]);
+    let right = edit_apps(
+        &base,
+        6,
+        vec![official.clone(), namesake.clone()],
+        Vec::new(),
+    );
+    let merged = merge(&[left.clone(), right.clone()]).unwrap();
+    assert!(merged.app_links() == merge(&[right, left]).unwrap().app_links());
+    assert_eq!(merged.app_links().len(), 2);
+}
+
+#[test]
+fn the_index_carries_application_links_sorted_and_refuses_a_bad_key_12() {
+    let a = app("com.example.zeta", 1);
+    let b = app("com.example.alpha", 9);
+    let c = app("a.b", 5);
+    let body = password_with(vec![a.clone(), b.clone(), c.clone()]).unwrap();
+    let entry = IndexEntry::of(&body, Vec::new());
+    // Canonical order, that of the encodings: the shortest identifier first, not the
+    // alphabetical order.
+    assert!(entry.apps == [c.clone(), a.clone(), b.clone()]);
+
+    let shard = |entry: IndexEntry| IndexShard {
+        locker_id: [4; 16],
+        built_from: Vec::new(),
+        name: Zeroizing::new("Personnel".to_owned()),
+        meta_heads: Vec::new(),
+        entries: BTreeMap::from([(entry.secret_id, entry)]),
+        folders: Folders::new(),
+    };
+    let with = shard(entry.clone());
+    let bytes = with.encode().unwrap();
+    assert!(IndexShard::decode(&bytes).unwrap() == with);
+
+    // Without links, the entry keeps its earlier form: no key 12.
+    let plain = IndexEntry::of(&password_with(Vec::new()).unwrap(), Vec::new());
+    let plain = plain.to_value().unwrap();
+    let Value::Map(m) = &plain else { panic!() };
+    assert!(m.iter().all(|(k, _)| *k != Value::Uint(12)));
+
+    // Key 12 present but empty, unsorted, or holding a bad link: refused.
+    let entry_with = |apps: Value| {
+        let mut v = entry.to_value().unwrap();
+        let Value::Map(m) = &mut v else { panic!() };
+        m.retain(|(k, _)| *k != Value::Uint(12));
+        m.push((Value::Uint(12), apps));
+        v
+    };
+    assert!(IndexEntry::from_value(&entry_with(Value::Array(Vec::new()))).is_err());
+    assert!(
+        IndexEntry::from_value(&entry_with(Value::Array(vec![a.to_value(), c.to_value()])))
+            .is_err()
+    );
+    assert!(IndexEntry::from_value(&entry_with(Value::Array(vec![Value::text("a.b")]))).is_err());
+    assert!(
+        IndexEntry::from_value(&entry_with(Value::Array(vec![c.to_value(), a.to_value()]))).is_ok()
+    );
+}
+
+proptest::proptest! {
+    /// Whatever the text, an accepted identifier holds only the characters of § 8.3, and
+    /// what is accepted on write is accepted on read.
+    #[test]
+    fn accepted_application_identifiers_round_trip(s in "\\PC{0,40}|[A-Za-z0-9_.]{0,40}") {
+        let ok = is_valid_app_id(&s);
+        if ok {
+            proptest::prop_assert!(s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.'));
+            proptest::prop_assert!(s.contains('.') && !s.starts_with('.') && !s.ends_with('.'));
+        }
+        let link = AppLink { platform: AppPlatform::Android, id: s.clone(), fingerprint: [7; 32] };
+        proptest::prop_assert_eq!(AppLink::from_value(&link.to_value()).is_ok(), ok);
+        proptest::prop_assert_eq!(password_with(vec![link]).is_ok(), ok);
+    }
+}
+
+/// The largest version the rules of § 7.3 and § 8 allow, whatever its size: every set of the
+/// type with the most sets, full of removed elements, every custom field, the most parents.
+/// It stays far below the item budget of a sealed content (ADR 0101).
+#[test]
+fn the_largest_secret_body_fits_the_item_budget_of_a_payload() {
+    use crate::model::MAX_PAYLOAD_ITEMS;
+
+    fn items(v: &Value) -> usize {
+        1 + match v {
+            Value::Array(a) => a.iter().map(items).sum(),
+            Value::Map(m) => m.iter().map(|(k, v)| items(k) + items(v)).sum(),
+            _ => 0,
+        }
+    }
+    let stamp = Stamp {
+        lamport: 1,
+        member: [1; 16],
+        device: [2; 16],
+    };
+    let dots: Vec<Dot> = (0..4096)
+        .map(|idx| Dot {
+            member: [1; 16],
+            device: [2; 16],
+            seq: 1,
+            idx,
+        })
+        .collect();
+    let full = |value: SetValue| OrSet {
+        elems: dots
+            .iter()
+            .map(|d| OrElem {
+                value: value.clone(),
+                dot: *d,
+            })
+            .collect(),
+        removed: dots.clone(),
+    };
+    let mut body = password_with(Vec::new()).unwrap();
+    body.parents = (0..256u16)
+        .map(|i| {
+            let mut p = [0; 48];
+            p[..2].copy_from_slice(&i.to_be_bytes());
+            p
+        })
+        .collect();
+    let attachment = SetValue::Attachment(AttachmentRef {
+        id: [3; 16],
+        key: Zeroizing::new([4; 32]),
+        name: String::new(),
+        media_type: String::new(),
+        size: 0,
+        chunks: 1,
+        digest: Some([5; 48]),
+    });
+    for (kind, value) in [
+        (SetKind::Tags, SetValue::Text(Zeroizing::new("t".into()))),
+        (SetKind::Urls, SetValue::Text(Zeroizing::new("u".into()))),
+        (SetKind::Apps, SetValue::App(app("a.b", 1))),
+        (SetKind::Attachments, attachment),
+    ] {
+        body.sets.insert(kind, full(value));
+    }
+    for i in 0..64u8 {
+        body.custom.insert(
+            [i; 16],
+            CustomEntry {
+                value: Some(CustomField {
+                    label: "l".into(),
+                    value: Zeroizing::new("v".into()),
+                    sensitive: true,
+                }),
+                stamp,
+            },
+        );
+    }
+    let v = body.to_value().unwrap();
+    // A reader takes it: the bounds above are those of the decoder.
+    assert!(SecretBody::from_value(&v).is_ok());
+    let n = items(&v);
+    assert_eq!(n, 443_839);
+    assert!(n < MAX_PAYLOAD_ITEMS / 2);
+}

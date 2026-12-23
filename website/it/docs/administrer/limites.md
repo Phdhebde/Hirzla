@@ -97,8 +97,10 @@ dimensione di `records.log` sul disco.
     (ADR 0028).
 
 !!! warning "Limitazione"
-    **Nessuna rotazione del registro di audit.** `audit/server.log` cresce senza fine; il
-    server non lo suddivide mai. Non lo tronchi a mano: la catena verrebbe spezzata.
+    **Nessuna rotazione del registro di audit nella versione 2.3.0.** `audit/server.log` cresce
+    senza fine. Non lo tronchi a mano: la catena verrebbe spezzata. La prossima versione chiude il
+    file oltre una certa dimensione e ne apre un altro ([Registro di audit](audit.md)); non
+    elimina mai i file chiusi.
 
 !!! warning "Limitazione"
     **Nessuna gestione degli account dopo la creazione.** Nessun comando elenca, disattiva o

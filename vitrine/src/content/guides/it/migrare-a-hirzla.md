@@ -59,7 +59,7 @@ Database accettati:
 
 Un database cifrato in **Twofish** viene rifiutato. Se è il Suo caso, cambi prima l’algoritmo di cifratura in KeePass (impostazioni del database), salvi e poi importi.
 
-L’importazione KDBX esiste anche da riga di comando, con `hirzla import-kdbx` (veda la [documentazione della riga di comando](https://docs.hirzla.fr/it/utiliser/ligne-de-commande/)).
+L’importazione KDBX esiste anche da riga di comando, con `hirzla import-kdbx` (veda la [documentazione della riga di comando](https://docs.hirzla.fr/it/cli/)).
 
 ## Che cosa viene ripreso da un database KeePass?
 

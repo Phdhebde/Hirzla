@@ -108,10 +108,7 @@ Bestätigung wird dem Server nichts gesendet.
 Mit einem Link oder einem eingegebenen Fingerabdruck lehnt der Kern ab: „Empreinte inattendue :
 elle ne correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez
 l'empreinte auprès de son détenteur par un autre canal ; si elle est exacte, quelqu'un
-s'interpose peut-être entre vous et le serveur.“ (*Unerwarteter Fingerabdruck: Er passt nicht
-zum vorgelegten Schlüssel. Nichts wurde gespeichert oder gesendet. Prüfen Sie den Fingerabdruck
-über einen anderen Kanal bei seinem Inhaber; ist er korrekt, schaltet sich möglicherweise jemand
-zwischen Sie und den Server.*)
+s'interpose peut-être entre vous et le serveur.“ (*Unerwarteter Fingerabdruck: Er passt nicht zum vorgelegten Schlüssel. Es wurde nichts gespeichert oder gesendet. Prüfen Sie den Fingerabdruck über einen anderen Kanal bei seinem Inhaber; wenn er stimmt, schaltet sich möglicherweise jemand zwischen Sie und den Server.*)
 
 ![Ablehnung „Empreinte inattendue“: Nichts wurde gespeichert oder gesendet](/assets/captures/empreinte-inattendue-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 

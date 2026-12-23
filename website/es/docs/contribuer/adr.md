@@ -31,16 +31,15 @@ Estos ADR no están decididos, o no del todo:
 | --- | --- | --- |
 | 0050 | Alcance de la evaluación CSPN | propuesto |
 | 0060 | Asignador bloqueado y borrado para el núcleo | propuesto, no hay nada programado |
-| 0082 | Modificar las direcciones y las etiquetas | propuesto en el archivo, aunque la función se distribuye desde la 1.2.0 |
 | 0083 | Firma de la aplicación Android | propuesto |
-| 0084 | Aprobación de un dispositivo antes del desellado | propuesto, no hay nada programado |
 | 0091 | Eliminar una bóveda, parte B (salida del servidor) | parte A aceptada y distribuida, parte B propuesta |
 | 0093 | Cuotas y parada de `hirzlad` | propuesto; puntos 1 a 3, 6 y 7 programados, puntos 4 y 5 por decidir |
-| 0097 | Código no conectado, prueba de coherencia, longitud de la contraseña maestra | propuesto, nada programado |
+| 0097 | Código no conectado, prueba de coherencia, longitud de la contraseña maestra | punto 4 (12 caracteres, exigidos por el núcleo) aceptado y programado; puntos 1 a 3 propuestos |
+| 0098 | Android: abrir «Unirme a mi cuenta» con el enlace de invitación leído en un código QR | aceptado y programado; apertura desde la cámara y lectura de un código denso **sin verificar** en un teléfono real |
 
 Aceptados con reserva: 0011 y 0088 «en principio»; 0051 a 0056 y 0061 «recomendación
 implementada, pendiente de confirmación por el mantenedor». Aceptados pero no programados: 0017,
-0022 (transporte TLS), 0029, 0030.
+0022 (transporte TLS), 0029, 0030, 0084.
 
 ## Todos los ADR { #tous-les-adr }
 
@@ -122,9 +121,9 @@ implementada, pendiente de confirmación por el mantenedor». Aceptados pero no 
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Llaves de acceso (passkeys): cálculo en el núcleo, API local v14 y extensión | aceptado | El núcleo firma los desafíos; modo desactivado por defecto en la extensión. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Aplicación Android | aceptado | Tauri 2 y servicio `:core` separado; en desarrollo. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Registro de un dispositivo a través del servidor | aceptado | Punto de encuentro identificado por el código de control; cada dispositivo conserva su casillero personal. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modificar las direcciones y las etiquetas de un secreto: API local v15 | **propuesto** (función distribuida en la 1.2.0) | Direcciones web y etiquetas modificables. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modificar las direcciones y las etiquetas de un secreto: API local v15 | aceptado (función distribuida en la 1.2.0) | Direcciones web y etiquetas modificables. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Firma y distribución de la aplicación Android | **propuesto** | Clave de firma Android dedicada. |
-| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Aprobación de un dispositivo antes del desellado, activación por el servidor | **propuesto** (un punto decidido el 2026-11-26) | Un segundo dispositivo aprueba cada desellado. |
+| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Aprobación de un dispositivo antes del desellado, activación por el servidor | aceptado, no hay nada programado | Un segundo dispositivo aprueba cada desellado. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Varias bóvedas por dispositivo, un núcleo por bóveda | aceptado | Hasta 16 bóvedas, cada una con su núcleo. |
 | [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Tipos de cuenta, política de la organización, dispositivos de aprobación | aceptado (2026-12-03) | Tipos de cuenta y política firmados por los propietarios de la organización; lote A distribuido en la 2.3.0. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | Bóveda vinculada al equipo: contraseña combinada con el hardware | aceptado (opción C) | La contraseña por sí sola ya no abre la bóveda; macOS y Android primero. |
@@ -137,7 +136,10 @@ implementada, pendiente de confirmación por el mantenedor». Aceptados pero no 
 | [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Actualización desde una fuente configurada | aceptado (2026-12-08) | Desactivada de forma predeterminada; aviso de versión firmado con la clave del editor; distribuida en la 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licencia: solo AGPL 3.0 o posterior, fin de la licencia comercial | aceptado (2026-12-12), sustituye a 0074 | Una sola licencia; se mantiene el CLA. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Idiomas de la interfaz | aceptado (2026-12-12) | Francés, inglés, español, italiano y alemán; distribuido en la 2.3.0, aplicaciones móviles en francés. |
-| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Código especificado pero no conectado, prueba de coherencia y longitud de la contraseña maestra | **propuesto** | Sacar de las compilaciones el código sin llamadas y exigir 12 caracteres como mínimo en el núcleo. |
+| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Código especificado pero no conectado, prueba de coherencia y longitud de la contraseña maestra | **aceptado en parte** | Sacar de las compilaciones el código sin llamadas y exigir 12 caracteres como mínimo en el núcleo. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: abrir «Unirme a mi cuenta» con el enlace de invitación leído en un código QR | aceptado | La cámara lee el código QR del equipo y abre Hirzla con el enlace ya rellenado. |
+| [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Leer el buzón antes de `Auth` sin vaciarlo | aceptado (2026-12-23) | Un par no autenticado ya no puede retirar el mensaje de un dispositivo. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Registro de auditoría del servidor: rotación y fallos agrupados | aceptado (2026-12-23) | El registro cambia de archivo a partir de cierto tamaño; un desconocido ya no puede llenarlo. |
 
 ## Huecos en la numeración { #trous-de-numerotation }
 

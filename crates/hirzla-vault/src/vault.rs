@@ -223,6 +223,21 @@ pub(crate) fn now_ms() -> u64 {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
+/// The number of characters of a password as the vault keeps it, after its NFC normalisation:
+/// the same password counts the same however the keyboard composes its accents.
+#[must_use]
+pub fn password_chars(password: &str) -> usize {
+    match icu_normalizer::ComposingNormalizerBorrowed::new_nfc().normalize(password) {
+        std::borrow::Cow::Borrowed(same) => same.chars().count(),
+        // The normaliser allocated a copy of the password: wipe it once counted.
+        std::borrow::Cow::Owned(mut copy) => {
+            let n = copy.chars().count();
+            zeroize::Zeroize::zeroize(&mut copy);
+            n
+        }
+    }
+}
+
 pub(crate) fn nfc(password: &str) -> Result<Password, VaultError> {
     if password.is_empty() {
         return Err(VaultError::InvalidInput);
@@ -1837,6 +1852,7 @@ impl Vault {
             media_type: media_type.to_owned(),
             size,
             chunks,
+            digest: Some(hirzla_crypto::util::sha384(data)),
         })
     }
 
@@ -1858,7 +1874,9 @@ impl Vault {
         Ok(())
     }
 
-    /// Reads an attachment back, checking every chunk's rank and count.
+    /// Reads an attachment back, checking every chunk's rank and count, then the size and the
+    /// digest its reference gives (§ 8.4): every reader of the locker holds the key, so the
+    /// seal alone does not tell who wrote a chunk (ADR 0100).
     ///
     /// # Errors
     /// [`VaultError::NotFound`], [`VaultError::Corrupt`].
@@ -1889,6 +1907,11 @@ impl Vault {
         }
         if u64::try_from(out.len()).ok() != Some(attachment.size) {
             return Err(VaultError::Corrupt);
+        }
+        if let Some(d) = &attachment.digest {
+            if !hirzla_crypto::util::constant_time_eq(&hirzla_crypto::util::sha384(&out), d) {
+                return Err(VaultError::Corrupt);
+            }
         }
         Ok(out)
     }
@@ -1942,6 +1965,10 @@ mod tests_connections;
 #[cfg(test)]
 mod tests_keys;
 
+#[cfg(test)]
+mod tests_apps;
+#[cfg(test)]
+mod tests_attachments;
 #[cfg(test)]
 mod tests_bound;
 #[cfg(test)]

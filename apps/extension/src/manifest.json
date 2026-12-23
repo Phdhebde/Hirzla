@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_ext_name__",
   "short_name": "Hirzla",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "default_locale": "en",
   "description": "__MSG_ext_description__",
   "minimum_chrome_version": "121",
@@ -42,6 +42,6 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
   }
 }

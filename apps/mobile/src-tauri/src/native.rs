@@ -78,6 +78,14 @@ pub struct AutofillTarget {
     /// SHA-256 of its signing certificate, hexadecimal; empty when unknown.
     #[serde(default)]
     pub certificate: String,
+    /// Number of the request in the interface process: the answer names it, so that values
+    /// confirmed for one request never go to the request that replaced it.
+    #[serde(default)]
+    pub request: u64,
+    /// The form may be a web page: the application is a browser, of the fixed list or not,
+    /// or its fields are web content. Taken for one when the Kotlin layer does not say.
+    #[serde(default = "yes")]
+    pub web: bool,
     /// Web domain of the form, given only for a browser of the fixed list.
     #[serde(default)]
     pub domain: Option<String>,
@@ -89,6 +97,10 @@ pub struct AutofillTarget {
     pub password: bool,
 }
 
+fn yes() -> bool {
+    true
+}
+
 /// Whether Hirzla is the autofill service of the system.
 #[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 pub struct AutofillState {
@@ -98,8 +110,16 @@ pub struct AutofillState {
     pub enabled: bool,
 }
 
+/// The invitation link another application opened, if any (ADR 0098).
+#[derive(Deserialize)]
+struct Invitation {
+    #[serde(default)]
+    link: Option<String>,
+}
+
 #[derive(Serialize)]
 struct Fill<'a> {
+    request: u64,
     username: Option<&'a str>,
     password: Option<&'a str>,
 }
@@ -202,18 +222,20 @@ impl<R: Runtime> Native<R> {
         }
     }
 
-    /// Answers the autofill request with the fields chosen and gives the front back to the
-    /// target application. The values become Java strings the application cannot wipe
-    /// (ADR 0080 § 6, declared limit).
+    /// Answers the autofill request `request` with the fields chosen and gives the front
+    /// back to the target application. The values become Java strings the application
+    /// cannot wipe (ADR 0080 § 6, declared limit).
     ///
     /// # Errors
-    /// [`MobileError::Native`], also when no request is waiting any more.
+    /// [`MobileError::Native`], also when `request` is not the request waiting any more.
     pub fn autofill_fill(
         &self,
+        request: u64,
         username: Option<&Zeroizing<String>>,
         password: Option<&Zeroizing<String>>,
     ) -> Result<(), MobileError> {
         let payload = Fill {
+            request,
             username: username.map(|u| u.as_str()),
             password: password.map(|p| p.as_str()),
         };
@@ -225,7 +247,7 @@ impl<R: Runtime> Native<R> {
         }
         #[cfg(not(target_os = "android"))]
         {
-            let _ = (payload.username, payload.password);
+            let _ = (payload.request, payload.username, payload.password);
             Err(MobileError::Native)
         }
     }
@@ -244,6 +266,25 @@ impl<R: Runtime> Native<R> {
         #[cfg(not(target_os = "android"))]
         {
             Err(MobileError::Native)
+        }
+    }
+
+    /// The invitation link another application opened (ADR 0098 § 2): given once, then
+    /// forgotten by the Kotlin layer. No secret, and nothing it says is trusted.
+    ///
+    /// # Errors
+    /// [`MobileError::Native`].
+    pub fn invitation_take(&self) -> Result<Option<String>, MobileError> {
+        #[cfg(target_os = "android")]
+        {
+            self.run("invitationTake", ())
+                .map(|i: Invitation| i.link)
+                .map_err(|_| MobileError::Native)
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let _ = |i: Invitation| i.link;
+            Ok(None)
         }
     }
 

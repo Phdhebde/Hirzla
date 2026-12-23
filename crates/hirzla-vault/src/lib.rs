@@ -23,9 +23,10 @@ mod vault;
 
 pub use error::{ExportRefusal, VaultError};
 pub use vault::{
-    recovery_params, unlock_methods, vault_id_of, CreateOptions, EnrolledIdentity, ExportStats,
-    ImportStats, KdfCost, LockerInfo, MethodInfo, RecoveryKit, RecoveryShare, SecretVersion, Vault,
-    MAX_AUTO_LOCK_S, MAX_CLIPBOARD_CLEAR_S, MAX_SHARE_FILE, MIN_AUTO_LOCK_S, MIN_CLIPBOARD_CLEAR_S,
+    password_chars, recovery_params, unlock_methods, vault_id_of, CreateOptions, EnrolledIdentity,
+    ExportStats, ImportStats, KdfCost, LockerInfo, MethodInfo, RecoveryKit, RecoveryShare,
+    SecretVersion, Vault, MAX_AUTO_LOCK_S, MAX_CLIPBOARD_CLEAR_S, MAX_SHARE_FILE, MIN_AUTO_LOCK_S,
+    MIN_CLIPBOARD_CLEAR_S,
 };
 
 /// Version of the on-disk vault format written for a new vault (`docs/format.md` § 5.3).
@@ -40,6 +41,8 @@ pub fn reads_format_version(v: u64) -> bool {
     (u64::from(MIN_FORMAT_VERSION)..=u64::from(MAX_FORMAT_VERSION)).contains(&v)
 }
 
-/// Latest format version this build reads and writes: 4, the version of a device-bound vault
-/// (ADR 0087). A new vault is still created in [`FORMAT_VERSION`].
-pub const MAX_FORMAT_VERSION: u16 = model::BOUND_FORMAT_VERSION;
+/// Latest format version this build reads and writes: 6, the version of a vault that holds an
+/// attachment with the digest of its content (ADR 0100); 5 is that of an application link
+/// (ADR 0092), 4 that of a device-bound vault (ADR 0087). A new vault is still created in
+/// [`FORMAT_VERSION`].
+pub const MAX_FORMAT_VERSION: u16 = secret::DIGEST_FORMAT_VERSION;

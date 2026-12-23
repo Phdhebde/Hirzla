@@ -7,15 +7,17 @@ use std::path::Path;
 use std::time::Duration;
 
 use hirzla_core::client::creation::{CreationError, VaultCreation};
-use hirzla_core::proto::{ErrorCode, KdfParams, Request, MAX_PASSWORD};
+use hirzla_core::proto::{KdfParams, Request};
 use hirzla_core::registry::RegistryError;
-use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
+use hirzla_core::server_mode::proto::{ServerReply, ServerRequest};
 
 use crate::args::{Args, VaultsCommand};
 use crate::family;
-use crate::server::{bad_reply, call_server, confirm, grouped, note, server_message, text_arg};
+use crate::messages;
+use crate::selfmode::new_password;
+use crate::server::{bad_reply, call_server, confirm, grouped, note, text_arg};
 use crate::vaults::{alias_notice, router};
-use crate::{call, expected_core, registry_message, route_message, say, term, START_TIMEOUT};
+use crate::{call, expected_core, say, term, START_TIMEOUT};
 
 /// Pause between two looks at the mailbox of a device being enrolled (§ 15.11).
 const ENROL_POLL: Duration = Duration::from_secs(2);
@@ -24,26 +26,15 @@ const ENROL_POLLS: u32 = 300;
 
 fn creation_message(e: &CreationError) -> String {
     match e {
-        CreationError::Route(e) => route_message(e),
+        CreationError::Route(e) => messages::route(e),
         CreationError::FileExists => tr!("vault_new.file_exists"),
         CreationError::NoLocation => tr!("vault_new.no_location"),
         CreationError::NotCreated => tr!("vault_new.not_created"),
         CreationError::NotRegistered { error, path } => tr!(
             "vault_new.not_registered",
-            reason = registry_message(*error),
+            reason = messages::registry(*error),
             path = path.display()
         ),
-    }
-}
-
-/// Refusals of the enrolment of this device (§ 15.11, operations 190 to 192).
-fn enrol_message(code: ServerCode) -> String {
-    match code {
-        ServerCode::FingerprintMismatch => tr!("vault_new.enrol_fingerprint"),
-        ServerCode::ServerRefused(_) => tr!("vault_new.enrol_refused"),
-        ServerCode::ApprovalInvalid => tr!("vault_new.enrol_invalid"),
-        ServerCode::General(ErrorCode::NotFound) => tr!("vault_new.enrol_none"),
-        other => server_message(other),
     }
 }
 
@@ -55,7 +46,7 @@ fn begin(args: &Args, alias: &str, file: Option<&Path>) -> Result<VaultCreation,
     let file = file
         .map(std::path::absolute)
         .transpose()
-        .map_err(|_| registry_message(RegistryError::InvalidPath))?;
+        .map_err(|_| messages::registry(RegistryError::InvalidPath))?;
     let creation = VaultCreation::begin(
         &router,
         alias,
@@ -86,10 +77,6 @@ fn finish(creation: VaultCreation, default: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn master_password() -> Result<zeroize::Zeroizing<String>, String> {
-    term::read_secret(&tr!("prompt.new_master"), true, MAX_PASSWORD)
-}
-
 fn kdf_params(kdf: Option<(u32, u32, u32)>) -> Option<KdfParams> {
     kdf.map(|(m_kib, t, p)| KdfParams { m_kib, t, p })
 }
@@ -102,7 +89,7 @@ fn create(
     kdf: Option<(u32, u32, u32)>,
 ) -> Result<(), String> {
     let mut creation = begin(args, alias, file)?;
-    let password = master_password()?;
+    let password = new_password(&tr!("prompt.new_master"))?;
     call(
         creation.client(),
         &Request::Init {
@@ -122,7 +109,7 @@ fn join(
 ) -> Result<(), String> {
     let link = text_arg(link)?;
     let mut creation = begin(args, alias, file)?;
-    let password = master_password()?;
+    let password = new_password(&tr!("prompt.new_master"))?;
     call(
         creation.client(),
         &Request::Init {
@@ -171,7 +158,7 @@ fn enrol(
     let link = text_arg(link)?;
     let mut creation = begin(args, alias, file)?;
     let ask = |creation: &mut VaultCreation, r: &ServerRequest| {
-        family(creation.client().call_server(r), enrol_message)
+        family(creation.client().call_server(r), messages::enrolment)
     };
     let ServerReply::EnrolCode(code) =
         ask(&mut creation, &ServerRequest::DeviceEnrolStart { link })?
@@ -203,7 +190,7 @@ fn enrol(
         say(&tr!("vault_new.enrol_abandoned"));
         return Ok(());
     }
-    let password = master_password()?;
+    let password = new_password(&tr!("prompt.new_master"))?;
     let finished = ask(
         &mut creation,
         &ServerRequest::DeviceEnrolFinish {

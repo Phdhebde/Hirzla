@@ -1,6 +1,6 @@
 ---
-title: Cassaforte per password post-quantistica, libera e offline
-title_seo: Hirzla · Cassaforte per password post-quantistica, libera e offline
+title: Cassaforte per password post-quantistica e offline
+title_seo: Hirzla · Cassaforte per password post-quantistica e offline
 description: "Hirzla, gestore di password open source (AGPL-3.0) per Windows, macOS e Linux: cifratura ibrida post-quantistica, offline o self-hosted."
 hide:
   - navigation

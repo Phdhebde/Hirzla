@@ -162,6 +162,7 @@ pub fn config(pki: &Pki, data: &Data) -> Config {
         )
         .unwrap(),
         late_retention: hirzla_server::core::LateRetention::DEFAULT,
+        audit_file_max: hirzla_server::audit::AuditFileMax::DEFAULT,
     }
 }
 

@@ -161,7 +161,7 @@ fraudulento.
     Especificado pero aún no programado: las **credenciales señuelo** (trampas para ladrones),
     anunciadas en `docs/architecture.md`, no existen; solo hay reservado un tipo de evento de
     auditoría y nunca se emite. Del mismo modo, la aprobación de un dispositivo antes del
-    desellado (ADR 0084, propuesto) y el asignador de memoria bloqueada (ADR 0060, propuesto) no
+    desellado (ADR 0084, aceptado) y el asignador de memoria bloqueada (ADR 0060, propuesto) no
     tienen ningún código.
 
 ### El resto { #le-reste }

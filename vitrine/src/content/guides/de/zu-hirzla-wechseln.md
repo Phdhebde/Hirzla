@@ -59,7 +59,7 @@ Akzeptierte Datenbanken:
 
 Eine mit **Twofish** verschlüsselte Datenbank wird abgelehnt. Trifft das auf Sie zu, ändern Sie zuerst den Verschlüsselungsalgorithmus in KeePass (Datenbankeinstellungen), speichern Sie und importieren Sie dann.
 
-Den KDBX-Import gibt es auch auf der Befehlszeile, mit `hirzla import-kdbx` (siehe die [Dokumentation der Befehlszeile](https://docs.hirzla.fr/de/utiliser/ligne-de-commande/)).
+Den KDBX-Import gibt es auch auf der Befehlszeile, mit `hirzla import-kdbx` (siehe die [Dokumentation der Befehlszeile](https://docs.hirzla.fr/de/cli/)).
 
 ## Was wird aus einer KeePass-Datenbank übernommen?
 

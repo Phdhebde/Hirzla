@@ -42,7 +42,7 @@ be the **same version**: they are delivered in the same installer, and the core 
 the executables in its manifest. Also update the browser extension with the zip file of the
 same version ([Extension](extension.md#mettre-a-jour-lextension)).
 
-If, just after an update, the application or `hirzla` displays “Access denied: this application is not allowed to talk to the core”, the old version's core is still running. Log out or restart
+If, just after an update, the application or `hirzla` displays “Access denied: this program is not allowed to talk to the core”, the old version's core is still running. Log out or restart
 the workstation.
 
 !!! warning "Limitation"

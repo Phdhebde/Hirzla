@@ -29,16 +29,15 @@ These ADRs are not, or not entirely, decided:
 | --- | --- | --- |
 | 0050 | Scope of the CSPN evaluation | proposed |
 | 0060 | Locked and zeroed allocator for the core | proposed, nothing implemented |
-| 0082 | Editing addresses and tags | proposed in the file, although the feature has shipped since 1.2.0 |
 | 0083 | Signing the Android application | proposed |
-| 0084 | Device approval before unsealing | proposed, nothing implemented |
 | 0091 | Deleting a vault, part B (leaving the server) | part A accepted and shipped, part B proposed |
 | 0093 | `hirzlad` quotas and shutdown | proposed; points 1 to 3, 6 and 7 implemented, points 4 and 5 to be decided |
-| 0097 | Unwired code, consistency proof, master password length | proposed, nothing implemented |
+| 0097 | Unwired code, consistency proof, master password length | point 4 (12 characters, enforced by the core) accepted and implemented; points 1 to 3 proposed |
+| 0098 | Android: opening “Join my account” from the invitation link read as a QR code | accepted and implemented; opening from the camera and reading a dense code **not verified** on a real phone |
 
 Accepted with reservations: 0011 and 0088 “in principle”; 0051 to 0056 and 0061 “recommendation
 implemented, to be confirmed by the maintainer”. Accepted but not implemented: 0017, 0022 (TLS
-transport), 0029, 0030.
+transport), 0029, 0030, 0084.
 
 ## All ADRs { #tous-les-adr }
 
@@ -120,9 +119,9 @@ transport), 0029, 0030.
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Passkeys: computation in the core, local API v14 and extension | accepted | The core signs the challenges; mode disabled by default in the extension. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Android application | accepted | Tauri 2 and separate `:core` service; in development. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Device enrolment through the server | accepted | Rendezvous addressed by the check code; each device keeps its personal locker. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Editing a secret's addresses and tags: local API v15 | **proposed** (feature shipped in 1.2.0) | Editable web addresses and tags. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Editing a secret's addresses and tags: local API v15 | accepted (feature shipped in 1.2.0) | Editable web addresses and tags. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signing and releasing the Android application | **proposed** | Dedicated Android signing key. |
-| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Device approval before unsealing, wake-up by the server | **proposed** (one point decided on 2026-11-26) | A second device approves each unsealing. |
+| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Device approval before unsealing, wake-up by the server | accepted, nothing implemented | A second device approves each unsealing. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Several vaults per device, one core per vault | accepted | Up to 16 vaults, each with its own core. |
 | [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Account types, organisation policy, approver devices | accepted (2026-12-03) | Account types and policy signed by the organisation's owners; batch A shipped in 2.3.0. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | Device-bound vault: password combined with hardware | accepted (option C) | The password alone no longer opens the vault; macOS and Android first. |
@@ -135,7 +134,10 @@ transport), 0029, 0030.
 | [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Updating from a configured source | accepted (2026-12-08) | Off by default; release notice signed with the publisher key; shipped in 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence: AGPL 3.0 or later only, end of the commercial licence | accepted (2026-12-12), supersedes 0074 | A single licence; CLA retained. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Interface languages | accepted (2026-12-12) | French, English, Spanish, Italian, German; shipped in 2.3.0, mobile apps in French. |
-| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Specified but unwired code, consistency proof and master password length | **proposed** | Take code without callers out of the builds, enforce 12 characters minimum in the core. |
+| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Specified but unwired code, consistency proof and master password length | **partly accepted** | Take code without callers out of the builds, enforce 12 characters minimum in the core. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android: opening “Join my account” from the invitation link read as a QR code | accepted | The camera reads the computer's QR code and opens Hirzla with the link prefilled. |
+| [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Reading the mailbox before `Auth` without emptying it | accepted (2026-12-23) | An unauthenticated peer can no longer remove a device's message. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Server audit log: rotation and grouped failures | accepted (2026-12-23) | The log moves to a new file beyond a size; a stranger can no longer fill it. |
 
 ## Gaps in the numbering { #trous-de-numerotation }
 

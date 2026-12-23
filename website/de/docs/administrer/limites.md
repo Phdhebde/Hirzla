@@ -101,8 +101,10 @@ Größe von `records.log` auf der Festplatte ein.
     sie auszuwählen (ADR 0028).
 
 !!! warning "Einschränkung"
-    **Keine Rotation des Audit-Protokolls.** `audit/server.log` wächst unbegrenzt; der Server teilt
-    es nie auf. Kürzen Sie es nicht von Hand: Die Kette wäre gebrochen.
+    **Keine Rotation des Audit-Protokolls in Version 2.3.0.** `audit/server.log` wächst
+    unbegrenzt. Kürzen Sie es nicht von Hand: Die Kette wäre gebrochen. Die nächste Version
+    schließt die Datei ab einer bestimmten Größe und beginnt eine neue
+    ([Audit-Protokoll](audit.md)); geschlossene Dateien löscht sie nie.
 
 !!! warning "Einschränkung"
     **Keine Kontoverwaltung nach dem Anlegen.** Kein Befehl listet, deaktiviert oder löscht ein

@@ -85,7 +85,7 @@ promete nada.
     fusionado.
 
 - Pantallas « Organisation » (*Organización*) en la aplicación (ADR 0086).
-- Aprobación de un segundo dispositivo antes de cada desellado (ADR 0084, propuesto).
+- Aprobación de un segundo dispositivo antes de cada desellado (ADR 0084, aceptado, aún no programado).
 - Salida del servidor al eliminar una bóveda (ADR 0091, parte B).
 - Visualización e incorporación de archivos adjuntos en la aplicación.
 - Escritura automática en macOS y en Wayland; escritura de un código TOTP (ADR 0072).

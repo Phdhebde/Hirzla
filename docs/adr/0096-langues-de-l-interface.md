@@ -35,6 +35,15 @@ vers un texte.
 | `hirzla` | `apps/cli/locales/<langue>.json` | `hirzla-i18n` |
 | `hirzlad` (outil d'administration, messages de démarrage) | `apps/server/locales/<langue>.json` | `hirzla-i18n` |
 | Hôte natif, noyau, vérificateur du journal | `locales/<langue>.json` de chaque crate | `hirzla-i18n` |
+| Refus du noyau, pour tous les clients (HIR-59) | `crates/hirzla-core/locales/<langue>.json` | `hirzla_core::messages` |
+| Messages Rust des applications Android et iOS | `apps/mobile/vaults/locales/<langue>.json` | `hirzla-i18n` |
+
+**Un refus, un texte** (HIR-59) : ce que le noyau, le serveur ou le registre des coffres refuse se
+dit de la même façon dans la ligne de commande, l'application de bureau, Android et iOS. Le
+texte de référence est une phrase complète qui ne nomme ni un type de client ni un type
+d'appareil. La ligne de commande y ajoute la commande ou l'option utile ; un écran peut garder un
+texte à lui quand le même code y a un autre sens (inscrire l'appareil d'un autre, politique
+d'organisation, dossiers, connexions).
 
 Un texte nomme ses valeurs par `{nom}`. Un message qui dépend d'un nombre a une clé par
 catégorie de pluriel, `cle.one` et `cle.other`, choisie selon les règles CLDR de la langue (en
@@ -99,8 +108,9 @@ les quatre autres langues. Le ton suit `brand/README.md` : factuel ; vouvoiement
 - Chaque texte nouveau doit être écrit dans les cinq langues avant la fusion : la CI l'impose.
   Les traductions espagnole, italienne et allemande de ce premier lot sont à faire relire par
   des locuteurs natifs.
-- L'application Android et l'application iOS ne sont pas dans ce lot : elles suivront le même
-  principe (catalogues Android et catalogue de chaînes Xcode).
+- L'application Android a ses catalogues depuis (`apps/mobile/ui/locales`), et ses messages Rust
+  suivent la langue de l'interface. L'interface Swift de l'application iOS n'existe qu'en
+  français : ses messages Rust restent donc en français jusqu'à son catalogue de chaînes Xcode.
 
 ## Alternatives écartées
 

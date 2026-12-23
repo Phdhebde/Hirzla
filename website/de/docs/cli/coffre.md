@@ -1,5 +1,5 @@
 ---
-title: Tresore, Entsperren und Wiederherstellung per Kommandozeile
+title: Tresore und Wiederherstellung per Kommandozeile
 description: "Passwort-Tresor mit hirzla anlegen, entsperren und sperren: mehrere Tresore, Windows Hello, Touch ID, FIDO2, Wiederherstellungskit."
 ---
 
@@ -108,7 +108,7 @@ hirzla settings --verrouillage 600 --presse-papiers 15
 ### `passwd` { #passwd }
 
 Ändert das Master-Passwort. Das aktuelle Passwort wird abgefragt, dann zweimal das neue
-(mindestens 12 Zeichen, wenn es am Terminal eingegeben wird).
+(mindestens 12 Zeichen).
 
 ```text
 hirzla passwd
@@ -222,7 +222,7 @@ hirzla recovery remove
 | --- | --- |
 | `recovery status` | „Kit id : T parts sur N rouvrent le coffre.“ (*Kit id: T von N Anteilen öffnen den Tresor wieder.*) oder die Meldung, dass kein Kit existiert. |
 | `recovery create T N DOSSIER` | Erstellt ein Kit aus N Anteilen (höchstens 16), von denen T genügen (mindestens 2). Schreibt die Dateien `hirzla-part-<kit>-<i>.hirzla-part` in DOSSIER, nur für Sie lesbar, ohne je eine Datei zu überschreiben. Ein altes Kit funktioniert nicht mehr. |
-| `recovery unlock PART…` | Entsperrt den Tresor mit T Anteilen und fragt dann zweimal ein neues Master-Passwort ab (mindestens 12 Zeichen am Terminal). Startet den Kern bei Bedarf. |
+| `recovery unlock PART…` | Entsperrt den Tresor mit T Anteilen und fragt dann zweimal ein neues Master-Passwort ab (mindestens 12 Zeichen). Startet den Kern bei Bedarf. |
 | `recovery remove` | Entfernt das Kit: Seine Anteile öffnen den Tresor nicht mehr. |
 
 ```sh

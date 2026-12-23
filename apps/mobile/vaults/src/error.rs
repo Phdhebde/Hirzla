@@ -1,11 +1,16 @@
-//! Errors shown to the user, in French. They carry no secret and no detail useful to an
-//! attacker (`CLAUDE.md`, conventions).
+//! Errors shown to the user, in the language of the interface. They carry no secret and no
+//! detail useful to an attacker (`CLAUDE.md`, conventions).
 
 use hirzla_core::client::ClientError;
+use hirzla_core::messages;
 use hirzla_core::methods::proto::MethodCode;
-use hirzla_core::proto::{ErrorCode, ErrorReply};
+use hirzla_core::proto::ErrorReply;
+use hirzla_core::registry::RegistryError;
 use hirzla_core::server_mode::proto::ServerCode;
+use hirzla_screens::org::Refusal;
 use serde::Serialize;
+
+use crate::i18n;
 
 /// An error of a command, as the web view receives it.
 #[derive(Debug, thiserror::Error)]
@@ -16,16 +21,23 @@ pub enum MobileError {
     /// The core refused.
     #[error("refused by the core")]
     Refused(ErrorReply),
-    /// A hardware method request was refused.
+    /// A hardware method request was refused, with the wait of a throttled one.
     #[error("method refused")]
-    Method(MethodCode),
+    Method(MethodCode, Option<u64>),
     /// A server mode request was refused.
     #[error("server mode refused")]
     Server(ServerCode),
+    /// The enrolment of this phone was refused (`docs/api-locale.md` § 15.11).
+    #[error("enrolment refused")]
+    Enrolment(ServerCode),
+    /// A request of the organisation screens was refused (`docs/api-locale.md` § 27.2).
+    #[error("organisation request refused")]
+    Org(Refusal),
     /// The fingerprint was not given (cancelled, too many tries, none enrolled).
     #[error("fingerprint not given")]
     NoFingerprint,
-    /// An input refused before reaching the core.
+    /// An input refused before reaching the core. The payload is the catalog key of the
+    /// message (`invalid.*`).
     #[error("invalid input")]
     Invalid(&'static str),
     /// The core's reply does not follow the protocol.
@@ -36,7 +48,7 @@ pub enum MobileError {
     Native,
     /// The vault registry was refused, or names a file that is no core slot.
     #[error("vault registry refused")]
-    Registry,
+    Registry(RegistryError),
     /// The file of a registered vault is missing.
     #[error("vault file missing")]
     VaultMissing,
@@ -48,20 +60,18 @@ pub enum MobileError {
     UnknownVault,
 }
 
-impl From<hirzla_core::registry::RegistryError> for MobileError {
-    fn from(e: hirzla_core::registry::RegistryError) -> Self {
-        use hirzla_core::registry::RegistryError;
+impl From<Refusal> for MobileError {
+    fn from(r: Refusal) -> Self {
+        MobileError::Org(r)
+    }
+}
+
+impl From<RegistryError> for MobileError {
+    fn from(e: RegistryError) -> Self {
         match e {
-            RegistryError::TooManyVaults => {
-                MobileError::Invalid("Ce téléphone tient déjà 16 coffres, le maximum.")
-            }
-            RegistryError::InvalidAlias => MobileError::Invalid(
-                "Nom de coffre refusé : 1 à 64 octets, sans espace en tête ou en fin.",
-            ),
-            RegistryError::DuplicateAlias => MobileError::Invalid("Un coffre porte déjà ce nom."),
             RegistryError::NoVault => MobileError::VaultMissing,
             RegistryError::NotAVault | RegistryError::VaultMismatch => MobileError::WrongVault,
-            _ => MobileError::Registry,
+            e => MobileError::Registry(e),
         }
     }
 }
@@ -96,144 +106,95 @@ struct Wire {
     retry_after_s: Option<u64>,
 }
 
+impl MobileError {
+    /// Stable code, for the interface's logic.
+    #[must_use]
+    pub fn code(&self) -> &'static str {
+        match self {
+            MobileError::CoreNotRunning => "core",
+            MobileError::Refused(r) => r.code.name(),
+            MobileError::Method(..) => "method",
+            MobileError::Server(c) | MobileError::Enrolment(c) => c.name(),
+            MobileError::Org(r) => r.code(),
+            MobileError::NoFingerprint => "fingerprint",
+            MobileError::Invalid(_)
+            | MobileError::Registry(
+                RegistryError::TooManyVaults
+                | RegistryError::InvalidAlias
+                | RegistryError::DuplicateAlias,
+            ) => "invalid",
+            MobileError::Protocol => "protocol",
+            MobileError::Native => "native",
+            MobileError::Registry(_) => "registry",
+            MobileError::VaultMissing => "vault_missing",
+            MobileError::WrongVault => "wrong_vault",
+            MobileError::UnknownVault => "unknown_vault",
+        }
+    }
+
+    /// Message for the user, in the language of the interface: the text every client shares
+    /// for a refusal (`hirzla_core::messages`), or one of the mobile applications.
+    #[must_use]
+    pub fn message(&self) -> String {
+        match self {
+            MobileError::CoreNotRunning => messages::not_running(),
+            MobileError::Refused(r) => messages::refusal(r),
+            MobileError::Method(c, wait) => messages::method(*c, *wait),
+            MobileError::Server(c) => messages::server(*c),
+            MobileError::Enrolment(c) => messages::enrolment(*c),
+            MobileError::Org(r) => r.message(),
+            MobileError::NoFingerprint => i18n::t("error.fingerprint"),
+            MobileError::Invalid(key) => i18n::t(key),
+            MobileError::Protocol => messages::protocol(),
+            MobileError::Native => i18n::t("error.native"),
+            MobileError::Registry(e) => messages::registry(*e),
+            MobileError::VaultMissing => messages::registry(RegistryError::NoVault),
+            MobileError::WrongVault => messages::wrong_vault(),
+            MobileError::UnknownVault => i18n::t("error.unknown_vault"),
+        }
+    }
+
+    /// Seconds to wait, for a throttled request.
+    #[must_use]
+    pub fn retry_after_s(&self) -> Option<u64> {
+        match self {
+            MobileError::Refused(r) => r.retry_after_s,
+            MobileError::Method(_, wait) => *wait,
+            _ => None,
+        }
+    }
+}
+
 impl Serialize for MobileError {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        let (code, message, retry_after_s) = match self {
-            MobileError::CoreNotRunning => (
-                "core",
-                "Le noyau Hirzla ne répond pas. Fermez l'application puis rouvrez-la.".into(),
-                None,
-            ),
-            MobileError::Refused(r) => (r.code.name(), refusal_message(r), r.retry_after_s),
-            MobileError::Method(c) => ("method", method_message(*c), None),
-            MobileError::Server(c) => (c.name(), server_message(*c), None),
-            MobileError::NoFingerprint => (
-                "fingerprint",
-                "Empreinte non reconnue ou annulée.".into(),
-                None,
-            ),
-            MobileError::Invalid(m) => ("invalid", (*m).into(), None),
-            MobileError::Protocol => ("protocol", "Réponse du noyau non conforme.".into(), None),
-            MobileError::Native => ("native", "Erreur du système du téléphone.".into(), None),
-            MobileError::Registry => (
-                "registry",
-                "La liste des coffres de ce téléphone est illisible ou altérée.".into(),
-                None,
-            ),
-            MobileError::VaultMissing => (
-                "vault_missing",
-                "Le fichier de ce coffre est introuvable.".into(),
-                None,
-            ),
-            MobileError::WrongVault => (
-                "wrong_vault",
-                "Le fichier, ou le noyau à l'écoute, n'est pas le coffre inscrit. Rien d'autre \
-                 ne lui a été envoyé."
-                    .into(),
-                None,
-            ),
-            MobileError::UnknownVault => (
-                "unknown_vault",
-                "Ce coffre n'est plus inscrit sur ce téléphone.".into(),
-                None,
-            ),
-        };
         Wire {
-            code,
-            message,
-            retry_after_s,
+            code: self.code(),
+            message: self.message(),
+            retry_after_s: self.retry_after_s(),
         }
         .serialize(s)
     }
 }
 
-/// French message for a refusal of the core (`docs/api-locale.md` § 7), shared by Android
-/// and iOS.
-#[must_use]
-pub fn refusal_message(r: &ErrorReply) -> String {
-    match r.code {
-        ErrorCode::NoVault => "Aucun coffre. Créez-le pour commencer.".into(),
-        ErrorCode::VaultExists => "Un coffre existe déjà.".into(),
-        ErrorCode::Locked => "Le coffre est verrouillé.".into(),
-        ErrorCode::AlreadyUnlocked => "Le coffre est déjà ouvert.".into(),
-        ErrorCode::UnlockFailed => "Mot de passe maître incorrect.".into(),
-        ErrorCode::Throttled => format!(
-            "Trop d'essais. Réessayez dans {} s.",
-            r.retry_after_s.unwrap_or(1)
-        ),
-        ErrorCode::NotFound => "Secret ou champ introuvable.".into(),
-        ErrorCode::InvalidInput => "Valeur refusée par le noyau.".into(),
-        ErrorCode::Busy => "Le noyau est occupé. Réessayez.".into(),
-        ErrorCode::Corrupt => "Le coffre est corrompu ou a été modifié.".into(),
-        ErrorCode::Unauthorized => "Le noyau a refusé cette application.".into(),
-        _ => "Le noyau a refusé la demande.".into(),
-    }
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-/// French message for a refusal of a server mode request (`docs/api-locale.md` § 15.5,
-/// § 15.11).
-fn server_message(code: ServerCode) -> String {
-    match code {
-        ServerCode::General(ErrorCode::VaultExists) => "Un coffre existe déjà sur ce téléphone : \
-            l'enrôlement ne se fait que sur un appareil vierge."
-            .into(),
-        ServerCode::General(ErrorCode::NotFound) => {
-            "Rien à reprendre : recommencez l'enrôlement.".into()
-        }
-        ServerCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        ServerCode::InvitationInvalid => "Lien d'invitation non valide ou altéré : copiez-le de \
-            nouveau, en entier."
-            .into(),
-        ServerCode::FingerprintMismatch => "Le serveur ne présente pas la clé annoncée par le \
-            lien. N'allez pas plus loin et prévenez l'administrateur."
-            .into(),
-        ServerCode::ServerUnreachable => "Serveur injoignable : le téléphone n'atteint pas le \
-            serveur de votre compte. Vérifiez le réseau, et le VPN de votre organisation s'il en \
-            faut un. Vos secrets restent lisibles sur ce téléphone."
-            .into(),
-        ServerCode::ServerRefused(4) => "Ce serveur ne permet pas encore l'enrôlement d'un \
-            appareil : il doit être mis à jour."
-            .into(),
-        // Code 3 says neither « revoked » nor « unknown » (`sync-protocol.md` § 11.7): both
-        // causes are named.
-        ServerCode::ServerRefused(3) => "Le serveur refuse cet appareil. S'il a été révoqué \
-            depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien, et les \
-            secrets déjà présents restent sur ce téléphone. Sinon, prévenez votre administrateur."
-            .into(),
-        ServerCode::ServerRefused(c) => format!("Le serveur a refusé la demande (code {c})."),
-        ServerCode::ApprovalInvalid => "Le paquet reçu ne se vérifie pas : recommencez \
-            l'enrôlement."
-            .into(),
-        ServerCode::NotJoined => "Aucun serveur n'est rattaché à ce coffre.".into(),
-        ServerCode::DeviceRevoked => "Cet appareil a été révoqué depuis un autre de vos \
-            appareils. Les casiers partagés en ont été effacés ; votre casier personnel est \
-            gardé."
-            .into(),
-        ServerCode::KeyLogRejected => "Registre des clés suspect : la synchronisation est \
-            arrêtée. Prévenez votre administrateur de sécurité."
-            .into(),
-        _ => "Le mode Serveur a refusé la demande.".into(),
+    #[test]
+    fn a_refused_enrolment_has_its_own_texts() {
+        let code = ServerCode::ApprovalInvalid;
+        let (e, s) = (MobileError::Enrolment(code), MobileError::Server(code));
+        assert_eq!(e.code(), s.code());
+        assert_ne!(e.message(), s.message());
     }
-}
 
-/// French message for a refusal of a hardware method request (`docs/api-locale.md` § 21).
-fn method_message(code: MethodCode) -> String {
-    match code {
-        MethodCode::General(ErrorCode::UnlockFailed) => {
-            "Refusé : mot de passe maître incorrect ou réponse refusée par le matériel.".into()
-        }
-        MethodCode::General(ErrorCode::InvalidInput) => {
-            "Le coffre compte déjà huit méthodes de déverrouillage.".into()
-        }
-        MethodCode::General(c) => refusal_message(&ErrorReply::new(c)),
-        MethodCode::Unavailable => "L'empreinte n'est pas disponible : StrongBox absent ou aucune \
-            empreinte de classe 3 enregistrée sur le téléphone."
-            .into(),
-        MethodCode::Cancelled => "Délai dépassé après l'empreinte. Recommencez.".into(),
-        MethodCode::Invalidated => "Les empreintes du téléphone ont changé : la clé a été \
-            invalidée. Ouvrez le coffre avec le mot de passe maître et ajoutez de nouveau \
-            l'empreinte."
-            .into(),
-        _ => "Méthode de déverrouillage refusée.".into(),
+    #[test]
+    fn a_throttled_method_says_how_long_to_wait() {
+        let e = MobileError::Method(
+            MethodCode::General(hirzla_core::proto::ErrorCode::Throttled),
+            Some(7),
+        );
+        assert_eq!(e.retry_after_s(), Some(7));
+        assert!(e.message().contains("7 s"));
     }
 }

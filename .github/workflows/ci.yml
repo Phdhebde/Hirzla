@@ -23,9 +23,10 @@ env:
 
 jobs:
   # Which jobs this run needs (.github/scripts/ci-scope.py): a pull request into dev runs only
-  # the jobs whose application, or a crate it depends on, changed. A push to dev or main, and
-  # the release pull request into main, run everything: whatever reaches dev and whatever ships
-  # has passed every job, though a skipped job counts as passed for a required check.
+  # the jobs whose application, or a crate it depends on, changed (iOS: the application alone).
+  # A push to dev or main, and the release pull request into main, run everything: whatever
+  # reaches dev and whatever ships has passed every job, though a skipped job counts as passed
+  # for a required check.
   changes:
     name: scope
     runs-on: ubuntu-latest
@@ -101,6 +102,28 @@ jobs:
           # Linux: the outbound-connection test of hirzlad must run, not skip.
           HIRZLA_REQUIRE_STRACE: ${{ runner.os == 'Linux' && '1' || '0' }}
         run: cargo test ${{ needs.changes.outputs.packages }} --no-fail-fast
+      # macOS runners are scarce: the macOS side of the fido2-hid and go-sdk jobs runs here
+      # instead of waiting for a runner of its own (HIR-69). An earlier failure does not hide
+      # their result.
+      - name: FIDO2 HID, Clippy (macOS)
+        if: ${{ !cancelled() && runner.os == 'macOS' && needs.changes.outputs.fido2 == 'true' }}
+        run: >-
+          cargo clippy -p hirzla-keystore -p hirzla-core --all-targets --features
+          hirzla-keystore/fido2-hid,hirzla-keystore/test-software -- -D warnings
+      - name: FIDO2 HID, tests (macOS)
+        if: ${{ !cancelled() && runner.os == 'macOS' && needs.changes.outputs.fido2 == 'true' }}
+        run: cargo test -p hirzla-keystore --features fido2-hid,test-software --lib
+      - uses: actions/setup-go@v5
+        if: ${{ !cancelled() && runner.os == 'macOS' && needs.changes.outputs.go == 'true' }}
+        with:
+          go-version: "1.24.x"
+          cache: false
+      - name: Go SDK (macOS)
+        if: ${{ !cancelled() && runner.os == 'macOS' && needs.changes.outputs.go == 'true' }}
+        working-directory: sdk/go
+        run: |
+          go vet ./...
+          go test -race ./...
 
   # TPM 2.0 prototype (ADR 0014) against swtpm, the software TPM. Real chips are tested by
   # hand (docs/keystore-prototypes.md).
@@ -129,17 +152,13 @@ jobs:
           --ignored --nocapture --test-threads=1
 
   # FIDO2 over USB HID on Linux and macOS (ADR 0075 § 8): `ctap-hid-fido2` behind the
-  # `fido2-hid` feature, off by default. Built and checked here; real keys are tested by hand
-  # (docs/keystore-prototypes.md, test F2).
+  # `fido2-hid` feature, off by default. Built and checked here on Linux, and by the
+  # macOS `check` job; real keys are tested by hand (docs/keystore-prototypes.md, test F2).
   fido2-hid:
-    name: FIDO2 HID (${{ matrix.os }})
+    name: FIDO2 HID (ubuntu-latest)
     needs: changes
     if: needs.changes.outputs.fido2 == 'true'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
@@ -276,6 +295,9 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Unit tests
         run: npm test
+      - name: Embedded fonts match their fingerprints
+        working-directory: apps/extension/src/fonts
+        run: sha256sum -c SHA256SUMS
       - name: Chromium
         run: npx playwright install --with-deps chromium
       - name: Core, command line and native host
@@ -342,7 +364,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # The macOS `check` job tests the SDK when it runs; otherwise it needs its own runner.
+        os: ${{ fromJSON(needs.changes.outputs.rust == 'true' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
     defaults:
       run:
         working-directory: sdk/go

@@ -6,10 +6,12 @@ use hirzla_core::client::Client;
 use hirzla_core::methods::proto::{
     is_classical_kind, MethodCode, MethodEntry, MethodReply, MethodRequest, MAX_PIN,
 };
-use hirzla_core::proto::{ErrorCode, ErrorReply, VaultState, MAX_PASSWORD};
+use hirzla_core::proto::{ErrorCode, VaultState, MAX_PASSWORD};
 use zeroize::Zeroizing;
 
-use crate::{client_message, refusal_message, say, status, term, Session};
+use crate::messages;
+use crate::{say, status, term, Session};
+use hirzla_screens::org::text::method_name;
 
 /// `methods …`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,20 +48,6 @@ pub fn kind_from_name(name: &str) -> Option<u8> {
     }
 }
 
-pub(crate) fn kind_label(kind: u8) -> String {
-    match kind {
-        1 => tr!("method.master"),
-        2 => "TPM".into(),
-        3 => "Touch ID".into(),
-        4 => tr!("method.fido2"),
-        5 => "Windows Hello".into(),
-        6 => tr!("method.recovery"),
-        7 => tr!("method.android"),
-        8 => tr!("method.bound"),
-        _ => tr!("method.unknown"),
-    }
-}
-
 /// The option that accepts the residual post-quantum risk of Windows Hello and Touch ID.
 pub const ACCEPT_CLASSICAL_FLAG: &str = "--accepter-risque-classique";
 
@@ -68,7 +56,7 @@ pub const ACCEPT_CLASSICAL_FLAG: &str = "--accepter-risque-classique";
 fn classical_warning(kind: u8) -> String {
     tr!(
         "method.classical_warning",
-        method = kind_label(kind),
+        method = method_name(kind.into()),
         kind = if kind == 3 { "touchid" } else { "hello" },
         flag = ACCEPT_CLASSICAL_FLAG,
     )
@@ -83,47 +71,22 @@ fn gesture_hint(kind: u8) -> String {
     }
 }
 
-fn method_message(code: MethodCode, retry_after_s: Option<u64>) -> String {
-    match code {
-        MethodCode::General(ErrorCode::UnlockFailed) => tr!("method.unlock_failed"),
-        MethodCode::General(ErrorCode::NotFound) => tr!("method.no_rank"),
-        MethodCode::General(ErrorCode::InvalidInput) => tr!("method.invalid"),
-        MethodCode::General(ErrorCode::Unsupported) => tr!("method.last_only"),
-        MethodCode::General(ErrorCode::Busy) => tr!("method.busy"),
-        MethodCode::General(code) => refusal_message(&ErrorReply {
-            code,
-            retry_after_s,
-            versions: Vec::new(),
-            detail: retry_after_s,
-        }),
-        MethodCode::Unavailable => tr!("method.unavailable"),
-        MethodCode::Cancelled => tr!("method.cancelled"),
-        MethodCode::Invalidated => tr!("method.invalidated"),
-        MethodCode::PinRequired => tr!("method.pin_required"),
-        MethodCode::PinBlocked => tr!("method.pin_blocked"),
-        MethodCode::RecoveryRequired => {
-            tr!("method.recovery_required", flag = WITHOUT_RECOVERY_FLAG)
-        }
-        MethodCode::ClassicalFactorNotAccepted => {
-            tr!("method.classical_refused", flag = ACCEPT_CLASSICAL_FLAG)
-        }
-    }
-}
-
 /// Sends one request; an old core answers `UnsupportedVersion` or `UnknownOperation`.
 fn call(
     client: &mut Client,
     request: &MethodRequest,
 ) -> Result<Result<MethodReply, (MethodCode, Option<u64>)>, String> {
-    client.call_methods(request).map_err(|e| client_message(&e))
+    client
+        .call_methods(request)
+        .map_err(|e| messages::client(&e))
 }
 
 fn done(r: Result<MethodReply, (MethodCode, Option<u64>)>) -> Result<MethodReply, String> {
-    r.map_err(|(c, w)| method_message(c, w))
+    r.map_err(|(c, w)| messages::method(c, w))
 }
 
 fn unexpected() -> String {
-    tr!("client.protocol")
+    messages::protocol()
 }
 
 fn list(client: &mut Client) -> Result<(Vec<MethodEntry>, Vec<u8>), String> {
@@ -170,7 +133,11 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                 } else {
                     format!(" ({})", notes.join(", "))
                 };
-                say(&format!("{}  {}{notes}", m.rank, kind_label(m.kind)));
+                say(&format!(
+                    "{}  {}{notes}",
+                    m.rank,
+                    method_name(m.kind.into())
+                ));
             }
             if enrollable.is_empty() {
                 say(&tr!("method.none_enrollable"));
@@ -206,7 +173,7 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                     Ok(MethodReply::Enrolled { rank }) => {
                         say(&tr!(
                             "method.added",
-                            method = kind_label(*kind),
+                            method = method_name((*kind).into()),
                             rank = rank
                         ));
                         return Ok(());
@@ -215,7 +182,7 @@ pub fn run(session: &Session, command: &MethodsCommand) -> Result<(), String> {
                     Err((MethodCode::PinRequired, _)) if term::interactive() => {
                         pin = Some(read_pin()?);
                     }
-                    Err((code, wait)) => return Err(method_message(code, wait)),
+                    Err((code, wait)) => return Err(messages::method(code, wait)),
                 }
             }
         }
@@ -253,7 +220,7 @@ pub fn unlock(session: &Session, rank: Option<u8>) -> Result<(), String> {
             say(&tr!("main.already_unlocked"));
             return Ok(());
         }
-        VaultState::Absent => return Err(refusal_message(&ErrorReply::new(ErrorCode::NoVault))),
+        VaultState::Absent => return Err(messages::refused(ErrorCode::NoVault)),
         VaultState::Locked => {}
     }
     let (methods, _) = list(&mut c)?;
@@ -289,7 +256,7 @@ pub fn unlock(session: &Session, rank: Option<u8>) -> Result<(), String> {
             Err((code, wait)) => {
                 return Err(tr!(
                     "method.unlock_hardware_failed",
-                    reason = method_message(code, wait)
+                    reason = messages::method(code, wait)
                 ))
             }
         }

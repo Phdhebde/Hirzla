@@ -100,8 +100,11 @@ Volontairement absents :
 il ouvre la même fenêtre que l'icône et donne le même `activeTab`.
 
 **Politique de sécurité du contenu** des pages de l'extension :
-`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
-Aucune ressource distante, aucun script en ligne, aucun `eval`. Les textes venant d'une page,
+`default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
+Aucune ressource distante, aucun script en ligne, aucun `eval`. `font-src 'self'` ne sert
+qu'aux deux polices de la charte, embarquées dans `src/fonts/` (Space Grotesk et JetBrains
+Mono, licence OFL 1.1) : ce sont les fichiers de l'application de poste, et la CI vérifie
+leurs empreintes (`src/fonts/SHA256SUMS`). Les textes venant d'une page,
 de l'hôte ou du coffre sont posés avec `textContent`, jamais interprétés comme du HTML.
 
 ## Protocole de l'hôte

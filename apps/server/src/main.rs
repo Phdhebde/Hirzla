@@ -9,7 +9,7 @@
 //!               --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM
 //!               [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS]
 //!               [--admin-max-connections N] [--admin-max-per-source N]
-//!               [--late-retention-days DAYS]
+//!               [--late-retention-days DAYS] [--audit-file-max-mib N]
 //! hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter OPTIONS
 //! ```
 //!
@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
+use hirzla_server::audit::AuditFileMax;
 use hirzla_server::core::LateRetention;
 use hirzla_server::net::{self, Config, Limits};
 use hirzla_server::seal::ShamirSeal;
@@ -162,6 +163,7 @@ const SERVE_OPTIONS: &[&str] = &[
     "admin-max-connections",
     "admin-max-per-source",
     "late-retention-days",
+    "audit-file-max-mib",
 ];
 
 /// Highest connection ceiling accepted on the command line: one thread per connection.
@@ -231,6 +233,12 @@ fn late_retention(o: &BTreeMap<String, String>) -> Result<LateRetention, ServerE
         .map_or(Ok(LateRetention::DEFAULT), |v| LateRetention::parse_days(v))
 }
 
+/// `--audit-file-max-mib` (ADR 0102): optional, checked before anything is read or bound.
+fn audit_file_max(o: &BTreeMap<String, String>) -> Result<AuditFileMax, ServerError> {
+    o.get("audit-file-max-mib")
+        .map_or(Ok(AuditFileMax::DEFAULT), |v| AuditFileMax::parse_mib(v))
+}
+
 fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     if o.keys().any(|k| !SERVE_OPTIONS.contains(&k.as_str())) {
         return Err(ServerError::Config(ConfigDetail::UnknownOption));
@@ -238,6 +246,7 @@ fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
     // Checked before reading any key or binding any port.
     let (device_limits, admin_limits) = limits(o)?;
     let late_retention = late_retention(o)?;
+    let audit_file_max = audit_file_max(o)?;
     let device_tls = tls::device_server_config(
         tls::load_certs(Path::new(get(o, "cert")?))?,
         tls::load_key(Path::new(get(o, "key")?))?,
@@ -255,6 +264,7 @@ fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
             tls: device_tls,
             admin_tls,
             late_retention,
+            audit_file_max,
         },
         device_limits,
         admin_limits,
@@ -275,18 +285,28 @@ fn serve(o: &BTreeMap<String, String>) -> Result<(), ServerError> {
         admin_limits.max_connections,
         admin_limits.max_per_source
     ));
+    report(&format!(
+        "audit log: a new file every {} MiB",
+        audit_file_max.mib()
+    ));
     running.wait();
     Ok(())
 }
 
 /// Operator output: to standard error, so that standard output stays free for scripting.
 fn report(s: &str) {
-    eprintln!("hirzlad: {s}");
+    write_line(&format!("hirzlad: {s}"));
 }
 
 /// Output of the administration tool, to standard error like the rest of `hirzlad`.
 fn report_admin(s: &str) {
-    eprintln!("{s}");
+    write_line(s);
+}
+
+/// Writes a line to standard error. Not `eprintln!`, which panics when the reader has closed
+/// the pipe: a supervisor that stops reading must not stop the server.
+fn write_line(s: &str) {
+    let _ = writeln!(std::io::stderr(), "{s}");
 }
 
 fn main() -> ExitCode {

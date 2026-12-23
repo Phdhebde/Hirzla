@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/organisation.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -83,6 +84,8 @@
           Collez le lien d'invitation du serveur (il commence par « hirzla-invitation: »).</p>
         <label class="champ"><span data-i18n="join.link">Lien d'invitation</span>
           <textarea id="lien-saisie" class="saisie saisie-mono" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+        <p id="lien-serveur" class="secondaire" role="status" hidden><span data-i18n="join.server">Serveur désigné par ce lien :</span> <span id="lien-serveur-adresse" class="mono"></span></p>
+        <p data-i18n="join.received" id="lien-recu" class="secondaire" hidden>Lien reçu d'une autre application. Vérifiez qu'il vient de votre poste.</p>
         <p class="erreur" hidden></p>
       </div>
       <div class="bas">
@@ -179,6 +182,8 @@
           <button data-i18n-attr="aria-label:common.cancel" id="nouveau-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
         </header>
         <h1 data-i18n="vaults.add" class="grand-titre">Ajouter un coffre</h1>
+        <p data-i18n="newVault.received" id="nouveau-lien" class="secondaire" role="status" hidden>Lien d'invitation reçu d'une autre application. Nommez le coffre, puis
+          touchez « Rejoindre un compte à la place ».</p>
         <label class="champ"><span data-i18n="newVault.name">Nom du coffre</span>
           <input id="nouveau-nom" class="saisie" type="text" autocomplete="off" spellcheck="false" maxlength="64">
           <small data-i18n="newVault.nameHelp">Ce nom reste sur ce téléphone. Il est lisible sans déverrouiller le coffre : évitez
@@ -201,11 +206,11 @@
   <main id="ecran-liste" class="ecran ecran-liste" hidden>
     <div class="entete-collant">
       <header class="barre">
-        <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> <span data-i18n="list.unlocked">Ouvert</span></span>
+        <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> <span data-i18n="list.unlocked" class="etat-mot">Ouvert</span></span>
         <button id="liste-coffre" class="bouton bouton-puce coffre-nom" type="button" hidden></button>
         <!-- The last synchronisation could not reach the server: said until one succeeds. -->
         <button data-i18n-attr="aria-label:list.offlineRetry" id="liste-hors-ligne" class="bouton bouton-puce puce-alerte" type="button" aria-label="Serveur injoignable : synchroniser de nouveau" hidden>
-          <span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="list.offline">Hors ligne</span></button>
+          <span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="list.offline" class="puce-mot">Hors ligne</span></button>
         <span class="espace"></span>
         <button data-i18n-attr="aria-label:list.sync" id="liste-synchroniser" class="bouton bouton-icone" type="button" aria-label="Synchroniser" hidden><svg class="icone"><use href="#i-synchro"/></svg></button>
         <button data-i18n-attr="aria-label:common.settings" id="liste-reglages" class="bouton bouton-icone" type="button" aria-label="Réglages"><svg class="icone"><use href="#i-reglages"/></svg></button>
@@ -220,7 +225,11 @@
     <div id="liste-vide" class="vide" hidden>
       <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-verrou"/></svg></span>
       <p data-i18n="list.empty">Aucun secret.</p>
-      <p data-i18n="list.emptyText" class="secondaire">Ajoutez votre premier identifiant, ou modifiez la recherche.</p>
+      <p data-i18n="list.emptyText" class="secondaire">Ajoutez votre premier identifiant.</p>
+    </div>
+    <div id="liste-sans-resultat" class="vide" hidden>
+      <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-recherche"/></svg></span>
+      <p data-i18n="list.emptySearch">Aucun secret ne correspond à cette recherche.</p>
     </div>
     <button id="liste-ajouter" class="bouton bouton-principal flottant" type="button"><svg class="icone"><use href="#i-plus"/></svg><span data-i18n="common.add">Ajouter</span></button>
   </main>
@@ -237,8 +246,7 @@
         <h1 id="remplir-titre" class="grand-titre"></h1>
         <p id="remplir-cible" class="secondaire"></p>
       </div>
-      <p data-i18n="autofill.none" id="remplir-aucun" class="secondaire" hidden>Aucun secret n'est enregistré pour cette adresse. Cherchez-en un
-        ci-dessous.</p>
+      <p id="remplir-aucun" class="secondaire" hidden></p>
       <ul id="remplir-correspondances" class="liste liste-courte"></ul>
       <label class="recherche">
         <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
@@ -274,7 +282,7 @@
       <p id="detail-hotes" class="secondaire"></p>
     </div>
     <section class="groupe">
-      <div class="ligne-champ">
+      <div id="detail-ligne-identifiant" class="ligne-champ">
         <div><span data-i18n="common.username" class="libelle">Identifiant</span><span id="detail-identifiant" class="valeur mono"></span></div>
         <button data-i18n-attr="aria-label:detail.copyUsername" id="detail-copier-identifiant" class="bouton bouton-icone" type="button" aria-label="Copier l'identifiant"><svg class="icone"><use href="#i-copier"/></svg></button>
       </div>
@@ -283,6 +291,14 @@
         <button data-i18n-attr="aria-label:detail.show" id="detail-afficher" class="bouton bouton-icone" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icone"><use href="#i-oeil"/></svg></button>
         <button data-i18n-attr="aria-label:detail.copyPassword" id="detail-copier-mdp" class="bouton bouton-icone" type="button" aria-label="Copier le mot de passe"><svg class="icone"><use href="#i-copier"/></svg></button>
       </div>
+    </section>
+    <!-- The applications registered in the secret (ADR 0092 § 3): shown when there are some. -->
+    <section id="detail-applications" class="pile" hidden>
+      <div>
+        <h2 data-i18n="detail.apps">Applications enregistrées</h2>
+        <p data-i18n="detail.appsHelp" class="secondaire">Hirzla remplit ce secret dans ces applications sans demander de confirmation.</p>
+      </div>
+      <div id="detail-applications-liste" class="groupe"></div>
     </section>
   </main>
 
@@ -334,6 +350,7 @@
         <p class="erreur" hidden></p>
         <button data-i18n="settings.fingerprintAdd" class="bouton bouton-principal" type="submit">Ajouter l'empreinte</button>
       </div>
+      <p data-i18n="settings.fingerprintForbidden" id="empreinte-interdite" class="org-impose" hidden>Imposé par l'organisation : l'empreinte n'est pas permise pour ce compte.</p>
     </form>
     <section class="groupe groupe-reglage">
       <div class="groupe-tete">
@@ -353,6 +370,15 @@
       <p data-i18n="settings.vaultsText" class="secondaire">Ce téléphone peut tenir plusieurs coffres, par exemple le vôtre et celui
         d'un compte rejoint. Chacun garde son mot de passe et ses règles.</p>
       <button data-i18n="settings.vaultsManage" id="reglages-coffres" class="bouton bouton-secondaire" type="button">Gérer les coffres</button>
+    </section>
+    <!-- Account kind and organisation policy (ADR 0086), once the account is joined. -->
+    <section id="reglages-organisation" class="groupe groupe-reglage" hidden>
+      <div class="groupe-tete">
+        <span class="vignette" aria-hidden="true"><svg class="icone"><use href="#i-casier"/></svg></span>
+        <div><h2 data-i18n="settings.organisation">Organisation</h2><p id="reglages-organisation-type" class="secondaire"></p></div>
+      </div>
+      <p data-i18n="settings.organisationText" class="secondaire">Le type de votre compte et les règles que votre organisation impose à ce coffre.</p>
+      <button data-i18n="settings.organisationOpen" id="organisation-ouvrir" class="bouton bouton-secondaire" type="button">Voir l'organisation</button>
     </section>
     <!-- Erase the vault shown (ADR 0091): two confirmations on the next screen. -->
     <section class="groupe groupe-reglage">
@@ -374,11 +400,20 @@
     </section>
   </main>
 
+  <!-- Organisation (ADR 0086), drawn by organisation.js. -->
+  <main id="ecran-organisation" class="ecran" hidden>
+    <header class="barre">
+      <button data-i18n-attr="aria-label:common.back" id="organisation-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
+    </header>
+    <h1 data-i18n="settings.organisation" class="grand-titre">Organisation</h1>
+    <div id="organisation" class="org"></div>
+  </main>
+
   <!-- Erasing the vault shown (ADR 0091, § 26): what is lost, a button held back 5 seconds,
        then the master password or the fingerprint. -->
   <main id="ecran-suppression" class="ecran" hidden>
     <form id="form-suppression" class="formulaire" novalidate>
-      <div class="haut">
+      <div class="pile">
         <header class="barre">
           <button data-i18n-attr="aria-label:common.back" id="suppression-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
         </header>

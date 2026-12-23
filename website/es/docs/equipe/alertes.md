@@ -113,7 +113,7 @@ casillero que vuelva a añadirle.
 
 ## Servidor inaccesible { #serveur-injoignable }
 
-«Servidor inaccesible, o no es posible establecer una conexión segura. Compruebe la dirección y la red y vuelva a intentarlo. Sus secretos siguen disponibles en este equipo.»
+«Servidor inaccesible, o no es posible establecer una conexión segura. Compruebe la dirección y la red y vuelva a intentarlo. Sus secretos siguen disponibles en este dispositivo.»
 
 No se pierde nada: sus casilleros siguen siendo legibles y modificables, y las modificaciones
 se envían en la siguiente sincronización. Si la conexión falla en una red que funciona, avise
@@ -121,11 +121,7 @@ al administrador del servidor.
 
 ## El servidor rechaza este equipo { #le-serveur-refuse-ce-poste }
 
-«Le serveur refuse ce poste. Si votre compte n'existe pas encore, transmettez votre identité à
-son administrateur, puis synchronisez. Si ce poste a été révoqué depuis un autre de vos
-appareils, c'est définitif : il ne recevra plus rien.» (*el servidor rechaza este equipo; si su
-cuenta aún no existe, transmita su identidad a su administrador y sincronice; si este equipo ha
-sido revocado desde otro de sus dispositivos, es definitivo: ya no recibirá nada*)
+«Le serveur refuse cet appareil. Si votre compte n'existe pas encore, transmettez votre identité à son administrateur, puis synchronisez. Si cet appareil a été révoqué depuis un autre de vos appareils, c'est définitif : il ne recevra plus rien.» (*El servidor rechaza este dispositivo. Si su cuenta aún no existe, envíe su identidad a su administrador y después sincronice. Si este dispositivo se revocó desde otro de sus dispositivos, es definitivo: ya no recibirá nada.*)
 
 El servidor no indica a propósito cuál de las dos causas se aplica. Si acaba de solicitar su
 cuenta, espere a que se cree; si el dispositivo ha sido revocado, vuelva a añadirlo a su cuenta

@@ -16,6 +16,7 @@ use hirzla_core::server_mode::proto::{
     ServerReply, ServerRequest, SuspectReason, SyncReport, MAX_DISPLAY_NAME, MAX_LOCKER_NAME,
     MAX_ROOTS, MAX_TEXT, MIN_SEARCH,
 };
+use hirzla_screens::org::text::{offer_lines, KindLines};
 use hirzla_vault::model::{Id16, MemberKeys, OpId, MAX_SERVER_URL};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -326,7 +327,7 @@ pub enum QuorumActionName {
     OwnerRoleChange,
     /// Quorum change.
     Policy,
-    /// Organisation policy change (ADR 0086; its screens come with HIR-39).
+    /// Organisation policy change (ADR 0086), prepared by the « Organisation » screen.
     OrgPolicy,
 }
 
@@ -363,6 +364,8 @@ pub struct QuorumStateDto {
     declined: Vec<String>,
     /// Mails of this request waiting to reach the server.
     queued: u64,
+    /// The rules proposed, for an organisation policy.
+    rules: Option<Vec<KindLines>>,
 }
 
 /// A member found in the directory (ADR 0069).
@@ -417,6 +420,8 @@ pub struct ReceivedDto {
     received_ms: u64,
     /// The `hirzla-demande:` text, for the copy route.
     offer: String,
+    /// The rules proposed, for an organisation policy: seen before signing (ADR 0086 § 3).
+    rules: Option<Vec<KindLines>>,
 }
 
 impl std::fmt::Debug for ReceivedDto {
@@ -428,6 +433,7 @@ impl std::fmt::Debug for ReceivedDto {
 impl From<ReceivedRequest> for ReceivedDto {
     fn from(r: ReceivedRequest) -> Self {
         let (role, quorum) = detail_names(r.action, r.detail);
+        let rules = offer_lines(&r.offer);
         ReceivedDto {
             request: hex(&r.request),
             locker: hex(&r.locker),
@@ -443,12 +449,19 @@ impl From<ReceivedRequest> for ReceivedDto {
             issuer_fingerprint: r.issuer_fingerprint,
             issuer_name: r.issuer_name,
             issuer_verified: r.issuer_verified,
-            can_sign: r.can_sign,
+            can_sign: r.can_sign && readable(r.action, rules.as_ref()),
+            rules,
             required: r.required,
             received_ms: r.received_ms,
             offer: r.offer,
         }
     }
+}
+
+/// Whether what a request proposes can be shown: an organisation policy whose rules cannot be
+/// read is not offered to sign.
+fn readable(action: QuorumAction, rules: Option<&Vec<KindLines>>) -> bool {
+    action != QuorumAction::OrgPolicy || rules.is_some()
 }
 
 fn detail_names(action: QuorumAction, detail: Option<u64>) -> (Option<RoleName>, Option<u64>) {
@@ -471,6 +484,7 @@ impl From<QuorumState> for QuorumStateDto {
             quorum,
             counted: q.counted.iter().map(|m| hex(m)).collect(),
             required: q.required,
+            rules: offer_lines(&q.offer),
             offer: q.offer,
             created_ms: q.created_ms,
             sent_ms: q.sent_ms,
@@ -495,6 +509,8 @@ pub struct InspectedDto {
     can_sign: bool,
     target_name: Option<String>,
     issuer_name: Option<String>,
+    /// The rules proposed, for an organisation policy: seen before signing (ADR 0086 § 3).
+    rules: Option<Vec<KindLines>>,
 }
 
 impl std::fmt::Debug for InspectedDto {
@@ -963,11 +979,8 @@ impl AppState {
                 role.map(|r| Role::from(r).code()),
             ),
             QuorumActionName::Policy => (QuorumAction::Policy, quorum),
-            // Prepared with its rules by `OrgPolicyPropose` (`docs/api-locale.md` § 27.2),
-            // which this application does not offer yet (HIR-39).
-            QuorumActionName::OrgPolicy => {
-                return Err(DesktopError::Invalid("invalid.org_policy_cli"))
-            }
+            // Prepared with its rules by `OrgPolicyPropose` ([`crate::org`]).
+            QuorumActionName::OrgPolicy => return Err(DesktopError::Invalid("invalid.org_policy")),
         };
         match self.call_server(&ServerRequest::QuorumPrepare {
             locker,
@@ -986,6 +999,7 @@ impl AppState {
     /// [`DesktopError`].
     pub fn quorum_inspect(&self, offer: &str) -> Result<InspectedDto, DesktopError> {
         let offer = text_arg(offer, "hirzla-demande:")?;
+        let rules = offer_lines(&offer);
         match self.call_server(&ServerRequest::QuorumInspect { offer })? {
             ServerReply::Inspected {
                 locker,
@@ -1011,9 +1025,10 @@ impl AppState {
                     quorum,
                     issuer: hex(&issuer),
                     issuer_fingerprint,
-                    can_sign,
+                    can_sign: can_sign && readable(action, rules.as_ref()),
                     target_name,
                     issuer_name,
+                    rules,
                 })
             }
             _ => Err(DesktopError::Protocol),

@@ -82,7 +82,7 @@ nulla è promesso.
     Specificato (ADR 0084, 0086, 0091…) ma non ancora implementato, o non ancora integrato.
 
 - Schermate «Organisation» (*Organizzazione*) nell'applicazione (ADR 0086).
-- Approvazione da parte di un secondo dispositivo prima di ogni dissigillo (ADR 0084, proposto).
+- Approvazione da parte di un secondo dispositivo prima di ogni dissigillo (ADR 0084, accettato, non ancora implementato).
 - Uscita dal server all'eliminazione di una cassaforte (ADR 0091, parte B).
 - Visualizzazione e aggiunta di file allegati nell'applicazione.
 - Digitazione automatica in macOS e in Wayland; inserimento di un codice TOTP (ADR 0072).

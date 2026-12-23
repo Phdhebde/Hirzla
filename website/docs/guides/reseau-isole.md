@@ -144,8 +144,7 @@ la politique d'organisation ([Pour un administrateur](../installer/mise-a-jour.m
 3. Installez le nouvel installeur par-dessus l'ancien : MSI, `.pkg`, ou `apt`/`dnf` du nouveau
    paquet local.
 4. Sur chaque poste, l'application, la CLI, l'hôte natif et le noyau doivent être de la même
-   version. Si l'ancien noyau tourne encore, l'application affiche « Accès refusé : cette
-   application n'est pas autorisée à parler au noyau… » : fermez la session ou redémarrez le
+   version. Si l'ancien noyau tourne encore, l'application affiche « Accès refusé : ce programme n'est pas autorisé à parler au noyau… » : fermez la session ou redémarrez le
    poste. Le paquet macOS arrête lui-même l'ancien noyau.
 
 !!! warning "Limite"

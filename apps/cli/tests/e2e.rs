@@ -172,7 +172,7 @@ fn self_mode_from_the_command_line() {
     wait_ready(&sock);
 
     // Before init.
-    assert!(fails(&hirzla(&sock, &["unlock"], Some(MASTER))).contains("aucun coffre"));
+    assert!(fails(&hirzla(&sock, &["unlock"], Some(MASTER))).contains("Aucun coffre"));
     let init = &["init", "--kdf-memory", "65536", "--kdf-passes", "3"];
     ok(&hirzla(&sock, init, Some(MASTER)));
     assert!(fails(&hirzla(&sock, init, Some(MASTER))).contains("existe déjà"));
@@ -284,7 +284,7 @@ fn self_mode_from_the_command_line() {
         let stderr = String::from_utf8_lossy(&out.stderr);
         assert!(
             out.status.success()
-                || stderr.contains("la connexion au noyau a échoué")
+                || stderr.contains("La connexion au noyau a échoué")
                 || stderr.contains("n'est pas le noyau Hirzla attendu"),
             "stderr: {stderr}"
         );
@@ -652,7 +652,7 @@ fn self_mode_v5_commands() {
         &["recovery", "unlock", &files[0]],
         Some(RECOVERED)
     ))
-    .contains("déverrouillage refusé"));
+    .contains("Déverrouillage refusé"));
     ok(&hirzla(
         &sock,
         &["recovery", "unlock", &files[0], &files[2]],

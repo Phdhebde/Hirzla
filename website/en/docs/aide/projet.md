@@ -82,7 +82,7 @@ nothing is promised.
     Specified (ADR 0084, 0086, 0091…) but not yet implemented, or not yet merged.
 
 - « Organisation » screens in the application (ADR 0086).
-- Approval by a second device before each unsealing (ADR 0084, proposed).
+- Approval by a second device before each unsealing (ADR 0084, accepted, not yet implemented).
 - Leaving the server when a vault is deleted (ADR 0091, part B).
 - Viewing and adding attached files in the application.
 - Auto-type on macOS and under Wayland; typing a TOTP code (ADR 0072).

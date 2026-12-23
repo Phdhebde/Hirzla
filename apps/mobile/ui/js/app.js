@@ -4,6 +4,7 @@
 // Text is set with textContent only, from the catalogs of ../locales (ADR 0096).
 
 import { locale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
+import { OrganisationPanel } from "./organisation.js";
 
 setLocale(systemLocale());
 translateDom();
@@ -11,17 +12,21 @@ translateDom();
 /** @type {(cmd: string, args?: object) => Promise<any>} */
 // @ts-ignore -- injected by Tauri (withGlobalTauri)
 const invoke = window.__TAURI__.core.invoke;
+// The refusals and the fingerprint prompts, written by the Rust side, take the same language.
+invoke("set_language", { language: locale() }).catch(() => {});
 
 /** @param {string} id */
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages", "organisation", "suppression"];
 
 /** @param {string} nom */
 function montrer(nom) {
   for (const e of ECRANS) $(`ecran-${e}`).hidden = e !== nom;
+  // Whatever leads elsewhere (back, lock, a link received), its content does not stay behind.
+  if (nom !== "organisation") organisation.wipe();
   window.scrollTo(0, 0);
 }
 
@@ -113,9 +118,13 @@ function vignette(titre) {
   return v;
 }
 
+/** How many forms wait for their answer. */
+let enCours = 0;
+
 /** Runs `f` with the form's submit button disabled. @param {HTMLFormElement} form @param {() => Promise<void>} f */
 async function occupe(form, f) {
   const boutons = form.querySelectorAll("button");
+  enCours += 1;
   boutons.forEach((b) => (b.disabled = true));
   try {
     erreur(form, null);
@@ -123,6 +132,7 @@ async function occupe(form, f) {
   } catch (e) {
     erreur(form, e);
   } finally {
+    enCours -= 1;
     boutons.forEach((b) => (b.disabled = false));
   }
 }
@@ -138,6 +148,8 @@ function montrerCoffre() {
   $("ouverture-coffre").hidden = !plusieurs;
   $("liste-coffre").textContent = nom;
   $("liste-coffre").hidden = !plusieurs;
+  // On a narrow phone the name of the vault takes the room of the words beside it.
+  $("ecran-liste").classList.toggle("plusieurs-coffres", plusieurs);
   $("remplir-coffre").textContent = nom;
   $("remplir-coffre").hidden = !plusieurs;
   // Without a registered vault there is nothing to choose: the first vault comes first.
@@ -151,6 +163,7 @@ const grouper = (s) => (s.match(/.{1,5}/g) ?? []).join(" ");
 let synchronise = false;
 
 async function demarrer() {
+  const avant = liensMontres;
   montrer("attente");
   $("attente-texte").textContent = t("waiting.connecting");
   $("attente-reessayer").hidden = true;
@@ -163,6 +176,8 @@ async function demarrer() {
   }
   if (!etat) return;
   montrerCoffre();
+  // Here or meanwhile (the focus event below), a link received comes first.
+  if ((await recevoirLien()) || liensMontres !== avant) return;
   if (etat.state === "absent") {
     montrer("creation");
   } else if (etat.state === "locked") {
@@ -173,7 +188,7 @@ async function demarrer() {
   } else {
     $("liste-synchroniser").hidden = !etat.joined;
     // Opened by the autofill service: the form to fill comes first.
-    if (await afficherRemplir()) return;
+    if ((await afficherRemplir()) || liensMontres !== avant) return;
     await afficherListe();
     if (etat.joined && !synchronise) {
       synchronise = true;
@@ -224,7 +239,9 @@ $("liste-hors-ligne").addEventListener("click", () => void synchroniser(true));
 
 /** A secret proposed for a form: `vault` and `alias` name the vault that holds it.
  * @typedef {Entree & { vault?: string, alias?: string }} Proposition */
-/** @typedef {{ app: string, package: string, domain: string | null, matches: Proposition[] }} Demande */
+/** `request`: the number of the request, given back with its answer. `linkable`: the
+ * application can be registered in a secret (ADR 0092 § 3).
+ * @typedef {{ request: number, app: string, package: string, domain: string | null, linkable: boolean, matches: Proposition[] }} Demande */
 
 /** @type {Demande | null} */
 let demande = null;
@@ -258,9 +275,11 @@ async function afficherRemplir() {
     : t("autofill.application", { package: demande.package });
   const ul = $("remplir-correspondances");
   ul.replaceChildren();
-  // A secret registered for exactly this site is filled at once, as the extension does.
+  // A secret registered for exactly this site, or linked to exactly this application, is
+  // filled at once, as the extension does.
   for (const e of demande.matches) ul.append(ligneSecret(e, (s) => void remplir(s, false)));
-  $("remplir-aucun").hidden = !demande.domain || demande.matches.length > 0;
+  $("remplir-aucun").textContent = demande.domain ? t("autofill.none") : t("autofill.noneApp");
+  $("remplir-aucun").hidden = !(demande.domain || demande.linkable) || demande.matches.length > 0;
   input("remplir-recherche").value = "";
   $("remplir-resultats").replaceChildren();
   $("remplir-choix").hidden = false;
@@ -294,10 +313,12 @@ function confirmerRemplir(e) {
   aRemplir = e;
   $("remplir-avertissement").textContent = t("autofill.warning", { title: e.title, app: demande.app });
   $("remplir-avertissement-cible").textContent = demande.domain ?? demande.package;
-  // A site can be stored in the secret, by its exact host (ADR 0092 § 2); an application
-  // not yet (§ 3).
-  $("remplir-memoriser").hidden = !demande.domain;
-  $("remplir-memoriser-texte").textContent = demande.domain ? t("autofill.remember", { domain: demande.domain }) : "";
+  // The target can be stored in the secret (ADR 0092): a site by its exact host (§ 2), an
+  // application by its package name and its signing certificate (§ 3).
+  $("remplir-memoriser").hidden = !memorisable(demande);
+  $("remplir-memoriser-texte").textContent = demande.domain
+    ? t("autofill.remember", { domain: demande.domain })
+    : t("autofill.rememberApp", { app: demande.app, package: demande.package });
   input("remplir-memoriser-case").checked = true;
   erreur($("remplir-confirmation"), null);
   $("remplir-choix").hidden = true;
@@ -305,24 +326,43 @@ function confirmerRemplir(e) {
   window.scrollTo(0, 0);
 }
 
+/** Whether the target of the request can be stored in a secret. @param {Demande} d */
+const memorisable = (d) => !!d.domain || d.linkable;
+
 /** @param {Proposition} e @param {boolean} confirme */
 async function remplir(e, confirme) {
-  const memoriser = confirme && !!demande?.domain && input("remplir-memoriser-case").checked;
+  const memoriser = confirme && !!demande && memorisable(demande) && input("remplir-memoriser-case").checked;
   /** @type {boolean} */
   let enregistre;
+  const vue = demande;
+  if (!vue) return;
   try {
     enregistre = await invoke("autofill_fill", {
+      request: vue.request,
       target: { locker: e.locker, id: e.id },
       vault: e.vault ?? null,
       confirmed: confirme,
       remember: memoriser,
     });
   } catch (err) {
-    if (confirme) erreur($("remplir-confirmation"), err);
+    // Another request replaced the one on screen (Hirzla stayed visible beside the other
+    // application): nothing was filled, and the screen now shows the request in progress.
+    /** @type {Demande | null} */
+    let actuelle = null;
+    try {
+      actuelle = await invoke("autofill_request");
+    } catch {
+      // The refusal below says enough.
+    }
+    if (actuelle?.request !== vue.request) {
+      annoncer(message(err));
+      if (!(await afficherRemplir())) await afficherListe();
+    } else if (confirme) erreur($("remplir-confirmation"), err);
     else annoncer(message(err));
     return;
   }
-  // The form is filled either way: only the storing failed (read-only shared locker, 32 URLs).
+  // The form is filled either way: only the storing failed (read-only shared locker, 32 URLs
+  // or 32 applications).
   if (memoriser && !enregistre) annoncer(t("autofill.notRemembered"));
   // Hirzla left the front; the next time it shows, it is the list again.
   demande = null;
@@ -390,12 +430,97 @@ async function abandonner() {
   await demarrer();
 }
 
-$("creation-rejoindre").addEventListener("click", () => {
-  nouveauNom = null;
-  /** @type {HTMLTextAreaElement} */ ($("lien-saisie")).value = "";
+/** The link received from another application, until its vault has a name (ADR 0098).
+ * @type {string | null} */
+let lienRecu = null;
+/** How many links received changed the screen. */
+let liensMontres = 0;
+const champLien = () => /** @type {HTMLTextAreaElement} */ ($("lien-saisie"));
+
+/** Step 1 with an empty field, or with the link received. @param {string | null} lien */
+function saisirLien(lien) {
+  lienRecu = null;
+  champLien().value = lien ?? "";
+  $("lien-recu").hidden = lien === null;
+  $("lien-serveur").hidden = true;
   erreur($("form-lien"), null);
   etape("form-lien");
   montrer("rejoindre");
+  void montrerServeur();
+}
+
+/** Shows the server the link of the field designates, if it is well formed. */
+async function montrerServeur() {
+  const lien = champLien().value;
+  /** @type {string | null} */
+  let serveur = null;
+  try {
+    if (lien.trim()) serveur = await invoke("invitation_server", { link: lien });
+  } catch {
+    // Display only: `enrol_start` says what is wrong with the link.
+  }
+  // The field changed meanwhile: its own call answers.
+  if (champLien().value !== lien) return;
+  $("lien-serveur-adresse").textContent = serveur ?? "";
+  $("lien-serveur").hidden = !serveur;
+}
+
+champLien().addEventListener("input", () => {
+  $("lien-recu").hidden = true;
+  void montrerServeur();
+});
+
+/** « Add a vault », empty; `lien`: the link received, for « join an account instead ».
+ * @param {string | null} lien */
+function ajouterCoffre(lien) {
+  lienRecu = lien;
+  $("nouveau-lien").hidden = lien === null;
+  for (const id of ["nouveau-nom", "nouveau-mdp", "nouveau-confirmation"]) input(id).value = "";
+  erreur($("form-nouveau"), null);
+  montrer("nouveau");
+}
+
+/** Takes the invitation link another application opened, if any (ADR 0098 § 3): it prefills
+ * the field, and the user goes on. True when it changed the screen. @returns {Promise<boolean>} */
+async function recevoirLien() {
+  // Without the state of the phone, the link waits: it is given only once.
+  if (!etat) return false;
+  /** @type {{ link: string, autofill: boolean } | null} */
+  let recu = null;
+  try {
+    recu = await invoke("invitation_take");
+  } catch {
+    // Nothing received that can be read.
+  }
+  if (!recu) return false;
+  const rejoindre = !$("ecran-rejoindre").hidden;
+  // An enrolment in progress is never replaced, nor an operation that awaits an answer.
+  if (rejoindre && ($("form-lien").hidden || enCours > 0)) {
+    annoncer(t("join.busy"), 6000);
+    return false;
+  }
+  if (recu.autofill || enCours > 0 || !$("ecran-remplir").hidden || !$("ecran-suppression").hidden) {
+    annoncer(t("join.linkDropped"), 6000);
+    return false;
+  }
+  liensMontres += 1;
+  fermerFeuille(false);
+  masquer();
+  if (rejoindre) saisirLien(recu.link);
+  else if (!$("ecran-nouveau").hidden) {
+    // The name already typed stays.
+    lienRecu = recu.link;
+    $("nouveau-lien").hidden = false;
+  } else if (etat.state === "absent" && etat.vaults < 1) {
+    nouveauNom = null;
+    saisirLien(recu.link);
+  } else ajouterCoffre(recu.link);
+  return true;
+}
+
+$("creation-rejoindre").addEventListener("click", () => {
+  nouveauNom = null;
+  saisirLien(null);
 });
 
 $("lien-retour").addEventListener("click", () => montrer(nouveauNom === null ? "creation" : "nouveau"));
@@ -405,7 +530,7 @@ $("form-lien").addEventListener("submit", (ev) => {
   const form = /** @type {HTMLFormElement} */ (ev.currentTarget);
   occupe(form, async () => {
     const code = await invoke("enrol_start", {
-      link: /** @type {HTMLTextAreaElement} */ ($("lien-saisie")).value,
+      link: champLien().value,
       alias: nouveauNom,
     });
     $("rejoindre-code-valeur").textContent = grouper(code);
@@ -586,13 +711,10 @@ $("coffres-verrouiller").addEventListener("click", async () => {
   await afficherCoffres();
 });
 
-$("coffres-ajouter").addEventListener("click", () => {
-  for (const id of ["nouveau-nom", "nouveau-mdp", "nouveau-confirmation"]) input(id).value = "";
-  erreur($("form-nouveau"), null);
-  montrer("nouveau");
-});
+$("coffres-ajouter").addEventListener("click", () => ajouterCoffre(null));
 
 $("nouveau-retour").addEventListener("click", () => {
+  lienRecu = null;
   input("nouveau-mdp").value = "";
   input("nouveau-confirmation").value = "";
   void afficherCoffres();
@@ -609,6 +731,7 @@ $("form-nouveau").addEventListener("submit", (ev) => {
     });
     input("nouveau-mdp").value = "";
     input("nouveau-confirmation").value = "";
+    lienRecu = null;
     synchronise = false;
     annoncer(t("newVault.done"));
     await demarrer();
@@ -624,10 +747,7 @@ $("nouveau-rejoindre").addEventListener("click", () => {
   input("nouveau-mdp").value = "";
   input("nouveau-confirmation").value = "";
   nouveauNom = nom;
-  /** @type {HTMLTextAreaElement} */ ($("lien-saisie")).value = "";
-  erreur($("form-lien"), null);
-  etape("form-lien");
-  montrer("rejoindre");
+  saisirLien(lienRecu);
 });
 
 // ---- List ----------------------------------------------------------------------------
@@ -649,8 +769,9 @@ async function afficherListe() {
 async function chargerListe() {
   /** @type {Entree[]} */
   let entrees;
+  const recherche = input("liste-recherche").value;
   try {
-    const liste = await invoke("list_secrets", { query: input("liste-recherche").value || null });
+    const liste = await invoke("list_secrets", { query: recherche || null });
     entrees = liste.entries;
     casiers = liste.lockers;
   } catch (e) {
@@ -661,7 +782,9 @@ async function chargerListe() {
   const ul = $("liste");
   ul.replaceChildren();
   for (const e of entrees) ul.append(ligneSecret(e, afficherDetail));
-  $("liste-vide").hidden = entrees.length > 0;
+  // An empty vault invites to add; a search without result says so, and nothing more.
+  $("liste-vide").hidden = entrees.length > 0 || recherche !== "";
+  $("liste-sans-resultat").hidden = entrees.length > 0 || recherche === "";
 }
 
 $("liste-recherche").addEventListener("input", () => {
@@ -722,6 +845,74 @@ $("ajout-casier-bouton").addEventListener("click", () => {
   );
 });
 
+// ---- Organisation (ADR 0086) ----------------------------------------------------------
+
+/** The Android method in the rules of an organisation (ADR 0086 § 3). */
+const METHODE_ANDROID = 7;
+
+const organisation = new OrganisationPanel($("organisation"), {
+  api: {
+    overview: () => invoke("org_overview"),
+    create: () => invoke("org_create"),
+    confirm: (fingerprint) => invoke("org_confirm", { fingerprint }),
+    management: () => invoke("org_management"),
+    find: (text) => invoke("org_find", { text }),
+    setKind: (member, kind, notAfterMs) => invoke("org_set_kind", { member, kind, not_after_ms: notAfterMs }),
+    removeExpired: (member) => invoke("org_remove_expired", { member }),
+    propose: (kinds) => invoke("org_propose", { kinds }),
+  },
+  // Closing the sheet declines: nothing is done without a press on its only line.
+  confirm: (titre, texte, bouton) =>
+    new Promise((repondre) => {
+      let oui = false;
+      ouvrirFeuille(titre, texte, [{ valeur: "oui", titre: bouton, sousTitre: "", icone: "coche" }], "", () => (oui = true));
+      $("feuille").addEventListener("feuille-fermee", () => repondre(oui), { once: true });
+    }),
+  announce: (texte) => annoncer(texte, 6000),
+  refusal: message,
+  approvals: {
+    respond: (locker, request, accept) => invoke("org_respond", { locker, request, accept }),
+    proceed: (request, step) => invoke("org_proceed", { request, step }),
+  },
+});
+
+/** The organisation in the settings: nothing before the account is joined. */
+async function afficherOrganisation() {
+  /** @type {import("./organisation.js").OrgOverview | null} */
+  let vue = null;
+  try {
+    vue = await invoke("org_overview");
+  } catch (e) {
+    annoncer(message(e));
+  }
+  $("reglages-organisation").hidden = !vue;
+  $("reglages-organisation-type").textContent = vue?.kind_name ?? "";
+  const permises = vue?.limits.methods ?? null;
+  const interdite = permises !== null && !permises.includes(METHODE_ANDROID);
+  $("empreinte-interdite").hidden = !interdite || $("empreinte-ajout").hidden;
+  if (interdite) $("empreinte-ajout").hidden = true;
+}
+
+$("organisation-ouvrir").addEventListener("click", async () => {
+  montrer("organisation");
+  await organisation.load();
+});
+
+/** Back in the application on this screen: what was typed stays, if the vault is still open. */
+async function reprendreOrganisation() {
+  try {
+    if ((await invoke("app_status"))?.state === "unlocked") return;
+  } catch {
+    // Said by the restart below.
+  }
+  await demarrer();
+}
+
+$("organisation-retour").addEventListener("click", async () => {
+  await afficherOrganisation();
+  montrer("reglages");
+});
+
 $("liste-reglages").addEventListener("click", async () => {
   try {
     etat = await invoke("app_status");
@@ -738,6 +929,7 @@ $("liste-reglages").addEventListener("click", async () => {
       ? t("settings.fingerprintOff")
       : t("settings.fingerprintUnsupported");
   $("empreinte-ajout").hidden = etat.fingerprint || !etat.can_enrol;
+  await afficherOrganisation();
   await afficherSaisie();
   await afficherAppareil();
   montrer("reglages");
@@ -753,10 +945,66 @@ function afficherDetail(e) {
   courant = e;
   $("detail-titre").textContent = e.title;
   $("detail-hotes").textContent = e.hosts.join(", ");
-  $("detail-identifiant").textContent = e.username ?? "—";
+  // A secret without username has no username row: nothing to read, nothing to copy.
+  $("detail-identifiant").textContent = e.username ?? "";
+  $("detail-ligne-identifiant").hidden = !e.username;
   $("detail-vignette").textContent = initiale(e.title);
   masquer();
+  $("detail-applications").hidden = true;
   montrer("detail");
+  void chargerApplications(e);
+}
+
+/** An application registered in a secret (ADR 0092 § 3).
+ * @typedef {{ package: string, fingerprint: string }} Application */
+
+/** Shows the applications registered in the secret, each with its removal.
+ * @param {Entree} e */
+async function chargerApplications(e) {
+  const cible = { locker: e.locker, id: e.id };
+  /** @type {Application[]} */
+  let applications;
+  try {
+    applications = await invoke("list_app_links", { target: cible });
+  } catch {
+    // The secret stays readable without them.
+    applications = [];
+  }
+  // Another secret was opened meanwhile.
+  if (courant !== e) return;
+  const liste = $("detail-applications-liste");
+  liste.replaceChildren();
+  for (const a of applications) {
+    const rang = document.createElement("div");
+    rang.className = "ligne-champ";
+    const texte = document.createElement("div");
+    const nom = document.createElement("span");
+    nom.className = "valeur mono";
+    nom.textContent = a.package;
+    // The start of the fingerprint tells two namesakes apart; the whole of it is compared.
+    const empreinte = document.createElement("span");
+    empreinte.className = "libelle mono";
+    empreinte.textContent = t("detail.appFingerprint", { start: a.fingerprint.slice(0, 16) });
+    texte.append(nom, empreinte);
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.className = "bouton bouton-icone";
+    retirer.setAttribute("aria-label", t("detail.removeApp", { package: a.package }));
+    retirer.append(icone("corbeille"));
+    retirer.addEventListener("click", async () => {
+      retirer.disabled = true;
+      try {
+        await invoke("remove_app_link", { target: cible, app: a });
+        annoncer(t("detail.appRemoved"));
+      } catch (err) {
+        signaler(err);
+      }
+      if (courant === e) await chargerApplications(e);
+    });
+    rang.append(texte, retirer);
+    liste.append(rang);
+  }
+  $("detail-applications").hidden = applications.length === 0;
 }
 
 function masquer() {
@@ -916,6 +1164,7 @@ function fermerFeuille(parHistorique) {
     if (!parHistorique) history.back();
   }
   feuilleRetour?.focus({ preventScroll: true });
+  f.dispatchEvent(new Event("feuille-fermee"));
 }
 
 window.addEventListener("popstate", () => {
@@ -1113,14 +1362,25 @@ $("suppression-retour").addEventListener("click", () => {
 
 // Back to the front: the core may have locked the vault, or been stopped by the system.
 document.addEventListener("visibilitychange", () => {
-  // Not while joining: the user leaves the application to copy the link.
-  if (!$("ecran-rejoindre").hidden) return;
-  // Nor while naming one more vault, for the same reason.
-  if (!$("ecran-nouveau").hidden) return;
-  // Nor under the fingerprint prompt of an erasure: its refusal stays on screen.
-  if (!$("ecran-suppression").hidden) return;
-  if (document.visibilityState === "visible") demarrer();
+  const visible = document.visibilityState === "visible";
+  // Not while joining: the user leaves the application to copy the link. Nor while naming one
+  // more vault, for the same reason. Nor under the fingerprint prompt of an erasure: its
+  // refusal stays on screen. Only a link received meanwhile is looked for (ADR 0098).
+  if (["rejoindre", "nouveau", "suppression"].some((e) => !$(`ecran-${e}`).hidden)) {
+    if (visible) void recevoirLien();
+    return;
+  }
+  // Nor on the organisation, whose fingerprint is read in another application, unless the
+  // vault locked meanwhile.
+  if (!$("ecran-organisation").hidden) {
+    if (visible) void reprendreOrganisation();
+    return;
+  }
+  if (visible) demarrer();
   else masquer();
 });
+
+// A link opened beside Hirzla (split screen) gives it the focus without hiding it first.
+window.addEventListener("focus", () => void recevoirLien());
 
 demarrer();

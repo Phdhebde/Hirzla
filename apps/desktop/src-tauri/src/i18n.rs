@@ -56,12 +56,8 @@ mod tests {
 
     /// Namespaces of the message keys: a string literal of the sources that starts with one
     /// of them, followed by a dot, is a key.
-    const NAMESPACES: [&str; 11] = [
-        "core.",
+    const NAMESPACES: [&str; 7] = [
         "error.",
-        "server.",
-        "method.",
-        "export.",
         "invalid.",
         "import.",
         "autotype.",
@@ -140,14 +136,20 @@ mod tests {
 
     #[test]
     fn messages_are_rendered_in_the_language_asked() {
-        assert_eq!(
-            CATALOG.fmt_in(Locale::Fr, "core.throttled", &[("seconds", &8)]),
-            "Trop d'essais. Réessayez dans 8 s."
-        );
-        assert_eq!(
-            CATALOG.fmt_in(Locale::En, "core.throttled", &[("seconds", &8)]),
-            "Too many attempts. Try again in 8 s."
-        );
+        for (l, text) in [
+            (Locale::Fr, "Perso : verrouillé"),
+            (Locale::En, "Perso: locked"),
+        ] {
+            let state = CATALOG.fmt_in(l, "tray.state_locked", &[]);
+            assert_eq!(
+                CATALOG.fmt_in(
+                    l,
+                    "tray.vault_row",
+                    &[("alias", &"Perso"), ("state", &state)]
+                ),
+                text
+            );
+        }
         assert_eq!(
             CATALOG.plural_in(Locale::Fr, "tray.tooltip_count", 2, &[("total", &3)]),
             "Hirzla : 2 coffres ouverts sur 3"

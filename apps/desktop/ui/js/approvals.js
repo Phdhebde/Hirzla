@@ -6,6 +6,7 @@ import { api } from "./api.js";
 import { announce, asApiError, busy, byId, confirmDialog, h, showError } from "./dom.js";
 import { actionText, fingerprintOrUnknown, grouped, keyState, memberLabel, ROLE_NAMES, when } from "./server-common.js";
 import { t, tp } from "./i18n.js";
+import { policyText } from "./organisation.js";
 
 /** @typedef {import("./api.js").RoleName} RoleName */
 /** @typedef {import("./api.js").Member} Member */
@@ -170,6 +171,8 @@ class SignDialog {
       byId("signer-cible").textContent = d.target
         ? t("server.withFingerprint", { name: memberLabel(d.target_name, d.target), fingerprint: fingerprintOrUnknown(d.target_fingerprint) })
         : t("server.sign.noTarget");
+      byId("signer-regles").replaceChildren(...(d.rules ? [policyText(d.rules)] : []));
+      for (const id of ["signer-regles", "signer-regles-titre"]) byId(id).hidden = !d.rules;
       byId("signer-detail").hidden = false;
       /** @type {HTMLButtonElement} */ (byId("signer-envoyer")).disabled = !d.can_sign;
       if (!d.can_sign) {
@@ -305,6 +308,8 @@ export class ApprovalsCard {
         ]),
         keyState(r.issuer_verified),
       ]),
+      // An organisation policy: its rules are read before anything is signed (ADR 0086 § 3).
+      r.rules ? policyText(r.rules) : null,
       h("p", {
         class: "demande-sous",
         text: tp("server.approvals.required", r.required),

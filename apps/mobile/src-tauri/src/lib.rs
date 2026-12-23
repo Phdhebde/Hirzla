@@ -12,14 +12,17 @@
 //! - [`native`]: the Kotlin layer (`HirzlaPlugin`): private directory, `BiometricPrompt`,
 //!   sensitive clipboard; never reachable from the web view;
 //! - [`commands`]: what the web view may ask, checked strictly;
-//! - [`error`]: refusals, in French, without detail useful to an attacker.
+//! - [`org`]: the organisation policy (ADR 0086);
+//! - [`error`]: refusals, without detail useful to an attacker;
+//! - [`i18n`]: the messages of the mobile applications alone, in five languages.
 
 #![deny(unsafe_code)]
 
 pub mod commands;
 pub mod native;
+pub mod org;
 // Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
-pub use hirzla_mobile_vaults::{error, link, vaults};
+pub use hirzla_mobile_vaults::{error, i18n, link, vaults};
 
 /// Whether the web view may show `url`: only the application's own pages, served by Tauri
 /// (`http(s)://tauri.localhost` on Android, `tauri://localhost` elsewhere).
@@ -49,6 +52,7 @@ pub fn run() -> Result<(), tauri::Error> {
         .plugin(native::plugin())
         .manage(commands::AppState::default())
         .invoke_handler(tauri::generate_handler![
+            commands::set_language,
             commands::app_status,
             commands::list_vaults,
             commands::select_vault,
@@ -64,13 +68,27 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::copy_field,
             commands::create_login,
             commands::enrol_start,
+            commands::invitation_take,
+            commands::invitation_server,
             commands::enrol_wait,
             commands::enrol_finish,
             commands::enrol_cancel,
             commands::server_sync,
             commands::device_code,
+            org::org_overview,
+            org::org_create,
+            org::org_confirm,
+            org::org_management,
+            org::org_find,
+            org::org_set_kind,
+            org::org_remove_expired,
+            org::org_propose,
+            org::org_respond,
+            org::org_proceed,
             commands::autofill_request,
             commands::autofill_fill,
+            commands::list_app_links,
+            commands::remove_app_link,
             commands::autofill_cancel,
             commands::autofill_state,
             commands::autofill_settings,

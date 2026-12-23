@@ -46,6 +46,9 @@ export function showError(box, message) {
   const p = box.querySelector("p");
   if (p) p.textContent = message ?? "";
   box.hidden = !message;
+  // A refusal at the end of a long form or dialog is brought into view; one already in
+  // view does not move anything.
+  if (message) box.scrollIntoView({ block: "nearest" });
 }
 
 /**
@@ -62,6 +65,14 @@ export function announce(text, ms = 4000) {
     item.classList.add("sortie");
     setTimeout(() => item.remove(), 150);
   }, ms);
+}
+
+/**
+ * Removes every announcement at once. An announcement may name a secret, a locker or a
+ * member: none of them stays on a screen that no longer shows the vault.
+ */
+export function clearAnnouncements() {
+  byId("annonces").replaceChildren();
 }
 
 /**

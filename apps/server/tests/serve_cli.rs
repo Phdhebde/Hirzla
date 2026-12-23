@@ -150,6 +150,7 @@ fn invalid_bounds_are_refused_before_starting() {
         (&["--admin-max-connections", "0"], "cannot be zero"),
         (&["--auth-timeout", "0"], "cannot be zero"),
         (&["--auth-timeout", "5"], "10 to 3600 seconds"),
+        (&["--audit-file-max-mib", "0"], "1 to 1024 MiB"),
         (&["--max-connections", "abc"], "whole number"),
         (
             &["--max-connections", "16", "--max-per-source", "32"],
@@ -169,4 +170,21 @@ fn invalid_bounds_are_refused_before_starting() {
     args.extend(["--max-connections".to_owned(), "0".to_owned()]);
     let err = refused(&args);
     assert!(err.contains("cannot be zero"), "{err}");
+}
+
+/// The reader of standard error (a supervisor, a log pipeline) may leave: a line that cannot
+/// be written never stops the server.
+#[test]
+fn a_closed_standard_error_stops_nothing() {
+    for args in [&["--version"][..], &["admin", "aide"]] {
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let status = Command::new(env!("CARGO_BIN_EXE_hirzlad"))
+            .args(args)
+            .stdin(Stdio::null())
+            .stderr(writer)
+            .status()
+            .unwrap();
+        assert!(status.success(), "{args:?}: {status}");
+    }
 }

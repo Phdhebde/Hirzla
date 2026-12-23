@@ -104,7 +104,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Écrans « Organisation » dans l'application | Pas encore disponible | Spécifiés (`docs/api-locale.md` § 27.5) |
 | Groupes et droits par secret | Pas encore disponible | Spécifiés (ADR 0020), sans interface ni commande |
 | Journal du casier visible par l'Auditeur | Pas encore disponible | Aucun écran |
-| Accord d'un appareil avant descellement | Pas encore disponible | ADR 0084 au statut « proposé » |
+| Accord d'un appareil avant descellement | Pas encore disponible | ADR 0084 accepté, pas encore codé |
 | Effacer un casier chez un membre retiré | Pas encore disponible | Point ouvert de l'ADR 0089 |
 | Quitter le serveur quand on supprime le coffre | Pas encore disponible | ADR 0091, partie B |
 | Export chiffré d'un casier partagé | Pas encore disponible | Refusé par le noyau |

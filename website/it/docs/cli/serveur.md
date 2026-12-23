@@ -1,5 +1,5 @@
 ---
-title: Server, dispositivi e approvazioni da riga di comando
+title: Server e dispositivi da riga di comando
 description: "Collegare una cassaforte a un server hirzlad con la CLI: invito, sincronizzazione, armadietti condivisi e ruoli, approvazioni, quarantena, dispositivi."
 ---
 

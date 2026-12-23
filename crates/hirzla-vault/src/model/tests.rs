@@ -129,6 +129,49 @@ fn an_operation_over_the_item_budget_is_refused() {
 }
 
 #[test]
+fn a_sealed_payload_over_the_item_budget_is_refused() {
+    let with = |n: usize| {
+        SealedPayload {
+            kind: KIND_SECRET_PUT,
+            lamport: 1,
+            deps: Vec::new(),
+            wall_ms: 0,
+            content: Some(Value::Array(vec![
+                Value::Array(vec![Value::Uint(0); n / 2]),
+                Value::Array(vec![Value::Uint(0); n - n / 2]),
+            ])),
+        }
+        .encode()
+        .unwrap()
+    };
+    let around = items(&cbor::decode(&with(0)).unwrap());
+    let fits = MAX_PAYLOAD_ITEMS - around;
+    assert!(SealedPayload::decode(&with(fits)).is_ok());
+    let over = with(fits + 1);
+    // Far below the size limit of an operation: only the count refuses it.
+    assert!(over.len() < MAX_OPERATION_LEN / 3);
+    assert_eq!(SealedPayload::decode(&over).err(), Some(CborError::Limit));
+}
+
+#[test]
+fn a_payload_needs_a_map_with_known_keys() {
+    for v in [
+        Value::Array(Vec::new()),
+        Value::map(vec![(5, Value::Null)]),
+        Value::map(vec![
+            (1, Value::Uint(1)),
+            (2, Value::Uint(1)),
+            (3, Value::Array(Vec::new())),
+            (4, Value::Uint(0)),
+            (5, Value::Null),
+            (6, Value::Null),
+        ]),
+    ] {
+        assert!(SealedPayload::decode(&cbor::encode(&v).unwrap()).is_err());
+    }
+}
+
+#[test]
 fn payload_dependencies_must_be_sorted() {
     let p = SealedPayload {
         kind: KIND_SECRET_PUT,

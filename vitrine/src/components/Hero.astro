@@ -2,7 +2,7 @@
 /**
  * Home hero. The vault image (rendered from the 3D scene, AVIF + WebP) is the default; the
  * live scene replaces it only when src/scripts/hero.ts decides the device can run it. The
- * scene is decorative: its text equivalent is the visually hidden paragraph below.
+ * scene has a text equivalent: the alt of the poster, then the visually hidden paragraph below.
  */
 import { Picture } from 'astro:assets';
 import poster from '../assets/coffre-scelle.png';
@@ -34,7 +34,7 @@ const h = t(lang).hero;
       </div>
       <div class="heros-visuel">
         <div class="scene-3d" data-scene>
-          <Picture src={poster} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 760, 1100]}
+          <Picture src={poster} alt={h.illustrationAlt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 760, 1100]}
             sizes="(min-width: 64rem) 560px, 90vw" loading="eager" fetchpriority="high" class="affiche" />
         </div>
         <p class="etat etat-scelle etat-coffre" data-etat-coffre aria-hidden="true">{h.sealed}</p>

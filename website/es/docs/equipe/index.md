@@ -101,9 +101,7 @@ su confirmación.
 Con un enlace o una huella introducida, el núcleo rechaza la conexión: «Empreinte inattendue :
 elle ne correspond pas à la clé présentée. Rien n'a été enregistré ni envoyé. Vérifiez
 l'empreinte auprès de son détenteur par un autre canal ; si elle est exacte, quelqu'un
-s'interpose peut-être entre vous et le serveur.» (*huella inesperada: no corresponde a la clave
-presentada; no se ha guardado ni enviado nada; verifique la huella con su titular por otro
-canal; si es correcta, quizá alguien se interpone entre usted y el servidor*).
+s'interpose peut-être entre vous et le serveur.» (*Huella inesperada: no corresponde a la clave presentada. No se ha guardado ni enviado nada. Verifique la huella con su titular por otro canal; si es correcta, puede que alguien se esté interponiendo entre usted y el servidor.*).
 
 ![Rechazo Empreinte inattendue: no se ha guardado ni enviado nada](/assets/captures/empreinte-inattendue-clair.webp){ .capture width="1600" height="1031" loading="lazy" }
 

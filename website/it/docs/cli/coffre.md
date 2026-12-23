@@ -1,5 +1,5 @@
 ---
-title: Casseforti, sblocco e recupero da riga di comando
+title: Casseforti e recupero da riga di comando
 description: "Creare, sbloccare e bloccare una cassaforte per password con hirzla: più casseforti, Windows Hello, Touch ID, FIDO2, kit di recupero."
 ---
 
@@ -109,7 +109,7 @@ hirzla settings --verrouillage 600 --presse-papiers 15
 ### `passwd` { #passwd }
 
 Cambia la password principale. Viene richiesta la password attuale, poi la nuova due volte
-(almeno 12 caratteri quando viene digitata al terminale).
+(almeno 12 caratteri).
 
 ```text
 hirzla passwd
@@ -222,7 +222,7 @@ hirzla recovery remove
 | --- | --- |
 | `recovery status` | «Kit id : T parts sur N rouvrent le coffre.» (*Kit id: T frammenti su N sbloccano di nuovo la cassaforte.*), oppure l'assenza di kit. |
 | `recovery create T N DOSSIER` | Crea un kit di N frammenti (al massimo 16) di cui T sono sufficienti (almeno 2). Scrive i file `hirzla-part-<kit>-<i>.hirzla-part` in DOSSIER, leggibili solo da Lei, senza mai sovrascrivere un file. Un kit precedente smette di funzionare. |
-| `recovery unlock PART…` | Sblocca la cassaforte con T frammenti, poi chiede due volte una nuova password principale (almeno 12 caratteri al terminale). Avvia il nucleo se necessario. |
+| `recovery unlock PART…` | Sblocca la cassaforte con T frammenti, poi chiede due volte una nuova password principale (almeno 12 caratteri). Avvia il nucleo se necessario. |
 | `recovery remove` | Rimuove il kit: i suoi frammenti non sbloccano più la cassaforte. |
 
 ```sh

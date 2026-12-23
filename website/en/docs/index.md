@@ -1,6 +1,6 @@
 ---
-title: Post-quantum password vault, open source and offline
-title_seo: Hirzla · Post-quantum password vault, open source and offline
+title: Post-quantum password vault, open source, offline
+title_seo: Hirzla · Post-quantum password vault, open source, offline
 description: "Hirzla, an open source password manager (AGPL-3.0) for Windows, macOS and Linux: hybrid post-quantum encryption, offline or self-hosted."
 hide:
   - navigation

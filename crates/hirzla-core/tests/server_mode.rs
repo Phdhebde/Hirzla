@@ -184,6 +184,7 @@ impl Server {
             )
             .unwrap(),
             late_retention: hirzla_server::core::LateRetention::DEFAULT,
+            audit_file_max: hirzla_server::audit::AuditFileMax::DEFAULT,
         })
         .expect("server starts");
         let roots = || tls::roots(tls::load_certs(&pki.ca).unwrap()).unwrap();
@@ -797,6 +798,108 @@ fn a_shared_secret_is_matched_and_filled_on_its_exact_host() {
             filled_password(m, (locker, secret), "https://www.instagram.com"),
             Err(ErrorCode::NotFound)
         );
+    }
+}
+
+/// Application links in a shared locker (version 21, ADR 0092 § 3): the link written by a
+/// member who edits reaches the others, who are then matched and filled for exactly that
+/// application; a reader cannot write one.
+#[test]
+fn a_shared_secret_is_matched_and_filled_in_its_linked_application() {
+    use hirzla_core::proto::SetChanges;
+    use hirzla_vault::secret::{AppLink, AppPlatform};
+    let tmp = tempdir();
+    let (_server, mut members, locker) = joined(tmp.path(), &["alice", "bob"]);
+    let bob_id = members[1].id;
+    let bob_fp = members[1].fingerprint.clone();
+    let app = |byte: u8| AppLink {
+        platform: AppPlatform::Android,
+        id: "com.instagram.android".to_owned(),
+        fingerprint: [byte; 32],
+    };
+    let link = |m: &mut Member, id: Id16, add: Vec<AppLink>, remove: Vec<AppLink>| {
+        m.core.handle(Request::Update {
+            selector: Selector::Id { locker, id },
+            set: Vec::new(),
+            clear: Vec::new(),
+            sets: SetChanges {
+                add_apps: add,
+                remove_apps: remove,
+                ..SetChanges::default()
+            },
+        })
+    };
+    let matched_app = |m: &mut Member, a: &AppLink| match m
+        .core
+        .handle(Request::MatchApp { app: a.clone() })
+    {
+        Ok(Reply::Matches(entries)) => entries.iter().map(|e| (e.locker, e.id)).collect::<Vec<_>>(),
+        other => panic!("unexpected {other:?}"),
+    };
+    let filled_in = |m: &mut Member, id: Id16, a: &AppLink| match m.core.handle(Request::FillApp {
+        locker,
+        id,
+        app: a.clone(),
+    }) {
+        Ok(Reply::Filled { password, .. }) => Ok(password.to_string()),
+        Ok(other) => panic!("unexpected {other:?}"),
+        Err(e) => Err(e.code),
+    };
+    let links = |m: &mut Member, id: Id16| match m.core.handle(Request::ReadApps {
+        selector: Selector::Id { locker, id },
+    }) {
+        Ok(Reply::Apps(a)) => a,
+        other => panic!("unexpected {other:?}"),
+    };
+
+    let alice = &mut members[0];
+    let Reply::Created { id: secret, .. } = alice
+        .core
+        .handle(Request::Create {
+            locker: Some(locker),
+            secret_type: SecretType::Password,
+            fields: vec![
+                (Field::Title, ApiValue::Text(z("Instagram"))),
+                (Field::Username, ApiValue::Text(z("moi"))),
+                (Field::Password, ApiValue::Text(z("mot-de-passe-partage"))),
+            ],
+            urls: Vec::new(),
+            tags: Vec::new(),
+        })
+        .unwrap()
+    else {
+        panic!("created expected");
+    };
+    grant(alice, locker, bob_id, Role::Reader, Some(&bob_fp)).unwrap();
+    link(alice, secret, vec![app(1)], Vec::new()).unwrap();
+    assert!(alice.sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+
+    for m in members.iter_mut() {
+        assert_eq!(matched_app(m, &app(1)), vec![(locker, secret)]);
+        assert!(links(m, secret) == [app(1)]);
+        assert_eq!(
+            filled_in(m, secret, &app(1)).unwrap(),
+            "mot-de-passe-partage"
+        );
+        // The same package under another signing key gets nothing.
+        assert!(matched_app(m, &app(2)).is_empty());
+        assert_eq!(filled_in(m, secret, &app(2)), Err(ErrorCode::NotFound));
+    }
+
+    // A reader cannot link an application: his copy and the others' stay as they were.
+    assert!(link(&mut members[1], secret, vec![app(2)], Vec::new()).is_err());
+    assert!(links(&mut members[1], secret) == [app(1)]);
+    assert!(matched_app(&mut members[1], &app(2)).is_empty());
+
+    // Removed by the member who edits: gone for the reader after synchronisation.
+    link(&mut members[0], secret, Vec::new(), vec![app(1)]).unwrap();
+    assert!(members[0].sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+    for m in members.iter_mut() {
+        assert!(matched_app(m, &app(1)).is_empty());
+        assert!(links(m, secret).is_empty());
+        assert_eq!(filled_in(m, secret, &app(1)), Err(ErrorCode::NotFound));
     }
 }
 
@@ -2957,6 +3060,15 @@ fn a_second_device_is_enrolled_through_the_server() {
             Err(ServerCode::FingerprintMismatch)
         );
     }
+    // A master password under the floor too: another one can still be given.
+    assert_eq!(
+        phone.handle_server(ServerRequest::DeviceEnrolFinish {
+            password: z("onze-lettre"),
+            kdf: None,
+            fingerprint: alice.fingerprint.clone(),
+        }),
+        Err(ServerCode::General(ErrorCode::PasswordTooShort))
+    );
     assert!(!phone_vault.exists());
     // The fingerprint as shown, grouped and in lower case, is accepted.
     phone
@@ -3154,7 +3266,7 @@ fn a_second_device_is_enrolled_through_the_server() {
 // -----------------------------------------------------------------------------------------
 
 use hirzla_access::org_policy::{AccountKind, OrgRules, Rules, RULE_AUTO_LOCK_MAX};
-use hirzla_core::org::proto::{OrgReply, OrgRequest, PolicyView};
+use hirzla_core::org::proto::{offer_rules, OrgReply, OrgRequest, PolicyView};
 
 fn org(m: &mut Member, r: OrgRequest) -> Result<OrgReply, ServerCode> {
     m.core.handle_org(r)
@@ -3256,6 +3368,10 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
     );
     assert_eq!(v.rules, hirzla_access::org_policy::default_rules());
     assert!(v.forced.is_empty());
+    assert_eq!(
+        org(alice, OrgRequest::OrgRulesRead),
+        refused(ErrorCode::Unauthorized)
+    );
     assert_eq!(
         org(alice, OrgRequest::AccountKindList),
         refused(ErrorCode::Unauthorized)
@@ -3405,17 +3521,33 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
         Err(ServerCode::QuorumNotMet(1, 2))
     );
     assert_eq!(
-        org(carol, OrgRequest::OrgPolicyPropose { rules }),
+        org(
+            carol,
+            OrgRequest::OrgPolicyPropose {
+                rules: rules.clone()
+            }
+        ),
         refused(ErrorCode::Unauthorized)
     );
     bob.sync();
     // Carol is only a reader there: she cannot approve.
     assert_eq!(approve(carol, &q.offer), Err(ServerCode::Forbidden));
+    // Bob is shown the rules before he signs; nothing is in force yet.
+    assert_eq!(offer_rules(&q.offer), Some(rules.clone()));
+    assert_eq!(
+        org(bob, OrgRequest::OrgRulesRead),
+        Ok(OrgReply::Rules(None))
+    );
     let token = approve(bob, &q.offer).unwrap();
     collect(alice, &token).unwrap();
     alice
         .server(ServerRequest::QuorumApply { request: q.request })
         .unwrap();
+    // The whole policy, for whoever holds a role in the policy locker.
+    assert_eq!(
+        org(alice, OrgRequest::OrgRulesRead),
+        Ok(OrgReply::Rules(Some(rules.clone())))
+    );
 
     // Carol synchronises: the rules of her kind apply, her local settings are not changed.
     carol.sync();

@@ -29,16 +29,15 @@ Ces ADR ne sont pas, ou pas entièrement, tranchés :
 | --- | --- | --- |
 | 0050 | Périmètre de l'évaluation CSPN | proposé |
 | 0060 | Allocateur verrouillé et effacé pour le noyau | proposé, rien n'est codé |
-| 0082 | Modifier les adresses et les étiquettes | proposé dans le fichier, alors que la fonction est livrée depuis la 1.2.0 |
 | 0083 | Signature de l'application Android | proposé |
-| 0084 | Accord d'un appareil avant descellement | proposé, rien n'est codé |
 | 0091 | Supprimer un coffre, partie B (départ du serveur) | partie A acceptée et livrée, partie B proposée |
 | 0093 | Quotas et arrêt de `hirzlad` | proposé ; points 1 à 3, 6 et 7 codés, points 4 et 5 à trancher |
-| 0097 | Code non branché, preuve de cohérence, longueur du mot de passe maître | proposé, rien n'est codé |
+| 0097 | Code non branché, preuve de cohérence, longueur du mot de passe maître | point 4 (12 caractères, tenus par le noyau) accepté et codé ; points 1 à 3 proposés |
+| 0098 | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | accepté et codé ; ouverture par l'appareil photo et lecture d'un code dense **non vérifiées** sur un téléphone réel |
 
 Accepté avec réserve : 0011 et 0088 « sur le principe » ; 0051 à 0056 et 0061 « recommandation
 implémentée, à confirmer par le mainteneur ». Accepté mais non codé : 0017, 0022 (transport
-TLS), 0029, 0030.
+TLS), 0029, 0030, 0084.
 
 ## Tous les ADR
 
@@ -120,9 +119,9 @@ TLS), 0029, 0030.
 | [0079](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0079-cles-d-acces-passkeys.md) | Clés d'accès (passkeys) : calcul dans le noyau, API locale v14 et extension | accepté | Le noyau signe les défis ; mode désactivé par défaut dans l'extension. |
 | [0080](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0080-application-android.md) | Application Android | accepté | Tauri 2 et service `:core` séparé ; en développement. |
 | [0081](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0081-enrolement-d-un-appareil.md) | Enrôlement d'un appareil par le serveur | accepté | Rendez-vous adressé par le code de contrôle ; chaque appareil garde son casier personnel. |
-| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modifier les adresses et les étiquettes d'un secret : API locale v15 | **proposé** (fonction livrée en 1.2.0) | Adresses web et étiquettes modifiables. |
+| [0082](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0082-modifier-les-adresses-et-les-etiquettes.md) | Modifier les adresses et les étiquettes d'un secret : API locale v15 | accepté (fonction livrée en 1.2.0) | Adresses web et étiquettes modifiables. |
 | [0083](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0083-signature-de-l-application-android.md) | Signature et livraison de l'application Android | **proposé** | Clé de signature Android dédiée. |
-| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Accord d'un appareil avant le descellement, réveil par le serveur | **proposé** (un point tranché le 2026-11-26) | Un second appareil approuve chaque descellement. |
+| [0084](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0084-accord-d-un-appareil-avant-descellement.md) | Accord d'un appareil avant le descellement, réveil par le serveur | accepté, rien n'est codé | Un second appareil approuve chaque descellement. |
 | [0085](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0085-plusieurs-coffres-par-appareil.md) | Plusieurs coffres par appareil, un noyau par coffre | accepté | Jusqu'à 16 coffres, chacun avec son noyau. |
 | [0086](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0086-types-de-compte-et-politique-d-organisation.md) | Types de compte, politique d'organisation, appareils d'approbation | accepté (2026-12-03) | Types de compte et politique signés par les propriétaires de l'organisation ; lot A livré en 2.3.0. |
 | [0087](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0087-coffre-lie-au-poste.md) | Coffre lié au poste : mot de passe combiné au matériel | accepté (option C) | Le mot de passe seul n'ouvre plus le coffre ; macOS et Android d'abord. |
@@ -135,7 +134,10 @@ TLS), 0029, 0030.
 | [0094](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0094-mise-a-jour-depuis-une-source-configuree.md) | Mise à jour depuis une source configurée | accepté (2026-12-08) | Désactivée par défaut ; avis de version signé par la clé d'éditeur ; livrée en 2.3.0. |
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence : AGPL 3.0 ou ultérieure seule, fin de la licence commerciale | accepté (2026-12-12), remplace 0074 | Une seule licence ; CLA conservé. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Langues de l'interface | accepté (2026-12-12) | Français, anglais, espagnol, italien, allemand ; livré en 2.3.0, applications mobiles en français. |
-| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Code spécifié mais non branché, preuve de cohérence et longueur du mot de passe maître | **proposé** | Sortir des builds le code sans appelant, fixer 12 caractères minimum dans le noyau. |
+| [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Code spécifié mais non branché, preuve de cohérence et longueur du mot de passe maître | **accepté en partie** | Sortir des builds le code sans appelant, fixer 12 caractères minimum dans le noyau. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | accepté | L'appareil photo lit le code QR du poste et ouvre Hirzla, lien prérempli. |
+| [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Lire la boîte aux lettres avant `Auth` sans la vider | accepté (2026-12-23) | Un pair non authentifié ne peut plus retirer le message d'un appareil. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Journal d'audit du serveur : rotation et échecs regroupés | accepté (2026-12-23) | Le journal change de fichier au-delà d'une taille ; un inconnu ne peut plus le remplir. |
 
 ## Trous de numérotation
 

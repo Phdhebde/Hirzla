@@ -69,20 +69,23 @@ import { t } from "./i18n.js";
  *   verified: boolean }} Member
  * @typedef {{ me: string, members: Member[], grantable: RoleName[], grant_refusal: Refusal | null,
  *   quorum: number | null }} Members
- * @typedef {"owner_removal" | "owner_role_change" | "policy"} QuorumActionName
+ * @typedef {"owner_removal" | "owner_role_change" | "policy" | "org_policy"} QuorumActionName
+ * @typedef {import("./organisation.js").KindLines} KindLines  Rules proposed, for an organisation policy.
  * @typedef {{ request: string, locker: string, action: QuorumActionName, target: string | null,
  *   role: RoleName | null, quorum: number | null, counted: string[], required: number, offer: string,
- *   created_ms: number, sent_ms: number | null, declined: string[], queued: number }} QuorumRequest
+ *   created_ms: number, sent_ms: number | null, declined: string[], queued: number,
+ *   rules: KindLines[] | null }} QuorumRequest
  * @typedef {{ member: string, name: string, fingerprint: string, verified: boolean }} FoundMember
  * @typedef {{ members: FoundMember[], more: boolean }} MemberSearch
  * @typedef {{ request: string, locker: string, name: string | null, action: QuorumActionName, target: string | null,
  *   target_fingerprint: string | null, target_name: string | null, target_verified: boolean, role: RoleName | null,
  *   quorum: number | null, issuer: string, issuer_fingerprint: string | null, issuer_name: string | null,
- *   issuer_verified: boolean, can_sign: boolean, required: number, received_ms: number, offer: string }} ReceivedRequest
+ *   issuer_verified: boolean, can_sign: boolean, required: number, received_ms: number, offer: string,
+ *   rules: KindLines[] | null }} ReceivedRequest
  * @typedef {{ locker: string, name: string | null, action: QuorumActionName, target: string | null,
  *   target_fingerprint: string | null, role: RoleName | null, quorum: number | null, issuer: string,
  *   issuer_fingerprint: string | null, can_sign: boolean, target_name: string | null,
- *   issuer_name: string | null }} Inspected
+ *   issuer_name: string | null, rules: KindLines[] | null }} Inspected
  * @typedef {{ op_id: string, member: string, device: string, cause: "removal" | "fork", class: "data" | "control",
  *   wall_ms: number | null, title: string | null, secret: string | null, received_ms: number,
  *   due_ms: number }} QuarantinedOp
@@ -421,6 +424,19 @@ export const api = {
   quorumInbox: () => call("quorum_inbox"),
   /** @param {string} locker @param {string} request @param {boolean} accept @returns {Promise<string | null>} */
   quorumRespond: (locker, request, accept) => call("quorum_respond", { locker, request, accept }),
+  // Organisation policy (local API versions 18 and 22, ADR 0086): the types and the screen are
+  // those of organisation.js.
+  /** @type {import("./organisation.js").OrgApi} */
+  organisation: {
+    overview: () => call("org_overview"),
+    create: () => call("org_create"),
+    confirm: (fingerprint) => call("org_confirm", { fingerprint }),
+    management: () => call("org_management"),
+    find: (text) => call("org_find", { text }),
+    setKind: (member, kind, notAfterMs) => call("org_set_kind", { member, kind, not_after_ms: notAfterMs }),
+    removeExpired: (member) => call("org_remove_expired", { member }),
+    propose: (kinds) => call("org_propose", { kinds }),
+  },
   /** @param {string} locker @returns {Promise<Quarantine>} */
   quarantineList: (locker) => call("quarantine_list", { locker }),
   /** @param {string} locker @param {string[]} ops @param {boolean} accept @returns {Promise<void>} */

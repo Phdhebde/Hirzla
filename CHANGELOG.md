@@ -10,15 +10,169 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+## [2.4.0] — 2026-12-23
+
+### À lire avant de mettre à jour
+
+- **Mettez à jour tous les postes d'un casier partagé** avant d'y ajouter un fichier joint ou d'y
+  enregistrer une application. Le format du coffre passe en version 5 à la première liaison
+  d'application et en version 6 au premier fichier joint ajouté. Ce passage est **sans retour** :
+  une version 2.3.0 ou antérieure n'ouvre plus ce coffre. Un coffre sans l'un ni l'autre garde
+  sa version. Faites une sauvegarde avant la mise à jour.
+- **Serveur** : mettez à jour `hirzla-audit-verify` en même temps que `hirzlad`, et prévoyez
+  l'archivage des journaux d'audit fermés, que le serveur ne supprime jamais.
+- **Scripts** : un nouveau mot de passe maître de moins de 12 caractères est refusé, et le texte
+  de certains messages de `hirzla` a changé ; les codes de sortie restent les mêmes.
+- Les écrans « Organisation » et l'ouverture par le code QR sur Android n'ont pas encore été
+  essayés sur un téléphone réel.
+
+### Fichiers joints et format du coffre (ADR 0093, 0100, 0101)
+
+- La référence d'un **fichier joint** porte maintenant l'empreinte de son contenu : un contenu
+  remplacé par une autre personne du casier est refusé à la lecture (HIR-27). C'est la
+  **version 6** du format. Un coffre y passe au premier fichier joint ajouté (import KeePass ou
+  import d'un casier) ; une version antérieure de Hirzla ne l'ouvre plus ensuite. Les coffres
+  existants s'ouvrent sans changement.
+- **Casiers partagés** : mettez à jour tous les postes. Un poste plus ancien ne voit pas les
+  modifications d'un secret qui porte un tel fichier joint.
+- Serveur : seuls les rôles qui écrivent peuvent déposer un fichier joint. Quota de 1 Gio par
+  casier (4 Gio avant) et de 4 Gio pour tout le serveur (HIR-30).
+- Le contenu d'une opération reçue est décodé dans une limite fixe : un membre d'un casier
+  partagé ne peut plus faire réserver autant de mémoire aux postes des autres (HIR-33).
+
+### Mot de passe maître : 12 caractères au moins, tenus par le noyau (ADR 0097)
+
+- Le noyau refuse un **nouveau** mot de passe maître de moins de 12 caractères, à la création
+  d'un coffre, à l'inscription d'un appareil, au changement de mot de passe et au recouvrement,
+  quel que soit le client. Un coffre existant s'ouvre toujours avec son mot de passe (HIR-71).
+- **Scripts** : `hirzla init`, `passwd`, `coffres creer`, `coffres rejoindre`,
+  `coffres enroler` et `recovery unlock` refusent désormais un mot de passe plus court lu sur
+  l'entrée standard.
+- API locale version 20 : erreur 18 `PasswordTooShort`.
+
+### Messages de refus
+
+- Un même refus se dit maintenant **de la même façon** dans la ligne de commande, l'application
+  de bureau, Android et iOS, dans les cinq langues. Un script qui lisait le texte des messages de
+  `hirzla` doit être revu ; les codes de sortie ne changent pas (HIR-59).
+
+### Organisation : écrans sur le poste, Android et iOS (ADR 0086, HIR-39)
+
+- Écran **« Organisation »** en mode Serveur : type du compte, échéance, règles appliquées,
+  empreinte du casier de politique et sa confirmation. Sur le poste, dans la page Serveur ; sur
+  un téléphone, dans les réglages.
+- Un réglage que l'organisation impose est **grisé**, avec « Imposé par l'organisation ». Votre
+  propre réglage est gardé et reprend effet si la règle tombe.
+- Un propriétaire du casier de politique fixe le type et l'échéance de chaque compte, retire
+  un compte échu des casiers partagés et propose une politique depuis un formulaire. La ligne de
+  commande reste possible.
+- Avant d'approuver une politique, l'application et `hirzla` affichent **toutes les règles
+  proposées**, type de compte par type de compte.
+- API locale version 22 : `OrgRulesRead`, la politique en vigueur pour tous les types.
+
 ### Application de poste
 
+- Passe d'interface (HIR-75) :
+  - en mode Serveur, la **fenêtre entière ne défile plus** : seule la page Serveur défile ;
+  - à la **taille minimale de la fenêtre**, la fiche d'un secret tient dans sa colonne :
+    titre plus petit, libellé au-dessus de la valeur, boutons qui restent dans la fenêtre ;
+  - en mode Serveur, la **barre du haut** garde un champ de recherche utilisable : ses
+    boutons deviennent des icônes plus tôt, l'état du serveur est une vraie pastille, rouge
+    quand l'empreinte reste à confirmer ;
+  - dans un **dialogue long** (nouveau secret, modification), le titre et les boutons
+    restent en place et le refus s'affiche juste au-dessus des boutons ;
+  - les champs, leurs aides et leurs boutons sont **espacés régulièrement** dans la page
+    Serveur, les réglages et plusieurs dialogues ;
+  - un refus du lien d'invitation, de l'adresse ou de l'empreinte du serveur **disparaît dès
+    que vous corrigez la saisie**.
+- Une **annonce** (« Mot de passe de … copié », par exemple) ne reste plus à l'écran quand
+  le coffre se verrouille : elle pouvait y laisser le titre d'un secret quelques secondes
+  (HIR-81).
 - Les **sites** affichés dans la fiche d'un secret sont cliquables : un clic ouvre, dans le
   navigateur du système, la première adresse `http` ou `https` du secret sur ce site (HIR-48).
+
+### Extension
+
+- La fenêtre de l'extension et celle des clés d'accès suivent la **charte** de l'application
+  (HIR-75) : polices Space Grotesk et JetBrains Mono embarquées, boutons en pilule, action
+  principale en Fonte et non plus en Braise, cartes à fond gris sans bordure, survol et focus
+  en gris neutre, thème sombre sur fond Fonte avec le logo qui s'y lit.
+- La fenêtre tient dans la **hauteur que le navigateur lui accorde** : l'en-tête, le site et
+  le bouton du bas restent en place, le reste défile. Le formulaire d'enregistrement s'affiche
+  seul, ses boutons toujours visibles.
+- Un coffre verrouillé ou à créer s'annonce comme un **état**, plus comme une alerte ; avec
+  plusieurs coffres, « Ouvrir Hirzla » vient après la phrase qui l'explique et n'est plus une
+  seconde action principale.
+- Sans l'hôte ou le noyau, le générateur n'est plus proposé ; le réglage des clés d'accès ne
+  reste que si le mode est activé, pour pouvoir le désactiver.
+- La politique de sécurité du contenu des pages de l'extension gagne `font-src 'self'`, pour
+  ses seules polices embarquées. Aucune ressource distante n'est chargée.
 
 ### Application Android
 
 - L'interface existe en **français, anglais, espagnol, italien et allemand** et suit la langue
-  du téléphone (HIR-63).
+  du téléphone (HIR-63), messages de refus et demandes d'empreinte compris (HIR-59).
+- **Saisie automatique dans une application** (ADR 0092 § 3, HIR-32) : après un remplissage
+  confirmé, la case « Enregistrer l'application *Nom* (*paquet*) pour ce secret » range
+  l'application dans le secret, par son nom de paquet et l'empreinte de son certificat de
+  signature. La fois suivante, le secret est proposé en tête et rempli sur un seul geste. La
+  fiche du secret liste les applications enregistrées et permet de les retirer.
+- Une application dont le formulaire peut être une page web (navigateur, vue web) n'est
+  jamais enregistrée : l'avertissement reste à chaque remplissage.
+- Le service de saisie automatique refuse un formulaire dont l'identifiant et le mot de
+  passe n'appartiennent pas à la même page, et une réponse ne va plus à une demande qui a
+  remplacé celle que vous aviez à l'écran.
+- **Rejoindre un compte par le code QR** (ADR 0098, HIR-19) : Hirzla se déclare au système pour
+  ouvrir les liens `hirzla-invitation:`. L'appareil photo qui lit le code affiché par le poste
+  peut alors ouvrir « Rejoindre mon compte », lien prérempli ; rien ne part avant
+  « Continuer ». Non vérifié sur un téléphone réel : si l'appareil photo ne propose pas Hirzla,
+  copiez le texte lu et collez-le, comme avant.
+- « Rejoindre mon compte » affiche l'adresse du serveur désigné par le lien, collé ou reçu.
+- Passe d'interface (HIR-75) :
+  - l'écran **« Supprimer ce coffre »** se lit depuis le haut, comme les autres formulaires ;
+  - une **action destructrice** est une pilule à contour rouge, plus un simple texte ;
+  - avec plusieurs coffres, le **nom du coffre** garde sa place dans la barre d'un petit
+    téléphone, et sa pastille a la hauteur d'un doigt ;
+  - une **recherche sans résultat** le dit (« Aucun secret ne correspond à cette
+    recherche. ») au lieu d'inviter à ajouter un premier identifiant ;
+  - un secret **sans identifiant** n'affiche plus de ligne « Identifiant » vide avec un
+    bouton de copie.
+
+### Serveur `hirzlad`
+
+- **Rotation du journal d'audit** (ADR 0102, HIR-28) : au-delà de 64 Mio
+  (`--audit-file-max-mib`, 1 à 1 024), `audit/server.log` est fermé sous le nom
+  `server-<date>-<identifiant>.log` et un nouveau journal lui fait suite. Le serveur ne supprime
+  jamais un fichier fermé : archivez-les hors du serveur. Un script qui ne lit que `server.log`
+  doit aussi lire les fichiers fermés ; les séquences repartent à 0 dans chaque fichier.
+- **Échecs d'authentification regroupés** : au-delà de 8 en 10 minutes pour une même source ou
+  un même appareil, ils sont comptés dans un seul événement, `authentication_failures_grouped`
+  (4) ou `admin_login_failures_grouped` (46). Un inconnu ne peut plus remplir le journal.
+- `hirzla-audit-verify` accepte plusieurs journaux, du plus ancien au plus récent, et vérifie que
+  chacun continue le précédent. **Mettez-le à jour avec le serveur** : une version antérieure
+  refuse un journal qui contient les nouveaux événements.
+- **TLS** : le canal des appareils négocie d'abord `SecP384r1MLKEM1024` (P-384 et ML-KEM-1024),
+  conforme à l'avis de l'ANSSI du 18 décembre 2026 sur les courbes d'au moins 384 bits.
+  `X25519MLKEM768` reste accepté pour les postes en version 2.3.0 ou antérieure.
+- **Boîte aux lettres** (ADR 0099, HIR-26) : un pair non authentifié ne peut plus retirer le
+  message destiné à un appareil. Les postes déjà installés n'ont rien à changer.
+- `hirzlad` ne s'arrête plus quand le programme qui lit sa sortie d'erreur se ferme (HIR-80).
+- Une connexion au port d'administration coupée aussitôt par le pair est maintenant inscrite au
+  journal comme les autres échecs (HIR-80).
+
+### Format du coffre version 5 et API locale version 21 (ADR 0092 § 3)
+
+- Un secret peut porter des **liaisons d'application** (`apps`). Le fichier passe en
+  version 5, **sans retour**, à la première liaison enregistrée ; un coffre sans liaison
+  garde sa version.
+- API locale version 21 : `MatchApp`, `FillApp`, `ReadApps`, et les liaisons à ajouter ou à
+  retirer dans `Update`. Profil complet seulement.
+- **Casiers partagés** : un noyau antérieur met de côté la version d'un secret qui porte une
+  liaison, garde la dernière version qu'il sait lire, et n'applique pas les modifications
+  suivantes de ce secret tant qu'il n'est pas mis à jour. Mettez à jour tous les postes d'un
+  casier partagé avant d'y enregistrer une application.
+- L'application de poste, iOS et la ligne de commande conservent les liaisons mais ne les
+  affichent pas encore (HIR-72).
 
 ## [2.3.0] — 2026-12-13
 

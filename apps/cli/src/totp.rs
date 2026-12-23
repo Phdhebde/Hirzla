@@ -3,34 +3,24 @@
 //! except the text the user types to set one, which goes to the core in an erasing buffer.
 
 use hirzla_core::client::Client;
-use hirzla_core::proto::{ErrorCode, ErrorReply};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest, MAX_TOTP_INPUT};
 use zeroize::Zeroizing;
 
 use crate::args::{TotpAction, TotpCommand};
 use crate::family;
-use crate::{deliver, hex, refusal_message, resolve, say, server, status, term, Session};
+use crate::messages;
+use crate::{deliver, hex, resolve, say, server, status, term, Session};
 
 /// Below this many seconds left, the command says that the code is about to expire.
 const SHORT_S: u32 = 5;
 
 fn unexpected() -> String {
-    tr!("client.protocol")
-}
-
-fn totp_message(code: ErrorCode) -> String {
-    match code {
-        ErrorCode::InvalidInput => tr!("totp.invalid"),
-        ErrorCode::NotFound => tr!("totp.not_found"),
-        ErrorCode::Internal => tr!("totp.clock"),
-        ErrorCode::UnsupportedVersion | ErrorCode::UnknownOperation => tr!("totp.old_core"),
-        code => refusal_message(&ErrorReply::new(code)),
-    }
+    messages::protocol()
 }
 
 /// Sends one TOTP request; an old core answers `UnsupportedVersion`.
 fn call(client: &mut Client, request: &TotpRequest) -> Result<TotpReply, String> {
-    family(client.call_totp(request), totp_message)
+    family(client.call_totp(request), messages::totp)
 }
 
 fn read_input() -> Result<Zeroizing<String>, String> {
@@ -112,23 +102,5 @@ pub fn run(session: &Session, t: &TotpCommand) -> Result<(), String> {
             Ok(())
         }
         TotpAction::Create { .. } => Err(unexpected()),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn messages_are_never_empty() {
-        for code in [
-            ErrorCode::InvalidInput,
-            ErrorCode::NotFound,
-            ErrorCode::Internal,
-            ErrorCode::UnsupportedVersion,
-            ErrorCode::Locked,
-        ] {
-            assert!(!totp_message(code).is_empty());
-        }
     }
 }

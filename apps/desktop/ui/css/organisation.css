@@ -1,0 +1,38 @@
+/* The « Organisation » screen (ADR 0086), the same file in the desktop and the Android
+   interfaces: only the variables of the brand and classes of its own. */
+.org { display: flex; flex-direction: column; gap: 24px; }
+.org:empty { display: none; }
+.org-partie, .org-champs, .org-politique, .org-demande { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.org-partie > .bouton, .org-champs > .bouton, .org-repli > .bouton, .org-comptes .bouton { align-self: flex-start; }
+.org-titre { font-size: 1rem; font-weight: 500; margin: 0; }
+.org-type, .org-nom { font-weight: 500; margin: 0; overflow-wrap: anywhere; }
+.org-note { margin: 0; font-size: .875rem; color: var(--hz-texte-secondaire); overflow-wrap: anywhere; }
+.org-expire { margin: 0; font-size: .875rem; color: var(--hz-alerte); }
+.org-erreur {
+  margin: 0; padding: 12px 14px; border-radius: 8px; font-size: .9375rem;
+  background: var(--hz-alerte-fond); color: var(--hz-alerte);
+}
+.org-etat { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 0; }
+.org-etat dt { color: var(--hz-texte-secondaire); }
+.org-etat dd { margin: 0; overflow-wrap: anywhere; }
+.org-forme { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .875rem; }
+.org-forme .forme-carre { color: var(--hz-scelle); }
+.org-forme .forme-triangle { color: var(--hz-alerte); }
+.org-regles { list-style: disc; margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.org-regles .org-note { display: block; }
+.org-comptes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.org-comptes > li { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid var(--hz-bordure); }
+.org-comptes > li:first-child { border-top: 0; padding-top: 0; }
+.org-qui { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.org-repli > summary { cursor: pointer; padding: 6px 0; }
+.org-repli > :not(summary) { margin-top: 10px; }
+.org-cases { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.org-cases legend { padding: 0; margin-bottom: 8px; }
+.org-demande { border: 1px solid var(--hz-bordure); border-radius: 12px; padding: 14px 16px; }
+.org-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A setting the organisation imposes, under its control. */
+.org-impose { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--hz-texte-secondaire); }
+@media (max-width: 480px) {
+  .org-etat { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .org-etat dd + dt { margin-top: 8px; }
+}
