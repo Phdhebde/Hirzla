@@ -97,8 +97,10 @@ de `records.log` sur le disque.
     choisir (ADR 0028).
 
 !!! warning "Limite"
-    **Pas de rotation du journal d'audit.** `audit/server.log` grandit sans fin ; le serveur ne
-    le découpe jamais. Ne le tronquez pas à la main : la chaîne serait rompue.
+    **Pas de rotation du journal d'audit en version 2.3.0.** `audit/server.log` grandit sans
+    fin. Ne le tronquez pas à la main : la chaîne serait rompue. La prochaine version ferme le
+    fichier au-delà d'une taille et en ouvre un autre ([Journal d'audit](audit.md)) ; elle ne
+    supprime jamais les fichiers fermés.
 
 !!! warning "Limite"
     **Pas de gestion des comptes après création.** Aucune commande ne liste, désactive ou

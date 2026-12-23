@@ -30,6 +30,7 @@ use hirzla_crypto::util::sha384;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::audit::AuditFileMax;
 use crate::core::{Core, LateRetention, PolicyLockerRefusal, Session};
 use crate::proto::{
     self, code, kind, AdminStatus, FrameBuffer, Message, ALPN, EXPORTER_LABEL, EXPORTER_LEN,
@@ -42,6 +43,8 @@ use crate::{ConfigDetail, ServerError};
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 /// Poll period of a connection (spontaneous messages, stop flag).
 const POLL: Duration = Duration::from_millis(50);
+/// Period of the sweep of the grouped authentication failures.
+const SWEEP: Duration = Duration::from_secs(1);
 /// A connection silent for this long is closed.
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// Longest pause of the accept loop after repeated `accept` errors.
@@ -106,7 +109,7 @@ impl Limits {
 
 /// The key a source is counted under: the IPv4 address, or the /64 prefix of an IPv6 address
 /// (one host usually holds a whole /64). An IPv4-mapped IPv6 address counts as IPv4.
-fn source_key(ip: IpAddr) -> IpAddr {
+pub(crate) fn source_key(ip: IpAddr) -> IpAddr {
     match ip {
         IpAddr::V4(_) => ip,
         IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
@@ -205,6 +208,8 @@ pub struct Config {
     pub admin_tls: Arc<ServerConfig>,
     /// Retention of the bodies of `late` operations (ADR 0047, ADR 0058).
     pub late_retention: LateRetention,
+    /// Size beyond which the audit log starts a new file (ADR 0102).
+    pub audit_file_max: AuditFileMax,
 }
 
 struct Shared {
@@ -214,6 +219,7 @@ struct Shared {
     dir: PathBuf,
     header: SealHeader,
     late_retention: LateRetention,
+    audit_file_max: AuditFileMax,
     core: Mutex<Option<Core>>,
     unsealer: Mutex<Unsealer>,
     /// Administration events seen while sealed, recorded once the audit log opens.
@@ -253,6 +259,9 @@ impl Running {
         while Arc::strong_count(&shared) > 1 {
             std::thread::sleep(Duration::from_millis(10));
         }
+        // Nobody else is left: what the audit log still counts is recorded (ADR 0102).
+        let closed = lock(&shared.core).map(|mut g| g.as_mut().map(Core::close));
+        drop(closed);
     }
 
     /// Runs `f` on the unsealed core (tests: memory image, members).
@@ -299,6 +308,7 @@ pub fn start_with_limits(
         dir: config.data_dir.clone(),
         header,
         late_retention: config.late_retention,
+        audit_file_max: config.audit_file_max,
         core: Mutex::new(None),
         unsealer: Mutex::new(Unsealer::new(dealer)),
         pending_admin: Mutex::new(SealedQueue::default()),
@@ -329,12 +339,35 @@ pub fn start_with_limits(
             });
         }));
     }
+    {
+        let shared = Arc::clone(&shared);
+        threads.push(std::thread::spawn(move || sweep_loop(&shared)));
+    }
     Ok(Running {
         addr,
         admin_addr,
         shared,
         threads,
     })
+}
+
+/// Records, every second, the groups of failed authentications whose window ended, even when
+/// nobody connects any more (ADR 0102).
+fn sweep_loop(shared: &Shared) {
+    let mut last = Instant::now();
+    while !shared.stop.load(Ordering::SeqCst) {
+        std::thread::sleep(POLL);
+        if last.elapsed() < SWEEP {
+            continue;
+        }
+        last = Instant::now();
+        if let Ok(mut g) = shared.core.lock() {
+            if let Some(core) = g.as_mut() {
+                // An audit log that no longer writes refuses every audited action by itself.
+                let _ = core.sweep();
+            }
+        }
+    }
 }
 
 fn accept_loop<F>(listener: &TcpListener, shared: &Arc<Shared>, gate: &Arc<Gate>, handler: F)
@@ -550,7 +583,10 @@ impl SealedQueue {
 fn admin_event(shared: &Shared, e: Event) -> Result<(), ServerError> {
     let mut g = lock(&shared.core)?;
     match g.as_mut() {
-        Some(core) => core.audit_admin(e),
+        Some(core) => match e {
+            Event::AdminLoginFailed { ip } => core.admin_login_failed(ip),
+            e => core.audit_admin(e),
+        },
         None => {
             lock(&shared.pending_admin)?.push(e);
             Ok(())
@@ -567,7 +603,13 @@ fn unseal(shared: &Shared, share: &[u8]) -> Result<(), ServerError> {
     };
     let storage = seal.unwrap(&shared.header.wrapped_storage_key)?;
     drop(seal);
-    let mut core = Core::open(&shared.dir, &shared.header, storage, shared.late_retention)?;
+    let mut core = Core::open(
+        &shared.dir,
+        &shared.header,
+        storage,
+        shared.late_retention,
+        shared.audit_file_max,
+    )?;
     let events = lock(&shared.pending_admin)?.take();
     for e in events {
         core.audit_admin(e)?;

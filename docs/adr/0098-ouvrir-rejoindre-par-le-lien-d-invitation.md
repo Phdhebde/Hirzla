@@ -1,6 +1,7 @@
 # ADR 0098 — Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR
 
-- Statut : proposé
+- Statut : accepté (2026-12-23, décision du mainteneur), **sous réserve des deux points à
+  vérifier sur un téléphone réel** (plus bas) : ils n'ont pas été essayés avant l'acceptation.
 - Date : 2026-12-22
 - Ticket : HIR-19. Complète l'ADR 0081 (§ 1, étape 1) et l'ADR 0046.
 
@@ -120,7 +121,12 @@ Si l'appareil photo du Pixel ne propose pas d'ouvrir un schéma qui n'est pas `h
 2. un filtre `ACTION_SEND` pour `text/plain` : « Partager » depuis l'appareil photo ou Lens
    vers Hirzla. Le texte reçu suit exactement les règles du § 2 et du § 3.
 
-## Points à vérifier sur le Pixel avant d'accepter
+## Points à vérifier sur un téléphone réel
+
+**État au 2026-12-23 : aucun des deux n'est vérifié.** Le mainteneur a décidé de coder sans
+attendre ces essais et de les faire sur la version livrée. Le filtre codé est celui du § 1, sans
+`BROWSABLE` ; aucun repli du § 5 n'est codé. Si un essai échoue, coller le lien reste possible
+comme avant, et cet ADR est complété. Suivi : HIR-78 (version d'essai et codes de test).
 
 1. **L'appareil photo propose-t-il d'ouvrir Hirzla ?** Avec une version d'essai qui porte le
    filtre du § 1 : lire le code QR affiché par le poste avec l'appareil photo, puis avec
@@ -140,7 +146,8 @@ Si l'appareil photo du Pixel ne propose pas d'ouvrir un schéma qui n'est pas `h
 - Rejoindre son compte depuis le Pixel : viser le code, « Ouvrir », nommer le coffre s'il y
   en a déjà un, « Continuer ».
 - Une entrée de plus dans l'application, bornée à un texte qui préremplit un champ. À
-  inscrire dans la cible de sécurité avec les autres entrées d'Android (ADR 0080).
+  inscrire dans la cible de sécurité si les applications mobiles y entrent : elles sont
+  aujourd'hui hors périmètre (`cible-de-securite.md` § 3.2).
 - Travail : `AndroidManifest.xml`, `MainActivity` (`onCreate`, `onNewIntent`),
   `HirzlaPlugin` (une commande), `apps/mobile/src-tauri` (une commande, décodage de
   l'adresse), `apps/mobile/ui` (préremplissage, deux lignes, annonces), textes dans les cinq

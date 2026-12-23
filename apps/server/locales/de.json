@@ -44,6 +44,7 @@
   "admin.write_exists": "Schreiben nicht möglich (existiert die Datei bereits?): {path}.",
   "admin.write_failed": "Schreiben nicht möglich: {path}.",
   "config.address": "die Adresse hat die Form hirzla://HOST[:PORT]",
+  "config.audit_file_max": "die Größe einer Audit-Protokoll-Datei beträgt 1 bis 1024 MiB",
   "config.ca_too_large": "die Zertifizierungsstelle ist zu groß für einen Link",
   "config.ceiling_max": "eine Verbindungsobergrenze beträgt höchstens 65536",
   "config.ceiling_number": "eine Verbindungsobergrenze ist eine ganze Zahl",
@@ -83,5 +84,5 @@
   "error.storage": "Speicherfehler",
   "error.tls": "TLS-Fehler",
   "init.shares": "{count} Anteile, Schwelle {threshold}: Geben Sie jedem Treuhänder einen Anteil und löschen Sie dann {dir}",
-  "usage": "Aufruf:\n  hirzlad init  --data DIR --threshold T --shares N --shares-out DIR\n  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]\n                (Version 2 mit dem Richtlinienschließfach, sobald es registriert ist; --v1: Version 1 ohne)\n  hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM \\\n                --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM \\\n                [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS] \\\n                [--admin-max-connections N] [--admin-max-per-source N] \\\n                [--late-retention-days DAYS]   (8 bis 365, Standard 30)\n  hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter …\n                (hirzlad admin aide)\n  hirzlad --version"
+  "usage": "Aufruf:\n  hirzlad init  --data DIR --threshold T --shares N --shares-out DIR\n  hirzlad invitation --data DIR --address hirzla://HOST[:PORT] --ca PEM [--v1]\n                (Version 2 mit dem Richtlinienschließfach, sobald es registriert ist; --v1: Version 1 ohne)\n  hirzlad serve --data DIR --listen ADDR --cert PEM --key PEM \\\n                --admin-listen ADDR --admin-cert PEM --admin-key PEM --admin-client-ca PEM \\\n                [--max-connections N] [--max-per-source N] [--auth-timeout SECONDS] \\\n                [--admin-max-connections N] [--admin-max-per-source N] \\\n                [--late-retention-days DAYS]   (8 bis 365, Standard 30) \\\n                [--audit-file-max-mib N]   (1 bis 1024, Standard 64)\n  hirzlad admin etat|desceller|creer-compte|casier-de-politique|point-de-controle|arreter …\n                (hirzlad admin aide)\n  hirzlad --version"
 }

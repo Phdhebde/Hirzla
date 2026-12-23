@@ -184,6 +184,7 @@ impl Server {
             )
             .unwrap(),
             late_retention: hirzla_server::core::LateRetention::DEFAULT,
+            audit_file_max: hirzla_server::audit::AuditFileMax::DEFAULT,
         })
         .expect("server starts");
         let roots = || tls::roots(tls::load_certs(&pki.ca).unwrap()).unwrap();

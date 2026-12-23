@@ -84,6 +84,8 @@
           Collez le lien d'invitation du serveur (il commence par « hirzla-invitation: »).</p>
         <label class="champ"><span data-i18n="join.link">Lien d'invitation</span>
           <textarea id="lien-saisie" class="saisie saisie-mono" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+        <p id="lien-serveur" class="secondaire" role="status" hidden><span data-i18n="join.server">Serveur désigné par ce lien :</span> <span id="lien-serveur-adresse" class="mono"></span></p>
+        <p data-i18n="join.received" id="lien-recu" class="secondaire" hidden>Lien reçu d'une autre application. Vérifiez qu'il vient de votre poste.</p>
         <p class="erreur" hidden></p>
       </div>
       <div class="bas">
@@ -180,6 +182,8 @@
           <button data-i18n-attr="aria-label:common.cancel" id="nouveau-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
         </header>
         <h1 data-i18n="vaults.add" class="grand-titre">Ajouter un coffre</h1>
+        <p data-i18n="newVault.received" id="nouveau-lien" class="secondaire" role="status" hidden>Lien d'invitation reçu d'une autre application. Nommez le coffre, puis
+          touchez « Rejoindre un compte à la place ».</p>
         <label class="champ"><span data-i18n="newVault.name">Nom du coffre</span>
           <input id="nouveau-nom" class="saisie" type="text" autocomplete="off" spellcheck="false" maxlength="64">
           <small data-i18n="newVault.nameHelp">Ce nom reste sur ce téléphone. Il est lisible sans déverrouiller le coffre : évitez

@@ -33,7 +33,7 @@ Ces ADR ne sont pas, ou pas entièrement, tranchés :
 | 0091 | Supprimer un coffre, partie B (départ du serveur) | partie A acceptée et livrée, partie B proposée |
 | 0093 | Quotas et arrêt de `hirzlad` | proposé ; points 1 à 3, 6 et 7 codés, points 4 et 5 à trancher |
 | 0097 | Code non branché, preuve de cohérence, longueur du mot de passe maître | point 4 (12 caractères, tenus par le noyau) accepté et codé ; points 1 à 3 proposés |
-| 0098 | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | proposé, rien n'est codé |
+| 0098 | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | accepté et codé ; ouverture par l'appareil photo et lecture d'un code dense **non vérifiées** sur un téléphone réel |
 
 Accepté avec réserve : 0011 et 0088 « sur le principe » ; 0051 à 0056 et 0061 « recommandation
 implémentée, à confirmer par le mainteneur ». Accepté mais non codé : 0017, 0022 (transport
@@ -135,7 +135,9 @@ TLS), 0029, 0030, 0084.
 | [0095](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0095-licence-agpl-seule.md) | Licence : AGPL 3.0 ou ultérieure seule, fin de la licence commerciale | accepté (2026-12-12), remplace 0074 | Une seule licence ; CLA conservé. |
 | [0096](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0096-langues-de-l-interface.md) | Langues de l'interface | accepté (2026-12-12) | Français, anglais, espagnol, italien, allemand ; livré en 2.3.0, applications mobiles en français. |
 | [0097](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0097-code-non-branche-et-longueur-du-mot-de-passe-maitre.md) | Code spécifié mais non branché, preuve de cohérence et longueur du mot de passe maître | **accepté en partie** | Sortir des builds le code sans appelant, fixer 12 caractères minimum dans le noyau. |
-| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | **proposé** | L'appareil photo lit le code QR du poste et ouvre Hirzla, lien prérempli. |
+| [0098](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0098-ouvrir-rejoindre-par-le-lien-d-invitation.md) | Android : ouvrir « Rejoindre mon compte » par le lien d'invitation lu en code QR | accepté | L'appareil photo lit le code QR du poste et ouvre Hirzla, lien prérempli. |
+| [0099](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0099-lecture-de-la-boite-aux-lettres-avant-auth.md) | Lire la boîte aux lettres avant `Auth` sans la vider | accepté (2026-12-23) | Un pair non authentifié ne peut plus retirer le message d'un appareil. |
+| [0102](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0102-journal-d-audit-du-serveur-rotation-et-echecs-regroupes.md) | Journal d'audit du serveur : rotation et échecs regroupés | accepté (2026-12-23) | Le journal change de fichier au-delà d'une taille ; un inconnu ne peut plus le remplir. |
 
 ## Trous de numérotation
 

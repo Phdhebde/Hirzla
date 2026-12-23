@@ -402,7 +402,13 @@ fn enrolment_of_a_second_device() {
         connect_n().mailbox_get(&e.device_id()),
         Err(ServerError::Refused(c)) if c == code::ACCESS
     ));
-    assert_eq!(connect_n().mailbox_get(&n.device_id()).unwrap(), package);
+    // Nothing proves who reads before `Auth`: reading takes nothing out (ADR 0099). A second
+    // package is reached too, the first one never hides it.
+    let second = b"second package".to_vec();
+    ec.mailbox_put(&n.device_id(), &second).unwrap();
+    for expected in [&package, &second, &package, &second] {
+        assert_eq!(&connect_n().mailbox_get(&n.device_id()).unwrap(), expected);
+    }
     // An enrolling session can do nothing else.
     assert!(connect_n().pull(&personal.locker_id(), 0).is_err());
 
@@ -418,6 +424,19 @@ fn enrolment_of_a_second_device() {
     let mut cn = 0;
     nc.sync(&mut rn, &mut cn).unwrap();
     assert_eq!(rn.fingerprint(), personal.fingerprint());
+    // N is inscribed: its mailbox is closed to whoever only claims its identifier, and N,
+    // authenticated, still finds everything there, once.
+    assert!(matches!(
+        connect_n().mailbox_get(&n.device_id()),
+        Err(ServerError::Refused(c)) if c == code::ACCESS
+    ));
+    for expected in [&package, &second] {
+        assert_eq!(&nc.mailbox_get(&n.device_id()).unwrap(), expected);
+    }
+    assert!(matches!(
+        nc.mailbox_get(&n.device_id()),
+        Err(ServerError::Refused(c)) if c == code::ACCESS
+    ));
     // The key log lists both devices of Alice.
     let mk = ec.member_keys(&alice.id()).unwrap();
     assert_eq!(mk.devices.len(), 2);
@@ -504,4 +523,51 @@ fn enrolment_by_rendezvous() {
     let opened = n.open_package(&back).unwrap();
     assert_eq!(opened.cert, cert);
     ec.bye().unwrap();
+}
+
+/// A blob nobody reads leaves memory once expired, whatever its address (ADR 0099): before,
+/// only a request for that same address dropped it, so an unauthenticated peer dropping at
+/// random addresses grew the memory of the server without end.
+#[test]
+fn expired_mailbox_blobs_leave_memory() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NOW: AtomicU64 = AtomicU64::new(1_800_000_000_000);
+
+    let tmp = tempfile::tempdir().unwrap();
+    let pki = Pki::new(tmp.path());
+    let data = init_data(&tmp.path().join("data"));
+    let server = Server::start(pki, &data);
+    server
+        .running
+        .with_core(|c| c.set_clock(|| NOW.load(Ordering::SeqCst)))
+        .unwrap();
+    let alice = TestMember::new();
+    server.register(&alice);
+    let mut ec = server.connect(&alice.device());
+    let enrolling = Identity::Enrolling {
+        member: [0; 16],
+        device: [7; 16],
+    };
+    let mut held = Vec::new();
+    for round in 0..3u8 {
+        for i in 0..4u8 {
+            let mut c = Client::connect(
+                server.running.addr,
+                SERVER_NAME,
+                &server.device_tls,
+                None,
+                &enrolling,
+            )
+            .unwrap();
+            c.mailbox_put(&[16 * round + i; 16], b"never read").unwrap();
+            // The put has no answer: this one is handled after it.
+            assert!(c.mailbox_get(&[0xee; 16]).is_err());
+        }
+        ec.mailbox_put(&[0xf0 + round; 16], b"never read either")
+            .unwrap();
+        assert!(ec.mailbox_get(&[0xee; 16]).is_err());
+        held.push(server.running.with_core(|c| c.held_blobs()).unwrap());
+        NOW.fetch_add(10 * 60 * 1000, Ordering::SeqCst);
+    }
+    assert_eq!(held, [5, 5, 5]);
 }

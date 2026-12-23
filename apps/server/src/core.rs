@@ -23,7 +23,7 @@ use hirzla_audit::field::{
     AccountId, AuthFailure, ControlKind, Count, DeviceId, KeyFingerprint, LockerId, MemberId,
     OpClass, OpId as AuditOpId,
 };
-use hirzla_audit::{AuditLog, Checkpoint, CheckpointPolicy, CheckpointSigner, Event, Keeper};
+use hirzla_audit::{Checkpoint, Event};
 use hirzla_crypto::sign::{ServerDomain, ServerSigningKey, Signature, VerifyingKey};
 use hirzla_crypto::util::{random_array, sha384};
 use hirzla_sync::op::verify_signature;
@@ -32,6 +32,8 @@ use hirzla_sync::wire::{OpItem, Stub};
 use hirzla_vault::cbor::{self, Value};
 use hirzla_vault::model::{DeviceCert, Id16, MemberKeys, OpId, Operation, CLASS_DATA};
 
+use crate::audit::{AuditFileMax, FailureGroups, ServerAudit, SharedKey};
+use crate::net::source_key;
 use crate::proto::{
     self, code, kind, Auth, AuthOk, FoundMember, Hello, HelloAck, LockerCursor, MemberKeysResult,
     MembersFound, Message, Ops, Pull, PushItem, PushStatus, PutChunk, Receipt, EXPORTER_LEN,
@@ -157,22 +159,6 @@ pub fn now_ms() -> u64 {
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
 }
 
-/// The server signing key, shared by the core and the audit log.
-#[derive(Clone)]
-pub struct SharedKey(pub Arc<ServerSigningKey>);
-
-impl CheckpointSigner for SharedKey {
-    fn keeper(&self) -> Keeper {
-        Keeper::Server
-    }
-    fn verifying_key(&self) -> &VerifyingKey {
-        self.0.verifying_key()
-    }
-    fn sign_checkpoint(&self, body: &[u8]) -> Result<Signature, hirzla_audit::Error> {
-        Ok(self.0.sign(ServerDomain::AuditCheckpoint, body)?)
-    }
-}
-
 /// State of a connection.
 enum State {
     Start,
@@ -267,13 +253,22 @@ pub struct Core {
     server_id: Id16,
     key: Arc<ServerSigningKey>,
     store: Store,
-    audit: AuditLog<SharedKey>,
+    audit: ServerAudit,
+    /// Failed authentications (ADR 0102), grouped by source while the peer proved nothing,
+    /// by device once it proved it holds the device key.
+    failed_sources: FailureGroups<IpAddr>,
+    failed_devices: FailureGroups<Id16>,
+    /// Failed administration logins, by source.
+    failed_admins: FailureGroups<IpAddr>,
     keylog: KeyLog,
     accounts: BTreeMap<Id16, (Id16, MemberKeys)>,
     member_devices: BTreeMap<Id16, Vec<Id16>>,
     lockers: BTreeMap<Id16, Locker>,
     personal: BTreeMap<Id16, Id16>,
     mailbox: BTreeMap<Id16, VecDeque<(Vec<u8>, u64)>>,
+    /// Expiry and address of every blob put in `mailbox`, oldest first (all live as long):
+    /// what expires leaves memory even if nobody reads that address (ADR 0099).
+    mailbox_expiry: VecDeque<(u64, Id16)>,
     /// Expiry of each blob dropped before `Auth` still held (ADR 0081 § 3), in memory only.
     preauth: VecDeque<u64>,
     /// Sealed approval mails held for each recipient device, oldest first (ADR 0070).
@@ -349,7 +344,8 @@ fn audit_role(r: Role) -> hirzla_audit::field::Role {
 impl Core {
     /// Opens the server with the storage key the seal released: opens the signing key,
     /// replays the storage, opens (or creates) the audit log. The bodies of the `late`
-    /// operations are kept for `late_retention`.
+    /// operations are kept for `late_retention`; an audit log file beyond `audit_file_max` is
+    /// closed and a new one started (ADR 0102).
     ///
     /// # Errors
     /// [`ServerError::Crypto`] (wrong key), [`ServerError::Storage`], [`ServerError::Audit`].
@@ -358,27 +354,30 @@ impl Core {
         header: &SealHeader,
         storage_key: hirzla_crypto::sym::SymmetricKey,
         late_retention: LateRetention,
+        audit_file_max: AuditFileMax,
     ) -> Result<Self, ServerError> {
         let key = Arc::new(header.open_server_key(&storage_key)?);
         let (store, records) = Store::open(dir, header, storage_key)?;
-        let audit_path = store.audit_dir().join("server.log");
-        let signer = SharedKey(Arc::clone(&key));
-        let audit = if audit_path.exists() {
-            AuditLog::open(&audit_path, signer, CheckpointPolicy::default())?
-        } else {
-            AuditLog::create(&audit_path, signer, CheckpointPolicy::default(), None)?
-        };
+        let audit = ServerAudit::open(
+            &store.audit_dir(),
+            SharedKey(Arc::clone(&key)),
+            audit_file_max,
+        )?;
         let mut core = Core {
             server_id: header.server_id,
             key,
             store,
             audit,
+            failed_sources: FailureGroups::new(),
+            failed_devices: FailureGroups::new(),
+            failed_admins: FailureGroups::new(),
             keylog: KeyLog::new(header.server_id),
             accounts: BTreeMap::new(),
             member_devices: BTreeMap::new(),
             lockers: BTreeMap::new(),
             personal: BTreeMap::new(),
             mailbox: BTreeMap::new(),
+            mailbox_expiry: VecDeque::new(),
             preauth: VecDeque::new(),
             mail: BTreeMap::new(),
             chunks: BTreeMap::new(),
@@ -994,10 +993,98 @@ impl Core {
     }
 
     fn audit(&mut self, e: Event) -> Result<(), ServerError> {
-        self.audit
-            .emit(e)
-            .map(|_| ())
-            .map_err(|_| ServerError::Audit)
+        self.audit.emit(e).map_err(|_| ServerError::Audit)
+    }
+
+    /// Records a failed authentication, or counts it in the group of its origin (ADR 0102).
+    /// `proven`: the peer showed that it holds the key of `device`, which is then the origin;
+    /// a device identifier only claimed is worth nothing, the origin is the source.
+    fn authentication_failed(
+        &mut self,
+        ip: IpAddr,
+        device: Id16,
+        reason: AuthFailure,
+        proven: bool,
+    ) -> Result<(), ServerError> {
+        self.sweep()?;
+        let now = (self.clock)();
+        let alone = if proven {
+            self.failed_devices.admit(device, now)
+        } else {
+            self.failed_sources.admit(source_key(ip), now)
+        };
+        if !alone {
+            return Ok(());
+        }
+        self.audit(Event::AuthenticationFailed {
+            device: Some(did(&device)),
+            ip,
+            reason,
+        })
+    }
+
+    /// Records a failed administration login, or counts it in the group of its source.
+    ///
+    /// # Errors
+    /// [`ServerError::Audit`].
+    pub fn admin_login_failed(&mut self, ip: IpAddr) -> Result<(), ServerError> {
+        self.sweep()?;
+        if !self.failed_admins.admit(source_key(ip), (self.clock)()) {
+            return Ok(());
+        }
+        self.audit(Event::AdminLoginFailed { ip })
+    }
+
+    /// Records the groups of failures whose window ended. Called every second.
+    ///
+    /// # Errors
+    /// [`ServerError::Audit`].
+    pub fn sweep(&mut self) -> Result<(), ServerError> {
+        let now = (self.clock)();
+        let sources = self.failed_sources.take_ended(now);
+        let devices = self.failed_devices.take_ended(now);
+        let admins = self.failed_admins.take_ended(now);
+        self.record_groups(sources, devices, admins)
+    }
+
+    /// Records every group of failures, ended or not: the server stops.
+    ///
+    /// # Errors
+    /// [`ServerError::Audit`].
+    pub fn close(&mut self) -> Result<(), ServerError> {
+        let sources = self.failed_sources.take_all();
+        let devices = self.failed_devices.take_all();
+        let admins = self.failed_admins.take_all();
+        self.record_groups(sources, devices, admins)
+    }
+
+    fn record_groups(
+        &mut self,
+        sources: Vec<(Option<IpAddr>, u64)>,
+        devices: Vec<(Option<Id16>, u64)>,
+        admins: Vec<(Option<IpAddr>, u64)>,
+    ) -> Result<(), ServerError> {
+        for (ip, n) in sources {
+            self.audit(Event::AuthenticationFailuresGrouped {
+                device: None,
+                ip,
+                count: Count(n),
+            })?;
+        }
+        for (device, n) in devices {
+            self.audit(Event::AuthenticationFailuresGrouped {
+                device: device.as_ref().map(did),
+                ip: None,
+                count: Count(n),
+            })?;
+        }
+        for (ip, n) in admins {
+            self.audit(Event::AdminLoginFailuresGrouped {
+                ip,
+                count: Count(n),
+            })?;
+        }
+        Ok(())
     }
 
     // -------------------------------------------------------------------------------------
@@ -1126,7 +1213,8 @@ impl Core {
             (State::Hello { .. }, kind::AUTH) => self.on_auth(s, &m, now),
             (State::Hello { hello, .. }, kind::MAILBOX_GET) => {
                 // Before its certificate exists, a device being enrolled may fetch its
-                // enrolment package, readable only with its own private key (§ 14, ADR 0028).
+                // enrolment package, readable only with its own private key (§ 14, ADR 0028),
+                // without taking it out of the mailbox (ADR 0099).
                 let own = hello.device;
                 proto::read_id(&m.body)
                     .map_err(ServerError::from)
@@ -1192,13 +1280,10 @@ impl Core {
         req: u64,
         device: Id16,
         reason: AuthFailure,
+        proven: bool,
     ) -> Result<Vec<Message>, ServerError> {
         s.closed = true;
-        self.audit(Event::AuthenticationFailed {
-            device: Some(did(&device)),
-            ip: s.ip,
-            reason,
-        })?;
+        self.authentication_failed(s.ip, device, reason, proven)?;
         Ok(vec![Message::error(req, code::AUTH)])
     }
 
@@ -1219,10 +1304,10 @@ impl Core {
         let (member, device, client_nonce, server_nonce) =
             (hello.member, hello.device, hello.nonce, *server_nonce);
         let Ok(auth) = Auth::from_value(&m.body) else {
-            return self.auth_failed(s, m.req, device, AuthFailure::Protocol);
+            return self.auth_failed(s, m.req, device, AuthFailure::Protocol, false);
         };
         let Some(keys) = self.registered(&member).cloned() else {
-            return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
+            return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice, false);
         };
         let inscribed = self.cert(&member, &device);
         let cert = match (&auth.cert, inscribed) {
@@ -1232,13 +1317,13 @@ impl Core {
                     && verify_device_cert(c, &keys).is_ok()
                     && known.as_ref().is_none_or(|k| k == c);
                 if !valid {
-                    return self.auth_failed(s, m.req, device, AuthFailure::BadCertificate);
+                    return self.auth_failed(s, m.req, device, AuthFailure::BadCertificate, false);
                 }
                 c.clone()
             }
             (None, Some(k)) => k,
             (None, None) => {
-                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
+                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice, false);
             }
         };
         let t = proto::transcript(
@@ -1259,18 +1344,14 @@ impl Core {
             })
             .is_ok();
         if !sig_ok {
-            return self.auth_failed(s, m.req, device, AuthFailure::BadSignature);
+            return self.auth_failed(s, m.req, device, AuthFailure::BadSignature, false);
         }
         // A revoked device that proved it holds its key gets its own revocation back, signed
         // by the member key, so that it can erase its shared lockers (ADR 0089); anyone else
         // keeps getting code 3. The revocation is already public to the members (key log).
         if let Some(rev) = self.revocation_of(&member, &device) {
             s.closed = true;
-            self.audit(Event::AuthenticationFailed {
-                device: Some(did(&device)),
-                ip: s.ip,
-                reason: AuthFailure::Revoked,
-            })?;
+            self.authentication_failed(s.ip, device, AuthFailure::Revoked, true)?;
             return Ok(vec![Message::new(
                 kind::DEVICE_REVOKED_NOTICE,
                 m.req,
@@ -1278,12 +1359,12 @@ impl Core {
             )]);
         }
         if self.revoked_in_log(&member, &device) {
-            return self.auth_failed(s, m.req, device, AuthFailure::Revoked);
+            return self.auth_failed(s, m.req, device, AuthFailure::Revoked, true);
         }
         // An account past its deadline opens no session (ADR 0086 § 1), judged at the
         // server's clock; code 3, without detail.
         if self.not_after(&member).is_some_and(|t| now > t) {
-            return self.auth_failed(s, m.req, device, AuthFailure::Expired);
+            return self.auth_failed(s, m.req, device, AuthFailure::Expired, true);
         }
         // The device must be present and not revoked in the personal locker (§ 11.3); the
         // first device of an account, before its personal locker exists, may create it.
@@ -1293,7 +1374,7 @@ impl Core {
                 .get(pl)
                 .is_some_and(|l| l.view.active(&member, &device));
             if !active {
-                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice);
+                return self.auth_failed(s, m.req, device, AuthFailure::UnknownDevice, true);
             }
         }
         self.inscribe_device(&cert, now)?;
@@ -1626,12 +1707,10 @@ impl Core {
             }
             kind::MAILBOX_PUT => {
                 let (to, blob) = proto::read_mailbox_put(&m.body)?;
-                let q = self.mailbox.entry(to).or_default();
-                q.retain(|(_, exp)| *exp > now);
-                if q.len() >= MAILBOX_PER_DEVICE {
+                self.expire_mailbox(now);
+                if !self.mailbox_push(to, blob, now) {
                     return err(code::QUOTA);
                 }
-                q.push_back((blob, now + MAILBOX_TTL_MS));
                 Ok(Vec::new())
             }
             kind::MAILBOX_GET => {
@@ -1833,6 +1912,12 @@ impl Core {
         self.mail.get(to).map_or(0, Vec::len)
     }
 
+    /// Number of blobs in the mailboxes, every address together (tests, administration).
+    #[must_use]
+    pub fn held_blobs(&self) -> usize {
+        self.mailbox.values().map(VecDeque::len).sum()
+    }
+
     /// `MailboxPut` before `Auth`: a device being enrolled drops its public keys at the
     /// rendezvous address derived from its control code, once per session, at most
     /// [`PREAUTH_BLOB_MAX`] bytes, [`PREAUTH_BLOBS_MAX`] held at once (ADR 0081 § 3).
@@ -1849,20 +1934,50 @@ impl Core {
             return Ok(vec![Message::error(m.req, code::ACCESS)]);
         }
         self.preauth.retain(|exp| *exp > now);
-        let q = self.mailbox.entry(to).or_default();
-        q.retain(|(_, exp)| *exp > now);
-        if self.preauth.len() >= PREAUTH_BLOBS_MAX || q.len() >= MAILBOX_PER_DEVICE {
+        self.expire_mailbox(now);
+        if self.preauth.len() >= PREAUTH_BLOBS_MAX || !self.mailbox_push(to, blob, now) {
             return Ok(vec![Message::error(m.req, code::QUOTA)]);
         }
         s.preauth_put = true;
-        q.push_back((blob, now + MAILBOX_TTL_MS));
         self.preauth.push_back(now + MAILBOX_TTL_MS);
         Ok(Vec::new())
+    }
+
+    /// Puts a blob in the mailbox of `to`; `false`, and nothing kept, when it is full.
+    fn mailbox_push(&mut self, to: Id16, blob: Vec<u8>, now: u64) -> bool {
+        let q = self.mailbox.entry(to).or_default();
+        if q.len() >= MAILBOX_PER_DEVICE {
+            return false;
+        }
+        let exp = now + MAILBOX_TTL_MS;
+        q.push_back((blob, exp));
+        self.mailbox_expiry.push_back((exp, to));
+        true
+    }
+
+    /// Drops the expired blobs of every mailbox, and the mailboxes left empty.
+    fn expire_mailbox(&mut self, now: u64) {
+        while let Some((exp, to)) = self.mailbox_expiry.front().copied() {
+            if exp > now {
+                break;
+            }
+            self.mailbox_expiry.pop_front();
+            if let Some(q) = self.mailbox.get_mut(&to) {
+                q.retain(|(_, exp)| *exp > now);
+                if q.is_empty() {
+                    self.mailbox.remove(&to);
+                }
+            }
+        }
     }
 
     /// `MailboxGet`: a device reads its own mailbox; an authenticated device may also read
     /// a rendezvous address, one that is no inscribed device's (ADR 0081 § 3), so that no
     /// device ever reads another device's mailbox.
+    ///
+    /// Before `Auth` nothing proves who asks (ADR 0099): the mailbox of an inscribed device
+    /// is closed, since that device can authenticate; any other is read without taking the
+    /// blob out, which goes to the back of the queue and stays until it expires.
     fn on_mailbox_get(
         &mut self,
         own: Id16,
@@ -1871,15 +1986,24 @@ impl Core {
         req: u64,
         now: u64,
     ) -> Result<Vec<Message>, ServerError> {
-        if own != asked && (!authenticated || self.is_inscribed_device(&asked)) {
+        let allowed = match (authenticated, own == asked) {
+            (true, true) => true,
+            (true, false) | (false, true) => !self.is_inscribed_device(&asked),
+            (false, false) => false,
+        };
+        if !allowed {
             return Ok(vec![Message::error(req, code::ACCESS)]);
         }
+        self.expire_mailbox(now);
         let blob = self.mailbox.get_mut(&asked).and_then(|q| {
-            q.retain(|(_, exp)| *exp > now);
-            q.pop_front()
+            let (blob, exp) = q.pop_front()?;
+            if !authenticated {
+                q.push_back((blob.clone(), exp));
+            }
+            Some(blob)
         });
         Ok(vec![match blob {
-            Some((b, _)) => Message::new(kind::MAILBOX_BLOB, req, proto::blob_value(&b)),
+            Some(b) => Message::new(kind::MAILBOX_BLOB, req, proto::blob_value(&b)),
             None => Message::error(req, code::ACCESS),
         }])
     }

@@ -20,6 +20,8 @@
     "allow-copy-field",
     "allow-create-login",
     "allow-enrol-start",
+    "allow-invitation-take",
+    "allow-invitation-server",
     "allow-enrol-wait",
     "allow-enrol-finish",
     "allow-enrol-cancel",

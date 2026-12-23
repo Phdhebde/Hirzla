@@ -68,6 +68,8 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::copy_field,
             commands::create_login,
             commands::enrol_start,
+            commands::invitation_take,
+            commands::invitation_server,
             commands::enrol_wait,
             commands::enrol_finish,
             commands::enrol_cancel,

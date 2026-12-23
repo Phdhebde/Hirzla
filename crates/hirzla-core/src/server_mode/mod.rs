@@ -205,6 +205,20 @@ pub fn parse_address(url: &str) -> Option<Address> {
     Some(Address { host, port })
 }
 
+/// The server an invitation link designates, `host:port`, for display only (ADR 0098 § 3):
+/// the one element of a link the user can recognise before going on. `None` for a link
+/// `DeviceEnrolStart` would refuse as malformed.
+#[must_use]
+pub fn invitation_server(link: &str) -> Option<String> {
+    let inv = hirzla_sync::text::Invitation::decode(link).ok()?;
+    let address = parse_address(&inv.address)?;
+    Some(format!(
+        "{}:{}",
+        enrol::bracket(&address.host),
+        address.port
+    ))
+}
+
 /// The annex file of a vault (`format.md` § 15): `<vault>.serveur`.
 #[must_use]
 pub fn annex_path(vault_path: &Path) -> PathBuf {

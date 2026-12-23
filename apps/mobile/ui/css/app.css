@@ -262,7 +262,7 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 /* ---- One secret -------------------------------------------------------------------------- */
 .fiche-tete { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 0 4px; }
 .fiche-tete .vignette { margin-bottom: 6px; color: var(--hz-texte); }
-#detail-hotes { overflow-wrap: anywhere; }
+#detail-hotes, #lien-serveur-adresse { overflow-wrap: anywhere; }
 .groupe {
   background: var(--hz-surface-2); border-radius: var(--hz-rayon-groupe); padding: 4px 16px;
 }

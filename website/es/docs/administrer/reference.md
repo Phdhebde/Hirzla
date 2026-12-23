@@ -90,6 +90,11 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | no | 4 | 1 a 65 536, como máximo `--admin-max-connections`. |
 | `--late-retention-days JOURS` | no | 30 | 8 a 365, en cifras (de 1 a 3). |
 
+!!! info "Próxima versión"
+
+    `--audit-file-max-mib N`: tamaño a partir del cual el registro de auditoría cambia de archivo,
+    en MiB. De 1 a 1024, 64 por defecto ([Registro de auditoría](audit.md)).
+
 Los límites se comprueban antes de leer ninguna clave y de abrir ningún puerto. Al arrancar,
 `hirzlad` muestra las direcciones de escucha, el estado sellado, la retención de las operaciones
 tardías y los límites aplicados. El proceso se ejecuta hasta `hirzlad admin arreter` o una señal.
@@ -164,6 +169,13 @@ punto de control. No abre ninguna conexión y solo escribe en sus salidas están
 | `--syslog-host NOM` | no | Campo HOSTNAME de los mensajes syslog, `-` por defecto. |
 | `-h`, `--help` | no | Muestra la ayuda. |
 
+!!! info "Próxima versión"
+
+    Se pueden indicar varios registros seguidos, del más antiguo al más reciente:
+    `hirzla-audit-verify --key FICHIER [options] JOURNAL...`. `--known-checkpoint` se aplica al
+    registro que nombra el punto de control, que debe estar entre los archivos indicados.
+    `--known-head` y `--export native` solo admiten un registro.
+
 | Código de salida | Significado |
 | --- | --- |
 | 0 | Registro válido (o ayuda mostrada). |
@@ -183,6 +195,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Registros sellados. |
 | `records.log.tmp` | Reescritura en curso; se elimina al arrancar si queda. |
 | `audit/server.log` | Registro de auditoría, en claro. |
+| `audit/server-*.log` | Registros de auditoría cerrados por la rotación, en claro (próxima versión). |
 | `hirzlad.lock` | Bloqueo exclusivo; no lo elimine mientras el servicio esté en marcha. |
 
 Versión del directorio: 5 hasta la versión 2.2.0; 6 desde la 2.3.0, a partir del registro del

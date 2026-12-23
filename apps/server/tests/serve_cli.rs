@@ -150,6 +150,7 @@ fn invalid_bounds_are_refused_before_starting() {
         (&["--admin-max-connections", "0"], "cannot be zero"),
         (&["--auth-timeout", "0"], "cannot be zero"),
         (&["--auth-timeout", "5"], "10 to 3600 seconds"),
+        (&["--audit-file-max-mib", "0"], "1 to 1024 MiB"),
         (&["--max-connections", "abc"], "whole number"),
         (
             &["--max-connections", "16", "--max-per-source", "32"],
