@@ -31,8 +31,23 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ### Application Android
 
+- **Casiers et dossiers.** La liste se parcourt par casier puis par dossier, avec le chemin et la
+  recherche en bas de l'écran. On peut créer un dossier, ranger un nouvel identifiant dans le
+  dossier affiché et déplacer un secret dans son casier.
+- **Fiche d'un secret** dans un panneau qui se ferme d'un glissement ou par le geste retour. Une
+  note, une clé SSH ou un certificat a ses propres champs. Boutons moins arrondis.
 - Écran « Organisation » : les comptes sans type publié passent en tête, et le type de compte se
   choisit par boutons dans la politique.
+
+### Extension navigateur
+
+- **Recherche dans les identifiants du site**, et parcours au clavier : flèches pour choisir,
+  Entrée pour remplir. **Alt+E** enregistre l'identifiant saisi, **Alt+G** génère un mot de passe,
+  **Alt+K** ouvre les clés d'accès, **Alt+L** verrouille le coffre.
+- Le générateur, l'enregistrement et les clés d'accès ont chacun leur écran. Les autorisations
+  demandées au navigateur ne changent pas.
+- Fenêtre des clés d'accès : les flèches choisissent le compte, et le premier est choisi à
+  l'ouverture.
 
 ## [2.4.0] — 2026-12-23
 
