@@ -65,6 +65,9 @@ section [2.4.0] de `CHANGELOG.md` (fichiers joints, serveur, organisation, corre
   demandées au navigateur ne changent pas.
 - Fenêtre des clés d'accès : les flèches choisissent le compte, et le premier est choisi à
   l'ouverture.
+- Correctif : « Utiliser un autre appareil » échouait dans Firefox et ses dérivés (Zen), sans
+  proposer la clé de sécurité. L'extension ferme maintenant sa fenêtre et rend le focus à la page
+  avant de passer la main au navigateur.
 
 ## [2.4.0] — 2026-12-23
 

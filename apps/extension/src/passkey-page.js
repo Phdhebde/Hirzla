@@ -148,6 +148,17 @@
   const ABORTED = 'The operation was aborted.';
   const REFUSED = 'The request was refused.';
 
+  // How long the page waits to get the focus back from the consent window.
+  const FOCUS_WAIT_MS = 3000;
+
+  /** Resolves once the page has the focus, or after FOCUS_WAIT_MS: the browser then decides. */
+  async function focused() {
+    const end = Date.now() + FOCUS_WAIT_MS;
+    while (!document.hasFocus() && Date.now() < end) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
   async function run(kind, options, fallback) {
     const publicKey = options?.publicKey;
     // Password and federated credentials, conditional mediation (autofill): the browser's.
@@ -155,7 +166,11 @@
     if (options.signal?.aborted) throw new DOMException(ABORTED, 'AbortError');
     const result = await ask(kind, publicKey, options.signal);
     if (result?.aborted) throw new DOMException(ABORTED, 'AbortError');
-    if (!result || result.fallback) return fallback(options);
+    if (!result || result.fallback) {
+      // "Use another device": the browser refuses a page that does not have the focus.
+      if (result?.refocus) await focused();
+      return fallback(options);
+    }
     if (result.ok) return credential(kind, result, publicKey.extensions?.credProps === true);
     throw new DOMException(REFUSED, typeof result.error === 'string' ? result.error : 'NotAllowedError');
   }
