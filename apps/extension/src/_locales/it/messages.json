@@ -23,6 +23,10 @@
     "message": "Bloccato",
     "description": "State of the vault in the popup header."
   },
+  "back": {
+    "message": "Indietro",
+    "description": "Button (icon) that goes back to the first screen, label and tooltip."
+  },
   "open_app": {
     "message": "Apri Hirzla",
     "description": "Button that brings the desktop application to the front."
@@ -34,6 +38,14 @@
   "logins_heading": {
     "message": "Credenziali per questo sito",
     "description": "Heading of the list of logins saved for the page."
+  },
+  "search_logins": {
+    "message": "Cerca una credenziale",
+    "description": "Placeholder and label of the search field over the logins of the page."
+  },
+  "search_none": {
+    "message": "Nessuna credenziale corrisponde.",
+    "description": "Shown when no login of the page matches the search."
   },
   "logins_truncated": {
     "message": "Esistono altre credenziali: usi l'applicazione.",
@@ -52,6 +64,14 @@
   "fill": {
     "message": "Compila",
     "description": "Action shown on a login: fill it into the page."
+  },
+  "keys_choose": {
+    "message": "Scegli",
+    "description": "Key hint at the bottom, after the up and down arrows."
+  },
+  "key_enter": {
+    "message": "Invio",
+    "description": "Name of the Enter key, on a small key cap."
   },
   "locked_vaults_one": {
     "message": "Cassaforte bloccata: $names$. Le credenziali di una cassaforte bloccata non vengono proposte: la sblocchi nell'applicazione.",
@@ -167,6 +187,14 @@
     "message": "Attivate: Hirzla propone le sue passkey sui siti https.",
     "description": "State of the passkey mode: on."
   },
+  "passkeys_short_on": {
+    "message": "Attivate",
+    "description": "State of the passkey mode, in one word, beside the action."
+  },
+  "passkeys_short_off": {
+    "message": "Disattivate",
+    "description": "State of the passkey mode, in one word, beside the action."
+  },
   "passkeys_enable": {
     "message": "Attiva",
     "description": "Button: turn the passkey mode on."
@@ -186,6 +214,10 @@
   "generator_heading": {
     "message": "Generatore",
     "description": "Heading of the password generator."
+  },
+  "generator_open": {
+    "message": "Genera una password",
+    "description": "Action that opens the password generator."
   },
   "generator_length": {
     "message": "Lunghezza",

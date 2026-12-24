@@ -130,6 +130,9 @@ pub struct EntryDto {
     title: Zeroizing<String>,
     username: Option<Zeroizing<String>>,
     hosts: Vec<String>,
+    /// Type number (`docs/format.md` § 8.1).
+    secret_type: u64,
+    favorite: bool,
 }
 
 impl From<ListEntry> for EntryDto {
@@ -140,6 +143,8 @@ impl From<ListEntry> for EntryDto {
             title: e.title,
             username: e.username,
             hosts: e.hosts,
+            secret_type: e.secret_type,
+            favorite: e.favorite,
         }
     }
 }
@@ -163,8 +168,8 @@ pub struct ListDto {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SecretRef {
-    locker: String,
-    id: String,
+    pub(crate) locker: String,
+    pub(crate) id: String,
 }
 
 impl SecretRef {
@@ -186,6 +191,8 @@ pub struct NewLogin {
     url: Option<Zeroizing<String>>,
     /// Locker, hexadecimal; the personal locker when absent.
     locker: Option<String>,
+    /// Folder of that locker, hexadecimal; its root when absent.
+    folder: Option<String>,
 }
 
 fn status_info(
@@ -479,7 +486,7 @@ pub async fn copy_field(
     Ok(delay)
 }
 
-/// Creates a login in the personal locker.
+/// Creates a login in the locker and folder asked for, else in the personal locker.
 #[tauri::command]
 pub async fn create_login(
     state: State<'_>,
@@ -503,18 +510,28 @@ pub async fn create_login(
         Some(u) => vec![u],
         None => Vec::new(),
     };
-    state
-        .call(
-            &native,
-            &Request::Create {
-                locker: login.locker.as_deref().map(id16).transpose()?,
-                secret_type: SecretType::Password,
-                fields,
-                urls,
-                tags: Vec::new(),
-            },
-        )
-        .map(drop)
+    let locker = login.locker.as_deref().map(id16).transpose()?;
+    let folder = login.folder.as_deref().map(id16).transpose()?;
+    let request = match (locker, folder) {
+        (Some(locker), Some(folder)) => Request::CreateIn {
+            locker,
+            folder: Some(folder),
+            secret_type: SecretType::Password,
+            fields,
+            urls,
+            tags: Vec::new(),
+        },
+        // A folder is one of a locker: alone, it says nothing.
+        (None, Some(_)) => return Err(MobileError::Invalid("invalid.id")),
+        (locker, None) => Request::Create {
+            locker,
+            secret_type: SecretType::Password,
+            fields,
+            urls,
+            tags: Vec::new(),
+        },
+    };
+    state.call(&native, &request).map(drop)
 }
 
 /// Starts the enrolment of this phone with the invitation link (ADR 0081): the code to type

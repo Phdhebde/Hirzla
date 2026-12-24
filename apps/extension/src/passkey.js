@@ -8,6 +8,7 @@ import { sanitizeTargets } from './lib/decide.js';
 import { bindDestination } from './lib/destination.js';
 import { localizePage, t } from './lib/i18n.js';
 import { passkeyMessage } from './lib/passkey.js';
+import { entryRow, moveWithArrows } from './lib/rows.js';
 
 const $ = (id) => document.getElementById(id);
 const request = new URLSearchParams(window.location.search).get('r');
@@ -47,46 +48,16 @@ async function choose(choice, index) {
 }
 
 function renderAccounts(candidates) {
-  const list = $('accounts');
-  list.replaceChildren();
-  for (const c of candidates) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'entry';
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.setAttribute('aria-hidden', 'true');
-    badge.textContent = ((c.displayName || c.userName || c.title).trim()[0] ?? '?').toUpperCase();
-    const names = document.createElement('span');
-    names.className = 'names';
-    const title = document.createElement('span');
-    title.className = 'title';
-    title.textContent = c.userName || c.displayName || c.title;
-    names.append(title);
-    const sub = c.displayName && c.userName ? c.displayName : c.title;
-    if (sub && sub !== title.textContent) {
-      const u = document.createElement('span');
-      u.className = 'user';
-      u.textContent = sub;
-      names.append(u);
-    }
-    // With several vaults (ADR 0085), every account says which vault it comes from.
-    if (c.alias) {
-      const v = document.createElement('span');
-      v.className = 'user';
-      v.textContent = t('entry_vault', c.alias);
-      names.append(v);
-    }
-    const go = document.createElement('span');
-    go.className = 'fill';
-    go.textContent = t('passkey_use');
-    b.append(badge, names, go);
-    b.addEventListener('click', () => choose('use', c.index));
-    li.append(b);
-    list.append(li);
-  }
-  list.querySelector('button')?.focus();
+  $('accounts').replaceChildren(
+    ...candidates.map((c) => {
+      const name = c.userName || c.displayName || c.title;
+      const sub = c.displayName && c.userName ? c.displayName : c.title;
+      const lines = sub && sub !== name ? [sub] : [];
+      // With several vaults (ADR 0085), every account says which vault it comes from.
+      if (c.alias) lines.push(t('entry_vault', c.alias));
+      return entryRow({ name, lines, action: t('passkey_use') }, () => choose('use', c.index));
+    }),
+  );
 }
 
 async function load() {
@@ -114,6 +85,8 @@ async function load() {
     $('heading').textContent = t('passkey_heading_get');
     renderAccounts(d.candidates ?? []);
     show('choose', !d.error && d.candidates.length > 0);
+    // Once shown: a hidden button does not take the focus.
+    $('accounts').querySelector('button')?.focus();
   }
 }
 
@@ -128,6 +101,7 @@ $('other').addEventListener('click', () => choose('other'));
 $('cancel').addEventListener('click', () => choose('cancel'));
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') choose('cancel');
+  else moveWithArrows(ev, document.activeElement);
 });
 
 // Keeps the background script alive while the user decides.

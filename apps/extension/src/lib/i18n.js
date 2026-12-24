@@ -121,4 +121,5 @@ export function localizePage(doc) {
     el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
   }
   for (const el of doc.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+  for (const el of doc.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
 }

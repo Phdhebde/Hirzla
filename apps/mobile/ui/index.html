@@ -33,6 +33,15 @@
     <symbol id="i-casier" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
     <symbol id="i-telephone" viewBox="0 0 24 24"><path d="M7.5 3h9v18h-9zM11 17.5h2"/></symbol>
     <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+    <symbol id="i-dossier" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol>
+    <symbol id="i-dossier-plus" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3zM12 11v5M9.5 13.5h5"/></symbol>
+    <symbol id="i-cle" viewBox="0 0 24 24"><path d="M21 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM14 11l-9 9M8 17l2 2M5 20l1.5 1.5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 10l3 2.5L7 15M12.5 15H17"/></symbol>
+    <symbol id="i-ecran" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></symbol>
+    <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/></symbol>
+    <symbol id="i-totp" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/></symbol>
+    <symbol id="i-favori" viewBox="0 0 24 24"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8 9.5 9z"/></symbol>
     <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
   </svg>
 
@@ -202,36 +211,49 @@
     </form>
   </main>
 
-  <!-- The vault is open: the list. The bar and the search stay at the top while it scrolls. -->
+  <!-- The vault is open: its lockers, their folders and their secrets. The path and the search
+       stay at the bottom, within reach of the thumb. -->
   <main id="ecran-liste" class="ecran ecran-liste" hidden>
-    <div class="entete-collant">
-      <header class="barre">
-        <span class="etat"><span class="forme forme-rond" aria-hidden="true"></span> <span data-i18n="list.unlocked" class="etat-mot">Ouvert</span></span>
-        <button id="liste-coffre" class="bouton bouton-puce coffre-nom" type="button" hidden></button>
-        <!-- The last synchronisation could not reach the server: said until one succeeds. -->
-        <button data-i18n-attr="aria-label:list.offlineRetry" id="liste-hors-ligne" class="bouton bouton-puce puce-alerte" type="button" aria-label="Serveur injoignable : synchroniser de nouveau" hidden>
-          <span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="list.offline" class="puce-mot">Hors ligne</span></button>
-        <span class="espace"></span>
-        <button data-i18n-attr="aria-label:list.sync" id="liste-synchroniser" class="bouton bouton-icone" type="button" aria-label="Synchroniser" hidden><svg class="icone"><use href="#i-synchro"/></svg></button>
-        <button data-i18n-attr="aria-label:common.settings" id="liste-reglages" class="bouton bouton-icone" type="button" aria-label="Réglages"><svg class="icone"><use href="#i-reglages"/></svg></button>
-        <button data-i18n-attr="aria-label:list.lock" id="liste-verrouiller" class="bouton bouton-icone" type="button" aria-label="Verrouiller"><svg class="icone"><use href="#i-verrou"/></svg></button>
-      </header>
-      <label class="recherche">
-        <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
-        <input data-i18n-attr="placeholder:list.search;aria-label:list.search" id="liste-recherche" type="search" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off" spellcheck="false" maxlength="1024">
-      </label>
-    </div>
-    <ul id="liste" class="liste"></ul>
+    <header class="barre barre-collante">
+      <button id="liste-coffre" class="bouton bouton-coffre" type="button" hidden>
+        <span id="liste-coffre-marque" class="tuile tuile-coffre" aria-hidden="true"></span><span id="liste-coffre-nom" class="coffre-nom"></span><svg class="icone" aria-hidden="true"><use href="#i-bas"/></svg></button>
+      <span id="liste-etat" class="etat"><span class="forme forme-rond" aria-hidden="true"></span> <span data-i18n="list.unlocked" class="etat-mot">Ouvert</span></span>
+      <!-- The last synchronisation could not reach the server: said until one succeeds. -->
+      <button data-i18n-attr="aria-label:list.offlineRetry" id="liste-hors-ligne" class="bouton bouton-puce puce-alerte" type="button" aria-label="Serveur injoignable : synchroniser de nouveau" hidden>
+        <span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="list.offline" class="puce-mot">Hors ligne</span></button>
+      <span class="espace"></span>
+      <button data-i18n-attr="aria-label:list.sync" id="liste-synchroniser" class="bouton bouton-icone" type="button" aria-label="Synchroniser" hidden><svg class="icone"><use href="#i-synchro"/></svg></button>
+      <button data-i18n-attr="aria-label:common.settings" id="liste-reglages" class="bouton bouton-icone" type="button" aria-label="Réglages"><svg class="icone"><use href="#i-reglages"/></svg></button>
+      <button data-i18n-attr="aria-label:list.lock" id="liste-verrouiller" class="bouton bouton-icone" type="button" aria-label="Verrouiller"><svg class="icone"><use href="#i-verrou"/></svg></button>
+    </header>
+    <!-- One heading and one list per group: lockers, favourites, folders, secrets. -->
+    <div id="liste" class="groupes"></div>
     <div id="liste-vide" class="vide" hidden>
       <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-verrou"/></svg></span>
       <p data-i18n="list.empty">Aucun secret.</p>
       <p data-i18n="list.emptyText" class="secondaire">Ajoutez votre premier identifiant.</p>
     </div>
+    <div id="liste-lieu-vide" class="vide" hidden>
+      <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-dossier"/></svg></span>
+      <p data-i18n="list.emptyPlace">Rien n'est rangé ici.</p>
+    </div>
     <div id="liste-sans-resultat" class="vide" hidden>
       <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone"><use href="#i-recherche"/></svg></span>
       <p data-i18n="list.emptySearch">Aucun secret ne correspond à cette recherche.</p>
     </div>
-    <button id="liste-ajouter" class="bouton bouton-principal flottant" type="button"><svg class="icone"><use href="#i-plus"/></svg><span data-i18n="common.add">Ajouter</span></button>
+    <div class="dock">
+      <div id="liste-lieu" class="lieu" hidden>
+        <nav data-i18n-attr="aria-label:list.path" id="liste-chemin" class="chemin" aria-label="Emplacement"></nav>
+        <button data-i18n-attr="aria-label:list.newFolder" id="liste-dossier" class="bouton bouton-icone" type="button" aria-label="Nouveau dossier"><svg class="icone"><use href="#i-dossier-plus"/></svg></button>
+      </div>
+      <div class="dock-ligne">
+        <label class="recherche">
+          <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
+          <input data-i18n-attr="placeholder:list.search;aria-label:list.search" id="liste-recherche" type="search" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off" spellcheck="false" maxlength="1024" enterkeyhint="search">
+        </label>
+        <button data-i18n-attr="aria-label:add.title" id="liste-ajouter" class="bouton bouton-principal bouton-carre" type="button" aria-label="Nouvel identifiant"><svg class="icone"><use href="#i-plus"/></svg></button>
+      </div>
+    </div>
   </main>
 
   <!-- Autofill (ADR 0080 § 6): another application asks Hirzla to fill its form. -->
@@ -271,37 +293,6 @@
     </div>
   </main>
 
-  <!-- One secret: who it is for, then one row per field with its actions at the right. -->
-  <main id="ecran-detail" class="ecran" hidden>
-    <header class="barre">
-      <button data-i18n-attr="aria-label:common.back" id="detail-retour" class="bouton bouton-icone" type="button" aria-label="Retour"><svg class="icone"><use href="#i-retour"/></svg></button>
-    </header>
-    <div class="fiche-tete">
-      <span id="detail-vignette" class="vignette vignette-grande" aria-hidden="true"></span>
-      <h1 id="detail-titre" class="grand-titre"></h1>
-      <p id="detail-hotes" class="secondaire"></p>
-    </div>
-    <section class="groupe">
-      <div id="detail-ligne-identifiant" class="ligne-champ">
-        <div><span data-i18n="common.username" class="libelle">Identifiant</span><span id="detail-identifiant" class="valeur mono"></span></div>
-        <button data-i18n-attr="aria-label:detail.copyUsername" id="detail-copier-identifiant" class="bouton bouton-icone" type="button" aria-label="Copier l'identifiant"><svg class="icone"><use href="#i-copier"/></svg></button>
-      </div>
-      <div class="ligne-champ">
-        <div><span data-i18n="common.password" class="libelle">Mot de passe</span><span id="detail-mdp" class="valeur mono">••••••••••••</span></div>
-        <button data-i18n-attr="aria-label:detail.show" id="detail-afficher" class="bouton bouton-icone" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icone"><use href="#i-oeil"/></svg></button>
-        <button data-i18n-attr="aria-label:detail.copyPassword" id="detail-copier-mdp" class="bouton bouton-icone" type="button" aria-label="Copier le mot de passe"><svg class="icone"><use href="#i-copier"/></svg></button>
-      </div>
-    </section>
-    <!-- The applications registered in the secret (ADR 0092 § 3): shown when there are some. -->
-    <section id="detail-applications" class="pile" hidden>
-      <div>
-        <h2 data-i18n="detail.apps">Applications enregistrées</h2>
-        <p data-i18n="detail.appsHelp" class="secondaire">Hirzla remplit ce secret dans ces applications sans demander de confirmation.</p>
-      </div>
-      <div id="detail-applications-liste" class="groupe"></div>
-    </section>
-  </main>
-
   <!-- New login. -->
   <main id="ecran-ajout" class="ecran" hidden>
     <form id="form-ajout" class="formulaire" novalidate>
@@ -314,19 +305,35 @@
         <label class="champ"><span data-i18n="common.username">Identifiant</span><input id="ajout-identifiant" class="saisie" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096"></label>
         <label class="champ"><span data-i18n="common.password">Mot de passe</span><input id="ajout-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false" maxlength="4096"></label>
         <label class="champ"><span data-i18n="add.url">Adresse</span><input data-i18n-attr="placeholder:add.urlExample" id="ajout-url" class="saisie" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="exemple.fr"></label>
-        <!-- The locker: a sheet from the bottom, not the system's select (its value stays in
-             the hidden select, which the form reads). -->
-        <div class="champ"><span data-i18n="common.locker" id="ajout-casier-libelle">Casier</span>
-          <select id="ajout-casier" hidden aria-hidden="true" tabindex="-1"></select>
-          <button id="ajout-casier-bouton" class="saisie choix-bouton" type="button" aria-haspopup="dialog" aria-labelledby="ajout-casier-libelle ajout-casier-valeur">
-            <span class="vignette vignette-petite" aria-hidden="true"><svg class="icone"><use href="#i-casier"/></svg></span>
-            <span class="choix-texte"><span id="ajout-casier-valeur"></span><small id="ajout-casier-portee"></small></span>
+        <!-- Where it goes, a locker or one of its folders: chosen in a sheet. -->
+        <div class="champ"><span data-i18n="add.place" id="ajout-lieu-libelle">Emplacement</span>
+          <button id="ajout-lieu" class="saisie choix-bouton" type="button" aria-haspopup="dialog" aria-labelledby="ajout-lieu-libelle ajout-lieu-valeur">
+            <span id="ajout-lieu-marque" class="fiche-marque" aria-hidden="true"></span>
+            <span class="choix-texte"><span id="ajout-lieu-valeur"></span><small id="ajout-lieu-portee"></small></span>
             <svg class="icone" aria-hidden="true"><use href="#i-bas"/></svg>
           </button></div>
         <p class="erreur" hidden></p>
       </div>
       <div class="bas">
         <button data-i18n="common.save" class="bouton bouton-principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- New folder, in the place shown. -->
+  <main id="ecran-dossier" class="ecran" hidden>
+    <form id="form-dossier" class="formulaire" novalidate>
+      <div class="pile">
+        <header class="barre">
+          <button data-i18n-attr="aria-label:common.cancel" id="dossier-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+        </header>
+        <h1 data-i18n="list.newFolder" class="grand-titre">Nouveau dossier</h1>
+        <p id="dossier-texte" class="secondaire"></p>
+        <label class="champ"><span data-i18n="folder.name">Nom du dossier</span><input id="dossier-nom" class="saisie" type="text" autocomplete="off" maxlength="255"></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button data-i18n="folder.create" class="bouton bouton-principal" type="submit">Créer le dossier</button>
       </div>
     </form>
   </main>
@@ -439,11 +446,49 @@
     </form>
   </main>
 
+  <!-- One secret, over the list: where it is, one row per field, its main action at the bottom. -->
+  <div id="fiche" class="feuille feuille-fiche" hidden>
+    <div class="feuille-fond"></div>
+    <div class="feuille-panneau" role="dialog" aria-modal="true" aria-labelledby="detail-titre" tabindex="-1">
+      <div class="feuille-poignee" aria-hidden="true"></div>
+      <div class="fiche-tete">
+        <span id="detail-vignette" class="fiche-marque" aria-hidden="true"></span>
+        <div><h2 id="detail-titre"></h2><p id="detail-chemin" class="secondaire"></p></div>
+      </div>
+      <section class="groupe">
+        <div id="detail-ligne-identifiant" class="ligne-champ">
+          <div><span data-i18n="common.username" class="libelle">Identifiant</span><span id="detail-identifiant" class="valeur mono"></span></div>
+          <button data-i18n-attr="aria-label:detail.copyUsername" id="detail-copier-identifiant" class="bouton bouton-icone" type="button" aria-label="Copier l'identifiant"><svg class="icone"><use href="#i-copier"/></svg></button>
+        </div>
+        <div id="detail-ligne-secret" class="ligne-champ">
+          <div><span id="detail-secret-libelle" class="libelle"></span><span id="detail-mdp" class="valeur mono">••••••••••••</span></div>
+          <button id="detail-afficher" class="bouton bouton-icone" type="button" aria-pressed="false"><svg class="icone"><use href="#i-oeil"/></svg></button>
+        </div>
+        <div id="detail-ligne-site" class="ligne-champ">
+          <div><span data-i18n="add.url" class="libelle">Adresse</span><span id="detail-hotes" class="valeur"></span></div>
+        </div>
+      </section>
+      <p data-i18n="detail.onComputer" id="detail-poste" class="secondaire" hidden>Ce type de secret s'utilise depuis un poste.</p>
+      <!-- The applications registered in the secret (ADR 0092 § 3): shown when there are some. -->
+      <section id="detail-applications" class="pile" hidden>
+        <div>
+          <h2 data-i18n="detail.apps">Applications enregistrées</h2>
+          <p data-i18n="detail.appsHelp" class="secondaire">Hirzla remplit ce secret dans ces applications sans demander de confirmation.</p>
+        </div>
+        <div id="detail-applications-liste" class="groupe"></div>
+      </section>
+      <div class="bas">
+        <button id="detail-copier-mdp" class="bouton bouton-principal" type="button"><svg class="icone"><use href="#i-copier"/></svg><span id="detail-copier-texte"></span></button>
+        <button data-i18n="common.move" id="detail-deplacer" class="bouton bouton-secondaire" type="button">Déplacer…</button>
+      </div>
+    </div>
+  </div>
+
   <!-- A sheet from the bottom: one choice among a few, a tap chooses and closes. It follows the
        finger down and closes on a flick, on the backdrop, or with the back gesture. -->
   <div id="feuille" class="feuille" hidden>
     <div class="feuille-fond"></div>
-    <div class="feuille-panneau" role="dialog" aria-modal="true" aria-labelledby="feuille-titre">
+    <div class="feuille-panneau" role="dialog" aria-modal="true" aria-labelledby="feuille-titre" tabindex="-1">
       <div class="feuille-poignee" aria-hidden="true"></div>
       <h2 id="feuille-titre"></h2>
       <p id="feuille-aide" class="secondaire"></p>

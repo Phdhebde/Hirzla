@@ -2808,6 +2808,11 @@ reste à écrire pour une version de livraison.
 
 Journal : rien de nouveau ; ni alias, ni chemin, ni identifiant.
 
+**Dossiers.** L'application lit et modifie les dossiers du coffre actif avec la famille « dossiers »
+existante (§ 20 : `FolderTree`, `FolderCreate`, `SecretMove`), et ajoute un identifiant dans un dossier avec
+`CreateIn` (§ 28) : le protocole ne change pas. Un déplacement ne change jamais de casier.
+Code : `apps/mobile/src-tauri/src/folders.rs`.
+
 ## 26. Supprimer un coffre (version 17)
 
 Décision : ADR 0091, partie A (acceptée). Le noyau du coffre l'efface lui-même sur une preuve

@@ -17,6 +17,7 @@ import {
   useGeneratedForTab,
 } from './lib/actions.js';
 import { bindDestination } from './lib/destination.js';
+import { choices, entryRow, matches, moveWithArrows } from './lib/rows.js';
 import { fillWith, formatList, localizePage, plural, t } from './lib/i18n.js';
 import { messageFor } from './lib/decide.js';
 import { ORIGINS } from './lib/passkey.js';
@@ -36,6 +37,21 @@ let destination = () => null;
 let reachable = true;
 /** Whether the passkey mode is on, as last read. */
 let passkeysOn = false;
+/** The logins of the page, as last listed. */
+let entries = [];
+/** Whether the login is being filled: a second Enter does not ask for it twice. */
+let filling = false;
+/** The row chosen: the one with the focus, or the first match while one types. */
+let chosen = null;
+/** Counts the passwords asked, so that a late answer never replaces a newer one. */
+let draws = 0;
+
+/** The screens beside the home one: their element and their title. */
+const VIEWS = {
+  save: () => t('save_heading'),
+  generator: () => t('generator_heading'),
+  passkeys: () => t('passkeys_heading'),
+};
 
 /** Refusals that say nothing wrong happened: the vault only waits to be created or opened. */
 const EXPECTED = ['locked', 'no_vault'];
@@ -54,20 +70,56 @@ function say(code, alert = true) {
 }
 
 /**
- * The tools under the logins. Without the core the generator is hidden, and the passkey
+ * The actions under the logins. Without the core the generator is hidden, and the passkey
  * setting only stays when the mode is on, since turning it off needs no core.
  */
 function showTools() {
-  show('generator', reachable);
-  show('passkeys', reachable || passkeysOn);
+  show('generator-row', reachable);
+  show('passkeys-row', reachable || passkeysOn);
+}
+
+/** The screen shown now. */
+function view() {
+  return document.body.dataset.view;
 }
 
 /**
- * While the save form is open it stands alone under the site (see `body.saving` in the
- * style sheet), so that its buttons stay in view; a refusal is still shown above it.
+ * Shows one screen: `home`, or one of `VIEWS` under a bar that leads back. A password drawn
+ * is dropped when one goes home. The screen only slides in after a click: from the keyboard
+ * it is there at once.
+ * @param {string} name
+ * @param {boolean} [slide]
  */
-function showSaving(on) {
-  document.body.classList.toggle('saving', on);
+function go(name, slide = false) {
+  const home = name === 'home';
+  document.body.dataset.view = name;
+  document.body.classList.toggle('slide', slide && !home);
+  show('home-bar', home);
+  show('view-bar', !home);
+  show('view-home', home);
+  for (const id of Object.keys(VIEWS)) show(id, id === name);
+  $('view-title').textContent = home ? '' : VIEWS[name]();
+  say(null);
+  if (home) {
+    draws += 1;
+    $('gen-value').replaceChildren();
+    show('gen-use', false);
+  }
+  showKeys();
+}
+
+/** Back from a screen: a generated password not yet saved is still there to use. */
+function goBack() {
+  const from = view();
+  const generated = pending?.generated === true;
+  if (from === 'save') closeSaveForm();
+  if (generated) {
+    go('generator');
+    $('gen-use').focus();
+    return;
+  }
+  go('home');
+  $({ save: 'propose', generator: 'open-generator', passkeys: 'open-passkeys' }[from])?.focus();
 }
 
 function sayText(text) {
@@ -77,54 +129,41 @@ function sayText(text) {
   m.hidden = false;
 }
 
-function renderEntries(entries) {
-  const list = $('entries');
-  list.replaceChildren();
-  for (const e of entries) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'entry';
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.setAttribute('aria-hidden', 'true');
-    badge.textContent = (e.title.trim()[0] ?? '?').toUpperCase();
-    const names = document.createElement('span');
-    names.className = 'names';
-    const title = document.createElement('span');
-    title.className = 'title';
-    title.textContent = e.title;
-    names.append(title);
-    if (e.username) {
-      const u = document.createElement('span');
-      u.className = 'user';
-      u.textContent = e.username;
-      names.append(u);
-    }
-    // With several vaults, every login says which vault it comes from.
-    if (e.alias && vaults.length > 1) {
-      const v = document.createElement('span');
-      v.className = 'vault';
-      v.textContent = t('entry_vault', e.alias);
-      names.append(v);
-    }
-    const fill = document.createElement('span');
-    fill.className = 'fill';
-    fill.textContent = t('fill');
-    b.append(badge, names, fill);
-    b.addEventListener('click', async () => {
-      b.disabled = true;
-      const r = await fillForTab(tab, e);
-      b.disabled = false;
-      if (r.ok) {
-        window.close();
-      } else {
-        say(r.error);
-      }
-    });
-    li.append(b);
-    list.append(li);
-  }
+/** Marks the row that Enter runs. */
+function choose(row) {
+  chosen?.classList.remove('chosen');
+  chosen = row ?? null;
+  chosen?.classList.add('chosen');
+}
+
+function showKeys() {
+  show('keys', view() === 'home' && !$('logins').hidden);
+}
+
+async function fill(entry) {
+  if (filling) return;
+  filling = true;
+  const r = await fillForTab(tab, entry);
+  filling = false;
+  if (r.ok) window.close();
+  else say(r.error);
+}
+
+/** The logins that match what is typed; the first one is chosen. */
+function renderEntries() {
+  const query = $('search').value.trim();
+  const found = entries.filter((e) => matches(query, [e.title, e.username, e.alias]));
+  $('entries').replaceChildren(
+    ...found.map((e) => {
+      // The site is known: the account is what tells two logins apart.
+      const lines = e.username ? [e.title] : [];
+      // With several vaults, every login says which vault it comes from.
+      if (e.alias && vaults.length > 1) lines.push(t('entry_vault', e.alias));
+      return entryRow({ name: e.username || e.title, lines, action: t('fill'), key: t('key_enter') }, () => fill(e));
+    }),
+  );
+  show('no-match', entries.length > 0 && found.length === 0);
+  choose($('entries').querySelector('button'));
 }
 
 /** The vault's state as the popup knows it: `null` when the core did not answer. */
@@ -144,7 +183,7 @@ function openVaults() {
  * first, then filled into the page (`generated`): a click in the page closes the popup, and
  * a password filled but not saved would be lost.
  */
-function openSaveForm(login, generated = false) {
+function openSaveForm(login, { generated = false, slide = false } = {}) {
   pending = { origin: login.origin, password: login.password, generated };
   const where = document.createElement('code');
   where.id = 'save-origin';
@@ -166,9 +205,8 @@ function openSaveForm(login, generated = false) {
   show('save-vault-field', choices.length > 0);
   $('save-vault').onchange = () => loadDestinations();
   loadDestinations();
-  show('save');
-  show('actions', false);
-  showSaving(true);
+  go('save', slide);
+  $(login.username ? 'save-title' : 'save-username').focus();
 }
 
 /** The vault chosen in the save form, or '' when no choice is offered. */
@@ -196,9 +234,6 @@ function closeSaveForm() {
   destination = () => null;
   show('save-where', false);
   $('save').reset();
-  show('save', false);
-  show('actions', origin !== null);
-  showSaving(false);
 }
 
 async function refresh() {
@@ -222,9 +257,19 @@ async function refresh() {
     // A vault to create or to open is a state, not an alert.
     say(r.error, !EXPECTED.includes(r.error));
     // A login waiting in the save form is dropped with the vault it was meant for.
-    if (pending) closeSaveForm();
+    if (pending) {
+      closeSaveForm();
+      go('home');
+      say(r.error, !EXPECTED.includes(r.error));
+    }
+    entries = [];
+    $('search').value = '';
+    renderEntries();
     show('logins', false);
-    show('actions', false);
+    show('search-field', false);
+    show('brand');
+    show('propose-row', false);
+    showKeys();
     show('lock', r.error !== 'locked' && r.error !== 'no_vault' && origin !== null);
     // The application is where the vault is created and unlocked.
     show('open-app', ['locked', 'no_vault', 'unsupported_page'].includes(r.error));
@@ -233,13 +278,21 @@ async function refresh() {
   say(null);
   show('open-app', locked.length > 0);
   show('lock');
-  show('actions');
-  renderEntries(r.entries);
-  show('logins', r.entries.length > 0);
+  show('propose-row');
+  entries = r.entries;
+  const some = entries.length > 0;
+  // With logins, the search field takes the place of the name and of the state.
+  show('search-field', some);
+  show('brand', !some);
+  show('state', !some);
+  show('logins', some);
   show('truncated', r.truncated);
-  // The first match takes the focus: Enter fills it, as a click would.
-  $('entries').querySelector('button')?.focus();
-  if (r.entries.length === 0) sayText(messageFor('not_found'));
+  renderEntries();
+  showKeys();
+  // The first match takes the focus: Enter fills it, as a click would. Typing goes to the
+  // search field (see `onKey`).
+  (some ? chosen : $('propose'))?.focus();
+  if (!some) sayText(messageFor('not_found'));
 }
 
 function showPasskeys(on) {
@@ -247,7 +300,9 @@ function showPasskeys(on) {
   showTools();
   $('passkeys-toggle').textContent = t(on ? 'passkeys_disable' : 'passkeys_enable');
   $('passkeys-toggle').dataset.on = String(on);
+  $('passkeys-toggle').classList.toggle('primary', !on);
   $('passkeys-state').textContent = t(on ? 'passkeys_on' : 'passkeys_off');
+  $('passkeys-short').textContent = t(on ? 'passkeys_short_on' : 'passkeys_short_off');
   show('passkeys-help', !on);
 }
 
@@ -270,21 +325,98 @@ async function togglePasskeys() {
   button.disabled = false;
 }
 
+/** Shows a password with its digits and symbols set apart, so that it can be read aloud. */
+function renderPassword(password) {
+  $('gen-value').replaceChildren(
+    ...(password.match(/\d+|\p{L}+|[^\d\p{L}]+/gu) ?? []).map((part) => {
+      const s = document.createElement('span');
+      s.className = /^\d/.test(part) ? 'digit' : /^\p{L}/u.test(part) ? '' : 'symbol-char';
+      s.textContent = part;
+      return s;
+    }),
+  );
+}
+
+async function draw() {
+  draws += 1;
+  const mine = draws;
+  const r = await generate(Number.parseInt($('gen-length').value, 10), $('gen-symbols').checked);
+  if (mine !== draws) return;
+  if (!r.ok) return say(r.error);
+  say(null);
+  renderPassword(r.password);
+  show('gen-use', origin !== null);
+}
+
+async function openGenerator(slide) {
+  go('generator', slide);
+  $('gen').focus();
+  await draw();
+}
+
+function openPasskeys(slide) {
+  go('passkeys', slide);
+  $('passkeys-toggle').focus();
+}
+
+/** The actions with a key of their own, with Alt; the letter is the one of the key cap. */
+const SHORTCUTS = { KeyE: 'propose', KeyG: 'open-generator', KeyK: 'open-passkeys', KeyL: 'lock' };
+
+function onKey(ev) {
+  if (ev.isComposing) return;
+  if (ev.key === 'Escape') {
+    // On the home screen, without a search, Escape closes the popup: the browser's own.
+    if (view() !== 'home') goBack();
+    else if ($('search').value !== '') {
+      $('search').value = '';
+      renderEntries();
+      $('search').focus();
+    } else return;
+    ev.preventDefault();
+    return;
+  }
+  if (view() !== 'home') return;
+  if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+    const button = $(SHORTCUTS[ev.code] ?? '');
+    if (!button || button.closest('[hidden]')) return;
+    ev.preventDefault();
+    if (!ev.repeat) button.click();
+    return;
+  }
+  if (ev.key === 'Enter' && ev.target === $('search')) {
+    ev.preventDefault();
+    if (!ev.repeat) chosen?.click();
+    return;
+  }
+  moveWithArrows(ev, chosen);
+  // A letter typed on a row goes to the search field.
+  if (ev.key.length === 1 && ev.key !== ' ' && !ev.ctrlKey && !ev.metaKey && !$('search-field').hidden) $('search').focus();
+}
+
 async function main() {
   localizePage(document);
+  const mac = /mac/i.test(navigator.platform);
+  for (const k of document.querySelectorAll('kbd[data-key]')) k.textContent = `${mac ? '⌥' : 'Alt '}${k.dataset.key}`;
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('focusin', (ev) => {
+    if (choices().includes(ev.target)) choose(ev.target);
+    else if (ev.target === $('search')) choose($('entries').querySelector('button'));
+  });
+  $('search').addEventListener('input', renderEntries);
+  $('back').addEventListener('click', goBack);
   const [active] = await api.tabs.query({ active: true, currentWindow: true });
   tab = active ?? null;
 
-  $('propose').addEventListener('click', async () => {
+  $('propose').addEventListener('click', async (ev) => {
     const r = await readLoginForTab(tab);
     if (!r.ok) return say(r.error);
-    openSaveForm(r);
+    openSaveForm(r, { slide: ev.detail > 0 });
   });
 
   $('save').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (!pending) return;
-    const chosen = chosenVault();
+    const vault = chosenVault();
     const { origin: to, password, generated } = pending;
     $('save-submit').disabled = true;
     const r = await saveLogin(
@@ -294,12 +426,13 @@ async function main() {
         username: $('save-username').value.trim() || null,
         password,
       },
-      { ...(chosen ? { vault: chosen } : {}), ...(destination() ?? {}) },
+      { ...(vault ? { vault } : {}), ...(destination() ?? {}) },
     );
     $('save-submit').disabled = false;
     // Refused (already saved, locked…): the form stays, nothing is filled.
     if (!r.ok) return say(r.error);
     closeSaveForm();
+    go('home');
     if (generated) {
       const used = await useGeneratedForTab(tab, password);
       await refresh();
@@ -309,22 +442,29 @@ async function main() {
     await refresh();
     sayText(t('saved'));
   });
-  $('save-cancel').addEventListener('click', closeSaveForm);
+  $('save-cancel').addEventListener('click', goBack);
 
-  $('gen').addEventListener('click', async () => {
-    const length = Number.parseInt($('gen-length').value, 10);
-    const r = await generate(Number.isInteger(length) ? length : 20, $('gen-symbols').checked);
-    if (!r.ok) return say(r.error);
-    $('gen-value').textContent = r.password;
-    show('gen-output');
-    show('gen-use', origin !== null);
+  $('open-generator').addEventListener('click', (ev) => openGenerator(ev.detail > 0));
+  $('open-passkeys').addEventListener('click', (ev) => openPasskeys(ev.detail > 0));
+  $('gen').addEventListener('click', draw);
+  $('gen-symbols').addEventListener('change', draw);
+  // The length follows the cursor; a password is only asked when it stops.
+  const count = () => {
+    $('gen-count').textContent = $('gen-length').value;
+  };
+  count();
+  $('gen-length').addEventListener('input', count);
+  let wait;
+  $('gen-length').addEventListener('change', () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => view() === 'generator' && draw(), 150);
   });
 
-  $('gen-use').addEventListener('click', async () => {
+  $('gen-use').addEventListener('click', async (ev) => {
     const password = $('gen-value').textContent;
     const r = await prepareGeneratedForTab(tab);
     if (!r.ok) return say(r.error);
-    openSaveForm({ ...r, password }, true);
+    openSaveForm({ ...r, password }, { generated: true, slide: ev.detail > 0 });
   });
 
   $('open-app').addEventListener('click', async () => {

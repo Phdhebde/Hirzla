@@ -47,13 +47,14 @@ Pas de titres de section en capitales espacées : casse normale, 13 px, texte se
   pleins (`--hz-surface-2`) servent aux champs de recherche, aux fonds d'icône et aux cartes.
 - **Boutons à angles nets.** L'action principale d'une zone est un bouton Fonte à texte Givre
   (inversé en thème sombre), une seule par zone. Les autres actions ont un contour gris fin. Les
-  boutons d'icône sont des carrés gris. L'application Android garde ses boutons en pilule
-  jusqu'à sa propre refonte.
+  boutons d'icône sont carrés, sur fond gris ou sans fond.
 - **La Braise n'est pas une couleur de bouton.** Elle marque le logo, les états (point d'un coffre
   ouvert, favoris) et les liens (Braise foncée sur fond clair). La sélection et le survol sont
   en gris neutre, jamais teintés.
 - **Rayons.** 5 px pour les boutons, champs et lignes ; 7 px pour les blocs ; 9 px pour les
-  dialogues et panneaux ; 3 à 6 px pour les touches et les vignettes.
+  dialogues et panneaux ; 3 à 6 px pour les touches et les vignettes. Sur Android, où tout
+  est plus grand sous le doigt : 10 px pour les boutons et champs, 12 px pour les blocs. Dans
+  l'extension : 8 px pour les boutons, champs et lignes, 10 px pour les blocs.
 - **Mouvement.** Courbes et durées dans `apps/desktop/ui/css/app.css` (`--hz-ease-*`) : réponse
   immédiate à l'appui, rien d'animé sur ce que le clavier déclenche, sauf si le réglage
   « Animations » est sur « Partout » ; mouvement retiré quand il est sur « Aucune » ou que le
