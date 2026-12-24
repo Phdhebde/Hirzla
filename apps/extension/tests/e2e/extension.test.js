@@ -527,6 +527,40 @@ test('passkeys: closing the consent window refuses; a subdomain is offered the k
   await page.close();
 });
 
+test('passkeys: "use another device" hands over to a security key, consent window closed', async () => {
+  const { page } = await openWrapped('https://forge.test/passkey');
+  // A virtual USB security key, in place of the browser's own prompt.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'usb',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+  let consent;
+  const other = async (win) => {
+    consent = win;
+    await win.locator('#origin:not(:empty)').waitFor();
+    await win.locator('#other').click();
+  };
+  const created = await withConsent(page, () => window.register(), other);
+  assert.equal(created.isCredential, true);
+  assert.equal(created.json.authenticatorAttachment, 'cross-platform');
+  assert.equal(consent.isClosed(), true);
+  const { credentials } = await cdp.send('WebAuthn.getCredentials', { authenticatorId });
+  assert.equal(credentials.length, 1, 'the key is on the security key, not in the vault');
+  // Signing in with it: same way.
+  const signed = await withConsent(page, () => window.signIn(), other);
+  assert.equal(signed.id, created.id);
+  assert.equal(consent.isClosed(), true);
+  await page.close();
+});
+
 test('passkeys: a tab opened before the mode is turned on gets the scripts, once', async () => {
   await extPage.evaluate(async () => (await import('./lib/passkey-mode.js')).unregisterScripts());
   const { page } = await open('https://login.forge.test/passkey');

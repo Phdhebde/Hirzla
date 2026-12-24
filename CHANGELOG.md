@@ -8,7 +8,24 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
-## [Non publié]
+## [2.5.0] — 2026-12-24
+
+La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la
+section [2.4.0] de `CHANGELOG.md` (fichiers joints, serveur, organisation, correctifs).
+
+### À lire avant de mettre à jour
+
+- **Mettez à jour tous les postes d'un casier partagé** avant d'y ajouter un fichier joint ou d'y
+  enregistrer une application. Le format du coffre passe en version 5 à la première liaison
+  d'application et en version 6 au premier fichier joint ajouté. Ce passage est **sans retour** :
+  une version 2.3.0 ou antérieure n'ouvre plus ce coffre. Un coffre sans l'un ni l'autre garde
+  sa version. Faites une sauvegarde avant la mise à jour.
+- **Serveur** : mettez à jour `hirzla-audit-verify` en même temps que `hirzlad`, et prévoyez
+  l'archivage des journaux d'audit fermés, que le serveur ne supprime jamais.
+- **Scripts** : un nouveau mot de passe maître de moins de 12 caractères est refusé, et le texte
+  de certains messages de `hirzla` a changé ; les codes de sortie restent les mêmes.
+- Les écrans « Organisation » et l'ouverture par le code QR sur Android n'ont pas encore été
+  essayés sur un téléphone réel.
 
 ### Application de bureau
 
@@ -48,6 +65,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   demandées au navigateur ne changent pas.
 - Fenêtre des clés d'accès : les flèches choisissent le compte, et le premier est choisi à
   l'ouverture.
+- Correctif : « Utiliser un autre appareil » échouait dans Firefox et ses dérivés (Zen), sans
+  proposer la clé de sécurité. L'extension ferme maintenant sa fenêtre et rend le focus à la page
+  avant de passer la main au navigateur.
 
 ## [2.4.0] — 2026-12-23
 

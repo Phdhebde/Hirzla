@@ -83,6 +83,22 @@ function settle(p, result) {
 }
 
 /**
+ * Hands the request to the browser's own authenticator, once the page has the focus again:
+ * browsers refuse a WebAuthn request from a page outside the active window, and that is the
+ * consent window until it is closed. The page script waits for the focus itself (`refocus`):
+ * it reaches the page after these calls return.
+ */
+async function handBack(p) {
+  // First, so that closing the window below is not taken for a refusal.
+  pending.delete(p.id);
+  if (p.windowId !== null) await api.windows.remove(p.windowId).catch(() => {});
+  if (typeof p.pageWindowId === 'number') {
+    await api.windows.update(p.pageWindowId, { focused: true }).catch(() => {});
+  }
+  p.resolve({ fallback: true, refocus: true });
+}
+
+/**
  * The locker and folder the consent window chose, if they are among those offered: never a
  * destination the core did not propose.
  */
@@ -101,7 +117,7 @@ async function answer(p, choice, index, where) {
     return { done: true };
   }
   if (choice === 'other') {
-    settle(p, { fallback: true });
+    await handBack(p);
     return { done: true };
   }
   if (choice !== 'use') return { done: false, error: 'bad_request' };
@@ -160,6 +176,7 @@ async function fromPage(message, sender) {
     rpId: effectiveRpId(request.rpId, origin),
     request,
     windowId: null,
+    pageWindowId: sender.tab.windowId,
     candidates: null,
   };
   if (p.kind === 'get') {

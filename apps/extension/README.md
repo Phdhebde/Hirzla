@@ -325,7 +325,9 @@ Désactivées par défaut. **Activer** dans la fenêtre Hirzla (section « Clés
    (`permissions.onAdded`) ;
 3. à chaque création ou connexion, une fenêtre de Hirzla (`passkey.html`) montre le site, tel
    que le navigateur le donne, et le ou les comptes ; rien n'est demandé au noyau avant un
-   clic. « Utiliser un autre appareil » rend la main à l'authentificateur du navigateur ;
+   clic. « Utiliser un autre appareil » ferme cette fenêtre, attend que la page ait repris le
+   focus (sans lui, le navigateur refuse la demande), puis rend la main à
+   l'authentificateur du navigateur ;
    fermer la fenêtre refuse.
 
 | Règle | Où elle est vérifiée |

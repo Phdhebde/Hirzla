@@ -190,13 +190,16 @@ fn a_large_frame_before_auth_cuts_the_connection() {
         proto::write_message(&mut tls, &hello).unwrap();
         let ack = proto::read_message(&mut tls).unwrap();
         assert_eq!(ack.kind, kind::HELLO_ACK);
-        let len = u32::try_from(len).unwrap();
-        tls.write_all(&len.to_be_bytes()).unwrap();
-        tls.write_all(&[0xa0; 1024]).unwrap();
-        tls.flush().unwrap();
+        // Everything the socket needs is set before the bytes leave, and they leave in one
+        // write: the server may cut at once, and macOS then refuses the option (`EINVAL`).
         tls.sock
             .set_read_timeout(Some(Duration::from_secs(2)))
             .unwrap();
+        let len = u32::try_from(len).unwrap();
+        let mut sent = len.to_be_bytes().to_vec();
+        sent.extend_from_slice(&[0xa0; 1024]);
+        tls.write_all(&sent).unwrap();
+        tls.flush().unwrap();
         assert_eq!(fate(&mut tls), expected, "frame of {len} bytes");
     }
 }
