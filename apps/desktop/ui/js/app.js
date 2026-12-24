@@ -7,6 +7,8 @@ import { api } from "./api.js";
 import { AutoType, loadAutoType } from "./autotype.js";
 import { announce, asApiError, busy, byId, clearAnnouncements, h, icon, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
+import { HistoryView } from "./history.js";
+import { ImportView } from "./import.js";
 import { buildCommands, commandLabel } from "./commands.js";
 import { stepsLeft } from "./home.js";
 import { parseLocale, setLocale, systemLocale, t, translateDom } from "./i18n.js";
@@ -170,7 +172,8 @@ const vault = new VaultView({
     prefs.start_hidden = true;
     savePrefs(prefs);
   },
-  onImport: () => openSettings("reglages-import"),
+  onImport: () => showView("import"),
+  onHistory: (entry) => void history.open(entry),
   autoType: new AutoType((e) => onGlobalError(e)),
 });
 void loadAutoType();
@@ -213,7 +216,7 @@ const server = new ServerView({
     }
     vault.setShared(shared);
   },
-  onShow: () => showView("serveur"),
+  onShow: (section) => showView("serveur", section),
   onNewLocker: (id) => goToPlace(`casier:${id}`),
 });
 
@@ -234,6 +237,24 @@ function newSecret(place) {
   void form.open(null, place?.locker ?? vault.lockerFilter());
 }
 
+const history = new HistoryView({
+  onError: (e) => {
+    if (!onGlobalError(e)) announce(e.message, 6000);
+  },
+  revealSeconds: () => prefs.reveal_s,
+  onOpen: () => showView("historique"),
+  onRestored: async (ref) => {
+    await vault.refresh();
+    return [...vault.live, ...vault.entries].find((e) => e.id === ref.id && e.locker === ref.locker);
+  },
+});
+
+const importer = new ImportView({
+  onError: onGlobalError,
+  onImported: () => void vault.refresh(),
+  onSee: () => goToPlace("tous"),
+});
+
 const generator = new GeneratorView(onGlobalError, (value) => {
   createIn = vault.folderFilter();
   void form.open(null, vault.lockerFilter()).then(() => {
@@ -253,7 +274,6 @@ const commands = buildCommands({
   vault,
   place: goToPlace,
   page: (view) => showView(view),
-  settings: (section) => openSettings(section),
   search: () => {
     showView("secrets");
     vault.search.select();
@@ -375,7 +395,7 @@ function actionItems() {
   const general = t("actions.general");
   for (const id of ["newSecret", "newFolder", "newLocker", "lockers", "favorites", "all", "trash"]) items.push(...commandItem(id, general));
   for (const c of commands.filter((x) => x.id.startsWith("vault"))) items.push(...commandItem(c.id, general));
-  for (const id of ["generator", "server", "import", "sync", "settings", "shortcuts", "preview", "theme", "lock"]) items.push(...commandItem(id, general));
+  for (const id of ["generator", "server", "organisation", "import", "sync", "settings", "shortcuts", "preview", "theme", "lock"]) items.push(...commandItem(id, general));
   return items;
 }
 
@@ -398,7 +418,7 @@ function vaultItems() {
       }))
     : [];
   const group = t("commandGroup.go");
-  for (const id of ["lockers", "favorites", "all", "trash", "generator", "server", "import", "settings", "shortcuts", "lock"]) items.push(...commandItem(id, group));
+  for (const id of ["lockers", "favorites", "all", "trash", "generator", "server", "organisation", "import", "settings", "shortcuts", "lock"]) items.push(...commandItem(id, group));
   return items;
 }
 
@@ -416,7 +436,8 @@ byId("pied-principal").addEventListener("click", async () => {
   vault.search.focus();
 });
 byId("bouton-retour").addEventListener("click", () => showView("secrets"));
-byId("compte-serveur").addEventListener("click", () => showView("serveur"));
+byId("compte-serveur").addEventListener("click", () => showView("serveur", "accords"));
+byId("import-ouvrir").addEventListener("click", () => showView("import"));
 byId("compte-maj").addEventListener("click", () => openSettings("reglages-maj"));
 byId("reglage-raccourcis").addEventListener("click", () => showView("raccourcis"));
 
@@ -490,6 +511,11 @@ function renderFooter() {
   const main = byId("pied-principal");
   /** @type {[string, string][]} */
   const shown = [];
+  const sections = SECTIONS[currentView()];
+  if (sections && sections.tabs().length > 1) {
+    shown.push([`${comboText("ArrowUp")} ${comboText("ArrowDown")}`, currentView() === "historique" ? t("hint.version") : t("hint.section")]);
+  }
+  if (sections) shown.push([comboText("ArrowRight"), t("hint.enter")]);
   if (!list) shown.push([comboText("Escape"), t("hint.back")]);
   else {
     if (vault.selectedFolder()) shown.push([comboText("ArrowRight"), t("hint.enter")]);
@@ -515,7 +541,6 @@ renderPreviewState();
 const settings = new SettingsView(
   prefs,
   onGlobalError,
-  () => void vault.refresh(),
   // The active vault was erased (ADR 0091): the default vault is shown, or the creation.
   () => {
     userLocked = true;
@@ -557,8 +582,9 @@ function wipe() {
   form.clear();
   settings.wipe();
   server.wipe();
+  history.wipe();
+  importer.reset();
   wipeRecovery();
-  byId("import-resultat").hidden = true;
 }
 
 /** @param {ApiError | null} e */
@@ -745,7 +771,7 @@ async function finishOnboarding(then) {
 }
 byId("parcours-ouvrir").addEventListener("click", () => void finishOnboarding());
 byId("parcours-ajouter").addEventListener("click", () => void finishOnboarding(() => newSecret()));
-byId("parcours-importer").addEventListener("click", () => void finishOnboarding(() => openSettings("reglages-import")));
+byId("parcours-importer").addEventListener("click", () => void finishOnboarding(() => showView("import")));
 
 /** Shows the open vault on its home view. */
 async function openVault() {
@@ -1041,8 +1067,19 @@ document.addEventListener("click", (ev) => {
 const PAGES = /** @type {Record<string, string>} */ ({
   generateur: "common.generator",
   serveur: "common.server",
+  organisation: "command.organisation",
+  import: "command.import",
+  historique: "command.history",
   reglages: "common.settings",
   raccourcis: "command.shortcuts",
+});
+
+/** The pages in sections. */
+const SECTIONS = /** @type {Record<string, import("./sections.js").Sections>} */ ({
+  serveur: server.sections,
+  organisation: server.organisation.sections,
+  import: importer.sections,
+  historique: history.sections,
 });
 
 /** The view shown: `secrets` (the list) or a page. */
@@ -1050,19 +1087,24 @@ function currentView() {
   return Object.keys(PAGES).find((v) => !byId(`vue-${v}`).hidden) ?? "secrets";
 }
 
-/** Shows the list or a page, and gives it the focus. @param {string} view */
-function showView(view) {
+/**
+ * Shows the list or a page, and gives it the focus.
+ * @param {string} view
+ * @param {string} [section]  Of a page in sections.
+ */
+function showView(view, section) {
   const page = view in PAGES;
   const from = currentView();
   for (const v of ["secrets", ...Object.keys(PAGES)]) byId(`vue-${v}`).hidden = v !== view;
   byId("barre-recherche").hidden = page;
   byId("bouton-nouveau").hidden = page;
   byId("barre-page").hidden = !page;
-  if (page) byId("barre-titre").textContent = t(PAGES[view]);
-  if (view === "serveur") {
-    void server.refresh();
-    void server.loadIdentity();
-  }
+  if (page) byId("barre-titre").textContent = view === "historique" ? history.title() : t(PAGES[view]);
+  if (view === "serveur" || view === "organisation") void server.refresh();
+  if (view === "serveur") void server.loadIdentity();
+  if (view === "import") importer.reset();
+  if (from === "import" && view !== from) importer.reset();
+  if (from === "historique" && view !== from) history.wipe();
   if (view !== "generateur") generator.wipe();
   if (view === "reglages" && status) settings.render(status);
   if (view === "reglages") {
@@ -1073,6 +1115,7 @@ function showView(view) {
   renderPath();
   renderFooter();
   if (view === "raccourcis") shortcutsView.open();
+  else if (view in SECTIONS) SECTIONS[view].open(section);
   else if (page) byId(`vue-${view}`).querySelector("h1")?.focus();
   else vault.search.focus();
   if (view !== from && page) play(byId(`vue-${view}`), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200);
@@ -1282,7 +1325,8 @@ function onKey(ev) {
   }
   if (screen !== "coffre" || ev.shiftKey && ev.key.length > 1) return;
   if (currentView() !== "secrets") {
-    if (ev.key === "Escape") {
+    if (SECTIONS[currentView()]?.onKey(ev)) ev.preventDefault();
+    else if (ev.key === "Escape") {
       ev.preventDefault();
       showView("secrets");
     }

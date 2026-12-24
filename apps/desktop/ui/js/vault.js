@@ -4,7 +4,7 @@
 import { api } from "./api.js";
 import { announce, asApiError, byId, confirmCopy, confirmDialog, h, icon, iconButton, mask, setIconButton } from "./dom.js";
 import { FolderDialog, SEPARATOR, Trees } from "./folders.js";
-import { formatDate, locale, lower, t, tp } from "./i18n.js";
+import { locale, lower, t, tp } from "./i18n.js";
 import { slide, still } from "./motion.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
@@ -29,7 +29,7 @@ function typeName(kind) {
  * where nouns keep their capital.
  * @param {string} label
  */
-function inline(label) {
+export function inline(label) {
   return locale() === "de" ? label : lower(label);
 }
 
@@ -77,16 +77,6 @@ function linkState(state) {
   return t(LINK_STATES.includes(state) ? `link.${state}` : "link.broken");
 }
 
-/** Fields a version may name as changed (catalog keys `field.<name>`, lower case). */
-const FIELD_LABELS = ["title", "username", "password", "notes", "favorite", "totp", "ssh_private_key", "ssh_public_key", "ssh_passphrase", "passkey", "other"];
-
-/** Secret fields of a version that may be revealed or copied, with the catalog keys of their labels. */
-const VERSION_SECRETS = /** @type {[FieldName, string][]} */ ([
-  ["password", "common.password"],
-  ["notes", "common.notes"],
-  ["ssh_passphrase", "record.passphrase"],
-]);
-
 /**
  * @typedef {object} VaultHooks
  * @property {(e: import("./api.js").ApiError) => void} onError  Refusal not handled here.
@@ -103,6 +93,7 @@ const VERSION_SECRETS = /** @type {[FieldName, string][]} */ ([
  * @property {(live: Entry[]) => Promise<Step[]>} steps  What is left of « Bien démarrer ».
  * @property {() => void} onHideSteps  « Bien démarrer » is not wanted any more.
  * @property {() => void} onImport  Shows the import.
+ * @property {(entry: Entry) => void} onHistory  Shows the versions of this secret.
  * @property {import("./autotype.js").AutoType} autoType  Typing into another application.
  */
 
@@ -223,10 +214,6 @@ export class VaultView {
     byId("dossier-nouveau").addEventListener("click", () => this.newFolder());
     byId("vide-creer").addEventListener("click", () => this.hooks.onNew());
     byId("vide-importer").addEventListener("click", () => this.hooks.onImport());
-    byId("dialogue-historique").addEventListener("close", () => {
-      this.hideAll();
-      byId("historique-liste").replaceChildren();
-    });
   }
 
   // --- What is shown and chosen ----------------------------------------------------------
@@ -1538,134 +1525,9 @@ export class VaultView {
   }
 
   /** Shows the versions of the selected secret. */
-  async openHistory() {
+  openHistory() {
     const entry = this.selected();
-    if (!entry) return;
-    const ref = { locker: entry.locker, id: entry.id };
-    /** @type {import("./api.js").Version[]} */
-    let versions;
-    try {
-      versions = await api.history(ref);
-    } catch (e) {
-      this.hooks.onError(/** @type {any} */ (e));
-      return;
-    }
-    byId("historique-titre").textContent = t("history.title", { title: entry.title });
-    // Numbered like `hirzla history`: 1 is the current version.
-    byId("historique-liste").replaceChildren(
-      ...versions.map((v, i) => this.versionItem(ref, v, i + 1, i === 0)),
-    );
-    const dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-historique"));
-    if (!dialog.open) dialog.showModal();
-  }
-
-  /**
-   * One version in the history dialog.
-   * @param {import("./api.js").SecretRef} ref
-   * @param {import("./api.js").Version} v
-   * @param {number} number  1 for the current version.
-   * @param {boolean} current
-   */
-  versionItem(ref, v, number, current) {
-    const when = v.wall_ms > 0 ? formatDate(v.wall_ms) : t("history.unknownDate");
-    const state = v.state === "trash" ? ` · ${t("history.inTrash")}` : v.state === "purged" ? ` · ${t("history.purged")}` : "";
-    // i18n-keys: field.
-    const changed = v.changed.length ? v.changed.map((f) => (FIELD_LABELS.includes(f) ? t(`field.${f === "other" ? "another" : f}`) : f)).join(", ") : t("history.state");
-    const value = h("span", { class: "valeur-secrete" });
-    /** @type {HTMLElement[]} */
-    const actions = [];
-    for (const [field, labelKey] of VERSION_SECRETS) {
-      if (!v.fields.includes(field)) continue;
-      const label = t(labelKey);
-      const reveal = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("history.reveal", { label: inline(label) }) });
-      reveal.addEventListener("click", () => void this.revealVersion(ref, v.version, field, label, value));
-      const copy = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("history.copy", { label: inline(label) }) });
-      copy.addEventListener("click", () => void this.copyVersion(ref, v.version, field, label));
-      actions.push(reveal, copy);
-    }
-    if (!current && v.state !== "purged") {
-      const restore = h("button", { class: "bouton bouton-principal bouton-petit", type: "button", text: t("history.restoreThis") });
-      restore.addEventListener("click", () => void this.restoreVersion(ref, v, number));
-      actions.push(restore);
-    }
-    return h("li", { class: "version" }, [
-      h("p", { class: "version-titre", text: `${current ? t("history.versionCurrent", { n: number }) : t("history.version", { n: number })} · ${when}${state}` }),
-      h("p", { text: `${v.title}${v.username ? ` · ${v.username}` : ""}` }),
-      h("p", { class: "texte-secondaire", text: t("history.changed", { fields: changed }) }),
-      value,
-      h("div", { class: "actions-champ" }, actions),
-    ]);
-  }
-
-  /**
-   * @param {import("./api.js").SecretRef} ref
-   * @param {string} version
-   * @param {FieldName} field
-   * @param {string} label
-   * @param {HTMLElement} out
-   */
-  async revealVersion(ref, version, field, label, out) {
-    this.hideAll();
-    let text;
-    try {
-      text = await api.revealVersion(ref, version, field);
-    } catch (e) {
-      const err = asApiError(e);
-      if (err.code === "not_found") announce(t("history.noValue", { label }));
-      else this.hooks.onError(err);
-      return;
-    }
-    // The value is put next to its label, never into a catalog text.
-    out.textContent = `${t("history.valueLabel", { label })} ${text}`;
-    text = "";
-    const hide = () => {
-      clearTimeout(timer);
-      out.textContent = "";
-      this.hiders.delete(hide);
-    };
-    const timer = window.setTimeout(hide, this.hooks.revealSeconds() * 1000);
-    this.hiders.add(hide);
-  }
-
-  /**
-   * @param {import("./api.js").SecretRef} ref
-   * @param {string} version
-   * @param {FieldName} field
-   * @param {string} label
-   */
-  async copyVersion(ref, version, field, label) {
-    try {
-      const s = await api.copyVersion(ref, version, field);
-      announce(t("record.copied", { label, s }));
-    } catch (e) {
-      const err = asApiError(e);
-      if (err.code === "not_found") announce(t("history.noValue", { label }));
-      else this.hooks.onError(err);
-    }
-  }
-
-  /**
-   * @param {import("./api.js").SecretRef} ref
-   * @param {import("./api.js").Version} v
-   * @param {number} number
-   */
-  async restoreVersion(ref, v, number) {
-    const history = /** @type {HTMLDialogElement} */ (byId("dialogue-historique"));
-    history.close();
-    const ok = await confirmDialog(
-      t("history.restoreTitle", { n: number }),
-      t("history.restoreText"),
-      t("history.restore"),
-    );
-    if (!ok) return;
-    try {
-      await api.restoreVersion(ref, v.version);
-      announce(t("history.restored", { n: number }));
-      await this.refresh();
-      await this.openHistory();
-    } catch (e) {
-      this.hooks.onError(/** @type {any} */ (e));
-    }
+    if (entry) this.hooks.onHistory(entry);
   }
 
   /** Puts the selected secret in a folder of its locker, or at its root. */

@@ -3030,7 +3030,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans
   section sont refusés avec le numéro de la ligne ; rien n'est envoyé. Une section vide est
   permise (aucune contrainte pour ce type). Un type absent du fichier n'a pas de règles.
-- **Application de poste, Android, iOS** : écran « Organisation » (page Serveur sur le poste,
+- **Application de poste, Android, iOS** : écran « Organisation » (sa propre page sur le poste,
   Réglages sur un téléphone), présent seulement si un serveur est joint : type du compte et
   échéance, alertes, identifiant et empreinte du casier de politique, confirmation (202),
   règles appliquées (200). Pour un `Owner` du casier de politique : types des comptes (203,

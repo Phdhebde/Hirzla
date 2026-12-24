@@ -57,6 +57,8 @@
     <symbol id="i-dossier-plus" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3zM12 11v5M9.5 13.5h5"/></symbol>
     <symbol id="i-volet" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM14 5v14"/></symbol>
     <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
+    <symbol id="i-appareil" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
+    <symbol id="i-organisation" viewBox="0 0 24 24"><path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/></symbol>
     <symbol id="i-membres" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></symbol>
   </svg>
   <template id="gabarit-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-secret"/></svg></template>
@@ -488,12 +490,21 @@
     </main>
 
     <!-- Server mode (local API version 4, ADR 0032 and 0041). -->
-    <main id="vue-serveur" class="vue vue-page" data-vue="serveur" hidden>
-      <h1 data-i18n="common.server" class="titre-section" tabindex="-1">Serveur</h1>
-
-      <!-- Not joined: Self mode. -->
-      <section id="serveur-rejoindre" class="carte" aria-labelledby="serveur-rejoindre-titre" hidden>
-        <h2 data-i18n="server.joinCard.title" id="serveur-rejoindre-titre" class="titre-carte">Rejoindre un serveur</h2>
+    <main id="vue-serveur" class="vue vue-rubriques" data-vue="serveur" hidden>
+      <h1 data-i18n="common.server" class="visuellement-cache" tabindex="-1">Serveur</h1>
+      <div data-i18n-attr="aria-label:sections.label" class="rubriques" role="tablist" aria-orientation="vertical" aria-label="Rubriques">
+        <button id="serveur-rubrique-rejoindre" class="rubrique" type="button" role="tab" data-rubrique="rejoindre" aria-controls="serveur-rejoindre" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-serveur"/></svg><span data-i18n="server.joinCard.title" class="rubrique-nom">Rejoindre un serveur</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-confirmer" class="rubrique" type="button" role="tab" data-rubrique="confirmer" aria-controls="serveur-confirmer" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-serveur"/></svg><span data-i18n="server.confirmCard.title" class="rubrique-nom">Confirmer l'empreinte du serveur</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-connexion" class="rubrique" type="button" role="tab" data-rubrique="connexion" aria-controls="serveur-connexion" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg><span data-i18n="server.conn.title" class="rubrique-nom">Connexion</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-casiers" class="rubrique" type="button" role="tab" data-rubrique="casiers" aria-controls="serveur-casiers" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-casier"/></svg><span data-i18n="server.lockers.title" class="rubrique-nom">Casiers partagés</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-accords" class="rubrique" type="button" role="tab" data-rubrique="accords" aria-controls="serveur-accords" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-coche"/></svg><span data-i18n="server.approvals.approvals" class="rubrique-nom">Accords</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-appareils" class="rubrique" type="button" role="tab" data-rubrique="appareils" aria-controls="serveur-appareils" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-ecran"/></svg><span data-i18n="server.devices.title" class="rubrique-nom">Vos appareils</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-registre" class="rubrique" type="button" role="tab" data-rubrique="registre" aria-controls="serveur-registre" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-note"/></svg><span data-i18n="server.keylog.short" class="rubrique-nom">Registre des clés</span><span class="rubrique-repere" hidden></span></button>
+        <button id="serveur-rubrique-identite" class="rubrique" type="button" role="tab" data-rubrique="identite" aria-controls="serveur-identite" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cle"/></svg><span data-i18n="server.identity.title" class="rubrique-nom">Votre identité</span><span class="rubrique-repere" hidden></span></button>
+      </div>
+      <div class="rubrique-contenu" tabindex="-1">
+      <section id="serveur-rejoindre" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.joinCard.title" class="titre-carte">Rejoindre un serveur</h2>
         <p class="texte-secondaire"><span data-i18n="server.joinCard.intro1">Ce coffre fonctionne seul (mode Self). Relié au serveur</span> <span class="mono">hirzlad</span>
           <span data-i18n="server.joinCard.intro2">de votre organisation, il synchronise vos casiers partagés. Le serveur est aveugle : il transporte des
           opérations scellées sur ce poste et ne reçoit jamais un secret en clair ni une clé capable d'en desceller un.</span></p>
@@ -514,7 +525,8 @@
             <button data-i18n="server.join.withLink" id="lien-envoyer" class="bouton bouton-principal" type="submit">Rejoindre avec le lien</button>
           </div>
         </form>
-        <p class="separateur"><span data-i18n="server.joinCard.or">ou, sans lien, saisissez les trois éléments</span></p>
+        <details class="repli">
+          <summary data-i18n="server.joinCard.or">Sans lien : saisir les trois éléments</summary>
         <form id="form-rejoindre" class="pile" novalidate>
           <label class="champ">
             <span data-i18n="server.joinCard.address" class="champ-libelle">Adresse du serveur</span>
@@ -547,12 +559,11 @@
             <button data-i18n="server.join.submit" id="rejoindre-envoyer" class="bouton bouton-secondaire" type="submit">Rejoindre le serveur</button>
           </div>
         </form>
+        </details>
       </section>
-
-      <!-- Joined, fingerprint not confirmed yet. -->
-      <section id="serveur-confirmer" class="carte" aria-labelledby="serveur-confirmer-titre" hidden>
-        <h2 data-i18n="server.confirmCard.title" id="serveur-confirmer-titre" class="titre-carte">Confirmer l'empreinte du serveur</h2>
-        <p class="etat etat-ouvert etat-gauche"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="server.confirmCard.unverified">Empreinte non vérifiée</span></p>
+      <section id="serveur-confirmer" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.confirmCard.title" class="titre-carte">Confirmer l'empreinte du serveur</h2>
+        <p class="etat etat-alerte etat-nu"><span class="forme forme-triangle" aria-hidden="true"></span><span data-i18n="server.confirmCard.unverified">Empreinte non vérifiée</span></p>
         <p data-i18n="server.confirmCard.text" class="texte-secondaire">L'empreinte résume la clé que ce serveur a présentée. Comparez-la, caractère par
           caractère, avec celle que l'administrateur vous a transmise par un autre canal : de vive voix, par téléphone
           ou sur papier. Si elles diffèrent, quelqu'un s'interpose peut-être entre vous et le serveur : ne confirmez
@@ -575,63 +586,67 @@
           </div>
         </form>
       </section>
-
-      <!-- Joined and confirmed. -->
-      <section id="serveur-connexion" class="carte" aria-labelledby="serveur-connexion-titre" hidden>
-        <h2 data-i18n="server.conn.title" id="serveur-connexion-titre" class="titre-carte">Connexion</h2>
-        <p id="connexion-etat" class="etat etat-gauche"></p>
-        <dl class="tableau-etat">
+      <section id="serveur-connexion" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.conn.title" class="titre-carte">Connexion</h2>
+        <div class="ligne-etat">
+          <p id="connexion-etat" class="etat etat-nu"></p>
+          <button data-i18n="server.conn.sync" id="connexion-synchroniser" class="bouton bouton-principal" type="button">Synchroniser</button>
+        </div>
+        <dl class="lignes">
+          <dt data-i18n="server.conn.lastSync">Dernière synchronisation</dt><dd id="connexion-synchro"></dd>
+          <dt><label data-i18n="server.conn.auto" for="reglage-synchro">Synchronisation automatique</label></dt><dd><select id="reglage-synchro" class="saisie">
+              <option data-i18n="server.conn.off" value="0">Désactivée</option>
+              <option data-i18n="server.conn.every1" value="1">Toutes les minutes</option>
+              <option data-i18n="server.conn.every5" value="5">Toutes les 5 minutes</option>
+              <option data-i18n="server.conn.every15" value="15">Toutes les 15 minutes</option>
+              <option data-i18n="server.conn.every60" value="60">Toutes les heures</option>
+            </select></dd>
           <dt data-i18n="server.conn.address">Adresse</dt><dd id="connexion-adresse" class="mono"></dd>
           <dt data-i18n="server.conn.fingerprint">Empreinte</dt><dd id="connexion-empreinte" class="mono"></dd>
-          <dt data-i18n="server.conn.lastSync">Dernière synchronisation</dt><dd id="connexion-synchro"></dd>
         </dl>
         <div id="connexion-erreur" class="alerte" role="alert" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
           <p></p>
         </div>
         <div id="connexion-resultat" class="encadre" role="status" hidden></div>
-        <div class="ligne-actions">
-          <button data-i18n="server.conn.sync" id="connexion-synchroniser" class="bouton bouton-principal" type="button">Synchroniser</button>
-          <label class="champ champ-en-ligne">
-            <span data-i18n="server.conn.auto" class="champ-libelle">Synchronisation automatique</span>
-            <select id="reglage-synchro" class="saisie">
-              <option data-i18n="server.conn.off" value="0">Désactivée</option>
-              <option data-i18n="server.conn.every1" value="1">Toutes les minutes</option>
-              <option data-i18n="server.conn.every5" value="5">Toutes les 5 minutes</option>
-              <option data-i18n="server.conn.every15" value="15">Toutes les 15 minutes</option>
-              <option data-i18n="server.conn.every60" value="60">Toutes les heures</option>
-            </select>
-          </label>
-        </div>
         <p data-i18n="server.conn.help" class="aide">Le noyau ne se connecte au serveur que pendant une synchronisation ou une action de partage,
           et seulement vers le serveur rattaché. Hors ligne, vos casiers restent lisibles et modifiables sur ce poste ;
           les modifications partent à la synchronisation suivante.</p>
       </section>
-
-      <section id="serveur-registre" class="carte" aria-labelledby="serveur-registre-titre" hidden>
-        <h2 data-i18n="server.keylog.title" id="serveur-registre-titre" class="titre-carte">Registre de transparence des clés</h2>
-        <p data-i18n="server.keylog.text" class="texte-secondaire">Le serveur tient un registre public et vérifiable des clés des membres. Le noyau
-          le relit à chaque synchronisation et refuse de partager un casier avec une clé qui n'y est pas inscrite.</p>
-        <p id="registre-etat" class="etat etat-gauche"></p>
-        <p id="registre-detail"></p>
-        <ul id="registre-alertes" class="alertes"></ul>
-      </section>
-
-      <section id="serveur-casiers" class="carte" aria-labelledby="serveur-casiers-titre" hidden>
-        <h2 data-i18n="server.lockers.title" id="serveur-casiers-titre" class="titre-carte">Casiers partagés</h2>
-        <table class="tableau">
-          <thead><tr><th data-i18n="common.locker" scope="col">Casier</th><th data-i18n="server.lockers.yourRole" scope="col">Votre rôle</th><th data-i18n="server.lockers.state" scope="col">État</th><th scope="col"><span data-i18n="server.actions" class="visuellement-cache">Actions</span></th></tr></thead>
-          <tbody id="casiers-lignes"></tbody>
-        </table>
-        <p data-i18n="server.lockers.empty" id="casiers-vide" class="texte-secondaire" hidden>Aucun casier partagé. Créez-en un, ou demandez à un
-          propriétaire de vous en ouvrir l'accès, puis synchronisez.</p>
-        <div class="ligne-actions">
-          <button data-i18n="nav.newSharedLocker" id="casiers-nouveau" class="bouton bouton-secondaire" type="button">Nouveau casier partagé…</button>
+      <section id="serveur-casiers" class="rubrique-corps" role="tabpanel" hidden>
+        <div id="casiers-bloc" class="rubrique-bloc">
+          <div class="ligne-etat">
+            <h2 data-i18n="server.lockers.title" class="titre-carte">Casiers partagés</h2>
+            <button data-i18n="nav.newSharedLocker" id="casiers-nouveau" class="bouton bouton-secondaire" type="button">Nouveau casier partagé…</button>
+          </div>
+          <ul id="casiers-lignes" class="rangs"></ul>
+          <p data-i18n="server.lockers.empty" id="casiers-vide" class="texte-secondaire" hidden>Aucun casier partagé. Créez-en un, ou demandez à un
+            propriétaire de vous en ouvrir l'accès, puis synchronisez.</p>
+        </div>
+        <!-- Quarantined changes of a locker (ADR 0045), in place of the list. -->
+        <div id="quarantaine" class="rubrique-bloc" hidden>
+          <div class="ligne-titre-retour">
+            <button data-i18n-attr="aria-label:server.quarantine.back;title:server.quarantine.back" id="quarantaine-retour" class="bouton bouton-icone bouton-discret" type="button" aria-label="Revenir aux casiers" title="Revenir aux casiers"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-retour"/></svg></button>
+            <h2 id="quarantaine-titre" class="titre-carte"></h2>
+          </div>
+          <p data-i18n="server.quarantine.text" class="texte-secondaire">Ces modifications ont été écrites en même temps que le retrait de leur auteur, ou sur
+            une branche divergente. Elles restent hors du casier tant qu'un propriétaire ne les a pas acceptées ; sans
+            décision, elles sont rejetées automatiquement à l'échéance. Une acceptation explicite l'emporte sur un rejet
+            automatique.</p>
+          <ul id="quarantaine-lignes" class="rangs"></ul>
+          <p id="quarantaine-aide" class="aide"></p>
+          <div id="quarantaine-erreur" class="alerte" role="alert" hidden>
+            <span class="forme forme-triangle" aria-hidden="true"></span>
+            <p></p>
+          </div>
+          <div class="ligne-actions">
+            <button data-i18n="server.quarantine.accept" id="quarantaine-accepter" class="bouton bouton-principal" type="button">Accepter</button>
+            <button data-i18n="server.quarantine.reject" id="quarantaine-rejeter" class="bouton bouton-secondaire bouton-danger" type="button">Rejeter</button>
+          </div>
         </div>
       </section>
-
-      <section id="serveur-accords" class="carte" aria-labelledby="serveur-accords-titre" hidden>
-        <h2 data-i18n="server.approvals.title" id="serveur-accords-titre" class="titre-carte">Accords entre propriétaires</h2>
+      <section id="serveur-accords" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.approvals.title" class="titre-carte">Accords entre propriétaires</h2>
         <p data-i18n="server.approvals.text" class="texte-secondaire">Retirer un propriétaire plus ancien que vous, changer son rôle ou changer le quorum
           exige l'accord d'autres propriétaires. Les demandes et les accords voyagent scellés par le serveur, qui ne
           peut ni les lire ni les signer. Le noyau vérifie chaque signature.</p>
@@ -639,10 +654,7 @@
         <ul id="recues-lignes" class="demandes" aria-labelledby="recues-titre"></ul>
         <p data-i18n="server.approvals.inboxEmpty" id="recues-vide" class="texte-secondaire">Aucune demande à examiner.</p>
         <h3 data-i18n="server.approvals.mine" class="sous-titre">Vos demandes</h3>
-        <table class="tableau">
-          <thead><tr><th data-i18n="server.approvals.request" scope="col">Demande</th><th data-i18n="server.approvals.approvals" scope="col">Accords</th><th scope="col"><span data-i18n="server.actions" class="visuellement-cache">Actions</span></th></tr></thead>
-          <tbody id="accords-lignes"></tbody>
-        </table>
+        <ul id="accords-lignes" class="rangs"></ul>
         <p data-i18n="server.approvals.mineEmpty" id="accords-vide" class="texte-secondaire">Aucune demande en cours. Une demande se prépare depuis les membres
           d'un casier, quand le noyau répond que l'action exige l'accord de plusieurs propriétaires.</p>
         <details class="repli">
@@ -664,30 +676,20 @@
         </form>
         </details>
       </section>
-
-      <!-- Organisation policy (ADR 0086), drawn by organisation.js. -->
-      <section id="serveur-organisation" class="carte" aria-labelledby="serveur-organisation-titre" hidden>
-        <h2 data-i18n="server.org.title" id="serveur-organisation-titre" class="titre-carte">Organisation</h2>
-        <p data-i18n="server.org.text" class="texte-secondaire">Le type de votre compte et les règles que votre organisation impose à ce coffre.</p>
-        <div id="organisation" class="org"></div>
-      </section>
-
-      <section id="serveur-appareils" class="carte" aria-labelledby="serveur-appareils-titre" hidden>
-        <h2 data-i18n="server.devices.title" id="serveur-appareils-titre" class="titre-carte">Vos appareils</h2>
+      <section id="serveur-appareils" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.devices.title" class="titre-carte">Vos appareils</h2>
         <p data-i18n="server.devices.text" class="texte-secondaire">Les appareils inscrits à votre nom, tels que ce poste les connaît depuis la dernière
           synchronisation. Un téléphone perdu ou volé se reconnaît au code qu'il affichait en rejoignant votre compte :
           révoquez-le, il ne lira plus les nouvelles versions de vos casiers.</p>
-        <ul id="appareils-lignes" class="appareils" aria-labelledby="serveur-appareils-titre"></ul>
+        <ul id="appareils-lignes" class="rangs"></ul>
         <div id="appareils-a-changer" class="encadre" role="status" hidden>
-          <p id="appareils-a-changer-titre" class="appareil-titre"></p>
+          <p id="appareils-a-changer-titre" class="rang-nom"></p>
           <p data-i18n="server.devices.toChangeText" class="texte-secondaire">L'appareil révoqué ne recevra plus rien. Ce qu'il lisait déjà, il a pu le copier :
             changez ces mots de passe sur leurs sites ou leurs machines, puis mettez-les à jour ici.</p>
           <ul id="appareils-a-changer-liste" class="a-changer"></ul>
         </div>
-      </section>
-
-      <section id="serveur-appareil" class="carte" aria-labelledby="serveur-appareil-titre" hidden>
-        <h2 data-i18n="server.enrol.title" id="serveur-appareil-titre" class="titre-carte">Ajouter un appareil</h2>
+        <div id="serveur-appareil" class="rubrique-bloc">
+        <h3 data-i18n="server.enrol.title" class="sous-titre">Ajouter un appareil</h3>
         <p data-i18n="server.enrol.text" class="texte-secondaire">Votre téléphone devient un appareil de votre compte : il reçoit vos casiers
           partagés, pas le casier personnel de ce poste. Sur le téléphone, choisissez « Rejoindre mon compte » et
           donnez-lui le lien d'invitation du serveur ; il affiche un code.</p>
@@ -727,13 +729,21 @@
           </div>
         </div>
         <p id="appareil-attente" class="texte-secondaire" role="status" hidden></p>
+        </div>
       </section>
-
-      <section id="serveur-identite" class="carte" aria-labelledby="serveur-identite-titre">
-        <h2 data-i18n="server.identity.title" id="serveur-identite-titre" class="titre-carte">Votre identité</h2>
+      <section id="serveur-registre" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.keylog.title" class="titre-carte">Registre de transparence des clés</h2>
+        <p data-i18n="server.keylog.text" class="texte-secondaire">Le serveur tient un registre public et vérifiable des clés des membres. Le noyau
+          le relit à chaque synchronisation et refuse de partager un casier avec une clé qui n'y est pas inscrite.</p>
+        <p id="registre-etat" class="etat etat-nu"></p>
+        <p id="registre-detail"></p>
+        <ul id="registre-alertes" class="alertes"></ul>
+      </section>
+      <section id="serveur-identite" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="server.identity.title" class="titre-carte">Votre identité</h2>
         <p data-i18n="server.identity.text" id="identite-texte" class="texte-secondaire">L'administrateur du serveur crée votre compte à partir de votre
           clé publique de membre. Elle ne permet de desceller aucun secret.</p>
-        <dl class="tableau-etat">
+        <dl class="lignes">
           <dt data-i18n="server.member">Membre</dt><dd id="identite-membre" class="mono"></dd>
           <dt data-i18n="server.identity.fingerprint">Empreinte de votre clé</dt><dd id="identite-empreinte" class="mono"></dd>
           <dt data-i18n="server.identity.device">Poste</dt><dd id="identite-poste" class="mono"></dd>
@@ -761,6 +771,153 @@
         <p data-i18n="server.identity.exportHelp" class="aide">Transmettez le fichier à l'administrateur, et lisez-lui l'empreinte de votre clé par un autre
           canal : il la compare avant de créer le compte.</p>
       </section>
+      </div>
+    </main>
+
+    <!-- Organisation policy (ADR 0086), drawn by organisation.js, one part at a time. -->
+    <main id="vue-organisation" class="vue vue-rubriques" data-vue="organisation" hidden>
+      <h1 data-i18n="command.organisation" class="visuellement-cache" tabindex="-1">Organisation</h1>
+      <div data-i18n-attr="aria-label:sections.label" class="rubriques" role="tablist" aria-orientation="vertical" aria-label="Rubriques">
+        <button id="organisation-rubrique-aucune" class="rubrique" type="button" role="tab" data-rubrique="aucune" aria-controls="organisation-vide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-organisation"/></svg><span data-i18n="command.organisation" class="rubrique-nom">Organisation</span><span class="rubrique-repere" hidden></span></button>
+        <button id="organisation-rubrique-regles" class="rubrique" type="button" role="tab" data-rubrique="regles" aria-controls="organisation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-note"/></svg><span data-i18n="sections.orgRules" class="rubrique-nom">Règles appliquées</span><span class="rubrique-repere" hidden></span></button>
+        <button id="organisation-rubrique-casier" class="rubrique" type="button" role="tab" data-rubrique="casier" aria-controls="organisation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-casier"/></svg><span data-i18n="org.locker" class="rubrique-nom">Casier de politique</span><span class="rubrique-repere" hidden></span></button>
+        <button id="organisation-rubrique-comptes" class="rubrique" type="button" role="tab" data-rubrique="comptes" aria-controls="organisation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-membres"/></svg><span data-i18n="org.accounts" class="rubrique-nom">Comptes</span><span class="rubrique-repere" hidden></span></button>
+        <button id="organisation-rubrique-politique" class="rubrique" type="button" role="tab" data-rubrique="politique" aria-controls="organisation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-organisation"/></svg><span data-i18n="sections.orgPolicy" class="rubrique-nom">Politique</span><span class="rubrique-repere" hidden></span></button>
+      </div>
+      <div class="rubrique-contenu" tabindex="-1">
+      <section id="organisation-vide" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="command.organisation" class="titre-carte">Organisation</h2>
+        <p data-i18n="sections.orgNone" class="texte-secondaire">Les règles d'une organisation viennent de son serveur. Ce coffre n'y est pas encore rattaché.</p>
+        <div class="ligne-actions">
+          <button data-i18n="server.joinCard.title" id="organisation-rejoindre" class="bouton bouton-principal" type="button">Rejoindre un serveur</button>
+        </div>
+      </section>
+      <section id="organisation" class="org rubrique-corps" role="tabpanel" hidden></section>
+      </div>
+    </main>
+
+    <!-- Import: one section per source. The files are chosen by the application, read by the core. -->
+    <main id="vue-import" class="vue vue-rubriques" data-vue="import" hidden>
+      <h1 data-i18n="command.import" class="visuellement-cache" tabindex="-1">Importer des secrets</h1>
+      <div data-i18n-attr="aria-label:import.sources" class="rubriques" role="tablist" aria-orientation="vertical" aria-label="Provenance">
+        <button id="import-rubrique-keepass" class="rubrique" type="button" role="tab" data-rubrique="keepass" aria-controls="import-source-keepass" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cle"/></svg><span class="rubrique-nom">KeePass, KeePassXC</span><span class="rubrique-repere" hidden></span></button>
+        <button id="import-rubrique-bitwarden" class="rubrique" type="button" role="tab" data-rubrique="bitwarden" aria-controls="import-source-bitwarden" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-identifiant"/></svg><span class="rubrique-nom">Bitwarden</span><span class="rubrique-repere" hidden></span></button>
+        <button id="import-rubrique-chrome" class="rubrique" type="button" role="tab" data-rubrique="chrome" aria-controls="import-source-chrome" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-identifiant"/></svg><span class="rubrique-nom">Chrome</span><span class="rubrique-repere" hidden></span></button>
+        <button id="import-rubrique-firefox" class="rubrique" type="button" role="tab" data-rubrique="firefox" aria-controls="import-source-firefox" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-identifiant"/></svg><span class="rubrique-nom">Firefox</span><span class="rubrique-repere" hidden></span></button>
+        <button id="import-rubrique-csv" class="rubrique" type="button" role="tab" data-rubrique="csv" aria-controls="import-source-csv" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-fichier"/></svg><span data-i18n="import.otherCsv" class="rubrique-nom">Autre fichier CSV</span><span class="rubrique-repere" hidden></span></button>
+        <button id="import-rubrique-casier" class="rubrique" type="button" role="tab" data-rubrique="casier" aria-controls="import-source-casier" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-casier"/></svg><span data-i18n="import.locker" class="rubrique-nom">Export d'un casier Hirzla</span><span class="rubrique-repere" hidden></span></button>
+      </div>
+      <div class="rubrique-contenu" tabindex="-1">
+      <section id="import-source-keepass" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 class="titre-carte">KeePass, KeePassXC</h2>
+        <p data-i18n="kdbx.text" class="texte-secondaire">Bases KDBX 3.1 et 4 (KeePass 2, KeePassXC) protégées par un mot de passe,
+        chiffrées en AES-256 ou ChaCha20 (AES-KDF ou Argon2). Le noyau lit la base et crée les entrées dans votre
+        casier personnel, avec leurs pièces jointes. Une base protégée aussi, ou seulement, par un fichier clé
+        s'ouvre avec ce fichier ; seul son chemin est transmis au noyau, qui le lit.</p>
+        <form id="form-kdbx" class="encadre pile" novalidate>
+          <div class="ligne-actions">
+            <button data-i18n="kdbx.choose" id="kdbx-choisir" class="bouton bouton-principal" type="button">Choisir la base…</button>
+            <span data-i18n="import.noFile" id="kdbx-aucun" class="texte-secondaire">Aucun fichier choisi</span>
+            <span id="kdbx-fichier" class="mono fichier-import"></span>
+          </div>
+          <div id="kdbx-suite" class="pile" hidden>
+            <label class="champ">
+              <span data-i18n="kdbx.password" class="champ-libelle">Mot de passe de la base KeePass</span>
+              <input id="kdbx-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
+                     maxlength="1024">
+            </label>
+            <div class="ligne-actions">
+              <button data-i18n="kdbx.keyFile" id="kdbx-cle-choisir" class="bouton bouton-secondaire" type="button">Fichier clé…</button>
+              <span id="kdbx-cle" class="mono fichier-import"></span>
+              <button data-i18n="common.remove" id="kdbx-cle-retirer" class="bouton bouton-secondaire" type="button" hidden>Retirer</button>
+            </div>
+            <p data-i18n="kdbx.help" class="aide">Avec un fichier clé, laissez le mot de passe vide si la base n'en a pas. L'historique des
+        entrées n'est pas importé ; le compte rendu signale ce qui n'a pas pu l'être.</p>
+          </div>
+          <div id="kdbx-erreur" class="alerte" role="alert" hidden>
+            <span class="forme forme-triangle" aria-hidden="true"></span>
+            <p></p>
+          </div>
+          <div id="kdbx-actions" class="ligne-actions" hidden>
+            <button data-i18n="common.import" id="kdbx-importer" class="bouton bouton-principal" type="submit">Importer</button>
+          </div>
+        </form>
+        <p data-i18n="import.toPersonal" class="aide">Les secrets arrivent dans votre casier personnel. Rien n'est envoyé hors de ce poste.</p>
+      </section>
+      <section id="import-source-bitwarden" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 class="titre-carte">Bitwarden</h2>
+        <p data-i18n="import.bitwardenText" class="texte-secondaire">Exportez votre coffre Bitwarden au format CSV, puis choisissez ce fichier.</p>
+        <div class="ligne-actions">
+          <button data-i18n="import.chooseCsv" class="bouton bouton-principal" type="button" data-import-csv>Choisir le fichier CSV…</button>
+        </div>
+        <p data-i18n="import.toPersonal" class="aide">Les secrets arrivent dans votre casier personnel. Rien n'est envoyé hors de ce poste.</p>
+      </section>
+      <section id="import-source-chrome" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 class="titre-carte">Chrome</h2>
+        <p data-i18n="import.chromeText" class="texte-secondaire">Exportez vos mots de passe depuis les réglages de Chrome, puis choisissez le fichier CSV.</p>
+        <div class="ligne-actions">
+          <button data-i18n="import.chooseCsv" class="bouton bouton-principal" type="button" data-import-csv>Choisir le fichier CSV…</button>
+        </div>
+        <p data-i18n="import.toPersonal" class="aide">Les secrets arrivent dans votre casier personnel. Rien n'est envoyé hors de ce poste.</p>
+      </section>
+      <section id="import-source-firefox" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 class="titre-carte">Firefox</h2>
+        <p data-i18n="import.firefoxText" class="texte-secondaire">Exportez vos identifiants depuis Firefox, puis choisissez le fichier CSV.</p>
+        <div class="ligne-actions">
+          <button data-i18n="import.chooseCsv" class="bouton bouton-principal" type="button" data-import-csv>Choisir le fichier CSV…</button>
+        </div>
+        <p data-i18n="import.toPersonal" class="aide">Les secrets arrivent dans votre casier personnel. Rien n'est envoyé hors de ce poste.</p>
+      </section>
+      <section id="import-source-csv" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="import.otherCsv" class="titre-carte">Autre fichier CSV</h2>
+        <p data-i18n="import.otherCsvText" class="texte-secondaire">La première ligne doit nommer les colonnes : titre, identifiant, mot de passe, URL, notes, groupe.</p>
+        <div class="ligne-actions">
+          <button data-i18n="import.chooseCsv" class="bouton bouton-principal" type="button" data-import-csv>Choisir le fichier CSV…</button>
+        </div>
+        <p data-i18n="import.toPersonal" class="aide">Les secrets arrivent dans votre casier personnel. Rien n'est envoyé hors de ce poste.</p>
+      </section>
+      <section id="import-source-casier" class="rubrique-corps" role="tabpanel" hidden>
+        <h2 data-i18n="import.locker" class="titre-carte">Export d'un casier Hirzla</h2>
+        <p data-i18n="lockerImport.text" class="texte-secondaire">Le noyau vérifie le fichier entier, puis crée un nouveau casier dans votre coffre
+        avec de nouvelles clés. Rien n'est fusionné avec vos casiers existants.</p>
+        <form id="form-import-export" class="encadre pile" novalidate>
+          <div class="ligne-actions">
+            <button data-i18n="common.chooseFile" id="import-export-choisir" class="bouton bouton-principal" type="button">Choisir le fichier…</button>
+            <span data-i18n="import.noFile" id="import-export-aucun" class="texte-secondaire">Aucun fichier choisi</span>
+            <span id="import-export-fichier" class="mono fichier-import"></span>
+          </div>
+          <div id="import-export-suite" class="pile" hidden>
+            <label class="champ">
+              <span data-i18n="common.exportPassword" class="champ-libelle">Mot de passe de l'export</span>
+              <input id="import-export-mdp" class="saisie saisie-mono" type="password" autocomplete="off"
+                     spellcheck="false" maxlength="1024">
+            </label>
+            <label class="champ">
+              <span data-i18n="lockerImport.name" class="champ-libelle">Nom du nouveau casier (facultatif)</span>
+              <input data-i18n-attr="placeholder:lockerImport.namePlaceholder" id="import-export-nom" class="saisie" type="text" autocomplete="off" maxlength="256"
+                     placeholder="Celui de l'export">
+            </label>
+          </div>
+          <div id="import-export-erreur" class="alerte" role="alert" hidden>
+            <span class="forme forme-triangle" aria-hidden="true"></span>
+            <p></p>
+          </div>
+          <div id="import-export-actions" class="ligne-actions" hidden>
+            <button data-i18n="common.import" id="import-export-importer" class="bouton bouton-principal" type="submit">Importer</button>
+          </div>
+        </form>
+      </section>
+      <div id="import-resultat" class="rubrique-corps import-resultat" role="status" hidden></div>
+      </div>
+    </main>
+
+    <!-- Versions of a secret, the current one first (history.js). -->
+    <main id="vue-historique" class="vue vue-rubriques vue-versions" data-vue="historique" hidden>
+      <h1 id="historique-titre" class="visuellement-cache" tabindex="-1"></h1>
+      <div data-i18n-attr="aria-label:history.versions" id="historique-liste" class="rubriques" role="tablist" aria-orientation="vertical" aria-label="Versions"></div>
+      <div class="rubrique-contenu" tabindex="-1">
+      <section id="historique-version" class="rubrique-corps" role="tabpanel"></section>
+      </div>
     </main>
 
     <!-- Settings. -->
@@ -1015,16 +1172,10 @@
       <div id="reglages-donnees" class="groupe-reglages" role="tabpanel" aria-labelledby="onglet-donnees" hidden>
       <section class="carte" aria-labelledby="reglages-import">
         <h2 data-i18n="common.import" id="reglages-import" class="titre-carte">Importer</h2>
-        <p data-i18n="settings.importText" class="texte-secondaire">Chaque entrée est créée par le noyau dans votre casier personnel. Une base KeePass
-          est lue et déchiffrée par le noyau lui-même. Rien n'est envoyé hors de ce poste.</p>
+        <p data-i18n="settings.importText" class="texte-secondaire">Depuis KeePass, Bitwarden, Chrome, Firefox, un fichier CSV ou l'export d'un casier.</p>
         <div class="ligne-actions">
-          <button data-i18n="settings.importCsv" id="import-csv" class="bouton bouton-secondaire" type="button">Importer un fichier CSV…</button>
-          <button data-i18n="settings.importKdbx" id="import-kdbx" class="bouton bouton-secondaire" type="button">Importer depuis KeePass (KDBX)…</button>
-          <button data-i18n="settings.importLocker" id="import-export" class="bouton bouton-secondaire" type="button">Importer un export de casier…</button>
+          <button data-i18n="settings.importOpen" id="import-ouvrir" class="bouton bouton-secondaire" type="button">Importer des secrets…</button>
         </div>
-        <p data-i18n="settings.csvHelp" class="aide">CSV reconnus : KeePass, KeePassXC, Bitwarden, Firefox, Chrome et les tableurs dont la
-          première ligne nomme les colonnes (titre, identifiant, mot de passe, URL, notes, groupe).</p>
-        <div id="import-resultat" class="encadre" role="status" hidden></div>
       </section>
       <section class="carte" aria-labelledby="reglages-export">
         <h2 data-i18n="settings.export" id="reglages-export" class="titre-carte">Export chiffré d'un casier</h2>
@@ -1304,72 +1455,6 @@
     </form>
   </dialog>
 
-  <!-- KeePass import (ADR 0025): the file is chosen by the application, read by the core. -->
-  <dialog id="dialogue-kdbx" class="dialogue dialogue-etroit" aria-labelledby="kdbx-titre">
-    <form id="form-kdbx" method="dialog" novalidate>
-      <h2 data-i18n="common.importKdbx" id="kdbx-titre" class="titre-carte">Importer depuis KeePass (KDBX)</h2>
-      <p data-i18n="kdbx.text" class="texte-secondaire">Bases KDBX 3.1 et 4 (KeePass 2, KeePassXC) protégées par un mot de passe,
-        chiffrées en AES-256 ou ChaCha20 (AES-KDF ou Argon2). Le noyau lit la base et crée les entrées dans votre
-        casier personnel, avec leurs pièces jointes. Une base protégée aussi, ou seulement, par un fichier clé
-        s'ouvre avec ce fichier ; seul son chemin est transmis au noyau, qui le lit.</p>
-      <div class="ligne-actions">
-        <button data-i18n="kdbx.choose" id="kdbx-choisir" class="bouton bouton-secondaire" type="button">Choisir la base…</button>
-        <span id="kdbx-fichier" class="mono"></span>
-      </div>
-      <label class="champ">
-        <span data-i18n="kdbx.password" class="champ-libelle">Mot de passe de la base KeePass</span>
-        <input id="kdbx-mdp" class="saisie saisie-mono" type="password" autocomplete="off" spellcheck="false"
-               maxlength="1024">
-      </label>
-      <div class="ligne-actions">
-        <button data-i18n="kdbx.keyFile" id="kdbx-cle-choisir" class="bouton bouton-secondaire" type="button">Fichier clé…</button>
-        <span id="kdbx-cle" class="mono"></span>
-        <button data-i18n="common.remove" id="kdbx-cle-retirer" class="bouton bouton-secondaire" type="button" hidden>Retirer</button>
-      </div>
-      <p data-i18n="kdbx.help" class="aide">Avec un fichier clé, laissez le mot de passe vide si la base n'en a pas. L'historique des
-        entrées n'est pas importé ; le compte rendu signale ce qui n'a pas pu l'être.</p>
-      <div id="kdbx-erreur" class="alerte" role="alert" hidden>
-        <span class="forme forme-triangle" aria-hidden="true"></span>
-        <p></p>
-      </div>
-      <div class="ligne-actions ligne-actions-fin">
-        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button data-i18n="common.import" id="kdbx-importer" class="bouton bouton-principal" type="submit" disabled>Importer</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Import of a locker export (ADR 0077): the file is chosen by the application, read by the core. -->
-  <dialog id="dialogue-import-export" class="dialogue dialogue-etroit" aria-labelledby="import-export-titre">
-    <form id="form-import-export" method="dialog" novalidate>
-      <h2 data-i18n="common.importLockerExport" id="import-export-titre" class="titre-carte">Importer un export de casier</h2>
-      <p data-i18n="lockerImport.text" class="texte-secondaire">Le noyau vérifie le fichier entier, puis crée un nouveau casier dans votre coffre
-        avec de nouvelles clés. Rien n'est fusionné avec vos casiers existants.</p>
-      <div class="ligne-actions">
-        <button data-i18n="common.chooseFile" id="import-export-choisir" class="bouton bouton-secondaire" type="button">Choisir le fichier…</button>
-        <span id="import-export-fichier" class="mono"></span>
-      </div>
-      <label class="champ">
-        <span data-i18n="common.exportPassword" class="champ-libelle">Mot de passe de l'export</span>
-        <input id="import-export-mdp" class="saisie saisie-mono" type="password" autocomplete="off"
-               spellcheck="false" maxlength="1024">
-      </label>
-      <label class="champ">
-        <span data-i18n="lockerImport.name" class="champ-libelle">Nom du nouveau casier (facultatif)</span>
-        <input data-i18n-attr="placeholder:lockerImport.namePlaceholder" id="import-export-nom" class="saisie" type="text" autocomplete="off" maxlength="256"
-               placeholder="Celui de l'export">
-      </label>
-      <div id="import-export-erreur" class="alerte" role="alert" hidden>
-        <span class="forme forme-triangle" aria-hidden="true"></span>
-        <p></p>
-      </div>
-      <div class="ligne-actions ligne-actions-fin">
-        <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
-        <button data-i18n="common.import" id="import-export-importer" class="bouton bouton-principal" type="submit" disabled>Importer</button>
-      </div>
-    </form>
-  </dialog>
-
   <!-- New shared locker. -->
   <dialog id="dialogue-casier" class="dialogue dialogue-etroit" aria-labelledby="casier-titre">
     <form id="form-casier" method="dialog" novalidate>
@@ -1572,44 +1657,6 @@
         <button data-i18n="server.sign.inspect" id="signer-examiner" class="bouton bouton-secondaire" type="button">Examiner</button>
         <button data-i18n="server.sign.copy" id="signer-copier" class="bouton bouton-secondaire" type="button" hidden>Copier l'accord</button>
         <button data-i18n="server.approvals.sign" id="signer-envoyer" class="bouton bouton-principal" type="submit" disabled>Signer</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Quarantine of a shared locker (ADR 0045). -->
-  <dialog id="dialogue-quarantaine" class="dialogue dialogue-large" aria-labelledby="quarantaine-titre">
-    <form id="form-quarantaine" method="dialog" novalidate>
-      <h2 data-i18n="server.quarantine.title" id="quarantaine-titre" class="titre-carte">Quarantaine</h2>
-      <p data-i18n="server.quarantine.text" class="texte-secondaire">Ces modifications ont été écrites en même temps que le retrait de leur auteur, ou sur
-        une branche divergente. Elles restent hors du casier tant qu'un propriétaire ne les a pas acceptées ; sans
-        décision, elles sont rejetées automatiquement à l'échéance. Une acceptation explicite l'emporte sur un rejet
-        automatique.</p>
-      <div id="quarantaine-erreur" class="alerte" role="alert" hidden>
-            <span class="forme forme-triangle" aria-hidden="true"></span>
-            <p></p>
-          </div>
-      <table class="tableau">
-        <thead><tr><th scope="col"><span data-i18n="server.quarantine.chooseColumn" class="visuellement-cache">Choisir</span></th><th data-i18n="server.quarantine.change" scope="col">Modification</th><th data-i18n="server.quarantine.author" scope="col">Auteur</th><th data-i18n="server.quarantine.cause" scope="col">Cause</th><th data-i18n="server.quarantine.due" scope="col">Rejet automatique</th><th scope="col"><span data-i18n="server.action" class="visuellement-cache">Action</span></th></tr></thead>
-        <tbody id="quarantaine-lignes"></tbody>
-      </table>
-      <p id="quarantaine-aide" class="aide"></p>
-      <div class="ligne-actions ligne-actions-fin">
-        <button data-i18n="common.close" class="bouton bouton-secondaire" type="button" data-fermer>Fermer</button>
-        <button data-i18n="server.quarantine.reject" id="quarantaine-rejeter" class="bouton bouton-secondaire bouton-danger" type="button">Rejeter</button>
-        <button data-i18n="server.quarantine.accept" id="quarantaine-accepter" class="bouton bouton-principal" type="button">Accepter</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Versions of a secret. -->
-  <dialog id="dialogue-historique" class="dialogue" aria-labelledby="historique-titre">
-    <form method="dialog">
-      <h2 data-i18n="common.history" id="historique-titre" class="titre-carte">Historique</h2>
-      <p data-i18n="history.text" class="texte-secondaire">Chaque modification garde la version précédente. Rétablir une version crée une
-        nouvelle version : rien n'est effacé.</p>
-      <ol id="historique-liste" class="versions"></ol>
-      <div class="ligne-actions ligne-actions-fin">
-        <button data-i18n="common.close" class="bouton bouton-principal" value="ok">Fermer</button>
       </div>
     </form>
   </dialog>

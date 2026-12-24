@@ -176,7 +176,6 @@ export default /** @type {Record<string, string>} */ ({
   "org.removeTitle": "¿Retirar a {name} de los casilleros compartidos?",
   "org.removed.one": "{name}: acceso retirado de {n} casillero.",
   "org.removed.other": "{name}: acceso retirado de {n} casilleros.",
-  "org.ruleLine": "{name}: {value}",
   "org.rules": "Reglas aplicadas en este dispositivo",
   "org.save": "Publicar",
   "org.saved": "Tipo publicado para {name}.",
@@ -236,4 +235,6 @@ export default /** @type {Record<string, string>} */ ({
   "vaults.unlocked": "Desbloqueada",
   "waiting.connecting": "Conectando con el núcleo…",
   "waiting.retry": "Reintentar",
+  "org.changed": "modificado",
+  "org.editShort": "Modificar",
 });

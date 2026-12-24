@@ -176,7 +176,6 @@ export default /** @type {Record<string, string>} */ ({
   "org.removeTitle": "Retirer {name} des casiers partagés ?",
   "org.removed.one": "{name} retiré de {n} casier.",
   "org.removed.other": "{name} retiré de {n} casiers.",
-  "org.ruleLine": "{name} : {value}",
   "org.rules": "Règles appliquées sur cet appareil",
   "org.save": "Publier",
   "org.saved": "Type publié pour {name}.",
@@ -236,4 +235,6 @@ export default /** @type {Record<string, string>} */ ({
   "vaults.unlocked": "Ouvert",
   "waiting.connecting": "Connexion au noyau…",
   "waiting.retry": "Réessayer",
+  "org.changed": "modifié",
+  "org.editShort": "Modifier",
 });

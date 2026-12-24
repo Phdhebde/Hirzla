@@ -18,17 +18,39 @@
 .org-forme { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .875rem; }
 .org-forme .forme-carre { color: var(--hz-scelle); }
 .org-forme .forme-triangle { color: var(--hz-alerte); }
-.org-regles { list-style: disc; margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
-.org-regles .org-note { display: block; }
+/* One rule per line: its name, its value on the right. */
+.org-regles { list-style: none; margin: 0; padding: 0; }
+.org-regles > li {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 11px 0;
+  border-bottom: 1px solid var(--hz-bordure);
+}
+.org-regle-nom { flex: 1 1 150px; min-width: 0; }
+.org-regle-valeur { max-width: 100%; text-align: right; overflow-wrap: anywhere; }
+.org-regles .org-note { flex: 1 0 100%; }
 .org-comptes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.org-comptes > li { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid var(--hz-bordure); }
-.org-comptes > li:first-child { border-top: 0; padding-top: 0; }
+.org-comptes > li { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--hz-bordure); }
+/* An account: who, its kind, « Modifier ». The form opens under the line, over its whole width. */
+.org-comptes > .org-compte { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.org-compte > .org-qui { flex: 1 1 200px; }
+.org-compte > .org-repli { gap: 0; }
+.org-compte > .org-repli[open] { flex: 1 0 100%; order: 1; }
 .org-qui { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .org-repli > summary { cursor: pointer; padding: 6px 0; }
 .org-repli > :not(summary) { margin-top: 10px; }
+/* The rules to fix, one line each; the kind of account they are for is chosen above. */
+.org-choix-groupe { display: flex; flex-wrap: wrap; gap: 2px; align-self: flex-start; padding: 3px; border-radius: 7px; background: var(--hz-surface-2); }
+.org-choix {
+  min-height: 30px; padding: 0 13px; border: 0; border-radius: 5px; background: none; color: var(--hz-texte-secondaire);
+  font: inherit; font-size: .875rem; cursor: pointer;
+}
+@media (pointer: coarse) { .org-choix { min-height: 48px; } }
+.org-choix[aria-pressed="true"] { background: var(--hz-fond); color: var(--hz-texte); box-shadow: 0 0 0 1px var(--hz-bordure); }
+.org-reglages { display: flex; flex-direction: column; }
+.org-reglages > * { padding: 9px 0; border-bottom: 1px solid var(--hz-bordure); }
+.org-modifie { margin-left: 8px; font-size: .8125rem; font-weight: 400; color: var(--hz-lien, var(--hz-texte-secondaire)); }
 .org-cases { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .org-cases legend { padding: 0; margin-bottom: 8px; }
-.org-demande { border: 1px solid var(--hz-bordure); border-radius: 12px; padding: 14px 16px; }
+.org-demande { border: 1px solid var(--hz-bordure); border-radius: 7px; padding: 14px 16px; }
 .org-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* A setting the organisation imposes, under its control. */
 .org-impose { margin: 0; font-size: .8125rem; font-weight: 500; color: var(--hz-texte-secondaire); }

@@ -176,7 +176,6 @@ export default /** @type {Record<string, string>} */ ({
   "org.removeTitle": "Rimuovere {name} dagli armadietti condivisi?",
   "org.removed.one": "{name} rimosso da {n} armadietto.",
   "org.removed.other": "{name} rimosso da {n} armadietti.",
-  "org.ruleLine": "{name}: {value}",
   "org.rules": "Regole applicate su questo dispositivo",
   "org.save": "Pubblica",
   "org.saved": "Tipo pubblicato per {name}.",
@@ -236,4 +235,6 @@ export default /** @type {Record<string, string>} */ ({
   "vaults.unlocked": "Sbloccata",
   "waiting.connecting": "Connessione al nucleo…",
   "waiting.retry": "Riprova",
+  "org.changed": "modificato",
+  "org.editShort": "Modifica",
 });

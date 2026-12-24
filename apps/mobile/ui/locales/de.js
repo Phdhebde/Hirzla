@@ -176,7 +176,6 @@ export default /** @type {Record<string, string>} */ ({
   "org.removeTitle": "{name} aus den gemeinsamen Schließfächern entfernen?",
   "org.removed.one": "{name} aus {n} Schließfach entfernt.",
   "org.removed.other": "{name} aus {n} Schließfächern entfernt.",
-  "org.ruleLine": "{name}: {value}",
   "org.rules": "Auf diesem Gerät angewendete Regeln",
   "org.save": "Veröffentlichen",
   "org.saved": "Typ für {name} veröffentlicht.",
@@ -236,4 +235,6 @@ export default /** @type {Record<string, string>} */ ({
   "vaults.unlocked": "Entsperrt",
   "waiting.connecting": "Verbindung zum Kern…",
   "waiting.retry": "Erneut versuchen",
+  "org.changed": "geändert",
+  "org.editShort": "Ändern",
 });

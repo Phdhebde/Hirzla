@@ -6,12 +6,13 @@ import { api } from "./api.js";
 import { announce, asApiError, busy, byId, confirmDialog, h, showError } from "./dom.js";
 import { quoted, when } from "./server-common.js";
 import { t, tp } from "./i18n.js";
+import { play } from "./motion.js";
 
 /** @typedef {import("./api.js").QuarantinedOp} QuarantinedOp */
 /** @typedef {import("./server-common.js").ServerHooks} ServerHooks */
 
-/** Quarantined operations of a shared locker (ADR 0045): an owner accepts or rejects them. */
-export class QuarantineDialog {
+/** Quarantined operations of a shared locker (ADR 0045), shown in place of the lockers. */
+export class QuarantineView {
   /**
    * @param {ServerHooks} hooks
    * @param {() => Promise<void>} onDecided
@@ -19,7 +20,7 @@ export class QuarantineDialog {
   constructor(hooks, onDecided) {
     this.hooks = hooks;
     this.onDecided = onDecided;
-    this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-quarantaine"));
+    this.box = byId("quarantaine");
     /** @type {string | null} */
     this.locker = null;
     this.name = "";
@@ -27,11 +28,23 @@ export class QuarantineDialog {
     this.me = null;
     byId("quarantaine-accepter").addEventListener("click", () => void this.decide(true));
     byId("quarantaine-rejeter").addEventListener("click", () => void this.decide(false));
-    this.dialog.addEventListener("close", () => this.wipe());
+    byId("quarantaine-retour").addEventListener("click", () => this.back());
+  }
+
+  /** Back to the lockers, if the quarantine was shown. @returns {boolean} */
+  back() {
+    if (this.box.hidden) return false;
+    this.wipe();
+    byId("casiers-nouveau").focus();
+    return true;
   }
 
   wipe() {
     this.locker = null;
+    this.me = null;
+    this.box.hidden = true;
+    byId("casiers-bloc").hidden = false;
+    byId("quarantaine-titre").textContent = "";
     byId("quarantaine-lignes").replaceChildren();
     showError(byId("quarantaine-erreur"), null);
   }
@@ -41,22 +54,27 @@ export class QuarantineDialog {
     this.locker = locker;
     this.name = name;
     byId("quarantaine-titre").textContent = t("server.quarantine.titleOf", { name: quoted(name) });
-    if (!(await this.load())) return;
-    if (!this.dialog.open) this.dialog.showModal();
+    if (!(await this.load()) || this.locker !== locker) return;
+    byId("casiers-bloc").hidden = true;
+    this.box.hidden = false;
+    play(this.box, [{ opacity: 0, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], 170);
+    byId("quarantaine-retour").focus();
   }
 
   /** @returns {Promise<boolean>} */
   async load() {
-    if (!this.locker) return false;
+    const locker = this.locker;
+    if (!locker) return false;
     let q;
     try {
-      q = await api.quarantineList(this.locker);
+      q = await api.quarantineList(locker);
       if (this.me === null) this.me = (await api.serverIdentity()).member;
     } catch (e) {
       const err = asApiError(e);
       if (!this.hooks.onError(err)) announce(err.message, 6000);
       return false;
     }
+    if (this.locker !== locker) return false;
     byId("quarantaine-lignes").replaceChildren(...q.ops.map((o) => this.row(o, q.can_decide)));
     for (const id of ["quarantaine-accepter", "quarantaine-rejeter"]) {
       /** @type {HTMLButtonElement} */ (byId(id)).disabled = !q.can_decide || q.ops.length === 0;
@@ -83,16 +101,22 @@ export class QuarantineDialog {
       );
       remove.addEventListener("click", () => void this.removeMember(o.member));
     }
-    return h("tr", {}, [
-      h("td", {}, [box]),
-      h("td", {}, [
-        h("span", { text: what }),
-        h("span", { class: "refus mono", text: o.wall_ms ? t("server.quarantine.opWritten", { id: o.op_id.slice(0, 16), when: when(o.wall_ms) }) : `${o.op_id.slice(0, 16)}…` }),
+    const written = o.wall_ms ? t("server.quarantine.opWritten", { id: o.op_id.slice(0, 16), when: when(o.wall_ms) }) : `${o.op_id.slice(0, 16)}…`;
+    const why = [
+      o.cause === "fork" ? t("server.quarantine.fork") : t("server.quarantine.duringRemoval"),
+      t("server.quarantine.by", { member: `${o.member.slice(0, 8)}…` }),
+      t("server.quarantine.dueOn", { when: when(o.due_ms) }),
+    ].join(" · ");
+    return h("li", { class: "rang" }, [
+      h("label", { class: "rang-choix" }, [
+        box,
+        h("span", { class: "rang-texte" }, [
+          h("span", { class: "rang-nom", text: what }),
+          h("span", { class: "rang-sous", text: why }),
+          h("span", { class: "rang-sous mono", text: written }),
+        ]),
       ]),
-      h("td", { class: "mono", text: `${o.member.slice(0, 8)}…` }),
-      h("td", { text: o.cause === "fork" ? t("server.quarantine.fork") : t("server.quarantine.duringRemoval") }),
-      h("td", { text: when(o.due_ms) }),
-      h("td", {}, [remove]),
+      remove,
     ]);
   }
 
@@ -110,7 +134,7 @@ export class QuarantineDialog {
     const locker = this.locker;
     if (!ok || !locker) return;
     showError(byId("quarantaine-erreur"), null);
-    await busy({ onError: this.hooks.onError, dialog: this.dialog, errorBox: byId("quarantaine-erreur") }, async () => {
+    await busy({ onError: this.hooks.onError, errorBox: byId("quarantaine-erreur") }, async () => {
       await api.revokeRole(locker, member);
       announce(t("server.members.removed"));
       await this.load();
@@ -122,17 +146,19 @@ export class QuarantineDialog {
   async decide(accept) {
     const locker = this.locker;
     if (!locker) return;
-    const ops = [...this.dialog.querySelectorAll("#quarantaine-lignes input:checked")].map((b) => /** @type {HTMLInputElement} */ (b).value);
+    const ops = [...this.box.querySelectorAll("#quarantaine-lignes input:checked")].map((b) => /** @type {HTMLInputElement} */ (b).value);
     if (ops.length === 0) {
       showError(byId("quarantaine-erreur"), t("server.quarantine.noneChecked"));
       return;
     }
     showError(byId("quarantaine-erreur"), null);
-    await busy({ onError: this.hooks.onError, dialog: this.dialog, errorBox: byId("quarantaine-erreur") }, async () => {
+    await busy({ onError: this.hooks.onError, errorBox: byId("quarantaine-erreur") }, async () => {
       await api.quarantineDecide(locker, ops, accept);
       announce(accept ? tp("server.quarantine.accepted", ops.length) : tp("server.quarantine.rejected", ops.length));
       await this.load();
       await this.onDecided();
+      // Everything is decided: the lockers again.
+      if (this.locker === locker && byId("quarantaine-lignes").childElementCount === 0) this.back();
     });
   }
 }
