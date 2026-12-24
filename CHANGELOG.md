@@ -19,6 +19,20 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   secret peut recevoir le sien. **Ctrl+K** (Cmd+K) ouvre maintenant les actions sur la ligne
   choisie ; la recherche se fait dans la liste.
 - Réglage « Animations » : discrètes, partout ou aucune. Boutons moins arrondis.
+- **Serveur, Organisation, Import et Historique en rubriques.** Les noms des rubriques sont à
+  gauche, une seule s'affiche à droite, et tout se parcourt aux flèches. Un repère signale la
+  rubrique qui attend une action ; « Voir le détail », dans le bandeau d'alerte, y mène.
+- **Organisation** a sa propre page (**Alt+O**) ; elle était dans la page Serveur. Une règle
+  changée et pas encore proposée porte la mention « modifié ».
+- **Import** a sa propre page (**Alt+I**), une rubrique par provenance ; il était dans les
+  réglages. Quitter une rubrique efface le mot de passe saisi.
+- **Historique** d'un secret et **quarantaine** d'un casier s'affichent dans la page, sans
+  fenêtre par-dessus.
+
+### Application Android
+
+- Écran « Organisation » : les comptes sans type publié passent en tête, et le type de compte se
+  choisit par boutons dans la politique.
 
 ## [2.4.0] — 2026-12-23
 

@@ -99,14 +99,19 @@ fait l'action écrite en bas à droite. Sur macOS, Cmd remplace Ctrl.
 | Flèche droite, flèche gauche | Entrer dans un dossier, remonter |
 | Ctrl+K | Actions sur la ligne choisie, avec leurs raccourcis (aussi par un clic droit) |
 | Ctrl+I, Ctrl+Maj+O, Ctrl+Maj+V | Copier l'identifiant, copier le code TOTP, révéler |
-| Ctrl+E, Ctrl+Maj+M, Ctrl+D | Modifier, déplacer, favori |
+| Ctrl+E, Ctrl+Maj+M, Ctrl+D, Ctrl+Maj+H | Modifier, déplacer, favori, historique |
 | Ctrl+N, Alt+D | Nouveau secret, nouveau dossier |
 | Alt+C, Alt+F, Alt+T, Alt+B | Casiers, favoris, tous les secrets, corbeille |
-| Ctrl+G, Alt+S, Alt+I, Ctrl+virgule | Générateur, serveur, import, réglages |
+| Ctrl+G, Alt+S, Alt+O, Alt+I, Ctrl+virgule | Générateur, serveur, organisation, import, réglages |
 | Alt+1 à Alt+9 | Passer à un autre coffre |
 | Ctrl+L | Verrouiller |
 | Ctrl+Maj+K | Tous les raccourcis, pour les voir et les changer |
 | Échap | Fermer, vider la recherche, puis remonter ou revenir à la liste |
+
+Les pages Serveur, Organisation, Import et Historique sont en rubriques (`ui/js/sections.js`) :
+flèches haut et bas pour changer de rubrique, flèche droite pour y entrer, flèche
+gauche pour revenir à son nom, Échap pour quitter la page. Dans un champ, Échap revient d'abord
+au nom de la rubrique.
 
 Chaque raccourci se change, et un dossier ou un secret peut recevoir le sien. Ces raccourcis sont
 gardés sur le poste avec les préférences d'affichage : ils ne contiennent que des identifiants,

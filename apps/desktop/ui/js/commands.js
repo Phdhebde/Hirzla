@@ -31,7 +31,6 @@ const VAULTS = 9;
  * @property {import("./vault.js").VaultView} vault
  * @property {(filter: string) => void} place  Shows a place of the vault.
  * @property {(view: string) => void} page
- * @property {(section: string) => void} settings
  * @property {() => void} search
  * @property {() => import("./api.js").VaultInfo[]} vaults
  * @property {(id: string) => void} showVault
@@ -77,7 +76,8 @@ export function buildCommands(c) {
     { id: "trash", group: "go", icon: "corbeille", key: "Alt+B", anywhere: true, run: () => c.place("corbeille") },
     { id: "generator", group: "go", icon: "generateur", key: "Mod+G", anywhere: true, run: () => c.page("generateur") },
     { id: "server", group: "go", icon: "serveur", key: "Alt+S", anywhere: true, run: () => c.page("serveur") },
-    { id: "import", group: "go", icon: "fichier", key: "Alt+I", anywhere: true, run: () => c.settings("reglages-import") },
+    { id: "organisation", group: "go", icon: "organisation", key: "Alt+O", anywhere: true, run: () => c.page("organisation") },
+    { id: "import", group: "go", icon: "fichier", key: "Alt+I", anywhere: true, run: () => c.page("import") },
     { id: "settings", group: "go", icon: "reglages", key: "Mod+,", anywhere: true, run: () => c.page("reglages") },
     { id: "shortcuts", group: "go", icon: "clavier", key: "Mod+Shift+K", anywhere: true, run: () => c.page("raccourcis") },
 
@@ -111,7 +111,7 @@ export function buildCommands(c) {
         if (e) void v.openSite(e);
       },
     },
-    { id: "history", group: "secret", icon: "historique", key: "Mod+Shift+H", when: () => !!shown(), run: () => void v.openHistory() },
+    { id: "history", group: "secret", icon: "historique", key: "Mod+Shift+H", when: () => !!shown(), run: () => v.openHistory() },
 
     {
       id: "edit",

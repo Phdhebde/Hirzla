@@ -412,6 +412,86 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
+/* A page in sections: their names on the left, the one chosen on the right. */
+.vue-rubriques { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+.vue-versions { grid-template-columns: 290px minmax(0, 1fr); }
+.rubriques, .rubrique-contenu { position: relative; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.rubriques { display: flex; flex-direction: column; gap: 1px; padding: 8px; border-right: 1px solid var(--hz-bordure); }
+.rubrique {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; min-height: 38px; padding: 5px 10px; border: 0;
+  border-radius: var(--hz-rayon-petit); background: transparent; color: var(--hz-texte); font: inherit; text-align: left; cursor: pointer;
+}
+.rubrique:hover { background: var(--hz-survol); }
+.rubrique[aria-selected="true"] { background: var(--hz-selection); }
+.rubrique:focus-visible { outline-width: 1px; outline-offset: -1px; }
+.rubrique > .icone { color: var(--hz-texte-secondaire); }
+.rubrique-nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rubrique-repere { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--hz-texte-secondaire); font-size: 12px; font-variant-numeric: tabular-nums; }
+.rubrique-alerte { color: var(--hz-alerte); }
+.rubrique-version { flex-wrap: wrap; gap: 0; min-height: 52px; }
+.rubrique-version > * { flex: 1 0 100%; }
+.rubrique-date { color: var(--hz-texte-secondaire); font-size: 12px; }
+.rubrique-contenu { padding: 20px 28px 40px; outline-offset: -2px; }
+.rubrique-corps, .rubrique-bloc { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+.rubrique-corps .titre-carte { font-size: 18px; overflow-wrap: anywhere; }
+.rubrique-corps > .texte-secondaire, .rubrique-bloc > .texte-secondaire { line-height: 1.5; }
+.rubrique-corps .sous-titre { margin-top: 12px; font-weight: 500; }
+.rubrique-corps .encadre { border-radius: var(--hz-rayon); padding: 14px 16px; }
+.rubrique-corps .empreinte { font-size: 18px; }
+.ligne-etat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.ligne-titre-retour { display: flex; align-items: center; gap: 6px; margin-left: -8px; }
+/* The state on the page itself: its shape and its words, no background. */
+.etat-nu, .tableau .etat-nu { padding: 0; border: 0; background: transparent; white-space: normal; }
+.etat-nu { align-self: flex-start; }
+.ligne-etat > .etat-nu { align-self: center; }
+
+/* Names and values, one line each. */
+.lignes { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin: 0; }
+.lignes > * { display: flex; align-items: center; min-height: 46px; margin: 0; padding: 7px 0; border-bottom: 1px solid var(--hz-bordure); }
+.lignes > dt { padding-right: 16px; }
+.lignes > dd { justify-content: flex-end; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.lignes > .mono { font-size: 13px; }
+.lignes .saisie { width: auto; max-width: 100%; }
+
+/* Things in a list: a mark, a name and what is said of it, then a state and actions. */
+.rangs { list-style: none; margin: 0; padding: 0; }
+.rangs:empty { display: none; }
+.rang { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--hz-bordure); }
+.rang > .icone { width: 20px; color: var(--hz-texte-secondaire); }
+.rang > .bouton { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.rang-texte { display: flex; flex-direction: column; gap: 1px; flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
+.rang-nom { font-weight: 500; }
+.rang-sous { color: var(--hz-texte-secondaire); font-size: 12.5px; }
+.rang-passe .rang-nom { color: var(--hz-texte-secondaire); text-decoration: line-through; }
+.rang-choix { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 260px; min-width: 0; cursor: pointer; }
+.rang-choix input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--hz-braise-foncee); }
+
+/* What a version of a secret holds; the lines it changed are tinted. */
+.version-champs { display: flex; flex-direction: column; }
+.version-champ { display: flex; align-items: center; gap: 2px; min-height: 52px; padding: 7px 0; border-bottom: 1px solid var(--hz-bordure); }
+.version-champ.change { margin-inline: -10px; padding-inline: 10px; border-color: transparent; border-radius: var(--hz-rayon-petit); background: var(--hz-surface-2); }
+.version-champ.change + .change { margin-top: 2px; }
+.version-texte { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.version-libelle { color: var(--hz-texte-secondaire); font-size: 12.5px; }
+
+/* Import: the file chosen, then what came of it. */
+.fichier-import { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.import-resultat { scroll-margin: 20px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--hz-bordure); }
+
+/* The parts of the organisation (organisation.js), one at a time: the title of the rules comes
+   above the kind of the account, drawn before it. */
+#organisation { gap: 14px; }
+#organisation > [data-partie="rules"]:not([hidden]) { display: contents; }
+#organisation > [data-partie="rules"] > .org-titre { order: -1; }
+#organisation .org-titre { font-size: 18px; }
+#organisation .org-etat { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0; }
+#organisation .org-etat > * { padding: 11px 0; border-bottom: 1px solid var(--hz-bordure); color: var(--hz-texte); }
+#organisation .org-etat > dd { text-align: right; }
+#organisation .org-reglages > .champ { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+#organisation .org-reglages > .champ > .champ-libelle { flex: 1 1 180px; font-size: 14px; font-weight: 400; }
+#organisation .org-reglages > .champ > .saisie { flex: 0 1 250px; }
+#organisation .org-reglages > .champ > .org-note { flex: 1 0 100%; }
+
 /* Lockers, folders and secrets on the left, what is chosen on the right. */
 .vue-secrets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .vue-secrets.sans-apercu { grid-template-columns: minmax(0, 1fr); }
@@ -534,15 +614,6 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
   transition: opacity 150ms ease; pointer-events: none;
 }
 .champ-fiche.descelle .scellement-reste { opacity: 0.8; }
-/* Versions of a secret (history dialog). */
-.versions { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
-.version {
-  display: flex; flex-direction: column; gap: 4px; padding: 12px 14px;
-  background: var(--hz-surface); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon-petit);
-}
-.version-titre { font-size: 14px; font-weight: 600; }
-.version p { margin: 0; overflow-wrap: anywhere; }
-.version .actions-champ { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .valeur-secrete { font-family: var(--hz-font-mono); font-size: 13.5px; letter-spacing: 0.02em; white-space: pre-wrap; }
 .valeur-masquee { letter-spacing: 0.15em; color: var(--hz-texte-secondaire); white-space: nowrap; }
 .valeur-vide { color: var(--hz-texte-secondaire); }
@@ -860,6 +931,9 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
   #etat-coffre { position: relative; }
   #etat-coffre-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .grille-ajout { grid-template-columns: minmax(0, 1fr); }
+  .vue-rubriques { grid-template-columns: 200px minmax(0, 1fr); }
+  .vue-versions { grid-template-columns: 230px minmax(0, 1fr); }
+  .rubrique-contenu { padding-inline: 20px; }
 }
 /* The setting « Animations »: what the keyboard opens is there at once, unless movement is
    wanted everywhere; « aucune » stops every movement. */
@@ -892,9 +966,6 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
   display: flex; align-items: center; gap: 12px; color: var(--hz-texte-secondaire); font-size: 13px; margin: 0;
 }
 .separateur::before, .separateur::after { content: ""; flex: 1; border-top: 1px solid var(--hz-bordure); }
-.champ-en-ligne { flex-direction: row; align-items: center; gap: 8px; margin-left: auto; }
-.champ-en-ligne .saisie { width: auto; min-height: 36px; padding: 6px 10px; }
-.tableau input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--hz-braise-foncee); margin: 0; }
 
 /* Shared locker: display names, received requests (ADR 0069, ADR 0070). */
 .sous-titre { font-size: 14px; font-weight: 600; margin: 8px 0 0; }
@@ -905,6 +976,7 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .demande-titre { font-weight: 600; }
 .demande-sous { font-size: 13px; color: var(--hz-texte-secondaire); overflow-wrap: anywhere; }
 .demande-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demande-refus { color: var(--hz-alerte); font-size: 13px; }
 .demande-ligne .demande-qui { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rappel { border-left: 3px solid var(--hz-braise-foncee); padding: 2px 0 2px 10px; font-size: 13.5px; }
 .repli > summary { cursor: pointer; font-size: 13.5px; color: var(--hz-texte-secondaire); padding: 4px 0; }
@@ -926,23 +998,7 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .code-qr { background: #fff; padding: 12px; width: min(360px, 100%); margin: 8px 0; border-radius: 4px; }
 .code-qr svg { display: block; width: 100%; height: auto; }
 
-/* The devices of the member (server view): a row each, its state shape, its enrolment code
-   and inscription date, « Révoquer » at the right for another active device. */
-.appareils { list-style: none; margin: 0; padding: 0; }
-.appareil { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hz-bordure); }
-.appareil:last-child { border-bottom: 0; }
-.appareil .forme { flex: none; }
-.appareil-texte { flex: 1; min-width: 0; }
-.appareil-titre { margin: 0; font-weight: 500; }
-.appareil-details { margin: 2px 0 0; font-size: 13px; color: var(--hz-texte-secondaire); overflow-wrap: anywhere; }
-/* State shapes in their colours: this computer sealed, another device open, a revoked one
-   in alert. */
-.appareil .forme-carre { background: var(--hz-scelle); }
-.appareil .forme-rond { background: var(--hz-braise); }
-.appareil .forme-triangle { background: var(--hz-texte-secondaire); }
-.appareil-revoque .appareil-titre { color: var(--hz-texte-secondaire); text-decoration: line-through; }
 /* After a revocation: the secrets the revoked device could read, title and locker. */
-#appareils-a-changer { margin-top: 12px; }
 .a-changer { list-style: none; margin: 8px 0 0; padding: 0; max-height: 240px; overflow-y: auto; }
 .a-changer li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--hz-bordure); font-size: 14px; }
 .a-changer li:last-child { border-bottom: 0; }

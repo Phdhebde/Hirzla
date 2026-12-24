@@ -57,6 +57,8 @@ import { formatDate, t, tp } from "./i18n.js";
  * @property {(request: string, step: ProposalStep) => Promise<void>} proceed
  */
 
+/** A part of the screen, for an application that shows one at a time. @typedef {"rules" | "locker" | "accounts" | "policy"} OrgPart */
+
 /**
  * What differs from one application to the other.
  * @typedef {object} Kit
@@ -143,6 +145,25 @@ export function endOfDay(value) {
 const label = (name, id) => name || `${id.slice(0, 8)}…`;
 
 /**
+ * Rules, one line each: the name, then its value.
+ * @param {(RuleLine & { local?: string | null })[]} rules
+ */
+function ruleList(rules) {
+  return el(
+    "ul",
+    { class: "org-regles" },
+    rules.map((r) =>
+      el("li", {}, [
+        el("span", { class: "org-regle-nom", text: r.name }),
+        el("span", { class: "visuellement-cache", text: ", " }),
+        el("span", { class: "org-regle-valeur", text: r.value }),
+        r.local ? el("span", { class: "org-note", text: t("org.imposedOver", { value: r.local }) }) : null,
+      ]),
+    ),
+  );
+}
+
+/**
  * A policy in plain words, kind by kind: what an approver reads before signing.
  * @param {KindLines[]} kinds
  */
@@ -153,9 +174,7 @@ export function policyText(kinds) {
     kinds.map((k) =>
       el("div", {}, [
         el("p", { class: "org-type", text: k.name }),
-        k.rules.length
-          ? el("ul", { class: "org-regles" }, k.rules.map((r) => el("li", { text: t("org.ruleLine", { name: r.name, value: r.value }) })))
-          : note(t("org.noConstraint")),
+        k.rules.length ? ruleList(k.rules) : note(t("org.noConstraint")),
       ]),
     ),
   );
@@ -190,7 +209,19 @@ class PolicyForm {
   constructor(kinds) {
     /** @type {{ kind: AccountKind, read: () => Record<string, string[]> }[]} */
     this.kinds = [];
-    this.node = el("div", { class: "org-politique" }, kinds.map((k) => this.kindNode(k)));
+    const boxes = kinds.map((k) => this.kindNode(k));
+    // One account kind at a time; the three are proposed together.
+    const names = kinds.map((k) => /** @type {HTMLButtonElement} */ (el("button", { type: "button", class: "org-choix", text: k.name })));
+    const show = (/** @type {number} */ at) => {
+      boxes.forEach((b, i) => (b.hidden = i !== at));
+      names.forEach((n, i) => n.setAttribute("aria-pressed", String(i === at)));
+    };
+    names.forEach((n, i) => n.addEventListener("click", () => show(i)));
+    show(0);
+    this.node = el("div", { class: "org-politique" }, [
+      el("div", { class: "org-choix-groupe", role: "group", "aria-label": t("org.kind") }, names),
+      ...boxes,
+    ]);
   }
 
   /** @param {KindForm} k */
@@ -204,15 +235,19 @@ class PolicyForm {
       readers.set(f.id, read);
       const when = f.when;
       if (when) follow.push(() => (node.hidden = readers.get(when.field)?.()[0] !== when.value));
+      // A field that no longer says what the policy in force says is marked.
+      const before = read().join();
+      const mark = el("span", { class: "org-modifie", text: t("org.changed") });
+      node.querySelector(".champ-libelle")?.append(mark);
+      follow.push(() => (mark.hidden = read().join() === before));
       return node;
     });
-    const box = el("details", { class: "repli org-repli" }, [
-      el("summary", { text: k.name }),
-      el("div", { class: "org-champs" }, nodes),
+    const box = el("div", { class: "org-champs" }, [
+      el("div", { class: "org-reglages" }, nodes),
       k.kept ? note(k.kept) : null,
     ]);
     const update = () => follow.forEach((f) => f());
-    box.addEventListener("change", update);
+    box.addEventListener("input", update);
     update();
     this.kinds.push({ kind: k.kind, read: () => Object.fromEntries([...readers].map(([id, read]) => [id, read()])) });
     return box;
@@ -263,6 +298,12 @@ export class OrganisationPanel {
     this.overview = null;
     /** @type {OrgManagement | null} Read on demand: it reads every shared locker. */
     this.managed = null;
+    /** @type {OrgPart | null} The only part shown; every one when null. */
+    this.part = null;
+    /** The accounts and the policy are being read. */
+    this.managing = false;
+    /** What is on screen was drawn from this: the same answer does not draw it again. */
+    this.drawn = "";
     /** Counts the readings: an answer that comes back after a wipe is dropped. */
     this.turn = 0;
   }
@@ -272,7 +313,44 @@ export class OrganisationPanel {
     this.turn += 1;
     this.overview = null;
     this.managed = null;
+    this.drawn = "";
     this.host.replaceChildren();
+  }
+
+  /** Shows one part only, and reads what it needs. @param {OrgPart} part */
+  show(part) {
+    this.part = part;
+    this.reveal();
+    if (part === "accounts" || part === "policy") void this.manage();
+  }
+
+  /** Hides the parts that were not asked for. */
+  reveal() {
+    for (const node of /** @type {NodeListOf<HTMLElement>} */ (this.host.querySelectorAll(":scope > [data-partie]"))) {
+      node.hidden = this.part !== null && node.dataset.partie !== this.part;
+    }
+  }
+
+  /** Reads the accounts and the policy, once: every shared locker is gone through. */
+  async manage() {
+    if (!this.overview?.owner || this.managed || this.managing) return;
+    const turn = this.turn;
+    this.managing = true;
+    this.host.setAttribute("aria-busy", "true");
+    this.host.querySelector(":scope > .org-erreur")?.remove();
+    try {
+      const managed = await this.kit.api.management();
+      if (turn !== this.turn) return;
+      this.managed = managed;
+      this.render();
+      this.kit.onOverview?.(this.overview);
+    } catch (e) {
+      const text = turn === this.turn ? this.kit.refusal(e) : null;
+      if (text) this.host.append(this.errorBox(text));
+    } finally {
+      this.managing = false;
+      this.host.removeAttribute("aria-busy");
+    }
   }
 
   /** Reads the state again and shows it. @returns {Promise<OrgOverview | null>} */
@@ -286,10 +364,12 @@ export class OrganisationPanel {
       this.overview = overview;
       this.managed = managed;
       this.render();
+      if (this.part === "accounts" || this.part === "policy") void this.manage();
     } catch (e) {
       if (turn !== this.turn) return this.overview;
       this.overview = null;
       this.managed = null;
+      this.drawn = "";
       const text = this.kit.refusal(e);
       this.host.replaceChildren(...(text ? [this.errorBox(text)] : []));
     }
@@ -331,12 +411,26 @@ export class OrganisationPanel {
   render() {
     const o = this.overview;
     if (!o) {
+      this.drawn = "";
       this.host.replaceChildren();
       return;
     }
-    this.host.replaceChildren(
-      ...[this.account(o), this.policyLocker(o), this.rules(o), o.owner ? this.management() : null].filter((n) => n !== null),
-    );
+    // A reading in the background that says the same keeps what is being typed.
+    const drawn = JSON.stringify([o, this.managed]);
+    if (drawn === this.drawn) return;
+    this.drawn = drawn;
+    const m = this.managed;
+    /** @type {[OrgPart | null, HTMLElement][]} */
+    const parts = [
+      ["rules", this.account(o)],
+      ["locker", this.policyLocker(o)],
+      ["rules", this.rules(o)],
+    ];
+    if (o.owner && m) parts.push(["accounts", this.accounts(m)], ["policy", this.policy(m)]);
+    else if (o.owner) parts.push([null, this.management()]);
+    for (const [part, node] of parts) node.dataset.partie = part ?? "";
+    this.host.replaceChildren(...parts.map(([, node]) => node));
+    this.reveal();
   }
 
   /** @param {OrgOverview} o */
@@ -414,41 +508,16 @@ export class OrganisationPanel {
     return el("div", { class: "org-partie" }, [
       el("h3", { class: "org-titre", text: t("org.rules") }),
       o.received ? null : note(t("org.notReceived")),
-      o.rules.length
-        ? el(
-            "ul",
-            { class: "org-regles" },
-            o.rules.map((r) =>
-              el("li", {}, [
-                el("span", { text: t("org.ruleLine", { name: r.name, value: r.value }) }),
-                r.local === null ? null : el("span", { class: "org-note", text: t("org.imposedOver", { value: r.local }) }),
-              ]),
-            ),
-          )
-        : note(t("org.noConstraint")),
+      o.rules.length ? ruleList(o.rules) : note(t("org.noConstraint")),
       o.not_applied ? note(o.not_applied) : null,
       note(t("org.modelLimit")),
     ]);
   }
 
-  /** What an owner of the policy locker manages. */
+  /** What an owner of the policy locker manages, before it is read. */
   management() {
-    const zone = el("div", { class: "org-partie" });
-    const m = this.managed;
-    if (!m) {
-      zone.append(
-        el("h3", { class: "org-titre", text: t("org.manage") }),
-        note(t("org.manageText")),
-        button(t("org.manageOpen"), "bouton-secondaire", () =>
-          void this.run(zone, async () => {
-            this.managed = await this.kit.api.management();
-            return null;
-          }),
-        ),
-      );
-      return zone;
-    }
-    zone.append(this.accounts(m), this.policy(m));
+    const zone = el("div", { class: "org-partie" }, [el("h3", { class: "org-titre", text: t("org.manage") }), note(t("org.manageText"))]);
+    zone.append(button(t("org.manageOpen"), "bouton-secondaire", () => void this.manage()));
     return zone;
   }
 
@@ -462,6 +531,7 @@ export class OrganisationPanel {
     ]);
     zone.append(this.search(known));
     if (rest.length === 0) return zone;
+    // What waits for a decision comes first.
     // Published in one gesture (ADR 0086 § 1): « internal » proposed, each one changed at will.
     const inputs = rest.map((a) => ({ a, input: new KindInput(a.kind === "contractor" ? "internal" : a.kind, null) }));
     const form = el("div", { class: "org-partie" }, [
@@ -477,7 +547,7 @@ export class OrganisationPanel {
         }),
       ),
     );
-    zone.append(form);
+    zone.querySelector(":scope > .org-titre")?.after(form);
     return zone;
   }
 
@@ -544,9 +614,9 @@ export class OrganisationPanel {
         : a.expired
           ? t("org.expiredOn", { kind: a.kind_name, date: day(a.not_after_ms) })
           : t("org.until", { kind: a.kind_name, date: day(a.not_after_ms) });
-    const row = el("li", {}, [this.who(a), el("p", { class: a.expired ? "org-expire" : "org-note", text: kind })]);
+    const row = el("li", { class: "org-compte" }, [this.who(a), el("p", { class: a.expired ? "org-expire" : "org-note", text: kind })]);
     const input = new KindInput(a.kind, a.not_after_ms);
-    const edit = el("details", { class: "repli org-repli" }, [el("summary", { text: t("org.edit") }), input.node]);
+    const edit = el("details", { class: "repli org-repli" }, [el("summary", { text: t("org.editShort"), "aria-label": t("org.edit") }), input.node]);
     edit.append(button(t("org.save"), "bouton-secondaire", () => void this.publish(edit, a, input)));
     row.append(edit);
     if (a.expired && a.lockers > 0) {

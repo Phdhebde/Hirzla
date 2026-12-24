@@ -176,7 +176,6 @@ export default /** @type {Record<string, string>} */ ({
   "org.removeTitle": "Remove {name} from the shared lockers?",
   "org.removed.one": "{name} removed from {n} locker.",
   "org.removed.other": "{name} removed from {n} lockers.",
-  "org.ruleLine": "{name}: {value}",
   "org.rules": "Rules applied on this device",
   "org.save": "Publish",
   "org.saved": "Type published for {name}.",
@@ -236,4 +235,6 @@ export default /** @type {Record<string, string>} */ ({
   "vaults.unlocked": "Unlocked",
   "waiting.connecting": "Connecting to the core…",
   "waiting.retry": "Try again",
+  "org.changed": "changed",
+  "org.editShort": "Edit",
 });
