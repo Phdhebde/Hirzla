@@ -8,6 +8,8 @@
   "invalid.autofill_nothing": "Ce secret n'a rien à saisir dans ce formulaire.",
   "invalid.autofill_unconfirmed": "Ce secret n'est pas enregistré pour cette cible : confirmez la saisie.",
   "invalid.command": "Commande non reconnue.",
+  "invalid.folder": "Opération refusée : nom de dossier non valide (1 à 255 octets, sans caractère de contrôle), dossier rangé sous lui-même, plus de 32 niveaux ou de 2 048 dossiers, ou écriture non permise dans ce casier.",
+  "invalid.folder_name": "Nom de dossier non valide : de 1 à 255 octets, sans caractère de contrôle.",
   "invalid.id": "Identifiant non valide.",
   "invalid.language": "Langue non proposée.",
   "invalid.length_range": "La longueur doit être comprise entre 8 et 128 caractères.",

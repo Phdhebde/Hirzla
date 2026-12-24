@@ -8,6 +8,8 @@
   "invalid.autofill_nothing": "Questo segreto non ha nulla da inserire in questo modulo.",
   "invalid.autofill_unconfirmed": "Questo segreto non è salvato per questa destinazione: confermi la compilazione.",
   "invalid.command": "Comando non riconosciuto.",
+  "invalid.folder": "Operazione rifiutata: nome della cartella non valido (da 1 a 255 byte, senza caratteri di controllo), cartella collocata sotto se stessa, più di 32 livelli o di 2048 cartelle, oppure scrittura non consentita in questo armadietto.",
+  "invalid.folder_name": "Nome della cartella non valido: da 1 a 255 byte, senza caratteri di controllo.",
   "invalid.id": "Identificativo non valido.",
   "invalid.language": "Lingua non disponibile.",
   "invalid.length_range": "La lunghezza deve essere compresa tra 8 e 128 caratteri.",

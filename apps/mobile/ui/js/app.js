@@ -3,8 +3,11 @@
 // application's Rust commands (src-tauri/src/commands.rs): no fetch, no network, no file.
 // Text is set with textContent only, from the catalogs of ../locales (ADR 0096).
 
+import { Arbre, memeLieu } from "./arbre.js";
+import { Feuille } from "./feuille.js";
 import { locale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
 import { OrganisationPanel } from "./organisation.js";
+import { Trace } from "./trace.js";
 
 setLocale(systemLocale());
 translateDom();
@@ -20,10 +23,30 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "detail", "ajout", "reglages", "organisation", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "reglages", "organisation", "suppression"];
+
+/** The screens the back gesture leaves, with the button that does the same. @type {Record<string, string>} */
+const RETOURS = {
+  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour",
+  reglages: "reglages-retour", organisation: "organisation-retour", suppression: "suppression-retour",
+};
+
+/** What the back gesture undoes, the last step first. */
+const trace = new Trace();
 
 /** @param {string} nom */
 function montrer(nom) {
+  fiche.fermer();
+  feuille.fermer();
+  if (nom === "liste") {
+    // Back on the list: the screens over it are done with, the folder and the search stay.
+    const i = trace.pas.findIndex((p) => p.nom in RETOURS);
+    if (i >= 0) trace.garder(i);
+  } else if (nom in RETOURS) {
+    const i = trace.pas.findIndex((p) => p.nom === nom);
+    if (i >= 0) trace.garder(i + 1);
+    else trace.ajouter({ nom, revenir: () => $(RETOURS[nom]).click() });
+  } else if (nom === "ouverture" || nom === "creation") oublierListe();
   for (const e of ECRANS) $(`ecran-${e}`).hidden = e !== nom;
   // Whatever leads elsewhere (back, lock, a link received), its content does not stay behind.
   if (nom !== "organisation") organisation.wipe();
@@ -83,13 +106,56 @@ function changerIcone(b, nom) {
   b.querySelector("use")?.setAttribute("href", `#i-${nom}`);
 }
 
-/** The first letter of a title, for its disc: a whole character, even outside the BMP.
- * @param {string} titre */
-const initiale = (titre) => (Array.from(titre.trim())[0] ?? "").toLocaleUpperCase(locale());
+/** The first letters of a name, for its mark: « PostgreSQL principal » gives « PP ». @param {string} nom */
+function initiales(nom) {
+  const mots = nom.split(/[\s.\-–—_/]+/).filter((m) => /[\p{L}\p{N}]/u.test(m));
+  const longs = mots.filter((m) => [...m].length > 2);
+  const de = longs.length > 1 ? longs : mots;
+  const lettres = de.length > 1 ? [[...de[0]][0], [...de[1]][0]] : [...(de[0] ?? "?")].slice(0, 2);
+  return lettres.join("").toLocaleUpperCase(locale());
+}
 
-/** A row of a list: a disc, a title and a line under it, a chevron.
- * @param {Node} disque @param {string} titre @param {string} sousTitre @param {() => void} choisir */
-function ligne(disque, titre, sousTitre, choisir) {
+/** The mark of a row: letters or an icon in a square. @param {string} classe @param {string | Node} contenu */
+function tuile(classe, contenu) {
+  const m = document.createElement("span");
+  m.className = `tuile ${classe}`;
+  m.setAttribute("aria-hidden", "true");
+  m.append(contenu);
+  return m;
+}
+
+/** The name and the icon of each type of secret (docs/format.md § 8.1). @type {Record<number, [string, string]>} */
+const TYPES = {
+  1: ["password", "cle"], 2: ["ssh_key", "cle"], 3: ["totp", "totp"], 4: ["passkey", "cle"],
+  5: ["note", "note"], 6: ["file", "fichier"], 7: ["ssh_connection", "terminal"], 8: ["rdp_connection", "ecran"],
+};
+const [MOT_DE_PASSE, NOTE, SSH, RDP] = [1, 5, 7, 8];
+
+/** @param {number} type */
+function nomType(type) {
+  // i18n-keys: kind.
+  return t(`kind.${TYPES[type]?.[0] ?? "unknown"}`);
+}
+
+/** The mark of a secret: its letters for a password, the icon of its type for the others. @param {Entree} e */
+function marqueSecret(e) {
+  if (e.secret_type !== MOT_DE_PASSE) return tuile("tuile-type", icone(TYPES[e.secret_type]?.[1] ?? "cle"));
+  // A stable tone per title, among the neutral ones of the charter.
+  const ton = [...e.title].reduce((n, c) => n + (c.codePointAt(0) ?? 0), 0) % 4;
+  return tuile(`ton-${ton}`, initiales(e.title));
+}
+
+/** The mark of a locker. @param {string} id */
+function marqueCasier(id) {
+  const rang = casiers.findIndex((c) => c.id === id);
+  const nom = casiers[rang]?.name.trim() ?? "";
+  return tuile(`avatar-${Math.max(0, rang) % 4}`, ([...nom][0] ?? "·").toLocaleUpperCase(locale()));
+}
+
+/** A row of a list: a mark, a title and a line under it, and what the row leads to.
+ * @param {Node} marque @param {string} titre @param {string} sousTitre @param {() => void} choisir
+ * @param {(Node | null)[]} [fin] */
+function ligne(marque, titre, sousTitre, choisir, fin = [icone("chevron", "chevron")]) {
   const li = document.createElement("li");
   const b = document.createElement("button");
   b.type = "button";
@@ -103,20 +169,14 @@ function ligne(disque, titre, sousTitre, choisir) {
   s.textContent = sousTitre;
   s.hidden = !sousTitre;
   texte.append(t, s);
-  b.append(disque, texte, icone("chevron", "chevron"));
+  b.append(marque, texte, ...fin.filter((n) => n !== null));
   b.addEventListener("click", choisir);
   li.append(b);
   return li;
 }
 
-/** @param {string} titre */
-function vignette(titre) {
-  const v = document.createElement("span");
-  v.className = "vignette";
-  v.setAttribute("aria-hidden", "true");
-  v.textContent = initiale(titre);
-  return v;
-}
+/** Puts a mark in its place. @param {string} id @param {Node} marque */
+const poser = (id, marque) => $(id).replaceChildren(marque);
 
 /** How many forms wait for their answer. */
 let enCours = 0;
@@ -146,8 +206,11 @@ function montrerCoffre() {
   const nom = plusieurs && etat ? (etat.alias ?? "") : "";
   $("ouverture-coffre").textContent = nom;
   $("ouverture-coffre").hidden = !plusieurs;
-  $("liste-coffre").textContent = nom;
+  $("liste-coffre-nom").textContent = nom;
+  $("liste-coffre-marque").textContent = nom ? initiales(nom) : "";
   $("liste-coffre").hidden = !plusieurs;
+  // The name takes the place of the state, which goes without saying on the list.
+  $("liste-etat").hidden = plusieurs;
   // On a narrow phone the name of the vault takes the room of the words beside it.
   $("ecran-liste").classList.toggle("plusieurs-coffres", plusieurs);
   $("remplir-coffre").textContent = nom;
@@ -256,7 +319,7 @@ function ligneSecret(e, choisir) {
   const casier = casiers.find((c) => c.id === e.locker);
   const coffre = e.alias && etat && etat.vaults > 1 ? t("list.vaultOf", { alias: e.alias }) : null;
   const sous = [e.username, e.hosts[0], casier && !casier.personal ? casier.name : null, coffre].filter(Boolean).join(" · ");
-  return ligne(vignette(e.title), e.title, sous, () => choisir(e));
+  return ligne(marqueSecret(e), e.title, sous, () => choisir(e));
 }
 
 /** Shows the form to fill, if Hirzla was opened for one. @returns {Promise<boolean>} */
@@ -504,8 +567,8 @@ async function recevoirLien() {
     return false;
   }
   liensMontres += 1;
-  fermerFeuille(false);
-  masquer();
+  feuille.fermer();
+  fiche.fermer();
   if (rejoindre) saisirLien(recu.link);
   else if (!$("ecran-nouveau").hidden) {
     // The name already typed stays.
@@ -656,17 +719,13 @@ async function afficherCoffres() {
   const ul = $("coffres-liste");
   ul.replaceChildren();
   for (const c of coffres) {
-    // The disc carries the state by its shape: a round open vault, a square locked one.
+    // The mark carries the state by its shape: a round open vault, a square locked one.
     const ouvert = c.state === "unlocked";
-    const disque = document.createElement("span");
-    disque.className = "vignette";
-    disque.setAttribute("aria-hidden", "true");
     const forme = document.createElement("span");
     forme.className = ouvert ? "forme forme-rond" : "forme forme-carre";
-    disque.append(forme);
     const sous = [ouvert ? t("vaults.unlocked") : t("vaults.locked"), c.active ? t("vaults.shown") : null, c.default ? t("vaults.default") : null]
       .filter(Boolean).join(" · ");
-    ul.append(ligne(disque, c.alias, sous, () => void choisirCoffre(c)));
+    ul.append(ligne(tuile("tuile-etat", forme), c.alias, sous, () => void choisirCoffre(c)));
   }
   // Nothing to choose or to lock without a registered vault; the first vault comes first.
   /** @type {HTMLButtonElement} */ ($("coffres-ajouter")).hidden = coffres.length === 0;
@@ -683,10 +742,7 @@ async function choisirCoffre(c) {
     return;
   }
   // Nothing of the previous vault stays on screen.
-  input("liste-recherche").value = "";
-  $("liste").replaceChildren();
-  casiers = [];
-  courant = null;
+  oublierListe();
   synchronise = false;
   $("liste-hors-ligne").hidden = true;
   await demarrer();
@@ -752,45 +808,276 @@ $("nouveau-rejoindre").addEventListener("click", () => {
 
 // ---- List ----------------------------------------------------------------------------
 
-/** @typedef {{ locker: string, id: string, title: string, username: string | null, hosts: string[] }} Entree */
+/** @typedef {{ locker: string, id: string, title: string, username: string | null, hosts: string[], secret_type: number, favorite: boolean }} Entree */
 /** @typedef {{ id: string, name: string, personal: boolean }} Casier */
+/** @typedef {import("./arbre.js").Lieu} Lieu */
 
 /** @type {Casier[]} */
 let casiers = [];
+/** @type {Entree[]} */
+let entrees = [];
+let arbre = new Arbre();
+/** Where the list is; `null`: at the top, where the lockers are. @type {Lieu | null} */
+let lieu = null;
 
 /** @type {number | undefined} */
 let rechercheMinuteur;
+/** Count the readings of the vault and what the list was asked to draw: an answer that comes
+ * after a more recent one is dropped. */
+let tourLecture = 0;
+let tour = 0;
 
 async function afficherListe() {
   montrer("liste");
   await chargerListe();
 }
 
+/** Nothing of a vault stays on screen once it is locked, erased or left for another one. */
+function oublierListe() {
+  clearTimeout(rechercheMinuteur);
+  tour += 1;
+  tourLecture += 1;
+  casiers = [];
+  entrees = [];
+  arbre = new Arbre();
+  lieu = null;
+  input("liste-recherche").value = "";
+  $("liste").replaceChildren();
+  $("liste-chemin").replaceChildren();
+  trace.garder(0);
+}
+
+/** The place the list shows: with a single locker, the top is that locker. @returns {Lieu | null} */
+const ici = () => lieu ?? (casiers.length === 1 ? { locker: casiers[0].id, folder: null } : null);
+
+/** @param {Lieu} l */
+const nomLieu = (l) => arbre.dossier(l)?.name ?? casiers.find((c) => c.id === l.locker)?.name ?? "";
+/** @param {Lieu} l */
+const nomChemin = (l) => arbre.chemin(l).map(nomLieu).join(" › ");
+
 async function chargerListe() {
-  /** @type {Entree[]} */
-  let entrees;
-  const recherche = input("liste-recherche").value;
+  const mien = ++tourLecture;
   try {
-    const liste = await invoke("list_secrets", { query: recherche || null });
+    const [liste, arbres] = await Promise.all([invoke("list_secrets", { query: null }), invoke("folder_trees")]);
+    if (mien !== tourLecture) return;
     entrees = liste.entries;
     casiers = liste.lockers;
+    arbre = new Arbre(arbres);
   } catch (e) {
+    if (mien !== tourLecture) return;
     annoncer(message(e));
     await demarrer();
     return;
   }
-  const ul = $("liste");
-  ul.replaceChildren();
-  for (const e of entrees) ul.append(ligneSecret(e, afficherDetail));
-  // An empty vault invites to add; a search without result says so, and nothing more.
-  $("liste-vide").hidden = entrees.length > 0 || recherche !== "";
-  $("liste-sans-resultat").hidden = entrees.length > 0 || recherche === "";
+  // Deleted meanwhile from another device: back to what is left of the way there.
+  if (lieu && !(lieu.folder === null ? casiers.some((c) => c.id === lieu?.locker) : arbre.dossier(lieu))) {
+    lieu = null;
+    trace.garder(0);
+  }
+  await dessinerListe();
+}
+
+/** Draws the place shown, or what the search finds from there. */
+async function dessinerListe() {
+  const recherche = input("liste-recherche").value.trim();
+  const la = ici();
+  montrerChemin(la);
+  if (recherche) {
+    await chercher(recherche, la);
+    return;
+  }
+  /** @type {[string, Node[]][]} */
+  const groupes = [];
+  const favoris = entrees.filter((e) => e.favorite).map((e) => ligneFiche(e, true));
+  if (la === null) {
+    groupes.push([t("list.lockers"), casiers.map((c) => ligneLieu({ locker: c.id, folder: null }))]);
+    groupes.push([t("list.favorites"), favoris]);
+  } else {
+    if (lieu === null) groupes.push([t("list.favorites"), favoris]);
+    groupes.push([t("list.folders"), arbre.sous(la).map((d) => ligneLieu({ locker: la.locker, folder: d.id }))]);
+    groupes.push([t("list.secrets"), entrees.filter((e) => memeLieu(arbre.lieuDe(e), la)).map((e) => ligneFiche(e, false))]);
+  }
+  montrerGroupes(groupes);
+  // An empty vault invites to add; an empty folder only says so.
+  const vide = groupes.every(([, lignes]) => lignes.length === 0);
+  $("liste-vide").hidden = entrees.length > 0 || !(la === null || vide);
+  $("liste-lieu-vide").hidden = !vide || entrees.length === 0;
+  $("liste-sans-resultat").hidden = true;
+}
+
+/** What the core finds, here first; the rest of the vault comes after, never hidden.
+ * @param {string} recherche @param {Lieu | null} la */
+async function chercher(recherche, la) {
+  const mien = ++tour;
+  /** @type {Entree[]} */
+  let trouves;
+  try {
+    trouves = (await invoke("list_secrets", { query: recherche })).entries;
+  } catch (e) {
+    if (mien !== tour) return;
+    annoncer(message(e));
+    await demarrer();
+    return;
+  }
+  if (mien !== tour) return;
+  const mot = plat(recherche);
+  const lieux = casiers.flatMap((c) => [...(casiers.length > 1 ? [{ locker: c.id, folder: null }] : []), ...arbre.tous(c.id)])
+    .filter((l) => plat(nomLieu(l)).includes(mot));
+  const dedans = (/** @type {Lieu} */ l) => la === null || (!memeLieu(l, la) && arbre.chemin(l).some((x) => memeLieu(x, la)));
+  /** @param {boolean} oui @returns {Node[]} */
+  const lignes = (oui) => [
+    ...lieux.filter((l) => dedans(l) === oui).map((l) => ligneLieu(l, true)),
+    ...trouves.filter((e) => (la === null || arbre.dans(e, la)) === oui).map((e) => ligneFiche(e, true)),
+  ];
+  const partout = la === null || lieu === null;
+  const [ici_, ailleurs] = [lignes(true), lignes(false)];
+  montrerGroupes(partout ? [[t("list.results"), [...ici_, ...ailleurs]]] : [[nomLieu(la), ici_], [t("list.elsewhere"), ailleurs]]);
+  $("liste-vide").hidden = true;
+  $("liste-lieu-vide").hidden = true;
+  $("liste-sans-resultat").hidden = ici_.length + ailleurs.length > 0;
+}
+
+/** A text without accents or case, to compare names. @param {string} texte */
+const plat = (texte) => texte.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale());
+
+/** @param {[string, Node[]][]} groupes  A heading and its rows; an empty group is left out. */
+function montrerGroupes(groupes) {
+  $("liste").replaceChildren(
+    ...groupes.filter(([, lignes]) => lignes.length > 0).map(([nom, lignes]) => {
+      const section = document.createElement("section");
+      const titre = document.createElement("h2");
+      titre.className = "groupe-titre";
+      titre.textContent = nom;
+      const ul = document.createElement("ul");
+      ul.className = "liste";
+      ul.append(...lignes);
+      section.append(titre, ul);
+      return section;
+    }),
+  );
+}
+
+/** A locker or a folder, with how many secrets it holds. @param {Lieu} l @param {boolean} [avecChemin] */
+function ligneLieu(l, avecChemin = false) {
+  const n = entrees.filter((e) => (l.folder === null ? e.locker === l.locker : arbre.dans(e, l))).length;
+  const compte = document.createElement("span");
+  compte.className = "compte";
+  compte.textContent = String(n);
+  const lu = document.createElement("span");
+  lu.className = "visuellement-cache";
+  lu.textContent = tp("count.secrets", n);
+  compte.setAttribute("aria-hidden", "true");
+  const dessus = arbre.chemin(l).slice(0, -1);
+  return ligne(
+    l.folder === null ? marqueCasier(l.locker) : tuile("tuile-dossier", icone("dossier")),
+    nomLieu(l),
+    avecChemin && dessus.length ? nomChemin(dessus[dessus.length - 1]) : "",
+    () => allerA(l),
+    [lu, compte, icone("chevron", "chevron")],
+  );
+}
+
+/** A secret of the list; under its title, where it is or who it is for. @param {Entree} e @param {boolean} avecChemin */
+function ligneFiche(e, avecChemin) {
+  const qui = e.secret_type === MOT_DE_PASSE ? (e.username ?? e.hosts[0] ?? "") : [nomType(e.secret_type), e.username ?? e.hosts[0]].filter(Boolean).join(" · ");
+  return ligne(marqueSecret(e), e.title, avecChemin ? nomChemin(arbre.lieuDe(e)) : qui, () => afficherDetail(e), []);
+}
+
+/** The way to the place shown, each step a button. @param {Lieu | null} la */
+function montrerChemin(la) {
+  const champ = input("liste-recherche");
+  const invite = lieu ? t("list.searchHere") : t("list.search");
+  champ.placeholder = invite;
+  champ.setAttribute("aria-label", invite);
+  $("liste-lieu").hidden = la === null;
+  const nav = $("liste-chemin");
+  nav.replaceChildren();
+  if (!la) return;
+  /** @param {Lieu | null} vers @param {Node[]} contenu @param {string} [nom] */
+  const etape = (vers, contenu, nom) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bouton bouton-etape";
+    if (nom) b.setAttribute("aria-label", nom);
+    if (memeLieu(vers, la)) b.setAttribute("aria-current", "location");
+    b.append(...contenu);
+    b.addEventListener("click", () => allerA(vers));
+    nav.append(b);
+  };
+  const chemin = arbre.chemin(la);
+  if (lieu) {
+    const dessus = chemin.length > 1 ? chemin[chemin.length - 2] : null;
+    etape(casiers.length === 1 && dessus?.folder === null ? null : dessus, [icone("retour")], t("list.up"));
+  }
+  for (const l of chemin) {
+    const nom = document.createElement("span");
+    nom.textContent = nomLieu(l);
+    etape(casiers.length === 1 && l.folder === null ? null : l, l.folder === null ? [marqueCasier(l.locker), nom] : [nom]);
+  }
+  nav.scrollLeft = nav.scrollWidth;
+}
+
+/** The steps of the back gesture that are places. @type {WeakMap<import("./trace.js").Pas, Lieu>} */
+const lieuxTraces = new WeakMap();
+
+/** Goes to a place. One already on the way there is come back to. @param {Lieu | null} vers */
+function allerA(vers) {
+  viderRecherche();
+  if (vers === null) trace.garder(0);
+  else {
+    const i = trace.pas.findIndex((p) => memeLieu(lieuxTraces.get(p) ?? null, vers));
+    if (i >= 0) trace.garder(i + 1);
+    else {
+      const avant = lieu;
+      const pas = { nom: "lieu", revenir: () => { viderRecherche(); lieu = avant; void dessinerListe(); window.scrollTo(0, 0); } };
+      lieuxTraces.set(pas, vers);
+      trace.ajouter(pas);
+    }
+  }
+  lieu = vers;
+  void dessinerListe();
+  window.scrollTo(0, 0);
+}
+
+/** A search is one step: the back gesture clears it first. @type {import("./trace.js").Pas} */
+const pasRecherche = {
+  nom: "recherche",
+  revenir: () => {
+    input("liste-recherche").value = "";
+    void dessinerListe();
+  },
+};
+
+function viderRecherche() {
+  clearTimeout(rechercheMinuteur);
+  // A search still running must not draw over the place.
+  tour += 1;
+  input("liste-recherche").value = "";
+  trace.oter(pasRecherche);
 }
 
 $("liste-recherche").addEventListener("input", () => {
   clearTimeout(rechercheMinuteur);
-  rechercheMinuteur = setTimeout(chargerListe, 200);
+  if (!input("liste-recherche").value.trim()) {
+    viderRecherche();
+    void dessinerListe();
+    return;
+  }
+  if (!trace.pas.includes(pasRecherche)) trace.ajouter(pasRecherche);
+  rechercheMinuteur = setTimeout(() => { void dessinerListe(); window.scrollTo(0, 0); }, 200);
 });
+
+// The keyboard may cover the page instead of shrinking it: the bar at the bottom goes above.
+{
+  const vue = window.visualViewport;
+  const suivre = () => {
+    if (!vue) return;
+    const couvert = Math.max(0, window.innerHeight - vue.height - vue.offsetTop);
+    document.documentElement.style.setProperty("--clavier", `${Math.round(couvert)}px`);
+  };
+  vue?.addEventListener("resize", suivre);
+  vue?.addEventListener("scroll", suivre);
+}
 
 $("liste-verrouiller").addEventListener("click", async () => {
   try {
@@ -798,51 +1085,81 @@ $("liste-verrouiller").addEventListener("click", async () => {
   } catch (e) {
     annoncer(message(e));
   }
-  input("liste-recherche").value = "";
+  oublierListe();
   synchronise = false;
   $("liste-hors-ligne").hidden = true;
   await demarrer();
 });
 
+/** Where the new login goes. @type {Lieu | null} */
+let lieuAjout = null;
+
 $("liste-ajouter").addEventListener("click", () => {
   for (const id of ["ajout-titre", "ajout-identifiant", "ajout-mdp", "ajout-url"]) input(id).value = "";
-  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
-  select.replaceChildren();
-  for (const c of casiers) {
-    const o = document.createElement("option");
-    o.value = c.id;
-    o.textContent = c.name;
-    select.append(o);
-  }
-  montrerCasier();
-  /** @type {HTMLButtonElement} */ ($("ajout-casier-bouton")).disabled = casiers.length < 2;
+  choisirLieuAjout(ici() ?? (casiers[0] ? { locker: casiers[0].id, folder: null } : null));
   erreur($("form-ajout"), null);
   montrer("ajout");
 });
 
-/** @param {Casier} c */
-const portee = (c) => (c.personal ? t("add.scopePersonal") : t("add.scopeShared"));
+/** @param {string} locker */
+const portee = (locker) => (casiers.find((c) => c.id === locker)?.personal ? t("add.scopePersonal") : t("add.scopeShared"));
 
-/** Shows the chosen locker in its field. */
-function montrerCasier() {
-  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
-  const c = casiers.find((k) => k.id === select.value);
-  $("ajout-casier-valeur").textContent = c ? c.name : "—";
-  $("ajout-casier-portee").textContent = c ? portee(c) : "";
+/** @param {Lieu | null} l */
+function choisirLieuAjout(l) {
+  lieuAjout = l;
+  $("ajout-lieu-valeur").textContent = l ? nomChemin(l) : "—";
+  $("ajout-lieu-portee").textContent = l ? portee(l.locker) : "";
+  $("ajout-lieu-marque").replaceChildren(...(l ? [marqueCasier(l.locker)] : []));
 }
 
-$("ajout-casier-bouton").addEventListener("click", () => {
-  const select = /** @type {HTMLSelectElement} */ ($("ajout-casier"));
-  ouvrirFeuille(
-    t("common.locker"),
-    t("add.lockerHelp"),
-    casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c), icone: "casier" })),
-    select.value,
-    (v) => {
-      select.value = v;
-      montrerCasier();
-    },
-  );
+/** The places of some lockers, as the lines of a sheet. @param {string[]} lesCasiers @returns {Option[]} */
+function options(lesCasiers) {
+  return lesCasiers
+    .flatMap((id) => [{ locker: id, folder: null }, ...arbre.tous(id)])
+    .map((l) => ({
+      valeur: cle(l),
+      titre: nomLieu(l),
+      sousTitre: l.folder === null ? portee(l.locker) : nomChemin(arbre.chemin(l).slice(-2)[0]),
+      marque: l.folder === null ? marqueCasier(l.locker) : tuile("tuile-dossier", icone("dossier")),
+    }));
+}
+/** @param {Lieu} l */
+const cle = (l) => `${l.locker}/${l.folder ?? ""}`;
+/** @param {string} valeur @returns {Lieu} */
+const depuisCle = (valeur) => ({ locker: valeur.split("/")[0], folder: valeur.split("/")[1] || null });
+
+$("ajout-lieu").addEventListener("click", () => {
+  ouvrirFeuille(t("add.place"), t("add.lockerHelp"), options(casiers.map((c) => c.id)), lieuAjout ? cle(lieuAjout) : "", (v) => choisirLieuAjout(depuisCle(v)));
+});
+
+// ---- New folder ------------------------------------------------------------------------
+
+/** Where the new folder goes. @type {Lieu | null} */
+let lieuDossier = null;
+
+$("liste-dossier").addEventListener("click", () => {
+  lieuDossier = ici();
+  if (!lieuDossier) return;
+  $("dossier-texte").textContent = t("folder.newIn", { path: nomChemin(lieuDossier) });
+  input("dossier-nom").value = "";
+  erreur($("form-dossier"), null);
+  montrer("dossier");
+  input("dossier-nom").focus();
+});
+
+$("dossier-retour").addEventListener("click", () => void afficherListe());
+
+$("form-dossier").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const nom = input("dossier-nom").value.trim();
+  const dans = lieuDossier;
+  if (!dans) return;
+  void occupe(/** @type {HTMLFormElement} */ (ev.currentTarget), async () => {
+    if (!nom) throw { message: t("folder.nameRequired") };
+    await invoke("create_folder", { locker: dans.locker, name: nom, parent: dans.folder });
+    annoncer(t("folder.created", { name: nom }));
+    await afficherListe();
+  });
 });
 
 // ---- Organisation (ADR 0086) ----------------------------------------------------------
@@ -865,7 +1182,7 @@ const organisation = new OrganisationPanel($("organisation"), {
   confirm: (titre, texte, bouton) =>
     new Promise((repondre) => {
       let oui = false;
-      ouvrirFeuille(titre, texte, [{ valeur: "oui", titre: bouton, sousTitre: "", icone: "coche" }], "", () => (oui = true));
+      ouvrirFeuille(titre, texte, [{ valeur: "oui", titre: bouton, sousTitre: "", marque: tuile("tuile-type", icone("coche")) }], "", () => (oui = true));
       $("feuille").addEventListener("feuille-fermee", () => repondre(oui), { once: true });
     }),
   announce: (texte) => annoncer(texte, 6000),
@@ -935,24 +1252,83 @@ $("liste-reglages").addEventListener("click", async () => {
   montrer("reglages");
 });
 
+// ---- The sheets -----------------------------------------------------------------------
+
+/** One choice among a few. */
+const feuille = new Feuille($("feuille"), trace, () => $("feuille").dispatchEvent(new Event("feuille-fermee")));
+/** One secret: closed, it is sealed again and forgotten. */
+const fiche = new Feuille($("fiche"), trace, () => {
+  courant = null;
+  masquer();
+});
+
 // ---- One secret ----------------------------------------------------------------------
 
 /** @type {Entree | null} */
 let courant = null;
 
+/** The sealed field of each type this phone can read, with the catalog keys of its texts.
+ * @type {Record<number, { champ: "password" | "notes", voir: () => string, cacher: () => string, copier: () => string, nom: () => string }>} */
+const SCELLES = {};
+for (const type of [MOT_DE_PASSE, SSH, RDP]) {
+  SCELLES[type] = {
+    champ: "password", nom: () => t("common.password"),
+    voir: () => t("detail.show"), cacher: () => t("detail.hide"), copier: () => t("detail.copyPassword"),
+  };
+}
+SCELLES[NOTE] = {
+  champ: "notes", nom: () => t("kind.note"),
+  voir: () => t("detail.showNote"), cacher: () => t("detail.hideNote"), copier: () => t("detail.copyNote"),
+};
+
 /** @param {Entree} e */
 function afficherDetail(e) {
   courant = e;
   $("detail-titre").textContent = e.title;
-  $("detail-hotes").textContent = e.hosts.join(", ");
-  // A secret without username has no username row: nothing to read, nothing to copy.
+  poser("detail-vignette", marqueSecret(e));
+  $("detail-chemin").textContent = nomChemin(arbre.lieuDe(e));
+  // A field the secret does not have has no row: nothing to read, nothing to copy.
   $("detail-identifiant").textContent = e.username ?? "";
   $("detail-ligne-identifiant").hidden = !e.username;
-  $("detail-vignette").textContent = initiale(e.title);
+  $("detail-hotes").textContent = e.hosts.join(", ");
+  $("detail-ligne-site").hidden = e.hosts.length === 0;
+  const scelle = SCELLES[e.secret_type];
+  $("detail-ligne-secret").hidden = !scelle;
+  $("detail-secret-libelle").textContent = scelle?.nom() ?? "";
+  $("detail-copier-mdp").hidden = !scelle;
+  $("detail-copier-texte").textContent = scelle?.copier() ?? "";
+  $("detail-poste").hidden = !!scelle;
+  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !e.username && e.hosts.length === 0);
+  // Without a folder in its locker, there is nowhere to move it.
+  $("detail-deplacer").hidden = arbre.tous(e.locker).length === 0;
   masquer();
   $("detail-applications").hidden = true;
-  montrer("detail");
+  fiche.ouvrir();
   void chargerApplications(e);
+}
+
+$("detail-deplacer").addEventListener("click", () => {
+  const e = courant;
+  if (!e) return;
+  masquer();
+  const avant = arbre.lieuDe(e);
+  ouvrirFeuille(t("folder.moveTitle", { name: e.title }), t("folder.moveSecretText"), options([e.locker]), cle(avant), (v) => {
+    const vers = depuisCle(v);
+    if (!memeLieu(avant, vers)) void deplacer(e, vers);
+  });
+});
+
+/** @param {Entree} e @param {Lieu} vers */
+async function deplacer(e, vers) {
+  try {
+    await invoke("move_secret", { target: { locker: e.locker, id: e.id }, folder: vers.folder });
+  } catch (err) {
+    signaler(err);
+    return;
+  }
+  annoncer(t("folder.movedTo", { path: nomChemin(vers) }));
+  await chargerListe();
+  if (courant === e) $("detail-chemin").textContent = nomChemin(arbre.lieuDe(e));
 }
 
 /** An application registered in a secret (ADR 0092 § 3).
@@ -1005,38 +1381,41 @@ async function chargerApplications(e) {
     liste.append(rang);
   }
   $("detail-applications").hidden = applications.length === 0;
+  fiche.mesurer();
 }
 
+/** Counts what is asked to be shown: an answer that comes after the field was sealed again, or
+ * after the sheet closed, is dropped. */
+let tourVoir = 0;
+
 function masquer() {
+  tourVoir += 1;
   const b = $("detail-afficher");
   $("detail-mdp").textContent = "••••••••••••";
+  $("detail-mdp").classList.remove("valeur-note");
   b.setAttribute("aria-pressed", "false");
-  b.setAttribute("aria-label", t("detail.show"));
+  b.setAttribute("aria-label", (courant && SCELLES[courant.secret_type]?.voir()) ?? t("detail.show"));
   changerIcone(b, "oeil");
 }
 
-$("detail-retour").addEventListener("click", () => {
-  masquer();
-  courant = null;
-  afficherListe();
-});
-
 $("detail-afficher").addEventListener("click", async () => {
-  if (!courant) return;
+  const scelle = courant ? SCELLES[courant.secret_type] : undefined;
+  if (!courant || !scelle) return;
   const b = $("detail-afficher");
   if (b.getAttribute("aria-pressed") === "true") {
     masquer();
     return;
   }
+  const mien = ++tourVoir;
   try {
-    const v = await invoke("reveal_field", {
-      target: { locker: courant.locker, id: courant.id },
-      field: "password",
-    });
+    const v = await invoke("reveal_field", { target: { locker: courant.locker, id: courant.id }, field: scelle.champ });
+    if (mien !== tourVoir) return;
     $("detail-mdp").textContent = v;
+    $("detail-mdp").classList.toggle("valeur-note", scelle.champ === "notes");
     b.setAttribute("aria-pressed", "true");
-    b.setAttribute("aria-label", t("detail.hide"));
+    b.setAttribute("aria-label", scelle.cacher());
     changerIcone(b, "oeil-barre");
+    fiche.mesurer();
   } catch (e) {
     annoncer(message(e));
   }
@@ -1045,7 +1424,7 @@ $("detail-afficher").addEventListener("click", async () => {
 /** @type {Map<HTMLElement, number>} */
 const copieMinuteurs = new Map();
 
-/** @param {"username" | "password"} field @param {HTMLElement} b */
+/** @param {"username" | "password" | "notes"} field @param {HTMLElement} b */
 async function copier(field, b) {
   if (!courant) return;
   try {
@@ -1068,11 +1447,17 @@ async function copier(field, b) {
 }
 
 $("detail-copier-identifiant").addEventListener("click", () => copier("username", $("detail-copier-identifiant")));
-$("detail-copier-mdp").addEventListener("click", () => copier("password", $("detail-copier-mdp")));
+$("detail-copier-mdp").addEventListener("click", () => {
+  const scelle = courant ? SCELLES[courant.secret_type] : undefined;
+  if (scelle) void copier(scelle.champ, $("detail-copier-mdp"));
+});
 
 // ---- New login -----------------------------------------------------------------------
 
-$("ajout-retour").addEventListener("click", afficherListe);
+$("ajout-retour").addEventListener("click", () => {
+  input("ajout-mdp").value = "";
+  void afficherListe();
+});
 
 $("form-ajout").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -1084,7 +1469,8 @@ $("form-ajout").addEventListener("submit", (ev) => {
         username: input("ajout-identifiant").value || null,
         password: input("ajout-mdp").value || null,
         url: input("ajout-url").value || null,
-        locker: /** @type {HTMLSelectElement} */ ($("ajout-casier")).value || null,
+        locker: lieuAjout?.locker ?? null,
+        folder: lieuAjout?.folder ?? null,
       },
     });
     input("ajout-mdp").value = "";
@@ -1095,130 +1481,28 @@ $("form-ajout").addEventListener("submit", (ev) => {
 
 // ---- Sheet: one choice among a few --------------------------------------------------------
 
-/** @typedef {{ valeur: string, titre: string, sousTitre: string, icone: string }} Option */
-
-let feuilleOuverte = false;
-/** Whether the sheet put an entry in the history, for the back gesture to close it. */
-let feuilleHistorique = false;
-/** The element that had the focus, given back on close. @type {HTMLElement | null} */
-let feuilleRetour = null;
+/** @typedef {{ valeur: string, titre: string, sousTitre: string, marque: Node }} Option */
 
 /** @param {string} titre @param {string} aide @param {Option[]} options @param {string} actuelle
  * @param {(valeur: string) => void} choisir */
 function ouvrirFeuille(titre, aide, options, actuelle, choisir) {
-  const f = $("feuille");
   $("feuille-titre").textContent = titre;
   $("feuille-aide").textContent = aide;
   const ul = $("feuille-liste");
   ul.replaceChildren();
   for (const o of options) {
-    const d = document.createElement("span");
-    d.className = "vignette";
-    d.setAttribute("aria-hidden", "true");
-    d.append(icone(o.icone));
-    const li = ligne(d, o.titre, o.sousTitre, () => {
-      choisir(o.valeur);
-      fermerFeuille(false);
-    });
-    const b = /** @type {HTMLButtonElement} */ (li.firstChild);
     const choisi = o.valeur === actuelle;
+    // The chosen one carries a check where the others have nothing.
+    const li = ligne(o.marque, o.titre, o.sousTitre, () => {
+      choisir(o.valeur);
+      feuille.fermer();
+    }, choisi ? [icone("coche", "coche")] : []);
+    const b = /** @type {HTMLButtonElement} */ (li.firstChild);
     b.setAttribute("role", "option");
     b.setAttribute("aria-selected", String(choisi));
-    // The chosen one carries a check where the others have nothing.
-    b.lastChild?.remove();
-    if (choisi) b.append(icone("coche", "coche"));
     ul.append(li);
   }
-  feuilleRetour = /** @type {HTMLElement | null} */ (document.activeElement);
-  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
-  panneau.style.transform = "";
-  f.hidden = false;
-  // The closed position must be laid out before the class moves the panel up.
-  void panneau.offsetHeight;
-  panneau.classList.toggle("defile", panneau.scrollHeight > panneau.clientHeight);
-  f.classList.add("ouverte");
-  feuilleOuverte = true;
-  if (!feuilleHistorique) {
-    history.pushState({ feuille: true }, "");
-    feuilleHistorique = true;
-  }
-  /** @type {HTMLElement | null} */ (ul.querySelector('[aria-selected="true"]') ?? ul.querySelector("button"))?.focus({ preventScroll: true });
-}
-
-/** @param {boolean} parHistorique closed by the back gesture: the history entry is gone. */
-function fermerFeuille(parHistorique) {
-  if (!feuilleOuverte) return;
-  feuilleOuverte = false;
-  const f = $("feuille");
-  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
-  f.classList.remove("ouverte", "glisse");
-  panneau.style.transform = "";
-  const fin = () => {
-    if (!feuilleOuverte) f.hidden = true;
-  };
-  panneau.addEventListener("transitionend", fin, { once: true });
-  // No transition to wait for (reduced motion, hidden page): hide anyway.
-  setTimeout(fin, 320);
-  if (feuilleHistorique) {
-    feuilleHistorique = false;
-    if (!parHistorique) history.back();
-  }
-  feuilleRetour?.focus({ preventScroll: true });
-  f.dispatchEvent(new Event("feuille-fermee"));
-}
-
-window.addEventListener("popstate", () => {
-  if (feuilleOuverte) {
-    feuilleHistorique = false;
-    fermerFeuille(true);
-  }
-});
-$("feuille").querySelector(".feuille-fond")?.addEventListener("click", () => fermerFeuille(false));
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && feuilleOuverte) fermerFeuille(false);
-});
-
-// Dragging the sheet down: it follows the finger 1:1, closes past a third of its height or on
-// a quick flick, and comes back otherwise. Upwards it resists (friction, not a wall).
-{
-  const f = $("feuille");
-  const panneau = /** @type {HTMLElement} */ (f.querySelector(".feuille-panneau"));
-  /** @type {{ id: number, y0: number, t0: number, dy: number } | null} */
-  let geste = null;
-  panneau.addEventListener("pointerdown", (ev) => {
-    // One finger only, and only when the content is at its top (else it is a scroll).
-    if (geste || !feuilleOuverte || panneau.scrollTop > 0) return;
-    geste = { id: ev.pointerId, y0: ev.clientY, t0: performance.now(), dy: 0 };
-  });
-  panneau.addEventListener("pointermove", (ev) => {
-    if (!geste || ev.pointerId !== geste.id) return;
-    const dy = ev.clientY - geste.y0;
-    if (!f.classList.contains("glisse")) {
-      // A few pixels before deciding it is a drag: a tap on a row stays a tap.
-      if (Math.abs(dy) < 6) return;
-      f.classList.add("glisse");
-      panneau.setPointerCapture(ev.pointerId);
-    }
-    geste.dy = dy;
-    const y = dy >= 0 ? dy : -Math.sqrt(-dy) * 2;
-    panneau.style.transform = `translateY(${y}px)`;
-  });
-  const lacher = (/** @type {PointerEvent} */ ev) => {
-    if (!geste || ev.pointerId !== geste.id) return;
-    const { dy, t0 } = geste;
-    geste = null;
-    if (!f.classList.contains("glisse")) return;
-    const vitesse = dy / Math.max(1, performance.now() - t0);
-    f.classList.remove("glisse");
-    if (dy > panneau.offsetHeight / 3 || (dy > 10 && vitesse > 0.11)) {
-      panneau.style.transform = "";
-      fermerFeuille(false);
-    } else {
-      panneau.style.transform = "";
-    }
-  };
-  panneau.addEventListener("pointerup", lacher);
-  panneau.addEventListener("pointercancel", lacher);
+  feuille.ouvrir(ul.querySelector('[aria-selected="true"]') ?? ul.querySelector("button"));
 }
 
 // ---- Settings: fingerprint, autofill -------------------------------------------------
@@ -1333,10 +1617,8 @@ function supprimer(motDePasse) {
       throw { message: t("erase.failed", { error: message(e) }) };
     }
     quitterSuppression();
-    casiers = [];
-    courant = null;
+    oublierListe();
     synchronise = false;
-    $("liste").replaceChildren();
     annoncer(t("erase.done"));
     await demarrer();
   });
