@@ -3,8 +3,9 @@
 
 import { api } from "./api.js";
 import { announce, asApiError, byId, confirmCopy, confirmDialog, h, icon, iconButton, mask, setIconButton } from "./dom.js";
-import { FolderDialog, Trees } from "./folders.js";
-import { formatDate, locale, lower, t, tp } from "./i18n.js";
+import { FolderDialog, SEPARATOR, Trees } from "./folders.js";
+import { locale, lower, t, tp } from "./i18n.js";
+import { slide, still } from "./motion.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {import("./api.js").Locker} Locker */
@@ -28,7 +29,7 @@ function typeName(kind) {
  * where nouns keep their capital.
  * @param {string} label
  */
-function inline(label) {
+export function inline(label) {
   return locale() === "de" ? label : lower(label);
 }
 
@@ -53,6 +54,17 @@ const TYPE_FILTERS = /** @type {Record<string, string[]>} */ ({
   note: ["note"],
 });
 
+/** Types the form can change. */
+const EDITABLE = ["password", "note", "totp", "ssh_connection", "rdp_connection"];
+
+/** Names of the fields copied without their record on screen (catalog keys). */
+const COPY_LABELS = /** @type {Record<string, string>} */ ({
+  username: "common.username",
+  password: "common.password",
+  ssh_public_key: "record.publicKey",
+  notes: "record.content",
+});
+
 /** States of a link of a connection that is not usable (catalog keys `link.<state>`). */
 const LINK_STATES = ["broken", "trashed", "wrong_type", "loop"];
 
@@ -65,24 +77,23 @@ function linkState(state) {
   return t(LINK_STATES.includes(state) ? `link.${state}` : "link.broken");
 }
 
-/** Fields a version may name as changed (catalog keys `field.<name>`, lower case). */
-const FIELD_LABELS = ["title", "username", "password", "notes", "favorite", "totp", "ssh_private_key", "ssh_public_key", "ssh_passphrase", "passkey", "other"];
-
-/** Secret fields of a version that may be revealed or copied, with the catalog keys of their labels. */
-const VERSION_SECRETS = /** @type {[FieldName, string][]} */ ([
-  ["password", "common.password"],
-  ["notes", "common.notes"],
-  ["ssh_passphrase", "record.passphrase"],
-]);
-
 /**
  * @typedef {object} VaultHooks
  * @property {(e: import("./api.js").ApiError) => void} onError  Refusal not handled here.
  * @property {(e: import("./api.js").ApiError) => boolean} handles  Refusals that change the screen.
  * @property {() => number} revealSeconds  How long a revealed value stays visible.
  * @property {(entry: Entry) => void} onEdit  Opens the form on this secret.
+ * @property {() => void} onNew  Opens the form of a new secret, in the place shown.
  * @property {(locker: string, name: string) => void} onMembers  Opens the members of a shared locker.
- * @property {(filter: string) => void} onFilter  The view changed its filter by itself.
+ * @property {() => void} onPlace  The place shown changed, or its name did.
+ * @property {() => void} onSelection  The line chosen changed: the actions offered may too.
+ * @property {() => void} onActions  Opens the actions of the line chosen.
+ * @property {() => boolean} severalVaults  Whether the search also asks the other open vaults.
+ * @property {(vault: string, entry: Entry) => void} onOpenIn  Shows a secret of another open vault.
+ * @property {(live: Entry[]) => Promise<Step[]>} steps  What is left of « Bien démarrer ».
+ * @property {() => void} onHideSteps  « Bien démarrer » is not wanted any more.
+ * @property {() => void} onImport  Shows the import.
+ * @property {(entry: Entry) => void} onHistory  Shows the versions of this secret.
  * @property {import("./autotype.js").AutoType} autoType  Typing into another application.
  */
 
@@ -91,116 +102,137 @@ const VERSION_SECRETS = /** @type {[FieldName, string][]} */ ([
  * @typedef {{ role: string | null, access: boolean, writes: boolean }} SharedInfo
  */
 
+/** @typedef {import("./home.js").Step} Step */
+
+/**
+ * A line of the list: a locker or one of its folders (`folder` null: the locker), a secret,
+ * a secret of another open vault, or a step of « Bien démarrer ».
+ * @typedef {{ type: "folder", locker: string, folder: string | null }
+ *   | { type: "secret", entry: Entry }
+ *   | { type: "elsewhere", vault: string, alias: string, entry: Entry }
+ *   | { type: "step", step: Step }} Row
+ */
+
+/** What `Enter` does on the line chosen. @typedef {{ label: string, run: () => void }} Primary */
+
+/** The place where the vault opens: its lockers and its favourites. */
+export const HOME = "accueil";
+
+/** Lines shown in the preview of a locker or of a folder. */
+const PREVIEW_LINES = 14;
+
+/** Places kept for « Emplacement précédent ». */
+const MAX_HISTORY = 50;
+
+/** Identity of a line, stable from one drawing to the next. @param {Row} r */
+function rowKey(r) {
+  if (r.type === "secret") return r.entry.id;
+  if (r.type === "elsewhere") return `v-${r.vault}-${r.entry.id}`;
+  if (r.type === "step") return `e-${r.step.id}`;
+  return r.folder ? `d-${r.folder}` : `c-${r.locker}`;
+}
+
 export class VaultView {
   /** @param {VaultHooks} hooks */
   constructor(hooks) {
     this.hooks = hooks;
-    /** @type {Entry[]} */
+    /** @type {Entry[]} Secrets listed: those of the search, of the trash, or the whole vault. */
     this.entries = [];
+    /** @type {Entry[]} Every secret out of the trash, whatever is searched. */
+    this.live = [];
+    /** @type {import("./api.js").VaultMatches[]} What the other open vaults answer to the search. */
+    this.elsewhere = [];
+    /** @type {Step[]} */
+    this.steps = [];
     /** @type {Locker[]} */
     this.lockers = [];
     /** @type {Map<string, SharedInfo>} Shared lockers, by identifier (server mode). */
     this.shared = new Map();
     /** Folders of each locker (ADR 0076). */
     this.trees = new Trees();
-    /** @type {Set<string>} Lockers and folders folded in the navigation. */
-    this.folded = new Set();
     this.folderDialog = new FolderDialog(hooks.handles);
-    /** @type {Entry[]} */
-    this.shown = [];
-    this.filter = "tous";
+    /** @type {Row[]} */
+    this.rows = [];
+    this.active = -1;
+    this.filter = HOME;
+    /** @type {string[]} Places visited, and where one is among them. */
+    this.visited = [HOME];
+    this.at = 0;
     /** @type {string | null} Type the list is narrowed to, within the place shown (a key of TYPE_FILTERS). */
     this.kind = null;
     this.query = "";
-    /** @type {string | null} */
-    this.selectedId = null;
+    /** @type {string | null} Key of the line chosen (`rowKey`). */
+    this.selectedKey = null;
     /** @type {Set<() => void>} Clears revealed values and their timers. */
     this.hiders = new Set();
     /** @type {Set<() => void>} Stops the TOTP codes of the record shown and clears them. */
     this.tickers = new Set();
     this.searchTimer = 0;
+    /** Number of the reading under way: an older one, slower, is dropped. */
+    this.refreshToken = 0;
+    /** @type {Promise<void> | null} The list being read. */
+    this.loading = null;
     /** Number of the record being drawn: a record read from the core is dropped when it is no longer the one shown. */
     this.recordToken = 0;
+    /** What the record on the right was drawn from: a search that keeps it does not draw it again. */
+    this.drawn = "";
 
+    this.search = /** @type {HTMLInputElement} */ (byId("recherche"));
     this.list = byId("liste-secrets");
-    this.list.addEventListener("keydown", (e) => this.onListKey(e));
-    this.list.addEventListener("focus", () => {
-      // The keyboard lands on an item, never on an empty list box.
-      if (!this.selectedId && this.shown.length > 0) this.select(this.shown[0].id, true);
-      this.markActive();
-    });
-    this.list.addEventListener("blur", () => this.markActive());
 
-    byId("filtres-types").addEventListener("click", (e) => {
-      const chip = /** @type {HTMLElement} */ (e.target).closest("[data-type]");
-      if (!chip) return;
-      const kind = chip.getAttribute("data-type") || null;
-      if (kind === this.kind) return;
-      this.kind = kind;
+    const kinds = /** @type {HTMLSelectElement} */ (byId("filtre-type"));
+    kinds.addEventListener("change", () => {
+      this.kind = kinds.value || null;
+      this.active = 0;
+      this.selectedKey = null;
       this.renderList();
+      this.search.focus();
     });
-
-    const search = /** @type {HTMLInputElement} */ (byId("recherche"));
-    search.addEventListener("input", () => {
+    this.search.addEventListener("input", () => {
       clearTimeout(this.searchTimer);
-      this.searchTimer = window.setTimeout(() => {
-        this.query = search.value;
-        void this.refresh();
-      }, 150);
-    });
-    search.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && search.value) {
-        search.value = "";
-        this.query = "";
-        void this.refresh();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        this.list.focus();
-      }
+      this.searchTimer = window.setTimeout(() => this.runSearch(this.search.value), 120);
     });
 
-    byId("fiche-modifier").addEventListener("click", () => {
-      const entry = this.selected();
-      if (entry) this.hooks.onEdit(entry);
-    });
+    byId("fiche-modifier").addEventListener("click", () => this.editSelected());
     byId("fiche-favori").addEventListener("click", () => void this.toggleFavorite());
-    byId("fiche-supprimer").addEventListener("click", () => void this.deleteSelected());
     byId("fiche-restaurer").addEventListener("click", () => void this.restoreSelected());
-    byId("fiche-historique").addEventListener("click", () => void this.openHistory());
     byId("fiche-deplacer").addEventListener("click", () => this.moveSelected());
-    byId("dossier-nouveau").addEventListener("click", () => this.newFolder());
-    byId("dossier-renommer").addEventListener("click", () => this.renameFolder());
-    byId("dossier-deplacer").addEventListener("click", () => this.moveFolder());
-    byId("dossier-supprimer").addEventListener("click", () => void this.deleteFolder());
-    // The menu of the record closes once an action is chosen, or on Escape.
-    const menu = /** @type {HTMLDetailsElement} */ (byId("fiche-menu"));
-    menu.addEventListener("click", (e) => {
-      if (/** @type {HTMLElement} */ (e.target).closest(".menu-action")) menu.open = false;
+    byId("fiche-menu").addEventListener("click", () => this.hooks.onActions());
+    byId("fiche-lieu").addEventListener("click", () => {
+      const e = this.selected();
+      if (e) this.goToSecret(e);
     });
-    menu.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && menu.open) {
-        e.stopPropagation();
-        menu.open = false;
-        menu.querySelector("summary")?.focus();
-      }
-    });
-    document.addEventListener("click", (e) => {
-      if (menu.open && !menu.contains(/** @type {Node} */ (e.target))) menu.open = false;
-    });
+    byId("apercu-masquer").addEventListener("click", () => this.hideSteps());
+    byId("apercu-membres").addEventListener("click", () => this.openMembers());
+    byId("apercu-renommer").addEventListener("click", () => this.renameFolder());
+    byId("apercu-deplacer").addEventListener("click", () => this.moveFolder());
+    byId("apercu-supprimer").addEventListener("click", () => void this.deleteFolder());
     byId("liste-membres").addEventListener("click", () => {
       const id = this.lockerFilter();
-      const locker = this.lockers.find((l) => l.id === id);
-      if (locker) this.hooks.onMembers(locker.id, locker.name);
+      if (id) this.openMembers(id);
     });
-    byId("dialogue-historique").addEventListener("close", () => {
-      this.hideAll();
-      byId("historique-liste").replaceChildren();
-    });
+    byId("dossier-nouveau").addEventListener("click", () => this.newFolder());
+    byId("vide-creer").addEventListener("click", () => this.hooks.onNew());
+    byId("vide-importer").addEventListener("click", () => this.hooks.onImport());
   }
 
-  /** @returns {Entry | undefined} */
+  // --- What is shown and chosen ----------------------------------------------------------
+
+  /** The line chosen. @returns {Row | undefined} */
+  row() {
+    return this.rows[this.active];
+  }
+
+  /** The secret chosen, if the line is one. @returns {Entry | undefined} */
   selected() {
-    return this.entries.find((e) => e.id === this.selectedId);
+    const r = this.row();
+    return r?.type === "secret" ? r.entry : undefined;
+  }
+
+  /** The folder or the locker chosen in the list. @returns {{ locker: string, folder: string | null } | null} */
+  selectedFolder() {
+    const r = this.row();
+    return r?.type === "folder" ? { locker: r.locker, folder: r.folder } : null;
   }
 
   /** The locker shown alone, or the locker of the folder shown, if any. @returns {string | null} */
@@ -214,6 +246,11 @@ export class VaultView {
     if (!this.filter.startsWith("dossier:")) return null;
     const [locker, folder] = this.filter.slice("dossier:".length).split(":");
     return locker && folder ? { locker, folder } : null;
+  }
+
+  /** Filter of a locker or of a folder. @param {string} locker @param {string | null} folder */
+  static placeOf(locker, folder) {
+    return folder ? `dossier:${locker}:${folder}` : `casier:${locker}`;
   }
 
   /** Whether this device may write in a locker. @param {string} locker @returns {boolean} */
@@ -231,10 +268,7 @@ export class VaultView {
    */
   setShared(shared) {
     this.shared = shared;
-    if (this.lockers.length > 0) {
-      this.renderLockers();
-      this.renderLockerHeader();
-    }
+    if (this.lockers.length > 0) this.renderList();
   }
 
   /** Icon name of a type of secret. @param {string} kind @returns {string} */
@@ -242,56 +276,161 @@ export class VaultView {
     return TYPE_ICONS[kind] ?? TYPE_ICONS.unknown;
   }
 
+  // --- Moving ------------------------------------------------------------------------------
+
   /**
-   * Shows the record of a secret from anywhere (quick access): back to the whole vault, no
-   * search, this secret selected.
-   * @param {Entry} entry
+   * Shows a place: the home view, a locker, a folder, the favourites, every secret, the trash.
+   * @param {string} filter
+   * @param {{ select?: string | null, history?: boolean }} [options]  Line to choose there;
+   *   `history` false: a move along the places already visited.
    */
-  async reveal(entry) {
-    this.filter = "tous";
-    this.kind = null;
-    this.query = "";
-    /** @type {HTMLInputElement} */ (byId("recherche")).value = "";
-    this.selectedId = null;
-    await this.refresh();
-    if (this.shown.some((e) => e.id === entry.id)) {
-      this.select(entry.id, true);
-      byId("fiche-titre").focus();
+  setFilter(filter, { select = null, history = true } = {}) {
+    const from = this.filter;
+    if (history && filter !== from) {
+      this.visited = [...this.visited.slice(0, this.at + 1), filter].slice(-MAX_HISTORY);
+      this.at = this.visited.length - 1;
     }
+    clearTimeout(this.searchTimer);
+    this.filter = filter;
+    this.query = "";
+    this.search.value = "";
+    this.kind = null;
+    this.selectedKey = select;
+    this.active = 0;
+    // What is already known is drawn at once; the core is asked for the rest.
+    if (filter !== "corbeille" && from !== "corbeille" && this.lockers.length > 0) {
+      this.entries = this.live;
+      this.elsewhere = [];
+      this.renderList();
+    }
+    if (from !== filter) slide(this.list, this.depth(filter) >= this.depth(from) ? 1 : -1);
+    void this.refresh();
   }
 
-  /** @param {string} filter */
-  setFilter(filter) {
-    this.filter = filter;
-    this.kind = null;
-    this.selectedId = null;
-    void this.refresh();
+  /** How deep a place is, from the home view. @param {string} filter */
+  depth(filter) {
+    if (filter === HOME) return 0;
+    if (!filter.startsWith("dossier:")) return 1;
+    const [locker, folder] = filter.slice("dossier:".length).split(":");
+    return 1 + this.trees.chain(locker, folder).length;
+  }
+
+  /** One place back (-1) or forward (1). @param {1 | -1} step */
+  travel(step) {
+    const next = this.visited[this.at + step];
+    if (next === undefined) return;
+    this.at += step;
+    this.setFilter(next, { history: false });
+  }
+
+  /** @param {1 | -1} step */
+  canTravel(step) {
+    return this.visited[this.at + step] !== undefined;
+  }
+
+  /** The place above the one shown, the place left staying chosen. */
+  up() {
+    if (this.filter === HOME) return;
+    const ff = this.folderFilter();
+    if (ff) {
+      const parent = this.trees.get(ff.locker, ff.folder)?.parent ?? null;
+      this.setFilter(VaultView.placeOf(ff.locker, parent), { select: `d-${ff.folder}` });
+      return;
+    }
+    const locker = this.lockerFilter();
+    this.setFilter(HOME, { select: locker ? `c-${locker}` : null });
+  }
+
+  /** Goes into the locker or the folder chosen. */
+  enter() {
+    const f = this.selectedFolder();
+    if (f) this.setFilter(VaultView.placeOf(f.locker, f.folder));
+  }
+
+  /**
+   * Shows a secret where it is stored.
+   * @param {Entry} entry
+   */
+  goToSecret(entry) {
+    if (entry.trash) this.setFilter("corbeille", { select: entry.id });
+    else this.setFilter(VaultView.placeOf(entry.locker, this.trees.folderOf(entry.locker, entry.id)), { select: entry.id });
+  }
+
+  /**
+   * Chooses a line by its rank, kept within the list.
+   * @param {number} n
+   */
+  choose(n) {
+    if (this.rows.length === 0) return;
+    const next = Math.max(0, Math.min(n, this.rows.length - 1));
+    if (next === this.active) return;
+    this.active = next;
+    this.selectedKey = rowKey(this.rows[next]);
+    this.markActive();
+    this.renderSide(true);
+  }
+
+  /** @param {number} step */
+  move(step) {
+    this.choose(this.active + step);
+  }
+
+  /** Chooses the secret `id` in the place shown. @param {string} id */
+  select(id) {
+    const n = this.rows.findIndex((r) => rowKey(r) === id);
+    if (n >= 0) this.choose(n);
+  }
+
+  /** @param {string} query */
+  runSearch(query) {
+    clearTimeout(this.searchTimer);
+    if (query === this.query) return;
+    this.query = query;
+    this.active = 0;
+    this.selectedKey = null;
+    void this.refresh(false);
+  }
+
+  /** Empties the search field. @returns {boolean} False when it was empty already. */
+  clearSearch() {
+    if (!this.search.value && !this.query) return false;
+    this.search.value = "";
+    this.runSearch("");
+    return true;
   }
 
   /** Forgets everything shown: called when the vault locks. */
   wipe() {
     this.hideAll();
     this.stopTickers();
+    clearTimeout(this.searchTimer);
+    this.refreshToken += 1;
+    this.recordToken += 1;
     this.entries = [];
+    this.live = [];
+    this.elsewhere = [];
+    this.steps = [];
     this.lockers = [];
     this.shared = new Map();
     this.trees.clear();
-    this.shown = [];
-    this.selectedId = null;
+    this.rows = [];
+    this.active = -1;
+    this.selectedKey = null;
+    this.filter = HOME;
+    this.visited = [HOME];
+    this.at = 0;
     this.query = "";
-    /** @type {HTMLInputElement} */ (byId("recherche")).value = "";
-    this.list.replaceChildren();
-    byId("liste-casiers").replaceChildren();
-    byId("liste-casier-partage").hidden = true;
-    byId("liste-dossier").hidden = true;
-    byId("fiche-champs").replaceChildren();
-    byId("fiche-principales").replaceChildren();
-    byId("fiche-icone").replaceChildren();
-    for (const id of ["compte-tous", "compte-favoris"]) byId(id).textContent = "";
-    for (const count of byId("filtres-types").querySelectorAll(".filtre-compte")) count.textContent = "";
     this.kind = null;
-    byId("fiche-titre").textContent = "";
-    byId("fiche-contenu").hidden = true;
+    this.drawn = "";
+    this.search.value = "";
+    this.search.removeAttribute("aria-activedescendant");
+    this.list.replaceChildren();
+    byId("filtre-type").replaceChildren();
+    for (const id of ["liste-place", "liste-vide", "fiche-contenu", "apercu"]) byId(id).hidden = true;
+    for (const id of ["fiche-champs", "fiche-principales", "fiche-icone", "apercu-icone", "apercu-contenu"]) byId(id).replaceChildren();
+    for (const id of ["liste-titre", "liste-compte", "liste-casier-role", "liste-vide-texte", "fiche-titre", "fiche-type", "fiche-lieu", "apercu-titre", "apercu-texte"]) {
+      byId(id).textContent = "";
+    }
     byId("fiche-vide").hidden = false;
   }
 
@@ -306,324 +445,532 @@ export class VaultView {
     this.tickers.clear();
   }
 
-  async refresh() {
+  /**
+   * Reads the vault again and draws the place shown.
+   * @param {boolean} [again]  Draw the record again even if it is still the same secret.
+   */
+  refresh(again = true) {
+    const run = this.load(again).finally(() => {
+      if (this.loading === run) this.loading = null;
+    });
+    this.loading = run;
+    return run;
+  }
+
+  /**
+   * The list that goes with what is typed, while it is not shown yet; null when it is. What
+   * acts on the line chosen waits for it: « nas » then Enter, typed fast, must not copy the
+   * secret of the former list.
+   * @returns {Promise<void> | null}
+   */
+  settled() {
+    this.runSearch(this.search.value);
+    return this.loading;
+  }
+
+  /** @param {boolean} again */
+  async load(again = true) {
+    const token = ++this.refreshToken;
+    const query = this.query.trim();
+    const trash = this.filter === "corbeille";
+    const common = query !== "" && this.filter === HOME && this.hooks.severalVaults();
+    let whole;
+    let found;
+    /** @type {import("./api.js").VaultMatches[]} */
+    let elsewhere;
     try {
-      const listing = await api.list(this.query, this.filter === "corbeille");
-      this.entries = listing.entries;
-      this.lockers = listing.lockers;
+      [whole, found, elsewhere] = await Promise.all([
+        api.list("", false),
+        query || trash ? api.list(query, trash) : null,
+        // Common search (ADR 0085): a vault that does not answer is left out.
+        common ? api.searchVaults(query).catch(() => []) : [],
+      ]);
     } catch (e) {
-      this.hooks.onError(/** @type {any} */ (e));
+      if (token === this.refreshToken) this.hooks.onError(/** @type {any} */ (e));
       return;
     }
+    /** @type {import("./api.js").FolderTree[]} */
+    let trees = [];
     try {
-      this.trees.set(await api.folderTrees());
+      trees = await api.folderTrees();
     } catch (e) {
       // A core older than version 11 has no folders: the vault is shown without them.
-      this.trees.clear();
       if (/** @type {any} */ (e).code !== "unsupported_version") this.hooks.onError(/** @type {any} */ (e));
     }
+    if (token !== this.refreshToken) return;
+    this.live = whole.entries.filter((e) => !e.trash);
+    this.lockers = whole.lockers;
+    this.entries = found ? found.entries : this.live;
+    this.elsewhere = elsewhere;
+    this.trees.set(trees);
+    this.leaveGonePlace();
+    this.renderList(again);
+    this.loading = null;
+    if (this.filter === HOME && !query) await this.readSteps(token);
+  }
+
+  /** The place shown was deleted or moved away by another device: back to what holds it. */
+  leaveGonePlace() {
     const ff = this.folderFilter();
-    if (ff && !this.trees.get(ff.locker, ff.folder)) {
-      // The folder shown was deleted or moved away by another device: back to its locker.
-      this.filter = `casier:${ff.locker}`;
-      this.hooks.onFilter(this.filter);
-    }
-    this.renderLockers();
-    this.renderCounts();
-    this.renderList();
-  }
-
-  /** Counts of the navigation: only when the whole vault is listed (no search, no trash). */
-  renderCounts() {
-    if (this.query || this.filter === "corbeille") return;
-    const live = this.entries.filter((e) => !e.trash);
-    byId("compte-tous").textContent = String(live.length);
-    byId("compte-favoris").textContent = String(live.filter((e) => e.favorite).length);
-  }
-
-  renderLockers() {
-    const ul = byId("liste-casiers");
-    ul.replaceChildren(
-      ...this.lockers.map((l) => {
-        const count = this.entries.filter((e) => e.locker === l.id && !e.trash).length;
-        const shared = l.personal ? undefined : this.shared.get(l.id);
-        const button = h(
-          "button",
-          { class: "nav-lien", type: "button", "data-vue": "secrets", "data-filtre": `casier:${l.id}` },
-          [
-            l.personal ? icon("casier") : icon("membres", "marque-partage"),
-            h("span", { class: "nav-nom nom-casier", text: l.name }),
-            shared && !shared.access ? h("span", { class: "forme forme-triangle", "aria-hidden": "true" }) : null,
-            h("span", { class: "compte", text: String(count), "aria-hidden": "true" }),
-          ],
-        );
-        if (!l.personal) {
-          const label = [
-            l.name,
-            t("nav.sharedLocker"),
-            shared?.role ? t("nav.role", { role: inline(shared.role) }) : null,
-            shared && !shared.access ? t("nav.accessLost") : null,
-            tp("count.secrets", count),
-          ];
-          button.setAttribute("aria-label", label.filter(Boolean).join(", "));
-        }
-        if (this.filter === `casier:${l.id}`) button.setAttribute("aria-current", "page");
-        if (!this.trees.hasFolders(l.id)) return h("li", {}, [button]);
-        const open = !this.folded.has(l.id);
-        return h("li", {}, [
-          h("div", { class: "nav-ligne" }, [this.foldButton(l.id, l.name, open), button]),
-          this.folderList(l.id, null, open, 0),
-        ]);
-      }),
-    );
-  }
-
-  /**
-   * The button that folds or unfolds a node of the navigation.
-   * @param {string} key  Locker or folder.
-   * @param {string} name
-   * @param {boolean} open
-   * @returns {HTMLElement}
-   */
-  foldButton(key, name, open) {
-    const b = h("button", {
-      class: "nav-replier",
-      type: "button",
-      "aria-expanded": open ? "true" : "false",
-      "aria-label": open ? t("nav.collapseName", { name }) : t("nav.expandName", { name }),
-      title: open ? t("nav.collapse") : t("nav.expand"),
-      text: open ? "▾" : "▸",
-    });
-    b.addEventListener("click", () => {
-      if (this.folded.has(key)) this.folded.delete(key);
-      else this.folded.add(key);
-      this.renderLockers();
-    });
-    return b;
-  }
-
-  /**
-   * The folders of a locker under `parent`, with the number of secrets each holds directly.
-   * @param {string} locker
-   * @param {string | null} parent
-   * @param {boolean} open
-   * @param {number} depth
-   * @returns {HTMLElement}
-   */
-  folderList(locker, parent, open, depth) {
-    const ul = h("ul", { class: "nav-dossiers", hidden: !open });
-    if (depth > 32) return ul;
-    for (const f of this.trees.children(locker, parent)) {
-      const count = this.entries.filter(
-        (e) => e.locker === locker && !e.trash && this.trees.folderOf(locker, e.id) === f.id,
-      ).length;
-      const filter = `dossier:${locker}:${f.id}`;
-      const button = h("button", { class: "nav-lien", type: "button", "data-vue": "secrets", "data-filtre": filter }, [
-        icon("dossier"),
-        h("span", { class: "nav-nom", text: f.name }),
-        h("span", { class: "compte", text: String(count), "aria-hidden": "true" }),
-      ]);
-      button.setAttribute("aria-label", [f.name, t("nav.folder"), tp("count.secrets", count)].join(", "));
-      if (this.filter === filter) button.setAttribute("aria-current", "page");
-      const kids = this.trees.children(locker, f.id).length > 0;
-      const unfolded = !this.folded.has(f.id);
-      const line = h("div", { class: "nav-ligne" }, [
-        kids ? this.foldButton(f.id, f.name, unfolded) : h("span", { class: "nav-replier nav-replier-vide", "aria-hidden": "true" }),
-        button,
-      ]);
-      ul.append(h("li", {}, [line, kids ? this.folderList(locker, f.id, unfolded, depth + 1) : null]));
-    }
-    return ul;
-  }
-
-  /** Role and members button above the list of a shared locker, and the folder actions. */
-  renderLockerHeader() {
-    this.renderFolderHeader();
-    const id = this.lockerFilter();
-    const locker = id ? this.lockers.find((l) => l.id === id) : undefined;
-    const box = byId("liste-casier-partage");
-    box.hidden = !locker || locker.personal;
-    if (!locker || locker.personal) return;
-    const info = this.shared.get(locker.id);
-    const role = info?.role ? inline(info.role) : t("list.roleNone");
-    byId("liste-casier-role").textContent = !info
-      ? t("list.shared")
-      : !info.access
-        ? t("list.accessLost")
-        : info.writes
-          ? t("list.sharedRole", { role })
-          : t("list.sharedRoleReadOnly", { role });
-  }
-
-  /** Path and actions of the folder shown, or the creation of a folder in the locker shown. */
-  renderFolderHeader() {
+    if (ff && !this.trees.get(ff.locker, ff.folder)) this.filter = `casier:${ff.locker}`;
     const locker = this.lockerFilter();
-    const ff = this.folderFilter();
-    const box = byId("liste-dossier");
-    box.hidden = !locker || this.filter === "corbeille" || !this.writes(locker);
-    if (box.hidden || !locker) return;
-    const l = this.lockers.find((x) => x.id === locker);
-    byId("liste-dossier-chemin").textContent = ff
-      ? `${l?.name ?? t("common.locker")} / ${this.trees.path(ff.locker, ff.folder)}`
-      : this.trees.hasFolders(locker)
-        ? t("list.atRoot")
-        : t("list.useFolders");
-    for (const id of ["dossier-renommer", "dossier-deplacer", "dossier-supprimer"]) byId(id).hidden = !ff;
+    if (locker && !this.lockers.some((l) => l.id === locker)) this.filter = HOME;
+  }
+
+  /** « Bien démarrer » reads more states of the core: it comes after the list. @param {number} token */
+  async readSteps(token) {
+    const steps = await this.hooks.steps(this.live).catch(() => []);
+    if (token !== this.refreshToken || JSON.stringify(steps) === JSON.stringify(this.steps)) return;
+    this.steps = steps;
+    this.renderList(false);
+  }
+
+  /** Removes « Bien démarrer » from the home view, for good. */
+  hideSteps() {
+    this.hooks.onHideSteps();
+    this.steps = [];
+    this.selectedKey = null;
+    this.active = 0;
+    this.renderList();
+    this.search.focus();
+  }
+
+  // --- The list ----------------------------------------------------------------------------
+
+  /** Number of secrets of a locker or of a folder, those of its folders included. @param {string} locker @param {string | null} folder */
+  countIn(locker, folder) {
+    return this.inside(this.live, locker, folder).length;
+  }
+
+  /**
+   * The secrets of `entries` stored in a locker or a folder, at any depth.
+   * @param {Entry[]} entries
+   * @param {string} locker
+   * @param {string | null} folder
+   */
+  inside(entries, locker, folder) {
+    const under = folder ? this.trees.subtree(locker, folder) : null;
+    return entries.filter((e) => {
+      if (e.locker !== locker) return false;
+      if (!under) return true;
+      const f = this.trees.folderOf(locker, e.id);
+      return f !== null && under.has(f);
+    });
+  }
+
+  /** The secrets of the place shown, at any depth, before the filter by type. @returns {Entry[]} */
+  placeEntries() {
+    if (this.filter === "corbeille") return this.entries.filter((e) => e.trash);
+    const live = this.entries.filter((e) => !e.trash);
+    if (this.filter === "favoris") return live.filter((e) => e.favorite);
+    const locker = this.lockerFilter();
+    return locker ? this.inside(live, locker, this.folderFilter()?.folder ?? null) : live;
+  }
+
+  /** Lockers and folders whose name matches the search, in the place shown. @returns {Row[]} */
+  matchingFolders() {
+    if (this.filter !== HOME && !this.lockerFilter()) return [];
+    const words = lower(this.query).split(/\s+/).filter(Boolean);
+    /** @param {string} name */
+    const matches = (name) => words.every((w) => lower(name).includes(w));
+    const here = this.lockerFilter();
+    const at = this.folderFilter()?.folder ?? null;
+    /** @type {Row[]} */
+    const out = [];
+    for (const l of this.lockers) {
+      if (here && l.id !== here) continue;
+      if (!here && matches(l.name)) out.push({ type: "folder", locker: l.id, folder: null });
+      const under = at ? this.trees.subtree(l.id, at) : null;
+      for (const f of this.trees.all(l.id)) {
+        if (f.id !== at && (!under || under.has(f.id)) && matches(f.name)) out.push({ type: "folder", locker: l.id, folder: f.id });
+      }
+    }
+    return out;
+  }
+
+  /** The lines of the place shown. @returns {{ rows: Row[], groups: string[] }} Each line with the title of its group. */
+  buildRows() {
+    /** @type {Row[]} */
+    const rows = [];
+    /** @type {string[]} */
+    const groups = [];
+    /** @param {string} group @param {Row[]} list */
+    const add = (group, list) => {
+      for (const r of list) {
+        rows.push(r);
+        groups.push(group);
+      }
+    };
+    /** @param {Entry[]} list @returns {Row[]} */
+    const secrets = (list) => list.map((entry) => ({ type: "secret", entry }));
+    const kinds = this.kind ? (TYPE_FILTERS[this.kind] ?? []) : null;
+    const place = this.placeEntries();
+    const entries = kinds ? place.filter((e) => kinds.includes(e.kind)) : place;
+    const locker = this.lockerFilter();
+    if (this.query.trim()) {
+      if (!kinds) add(t("list.groupPlaces"), this.matchingFolders());
+      add(t("palette.groupSecrets"), secrets(entries));
+      for (const m of this.elsewhere) {
+        const list = kinds ? m.entries.filter((e) => kinds.includes(e.kind)) : m.entries;
+        add(t("palette.groupVault", { alias: m.alias }), list.map((entry) => ({ type: "elsewhere", vault: m.vault, alias: m.alias, entry })));
+      }
+    } else if (kinds || (!locker && this.filter !== HOME)) {
+      add(t("palette.groupSecrets"), secrets(entries));
+    } else if (locker) {
+      const folder = this.folderFilter()?.folder ?? null;
+      add(t("list.groupFolders"), this.trees.children(locker, folder).map((f) => ({ type: "folder", locker, folder: f.id })));
+      // Only what the place holds directly (ADR 0076): the rest is one step further.
+      add(t("palette.groupSecrets"), secrets(entries.filter((e) => this.trees.folderOf(locker, e.id) === folder)));
+    } else {
+      add(t("common.lockers"), this.lockers.map((l) => ({ type: "folder", locker: l.id, folder: null })));
+      add(t("common.favorites"), secrets(entries.filter((e) => e.favorite)));
+      add(t("home.start"), this.steps.map((step) => ({ type: "step", step })));
+    }
+    return { rows, groups };
   }
 
   /** @returns {string} */
   filterTitle() {
+    if (this.filter === HOME) return t("common.lockers");
     if (this.filter === "favoris") return t("common.favorites");
     if (this.filter === "corbeille") return t("nav.trash");
-    if (this.filter.startsWith("casier:")) {
-      const id = this.filter.slice("casier:".length);
-      return this.lockers.find((l) => l.id === id)?.name ?? t("common.locker");
-    }
     const ff = this.folderFilter();
     if (ff) return this.trees.get(ff.locker, ff.folder)?.name ?? t("list.folder");
+    const locker = this.lockerFilter();
+    if (locker) return this.lockerName(locker);
     return t("common.allSecrets");
   }
 
-  renderList() {
-    const f = this.filter;
-    const place = this.entries.filter((e) => {
-      if (f === "corbeille") return e.trash;
-      if (e.trash) return false;
-      if (f === "favoris") return e.favorite;
-      // A locker lists the secrets of its root; a folder, those it holds directly (ADR 0076).
-      if (f.startsWith("casier:")) {
-        return e.locker === f.slice("casier:".length) && this.trees.folderOf(e.locker, e.id) === null;
-      }
-      if (f.startsWith("dossier:")) {
-        const ff = this.folderFilter();
-        return !!ff && e.locker === ff.locker && this.trees.folderOf(e.locker, e.id) === ff.folder;
-      }
-      return true;
-    });
-    this.renderKinds(place);
-    const kinds = this.kind ? (TYPE_FILTERS[this.kind] ?? []) : null;
-    this.shown = kinds ? place.filter((e) => kinds.includes(e.kind)) : place;
+  /** @param {string} locker */
+  lockerName(locker) {
+    return this.lockers.find((l) => l.id === locker)?.name ?? t("common.locker");
+  }
+
+  /** « Casier › Dossier › Sous-dossier ». @param {string} locker @param {string | null} folder */
+  placePath(locker, folder) {
+    const name = this.lockerName(locker);
+    return folder ? `${name}${SEPARATOR}${this.trees.path(locker, folder)}` : name;
+  }
+
+  /** @param {boolean} [again]  See `refresh`. */
+  renderList(again = true) {
+    const { rows, groups } = this.buildRows();
+    this.rows = rows;
+    // The line chosen stays chosen; when it went away, the one that took its rank is.
+    const kept = this.selectedKey ? rows.findIndex((r) => rowKey(r) === this.selectedKey) : -1;
+    this.active = rows.length === 0 ? -1 : kept >= 0 ? kept : Math.max(0, Math.min(this.active, rows.length - 1));
+    if (this.active >= 0 && !this.selectedKey) this.selectedKey = rowKey(rows[this.active]);
+
     byId("liste-titre").textContent = this.filterTitle();
-    this.renderLockerHeader();
-    const n = this.shown.length;
-    const count = byId("liste-compte");
-    count.textContent = n === 0 ? "" : String(n);
-    count.setAttribute("aria-label", tp("count.secrets", n));
-    const empty = byId("liste-vide");
-    if (n === 0) {
-      empty.textContent = this.query
-        ? t("list.emptySearch")
-        : this.kind && place.length > 0
-          ? t("list.emptyKind")
-        : f === "corbeille"
-          ? t("list.emptyTrash")
-          : f === "favoris"
-            ? t("list.emptyFavorites")
-            : f.startsWith("dossier:")
-              ? t("list.emptyFolder")
-              : t("list.empty");
+    this.renderKinds();
+    this.renderPlace();
+    this.renderEmpty();
+    this.list.hidden = rows.length === 0;
+    /** @type {HTMLElement[]} */
+    const lines = [];
+    let group = "";
+    for (const [n, r] of rows.entries()) {
+      if (groups[n] !== group) {
+        group = groups[n];
+        lines.push(h("li", { class: "groupe", role: "presentation", text: group }));
+      }
+      lines.push(this.renderRow(r, n));
     }
-    empty.hidden = n !== 0;
-    this.list.hidden = n === 0;
-    this.list.replaceChildren(
-      ...this.shown.map((e) =>
-        h(
-          "li",
-          { id: `opt-${e.id}`, class: "element", role: "option", "aria-selected": e.id === this.selectedId ? "true" : "false" },
-          [
-            h("span", { class: "vignette", "aria-hidden": "true" }, [icon(TYPE_ICONS[e.kind] ?? TYPE_ICONS.unknown)]),
-            h("span", { class: "element-titre", text: e.title }),
-            e.favorite
-              ? h("span", { class: "element-favori", title: t("common.favorite") }, [icon("favori", "icone-pleine")])
-              : h("span"),
-            h("span", { class: "element-sous", text: this.withPath(e, subtitle(e)) }),
-          ],
-        ),
-      ),
-    );
-    for (const li of this.list.children) {
-      li.addEventListener("click", () => this.select(li.id.slice(4), false));
-      li.addEventListener("dblclick", () => void this.openSite(li.id.slice(4)));
-    }
-    if (this.selectedId && !this.shown.some((e) => e.id === this.selectedId)) {
-      this.selectedId = null;
-    }
+    this.list.replaceChildren(...lines);
     this.markActive();
-    this.renderRecord();
+    this.hooks.onPlace();
+    this.renderSide(again);
   }
 
-  /**
-   * Chips of the types above the list: the number of each type in the place shown, the
-   * chosen one pressed. Types absent from the place are left out, the chosen one excepted.
-   * @param {Entry[]} place
-   */
-  renderKinds(place) {
-    const box = byId("filtres-types");
-    box.hidden = place.length === 0 && !this.kind;
-    for (const chip of box.querySelectorAll("[data-type]")) {
-      const t = chip.getAttribute("data-type") ?? "";
-      const n = t ? place.filter((e) => (TYPE_FILTERS[t] ?? []).includes(e.kind)).length : place.length;
-      const count = chip.querySelector(".filtre-compte");
-      if (count) count.textContent = String(n);
-      chip.setAttribute("aria-pressed", String((this.kind ?? "") === t));
-      /** @type {HTMLElement} */ (chip).hidden = t !== "" && n === 0 && this.kind !== t;
+  /** @param {Row} r @param {number} n */
+  renderRow(r, n) {
+    const li = h("li", { id: `opt-${rowKey(r)}`, class: "element", role: "option", "aria-selected": "false" }, this.rowContent(r));
+    li.addEventListener("click", () => {
+      this.choose(n);
+      if (r.type !== "secret") this.primary()?.run();
+      this.search.focus();
+    });
+    li.addEventListener("dblclick", () => {
+      if (r.type === "secret") void this.openSite(r.entry);
+    });
+    li.addEventListener("contextmenu", () => {
+      this.choose(n);
+      this.hooks.onActions();
+    });
+    return li;
+  }
+
+  /** @param {Row} r @returns {(Node | null)[]} */
+  rowContent(r) {
+    /** @param {string} title */
+    const name = (title) => h("span", { class: "element-titre", text: title });
+    if (r.type === "folder") {
+      const count = this.countIn(r.locker, r.folder);
+      const folder = r.folder ? this.trees.get(r.locker, r.folder) : null;
+      const locker = this.lockers.find((l) => l.id === r.locker);
+      const info = this.shared.get(r.locker);
+      const parent = folder && this.query.trim() ? this.placePath(r.locker, folder.parent) : null;
+      const details = [
+        !folder && locker && !locker.personal ? t("nav.sharedLocker") : null,
+        !folder && info?.role ? t("nav.role", { role: inline(info.role) }) : null,
+        !folder && info && !info.access ? t("nav.accessLost") : null,
+        folder ? t("nav.folder") : null,
+        tp("count.secrets", count),
+      ];
+      return [
+        folder ? icon("dossier", "icone-dossier") : avatar(locker?.name ?? "", this.lockerRank(r.locker)),
+        name(folder?.name ?? this.lockerName(r.locker)),
+        !folder && locker && !locker.personal ? icon("membres", "marque-partage") : null,
+        !folder && info && !info.access ? h("span", { class: "forme forme-triangle" }) : null,
+        h("span", { class: "visuellement-cache", text: details.filter(Boolean).join(", ") }),
+        h("span", { class: "element-sous", "aria-hidden": "true", text: parent ?? String(count) }),
+        icon("chevron", "element-suite"),
+      ];
     }
+    if (r.type === "step") {
+      return [icon(r.step.icon), name(r.step.title), h("span", { class: "element-sous", text: r.step.action }), icon("chevron", "element-suite")];
+    }
+    const e = r.entry;
+    return [
+      tile(e),
+      name(e.title),
+      e.favorite && this.filter !== "favoris" && this.filter !== HOME
+        ? h("span", { class: "element-favori", title: t("common.favorite") }, [icon("favori", "icone-pleine")])
+        : null,
+      h("span", { class: "element-sous", text: r.type === "elsewhere" ? r.alias : this.rowNote(e) }),
+    ];
   }
 
-  /**
-   * A line of the list, with the folder of the secret when the list mixes several places
-   * (search, whole vault, type, favourites).
-   * @param {Entry} e
-   * @param {string} text
-   * @returns {string}
-   */
-  withPath(e, text) {
-    if (this.filter.startsWith("casier:") || this.filter.startsWith("dossier:")) return text;
-    const folder = this.trees.folderOf(e.locker, e.id);
-    return folder ? `${text} · ${this.trees.path(e.locker, folder)}` : text;
+  /** What a line says of a secret: who it signs in where one browses, where it is elsewhere. @param {Entry} e */
+  rowNote(e) {
+    if (this.lockerFilter() && !this.query.trim() && !this.kind) return subtitle(e);
+    return this.placePath(e.locker, this.trees.folderOf(e.locker, e.id));
+  }
+
+  /** Rank of a locker, for the colour of its mark. @param {string} locker */
+  lockerRank(locker) {
+    return this.lockers.findIndex((l) => l.id === locker);
+  }
+
+  /** The line above the list: role in a shared locker, new folder. */
+  renderPlace() {
+    const locker = this.lockers.find((l) => l.id === this.lockerFilter());
+    byId("liste-place").hidden = !locker;
+    if (!locker) return;
+    const count = this.countIn(locker.id, this.folderFilter()?.folder ?? null);
+    byId("liste-compte").textContent = tp("count.secrets", count);
+    byId("liste-membres").hidden = locker.personal;
+    byId("dossier-nouveau").hidden = !this.writes(locker.id);
+    byId("liste-casier-role").textContent = locker.personal ? "" : this.roleText(locker.id);
+  }
+
+  /** What this device may do in a shared locker. @param {string} locker */
+  roleText(locker) {
+    const info = this.shared.get(locker);
+    if (!info) return t("list.shared");
+    if (!info.access) return t("list.accessLost");
+    const role = info.role ? inline(info.role) : t("list.roleNone");
+    return info.writes ? t("list.sharedRole", { role }) : t("list.sharedRoleReadOnly", { role });
+  }
+
+  /** What an empty list says, and what it offers. */
+  renderEmpty() {
+    const box = byId("liste-vide");
+    box.hidden = this.rows.length > 0 && !(this.filter === HOME && this.live.length === 0 && !this.query);
+    if (box.hidden) return;
+    const query = this.query.trim();
+    const fresh = this.live.length === 0 && this.filter === HOME && !query;
+    const f = this.filter;
+    byId("liste-vide-texte").textContent = query
+      ? t("list.emptySearch")
+      : fresh
+        ? t("home.emptyText")
+        : this.kind
+          ? t("list.emptyKind")
+          : f === "corbeille"
+            ? t("list.emptyTrash")
+            : f === "favoris"
+              ? t("list.emptyFavorites")
+              : f.startsWith("dossier:")
+                ? t("list.emptyFolder")
+                : t("list.empty");
+    const locker = this.lockerFilter();
+    byId("vide-creer").hidden = !!query || !!this.kind || f === "corbeille" || f === "favoris" || (!!locker && !this.writes(locker));
+    byId("vide-importer").hidden = !fresh;
+  }
+
+  /** The types of the place shown, with the number of secrets of each. */
+  renderKinds() {
+    const place = this.placeEntries();
+    // i18n-keys: list.type.
+    const options = Object.entries(TYPE_FILTERS)
+      .map(([id, kinds]) => ({ id, n: place.filter((e) => kinds.includes(e.kind)).length }))
+      .filter(({ id, n }) => n > 0 || id === this.kind)
+      .map(({ id, n }) => h("option", { value: id, text: t("list.typeCount", { type: t(`list.type.${id}`), n }) }));
+    const select = /** @type {HTMLSelectElement} */ (byId("filtre-type"));
+    select.replaceChildren(h("option", { value: "", text: t("list.typeEvery") }), ...options);
+    select.value = this.kind ?? "";
+    select.classList.toggle("actif", this.kind !== null);
   }
 
   markActive() {
-    const focused = document.activeElement === this.list;
+    const id = this.active >= 0 ? `opt-${rowKey(this.rows[this.active])}` : "";
     for (const li of this.list.children) {
-      li.classList.toggle("actif", focused && li.id === `opt-${this.selectedId}`);
+      if (li.getAttribute("role") === "option") li.setAttribute("aria-selected", li.id === id ? "true" : "false");
     }
-    if (this.selectedId) this.list.setAttribute("aria-activedescendant", `opt-${this.selectedId}`);
-    else this.list.removeAttribute("aria-activedescendant");
+    if (id) this.search.setAttribute("aria-activedescendant", id);
+    else this.search.removeAttribute("aria-activedescendant");
+    if (this.active === 0) this.list.parentElement?.scrollTo({ top: 0 });
+    else document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+  }
+
+  // --- The right side: record of a secret, or content of a place ---------------------------
+
+  /** @param {boolean} again */
+  renderSide(again) {
+    const r = this.row();
+    const from = JSON.stringify([r && rowKey(r), r?.type === "secret" ? r.entry : null, r?.type === "secret" ? this.trees.folderOf(r.entry.locker, r.entry.id) : null]);
+    const secret = r?.type === "secret";
+    if (again || from !== this.drawn || !secret) {
+      this.drawn = from;
+      byId("apercu").hidden = !r || secret;
+      byId("fiche-vide").hidden = !!r;
+      this.renderRecord();
+      if (r && !secret) this.renderPreview(r);
+    }
+    this.hooks.onSelection();
+  }
+
+  /** @param {Exclude<Row, { type: "secret" }>} r */
+  renderPreview(r) {
+    const mark = byId("apercu-icone");
+    const actions = byId("apercu-actions");
+    const content = byId("apercu-contenu");
+    byId("apercu-masquer").hidden = r.type !== "step";
+    if (r.type !== "folder") {
+      for (const id of ["apercu-membres", "apercu-renommer", "apercu-deplacer", "apercu-supprimer"]) byId(id).hidden = true;
+      actions.hidden = r.type !== "step";
+      mark.replaceChildren(r.type === "step" ? icon(r.step.icon) : tile(r.entry));
+      byId("apercu-titre").textContent = r.type === "step" ? r.step.title : r.entry.title;
+      byId("apercu-texte").textContent = r.type === "step" ? r.step.text : t("list.inVault", { alias: r.alias });
+      content.replaceChildren();
+      return;
+    }
+    const locker = this.lockers.find((l) => l.id === r.locker);
+    const folder = r.folder ? this.trees.get(r.locker, r.folder) : null;
+    const writes = this.writes(r.locker);
+    mark.replaceChildren(folder ? icon("dossier") : avatar(locker?.name ?? "", this.lockerRank(r.locker)));
+    byId("apercu-titre").textContent = folder?.name ?? this.lockerName(r.locker);
+    const count = tp("count.secrets", this.countIn(r.locker, r.folder));
+    byId("apercu-texte").textContent = !folder && locker && !locker.personal ? `${count}. ${this.roleText(r.locker)}` : count;
+    byId("apercu-membres").hidden = !!folder || !locker || locker.personal;
+    for (const id of ["apercu-renommer", "apercu-deplacer", "apercu-supprimer"]) byId(id).hidden = !folder || !writes;
+    actions.hidden = [...actions.children].every((b) => /** @type {HTMLElement} */ (b).hidden);
+    const lines = [
+      ...this.trees.children(r.locker, r.folder).map((f) =>
+        h("li", {}, [icon("dossier", "icone-dossier"), h("span", { class: "element-titre", text: f.name }), h("span", { class: "element-sous", text: String(this.countIn(r.locker, f.id)) })]),
+      ),
+      ...this.live
+        .filter((e) => e.locker === r.locker && this.trees.folderOf(r.locker, e.id) === r.folder)
+        .map((e) => h("li", {}, [tile(e), h("span", { class: "element-titre", text: e.title })])),
+    ];
+    const rest = lines.length - PREVIEW_LINES;
+    content.replaceChildren(
+      ...lines.slice(0, rest > 1 ? PREVIEW_LINES : lines.length),
+      ...(rest > 1 ? [h("li", { class: "texte-secondaire", text: tp("list.more", rest) })] : []),
+      ...(lines.length === 0 ? [h("li", { class: "texte-secondaire", text: t("list.emptyPlace") })] : []),
+    );
+  }
+
+  /** What Enter does on the line chosen; null when it does nothing. @returns {Primary | null} */
+  primary() {
+    const r = this.row();
+    if (!r) return null;
+    if (r.type === "folder") return { label: t("actions.open"), run: () => this.enter() };
+    if (r.type === "step") return { label: r.step.action, run: r.step.go };
+    if (r.type === "elsewhere") return { label: t("actions.open"), run: () => this.hooks.onOpenIn(r.vault, r.entry) };
+    const e = r.entry;
+    if (e.trash) return { label: t("record.restore"), run: () => void this.restoreSelected() };
+    if (e.kind === "password") return { label: t("record.copyPassword"), run: () => this.copySelected("password") };
+    if (e.kind === "totp") return { label: t("record.copyTotp"), run: () => this.copySelected("totp") };
+    if (e.kind === "ssh_key") return { label: t("record.copyPublicKey"), run: () => this.copySelected("ssh_public_key") };
+    if (e.kind === "note") return { label: t("record.copyContent"), run: () => this.copySelected("notes") };
+    // The card of a connection says which of them it holds.
+    if (this.recordHas("password")) return { label: t("record.copyPassword"), run: () => this.copySelected("password") };
+    if (this.recordHas("username")) return { label: t("record.copyUsername"), run: () => this.copySelected("username") };
+    return null;
+  }
+
+  /** The copy button of a field of the record shown. @param {string} field @returns {HTMLButtonElement | null} */
+  copyButton(field) {
+    return byId("fiche-champs").querySelector(`[data-copie="${field}"]`);
+  }
+
+  /** Whether the record shown has this field to copy. @param {string} field */
+  recordHas(field) {
+    return this.copyButton(field) !== null;
   }
 
   /**
-   * @param {string} id
-   * @param {boolean} keepFocus
+   * Copies a field of the secret chosen, without waiting for its record to be drawn.
+   * @param {FieldName | "totp"} field
    */
-  select(id, keepFocus) {
-    if (id === this.selectedId) return;
-    this.selectedId = id;
-    for (const li of this.list.children) {
-      li.setAttribute("aria-selected", li.id === `opt-${id}` ? "true" : "false");
+  copySelected(field) {
+    const e = this.selected();
+    if (!e || e.trash) return;
+    const button = this.copyButton(field);
+    if (button) {
+      button.click();
+      return;
     }
-    if (!keepFocus) this.list.focus();
-    this.markActive();
-    document.getElementById(`opt-${id}`)?.scrollIntoView({ block: "nearest" });
-    this.renderRecord();
+    const ref = { locker: e.locker, id: e.id };
+    if (field === "totp") void this.copyTotp(ref);
+    else void this.copy(ref, field, t(COPY_LABELS[field] ?? "record.content"));
   }
 
-  /** @param {KeyboardEvent} e */
-  onListKey(e) {
-    if (this.shown.length === 0) return;
-    const i = this.shown.findIndex((x) => x.id === this.selectedId);
-    let next = -1;
-    if (e.key === "ArrowDown") next = i < 0 ? 0 : Math.min(i + 1, this.shown.length - 1);
-    else if (e.key === "ArrowUp") next = i < 0 ? 0 : Math.max(i - 1, 0);
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = this.shown.length - 1;
-    else if (e.key === "Enter" && i >= 0) {
-      e.preventDefault();
-      byId("fiche-titre").focus();
-      return;
-    } else return;
-    e.preventDefault();
-    this.select(this.shown[next].id, true);
+  /** Reveals or hides the main secret value of the record. */
+  toggleReveal() {
+    /** @type {HTMLButtonElement | null} */ (byId("fiche-champs").querySelector("[data-reveler]"))?.click();
+  }
+
+  canReveal() {
+    return !!this.selected() && byId("fiche-champs").querySelector("[data-reveler]") !== null;
+  }
+
+  /** Whether the form can change the secret chosen. */
+  canEdit() {
+    const e = this.selected();
+    return !!e && !e.trash && EDITABLE.includes(e.kind);
+  }
+
+  editSelected() {
+    const e = this.selected();
+    if (e && this.canEdit()) this.hooks.onEdit(e);
+  }
+
+  /** Whether the secret chosen can go to another folder of its locker. */
+  canMove() {
+    const e = this.selected();
+    return !!e && !e.trash && this.trees.hasFolders(e.locker) && this.writes(e.locker);
+  }
+
+  /** Whether the folder chosen, or else the one shown, can be renamed, moved or deleted. */
+  canChangeFolder() {
+    const f = this.targetFolder();
+    return !!f && this.writes(f.locker);
+  }
+
+  /** The folder an action is about: the one chosen in the list. @returns {{ locker: string, folder: string } | null} */
+  targetFolder() {
+    const f = this.selectedFolder();
+    if (f) return f.folder ? { locker: f.locker, folder: f.folder } : null;
+    return this.rows.length === 0 ? this.folderFilter() : null;
+  }
+
+  /** @param {string} [id]  The locker chosen when absent. */
+  openMembers(id = this.selectedFolder()?.locker) {
+    const locker = this.lockers.find((l) => l.id === id);
+    if (locker && !locker.personal) this.hooks.onMembers(locker.id, locker.name);
   }
 
   renderRecord() {
@@ -631,38 +978,30 @@ export class VaultView {
     this.hideAll();
     this.stopTickers();
     const entry = this.selected();
-    byId("fiche-vide").hidden = !!entry;
     byId("fiche-contenu").hidden = !entry;
     const fields = byId("fiche-champs");
     fields.replaceChildren();
     if (!entry) return;
     const locker = this.lockers.find((l) => l.id === entry.locker);
-    const folder = this.trees.folderOf(entry.locker, entry.id);
     byId("fiche-type").textContent = [
       typeName(entry.kind),
-      locker ? (locker.personal ? t("record.inLocker", { name: locker.name }) : t("record.inSharedLocker", { name: locker.name })) : null,
-      folder ? t("record.inFolder", { path: this.trees.path(entry.locker, folder) }) : null,
+      locker && !locker.personal ? t("nav.sharedLocker") : null,
     ]
       .filter(Boolean)
       .join(" · ");
-    byId("fiche-deplacer").hidden =
-      entry.trash || !this.trees.hasFolders(entry.locker) || !this.writes(entry.locker);
-    byId("fiche-icone").replaceChildren(icon(TYPE_ICONS[entry.kind] ?? TYPE_ICONS.unknown));
+    byId("fiche-lieu").textContent = this.placePath(entry.locker, this.trees.folderOf(entry.locker, entry.id));
+    byId("fiche-deplacer").hidden = !this.canMove();
+    byId("fiche-icone").replaceChildren(tile(entry));
     byId("fiche-titre").textContent = entry.title;
-    /** @type {HTMLDetailsElement} */ (byId("fiche-menu")).open = false;
     const fav = byId("fiche-favori");
     fav.setAttribute("aria-pressed", entry.favorite ? "true" : "false");
     fav.setAttribute("aria-label", entry.favorite ? t("record.unfavorite") : t("record.favorite"));
     fav.title = entry.favorite ? t("record.unfavorite") : t("record.favorite");
     fav.hidden = entry.trash;
-    byId("fiche-modifier").hidden =
-      entry.trash || !["password", "note", "totp", "ssh_connection", "rdp_connection"].includes(entry.kind);
-    byId("fiche-supprimer-texte").textContent = entry.trash ? t("record.purge") : t("record.toTrash");
+    byId("fiche-modifier").hidden = !this.canEdit();
     byId("fiche-restaurer").hidden = !entry.trash;
 
-    const main = byId("fiche-principales");
-    main.replaceChildren();
-    main.hidden = true;
+    byId("fiche-principales").replaceChildren();
     if (entry.trash) {
       fields.append(info(t("record.state"), t("record.inTrash")));
     }
@@ -707,34 +1046,8 @@ export class VaultView {
     /** @param {string} f  A field name of the history (`docs/api-locale.md` § 16.2). */
     const has = (f) => present === null || present.has(f);
     const fields = byId("fiche-champs");
-    // The most frequent action of each type comes first, above the fields.
     const main = byId("fiche-principales");
-    // The field, its label, and the label of its button.
-    const quick = /** @type {Record<string, [FieldName, string, string]>} */ ({
-      password: ["password", t("common.password"), t("record.copyPassword")],
-      note: ["notes", t("record.content"), t("record.copyContent")],
-      ssh_key: ["ssh_public_key", t("record.publicKey"), t("record.copyPublicKey")],
-    })[entry.kind];
-    // A TOTP code: its own secret's main action, and the second one of a password.
     const totp = (entry.kind === "password" || entry.kind === "totp") && has("totp") && !entry.trash;
-    if (totp && entry.kind === "totp") main.append(this.totpCopyButton(ref, "bouton-principal"));
-    if (quick && !entry.trash) {
-      const [field, label, copyLabel] = quick;
-      if (has(field)) {
-        const b = h("button", { class: "bouton bouton-principal", type: "button" }, [icon("copier"), copyLabel]);
-        b.addEventListener("click", () => void this.copy(ref, field, label, b));
-        main.append(b);
-      }
-      if (entry.kind === "password" && entry.username) {
-        const u = h("button", { class: `bouton ${has("password") ? "bouton-secondaire" : "bouton-principal"}`, type: "button" }, [
-          icon("copier"),
-          t("record.copyUsername"),
-        ]);
-        u.addEventListener("click", () => void this.copy(ref, "username", t("common.username"), u));
-        main.append(u);
-      }
-      if (totp) main.append(this.totpCopyButton(ref, "bouton-secondaire"));
-    }
     if (!entry.trash) {
       /** @type {import("./api.js").TypedWhat[]} */
       const offered = [];
@@ -749,7 +1062,6 @@ export class VaultView {
       const type = this.hooks.autoType.button(ref, entry.title, offered);
       if (type) main.append(type);
     }
-    main.hidden = main.childElementCount === 0;
     /**
      * @param {string} label
      * @param {FieldName} field
@@ -778,6 +1090,8 @@ export class VaultView {
       if (has("ssh_passphrase")) fields.append(this.secretField(t("record.passphrase"), ref, "ssh_passphrase"));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
     }
+    // What the record holds is known now: the actions offered follow.
+    this.hooks.onSelection();
   }
 
   /**
@@ -805,18 +1119,6 @@ export class VaultView {
     fields.append(info(t("record.privateKey"), t("record.passkeyPrivate")));
     fields.append(info(t("record.protection"), t("record.passkeyProtection")));
     if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
-  }
-
-  /**
-   * The button that copies the current TOTP code, by the Rust process: the page never holds
-   * the copied value.
-   * @param {import("./api.js").SecretRef} ref
-   * @param {string} style  bouton-principal or bouton-secondaire.
-   */
-  totpCopyButton(ref, style) {
-    const b = h("button", { class: `bouton ${style}`, type: "button" }, [icon("totp"), t("record.copyTotp")]);
-    b.addEventListener("click", () => void this.copyTotp(ref, b));
-    return b;
   }
 
   /**
@@ -849,12 +1151,14 @@ export class VaultView {
     const left = h("span", { class: "totp-reste", "aria-hidden": "true" });
     const meta = h("span", { class: "decompte" });
     const copy = iconButton("copier", t("record.copyTotp"));
+    copy.dataset.copie = "totp";
     copy.addEventListener("click", () => void this.copyTotp(ref, copy));
     const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: t("common.totpCode") }),
       h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, meta]), h("span", { class: "totp-minuteur" }, [ring.svg, left])]),
       h("dd", { class: "actions-champ" }, [copy]),
     ]);
+    copiesOnClick(row, copy);
     let timer = 0;
     let fetchToken = 0;
     let remaining = 0;
@@ -932,19 +1236,6 @@ export class VaultView {
     }
     if (token !== this.recordToken) return;
     if (!entry.trash) {
-      if (card.has_password) {
-        const b = h("button", { class: "bouton bouton-principal", type: "button" }, [icon("copier"), t("record.copyPassword")]);
-        b.addEventListener("click", () => void this.copy(ref, "password", t("common.password"), b));
-        main.append(b);
-      }
-      if (card.username) {
-        const u = h("button", { class: `bouton ${card.has_password ? "bouton-secondaire" : "bouton-principal"}`, type: "button" }, [
-          icon("copier"),
-          t("record.copyUsername"),
-        ]);
-        u.addEventListener("click", () => void this.copy(ref, "username", t("common.username"), u));
-        main.append(u);
-      }
       /** @type {import("./api.js").TypedWhat[]} */
       const offered = [];
       if (card.username && card.has_password) offered.push("username_password");
@@ -952,7 +1243,6 @@ export class VaultView {
       if (card.username) offered.push("username");
       const type = this.hooks.autoType.button(ref, entry.title, offered);
       if (type) main.append(type);
-      main.hidden = main.childElementCount === 0;
     }
     const custom = card.port !== null && card.port !== (card.kind === "rdp" ? 3389 : 22);
     fields.append(
@@ -990,6 +1280,7 @@ export class VaultView {
     }
     if (card.tags.length) fields.append(listField(t("record.tags"), card.tags, "etiquette"));
     if (card.has_notes) fields.append(this.secretField(t("common.notes"), ref, "notes"));
+    this.hooks.onSelection();
   }
 
   /**
@@ -1000,7 +1291,7 @@ export class VaultView {
    */
   linkItem(link, iconName) {
     const where = link.host ? `${link.username ? `${link.username}@` : ""}${link.host}${link.port ? `:${link.port}` : ""}` : "";
-    const known = this.entries.some((e) => e.id === link.id && !e.trash);
+    const known = this.live.some((e) => e.id === link.id);
     /** @type {HTMLElement} */
     let name;
     if (link.title && known) {
@@ -1020,17 +1311,12 @@ export class VaultView {
   }
 
   /**
-   * Shows the record of a secret of the vault, leaving a filter that would hide it.
+   * Shows the record of a secret of the vault, where it is stored.
    * @param {string} id
    */
   showSecret(id) {
-    if (!this.shown.some((e) => e.id === id)) {
-      this.filter = "tous";
-      this.kind = null;
-      this.hooks.onFilter("tous");
-      this.renderList();
-    }
-    this.select(id, false);
+    const entry = this.live.find((e) => e.id === id);
+    if (entry) this.goToSecret(entry);
   }
 
   /**
@@ -1042,12 +1328,15 @@ export class VaultView {
    */
   plainField(label, value, ref, field) {
     const copy = iconButton("copier", t("record.copyField", { label: inline(label) }));
+    copy.dataset.copie = field;
     copy.addEventListener("click", () => void this.copy(ref, field, label, copy));
-    return h("div", { class: "champ-fiche" }, [
+    const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
       h("dd", { class: "valeur-secrete", text: value }),
       h("dd", { class: "actions-champ" }, [copy]),
     ]);
+    copiesOnClick(row, copy);
+    return row;
   }
 
   /**
@@ -1134,12 +1423,15 @@ export class VaultView {
         else countdown.textContent = t("record.hiddenIn", { n: left });
       }, 1000);
     });
+    copy.dataset.copie = field;
+    reveal.dataset.reveler = field;
     copy.addEventListener("click", () => void this.copy(ref, field, label, copy));
     const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
       h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, countdown]), shape, rest]),
       h("dd", { class: "actions-champ" }, [reveal, copy]),
     ]);
+    copiesOnClick(row, copy);
     return row;
   }
 
@@ -1181,7 +1473,7 @@ export class VaultView {
             "aria-label": t("record.openSiteName", { host }),
             text: host,
           });
-          b.addEventListener("click", () => void this.openSite(entry.id, host));
+          b.addEventListener("click", () => void this.openSite(entry, host));
           return b;
         }),
       ),
@@ -1192,12 +1484,11 @@ export class VaultView {
    * Opens a web address of a secret in the default browser: the first one (double click in
    * the list), or the first one on `host` (a site of the record). The application reads the
    * address from the vault: the interface names only the secret and a site it shows.
-   * @param {string} id
+   * @param {Entry} entry
    * @param {string} [host]
    */
-  async openSite(id, host) {
-    const entry = this.shown.find((e) => e.id === id);
-    if (!entry || entry.trash) return;
+  async openSite(entry, host) {
+    if (entry.trash) return;
     try {
       await api.openSite({ locker: entry.locker, id: entry.id }, host);
       announce(t("record.siteOpened", { title: entry.title }));
@@ -1226,143 +1517,17 @@ export class VaultView {
     try {
       await api.restore({ locker: entry.locker, id: entry.id });
       announce(t("record.restored", { title: entry.title }));
-      this.selectedId = null;
+      this.selectedKey = null;
       await this.refresh();
-      this.list.focus();
     } catch (e) {
       this.hooks.onError(/** @type {any} */ (e));
     }
   }
 
   /** Shows the versions of the selected secret. */
-  async openHistory() {
+  openHistory() {
     const entry = this.selected();
-    if (!entry) return;
-    const ref = { locker: entry.locker, id: entry.id };
-    /** @type {import("./api.js").Version[]} */
-    let versions;
-    try {
-      versions = await api.history(ref);
-    } catch (e) {
-      this.hooks.onError(/** @type {any} */ (e));
-      return;
-    }
-    byId("historique-titre").textContent = t("history.title", { title: entry.title });
-    // Numbered like `hirzla history`: 1 is the current version.
-    byId("historique-liste").replaceChildren(
-      ...versions.map((v, i) => this.versionItem(ref, v, i + 1, i === 0)),
-    );
-    const dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-historique"));
-    if (!dialog.open) dialog.showModal();
-  }
-
-  /**
-   * One version in the history dialog.
-   * @param {import("./api.js").SecretRef} ref
-   * @param {import("./api.js").Version} v
-   * @param {number} number  1 for the current version.
-   * @param {boolean} current
-   */
-  versionItem(ref, v, number, current) {
-    const when = v.wall_ms > 0 ? formatDate(v.wall_ms) : t("history.unknownDate");
-    const state = v.state === "trash" ? ` · ${t("history.inTrash")}` : v.state === "purged" ? ` · ${t("history.purged")}` : "";
-    // i18n-keys: field.
-    const changed = v.changed.length ? v.changed.map((f) => (FIELD_LABELS.includes(f) ? t(`field.${f === "other" ? "another" : f}`) : f)).join(", ") : t("history.state");
-    const value = h("span", { class: "valeur-secrete" });
-    /** @type {HTMLElement[]} */
-    const actions = [];
-    for (const [field, labelKey] of VERSION_SECRETS) {
-      if (!v.fields.includes(field)) continue;
-      const label = t(labelKey);
-      const reveal = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("history.reveal", { label: inline(label) }) });
-      reveal.addEventListener("click", () => void this.revealVersion(ref, v.version, field, label, value));
-      const copy = h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("history.copy", { label: inline(label) }) });
-      copy.addEventListener("click", () => void this.copyVersion(ref, v.version, field, label));
-      actions.push(reveal, copy);
-    }
-    if (!current && v.state !== "purged") {
-      const restore = h("button", { class: "bouton bouton-principal bouton-petit", type: "button", text: t("history.restoreThis") });
-      restore.addEventListener("click", () => void this.restoreVersion(ref, v, number));
-      actions.push(restore);
-    }
-    return h("li", { class: "version" }, [
-      h("p", { class: "version-titre", text: `${current ? t("history.versionCurrent", { n: number }) : t("history.version", { n: number })} · ${when}${state}` }),
-      h("p", { text: `${v.title}${v.username ? ` · ${v.username}` : ""}` }),
-      h("p", { class: "texte-secondaire", text: t("history.changed", { fields: changed }) }),
-      value,
-      h("div", { class: "actions-champ" }, actions),
-    ]);
-  }
-
-  /**
-   * @param {import("./api.js").SecretRef} ref
-   * @param {string} version
-   * @param {FieldName} field
-   * @param {string} label
-   * @param {HTMLElement} out
-   */
-  async revealVersion(ref, version, field, label, out) {
-    this.hideAll();
-    let text;
-    try {
-      text = await api.revealVersion(ref, version, field);
-    } catch (e) {
-      const err = asApiError(e);
-      if (err.code === "not_found") announce(t("history.noValue", { label }));
-      else this.hooks.onError(err);
-      return;
-    }
-    // The value is put next to its label, never into a catalog text.
-    out.textContent = `${t("history.valueLabel", { label })} ${text}`;
-    text = "";
-    const hide = () => {
-      clearTimeout(timer);
-      out.textContent = "";
-      this.hiders.delete(hide);
-    };
-    const timer = window.setTimeout(hide, this.hooks.revealSeconds() * 1000);
-    this.hiders.add(hide);
-  }
-
-  /**
-   * @param {import("./api.js").SecretRef} ref
-   * @param {string} version
-   * @param {FieldName} field
-   * @param {string} label
-   */
-  async copyVersion(ref, version, field, label) {
-    try {
-      const s = await api.copyVersion(ref, version, field);
-      announce(t("record.copied", { label, s }));
-    } catch (e) {
-      const err = asApiError(e);
-      if (err.code === "not_found") announce(t("history.noValue", { label }));
-      else this.hooks.onError(err);
-    }
-  }
-
-  /**
-   * @param {import("./api.js").SecretRef} ref
-   * @param {import("./api.js").Version} v
-   * @param {number} number
-   */
-  async restoreVersion(ref, v, number) {
-    const history = /** @type {HTMLDialogElement} */ (byId("dialogue-historique"));
-    history.close();
-    const ok = await confirmDialog(
-      t("history.restoreTitle", { n: number }),
-      t("history.restoreText"),
-      t("history.restore"),
-    );
-    if (!ok) return;
-    try {
-      await api.restoreVersion(ref, v.version);
-      announce(t("history.restored", { n: number }));
-      await this.refresh();
-      await this.openHistory();
-    } catch (e) {
-      this.hooks.onError(/** @type {any} */ (e));
-    }
+    if (entry) this.hooks.onHistory(entry);
   }
 
   /** Puts the selected secret in a folder of its locker, or at its root. */
@@ -1384,20 +1549,25 @@ export class VaultView {
     });
   }
 
-  /** A new folder in the folder shown, or at the root of the locker shown. */
-  newFolder() {
+  /** Where a new folder goes: the place shown, or the locker chosen on the home view. */
+  newFolderPlace() {
     const locker = this.lockerFilter();
-    if (!locker) return;
-    const parent = this.folderFilter()?.folder ?? null;
+    const at = locker ? { locker, folder: this.folderFilter()?.folder ?? null } : this.selectedFolder();
+    return at && this.writes(at.locker) ? at : null;
+  }
+
+  /** @param {{ locker: string, folder: string | null } | null} [at] */
+  newFolder(at = this.newFolderPlace()) {
+    if (!at) return;
+    const { locker, folder: parent } = at;
     this.folderDialog.open({
       title: t("list.newFolder"),
       text: parent ? t("folder.newIn", { path: this.trees.path(locker, parent) }) : t("folder.newAtRoot"),
       submit: t("folder.create"),
       name: "",
       run: async (name) => {
-        await api.createFolder(locker, name, parent);
-        if (parent) this.folded.delete(parent);
-        this.folded.delete(locker);
+        const made = await api.createFolder(locker, name, parent);
+        if (this.lockerFilter() === locker) this.selectedKey = `d-${made}`;
         announce(t("folder.created", { name }));
         await this.refresh();
       },
@@ -1405,7 +1575,7 @@ export class VaultView {
   }
 
   renameFolder() {
-    const ff = this.folderFilter();
+    const ff = this.targetFolder();
     const folder = ff && this.trees.get(ff.locker, ff.folder);
     if (!ff || !folder) return;
     this.folderDialog.open({
@@ -1422,7 +1592,7 @@ export class VaultView {
   }
 
   moveFolder() {
-    const ff = this.folderFilter();
+    const ff = this.targetFolder();
     const folder = ff && this.trees.get(ff.locker, ff.folder);
     if (!ff || !folder) return;
     this.folderDialog.open({
@@ -1433,7 +1603,6 @@ export class VaultView {
       place: folder.parent ?? "",
       run: async (_, place) => {
         await api.moveFolder(ff.locker, ff.folder, place);
-        if (place) this.folded.delete(place);
         announce(t("folder.moved"));
         await this.refresh();
       },
@@ -1441,22 +1610,12 @@ export class VaultView {
   }
 
   async deleteFolder() {
-    const ff = this.folderFilter();
+    const ff = this.targetFolder();
     const folder = ff && this.trees.get(ff.locker, ff.folder);
     if (!ff || !folder) return;
-    const under = this.trees.subtree(ff.locker, ff.folder);
-    const subs = under.size - 1;
-    // Counted from the listing, which holds every active secret when there is no search.
-    const secrets = this.entries.filter((e) => {
-      if (e.locker !== ff.locker || e.trash) return false;
-      const f = this.trees.folderOf(e.locker, e.id);
-      return f !== null && under.has(f);
-    }).length;
-    const what = this.query
-      ? t("folder.secretsToTrashUnknown")
-      : secrets === 0
-        ? t("folder.noSecretToTrash")
-        : tp("folder.secretsToTrash", secrets);
+    const subs = this.trees.subtree(ff.locker, ff.folder).size - 1;
+    const secrets = this.countIn(ff.locker, ff.folder);
+    const what = secrets === 0 ? t("folder.noSecretToTrash") : tp("folder.secretsToTrash", secrets);
     const path = this.trees.path(ff.locker, ff.folder);
     const ok = await confirmDialog(
       t("folder.deleteTitle"),
@@ -1467,9 +1626,7 @@ export class VaultView {
     try {
       const n = await api.deleteFolder(ff.locker, ff.folder);
       announce(n === 0 ? t("folder.deleted") : tp("folder.deletedWithSecrets", n));
-      this.filter = `casier:${ff.locker}`;
-      this.hooks.onFilter(this.filter);
-      this.selectedId = null;
+      this.selectedKey = null;
       await this.refresh();
     } catch (e) {
       this.hooks.onError(/** @type {any} */ (e));
@@ -1489,9 +1646,8 @@ export class VaultView {
     try {
       await api.remove({ locker: entry.locker, id: entry.id }, purge);
       announce(purge ? t("record.purged") : t("record.trashed"));
-      this.selectedId = null;
+      this.selectedKey = null;
       await this.refresh();
-      this.list.focus();
     } catch (e) {
       this.hooks.onError(/** @type {any} */ (e));
     }
@@ -1504,9 +1660,8 @@ export class VaultView {
  * @param {Element} el
  */
 function settle(el) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.animate(
-    still ? [{ opacity: 0.4 }, { opacity: 1 }] : [{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0)" }],
+    still() ? [{ opacity: 0.4 }, { opacity: 1 }] : [{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0)" }],
     { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
   );
 }
@@ -1552,6 +1707,43 @@ function svgRing() {
       svg.classList.toggle("totp-anneau-bientot", soon);
     },
   };
+}
+
+/**
+ * The whole row of a field copies it, as its button does; not while a text is being selected,
+ * nor on a button or a link of the row.
+ * @param {HTMLElement} row
+ * @param {HTMLButtonElement} copy
+ */
+function copiesOnClick(row, copy) {
+  row.classList.add("champ-copiable");
+  row.addEventListener("click", (e) => {
+    if (/** @type {HTMLElement} */ (e.target).closest("button") || String(getSelection() ?? "")) return;
+    copy.click();
+  });
+}
+
+/** Letters of a name, for its mark: « PostgreSQL principal » gives « PP ». @param {string} name */
+function initials(name) {
+  const words = name.split(/[\s.\-–—_/]+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const long = words.filter((w) => [...w].length > 2);
+  const from = long.length > 1 ? long : words;
+  const letters = from.length > 1 ? [[...from[0]][0], [...from[1]][0]] : [...(from[0] ?? "?")].slice(0, 2);
+  return letters.join("").toLocaleUpperCase(locale());
+}
+
+/** The mark of a secret: its letters for a password, the icon of its type for the others. @param {Entry} e */
+function tile(e) {
+  if (e.kind !== "password") return h("span", { class: "tuile tuile-type", "aria-hidden": "true" }, [icon(TYPE_ICONS[e.kind] ?? TYPE_ICONS.unknown)]);
+  const letters = initials(e.title);
+  // A stable tone per title, among the neutral ones of the charter.
+  const tone = [...e.title].reduce((n, c) => n + (c.codePointAt(0) ?? 0), 0) % 4;
+  return h("span", { class: `tuile ton-${tone}`, "aria-hidden": "true", text: letters });
+}
+
+/** The mark of a locker. @param {string} name @param {number} rank */
+export function avatar(name, rank) {
+  return h("span", { class: `tuile avatar avatar-${Math.max(0, rank) % 4}`, "aria-hidden": "true", text: ([...name.trim()][0] ?? "·").toLocaleUpperCase(locale()) });
 }
 
 /** @param {Entry} e */

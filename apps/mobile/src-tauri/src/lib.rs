@@ -12,6 +12,7 @@
 //! - [`native`]: the Kotlin layer (`HirzlaPlugin`): private directory, `BiometricPrompt`,
 //!   sensitive clipboard; never reachable from the web view;
 //! - [`commands`]: what the web view may ask, checked strictly;
+//! - [`folders`]: the folders of the lockers (ADR 0076);
 //! - [`org`]: the organisation policy (ADR 0086);
 //! - [`error`]: refusals, without detail useful to an attacker;
 //! - [`i18n`]: the messages of the mobile applications alone, in five languages.
@@ -19,6 +20,7 @@
 #![deny(unsafe_code)]
 
 pub mod commands;
+pub mod folders;
 pub mod native;
 pub mod org;
 // Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
@@ -67,6 +69,9 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::reveal_field,
             commands::copy_field,
             commands::create_login,
+            folders::folder_trees,
+            folders::create_folder,
+            folders::move_secret,
             commands::enrol_start,
             commands::invitation_take,
             commands::invitation_server,

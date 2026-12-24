@@ -9,14 +9,16 @@
 // answers and sends what the user typed.
 
 import { api } from "./api.js";
-import { announce, asApiError, busy, byId, confirmDialog, h, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, confirmDialog, h, icon, showError } from "./dom.js";
 import { ApprovalsCard } from "./approvals.js";
 import { MembersDialog } from "./members.js";
-import { OrganisationPanel } from "./organisation.js";
+import { OrganisationPage } from "./organisation-page.js";
 import { savePrefs } from "./prefs.js";
-import { QuarantineDialog } from "./quarantine.js";
+import { QuarantineView } from "./quarantine.js";
+import { Sections } from "./sections.js";
 import { grouped, quoted, ROLE_NAMES, timeOf, when } from "./server-common.js";
 import { t, tp } from "./i18n.js";
+import { avatar } from "./vault.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
 /** @typedef {import("./api.js").ServerStatus} ServerStatus */
@@ -94,32 +96,32 @@ export class ServerView {
     /** @type {ApiError | null} Refusal of the last synchronisation, kept until the next one. */
     this.syncError = null;
     this.syncing = false;
+    this.sections = new Sections(byId("vue-serveur"), {
+      onShow: () => this.quarantine?.wipe(),
+      onBack: () => this.quarantine.back(),
+    });
     this.members = new MembersDialog(hooks, () => void this.refresh());
     this.lockerDialog = new LockerDialog(hooks, async (id) => {
       await this.refresh();
       await this.hooks.onChanged();
+      this.hooks.onNewLocker(id);
       return id;
     });
-    this.approvals = new ApprovalsCard(hooks, () => void this.refresh());
+    this.approvals = new ApprovalsCard(hooks, () => void this.refresh(), (n) =>
+      this.sections.mark("accords", n ? String(n) : "", n ? tp("server.approvals.toExamine", n) : ""),
+    );
     this.members.onPrepare = (locker, action, target) => this.approvals.prepare.open(locker, action, target);
-    this.quarantine = new QuarantineDialog(hooks, async () => {
+    this.quarantine = new QuarantineView(hooks, async () => {
       await this.refresh();
       await this.hooks.onChanged();
     });
-    this.organisation = new OrganisationPanel(byId("organisation"), {
-      api: api.organisation,
-      confirm: confirmDialog,
-      announce: (text) => announce(text, 6000),
-      refusal: (e) => {
-        const err = asApiError(e);
-        return this.hooks.onError(err) ? null : err.message;
-      },
-      // They have their own card, with the other actions that take approvals.
-      approvals: null,
-      // Nothing to show before the account is joined.
-      onOverview: () => (byId("serveur-organisation").hidden = !byId("organisation").hasChildNodes()),
+    this.organisation = new OrganisationPage({
+      onError: hooks.onError,
       onChanged: () => this.refreshState(),
+      onJoin: () => hooks.onShow(),
     });
+    /** The section that tells more about the alert strip. */
+    this.concern = "";
     /** @type {number | null} Timer of the background synchronisation. */
     this.timer = null;
 
@@ -151,17 +153,14 @@ export class ServerView {
     for (const id of ["connexion-synchroniser", "bouton-synchroniser"]) {
       byId(id).addEventListener("click", () => void this.sync());
     }
-    for (const id of ["etat-serveur", "bandeau-voir"]) {
-      byId(id).addEventListener("click", () => this.hooks.onShow());
-    }
+    byId("etat-serveur").addEventListener("click", () => this.hooks.onShow());
+    byId("bandeau-voir").addEventListener("click", () => this.hooks.onShow(this.concern));
     byId("identite-exporter").addEventListener("click", () => void this.exportIdentity());
     byId("form-nom").addEventListener("submit", (e) => {
       e.preventDefault();
       void this.saveName();
     });
-    for (const id of ["casiers-nouveau", "bouton-casier-partage"]) {
-      byId(id).addEventListener("click", () => this.lockerDialog.open());
-    }
+    byId("casiers-nouveau").addEventListener("click", () => this.newLocker());
     /** @type {string | null} Device found by its code, waiting for approval (ADR 0081). */
     this.enrolDevice = null;
     byId("form-appareil").addEventListener("submit", (e) => {
@@ -291,6 +290,11 @@ export class ServerView {
     this.organisation.wipe();
     this.quarantine.wipe();
     this.enrolReset();
+    this.sections.chosen = false;
+    for (const id of ["connexion", "casiers", "accords", "appareils", "registre"]) this.sections.mark(id, "", "");
+    byId("appareils-lignes").replaceChildren();
+    byId("appareils-a-changer").hidden = true;
+    byId("appareils-a-changer-liste").replaceChildren();
     /** @type {HTMLTextAreaElement} */ (byId("lien-saisie")).value = "";
     showError(byId("lien-erreur"), null);
     for (const id of ["identite-membre", "identite-empreinte", "identite-poste", "identite-code", "rejoindre-ac-nom"]) {
@@ -379,9 +383,10 @@ export class ServerView {
       if (!this.hooks.onError(err)) announce(err.message, 6000);
       return;
     }
+    const active = devices.filter((d) => !d.revoked).length;
+    this.sections.mark("appareils", String(active), t("server.devices.title"));
     byId("appareils-lignes").replaceChildren(
       ...devices.map((d) => {
-        const shape = d.revoked ? "forme-triangle" : d.this_device ? "forme-carre" : "forme-rond";
         const title = d.this_device ? t("server.devices.thisOne") : t("server.devices.another", { id: d.device.slice(0, 8) });
         const details = [
           d.logged_ms ? t("server.devices.logged", { when: when(d.logged_ms) }) : t("server.devices.notLogged"),
@@ -395,11 +400,11 @@ export class ServerView {
           );
           revoke.addEventListener("click", () => void this.revokeDevice(d.device, d.lockers));
         }
-        return h("li", { class: d.revoked ? "appareil appareil-revoque" : "appareil" }, [
-          h("span", { class: `forme ${shape}`, "aria-hidden": "true" }),
-          h("div", { class: "appareil-texte" }, [
-            h("p", { class: "appareil-titre", text: title }),
-            h("p", { class: "appareil-details" }, [
+        return h("li", { class: d.revoked ? "rang rang-passe" : "rang" }, [
+          icon(d.this_device ? "ecran" : "appareil"),
+          h("div", { class: "rang-texte" }, [
+            h("p", { class: "rang-nom", text: title }),
+            h("p", { class: "rang-sous" }, [
               d.enrol_code ? h("span", { class: "mono", text: grouped(d.enrol_code) }) : null,
               d.enrol_code ? " · " : null,
               details.join(" · "),
@@ -472,18 +477,23 @@ export class ServerView {
     });
   }
 
+  /** Whether this device is joined to a server whose fingerprint was confirmed. */
+  get verified() {
+    return !!this.status?.joined && !!this.status.verified;
+  }
+
+  /** Creates a shared locker. */
+  newLocker() {
+    this.lockerDialog.open();
+  }
+
   render() {
     const s = this.status;
     const joined = !!s?.joined;
     const verified = joined && !!s?.verified;
     byId("form-nom").hidden = !verified;
-    byId("serveur-rejoindre").hidden = !s || joined;
-    byId("serveur-confirmer").hidden = !joined || verified;
-    for (const id of ["serveur-connexion", "serveur-registre", "serveur-casiers", "serveur-accords", "serveur-organisation"]) byId(id).hidden = !verified;
-    byId("serveur-appareil").hidden = !verified;
-    byId("serveur-appareils").hidden = !verified;
+    this.sections.allow(!s ? [] : !joined ? ["rejoindre", "identite"] : !verified ? ["confirmer", "identite"] : ["connexion", "casiers", "accords", "appareils", "registre", "identite"]);
     byId("bouton-synchroniser").hidden = !verified;
-    byId("bouton-casier-partage").hidden = !verified;
     /** @type {HTMLButtonElement} */ (byId("bouton-synchroniser")).disabled = this.syncing;
     /** @type {HTMLButtonElement} */ (byId("connexion-synchroniser")).disabled = this.syncing;
     this.renderPill();
@@ -538,23 +548,37 @@ export class ServerView {
 
     // Shared lockers.
     byId("casiers-vide").hidden = s.lockers.length > 0;
-    byId("casiers-lignes").replaceChildren(...s.lockers.map((l) => this.lockerRow(l)));
+    byId("casiers-lignes").replaceChildren(...s.lockers.map((l, i) => this.lockerRow(l, i)));
+    this.renderMarks(s);
   }
 
-  /** @param {SharedLocker} l */
-  lockerRow(l) {
+  /** What needs a look, next to the names of the sections. @param {ServerStatus} s */
+  renderMarks(s) {
+    this.sections.mark("connexion", "", this.syncError ? this.syncErrorTitle() : "", true);
+    const lost = s.lockers.filter((l) => !l.access).length;
+    const waiting = s.lockers.reduce((n, l) => n + (l.access ? l.quarantined : 0), 0);
+    if (lost || s.lockers.some((l) => l.frozen)) {
+      this.sections.mark("casiers", "", lost ? tp("server.banner.lost.title", lost) : t("server.locker.frozen"), true);
+    } else this.sections.mark("casiers", waiting ? String(waiting) : "", waiting ? tp("server.locker.quarantined", waiting) : "");
+    const alerts = s.keylog?.alerts.length ?? 0;
+    this.sections.mark("registre", "", s.keylog?.suspect ? t("server.keylog.suspect") : alerts ? tp("server.banner.alerts", alerts) : "", true);
+  }
+
+  /** @param {SharedLocker} l @param {number} rank */
+  lockerRow(l, rank) {
     /** @type {string[]} */
     const notes = [];
     if (l.unsent) notes.push(tp("server.locker.unsent", l.unsent));
     if (l.pending) notes.push(tp("server.locker.pending", l.pending));
-    if (l.quarantined) notes.push(tp("server.locker.quarantined", l.quarantined));
     const alert = (/** @type {string} */ text) =>
-      h("span", { class: "etat etat-alerte" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), text]);
+      h("span", { class: "etat etat-alerte etat-nu" }, [h("span", { class: "forme forme-triangle", "aria-hidden": "true" }), text]);
     const state = !l.access
       ? alert(t("server.accessLost"))
       : l.frozen
         ? alert(t("server.locker.frozen"))
-        : h("span", { text: notes.length ? notes.join(", ") : t("server.locker.upToDate") });
+        : notes.length || !l.quarantined
+          ? h("span", { class: "rang-sous", text: notes.length ? notes.join(", ") : t("server.locker.upToDate") })
+          : null;
     const members = /** @type {HTMLButtonElement} */ (
       h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("server.members.title") })
     );
@@ -565,16 +589,20 @@ export class ServerView {
     let quarantine = null;
     if (l.quarantined > 0 && l.access) {
       quarantine = /** @type {HTMLButtonElement} */ (
-        h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: t("server.quarantine.title") })
+        h("button", { class: "bouton bouton-secondaire bouton-petit", type: "button", text: tp("server.locker.quarantined", l.quarantined) })
       );
       quarantine.setAttribute("aria-label", t("server.quarantine.titleOf", { name }));
       quarantine.addEventListener("click", () => void this.quarantine.open(l.id, name));
     }
-    return h("tr", {}, [
-      h("td", {}, [h("span", { text: name }), h("span", { class: "refus mono", text: l.id.slice(0, 8) })]),
-      h("td", { text: l.role ? ROLE_NAMES[l.role] : t("server.locker.noRole") }),
-      h("td", {}, [state]),
-      h("td", {}, [members, quarantine ? " " : null, quarantine]),
+    return h("li", { class: "rang" }, [
+      avatar(name, rank),
+      h("div", { class: "rang-texte" }, [
+        h("p", { class: "rang-nom", text: name }),
+        h("p", { class: "rang-sous", text: t("server.locker.role", { role: l.role ? ROLE_NAMES[l.role] : t("server.locker.noRole") }) }),
+      ]),
+      state,
+      quarantine,
+      members,
     ]);
   }
 
@@ -605,21 +633,26 @@ export class ServerView {
     const s = this.status;
     let title = "";
     let detail = "";
+    this.concern = "";
     const lost = s?.lockers.filter((l) => !l.access) ?? [];
     const frozen = s?.lockers.filter((l) => l.access && l.frozen) ?? [];
     if (s?.keylog?.suspect) {
+      this.concern = "registre";
       title = t("server.banner.suspect.title");
       detail = t("server.banner.suspect.detail");
     } else if (frozen.length > 0) {
       const names = frozen.map((l) => quoted(l.name ?? l.id.slice(0, 8))).join(", ");
+      this.concern = "casiers";
       title = t("server.banner.frozen.title");
       detail = t("server.banner.frozen.detail", { names });
     } else if (s?.keylog && s.keylog.alerts.length > 0) {
       const [first] = alertText(s.keylog.alerts[0]);
+      this.concern = "registre";
       title = t("server.banner.alert.title", { title: first });
       detail = s.keylog.alerts.length > 1 ? tp("server.banner.alerts", s.keylog.alerts.length) : t("server.banner.warnAdmin");
     } else if (lost.length > 0) {
       const names = lost.map((l) => quoted(l.name ?? l.id.slice(0, 8))).join(", ");
+      this.concern = "casiers";
       title = tp("server.banner.lost.title", lost.length);
       detail = t("server.banner.lost.detail", { names });
     } else if (s?.joined && !s.verified) {

@@ -202,8 +202,10 @@ export class ApprovalsCard {
   /**
    * @param {ServerHooks} hooks
    * @param {() => void} onApplied
+   * @param {(n: number) => void} onCount  How many requests are to examine.
    */
-  constructor(hooks, onApplied) {
+  constructor(hooks, onApplied, onCount) {
+    this.onCount = onCount;
     this.hooks = hooks;
     this.onApplied = onApplied;
     this.prepare = new PrepareDialog(hooks, () => this.load());
@@ -262,6 +264,7 @@ export class ApprovalsCard {
   renderCount() {
     const badge = byId("compte-serveur");
     const n = this.inbox.length;
+    this.onCount(n);
     badge.hidden = n === 0;
     badge.textContent = n === 0 ? "" : String(n);
     if (n === 0) badge.removeAttribute("aria-label");
@@ -389,20 +392,23 @@ export class ApprovalsCard {
         : q.sent_ms
           ? t("server.approvals.sentAt", { when: when(q.sent_ms) })
           : t("server.approvals.notSent");
-    return h("tr", {}, [
-      h("td", {}, [
-        h("span", { text: actionText(q.action, this.who(q.target), q.role, q.quorum) }),
-        h("span", { class: "refus", text: journey }),
-        h("span", { class: "refus mono", text: t("server.approvals.ids", { request: q.request.slice(0, 8), locker: q.locker.slice(0, 8) }) }),
+    const progress = t("server.approvals.progress", { counted: q.counted.length, required: q.required });
+    return h("li", { class: "demande" }, [
+      h("div", { class: "demande-ligne" }, [
+        h("span", { class: "demande-qui" }, [
+          h("span", { class: "demande-titre", text: actionText(q.action, this.who(q.target), q.role, q.quorum) }),
+          h("span", { class: "demande-sous", text: journey }),
+          h("span", { class: "demande-sous mono", text: t("server.approvals.ids", { request: q.request.slice(0, 8), locker: q.locker.slice(0, 8) }) }),
+        ]),
+        h("span", { class: `etat etat-nu ${met ? "etat-scelle" : "etat-neutre"}` }, [
+          h("span", { class: `forme ${met ? "forme-carre" : "forme-rond"}`, "aria-hidden": "true" }),
+          `${progress} · ${met ? t("server.approvals.met") : tp("server.approvals.missing", q.required - q.counted.length)}`,
+        ]),
       ]),
-      h("td", {}, [
-        h("span", { text: t("server.approvals.progress", { counted: q.counted.length, required: q.required }) }),
-        h("span", { class: "refus", text: met ? t("server.approvals.met") : tp("server.approvals.missing", q.required - q.counted.length) }),
-        q.declined.length
-          ? h("span", { class: "preuve-absente", text: t("server.approvals.declinedBy", { names: q.declined.map((m) => this.who(m)).join(", ") }) })
-          : null,
-      ]),
-      h("td", {}, [met ? null : send, met ? null : " ", copy, " ", apply, " ", cancel, area]),
+      q.declined.length
+        ? h("p", { class: "demande-refus", text: t("server.approvals.declinedBy", { names: q.declined.map((m) => this.who(m)).join(", ") }) })
+        : null,
+      h("div", { class: "ligne-actions" }, [apply, met ? null : send, copy, cancel, area]),
     ]);
   }
 

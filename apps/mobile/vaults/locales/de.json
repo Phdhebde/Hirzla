@@ -8,6 +8,8 @@
   "invalid.autofill_nothing": "Dieses Geheimnis enthält nichts, was in dieses Formular eingetragen werden kann.",
   "invalid.autofill_unconfirmed": "Dieses Geheimnis ist nicht für dieses Ziel gespeichert: Bestätigen Sie das Ausfüllen.",
   "invalid.command": "Unbekannter Befehl.",
+  "invalid.folder": "Vorgang abgelehnt: ungültiger Ordnername (1 bis 255 Byte, ohne Steuerzeichen), Ordner unter sich selbst eingeordnet, mehr als 32 Ebenen oder 2.048 Ordner, oder Schreiben in diesem Schließfach nicht erlaubt.",
+  "invalid.folder_name": "Ungültiger Ordnername: 1 bis 255 Byte, ohne Steuerzeichen.",
   "invalid.id": "Ungültige Kennung.",
   "invalid.language": "Sprache nicht verfügbar.",
   "invalid.length_range": "Die Länge muss zwischen 8 und 128 Zeichen liegen.",

@@ -116,5 +116,6 @@ export function when(ms) {
  * @property {(e: ApiError) => boolean} onError  True when handled globally (locked vault, lost core).
  * @property {() => Promise<void>} onChanged  The lockers may have changed: refresh the list.
  * @property {(status: ServerStatus | null) => void} onStatus  New state of the server mode.
- * @property {() => void} onShow  Show the server view.
+ * @property {(section?: string) => void} onShow  Show the server view, on one of its sections.
+ * @property {(id: string) => void} onNewLocker  A shared locker was created: show it.
  */

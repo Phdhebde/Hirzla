@@ -1,10 +1,11 @@
 // @ts-check
 // Settings: display, vault, master password, unlock methods (ADR 0075), recovery kit, erasing
-// the vault (ADR 0091), export and import.
+// the vault (ADR 0091), export.
 
 import { api } from "./api.js";
 import { announce, asApiError, busy, byId, confirmDialog, h, icon, showError } from "./dom.js";
 import { RULE } from "./organisation.js";
+import { applyMotion } from "./motion.js";
 import { applyTheme, savePrefs } from "./prefs.js";
 import { LOCALES, NATIVE_NAMES, locale, parseLocale, systemLocale, t, tp } from "./i18n.js";
 
@@ -69,14 +70,12 @@ export class SettingsView {
   /**
    * @param {Prefs} prefs
    * @param {(e: import("./api.js").ApiError) => boolean} onError
-   * @param {() => void} onImported
    * @param {() => void} onErased  The erasure dialog closed: the active vault may be erased or locked.
    * @param {() => void} onLanguage  Another language was chosen and stored: the window is drawn again.
    */
-  constructor(prefs, onError, onImported, onErased, onLanguage) {
+  constructor(prefs, onError, onErased, onLanguage) {
     this.prefs = prefs;
     this.onError = onError;
-    this.onImported = onImported;
     this.onErased = onErased;
     this.onLanguage = onLanguage;
     // « Système », then each language by its own name, marked with its language for screen readers.
@@ -98,9 +97,9 @@ export class SettingsView {
       // The vault the confirmation may have locked is shown as such.
       this.onErased();
     });
+    this.showTheme();
     for (const r of document.querySelectorAll('input[name="theme"]')) {
       const radio = /** @type {HTMLInputElement} */ (r);
-      radio.checked = radio.value === prefs.theme;
       radio.addEventListener("change", () => {
         if (!radio.checked) return;
         prefs.theme = /** @type {Prefs["theme"]} */ (radio.value);
@@ -108,6 +107,13 @@ export class SettingsView {
         savePrefs(prefs);
       });
     }
+    const motion = /** @type {HTMLSelectElement} */ (byId("reglage-animations"));
+    motion.value = prefs.motion;
+    motion.addEventListener("change", () => {
+      prefs.motion = /** @type {Prefs["motion"]} */ (motion.value);
+      applyMotion(prefs.motion);
+      savePrefs(prefs);
+    });
     const reveal = /** @type {HTMLSelectElement} */ (byId("reglage-revelation"));
     reveal.value = String(prefs.reveal_s);
     reveal.addEventListener("change", () => {
@@ -122,18 +128,6 @@ export class SettingsView {
      * @type {Partial<import("./api.js").VaultSettings>}
      */
     this.imposed = {};
-    byId("import-csv").addEventListener("click", () => void this.importCsv());
-    byId("import-kdbx").addEventListener("click", () => this.openKdbx());
-    byId("kdbx-choisir").addEventListener("click", () => void this.chooseKdbx());
-    byId("kdbx-cle-choisir").addEventListener("click", () => void this.chooseKdbxKey());
-    byId("kdbx-cle-retirer").addEventListener("click", () => void this.clearKdbxKey());
-    byId("form-kdbx").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.importKdbx();
-    });
-    byId("dialogue-kdbx").addEventListener("close", () => {
-      /** @type {HTMLInputElement} */ (byId("kdbx-mdp")).value = "";
-    });
     for (const r of document.querySelectorAll('input[name="export-mode"]')) {
       r.addEventListener("change", () => {
         byId("export-choisi").hidden = !this.exportChosen();
@@ -144,15 +138,6 @@ export class SettingsView {
       void this.exportLocker();
     });
     byId("export-copier").addEventListener("click", () => void this.copyExportPassword());
-    byId("import-export").addEventListener("click", () => this.openImportExport());
-    byId("import-export-choisir").addEventListener("click", () => void this.chooseExportFile());
-    byId("form-import-export").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.importLocker();
-    });
-    byId("dialogue-import-export").addEventListener("close", () => {
-      /** @type {HTMLInputElement} */ (byId("import-export-mdp")).value = "";
-    });
     byId("reglage-zone").addEventListener("change", () => void this.saveTray());
     byId("reglage-saisie-tout").addEventListener("click", () => void this.forgetTrusted(null));
     byId("form-reglages-coffre").addEventListener("submit", (e) => {
@@ -195,6 +180,14 @@ export class SettingsView {
       /** @type {HTMLButtonElement} */ (byId("classiques-autoriser")).disabled = true;
       /** @type {HTMLInputElement} */ (byId("reglage-classiques")).checked = this.classicalAllowed;
     });
+  }
+
+  /** Marks the theme in use: a shortcut may have changed it. */
+  showTheme() {
+    for (const r of document.querySelectorAll('input[name="theme"]')) {
+      const radio = /** @type {HTMLInputElement} */ (r);
+      radio.checked = radio.value === this.prefs.theme;
+    }
   }
 
   /** Reads the unlock methods of the vault. */
@@ -691,58 +684,6 @@ export class SettingsView {
     });
   }
 
-  openImportExport() {
-    showError(byId("import-export-erreur"), null);
-    byId("import-export-fichier").textContent = "";
-    /** @type {HTMLInputElement} */ (byId("import-export-nom")).value = "";
-    /** @type {HTMLButtonElement} */ (byId("import-export-importer")).disabled = true;
-    /** @type {HTMLDialogElement} */ (byId("dialogue-import-export")).showModal();
-    byId("import-export-choisir").focus();
-  }
-
-  async chooseExportFile() {
-    showError(byId("import-export-erreur"), null);
-    await busy({ onError: this.onError, errorBox: byId("import-export-erreur"), quiet: "cancelled" }, async () => {
-      byId("import-export-fichier").textContent = await api.chooseExportFile();
-      /** @type {HTMLButtonElement} */ (byId("import-export-importer")).disabled = false;
-      byId("import-export-mdp").focus();
-    });
-  }
-
-  async importLocker() {
-    const pw = /** @type {HTMLInputElement} */ (byId("import-export-mdp"));
-    const name = /** @type {HTMLInputElement} */ (byId("import-export-nom"));
-    const button = /** @type {HTMLButtonElement} */ (byId("import-export-importer"));
-    const error = byId("import-export-erreur");
-    showError(error, null);
-    button.disabled = true;
-    button.textContent = t("import.running");
-    try {
-      const r = await api.importLocker(pw.value, name.value.trim() || null);
-      pw.value = "";
-      /** @type {HTMLDialogElement} */ (byId("dialogue-import-export")).close();
-      /** @type {string[]} */
-      const lines = [t("import.lockerCreated", { secrets: tp("count.secrets", r.secrets), attachments: tp("count.attachments", r.attachments) })];
-      if (r.folders) lines.push(tp("import.foldersRecreated", r.folders));
-      if (r.refused) lines.push(tp("import.itemsRefused", r.refused));
-      const box = byId("import-resultat");
-      box.replaceChildren(...lines.map((t) => h("p", { text: t })));
-      box.hidden = false;
-      this.onImported();
-      this.renderLockers((await api.list("", false)).lockers);
-    } catch (e) {
-      const err = asApiError(e);
-      pw.value = "";
-      if (!this.onError(err)) {
-        showError(error, err.message);
-        pw.focus();
-      }
-    } finally {
-      button.disabled = !byId("import-export-fichier").textContent;
-      button.textContent = t("common.import");
-    }
-  }
-
   /** Forgets what the settings view holds: called when the vault locks. */
   wipe() {
     this.policy = null;
@@ -751,21 +692,14 @@ export class SettingsView {
       "mdp-actuel",
       "mdp-nouveau",
       "mdp-confirmation",
-      "kdbx-mdp",
       "export-mdp",
       "export-confirmation",
-      "import-export-mdp",
-      "import-export-nom",
     ]) {
       /** @type {HTMLInputElement} */ (byId(id)).value = "";
     }
     this.clearExportResult();
-    byId("import-export-fichier").textContent = "";
-    /** @type {HTMLButtonElement} */ (byId("import-export-importer")).disabled = true;
     byId("recouvrement-resultat").hidden = true;
     this.wipeMethodDialog();
-    byId("kdbx-fichier").textContent = "";
-    /** @type {HTMLButtonElement} */ (byId("kdbx-importer")).disabled = true;
   }
 
   /**
@@ -910,90 +844,6 @@ export class SettingsView {
     });
   }
 
-  openKdbx() {
-    showError(byId("kdbx-erreur"), null);
-    byId("kdbx-fichier").textContent = "";
-    this.showKdbxKey("");
-    /** @type {HTMLButtonElement} */ (byId("kdbx-importer")).disabled = true;
-    /** @type {HTMLDialogElement} */ (byId("dialogue-kdbx")).showModal();
-    byId("kdbx-choisir").focus();
-  }
-
-  async chooseKdbx() {
-    showError(byId("kdbx-erreur"), null);
-    await busy({ onError: this.onError, errorBox: byId("kdbx-erreur"), quiet: "cancelled" }, async () => {
-      const name = await api.chooseKdbxFile();
-      byId("kdbx-fichier").textContent = name;
-      // The core forgets the key file of another database.
-      this.showKdbxKey("");
-      /** @type {HTMLButtonElement} */ (byId("kdbx-importer")).disabled = false;
-      byId("kdbx-mdp").focus();
-    });
-  }
-
-  /** @param {string} name */
-  showKdbxKey(name) {
-    byId("kdbx-cle").textContent = name;
-    byId("kdbx-cle-retirer").hidden = !name;
-  }
-
-  async chooseKdbxKey() {
-    showError(byId("kdbx-erreur"), null);
-    await busy({ onError: this.onError, errorBox: byId("kdbx-erreur"), quiet: "cancelled" }, async () => {
-      this.showKdbxKey(await api.chooseKdbxKeyFile());
-      byId("kdbx-mdp").focus();
-    });
-  }
-
-  async clearKdbxKey() {
-    await busy({ onError: this.onError, errorBox: byId("kdbx-erreur") }, async () => {
-      await api.clearKdbxKeyFile();
-      this.showKdbxKey("");
-    });
-  }
-
-  async importKdbx() {
-    const pw = /** @type {HTMLInputElement} */ (byId("kdbx-mdp"));
-    const button = /** @type {HTMLButtonElement} */ (byId("kdbx-importer"));
-    const error = byId("kdbx-erreur");
-    showError(error, null);
-    button.disabled = true;
-    button.textContent = t("import.running");
-    try {
-      const r = await api.importKdbx(pw.value);
-      pw.value = "";
-      /** @type {HTMLDialogElement} */ (byId("dialogue-kdbx")).close();
-      /** @type {string[]} */
-      const lines = [r.imported === 0 ? t("import.none") : tp("import.imported", r.imported)];
-      /** @type {[number, string][]} */
-      const notes = [
-        [r.empty, "import.kdbxEmpty"],
-        [r.recycled, "import.kdbxRecycled"],
-        [r.refused, "import.kdbxRefused"],
-        [r.attachments, "import.kdbxAttachments"],
-        [r.history, "import.kdbxHistory"],
-        [r.custom_skipped, "import.kdbxCustom"],
-        [r.totp, "import.kdbxTotp"],
-      ];
-      // i18n-keys: import.kdbx
-      for (const [n, key] of notes) if (n) lines.push(tp(key, n));
-      const box = byId("import-resultat");
-      box.replaceChildren(...lines.map((t) => h("p", { text: t })));
-      box.hidden = false;
-      this.onImported();
-    } catch (e) {
-      const err = asApiError(e);
-      pw.value = "";
-      if (!this.onError(err)) {
-        showError(error, err.message);
-        pw.focus();
-      }
-    } finally {
-      button.disabled = !byId("kdbx-fichier").textContent;
-      button.textContent = t("common.import");
-    }
-  }
-
   /** @param {import("./api.js").Status} s */
   render(s) {
     byId("reglage-version").textContent = s.core_version;
@@ -1013,37 +863,5 @@ export class SettingsView {
         ]),
       ),
     );
-  }
-
-  async importCsv() {
-    const box = byId("import-resultat");
-    box.hidden = true;
-    const button = /** @type {HTMLButtonElement} */ (byId("import-csv"));
-    button.disabled = true;
-    try {
-      const r = await api.importCsv();
-      /** @type {string[]} */
-      const lines = [r.imported === 0 ? t("import.none") : tp("import.imported", r.imported)];
-      if (r.empty) lines.push(tp("import.csvEmpty", r.empty));
-      if (r.refused_lines.length) {
-        const shown = r.refused_lines.slice(0, 20).join(", ");
-        const more = r.refused_lines.length > 20 ? "…" : "";
-        lines.push(t("import.csvRefused", { lines: `${shown}${more}` }));
-      }
-      if (r.totp_skipped) lines.push(tp("import.csvTotp", r.totp_skipped));
-      lines.push(t("import.csvDelete"));
-      box.replaceChildren(...lines.map((t) => h("p", { text: t })));
-      box.hidden = false;
-      this.onImported();
-    } catch (e) {
-      const err = asApiError(e);
-      if (err.code === "cancelled") return;
-      if (!this.onError(err)) {
-        box.replaceChildren(h("p", { text: err.message }));
-        box.hidden = false;
-      }
-    } finally {
-      button.disabled = false;
-    }
   }
 }

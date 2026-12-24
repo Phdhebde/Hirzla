@@ -27,13 +27,17 @@ extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 
 2. Sur la page de connexion, cliquez sur l'icône Hirzla (ou `Alt+Maj+H`). La fenêtre affiche
    l'origine exacte de la page et les identifiants enregistrés pour elle.
 3. Cliquez sur un identifiant : il est rempli dans les champs visibles du document principal.
-4. **Enregistrer l'identifiant saisi** : après avoir tapé un identifiant dans la page, propose
+   Au clavier : flèches pour choisir, Entrée pour remplir ; tapez quelques lettres pour chercher
+   dans les identifiants de ce site.
+4. **Enregistrer l'identifiant saisi** (`Alt+E`) : après avoir tapé un identifiant dans la page, propose
    de l'enregistrer pour cette origine (titre et nom d'utilisateur modifiables, confirmation).
    Un identifiant existant n'est pas remplacé : modifiez-le dans l'application.
-5. **Générateur** : mot de passe tiré par le noyau ; **Utiliser sur cette page** le place dans
+5. **Générer un mot de passe** (`Alt+G`) : mot de passe tiré par le noyau ; **Utiliser sur cette page** le place dans
    les champs « nouveau mot de passe » visibles (et leur confirmation), puis propose de
    l'enregistrer.
-6. **Verrouiller** verrouille le coffre pour tous les clients.
+6. **Clés d'accès** (`Alt+K`) : active ou désactive ce mode ; le navigateur demande alors son
+   autorisation.
+7. **Verrouiller** (`Alt+L`) verrouille le coffre pour tous les clients.
 
 ## Règles de remplissage
 
@@ -321,7 +325,9 @@ Désactivées par défaut. **Activer** dans la fenêtre Hirzla (section « Clés
    (`permissions.onAdded`) ;
 3. à chaque création ou connexion, une fenêtre de Hirzla (`passkey.html`) montre le site, tel
    que le navigateur le donne, et le ou les comptes ; rien n'est demandé au noyau avant un
-   clic. « Utiliser un autre appareil » rend la main à l'authentificateur du navigateur ;
+   clic. « Utiliser un autre appareil » ferme cette fenêtre, attend que la page ait repris le
+   focus (sans lui, le navigateur refuse la demande), puis rend la main à
+   l'authentificateur du navigateur ;
    fermer la fenêtre refuse.
 
 | Règle | Où elle est vérifiée |

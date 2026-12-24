@@ -4,9 +4,10 @@
 //! is started, is the business of [`crate::vaults`].
 
 use hirzla_core::client::Client;
+use hirzla_core::folders::proto::{FolderReply, FolderRequest};
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
 use hirzla_core::org::proto::{OrgReply, OrgRequest};
-use hirzla_core::proto::ErrorReply;
+use hirzla_core::proto::{ErrorCode, ErrorReply};
 use hirzla_core::proto::{Reply, Request};
 use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
@@ -62,6 +63,21 @@ impl CoreLink {
         self.client
             .call_methods(request)?
             .map_err(|(code, wait)| MobileError::Method(code, wait))
+    }
+
+    /// Sends a request of the folder family (`docs/api-locale.md` § 20, ADR 0076).
+    ///
+    /// # Errors
+    /// [`MobileError`]; a folder the vault refuses is [`MobileError::Invalid`], in words that
+    /// say why it may be.
+    pub fn call_folder(&mut self, request: &FolderRequest) -> Result<FolderReply, MobileError> {
+        self.client.call_folder(request)?.map_err(|code| {
+            if code == ErrorCode::InvalidInput {
+                MobileError::Invalid("invalid.folder")
+            } else {
+                MobileError::Refused(ErrorReply::new(code))
+            }
+        })
     }
 
     /// Sends a request of the TOTP family (`docs/api-locale.md`, ADR 0078).

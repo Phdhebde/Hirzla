@@ -2585,12 +2585,12 @@ l'interface et le processus tenaient du précédent (fiche affichée, presse-pap
 passe généré, fichiers choisis en attente) ; il ne verrouille ni ne déverrouille rien :
 chaque coffre se verrouille seul (ADR 0085 § 5).
 
-**Sélecteur.** Avec au moins deux coffres inscrits, une barre montre chaque coffre sur tous
-les écrans : alias, état (ouvert, verrouillé, à créer, indisponible), coffre actif. L'alias
+**Sélecteur.** Avec au moins deux coffres inscrits, le menu en haut à gauche montre
+chaque coffre, et une barre le fait sur l'écran de déverrouillage : alias, état (ouvert, verrouillé, à créer, indisponible), coffre actif. L'alias
 vient du registre : il est lisible sans déverrouiller (§ 25.1).
 
-**Recherche commune.** L'accès rapide (Ctrl+K) interroge, en plus du coffre actif, chaque
-**autre coffre ouvert** dès qu'un texte est saisi : `List` avec la recherche, corbeille
+**Recherche commune.** Depuis l'accueil de la liste, la recherche interroge, en plus du coffre
+actif, chaque **autre coffre ouvert** dès qu'un texte est saisi : `List` avec la recherche, corbeille
 exclue, au plus 8 résultats par coffre. Chaque résultat porte l'alias de son coffre ; le
 choisir rend ce coffre actif puis montre la fiche. Un coffre verrouillé n'est ni interrogé ni
 déverrouillé ; un noyau qui ne répond pas est passé sous silence. Cette recherche est une
@@ -2807,6 +2807,11 @@ coffres (ADR 0085 § 6). Le contrôle du certificat de l'APK par le noyau (ADR 0
 reste à écrire pour une version de livraison.
 
 Journal : rien de nouveau ; ni alias, ni chemin, ni identifiant.
+
+**Dossiers.** L'application lit et modifie les dossiers du coffre actif avec la famille « dossiers »
+existante (§ 20 : `FolderTree`, `FolderCreate`, `SecretMove`), et ajoute un identifiant dans un dossier avec
+`CreateIn` (§ 28) : le protocole ne change pas. Un déplacement ne change jamais de casier.
+Code : `apps/mobile/src-tauri/src/folders.rs`.
 
 ## 26. Supprimer un coffre (version 17)
 
@@ -3030,7 +3035,7 @@ récente. Un client antérieur l'affiche comme une erreur inconnue, sans ouvrir 
   une clé ou une section en double, une ligne hors section ou sans `=`, et un fichier sans
   section sont refusés avec le numéro de la ligne ; rien n'est envoyé. Une section vide est
   permise (aucune contrainte pour ce type). Un type absent du fichier n'a pas de règles.
-- **Application de poste, Android, iOS** : écran « Organisation » (page Serveur sur le poste,
+- **Application de poste, Android, iOS** : écran « Organisation » (sa propre page sur le poste,
   Réglages sur un téléphone), présent seulement si un serveur est joint : type du compte et
   échéance, alertes, identifiant et empreinte du casier de politique, confirmation (202),
   règles appliquées (200). Pour un `Owner` du casier de politique : types des comptes (203,

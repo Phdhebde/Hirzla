@@ -8,7 +8,66 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
-## [Non publié]
+## [2.5.0] — 2026-12-24
+
+La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la
+section [2.4.0] de `CHANGELOG.md` (fichiers joints, serveur, organisation, correctifs).
+
+### À lire avant de mettre à jour
+
+- **Mettez à jour tous les postes d'un casier partagé** avant d'y ajouter un fichier joint ou d'y
+  enregistrer une application. Le format du coffre passe en version 5 à la première liaison
+  d'application et en version 6 au premier fichier joint ajouté. Ce passage est **sans retour** :
+  une version 2.3.0 ou antérieure n'ouvre plus ce coffre. Un coffre sans l'un ni l'autre garde
+  sa version. Faites une sauvegarde avant la mise à jour.
+- **Serveur** : mettez à jour `hirzla-audit-verify` en même temps que `hirzlad`, et prévoyez
+  l'archivage des journaux d'audit fermés, que le serveur ne supprime jamais.
+- **Scripts** : un nouveau mot de passe maître de moins de 12 caractères est refusé, et le texte
+  de certains messages de `hirzla` a changé ; les codes de sortie restent les mêmes.
+- Les écrans « Organisation » et l'ouverture par le code QR sur Android n'ont pas encore été
+  essayés sur un téléphone réel.
+
+### Application de bureau
+
+- **Nouvel écran principal.** La recherche garde le clavier ; casiers, dossiers et secrets se
+  parcourent dans une seule liste, avec la fiche ou le contenu du dossier à droite. La barre
+  latérale et la page d'accueil disparaissent.
+- **Raccourcis clavier.** Une page les montre tous et permet de les changer ; un dossier ou un
+  secret peut recevoir le sien. **Ctrl+K** (Cmd+K) ouvre maintenant les actions sur la ligne
+  choisie ; la recherche se fait dans la liste.
+- Réglage « Animations » : discrètes, partout ou aucune. Boutons moins arrondis.
+- **Serveur, Organisation, Import et Historique en rubriques.** Les noms des rubriques sont à
+  gauche, une seule s'affiche à droite, et tout se parcourt aux flèches. Un repère signale la
+  rubrique qui attend une action ; « Voir le détail », dans le bandeau d'alerte, y mène.
+- **Organisation** a sa propre page (**Alt+O**) ; elle était dans la page Serveur. Une règle
+  changée et pas encore proposée porte la mention « modifié ».
+- **Import** a sa propre page (**Alt+I**), une rubrique par provenance ; il était dans les
+  réglages. Quitter une rubrique efface le mot de passe saisi.
+- **Historique** d'un secret et **quarantaine** d'un casier s'affichent dans la page, sans
+  fenêtre par-dessus.
+
+### Application Android
+
+- **Casiers et dossiers.** La liste se parcourt par casier puis par dossier, avec le chemin et la
+  recherche en bas de l'écran. On peut créer un dossier, ranger un nouvel identifiant dans le
+  dossier affiché et déplacer un secret dans son casier.
+- **Fiche d'un secret** dans un panneau qui se ferme d'un glissement ou par le geste retour. Une
+  note, une clé SSH ou un certificat a ses propres champs. Boutons moins arrondis.
+- Écran « Organisation » : les comptes sans type publié passent en tête, et le type de compte se
+  choisit par boutons dans la politique.
+
+### Extension navigateur
+
+- **Recherche dans les identifiants du site**, et parcours au clavier : flèches pour choisir,
+  Entrée pour remplir. **Alt+E** enregistre l'identifiant saisi, **Alt+G** génère un mot de passe,
+  **Alt+K** ouvre les clés d'accès, **Alt+L** verrouille le coffre.
+- Le générateur, l'enregistrement et les clés d'accès ont chacun leur écran. Les autorisations
+  demandées au navigateur ne changent pas.
+- Fenêtre des clés d'accès : les flèches choisissent le compte, et le premier est choisi à
+  l'ouverture.
+- Correctif : « Utiliser un autre appareil » échouait dans Firefox et ses dérivés (Zen), sans
+  proposer la clé de sécurité. L'extension ferme maintenant sa fenêtre et rend le focus à la page
+  avant de passer la main au navigateur.
 
 ## [2.4.0] — 2026-12-23
 

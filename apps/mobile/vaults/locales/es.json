@@ -8,6 +8,8 @@
   "invalid.autofill_nothing": "Este secreto no tiene nada que introducir en este formulario.",
   "invalid.autofill_unconfirmed": "Este secreto no está guardado para este destino: confirme el autocompletado.",
   "invalid.command": "Comando no reconocido.",
+  "invalid.folder": "Operación rechazada: nombre de carpeta no válido (de 1 a 255 bytes, sin caracteres de control), carpeta colocada dentro de sí misma, más de 32 niveles o de 2048 carpetas, o escritura no permitida en este casillero.",
+  "invalid.folder_name": "Nombre de carpeta no válido: de 1 a 255 bytes, sin caracteres de control.",
   "invalid.id": "Identificador no válido.",
   "invalid.language": "Idioma no disponible.",
   "invalid.length_range": "La longitud debe estar entre 8 y 128 caracteres.",
