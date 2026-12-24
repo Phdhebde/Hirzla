@@ -2,6 +2,8 @@
 // DOM helpers. Text always goes through textContent: nothing from the vault is ever parsed
 // as HTML.
 
+import { still } from "./motion.js";
+
 /**
  * @template {HTMLElement} T
  * @param {string} id
@@ -231,7 +233,7 @@ export function confirmCopy(button) {
   const swap = (/** @type {string} */ href) => {
     use.setAttribute("href", href);
     button.classList.toggle("copie", href === "#i-coche");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still()) return;
     svg.animate(
       [
         { opacity: 0.3, filter: "blur(2px)", transform: "scale(0.85)" },
@@ -241,6 +243,11 @@ export function confirmCopy(button) {
     );
   };
   swap("#i-coche");
+  // The row copied lights up for a moment, whatever copied it.
+  const row = button.closest(".champ-fiche");
+  row?.classList.remove("fait");
+  void row?.getBoundingClientRect();
+  row?.classList.add("fait");
   button.dataset.minuteurCopie = String(
     window.setTimeout(() => {
       swap(back);

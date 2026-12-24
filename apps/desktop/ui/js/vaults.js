@@ -22,7 +22,13 @@ const STATES = {
 /**
  * @typedef {object} VaultBarHooks
  * @property {(id: string) => void} onPick  The user chose another vault.
+ * @property {(vaults: VaultInfo[]) => void} onVaults  The vaults, or their states, changed.
  */
+
+/** Shape of a state and key of its wording. @param {string} state */
+export function shapeOf(state) {
+  return STATES[state] ?? STATES.unavailable;
+}
 
 export class VaultBar {
   /** @param {VaultBarHooks} hooks */
@@ -75,6 +81,7 @@ export class VaultBar {
     const key = JSON.stringify(this.vaults);
     if (key === this.shown) return;
     this.shown = key;
+    this.hooks.onVaults(this.vaults);
     this.nav.hidden = !this.multiple;
     document.body.classList.toggle("plusieurs-coffres", this.multiple);
     if (!this.multiple) {
@@ -84,7 +91,7 @@ export class VaultBar {
     const focused = document.activeElement?.getAttribute("data-coffre");
     this.list.replaceChildren(
       ...this.vaults.map((v) => {
-        const [shape, wordKey] = STATES[v.state] ?? STATES.unavailable;
+        const [shape, wordKey] = shapeOf(v.state);
         // i18n-keys: vaults.state.
         const word = t(wordKey);
         return h("li", {}, [

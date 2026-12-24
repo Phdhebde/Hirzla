@@ -117,4 +117,5 @@ export function when(ms) {
  * @property {() => Promise<void>} onChanged  The lockers may have changed: refresh the list.
  * @property {(status: ServerStatus | null) => void} onStatus  New state of the server mode.
  * @property {() => void} onShow  Show the server view.
+ * @property {(id: string) => void} onNewLocker  A shared locker was created: show it.
  */

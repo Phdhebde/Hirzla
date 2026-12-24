@@ -10,6 +10,7 @@
 import { api } from "./api.js";
 import { announce, asApiError, busy, byId, h, showError } from "./dom.js";
 import { t } from "./i18n.js";
+import { still } from "./motion.js";
 import { profileName } from "./generator.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
@@ -383,7 +384,7 @@ export class SecretForm {
       const out = byId("generateur-rapide-valeur");
       out.textContent = this.generated;
       out.animate([{ opacity: 0.4, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0)" }], {
-        duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180,
+        duration: still() ? 0 : 180,
         easing: "cubic-bezier(0.23, 1, 0.32, 1)",
       });
       byId("generateur-rapide-force").textContent = t("form.entropy", { n: Math.floor(r.strength.entropy_millibits / 1000) });

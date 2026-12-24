@@ -90,14 +90,26 @@ versionnés : la construction ne les régénère pas.
 
 ## Clavier
 
+La recherche garde le clavier : on tape pour chercher, les flèches choisissent une ligne, Entrée
+fait l'action écrite en bas à droite. Sur macOS, Cmd remplace Ctrl.
+
 | Touche | Action |
 | --- | --- |
-| Ctrl+F (Cmd+F) | Filtrer la liste |
-| Ctrl+K (Cmd+K) | Palette : aller à un secret ou à une action, Ctrl+Entrée copie le mot de passe |
-| Ctrl+N | Nouveau secret |
-| Ctrl+G | Générateur |
+| Entrée | Copier le mot de passe du secret choisi, ou ouvrir le casier ou le dossier |
+| Flèche droite, flèche gauche | Entrer dans un dossier, remonter |
+| Ctrl+K | Actions sur la ligne choisie, avec leurs raccourcis (aussi par un clic droit) |
+| Ctrl+I, Ctrl+Maj+O, Ctrl+Maj+V | Copier l'identifiant, copier le code TOTP, révéler |
+| Ctrl+E, Ctrl+Maj+M, Ctrl+D | Modifier, déplacer, favori |
+| Ctrl+N, Alt+D | Nouveau secret, nouveau dossier |
+| Alt+C, Alt+F, Alt+T, Alt+B | Casiers, favoris, tous les secrets, corbeille |
+| Ctrl+G, Alt+S, Alt+I, Ctrl+virgule | Générateur, serveur, import, réglages |
+| Alt+1 à Alt+9 | Passer à un autre coffre |
 | Ctrl+L | Verrouiller |
-| Flèches, Début, Fin | Parcourir la liste ; Entrée va à la fiche |
-| Échap | Fermer une fenêtre, vider la recherche |
+| Ctrl+Maj+K | Tous les raccourcis, pour les voir et les changer |
+| Échap | Fermer, vider la recherche, puis remonter ou revenir à la liste |
+
+Chaque raccourci se change, et un dossier ou un secret peut recevoir le sien. Ces raccourcis sont
+gardés sur le poste avec les préférences d'affichage : ils ne contiennent que des identifiants,
+jamais un titre. La liste des commandes est dans `ui/js/commands.js`.
 
 Tout le reste se fait à la tabulation ; le focus est toujours visible.

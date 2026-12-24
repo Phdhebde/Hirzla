@@ -10,6 +10,16 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Application de bureau
+
+- **Nouvel écran principal.** La recherche garde le clavier ; casiers, dossiers et secrets se
+  parcourent dans une seule liste, avec la fiche ou le contenu du dossier à droite. La barre
+  latérale et la page d'accueil disparaissent.
+- **Raccourcis clavier.** Une page les montre tous et permet de les changer ; un dossier ou un
+  secret peut recevoir le sien. **Ctrl+K** (Cmd+K) ouvre maintenant les actions sur la ligne
+  choisie ; la recherche se fait dans la liste.
+- Réglage « Animations » : discrètes, partout ou aucune. Boutons moins arrondis.
+
 ## [2.4.0] — 2026-12-23
 
 ### À lire avant de mettre à jour
