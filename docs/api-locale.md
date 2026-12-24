@@ -2585,12 +2585,12 @@ l'interface et le processus tenaient du précédent (fiche affichée, presse-pap
 passe généré, fichiers choisis en attente) ; il ne verrouille ni ne déverrouille rien :
 chaque coffre se verrouille seul (ADR 0085 § 5).
 
-**Sélecteur.** Avec au moins deux coffres inscrits, une barre montre chaque coffre sur tous
-les écrans : alias, état (ouvert, verrouillé, à créer, indisponible), coffre actif. L'alias
+**Sélecteur.** Avec au moins deux coffres inscrits, le menu en haut à gauche montre
+chaque coffre, et une barre le fait sur l'écran de déverrouillage : alias, état (ouvert, verrouillé, à créer, indisponible), coffre actif. L'alias
 vient du registre : il est lisible sans déverrouiller (§ 25.1).
 
-**Recherche commune.** L'accès rapide (Ctrl+K) interroge, en plus du coffre actif, chaque
-**autre coffre ouvert** dès qu'un texte est saisi : `List` avec la recherche, corbeille
+**Recherche commune.** Depuis l'accueil de la liste, la recherche interroge, en plus du coffre
+actif, chaque **autre coffre ouvert** dès qu'un texte est saisi : `List` avec la recherche, corbeille
 exclue, au plus 8 résultats par coffre. Chaque résultat porte l'alias de son coffre ; le
 choisir rend ce coffre actif puis montre la fiche. Un coffre verrouillé n'est ni interrogé ni
 déverrouillé ; un noyau qui ne répond pas est passé sous silence. Cette recherche est une

@@ -98,6 +98,7 @@ export class ServerView {
     this.lockerDialog = new LockerDialog(hooks, async (id) => {
       await this.refresh();
       await this.hooks.onChanged();
+      this.hooks.onNewLocker(id);
       return id;
     });
     this.approvals = new ApprovalsCard(hooks, () => void this.refresh());
@@ -159,9 +160,7 @@ export class ServerView {
       e.preventDefault();
       void this.saveName();
     });
-    for (const id of ["casiers-nouveau", "bouton-casier-partage"]) {
-      byId(id).addEventListener("click", () => this.lockerDialog.open());
-    }
+    byId("casiers-nouveau").addEventListener("click", () => this.newLocker());
     /** @type {string | null} Device found by its code, waiting for approval (ADR 0081). */
     this.enrolDevice = null;
     byId("form-appareil").addEventListener("submit", (e) => {
@@ -472,6 +471,16 @@ export class ServerView {
     });
   }
 
+  /** Whether this device is joined to a server whose fingerprint was confirmed. */
+  get verified() {
+    return !!this.status?.joined && !!this.status.verified;
+  }
+
+  /** Creates a shared locker. */
+  newLocker() {
+    this.lockerDialog.open();
+  }
+
   render() {
     const s = this.status;
     const joined = !!s?.joined;
@@ -483,7 +492,6 @@ export class ServerView {
     byId("serveur-appareil").hidden = !verified;
     byId("serveur-appareils").hidden = !verified;
     byId("bouton-synchroniser").hidden = !verified;
-    byId("bouton-casier-partage").hidden = !verified;
     /** @type {HTMLButtonElement} */ (byId("bouton-synchroniser")).disabled = this.syncing;
     /** @type {HTMLButtonElement} */ (byId("connexion-synchroniser")).disabled = this.syncing;
     this.renderPill();

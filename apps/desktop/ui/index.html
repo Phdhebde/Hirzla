@@ -48,6 +48,15 @@
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
     <symbol id="i-synchro" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></symbol>
     <symbol id="i-historique" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4l3 2"/></symbol>
+    <symbol id="i-bas" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-haut" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-retour" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-modifier" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+    <symbol id="i-dossier-plus" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3zM12 11v5M9.5 13.5h5"/></symbol>
+    <symbol id="i-volet" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM14 5v14"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
     <symbol id="i-membres" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></symbol>
   </svg>
   <template id="gabarit-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-secret"/></svg></template>
@@ -208,26 +217,27 @@
     </form>
   </main>
 
-  <!-- The open vault. -->
+  <!-- The open vault: one bar, the list and what is chosen in it, one line of status. Every
+       action has a command (commands.js), so everything works from the keyboard. -->
   <div id="ecran-coffre" class="ecran coffre" data-ecran="coffre" hidden>
     <header class="barre">
-      <div class="marque">
-        <span class="symbole" aria-hidden="true"></span>
-        <span class="logotype">HIRZLA</span>
+      <button data-i18n-attr="title:vaults.menu" id="bouton-coffre" class="selecteur" type="button" title="Coffres et sections" aria-haspopup="dialog"><span id="coffre-marque" class="coffre-marque" aria-hidden="true"></span><span id="coffre-nom" class="selecteur-nom"></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-bas"/></svg></button>
+      <!-- On the list: the path, the search, the filter by type. -->
+      <nav data-i18n-attr="aria-label:nav.path" id="fil" class="fil" aria-label="Emplacement"></nav>
+      <div id="barre-recherche" class="recherche" role="search">
+        <label id="recherche-libelle" for="recherche" class="visuellement-cache"></label>
+        <input id="recherche" type="text" role="combobox" aria-expanded="true" aria-controls="liste-secrets" aria-autocomplete="list"
+               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256">
+        <label data-i18n="list.typeGroup" for="filtre-type" class="visuellement-cache">Type de secret</label>
+        <select id="filtre-type" class="filtre-type"></select>
       </div>
-      <div class="recherche" role="search">
-        <label data-i18n="header.searchLabel" for="recherche" class="visuellement-cache">Rechercher un secret</label>
-        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
-        <input data-i18n-attr="placeholder:header.filter" id="recherche" class="saisie" type="search" placeholder="Filtrer la liste" autocomplete="off"
-               spellcheck="false" maxlength="256">
-        <button data-i18n-attr="title:header.paletteTitle" id="bouton-palette" class="touche" type="button" title="Aller à un secret ou à une action (Ctrl+K)">Ctrl K</button>
+      <!-- On a page: back to the list, and the name of the page. -->
+      <div id="barre-page" class="barre-page" hidden>
+        <button data-i18n-attr="aria-label:header.back;title:header.back" id="bouton-retour" class="bouton bouton-icone bouton-discret" type="button" aria-label="Revenir aux secrets" title="Revenir aux secrets"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-retour"/></svg></button>
+        <span id="barre-titre" class="barre-titre" aria-hidden="true"></span>
       </div>
-      <button data-i18n-attr="title:header.newTitle" id="bouton-nouveau" class="bouton bouton-principal" type="button" title="Nouveau secret (Ctrl+N)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="common.newSecret" class="libelle">Nouveau secret</span></button>
-      <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlocked" id="etat-coffre-texte">Coffre ouvert</span><span id="etat-coffre-delai" class="etat-delai"></span></p>
-      <button data-i18n-attr="title:header.serverState" id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
-              title="Voir l'état de la connexion au serveur"></button>
-      <button data-i18n-attr="aria-label:header.sync" id="bouton-synchroniser" class="bouton bouton-secondaire" type="button" aria-label="Synchroniser" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg><span data-i18n="header.sync" class="libelle">Synchroniser</span></button>
-      <button data-i18n-attr="title:header.lockTitle" id="bouton-verrouiller" class="bouton bouton-secondaire" type="button" title="Verrouiller (Ctrl+L)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg><span data-i18n="header.lock" class="libelle">Verrouiller</span></button>
+      <button data-i18n-attr="aria-label:common.newSecret" id="bouton-nouveau" class="bouton bouton-icone" type="button" aria-label="Nouveau secret"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+      <button data-i18n-attr="aria-label:header.lock" id="bouton-verrouiller" class="bouton bouton-icone" type="button" aria-label="Verrouiller"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg></button>
     </header>
 
     <!-- Server mode alerts: suspect key log, alerts about your keys, lost access, unconfirmed
@@ -241,125 +251,64 @@
       <button data-i18n="header.bannerDetails" id="bandeau-voir" class="bouton bouton-secondaire bouton-petit" type="button">Voir le détail</button>
     </div>
 
-    <nav data-i18n-attr="aria-label:nav.sections" class="navigation" aria-label="Sections">
-      <h2 data-i18n="common.vault" class="nav-titre">Coffre</h2>
-      <ul class="nav-liste">
-        <li><button class="nav-lien" type="button" data-vue="accueil" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-accueil"/></svg><span data-i18n="nav.home" class="nav-nom">Accueil</span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="tous"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span data-i18n="common.allSecrets" class="nav-nom">Tous les secrets</span><span class="compte" id="compte-tous" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="favoris"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span data-i18n="common.favorites" class="nav-nom">Favoris</span><span class="compte" id="compte-favoris" aria-hidden="true"></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="secrets" data-filtre="corbeille"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span data-i18n="nav.trash" class="nav-nom">Corbeille</span></button></li>
-      </ul>
-      <h2 data-i18n="common.lockers" class="nav-titre" id="titre-casiers">Casiers</h2>
-      <ul id="liste-casiers" class="nav-liste" aria-labelledby="titre-casiers"></ul>
-      <button id="bouton-casier-partage" class="nav-lien nav-action" type="button" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="nav.newSharedLocker" class="nav-nom">Nouveau casier partagé…</span></button>
-      <h2 data-i18n="nav.tools" class="nav-titre">Outils</h2>
-      <ul class="nav-liste">
-        <li><button data-i18n-attr="title:nav.generatorTitle" class="nav-lien" type="button" data-vue="generateur" title="Générateur (Ctrl+G)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg><span data-i18n="common.generator" class="nav-nom">Générateur</span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="serveur"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-serveur"/></svg><span data-i18n="common.server" class="nav-nom">Serveur</span><span class="compte compte-alerte" id="compte-serveur" hidden></span></button></li>
-        <li><button class="nav-lien" type="button" data-vue="reglages"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-reglages"/></svg><span data-i18n="common.settings" class="nav-nom">Réglages</span><span data-i18n="update.mark" data-i18n-attr="title:update.markTitle" class="compte" id="compte-maj" title="Une nouvelle version de Hirzla est disponible" hidden>Mise à jour</span></button></li>
-      </ul>
-    </nav>
-
-    <!-- Home: where the vault opens. Getting started (until done or hidden), favourites,
-         lockers. Built by home.js from the listing; nothing secret is shown here. -->
-    <main id="vue-accueil" class="vue vue-page vue-large accueil" data-vue="accueil">
-      <header class="accueil-entete">
-        <h1 data-i18n="home.hello" id="accueil-titre" class="titre-accueil" tabindex="-1">Bonjour</h1>
-        <p id="accueil-resume" class="texte-secondaire"></p>
-      </header>
-
-      <section id="accueil-demarrer" class="accueil-bloc" aria-labelledby="accueil-demarrer-titre" hidden>
-        <div class="accueil-bloc-entete">
-          <h2 data-i18n="home.start" id="accueil-demarrer-titre" class="titre-bloc">Bien démarrer</h2>
-          <span id="accueil-progression" class="texte-secondaire"></span>
-          <button data-i18n="common.hide" id="accueil-masquer" class="lien accueil-masquer" type="button">Masquer</button>
-        </div>
-        <ul id="accueil-etapes" class="cartes-demarrer"></ul>
-      </section>
-
-      <section id="accueil-vide" class="accueil-vide" aria-labelledby="accueil-vide-titre" hidden>
-        <span class="vignette vignette-grande" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-secret"/></svg></span>
-        <h2 data-i18n="home.empty" id="accueil-vide-titre" class="titre-bloc">Votre coffre est vide</h2>
-        <p data-i18n="home.emptyText" class="texte-secondaire">Créez un premier secret, ou importez ceux d'un autre gestionnaire.</p>
-        <div class="ligne-actions">
-          <button id="accueil-vide-creer" class="bouton bouton-principal" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="common.newSecret">Nouveau secret</span></button>
-          <button data-i18n="home.importMore" id="accueil-vide-importer" class="bouton bouton-secondaire" type="button">Importer…</button>
-        </div>
-      </section>
-
-      <section id="accueil-favoris-bloc" class="accueil-bloc" aria-labelledby="accueil-favoris-titre" hidden>
-        <div class="accueil-bloc-entete">
-          <h2 data-i18n="common.favorites" id="accueil-favoris-titre" class="titre-bloc">Favoris</h2>
-          <button data-i18n="home.seeAll" id="accueil-favoris-tout" class="lien" type="button">Tout voir</button>
-        </div>
-        <ul id="accueil-favoris" class="cartes-secrets"></ul>
-      </section>
-
-      <section id="accueil-casiers-bloc" class="accueil-bloc" aria-labelledby="accueil-casiers-titre" hidden>
-        <div class="accueil-bloc-entete">
-          <h2 data-i18n="common.lockers" id="accueil-casiers-titre" class="titre-bloc">Casiers</h2>
-        </div>
-        <ul id="accueil-casiers" class="cartes-casiers"></ul>
-      </section>
-    </main>
-
-    <!-- Secrets: list and record. -->
-    <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets" hidden>
+    <!-- Lockers, folders and secrets, driven from the search field; what is chosen on the right. -->
+    <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets">
       <section class="colonne-liste" aria-labelledby="liste-titre">
-        <div class="entete-liste">
-          <h1 data-i18n="common.allSecrets" id="liste-titre" class="titre-section" tabindex="-1">Tous les secrets</h1>
-          <span id="liste-compte" class="compte-liste"></span>
+        <h1 id="liste-titre" class="visuellement-cache" tabindex="-1"></h1>
+        <div id="liste-place" class="entete-place" hidden>
+          <p class="entete-place-texte"><span id="liste-compte"></span> <span id="liste-casier-role"></span></p>
+          <button data-i18n="list.members" id="liste-membres" class="bouton bouton-secondaire bouton-petit" type="button">Membres et rôles</button>
+          <button data-i18n-attr="aria-label:list.newFolder;title:list.newFolder" id="dossier-nouveau" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Nouveau dossier" title="Nouveau dossier"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier-plus"/></svg></button>
         </div>
-        <div data-i18n-attr="aria-label:list.typeGroup" id="filtres-types" class="filtres" role="group" aria-label="Type de secret">
-          <button class="filtre" type="button" data-type="" aria-pressed="true"><span data-i18n="list.typeAll">Tout</span> <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="password"><span data-i18n="list.typePasswords">Mots de passe</span> <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="ssh_key"><span data-i18n="list.typeSshKeys">Clés SSH</span> <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="connexion"><span data-i18n="list.typeConnections">Connexions</span> <span class="filtre-compte"></span></button>
-          <button class="filtre" type="button" data-type="note"><span data-i18n="common.notes">Notes</span> <span class="filtre-compte"></span></button>
-        </div>
-        <div id="liste-casier-partage" class="entete-casier" hidden>
-          <p id="liste-casier-role" class="texte-secondaire"></p>
-          <button id="liste-membres" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-membres"/></svg><span data-i18n="list.members">Membres et rôles</span></button>
-        </div>
-        <div id="liste-dossier" class="entete-casier entete-dossier" hidden>
-          <p id="liste-dossier-chemin" class="texte-secondaire"></p>
-          <div class="ligne-actions">
-            <button id="dossier-nouveau" class="bouton bouton-secondaire bouton-petit" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="list.newFolder">Nouveau dossier</span></button>
-            <button data-i18n="common.rename" id="dossier-renommer" class="bouton bouton-secondaire bouton-petit" type="button">Renommer</button>
-            <button data-i18n="common.move" id="dossier-deplacer" class="bouton bouton-secondaire bouton-petit" type="button">Déplacer…</button>
-            <button data-i18n="list.deleteFolder" id="dossier-supprimer" class="bouton bouton-secondaire bouton-petit" type="button">Supprimer…</button>
+        <div class="defile">
+          <ul id="liste-secrets" class="liste-secrets" role="listbox" aria-labelledby="liste-titre"></ul>
+          <div id="liste-vide" class="vide" hidden>
+            <p id="liste-vide-texte"></p>
+            <div class="ligne-actions">
+              <button data-i18n="common.newSecret" id="vide-creer" class="bouton bouton-principal" type="button">Nouveau secret</button>
+              <button data-i18n="home.importMore" id="vide-importer" class="bouton bouton-secondaire" type="button">Importer…</button>
+            </div>
           </div>
         </div>
-        <ul id="liste-secrets" class="liste-secrets" role="listbox" aria-labelledby="liste-titre" tabindex="0"></ul>
-        <p id="liste-vide" class="vide" hidden></p>
       </section>
-      <section id="fiche" class="fiche" aria-labelledby="fiche-titre" aria-live="off">
+      <section id="fiche" class="fiche" aria-live="off">
         <div id="fiche-vide" class="vide vide-fiche">
           <span class="symbole symbole-pale" aria-hidden="true"></span>
-          <p data-i18n="record.empty">Choisissez un secret dans la liste.</p>
         </div>
-        <article id="fiche-contenu" hidden>
+        <!-- A locker, a folder, or a step of « Bien démarrer ». -->
+        <article id="apercu" aria-labelledby="apercu-titre" hidden>
           <header class="fiche-entete">
-            <span id="fiche-icone" class="vignette vignette-grande" aria-hidden="true"></span>
+            <span id="apercu-icone" class="marque-fiche" aria-hidden="true"></span>
             <div class="fiche-identite">
-              <p id="fiche-type" class="surtitre"></p>
-              <h2 id="fiche-titre" class="titre-fiche" tabindex="-1"></h2>
-            </div>
-            <div class="fiche-actions">
-              <button data-i18n-attr="aria-label:common.favorite" id="fiche-favori" class="bouton bouton-icone" type="button" aria-pressed="false" aria-label="Favori"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg></button>
-              <button data-i18n="common.edit" id="fiche-modifier" class="bouton bouton-secondaire" type="button">Modifier</button>
-              <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Restaurer</button>
-              <details id="fiche-menu" class="menu">
-                <summary data-i18n-attr="aria-label:record.more" class="bouton bouton-icone" aria-label="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></summary>
-                <div class="menu-liste">
-                  <button id="fiche-deplacer" class="menu-action" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier"/></svg><span data-i18n="common.move">Déplacer…</span></button>
-                  <button id="fiche-historique" class="menu-action" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-historique"/></svg><span data-i18n="common.history">Historique</span></button>
-                  <button id="fiche-supprimer" class="menu-action menu-danger" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span data-i18n="record.toTrash" id="fiche-supprimer-texte">Mettre à la corbeille</span></button>
-                </div>
-              </details>
+              <h2 id="apercu-titre" class="titre-fiche"></h2>
+              <p id="apercu-texte" class="texte-secondaire"></p>
             </div>
           </header>
-          <div id="fiche-principales" class="fiche-principales"></div>
+          <div id="apercu-actions" class="fiche-actions">
+            <button data-i18n="list.members" id="apercu-membres" class="bouton bouton-secondaire" type="button">Membres et rôles</button>
+            <button data-i18n="common.rename" id="apercu-renommer" class="bouton bouton-secondaire" type="button">Renommer</button>
+            <button data-i18n="common.move" id="apercu-deplacer" class="bouton bouton-secondaire" type="button">Déplacer…</button>
+            <button data-i18n="list.deleteFolder" id="apercu-supprimer" class="bouton bouton-secondaire" type="button">Supprimer…</button>
+            <button data-i18n="home.hideStart" id="apercu-masquer" class="bouton bouton-secondaire" type="button">Masquer « Bien démarrer »</button>
+          </div>
+          <ul id="apercu-contenu" class="apercu-contenu"></ul>
+        </article>
+        <article id="fiche-contenu" aria-labelledby="fiche-titre" hidden>
+          <header class="fiche-entete">
+            <span id="fiche-icone" class="marque-fiche" aria-hidden="true"></span>
+            <div class="fiche-identite">
+              <h2 id="fiche-titre" class="titre-fiche" tabindex="-1"></h2>
+              <p class="fiche-sous"><button data-i18n-attr="title:record.goToPlace" id="fiche-lieu" class="fiche-lieu" type="button" title="Aller à cet emplacement"></button> <span id="fiche-type" class="texte-secondaire"></span></p>
+            </div>
+          </header>
+          <div class="fiche-actions">
+            <button id="fiche-modifier" class="bouton bouton-secondaire" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-modifier"/></svg><span data-i18n="common.edit">Modifier</span></button>
+            <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Restaurer</button>
+            <button id="fiche-deplacer" class="bouton bouton-secondaire" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier"/></svg><span data-i18n="common.move">Déplacer…</span></button>
+            <button data-i18n-attr="aria-label:common.favorite" id="fiche-favori" class="bouton bouton-icone bouton-discret" type="button" aria-pressed="false" aria-label="Favori"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg></button>
+            <button data-i18n-attr="aria-label:record.more;title:record.more" id="fiche-menu" class="bouton bouton-icone bouton-discret" type="button" aria-haspopup="dialog" aria-label="Autres actions" title="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
+            <div id="fiche-principales" class="fiche-principales"></div>
+          </div>
           <dl id="fiche-champs" class="champs-fiche"></dl>
         </article>
       </section>
@@ -846,6 +795,19 @@
           <label class="case"><input type="radio" name="theme" value="sombre"> <span data-i18n="settings.themeDark">Sombre</span></label>
         </fieldset>
         <label class="champ">
+          <span data-i18n="settings.motion" class="champ-libelle">Animations</span>
+          <select id="reglage-animations" class="saisie" aria-describedby="reglage-animations-aide">
+            <option data-i18n="settings.motionSome" value="discretes">Discrètes</option>
+            <option data-i18n="settings.motionAll" value="partout">Partout</option>
+            <option data-i18n="settings.motionNone" value="aucune">Aucune</option>
+          </select>
+        </label>
+        <p data-i18n="settings.motionHelp" id="reglage-animations-aide" class="aide">« Discrètes » anime ce que vous faites à la souris et la confirmation d'une action ; le clavier répond sans délai. Le réglage du système qui réduit les animations reste prioritaire.</p>
+        <div class="ligne-titre">
+          <span data-i18n="command.shortcuts" class="champ-libelle">Raccourcis clavier</span>
+          <button data-i18n="settings.change" id="reglage-raccourcis" class="bouton bouton-secondaire bouton-petit" type="button">Modifier…</button>
+        </div>
+        <label class="champ">
           <span data-i18n="settings.reveal" class="champ-libelle">Durée d'affichage d'un secret révélé</span>
           <select id="reglage-revelation" class="saisie">
             <option data-i18n="settings.seconds5" value="5">5 secondes</option>
@@ -1126,6 +1088,30 @@
       </section>
       </div>
     </main>
+
+    <!-- Keyboard shortcuts: every command and its combination, each one can be changed. -->
+    <main id="vue-raccourcis" class="vue vue-page" data-vue="raccourcis" hidden>
+      <h1 data-i18n="command.shortcuts" class="titre-section" tabindex="-1">Raccourcis clavier</h1>
+      <div class="entete-raccourcis">
+        <label data-i18n="shortcuts.search" for="raccourcis-recherche" class="visuellement-cache">Chercher un raccourci</label>
+        <input data-i18n-attr="placeholder:shortcuts.search" id="raccourcis-recherche" class="saisie" type="search" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher un raccourci">
+        <button data-i18n="shortcuts.restore" id="raccourcis-retablir" class="bouton bouton-secondaire" type="button">Rétablir</button>
+      </div>
+      <div id="raccourcis-liste"></div>
+    </main>
+
+    <!-- Status, and what the keyboard does here. -->
+    <footer class="pied">
+      <p id="pied-indices" class="pied-indices" aria-hidden="true"></p>
+      <button data-i18n="update.mark" data-i18n-attr="title:update.markTitle" id="compte-maj" class="etat etat-neutre etat-bouton" type="button" title="Une nouvelle version de Hirzla est disponible" hidden>Mise à jour</button>
+      <button id="compte-serveur" class="etat etat-alerte etat-bouton" type="button" hidden></button>
+      <button data-i18n-attr="title:header.serverState" id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
+              title="Voir l'état de la connexion au serveur"></button>
+      <button data-i18n-attr="aria-label:header.sync" id="bouton-synchroniser" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Synchroniser" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg></button>
+      <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlocked" id="etat-coffre-texte">Coffre ouvert</span></p>
+      <button id="pied-principal" class="pied-action" type="button" hidden></button>
+      <button id="bouton-actions" class="pied-action" type="button" aria-haspopup="dialog"></button>
+    </footer>
   </div>
 
   <!-- Create or change a secret. -->
@@ -1712,19 +1698,30 @@
     </form>
   </dialog>
 
-  <!-- Quick access (Ctrl+K): secrets and actions, from the keyboard. -->
-  <dialog data-i18n-attr="aria-label:palette.label" id="dialogue-palette" class="dialogue palette" aria-label="Aller à un secret ou à une action">
-    <div class="palette-saisie">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
-      <label data-i18n="common.searchSecretOrAction" for="palette-recherche" class="visuellement-cache">Rechercher un secret ou une action</label>
-      <input data-i18n-attr="placeholder:common.searchSecretOrAction" id="palette-recherche" type="text" role="combobox" aria-expanded="true" aria-controls="palette-liste"
-             aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="256"
-             placeholder="Rechercher un secret ou une action">
-      <span data-i18n="palette.esc" class="touche" aria-hidden="true">Échap</span>
+  <!-- What can be done now (Ctrl+K), and the vault menu: two lists driven by the arrows. -->
+  <dialog data-i18n-attr="aria-label:actions.title" id="panneau-actions" class="panneau panneau-actions" aria-label="Actions">
+    <ul data-i18n-attr="aria-label:actions.title" id="panneau-actions-liste" class="panneau-liste" role="listbox" aria-label="Actions"></ul>
+    <label data-i18n="actions.search" for="panneau-actions-saisie" class="visuellement-cache">Chercher une action</label>
+    <input data-i18n-attr="placeholder:actions.search" id="panneau-actions-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-actions-liste"
+           aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher une action">
+  </dialog>
+  <dialog data-i18n-attr="aria-label:vaults.menu" id="panneau-coffre" class="panneau panneau-coffre" aria-label="Coffres et sections">
+    <ul data-i18n-attr="aria-label:vaults.menu" id="panneau-coffre-liste" class="panneau-liste" role="listbox" aria-label="Coffres et sections"></ul>
+    <label data-i18n="vaults.menuSearch" for="panneau-coffre-saisie" class="visuellement-cache">Chercher un coffre ou une section</label>
+    <input data-i18n-attr="placeholder:vaults.menuSearch" id="panneau-coffre-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-coffre-liste"
+           aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher un coffre ou une section">
+  </dialog>
+
+  <!-- A new shortcut, read from the keyboard. -->
+  <dialog id="dialogue-raccourci" class="dialogue dialogue-etroit dialogue-raccourci" aria-labelledby="raccourci-titre" aria-describedby="raccourci-message">
+    <h2 id="raccourci-titre" class="titre-carte"></h2>
+    <div data-i18n-attr="aria-label:shortcuts.press" id="raccourci-touches" class="touches-zone" role="textbox" tabindex="0" aria-label="Appuyez sur les touches voulues"></div>
+    <p id="raccourci-message" class="aide" aria-live="polite"></p>
+    <div class="ligne-actions">
+      <button data-i18n="shortcuts.replace" id="raccourci-remplacer" class="bouton bouton-principal" type="button" hidden>Remplacer</button>
+      <button data-i18n="common.remove" id="raccourci-retirer" class="bouton bouton-secondaire" type="button">Retirer</button>
+      <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
     </div>
-    <ul data-i18n-attr="aria-label:palette.results" id="palette-liste" class="palette-liste" role="listbox" aria-label="Résultats"></ul>
-    <p data-i18n="palette.none" id="palette-vide" class="vide" hidden>Aucun secret ni action ne correspond.</p>
-    <p class="palette-aide"><span data-i18n="palette.enter" class="touche">Entrée</span> <span data-i18n="palette.open">ouvrir</span> <span data-i18n="palette.ctrlEnter" class="touche">Ctrl Entrée</span> <span data-i18n="palette.copy">copier le mot de passe</span> <span class="touche">↑ ↓</span> <span data-i18n="palette.choose">choisir</span></p>
   </dialog>
 </body>
 </html>

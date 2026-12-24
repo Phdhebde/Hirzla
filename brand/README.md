@@ -44,18 +44,19 @@ Pas de titres de section en capitales espacées : casse normale, 13 px, texte se
 
 - **Surfaces plates.** Fond blanc en thème clair, Fonte en thème sombre, sans carte bordée autour
   des listes ni des fiches : l'espace sépare, un trait fin seulement entre colonnes. Les gris
-  pleins (`--hz-surface-2`) servent aux champs de recherche, aux disques d'icône et aux cartes.
-- **Boutons en pilule.** L'action principale d'une zone est une pilule Fonte à texte Givre
-  (inversée en thème sombre), une seule par zone. Les autres actions sont des pilules à contour de
-  la couleur du texte, ou des pilules grises pleines à côté d'une action principale. Les boutons
-  d'icône sont des disques gris.
+  pleins (`--hz-surface-2`) servent aux champs de recherche, aux fonds d'icône et aux cartes.
+- **Boutons à angles nets.** L'action principale d'une zone est un bouton Fonte à texte Givre
+  (inversé en thème sombre), une seule par zone. Les autres actions ont un contour gris fin. Les
+  boutons d'icône sont des carrés gris. L'application Android garde ses boutons en pilule
+  jusqu'à sa propre refonte.
 - **La Braise n'est pas une couleur de bouton.** Elle marque le logo, les états (point d'un coffre
   ouvert, favoris) et les liens (Braise foncée sur fond clair). La sélection et le survol sont
   en gris neutre, jamais teintés.
-- **Rayons.** Pilules pour les boutons, filtres et étiquettes ; 12 px pour les cartes ; 20 px pour
-  les dialogues ; disques pour les vignettes.
+- **Rayons.** 5 px pour les boutons, champs et lignes ; 7 px pour les blocs ; 9 px pour les
+  dialogues et panneaux ; 3 à 6 px pour les touches et les vignettes.
 - **Mouvement.** Courbes et durées dans `apps/desktop/ui/css/app.css` (`--hz-ease-*`) : réponse
-  immédiate à l'appui, rien d'animé sur ce que le clavier déclenche, mouvement retiré quand le
+  immédiate à l'appui, rien d'animé sur ce que le clavier déclenche, sauf si le réglage
+  « Animations » est sur « Partout » ; mouvement retiré quand il est sur « Aucune » ou que le
   système demande moins d'animations.
 
 ## Ton

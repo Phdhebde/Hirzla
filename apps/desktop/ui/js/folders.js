@@ -14,6 +14,9 @@ import { t } from "./i18n.js";
  * @typedef {{ folders: Map<string, Folder>, children: Map<string, Folder[]>, place: Map<string, string> }} Tree
  */
 
+/** Between the names of a path. */
+export const SEPARATOR = " › ";
+
 /** Key of the root in `children`. */
 const ROOT = "";
 
@@ -67,18 +70,29 @@ export class Trees {
     return this.byLocker.get(locker)?.children.get(parent ?? ROOT) ?? [];
   }
 
-  /** `A / B / C`. @param {string} locker @param {string} folder @returns {string} */
-  path(locker, folder) {
+  /** The folders from the root of the locker to this one. @param {string} locker @param {string} folder @returns {Folder[]} */
+  chain(locker, folder) {
     const tree = this.byLocker.get(locker);
-    if (!tree) return "";
-    /** @type {string[]} */
-    const names = [];
-    let at = tree.folders.get(folder);
-    while (at && names.length <= tree.folders.size) {
-      names.unshift(at.name);
+    /** @type {Folder[]} */
+    const out = [];
+    let at = tree?.folders.get(folder);
+    while (tree && at && out.length <= tree.folders.size) {
+      out.unshift(at);
       at = at.parent ? tree.folders.get(at.parent) : undefined;
     }
-    return names.join(" / ");
+    return out;
+  }
+
+  /** `A › B › C`. @param {string} locker @param {string} folder @returns {string} */
+  path(locker, folder) {
+    return this.chain(locker, folder)
+      .map((f) => f.name)
+      .join(SEPARATOR);
+  }
+
+  /** Every folder of a locker. @param {string} locker @returns {Folder[]} */
+  all(locker) {
+    return [...(this.byLocker.get(locker)?.folders.values() ?? [])];
   }
 
   /** The folder and every folder under it. @param {string} locker @param {string} folder @returns {Set<string>} */

@@ -5,6 +5,7 @@
 import { api } from "./api.js";
 import { announce, asApiError, busy, byId, confirmDialog, h, icon, showError } from "./dom.js";
 import { RULE } from "./organisation.js";
+import { applyMotion } from "./motion.js";
 import { applyTheme, savePrefs } from "./prefs.js";
 import { LOCALES, NATIVE_NAMES, locale, parseLocale, systemLocale, t, tp } from "./i18n.js";
 
@@ -98,9 +99,9 @@ export class SettingsView {
       // The vault the confirmation may have locked is shown as such.
       this.onErased();
     });
+    this.showTheme();
     for (const r of document.querySelectorAll('input[name="theme"]')) {
       const radio = /** @type {HTMLInputElement} */ (r);
-      radio.checked = radio.value === prefs.theme;
       radio.addEventListener("change", () => {
         if (!radio.checked) return;
         prefs.theme = /** @type {Prefs["theme"]} */ (radio.value);
@@ -108,6 +109,13 @@ export class SettingsView {
         savePrefs(prefs);
       });
     }
+    const motion = /** @type {HTMLSelectElement} */ (byId("reglage-animations"));
+    motion.value = prefs.motion;
+    motion.addEventListener("change", () => {
+      prefs.motion = /** @type {Prefs["motion"]} */ (motion.value);
+      applyMotion(prefs.motion);
+      savePrefs(prefs);
+    });
     const reveal = /** @type {HTMLSelectElement} */ (byId("reglage-revelation"));
     reveal.value = String(prefs.reveal_s);
     reveal.addEventListener("change", () => {
@@ -195,6 +203,14 @@ export class SettingsView {
       /** @type {HTMLButtonElement} */ (byId("classiques-autoriser")).disabled = true;
       /** @type {HTMLInputElement} */ (byId("reglage-classiques")).checked = this.classicalAllowed;
     });
+  }
+
+  /** Marks the theme in use: a shortcut may have changed it. */
+  showTheme() {
+    for (const r of document.querySelectorAll('input[name="theme"]')) {
+      const radio = /** @type {HTMLInputElement} */ (r);
+      radio.checked = radio.value === this.prefs.theme;
+    }
   }
 
   /** Reads the unlock methods of the vault. */
