@@ -18,7 +18,7 @@ const FILES = readdirSync(js).filter((f) => f.endsWith(".js") && f !== "i18n.js"
 
 /** Literals that look French but are not shown: `file: [literal, …]`. */
 const ALLOWED = {
-  "form.js": ["[data-pour], [data-creation], [data-ensembles]"],
+  "form.js": ["[data-pour], [data-ensembles], [data-creation], [data-suite]"],
 };
 
 const ACCENT = /[àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ«»]/;

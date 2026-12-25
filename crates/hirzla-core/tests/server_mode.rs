@@ -6,9 +6,9 @@
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs)]
 
-use std::net::SocketAddr;
+use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use hirzla_access::approval::{ApprovalRequest, SensitiveAction};
 use hirzla_core::connections::proto::{
@@ -23,6 +23,7 @@ use hirzla_core::server_mode::proto::{
 };
 use hirzla_core::server_mode::{annex_path, COMPACT_MIN};
 use hirzla_core::service::{Config, Core};
+use hirzla_core::transfer::proto::{Outcome, Target, TransferReply, TransferRequest};
 use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_server::client::{AdminClient, Client, Identity};
@@ -34,7 +35,9 @@ use hirzla_sync::text::{ApprovalOffer, ApprovalToken, Invitation};
 use hirzla_sync::wire::OpItem;
 use hirzla_sync::{AccessAuthorizer, LocalDevice, Replica};
 use hirzla_vault::model::{Id16, MemberKeys};
-use hirzla_vault::secret::{Field, FieldValue, SecretLink, SecretType};
+use hirzla_vault::secret::{
+    Field, FieldValue, SecretEdit, SecretLink, SecretState, SecretType, SetKind, SetValue,
+};
 use hirzla_vault::Vault;
 use rcgen::{
     BasicConstraints, CertificateParams, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
@@ -3568,6 +3571,38 @@ fn the_organisation_policy_reaches_a_contractor_until_her_deadline() {
         export(carol, racine, tmp.path()),
         Err(ErrorCode::PolicyEnforced)
     );
+    // Nor does a secret of a shared locker go to a locker of her vault (ADR 0103 § 5); the
+    // preview says so, and the other way stays open.
+    let own = personal_locker(carol);
+    let held = active(carol, racine)[0];
+    assert_eq!(
+        transfer(carol, racine, &[held], own),
+        refused(ErrorCode::PolicyEnforced)
+    );
+    assert_eq!(active(carol, racine), vec![held]);
+    assert!(active(carol, own).is_empty());
+    let (targets, _) = preview(carol, racine, &[held]);
+    assert_eq!(
+        targets
+            .iter()
+            .map(|t| (t.locker, t.refusal))
+            .collect::<Vec<_>>(),
+        vec![(own, Some(ServerCode::General(ErrorCode::PolicyEnforced)))]
+    );
+    let mine = carol.create(own, "À moi", "x").unwrap();
+    let (targets, _) = preview(carol, own, &[mine]);
+    assert_eq!(
+        targets
+            .iter()
+            .map(|t| (t.locker, t.refusal))
+            .collect::<Vec<_>>(),
+        vec![(racine, None)],
+        "the policy locker is never offered"
+    );
+    assert_eq!(
+        transfer(carol, own, &[mine], d.locker),
+        Err(ServerCode::Forbidden)
+    );
     // An internal account, without rules for its kind, keeps its own settings; an account
     // without `AccountPut` is a contractor (Bob).
     bob.sync();
@@ -3844,4 +3879,452 @@ fn a_refused_policy_locker_keeps_the_policy() {
     kept(carol);
     carol.restart();
     kept(carol);
+}
+
+// -----------------------------------------------------------------------------------------
+// Moving secrets to another locker (ADR 0103, `docs/api-locale.md` § 30)
+// -----------------------------------------------------------------------------------------
+
+type Results = Vec<(Id16, Outcome)>;
+
+fn transfer_to(
+    m: &mut Member,
+    from: Id16,
+    secrets: &[Id16],
+    to: Id16,
+    folder: Option<Id16>,
+) -> Result<(Results, u64), ServerCode> {
+    match m.core.handle_transfer(TransferRequest::Transfer {
+        from,
+        secrets: secrets.to_vec(),
+        to,
+        folder,
+    })? {
+        TransferReply::Transferred {
+            results,
+            links_left,
+        } => Ok((results, links_left)),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn transfer(m: &mut Member, from: Id16, secrets: &[Id16], to: Id16) -> Result<Results, ServerCode> {
+    transfer_to(m, from, secrets, to, None).map(|(r, _)| r)
+}
+
+fn preview(m: &mut Member, from: Id16, secrets: &[Id16]) -> (Vec<Target>, Vec<(Id16, ServerCode)>) {
+    match m
+        .core
+        .handle_transfer(TransferRequest::Preview {
+            from,
+            secrets: secrets.to_vec(),
+        })
+        .unwrap()
+    {
+        TransferReply::Preview { targets, blocked } => (targets, blocked),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn moved(r: &(Id16, Outcome)) -> Id16 {
+    match r.1 {
+        Outcome::Moved { id } => id,
+        other => panic!("a move expected, got {other:?}"),
+    }
+}
+
+fn listed_in(m: &mut Member, locker: Id16, trashed: bool) -> Vec<Id16> {
+    match m
+        .core
+        .handle(Request::List {
+            query: None,
+            include_trash: true,
+        })
+        .unwrap()
+    {
+        Reply::List { entries, .. } => entries
+            .iter()
+            .filter(|e| e.locker == locker && (e.state == SecretState::Trash as u64) == trashed)
+            .map(|e| e.id)
+            .collect(),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn active(m: &mut Member, locker: Id16) -> Vec<Id16> {
+    listed_in(m, locker, false)
+}
+
+fn personal_locker(m: &mut Member) -> Id16 {
+    match m
+        .core
+        .handle(Request::List {
+            query: None,
+            include_trash: false,
+        })
+        .unwrap()
+    {
+        Reply::List { lockers, .. } => lockers.iter().find(|l| l.personal).unwrap().id,
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn shared_locker(m: &mut Member, name: &str) -> Id16 {
+    match m
+        .server(ServerRequest::SharedLockerCreate { name: z(name) })
+        .unwrap()
+    {
+        ServerReply::LockerCreated(l) => l,
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+/// A secret kept in a personal locker goes to a shared one: the members read it without any
+/// other step, in the folder asked for. An editor takes it out again; a reader does not.
+#[test]
+fn a_secret_moves_to_a_shared_locker_and_back() {
+    let tmp = tempdir();
+    let (_server, mut m, team) = joined(tmp.path(), &["alice", "bob", "carol"]);
+    let [alice, bob, carol] = &mut m[..] else {
+        unreachable!()
+    };
+    grant(alice, team, bob.id, Role::Editor, None).unwrap();
+    grant(alice, team, carol.id, Role::Reader, None).unwrap();
+    set_name(bob, "Bob").unwrap();
+    let own = personal_locker(alice);
+    let FolderReply::Created(web) = folder(
+        alice,
+        FolderRequest::Create {
+            locker: team,
+            name: z("Web"),
+            parent: None,
+        },
+    )
+    .unwrap() else {
+        panic!("folder expected")
+    };
+    let a = alice.create(own, "Site", "mot-de-passe").unwrap();
+    let b = alice.create(own, "Forge", "autre").unwrap();
+    alice.sync();
+
+    // Who gains access is told before anything is written.
+    let (targets, blocked) = preview(alice, own, &[a, b]);
+    assert!(blocked.is_empty());
+    let [t] = &targets[..] else {
+        panic!("one target expected")
+    };
+    assert_eq!((t.locker, t.shared, t.refusal), (team, true, None));
+    assert_eq!(t.folders.len(), 1);
+    let mut gains: Vec<_> = t.gains.iter().map(|r| (r.member, r.name.clone())).collect();
+    gains.sort();
+    let mut expected = vec![(bob.id, Some("Bob".to_owned())), (carol.id, None)];
+    expected.sort();
+    assert_eq!(gains, expected);
+    assert!(t.gains.iter().any(|r| r.fingerprint == bob.fingerprint));
+    assert!(t.loses.is_empty() && t.stays.is_empty());
+
+    let (results, left) = transfer_to(alice, own, &[a, b], team, Some(web)).unwrap();
+    assert_eq!(left, 0);
+    let (a2, b2) = (moved(&results[0]), moved(&results[1]));
+    assert_eq!(listed_in(alice, own, true).len(), 2);
+    assert!(active(alice, own).is_empty());
+    // Everything already left: nothing waits for another synchronisation.
+    assert!(alice.status().iter().all(|l| l.unsent == 0));
+    bob.sync();
+    carol.sync();
+    assert_eq!(bob.password(team, a2).unwrap(), "mot-de-passe");
+    assert_eq!(carol.password(team, b2).unwrap(), "autre");
+    assert!(shared_tree(bob, team).placements.contains(&(a2, web)));
+
+    // Carol, a reader, moves nothing: neither out nor in.
+    let hers = personal_locker(carol);
+    assert_eq!(
+        transfer(carol, team, &[a2], hers).unwrap(),
+        vec![(a2, Outcome::Refused(ServerCode::Forbidden))]
+    );
+    let note = carol.create(hers, "À elle", "x").unwrap();
+    assert_eq!(
+        transfer(carol, hers, &[note], team),
+        Err(ServerCode::Forbidden)
+    );
+    let (targets, blocked) = preview(carol, team, &[a2]);
+    assert_eq!(blocked, vec![(a2, ServerCode::Forbidden)]);
+    assert_eq!(targets[0].locker, hers);
+    assert_eq!(
+        preview(carol, hers, &[note]).0[0].refusal,
+        Some(ServerCode::Forbidden)
+    );
+    assert_eq!(active(carol, hers), vec![note]);
+
+    // Bob, an editor, takes one out; those who could read it are told to him.
+    let his = personal_locker(bob);
+    let (targets, _) = preview(bob, team, &[a2]);
+    assert_eq!(targets[0].loses.len(), 2);
+    assert!(targets[0].gains.is_empty());
+    let out = moved(&transfer(bob, team, &[a2], his).unwrap()[0]);
+    assert_eq!(bob.password(his, out).unwrap(), "mot-de-passe");
+    bob.sync();
+    alice.sync();
+    assert_eq!(active(alice, team), vec![b2]);
+    // The trash of the shared locker still gives it to its members.
+    assert_eq!(listed_in(alice, team, true), vec![a2]);
+    assert_eq!(alice.password(team, a2).unwrap(), "mot-de-passe");
+}
+
+/// A right withdrawn and not known here yet is found by the first synchronisation; without
+/// server, nothing is written, and a move out of a shared locker still works.
+#[test]
+fn rights_are_judged_on_what_the_server_says_now() {
+    let tmp = tempdir();
+    let (server, mut m, team) = joined(tmp.path(), &["alice", "bob"]);
+    let [alice, bob] = &mut m[..] else {
+        unreachable!()
+    };
+    grant(alice, team, bob.id, Role::Editor, None).unwrap();
+    let held = alice.create(team, "Commun", "x").unwrap();
+    alice.sync();
+    bob.sync();
+    let his = personal_locker(bob);
+    let id = bob.create(his, "Site", "mot-de-passe").unwrap();
+    grant(alice, team, bob.id, Role::Reader, None).unwrap();
+    alice.sync();
+    assert_eq!(transfer(bob, his, &[id], team), Err(ServerCode::Forbidden));
+    assert_eq!(active(bob, his), vec![id]);
+    assert_eq!(active(bob, team), vec![held]);
+
+    let own = personal_locker(alice);
+    let mine = alice.create(own, "À moi", "y").unwrap();
+    server.running.stop();
+    assert_eq!(
+        transfer(alice, own, &[mine], team),
+        Err(ServerCode::ServerUnreachable)
+    );
+    assert_eq!(active(alice, own), vec![mine]);
+    assert_eq!(active(alice, team), vec![held]);
+    let out = moved(&transfer(alice, team, &[held], own).unwrap()[0]);
+    assert_eq!(alice.password(own, out).unwrap(), "x");
+    assert_eq!(listed_in(alice, team, true), vec![held]);
+}
+
+/// The transport of attachments through the server is not there: a refusal, not a loss.
+#[test]
+fn a_secret_with_an_attachment_stays_out_of_a_shared_locker() {
+    let tmp = tempdir();
+    let (_server, mut m, team) = joined(tmp.path(), &["alice"]);
+    let alice = &mut m[0];
+    let own = personal_locker(alice);
+    let plain = alice.create(own, "Sans fichier", "x").unwrap();
+    alice.core.handle(Request::Lock).unwrap();
+    let mut v = Vault::open(&alice.vault, PASSWORD).unwrap();
+    let file = v
+        .add_attachment(own, "plan.pdf", "application/pdf", b"contenu")
+        .unwrap();
+    let with_file = v
+        .create_secret(
+            own,
+            SecretType::File,
+            SecretEdit {
+                set: vec![(Field::Title, FieldValue::text("Plan"))],
+                add: vec![(SetKind::Attachments, SetValue::Attachment(file))],
+                ..SecretEdit::default()
+            },
+        )
+        .unwrap();
+    v.close();
+    alice.restart();
+    let (targets, blocked) = preview(alice, own, &[plain, with_file]);
+    assert!(blocked.is_empty());
+    assert_eq!(targets[0].stays, vec![with_file]);
+    let r = transfer(alice, own, &[with_file, plain], team).unwrap();
+    assert_eq!(
+        r[0],
+        (
+            with_file,
+            Outcome::Refused(ServerCode::General(ErrorCode::Unsupported))
+        )
+    );
+    assert_eq!(active(alice, team), vec![moved(&r[1])]);
+    assert_eq!(active(alice, own), vec![with_file]);
+}
+
+/// What a relay does with a connection, given its rank: cut it, or let it pass.
+type Gate = Box<dyn FnMut(usize) -> bool + Send>;
+
+/// A relay in front of `server`; `gate` is asked before each connection is passed on.
+fn relay(server: &Server, mut gate: Gate) -> (String, Arc<Mutex<Option<Gate>>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!(
+        "hirzla://127.0.0.1:{}",
+        listener.local_addr().unwrap().port()
+    );
+    let upstream = server.running.addr;
+    let next: Arc<Mutex<Option<Gate>>> = Arc::default();
+    let replaced = Arc::clone(&next);
+    std::thread::spawn(move || {
+        let mut rank = 0;
+        for client in listener.incoming() {
+            let Ok(client) = client else { return };
+            if let Some(g) = replaced.lock().unwrap().take() {
+                (gate, rank) = (g, 0);
+            }
+            rank += 1;
+            if !gate(rank) {
+                continue;
+            }
+            let up = TcpStream::connect(upstream).unwrap();
+            for (mut from, mut to) in [
+                (client.try_clone().unwrap(), up.try_clone().unwrap()),
+                (up, client),
+            ] {
+                std::thread::spawn(move || {
+                    let _ = std::io::copy(&mut from, &mut to);
+                    let _ = to.shutdown(Shutdown::Write);
+                });
+            }
+        }
+    });
+    (url, next)
+}
+
+/// Alice behind a relay, Bob straight to the server, both owners or editors of two shared
+/// lockers.
+#[allow(clippy::type_complexity)]
+fn behind_a_relay(
+    tmp: &Path,
+) -> (
+    Server,
+    Member,
+    Member,
+    (Id16, Id16),
+    Arc<Mutex<Option<Gate>>>,
+) {
+    let server = Server::start(tmp);
+    let mut alice = Member::new(tmp, "alice");
+    let mut bob = Member::new(tmp, "bob");
+    server.register(&alice.member_keys);
+    server.register(&bob.member_keys);
+    let (url, gate) = relay(&server, Box::new(|_| true));
+    alice
+        .server(ServerRequest::ServerJoin {
+            url,
+            roots: server.ca_pem.clone(),
+            fingerprint: None,
+        })
+        .unwrap();
+    let fingerprint = server_fingerprint(&mut alice);
+    alice
+        .server(ServerRequest::ServerConfirm {
+            fingerprint: fingerprint.clone(),
+        })
+        .unwrap();
+    bob.join(&server, Some(&fingerprint)).unwrap();
+    let from = shared_locker(&mut alice, "Départ");
+    let to = shared_locker(&mut alice, "Arrivée");
+    for l in [from, to] {
+        grant(&mut alice, l, bob.id, Role::Editor, None).unwrap();
+    }
+    alice.sync();
+    bob.sync();
+    (server, alice, bob, (from, to), gate)
+}
+
+/// The network goes down between the copy and its confirmation: the original stays active,
+/// and the answer says so. Nothing is lost, and nothing is taken up later on its own.
+#[test]
+fn a_cut_after_the_copy_keeps_the_original() {
+    let tmp = tempdir();
+    let (_server, mut alice, mut bob, (from, to), gate) = behind_a_relay(tmp.path());
+    let id = alice.create(from, "Site", "mot-de-passe").unwrap();
+    alice.sync();
+    // The first synchronisation of the move passes, the second is cut.
+    *gate.lock().unwrap() = Some(Box::new(|rank| rank == 1));
+    let r = transfer(&mut alice, from, &[id], to).unwrap();
+    let Outcome::Kept { id: copy, code } = r[0].1 else {
+        panic!("the original must stay, got {r:?}")
+    };
+    assert_eq!(code, Some(ServerCode::ServerUnreachable));
+    assert_eq!(active(&mut alice, from), vec![id]);
+    assert_eq!(alice.password(to, copy).unwrap(), "mot-de-passe");
+
+    *gate.lock().unwrap() = Some(Box::new(|_| true));
+    alice.sync();
+    bob.sync();
+    assert_eq!(active(&mut bob, from), vec![id]);
+    assert_eq!(active(&mut bob, to), vec![copy]);
+
+    // The last synchronisation is cut: the move is done, the trash leaves with the next one.
+    *gate.lock().unwrap() = Some(Box::new(|rank| rank <= 2));
+    let r = transfer(&mut alice, from, &[id], to).unwrap();
+    moved(&r[0]);
+    bob.sync();
+    assert_eq!(active(&mut bob, from), vec![id]);
+    *gate.lock().unwrap() = Some(Box::new(|_| true));
+    alice.sync();
+    bob.sync();
+    assert!(active(&mut bob, from).is_empty());
+}
+
+/// Bob changes the password while Alice moves the secret: her copy does not have it, so the
+/// original stays.
+#[test]
+fn a_change_received_during_the_move_keeps_the_original() {
+    let tmp = tempdir();
+    let (_server, mut alice, bob, (from, to), gate) = behind_a_relay(tmp.path());
+    let bob = Arc::new(Mutex::new(bob));
+    let changed = alice.create(from, "Site", "ancien").unwrap();
+    let quiet = alice.create(from, "Forge", "autre").unwrap();
+    alice.sync();
+    let b = Arc::clone(&bob);
+    *gate.lock().unwrap() = Some(Box::new(move |rank| {
+        if rank == 2 {
+            let mut bob = b.lock().unwrap();
+            bob.sync();
+            bob.update(from, changed, "nouveau").unwrap();
+            bob.sync();
+        }
+        true
+    }));
+    let r = transfer(&mut alice, from, &[changed, quiet], to).unwrap();
+    let Outcome::Kept { id: copy, code } = r[0].1 else {
+        panic!("the original must stay, got {r:?}")
+    };
+    assert_eq!(code, None);
+    moved(&r[1]);
+    assert_eq!(active(&mut alice, from), vec![changed]);
+    assert_eq!(alice.password(from, changed).unwrap(), "nouveau");
+    assert_eq!(alice.password(to, copy).unwrap(), "ancien");
+}
+
+/// A connection of a locker where the member only reads keeps its link, and is counted.
+#[test]
+fn a_link_that_cannot_be_written_is_counted() {
+    let tmp = tempdir();
+    let (_server, mut m, team) = joined(tmp.path(), &["alice", "bob"]);
+    let [alice, bob] = &mut m[..] else {
+        unreachable!()
+    };
+    let named = |title: &str, jump| ConnectionFields {
+        title: Some(z(title)),
+        host: Some(z("hote.exemple.test")),
+        jump,
+        ..ConnectionFields::default()
+    };
+    let ssh = SecretType::SshConnection;
+    let source = shared_locker(alice, "Départ");
+    let bastion = connection(alice, Some(source), ssh, named("Bastion", None)).unwrap();
+    let web = connection(alice, Some(team), ssh, named("Web", Some(bastion))).unwrap();
+    grant(alice, source, bob.id, Role::Editor, None).unwrap();
+    grant(alice, team, bob.id, Role::Reader, None).unwrap();
+    alice.sync();
+    bob.sync();
+    let own = personal_locker(bob);
+    let near = connection(bob, None, ssh, named("Proche", Some(bastion))).unwrap();
+    let (r, left) = transfer_to(bob, source, &[bastion.secret], own, None).unwrap();
+    assert_eq!(left, 1);
+    let place = SecretLink {
+        locker: own,
+        secret: moved(&r[0]),
+    };
+    assert_eq!(connection_card(bob, near).jumps[0].link, place);
+    assert_eq!(connection_card(bob, web).jumps[0].link, bastion);
 }

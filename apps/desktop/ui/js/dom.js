@@ -57,10 +57,20 @@ export function showError(box, message) {
  * Short announcement, read by screen readers and shown for a few seconds.
  * @param {string} text
  * @param {number} [ms]
+ * @param {{ quiet?: boolean, action?: { label: string, run: () => void } }} [options]  `quiet`:
+ *   read only, the screen says it already; `action`: a button beside the text (« Annuler »).
  */
-export function announce(text, ms = 4000) {
+export function announce(text, ms = 4000, { quiet = false, action } = {}) {
   const region = byId("annonces");
-  const item = h("div", { class: "annonce", text });
+  const item = h("div", { class: quiet ? "visuellement-cache" : "annonce" }, [h("span", { text })]);
+  if (action) {
+    const b = h("button", { class: "annonce-action", type: "button", text: action.label });
+    b.addEventListener("click", () => {
+      item.remove();
+      action.run();
+    });
+    item.append(b);
+  }
   region.append(item);
   setTimeout(() => {
     // Leaves faster than it came, then goes away.
@@ -218,12 +228,47 @@ export function setIconButton(b, name, label) {
 }
 
 /**
- * Feedback of a copy on the button pressed: its icon becomes a tick, then comes back. The
- * swap is blurred so that it reads as one icon changing, not two icons trading places.
- * @param {HTMLElement} button
+ * A quiet button that says what it does in a word; `label` names what it does it to.
+ * @param {string} text
+ * @param {string} label  Starts with `text`, for those who speak to the screen.
+ * @returns {HTMLButtonElement}
  */
-export function confirmCopy(button) {
+export function textButton(text, label) {
+  return /** @type {HTMLButtonElement} */ (h("button", { class: "bouton bouton-discret bouton-texte", type: "button", "aria-label": label, text }));
+}
+
+/** The row copied lights up for a moment, whatever copied it. @param {Element | null} row */
+export function flash(row) {
+  row?.classList.remove("fait");
+  void row?.getBoundingClientRect();
+  row?.classList.add("fait");
+}
+
+/**
+ * Feedback of a copy on the button pressed: its icon becomes a tick, or its word becomes
+ * `done`, then comes back. The swap of icons is blurred so that it reads as one icon changing,
+ * not two icons trading places.
+ * @param {HTMLElement} button
+ * @param {string} [done]
+ */
+export function confirmCopy(button, done) {
   const use = button.querySelector("svg use");
+  if (!use && done && button.isConnected) {
+    const word = button.dataset.motCopie ?? button.textContent ?? "";
+    button.dataset.motCopie = word;
+    clearTimeout(Number(button.dataset.minuteurCopie ?? 0));
+    button.textContent = done;
+    button.classList.add("copie");
+    flash(button.closest(".champ-fiche"));
+    button.dataset.minuteurCopie = String(
+      window.setTimeout(() => {
+        button.textContent = word;
+        button.classList.remove("copie");
+        delete button.dataset.motCopie;
+      }, 1600),
+    );
+    return;
+  }
   if (!use) return;
   const svg = use.closest("svg");
   if (!svg) return;
@@ -243,11 +288,7 @@ export function confirmCopy(button) {
     );
   };
   swap("#i-coche");
-  // The row copied lights up for a moment, whatever copied it.
-  const row = button.closest(".champ-fiche");
-  row?.classList.remove("fait");
-  void row?.getBoundingClientRect();
-  row?.classList.add("fait");
+  flash(button.closest(".champ-fiche"));
   button.dataset.minuteurCopie = String(
     window.setTimeout(() => {
       swap(back);

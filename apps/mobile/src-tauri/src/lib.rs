@@ -13,6 +13,7 @@
 //!   sensitive clipboard; never reachable from the web view;
 //! - [`commands`]: what the web view may ask, checked strictly;
 //! - [`folders`]: the folders of the lockers (ADR 0076);
+//! - [`transfer`]: moving secrets to another locker (local API version 23, ADR 0103);
 //! - [`org`]: the organisation policy (ADR 0086);
 //! - [`error`]: refusals, without detail useful to an attacker;
 //! - [`i18n`]: the messages of the mobile applications alone, in five languages.
@@ -23,6 +24,7 @@ pub mod commands;
 pub mod folders;
 pub mod native;
 pub mod org;
+pub mod transfer;
 // Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
 pub use hirzla_mobile_vaults::{error, i18n, link, vaults};
 
@@ -72,6 +74,8 @@ pub fn run() -> Result<(), tauri::Error> {
             folders::folder_trees,
             folders::create_folder,
             folders::move_secret,
+            transfer::transfer_preview,
+            transfer::transfer_secrets,
             commands::enrol_start,
             commands::invitation_take,
             commands::invitation_server,

@@ -115,13 +115,32 @@ export class SecretForm {
     this.lockers = [];
     this.error = byId("secret-erreur");
     this.saving = false;
+    /** Every field is shown, not only those of a plain password. */
+    this.full = false;
+    /** The password proposed for a new secret, until it is saved or replaced. */
+    this.suggested = "";
+    byId("secret-plus").addEventListener("click", () => {
+      this.full = true;
+      this.syncType();
+      /** @type {HTMLElement | null} */ (this.form.querySelector('input[name="secret-type"]:checked'))?.focus();
+    });
+    this.password.addEventListener("input", () => {
+      byId("secret-mdp-propose").hidden = !this.suggested || this.password.value !== this.suggested;
+    });
+    // An address pasted as the name fills both.
+    this.title.addEventListener("change", () => {
+      const name = this.title.value.trim();
+      if (this.editing || this.urls.value || !/^https?:/i.test(name) || !URL.canParse(name)) return;
+      this.urls.value = name;
+      this.title.value = new URL(name).hostname;
+    });
 
     this.form.addEventListener("submit", (e) => {
       e.preventDefault();
       void this.save();
     });
     this.form.addEventListener("change", (e) => {
-      if (/** @type {HTMLElement} */ (e.target).getAttribute("name") === "secret-type") this.syncType();
+      if (/** @type {HTMLElement} */ (e.target).getAttribute("name") === "secret-type") this.changeType();
     });
     for (const b of this.form.querySelectorAll("[data-fermer]")) {
       b.addEventListener("click", () => this.dialog.close());
@@ -174,20 +193,36 @@ export class SecretForm {
     return KINDS.find((k) => k === checked?.value) ?? "password";
   }
 
+  /** Another type: the password proposed is for a plain password only, never saved elsewhere. */
+  changeType() {
+    const plain = this.kind() === "password";
+    if (!plain && this.password.value === this.suggested) this.password.value = "";
+    else if (plain && !this.password.value && !this.editing) this.password.value = this.suggested;
+    this.syncType();
+  }
+
   /** Shows the fields of the chosen type: `data-pour` lists the types a field belongs to. */
   syncType() {
     const kind = this.kind();
-    for (const el of this.form.querySelectorAll("[data-pour], [data-creation], [data-ensembles]")) {
+    for (const el of this.form.querySelectorAll("[data-pour], [data-ensembles], [data-creation], [data-suite]")) {
       const kinds = el.getAttribute("data-pour");
       const foreign = kinds !== null && !kinds.split(" ").includes(kind);
       // `data-creation`: only for a new secret; `data-ensembles`: web addresses and tags,
       // shown on a secret being changed only when the core could read them.
+      // `data-suite`: what a new password seldom needs, shown once asked for.
+      if (el.hasAttribute("data-suite") && !this.full && kind === "password") {
+        /** @type {HTMLElement} */ (el).hidden = true;
+        continue;
+      }
       const unavailable = !!this.editing
         && (el.hasAttribute("data-creation") || (el.hasAttribute("data-ensembles") && !this.sets));
       /** @type {HTMLElement} */ (el).hidden = foreign || unavailable;
     }
     // A choice of locker only when there is one to make.
     byId("secret-casier-champ").hidden = !!this.editing || this.lockers.length < 2;
+    byId("secret-plus-ligne").hidden = this.full;
+    byId("secret-type-groupe").hidden = !this.full || !!this.editing;
+    byId("secret-mdp-propose").hidden = !this.suggested || this.password.value !== this.suggested;
     this.port.placeholder = kind === "rdp" ? "3389" : "22";
   }
 
@@ -228,9 +263,11 @@ export class SecretForm {
   /**
    * @param {Entry | null} entry  null: a new secret.
    * @param {string | null} [locker]  Locker proposed for a new secret.
+   * @param {{ title?: string, password?: string }} [given]  What a new secret starts with.
    */
-  async open(entry, locker = null) {
+  async open(entry, locker = null, given = {}) {
     this.clear();
+    this.full = !!entry;
     this.editing = entry;
     if (entry && ["ssh", "rdp"].includes(kindOf(entry))) {
       try {
@@ -276,7 +313,6 @@ export class SecretForm {
     );
     if (locker && this.lockers.some((l) => l.id === locker)) this.locker.value = locker;
     byId("dialogue-secret-titre").textContent = entry ? t("form.editTitle") : t("common.newSecret");
-    byId("secret-type-groupe").hidden = !!entry;
     byId("secret-mdp-aide").hidden = !entry;
     byId("secret-notes-aide").hidden = !entry;
     byId("secret-totp-aide").hidden = !entry || !present?.has("totp");
@@ -296,13 +332,17 @@ export class SecretForm {
       this.domain.value = this.card.domain ?? "";
       this.hostKey.value = this.card.host_key ?? "";
     }
+    if (!entry) {
+      this.title.value = given.title ?? "";
+      this.password.value = given.password || (await this.suggestion());
+    }
     this.syncType();
     // Clearing is offered only for a field the secret holds; the content of a note stays.
     byId("secret-mdp-effacer-case").hidden = !present?.has("password");
     byId("secret-notes-effacer-case").hidden = kind === "note" || !present?.has("notes");
     byId("secret-totp-effacer-case").hidden = !present?.has("totp");
     this.dialog.showModal();
-    this.title.focus();
+    (this.title.value ? this.username : this.title).focus();
   }
 
   /** Empties every input, so that no typed secret stays in the page. */
@@ -316,6 +356,7 @@ export class SecretForm {
     this.card = null;
     this.keyChosen = false;
     this.sets = null;
+    this.suggested = "";
     for (const box of [this.clearPassword, this.clearNotes, this.clearTotp]) box.checked = false;
     this.password.disabled = false;
     this.notes.disabled = false;
@@ -335,6 +376,18 @@ export class SecretForm {
     showError(this.error, null);
   }
 
+  /** A password for a new secret, from the first profile; "" when the generator refuses. */
+  async suggestion() {
+    try {
+      this.profiles ??= await api.generatorProfiles();
+      const spec = this.profiles[0]?.spec;
+      this.suggested = spec ? ((await api.generateWith(spec, 1)).values[0] ?? "") : "";
+    } catch {
+      this.suggested = "";
+    }
+    return this.suggested;
+  }
+
   /** Opens or closes the generator under the password field. */
   async toggleGenerator() {
     const panel = byId("generateur-rapide");
@@ -350,8 +403,10 @@ export class SecretForm {
         if (!this.hooks.onError(err)) showError(this.error, err.message);
         return;
       }
+    }
+    if (!byId("generateur-rapide-profils").firstChild) {
       byId("generateur-rapide-profils").replaceChildren(
-        ...this.profiles.map((p) => {
+        ...(this.profiles ?? []).map((p) => {
           const b = h("button", { class: "pastille", type: "button", "data-profil": p.id, "aria-pressed": "false", text: profileName(p.id) });
           b.addEventListener("click", () => {
             this.chooseProfile(p.id);
@@ -361,7 +416,7 @@ export class SecretForm {
         }),
       );
     }
-    if (!this.spec && this.profiles[0]) this.chooseProfile(this.profiles[0].id);
+    if (!this.spec && this.profiles?.[0]) this.chooseProfile(this.profiles[0].id);
     panel.hidden = false;
     byId("secret-mdp-generer").setAttribute("aria-expanded", "true");
     await this.generate();
