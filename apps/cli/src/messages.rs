@@ -91,6 +91,15 @@ pub(crate) fn server(code: ServerCode) -> String {
     server_hint(code, shared::server(code))
 }
 
+/// A refusal of a move to another locker, or why the original stayed.
+pub(crate) fn transfer(code: Option<ServerCode>) -> String {
+    let msg = shared::transfer(code);
+    match code {
+        Some(code) => server_hint(code, msg),
+        None => msg,
+    }
+}
+
 pub(crate) fn enrolment(code: ServerCode) -> String {
     server_hint(code, shared::enrolment(code))
 }

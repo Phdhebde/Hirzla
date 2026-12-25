@@ -51,7 +51,7 @@ type Builder = fn(&Parsed) -> Result<Command, String>;
 /// and its builder.
 const COMMANDS: &[(&str, &[Opt], Builder)] = &[
     ("init", &KDF, session::init),
-    ("ls", &[flag("--corbeille")], entries::ls),
+    ("ls", &[flag("--corbeille"), value("--casier")], entries::ls),
     ("unlock", &[flag("--materiel")], session::unlock),
     (
         "methods",
@@ -104,7 +104,11 @@ const COMMANDS: &[(&str, &[Opt], Builder)] = &[
         &[value("--casier"), flag("--oui")],
         connections::folder,
     ),
-    ("mv", &[value("--id")], entries::mv),
+    (
+        "mv",
+        &[value("--id"), value("--casier"), flag("--oui")],
+        entries::mv,
+    ),
     (
         "cle-ssh",
         &[

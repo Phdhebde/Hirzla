@@ -1065,6 +1065,99 @@ fn folders_from_the_command_line() {
     assert!(refused.contains("introuvable"), "{refused}");
 }
 
+/// A secret moved to another locker of the vault (ADR 0103): the original goes to the trash,
+/// the folder is one of the target locker, `ls --casier` shows one locker, and `mv` without
+/// `--casier` keeps its meaning.
+#[test]
+fn a_secret_moves_to_another_locker_from_the_command_line() {
+    const CHOSEN: &str = "une phrase choisie assez longue e2e";
+    let dir = private_dir();
+    let sock = socket(dir.path());
+    let _core = start_core(dir.path(), &sock);
+    wait_ready(&sock);
+    let init = &["init", "--kdf-memory", "65536", "--kdf-passes", "3"];
+    ok(&hirzla(&sock, init, Some(MASTER)));
+    ok(&hirzla(&sock, &["set", "Routeur"], Some("autre valeur")));
+    // A second locker: the import of an export of the first one.
+    let file = dir.path().join("pro.hirzla-export");
+    let path = file.to_str().unwrap();
+    ok(&hirzla(
+        &sock,
+        &["casier", "exporter", "Personnel", path, "--mot-de-passe"],
+        Some(CHOSEN),
+    ));
+    ok(&hirzla(
+        &sock,
+        &["casier", "importer", path, "--nom", "Pro"],
+        Some(CHOSEN),
+    ));
+    ok(&hirzla(&sock, &["set", "Banque"], Some(SECRET)));
+    ok(&hirzla(
+        &sock,
+        &["dossier", "creer", "Comptes", "--casier", "Pro"],
+        None,
+    ));
+
+    let refused = fails(&hirzla(
+        &sock,
+        &["mv", "Banque", "--casier", "Absent"],
+        None,
+    ));
+    assert!(refused.contains("casier introuvable"), "{refused}");
+    let args = &["mv", "Banque", "Inconnu", "--casier", "Pro"];
+    let refused = fails(&hirzla(&sock, args, None));
+    assert!(refused.contains("dossier introuvable"), "{refused}");
+    let out = ok(&hirzla(
+        &sock,
+        &["mv", "Banque", "--casier", "Personnel"],
+        None,
+    ));
+    assert!(out.contains("déjà dans le casier"), "{out}");
+    let personal = &["ls", "--casier", "Personnel"];
+    assert!(ok(&hirzla(&sock, personal, None)).contains("Banque"));
+
+    // Nobody gains access between two lockers of the vault: no confirmation.
+    let args = &["mv", "Banque", "Comptes", "--casier", "pro"];
+    let out = ok(&hirzla(&sock, args, None));
+    assert!(
+        out.contains("Secret déplacé dans le casier « Pro »"),
+        "{out}"
+    );
+    assert!(!ok(&hirzla(&sock, personal, None)).contains("Banque"));
+    let pro = ok(&hirzla(&sock, &["ls", "--casier", "Pro"], None));
+    assert!(pro.contains("Banque") && pro.contains("Routeur"), "{pro}");
+    let trash = ok(&hirzla(
+        &sock,
+        &["ls", "Banque", "--corbeille", "--casier", "Personnel"],
+        None,
+    ));
+    assert!(trash.contains("(corbeille)"), "{trash}");
+    let tree = ok(&hirzla(
+        &sock,
+        &["dossier", "liste", "--casier", "Pro"],
+        None,
+    ));
+    assert!(tree.contains("Comptes  (1)"), "{tree}");
+    assert_eq!(
+        ok(&hirzla(&sock, &["get", "Banque"], None)),
+        format!("{SECRET}\n")
+    );
+
+    // The same locker, with or without the option: the secret is filed.
+    let args = &["mv", "Banque", "/", "--casier", "Pro"];
+    assert!(ok(&hirzla(&sock, args, None)).contains("à la racine de son casier"));
+    ok(&hirzla(&sock, &["mv", "Banque", "Comptes"], None));
+
+    let log = std::fs::read_to_string(dir.path().join("core.log")).unwrap();
+    assert!(
+        log.contains("op=secret_transfer result=ok moved=1"),
+        "{log}"
+    );
+    for leak in [SECRET, "Banque", "Comptes"] {
+        assert!(!log.contains(leak), "{leak} in the log");
+    }
+}
+
 #[test]
 fn totp_codes_from_the_command_line() {
     // RFC 6238 appendix B, SHA-1 seed in base32.

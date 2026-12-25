@@ -1167,6 +1167,11 @@ $("form-dossier").addEventListener("submit", (ev) => {
 /** The Android method in the rules of an organisation (ADR 0086 § 3). */
 const METHODE_ANDROID = 7;
 
+/** Asks before acting. Closing the sheet declines: nothing is done without a press on its only
+ * line. @param {string} titre @param {string} texte @param {string} bouton @returns {Promise<boolean>} */
+const confirmer = async (titre, texte, bouton) =>
+  (await choisirFeuille(titre, texte, [{ valeur: "oui", titre: bouton, sousTitre: "", marque: tuile("tuile-type", icone("coche")) }], "")) === "oui";
+
 const organisation = new OrganisationPanel($("organisation"), {
   api: {
     overview: () => invoke("org_overview"),
@@ -1178,13 +1183,7 @@ const organisation = new OrganisationPanel($("organisation"), {
     removeExpired: (member) => invoke("org_remove_expired", { member }),
     propose: (kinds) => invoke("org_propose", { kinds }),
   },
-  // Closing the sheet declines: nothing is done without a press on its only line.
-  confirm: (titre, texte, bouton) =>
-    new Promise((repondre) => {
-      let oui = false;
-      ouvrirFeuille(titre, texte, [{ valeur: "oui", titre: bouton, sousTitre: "", marque: tuile("tuile-type", icone("coche")) }], "", () => (oui = true));
-      $("feuille").addEventListener("feuille-fermee", () => repondre(oui), { once: true });
-    }),
+  confirm: (titre, texte, bouton) => confirmer(titre, texte, bouton),
   announce: (texte) => annoncer(texte, 6000),
   refusal: message,
   approvals: {
@@ -1299,24 +1298,104 @@ function afficherDetail(e) {
   $("detail-copier-texte").textContent = scelle?.copier() ?? "";
   $("detail-poste").hidden = !!scelle;
   $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !e.username && e.hosts.length === 0);
-  // Without a folder in its locker, there is nowhere to move it.
-  $("detail-deplacer").hidden = arbre.tous(e.locker).length === 0;
+  // Without a folder in its locker or another locker, there is nowhere to move it.
+  $("detail-deplacer").hidden = arbre.tous(e.locker).length === 0 && casiers.length < 2;
   masquer();
   $("detail-applications").hidden = true;
   fiche.ouvrir();
   void chargerApplications(e);
 }
 
-$("detail-deplacer").addEventListener("click", () => {
+/** What the core says of a move to another locker (ADR 0103).
+ * @typedef {{ id: string, fingerprint: string, name: string | null }} Lecteur
+ * @typedef {{ locker: string, refusal: string | null, message: string | null, gains: Lecteur[], loses: Lecteur[], stays: string[] }} Arrivee
+ * @typedef {{ targets: Arrivee[], blocked: { id: string, code: string, message: string }[] }} Apercu
+ * @typedef {{ results: { outcome: "moved" | "kept" | "refused", message: string | null }[], links_left: number }} Deplacement */
+
+$("detail-deplacer").addEventListener("click", async () => {
   const e = courant;
   if (!e) return;
   masquer();
   const avant = arbre.lieuDe(e);
-  ouvrirFeuille(t("folder.moveTitle", { name: e.title }), t("folder.moveSecretText"), options([e.locker]), cle(avant), (v) => {
-    const vers = depuisCle(v);
-    if (!memeLieu(avant, vers)) void deplacer(e, vers);
-  });
+  /** @type {Apercu} */
+  let apercu = { targets: [], blocked: [] };
+  if (casiers.length > 1) {
+    try {
+      apercu = await invoke("transfer_preview", { from: e.locker, ids: [e.id] });
+    } catch (err) {
+      // The folders of its own locker stay offered.
+      signaler(err);
+    }
+    // Closed, or another secret opened meanwhile.
+    if (courant !== e) return;
+  }
+  const refus = apercu.blocked[0]?.message;
+  const arrivees = refus ? [] : apercu.targets;
+  const aide = refus ?? (arrivees.length > 0 ? t("folder.moveText") : t("folder.moveSecretText"));
+  const choix = await choisirFeuille(
+    t("folder.moveTitle", { name: e.title }), aide, [...options([e.locker]), ...arrivees.flatMap(optionsArrivee)], cle(avant),
+  );
+  if (choix === null) return;
+  const vers = depuisCle(choix);
+  if (memeLieu(avant, vers)) return;
+  if (vers.locker === e.locker) {
+    await deplacer(e, vers);
+    return;
+  }
+  const arrivee = arrivees.find((a) => a.locker === vers.locker);
+  if (arrivee && (await accepterDeplacement(e, vers, arrivee))) await changerCasier(e, vers);
 });
+
+/** The places of another locker; a single line that says why when it takes nothing.
+ * @param {Arrivee} a @returns {Option[]} */
+function optionsArrivee(a) {
+  const refus = a.message ?? (a.stays.length > 0 ? t("folder.moveAttachment") : null);
+  const lignes = options([a.locker]);
+  return refus === null ? lignes : [{ ...lignes[0], sousTitre: refus, refus: true }];
+}
+
+/** Without a verified name, the start of the fingerprint. @param {Lecteur[]} lecteurs */
+const nomsLecteurs = (lecteurs) => lecteurs.map((l) => l.name ?? l.fingerprint.slice(0, 16)).join(", ");
+
+/** Who will read the secret and who already could, told before the move.
+ * @param {Entree} e @param {Lieu} vers @param {Arrivee} arrivee @returns {Promise<boolean>} */
+async function accepterDeplacement(e, vers, { gains, loses }) {
+  if (gains.length === 0 && loses.length === 0) return true;
+  const texte = [
+    gains.length > 0 ? t("folder.moveGains", { names: nomsLecteurs(gains) }) : "",
+    loses.length > 0 ? t("folder.moveLoses", { names: nomsLecteurs(loses) }) : "",
+    t("folder.moveHistory", { locker: nomLieu({ locker: e.locker, folder: null }) }),
+  ];
+  return confirmer(
+    t("folder.moveToTitle", { path: nomChemin(vers) }), texte.filter(Boolean).join(" "),
+    gains.length > 0 ? t("folder.shareAndMove") : t("folder.moveConfirm"),
+  );
+}
+
+/** Moves a secret to another locker, where it is a new one: its sheet closes.
+ * @param {Entree} e @param {Lieu} vers */
+async function changerCasier(e, vers) {
+  const path = nomChemin(vers);
+  /** @type {Deplacement} */
+  let fait;
+  try {
+    fait = await invoke("transfer_secrets", { from: e.locker, ids: [e.id], to: vers.locker, folder: vers.folder });
+  } catch (err) {
+    signaler(err);
+    return;
+  }
+  const { outcome, message: raison } = fait.results[0];
+  if (outcome === "moved") {
+    if (courant === e) fiche.fermer();
+    const liens = fait.links_left > 0 ? ` ${tp("folder.linksLeft", fait.links_left)}` : "";
+    annoncer(t("folder.movedTo", { path }) + liens, liens ? 6000 : undefined);
+  } else if (outcome === "kept") {
+    annoncer(t("folder.moveKept", { path, reason: raison ?? "" }), 8000);
+  } else {
+    annoncer(raison ?? "", 6000);
+  }
+  await chargerListe();
+}
 
 /** @param {Entree} e @param {Lieu} vers */
 async function deplacer(e, vers) {
@@ -1481,7 +1560,19 @@ $("form-ajout").addEventListener("submit", (ev) => {
 
 // ---- Sheet: one choice among a few --------------------------------------------------------
 
-/** @typedef {{ valeur: string, titre: string, sousTitre: string, marque: Node }} Option */
+/** `refus`: shown, with the reason under it, but not to be chosen.
+ * @typedef {{ valeur: string, titre: string, sousTitre: string, marque: Node, refus?: boolean }} Option */
+
+/** The value chosen on a sheet once it is closed, or null: another sheet may open then.
+ * @param {string} titre @param {string} aide @param {Option[]} options @param {string} actuelle
+ * @returns {Promise<string | null>} */
+const choisirFeuille = (titre, aide, options, actuelle) =>
+  new Promise((repondre) => {
+    /** @type {string | null} */
+    let choix = null;
+    ouvrirFeuille(titre, aide, options, actuelle, (v) => (choix = v));
+    $("feuille").addEventListener("feuille-fermee", () => repondre(choix), { once: true });
+  });
 
 /** @param {string} titre @param {string} aide @param {Option[]} options @param {string} actuelle
  * @param {(valeur: string) => void} choisir */
@@ -1500,9 +1591,10 @@ function ouvrirFeuille(titre, aide, options, actuelle, choisir) {
     const b = /** @type {HTMLButtonElement} */ (li.firstChild);
     b.setAttribute("role", "option");
     b.setAttribute("aria-selected", String(choisi));
+    b.disabled = !!o.refus;
     ul.append(li);
   }
-  feuille.ouvrir(ul.querySelector('[aria-selected="true"]') ?? ul.querySelector("button"));
+  feuille.ouvrir(ul.querySelector('[aria-selected="true"]') ?? ul.querySelector("button:not(:disabled)"));
 }
 
 // ---- Settings: fingerprint, autofill -------------------------------------------------
