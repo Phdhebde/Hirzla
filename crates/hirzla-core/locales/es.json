@@ -125,5 +125,11 @@
   "totp.invalid": "TOTP rechazado: pegue la dirección otpauth://totp/… que da el sitio (a menudo bajo el código QR), o su clave secreta en base32 (al menos 16 caracteres). Ni HOTP ni código Steam.",
   "totp.not_found": "Secreto no encontrado o sin TOTP.",
   "totp.old_core": "Este núcleo no calcula códigos TOTP: actualice Hirzla.",
+  "transfer.changed": "El secreto cambió durante el traslado: el original se quedó en su sitio. Compruebe la copia antes de eliminarlo.",
+  "transfer.forbidden": "Su rol no le permite escribir este secreto, o escribir en este casillero.",
+  "transfer.invalid_input": "No se puede mover: el secreto está en la papelera, o la carpeta de destino ya no existe.",
+  "transfer.not_found": "Secreto o casillero no encontrado. Quizá se haya eliminado o movido desde otro dispositivo.",
+  "transfer.policy_enforced": "La política de su organización prohíbe sacar un secreto de un casillero compartido.",
+  "transfer.unsupported": "Este secreto tiene un archivo adjunto: no puede entrar en un casillero compartido ni salir de él.",
   "usage": "Uso: hirzla-core [--socket PUNTO] [--vault ARCHIVO] [--vault-id HEX] [--provisional] [--log ARCHIVO] [--allow-exe EJECUTABLE]... [--allow-browser-exe EJECUTABLE]... [--auto-lock SEGUNDOS] [--hornn-issuer HEX --hornn-key ARCHIVO] [--client-signatures required|off] [--publisher-key ARCHIVO] [--client-manifest ARCHIVO]"
 }

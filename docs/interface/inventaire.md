@@ -1,0 +1,90 @@
+# Inventaire de l'interface de bureau
+
+Ce document dit où se trouve chaque fonction de l'application de bureau depuis la refonte
+(HIR-88). Il sert à vérifier qu'aucune ne se perd : une fonction qui change de place se
+déplace ici dans la même demande de fusion, une fonction retirée demande une décision écrite
+dans [`decisions.md`](decisions.md).
+
+Les raccourcis sont ceux d'origine ; la page des raccourcis permet de les changer. Sous macOS,
+Cmd remplace Ctrl.
+
+## Premier lancement
+
+| Fonction | Avant la refonte | Maintenant |
+| --- | --- | --- |
+| Créer un coffre | Quatre étapes | Deux étapes : mot de passe maître, puis reprise de vos mots de passe |
+| Ouvrir un coffre existant | Écran « coffre existant » | Même écran, lien du premier écran |
+| Importer | Dernière étape, un bouton | Seconde étape, par source ; « Plus tard » mène au coffre |
+| Créer le kit de recouvrement | Étape du parcours, avec un lien pour la passer | Page à part, « Kit de recouvrement » dans la barre latérale tant qu'il n'existe pas |
+| Rejoindre un serveur | Lien du premier écran | Même lien |
+
+## Se déplacer
+
+| Fonction | Où | Raccourci |
+| --- | --- | --- |
+| Tous les secrets, favoris, corbeille | Barre latérale | Alt+T, Alt+F, Alt+B |
+| Casiers, avec leurs dossiers | Barre latérale | Alt+C |
+| Nouveau casier partagé | « + » de la rubrique Casiers (serveur relié), Ctrl+K | voir la page des raccourcis |
+| Bien démarrer | Barre latérale, tant qu'il reste une étape | |
+| Générateur | Barre latérale | Ctrl+G |
+| Réglages | Barre latérale | Ctrl+virgule |
+| Serveur | Menu du coffre, Réglages, ligne d'état du serveur | Alt+S |
+| Organisation | Menu du coffre, Ctrl+K | Alt+O |
+| Import | Menu du coffre, Réglages | Alt+I |
+| Raccourcis clavier | Menu du coffre, Réglages | Ctrl+Maj+K |
+| Autres coffres, leur état | Menu du coffre (nom en haut à gauche) | Alt+1 à Alt+9 |
+| Verrouiller | Bas de la barre latérale | Ctrl+L |
+| Synchroniser | Bas de la barre latérale (serveur relié) | voir la page des raccourcis |
+| Lieu précédent, suivant | Clavier | Alt+gauche, Alt+droite |
+
+## Chercher et choisir
+
+| Fonction | Où | Raccourci |
+| --- | --- | --- |
+| Chercher dans le lieu affiché | Champ au-dessus de la liste, ou taper n'importe où | Ctrl+F |
+| Chercher dans les autres coffres ouverts (ADR 0085) | Groupe à part dans la liste | |
+| Filtrer par type | Au-dessus de la liste | |
+| Choisir plusieurs secrets | « Sélectionner » dans un casier | Ctrl+Maj+A |
+| Aperçu d'un casier ou d'un dossier | Volet de droite | |
+
+## La fiche d'un secret
+
+| Fonction | Où | Raccourci |
+| --- | --- | --- |
+| Copier le mot de passe | Bouton principal | Entrée, Ctrl+C |
+| Copier le code TOTP | Bouton principal après le mot de passe, ligne du code | Entrée, Ctrl+Maj+O |
+| Copier l'identifiant | Ligne du champ | Ctrl+I |
+| Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
+| Ouvrir le site | Ligne de l'adresse, double clic dans la liste | Ctrl+O |
+| Ouvrir une session SSH ou RDP | Bouton principal de la fiche | Entrée |
+| Modifier | Bouton de la fiche | Ctrl+E |
+| Déplacer | Menu « … » | Ctrl+Maj+M |
+| Favori | Menu « … » | Ctrl+D |
+| Historique des versions, restauration | Menu « … » | Ctrl+Maj+H |
+| Saisir dans une application (ADR 0072) | Menu « … » | |
+| Mettre à la corbeille | Menu « … » | Suppr |
+| Annuler la mise à la corbeille | Message affiché après l'action | Ctrl+Z |
+| Restaurer, supprimer définitivement | Fiche d'un secret de la corbeille | |
+| Fichiers joints | Fiche | |
+| Attribuer un raccourci | « Toutes les actions » | |
+| Toutes les actions | Fin du menu « … », clic droit sur une ligne | Ctrl+K |
+
+## Casiers et dossiers
+
+| Fonction | Où |
+| --- | --- |
+| Nouveau dossier | Au-dessus de la liste d'un casier, Alt+D |
+| Renommer, déplacer, supprimer un dossier | Ctrl+K sur le dossier, Ctrl+E, Ctrl+Maj+M |
+| Ranger un ou plusieurs secrets dans un dossier | Fenêtre « Déplacer » |
+| Déplacer vers un autre casier (ADR 0103) | Fenêtre « Déplacer », nouveau |
+| Membres et rôles d'un casier partagé | Au-dessus de la liste du casier, Ctrl+K |
+
+## Réglages
+
+La page s'ouvre sur l'essentiel : délai de verrouillage, effacement de la copie, thème, kit de
+recouvrement, import, serveur. « Tous les réglages » affiche les trois onglets d'avant, sans
+changement de contenu : Général, Sécurité, Données. On y trouve la langue, les animations, la zone
+de notification, les mises à jour, le mot de passe maître, les méthodes d'ouverture, le
+durcissement, l'export et la suppression du coffre.
+
+Les pages Serveur, Organisation, Import, Historique, Générateur et Raccourcis gardent leur contenu.

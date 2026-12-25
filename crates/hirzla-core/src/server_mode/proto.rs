@@ -1755,6 +1755,7 @@ pub(crate) fn code_from(status: u64, body: Option<&Value>) -> Result<ServerCode,
         }
         92 => ServerCode::LockerFrozen,
         93 => ServerCode::InvitationInvalid,
+        94 => ServerCode::DeviceRevoked,
         n => ServerCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
     })
 }

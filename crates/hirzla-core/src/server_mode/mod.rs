@@ -64,6 +64,7 @@ use self::proto::{
     MAX_REQUESTS, MAX_ROOTS,
 };
 use crate::proto::ErrorCode;
+use crate::transfer::proto::Reader;
 
 /// A replica of a shared locker.
 pub type SharedReplica = Replica;
@@ -1770,26 +1771,98 @@ impl ServerMode {
     /// checks as [`ServerMode::write`] for a new secret (`docs/api-locale.md` § 28).
     #[must_use]
     pub fn writable(&self, locker: &Id16) -> bool {
-        let Some(j) = self.joined.as_ref() else {
-            return false;
+        self.may_write(locker, None).unwrap_or(false)
+    }
+
+    /// Whether this device may write `secret` in the shared locker `locker`, or create one
+    /// with `None`: role or right on that secret, access, no freeze, not the policy locker.
+    ///
+    /// # Errors
+    /// The local key log cannot be read.
+    pub(crate) fn may_write(
+        &self,
+        locker: &Id16,
+        secret: Option<Id16>,
+    ) -> Result<bool, ServerCode> {
+        let Some(s) = self.joined.as_ref().and_then(|j| j.lockers.get(locker)) else {
+            return Ok(false);
         };
-        if self.is_policy_locker(locker)
-            || self
-                .frozen_lockers(self.now())
-                .map_or(true, |f| f.contains(locker))
+        // Read-only until the announced removal arrives (`transparence.md` § 6.5); and the
+        // policy locker holds no secret (ADR 0086 § 2): nothing is put there from here.
+        if !s.access
+            || self.frozen_lockers(self.now())?.contains(locker)
+            || self.is_policy_locker(locker)
         {
-            return false;
+            return Ok(false);
         }
         let me = self.me();
-        j.lockers.get(locker).is_some_and(|s| {
-            s.access
-                && s.replica.authorization().is_some_and(|a| {
-                    a.access()
-                        .state()
-                        .role(&me.member)
-                        .is_some_and(Role::writes)
+        Ok(s.replica.authorization().is_some_and(|a| {
+            let state = a.access().state();
+            match secret {
+                Some(id) => state
+                    .authorize(me, &Action::WriteSecret(id), &BTreeSet::new())
+                    .is_ok(),
+                None => state.role(&me.member).is_some_and(Role::writes),
+            }
+        }))
+    }
+
+    /// The members of a shared locker other than this one, by identifier; empty for a locker
+    /// not held here or whose members are not readable.
+    pub(crate) fn readers(&self, locker: &Id16) -> Vec<Reader> {
+        let me = self.me();
+        let Some(a) = self
+            .joined
+            .as_ref()
+            .and_then(|j| j.lockers.get(locker))
+            .and_then(|s| s.replica.authorization())
+        else {
+            return Vec::new();
+        };
+        let state = a.access().state();
+        state
+            .members_with_roles()
+            .filter(|(id, _)| **id != me.member)
+            .filter_map(|(id, _)| {
+                Some(Reader {
+                    member: *id,
+                    fingerprint: fingerprint(&state.member(id)?.keys.sig),
+                    name: self.display_name(id).ok().flatten(),
                 })
-        })
+            })
+            .collect()
+    }
+
+    /// One full synchronisation, as `ServerSync`.
+    ///
+    /// # Errors
+    /// See [`ServerMode::handle`].
+    pub(crate) fn sync_now(&mut self, vault: &Vault) -> Result<(), ServerCode> {
+        self.sync(vault).map(drop)
+    }
+
+    /// Those of `secrets` whose current state in the shared locker `locker` the server holds:
+    /// applied here, and nothing left to send.
+    pub(crate) fn confirmed(&self, locker: &Id16, secrets: &[Id16]) -> BTreeSet<Id16> {
+        let Some(s) = self.joined.as_ref().and_then(|j| j.lockers.get(locker)) else {
+            return BTreeSet::new();
+        };
+        if !s.access {
+            return BTreeSet::new();
+        }
+        let unsent: BTreeSet<OpId> = s.replica.unsent().into_iter().map(|(id, _)| id).collect();
+        secrets
+            .iter()
+            .filter(|id| {
+                s.replica.secret(id).is_some_and(|v| {
+                    !v.heads.is_empty()
+                        && v.heads.iter().all(|h| {
+                            !unsent.contains(h) && s.replica.status(h) == Some(OpStatus::Applied)
+                        })
+                })
+            })
+            .copied()
+            .collect()
     }
 
     /// Whether `locker` is a shared locker of this server mode.
@@ -1836,35 +1909,16 @@ impl ServerMode {
         secret_type: SecretType,
         edit: SecretEdit,
     ) -> Result<Id16, ServerCode> {
-        let me = self.me();
-        if self.joined.is_some() && self.frozen_lockers(self.now())?.contains(locker) {
-            // Read-only until the announced removal arrives (`transparence.md` § 6.5).
+        let allowed = self.may_write(locker, secret)?;
+        // A designated policy locker is refused as such, held here or not.
+        if !allowed && (self.holds(locker) || self.is_policy_locker(locker)) {
             return Err(general(ErrorCode::InvalidInput));
         }
-        // The policy locker holds no secret (ADR 0086 § 2): nothing is put there from here.
-        if self.is_policy_locker(locker) {
-            return Err(general(ErrorCode::InvalidInput));
-        }
-        let j = self.joined.as_mut().ok_or(general(ErrorCode::NotFound))?;
-        let s = j
-            .lockers
-            .get_mut(locker)
+        let s = self
+            .joined
+            .as_mut()
+            .and_then(|j| j.lockers.get_mut(locker))
             .ok_or(general(ErrorCode::NotFound))?;
-        let state = s
-            .replica
-            .authorization()
-            .ok_or(general(ErrorCode::InvalidInput))?
-            .access()
-            .state();
-        let allowed = match secret {
-            Some(id) => state
-                .authorize(me, &Action::WriteSecret(id), &BTreeSet::new())
-                .is_ok(),
-            None => state.role(&me.member).is_some_and(Role::writes),
-        };
-        if !allowed || !s.access {
-            return Err(general(ErrorCode::InvalidInput));
-        }
         let (id, op) = s
             .replica
             .put_secret(secret, secret_type, edit)

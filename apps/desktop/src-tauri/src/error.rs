@@ -69,6 +69,9 @@ pub enum DesktopError {
     /// The core refused a server mode request (`docs/api-locale.md` § 15.5).
     #[error("the core refused the server mode request: {}", .0.name())]
     Server(ServerCode),
+    /// The core refused a move to another locker (`docs/api-locale.md` § 30).
+    #[error("the core refused the transfer: {}", .0.name())]
+    Transfer(ServerCode),
     /// The core refused a hardware unlock method request (`docs/api-locale.md` § 21).
     #[error("the core refused the unlock method request: {}", .0.name())]
     Method(MethodCode),
@@ -108,8 +111,9 @@ impl DesktopError {
             DesktopError::Cancelled => "cancelled",
             DesktopError::NoWebAddress => "no_web_address",
             // "access_lost" for the refusal of a locker: the interface shows it apart.
-            DesktopError::Server(ServerCode::ServerRefused(4)) => "access_lost",
-            DesktopError::Server(c) => c.name(),
+            DesktopError::Server(ServerCode::ServerRefused(4))
+            | DesktopError::Transfer(ServerCode::ServerRefused(4)) => "access_lost",
+            DesktopError::Server(c) | DesktopError::Transfer(c) => c.name(),
             DesktopError::Method(c) => c.name(),
             DesktopError::Export(c) => c.name(),
             DesktopError::Kdbx(_) => "import",
@@ -138,6 +142,7 @@ impl DesktopError {
             DesktopError::Cancelled => i18n::t("error.cancelled"),
             DesktopError::NoWebAddress => i18n::t("error.no_web_address"),
             DesktopError::Server(c) => messages::server(*c),
+            DesktopError::Transfer(c) => messages::transfer(Some(*c)),
             DesktopError::Method(c) => messages::method(*c, None),
             DesktopError::Export(c) => messages::export(*c),
             DesktopError::Kdbx(c) => messages::self_mode(*c, None),
@@ -156,6 +161,22 @@ impl DesktopError {
             }
             ServerCode::General(c) => DesktopError::Refused(ErrorReply::new(c)),
             other => DesktopError::Server(other),
+        }
+    }
+
+    /// A refusal of a whole move to another locker (`docs/api-locale.md` § 30.2). The general
+    /// refusals whose meaning differs here keep the transfer family.
+    #[must_use]
+    pub fn from_transfer(code: ServerCode) -> DesktopError {
+        match code {
+            ServerCode::General(
+                ErrorCode::InvalidInput
+                | ErrorCode::NotFound
+                | ErrorCode::Unsupported
+                | ErrorCode::PolicyEnforced,
+            ) => DesktopError::Transfer(code),
+            ServerCode::General(c) => DesktopError::Refused(ErrorReply::new(c)),
+            other => DesktopError::Transfer(other),
         }
     }
 

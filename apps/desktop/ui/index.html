@@ -90,53 +90,44 @@
        secrets. Each step is a section; app.js shows one at a time. -->
   <main id="ecran-creation" class="ecran ecran-centre" data-ecran="creation" hidden>
     <div class="parcours">
-      <ol data-i18n-attr="aria-label:onboarding.steps" class="parcours-etapes" aria-label="Étapes de la création">
-        <li data-i18n="onboarding.stepWelcome" data-pour="bienvenue">Bienvenue</li>
-        <li data-i18n="common.password" data-pour="mot-de-passe">Mot de passe</li>
-        <li data-i18n="onboarding.stepRecovery" data-pour="recouvrement">Recouvrement</li>
-        <li data-i18n="onboarding.stepReady" data-pour="pret">Premiers secrets</li>
-      </ol>
-
       <section class="etape" data-etape="bienvenue" aria-labelledby="bienvenue-titre">
         <span class="symbole symbole-accueil" aria-hidden="true"></span>
-        <h1 data-i18n="onboarding.welcomeTitle" id="bienvenue-titre" class="titre-etape" tabindex="-1">Bienvenue dans Hirzla</h1>
-        <p data-i18n="onboarding.welcomeText" class="texte-secondaire">Un coffre-fort pour vos mots de passe, clés SSH et codes à usage unique. Il vit
-          sur ce poste, et vous seul l'ouvrez.</p>
-        <ul class="atouts">
-          <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-casier"/></svg></span>
-            <span><strong data-i18n="onboarding.encrypted">Chiffré sur ce poste</strong>
-            <span data-i18n="onboarding.encryptedText" class="texte-secondaire">Une suite hybride, classique et post-quantique, scelle chaque secret.</span></span></li>
-          <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-verrou"/></svg></span>
-            <span><strong data-i18n="onboarding.oneKey">Une seule clé : votre mot de passe maître</strong>
-            <span data-i18n="onboarding.oneKeyText" class="texte-secondaire">Personne ne peut le réinitialiser, pas même l'éditeur.</span></span></li>
-          <li><span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-serveur"/></svg></span>
-            <span><strong data-i18n="onboarding.local">Rien ne quitte ce poste</strong>
-            <span data-i18n="onboarding.localText" class="texte-secondaire">Sans serveur configuré, aucun envoi réseau.</span></span></li>
-        </ul>
+        <h1 data-i18n="onboarding.welcomeTitle" id="bienvenue-titre" class="titre-etape" tabindex="-1">Un seul mot de passe à retenir</h1>
+        <p data-i18n="onboarding.welcomeText" class="texte-secondaire">Hirzla garde tous les autres, chiffrés sur ce poste. Personne d'autre que vous ne peut les lire.</p>
         <button data-i18n="onboarding.start" id="parcours-commencer" class="bouton bouton-principal bouton-large" type="button">Créer mon coffre</button>
+        <button data-i18n="onboarding.haveVault" id="parcours-existant" class="bouton bouton-secondaire bouton-large" type="button">J'ai déjà un coffre</button>
+      </section>
+
+      <!-- A vault on another workstation: what exists to bring it here. -->
+      <section class="etape" data-etape="existant" aria-labelledby="existant-titre" hidden>
+        <button data-i18n="onboarding.back" class="lien parcours-retour" type="button" data-vers="bienvenue">Retour</button>
+        <h1 data-i18n="onboarding.haveVault" id="existant-titre" class="titre-etape" tabindex="-1">J'ai déjà un coffre</h1>
+        <p data-i18n="onboarding.haveVaultText" class="texte-secondaire">Vous créez d'abord le coffre de ce poste, puis vous y reprenez vos secrets.</p>
+        <ul class="lignes-choix">
+          <li><button id="parcours-serveur" class="ligne-choix" type="button"><span class="ligne-choix-nom"><span data-i18n="onboarding.fromServer">Il est relié à un serveur Hirzla</span> <span data-i18n="onboarding.fromServerText" class="ligne-choix-sous">Vous rejoindrez le serveur depuis ce poste.</span></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+          <li><button id="parcours-casier" class="ligne-choix" type="button"><span class="ligne-choix-nom"><span data-i18n="onboarding.fromExport">J'ai le fichier d'export d'un casier</span> <span data-i18n="onboarding.fromExportText" class="ligne-choix-sous">Vous l'importerez avec son mot de passe.</span></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+        </ul>
       </section>
 
       <form id="form-creation" class="etape" data-etape="mot-de-passe" aria-labelledby="creation-titre" novalidate hidden>
         <button data-i18n="onboarding.back" class="lien parcours-retour" type="button" data-vers="bienvenue">Retour</button>
-        <h1 data-i18n="onboarding.passwordTitle" id="creation-titre" class="titre-etape" tabindex="-1">Choisissez votre mot de passe maître</h1>
-        <p data-i18n="onboarding.passwordText" class="texte-secondaire">C'est le seul mot de passe à retenir. Il ne peut pas être récupéré : sans lui, seul
-          un kit de recouvrement rouvre le coffre.</p>
+        <div class="etape-entete">
+          <p data-i18n="onboarding.step1" class="etape-rang">Étape 1 sur 2</p>
+          <h1 data-i18n="onboarding.passwordTitle" id="creation-titre" class="titre-etape" tabindex="-1">Choisissez votre mot de passe maître</h1>
+        </div>
         <label class="champ">
           <span data-i18n="common.masterPassword" class="champ-libelle">Mot de passe maître</span>
           <input id="creation-mdp" class="saisie saisie-mono" type="password" autocomplete="new-password"
-                 spellcheck="false" required minlength="12" maxlength="1024" aria-describedby="creation-criteres creation-aide">
+                 spellcheck="false" required minlength="12" maxlength="1024" aria-describedby="creation-longueur creation-aide">
         </label>
+        <p id="creation-longueur" class="critere" role="status"></p>
         <label class="champ">
           <span data-i18n="common.confirmation" class="champ-libelle">Confirmation</span>
           <input id="creation-confirmation" class="saisie saisie-mono" type="password" autocomplete="new-password"
-                 spellcheck="false" required minlength="12" maxlength="1024">
+                 spellcheck="false" required minlength="12" maxlength="1024" aria-describedby="creation-identiques">
         </label>
-        <ul id="creation-criteres" class="criteres">
-          <li data-i18n="onboarding.criterionLength" data-critere="longueur">Au moins 12 caractères</li>
-          <li data-i18n="onboarding.criterionSame" data-critere="identiques">Les deux saisies sont identiques</li>
-        </ul>
-        <p data-i18n="onboarding.passwordHelp" id="creation-aide" class="aide">Une phrase de plusieurs mots est plus facile à retenir et plus difficile à
-          deviner.</p>
+        <p id="creation-identiques" class="critere" role="status"></p>
+        <p data-i18n="onboarding.passwordHelp" id="creation-aide" class="encadre">Une phrase de plusieurs mots est facile à retenir et difficile à deviner. Personne ne peut réinitialiser ce mot de passe, pas même l'éditeur.</p>
         <div id="creation-erreur" class="alerte" role="alert" hidden>
           <span class="forme forme-triangle" aria-hidden="true"></span>
           <p></p>
@@ -145,38 +136,20 @@
         <p data-i18n="onboarding.createHelp" class="aide">La création calibre le chiffrement sur ce poste : comptez quelques secondes.</p>
       </form>
 
-      <section class="etape" data-etape="recouvrement" aria-labelledby="parcours-kit-titre" hidden>
-        <p class="etat etat-ouvert"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="onboarding.created">Coffre créé. Il est ouvert.</span></p>
-        <h1 data-i18n="onboarding.kitTitle" id="parcours-kit-titre" class="titre-etape" tabindex="-1">Prévoyez l'oubli du mot de passe maître</h1>
-        <p data-i18n="onboarding.kitText" class="texte-secondaire">Le kit de recouvrement partage une clé de secours en 3 parts ; 2 d'entre elles
-          rouvrent le coffre. Remettez chaque part à une personne de confiance différente : une part seule ne révèle
-          rien.</p>
-        <div id="parcours-kit-erreur" class="alerte" role="alert" hidden>
-          <span class="forme forme-triangle" aria-hidden="true"></span>
-          <p></p>
+      <section class="etape" data-etape="reprendre" aria-labelledby="reprendre-titre" hidden>
+        <div class="etape-entete">
+          <p data-i18n="onboarding.step2" class="etape-rang">Étape 2 sur 2</p>
+          <h1 data-i18n="onboarding.importTitle" id="reprendre-titre" class="titre-etape" tabindex="-1">Reprenez vos mots de passe</h1>
         </div>
-        <div id="parcours-kit-resultat" class="encadre" role="status" hidden></div>
-        <button data-i18n="onboarding.kitCreate" id="parcours-kit" class="bouton bouton-principal bouton-large" type="button">Créer le kit de recouvrement…</button>
-        <button data-i18n="common.continue" id="parcours-kit-suite" class="bouton bouton-principal bouton-large" type="button" hidden>Continuer</button>
-        <button data-i18n="onboarding.kitLater" id="parcours-kit-passer" class="lien parcours-passer" type="button">Plus tard, depuis les réglages</button>
-      </section>
-
-      <section class="etape" data-etape="pret" aria-labelledby="parcours-pret-titre" hidden>
-        <h1 data-i18n="onboarding.readyTitle" id="parcours-pret-titre" class="titre-etape" tabindex="-1">Votre coffre est prêt</h1>
-        <p data-i18n="onboarding.readyText" class="texte-secondaire">Ajoutez vos premiers secrets, ou reprenez ceux d'un autre gestionnaire.</p>
-        <div class="choix">
-          <button id="parcours-importer" class="choix-carte" type="button">
-            <span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-fichier"/></svg></span>
-            <span><strong data-i18n="common.import">Importer</strong>
-            <span data-i18n="onboarding.importSources" class="texte-secondaire">Bitwarden, Chrome, Firefox, KeePass…</span></span>
-          </button>
-          <button id="parcours-ajouter" class="choix-carte" type="button">
-            <span class="vignette" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" focusable="false"><use href="#i-plus"/></svg></span>
-            <span><strong data-i18n="onboarding.firstSecret">Créer un premier secret</strong>
-            <span data-i18n="onboarding.firstSecretText" class="texte-secondaire">Un mot de passe, une clé SSH, une note.</span></span>
-          </button>
-        </div>
-        <button data-i18n="onboarding.open" id="parcours-ouvrir" class="bouton bouton-secondaire bouton-large" type="button">Ouvrir mon coffre</button>
+        <ul class="lignes-choix">
+          <li><button class="ligne-choix" type="button" data-parcours-source="chrome"><span class="ligne-choix-nom">Chrome</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+          <li><button class="ligne-choix" type="button" data-parcours-source="firefox"><span class="ligne-choix-nom">Firefox</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+          <li><button class="ligne-choix" type="button" data-parcours-source="bitwarden"><span class="ligne-choix-nom">Bitwarden</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+          <li><button class="ligne-choix" type="button" data-parcours-source="keepass"><span class="ligne-choix-nom">KeePass, KeePassXC</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+          <li><button class="ligne-choix" type="button" data-parcours-source="csv"><span data-i18n="import.otherCsv" class="ligne-choix-nom">Autre fichier CSV</span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></li>
+        </ul>
+        <p data-i18n="onboarding.importText" class="texte-secondaire">Le fichier est lu sur ce poste. Rien n'est envoyé.</p>
+        <button data-i18n="onboarding.open" id="parcours-ouvrir" class="bouton bouton-secondaire bouton-large" type="button">Commencer avec un coffre vide</button>
       </section>
     </div>
   </main>
@@ -188,9 +161,9 @@
         <span class="symbole" aria-hidden="true"></span>
         <span class="logotype">HIRZLA</span>
       </div>
-      <p class="etat etat-scelle"><span class="forme forme-carre" aria-hidden="true"></span><span data-i18n="unlock.locked">Le coffre est verrouillé.</span></p>
       <h1 data-i18n="common.unlockVault" class="titre-ecran" tabindex="-1">Ouvrir le coffre</h1>
-      <!-- Hardware method first, when one is usable on this workstation (ADR 0075). -->
+      <p class="etat etat-scelle"><span class="forme forme-carre" aria-hidden="true"></span><span data-i18n="unlock.locked">Le coffre est verrouillé.</span></p>
+            <!-- Hardware method first, when one is usable on this workstation (ADR 0075). -->
       <div id="deverrouillage-materiel" class="pile" hidden>
         <label id="deverrouillage-pin-champ" class="champ" hidden>
           <span data-i18n="common.pinLabel" class="champ-libelle">Code PIN de la clé de sécurité</span>
@@ -219,28 +192,45 @@
     </form>
   </main>
 
-  <!-- The open vault: one bar, the list and what is chosen in it, one line of status. Every
+  <!-- The open vault: where one goes on the left, the list, then what is chosen in it. Every
        action has a command (commands.js), so everything works from the keyboard. -->
   <div id="ecran-coffre" class="ecran coffre" data-ecran="coffre" hidden>
-    <header class="barre">
+    <aside class="laterale">
       <button data-i18n-attr="title:vaults.menu" id="bouton-coffre" class="selecteur" type="button" title="Coffres et sections" aria-haspopup="dialog"><span id="coffre-marque" class="coffre-marque" aria-hidden="true"></span><span id="coffre-nom" class="selecteur-nom"></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-bas"/></svg></button>
-      <!-- On the list: the path, the search, the filter by type. -->
-      <nav data-i18n-attr="aria-label:nav.path" id="fil" class="fil" aria-label="Emplacement"></nav>
-      <div id="barre-recherche" class="recherche" role="search">
-        <label id="recherche-libelle" for="recherche" class="visuellement-cache"></label>
-        <input id="recherche" type="text" role="combobox" aria-expanded="true" aria-controls="liste-secrets" aria-autocomplete="list"
-               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256">
-        <label data-i18n="list.typeGroup" for="filtre-type" class="visuellement-cache">Type de secret</label>
-        <select id="filtre-type" class="filtre-type"></select>
+      <nav data-i18n-attr="aria-label:nav.places" class="nav" aria-label="Emplacements">
+        <div class="nav-haut">
+          <ul class="nav-liste">
+            <li><button id="nav-tous" class="nav-lieu" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tous"/></svg><span data-i18n="common.allSecrets" class="nav-nom">Tous les secrets</span><span id="nav-tous-compte" class="nav-compte"></span></button></li>
+            <li><button id="nav-favoris" class="nav-lieu" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span data-i18n="common.favorites" class="nav-nom">Favoris</span><span id="nav-favoris-compte" class="nav-compte"></span></button></li>
+          </ul>
+          <div class="nav-groupe">
+            <button data-i18n="common.lockers" id="nav-casiers-titre" class="nav-titre" type="button">Casiers</button>
+            <button data-i18n-attr="aria-label:command.newLocker;title:command.newLocker" id="nav-nouveau-casier" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Nouveau casier partagé" title="Nouveau casier partagé" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+          </div>
+          <ul id="nav-casiers" class="nav-liste"></ul>
+        </div>
+        <ul class="nav-liste nav-bas">
+          <li><button id="nav-demarrer" class="nav-lieu" type="button" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-coche"/></svg><span data-i18n="home.start" class="nav-nom">Bien démarrer</span><span id="nav-demarrer-compte" class="nav-compte"></span></button></li>
+          <li><button id="nav-kit" class="nav-lieu" type="button" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-secret"/></svg><span data-i18n="common.recoveryKit" class="nav-nom">Kit de recouvrement</span></button></li>
+          <li><button id="nav-generateur" class="nav-lieu" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-generateur"/></svg><span data-i18n="common.generator" class="nav-nom">Générateur</span></button></li>
+          <li><button id="nav-corbeille" class="nav-lieu" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span data-i18n="nav.trash" class="nav-nom">Corbeille</span><span id="nav-corbeille-compte" class="nav-compte"></span></button></li>
+          <li><button id="nav-reglages" class="nav-lieu" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-reglages"/></svg><span data-i18n="common.settings" class="nav-nom">Réglages</span></button></li>
+        </ul>
+      </nav>
+      <div class="laterale-pied">
+        <div class="laterale-marques">
+          <button data-i18n="update.mark" data-i18n-attr="title:update.markTitle" id="compte-maj" class="etat etat-neutre etat-bouton" type="button" title="Une nouvelle version de Hirzla est disponible" hidden>Mise à jour</button>
+          <button id="compte-serveur" class="etat etat-alerte etat-bouton" type="button" hidden></button>
+          <button data-i18n-attr="title:header.serverState" id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
+                  title="Voir l'état de la connexion au serveur"></button>
+          <button data-i18n-attr="aria-label:header.sync" id="bouton-synchroniser" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Synchroniser" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg></button>
+        </div>
+        <div class="laterale-etat">
+          <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlockedShort" id="etat-coffre-texte">Ouvert</span></p>
+          <button data-i18n="header.lock" id="bouton-verrouiller" class="bouton bouton-discret bouton-texte" type="button">Verrouiller</button>
+        </div>
       </div>
-      <!-- On a page: back to the list, and the name of the page. -->
-      <div id="barre-page" class="barre-page" hidden>
-        <button data-i18n-attr="aria-label:header.back;title:header.back" id="bouton-retour" class="bouton bouton-icone bouton-discret" type="button" aria-label="Revenir aux secrets" title="Revenir aux secrets"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-retour"/></svg></button>
-        <span id="barre-titre" class="barre-titre" aria-hidden="true"></span>
-      </div>
-      <button data-i18n-attr="aria-label:common.newSecret" id="bouton-nouveau" class="bouton bouton-icone" type="button" aria-label="Nouveau secret"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
-      <button data-i18n-attr="aria-label:header.lock" id="bouton-verrouiller" class="bouton bouton-icone" type="button" aria-label="Verrouiller"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg></button>
-    </header>
+    </aside>
 
     <!-- Server mode alerts: suspect key log, alerts about your keys, lost access, unconfirmed
          fingerprint. Hidden in Self mode. -->
@@ -253,22 +243,43 @@
       <button data-i18n="header.bannerDetails" id="bandeau-voir" class="bouton bouton-secondaire bouton-petit" type="button">Voir le détail</button>
     </div>
 
-    <!-- Lockers, folders and secrets, driven from the search field; what is chosen on the right. -->
+    <!-- On a page in sections: back to the list, and the name of the page. -->
+    <header id="barre-page" class="barre-page" hidden>
+      <button data-i18n-attr="aria-label:header.back;title:header.back" id="bouton-retour" class="bouton bouton-icone bouton-discret" type="button" aria-label="Revenir aux secrets" title="Revenir aux secrets"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-retour"/></svg></button>
+      <span id="barre-titre" class="barre-titre" aria-hidden="true"></span>
+    </header>
+
+    <!-- The list, driven from the search field; what is chosen on the right. -->
     <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets">
       <section class="colonne-liste" aria-labelledby="liste-titre">
-        <h1 id="liste-titre" class="visuellement-cache" tabindex="-1"></h1>
-        <div id="liste-place" class="entete-place" hidden>
-          <p class="entete-place-texte"><span id="liste-compte"></span> <span id="liste-casier-role"></span></p>
-          <button data-i18n="list.members" id="liste-membres" class="bouton bouton-secondaire bouton-petit" type="button">Membres et rôles</button>
-          <button data-i18n-attr="aria-label:list.newFolder;title:list.newFolder" id="dossier-nouveau" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Nouveau dossier" title="Nouveau dossier"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier-plus"/></svg></button>
+        <header class="liste-entete">
+          <div class="liste-titres">
+            <nav data-i18n-attr="aria-label:nav.path" id="fil" class="fil" aria-label="Emplacement" hidden></nav>
+            <h1 id="liste-titre" class="liste-titre" tabindex="-1"></h1>
+          </div>
+          <button id="bouton-nouveau" class="bouton bouton-secondaire" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="common.add">Ajouter</span></button>
+        </header>
+        <div id="barre-recherche" class="recherche" role="search">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
+          <label id="recherche-libelle" for="recherche" class="visuellement-cache"></label>
+          <input data-i18n-attr="placeholder:header.search" id="recherche" type="text" role="combobox" aria-expanded="true" aria-controls="liste-secrets" aria-autocomplete="list"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Rechercher">
         </div>
+        <div class="liste-ligne">
+          <span id="liste-compte" class="liste-compte"></span>
+          <label data-i18n="list.typeGroup" for="filtre-type" class="visuellement-cache">Type de secret</label>
+          <select id="filtre-type" class="filtre-type"></select>
+          <button data-i18n-attr="aria-label:list.newFolder;title:list.newFolder" id="dossier-nouveau" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Nouveau dossier" title="Nouveau dossier" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier-plus"/></svg></button>
+          <button id="liste-selection" class="bouton bouton-discret bouton-texte bouton-petit" type="button" hidden></button>
+        </div>
+        <p id="liste-place" class="liste-ligne liste-partage" hidden><span id="liste-casier-role"></span> <button data-i18n="list.members" id="liste-membres" class="lien" type="button">Membres et rôles</button></p>
         <div class="defile">
           <ul id="liste-secrets" class="liste-secrets" role="listbox" aria-labelledby="liste-titre"></ul>
           <div id="liste-vide" class="vide" hidden>
             <p id="liste-vide-texte"></p>
             <div class="ligne-actions">
-              <button data-i18n="common.newSecret" id="vide-creer" class="bouton bouton-principal" type="button">Nouveau secret</button>
-              <button data-i18n="home.importMore" id="vide-importer" class="bouton bouton-secondaire" type="button">Importer…</button>
+              <button data-i18n="common.import" id="vide-importer" class="bouton bouton-principal" type="button">Importer</button>
+              <button id="vide-creer" class="bouton bouton-secondaire" type="button"></button>
             </div>
           </div>
         </div>
@@ -277,6 +288,15 @@
         <div id="fiche-vide" class="vide vide-fiche">
           <span class="symbole symbole-pale" aria-hidden="true"></span>
         </div>
+        <!-- Several secrets chosen at once. -->
+        <article id="lot" class="lot" aria-labelledby="lot-titre" hidden>
+          <h2 id="lot-titre" class="titre-fiche"></h2>
+          <p id="lot-noms" class="texte-secondaire"></p>
+          <div class="ligne-actions">
+            <button data-i18n="common.move" id="lot-deplacer" class="bouton bouton-principal" type="button">Déplacer…</button>
+            <button data-i18n="record.toTrash" id="lot-corbeille" class="bouton bouton-secondaire" type="button">Mettre à la corbeille</button>
+          </div>
+        </article>
         <!-- A locker, a folder, or a step of « Bien démarrer ». -->
         <article id="apercu" aria-labelledby="apercu-titre" hidden>
           <header class="fiche-entete">
@@ -287,6 +307,7 @@
             </div>
           </header>
           <div id="apercu-actions" class="fiche-actions">
+            <button id="apercu-ouvrir" class="bouton bouton-principal" type="button"></button>
             <button data-i18n="list.members" id="apercu-membres" class="bouton bouton-secondaire" type="button">Membres et rôles</button>
             <button data-i18n="common.rename" id="apercu-renommer" class="bouton bouton-secondaire" type="button">Renommer</button>
             <button data-i18n="common.move" id="apercu-deplacer" class="bouton bouton-secondaire" type="button">Déplacer…</button>
@@ -296,27 +317,58 @@
           <ul id="apercu-contenu" class="apercu-contenu"></ul>
         </article>
         <article id="fiche-contenu" aria-labelledby="fiche-titre" hidden>
+          <div class="fiche-barre">
+            <button data-i18n-attr="title:record.goToPlace" id="fiche-lieu" class="fiche-lieu" type="button" title="Aller à cet emplacement"></button>
+            <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Remettre dans le coffre</button>
+            <button data-i18n="common.edit" id="fiche-modifier" class="bouton bouton-discret bouton-texte" type="button">Modifier</button>
+            <button data-i18n-attr="aria-label:record.more;title:record.more" id="fiche-menu" class="bouton bouton-icone bouton-discret" type="button" aria-haspopup="dialog" aria-label="Autres actions" title="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
+          </div>
           <header class="fiche-entete">
             <span id="fiche-icone" class="marque-fiche" aria-hidden="true"></span>
             <div class="fiche-identite">
               <h2 id="fiche-titre" class="titre-fiche" tabindex="-1"></h2>
-              <p class="fiche-sous"><button data-i18n-attr="title:record.goToPlace" id="fiche-lieu" class="fiche-lieu" type="button" title="Aller à cet emplacement"></button> <span id="fiche-type" class="texte-secondaire"></span></p>
+              <p id="fiche-type" class="texte-secondaire"></p>
             </div>
           </header>
-          <div class="fiche-actions">
-            <button id="fiche-modifier" class="bouton bouton-secondaire" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-modifier"/></svg><span data-i18n="common.edit">Modifier</span></button>
-            <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Restaurer</button>
-            <button id="fiche-deplacer" class="bouton bouton-secondaire" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier"/></svg><span data-i18n="common.move">Déplacer…</span></button>
-            <button data-i18n-attr="aria-label:common.favorite" id="fiche-favori" class="bouton bouton-icone bouton-discret" type="button" aria-pressed="false" aria-label="Favori"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg></button>
-            <button data-i18n-attr="aria-label:record.more;title:record.more" id="fiche-menu" class="bouton bouton-icone bouton-discret" type="button" aria-haspopup="dialog" aria-label="Autres actions" title="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
-            <div id="fiche-principales" class="fiche-principales"></div>
+          <!-- What one came for: one button, then what the clipboard holds and for how long. -->
+          <div id="fiche-principale" class="fiche-principale" hidden>
+            <button id="fiche-copier" class="bouton bouton-principal bouton-large" type="button"></button>
+            <p id="fiche-copie" class="fiche-copie" aria-hidden="true"><span id="fiche-copie-texte"></span><span id="fiche-copie-reste" class="copie-reste" hidden><span></span></span></p>
           </div>
+          <p id="fiche-lecture" class="fiche-note" hidden></p>
           <dl id="fiche-champs" class="champs-fiche"></dl>
         </article>
       </section>
     </main>
 
     <!-- Generator. -->
+    <main id="vue-kit" class="vue vue-page" data-vue="kit" hidden>
+      <h1 data-i18n="common.recoveryKit" class="titre-section" tabindex="-1">Kit de recouvrement</h1>
+      <div id="kit-avant" class="pile">
+        <p data-i18n="kitPage.text" class="texte-secondaire">Si vous oubliez votre mot de passe maître, seul ce kit rouvre votre coffre. Il se compose de 3 parts ; 2 suffisent.</p>
+        <ol class="etapes-kit">
+          <li data-i18n="kitPage.step1">Hirzla écrit 3 fichiers dans le dossier de votre choix.</li>
+          <li data-i18n="kitPage.step2">Remettez chaque part à une personne de confiance différente. Une part seule ne révèle rien.</li>
+          <li data-i18n="kitPage.step3">Effacez ensuite les fichiers de ce poste.</li>
+        </ol>
+        <div id="kit-erreur" class="alerte" role="alert" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p></p>
+        </div>
+        <div class="ligne-actions">
+          <button data-i18n="kitPage.create" id="kit-creer" class="bouton bouton-principal" type="button">Créer le kit</button>
+          <button data-i18n="kitPage.later" id="kit-plus-tard" class="bouton bouton-secondaire" type="button">Plus tard</button>
+        </div>
+        <p><button data-i18n="kitPage.numbers" id="kit-reglages" class="lien" type="button">Choisir un autre nombre de parts</button></p>
+      </div>
+      <div id="kit-apres" class="pile" hidden>
+        <div id="kit-resultat" class="encadre" role="status"></div>
+        <div class="ligne-actions">
+          <button data-i18n="common.done" id="kit-fermer" class="bouton bouton-principal" type="button">Terminé</button>
+        </div>
+      </div>
+    </main>
+
     <main id="vue-generateur" class="vue vue-page vue-large" data-vue="generateur" hidden>
       <div class="entete-generateur">
         <h1 data-i18n="common.generator" class="titre-section" tabindex="-1">Générateur</h1>
@@ -925,13 +977,52 @@
       <div class="entete-reglages">
         <h1 data-i18n="common.settings" class="titre-section" tabindex="-1">Réglages</h1>
         <!-- Categories: one shown at a time, so the page stays short (app.js, showSettingsGroup). -->
-        <div data-i18n-attr="aria-label:settings.categories" class="segments onglets-reglages" role="tablist" aria-label="Catégories de réglages">
-          <button data-i18n="settings.general" id="onglet-general" class="segment" type="button" role="tab" data-groupe="general" aria-controls="reglages-general" aria-selected="true">Général</button>
+        <div data-i18n-attr="aria-label:settings.categories" id="onglets-reglages" class="segments onglets-reglages" role="tablist" aria-label="Catégories de réglages" hidden>
+          <button data-i18n="settings.general" id="onglet-general" class="segment" type="button" role="tab" data-groupe="general" aria-controls="reglages-general" aria-selected="false" tabindex="-1">Général</button>
           <button data-i18n="settings.security" id="onglet-securite" class="segment" type="button" role="tab" data-groupe="securite" aria-controls="reglages-securite" aria-selected="false" tabindex="-1">Sécurité</button>
           <button data-i18n="settings.data" id="onglet-donnees" class="segment" type="button" role="tab" data-groupe="donnees" aria-controls="reglages-donnees" aria-selected="false" tabindex="-1">Données</button>
         </div>
       </div>
-      <div id="reglages-general" class="groupe-reglages" role="tabpanel" aria-labelledby="onglet-general">
+      <div id="reglages-essentiel" class="groupe-reglages">
+        <div class="reglages-lignes">
+          <div class="reglage"><span class="reglage-texte"><label data-i18n="essential.lock" for="essentiel-auto" class="reglage-nom">Verrouiller après</label> <span id="essentiel-auto-impose" class="org-impose" hidden></span></span>
+            <select id="essentiel-auto" class="saisie">
+              <option data-i18n="common.minute1" value="60">1 minute</option>
+              <option data-i18n="common.minutes5" value="300">5 minutes</option>
+              <option data-i18n="settings.minutes15" value="900">15 minutes</option>
+            </select>
+          </div>
+          <div class="reglage"><span class="reglage-texte"><label data-i18n="essential.clipboard" for="essentiel-pp" class="reglage-nom">Effacer la copie après</label> <span id="essentiel-pp-impose" class="org-impose" hidden></span></span>
+            <select id="essentiel-pp" class="saisie">
+              <option data-i18n="settings.seconds15" value="15">15 secondes</option>
+              <option data-i18n="common.seconds30" value="30">30 secondes</option>
+              <option data-i18n="common.minute1" value="60">1 minute</option>
+            </select>
+          </div>
+          <div class="reglage"><span class="reglage-texte"><label data-i18n="settings.theme" for="essentiel-theme" class="reglage-nom">Thème</label></span>
+            <select id="essentiel-theme" class="saisie">
+              <option data-i18n="settings.themeSystem" value="systeme">Celui du système</option>
+              <option data-i18n="settings.themeLight" value="clair">Clair</option>
+              <option data-i18n="settings.themeDark" value="sombre">Sombre</option>
+            </select>
+          </div>
+          <div class="reglage"><span class="reglage-texte"><span data-i18n="common.recoveryKit" id="essentiel-kit-nom" class="reglage-nom">Kit de recouvrement</span><span id="essentiel-kit-etat" class="reglage-sous"></span></span>
+            <button data-i18n="essential.kitCreate" id="essentiel-kit" class="bouton bouton-secondaire" type="button" aria-describedby="essentiel-kit-nom">Créer</button>
+          </div>
+          <div class="reglage"><span class="reglage-texte"><span data-i18n="essential.import" id="essentiel-import-nom" class="reglage-nom">Reprendre des mots de passe</span></span>
+            <button data-i18n="common.import" id="essentiel-import" class="bouton bouton-secondaire" type="button" aria-describedby="essentiel-import-nom">Importer</button>
+          </div>
+          <div class="reglage"><span class="reglage-texte"><span data-i18n="common.server" id="essentiel-serveur-nom" class="reglage-nom">Serveur</span></span>
+            <button data-i18n="essential.manage" id="essentiel-serveur" class="bouton bouton-secondaire" type="button" aria-describedby="essentiel-serveur-nom">Gérer</button>
+          </div>
+        </div>
+        <div id="essentiel-erreur" class="alerte" role="alert" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p></p>
+        </div>
+        <p><button data-i18n="essential.all" id="reglages-tous" class="lien" type="button">Tous les réglages</button></p>
+      </div>
+      <div id="reglages-general" class="groupe-reglages" role="tabpanel" aria-labelledby="onglet-general" hidden>
       <section class="carte" aria-labelledby="reglages-affichage">
         <h2 data-i18n="settings.display" id="reglages-affichage" class="titre-carte">Affichage</h2>
         <label class="champ">
@@ -1252,21 +1343,10 @@
     </main>
 
     <!-- Status, and what the keyboard does here. -->
-    <footer class="pied">
-      <p id="pied-indices" class="pied-indices" aria-hidden="true"></p>
-      <button data-i18n="update.mark" data-i18n-attr="title:update.markTitle" id="compte-maj" class="etat etat-neutre etat-bouton" type="button" title="Une nouvelle version de Hirzla est disponible" hidden>Mise à jour</button>
-      <button id="compte-serveur" class="etat etat-alerte etat-bouton" type="button" hidden></button>
-      <button data-i18n-attr="title:header.serverState" id="etat-serveur" class="etat etat-neutre etat-bouton" type="button" hidden
-              title="Voir l'état de la connexion au serveur"></button>
-      <button data-i18n-attr="aria-label:header.sync" id="bouton-synchroniser" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Synchroniser" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg></button>
-      <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlocked" id="etat-coffre-texte">Coffre ouvert</span></p>
-      <button id="pied-principal" class="pied-action" type="button" hidden></button>
-      <button id="bouton-actions" class="pied-action" type="button" aria-haspopup="dialog"></button>
-    </footer>
   </div>
 
   <!-- Create or change a secret. -->
-  <dialog id="dialogue-secret" class="dialogue" aria-labelledby="dialogue-secret-titre">
+  <dialog id="dialogue-secret" class="dialogue dialogue-volet" aria-labelledby="dialogue-secret-titre">
     <form id="form-secret" method="dialog" novalidate>
       <h2 data-i18n="common.newSecret" id="dialogue-secret-titre" class="titre-carte">Nouveau secret</h2>
       <fieldset class="cases cases-ligne" id="secret-type-groupe">
@@ -1325,6 +1405,7 @@
           <button data-i18n="common.show" id="secret-mdp-voir" class="bouton bouton-secondaire" type="button" aria-pressed="false" aria-controls="secret-mdp">Afficher</button>
           <button data-i18n="common.generate" id="secret-mdp-generer" class="bouton bouton-secondaire" type="button" aria-expanded="false" aria-controls="generateur-rapide">Générer</button>
         </div>
+        <p data-i18n="form.suggested" id="secret-mdp-propose" class="aide" hidden>Généré pour vous. Tapez le vôtre pour le remplacer.</p>
         <!-- The generator, under the field: a value from a profile, then « Utiliser » fills the field. -->
         <div id="generateur-rapide" class="generateur-rapide" hidden>
           <output id="generateur-rapide-valeur" class="valeur-secrete generateur-rapide-valeur" aria-live="polite"></output>
@@ -1338,7 +1419,7 @@
         <p data-i18n="form.keepPassword" id="secret-mdp-aide" class="aide" hidden>Laissez vide pour garder le mot de passe actuel.</p>
         <label id="secret-mdp-effacer-case" class="case" hidden><input type="checkbox" id="secret-mdp-effacer"> <span data-i18n="form.clearPassword">Effacer le mot de passe actuel</span></label>
       </div>
-      <div class="champ" data-pour="password totp">
+      <div class="champ" data-pour="password totp" data-suite>
         <label data-i18n="form.totp" class="champ-libelle" for="secret-totp" id="secret-totp-libelle">Double authentification (TOTP)</label>
         <input id="secret-totp" class="saisie saisie-mono" type="password" maxlength="4096" autocomplete="off" spellcheck="false" aria-describedby="secret-totp-explication">
         <p data-i18n="form.totpExplain" id="secret-totp-explication" class="aide">Collez l'adresse « otpauth://totp/… » donnée par le site (souvent sous le QR code, « saisie manuelle »), ou sa clé secrète en base32. Hirzla calcule ensuite le code ; la clé reste scellée.</p>
@@ -1362,17 +1443,18 @@
         <span data-i18n="form.urls" class="champ-libelle">Adresses web (une par ligne)</span>
         <textarea id="secret-urls" class="saisie saisie-mono" rows="2" maxlength="8192" spellcheck="false"></textarea>
       </label>
-      <label class="champ" data-ensembles>
+      <label class="champ" data-ensembles data-suite>
         <span data-i18n="form.tags" class="champ-libelle">Étiquettes (séparées par des virgules)</span>
         <input id="secret-etiquettes" class="saisie" type="text" maxlength="2048" autocomplete="off">
       </label>
-      <label class="champ" data-pour="password note ssh rdp totp">
+      <label class="champ" data-pour="password note ssh rdp totp" data-suite>
         <span data-i18n="common.notes" class="champ-libelle">Notes</span>
         <textarea id="secret-notes" class="saisie" rows="3" maxlength="65536"></textarea>
       </label>
       <p data-i18n="form.keepNotes" id="secret-notes-aide" class="aide" hidden>Laissez vide pour garder la note actuelle.</p>
       <label id="secret-notes-effacer-case" class="case" hidden><input type="checkbox" id="secret-notes-effacer"> <span data-i18n="form.clearNotes">Effacer les notes actuelles</span></label>
-      <label class="case" data-pour="password note ssh rdp totp"><input type="checkbox" id="secret-favori"> <span data-i18n="common.favorite">Favori</span></label>
+      <label class="case" data-pour="password note ssh rdp totp" data-suite><input type="checkbox" id="secret-favori"> <span data-i18n="common.favorite">Favori</span></label>
+      <p id="secret-plus-ligne" hidden><button data-i18n="form.more" id="secret-plus" class="lien" type="button">Ajouter une note, une clé SSH, une connexion…</button></p>
       <div id="secret-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>
         <p></p>
@@ -1380,6 +1462,36 @@
       <div class="ligne-actions ligne-actions-fin">
         <button data-i18n="common.cancel" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
         <button data-i18n="common.save" id="secret-enregistrer" class="bouton bouton-principal" type="submit" value="ok">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Moving secrets to a folder or to another locker (ADR 0103). -->
+  <dialog id="dialogue-deplacer" class="dialogue dialogue-etroit" aria-labelledby="deplacer-titre">
+    <form id="form-deplacer" method="dialog" novalidate>
+      <h2 id="deplacer-titre" class="titre-carte"></h2>
+      <fieldset id="deplacer-choix" class="cases">
+        <legend data-i18n="folder.destination" class="visuellement-cache">Destination</legend>
+        <div id="deplacer-destinations" class="destinations"></div>
+        <label id="deplacer-champ-dossier" class="champ" hidden>
+          <span data-i18n="move.folder" class="champ-libelle">Dossier</span>
+          <select id="deplacer-dossier" class="saisie"></select>
+        </label>
+      </fieldset>
+      <p id="deplacer-consequence" class="fiche-note" aria-live="polite" hidden></p>
+      <p id="deplacer-alerte" class="rappel" aria-live="polite" hidden></p>
+      <div id="deplacer-progres" class="deplacer-progres" role="status" hidden>
+        <p id="deplacer-progres-texte"></p>
+        <progress class="jauge-barre"></progress>
+      </div>
+      <ul id="deplacer-bilan" class="rangs" hidden></ul>
+      <div id="deplacer-erreur" class="alerte" role="alert" hidden>
+        <span class="forme forme-triangle" aria-hidden="true"></span>
+        <p></p>
+      </div>
+      <div class="ligne-actions ligne-actions-fin">
+        <button data-i18n="common.cancel" id="deplacer-fermer" class="bouton bouton-secondaire" type="button" data-fermer>Annuler</button>
+        <button data-i18n="folder.move" id="deplacer-valider" class="bouton bouton-principal" type="submit">Déplacer</button>
       </div>
     </form>
   </dialog>
@@ -1477,7 +1589,7 @@
   </dialog>
 
   <!-- Members and roles of a shared locker. -->
-  <dialog id="dialogue-membres" class="dialogue dialogue-tiroir" aria-labelledby="membres-titre">
+  <dialog id="dialogue-membres" class="dialogue dialogue-tiroir dialogue-volet" aria-labelledby="membres-titre">
     <form id="form-membres" method="dialog" novalidate>
       <h2 data-i18n="server.members.title" id="membres-titre" class="titre-carte">Membres</h2>
       <p id="membres-role" class="texte-secondaire"></p>
@@ -1751,6 +1863,9 @@
     <label data-i18n="actions.search" for="panneau-actions-saisie" class="visuellement-cache">Chercher une action</label>
     <input data-i18n-attr="placeholder:actions.search" id="panneau-actions-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-actions-liste"
            aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher une action">
+  </dialog>
+  <dialog data-i18n-attr="aria-label:record.more" id="panneau-fiche" class="panneau panneau-fiche" aria-label="Autres actions">
+    <ul data-i18n-attr="aria-label:record.more" id="panneau-fiche-liste" class="panneau-liste" role="listbox" aria-label="Autres actions" tabindex="0"></ul>
   </dialog>
   <dialog data-i18n-attr="aria-label:vaults.menu" id="panneau-coffre" class="panneau panneau-coffre" aria-label="Coffres et sections">
     <ul data-i18n-attr="aria-label:vaults.menu" id="panneau-coffre-liste" class="panneau-liste" role="listbox" aria-label="Coffres et sections"></ul>

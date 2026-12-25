@@ -389,6 +389,17 @@ events! {
         /// Source address, when known.
         ip: Option<IpAddr> = 4,
     }
+    /// A secret was moved to another locker of the same vault (ADR 0103). Names no secret.
+    SecretMoved = 36, "secret_moved", Device, Notice {
+        /// Locker it left.
+        from: LockerId = 2,
+        /// Locker it went to.
+        to: LockerId = 3,
+        /// Member.
+        member: MemberId = 4,
+        /// Device.
+        device: DeviceId = 5,
+    }
 
     // --- Administration (server) -------------------------------------------------------
     /// An administrator logged in to the administration interface.

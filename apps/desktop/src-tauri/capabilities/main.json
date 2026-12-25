@@ -40,6 +40,8 @@
     "allow-move-folder",
     "allow-delete-folder",
     "allow-move-secret",
+    "allow-transfer-preview",
+    "allow-transfer-secrets",
     "allow-generator-profiles",
     "allow-generate-with",
     "allow-copy-generated-at",

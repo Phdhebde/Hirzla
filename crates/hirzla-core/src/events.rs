@@ -20,6 +20,7 @@ use crate::proto::{ErrorCode, Op, Typed};
 use crate::selfmode::proto::SelfOp;
 use crate::server_mode::proto::ServerOp;
 use crate::totp::proto::TotpOp;
+use crate::transfer::proto::TransferOp;
 
 /// Why a connection was refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -265,6 +266,20 @@ pub enum Event {
         /// Outcome: `ok` or the name of the error.
         result: &'static str,
     },
+    /// A transfer request was answered (`docs/api-locale.md` § 30.4): counts, never a name nor
+    /// an identifier.
+    TransferRequest {
+        /// Operation.
+        op: TransferOp,
+        /// Outcome: `ok` or the name of the error.
+        result: &'static str,
+        /// Secrets moved.
+        moved: usize,
+        /// Secrets copied whose original stays active.
+        kept: usize,
+        /// Secrets refused.
+        refused: usize,
+    },
     /// The organisation policy applies to the open vault (§ 27.4): the keys of `Rules` that
     /// constrain it, as a bit set (bit `k` for key `k`), never a value.
     OrgPolicyApplied {
@@ -403,6 +418,17 @@ impl Event {
             Event::OrgRequest { op, result } => {
                 write!(out, "event=org_request op={} result={result}", op.name())
             }
+            Event::TransferRequest {
+                op,
+                result,
+                moved,
+                kept,
+                refused,
+            } => write!(
+                out,
+                "event=transfer_request op={} result={result} moved={moved} kept={kept} refused={refused}",
+                op.name()
+            ),
             Event::OrgPolicyApplied { keys } => write!(out, "event=org_policy_applied keys={keys}"),
             Event::AccountExpired => write!(out, "event=account_expired"),
             Event::PolicyUnreadable => write!(out, "event=policy_unreadable"),
@@ -547,6 +573,17 @@ mod tests {
                 "server_unreachable",
             ] {
                 events.push(Event::OrgRequest { op, result });
+            }
+        }
+        for op in TransferOp::ALL {
+            for result in ["ok", "forbidden", "policy_enforced", "server_unreachable"] {
+                events.push(Event::TransferRequest {
+                    op,
+                    result,
+                    moved: 98,
+                    kept: 1,
+                    refused: 1,
+                });
             }
         }
         for reason in [

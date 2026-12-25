@@ -1175,6 +1175,57 @@ fn parses_folder_commands() {
             destination: "/".into(),
         }
     );
+    // Another locker: the folder is optional.
+    for (args, name, id, folder, yes) in [
+        (
+            &["mv", "GitHub", "--casier", "Équipe"][..],
+            Some("GitHub"),
+            None,
+            None,
+            false,
+        ),
+        (
+            &["mv", "GitHub", "A/B", "--casier", "Équipe", "--oui"],
+            Some("GitHub"),
+            None,
+            Some("A/B"),
+            true,
+        ),
+        (
+            &["mv", "--id", "abcd", "--casier", "Équipe"],
+            None,
+            Some("abcd"),
+            None,
+            false,
+        ),
+        (
+            &["mv", "--id", "abcd", "A", "--casier", "Équipe"],
+            None,
+            Some("abcd"),
+            Some("A"),
+            false,
+        ),
+    ] {
+        assert_eq!(
+            p(args).unwrap().command,
+            Command::MvLocker {
+                name: name.map(Into::into),
+                id: id.map(Into::into),
+                locker: "Équipe".into(),
+                folder: folder.map(Into::into),
+                yes,
+            },
+            "{args:?}"
+        );
+    }
+    assert_eq!(
+        p(&["ls", "git", "--casier", "Équipe"]).unwrap().command,
+        Command::Ls {
+            query: Some("git".into()),
+            trash: false,
+            locker: Some("Équipe".into()),
+        }
+    );
     for bad in [
         &["dossier"][..],
         &["dossier", "creer"],
@@ -1184,6 +1235,10 @@ fn parses_folder_commands() {
         &["dossier", "liste", "--id", "abcd"],
         &["mv", "GitHub"],
         &["mv", "GitHub", "A", "--id", "abcd"],
+        &["mv", "GitHub", "A", "--oui"],
+        &["mv", "--id", "abcd"],
+        &["mv", "--casier", "Équipe"],
+        &["mv", "A", "B", "--id", "abcd", "--casier", "Équipe"],
     ] {
         assert!(p(bad).is_err(), "{bad:?}");
     }

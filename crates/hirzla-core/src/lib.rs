@@ -18,6 +18,7 @@
 //!   FIDO2;
 //! - [`locker_export`]: encrypted export and import of a locker (version 9, ADR 0077);
 //! - [`totp`]: TOTP codes (version 13, ADR 0078);
+//! - [`transfer`]: moving secrets to another locker (version 23, ADR 0103);
 //! - [`passkey`]: passkeys (version 14, ADR 0079);
 //! - [`registry`]: the vault registry of a device, and with [`client`] the routing to the core
 //!   of each vault (version 16, ADR 0085);
@@ -53,4 +54,5 @@ pub mod slots;
 #[cfg(test)]
 mod test_support;
 pub mod totp;
+pub mod transfer;
 pub mod transport;

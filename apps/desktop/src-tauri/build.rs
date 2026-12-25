@@ -38,6 +38,8 @@ const COMMANDS: &[&str] = &[
     "move_folder",
     "delete_folder",
     "move_secret",
+    "transfer_preview",
+    "transfer_secrets",
     "generator_profiles",
     "generate_with",
     "copy_generated_at",

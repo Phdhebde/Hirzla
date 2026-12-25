@@ -162,6 +162,21 @@ pub fn server(code: ServerCode) -> String {
     }
 }
 
+/// A refusal of a move to another locker (`docs/api-locale.md` § 30), of the whole request or
+/// of one secret. `None`: the original was kept because it changed meanwhile.
+#[must_use]
+pub fn transfer(code: Option<ServerCode>) -> String {
+    match code {
+        None => tr("transfer.changed"),
+        Some(ServerCode::Forbidden) => tr("transfer.forbidden"),
+        Some(ServerCode::General(ErrorCode::PolicyEnforced)) => tr("transfer.policy_enforced"),
+        Some(ServerCode::General(ErrorCode::Unsupported)) => tr("transfer.unsupported"),
+        Some(ServerCode::General(ErrorCode::InvalidInput)) => tr("transfer.invalid_input"),
+        Some(ServerCode::General(ErrorCode::NotFound)) => tr("transfer.not_found"),
+        Some(other) => server(other),
+    }
+}
+
 /// A refusal of the enrolment of this device by the server (§ 15.11, operations 190 to 192),
 /// where some codes of the server mode have a meaning of their own.
 #[must_use]
@@ -289,6 +304,7 @@ mod tests {
             sentence(&refusal(&ErrorReply::new(code)));
             sentence(&server(ServerCode::General(code)));
             sentence(&enrolment(ServerCode::General(code)));
+            sentence(&transfer(Some(ServerCode::General(code))));
             sentence(&method(MethodCode::General(code), None));
             sentence(&self_mode(SelfCode::General(code), None));
             sentence(&export(ExportCode::General(code)));
@@ -321,7 +337,9 @@ mod tests {
         ] {
             sentence(&server(code));
             sentence(&enrolment(code));
+            sentence(&transfer(Some(code)));
         }
+        sentence(&transfer(None));
         for code in [
             MethodCode::Unavailable,
             MethodCode::Cancelled,
