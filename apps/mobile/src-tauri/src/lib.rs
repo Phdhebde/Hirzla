@@ -70,6 +70,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::list_secrets,
             commands::reveal_field,
             commands::copy_field,
+            commands::open_site,
             commands::create_login,
             folders::folder_trees,
             folders::create_folder,

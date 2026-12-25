@@ -8,11 +8,13 @@ use hirzla_core::folders::proto::{FolderReply, FolderRequest};
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
 use hirzla_core::org::proto::{OrgReply, OrgRequest};
 use hirzla_core::proto::{ErrorCode, ErrorReply};
-use hirzla_core::proto::{Reply, Request};
+use hirzla_core::proto::{Reply, Request, Selector};
 use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
 use hirzla_core::transfer::proto::{TransferReply, TransferRequest};
 use hirzla_screens::org::Caller;
+use hirzla_screens::web::first_web_address;
+use zeroize::Zeroizing;
 
 use crate::error::MobileError;
 
@@ -34,6 +36,26 @@ impl CoreLink {
     /// [`MobileError`].
     pub fn call(&mut self, request: &Request) -> Result<Reply, MobileError> {
         Ok(self.client.call(request)?)
+    }
+
+    /// The address to open for `host`, a site shown on the record of a secret: the first
+    /// `http` or `https` address the secret has there, read in the vault (HIR-66).
+    ///
+    /// # Errors
+    /// [`MobileError`]; [`MobileError::NoWebAddress`] when the secret has none on `host`.
+    pub fn web_address(
+        &mut self,
+        selector: &Selector,
+        host: &str,
+    ) -> Result<Zeroizing<String>, MobileError> {
+        match self.call(&Request::ReadSets {
+            selector: selector.clone(),
+        })? {
+            Reply::Sets { urls, .. } => first_web_address(&urls, Some(host))
+                .map(Zeroizing::new)
+                .ok_or(MobileError::NoWebAddress),
+            _ => Err(MobileError::Protocol),
+        }
     }
 
     /// Sends a request of the server mode family.

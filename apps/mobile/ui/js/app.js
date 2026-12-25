@@ -1290,7 +1290,7 @@ function afficherDetail(e) {
   // A field the secret does not have has no row: nothing to read, nothing to copy.
   $("detail-identifiant").textContent = e.username ?? "";
   $("detail-ligne-identifiant").hidden = !e.username;
-  $("detail-hotes").textContent = e.hosts.join(", ");
+  $("detail-hotes").replaceChildren(...e.hosts.map((hote) => lienSite(e, hote)));
   $("detail-ligne-site").hidden = e.hosts.length === 0;
   const scelle = SCELLES[e.secret_type];
   $("detail-ligne-secret").hidden = !scelle;
@@ -1305,6 +1305,27 @@ function afficherDetail(e) {
   $("detail-applications").hidden = true;
   fiche.ouvrir();
   void chargerApplications(e);
+}
+
+/** A site of the record: opens in the browser. The page names the secret and the site; the
+ * application reads the address in the vault. @param {Entree} e @param {string} hote */
+function lienSite(e, hote) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "lien-site";
+  b.setAttribute("aria-label", t("detail.openSite", { host: hote }));
+  const nom = document.createElement("span");
+  nom.textContent = hote;
+  b.append(nom, icone("ouvrir"));
+  b.addEventListener("click", async () => {
+    masquer();
+    try {
+      await invoke("open_site", { target: { locker: e.locker, id: e.id }, host: hote });
+    } catch (err) {
+      signaler(err);
+    }
+  });
+  return b;
 }
 
 $("detail-deplacer").addEventListener("click", () => {

@@ -25,6 +25,13 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
+### Android et iOS
+
+- **Les sites d'une fiche s'ouvrent dans le navigateur** (HIR-66), comme sur le poste. L'adresse
+  est lue dans le coffre, et seules les adresses `http` et `https` s'ouvrent.
+- Android : les messages d'une fiche ouverte (copie, refus) s'affichent au-dessus d'elle ; elle les
+  cachait.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la
