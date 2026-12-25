@@ -1,6 +1,6 @@
 # ADR 0106 — Téléphone : ajouter un code TOTP en lisant un code QR
 
-- Statut : proposé
+- Statut : accepté (§ 1 à 3 pour Android, 2026-12-25) ; le § 4 et iOS attendent leur essai
 - Date : 2026-12-25
 - Ticket : HIR-97. Complète les ADR 0078 (§ 3), 0080, 0090 et 0098.
 
@@ -34,7 +34,13 @@ TOTP. Hirzla n'a ni permission de caméra, ni dépendance de lecture d'image.**
 ### 1. Entrée
 
 - **Android** : filtre d'intention `VIEW` pour les schémas `otpauth` et `otpauth-migration`, aux
-  conditions de l'ADR 0098 § 1 et § 2 : sans `BROWSABLE` d'abord, `dataString` seul, aucun extra.
+  conditions de l'ADR 0098 § 1 et § 2 : sans `BROWSABLE`, `dataString` seul, aucun extra.
+  `otpauth-migration` n'est déclaré qu'avec le § 4.
+- **Une activité à part, pas `MainActivity`.** Le système garde l'intention qui a ouvert une
+  tâche, adresse et graine comprises, tant que la tâche est dans les applications récentes, et
+  peut l'enregistrer pour la retrouver après un redémarrage. `TotpActivity` n'a pas d'écran : elle
+  prend l'adresse, ouvre Hirzla sans elle et se termine. Elle est exclue des applications
+  récentes, sans historique, et `persistNever`.
 - **iOS** : même chemin, par le schéma `otpauth` déclaré par l'application. Si iOS réserve ce
   schéma aux Mots de passe, le lecteur de codes du système (VisionKit) dans Hirzla, qui demande
   la caméra. À trancher après essai.
@@ -49,8 +55,12 @@ L'adresse contient la graine : c'est un secret, contrairement au lien de l'ADR 0
   Une chaîne de Java ou de Swift ne s'efface pas à coup sûr : une copie peut rester dans la
   mémoire du processus jusqu'à sa fin. C'est déjà le cas d'une adresse collée.
 - **Elle ne va jamais dans la vue web** : l'écran ne reçoit que l'émetteur et le compte.
-- Elle n'est ni écrite sur disque ni journalisée. Elle est oubliée au verrouillage, à
-  l'annulation et après deux minutes.
+- Hirzla ne l'écrit pas sur disque et ne la journalise pas. Elle est oubliée une fois posée, au
+  verrouillage demandé dans Hirzla, à l'annulation et après deux minutes, téléphone en veille
+  compris. Un verrouillage décidé par le noyau (délai) ne l'efface pas : les deux minutes
+  s'en chargent.
+- Un numéro désigne l'adresse affichée : un choix fait pour un code ne va jamais à celui qui l'a
+  remplacé.
 
 ### 3. Parcours
 
@@ -91,7 +101,17 @@ peuvent se proposer pour le même code.
 2. Que fait iOS de `otpauth:` quand Hirzla et Mots de passe sont installés ?
 3. L'appareil photo garde-t-il un historique des codes lus ?
 
-### Repli : un bouton « Scanner » dans Hirzla
+### Résultat de l'essai (2026-12-25, Pixel 10a, Android 17)
+
+- **1, `otpauth:`** : avec Google Authenticator et Microsoft Authenticator installés, l'appareil
+  photo du Pixel propose Hirzla **sans `BROWSABLE`**. Confirmé par le mainteneur. Le repli
+  ci-dessous n'est pas retenu.
+- **Trouvé pendant l'essai** : la version d'essai recevait l'adresse dans `MainActivity`. L'état
+  du système (`dumpsys activity recents`) montrait ensuite l'adresse entière, graine comprise.
+  D'où l'activité à part du § 1.
+- `otpauth-migration:`, iOS (2) et l'historique de l'appareil photo (3) : pas encore vérifiés.
+
+### Repli non retenu : un bouton « Scanner » dans Hirzla
 
 Demandé par le mainteneur le 2026-12-25 : une autre application d'authentification ne doit pas
 prendre la main. Android laisse choisir l'application, mais un choix « Toujours » fait autrefois,
