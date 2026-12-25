@@ -234,6 +234,7 @@ pub fn run() -> Result<(), tauri::Error> {
             quick::quick_window,
             autotype::auto_type_available,
             autotype::auto_type_prepare,
+            autotype::auto_type_permission,
             autotype::auto_type_confirm,
             autotype::auto_type_cancel,
             autotype::auto_type_trusted,

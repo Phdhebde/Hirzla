@@ -1077,7 +1077,7 @@
           verrouille le coffre et arrête Hirzla.</p>
         <div class="pile reglage-rapide">
           <label class="case"><input type="checkbox" id="reglage-rapide" aria-describedby="reglage-rapide-aide"> <span data-i18n="quick.setting">Recherche rapide par un raccourci du système</span></label>
-          <p data-i18n="quick.settingHelp" id="reglage-rapide-aide" class="aide">Depuis n'importe quelle application, ces touches ouvrent une petite fenêtre de recherche. Entrée copie le secret et la fenêtre disparaît. Hirzla ne colle rien à votre place et n'écoute que ce raccourci.</p>
+          <p data-i18n="quick.settingHelp" id="reglage-rapide-aide" class="aide">Depuis n'importe quelle application, ces touches ouvrent une petite fenêtre de recherche. Entrée copie le secret et la fenêtre disparaît. Hirzla n'écoute que ce raccourci.</p>
           <p data-i18n="quick.absent" id="reglage-rapide-absente" class="aide" hidden>Cette session ne laisse pas une application écouter un raccourci du système (Wayland). Vous pouvez en créer un dans les réglages de votre bureau, qui lance Hirzla : il ouvre la fenêtre habituelle.</p>
           <div id="reglage-rapide-touche" class="ligne-actions" hidden>
             <kbd id="reglage-rapide-combinaison" class="touche"></kbd>
@@ -1681,6 +1681,12 @@
         </fieldset>
         <p data-i18n="autotype.noEnter" class="aide">Hirzla n'appuie jamais sur Entrée : vous validez vous-même.</p>
       </div>
+      <!-- macOS only: before its own question, which says nothing of why. -->
+      <div id="saisie-etape-autorisation" class="pile" hidden>
+        <p data-i18n="autotype.permissionWhy">Pour saisir à votre place, Hirzla a besoin de l'autorisation « Accessibilité » de macOS. Elle permet
+          d'envoyer des touches aux autres applications.</p>
+        <p data-i18n="autotype.permissionHow">Cochez Hirzla dans Réglages Système, Confidentialité et sécurité, Accessibilité, puis recommencez.</p>
+      </div>
       <div id="saisie-etape-avertissement" class="pile" hidden>
         <!-- Filled by autotype.js: the sentence comes from the catalog, its values in <strong>. -->
         <p id="saisie-phrase"></p>
@@ -1690,7 +1696,15 @@
           <span class="forme forme-triangle" aria-hidden="true"></span>
           <p data-i18n="autotype.terminal">C'est un terminal : ce qui y est saisi peut rester dans l'historique des commandes.</p>
         </div>
-        <p data-i18n="autotype.visible" class="aide">Une fois saisie, la valeur est visible de cette application et de tout ce qui observe le
+        <div id="saisie-navigateur" class="alerte" hidden>
+          <span class="forme forme-triangle" aria-hidden="true"></span>
+          <p data-i18n="autotype.browser">Vérifiez l'adresse du site : Hirzla voit le navigateur, pas la page. Une fausse page recevrait le mot de passe.</p>
+        </div>
+        <fieldset id="saisie-quoi-direct" class="cases cases-ligne" hidden>
+          <legend data-i18n="autotype.what" class="champ-libelle">Que saisir ?</legend>
+          <div id="saisie-choix-direct" class="cases cases-ligne"></div>
+        </fieldset>
+        <p data-i18n="autotype.visible" id="saisie-visible" class="aide">Une fois saisie, la valeur est visible de cette application et de tout ce qui observe le
           clavier, comme une frappe à la main. Le nom d'un programme est un indice, pas une preuve.</p>
         <label id="saisie-ne-plus-ligne" class="case"><input type="checkbox" id="saisie-ne-plus"> <span data-i18n="autotype.dontWarn">Ne plus m'avertir pour
           cette application</span></label>

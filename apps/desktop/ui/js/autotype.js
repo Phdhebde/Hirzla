@@ -42,16 +42,24 @@ export class AutoType {
     /** @type {TypedWhat} */
     this.what = "password";
     this.busy = false;
+    /** From the quick search, which knows the application already: straight to the warning. */
+    this.direct = false;
     byId("form-saisie").addEventListener("submit", (e) => {
       e.preventDefault();
       void this.next();
     });
+    byId("saisie-choix-direct").addEventListener("change", () => this.sentence());
     byId("saisie-annuler").addEventListener("click", () => this.dialog.close());
     this.dialog.addEventListener("close", () => {
       // Whatever closed the dialog, nothing stays waiting on the other side.
       void api.autoTypeCancel().catch(() => {});
       this.ref = null;
     });
+  }
+
+  /** Whether this workstation can type, as far as it is known. */
+  get available() {
+    return available === true;
   }
 
   /**
@@ -73,23 +81,65 @@ export class AutoType {
   open(ref, title, offered) {
     this.ref = ref;
     this.title = title;
-    this.step(false);
+    this.direct = false;
+    this.step("choice");
     showError(byId("saisie-erreur"), null);
-    const list = byId("saisie-choix");
-    list.replaceChildren(
+    this.choices("saisie-choix", offered);
+    this.dialog.showModal();
+  }
+
+  /**
+   * From the quick search (ADR 0105): types into the window the shortcut was pressed in.
+   * Resolves once the keys were sent, the warning is shown, or macOS is to be asked first.
+   * @param {SecretRef} ref
+   * @param {string} title
+   * @param {TypedWhat[]} offered  The first one, unless the user chooses in the warning.
+   */
+  async fill(ref, title, offered) {
+    if (this.dialog.open) return;
+    this.ref = ref;
+    this.title = title;
+    this.direct = true;
+    this.what = offered[0];
+    showError(byId("saisie-erreur"), null);
+    if (!(await api.autoTypePermission(false))) {
+      this.step("permission");
+      this.dialog.showModal();
+      byId("saisie-valider").focus();
+      return;
+    }
+    const r = await api.autoTypePrepare(ref, this.what);
+    if (r.typed) return;
+    this.choices("saisie-choix-direct", offered);
+    this.warn(r.target);
+    this.dialog.showModal();
+    byId("saisie-valider").focus();
+  }
+
+  /** @param {string} id @param {TypedWhat[]} offered */
+  choices(id, offered) {
+    byId("saisie-quoi-direct").hidden = !this.direct || offered.length < 2;
+    for (const other of ["saisie-choix", "saisie-choix-direct"]) byId(other).replaceChildren();
+    byId(id).replaceChildren(
       ...CHOICES.filter((what) => offered.includes(what)).map((what, i) =>
         // i18n-keys: autotype.choice.
         h("label", { class: "case" }, [h("input", { type: "radio", name: "saisie-quoi", value: what, checked: i === 0 }), ` ${t(`autotype.choice.${what}`)}`]),
       ),
     );
-    this.dialog.showModal();
   }
 
-  /** @param {boolean} warning  Second step: the warning that names the application. */
-  step(warning) {
-    byId("saisie-etape-choix").hidden = warning;
-    byId("saisie-etape-avertissement").hidden = !warning;
-    byId("saisie-valider").textContent = warning ? t("autotype.type") : t("common.continue");
+  /** What is chosen in the step shown. */
+  chosen() {
+    const at = /** @type {HTMLInputElement | null} */ (this.dialog.querySelector("input[name=saisie-quoi]:checked"));
+    return /** @type {TypedWhat | undefined} */ (at?.value);
+  }
+
+  /** @param {"choice" | "permission" | "warning"} step  The warning names the application. */
+  step(step) {
+    byId("saisie-etape-choix").hidden = step !== "choice";
+    byId("saisie-etape-autorisation").hidden = step !== "permission";
+    byId("saisie-etape-avertissement").hidden = step !== "warning";
+    byId("saisie-valider").textContent = step === "warning" ? t("autotype.type") : step === "permission" ? t("autotype.permissionOpen") : t("common.continue");
   }
 
   async next() {
@@ -98,40 +148,65 @@ export class AutoType {
     showError(error, null);
     this.busy = true;
     try {
-      if (byId("saisie-etape-avertissement").hidden) {
-        const chosen = /** @type {HTMLInputElement | null} */ (this.dialog.querySelector("input[name=saisie-quoi]:checked"));
+      if (!byId("saisie-etape-autorisation").hidden) {
+        // The system asks in a window of its own; the user starts again once it is given.
+        await api.autoTypePermission(true);
+        this.dialog.close();
+      } else if (byId("saisie-etape-avertissement").hidden) {
+        const chosen = this.chosen();
         if (!chosen) return;
-        this.what = /** @type {TypedWhat} */ (chosen.value);
+        this.what = chosen;
+        if (!(await api.autoTypePermission(false))) {
+          this.step("permission");
+          return;
+        }
         const r = await api.autoTypePrepare(this.ref, this.what);
         if (r.typed) return this.done(r.target.name);
         this.warn(r.target);
       } else {
         const remember = /** @type {HTMLInputElement} */ (byId("saisie-ne-plus"));
         const name = byId("saisie-application").textContent ?? "";
-        await api.autoTypeConfirm(remember.checked && !remember.disabled);
-        this.done(name);
+        await api.autoTypeConfirm(remember.checked && !remember.disabled, this.chosen() ?? this.what);
+        // The page of the small window is read again: nothing to say there.
+        if (this.direct) this.dialog.close();
+        else this.done(name);
       }
     } catch (e) {
       const err = asApiError(e);
       // A refusal after the warning ends that attempt: back to the first step.
-      this.step(false);
+      if (this.direct) byId("saisie-valider").textContent = t("autotype.type");
+      else this.step("choice");
       if (err.code === "not_found") showError(error, t("autotype.empty"));
       else if (!this.onError(err)) showError(error, err.message);
       else this.dialog.close();
+      if (this.direct) void this.again();
     } finally {
       this.busy = false;
     }
   }
 
-  /** @param {import("./api.js").AutoTypeTarget} target */
-  warn(target) {
+  /** After a refusal in the small window: the same warning is asked for again, for the next try. */
+  async again() {
+    const ref = this.ref;
+    if (ref && this.dialog.open) await api.autoTypePrepare(ref, this.what).catch(() => this.dialog.close());
+  }
+
+  /** What will be typed, as chosen now. */
+  sentence() {
+    const what = (this.direct && this.chosen()) || this.what;
     // i18n-keys: autotype.words.
-    const words = CHOICES.includes(this.what) ? t(`autotype.words.${this.what}`) : t("autotype.wordsValue");
+    const words = CHOICES.includes(what) ? t(`autotype.words.${what}`) : t("autotype.wordsValue");
     fillText(byId("saisie-phrase"), t("autotype.warning"), {
       what: h("strong", { text: words }),
       title: h("span", { text: this.title }),
     });
+  }
+
+  /** @param {import("./api.js").AutoTypeTarget} target */
+  warn(target) {
+    this.sentence();
     byId("saisie-application").textContent = target.name;
+    byId("saisie-application").title = target.path;
     const path = byId("saisie-chemin");
     path.textContent = target.path;
     path.hidden = target.path === "";
@@ -139,11 +214,12 @@ export class AutoType {
     window.textContent = target.title ? t("autotype.window", { title: target.title }) : "";
     window.hidden = target.title === "";
     byId("saisie-terminal").hidden = !target.terminal;
+    byId("saisie-navigateur").hidden = !target.browser;
     const remember = /** @type {HTMLInputElement} */ (byId("saisie-ne-plus"));
     remember.checked = false;
     remember.disabled = !target.can_remember;
     byId("saisie-ne-plus-ligne").hidden = !target.can_remember;
-    this.step(true);
+    this.step("warning");
     byId("saisie-valider").focus();
   }
 

@@ -4,7 +4,9 @@
 //! - Windows: `SendInput` with Unicode key events, into the foreground window;
 //! - Linux under X11: the XTEST extension, into the active window. A character that no key
 //!   produces is bound to a spare key code for the time of its key press, then unbound;
-//! - Linux under Wayland, macOS: not supported yet ([`auto_type_supported`] is `false`).
+//! - macOS: Quartz events that carry their character, once the user has given the
+//!   « Accessibility » permission ([`auto_type_allowed`]);
+//! - Linux under Wayland: not supported ([`auto_type_supported`] is `false`).
 //!
 //! What this module guarantees, whatever the system:
 //!
@@ -39,7 +41,10 @@ pub struct TargetWindow {
 }
 
 impl TargetWindow {
-    #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+    #[cfg_attr(
+        not(any(windows, target_os = "linux", target_os = "macos")),
+        allow(dead_code)
+    )]
     fn new(id: u64, pid: Option<u32>, executable: Option<PathBuf>, title: &str) -> TargetWindow {
         TargetWindow {
             id,
@@ -71,6 +76,8 @@ impl TargetWindow {
 pub enum AutoTypeError {
     /// This system, or this session, cannot type into another application.
     Unsupported,
+    /// macOS: the user has not given the « Accessibility » permission.
+    NotAllowed,
     /// No window has the keyboard.
     NoTarget,
     /// The window that has the keyboard is not the expected one: nothing more is typed.
@@ -115,6 +122,20 @@ pub fn auto_type_supported() -> bool {
     os::supported()
 }
 
+/// Whether the system lets this process type into others: always, but on macOS, where the user
+/// gives the « Accessibility » permission. With `ask`, the system then offers to open its
+/// settings.
+#[must_use]
+pub fn auto_type_allowed(ask: bool) -> bool {
+    #[cfg(target_os = "macos")]
+    return os::allowed(ask);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = ask;
+        true
+    }
+}
+
 /// The window that has the keyboard now.
 ///
 /// # Errors
@@ -141,7 +162,11 @@ mod os;
 #[path = "autotype/linux.rs"]
 mod os;
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(target_os = "macos")]
+#[path = "autotype/macos.rs"]
+mod os;
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 mod os {
     use super::{AutoTypeError, Piece, TargetWindow};
 

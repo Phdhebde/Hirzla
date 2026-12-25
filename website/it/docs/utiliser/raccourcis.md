@@ -72,10 +72,13 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
     La **ricerca rapida** apre una piccola finestra di ricerca da qualsiasi applicazione, con
     ++alt+shift+space++ (++option+shift+space++ su macOS). ++enter++ copia la password, la
-    finestra scompare e si torna al proprio lavoro; ++escape++ la nasconde. Hirzla non incolla
-    nulla al posto dell'utente.
+    finestra scompare e si torna al proprio lavoro; ++escape++ la nasconde.
 
     Sotto i risultati, dei pulsanti aprono il sito o copiano il nome utente o il codice TOTP.
+
+    **Compila** (++ctrl+enter++, ++cmd+enter++ su macOS) digita il nome utente, Tab e la password
+    nella finestra in cui si era, senza mai premere Invio. Portare prima il cursore nel campo del
+    nome utente. Vedere [Digitazione automatica](saisie-automatique.md).
 
     Se la finestra principale di Hirzla è aperta altrove, si chiude; se vi è un inserimento in
     corso, la scorciatoia riporta a quella finestra.

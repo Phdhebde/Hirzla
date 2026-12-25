@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
+use hirzla_keystore::platform::{foreground_window, TargetWindow};
 use tauri::ipc::Channel;
 use tauri::{
     AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, Runtime, WebviewWindow,
@@ -23,7 +24,7 @@ use crate::error::DesktopError;
 use crate::tray;
 
 /// Size of the small format, in logical pixels.
-pub const SMALL: (f64, f64) = (760.0, 492.0);
+pub const SMALL: (f64, f64) = (800.0, 492.0);
 /// Size of the usual format, as in `tauri.conf.json`.
 pub const LARGE: (f64, f64) = (1280.0, 800.0);
 /// Smallest size of the usual format, as in `tauri.conf.json`.
@@ -332,6 +333,11 @@ struct Inner {
     moving: bool,
     /// The window is leaving full screen.
     leaving: Option<Leaving>,
+    /// The window that had the keyboard when the shortcut was pressed: the one to type into
+    /// (ADR 0072). Its name and its number, never what it holds; forgotten with the search.
+    before: Option<TargetWindow>,
+    /// The small window is away while keys are typed into that one.
+    typing: bool,
     /// The combination registered.
     registered: Option<Combo>,
     /// Where the page listens.
@@ -353,6 +359,8 @@ impl Default for Inner {
             asked: false,
             moving: false,
             leaving: None,
+            before: None,
+            typing: false,
             registered: None,
             page: None,
             #[cfg(target_os = "macos")]
@@ -364,7 +372,7 @@ impl Default for Inner {
 impl Inner {
     fn press(&self, now: Instant) -> Press {
         match (self.visible, self.small.is_some()) {
-            _ if self.moving => Press::Nothing,
+            _ if self.moving || self.typing => Press::Nothing,
             (true, false) if self.focused || self.prompts > 0 || self.just_blurred(now) => {
                 Press::Front
             }
@@ -459,6 +467,10 @@ fn in_full_screen<R: Runtime>(app: &AppHandle<R>) -> bool {
 
 fn on_press<R: Runtime>(app: &AppHandle<R>) {
     let press = guard(&app.state::<Quick>().inner).press(Instant::now());
+    if matches!(press, Press::Open | Press::Ask) {
+        let before = foreground_window().ok().filter(|w| !w.is_own());
+        guard(&app.state::<Quick>().inner).before = before;
+    }
     match press {
         Press::Front => {
             tray::show_window(app);
@@ -793,6 +805,7 @@ fn hide_small<R: Runtime>(app: &AppHandle<R>) {
         }
         inner.visible = false;
         inner.focused = false;
+        inner.before = None;
     }
     app.state::<AppState>().forget_all_but_the_copy();
     if let Some(w) = window(app) {
@@ -802,6 +815,67 @@ fn hide_small<R: Runtime>(app: &AppHandle<R>) {
         // window, and the next keys would go nowhere.
         #[cfg(target_os = "macos")]
         let _ = app.hide();
+        let _ = w.reload();
+    }
+}
+
+/// Whether the small window is shown.
+pub(crate) fn is_small<R: Runtime>(app: &AppHandle<R>) -> bool {
+    guard(&app.state::<Quick>().inner).small_shown()
+}
+
+/// The window that had the keyboard when the shortcut was pressed.
+pub(crate) fn window_before<R: Runtime>(app: &AppHandle<R>) -> Option<TargetWindow> {
+    guard(&app.state::<Quick>().inner).before.clone()
+}
+
+/// The small window goes for the time of the typing, and keeps its page: it may have to say
+/// that nothing was typed. `false` if it is not shown.
+pub(crate) fn step_aside<R: Runtime>(app: &AppHandle<R>) -> bool {
+    {
+        let quick = app.state::<Quick>();
+        let mut inner = guard(&quick.inner);
+        if !inner.small_shown() {
+            return false;
+        }
+        inner.visible = false;
+        inner.focused = false;
+        inner.typing = true;
+    }
+    if let Some(w) = window(app) {
+        let _ = w.hide();
+        #[cfg(target_os = "macos")]
+        let _ = app.hide();
+    }
+    true
+}
+
+/// The small window comes back after [`step_aside`]. `false` if it had not gone.
+pub(crate) fn come_back<R: Runtime>(app: &AppHandle<R>) -> bool {
+    {
+        let quick = app.state::<Quick>();
+        let mut inner = guard(&quick.inner);
+        if !std::mem::take(&mut inner.typing) {
+            return inner.small_shown();
+        }
+        inner.visible = true;
+    }
+    show_small(app);
+    true
+}
+
+/// The keys were typed: what was searched is forgotten, as when the small window goes.
+pub(crate) fn typed<R: Runtime>(app: &AppHandle<R>) {
+    {
+        let quick = app.state::<Quick>();
+        let mut inner = guard(&quick.inner);
+        if !std::mem::take(&mut inner.typing) {
+            return;
+        }
+        inner.before = None;
+    }
+    app.state::<AppState>().forget_all_but_the_copy();
+    if let Some(w) = window(app) {
         let _ = w.reload();
     }
 }

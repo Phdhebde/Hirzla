@@ -29,6 +29,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   boutons ouvrent aussi le site, ou copient l'identifiant ou le code TOTP (HIR-94). Une grande
   fenêtre ouverte ailleurs se ferme, sauf pendant une saisie. Les touches se changent dans
   Réglages, Général. Non disponible sous Wayland.
+- **Remplir depuis la recherche rapide** (HIR-95, ADR 0072) : ⌘ Entrée (Ctrl+Entrée) tape
+  l'identifiant et le mot de passe dans la fenêtre où vous étiez, sans appuyer sur Entrée.
+- **Saisie automatique sous macOS** (HIR-95). macOS demande une fois l'autorisation
+  « Accessibilité ».
+- **Un navigateur est toujours annoncé avant une saisie**, même si vous aviez coché « Ne plus
+  m'avertir » : Hirzla ne voit pas l'adresse du site.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
 ## [2.5.0] — 2026-12-24

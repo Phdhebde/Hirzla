@@ -123,6 +123,7 @@ const COMMANDS: &[&str] = &[
     "quick_window",
     "auto_type_available",
     "auto_type_prepare",
+    "auto_type_permission",
     "auto_type_confirm",
     "auto_type_cancel",
     "auto_type_trusted",

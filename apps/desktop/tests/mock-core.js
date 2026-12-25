@@ -554,17 +554,25 @@ const S = Object.assign(
     copy_generated_at: () => 30,
     import_csv: () => ({ imported: 42, empty: 1, refused_lines: [17], totp_skipped: 2 }),
     auto_type_available: () => true,
+    auto_type_permission: (a) => {
+      if (a.ask) quick.askedSystem = true;
+      return cfg.typing !== false;
+    },
     auto_type_prepare: () => ({
-      typed: false,
+      typed: !!cfg.trusts,
       target: {
         name: "mstsc.exe",
         path: "C:\\Windows\\System32\\mstsc.exe",
         title: "Connexion Bureau à distance",
         terminal: false,
+        browser: false,
         can_remember: true,
+        ...cfg.target,
       },
     }),
     auto_type_confirm: (a) => {
+      quick.typed = a.what;
+      if (cfg.typingFails) return refuse("invalid", "L'application au premier plan a changé. La saisie a été arrêtée.");
       if (a.remember && !trusted.includes("C:\\Windows\\System32\\mstsc.exe")) trusted.push("C:\\Windows\\System32\\mstsc.exe");
     },
     auto_type_cancel: () => {},

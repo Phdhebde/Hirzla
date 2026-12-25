@@ -20,13 +20,26 @@ session X11**.
 | Windows | Oui |
 | Linux, session X11 | Oui, si le serveur X a l'extension XTEST |
 | Linux, session Wayland | Non, même avec XWayland : une session Wayland cache ses fenêtres aux programmes X |
-| macOS | Non |
+| macOS | Prochaine version, avec l'autorisation « Accessibilité » |
 
 Sur un système non pris en charge, le bouton **Saisir dans une application…** n'apparaît pas
 sur la fiche du secret.
 
-!!! warning "Pas encore disponible"
-    Spécifié (ADR 0072) mais pas encore codé : la saisie automatique sous macOS.
+!!! info "Prochaine version"
+    **macOS** : la première fois, Hirzla explique pourquoi il a besoin de l'autorisation «
+    Accessibilité », puis macOS la demande. Cochez Hirzla dans **Réglages Système ›
+    Confidentialité et sécurité › Accessibilité**, puis recommencez. Cette autorisation permet à
+    une application de commander les autres : ne la donnez que si vous utilisez la saisie, vous
+    pouvez la retirer au même endroit.
+
+    **Navigateurs** : l'avertissement s'affiche toujours et la case « Ne plus m'avertir » n'est
+    pas proposée, car Hirzla voit le navigateur, pas l'adresse du site. Vérifiez-la avant de
+    saisir. L'extension, elle, vérifie l'adresse : préférez-la pour un site web.
+
+    **Recherche rapide** : **Remplir** (++ctrl+enter++, ++cmd+enter++ sous macOS) saisit
+    l'identifiant, Tab et le mot de passe dans la fenêtre où vous étiez. Pour une page en deux
+    étapes, choisissez **L'identifiant** dans l'avertissement, validez vous-même, puis
+    recommencez avec **Le mot de passe**.
 
 ## Saisir dans une application
 

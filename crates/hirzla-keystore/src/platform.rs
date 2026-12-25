@@ -21,8 +21,8 @@ pub use events::{watch_system_events, SystemEvent, SystemWatch};
 
 mod autotype;
 pub use autotype::{
-    auto_type_supported, foreground_window, type_into, AutoTypeError, Piece, TargetWindow,
-    MAX_TITLE_CHARS, MAX_TYPED_CHARS,
+    auto_type_allowed, auto_type_supported, foreground_window, type_into, AutoTypeError, Piece,
+    TargetWindow, MAX_TITLE_CHARS, MAX_TYPED_CHARS,
 };
 
 mod code_signature;

@@ -3,7 +3,8 @@
 - Statut : accepté (2026-12-25, décisions du mainteneur)
 - Date : 2026-12-25
 - Ticket : HIR-91
-- Amende : ADR 0071 § 2 et § 3 (ce qui arrive quand la fenêtre se masque, taille réduite)
+- Amende : ADR 0071 § 2 et § 3 (ce qui arrive quand la fenêtre se masque, taille réduite) ;
+  ADR 0072 § 3 et § 7 (saisie depuis la petite fenêtre)
 - Ne change pas : la suite cryptographique, le format du coffre, le protocole de
   synchronisation, l'API locale, le noyau, les rôles
 
@@ -89,7 +90,7 @@ plus que la fenêtre habituelle.**
   passe par la commande existante (`copy_field`) : journal, exclusion des historiques et effacement différé de l'ADR 0016 sont
   inchangés.
 - La fenêtre se masque ensuite et le système rend le focus à l'application précédente.
-  **Hirzla ne colle et ne tape rien** : la saisie automatique reste celle de l'ADR 0072.
+  **Entrée ne colle et ne tape rien** : « Remplir », ci-dessous, est un geste à part.
 - **Ce masquage ne vide pas le presse-papiers.** Il garde la copie jusqu'à son délai, au
   verrouillage ou à « Quitter ». Tout le reste est oublié et la page est rechargée, comme à la
   fermeture : texte cherché, résultats, valeurs révélées.
@@ -101,6 +102,13 @@ plus que la fenêtre habituelle.**
   `totp_copy`) et masquent la fenêtre comme une copie. Un simple clic choisit un résultat sans
   rien copier. Le code TOTP n'est proposé que pour un secret du coffre actif, dont le noyau dit
   les champs.
+- **Remplir** (HIR-95, demandé par le mainteneur le 2026-12-25), ⌘ Entrée sous macOS et Ctrl +
+  Entrée ailleurs : Hirzla tape l'identifiant, Tab, puis le mot de passe dans la fenêtre qui avait
+  le clavier quand le raccourci a été reçu. Les règles sont celles de l'ADR 0072 : un
+  avertissement nomme l'application, la fenêtre est vérifiée de nouveau avant la première touche,
+  et Entrée n'est jamais envoyée. L'avertissement permet de ne taper que l'identifiant ou que le
+  mot de passe, pour une page en deux étapes. L'action est absente là où la saisie automatique
+  n'existe pas.
 - Échap, un second appui sur le raccourci ou un clic ailleurs masquent aussi la petite fenêtre.
   Un clic ailleurs ne la masque pas pendant une demande de Windows Hello, Touch ID ou FIDO2.
   Ces masquages ne vident pas non plus une copie encore dans son délai.
@@ -198,7 +206,7 @@ notification » du site.
   à la page que le raccourci est arrivé et quel format a la fenêtre. `quick_window` masque la
   petite fenêtre ou lui rend son grand format ; elle est sans effet sur la grande fenêtre. Sans
   elles, la page aurait eu besoin des permissions de fenêtre de Tauri, bien plus larges.
-- Le petit format mesure 760 × 492. L'application le dit à la page, qui ne le devine pas à sa
+- Le petit format mesure 800 × 492. L'application le dit à la page, qui ne le devine pas à sa
   largeur : un texte agrandi par le système rend la grande fenêtre aussi étroite.
 - Quand le raccourci est actif, la fenêtre prend ce format dès sa fermeture, et sa page est
   rechargée ainsi : la petite fenêtre n'a jamais contenu la liste des secrets.
@@ -218,6 +226,11 @@ notification » du site.
 - Sous macOS, quand le raccourci est actif, **Hirzla quitte le Dock dès que sa grande fenêtre est
   fermée** et y revient avec elle ; l'icône de la barre des menus reste. Sans cela, macOS quitte
   l'application en plein écran pour montrer la petite fenêtre sur un autre bureau.
+- **Remplir** : l'application retient la fenêtre qui a le clavier au moment du raccourci, avant de
+  montrer la sienne. Elle n'en garde que ce que l'avertissement affiche, et l'oublie au masquage.
+  La page attend que les touches de modification soient relâchées, sans quoi les caractères tapés
+  seraient des commandes dans l'autre application. En cas de refus, la petite fenêtre revient et le
+  dit.
 - « Fonctionne » reste affiché jusqu'à la fermeture de la page ; ce n'est pas enregistré.
 
 **Essayé sur un Mac le 2026-12-25**, avec un coffre jetable et des touches simulées : ouverture
@@ -244,7 +257,10 @@ et Linux.
 - **⌥ Espace** : raccourci par défaut de Raycast.
 - **`Alt + Maj + H`** : celui de l'extension. Pris au niveau du système, il ne parviendrait
   plus au navigateur.
-- **Coller ou taper à la place de la personne** : demande l'autorisation « Accessibilité » sous
-  macOS et peut écrire dans la mauvaise fenêtre ; relève de l'ADR 0072.
+- **Taper dès Entrée, à la place de la copie** : demande l'autorisation « Accessibilité » sous
+  macOS et peut écrire dans la mauvaise fenêtre. La copie reste l'action principale ; « Remplir »
+  suit l'ADR 0072.
+- **Remplir sans avertissement dans un navigateur** : Hirzla connaît l'application, pas le site.
+  L'extension, elle, vérifie l'adresse (ADR 0026) et reste la voie conseillée.
 - **Montrer les favoris ou les secrets récents à l'ouverture** : affiche des titres avant tout
   geste ; les « récents » garderaient en plus une trace d'usage.

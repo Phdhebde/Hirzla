@@ -2,6 +2,7 @@
   "autotype.denied": "La aplicación ha rechazado la escritura (ventana con privilegios más elevados). Copie el valor.",
   "autotype.failed": "La escritura ha fallado. Copie el valor.",
   "autotype.no_target": "Ninguna aplicación ha tomado el teclado. No se ha escrito nada.",
+  "autotype.not_allowed": "macOS todavía no permite que Hirzla escriba en otras aplicaciones.",
   "autotype.nothing_pending": "No hay ninguna escritura pendiente.",
   "autotype.refused": "Este campo contiene un salto de línea o es demasiado largo: no se puede escribir. Cópielo.",
   "autotype.target_changed": "La aplicación en primer plano ha cambiado. Se ha detenido la escritura.",

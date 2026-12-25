@@ -121,6 +121,35 @@ Le premier lot de code s'écarte du texte ci-dessus sur ces points, qui font foi
   m'avertir » : seul le chemin de l'exécutable compte. Une application dont le chemin est
   inconnu est toujours annoncée.
 
+### 9. macOS, navigateurs et recherche rapide (HIR-95, 2026-12-25)
+
+Demandé par Hadrien le 2026-12-25, **à accorder par Max avant la fusion**. Ces points remplacent
+le premier du § 8 et complètent les § 3, § 5 et § 7.
+
+- **macOS est pris en charge.** Les touches sont des événements Quartz qui portent leur caractère,
+  sans disposition de clavier, et sans modificateur tenu par l'utilisateur. La cible est
+  l'application qui a le clavier selon le service d'accessibilité, et sa fenêtre de devant.
+- Les deux demandent l'autorisation **« Accessibilité »**. Sans elle, rien n'est lu ni tapé :
+  Hirzla explique pourquoi il la demande, et ne fait paraître la demande du système que sur un
+  bouton. **Cette autorisation est large** : macOS laisse alors l'application commander les
+  autres, pas seulement y taper. Hirzla ne s'en sert que pour lire l'application, le titre de la
+  fenêtre et envoyer ces touches.
+- La vue web gagne une commande, `auto_type_permission`, qui dit si l'autorisation est donnée ou
+  la fait demander par le système. Elle ne peut pas la donner.
+- Sous macOS, Hirzla se met en retrait en se **masquant** : réduire sa fenêtre ne rend pas le
+  clavier à l'application précédente.
+- **Un navigateur est toujours annoncé**, sur tous les systèmes, case « Ne plus m'avertir »
+  indisponible, comme un terminal. Hirzla connaît l'application, pas le site : une fausse page
+  recevrait le mot de passe. L'avertissement demande de vérifier l'adresse. Un navigateur déjà
+  dans la liste « Ne plus m'avertir » n'y compte plus.
+- Les navigateurs et les terminaux sont reconnus à leur nom, dans une liste du code. **Un
+  programme absent de cette liste est traité comme une application ordinaire.**
+- **La recherche rapide propose « Remplir »** (ADR 0105 § 3) : la cible est la fenêtre qui avait
+  le clavier au moment du raccourci. L'avertissement y permet aussi de choisir ce qui est tapé.
+
+La page et ses avertissements sont vérifiés par captures. **Restent à essayer** : la frappe réelle
+dans un formulaire sur un Mac, un navigateur, la saisie sécurisée, Windows et Linux.
+
 ## Conséquences
 
 - Un secret tapé est visible de tout ce qui observe le clavier ou la fenêtre cible, comme une

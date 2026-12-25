@@ -72,9 +72,12 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
     La **recherche rapide** ouvre une petite fenêtre de recherche depuis n'importe quelle
     application, avec ++alt+shift+space++ (++option+shift+space++ sous macOS). ++enter++ copie le
     mot de passe, la fenêtre disparaît et vous revenez à votre travail ; ++escape++ la masque.
-    Hirzla ne colle rien à votre place.
 
     Sous les résultats, des boutons ouvrent le site ou copient l'identifiant ou le code TOTP.
+
+    **Remplir** (++ctrl+enter++, ++cmd+enter++ sous macOS) tape l'identifiant, Tab et le mot de
+    passe dans la fenêtre où vous étiez, sans jamais appuyer sur Entrée. Placez d'abord le curseur
+    dans le champ de l'identifiant. Voir [Saisie automatique](saisie-automatique.md).
 
     Si la grande fenêtre de Hirzla est ouverte ailleurs, elle se ferme ; si vous y avez une saisie
     en cours, le raccourci vous y ramène.

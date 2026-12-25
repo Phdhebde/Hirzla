@@ -67,7 +67,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Area di notifica | Disponibile (v1.0) | Stato di ciascuna cassaforte e «Blocca tutto» nella v2.1 |
 | Finestra di sblocco in formato ridotto | Non ancora disponibile | Specificata (ADR 0071 § 3) |
 | Digitazione automatica in un'applicazione | Disponibile (v1.0) | Solo Windows e Linux X11 |
-| Digitazione automatica su macOS | Non ancora disponibile | Specificata (ADR 0072) |
+| Digitazione automatica su macOS | Prossima versione | Richiede l'autorizzazione «Accessibilità» |
 | Digitazione automatica di un codice TOTP | Non ancora disponibile | Specificata (ADR 0072 § 3) |
 | Nucleo isolato e rafforzato (tracciamento e dump di memoria vietati) | Disponibile (v1.0) | Memoria bloccata solo su Linux, se il limite `memlock` lo consente |
 

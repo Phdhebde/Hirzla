@@ -125,6 +125,7 @@
     "allow-quick-window",
     "allow-auto-type-available",
     "allow-auto-type-prepare",
+    "allow-auto-type-permission",
     "allow-auto-type-confirm",
     "allow-auto-type-cancel",
     "allow-auto-type-trusted",

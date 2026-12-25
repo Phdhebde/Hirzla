@@ -94,7 +94,8 @@ des Mac gebundene Tresor ist nur über die Kommandozeile verfügbar (`hirzla met
 Siehe [Sperren und entsperren](../utiliser/deverrouillage.md).
 
 !!! warning "Einschränkung"
-    Auto-Type in einer anderen Anwendung ist unter macOS nicht verfügbar.
+    Auto-Type in einer anderen Anwendung ist unter macOS in Version 2.5.0 nicht verfügbar. Es
+    kommt mit der nächsten: siehe [Auto-Type](../utiliser/saisie-automatique.md).
 
 ## Kommandozeile { #ligne-de-commande }
 

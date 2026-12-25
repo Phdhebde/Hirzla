@@ -910,7 +910,7 @@ for (const theme of only && only !== "coffres" ? [] : themes) {
 for (const theme of only && only !== "rapide" ? [] : themes) {
   /** @param {boolean} ok @param {string} what */
   const check = (ok, what) => ok || errors.push(`${theme}, recherche rapide : ${what}`);
-  const small = { width: 760, height: 492 };
+  const small = { width: 800, height: 492 };
   const asked = (p) => p.evaluate(() => window.__HIRZLA_QUICK__.actions.join());
   const answers = (p) => p.locator("#rapide-liste [role=option]").count();
   const shared = { joined: true, verified: true, synced: true, lastSync: Date.UTC(2026, 10, 15, 13, 42) };
@@ -996,7 +996,7 @@ for (const theme of only && only !== "rapide" ? [] : themes) {
   check((await offered(p)) === "", "des actions sans réponse choisie");
   await p.keyboard.type("proton");
   await p.waitForSelector("#rapide-actions [data-action=copyTotp]");
-  check((await offered(p)) === "copy,openSite,copyUsername,copyTotp", `actions proposées : ${await offered(p)}`);
+  check((await offered(p)) === "copy,fill,openSite,copyUsername,copyTotp", `actions proposées : ${await offered(p)}`);
   await shot(p, "71-rapide-actions", theme);
   await p.click("#rapide-liste [role=option]");
   await p.waitForTimeout(100);
@@ -1021,6 +1021,55 @@ for (const theme of only && only !== "rapide" ? [] : themes) {
   await p.keyboard.press(`${mod}+KeyO`);
   await p.waitForTimeout(100);
   check((await asked(p)) === "" && !(await p.evaluate(() => window.__HIRZLA_QUICK__.opened)), "une note ouvre un site");
+  await p.close();
+
+  // « Remplir »: warned first, with a stronger word for a browser, which is never remembered.
+  const browser = { name: "Safari", path: "/Applications/Safari.app/Contents/MacOS/Safari", title: "Connexion · Proton", browser: true, can_remember: false };
+  p = await page(theme, "unlocked", shared, undefined, { viewport: small, mock: { target: browser } });
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  await p.keyboard.type("proton");
+  await p.waitForSelector("#rapide-actions [data-action=fill]");
+  await p.keyboard.press(`${mod}+Enter`);
+  await p.waitForSelector("#dialogue-saisie[open]");
+  check(await p.isVisible("#saisie-navigateur") && await p.isHidden("#saisie-ne-plus-ligne"), "un navigateur peut ne plus être annoncé");
+  check((await asked(p)) === "" && !(await p.evaluate(() => window.__HIRZLA_QUICK__.typed || window.__HIRZLA_QUICK__.copied)), "⌘ Entrée copie, ou saisit avant l'avertissement");
+  check(await p.evaluate(() => { const b = document.querySelector("#dialogue-saisie").getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }), "l'avertissement déborde de la petite fenêtre");
+  check(await p.evaluate(() => { const b = document.querySelector("#saisie-etape-avertissement"); const at = document.querySelector("#saisie-application").getBoundingClientRect(); const d = document.querySelector("#dialogue-saisie").getBoundingClientRect(); return b.scrollHeight <= b.clientHeight + 1 && at.top > d.top; }), "il faut défiler pour voir l'application nommée");
+  await shot(p, "72-rapide-remplir", theme);
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#dialogue-saisie:not([open])", { state: "attached" });
+  check((await asked(p)) === "" && !(await p.evaluate(() => window.__HIRZLA_QUICK__.typed)), "Échap sur l'avertissement saisit ou masque");
+  await p.click("#rapide-actions [data-action=fill]");
+  await p.waitForSelector("#dialogue-saisie[open]");
+  await p.check("#saisie-choix-direct input[value=username]");
+  check((await p.textContent("#saisie-phrase")).includes("saisir l'identifiant de"), "la phrase ne suit pas ce qui est choisi");
+  await p.click("#saisie-valider");
+  await p.waitForSelector("#dialogue-saisie:not([open])", { state: "attached" });
+  check((await p.evaluate(() => window.__HIRZLA_QUICK__.typed)) === "username", "le choix de ce qui est saisi n'est pas suivi");
+  await p.close();
+  // The window in front changed meanwhile: it is said, and the warning stays.
+  p = await page(theme, "unlocked", shared, undefined, { viewport: small, mock: { typingFails: true } });
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  await p.keyboard.type("proton");
+  await p.click("#rapide-actions [data-action=fill]");
+  await p.waitForSelector("#dialogue-saisie[open]");
+  check(await p.isVisible("#saisie-ne-plus-ligne"), "une application ordinaire ne peut pas être retenue");
+  await p.click("#saisie-valider");
+  await p.waitForSelector("#saisie-erreur:not([hidden])");
+  check(await p.isVisible("#saisie-etape-avertissement"), "un refus fait quitter l'avertissement");
+  await shot(p, "73-rapide-remplir-refus", theme);
+  await p.close();
+  // macOS has not been asked yet: why comes first, then its own question.
+  p = await page(theme, "unlocked", shared, undefined, { viewport: small, mock: { typing: false } });
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  await p.keyboard.type("proton");
+  await p.click("#rapide-actions [data-action=fill]");
+  await p.waitForSelector("#saisie-etape-autorisation:not([hidden])");
+  check(!(await p.evaluate(() => window.__HIRZLA_QUICK__.askedSystem)), "macOS est interrogé avant l'explication");
+  await shot(p, "74-rapide-autorisation", theme);
+  await p.click("#saisie-valider");
+  await p.waitForSelector("#dialogue-saisie:not([open])", { state: "attached" });
+  check(await p.evaluate(() => window.__HIRZLA_QUICK__.askedSystem), "macOS n'est pas interrogé");
   await p.close();
 
   // Several vaults: the answers of the other one carry its name, and it becomes the active one.

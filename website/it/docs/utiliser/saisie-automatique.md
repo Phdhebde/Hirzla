@@ -20,12 +20,25 @@ X11**.
 | Windows | Sì |
 | Linux, sessione X11 | Sì, se il server X ha l'estensione XTEST |
 | Linux, sessione Wayland | No, nemmeno con XWayland: una sessione Wayland nasconde le sue finestre ai programmi X |
-| macOS | No |
+| macOS | Prossima versione, con l'autorizzazione «Accessibilità» |
 
 Su un sistema non supportato, il pulsante **Digita in un'applicazione…** non compare sulla scheda del segreto.
 
-!!! warning "Non ancora disponibile"
-    Specificata (ADR 0072) ma non ancora implementata: la digitazione automatica su macOS.
+!!! info "Prossima versione"
+    **macOS**: la prima volta Hirzla spiega perché ha bisogno dell'autorizzazione
+    «Accessibilità», poi macOS la chiede. Attivare Hirzla in **Impostazioni di Sistema › Privacy
+    e sicurezza › Accessibilità**, poi ricominciare. Questa autorizzazione permette a
+    un'applicazione di comandare le altre: concederla solo se si usa la digitazione automatica;
+    si può revocare nello stesso punto.
+
+    **Browser**: l'avviso compare sempre e la casella «Non avvisarmi più» non viene proposta,
+    perché Hirzla vede il browser, non l'indirizzo del sito. Verificarlo prima di digitare.
+    L'estensione invece controlla l'indirizzo: preferirla per un sito web.
+
+    **Ricerca rapida**: **Compila** (++ctrl+enter++, ++cmd+enter++ su macOS) digita il nome
+    utente, Tab e la password nella finestra in cui si era. Per una pagina in due passaggi,
+    scegliere il nome utente nell'avviso, confermare di persona, poi ricominciare con la
+    password.
 
 ## Digitare in un'applicazione { #saisir-dans-une-application }
 

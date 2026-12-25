@@ -68,7 +68,7 @@ fenêtres doivent se distinguer au premier regard.
 
 ## Recherche rapide (HIR-91, ADR 0105)
 
-22. **Une petite fenêtre sans cadre**, 760 × 492 : un champ, cinq résultats au plus, une ligne
+22. **Une petite fenêtre sans cadre**, 800 × 492 : un champ, cinq résultats au plus, une ligne
     d'aide. Pas de pastille ni de bouton par ligne : elle ne doit pas ressembler à l'application.
 23. **Rien avant la première lettre**, et aucune valeur secrète. Ce qui ne peut pas se copier le
     dit à la place d'une copie inattendue.
@@ -82,6 +82,10 @@ fenêtres doivent se distinguer au premier regard.
     elles se trouvent sans connaître le clavier, et la liste ne bouge pas quand on la parcourt.
     Une seule action principale, copier. Un clic choisit, un double clic copie, comme dans la
     grande fenêtre (décision 18). Si la place manque, les touches s'effacent avant les mots.
+28. **« Remplir » à côté de copier, jamais à sa place** (HIR-95). Entrée garde l'action sans
+    risque. L'avertissement nomme l'application en premier, en gras ; pour un navigateur, il
+    demande de vérifier l'adresse et ne peut pas être désactivé. Le choix de ce qui est tapé est
+    dans l'avertissement : une page en deux étapes se remplit en deux fois.
 
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
 (« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18

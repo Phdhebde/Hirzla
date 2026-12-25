@@ -20,12 +20,23 @@ X11**.
 | Windows | Sí |
 | Linux, sesión X11 | Sí, si el servidor X tiene la extensión XTEST |
 | Linux, sesión Wayland | No, ni siquiera con XWayland: una sesión Wayland oculta sus ventanas a los programas X |
-| macOS | No |
+| macOS | Próxima versión, con el permiso «Accesibilidad» |
 
 En un sistema no compatible, el botón **Escribir en una aplicación…** no aparece en la ficha del secreto.
 
-!!! warning "Aún no disponible"
-    Especificado (ADR 0072) pero todavía no programado: la escritura automática en macOS.
+!!! info "Próxima versión"
+    **macOS**: la primera vez, Hirzla explica por qué necesita el permiso «Accesibilidad» y
+    después macOS lo solicita. Active Hirzla en **Ajustes del Sistema › Privacidad y seguridad ›
+    Accesibilidad** y vuelva a empezar. Este permiso deja que una aplicación controle las demás:
+    concédalo solo si usa la escritura automática; puede retirarlo en el mismo lugar.
+
+    **Navegadores**: el aviso se muestra siempre y la casilla «No volver a avisarme» no se
+    ofrece, porque Hirzla ve el navegador, no la dirección del sitio. Compruébela antes de
+    escribir. La extensión sí comprueba la dirección: prefiérala para un sitio web.
+
+    **Búsqueda rápida**: **Rellenar** (++ctrl+enter++, ++cmd+enter++ en macOS) escribe el
+    usuario, Tab y la contraseña en la ventana en la que estaba. Para una página en dos pasos,
+    elija el usuario en el aviso, confirme usted mismo y vuelva a empezar con la contraseña.
 
 ## Escribir en una aplicación { #saisir-dans-une-application }
 

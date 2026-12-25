@@ -7,14 +7,14 @@
 import { api } from "./api.js";
 import { asApiError, byId, h, showError } from "./dom.js";
 import { t } from "./i18n.js";
-import { comboOf, comboText } from "./shortcuts.js";
+import { comboOf, comboText, heldModifiers } from "./shortcuts.js";
 import { bestMatches, copiedFirst, copyLabel, inline, subtitle } from "./vault.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {import("./api.js").VaultInfo} VaultInfo */
 /** @typedef {{ entry: Entry, place: string, vault: string | undefined, near: boolean }} Answer  `vault`: the one it comes from, when there are several. */
 
-/** @typedef {"copy" | "openSite" | "copyUsername" | "copyTotp"} Action  The names of `commands.js`, but for `copy`. */
+/** @typedef {"copy" | "fill" | "openSite" | "copyUsername" | "copyTotp"} Action  The names of `commands.js`, but for the first two. */
 
 /** The class of the page in the small format. The application says it (`quick.rs`): the width
  * would not do, a larger text of the system makes the usual window as narrow. */
@@ -24,6 +24,31 @@ const changed = [];
 
 /** Answers shown: they fit the window without scrolling. */
 const MAX_ANSWERS = 5;
+
+/** Types of secret that hold what a sign-in form asks for. */
+const FILLED = ["password", "ssh_connection", "rdp_connection"];
+
+/** Once no modifier is held: with ⌘ or Ctrl still down, the letters typed into the other
+ * application would be commands there. @returns {Promise<void>} */
+function released() {
+  if (!held) return Promise.resolve();
+  return new Promise((done) => {
+    /** @param {KeyboardEvent} e */
+    const up = (e) => {
+      if (heldModifiers(e).length > 0) return;
+      document.removeEventListener("keyup", up, true);
+      done();
+    };
+    document.addEventListener("keyup", up, true);
+  });
+}
+
+/** Whether the last key event left a modifier down. */
+let held = false;
+for (const name of /** @type {const} */ (["keydown", "keyup", "mousedown"])) {
+  document.addEventListener(name, (e) => { held = heldModifiers(/** @type {KeyboardEvent} */ (e)).length > 0; }, true);
+}
+window.addEventListener("blur", () => { held = false; });
 
 /** Time without a letter before the search runs (ms). */
 const PAUSE_MS = 80;
@@ -51,6 +76,8 @@ export function onFormat(run) {
  * @property {() => VaultInfo[]} vaults
  * @property {(id: string) => Promise<void>} selectVault  Makes another vault the active one.
  * @property {(command: string) => string} keys  The keys of a command.
+ * @property {() => boolean} fills  Whether this workstation can type into another application (ADR 0072).
+ * @property {(ref: import("./api.js").SecretRef, title: string, what: import("./api.js").TypedWhat[]) => Promise<void>} fill
  * @property {(ref: import("./api.js").SecretRef) => Promise<Set<string> | null>} fields  Names of the fields a secret holds.
  */
 
@@ -88,7 +115,7 @@ export class QuickSearch {
       const action = combo && !e.repeat ? this.offered().find((a) => a !== "copy" && this.keyOf(a) === combo) : undefined;
       if (!action) return;
       e.preventDefault();
-      void this.act(action);
+      void this.enter(action);
     });
     // The mouse leaves the keyboard in the field.
     this.bar.addEventListener("mousedown", (e) => e.preventDefault());
@@ -116,9 +143,9 @@ export class QuickSearch {
   /** @param {KeyboardEvent} e */
   key(e) {
     if (e.isComposing) return;
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      if (!e.repeat) void this.enter();
+      if (!e.repeat) void this.enter("copy");
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const n = this.answers.length;
@@ -127,12 +154,13 @@ export class QuickSearch {
   }
 
   /** « nas » then Enter, typed fast, must not copy an answer of what was typed before, nor of
-   * what is typed after. */
-  async enter() {
+   * what is typed after. @param {Action} action */
+  async enter(action) {
     const query = this.field.value.trim();
     if (query !== this.query) void this.search();
     await this.loading;
-    if (this.shownFor === query) await this.copy(this.active);
+    if (this.shownFor === query && this.offered().includes(action)) await this.act(action);
+    else if (this.shownFor === query && this.active >= 0 && action === "copy") showError(this.error, t("quick.nothingToCopy"));
   }
 
   /** @returns {Promise<void>} */
@@ -252,6 +280,7 @@ export class QuickSearch {
     /** @type {Action[]} */
     const list = [];
     if (first) list.push("copy");
+    if (this.hooks.fills() && FILLED.includes(entry.kind)) list.push("fill");
     if (["password", "totp"].includes(entry.kind) && entry.hosts.length > 0) list.push("openSite");
     if (entry.username) list.push("copyUsername");
     if (first !== "totp" && this.fields?.has("totp")) list.push("copyTotp");
@@ -267,7 +296,7 @@ export class QuickSearch {
       ...this.offered().map((action) => {
         // i18n-keys: quick.do.
         const label = action === "copy" && first && first !== "password" ? t("quick.do.copyField", { field: inline(copyLabel(first)) }) : t(`quick.do.${action}`);
-        const keys = comboText(this.keyOf(action));
+        const keys = comboText(this.keyOf(action)).replace(t("key.enter"), "↵");
         const b = h("button", { type: "button", class: `bouton bouton-petit${action === "copy" ? " bouton-principal" : " bouton-discret bouton-texte"}`, "data-action": action, title: keys }, [
           h("span", { text: label }),
           h("kbd", { class: "touche", "aria-hidden": "true", text: keys }),
@@ -287,7 +316,8 @@ export class QuickSearch {
 
   /** The keys of an action: those of the usual window, which the user may have changed. @param {Action} action */
   keyOf(action) {
-    return action === "copy" ? "Enter" : this.hooks.keys(action);
+    if (action === "copy") return "Enter";
+    return action === "fill" ? "Mod+Enter" : this.hooks.keys(action);
   }
 
   /**
@@ -298,7 +328,7 @@ export class QuickSearch {
     const answer = this.answers[this.active];
     if (!answer || this.busy) return;
     const field = action === "copyUsername" ? "username" : action === "copyTotp" ? "totp" : copiedFirst(answer.entry);
-    if (action !== "openSite" && !field) {
+    if (action === "copy" && !field) {
       showError(this.error, t("quick.nothingToCopy"));
       return;
     }
@@ -308,6 +338,12 @@ export class QuickSearch {
       // First: the change of vault forgets the copy of the one before.
       if (answer.vault && !this.hooks.vaults().find((v) => v.id === answer.vault)?.active) await this.hooks.selectVault(answer.vault);
       const ref = { locker: answer.entry.locker, id: answer.entry.id };
+      if (action === "fill") {
+        await released();
+        // The window goes by itself, unless there is something to warn of.
+        await this.hooks.fill(ref, answer.entry.title, answer.entry.username ? ["username_password", "username", "password"] : ["password"]);
+        return;
+      }
       if (action === "openSite") await api.openSite(ref);
       else if (field === "totp") await api.totpCopy(ref, false);
       else if (field) await api.copyField(ref, field);

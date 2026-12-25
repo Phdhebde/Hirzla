@@ -148,6 +148,9 @@ async function switchVault(id) {
 /** @type {{ locker: string, folder: string } | null} Folder where the secret being created goes (ADR 0076). */
 let createIn = null;
 
+const autoType = new AutoType((e) => onGlobalError(e));
+void loadAutoType();
+
 /** @type {VaultView} */
 const vault = new VaultView({
   onError: (e) => {
@@ -182,9 +185,8 @@ const vault = new VaultView({
   onNewLocker: () => server.newLocker(),
   serverReady: () => server.verified,
   onHistory: (entry) => void history.open(entry),
-  autoType: new AutoType((e) => onGlobalError(e)),
+  autoType,
 });
-void loadAutoType();
 
 const form = new SecretForm({
   onError: onGlobalError,
@@ -861,6 +863,8 @@ const quick = new QuickSearch({
   selectVault: (id) => vaultBar.select(id),
   keys: (command) => shortcuts.of(command),
   fields: (ref) => vault.presentFields(ref),
+  fills: () => autoType.available,
+  fill: (ref, title, what) => autoType.fill(ref, title, what),
 });
 
 // The window took the other format: when it was closed, or by « Ouvrir Hirzla ».

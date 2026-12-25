@@ -72,10 +72,13 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
     La **búsqueda rápida** abre una pequeña ventana de búsqueda desde cualquier aplicación, con
     ++alt+shift+space++ (++option+shift+space++ en macOS). ++enter++ copia la contraseña, la
-    ventana desaparece y usted vuelve a su trabajo; ++escape++ la oculta. Hirzla no pega nada en
-    su lugar.
+    ventana desaparece y usted vuelve a su trabajo; ++escape++ la oculta.
 
     Debajo de los resultados, unos botones abren el sitio o copian el usuario o el código TOTP.
+
+    **Rellenar** (++ctrl+enter++, ++cmd+enter++ en macOS) escribe el usuario, Tab y la contraseña
+    en la ventana en la que estaba, sin pulsar nunca Intro. Coloque antes el cursor en el campo del
+    usuario. Consulte [Escritura automática](saisie-automatique.md).
 
     Si la ventana principal de Hirzla está abierta en otro lugar, se cierra; si está escribiendo
     algo en ella, el atajo le lleva de vuelta.

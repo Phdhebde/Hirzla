@@ -1607,7 +1607,8 @@ target=<terminal|application>` : ni secret, ni identifiant de secret, ni nom d'a
 
 La frappe elle-même est faite par `hirzla-desktop` (`hirzla_keystore::platform::type_into`),
 après un `Read` par champ : le noyau ne tape rien. Systèmes pris en charge : Windows
-(`SendInput`) et Linux sous X11 (XTEST) ; ni Wayland ni macOS pour l'instant.
+(`SendInput`), macOS (événements Quartz, avec l'autorisation « Accessibilité ») et Linux sous X11
+(XTEST) ; pas Wayland.
 
 ### 18.2 Points ouverts
 

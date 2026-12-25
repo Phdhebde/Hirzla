@@ -67,7 +67,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Área de notificación | Disponible (v1.0) | Estado de cada bóveda y «Bloquear todo» en la v2.1 |
 | Ventana de desbloqueo en tamaño reducido | Aún no disponible | Especificada (ADR 0071 § 3) |
 | Escritura automática en una aplicación | Disponible (v1.0) | Solo Windows y Linux X11 |
-| Escritura automática en macOS | Aún no disponible | Especificado (ADR 0072) |
+| Escritura automática en macOS | Próxima versión | Necesita el permiso «Accesibilidad» |
 | Escritura automática de un código TOTP | Aún no disponible | Especificado (ADR 0072 § 3) |
 | Núcleo aislado y reforzado (rastreo y volcados de memoria prohibidos) | Disponible (v1.0) | Memoria bloqueada solo en Linux, si el límite `memlock` lo permite |
 

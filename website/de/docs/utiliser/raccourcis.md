@@ -72,11 +72,14 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
     Die **Schnellsuche** öffnet aus jeder Anwendung ein kleines Suchfenster, mit
     ++alt+shift+space++ (++option+shift+space++ unter macOS). ++enter++ kopiert das Passwort, das
-    Fenster verschwindet und Sie sind wieder bei Ihrer Arbeit; ++escape++ blendet es aus. Hirzla
-    fügt nichts für Sie ein.
+    Fenster verschwindet und Sie sind wieder bei Ihrer Arbeit; ++escape++ blendet es aus.
 
     Schaltflächen unter den Ergebnissen öffnen die Website oder kopieren den Benutzernamen oder den
     TOTP-Code.
+
+    **Ausfüllen** (++ctrl+enter++, ++cmd+enter++ unter macOS) gibt den Benutzernamen, Tab und das
+    Passwort in das Fenster ein, in dem Sie waren, und drückt nie die Eingabetaste. Setzen Sie den
+    Cursor zuerst in das Feld für den Benutzernamen. Siehe [Auto-Type](saisie-automatique.md).
 
     Ist das Hauptfenster von Hirzla anderswo offen, wird es geschlossen; geben Sie dort gerade
     etwas ein, bringt die Tastenkombination Sie dorthin zurück.
