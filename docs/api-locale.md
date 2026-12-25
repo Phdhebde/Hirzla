@@ -16,7 +16,8 @@ matérielles (version 12, § 21) par l'ADR 0075 ; les codes TOTP (version 13, §
 l'ADR 0078 ; les clés d'accès (version 14, § 23) par l'ADR 0079 ; la lecture et la
 modification des adresses et des étiquettes (version 15, § 24) par l'ADR 0082 ; plusieurs
 coffres par appareil (version 16, § 25) par l'ADR 0085 (accepté) ; les liaisons d'application
-d'un secret (version 21, § 29) par l'ADR 0092 § 3 (accepté).
+d'un secret (version 21, § 29) par l'ADR 0092 § 3 (accepté) ; le déplacement d'un secret vers un
+autre casier (version 23, § 30) par l'ADR 0103 (accepté).
 
 Code : `crates/hirzla-core` (`proto`, `transport`, `auth`, `service`, `daemon`, `client`,
 `registry`),
@@ -521,7 +522,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **22** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **23** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
 - La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
 - La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
 - La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
@@ -3221,3 +3223,103 @@ rendu avec la réponse. Si une autre demande l'a remplacée, rien n'est rempli n
 L'application de poste, l'application iOS et la ligne de
 commande n'affichent pas encore les liaisons ; elles les conservent à chaque modification
 du secret.
+
+## 30. Déplacer un secret vers un autre casier (version 23)
+
+ADR 0103, ticket HIR-87. `SecretMove` (155, § 20) range un secret dans un dossier de **son**
+casier ; `SecretTransfer` le fait passer dans un **autre** casier du même coffre : une copie est
+créée à l'arrivée, puis l'original va à la corbeille. Aucun champ du secret ne sort du noyau.
+Profil complet seulement. Famille propre, `v = 23`, opérations 210 à 219, erreurs du mode Serveur
+(§ 15) et erreurs générales (§ 7).
+
+### 30.1 Opérations
+
+| Code | Nom | Coffre | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 210 | `SecretTransfer` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)], 3: casier d'arrivée bstr(16), 4?: dossier d'arrivée bstr(16)}` | `{1: [résultat], 2: liens laissés uint}` |
+| 211 | `TransferPreview` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)]}` | `{1: [arrivée], 2: [bloqué]}` |
+
+La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
+
+- **résultat** : `{1: secret, 2: issue, 3?: nouvel identifiant, 4?: raison}`, un par secret
+  demandé, dans l'ordre de la demande. Issue : `0` déplacé (3 présent, 4 absent) ; `1` copié,
+  mais original gardé actif (3 présent) ; `2` refusé, rien n'est écrit pour ce secret (3 absent,
+  4 présent).
+- **raison** : `{1: statut uint, 2?: détails}`, le statut et les détails d'une erreur du § 15.
+- **arrivée** : `{1: casier, 2: nom tstr, 3: personnel bool, 4: partagé bool, 5: [dossier],
+  6?: raison, 7: [membre], 8: [membre], 9: [secret]}`. Dossier : type du § 20.2. 7 : membres qui
+  **gagnent** la lecture ; 8 : membres du casier de départ qui n'ont pas l'arrivée ; 9 : secrets
+  de la demande que cette arrivée refuse à cause d'un fichier joint.
+- **membre** : `{1: membre bstr(16), 2: empreinte tstr, 3?: nom affiché tstr}`, sans le membre de
+  ce poste.
+- **bloqué** : `{1: secret, 2: raison}`, un secret qu'aucune arrivée n'accepte.
+
+### 30.2 Règles de `SecretTransfer`
+
+1. **Refus de toute la demande**, rien n'est écrit :
+
+   | Cas | Erreur |
+   | --- | --- |
+   | Arrivée = départ, ou dossier absent de l'arrivée | `InvalidInput` |
+   | Casier de départ ou d'arrivée inconnu | `NotFound` |
+   | Le membre n'écrit pas à l'arrivée (rôle, accès perdu, casier gelé, casier de politique) | `Forbidden` |
+   | D'un casier partagé vers un casier du coffre, `export = false` (§ 27) | `PolicyEnforced`, sans détail |
+   | Arrivée partagée et synchronisation impossible | l'erreur de la synchronisation |
+
+2. **Refus d'un secret**, les autres continuent :
+
+   | Cas | Raison |
+   | --- | --- |
+   | Secret inconnu ou purgé | `NotFound` |
+   | Le membre ne peut pas écrire ce secret au départ (rôle ou `SecretRole`) | `Forbidden` |
+   | Secret à la corbeille | `InvalidInput` |
+   | Fichier joint, et l'un des deux casiers est partagé | `Unsupported` |
+
+3. **Ce qui est copié** : l'état courant, tous champs et ensembles visibles, sauf le dossier.
+   Nouvel identifiant, nouveaux points d'ajout, nouveaux identifiants de champs personnalisés.
+   L'historique et les `SecretRole` restent avec l'original. Entre deux casiers du coffre, les
+   fichiers joints sont relus, vérifiés et rescellés sous une nouvelle clé.
+4. **Arrivée dans le coffre** : chaque secret est copié puis son original mis à la corbeille,
+   l'un après l'autre. Au départ d'un casier partagé, la mise à la corbeille part à la prochaine
+   synchronisation, comme toute écriture (§ 15.4) : le déplacement fonctionne hors ligne.
+5. **Arrivée partagée** : le noyau synchronise d'abord, pour juger sur des droits à jour ; un
+   échec refuse la demande. Il écrit ensuite toutes les copies, synchronise une fois, et ne met à
+   la corbeille que les originaux dont la copie est appliquée **et** acceptée par le serveur. Il
+   synchronise une dernière fois si un casier partagé a changé depuis ; un échec de cette dernière
+   synchronisation ne change pas la réponse, l'écriture partira à la suivante.
+6. **Original gardé** (issue `1`) : la copie n'est pas confirmée, ou la mise à la corbeille a
+   échoué ; la raison dit pourquoi. Sans raison : l'original a changé pendant la synchronisation,
+   et la copie ne porte pas ce changement. Le noyau ne reprend rien plus tard de lui-même. Une
+   copie non confirmée reste à envoyer : elle peut apparaître à l'arrivée à la synchronisation
+   suivante.
+7. **Liens entrants** : après les déplacements, chaque connexion **active** (types 7 et 8) dont
+   la clé SSH ou le rebond désigne un secret déplacé est réécrite vers sa nouvelle place, copies
+   comprises. Celles que ce poste ne peut pas écrire sont comptées dans la clé 2 du résultat.
+
+### 30.3 Règles de `TransferPreview`
+
+`TransferPreview` ne fait aucun accès réseau et n'écrit rien. Elle juge sur ce que ce poste
+sait ; `SecretTransfer` juge à nouveau.
+
+1. Les arrivées sont tous les autres casiers lisibles, dans l'ordre de `SaveTargets` (§ 28),
+   y compris ceux qui refusent, avec leur raison (`Forbidden` ou `PolicyEnforced`). Le casier de
+   politique n'y figure pas. Casier de départ inconnu : `NotFound`.
+2. L'interface montre les clés 7 et 8 **avant** d'accepter (ADR 0103 § 4). Elle ne dit jamais
+   qu'un déplacement retire la connaissance d'un secret : ceux qui l'ont lu le connaissent, et
+   l'original reste dans la corbeille du casier de départ.
+
+### 30.4 Journal
+
+`event=transfer_request op=<secret_transfer|transfer_preview> result=<ok|nom> moved=N kept=N
+refused=N` : des nombres, jamais un titre ni un identifiant de secret, de casier ou de membre.
+L'événement d'audit `secret_moved` (36, `evenements.md` § 4.4) est réservé pour le journal de
+l'appareil ; le noyau n'écrit pas encore ce journal.
+
+### 30.5 Ligne de commande
+
+- `hirzla mv NOM [DOSSIER] --casier CASIER` et `hirzla mv --id ID [DOSSIER] --casier CASIER`.
+  Sans `--casier`, `mv` garde le sens du § 20. Avec le casier où le secret se trouve déjà, `mv`
+  range dans le dossier donné, comme sans l'option.
+- Vers une arrivée où des membres gagnent la lecture, la commande les nomme et demande une
+  confirmation ; `--oui` la donne d'avance.
+- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List`).

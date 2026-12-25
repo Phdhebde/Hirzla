@@ -20,13 +20,14 @@ use crate::folders::proto::{folder_from, folder_value, WireFolder, MAX_ITEMS as 
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 22;
+pub const PROTOCOL_VERSION: u64 = 23;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
 /// belong to families of operations with their own code ranges. Version 18 carries the
 /// organisation policy (operations 200 to 205, `crate::org`). Version 20 adds the refusal
 /// [`ErrorCode::PasswordTooShort`]. Version 21 carries the application links of a secret.
-/// Version 22 reads the whole organisation policy (operation 206).
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22];
+/// Version 22 reads the whole organisation policy (operation 206). Version 23 moves secrets to
+/// another locker (operations 210 and 211).
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).

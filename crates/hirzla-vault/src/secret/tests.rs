@@ -1130,3 +1130,231 @@ fn the_largest_secret_body_fits_the_item_budget_of_a_payload() {
     assert_eq!(n, 443_839);
     assert!(n < MAX_PAYLOAD_ITEMS / 2);
 }
+
+/// A value of the right form for a field, different for each field.
+fn sample(kind: Kind, f: Field) -> FieldValue {
+    let n = f as u64;
+    match kind {
+        Kind::Text(_) | Kind::Host | Kind::Login(_) => FieldValue::text(&format!("valeur-{n}")),
+        Kind::Bytes(_) => FieldValue::bytes(&[n.to_le_bytes()[0]; 16]),
+        Kind::Bool => FieldValue::Bool(true),
+        Kind::Uint | Kind::Port => FieldValue::Uint(n),
+        Kind::Alg => FieldValue::Alg(-7),
+        Kind::Totp => FieldValue::Totp(TotpConfig {
+            secret: Zeroizing::new(vec![5; 20]),
+            algorithm: 2,
+            digits: 8,
+            period: 60,
+            issuer: Some("Exemple".into()),
+        }),
+        Kind::Link => FieldValue::Link(SecretLink {
+            locker: [3; 16],
+            secret: [n.to_le_bytes()[0]; 16],
+        }),
+        Kind::HostKey => FieldValue::text(&format!("SHA256:{}", "a".repeat(43))),
+        Kind::Folder => FieldValue::Folder(Some([4; 16])),
+    }
+}
+
+/// A secret of type `t` with every field and every set the format allows, one tag removed
+/// and one custom field deleted.
+fn full(t: SecretType) -> SecretBody {
+    let set = Field::ALL
+        .into_iter()
+        .filter_map(|f| field_spec(t, f).map(|s| (f, sample(s.kind, f))))
+        .collect();
+    let mut add = Vec::new();
+    for k in SetKind::ALL {
+        match set_spec(t, k).map(|s| s.elem) {
+            Some(ElemKind::Text(_)) => {
+                for v in ["un", "deux", "un"] {
+                    add.push((k, SetValue::text(v)));
+                }
+            }
+            Some(ElemKind::Attachment) => add.push((
+                k,
+                SetValue::Attachment(AttachmentRef {
+                    id: [6; 16],
+                    key: Zeroizing::new([7; 32]),
+                    name: "plan.pdf".into(),
+                    media_type: "application/pdf".into(),
+                    size: 3,
+                    chunks: 1,
+                    digest: Some([8; 48]),
+                }),
+            )),
+            Some(ElemKind::App) => add.push((
+                k,
+                SetValue::App(AppLink {
+                    platform: AppPlatform::Android,
+                    id: "com.exemple.app".into(),
+                    fingerprint: [9; 32],
+                }),
+            )),
+            None => {}
+        }
+    }
+    let custom = |label: &str| CustomField {
+        label: label.to_owned(),
+        value: Zeroizing::new("valeur perso".to_owned()),
+        sensitive: true,
+    };
+    let mut next = 0u8;
+    let base = apply_edit(
+        None,
+        [7; 16],
+        t,
+        Vec::new(),
+        SecretEdit {
+            set,
+            add,
+            set_custom: vec![(None, custom("gardé")), (None, custom("supprimé"))],
+            ..SecretEdit::default()
+        },
+        stamp(1),
+        dot(1),
+        || {
+            next += 1;
+            [next; 16]
+        },
+    )
+    .unwrap();
+    edited(
+        &base,
+        SecretEdit {
+            add: vec![(SetKind::Tags, SetValue::text("retirée"))],
+            remove_custom: vec![[2; 16]],
+            ..SecretEdit::default()
+        },
+        2,
+    )
+}
+
+fn edited(base: &SecretBody, edit: SecretEdit, l: u64) -> SecretBody {
+    apply_edit(
+        Some(base),
+        base.secret_id,
+        base.secret_type,
+        vec![[1; 48]],
+        edit,
+        stamp(l),
+        dot(l),
+        || [l.to_le_bytes()[0]; 16],
+    )
+    .unwrap()
+}
+
+/// ADR 0103: every field and set the format knows, of every type, is found in the copy. The
+/// lists walked are those of the format: a field added later without its copy fails here.
+#[test]
+fn a_copy_carries_every_field_and_set_but_the_folder() {
+    let mut fields = BTreeSet::new();
+    let mut kinds = BTreeSet::new();
+    for t in SecretType::ALL {
+        let removed = SecretEdit {
+            remove: vec![(SetKind::Tags, SetValue::text("retirée"))],
+            ..SecretEdit::default()
+        };
+        let source = edited(&full(t), removed, 3);
+        let mut edit = source.copy_edit();
+        for a in source.attachments() {
+            edit.add
+                .push((SetKind::Attachments, SetValue::Attachment(a.clone())));
+        }
+        assert!(edit.clear.is_empty() && edit.state.is_none());
+        let copy = apply_edit(
+            None,
+            [70; 16],
+            t,
+            Vec::new(),
+            edit,
+            stamp(9),
+            dot(9),
+            || [71; 16],
+        )
+        .unwrap();
+        assert!(roundtrip(&copy) == copy);
+        for f in Field::ALL {
+            let value = |b: &SecretBody| b.fields.get(&f).map(|e| e.value.clone());
+            assert_eq!(value(&source).is_some(), field_spec(t, f).is_some());
+            if f == Field::Folder {
+                assert!(value(&copy).is_none());
+                fields.insert(f);
+            } else {
+                assert!(value(&copy) == value(&source), "{t:?} {f:?}");
+                if value(&copy).is_some() {
+                    fields.insert(f);
+                }
+            }
+        }
+        for k in SetKind::ALL {
+            let visible = |b: &SecretBody| -> Vec<SetValue> {
+                b.sets
+                    .get(&k)
+                    .map(|s| s.visible().cloned().collect())
+                    .unwrap_or_default()
+            };
+            let (had, has) = (visible(&source), visible(&copy));
+            assert_eq!(has.is_empty(), set_spec(t, k).is_none(), "{t:?} {k:?}");
+            assert!(had.iter().all(|v| has.contains(v)));
+            assert!(has.iter().all(|v| had.contains(v)), "a removed element");
+            for (i, v) in has.iter().enumerate() {
+                assert!(!has[..i].contains(v), "twice the same element");
+                kinds.insert(k);
+            }
+        }
+        let custom: Vec<&CustomField> = copy
+            .custom
+            .values()
+            .filter_map(|e| e.value.as_ref())
+            .collect();
+        assert_eq!(copy.custom.len(), 1, "a deleted custom field is not copied");
+        assert!(custom[0].label.as_str() == "gardé" && custom[0].sensitive);
+        assert!(!copy.custom.contains_key(&[1; 16]), "a new identifier");
+    }
+    assert_eq!(fields.len(), Field::ALL.len());
+    assert_eq!(kinds.len(), SetKind::ALL.len());
+}
+
+/// The writes of a state change with any write but one of the folder, and not with a reseal.
+#[test]
+fn the_writes_of_a_state_tell_a_change() {
+    let base = full(SecretType::Password);
+    let mut resealed = base.clone();
+    resealed.reseal = true;
+    resealed.parents = vec![[5; 48]];
+    assert_eq!(base.writes(), resealed.writes());
+    let folder = SecretEdit {
+        set: vec![(Field::Folder, FieldValue::Folder(None))],
+        ..SecretEdit::default()
+    };
+    assert_eq!(base.writes(), edited(&base, folder, 5).writes());
+    for edit in [
+        SecretEdit {
+            set: vec![(Field::Password, FieldValue::text("autre"))],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            clear: vec![Field::Notes],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            add: vec![(SetKind::Tags, SetValue::text("neuve"))],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            remove: vec![(SetKind::Tags, SetValue::text("deux"))],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            remove_custom: vec![[1; 16]],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            state: Some(SecretState::Trash),
+            ..SecretEdit::default()
+        },
+    ] {
+        assert_ne!(base.writes(), edited(&base, edit, 5).writes());
+    }
+}

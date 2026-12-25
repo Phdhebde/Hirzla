@@ -1923,6 +1923,7 @@ mod hardware;
 mod keys;
 mod locker_export;
 mod restore;
+mod transfer;
 
 pub use hardware::{unlock_methods, vault_id_of, MethodInfo};
 pub use keys::{
@@ -1975,3 +1976,5 @@ mod tests_bound;
 mod tests_folders;
 #[cfg(test)]
 mod tests_hardware;
+#[cfg(test)]
+mod tests_transfer;
