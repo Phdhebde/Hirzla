@@ -31,13 +31,14 @@ Schließfach) oder Anfang seiner Kennung, mindestens 4 Hexadezimalziffern.
 Listet die Geheimnisse auf, ohne ihren Wert.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Option | Wert | Standard | Wirkung |
 | --- | --- | --- | --- |
 | `RECHERCHE` | Text | keiner | Behält nur die passenden Geheimnisse. |
 | `--corbeille` | keiner | nicht gesetzt | Schließt die Geheimnisse im Papierkorb ein. |
+| `--casier` | Schließfach | alle | Listet nur dieses Schließfach auf (Name oder Anfang der Kennung). Seit 2.6.0. |
 
 Jede Zeile zeigt die Kennung (8 Hexadezimalziffern), den Typ, den Titel und den Benutzernamen.
 
@@ -393,6 +394,28 @@ DESTINATION: Ordnerpfad oder `/` für die Wurzel des Schließfachs. Antwort: „
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Mit `--casier` (seit 2.6.0) gelangt das Geheimnis in ein **anderes Schließfach** desselben Tresors:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Option | Wert | Standard | Wirkung |
+| --- | --- | --- | --- |
+| `DOSSIER` | Pfad | Wurzel | Ordner des Zielschließfachs. |
+| `--casier` | Schließfach | keines | Zielschließfach (Name oder Anfang der Kennung). |
+| `--oui` | keiner | nicht gesetzt | Bestätigt das Teilen im Voraus; außerhalb eines Terminals erforderlich. |
+
+Bei einem geteilten Schließfach nennt der Befehl die Mitglieder, die das Geheimnis lesen können
+werden, und verlangt eine Bestätigung. Das Original kommt mit seinen früheren Versionen in den
+Papierkorb seines Schließfachs. Siehe
+[Ein Geheimnis in ein anderes Schließfach verschieben](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importieren und exportieren { #importer-et-exporter }

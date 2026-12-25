@@ -31,13 +31,14 @@ début de son identifiant, 4 chiffres hexadécimaux au moins.
 Liste les secrets, sans leur valeur.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Option | Valeur | Défaut | Effet |
 | --- | --- | --- | --- |
 | `RECHERCHE` | texte | aucune | Ne garde que les secrets qui correspondent. |
 | `--corbeille` | aucune | absente | Inclut les secrets de la corbeille. |
+| `--casier` | casier | tous | Ne liste que ce casier (nom ou début de l'identifiant). Depuis 2.6.0. |
 
 Chaque ligne donne l'identifiant (8 chiffres hexadécimaux), le type, le titre et l'identifiant
 de connexion.
@@ -388,6 +389,27 @@ dans « … ». »
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Avec `--casier` (depuis 2.6.0), le secret passe dans un **autre casier** du même coffre :
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Option | Valeur | Défaut | Effet |
+| --- | --- | --- | --- |
+| `DOSSIER` | chemin | racine | Dossier du casier d'arrivée. |
+| `--casier` | casier | aucun | Casier d'arrivée (nom ou début de l'identifiant). |
+| `--oui` | aucune | absente | Confirme d'avance le partage ; nécessaire hors terminal. |
+
+Vers un casier partagé, la commande nomme les membres qui pourront lire le secret et demande une
+confirmation. L'original va à la corbeille de son casier, avec ses anciennes versions. Voir
+[Déplacer un secret vers un autre casier](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importer et exporter

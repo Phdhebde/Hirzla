@@ -31,13 +31,14 @@ comienzo de su identificador, al menos 4 dígitos hexadecimales.
 Lista los secretos, sin su valor.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Opción | Valor | Por defecto | Efecto |
 | --- | --- | --- | --- |
 | `RECHERCHE` | texto | ninguna | Conserva solo los secretos que coinciden. |
 | `--corbeille` | ninguno | ausente | Incluye los secretos de la papelera. |
+| `--casier` | casillero | todos | Lista solo ese casillero (nombre o inicio del identificador). Desde 2.6.0. |
 
 Cada línea indica el identificador (8 dígitos hexadecimales), el tipo, el título y el nombre de
 usuario.
@@ -393,6 +394,27 @@ DESTINATION: ruta de carpeta, o `/` para la raíz del casillero. Respuesta: «Se
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Con `--casier` (desde 2.6.0), el secreto pasa a **otro casillero** de la misma bóveda:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Opción | Valor | Por defecto | Efecto |
+| --- | --- | --- | --- |
+| `DOSSIER` | ruta | raíz | Carpeta del casillero de destino. |
+| `--casier` | casillero | ninguno | Casillero de destino (nombre o inicio del identificador). |
+| `--oui` | ninguno | ausente | Confirma de antemano que se comparte; necesario fuera de un terminal. |
+
+Hacia un casillero compartido, el comando nombra a los miembros que podrán leer el secreto y pide
+confirmación. El original va a la papelera de su casillero, con sus versiones anteriores. Consulte
+[Mover un secreto a otro casillero](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importar y exportar { #importer-et-exporter }
