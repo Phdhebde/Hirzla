@@ -1,6 +1,6 @@
 # ADR 0103 — Déplacer un secret vers un autre casier
 
-- Statut : **proposé**
+- Statut : accepté (2026-12-25, décision du mainteneur)
 - Date : 2026-12-25
 - Ticket : HIR-87
 - Prolonge : ADR 0076, § 4 (« déplacer un secret d'un casier à un autre […] reste hors de ce lot »)
@@ -32,13 +32,17 @@ corbeille. Aucun champ ne sort du noyau.
 
 ### 1. Ce que fait le noyau
 
-Pour chaque secret, dans cet ordre :
+Une demande porte un ou plusieurs secrets (§ 6). Pour chacun, dans cet ordre :
 
 1. contrôler les droits (§ 2) et le contenu (§ 3) ; un refus n'écrit rien ;
 2. écrire dans le casier d'arrivée une `SecretPut` : nouvel identifiant, nouvelle clé de donnée,
    nouveau `block_id`, signature de cet appareil. C'est l'écriture ordinaire d'une création ;
 3. si le casier d'arrivée est partagé, attendre que le serveur ait **accepté** cette opération ;
 4. mettre l'original à la corbeille par une `SecretPut` (`state = 1`).
+
+Vers un casier partagé, le noyau écrit d'abord les copies de toute la demande, les envoie en une
+seule synchronisation, puis met à la corbeille les seuls originaux dont la copie est acceptée.
+Attendre le serveur secret par secret rendrait un grand tri trop lent.
 
 L'ordre garantit qu'une panne ne perd jamais un secret : au pire, il existe aux deux endroits.
 Si l'étape 3 échoue (hors ligne, rôle retiré entre-temps, quarantaine), l'original reste actif
@@ -54,8 +58,11 @@ corbeille.
 | Départ | Pouvoir écrire le secret : la mise à la corbeille est une écriture (`Owner`, `Manager`, `Editor`, ou droit d'écriture par secret) |
 | Arrivée | Pouvoir écrire dans le casier (`Owner`, `Manager`, `Editor`) |
 
-Un `Reader` ne déplace donc rien. Le casier de politique (ADR 0086) et le casier d'organisation
-ne sont ni un départ ni une arrivée.
+Un `Reader` sans droit d'écriture par secret ne déplace donc rien. Le casier de politique
+(ADR 0086) n'est ni un départ ni une arrivée. Le casier d'organisation ne devrait pas l'être non
+plus, mais les postes n'épinglent pas encore son identifiant (`roles.md`, « Trois niveaux ») : le
+noyau ne peut pas le reconnaître. Il suit les rôles ordinaires tant que cet épinglage n'est pas
+décidé.
 
 ### 3. Ce qui suit le secret, ce qui ne le suit pas
 
@@ -108,7 +115,7 @@ profil complet seulement : ni l'extension ni l'agent n'y ont accès.
 - Demande : casier de départ, 1 à 100 secrets, casier d'arrivée, dossier d'arrivée optionnel.
 - Réponse, par secret : déplacé (avec son nouvel identifiant), copié mais original gardé, ou
   refusé (avec le code). Plus le nombre de liens entrants laissés tels quels.
-- Les secrets sont traités un par un : un refus n'arrête pas les suivants.
+- Chaque secret a son propre résultat : un refus n'arrête pas les autres.
 
 Le code et l'encodage sont fixés dans `docs/api-locale.md` avant le code (règle 8 de
 `CLAUDE.md`).
@@ -147,13 +154,15 @@ contenu.
   plus tard au format (le test échoue si un champ est oublié) ; une panne après chaque étape du
   § 1 ne perd rien ; chaque refus des § 2, 3 et 5 n'écrit rien.
 
-## Points à trancher par le mainteneur
+## Points tranchés par le mainteneur (2026-12-25)
 
-1. **Rôle au départ.** Proposé : écrire. Plus strict : `Owner` ou `Manager` seulement, pour
-   qu'un `Editor` ne vide pas un casier.
-2. **Règle d'organisation (§ 5).** Proposé : réutiliser `export`. Autre choix : une règle
-   distincte, ce qui ajoute une clé à la politique.
-3. **Historique.** Proposé : il reste avec l'original, comme pour l'export (ADR 0077).
+1. **Rôle au départ** : pouvoir écrire le secret (§ 2). La règle plus stricte (`Owner` ou
+   `Manager` seulement au départ d'un casier partagé) est écartée. Conséquence acceptée : un
+   `Editor` peut sortir jusqu'à 100 secrets par demande d'un casier partagé. Les originaux restent
+   restaurables dans la corbeille, et `export = false` bloque la sortie vers un casier du coffre.
+2. **Règle d'organisation** : suivre `export` (§ 5), sans clé nouvelle dans la politique.
+3. **Historique** : il reste avec l'original (§ 3). Proposition gardée telle quelle :
+   elle a été signalée au mainteneur, sans choix séparé de sa part.
 
 ## Alternatives écartées
 
