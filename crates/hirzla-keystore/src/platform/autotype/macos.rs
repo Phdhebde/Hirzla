@@ -52,7 +52,7 @@ extern "C" {
     fn CGEventCreateKeyboardEvent(source: CFTypeRef, key: u16, down: bool) -> CFTypeRef;
     fn CGEventSetFlags(event: CFTypeRef, flags: u64);
     fn CGEventKeyboardSetUnicodeString(event: CFTypeRef, length: usize, units: *const u16);
-    fn CGEventPost(tap: u32, event: CFTypeRef);
+    fn CGEventPostToPid(pid: i32, event: CFTypeRef);
     fn CGPreflightPostEventAccess() -> bool;
 }
 
@@ -98,8 +98,6 @@ const MAX_DEPTH: usize = 100;
 const API_DISABLED: i32 = -25211;
 /// `kVK_Tab`.
 const TAB: u16 = 48;
-/// `kCGHIDEventTap`.
-const HID_TAP: u32 = 0;
 /// `kCGEventSourceStatePrivate`: the keys the user still holds do not mix with these.
 const PRIVATE_STATE: i32 = -1;
 /// `kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements`.
@@ -667,9 +665,9 @@ fn write_fields(
     Ok(())
 }
 
-/// Posts one key press and its release. `units` is the character it writes, empty for the
+/// Posts one key press and its release to process `pid`, and to no other. `units` is the character it writes, empty for the
 /// key alone.
-fn tap(source: &CFType, key: u16, units: &[u16]) -> Result<(), AutoTypeError> {
+fn tap(pid: i32, source: &CFType, key: u16, units: &[u16]) -> Result<(), AutoTypeError> {
     for down in [true, false] {
         // SAFETY: `source` is a CGEventSource (see `type_into`); the caller owns the event.
         #[allow(unsafe_code)]
@@ -685,7 +683,7 @@ fn tap(source: &CFType, key: u16, units: &[u16]) -> Result<(), AutoTypeError> {
             if !units.is_empty() {
                 CGEventKeyboardSetUnicodeString(raw, units.len(), units.as_ptr());
             }
-            CGEventPost(HID_TAP, raw);
+            CGEventPostToPid(pid, raw);
             // The event held a character of the text.
             CGEventKeyboardSetUnicodeString(raw, 1, [0u16].as_ptr());
         }
@@ -702,23 +700,19 @@ pub(super) fn type_into(
         return Err(AutoTypeError::NotAllowed);
     }
     let pid = still(target)?;
-    if !terminal {
-        let described = Described::new(pid).ok_or(AutoTypeError::Failed)?;
-        if let Some(field) = described.focused_field() {
-            return write_fields(target, &field, pieces);
-        }
-        let secure = described.focused().is_some_and(|f| is_secure(&f));
-        if !keys_allowed(secure, pieces) {
-            return Err(AutoTypeError::NoField);
-        }
+    if terminal {
+        return type_keys(target, None, pieces);
     }
-    // No field to write into: keys, if the system lets them through.
-    // SAFETY: no precondition; asks nothing to the user.
-    #[allow(unsafe_code)]
-    if !unsafe { CGPreflightPostEventAccess() } {
+    let described = Described::new(pid).ok_or(AutoTypeError::Failed)?;
+    if let Some(field) = described.focused_field() {
+        return write_fields(target, &field, pieces);
+    }
+    // No field to write into: keys, for what may go that way.
+    let field = described.focused().filter(is_secure);
+    if !keys_allowed(field.is_some(), pieces) {
         return Err(AutoTypeError::NoField);
     }
-    type_keys(target, pieces)
+    type_keys(target, field.as_ref().map(|f| (&described, f)), pieces)
 }
 
 /// Whether an application that is no terminal, and shows no field to write into, may get keys.
@@ -745,32 +739,56 @@ fn keyboard_process() -> Option<i32> {
     (status == 0 && pid > 0).then_some(pid)
 }
 
-/// [`still`], for keys: they go to whatever has the keyboard, not to a field that was chosen.
-fn still_has_keyboard(target: &TargetWindow) -> Result<(), AutoTypeError> {
+/// [`still`], for keys: also stops if the system names another application as having the
+/// keyboard. When it names none, the keys still go to this process alone.
+fn still_has_keyboard(target: &TargetWindow) -> Result<i32, AutoTypeError> {
     let pid = still(target)?;
     match keyboard_process() {
         Some(other) if other != pid => Err(AutoTypeError::TargetChanged),
-        _ => Ok(()),
+        _ => Ok(pid),
     }
 }
 
-/// Sends `pieces` as key presses to the window that has the keyboard.
-fn type_keys(target: &TargetWindow, pieces: &[Piece<'_>]) -> Result<(), AutoTypeError> {
+/// Sends `pieces` as key presses to the application of `target`, and to no other. `field`: the
+/// password field that must keep the cursor, checked again before each character; a terminal
+/// has none.
+fn type_keys(
+    target: &TargetWindow,
+    field: Option<(&Described, &CFType)>,
+    pieces: &[Piece<'_>],
+) -> Result<(), AutoTypeError> {
+    // SAFETY: no precondition; asks nothing to the user.
+    #[allow(unsafe_code)]
+    if !unsafe { CGPreflightPostEventAccess() } {
+        return Err(AutoTypeError::NoField);
+    }
+    let in_field = || match field {
+        Some((described, field)) => {
+            let now = described.focused();
+            if now.is_some_and(|f| f == *field && is_secure(&f)) {
+                Ok(())
+            } else {
+                Err(AutoTypeError::TargetChanged)
+            }
+        }
+        None => Ok(()),
+    };
     // SAFETY: a plain value; the caller owns the source returned, or null.
     #[allow(unsafe_code)]
     let source =
         owned(unsafe { CGEventSourceCreate(PRIVATE_STATE) }).ok_or(AutoTypeError::Failed)?;
     for piece in pieces {
-        still_has_keyboard(target)?;
+        let pid = still_has_keyboard(target)?;
         match piece {
-            Piece::Tab => tap(&source, TAB, &[])?,
+            Piece::Tab => tap(pid, &source, TAB, &[])?,
             Piece::Text(text) | Piece::Password(text) => {
                 for (i, c) in text.chars().enumerate() {
                     if i != 0 && i % RECHECK == 0 {
                         still_has_keyboard(target)?;
                     }
+                    in_field()?;
                     let mut units = [0u16; 2];
-                    let sent = tap(&source, 0, c.encode_utf16(&mut units));
+                    let sent = tap(pid, &source, 0, c.encode_utf16(&mut units));
                     zeroize::Zeroize::zeroize(&mut units);
                     sent?;
                     std::thread::sleep(CADENCE);
