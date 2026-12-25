@@ -21,7 +21,9 @@ import { t } from "./i18n.js";
  * @typedef {{ locker: string, id: string, kind: string, title: string, username: string | null,
  *   hosts: string[], tags: string[], favorite: boolean, trash: boolean }} Entry
  * @typedef {{ id: string, name: string, personal: boolean }} Locker
- * @typedef {{ entries: Entry[], lockers: Locker[] }} Listing
+ * @typedef {{ entries: Entry[], lockers: Locker[], suggested?: boolean }} Listing
+ *   `suggested`: nothing matches what was typed, the entries only come close to it (a typing
+ *   mistake). Absent from a core without the tolerant search, which counts as false.
  * @typedef {{ locker: string, folders: { id: string, name: string, parent: string | null }[],
  *   placements: [string, string][] }} FolderTree
  * @typedef {{ locker: string, id: string }} SecretRef
@@ -34,7 +36,7 @@ import { t } from "./i18n.js";
  *   from an older application, which counts as null.
  * @typedef {{ id: string, alias: string, default: boolean, active: boolean,
  *   state: "absent" | "locked" | "unlocked" | "unavailable", error: string | null }} VaultInfo
- * @typedef {{ vault: string, alias: string, entries: Entry[] }} VaultMatches
+ * @typedef {{ vault: string, alias: string, entries: Entry[], suggested?: boolean }} VaultMatches
  * @typedef {"username" | "password" | "username_password" | "notes" | "ssh_passphrase"} TypedWhat
  * @typedef {{ name: string, path: string, title: string, terminal: boolean, can_remember: boolean }} AutoTypeTarget
  * @typedef {{ version: string, wall_ms: number, state: "active" | "trash" | "purged", title: string,

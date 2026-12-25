@@ -349,6 +349,8 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .laterale-marques { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; }
 .laterale-marques:not(:has(> :not([hidden]))) { display: none; }
 .laterale-marques .etat { min-height: 28px; padding: 3px 8px; }
+/* The state of the server and the button that asks again, side by side. */
+.laterale-marques #etat-serveur { flex: 1 1 110px; min-width: 0; padding: 3px 6px; border-color: transparent; font-weight: 400; overflow: hidden; }
 .laterale-etat { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .laterale-etat .etat { min-width: 0; padding: 4px 10px; background: transparent; color: var(--hz-texte-secondaire); font-weight: 400; }
 .laterale-etat .etat-ouvert .forme { color: var(--hz-braise); }
@@ -553,6 +555,7 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .marque-fiche > .icone { width: 32px; height: 32px; margin: 4px 0; color: var(--hz-texte-secondaire); }
 
 .vide { color: var(--hz-texte-secondaire); padding: 24px 16px; text-align: center; }
+.vide .ligne-actions { justify-content: center; margin-top: 16px; }
 .vide-fiche { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 
 .fiche { overflow-y: auto; scrollbar-width: thin; padding: 16px 40px 40px; min-height: 0; min-width: 0; container-type: inline-size; }
@@ -604,6 +607,11 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 /* The state of a field is a quiet mark next to its value: shape and word, no pill. */
 .champ-fiche .etat { font-size: 12px; padding: 0; gap: 6px; background: transparent; }
 .champ-fiche .etat .forme { width: 7px; height: 7px; }
+/* A narrow record: the actions of a field go under its value. */
+@container (max-width: 340px) {
+  .champ-fiche { grid-template-columns: minmax(0, 1fr); }
+  .champ-fiche > .actions-champ { grid-column: 1; grid-row: auto; justify-content: flex-start; margin: 2px 0 0 -10px; }
+}
 .valeur-avec-etat { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .champ-fiche .actions-champ { display: flex; gap: 2px; margin-right: -10px; justify-content: flex-end; }
 /* Revealed: a line along the bottom of the row empties until the value is sealed again. */
@@ -963,6 +971,9 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
   .coffre { grid-template-columns: 196px minmax(0, 1fr); }
   .vue-secrets { grid-template-columns: 280px minmax(0, 1fr); }
   .filtre-type { max-width: 104px; }
+  .nav-lieu { font-size: 14px; }
+  .liste-titre { font-size: 18px; }
+  .nav-lieu { gap: 8px; padding-inline: 8px; }
   .fiche { padding-inline: 24px; }
   .dialogue-volet { width: calc(100% - 476px); min-width: min(480px, 100%); }
   .dialogue-volet form, .dialogue-volet > .pile { padding-inline: 24px; }

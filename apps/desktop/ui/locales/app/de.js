@@ -753,6 +753,8 @@ export default /** @type {Record<string, string>} */ ({
   "header.searchAll": "Geheimnis oder Ordner suchen",
   "header.searchIn": "In „{place}“ suchen",
   "list.groupPlaces": "Schließfächer und Ordner",
+  "list.groupSuggested": "Meinten Sie",
+  "list.groupSuggestedVault": "Meinten Sie, im Tresor „{alias}“",
   "list.groupFolders": "Ordner",
   "list.typeEvery": "Alle Typen",
   "list.typeCount": "{type} ({n})",

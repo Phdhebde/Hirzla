@@ -291,7 +291,11 @@ const S = Object.assign(
       const hit = (e) => !q || [e.title, e.username || "", ...e.hosts, ...e.tags].some((t) => t.toLowerCase().includes(q));
       const lockers = lockerList();
       const shown = (e) => lockers.some((l) => l.id === e.locker);
-      return { entries: entries.filter((e) => shown(e) && (a.trash || !e.trash) && hit(e)), lockers };
+      const found = entries.filter((e) => shown(e) && (a.trash || !e.trash) && hit(e));
+      // The tolerant search: one mistyped word, and the title it comes close to.
+      const near = found.length === 0 ? { routuer: "Routeur de la maison" }[q] : undefined;
+      if (near) return { entries: entries.filter((e) => shown(e) && !e.trash && e.title === near), lockers, suggested: true };
+      return { entries: found, lockers, suggested: false };
     },
     reveal_field: (a) => {
       if (!fieldsOf(a.target.id).includes(a.field)) return refuse("not_found", "Secret ou champ introuvable.");

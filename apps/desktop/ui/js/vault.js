@@ -25,6 +25,11 @@ function typeName(kind) {
   return t(KIND_NAMES.includes(kind) ? `kind.${kind}` : "kind.unknown");
 }
 
+/** Lower case without accents, to compare names with what is typed. @param {string} s */
+function fold(s) {
+  return lower(s).normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 /**
  * A field name inside a sentence (« Copier : mot de passe »): in lower case, except in German,
  * where nouns keep their capital.
@@ -161,6 +166,7 @@ export class VaultView {
     this.trashed = 0;
     /** @type {import("./api.js").VaultMatches[]} What the other open vaults answer to the search. */
     this.elsewhere = [];
+    this.suggested = false;
     /** @type {Step[]} */
     this.steps = [];
     /** @type {Locker[]} */
@@ -348,6 +354,7 @@ export class VaultView {
     if (filter !== "corbeille" && from !== "corbeille" && this.lockers.length > 0) {
       this.entries = this.live;
       this.elsewhere = [];
+    this.suggested = false;
       this.renderList();
     }
     if (from !== filter) slide(this.list, this.depth(filter) >= this.depth(from) ? 1 : -1);
@@ -456,6 +463,7 @@ export class VaultView {
     this.live = [];
     this.trashed = 0;
     this.elsewhere = [];
+    this.suggested = false;
     this.steps = [];
     this.lockers = [];
     this.shared = new Map();
@@ -555,7 +563,12 @@ export class VaultView {
     this.trashed = whole.entries.length - this.live.length;
     this.lockers = whole.lockers;
     this.entries = found ? found.entries : trash ? whole.entries : this.live;
-    this.elsewhere = elsewhere;
+    // A vault with a true match makes the near ones of the others useless.
+    const near = !!found?.suggested;
+    const exact = (!!found && !near && found.entries.length > 0) || elsewhere.some((m) => !m.suggested && m.entries.length > 0);
+    if (near && exact) this.entries = [];
+    this.suggested = near && !exact;
+    this.elsewhere = exact ? elsewhere.filter((m) => !m.suggested) : elsewhere;
     this.trees.set(trees);
     this.leaveGonePlace();
     this.renderList(again);
@@ -627,9 +640,9 @@ export class VaultView {
   /** Lockers and folders whose name matches the search, in the place shown. @returns {Row[]} */
   matchingFolders() {
     if (this.filter !== HOME && this.filter !== LOCKERS && !this.lockerFilter()) return [];
-    const words = lower(this.query).split(/\s+/).filter(Boolean);
+    const words = fold(this.query).split(/\s+/).filter(Boolean);
     /** @param {string} name */
-    const matches = (name) => words.every((w) => lower(name).includes(w));
+    const matches = (name) => words.every((w) => fold(name).includes(w));
     const here = this.lockerFilter();
     const at = this.folderFilter()?.folder ?? null;
     /** @type {Row[]} */
@@ -666,10 +679,10 @@ export class VaultView {
     const locker = this.lockerFilter();
     if (this.query.trim()) {
       if (!kinds) add(t("list.groupPlaces"), this.matchingFolders());
-      add(t("palette.groupSecrets"), secrets(entries));
+      add(this.suggested ? t("list.groupSuggested") : t("palette.groupSecrets"), secrets(entries));
       for (const m of this.elsewhere) {
         const list = kinds ? m.entries.filter((e) => kinds.includes(e.kind)) : m.entries;
-        add(t("palette.groupVault", { alias: m.alias }), list.map((entry) => ({ type: "elsewhere", vault: m.vault, alias: m.alias, entry })));
+        add(m.suggested ? t("list.groupSuggestedVault", { alias: m.alias }) : t("palette.groupVault", { alias: m.alias }), list.map((entry) => ({ type: "elsewhere", vault: m.vault, alias: m.alias, entry })));
       }
     } else if (this.filter === LOCKERS) {
       add(t("common.lockers"), this.lockers.map((l) => ({ type: "folder", locker: l.id, folder: null })));
@@ -710,6 +723,12 @@ export class VaultView {
     return folder ? `${name}${SEPARATOR}${this.trees.path(locker, folder)}` : name;
   }
 
+  /** A secret that only comes close to what was typed. @param {Row | undefined} r */
+  isSuggestion(r) {
+    if (r?.type === "secret") return this.suggested;
+    return r?.type === "elsewhere" && !!this.elsewhere.find((m) => m.vault === r.vault)?.suggested;
+  }
+
   /** @param {boolean} [again]  See `refresh`. */
   renderList(again = true) {
     const { rows, groups } = this.buildRows();
@@ -717,6 +736,8 @@ export class VaultView {
     // The line chosen stays chosen; when it went away, the one that took its rank is.
     const kept = this.selectedKey ? rows.findIndex((r) => rowKey(r) === this.selectedKey) : -1;
     this.active = rows.length === 0 ? -1 : kept >= 0 ? kept : Math.max(0, Math.min(this.active, rows.length - 1));
+    // A near match is never chosen for the user: Enter must not copy a password nobody asked for.
+    if (kept < 0 && this.isSuggestion(rows[0])) this.active = -1;
     if (this.active >= 0 && !this.selectedKey) this.selectedKey = rowKey(rows[this.active]);
 
     byId("liste-titre").textContent = this.filterTitle();
@@ -727,7 +748,7 @@ export class VaultView {
     /** @type {HTMLElement[]} */
     const lines = [];
     // One group alone needs no title: the place has its own.
-    let group = new Set(groups).size > 1 ? "" : (groups[0] ?? "");
+    let group = new Set(groups).size > 1 || this.isSuggestion(rows[0]) ? "" : (groups[0] ?? "");
     for (const [n, r] of rows.entries()) {
       if (groups[n] !== group) {
         group = groups[n];
@@ -829,7 +850,7 @@ export class VaultView {
     const n = this.rows.length;
     // A locker counts what its folders hold too; elsewhere, the lines shown are what counts.
     byId("liste-compte").textContent = this.query.trim()
-      ? tp("list.results", n)
+      ? tp("list.results", this.rows.filter((r) => !this.isSuggestion(r)).length)
       : this.filter === LOCKERS
         ? tp("count.lockers", n)
         : this.filter === START
@@ -1848,7 +1869,13 @@ export class VaultView {
     this.lastTrashed = [];
     if (refs.length === 0) return;
     try {
-      for (const ref of refs) await api.restore(ref);
+      for (const [n, ref] of refs.entries()) {
+        await api.restore(ref).catch((e) => {
+          // What is still in the trash can be asked for again.
+          this.lastTrashed = refs.slice(n);
+          throw e;
+        });
+      }
       this.selectedKey = refs[0].id;
       announce(tp("record.untrashed", refs.length));
     } catch (e) {

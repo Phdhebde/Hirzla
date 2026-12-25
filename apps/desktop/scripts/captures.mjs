@@ -197,6 +197,14 @@ for (const theme of only && only !== "self" ? [] : themes) {
   }
   await p.keyboard.press("Escape");
   if ((await p.inputValue("#recherche")) !== "") errors.push(`${theme} : Échap ne vide pas la recherche`);
+  // A typing mistake: the near secret is offered apart, and Enter copies nothing until it is chosen.
+  await p.keyboard.type("routuer");
+  await p.waitForFunction(() => document.querySelector("#liste-secrets .groupe")?.textContent === "Vouliez-vous dire");
+  if (await p.$("#liste-secrets [aria-selected=true]")) errors.push(`${theme} : une suggestion est choisie d'office`);
+  await shot(p, "05-recherche-suggestion", theme);
+  await p.keyboard.press("ArrowDown");
+  await p.waitForSelector("#liste-secrets [aria-selected=true]");
+  await p.keyboard.press("Escape");
 
   // Clearing the notes of a secret in edit mode: an explicit choice, then no "Notes" row.
   await pick(p, "00000000000000000000000000000004");

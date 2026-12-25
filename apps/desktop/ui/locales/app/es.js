@@ -753,6 +753,8 @@ export default /** @type {Record<string, string>} */ ({
   "header.searchAll": "Buscar un secreto o una carpeta",
   "header.searchIn": "Buscar en «{place}»",
   "list.groupPlaces": "Casilleros y carpetas",
+  "list.groupSuggested": "Quizás quiso decir",
+  "list.groupSuggestedVault": "Quizás quiso decir, en la bóveda «{alias}»",
   "list.groupFolders": "Carpetas",
   "list.typeEvery": "Todos los tipos",
   "list.typeCount": "{type} ({n})",

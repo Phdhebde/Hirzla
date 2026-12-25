@@ -31,6 +31,7 @@ function batches(list) {
  * @param {string} from @param {string[]} ids @returns {Promise<TransferPreview>}
  */
 async function previewAll(from, ids) {
+  /** @type {TransferPreview[]} */
   const parts = [];
   for (const some of batches(ids)) parts.push(await api.transferPreview(from, some));
   return {
