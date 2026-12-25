@@ -380,7 +380,7 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .liste-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex: none; padding: 16px 16px 12px; }
 .liste-titres { min-width: 0; }
 .liste-titre { overflow: hidden; font-size: 20px; line-height: 40px; text-overflow: ellipsis; white-space: nowrap; outline: none; }
-.fil + .liste-titre { line-height: 28px; }
+.fil:not([hidden]) + .liste-titre { line-height: 28px; }
 .recherche {
   display: flex; align-items: center; gap: 10px; flex: none; min-height: 44px; margin: 0 16px; padding: 0 12px;
   border-radius: var(--hz-rayon-petit); background: var(--hz-surface-2); color: var(--hz-texte-secondaire);
