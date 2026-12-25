@@ -122,7 +122,7 @@ export class Panel {
         { id: `${this.id}-${n}`, class: `action${item.danger ? " action-danger" : ""}${item.off ? " inactive" : ""}`, role: "option", "aria-selected": n === this.active ? "true" : "false", "aria-current": item.current ? "true" : null, "aria-disabled": item.off ? "true" : null },
         [
           item.shape ? h("span", { class: `forme ${item.shape}`, "aria-hidden": "true" }) : icon(item.icon),
-          h("span", { class: "action-nom", text: item.label }),
+          h("span", { class: "action-nom", title: item.label, text: item.label }),
           item.note ? h("span", { class: "action-note", text: item.note }) : null,
           item.keys ? h("kbd", { class: "touche", text: item.keys }) : null,
         ],

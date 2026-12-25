@@ -344,7 +344,8 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 }
 .nav-lieu:hover { background: var(--hz-survol); }
 .nav-lieu[aria-current="page"], .nav-groupe > .bouton[aria-current="page"] { background: var(--hz-selection); color: var(--hz-texte); font-weight: 500; }
-.nav-groupe > .bouton { font-size: 13px; }
+.nav-groupe > .bouton { flex: none; font-size: 13px; }
+.nav-groupe > .nav-titre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-lieu:focus-visible { outline-offset: -2px; }
 .nav-lieu .icone { color: var(--hz-texte-secondaire); }
 .nav-lieu[aria-current="page"] .icone { color: var(--hz-texte); }
@@ -356,7 +357,7 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .laterale-marques:not(:has(> :not([hidden]))) { display: none; }
 .laterale-marques .etat { min-height: 28px; padding: 3px 8px; }
 /* The state of the server and the button that asks again, side by side. */
-.laterale-marques #etat-serveur { flex: 1 1 110px; min-width: 0; padding: 3px 6px; border-color: transparent; font-weight: 400; overflow: hidden; }
+.laterale-marques #etat-serveur { flex: 1 1 110px; min-width: 0; padding: 3px 6px; border-color: transparent; font-weight: 400; line-height: 1.3; text-align: left; white-space: normal; }
 .laterale-etat { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 /* The vault shown and its state, beside « Verrouiller »; the others are in its menu. */
 .selecteur {
@@ -931,10 +932,10 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .panneau::backdrop { background: transparent; }
 .panneau-actions { left: 50%; top: 80px; margin-left: -240px; width: 480px; max-height: min(480px, calc(100% - 120px)); transform-origin: top center; }
 /* The others open at their button or at the pointer (panel.js, place). */
-.panneau-fiche { width: 304px; }
+.panneau-fiche { width: 328px; }
 .panneau-ajouter { width: 288px; }
 .panneau-ajouter .panneau-liste:focus-visible { outline: none; }
-.panneau-coffre { width: 304px; }
+.panneau-coffre { width: 360px; }
 .panneau-liste { list-style: none; margin: 0; padding: 6px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .panneau-liste .groupe { padding: 10px 9px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panneau-liste .groupe:first-child { padding-top: 4px; }

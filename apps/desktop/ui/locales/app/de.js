@@ -957,7 +957,7 @@ export default /** @type {Record<string, string>} */ ({
   "essential.clipboard": "Kopie löschen nach",
   "form.more": "Notiz, SSH-Schlüssel, Verbindung hinzufügen…",
   "form.suggested": "Für Sie erzeugt. Tippen Sie Ihr eigenes, um es zu ersetzen.",
-  "nav.seeAll": "Alle anzeigen",
+  "nav.seeAll": "Alle",
   "nav.seeAllTitle": "Alle Schließfächer anzeigen",
   "lockers.filter": "Name des Schließfachs",
   "lockers.new": "Neues Schließfach",
