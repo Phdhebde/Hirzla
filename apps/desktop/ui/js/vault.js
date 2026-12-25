@@ -100,13 +100,15 @@ function linkState(state) {
  * @property {() => void} onSteps  Those steps were read again.
  * @property {() => void} onHideSteps  « Bien démarrer » is not wanted any more.
  * @property {() => void} onImport  Shows the import.
+ * @property {() => void} onNewLocker  Creates a shared locker.
+ * @property {() => boolean} serverReady  A shared locker can be created.
  * @property {(entry: Entry) => void} onHistory  Shows the versions of this secret.
  * @property {import("./autotype.js").AutoType} autoType  Typing into another application.
  */
 
 /**
  * What the server mode says of a shared locker, ready to show.
- * @typedef {{ role: string | null, access: boolean, writes: boolean }} SharedInfo
+ * @typedef {{ role: string | null, access: boolean, writes: boolean, reads: boolean }} SharedInfo
  */
 
 /** @typedef {import("./home.js").Step} Step */
@@ -216,7 +218,18 @@ export class VaultView {
     /** What the record on the right was drawn from: a search that keeps it does not draw it again. */
     this.drawn = "";
 
+    /** @type {Map<string, number>} How many people each shared locker has, read when the table of lockers is shown. */
+    this.people = new Map();
     this.search = /** @type {HTMLInputElement} */ (byId("recherche"));
+    /** Narrows the table of the lockers, by name. */
+    this.lockerFilterField = /** @type {HTMLInputElement} */ (byId("casiers-filtre"));
+    this.lockerFilterField.addEventListener("input", () => {
+      this.selectedKey = null;
+      this.active = 0;
+      this.renderList();
+    });
+    this.lockerFilterField.addEventListener("keydown", (e) => this.lockerFilterKey(e));
+    byId("casiers-creer").addEventListener("click", () => this.hooks.onNewLocker());
     this.list = byId("liste-secrets");
 
     const kinds = /** @type {HTMLSelectElement} */ (byId("filtre-type"));
@@ -297,6 +310,24 @@ export class VaultView {
     return this.folderFilter()?.locker ?? null;
   }
 
+  /** The lockers are shown as a table, over the width of the list and of the record. */
+  inTable() {
+    return this.scope() === LOCKERS;
+  }
+
+  /** The table is driven from its own field too: arrows, Enter, Escape. @param {KeyboardEvent} e */
+  lockerFilterKey(e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") this.move(e.key === "ArrowDown" ? 1 : -1);
+    else if (e.key === "Enter") this.enter();
+    else if (e.key === "Escape" && this.lockerFilterField.value) {
+      this.lockerFilterField.value = "";
+      this.renderList();
+    } else if (e.key === "Escape") this.search.focus();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   /** The folder shown, if any (`dossier:LOCKER:FOLDER`). @returns {{ locker: string, folder: string } | null} */
   folderFilter() {
     if (!this.filter.startsWith("dossier:")) return null;
@@ -330,6 +361,7 @@ export class VaultView {
    */
   setShared(shared) {
     this.shared = shared;
+    this.people.clear();
     if (this.lockers.length > 0) this.renderList();
   }
 
@@ -356,6 +388,7 @@ export class VaultView {
     this.filter = filter;
     this.query = "";
     this.search.value = "";
+    this.lockerFilterField.value = "";
     this.kind = null;
     this.picked = null;
     this.selectedKey = select;
@@ -477,6 +510,8 @@ export class VaultView {
     this.steps = [];
     this.lockers = [];
     this.shared = new Map();
+    this.people.clear();
+    this.lockerFilterField.value = "";
     this.trees.clear();
     this.rows = [];
     this.active = -1;
@@ -691,7 +726,9 @@ export class VaultView {
         add(m.suggested ? t("list.groupSuggestedVault", { alias: m.alias }) : t("palette.groupVault", { alias: m.alias }), list.map((entry) => ({ type: "elsewhere", vault: m.vault, alias: m.alias, entry })));
       }
     } else if (this.filter === LOCKERS) {
-      add(t("common.lockers"), this.lockers.map((l) => ({ type: "folder", locker: l.id, folder: null })));
+      const words = fold(this.lockerFilterField.value).split(/\s+/).filter(Boolean);
+      const shown = this.lockers.filter((l) => words.every((w) => fold(l.name).includes(w)));
+      add(t("common.lockers"), shown.map((l) => ({ type: "folder", locker: l.id, folder: null })));
     } else if (this.filter === START) {
       add(t("home.start"), this.startSteps().map((step) => ({ type: "step", step })));
     } else if (kinds || !locker) {
@@ -751,8 +788,16 @@ export class VaultView {
     this.renderPlace();
     this.renderEmpty();
     this.list.hidden = rows.length === 0;
+    const table = this.inTable();
+    byId("vue-secrets").classList.toggle("en-tableau", table);
+    byId("casiers-outils").hidden = !table;
+    byId("casiers-creer").hidden = !this.hooks.serverReady();
     /** @type {HTMLElement[]} */
     const lines = [];
+    if (table) {
+      lines.push(h("li", { class: "casier-colonnes", role: "presentation" }, [t("lockers.name"), t("list.people"), t("lockers.secrets"), t("lockers.access")].map((text) => h("span", { text }))));
+      void this.loadPeople();
+    }
     // One group alone needs no title: the place has its own.
     let group = new Set(groups).size > 1 || this.isSuggestion(rows[0]) ? "" : (groups[0] ?? "");
     for (const [n, r] of rows.entries()) {
@@ -766,6 +811,46 @@ export class VaultView {
     this.markActive();
     this.hooks.onPlace();
     this.renderSide(again);
+  }
+
+  /** Reads how many people each shared locker has, once, and writes it in the table. */
+  async loadPeople() {
+    const token = this.people;
+    for (const l of this.lockers) {
+      if (l.personal || this.people.has(l.id) || !this.shared.get(l.id)?.access) continue;
+      this.people.set(l.id, 0);
+      try {
+        const n = (await api.lockerMembers(l.id)).members.length;
+        // The vault was locked, or its lockers read again, meanwhile.
+        if (token !== this.people || !this.people.has(l.id)) return;
+        this.people.set(l.id, n);
+      } catch {
+        // Not known: the cell stays empty.
+        continue;
+      }
+      const cell = document.querySelector(`[data-personnes="${l.id}"]`);
+      if (cell) cell.textContent = this.peopleOf(l);
+    }
+  }
+
+  /** @param {import("./api.js").Locker} l */
+  peopleOf(l) {
+    return l.personal ? t("lockers.onlyYou") : this.people.get(l.id) ? String(this.people.get(l.id)) : "";
+  }
+
+  /** A line of the table: what the locker holds, who is in it, what one may do there. @param {import("./api.js").Locker} l */
+  lockerCells(l) {
+    const info = this.shared.get(l.id);
+    const access = this.writes(l.id) ? t("lockers.edit") : !info ? "" : !info.access ? t("lockers.lost") : info.reads ? t("lockers.read") : (info.role ?? "");
+    const lost = !!info && !info.access;
+    /** @param {string} label @param {string} text */
+    const cell = (label, text) => [h("span", { class: "visuellement-cache", text: `${label}, ` }), h("span", { text })];
+    return [
+      h("span", { class: "casier-nom" }, [avatar(l.name, this.lockerRank(l.id)), h("span", { class: "element-titre", text: l.name })]),
+      h("span", { class: "casier-cellule" }, [h("span", { class: "visuellement-cache", text: `${t("list.people")}, ` }), h("span", { "data-personnes": l.id, text: this.peopleOf(l) })]),
+      h("span", { class: "casier-cellule" }, cell(t("lockers.secrets"), String(this.countIn(l.id, null)))),
+      h("span", { class: "casier-cellule", "data-perdu": lost ? "" : null }, [lost ? h("span", { class: "forme forme-triangle", "aria-hidden": "true" }) : null, ...cell(t("lockers.access"), access)]),
+    ];
   }
 
   /** @param {Row} r @param {number} n */
@@ -801,6 +886,7 @@ export class VaultView {
       const count = tp("count.secrets", this.countIn(r.locker, r.folder));
       const folder = r.folder ? this.trees.get(r.locker, r.folder) : null;
       const locker = this.lockers.find((l) => l.id === r.locker);
+      if (locker && !folder && this.inTable()) return this.lockerCells(locker);
       const info = this.shared.get(r.locker);
       const parent = folder && this.query.trim() ? this.placePath(r.locker, folder.parent) : null;
       const details = [
@@ -889,6 +975,13 @@ export class VaultView {
     const query = this.query.trim();
     const fresh = this.live.length === 0 && this.filter === HOME && !query;
     const f = this.scope();
+    const typed = this.inTable() ? this.lockerFilterField.value.trim() : "";
+    if (typed) {
+      byId("liste-vide-texte").textContent = t("lockers.none", { query: typed });
+      byId("vide-creer").hidden = true;
+      byId("vide-importer").hidden = true;
+      return;
+    }
     byId("liste-vide-texte").textContent = query
       ? t("list.emptySearch", { query })
       : fresh

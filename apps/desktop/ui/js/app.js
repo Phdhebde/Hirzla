@@ -144,6 +144,7 @@ async function switchVault(id) {
 /** @type {{ locker: string, folder: string } | null} Folder where the secret being created goes (ADR 0076). */
 let createIn = null;
 
+/** @type {VaultView} */
 const vault = new VaultView({
   onError: (e) => {
     if (!onGlobalError(e)) announce(e.message, 6000);
@@ -174,6 +175,8 @@ const vault = new VaultView({
     savePrefs(prefs);
   },
   onImport: () => showView("import"),
+  onNewLocker: () => server.newLocker(),
+  serverReady: () => server.verified,
   onHistory: (entry) => void history.open(entry),
   autoType: new AutoType((e) => onGlobalError(e)),
 });
@@ -201,6 +204,7 @@ const form = new SecretForm({
   },
 });
 
+/** @type {ServerView} */
 const server = new ServerView({
   prefs,
   onError: onGlobalError,
@@ -211,6 +215,7 @@ const server = new ServerView({
     for (const l of s?.lockers ?? []) {
       shared.set(l.id, {
         role: l.role ? ROLE_NAMES[l.role] : null,
+        reads: l.role === "reader",
         access: l.access,
         writes: l.access && !l.frozen && !!l.role && WRITING_ROLES.includes(l.role),
       });
@@ -308,8 +313,6 @@ const sidebar = new Sidebar(vault, {
   },
   page: (view) => showView(view),
   view: () => currentView(),
-  newLocker: () => server.newLocker(),
-  serverReady: () => server.verified,
   startHidden: () => prefs.start_hidden,
 });
 const shortcuts = new Shortcuts(Object.fromEntries(commands.map((c) => [c.id, c.key])));

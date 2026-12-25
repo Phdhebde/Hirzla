@@ -46,7 +46,11 @@ fenêtres doivent se distinguer au premier regard.
 15. **Les actions de la fiche sur une ligne** : copier, seul bouton plein, puis ouvrir le site,
     modifier et « Plus ». Chaque champ se copie aussi sur sa ligne.
 
+16. **« Tout voir » ouvre le tableau des casiers** : nom, personnes, secrets, votre accès, avec un
+    champ qui le réduit et « Nouveau casier ». Le volet de droite n'y a plus d'objet ; l'aperçu ne
+    reste que pour les dossiers. Un accès perdu se lit dans sa colonne.
+
 Dessiné sur la même maquette, à accorder avec les décisions 4 et 9 avant d'être codé : le menu du
 coffre ne parle que des coffres (Serveur, Organisation et Import vont dans les Réglages) ; le menu
 « Plus » garde un champ de recherche et s'ouvre au pointeur après un clic droit ; un double clic
-copie ; « Tout voir » ouvre le tableau des casiers ; les Réglages se présentent par rubriques.
+copie ; les Réglages se présentent par rubriques.

@@ -171,7 +171,7 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await shot(p, "02c-mot-de-passe-copie", theme);
   // Into the first locker, then down to its first secret, from the keyboard only.
   await p.keyboard.press(keys.lockers);
-  await p.waitForSelector("#apercu:not([hidden])");
+  await p.waitForSelector("#vue-secrets.en-tableau #liste-secrets [aria-selected=true]");
   await p.keyboard.press("ArrowRight");
   await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Personnel");
   // Three folders come first.
@@ -574,6 +574,13 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   // Shared lockers in the list, distinguished; the record of one.
   p = await page(theme, "unlocked", SYNCED);
   await p.waitForSelector("#liste-secrets .marque-partage");
+  // The table of the lockers: who is in them, what one may do there; its field narrows it.
+  await p.click("#nav-casiers-titre");
+  await p.waitForFunction(() => [...document.querySelectorAll("[data-personnes]")].every((e) => e.textContent !== ""));
+  await shot(p, "20d-tous-les-casiers", theme);
+  await p.fill("#casiers-filtre", "compta");
+  if ((await p.$$("#liste-secrets [role=option]")).length !== 1) errors.push(`${theme} : le filtre des casiers ne filtre pas`);
+  await p.fill("#casiers-filtre", "");
   await openLocker(p, 1);
   await p.waitForSelector("#liste-membres:not([hidden])");
   await p.click("#liste-secrets [role=option]:has(.tuile)");

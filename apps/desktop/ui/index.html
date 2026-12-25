@@ -204,8 +204,8 @@
             <li><button id="nav-favoris" class="nav-lieu" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-favori"/></svg><span data-i18n="common.favorites" class="nav-nom">Favoris</span><span id="nav-favoris-compte" class="nav-compte"></span></button></li>
           </ul>
           <div class="nav-groupe">
-            <button data-i18n="common.lockers" id="nav-casiers-titre" class="nav-titre" type="button">Casiers</button>
-            <button data-i18n-attr="aria-label:command.newLocker;title:command.newLocker" id="nav-nouveau-casier" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Nouveau casier partagé" title="Nouveau casier partagé" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+            <h2 data-i18n="common.lockers" class="nav-titre">Casiers</h2>
+            <button data-i18n="nav.seeAll" data-i18n-attr="title:nav.seeAllTitle" id="nav-casiers-titre" class="bouton bouton-discret bouton-texte bouton-petit" type="button" title="Voir tous les casiers">Tout voir</button>
           </div>
           <ul id="nav-casiers" class="nav-liste"></ul>
         </div>
@@ -270,6 +270,14 @@
             <h1 id="liste-titre" class="liste-titre" tabindex="-1"></h1>
           </div>
           <button data-i18n="list.people" data-i18n-attr="title:list.members" id="liste-membres" class="bouton bouton-discret bouton-texte bouton-petit" type="button" title="Membres et rôles" hidden>Personnes</button>
+          <div id="casiers-outils" class="casiers-outils" hidden>
+            <div class="recherche">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
+              <label data-i18n="lockers.filter" for="casiers-filtre" class="visuellement-cache">Nom du casier</label>
+              <input data-i18n-attr="placeholder:lockers.filter" id="casiers-filtre" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Nom du casier">
+            </div>
+            <button data-i18n="lockers.new" id="casiers-creer" class="bouton bouton-secondaire" type="button" hidden>Nouveau casier</button>
+          </div>
           <button id="liste-selection" class="bouton bouton-discret bouton-texte bouton-petit" type="button" hidden></button>
         </header>
         <div class="liste-ligne">

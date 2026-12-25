@@ -11,8 +11,6 @@ import { HOME, LOCKERS, START, VaultView } from "./vault.js";
  * @property {(filter: string) => void} place  Shows a place of the vault.
  * @property {(view: string) => void} page
  * @property {() => string} view  The view shown: `secrets` or a page.
- * @property {() => void} newLocker
- * @property {() => boolean} serverReady
  * @property {() => boolean} startHidden  « Bien démarrer » is not wanted any more.
  */
 
@@ -27,7 +25,6 @@ export class Sidebar {
     this.hooks = hooks;
     for (const [id, filter] of Object.entries(PLACES)) byId(id).addEventListener("click", () => hooks.place(filter));
     for (const [id, view] of Object.entries(PAGES)) byId(id).addEventListener("click", () => hooks.page(view));
-    byId("nav-nouveau-casier").addEventListener("click", () => hooks.newLocker());
   }
 
   /** Draws the counts, the lockers and where one is. */
@@ -48,7 +45,6 @@ export class Sidebar {
     count("nav-demarrer", steps);
     byId("nav-demarrer").hidden = this.hooks.startHidden() || steps === 0;
     byId("nav-kit").hidden = !v.steps.some((s) => s.id === "kit");
-    byId("nav-nouveau-casier").hidden = !this.hooks.serverReady();
     for (const [id, filter] of Object.entries(PLACES)) this.mark(byId(id), here === filter);
     for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view);
 

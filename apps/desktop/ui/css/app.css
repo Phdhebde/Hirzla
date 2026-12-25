@@ -336,16 +336,16 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .nav-bas { flex: none; margin-top: 8px; }
 .nav-groupe { display: flex; align-items: center; min-height: 32px; margin: 14px 0 4px; }
 .nav-titre {
-  flex: 1; min-height: 30px; padding: 4px 10px; border: 0; border-radius: var(--hz-rayon-petit); background: transparent;
-  color: var(--hz-texte-secondaire); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  flex: 1; margin: 0; padding: 4px 10px; color: var(--hz-texte-secondaire); font: inherit; font-size: 13px; letter-spacing: 0;
 }
 .nav-lieu {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 10px; border: 0; border-radius: var(--hz-rayon-petit);
   background: transparent; color: var(--hz-texte); font: inherit; text-align: left; cursor: pointer;
 }
-.nav-lieu:hover, .nav-titre:hover { background: var(--hz-survol); }
-.nav-lieu[aria-current="page"], .nav-titre[aria-current="page"] { background: var(--hz-selection); color: var(--hz-texte); font-weight: 500; }
-.nav-lieu:focus-visible, .nav-titre:focus-visible { outline-offset: -2px; }
+.nav-lieu:hover { background: var(--hz-survol); }
+.nav-lieu[aria-current="page"], .nav-groupe > .bouton[aria-current="page"] { background: var(--hz-selection); color: var(--hz-texte); font-weight: 500; }
+.nav-groupe > .bouton { font-size: 13px; }
+.nav-lieu:focus-visible { outline-offset: -2px; }
 .nav-lieu .icone { color: var(--hz-texte-secondaire); }
 .nav-lieu[aria-current="page"] .icone { color: var(--hz-texte); }
 .nav-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -506,6 +506,19 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .vue-secrets.sans-apercu { grid-template-columns: minmax(0, 1fr); }
 .vue-secrets.sans-apercu .fiche { display: none; }
 .vue-secrets.sans-apercu .colonne-liste { border-right: 0; }
+/* The lockers, one line each over the whole width: who is in them, what one may do there. */
+.vue-secrets.en-tableau { grid-template-columns: minmax(0, 1fr); }
+.vue-secrets.en-tableau .fiche, .en-tableau .filtre-type { display: none; }
+.vue-secrets.en-tableau .colonne-liste { border-right: 0; }
+.en-tableau :is(.liste-entete, .liste-ligne, .defile) { width: 100%; max-width: 960px; }
+.en-tableau .liste-entete { padding-top: 20px; }
+.casiers-outils { display: flex; gap: 8px; min-width: 0; }
+.casiers-outils .recherche { flex: 0 1 256px; }
+.casier-colonnes, .en-tableau .element { display: grid; grid-template-columns: minmax(0, 1fr) 112px 96px 152px; gap: 16px; }
+.casier-colonnes { padding: 8px 12px; border-bottom: 1px solid var(--hz-bordure); margin-bottom: 4px; color: var(--hz-texte-secondaire); font-size: 13px; }
+.casier-nom { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.casier-cellule { display: flex; align-items: center; gap: 8px; color: var(--hz-texte-secondaire); font-size: 14px; font-variant-numeric: tabular-nums; }
+.casier-cellule[data-perdu] { color: var(--hz-alerte); }
 .colonne-liste { border-right: 1px solid var(--hz-bordure); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .defile { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .liste-secrets { list-style: none; margin: 0; padding: 4px 8px 10px; display: flex; flex-direction: column; }

@@ -24,7 +24,8 @@ Cmd remplace Ctrl.
 | --- | --- | --- |
 | Tous les secrets, favoris, corbeille | Barre latérale | Alt+T, Alt+F, Alt+B |
 | Casiers, avec leurs dossiers | Barre latérale | Alt+C |
-| Nouveau casier partagé | « + » de la rubrique Casiers (serveur relié), Ctrl+K | voir la page des raccourcis |
+| Tableau des casiers : personnes, secrets, accès | « Tout voir » de la rubrique Casiers, Alt+C | |
+| Nouveau casier partagé | « Nouveau casier » du tableau (serveur relié), Ctrl+K | voir la page des raccourcis |
 | Bien démarrer | Barre latérale, tant qu'il reste une étape | |
 | Ajouter un secret | En haut à droite, sur toutes les pages | Ctrl+N |
 | Générateur | Barre latérale | Ctrl+G |
@@ -46,7 +47,7 @@ Cmd remplace Ctrl.
 | Chercher dans les autres coffres ouverts (ADR 0085) | Groupe à part dans la liste | |
 | Filtrer par type | Au-dessus de la liste | |
 | Choisir plusieurs secrets | « Choisir » dans un casier | Ctrl+Maj+A |
-| Aperçu d'un casier ou d'un dossier | Volet de droite | |
+| Aperçu d'un dossier | Volet de droite | |
 
 ## La fiche d'un secret
 
