@@ -7,6 +7,7 @@ import { Arbre, memeLieu } from "./arbre.js";
 import { Feuille } from "./feuille.js";
 import { locale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
 import { OrganisationPanel } from "./organisation.js";
+import { rapprocher } from "./rapprocher.js";
 import { Trace } from "./trace.js";
 
 setLocale(systemLocale());
@@ -23,11 +24,11 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "reglages", "organisation", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "totp-qr", "reglages", "organisation", "suppression"];
 
 /** The screens the back gesture leaves, with the button that does the same. @type {Record<string, string>} */
 const RETOURS = {
-  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour",
+  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour", "totp-qr": "totp-qr-retour",
   reglages: "reglages-retour", organisation: "organisation-retour", suppression: "suppression-retour",
 };
 
@@ -239,6 +240,9 @@ async function demarrer() {
   }
   if (!etat) return;
   montrerCoffre();
+  // A QR code read by the camera is what the user is doing now; on a locked vault, the screen
+  // that opens it says it waits.
+  if (await recevoirTotp(true)) return;
   // Here or meanwhile (the focus event below), a link received comes first.
   if ((await recevoirLien()) || liensMontres !== avant) return;
   if (etat.state === "absent") {
@@ -1540,6 +1544,7 @@ $("detail-ajouter-totp").addEventListener("click", () => {
 
 $("totp-retour").addEventListener("click", () => {
   input("totp-cle").value = "";
+  totpPour = null;
   void afficherListe();
 });
 
@@ -1555,6 +1560,204 @@ $("form-totp").addEventListener("submit", (ev) => {
     afficherDetail(e);
     annoncer(t("totp.added"), 6000);
   });
+});
+
+// ---- A TOTP read by the camera (ADR 0106) ------------------------------------------------
+// Rust keeps the address, and its key: this screen knows the issuer, the account and a number,
+// and answers with that number and the secret chosen.
+
+/** @typedef {{ request: number, issuer: string | null, account: string | null, seconds_left: number }} CodeLu */
+
+/** The QR code waiting for a choice. @type {CodeLu | null} */
+let codeLu = null;
+/** @type {number | undefined} */
+let codeLuMinuteur;
+/** @type {number | undefined} */
+let totpQrMinuteur;
+let tourTotpQr = 0;
+
+/** @param {CodeLu} c */
+const nomCode = (c) => c.issuer ?? c.account ?? t("kind.totp");
+
+/** Only these carry a TOTP (docs/format.md § 8.3). @param {Entree} e */
+const porteTotp = (e) => e.secret_type === MOT_DE_PASSE || e.secret_type === TOTP;
+
+function oublierCodeLu() {
+  clearTimeout(codeLuMinuteur);
+  clearTimeout(totpQrMinuteur);
+  codeLu = null;
+  tourTotpQr += 1;
+  $("ouverture-totp").hidden = true;
+  $("totp-qr-suggestions").replaceChildren();
+  $("totp-qr-resultats").replaceChildren();
+}
+
+/** Asks Rust for the QR code the camera read, and shows where to put it. True when its screen
+ * is the one shown. `reprise`: the screens start again, as they do at the end of the form that
+ * opens the vault; no operation is left to protect. @param {boolean} [reprise]
+ * @returns {Promise<boolean>} */
+async function recevoirTotp(reprise = false) {
+  // Without the state of the phone, the code waits: Rust keeps it.
+  if (!etat) return false;
+  const avant = codeLu;
+  /** @type {CodeLu | null} */
+  let lu;
+  try {
+    lu = await invoke("totp_qr");
+  } catch (e) {
+    signaler(e);
+    lu = null;
+  }
+  const dessus = !$("ecran-totp-qr").hidden;
+  if (!lu) {
+    if (!avant) return false;
+    oublierCodeLu();
+    if (dessus) {
+      annoncer(t("totp.qrExpired"), 6000);
+      await afficherListe();
+    }
+    return false;
+  }
+  // Never over an operation that awaits an answer, nor over an enrolment or an erasure.
+  const pris = (enCours > 0 && !reprise) || ["rejoindre", "nouveau", "suppression"].some((e) => !$(`ecran-${e}`).hidden);
+  if (pris || etat.state === "absent") {
+    oublierCodeLu();
+    await invoke("totp_qr_cancel").catch(() => {});
+    annoncer(pris ? t("totp.qrBusy") : t("totp.qrNoVault"), 6000);
+    return false;
+  }
+  codeLu = lu;
+  clearTimeout(codeLuMinuteur);
+  codeLuMinuteur = setTimeout(() => void recevoirTotp(), lu.seconds_left * 1000);
+  if (etat.state === "locked") {
+    $("ouverture-totp").textContent = t("totp.qrUnlock", { name: nomCode(lu) });
+    $("ouverture-totp").hidden = false;
+    return false;
+  }
+  if (dessus && avant?.request === lu.request) return true;
+  await montrerCodeLu(lu, avant?.request !== lu.request);
+  return codeLu !== null;
+}
+
+/** @param {CodeLu} lu @param {boolean} nouveau  Otherwise what was searched stays. */
+async function montrerCodeLu(lu, nouveau) {
+  $("ouverture-totp").hidden = true;
+  $("totp-qr-titre").textContent = t("totp.qrTitle", { name: nomCode(lu) });
+  const compte = lu.issuer ? lu.account : null;
+  $("totp-qr-compte").textContent = compte ?? "";
+  $("totp-qr-compte").hidden = !compte;
+  if (nouveau) input("totp-qr-recherche").value = "";
+  // The whole list first: the suggestions come from it, and the names of the lockers.
+  try {
+    const liste = await invoke("list_secrets", { query: null });
+    if (codeLu?.request !== lu.request) return;
+    entrees = liste.entries;
+    casiers = liste.lockers;
+  } catch (e) {
+    // Locked meanwhile: the vault is opened first, and the code still waits.
+    annoncer(message(e));
+    if (etat) etat.state = "locked";
+    codeLu = null;
+    montrer("ouverture");
+    $("ouverture-totp").textContent = t("totp.qrUnlock", { name: nomCode(lu) });
+    $("ouverture-totp").hidden = false;
+    return;
+  }
+  const possibles = entrees.filter(porteTotp);
+  // Read from the screen of a secret: that one comes first.
+  const pour = possibles.find((e) => e.id === totpPour?.id && e.locker === totpPour?.locker);
+  const proches = rapprocher(possibles, lu).filter((e) => e !== pour);
+  const suggestions = pour ? [pour, ...proches] : proches;
+  $("totp-qr-suggestions").replaceChildren(...suggestions.map((e) => ligneSecret(e, choisirPourCode)));
+  $("totp-qr-proches").hidden = suggestions.length === 0;
+  montrer("totp-qr");
+  await chercherPourCode();
+}
+
+async function chercherPourCode() {
+  const mien = ++tourTotpQr;
+  const recherche = input("totp-qr-recherche").value.trim();
+  /** @type {Entree[]} */
+  let trouves = [];
+  // Nothing close: the whole list, to choose from.
+  if (recherche || $("totp-qr-proches").hidden) {
+    try {
+      trouves = (await invoke("list_secrets", { query: recherche || null })).entries.filter(porteTotp);
+    } catch (e) {
+      if (mien === tourTotpQr) annoncer(message(e));
+      return;
+    }
+    if (mien !== tourTotpQr) return;
+  }
+  $("totp-qr-resultats").replaceChildren(...trouves.map((e) => ligneSecret(e, choisirPourCode)));
+  $("totp-qr-aucun").hidden = !recherche || trouves.length > 0;
+}
+
+$("totp-qr-recherche").addEventListener("input", () => {
+  clearTimeout(totpQrMinuteur);
+  totpQrMinuteur = setTimeout(() => void chercherPourCode(), 200);
+});
+
+/** An answer to the QR code is on its way, or waits for a sheet. */
+let reponse = false;
+
+/** Runs an answer to the QR code, one at a time. @param {() => Promise<{ locker: string, id: string } | null>} f */
+async function repondreCode(f) {
+  if (reponse) return;
+  reponse = true;
+  try {
+    const ou = await f();
+    if (!ou) return;
+    oublierCodeLu();
+    totpPour = null;
+    await afficherListe();
+    // The site asks for a first code to finish: it is shown at once.
+    const e = entrees.find((x) => x.id === ou.id && x.locker === ou.locker);
+    if (e) afficherDetail(e);
+    annoncer(t("totp.added"), 6000);
+  } catch (e) {
+    signaler(e);
+  } finally {
+    reponse = false;
+  }
+}
+
+/** @param {Entree} e */
+function choisirPourCode(e) {
+  const lu = codeLu;
+  if (!lu) return;
+  const target = { locker: e.locker, id: e.id };
+  void repondreCode(async () => {
+    let replace = false;
+    try {
+      await invoke("totp_code", { target });
+      // One is there: it would stop working, and the site may still ask for it.
+      if (!(await confirmer(t("totp.replaceTitle"), t("totp.replaceText", { title: e.title }), t("totp.replace")))) return null;
+      replace = true;
+    } catch (err) {
+      if (!(err && typeof err === "object" && "code" in err && err.code === "not_found")) throw err;
+    }
+    await invoke("totp_qr_set", { request: lu.request, target, replace });
+    return target;
+  });
+}
+
+$("totp-qr-creer").addEventListener("click", () => {
+  const lu = codeLu;
+  if (!lu) return;
+  void repondreCode(async () => {
+    const choix = casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c.id), marque: marqueCasier(c.id) }));
+    const locker = choix.length === 1 ? choix[0].valeur : await choisirFeuille(t("totp.qrCreate"), t("add.lockerHelp"), choix, "");
+    if (!locker) return null;
+    return invoke("totp_qr_create", { request: lu.request, title: nomCode(lu), locker });
+  });
+});
+
+$("totp-qr-retour").addEventListener("click", () => {
+  oublierCodeLu();
+  totpPour = null;
+  void invoke("totp_qr_cancel").catch(() => {});
+  void afficherListe();
 });
 
 /** Counts what is asked to be shown: an answer that comes after the field was sealed again, or
@@ -1835,7 +2038,7 @@ document.addEventListener("visibilitychange", () => {
   // more vault, for the same reason. Nor under the fingerprint prompt of an erasure: its
   // refusal stays on screen. Only a link received meanwhile is looked for (ADR 0098).
   if (["rejoindre", "nouveau", "suppression"].some((e) => !$(`ecran-${e}`).hidden)) {
-    if (visible) void recevoirLien();
+    if (visible) void recevoirTotp().then((pris) => pris || recevoirLien());
     return;
   }
   // Nor on the organisation, whose fingerprint is read in another application, unless the
@@ -1849,6 +2052,6 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // A link opened beside Hirzla (split screen) gives it the focus without hiding it first.
-window.addEventListener("focus", () => void recevoirLien());
+window.addEventListener("focus", () => void recevoirTotp().then((pris) => pris || recevoirLien()));
 
 demarrer();

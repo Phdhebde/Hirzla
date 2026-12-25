@@ -40,6 +40,25 @@
             </intent-filter>
         </activity>
 
+        <!-- The QR code of a TOTP read by the camera (ADR 0106 § 1). Its address holds a key: an
+             activity of its own, that the system neither lists nor saves, hands it over and
+             goes. No BROWSABLE: a web page cannot send one. -->
+        <activity
+            android:name=".TotpActivity"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:persistableMode="persistNever"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="otpauth" />
+            </intent-filter>
+        </activity>
+
         <!-- Autofill (ADR 0080 § 6). The service is bound by the system only
              (BIND_AUTOFILL_SERVICE); it holds no key. The activity has no screen and is
              started only by the service's own pending intent. -->

@@ -15,6 +15,7 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.os.SystemClock
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -178,6 +179,17 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
   fun invitationTake(invoke: Invoke) {
     val ret = JSObject()
     InvitationBridge.take()?.let { ret.put("link", it) }
+    invoke.resolve(ret)
+  }
+
+  /**
+   * The address of a TOTP the camera read (ADR 0106), given once. It holds a key: the
+   * application's Rust code keeps it, and does not give it to the web view.
+   */
+  @Command
+  fun totpTake(invoke: Invoke) {
+    val ret = JSObject()
+    TotpBridge.take(SystemClock.elapsedRealtime())?.let { ret.put("address", it) }
     invoke.resolve(ret)
   }
 

@@ -4,6 +4,8 @@
 //! core to the clipboard without passing through it. The key the user pastes goes to the core,
 //! is checked there and never comes back.
 
+pub mod qr;
+
 use hirzla_core::proto::ErrorCode;
 use hirzla_core::totp::proto::{TotpCodeInfo, TotpReply, TotpRequest, MAX_TOTP_INPUT};
 use hirzla_mobile_vaults::dto::id16;
@@ -40,6 +42,15 @@ fn key(input: Zeroizing<String>) -> Result<Zeroizing<String>, MobileError> {
         return Err(MobileError::Invalid("invalid.totp"));
     }
     Ok(input)
+}
+
+/// Whether a secret has no code yet, from the core's answer for it.
+fn absent(answer: Result<TotpCodeInfo, MobileError>) -> Result<(), MobileError> {
+    match answer {
+        Ok(_) => Err(MobileError::Invalid("invalid.totp_present")),
+        Err(MobileError::Refused(r)) if r.code == ErrorCode::NotFound => Ok(()),
+        Err(e) => Err(e),
+    }
 }
 
 fn code(
@@ -96,11 +107,7 @@ pub async fn totp_add(
     input: Zeroizing<String>,
 ) -> Result<(), MobileError> {
     let input = key(input)?;
-    match code(&state, &native, &target) {
-        Ok(_) => return Err(MobileError::Invalid("invalid.totp_present")),
-        Err(MobileError::Refused(r)) if r.code == ErrorCode::NotFound => {}
-        Err(e) => return Err(e),
-    }
+    absent(code(&state, &native, &target))?;
     let request = TotpRequest::Set {
         locker: id16(&target.locker)?,
         id: id16(&target.id)?,
@@ -126,6 +133,29 @@ mod tests {
             ));
         }
         assert!(key(Zeroizing::new("JBSWY3DPEHPK3PXP".into())).is_ok());
+    }
+
+    #[test]
+    fn a_code_is_added_only_where_the_core_says_there_is_none() {
+        let refused = |c| Err(MobileError::Refused(ErrorReply::new(c)));
+        assert!(absent(refused(ErrorCode::NotFound)).is_ok());
+        assert!(matches!(
+            absent(refused(ErrorCode::Locked)),
+            Err(MobileError::Refused(_))
+        ));
+        let present = Ok(TotpCodeInfo {
+            code: Zeroizing::new("000000".into()),
+            seconds_left: 1,
+            period: 30,
+            digits: 6,
+            algorithm: 1,
+            issuer: None,
+            next: None,
+        });
+        assert!(matches!(
+            absent(present),
+            Err(MobileError::Invalid("invalid.totp_present"))
+        ));
     }
 
     #[test]

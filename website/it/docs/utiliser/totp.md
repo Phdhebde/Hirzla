@@ -18,7 +18,21 @@ cassaforte: viene mostrato solo il codice. Disponibile dalla versione 1.1.0.
 3. Incollare la chiave o l'indirizzo in **Autenticazione a due fattori (TOTP)**, poi fare clic su **Salva**.
 4. Fornire al sito il codice mostrato sulla scheda per completare l'attivazione.
 
-Hirzla non legge i codici QR: usare sempre l'inserimento manuale.
+Su un computer, Hirzla non legge i codici QR: usare l'inserimento manuale.
+
+## Leggere il codice QR con un telefono Android { #lire-le-qr-code-avec-android }
+
+Questa funzione arriva con la versione successiva alla 2.5.0.
+
+1. Aprire la fotocamera del telefono e inquadrare il codice QR mostrato sul computer.
+2. Toccare il link proposto, poi scegliere **Hirzla**. Se è installata un'altra applicazione di
+   autenticazione, Android chiede quale aprire.
+3. Aprire la cassaforte, poi scegliere l'accesso che riceve il codice, o **Crea un nuovo segreto**.
+4. Fornire al sito il codice mostrato per completare l'attivazione.
+
+Hirzla dimentica il codice QR dopo due minuti se non è stato usato. Se l'accesso ha già un codice,
+Hirzla chiede prima di sostituirlo. Le approvazioni tramite notifica di Microsoft Authenticator non
+sono codici TOTP: Hirzla non le sostituisce.
 
 ## Creare un codice TOTP da solo { #creer-un-code-totp-seul }
 

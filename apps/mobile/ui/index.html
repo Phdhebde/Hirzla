@@ -154,6 +154,8 @@
         <span class="symbole symbole-grand" aria-hidden="true"></span>
         <h1 class="titre-centre"><span class="forme forme-carre" aria-hidden="true"></span> <span data-i18n="unlock.title">Coffre verrouillé</span></h1>
         <p id="ouverture-coffre" class="secondaire" hidden></p>
+        <!-- A TOTP read by the camera waits for the vault to open (ADR 0106 § 3). -->
+        <p id="ouverture-totp" class="secondaire" role="status" hidden></p>
       </div>
       <div class="bas">
         <button id="ouverture-empreinte" class="bouton bouton-principal" type="button" hidden>
@@ -349,12 +351,42 @@
         <p id="totp-texte" class="secondaire"></p>
         <label class="champ"><span data-i18n="totp.key">Clé secrète ou adresse otpauth</span><input id="totp-cle" class="saisie mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" aria-describedby="totp-aide">
           <small data-i18n="totp.keyHelp" id="totp-aide">Le site la donne sous son code QR, souvent sous le nom « saisie manuelle ».</small></label>
+        <p data-i18n="totp.scanHint" class="secondaire">Vous pouvez aussi viser le code QR avec l'appareil photo du téléphone, puis choisir Hirzla.</p>
         <p class="erreur" hidden></p>
       </div>
       <div class="bas">
         <button data-i18n="totp.add" class="bouton bouton-principal" type="submit">Ajouter le code</button>
       </div>
     </form>
+  </main>
+
+  <!-- A TOTP read by the camera (ADR 0106 § 3): the secret it goes on. The key stays in Rust. -->
+  <main id="ecran-totp-qr" class="ecran" hidden>
+    <div class="formulaire">
+      <div class="pile">
+        <header class="barre">
+          <button data-i18n-attr="aria-label:common.cancel" id="totp-qr-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+        </header>
+        <div class="fiche-tete">
+          <h1 id="totp-qr-titre" class="grand-titre"></h1>
+          <p id="totp-qr-compte" class="secondaire" hidden></p>
+          <p data-i18n="totp.qrWhere" class="secondaire">Choisissez l'identifiant qui reçoit ce code.</p>
+        </div>
+        <section id="totp-qr-proches" hidden>
+          <h2 data-i18n="totp.qrSuggested" class="groupe-titre">Suggestions</h2>
+          <ul id="totp-qr-suggestions" class="liste liste-courte"></ul>
+        </section>
+        <label class="recherche">
+          <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
+          <input data-i18n-attr="placeholder:autofill.search;aria-label:autofill.search" id="totp-qr-recherche" type="search" placeholder="Rechercher un autre secret" aria-label="Rechercher un autre secret" autocomplete="off" spellcheck="false" maxlength="1024">
+        </label>
+        <ul id="totp-qr-resultats" class="liste liste-courte"></ul>
+        <p data-i18n="list.emptySearch" id="totp-qr-aucun" class="secondaire" hidden>Aucun secret ne correspond à cette recherche.</p>
+      </div>
+      <div class="bas">
+        <button data-i18n="totp.qrCreate" id="totp-qr-creer" class="bouton bouton-secondaire" type="button">Créer un nouveau secret</button>
+      </div>
+    </div>
   </main>
 
   <!-- Settings: the fingerprint, autofill and the vaults, one group each. -->
