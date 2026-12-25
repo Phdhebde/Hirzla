@@ -2,7 +2,7 @@
 // The open vault: lockers, list of secrets, search and the record of one secret.
 
 import { api } from "./api.js";
-import { announce, asApiError, byId, confirmCopy, confirmDialog, flash, h, icon, mask, textButton } from "./dom.js";
+import { announce, asApiError, byId, confirmCopy, confirmDialog, h, icon, mask, textButton } from "./dom.js";
 import { FolderDialog, SEPARATOR, Trees } from "./folders.js";
 import { locale, lower, t, tp } from "./i18n.js";
 import { slide, still } from "./motion.js";
@@ -234,6 +234,11 @@ export class VaultView {
 
     byId("fiche-modifier").addEventListener("click", () => this.editSelected());
     byId("fiche-restaurer").addEventListener("click", () => void this.restoreSelected());
+    byId("fiche-ouvrir").addEventListener("click", () => {
+      const e = this.selected();
+      if (e) void this.openSite(e);
+      this.search.focus();
+    });
     byId("fiche-menu").addEventListener("click", () => this.hooks.onMenu());
     byId("fiche-copier").addEventListener("click", async () => {
       await this.settled();
@@ -279,6 +284,11 @@ export class VaultView {
   selectedFolder() {
     const r = this.row();
     return r?.type === "folder" ? { locker: r.locker, folder: r.folder } : null;
+  }
+
+  /** The place the list draws from: a search looks through the whole vault, wherever one is; the trash is searched alone. */
+  scope() {
+    return this.query.trim() && this.filter !== "corbeille" ? HOME : this.filter;
   }
 
   /** The locker shown alone, or the locker of the folder shown, if any. @returns {string | null} */
@@ -534,7 +544,7 @@ export class VaultView {
     const token = ++this.refreshToken;
     const query = this.query.trim();
     const trash = this.filter === "corbeille";
-    const common = query !== "" && this.filter === HOME && this.hooks.severalVaults();
+    const common = query !== "" && !trash && this.hooks.severalVaults();
     let whole;
     let found;
     /** @type {import("./api.js").VaultMatches[]} */
@@ -630,30 +640,26 @@ export class VaultView {
 
   /** The secrets of the place shown, at any depth, before the filter by type. @returns {Entry[]} */
   placeEntries() {
-    if (this.filter === "corbeille") return this.entries.filter((e) => e.trash);
+    const place = this.scope();
+    if (place === "corbeille") return this.entries.filter((e) => e.trash);
     const live = this.entries.filter((e) => !e.trash);
-    if (this.filter === "favoris") return live.filter((e) => e.favorite);
+    if (place === HOME) return live;
+    if (place === "favoris") return live.filter((e) => e.favorite);
     const locker = this.lockerFilter();
     return locker ? this.inside(live, locker, this.folderFilter()?.folder ?? null) : live;
   }
 
-  /** Lockers and folders whose name matches the search, in the place shown. @returns {Row[]} */
+  /** Lockers and folders whose name matches the search. @returns {Row[]} */
   matchingFolders() {
-    if (this.filter !== HOME && this.filter !== LOCKERS && !this.lockerFilter()) return [];
+    if (this.scope() !== HOME) return [];
     const words = fold(this.query).split(/\s+/).filter(Boolean);
     /** @param {string} name */
     const matches = (name) => words.every((w) => fold(name).includes(w));
-    const here = this.lockerFilter();
-    const at = this.folderFilter()?.folder ?? null;
     /** @type {Row[]} */
     const out = [];
     for (const l of this.lockers) {
-      if (here && l.id !== here) continue;
-      if (!here && matches(l.name)) out.push({ type: "folder", locker: l.id, folder: null });
-      const under = at ? this.trees.subtree(l.id, at) : null;
-      for (const f of this.trees.all(l.id)) {
-        if (f.id !== at && (!under || under.has(f.id)) && matches(f.name)) out.push({ type: "folder", locker: l.id, folder: f.id });
-      }
+      if (matches(l.name)) out.push({ type: "folder", locker: l.id, folder: null });
+      for (const f of this.trees.all(l.id)) if (matches(f.name)) out.push({ type: "folder", locker: l.id, folder: f.id });
     }
     return out;
   }
@@ -740,7 +746,7 @@ export class VaultView {
     if (kept < 0 && this.isSuggestion(rows[0])) this.active = -1;
     if (this.active >= 0 && !this.selectedKey) this.selectedKey = rowKey(rows[this.active]);
 
-    byId("liste-titre").textContent = this.filterTitle();
+    byId("liste-titre").textContent = this.query.trim() ? t("list.resultsTitle") : this.filterTitle();
     this.renderKinds();
     this.renderPlace();
     this.renderEmpty();
@@ -818,12 +824,12 @@ export class VaultView {
     }
     const e = r.entry;
     const locker = r.type === "secret" ? this.lockers.find((l) => l.id === e.locker) : null;
-    const shared = !!locker && !locker.personal && !this.lockerFilter();
+    const shared = !!locker && !locker.personal && (this.scope() === HOME || !this.lockerFilter());
     return [
       this.picked && r.type === "secret" ? h("span", { class: "case-lot", "aria-hidden": "true" }, [icon("coche")]) : null,
       tile(e),
       text(e.title, r.type === "elsewhere" ? r.alias : this.rowNote(e)),
-      e.favorite && this.filter !== "favoris"
+      e.favorite && this.scope() !== "favoris"
         ? h("span", { class: "element-favori", title: t("common.favorite") }, [icon("favori", "icone-pleine")])
         : null,
       shared
@@ -860,9 +866,10 @@ export class VaultView {
     const several = byId("liste-selection");
     several.hidden = this.picked === null && !(inLocker && this.writes(locker.id) && this.rows.filter((r) => r.type === "secret").length > 1);
     several.textContent = this.picked ? t("list.pickDone") : t("list.pick");
-    byId("liste-place").hidden = !locker || locker.personal;
-    byId("liste-casier-role").textContent = locker && !locker.personal ? this.roleText(locker.id) : "";
-    byId("bouton-nouveau").hidden = this.filter === "corbeille" || (!!locker && this.readOnly(locker.id));
+    const shared = inLocker && !locker.personal;
+    byId("liste-place").hidden = !shared;
+    byId("liste-membres").hidden = !shared || this.picked !== null;
+    byId("liste-casier-role").textContent = shared ? this.roleText(locker.id) : "";
   }
 
   /** What this device may do in a shared locker. @param {string} locker */
@@ -881,7 +888,7 @@ export class VaultView {
     if (box.hidden) return;
     const query = this.query.trim();
     const fresh = this.live.length === 0 && this.filter === HOME && !query;
-    const f = this.filter;
+    const f = this.scope();
     byId("liste-vide-texte").textContent = query
       ? t("list.emptySearch", { query })
       : fresh
@@ -1148,7 +1155,6 @@ export class VaultView {
     // A password says nothing of its type: it is what one expects here.
     const type = byId("fiche-type");
     type.textContent = [entry.kind === "password" ? null : typeName(entry.kind), shared ? t("nav.sharedLocker") : null].filter(Boolean).join(" · ");
-    type.hidden = !type.textContent;
     byId("fiche-lieu").textContent = this.placePath(entry.locker, this.trees.folderOf(entry.locker, entry.id));
     byId("fiche-icone").replaceChildren(tile(entry));
     byId("fiche-titre").textContent = entry.title;
@@ -1157,6 +1163,7 @@ export class VaultView {
     byId("fiche-lecture").textContent = locked ? t("record.readOnly") : "";
     byId("fiche-modifier").hidden = !this.canEdit();
     byId("fiche-restaurer").hidden = !entry.trash || this.readOnly(entry.locker);
+    byId("fiche-ouvrir").hidden = entry.trash || !["password", "totp"].includes(entry.kind) || entry.hosts.length === 0;
 
     if (entry.trash) {
       fields.append(info(t("record.state"), t("record.inTrash")));
@@ -1178,16 +1185,20 @@ export class VaultView {
   renderMain() {
     const e = this.selected();
     const primary = e && !e.trash && !this.picked ? this.primary() : null;
-    byId("fiche-principale").hidden = !primary;
-    if (!e || !primary) return;
+    const button = byId("fiche-copier");
+    button.hidden = !primary;
+    if (!e || !primary) {
+      byId("fiche-copie-texte").textContent = "";
+      byId("fiche-copie-reste").hidden = true;
+      return;
+    }
     const c = this.copied?.id === e.id ? this.copied : null;
     const fresh = !!c && Date.now() - c.at < COPIED_MS && c.field !== "username";
     const next = !!c && c.field === "password" && primary.field === "totp";
-    const button = byId("fiche-copier");
     // Drawn again only when it changes: the TOTP code redraws it, the ring does not.
     const label = fresh && !next ? t("common.copied") : primary.label;
-    if (button.textContent !== label) button.replaceChildren(icon(fresh && !next ? "coche" : "copier"), h("span", { text: label }));
-    byId("fiche-copie-texte").textContent = c ? t("record.copiedFor", { label: c.label, n: c.left }) : t("record.orEnter");
+    if (button.textContent !== label) button.textContent = label;
+    byId("fiche-copie-texte").textContent = c ? t("record.copiedFor", { label: c.label, n: c.left }) : "";
     const rest = byId("fiche-copie-reste");
     rest.hidden = !c;
     if (c) /** @type {HTMLElement} */ (rest.firstElementChild).style.transform = `scaleX(${c.left / c.seconds})`;
@@ -1202,7 +1213,7 @@ export class VaultView {
     this.forgetCopy();
     const copied = { id, field, label, seconds, left: seconds, at: Date.now() };
     this.copied = copied;
-    const seen = !byId("fiche-principale").hidden && byId("fiche").offsetParent !== null && this.selected()?.id === id;
+    const seen = !byId("fiche-copier").hidden && byId("fiche").offsetParent !== null && this.selected()?.id === id;
     announce(t("record.copied", { label, s: seconds }), 4000, { quiet: seen });
     this.copyTimer = window.setInterval(() => {
       copied.left = Math.max(0, seconds - Math.floor((Date.now() - copied.at) / 1000));
@@ -1270,7 +1281,7 @@ export class VaultView {
      * @param {string} label
      * @param {FieldName} field
      */
-    const required = (label, field) => (has(field) ? this.secretField(label, ref, field, { main: !entry.trash }) : emptyField(label));
+    const required = (label, field) => (has(field) ? this.secretField(label, ref, field) : emptyField(label));
     if (entry.kind === "password") {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
       fields.append(required(t("common.password"), "password"));
@@ -1469,7 +1480,7 @@ export class VaultView {
     );
     if (card.username) fields.append(this.plainField(t("common.username"), card.username, ref, "username"));
     if (card.domain) fields.append(info(t("common.domain"), card.domain));
-    if (card.has_password) fields.append(this.secretField(t("common.password"), ref, "password", { main: !entry.trash }));
+    if (card.has_password) fields.append(this.secretField(t("common.password"), ref, "password"));
     if (card.ssh_key) {
       fields.append(
         h("div", { class: "champ-fiche" }, [h("dt", { text: t("common.sshKey") }), h("dd", {}, [h("ul", { class: "chaine" }, [this.linkItem(card.ssh_key, "cle")])])]),
@@ -1557,9 +1568,8 @@ export class VaultView {
    * @param {string} label
    * @param {import("./api.js").SecretRef} ref
    * @param {FieldName} field
-   * @param {{ main?: boolean }} [options]  `main`: the button at the top of the record copies it.
    */
-  secretField(label, ref, field, { main = false } = {}) {
+  secretField(label, ref, field) {
     const value = h("span", { class: "valeur-secrete valeur-masquee", text: mask() });
     const countdown = h("span", { class: "decompte", "aria-live": "polite" });
     const shape = h("span", { class: "etat etat-scelle" }, [
@@ -1645,10 +1655,9 @@ export class VaultView {
     const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
       h("dd", { class: "valeur-avec-etat" }, [h("span", {}, [value, countdown]), shape, rest]),
-      h("dd", { class: "actions-champ" }, main ? [reveal] : [reveal, copy]),
+      h("dd", { class: "actions-champ" }, [reveal, copy]),
     ]);
     this.copies.set(field, () => copy.click());
-    if (main) copy.addEventListener("click", () => flash(row));
     copiesOnClick(row, copy);
     return row;
   }

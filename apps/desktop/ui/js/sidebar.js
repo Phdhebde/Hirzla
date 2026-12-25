@@ -34,7 +34,9 @@ export class Sidebar {
   render() {
     const v = this.vault;
     const page = this.hooks.view();
-    const here = page === "secrets" ? v.filter : null;
+    const place = page === "secrets" ? v.filter : null;
+    // The results of a search come from the whole vault: no place is the one shown.
+    const here = v.query.trim() ? null : place;
     /** @param {string} id @param {number} n */
     const count = (id, n) => {
       byId(`${id}-compte`).textContent = n > 0 ? String(n) : "";
@@ -50,7 +52,7 @@ export class Sidebar {
     for (const [id, filter] of Object.entries(PLACES)) this.mark(byId(id), here === filter);
     for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view);
 
-    const locker = here === null ? null : v.lockerFilter();
+    const locker = place === null ? null : v.lockerFilter();
     byId("nav-casiers").replaceChildren(
       ...v.lockers.flatMap((l) => {
         const info = v.shared.get(l.id);

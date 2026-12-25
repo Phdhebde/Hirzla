@@ -69,7 +69,7 @@ process.on("uncaughtException", async (e) => {
 
 async function page(theme, state, server, vaults) {
   const context = await browser.newContext({
-    viewport: { width: 1180, height: 760 },
+    viewport: { width: 1280, height: 800 },
     deviceScaleFactor: 2,
     colorScheme: theme === "sombre" ? "dark" : "light",
     locale: "fr-FR",
@@ -575,7 +575,7 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   p = await page(theme, "unlocked", SYNCED);
   await p.waitForSelector("#liste-secrets .marque-partage");
   await openLocker(p, 1);
-  await p.waitForSelector("#liste-place:not([hidden]) #liste-membres:not([hidden])");
+  await p.waitForSelector("#liste-membres:not([hidden])");
   await p.click("#liste-secrets [role=option]:has(.tuile)");
   await p.waitForSelector("#fiche-contenu:not([hidden])");
   await shot(p, "21-casiers-partages", theme);

@@ -28,3 +28,25 @@ la charte dans `brand/README.md`.
 10. **Une suggestion n'est pas un résultat.** Quand la recherche ne trouve rien d'exact, les
     secrets proches s'affichent sous « Vouliez-vous dire ». Aucun n'est choisi d'office : Entrée ne
     copie rien que l'utilisateur n'ait désigné (HIR-90).
+
+## Disposition classique (HIR-92)
+
+Validée sur maquette le 25 décembre 2026, avec la recherche rapide de l'ADR 0105 : les deux
+fenêtres doivent se distinguer au premier regard.
+
+11. **Une application de bureau classique.** Fenêtre de 1280 × 800 à l'ouverture, 960 × 600 au
+    minimum. Trois colonnes, et au-dessus d'elles une barre avec la recherche et « Ajouter »,
+    présente sur toutes les pages.
+12. **Le champ du haut cherche partout.** Où que l'on soit, il parcourt tous les secrets ; Échap
+    ramène au lieu quitté. Seule la corbeille se cherche à part.
+13. **Des lignes de 56 px**, l'identifiant sous le nom : c'est lui qui départage deux noms
+    identiques. Les nouvelles dimensions sont des multiples de 4.
+14. **Des contours qui se voient.** `--hz-bordure-forte`, le contour des boutons et des champs,
+    atteint un contraste de 3 avec la page, en clair comme en sombre.
+15. **Les actions de la fiche sur une ligne** : copier, seul bouton plein, puis ouvrir le site,
+    modifier et « Plus ». Chaque champ se copie aussi sur sa ligne.
+
+Dessiné sur la même maquette, à accorder avec les décisions 4 et 9 avant d'être codé : le menu du
+coffre ne parle que des coffres (Serveur, Organisation et Import vont dans les Réglages) ; le menu
+« Plus » garde un champ de recherche et s'ouvre au pointeur après un clic droit ; un double clic
+copie ; « Tout voir » ouvre le tableau des casiers ; les Réglages se présentent par rubriques.

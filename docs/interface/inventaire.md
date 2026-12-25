@@ -26,6 +26,7 @@ Cmd remplace Ctrl.
 | Casiers, avec leurs dossiers | Barre latérale | Alt+C |
 | Nouveau casier partagé | « + » de la rubrique Casiers (serveur relié), Ctrl+K | voir la page des raccourcis |
 | Bien démarrer | Barre latérale, tant qu'il reste une étape | |
+| Ajouter un secret | En haut à droite, sur toutes les pages | Ctrl+N |
 | Générateur | Barre latérale | Ctrl+G |
 | Réglages | Barre latérale | Ctrl+virgule |
 | Serveur | Menu du coffre, Réglages, ligne d'état du serveur | Alt+S |
@@ -41,10 +42,10 @@ Cmd remplace Ctrl.
 
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
-| Chercher dans le lieu affiché | Champ au-dessus de la liste, ou taper n'importe où | Ctrl+F |
+| Chercher dans tous les secrets, depuis n'importe quelle page | Champ en haut de la fenêtre, ou taper n'importe où ; dans la corbeille, il ne cherche que la corbeille | Ctrl+F |
 | Chercher dans les autres coffres ouverts (ADR 0085) | Groupe à part dans la liste | |
 | Filtrer par type | Au-dessus de la liste | |
-| Choisir plusieurs secrets | « Sélectionner » dans un casier | Ctrl+Maj+A |
+| Choisir plusieurs secrets | « Choisir » dans un casier | Ctrl+Maj+A |
 | Aperçu d'un casier ou d'un dossier | Volet de droite | |
 
 ## La fiche d'un secret
@@ -52,22 +53,23 @@ Cmd remplace Ctrl.
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
 | Copier le mot de passe | Bouton principal | Entrée, Ctrl+C |
+| Copier le mot de passe, sans remonter | Ligne du champ | |
 | Copier le code TOTP | Bouton principal après le mot de passe, ligne du code | Entrée, Ctrl+Maj+O |
 | Copier l'identifiant | Ligne du champ | Ctrl+I |
 | Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
-| Ouvrir le site | Ligne de l'adresse, double clic dans la liste | Ctrl+O |
+| Ouvrir le site | Bouton de la fiche, ligne de l'adresse, double clic dans la liste | Ctrl+O |
 | Ouvrir une session SSH ou RDP | Bouton principal de la fiche | Entrée |
 | Modifier | Bouton de la fiche | Ctrl+E |
-| Déplacer | Menu « … » | Ctrl+Maj+M |
-| Favori | Menu « … » | Ctrl+D |
-| Historique des versions, restauration | Menu « … » | Ctrl+Maj+H |
-| Saisir dans une application (ADR 0072) | Menu « … » | |
-| Mettre à la corbeille | Menu « … » | Suppr |
+| Déplacer | Menu « Plus » | Ctrl+Maj+M |
+| Favori | Menu « Plus » | Ctrl+D |
+| Historique des versions, restauration | Menu « Plus » | Ctrl+Maj+H |
+| Saisir dans une application (ADR 0072) | Menu « Plus » | |
+| Mettre à la corbeille | Menu « Plus » | Suppr |
 | Annuler la mise à la corbeille | Message affiché après l'action | Ctrl+Z |
 | Restaurer, supprimer définitivement | Fiche d'un secret de la corbeille | |
 | Fichiers joints | Fiche | |
 | Attribuer un raccourci | « Toutes les actions » | |
-| Toutes les actions | Fin du menu « … », clic droit sur une ligne | Ctrl+K |
+| Toutes les actions | Fin du menu « Plus », clic droit sur une ligne | Ctrl+K |
 
 ## Casiers et dossiers
 
@@ -77,7 +79,7 @@ Cmd remplace Ctrl.
 | Renommer, déplacer, supprimer un dossier | Ctrl+K sur le dossier, Ctrl+E, Ctrl+Maj+M |
 | Ranger un ou plusieurs secrets dans un dossier | Fenêtre « Déplacer » |
 | Déplacer vers un autre casier (ADR 0103) | Fenêtre « Déplacer », nouveau |
-| Membres et rôles d'un casier partagé | Au-dessus de la liste du casier, Ctrl+K |
+| Membres et rôles d'un casier partagé | « Personnes », au-dessus de la liste du casier, Ctrl+K |
 
 ## Réglages
 

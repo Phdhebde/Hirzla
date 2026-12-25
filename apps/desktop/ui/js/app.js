@@ -482,6 +482,7 @@ function withKeys(id, label) {
 
 /** The shortcuts written on the buttons of the bar. */
 function renderKeys() {
+  byId("recherche-touche").textContent = comboText(shortcuts.of("search"));
   byId("bouton-nouveau").title = withKeys("newSecret", t("common.newSecret"));
   byId("bouton-verrouiller").title = withKeys("lock", t("header.lock"));
   byId("bouton-synchroniser").title = withKeys("sync", t("header.sync"));
@@ -520,7 +521,9 @@ function renderPath() {
   }
   byId("fil").replaceChildren(...out);
   byId("fil").hidden = out.length === 0;
-  byId("recherche-libelle").textContent = vault.filter === HOME ? t("header.searchAll") : t("header.searchIn", { place: vault.filterTitle() });
+  const scope = vault.filter === "corbeille" ? t("header.searchIn", { place: vault.filterTitle() }) : t("header.searchAll");
+  byId("recherche-libelle").textContent = scope;
+  vault.search.placeholder = scope;
   sidebar.render();
 }
 
@@ -1182,6 +1185,10 @@ byId("reglages-tous").addEventListener("click", () => {
 byId("essentiel-kit").addEventListener("click", () => (settings.kit ? openSettings("reglages-recouvrement") : showView("kit")));
 byId("essentiel-import").addEventListener("click", () => showView("import"));
 byId("essentiel-serveur").addEventListener("click", () => showView("serveur"));
+// The search is above every view: what is typed there on a page shows the list.
+vault.search.addEventListener("input", () => {
+  if (currentView() !== "secrets") showView("secrets");
+});
 byId("bouton-nouveau").addEventListener("click", () => newSecret());
 
 async function lockNow() {
@@ -1352,7 +1359,7 @@ function onKey(ev) {
   }
   if (screen !== "coffre" || ev.shiftKey && ev.key.length > 1) return;
   if (currentView() !== "secrets") {
-    if (SECTIONS[currentView()]?.onKey(ev)) ev.preventDefault();
+    if (field !== vault.search && SECTIONS[currentView()]?.onKey(ev)) ev.preventDefault();
     else if (ev.key === "Escape") {
       ev.preventDefault();
       showView("secrets");

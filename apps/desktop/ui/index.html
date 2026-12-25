@@ -232,6 +232,18 @@
       </div>
     </aside>
 
+    <!-- Above every view: the search looks through the whole vault, wherever one is. -->
+    <header class="barre-haute">
+      <div id="barre-recherche" class="recherche" role="search">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
+        <label id="recherche-libelle" for="recherche" class="visuellement-cache"></label>
+        <input data-i18n-attr="placeholder:header.searchAll" id="recherche" type="text" role="combobox" aria-expanded="true" aria-controls="liste-secrets" aria-autocomplete="list"
+               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Chercher dans tous les secrets">
+        <kbd id="recherche-touche" class="recherche-touche" aria-hidden="true"></kbd>
+      </div>
+      <button id="bouton-nouveau" class="bouton bouton-secondaire" type="button"><span data-i18n="common.add">Ajouter</span></button>
+    </header>
+
     <!-- Server mode alerts: suspect key log, alerts about your keys, lost access, unconfirmed
          fingerprint. Hidden in Self mode. -->
     <div id="bandeau-serveur" class="bandeau" role="alert" hidden>
@@ -257,22 +269,16 @@
             <nav data-i18n-attr="aria-label:nav.path" id="fil" class="fil" aria-label="Emplacement" hidden></nav>
             <h1 id="liste-titre" class="liste-titre" tabindex="-1"></h1>
           </div>
-          <button id="bouton-nouveau" class="bouton bouton-secondaire" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span data-i18n="common.add">Ajouter</span></button>
+          <button data-i18n="list.people" data-i18n-attr="title:list.members" id="liste-membres" class="bouton bouton-discret bouton-texte bouton-petit" type="button" title="Membres et rôles" hidden>Personnes</button>
+          <button id="liste-selection" class="bouton bouton-discret bouton-texte bouton-petit" type="button" hidden></button>
         </header>
-        <div id="barre-recherche" class="recherche" role="search">
-          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
-          <label id="recherche-libelle" for="recherche" class="visuellement-cache"></label>
-          <input data-i18n-attr="placeholder:header.search" id="recherche" type="text" role="combobox" aria-expanded="true" aria-controls="liste-secrets" aria-autocomplete="list"
-                 autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Rechercher">
-        </div>
         <div class="liste-ligne">
           <span id="liste-compte" class="liste-compte"></span>
           <label data-i18n="list.typeGroup" for="filtre-type" class="visuellement-cache">Type de secret</label>
           <select id="filtre-type" class="filtre-type"></select>
           <button data-i18n-attr="aria-label:list.newFolder;title:list.newFolder" id="dossier-nouveau" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Nouveau dossier" title="Nouveau dossier" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-dossier-plus"/></svg></button>
-          <button id="liste-selection" class="bouton bouton-discret bouton-texte bouton-petit" type="button" hidden></button>
         </div>
-        <p id="liste-place" class="liste-ligne liste-partage" hidden><span id="liste-casier-role"></span> <button data-i18n="list.members" id="liste-membres" class="lien" type="button">Membres et rôles</button></p>
+        <p id="liste-place" class="liste-ligne liste-partage" hidden><span id="liste-casier-role"></span></p>
         <div class="defile">
           <ul id="liste-secrets" class="liste-secrets" role="listbox" aria-labelledby="liste-titre"></ul>
           <div id="liste-vide" class="vide" hidden>
@@ -317,24 +323,23 @@
           <ul id="apercu-contenu" class="apercu-contenu"></ul>
         </article>
         <article id="fiche-contenu" aria-labelledby="fiche-titre" hidden>
-          <div class="fiche-barre">
-            <button data-i18n-attr="title:record.goToPlace" id="fiche-lieu" class="fiche-lieu" type="button" title="Aller à cet emplacement"></button>
-            <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Remettre dans le coffre</button>
-            <button data-i18n="common.edit" id="fiche-modifier" class="bouton bouton-discret bouton-texte" type="button">Modifier</button>
-            <button data-i18n-attr="aria-label:record.more;title:record.more" id="fiche-menu" class="bouton bouton-icone bouton-discret" type="button" aria-haspopup="dialog" aria-label="Autres actions" title="Autres actions"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
-          </div>
           <header class="fiche-entete">
             <span id="fiche-icone" class="marque-fiche" aria-hidden="true"></span>
             <div class="fiche-identite">
               <h2 id="fiche-titre" class="titre-fiche" tabindex="-1"></h2>
-              <p id="fiche-type" class="texte-secondaire"></p>
+              <p class="fiche-sous"><button data-i18n-attr="title:record.goToPlace" id="fiche-lieu" class="fiche-lieu" type="button" title="Aller à cet emplacement"></button> <span id="fiche-type"></span></p>
             </div>
           </header>
-          <!-- What one came for: one button, then what the clipboard holds and for how long. -->
-          <div id="fiche-principale" class="fiche-principale" hidden>
-            <button id="fiche-copier" class="bouton bouton-principal bouton-large" type="button"></button>
-            <p id="fiche-copie" class="fiche-copie" aria-hidden="true"><span id="fiche-copie-texte"></span><span id="fiche-copie-reste" class="copie-reste" hidden><span></span></span></p>
+          <!-- What one came for first, then what is done now and then; under them, what the
+               clipboard holds and for how long. -->
+          <div class="fiche-actions">
+            <button id="fiche-copier" class="bouton bouton-principal" type="button" hidden></button>
+            <button data-i18n="record.restore" id="fiche-restaurer" class="bouton bouton-principal" type="button" hidden>Remettre dans le coffre</button>
+            <button data-i18n="command.openSite" id="fiche-ouvrir" class="bouton bouton-secondaire" type="button" hidden>Ouvrir le site</button>
+            <button data-i18n="common.edit" id="fiche-modifier" class="bouton bouton-secondaire" type="button">Modifier</button>
+            <button data-i18n="record.moreShort" data-i18n-attr="title:record.more" id="fiche-menu" class="bouton bouton-secondaire" type="button" aria-haspopup="dialog" title="Autres actions">Plus</button>
           </div>
+          <p id="fiche-copie" class="fiche-copie" aria-hidden="true"><span id="fiche-copie-texte"></span><span id="fiche-copie-reste" class="copie-reste" hidden><span></span></span></p>
           <p id="fiche-lecture" class="fiche-note" hidden></p>
           <dl id="fiche-champs" class="champs-fiche"></dl>
         </article>
