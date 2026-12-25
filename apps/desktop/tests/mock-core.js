@@ -278,7 +278,8 @@ const S = Object.assign(
   const delay = (v) => new Promise((r) => setTimeout(() => r(v), 30));
   const handlers = {
     app_status: () => status(),
-    create_vault: () => { state = "unlocked"; },
+    // A new vault has no recovery kit yet.
+    create_vault: () => { state = "unlocked"; kit = null; },
     unlock: (a) => {
       if (a.password !== "démonstration") return refuse("unlock_failed", "Déverrouillage refusé : mot de passe incorrect, ou coffre altéré.");
       state = "unlocked";
@@ -398,6 +399,35 @@ const S = Object.assign(
       if (a.folder) placed[a.target.id] = a.folder;
       else delete placed[a.target.id];
     },
+    // Moving secrets to another locker (local API version 23, ADR 0103).
+    transfer_preview: (a) => {
+      const readers = (l) => (l === L ? [ME] : roster[l].map((m) => m.member));
+      const here = readers(a.from);
+      const names = (list) => list.map((m) => ({ id: m, fingerprint: fpOf(m), name: NAMES[m] ?? null }));
+      return {
+        targets: lockerList().filter((l) => l.id !== a.from).map((l) => ({
+          locker: l.id, name: l.name, personal: l.personal, shared: !l.personal,
+          folders: l.id === L ? folders.map((f) => ({ id: f.id, name: f.name, parent: f.parent })) : [],
+          refusal: shared.find((s) => s.id === l.id)?.role === "reader" ? "forbidden" : null,
+          message: shared.find((s) => s.id === l.id)?.role === "reader" ? "Votre rôle ne permet pas d'écrire dans ce casier." : null,
+          gains: names(readers(l.id).filter((m) => !here.includes(m))),
+          loses: names(here.filter((m) => !readers(l.id).includes(m))),
+          stays: [],
+        })),
+        blocked: a.ids.filter((i) => entries.find((e) => e.id === i)?.trash).map((i) => ({ id: i, code: "invalid_input", message: "Ce secret est dans la corbeille." })),
+      };
+    },
+    transfer_secrets: (a) => ({
+      results: a.ids.map((i) => {
+        const e = entries.find((x) => x.id === i);
+        const copy = { ...e, locker: a.to, id: id(entries.length + 60) };
+        entries.push(copy);
+        e.trash = true;
+        if (a.folder) placed[copy.id] = a.folder;
+        return { id: i, outcome: "moved", new_id: copy.id, code: null, message: null };
+      }),
+      links_left: 0,
+    }),
     // TOTP codes (local API version 13): made-up codes, never a TOTP secret.
     totp_code: (a) => {
       if (state !== "unlocked") return refuse("locked", "Le coffre est verrouillé.");

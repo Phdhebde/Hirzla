@@ -1,6 +1,6 @@
 // @ts-check
-// « Bien démarrer »: the steps that make a new vault safe and useful, shown on the home view
-// until they are done or hidden. Built from the states the core already gives; nothing secret
+// The steps that make a new vault safe and useful: the recovery kit, in the sidebar until it is
+// made, then « Bien démarrer », until it is done or hidden. Built from the states the core already gives; nothing secret
 // is read here.
 
 import { api } from "./api.js";
@@ -11,6 +11,7 @@ const QUICK_METHODS = ["hello", "touchid", "fido2"];
 
 /**
  * @typedef {object} StepHooks
+ * @property {() => void} openKit  Shows the recovery kit page.
  * @property {(section: string) => void} openSettings  Shows a section of the settings (heading id).
  * @property {() => void} openServer  Shows the server view.
  */
@@ -42,7 +43,7 @@ export async function stepsLeft(live, hooks) {
       title: t("common.recoveryKit"),
       text: t("home.stepKitText"),
       action: t("home.stepKitAction"),
-      go: () => hooks.openSettings("reglages-recouvrement"),
+      go: () => hooks.openKit(),
     });
   }
   const quick = methods.methods.some((m) => QUICK_METHODS.includes(m.kind));

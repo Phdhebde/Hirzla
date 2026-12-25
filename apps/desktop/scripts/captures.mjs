@@ -120,17 +120,33 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await shot(p, "01b-creation-du-coffre", theme);
   await p.fill("#creation-confirmation", "cheval agrafe batterie");
   await p.click("#form-creation button[type=submit]");
-  await p.waitForSelector("[data-etape='recouvrement']:not([hidden])");
-  await shot(p, "01c-parcours-recouvrement", theme);
-  await p.click("#parcours-kit");
-  await p.waitForSelector("#parcours-kit-suite:not([hidden])");
-  await shot(p, "01d-parcours-kit-cree", theme);
-  await p.click("#parcours-kit-suite");
-  await p.waitForSelector("[data-etape='pret']:not([hidden])");
-  await shot(p, "01e-parcours-pret", theme);
+  await p.waitForSelector("[data-etape='reprendre']:not([hidden])");
+  await shot(p, "01c-reprendre-ses-mots-de-passe", theme);
   await p.click("#parcours-ouvrir");
   await p.waitForSelector("#vue-secrets:not([hidden]) #liste-secrets [role=option]");
-  await shot(p, "01f-accueil-nouveau-coffre", theme);
+  await shot(p, "01d-nouveau-coffre", theme);
+  // The recovery kit is offered in the sidebar until it is made.
+  await p.click("#nav-kit");
+  await p.waitForSelector("#vue-kit:not([hidden]) #kit-avant");
+  await shot(p, "01e-kit", theme);
+  await p.click("#kit-creer");
+  await p.waitForSelector("#kit-apres:not([hidden])");
+  await p.waitForSelector("#nav-kit", { state: "hidden" });
+  await shot(p, "01f-kit-cree", theme);
+  await p.click("#kit-fermer");
+  await p.waitForSelector("#vue-secrets:not([hidden])");
+  await p.close();
+
+  // A vault that exists elsewhere: created here first, then the server to join.
+  p = await page(theme, "absent");
+  await p.click("#parcours-existant");
+  await p.waitForSelector("[data-etape='existant']:not([hidden])");
+  await shot(p, "01g-coffre-existant", theme);
+  await p.click("#parcours-serveur");
+  await p.fill("#creation-mdp", "cheval agrafe batterie");
+  await p.fill("#creation-confirmation", "cheval agrafe batterie");
+  await p.click("#form-creation button[type=submit]");
+  await p.waitForSelector("#vue-serveur:not([hidden])");
   await p.close();
 
   // Unlock, with a refused password.
@@ -145,12 +161,19 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.keyboard.type("démonstration");
   await p.keyboard.press("Enter");
   await p.waitForSelector("#ecran-coffre:not([hidden])");
-  // The vault opens on its lockers, the search has the focus.
-  await p.waitForSelector("#vue-secrets:not([hidden]) #apercu:not([hidden])");
+  // The vault opens on all the secrets, the search has the focus.
+  await p.waitForSelector("#vue-secrets:not([hidden]) #fiche-contenu:not([hidden])");
+  await p.waitForFunction(() => document.activeElement?.id === "recherche");
   await shot(p, "02b-accueil", theme);
+  // Enter copies the password and says so.
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#fiche-copie-reste:not([hidden])");
+  await shot(p, "02c-mot-de-passe-copie", theme);
   // Into the first locker, then down to its first secret, from the keyboard only.
+  await p.keyboard.press(keys.lockers);
+  await p.waitForSelector("#apercu:not([hidden])");
   await p.keyboard.press("ArrowRight");
-  await p.waitForSelector("#fil:not([hidden]) .fil-lieu");
+  await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Personnel");
   // Three folders come first.
   for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowDown");
   await p.waitForSelector("#fiche-contenu:not([hidden])");
@@ -219,9 +242,13 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // New secret.
   await p.keyboard.press("ControlOrMeta+KeyN");
   await p.waitForSelector("#dialogue-secret[open]");
+  // A password is proposed; it is for a plain password only.
+  if (!(await p.inputValue("#secret-mdp"))) errors.push(`${theme} : aucun mot de passe proposé`);
+  await shot(p, "06a-ajouter", theme);
   await p.keyboard.type("Compte EDF");
   await p.fill("#secret-identifiant", "m.durand@exemple.fr");
   await p.click("#secret-mdp-generer");
+  await p.click("#secret-plus");
   await p.fill("#secret-urls", "https://particulier.edf.fr");
   await p.fill("#secret-etiquettes", "maison, énergie");
   await shot(p, "06-nouveau-secret", theme);
@@ -259,7 +286,10 @@ for (const theme of only && only !== "self" ? [] : themes) {
 
   // Typing the RDP password into another application: the choice, then the warning that
   // names the application (ADR 0072).
-  await p.click("#fiche-principales button:has-text('Saisir dans une application')");
+  await p.click("#fiche-menu");
+  await p.waitForSelector("#panneau-fiche[open]");
+  await shot(p, "06k-menu-de-la-fiche", theme);
+  await p.click("#panneau-fiche-liste [role=option]:has-text('Saisir dans une application')");
   await p.waitForSelector("#dialogue-saisie[open]");
   await shot(p, "06f-saisie-choix", theme);
   await p.click("#saisie-valider");
@@ -272,7 +302,9 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // A new SSH connection, linked to a key of the vault and to a jump host.
   await p.keyboard.press("ControlOrMeta+KeyN");
   await p.waitForSelector("#dialogue-secret[open]");
+  await p.click("#secret-plus");
   await p.check("input[name='secret-type'][value='ssh']");
+  if (await p.inputValue("#secret-mdp")) errors.push(`${theme} : le mot de passe proposé passe dans une connexion`);
   await p.fill("#secret-titre", "Serveur web de préproduction");
   await p.fill("#secret-hote", "preprod.atelier-durand.fr");
   await p.fill("#secret-identifiant", "deploiement");
@@ -303,6 +335,9 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // Settings, then an import.
   await p.keyboard.press(keys.settings);
   await p.waitForSelector("#reglage-durcissement tr", { state: "attached" });
+  await p.waitForFunction(() => document.querySelector("#essentiel-kit-etat").textContent !== "");
+  await shot(p, "08a-reglages-essentiels", theme);
+  await p.click("#reglages-tous");
   await shot(p, "08-reglages", theme);
   await p.evaluate(() => document.querySelector("#reglages-poste").scrollIntoView({ block: "start" }));
   await shot(p, "08b-reglages-sur-ce-poste", theme);
@@ -349,6 +384,10 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // Vault settings, password change and recovery kit.
   await p.keyboard.press(keys.settings);
   await p.waitForFunction(() => document.querySelector("#reglage-auto").value === "300");
+  // An essential delay is saved at once, and the full form follows.
+  await p.selectOption("#essentiel-auto", "900");
+  await p.waitForFunction(() => document.querySelector("#reglage-auto").value === "900");
+  await p.click("#reglages-tous");
   await p.click("#onglet-securite");
   await p.evaluate(() => document.querySelector("#reglages-coffre").scrollIntoView({ block: "start" }));
   await shot(p, "12-reglages-du-coffre", theme);
@@ -369,7 +408,7 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.keyboard.press(keys.all);
   await p.click("#liste-secrets [role=option]");
   await p.click("#fiche-menu");
-  await p.click("#panneau-actions-liste [role=option]:has-text('Historique')");
+  await p.click("#panneau-fiche-liste [role=option]:has-text('Historique')");
   await p.waitForSelector("#vue-historique:not([hidden]) #historique-liste [role=tab]");
   await p.keyboard.press("ArrowDown");
   await p.waitForSelector("#historique-version .bouton-principal");
@@ -384,6 +423,26 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await shot(p, "15-corbeille", theme);
   await p.click("#fiche-restaurer");
   await p.waitForSelector("#liste-vide:not([hidden])");
+
+  // Several secrets at once, moved to a folder; then the trash, undone.
+  await p.click("#nav-casiers button");
+  await p.click("#liste-selection");
+  for (const n of [0, 1]) await p.locator("#liste-secrets [role=option]:has(.case-lot)").nth(n).click();
+  await p.waitForFunction(() => document.querySelector("#lot-titre").textContent.startsWith("2 "));
+  await shot(p, "15d-plusieurs-secrets", theme);
+  await p.click("#lot-deplacer");
+  await p.waitForSelector("#dialogue-deplacer[open]");
+  await p.locator("#deplacer-destinations label:not(.inactive)").first().click();
+  await p.click("#deplacer-valider");
+  await p.waitForSelector("#dialogue-deplacer:not([open])", { state: "attached" });
+  await p.keyboard.press(keys.all);
+  const live = await p.locator("#nav-tous-compte").textContent();
+  await p.click("#liste-secrets [role=option]");
+  await p.keyboard.press("ControlOrMeta+Backspace");
+  await p.waitForFunction((n) => document.querySelector("#nav-tous-compte").textContent !== n, live);
+  await shot(p, "15e-corbeille-annuler", theme);
+  await p.click(".annonce-action");
+  await p.waitForFunction((n) => document.querySelector("#nav-tous-compte").textContent === n, live);
 
   // Folders of a locker (ADR 0076): a folder shown, its actions, then moving it.
   await p.keyboard.press(keys.lockers);
@@ -436,7 +495,7 @@ async function section(p, page, id) {
 async function openLocker(p, n) {
   await p.keyboard.press(keys.lockers);
   await p.locator("#liste-secrets [role=option]:has(.avatar)").nth(n).click();
-  await p.waitForSelector("#fil:not([hidden])");
+  await p.waitForSelector("#nav-casiers [aria-current=page]");
 }
 
 /** Waits for the announcements to fade. */
@@ -513,6 +572,20 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   await p.waitForSelector("#fiche-contenu:not([hidden])");
   await shot(p, "21-casiers-partages", theme);
 
+  // Moving a secret to a shared locker: who will read it, before anything is written (ADR 0103).
+  await pick(p, "00000000000000000000000000000001");
+  await p.click("#fiche-menu");
+  await p.click("#panneau-fiche-liste [role=option]:has-text('Déplacer')");
+  await p.waitForSelector("#dialogue-deplacer[open]");
+  if (!(await p.isDisabled("#deplacer-destinations label:has-text('Comptabilité') input"))) errors.push(`${theme}: un casier en lecture seule accepte un secret`);
+  await p.click("#deplacer-destinations label:has-text('Atelier')");
+  await p.waitForSelector("#deplacer-consequence:not([hidden])");
+  await shot(p, "21b-deplacer-vers-un-casier-partage", theme);
+  await p.click("#deplacer-valider");
+  await p.waitForSelector("#dialogue-deplacer:not([open])", { state: "attached" });
+  await p.waitForFunction(() => document.querySelector("#fiche-lieu").textContent.startsWith("Atelier"));
+  await openLocker(p, 1);
+
   // New secret: the locker can be chosen.
   await p.keyboard.press("ControlOrMeta+KeyN");
   await p.waitForSelector("#dialogue-secret[open] #secret-casier-champ:not([hidden])");
@@ -529,7 +602,7 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   await shot(p, "23-nouveau-casier-partage", theme);
   await p.keyboard.press("Enter");
   await p.waitForSelector("#dialogue-casier", { state: "hidden" });
-  await p.waitForFunction(() => document.querySelector("#fil").textContent === "Chantiers 2027");
+  await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Chantiers 2027");
 
   // Members as the owner: every control enabled, except for the last owner.
   await openLocker(p, 1);
@@ -735,6 +808,8 @@ for (const theme of only && only !== "gouvernance" ? [] : themes) {
   await p.waitForSelector("#serveur-accords:not([hidden]) #recues-lignes li");
   await shot(p, "53-politique-a-approuver", theme);
   await p.keyboard.press(keys.settings);
+  await p.waitForSelector("#essentiel-auto-impose:not([hidden])");
+  await p.click("#reglages-tous");
   await p.click("#onglet-securite");
   await p.waitForSelector("#reglage-auto-impose:not([hidden])");
   if (!(await p.isDisabled("#reglage-auto"))) errors.push(`${theme}: réglage imposé modifiable`);
