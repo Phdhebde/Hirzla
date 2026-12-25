@@ -59,13 +59,13 @@ Cmd remplace Ctrl.
 | Copier l'identifiant | Ligne du champ | Ctrl+I |
 | Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
 | Ouvrir le site | Bouton de la fiche, ligne de l'adresse, « Plus » | Ctrl+O |
-| Ouvrir une session SSH ou RDP | Bouton principal de la fiche | Entrée |
+| Copier ce que demande une connexion SSH ou RDP | Bouton principal de la fiche : le mot de passe, sinon l'identifiant | Entrée |
 | Modifier | Bouton de la fiche | Ctrl+E |
 | Déplacer | Menu « Plus » | Ctrl+Maj+M |
 | Favori | Menu « Plus » | Ctrl+D |
 | Historique des versions, restauration | Menu « Plus » | Ctrl+Maj+H |
 | Saisir dans une application (ADR 0072) | Menu « Plus » | |
-| Mettre à la corbeille | Menu « Plus » | Suppr |
+| Mettre à la corbeille | Menu « Plus » | Ctrl+Retour arrière |
 | Annuler la mise à la corbeille | Message affiché après l'action | Ctrl+Z |
 | Restaurer, supprimer définitivement | Fiche d'un secret de la corbeille | |
 | Fichiers joints | Fiche | |
@@ -84,7 +84,8 @@ Cmd remplace Ctrl.
 
 ## Réglages
 
-Une colonne de rubriques, une rubrique affichée à la fois ; un choix est enregistré aussitôt.
+Une colonne de rubriques, une rubrique affichée à la fois ; un choix est enregistré aussitôt, sauf la
+source de mise à jour, le mot de passe maître et le kit, qui se valident.
 
 | Groupe | Rubriques |
 | --- | --- |

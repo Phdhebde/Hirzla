@@ -318,8 +318,10 @@ export class VaultView {
   /** The table is driven from its own field too: arrows, Enter, Escape. @param {KeyboardEvent} e */
   lockerFilterKey(e) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") this.move(e.key === "ArrowDown" ? 1 : -1);
-    else if (e.key === "Enter") this.enter();
-    else if (e.key === "Escape" && this.lockerFilterField.value) {
+    else if (e.key === "Enter") {
+      this.enter();
+      this.search.focus();
+    } else if (e.key === "Escape" && this.lockerFilterField.value) {
       this.lockerFilterField.value = "";
       this.renderList();
     } else if (e.key === "Escape") this.search.focus();
@@ -530,6 +532,7 @@ export class VaultView {
     this.drawn = "";
     this.search.value = "";
     this.search.removeAttribute("aria-activedescendant");
+    this.lockerFilterField.removeAttribute("aria-activedescendant");
     this.list.replaceChildren();
     byId("filtre-type").replaceChildren();
     for (const id of ["liste-place", "liste-vide", "fiche-contenu", "apercu", "lot"]) byId(id).hidden = true;
@@ -1025,8 +1028,10 @@ export class VaultView {
     for (const li of this.list.children) {
       if (li.getAttribute("role") === "option") li.setAttribute("aria-selected", li.id === id ? "true" : "false");
     }
-    if (id) this.search.setAttribute("aria-activedescendant", id);
-    else this.search.removeAttribute("aria-activedescendant");
+    for (const field of [this.search, this.lockerFilterField]) {
+      if (id) field.setAttribute("aria-activedescendant", id);
+      else field.removeAttribute("aria-activedescendant");
+    }
     if (this.active === 0) this.list.parentElement?.scrollTo({ top: 0 });
     else document.getElementById(id)?.scrollIntoView({ block: "nearest" });
   }
@@ -1146,7 +1151,7 @@ export class VaultView {
     if (r.type === "step") return { label: r.step.action, run: r.step.go };
     if (r.type === "elsewhere") return { label: t("actions.open"), run: () => this.hooks.onOpenIn(r.vault, r.entry) };
     const e = r.entry;
-    if (e.trash) return { label: t("record.restore"), run: () => void this.restoreSelected() };
+    if (e.trash) return this.readOnly(e.locker) ? null : { label: t("record.restore"), run: () => void this.restoreSelected() };
     /** @param {FieldName | "totp"} field @param {string} label @returns {Primary} */
     const copies = (field, label) => ({ label, field, run: () => this.copySelected(field) });
     // The password then the code: what a sign-in asks for, in its order.

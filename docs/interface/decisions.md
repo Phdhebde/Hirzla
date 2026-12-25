@@ -38,7 +38,7 @@ fenêtres doivent se distinguer au premier regard.
     minimum. Trois colonnes, et au-dessus d'elles une barre avec la recherche et « Ajouter »,
     présente sur toutes les pages.
 12. **Le champ du haut cherche partout.** Où que l'on soit, il parcourt tous les secrets ; Échap
-    ramène au lieu quitté. Seule la corbeille se cherche à part.
+    ramène au lieu quitté, y compris une page de réglages. Seule la corbeille se cherche à part.
 13. **Des lignes de 56 px**, l'identifiant sous le nom : c'est lui qui départage deux noms
     identiques. Les nouvelles dimensions sont des multiples de 4.
 14. **Des contours qui se voient.** `--hz-bordure-forte`, le contour des boutons et des champs,
@@ -61,7 +61,9 @@ fenêtres doivent se distinguer au premier regard.
 
 21. **Les Réglages par rubriques**, rangées sous ce qu'elles touchent : ce poste, le coffre,
     le partage. Plus de page « essentielle » qui répète les autres, plus de bouton
-    « Enregistrer » : un choix s'applique aussitôt, un refus remet la valeur d'avant.
+    « Enregistrer » pour un choix : il s'applique aussitôt, un refus remet la valeur d'avant.
+    La recherche de mises à jour garde le sien : l'adresse et l'accord de la contacter se
+    valident ensemble.
     Serveur, Organisation et Import s'ouvrent de là, et y reviennent.
 
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4

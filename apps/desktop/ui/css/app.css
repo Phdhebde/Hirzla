@@ -235,8 +235,7 @@ textarea.saisie { resize: vertical; }
 .pile > :is(ul, p):empty { display: none; }
 .pile > :is(.cible-saisie, .liste-simple) { margin-bottom: 0; }
 /* Settings forms: their fields are siblings, not grid cells. */
-#form-reglages-coffre, #form-mdp, #form-recouvrement { display: flex; flex-direction: column; gap: 16px; }
-#form-reglages-coffre .aide { margin: -10px 0 0; }
+#form-mdp, #form-recouvrement { display: flex; flex-direction: column; gap: 16px; }
 .cases { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .cases-ligne { flex-direction: row; flex-wrap: wrap; gap: 8px 20px; }
 .cases legend { margin-bottom: 8px; padding: 0; }
@@ -397,7 +396,7 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .recherche:has(input:not(:placeholder-shown)) .recherche-touche { display: none; }
 /* The search has the focus nearly all the time: the caret and the line chosen show it. */
 .recherche input { flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--hz-texte); font: inherit; }
-.recherche input::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
+:is(.recherche input, .panneau-saisie, .saisie)::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
 .liste-entete > .bouton { flex: none; padding-inline: 8px; font-size: 14px; }
 .liste-ligne { display: flex; align-items: center; gap: 2px; flex: none; min-height: 36px; padding: 0 12px 4px 20px; color: var(--hz-texte-secondaire); font-size: 13px; }
 .liste-compte { flex: none; margin-right: 8px; font-variant-numeric: tabular-nums; }
@@ -640,6 +639,11 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
   .champ-fiche > .actions-champ { grid-column: 2; grid-row: 1 / span 2; }
   /* The line of the site opens it too. */
   #fiche-ouvrir { display: none; }
+  /* One line in every language: the main action gives way. */
+  #fiche-contenu > .fiche-actions { flex-wrap: nowrap; }
+  #fiche-contenu > .fiche-actions > .bouton { flex: none; padding-inline: 12px; }
+  #fiche-contenu > .fiche-actions > .bouton-principal { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fiche-contenu > .fiche-actions > [hidden] { display: none; }
 }
 @container (max-width: 340px) {
   .champ-fiche { grid-template-columns: minmax(0, 1fr); }
@@ -888,7 +892,7 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .etat-neutre { background: transparent; color: var(--hz-texte-secondaire); border: 1px solid var(--hz-bordure); }
 .etat-alerte { background: var(--hz-alerte-fond); color: var(--hz-alerte); }
 .etat-gauche { align-self: flex-start; }
-.etat-bouton { font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.etat-bouton { border: 1px solid var(--hz-bordure-forte); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
 .etat-bouton:hover { border-color: var(--hz-texte-secondaire); }
 .bandeau {
   grid-area: bandeau; display: flex; align-items: center; gap: 12px; padding: 10px 16px;

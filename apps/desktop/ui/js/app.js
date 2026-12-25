@@ -283,7 +283,7 @@ const commands = buildCommands({
   place: goToPlace,
   page: (view) => showView(view),
   search: () => {
-    showView("secrets");
+    toSearch();
     vault.search.select();
   },
   vaults: () => vaultBar.vaults,
@@ -433,15 +433,23 @@ function menuItems() {
   const all = { label: t("actions.all"), icon: "menu", group: "", keys: comboText(shortcuts.of("actions")), run: () => actions.show() };
   if (!entry) {
     const items = rowItems().map((item) => ({ ...item, group: "" }));
+    // A step of « Bien démarrer », a secret of another vault: what a click does.
+    const click = items.length === 0 ? vault.primary() : null;
+    if (click) items.push({ label: click.label, icon: "fleche", group: "", run: click.run });
     return [...items.filter((item) => !item.danger), ...apart([all]), ...apart(items.filter((item) => item.danger))];
   }
   const why = !entry.trash && vault.readOnly(entry.locker) ? t("move.readOnlyHere") : "";
   const type = vault.typeIt;
+  // What the record puts first comes first here too; its other copies follow.
+  const primary = entry.trash ? null : vault.primary();
+  const first = /** @type {Record<string, string | undefined>} */ ({ password: "copyPassword", username: "copyUsername", totp: "copyTotp" })[primary?.field ?? ""];
+  const copies = some([...(first ? [first] : []), ...["restore", "copyPassword", "copyUsername", "copyTotp", "openSite"].filter((id) => id !== first)]);
+  if (primary && !first) copies.unshift({ label: primary.label, icon: "copier", group: "", run: primary.run });
   /** @type {PanelItem[]} */
   const organise = some(["edit", "favorite", "move", "history"]);
   if (why) organise.push({ label: t("common.move"), icon: "dossier", group: "", note: why, off: true, run: () => {} });
   if (type) organise.push({ label: t("autotype.button"), icon: "clavier", group: "", run: type });
-  return [...some(["restore", "copyPassword", "copyUsername", "copyTotp", "openSite"]), ...apart(organise), ...apart([all]), ...apart(some(["remove"]))];
+  return [...copies, ...apart(organise), ...apart([all]), ...apart(some(["remove"]))];
 }
 
 /** « Ajouter »: what can be put in the vault. @returns {PanelItem[]} */
@@ -1112,6 +1120,36 @@ const OF_SETTINGS = ["serveur", "organisation", "import"];
 /** The page shown was opened from the settings. */
 let fromSettings = false;
 
+/** Page left for the search, which Escape goes back to while the place shown is the same. @type {{ view: string, section?: string, fromSettings: boolean, filter: string } | null} */
+let searchedFrom = null;
+
+/** Shows the list for a search, from wherever one is. */
+function toSearch() {
+  const view = currentView();
+  // The history of a secret is wiped when it closes: nothing to go back to.
+  const at = ["secrets", "historique"].includes(view) ? searchedFrom : { view, section: SECTIONS[view]?.current, fromSettings, filter: vault.filter };
+  showView("secrets");
+  searchedFrom = at;
+}
+
+/** Back to the page the search was made from. @returns {boolean} */
+function leaveSearch() {
+  const at = searchedFrom;
+  if (!at || at.filter !== vault.filter) return false;
+  vault.clearSearch();
+  showView(at.view, at.section);
+  setFromSettings(at.fromSettings);
+  return true;
+}
+
+/** @param {boolean} on  The page shown goes back to the settings, and its arrow says so. */
+function setFromSettings(on) {
+  fromSettings = on;
+  const back = on ? t("header.backSettings") : t("header.back");
+  byId("bouton-retour").title = back;
+  byId("bouton-retour").setAttribute("aria-label", back);
+}
+
 /** Leaves a page: to the settings when it was opened from them, else to the list. */
 function leavePage() {
   if (fromSettings) showView("reglages", SECTIONS.reglages.current);
@@ -1136,10 +1174,8 @@ function showView(view, section) {
   }
   const page = view in PAGES;
   const from = currentView();
-  if (from !== view) fromSettings = OF_SETTINGS.includes(view) && (from === "reglages" || (fromSettings && OF_SETTINGS.includes(from)));
-  const back = fromSettings ? t("header.backSettings") : t("header.back");
-  byId("bouton-retour").title = back;
-  byId("bouton-retour").setAttribute("aria-label", back);
+  searchedFrom = null;
+  if (from !== view) setFromSettings(OF_SETTINGS.includes(view) && (from === "reglages" || (fromSettings && OF_SETTINGS.includes(from))));
   for (const v of ["secrets", ...Object.keys(PAGES)]) byId(`vue-${v}`).hidden = v !== view;
   // The other pages carry their title in their own column.
   byId("barre-page").hidden = !(view in SECTIONS) || view === "reglages";
@@ -1192,7 +1228,7 @@ for (const [id, view, section] of [
 }
 // The search is above every view: what is typed there on a page shows the list.
 vault.search.addEventListener("input", () => {
-  if (currentView() !== "secrets") showView("secrets");
+  if (currentView() !== "secrets") toSearch();
 });
 byId("bouton-nouveau").addEventListener("click", () => addMenu.show());
 
@@ -1298,7 +1334,7 @@ function listKey(ev) {
     // From the record, back to the list first; then the search is emptied; then one goes up.
     if (!typing) vault.search.focus();
     else if (vault.picked) vault.pickSeveral(false);
-    else if (!vault.clearSearch()) vault.up();
+    else if (!leaveSearch() && !vault.clearSearch()) vault.up();
   } else if (!typing && ev.key.length === 1 && !(button && ev.key === " ")) {
     // Typing anywhere searches: the character goes into the field, which has the focus now.
     vault.search.focus();

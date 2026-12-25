@@ -256,10 +256,10 @@
     </div>
 
     <!-- On a page in sections: back to the list, and the name of the page. -->
-    <header id="barre-page" class="barre-page" hidden>
+    <div id="barre-page" class="barre-page" hidden>
       <button data-i18n-attr="aria-label:header.back;title:header.back" id="bouton-retour" class="bouton bouton-icone bouton-discret" type="button" aria-label="Revenir aux secrets" title="Revenir aux secrets"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-retour"/></svg></button>
       <span id="barre-titre" class="barre-titre" aria-hidden="true"></span>
-    </header>
+    </div>
 
     <!-- The list, driven from the search field; what is chosen on the right. -->
     <main id="vue-secrets" class="vue vue-secrets" data-vue="secrets">
@@ -274,7 +274,7 @@
             <div class="recherche">
               <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
               <label data-i18n="lockers.filter" for="casiers-filtre" class="visuellement-cache">Nom du casier</label>
-              <input data-i18n-attr="placeholder:lockers.filter" id="casiers-filtre" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Nom du casier">
+              <input data-i18n-attr="placeholder:lockers.filter" id="casiers-filtre" type="text" role="combobox" aria-expanded="true" aria-controls="liste-secrets" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Nom du casier">
             </div>
             <button data-i18n="lockers.new" id="casiers-creer" class="bouton bouton-secondaire" type="button" hidden>Nouveau casier</button>
           </div>
