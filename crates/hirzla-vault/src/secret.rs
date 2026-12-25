@@ -4,7 +4,7 @@
 //! (§ 8.5, ADR 0067); the `folder` field and the folders of a locker to version 3 (§ 7.5,
 //! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use zeroize::Zeroizing;
 
@@ -1220,6 +1220,106 @@ pub fn merge(heads: &[SecretBody]) -> Result<SecretBody, CborError> {
         out.custom.clear();
     }
     Ok(out)
+}
+
+impl SecretBody {
+    /// The edit that creates a copy of the current state of this secret in another locker
+    /// (ADR 0103 § 3): every field but the folder, which belongs to its locker, every visible
+    /// element of the sets once, and the custom fields under new identifiers. Attachments are
+    /// left out: their content is sealed for this locker, see [`SecretBody::attachments`].
+    #[must_use]
+    pub fn copy_edit(&self) -> SecretEdit {
+        let mut add: Vec<(SetKind, SetValue)> = Vec::new();
+        for (k, set) in &self.sets {
+            if *k == SetKind::Attachments {
+                continue;
+            }
+            let first = add.len();
+            for v in set.visible() {
+                if !add[first..].iter().any(|(_, seen)| seen == v) {
+                    add.push((*k, v.clone()));
+                }
+            }
+        }
+        SecretEdit {
+            set: self
+                .fields
+                .iter()
+                .filter(|(f, _)| **f != Field::Folder)
+                .map(|(f, e)| (*f, e.value.clone()))
+                .collect(),
+            add,
+            set_custom: self
+                .custom
+                .values()
+                .filter_map(|e| e.value.clone().map(|c| (None, c)))
+                .collect(),
+            ..SecretEdit::default()
+        }
+    }
+
+    /// The visible attachments of the secret, each once.
+    #[must_use]
+    pub fn attachments(&self) -> Vec<&AttachmentRef> {
+        let mut out: Vec<&AttachmentRef> = Vec::new();
+        for v in self
+            .sets
+            .get(&SetKind::Attachments)
+            .into_iter()
+            .flat_map(OrSet::visible)
+        {
+            if let SetValue::Attachment(a) = v {
+                if !out.iter().any(|seen| seen.id == a.id) {
+                    out.push(a);
+                }
+            }
+        }
+        out
+    }
+
+    /// What identifies the writes this state comes from, the folder left aside: equal for two
+    /// states exactly when no field, set, custom field nor state was written between them. A
+    /// reseal or a compaction does not change it. Holds no value of the secret.
+    #[must_use]
+    pub fn writes(&self) -> SecretWrites {
+        let visible = |s: &OrSet| -> BTreeSet<Dot> {
+            s.elems
+                .iter()
+                .map(|e| e.dot)
+                .filter(|d| !s.removed.contains(d))
+                .collect()
+        };
+        SecretWrites {
+            fields: self
+                .fields
+                .iter()
+                .filter(|(f, _)| **f != Field::Folder)
+                .map(|(f, e)| (*f, e.stamp))
+                .collect(),
+            sets: self
+                .sets
+                .iter()
+                .map(|(k, s)| (*k, visible(s)))
+                .filter(|(_, dots)| !dots.is_empty())
+                .collect(),
+            custom: self
+                .custom
+                .iter()
+                .filter(|(_, e)| e.value.is_some())
+                .map(|(id, e)| (*id, e.stamp))
+                .collect(),
+            state: self.state,
+        }
+    }
+}
+
+/// See [`SecretBody::writes`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SecretWrites {
+    fields: BTreeMap<Field, Stamp>,
+    sets: BTreeMap<SetKind, BTreeSet<Dot>>,
+    custom: BTreeMap<Id16, Stamp>,
+    state: (SecretState, Stamp),
 }
 
 /// A change to apply to a secret.

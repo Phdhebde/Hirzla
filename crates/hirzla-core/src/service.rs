@@ -247,6 +247,14 @@ fn to_field_value(v: ApiValue) -> FieldValue {
     }
 }
 
+/// Order of lockers in a list to choose from: by name without case, then identifier.
+pub(crate) fn by_name(a: (&str, &Id16), b: (&str, &Id16)) -> std::cmp::Ordering {
+    a.0.chars()
+        .flat_map(char::to_lowercase)
+        .cmp(b.0.chars().flat_map(char::to_lowercase))
+        .then(a.1.cmp(b.1))
+}
+
 impl Core {
     /// A core for `config`, locked.
     #[must_use]
@@ -1078,13 +1086,8 @@ impl Core {
     /// active folders. The personal locker first, then the vault's other lockers, then the
     /// shared lockers whose name is readable and where the member writes.
     fn save_targets(&mut self) -> Result<Reply, ErrorReply> {
-        let by_name = |a: &SaveTarget, b: &SaveTarget| {
-            a.name
-                .chars()
-                .flat_map(char::to_lowercase)
-                .cmp(b.name.chars().flat_map(char::to_lowercase))
-                .then(a.locker.cmp(&b.locker))
-        };
+        let by_name =
+            |a: &SaveTarget, b: &SaveTarget| by_name((&a.name, &a.locker), (&b.name, &b.locker));
         let vault = self.vault()?;
         let mut own = Vec::new();
         for l in vault.lockers() {

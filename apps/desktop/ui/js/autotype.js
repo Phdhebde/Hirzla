@@ -5,7 +5,7 @@
 // user asked not to be warned for that application.
 
 import { api } from "./api.js";
-import { announce, asApiError, byId, fillText, h, icon, showError } from "./dom.js";
+import { announce, asApiError, byId, fillText, h, showError } from "./dom.js";
 import { t } from "./i18n.js";
 
 /** @typedef {import("./api.js").TypedWhat} TypedWhat */
@@ -55,17 +55,14 @@ export class AutoType {
   }
 
   /**
-   * The button of a record, or null when typing is not available or nothing can be typed.
+   * What a record types when asked, or null when typing is not available or nothing can be typed.
    * @param {SecretRef} ref
    * @param {string} title
    * @param {TypedWhat[]} offered
-   * @returns {HTMLElement | null}
+   * @returns {(() => void) | null}
    */
-  button(ref, title, offered) {
-    if (!available || offered.length === 0) return null;
-    const b = h("button", { class: "bouton bouton-secondaire", type: "button" }, [icon("clavier"), t("autotype.button")]);
-    b.addEventListener("click", () => this.open(ref, title, offered));
-    return b;
+  offer(ref, title, offered) {
+    return available && offered.length > 0 ? () => this.open(ref, title, offered) : null;
   }
 
   /**

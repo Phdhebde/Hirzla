@@ -43,6 +43,12 @@ noyau ; sous Windows et macOS, le noyau les reçoit lui-même du système.
 | `src-tauri/capabilities/main.json` | Ce que la fenêtre peut appeler : les commandes de l'application, rien d'autre. |
 | `tests/mock-core.js`, `scripts/captures.mjs` | Faux noyau et captures d'écran (jamais embarqués). |
 
+## Interface
+
+La barre latérale mène à tous les lieux du coffre, la liste est au centre, la fiche ou le
+formulaire à droite. L'emplacement de chaque fonction est dans `docs/interface/inventaire.md`,
+les partis pris dans `docs/interface/decisions.md`.
+
 ## Construire et tester
 
 Sous Linux, il faut WebKitGTK 4.1 et GTK 3 :
@@ -91,7 +97,8 @@ versionnés : la construction ne les régénère pas.
 ## Clavier
 
 La recherche garde le clavier : on tape pour chercher, les flèches choisissent une ligne, Entrée
-fait l'action écrite en bas à droite. Sur macOS, Cmd remplace Ctrl.
+fait l'action principale de la fiche : copier le mot de passe, puis, sur une seconde
+pression, le code TOTP s'il y en a un. Sur macOS, Cmd remplace Ctrl.
 
 | Touche | Action |
 | --- | --- |
@@ -100,6 +107,7 @@ fait l'action écrite en bas à droite. Sur macOS, Cmd remplace Ctrl.
 | Ctrl+K | Actions sur la ligne choisie, avec leurs raccourcis (aussi par un clic droit) |
 | Ctrl+I, Ctrl+Maj+O, Ctrl+Maj+V | Copier l'identifiant, copier le code TOTP, révéler |
 | Ctrl+E, Ctrl+Maj+M, Ctrl+D, Ctrl+Maj+H | Modifier, déplacer, favori, historique |
+| Ctrl+Z, Ctrl+Maj+A | Sortir de la corbeille ce qui vient d'y être mis, choisir plusieurs secrets |
 | Ctrl+N, Alt+D | Nouveau secret, nouveau dossier |
 | Alt+C, Alt+F, Alt+T, Alt+B | Casiers, favoris, tous les secrets, corbeille |
 | Ctrl+G, Alt+S, Alt+O, Alt+I, Ctrl+virgule | Générateur, serveur, organisation, import, réglages |

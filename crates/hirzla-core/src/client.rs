@@ -24,6 +24,7 @@ use crate::proto::{read_frame, write_frame, ErrorCode, ErrorReply, FrameError, R
 use crate::selfmode::proto::{SelfCode, SelfReply, SelfRequest};
 use crate::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use crate::totp::proto::{TotpReply, TotpRequest};
+use crate::transfer::proto::{TransferReply, TransferRequest};
 use crate::transport::{self, Connection, Endpoint, TransportError};
 
 /// Errors of the client. They carry no secret.
@@ -312,6 +313,21 @@ impl Client {
         self.exchange(
             |id| request.encode(id),
             |frame| OrgReply::decode(request.op(), frame),
+        )
+    }
+
+    /// Sends one transfer request (`docs/api-locale.md` § 30) and waits for its reply. The
+    /// inner result carries the core's refusal.
+    ///
+    /// # Errors
+    /// A transport or protocol error.
+    pub fn call_transfer(
+        &mut self,
+        request: &TransferRequest,
+    ) -> Result<Result<TransferReply, ServerCode>, ClientError> {
+        self.exchange(
+            |id| request.encode(id),
+            |frame| TransferReply::decode(request.op(), frame),
         )
     }
 

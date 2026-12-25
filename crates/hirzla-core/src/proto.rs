@@ -25,7 +25,8 @@ pub const PROTOCOL_VERSION: u64 = 23;
 /// belong to families of operations with their own code ranges. Version 18 carries the
 /// organisation policy (operations 200 to 205, `crate::org`). Version 20 adds the refusal
 /// [`ErrorCode::PasswordTooShort`]. Version 21 carries the application links of a secret.
-/// Version 22 reads the whole organisation policy (operation 206). Version 23 adds `Search`.
+/// Version 22 reads the whole organisation policy (operation 206). Version 23 adds `Search` and
+/// moves secrets to another locker (operations 210 and 211).
 pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;

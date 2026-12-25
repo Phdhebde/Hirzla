@@ -21,7 +21,9 @@ import { t } from "./i18n.js";
  * @typedef {{ locker: string, id: string, kind: string, title: string, username: string | null,
  *   hosts: string[], tags: string[], favorite: boolean, trash: boolean }} Entry
  * @typedef {{ id: string, name: string, personal: boolean }} Locker
- * @typedef {{ entries: Entry[], lockers: Locker[], suggested?: boolean }} Listing  `suggested`: near spellings only
+ * @typedef {{ entries: Entry[], lockers: Locker[], suggested?: boolean }} Listing
+ *   `suggested`: nothing matches what was typed, the entries only come close to it (a typing
+ *   mistake). Absent from a core without the tolerant search, which counts as false.
  * @typedef {{ locker: string, folders: { id: string, name: string, parent: string | null }[],
  *   placements: [string, string][] }} FolderTree
  * @typedef {{ locker: string, id: string }} SecretRef
@@ -165,6 +167,17 @@ function toApiError(e) {
  *   algorithm: "SHA-1" | "SHA-256" | "SHA-512", issuer: string | null }} TotpCode
  */
 
+/**
+ * Moving secrets between lockers (ADR 0103): what each destination means, then what was done.
+ * @typedef {{ id: string, fingerprint: string, name: string | null }} Reader
+ * @typedef {{ locker: string, name: string, personal: boolean, shared: boolean,
+ *   folders: { id: string, name: string, parent: string | null }[], refusal: string | null, message: string | null,
+ *   gains: Reader[], loses: Reader[], stays: string[] }} TransferTarget
+ * @typedef {{ targets: TransferTarget[], blocked: { id: string, code: string, message: string }[] }} TransferPreview
+ * @typedef {{ results: { id: string, outcome: "moved" | "kept" | "refused", new_id: string | null,
+ *   code: string | null, message: string | null }[], links_left: number }} TransferReport
+ */
+
 export const api = {
   /** @returns {Promise<Status>} */
   status: () => call("app_status"),
@@ -234,6 +247,10 @@ export const api = {
   deleteFolder: (locker, folder) => call("delete_folder", { locker, folder }),
   /** @param {SecretRef} target @param {string | null} folder @returns {Promise<void>} */
   moveSecret: (target, folder) => call("move_secret", { target, folder }),
+  /** Where secrets of a locker can go, and who would read them there (ADR 0103). @param {string} from @param {string[]} ids @returns {Promise<TransferPreview>} */
+  transferPreview: (from, ids) => call("transfer_preview", { from, ids }),
+  /** @param {string} from @param {string[]} ids @param {string} to @param {string | null} folder @returns {Promise<TransferReport>} */
+  transferSecrets: (from, ids, to, folder) => call("transfer_secrets", { from, ids, to, folder }),
   // TOTP codes (local API version 13).
   /** @param {SecretRef} target @returns {Promise<TotpCode>} */
   totpCode: (target) => call("totp_code", { target }),

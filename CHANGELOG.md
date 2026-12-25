@@ -8,6 +8,23 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [Non publié]
+
+### Application de bureau
+
+- **Nouvelle présentation** (HIR-88). Une barre latérale montre les casiers, leurs dossiers, la
+  corbeille et les réglages. La fiche a un seul bouton principal : copier le mot de passe, puis le
+  code TOTP. Le menu « … » ne garde que les actions courantes, Ctrl+K donne toujours la liste
+  complète. Tous les raccourcis existants gardent leur touche.
+- **Premier lancement en deux étapes** : le mot de passe maître, puis la reprise de vos mots de
+  passe. Le kit de recouvrement a sa propre page, rappelée dans la barre latérale tant qu'il n'est
+  pas créé.
+- **Déplacer un secret vers un autre casier** (HIR-87, ADR 0103), un ou plusieurs à la fois. La
+  fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
+- La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
+  choisir plusieurs secrets.
+- Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la

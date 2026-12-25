@@ -22,6 +22,8 @@ const COMMANDS: &[&str] = &[
     "folder_trees",
     "create_folder",
     "move_secret",
+    "transfer_preview",
+    "transfer_secrets",
     "enrol_start",
     "invitation_take",
     "invitation_server",

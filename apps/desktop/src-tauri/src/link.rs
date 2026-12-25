@@ -29,6 +29,7 @@ use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::{SelfCode, SelfOp, SelfReply, SelfRequest};
 use hirzla_core::server_mode::proto::{ServerCode, ServerOp, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
+use hirzla_core::transfer::proto::{TransferReply, TransferRequest};
 use hirzla_core::transport::Endpoint;
 use hirzla_keystore::platform::HardeningReport;
 
@@ -208,6 +209,12 @@ fn is_idempotent_connection(request: &ConnectionRequest) -> bool {
 /// Folder requests that may be sent again: only the tree, which changes nothing.
 fn is_idempotent_folder(request: &FolderRequest) -> bool {
     matches!(request, FolderRequest::Tree { .. })
+}
+
+/// Transfer requests that may be sent again: only the preview. A move sent twice could copy
+/// a secret twice.
+fn is_idempotent_transfer(request: &TransferRequest) -> bool {
+    matches!(request, TransferRequest::Preview { .. })
 }
 
 /// TOTP requests that may be sent again: only a code, which changes nothing.
@@ -426,6 +433,23 @@ impl CoreLink {
         )
     }
 
+    /// Sends one transfer request (`docs/api-locale.md` § 30, version 23). Only the preview,
+    /// which changes nothing, is sent again on a new connection.
+    ///
+    /// # Errors
+    /// [`DesktopError`]; a refusal of the core through [`DesktopError::from_transfer`].
+    pub fn call_transfer(
+        &mut self,
+        request: &TransferRequest,
+    ) -> Result<TransferReply, DesktopError> {
+        self.exchange(
+            is_idempotent_transfer(request),
+            |c| c.call_transfer(request),
+            |code| *code == ServerCode::General(ErrorCode::Unauthorized),
+            DesktopError::from_transfer,
+        )
+    }
+
     /// Sends one TOTP request (`docs/api-locale.md` § 22, version 13), with the same
     /// reconnection rule as [`CoreLink::call`]: only a code, which changes nothing, is asked
     /// again.
@@ -597,6 +621,16 @@ mod tests {
         assert!(!is_idempotent_folder(&FolderRequest::Delete {
             locker,
             folder: id
+        }));
+        assert!(is_idempotent_transfer(&TransferRequest::Preview {
+            from: locker,
+            secrets: vec![id],
+        }));
+        assert!(!is_idempotent_transfer(&TransferRequest::Transfer {
+            from: locker,
+            secrets: vec![id],
+            to: id,
+            folder: None,
         }));
         assert!(is_idempotent_totp(&TotpRequest::Code {
             locker,
