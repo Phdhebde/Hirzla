@@ -84,6 +84,9 @@ passe : c'est accepté, deviner davantage afficherait Hirzla sur des champs sans
   propres styles.
 - Il réagit seulement à un clic que le navigateur marque comme réel (`isTrusted`). Il envoie
   alors un message fixe, sans donnée, au script d'arrière-plan.
+- Avant d'afficher l'étiquette, il demande au même script, par un autre message fixe, si le mode
+  est toujours activé et quel raccourci afficher : une page n'a pas accès à ce raccourci. Ni
+  l'hôte natif ni le noyau ne sont interrogés. (Précision du 2026-12-25, HIR-96.)
 
 **Au clavier**, le chemin est le raccourci de l'extension (`Alt+Maj+H`, modifiable dans le
 navigateur), affiché dans le signal. Il ouvre la même fenêtre sans passer par la page. Aucune

@@ -20,8 +20,8 @@ import { bindDestination } from './lib/destination.js';
 import { choices, entryRow, matches, moveWithArrows } from './lib/rows.js';
 import { fillWith, formatList, localizePage, plural, t } from './lib/i18n.js';
 import { messageFor } from './lib/decide.js';
-import { ORIGINS } from './lib/passkey.js';
-import { injectOpenTabs, passkeyModeOn, registerScripts, unregisterScripts } from './lib/passkey-mode.js';
+import { createGuard } from './lib/guard.js';
+import { disable, enable, markOffered, modeOn, permissionGranted, readState, reconcile, requestMode, signalSupported } from './lib/modes.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,8 +35,19 @@ let pending = null;
 let destination = () => null;
 /** Whether the host and the core answer; without them the generator has nothing to call. */
 let reachable = true;
-/** Whether the passkey mode is on, as last read. */
-let passkeysOn = false;
+/** Whether each mode is on, as last read. */
+const on = { passkeys: false, signal: false };
+/** Whether the permission of the modes is granted, as last read: a click cannot wait for it. */
+let granted = false;
+/** The signal opens this popup itself: not offered to browsers that do not let it. */
+const signalPossible = signalSupported();
+/** The rules of a popup opened by the signal of a page (ADR 0104 § 5). */
+const guard = createGuard({ onChange: showHold });
+/** The background script's answer; without a clear one in time, the rules apply. */
+const opening = Promise.race([
+  api.runtime.sendMessage({ popup: 'opened' }).catch(() => null),
+  new Promise((resolve) => setTimeout(() => resolve(null), 1000)),
+]).then((reply) => guard.opened(reply));
 /** The logins of the page, as last listed. */
 let entries = [];
 /** Whether the login is being filled: a second Enter does not ask for it twice. */
@@ -51,6 +62,7 @@ const VIEWS = {
   save: () => t('save_heading'),
   generator: () => t('generator_heading'),
   passkeys: () => t('passkeys_heading'),
+  signal: () => t('signal_heading'),
 };
 
 /** Refusals that say nothing wrong happened: the vault only waits to be created or opened. */
@@ -75,7 +87,18 @@ function say(code, alert = true) {
  */
 function showTools() {
   show('generator-row', reachable);
-  show('passkeys-row', reachable || passkeysOn);
+  show('passkeys-row', reachable || on.passkeys);
+  show('signal-row', (signalPossible && reachable) || on.signal);
+}
+
+/** The actions that confirm something show that they do nothing yet. */
+function showHold() {
+  const held = guard.held;
+  document.body.classList.toggle('held', held);
+  for (const b of document.querySelectorAll('.entry, #save-submit, #gen-use')) {
+    if (held) b.setAttribute('aria-disabled', 'true');
+    else b.removeAttribute('aria-disabled');
+  }
 }
 
 /** The screen shown now. */
@@ -119,7 +142,7 @@ function goBack() {
     return;
   }
   go('home');
-  $({ save: 'propose', generator: 'open-generator', passkeys: 'open-passkeys' }[from])?.focus();
+  $({ save: 'propose', generator: 'open-generator', passkeys: 'open-passkeys', signal: 'open-signal' }[from])?.focus();
 }
 
 function sayText(text) {
@@ -141,7 +164,7 @@ function showKeys() {
 }
 
 async function fill(entry) {
-  if (filling) return;
+  if (filling || guard.blocked()) return;
   filling = true;
   const r = await fillForTab(tab, entry);
   filling = false;
@@ -163,7 +186,9 @@ function renderEntries() {
     }),
   );
   show('no-match', entries.length > 0 && found.length === 0);
-  choose($('entries').querySelector('button'));
+  // Opened by the signal, no row is chosen until the user types or takes the arrows.
+  choose(guard.guarded && query === '' ? null : $('entries').querySelector('button'));
+  showHold();
 }
 
 /** The vault's state as the popup knows it: `null` when the core did not answer. */
@@ -236,8 +261,22 @@ function closeSaveForm() {
   $('save').reset();
 }
 
-async function refresh() {
-  const r = await listForTab(tab);
+/**
+ * Proposes the signal, once (ADR 0104 § 6): when the vault can be read, so that opening it
+ * stays the only thing asked until then.
+ */
+async function offerSignal() {
+  if (!signalPossible || on.signal || (await readState()).offered) return;
+  show('offer');
+  await markOffered();
+}
+
+function closeOffer() {
+  show('offer', false);
+}
+
+async function refresh({ first = false } = {}) {
+  const [r] = await Promise.all([listForTab(tab), first ? opening : null]);
   origin = r.origin ?? null;
   vaults = r.vaults ?? [];
   // A locked vault is never asked: it is named, and opened in the application.
@@ -291,37 +330,63 @@ async function refresh() {
   showKeys();
   // The first match takes the focus: Enter fills it, as a click would. Typing goes to the
   // search field (see `onKey`).
-  (some ? chosen : $('propose'))?.focus();
+  // Opened by the signal, nothing takes it: an Enter meant for the page fills nothing.
+  if (!first || !guard.guarded) (some ? chosen : $('propose'))?.focus();
   if (!some) sayText(messageFor('not_found'));
 }
 
-function showPasskeys(on) {
-  passkeysOn = on;
+/** The texts of each mode's screen, by state. */
+const MODE_TEXTS = {
+  passkeys: {
+    state: () => t(on.passkeys ? 'passkeys_on' : 'passkeys_off'),
+    short: () => t(on.passkeys ? 'passkeys_short_on' : 'passkeys_short_off'),
+    failed: () => t('passkeys_failed'),
+  },
+  signal: {
+    state: () => t(on.signal ? 'signal_on' : 'signal_off'),
+    short: () => t(on.signal ? 'signal_short_on' : 'signal_short_off'),
+    failed: () => t('signal_failed'),
+  },
+};
+
+function showMode(mode) {
   showTools();
-  $('passkeys-toggle').textContent = t(on ? 'passkeys_disable' : 'passkeys_enable');
-  $('passkeys-toggle').dataset.on = String(on);
-  $('passkeys-toggle').classList.toggle('primary', !on);
-  $('passkeys-state').textContent = t(on ? 'passkeys_on' : 'passkeys_off');
-  $('passkeys-short').textContent = t(on ? 'passkeys_short_on' : 'passkeys_short_off');
-  show('passkeys-help', !on);
+  const toggle = $(`${mode}-toggle`);
+  toggle.textContent = t(on[mode] ? 'passkeys_disable' : 'passkeys_enable');
+  toggle.classList.toggle('primary', !on[mode]);
+  $(`${mode}-state`).textContent = MODE_TEXTS[mode].state();
+  $(`${mode}-short`).textContent = MODE_TEXTS[mode].short();
+  show(`${mode}-help`, !on[mode]);
 }
 
-async function togglePasskeys() {
-  const button = $('passkeys-toggle');
-  button.disabled = true;
-  const wasOn = await passkeyModeOn();
-  if (wasOn) {
-    await unregisterScripts();
-    await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
-  } else {
-    // The background script does the same as soon as the permission is granted, in case
-    // the browser's prompt closed this popup.
-    await registerScripts();
-    await injectOpenTabs();
+async function readModes() {
+  granted = await permissionGranted();
+  for (const mode of Object.keys(MODE_TEXTS)) {
+    on[mode] = await modeOn(mode);
+    showMode(mode);
   }
-  const on = await passkeyModeOn();
-  showPasskeys(on);
-  if (!wasOn && !on) sayText(t('passkeys_failed'));
+}
+
+/**
+ * Turns a mode on. The permission is asked first, in the click itself: browsers only show
+ * their prompt for a user gesture. Refused, nothing changes.
+ */
+async function turnOn(mode, button) {
+  const asked = requestMode(mode, granted);
+  button.disabled = true;
+  // The background script does the same as soon as the permission is granted, in case the
+  // browser's prompt closed this popup.
+  const accepted = await asked.catch(() => false);
+  if (accepted) await enable(mode);
+  await readModes();
+  button.disabled = false;
+  if (accepted && !on[mode]) sayText(MODE_TEXTS[mode].failed());
+}
+
+async function turnOff(mode, button) {
+  button.disabled = true;
+  await disable(mode);
+  await readModes();
   button.disabled = false;
 }
 
@@ -354,13 +419,13 @@ async function openGenerator(slide) {
   await draw();
 }
 
-function openPasskeys(slide) {
-  go('passkeys', slide);
-  $('passkeys-toggle').focus();
+function openMode(mode, slide) {
+  go(mode, slide);
+  $(`${mode}-toggle`).focus();
 }
 
 /** The actions with a key of their own, with Alt; the letter is the one of the key cap. */
-const SHORTCUTS = { KeyE: 'propose', KeyG: 'open-generator', KeyK: 'open-passkeys', KeyL: 'lock' };
+const SHORTCUTS = { KeyE: 'propose', KeyG: 'open-generator', KeyK: 'open-passkeys', KeyS: 'open-signal', KeyL: 'lock' };
 
 function onKey(ev) {
   if (ev.isComposing) return;
@@ -395,6 +460,11 @@ function onKey(ev) {
 
 async function main() {
   localizePage(document);
+  showHold();
+  // Before every other listener: a press that began too early confirms nothing.
+  for (const type of ['keydown', 'keyup', 'pointerdown', 'pointerup']) {
+    window.addEventListener(type, (ev) => guard[type](ev), true);
+  }
   const mac = /mac/i.test(navigator.platform);
   for (const k of document.querySelectorAll('kbd[data-key]')) k.textContent = `${mac ? '⌥' : 'Alt '}${k.dataset.key}`;
   document.addEventListener('keydown', onKey);
@@ -415,7 +485,7 @@ async function main() {
 
   $('save').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    if (!pending) return;
+    if (!pending || guard.blocked()) return;
     const vault = chosenVault();
     const { origin: to, password, generated } = pending;
     $('save-submit').disabled = true;
@@ -445,7 +515,8 @@ async function main() {
   $('save-cancel').addEventListener('click', goBack);
 
   $('open-generator').addEventListener('click', (ev) => openGenerator(ev.detail > 0));
-  $('open-passkeys').addEventListener('click', (ev) => openPasskeys(ev.detail > 0));
+  $('open-passkeys').addEventListener('click', (ev) => openMode('passkeys', ev.detail > 0));
+  $('open-signal').addEventListener('click', (ev) => openMode('signal', ev.detail > 0));
   $('gen').addEventListener('click', draw);
   $('gen-symbols').addEventListener('change', draw);
   // The length follows the cursor; a password is only asked when it stops.
@@ -461,6 +532,7 @@ async function main() {
   });
 
   $('gen-use').addEventListener('click', async (ev) => {
+    if (guard.blocked()) return;
     const password = $('gen-value').textContent;
     const r = await prepareGeneratedForTab(tab);
     if (!r.ok) return say(r.error);
@@ -474,19 +546,18 @@ async function main() {
     window.close();
   });
 
-  $('passkeys-toggle').addEventListener('click', () => {
-    // The permission is asked first, in the click itself: browsers only show their prompt
-    // for a user gesture.
-    if ($('passkeys-toggle').dataset.on !== 'true') {
-      api.permissions
-        .request({ origins: ORIGINS })
-        .then((granted) => (granted ? togglePasskeys() : showPasskeys(false)))
-        .catch(() => showPasskeys(false));
-    } else {
-      togglePasskeys();
-    }
+  for (const mode of Object.keys(MODE_TEXTS)) {
+    const toggle = $(`${mode}-toggle`);
+    toggle.addEventListener('click', () => (on[mode] ? turnOff(mode, toggle) : turnOn(mode, toggle)));
+  }
+  $('offer-enable').addEventListener('click', async () => {
+    await turnOn('signal', $('offer-enable'));
+    if (on.signal) closeOffer();
   });
-  showPasskeys(await passkeyModeOn());
+  $('offer-later').addEventListener('click', closeOffer);
+  // A request once refused, or a permission taken back, leaves no state behind.
+  await reconcile();
+  await readModes();
 
   $('lock').addEventListener('click', async () => {
     const r = await lockVault();
@@ -494,7 +565,10 @@ async function main() {
     await refresh();
   });
 
-  await refresh();
+  await refresh({ first: true });
+  // Drawn: the delay of a popup opened by the signal starts now.
+  requestAnimationFrame(() => guard.shown());
+  if (!$('propose-row').hidden) await offerSignal();
 }
 
 main().catch(() => say('inject'));

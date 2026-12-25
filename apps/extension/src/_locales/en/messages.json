@@ -175,12 +175,64 @@
       }
     }
   },
+  "signal_heading": {
+    "message": "Signal in pages",
+    "description": "Heading of the signal section of the popup."
+  },
+  "signal_use": {
+    "message": "Use Hirzla",
+    "description": "Label shown in a web page beside a sign-in field; a click opens the popup."
+  },
+  "signal_hide": {
+    "message": "Hide on this page",
+    "description": "Button (icon) of the label in a web page, label and tooltip."
+  },
+  "signal_icon": {
+    "message": "Click the Hirzla icon",
+    "description": "Shown in the label when the browser did not open the popup: the icon is the one in the browser toolbar."
+  },
+  "signal_offer": {
+    "message": "Show Hirzla on sign-in pages",
+    "description": "Title of the proposal, shown once."
+  },
+  "signal_later": {
+    "message": "Later",
+    "description": "Button: not now."
+  },
+  "signal_on": {
+    "message": "On: “Use Hirzla” appears beside sign-in fields.",
+    "description": "State of the signal: on."
+  },
+  "signal_off": {
+    "message": "Off: nothing is shown in pages.",
+    "description": "State of the signal: off."
+  },
+  "signal_short_on": {
+    "message": "On",
+    "description": "State of the signal, in one word, beside the action."
+  },
+  "signal_short_off": {
+    "message": "Off",
+    "description": "State of the signal, in one word, beside the action."
+  },
+  "signal_help": {
+    "message": "“Use Hirzla” appears beside the sign-in field and opens this window. To recognise these fields, Hirzla must see the pages: the browser will ask you for access to all https sites.",
+    "description": "Why the signal asks for a browser permission."
+  },
+  "signal_never": {
+    "message": "Hirzla will never ask for your master password in a web page.",
+    "description": "Rule against phishing, under the proposal and the setting."
+  },
+  "signal_failed": {
+    "message": "The signal could not be turned on.",
+    "description": "The signal could not be turned on."
+  },
   "passkeys_heading": {
     "message": "Passkeys",
     "description": "Heading of the passkey section of the popup."
   },
   "passkeys_off": {
-    "message": "Off: Hirzla reads no page.",
+    "message": "Off: Hirzla does not offer its passkeys on sites.",
     "description": "State of the passkey mode: off."
   },
   "passkeys_on": {

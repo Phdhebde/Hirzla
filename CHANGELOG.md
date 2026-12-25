@@ -8,6 +8,18 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [Non publié]
+
+### Extension de navigateur
+
+- **Signal « Utiliser Hirzla » dans les pages de connexion** (HIR-96, ADR 0104), désactivé par
+  défaut et proposé une fois. L'étiquette, près du champ de connexion, ouvre la fenêtre de
+  l'extension. Elle ne montre ni compte ni état du coffre, et ne remplit rien. Chrome, Edge ou
+  Brave 127, Firefox 149 au moins.
+- Le signal et les clés d'accès s'activent séparément. Une extension dont les clés d'accès sont
+  activées les garde à la mise à jour.
+- Nouvelle permission `storage`, pour trois réglages (oui ou non) : ni site, ni compte.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la

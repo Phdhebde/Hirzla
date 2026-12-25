@@ -79,6 +79,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Enregistrer l'identifiant saisi dans une page | Disponible (v1.0) | Jamais de remplacement d'un identifiant existant |
 | Générateur de l'extension | Disponible (v1.0) | Longueur et symboles seulement |
 | Clés d'accès (passkeys) | Disponible (v1.2) | Désactivées par défaut ; ES256 ou Ed25519 |
+| Signal « Utiliser Hirzla » dans les pages de connexion | Prochaine version | Désactivé par défaut ; un clic ouvre la fenêtre de l'extension, sans rien remplir |
 | Identifiants et clés d'accès de chaque coffre ouvert | Disponible (v2.1, notes 2.0) | |
 | Identifiants des casiers partagés proposés au remplissage | Disponible (v2.2) | |
 | Choix du casier et du dossier à l'enregistrement (identifiant et clé d'accès) | Disponible (v2.3) | |
