@@ -83,10 +83,22 @@ et 175, dans la plage réservée. Le détail sera écrit dans `api-locale.md` av
 
 ## Points à vérifier sur un téléphone réel, avant de coder
 
+Un essai se fait **avec Google Authenticator et Microsoft Authenticator installés** : les deux
+peuvent se proposer pour le même code.
+
 1. L'appareil photo du Pixel propose-t-il Hirzla pour `otpauth:` et `otpauth-migration:`, sans
    `BROWSABLE` ? C'est aussi l'essai en attente de l'ADR 0098 (HIR-78).
 2. Que fait iOS de `otpauth:` quand Hirzla et Mots de passe sont installés ?
 3. L'appareil photo garde-t-il un historique des codes lus ?
+
+### Repli : un bouton « Scanner » dans Hirzla
+
+Demandé par le mainteneur le 2026-12-25 : une autre application d'authentification ne doit pas
+prendre la main. Android laisse choisir l'application, mais un choix « Toujours » fait autrefois,
+ou l'appareil photo lui-même, peut désigner une autre. **Si l'essai 1 ne laisse pas choisir Hirzla
+simplement, Hirzla lit le code elle-même**, depuis la fiche du secret : aucune autre application
+ne reçoit alors la graine. Il faut la permission de caméra et une bibliothèque de lecture de QR,
+qui voit la graine. Le choix de cette bibliothèque complétera cet ADR avant tout code.
 
 ## Conséquences
 
@@ -106,8 +118,8 @@ et 175, dans la plage réservée. Le détail sera écrit dans `api-locale.md` av
 ## Alternatives écartées
 
 - **ZXing ou ML Kit dans Hirzla** : dépendance d'image qui verrait la graine et permission de
-  caméra ; ML Kit dépend des services Google (ADR 0080 § 7, ADR 0081). À revoir si le point 1
-  échoue : c'est le seul autre chemin sans copier-coller.
+  caméra ; ML Kit dépend des services Google (ADR 0080 § 7, ADR 0081). Retenu
+  seulement comme repli, avec une bibliothèque sans service de Google.
 - **Lire une capture d'écran** : la capture reste dans la photothèque, souvent sauvegardée en
   ligne.
 - **Passer par une page web qui convertit l'export** : la graine partirait chez un tiers.
