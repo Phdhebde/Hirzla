@@ -73,9 +73,15 @@ plus que la fenêtre habituelle.**
 - Un résultat montre le nom, l'identifiant et le casier, jamais une valeur secrète. Il n'y a
   pas de bouton pour afficher un mot de passe dans ce format.
 - Elle s'ouvre et se ferme sans animation.
-- Si la fenêtre de Hirzla est **déjà visible**, le raccourci la ramène au premier plan sans
-  changer sa taille ni quitter une saisie en cours. Il ne met le champ de recherche en focus
-  que si aucun dialogue ni formulaire n'est ouvert.
+- Si la grande fenêtre est **au premier plan**, le raccourci ne change ni sa taille ni une
+  saisie en cours. Il ne met le champ de recherche en focus que si aucun dialogue ni formulaire
+  n'est ouvert.
+- Si une **autre application est au premier plan**, le raccourci ouvre toujours la petite
+  fenêtre, même quand la grande est ouverte derrière, sur un autre bureau ou en plein écran. La
+  grande se ferme alors, comme par son bouton de fermeture. **Exception** : si une saisie, un
+  dialogue, un import ou la création d'un coffre y est en cours, le raccourci ramène à elle, pour
+  ne rien perdre (règle modifiée le 2026-12-25 après un premier essai, voir « Précisions du
+  code »).
 
 ### 3. Copier et revenir
 
@@ -192,8 +198,16 @@ notification » du site.
 - Une connexion sans mot de passe et une clé d'accès n'ont rien à copier ici : la fenêtre reste
   et le dit, plutôt que de copier un autre champ.
 - Sans zone de notification, le raccourci ramène seulement la grande fenêtre au premier plan.
-- Une fenêtre masquée alors qu'elle était en plein écran revient en grand format : elle ne peut
-  pas changer de taille dans cet état.
+- **Grande fenêtre ouverte ailleurs** : la première version la ramenait au premier plan. Sur un
+  Mac où elle était en plein écran sur un autre bureau, le raccourci changeait de bureau au lieu
+  d'ouvrir la petite fenêtre. Le mainteneur a demandé le 2026-12-25 que la petite fenêtre
+  s'ouvre toujours quand une autre application est au premier plan.
+- Seule la page sait si une saisie est en cours : l'application le lui demande par `quick_watch`,
+  et elle répond par `quick_window`. Sans réponse en 0,4 s, la grande fenêtre revient au premier
+  plan. La réponse ne contient aucun texte saisi.
+- Une fenêtre en plein écran le quitte avant d'être masquée ou réduite, ce qui prend environ une
+  seconde sous macOS : le système arrête une application qui change le cadre de sa fenêtre avant
+  la fin. Si elle ne le quitte pas, elle reste comme elle est.
 - Sous macOS, quand le raccourci est actif, **Hirzla quitte le Dock dès que sa grande fenêtre est
   fermée** et y revient avec elle ; l'icône de la barre des menus reste. Sans cela, macOS quitte
   l'application en plein écran pour montrer la petite fenêtre sur un autre bureau.
@@ -202,7 +216,10 @@ notification » du site.
 **Essayé sur un Mac le 2026-12-25**, avec un coffre jetable et des touches simulées : ouverture
 en moins de 0,2 s, déverrouillage, recherche, Échap, second appui et perte du focus ; le clavier
 revient à l'application précédente, y compris en plein écran ; « Ouvrir Hirzla » rend à la
-fenêtre sa place et sa taille. **Restent à essayer** : coller après une copie, plusieurs écrans,
+fenêtre sa place et sa taille. Grande fenêtre ouverte derrière une autre application, en plein
+écran sur un autre bureau, ou fermée depuis le plein écran : la petite s'ouvre en 0,2 à 0,6 s sur
+le bureau où l'on travaille. Le retour à la grande pendant une saisie est vérifié dans la page,
+pas avec de vraies fenêtres. **Restent à essayer** : coller après une copie, plusieurs écrans,
 Touch ID et clé de sécurité dans ce format, un Mac sans l'autorisation « Accessibilité », Windows
 et Linux.
 

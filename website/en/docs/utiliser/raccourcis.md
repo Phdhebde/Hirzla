@@ -73,6 +73,9 @@ Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
     (++option+shift+space++ on macOS). ++enter++ copies the password, the window goes away and you
     are back to your work; ++escape++ hides it. Hirzla pastes nothing for you.
 
+    If the main Hirzla window is open elsewhere, it closes; if you are writing something there, the
+    shortcut takes you back to it.
+
     It is off by default. Turn it on or change its keys in **Settings › General › Quick search
     with a system shortcut**, then press them: “It works” appears once Hirzla receives them.
     Hirzla must be running, with its window open or closed. Wayland does not let an application

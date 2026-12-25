@@ -259,7 +259,7 @@ pub fn show_window<R: Runtime>(app: &AppHandle<R>) {
 
 /// Hides the window and reloads its page: revealed values, open dialogs and half-typed forms
 /// go with the old page. What the page needs again comes from the core.
-fn hide_window<R: Runtime>(app: &AppHandle<R>) {
+pub(crate) fn hide_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(w) = app.get_webview_window(WINDOW) {
         quick::raise(&w);
         let _ = w.hide();
@@ -278,7 +278,8 @@ pub fn on_close_requested<R: Runtime>(app: &AppHandle<R>) -> bool {
         return false;
     }
     app.state::<AppState>().forget();
-    hide_window(app);
+    // Left in full screen, it could not come back in the small format.
+    quick::out_of_full_screen(app, hide_window);
     true
 }
 

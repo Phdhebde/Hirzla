@@ -75,6 +75,9 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
     ventana desaparece y usted vuelve a su trabajo; ++escape++ la oculta. Hirzla no pega nada en
     su lugar.
 
+    Si la ventana principal de Hirzla está abierta en otro lugar, se cierra; si está escribiendo
+    algo en ella, el atajo le lleva de vuelta.
+
     Está desactivada de forma predeterminada. Actívela o cambie sus teclas en **Ajustes › General
     › Búsqueda rápida con un atajo del sistema** y púlselas: «Funciona» aparece cuando Hirzla las
     recibe. Hirzla debe estar en ejecución, con la ventana abierta o cerrada. Wayland no permite

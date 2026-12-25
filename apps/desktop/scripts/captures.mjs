@@ -1058,6 +1058,36 @@ for (const theme of only && only !== "rapide" ? [] : themes) {
   check((await p.evaluate(() => document.activeElement?.id)) === "recherche", "le raccourci ne donne pas le clavier à la recherche");
   await p.close();
 
+  // Asked whether the small window may take the place of this one: not while something would be lost.
+  const free = async (q) => {
+    await q.evaluate(() => { window.__HIRZLA_QUICK__.actions.length = 0; window.__HIRZLA_QUICK__.watch("asked"); });
+    await q.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 0);
+    return asked(q);
+  };
+  p = await page(theme, "unlocked");
+  await p.waitForSelector("#liste-secrets [role=option]");
+  check((await free(p)) === "free", "la grande fenêtre inutilisée ne laisse pas la place");
+  await p.fill("#recherche", "routeur");
+  check((await free(p)) === "free", "une recherche empêche la petite fenêtre");
+  await p.fill("#recherche", "");
+  await p.click("#liste-secrets [role=option]");
+  await p.click("#fiche-modifier");
+  await p.waitForSelector("#dialogue-secret[open]");
+  await p.fill("#secret-titre", "Titre en cours");
+  check((await free(p)) === "busy", "la petite fenêtre fait perdre une modification");
+  check((await p.inputValue("#secret-titre")) === "Titre en cours", "la question change la saisie");
+  await p.evaluate(() => { for (const d of document.querySelectorAll("dialog[open]")) /** @type {HTMLDialogElement} */ (d).close(); });
+  check((await free(p)) === "free", "une modification abandonnée bloque encore la petite fenêtre");
+  await p.close();
+  p = await page(theme, "locked");
+  await p.waitForSelector("#ecran-deverrouillage:not([hidden])");
+  check((await free(p)) === "free", "l'écran verrouillé ne laisse pas la place");
+  await p.close();
+  p = await page(theme, "absent");
+  await p.waitForTimeout(200);
+  check((await free(p)) === "busy", "la petite fenêtre interrompt la création d'un coffre");
+  await p.close();
+
   // The setting: another combination, one the system refuses, then off.
   p = await page(theme, "unlocked", undefined, undefined, { mock: { quickTaken: "Ctrl+Shift+KeyL" } });
   await p.waitForSelector("#liste-secrets [role=option]");

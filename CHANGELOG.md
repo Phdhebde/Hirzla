@@ -25,8 +25,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   choisir plusieurs secrets.
 - **Recherche rapide** (HIR-91, ADR 0105), désactivée par défaut et proposée une fois : depuis
   n'importe quelle application, Alt+Maj+Espace (⌥⇧Espace sous macOS) ouvre une petite fenêtre de
-  recherche. Entrée copie le secret, la fenêtre disparaît et vous revenez à votre travail. Les
-  touches se changent dans Réglages, Général. Non disponible sous Wayland.
+  recherche. Entrée copie le secret, la fenêtre disparaît et vous revenez à votre travail. Une
+  grande fenêtre ouverte ailleurs se ferme, sauf pendant une saisie. Les touches se changent dans
+  Réglages, Général. Non disponible sous Wayland.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
 ## [2.5.0] — 2026-12-24

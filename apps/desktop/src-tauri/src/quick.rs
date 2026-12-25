@@ -291,8 +291,11 @@ pub fn change<R: Runtime>(app: &AppHandle<R>, combo: Option<&str>) -> Result<(),
 /// What a press of the shortcut does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Press {
-    /// The usual window is there: to the front, as it is.
+    /// The usual window is in use: to the front, as it is.
     Front,
+    /// The usual window is open behind another application, or on another desktop: the small
+    /// format takes its place, unless the page says that something is being written there.
+    Ask,
     /// Nothing is shown: the small format.
     Open,
     /// The small format is shown: it goes.
@@ -321,8 +324,14 @@ struct Inner {
     /// Requests of the system under way (Windows Hello, Touch ID, security key): they take
     /// the focus and give it back.
     prompts: u32,
-    /// When the small window was hidden because it lost the focus.
+    /// When the usual window lost the focus, or the small one was hidden for that.
     blurred: Option<Instant>,
+    /// The page was asked whether the small format may take the place of the usual window.
+    asked: bool,
+    /// The usual window is on its way out, or to the small format.
+    moving: bool,
+    /// The window is leaving full screen.
+    leaving: Option<Leaving>,
     /// The combination registered.
     registered: Option<Combo>,
     /// Where the page listens.
@@ -341,6 +350,9 @@ impl Default for Inner {
             focused: false,
             prompts: 0,
             blurred: None,
+            asked: false,
+            moving: false,
+            leaving: None,
             registered: None,
             page: None,
             #[cfg(target_os = "macos")]
@@ -352,14 +364,21 @@ impl Default for Inner {
 impl Inner {
     fn press(&self, now: Instant) -> Press {
         match (self.visible, self.small.is_some()) {
-            (true, false) => Press::Front,
+            _ if self.moving => Press::Nothing,
+            (true, false) if self.focused || self.prompts > 0 || self.just_blurred(now) => {
+                Press::Front
+            }
+            (true, false) => Press::Ask,
             (true, true) if self.prompts > 0 => Press::Nothing,
             (true, true) => Press::Hide,
-            (false, _) => match self.blurred {
-                Some(at) if now.saturating_duration_since(at) < SAME_PRESS => Press::Nothing,
-                _ => Press::Open,
-            },
+            (false, _) if self.just_blurred(now) => Press::Nothing,
+            (false, _) => Press::Open,
         }
+    }
+
+    fn just_blurred(&self, now: Instant) -> bool {
+        self.blurred
+            .is_some_and(|at| now.saturating_duration_since(at) < SAME_PRESS)
     }
 
     /// The window lost the focus. Returns whether it must go.
@@ -405,6 +424,9 @@ fn guard(m: &Mutex<Inner>) -> MutexGuard<'_, Inner> {
 pub enum QuickEvent {
     /// The shortcut was received while the usual window was shown.
     Pressed,
+    /// The shortcut was received while the usual window was open but not in use: may the small
+    /// one take its place?
+    Asked,
     /// The window has the small format now.
     Small,
     /// The window has the usual format again.
@@ -419,10 +441,20 @@ pub enum QuickAction {
     Hide,
     /// The usual format, without leaving the page.
     Expand,
+    /// Answers [`QuickEvent::Asked`]: nothing would be lost.
+    Free,
+    /// Answers [`QuickEvent::Asked`]: something is being written.
+    Busy,
 }
 
 fn window<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
     app.get_webview_window(tray::WINDOW)
+}
+
+/// Whether the window is in full screen, or not known to have left it.
+fn in_full_screen<R: Runtime>(app: &AppHandle<R>) -> bool {
+    guard(&app.state::<Quick>().inner).leaving.is_some()
+        || window(app).is_some_and(|w| w.is_fullscreen().unwrap_or(false))
 }
 
 fn on_press<R: Runtime>(app: &AppHandle<R>) {
@@ -432,8 +464,11 @@ fn on_press<R: Runtime>(app: &AppHandle<R>) {
             tray::show_window(app);
             tell(app, QuickEvent::Pressed);
         }
+        Press::Ask if app.state::<tray::TrayState>().is_active() => ask(app),
+        // Without the icon, closing the usual window would stop the application.
+        Press::Ask => tray::show_window(app),
         // A window hidden in full screen cannot take another size: the usual one comes back.
-        Press::Open if window(app).is_some_and(|w| w.is_fullscreen().unwrap_or(false)) => {
+        Press::Open if in_full_screen(app) => {
             tray::show_window(app);
         }
         Press::Open => open_small(app),
@@ -441,6 +476,134 @@ fn on_press<R: Runtime>(app: &AppHandle<R>) {
         Press::Nothing => {}
     }
 }
+
+/// Asks the page whether its window may close for the small format. Without an answer, the
+/// usual window comes to the front.
+fn ask<R: Runtime>(app: &AppHandle<R>) {
+    guard(&app.state::<Quick>().inner).asked = true;
+    tell(app, QuickEvent::Asked);
+    later(app, ANSWER, |app| answer(app, false));
+}
+
+/// Runs `then` on the main thread after `wait`.
+fn later<R: Runtime>(
+    app: &AppHandle<R>,
+    wait: Duration,
+    then: impl FnOnce(&AppHandle<R>) + Send + 'static,
+) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(wait);
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || then(&handle));
+    });
+}
+
+/// The answer to [`ask`], once.
+fn answer<R: Runtime>(app: &AppHandle<R>, free: bool) {
+    if !std::mem::take(&mut guard(&app.state::<Quick>().inner).asked) {
+        return;
+    }
+    if !free {
+        tray::show_window(app);
+        return;
+    }
+    out_of_full_screen(app, |app| {
+        guard(&app.state::<Quick>().inner).moving = true;
+        app.state::<AppState>().forget_all_but_the_copy();
+        tray::hide_window(app);
+        later(app, SETTLE, |app| {
+            guard(&app.state::<Quick>().inner).moving = false;
+            open_small(app);
+        });
+    });
+}
+
+/// The way out of full screen, which macOS animates. Its frame must not be changed meanwhile:
+/// macOS stops the application for that. The window system says at once that the window is no
+/// longer in full screen; only the sizes it reports tell the end.
+#[derive(Debug, Clone, Copy)]
+struct Leaving {
+    /// The size in full screen, then the last one reported.
+    size: Option<PhysicalSize<u32>>,
+    /// When it took another size.
+    changed: Option<Instant>,
+    /// The same size was reported again, which macOS does when it has finished.
+    done: bool,
+}
+
+impl Leaving {
+    fn resized(&mut self, size: PhysicalSize<u32>, now: Instant) {
+        if self.size == Some(size) {
+            self.done |= self.changed.is_some();
+        } else {
+            self.size = Some(size);
+            self.changed = Some(now);
+        }
+    }
+
+    fn over(&self, now: Instant) -> bool {
+        self.done
+            || self
+                .changed
+                .is_some_and(|at| now.saturating_duration_since(at) >= STILL)
+    }
+}
+
+/// Runs `then` once the window has left full screen, at once if it was not there. If it does
+/// not leave, nothing more happens to it.
+pub(crate) fn out_of_full_screen<R: Runtime>(
+    app: &AppHandle<R>,
+    then: impl FnOnce(&AppHandle<R>) + Send + 'static,
+) {
+    fn wait<R: Runtime>(
+        app: &AppHandle<R>,
+        tries: u32,
+        then: impl FnOnce(&AppHandle<R>) + Send + 'static,
+    ) {
+        {
+            let quick = app.state::<Quick>();
+            let mut inner = guard(&quick.inner);
+            if inner.leaving.is_none_or(|way| way.over(Instant::now())) {
+                inner.leaving = None;
+                inner.moving = false;
+                drop(inner);
+                then(app);
+                return;
+            }
+            if tries == 0 {
+                inner.moving = false;
+                return;
+            }
+        }
+        later(app, Duration::from_millis(50), move |app| {
+            wait(app, tries - 1, then);
+        });
+    }
+    if let Some(w) = window(app).filter(|w| w.is_fullscreen().unwrap_or(false)) {
+        let size = w.inner_size().ok();
+        {
+            let quick = app.state::<Quick>();
+            let mut inner = guard(&quick.inner);
+            inner.moving = true;
+            inner.leaving = Some(Leaving {
+                size,
+                changed: None,
+                done: false,
+            });
+        }
+        let _ = w.set_fullscreen(false);
+    }
+    wait(app, 80, then);
+}
+
+/// Without a new size for that long, the window is taken to have left full screen.
+const STILL: Duration = Duration::from_millis(700);
+/// Time left to the page to answer [`ask`].
+const ANSWER: Duration = Duration::from_millis(400);
+/// Time between the usual window going and the small one coming: the page is read again, and
+/// macOS learns that Hirzla left the Dock.
+const SETTLE: Duration = Duration::from_millis(250);
 
 fn tell<R: Runtime>(app: &AppHandle<R>, event: QuickEvent) {
     let page = guard(&app.state::<Quick>().inner).page.clone();
@@ -704,7 +867,7 @@ pub(crate) fn show_large<R: Runtime>(app: &AppHandle<R>) {
 pub(crate) fn hidden<R: Runtime>(app: &AppHandle<R>) {
     guard(&app.state::<Quick>().inner).visible = false;
     if app.state::<Quick>().registered().is_some() {
-        if let Some(w) = window(app).filter(|w| !w.is_fullscreen().unwrap_or(false)) {
+        if let Some(w) = window(app).filter(|_| !in_full_screen(app)) {
             #[cfg(target_os = "macos")]
             let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             shrink(app, &w);
@@ -728,8 +891,15 @@ pub fn on_focus<R: Runtime>(app: &AppHandle<R>, focused: bool) {
         guard(&quick.inner).focused = true;
         return;
     }
-    if guard(&quick.inner).blur() {
-        guard(&quick.inner).blurred = Some(Instant::now());
+    let goes = {
+        let mut inner = guard(&quick.inner);
+        let goes = inner.blur();
+        if goes || inner.small.is_none() {
+            inner.blurred = Some(Instant::now());
+        }
+        goes
+    };
+    if goes {
         hide_small(app);
     }
 }
@@ -743,8 +913,11 @@ const REFRAMING: Duration = Duration::from_secs(1);
 /// the window system, always before the size that goes with it. So the page takes the keyboard
 /// back here, and not where the frame is changed. The frame given back also lacks the setting
 /// that lets the page reach under the title bar: the window would grow by that bar each time.
-#[cfg(target_os = "macos")]
-pub fn on_resized<R: Runtime>(app: &AppHandle<R>) {
+pub fn on_resized<R: Runtime>(app: &AppHandle<R>, size: PhysicalSize<u32>) {
+    if let Some(way) = &mut guard(&app.state::<Quick>().inner).leaving {
+        way.resized(size, Instant::now());
+    }
+    #[cfg(target_os = "macos")]
     if let Some(w) = window(app) {
         let due = guard(&app.state::<Quick>().inner)
             .reframe
@@ -801,7 +974,8 @@ pub fn quick_watch(quick: tauri::State<'_, Quick>, page: Channel<QuickEvent>) ->
     inner.small.is_some()
 }
 
-/// What the page of the small window asks. Without effect on the usual window.
+/// What the page asks of its window. `Hide` and `Expand` have no effect on the usual one, and
+/// an answer counts only for a question.
 ///
 /// # Errors
 /// [`DesktopError::Invalid`] if the window system does not answer.
@@ -813,6 +987,8 @@ pub fn quick_window<R: Runtime>(
     let handle = app.clone();
     app.run_on_main_thread(move || match action {
         QuickAction::Hide => hide_small(&handle),
+        QuickAction::Free => answer(&handle, true),
+        QuickAction::Busy => answer(&handle, false),
         QuickAction::Expand => {
             let small = guard(&handle.state::<Quick>().inner).small_shown();
             if small {
@@ -919,9 +1095,26 @@ mod tests {
     #[test]
     fn a_press_shows_the_small_window_only_when_nothing_is_shown() {
         let now = Instant::now();
-        let mut inner = Inner::default();
-        // The usual window is shown, perhaps with an entry under way: it only comes front.
+        // The usual window is in use: it only comes front.
+        let mut inner = Inner {
+            focused: true,
+            ..Inner::default()
+        };
         assert_eq!(inner.press(now), Press::Front);
+        // Open behind another application, or on another desktop: the page is asked.
+        inner.focused = false;
+        assert_eq!(inner.press(now), Press::Ask);
+        inner.prompts = 1;
+        assert_eq!(inner.press(now), Press::Front, "a gesture is under way");
+        inner.prompts = 0;
+        // Under X11 the press itself has just taken the focus.
+        inner.blurred = Some(now);
+        assert_eq!(inner.press(now), Press::Front);
+        assert_eq!(inner.press(now + SAME_PRESS), Press::Ask);
+        inner.blurred = None;
+        inner.moving = true;
+        assert_eq!(inner.press(now), Press::Nothing, "already on its way");
+        inner.moving = false;
         inner.visible = false;
         assert_eq!(inner.press(now), Press::Open);
         inner.visible = true;
@@ -937,6 +1130,29 @@ mod tests {
         inner.blurred = Some(now);
         assert_eq!(inner.press(now), Press::Nothing);
         assert_eq!(inner.press(now + SAME_PRESS), Press::Open);
+    }
+
+    #[test]
+    fn full_screen_is_left_once_the_size_stays() {
+        let now = Instant::now();
+        let (full, usual) = (PhysicalSize::new(3024, 1964), PhysicalSize::new(2560, 1600));
+        let way = || Leaving {
+            size: Some(full),
+            changed: None,
+            done: false,
+        };
+        let mut a = way();
+        a.resized(full, now);
+        assert!(!a.over(now + STILL), "still in full screen");
+        a.resized(usual, now);
+        assert!(!a.over(now), "on its way");
+        a.resized(usual, now);
+        assert!(a.over(now));
+        // Without a second report, only once nothing moves any more.
+        let mut b = way();
+        b.resized(usual, now);
+        assert!(!b.over(now + STILL / 2));
+        assert!(b.over(now + STILL));
     }
 
     #[test]

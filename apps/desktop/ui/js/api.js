@@ -303,11 +303,11 @@ export const api = {
     call("set_preferences", { keep_in_tray: keepInTray, quick_search: quick.combo ?? null, quick_search_offered: quick.offered ?? null }),
   /**
    * Tells when the system shortcut is received while the usual window is shown (ADR 0105).
-   * @param {(event: "pressed" | "small" | "large") => void} heard
+   * @param {(event: "pressed" | "asked" | "small" | "large") => void} heard
    * @returns {Promise<boolean>}  Whether the window has the small format now.
    */
-  quickWatch: (heard) => call("quick_watch", { page: channel((e) => heard(/** @type {"pressed" | "small" | "large"} */ (e))) }),
-  /** The small window hides, or takes the usual format. @param {"hide" | "expand"} action @returns {Promise<void>} */
+  quickWatch: (heard) => call("quick_watch", { page: channel((e) => heard(/** @type {"pressed" | "asked" | "small" | "large"} */ (e))) }),
+  /** The small window hides, or takes the usual format; or the answer to « asked ». @param {"hide" | "expand" | "free" | "busy"} action @returns {Promise<void>} */
   quickWindow: (action) => call("quick_window", { action }),
   /**
    * Stores the language chosen (null: the system's) and sets the language of the Rust messages

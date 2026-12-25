@@ -75,6 +75,9 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
     finestra scompare e si torna al proprio lavoro; ++escape++ la nasconde. Hirzla non incolla
     nulla al posto dell'utente.
 
+    Se la finestra principale di Hirzla è aperta altrove, si chiude; se vi è un inserimento in
+    corso, la scorciatoia riporta a quella finestra.
+
     È disattivata per impostazione predefinita. Attivarla o cambiarne i tasti in **Impostazioni ›
     Generale › Ricerca rapida con una scorciatoia di sistema**, poi premerli: «Funziona» appare
     quando Hirzla li riceve. Hirzla deve essere in esecuzione, con la finestra aperta o chiusa.

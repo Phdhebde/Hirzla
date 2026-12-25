@@ -111,8 +111,7 @@ pub fn run() -> Result<(), tauri::Error> {
                         api.prevent_close();
                     }
                 }
-                #[cfg(target_os = "macos")]
-                tauri::WindowEvent::Resized(_) => quick::on_resized(window.app_handle()),
+                tauri::WindowEvent::Resized(size) => quick::on_resized(window.app_handle(), *size),
                 tauri::WindowEvent::Focused(focused) => {
                     quick::on_focus(window.app_handle(), *focused);
                 }

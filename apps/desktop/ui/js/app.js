@@ -877,10 +877,30 @@ document.addEventListener("keydown", (ev) => {
   void api.quickWindow("hide").catch(() => {});
 });
 
-// Received while the usual window is shown: it came to the front, as it was. The search takes
+/** Fields the user changed. Leaving a page or closing a dialog hides them. @type {Set<HTMLInputElement | HTMLTextAreaElement>} */
+const written = new Set();
+document.addEventListener("input", (ev) => {
+  const at = ev.target;
+  if ((at instanceof HTMLInputElement && !["checkbox", "radio"].includes(at.type)) || at instanceof HTMLTextAreaElement) written.add(at);
+});
+
+/** Whether closing this window for the small one would lose something: a dialog, a vault being
+ * created, a kit or an import under way, a text not sent. */
+function inUse() {
+  for (const at of written) if (!at.value || at.offsetParent === null) written.delete(at);
+  written.delete(vault.search);
+  if (currentScreen() === "deverrouillage") return false;
+  return (
+    onboarding || currentScreen() === "creation" || !!document.querySelector("dialog[open]") || written.size > 0
+    || (currentScreen() === "coffre" && ["kit", "import"].includes(currentView()))
+  );
+}
+
+// Received while the usual window is in use, or could not go: it came to the front, as it was. The search takes
 // the keyboard, unless something is open or being written.
 const watching = api
   .quickWatch((event) => {
+    if (event === "asked") return void api.quickWindow(inUse() ? "busy" : "free").catch(() => {});
     if (event !== "pressed") return setFormat(event === "small");
     if (quickSetting.received() || currentScreen() !== "coffre" || document.querySelector("dialog[open]")) return;
     const at = document.activeElement;

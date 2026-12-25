@@ -75,6 +75,9 @@ fenêtres doivent se distinguer au premier regard.
 24. **Proposée une fois, jamais imposée** : les touches sont affichées, l'essai se fait sur
     place, et « Fonctionne » n'apparaît qu'après un appui reçu.
 25. **Sans animation**, à l'ouverture comme à la fermeture.
+26. **Toujours la petite fenêtre depuis une autre application**, même si la grande est ouverte
+    ailleurs : appuyer sur le raccourci ne doit pas faire quitter son travail. La grande se
+    ferme ; seule une saisie en cours y ramène.
 
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
 (« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18

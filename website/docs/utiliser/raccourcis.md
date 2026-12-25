@@ -74,6 +74,9 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
     mot de passe, la fenêtre disparaît et vous revenez à votre travail ; ++escape++ la masque.
     Hirzla ne colle rien à votre place.
 
+    Si la grande fenêtre de Hirzla est ouverte ailleurs, elle se ferme ; si vous y avez une saisie
+    en cours, le raccourci vous y ramène.
+
     Elle est désactivée par défaut. Activez-la ou changez ses touches dans **Réglages › Général ›
     Recherche rapide par un raccourci du système**, puis appuyez dessus : « Fonctionne »
     s'affiche quand Hirzla les reçoit. Hirzla doit tourner, fenêtre fermée ou non. Wayland ne

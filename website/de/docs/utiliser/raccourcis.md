@@ -75,6 +75,9 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
     Fenster verschwindet und Sie sind wieder bei Ihrer Arbeit; ++escape++ blendet es aus. Hirzla
     fügt nichts für Sie ein.
 
+    Ist das Hauptfenster von Hirzla anderswo offen, wird es geschlossen; geben Sie dort gerade
+    etwas ein, bringt die Tastenkombination Sie dorthin zurück.
+
     Sie ist standardmäßig ausgeschaltet. Schalten Sie sie unter **Einstellungen › Allgemein ›
     Schnellsuche mit einer systemweiten Tastenkombination** ein oder ändern Sie dort die Tasten,
     und drücken Sie diese dann: „Funktioniert“ erscheint, sobald Hirzla sie erhält. Hirzla muss
