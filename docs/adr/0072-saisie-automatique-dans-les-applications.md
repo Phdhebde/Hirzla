@@ -133,7 +133,7 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
   se dit active ou, si aucune ne le dit, la première qui ne répond pas. **Limite** : une fenêtre
   flottante qui prend le clavier sans rendre son application active (un lanceur, par exemple)
   pourrait dans ce cas recevoir les touches.
-- Les deux demandent l'autorisation **« Accessibilité »**. Sans elle, rien n'est lu ni tapé :
+- Trouver la cible et y taper demandent l'autorisation **« Accessibilité »**. Sans elle, rien ne se fait :
   Hirzla explique pourquoi il la demande, et ne fait paraître la demande du système que sur un
   bouton. **Cette autorisation est large** : macOS laisse alors l'application commander les
   autres, pas seulement y taper. Hirzla ne s'en sert que pour lire l'application, le titre de la
