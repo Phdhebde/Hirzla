@@ -195,7 +195,7 @@ pub struct NewLogin {
     folder: Option<String>,
 }
 
-fn status_info(
+pub(crate) fn status_info(
     state: &AppState,
     native: &Native<tauri::Wry>,
 ) -> Result<hirzla_core::proto::StatusInfo, MobileError> {

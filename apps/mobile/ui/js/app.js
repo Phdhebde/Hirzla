@@ -23,11 +23,11 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "reglages", "organisation", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "reglages", "organisation", "suppression"];
 
 /** The screens the back gesture leaves, with the button that does the same. @type {Record<string, string>} */
 const RETOURS = {
-  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour",
+  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour",
   reglages: "reglages-retour", organisation: "organisation-retour", suppression: "suppression-retour",
 };
 
@@ -129,7 +129,7 @@ const TYPES = {
   1: ["password", "cle"], 2: ["ssh_key", "cle"], 3: ["totp", "totp"], 4: ["passkey", "cle"],
   5: ["note", "note"], 6: ["file", "fichier"], 7: ["ssh_connection", "terminal"], 8: ["rdp_connection", "ecran"],
 };
-const [MOT_DE_PASSE, NOTE, SSH, RDP] = [1, 5, 7, 8];
+const [MOT_DE_PASSE, TOTP, NOTE, SSH, RDP] = [1, 3, 5, 7, 8];
 
 /** @param {number} type */
 function nomType(type) {
@@ -1259,6 +1259,7 @@ const feuille = new Feuille($("feuille"), trace, () => $("feuille").dispatchEven
 const fiche = new Feuille($("fiche"), trace, () => {
   courant = null;
   masquer();
+  arreterTotp();
 });
 
 // ---- One secret ----------------------------------------------------------------------
@@ -1294,16 +1295,20 @@ function afficherDetail(e) {
   const scelle = SCELLES[e.secret_type];
   $("detail-ligne-secret").hidden = !scelle;
   $("detail-secret-libelle").textContent = scelle?.nom() ?? "";
-  $("detail-copier-mdp").hidden = !scelle;
-  $("detail-copier-texte").textContent = scelle?.copier() ?? "";
-  $("detail-poste").hidden = !!scelle;
-  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !e.username && e.hosts.length === 0);
+  // A secret that is only a code: the code is what the main button copies.
+  const code = e.secret_type === TOTP;
+  $("detail-copier-mdp").hidden = !scelle && !code;
+  $("detail-copier-texte").textContent = code ? t("detail.copyTotp") : (scelle?.copier() ?? "");
+  $("detail-poste").hidden = !!scelle || code;
+  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !code && !e.username && e.hosts.length === 0);
   // Without a folder in its locker or another locker, there is nowhere to move it.
   $("detail-deplacer").hidden = arbre.tous(e.locker).length === 0 && casiers.length < 2;
   masquer();
   $("detail-applications").hidden = true;
   fiche.ouvrir();
   void chargerApplications(e);
+  arreterTotp();
+  if (code || e.secret_type === MOT_DE_PASSE) void chargerTotp(e);
 }
 
 /** What the core says of a move to another locker (ADR 0103).
@@ -1463,6 +1468,95 @@ async function chargerApplications(e) {
   fiche.mesurer();
 }
 
+// The TOTP code (ADR 0078): computed by the core, asked again at the end of each period, only
+// while the secret is shown. The core does not count it as activity: a secret left open does
+// not keep the vault open.
+
+/** @type {number | undefined} */
+let totpMinuteur;
+/** Counts the readings of the code: an answer for a secret no longer shown is dropped. */
+let tourTotp = 0;
+
+function arreterTotp() {
+  clearInterval(totpMinuteur);
+  tourTotp += 1;
+  $("detail-totp").textContent = "";
+  $("detail-totp").removeAttribute("aria-label");
+  $("detail-ligne-totp").hidden = true;
+  $("detail-ajouter-totp").hidden = true;
+}
+
+/** « 287082 » → « 287 082 », in two halves. @param {string} c */
+const enDeux = (c) => `${c.slice(0, Math.floor(c.length / 2))} ${c.slice(Math.floor(c.length / 2))}`;
+
+/** @param {Entree} e */
+async function chargerTotp(e) {
+  clearInterval(totpMinuteur);
+  const mien = ++tourTotp;
+  /** @type {{ code: string, seconds_left: number, period: number }} */
+  let c;
+  try {
+    c = await invoke("totp_code", { target: { locker: e.locker, id: e.id } });
+  } catch (err) {
+    if (mien !== tourTotp) return;
+    arreterTotp();
+    const absent = !!err && typeof err === "object" && "code" in err && err.code === "not_found";
+    $("detail-ajouter-totp").hidden = !absent;
+    if (!absent) signaler(err);
+    fiche.mesurer();
+    return;
+  }
+  if (mien !== tourTotp) return;
+  // The main button copies it already when there is nothing else.
+  $("detail-copier-totp").hidden = e.secret_type === TOTP;
+  $("detail-totp").textContent = enDeux(c.code);
+  $("detail-totp").setAttribute("aria-label", c.code.split("").join(" "));
+  $("detail-ligne-totp").hidden = false;
+  const fin = performance.now() + c.seconds_left * 1000;
+  const dessiner = () => {
+    const reste = Math.max(0, Math.ceil((fin - performance.now()) / 1000));
+    $("detail-totp-reste").textContent = t("detail.totpLeft", { s: reste });
+    $("detail-totp-arc").style.strokeDashoffset = String(1 - reste / c.period);
+    $("detail-ligne-totp").classList.toggle("totp-bientot", reste <= 5);
+    if (reste === 0) void chargerTotp(e);
+  };
+  totpMinuteur = setInterval(dessiner, 1000);
+  dessiner();
+  fiche.mesurer();
+}
+
+/** The secret a code is being added to. @type {Entree | null} */
+let totpPour = null;
+
+$("detail-ajouter-totp").addEventListener("click", () => {
+  totpPour = courant;
+  if (!totpPour) return;
+  $("totp-texte").textContent = t("totp.for", { title: totpPour.title });
+  input("totp-cle").value = "";
+  erreur($("form-totp"), null);
+  montrer("totp");
+  input("totp-cle").focus();
+});
+
+$("totp-retour").addEventListener("click", () => {
+  input("totp-cle").value = "";
+  void afficherListe();
+});
+
+$("form-totp").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const e = totpPour;
+  if (!e) return;
+  void occupe(/** @type {HTMLFormElement} */ (ev.currentTarget), async () => {
+    await invoke("totp_add", { target: { locker: e.locker, id: e.id }, input: input("totp-cle").value });
+    input("totp-cle").value = "";
+    await afficherListe();
+    // The site asks for a first code to finish: it is shown at once.
+    afficherDetail(e);
+    annoncer(t("totp.added"), 6000);
+  });
+});
+
 /** Counts what is asked to be shown: an answer that comes after the field was sealed again, or
  * after the sheet closed, is dropped. */
 let tourVoir = 0;
@@ -1503,14 +1597,12 @@ $("detail-afficher").addEventListener("click", async () => {
 /** @type {Map<HTMLElement, number>} */
 const copieMinuteurs = new Map();
 
-/** @param {"username" | "password" | "notes"} field @param {HTMLElement} b */
+/** @param {"username" | "password" | "notes" | "totp"} field @param {HTMLElement} b */
 async function copier(field, b) {
   if (!courant) return;
+  const target = { locker: courant.locker, id: courant.id };
   try {
-    const delai = await invoke("copy_field", {
-      target: { locker: courant.locker, id: courant.id },
-      field,
-    });
+    const delai = await (field === "totp" ? invoke("totp_copy", { target }) : invoke("copy_field", { target, field }));
     // The button itself says it worked: a check for a moment, then the copy icon again.
     b.classList.add("copie");
     changerIcone(b, "coche");
@@ -1529,7 +1621,9 @@ $("detail-copier-identifiant").addEventListener("click", () => copier("username"
 $("detail-copier-mdp").addEventListener("click", () => {
   const scelle = courant ? SCELLES[courant.secret_type] : undefined;
   if (scelle) void copier(scelle.champ, $("detail-copier-mdp"));
+  else if (courant?.secret_type === TOTP) void copier("totp", $("detail-copier-mdp"));
 });
+$("detail-copier-totp").addEventListener("click", () => copier("totp", $("detail-copier-totp")));
 
 // ---- New login -----------------------------------------------------------------------
 

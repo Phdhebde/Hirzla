@@ -19,6 +19,8 @@
   "invalid.search_too_long": "Search too long.",
   "invalid.title_required": "The title is required.",
   "invalid.too_long": "Value too long.",
+  "invalid.totp": "This key is not recognised. Paste the “otpauth://totp/…” address or the secret key given by the site.",
+  "invalid.totp_present": "This secret already has a TOTP code. Replace it from a computer.",
   "invalid.url_too_long": "Address too long.",
   "prompt.add_text": "Place your finger to bind the vault to this phone.",
   "prompt.add_title": "Add the fingerprint",

@@ -19,6 +19,8 @@
   "invalid.search_too_long": "Ricerca troppo lunga.",
   "invalid.title_required": "Il titolo è obbligatorio.",
   "invalid.too_long": "Valore troppo lungo.",
+  "invalid.totp": "Questa chiave non è riconosciuta. Incolli l'indirizzo «otpauth://totp/…» o la chiave segreta fornita dal sito.",
+  "invalid.totp_present": "Questo segreto ha già un codice TOTP. Lo sostituisca da un computer.",
   "invalid.url_too_long": "Indirizzo troppo lungo.",
   "prompt.add_text": "Appoggi il dito per legare la cassaforte a questo telefono.",
   "prompt.add_title": "Aggiungi l'impronta",

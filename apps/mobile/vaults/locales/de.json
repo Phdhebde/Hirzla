@@ -19,6 +19,8 @@
   "invalid.search_too_long": "Suche zu lang.",
   "invalid.title_required": "Der Titel ist erforderlich.",
   "invalid.too_long": "Wert zu lang.",
+  "invalid.totp": "Dieser Schlüssel wird nicht erkannt. Fügen Sie die Adresse „otpauth://totp/…“ oder den geheimen Schlüssel des Dienstes ein.",
+  "invalid.totp_present": "Dieses Geheimnis hat bereits einen TOTP-Code. Ersetzen Sie ihn an einem Computer.",
   "invalid.url_too_long": "Adresse zu lang.",
   "prompt.add_text": "Legen Sie Ihren Finger auf, um den Tresor an dieses Telefon zu binden.",
   "prompt.add_title": "Fingerabdruck hinzufügen",
