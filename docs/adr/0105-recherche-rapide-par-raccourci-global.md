@@ -45,7 +45,8 @@ plus que la fenêtre habituelle.**
 
 ### 1. Le raccourci
 
-- **Désactivé par défaut**, et proposé une fois. Combinaison proposée : **⌥ ⇧ Espace** sous macOS, **Alt + Maj + Espace** sous Windows et X11.
+- **Désactivé par défaut**, et proposé une fois. Combinaison proposée : **⌥ ⇧ Espace** sous
+  macOS, **Alt + Maj + Espace** sous Windows et X11.
 - Modifiable dans les réglages. Il faut Alt, Ctrl ou ⌘, plus une autre touche de modification,
   et une lettre, un chiffre ou Espace. Sont refusés : une touche seule, les touches multimédias
   (elles demanderaient le filtre d'événements), et `Ctrl + Alt` sous Windows, qui équivaut à
