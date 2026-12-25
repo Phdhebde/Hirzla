@@ -11,6 +11,7 @@ pub(super) fn ls(p: &Parsed) -> Result<Command, String> {
     Ok(Command::Ls {
         query: p.positional.first().cloned(),
         trash: p.has("--corbeille"),
+        locker: p.one("--casier")?,
     })
 }
 
@@ -165,16 +166,31 @@ pub(super) fn set(p: &Parsed) -> Result<Command, String> {
 pub(super) fn mv(p: &Parsed) -> Result<Command, String> {
     p.max_positional(2)?;
     let id = p.one("--id")?;
+    let locker = p.one("--casier")?;
+    let yes = p.has("--oui");
     let (name, destination) = match (p.positional.as_slice(), &id) {
-        ([name, destination], None) => (Some(name.clone()), destination.clone()),
-        ([destination], Some(_)) => (None, destination.clone()),
+        ([name, destination], None) => (Some(name.clone()), Some(destination.clone())),
+        ([destination], Some(_)) => (None, Some(destination.clone())),
+        // Another locker: its root by default.
+        ([name], None) if locker.is_some() => (Some(name.clone()), None),
+        ([], Some(_)) if locker.is_some() => (None, None),
         _ => return Err(tr!("args.mv_usage")),
     };
-    Ok(Command::Mv {
-        name,
-        id,
-        destination,
-    })
+    match (locker, destination) {
+        (Some(locker), folder) => Ok(Command::MvLocker {
+            name,
+            id,
+            locker,
+            folder,
+            yes,
+        }),
+        (None, Some(destination)) if !yes => Ok(Command::Mv {
+            name,
+            id,
+            destination,
+        }),
+        _ => Err(tr!("args.mv_usage")),
+    }
 }
 
 /// `"cle-ssh"`.

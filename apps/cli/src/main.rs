@@ -22,6 +22,7 @@ mod selfmode;
 mod server;
 mod term;
 mod totp;
+mod transfer;
 mod update;
 mod vault_new;
 mod vaults;
@@ -35,8 +36,8 @@ use std::time::Duration;
 use hirzla_core::client::router::{Route, RouteError, VaultRouter};
 use hirzla_core::client::{sibling_core, Client, ClientError};
 use hirzla_core::proto::{
-    ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector, SetChanges, StatusInfo,
-    VaultState, MAX_PASSWORD,
+    ApiValue, ErrorCode, KdfParams, ListEntry, LockerEntry, Reply, Request, Selector, SetChanges,
+    StatusInfo, VaultState, MAX_PASSWORD,
 };
 use hirzla_core::registry::RegistryError;
 use hirzla_core::transport::Endpoint;
@@ -233,6 +234,15 @@ fn status(client: &mut Client) -> Result<StatusInfo, String> {
 }
 
 fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<ListEntry>, String> {
+    listing(client, query, trash).map(|(entries, _)| entries)
+}
+
+/// The secrets, and the lockers this device holds.
+fn listing(
+    client: &mut Client,
+    query: Option<&str>,
+    trash: bool,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), String> {
     match call(
         client,
         &Request::List {
@@ -240,7 +250,7 @@ fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<Lis
             include_trash: trash,
         },
     )? {
-        Reply::List { entries, .. } => Ok(entries),
+        Reply::List { entries, lockers } => Ok((entries, lockers)),
         _ => Err(messages::protocol()),
     }
 }
@@ -467,9 +477,17 @@ fn run(args: &Args) -> Result<(), String> {
                 Ok(())
             }
         },
-        Command::Ls { query, trash } => {
+        Command::Ls {
+            query,
+            trash,
+            locker,
+        } => {
             let mut c = session.connect(false)?;
-            let entries = list(&mut c, query.as_deref(), *trash)?;
+            let (mut entries, lockers) = listing(&mut c, query.as_deref(), *trash)?;
+            if locker.is_some() {
+                let only = folders::pick_locker(&lockers, locker.as_deref())?.id;
+                entries.retain(|e| e.locker == only);
+            }
             if entries.is_empty() {
                 say(&tr!("main.no_secret"));
             } else {
@@ -597,6 +615,20 @@ fn run(args: &Args) -> Result<(), String> {
             id,
             destination,
         } => folders::move_secret(&session, name.as_deref(), id.as_deref(), destination),
+        Command::MvLocker {
+            name,
+            id,
+            locker,
+            folder,
+            yes,
+        } => transfer::run(
+            &session,
+            name.as_deref(),
+            id.as_deref(),
+            locker,
+            folder.as_deref(),
+            *yes,
+        ),
         Command::Totp(command) => totp::run(&session, command),
         Command::ClipboardHelper { .. }
         | Command::Update(_)
