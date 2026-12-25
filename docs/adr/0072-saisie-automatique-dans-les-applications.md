@@ -134,6 +134,10 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
   qui suit ; si le curseur est déjà dans le mot de passe, l'identifiant va dans le champ juste
   avant. Les champs sont cherchés dans la même page ou le même cadre, et tous trouvés avant la
   première écriture. S'il en manque un, rien n'est écrit et le refus le dit.
+- **Firefox et ses dérivés (Zen) disent seulement que le curseur est dans la page**, pas dans quel
+  champ. Hirzla n'écrit alors que sans doute possible : un seul champ de mot de passe dans la
+  page, et l'identifiant dans le champ juste avant. Une page d'inscription ou de changement de
+  mot de passe est donc refusée.
 - Après l'écriture, Hirzla compare le **nombre** de caractères du champ, jamais son texte.
 - Un navigateur ne décrit ses pages que s'il croit une aide technique présente
   (`AXEnhancedUserInterface`). Hirzla le lui signale le temps de l'écriture, puis revient à

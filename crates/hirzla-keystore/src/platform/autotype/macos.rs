@@ -387,6 +387,11 @@ fn is_secure(element: &CFType) -> bool {
     text_of(element, "AXSubrole").as_deref() == Some("AXSecureTextField")
 }
 
+/// Whether `element` is a page, or a frame of one.
+fn is_page(element: &CFType) -> bool {
+    text_of(element, "AXRole").as_deref() == Some("AXWebArea")
+}
+
 /// Whether `element` is a text field that takes a value.
 fn is_writable_field(element: &CFType) -> bool {
     let field = matches!(
@@ -516,7 +521,7 @@ fn fields_of(root: &CFType) -> Vec<CFType> {
                 found.push(element);
                 continue;
             }
-            if text_of(&element, "AXRole").as_deref() == Some("AXWebArea") {
+            if is_page(&element) {
                 continue;
             }
         }
@@ -636,6 +641,36 @@ fn plan<'a>(
     }
 }
 
+/// [`plan`] when only the page is known to have the cursor. The page must leave no doubt: one
+/// password field, no more, with the name just before it; a name alone also goes into the only
+/// field there is.
+fn plan_in_page<'a>(
+    secure: &[bool],
+    pieces: &[Piece<'a>],
+) -> Result<Vec<(usize, &'a str)>, AutoTypeError> {
+    let mut passwords = (0..secure.len()).filter(|i| secure.get(*i) == Some(&true));
+    let only = match (passwords.next(), passwords.next()) {
+        (Some(at), None) => Some(at),
+        _ => None,
+    };
+    if let [Piece::Text(name)] = pieces {
+        let at = match only {
+            Some(at) => at.checked_sub(1),
+            None if secure == [false] => Some(0),
+            None => None,
+        };
+        return at.map(|at| vec![(at, *name)]).ok_or(AutoTypeError::NoField);
+    }
+    let plan = plan(secure, only.ok_or(AutoTypeError::NoPasswordField)?, pieces)?;
+    // Without its place, the name would be left out in silence: the cursor is not known here.
+    let values = pieces.iter().filter(|p| !matches!(p, Piece::Tab)).count();
+    if plan.len() == values {
+        Ok(plan)
+    } else {
+        Err(AutoTypeError::NoField)
+    }
+}
+
 /// Writes `pieces` into the field that has the cursor and those of the same form. Everything
 /// is found before anything is written.
 fn write_fields(
@@ -650,9 +685,18 @@ fn write_fields(
         None => (vec![focused.clone()], 0),
     };
     let secure: Vec<bool> = fields.iter().map(is_secure).collect();
-    let plan: Vec<(CFType, &str)> = plan(&secure, at, pieces)?
-        .into_iter()
-        .filter_map(|(i, text)| Some((fields.get(i)?.clone(), text)))
+    write_plan(target, &fields, &plan(&secure, at, pieces)?)
+}
+
+/// Writes each text into its field, by its place in `fields`.
+fn write_plan(
+    target: &TargetWindow,
+    fields: &[CFType],
+    plan: &[(usize, &str)],
+) -> Result<(), AutoTypeError> {
+    let plan: Vec<(&CFType, &str)> = plan
+        .iter()
+        .filter_map(|(i, text)| Some((fields.get(*i)?, *text)))
         .collect();
     for (field, text) in &plan {
         still(target)?;
@@ -706,6 +750,12 @@ pub(super) fn type_into(
     let described = Described::new(pid).ok_or(AutoTypeError::Failed)?;
     if let Some(field) = described.focused_field() {
         return write_fields(target, &field, pieces);
+    }
+    // Firefox and its kin name the page, not the field, when they start to describe it late.
+    if let Some(page) = described.focused().filter(is_page) {
+        let fields = fields_of(&page);
+        let secure: Vec<bool> = fields.iter().map(is_secure).collect();
+        return write_plan(target, &fields, &plan_in_page(&secure, pieces)?);
     }
     // No field to write into: keys, for what may go that way.
     let field = described.focused().filter(is_secure);
@@ -833,6 +883,31 @@ mod tests {
         assert_eq!(plan(&form, 4, &BOTH), Ok(vec![(4, "mdp")]));
         assert_eq!(plan(&[true], 0, &BOTH), Ok(vec![(0, "mdp")]));
         assert_eq!(plan(&form, 2, &[Piece::Text("ada")]), Ok(vec![(2, "ada")]));
+    }
+
+    #[test]
+    fn a_page_without_a_known_cursor_must_leave_no_doubt() {
+        let password = [Piece::Password("mdp")];
+        let name = [Piece::Text("ada")];
+        let form = [false, false, true];
+        assert_eq!(plan_in_page(&form, &BOTH), Ok(vec![(1, "ada"), (2, "mdp")]));
+        assert_eq!(plan_in_page(&form, &password), Ok(vec![(2, "mdp")]));
+        assert_eq!(plan_in_page(&form, &name), Ok(vec![(1, "ada")]));
+        assert_eq!(plan_in_page(&[false], &name), Ok(vec![(0, "ada")]));
+        // Two password fields: a sign-up, or a change of password.
+        let twice = [false, true, true];
+        for pieces in [&BOTH[..], &password[..]] {
+            for page in [&twice[..], &[false], &[]] {
+                assert_eq!(
+                    plan_in_page(page, pieces),
+                    Err(AutoTypeError::NoPasswordField)
+                );
+            }
+        }
+        for page in [&twice[..], &[false, false], &[true], &[]] {
+            assert_eq!(plan_in_page(page, &name), Err(AutoTypeError::NoField));
+        }
+        assert_eq!(plan_in_page(&[true], &BOTH), Err(AutoTypeError::NoField));
     }
 
     #[test]
