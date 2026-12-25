@@ -93,7 +93,7 @@ function linkState(state) {
  * @property {(locker: string, name: string) => void} onMembers  Opens the members of a shared locker.
  * @property {() => void} onPlace  The place shown changed, or its name did.
  * @property {() => void} onSelection  The line chosen changed: the actions offered may too.
- * @property {() => void} onMenu  Opens the short menu of the line chosen.
+ * @property {(at?: { x: number, y: number }) => void} onMenu  Opens the short menu of the line chosen, at the pointer after a right click.
  * @property {() => boolean} severalVaults  Whether the search also asks the other open vaults.
  * @property {(vault: string, entry: Entry) => void} onOpenIn  Shows a secret of another open vault.
  * @property {(live: Entry[]) => Promise<Step[]>} steps  What is left to do in a new vault.
@@ -864,12 +864,12 @@ export class VaultView {
       this.search.focus();
     });
     li.addEventListener("dblclick", () => {
-      if (r.type === "secret" && !this.picked) void this.openSite(r.entry);
+      if (r.type === "secret" && !this.picked) this.primary()?.run();
     });
-    li.addEventListener("contextmenu", () => {
+    li.addEventListener("contextmenu", (ev) => {
       if (this.picked) return;
       this.choose(n);
-      this.hooks.onMenu();
+      this.hooks.onMenu({ x: ev.clientX, y: ev.clientY });
     });
     return li;
   }

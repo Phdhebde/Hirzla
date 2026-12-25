@@ -23,7 +23,7 @@ import { comboOf, comboText, learnLayout, Shortcuts } from "./shortcuts.js";
 import { ShortcutsView } from "./shortcuts-view.js";
 import { UpdateView } from "./update.js";
 import { Sidebar } from "./sidebar.js";
-import { avatar, HOME, VaultView } from "./vault.js";
+import { HOME, VaultView } from "./vault.js";
 import { shapeOf, VaultBar } from "./vaults.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
@@ -159,7 +159,7 @@ const vault = new VaultView({
   onMembers: (locker, name) => void server.members.open(locker, name),
   onPlace: () => renderPath(),
   onSelection: () => vault.renderMain(),
-  onMenu: () => recordMenu.show(),
+  onMenu: (at) => recordMenu.show(at),
   severalVaults: () => vaultBar.multiple,
   onOpenIn: (id, entry) => {
     void switchVault(id).then((shown) => {
@@ -232,8 +232,9 @@ const server = new ServerView({
  * there.
  * @param {{ locker: string, folder: string | null }} [place]
  * @param {string} [title]  What was searched for and not found.
+ * @param {import("./form.js").FormKind} [kind]
  */
-function newSecret(place, title = "") {
+function newSecret(place, title = "", kind = "password") {
   form.setLockers(
     vault.lockers.filter((l) => {
       if (l.personal) return true;
@@ -242,7 +243,7 @@ function newSecret(place, title = "") {
     }),
   );
   createIn = place ? (place.folder ? { locker: place.locker, folder: place.folder } : null) : vault.folderFilter();
-  void form.open(null, place?.locker ?? vault.lockerFilter(), { title });
+  void form.open(null, place?.locker ?? vault.lockerFilter(), { title, kind });
 }
 
 const history = new HistoryView({
@@ -367,8 +368,8 @@ function nameOf(p) {
   return vault.placePath(p.locker, p.folder);
 }
 
-/** The actions on the line chosen, then the general ones. @returns {PanelItem[]} */
-function actionItems() {
+/** The actions on the line chosen, under its name. @returns {PanelItem[]} */
+function rowItems() {
   /** @type {PanelItem[]} */
   const items = [];
   const row = currentView() === "secrets" ? vault.row() : undefined;
@@ -408,6 +409,12 @@ function actionItems() {
     }
     items.push(...commandItem("remove", group));
   }
+  return items;
+}
+
+/** The actions on the line chosen, then the general ones. @returns {PanelItem[]} */
+function actionItems() {
+  const items = rowItems();
   const general = t("actions.general");
   for (const id of ["newSecret", "newFolder", "newLocker", "undo", "pick", "lockers", "favorites", "all", "trash"]) items.push(...commandItem(id, general));
   for (const c of commands.filter((x) => x.id.startsWith("vault"))) items.push(...commandItem(c.id, general));
@@ -415,45 +422,52 @@ function actionItems() {
   return items;
 }
 
-/** The « … » menu of a line: what is done to it, and the way to everything else. @returns {PanelItem[]} */
+/** « Plus », or a right click on a line: what is done to it, removing it last. @returns {PanelItem[]} */
 function menuItems() {
-  /** @type {PanelItem[]} */
-  const items = [];
   const entry = vault.selected();
-  if (entry) {
-    const why = !entry.trash && vault.readOnly(entry.locker) ? t("move.readOnlyHere") : "";
-    if (why) items.push({ label: t("common.move"), icon: "dossier", group: "", note: why, off: true, run: () => {} });
-    for (const id of ["move", "favorite", "history"]) items.push(...commandItem(id, "", ""));
-    const type = vault.typeIt;
-    if (type) items.push({ label: t("autotype.button"), icon: "clavier", group: "", run: type });
-    items.push(...commandItem("remove", "", ""));
-    items.push({ label: t("actions.all"), icon: "menu", group: "", keys: comboText(shortcuts.of("actions")), run: () => actions.show() });
-    return items;
+  /** @param {string[]} ids */
+  const some = (ids) => ids.flatMap((id) => commandItem(id, ""));
+  /** @param {PanelItem[]} list  Set apart from what is above. */
+  const apart = (list) => list.map((item, n) => ({ ...item, rule: n === 0 }));
+  const all = { label: t("actions.all"), icon: "menu", group: "", keys: comboText(shortcuts.of("actions")), run: () => actions.show() };
+  if (!entry) {
+    const items = rowItems().map((item) => ({ ...item, group: "" }));
+    return [...items.filter((item) => !item.danger), ...apart([all]), ...apart(items.filter((item) => item.danger))];
   }
-  return actionItems();
+  const why = !entry.trash && vault.readOnly(entry.locker) ? t("move.readOnlyHere") : "";
+  const type = vault.typeIt;
+  /** @type {PanelItem[]} */
+  const organise = some(["edit", "favorite", "move", "history"]);
+  if (why) organise.push({ label: t("common.move"), icon: "dossier", group: "", note: why, off: true, run: () => {} });
+  if (type) organise.push({ label: t("autotype.button"), icon: "clavier", group: "", run: type });
+  return [...some(["restore", "copyPassword", "copyUsername", "copyTotp", "openSite"]), ...apart(organise), ...apart([all]), ...apart(some(["remove"]))];
 }
 
-/** The vault menu: the registered vaults with their state, then the sections. @returns {PanelItem[]} */
+/** « Ajouter »: what can be put in the vault. @returns {PanelItem[]} */
+function addItems() {
+  return [
+    { label: t("add.password"), icon: "secret", group: "", keys: comboText(shortcuts.of("newSecret")), run: () => newSecret() },
+    { label: t("add.connection"), icon: "serveur", group: "", run: () => newSecret(undefined, "", "ssh") },
+    ...(server.verified ? [{ label: t("add.locker"), icon: "membres", group: "", rule: true, run: () => void server.newLocker() }] : []),
+    { label: t("add.import"), icon: "fichier", group: "", rule: !server.verified, keys: comboText(shortcuts.of("import")), run: () => showView("import") },
+  ];
+}
+
+/** The registered vaults with their state. @returns {PanelItem[]} */
 function vaultItems() {
-  /** @type {PanelItem[]} */
-  const items = vaultBar.multiple
-    ? vaultBar.vaults.map((v, i) => ({
-        label: v.alias,
-        icon: "casier",
-        shape: shapeOf(v.state)[0],
-        // i18n-keys: vaults.state.
-        note: t(shapeOf(v.state)[1]),
-        group: t("vaults.title"),
-        keys: i < 9 ? comboText(shortcuts.of(`vault${i + 1}`)) : "",
-        current: v.active,
-        run: () => {
-          if (!v.active) void switchVault(v.id);
-        },
-      }))
-    : [];
-  const group = t("commandGroup.go");
-  for (const id of ["lockers", "favorites", "all", "trash", "generator", "server", "organisation", "import", "settings", "shortcuts", "lock"]) items.push(...commandItem(id, group));
-  return items;
+  return vaultBar.vaults.map((v, i) => ({
+    label: v.alias,
+    icon: "casier",
+    shape: shapeOf(v.state)[0],
+    // i18n-keys: vaults.state.
+    note: t(shapeOf(v.state)[1]),
+    group: "",
+    keys: i < 9 ? comboText(shortcuts.of(`vault${i + 1}`)) : "",
+    current: v.active,
+    run: () => {
+      if (!v.active) void switchVault(v.id);
+    },
+  }));
 }
 
 /** After a panel, the search takes the keyboard again; a page keeps what had it. */
@@ -461,7 +475,8 @@ function backToSearch() {
   if (currentScreen() === "coffre" && currentView() === "secrets") vault.search.focus();
 }
 const actions = new Panel("panneau-actions", actionItems, backToSearch);
-const vaultMenu = new Panel("panneau-coffre", vaultItems, backToSearch);
+const vaultMenu = new Panel("panneau-coffre", vaultItems, backToSearch, () => byId("bouton-coffre"));
+const addMenu = new Panel("panneau-ajouter", addItems, backToSearch, () => byId("bouton-nouveau"));
 const recordMenu = new Panel("panneau-fiche", menuItems, backToSearch, () => (byId("fiche-contenu").hidden ? null : byId("fiche-menu")));
 byId("bouton-coffre").addEventListener("click", () => vaultMenu.show());
 byId("bouton-retour").addEventListener("click", () => showView("secrets"));
@@ -486,18 +501,15 @@ function withKeys(id, label) {
 /** The shortcuts written on the buttons of the bar. */
 function renderKeys() {
   byId("recherche-touche").textContent = comboText(shortcuts.of("search"));
-  byId("bouton-nouveau").title = withKeys("newSecret", t("common.newSecret"));
   byId("bouton-verrouiller").title = withKeys("lock", t("header.lock"));
   byId("bouton-synchroniser").title = withKeys("sync", t("header.sync"));
 }
 renderKeys();
 
-/** Name and mark of the vault shown, on the button of its menu. */
+/** Name of the vault shown; its menu opens only when there are others. */
 function renderVaultButton() {
-  const n = vaultBar.vaults.findIndex((v) => v.active);
-  const name = vaultBar.vaults[n]?.alias || "Hirzla";
-  byId("coffre-nom").textContent = name;
-  byId("coffre-marque").replaceChildren(vaultBar.multiple ? avatar(name, n) : h("span", { class: "symbole" }));
+  byId("coffre-nom").textContent = vaultBar.activeAlias() || t("vaults.yours");
+  /** @type {HTMLButtonElement} */ (byId("bouton-coffre")).disabled = !vaultBar.multiple;
 }
 
 /** The way back above the title of a folder, each step a button, and what the search looks through. */
@@ -634,8 +646,7 @@ async function poll() {
     if (s.state === "unlocked") {
       settings.render(s);
       const delay = t("header.lockAfter", { delay: duration(s.auto_lock_s) });
-      byId("etat-coffre-texte").textContent = t("header.unlockedShort");
-      byId("etat-coffre").title = t("header.unlockedTitle", { delay });
+      byId("bouton-coffre").title = t("header.unlockedTitle", { delay });
     }
   } catch (e) {
     const err = asApiError(e);
@@ -1192,7 +1203,7 @@ byId("essentiel-serveur").addEventListener("click", () => showView("serveur"));
 vault.search.addEventListener("input", () => {
   if (currentView() !== "secrets") showView("secrets");
 });
-byId("bouton-nouveau").addEventListener("click", () => newSecret());
+byId("bouton-nouveau").addEventListener("click", () => addMenu.show());
 
 async function lockNow() {
   userLocked = true;
@@ -1334,7 +1345,7 @@ function onKey(ev) {
   const combo = comboOf(ev);
   if (!combo) return;
   const open = document.querySelector("dialog[open]");
-  const panel = [actions, vaultMenu, recordMenu].find((p) => p.open);
+  const panel = [actions, vaultMenu, recordMenu, addMenu].find((p) => p.open);
   if (open && !panel) return;
   const plain = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
   if (panel) {

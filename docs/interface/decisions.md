@@ -50,7 +50,15 @@ fenêtres doivent se distinguer au premier regard.
     champ qui le réduit et « Nouveau casier ». Le volet de droite n'y a plus d'objet ; l'aperçu ne
     reste que pour les dossiers. Un accès perdu se lit dans sa colonne.
 
-Dessiné sur la même maquette, à accorder avec les décisions 4 et 9 avant d'être codé : le menu du
-coffre ne parle que des coffres (Serveur, Organisation et Import vont dans les Réglages) ; le menu
-« Plus » garde un champ de recherche et s'ouvre au pointeur après un clic droit ; un double clic
-copie ; les Réglages se présentent par rubriques.
+17. **« Plus » et le clic droit ouvrent le même menu**, sous le bouton ou au pointeur : copier,
+    puis ranger, puis « Toutes les actions », et la corbeille en dernier. Un champ de recherche le
+    réduit, chaque ligne montre son raccourci.
+18. **Un double clic copie**, comme Entrée. Ouvrir le site reste sur la fiche et dans « Plus ».
+19. **« Ajouter » demande quoi** : mot de passe, connexion à un serveur, casier partagé, import.
+    Ctrl+N ouvre directement le formulaire.
+20. **Le coffre est en bas à gauche**, avec son état, à côté de « Verrouiller ». Son menu ne
+    liste que les coffres ; avec un seul coffre, il n'y en a pas.
+
+Les décisions 17, 18 et 20 changent les décisions 4 et 9 : les deux mainteneurs doivent les accorder
+avant la fusion dans `dev`. Reste à coder, de la même maquette : les Réglages par rubriques, avec
+Serveur, Organisation et Import.

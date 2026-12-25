@@ -196,7 +196,7 @@
        action has a command (commands.js), so everything works from the keyboard. -->
   <div id="ecran-coffre" class="ecran coffre" data-ecran="coffre" hidden>
     <aside class="laterale">
-      <button data-i18n-attr="title:vaults.menu" id="bouton-coffre" class="selecteur" type="button" title="Coffres et sections" aria-haspopup="dialog"><span id="coffre-marque" class="coffre-marque" aria-hidden="true"></span><span id="coffre-nom" class="selecteur-nom"></span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-bas"/></svg></button>
+      <p class="marque marque-laterale"><span class="symbole" aria-hidden="true"></span><span class="logotype">HIRZLA</span></p>
       <nav data-i18n-attr="aria-label:nav.places" class="nav" aria-label="Emplacements">
         <div class="nav-haut">
           <ul class="nav-liste">
@@ -226,8 +226,8 @@
           <button data-i18n-attr="aria-label:header.sync" id="bouton-synchroniser" class="bouton bouton-icone bouton-discret bouton-petit" type="button" aria-label="Synchroniser" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-synchro"/></svg></button>
         </div>
         <div class="laterale-etat">
-          <p class="etat etat-ouvert" id="etat-coffre"><span class="forme forme-rond" aria-hidden="true"></span><span data-i18n="header.unlockedShort" id="etat-coffre-texte">Ouvert</span></p>
-          <button data-i18n="header.lock" id="bouton-verrouiller" class="bouton bouton-discret bouton-texte" type="button">Verrouiller</button>
+          <button id="bouton-coffre" class="selecteur" type="button" aria-haspopup="dialog"><span class="forme forme-rond" aria-hidden="true"></span><span class="selecteur-texte"><span id="coffre-nom" class="selecteur-nom"></span><span data-i18n="header.unlockedShort" class="selecteur-etat">Ouvert</span></span></button>
+          <button id="bouton-verrouiller" class="bouton bouton-discret bouton-texte" type="button"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-verrou"/></svg><span data-i18n="header.lock">Verrouiller</span></button>
         </div>
       </div>
     </aside>
@@ -241,7 +241,7 @@
                autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Chercher dans tous les secrets">
         <kbd id="recherche-touche" class="recherche-touche" aria-hidden="true"></kbd>
       </div>
-      <button id="bouton-nouveau" class="bouton bouton-secondaire" type="button"><span data-i18n="common.add">Ajouter</span></button>
+      <button id="bouton-nouveau" class="bouton bouton-secondaire" type="button" aria-haspopup="dialog"><span data-i18n="common.add">Ajouter</span></button>
     </header>
 
     <!-- Server mode alerts: suspect key log, alerts about your keys, lost access, unconfirmed
@@ -1870,7 +1870,7 @@
     </form>
   </dialog>
 
-  <!-- What can be done now (Ctrl+K), and the vault menu: two lists driven by the arrows. -->
+  <!-- What can be done now (Ctrl+K), « Plus », « Ajouter » and the vaults: lists driven by the arrows. -->
   <dialog data-i18n-attr="aria-label:actions.title" id="panneau-actions" class="panneau panneau-actions" aria-label="Actions">
     <ul data-i18n-attr="aria-label:actions.title" id="panneau-actions-liste" class="panneau-liste" role="listbox" aria-label="Actions"></ul>
     <label data-i18n="actions.search" for="panneau-actions-saisie" class="visuellement-cache">Chercher une action</label>
@@ -1878,13 +1878,19 @@
            aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher une action">
   </dialog>
   <dialog data-i18n-attr="aria-label:record.more" id="panneau-fiche" class="panneau panneau-fiche" aria-label="Autres actions">
-    <ul data-i18n-attr="aria-label:record.more" id="panneau-fiche-liste" class="panneau-liste" role="listbox" aria-label="Autres actions" tabindex="0"></ul>
+    <ul data-i18n-attr="aria-label:record.more" id="panneau-fiche-liste" class="panneau-liste" role="listbox" aria-label="Autres actions"></ul>
+    <label data-i18n="actions.search" for="panneau-fiche-saisie" class="visuellement-cache">Chercher une action</label>
+    <input data-i18n-attr="placeholder:actions.search" id="panneau-fiche-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-fiche-liste"
+           aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher une action">
   </dialog>
-  <dialog data-i18n-attr="aria-label:vaults.menu" id="panneau-coffre" class="panneau panneau-coffre" aria-label="Coffres et sections">
-    <ul data-i18n-attr="aria-label:vaults.menu" id="panneau-coffre-liste" class="panneau-liste" role="listbox" aria-label="Coffres et sections"></ul>
-    <label data-i18n="vaults.menuSearch" for="panneau-coffre-saisie" class="visuellement-cache">Chercher un coffre ou une section</label>
-    <input data-i18n-attr="placeholder:vaults.menuSearch" id="panneau-coffre-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-coffre-liste"
-           aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher un coffre ou une section">
+  <dialog data-i18n-attr="aria-label:common.add" id="panneau-ajouter" class="panneau panneau-ajouter" aria-label="Ajouter">
+    <ul data-i18n-attr="aria-label:common.add" id="panneau-ajouter-liste" class="panneau-liste" role="listbox" aria-label="Ajouter" tabindex="0"></ul>
+  </dialog>
+  <dialog data-i18n-attr="aria-label:vaults.title" id="panneau-coffre" class="panneau panneau-coffre" aria-label="Coffres">
+    <ul data-i18n-attr="aria-label:vaults.title" id="panneau-coffre-liste" class="panneau-liste" role="listbox" aria-label="Coffres"></ul>
+    <label data-i18n="vaults.search" for="panneau-coffre-saisie" class="visuellement-cache">Chercher un coffre</label>
+    <input data-i18n-attr="placeholder:vaults.search" id="panneau-coffre-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-coffre-liste"
+           aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher un coffre">
   </dialog>
 
   <!-- A new shortcut, read from the keyboard. -->

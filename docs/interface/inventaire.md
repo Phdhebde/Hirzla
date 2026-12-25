@@ -23,18 +23,18 @@ Cmd remplace Ctrl.
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
 | Tous les secrets, favoris, corbeille | Barre latérale | Alt+T, Alt+F, Alt+B |
-| Casiers, avec leurs dossiers | Barre latérale | Alt+C |
-| Tableau des casiers : personnes, secrets, accès | « Tout voir » de la rubrique Casiers, Alt+C | |
+| Casiers, avec leurs dossiers | Barre latérale | |
+| Tableau des casiers : personnes, secrets, accès | « Tout voir » de la rubrique Casiers | Alt+C |
 | Nouveau casier partagé | « Nouveau casier » du tableau (serveur relié), Ctrl+K | voir la page des raccourcis |
 | Bien démarrer | Barre latérale, tant qu'il reste une étape | |
-| Ajouter un secret | En haut à droite, sur toutes les pages | Ctrl+N |
+| Ajouter : mot de passe, connexion à un serveur, casier partagé, import | En haut à droite, sur toutes les pages | Ctrl+N : nouveau secret |
 | Générateur | Barre latérale | Ctrl+G |
 | Réglages | Barre latérale | Ctrl+virgule |
-| Serveur | Menu du coffre, Réglages, ligne d'état du serveur | Alt+S |
-| Organisation | Menu du coffre, Ctrl+K | Alt+O |
-| Import | Menu du coffre, Réglages | Alt+I |
-| Raccourcis clavier | Menu du coffre, Réglages | Ctrl+Maj+K |
-| Autres coffres, leur état | Menu du coffre (nom en haut à gauche) | Alt+1 à Alt+9 |
+| Serveur | Réglages, ligne d'état du serveur | Alt+S |
+| Organisation | Page Serveur, Ctrl+K | Alt+O |
+| Import | « Ajouter », Réglages | Alt+I |
+| Raccourcis clavier | Réglages | Ctrl+Maj+K |
+| Autres coffres, leur état | Menu du coffre, en bas à gauche (à partir de deux coffres) | Alt+1 à Alt+9 |
 | Verrouiller | Bas de la barre latérale | Ctrl+L |
 | Synchroniser | Bas de la barre latérale (serveur relié) | voir la page des raccourcis |
 | Lieu précédent, suivant | Clavier | Alt+gauche, Alt+droite |
@@ -53,12 +53,12 @@ Cmd remplace Ctrl.
 
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
-| Copier le mot de passe | Bouton principal | Entrée, Ctrl+C |
+| Copier le mot de passe | Bouton principal, double clic dans la liste, « Plus » | Entrée, Ctrl+C |
 | Copier le mot de passe, sans remonter | Ligne du champ | |
 | Copier le code TOTP | Bouton principal après le mot de passe, ligne du code | Entrée, Ctrl+Maj+O |
 | Copier l'identifiant | Ligne du champ | Ctrl+I |
 | Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
-| Ouvrir le site | Bouton de la fiche, ligne de l'adresse, double clic dans la liste | Ctrl+O |
+| Ouvrir le site | Bouton de la fiche, ligne de l'adresse, « Plus » | Ctrl+O |
 | Ouvrir une session SSH ou RDP | Bouton principal de la fiche | Entrée |
 | Modifier | Bouton de la fiche | Ctrl+E |
 | Déplacer | Menu « Plus » | Ctrl+Maj+M |
@@ -70,7 +70,7 @@ Cmd remplace Ctrl.
 | Restaurer, supprimer définitivement | Fiche d'un secret de la corbeille | |
 | Fichiers joints | Fiche | |
 | Attribuer un raccourci | « Toutes les actions » | |
-| Toutes les actions | Fin du menu « Plus », clic droit sur une ligne | Ctrl+K |
+| Toutes les actions | Menu « Plus » (aussi par un clic droit sur la ligne) | Ctrl+K |
 
 ## Casiers et dossiers
 

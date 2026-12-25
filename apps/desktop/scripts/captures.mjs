@@ -241,11 +241,28 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.keyboard.press("Escape");
   await p.waitForSelector("#vue-secrets:not([hidden])");
 
-  // Every section, from the menu of the vault.
-  await p.click("#bouton-coffre");
-  await p.waitForSelector("#panneau-coffre[open]");
-  await shot(p, "05e-menu-du-coffre", theme);
+  // What can be added; with a single vault, its name opens nothing.
+  if (!(await p.isDisabled("#bouton-coffre"))) errors.push(`${theme} : le nom d'un coffre seul ouvre un menu`);
+  await p.click("#bouton-nouveau");
+  await p.waitForSelector("#panneau-ajouter[open]");
+  await shot(p, "05e-ajouter", theme);
+  await p.click("#panneau-ajouter-liste [role=option]:has-text('Connexion à un serveur')");
+  await p.waitForSelector("#dialogue-secret[open] #secret-hote", { state: "visible" });
   await p.keyboard.press("Escape");
+  await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
+
+  // A right click opens « Plus » at the pointer, narrowed by its field; a double click copies.
+  const line = await p.locator("#liste-secrets [role=option]").first().boundingBox();
+  await p.mouse.click(line.x + 160, line.y + 20, { button: "right" });
+  await p.waitForSelector("#panneau-fiche[open]");
+  await shot(p, "05f-clic-droit", theme);
+  const corner = await p.$eval("#panneau-fiche", (e) => [e.offsetLeft, e.offsetTop]);
+  if (Math.abs(corner[0] - line.x - 160) > 1 || Math.abs(corner[1] - line.y - 20) > 1) errors.push(`${theme} : le menu ne s'ouvre pas au pointeur : ${corner}`);
+  if (!(await p.locator("#panneau-fiche-liste [role=option]").last().getAttribute("class")).includes("action-danger")) errors.push(`${theme} : la corbeille n'est pas en dernier`);
+  await p.keyboard.type("hist");
+  await p.waitForFunction(() => document.querySelectorAll("#panneau-fiche-liste [role=option]").length === 1);
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#panneau-fiche:not([open])", { state: "attached" });
 
   // New secret.
   await p.keyboard.press("ControlOrMeta+KeyN");
