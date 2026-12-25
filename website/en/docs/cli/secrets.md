@@ -31,13 +31,14 @@ beginning of its identifier, at least 4 hexadecimal digits.
 Lists the secrets, without their values.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
 | `RECHERCHE` | text | none | Keeps only the matching secrets. |
 | `--corbeille` | none | absent | Includes secrets in the trash. |
+| `--casier` | locker | all | Lists this locker only (name or start of the identifier). Since 2.6.0. |
 
 Each line gives the identifier (8 hexadecimal digits), the type, the title and the login
 username.
@@ -387,6 +388,27 @@ DESTINATION: folder path, or `/` for the root of the locker. Response: “Secret
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+With `--casier` (since 2.6.0), the secret goes to **another locker** of the same vault:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Option | Value | Default | Effect |
+| --- | --- | --- | --- |
+| `DOSSIER` | path | root | Folder of the destination locker. |
+| `--casier` | locker | none | Destination locker (name or start of the identifier). |
+| `--oui` | none | absent | Confirms the sharing in advance; required outside a terminal. |
+
+To a shared locker, the command names the members who will be able to read the secret and asks for
+confirmation. The original goes to the trash of its locker, with its earlier versions. See
+[Moving a secret to another locker](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Import and export { #importer-et-exporter }

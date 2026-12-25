@@ -862,6 +862,42 @@ fn totp_codes_are_refused_to_the_browser_profile() {
     assert!(log.contains("event=totp_request op=totp_code result=unauthorized"));
 }
 
+/// Moving a secret, and what a move would do, are for the full profile only
+/// (`docs/api-locale.md` § 30).
+#[test]
+fn transfers_are_refused_to_the_browser_profile() {
+    use hirzla_core::server_mode::proto::ServerCode;
+    use hirzla_core::transfer::proto::TransferRequest;
+    let dir = private_dir();
+    let ep = endpoint(dir.path(), "transfer-browser");
+    let me = std::env::current_exe().unwrap();
+    let nobody = dir.path().join("nobody");
+    let _core = start(
+        dir.path(),
+        &ep,
+        &nobody,
+        &["--allow-browser-exe", me.to_str().unwrap()],
+    );
+    let mut c = connect(&ep);
+    for r in [
+        TransferRequest::Preview {
+            from: [7; 16],
+            secrets: vec![[8; 16]],
+        },
+        TransferRequest::Transfer {
+            from: [7; 16],
+            secrets: vec![[8; 16]],
+            to: [9; 16],
+            folder: None,
+        },
+    ] {
+        assert_eq!(
+            c.call_transfer(&r).unwrap().err(),
+            Some(ServerCode::General(ErrorCode::Unauthorized))
+        );
+    }
+}
+
 /// Waits for a core that must refuse to start, and returns its exit code.
 fn exit_code(mut core: Core) -> Option<i32> {
     let deadline = Instant::now() + Duration::from_secs(20);

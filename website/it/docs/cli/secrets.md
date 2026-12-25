@@ -31,13 +31,14 @@ personale) o inizio del suo identificativo, almeno 4 cifre esadecimali.
 Elenca i segreti, senza il loro valore.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Opzione | Valore | Predefinito | Effetto |
 | --- | --- | --- | --- |
 | `RECHERCHE` | testo | nessuna | Mantiene solo i segreti corrispondenti. |
 | `--corbeille` | nessuno | assente | Include i segreti nel cestino. |
+| `--casier` | armadietto | tutti | Elenca solo questo armadietto (nome o inizio dell'identificativo). Dalla 2.6.0. |
 
 Ogni riga riporta l'identificativo (8 cifre esadecimali), il tipo, il titolo e il nome utente.
 
@@ -391,6 +392,27 @@ DESTINATION: percorso di una cartella, oppure `/` per la radice dell'armadietto.
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Con `--casier` (dalla 2.6.0), il segreto passa in un **altro armadietto** della stessa cassaforte:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Opzione | Valore | Predefinito | Effetto |
+| --- | --- | --- | --- |
+| `DOSSIER` | percorso | radice | Cartella dell'armadietto di destinazione. |
+| `--casier` | armadietto | nessuno | Armadietto di destinazione (nome o inizio dell'identificativo). |
+| `--oui` | nessuno | assente | Conferma in anticipo la condivisione; necessaria fuori da un terminale. |
+
+Verso un armadietto condiviso, il comando nomina i membri che potranno leggere il segreto e chiede
+conferma. L'originale va nel cestino del suo armadietto, con le versioni precedenti. Vedere
+[Spostare un segreto in un altro armadietto](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importare ed esportare { #importer-et-exporter }

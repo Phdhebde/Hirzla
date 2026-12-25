@@ -458,6 +458,10 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .feuille h2 { font-size: 1.25rem; }
 .feuille .liste { margin-top: 10px; }
 .feuille .liste button[aria-selected="true"] .titre { font-weight: 600; }
+/* A place that takes nothing: it says why, in full. */
+.feuille .liste button:disabled { background: none; }
+.feuille .liste button:disabled :is(.tuile, .titre) { opacity: .5; }
+.feuille .liste button:disabled .sous-titre { white-space: normal; }
 .feuille .coche { color: var(--hz-texte); width: 22px; height: 22px; }
 @media (prefers-color-scheme: dark) {
   .feuille-panneau { background: var(--hz-surface-2); }
