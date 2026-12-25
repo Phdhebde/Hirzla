@@ -22,6 +22,8 @@
     "allow-folder-trees",
     "allow-create-folder",
     "allow-move-secret",
+    "allow-transfer-preview",
+    "allow-transfer-secrets",
     "allow-enrol-start",
     "allow-invitation-take",
     "allow-invitation-server",
