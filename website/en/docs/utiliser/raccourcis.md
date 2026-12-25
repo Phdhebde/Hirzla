@@ -65,9 +65,22 @@ Typing in the search from another view shows the filtered list.
 The browser lets you change this shortcut: in Firefox, in `about:addons`, from the gear menu; in
 Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
 
+## From another application { #depuis-une-autre-application }
+
+!!! info "Next version"
+
+    **Quick search** opens a small search window from any application, with ++alt+shift+space++
+    (++option+shift+space++ on macOS). ++enter++ copies the password, the window goes away and you
+    are back to your work; ++escape++ hides it. Hirzla pastes nothing for you.
+
+    It is off by default. Turn it on or change its keys in **Settings › General › Quick search
+    with a system shortcut**, then press them: “It works” appears once Hirzla receives them.
+    Hirzla must be running, with its window open or closed. Wayland does not let an application
+    listen to such a shortcut.
+
 ## What has no shortcut { #ce-qui-na-pas-de-raccourci }
 
-No system-wide shortcut opens Hirzla or types a secret from another application: use the
+In version 2.3.0, no system-wide shortcut opens Hirzla or types a secret from another application: use the
 system tray icon, or **Type into an application…** on the
 details (see [Auto-type](saisie-automatique.md)). Hirzla adds no context menu, except in input
 fields.

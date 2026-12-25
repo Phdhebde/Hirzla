@@ -66,9 +66,24 @@ Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte 
 Der Browser erlaubt es, diese Tastenkombination zu ändern: in Firefox unter `about:addons`, Menü
 des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
+## Aus einer anderen Anwendung { #depuis-une-autre-application }
+
+!!! info "Nächste Version"
+
+    Die **Schnellsuche** öffnet aus jeder Anwendung ein kleines Suchfenster, mit
+    ++alt+shift+space++ (++option+shift+space++ unter macOS). ++enter++ kopiert das Passwort, das
+    Fenster verschwindet und Sie sind wieder bei Ihrer Arbeit; ++escape++ blendet es aus. Hirzla
+    fügt nichts für Sie ein.
+
+    Sie ist standardmäßig ausgeschaltet. Schalten Sie sie unter **Einstellungen › Allgemein ›
+    Schnellsuche mit einer systemweiten Tastenkombination** ein oder ändern Sie dort die Tasten,
+    und drücken Sie diese dann: „Funktioniert“ erscheint, sobald Hirzla sie erhält. Hirzla muss
+    laufen, mit offenem oder geschlossenem Fenster. Wayland lässt eine Anwendung nicht auf eine
+    solche Tastenkombination hören.
+
 ## Was keine Tastenkombination hat { #ce-qui-na-pas-de-raccourci }
 
-Keine systemweite Tastenkombination öffnet Hirzla oder gibt ein Geheimnis aus einer anderen
+In Version 2.3.0 öffnet keine systemweite Tastenkombination Hirzla oder gibt ein Geheimnis aus einer anderen
 Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **In eine Anwendung eingeben…** in der Detailansicht (siehe
 [Auto-Type](saisie-automatique.md)). Hirzla fügt kein Kontextmenü hinzu, außer in
 Eingabefeldern.
