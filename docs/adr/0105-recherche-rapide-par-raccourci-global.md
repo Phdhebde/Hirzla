@@ -1,6 +1,6 @@
 # ADR 0105 — Recherche rapide par un raccourci clavier du système
 
-- Statut : proposé
+- Statut : accepté (2026-12-25, décisions du mainteneur)
 - Date : 2026-12-25
 - Ticket : HIR-91
 - Amende : ADR 0071 § 2 et § 3 (ce qui arrive quand la fenêtre se masque, taille réduite)
@@ -45,7 +45,7 @@ plus que la fenêtre habituelle.**
 
 ### 1. Le raccourci
 
-- Par défaut : **⌥ ⇧ Espace** sous macOS, **Alt + Maj + Espace** sous Windows et X11.
+- **Désactivé par défaut**, et proposé une fois. Combinaison proposée : **⌥ ⇧ Espace** sous macOS, **Alt + Maj + Espace** sous Windows et X11.
 - Modifiable dans les réglages. Il faut Alt, Ctrl ou ⌘, plus une autre touche de modification,
   et une lettre, un chiffre ou Espace. Sont refusés : une touche seule, les touches multimédias
   (elles demanderaient le filtre d'événements), et `Ctrl + Alt` sous Windows, qui équivaut à
@@ -167,12 +167,13 @@ La fonction est **hors de la configuration évaluée** (ADR 0050) et y est désa
 désactivée), `docs/api-locale.md` (ce que fait le masquage), pages « Raccourcis » et « Zone de
 notification » du site.
 
-## À trancher par le mainteneur
+## Décisions du mainteneur (2026-12-25)
 
-1. **Activation.** Proposition : désactivé, et proposé une fois à l'ouverture de Hirzla, avec
-   la touche affichée et le moyen de l'essayer. Activé d'office, il prendrait sans prévenir une
+1. **Activation** : désactivé, et proposé une fois à l'ouverture de Hirzla, avec la touche
+   affichée et le moyen de l'essayer. Activé d'office, il prendrait sans prévenir une
    combinaison peut-être déjà utilisée par une autre application de l'entreprise.
-2. **Dépendance `global-hotkey`**, avec son `unsafe`, dans l'application de poste seulement.
+2. **Dépendance `global-hotkey`** admise, avec son `unsafe`, dans l'application de poste
+   seulement.
 3. **La copie survit au masquage de la petite fenêtre**, jusqu'au délai habituel.
 
 ## Alternatives écartées
