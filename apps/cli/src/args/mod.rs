@@ -335,6 +335,7 @@ pub enum Command {
     Ls {
         query: Option<String>,
         trash: bool,
+        locker: Option<String>,
     },
     Get {
         name: Option<String>,
@@ -389,6 +390,14 @@ pub enum Command {
         name: Option<String>,
         id: Option<String>,
         destination: String,
+    },
+    /// `mv NOM|--id ID [DOSSIER] --casier CASIER [--oui]` (ADR 0103).
+    MvLocker {
+        name: Option<String>,
+        id: Option<String>,
+        locker: String,
+        folder: Option<String>,
+        yes: bool,
     },
     Totp(TotpCommand),
     Status,

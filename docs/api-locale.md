@@ -3325,7 +3325,7 @@ l'appareil ; le noyau n'écrit pas encore ce journal.
   range dans le dossier donné, comme sans l'option.
 - Vers une arrivée où des membres gagnent la lecture, la commande les nomme et demande une
   confirmation ; `--oui` la donne d'avance.
-- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List`).
+- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List` ou de `Search`).
 
 ## 31. Recherche tolérante (version 23)
 

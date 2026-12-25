@@ -110,6 +110,26 @@ oberste Ebene: Nichts geht verloren, und Sie können ihn wieder an seinen Platz 
 
 Ein Schließfach hat höchstens 2 048 Ordner, gelöschte eingeschlossen.
 
+## Ein Geheimnis in ein anderes Schließfach verschieben { #deplacer-vers-un-autre-casier }
+
+Seit 2.6.0. Öffnen Sie auf Android das Geheimnis und dann **Verschieben…**: Die anderen Schließfächer
+und ihre Ordner stehen unter denen des aktuellen Schließfachs. In der Befehlszeile:
+`hirzla mv NOM --casier CASIER`.
+
+- **Sie müssen in beiden Schließfächern schreiben dürfen** (in einem geteilten mindestens als
+  Bearbeiter).
+- **Das Teilen wird angekündigt.** Bevor Sie zustimmen, sehen Sie die Mitglieder, die das Geheimnis
+  lesen können werden.
+- **Das Original kommt in den Papierkorb** seines Schließfachs, mit seinem Verlauf. Mitglieder, die es
+  bereits gelesen haben, kennen es weiterhin: Ändern Sie ein Geheimnis, das Sie aus einem geteilten
+  Schließfach herausnehmen, danach auf der Website.
+- **Eine angehängte Datei** kann weder in ein geteiltes Schließfach gelangen noch es verlassen: Das
+  Geheimnis bleibt an seinem Platz.
+- **Ihre Organisation** kann verbieten, ein Geheimnis aus einem geteilten Schließfach herauszunehmen
+  (Exportregel).
+- Für ein geteiltes Schließfach muss der Server erreichbar sein. Wird die Kopie nicht bestätigt,
+  bleibt das Original an seinem Platz.
+
 ## Auf der Befehlszeile { #en-ligne-de-commande }
 
 ```sh
@@ -119,6 +139,7 @@ hirzla dossier renommer Finances Banque
 hirzla dossier deplacer "Banque/Comptes" /    # / steht für die oberste Ebene
 hirzla dossier supprimer Banque               # fragt nach „oui“; --oui außerhalb eines Terminals
 hirzla mv "Impots.gouv.fr" Banque             # ordnet ein Geheimnis ein
+hirzla mv "Impots.gouv.fr" --casier Famille
 ```
 
 Die Option `--casier CASIER` wählt ein anderes Schließfach als das persönliche. Siehe

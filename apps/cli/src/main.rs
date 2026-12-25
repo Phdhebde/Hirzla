@@ -22,6 +22,7 @@ mod selfmode;
 mod server;
 mod term;
 mod totp;
+mod transfer;
 mod update;
 mod vault_new;
 mod vaults;
@@ -35,8 +36,8 @@ use std::time::Duration;
 use hirzla_core::client::router::{Route, RouteError, VaultRouter};
 use hirzla_core::client::{sibling_core, Client, ClientError};
 use hirzla_core::proto::{
-    ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector, SetChanges, StatusInfo,
-    VaultState, MAX_PASSWORD,
+    ApiValue, ErrorCode, KdfParams, ListEntry, LockerEntry, Reply, Request, Selector, SetChanges,
+    StatusInfo, VaultState, MAX_PASSWORD,
 };
 use hirzla_core::registry::RegistryError;
 use hirzla_core::transport::Endpoint;
@@ -233,6 +234,15 @@ fn status(client: &mut Client) -> Result<StatusInfo, String> {
 }
 
 fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<ListEntry>, String> {
+    listing(client, query, trash).map(|(entries, _)| entries)
+}
+
+/// The secrets, and the lockers this device holds.
+fn listing(
+    client: &mut Client,
+    query: Option<&str>,
+    trash: bool,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), String> {
     match call(
         client,
         &Request::List {
@@ -240,25 +250,32 @@ fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<Lis
             include_trash: trash,
         },
     )? {
-        Reply::List { entries, .. } => Ok(entries),
+        Reply::List { entries, lockers } => Ok((entries, lockers)),
         _ => Err(messages::protocol()),
     }
 }
 
-/// What matches `query`, in the order to show it, and whether these are only suggestions. A
-/// core older than version 23 still runs until it is started again: it answers `List`.
-fn search(client: &mut Client, query: &str, trash: bool) -> Result<(Vec<ListEntry>, bool), String> {
+/// What matches `query`, in the order to show it, the lockers this device holds, and whether
+/// these are only suggestions. A core older than version 23 still runs until it is started
+/// again: it answers `List`.
+fn search(
+    client: &mut Client,
+    query: &str,
+    trash: bool,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>, bool), String> {
     let request = Request::Search {
         query: Zeroizing::new(query.to_owned()),
         include_trash: trash,
     };
     match client.call(&request) {
         Ok(Reply::Found {
-            entries, suggested, ..
-        }) => Ok((entries, suggested)),
+            entries,
+            lockers,
+            suggested,
+        }) => Ok((entries, lockers, suggested)),
         Ok(_) => Err(messages::protocol()),
         Err(ClientError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
-            list(client, Some(query), trash).map(|entries| (entries, false))
+            listing(client, Some(query), trash).map(|(entries, lockers)| (entries, lockers, false))
         }
         Err(e) => Err(messages::client(&e)),
     }
@@ -485,12 +502,24 @@ fn run(args: &Args) -> Result<(), String> {
                 Ok(())
             }
         },
-        Command::Ls { query, trash } => {
+        Command::Ls {
+            query,
+            trash,
+            locker,
+        } => {
             let mut c = session.connect(false)?;
-            let (entries, suggested) = match query.as_deref().filter(|q| !q.trim().is_empty()) {
-                Some(q) => search(&mut c, q, *trash)?,
-                None => (list(&mut c, None, *trash)?, false),
-            };
+            let (mut entries, lockers, suggested) =
+                match query.as_deref().filter(|q| !q.trim().is_empty()) {
+                    Some(q) => search(&mut c, q, *trash)?,
+                    None => {
+                        let (entries, lockers) = listing(&mut c, None, *trash)?;
+                        (entries, lockers, false)
+                    }
+                };
+            if locker.is_some() {
+                let only = folders::pick_locker(&lockers, locker.as_deref())?.id;
+                entries.retain(|e| e.locker == only);
+            }
             if entries.is_empty() {
                 say(&tr!("main.no_secret"));
             } else if suggested {
@@ -622,6 +651,20 @@ fn run(args: &Args) -> Result<(), String> {
             id,
             destination,
         } => folders::move_secret(&session, name.as_deref(), id.as_deref(), destination),
+        Command::MvLocker {
+            name,
+            id,
+            locker,
+            folder,
+            yes,
+        } => transfer::run(
+            &session,
+            name.as_deref(),
+            id.as_deref(),
+            locker,
+            folder.as_deref(),
+            *yes,
+        ),
         Command::Totp(command) => totp::run(&session, command),
         Command::ClipboardHelper { .. }
         | Command::Update(_)
