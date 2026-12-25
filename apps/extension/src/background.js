@@ -1,5 +1,11 @@
-// Background script (ADR 0079 § 6). It only serves the passkey mode: with the mode off, no
-// content script is registered and no page can reach it. With the mode on, it receives the
+// Background script. It only serves the two modes that put a script in the pages, passkeys
+// (ADR 0079 § 6) and the sign-in signal (ADR 0104): with both off, no content script is
+// registered and no page can reach it.
+//
+// The signal only makes it open the popup: nothing is asked to the vault, nothing is noted
+// about the page.
+//
+// With the passkey mode on, it receives the
 // `navigator.credentials` requests relayed from the top frame of https pages, takes the
 // page's origin from the browser (the message's sender, never the message), asks the user in
 // a window of the extension, then asks the core through the native host. The core checks the
@@ -9,7 +15,7 @@
 // window.
 
 import { ask, api, saveTargets } from './lib/actions.js';
-import { injectOpenTabs, permissionGranted, registerScripts, scriptsRegistered, unregisterScripts } from './lib/passkey-mode.js';
+import { installed, permissionAdded, reconcile, scriptsRegistered } from './lib/modes.js';
 import {
   ORIGINS,
   createMessage,
@@ -163,7 +169,7 @@ async function answer(p, choice, index, where) {
 async function fromPage(message, sender) {
   // A page loaded while the mode was on keeps its scripts after the mode is turned off:
   // its requests go to the browser's own authenticator.
-  if (!(await scriptsRegistered())) return { fallback: true };
+  if (!(await scriptsRegistered('passkeys'))) return { fallback: true };
   const origin = senderOrigin(sender);
   if (!origin) return { fallback: true };
   const publicKey = revive(message.publicKey);
@@ -207,11 +213,56 @@ async function fromPage(message, sender) {
   return done;
 }
 
+// ---- Signal in sign-in pages (ADR 0104) ---------------------------------------------------
+
+const POPUP_PAGE = 'popup.html';
+/**
+ * How long after a click on the signal a popup is taken as opened by it. Wide on purpose: a
+ * popup slow to load must not pass for one opened from the icon. An icon clicked meanwhile
+ * only waits half a second.
+ */
+const SIGNAL_WINDOW_MS = 10_000;
+let lastSignal = Number.NEGATIVE_INFINITY;
+
+function isPopup(sender) {
+  return (
+    sender?.id === api.runtime.id &&
+    typeof sender.url === 'string' &&
+    sender.url.split(/[?#]/)[0] === api.runtime.getURL(POPUP_PAGE)
+  );
+}
+
+/** The label is about to be shown: whether the mode is still on, and the shortcut to name. */
+async function signalLabel(sender) {
+  if (!senderOrigin(sender) || !(await scriptsRegistered('signal'))) return { on: false };
+  const commands = await api.commands.getAll().catch(() => []);
+  return { on: true, shortcut: commands.find((c) => c.name === '_execute_action')?.shortcut ?? '' };
+}
+
+/** The signal was clicked: opens the popup, only over the active tab it comes from. */
+async function signalOpen(sender) {
+  if (!senderOrigin(sender) || sender.tab.active !== true) return { opened: false };
+  if (!(await scriptsRegistered('signal'))) return { opened: false };
+  lastSignal = performance.now();
+  try {
+    await api.action.openPopup({ windowId: sender.tab.windowId });
+    return { opened: true };
+  } catch {
+    return { opened: false };
+  }
+}
+
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== 'object') return false;
   let work = null;
   if ((message.passkey === 'create' || message.passkey === 'get') && sender?.tab) {
     work = fromPage(message, sender);
+  } else if (message.signal === 'label' && sender?.tab) {
+    work = signalLabel(sender);
+  } else if (message.signal === 'open' && sender?.tab) {
+    work = signalOpen(sender);
+  } else if (message.popup === 'opened' && isPopup(sender)) {
+    work = Promise.resolve({ bySignal: performance.now() - lastSignal < SIGNAL_WINDOW_MS });
   } else if (typeof message.consent === 'string' && isConsentPage(sender)) {
     const p = pending.get(Number(message.request));
     if (!p) {
@@ -237,31 +288,18 @@ api.windows.onRemoved.addListener((windowId) => {
   }
 });
 
-/** The mode is on only while both the permission and the scripts are there. */
-async function reconcile() {
-  if (!(await permissionGranted())) {
-    await unregisterScripts();
-    return;
-  }
-  // Granted: the scripts must be there too. The popup registers them after the browser's
-  // prompt, but the prompt often closes the popup before it can.
-  await registerScripts();
-}
-
-// The user can take the permission back in the browser's settings: the mode goes off.
+// The user can take the permission back in the browser's settings: both modes go off.
 api.permissions.onRemoved?.addListener(() => {
   reconcile();
 });
-// The permission is granted only by the user, from the popup's "Activer": the mode goes on,
-// in the tabs already open too.
-api.permissions.onAdded?.addListener(async (granted) => {
-  if (!granted?.origins?.some((o) => ORIGINS.includes(o))) return;
-  await registerScripts();
-  await injectOpenTabs();
+// The permission is granted from the popup, for one mode: the browser's prompt often closes
+// the popup before it can finish. That mode goes on, in the tabs already open too.
+api.permissions.onAdded?.addListener((granted) => {
+  if (granted?.origins?.some((o) => ORIGINS.includes(o))) permissionAdded();
 });
 api.runtime.onStartup?.addListener(() => {
   reconcile();
 });
-api.runtime.onInstalled?.addListener(() => {
-  reconcile();
+api.runtime.onInstalled?.addListener((details) => {
+  installed(details?.reason);
 });

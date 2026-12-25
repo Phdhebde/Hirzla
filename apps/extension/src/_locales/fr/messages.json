@@ -175,12 +175,64 @@
       }
     }
   },
+  "signal_heading": {
+    "message": "Signal dans les pages",
+    "description": "Heading of the signal section of the popup."
+  },
+  "signal_use": {
+    "message": "Utiliser Hirzla",
+    "description": "Label shown in a web page beside a sign-in field; a click opens the popup."
+  },
+  "signal_hide": {
+    "message": "Masquer sur cette page",
+    "description": "Button (icon) of the label in a web page, label and tooltip."
+  },
+  "signal_icon": {
+    "message": "Cliquez sur l’icône Hirzla",
+    "description": "Shown in the label when the browser did not open the popup: the icon is the one in the browser toolbar."
+  },
+  "signal_offer": {
+    "message": "Montrer Hirzla sur les pages de connexion",
+    "description": "Title of the proposal, shown once."
+  },
+  "signal_later": {
+    "message": "Plus tard",
+    "description": "Button: not now."
+  },
+  "signal_on": {
+    "message": "Activé : « Utiliser Hirzla » apparaît près des champs de connexion.",
+    "description": "State of the signal: on."
+  },
+  "signal_off": {
+    "message": "Désactivé : rien n’est affiché dans les pages.",
+    "description": "State of the signal: off."
+  },
+  "signal_short_on": {
+    "message": "Activé",
+    "description": "State of the signal, in one word, beside the action."
+  },
+  "signal_short_off": {
+    "message": "Désactivé",
+    "description": "State of the signal, in one word, beside the action."
+  },
+  "signal_help": {
+    "message": "« Utiliser Hirzla » apparaît près du champ de connexion et ouvre cette fenêtre. Pour reconnaître ces champs, Hirzla doit voir les pages : le navigateur vous demandera l’accès à tous les sites en https.",
+    "description": "Why the signal asks for a browser permission."
+  },
+  "signal_never": {
+    "message": "Hirzla ne vous demandera jamais votre mot de passe maître dans une page web.",
+    "description": "Rule against phishing, under the proposal and the setting."
+  },
+  "signal_failed": {
+    "message": "Le signal n’a pas pu être activé.",
+    "description": "The signal could not be turned on."
+  },
   "passkeys_heading": {
     "message": "Clés d’accès",
     "description": "Heading of the passkey section of the popup."
   },
   "passkeys_off": {
-    "message": "Désactivées : Hirzla ne lit aucune page.",
+    "message": "Désactivées : Hirzla ne propose pas ses clés d’accès sur les sites.",
     "description": "State of the passkey mode: off."
   },
   "passkeys_on": {

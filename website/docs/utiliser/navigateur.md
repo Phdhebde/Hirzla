@@ -8,7 +8,7 @@ description: Remplir un mot de passe à la demande dans Firefox, Chrome ou Edge 
 L'extension Hirzla remplit un identifiant enregistré dans votre coffre quand vous le demandez,
 et seulement sur le site exact, en `https`, pour lequel il a été enregistré. Elle permet aussi
 d'enregistrer l'identifiant que vous venez de saisir dans une page, et de générer un mot de
-passe. Elle ne garde rien et n'ouvre jamais le coffre : c'est le noyau qui lit et écrit.
+passe. Elle ne garde aucun secret et n'ouvre jamais le coffre : c'est le noyau qui lit et écrit.
 
 Pour installer l'extension et son hôte natif, voyez [Installer l'extension](../installer/extension.md).
 Les clés d'accès (passkeys) ont leur propre page : [Clés d'accès](cles-d-acces.md).
@@ -47,6 +47,31 @@ Liste trop longue : « D'autres identifiants existent : utilisez l'application. 
   chacun marqué « Coffre : alias ». Un coffre verrouillé n'est jamais interrogé : l'extension
   le signale (« Coffre verrouillé : … ») et ne propose pas ses identifiants. Voir
   [Plusieurs coffres](plusieurs-coffres.md).
+
+## Afficher Hirzla sur les pages de connexion
+
+Le **signal dans les pages** affiche une étiquette « Utiliser Hirzla » près du champ de connexion où
+vous êtes. Cliquer dessus ouvre la fenêtre de l'extension, où vous choisissez le compte. Le signal
+est **désactivé par défaut** ; il arrive avec la prochaine version.
+
+1. À sa première ouverture, la fenêtre propose « Montrer Hirzla sur les pages de connexion ».
+   Cliquez sur **Activer**. Plus tard, passez par **Signal dans les pages** (++alt+s++).
+2. Le navigateur vous demande d'autoriser l'extension sur tous les sites en `https` : acceptez.
+   L'extension en a besoin pour reconnaître les champs de connexion.
+
+- L'étiquette est la même que vous ayez un compte ou non, coffre ouvert ou verrouillé : le site ne
+  peut rien en déduire. Rien n'est demandé au coffre avant votre clic. Le site peut en revanche
+  savoir que Hirzla est installé.
+- La croix la masque jusqu'au prochain chargement de la page. Au clavier, ++alt+shift+h++ ouvre la
+  même fenêtre.
+- Ouverte par l'étiquette, la fenêtre attend une demi-seconde avant d'accepter un choix : un double
+  clic ou une touche restée enfoncée ne remplit rien.
+- Si l'étiquette indique « Cliquez sur l'icône Hirzla », le navigateur a refusé d'ouvrir la
+  fenêtre : utilisez l'icône de sa barre d'outils.
+- Il faut Chrome, Edge ou Brave 127, ou Firefox 149, au moins.
+
+Une page malveillante peut imiter cette étiquette. **Hirzla ne vous demandera jamais votre mot de
+passe maître dans une page web.**
 
 ## Les règles de l'origine
 
