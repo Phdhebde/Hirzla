@@ -129,6 +129,10 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
 - **macOS est pris en charge.** Les touches sont des événements Quartz qui portent leur caractère,
   sans disposition de clavier, et sans modificateur tenu par l'utilisateur. La cible est
   l'application qui a le clavier selon le service d'accessibilité, et sa fenêtre de devant.
+- Le système ne nomme pas toujours cette application. Hirzla prend alors la première à l'écran qui
+  se dit active ou, si aucune ne le dit, la première qui ne répond pas. **Limite** : une fenêtre
+  flottante qui prend le clavier sans rendre son application active (un lanceur, par exemple)
+  pourrait dans ce cas recevoir les touches.
 - Les deux demandent l'autorisation **« Accessibilité »**. Sans elle, rien n'est lu ni tapé :
   Hirzla explique pourquoi il la demande, et ne fait paraître la demande du système que sur un
   bouton. **Cette autorisation est large** : macOS laisse alors l'application commander les
@@ -147,8 +151,11 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
 - **La recherche rapide propose « Remplir »** (ADR 0105 § 3) : la cible est la fenêtre qui avait
   le clavier au moment du raccourci. L'avertissement y permet aussi de choisir ce qui est tapé.
 
-La page et ses avertissements sont vérifiés par captures. **Restent à essayer** : la frappe réelle
-dans un formulaire sur un Mac, un navigateur, la saisie sécurisée, Windows et Linux.
+**Essayé sur un Mac le 2026-12-25**, avec un coffre jetable et une fenêtre d'essai : identifiant
+et mot de passe tapés dans leurs champs, dont un champ protégé par la saisie sécurisée, qui n'a
+donc pas empêché l'envoi, contrairement à ce que dit le tableau du § 2 ; rien de tapé après
+« Annuler », ni quand la fenêtre a changé. **Restent à essayer** : un navigateur, la saisie depuis
+la grande fenêtre, un Mac où l'autorisation n'est pas encore donnée, Windows et Linux.
 
 ## Conséquences
 

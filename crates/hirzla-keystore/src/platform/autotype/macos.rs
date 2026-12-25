@@ -20,6 +20,7 @@ use super::{AutoTypeError, Piece, TargetWindow};
 #[link(name = "ApplicationServices", kind = "framework")]
 extern "C" {
     fn AXIsProcessTrustedWithOptions(options: CFDictionaryRef) -> u8;
+    fn AXUIElementCreateApplication(pid: i32) -> CFTypeRef;
     fn AXUIElementCreateSystemWide() -> CFTypeRef;
     fn AXUIElementSetMessagingTimeout(element: CFTypeRef, seconds: f32) -> i32;
     fn AXUIElementCopyAttributeValue(
@@ -47,6 +48,8 @@ const CADENCE: Duration = Duration::from_millis(8);
 const RECHECK: usize = 16;
 /// How long the application asked may take to answer, in seconds.
 const ANSWER: f32 = 0.5;
+/// How many applications are asked whether they are the active one.
+const ASKED: usize = 4;
 /// `kVK_Tab`.
 const TAB: u16 = 48;
 /// `kCGHIDEventTap`.
@@ -111,8 +114,20 @@ fn is_element(value: &CFType) -> bool {
     value.type_of() == element
 }
 
-/// The application that has the keyboard and its process.
-fn focused_application() -> Option<(CFType, i32)> {
+/// The accessibility element of process `pid`, which answers within [`ANSWER`].
+fn application_of(pid: i32) -> Option<CFType> {
+    // SAFETY: a plain value; the caller owns the element returned.
+    #[allow(unsafe_code)]
+    let application = owned(unsafe { AXUIElementCreateApplication(pid) })?;
+    // SAFETY: `application` is an AXUIElement.
+    #[allow(unsafe_code)]
+    let _ = unsafe { AXUIElementSetMessagingTimeout(application.as_CFTypeRef(), ANSWER) };
+    Some(application)
+}
+
+/// The process that has the keyboard, as the system names it. It names none to a process that
+/// has asked nothing yet, or that shows nothing.
+fn focused_process() -> Option<i32> {
     // SAFETY: no precondition; the caller owns the element returned.
     #[allow(unsafe_code)]
     let system = owned(unsafe { AXUIElementCreateSystemWide() })?;
@@ -124,7 +139,38 @@ fn focused_application() -> Option<(CFType, i32)> {
     // SAFETY: `application` is an AXUIElement, checked above; `pid` is a valid place.
     #[allow(unsafe_code)]
     let status = unsafe { AXUIElementGetPid(application.as_CFTypeRef(), &mut pid) };
-    (status == 0 && pid > 0).then_some((application, pid))
+    (status == 0 && pid > 0).then_some(pid)
+}
+
+/// The active application: the first one on the screen that says it is. Some never answer, or
+/// are too busy to: if none says so, the first of those, whose window is above the others'.
+fn active_process() -> Option<i32> {
+    let mut seen: Vec<i32> = Vec::new();
+    let mut silent = None;
+    for window in windows() {
+        if window.layer != 0 || seen.contains(&window.pid) {
+            continue;
+        }
+        if seen.len() == ASKED {
+            break;
+        }
+        seen.push(window.pid);
+        let answer = application_of(window.pid)
+            .and_then(|a| attribute(&a, "AXFrontmost"))
+            .and_then(|v| v.downcast::<CFBoolean>())
+            .map(bool::from);
+        match answer {
+            Some(true) => return Some(window.pid),
+            Some(false) => {}
+            None => silent = silent.or(Some(window.pid)),
+        }
+    }
+    silent
+}
+
+/// The process that has the keyboard.
+fn keyboard_process() -> Option<i32> {
+    focused_process().or_else(active_process)
 }
 
 /// The full path of the executable of process `pid`.
@@ -140,15 +186,20 @@ fn executable_of(pid: i32) -> Option<PathBuf> {
     Some(PathBuf::from(std::ffi::OsString::from_vec(buffer)))
 }
 
-/// The number the window server gives to the front window of process `pid`. The lists of
-/// suggestions and menus, which come and go above it while keys arrive, only count when the
-/// process shows nothing else.
-fn front_window_of(pid: i32) -> Option<u64> {
+/// A window on the screen.
+struct Shown {
+    id: Option<u64>,
+    pid: i32,
+    layer: i64,
+}
+
+/// The windows on the screen, the front one first.
+fn windows() -> Vec<Shown> {
     // SAFETY: plain values; the caller owns the array returned, or null.
     #[allow(unsafe_code)]
     let list = unsafe { CGWindowListCopyWindowInfo(ON_SCREEN, 0) };
     if list.is_null() {
-        return None;
+        return Vec::new();
     }
     // SAFETY: not null, owned (`Copy`), and documented as an array of dictionaries whose keys
     // are strings.
@@ -161,27 +212,36 @@ fn front_window_of(pid: i32) -> Option<u64> {
             .and_then(|v| v.downcast::<CFNumber>())
             .and_then(|n| n.to_i64())
     };
-    let mut above = None;
-    for window in list.iter() {
-        if number(&window, "kCGWindowOwnerPID") != Some(i64::from(pid)) {
-            continue;
-        }
-        let id = number(&window, "kCGWindowNumber").and_then(|n| u64::try_from(n).ok());
-        if number(&window, "kCGWindowLayer") == Some(0) {
-            return id;
-        }
-        above = above.or(id);
-    }
-    above
+    list.iter()
+        .filter_map(|window| {
+            Some(Shown {
+                id: number(&window, "kCGWindowNumber").and_then(|n| u64::try_from(n).ok()),
+                pid: i32::try_from(number(&window, "kCGWindowOwnerPID")?).ok()?,
+                layer: number(&window, "kCGWindowLayer")?,
+            })
+        })
+        .collect()
+}
+
+/// The number the window server gives to the front window of process `pid`. The lists of
+/// suggestions and menus, which come and go above it while keys arrive, only count when the
+/// process shows nothing else.
+fn front_window_of(pid: i32) -> Option<u64> {
+    let own: Vec<Shown> = windows().into_iter().filter(|w| w.pid == pid).collect();
+    own.iter()
+        .find(|w| w.layer == 0)
+        .or_else(|| own.first())
+        .and_then(|w| w.id)
 }
 
 pub(super) fn foreground() -> Result<TargetWindow, AutoTypeError> {
     if !allowed(false) {
         return Err(AutoTypeError::NotAllowed);
     }
-    let (application, pid) = focused_application().ok_or(AutoTypeError::NoTarget)?;
+    let pid = keyboard_process().ok_or(AutoTypeError::NoTarget)?;
     let window = front_window_of(pid).ok_or(AutoTypeError::NoTarget)?;
-    let title = attribute(&application, "AXFocusedWindow")
+    let title = application_of(pid)
+        .and_then(|a| attribute(&a, "AXFocusedWindow"))
         .filter(is_element)
         .and_then(|w| attribute(&w, "AXTitle"))
         .and_then(|t| t.downcast::<CFString>())
@@ -195,7 +255,7 @@ pub(super) fn foreground() -> Result<TargetWindow, AutoTypeError> {
 }
 
 fn still(target: &TargetWindow) -> Result<(), AutoTypeError> {
-    let (_, pid) = focused_application().ok_or(AutoTypeError::TargetChanged)?;
+    let pid = keyboard_process().ok_or(AutoTypeError::TargetChanged)?;
     if u32::try_from(pid).ok() == target.pid && front_window_of(pid) == Some(target.id) {
         Ok(())
     } else {
