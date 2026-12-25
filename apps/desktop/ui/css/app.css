@@ -417,14 +417,17 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .vue-page > * { flex: none; }
 .vue-page .titre-section { font-size: 26px; }
 /* The parts of a page: a line above each, no frame. */
-.vue-page .carte { padding: 20px 0 0; border-width: 1px 0 0; border-radius: 0; }
-.colonnes-generateur .colonne > .carte:first-child { border-top: 0; padding-top: 0; }
+.vue-page .carte, .groupe-reglages .carte { padding: 20px 0 0; border-width: 1px 0 0; border-radius: 0; }
+.colonnes-generateur .colonne > .carte:first-child, .groupe-reglages > .carte:first-child { border-top: 0; padding-top: 0; }
 
 /* A page in sections: their names on the left, the one chosen on the right. */
 .vue-rubriques { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
 .vue-versions { grid-template-columns: 290px minmax(0, 1fr); }
 .rubriques, .rubrique-contenu { position: relative; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .rubriques { display: flex; flex-direction: column; gap: 1px; padding: 8px; border-right: 1px solid var(--hz-bordure); }
+.rubriques-liste { display: flex; flex-direction: column; gap: 1px; }
+.rubriques-page { margin: 0; padding: 12px 10px 4px; font-size: 20px; }
+.rubriques-titre { margin: 0; padding: 16px 10px 4px; color: var(--hz-texte-secondaire); font-size: 13px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rubrique {
   display: flex; align-items: center; gap: 10px; flex: none; width: 100%; min-height: 38px; padding: 5px 10px; border: 0;
   border-radius: var(--hz-rayon-petit); background: transparent; color: var(--hz-texte); font: inherit; text-align: left; cursor: pointer;
@@ -697,8 +700,9 @@ button.lien-site { font-size: 14px; padding: 2px 0; margin-right: 14px; overflow
 .segment:hover { background: var(--hz-survol, var(--hz-fond)); }
 .segment[aria-pressed="true"], .segment[aria-selected="true"] { background: var(--hz-principal); color: var(--hz-principal-texte); }
 
-/* The essential settings: one line each, the choice on the right, saved at once. */
+/* Settings: one line each, the choice on the right, saved at once. */
 .reglages-lignes { border-top: 1px solid var(--hz-bordure); }
+#reglages-general .reglage:last-child { border-bottom: 0; padding-bottom: 0; }
 .reglage { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid var(--hz-bordure); }
 .reglage-texte { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
 .reglage-sous, .reglage .org-impose { color: var(--hz-texte-secondaire); font-size: 13px; }
@@ -706,9 +710,7 @@ button.lien-site { font-size: 14px; padding: 2px 0; margin-right: 14px; overflow
 .etapes-kit { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
 .etapes-kit li { padding-left: 4px; }
 
-/* Settings: a title with its categories, then the cards of the category shown. */
-.entete-reglages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
-.groupe-reglages { display: flex; flex-direction: column; gap: 16px; }
+.groupe-reglages { display: flex; flex-direction: column; gap: 32px; max-width: 640px; }
 /* Generator under the password field of the secret form. */
 .generateur-rapide {
   display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 14px;

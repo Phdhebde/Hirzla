@@ -14,6 +14,7 @@ import { stepsLeft } from "./home.js";
 import { parseLocale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
 import { applyMotion, play, still, watchSource } from "./motion.js";
 import { Panel } from "./panel.js";
+import { Sections } from "./sections.js";
 import { applyTheme, loadPrefs, savePrefs } from "./prefs.js";
 import { ServerView } from "./server.js";
 import { ROLE_NAMES, WRITING_ROLES } from "./server-common.js";
@@ -479,11 +480,10 @@ const vaultMenu = new Panel("panneau-coffre", vaultItems, backToSearch, () => by
 const addMenu = new Panel("panneau-ajouter", addItems, backToSearch, () => byId("bouton-nouveau"));
 const recordMenu = new Panel("panneau-fiche", menuItems, backToSearch, () => (byId("fiche-contenu").hidden ? null : byId("fiche-menu")));
 byId("bouton-coffre").addEventListener("click", () => vaultMenu.show());
-byId("bouton-retour").addEventListener("click", () => showView("secrets"));
+byId("bouton-retour").addEventListener("click", () => leavePage());
 byId("compte-serveur").addEventListener("click", () => showView("serveur", "accords"));
 byId("import-ouvrir").addEventListener("click", () => showView("import"));
 byId("compte-maj").addEventListener("click", () => openSettings("reglages-maj"));
-byId("reglage-raccourcis").addEventListener("click", () => showView("raccourcis"));
 
 const shortcutsView = new ShortcutsView(commands, shortcuts, {
   nameOf,
@@ -1096,7 +1096,6 @@ const PAGES = /** @type {Record<string, string>} */ ({
   import: "command.import",
   historique: "command.history",
   reglages: "common.settings",
-  raccourcis: "command.shortcuts",
 });
 
 /** The pages in sections. */
@@ -1105,7 +1104,19 @@ const SECTIONS = /** @type {Record<string, import("./sections.js").Sections>} */
   organisation: server.organisation.sections,
   import: importer.sections,
   historique: history.sections,
+  reglages: new Sections(byId("vue-reglages")),
 });
+
+/** Pages one reaches from the settings, and comes back to them. */
+const OF_SETTINGS = ["serveur", "organisation", "import"];
+/** The page shown was opened from the settings. */
+let fromSettings = false;
+
+/** Leaves a page: to the settings when it was opened from them, else to the list. */
+function leavePage() {
+  if (fromSettings) showView("reglages", SECTIONS.reglages.current);
+  else showView("secrets");
+}
 
 /** The view shown: `secrets` (the list) or a page. */
 function currentView() {
@@ -1118,11 +1129,20 @@ function currentView() {
  * @param {string} [section]  Of a page in sections.
  */
 function showView(view, section) {
+  if (view === "raccourcis") {
+    showView("reglages", "raccourcis");
+    shortcutsView.filter.focus();
+    return;
+  }
   const page = view in PAGES;
   const from = currentView();
+  if (from !== view) fromSettings = OF_SETTINGS.includes(view) && (from === "reglages" || (fromSettings && OF_SETTINGS.includes(from)));
+  const back = fromSettings ? t("header.backSettings") : t("header.back");
+  byId("bouton-retour").title = back;
+  byId("bouton-retour").setAttribute("aria-label", back);
   for (const v of ["secrets", ...Object.keys(PAGES)]) byId(`vue-${v}`).hidden = v !== view;
   // The other pages carry their title in their own column.
-  byId("barre-page").hidden = !(view in SECTIONS);
+  byId("barre-page").hidden = !(view in SECTIONS) || view === "reglages";
   if (page) byId("barre-titre").textContent = view === "historique" ? history.title() : t(PAGES[view]);
   if (view === "serveur" || view === "organisation") void server.refresh();
   if (view === "serveur") void server.loadIdentity();
@@ -1132,15 +1152,16 @@ function showView(view, section) {
   if (view !== "generateur") generator.wipe();
   if (view === "reglages" && status) settings.render(status);
   if (view === "reglages") {
+    byId("reglages-nom-coffre").textContent = vaultBar.activeAlias() || t("vaults.yours");
+    for (const id of ["reglages-vers-appareils", "reglages-vers-accords"]) byId(id).hidden = !server.verified;
+    shortcutsView.open();
     void settings.load();
     void update.load();
   }
   if (view === "generateur") void generator.open();
   if (view === "kit" || from === "kit") showKit(false);
-  if (view === "reglages") showSettingsGroup("essentiel");
   renderPath();
-  if (view === "raccourcis") shortcutsView.open();
-  else if (view in SECTIONS) SECTIONS[view].open(section);
+  if (view in SECTIONS) SECTIONS[view].open(section);
   else if (page) byId(`vue-${view}`).querySelector("h1")?.focus();
   else vault.search.focus();
   if (view !== from && page) play(byId(`vue-${view}`), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200);
@@ -1153,52 +1174,22 @@ function showView(view, section) {
  * @param {string} section
  */
 function openSettings(section) {
-  showView("reglages");
   const heading = byId(section);
-  const group = heading.closest(".groupe-reglages");
-  if (group) showSettingsGroup(group.id.slice("reglages-".length));
+  const panel = heading.closest("[role=tabpanel]");
+  showView("reglages", document.querySelector(`#vue-reglages [aria-controls="${panel?.id}"]`)?.getAttribute("data-rubrique") ?? "");
   heading.setAttribute("tabindex", "-1");
   heading.scrollIntoView({ block: "start" });
   heading.focus({ preventScroll: true });
 }
 
-/**
- * Shows one category of the settings: the essential ones, alone, or one of the tabs of all.
- * @param {string} name
- */
-function showSettingsGroup(name) {
-  byId("onglets-reglages").hidden = name === "essentiel";
-  byId("reglages-essentiel").hidden = name !== "essentiel";
-  for (const tab of document.querySelectorAll(".onglets-reglages [role=tab]")) {
-    const on = tab.getAttribute("data-groupe") === name;
-    tab.setAttribute("aria-selected", String(on));
-    tab.setAttribute("tabindex", on ? "0" : "-1");
-    byId(`reglages-${tab.getAttribute("data-groupe")}`).hidden = !on;
-  }
+for (const [id, view, section] of [
+  ["serveur", "serveur"],
+  ["appareils", "serveur", "appareils"],
+  ["accords", "serveur", "accords"],
+  ["organisation", "organisation"],
+]) {
+  byId(`reglages-vers-${id}`).addEventListener("click", () => showView(view, section));
 }
-{
-  const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll(".onglets-reglages [role=tab]")]);
-  for (const tab of tabs) {
-    tab.addEventListener("click", () => showSettingsGroup(tab.getAttribute("data-groupe") ?? "general"));
-    // Arrows move between the tabs, as a tab list does.
-    tab.addEventListener("keydown", (ev) => {
-      const step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
-      if (!step) return;
-      ev.preventDefault();
-      const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
-      showSettingsGroup(next.getAttribute("data-groupe") ?? "general");
-      next.focus();
-    });
-  }
-}
-
-byId("reglages-tous").addEventListener("click", () => {
-  showSettingsGroup("general");
-  byId("onglet-general").focus();
-});
-byId("essentiel-kit").addEventListener("click", () => (settings.kit ? openSettings("reglages-recouvrement") : showView("kit")));
-byId("essentiel-import").addEventListener("click", () => showView("import"));
-byId("essentiel-serveur").addEventListener("click", () => showView("serveur"));
 // The search is above every view: what is typed there on a page shows the list.
 vault.search.addEventListener("input", () => {
   if (currentView() !== "secrets") showView("secrets");
@@ -1376,7 +1367,7 @@ function onKey(ev) {
     if (field !== vault.search && SECTIONS[currentView()]?.onKey(ev)) ev.preventDefault();
     else if (ev.key === "Escape") {
       ev.preventDefault();
-      showView("secrets");
+      leavePage();
     }
     return;
   }

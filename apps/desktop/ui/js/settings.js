@@ -97,17 +97,13 @@ export class SettingsView {
       // The vault the confirmation may have locked is shown as such.
       this.onErased();
     });
+    const theme = /** @type {HTMLSelectElement} */ (byId("reglage-theme"));
     this.showTheme();
-    for (const r of document.querySelectorAll('input[name="theme"]')) {
-      const radio = /** @type {HTMLInputElement} */ (r);
-      radio.addEventListener("change", () => {
-        if (!radio.checked) return;
-        prefs.theme = /** @type {Prefs["theme"]} */ (radio.value);
-        applyTheme(prefs.theme);
-        savePrefs(prefs);
-        this.showTheme();
-      });
-    }
+    theme.addEventListener("change", () => {
+      prefs.theme = /** @type {Prefs["theme"]} */ (theme.value);
+      applyTheme(prefs.theme);
+      savePrefs(prefs);
+    });
     const motion = /** @type {HTMLSelectElement} */ (byId("reglage-animations"));
     motion.value = prefs.motion;
     motion.addEventListener("change", () => {
@@ -116,17 +112,6 @@ export class SettingsView {
       savePrefs(prefs);
     });
     const reveal = /** @type {HTMLSelectElement} */ (byId("reglage-revelation"));
-    for (const [id, full] of [["essentiel-auto", "reglage-auto"], ["essentiel-pp", "reglage-pp"]]) {
-      byId(id).addEventListener("change", () => void this.saveEssential(id, full));
-    }
-    const theme = /** @type {HTMLSelectElement} */ (byId("essentiel-theme"));
-    theme.value = prefs.theme;
-    theme.addEventListener("change", () => {
-      prefs.theme = /** @type {Prefs["theme"]} */ (theme.value);
-      applyTheme(prefs.theme);
-      savePrefs(prefs);
-      this.showTheme();
-    });
     reveal.value = String(prefs.reveal_s);
     reveal.addEventListener("change", () => {
       prefs.reveal_s = Number(reveal.value);
@@ -152,10 +137,11 @@ export class SettingsView {
     byId("export-copier").addEventListener("click", () => void this.copyExportPassword());
     byId("reglage-zone").addEventListener("change", () => void this.saveTray());
     byId("reglage-saisie-tout").addEventListener("click", () => void this.forgetTrusted(null));
-    byId("form-reglages-coffre").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.saveVaultSettings();
-    });
+    /** The settings of the vault as the core holds them. @type {import("./api.js").VaultSettings | null} */
+    this.stored = null;
+    for (const id of ["reglage-auto", "reglage-pp", "reglage-veille", "reglage-session"]) {
+      byId(id).addEventListener("change", () => void this.saveVaultSettings());
+    }
     byId("form-mdp").addEventListener("submit", (e) => {
       e.preventDefault();
       void this.changePassword();
@@ -196,11 +182,7 @@ export class SettingsView {
 
   /** Marks the theme in use: a shortcut may have changed it. */
   showTheme() {
-    for (const r of document.querySelectorAll('input[name="theme"]')) {
-      const radio = /** @type {HTMLInputElement} */ (r);
-      radio.checked = radio.value === this.prefs.theme;
-    }
-    /** @type {HTMLSelectElement} */ (byId("essentiel-theme")).value = this.prefs.theme;
+    /** @type {HTMLSelectElement} */ (byId("reglage-theme")).value = this.prefs.theme;
   }
 
   /** Reads the unlock methods of the vault. */
@@ -578,10 +560,9 @@ export class SettingsView {
   renderVaultSettings(s) {
     const limits = this.policy?.limits;
     this.imposed = {};
+    this.stored = s;
     this.renderDelay("reglage-auto", "auto_lock_s", s, limits?.auto_lock_max_s ?? null, RULE.autoLock);
     this.renderDelay("reglage-pp", "clipboard_clear_s", s, limits?.clipboard_clear_max_s ?? null, RULE.clipboard);
-    this.renderDelay("essentiel-auto", "auto_lock_s", s, limits?.auto_lock_max_s ?? null, RULE.autoLock);
-    this.renderDelay("essentiel-pp", "clipboard_clear_s", s, limits?.clipboard_clear_max_s ?? null, RULE.clipboard);
     this.renderLock("reglage-veille", "lock_on_sleep", s, !!limits?.lock_on_sleep);
     this.renderLock("reglage-session", "lock_on_session_lock", s, !!limits?.lock_on_session_lock);
   }
@@ -703,6 +684,7 @@ export class SettingsView {
   wipe() {
     this.policy = null;
     this.imposed = {};
+    this.stored = null;
     for (const id of [
       "mdp-actuel",
       "mdp-nouveau",
@@ -719,7 +701,7 @@ export class SettingsView {
 
   /**
    * Selects a delay in a list of durations. A value set elsewhere (CLI, older version) that
-   * the list does not offer is added as is, so saving the form never changes it silently.
+   * the list does not offer is added as is, so saving never changes it silently.
    * @param {string} id
    * @param {number} seconds
    */
@@ -740,23 +722,7 @@ export class SettingsView {
     return Number(/** @type {HTMLInputElement} */ (byId(id)).value);
   }
 
-  /**
-   * One of the essential delays, saved at once with the settings stored: what is typed and not
-   * saved in the full form stays there.
-   * @param {string} id @param {string} full  The same setting in the full form.
-   */
-  async saveEssential(id, full) {
-    const error = byId("essentiel-erreur");
-    showError(error, null);
-    const name = id === "essentiel-auto" ? "auto_lock_s" : "clipboard_clear_s";
-    await busy({ onError: this.onError, errorBox: error }, async () => {
-      const s = { ...(await api.getSettings()), [name]: this.number(id) };
-      await api.setSettings(s);
-      this.choose(full, s[name]);
-      announce(t("settings.saved"));
-    });
-  }
-
+  /** Saves the settings of the vault as soon as one changes; refused, they show what is stored. */
   async saveVaultSettings() {
     const error = byId("reglages-coffre-erreur");
     showError(error, null);
@@ -770,9 +736,10 @@ export class SettingsView {
     };
     await busy({ onError: this.onError, errorBox: error }, async () => {
       await api.setSettings(settings);
-      this.renderVaultSettings(settings);
+      this.stored = settings;
       announce(t("settings.saved"));
     });
+    if (this.stored) this.renderVaultSettings(this.stored);
   }
 
   async changePassword() {
@@ -813,8 +780,6 @@ export class SettingsView {
     byId("recouvrement-etat").textContent = kit
       ? t("kit.inPlace", { kit: kit.kit, threshold: kit.threshold, count: kit.count })
       : t("kit.none");
-    byId("essentiel-kit-etat").textContent = kit ? t("essential.kitMade", { threshold: kit.threshold, count: kit.count }) : t("essential.kitNone");
-    byId("essentiel-kit").textContent = kit ? t("essential.manage") : t("essential.kitCreate");
     byId("recouvrement-retirer").hidden = !kit;
     byId("recouvrement-creer").textContent = kit ? t("kit.replaceMore") : t("settings.kitCreate");
   }

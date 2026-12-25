@@ -17,6 +17,8 @@ import { HOME, LOCKERS, START, VaultView } from "./vault.js";
 /** Places and pages with an entry of their own. */
 const PLACES = /** @type {Record<string, string>} */ ({ "nav-tous": HOME, "nav-favoris": "favoris", "nav-casiers-titre": LOCKERS, "nav-demarrer": START, "nav-corbeille": "corbeille" });
 const PAGES = /** @type {Record<string, string>} */ ({ "nav-kit": "kit", "nav-generateur": "generateur", "nav-reglages": "reglages" });
+/** Pages whose way in is the settings. */
+const IN_SETTINGS = ["serveur", "organisation", "import"];
 
 export class Sidebar {
   /** @param {VaultView} vault @param {SidebarHooks} hooks */
@@ -46,7 +48,7 @@ export class Sidebar {
     byId("nav-demarrer").hidden = this.hooks.startHidden() || steps === 0;
     byId("nav-kit").hidden = !v.steps.some((s) => s.id === "kit");
     for (const [id, filter] of Object.entries(PLACES)) this.mark(byId(id), here === filter);
-    for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view);
+    for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view || (view === "reglages" && IN_SETTINGS.includes(page)));
 
     const locker = place === null ? null : v.lockerFilter();
     byId("nav-casiers").replaceChildren(

@@ -59,6 +59,11 @@ fenêtres doivent se distinguer au premier regard.
 20. **Le coffre est en bas à gauche**, avec son état, à côté de « Verrouiller ». Son menu ne
     liste que les coffres ; avec un seul coffre, il n'y en a pas.
 
-Les décisions 17, 18 et 20 changent les décisions 4 et 9 : les deux mainteneurs doivent les accorder
-avant la fusion dans `dev`. Reste à coder, de la même maquette : les Réglages par rubriques, avec
-Serveur, Organisation et Import.
+21. **Les Réglages par rubriques**, rangées sous ce qu'elles touchent : ce poste, le coffre,
+    le partage. Plus de page « essentielle » qui répète les autres, plus de bouton
+    « Enregistrer » : un choix s'applique aussitôt, un refus remet la valeur d'avant.
+    Serveur, Organisation et Import s'ouvrent de là, et y reviennent.
+
+**À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
+(« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18
+change le double clic, qui ouvrait le site.

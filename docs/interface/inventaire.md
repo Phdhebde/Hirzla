@@ -31,7 +31,7 @@ Cmd remplace Ctrl.
 | Générateur | Barre latérale | Ctrl+G |
 | Réglages | Barre latérale | Ctrl+virgule |
 | Serveur | Réglages, ligne d'état du serveur | Alt+S |
-| Organisation | Page Serveur, Ctrl+K | Alt+O |
+| Organisation | Réglages, Ctrl+K | Alt+O |
 | Import | « Ajouter », Réglages | Alt+I |
 | Raccourcis clavier | Réglages | Ctrl+Maj+K |
 | Autres coffres, leur état | Menu du coffre, en bas à gauche (à partir de deux coffres) | Alt+1 à Alt+9 |
@@ -84,10 +84,10 @@ Cmd remplace Ctrl.
 
 ## Réglages
 
-La page s'ouvre sur l'essentiel : délai de verrouillage, effacement de la copie, thème, kit de
-recouvrement, import, serveur. « Tous les réglages » affiche les trois onglets d'avant, sans
-changement de contenu : Général, Sécurité, Données. On y trouve la langue, les animations, la zone
-de notification, les mises à jour, le mot de passe maître, les méthodes d'ouverture, le
-durcissement, l'export et la suppression du coffre.
+Une colonne de rubriques, une rubrique affichée à la fois ; un choix est enregistré aussitôt.
 
-Les pages Serveur, Organisation, Import, Historique, Générateur et Raccourcis gardent leur contenu.
+| Groupe | Rubriques |
+| --- | --- |
+| Sur ce poste | Général (langue, thème, animations, durée d'affichage, zone de notification, applications sans avertissement), Raccourcis clavier, Mise à jour (et versions) |
+| Le coffre affiché | Sécurité (verrouillage, mot de passe maître, déverrouillage, kit de recouvrement, protection des processus), Importer et exporter, Suppression |
+| Partage | Serveur, Vos appareils et Accords (serveur relié), Organisation : pages à part, qui reviennent aux Réglages |

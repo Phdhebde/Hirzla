@@ -236,8 +236,10 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await shot(p, "05c-attribuer-un-raccourci", theme);
   if (await p.evaluate(() => document.querySelector("#dialogue-raccourci").open)) await p.keyboard.press("Escape");
   await p.keyboard.press("ControlOrMeta+Shift+KeyK");
-  await p.waitForSelector("#vue-raccourcis:not([hidden]) .raccourcis li");
+  await p.waitForSelector("#reglages-raccourcis:not([hidden]) .raccourcis li");
   await shot(p, "05d-raccourcis", theme);
+  // The first Escape leaves the search field, the second one the settings.
+  await p.keyboard.press("Escape");
   await p.keyboard.press("Escape");
   await p.waitForSelector("#vue-secrets:not([hidden])");
 
@@ -360,14 +362,12 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // Settings, then an import.
   await p.keyboard.press(keys.settings);
   await p.waitForSelector("#reglage-durcissement tr", { state: "attached" });
-  await p.waitForFunction(() => document.querySelector("#essentiel-kit-etat").textContent !== "");
-  await shot(p, "08a-reglages-essentiels", theme);
-  await p.click("#reglages-tous");
+  await p.waitForFunction(() => document.querySelector("#recouvrement-etat").textContent !== "");
   await shot(p, "08-reglages", theme);
   await p.evaluate(() => document.querySelector("#reglages-poste").scrollIntoView({ block: "start" }));
   await shot(p, "08b-reglages-sur-ce-poste", theme);
   // Unlock methods: Windows Hello behind its toggle, then the warning (ADR 0075 § 4).
-  await p.click("#onglet-securite");
+  await section(p, "reglages", "securite");
   await p.evaluate(() => document.querySelector("#reglages-methodes").scrollIntoView({ block: "start" }));
   await p.waitForSelector("#methodes-classiques:not([hidden])");
   if ((await p.locator("#methodes-ajouter button", { hasText: "Windows Hello" }).count()) !== 0) {
@@ -382,7 +382,14 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.click("#classiques-autoriser");
   await p.waitForSelector("#dialogue-classiques:not([open])", { state: "attached" });
   await p.waitForSelector("#methodes-ajouter button:has-text('Windows Hello')");
-  await p.click("#onglet-donnees");
+  await section(p, "reglages", "effacement");
+  await shot(p, "08e-reglages-suppression", theme);
+  // A page opened from the settings comes back to them, on the same section.
+  await section(p, "reglages", "donnees");
+  await p.click("#import-ouvrir");
+  await p.waitForSelector("#vue-import:not([hidden])");
+  await p.click("#bouton-retour");
+  await p.waitForSelector("#reglages-donnees:not([hidden])");
   await p.click("#import-ouvrir");
   await p.waitForSelector("#vue-import:not([hidden])");
   await section(p, "import", "bitwarden");
@@ -409,16 +416,15 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // Vault settings, password change and recovery kit.
   await p.keyboard.press(keys.settings);
   await p.waitForFunction(() => document.querySelector("#reglage-auto").value === "300");
-  // An essential delay is saved at once, and the full form follows.
-  await p.selectOption("#essentiel-auto", "900");
-  await p.waitForFunction(() => document.querySelector("#reglage-auto").value === "900");
-  await p.click("#reglages-tous");
-  await p.click("#onglet-securite");
-  await p.evaluate(() => document.querySelector("#reglages-coffre").scrollIntoView({ block: "start" }));
+  await section(p, "reglages", "securite");
   await shot(p, "12-reglages-du-coffre", theme);
+  // Saved at once, with no button: the value is still there when the settings open again.
   await p.selectOption("#reglage-auto", "600");
-  await p.click("#form-reglages-coffre button[type=submit]");
-  await p.waitForSelector("#reglages-coffre-erreur", { state: "hidden" });
+  await p.waitForSelector(".annonce:has-text('Réglages du coffre enregistrés')");
+  await p.keyboard.press(keys.all);
+  await p.keyboard.press(keys.settings);
+  await p.waitForFunction(() => document.querySelector("#reglage-auto").value === "600");
+  await section(p, "reglages", "securite");
   await p.fill("#recouvrement-parts", "5");
   await p.fill("#recouvrement-seuil", "3");
   await p.click("#recouvrement-creer");
@@ -840,12 +846,9 @@ for (const theme of only && only !== "gouvernance" ? [] : themes) {
   await p.waitForSelector("#serveur-accords:not([hidden]) #recues-lignes li");
   await shot(p, "53-politique-a-approuver", theme);
   await p.keyboard.press(keys.settings);
-  await p.waitForSelector("#essentiel-auto-impose:not([hidden])");
-  await p.click("#reglages-tous");
-  await p.click("#onglet-securite");
+  await section(p, "reglages", "securite");
   await p.waitForSelector("#reglage-auto-impose:not([hidden])");
   if (!(await p.isDisabled("#reglage-auto"))) errors.push(`${theme}: réglage imposé modifiable`);
-  await show("#form-reglages-coffre");
   await shot(p, "54-reglages-imposes", theme);
   await p.close();
 }
