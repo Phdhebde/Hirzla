@@ -229,6 +229,7 @@
   "main.status_stopped": "Núcleo: detenido. Bóveda: bloqueada.",
   "main.stdout_failed": "no se puede escribir en la salida estándar.",
   "main.stopped": "Bóveda bloqueada, núcleo detenido.",
+  "main.suggestions": "Ningún resultado exacto. ¿Quería decir?:",
   "main.trashed": "Secreto movido a la papelera.",
   "main.unknown_field": "campo desconocido: {name}. Campos: titre, identifiant, mot-de-passe, notes.",
   "main.unlocked": "Bóveda desbloqueada. Bloqueo automático tras {s} s de inactividad.",

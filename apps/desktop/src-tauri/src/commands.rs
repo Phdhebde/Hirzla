@@ -375,6 +375,40 @@ impl From<LockerEntry> for LockerDto {
 pub struct ListDto {
     entries: Vec<EntryDto>,
     lockers: Vec<LockerDto>,
+    /// The entries are near spellings: nothing matches the search exactly.
+    suggested: bool,
+}
+
+/// Searches a vault: its secrets in the order to show them, its lockers, and whether they are
+/// only suggestions (`Search`, § 31). A core older than version 23 still runs until it is
+/// started again: it answers `List`, without suggestions.
+pub(crate) fn found(
+    query: Zeroizing<String>,
+    include_trash: bool,
+    mut call: impl FnMut(&Request) -> Result<Reply, DesktopError>,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>, bool), DesktopError> {
+    let search = Request::Search {
+        query: query.clone(),
+        include_trash,
+    };
+    let reply = match call(&search) {
+        Err(DesktopError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
+            call(&Request::List {
+                query: Some(query),
+                include_trash,
+            })
+        }
+        r => r,
+    };
+    match reply? {
+        Reply::Found {
+            entries,
+            lockers,
+            suggested,
+        } => Ok((entries, lockers, suggested)),
+        Reply::List { entries, lockers } => Ok((entries, lockers, false)),
+        _ => Err(DesktopError::Protocol),
+    }
 }
 
 impl std::fmt::Debug for ListDto {
@@ -672,16 +706,21 @@ impl AppState {
         if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
             return Err(DesktopError::Invalid("invalid.search_too_long"));
         }
-        match self.call(&Request::List {
-            query,
-            include_trash: trash,
-        })? {
-            Reply::List { entries, lockers } => Ok(ListDto {
-                entries: entries.into_iter().map(Into::into).collect(),
-                lockers: lockers.into_iter().map(Into::into).collect(),
-            }),
-            _ => Err(DesktopError::Protocol),
-        }
+        let (entries, lockers, suggested) = match query {
+            Some(q) => found(q, trash, |r| self.call(r))?,
+            None => match self.call(&Request::List {
+                query: None,
+                include_trash: trash,
+            })? {
+                Reply::List { entries, lockers } => (entries, lockers, false),
+                _ => return Err(DesktopError::Protocol),
+            },
+        };
+        Ok(ListDto {
+            entries: entries.into_iter().map(Into::into).collect(),
+            lockers: lockers.into_iter().map(Into::into).collect(),
+            suggested,
+        })
     }
 
     pub(crate) fn read_text(

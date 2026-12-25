@@ -1121,10 +1121,10 @@ fn vault_info_is_version_16() {
 /// refusals 200 to 202 are general codes.
 #[test]
 fn version_18_is_announced_with_its_codes() {
-    assert_eq!(PROTOCOL_VERSION, 22);
+    assert_eq!(PROTOCOL_VERSION, 23);
     assert_eq!(
         SUPPORTED_VERSIONS,
-        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22]
+        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]
     );
     for (n, c) in [
         (200, ErrorCode::PolicyEnforced),
@@ -1514,4 +1514,54 @@ fn application_links_are_version_21() {
         !shown.contains("instagram") && !shown.contains("171"),
         "{shown}"
     );
+}
+
+/// `Search` (version 23, HIR-90, `docs/api-locale.md` § 31).
+#[test]
+fn search_is_version_23() {
+    assert!(SUPPORTED_VERSIONS.contains(&SEARCH_VERSION));
+    let z = |t: &str| Zeroizing::new(t.to_owned());
+    for include_trash in [false, true] {
+        let r = Request::Search {
+            query: z("impot"),
+            include_trash,
+        };
+        let (_, v, back) = Request::decode_versioned(&r.encode(3).unwrap()).unwrap();
+        assert_eq!(v, 23);
+        assert!(back == r);
+    }
+    for suggested in [false, true] {
+        reply_round_trip(
+            Op::Search,
+            Ok(Reply::Found {
+                entries: vec![],
+                lockers: vec![LockerEntry {
+                    id: [1; 16],
+                    name: z("Personnel"),
+                    personal: true,
+                }],
+                suggested,
+            }),
+        );
+    }
+    let request =
+        |version, args| wire::encode_request(version, 1, Op::Search as u64, args).unwrap();
+    let code = |b: &[u8]| Request::decode(b).map(|_| ()).unwrap_err().1;
+    let query = |q: &str| Value::map(vec![(1, Value::text(q))]);
+    // Unknown before version 23.
+    assert_eq!(
+        code(&request(22, Some(query("a")))),
+        ErrorCode::UnknownOperation
+    );
+    // The text is required and bounded; no other key.
+    assert!(Request::decode(&request(23, None)).is_err());
+    assert!(Request::decode(&request(23, Some(Value::map(vec![])))).is_err());
+    assert!(Request::decode(&request(23, Some(query(&"a".repeat(MAX_QUERY + 1))))).is_err());
+    let extra = Value::map(vec![(1, Value::text("a")), (3, Value::Bool(true))]);
+    assert_eq!(code(&request(23, Some(extra))), ErrorCode::Malformed);
+    // Whether these are suggestions is always said.
+    let empty = || Value::Array(vec![]);
+    let reply =
+        wire::encode_reply(23, 1, 0, Some(Value::map(vec![(1, empty()), (2, empty())]))).unwrap();
+    assert!(Reply::decode(Op::Search, &reply).is_err());
 }

@@ -245,8 +245,26 @@ fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<Lis
     }
 }
 
-fn print_entries(entries: &[ListEntry]) {
-    let mut out = std::io::stdout();
+/// What matches `query`, in the order to show it, and whether these are only suggestions. A
+/// core older than version 23 still runs until it is started again: it answers `List`.
+fn search(client: &mut Client, query: &str, trash: bool) -> Result<(Vec<ListEntry>, bool), String> {
+    let request = Request::Search {
+        query: Zeroizing::new(query.to_owned()),
+        include_trash: trash,
+    };
+    match client.call(&request) {
+        Ok(Reply::Found {
+            entries, suggested, ..
+        }) => Ok((entries, suggested)),
+        Ok(_) => Err(messages::protocol()),
+        Err(ClientError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
+            list(client, Some(query), trash).map(|entries| (entries, false))
+        }
+        Err(e) => Err(messages::client(&e)),
+    }
+}
+
+fn print_entries(out: &mut dyn std::io::Write, entries: &[ListEntry]) {
     let width = (1..=8)
         .map(|t| type_name(t).chars().count())
         .max()
@@ -469,11 +487,18 @@ fn run(args: &Args) -> Result<(), String> {
         },
         Command::Ls { query, trash } => {
             let mut c = session.connect(false)?;
-            let entries = list(&mut c, query.as_deref(), *trash)?;
+            let (entries, suggested) = match query.as_deref().filter(|q| !q.trim().is_empty()) {
+                Some(q) => search(&mut c, q, *trash)?,
+                None => (list(&mut c, None, *trash)?, false),
+            };
             if entries.is_empty() {
                 say(&tr!("main.no_secret"));
+            } else if suggested {
+                // Nothing on standard output: a script must not take a suggestion for a result.
+                eprintln!("{}", tr!("main.suggestions"));
+                print_entries(&mut std::io::stderr(), &entries);
             } else {
-                print_entries(&entries);
+                print_entries(&mut std::io::stdout(), &entries);
             }
             Ok(())
         }

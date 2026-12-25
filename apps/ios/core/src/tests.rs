@@ -214,6 +214,12 @@ fn create_unlock_and_read_a_login() {
     assert_eq!(list[0]["title"], "Console d'administration");
     assert_eq!(list[0]["username"], "admin");
     assert_eq!(list[0]["hosts"][0], "console.example");
+    let found = p.ok(&json!({"cmd": "search", "query": "administration CONSOLE"}));
+    assert_eq!(found["suggested"], false);
+    assert_eq!(found["entries"][0]["title"], "Console d'administration");
+    let found = p.ok(&json!({"cmd": "search", "query": "cnosole"}));
+    assert_eq!(found["suggested"], true);
+    assert_eq!(found["entries"].as_array().unwrap().len(), 1);
     // The list never carries the password.
     assert!(!list.to_string().contains("s3cr3t"));
     assert_eq!(

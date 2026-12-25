@@ -545,6 +545,23 @@ fn two_members_share_a_locker_then_one_is_removed() {
         .iter()
         .any(|l| l.id == locker && !l.personal && l.name.as_str() == "Équipe"));
     assert!(entries.iter().any(|e| e.id == secret && e.locker == locker));
+    // The search follows the same rule in a shared locker, whose name counts.
+    for (query, near) in [("PROD equipe base", false), ("equpie prdo", true)] {
+        let Reply::Found {
+            entries, suggested, ..
+        } = bob
+            .core
+            .handle(Request::Search {
+                query: z(query),
+                include_trash: false,
+            })
+            .unwrap()
+        else {
+            panic!("search expected");
+        };
+        assert!(entries.iter().any(|e| e.id == secret && e.locker == locker));
+        assert_eq!(suggested, near, "{query}");
+    }
     assert_eq!(bob.password(locker, secret).unwrap(), "ancien-mot-de-passe");
     // By title too.
     assert!(bob

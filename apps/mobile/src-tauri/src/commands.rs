@@ -162,6 +162,8 @@ pub struct LockerDto {
 pub struct ListDto {
     entries: Vec<EntryDto>,
     lockers: Vec<LockerDto>,
+    /// The entries are near spellings: nothing matches the search exactly.
+    suggested: bool,
 }
 
 /// A secret, as the web view names it.
@@ -439,26 +441,37 @@ pub async fn list_secrets(
     if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
         return Err(MobileError::Invalid("invalid.search_too_long"));
     }
-    match state.call(
-        &native,
-        &Request::List {
+    let request = match query {
+        Some(query) => Request::Search {
             query,
             include_trash: false,
         },
-    )? {
-        Reply::List { entries, lockers } => Ok(ListDto {
-            entries: entries.into_iter().map(Into::into).collect(),
-            lockers: lockers
-                .into_iter()
-                .map(|l| LockerDto {
-                    id: to_hex(&l.id),
-                    name: l.name,
-                    personal: l.personal,
-                })
-                .collect(),
-        }),
-        _ => Err(MobileError::Protocol),
-    }
+        None => Request::List {
+            query: None,
+            include_trash: false,
+        },
+    };
+    let (entries, lockers, suggested) = match state.call(&native, &request)? {
+        Reply::List { entries, lockers } => (entries, lockers, false),
+        Reply::Found {
+            entries,
+            lockers,
+            suggested,
+        } => (entries, lockers, suggested),
+        _ => return Err(MobileError::Protocol),
+    };
+    Ok(ListDto {
+        suggested,
+        entries: entries.into_iter().map(Into::into).collect(),
+        lockers: lockers
+            .into_iter()
+            .map(|l| LockerDto {
+                id: to_hex(&l.id),
+                name: l.name,
+                personal: l.personal,
+            })
+            .collect(),
+    })
 }
 
 /// One field of one secret, for display.

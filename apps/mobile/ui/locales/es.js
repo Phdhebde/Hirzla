@@ -126,6 +126,7 @@ export default /** @type {Record<string, string>} */ ({
   "list.search": "Buscar",
   "list.searchHere": "Buscar aquí",
   "list.secrets": "Secretos",
+  "list.suggested": "Ningún resultado exacto. ¿Quería decir?:",
   "list.sync": "Sincronizar",
   "list.unlocked": "Desbloqueada",
   "list.up": "Subir",
