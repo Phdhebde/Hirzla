@@ -320,7 +320,11 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 /* Open vault layout: where one goes on the left, over the whole height; the search above
    everything else; then the view. The widths are shared with the side panels. */
 :root { --hz-largeur-laterale: 248px; --hz-largeur-liste: 392px; --hz-hauteur-barre: 64px; }
+/* What scrolls is positioned, so that the texts for screen readers placed inside scroll with it:
+   otherwise they lengthen the page, which then scrolls as a whole. The layout itself never does. */
+.nav-haut, .panneau-liste, .destinations, .a-changer { position: relative; }
 .coffre {
+  position: relative; overflow: hidden; overflow: clip;
   height: 100%; display: grid; grid-template-columns: var(--hz-largeur-laterale) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
   grid-template-areas: "laterale haut" "laterale bandeau" "laterale barre" "laterale vue";
 }

@@ -103,6 +103,9 @@ async function pick(p, id) {
 
 async function shot(p, name, theme) {
   await p.waitForTimeout(250);
+  // The open vault scrolls inside its columns, never as a whole page.
+  const beyond = await p.evaluate(() => (document.querySelector("#ecran-coffre:not([hidden])") ? document.scrollingElement.scrollHeight - innerHeight : 0));
+  if (beyond > 0) errors.push(`${theme}/${name}: la page entière défile de ${beyond} px`);
   const file = join(out, `${name}-${theme}.png`);
   await p.screenshot({ path: file });
   shots.push(file);
