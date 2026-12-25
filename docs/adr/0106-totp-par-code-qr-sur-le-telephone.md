@@ -22,6 +22,10 @@ Google Authenticator exporte ses comptes en codes QR `otpauth-migration://offlin
 base64 d'un message protobuf, plusieurs comptes par code. Ce format n'est pas documenté par
 Google. L'existence d'un export dans Microsoft Authenticator n'a pas été vérifiée.
 
+Microsoft Authenticator sert aussi à **approuver une connexion par notification**. Ce n'est pas un
+TOTP : la clé est propre à cette application et au service de Microsoft. Hirzla ne la reprend pas
+et ne remplace pas cet usage. Seuls les comptes à code de six à huit chiffres sont concernés ici.
+
 ## Décision
 
 **L'appareil photo du système lit le code et ouvre Hirzla, qui demande sur quel secret poser le
