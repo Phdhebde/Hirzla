@@ -172,12 +172,17 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
 - **La recherche rapide propose « Remplir »** (ADR 0105 § 3) : la cible est la fenêtre qui avait
   le clavier au moment du raccourci. L'avertissement y permet aussi de choisir ce qui est tapé.
 
-**Essais sur un Mac le 2026-12-25** : un programme d'essai séparé a
-écrit l'identifiant et le mot de passe dans les champs d'une page ouverte dans Chrome, sans aucune
-touche, et le mot de passe seul dans Zen (dérivé de Firefox). Écran verrouillé, le code de Hirzla
-n'a rien écrit : la cible était la fenêtre de verrouillage. **Restent à essayer** avec Hirzla même :
-un navigateur, une application ordinaire, un terminal, un Mac où l'autorisation n'est pas encore
-donnée, un macOS antérieur à 27.3, Windows et Linux.
+**Essayé sur un Mac le 2026-12-25** (macOS 27.3, programme d'essai qui appelle ce code, valeurs
+jetables) :
+
+- Chrome et Zen (dérivé de Firefox) : identifiant et mot de passe dans leurs champs, sans aucune
+  touche, en 2 à 3 secondes ;
+- Chrome, page sans champ de mot de passe : refus, rien d'écrit ;
+- Terminal : texte reçu à l'identique ;
+- écran verrouillé : rien d'écrit, la cible était la fenêtre de verrouillage.
+
+**Restent à essayer** : le parcours complet dans Hirzla, Safari, une application ordinaire, un Mac où
+l'autorisation n'est pas encore donnée, un macOS antérieur à 27.3, Windows et Linux.
 
 ## Conséquences
 
