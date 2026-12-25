@@ -138,9 +138,14 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
 - Un navigateur ne décrit ses pages que s'il croit une aide technique présente
   (`AXEnhancedUserInterface`). Hirzla le lui signale le temps de l'écriture, puis revient à
   l'état d'avant.
-- **Des touches (événements Quartz) seulement sans champ à remplir** : un terminal, une
-  application qui dessine tout elle-même. macOS peut les refuser, Hirzla le demande au système
-  avant (`CGPreflightPostEventAccess`) et dit alors que rien n'a été saisi.
+- **Des touches (événements Quartz) seulement sans champ à remplir.** Un terminal les reçoit
+  toutes. Une autre application ne reçoit un mot de passe par touches que seul, et si le curseur
+  est dans un champ de mot de passe reconnu ; sinon rien n'est saisi. Une application qui
+  dessine tout elle-même (bureau à distance) demande donc de copier le mot de passe.
+- Avant et pendant l'envoi de touches, Hirzla s'arrête si le système nomme une autre application
+  comme ayant le clavier. **Limite** : le système ne la nomme pas toujours ; il ne reste alors que
+  la vérification de l'application active et de sa fenêtre. macOS peut aussi refuser les touches :
+  Hirzla le demande avant (`CGPreflightPostEventAccess`) et dit que rien n'a été saisi.
 - **La cible est connue sans autorisation** : l'application active (`NSWorkspace`) et sa fenêtre de
   devant. Le titre de la fenêtre ne s'affiche qu'une fois l'autorisation donnée.
 - **L'autorisation se demande pour une application à la fois** à partir de macOS 27.3

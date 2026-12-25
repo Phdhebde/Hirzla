@@ -31,6 +31,8 @@ extern "C" {
         value: *mut CFTypeRef,
     ) -> i32;
     fn AXUIElementGetTypeID() -> usize;
+    fn AXUIElementCreateSystemWide() -> CFTypeRef;
+    fn AXUIElementGetPid(element: CFTypeRef, pid: *mut i32) -> i32;
     fn AXUIElementIsAttributeSettable(
         element: CFTypeRef,
         attribute: CFStringRef,
@@ -705,6 +707,10 @@ pub(super) fn type_into(
         if let Some(field) = described.focused_field() {
             return write_fields(target, &field, pieces);
         }
+        let secure = described.focused().is_some_and(|f| is_secure(&f));
+        if !keys_allowed(secure, pieces) {
+            return Err(AutoTypeError::NoField);
+        }
     }
     // No field to write into: keys, if the system lets them through.
     // SAFETY: no precondition; asks nothing to the user.
@@ -715,6 +721,39 @@ pub(super) fn type_into(
     type_keys(target, pieces)
 }
 
+/// Whether an application that is no terminal, and shows no field to write into, may get keys.
+/// A password only if the cursor is known to be in a password field (`secure`), and alone:
+/// where a Tab leads is not known.
+fn keys_allowed(secure: bool, pieces: &[Piece<'_>]) -> bool {
+    match pieces {
+        [Piece::Password(_)] => secure,
+        _ => !pieces.iter().any(|p| matches!(p, Piece::Password(_))),
+    }
+}
+
+/// The process that has the keyboard, when the system names it. It is not always the active
+/// application: a floating window can take the keys and leave the other one active.
+fn keyboard_process() -> Option<i32> {
+    // SAFETY: no precondition; the caller owns the element returned, or null.
+    #[allow(unsafe_code)]
+    let system = owned(unsafe { AXUIElementCreateSystemWide() })?;
+    let application = attribute(&system, "AXFocusedApplication").filter(is_element)?;
+    let mut pid = 0i32;
+    // SAFETY: `application` is an AXUIElement, checked above; `pid` is a valid place.
+    #[allow(unsafe_code)]
+    let status = unsafe { AXUIElementGetPid(application.as_CFTypeRef(), &mut pid) };
+    (status == 0 && pid > 0).then_some(pid)
+}
+
+/// [`still`], for keys: they go to whatever has the keyboard, not to a field that was chosen.
+fn still_has_keyboard(target: &TargetWindow) -> Result<(), AutoTypeError> {
+    let pid = still(target)?;
+    match keyboard_process() {
+        Some(other) if other != pid => Err(AutoTypeError::TargetChanged),
+        _ => Ok(()),
+    }
+}
+
 /// Sends `pieces` as key presses to the window that has the keyboard.
 fn type_keys(target: &TargetWindow, pieces: &[Piece<'_>]) -> Result<(), AutoTypeError> {
     // SAFETY: a plain value; the caller owns the source returned, or null.
@@ -722,13 +761,13 @@ fn type_keys(target: &TargetWindow, pieces: &[Piece<'_>]) -> Result<(), AutoType
     let source =
         owned(unsafe { CGEventSourceCreate(PRIVATE_STATE) }).ok_or(AutoTypeError::Failed)?;
     for piece in pieces {
-        still(target)?;
+        still_has_keyboard(target)?;
         match piece {
             Piece::Tab => tap(&source, TAB, &[])?,
             Piece::Text(text) | Piece::Password(text) => {
                 for (i, c) in text.chars().enumerate() {
                     if i != 0 && i % RECHECK == 0 {
-                        still(target)?;
+                        still_has_keyboard(target)?;
                     }
                     let mut units = [0u16; 2];
                     let sent = tap(&source, 0, c.encode_utf16(&mut units));
@@ -776,6 +815,16 @@ mod tests {
         assert_eq!(plan(&form, 4, &BOTH), Ok(vec![(4, "mdp")]));
         assert_eq!(plan(&[true], 0, &BOTH), Ok(vec![(0, "mdp")]));
         assert_eq!(plan(&form, 2, &[Piece::Text("ada")]), Ok(vec![(2, "ada")]));
+    }
+
+    #[test]
+    fn keys_never_carry_a_password_to_an_unknown_place() {
+        let password = [Piece::Password("mdp")];
+        assert!(!keys_allowed(false, &password));
+        assert!(!keys_allowed(false, &BOTH));
+        assert!(!keys_allowed(true, &BOTH));
+        assert!(keys_allowed(true, &password));
+        assert!(keys_allowed(false, &[Piece::Text("ada")]));
     }
 
     #[test]
