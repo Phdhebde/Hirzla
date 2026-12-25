@@ -35,7 +35,7 @@ Ce qui force un ADR :
   Raycast tournait et s'en servait** : un enregistrement réussi ne prouve donc pas que le
   raccourci est libre.
 - Non essayés : l'appui réel sur le raccourci, un Mac où Hirzla n'a pas l'autorisation
-  « Accessibilité » (le programme d'essai l'avait), Windows, Linux.
+  de macOS (le programme d'essai l'avait), Windows, Linux.
 
 ## Décision
 
@@ -183,7 +183,7 @@ La fonction est **hors de la configuration évaluée** (ADR 0050) et y est désa
   vue web.
 - Essais réels avant livraison : retour du focus à l'application précédente, application en
   plein écran, plusieurs écrans et bureaux, clavier français, Windows et macOS sans
-  autorisation « Accessibilité », bascule de langue `Alt + Maj` de Windows.
+  autorisation, bascule de langue `Alt + Maj` de Windows.
 
 ### Documents à mettre à jour avec le code
 
@@ -240,7 +240,7 @@ fenêtre sa place et sa taille. Grande fenêtre ouverte derrière une autre appl
 écran sur un autre bureau, ou fermée depuis le plein écran : la petite s'ouvre en 0,2 à 0,6 s sur
 le bureau où l'on travaille. Le retour à la grande pendant une saisie est vérifié dans la page,
 pas avec de vraies fenêtres. **Restent à essayer** : coller après une copie, plusieurs écrans,
-Touch ID et clé de sécurité dans ce format, un Mac sans l'autorisation « Accessibilité », Windows
+Touch ID et clé de sécurité dans ce format, un Mac sans l'autorisation de macOS, Windows
 et Linux.
 
 ## Alternatives écartées
@@ -257,7 +257,7 @@ et Linux.
 - **⌥ Espace** : raccourci par défaut de Raycast.
 - **`Alt + Maj + H`** : celui de l'extension. Pris au niveau du système, il ne parviendrait
   plus au navigateur.
-- **Taper dès Entrée, à la place de la copie** : demande l'autorisation « Accessibilité » sous
+- **Taper dès Entrée, à la place de la copie** : demande une autorisation sous
   macOS et peut écrire dans la mauvaise fenêtre. La copie reste l'action principale ; « Remplir »
   suit l'ADR 0072.
 - **Remplir sans avertissement dans un navigateur** : Hirzla connaît l'application, pas le site.

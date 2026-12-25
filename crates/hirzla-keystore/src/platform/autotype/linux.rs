@@ -233,7 +233,7 @@ impl Display {
                         self.tap(spare)?;
                     }
                 },
-                Piece::Text(text) => {
+                Piece::Text(text) | Piece::Password(text) => {
                     for (i, c) in text.chars().enumerate() {
                         if i != 0 && i % RECHECK == 0 {
                             self.still(target)?;

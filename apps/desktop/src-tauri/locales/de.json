@@ -1,8 +1,10 @@
 {
   "autotype.denied": "Die Anwendung hat die Eingabe abgelehnt (Fenster mit höheren Rechten). Kopieren Sie den Wert.",
   "autotype.failed": "Die Eingabe ist fehlgeschlagen. Kopieren Sie den Wert.",
+  "autotype.no_field": "Der Cursor steht in keinem Feld, das Hirzla ausfüllen kann. Es wurde nichts eingegeben.",
+  "autotype.no_password_field": "Hier gibt es kein Passwortfeld. Es wurde nichts eingegeben.",
   "autotype.no_target": "Keine Anwendung hat die Tastatur übernommen. Es wurde nichts eingegeben.",
-  "autotype.not_allowed": "macOS erlaubt Hirzla noch nicht, in andere Anwendungen zu schreiben.",
+  "autotype.not_allowed": "macOS erlaubt Hirzla noch nicht, in diese Anwendung zu schreiben.",
   "autotype.nothing_pending": "Keine ausstehende Eingabe.",
   "autotype.refused": "Dieses Feld enthält einen Zeilenumbruch oder ist zu lang: Es kann nicht eingegeben werden. Kopieren Sie es.",
   "autotype.target_changed": "Die Anwendung im Vordergrund hat gewechselt. Die Eingabe wurde abgebrochen.",

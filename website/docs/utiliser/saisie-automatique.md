@@ -20,24 +20,25 @@ session X11**.
 | Windows | Oui |
 | Linux, session X11 | Oui, si le serveur X a l'extension XTEST |
 | Linux, session Wayland | Non, même avec XWayland : une session Wayland cache ses fenêtres aux programmes X |
-| macOS | Prochaine version, avec l'autorisation « Accessibilité » |
+| macOS | Prochaine version, avec votre accord, demandé par macOS |
 
 Sur un système non pris en charge, le bouton **Saisir dans une application…** n'apparaît pas
 sur la fiche du secret.
 
 !!! info "Prochaine version"
-    **macOS** : la première fois, Hirzla explique pourquoi il a besoin de l'autorisation «
-    Accessibilité », puis macOS la demande. Cochez Hirzla dans **Réglages Système ›
-    Confidentialité et sécurité › Accessibilité**, puis recommencez. Cette autorisation permet à
-    une application de commander les autres : ne la donnez que si vous utilisez la saisie, vous
-    pouvez la retirer au même endroit.
+    **macOS** : Hirzla écrit la valeur dans le champ, sans passer par le clavier. Un mot de passe
+    ne va que dans un champ de mot de passe ; s'il n'y en a pas, rien n'est saisi. La première
+    fois, macOS vous demande si Hirzla peut agir sur l'application : à partir de macOS 27.3 pour
+    elle seule, avant pour toutes. Acceptez, puis recommencez. L'accord se retire dans
+    **Réglages Système › Confidentialité et sécurité**. Un terminal ne reçoit que des touches,
+    que macOS peut refuser : copiez alors la valeur.
 
     **Navigateurs** : l'avertissement s'affiche toujours et la case « Ne plus m'avertir » n'est
     pas proposée, car Hirzla voit le navigateur, pas l'adresse du site. Vérifiez-la avant de
     saisir. L'extension, elle, vérifie l'adresse : préférez-la pour un site web.
 
     **Recherche rapide** : **Remplir** (++ctrl+enter++, ++cmd+enter++ sous macOS) saisit
-    l'identifiant, Tab et le mot de passe dans la fenêtre où vous étiez. Pour une page en deux
+    l'identifiant et le mot de passe dans la fenêtre où vous étiez. Pour une page en deux
     étapes, choisissez **L'identifiant** dans l'avertissement, validez vous-même, puis
     recommencez avec **Le mot de passe**.
 

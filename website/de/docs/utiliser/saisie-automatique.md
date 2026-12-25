@@ -20,16 +20,17 @@ X11-Sitzung**.
 | Windows | Ja |
 | Linux, X11-Sitzung | Ja, wenn der X-Server die Erweiterung XTEST hat |
 | Linux, Wayland-Sitzung | Nein, auch nicht mit XWayland: Eine Wayland-Sitzung verbirgt ihre Fenster vor X-Programmen |
-| macOS | Nächste Version, mit der Berechtigung „Bedienungshilfen“ |
+| macOS | Nächste Version, mit Ihrer Zustimmung, nach der macOS fragt |
 
 Auf einem nicht unterstützten System erscheint die Schaltfläche **In eine Anwendung eingeben…** nicht in der Detailansicht des Geheimnisses.
 
 !!! info "Nächste Version"
-    **macOS**: Beim ersten Mal erklärt Hirzla, warum es die Berechtigung „Bedienungshilfen“
-    braucht, dann fragt macOS danach. Schalten Sie Hirzla unter **Systemeinstellungen ›
-    Datenschutz & Sicherheit › Bedienungshilfen** ein und beginnen Sie erneut. Mit dieser
-    Berechtigung kann eine Anwendung die anderen steuern: Erteilen Sie sie nur, wenn Sie
-    Auto-Type nutzen; an derselben Stelle können Sie sie entziehen.
+    **macOS**: Hirzla schreibt den Wert in das Feld, ohne den Weg über die Tastatur. Ein Passwort
+    kommt nur in ein Passwortfeld; gibt es keines, wird nichts eingegeben. Beim ersten Mal fragt
+    macOS, ob Hirzla auf die Anwendung zugreifen darf: ab macOS 27.3 nur für diese, davor für
+    alle. Stimmen Sie zu und beginnen Sie erneut. Die Zustimmung entziehen Sie unter
+    **Systemeinstellungen › Datenschutz & Sicherheit**. Ein Terminal nimmt nur Tasten an, die
+    macOS ablehnen kann: Kopieren Sie dann den Wert.
 
     **Browser**: Die Warnung erscheint immer, und das Kästchen „Nicht mehr warnen“ wird nicht
     angeboten, denn Hirzla sieht den Browser, nicht die Adresse der Website. Prüfen Sie diese
@@ -37,7 +38,7 @@ Auf einem nicht unterstützten System erscheint die Schaltfläche **In eine Anwe
     sie.
 
     **Schnellsuche**: **Ausfüllen** (++ctrl+enter++, ++cmd+enter++ unter macOS) gibt den
-    Benutzernamen, Tab und das Passwort in das Fenster ein, in dem Sie waren. Wählen Sie bei
+    Benutzernamen und das Passwort in das Fenster ein, in dem Sie waren. Wählen Sie bei
     einer Seite in zwei Schritten in der Warnung den Benutzernamen, bestätigen Sie selbst und
     beginnen Sie dann mit dem Passwort erneut.
 

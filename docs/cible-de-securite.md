@@ -139,7 +139,7 @@ Propriétés distinctives :
   désactivée dans la configuration évaluée, comme par défaut.
 - La saisie automatique dans les applications (ADR 0072), y compris « Remplir » depuis cette
   recherche : le secret n'est plus protégé par Hirzla une fois remis à une autre application.
-  Sous macOS, l'autorisation « Accessibilité » n'est pas donnée dans la configuration évaluée.
+  Sous macOS, l'autorisation d'agir sur d'autres applications n'est pas donnée dans la configuration évaluée.
 - La disponibilité face à un déni de service volontaire (hypothèse H4).
 - Les canaux auxiliaires physiques (hypothèse H3).
 

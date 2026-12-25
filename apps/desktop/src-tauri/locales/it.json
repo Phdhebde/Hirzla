@@ -1,8 +1,10 @@
 {
   "autotype.denied": "L'applicazione ha rifiutato la digitazione (finestra con privilegi più elevati). Copi il valore.",
   "autotype.failed": "La digitazione non è riuscita. Copi il valore.",
+  "autotype.no_field": "Il cursore non è in un campo che Hirzla può compilare. Non è stato digitato nulla.",
+  "autotype.no_password_field": "Qui non c'è alcun campo password. Non è stato digitato nulla.",
   "autotype.no_target": "Nessuna applicazione ha preso la tastiera. Non è stato digitato nulla.",
-  "autotype.not_allowed": "macOS non consente ancora a Hirzla di digitare in altre applicazioni.",
+  "autotype.not_allowed": "macOS non consente ancora a Hirzla di digitare in questa applicazione.",
   "autotype.nothing_pending": "Nessuna digitazione in attesa.",
   "autotype.refused": "Questo campo contiene un a capo o è troppo lungo: non può essere digitato. Lo copi.",
   "autotype.target_changed": "L'applicazione in primo piano è cambiata. La digitazione è stata interrotta.",

@@ -45,7 +45,7 @@ l'application cible. La vue web ne voit jamais la valeur.**
 | Système | Frappe | Fenêtre cible | Limites |
 | --- | --- | --- | --- |
 | Windows | `SendInput`, `KEYEVENTF_UNICODE` | `GetForegroundWindow`, chemin de l'exécutable | Une fenêtre élevée refuse l'entrée d'un processus non élevé : échec annoncé, pas de contournement |
-| macOS | `CGEventPost` avec chaîne Unicode | `CGWindowListCopyWindowInfo` (PID, nom du propriétaire) | Demande l'autorisation « Accessibilité » ; la saisie sécurisée d'une autre application bloque l'envoi |
+| macOS (remplacé par le § 9) | `CGEventPost` avec chaîne Unicode | `CGWindowListCopyWindowInfo` (PID, nom du propriétaire) | Demande l'autorisation « Accessibilité » ; la saisie sécurisée d'une autre application bloque l'envoi |
 | Linux X11 | XTEST | `_NET_ACTIVE_WINDOW`, `_NET_WM_PID` | Le PID est déclaré par l'application, donc indicatif |
 | Linux Wayland | non pris en charge | | Pas d'interface portable ; l'entrée du menu est masquée, la copie reste |
 
@@ -126,20 +126,30 @@ Le premier lot de code s'écarte du texte ci-dessus sur ces points, qui font foi
 Demandé par Hadrien le 2026-12-25, **à accorder par Max avant la fusion**. Ces points remplacent
 le premier du § 8 et complètent les § 3, § 5 et § 7.
 
-- **macOS est pris en charge.** Les touches sont des événements Quartz qui portent leur caractère,
-  sans disposition de clavier, et sans modificateur tenu par l'utilisateur. La cible est
-  l'application qui a le clavier selon le service d'accessibilité, et sa fenêtre de devant.
-- Le système ne nomme pas toujours cette application. Hirzla prend alors la première à l'écran qui
-  se dit active ou, si aucune ne le dit, la première qui ne répond pas. **Limite** : une fenêtre
-  flottante qui prend le clavier sans rendre son application active (un lanceur, par exemple)
-  pourrait dans ce cas recevoir les touches.
-- Trouver la cible et y taper demandent l'autorisation **« Accessibilité »**. Sans elle, rien ne se fait :
-  Hirzla explique pourquoi il la demande, et ne fait paraître la demande du système que sur un
-  bouton. **Cette autorisation est large** : macOS laisse alors l'application commander les
-  autres, pas seulement y taper. Hirzla ne s'en sert que pour lire l'application, le titre de la
-  fenêtre et envoyer ces touches.
-- La vue web gagne une commande, `auto_type_permission`, qui dit si l'autorisation est donnée ou
-  la fait demander par le système. Elle ne peut pas la donner.
+- **macOS est pris en charge, en écrivant dans les champs** par le service d'accessibilité
+  (`AXValue`), pas en envoyant des touches. Une valeur va donc à un champ désigné : ni une autre
+  fenêtre ni ce qui observe le clavier ne la reçoit. L'application cible, elle, la voit.
+- **Un mot de passe ne va que dans un champ de mot de passe** (`AXSecureTextField`). Seul, il va
+  dans le champ qui a le curseur. Avec l'identifiant, il va dans le premier champ de mot de passe
+  qui suit ; si le curseur est déjà dans le mot de passe, l'identifiant va dans le champ juste
+  avant. Les champs sont cherchés dans la même page ou le même cadre, et tous trouvés avant la
+  première écriture. S'il en manque un, rien n'est écrit et le refus le dit.
+- Après l'écriture, Hirzla compare le **nombre** de caractères du champ, jamais son texte.
+- Un navigateur ne décrit ses pages que s'il croit une aide technique présente
+  (`AXEnhancedUserInterface`). Hirzla le lui signale le temps de l'écriture, puis revient à
+  l'état d'avant.
+- **Des touches (événements Quartz) seulement sans champ à remplir** : un terminal, une
+  application qui dessine tout elle-même. macOS peut les refuser, Hirzla le demande au système
+  avant (`CGPreflightPostEventAccess`) et dit alors que rien n'a été saisi.
+- **La cible est connue sans autorisation** : l'application active (`NSWorkspace`) et sa fenêtre de
+  devant. Le titre de la fenêtre ne s'affiche qu'une fois l'autorisation donnée.
+- **L'autorisation se demande pour une application à la fois** à partir de macOS 27.3
+  (`kAXTrustedCheckOptionTargetBundleIdentifier`, cherchée à l'exécution). Avant, ou pour un
+  programme sans identifiant, elle vaut pour toutes. L'utilisateur peut aussi l'étendre lui-même
+  dans les réglages. Elle est large : macOS laisse alors Hirzla commander ces applications, pas
+  seulement y écrire. Hirzla ne s'en sert que pour ce qui est décrit ici.
+- La vue web gagne une commande, `auto_type_permission`, qui fait poser la question du système
+  pour l'application trouvée. Elle ne peut pas y répondre.
 - Sous macOS, Hirzla se met en retrait en se **masquant** : réduire sa fenêtre ne rend pas le
   clavier à l'application précédente.
 - **Un navigateur est toujours annoncé**, sur tous les systèmes, case « Ne plus m'avertir »
@@ -151,11 +161,12 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
 - **La recherche rapide propose « Remplir »** (ADR 0105 § 3) : la cible est la fenêtre qui avait
   le clavier au moment du raccourci. L'avertissement y permet aussi de choisir ce qui est tapé.
 
-**Essayé sur un Mac le 2026-12-25**, avec un coffre jetable et une fenêtre d'essai : identifiant
-et mot de passe tapés dans leurs champs, dont un champ protégé par la saisie sécurisée, qui n'a
-donc pas empêché l'envoi, contrairement à ce que dit le tableau du § 2 ; rien de tapé après
-« Annuler », ni quand la fenêtre a changé. **Restent à essayer** : un navigateur, la saisie depuis
-la grande fenêtre, un Mac où l'autorisation n'est pas encore donnée, Windows et Linux.
+**Essais sur un Mac le 2026-12-25** : un programme d'essai séparé a
+écrit l'identifiant et le mot de passe dans les champs d'une page ouverte dans Chrome, sans aucune
+touche, et le mot de passe seul dans Zen (dérivé de Firefox). Écran verrouillé, le code de Hirzla
+n'a rien écrit : la cible était la fenêtre de verrouillage. **Restent à essayer** avec Hirzla même :
+un navigateur, une application ordinaire, un terminal, un Mac où l'autorisation n'est pas encore
+donnée, un macOS antérieur à 27.3, Windows et Linux.
 
 ## Conséquences
 
@@ -166,8 +177,8 @@ la grande fenêtre, un Mac où l'autorisation n'est pas encore donnée, Windows 
   autre. L'avertissement affiche le chemin complet au survol et les réglages aussi.
 - **Configuration évaluée CSPN (ADR 0050)** : proposition, la fonction est désactivable par un
   réglage et reste hors de la configuration évaluée.
-- Sous macOS, l'autorisation « Accessibilité » est accordée à `hirzla-desktop` : le parcours
-  explique pourquoi avant d'ouvrir les réglages du système.
+- Sous macOS, l'autorisation d'agir sur une autre application est accordée à `hirzla-desktop` :
+  le parcours explique pourquoi avant que le système la demande.
 - Surface `unsafe` de `hirzla-keystore` plus large : une fonction par système, testée par des
   essais manuels documentés (aucun bureau en CI) et des tests unitaires de l'encodage.
 - Tests négatifs : cible changée entre l'accord et la frappe ; cible inconnue ; Wayland ;

@@ -554,12 +554,12 @@ const S = Object.assign(
     copy_generated_at: () => 30,
     import_csv: () => ({ imported: 42, empty: 1, refused_lines: [17], totp_skipped: 2 }),
     auto_type_available: () => true,
-    auto_type_permission: (a) => {
-      if (a.ask) quick.askedSystem = true;
-      return cfg.typing !== false;
+    auto_type_permission: () => {
+      quick.askedSystem = true;
     },
     auto_type_prepare: () => ({
-      typed: !!cfg.trusts,
+      typed: !!cfg.trusts && cfg.typing !== false,
+      allowed: cfg.typing !== false,
       target: {
         name: "mstsc.exe",
         path: "C:\\Windows\\System32\\mstsc.exe",

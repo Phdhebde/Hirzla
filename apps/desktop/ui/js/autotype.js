@@ -102,16 +102,10 @@ export class AutoType {
     this.direct = true;
     this.what = offered[0];
     showError(byId("saisie-erreur"), null);
-    if (!(await api.autoTypePermission(false))) {
-      this.step("permission");
-      this.dialog.showModal();
-      byId("saisie-valider").focus();
-      return;
-    }
     const r = await api.autoTypePrepare(ref, this.what);
     if (r.typed) return;
     this.choices("saisie-choix-direct", offered);
-    this.warn(r.target);
+    this.found(r);
     this.dialog.showModal();
     byId("saisie-valider").focus();
   }
@@ -150,19 +144,15 @@ export class AutoType {
     try {
       if (!byId("saisie-etape-autorisation").hidden) {
         // The system asks in a window of its own; the user starts again once it is given.
-        await api.autoTypePermission(true);
+        await api.autoTypePermission();
         this.dialog.close();
       } else if (byId("saisie-etape-avertissement").hidden) {
         const chosen = this.chosen();
         if (!chosen) return;
         this.what = chosen;
-        if (!(await api.autoTypePermission(false))) {
-          this.step("permission");
-          return;
-        }
         const r = await api.autoTypePrepare(this.ref, this.what);
         if (r.typed) return this.done(r.target.name);
-        this.warn(r.target);
+        this.found(r);
       } else {
         const remember = /** @type {HTMLInputElement} */ (byId("saisie-ne-plus"));
         const name = byId("saisie-application").textContent ?? "";
@@ -200,6 +190,19 @@ export class AutoType {
       what: h("strong", { text: words }),
       title: h("span", { text: this.title }),
     });
+  }
+
+  /**
+   * The application is known: the warning, or first what macOS is about to ask.
+   * @param {import("./api.js").AutoTypePrepared} r
+   */
+  found(r) {
+    if (r.allowed) return this.warn(r.target);
+    fillText(byId("saisie-autorisation-pourquoi"), t("autotype.permissionWhy"), {
+      name: h("strong", { text: r.target.name }),
+    });
+    this.step("permission");
+    byId("saisie-valider").focus();
   }
 
   /** @param {import("./api.js").AutoTypeTarget} target */

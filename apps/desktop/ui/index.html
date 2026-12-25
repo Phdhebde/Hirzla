@@ -1683,9 +1683,9 @@
       </div>
       <!-- macOS only: before its own question, which says nothing of why. -->
       <div id="saisie-etape-autorisation" class="pile" hidden>
-        <p data-i18n="autotype.permissionWhy">Pour saisir à votre place, Hirzla a besoin de l'autorisation « Accessibilité » de macOS. Elle permet
-          d'envoyer des touches aux autres applications.</p>
-        <p data-i18n="autotype.permissionHow">Cochez Hirzla dans Réglages Système, Confidentialité et sécurité, Accessibilité, puis recommencez.</p>
+        <!-- Filled by autotype.js, with the name of the application in <strong>. -->
+        <p id="saisie-autorisation-pourquoi"></p>
+        <p data-i18n="autotype.permissionHow">macOS va poser sa question. Acceptez, puis recommencez. Si rien ne s'affiche, l'accord se donne dans Réglages Système, Confidentialité et sécurité.</p>
       </div>
       <div id="saisie-etape-avertissement" class="pile" hidden>
         <!-- Filled by autotype.js: the sentence comes from the catalog, its values in <strong>. -->

@@ -67,7 +67,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2
 | Infobereich | Verfügbar (v1.0) | Zustand jedes Tresors und „Alle sperren“ in v2.1 |
 | Verkleinertes Entsperrfenster | Noch nicht verfügbar | Spezifiziert (ADR 0071 § 3) |
 | Auto-Type in einer Anwendung | Verfügbar (v1.0) | Nur Windows und Linux X11 |
-| Auto-Type unter macOS | Nächste Version | Braucht die Berechtigung „Bedienungshilfen“ |
+| Auto-Type unter macOS | Nächste Version | Mit Ihrer Zustimmung, nach der macOS fragt |
 | Auto-Type eines TOTP-Codes | Noch nicht verfügbar | Spezifiziert (ADR 0072 § 3) |
 | Isolierter und gehärteter Kern (Tracing und Speicherabbilder untersagt) | Verfügbar (v1.0) | Gesperrter Speicher nur unter Linux, sofern das `memlock`-Limit es erlaubt |
 

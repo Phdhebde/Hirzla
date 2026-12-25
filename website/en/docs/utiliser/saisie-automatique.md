@@ -20,23 +20,25 @@ session**.
 | Windows | Yes |
 | Linux, X11 session | Yes, if the X server has the XTEST extension |
 | Linux, Wayland session | No, even with XWayland: a Wayland session hides its windows from X programs |
-| macOS | Next version, with the “Accessibility” permission |
+| macOS | Next version, with your consent, which macOS asks for |
 
 On an unsupported system, the **Type into an application…**
 button does not appear on the secret's details.
 
 !!! info "Next version"
-    **macOS**: the first time, Hirzla explains why it needs the “Accessibility” permission, then
-    macOS asks for it. Turn on Hirzla in **System Settings › Privacy & Security ›
-    Accessibility**, then start again. This permission lets an application control the others:
-    give it only if you use auto-type; you can withdraw it in the same place.
+    **macOS**: Hirzla writes the value into the field, without going through the keyboard. A
+    password only goes into a password field; if there is none, nothing is typed. The first time,
+    macOS asks you whether Hirzla may act on the application: from macOS 27.3 for that one only,
+    before that for all of them. Accept, then start again. You can withdraw your consent in
+    **System Settings › Privacy & Security**. A terminal only takes keys, which macOS may refuse:
+    copy the value in that case.
 
     **Browsers**: the warning is always shown and the “Do not warn me again” box is not offered,
     because Hirzla sees the browser, not the address of the website. Check it before typing. The
     extension does check the address: prefer it for a website.
 
-    **Quick search**: **Fill in** (++ctrl+enter++, ++cmd+enter++ on macOS) types the username,
-    Tab and the password into the window you were in. For a page in two steps, choose the
+    **Quick search**: **Fill in** (++ctrl+enter++, ++cmd+enter++ on macOS) types the username
+    and the password into the window you were in. For a page in two steps, choose the
     username in the warning, submit it yourself, then start again with the password.
 
 ## Typing into an application { #saisir-dans-une-application }

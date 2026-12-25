@@ -4,8 +4,9 @@
 //! - Windows: `SendInput` with Unicode key events, into the foreground window;
 //! - Linux under X11: the XTEST extension, into the active window. A character that no key
 //!   produces is bound to a spare key code for the time of its key press, then unbound;
-//! - macOS: Quartz events that carry their character, once the user has given the
-//!   « Accessibility » permission ([`auto_type_allowed`]);
+//! - macOS: the value is written into the field through the accessibility service, once the
+//!   user has allowed it for that application ([`auto_type_allowed`]). Quartz key events for
+//!   an application whose field cannot be written, a terminal for instance;
 //! - Linux under Wayland: not supported ([`auto_type_supported`] is `false`).
 //!
 //! What this module guarantees, whatever the system:
@@ -16,8 +17,8 @@
 //! - no Enter key: a text holding a control character is refused whole, before any key;
 //! - buffers that held the text are erased before returning.
 //!
-//! What it cannot guarantee: on these systems, whatever watches the keyboard or the target
-//! window sees the keys, as it would see them typed by hand.
+//! What it cannot guarantee: whatever watches the target window, or the keyboard when keys are
+//! sent, sees the value, as it would see it typed by hand.
 
 use std::path::PathBuf;
 
@@ -76,8 +77,12 @@ impl TargetWindow {
 pub enum AutoTypeError {
     /// This system, or this session, cannot type into another application.
     Unsupported,
-    /// macOS: the user has not given the « Accessibility » permission.
+    /// macOS: the user has not allowed Hirzla to act on this application.
     NotAllowed,
+    /// macOS: the cursor is in no field that can be written.
+    NoField,
+    /// macOS: no password field where the password would go. Nothing was written.
+    NoPasswordField,
     /// No window has the keyboard.
     NoTarget,
     /// The window that has the keyboard is not the expected one: nothing more is typed.
@@ -96,6 +101,9 @@ pub enum AutoTypeError {
 pub enum Piece<'a> {
     /// Characters. Never a control character.
     Text(&'a str),
+    /// The same, for a password. Where a value is written into a field and not typed (macOS),
+    /// only a password field gets it.
+    Password(&'a str),
     /// The Tab key, to go from one field to the next.
     Tab,
 }
@@ -104,7 +112,7 @@ pub enum Piece<'a> {
 fn check(pieces: &[Piece<'_>]) -> Result<(), AutoTypeError> {
     let mut total = 0usize;
     for piece in pieces {
-        if let Piece::Text(text) = piece {
+        if let Piece::Text(text) | Piece::Password(text) = piece {
             for c in text.chars() {
                 total += 1;
                 if c.is_control() || total > MAX_TYPED_CHARS {
@@ -122,16 +130,16 @@ pub fn auto_type_supported() -> bool {
     os::supported()
 }
 
-/// Whether the system lets this process type into others: always, but on macOS, where the user
-/// gives the « Accessibility » permission. With `ask`, the system then offers to open its
-/// settings.
+/// Whether the system lets this process act on the application of `target`: always, but on
+/// macOS, where the user allows it. With `ask`, the system then asks them, for that application
+/// alone since macOS 27.3; the answer comes later.
 #[must_use]
-pub fn auto_type_allowed(ask: bool) -> bool {
+pub fn auto_type_allowed(target: &TargetWindow, ask: bool) -> bool {
     #[cfg(target_os = "macos")]
-    return os::allowed(ask);
+    return os::allowed(target, ask);
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = ask;
+        let _ = (target, ask);
         true
     }
 }
@@ -144,14 +152,26 @@ pub fn foreground_window() -> Result<TargetWindow, AutoTypeError> {
     os::foreground()
 }
 
-/// Types `pieces` into `target`, if it still has the keyboard.
+/// Types `pieces` into `target`, if it still has the keyboard. `terminal`: the application is
+/// one, which only takes keys.
 ///
 /// # Errors
 /// [`AutoTypeError`]. After [`AutoTypeError::TargetChanged`], [`AutoTypeError::Denied`] or
 /// [`AutoTypeError::Failed`], some pieces may have been typed already.
-pub fn type_into(target: &TargetWindow, pieces: &[Piece<'_>]) -> Result<(), AutoTypeError> {
+pub fn type_into(
+    target: &TargetWindow,
+    pieces: &[Piece<'_>],
+    terminal: bool,
+) -> Result<(), AutoTypeError> {
     check(pieces)?;
-    os::type_into(target, pieces)
+    #[cfg(target_os = "macos")]
+    return os::type_into(target, pieces, terminal);
+    #[cfg(not(target_os = "macos"))]
+    {
+        // Keys for every application.
+        let _ = terminal;
+        os::type_into(target, pieces)
+    }
 }
 
 #[cfg(windows)]
@@ -191,6 +211,7 @@ mod tests {
     fn control_characters_and_long_texts_are_refused_before_any_key() {
         for bad in ["a\nb", "a\rb", "\u{1b}[A", "a\tb", "a\u{0}", "a\u{85}b"] {
             assert_eq!(check(&[Piece::Text(bad)]), Err(AutoTypeError::Refused));
+            assert_eq!(check(&[Piece::Password(bad)]), Err(AutoTypeError::Refused));
             assert_eq!(
                 check(&[Piece::Text("ok"), Piece::Tab, Piece::Text(bad)]),
                 Err(AutoTypeError::Refused)

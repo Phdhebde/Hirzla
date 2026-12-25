@@ -42,6 +42,7 @@ import { t } from "./i18n.js";
  * @typedef {{ vault: string, alias: string, entries: Entry[], lockers?: Locker[], suggested?: boolean }} VaultMatches
  * @typedef {"username" | "password" | "username_password" | "notes" | "ssh_passphrase"} TypedWhat
  * @typedef {{ name: string, path: string, title: string, terminal: boolean, browser: boolean, can_remember: boolean }} AutoTypeTarget
+ * @typedef {{ typed: boolean, allowed: boolean, target: AutoTypeTarget }} AutoTypePrepared
  * @typedef {{ version: string, wall_ms: number, state: "active" | "trash" | "purged", title: string,
  *   username: string | null, fields: string[], changed: string[], custom: number }} Version
  * @typedef {{ kit: string, threshold: number, count: number }} RecoveryKit
@@ -319,10 +320,10 @@ export const api = {
   // Typing into another application (ADR 0072).
   /** @returns {Promise<boolean>} */
   autoTypeAvailable: () => call("auto_type_available"),
-  /** @param {SecretRef} target @param {TypedWhat} what @returns {Promise<{ typed: boolean, target: AutoTypeTarget }>} */
+  /** @param {SecretRef} target @param {TypedWhat} what @returns {Promise<AutoTypePrepared>} */
   autoTypePrepare: (target, what) => call("auto_type_prepare", { target, what }),
-  /** Whether the system lets Hirzla type; with `ask`, macOS offers to open its settings. @param {boolean} ask @returns {Promise<boolean>} */
-  autoTypePermission: (ask) => call("auto_type_permission", { ask }),
+  /** macOS asks the user to allow Hirzla on the application just found. @returns {Promise<void>} */
+  autoTypePermission: () => call("auto_type_permission"),
   /** @param {boolean} remember @param {TypedWhat} what @returns {Promise<void>} */
   autoTypeConfirm: (remember, what) => call("auto_type_confirm", { remember, what }),
   /** @returns {Promise<void>} */

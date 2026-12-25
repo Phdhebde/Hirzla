@@ -20,23 +20,24 @@ X11**.
 | Windows | Sì |
 | Linux, sessione X11 | Sì, se il server X ha l'estensione XTEST |
 | Linux, sessione Wayland | No, nemmeno con XWayland: una sessione Wayland nasconde le sue finestre ai programmi X |
-| macOS | Prossima versione, con l'autorizzazione «Accessibilità» |
+| macOS | Prossima versione, con il consenso dell'utente, chiesto da macOS |
 
 Su un sistema non supportato, il pulsante **Digita in un'applicazione…** non compare sulla scheda del segreto.
 
 !!! info "Prossima versione"
-    **macOS**: la prima volta Hirzla spiega perché ha bisogno dell'autorizzazione
-    «Accessibilità», poi macOS la chiede. Attivare Hirzla in **Impostazioni di Sistema › Privacy
-    e sicurezza › Accessibilità**, poi ricominciare. Questa autorizzazione permette a
-    un'applicazione di comandare le altre: concederla solo se si usa la digitazione automatica;
-    si può revocare nello stesso punto.
+    **macOS**: Hirzla scrive il valore nel campo, senza passare dalla tastiera. Una password va
+    solo in un campo password; se non c'è, non viene digitato nulla. La prima volta macOS chiede
+    se Hirzla può agire sull'applicazione: da macOS 27.3 solo per quella, prima per tutte.
+    Accettare, poi ricominciare. Il consenso si revoca in **Impostazioni di Sistema › Privacy e
+    sicurezza**. Un terminale riceve solo tasti, che macOS può rifiutare: in tal caso copiare il
+    valore.
 
     **Browser**: l'avviso compare sempre e la casella «Non avvisarmi più» non viene proposta,
     perché Hirzla vede il browser, non l'indirizzo del sito. Verificarlo prima di digitare.
     L'estensione invece controlla l'indirizzo: preferirla per un sito web.
 
     **Ricerca rapida**: **Compila** (++ctrl+enter++, ++cmd+enter++ su macOS) digita il nome
-    utente, Tab e la password nella finestra in cui si era. Per una pagina in due passaggi,
+    utente e la password nella finestra in cui si era. Per una pagina in due passaggi,
     scegliere il nome utente nell'avviso, confermare di persona, poi ricominciare con la
     password.
 

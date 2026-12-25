@@ -1,8 +1,10 @@
 {
   "autotype.denied": "The application refused the typing (window with higher privileges). Copy the value.",
   "autotype.failed": "Typing failed. Copy the value.",
+  "autotype.no_field": "The cursor is not in a field that Hirzla can fill in. Nothing was typed.",
+  "autotype.no_password_field": "There is no password field here. Nothing was typed.",
   "autotype.no_target": "No application took the keyboard. Nothing was typed.",
-  "autotype.not_allowed": "macOS does not yet allow Hirzla to type into other applications.",
+  "autotype.not_allowed": "macOS does not yet allow Hirzla to type into this application.",
   "autotype.nothing_pending": "No typing pending.",
   "autotype.refused": "This field contains a line break or is too long: it cannot be typed. Copy it.",
   "autotype.target_changed": "The application in the foreground changed. Typing was stopped.",

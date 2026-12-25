@@ -20,22 +20,24 @@ X11**.
 | Windows | Sí |
 | Linux, sesión X11 | Sí, si el servidor X tiene la extensión XTEST |
 | Linux, sesión Wayland | No, ni siquiera con XWayland: una sesión Wayland oculta sus ventanas a los programas X |
-| macOS | Próxima versión, con el permiso «Accesibilidad» |
+| macOS | Próxima versión, con su consentimiento, que solicita macOS |
 
 En un sistema no compatible, el botón **Escribir en una aplicación…** no aparece en la ficha del secreto.
 
 !!! info "Próxima versión"
-    **macOS**: la primera vez, Hirzla explica por qué necesita el permiso «Accesibilidad» y
-    después macOS lo solicita. Active Hirzla en **Ajustes del Sistema › Privacidad y seguridad ›
-    Accesibilidad** y vuelva a empezar. Este permiso deja que una aplicación controle las demás:
-    concédalo solo si usa la escritura automática; puede retirarlo en el mismo lugar.
+    **macOS**: Hirzla escribe el valor en el campo, sin pasar por el teclado. Una contraseña solo
+    va a un campo de contraseña; si no hay ninguno, no se escribe nada. La primera vez, macOS le
+    pregunta si Hirzla puede actuar sobre la aplicación: desde macOS 27.3 solo para ella, antes
+    para todas. Acepte y vuelva a empezar. El consentimiento se retira en **Ajustes del Sistema ›
+    Privacidad y seguridad**. Un terminal solo recibe teclas, que macOS puede rechazar: en ese
+    caso, copie el valor.
 
     **Navegadores**: el aviso se muestra siempre y la casilla «No volver a avisarme» no se
     ofrece, porque Hirzla ve el navegador, no la dirección del sitio. Compruébela antes de
     escribir. La extensión sí comprueba la dirección: prefiérala para un sitio web.
 
     **Búsqueda rápida**: **Rellenar** (++ctrl+enter++, ++cmd+enter++ en macOS) escribe el
-    usuario, Tab y la contraseña en la ventana en la que estaba. Para una página en dos pasos,
+    usuario y la contraseña en la ventana en la que estaba. Para una página en dos pasos,
     elija el usuario en el aviso, confirme usted mismo y vuelva a empezar con la contraseña.
 
 ## Escribir en una aplicación { #saisir-dans-une-application }

@@ -1,8 +1,10 @@
 {
   "autotype.denied": "L'application a refusé la saisie (fenêtre de privilège plus élevé). Copiez la valeur.",
   "autotype.failed": "La saisie a échoué. Copiez la valeur.",
+  "autotype.no_field": "Le curseur n'est dans aucun champ que Hirzla peut remplir. Rien n'a été saisi.",
+  "autotype.no_password_field": "Aucun champ de mot de passe à cet endroit. Rien n'a été saisi.",
   "autotype.no_target": "Aucune application n'a pris le clavier. Rien n'a été saisi.",
-  "autotype.not_allowed": "macOS n'autorise pas encore Hirzla à saisir dans les autres applications.",
+  "autotype.not_allowed": "macOS n'autorise pas encore Hirzla à saisir dans cette application.",
   "autotype.nothing_pending": "Aucune saisie en attente.",
   "autotype.refused": "Ce champ contient un retour à la ligne ou est trop long : il ne peut pas être saisi. Copiez-le.",
   "autotype.target_changed": "L'application au premier plan a changé. La saisie a été arrêtée.",

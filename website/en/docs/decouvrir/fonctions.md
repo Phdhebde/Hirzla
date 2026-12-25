@@ -67,7 +67,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | System tray | Available (v1.0) | State of each vault and “Lock all” in v2.1 |
 | Reduced-size unlock window | Not yet available | Specified (ADR 0071 § 3) |
 | Auto-type in an application | Available (v1.0) | Windows and Linux X11 only |
-| Auto-type on macOS | Next version | Needs the “Accessibility” permission |
+| Auto-type on macOS | Next version | With your consent, which macOS asks for |
 | Auto-type of a TOTP code | Not yet available | Specified (ADR 0072 § 3) |
 | Isolated, hardened core (tracing and memory dumps forbidden) | Available (v1.0) | Locked memory on Linux only, if the `memlock` limit allows it |
 

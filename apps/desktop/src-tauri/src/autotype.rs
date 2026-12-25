@@ -5,8 +5,8 @@
 //! gives the keyboard back), learns which window takes the keyboard, and either warns the
 //! user, back in its own window, or types at once if the user asked not to be warned for that
 //! application. The quick search knows that window already: the one that had the keyboard when
-//! its shortcut was pressed ([`crate::quick`]). The keys are sent by `hirzla-keystore`, which checks
-//! once more that the window is the same one before the first key, and never sends Enter.
+//! its shortcut was pressed ([`crate::quick`]). `hirzla-keystore` sends the keys, or under macOS writes
+//! into the field; it checks once more that the window is the same one, and never sends Enter.
 //!
 //! The « ne plus m'avertir » list belongs to this workstation ([`crate::prefs`]): full
 //! paths of executables. A terminal is never in it: what is typed there may end up in a
@@ -165,6 +165,9 @@ pub struct TargetDto {
 pub struct PrepareDto {
     /// The value was typed already: the application is in the list.
     typed: bool,
+    /// macOS: whether the user has allowed Hirzla to act on this application. If not,
+    /// [`auto_type_permission`] comes first.
+    allowed: bool,
     target: TargetDto,
 }
 
@@ -260,6 +263,8 @@ fn refusal(e: AutoTypeError) -> DesktopError {
         AutoTypeError::NotAllowed => "autotype.not_allowed",
         AutoTypeError::NoTarget => "autotype.no_target",
         AutoTypeError::TargetChanged => "autotype.target_changed",
+        AutoTypeError::NoField => "autotype.no_field",
+        AutoTypeError::NoPasswordField => "autotype.no_password_field",
         AutoTypeError::Refused => "autotype.refused",
         AutoTypeError::Denied => "autotype.denied",
         AutoTypeError::Failed => "autotype.failed",
@@ -278,7 +283,7 @@ fn wait_for(wanted: impl Fn(&TargetWindow) -> bool) -> Result<TargetWindow, Auto
                 }
                 previous = Some(w);
             }
-            Err(e @ (AutoTypeError::Unsupported | AutoTypeError::NotAllowed)) => return Err(e),
+            Err(AutoTypeError::Unsupported) => return Err(AutoTypeError::Unsupported),
             _ => previous = None,
         }
         if Instant::now() >= deadline {
@@ -336,17 +341,21 @@ impl AppState {
                 (read(FieldName::Username)?, Some(read(FieldName::Password)?))
             }
         };
-        let mut pieces = vec![Piece::Text(first.as_str())];
+        let mut pieces = vec![match what {
+            TypedWhat::Password | TypedWhat::SshPassphrase => Piece::Password(first.as_str()),
+            _ => Piece::Text(first.as_str()),
+        }];
         if let Some(second) = &second {
             pieces.push(Piece::Tab);
-            pieces.push(Piece::Text(second.as_str()));
+            pieces.push(Piece::Password(second.as_str()));
         }
-        type_into(window, &pieces).map_err(refusal)?;
+        let terminal = is_terminal(window.executable.as_deref());
+        type_into(window, &pieces, terminal).map_err(refusal)?;
         // For the core's log: what kind of field, what kind of target. Nothing else.
         let _ = self.with_link(|l| {
             l.call(&Request::AutoTyped {
                 what: what.for_log(),
-                terminal: is_terminal(window.executable.as_deref()),
+                terminal,
             })
         });
         Ok(())
@@ -413,9 +422,6 @@ pub fn auto_type_prepare<R: Runtime>(
     if !auto_type_supported() {
         return Err(refusal(AutoTypeError::Unsupported));
     }
-    if !auto_type_allowed(false) {
-        return Err(refusal(AutoTypeError::NotAllowed));
-    }
     let small = quick::is_small(&app);
     let window = if small {
         // Known since the shortcut: the small window does not have to go to learn it.
@@ -432,16 +438,18 @@ pub fn auto_type_prepare<R: Runtime>(
         }
     };
     let dto = describe(&window);
+    let allowed = auto_type_allowed(&window, false);
     let trusted = is_trusted(&guard(&state.prefs).get(), &window);
     let pending = Pending {
         window,
         target,
         what,
     };
-    if trusted {
+    if trusted && allowed {
         type_now(&app, &state, &pending)?;
         return Ok(PrepareDto {
             typed: true,
+            allowed,
             target: dto,
         });
     }
@@ -451,6 +459,7 @@ pub fn auto_type_prepare<R: Runtime>(
     }
     Ok(PrepareDto {
         typed: false,
+        allowed,
         target: dto,
     })
 }
@@ -500,11 +509,19 @@ pub fn auto_type_confirm<R: Runtime>(
     Ok(())
 }
 
-/// Whether the system lets Hirzla type into other applications. With `ask`, macOS offers to
-/// open the settings where the user allows it.
+/// Has macOS ask the user to allow Hirzla on the application [`auto_type_prepare`] found. The
+/// answer comes later, in a window of the system.
+///
+/// # Errors
+/// [`DesktopError::Invalid`] if no typing is pending.
 #[tauri::command(async, rename_all = "snake_case")]
-pub fn auto_type_permission(ask: bool) -> bool {
-    auto_type_allowed(ask)
+pub fn auto_type_permission(state: State<'_>) -> Result<(), DesktopError> {
+    let pending = guard(&state.pending_auto_type);
+    let pending = pending
+        .as_ref()
+        .ok_or(DesktopError::Invalid("autotype.nothing_pending"))?;
+    let _ = auto_type_allowed(&pending.window, true);
+    Ok(())
 }
 
 /// The user declined the warning.
@@ -613,6 +630,8 @@ mod tests {
             AutoTypeError::NotAllowed,
             AutoTypeError::NoTarget,
             AutoTypeError::TargetChanged,
+            AutoTypeError::NoField,
+            AutoTypeError::NoPasswordField,
             AutoTypeError::Refused,
             AutoTypeError::Denied,
             AutoTypeError::Failed,
