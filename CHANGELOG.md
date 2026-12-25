@@ -23,6 +23,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
+- **Recherche rapide** (HIR-91, ADR 0105), désactivée par défaut et proposée une fois : depuis
+  n'importe quelle application, Alt+Maj+Espace (⌥⇧Espace sous macOS) ouvre une petite fenêtre de
+  recherche. Entrée copie le secret, la fenêtre disparaît et vous revenez à votre travail. Les
+  touches se changent dans Réglages, Général. Non disponible sous Wayland.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
 ## [2.5.0] — 2026-12-24

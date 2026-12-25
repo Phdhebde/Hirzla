@@ -44,6 +44,7 @@ Cmd remplace Ctrl.
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
 | Chercher dans tous les secrets, depuis n'importe quelle page | Champ en haut de la fenêtre, ou taper n'importe où ; dans la corbeille, il ne cherche que la corbeille | Ctrl+F |
+| Recherche rapide depuis une autre application (ADR 0105) | Petite fenêtre, une fois activée dans Réglages, Général ; « Ouvrir Hirzla » garde la recherche | Alt+Maj+Espace, modifiable |
 | Chercher dans les autres coffres ouverts (ADR 0085) | Groupe à part dans la liste | |
 | Filtrer par type | Au-dessus de la liste | |
 | Choisir plusieurs secrets | « Choisir » dans un casier | Ctrl+Maj+A |
@@ -89,6 +90,6 @@ source de mise à jour, le mot de passe maître et le kit, qui se valident.
 
 | Groupe | Rubriques |
 | --- | --- |
-| Sur ce poste | Général (langue, thème, animations, durée d'affichage, zone de notification, applications sans avertissement), Raccourcis clavier, Mise à jour (et versions) |
+| Sur ce poste | Général (langue, thème, animations, durée d'affichage, zone de notification, recherche rapide, applications sans avertissement), Raccourcis clavier, Mise à jour (et versions) |
 | Le coffre affiché | Sécurité (verrouillage, mot de passe maître, déverrouillage, kit de recouvrement, protection des processus), Importer et exporter, Suppression |
 | Partage | Serveur, Vos appareils et Accords (serveur relié), Organisation : pages à part, qui reviennent aux Réglages |

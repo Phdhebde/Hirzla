@@ -63,7 +63,8 @@ plus que la fenêtre habituelle.**
 ### 2. La petite fenêtre
 
 - C'est **la même fenêtre et la même vue web**, en petit format, au centre de l'écran où se
-  trouve le pointeur. Il n'y a ni deuxième vue web, ni nouvelle capacité, ni page nouvelle.
+  trouve le pointeur. Il n'y a ni deuxième vue web, ni page nouvelle, ni droit de plus sur le
+  système ou les fenêtres (voir « Précisions du code » pour les deux commandes ajoutées).
 - Elle montre le champ, au plus cinq résultats, et un bouton « Ouvrir Hirzla » qui passe au
   grand format en gardant la recherche.
 - **Rien ne s'affiche avant la première lettre** : ni favoris, ni secrets récents, ni nombre
@@ -157,7 +158,8 @@ La fonction est **hors de la configuration évaluée** (ADR 0050) et y est désa
   absent après masquage.
 - Raccourci pendant une modification non enregistrée : rien n'est perdu.
 - Verrouillé, déverrouillage matériel en cours, plusieurs coffres, noyau absent.
-- `global-hotkey` absent du graphe de `hirzla-core` ; capacités de la vue web inchangées.
+- `global-hotkey` absent du graphe de `hirzla-core` ; aucune permission de Tauri ajoutée à la
+  vue web.
 - Essais réels avant livraison : retour du focus à l'application précédente, application en
   plein écran, plusieurs écrans et bureaux, clavier français, Windows et macOS sans
   autorisation « Accessibilité », bascule de langue `Alt + Maj` de Windows.
@@ -176,6 +178,33 @@ notification » du site.
 2. **Dépendance `global-hotkey`** admise, avec son `unsafe`, dans l'application de poste
    seulement.
 3. **La copie survit au masquage de la petite fenêtre**, jusqu'au délai habituel.
+
+## Précisions du code (HIR-91, à accorder par les deux mainteneurs)
+
+- **Deux commandes propres à Hirzla s'ajoutent à la capacité de la vue web.** `quick_watch` dit
+  à la page que le raccourci est arrivé et quel format a la fenêtre. `quick_window` masque la
+  petite fenêtre ou lui rend son grand format ; elle est sans effet sur la grande fenêtre. Sans
+  elles, la page aurait eu besoin des permissions de fenêtre de Tauri, bien plus larges.
+- Le petit format mesure 640 × 440. L'application le dit à la page, qui ne le devine pas à sa
+  largeur : un texte agrandi par le système rend la grande fenêtre aussi étroite.
+- Quand le raccourci est actif, la fenêtre prend ce format dès sa fermeture, et sa page est
+  rechargée ainsi : la petite fenêtre n'a jamais contenu la liste des secrets.
+- Une connexion sans mot de passe et une clé d'accès n'ont rien à copier ici : la fenêtre reste
+  et le dit, plutôt que de copier un autre champ.
+- Sans zone de notification, le raccourci ramène seulement la grande fenêtre au premier plan.
+- Une fenêtre masquée alors qu'elle était en plein écran revient en grand format : elle ne peut
+  pas changer de taille dans cet état.
+- Sous macOS, quand le raccourci est actif, **Hirzla quitte le Dock dès que sa grande fenêtre est
+  fermée** et y revient avec elle ; l'icône de la barre des menus reste. Sans cela, macOS quitte
+  l'application en plein écran pour montrer la petite fenêtre sur un autre bureau.
+- « Fonctionne » reste affiché jusqu'à la fermeture de la page ; ce n'est pas enregistré.
+
+**Essayé sur un Mac le 2026-12-25**, avec un coffre jetable et des touches simulées : ouverture
+en moins de 0,2 s, déverrouillage, recherche, Échap, second appui et perte du focus ; le clavier
+revient à l'application précédente, y compris en plein écran ; « Ouvrir Hirzla » rend à la
+fenêtre sa place et sa taille. **Restent à essayer** : coller après une copie, plusieurs écrans,
+Touch ID et clé de sécurité dans ce format, un Mac sans l'autorisation « Accessibilité », Windows
+et Linux.
 
 ## Alternatives écartées
 

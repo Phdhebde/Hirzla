@@ -195,6 +195,14 @@ décochez **Garder Hirzla dans la zone de notification** dans **Réglages › G�
 poste**. Sur un bureau sans zone de notification (GNOME sans extension, par exemple), fermer la
 fenêtre verrouille le coffre et arrête toujours Hirzla.
 
+!!! info "Prochaine version"
+
+    Avec la [recherche rapide](raccourcis.md#depuis-une-autre-application), masquer la petite
+    fenêtre garde le mot de passe copié jusqu'à son délai, pour que vous puissiez le coller.
+    Fermer la grande fenêtre l'efface toujours aussitôt.
+    Sous macOS, une fois ce raccourci activé, Hirzla quitte le Dock quand sa fenêtre est fermée :
+    son icône reste dans la barre des menus.
+
 ## Fenêtre de déverrouillage
 
 Le coffre s'ouvre dans la fenêtre principale de Hirzla, sur l'écran « Ouvrir le coffre ». Avec
