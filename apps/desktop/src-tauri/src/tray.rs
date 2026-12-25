@@ -28,11 +28,12 @@ use crate::commands::{guard, AppState, State};
 use crate::error::DesktopError;
 use crate::i18n;
 use crate::prefs::{Preferences, PrefsStore};
+use crate::quick;
 use crate::vaults::VaultDto;
 
 /// Identifier of the icon and of the window.
 const TRAY_ID: &str = "main";
-const WINDOW: &str = "main";
+pub(crate) const WINDOW: &str = "main";
 /// Time between two `AppPoll`. The core counts the application as listening for ten seconds
 /// after the last one.
 const POLL: Duration = Duration::from_secs(2);
@@ -251,20 +252,18 @@ mod linux {
     }
 }
 
-/// Brings the window back to the front.
+/// Brings the window back to the front, in its usual format.
 pub fn show_window<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(w) = app.get_webview_window(WINDOW) {
-        let _ = w.show();
-        let _ = w.unminimize();
-        let _ = w.set_focus();
-    }
+    quick::show_large(app);
 }
 
 /// Hides the window and reloads its page: revealed values, open dialogs and half-typed forms
 /// go with the old page. What the page needs again comes from the core.
 fn hide_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(w) = app.get_webview_window(WINDOW) {
+        quick::raise(&w);
         let _ = w.hide();
+        quick::hidden(app);
         let _ = w.reload();
     }
 }
@@ -272,6 +271,9 @@ fn hide_window<R: Runtime>(app: &AppHandle<R>) {
 /// On a request to close the window: `true` if the window was hidden and the close must be
 /// prevented, `false` if the application may stop.
 pub fn on_close_requested<R: Runtime>(app: &AppHandle<R>) -> bool {
+    if quick::on_close_requested(app) {
+        return true;
+    }
     if !app.state::<TrayState>().is_active() {
         return false;
     }
@@ -416,6 +418,7 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
     hirzla_i18n::set_current(i18n::startup_locale(prefs.language.as_deref()));
     let keep_in_tray = prefs.keep_in_tray;
     apply(app, keep_in_tray);
+    quick::start(app, prefs.quick_search.as_deref());
     let app = app.clone();
     let _ = std::thread::Builder::new()
         .name("window-call".into())
@@ -445,11 +448,34 @@ pub struct PreferencesDto {
     /// The language chosen in the settings (`fr`, `en`, `es`, `it`, `de`), or `null` to
     /// follow the system's.
     language: Option<String>,
+    quick_search: QuickSearchDto,
 }
 
-impl From<&Preferences> for PreferencesDto {
-    fn from(p: &Preferences) -> PreferencesDto {
+/// The system shortcut of the quick search (ADR 0105).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct QuickSearchDto {
+    /// Whether this session lets an application listen to one.
+    available: bool,
+    /// The combination chosen, or `null` when it is off.
+    combo: Option<String>,
+    /// Whether the system accepted it. Another application may still receive it first.
+    active: bool,
+    /// The combination offered.
+    default: &'static str,
+    /// It was offered once already.
+    offered: bool,
+}
+
+impl PreferencesDto {
+    fn new(p: &Preferences, quick: &quick::Quick) -> PreferencesDto {
         PreferencesDto {
+            quick_search: QuickSearchDto {
+                available: quick::available(),
+                active: p.quick_search.is_some() && quick.registered() == p.quick_search,
+                combo: p.quick_search.clone(),
+                default: quick::Combo::DEFAULT,
+                offered: p.quick_search_offered,
+            },
             keep_in_tray: p.keep_in_tray,
             tray_available: available(),
             language: p.language.clone(),
@@ -459,8 +485,8 @@ impl From<&Preferences> for PreferencesDto {
 
 /// The local preferences.
 #[tauri::command(async, rename_all = "snake_case")]
-pub fn get_preferences(state: State<'_>) -> PreferencesDto {
-    PreferencesDto::from(&guard(&state.prefs).get())
+pub fn get_preferences(state: State<'_>, quick: tauri::State<'_, quick::Quick>) -> PreferencesDto {
+    PreferencesDto::new(&guard(&state.prefs).get(), &quick)
 }
 
 /// The language of the interface (ADR 0096): `language` is the choice kept in the
@@ -505,28 +531,50 @@ pub fn set_language<R: Runtime>(
     Ok(())
 }
 
-/// Changes the local preferences; the icon follows at once.
+/// Changes the local preferences; the icon and the shortcut follow at once. An absent
+/// `quick_search` or `quick_search_offered` changes nothing; an empty `quick_search` turns
+/// the shortcut off.
 ///
 /// # Errors
-/// [`DesktopError::Invalid`] if the file cannot be written.
+/// [`DesktopError::Invalid`] if the file cannot be written, or if the shortcut is refused,
+/// here or by the system; nothing changes then.
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn set_preferences<R: Runtime>(
     app: AppHandle<R>,
     state: State<'_>,
+    quick: tauri::State<'_, quick::Quick>,
     keep_in_tray: bool,
+    quick_search: Option<String>,
+    quick_search_offered: Option<bool>,
 ) -> Result<PreferencesDto, DesktopError> {
-    {
+    let _changing = quick.changing();
+    let before = guard(&state.prefs).get();
+    let quick_search = match quick_search {
+        None => before.quick_search.clone(),
+        Some(text) => {
+            let combo = (!text.is_empty()).then_some(text);
+            quick::change(&app, combo.as_deref())?;
+            combo
+        }
+    };
+    let saved = {
         let mut store = guard(&state.prefs);
         let prefs = Preferences {
             keep_in_tray,
+            quick_search,
+            quick_search_offered: quick_search_offered.unwrap_or(before.quick_search_offered),
             ..store.get()
         };
-        store.set(prefs)?;
+        store.set(prefs)
+    };
+    if let Err(e) = saved {
+        let _ = quick::change(&app, before.quick_search.as_deref());
+        return Err(e);
     }
     let handle = app.clone();
     app.run_on_main_thread(move || apply(&handle, keep_in_tray))
         .map_err(|_| DesktopError::Invalid("invalid.tray_not_updated"))?;
-    Ok(PreferencesDto::from(&guard(&state.prefs).get()))
+    Ok(PreferencesDto::new(&guard(&state.prefs).get(), &quick))
 }
 
 #[cfg(test)]

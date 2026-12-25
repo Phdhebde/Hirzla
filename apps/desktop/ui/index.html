@@ -192,6 +192,25 @@
     </form>
   </main>
 
+  <!-- Quick search (ADR 0105): the open vault in the small format of the window, shown by a
+       system shortcut. Empty until something is typed. -->
+  <main data-i18n-attr="aria-label:quick.title" id="ecran-recherche" class="ecran rapide" data-ecran="recherche" aria-label="Recherche rapide" hidden>
+    <div class="rapide-champ">
+      <span class="symbole" aria-hidden="true"></span>
+      <label data-i18n="header.searchAll" for="rapide-saisie" class="visuellement-cache">Chercher dans tous les secrets</label>
+      <input data-i18n-attr="placeholder:quick.placeholder" id="rapide-saisie" type="text" role="combobox" aria-expanded="false" aria-controls="rapide-liste"
+             aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Chercher un secret">
+    </div>
+    <div class="rapide-corps">
+      <ul data-i18n-attr="aria-label:palette.groupSecrets" id="rapide-liste" class="liste-secrets" role="listbox" aria-label="Secrets" hidden></ul>
+      <p id="rapide-message" class="vide" role="status" hidden></p>
+      <div id="rapide-erreur" class="alerte" role="alert" hidden>
+        <span class="forme forme-triangle" aria-hidden="true"></span>
+        <p></p>
+      </div>
+    </div>
+  </main>
+
   <!-- The open vault: where one goes on the left, the list, then what is chosen in it. Every
        action has a command (commands.js), so everything works from the keyboard. -->
   <div id="ecran-coffre" class="ecran coffre" data-ecran="coffre" hidden>
@@ -1055,6 +1074,17 @@
           pour que fermer la fenêtre verrouille le coffre et arrête Hirzla.</p>
         <p data-i18n="settings.trayAbsent" id="reglage-zone-absente" class="aide" hidden>Ce bureau n'a pas de zone de notification : fermer la fenêtre
           verrouille le coffre et arrête Hirzla.</p>
+        <div class="pile reglage-rapide">
+          <label class="case"><input type="checkbox" id="reglage-rapide" aria-describedby="reglage-rapide-aide"> <span data-i18n="quick.setting">Recherche rapide par un raccourci du système</span></label>
+          <p data-i18n="quick.settingHelp" id="reglage-rapide-aide" class="aide">Depuis n'importe quelle application, ces touches ouvrent une petite fenêtre de recherche. Entrée copie le secret et la fenêtre disparaît. Hirzla ne colle rien à votre place et n'écoute que ce raccourci.</p>
+          <p data-i18n="quick.absent" id="reglage-rapide-absente" class="aide" hidden>Cette session ne laisse pas une application écouter un raccourci du système (Wayland). Vous pouvez en créer un dans les réglages de votre bureau, qui lance Hirzla : il ouvre la fenêtre habituelle.</p>
+          <div id="reglage-rapide-touche" class="ligne-actions" hidden>
+            <kbd id="reglage-rapide-combinaison" class="touche"></kbd>
+            <button data-i18n="quick.change" id="reglage-rapide-changer" class="bouton bouton-secondaire bouton-petit" type="button">Changer</button>
+            <span id="reglage-rapide-etat" class="aide" role="status"></span>
+          </div>
+          <p data-i18n="quick.needsTray" id="reglage-rapide-zone" class="aide" hidden>Sans la zone de notification, Hirzla s'arrête avec sa fenêtre : le raccourci ne fait que ramener celle-ci au premier plan.</p>
+        </div>
         <div id="reglage-saisie" class="pile">
           <h3 data-i18n="settings.trusted" class="champ-libelle">Applications sans avertissement de saisie</h3>
           <p data-i18n="settings.trustedNone" id="reglage-saisie-vide" class="aide">Aucune. Hirzla vous nomme l'application avant chaque saisie
@@ -1853,6 +1883,28 @@
     <label data-i18n="vaults.search" for="panneau-coffre-saisie" class="visuellement-cache">Chercher un coffre</label>
     <input data-i18n-attr="placeholder:vaults.search" id="panneau-coffre-saisie" class="panneau-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="panneau-coffre-liste"
            aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Chercher un coffre">
+  </dialog>
+
+  <!-- Under every screen of the small format: what the keys do, and the way out of it. -->
+  <footer class="petit-pied">
+    <span data-i18n="quick.escape" id="petit-aide">Échap : masquer</span>
+    <button data-i18n="quick.open" id="petit-ouvrir" class="bouton bouton-discret bouton-texte" type="button">Ouvrir Hirzla</button>
+  </footer>
+
+  <!-- The quick search, offered once (ADR 0105). -->
+  <dialog id="dialogue-rapide" class="dialogue dialogue-etroit dialogue-raccourci" aria-labelledby="rapide-offre-titre" aria-describedby="rapide-offre-texte rapide-essai">
+    <h2 data-i18n="quick.offerTitle" id="rapide-offre-titre" class="titre-carte" tabindex="-1">Chercher depuis n'importe quelle application</h2>
+    <p data-i18n="quick.offerText" id="rapide-offre-texte">Un raccourci du clavier ouvre une petite fenêtre de recherche. Entrée copie le secret, et vous revenez à votre travail.</p>
+    <div id="rapide-touches" class="touches-zone"></div>
+    <p id="rapide-essai" class="aide" aria-live="polite"></p>
+    <div id="rapide-offre-erreur" class="alerte" role="alert" hidden>
+      <span class="forme forme-triangle" aria-hidden="true"></span>
+      <p></p>
+    </div>
+    <div class="ligne-actions">
+      <button data-i18n="quick.yes" id="rapide-activer" class="bouton bouton-principal" type="button">Activer</button>
+      <button data-i18n="quick.no" id="rapide-refuser" class="bouton bouton-secondaire" type="button" data-fermer>Non merci</button>
+    </div>
   </dialog>
 
   <!-- A new shortcut, read from the keyboard. -->

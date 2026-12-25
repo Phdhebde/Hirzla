@@ -16,6 +16,8 @@ import { applyMotion, play, still, watchSource } from "./motion.js";
 import { Panel } from "./panel.js";
 import { Sections } from "./sections.js";
 import { applyTheme, loadPrefs, savePrefs } from "./prefs.js";
+import { QuickSetting } from "./quick-setting.js";
+import { isSmall, onFormat, QuickSearch, setFormat } from "./quick.js";
 import { ServerView } from "./server.js";
 import { ROLE_NAMES, WRITING_ROLES } from "./server-common.js";
 import { GeneratorView } from "./generator.js";
@@ -72,7 +74,7 @@ let pollTimer = 0;
 /** The vault was just created and the onboarding goes on: the open vault waits for it. */
 let onboarding = false;
 
-const SCREENS = ["attente", "creation", "deverrouillage", "coffre"];
+const SCREENS = ["attente", "creation", "deverrouillage", "recherche", "coffre"];
 
 /** @param {string} name */
 function showScreen(name) {
@@ -82,6 +84,7 @@ function showScreen(name) {
   const heading = /** @type {HTMLElement | null} */ (byId(`ecran-${name}`).querySelector("[tabindex='-1']"));
   if (name === "creation") showStep("bienvenue");
   else if (name === "deverrouillage") byId("deverrouillage-mdp").focus();
+  else if (name === "recherche") quick.focus();
   else heading?.focus();
 }
 
@@ -555,6 +558,8 @@ function renderPreviewState() {
 }
 renderPreviewState();
 
+const quickSetting = new QuickSetting({ ask: (target, label) => shortcutsView.ask({ system: target }, label) });
+
 const settings = new SettingsView(
   prefs,
   onGlobalError,
@@ -576,6 +581,7 @@ const settings = new SettingsView(
     }
     location.reload();
   },
+  quickSetting,
 );
 
 // ADR 0094: the « Mise à jour » card, and the mark on « Réglages » when a version is known.
@@ -586,6 +592,7 @@ update.watch();
 function wipe() {
   // First: an announcement can carry the title of a secret (« … copié »).
   clearAnnouncements();
+  quick.wipe();
   vault.wipe();
   actions.close();
   vaultMenu.close();
@@ -631,6 +638,8 @@ async function poll() {
       return;
     }
     status = s;
+    // Creating a vault is not for the small window.
+    if (s.state === "absent" && isSmall()) void api.quickWindow("expand").catch(() => {});
     if (s.state === "absent" && currentScreen() !== "creation") {
       wipe();
       showScreen("creation");
@@ -647,7 +656,7 @@ async function poll() {
       showScreen("deverrouillage");
       void offerRecovery();
       void offerHardware();
-    } else if (s.state === "unlocked" && currentScreen() !== "coffre" && !onboarding) {
+    } else if (s.state === "unlocked" && currentScreen() !== (isSmall() ? "recherche" : "coffre") && !onboarding) {
       showError(byId("deverrouillage-erreur"), null);
       await openVault();
     }
@@ -702,6 +711,7 @@ byId("form-creation").addEventListener("submit", async (ev) => {
     pw.value = "";
     confirm.value = "";
     onboarding = true;
+    justCreated = true;
     // The step says it (« Coffre créé. Il est ouvert. »), read with its heading.
     const then = afterCreation;
     afterCreation = null;
@@ -805,21 +815,80 @@ for (const b of document.querySelectorAll("[data-parcours-source]")) {
   b.addEventListener("click", () => void finishOnboarding(() => showView("import", b.getAttribute("data-parcours-source") ?? undefined)));
 }
 
-/** Shows the open vault on its home view. */
-async function openVault() {
+/**
+ * Shows the open vault on its home view, or its quick search when the window is small.
+ * @param {string} [search]  What was being looked for in the small window.
+ */
+async function openVault(search = "") {
+  byId("petit-aide").textContent = t("quick.escape");
+  if (isSmall()) {
+    showScreen("recherche");
+    return;
+  }
+  const first = !vaultShown;
+  vaultShown = true;
   showScreen("coffre");
   // Back from a reload asked by the settings (a new language): the settings again.
   if (backToSettings) {
     backToSettings = false;
     openSettings("reglages-affichage");
   }
-  else {
+  else if (search) {
+    showView("secrets");
+    vault.search.value = search;
+    vault.runSearch(search);
+  } else {
     showView("secrets");
     play(byId("ecran-coffre"), [{ opacity: 0, transform: "scale(0.985)" }, { opacity: 1, transform: "none" }], 240);
   }
   await vault.refresh();
   await server.refresh();
+  // Not on the way out of the creation of a vault, nor over a page or a search.
+  if (first && !search && !justCreated && currentScreen() === "coffre" && currentView() === "secrets") void quickSetting.offer();
+  justCreated = false;
 }
+
+/** The open vault was shown in this page. */
+let vaultShown = false;
+/** The vault was created in this page: enough was asked already. */
+let justCreated = false;
+
+// --- Quick search (ADR 0105) -------------------------------------------------------------
+
+const quick = new QuickSearch({
+  handles: onGlobalError,
+  vaults: () => vaultBar.vaults,
+  selectVault: (id) => vaultBar.select(id),
+});
+
+// The window took the other format: when it was closed, or by « Ouvrir Hirzla ».
+onFormat(() => {
+  const typed = quick.typed.trim();
+  if (status?.state !== "unlocked" || onboarding) return;
+  wipe();
+  void openVault(typed);
+});
+
+byId("petit-ouvrir").addEventListener("click", () => void api.quickWindow("expand").catch((e) => announce(asApiError(e).message)));
+
+document.addEventListener("keydown", (ev) => {
+  if (!isSmall() || ev.key !== "Escape" || ev.isComposing || document.querySelector("dialog[open]")) return;
+  ev.preventDefault();
+  void api.quickWindow("hide").catch(() => {});
+});
+
+// Received while the usual window is shown: it came to the front, as it was. The search takes
+// the keyboard, unless something is open or being written.
+const watching = api
+  .quickWatch((event) => {
+    if (event !== "pressed") return setFormat(event === "small");
+    if (quickSetting.received() || currentScreen() !== "coffre" || document.querySelector("dialog[open]")) return;
+    const at = document.activeElement;
+    if (at !== vault.search && at?.closest("input, textarea, select")) return;
+    vault.search.focus();
+    vault.search.select();
+  })
+  .then(setFormat, () => {});
 
 // --- Unlock ----------------------------------------------------------------------------
 
@@ -1417,4 +1486,5 @@ document.addEventListener("contextmenu", (ev) => {
   if (!t.closest("input, textarea")) ev.preventDefault();
 });
 
-void poll();
+// The format first: the small window must never hold the list of the usual one.
+void watching.then(poll);

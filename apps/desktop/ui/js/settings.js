@@ -72,8 +72,10 @@ export class SettingsView {
    * @param {(e: import("./api.js").ApiError) => boolean} onError
    * @param {() => void} onErased  The erasure dialog closed: the active vault may be erased or locked.
    * @param {() => void} onLanguage  Another language was chosen and stored: the window is drawn again.
+   * @param {import("./quick-setting.js").QuickSetting} quick  The system shortcut, among the preferences of this workstation.
    */
-  constructor(prefs, onError, onErased, onLanguage) {
+  constructor(prefs, onError, onErased, onLanguage, quick) {
+    this.quick = quick;
     this.prefs = prefs;
     this.onError = onError;
     this.onErased = onErased;
@@ -469,6 +471,7 @@ export class SettingsView {
 
   /** @param {import("./api.js").LocalPreferences} p */
   renderTray(p) {
+    this.quick.render(p);
     this.language = parseLocale(p.language) ?? "";
     /** @type {HTMLSelectElement} */ (byId("reglage-langue")).value = this.language;
     const box = /** @type {HTMLInputElement} */ (byId("reglage-zone"));

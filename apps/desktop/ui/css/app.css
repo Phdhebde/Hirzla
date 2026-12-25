@@ -186,7 +186,7 @@ p { margin: 0; }
 .etape .parcours-retour:hover { color: var(--hz-texte); }
 .etape > .etat { align-self: flex-start; background: transparent; padding: 0; }
 /* Headings focused by the script (for screen readers) draw no ring. */
-.titre-etape:focus, .titre-section:focus, .titre-fiche:focus { outline: none; }
+.titre-etape:focus, .titre-section:focus, .titre-fiche:focus, #rapide-offre-titre:focus { outline: none; }
 /* A criterion of the master password, in words; its colour confirms it. */
 .critere { margin-top: -10px; color: var(--hz-texte-secondaire); font-size: 14px; }
 .critere:empty { display: none; }
@@ -1029,6 +1029,38 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
   .vue-versions { grid-template-columns: 230px minmax(0, 1fr); }
   .rubrique-contenu { padding-inline: 20px; }
 }
+
+/* Quick search (ADR 0105): the small format of the window, 640 × 440 without a frame. The
+   usual window is never this narrow (960 at least). Everything is there at once: no movement. */
+.petit-pied { display: none; }
+.rapide-champ { display: flex; align-items: center; gap: 16px; flex: none; height: 72px; padding: 0 20px; border-bottom: 1px solid var(--hz-bordure); }
+.rapide-champ .symbole { width: 28px; height: 28px; }
+.rapide-champ input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--hz-texte); font: inherit; font-size: 22px; }
+.rapide-champ input::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
+.rapide-corps { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.rapide .liste-secrets { padding: 8px; }
+.rapide .groupe { padding-top: 4px; }
+.rapide .alerte { margin: 12px 20px; }
+.rapide-lieu { flex: 0 1 auto; max-width: 45%; color: var(--hz-texte-secondaire); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reglage-rapide { margin-top: 16px; }
+.reglage-rapide .touche { font-size: 13px; line-height: 24px; padding: 0 8px; }
+.petit body { display: flex; flex-direction: column; overflow: hidden; }
+.petit body > .ecran { flex: 1 1 0; height: auto; min-height: 0; }
+.petit body > .ecran-centre { overflow-y: auto; padding: 16px 24px; }
+.petit .rapide:not([hidden]) { display: flex; flex-direction: column; }
+/* The vaults stay above the unlock screen, where one chooses which to open. */
+.petit body:has(#ecran-recherche:not([hidden])) .coffres { display: none; }
+.petit .ecran-centre .marque-grande { display: none; }
+.petit .ecran-centre .carte { gap: 12px; }
+.petit .ecran-centre .titre-ecran { font-size: 22px; }
+/* The recovery kit asks for files and a new password: that is for the usual window. */
+.petit #lien-recouvrement { display: none; }
+.petit .petit-pied {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none; height: 48px; padding: 0 8px 0 20px;
+  border-top: 1px solid var(--hz-bordure); color: var(--hz-texte-secondaire); font-size: 14px;
+}
+.petit-pied .bouton { font-size: 14px; }
+.petit :is(*, *::before, *::after, *::backdrop) { transition: none !important; animation: none !important; }
 /* The setting « Animations »: what the keyboard opens is there at once, unless movement is
    wanted everywhere; « aucune » stops every movement. */
 :root[data-source="clavier"]:not([data-mouvement="partout"]) :is(.dialogue, .panneau, .etape, .generateur-rapide),

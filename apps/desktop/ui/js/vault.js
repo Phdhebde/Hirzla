@@ -156,6 +156,40 @@ function rowKey(r) {
   return r.folder ? `d-${r.folder}` : `c-${r.locker}`;
 }
 
+/**
+ * What a search answers over several vaults: a vault with a true match makes the near ones of
+ * the others useless.
+ * @param {import("./api.js").Listing | null} found  Of the vault shown; null without a search.
+ * @param {import("./api.js").VaultMatches[]} elsewhere
+ */
+export function bestMatches(found, elsewhere) {
+  const near = !!found?.suggested;
+  const exact = (!!found && !near && found.entries.length > 0) || elsewhere.some((m) => !m.suggested && m.entries.length > 0);
+  return {
+    entries: near && exact ? [] : (found?.entries ?? []),
+    suggested: near && !exact,
+    elsewhere: exact ? elsewhere.filter((m) => !m.suggested) : elsewhere,
+  };
+}
+
+/**
+ * The field a secret is mostly opened for, known from its type alone; null when it has none to
+ * copy. A connection is asked for its password, which it may not hold.
+ * @param {Entry} e
+ * @returns {FieldName | "totp" | null}
+ */
+export function copiedFirst(e) {
+  if (e.kind === "totp") return "totp";
+  if (e.kind === "ssh_key") return "ssh_public_key";
+  if (e.kind === "note") return "notes";
+  return ["password", "ssh_connection", "rdp_connection"].includes(e.kind) ? "password" : null;
+}
+
+/** Name of a field that is copied. @param {FieldName | "totp"} field */
+export function copyLabel(field) {
+  return field === "totp" ? t("common.totpCode") : t(COPY_LABELS[field] ?? "record.content");
+}
+
 export class VaultView {
   /** @param {VaultHooks} hooks */
   constructor(hooks) {
@@ -611,12 +645,10 @@ export class VaultView {
     this.trashed = whole.entries.length - this.live.length;
     this.lockers = whole.lockers;
     this.entries = found ? found.entries : trash ? whole.entries : this.live;
-    // A vault with a true match makes the near ones of the others useless.
-    const near = !!found?.suggested;
-    const exact = (!!found && !near && found.entries.length > 0) || elsewhere.some((m) => !m.suggested && m.entries.length > 0);
-    if (near && exact) this.entries = [];
-    this.suggested = near && !exact;
-    this.elsewhere = exact ? elsewhere.filter((m) => !m.suggested) : elsewhere;
+    const best = bestMatches(found, elsewhere);
+    if (found) this.entries = best.entries;
+    this.suggested = best.suggested;
+    this.elsewhere = best.elsewhere;
     this.trees.set(trees);
     this.leaveGonePlace();
     this.renderList(again);
@@ -2102,8 +2134,8 @@ export function avatar(name, rank) {
   return h("span", { class: `tuile avatar avatar-${Math.max(0, rank) % 4}`, "aria-hidden": "true", text: ([...name.trim()][0] ?? "·").toLocaleUpperCase(locale()) });
 }
 
-/** @param {Entry} e */
-function subtitle(e) {
+/** Who a secret signs in, or what it is. @param {Entry} e */
+export function subtitle(e) {
   if (e.kind === "password") return e.username || e.hosts[0] || typeName("password");
   if (e.kind === "totp") return e.username ? `${typeName("totp")} · ${e.username}` : typeName("totp");
   if (e.kind === "passkey") return e.username ? `${typeName("passkey")} · ${e.username}` : typeName("passkey");

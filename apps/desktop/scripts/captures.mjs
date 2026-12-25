@@ -19,7 +19,7 @@ const ui = join(here, "..", "ui");
 const mock = await readFile(join(here, "..", "tests", "mock-core.js"), "utf8");
 const out = process.argv[2] || join(here, "..", "captures");
 mkdirSync(out, { recursive: true });
-// Optional second argument: "self", "serveur", "gouvernance" or "coffres" to take only the screens of
+// Optional second argument: "self", "serveur", "gouvernance", "coffres" or "rapide" to take only the screens of
 // one part (the checks of the others are then skipped too).
 const only = process.argv[3] || "";
 // Optional third argument: "clair" or "sombre", to run the two themes side by side.
@@ -67,9 +67,9 @@ process.on("uncaughtException", async (e) => {
   process.exit(1);
 });
 
-async function page(theme, state, server, vaults) {
+async function page(theme, state, server, vaults, { mock: more = {}, viewport = { width: 1280, height: 800 } } = {}) {
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport,
     deviceScaleFactor: 2,
     colorScheme: theme === "sombre" ? "dark" : "light",
     locale: "fr-FR",
@@ -85,7 +85,7 @@ async function page(theme, state, server, vaults) {
   p.on("request", (r) => {
     if (!r.url().startsWith("http://127.0.0.1")) errors.push(`requête externe : ${r.url()}`);
   });
-  await p.addInitScript(`window.__HIRZLA_MOCK__ = ${JSON.stringify({ state, server, vaults })};`);
+  await p.addInitScript(`window.__HIRZLA_MOCK__ = ${JSON.stringify({ state, server, vaults, ...more })};`);
   await p.addInitScript(mock);
   await p.goto(base);
   await p.evaluate(() => document.fonts.ready);
@@ -903,6 +903,186 @@ for (const theme of only && only !== "coffres" ? [] : themes) {
     errors.push(`${theme} : changer de coffre a verrouillé le précédent`);
   }
   await shot(p, "44-coffre-verrouille", theme);
+  await p.close();
+}
+
+// Quick search (ADR 0105): the window in its small format, the setting and the offer.
+for (const theme of only && only !== "rapide" ? [] : themes) {
+  /** @param {boolean} ok @param {string} what */
+  const check = (ok, what) => ok || errors.push(`${theme}, recherche rapide : ${what}`);
+  const small = { width: 640, height: 440 };
+  const asked = (p) => p.evaluate(() => window.__HIRZLA_QUICK__.actions.join());
+  const answers = (p) => p.locator("#rapide-liste [role=option]").count();
+  const shared = { joined: true, verified: true, synced: true, lastSync: Date.UTC(2026, 10, 15, 13, 42) };
+  const vaults = [
+    { alias: "Principal", state: "unlocked" },
+    { alias: "Atelier Durand", state: "unlocked", entries: [
+      { locker: "0b3d5f7a9c1e2a4b6c8d0e2f4a6b8c0d", id: "00000000000000000000000000000099", kind: "password", title: "Banque de l'atelier", username: "atelier", hosts: [], tags: [], favorite: false, trash: false },
+    ] },
+  ];
+
+  // Nothing is written before the first letter; then at most five answers, no secret value.
+  let p = await page(theme, "unlocked", shared, undefined, { viewport: small });
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  check((await answers(p)) === 0 && !/Banque|Proton|\d+ secrets?/.test(await p.innerText("body")), "un titre ou un nombre est affiché avant la première lettre");
+  check(!(await p.evaluate(() => document.body.textContent)).includes("Banque Populaire"), "la page contient déjà des titres");
+  await shot(p, "60-rapide-vide", theme);
+  await p.keyboard.type("e");
+  await p.waitForSelector("#rapide-liste [role=option]");
+  check((await answers(p)) === 5, "plus ou moins de cinq réponses");
+  const overflow = await p.evaluate(() => [document.scrollingElement, document.querySelector(".rapide-corps")].some((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth));
+  check(!overflow, "cinq réponses ne tiennent pas dans la fenêtre");
+  await shot(p, "61-rapide-resultats", theme);
+  // Typed fast: Enter waits for the answers of what has just been typed.
+  await p.fill("#rapide-saisie", "");
+  await p.keyboard.type("banque pop");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 0);
+  check((await asked(p)) === "hide", "la copie ne masque pas la fenêtre");
+  const copied = await p.evaluate(() => window.__HIRZLA_QUICK__.copied);
+  check(copied.target.id.endsWith("01") && copied.field === "password", `copie de ${JSON.stringify(copied)}`);
+  check(!(await p.evaluate(() => document.documentElement.outerHTML)).includes("c7#Lq9vT"), "une valeur secrète est dans la page");
+  // Typed on after Enter, while the core answers: nothing older is copied in its place.
+  await p.evaluate(() => { window.__HIRZLA_QUICK__.slow = 300; });
+  await p.fill("#rapide-saisie", "routeur");
+  await p.keyboard.press("Enter");
+  await p.keyboard.type("s");
+  await p.waitForTimeout(800);
+  check((await asked(p)) === "hide" && (await p.evaluate(() => window.__HIRZLA_QUICK__.copied.target.id)).endsWith("01"), "Entrée copie une réponse à un autre texte");
+  await p.evaluate(() => { window.__HIRZLA_QUICK__.slow = 0; });
+  // A mistyped word: the near secret is offered, and Enter copies nothing until it is chosen.
+  await p.fill("#rapide-saisie", "routuer");
+  await p.waitForSelector("#rapide-liste .groupe");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(100);
+  check((await asked(p)) === "hide", "une suggestion est copiée d'office");
+  await shot(p, "62-rapide-suggestion", theme);
+  // A connection without a password: the window stays and says so.
+  await p.fill("#rapide-saisie", "bastion");
+  await p.waitForFunction(() => document.querySelector("#rapide-liste .element-titre")?.textContent.startsWith("Bastion"));
+  await p.click("#rapide-liste [role=option]");
+  await p.waitForSelector("#rapide-erreur:not([hidden])");
+  check((await asked(p)) === "hide", "la fenêtre se masque après une copie refusée");
+  await shot(p, "63-rapide-refus", theme);
+  await p.fill("#rapide-saisie", "zzz");
+  await p.waitForSelector("#rapide-message:not([hidden])");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(80);
+  check((await asked(p)) === "hide,hide", "Échap ne masque pas la fenêtre");
+  // « Ouvrir Hirzla »: the usual window goes on with the search.
+  await p.fill("#rapide-saisie", "routeur");
+  await p.click("#petit-ouvrir");
+  await p.waitForTimeout(80);
+  check((await asked(p)) === "hide,hide,expand", "« Ouvrir Hirzla » ne demande pas la grande fenêtre");
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.waitForFunction(() => document.querySelector("#recherche").value === "routeur" && document.querySelectorAll("#liste-secrets [role=option]").length === 1);
+  check(await p.isHidden(".petit-pied"), "le pied de la petite fenêtre reste dans la grande");
+  // Small again: what was shown and typed is gone.
+  await p.setViewportSize(small);
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  check((await p.inputValue("#rapide-saisie")) === "" && !(await p.evaluate(() => document.body.textContent)).includes("Routeur"), "la recherche survit au changement de format");
+  await p.close();
+
+  // Several vaults: the answers of the other one carry its name, and it becomes the active one.
+  p = await page(theme, "unlocked", undefined, vaults, { viewport: small });
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  await p.keyboard.type("banque");
+  await p.waitForFunction(() => document.querySelectorAll("#rapide-liste [role=option]").length === 2);
+  await shot(p, "64-rapide-deux-coffres", theme);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 0);
+  check((await p.evaluate(() => window.__HIRZLA_QUICK__.copied.target.id)).endsWith("99"), "mauvais secret copié dans l'autre coffre");
+  await p.waitForTimeout(100);
+  // The other vault is the active one now: an answer of the first one brings that one back.
+  await p.evaluate(() => { const { invoke } = window.__TAURI__.core; window.__TAURI__.core.invoke = (c, a) => { if (c === "select_vault") window.choisi = a.vault; return invoke(c, a); }; });
+  await p.keyboard.press("ArrowUp");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 1);
+  check((await p.evaluate(() => window.choisi ?? "")).endsWith("c0"), "le premier coffre n'est pas redevenu actif avant la copie");
+  await p.close();
+
+  // Locked: the usual unlock screen, whole, with a hardware method; then the search.
+  for (const [name, methods] of [["65-rapide-verrouille", undefined], ["66-rapide-verrouille-cle", [{ rank: 1, kind: "fido2", usable: true, needs_pin: true }]]]) {
+    p = await page(theme, "locked", undefined, methods ? vaults : undefined, { viewport: small, mock: { methods } });
+    await p.waitForSelector("#ecran-deverrouillage:not([hidden])");
+    if (methods) await p.waitForSelector("#deverrouillage-pin-champ:not([hidden])");
+    await shot(p, name, theme);
+    await p.fill("#deverrouillage-mdp", "démonstration");
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+    await p.close();
+  }
+  // Creating a vault is for the usual window.
+  p = await page(theme, "absent", undefined, undefined, { viewport: small });
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.includes("expand"));
+  await p.close();
+
+  // A lock that closes the offer is no answer: it comes back another time.
+  p = await page(theme, "unlocked", undefined, undefined, { mock: { quick: { offered: false } } });
+  await p.waitForSelector("#dialogue-rapide[open]");
+  await p.evaluate(() => /** @type {HTMLDialogElement} */ (document.querySelector("#dialogue-rapide")).close());
+  await p.waitForTimeout(100);
+  const kept = () => p.evaluate(async () => (await window.__TAURI__.core.invoke("get_preferences")).quick_search.offered);
+  check(!(await kept()), "la proposition fermée sans réponse ne revient plus");
+  await p.close();
+  p = await page(theme, "unlocked", undefined, undefined, { mock: { quick: { offered: false } } });
+  await p.waitForSelector("#dialogue-rapide[open]");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(100);
+  check(await kept(), "Échap ne compte pas comme une réponse à la proposition");
+  await p.close();
+
+  // Offered once, with the keys; « it works » only once the shortcut was received.
+  p = await page(theme, "unlocked", undefined, undefined, { mock: { quick: { offered: false } } });
+  await p.waitForSelector("#dialogue-rapide[open]");
+  check((await p.evaluate(() => document.activeElement?.id)) === "rapide-offre-titre", "la proposition donne le clavier à un bouton");
+  await shot(p, "67-rapide-propose", theme);
+  await p.click("#rapide-activer");
+  await p.waitForSelector("#rapide-activer", { state: "hidden" });
+  check(!(await p.textContent("#rapide-essai")).startsWith("Fonctionne"), "« Fonctionne » avant d'avoir reçu le raccourci");
+  await p.evaluate(() => window.__HIRZLA_QUICK__.watch("pressed"));
+  check((await p.textContent("#rapide-essai")).startsWith("Fonctionne"), "le raccourci reçu n'est pas dit");
+  await shot(p, "68-rapide-essaye", theme);
+  await p.click("#rapide-refuser");
+  // Received again: the search takes the keyboard, but never from what is being written.
+  await p.click("#fiche-modifier");
+  await p.waitForSelector("#dialogue-secret[open]");
+  await p.fill("#secret-titre", "Titre en cours");
+  await p.evaluate(() => window.__HIRZLA_QUICK__.watch("pressed"));
+  check((await p.inputValue("#secret-titre")) === "Titre en cours" && (await p.evaluate(() => document.activeElement?.id)) === "secret-titre", "le raccourci interrompt une saisie");
+  await p.keyboard.press("Escape");
+  await p.click("#bouton-verrouiller", { trial: true });
+  await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur());
+  await p.evaluate(() => window.__HIRZLA_QUICK__.watch("pressed"));
+  check((await p.evaluate(() => document.activeElement?.id)) === "recherche", "le raccourci ne donne pas le clavier à la recherche");
+  await p.close();
+
+  // The setting: another combination, one the system refuses, then off.
+  p = await page(theme, "unlocked", undefined, undefined, { mock: { quickTaken: "Ctrl+Shift+KeyL" } });
+  await p.waitForSelector("#liste-secrets [role=option]");
+  check(!(await p.isVisible("#dialogue-rapide")), "la recherche rapide est proposée une seconde fois");
+  await p.keyboard.press(keys.settings);
+  await p.waitForSelector("#reglage-rapide");
+  await p.check("#reglage-rapide");
+  await p.waitForSelector("#reglage-rapide-touche:not([hidden])");
+  await p.locator("#reglage-rapide").scrollIntoViewIfNeeded();
+  await shot(p, "69-rapide-reglage", theme);
+  const before = await p.textContent("#reglage-rapide-combinaison");
+  await p.click("#reglage-rapide-changer");
+  await p.keyboard.press("Control+Shift+KeyL");
+  await p.waitForSelector("#raccourci-message.avertissement");
+  await p.keyboard.press("Alt+KeyL");
+  await p.waitForFunction(() => document.querySelector("#raccourci-message").textContent.startsWith("Combinaison refusée"));
+  await shot(p, "70-rapide-touches-refusees", theme);
+  check((await p.textContent("#reglage-rapide-combinaison")) === before, "un refus change la combinaison");
+  await p.keyboard.press("Alt+Shift+KeyJ");
+  await p.waitForSelector("#dialogue-raccourci", { state: "hidden" });
+  check((await p.textContent("#reglage-rapide-combinaison")).endsWith("J"), "la nouvelle combinaison n'est pas affichée");
+  await p.evaluate(() => window.__HIRZLA_QUICK__.watch("pressed"));
+  check((await p.textContent("#reglage-rapide-etat")).startsWith("Fonctionne"), "le réglage ne dit pas que le raccourci arrive");
+  await p.uncheck("#reglage-rapide");
+  await p.waitForSelector("#reglage-rapide-touche", { state: "hidden" });
   await p.close();
 }
 

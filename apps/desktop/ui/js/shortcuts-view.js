@@ -10,7 +10,16 @@ import { comboOf, comboText, heldModifiers, keyLabels, modifierLabel, onMac, ref
 /** @typedef {import("./commands.js").Command} Command */
 /** @typedef {import("./shortcuts.js").Personal} Personal */
 
-/** What a recorded combination is for: a command, or a place or a secret. @typedef {{ command: string } | { personal: Omit<Personal, "combo"> }} Target */
+/**
+ * A shortcut of the system, checked and kept by the application (quick-setting.js): `current` and
+ * `shown` are written like the others, `combo` as the application reads it. `store` returns why
+ * it is refused, or null.
+ * @typedef {{ current: string, read: (e: KeyboardEvent) => { combo: string, shown: string } | null,
+ *   store: (combo: string) => Promise<string | null> }} SystemTarget
+ */
+
+/** What a recorded combination is for: a command, a place or a secret, or the system.
+ * @typedef {{ command: string } | { personal: Omit<Personal, "combo"> } | { system: SystemTarget }} Target */
 
 /**
  * @typedef {object} ShortcutsHooks
@@ -143,7 +152,7 @@ export class ShortcutsView {
     this.target = target;
     this.pending = "";
     byId("raccourci-titre").textContent = label;
-    byId("raccourci-retirer").hidden = this.current() === "";
+    byId("raccourci-retirer").hidden = this.current() === "" || "system" in target;
     byId("raccourci-remplacer").hidden = true;
     this.say(this.current() ? t("shortcuts.pressOther") : t("shortcuts.pressHelp", { keys: this.modifierNames() }), false);
     this.showKeys();
@@ -159,6 +168,7 @@ export class ShortcutsView {
   /** The combination of what is being changed. @returns {string} */
   current() {
     if (!this.target) return "";
+    if ("system" in this.target) return this.target.system.current;
     return "command" in this.target ? this.shortcuts.of(this.target.command) : (this.shortcuts.findPersonal(this.target.personal)?.combo ?? "");
   }
 
@@ -185,6 +195,10 @@ export class ShortcutsView {
     if (bare && (e.key === "Tab" || e.key === "Escape")) return;
     e.preventDefault();
     e.stopPropagation();
+    if (this.target && "system" in this.target) {
+      void this.readSystem(this.target.system, e);
+      return;
+    }
     if (bare && !e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) {
       this.assign("");
       return;
@@ -219,6 +233,18 @@ export class ShortcutsView {
     this.assign(combo);
   }
 
+  /** @param {SystemTarget} system @param {KeyboardEvent} e */
+  async readSystem(system, e) {
+    const read = system.read(e);
+    this.showKeys(read ? keyLabels(read.shown) : heldModifiers(e).map((m) => modifierLabel(m)));
+    if (!read) return;
+    // A shortcut of the system never reaches the window: it would take the place of that one.
+    const taken = read.shown === system.current ? null : this.takenBy(read.shown);
+    const refused = taken ? t("shortcuts.taken", { name: taken }) : await system.store(read.combo);
+    if (refused) this.say(refused, true);
+    else this.dialog.close();
+  }
+
   /** What already uses a combination, by name; null when it is free. @param {string} combo @returns {string | null} */
   takenBy(combo) {
     const own = this.target && "command" in this.target ? this.target.command : null;
@@ -233,7 +259,7 @@ export class ShortcutsView {
   /** Gives the combination to the target, and takes it from what had it. @param {string} combo */
   assign(combo) {
     const target = this.target;
-    if (!target) return;
+    if (!target || "system" in target) return;
     if (combo) this.shortcuts.free(combo);
     if ("command" in target) this.shortcuts.set(target.command, combo);
     else this.shortcuts.setPersonal(target.personal, combo);
