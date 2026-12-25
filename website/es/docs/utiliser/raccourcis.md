@@ -75,6 +75,8 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
     ventana desaparece y usted vuelve a su trabajo; ++escape++ la oculta. Hirzla no pega nada en
     su lugar.
 
+    Debajo de los resultados, unos botones abren el sitio o copian el usuario o el código TOTP.
+
     Si la ventana principal de Hirzla está abierta en otro lugar, se cierra; si está escribiendo
     algo en ella, el atajo le lleva de vuelta.
 

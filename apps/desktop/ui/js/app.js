@@ -859,6 +859,8 @@ const quick = new QuickSearch({
   handles: onGlobalError,
   vaults: () => vaultBar.vaults,
   selectVault: (id) => vaultBar.select(id),
+  keys: (command) => shortcuts.of(command),
+  fields: (ref) => vault.presentFields(ref),
 });
 
 // The window took the other format: when it was closed, or by « Ouvrir Hirzla ».

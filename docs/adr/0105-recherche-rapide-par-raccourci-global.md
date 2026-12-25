@@ -85,8 +85,8 @@ plus que la fenêtre habituelle.**
 
 ### 3. Copier et revenir
 
-- Entrée, ou un clic sur un résultat, copie le mot de passe par la commande existante
-  (`copy_field`) : journal, exclusion des historiques et effacement différé de l'ADR 0016 sont
+- Entrée, un double clic sur un résultat ou le bouton « Copier le mot de passe » copie le mot de
+  passe par la commande existante (`copy_field`) : journal, exclusion des historiques et effacement différé de l'ADR 0016 sont
   inchangés.
 - La fenêtre se masque ensuite et le système rend le focus à l'application précédente.
   **Hirzla ne colle et ne tape rien** : la saisie automatique reste celle de l'ADR 0072.
@@ -94,6 +94,13 @@ plus que la fenêtre habituelle.**
   verrouillage ou à « Quitter ». Tout le reste est oublié et la page est rechargée, comme à la
   fermeture : texte cherché, résultats, valeurs révélées.
 - Le masquage n'a lieu qu'après une copie réussie. En cas d'échec, la fenêtre reste et le dit.
+- **Autres actions** (HIR-94, demandé par le mainteneur le 2026-12-25) : sous les résultats, une
+  barre propose pour le résultat choisi « Ouvrir le site », « Identifiant » et « Code TOTP »,
+  avec leurs touches, qui sont celles de la grande fenêtre. Seules celles qui ont un sens pour ce
+  secret sont montrées. Elles passent par les commandes existantes (`open_site`, `copy_field`,
+  `totp_copy`) et masquent la fenêtre comme une copie. Un simple clic choisit un résultat sans
+  rien copier. Le code TOTP n'est proposé que pour un secret du coffre actif, dont le noyau dit
+  les champs.
 - Échap, un second appui sur le raccourci ou un clic ailleurs masquent aussi la petite fenêtre.
   Un clic ailleurs ne la masque pas pendant une demande de Windows Hello, Touch ID ou FIDO2.
   Ces masquages ne vident pas non plus une copie encore dans son délai.
@@ -191,7 +198,7 @@ notification » du site.
   à la page que le raccourci est arrivé et quel format a la fenêtre. `quick_window` masque la
   petite fenêtre ou lui rend son grand format ; elle est sans effet sur la grande fenêtre. Sans
   elles, la page aurait eu besoin des permissions de fenêtre de Tauri, bien plus larges.
-- Le petit format mesure 640 × 440. L'application le dit à la page, qui ne le devine pas à sa
+- Le petit format mesure 760 × 492. L'application le dit à la page, qui ne le devine pas à sa
   largeur : un texte agrandi par le système rend la grande fenêtre aussi étroite.
 - Quand le raccourci est actif, la fenêtre prend ce format dès sa fermeture, et sa page est
   rechargée ainsi : la petite fenêtre n'a jamais contenu la liste des secrets.

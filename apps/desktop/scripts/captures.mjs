@@ -910,7 +910,7 @@ for (const theme of only && only !== "coffres" ? [] : themes) {
 for (const theme of only && only !== "rapide" ? [] : themes) {
   /** @param {boolean} ok @param {string} what */
   const check = (ok, what) => ok || errors.push(`${theme}, recherche rapide : ${what}`);
-  const small = { width: 640, height: 440 };
+  const small = { width: 760, height: 492 };
   const asked = (p) => p.evaluate(() => window.__HIRZLA_QUICK__.actions.join());
   const answers = (p) => p.locator("#rapide-liste [role=option]").count();
   const shared = { joined: true, verified: true, synced: true, lastSync: Date.UTC(2026, 10, 15, 13, 42) };
@@ -960,7 +960,7 @@ for (const theme of only && only !== "rapide" ? [] : themes) {
   // A connection without a password: the window stays and says so.
   await p.fill("#rapide-saisie", "bastion");
   await p.waitForFunction(() => document.querySelector("#rapide-liste .element-titre")?.textContent.startsWith("Bastion"));
-  await p.click("#rapide-liste [role=option]");
+  await p.dblclick("#rapide-liste [role=option]");
   await p.waitForSelector("#rapide-erreur:not([hidden])");
   check((await asked(p)) === "hide", "la fenêtre se masque après une copie refusée");
   await shot(p, "63-rapide-refus", theme);
@@ -981,6 +981,46 @@ for (const theme of only && only !== "rapide" ? [] : themes) {
   await p.setViewportSize(small);
   await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
   check((await p.inputValue("#rapide-saisie")) === "" && !(await p.evaluate(() => document.body.textContent)).includes("Routeur"), "la recherche survit au changement de format");
+  await p.close();
+
+  // What can be done with the answer chosen: only what it has, by the mouse or by its keys.
+  const offered = (q) => q.evaluate(() => [...document.querySelectorAll("#rapide-actions button")].map((b) => b.getAttribute("data-action")).join());
+  const again = async (q) => {
+    // One action at a time: the one before must be over.
+    await q.waitForTimeout(100);
+    await q.evaluate(() => Object.assign(window.__HIRZLA_QUICK__, { copied: null, opened: null }) && (window.__HIRZLA_QUICK__.actions.length = 0));
+  };
+  const mod = keys.settings.split("+")[0];
+  p = await page(theme, "unlocked", shared, undefined, { viewport: small });
+  await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
+  check((await offered(p)) === "", "des actions sans réponse choisie");
+  await p.keyboard.type("proton");
+  await p.waitForSelector("#rapide-actions [data-action=copyTotp]");
+  check((await offered(p)) === "copy,openSite,copyUsername,copyTotp", `actions proposées : ${await offered(p)}`);
+  await shot(p, "71-rapide-actions", theme);
+  await p.click("#rapide-liste [role=option]");
+  await p.waitForTimeout(100);
+  check((await asked(p)) === "", "un simple clic copie");
+  await p.click("#rapide-actions [data-action=copyUsername]");
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 0);
+  check((await p.evaluate(() => window.__HIRZLA_QUICK__.copied?.field)) === "username" && (await asked(p)) === "hide", "l'identifiant n'est pas copié");
+  check(await p.evaluate(() => { const b = document.querySelector("#rapide-actions"); return b.scrollWidth <= b.clientWidth; }), "les actions débordent");
+  await again(p);
+  await p.focus("#rapide-saisie");
+  await p.keyboard.press(`${mod}+KeyO`);
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 0);
+  check((await p.evaluate(() => window.__HIRZLA_QUICK__.opened?.target.id))?.endsWith("02") && (await asked(p)) === "hide", "le site n'est pas ouvert par ses touches");
+  await again(p);
+  await p.keyboard.press(`${mod}+Shift+KeyO`);
+  await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.length > 0);
+  check((await p.evaluate(() => window.__HIRZLA_QUICK__.copied?.field)) === "totp", "le code TOTP n'est pas copié par ses touches");
+  await p.fill("#rapide-saisie", "codes de");
+  await p.waitForFunction(() => document.querySelector("#rapide-liste .element-titre")?.textContent.includes("GitLab"));
+  check((await offered(p)) === "copy", `une note propose ${await offered(p)}`);
+  await again(p);
+  await p.keyboard.press(`${mod}+KeyO`);
+  await p.waitForTimeout(100);
+  check((await asked(p)) === "" && !(await p.evaluate(() => window.__HIRZLA_QUICK__.opened)), "une note ouvre un site");
   await p.close();
 
   // Several vaults: the answers of the other one carry its name, and it becomes the active one.

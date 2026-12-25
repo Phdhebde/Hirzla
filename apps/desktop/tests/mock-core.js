@@ -357,6 +357,7 @@ const S = Object.assign(
       return { urls: ["password", "totp"].includes(e.kind) ? urlsOf(e) : [], tags: [...e.tags] };
     },
     open_site: (a) => {
+      quick.opened = a;
       const e = entries.find((x) => x.id === a.target.id);
       if (!e) return refuse("not_found", "Secret ou champ introuvable.");
       const urls = ["password", "totp"].includes(e.kind) ? urlsOf(e) : [];
@@ -448,7 +449,11 @@ const S = Object.assign(
       const forge = a.target.id === id(25);
       return { code: forge ? "40917253" : "287082", seconds_left: 18, period: 30, digits: forge ? 8 : 6, algorithm: forge ? "SHA-256" : "SHA-1", issuer: forge ? "Forge" : "Proton" };
     },
-    totp_copy: (a) => (fieldsOf(a.target.id).includes("totp") ? 30 : refuse("not_found", "Secret ou champ introuvable.")),
+    totp_copy: (a) => {
+      if (!fieldsOf(a.target.id).includes("totp")) return refuse("not_found", "Secret ou champ introuvable.");
+      quick.copied = { ...a, field: "totp" };
+      return 30;
+    },
     totp_set: (a) => {
       if (!/^otpauth:\/\/totp\//i.test(a.input.trim()) && !/^[A-Za-z2-7\s=-]{16,}$/.test(a.input.trim())) {
         return refuse("invalid", "TOTP refusé : collez l'adresse otpauth://totp/… donnée par le site (souvent sous le QR code), ou sa clé secrète en base32 (au moins 16 caractères). Ni HOTP, ni code Steam.");

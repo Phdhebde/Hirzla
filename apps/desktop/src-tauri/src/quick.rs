@@ -23,7 +23,7 @@ use crate::error::DesktopError;
 use crate::tray;
 
 /// Size of the small format, in logical pixels.
-pub const SMALL: (f64, f64) = (640.0, 440.0);
+pub const SMALL: (f64, f64) = (760.0, 492.0);
 /// Size of the usual format, as in `tauri.conf.json`.
 pub const LARGE: (f64, f64) = (1280.0, 800.0);
 /// Smallest size of the usual format, as in `tauri.conf.json`.

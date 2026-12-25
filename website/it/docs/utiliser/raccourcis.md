@@ -75,6 +75,8 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
     finestra scompare e si torna al proprio lavoro; ++escape++ la nasconde. Hirzla non incolla
     nulla al posto dell'utente.
 
+    Sotto i risultati, dei pulsanti aprono il sito o copiano il nome utente o il codice TOTP.
+
     Se la finestra principale di Hirzla è aperta altrove, si chiude; se vi è un inserimento in
     corso, la scorciatoia riporta a quella finestra.
 

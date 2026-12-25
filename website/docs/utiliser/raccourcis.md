@@ -74,6 +74,8 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
     mot de passe, la fenêtre disparaît et vous revenez à votre travail ; ++escape++ la masque.
     Hirzla ne colle rien à votre place.
 
+    Sous les résultats, des boutons ouvrent le site ou copient l'identifiant ou le code TOTP.
+
     Si la grande fenêtre de Hirzla est ouverte ailleurs, elle se ferme ; si vous y avez une saisie
     en cours, le raccourci vous y ramène.
 

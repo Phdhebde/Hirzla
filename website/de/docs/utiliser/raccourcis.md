@@ -75,6 +75,9 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
     Fenster verschwindet und Sie sind wieder bei Ihrer Arbeit; ++escape++ blendet es aus. Hirzla
     fügt nichts für Sie ein.
 
+    Schaltflächen unter den Ergebnissen öffnen die Website oder kopieren den Benutzernamen oder den
+    TOTP-Code.
+
     Ist das Hauptfenster von Hirzla anderswo offen, wird es geschlossen; geben Sie dort gerade
     etwas ein, bringt die Tastenkombination Sie dorthin zurück.
 

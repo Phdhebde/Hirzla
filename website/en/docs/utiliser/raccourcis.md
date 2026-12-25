@@ -73,6 +73,8 @@ Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
     (++option+shift+space++ on macOS). ++enter++ copies the password, the window goes away and you
     are back to your work; ++escape++ hides it. Hirzla pastes nothing for you.
 
+    Buttons below the results open the website, or copy the username or the TOTP code.
+
     If the main Hirzla window is open elsewhere, it closes; if you are writing something there, the
     shortcut takes you back to it.
 
