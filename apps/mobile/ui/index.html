@@ -376,15 +376,14 @@
           <h2 data-i18n="totp.qrSuggested" class="groupe-titre">Suggestions</h2>
           <ul id="totp-qr-suggestions" class="liste liste-courte"></ul>
         </section>
+        <!-- Above the search: under the whole list, nobody would find it. -->
+        <ul id="totp-qr-creer" class="liste liste-courte"></ul>
         <label class="recherche">
           <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
           <input data-i18n-attr="placeholder:autofill.search;aria-label:autofill.search" id="totp-qr-recherche" type="search" placeholder="Rechercher un autre secret" aria-label="Rechercher un autre secret" autocomplete="off" spellcheck="false" maxlength="1024">
         </label>
         <ul id="totp-qr-resultats" class="liste liste-courte"></ul>
         <p data-i18n="list.emptySearch" id="totp-qr-aucun" class="secondaire" hidden>Aucun secret ne correspond à cette recherche.</p>
-      </div>
-      <div class="bas">
-        <button data-i18n="totp.qrCreate" id="totp-qr-creer" class="bouton bouton-secondaire" type="button">Créer un nouveau secret</button>
       </div>
     </div>
   </main>

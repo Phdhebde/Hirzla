@@ -1669,6 +1669,7 @@ async function montrerCodeLu(lu, nouveau) {
   const proches = rapprocher(possibles, lu).filter((e) => e !== pour);
   const suggestions = pour ? [pour, ...proches] : proches;
   $("totp-qr-suggestions").replaceChildren(...suggestions.map((e) => ligneSecret(e, choisirPourCode)));
+  $("totp-qr-creer").replaceChildren(ligne(tuile("tuile-type", icone("plus")), t("totp.qrCreate"), "", creerPourCode));
   $("totp-qr-proches").hidden = suggestions.length === 0;
   montrer("totp-qr");
   await chercherPourCode();
@@ -1742,7 +1743,7 @@ function choisirPourCode(e) {
   });
 }
 
-$("totp-qr-creer").addEventListener("click", () => {
+function creerPourCode() {
   const lu = codeLu;
   if (!lu) return;
   void repondreCode(async () => {
@@ -1751,7 +1752,7 @@ $("totp-qr-creer").addEventListener("click", () => {
     if (!locker) return null;
     return invoke("totp_qr_create", { request: lu.request, title: nomCode(lu), locker });
   });
-});
+}
 
 $("totp-qr-retour").addEventListener("click", () => {
   oublierCodeLu();
