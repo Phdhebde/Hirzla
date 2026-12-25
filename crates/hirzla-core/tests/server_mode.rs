@@ -23,7 +23,9 @@ use hirzla_core::server_mode::proto::{
 };
 use hirzla_core::server_mode::{annex_path, COMPACT_MIN};
 use hirzla_core::service::{Config, Core};
-use hirzla_core::transfer::proto::{Outcome, Target, TransferReply, TransferRequest};
+use hirzla_core::transfer::proto::{
+    ApprovedReader, Outcome, Target, TransferReply, TransferRequest,
+};
 use hirzla_crypto::password::{MIN_M_KIB, MIN_T};
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_server::client::{AdminClient, Client, Identity};
@@ -3887,6 +3889,7 @@ fn a_refused_policy_locker_keeps_the_policy() {
 
 type Results = Vec<(Id16, Outcome)>;
 
+/// Accepts the readers the preview tells at this moment, then moves.
 fn transfer_to(
     m: &mut Member,
     from: Id16,
@@ -3894,11 +3897,34 @@ fn transfer_to(
     to: Id16,
     folder: Option<Id16>,
 ) -> Result<(Results, u64), ServerCode> {
+    let approved = gains(m, from, secrets, to);
+    transfer_approved(m, from, secrets, to, folder, approved)
+}
+
+/// Those who would gain access, as the preview tells them.
+fn gains(m: &mut Member, from: Id16, secrets: &[Id16], to: Id16) -> Vec<ApprovedReader> {
+    preview(m, from, secrets)
+        .0
+        .iter()
+        .find(|t| t.locker == to)
+        .map(|t| t.gains.iter().map(ApprovedReader::from).collect())
+        .unwrap_or_default()
+}
+
+fn transfer_approved(
+    m: &mut Member,
+    from: Id16,
+    secrets: &[Id16],
+    to: Id16,
+    folder: Option<Id16>,
+    approved: Vec<ApprovedReader>,
+) -> Result<(Results, u64), ServerCode> {
     match m.core.handle_transfer(TransferRequest::Transfer {
         from,
         secrets: secrets.to_vec(),
         to,
         folder,
+        approved,
     })? {
         TransferReply::Transferred {
             results,
@@ -4104,6 +4130,83 @@ fn rights_are_judged_on_what_the_server_says_now() {
     let out = moved(&transfer(alice, team, &[held], own).unwrap()[0]);
     assert_eq!(alice.password(own, out).unwrap(), "x");
     assert_eq!(listed_in(alice, team, true), vec![held]);
+}
+
+/// A member added to the target locker after the preview, and not known here yet, does not get
+/// the secret without the user accepting it: nothing is written, and the next preview names
+/// that member (ADR 0103 § 4).
+#[test]
+fn a_reader_added_after_the_preview_refuses_the_move() {
+    let tmp = tempdir();
+    let (_server, mut m, team) = joined(tmp.path(), &["alice", "bob", "carol"]);
+    let [alice, bob, carol] = &mut m[..] else {
+        unreachable!()
+    };
+    grant(alice, team, bob.id, Role::Editor, None).unwrap();
+    alice.sync();
+    bob.sync();
+    let his = personal_locker(bob);
+    let a = bob.create(his, "Site", "mot-de-passe").unwrap();
+    let b = bob.create(his, "Forge", "autre").unwrap();
+    let shown = gains(bob, his, &[a, b], team);
+    assert_eq!(
+        shown.iter().map(|r| r.member).collect::<Vec<_>>(),
+        [alice.id]
+    );
+
+    grant(alice, team, carol.id, Role::Reader, None).unwrap();
+    alice.sync();
+    let refused = Err(ServerCode::ReadersChanged);
+    assert_eq!(
+        transfer_approved(bob, his, &[a, b], team, None, shown.clone()),
+        refused
+    );
+    // Nothing was copied, here or on the server, and the originals did not move.
+    assert_eq!(active(bob, his).len(), 2);
+    assert!(listed_in(bob, his, true).is_empty());
+    assert!(active(bob, team).is_empty());
+    bob.sync();
+    carol.sync();
+    assert!(active(carol, team).is_empty());
+
+    // The refusal lasts until the new reader is accepted, by member and by key.
+    let now = gains(bob, his, &[a, b], team);
+    assert_eq!(now.len(), 2);
+    assert!(now.iter().any(|r| r.member == carol.id));
+    assert_eq!(
+        transfer_approved(bob, his, &[a], team, None, shown),
+        refused
+    );
+    assert_eq!(
+        transfer_approved(bob, his, &[a], team, None, Vec::new()),
+        refused
+    );
+    let mut other_key = now.clone();
+    other_key[0].fingerprint = "AUTRE".into();
+    assert_eq!(
+        transfer_approved(bob, his, &[a], team, None, other_key),
+        refused
+    );
+    let (r, _) = transfer_approved(bob, his, &[a, b], team, None, now.clone()).unwrap();
+    let there = moved(&r[0]);
+    carol.sync();
+    assert_eq!(carol.password(team, there).unwrap(), "mot-de-passe");
+
+    // Fewer readers than accepted is no surprise.
+    let c = bob.create(his, "Banque", "z").unwrap();
+    assert_eq!(
+        alice.server(ServerRequest::RoleRevoke {
+            locker: team,
+            member: carol.id
+        }),
+        Ok(ServerReply::Done)
+    );
+    alice.sync();
+    moved(
+        &transfer_approved(bob, his, &[c], team, None, now)
+            .unwrap()
+            .0[0],
+    );
 }
 
 /// The transport of attachments through the server is not there: a refusal, not a loss.

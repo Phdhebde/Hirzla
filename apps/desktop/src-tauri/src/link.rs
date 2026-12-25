@@ -630,6 +630,7 @@ mod tests {
             secrets: vec![id],
             to: id,
             folder: None,
+            approved: Vec::new(),
         }));
         assert!(is_idempotent_totp(&TotpRequest::Code {
             locker,

@@ -589,6 +589,12 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   await p.click("#deplacer-destinations label:has-text('Atelier')");
   await p.waitForSelector("#deplacer-consequence:not([hidden])");
   await shot(p, "21b-deplacer-vers-un-casier-partage", theme);
+  // A member joins between the answer and the move: nothing moves, and the answer is asked again.
+  await p.evaluate(() => { window.__HIRZLA_MOCK_SERVER__.joinsMeanwhile = "a0b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0"; });
+  await p.click("#deplacer-valider");
+  await p.waitForSelector("#deplacer-erreur:not([hidden])");
+  if (!(await p.textContent("#deplacer-consequence")).includes("Claire Martin")) errors.push(`${theme}: le nouveau lecteur n'est pas nommé avant la nouvelle confirmation`);
+  await shot(p, "21c-deplacer-membres-changes", theme);
   await p.click("#deplacer-valider");
   await p.waitForSelector("#dialogue-deplacer:not([open])", { state: "attached" });
   await p.waitForFunction(() => document.querySelector("#fiche-lieu").textContent.startsWith("Atelier"));
