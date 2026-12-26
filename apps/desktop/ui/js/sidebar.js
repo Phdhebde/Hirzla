@@ -11,14 +11,14 @@ import { HOME, LOCKERS, START, VaultView } from "./vault.js";
  * @property {(filter: string) => void} place  Shows a place of the vault.
  * @property {(view: string) => void} page
  * @property {() => string} view  The view shown: `secrets` or a page.
- * @property {() => void} newLocker
- * @property {() => boolean} serverReady
  * @property {() => boolean} startHidden  « Bien démarrer » is not wanted any more.
  */
 
 /** Places and pages with an entry of their own. */
 const PLACES = /** @type {Record<string, string>} */ ({ "nav-tous": HOME, "nav-favoris": "favoris", "nav-casiers-titre": LOCKERS, "nav-demarrer": START, "nav-corbeille": "corbeille" });
 const PAGES = /** @type {Record<string, string>} */ ({ "nav-kit": "kit", "nav-generateur": "generateur", "nav-reglages": "reglages" });
+/** Pages whose way in is the settings. */
+const IN_SETTINGS = ["serveur", "organisation", "import"];
 
 export class Sidebar {
   /** @param {VaultView} vault @param {SidebarHooks} hooks */
@@ -27,14 +27,15 @@ export class Sidebar {
     this.hooks = hooks;
     for (const [id, filter] of Object.entries(PLACES)) byId(id).addEventListener("click", () => hooks.place(filter));
     for (const [id, view] of Object.entries(PAGES)) byId(id).addEventListener("click", () => hooks.page(view));
-    byId("nav-nouveau-casier").addEventListener("click", () => hooks.newLocker());
   }
 
   /** Draws the counts, the lockers and where one is. */
   render() {
     const v = this.vault;
     const page = this.hooks.view();
-    const here = page === "secrets" ? v.filter : null;
+    const place = page === "secrets" ? v.filter : null;
+    // The results of a search come from the whole vault: no place is the one shown.
+    const here = v.query.trim() ? null : place;
     /** @param {string} id @param {number} n */
     const count = (id, n) => {
       byId(`${id}-compte`).textContent = n > 0 ? String(n) : "";
@@ -46,11 +47,10 @@ export class Sidebar {
     count("nav-demarrer", steps);
     byId("nav-demarrer").hidden = this.hooks.startHidden() || steps === 0;
     byId("nav-kit").hidden = !v.steps.some((s) => s.id === "kit");
-    byId("nav-nouveau-casier").hidden = !this.hooks.serverReady();
     for (const [id, filter] of Object.entries(PLACES)) this.mark(byId(id), here === filter);
-    for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view);
+    for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view || (view === "reglages" && IN_SETTINGS.includes(page)));
 
-    const locker = here === null ? null : v.lockerFilter();
+    const locker = place === null ? null : v.lockerFilter();
     byId("nav-casiers").replaceChildren(
       ...v.lockers.flatMap((l) => {
         const info = v.shared.get(l.id);

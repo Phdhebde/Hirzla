@@ -238,7 +238,7 @@ export function textButton(text, label) {
 }
 
 /** The row copied lights up for a moment, whatever copied it. @param {Element | null} row */
-export function flash(row) {
+function flash(row) {
   row?.classList.remove("fait");
   void row?.getBoundingClientRect();
   row?.classList.add("fait");
