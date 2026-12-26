@@ -65,9 +65,26 @@ Taper dans la recherche depuis une autre vue affiche la liste filtrée.
 Le navigateur permet de changer ce raccourci : sous Firefox, dans `about:addons`, menu de la roue
 dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
 
+## Depuis une autre application
+
+!!! info "Prochaine version"
+
+    La **recherche rapide** ouvre une petite fenêtre de recherche depuis n'importe quelle
+    application, avec ++alt+shift+space++ (++option+shift+space++ sous macOS). ++enter++ copie le
+    mot de passe, la fenêtre disparaît et vous revenez à votre travail ; ++escape++ la masque.
+    Hirzla ne colle rien à votre place.
+
+    Si la grande fenêtre de Hirzla est ouverte ailleurs, elle se ferme ; si vous y avez une saisie
+    en cours, le raccourci vous y ramène.
+
+    Elle est désactivée par défaut. Activez-la ou changez ses touches dans **Réglages › Général ›
+    Recherche rapide par un raccourci du système**, puis appuyez dessus : « Fonctionne »
+    s'affiche quand Hirzla les reçoit. Hirzla doit tourner, fenêtre fermée ou non. Wayland ne
+    laisse pas une application écouter un tel raccourci.
+
 ## Ce qui n'a pas de raccourci
 
-Aucun raccourci global du système n'ouvre Hirzla ou ne saisit un secret depuis une autre
+Dans la version 2.3.0, aucun raccourci global du système n'ouvre Hirzla ou ne saisit un secret depuis une autre
 application : utilisez l'icône de la zone de notification, ou **Saisir dans une application…** sur
 la fiche (voir [Saisie automatique](saisie-automatique.md)). Hirzla n'ajoute pas de menu
 contextuel, sauf dans les champs de saisie.

@@ -1,0 +1,236 @@
+// @ts-check
+// Quick search (ADR 0105): the window in its small format, shown by a system shortcut above
+// what the user is doing. It is this same page, in a narrow window: a field, at most five
+// answers, and « Ouvrir Hirzla ». Nothing is written before the first letter, and a secret
+// value never is.
+
+import { api } from "./api.js";
+import { asApiError, byId, h, showError } from "./dom.js";
+import { t } from "./i18n.js";
+import { bestMatches, copiedFirst, copyLabel, inline, subtitle } from "./vault.js";
+
+/** @typedef {import("./api.js").Entry} Entry */
+/** @typedef {import("./api.js").VaultInfo} VaultInfo */
+/** @typedef {{ entry: Entry, place: string, vault: string | undefined, near: boolean }} Answer  `vault`: the one it comes from, when there are several. */
+
+/** The class of the page in the small format. The application says it (`quick.rs`): the width
+ * would not do, a larger text of the system makes the usual window as narrow. */
+const SMALL = "petit";
+/** @type {(() => void)[]} */
+const changed = [];
+
+/** Answers shown: they fit the window without scrolling. */
+const MAX_ANSWERS = 5;
+
+/** Time without a letter before the search runs (ms). */
+const PAUSE_MS = 80;
+
+/** Whether the window has the small format. */
+export function isSmall() {
+  return document.documentElement.classList.contains(SMALL);
+}
+
+/** @param {boolean} small  What the application says of the window. */
+export function setFormat(small) {
+  if (small === isSmall()) return;
+  document.documentElement.classList.toggle(SMALL, small);
+  for (const run of changed) run();
+}
+
+/** @param {() => void} run  Called when the window changes format. */
+export function onFormat(run) {
+  changed.push(run);
+}
+
+/**
+ * @typedef {object} QuickHooks
+ * @property {(e: import("./api.js").ApiError) => boolean} handles  Refusals that change the screen.
+ * @property {() => VaultInfo[]} vaults
+ * @property {(id: string) => Promise<void>} selectVault  Makes another vault the active one.
+ */
+
+export class QuickSearch {
+  /** @param {QuickHooks} hooks */
+  constructor(hooks) {
+    this.hooks = hooks;
+    this.field = /** @type {HTMLInputElement} */ (byId("rapide-saisie"));
+    this.list = byId("rapide-liste");
+    this.message = byId("rapide-message");
+    this.error = byId("rapide-erreur");
+    /** @type {Answer[]} */
+    this.answers = [];
+    this.active = -1;
+    /** What was last searched for. */
+    this.query = "";
+    /** What the answers shown were found for. */
+    this.shownFor = "";
+    this.timer = 0;
+    this.token = 0;
+    /** @type {Promise<void> | null} The search under way. */
+    this.loading = null;
+    /** A copy is under way: one press, one copy. */
+    this.copying = false;
+    this.field.addEventListener("input", () => {
+      clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => void this.search(), PAUSE_MS);
+    });
+    this.field.addEventListener("keydown", (e) => this.key(e));
+  }
+
+  /** What is typed, for the usual window to go on with. */
+  get typed() {
+    return this.field.value;
+  }
+
+  focus() {
+    this.field.focus();
+  }
+
+  /** Forgets what was typed and found. */
+  wipe() {
+    clearTimeout(this.timer);
+    this.token += 1;
+    this.loading = null;
+    this.field.value = "";
+    this.query = "";
+    this.show([], "");
+  }
+
+  /** @param {KeyboardEvent} e */
+  key(e) {
+    if (e.isComposing) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!e.repeat) void this.enter();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const n = this.answers.length;
+      if (n > 0) this.choose(Math.max(0, Math.min(n - 1, this.active + (e.key === "ArrowDown" ? 1 : -1))));
+    }
+  }
+
+  /** « nas » then Enter, typed fast, must not copy an answer of what was typed before, nor of
+   * what is typed after. */
+  async enter() {
+    const query = this.field.value.trim();
+    if (query !== this.query) void this.search();
+    await this.loading;
+    if (this.shownFor === query) await this.copy(this.active);
+  }
+
+  /** @returns {Promise<void>} */
+  search() {
+    clearTimeout(this.timer);
+    const run = this.read(this.field.value.trim()).finally(() => {
+      if (this.loading === run) this.loading = null;
+    });
+    this.loading = run;
+    return run;
+  }
+
+  /** @param {string} query */
+  async read(query) {
+    const token = ++this.token;
+    this.query = query;
+    if (!query) {
+      this.show([], query);
+      return;
+    }
+    const vaults = this.hooks.vaults();
+    const several = vaults.length > 1;
+    try {
+      const [found, elsewhere] = await Promise.all([
+        api.list(query, false),
+        // A vault that does not answer is left out.
+        several ? api.searchVaults(query).catch(() => []) : [],
+      ]);
+      if (token !== this.token) return;
+      const best = bestMatches(found, elsewhere);
+      const here = vaults.find((v) => v.active);
+      /** @param {import("./api.js").Locker[] | undefined} lockers @param {Entry} e @param {string} vault */
+      const place = (lockers, e, vault) => [lockers?.find((l) => l.id === e.locker)?.name, several ? vault : ""].filter(Boolean).join(" · ");
+      /** @type {Answer[]} */
+      const answers = best.entries.map((entry) => ({ entry, place: place(found.lockers, entry, here?.alias ?? ""), vault: here?.id, near: best.suggested }));
+      for (const m of best.elsewhere) {
+        answers.push(...m.entries.map((entry) => ({ entry, place: place(m.lockers, entry, m.alias), vault: m.vault, near: !!m.suggested })));
+      }
+      this.show(answers.slice(0, MAX_ANSWERS), query);
+      if (answers.length === 0) this.say(t("list.emptySearch", { query }));
+    } catch (e) {
+      if (token !== this.token) return;
+      this.show([], query);
+      const err = asApiError(e);
+      if (!this.hooks.handles(err)) showError(this.error, err.message);
+    }
+  }
+
+  /** @param {string} text */
+  say(text) {
+    this.message.textContent = text;
+    this.message.hidden = !text;
+  }
+
+  /** @param {Answer[]} answers @param {string} query  What they were found for. */
+  show(answers, query) {
+    this.answers = answers;
+    this.shownFor = query;
+    showError(this.error, null);
+    this.say("");
+    this.list.replaceChildren(
+      ...(answers[0]?.near ? [h("li", { class: "groupe", role: "presentation", text: t("list.groupSuggested") })] : []),
+      ...answers.map((a, n) => {
+        const li = h("li", { id: `rapide-${n}`, class: "element", role: "option", "aria-selected": "false" }, [
+          h("span", { class: "element-texte" }, [h("span", { class: "element-titre", text: a.entry.title }), h("span", { class: "element-sous", text: subtitle(a.entry) })]),
+          h("span", { class: "rapide-lieu", text: a.place }),
+        ]);
+        li.addEventListener("click", () => void this.copy(n));
+        return li;
+      }),
+    );
+    this.list.hidden = answers.length === 0;
+    this.field.setAttribute("aria-expanded", String(answers.length > 0));
+    // A near match is never chosen for the user: Enter must not copy a password nobody asked for.
+    this.choose(answers.length > 0 && !answers[0].near ? 0 : -1);
+  }
+
+  /** @param {number} n */
+  choose(n) {
+    this.active = n;
+    for (const [i, li] of [...this.list.querySelectorAll("[role=option]")].entries()) li.setAttribute("aria-selected", String(i === n));
+    if (n >= 0) this.field.setAttribute("aria-activedescendant", `rapide-${n}`);
+    else this.field.removeAttribute("aria-activedescendant");
+    // What Enter copies is not always a password.
+    const answer = this.answers[n];
+    const field = answer ? copiedFirst(answer.entry) : null;
+    byId("petit-aide").textContent = field ? t("quick.enterCopies", { field: inline(copyLabel(field)) }) : answer ? "" : t("quick.escape");
+  }
+
+  /** Copies what the answer is for, then the window goes; it stays, and says why, otherwise. @param {number} n */
+  async copy(n) {
+    const answer = this.answers[n];
+    if (!answer || this.copying) return;
+    this.choose(n);
+    this.field.focus();
+    const field = copiedFirst(answer.entry);
+    if (!field) {
+      showError(this.error, t("quick.nothingToCopy"));
+      return;
+    }
+    this.copying = true;
+    showError(this.error, null);
+    try {
+      // First: the change of vault forgets the copy of the one before.
+      if (answer.vault && !this.hooks.vaults().find((v) => v.id === answer.vault)?.active) await this.hooks.selectVault(answer.vault);
+      const ref = { locker: answer.entry.locker, id: answer.entry.id };
+      if (field === "totp") await api.totpCopy(ref, false);
+      else await api.copyField(ref, field);
+      await api.quickWindow("hide");
+    } catch (e) {
+      const err = asApiError(e);
+      if (err.code === "not_found") showError(this.error, t("record.noValue", { label: copyLabel(field) }));
+      else if (!this.hooks.handles(err)) showError(this.error, err.message);
+    } finally {
+      this.copying = false;
+    }
+  }
+}

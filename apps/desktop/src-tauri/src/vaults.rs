@@ -25,7 +25,7 @@ use hirzla_vault::model::Id16;
 use serde::Serialize;
 use zeroize::Zeroizing;
 
-use crate::commands::{guard, EntryDto, State};
+use crate::commands::{guard, EntryDto, LockerDto, State};
 use crate::error::DesktopError;
 use crate::link::{self, CoreLink, Hardening, LinkConfig};
 
@@ -161,6 +161,8 @@ pub struct VaultMatchesDto {
     vault: String,
     alias: String,
     entries: Vec<EntryDto>,
+    /// The lockers of these secrets, for their names.
+    lockers: Vec<LockerDto>,
 }
 
 impl std::fmt::Debug for VaultMatchesDto {
@@ -476,17 +478,20 @@ impl Vaults {
                 query: Some(query.clone()),
                 include_trash: false,
             };
-            if let Ok(Reply::List { entries, .. }) = link.call(&request) {
-                let entries: Vec<EntryDto> = entries
-                    .into_iter()
-                    .take(SEARCH_ROWS)
-                    .map(Into::into)
-                    .collect();
+            if let Ok(Reply::List {
+                mut entries,
+                mut lockers,
+            }) = link.call(&request)
+            {
+                entries.truncate(SEARCH_ROWS);
+                lockers.retain(|l| entries.iter().any(|e| e.locker == l.id));
+                let entries: Vec<EntryDto> = entries.into_iter().map(Into::into).collect();
                 if !entries.is_empty() {
                     out.push(VaultMatchesDto {
                         vault: dto.id,
                         alias: dto.alias,
                         entries,
+                        lockers: lockers.into_iter().map(Into::into).collect(),
                     });
                 }
             }

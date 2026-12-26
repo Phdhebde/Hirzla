@@ -28,6 +28,7 @@
 //! - [`org`]: account kind, organisation policy and its management (local API versions 18
 //!   and 22, ADR 0086);
 //! - [`prefs`]: what belongs to this workstation, in a local file (ADR 0071);
+//! - [`quick`]: quick search from a system shortcut, small format of the window (ADR 0105);
 //! - [`i18n`]: the language of the Rust messages and of the notification area (ADR 0096);
 //! - [`vaults`]: several vaults, one link per registered vault and one active vault (local
 //!   API version 16, ADR 0085);
@@ -55,6 +56,7 @@ pub mod locker_export;
 pub mod methods;
 pub mod org;
 pub mod prefs;
+pub mod quick;
 pub mod selfmode;
 pub mod servermode;
 pub mod software_update;
@@ -99,13 +101,21 @@ pub fn run() -> Result<(), tauri::Error> {
         .plugin(navigation_guard())
         .manage(AppState::with_vaults(vaults))
         .manage(tray::TrayState::default())
+        .manage(quick::Quick::default())
         .manage(software_update::UpdateManager::default())
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                use tauri::Manager;
-                if tray::on_close_requested(window.app_handle()) {
-                    api.prevent_close();
+            use tauri::Manager;
+            match event {
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    if tray::on_close_requested(window.app_handle()) {
+                        api.prevent_close();
+                    }
                 }
+                tauri::WindowEvent::Resized(size) => quick::on_resized(window.app_handle(), *size),
+                tauri::WindowEvent::Focused(focused) => {
+                    quick::on_focus(window.app_handle(), *focused);
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -220,6 +230,8 @@ pub fn run() -> Result<(), tauri::Error> {
             tray::get_preferences,
             tray::set_preferences,
             tray::set_language,
+            quick::quick_watch,
+            quick::quick_window,
             autotype::auto_type_available,
             autotype::auto_type_prepare,
             autotype::auto_type_confirm,
@@ -242,6 +254,7 @@ pub fn run() -> Result<(), tauri::Error> {
     app.run(|handle, event| match event {
         tauri::RunEvent::Exit => {
             use tauri::Manager;
+            quick::stop(handle);
             handle.state::<AppState>().shutdown();
         }
         // The dock icon, while the window is hidden.

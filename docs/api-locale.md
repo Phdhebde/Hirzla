@@ -666,6 +666,11 @@ Décisions : ADR 0024. Code : `apps/desktop`.
   la copie du presse-papiers effacée, et le coffre reste ouvert jusqu'à l'un des
   verrouillages du noyau (inactivité, veille, session) ou à « Verrouiller ». Sans zone de
   notification, ou préférence désactivée, fermer la fenêtre arrête l'application.
+- **Recherche rapide** (ADR 0105), désactivée par défaut : un raccourci du système montre la
+  même fenêtre en petit format. Aucun message ne s'ajoute à cette API : elle emploie `List`,
+  `Read` et le déverrouillage existants, et l'affichage seul n'envoie rien de plus qu'une
+  ouverture de la fenêtre. La masquer recharge la page et oublie tout, **sauf la copie du
+  presse-papiers**, qui garde son délai et que le verrouillage et « Quitter » effacent.
 - Saisie dans une autre application (§ 18.1, ADR 0072) : elle lit le champ par `Read`, le tape
   elle-même dans la fenêtre au premier plan, puis envoie `AutoTyped`. La vue web ne reçoit que
   le nom de l'application cible. La liste « Ne plus m'avertir » est dans son fichier de

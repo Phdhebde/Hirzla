@@ -263,7 +263,7 @@ export class SecretForm {
   /**
    * @param {Entry | null} entry  null: a new secret.
    * @param {string | null} [locker]  Locker proposed for a new secret.
-   * @param {{ title?: string, password?: string }} [given]  What a new secret starts with.
+   * @param {{ title?: string, password?: string, kind?: FormKind }} [given]  What a new secret starts with.
    */
   async open(entry, locker = null, given = {}) {
     this.clear();
@@ -316,7 +316,7 @@ export class SecretForm {
     byId("secret-mdp-aide").hidden = !entry;
     byId("secret-notes-aide").hidden = !entry;
     byId("secret-totp-aide").hidden = !entry || !present?.has("totp");
-    const kind = kindOf(entry);
+    const kind = given.kind ?? kindOf(entry);
     for (const r of this.form.querySelectorAll('input[name="secret-type"]')) {
       /** @type {HTMLInputElement} */ (r).checked = /** @type {HTMLInputElement} */ (r).value === kind;
     }
