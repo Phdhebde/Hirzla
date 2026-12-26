@@ -164,6 +164,10 @@ est aussi verrouillé quand vous quittez Hirzla, et le presse-papiers est alors 
 contient encore un secret copié. Afficher un code TOTP ne retarde pas le verrouillage
 automatique.
 
+!!! info "Prochaine version"
+
+    Chaque choix est enregistré aussitôt ; le bouton **Enregistrer les réglages** disparaît.
+
 En haut de la fenêtre, l'état « Ouvert » rappelle que le coffre est ouvert. Le bouton
 **Verrouiller**, ou ++ctrl+l++ (++cmd+l++ sous macOS), le verrouille aussitôt.
 
