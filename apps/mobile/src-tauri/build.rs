@@ -23,6 +23,7 @@ const COMMANDS: &[&str] = &[
     "totp_copy",
     "totp_add",
     "totp_qr",
+    "totp_export",
     "totp_qr_set",
     "totp_qr_create",
     "totp_qr_cancel",

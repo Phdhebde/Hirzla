@@ -77,6 +77,7 @@ pub fn run() -> Result<(), tauri::Error> {
             totp::totp_copy,
             totp::totp_add,
             totp::qr::totp_qr,
+            totp::qr::totp_export,
             totp::qr::totp_qr_set,
             totp::qr::totp_qr_create,
             totp::qr::totp_qr_cancel,

@@ -23,6 +23,7 @@
     "allow-totp-copy",
     "allow-totp-add",
     "allow-totp-qr",
+    "allow-totp-export",
     "allow-totp-qr-set",
     "allow-totp-qr-create",
     "allow-totp-qr-cancel",

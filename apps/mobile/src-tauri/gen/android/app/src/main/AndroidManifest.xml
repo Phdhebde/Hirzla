@@ -56,6 +56,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="otpauth" />
+                <!-- The export of Google Authenticator (§ 4). -->
+                <data android:scheme="otpauth-migration" />
             </intent-filter>
         </activity>
 

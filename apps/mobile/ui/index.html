@@ -388,6 +388,24 @@
     </div>
   </main>
 
+  <!-- An export of Google Authenticator (ADR 0106 § 4): its accounts, placed one by one. -->
+  <main id="ecran-totp-export" class="ecran" hidden>
+    <div class="pile">
+      <header class="barre">
+        <button data-i18n-attr="aria-label:common.cancel" id="totp-export-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+      </header>
+      <div class="fiche-tete">
+        <h1 data-i18n="totp.exportTitle" class="grand-titre">Reprendre vos codes</h1>
+        <p id="totp-export-compte" class="secondaire" role="status"></p>
+        <p id="totp-export-suite" class="secondaire" hidden></p>
+        <p data-i18n="totp.exportKeep" class="secondaire">Gardez l'ancienne application jusqu'à ce que chaque code ait servi une fois.</p>
+      </div>
+      <!-- Above the accounts, that may be many. -->
+      <ul id="totp-export-tout" class="liste liste-courte"></ul>
+      <ul id="totp-export-liste" class="liste liste-courte"></ul>
+    </div>
+  </main>
+
   <!-- Settings: the fingerprint, autofill and the vaults, one group each. -->
   <main id="ecran-reglages" class="ecran" hidden>
     <header class="barre">

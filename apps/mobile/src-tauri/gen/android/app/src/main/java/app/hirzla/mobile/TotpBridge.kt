@@ -1,7 +1,7 @@
 package app.hirzla.mobile
 
 /**
- * The `otpauth://` address the camera read from a QR code (ADR 0106 § 2): `TotpActivity` puts
+ * The `otpauth://` address, or the export, the camera read from a QR code (ADR 0106 § 2): `TotpActivity` puts
  * it here, the application's Rust code takes it once through `HirzlaPlugin`. **It holds the key
  * of the code**: memory only, one address at most, never logged, never given to the web view,
  * forgotten after two minutes. A Java string cannot be wiped: a copy may stay in the memory of
@@ -10,10 +10,12 @@ package app.hirzla.mobile
  * Any application can send one: it is only a proposal, the user chooses where it goes.
  */
 object TotpBridge {
-  private const val PREFIX = "otpauth://"
-
-  /** The bound of the core (docs/api-locale.md § 22.2), which counts bytes and judges again. */
-  private const val MAX_LENGTH = 4096
+  /**
+   * What is kept, and its longest length: the address of one code, with the bound of the core
+   * (docs/api-locale.md § 22.2), and an export of Google Authenticator (ADR 0106 § 4). Rust
+   * counts bytes and judges again.
+   */
+  private val KINDS = listOf("otpauth://" to 4096, "otpauth-migration://" to 16 * 1024)
 
   const val LIFETIME_MS = 120_000L
 
@@ -48,7 +50,6 @@ object TotpBridge {
   }
 
   private fun wellFormed(text: String): Boolean =
-    text.length in (PREFIX.length + 1)..MAX_LENGTH &&
-      text.startsWith(PREFIX) &&
+    KINDS.any { (prefix, max) -> text.length in (prefix.length + 1)..max && text.startsWith(prefix) } &&
       text.none { it.isISOControl() }
 }

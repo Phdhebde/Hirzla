@@ -24,11 +24,11 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "totp-qr", "reglages", "organisation", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "totp-qr", "totp-export", "reglages", "organisation", "suppression"];
 
 /** The screens the back gesture leaves, with the button that does the same. @type {Record<string, string>} */
 const RETOURS = {
-  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour", "totp-qr": "totp-qr-retour",
+  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour", "totp-qr": "totp-qr-retour", "totp-export": "totp-export-retour",
   reglages: "reglages-retour", organisation: "organisation-retour", suppression: "suppression-retour",
 };
 
@@ -1568,22 +1568,27 @@ $("form-totp").addEventListener("submit", (ev) => {
 
 /** @typedef {{ request: number, issuer: string | null, account: string | null, seconds_left: number }} CodeLu */
 
-/** The QR code waiting for a choice. @type {CodeLu | null} */
+/** `read` codes of the export were read, of `count`.
+ * @typedef {{ request: number, issuer: string | null, account: string | null, place: "waiting" | "placed" | "refused" }} Compte
+ * @typedef {{ read: number, count: number, accounts: Compte[], seconds_left: number }} Export */
+
+/** The QR code waiting for a choice, or the account of an export being placed. @type {{ request: number, issuer: string | null, account: string | null } | null} */
 let codeLu = null;
 /** @type {number | undefined} */
 let codeLuMinuteur;
 /** @type {number | undefined} */
 let totpQrMinuteur;
 let tourTotpQr = 0;
+/** The export of Google Authenticator being placed. @type {Export | null} */
+let exportLu = null;
 
-/** @param {CodeLu} c */
+/** @param {{ issuer: string | null, account: string | null }} c */
 const nomCode = (c) => c.issuer ?? c.account ?? t("kind.totp");
 
 /** Only these carry a TOTP (docs/format.md § 8.3). @param {Entree} e */
 const porteTotp = (e) => e.secret_type === MOT_DE_PASSE || e.secret_type === TOTP;
 
 function oublierCodeLu() {
-  clearTimeout(codeLuMinuteur);
   clearTimeout(totpQrMinuteur);
   codeLu = null;
   tourTotpQr += 1;
@@ -1600,20 +1605,30 @@ async function recevoirTotp(reprise = false) {
   // Without the state of the phone, the code waits: Rust keeps it.
   if (!etat) return false;
   const avant = codeLu;
+  const [avantExport, exportAvant] = [exportLu !== null, exportLu?.read];
   /** @type {CodeLu | null} */
-  let lu;
+  let lu = null;
+  /** @type {Export | null} */
+  let ex = null;
   try {
     lu = await invoke("totp_qr");
   } catch (e) {
     signaler(e);
-    lu = null;
+  }
+  try {
+    ex = await invoke("totp_export");
+  } catch (e) {
+    signaler(e);
   }
   const dessus = !$("ecran-totp-qr").hidden;
-  if (!lu) {
-    if (!avant) return false;
+  const surExport = !$("ecran-totp-export").hidden;
+  clearTimeout(codeLuMinuteur);
+  if (!lu && !ex) {
+    if (!avant && !avantExport) return false;
     oublierCodeLu();
-    if (dessus) {
-      annoncer(t("totp.qrExpired"), 6000);
+    exportLu = null;
+    if (dessus || surExport) {
+      annoncer(avantExport ? t("totp.exportExpired") : t("totp.qrExpired"), 6000);
       await afficherListe();
     }
     return false;
@@ -1622,13 +1637,26 @@ async function recevoirTotp(reprise = false) {
   const pris = (enCours > 0 && !reprise) || ["rejoindre", "nouveau", "suppression"].some((e) => !$(`ecran-${e}`).hidden);
   if (pris || etat.state === "absent") {
     oublierCodeLu();
+    exportLu = null;
     await invoke("totp_qr_cancel").catch(() => {});
     annoncer(pris ? t("totp.qrBusy") : t("totp.qrNoVault"), 6000);
     return false;
   }
+  exportLu = ex;
+  codeLuMinuteur = setTimeout(() => void recevoirTotp(), Math.min(...[lu, ex].map((x) => x?.seconds_left ?? Infinity)) * 1000);
+  if (!lu && ex) {
+    if (etat.state === "locked") {
+      $("ouverture-totp").textContent = t("totp.exportUnlock");
+      $("ouverture-totp").hidden = false;
+      return false;
+    }
+    // An account is being placed, and no other code was read meanwhile: its screen stays.
+    if (dessus && avant && exportAvant === ex.read && ex.accounts.some((c) => c.request === avant.request && c.place === "waiting")) return true;
+    oublierCodeLu();
+    return montrerExport();
+  }
+  if (!lu) return false;
   codeLu = lu;
-  clearTimeout(codeLuMinuteur);
-  codeLuMinuteur = setTimeout(() => void recevoirTotp(), lu.seconds_left * 1000);
   if (etat.state === "locked") {
     $("ouverture-totp").textContent = t("totp.qrUnlock", { name: nomCode(lu) });
     $("ouverture-totp").hidden = false;
@@ -1639,7 +1667,122 @@ async function recevoirTotp(reprise = false) {
   return codeLu !== null;
 }
 
-/** @param {CodeLu} lu @param {boolean} nouveau  Otherwise what was searched stays. */
+/** Reads again where the accounts of the export are. */
+async function relireExport() {
+  exportLu = await invoke("totp_export");
+  if (exportLu) {
+    clearTimeout(codeLuMinuteur);
+    codeLuMinuteur = setTimeout(() => void recevoirTotp(), exportLu.seconds_left * 1000);
+  }
+}
+
+/** The accounts of the export, the ones to place first. @returns {Promise<boolean>} */
+async function montrerExport() {
+  const ex = exportLu;
+  if (!ex) return false;
+  // The names of the lockers, for what follows.
+  try {
+    const liste = await invoke("list_secrets", { query: null });
+    entrees = liste.entries;
+    casiers = liste.lockers;
+  } catch (e) {
+    demanderOuverture(e, t("totp.exportUnlock"));
+    return true;
+  }
+  const attend = ex.accounts.filter((c) => c.place === "waiting");
+  $("totp-export-compte").textContent = tp("totp.exportLeft", attend.length);
+  $("totp-export-suite").textContent = t("totp.exportNext", { read: ex.read, count: ex.count });
+  $("totp-export-suite").hidden = ex.read >= ex.count;
+  $("totp-export-tout").replaceChildren(...(attend.length > 0
+    ? [ligne(tuile("tuile-type", icone("plus")), t("totp.exportAll"), t("totp.exportAllHelp"), toutCreer)] : []));
+  const rang = { waiting: 0, refused: 1, placed: 2 };
+  $("totp-export-liste").replaceChildren(...[...ex.accounts].sort((a, b) => rang[a.place] - rang[b.place]).map((c) => {
+    const place = c.place === "placed";
+    const sous = place ? t("totp.exportPlaced") : c.place === "refused" ? t("totp.exportRefused") : (c.issuer && c.account) ?? "";
+    const li = ligne(tuile("ton-0", initiales(nomCode(c))), nomCode(c), sous, () => {
+      codeLu = c;
+      void montrerCodeLu(c, true);
+    }, place ? [icone("coche", "coche")] : c.place === "refused" ? [] : undefined);
+    /** @type {HTMLButtonElement} */ (li.firstChild).disabled = c.place !== "waiting";
+    return li;
+  }));
+  montrer("totp-export");
+  return true;
+}
+
+/** Everything is placed and read: back to the list. @param {string} fait  What was just done. */
+async function apresCompte(fait) {
+  await relireExport();
+  const ex = exportLu;
+  if (ex && (ex.read < ex.count || ex.accounts.some((c) => c.place === "waiting"))) {
+    await montrerExport();
+    annoncer(fait, 6000);
+    return;
+  }
+  const n = ex ? ex.accounts.filter((c) => c.place === "placed").length : 0;
+  await quitterExport();
+  await afficherListe();
+  annoncer(tp("totp.exportDone", n), 8000);
+}
+
+async function quitterExport() {
+  exportLu = null;
+  clearTimeout(codeLuMinuteur);
+  oublierCodeLu();
+  await invoke("totp_qr_cancel").catch(() => {});
+}
+
+/** One new secret for each account left, all in one locker. */
+function toutCreer() {
+  if (reponse || !exportLu) return;
+  const restent = exportLu.accounts.filter((c) => c.place === "waiting");
+  reponse = true;
+  void (async () => {
+    let n = 0;
+    try {
+      const locker = await choisirCasier(t("totp.exportAll"));
+      if (!locker) return;
+      for (const c of restent) {
+        await invoke("totp_qr_create", { request: c.request, title: nomCode(c), locker });
+        n += 1;
+      }
+      await apresCompte(tp("totp.exportDone", n));
+    } catch (e) {
+      // The ones already created are marked so: nothing is created twice.
+      signaler(e);
+      if (n > 0) await relireExport().then(montrerExport).catch(() => {});
+    } finally {
+      reponse = false;
+    }
+  })();
+}
+
+$("totp-export-retour").addEventListener("click", () => {
+  const n = exportLu?.accounts.filter((c) => c.place === "waiting").length ?? 0;
+  void quitterExport();
+  void afficherListe();
+  if (n > 0) annoncer(tp("totp.exportDropped", n), 6000);
+});
+
+/** Locked meanwhile: the vault is opened first, and what was read still waits.
+ * @param {unknown} e @param {string} texte */
+function demanderOuverture(e, texte) {
+  annoncer(message(e));
+  if (etat) etat.state = "locked";
+  codeLu = null;
+  montrer("ouverture");
+  $("ouverture-totp").textContent = texte;
+  $("ouverture-totp").hidden = false;
+}
+
+/** The locker of a new secret; asked only when there are several. @param {string} titre
+ * @returns {Promise<string | null>} */
+async function choisirCasier(titre) {
+  const choix = casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c.id), marque: marqueCasier(c.id) }));
+  return choix.length === 1 ? choix[0].valeur : choisirFeuille(titre, t("add.lockerHelp"), choix, "");
+}
+
+/** @param {{ request: number, issuer: string | null, account: string | null }} lu @param {boolean} nouveau  Otherwise what was searched stays. */
 async function montrerCodeLu(lu, nouveau) {
   $("ouverture-totp").hidden = true;
   $("totp-qr-titre").textContent = t("totp.qrTitle", { name: nomCode(lu) });
@@ -1654,13 +1797,7 @@ async function montrerCodeLu(lu, nouveau) {
     entrees = liste.entries;
     casiers = liste.lockers;
   } catch (e) {
-    // Locked meanwhile: the vault is opened first, and the code still waits.
-    annoncer(message(e));
-    if (etat) etat.state = "locked";
-    codeLu = null;
-    montrer("ouverture");
-    $("ouverture-totp").textContent = t("totp.qrUnlock", { name: nomCode(lu) });
-    $("ouverture-totp").hidden = false;
+    demanderOuverture(e, exportLu ? t("totp.exportUnlock") : t("totp.qrUnlock", { name: nomCode(lu) }));
     return;
   }
   const possibles = entrees.filter(porteTotp);
@@ -1709,8 +1846,13 @@ async function repondreCode(f) {
   try {
     const ou = await f();
     if (!ou) return;
+    const [nom, deLExport] = [codeLu ? nomCode(codeLu) : "", exportLu?.accounts.some((c) => c.request === codeLu?.request)];
     oublierCodeLu();
     totpPour = null;
+    if (deLExport) {
+      await apresCompte(t("totp.exportOne", { name: nom }));
+      return;
+    }
     await afficherListe();
     // The site asks for a first code to finish: it is shown at once.
     const e = entrees.find((x) => x.id === ou.id && x.locker === ou.locker);
@@ -1747,16 +1889,20 @@ function creerPourCode() {
   const lu = codeLu;
   if (!lu) return;
   void repondreCode(async () => {
-    const choix = casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c.id), marque: marqueCasier(c.id) }));
-    const locker = choix.length === 1 ? choix[0].valeur : await choisirFeuille(t("totp.qrCreate"), t("add.lockerHelp"), choix, "");
+    const locker = await choisirCasier(t("totp.qrCreate"));
     if (!locker) return null;
     return invoke("totp_qr_create", { request: lu.request, title: nomCode(lu), locker });
   });
 }
 
 $("totp-qr-retour").addEventListener("click", () => {
+  const deLExport = exportLu?.accounts.some((c) => c.request === codeLu?.request);
   oublierCodeLu();
   totpPour = null;
+  if (deLExport) {
+    void montrerExport();
+    return;
+  }
   void invoke("totp_qr_cancel").catch(() => {});
   void afficherListe();
 });
