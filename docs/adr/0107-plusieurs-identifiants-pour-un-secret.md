@@ -82,7 +82,7 @@ le répète.
 - La fiche montre le principal comme aujourd'hui, puis les autres, chacun avec son étiquette et son
   bouton « Copier ».
 - Le formulaire ne montre qu'un champ. « Ajouter un identifiant » en ouvre un second. « Utiliser
-  comme identifiant principal » est dans le menu de la ligne.
+  comme principal » et « Retirer » sont sur la ligne de chaque identifiant.
 - La ligne de liste montre le principal. Si la recherche a trouvé un autre identifiant, elle montre
   celui-là.
 - « Copier l'identifiant » copie le principal. La CLI rend le principal par défaut et les autres sur

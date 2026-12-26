@@ -21,6 +21,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   pas créé.
 - **Déplacer un secret vers un autre casier** (HIR-87, ADR 0103), un ou plusieurs à la fois. La
   fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
+- **Plusieurs identifiants pour un même mot de passe** (HIR-108, ADR 0107) : adresse mail,
+  téléphone, numéro client… Chacun a son libellé et son bouton « Copier », et la recherche les
+  trouve tous. Mettez à jour tous vos appareils avant d'en ajouter un : une version plus ancienne
+  ne verra plus les changements de ce secret.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.

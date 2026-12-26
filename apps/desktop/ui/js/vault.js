@@ -930,7 +930,7 @@ export class VaultView {
   /** The second line of a secret: who it signs in and, in a search, where it is. @param {Entry} e */
   rowNote(e) {
     if (!this.query.trim() && !this.kind) return subtitle(e);
-    return `${subtitle(e)} · ${this.placePath(e.locker, this.trees.folderOf(e.locker, e.id))}`;
+    return `${foundLogin(e, this.query.trim()) ?? subtitle(e)} · ${this.placePath(e.locker, this.trees.folderOf(e.locker, e.id))}`;
   }
 
   /** Rank of a locker, for the colour of its mark. @param {string} locker */
@@ -1382,6 +1382,7 @@ export class VaultView {
     const required = (label, field) => (has(field) ? this.secretField(label, ref, field) : emptyField(label));
     if (entry.kind === "password") {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
+      fields.append(...entry.logins.map((l) => this.loginField(l, ref)));
       fields.append(required(t("common.password"), "password"));
       if (totp) fields.append(this.totpField(ref, token));
       fields.append(...this.siteFields(entry));
@@ -1654,6 +1655,32 @@ export class VaultView {
     const row = h("div", { class: "champ-fiche" }, [
       h("dt", { text: label }),
       h("dd", { class: "valeur-secrete", text: value }),
+      h("dd", { class: "actions-champ" }, [copy]),
+    ]);
+    copiesOnClick(row, copy);
+    return row;
+  }
+
+  /**
+   * Another login of the same account (ADR 0107), under the name the user gave it.
+   * @param {import("./api.js").Login} login
+   * @param {import("./api.js").SecretRef} ref
+   */
+  loginField(login, ref) {
+    const label = login.label ?? t("record.otherLogin");
+    const copy = textButton(t("common.copy"), t("record.copyField", { label: `${inline(label)}, ${login.value}` }));
+    copy.addEventListener("click", async () => {
+      try {
+        const s = await api.copyLogin(ref, login.value);
+        confirmCopy(copy, t("common.copied"));
+        this.showCopied(ref.id, "username", label, s);
+      } catch (e) {
+        this.hooks.onError(asApiError(e));
+      }
+    });
+    const row = h("div", { class: "champ-fiche" }, [
+      h("dt", { text: label }),
+      h("dd", { class: "valeur-secrete", text: login.value }),
       h("dd", { class: "actions-champ" }, [copy]),
     ]);
     copiesOnClick(row, copy);
@@ -2100,6 +2127,13 @@ function tile(e) {
 /** The mark of a locker. @param {string} name @param {number} rank */
 export function avatar(name, rank) {
   return h("span", { class: `tuile avatar avatar-${Math.max(0, rank) % 4}`, "aria-hidden": "true", text: ([...name.trim()][0] ?? "·").toLocaleUpperCase(locale()) });
+}
+
+/** The other login a search found, when the main one does not match. @param {Entry} e @param {string} query */
+function foundLogin(e, query) {
+  const q = query.toLowerCase();
+  if (!q || e.username?.toLowerCase().includes(q)) return null;
+  return e.logins.find((l) => l.value.toLowerCase().includes(q))?.value ?? null;
 }
 
 /** @param {Entry} e */

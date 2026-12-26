@@ -66,6 +66,11 @@ fenêtres doivent se distinguer au premier regard.
     valident ensemble.
     Serveur, Organisation et Import s'ouvrent de là, et y reviennent.
 
+22. **Un seul champ « Identifiant », les autres sur demande** (HIR-108, ADR 0107). « Ajouter un
+    identifiant » ouvre une ligne : la valeur, son libellé, « Utiliser comme principal » et
+    « Retirer ». Deux actions ne justifient pas un menu. Sur la fiche, chaque identifiant a sa
+    ligne et son « Copier ». Une recherche qui a trouvé un autre identifiant le montre sous le nom.
+
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
 (« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18
 change le double clic, qui ouvrait le site.

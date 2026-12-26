@@ -18,8 +18,9 @@ import { t } from "./i18n.js";
  * @typedef {{ state: "absent" | "locked" | "unlocked", auto_lock_s: number, clipboard_clear_s: number,
  *   core_version: string, core_hardening: Hardening, app_hardening: Hardening | null,
  *   app_version: string }} Status
+ * @typedef {{ value: string, label: string | null }} Login  Another login of a password (ADR 0107).
  * @typedef {{ locker: string, id: string, kind: string, title: string, username: string | null,
- *   hosts: string[], tags: string[], favorite: boolean, trash: boolean }} Entry
+ *   logins: Login[], hosts: string[], tags: string[], favorite: boolean, trash: boolean }} Entry
  * @typedef {{ id: string, name: string, personal: boolean }} Locker
  * @typedef {{ entries: Entry[], lockers: Locker[], suggested?: boolean }} Listing
  *   `suggested`: nothing matches what was typed, the entries only come close to it (a typing
@@ -193,6 +194,8 @@ export const api = {
   reveal: (target, field) => call("reveal_field", { target, field }),
   /** @param {SecretRef} target @param {FieldName} field @returns {Promise<number>} */
   copyField: (target, field) => call("copy_field", { target, field }),
+  /** Copies another login of a secret. @param {SecretRef} target @param {string} login @returns {Promise<number>} */
+  copyLogin: (target, login) => call("copy_login", { target, login }),
   /** @param {Record<string, unknown>} secret @returns {Promise<SecretRef>} */
   create: (secret) => call("create_secret", { secret }),
   /** @param {SecretRef} target @param {Record<string, unknown>} changes @returns {Promise<void>} */

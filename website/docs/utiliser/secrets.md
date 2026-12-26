@@ -55,6 +55,20 @@ Sous le champ du mot de passe, **Générer** propose une valeur tirée selon un 
 défaut », « Longue durée, 256 bits »…) avec son entropie : **Autre valeur** en tire une
 nouvelle, **Utiliser** la place dans le champ. Voir [Générateur](generateur.md).
 
+### Plusieurs identifiants pour un même compte
+
+Un site accepte parfois une adresse électronique, un téléphone ou un numéro client avec le même mot
+de passe. Sous **Identifiant**, cliquez sur **Ajouter un identifiant** : chacun peut porter un
+libellé, et **Utiliser comme principal** l'échange avec le premier. Un secret en garde huit en plus
+du principal.
+
+La fiche les montre tous avec leur bouton **Copier**, et la recherche les trouve.
+
+!!! warning "Mettez d'abord à jour tous vos appareils"
+    Un appareil qui a une version plus ancienne de Hirzla ne voit plus les changements d'un secret
+    à plusieurs identifiants, mot de passe compris, tant qu'il n'est pas à jour. Une version plus
+    ancienne ne peut pas non plus ouvrir le fichier du coffre où vous l'avez créé.
+
 Un secret créé pendant qu'un dossier est affiché est rangé dans ce dossier. Sinon, il va à la
 racine du casier personnel (ou du casier choisi).
 

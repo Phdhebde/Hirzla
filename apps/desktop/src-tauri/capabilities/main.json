@@ -13,6 +13,7 @@
     "allow-list-secrets",
     "allow-reveal-field",
     "allow-copy-field",
+    "allow-copy-login",
     "allow-create-secret",
     "allow-update-secret",
     "allow-secret-sets",

@@ -1369,6 +1369,12 @@
         <span data-i18n="common.username" class="champ-libelle">Identifiant</span>
         <input id="secret-identifiant" class="saisie saisie-mono" type="text" maxlength="4096" autocomplete="off" spellcheck="false">
       </label>
+      <!-- The other logins of the same account (ADR 0107): one row each, once asked for. -->
+      <div class="autres-identifiants" data-pour="password">
+        <ul data-i18n-attr="aria-label:form.otherLogins" id="secret-autres" aria-label="Autres identifiants"></ul>
+        <button data-i18n="form.addLogin" id="secret-autre-ajouter" class="lien" type="button">Ajouter un identifiant</button>
+        <p data-i18n="form.loginsShared" id="secret-autres-avis" class="aide" hidden>Dans ce casier partagé, les appareils qui n'ont pas cette version de Hirzla ne verront pas les changements de ce secret.</p>
+      </div>
       <label class="champ" data-pour="rdp">
         <span data-i18n="common.domain" class="champ-libelle">Domaine</span>
         <input id="secret-domaine" class="saisie saisie-mono" type="text" maxlength="255" autocomplete="off" spellcheck="false">

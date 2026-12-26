@@ -11,6 +11,7 @@ const COMMANDS: &[&str] = &[
     "list_secrets",
     "reveal_field",
     "copy_field",
+    "copy_login",
     "create_secret",
     "update_secret",
     "secret_sets",

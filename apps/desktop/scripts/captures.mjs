@@ -293,6 +293,34 @@ for (const theme of only && only !== "self" ? [] : themes) {
     errors.push(`${theme} : la fiche d'un mot de passe avec TOTP ne propose pas de copier le code`);
   }
   await shot(p, "06h-code-totp", theme);
+  // Other logins of the same account (ADR 0107): shown with their name, found by a search,
+  // one of them made the main one, twice the same refused.
+  await p.fill("#recherche", "06 12");
+  await p.waitForFunction(() => document.querySelector("#liste-secrets [role=option]")?.textContent.includes("06 12 34 56 78"));
+  await shot(p, "06j-identifiant-trouve", theme);
+  await p.fill("#recherche", "");
+  await pick(p, "00000000000000000000000000000002");
+  await p.click("#fiche-modifier");
+  await p.waitForSelector("#dialogue-secret[open]");
+  await p.click("#secret-autre-ajouter");
+  await p.keyboard.type("m.durand");
+  await p.click("#secret-enregistrer");
+  if (await p.isHidden("#secret-erreur")) errors.push(`${theme} : un identifiant en double est accepté`);
+  await p.keyboard.press("ControlOrMeta+KeyA");
+  await p.keyboard.type("client-204518");
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Tab");
+  await p.keyboard.type("numéro client");
+  await shot(p, "06k-autres-identifiants", theme);
+  await p.click("#secret-autres > li:first-child .bouton-texte");
+  if ((await p.inputValue("#secret-identifiant")) !== "06 12 34 56 78") errors.push(`${theme} : le principal ne change pas`);
+  await p.click("#secret-enregistrer");
+  await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
+  await p.waitForFunction(() => {
+    const rows = [...document.querySelectorAll("#fiche-champs .valeur-secrete")].map((e) => e.textContent);
+    return ["06 12 34 56 78", "m.durand", "marie.durand@proton.me", "client-204518"].every((l, i) => rows[i] === l);
+  });
+  await shot(p, "06l-fiche-identifiants", theme);
   await pick(p, "00000000000000000000000000000019");
   await p.waitForFunction(() => document.querySelector("#fiche-champs .code-totp")?.textContent === "4091 7253");
   await shot(p, "06i-secret-totp", theme);
