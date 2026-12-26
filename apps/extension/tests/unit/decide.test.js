@@ -7,6 +7,7 @@ import {
   checkInjection,
   folderPaths,
   messageFor,
+  proposedLogin,
   sanitizeEntries,
   sanitizeTargets,
   sanitizeVaults,
@@ -193,4 +194,42 @@ test('error messages follow the language of the browser', () => {
   useLanguage('de');
   assert.match(messageFor('locked'), /Tresor ist gesperrt/);
   useLanguage('fr');
+});
+
+const ENTRY = { locker: 'a'.repeat(32), id: 'b'.repeat(32), title: 'Banque' };
+const PHONE = { value: '+33 (0)6 12-34.56 78', label: 'téléphone' };
+const MAIL = { value: 'max@bank.example', label: null };
+
+test('the other logins of an entry are read, each value once', () => {
+  const raw = { ...ENTRY, username: 'max' };
+  const read = (logins) => sanitizeEntries([{ ...raw, logins }])[0].logins;
+  assert.deepEqual(read([{ value: PHONE.value, label: PHONE.label }, { value: MAIL.value }]), [PHONE, MAIL]);
+  assert.deepEqual(read([{ value: 'max' }, { value: MAIL.value }, { value: MAIL.value, label: 'x' }]), [MAIL]);
+  assert.deepEqual(read([null, 'a', {}, { value: '' }, { value: 1 }, { value: 'a'.repeat(1025) }, { value: 'b', label: 3 }]), [
+    { value: 'b', label: null },
+  ]);
+  for (const none of [undefined, null, 'max', {}, []]) assert.equal(read(none), undefined);
+  assert.equal(read(Array.from({ length: 100 }, (_, i) => ({ value: `u${i}` }))).length, 64);
+});
+
+test('the login proposed is the one the field asks for, else the main one', () => {
+  const e = { username: 'max', logins: [PHONE, MAIL] };
+  assert.equal(proposedLogin(e, 'email'), MAIL.value);
+  assert.equal(proposedLogin(e, 'tel'), PHONE.value);
+  assert.equal(proposedLogin(e, null), 'max');
+  // The main login comes first when it fits too.
+  assert.equal(proposedLogin({ username: 'a@b.example', logins: [MAIL] }, 'email'), 'a@b.example');
+  // Nothing fits: the main one; 5 digits or a letter are not a phone number.
+  assert.equal(proposedLogin({ username: 'max', logins: [{ value: '12345', label: null }, { value: 'c123456', label: null }] }, 'tel'), 'max');
+  assert.equal(proposedLogin({ username: 'max' }, 'email'), 'max');
+  // Without a main login, the first other one; without any, none.
+  assert.equal(proposedLogin({ username: null, logins: [PHONE] }, null), PHONE.value);
+  assert.equal(proposedLogin({ username: null }, 'email'), null);
+});
+
+test('a login typed that a secret already holds is not saved twice', () => {
+  const entries = [{ username: 'max', logins: [PHONE, MAIL] }];
+  for (const u of ['max', PHONE.value, MAIL.value]) assert.equal(alreadySaved(entries, u), true);
+  assert.equal(alreadySaved(entries, 'MAX'), false);
+  assert.equal(alreadySaved(entries, null), false);
 });

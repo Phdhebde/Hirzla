@@ -49,6 +49,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ### Extension de navigateur
 
+- **Le bon identifiant proposé** (HIR-109, ADR 0107). Pour un secret à plusieurs identifiants,
+  l'extension propose le mail ou le téléphone si le champ le demande, sinon le principal, et l'affiche
+  avant le clic. « +2 » ou la flèche droite montre les autres. Se connecter avec un autre identifiant
+  du même secret ne propose plus de créer un doublon.
 - **Signal « Utiliser Hirzla » dans les pages de connexion** (HIR-96, ADR 0104), désactivé par
   défaut et proposé une fois. L'étiquette, près du champ de connexion, ouvre la fenêtre de
   l'extension. Elle ne montre ni compte ni état du coffre, et ne remplit rien. Chrome, Edge ou

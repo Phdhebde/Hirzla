@@ -41,11 +41,64 @@ function vaultOf(e) {
   return { vault: e.vault, alias: e.alias };
 }
 
+/** Most other logins read for one secret, and the longest one (the core's own limits). */
+const MAX_LOGINS = 64;
+const MAX_LOGIN = 1024;
+
+/**
+ * The other logins of a secret (ADR 0107), well-formed and each value once; an older host
+ * gives none.
+ * @param {unknown} logins
+ * @param {string | null} main
+ * @returns {{value: string, label: string | null}[]}
+ */
+function sanitizeLogins(logins, main) {
+  if (!Array.isArray(logins)) return [];
+  const seen = new Set([main]);
+  const out = [];
+  for (const l of logins.slice(0, MAX_LOGINS)) {
+    if (!l || typeof l !== 'object') continue;
+    if (typeof l.value !== 'string' || l.value === '' || l.value.length > MAX_LOGIN || seen.has(l.value)) continue;
+    seen.add(l.value);
+    out.push({ value: l.value, label: typeof l.label === 'string' && l.label !== '' ? l.label : null });
+  }
+  return out;
+}
+
+/**
+ * Every login of an entry, the main one first.
+ * @param {{username: string | null, logins?: {value: string, label: string | null}[]}} entry
+ * @returns {{value: string, label: string | null}[]}
+ */
+export function loginsOf(entry) {
+  const main = entry.username ? [{ value: entry.username, label: null }] : [];
+  return [...main, ...(entry.logins ?? [])];
+}
+
+/** Whether `text` reads as a phone number: digits and the signs between them, 6 digits. */
+function isPhone(text) {
+  return /^[\d\s+.()-]+$/.test(text) && (text.match(/\d/g) ?? []).length >= 6;
+}
+
+/**
+ * The login proposed for the field of the page (ADR 0107 § 4): the first one that looks like
+ * what the field asks for, else the main one. The page only sways the choice among the
+ * logins of one account, and the user sees it before the click.
+ * @param {{username: string | null, logins?: {value: string, label: string | null}[]}} entry
+ * @param {'email' | 'tel' | null} kind
+ * @returns {string | null}
+ */
+export function proposedLogin(entry, kind) {
+  const all = loginsOf(entry).map((l) => l.value);
+  const fits = { email: (v) => v.includes('@'), tel: isPhone }[kind];
+  return (fits && all.find(fits)) || (all[0] ?? null);
+}
+
 /**
  * Keeps only well-formed entries from the host's answer to `match`. With several vaults each
- * entry also carries the identifier and the alias of its vault.
+ * entry also carries the identifier and the alias of its vault; `logins` are its other logins.
  * @param {unknown} entries
- * @returns {{locker: string, id: string, title: string, username: string | null, vault?: string, alias?: string}[]}
+ * @returns {{locker: string, id: string, title: string, username: string | null, logins?: {value: string, label: string | null}[], vault?: string, alias?: string}[]}
  */
 export function sanitizeEntries(entries) {
   if (!Array.isArray(entries)) return [];
@@ -58,7 +111,8 @@ export function sanitizeEntries(entries) {
     const where = vaultOf(e);
     if (where === undefined) continue;
     const username = typeof e.username === 'string' ? e.username : null;
-    out.push({ locker: e.locker, id: e.id, title: e.title, username, ...(where ?? {}) });
+    const logins = sanitizeLogins(e.logins, username);
+    out.push({ locker: e.locker, id: e.id, title: e.title, username, ...(logins.length > 0 ? { logins } : {}), ...(where ?? {}) });
   }
   return out;
 }
@@ -150,14 +204,15 @@ export function folderPaths(folders) {
 }
 
 /**
- * Whether a login with this user name already exists among `entries` (the extension does not
- * replace a saved password: that is done in the application).
- * @param {{username: string | null}[]} entries
+ * Whether a login with this user name already exists among `entries`, as the main login or
+ * another one of a secret (the extension does not replace a saved password: that is done in
+ * the application).
+ * @param {{username: string | null, logins?: {value: string}[]}[]} entries
  * @param {string | null} username
  */
 export function alreadySaved(entries, username) {
   const u = username ?? null;
-  return entries.some((e) => (e.username ?? null) === u);
+  return entries.some((e) => (e.username ?? null) === u || (e.logins ?? []).some((l) => l.value === u));
 }
 
 /**

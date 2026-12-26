@@ -5,6 +5,7 @@
 
 import {
   api,
+  fieldKindForTab,
   fillForTab,
   generate,
   listForTab,
@@ -17,9 +18,9 @@ import {
   useGeneratedForTab,
 } from './lib/actions.js';
 import { bindDestination } from './lib/destination.js';
-import { choices, entryRow, matches, moveWithArrows } from './lib/rows.js';
+import { choices, entryRow, matches, moveWithArrows, unfoldWithArrows } from './lib/rows.js';
 import { fillWith, formatList, localizePage, plural, t } from './lib/i18n.js';
-import { messageFor } from './lib/decide.js';
+import { loginsOf, messageFor, proposedLogin } from './lib/decide.js';
 import { createGuard } from './lib/guard.js';
 import { disable, enable, markOffered, modeOn, permissionGranted, readState, reconcile, requestMode, signalSupported } from './lib/modes.js';
 
@@ -50,6 +51,8 @@ const opening = Promise.race([
 ]).then((reply) => guard.opened(reply));
 /** The logins of the page, as last listed. */
 let entries = [];
+/** What the user name field of the page asks for: `email`, `tel` or null (ADR 0107 § 4). */
+let fieldKind = null;
 /** Whether the login is being filled: a second Enter does not ask for it twice. */
 let filling = false;
 /** The row chosen: the one with the focus, or the first match while one types. */
@@ -163,26 +166,41 @@ function showKeys() {
   show('keys', view() === 'home' && !$('logins').hidden);
 }
 
-async function fill(entry) {
+async function fill(entry, login) {
   if (filling || guard.blocked()) return;
   filling = true;
-  const r = await fillForTab(tab, entry);
+  const r = await fillForTab(tab, entry, login);
   filling = false;
   if (r.ok) window.close();
   else say(r.error);
 }
 
+/**
+ * The login shown on the row of `entry`, the one a click fills: the one the page's field asks
+ * for, or the one found by what is typed when nothing else on the row matches it.
+ */
+function shownLogin(entry, query) {
+  const proposed = proposedLogin(entry, fieldKind);
+  if (query === '' || matches(query, [entry.title, proposed, entry.alias])) return proposed;
+  return loginsOf(entry).find((l) => matches(query, [entry.title, l.value, entry.alias]))?.value ?? proposed;
+}
+
 /** The logins that match what is typed; the first one is chosen. */
 function renderEntries() {
   const query = $('search').value.trim();
-  const found = entries.filter((e) => matches(query, [e.title, e.username, e.alias]));
+  const found = entries.filter((e) => matches(query, [e.title, ...loginsOf(e).map((l) => l.value), e.alias]));
   $('entries').replaceChildren(
     ...found.map((e) => {
       // The site is known: the account is what tells two logins apart.
-      const lines = e.username ? [e.title] : [];
+      const login = shownLogin(e, query);
+      const lines = login ? [e.title] : [];
       // With several vaults, every login says which vault it comes from.
       if (e.alias && vaults.length > 1) lines.push(t('entry_vault', e.alias));
-      return entryRow({ name: e.username || e.title, lines, action: t('fill'), key: t('key_enter') }, () => fill(e));
+      const fills = { action: t('fill'), key: t('key_enter') };
+      const others = loginsOf(e).filter((l) => l.value !== login);
+      const items = others.map((l) => entryRow({ name: l.value, lines: l.label ? [l.label] : [], ...fills }, () => fill(e, l.value)));
+      const more = items.length > 0 ? { label: plural('other_logins', items.length, items.length, e.title), items } : undefined;
+      return entryRow({ name: login || e.title, lines, ...fills, more }, () => fill(e, login));
     }),
   );
   show('no-match', entries.length > 0 && found.length === 0);
@@ -319,6 +337,8 @@ async function refresh({ first = false } = {}) {
   show('lock');
   show('propose-row');
   entries = r.entries;
+  // Only a secret with several logins needs to know what the page asks for.
+  fieldKind = entries.some((e) => e.logins) ? await fieldKindForTab(tab) : null;
   const some = entries.length > 0;
   // With logins, the search field takes the place of the name and of the state.
   show('search-field', some);
@@ -454,6 +474,7 @@ function onKey(ev) {
     return;
   }
   moveWithArrows(ev, chosen);
+  unfoldWithArrows(ev);
   // A letter typed on a row goes to the search field.
   if (ev.key.length === 1 && ev.key !== ' ' && !ev.ctrlKey && !ev.metaKey && !$('search-field').hidden) $('search').focus();
 }

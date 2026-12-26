@@ -4,6 +4,7 @@
   « Clés d'accès ») et par l'ADR 0104 (mode « Signal dans les pages »), tous deux désactivés
   par défaut
 - Date : 2026-11-15
+- Précisé par : ADR 0107, § 1 et § 7 (plusieurs identifiants par secret)
 
 ## Contexte
 
@@ -49,6 +50,8 @@ le coffre, et la comparaison de domaine aurait été faite par le client.
 7. **Enregistrement sur demande** : l'extension lit l'identifiant saisi dans la page quand
    l'utilisateur clique sur « Enregistrer », le montre, et l'enregistre après confirmation,
    sauf s'il existe déjà pour cette origine (pas de remplacement depuis l'extension).
+   *ADR 0107* : « existe déjà » vaut pour tout identifiant d'un secret, pas seulement le
+   principal.
 8. **Hôte natif sans état**, lancé par le navigateur pour chaque message ; une connexion au
    noyau par lancement ; il ne se durcit qu'après un `Status` accepté (piège de l'étape 6 :
    un processus non vidable masque son exécutable au noyau sous Linux).

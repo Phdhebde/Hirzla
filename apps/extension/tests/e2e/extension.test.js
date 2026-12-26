@@ -66,6 +66,12 @@ function route(url) {
     'http://bank.test/signal': pages('signal.html'),
     'https://shop.test/signal': pages('signal.html'),
     'https://shop.test/signup': pages('signup.html'),
+    // The same form, whose user name field asks for something else.
+    'https://multi.test/text': login,
+    'https://multi.test/email': login.replace('type="text" autocomplete="username"', 'type="email"'),
+    'https://multi.test/tel': login.replace('autocomplete="username"', 'autocomplete="section-a TEL"'),
+    // Far below the fold: proposing a login must not scroll the page.
+    'https://multi.test/below': login.replace('type="text" autocomplete="username"', 'type="email"').replace('<form', '<div style="height:3000px"></div><form'),
     'https://forge.test/passkey': pages('passkey.html'),
     'https://login.forge.test/passkey': pages('passkey.html'),
   };
@@ -192,7 +198,7 @@ after(async () => {
     const log = fs.existsSync(path.join(tmp, 'core.log')) ? fs.readFileSync(path.join(tmp, 'core.log'), 'utf8') : '';
     fs.rmSync(tmp, { recursive: true, force: true });
     // The core's log never holds the master password, the secret, or the sites visited.
-    for (const s of [MASTER, SECRET, 'bank.test', 'max']) {
+    for (const s of [MASTER, SECRET, MULTI.secret, MULTI.phone, 'bank.test', 'max']) {
       assert.ok(!log.includes(s), `${s} in the core log`);
     }
   }
@@ -333,6 +339,100 @@ test('generator: saved for its exact origin first, then filled into the page', a
   );
   // Not offered anywhere else.
   assert.deepEqual((await action('listForTab', (await open('https://bank.test/login')).url)).entries.length, 1);
+  await page.close();
+});
+
+const MULTI = { main: 'max', phone: '+33 6 12 34 56 78', mail: 'max@multi.test', secret: 'Secret-Multi-58d1c2' };
+
+/** The popup itself, on the tab showing `url`: only the choice of the active tab is replaced. */
+async function popupOn(url) {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 380, height: 600 });
+  await popup.addInitScript((u) => {
+    const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = async (q) => (q.active ? (await query({})).filter((t) => t.url === u) : query(q));
+    window.close = () => {
+      document.body.dataset.closed = 'yes';
+    };
+  }, url);
+  await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup.locator('#entries button.entry').first().waitFor();
+  if (process.env.HIRZLA_SHOTS) await popup.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, `${new URL(url).pathname.slice(1)}.png`) });
+  return popup;
+}
+
+test('several logins: the one the field asks for is shown, then filled', async () => {
+  let set = hirzla(['set', 'Multi', '--identifiant', MULTI.main, '--url', 'https://multi.test/text'], MULTI.secret);
+  assert.equal(set.status, 0, set.stderr);
+  set = hirzla(['set', 'Multi', '--autre-identifiant', MULTI.phone, '--autre-identifiant', MULTI.mail]);
+  assert.equal(set.status, 0, set.stderr);
+  for (const [name, login] of [['text', MULTI.main], ['email', MULTI.mail], ['tel', MULTI.phone], ['below', MULTI.mail]]) {
+    const { page, url } = await open(`https://multi.test/${name}`);
+    const popup = await popupOn(url);
+    assert.equal(await popup.locator('#entries > li > .entry .title').textContent(), login, name);
+    // Looking at the field moved nothing and filled nothing.
+    assert.equal(await page.evaluate(() => window.scrollY), 0, name);
+    assert.deepEqual(await values(page), { user: '', pass: '' }, name);
+    await popup.locator('#entries > li > .entry').click();
+    await popup.locator('body[data-closed]').waitFor();
+    assert.deepEqual(await values(page), { user: login, pass: MULTI.secret }, name);
+    await popup.close();
+    await page.close();
+  }
+});
+
+test('several logins: another one is chosen, by click, keys or search', async () => {
+  const { page, url } = await open('https://multi.test/email');
+  let popup = await popupOn(url);
+  const more = popup.locator('#entries .more');
+  const others = popup.locator('#entries li ul .entry .title');
+  assert.match(await more.getAttribute('aria-label'), /^2 .* Multi$/);
+  assert.equal(await others.first().isVisible(), false);
+  await more.click();
+  assert.equal(await more.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(await others.allTextContents(), [MULTI.main, MULTI.phone]);
+  if (process.env.HIRZLA_SHOTS) await popup.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, 'unfolded.png') });
+  await others.nth(1).click();
+  await popup.locator('body[data-closed]').waitFor();
+  assert.deepEqual(await values(page), { user: MULTI.phone, pass: MULTI.secret });
+  await popup.close();
+
+  // Keys: Right unfolds, Down goes to the first other login, Left folds, Enter fills.
+  popup = await popupOn(url);
+  await popup.keyboard.press('ArrowRight');
+  await popup.keyboard.press('ArrowDown');
+  await popup.keyboard.press('ArrowLeft');
+  assert.equal(await popup.locator('#entries .more').getAttribute('aria-expanded'), 'false');
+  await popup.keyboard.press('ArrowRight');
+  await popup.keyboard.press('ArrowDown');
+  await popup.keyboard.press('Enter');
+  await popup.locator('body[data-closed]').waitFor();
+  assert.deepEqual(await values(page), { user: MULTI.main, pass: MULTI.secret });
+  await popup.close();
+
+  // The search finds a login that was not proposed, and shows it.
+  popup = await popupOn(url);
+  await popup.locator('#search').fill('12 34');
+  assert.equal(await popup.locator('#entries > li > .entry .title').textContent(), MULTI.phone);
+  await popup.close();
+  await page.close();
+});
+
+test('several logins: no value the secret does not hold, no duplicate saved', async () => {
+  const { page, url } = await open('https://multi.test/text');
+  const [entry] = (await action('listForTab', url)).entries;
+  for (const wanted of ['max@evil.test', 'MAX', '']) {
+    const r = await action('fillForTab', url, entry, wanted);
+    assert.deepEqual(r, { ok: false, error: wanted === '' ? 'invalid_input' : 'not_found' }, wanted);
+  }
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  for (const username of [MULTI.main, MULTI.phone, MULTI.mail]) {
+    const saved = await extPage.evaluate(
+      async (username) => (await import('./lib/actions.js')).saveLogin('https://multi.test', { username, password: 'x' }),
+      username,
+    );
+    assert.deepEqual(saved, { ok: false, error: 'exists' }, username);
+  }
   await page.close();
 });
 

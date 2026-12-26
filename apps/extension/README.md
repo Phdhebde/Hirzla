@@ -17,7 +17,7 @@ extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 
 
 | Élément | Chemin | Rôle | Ce qu'il voit |
 | --- | --- | --- | --- |
-| Extension | `apps/extension/src` | Fenêtre (popup), injection dans la page à la demande | L'origine de l'onglet ; la liste des identifiants de cette origine (titre, nom d'utilisateur) ; le mot de passe choisi, le temps de le remettre à la page |
+| Extension | `apps/extension/src` | Fenêtre (popup), injection dans la page à la demande | L'origine de l'onglet ; la liste des identifiants de cette origine (titre, nom d'utilisateur, autres identifiants du même secret et leur étiquette) ; le mot de passe choisi, le temps de le remettre à la page |
 | Hôte natif | `apps/native-host` (`hirzla-native-host`) | Traduit le JSON en requêtes de l'API locale | La même chose, le temps d'une requête ; aucune clé, aucun état, aucun journal |
 | Noyau | `crates/hirzla-core` | Décide : origine `https` exacte, profil navigateur | Tout le coffre |
 
@@ -56,6 +56,7 @@ fenêtre dit pourquoi.
 | Injection dans le cadre principal seulement (`frameIds: [0]`) ; la page confirme être le document de premier niveau de cette origine | Extension, puis la fonction injectée |
 | Aucun cadre n'est rempli, même de la même origine | Extension (la fonction injectée ne parcourt que le document principal) |
 | Le champ de mot de passe est visible : affiché, `visibility: visible`, opacité cumulée ≥ 0,5, au moins 8 × 8 px, dans la page, non rogné (`clip`, `clip-path`), au premier plan en son centre (seule son étiquette peut le recouvrir), actif et modifiable | Fonction injectée |
+| Secret à plusieurs identifiants (ADR 0107) : à l'ouverture de la fenêtre, lecture du **type** du champ d'identifiant (mail, téléphone), sans lire sa valeur, l'écrire ni faire défiler la page. L'identifiant proposé est affiché avant le clic, et c'est lui qui est rempli, même si la page change ensuite | Fonction injectée, fenêtre |
 | Le champ d'identifiant n'est rempli que s'il est visible, dans le même formulaire, avant le mot de passe | Fonction injectée |
 
 **Pourquoi la vérification d'origine est faite à trois endroits.** Le noyau est le seul
@@ -128,13 +129,16 @@ d'un autre type : `bad_request` (ADR 0027).
 | Requête | Réponse | Requête(s) au noyau |
 | --- | --- | --- |
 | `{"type":"status"}` | `{"ok":true,"state":"absent"\|"locked"\|"unlocked"}` | `Status` |
-| `{"type":"match","origin":O}` | `{"ok":true,"entries":[{"locker","id","title","username"?}],"truncated":bool}` | `Match` |
-| `{"type":"fill","origin":O,"locker":L,"id":I}` | `{"ok":true,"username"?,"password"}` | `Fill` |
+| `{"type":"match","origin":O}` | `{"ok":true,"entries":[{"locker","id","title","username"?,"logins"?:[{"value","label"?}]}],"truncated":bool}` | `Match`, avec les autres identifiants (v24, `api-locale.md` § 31) ; sans eux si le noyau est plus ancien |
+| `{"type":"fill","origin":O,"locker":L,"id":I,"login"?}` | `{"ok":true,"username"?,"password"}` | `Fill` ; `login` nomme un des identifiants du secret, le principal sans lui ; `not_found` si le secret ne le contient pas |
 | `{"type":"save","origin":O,"password":P,"username"?,"title"?,"locker"?,"folder"?}` | `{"ok":true}` | `Create` (type mot de passe, URL = `O`, casier personnel, titre par défaut : l'hôte) ; avec `locker` (et `folder`), `CreateIn` (v19, `api-locale.md` § 28) |
 | `{"type":"targets"}` | `{"ok":true,"lockers":[{"locker","name","personal","folders":[{"folder","name","parent"?}]}]}` | `SaveTargets` (v19) : casiers où le poste écrit, et leurs dossiers |
 | `{"type":"generate","length"?:8..128,"symbols"?:bool}` | `{"ok":true,"password"}` | `Generate` (20 caractères, toutes classes par défaut) |
 | `{"type":"lock"}` | `{"ok":true}` | `Lock` |
 | `{"type":"show"}` | `{"ok":true}`, ou `no_app` si aucune application n'écoute | `ShowApp` (ADR 0071) : l'hôte ne lance aucun exécutable |
+
+`logins` prend la place qui reste dans la réponse : un secret aux identifiants trop longs est
+donné sans eux, jamais retiré de la liste.
 
 **Plusieurs coffres** (ADR 0085, `docs/api-locale.md` § 25.11). Quand le registre des
 coffres du poste est utilisé :

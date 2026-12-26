@@ -3,6 +3,7 @@
 
 use hirzla_core::proto::{ErrorCode, ErrorReply, StatusInfo};
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
+use hirzla_vault::secret::Login;
 
 use super::*;
 
@@ -86,6 +87,14 @@ fn malformed_messages_never_reach_the_core() {
         ),
         (
             r#"{"type":"fill","origin":"https://bank.example","locker":"01010101010101010101010101010101"}"#,
+            "bad_request",
+        ),
+        (
+            r#"{"type":"fill","origin":"https://bank.example","locker":"01010101010101010101010101010101","id":"02020202020202020202020202020202","login":""}"#,
+            "invalid_input",
+        ),
+        (
+            r#"{"type":"fill","origin":"https://bank.example","locker":"01010101010101010101010101010101","id":"02020202020202020202020202020202","login":1}"#,
             "bad_request",
         ),
         (
@@ -198,6 +207,126 @@ fn match_lists_index_data_only() {
     );
     match &fake.seen[..] {
         [Request::Match { origin, .. }] => assert_eq!(origin, "https://bank.example"),
+        other => panic!("{other:?}"),
+    }
+}
+
+fn entry(title: &str, logins: Vec<Login>) -> ListEntry {
+    ListEntry {
+        locker: [1; 16],
+        id: [2; 16],
+        secret_type: 1,
+        title: z(title),
+        username: Some(z("max")),
+        hosts: vec!["bank.example".into()],
+        tags: vec![],
+        favorite: false,
+        state: 0,
+        logins,
+    }
+}
+
+const MATCH: &str = r#"{"type":"match","origin":"https://bank.example"}"#;
+
+/// ADR 0107 § 4: the other logins of a secret, with their label.
+#[test]
+fn match_gives_the_other_logins() {
+    let logins = vec![
+        Login {
+            value: z("+33 6 12 34 56 78"),
+            label: Some(z("téléphone")),
+        },
+        Login {
+            value: z("max@bank.example"),
+            label: None,
+        },
+    ];
+    let mut fake = Fake {
+        reply: Some(Ok(Reply::Matches(vec![entry("Banque", logins)]))),
+        ..Fake::default()
+    };
+    assert_eq!(
+        run(&mut fake, MATCH),
+        format!(
+            r#"{{"ok":true,"entries":[{{"locker":"{LOCKER}","id":"{ID}","title":"Banque","username":"max","logins":[{{"value":"+33 6 12 34 56 78","label":"téléphone"}},{{"value":"max@bank.example"}}]}}],"truncated":false}}"#
+        )
+    );
+    assert!(matches!(
+        fake.seen[..],
+        [Request::Match { logins: true, .. }]
+    ));
+}
+
+/// Too many logins to fit in one message: every entry is still listed.
+#[test]
+fn the_other_logins_never_hide_an_entry() {
+    let many = || {
+        (0..64)
+            .map(|i| Login {
+                value: z(&format!("{i:02}{}", "<".repeat(1022))),
+                label: Some(z(&"<".repeat(128))),
+            })
+            .collect()
+    };
+    let entries = (0..8).map(|i| entry(&format!("E{i}"), many())).collect();
+    let mut fake = Fake {
+        reply: Some(Ok(Reply::Matches(entries))),
+        ..Fake::default()
+    };
+    let out = run(&mut fake, MATCH);
+    assert!(out.len() <= MAX_REPLY);
+    assert!(out.contains(r#""title":"E7""#) && out.contains(r#""truncated":false"#));
+    let listed = out.matches(r#""logins":["#).count();
+    assert!((1..8).contains(&listed), "{listed}");
+}
+
+/// A core that does not know the other logins is asked again without them.
+#[test]
+fn an_older_core_still_answers_match() {
+    struct Older(Vec<bool>);
+    impl CoreLink for Older {
+        fn call(&mut self, request: &Request) -> Result<Reply, ClientError> {
+            let Request::Match { logins, .. } = request else {
+                panic!("{request:?}")
+            };
+            self.0.push(*logins);
+            if *logins {
+                return Err(ClientError::Refused(ErrorReply::new(
+                    ErrorCode::UnsupportedVersion,
+                )));
+            }
+            Ok(Reply::Matches(vec![entry("Banque", Vec::new())]))
+        }
+
+        fn call_passkey(
+            &mut self,
+            _: &PasskeyRequest,
+        ) -> Result<Result<PasskeyReply, PasskeyCode>, ClientError> {
+            Err(ClientError::NotRunning)
+        }
+    }
+    let mut core = Older(Vec::new());
+    let out = respond(&mut core, MATCH.as_bytes());
+    assert!(out.contains(r#""username":"max""#) && !out.contains("logins"));
+    assert_eq!(core.0, [true, false]);
+}
+
+/// The login wanted goes to the core as is; the core decides whether the secret holds it.
+#[test]
+fn fill_names_the_login_wanted() {
+    let mut fake = Fake {
+        reply: Some(Err(ErrorReply::new(ErrorCode::NotFound))),
+        ..Fake::default()
+    };
+    let out = run(
+        &mut fake,
+        &format!(
+            r#"{{"type":"fill","origin":"https://bank.example","locker":"{LOCKER}","id":"{ID}","login":"max@bank.example"}}"#
+        ),
+    );
+    assert_eq!(out, r#"{"ok":false,"error":"not_found"}"#);
+    match &fake.seen[..] {
+        [Request::Fill { login: Some(l), .. }] => assert_eq!(l.as_str(), "max@bank.example"),
         other => panic!("{other:?}"),
     }
 }

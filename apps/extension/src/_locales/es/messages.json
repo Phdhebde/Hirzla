@@ -488,5 +488,33 @@
   "passkey_error_generic": {
     "message": "La solicitud no se ha completado.",
     "description": "Passkey error with another code."
+  },
+  "other_logins_one": {
+    "message": "Otro usuario para $title$: $count$",
+    "description": "Button that unfolds the other logins of one secret (one or, in French, zero): their number and the title of the secret.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      },
+      "title": {
+        "content": "$2",
+        "example": "bank.example"
+      }
+    }
+  },
+  "other_logins_other": {
+    "message": "Otros usuarios para $title$: $count$",
+    "description": "Button that unfolds the other logins of one secret (several): their number and the title of the secret.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      },
+      "title": {
+        "content": "$2",
+        "example": "bank.example"
+      }
+    }
   }
 }
