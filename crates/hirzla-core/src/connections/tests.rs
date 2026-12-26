@@ -116,6 +116,7 @@ fn list(c: &mut Core, query: Option<&str>) -> Vec<ListEntry> {
         .handle(Request::List {
             query: query.map(z),
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     {

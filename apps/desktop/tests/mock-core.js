@@ -11,7 +11,7 @@
   const C = "c4a9e2f07d1b5c3e8a6f0b2d4e6a8c0f";
   const entries = [
     { locker: L, id: id(1), kind: "password", title: "Banque Populaire", username: "m.durand", hosts: ["banquepopulaire.fr"], tags: ["finances"], favorite: true, trash: false },
-    { locker: L, id: id(2), kind: "password", title: "Messagerie Proton", username: "marie.durand@proton.me", hosts: ["account.proton.me"], tags: [], favorite: true, trash: false },
+    { locker: L, id: id(2), kind: "password", title: "Messagerie Proton", username: "marie.durand@proton.me", logins: [{ value: "06 12 34 56 78", label: "téléphone" }, { value: "m.durand", label: null }], hosts: ["account.proton.me"], tags: [], favorite: true, trash: false },
     { locker: L, id: id(3), kind: "note", title: "Codes de secours GitLab", username: null, hosts: [], tags: ["secours"], favorite: false, trash: false },
     { locker: L, id: id(4), kind: "password", title: "Impots.gouv.fr", username: "1 23 45 678 901 234", hosts: ["impots.gouv.fr"], tags: ["administration"], favorite: false, trash: false },
     { locker: L, id: id(5), kind: "password", title: "Routeur de la maison", username: "admin", hosts: ["192.168.1.1"], tags: ["réseau"], favorite: false, trash: false },
@@ -286,9 +286,10 @@ const S = Object.assign(
     },
     lock: () => { state = "locked"; },
     list_secrets: (a) => {
+      for (const e of entries) e.logins ??= [];
       if (state !== "unlocked") return refuse("locked", "Le coffre est verrouillé.");
       const q = (a.query || "").toLowerCase();
-      const hit = (e) => !q || [e.title, e.username || "", ...e.hosts, ...e.tags].some((t) => t.toLowerCase().includes(q));
+      const hit = (e) => !q || [e.title, e.username || "", ...e.logins.map((l) => l.value), ...e.hosts, ...e.tags].some((t) => t.toLowerCase().includes(q));
       const lockers = lockerList();
       const shown = (e) => lockers.some((l) => l.id === e.locker);
       const found = entries.filter((e) => shown(e) && (a.trash || !e.trash) && hit(e));
@@ -302,8 +303,9 @@ const S = Object.assign(
       return values[a.field] || "";
     },
     copy_field: () => 30,
+    copy_login: () => 30,
     create_secret: (a) => {
-      const e = { locker: a.secret.locker || L, id: id(entries.length + 1), kind: a.secret.kind, title: a.secret.title, username: a.secret.username || null, hosts: [], tags: a.secret.tags || [], favorite: !!a.secret.favorite, trash: false };
+      const e = { locker: a.secret.locker || L, id: id(entries.length + 1), kind: a.secret.kind, title: a.secret.title, username: a.secret.username || null, logins: a.secret.logins || [], hosts: [], tags: a.secret.tags || [], favorite: !!a.secret.favorite, trash: false };
       entries.push(e);
       return { locker: e.locker, id: e.id };
     },
@@ -317,6 +319,9 @@ const S = Object.assign(
         for (const k of a.changes.clear || []) f.delete(k);
         changedFields.set(e.id, [...f]);
         const c = a.changes;
+        if (c.username) e.username = c.username;
+        const gone = (l) => (c.remove_logins || []).some((x) => x.value === l.value && x.label === l.label);
+        e.logins = e.logins.filter((l) => !gone(l)).concat(c.add_logins || []);
         if (c.add_urls || c.remove_urls) {
           const urls = urlsOf(e).filter((u) => !(c.remove_urls || []).includes(u)).concat(c.add_urls || []);
           urlsById.set(e.id, urls);

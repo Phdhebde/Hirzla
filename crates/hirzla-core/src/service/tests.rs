@@ -7,7 +7,7 @@ use hirzla_vault::secret::SecretType;
 
 use super::*;
 use crate::generator::{Profile, Spec};
-use crate::proto::{classes, SetChanges};
+use crate::proto::{classes, Op, SetChanges};
 use crate::test_support::{hardening, tempdir, z, Sink, PASSWORD};
 
 const SECRET: &str = "S3cr3t-Valeur-Unique-7f1c";
@@ -97,7 +97,8 @@ fn life_cycle_and_log_hygiene() {
     assert_eq!(
         code(c.handle(Request::List {
             query: None,
-            include_trash: false
+            include_trash: false,
+            logins: false
         })),
         ErrorCode::NoVault
     );
@@ -152,6 +153,7 @@ fn life_cycle_and_log_hygiene() {
         .handle(Request::List {
             query: Some(z("github")),
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     {
@@ -211,6 +213,7 @@ fn life_cycle_and_log_hygiene() {
         .handle(Request::List {
             query: None,
             include_trash: true,
+            logins: false,
         })
         .unwrap()
     {
@@ -392,6 +395,7 @@ fn matches(c: &mut Core, origin: &str) -> Vec<String> {
     match c
         .handle(Request::Match {
             origin: origin.into(),
+            logins: false,
         })
         .unwrap()
     {
@@ -405,6 +409,7 @@ fn fill(c: &mut Core, (locker, id): (Id16, Id16), origin: &str) -> Result<Reply,
         locker,
         id,
         origin: origin.into(),
+        login: None,
     })
 }
 
@@ -416,7 +421,8 @@ fn origin_operations_are_exact() {
     let origin = "https://bank.example";
     assert_eq!(
         code(c.handle(Request::Match {
-            origin: origin.into()
+            origin: origin.into(),
+            logins: false
         })),
         ErrorCode::NoVault
     );
@@ -464,6 +470,7 @@ fn origin_operations_are_exact() {
     match c
         .handle(Request::Match {
             origin: origin.into(),
+            logins: false,
         })
         .unwrap()
     {
@@ -497,7 +504,10 @@ fn origin_operations_are_exact() {
         "https://Bank.example",
     ] {
         assert_eq!(
-            code(c.handle(Request::Match { origin: o.into() })),
+            code(c.handle(Request::Match {
+                origin: o.into(),
+                logins: false
+            })),
             ErrorCode::InvalidInput,
             "{o}"
         );
@@ -663,6 +673,7 @@ fn urls_and_tags_are_read_and_changed() {
         .handle(Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     {
@@ -784,7 +795,13 @@ fn apps_of(c: &mut Core, selector: &Selector) -> Vec<AppLink> {
 }
 
 fn matches_app(c: &mut Core, app: &AppLink) -> Vec<ListEntry> {
-    match c.handle(Request::MatchApp { app: app.clone() }).unwrap() {
+    match c
+        .handle(Request::MatchApp {
+            app: app.clone(),
+            logins: false,
+        })
+        .unwrap()
+    {
         Reply::Matches(e) => e,
         _ => panic!(),
     }
@@ -795,6 +812,7 @@ fn fill_app(c: &mut Core, (locker, id): (Id16, Id16), app: &AppLink) -> Result<R
         locker,
         id,
         app: app.clone(),
+        login: None,
     })
 }
 
@@ -818,7 +836,8 @@ fn application_links_are_exact() {
     let instagram = app("com.instagram.android", 0xa1);
     assert_eq!(
         code(c.handle(Request::MatchApp {
-            app: instagram.clone()
+            app: instagram.clone(),
+            logins: false
         })),
         ErrorCode::NoVault
     );
@@ -946,7 +965,8 @@ fn application_links_are_exact() {
     c.handle(Request::Lock).unwrap();
     assert_eq!(
         code(c.handle(Request::MatchApp {
-            app: instagram.clone()
+            app: instagram.clone(),
+            logins: false
         })),
         ErrorCode::Locked
     );
@@ -1101,6 +1121,7 @@ fn a_core_refuses_a_vault_that_is_not_the_one_expected() {
         code(c.handle(Request::List {
             query: None,
             include_trash: false,
+            logins: false
         })),
         ErrorCode::Locked
     );
@@ -1191,4 +1212,239 @@ fn erase_deletes_the_vault_on_a_fresh_proof_only() {
         assert!(!log.contains(leak));
     }
     assert!(!log.contains(&*path.to_string_lossy()));
+}
+
+// -----------------------------------------------------------------------------------------
+// Other logins (version 24, ADR 0107)
+// -----------------------------------------------------------------------------------------
+
+fn logins_update(
+    selector: &Selector,
+    main: Option<&str>,
+    add: &[Login],
+    remove: &[Login],
+) -> Request {
+    Request::Update {
+        selector: selector.clone(),
+        set: main
+            .map(|m| (Field::Username, ApiValue::Text(z(m))))
+            .into_iter()
+            .collect(),
+        clear: vec![],
+        sets: SetChanges {
+            add_logins: add.to_vec(),
+            remove_logins: remove.to_vec(),
+            ..SetChanges::default()
+        },
+    }
+}
+
+/// One account with a user name, a mail address and a phone number: found by each, given to
+/// its site only, filled with the one that was asked for.
+#[test]
+fn a_secret_answers_to_each_of_its_logins() {
+    let dir = tempdir();
+    let (mut c, sink) = core(dir.path(), None);
+    c.handle(Request::Init {
+        password: z(PASSWORD),
+        kdf: floor(),
+    })
+    .unwrap();
+    let origin = "https://bank.example";
+    let bank = create_for(&mut c, "Banque", SecretType::Password, &[origin]);
+    let note = create_for(&mut c, "Note", SecretType::Note, &[]);
+    let sel = |(locker, id): (Id16, Id16)| Selector::Id { locker, id };
+    let phone = Login::new("+33 6 12 34 56 78", Some("téléphone"));
+    let mail = Login::new("max@bank.example", None);
+    assert_eq!(c.vault().unwrap().format_version(), 3);
+    let both = [phone.clone(), mail.clone()];
+    c.handle(logins_update(&sel(bank), None, &both, &[]))
+        .unwrap();
+    assert_eq!(c.vault().unwrap().format_version(), 7);
+
+    let read = |c: &mut Core, s: Selector| match c.handle(Request::ReadLogins { selector: s }) {
+        Ok(Reply::Logins(l)) => l,
+        other => panic!("unexpected {other:?}"),
+    };
+    assert!(read(&mut c, sel(bank)) == [mail.clone(), phone.clone()]);
+    assert!(read(&mut c, sel(note)).is_empty());
+
+    // Found by its phone number, not by its label. Given only to who asks.
+    let list = |c: &mut Core, q: &str, logins| match c.handle(Request::List {
+        query: Some(z(q)),
+        include_trash: false,
+        logins,
+    }) {
+        Ok(Reply::List { entries, .. }) => entries,
+        other => panic!("unexpected {other:?}"),
+    };
+    assert!(list(&mut c, "téléphone", true).is_empty());
+    let found = list(&mut c, "12 34", true);
+    assert_eq!(found.len(), 1);
+    assert!(found[0].logins == [mail.clone(), phone.clone()]);
+    assert!(list(&mut c, "12 34", false)[0].logins.is_empty());
+    let at = |c: &mut Core, origin: &str, logins| match c.handle(Request::Match {
+        origin: origin.into(),
+        logins,
+    }) {
+        Ok(Reply::Matches(e)) => e,
+        other => panic!("unexpected {other:?}"),
+    };
+    assert!(at(&mut c, origin, true)[0].logins == [mail.clone(), phone.clone()]);
+    assert!(at(&mut c, origin, false)[0].logins.is_empty());
+    assert!(at(&mut c, "https://other.example", true).is_empty());
+
+    // Filled with the login asked for, the main one by default.
+    let fill_as = |c: &mut Core, origin: &str, login: Option<&str>| {
+        let r = c.handle(Request::Fill {
+            locker: bank.0,
+            id: bank.1,
+            origin: origin.into(),
+            login: login.map(z),
+        });
+        match r {
+            Ok(Reply::Filled { username, .. }) => Ok(username.unwrap().to_string()),
+            Ok(other) => panic!("unexpected {other:?}"),
+            Err(e) => Err(e.code),
+        }
+    };
+    assert_eq!(fill_as(&mut c, origin, None).unwrap(), "max");
+    for l in ["max", phone.value.as_str(), mail.value.as_str()] {
+        assert_eq!(fill_as(&mut c, origin, Some(l)).unwrap(), l);
+    }
+    // Not a login of the secret, its label, almost one of them, or another origin.
+    for l in ["eve", "téléphone", "MAX", "+33 6 12 34 56 7"] {
+        assert_eq!(fill_as(&mut c, origin, Some(l)), Err(ErrorCode::NotFound));
+    }
+    let other = "https://other.example";
+    assert_eq!(
+        fill_as(&mut c, other, Some(&phone.value)),
+        Err(ErrorCode::NotFound)
+    );
+
+    // Another main login, in one version; then one is removed.
+    let max = Login::new("max", None);
+    let swap = logins_update(
+        &sel(bank),
+        Some(&mail.value),
+        std::slice::from_ref(&max),
+        std::slice::from_ref(&mail),
+    );
+    c.handle(swap).unwrap();
+    assert_eq!(fill_as(&mut c, origin, None).unwrap(), mail.value.as_str());
+    assert!(read(&mut c, sel(bank)) == [max.clone(), phone.clone()]);
+    c.handle(logins_update(
+        &sel(bank),
+        None,
+        &[],
+        std::slice::from_ref(&phone),
+    ))
+    .unwrap();
+    assert!(read(&mut c, sel(bank)) == [max.clone()]);
+    assert_eq!(
+        fill_as(&mut c, origin, Some(&phone.value)),
+        Err(ErrorCode::NotFound)
+    );
+
+    // Refused: a login already there, the main one, another type, a ninth.
+    let nine: Vec<Login> = (0..9).map(|i| Login::new(&format!("p{i}"), None)).collect();
+    for (target, add) in [
+        (bank, vec![max]),
+        (bank, vec![mail]),
+        (note, vec![phone.clone()]),
+        (bank, nine),
+    ] {
+        assert_eq!(
+            code(c.handle(logins_update(&sel(target), None, &add, &[]))),
+            ErrorCode::InvalidInput
+        );
+    }
+    let log = sink.text();
+    assert!(!log.contains("34 56") && !log.contains("max@"));
+}
+
+#[test]
+fn a_secret_is_created_with_several_logins() {
+    let dir = tempdir();
+    let (mut c, _sink) = core(dir.path(), None);
+    c.handle(Request::Init {
+        password: z(PASSWORD),
+        kdf: floor(),
+    })
+    .unwrap();
+    let locker = c.vault().unwrap().personal_locker();
+    let mut create = |secret_type, logins: Vec<Login>| {
+        c.handle(Request::CreateIn {
+            locker,
+            folder: None,
+            secret_type,
+            fields: vec![
+                (Field::Title, ApiValue::Text(z("Boutique"))),
+                (Field::Username, ApiValue::Text(z("max"))),
+            ],
+            urls: vec![],
+            tags: vec![],
+            logins,
+        })
+    };
+    let mail = Login::new("max@shop.example", None);
+    let main = Login::new("max", Some("pseudo"));
+    assert_eq!(
+        code(create(SecretType::Password, vec![mail.clone(), main])),
+        ErrorCode::InvalidInput
+    );
+    let Ok(Reply::Created { id, .. }) = create(SecretType::Password, vec![mail.clone()]) else {
+        panic!("created expected");
+    };
+    assert!(c.vault().unwrap().read_secret(locker, id).unwrap().logins() == [mail]);
+}
+
+/// Two readable versions of a shared secret whose merge passes what a reader takes: every
+/// reply that carries the logins can still be decoded.
+#[test]
+fn replies_built_from_an_overfull_merge_are_readable() {
+    let locker = [4; 16];
+    let at = |n: u8| hirzla_vault::model::Stamp {
+        lamport: u64::from(n),
+        member: [n; 16],
+        device: [n; 16],
+    };
+    let head = |n: u8| {
+        let edit = SecretEdit {
+            set: vec![(Field::Title, FieldValue::text("Boutique"))],
+            add: (0..64)
+                .map(|i| {
+                    let l = Login::new(&format!("{n}-{i:03}"), None);
+                    (SetKind::Logins, SetValue::Login(l))
+                })
+                .collect(),
+            copied: true,
+            ..SecretEdit::default()
+        };
+        let dot = |idx| hirzla_vault::model::Dot {
+            member: [n; 16],
+            device: [n; 16],
+            seq: 1,
+            idx,
+        };
+        let id = [7; 16];
+        let t = SecretType::Password;
+        hirzla_vault::secret::apply_edit(None, id, t, vec![], edit, at(n), dot, || [9; 16]).unwrap()
+    };
+    let merged = hirzla_vault::secret::merge(&[head(1), head(2)]).unwrap();
+    let entry = list_entry(locker, &IndexEntry::of(&merged, Vec::new()), true);
+    for (op, reply) in [
+        (Op::Match, Reply::Matches(vec![entry.clone()])),
+        (
+            Op::List,
+            Reply::List {
+                entries: vec![entry],
+                lockers: vec![],
+            },
+        ),
+        (Op::ReadLogins, Reply::Logins(merged.logins())),
+    ] {
+        let sent = Reply::encode_versioned(24, 3, &Ok(reply.clone())).unwrap();
+        assert!(Reply::decode(op, &sent).unwrap() == (3, Ok(reply)));
+    }
 }

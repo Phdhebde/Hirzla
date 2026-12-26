@@ -247,6 +247,52 @@ fn the_application_drives_a_real_core() {
     assert_eq!(list["entries"][0]["title"], "Codes de secours (banque)");
     assert_eq!(list["entries"][0]["favorite"], true);
     assert_eq!(list["entries"][0]["kind"], "note");
+    // Other logins (ADR 0107): given with the list, copied one at a time, swapped with the
+    // main one in a single version.
+    let changes = |v: serde_json::Value| serde_json::from_value(v).unwrap();
+    let account = {
+        let entries = serde_json::to_value(state.list(None, false).unwrap()).unwrap();
+        let locker = entries["lockers"][0]["id"].clone();
+        state
+            .create_secret(
+                serde_json::from_value(serde_json::json!({
+                    "kind": "password", "locker": locker, "title": "Orange",
+                    "username": "marie@exemple.fr",
+                    "logins": [{ "value": "06 12 34 56 78", "label": "téléphone" }]
+                }))
+                .unwrap(),
+            )
+            .unwrap()
+    };
+    let list = serde_json::to_value(state.list(Some(z("06 12")), false).unwrap()).unwrap();
+    assert_eq!(list["entries"][0]["username"], "marie@exemple.fr");
+    assert_eq!(list["entries"][0]["logins"][0]["label"], "téléphone");
+    assert_eq!(
+        state
+            .copy_login(&account, &z("inconnu"))
+            .unwrap_err()
+            .code(),
+        "not_found"
+    );
+    state
+        .update_secret(
+            &account,
+            changes(serde_json::json!({
+                "username": "06 12 34 56 78",
+                "add_logins": [{ "value": "marie@exemple.fr" }],
+                "remove_logins": [{ "value": "06 12 34 56 78", "label": "téléphone" }]
+            })),
+        )
+        .unwrap();
+    let list = serde_json::to_value(state.list(Some(z("orange")), false).unwrap()).unwrap();
+    assert_eq!(list["entries"][0]["username"], "06 12 34 56 78");
+    assert_eq!(
+        list["entries"][0]["logins"],
+        serde_json::json!([{ "value": "marie@exemple.fr", "label": null }])
+    );
+    state.delete_secret(&account, false).unwrap();
+    state.delete_secret(&account, true).unwrap();
+
     state.delete_secret(&created, false).unwrap();
     let trash = serde_json::to_value(state.list(None, true).unwrap()).unwrap();
     assert!(trash["entries"]

@@ -116,6 +116,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::list_secrets,
             commands::reveal_field,
             commands::copy_field,
+            commands::copy_login,
             commands::create_secret,
             commands::update_secret,
             commands::secret_sets,

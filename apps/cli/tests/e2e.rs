@@ -206,6 +206,32 @@ fn self_mode_from_the_command_line() {
         "max\n"
     );
 
+    // Other logins of the same account (ADR 0107): the value is not asked again.
+    let logins = |champ| hirzla(&sock, &["get", "GitHub", "--champ", champ], None);
+    assert_eq!(ok(&logins("identifiants")), "max\n");
+    let add = &[
+        "set",
+        "GitHub",
+        "--autre-identifiant",
+        "max@forge.example",
+        "--autre-identifiant",
+        "0612345678",
+    ];
+    assert!(ok(&hirzla(&sock, add, None)).contains("Secret modifié."));
+    assert!(ok(&hirzla(&sock, add, None)).contains("Rien à modifier."));
+    let all = ok(&logins("identifiants"));
+    assert_eq!(all, "max\n0612345678\nmax@forge.example\n");
+    assert_eq!(ok(&logins("identifiant")), "max\n");
+    let ls = ok(&hirzla(&sock, &["ls", "345"], None));
+    assert!(ls.contains("GitHub") && ls.contains("0612345678"), "{ls}");
+    let twice = &["set", "GitHub", "--autre-identifiant", "max"];
+    fails(&hirzla(&sock, twice, None));
+    let remove = &["set", "GitHub", "--retirer-identifiant", "0612345678"];
+    ok(&hirzla(&sock, remove, None));
+    assert_eq!(ok(&logins("identifiants")), "max\nmax@forge.example\n");
+    let unknown = &["set", "Inconnu", "--autre-identifiant", "x"];
+    assert!(fails(&hirzla(&sock, unknown, None)).contains("secret existant"));
+
     // Update with a generated password; the old value is gone.
     ok(&hirzla(&sock, &["set", "GitHub", "--generer", "32"], None));
     let new = ok(&hirzla(&sock, &["get", "GitHub"], None));

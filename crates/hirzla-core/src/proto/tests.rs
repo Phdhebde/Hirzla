@@ -48,10 +48,12 @@ fn every_request_round_trips() {
         Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         },
         Request::List {
             query: Some(z("git")),
             include_trash: true,
+            logins: false,
         },
         Request::Read {
             selector: sel.clone(),
@@ -88,11 +90,13 @@ fn every_request_round_trips() {
         },
         Request::Match {
             origin: "https://bank.example".into(),
+            logins: false,
         },
         Request::Fill {
             locker: [1; 16],
             id: [2; 16],
             origin: "https://bank.example:8443".into(),
+            login: None,
         },
         Request::Delete {
             selector: sel.clone(),
@@ -318,6 +322,7 @@ fn every_reply_round_trips() {
                 tags: vec![z("dev")],
                 favorite: true,
                 state: 0,
+                logins: Vec::new(),
             }],
             lockers: vec![LockerEntry {
                 id: [1; 16],
@@ -361,6 +366,7 @@ fn every_reply_round_trips() {
             tags: vec![],
             favorite: false,
             state: 0,
+            logins: Vec::new(),
         }])),
     );
     reply_round_trip(
@@ -488,6 +494,7 @@ fn versions_of_requests_and_replies() {
     assert_eq!(version_of(&Request::Status.encode(1).unwrap()), 1);
     let m = Request::Match {
         origin: "https://a.example".into(),
+        logins: false,
     };
     let bytes = m.encode(1).unwrap();
     assert_eq!(version_of(&bytes), 2);
@@ -1121,10 +1128,10 @@ fn vault_info_is_version_16() {
 /// refusals 200 to 202 are general codes.
 #[test]
 fn version_18_is_announced_with_its_codes() {
-    assert_eq!(PROTOCOL_VERSION, 23);
+    assert_eq!(PROTOCOL_VERSION, 24);
     assert_eq!(
         SUPPORTED_VERSIONS,
-        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+        &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
     );
     for (n, c) in [
         (200, ErrorCode::PolicyEnforced),
@@ -1170,6 +1177,7 @@ fn save_targets_and_create_in_are_version_19() {
         ],
         urls: vec![z("https://bank.example")],
         tags: vec![],
+        logins: Vec::new(),
     };
     for r in [
         Request::SaveTargets,
@@ -1263,11 +1271,15 @@ fn application_links_are_version_21() {
     let app = link("com.instagram.android", 0xab);
     let other = link("com.example.app", 0x01);
     let requests = [
-        Request::MatchApp { app: app.clone() },
+        Request::MatchApp {
+            app: app.clone(),
+            logins: false,
+        },
         Request::FillApp {
             locker: [1; 16],
             id: [2; 16],
             app: app.clone(),
+            login: None,
         },
         Request::ReadApps {
             selector: sel.clone(),
@@ -1509,9 +1521,203 @@ fn application_links_are_version_21() {
     .is_err());
 
     // Nothing of a link is printed.
-    let shown = format!("{:?} {:?}", app, Request::MatchApp { app: app.clone() });
+    let shown = format!(
+        "{:?} {:?}",
+        app,
+        Request::MatchApp {
+            app: app.clone(),
+            logins: false
+        }
+    );
     assert!(
         !shown.contains("instagram") && !shown.contains("171"),
         "{shown}"
     );
+}
+
+// -----------------------------------------------------------------------------------------
+// Other logins (version 24, ADR 0107, docs/api-locale.md § 31)
+// -----------------------------------------------------------------------------------------
+
+/// Everything that names or asks for other logins goes in version 24; the same requests
+/// without them keep their earlier version.
+#[test]
+fn other_logins_are_version_24() {
+    assert_eq!(PROTOCOL_VERSION, LOGINS_VERSION);
+    assert!(SUPPORTED_VERSIONS.contains(&LOGINS_VERSION));
+    let sel = Selector::Id {
+        locker: [1; 16],
+        id: [2; 16],
+    };
+    let phone = Login::new("06 12 34 56 78", Some("téléphone"));
+    let mail = Login::new("camille@exemple.org", None);
+    let list = |logins| Request::List {
+        query: Some(z("camille")),
+        include_trash: true,
+        logins,
+    };
+    let web = |logins| Request::Match {
+        origin: "https://a.example".into(),
+        logins,
+    };
+    let in_app = |logins| Request::MatchApp {
+        app: link("com.example.app", 1),
+        logins,
+    };
+    let fill = |login| Request::Fill {
+        locker: [1; 16],
+        id: [2; 16],
+        origin: "https://a.example".into(),
+        login,
+    };
+    let fill_app = |login| Request::FillApp {
+        locker: [1; 16],
+        id: [2; 16],
+        app: link("com.example.app", 1),
+        login,
+    };
+    let create = |logins| Request::CreateIn {
+        locker: [1; 16],
+        folder: None,
+        secret_type: SecretType::Password,
+        fields: vec![(Field::Title, ApiValue::Text(z("t")))],
+        urls: vec![],
+        tags: vec![],
+        logins,
+    };
+    let update = |add: Vec<Login>, remove: Vec<Login>| Request::Update {
+        selector: sel.clone(),
+        set: vec![(Field::Username, ApiValue::Text(z("camille")))],
+        clear: vec![],
+        sets: SetChanges {
+            add_logins: add,
+            remove_logins: remove,
+            ..SetChanges::default()
+        },
+    };
+    let value = || Some(z("06 12 34 56 78"));
+    for (with, without, earlier) in [
+        (list(true), list(false), 1),
+        (web(true), web(false), 2),
+        (in_app(true), in_app(false), 21),
+        (fill(value()), fill(None), 2),
+        (fill_app(value()), fill_app(None), 21),
+        (
+            create(vec![phone.clone(), mail.clone()]),
+            create(vec![]),
+            19,
+        ),
+        (
+            update(vec![phone.clone()], vec![mail.clone()]),
+            update(vec![], vec![]),
+            1,
+        ),
+    ] {
+        for (r, v) in [(with, 24), (without, earlier)] {
+            assert_eq!(r.min_version(), v, "{r:?}");
+            let b = r.encode(3).unwrap();
+            assert!(Request::decode_versioned(&b).unwrap() == (3, v, r));
+        }
+    }
+    let read = Request::ReadLogins {
+        selector: sel.clone(),
+    };
+    assert_eq!(read.min_version(), 24);
+    assert!(Request::decode_versioned(&read.encode(3).unwrap()).unwrap() == (3, 24, read));
+
+    // The new keys in an earlier version, and values out of the rules.
+    let origin = || (3, Value::text("https://a.example"));
+    let ids = || {
+        vec![
+            (1, Value::bytes(&[1; 16])),
+            (2, Value::bytes(&[2; 16])),
+            origin(),
+        ]
+    };
+    let selector = || (1, sel.to_value());
+    let request = |v: u64, op: Op, args: Vec<(u64, Value)>| {
+        let b = encode_map(vec![
+            (1, Value::Uint(v)),
+            (2, Value::Uint(3)),
+            (3, Value::Uint(op as u64)),
+            (4, Value::map(args)),
+        ]);
+        refused(&b).1
+    };
+    let with = |mut args: Vec<(u64, Value)>, key: u64, v: Value| {
+        args.push((key, v));
+        args
+    };
+    let logins = |l: &[&Login]| Value::Array(l.iter().map(|l| l.to_value()).collect());
+    for (op, args) in [
+        (Op::List, vec![(3, Value::Bool(true))]),
+        (
+            Op::Match,
+            vec![
+                (1, Value::text("https://a.example")),
+                (2, Value::Bool(true)),
+            ],
+        ),
+        (Op::Fill, with(ids(), 4, Value::text("x"))),
+        (Op::Update, with(vec![selector()], 10, logins(&[&mail]))),
+    ] {
+        assert_eq!(request(23, op, args), ErrorCode::Malformed, "{op:?}");
+    }
+    assert_eq!(
+        request(23, Op::ReadLogins, vec![selector()]),
+        ErrorCode::UnknownOperation
+    );
+    let long = "a".repeat(MAX_LOGIN + 1);
+    for bad in ["", long.as_str()] {
+        let args = with(ids(), 4, Value::text(bad));
+        assert_eq!(request(24, Op::Fill, args), ErrorCode::Malformed);
+        let args = with(vec![selector()], 10, logins(&[&Login::new(bad, None)]));
+        assert_eq!(request(24, Op::Update, args), ErrorCode::Malformed);
+    }
+    for bad in [Value::Array(Vec::new()), logins(&[&mail, &mail])] {
+        let args = with(vec![selector()], 10, bad);
+        assert_eq!(request(24, Op::Update, args), ErrorCode::Malformed);
+    }
+    let both = with(vec![selector()], 10, logins(&[&mail]));
+    let both = with(both, 11, logins(&[&mail]));
+    assert_eq!(request(24, Op::Update, both), ErrorCode::InvalidInput);
+}
+
+/// A client that did not ask for the other logins never receives the key it does not know.
+#[test]
+fn replies_with_other_logins_exist_in_version_24_only() {
+    let entry = |logins| ListEntry {
+        locker: [1; 16],
+        id: [2; 16],
+        secret_type: 1,
+        title: z("Boutique"),
+        username: Some(z("camille")),
+        hosts: vec![],
+        tags: vec![],
+        favorite: false,
+        state: 0,
+        logins,
+    };
+    let phone = Login::new("06 12 34 56 78", Some("téléphone"));
+    for (op, reply) in [
+        (Op::Match, Reply::Matches(vec![entry(vec![phone.clone()])])),
+        (
+            Op::List,
+            Reply::List {
+                entries: vec![entry(vec![]), entry(vec![phone.clone()])],
+                lockers: vec![],
+            },
+        ),
+        (Op::ReadLogins, Reply::Logins(vec![phone])),
+        (Op::ReadLogins, Reply::Logins(vec![])),
+    ] {
+        assert!(Reply::encode_versioned(23, 3, &Ok(reply.clone())).is_err());
+        reply_round_trip(op, Ok(reply));
+    }
+    assert!(Reply::encode_versioned(1, 3, &Ok(Reply::Matches(vec![]))).is_err());
+    let plain = Reply::List {
+        entries: vec![entry(vec![])],
+        lockers: vec![],
+    };
+    assert!(Reply::encode_versioned(1, 3, &Ok(plain)).is_ok());
 }

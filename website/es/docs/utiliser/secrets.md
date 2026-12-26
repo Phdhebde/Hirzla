@@ -55,6 +55,20 @@ défaut», *Predeterminado*; «Larga duración, 256 bits», *Larga duración, 25
 entropía: **Otro valor** genera uno nuevo y **Usar** lo coloca en el
 campo. Consulte [Generador](generateur.md).
 
+### Varios usuarios para una misma cuenta { #plusieurs-identifiants }
+
+A veces un sitio acepta una dirección de correo, un teléfono o un número de cliente con la misma
+contraseña. Debajo de **Usuario**, haga clic en **Añadir un usuario**: cada uno puede llevar una
+etiqueta y **Usar como principal** lo intercambia con el primero. Un secreto guarda ocho además del
+principal.
+
+La ficha los muestra todos con su botón **Copiar** y la búsqueda los encuentra.
+
+!!! warning "Actualice antes todos sus dispositivos"
+    Un dispositivo con una versión anterior de Hirzla deja de ver los cambios de un secreto con
+    varios usuarios, contraseña incluida, hasta que se actualice. Una versión anterior tampoco puede
+    abrir el archivo de la bóveda donde lo creó.
+
 Un secreto creado mientras se muestra una carpeta se guarda en esa carpeta. Si no, va a la raíz
 del casillero personal (o del casillero elegido).
 

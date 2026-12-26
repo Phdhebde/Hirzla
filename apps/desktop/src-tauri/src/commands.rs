@@ -15,7 +15,9 @@ use hirzla_core::proto::{
 };
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::model::Id16;
-use hirzla_vault::secret::{Field, SecretType};
+use hirzla_vault::secret::{
+    Field, Login, SecretType, MAX_LOGIN, MAX_LOGIN_LABEL, MAX_MERGED_LOGINS,
+};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
@@ -322,6 +324,48 @@ fn type_name(t: u64) -> &'static str {
     }
 }
 
+/// One of the other logins of a secret (ADR 0107): shown like the main one.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoginDto {
+    value: Zeroizing<String>,
+    #[serde(default)]
+    label: Option<Zeroizing<String>>,
+}
+
+impl From<Login> for LoginDto {
+    fn from(l: Login) -> Self {
+        LoginDto {
+            value: l.value,
+            label: l.label,
+        }
+    }
+}
+
+/// Checks a list of logins to write or to remove.
+fn checked_logins(items: Vec<LoginDto>) -> Result<Vec<Login>, DesktopError> {
+    if items.len() > MAX_MERGED_LOGINS {
+        return Err(DesktopError::Invalid("invalid.inconsistent_change"));
+    }
+    items
+        .into_iter()
+        .map(|l| {
+            if l.value.len() > MAX_LOGIN
+                || l.label.as_ref().is_some_and(|s| s.len() > MAX_LOGIN_LABEL)
+            {
+                return Err(DesktopError::Invalid("invalid.value_too_long"));
+            }
+            let label = l.label.as_ref().map(|s| s.as_str());
+            let login = Login::new(&l.value, label.filter(|s| !s.is_empty()));
+            if login.is_valid() {
+                Ok(login)
+            } else {
+                Err(DesktopError::Invalid("invalid.inconsistent_change"))
+            }
+        })
+        .collect()
+}
+
 /// A secret in the list (index data only).
 #[derive(Clone, Serialize)]
 pub struct EntryDto {
@@ -330,6 +374,8 @@ pub struct EntryDto {
     kind: &'static str,
     title: Zeroizing<String>,
     username: Option<Zeroizing<String>>,
+    /// Other logins, when the core knows them (API version 24).
+    logins: Vec<LoginDto>,
     hosts: Vec<String>,
     tags: Vec<Zeroizing<String>>,
     favorite: bool,
@@ -344,6 +390,7 @@ impl From<ListEntry> for EntryDto {
             kind: type_name(e.secret_type),
             title: e.title,
             username: e.username,
+            logins: e.logins.into_iter().map(Into::into).collect(),
             hosts: e.hosts,
             tags: e.tags,
             favorite: e.favorite,
@@ -410,6 +457,9 @@ pub struct NewSecret {
     username: Option<Zeroizing<String>>,
     #[serde(default)]
     password: Option<Zeroizing<String>>,
+    /// Other logins of a password; the locker is then named.
+    #[serde(default)]
+    logins: Vec<LoginDto>,
     #[serde(default)]
     notes: Option<Zeroizing<String>>,
     #[serde(default)]
@@ -446,6 +496,11 @@ pub struct SecretChanges {
     add_tags: Vec<Zeroizing<String>>,
     #[serde(default)]
     remove_tags: Vec<Zeroizing<String>>,
+    /// Other logins to add or remove, value and label (API version 24, ADR 0107).
+    #[serde(default)]
+    add_logins: Vec<LoginDto>,
+    #[serde(default)]
+    remove_logins: Vec<LoginDto>,
 }
 
 /// URLs and tags of a secret.
@@ -527,12 +582,29 @@ impl NewSecret {
         if self.favorite {
             fields.push((Field::Favorite, ApiValue::Bool(true)));
         }
-        Ok(Request::Create {
+        let urls = checked_items(self.urls, MAX_URL)?;
+        let tags = checked_items(self.tags, MAX_TAG)?;
+        let logins = checked_logins(self.logins)?;
+        if logins.is_empty() {
+            return Ok(Request::Create {
+                locker,
+                secret_type,
+                fields,
+                urls,
+                tags,
+            });
+        }
+        let (NewKind::Password, Some(locker)) = (self.kind, locker) else {
+            return Err(DesktopError::Invalid("invalid.inconsistent_change"));
+        };
+        Ok(Request::CreateIn {
             locker,
+            folder: None,
             secret_type,
             fields,
-            urls: checked_items(self.urls, MAX_URL)?,
-            tags: checked_items(self.tags, MAX_TAG)?,
+            urls,
+            tags,
+            logins,
         })
     }
 }
@@ -567,6 +639,8 @@ impl SecretChanges {
             remove_urls: checked_changes(self.remove_urls, MAX_URL)?,
             add_tags: checked_changes(self.add_tags, MAX_TAG)?,
             remove_tags: checked_changes(self.remove_tags, MAX_TAG)?,
+            add_logins: checked_logins(self.add_logins)?,
+            remove_logins: checked_logins(self.remove_logins)?,
             ..SetChanges::default()
         };
         if set.is_empty() && clear.is_empty() && sets.is_empty() {
@@ -579,6 +653,10 @@ impl SecretChanges {
             || set.iter().any(|(f, _)| clear.contains(f))
             || both(&sets.add_urls, &sets.remove_urls)
             || both(&sets.add_tags, &sets.remove_tags)
+            || sets
+                .add_logins
+                .iter()
+                .any(|l| sets.remove_logins.contains(l))
         {
             return Err(DesktopError::Invalid("invalid.inconsistent_change"));
         }
@@ -672,10 +750,19 @@ impl AppState {
         if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
             return Err(DesktopError::Invalid("invalid.search_too_long"));
         }
-        match self.call(&Request::List {
-            query,
+        let request = |logins| Request::List {
+            query: query.clone(),
             include_trash: trash,
-        })? {
+            logins,
+        };
+        let reply = match self.call(&request(true)) {
+            // An older core gives the main logins only.
+            Err(DesktopError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
+                self.call(&request(false))?
+            }
+            other => other?,
+        };
+        match reply {
             Reply::List { entries, lockers } => Ok(ListDto {
                 entries: entries.into_iter().map(Into::into).collect(),
                 lockers: lockers.into_iter().map(Into::into).collect(),
@@ -719,6 +806,30 @@ impl AppState {
         let value = self.read_text(target, field)?;
         let delay = self.with_link(|l| l.status())?.clipboard_clear_s;
         self.clipboard.copy(value, delay)
+    }
+
+    /// Copies one of the other logins of a secret; returns the clearing delay. The web view
+    /// names it, and only a value the secret holds is copied.
+    ///
+    /// # Errors
+    /// [`DesktopError`].
+    pub fn copy_login(
+        &self,
+        target: &SecretRef,
+        login: &Zeroizing<String>,
+    ) -> Result<u64, DesktopError> {
+        let logins = match self.call(&Request::ReadLogins {
+            selector: target.selector()?,
+        })? {
+            Reply::Logins(l) => l,
+            _ => return Err(DesktopError::Protocol),
+        };
+        let held = logins
+            .into_iter()
+            .find(|l| l.value.as_str() == login.as_str())
+            .ok_or_else(|| DesktopError::Refused(ErrorReply::new(ErrorCode::NotFound)))?;
+        let delay = self.with_link(|l| l.status())?.clipboard_clear_s;
+        self.clipboard.copy(held.value, delay)
     }
 
     /// Creates a secret.
@@ -924,6 +1035,16 @@ pub fn copy_field(
     state.copy_field(&target, field)
 }
 
+/// See [`AppState::copy_login`].
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn copy_login(
+    state: State<'_>,
+    target: SecretRef,
+    login: Zeroizing<String>,
+) -> Result<u64, DesktopError> {
+    state.copy_login(&target, &login)
+}
+
 /// See [`AppState::create_secret`].
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn create_secret(state: State<'_>, secret: NewSecret) -> Result<SecretRef, DesktopError> {
@@ -1034,6 +1155,53 @@ mod tests {
     }
 
     #[test]
+    fn other_logins_are_checked_before_the_core() {
+        let new = |json: &str| {
+            serde_json::from_str::<NewSecret>(json)
+                .unwrap()
+                .into_request()
+        };
+        let r = new(&format!(
+            r#"{{"kind":"password","locker":"{L}","title":"t","logins":[{{"value":"06 12","label":"téléphone"}}]}}"#
+        ))
+        .unwrap();
+        assert!(matches!(r, Request::CreateIn { logins, .. }
+            if logins == vec![Login::new("06 12", Some("téléphone"))]));
+        // No locker named, a note, an empty login, an unknown key.
+        assert!(
+            new(r#"{"kind":"password","locker":null,"title":"t","logins":[{"value":"a"}]}"#)
+                .is_err()
+        );
+        assert!(new(&format!(
+            r#"{{"kind":"note","locker":"{L}","title":"t","logins":[{{"value":"a"}}]}}"#
+        ))
+        .is_err());
+        assert!(new(&format!(
+            r#"{{"kind":"password","locker":"{L}","title":"t","logins":[{{"value":""}}]}}"#
+        ))
+        .is_err());
+        assert!(serde_json::from_str::<LoginDto>(r#"{"value":"a","main":true}"#).is_err());
+
+        let change = |json: &str| {
+            serde_json::from_str::<SecretChanges>(json)
+                .unwrap()
+                .into_request(Selector::Id {
+                    locker: [1; 16],
+                    id: [2; 16],
+                })
+        };
+        assert!(change(
+            r#"{"add_logins":[{"value":"a","label":"b"}],"remove_logins":[{"value":"a"}]}"#
+        )
+        .is_ok());
+        assert!(
+            change(r#"{"add_logins":[{"value":"a"}],"remove_logins":[{"value":"a"}]}"#).is_err()
+        );
+        let long = "x".repeat(MAX_LOGIN + 1);
+        assert!(change(&format!(r#"{{"add_logins":[{{"value":"{long}"}}]}}"#)).is_err());
+    }
+
+    #[test]
     fn new_secret_becomes_a_create_request() {
         let s: NewSecret = serde_json::from_str(
             r#"{"kind":"password","locker":null,"title":"Banque","username":"bob","password":"pw","notes":"","urls":["https://b.example"],"tags":["perso"],"favorite":true}"#,
@@ -1075,6 +1243,7 @@ mod tests {
             title: z("t"),
             username: None,
             password: None,
+            logins: Vec::new(),
             notes: None,
             urls: Vec::new(),
             tags: Vec::new(),

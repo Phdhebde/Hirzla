@@ -539,6 +539,7 @@ fn two_members_share_a_locker_then_one_is_removed() {
         .handle(Request::List {
             query: Some(z("prod")),
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     else {
@@ -715,6 +716,7 @@ fn two_members_share_a_locker_then_one_is_removed() {
 fn matched(m: &mut Member, origin: &str) -> Vec<(Id16, Id16)> {
     match m.core.handle(Request::Match {
         origin: origin.to_owned(),
+        logins: false,
     }) {
         Ok(Reply::Matches(entries)) => entries.iter().map(|e| (e.locker, e.id)).collect(),
         other => panic!("unexpected {other:?}"),
@@ -730,6 +732,7 @@ fn filled_password(
         locker,
         id,
         origin: origin.to_owned(),
+        login: None,
     }) {
         Ok(Reply::Filled { password, .. }) => Ok(password.to_string()),
         Ok(other) => panic!("unexpected {other:?}"),
@@ -832,10 +835,10 @@ fn a_shared_secret_is_matched_and_filled_in_its_linked_application() {
             },
         })
     };
-    let matched_app = |m: &mut Member, a: &AppLink| match m
-        .core
-        .handle(Request::MatchApp { app: a.clone() })
-    {
+    let matched_app = |m: &mut Member, a: &AppLink| match m.core.handle(Request::MatchApp {
+        app: a.clone(),
+        logins: false,
+    }) {
         Ok(Reply::Matches(entries)) => entries.iter().map(|e| (e.locker, e.id)).collect::<Vec<_>>(),
         other => panic!("unexpected {other:?}"),
     };
@@ -843,6 +846,7 @@ fn a_shared_secret_is_matched_and_filled_in_its_linked_application() {
         locker,
         id,
         app: a.clone(),
+        login: None,
     }) {
         Ok(Reply::Filled { password, .. }) => Ok(password.to_string()),
         Ok(other) => panic!("unexpected {other:?}"),
@@ -906,6 +910,88 @@ fn a_shared_secret_is_matched_and_filled_in_its_linked_application() {
     }
 }
 
+/// Other logins in a shared locker (version 24, ADR 0107): written by a member who edits,
+/// found, listed and filled by a reader, who cannot add one.
+#[test]
+fn other_logins_travel_in_a_shared_locker() {
+    use hirzla_core::proto::SetChanges;
+    use hirzla_vault::secret::Login;
+    let tmp = tempdir();
+    let (_server, mut members, locker) = joined(tmp.path(), &["alice", "bob"]);
+    let bob_id = members[1].id;
+    let bob_fp = members[1].fingerprint.clone();
+    let phone = Login::new("06 12 34 56 78", Some("téléphone"));
+    let mail = Login::new("moi@shop.example", None);
+    let alice = &mut members[0];
+    let Reply::Created { id, .. } = alice
+        .core
+        .handle(Request::CreateIn {
+            locker,
+            folder: None,
+            secret_type: SecretType::Password,
+            fields: vec![
+                (Field::Title, ApiValue::Text(z("Boutique"))),
+                (Field::Username, ApiValue::Text(z("moi"))),
+                (Field::Password, ApiValue::Text(z("mot-de-passe-partage"))),
+            ],
+            urls: vec![z("https://shop.example")],
+            tags: Vec::new(),
+            logins: vec![mail.clone()],
+        })
+        .unwrap()
+    else {
+        panic!("created expected");
+    };
+    grant(alice, locker, bob_id, Role::Reader, Some(&bob_fp)).unwrap();
+    let add = |m: &mut Member, l: &Login| {
+        m.core.handle(Request::Update {
+            selector: Selector::Id { locker, id },
+            set: Vec::new(),
+            clear: Vec::new(),
+            sets: SetChanges {
+                add_logins: vec![l.clone()],
+                ..SetChanges::default()
+            },
+        })
+    };
+    add(alice, &phone).unwrap();
+    assert!(alice.sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+    let expected = [mail, phone.clone()];
+    for m in members.iter_mut() {
+        match m.core.handle(Request::ReadLogins {
+            selector: Selector::Id { locker, id },
+        }) {
+            Ok(Reply::Logins(l)) => assert!(l == expected),
+            other => panic!("unexpected {other:?}"),
+        }
+        match m.core.handle(Request::List {
+            query: Some(z("12 34")),
+            include_trash: false,
+            logins: true,
+        }) {
+            Ok(Reply::List { entries, .. }) => {
+                assert!(entries.len() == 1 && entries[0].logins == expected);
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        let mut fill = |login: &str| {
+            m.core.handle(Request::Fill {
+                locker,
+                id,
+                origin: "https://shop.example".into(),
+                login: Some(z(login)),
+            })
+        };
+        assert!(matches!(
+            fill(&phone.value),
+            Ok(Reply::Filled { username: Some(u), .. }) if u == phone.value
+        ));
+        assert_eq!(fill("eve").unwrap_err().code, ErrorCode::NotFound);
+    }
+    assert!(add(&mut members[1], &Login::new("bob", None)).is_err());
+}
+
 /// Destination of a new secret (version 19, HIR-44, `docs/api-locale.md` § 28): a shared
 /// locker is offered to the members who write in it, with its folders, and a reader can
 /// neither see it as a destination nor create in it.
@@ -930,6 +1016,7 @@ fn save_targets_offer_shared_lockers_to_writers_only() {
             ],
             urls: vec![z("https://shop.example")],
             tags: Vec::new(),
+            logins: Vec::new(),
         })
     };
     let alice = &mut members[0];
@@ -978,7 +1065,8 @@ fn save_targets_offer_shared_lockers_to_writers_only() {
         .core
         .handle(Request::List {
             query: None,
-            include_trash: false
+            include_trash: false,
+            logins: false
         })
         .is_ok());
     let t = targets(bob);
@@ -1336,6 +1424,7 @@ fn an_altered_annex_is_refused() {
         .handle(Request::List {
             query: None,
             include_trash: false,
+            logins: false
         })
         .is_ok());
 
@@ -2918,6 +3007,7 @@ fn folders_of_a_shared_locker_synchronise() {
         .handle(Request::List {
             query: None,
             include_trash: true,
+            logins: false,
         })
         .unwrap()
     else {
@@ -3194,6 +3284,7 @@ fn a_second_device_is_enrolled_through_the_server() {
         .handle(Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     {
@@ -3939,6 +4030,7 @@ fn listed_in(m: &mut Member, locker: Id16, trashed: bool) -> Vec<Id16> {
         .handle(Request::List {
             query: None,
             include_trash: true,
+            logins: false,
         })
         .unwrap()
     {
@@ -3961,6 +4053,7 @@ fn personal_locker(m: &mut Member) -> Id16 {
         .handle(Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     {

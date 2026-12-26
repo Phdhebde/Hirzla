@@ -14,6 +14,7 @@ import { stepsLeft } from "./home.js";
 import { parseLocale, setLocale, systemLocale, t, tp, translateDom } from "./i18n.js";
 import { applyMotion, play, still, watchSource } from "./motion.js";
 import { Panel } from "./panel.js";
+import { Sections } from "./sections.js";
 import { applyTheme, loadPrefs, savePrefs } from "./prefs.js";
 import { ServerView } from "./server.js";
 import { ROLE_NAMES, WRITING_ROLES } from "./server-common.js";
@@ -23,7 +24,7 @@ import { comboOf, comboText, learnLayout, Shortcuts } from "./shortcuts.js";
 import { ShortcutsView } from "./shortcuts-view.js";
 import { UpdateView } from "./update.js";
 import { Sidebar } from "./sidebar.js";
-import { avatar, HOME, VaultView } from "./vault.js";
+import { HOME, VaultView } from "./vault.js";
 import { shapeOf, VaultBar } from "./vaults.js";
 
 /** @typedef {import("./api.js").ApiError} ApiError */
@@ -144,6 +145,7 @@ async function switchVault(id) {
 /** @type {{ locker: string, folder: string } | null} Folder where the secret being created goes (ADR 0076). */
 let createIn = null;
 
+/** @type {VaultView} */
 const vault = new VaultView({
   onError: (e) => {
     if (!onGlobalError(e)) announce(e.message, 6000);
@@ -158,7 +160,7 @@ const vault = new VaultView({
   onMembers: (locker, name) => void server.members.open(locker, name),
   onPlace: () => renderPath(),
   onSelection: () => vault.renderMain(),
-  onMenu: () => recordMenu.show(),
+  onMenu: (at) => recordMenu.show(at),
   severalVaults: () => vaultBar.multiple,
   onOpenIn: (id, entry) => {
     void switchVault(id).then((shown) => {
@@ -174,6 +176,8 @@ const vault = new VaultView({
     savePrefs(prefs);
   },
   onImport: () => showView("import"),
+  onNewLocker: () => server.newLocker(),
+  serverReady: () => server.verified,
   onHistory: (entry) => void history.open(entry),
   autoType: new AutoType((e) => onGlobalError(e)),
 });
@@ -201,6 +205,7 @@ const form = new SecretForm({
   },
 });
 
+/** @type {ServerView} */
 const server = new ServerView({
   prefs,
   onError: onGlobalError,
@@ -211,6 +216,7 @@ const server = new ServerView({
     for (const l of s?.lockers ?? []) {
       shared.set(l.id, {
         role: l.role ? ROLE_NAMES[l.role] : null,
+        reads: l.role === "reader",
         access: l.access,
         writes: l.access && !l.frozen && !!l.role && WRITING_ROLES.includes(l.role),
       });
@@ -227,8 +233,9 @@ const server = new ServerView({
  * there.
  * @param {{ locker: string, folder: string | null }} [place]
  * @param {string} [title]  What was searched for and not found.
+ * @param {import("./form.js").FormKind} [kind]
  */
-function newSecret(place, title = "") {
+function newSecret(place, title = "", kind = "password") {
   form.setLockers(
     vault.lockers.filter((l) => {
       if (l.personal) return true;
@@ -237,7 +244,7 @@ function newSecret(place, title = "") {
     }),
   );
   createIn = place ? (place.folder ? { locker: place.locker, folder: place.folder } : null) : vault.folderFilter();
-  void form.open(null, place?.locker ?? vault.lockerFilter(), { title });
+  void form.open(null, place?.locker ?? vault.lockerFilter(), { title, kind });
 }
 
 const history = new HistoryView({
@@ -276,7 +283,7 @@ const commands = buildCommands({
   place: goToPlace,
   page: (view) => showView(view),
   search: () => {
-    showView("secrets");
+    toSearch();
     vault.search.select();
   },
   vaults: () => vaultBar.vaults,
@@ -308,8 +315,6 @@ const sidebar = new Sidebar(vault, {
   },
   page: (view) => showView(view),
   view: () => currentView(),
-  newLocker: () => server.newLocker(),
-  serverReady: () => server.verified,
   startHidden: () => prefs.start_hidden,
 });
 const shortcuts = new Shortcuts(Object.fromEntries(commands.map((c) => [c.id, c.key])));
@@ -364,8 +369,8 @@ function nameOf(p) {
   return vault.placePath(p.locker, p.folder);
 }
 
-/** The actions on the line chosen, then the general ones. @returns {PanelItem[]} */
-function actionItems() {
+/** The actions on the line chosen, under its name. @returns {PanelItem[]} */
+function rowItems() {
   /** @type {PanelItem[]} */
   const items = [];
   const row = currentView() === "secrets" ? vault.row() : undefined;
@@ -405,6 +410,12 @@ function actionItems() {
     }
     items.push(...commandItem("remove", group));
   }
+  return items;
+}
+
+/** The actions on the line chosen, then the general ones. @returns {PanelItem[]} */
+function actionItems() {
+  const items = rowItems();
   const general = t("actions.general");
   for (const id of ["newSecret", "newFolder", "newLocker", "undo", "pick", "lockers", "favorites", "all", "trash"]) items.push(...commandItem(id, general));
   for (const c of commands.filter((x) => x.id.startsWith("vault"))) items.push(...commandItem(c.id, general));
@@ -412,45 +423,60 @@ function actionItems() {
   return items;
 }
 
-/** The « … » menu of a line: what is done to it, and the way to everything else. @returns {PanelItem[]} */
+/** « Plus », or a right click on a line: what is done to it, removing it last. @returns {PanelItem[]} */
 function menuItems() {
-  /** @type {PanelItem[]} */
-  const items = [];
   const entry = vault.selected();
-  if (entry) {
-    const why = !entry.trash && vault.readOnly(entry.locker) ? t("move.readOnlyHere") : "";
-    if (why) items.push({ label: t("common.move"), icon: "dossier", group: "", note: why, off: true, run: () => {} });
-    for (const id of ["move", "favorite", "history"]) items.push(...commandItem(id, "", ""));
-    const type = vault.typeIt;
-    if (type) items.push({ label: t("autotype.button"), icon: "clavier", group: "", run: type });
-    items.push(...commandItem("remove", "", ""));
-    items.push({ label: t("actions.all"), icon: "menu", group: "", keys: comboText(shortcuts.of("actions")), run: () => actions.show() });
-    return items;
+  /** @param {string[]} ids */
+  const some = (ids) => ids.flatMap((id) => commandItem(id, ""));
+  /** @param {PanelItem[]} list  Set apart from what is above. */
+  const apart = (list) => list.map((item, n) => ({ ...item, rule: n === 0 }));
+  const all = { label: t("actions.all"), icon: "menu", group: "", keys: comboText(shortcuts.of("actions")), run: () => actions.show() };
+  if (!entry) {
+    const items = rowItems().map((item) => ({ ...item, group: "" }));
+    // A step of « Bien démarrer », a secret of another vault: what a click does.
+    const click = items.length === 0 ? vault.primary() : null;
+    if (click) items.push({ label: click.label, icon: "fleche", group: "", run: click.run });
+    return [...items.filter((item) => !item.danger), ...apart([all]), ...apart(items.filter((item) => item.danger))];
   }
-  return actionItems();
+  const why = !entry.trash && vault.readOnly(entry.locker) ? t("move.readOnlyHere") : "";
+  const type = vault.typeIt;
+  // What the record puts first comes first here too; its other copies follow.
+  const primary = entry.trash ? null : vault.primary();
+  const first = /** @type {Record<string, string | undefined>} */ ({ password: "copyPassword", username: "copyUsername", totp: "copyTotp" })[primary?.field ?? ""];
+  const copies = some([...(first ? [first] : []), ...["restore", "copyPassword", "copyUsername", "copyTotp", "openSite"].filter((id) => id !== first)]);
+  if (primary && !first) copies.unshift({ label: primary.label, icon: "copier", group: "", run: primary.run });
+  /** @type {PanelItem[]} */
+  const organise = some(["edit", "favorite", "move", "history"]);
+  if (why) organise.push({ label: t("common.move"), icon: "dossier", group: "", note: why, off: true, run: () => {} });
+  if (type) organise.push({ label: t("autotype.button"), icon: "clavier", group: "", run: type });
+  return [...copies, ...apart(organise), ...apart([all]), ...apart(some(["remove"]))];
 }
 
-/** The vault menu: the registered vaults with their state, then the sections. @returns {PanelItem[]} */
+/** « Ajouter »: what can be put in the vault. @returns {PanelItem[]} */
+function addItems() {
+  return [
+    { label: t("add.password"), icon: "secret", group: "", keys: comboText(shortcuts.of("newSecret")), run: () => newSecret() },
+    { label: t("add.connection"), icon: "serveur", group: "", run: () => newSecret(undefined, "", "ssh") },
+    ...(server.verified ? [{ label: t("add.locker"), icon: "membres", group: "", rule: true, run: () => void server.newLocker() }] : []),
+    { label: t("add.import"), icon: "fichier", group: "", rule: !server.verified, keys: comboText(shortcuts.of("import")), run: () => showView("import") },
+  ];
+}
+
+/** The registered vaults with their state. @returns {PanelItem[]} */
 function vaultItems() {
-  /** @type {PanelItem[]} */
-  const items = vaultBar.multiple
-    ? vaultBar.vaults.map((v, i) => ({
-        label: v.alias,
-        icon: "casier",
-        shape: shapeOf(v.state)[0],
-        // i18n-keys: vaults.state.
-        note: t(shapeOf(v.state)[1]),
-        group: t("vaults.title"),
-        keys: i < 9 ? comboText(shortcuts.of(`vault${i + 1}`)) : "",
-        current: v.active,
-        run: () => {
-          if (!v.active) void switchVault(v.id);
-        },
-      }))
-    : [];
-  const group = t("commandGroup.go");
-  for (const id of ["lockers", "favorites", "all", "trash", "generator", "server", "organisation", "import", "settings", "shortcuts", "lock"]) items.push(...commandItem(id, group));
-  return items;
+  return vaultBar.vaults.map((v, i) => ({
+    label: v.alias,
+    icon: "casier",
+    shape: shapeOf(v.state)[0],
+    // i18n-keys: vaults.state.
+    note: t(shapeOf(v.state)[1]),
+    group: "",
+    keys: i < 9 ? comboText(shortcuts.of(`vault${i + 1}`)) : "",
+    current: v.active,
+    run: () => {
+      if (!v.active) void switchVault(v.id);
+    },
+  }));
 }
 
 /** After a panel, the search takes the keyboard again; a page keeps what had it. */
@@ -458,14 +484,14 @@ function backToSearch() {
   if (currentScreen() === "coffre" && currentView() === "secrets") vault.search.focus();
 }
 const actions = new Panel("panneau-actions", actionItems, backToSearch);
-const vaultMenu = new Panel("panneau-coffre", vaultItems, backToSearch);
+const vaultMenu = new Panel("panneau-coffre", vaultItems, backToSearch, () => byId("bouton-coffre"));
+const addMenu = new Panel("panneau-ajouter", addItems, backToSearch, () => byId("bouton-nouveau"));
 const recordMenu = new Panel("panneau-fiche", menuItems, backToSearch, () => (byId("fiche-contenu").hidden ? null : byId("fiche-menu")));
 byId("bouton-coffre").addEventListener("click", () => vaultMenu.show());
-byId("bouton-retour").addEventListener("click", () => showView("secrets"));
+byId("bouton-retour").addEventListener("click", () => leavePage());
 byId("compte-serveur").addEventListener("click", () => showView("serveur", "accords"));
 byId("import-ouvrir").addEventListener("click", () => showView("import"));
 byId("compte-maj").addEventListener("click", () => openSettings("reglages-maj"));
-byId("reglage-raccourcis").addEventListener("click", () => showView("raccourcis"));
 
 const shortcutsView = new ShortcutsView(commands, shortcuts, {
   nameOf,
@@ -482,18 +508,16 @@ function withKeys(id, label) {
 
 /** The shortcuts written on the buttons of the bar. */
 function renderKeys() {
-  byId("bouton-nouveau").title = withKeys("newSecret", t("common.newSecret"));
+  byId("recherche-touche").textContent = comboText(shortcuts.of("search"));
   byId("bouton-verrouiller").title = withKeys("lock", t("header.lock"));
   byId("bouton-synchroniser").title = withKeys("sync", t("header.sync"));
 }
 renderKeys();
 
-/** Name and mark of the vault shown, on the button of its menu. */
+/** Name of the vault shown; its menu opens only when there are others. */
 function renderVaultButton() {
-  const n = vaultBar.vaults.findIndex((v) => v.active);
-  const name = vaultBar.vaults[n]?.alias || "Hirzla";
-  byId("coffre-nom").textContent = name;
-  byId("coffre-marque").replaceChildren(vaultBar.multiple ? avatar(name, n) : h("span", { class: "symbole" }));
+  byId("coffre-nom").textContent = vaultBar.activeAlias() || t("vaults.yours");
+  /** @type {HTMLButtonElement} */ (byId("bouton-coffre")).disabled = !vaultBar.multiple;
 }
 
 /** The way back above the title of a folder, each step a button, and what the search looks through. */
@@ -520,7 +544,9 @@ function renderPath() {
   }
   byId("fil").replaceChildren(...out);
   byId("fil").hidden = out.length === 0;
-  byId("recherche-libelle").textContent = vault.filter === HOME ? t("header.searchAll") : t("header.searchIn", { place: vault.filterTitle() });
+  const scope = vault.filter === "corbeille" ? t("header.searchIn", { place: vault.filterTitle() }) : t("header.searchAll");
+  byId("recherche-libelle").textContent = scope;
+  vault.search.placeholder = scope;
   sidebar.render();
 }
 
@@ -628,8 +654,7 @@ async function poll() {
     if (s.state === "unlocked") {
       settings.render(s);
       const delay = t("header.lockAfter", { delay: duration(s.auto_lock_s) });
-      byId("etat-coffre-texte").textContent = t("header.unlockedShort");
-      byId("etat-coffre").title = t("header.unlockedTitle", { delay });
+      byId("bouton-coffre").title = t("header.unlockedTitle", { delay });
     }
   } catch (e) {
     const err = asApiError(e);
@@ -1079,7 +1104,6 @@ const PAGES = /** @type {Record<string, string>} */ ({
   import: "command.import",
   historique: "command.history",
   reglages: "common.settings",
-  raccourcis: "command.shortcuts",
 });
 
 /** The pages in sections. */
@@ -1088,7 +1112,49 @@ const SECTIONS = /** @type {Record<string, import("./sections.js").Sections>} */
   organisation: server.organisation.sections,
   import: importer.sections,
   historique: history.sections,
+  reglages: new Sections(byId("vue-reglages")),
 });
+
+/** Pages one reaches from the settings, and comes back to them. */
+const OF_SETTINGS = ["serveur", "organisation", "import"];
+/** The page shown was opened from the settings. */
+let fromSettings = false;
+
+/** Page left for the search, which Escape goes back to while the place shown is the same. @type {{ view: string, section?: string, fromSettings: boolean, filter: string } | null} */
+let searchedFrom = null;
+
+/** Shows the list for a search, from wherever one is. */
+function toSearch() {
+  const view = currentView();
+  // The history of a secret is wiped when it closes: nothing to go back to.
+  const at = ["secrets", "historique"].includes(view) ? searchedFrom : { view, section: SECTIONS[view]?.current, fromSettings, filter: vault.filter };
+  showView("secrets");
+  searchedFrom = at;
+}
+
+/** Back to the page the search was made from. @returns {boolean} */
+function leaveSearch() {
+  const at = searchedFrom;
+  if (!at || at.filter !== vault.filter) return false;
+  vault.clearSearch();
+  showView(at.view, at.section);
+  setFromSettings(at.fromSettings);
+  return true;
+}
+
+/** @param {boolean} on  The page shown goes back to the settings, and its arrow says so. */
+function setFromSettings(on) {
+  fromSettings = on;
+  const back = on ? t("header.backSettings") : t("header.back");
+  byId("bouton-retour").title = back;
+  byId("bouton-retour").setAttribute("aria-label", back);
+}
+
+/** Leaves a page: to the settings when it was opened from them, else to the list. */
+function leavePage() {
+  if (fromSettings) showView("reglages", SECTIONS.reglages.current);
+  else showView("secrets");
+}
 
 /** The view shown: `secrets` (the list) or a page. */
 function currentView() {
@@ -1101,11 +1167,18 @@ function currentView() {
  * @param {string} [section]  Of a page in sections.
  */
 function showView(view, section) {
+  if (view === "raccourcis") {
+    showView("reglages", "raccourcis");
+    shortcutsView.filter.focus();
+    return;
+  }
   const page = view in PAGES;
   const from = currentView();
+  searchedFrom = null;
+  if (from !== view) setFromSettings(OF_SETTINGS.includes(view) && (from === "reglages" || (fromSettings && OF_SETTINGS.includes(from))));
   for (const v of ["secrets", ...Object.keys(PAGES)]) byId(`vue-${v}`).hidden = v !== view;
   // The other pages carry their title in their own column.
-  byId("barre-page").hidden = !(view in SECTIONS);
+  byId("barre-page").hidden = !(view in SECTIONS) || view === "reglages";
   if (page) byId("barre-titre").textContent = view === "historique" ? history.title() : t(PAGES[view]);
   if (view === "serveur" || view === "organisation") void server.refresh();
   if (view === "serveur") void server.loadIdentity();
@@ -1115,15 +1188,16 @@ function showView(view, section) {
   if (view !== "generateur") generator.wipe();
   if (view === "reglages" && status) settings.render(status);
   if (view === "reglages") {
+    byId("reglages-nom-coffre").textContent = vaultBar.activeAlias() || t("vaults.yours");
+    for (const id of ["reglages-vers-appareils", "reglages-vers-accords"]) byId(id).hidden = !server.verified;
+    shortcutsView.open();
     void settings.load();
     void update.load();
   }
   if (view === "generateur") void generator.open();
   if (view === "kit" || from === "kit") showKit(false);
-  if (view === "reglages") showSettingsGroup("essentiel");
   renderPath();
-  if (view === "raccourcis") shortcutsView.open();
-  else if (view in SECTIONS) SECTIONS[view].open(section);
+  if (view in SECTIONS) SECTIONS[view].open(section);
   else if (page) byId(`vue-${view}`).querySelector("h1")?.focus();
   else vault.search.focus();
   if (view !== from && page) play(byId(`vue-${view}`), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 200);
@@ -1136,53 +1210,27 @@ function showView(view, section) {
  * @param {string} section
  */
 function openSettings(section) {
-  showView("reglages");
   const heading = byId(section);
-  const group = heading.closest(".groupe-reglages");
-  if (group) showSettingsGroup(group.id.slice("reglages-".length));
+  const panel = heading.closest("[role=tabpanel]");
+  showView("reglages", document.querySelector(`#vue-reglages [aria-controls="${panel?.id}"]`)?.getAttribute("data-rubrique") ?? "");
   heading.setAttribute("tabindex", "-1");
   heading.scrollIntoView({ block: "start" });
   heading.focus({ preventScroll: true });
 }
 
-/**
- * Shows one category of the settings: the essential ones, alone, or one of the tabs of all.
- * @param {string} name
- */
-function showSettingsGroup(name) {
-  byId("onglets-reglages").hidden = name === "essentiel";
-  byId("reglages-essentiel").hidden = name !== "essentiel";
-  for (const tab of document.querySelectorAll(".onglets-reglages [role=tab]")) {
-    const on = tab.getAttribute("data-groupe") === name;
-    tab.setAttribute("aria-selected", String(on));
-    tab.setAttribute("tabindex", on ? "0" : "-1");
-    byId(`reglages-${tab.getAttribute("data-groupe")}`).hidden = !on;
-  }
+for (const [id, view, section] of [
+  ["serveur", "serveur"],
+  ["appareils", "serveur", "appareils"],
+  ["accords", "serveur", "accords"],
+  ["organisation", "organisation"],
+]) {
+  byId(`reglages-vers-${id}`).addEventListener("click", () => showView(view, section));
 }
-{
-  const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll(".onglets-reglages [role=tab]")]);
-  for (const tab of tabs) {
-    tab.addEventListener("click", () => showSettingsGroup(tab.getAttribute("data-groupe") ?? "general"));
-    // Arrows move between the tabs, as a tab list does.
-    tab.addEventListener("keydown", (ev) => {
-      const step = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
-      if (!step) return;
-      ev.preventDefault();
-      const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
-      showSettingsGroup(next.getAttribute("data-groupe") ?? "general");
-      next.focus();
-    });
-  }
-}
-
-byId("reglages-tous").addEventListener("click", () => {
-  showSettingsGroup("general");
-  byId("onglet-general").focus();
+// The search is above every view: what is typed there on a page shows the list.
+vault.search.addEventListener("input", () => {
+  if (currentView() !== "secrets") toSearch();
 });
-byId("essentiel-kit").addEventListener("click", () => (settings.kit ? openSettings("reglages-recouvrement") : showView("kit")));
-byId("essentiel-import").addEventListener("click", () => showView("import"));
-byId("essentiel-serveur").addEventListener("click", () => showView("serveur"));
-byId("bouton-nouveau").addEventListener("click", () => newSecret());
+byId("bouton-nouveau").addEventListener("click", () => addMenu.show());
 
 async function lockNow() {
   userLocked = true;
@@ -1286,7 +1334,7 @@ function listKey(ev) {
     // From the record, back to the list first; then the search is emptied; then one goes up.
     if (!typing) vault.search.focus();
     else if (vault.picked) vault.pickSeveral(false);
-    else if (!vault.clearSearch()) vault.up();
+    else if (!leaveSearch() && !vault.clearSearch()) vault.up();
   } else if (!typing && ev.key.length === 1 && !(button && ev.key === " ")) {
     // Typing anywhere searches: the character goes into the field, which has the focus now.
     vault.search.focus();
@@ -1324,7 +1372,7 @@ function onKey(ev) {
   const combo = comboOf(ev);
   if (!combo) return;
   const open = document.querySelector("dialog[open]");
-  const panel = [actions, vaultMenu, recordMenu].find((p) => p.open);
+  const panel = [actions, vaultMenu, recordMenu, addMenu].find((p) => p.open);
   if (open && !panel) return;
   const plain = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
   if (panel) {
@@ -1352,10 +1400,10 @@ function onKey(ev) {
   }
   if (screen !== "coffre" || ev.shiftKey && ev.key.length > 1) return;
   if (currentView() !== "secrets") {
-    if (SECTIONS[currentView()]?.onKey(ev)) ev.preventDefault();
+    if (field !== vault.search && SECTIONS[currentView()]?.onKey(ev)) ev.preventDefault();
     else if (ev.key === "Escape") {
       ev.preventDefault();
-      showView("secrets");
+      leavePage();
     }
     return;
   }

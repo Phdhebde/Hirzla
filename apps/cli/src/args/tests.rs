@@ -440,6 +440,8 @@ fn parses_commands() {
             tags: vec![],
             remove_urls: vec![],
             remove_tags: vec![],
+            logins: vec![],
+            remove_logins: vec![],
             note: false,
             generate: Some(24),
             locker: None,
@@ -454,7 +456,11 @@ fn parses_commands() {
             "--tag",
             "t",
             "--retirer-tag",
-            "u"
+            "u",
+            "--autre-identifiant",
+            "l",
+            "--retirer-identifiant",
+            "m"
         ])
         .unwrap()
         .command,
@@ -465,6 +471,8 @@ fn parses_commands() {
             tags: vec!["t".into()],
             remove_urls: vec!["a".into()],
             remove_tags: vec!["u".into()],
+            logins: vec!["l".into()],
+            remove_logins: vec!["m".into()],
             note: false,
             generate: None,
             locker: None,

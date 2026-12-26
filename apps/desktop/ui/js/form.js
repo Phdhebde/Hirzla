@@ -8,7 +8,7 @@
 // them goes to the core as elements to add and to remove, never as a whole new list (ADR 0082).
 
 import { api } from "./api.js";
-import { announce, asApiError, busy, byId, h, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, h, iconButton, showError, textButton } from "./dom.js";
 import { t } from "./i18n.js";
 import { still } from "./motion.js";
 import { profileName } from "./generator.js";
@@ -65,6 +65,12 @@ function linkOf(value) {
   return locker && id ? { locker, id } : null;
 }
 
+/** Most other logins written on a secret (`docs/format.md` § 8.3). */
+const MAX_LOGINS = 8;
+
+/** @param {import("./api.js").Login} a @param {import("./api.js").Login} b */
+const sameLogin = (a, b) => a.value === b.value && a.label === b.label;
+
 /**
  * @typedef {object} FormHooks
  * @property {(e: import("./api.js").ApiError) => boolean} onError  True when handled globally.
@@ -81,6 +87,9 @@ export class SecretForm {
     this.editing = null;
     this.title = /** @type {HTMLInputElement} */ (byId("secret-titre"));
     this.username = /** @type {HTMLInputElement} */ (byId("secret-identifiant"));
+    /** The rows of the other logins (ADR 0107). */
+    this.logins = byId("secret-autres");
+    byId("secret-autre-ajouter").addEventListener("click", () => this.addLogin().focus());
     this.password = /** @type {HTMLInputElement} */ (byId("secret-mdp"));
     this.urls = /** @type {HTMLTextAreaElement} */ (byId("secret-urls"));
     this.tags = /** @type {HTMLInputElement} */ (byId("secret-etiquettes"));
@@ -113,6 +122,7 @@ export class SecretForm {
     this.sets = null;
     /** @type {{ id: string, name: string, personal: boolean }[]} Lockers a new secret may go to. */
     this.lockers = [];
+    this.locker.addEventListener("change", () => this.syncLogins());
     this.error = byId("secret-erreur");
     this.saving = false;
     /** Every field is shown, not only those of a plain password. */
@@ -263,7 +273,7 @@ export class SecretForm {
   /**
    * @param {Entry | null} entry  null: a new secret.
    * @param {string | null} [locker]  Locker proposed for a new secret.
-   * @param {{ title?: string, password?: string }} [given]  What a new secret starts with.
+   * @param {{ title?: string, password?: string, kind?: FormKind }} [given]  What a new secret starts with.
    */
   async open(entry, locker = null, given = {}) {
     this.clear();
@@ -316,13 +326,14 @@ export class SecretForm {
     byId("secret-mdp-aide").hidden = !entry;
     byId("secret-notes-aide").hidden = !entry;
     byId("secret-totp-aide").hidden = !entry || !present?.has("totp");
-    const kind = kindOf(entry);
+    const kind = given.kind ?? kindOf(entry);
     for (const r of this.form.querySelectorAll('input[name="secret-type"]')) {
       /** @type {HTMLInputElement} */ (r).checked = /** @type {HTMLInputElement} */ (r).value === kind;
     }
     if (entry) {
       this.title.value = entry.title;
       this.username.value = entry.username ?? "";
+      for (const l of entry.logins) this.addLogin(l);
       this.favorite.checked = entry.favorite;
     }
     if (this.card) {
@@ -353,6 +364,8 @@ export class SecretForm {
     ]) {
       el.value = "";
     }
+    this.logins.replaceChildren();
+    this.syncLogins();
     this.card = null;
     this.keyChosen = false;
     this.sets = null;
@@ -374,6 +387,81 @@ export class SecretForm {
     this.favorite.checked = false;
     this.closeGenerator();
     showError(this.error, null);
+  }
+
+  /**
+   * A row for another login: its value, the name the user gives it, and what to do with it.
+   * @param {import("./api.js").Login} [login]
+   * @returns {HTMLInputElement}  The input of its value.
+   */
+  addLogin(login) {
+    const input = (/** @type {string} */ cls, /** @type {string} */ name, /** @type {number} */ max, /** @type {string} */ value) => {
+      const el = /** @type {HTMLInputElement} */ (
+        h("input", { class: cls, type: "text", maxlength: max, autocomplete: "off", spellcheck: "false", "aria-label": name })
+      );
+      el.value = value;
+      return el;
+    };
+    const value = input("saisie saisie-mono", t("record.otherLogin"), 1024, login?.value ?? "");
+    const label = input("saisie", t("form.loginLabel"), 128, login?.label ?? "");
+    label.placeholder = t("form.loginLabelExample");
+    const remove = iconButton("fermer", t("form.removeLogin"));
+    const main = textButton(t("form.loginMain"), t("form.loginMain"));
+    const row = h("li", { class: "autre-identifiant" }, [value, remove, label, main]);
+    remove.addEventListener("click", () => {
+      const next = /** @type {HTMLElement | null} */ ((row.nextElementSibling ?? row.previousElementSibling)?.querySelector("input"));
+      row.remove();
+      this.syncLogins();
+      (next ?? byId("secret-autre-ajouter")).focus();
+    });
+    main.addEventListener("click", () => {
+      if (!value.value.trim()) {
+        value.focus();
+        return;
+      }
+      // The two values trade places; a name goes with its value, and the main one has none.
+      const former = this.username.value;
+      this.username.value = value.value;
+      value.value = former;
+      label.value = "";
+      if (!former) row.remove();
+      this.syncLogins();
+      // The form shows it; nothing is written before « Enregistrer ».
+      announce(t("form.loginMainDone", { login: this.username.value }), 4000, { quiet: true });
+      this.username.focus();
+    });
+    this.logins.append(row);
+    this.syncLogins();
+    return value;
+  }
+
+  /** What goes with the rows: no ninth login, and the word about older versions. */
+  syncLogins() {
+    const n = this.logins.childElementCount;
+    byId("secret-autre-ajouter").hidden = n >= MAX_LOGINS;
+    const id = this.editing?.locker ?? this.locker.value;
+    const shared = this.lockers.some((l) => l.id === id && !l.personal);
+    byId("secret-autres-avis").hidden = !(n > 0 && shared && !this.editing?.logins.length);
+  }
+
+  /**
+   * The other logins typed: rows left empty are no login.
+   * @returns {import("./api.js").Login[] | null}  null: one is there twice (the error is shown).
+   */
+  typedLogins() {
+    /** @type {import("./api.js").Login[]} */
+    const out = [];
+    for (const row of this.logins.children) {
+      const [value, label] = /** @type {NodeListOf<HTMLInputElement>} */ (row.querySelectorAll("input"));
+      if (!value.value.trim()) continue;
+      if (value.value === this.username.value || out.some((l) => l.value === value.value)) {
+        showError(this.error, t("form.loginTwice", { login: value.value }));
+        value.focus();
+        return null;
+      }
+      out.push({ value: value.value, label: label.value.trim() || null });
+    }
+    return out;
   }
 
   /** A password for a new secret, from the first profile; "" when the generator refuses. */
@@ -588,6 +676,8 @@ export class SecretForm {
       this.totp.focus();
       return;
     }
+    const logins = kindNow === "password" ? this.typedLogins() : [];
+    if (!logins) return;
     this.saving = true;
     byId("secret-enregistrer").setAttribute("disabled", "");
     await busy({ onError: this.hooks.onError, dialog: this.dialog, errorBox: this.error }, async () => {
@@ -667,6 +757,10 @@ export class SecretForm {
           }
         }
         if (e.kind === "password") {
+          const added = logins.filter((l) => !e.logins.some((x) => sameLogin(l, x)));
+          const removed = e.logins.filter((l) => !logins.some((x) => sameLogin(l, x)));
+          if (added.length) changes.add_logins = added;
+          if (removed.length) changes.remove_logins = removed;
           if (this.clearPassword.checked) clear.push("password");
           else if (this.password.value) changes.password = this.password.value;
         }
@@ -694,6 +788,10 @@ export class SecretForm {
         };
         if (kind === "password") {
           secret.username = this.username.value || null;
+          if (logins.length) {
+            secret.logins = logins;
+            secret.locker = target?.id ?? null;
+          }
           secret.password = this.password.value || null;
           secret.urls = urlList(this.urls.value);
         }

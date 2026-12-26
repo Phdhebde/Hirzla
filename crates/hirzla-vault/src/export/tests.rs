@@ -66,6 +66,7 @@ fn content() -> ExportContent {
             (SetKind::Tags, vec![z("perso"), z("travail")]),
             (SetKind::Urls, vec![z("https://mail.exemple.org/")]),
         ],
+        logins: Vec::new(),
         custom: vec![
             CustomField {
                 label: "Question".into(),
@@ -92,6 +93,7 @@ fn content() -> ExportContent {
         ],
         links: Vec::new(),
         sets: vec![(SetKind::Hosts, vec![z("git.exemple.org")])],
+        logins: Vec::new(),
         custom: Vec::new(),
         attachments: Vec::new(),
         folder: Vec::new(),
@@ -106,6 +108,7 @@ fn content() -> ExportContent {
         ],
         links: vec![(Field::SshKeyLink, 1)],
         sets: Vec::new(),
+        logins: Vec::new(),
         custom: Vec::new(),
         attachments: Vec::new(),
         folder: Vec::new(),
@@ -118,6 +121,7 @@ fn content() -> ExportContent {
         ],
         links: vec![(Field::SshKeyLink, 1), (Field::Jump, 2)],
         sets: Vec::new(),
+        logins: Vec::new(),
         custom: Vec::new(),
         attachments: Vec::new(),
         folder: Vec::new(),
@@ -267,7 +271,7 @@ fn magic_version_and_truncation() {
     let bytes = sealed();
     let b = rewrite(&bytes, |m| *entry(m, 1) = Value::text("hirzla-part"));
     assert_eq!(refusal(open(&b, PASSWORD)), ExportRefusal::NotExport);
-    let b = rewrite(&bytes, |m| *entry(m, 2) = Value::Uint(2));
+    let b = rewrite(&bytes, |m| *entry(m, 2) = Value::Uint(3));
     assert_eq!(refusal(open(&b, PASSWORD)), ExportRefusal::Unsupported);
     let b = rewrite(&bytes, |m| m.push((Value::Uint(7), Value::Uint(0))));
     assert_eq!(refusal(open(&b, PASSWORD)), ExportRefusal::NotExport);
@@ -419,11 +423,11 @@ fn secret_map(v: &mut Value, rank: usize) -> &mut Vec<(Value, Value)> {
 fn manifest_refuses_what_the_writer_never_writes() {
     let c = content();
     let encoded = cbor::encode(&manifest_value(&c).unwrap()).unwrap();
-    assert!(decode_manifest(&encoded).is_ok());
+    assert!(decode_manifest(&encoded, VERSION).is_ok());
     let change = |f: &dyn Fn(&mut Value)| {
         let mut v = manifest_value(&c).unwrap();
         f(&mut v);
-        decode_manifest(&cbor::encode(&v).unwrap()).is_err()
+        decode_manifest(&cbor::encode(&v).unwrap(), VERSION).is_err()
     };
     let push = |rank: usize, key: u64, value: Value| {
         change(&|v| secret_map(v, rank).push((Value::Uint(key), value.clone())))
@@ -499,6 +503,7 @@ fn secret_strategy() -> impl Strategy<Value = ExportSecret> {
                 } else {
                     vec![(SetKind::Tags, tags.iter().map(|t| z(t)).collect())]
                 },
+                logins: Vec::new(),
                 custom: custom
                     .into_iter()
                     .map(|(l, v, s)| CustomField {
@@ -527,7 +532,7 @@ proptest! {
         };
         prop_assert!(check_content(&c).is_ok());
         let encoded = cbor::encode(&manifest_value(&c).unwrap()).unwrap();
-        let m = decode_manifest(&encoded).unwrap();
+        let m = decode_manifest(&encoded, VERSION).unwrap();
         prop_assert!(m.secrets == c.secrets);
         prop_assert!(m.locker == c.locker);
     }
@@ -535,9 +540,60 @@ proptest! {
     /// The decoders never panic on arbitrary input.
     #[test]
     fn decoders_never_panic(data in proptest::collection::vec(any::<u8>(), 0..512)) {
-        let _ = decode_manifest(&data);
+        let _ = decode_manifest(&data, VERSION);
+        let _ = decode_manifest(&data, VERSION_LOGINS);
         if let Ok(v) = cbor::decode(&data) {
             let _ = decode_header(&v);
         }
+    }
+}
+
+/// § 16.3, ADR 0107: version 2 only when a secret has several logins.
+#[test]
+fn several_logins_make_a_version_2_export() {
+    let version = |b: &[u8]| {
+        let v = cbor::decode(b).unwrap();
+        decode_header(&v).unwrap().version
+    };
+    assert_eq!(version(&sealed()), VERSION);
+
+    let mut c = content();
+    c.secrets[0].logins = vec![
+        Login::new("alice@exemple.org", None),
+        Login::new("06 12 34 56 78", Some("téléphone")),
+    ];
+    let bytes = seal(&c, PASSWORD, COST).unwrap();
+    assert_eq!(version(&bytes), VERSION_LOGINS);
+    assert!(open(&bytes, PASSWORD).unwrap() == c);
+
+    // Passed off as a version 1: the version is authenticated.
+    let as_v1 = rewrite(&bytes, |m| *entry(m, 2) = Value::Uint(VERSION));
+    assert_eq!(refusal(open(&as_v1, PASSWORD)), ExportRefusal::WrongKey);
+    let later = rewrite(&bytes, |m| *entry(m, 2) = Value::Uint(3));
+    assert_eq!(refusal(open(&later, PASSWORD)), ExportRefusal::Unsupported);
+
+    // A version 1 manifest never carries them, a version 2 one never an empty list.
+    let manifest = |c: &ExportContent| cbor::encode(&manifest_value(c).unwrap()).unwrap();
+    assert!(decode_manifest(&manifest(&c), VERSION).is_err());
+    assert!(decode_manifest(&manifest(&c), VERSION_LOGINS).is_ok());
+    let mut v = manifest_value(&content()).unwrap();
+    if let Value::Map(s) = entry(secret_map(&mut v, 0), 4) {
+        s.push((Value::Uint(6), Value::Array(Vec::new())));
+    }
+    assert!(decode_manifest(&cbor::encode(&v).unwrap(), VERSION_LOGINS).is_err());
+
+    // The main login again, or a type without other logins: refused before sealing.
+    let mut twice = c.clone();
+    twice.secrets[0].logins = vec![Login::new("alice", None)];
+    assert_eq!(refusal_of_seal(&twice), ExportRefusal::Malformed);
+    let mut key = content();
+    key.secrets[1].logins = vec![Login::new("alice", None)];
+    assert_eq!(refusal_of_seal(&key), ExportRefusal::Malformed);
+}
+
+fn refusal_of_seal(c: &ExportContent) -> ExportRefusal {
+    match seal(c, PASSWORD, COST) {
+        Err(VaultError::Export(x)) => x,
+        _ => panic!("sealed, or another error"),
     }
 }

@@ -475,6 +475,7 @@ impl Vaults {
             let request = Request::List {
                 query: Some(query.clone()),
                 include_trash: false,
+                logins: false,
             };
             if let Ok(Reply::List { entries, .. }) = link.call(&request) {
                 let entries: Vec<EntryDto> = entries

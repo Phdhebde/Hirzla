@@ -10,7 +10,7 @@ use hirzla_keystore::platform::HardeningReport;
 use hirzla_keystore::unlock::{system_factors, UnlockFactor};
 use hirzla_vault::model::{Id16, Settings};
 use hirzla_vault::secret::{
-    AppLink, Field, FieldValue, IndexEntry, SecretBody, SecretEdit, SecretState, SecretType,
+    AppLink, Field, FieldValue, IndexEntry, Login, SecretBody, SecretEdit, SecretState, SecretType,
     SetKind, SetValue,
 };
 use hirzla_vault::{CreateOptions, KdfCost, Vault, VaultError};
@@ -218,7 +218,13 @@ fn create_parent(path: &Path) -> Result<(), ErrorReply> {
         .map_err(|_| ErrorReply::new(ErrorCode::Internal))
 }
 
-fn list_entry(locker: Id16, e: &IndexEntry) -> ListEntry {
+fn login_elements(list: Vec<Login>) -> impl Iterator<Item = (SetKind, SetValue)> {
+    list.into_iter()
+        .map(|l| (SetKind::Logins, SetValue::Login(l)))
+}
+
+/// `logins`: give the other logins too, only when the request asked for them (§ 31).
+fn list_entry(locker: Id16, e: &IndexEntry, logins: bool) -> ListEntry {
     ListEntry {
         locker,
         id: e.secret_id,
@@ -229,6 +235,7 @@ fn list_entry(locker: Id16, e: &IndexEntry) -> ListEntry {
         tags: e.tags.clone(),
         favorite: e.favorite,
         state: e.state as u64,
+        logins: if logins { e.logins.clone() } else { Vec::new() },
     }
 }
 
@@ -765,7 +772,8 @@ impl Core {
             Request::List {
                 query,
                 include_trash,
-            } => self.list(query.as_deref().map(String::as_str), include_trash),
+                logins,
+            } => self.list(query.as_deref().map(String::as_str), include_trash, logins),
             Request::Read { selector, field } => self.read(&selector, field),
             Request::ReadSets { selector } => self.read_sets(&selector),
             Request::Create {
@@ -777,7 +785,7 @@ impl Core {
             } => {
                 let vault = self.vault()?;
                 let locker = locker.unwrap_or_else(|| vault.personal_locker());
-                self.create(locker, None, secret_type, fields, urls, tags)
+                self.create(locker, None, secret_type, fields, (urls, tags, Vec::new()))
             }
             Request::CreateIn {
                 locker,
@@ -786,7 +794,8 @@ impl Core {
                 fields,
                 urls,
                 tags,
-            } => self.create(locker, folder, secret_type, fields, urls, tags),
+                logins,
+            } => self.create(locker, folder, secret_type, fields, (urls, tags, logins)),
             Request::SaveTargets => self.save_targets(),
             Request::Update {
                 selector,
@@ -815,6 +824,8 @@ impl Core {
                 };
                 edit.add.extend(apps(sets.add_apps));
                 edit.remove.extend(apps(sets.remove_apps));
+                edit.add.extend(login_elements(sets.add_logins));
+                edit.remove.extend(login_elements(sets.remove_logins));
                 if let Some(t) = self.shared_type(&locker, &id) {
                     self.write_shared(&locker, Some(id), t, edit)?;
                 } else {
@@ -846,12 +857,23 @@ impl Core {
                 .map_err(vault_error)?;
                 Ok(Reply::Done)
             }
-            Request::Match { origin } => self.matches(&origin),
-            Request::Fill { locker, id, origin } => self.fill(locker, id, &origin),
-            Request::MatchApp { app } => self.matching(Vec::new(), |e| fillable_in(e, &app)),
-            Request::FillApp { locker, id, app } => {
-                self.fill_if(locker, id, |e| fillable_in(e, &app))
+            Request::Match { origin, logins } => self.matches(&origin, logins),
+            Request::Fill {
+                locker,
+                id,
+                origin,
+                login,
+            } => self.fill(locker, id, &origin, login.as_ref()),
+            Request::MatchApp { app, logins } => {
+                self.matching(Vec::new(), logins, |e| fillable_in(e, &app))
             }
+            Request::FillApp {
+                locker,
+                id,
+                app,
+                login,
+            } => self.fill_if(locker, id, login.as_ref(), |e| fillable_in(e, &app)),
+            Request::ReadLogins { selector } => self.read_logins(&selector),
             Request::ReadApps { selector } => self.read_apps(&selector),
         }
     }
@@ -1021,8 +1043,7 @@ impl Core {
         folder: Option<Id16>,
         secret_type: SecretType,
         fields: Vec<(Field, ApiValue)>,
-        urls: Vec<Zeroizing<String>>,
-        tags: Vec<Zeroizing<String>>,
+        (urls, tags, logins): (Vec<Zeroizing<String>>, Vec<Zeroizing<String>>, Vec<Login>),
     ) -> Result<Reply, ErrorReply> {
         self.vault()?;
         let shared = self.is_shared(&locker);
@@ -1037,6 +1058,7 @@ impl Core {
             .extend(urls.into_iter().map(|u| (SetKind::Urls, SetValue::Text(u))));
         edit.add
             .extend(tags.into_iter().map(|t| (SetKind::Tags, SetValue::Text(t))));
+        edit.add.extend(login_elements(logins));
         self.put_in_folder(&locker, folder, &mut edit)
             .map_err(ErrorReply::new)?;
         let id = if shared {
@@ -1117,7 +1139,12 @@ impl Core {
         Ok(Reply::SaveTargets(own))
     }
 
-    fn list(&mut self, query: Option<&str>, include_trash: bool) -> Result<Reply, ErrorReply> {
+    fn list(
+        &mut self,
+        query: Option<&str>,
+        include_trash: bool,
+        logins: bool,
+    ) -> Result<Reply, ErrorReply> {
         let vault = self.vault()?;
         let lockers = vault.lockers();
         let mut raw: Vec<(Id16, IndexEntry)> = match query {
@@ -1152,7 +1179,8 @@ impl Core {
             SecretState::Trash => include_trash,
             SecretState::Purged => false,
         });
-        let mut entries: Vec<ListEntry> = raw.iter().map(|(l, e)| list_entry(*l, e)).collect();
+        let mut entries: Vec<ListEntry> =
+            raw.iter().map(|(l, e)| list_entry(*l, e, logins)).collect();
         // Case-insensitive order, compared character by character without a lowered copy.
         entries.sort_by(|a, b| {
             a.title
@@ -1233,11 +1261,11 @@ impl Core {
     /// Active password secrets whose hosts contain exactly the host of `origin`, in the
     /// personal lockers and in the readable shared lockers (`docs/api-locale.md` § 6, `Match`;
     /// § 15.4; ADR 0092 § 5).
-    fn matches(&mut self, origin: &str) -> Result<Reply, ErrorReply> {
+    fn matches(&mut self, origin: &str, logins: bool) -> Result<Reply, ErrorReply> {
         self.vault()?;
         let host = origin_host(origin).ok_or_else(|| ErrorReply::new(ErrorCode::InvalidInput))?;
         // Only what the browser needs: neither the secret's other hosts nor its tags.
-        self.matching(vec![host.clone()], |e| fillable(e, &host))
+        self.matching(vec![host.clone()], logins, |e| fillable(e, &host))
     }
 
     /// The `eligible` secrets of the personal lockers and of the readable shared lockers, as
@@ -1246,6 +1274,7 @@ impl Core {
     fn matching(
         &mut self,
         hosts: Vec<String>,
+        logins: bool,
         eligible: impl Fn(&IndexEntry) -> bool,
     ) -> Result<Reply, ErrorReply> {
         let vault = self.vault()?;
@@ -1266,7 +1295,7 @@ impl Core {
             .iter()
             .filter(|(_, e)| eligible(e))
             .map(|(l, e)| {
-                let mut entry = list_entry(*l, e);
+                let mut entry = list_entry(*l, e, logins);
                 entry.hosts.clone_from(&hosts);
                 entry.tags = Vec::new();
                 entry
@@ -1285,19 +1314,27 @@ impl Core {
     /// User name and password of one secret, only if it is an active password secret whose
     /// hosts contain exactly the host of `origin` (`docs/api-locale.md` § 6, `Fill`). Every
     /// other case is `NotFound`, without saying which condition failed.
-    fn fill(&mut self, locker: Id16, id: Id16, origin: &str) -> Result<Reply, ErrorReply> {
+    fn fill(
+        &mut self,
+        locker: Id16,
+        id: Id16,
+        origin: &str,
+        login: Option<&Zeroizing<String>>,
+    ) -> Result<Reply, ErrorReply> {
         self.vault()?;
         let host = origin_host(origin).ok_or_else(|| ErrorReply::new(ErrorCode::InvalidInput))?;
-        self.fill_if(locker, id, |e| fillable(e, &host))
+        self.fill_if(locker, id, login, |e| fillable(e, &host))
     }
 
     /// User name and password of the secret `id`, only if its index entry is `eligible`
     /// (`Fill`, `FillApp`). A secret of a shared locker is read in the server's copy, as
-    /// `Read` does (§ 15.4, ADR 0092 § 5). Every other case is `NotFound`.
+    /// `Read` does (§ 15.4, ADR 0092 § 5). Every other case is `NotFound`, a `login` that is
+    /// not one of the secret included (§ 31).
     fn fill_if(
         &mut self,
         locker: Id16,
         id: Id16,
+        login: Option<&Zeroizing<String>>,
         eligible: impl Fn(&IndexEntry) -> bool,
     ) -> Result<Reply, ErrorReply> {
         self.vault()?;
@@ -1308,7 +1345,7 @@ impl Core {
             if !server.entries(&locker).iter().any(eligible) {
                 return Err(not_found());
             }
-            return filled(server.read(&locker, &id).ok_or_else(not_found)?);
+            return filled(server.read(&locker, &id).ok_or_else(not_found)?, login);
         }
         let vault = self.vault()?;
         if !vault
@@ -1320,7 +1357,7 @@ impl Core {
             return Err(not_found());
         }
         let body = vault.read_secret(locker, id).map_err(vault_error)?;
-        filled(&body)
+        filled(&body, login)
     }
 
     fn read(&mut self, selector: &Selector, field: Field) -> Result<Reply, ErrorReply> {
@@ -1348,6 +1385,20 @@ impl Core {
         }
         let body = self.vault()?.read_secret(locker, id).map_err(vault_error)?;
         Ok(sets_reply(&body))
+    }
+
+    /// Other logins of a secret (`ReadLogins`, version 24).
+    fn read_logins(&mut self, selector: &Selector) -> Result<Reply, ErrorReply> {
+        let (locker, id) = self.resolve(selector)?;
+        if self.is_shared(&locker) {
+            let body = self
+                .server()
+                .and_then(|s| s.read(&locker, &id))
+                .ok_or_else(|| ErrorReply::new(ErrorCode::NotFound))?;
+            return Ok(Reply::Logins(body.logins()));
+        }
+        let body = self.vault()?.read_secret(locker, id).map_err(vault_error)?;
+        Ok(Reply::Logins(body.logins()))
     }
 
     /// Application links of a secret (`ReadApps`, version 21).
@@ -1389,17 +1440,23 @@ fn fillable_in(e: &IndexEntry, app: &AppLink) -> bool {
     e.state == SecretState::Active && e.secret_type == SecretType::Password && e.apps.contains(app)
 }
 
-/// The answer of `Fill`: the user name if any, and the password, which must exist.
-fn filled(body: &SecretBody) -> Result<Reply, ErrorReply> {
+/// The answer of `Fill`: the user name if any, and the password, which must exist. With
+/// `login`, that login, which must be one of the secret.
+fn filled(body: &SecretBody, login: Option<&Zeroizing<String>>) -> Result<Reply, ErrorReply> {
     let text = |f: Field| match body.fields.get(&f).map(|e| &e.value) {
         Some(FieldValue::Text(t)) => Some(t.clone()),
         _ => None,
     };
     let password = text(Field::Password).ok_or_else(|| ErrorReply::new(ErrorCode::NotFound))?;
-    Ok(Reply::Filled {
-        username: text(Field::Username),
-        password,
-    })
+    let main = text(Field::Username);
+    let username = match login {
+        None => main,
+        Some(l) if main.as_ref() == Some(l) || body.logins().iter().any(|o| &o.value == l) => {
+            Some(l.clone())
+        }
+        Some(_) => return Err(ErrorReply::new(ErrorCode::NotFound)),
+    };
+    Ok(Reply::Filled { username, password })
 }
 
 fn field_reply(body: &SecretBody, field: Field) -> Result<Reply, ErrorReply> {
@@ -1443,6 +1500,7 @@ fn matches_query(e: &IndexEntry, query: &str) -> bool {
     let hit = |s: &str| s.to_lowercase().contains(&q);
     hit(&e.title)
         || e.username.as_ref().is_some_and(|u| hit(u))
+        || e.logins.iter().any(|l| hit(&l.value))
         || e.hosts.iter().any(|h| hit(h))
         || e.tags.iter().any(|t| hit(t))
 }

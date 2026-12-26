@@ -182,6 +182,7 @@ fn match_lists_index_data_only() {
             tags: vec![],
             favorite: false,
             state: 0,
+            logins: Vec::new(),
         }]))),
         ..Fake::default()
     };
@@ -196,7 +197,7 @@ fn match_lists_index_data_only() {
         )
     );
     match &fake.seen[..] {
-        [Request::Match { origin }] => assert_eq!(origin, "https://bank.example"),
+        [Request::Match { origin, .. }] => assert_eq!(origin, "https://bank.example"),
         other => panic!("{other:?}"),
     }
 }
@@ -218,7 +219,12 @@ fn fill_passes_the_origin_and_returns_the_login() {
     );
     assert_eq!(out, r#"{"ok":true,"username":"max","password":"p\"w"}"#);
     match &fake.seen[..] {
-        [Request::Fill { locker, id, origin }] => {
+        [Request::Fill {
+            locker,
+            id,
+            origin,
+            login: None,
+        }] => {
             assert_eq!((*locker, *id), ([1; 16], [2; 16]));
             assert_eq!(origin, "https://bank.example:8443");
         }
@@ -412,6 +418,7 @@ fn a_large_listing_is_cut_to_fit_one_message() {
             tags: vec![],
             favorite: false,
             state: 0,
+            logins: Vec::new(),
         })
         .collect();
     let tagged: Vec<(Option<&VaultTag>, ListEntry)> =
@@ -683,6 +690,7 @@ impl CoreLink for Vaulted {
                         tags: vec![],
                         favorite: false,
                         state: 0,
+                        logins: Vec::new(),
                     })
                     .collect(),
             )),

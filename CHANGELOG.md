@@ -21,6 +21,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   pas créé.
 - **Déplacer un secret vers un autre casier** (HIR-87, ADR 0103), un ou plusieurs à la fois. La
   fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
+- **Plusieurs identifiants pour un même mot de passe** (HIR-108, ADR 0107) : adresse mail,
+  téléphone, numéro client… Chacun a son libellé et son bouton « Copier », et la recherche les
+  trouve tous. Mettez à jour tous vos appareils avant d'en ajouter un : une version plus ancienne
+  ne verra plus les changements de ce secret.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
@@ -35,6 +39,17 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   avant de remplacer un code. La clé n'entre pas dans l'interface web et est oubliée après deux
   minutes. L'export de Google Authenticator n'est pas encore lu.
 - Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
+
+### Coffre et ligne de commande
+
+- **Plusieurs identifiants pour un même secret** (HIR-106, ADR 0107). Un secret de type mot de passe
+  garde son identifiant principal et peut en porter huit autres : mail, téléphone, numéro client.
+  `hirzla set NOM --autre-identifiant U` en ajoute un, `hirzla get NOM --champ identifiants` les
+  donne tous. La recherche les trouve.
+- **Mettez à jour tous vos appareils avant de vous en servir.** Le coffre passe au format v7 au
+  premier identifiant ajouté : une version plus ancienne de Hirzla n'ouvre plus ce fichier. Dans un
+  casier synchronisé, un appareil qui n'est pas à jour ne reçoit plus les changements de ce secret,
+  mot de passe compris.
 
 ## [2.5.0] — 2026-12-24
 
