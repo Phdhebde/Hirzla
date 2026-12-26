@@ -1,6 +1,6 @@
 # ADR 0108 — Profils pour remplir un formulaire d'inscription
 
-- Statut : proposé
+- Statut : accepté (2026-12-26, par le mainteneur)
 - Date : 2026-12-26
 - Ticket : HIR-104
 - Amende à l'acceptation : `format.md` § 5.3 et § 8 (format v7) ; `api-locale.md` (nouvelle version) ;
@@ -104,8 +104,8 @@ n'est pas écrasé. Un pays se choisit dans une liste par son code, puis par son
 ### 4. Créer le compte d'un seul trait
 
 Si la page a aussi un champ de nouveau mot de passe, la même fenêtre propose d'en générer un, puis
-d'enregistrer le secret avec l'adresse du site et le mail du profil comme identifiant. Si l'ADR 0107 est
-accepté, le téléphone rempli peut y être ajouté comme second identifiant. L'enregistrement reste
+d'enregistrer le secret avec l'adresse du site et le mail du profil comme identifiant. Le téléphone
+rempli peut y être ajouté comme second identifiant. L'enregistrement reste
 confirmé (ADR 0026 § 7).
 
 ### 5. Livraison
@@ -147,11 +147,11 @@ liste et le remplissage.
   page à l'insu de l'utilisateur.
 - **Confirmer chaque remplissage dans l'application de bureau** : plus sûr face à une extension
   compromise, mais un changement de fenêtre à chaque inscription. Peut devenir une option.
-- **Carte bancaire dans le même type** : d'autres risques et d'autres règles. Un ADR à part, si le
-  besoin se confirme.
+- **Carte bancaire dans le même type** : d'autres risques et d'autres règles. Un ADR à part, plus tard.
 
-## À trancher
+## Tranché par le mainteneur (2026-12-26)
 
-1. Réglage du navigateur désactivé par défaut.
-2. Pas de champ dédié aux numéros officiels ni aux cartes bancaires.
-3. Même version de format (v7) que l'ADR 0107, pour ne demander qu'une mise à jour des appareils.
+1. Remplissage des profils dans le navigateur désactivé par défaut.
+2. Les cartes bancaires viendront plus tard, par un ADR à part. Pas de champ dédié aux numéros
+   officiels dans celui-ci.
+3. Même version de format (v7) que l'ADR 0107.
