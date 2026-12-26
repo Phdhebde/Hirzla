@@ -79,6 +79,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Save the credentials entered in a page | Available (v1.0) | Never replaces existing credentials |
 | Extension generator | Available (v1.0) | Length and symbols only |
 | Passkeys | Available (v1.2) | Disabled by default; ES256 or Ed25519 |
+| “Use Hirzla” signal on sign-in pages | Next version | Off by default; a click opens the extension window and fills in nothing |
 | Credentials and passkeys from every unlocked vault | Available (v2.1, 2.0 notes) | |
 | Credentials from shared lockers offered for filling | Available (v2.2) | |
 | Choice of locker and folder when saving (credentials and passkey) | Available (v2.3) | |

@@ -7,7 +7,7 @@ description: Rellene una contraseña cuando lo pida en Firefox, Chrome o Edge co
 
 La extensión de Hirzla rellena un usuario guardado en su bóveda cuando usted lo pide, y solo en el
 sitio exacto, por `https`, para el que se guardó. También permite guardar el usuario que acaba de
-escribir en una página y generar una contraseña. No guarda nada y nunca desbloquea la bóveda: es
+escribir en una página y generar una contraseña. No guarda ningún secreto y nunca desbloquea la bóveda: es
 el núcleo quien lee y escribe.
 
 Para instalar la extensión y su host nativo, consulte
@@ -50,6 +50,31 @@ Ningún usuario para esa dirección: «No hay ninguna credencial guardada para e
   cada uno marcado como «Coffre : alias» (*Bóveda: alias*). Una bóveda bloqueada nunca se
   consulta: la extensión lo indica («Coffre verrouillé : …», *Bóveda bloqueada: …*) y no ofrece
   sus usuarios. Consulte [Varias bóvedas](plusieurs-coffres.md).
+
+## Mostrar Hirzla en las páginas de inicio de sesión { #afficher-hirzla-sur-les-pages-de-connexion }
+
+La **señal en las páginas** muestra una etiqueta «Usar Hirzla» junto al campo de inicio de sesión en
+el que está. Al hacer clic en ella se abre la ventana de la extensión, donde elige la cuenta. La
+señal está **desactivada de forma predeterminada**; llega con la próxima versión.
+
+1. La primera vez que se abre, la ventana propone «Mostrar Hirzla en las páginas de inicio de
+   sesión». Haga clic en **Activar**. Más tarde, use **Señal en las páginas** (++alt+s++).
+2. El navegador le pide que autorice la extensión en todos los sitios `https`: acepte. La extensión
+   lo necesita para reconocer los campos de inicio de sesión.
+
+- La etiqueta es la misma tenga o no una cuenta, con la bóveda abierta o bloqueada: el sitio no
+  puede deducir nada de ella. No se pide nada a la bóveda antes de su clic. En cambio, el sitio
+  puede saber que Hirzla está instalado.
+- La cruz la oculta hasta la próxima carga de la página. Con el teclado, ++alt+shift+h++ abre la
+  misma ventana.
+- Abierta por la etiqueta, la ventana espera medio segundo antes de aceptar una elección: un doble
+  clic o una tecla que sigue pulsada no rellena nada.
+- Si la etiqueta indica «Haga clic en el icono de Hirzla», el navegador no permitió abrir la
+  ventana: use el icono de su barra de herramientas.
+- Se necesita como mínimo Chrome, Edge o Brave 127, o Firefox 149.
+
+Una página maliciosa puede imitar esta etiqueta. **Hirzla nunca le pedirá su contraseña maestra en
+una página web.**
 
 ## Las reglas del origen { #les-regles-de-lorigine }
 

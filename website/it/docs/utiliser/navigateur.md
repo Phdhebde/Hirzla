@@ -7,7 +7,7 @@ description: Compilare una password su richiesta in Firefox, Chrome o Edge con l
 
 L'estensione Hirzla compila un nome utente salvato nella cassaforte quando lo si richiede, e solo
 sul sito esatto, in `https`, per cui è stato salvato. Permette anche di salvare il nome utente
-appena digitato in una pagina, e di generare una password. Non conserva nulla e non sblocca mai la
+appena digitato in una pagina, e di generare una password. Non conserva alcun segreto e non sblocca mai la
 cassaforte: è il nucleo a leggere e scrivere.
 
 Per installare l'estensione e il suo host nativo, vedere
@@ -51,6 +51,31 @@ Nessun nome utente per questo indirizzo: «Nessuna credenziale salvata per quest
   ciascuno contrassegnato «Coffre : alias» (*Cassaforte: alias*). Una cassaforte bloccata non
   viene mai interrogata: l'estensione lo segnala («Coffre verrouillé : …», *Cassaforte bloccata:
   …*) e non ne propone i nomi utente. Vedere [Più casseforti](plusieurs-coffres.md).
+
+## Mostrare Hirzla nelle pagine di accesso { #afficher-hirzla-sur-les-pages-de-connexion }
+
+Il **segnale nelle pagine** mostra un'etichetta «Usa Hirzla» accanto al campo di accesso in cui ci
+si trova. Un clic apre la finestra dell'estensione, dove si sceglie l'account. Il segnale è
+**disattivato per impostazione predefinita**; arriva con la prossima versione.
+
+1. Alla prima apertura, la finestra propone «Mostra Hirzla nelle pagine di accesso». Fare clic su
+   **Attiva**. In seguito, usare **Segnale nelle pagine** (++alt+s++).
+2. Il browser chiede di consentire l'estensione su tutti i siti `https`: accettare. L'estensione ne
+   ha bisogno per riconoscere i campi di accesso.
+
+- L'etichetta è la stessa che si abbia o meno un account, con la cassaforte aperta o bloccata: il
+  sito non può dedurne nulla. Nulla viene chiesto alla cassaforte prima del clic. Il sito può
+  invece sapere che Hirzla è installato.
+- La croce la nasconde fino al prossimo caricamento della pagina. Da tastiera, ++alt+shift+h++ apre
+  la stessa finestra.
+- Aperta dall'etichetta, la finestra attende mezzo secondo prima di accettare una scelta: un doppio
+  clic o un tasto rimasto premuto non compila nulla.
+- Se l'etichetta indica «Faccia clic sull'icona di Hirzla», il browser ha rifiutato di aprire la
+  finestra: usare l'icona nella sua barra degli strumenti.
+- Serve almeno Chrome, Edge o Brave 127, oppure Firefox 149.
+
+Una pagina malevola può imitare questa etichetta. **Hirzla non chiederà mai la password principale in
+una pagina web.**
 
 ## Le regole dell'origine { #les-regles-de-lorigine }
 

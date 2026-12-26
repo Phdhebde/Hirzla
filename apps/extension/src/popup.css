@@ -264,7 +264,10 @@ output { min-width: 3ch; text-align: right; font: 500 13px var(--hz-font-mono); 
 .secret code { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; user-select: all; }
 .digit { color: var(--hz-ouvert); }
 .symbol-char { color: var(--hz-scelle); }
-#passkeys p { margin: 0; }
+#passkeys p, #signal p { margin: 0; }
+/* Opened by the signal of a page: what confirms something does nothing for half a second. */
+body.held :is(.entry, #save-submit, #gen-use) { opacity: 0.5; cursor: default; }
+#offer h2 { margin: 0; font-size: 14px; color: var(--hz-texte); }
 footer {
   flex: none; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 14px;
   border-top: 1px solid var(--hz-bordure); color: var(--hz-texte-secondaire); font-size: 12px;

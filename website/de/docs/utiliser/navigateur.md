@@ -8,7 +8,7 @@ description: Mit der Hirzla-Erweiterung Passwörter in Firefox, Chrome oder Edge
 Die Hirzla-Erweiterung füllt Zugangsdaten aus Ihrem Tresor aus, wenn Sie es verlangen, und nur auf
 genau der `https`-Website, für die sie gespeichert wurden. Außerdem kann sie die Zugangsdaten
 speichern, die Sie gerade auf einer Seite eingegeben haben, und ein Passwort erzeugen. Sie
-bewahrt nichts auf und entsperrt den Tresor nie: Lesen und Schreiben übernimmt der Kern.
+bewahrt keine Geheimnisse auf und entsperrt den Tresor nie: Lesen und Schreiben übernimmt der Kern.
 
 Wie Sie die Erweiterung und ihren nativen Host installieren, lesen Sie unter
 [Erweiterung installieren](../installer/extension.md). Passkeys haben eine eigene Seite:
@@ -50,6 +50,31 @@ Keine Zugangsdaten für diese Adresse: „Keine Zugangsdaten für genau diese We
   jeweils mit „Coffre : alias“ (*Tresor: Alias*) gekennzeichnet. Ein gesperrter Tresor wird nie
   abgefragt: Die Erweiterung weist darauf hin („Coffre verrouillé : …“, *Tresor gesperrt: …*) und
   bietet seine Zugangsdaten nicht an. Siehe [Mehrere Tresore](plusieurs-coffres.md).
+
+## Hirzla auf Anmeldeseiten anzeigen { #afficher-hirzla-sur-les-pages-de-connexion }
+
+Der **Hinweis auf Webseiten** zeigt neben dem Anmeldefeld, in dem Sie sich befinden, „Hirzla
+verwenden“ an. Ein Klick darauf öffnet das Fenster der Erweiterung, in dem Sie das Konto auswählen.
+Der Hinweis ist **standardmäßig deaktiviert**; er kommt mit der nächsten Version.
+
+1. Beim ersten Öffnen schlägt das Fenster „Hirzla auf Anmeldeseiten anzeigen“ vor. Klicken Sie auf
+   **Aktivieren**. Später verwenden Sie **Hinweis auf Webseiten** (++alt+s++).
+2. Der Browser fragt Sie, ob Sie die Erweiterung auf allen `https`-Websites zulassen: Stimmen Sie
+   zu. Die Erweiterung braucht das, um Anmeldefelder zu erkennen.
+
+- Der Hinweis ist derselbe, ob Sie ein Konto haben oder nicht und ob der Tresor offen oder gesperrt
+  ist: Die Website kann daraus nichts ableiten. Vor Ihrem Klick wird der Tresor nicht befragt. Die
+  Website kann jedoch erkennen, dass Hirzla installiert ist.
+- Das Kreuz blendet ihn bis zum nächsten Laden der Seite aus. Mit der Tastatur öffnet
+  ++alt+shift+h++ dasselbe Fenster.
+- Durch den Hinweis geöffnet, wartet das Fenster eine halbe Sekunde, bevor es eine Auswahl annimmt:
+  Ein Doppelklick oder eine noch gedrückte Taste füllt nichts aus.
+- Steht dort „Klicken Sie auf das Hirzla-Symbol“, hat der Browser das Öffnen abgelehnt: Verwenden
+  Sie das Symbol in seiner Symbolleiste.
+- Erforderlich ist mindestens Chrome, Edge oder Brave 127 oder Firefox 149.
+
+Eine bösartige Seite kann diesen Hinweis nachahmen. **Hirzla fragt Sie niemals auf einer Webseite
+nach Ihrem Master-Passwort.**
 
 ## Die Regeln für den Ursprung { #les-regles-de-lorigine }
 
