@@ -1,14 +1,15 @@
-# Format du coffre `.hirzla` — spécification v6
+# Format du coffre `.hirzla` — spécification v7
 
 - Statut : proposé pour relecture (étape 1 de `docs/PROMPTS.md`)
 - `FORMAT_VERSION` : 3 pour un coffre neuf, 4 pour un coffre lié au poste (§ 4.2.2, ADR 0087),
   5 dès qu'un secret porte une liaison d'application (§ 8.3, ADR 0092), 6 dès qu'il porte un
-  fichier joint avec son empreinte (§ 8.4, ADR 0100).
-  Les versions 1 à 5 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
+  fichier joint avec son empreinte (§ 8.4, ADR 0100), 7 dès qu'il porte un second identifiant
+  (§ 8.3, ADR 0107).
+  Les versions 1 à 6 restent lisibles (§ 5.3, ADR 0067, ADR 0076). Le casier de politique
   épinglé (ADR 0086) vit dans l'annexe du mode Serveur (§ 15, version 6), pas dans le coffre :
   il ne change pas `FORMAT_VERSION`.
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
-  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092, 0100, 0101.
+  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092, 0100, 0101, 0107.
 
 La version 2 ajoute les connexions SSH et RDP : types de secret 7 et 8, champs 50 à 55, lien
 de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier : clé 3 de
@@ -16,7 +17,9 @@ de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier
 version 4 ajoute la méthode de déverrouillage liée au poste, `kind = 8` (§ 4.2.2). La
 version 5 ajoute les liaisons d'application d'un secret : ensemble 5 `apps`, `AppLink`, clé 12
 de l'index (§ 8.3, § 10, ADR 0092 § 3). La version 6 ajoute l'empreinte du contenu d'un
-fichier joint : clé 7 d'`AttachmentRef` (§ 8.4, ADR 0100). Tout le
+fichier joint : clé 7 d'`AttachmentRef` (§ 8.4, ADR 0100). La version 7 ajoute les autres
+identifiants d'un secret : ensemble 6 `logins`, `Login`, clé 13 de l'index (§ 8.3, § 10,
+ADR 0107). Tout le
 reste est celui de la version 1. Les étiquettes
 `hirzla/v1/…` (§ 2.5) nomment la génération du schéma cryptographique, qui ne change pas.
 
@@ -684,8 +687,8 @@ Dans cet ordre. Le premier échec arrête l'ouverture.
 Un fichier dont `format_version` est inconnu est refusé, même plus récent. Un `user_version`
 différent du `format_version` de l'en-tête est refusé (`Corrupt`).
 
-**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092, ADR 0100).** Un lecteur v6
-ouvre les fichiers v1 à v6, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
+**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092, ADR 0100, ADR 0107).** Un lecteur v7
+ouvre les fichiers v1 à v7, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
 reste dans sa version tant qu'aucun objet d'une version plus récente n'y est écrit :
 
 - objets v2 : secret de type 7 ou 8 (§ 8.1) ;
@@ -695,21 +698,23 @@ reste dans sa version tant qu'aucun objet d'une version plus récente n'y est é
 - objet v5 : version de secret dont `sets` porte la clé 5 `apps` (§ 8.3), même si tous ses
   éléments ont été retirés ;
 - objet v6 : version de secret dont un élément d'`attachments`, même retiré, porte la clé 7
-  `digest` (§ 8.4).
+  `digest` (§ 8.4) ;
+- objet v7 : version de secret dont `sets` porte la clé 6 `logins` (§ 8.3), même si tous ses
+  éléments ont été retirés.
 
 Le rédacteur monte le fichier **dans la transaction** qui écrit le premier de ces objets, à la
 version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3, une
-liaison d'application en v5, un fichier joint en v6) : il
+liaison d'application en v5, un fichier joint en v6, un second identifiant en v7) : il
 réécrit `header.body` avec le nouveau `format_version`, `header.auth`, et `user_version`, avec
 l'opération elle-même. Il n'y a pas de retour en arrière. Un rédacteur n'écrit jamais un objet
 d'une version plus récente que celle du fichier.
 
 Une migration qui **transformerait** des données existantes reste une opération explicite qui
-écrit un nouveau fichier. Les montées v1 → v2 → v3 → v4 → v5 → v6 n'en sont pas : elles sont
+écrit un nouveau fichier. Les montées v1 → v2 → v3 → v4 → v5 → v6 → v7 n'en sont pas : elles sont
 additives et ne touchent que l'en-tête.
 
-Un fichier v5 ou v6 n'exige pas la méthode `kind = 8` : la version dit seulement quels objets le
-fichier **peut** porter. Un lecteur v5 refuse un fichier v6, comme tout fichier d'une version
+Un fichier v5, v6 ou v7 n'exige pas la méthode `kind = 8` : la version dit seulement quels objets le
+fichier **peut** porter. Un lecteur v6 refuse un fichier v7, comme tout fichier d'une version
 qu'il ne connaît pas.
 
 ### 5.4 En-tête
@@ -719,7 +724,7 @@ qu'il ne connaît pas.
 | Clé | Nom | Type | Contraintes |
 | --- | --- | --- | --- |
 | 1 | `magic` | `tstr` | `"hirzla"` |
-| 2 | `format_version` | `uint` | `1` à `6` (§ 5.3) |
+| 2 | `format_version` | `uint` | `1` à `7` (§ 5.3) |
 | 3 | `vault_id` | `ID16` | |
 | 4 | `suite_write` | `uint` | Suite des nouvelles écritures, `1` |
 | 5 | `suites_read` | `array<uint>` | Trié, contient `suite_write` |
@@ -926,7 +931,7 @@ Nombre d'éléments CBOR du contenu descellé : au plus **2^20** (1 048 576), co
 § 7.1. Le lecteur compte pendant le décodage et refuse le contenu (`Limit`) dès que la limite
 est dépassée, sans construire sa valeur (ADR 0101). Le plus grand contenu légitime est le passé
 causal d'une `Compact` qui remplit une opération, 546 381 éléments ; la plus grande version de
-secret en compte 443 839. Aucun coffre existant n'est touché et `FORMAT_VERSION` ne change pas
+secret en compte 550 341. Aucun coffre existant n'est touché et `FORMAT_VERSION` ne change pas
 pour cette règle.
 
 ### 7.3 Version de secret (`SecretBody`)
@@ -1093,6 +1098,7 @@ Règle de fusion par champ, appliquée selon `sync-protocol.md` § 8 :
 | 1, 3 | 12 | `fields` | `totp` | `TotpConfig` | R | Oui | |
 | 1, 3 | 2 | `sets` | `urls` | `tstr` (URL absolue) | S | Non | 2 048, 32 éléments |
 | 1, 3 | 5 | `sets` | `apps` | `AppLink` (ci-dessous) | S | Non | 32 éléments, v5 |
+| 1 | 6 | `sets` | `logins` | `Login` (ci-dessous) | S | Non | 8 éléments, v7 |
 | 2 | 20 | `fields` | `private_key` | `bstr` (format `openssh-key-v1`) | R | Oui | 64 Kio |
 | 2 | 21 | `fields` | `public_key` | `tstr` (ligne OpenSSH) | R | Non | 16 Kio |
 | 2 | 22 | `fields` | `passphrase` | `tstr` | R | Oui | 1 024 |
@@ -1151,6 +1157,32 @@ autre clé est une autre liaison. Comme pour tout ensemble, la limite de 32 port
 Un lecteur antérieur à la v5 ne connaît pas la clé 5 de `sets` : il refuse la version de
 secret qui la porte et garde la dernière version lisible du secret (`sync-protocol.md` § 8,
 comme pour les dossiers, ADR 0076 § 7).
+
+`Login` (v7, ADR 0107) : un **autre identifiant** du même compte, avec le même mot de passe.
+L'identifiant principal reste le champ `username`.
+
+| Clé | Nom | Type | Contraintes |
+| --- | --- | --- | --- |
+| 1 | `value` | `tstr` | 1 à 1 024 octets, ce que l'utilisateur saisit. Aucune normalisation |
+| 2 | `label` | `tstr?` | 1 à 128 octets, choisi par l'utilisateur. Clé absente s'il n'y en a pas |
+
+**À l'écriture**, un rédacteur refuse d'ajouter un identifiant dont la `value` est déjà dans
+l'ensemble ou est celle de `username`, et de donner à `username` la `value` d'un élément qui
+reste. Il refuse un ajout qui porterait l'ensemble à plus de 8 éléments. Échanger le principal
+et un autre se fait dans une seule version : `username` écrit, un élément retiré, un ajouté.
+
+**À la lecture**, une fusion peut avoir laissé plusieurs éléments de même `value`, ou un élément
+égal au principal. Le lecteur les accepte. Il montre chaque `value` une seule fois, avec son
+étiquette si l'un des éléments en a une (la dernière dans l'ordre canonique), et jamais celle du
+principal. Avant d'écrire un changement de `username` ou de `logins`, le rédacteur retire les
+éléments ainsi cachés : un identifiant retiré ne revient pas par son double.
+
+Des ajouts concurrents peuvent aussi dépasser 8. Rien n'est écarté : un lecteur accepte jusqu'à
+**64** éléments visibles, et le secret reste modifiable, sauf pour y ajouter un identifiant. La
+copie vers un autre casier et l'import d'un export reprennent tous les éléments montrés.
+
+Un lecteur antérieur à la v7 refuse la version de secret qui porte `logins` et garde la dernière
+version lisible du secret (`sync-protocol.md` § 8.7).
 
 ### 8.4 Fichiers joints
 
@@ -1305,6 +1337,7 @@ AAD = `CBOR({1: "hirzla/v1/index", 2: vault_id, 3: locker_id})`.
 | 10 | `updated` | `Stamp` | Plus grande `Stamp` du secret |
 | 11 | `folder` | `ID16` | v3, optionnelle : le champ `folder` du secret, omis s'il est absent ou `null` |
 | 12 | `apps` | `array<AppLink>` | v5, optionnelle : les éléments visibles de l'ensemble `apps` du secret (§ 8.3), triés, sans doublon. Omise si le secret n'en a aucun |
+| 13 | `logins` | `array<Login>` | v7, optionnelle : les autres identifiants montrés du secret (§ 8.3), triés, chaque `value` une fois, 64 au plus. Omise si le secret n'en a aucun |
 
 Règle des `hosts` : chaque URL est analysée selon le *URL Standard* du WHATWG ; son hôte, en
 ASCII (A-label IDNA, minuscules), entre dans `hosts`. Une URL sans hôte ou qui ne s'analyse
@@ -1313,7 +1346,7 @@ compare ces hôtes exactement (`modele-de-menace.md`).
 
 `apps` sert au remplissage dans une application (`api-locale.md` § 29) : la liaison demandée
 est comparée **exactement** à celles de l'entrée, sans desceller le secret. La recherche
-textuelle ne porte pas sur `apps`.
+textuelle ne porte pas sur `apps`. Elle porte sur la `value` des `logins`, pas sur leur `label`.
 
 Pour une connexion (types 7 et 8, v2), `hosts` contient le champ `host` en minuscules ASCII :
 la recherche trouve une connexion par son hôte. Le remplissage automatique du navigateur ne
@@ -1410,19 +1443,20 @@ Fichiers dans `crates/hirzla-vault/tests/fixtures/v1/` :
 | `unlock.expected.txt` | Pour la méthode mot de passe : paramètres Argon2id, `vault_id`, `wrapped_device_key` et la `DeviceKey` attendue. Ce calcul est déterministe et se vérifie seul |
 
 Les tests de refus dérivent leurs fichiers du coffre de référence, en mémoire : contenu
-d'opération déplacé vers une autre ligne, fichier tronqué, `format_version = 6`,
+d'opération déplacé vers une autre ligne, fichier tronqué, `format_version = 8`,
 `user_version` différent, table en trop, déclencheur, vue, mode WAL, bourrage non nul,
 `suites_read` modifié, paramètres Argon2id sous le plancher.
 
-Ces fichiers sont en **version 1** et le restent : ils prouvent qu'un lecteur v6 lit la v1.
+Ces fichiers sont en **version 1** et le restent : ils prouvent qu'un lecteur v7 lit la v1.
 Les tests des versions 2 et 3 en partent : ouverture sans réécriture, montée en v2 à la
 première connexion écrite, en v3 au premier dossier écrit (en-tête, `user_version`, relecture),
 absence de montée quand l'écriture échoue, refus d'un `user_version` différent de l'en-tête et
-d'un `format_version = 7`. Les tests de la version 5 partent d'un coffre neuf : montée en v5 à
+d'un `format_version = 8`. Les tests de la version 5 partent d'un coffre neuf : montée en v5 à
 la première liaison d'application écrite, relecture, absence de montée quand la liaison est
 refusée. Ceux de la version 6 aussi : montée au premier fichier joint cité avec son empreinte,
 relecture d'une référence sans empreinte, refus d'un contenu scellé par un autre détenteur de la
-clé.
+clé. Ceux de la version 7 : montée au second identifiant, absence de montée quand il est refusé,
+fusion d'ajouts concurrents, restauration d'une version antérieure.
 
 L'extension `.hirzla.fixture` évite que la protection de secrets de l'intégration continue
 (fichiers `*.hirzla` suivis) bloque les fichiers de référence.
@@ -1703,12 +1737,17 @@ statuts, le même passé élagué et les mêmes opérations à envoyer que celle
 - Le fichier grossit avec les journaux des casiers partagés ; il est réécrit en entier à chaque
   changement. À remplacer par les tables du coffre (ADR 0032, point 3).
 
-## 16. Fichier d'export de casier `.hirzla-export` (version 1)
+## 16. Fichier d'export de casier `.hirzla-export` (versions 1 et 2)
 
 Décision : ADR 0077. Une copie ponctuelle d'un casier du coffre, qu'un collègue importe dans
 son propre coffre comme un **nouveau casier**. Le fichier ne porte aucun identifiant, aucune
 clé, aucun horodatage ni aucune signature du coffre de l'expéditeur. Il ne change pas le
 format du coffre et n'a pas d'effet sur `format_version`. Code : `hirzla_vault::export`.
+
+La version 2 (ADR 0107) ajoute la clé 6 `logins` aux `sets` d'un secret. Le rédacteur ne l'écrit
+que si un secret du fichier en porte une ; sinon le fichier reste en version 1. Une version de
+Hirzla qui ne lit que la version 1 refuse un fichier de version 2 au lieu d'en perdre les
+identifiants.
 
 ### 16.1 Enveloppe
 
@@ -1717,7 +1756,7 @@ CBOR canonique (§ 2.1), en clair :
 | Clé | Nom | Type | Contraintes |
 | --- | --- | --- | --- |
 | 1 | `magic` | `tstr` | `"hirzla-export"` |
-| 2 | `version` | `uint` | `1` |
+| 2 | `version` | `uint` | `1` ou `2` |
 | 3 | `export_id` | `bstr(16)` | Aléa, neuf à chaque export |
 | 4 | `kdf` | map | `{1: m_kib, 2: t, 3: p, 4: salt bstr(32), 5: 19}` (Argon2id 1.3) |
 | 5 | `manifest` | `bstr` | `SealedBox` (§ 3.2) du manifeste bourré (§ 11) |
@@ -1763,7 +1802,7 @@ Un secret :
 | 1 | `type` | `uint` | Type de secret (§ 8.1) |
 | 2 | `fields` | map | Champ → valeur, mêmes codes, valeurs et limites qu'au § 8.2 et § 8.3 ; les champs de lien en sont exclus |
 | 3? | `links` | map | Champ de lien (§ 8.5 : `ssh_key`, `jump`) → rang de la cible dans `secrets`, différent du rang du secret |
-| 4? | `sets` | map | `{1?: étiquettes, 2?: adresses, 4?: hôtes}`, tableaux de `tstr` triés sans doublon, bornes du § 8.2. Les liaisons d'application (`apps`, § 8.3) ne sont **pas** exportées : une liaison est le consentement d'un utilisateur, pas un contenu du casier à remettre à un destinataire |
+| 4? | `sets` | map | `{1?: étiquettes, 2?: adresses, 4?: hôtes}`, tableaux de `tstr` triés sans doublon, bornes du § 8.2 ; en version 2 seulement, `6?: autres identifiants`, tableau de `Login` (§ 8.3) trié, 64 au plus. Les liaisons d'application (`apps`, § 8.3) ne sont **pas** exportées : une liaison est le consentement d'un utilisateur, pas un contenu du casier à remettre à un destinataire |
 | 5? | `custom` | `array<map>` | `{1: libellé, 2: valeur, 3: sensible bool}`, bornes du § 8.3 |
 | 6? | `attachments` | `array<uint>` | Rangs dans `attachments`, triés sans doublon, 64 au plus |
 | 7? | `folder` | `array<tstr>` | Chemin de dossier de la racine vers le dossier, 1 à 16 noms de 1 à 256 octets |

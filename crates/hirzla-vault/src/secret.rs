@@ -2,7 +2,8 @@
 //! schema of the eight secret types (§ 8), the merge rules (`sync-protocol.md` § 8) and the
 //! index entries (§ 10). Types 7 and 8 (SSH and RDP connections) belong to format version 2
 //! (§ 8.5, ADR 0067); the `folder` field and the folders of a locker to version 3 (§ 7.5,
-//! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092).
+//! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092); its other
+//! logins to version 7 (§ 8.3, ADR 0107).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -187,15 +188,18 @@ pub enum SetKind {
     Hosts = 4,
     /// Application links (format version 5, ADR 0092).
     Apps = 5,
+    /// Other logins of the same account (format version 7, ADR 0107).
+    Logins = 6,
 }
 
 impl SetKind {
-    const ALL: [SetKind; 5] = [
+    const ALL: [SetKind; 6] = [
         SetKind::Tags,
         SetKind::Urls,
         SetKind::Attachments,
         SetKind::Hosts,
         SetKind::Apps,
+        SetKind::Logins,
     ];
 
     /// The set from its number (§ 8).
@@ -326,6 +330,7 @@ enum ElemKind {
     Text(usize),
     Attachment,
     App,
+    Login,
 }
 
 struct SetSpec {
@@ -355,6 +360,10 @@ fn set_spec(t: SecretType, s: SetKind) -> Option<SetSpec> {
         SetKind::Apps if matches!(t, T::Password | T::Totp) => Some(SetSpec {
             elem: ElemKind::App,
             max: MAX_APP_LINKS,
+        }),
+        SetKind::Logins if t == T::Password => Some(SetSpec {
+            elem: ElemKind::Login,
+            max: MAX_MERGED_LOGINS,
         }),
         _ => None,
     }
@@ -447,6 +456,16 @@ pub struct AttachmentRef {
     pub digest: Option<[u8; 48]>,
 }
 
+/// First format version that knows the other logins of a secret (§ 5.3, § 8.3, ADR 0107).
+pub const LOGINS_FORMAT_VERSION: u16 = 7;
+/// Most other logins written in one secret (§ 8.3).
+pub const MAX_LOGINS: usize = 8;
+/// Most visible elements read in the set: concurrent additions may pass [`MAX_LOGINS`].
+pub const MAX_MERGED_LOGINS: usize = 64;
+/// Longest login, in bytes: the limit of the `username` field.
+pub const MAX_LOGIN: usize = 1024;
+/// Longest label of a login, in bytes.
+pub const MAX_LOGIN_LABEL: usize = 128;
 /// First format version whose attachments carry the digest of their content (§ 8.4).
 pub const DIGEST_FORMAT_VERSION: u16 = 6;
 /// First format version that may carry application links (`docs/format.md` § 5.3).
@@ -543,6 +562,70 @@ impl AppLink {
     }
 }
 
+/// Other login of a secret (§ 8.3, format version 7, ADR 0107): one more way to name the same
+/// account, with the same password. The main one stays the `username` field.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Login {
+    /// What the user types, 1 to 1,024 bytes.
+    pub value: Zeroizing<String>,
+    /// Name given by the user ("phone"), 1 to 128 bytes.
+    pub label: Option<Zeroizing<String>>,
+}
+
+impl std::fmt::Debug for Login {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Never the value: it may be a mail address or a phone number.
+        f.write_str("Login")
+    }
+}
+
+impl Login {
+    /// A login, with or without a label.
+    #[must_use]
+    pub fn new(value: &str, label: Option<&str>) -> Self {
+        Login {
+            value: Zeroizing::new(value.to_owned()),
+            label: label.map(|l| Zeroizing::new(l.to_owned())),
+        }
+    }
+
+    /// Whether the login follows the rules of § 8.3.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        (1..=MAX_LOGIN).contains(&self.value.len())
+            && self
+                .label
+                .as_ref()
+                .is_none_or(|l| (1..=MAX_LOGIN_LABEL).contains(&l.len()))
+    }
+
+    /// Canonical value.
+    #[must_use]
+    pub fn to_value(&self) -> Value {
+        let mut e = vec![(1, Value::text(&self.value))];
+        if let Some(l) = &self.label {
+            e.push((2, Value::text(l)));
+        }
+        Value::map(e)
+    }
+
+    /// Strict decoding.
+    ///
+    /// # Errors
+    /// [`CborError::Malformed`] for an unknown key, an empty or too long value or label.
+    pub fn from_value(v: &Value) -> Result<Self, CborError> {
+        let f = Fields::new(v, &[1, 2])?;
+        let login = Login::new(
+            text_max(f.req(1)?, MAX_LOGIN)?,
+            f.opt(2).map(|l| text_max(l, MAX_LOGIN_LABEL)).transpose()?,
+        );
+        if !login.is_valid() {
+            return Err(CborError::Malformed);
+        }
+        Ok(login)
+    }
+}
+
 /// Link to another secret (§ 8.5): a weak reference, which grants nothing and may dangle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SecretLink {
@@ -596,6 +679,8 @@ pub enum SetValue {
     Attachment(AttachmentRef),
     /// Application link (format version 5).
     App(AppLink),
+    /// Other login (format version 7).
+    Login(Login),
 }
 
 impl SetValue {
@@ -761,6 +846,7 @@ fn set_value_to_value(v: &SetValue) -> Value {
             Value::map(entries)
         }
         SetValue::App(a) => a.to_value(),
+        SetValue::Login(l) => l.to_value(),
     }
 }
 
@@ -793,6 +879,7 @@ fn set_value_from_value(kind: ElemKind, v: &Value) -> Result<SetValue, CborError
             })
         }
         ElemKind::App => SetValue::App(AppLink::from_value(v)?),
+        ElemKind::Login => SetValue::Login(Login::from_value(v)?),
     })
 }
 
@@ -1092,7 +1179,8 @@ impl SecretBody {
         Ok(())
     }
 
-    /// The first format version that can hold this version (`docs/format.md` § 5.3): 6 if it
+    /// The first format version that can hold this version (`docs/format.md` § 5.3): 7 if its
+    /// sets carry other logins, even all removed (ADR 0107), 6 if it
     /// carries an attachment with a digest, even removed (ADR 0100), 5 if its sets carry
     /// application links, even all removed (ADR 0092), 3 if it carries a folder (ADR 0076),
     /// else that of its type.
@@ -1103,7 +1191,9 @@ impl SecretBody {
                 .iter()
                 .any(|e| matches!(&e.value, SetValue::Attachment(a) if a.digest.is_some()))
         });
-        if digest {
+        if self.sets.contains_key(&SetKind::Logins) {
+            LOGINS_FORMAT_VERSION
+        } else if digest {
             DIGEST_FORMAT_VERSION
         } else if self.sets.contains_key(&SetKind::Apps) {
             APPS_FORMAT_VERSION
@@ -1131,6 +1221,77 @@ impl SecretBody {
         keyed.sort_by(|a, b| a.0.cmp(&b.0));
         keyed.dedup_by(|a, b| a.0 == b.0);
         keyed.into_iter().map(|(_, a)| a).collect()
+    }
+
+    /// The main login: the `username` field.
+    fn main_login(&self) -> Option<&str> {
+        match self.fields.get(&Field::Username).map(|e| &e.value) {
+            Some(FieldValue::Text(t)) => Some(t),
+            _ => None,
+        }
+    }
+
+    /// The other logins to show (§ 8.3), in the order of their canonical encoding (§ 10).
+    /// A merge may leave the same value twice, or that of the main login: each value is
+    /// given once, with its label if one of them has one, and never the main one.
+    #[must_use]
+    pub fn logins(&self) -> Vec<Login> {
+        let main = self.main_login();
+        let mut keyed: Vec<(Zeroizing<Vec<u8>>, &Login)> = self
+            .sets
+            .get(&SetKind::Logins)
+            .into_iter()
+            .flat_map(OrSet::visible)
+            .filter_map(|v| match v {
+                SetValue::Login(l) if main != Some(l.value.as_str()) => {
+                    Some((cbor::encode(&l.to_value()).ok()?, l))
+                }
+                _ => None,
+            })
+            .collect();
+        keyed.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut out: Vec<Login> = Vec::with_capacity(keyed.len());
+        for (i, (_, l)) in keyed.iter().enumerate() {
+            let same = |o: &&Login| o.value == l.value;
+            let labelled_later = l.label.is_none() && keyed[i + 1..].iter().any(|(_, o)| same(o));
+            if !labelled_later && !out.iter().any(|o| same(&o)) {
+                out.push((*l).clone());
+            }
+        }
+        out
+    }
+
+    /// Removes the logins that [`SecretBody::logins`] does not show, and all but one adding
+    /// point of those it shows: an edit of the logins starts from what the user saw.
+    fn tidy_logins(&mut self) {
+        let mut left = self.logins();
+        let Some(set) = self.sets.get_mut(&SetKind::Logins) else {
+            return;
+        };
+        for e in &set.elems {
+            if set.removed.contains(&e.dot) {
+                continue;
+            }
+            let shown = match &e.value {
+                SetValue::Login(l) => left.iter().position(|s| s == l),
+                _ => None,
+            };
+            match shown {
+                Some(i) => {
+                    left.swap_remove(i);
+                }
+                None => set.removed.push(e.dot),
+            }
+        }
+    }
+
+    /// Whether the visible logins are all different from each other and from the main one.
+    fn logins_are_distinct(&self) -> bool {
+        let visible = self
+            .sets
+            .get(&SetKind::Logins)
+            .map_or(0, |s| s.visible().count());
+        self.logins().len() == visible
     }
 
     /// The `folder` register: the folder the secret was put in, `None` for the root (field
@@ -1231,7 +1392,7 @@ impl SecretBody {
     pub fn copy_edit(&self) -> SecretEdit {
         let mut add: Vec<(SetKind, SetValue)> = Vec::new();
         for (k, set) in &self.sets {
-            if *k == SetKind::Attachments {
+            if matches!(*k, SetKind::Attachments | SetKind::Logins) {
                 continue;
             }
             let first = add.len();
@@ -1241,7 +1402,14 @@ impl SecretBody {
                 }
             }
         }
+        // What the user sees: a merge may have left a login twice (§ 8.3).
+        add.extend(
+            self.logins()
+                .into_iter()
+                .map(|l| (SetKind::Logins, SetValue::Login(l))),
+        );
         SecretEdit {
+            copied: true,
             set: self
                 .fields
                 .iter()
@@ -1339,6 +1507,9 @@ pub struct SecretEdit {
     pub remove_custom: Vec<Id16>,
     /// New state.
     pub state: Option<SecretState>,
+    /// The edit copies an existing secret (transfer, import of an export): it may carry as
+    /// many logins as a merge can leave, not only [`MAX_LOGINS`].
+    pub copied: bool,
 }
 
 /// Errors when applying an edit.
@@ -1390,6 +1561,14 @@ pub fn apply_edit(
             reseal: false,
         },
     };
+    let adds_logins = edit.add.iter().any(|(k, _)| *k == SetKind::Logins);
+    let edits_logins = adds_logins
+        || edit.remove.iter().any(|(k, _)| *k == SetKind::Logins)
+        || edit.set.iter().any(|(f, _)| *f == Field::Username)
+        || edit.clear.contains(&Field::Username);
+    if edits_logins {
+        body.tidy_logins();
+    }
     for (f, v) in edit.set {
         let spec = field_spec(body.secret_type, f).ok_or(EditError::NotAllowed)?;
         if !kind_matches(spec.kind, &v) {
@@ -1424,6 +1603,7 @@ pub fn apply_edit(
                 a.size <= MAX_ATTACHMENT && a.chunks == chunk_count(a.size)
             }
             (ElemKind::App, SetValue::App(a)) => a.is_valid(),
+            (ElemKind::Login, SetValue::Login(l)) => l.is_valid(),
             _ => false,
         };
         if !ok {
@@ -1467,6 +1647,13 @@ pub fn apply_edit(
         if s.visible().count() > max {
             return Err(EditError::NotAllowed);
         }
+    }
+    // A login is written once (§ 8.3). A merge may break this rule, never an edit.
+    if edits_logins && !body.logins_are_distinct() {
+        return Err(EditError::NotAllowed);
+    }
+    if adds_logins && !edit.copied && body.logins().len() > MAX_LOGINS {
+        return Err(EditError::NotAllowed);
     }
     body.check_required().map_err(|_| EditError::Incomplete)?;
     Ok(body)
@@ -1728,6 +1915,18 @@ pub struct IndexEntry {
     pub folder: Option<Id16>,
     /// Application links (format version 5), sorted by canonical encoding, each once.
     pub apps: Vec<AppLink>,
+    /// Other logins (format version 7), sorted by canonical encoding, each value once.
+    pub logins: Vec<Login>,
+}
+
+/// Decodes a non-empty sorted array of logins, each once (§ 10, § 16.3).
+pub(crate) fn logins_from_value(v: &Value) -> Result<Vec<Login>, CborError> {
+    let items = array_max(v, MAX_MERGED_LOGINS)?;
+    if items.is_empty() {
+        return Err(CborError::Malformed);
+    }
+    check_sorted(items)?;
+    items.iter().map(Login::from_value).collect()
 }
 
 /// Host of a URL per the WHATWG URL Standard, in ASCII, or `None`.
@@ -1755,7 +1954,7 @@ impl IndexEntry {
                     s.visible()
                         .filter_map(|v| match v {
                             SetValue::Text(t) => Some(t.clone()),
-                            SetValue::Attachment(_) | SetValue::App(_) => None,
+                            SetValue::Attachment(_) | SetValue::App(_) | SetValue::Login(_) => None,
                         })
                         .collect()
                 })
@@ -1792,6 +1991,7 @@ impl IndexEntry {
             updated: body.updated(),
             folder: body.folder(),
             apps: body.app_links(),
+            logins: body.logins(),
         }
     }
 
@@ -1831,11 +2031,19 @@ impl IndexEntry {
                 )?),
             ));
         }
+        if !self.logins.is_empty() {
+            e.push((
+                13,
+                Value::Array(cbor::sorted(
+                    self.logins.iter().map(Login::to_value).collect(),
+                )?),
+            ));
+        }
         Ok(Value::map(e))
     }
 
     fn from_value(v: &Value) -> Result<Self, CborError> {
-        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])?;
+        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])?;
         let texts = |v: &Value, max_len: usize| -> Result<Vec<String>, CborError> {
             let items = array_max(v, 4096)?;
             check_sorted(items)?;
@@ -1884,6 +2092,10 @@ impl IndexEntry {
                         .map(AppLink::from_value)
                         .collect::<Result<_, _>>()?
                 }
+            },
+            logins: match f.opt(13) {
+                None => Vec::new(),
+                Some(a) => logins_from_value(a)?,
             },
         })
     }

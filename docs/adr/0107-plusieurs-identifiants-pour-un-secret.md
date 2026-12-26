@@ -44,6 +44,11 @@ Deux éléments sont égaux si leurs deux valeurs le sont, octet pour octet. Le 
 d'**écrire** deux fois la même `value`, ou celle du principal. Une fusion peut en produire une : le
 lecteur l'accepte et ne la montre qu'une fois.
 
+*Précision (2026-12-26, à la mise en œuvre)* : la limite de 8 est celle de l'**écriture**. Deux
+postes qui ajoutent chacun des identifiants peuvent la dépasser à la fusion. Un lecteur accepte donc
+jusqu'à 64 éléments visibles : sans cela, le secret deviendrait illisible ou bloqué, mot de passe
+compris. Au-delà de 8, on peut tout modifier ou retirer, mais plus rien ajouter.
+
 **Changer de principal** échange les deux valeurs dans une seule version du secret. Deux changements
 concurrents peuvent laisser une valeur en double ou en écarter une de l'état courant. Elle reste dans
 l'historique.
