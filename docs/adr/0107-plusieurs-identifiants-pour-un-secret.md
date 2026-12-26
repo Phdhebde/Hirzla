@@ -49,6 +49,11 @@ postes qui ajoutent chacun des identifiants peuvent la dépasser à la fusion. U
 jusqu'à 64 éléments visibles : sans cela, le secret deviendrait illisible ou bloqué, mot de passe
 compris. Au-delà de 8, on peut tout modifier ou retirer, mais plus rien ajouter.
 
+La fusion de plusieurs versions lisibles peut aussi dépasser 64. On montre alors les 64 premiers dans
+l'ordre canonique, dans l'index comme dans les réponses du noyau, et l'écriture suivante retire les
+autres (`format.md` § 8.3). Sinon, un membre d'un casier partagé pourrait rendre la liste illisible
+chez tous les autres.
+
 **Changer de principal** échange les deux valeurs dans une seule version du secret. Deux changements
 concurrents peuvent laisser une valeur en double ou en écarter une de l'état courant. Elle reste dans
 l'historique.

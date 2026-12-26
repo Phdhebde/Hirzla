@@ -506,6 +506,11 @@ les secrets dont une version de tête est scellée sous une époque qui n'est pl
 
 Un rescellement ne change aucune valeur : deux rescellements concurrents fusionnent sans effet.
 
+Exception : si la fusion des têtes montre plus de 64 autres identifiants (`format.md` § 8.3), la
+recopier à l'identique donnerait une version illisible. L'appareil écrit alors une `SecretPut`
+ordinaire (`reseal = false`) sous l'époque courante, qui retire les identifiants non montrés et
+garde toutes les autres entrées et leurs `Stamp`.
+
 ### 8.5 Dossiers d'un casier (ADR 0076)
 
 Les dossiers (`format.md` § 7.5) voyagent dans les `LockerMetaPut` du casier ; le dossier d'un

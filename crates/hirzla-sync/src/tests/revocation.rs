@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use hirzla_crypto::util::sha384;
 use hirzla_vault::model::OpId;
-use hirzla_vault::secret::SecretType;
+use hirzla_vault::secret::{Login, SecretEdit, SecretType, SetKind, SetValue};
 
 use super::refusals::{secret_draft_citing, sign_draft};
 use super::support::*;
@@ -414,6 +414,46 @@ fn rotation_table() {
     assert!(w.replicas[0].secrets_to_reseal().is_empty());
     w.sync_among(&[0, 1, 2]);
     w.assert_converged_among(&[0, 1, 2]);
+}
+
+// § 8.4: a merge with more logins than a reader takes is written readable all the same.
+#[test]
+fn an_overfull_merge_is_resealed_as_a_readable_version() {
+    let mut w = World::new(&[Role::Editor, Role::Reader]);
+    let (id, _) = w.replicas[0]
+        .put_secret(None, SecretType::Password, password_edit("t", "v0"))
+        .unwrap();
+    w.sync();
+    for r in 0..2 {
+        let edit = SecretEdit {
+            add: (0..40)
+                .map(|i| {
+                    let l = Login::new(&format!("{r}-{i:02}"), None);
+                    (SetKind::Logins, SetValue::Login(l))
+                })
+                .collect(),
+            copied: true,
+            ..SecretEdit::default()
+        };
+        w.replicas[r]
+            .put_secret(Some(id), SecretType::Password, edit)
+            .unwrap();
+    }
+    w.sync();
+    assert_eq!(w.replicas[0].secret(&id).unwrap().heads.len(), 2);
+    let shown = w.replicas[2].secret(&id).unwrap().merged.logins();
+    assert_eq!(shown.len(), 64);
+
+    w.replicas[0].rotate().unwrap();
+    let op = w.replicas[0].reseal_secret(&id).unwrap();
+    assert!(w.replicas[0].secrets_to_reseal().is_empty());
+    w.sync();
+    assert_eq!(w.status_everywhere(&op), OpStatus::Applied);
+    let v = w.replicas[2].secret(&id).unwrap();
+    assert_eq!(v.heads, vec![op]);
+    assert!(v.merged.logins() == shown);
+    assert_eq!(password_of(&w.replicas[2], &id).as_deref(), Some("v0"));
+    w.assert_converged();
 }
 
 #[test]

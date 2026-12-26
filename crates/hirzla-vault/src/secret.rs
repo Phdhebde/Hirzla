@@ -1233,7 +1233,9 @@ impl SecretBody {
 
     /// The other logins to show (§ 8.3), in the order of their canonical encoding (§ 10).
     /// A merge may leave the same value twice, or that of the main login: each value is
-    /// given once, with its label if one of them has one, and never the main one.
+    /// given once, with its label if one of them has one, and never the main one. It may also
+    /// add up to more than a reader takes: the first [`MAX_MERGED_LOGINS`] are given, so that
+    /// the index and every reply built from this list can be read back.
     #[must_use]
     pub fn logins(&self) -> Vec<Login> {
         let main = self.main_login();
@@ -1256,6 +1258,9 @@ impl SecretBody {
             let labelled_later = l.label.is_none() && keyed[i + 1..].iter().any(|(_, o)| same(o));
             if !labelled_later && !out.iter().any(|o| same(&o)) {
                 out.push((*l).clone());
+            }
+            if out.len() == MAX_MERGED_LOGINS {
+                break;
             }
         }
         out
@@ -1283,6 +1288,20 @@ impl SecretBody {
                 None => set.removed.push(e.dot),
             }
         }
+    }
+
+    /// Brings the logins back to those shown when a merge left more than a reader takes
+    /// (§ 8.3), and tells whether it did: a version is written readable, and no secret stays
+    /// blocked by what concurrent versions added up to.
+    pub fn bound_logins(&mut self) -> bool {
+        let over = self
+            .sets
+            .get(&SetKind::Logins)
+            .is_some_and(|s| s.visible().count() > MAX_MERGED_LOGINS);
+        if over {
+            self.tidy_logins();
+        }
+        over
     }
 
     /// Whether the visible logins are all different from each other and from the main one.
@@ -1568,6 +1587,8 @@ pub fn apply_edit(
         || edit.clear.contains(&Field::Username);
     if edits_logins {
         body.tidy_logins();
+    } else {
+        body.bound_logins();
     }
     for (f, v) in edit.set {
         let spec = field_spec(body.secret_type, f).ok_or(EditError::NotAllowed)?;

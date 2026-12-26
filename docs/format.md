@@ -1181,6 +1181,11 @@ Des ajouts concurrents peuvent aussi dépasser 8. Rien n'est écarté : un lecte
 **64** éléments visibles, et le secret reste modifiable, sauf pour y ajouter un identifiant. La
 copie vers un autre casier et l'import d'un export reprennent tous les éléments montrés.
 
+Des versions concurrentes, chacune lisible, peuvent dépasser 64 une fois fusionnées. Le lecteur
+montre alors les 64 premiers dans l'ordre canonique, et l'index comme les réponses du noyau n'en
+portent pas plus. L'écriture suivante, quelle qu'elle soit, retire les autres : la version écrite
+reste lisible, et ils restent dans l'historique.
+
 Un lecteur antérieur à la v7 refuse la version de secret qui porte `logins` et garde la dernière
 version lisible du secret (`sync-protocol.md` § 8.7).
 

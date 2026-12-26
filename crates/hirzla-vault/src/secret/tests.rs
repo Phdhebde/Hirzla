@@ -1613,6 +1613,54 @@ fn a_merge_past_the_limit_loses_nothing() {
     assert!(SecretBody::from_value(&v.to_value().unwrap()).is_err());
 }
 
+/// Members of a shared locker can write concurrent versions that are each readable and add up
+/// to more than a reader takes: the merge must stay listed, readable and editable.
+#[test]
+fn concurrent_versions_past_the_bound_of_the_reader_block_nothing() {
+    let base = account(&[]);
+    let head = |device: u8| {
+        let mut edit = login_edit(None, &[], &[]);
+        edit.copied = true;
+        for i in 0..MAX_MERGED_LOGINS {
+            let l = Login::new(&format!("{device}-{i:03}"), None);
+            edit.add.push((SetKind::Logins, SetValue::Login(l)));
+        }
+        let b = apply_edit(
+            Some(&base),
+            base.secret_id,
+            base.secret_type,
+            Vec::new(),
+            edit,
+            stamp(u64::from(device)),
+            dot(u64::from(device)),
+            || [9; 16],
+        )
+        .unwrap();
+        assert!(roundtrip(&b).logins() == b.logins());
+        b
+    };
+    let (a, b, c) = (head(3), head(4), head(5));
+    let merged = merge(&[a.clone(), b.clone(), c.clone()]).unwrap();
+    assert_eq!(merged.logins().len(), MAX_MERGED_LOGINS);
+    assert!(merged.logins() == merge(&[c, b, a]).unwrap().logins());
+    let entry = IndexEntry::of(&merged, Vec::new());
+    assert!(IndexEntry::from_value(&entry.to_value().unwrap()).unwrap() == entry);
+
+    // A password change goes through, and what it writes can be read by the others.
+    let password = SecretEdit {
+        set: vec![(Field::Password, FieldValue::text("neuf"))],
+        ..SecretEdit::default()
+    };
+    let removal = login_edit(None, &[], &merged.logins()[..1]);
+    for (edit, left) in [
+        (password, MAX_MERGED_LOGINS),
+        (removal, MAX_MERGED_LOGINS - 1),
+    ] {
+        let next = try_edit(&merged, edit, 9).unwrap();
+        assert_eq!(roundtrip(&next).logins().len(), left);
+    }
+}
+
 #[test]
 fn the_index_refuses_a_bad_key_13() {
     let entry = IndexEntry::of(&account(&[phone(), mail()]), Vec::new());

@@ -7,7 +7,7 @@ use hirzla_vault::secret::SecretType;
 
 use super::*;
 use crate::generator::{Profile, Spec};
-use crate::proto::{classes, SetChanges};
+use crate::proto::{classes, Op, SetChanges};
 use crate::test_support::{hardening, tempdir, z, Sink, PASSWORD};
 
 const SECRET: &str = "S3cr3t-Valeur-Unique-7f1c";
@@ -1397,4 +1397,54 @@ fn a_secret_is_created_with_several_logins() {
         panic!("created expected");
     };
     assert!(c.vault().unwrap().read_secret(locker, id).unwrap().logins() == [mail]);
+}
+
+/// Two readable versions of a shared secret whose merge passes what a reader takes: every
+/// reply that carries the logins can still be decoded.
+#[test]
+fn replies_built_from_an_overfull_merge_are_readable() {
+    let locker = [4; 16];
+    let at = |n: u8| hirzla_vault::model::Stamp {
+        lamport: u64::from(n),
+        member: [n; 16],
+        device: [n; 16],
+    };
+    let head = |n: u8| {
+        let edit = SecretEdit {
+            set: vec![(Field::Title, FieldValue::text("Boutique"))],
+            add: (0..64)
+                .map(|i| {
+                    let l = Login::new(&format!("{n}-{i:03}"), None);
+                    (SetKind::Logins, SetValue::Login(l))
+                })
+                .collect(),
+            copied: true,
+            ..SecretEdit::default()
+        };
+        let dot = |idx| hirzla_vault::model::Dot {
+            member: [n; 16],
+            device: [n; 16],
+            seq: 1,
+            idx,
+        };
+        let id = [7; 16];
+        let t = SecretType::Password;
+        hirzla_vault::secret::apply_edit(None, id, t, vec![], edit, at(n), dot, || [9; 16]).unwrap()
+    };
+    let merged = hirzla_vault::secret::merge(&[head(1), head(2)]).unwrap();
+    let entry = list_entry(locker, &IndexEntry::of(&merged, Vec::new()), true);
+    for (op, reply) in [
+        (Op::Match, Reply::Matches(vec![entry.clone()])),
+        (
+            Op::List,
+            Reply::List {
+                entries: vec![entry],
+                lockers: vec![],
+            },
+        ),
+        (Op::ReadLogins, Reply::Logins(merged.logins())),
+    ] {
+        let sent = Reply::encode_versioned(24, 3, &Ok(reply.clone())).unwrap();
+        assert!(Reply::decode(op, &sent).unwrap() == (3, Ok(reply)));
+    }
 }
