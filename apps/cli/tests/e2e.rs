@@ -193,6 +193,12 @@ fn self_mode_from_the_command_line() {
     let ls = ok(&hirzla(&sock, &["ls"], None));
     assert!(ls.contains("GitHub") && ls.contains("max") && ls.contains("mot de passe"));
     assert!(!ls.contains(SECRET), "ls shows the secret");
+    // The words in any order, then a typing mistake: a suggestion, never on standard output.
+    assert!(ok(&hirzla(&sock, &["ls", "max GITHUB"], None)).contains("GitHub"));
+    let near = hirzla(&sock, &["ls", "gihtub"], None);
+    assert_eq!(ok(&near), "");
+    let said = String::from_utf8_lossy(&near.stderr);
+    assert!(said.contains("Vouliez-vous dire") && said.contains("GitHub"));
     assert_eq!(
         ok(&hirzla(&sock, &["get", "github"], None)),
         format!("{SECRET}\n")

@@ -229,6 +229,7 @@
   "main.status_stopped": "Kern: beendet. Tresor: gesperrt.",
   "main.stdout_failed": "Schreiben auf die Standardausgabe nicht möglich.",
   "main.stopped": "Tresor gesperrt, Kern beendet.",
+  "main.suggestions": "Kein genauer Treffer. Meinten Sie:",
   "main.trashed": "Geheimnis in den Papierkorb verschoben.",
   "main.unknown_field": "unbekanntes Feld: {name}. Felder: titre, identifiant, mot-de-passe, notes.",
   "main.unlocked": "Tresor entsperrt. Automatische Sperre nach {s} s Inaktivität.",

@@ -125,6 +125,11 @@ pub enum Command {
         /// Search text.
         query: Option<Zeroizing<String>>,
     },
+    /// Active secrets that match a text, the most relevant first, or suggestions.
+    Search {
+        /// Search text.
+        query: Zeroizing<String>,
+    },
     /// One field of one secret.
     Reveal {
         /// Locker, hexadecimal.
@@ -283,6 +288,14 @@ impl From<ListEntry> for EntryDto {
             favorite: e.favorite,
         }
     }
+}
+
+/// What a search found. No `Debug`, as for [`EntryDto`].
+#[derive(Serialize)]
+struct FoundDto {
+    entries: Vec<EntryDto>,
+    /// Nothing matches exactly: near spellings.
+    suggested: bool,
 }
 
 /// A TOTP code. No `Debug`: it holds the code.
@@ -560,6 +573,7 @@ impl<P: Platform> Bridge<P> {
                 ok_reply(&())
             }
             Command::List { query } => self.list(query),
+            Command::Search { query } => self.search(query),
             Command::Reveal { locker, id, field } => {
                 let request = Request::Read {
                     selector: selector(&locker, &id)?,
@@ -713,6 +727,26 @@ impl<P: Platform> Bridge<P> {
                 let entries: Vec<EntryDto> = entries.into_iter().map(Into::into).collect();
                 ok_reply(&entries)
             }
+            _ => Err(IosError::Mobile(MobileError::Protocol)),
+        }
+    }
+
+    fn search(&self, query: Zeroizing<String>) -> Result<Zeroizing<Vec<u8>>, IosError> {
+        if query.len() > MAX_QUERY {
+            return Err(IosError::Mobile(MobileError::Invalid(
+                "invalid.search_too_long",
+            )));
+        }
+        match self.call(&Request::Search {
+            query,
+            include_trash: false,
+        })? {
+            Reply::Found {
+                entries, suggested, ..
+            } => ok_reply(&FoundDto {
+                entries: entries.into_iter().map(Into::into).collect(),
+                suggested,
+            }),
             _ => Err(IosError::Mobile(MobileError::Protocol)),
         }
     }

@@ -229,6 +229,7 @@
   "main.status_stopped": "Noyau : arrêté. Coffre : verrouillé.",
   "main.stdout_failed": "écriture sur la sortie standard impossible.",
   "main.stopped": "Coffre verrouillé, noyau arrêté.",
+  "main.suggestions": "Aucun résultat exact. Vouliez-vous dire :",
   "main.trashed": "Secret mis à la corbeille.",
   "main.unknown_field": "champ inconnu : {name}. Champs : titre, identifiant, mot-de-passe, notes.",
   "main.unlocked": "Coffre ouvert. Verrouillage automatique après {s} s d'inactivité.",

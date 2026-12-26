@@ -116,6 +116,7 @@ impl ClientProfile {
                 Request::Init { .. }
                 | Request::Unlock { .. }
                 | Request::List { .. }
+                | Request::Search { .. }
                 | Request::Read { .. }
                 | Request::ReadSets { .. }
                 | Request::Update { .. }
@@ -437,6 +438,10 @@ mod tests {
             Request::Unlock { password: z("p") },
             Request::List {
                 query: None,
+                include_trash: false,
+            },
+            Request::Search {
+                query: z("banque"),
                 include_trash: false,
             },
             Request::Read {

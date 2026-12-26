@@ -140,6 +140,7 @@ export default /** @type {Record<string, string>} */ ({
   "list.search": "Cerca",
   "list.searchHere": "Cerca qui",
   "list.secrets": "Segreti",
+  "list.suggested": "Nessun risultato esatto. Intendeva:",
   "list.sync": "Sincronizza",
   "list.unlocked": "Sbloccata",
   "list.up": "Risali",

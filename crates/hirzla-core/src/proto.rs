@@ -25,8 +25,8 @@ pub const PROTOCOL_VERSION: u64 = 23;
 /// belong to families of operations with their own code ranges. Version 18 carries the
 /// organisation policy (operations 200 to 205, `crate::org`). Version 20 adds the refusal
 /// [`ErrorCode::PasswordTooShort`]. Version 21 carries the application links of a secret.
-/// Version 22 reads the whole organisation policy (operation 206). Version 23 moves secrets to
-/// another locker (operations 210 and 211).
+/// Version 22 reads the whole organisation policy (operation 206). Version 23 adds `Search` and
+/// moves secrets to another locker (operations 210 and 211).
 pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
@@ -39,6 +39,8 @@ pub const TARGETS_VERSION: u64 = 19;
 /// First version that knows the application links of a secret: `MatchApp`, `FillApp`,
 /// `ReadApps`, and the links `Update` adds and removes (ADR 0092 § 3, § 29).
 pub const APPS_VERSION: u64 = 21;
+/// First version that knows `Search` (HIR-90, § 31).
+pub const SEARCH_VERSION: u64 = 23;
 /// Longest server address in a `VaultInfo` reply, in bytes (`docs/format.md` § 5.5).
 pub const MAX_SERVER_ADDRESS: usize = 2048;
 /// Largest frame accepted, in bytes (length prefix excluded).
@@ -175,6 +177,8 @@ crate::proto::wire::wire_enum! {
         FillApp = 21 => "fill_app",
         /// Application links of one secret (version 21, § 29).
         ReadApps = 22 => "read_apps",
+        /// Secrets that match a text, the most relevant first (version 23, § 31).
+        Search = 23 => "search",
         /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
         ShowApp = 130 => "show_app",
         /// The desktop application asks whether its window was called for (version 8, ADR 0071).
@@ -198,6 +202,7 @@ impl Op {
             Op::VaultErase => ERASE_VERSION,
             Op::SaveTargets | Op::CreateIn => TARGETS_VERSION,
             Op::MatchApp | Op::FillApp | Op::ReadApps => APPS_VERSION,
+            Op::Search => SEARCH_VERSION,
             _ => 1,
         }
     }
@@ -370,8 +375,15 @@ pub enum Request {
     Lock,
     /// List secrets from the index.
     List {
-        /// Search text (title, user name, hosts, tags).
+        /// Search text (same rule as `Search`, without order nor suggestions).
         query: Option<Zeroizing<String>>,
+        /// Include secrets in the trash.
+        include_trash: bool,
+    },
+    /// Search the index, the most relevant first (version 23, § 31).
+    Search {
+        /// Search text (title, user name, hosts, tags, names of the locker and folders).
+        query: Zeroizing<String>,
         /// Include secrets in the trash.
         include_trash: bool,
     },
@@ -636,6 +648,7 @@ impl Request {
             Request::Unlock { .. } => Op::Unlock,
             Request::Lock => Op::Lock,
             Request::List { .. } => Op::List,
+            Request::Search { .. } => Op::Search,
             Request::Read { .. } => Op::Read,
             Request::Create { .. } => Op::Create,
             Request::Update { .. } => Op::Update,
@@ -707,6 +720,16 @@ impl Request {
                 if let Some(q) = query {
                     m.push((1, Value::text(q)));
                 }
+                if *include_trash {
+                    m.push((2, Value::Bool(true)));
+                }
+                Some(Value::map(m))
+            }
+            Request::Search {
+                query,
+                include_trash,
+            } => {
+                let mut m = vec![(1, Value::text(query))];
                 if *include_trash {
                     m.push((2, Value::Bool(true)));
                 }
@@ -940,6 +963,13 @@ impl Request {
                 Ok(Request::List {
                     query,
                     include_trash,
+                })
+            }
+            Op::Search => {
+                let f = fields(args()?, &[1, 2])?;
+                Ok(Request::Search {
+                    query: text(f.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_QUERY)?,
+                    include_trash: opt_bool(f.opt(2))?,
                 })
             }
             Op::Read => {
@@ -1223,6 +1253,15 @@ pub enum Reply {
         /// Lockers.
         lockers: Vec<LockerEntry>,
     },
+    /// What a search found (version 23).
+    Found {
+        /// Secrets, in the order to show them.
+        entries: Vec<ListEntry>,
+        /// Lockers.
+        lockers: Vec<LockerEntry>,
+        /// Nothing matches exactly: `entries` are near spellings, to show as suggestions.
+        suggested: bool,
+    },
     /// Value of the field read.
     Value(ApiValue),
     /// Secret created.
@@ -1282,6 +1321,7 @@ impl std::fmt::Debug for Reply {
             Reply::Done => "Reply::Done",
             Reply::Status(_) => "Reply::Status",
             Reply::List { .. } => "Reply::List",
+            Reply::Found { .. } => "Reply::Found",
             Reply::Value(_) => "Reply::Value",
             Reply::Created { .. } => "Reply::Created",
             Reply::Generated(_) => "Reply::Generated",
@@ -1388,6 +1428,43 @@ fn entry_value(e: &ListEntry) -> Value {
     Value::map(m)
 }
 
+/// Keys 1 and 2 of a `List` or `Search` reply.
+fn listing_value(entries: &[ListEntry], lockers: &[LockerEntry]) -> Vec<(u64, Value)> {
+    let locker = |l: &LockerEntry| {
+        Value::map(vec![
+            (1, Value::bytes(&l.id)),
+            (2, Value::text(&l.name)),
+            (3, Value::Bool(l.personal)),
+        ])
+    };
+    vec![
+        (1, Value::Array(entries.iter().map(entry_value).collect())),
+        (2, Value::Array(lockers.iter().map(locker).collect())),
+    ]
+}
+
+fn listing_from(b: &Fields<'_>) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), ErrorCode> {
+    let items = |k| {
+        b.req(k)
+            .and_then(|v| array_max(v, MAX_ENTRIES))
+            .map_err(|_| ErrorCode::Malformed)
+    };
+    let entries = items(1)?.iter().map(entry_from).collect::<Result<_, _>>()?;
+    let lockers = items(2)?
+        .iter()
+        .map(|l| {
+            let lf = fields(l, &[1, 2, 3])?;
+            let r = |k| lf.req(k).map_err(|_| ErrorCode::Malformed);
+            Ok(LockerEntry {
+                id: id16(r(1)?)?,
+                name: text(r(2)?, MAX_TEXT)?,
+                personal: boolean(r(3)?).map_err(|_| ErrorCode::Malformed)?,
+            })
+        })
+        .collect::<Result<_, ErrorCode>>()?;
+    Ok((entries, lockers))
+}
+
 fn entry_from(v: &Value) -> Result<ListEntry, ErrorCode> {
     let f = fields(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9])?;
     let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
@@ -1428,24 +1505,16 @@ impl Reply {
                     Value::Array(s.versions.iter().map(|v| Value::Uint(*v)).collect()),
                 ),
             ])),
-            Reply::List { entries, lockers } => Some(Value::map(vec![
-                (1, Value::Array(entries.iter().map(entry_value).collect())),
-                (
-                    2,
-                    Value::Array(
-                        lockers
-                            .iter()
-                            .map(|l| {
-                                Value::map(vec![
-                                    (1, Value::bytes(&l.id)),
-                                    (2, Value::text(&l.name)),
-                                    (3, Value::Bool(l.personal)),
-                                ])
-                            })
-                            .collect(),
-                    ),
-                ),
-            ])),
+            Reply::List { entries, lockers } => Some(Value::map(listing_value(entries, lockers))),
+            Reply::Found {
+                entries,
+                lockers,
+                suggested,
+            } => {
+                let mut m = listing_value(entries, lockers);
+                m.push((3, Value::Bool(*suggested)));
+                Some(Value::map(m))
+            }
             Reply::Value(v) => Some(Value::map(vec![(1, v.to_value())])),
             Reply::Created { locker, id } => Some(Value::map(vec![
                 (1, Value::bytes(locker)),
@@ -1527,6 +1596,7 @@ impl Reply {
             Reply::VaultInfo(_) => VAULT_INFO_VERSION,
             Reply::SaveTargets(_) => TARGETS_VERSION,
             Reply::Apps(_) => APPS_VERSION,
+            Reply::Found { .. } => SEARCH_VERSION,
             _ => 1,
         }
     }
@@ -1667,26 +1737,21 @@ impl Reply {
                 }
                 Op::List => {
                     let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2])?;
-                    let req = |k| b.req(k).map_err(|_| ErrorCode::Malformed);
-                    let entries = array_max(req(1)?, MAX_ENTRIES)
-                        .map_err(|_| ErrorCode::Malformed)?
-                        .iter()
-                        .map(entry_from)
-                        .collect::<Result<_, _>>()?;
-                    let lockers = array_max(req(2)?, MAX_ENTRIES)
-                        .map_err(|_| ErrorCode::Malformed)?
-                        .iter()
-                        .map(|l| {
-                            let lf = fields(l, &[1, 2, 3])?;
-                            let r = |k| lf.req(k).map_err(|_| ErrorCode::Malformed);
-                            Ok(LockerEntry {
-                                id: id16(r(1)?)?,
-                                name: text(r(2)?, MAX_TEXT)?,
-                                personal: boolean(r(3)?).map_err(|_| ErrorCode::Malformed)?,
-                            })
-                        })
-                        .collect::<Result<_, ErrorCode>>()?;
+                    let (entries, lockers) = listing_from(&b)?;
                     Reply::List { entries, lockers }
+                }
+                Op::Search => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1, 2, 3])?;
+                    let (entries, lockers) = listing_from(&b)?;
+                    let suggested = b
+                        .req(3)
+                        .and_then(boolean)
+                        .map_err(|_| ErrorCode::Malformed)?;
+                    Reply::Found {
+                        entries,
+                        lockers,
+                        suggested,
+                    }
                 }
                 Op::Read => {
                     let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;

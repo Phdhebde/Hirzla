@@ -274,6 +274,7 @@ secret non purgé (corbeille comprise).
 | 20 | `MatchApp` (v21) | ouvert | `{1: liaison}` | `{1: [entrée]}` (§ 29) |
 | 21 | `FillApp` (v21) | ouvert | `{1: casier, 2: secret, 3: liaison}` | `{1?: identifiant, 2: mot de passe}` (§ 29) |
 | 22 | `ReadApps` (v21) | ouvert | `{1: sélecteur}` | `{1: [liaison]}` (§ 29) |
+| 23 | `Search` (v23) | ouvert | `{1: recherche, 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier], 3: suggestion bool}` (§ 31) |
 
 Détails :
 
@@ -299,8 +300,8 @@ Détails :
    Vérification toutes les 250 ms.
 5. **`List`** — données de l'index seulement : `{1: casier, 2: secret, 3: type, 4: titre,
    5?: identifiant, 6: [hôtes], 7: [étiquettes], 8: favori, 9: état}` (état 0 actif,
-   1 corbeille), triées par titre sans casse. Recherche ≤ 1 024 octets, sur le titre,
-   l'identifiant, les hôtes et les étiquettes. Casier : `{1: id, 2: nom, 3: personnel}`.
+   1 corbeille), triées par titre sans casse. Recherche ≤ 1 024 octets, selon la même règle
+   que `Search` (§ 31.1), toujours triée par titre et sans suggestion. Casier : `{1: id, 2: nom, 3: personnel}`.
 6. **`Read`** — un seul champ. Champ absent : `NotFound`. Champ d'un type non textuel :
    `Unsupported`.
 7. **`Create`** — au plus 32 champs, 64 URL, 64 étiquettes. Casier personnel par défaut. Le
@@ -523,7 +524,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 ## 10. Versions
 
 - Version actuelle : **23** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
-- La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
+- La version 23 ajoute `Search` (23) (§ 31, HIR-90). Profil complet seulement. Un client ne l'envoie que pour chercher ; un noyau plus ancien répond `UnsupportedVersion`, et l'application de poste comme la ligne de commande cherchent alors avec `List`, sans ordre de pertinence ni suggestion.
+- La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour elles et pour `Search` ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
 - La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
 - La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
 - La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
@@ -556,7 +558,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 | `init` | `Status`, `Init` (mot de passe demandé deux fois) |
 | `unlock` | `Status`, `Unlock`, `Status` |
 | `lock` | `Lock` |
-| `ls [RECHERCHE] [--corbeille]` | `List` |
+| `ls [RECHERCHE] [--corbeille]` | `List`, ou `Search` avec une recherche (suggestions sur la sortie d'erreur, § 31.3) |
 | `get NOM \| --id ID [--champ C] [--stdout]` | `List` (résolution), `Read`, `Status` |
 | `set NOM [--identifiant U] [--url U]… [--tag T]… [--note] [--generer [N]]` | `List`, (`Generate`), `Create` ou `Update` |
 | `set NOM [--url U]… [--tag T]… [--retirer-url U]… [--retirer-tag T]…` (secret existant, v15 ; sans `--identifiant` ni `--generer`, la valeur n'est pas redemandée) | `List`, `ReadSets`, `Update` |
@@ -2592,8 +2594,9 @@ chaque coffre, et une barre le fait sur l'écran de déverrouillage : alias, ét
 vient du registre : il est lisible sans déverrouiller (§ 25.1).
 
 **Recherche commune.** Depuis l'accueil de la liste, la recherche interroge, en plus du coffre
-actif, chaque **autre coffre ouvert** dès qu'un texte est saisi : `List` avec la recherche, corbeille
-exclue, au plus 8 résultats par coffre. Chaque résultat porte l'alias de son coffre ; le
+actif, chaque **autre coffre ouvert** dès qu'un texte est saisi : `Search` (§ 31), corbeille
+exclue, au plus 8 résultats par coffre, dans l'ordre du noyau. Les suggestions d'un coffre
+s'effacent dès qu'un autre a une correspondance exacte. Chaque résultat porte l'alias de son coffre ; le
 choisir rend ce coffre actif puis montre la fiche. Un coffre verrouillé n'est ni interrogé ni
 déverrouillé ; un noyau qui ne répond pas est passé sous silence. Cette recherche est une
 activité pour le verrouillage automatique des coffres interrogés.
@@ -3322,4 +3325,67 @@ l'appareil ; le noyau n'écrit pas encore ce journal.
   range dans le dossier donné, comme sans l'option.
 - Vers une arrivée où des membres gagnent la lecture, la commande les nomme et demande une
   confirmation ; `--oui` la donne d'avance.
-- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List`).
+- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List` ou de `Search`).
+
+## 31. Recherche tolérante (version 23)
+
+`Search` (23, HIR-90) cherche dans l'index des casiers du coffre et des casiers partagés, rend
+les secrets **du plus pertinent au moins pertinent** et, quand rien ne correspond, propose des
+orthographes proches.
+
+| Code | Nom | Coffre requis | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 23 | `Search` | ouvert | `{1: recherche tstr (≤ 1 024 octets), 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier], 3: suggestion bool}` |
+
+`entrée` et `casier` ont la forme de `List` (§ 6, point 5).
+
+### 31.1 Ce qui correspond
+
+1. La recherche est découpée aux espaces. Un secret correspond si **chaque mot** se trouve, en
+   entier ou à l'intérieur d'un mot plus long, dans son titre, son identifiant, un de ses
+   hôtes, une de ses étiquettes, le nom de son casier ou le nom d'un des dossiers qui le
+   contiennent. L'ordre des mots ne compte pas. Une recherche sans mot rend tout.
+2. Ni la casse ni les accents ne comptent : décomposition NFKD, minuscules, marques
+   combinantes retirées ; `ß` vaut `ss`, `œ` vaut `oe`, `æ` vaut `ae`, `ø` vaut `o`, `đ` et `ð`
+   valent `d`, `ł` vaut `l`, `ı` vaut `i`, `’` vaut `'`. Le repli se fait caractère par
+   caractère : tout ce que trouvait la recherche littérale d'avant est encore trouvé.
+3. Les liaisons d'application (`apps`) ne sont jamais cherchées, ni aucun champ scellé.
+
+Une seule fonction porte cette règle (`hirzla_vault::search`), pour `List` et `Search`, pour
+les casiers du coffre et les casiers partagés.
+
+### 31.2 Ordre
+
+Chaque mot prend le meilleur de quatre rangs : début du titre, début d'un mot du titre, milieu
+d'un mot du titre, autre champ (identifiant, hôte, étiquette, casier, dossier). Un secret passe
+avant un autre s'il a moins de mots au dernier rang ; à égalité, moins de mots au troisième,
+puis au deuxième. À égalité encore : ordre alphabétique des titres, sans casse ni accents, puis
+identifiant. L'ordre ne dépend que de la recherche et de l'index : le noyau ne retient ni
+fréquence, ni secrets récents, ni recherche passée. Le client garde l'ordre reçu.
+
+### 31.3 Suggestions
+
+Seulement quand **aucun** secret ne correspond selon § 31.1. La recherche est alors découpée
+aussi à la ponctuation, et chaque mot peut différer d'un mot du secret, ou de son début, de
+quelques fautes (lettre ajoutée, oubliée, changée, ou deux lettres voisines inversées) :
+
+- mot de 1 à 3 lettres, ou qui contient un chiffre : aucune faute (`srv01` ne propose pas
+  `srv02`, ni une adresse IP sa voisine) ;
+- 4 à 7 lettres : une faute ;
+- 8 lettres et plus : deux fautes.
+
+Seuls les secrets qui ont le moins de fautes au total sont rendus, avec `suggestion` vrai ; à
+égalité, l'ordre du § 31.2. Rien d'assez proche : liste vide et `suggestion` faux.
+
+Un client présente des suggestions **comme telles**, à part des résultats. La ligne de commande
+les écrit sur la sortie d'erreur : un script ne peut pas prendre une suggestion pour un résultat.
+
+### 31.4 Ce qui reste exact
+
+`Match`, `Fill`, `MatchApp` et `FillApp` comparent toujours l'hôte ou la liaison exactement, et
+un secret désigné par son titre (`Selector`) l'est par son titre entier. Le profil navigateur ne
+reçoit pas `Search` (`Unauthorized`), pas plus que `List`.
+
+`Search` compte comme une activité pour le verrouillage automatique, comme `List`. Dans une
+requête d'une version antérieure : `UnknownOperation`. Journal : `event=request op=search
+result=<ok|nom>`, jamais la recherche ni le nombre de résultats.

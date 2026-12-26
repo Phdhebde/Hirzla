@@ -30,6 +30,7 @@ use crate::model::{
     KIND_CONTROL, KIND_LOCKER_META_PUT, KIND_SECRET_PUT, UNLOCK_PASSWORD,
 };
 use crate::pad;
+use crate::search::Shelf;
 use crate::secret::{
     self, apply_edit, chunk_count, AttachmentRef, EditError, FieldValue, IndexEntry, IndexShard,
     LockerBody, LockerField, SecretBody, SecretEdit, SecretState, SecretType, CHUNK_LEN,
@@ -1476,28 +1477,36 @@ impl Vault {
         Ok(self.shard(&locker)?.entries.values().cloned().collect())
     }
 
-    /// Searches every locker's index, in memory: case-insensitive match on title, user name,
-    /// hosts and tags. Purged secrets are left out.
-    #[must_use]
-    pub fn search(&self, query: &str) -> Vec<(Id16, IndexEntry)> {
-        let q = query.to_lowercase();
-        let hit = |s: &str| s.to_lowercase().contains(&q);
-        let mut out = Vec::new();
-        for shard in self.shards.values() {
-            for e in shard.entries.values() {
-                if e.state == SecretState::Purged {
-                    continue;
-                }
-                let matched = hit(&e.title)
-                    || e.username.as_ref().is_some_and(|u| hit(u))
-                    || e.hosts.iter().any(|h| hit(h))
-                    || e.tags.iter().any(|t| hit(t));
-                if matched {
-                    out.push((shard.locker_id, e.clone()));
-                }
-            }
-        }
-        out
+    /// Every locker with its folders and the secrets of its index in one of `states`, to list
+    /// or to search ([`crate::search`]), without unsealing any secret.
+    ///
+    /// # Errors
+    /// [`VaultError::NotFound`].
+    pub fn shelves(&self, states: &[SecretState]) -> Result<Vec<Shelf>, VaultError> {
+        self.shards
+            .values()
+            .map(|s| {
+                Ok(Shelf {
+                    locker: s.locker_id,
+                    name: s.name.clone(),
+                    folders: self.folder_tree(s.locker_id)?,
+                    entries: s
+                        .entries
+                        .values()
+                        .filter(|e| states.contains(&e.state))
+                        .cloned()
+                        .collect(),
+                })
+            })
+            .collect()
+    }
+
+    /// What a search of the active and trashed secrets finds.
+    #[cfg(test)]
+    #[allow(clippy::unwrap_used)]
+    pub(crate) fn search(&self, query: &str) -> Vec<(Id16, IndexEntry)> {
+        let states = [SecretState::Active, SecretState::Trash];
+        crate::search::matching(self.shelves(&states).unwrap(), query)
     }
 
     fn load_version(&self, op_id: &OpId, secret_id: &Id16) -> Result<SecretVersion, VaultError> {

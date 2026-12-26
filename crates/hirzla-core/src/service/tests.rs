@@ -1192,3 +1192,93 @@ fn erase_deletes_the_vault_on_a_fresh_proof_only() {
     }
     assert!(!log.contains(&*path.to_string_lossy()));
 }
+
+/// `Search` (version 23, § 31): order, suggestions, trash. The browser profile operations keep
+/// the exact host, whatever the search forgives.
+#[test]
+fn search_is_tolerant_and_filling_is_not() {
+    let dir = tempdir();
+    let (mut c, _sink) = core(dir.path(), None);
+    let search = |c: &mut Core, q: &str, include_trash| {
+        c.handle(Request::Search {
+            query: z(q),
+            include_trash,
+        })
+    };
+    assert_eq!(code(search(&mut c, "banque", false)), ErrorCode::NoVault);
+    c.handle(Request::Init {
+        password: z(PASSWORD),
+        kdf: floor(),
+    })
+    .unwrap();
+    let login = SecretType::Password;
+    create_for(&mut c, "Ma banque", login, &["https://banque.example"]);
+    create_for(&mut c, "Impôts", login, &["https://impots.example"]);
+    let (locker, id) = create_for(&mut c, "Banque postale", login, &["https://poste.example"]);
+    let found = |c: &mut Core, q: &str, trash| match search(c, q, trash).unwrap() {
+        Reply::Found {
+            entries,
+            lockers,
+            suggested,
+        } => {
+            assert_eq!(lockers.len(), 1);
+            let titles: Vec<String> = entries.iter().map(|e| e.title.to_string()).collect();
+            (titles, suggested)
+        }
+        _ => panic!(),
+    };
+    assert_eq!(
+        found(&mut c, "banque", false),
+        (vec!["Banque postale".into(), "Ma banque".into()], false)
+    );
+    assert_eq!(
+        found(&mut c, "impot", false),
+        (vec!["Impôts".into()], false)
+    );
+    assert_eq!(found(&mut c, "impto", false), (vec!["Impôts".into()], true));
+    // The name of the locker counts.
+    assert_eq!(
+        found(&mut c, "personnel postale", false).0,
+        ["Banque postale"]
+    );
+
+    // `List` follows the same rule, by title and without suggestions.
+    let list = |c: &mut Core, q: &str| match c
+        .handle(Request::List {
+            query: Some(z(q)),
+            include_trash: false,
+        })
+        .unwrap()
+    {
+        Reply::List { entries, .. } => entries.len(),
+        _ => panic!(),
+    };
+    assert_eq!(list(&mut c, "postale BANQUE"), 1);
+    assert_eq!(list(&mut c, "impto"), 0);
+
+    // Filling: neither a near host, nor a part of it, nor a title.
+    for origin in [
+        "https://banqeu.example",
+        "https://banque.exampl",
+        "https://www.banque.example",
+    ] {
+        assert!(matches(&mut c, origin).is_empty(), "{origin}");
+        assert_eq!(
+            code(fill(&mut c, (locker, id), origin)),
+            ErrorCode::NotFound
+        );
+    }
+    assert_eq!(matches(&mut c, "https://banque.example"), ["Ma banque"]);
+
+    // An exact match in the trash hides no suggestion among the active secrets.
+    c.handle(Request::Delete {
+        selector: Selector::Id { locker, id },
+        purge: false,
+    })
+    .unwrap();
+    assert_eq!(found(&mut c, "postale", false), (vec![], false));
+    assert_eq!(
+        found(&mut c, "postale", true),
+        (vec!["Banque postale".into()], false)
+    );
+}

@@ -349,6 +349,7 @@ async function afficherRemplir() {
   $("remplir-aucun").hidden = !(demande.domain || demande.linkable) || demande.matches.length > 0;
   input("remplir-recherche").value = "";
   $("remplir-resultats").replaceChildren();
+  $("remplir-proches").hidden = true;
   $("remplir-choix").hidden = false;
   $("remplir-confirmation").hidden = true;
   montrer("remplir");
@@ -365,6 +366,7 @@ async function chercherRemplir() {
     casiers = liste.lockers;
     const ul = $("remplir-resultats");
     ul.replaceChildren();
+    $("remplir-proches").hidden = !liste.suggested;
     for (const e of /** @type {Entree[]} */ (liste.entries)) {
       if (!connus.has(`${e.locker}/${e.id}`)) ul.append(ligneSecret(e, confirmerRemplir));
     }
@@ -915,8 +917,12 @@ async function chercher(recherche, la) {
   const mien = ++tour;
   /** @type {Entree[]} */
   let trouves;
+  /** Nothing matches exactly: near spellings only. @type {boolean} */
+  let proches;
   try {
-    trouves = (await invoke("list_secrets", { query: recherche })).entries;
+    const liste = await invoke("list_secrets", { query: recherche });
+    trouves = liste.entries;
+    proches = liste.suggested;
   } catch (e) {
     if (mien !== tour) return;
     annoncer(message(e));
@@ -928,6 +934,17 @@ async function chercher(recherche, la) {
   const lieux = casiers.flatMap((c) => [...(casiers.length > 1 ? [{ locker: c.id, folder: null }] : []), ...arbre.tous(c.id)])
     .filter((l) => plat(nomLieu(l)).includes(mot));
   const dedans = (/** @type {Lieu} */ l) => la === null || (!memeLieu(l, la) && arbre.chemin(l).some((x) => memeLieu(x, la)));
+  if (proches) {
+    // Suggestions under their own heading, never among the results.
+    montrerGroupes([
+      [t("list.results"), lieux.map((l) => ligneLieu(l, true))],
+      [t("list.suggested"), trouves.map((e) => ligneFiche(e, true))],
+    ]);
+    $("liste-vide").hidden = true;
+    $("liste-lieu-vide").hidden = true;
+    $("liste-sans-resultat").hidden = true;
+    return;
+  }
   /** @param {boolean} oui @returns {Node[]} */
   const lignes = (oui) => [
     ...lieux.filter((l) => dedans(l) === oui).map((l) => ligneLieu(l, true)),

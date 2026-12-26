@@ -9,6 +9,7 @@ use std::time::{Duration, Instant, SystemTime};
 use hirzla_keystore::platform::HardeningReport;
 use hirzla_keystore::unlock::{system_factors, UnlockFactor};
 use hirzla_vault::model::{Id16, Settings};
+use hirzla_vault::search::{self, Shelf};
 use hirzla_vault::secret::{
     AppLink, Field, FieldValue, IndexEntry, SecretBody, SecretEdit, SecretState, SecretType,
     SetKind, SetValue,
@@ -766,6 +767,10 @@ impl Core {
                 query,
                 include_trash,
             } => self.list(query.as_deref().map(String::as_str), include_trash),
+            Request::Search {
+                query,
+                include_trash,
+            } => self.search(&query, include_trash),
             Request::Read { selector, field } => self.read(&selector, field),
             Request::ReadSets { selector } => self.read_sets(&selector),
             Request::Create {
@@ -1117,41 +1122,56 @@ impl Core {
         Ok(Reply::SaveTargets(own))
     }
 
-    fn list(&mut self, query: Option<&str>, include_trash: bool) -> Result<Reply, ErrorReply> {
-        let vault = self.vault()?;
-        let lockers = vault.lockers();
-        let mut raw: Vec<(Id16, IndexEntry)> = match query {
-            Some(q) => vault.search(q),
-            None => {
-                let mut all = Vec::new();
-                for l in &lockers {
-                    for e in vault.list(l.id).map_err(vault_error)? {
-                        all.push((l.id, e));
-                    }
-                }
-                all
-            }
+    /// Every locker held here, own and shared, with the secrets `List` and `Search` may show.
+    fn shelves(
+        &mut self,
+        include_trash: bool,
+    ) -> Result<(Vec<Shelf>, Vec<LockerEntry>), ErrorReply> {
+        let states: &[SecretState] = if include_trash {
+            &[SecretState::Active, SecretState::Trash]
+        } else {
+            &[SecretState::Active]
         };
-        let mut shared_lockers = Vec::new();
+        let vault = self.vault()?;
+        let mut shelves = vault.shelves(states).map_err(vault_error)?;
+        let mut lockers: Vec<LockerEntry> = vault
+            .lockers()
+            .into_iter()
+            .map(|l| LockerEntry {
+                id: l.id,
+                name: l.name,
+                personal: l.personal,
+            })
+            .collect();
         if let Some(server) = self.server() {
             for (id, name) in server.lockers() {
-                for e in server.entries(&id) {
-                    if query.is_none_or(|q| matches_query(&e, q)) {
-                        raw.push((id, e));
-                    }
-                }
-                shared_lockers.push(LockerEntry {
+                let mut entries = server.entries(&id);
+                entries.retain(|e| states.contains(&e.state));
+                shelves.push(Shelf {
+                    locker: id,
+                    name: name.clone(),
+                    folders: server.folder_tree(&id).unwrap_or_default(),
+                    entries,
+                });
+                lockers.push(LockerEntry {
                     id,
                     name,
                     personal: false,
                 });
             }
         }
-        raw.retain(|(_, e)| match e.state {
-            SecretState::Active => true,
-            SecretState::Trash => include_trash,
-            SecretState::Purged => false,
-        });
+        Ok((shelves, lockers))
+    }
+
+    fn list(&mut self, query: Option<&str>, include_trash: bool) -> Result<Reply, ErrorReply> {
+        let (shelves, lockers) = self.shelves(include_trash)?;
+        let raw: Vec<(Id16, IndexEntry)> = match query {
+            Some(q) => search::matching(shelves, q),
+            None => shelves
+                .into_iter()
+                .flat_map(|s| s.entries.into_iter().map(move |e| (s.locker, e)))
+                .collect(),
+        };
         let mut entries: Vec<ListEntry> = raw.iter().map(|(l, e)| list_entry(*l, e)).collect();
         // Case-insensitive order, compared character by character without a lowered copy.
         entries.sort_by(|a, b| {
@@ -1161,16 +1181,23 @@ impl Core {
                 .cmp(b.title.chars().flat_map(char::to_lowercase))
                 .then(a.id.cmp(&b.id))
         });
-        let lockers = lockers
-            .into_iter()
-            .map(|l| LockerEntry {
-                id: l.id,
-                name: l.name,
-                personal: l.personal,
-            })
-            .chain(shared_lockers)
-            .collect();
         Ok(Reply::List { entries, lockers })
+    }
+
+    /// `Search` (version 23, § 31): the order and the suggestions come from
+    /// [`hirzla_vault::search`].
+    fn search(&mut self, query: &str, include_trash: bool) -> Result<Reply, ErrorReply> {
+        let (shelves, lockers) = self.shelves(include_trash)?;
+        let found = search::search(shelves, query);
+        Ok(Reply::Found {
+            entries: found
+                .entries
+                .iter()
+                .map(|(l, e)| list_entry(*l, e))
+                .collect(),
+            lockers,
+            suggested: found.suggested,
+        })
     }
 
     /// Finds the secret a selector designates: by identifiers (any state but purged), or by
@@ -1435,16 +1462,6 @@ fn sets_reply(body: &SecretBody) -> Reply {
         urls: texts(SetKind::Urls),
         tags,
     }
-}
-
-/// Whether an index entry matches a search, on the fields `Vault::search` looks at.
-fn matches_query(e: &IndexEntry, query: &str) -> bool {
-    let q = query.to_lowercase();
-    let hit = |s: &str| s.to_lowercase().contains(&q);
-    hit(&e.title)
-        || e.username.as_ref().is_some_and(|u| hit(u))
-        || e.hosts.iter().any(|h| hit(h))
-        || e.tags.iter().any(|t| hit(t))
 }
 
 #[cfg(test)]
