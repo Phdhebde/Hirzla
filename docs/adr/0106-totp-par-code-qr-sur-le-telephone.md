@@ -1,6 +1,6 @@
 # ADR 0106 — Téléphone : ajouter un code TOTP en lisant un code QR
 
-- Statut : accepté (§ 1 à 3 pour Android, 2026-12-25) ; le § 4 et iOS attendent leur essai
+- Statut : accepté pour Android (§ 1 à 3 le 2026-12-25, § 4 le 2026-12-26) ; iOS attend son essai
 - Date : 2026-12-25
 - Ticket : HIR-97. Complète les ADR 0078 (§ 3), 0080, 0090 et 0098.
 
@@ -35,7 +35,6 @@ TOTP. Hirzla n'a ni permission de caméra, ni dépendance de lecture d'image.**
 
 - **Android** : filtre d'intention `VIEW` pour les schémas `otpauth` et `otpauth-migration`, aux
   conditions de l'ADR 0098 § 1 et § 2 : sans `BROWSABLE`, `dataString` seul, aucun extra.
-  `otpauth-migration` n'est déclaré qu'avec le § 4.
 - **Une activité à part, pas `MainActivity`.** Le système garde l'intention qui a ouvert une
   tâche, adresse et graine comprises, tant que la tâche est dans les applications récentes, et
   peut l'enregistrer pour la retrouver après un redémarrage. `TotpActivity` n'a pas d'écran : elle
@@ -78,18 +77,27 @@ TOTP » explique d'ouvrir l'appareil photo ; ce secret est alors proposé en pre
 ### 4. Export de Google Authenticator
 
 - Décodé dans `hirzla-vault`, à côté de `totp::parse`, avec les mêmes bornes. Un compte HOTP ou
-  hors bornes est refusé et nommé ; les autres sont gardés.
-- L'écran liste les comptes. Chacun reçoit un secret existant, un nouveau secret, ou rien.
-- Un export en plusieurs codes se lit code après code ; l'écran dit combien il en reste.
+  hors bornes est refusé et nommé ; les autres sont gardés. Versions 1 et 2 du message ; une
+  autre version, un message tronqué ou un champ du mauvais type refuse le code entier.
+- L'écran liste les comptes. Chacun reçoit un secret existant, un nouveau secret, ou rien. Une
+  ligne en tête crée un secret pour chaque compte restant, dans un casier choisi.
+- Un export en plusieurs codes se lit code après code ; l'écran dit combien il en reste. Un code
+  lu deux fois n'ajoute rien.
+- Les comptes attendent **dix minutes après le dernier geste**, au lieu de deux : il peut y en
+  avoir beaucoup. La graine d'un compte posé est effacée aussitôt.
 - L'export s'affiche sur le téléphone qui porte Google Authenticator. **Ce même téléphone ne
-  peut pas photographier son propre écran** : il faut un autre appareil.
+  peut pas photographier son propre écran** : il faut un autre écran ou un autre appareil. Une
+  capture affichée sur un ordinateur convient, mais **elle contient toutes les graines** : ni
+  messagerie, ni photothèque en ligne, et on l'efface ensuite, corbeille comprise.
 - L'interface conseille de garder l'ancienne application jusqu'à ce que chaque code ait servi.
 
 ### 5. Noyau
 
-`TotpSet` et `TotpCreate` (ADR 0078) suffisent pour un code seul. Un export demande une opération
-qui rend la liste des comptes sans leurs graines, puis une qui pose un compte choisi : codes 174
-et 175, dans la plage réservée. Le détail sera écrit dans `api-locale.md` avant le code.
+`TotpSet` et `TotpCreate` (ADR 0078) suffisent, pour un export aussi. La couche Rust de
+l'application, qui garde déjà l'adresse reçue, décode l'export et récrit chaque compte en adresse
+`otpauth://totp/`, que le noyau juge comme une autre. **Aucune opération nouvelle** : les codes 174
+et 175, d'abord prévus, restent réservés. La graine ne passe pas dans un processus de plus, et la
+vue web ne reçoit toujours que l'émetteur, le compte et un numéro.
 
 ## Points à vérifier sur un téléphone réel, avant de coder
 

@@ -37,6 +37,22 @@ Hirzla vergisst den QR-Code nach zwei Minuten, wenn er nicht verwendet wurde. Ha
 bereits einen Code, fragt Hirzla vor dem Ersetzen. Die Freigaben per Benachrichtigung von Microsoft
 Authenticator sind keine TOTP-Codes: Hirzla übernimmt sie nicht.
 
+## Codes aus Google Authenticator übernehmen { #reprendre-google-authenticator }
+
+Auf Android, mit der Version nach 2.5.0.
+
+1. Exportieren Sie Ihre Konten in Google Authenticator: Die App zeigt einen oder mehrere QR-Codes.
+2. Lesen Sie jeden QR-Code mit der Kamera des Telefons, auf dem Hirzla installiert ist, und wählen
+   Sie **Hirzla**. Ein Telefon kann seinen eigenen Bildschirm nicht erfassen: Zeigen Sie den
+   QR-Code auf einem anderen an.
+3. Tippen Sie auf jedes Konto, um sein Geheimnis zu wählen, oder auf **Alle erstellen** für ein
+   neues Geheimnis je verbleibendem Konto.
+
+!!! warning "Ein Export-QR-Code enthält alle Ihre Schlüssel"
+    Wenn Sie einen Screenshot davon machen, senden Sie ihn weder per Messenger noch in eine
+    Online-Fotomediathek, und löschen Sie ihn danach, auch aus dem Papierkorb. Behalten Sie Google
+    Authenticator, bis jeder Code von Hirzla einmal angenommen wurde.
+
 ## Eigenständigen TOTP-Code erstellen { #creer-un-code-totp-seul }
 
 Für ein Konto, dessen Passwort nicht in Hirzla liegt, erstellen Sie ein Geheimnis vom Typ **TOTP-Code**: **Neues Geheimnis**, Typ **TOTP-Code**, dann „Titel“, „Benutzername“, **Double authentification (TOTP)** und auf Wunsch

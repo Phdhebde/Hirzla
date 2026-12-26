@@ -33,7 +33,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - **Lire le code QR d'un site** (HIR-99, ADR 0106). Visez-le avec l'appareil photo et choisissez
   Hirzla : il propose les identifiants proches, une recherche ou un nouveau secret, et demande
   avant de remplacer un code. La clé n'entre pas dans l'interface web et est oubliée après deux
-  minutes. L'export de Google Authenticator n'est pas encore lu.
+  minutes.
+- **Reprendre Google Authenticator** (HIR-100, ADR 0106 § 4). Lisez les codes QR de son export :
+  Hirzla liste les comptes, à poser un par un ou à créer tous ensemble. Les codes à compteur
+  (HOTP) ne sont pas repris.
 - Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
 
 ## [2.5.0] — 2026-12-24

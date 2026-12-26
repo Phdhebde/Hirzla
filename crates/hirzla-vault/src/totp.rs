@@ -6,6 +6,8 @@
 //! hyphens and padding ignored, into erased memory. A HOTP URI, a Steam code, a URI with two
 //! secrets or a value outside the vault's bounds is refused: nothing is guessed.
 
+pub mod export;
+
 use data_encoding::{Encoding, Specification};
 use zeroize::Zeroizing;
 
