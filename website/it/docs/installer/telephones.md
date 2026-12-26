@@ -12,7 +12,7 @@ riassunta di seguito.
 
 !!! note "In sviluppo"
     Escluse dai file pubblicati: le app Android (ADR 0080) e iOS (ADR 0090) non fanno parte di
-    alcuna versione pubblicata, 2.3.0 compresa. Sono escluse dalla configurazione destinata a
+    alcuna versione pubblicata, 2.4.0 compresa. Sono escluse dalla configurazione destinata a
     una valutazione CSPN.
 
 ## Che cosa fanno le app oggi { #ce-que-font-les-applications-aujourdhui }

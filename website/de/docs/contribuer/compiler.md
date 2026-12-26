@@ -7,7 +7,7 @@ description: "Hirzla aus den Quellen kompilieren: Voraussetzungen je System, Rus
 
 Diese Seite nennt die Voraussetzungen und Befehle, um Hirzla aus dem Repository zu kompilieren
 und zu testen: Kern, Befehlszeile, Server `hirzlad`, Arbeitsplatzanwendung, Erweiterung und
-nativer Host. Sie beschreibt den Stand des Zweigs `dev` (Workspace in Version 2.3.0).
+nativer Host. Sie beschreibt den Stand des Zweigs `dev` (Workspace in Version 2.4.0).
 
 ## Voraussetzungen { #prerequis }
 

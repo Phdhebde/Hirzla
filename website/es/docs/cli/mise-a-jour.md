@@ -60,7 +60,7 @@ La CLI muestra «Paquete auténtico: firma híbrida del editor verificada, conte
 sistema, cada archivo con su tamaño y su SHA-384, y si puede aplicarse en este equipo.
 
 ```sh
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 ## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
@@ -85,8 +85,8 @@ Procedimiento:
 
 ```sh
 hirzla stop
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
-sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
+sudo hirzla mise-a-jour appliquer hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 Respuesta: «Actualización X instalada en D. Reinicie el núcleo y la aplicación.»

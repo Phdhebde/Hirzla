@@ -8,7 +8,7 @@ description: "Cree, copie, revele y encuentre sus contraseñas en Hirzla: tipos 
 Un secreto es una entrada de la bóveda: contraseña, nota, código TOTP, conexión, clave SSH, llave
 de acceso. Permanece **sellado** (cifrado) mientras usted no lo revele ni lo copie, y cada
 modificación conserva la versión anterior. Esta página describe la aplicación de escritorio en la
-versión 2.3.0.
+versión 2.4.0.
 
 ![Lista de secretos a la izquierda y ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Lista de secretos a la izquierda y ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -136,10 +136,8 @@ Un doble clic en un secreto de la lista abre su sitio en el navegador del sistem
 dirección `http` o `https` del secreto. Sin dirección, la aplicación lo indica («Este secreto no
 tiene ninguna dirección web que abrir.»).
 
-!!! info "Próxima versión"
-
-    En la ficha, cada sitio de **Sitios** es un enlace: un clic abre, en el mismo navegador, la
-    primera dirección del secreto en ese sitio.
+En la ficha, cada sitio de **Sitios** es un enlace: un clic abre, en el mismo navegador, la
+primera dirección del secreto en ese sitio.
 
 ### Búsqueda { #recherche }
 
@@ -222,7 +220,7 @@ informe de importación los contabiliza. Una exportación de casillero también 
 
 !!! warning "Limitación"
     La aplicación y la línea de comandos no tienen ninguna interfaz para los archivos adjuntos: en
-    la versión 2.3.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
+    la versión 2.4.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
     «Archivo» muestra «Este tipo de secreto se mostrará en una próxima versión de la aplicación.»
 
 ## En la línea de comandos { #en-ligne-de-commande }

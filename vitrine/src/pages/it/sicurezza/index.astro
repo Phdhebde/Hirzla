@@ -60,7 +60,7 @@ const adversaires = [
 const residuels = [
   ['Una postazione compromessa a livello di amministratore mentre la cassaforte è sbloccata', 'L’aggressore legge ciò che l’utente sblocca. L’isolamento del nucleo e il blocco automatico riducono la finestra senza chiuderla.'],
   ['Windows Hello e Touch ID si basano su una crittografia classica', 'Un avversario che avesse letto la chiave pubblica del metodo nella sessione aperta, e che disponesse in seguito di un computer quantistico, potrebbe aprire una copia della cassaforte presa quel giorno. Questi due metodi sono disattivati per impostazione predefinita; le chiavi FIDO2 non presentano questo rischio.'],
-  ['Canale TLS in ML-KEM-768 invece di ML-KEM-1024', 'Nessun gruppo TLS ibrido con P-384 è disponibile nelle librerie pubblicate. Il contenuto resta cifrato end-to-end con ML-KEM-1024 ibrido; il canale protegge solo i metadati.'],
+  ['Canale TLS in ML-KEM-768 con una versione 2.3.0 o precedente', 'Dalla versione 2.4.0, il canale usa P-384 e ML-KEM-1024; il gruppo ibrido precedente resta accettato finché tutte le postazioni e il server non sono aggiornati. Il contenuto resta cifrato end-to-end con ML-KEM-1024 ibrido; il canale protegge solo i metadati.'],
   ['Metadati noti al server', 'Identificativi, dimensioni con riempimento, orari di connessione, grafo delle operazioni. Nessun contenuto, nessun nome di armadietto, nessuna chiave di segreto.'],
   ['Ritorno a uno stato precedente di una cassaforte locale', 'Nessun contatore hardware collegato. Rilevato dalla sincronizzazione in modalità Server.'],
   ['Memoria non bloccata su macOS, Windows, e Linux senza configurazione', 'Limiti del sistema. I segreti vengono cancellati dopo l’uso; la guida richiede un file di paging cifrato.'],

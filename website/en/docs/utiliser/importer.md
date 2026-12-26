@@ -66,7 +66,7 @@ protected by a password alone.
 | Entry history, KeePass recycle bin | Not imported, counted in the report |
 
 !!! warning "Limitation"
-    Imported attached files are kept in the vault, but the 2.3.0 application cannot yet display
+    Imported attached files are kept in the vault, but the 2.4.0 application cannot yet display
     them or save them to disk. They follow the secret in a [locker export](exporter-un-casier.md).
 
 From the command line:

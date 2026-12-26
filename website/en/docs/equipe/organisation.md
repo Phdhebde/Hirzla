@@ -1,6 +1,6 @@
 ---
 title: Account types and organisation policy
-description: "Account types (internal, contractor, machine) and signed organisation policy in Hirzla Server mode, from the command line, since version 2.3.0."
+description: "Account types (internal, contractor, machine) and signed organisation policy in Hirzla Server mode, since version 2.3.0: rules, policy locker, screens and commands."
 ---
 
 # Account types and organisation policy
@@ -8,11 +8,15 @@ description: "Account types (internal, contractor, machine) and signed organisat
 Account types and the organisation policy let the owners of an organisation impose rules on the
 vaults connected to their server: maximum lock delay, permitted unlock methods, export
 forbidden, contractor expiry date, update source. These functions (ADR 0086, batch A) exist
-since version 2.3.0, from the command line only.
+since version 2.3.0 from the command line, and since version 2.4.0 in the application.
 
-The desktop application has **no screen** for
-these functions: it only displays the refusal messages they cause. Proposing a policy from the
-application replies “An organization policy is proposed with "hirzla organisation".”
+The desktop application has an **Organization** screen, on the Server page. It shows the account
+type, its expiry date, the rules applied and the fingerprint of the policy locker, with its
+confirmation. A setting enforced by the organisation is greyed out, with “Enforced by your
+organization”; your own setting is kept and takes effect again if the rule is lifted. An owner of
+the policy locker can also set the type and expiry date of accounts, remove an expired account from
+shared lockers and propose a policy from a form. Creating the policy locker is still done from the
+command line.
 
 ## Account types { #types-de-compte }
 
@@ -120,5 +124,4 @@ Hirzla 2.2.0 or earlier refuses. The administrator can still produce a link in t
 !!! warning "Not yet available"
     Specified (ADR 0084 and ADR 0086, batch B) but not yet coded: approval devices and approval
     from another device before each unsealing. The file keys `approbation`,
-    `approbateur_distinct` and `grace_max` are accepted but not applied. The application's
-    “Organisation” screens are not coded either.
+    `approbateur_distinct` and `grace_max` are accepted but not applied.

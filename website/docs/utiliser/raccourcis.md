@@ -5,7 +5,7 @@ description: "Tous les raccourcis clavier de Hirzla : palette Ctrl+K, recherche,
 
 # Raccourcis clavier
 
-Hirzla se pilote au clavier. Cette page liste les raccourcis de l'application de poste 2.3.0 et
+Hirzla se pilote au clavier. Cette page liste les raccourcis de l'application de poste 2.4.0 et
 celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++.
 
 ## Coffre ouvert

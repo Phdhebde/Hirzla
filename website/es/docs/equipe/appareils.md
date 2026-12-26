@@ -37,7 +37,7 @@ Por línea de comandos: `hirzla appareil liste`.
 
 ## Añadir un dispositivo { #ajouter-un-appareil }
 
-En la versión 2.3.0, el dispositivo que se añade es un **equipo** en el que usted usa la
+En la versión 2.4.0, el dispositivo que se añade es un **equipo** en el que usted usa la
 **línea de comandos**. La aplicación de escritorio sabe certificar un nuevo dispositivo, pero no
 puede ser ella misma el nuevo dispositivo: su primer inicio solo ofrece crear una bóveda.
 
@@ -84,7 +84,7 @@ QR en un terminal). El botón **Mostrar el enlace de invitación como código QR
 !!! note "En desarrollo"
     Fuera de los archivos publicados: las aplicaciones Android e iOS, cuya pantalla «Rejoindre
     mon compte» (*Unirme a mi cuenta*) desempeña el papel del nuevo dispositivo. La tarjeta
-    **Añadir un dispositivo** ya menciona un teléfono; en la versión 2.3.0, solo un equipo con la
+    **Añadir un dispositivo** ya menciona un teléfono; en la versión 2.4.0, solo un equipo con la
     línea de comandos puede unirse a su cuenta. Consulte [Teléfonos](../installer/telephones.md).
 
 ## Revocar un dispositivo { #revoquer-un-appareil }

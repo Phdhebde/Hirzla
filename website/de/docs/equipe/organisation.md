@@ -1,6 +1,6 @@
 ---
 title: Kontotypen und Organisationsrichtlinie
-description: "Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus, per Kommandozeile, seit Version 2.3.0."
+description: "Kontotypen (intern, externer Dienstleister, Maschine) und signierte Organisationsrichtlinie von Hirzla im Server-Modus, seit Version 2.3.0: Regeln, Richtlinien-Schließfach, Ansichten und Befehle."
 ---
 
 # Kontotypen und Organisationsrichtlinie
@@ -8,11 +8,17 @@ description: "Kontotypen (intern, externer Dienstleister, Maschine) und signiert
 Kontotypen und Organisationsrichtlinie ermöglichen es den Eigentümern einer Organisation, den an
 ihren Server angebundenen Tresoren Regeln vorzuschreiben: maximale Sperrfrist, zulässige
 Entsperrmethoden, Exportverbot, Ablaufdatum eines externen Dienstleisters, Aktualisierungsquelle.
-Diese Funktionen (ADR 0086, Paket A) gibt es seit Version 2.3.0, nur auf der Kommandozeile.
+Diese Funktionen (ADR 0086, Paket A) gibt es seit Version 2.3.0 auf der Kommandozeile und seit
+Version 2.4.0 in der Anwendung.
 
-Die Desktop-Anwendung hat **keinen Bildschirm** für diese
-Funktionen: Sie zeigt nur die Ablehnungsmeldungen an, die sie auslösen. Der Versuch, eine
-Richtlinie aus der Anwendung heraus vorzuschlagen, ergibt „Eine Organisationsrichtlinie wird mit ‚hirzla organisation‘ vorgeschlagen.“
+Die Desktop-Anwendung hat eine Ansicht **Organisation** auf der Seite Server. Sie zeigt den Typ des
+Kontos, sein Ablaufdatum, die angewandten Regeln und den Fingerabdruck des
+Richtlinien-Schließfachs mit seiner Bestätigung. Eine von der Organisation vorgegebene Einstellung
+ist ausgegraut, mit „Von der Organisation vorgegeben“; Ihre eigene Einstellung bleibt erhalten und
+gilt wieder, wenn die Regel entfällt. Ein Eigentümer des Richtlinien-Schließfachs legt dort auch
+Typ und Ablaufdatum der Konten fest, entfernt ein abgelaufenes Konto aus den geteilten
+Schließfächern und schlägt über ein Formular eine Richtlinie vor. Das Richtlinien-Schließfach wird
+weiterhin auf der Kommandozeile angelegt.
 
 ## Kontotypen { #types-de-compte }
 
@@ -123,4 +129,4 @@ weiterhin einen Link der alten Version erzeugen.
     Spezifiziert (ADR 0084 und ADR 0086, Paket B), aber noch nicht programmiert: die
     Freigabegeräte und die Zustimmung eines anderen Geräts vor jeder Entsiegelung. Die Schlüssel
     `approbation`, `approbateur_distinct` und `grace_max` der Datei werden akzeptiert, aber nicht
-    angewandt. Die Bildschirme „Organisation“ der Anwendung sind ebenfalls nicht programmiert.
+    angewandt.

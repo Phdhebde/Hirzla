@@ -60,7 +60,7 @@ const adversaires = [
 const residuels = [
   ['Un equipo comprometido con privilegios de administrador mientras la bóveda está desbloqueada', 'El atacante lee lo que el usuario desbloquea. El aislamiento del núcleo y el bloqueo automático reducen la ventana, pero no la cierran.'],
   ['Windows Hello y Touch ID se basan en criptografía clásica', 'Un adversario que hubiera leído la clave pública del método en la sesión abierta, y que más adelante dispusiera de un ordenador cuántico, podría abrir una copia de la bóveda tomada ese día. Estos dos métodos están desactivados por defecto; las llaves FIDO2 no tienen este riesgo.'],
-  ['Canal TLS con ML-KEM-768 en lugar de ML-KEM-1024', 'Ningún grupo TLS híbrido con P-384 está disponible en las bibliotecas publicadas. El contenido sigue cifrado de extremo a extremo con ML-KEM-1024 híbrido; el canal solo protege los metadatos.'],
+  ['Canal TLS con ML-KEM-768 con una versión 2.3.0 o anterior', 'Desde la versión 2.4.0, el canal usa P-384 y ML-KEM-1024; el grupo híbrido anterior se sigue aceptando mientras no estén actualizados todos los equipos y el servidor. El contenido sigue cifrado de extremo a extremo con ML-KEM-1024 híbrido; el canal solo protege los metadatos.'],
   ['Metadatos conocidos por el servidor', 'Identificadores, tamaños con relleno, horas de conexión, grafo de las operaciones. Ningún contenido, ningún nombre de casillero, ninguna clave de secreto.'],
   ['Vuelta atrás de una bóveda local', 'No hay contador de hardware conectado. La sincronización lo detecta en modo Servidor.'],
   ['Memoria no bloqueada en macOS, Windows, y Linux sin ajustes', 'Límites del sistema. Los secretos se borran después de usarlos; la guía pide un archivo de intercambio cifrado.'],

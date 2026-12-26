@@ -6,7 +6,7 @@ description: "Instale el gestor de contraseñas Hirzla en Windows 10 y 11 (x64) 
 # Instalar Hirzla en Windows
 
 Hirzla se instala en Windows 10 y Windows 11, con procesador x64, mediante el archivo
-`Hirzla_2.3.0_x64_fr-FR.msi`. El instalador no está firmado con un certificado Authenticode,
+`Hirzla_2.4.0_x64_fr-FR.msi`. El instalador no está firmado con un certificado Authenticode,
 por lo que Windows SmartScreen muestra una advertencia, que usted puede omitir después de haber
 verificado el archivo.
 
@@ -19,7 +19,7 @@ verificado el archivo.
 
 ## Instalar { #installer }
 
-1. Haga doble clic en `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Haga doble clic en `Hirzla_2.4.0_x64_fr-FR.msi`.
 2. Windows muestra «Windows protegió su PC». Haga clic en **Más información**, compruebe que el
    nombre del archivo es el mismo cuya suma ha verificado y después haga clic en **Ejecutar de
    todas formas**.

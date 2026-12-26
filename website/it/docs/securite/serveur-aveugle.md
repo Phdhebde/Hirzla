@@ -102,7 +102,7 @@ Un registro sospetto non torna mai integro da solo. Veda
     **Scambio di teste tra postazioni: parziale.** La specifica prevede che ogni postazione
     pubblichi periodicamente la propria testa del registro in un'operazione `Checkpoint`, perché
     una biforcazione (due registri diversi mostrati a due postazioni) diventi dimostrabile. In
-    2.3.0, il nucleo **verifica** le teste `Checkpoint` che riceve, ma **non ne emette alcuna**.
+    2.4.0, il nucleo **verifica** le teste `Checkpoint` che riceve, ma **non ne emette alcuna**.
     Una vista divergente mostrata a lungo a due postazioni che non comunicano tra loro non viene
     quindi rilevata con questo mezzo. Nessun testimone esterno cofirma le teste.
 

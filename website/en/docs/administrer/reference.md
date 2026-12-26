@@ -6,7 +6,7 @@ description: Full reference of the commands and options of hirzlad, hirzlad admi
 # `hirzlad` and `hirzla-audit-verify` reference
 
 This page lists every command and option of the `hirzlad` server, its administration tool
-`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.3.0.
+`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.4.0.
 
 Rules common to `hirzlad`:
 
@@ -89,10 +89,8 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | no | 4 | 1 to 65,536, at most `--admin-max-connections`. |
 | `--late-retention-days JOURS` | no | 30 | 8 to 365, in digits (1 to 3). |
 
-!!! info "Next version"
-
-    `--audit-file-max-mib N`: size beyond which the audit log moves to a new file, in MiB. From 1
-    to 1,024, 64 by default ([Audit log](audit.md)).
+`--audit-file-max-mib N` (since version 2.4.0): size beyond which the audit log moves to a new file, in MiB. From 1
+to 1,024, 64 by default ([Audit log](audit.md)).
 
 The bounds are checked before any key is read and any port is opened. At startup, `hirzlad`
 displays the listen addresses, the sealed state, the late operation retention and the bounds
@@ -169,12 +167,10 @@ only to its standard outputs.
 | `--syslog-host NOM` | no | HOSTNAME field of syslog messages, `-` by default. |
 | `-h`, `--help` | no | Displays the help. |
 
-!!! info "Next version"
-
-    Several logs can be given in a row, from oldest to newest:
-    `hirzla-audit-verify --key FICHIER [options] JOURNAL...`. `--known-checkpoint` applies to the
-    log named by the checkpoint, which must be among the files given. `--known-head` and
-    `--export native` accept only one log.
+Several logs can be given in a row, from oldest to newest:
+`hirzla-audit-verify --key FICHIER [options] JOURNAL...`. `--known-checkpoint` applies to the
+log named by the checkpoint, which must be among the files given. `--known-head` and
+`--export native` accept only one log.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -197,7 +193,7 @@ server).
 | `records.log` | Sealed records. |
 | `records.log.tmp` | Rewrite in progress, deleted at startup if it remains. |
 | `audit/server.log` | Audit log, in clear. |
-| `audit/server-*.log` | Audit logs closed by rotation, in clear (next version). |
+| `audit/server-*.log` | Audit logs closed by rotation, in clear (since version 2.4.0). |
 | `hirzlad.lock` | Exclusive lock; do not delete while the service is running. |
 
 Directory version: 5 up to version 2.2.0; 6 since 2.3.0, from the registration of the policy

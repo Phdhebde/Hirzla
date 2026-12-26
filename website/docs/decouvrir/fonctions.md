@@ -7,18 +7,18 @@ description: Toutes les fonctions du gestionnaire de mots de passe Hirzla, avec 
 
 Cette page dit, pour chaque fonction de Hirzla, si elle est disponible et depuis quelle
 version, si elle arrive dans la prochaine version, ou si elle n'existe pas encore. Elle est
-établie à partir du code et des fichiers publiés de la version **2.3.0** (13 décembre 2026).
+établie à partir du code et des fichiers publiés de la version **2.4.0** (23 décembre 2026).
 
 ## Comment lire les statuts
 
 | Statut | Signification |
 | --- | --- |
 | **Disponible (vX.Y)** | Présente dans les fichiers publiés depuis la version X.Y |
-| **Prochaine version** | Codée sur la branche de développement (`dev`), absente de la 2.3.0 |
+| **Prochaine version** | Codée sur la branche de développement (`dev`), absente de la 2.4.0 |
 | **Pas encore disponible** | Spécifiée (ADR ou spécification), pas encore codée ou pas encore intégrée |
 | **En développement** | Codée, mais hors des fichiers publiés (applications Android et iOS) |
 
-Les versions publiées sont 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0 et 2.3.0. La 2.0.0 n'a
+Les versions publiées sont 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0 et 2.4.0. La 2.0.0 n'a
 jamais été publiée : les fonctions décrites dans ses notes de version sont arrivées avec la
 **2.1.0**, et le tableau l'indique par « v2.1 (notes 2.0) ».
 
@@ -35,10 +35,12 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Adresses web et étiquettes modifiables après création | Disponible (v1.2) | |
 | Fiche « Clé d'accès » | Disponible (v1.2) | Créée par l'extension seulement |
 | Fichiers joints : affichage, ajout, téléchargement | Pas encore disponible | Importés depuis KeePass ou un export de casier, puis seulement comptés ; aucune interface ni commande |
+| Empreinte du contenu des fichiers joints | Disponible (v2.4) | Le coffre passe en format 6 au premier fichier joint importé, sans retour |
 | Favoris, corbeille, historique des versions et restauration | Disponible (v1.0) | |
 | Recherche, palette ++ctrl+k++ | Disponible (v1.0) | Palette groupée en v2.1 |
 | Raccourcis ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponible (v1.0) | ++cmd++ sous macOS |
 | Double-clic sur un secret : ouvre son site | Disponible (v2.3) | Première adresse `http` ou `https`, dans le navigateur du système |
+| Sites cliquables dans la fiche d'un secret | Disponible (v2.4) | Ouvre la première adresse `http` ou `https` du secret sur ce site |
 | Dossiers dans les casiers | Disponible (v1.1) | Corrigé en v1.1.2 (« Erreur inattendue » au clic) |
 | Casier personnel | Disponible (v1.0) | L'application ne crée ni ne renomme de casier non partagé |
 | Générateur : cinq modes (caractères, phrase de passe, prononçable, code PIN, modèle) et cinq profils | Disponible (v1.0) | Générateur rapide sous le champ du mot de passe en v2.1 |
@@ -48,7 +50,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Kit de recouvrement (parts *t* parmi *n*) | Disponible (v1.0) | |
 | Changement du mot de passe maître | Disponible (v1.0) | |
 | Réglages en trois onglets (Général, Sécurité, Données) | Disponible (v2.1) | |
-| Interface en français, anglais, espagnol, italien et allemand | Disponible (v2.3) | Réglage « Langue » (« Système » par défaut) ; extension : langue du navigateur ; lignes de commande : `HIRZLA_LANG`, puis les variables POSIX ; anglais si aucune des cinq langues n'est trouvée. Applications Android et iOS et liste de mots du générateur en français |
+| Interface en français, anglais, espagnol, italien et allemand | Disponible (v2.3) | Réglage « Langue » (« Système » par défaut) ; extension : langue du navigateur ; lignes de commande : `HIRZLA_LANG`, puis les variables POSIX ; anglais si aucune des cinq langues n'est trouvée. Application iOS et liste de mots du générateur en français |
 | Plusieurs coffres sur un appareil : onglets, palette commune | Disponible (v2.1, notes 2.0) | Jusqu'à 16 coffres, un noyau par coffre |
 | Plusieurs coffres : inscrire, renommer, retirer, choisir le coffre par défaut | Disponible (v2.1, notes 2.0) | En ligne de commande seulement (`hirzla coffres`) |
 | Supprimer un coffre de l'appareil | Disponible (v2.2) | Application et `hirzla coffres supprimer` |
@@ -100,8 +102,8 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Ajouter un appareil à son compte (enrôlement) | Disponible (v2.1, notes 2.0) | Sur un poste, l'appareil qui rejoint passe par `hirzla coffres enroler` |
 | « Vos appareils », révocation, liste des secrets à changer | Disponible (v2.1) | |
 | Effacement des casiers partagés d'un appareil révoqué | Disponible (v2.1) | Mesure coopérative : un appareil resté hors ligne ne l'applique pas |
-| Types de compte et politique d'organisation | Disponible (v2.3) | En ligne de commande seulement (`hirzla organisation`) |
-| Écrans « Organisation » dans l'application | Pas encore disponible | Spécifiés (`docs/api-locale.md` § 27.5) |
+| Types de compte et politique d'organisation | Disponible (v2.3) | Ligne de commande (`hirzla organisation`) ; écrans dans l'application depuis la v2.4 |
+| Écran « Organisation » dans l'application | Disponible (v2.4) | Page Serveur ; la création du casier de politique reste en ligne de commande |
 | Groupes et droits par secret | Pas encore disponible | Spécifiés (ADR 0020), sans interface ni commande |
 | Journal du casier visible par l'Auditeur | Pas encore disponible | Aucun écran |
 | Accord d'un appareil avant descellement | Pas encore disponible | ADR 0084 accepté, pas encore codé |
@@ -120,6 +122,8 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Bornes de connexion, rétention configurable des opérations tardives | Disponible (v1.0) | |
 | Quotas de ressources, verrou `hirzlad.lock` | Disponible (v2.2) | |
 | Lien d'invitation version 2, casier de politique | Disponible (v2.3) | Un poste 2.2.0 refuse un lien v2 ; le répertoire de données passe en version 6, sans retour |
+| TLS `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) | Disponible (v2.4) | `X25519MLKEM768` encore accepté pour les versions 2.3.0 et antérieures |
+| Rotation du journal d'audit, échecs d'authentification regroupés | Disponible (v2.4) | Les fichiers fermés ne sont jamais supprimés ; `hirzla-audit-verify` à mettre à jour avec le serveur |
 | Transport syslog TLS vers un SIEM | Pas encore disponible | Spécifié (ADR 0022) ; seul le format existe |
 | Réplication sur trois nœuds | Pas encore disponible | Spécifiée (ADR 0029) ; un seul nœud |
 | Sceau par HSM ou TPM | Pas encore disponible | Interface seulement (ADR 0028) |
@@ -151,7 +155,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 ## Limites connues
 
 !!! warning "Limite"
-    Ces limites valent pour la 2.3.0. Elles reprennent les notes de version et ce que montre
+    Ces limites valent pour la 2.4.0. Elles reprennent les notes de version et ce que montre
     le code.
 
 - **Signature des installeurs** : ni Authenticode sous Windows, ni signature Apple sous macOS.
@@ -170,7 +174,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 - **Suppression d'un coffre** : elle ne garantit pas l'effacement physique sur un SSD ; un
   coffre relié à un serveur reste inscrit au serveur.
 - **Serveur** : les morceaux d'un fichier joint retiré ne sont pas encore effacés (quota de
-  4 Gio par casier) ; `hirzlad` s'arrête aussitôt sur `SIGTERM`, sans événement d'arrêt au
+  1 Gio par casier) ; `hirzlad` s'arrête aussitôt sur `SIGTERM`, sans événement d'arrêt au
   journal ; aucune commande ne supprime un compte.
 - **Numéro unique d'API locale par livraison** (ADR 0088) : pas encore appliqué.
 - **Windows Hello et Touch ID** reposent sur une cryptographie classique : c'est pourquoi ils

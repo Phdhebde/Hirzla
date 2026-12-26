@@ -5,7 +5,7 @@ description: "Bedrohungsmodell des Passwort-Managers Hirzla: Schutzgüter, Angre
 
 # Bedrohungsmodell und Grenzen
 
-Diese Seite erklärt, vor wem und wovor Hirzla 2.3.0 Ihre Geheimnisse schützt, und vor allem, wovor
+Diese Seite erklärt, vor wem und wovor Hirzla 2.4.0 Ihre Geheimnisse schützt, und vor allem, wovor
 es sie nicht schützt. Der Ausgangspunkt ist pessimistisch: Festplatte, Netzwerk, Server und eine
 einzelne Administratorin oder ein einzelner Administrator gelten als feindlich, und es wird
 angenommen, dass der heutige Datenverkehr aufgezeichnet wird, um später von einem Quantencomputer
@@ -16,7 +16,7 @@ Das Referenzdokument ist
 ergänzt durch das [Sicherheitsziel](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md) (auf Französisch).
 Beide Dokumente stammen vom 2026-11-15 und hinken dem Code in einigen Punkten hinterher
 (Hardware-Entsperrung, Einfrieren, Zustimmungen und Quarantäne wurden seitdem ausgeliefert). Diese
-Seite gibt den Stand von Version 2.3.0 wieder.
+Seite gibt den Stand von Version 2.4.0 wieder.
 
 ## Was geschützt wird (die Schutzgüter) { #ce-qui-est-protege-les-actifs }
 

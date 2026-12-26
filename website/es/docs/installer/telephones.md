@@ -12,7 +12,7 @@ teléfono, según el procedimiento que se resume a continuación.
 
 !!! note "En desarrollo"
     Fuera de los archivos publicados: las aplicaciones Android (ADR 0080) e iOS (ADR 0090) no
-    forman parte de ninguna versión publicada, incluida la 2.3.0. Quedan fuera de la
+    forman parte de ninguna versión publicada, incluida la 2.4.0. Quedan fuera de la
     configuración prevista para una evaluación CSPN.
 
 ## Lo que hacen hoy las aplicaciones { #ce-que-font-les-applications-aujourdhui }

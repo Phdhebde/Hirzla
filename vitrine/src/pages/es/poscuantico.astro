@@ -61,7 +61,7 @@ const jsonLd = [
     isPartOf: { '@id': WEBSITE_ID },
     publisher: { '@id': PUBLISHER_ID },
     datePublished: '2026-12-12',
-    dateModified: '2026-12-12',
+    dateModified: '2026-12-23',
     about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
     citation: [FIPS203, FIPS204, RFC9106],
   },
@@ -156,12 +156,12 @@ const jsonLd = [
         Tres elementos no están cubiertos por la suite híbrida. Están declarados en el
         <a href={repoFile('docs/modele-de-menace.md')}>modelo de amenazas</a> {enFrances} como riesgos residuales o excepciones.
       </p>
-      <h3>El canal TLS con ML-KEM-768</h3>
+      <h3>El canal TLS con una versión anterior</h3>
       <p>
-        La conexión entre un equipo y el servidor <code>hirzlad</code> usa TLS 1.3 con un intercambio de claves híbrido,
-        <code>X25519MLKEM768</code>, a falta de un grupo híbrido P-384 con ML-KEM-1024 en las bibliotecas publicadas. Este
-        canal es solo una primera capa: el contenido que transporta ya está cifrado de extremo a extremo con ML-KEM-1024
-        híbrido. Ya solo protege metadatos.
+        La conexión entre un equipo y el servidor <code>hirzlad</code> usa TLS 1.3 con un intercambio de claves híbrido:
+        <code>SecP384r1MLKEM1024</code> (P-384 y ML-KEM-1024) desde la versión 2.4.0. Con un equipo o un servidor en la
+        versión 2.3.0 o anterior, usa <code>X25519MLKEM768</code>. Este canal es solo una primera capa: el contenido que
+        transporta ya está cifrado de extremo a extremo con ML-KEM-1024 híbrido. Ya solo protege metadatos.
       </p>
       <h3>Los mecanismos impuestos por terceros</h3>
       <p>

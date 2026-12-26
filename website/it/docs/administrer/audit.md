@@ -50,23 +50,21 @@ fallimento `expired`. Il catalogo completo si trova in
 Da sorvegliare in priorità: `admin_login_failed`, `admin_events_dropped`, le raffiche di
 `authentication_failed` e qualsiasi `admin_login` inatteso.
 
-!!! info "Prossima versione"
+**Rotazione** (ADR 0102, dalla versione 2.4.0). Oltre 64 MiB (opzione `--audit-file-max-mib`), il server chiude
+`server.log`, lo rinomina `audit/server-<data>-<identificativo>.log` e inizia un nuovo
+`server.log`, la cui prima voce nomina il precedente e la sua ultima testa. Le sequenze
+ripartono da 0. **Il server non elimina mai un file chiuso**: li copi fuori dal server, poi li
+elimini secondo la Sua durata di conservazione.
 
-    **Rotazione** (ADR 0102). Oltre 64 MiB (opzione `--audit-file-max-mib`), il server chiude
-    `server.log`, lo rinomina `audit/server-<data>-<identificativo>.log` e inizia un nuovo
-    `server.log`, la cui prima voce nomina il precedente e la sua ultima testa. Le sequenze
-    ripartono da 0. **Il server non elimina mai un file chiuso**: li copi fuori dal server, poi li
-    elimini secondo la Sua durata di conservazione.
+**Fallimenti raggruppati.** Oltre 8 fallimenti in 10 minuti per una stessa sorgente o uno
+stesso dispositivo, i successivi sono contati in un unico evento:
 
-    **Fallimenti raggruppati.** Oltre 8 fallimenti in 10 minuti per una stessa sorgente o uno
-    stesso dispositivo, i successivi sono contati in un unico evento:
+| Codice | Evento | Che cosa fare |
+| --- | --- | --- |
+| 4 | `authentication_failures_grouped` | Con `ip`: limiti o blocchi la sorgente sul firewall, oppure corregga la postazione. Con `device`: individui quel dispositivo, revocato o scaduto. Senza nessuno dei due: attacco da più di 256 sorgenti, filtri a monte. |
+| 46 | `admin_login_failures_grouped` | Sempre anomalo: la porta di amministrazione deve essere raggiungibile solo dalle postazioni di amministrazione. |
 
-    | Codice | Evento | Che cosa fare |
-    | --- | --- | --- |
-    | 4 | `authentication_failures_grouped` | Con `ip`: limiti o blocchi la sorgente sul firewall, oppure corregga la postazione. Con `device`: individui quel dispositivo, revocato o scaduto. Senza nessuno dei due: attacco da più di 256 sorgenti, filtri a monte. |
-    | 46 | `admin_login_failures_grouped` | Sempre anomalo: la porta di amministrazione deve essere raggiungibile solo dalle postazioni di amministrazione. |
-
-    Sorvegli anche lo spazio su disco della directory dei dati.
+Sorvegli anche lo spazio su disco della directory dei dati.
 
 !!! warning "Limitazione"
     Alcuni tipi del catalogo non vengono mai emessi dal server: `operation_rejected` (11),
@@ -162,14 +160,12 @@ viene rifiutato (`la tête connue de la séquence … est absente`). Conservi i 
 successivi: l'opzione è ripetibile, e ogni punto di controllo passato deve ritrovarsi nel
 registro.
 
-!!! info "Prossima versione"
+`hirzla-audit-verify` accetta più registri, dal più vecchio al più recente, e verifica che
+ognuno continui il precedente. La serie viene rifiutata se manca un file intermedio.
 
-    `hirzla-audit-verify` accetta più registri, dal più vecchio al più recente, e verifica che
-    ognuno continui il precedente. La serie viene rifiutata se manca un file intermedio.
-
-    ```sh
-    hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
-    ```
+```sh
+hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
+```
 
 !!! note "Strumento 2.2.0 o precedente"
     Dalla versione 2.3.0, `--known-checkpoint` accetta così com'è il file scritto da

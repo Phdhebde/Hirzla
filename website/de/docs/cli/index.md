@@ -53,7 +53,7 @@ Ordner.
     `hirzla-clients.manifest` zusammen in einem Ordner auf.
 
     ```sh
-    tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz
+    tar -xzf hirzla-cli-2.4.0-linux-x86_64.tar.gz
     ```
 
 Ein eigenständiges CLI-Archiv für Windows oder macOS gibt es nicht. Prüfen Sie die

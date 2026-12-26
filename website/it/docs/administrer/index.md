@@ -11,7 +11,7 @@ tiene il registro delle chiavi pubbliche e un registro di audit firmato. È **ci
 riceve, non conserva e non registra alcun segreto in chiaro né alcuna chiave in grado di
 decifrarne uno.
 
-Questa sezione si rivolge all'amministratore del server. Descrive la versione pubblicata 2.3.0;
+Questa sezione si rivolge all'amministratore del server. Descrive la versione pubblicata 2.4.0;
 ciò che esiste solo sul ramo di sviluppo è segnalato.
 
 ## Cosa fa `hirzlad` { #ce-que-fait-hirzlad }
@@ -43,7 +43,7 @@ ciò che esiste solo sul ramo di sviluppo è segnalato.
 ## Schema di distribuzione { #schema-de-deploiement }
 
 `hirzlad` è in ascolto su due porte TCP distinte, entrambe in TLS 1.3 con uno scambio di chiavi
-ibrido (`X25519MLKEM768`, classico e post-quantistico):
+ibrido (`SecP384r1MLKEM1024`, classico e post-quantistico):
 
 | Chi si connette | Porta | Opzione | Autenticazione |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ link di invito.
 | --- | --- |
 | Sistema | Linux x86-64 con la libreria C glibc. Il binario è compilato su Ubuntu 22.04 e collegato dinamicamente alla glibc: preveda una distribuzione almeno altrettanto recente. La versione minima esatta non è documentata. |
 | File | `hirzlad-<version>-linux-x86_64.tar.gz`, dalla [pagina delle versioni](https://github.com/Phdhebde/Hirzla/releases/latest), [verificato](../securite/verifier.md). |
-| Memoria RAM | Da dimensionare in base al volume conservato: al dissigillo, `hirzlad` rilegge tutto il proprio stato in memoria, compresi i frammenti dei file allegati. La quota è di 4 GiB di operazioni e 4 GiB di frammenti per armadietto ([Limiti](limites.md)). |
+| Memoria RAM | Da dimensionare in base al volume conservato: al dissigillo, `hirzlad` rilegge tutto il proprio stato in memoria, compresi i frammenti dei file allegati. La quota è di 4 GiB di operazioni e 1 GiB di frammenti per armadietto ([Limiti](limites.md)). |
 | Disco | Il volume dei dati, più altrettanto per la riscrittura periodica del registro (`records.log.tmp`, poi ridenominazione): calcoli circa il doppio della dimensione di `records.log`. |
 | Rete | Un indirizzo IP raggiungibile dalle postazioni, un altro (o un'interfaccia dedicata) per l'amministrazione. Le opzioni di ascolto accettano solo **indirizzi IP letterali**. |
 | Certificati | Un'autorità di certificazione per la porta dei dispositivi, una per l'amministrazione, in formato PEM ([Installare](installer.md)). |

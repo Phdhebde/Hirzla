@@ -35,7 +35,7 @@ En ligne de commande : `hirzla appareil liste`.
 
 ## Ajouter un appareil
 
-Dans la version 2.3.0, l'appareil à ajouter est un **poste** sur lequel vous utilisez la
+Dans la version 2.4.0, l'appareil à ajouter est un **poste** sur lequel vous utilisez la
 **ligne de commande**. L'application de poste sait certifier un nouvel appareil, mais ne sait
 pas être elle-même le nouvel appareil : son premier lancement ne propose que de créer un coffre.
 
@@ -86,7 +86,7 @@ de même.
 !!! note "En développement"
     Hors des fichiers publiés : les applications Android et iOS, dont l'écran « Rejoindre mon
     compte » fait le rôle du nouvel appareil. La carte **Ajouter un appareil** parle déjà d'un
-    téléphone ; dans la version 2.3.0, seul un poste avec la ligne de commande peut rejoindre
+    téléphone ; dans la version 2.4.0, seul un poste avec la ligne de commande peut rejoindre
     votre compte. Voir [Téléphones](../installer/telephones.md).
 
 ## Révoquer un appareil

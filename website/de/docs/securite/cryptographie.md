@@ -1,11 +1,11 @@
 ---
 title: Post-Quanten-Kryptografie
-description: "Kryptografie von Hirzla 2.3.0: ML-KEM-1024 und ML-DSA-87 hybrid mit P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, und was klassisch bleibt."
+description: "Kryptografie von Hirzla 2.4.0: ML-KEM-1024 und ML-DSA-87 hybrid mit P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, und was klassisch bleibt."
 ---
 
 # Post-Quanten-Kryptografie
 
-Diese Seite beschreibt die tatsächlich von Hirzla 2.3.0 verwendete Kryptografie: jedes Primitiv,
+Diese Seite beschreibt die tatsächlich von Hirzla 2.4.0 verwendete Kryptografie: jedes Primitiv,
 seinen Einsatz, seine Bibliothek und seine Grenzen. Zusammengefasst: Jede Schlüsselvereinbarung
 und jede Signatur, die Daten von Hirzla schützt, ist **hybrid**, ein klassisches Primitiv (P-384)
 und ein standardisiertes Post-Quanten-Primitiv (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), und
@@ -126,15 +126,15 @@ wechselt dann zu Format 4.
 | --- | --- |
 | Bibliothek | `rustls` 0.23 mit dem Anbieter AWS-LC |
 | Version | Nur TLS 1.3 (kein TLS 1.2) |
-| Schlüsselaustausch | Einzige Gruppe `X25519MLKEM768` (X25519 + ML-KEM-768), keine rein klassische Gruppe |
+| Schlüsselaustausch | `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) zuerst; `X25519MLKEM768` (X25519 + ML-KEM-768) weiterhin akzeptiert; keine rein klassische Gruppe |
 | Zertifikat des Servers | **Klassische** Signatur, ausgestellt von der Zertifizierungsstelle des Standorts |
 | Tatsächliche Authentifizierung | Hybrider Schlüssel des Servers, beim Verbinden gepinnt; hybride Signaturen von Server und Gerät, an die TLS-Sitzung gebunden über den Exporter `EXPORTER-hirzla-v1-auth` |
 
-**Bewusste Abweichung**: Die angestrebte Suite für den Kanal ist P-384 + ML-KEM-1024
-(`SecP384r1MLKEM1024`), die es in `rustls` und `aws-lc-rs` nicht gibt. Der Kanal verwendet daher
-ML-KEM-768 (NIST-Kategorie 3) und nicht ML-KEM-1024. Diese Abweichung ist in
-[ADR 0028](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0028-serveur-hirzlad.md) (auf
-Französisch) erklärt. Sie ist begrenzt: Der Inhalt, der diesen Kanal durchläuft, ist bereits
+**Seit Version 2.4.0** handeln ein aktueller Arbeitsplatz und ein aktueller Server P-384 +
+ML-KEM-1024 (`SecP384r1MLKEM1024`) aus, das Profil der Hirzla-Suite. Die Gruppe `X25519MLKEM768`,
+bis Version 2.3.0 die einzige verfügbare, wird für noch nicht aktualisierte Arbeitsplätze und
+Server weiterhin akzeptiert: Eine Verbindung mit einem von ihnen verwendet ML-KEM-768
+(NIST-Kategorie 3). In beiden Fällen ist der Inhalt, der diesen Kanal durchläuft, bereits
 Ende-zu-Ende mit hybridem ML-KEM-1024 verschlüsselt. Der Kanal schützt nur die Metadaten.
 
 ## Was nicht postquantensicher ist { #ce-qui-nest-pas-post-quantique }

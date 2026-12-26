@@ -95,8 +95,8 @@ al server; gli armadietti condivisi si aggiungono. Vedere
     ([Più casseforti](../utiliser/plusieurs-coffres.md)).
 
 Dalla versione 2.3.0, la modalità Server prevede anche tipi di account (interno, fornitore
-esterno, macchina) e un criterio dell'organizzazione firmato dai proprietari, solo da riga di
-comando. Vedere [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
+esterno, macchina) e un criterio dell'organizzazione firmato dai proprietari.
+Vedere [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
 ## Quale scegliere? { #lequel-choisir }
 

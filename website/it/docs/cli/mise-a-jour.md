@@ -62,7 +62,7 @@ il sistema, ogni file con la sua dimensione e il suo SHA-384, poi se è applicab
 postazione.
 
 ```sh
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 ## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
@@ -87,8 +87,8 @@ Procedura:
 
 ```sh
 hirzla stop
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
-sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
+sudo hirzla mise-a-jour appliquer hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 Risposta: «Aggiornamento X installato in D. Riavvii il nucleo e l'applicazione.»

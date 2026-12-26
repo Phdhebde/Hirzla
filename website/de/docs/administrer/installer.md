@@ -23,15 +23,15 @@ folgenden Schritte bereiten sie mit den Werkzeugen des Systems vor. Die Pfade (`
 3. Entpacken Sie das Archiv und installieren Sie die beiden ausführbaren Dateien:
 
     ```sh
-    tar xzf hirzlad-2.3.0-linux-x86_64.tar.gz
+    tar xzf hirzlad-2.4.0-linux-x86_64.tar.gz
     sudo install -d -m 0755 /opt/hirzlad
-    sudo install -m 0755 hirzlad-2.3.0-linux-x86_64/hirzlad \
-        hirzlad-2.3.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
+    sudo install -m 0755 hirzlad-2.4.0-linux-x86_64/hirzlad \
+        hirzlad-2.4.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
     /opt/hirzlad/hirzlad --version
     ```
 
 Das Archiv enthält genau `hirzlad`, `hirzla-audit-verify` (Prüfung des Audit-Protokolls),
-`LICENSE` und `NOTICE`. `hirzlad --version` schreibt `hirzlad: 2.3.0` auf die
+`LICENSE` und `NOTICE`. `hirzlad --version` schreibt `hirzlad: 2.4.0` auf die
 Standardfehlerausgabe.
 
 ## 2. Benutzer und Datenverzeichnis anlegen { #2-creer-lutilisateur-et-le-repertoire-de-donnees }
@@ -115,7 +115,7 @@ Initialisierung erfolgt nur ein einziges Mal.
 | Verwaltungs-Zertifizierungsstelle | `--admin-client-ca` | Stellt die Clientzertifikate der Administratoren aus. Ohne ein von ihr ausgestelltes Clientzertifikat lehnt der Verwaltungsport die Verbindung ab. |
 | Zertifikate der Administratoren | `--certificat`, `--cle` von `hirzlad admin` | Eines je Administrator, mit dem Verwendungszweck „Clientauthentifizierung“. |
 
-Der Kanal verwendet ausschließlich TLS 1.3 mit hybridem Schlüsselaustausch (`X25519MLKEM768`).
+Der Kanal verwendet ausschließlich TLS 1.3 mit hybridem Schlüsselaustausch (`SecP384r1MLKEM1024`).
 Die Zertifikate selbst bleiben klassisch (ECDSA P-384 empfohlen). Das Zertifikat ist nicht die
 Identität des Servers: Die Arbeitsplätze pinnen seinen hybriden Schlüssel, dessen Fingerabdruck im
 Einladungslink steht.

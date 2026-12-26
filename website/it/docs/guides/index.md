@@ -8,7 +8,7 @@ description: "Guide pratiche di Hirzla: scegliere una password principale, lasci
 Queste guide rispondono a domande pratiche che vanno oltre una singola schermata di Hirzla:
 scegliere bene la propria password principale, passare a Hirzla da un altro gestore di
 password, capire perché la cifratura post-quantistica conta già oggi e installare Hirzla su una
-rete senza accesso a Internet. Descrivono la versione pubblicata 2.3.0.
+rete senza accesso a Internet. Descrivono la versione pubblicata 2.4.0.
 
 | Guida | Per chi | Che cosa vi trova |
 | --- | --- | --- |

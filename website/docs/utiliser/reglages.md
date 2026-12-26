@@ -5,7 +5,7 @@ description: Tous les réglages de l'application Hirzla, onglet par onglet (Gén
 
 # Référence des réglages
 
-Cette page liste chaque réglage de l'application de poste Hirzla 2.3.0, avec sa valeur par défaut
+Cette page liste chaque réglage de l'application de poste Hirzla 2.4.0, avec sa valeur par défaut
 et l'endroit où il est gardé. Ouvrez **Réglages** dans le volet de gauche : trois onglets,
 **Général**, **Sécurité** et **Données**, se parcourent à la souris ou avec ++arrow-left++ et
 ++arrow-right++. Les réglages du mode Serveur sont dans la vue **Serveur**.

@@ -8,7 +8,7 @@ description: Installer l'extension du gestionnaire de mots de passe Hirzla dans 
 L'extension Hirzla remplit vos identifiants et propose vos clés d'accès dans Firefox (128 et
 plus) et dans les navigateurs Chromium (Chrome, Chromium, Edge, Brave, version 121 et plus).
 Elle n'est publiée sur aucune boutique : vous la chargez depuis le fichier
-`hirzla-extension-2.3.0.zip`, puis vous déclarez à la main l'**hôte natif**, le petit
+`hirzla-extension-2.4.0.zip`, puis vous déclarez à la main l'**hôte natif**, le petit
 programme `hirzla-native-host` qui la relie au noyau.
 
 L'installation se fait en trois étapes : charger l'extension, déclarer l'hôte natif, vérifier.
@@ -23,7 +23,7 @@ Hirzla doit déjà être installé sur le poste ([Windows](windows.md), [macOS](
 
 ## 1. Charger l'extension
 
-Décompressez `hirzla-extension-2.3.0.zip` dans un dossier que vous garderez (par exemple
+Décompressez `hirzla-extension-2.4.0.zip` dans un dossier que vous garderez (par exemple
 `~/hirzla-extension`). Le fichier `manifest.json` est à la racine de ce dossier.
 
 === "Firefox"

@@ -49,23 +49,21 @@ Version 2.3.0 fügt `account_kind_set` (26), `org_policy_changed` (27) und den F
 Vorrangig zu überwachen: `admin_login_failed`, `admin_events_dropped`, gehäufte
 `authentication_failed` und jedes unerwartete `admin_login`.
 
-!!! info "Nächste Version"
+**Rotation** (ADR 0102, seit Version 2.4.0). Ab 64 MiB (Option `--audit-file-max-mib`) schließt der Server
+`server.log`, benennt die Datei in `audit/server-<Datum>-<Kennung>.log` um und beginnt ein
+neues `server.log`, dessen erster Eintrag das vorherige und dessen letzten Kopf nennt. Die
+Sequenzen beginnen wieder bei 0. **Der Server löscht nie eine geschlossene Datei**: Kopieren
+Sie sie vom Server weg und löschen Sie sie dann gemäß Ihrer Aufbewahrungsdauer.
 
-    **Rotation** (ADR 0102). Ab 64 MiB (Option `--audit-file-max-mib`) schließt der Server
-    `server.log`, benennt die Datei in `audit/server-<Datum>-<Kennung>.log` um und beginnt ein
-    neues `server.log`, dessen erster Eintrag das vorherige und dessen letzten Kopf nennt. Die
-    Sequenzen beginnen wieder bei 0. **Der Server löscht nie eine geschlossene Datei**: Kopieren
-    Sie sie vom Server weg und löschen Sie sie dann gemäß Ihrer Aufbewahrungsdauer.
+**Gruppierte Fehlschläge.** Ab 8 Fehlschlägen in 10 Minuten für dieselbe Quelle oder dasselbe
+Gerät werden die weiteren in einem einzigen Ereignis gezählt:
 
-    **Gruppierte Fehlschläge.** Ab 8 Fehlschlägen in 10 Minuten für dieselbe Quelle oder dasselbe
-    Gerät werden die weiteren in einem einzigen Ereignis gezählt:
+| Code | Ereignis | Was zu tun ist |
+| --- | --- | --- |
+| 4 | `authentication_failures_grouped` | Mit `ip`: Begrenzen oder sperren Sie die Quelle an der Firewall, oder korrigieren Sie den Arbeitsplatz. Mit `device`: Finden Sie dieses Gerät, es ist widerrufen oder abgelaufen. Ohne beides: Angriff von mehr als 256 Quellen, filtern Sie vorgelagert. |
+| 46 | `admin_login_failures_grouped` | Immer ungewöhnlich: Der Verwaltungsport darf nur von Verwaltungsarbeitsplätzen erreichbar sein. |
 
-    | Code | Ereignis | Was zu tun ist |
-    | --- | --- | --- |
-    | 4 | `authentication_failures_grouped` | Mit `ip`: Begrenzen oder sperren Sie die Quelle an der Firewall, oder korrigieren Sie den Arbeitsplatz. Mit `device`: Finden Sie dieses Gerät, es ist widerrufen oder abgelaufen. Ohne beides: Angriff von mehr als 256 Quellen, filtern Sie vorgelagert. |
-    | 46 | `admin_login_failures_grouped` | Immer ungewöhnlich: Der Verwaltungsport darf nur von Verwaltungsarbeitsplätzen erreichbar sein. |
-
-    Überwachen Sie auch den Speicherplatz des Datenverzeichnisses.
+Überwachen Sie auch den Speicherplatz des Datenverzeichnisses.
 
 !!! warning "Einschränkung"
     Einige Typen des Katalogs werden vom Server nie ausgegeben: `operation_rejected` (11),
@@ -162,14 +160,12 @@ Protokoll wird abgelehnt (`la tête connue de la séquence … est absente`). Be
 aufeinanderfolgenden Kontrollpunkte auf: Die Option ist wiederholbar, und jeder frühere
 Kontrollpunkt muss sich im Protokoll wiederfinden.
 
-!!! info "Nächste Version"
+`hirzla-audit-verify` nimmt mehrere Protokolle an, vom ältesten zum neuesten, und prüft, dass
+jedes das vorherige fortsetzt. Fehlt eine Datei in der Mitte der Reihe, wird sie abgelehnt.
 
-    `hirzla-audit-verify` nimmt mehrere Protokolle an, vom ältesten zum neuesten, und prüft, dass
-    jedes das vorherige fortsetzt. Fehlt eine Datei in der Mitte der Reihe, wird sie abgelehnt.
-
-    ```sh
-    hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
-    ```
+```sh
+hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
+```
 
 !!! note "Werkzeug 2.2.0 oder älter"
     Seit Version 2.3.0 akzeptiert `--known-checkpoint` die von `hirzlad admin point-de-controle`

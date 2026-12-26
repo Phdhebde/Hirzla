@@ -70,7 +70,7 @@ nannte.
 | Verlauf der Einträge, KeePass-Papierkorb | Nicht importiert, im Bericht gezählt |
 
 !!! warning "Einschränkung"
-    Importierte Dateianhänge werden im Tresor aufbewahrt, aber die Anwendung 2.3.0 kann sie noch
+    Importierte Dateianhänge werden im Tresor aufbewahrt, aber die Anwendung 2.4.0 kann sie noch
     nicht anzeigen oder auf der Festplatte speichern. Sie begleiten das Geheimnis in einem
     [Schließfach-Export](exporter-un-casier.md).
 

@@ -12,7 +12,7 @@ procedure summarised below.
 
 !!! note "In development"
     Not among the published files: the Android (ADR 0080) and iOS (ADR 0090) apps are not part
-    of any published version, including 2.3.0. They are outside the configuration targeted
+    of any published version, including 2.4.0. They are outside the configuration targeted
     for a CSPN evaluation.
 
 ## What the apps do today { #ce-que-font-les-applications-aujourdhui }

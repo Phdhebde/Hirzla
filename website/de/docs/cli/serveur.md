@@ -364,8 +364,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ## Organisation { #organisation }
 
 Seit Version 2.3.0. Die `organisation`-Befehle verwalten die Kontotypen (intern, externer
-Dienstleister, Maschine) und die Organisationsrichtlinie eines Servers. Die Desktop-Anwendung hat
-für diese Funktionen noch keinen Bildschirm. Siehe
+Dienstleister, Maschine) und die Organisationsrichtlinie eines Servers. Seit Version 2.4.0 hat
+die Desktop-Anwendung auch eine Ansicht „Organisation“, außer zum Anlegen des
+Richtlinien-Schließfachs. Siehe
 [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
 ```text

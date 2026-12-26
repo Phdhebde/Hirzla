@@ -93,7 +93,7 @@ nella stessa cartella, che può rinominare o spostare in seguito.
 
 !!! warning "Limitazione"
     Gli allegati importati vengono effettivamente conservati nella cassaforte, cifrati, ma
-    l'applicazione 2.3.0 non consente ancora di visualizzarli né di scaricarli, e nemmeno la
+    l'applicazione 2.4.0 non consente ancora di visualizzarli né di scaricarli, e nemmeno la
     riga di comando. Vengono ripresi se esporta l'armadietto. Conservi il Suo database KeePass
     finché potrebbe avere bisogno di un file allegato.
 

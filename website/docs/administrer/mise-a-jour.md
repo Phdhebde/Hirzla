@@ -39,6 +39,7 @@ avant les postes.**
 | 2.1.0 | **Mettez à jour le serveur.** Il prévient un appareil révoqué, qui efface alors son coffre à sa prochaine connexion. Un serveur antérieur continue de refuser l'appareil sans rien lui faire effacer. |
 | 2.2.0 | **Mettez à jour le serveur.** Correctifs de bornes de ressources issus d'une revue interne (quota des morceaux de fichiers joints, taille des trames avant authentification, verrou du répertoire de données, file bornée des événements d'administration). |
 | 2.3.0 | **Sauvegardez le répertoire de données avant la mise à jour** (passage en version 6, sans retour, voir ci-dessus). Mettez à jour `hirzla-audit-verify` en même temps que le serveur. Mettez à jour tous les postes avant de poser la règle 11 (clé `source_maj`) dans une politique d'organisation : un poste 2.2.0 ou antérieur refuse d'ouvrir un coffre dont la politique la porte. |
+| 2.4.0 | **Mettez à jour `hirzla-audit-verify` en même temps que le serveur** : un outil antérieur refuse un journal qui contient les événements 4 ou 46. Le journal d'audit change de fichier au-delà de 64 Mio : adaptez les scripts qui ne lisent que `server.log`, et archivez les fichiers fermés, que le serveur ne supprime jamais. Le quota des fichiers joints passe à 1 Gio par casier et 4 Gio pour tout le serveur. |
 
 Lisez les notes de chaque version sur la
 [page des versions](https://github.com/Phdhebde/Hirzla/releases/latest) avant de mettre à jour.
@@ -56,6 +57,8 @@ ancienne de l'outil refuse un journal qui contient un type d'événement qu'elle
   mettez l'outil à jour avant d'enregistrer un casier de politique, de donner un type à un
   compte ou de publier une politique. Elle accepte aussi tel quel le fichier de `hirzlad admin point-de-controle` passé à
   `--known-checkpoint`.
+- La version 2.4.0 ajoute les événements 4 (`authentication_failures_grouped`) et 46
+  (`admin_login_failures_grouped`) : un outil antérieur refuse un journal qui les contient.
 
 ## Procédure
 
