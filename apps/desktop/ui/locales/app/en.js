@@ -686,7 +686,6 @@ export default /** @type {Record<string, string>} */ ({
   "folder.movedTo": "Filed in “{path}”.",
   "folder.movedToRoot": "Filed at the root of the locker.",
   "folder.newIn": "In “{path}”. The folder name is sealed like the rest of the locker.",
-  "folder.newAtRoot": "At the root of the locker. The folder name is sealed like the rest of the locker.",
   "folder.create": "Create the folder",
   "folder.created": "Folder “{name}” created.",
   "folder.renameTitle": "Rename the folder",

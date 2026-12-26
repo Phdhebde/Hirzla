@@ -173,7 +173,7 @@ export class VaultView {
     /** Folders of each locker (ADR 0076). */
     this.trees = new Trees();
     this.folderDialog = new FolderDialog(hooks.handles);
-    this.transferDialog = new TransferDialog({ handles: hooks.handles, onMoved: (select) => this.moved(select), onFolderMoved: () => this.refresh() });
+    this.transferDialog = new TransferDialog({ handles: hooks.handles, onMoved: (select) => this.moved(select), onFolderMoved: () => this.refresh(), onNewFolder: (at, name, done) => this.newFolder(at, name, done) });
     /** @type {Row[]} */
     this.rows = [];
     this.active = -1;
@@ -188,6 +188,8 @@ export class VaultView {
     this.selectedKey = null;
     /** @type {Set<string> | null} Secrets ticked while several are being chosen; null otherwise. */
     this.picked = null;
+    /** The user went to the line chosen, instead of typing: what deletes acts on it. */
+    this.pointed = false;
     /** @type {Map<string, () => void>} How each field of the record shown is copied. */
     this.copies = new Map();
     /** @type {(() => void) | null} Types the record shown into another application (ADR 0072). */
@@ -235,7 +237,10 @@ export class VaultView {
       this.renderList();
       this.search.focus();
     });
+    // Back to the text: the keys that erase it do so again.
+    this.search.addEventListener("mousedown", () => (this.pointed = false));
     this.search.addEventListener("input", () => {
+      this.pointed = false;
       clearTimeout(this.searchTimer);
       this.searchTimer = window.setTimeout(() => this.runSearch(this.search.value), 120);
     });
@@ -455,6 +460,7 @@ export class VaultView {
    */
   choose(n) {
     if (this.rows.length === 0) return;
+    this.pointed = true;
     const next = Math.max(0, Math.min(n, this.rows.length - 1));
     if (next === this.active) return;
     this.active = next;
@@ -481,6 +487,7 @@ export class VaultView {
     this.query = query;
     this.active = 0;
     this.selectedKey = null;
+    this.pointed = false;
     void this.refresh(false);
   }
 
@@ -1855,27 +1862,39 @@ export class VaultView {
     await this.refresh();
   }
 
-  /** Where a new folder goes: the place shown, or the locker chosen on the home view. */
+  /**
+   * Where a new folder goes: the place shown; in a list of several lockers, the place chosen or
+   * the locker of the secret chosen; else the personal locker.
+   */
   newFolderPlace() {
-    const locker = this.lockerFilter();
-    const at = locker ? { locker, folder: this.folderFilter()?.folder ?? null } : this.selectedFolder();
+    if (this.filter === "corbeille") return null;
+    const shown = this.lockerFilter();
+    const near = this.selected()?.locker ?? this.lockers.find((l) => l.personal)?.id;
+    const at = shown ? { locker: shown, folder: this.folderFilter()?.folder ?? null } : (this.selectedFolder() ?? (near ? { locker: near, folder: null } : null));
     return at && this.writes(at.locker) ? at : null;
   }
 
-  /** @param {{ locker: string, folder: string | null } | null} [at] */
-  newFolder(at = this.newFolderPlace()) {
+  /**
+   * @param {{ locker: string, folder: string | null } | null} [at]
+   * @param {string} [suggested]  Name to start from.
+   * @param {(id: string, name: string) => void} [done]
+   */
+  newFolder(at = this.newFolderPlace(), suggested = "", done) {
     if (!at) return;
     const { locker, folder: parent } = at;
+    const lockerName = this.lockers.find((l) => l.id === locker)?.name ?? t("common.locker");
     this.folderDialog.open({
       title: t("list.newFolder"),
-      text: parent ? t("folder.newIn", { path: this.trees.path(locker, parent) }) : t("folder.newAtRoot"),
+      // The locker is always named: it may not be the one shown.
+      text: t("folder.newIn", { path: [lockerName, parent ? this.trees.path(locker, parent) : ""].filter(Boolean).join(SEPARATOR) }),
       submit: t("folder.create"),
-      name: "",
+      name: suggested,
       run: async (name) => {
         const made = await api.createFolder(locker, name, parent);
-        if (this.lockerFilter() === locker) this.selectedKey = `d-${made}`;
+        if (!done && this.lockerFilter() === locker) this.selectedKey = `d-${made}`;
         announce(t("folder.created", { name }));
         await this.refresh();
+        done?.(made, name);
       },
     });
   }
@@ -1922,6 +1941,7 @@ export class VaultView {
       const n = await api.deleteFolder(ff.locker, ff.folder);
       announce(n === 0 ? t("folder.deleted") : tp("folder.deletedWithSecrets", n));
       this.selectedKey = null;
+      this.pointed = false;
       await this.refresh();
     } catch (e) {
       this.hooks.onError(/** @type {any} */ (e));
@@ -1951,6 +1971,8 @@ export class VaultView {
     announce(text, 8000, { action: { label: t("common.undo"), run: () => void this.undoTrash() } });
     this.picked = null;
     this.selectedKey = null;
+    // The next one is chosen by the list, not by the user.
+    this.pointed = false;
     await this.refresh();
   }
 

@@ -11,6 +11,7 @@ import { t } from "./i18n.js";
  * @property {string} group  `move`, `go`, `vaults`, `secret`, `organise`, `create` or `app`.
  * @property {string} icon
  * @property {string} key  Default combination, "" for none.
+ * @property {string[]} [also]  Other combinations that do the same, until the user changes the first.
  * @property {string} [fixed]  Plain key that does the same in the list, always there.
  * @property {boolean} [anywhere]  Also applies on the pages (settings, server…), not only on the list.
  * @property {boolean} [danger]
@@ -149,14 +150,16 @@ export function buildCommands(c) {
       group: "organise",
       icon: "corbeille",
       key: "Mod+Backspace",
+      also: ["Mod+Delete"],
       danger: true,
-      when: () => idle() && removable(),
+      // During a search, they erase the text until a result is pointed at.
+      when: () => (idle() || v.pointed) && removable(),
       label: () => (!shown() ? t("command.deleteFolder") : shown()?.trash ? t("record.purge") : t("record.toTrash")),
       run: () => void (v.picked || shown() ? v.deleteSelected() : v.deleteFolder()),
     },
 
     { id: "newSecret", group: "create", icon: "plus", key: "Mod+N", anywhere: true, run: () => c.newSecret() },
-    { id: "newFolder", group: "create", icon: "dossier", key: "Alt+D", when: () => v.newFolderPlace() !== null, run: () => v.newFolder() },
+    { id: "newFolder", group: "create", icon: "dossier", key: "Mod+Shift+N", also: ["Alt+D"], when: () => v.newFolderPlace() !== null, run: () => v.newFolder() },
     { id: "newLocker", group: "create", icon: "membres", key: "", anywhere: true, when: c.serverReady, run: () => c.newLocker() },
 
     { id: "actions", group: "app", icon: "menu", key: "Mod+K", anywhere: true, run: () => c.actions() },

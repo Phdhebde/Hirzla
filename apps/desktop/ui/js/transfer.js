@@ -61,6 +61,7 @@ function people(members) {
  * @property {(e: import("./api.js").ApiError) => boolean} handles  Refusals that change the screen.
  * @property {(to: { locker: string, folder: string | null, id: string | null } | null) => Promise<void>} onMoved
  * @property {() => Promise<void>} onFolderMoved
+ * @property {(at: { locker: string, folder: string | null }, name: string, done: (id: string, name: string) => void) => void} onNewFolder  Asks for its name, creates it.
  */
 
 export class TransferDialog {
@@ -69,6 +70,7 @@ export class TransferDialog {
     this.hooks = hooks;
     this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-deplacer"));
     this.go = /** @type {HTMLButtonElement} */ (byId("deplacer-valider"));
+    this.create = /** @type {HTMLButtonElement} */ (byId("deplacer-dossier"));
     this.error = byId("deplacer-erreur");
     this.picker = new PlacePicker(() => this.draw());
     /** @type {Entry[]} */
@@ -97,6 +99,9 @@ export class TransferDialog {
       e.preventDefault();
       if (!e.repeat) this.go.focus();
     });
+    // The keyboard comes back to the field once the folder is named.
+    this.create.addEventListener("mousedown", (e) => e.preventDefault());
+    this.create.addEventListener("click", () => this.newFolder());
     byId("form-deplacer").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!this.running && !this.go.disabled) void this.run();
@@ -174,8 +179,8 @@ export class TransferDialog {
     this.picker.field.focus();
   }
 
-  /** The choice of a place, from the last preview. */
-  show() {
+  /** The choice of a place, from the last preview. @param {boolean} [again]  The same tree, changed. */
+  show(again = false) {
     const trees = /** @type {import("./folders.js").Trees} */ (this.trees);
     const from = this.from;
     this.title(this.entries);
@@ -184,7 +189,7 @@ export class TransferDialog {
     const at = new Set(folders);
     const here = at.size === 1 ? [...at][0] : null;
     byId("deplacer-depuis").textContent = t("move.from", { path: [this.lockerName, here ? trees.path(from, here) : ""].filter(Boolean).join(SEPARATOR) });
-    this.picker.set(this.lockers.flatMap((l) => this.placesOf(l, here)));
+    this.picker.set(this.lockers.flatMap((l) => this.placesOf(l, here)), again);
     for (const id of ["deplacer-choix", "deplacer-depuis", "deplacer-effet"]) byId(id).hidden = false;
     byId("deplacer-bilan").hidden = true;
     byId("deplacer-progres").hidden = true;
@@ -281,6 +286,36 @@ export class TransferDialog {
     return this.preview.targets.find((x) => x.locker === locker) ?? null;
   }
 
+  /**
+   * Where a new folder would go: the place chosen, or the one chosen before a search that found
+   * nothing, or else the locker they are in. `null`: that place takes nothing.
+   */
+  newFolderPlace() {
+    const p = this.picker.active ?? this.picker.last;
+    if (!p) return { locker: this.from, folder: null };
+    const target = this.targetOf(p.locker);
+    return target && this.about(target).off ? null : { locker: p.locker, folder: p.folder };
+  }
+
+  /** Creates the folder that is missing, then chooses it. */
+  newFolder() {
+    const at = this.newFolderPlace();
+    if (!at || this.running || this.create.hidden) return;
+    const { picker } = this;
+    const name = picker.searching && picker.shown.length === 0 ? picker.field.value.trim() : "";
+    this.hooks.onNewFolder(at, name, (id, made) => {
+      // The vault may have locked, or the dialog closed, meanwhile.
+      if (!this.dialog.open) return;
+      const target = this.targetOf(at.locker);
+      if (target) {
+        const folders = [...target.folders, { id, name: made, parent: at.folder }];
+        target.folders = folders.sort((a, b) => a.name.localeCompare(b.name, locale(), { sensitivity: "base" }));
+      }
+      this.show(true);
+      picker.pick(at.locker, id);
+    });
+  }
+
   /** What the choice means, and the button that does it. */
   draw() {
     const place = this.picker.chosen;
@@ -304,6 +339,8 @@ export class TransferDialog {
     byId("deplacer-alerte").hidden = warns.length === 0;
     this.go.disabled = !place;
     this.go.hidden = false;
+    this.create.hidden = false;
+    this.create.disabled = !this.newFolderPlace();
     this.go.textContent = target?.gains.length ? (go.length > 1 ? tp("move.shareMany", go.length) : t("move.share")) : t("folder.move");
     byId("deplacer-fermer").textContent = t("common.cancel");
   }
@@ -313,6 +350,7 @@ export class TransferDialog {
     this.running = on;
     byId("deplacer-progres").hidden = !on;
     this.go.disabled = on;
+    this.create.disabled = on;
     /** @type {HTMLButtonElement} */ (byId("deplacer-fermer")).disabled = on;
     this.picker.lock(on);
   }
@@ -424,6 +462,7 @@ export class TransferDialog {
     // A secret copied already is not sent twice; a refusal that will not change is not tried again.
     const again = new Set(left.filter((x) => x.outcome === "refused" && !FINAL.includes(x.code ?? "")).map((x) => x.id));
     this.entries = this.entries.filter((e) => again.has(e.id));
+    this.create.hidden = true;
     this.go.hidden = again.size === 0;
     this.go.disabled = false;
     this.go.textContent = t("move.retry");

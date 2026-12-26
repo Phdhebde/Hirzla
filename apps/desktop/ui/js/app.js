@@ -317,7 +317,10 @@ const sidebar = new Sidebar(vault, {
   view: () => currentView(),
   startHidden: () => prefs.start_hidden,
 });
-const shortcuts = new Shortcuts(Object.fromEntries(commands.map((c) => [c.id, c.key])));
+const shortcuts = new Shortcuts(
+  Object.fromEntries(commands.map((c) => [c.id, c.key])),
+  Object.fromEntries(commands.flatMap((c) => (c.also ? [[c.id, c.also]] : []))),
+);
 
 /** Whether a command applies now, on the view shown. @param {Command} c */
 function applies(c) {
@@ -1373,7 +1376,14 @@ function onKey(ev) {
   if (!combo) return;
   const open = document.querySelector("dialog[open]");
   const panel = [actions, vaultMenu, recordMenu, addMenu].find((p) => p.open);
-  if (open && !panel) return;
+  if (open && !panel) {
+    // A folder is often missed while choosing where to move.
+    if (open.id === "dialogue-deplacer" && shortcuts.commandsFor(combo).includes("newFolder")) {
+      ev.preventDefault();
+      vault.transferDialog.newFolder();
+    }
+    return;
+  }
   const plain = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
   if (panel) {
     // A shortcut works from the panel that shows it; the one that opened it closes it.

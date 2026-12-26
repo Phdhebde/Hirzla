@@ -686,7 +686,6 @@ export default /** @type {Record<string, string>} */ ({
   "folder.movedTo": "Guardado en «{path}».",
   "folder.movedToRoot": "Guardado en la raíz del casillero.",
   "folder.newIn": "En «{path}». El nombre de la carpeta se sella como el resto del casillero.",
-  "folder.newAtRoot": "En la raíz del casillero. El nombre de la carpeta se sella como el resto del casillero.",
   "folder.create": "Crear la carpeta",
   "folder.created": "Carpeta «{name}» creada.",
   "folder.renameTitle": "Cambiar el nombre de la carpeta",

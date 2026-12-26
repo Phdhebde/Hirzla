@@ -108,7 +108,8 @@ pression, le code TOTP s'il y en a un. Sur macOS, Cmd remplace Ctrl.
 | Ctrl+I, Ctrl+Maj+O, Ctrl+Maj+V | Copier l'identifiant, copier le code TOTP, révéler |
 | Ctrl+E, Ctrl+Maj+M, Ctrl+D, Ctrl+Maj+H | Modifier, déplacer, favori, historique |
 | Ctrl+Z, Ctrl+Maj+A | Sortir de la corbeille ce qui vient d'y être mis, choisir plusieurs secrets |
-| Ctrl+N, Alt+D | Nouveau secret, nouveau dossier |
+| Ctrl+N, Ctrl+Maj+N (ou Alt+D) | Nouveau secret, nouveau dossier (aussi depuis la fenêtre « Déplacer ») |
+| Ctrl+Retour arrière (ou Ctrl+Suppr) | Mettre le secret choisi à la corbeille ; supprimer le dossier choisi, après confirmation |
 | Alt+C, Alt+F, Alt+T, Alt+B | Casiers, favoris, tous les secrets, corbeille |
 | Ctrl+G, Alt+S, Alt+O, Alt+I, Ctrl+virgule | Générateur, serveur, organisation, import, réglages |
 | Alt+1 à Alt+9 | Passer à un autre coffre |

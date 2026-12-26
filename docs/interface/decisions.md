@@ -13,7 +13,9 @@ la charte dans `brand/README.md`.
 4. **Un menu court, un menu complet.** « … » ne propose que ce qui s'applique au secret ; Ctrl+K
    garde la liste entière avec ses raccourcis. La barre de raccourcis du bas est retirée.
 5. **Annuler plutôt que confirmer.** La mise à la corbeille se fait aussitôt et s'annule. La
-   suppression définitive demande toujours une confirmation.
+   suppression définitive demande toujours une confirmation, celle d'un dossier aussi : elle dit
+   combien de secrets partent à la corbeille. Pendant une recherche, la touche qui supprime efface
+   le texte tant qu'aucun résultat n'a été désigné.
 6. **Déplacer dit qui pourra lire.** Une seule fenêtre range dans un dossier ou change de casier.
    Avant de valider, elle nomme les personnes qui gagnent ou perdent la lecture et rappelle ce
    qui ne se reprend pas (ADR 0103). Les règles viennent du noyau, l'interface n'en recopie aucune.
@@ -21,6 +23,7 @@ la charte dans `brand/README.md`.
    regarde le chemin entier (HIR-101). Le clavier reste dans le champ. Entrée déplace, sauf si
    quelqu'un gagne la lecture : elle mène alors au bouton « Partager et déplacer », à presser pour
    lui-même. La liste garde sa hauteur ; si la place manque, elle cède avant l'avertissement.
+   « Nouveau dossier » crée dans le lieu désigné, nomme ce lieu, puis choisit le dossier créé.
 7. **Deux étapes pour commencer.** Le mot de passe maître, puis la reprise des mots de passe
    existants. Le kit de recouvrement se propose ensuite, quand il y a quelque chose à protéger ;
    l'entrée reste dans la barre latérale tant qu'il n'est pas créé.

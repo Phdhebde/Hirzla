@@ -876,6 +876,8 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .lieu.inactive .element-sous { white-space: normal; }
 #deplacer-arbre[aria-disabled="true"] { opacity: 0.6; pointer-events: none; }
 .deplacer-effet:not([hidden]) { display: flex; flex-direction: column; gap: 6px; min-height: 76px; }
+/* Its word is on the left edge of the dialog. */
+.deplacer-dossier { margin-inline: -17px auto; }
 .deplacer-vers { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .inactive { cursor: not-allowed; }
 .destination.inactive .destination-nom { color: var(--hz-texte-secondaire); font-weight: 400; }
@@ -904,12 +906,12 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
   background: var(--hz-surface);
 }
 .dialogue form > .ligne-actions:last-child {
-  position: sticky; bottom: 0; z-index: 2; margin: -12px -24px -24px; padding: 12px 24px 24px;
+  position: sticky; bottom: 0; z-index: 2; margin: -8px -24px -24px; padding: 8px 24px 24px;
   background: var(--hz-surface);
 }
-/* A refusal just above the buttons stays in view with them (74 px: one row of buttons and
+/* A refusal just above the buttons stays in view with them (70 px: one row of buttons and
    its paddings; under the buttons if they ever wrap). */
-.dialogue form > .alerte:has(+ .ligne-actions:last-child) { position: sticky; bottom: 74px; z-index: 1; }
+.dialogue form > .alerte:has(+ .ligne-actions:last-child) { position: sticky; bottom: 70px; z-index: 1; }
 .dialogue { scroll-padding: 64px 0 86px; }
 
 /* Server mode. */

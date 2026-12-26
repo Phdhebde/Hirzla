@@ -76,7 +76,7 @@ Cmd remplace Ctrl.
 
 | Fonction | Où |
 | --- | --- |
-| Nouveau dossier | Au-dessus de la liste d'un casier, Alt+D |
+| Nouveau dossier | Au-dessus de la liste d'un casier, dans la fenêtre « Déplacer », Ctrl+Maj+N ou Alt+D |
 | Renommer, déplacer, supprimer un dossier | Ctrl+K sur le dossier, Ctrl+E, Ctrl+Maj+M |
 | Ranger un ou plusieurs secrets dans un dossier | Fenêtre « Déplacer » |
 | Déplacer vers un autre casier (ADR 0103) | Fenêtre « Déplacer », nouveau |

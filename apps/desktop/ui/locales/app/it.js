@@ -686,7 +686,6 @@ export default /** @type {Record<string, string>} */ ({
   "folder.movedTo": "Collocato in «{path}».",
   "folder.movedToRoot": "Collocato alla radice dell'armadietto.",
   "folder.newIn": "In «{path}». Il nome della cartella è sigillato come il resto dell'armadietto.",
-  "folder.newAtRoot": "Alla radice dell'armadietto. Il nome della cartella è sigillato come il resto dell'armadietto.",
   "folder.create": "Crea la cartella",
   "folder.created": "Cartella «{name}» creata.",
   "folder.renameTitle": "Rinomina la cartella",

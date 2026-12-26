@@ -686,7 +686,6 @@ export default /** @type {Record<string, string>} */ ({
   "folder.movedTo": "Abgelegt in „{path}“.",
   "folder.movedToRoot": "Auf der Stammebene des Schließfachs abgelegt.",
   "folder.newIn": "In „{path}“. Der Ordnername wird wie der Rest des Schließfachs versiegelt.",
-  "folder.newAtRoot": "Auf der Stammebene des Schließfachs. Der Ordnername wird wie der Rest des Schließfachs versiegelt.",
   "folder.create": "Ordner erstellen",
   "folder.created": "Ordner „{name}“ erstellt.",
   "folder.renameTitle": "Ordner umbenennen",

@@ -54,6 +54,8 @@ export class PlacePicker {
     this.open = new Set();
     /** @type {Place | null} */
     this.active = null;
+    /** @type {Place | null}  The last one chosen in the tree, before a search. */
+    this.last = null;
     /** @type {Place[]} Lines shown. */
     this.shown = [];
     this.disabled = false;
@@ -68,14 +70,15 @@ export class PlacePicker {
     return this.active && !this.active.off ? this.active : null;
   }
 
-  /** @param {Place[]} places */
-  set(places) {
+  /** @param {Place[]} places @param {boolean} [again]  The same places, changed: what was unfolded stays so. */
+  set(places, again = false) {
     this.places = places;
     this.active = null;
+    this.last = null;
     this.field.value = "";
     const lockers = places.filter((p) => p.folder === null);
     // A single locker is only a frame around its folders.
-    this.open = new Set(lockers.length === 1 ? [key(lockers[0])] : []);
+    if (!again) this.open = new Set(lockers.length === 1 ? [key(lockers[0])] : []);
     this.draw();
     this.tree.scrollTop = 0;
   }
@@ -124,6 +127,7 @@ export class PlacePicker {
   /** @param {Place | null} p */
   choose(p) {
     this.active = p;
+    if (p && !this.searching) this.last = p;
     // What is chosen is in sight, whatever hid it.
     for (let up = p && this.parent(p); up; up = this.parent(up)) this.open.add(key(up));
     this.draw();

@@ -496,6 +496,27 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await shot(p, "15c-deplacer-un-dossier", theme);
   await p.keyboard.press("Escape");
 
+  // Ctrl+Shift+N creates where the list is; deleting the folder asks first.
+  await p.keyboard.press(keys.lockers);
+  await p.keyboard.press("ControlOrMeta+Shift+KeyN");
+  await p.waitForSelector("#dialogue-dossier[open]");
+  if (!(await p.textContent("#dossier-texte")).includes("Personnel")) errors.push(`${theme}: un nouveau dossier ne dit pas dans quel casier il va`);
+  await p.keyboard.type("Provisoire");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#dialogue-dossier:not([open])", { state: "attached" });
+  await p.keyboard.type("provisoire");
+  await p.waitForSelector("#liste-secrets [aria-selected=true]:has-text('Provisoire')");
+  // The first result was not pointed at: the keys still edit the text.
+  await p.keyboard.press("ControlOrMeta+Delete");
+  if (await p.locator("#dialogue-confirmation[open]").count()) errors.push(`${theme}: supprimer agit sur un résultat que personne n'a désigné`);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ControlOrMeta+Backspace");
+  await p.waitForSelector("#dialogue-confirmation[open]");
+  await shot(p, "15g-supprimer-un-dossier", theme);
+  await p.click("#confirmation-oui");
+  await p.waitForFunction(() => !document.querySelector("#liste-secrets")?.textContent.includes("Provisoire"));
+  await p.keyboard.press("Escape");
+
   // Lock: everything shown is wiped.
   await p.keyboard.press("ControlOrMeta+KeyL");
   await p.waitForSelector("#ecran-deverrouillage:not([hidden])");
@@ -626,6 +647,22 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   await shot(p, "21a-deplacer-les-casiers", theme);
   await p.click("#deplacer-arbre [role=treeitem]:has-text('Comptabilité')", { force: true });
   if (!(await p.isDisabled("#deplacer-valider"))) errors.push(`${theme}: un casier en lecture seule accepte un secret`);
+  if (!(await p.isDisabled("#deplacer-dossier"))) errors.push(`${theme}: un dossier se crée dans un casier en lecture seule`);
+  // The folder that is missing: created from here with the name searched, then chosen.
+  await p.click("#deplacer-arbre [role=treeitem]:has-text('Atelier')");
+  await p.focus("#deplacer-recherche");
+  await p.keyboard.type("Fournisseurs 2027");
+  await p.waitForSelector("#deplacer-aucun:not([hidden])");
+  await shot(p, "21d-deplacer-dossier-manquant", theme);
+  await p.keyboard.press("ControlOrMeta+Shift+KeyN");
+  await p.waitForSelector("#dialogue-dossier[open]");
+  if ((await p.inputValue("#dossier-nom")) !== "Fournisseurs 2027") errors.push(`${theme}: le nom cherché n'est pas repris pour le dossier`);
+  await shot(p, "21e-deplacer-nouveau-dossier", theme);
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#dialogue-dossier:not([open])", { state: "attached" });
+  await p.waitForSelector("#deplacer-arbre [aria-selected=true]:has-text('Fournisseurs 2027')");
+  if (!(await p.evaluate(() => document.activeElement?.id === "deplacer-recherche"))) errors.push(`${theme}: le clavier ne revient pas au champ après un nouveau dossier`);
+  await shot(p, "21f-deplacer-dossier-cree", theme);
   // The keyboard alone: down to the locker, its folders, then one of them.
   await p.fill("#deplacer-recherche", "");
   await p.click("#deplacer-arbre [role=treeitem]:has-text('Atelier')");
