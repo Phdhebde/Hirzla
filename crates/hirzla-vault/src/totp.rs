@@ -155,6 +155,53 @@ pub fn parse(input: &str) -> Option<TotpConfig> {
     bounded(decode(&base32()?, text.as_bytes())?, 1, 6, 30, None)
 }
 
+/// Longest issuer or account name [`describe`] gives, in characters.
+const MAX_NAME: usize = 256;
+
+/// What an `otpauth` URI says of the account it is for: shown to the user, never trusted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Account {
+    /// Issuer, usually the name of the site.
+    pub issuer: Option<String>,
+    /// Name of the account at the issuer.
+    pub account: Option<String>,
+}
+
+/// The issuer and the account of an `otpauth://totp/…` URI that [`parse`] accepts, without its
+/// key; `None` for anything else, a base32 secret alone included. Control characters are
+/// removed and the names are cut, since any application may have written them.
+#[must_use]
+pub fn describe(input: &str) -> Option<Account> {
+    let text = input.trim();
+    if !text.contains("://") {
+        return None;
+    }
+    let issuer = parse(text)?.issuer;
+    let (path, _) = text.split_once('?')?;
+    let (_, label) = path.split_once("://")?.1.split_once('/')?;
+    // Percent-encoded, but not a form: a « + » or a « & » of a name stays one.
+    let form = format!("l={}", label.replace('+', "%2B").replace('&', "%26"));
+    let (_, label) = url::form_urlencoded::parse(form.as_bytes()).next()?;
+    let account = label.split_once(':').map_or(&*label, |(_, a)| a);
+    Some(Account {
+        issuer: issuer.as_deref().and_then(shown),
+        account: shown(account),
+    })
+}
+
+/// A name fit to be shown, if anything is left of it.
+fn shown(name: &str) -> Option<String> {
+    let clean: String = name
+        .chars()
+        // Nor the characters that reverse the direction of a text.
+        .filter(|c| {
+            !c.is_control() && !matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        })
+        .take(MAX_NAME)
+        .collect();
+    Some(clean.trim().to_owned()).filter(|n| !n.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
@@ -191,6 +238,37 @@ mod tests {
         assert_eq!(c.issuer.as_deref(), Some("Forge Exemple"));
         let c = parse(&format!("  OTPAUTH://TOTP/bob?secret={RFC_B32}  ")).unwrap();
         assert_eq!((c.algorithm, c.digits, c.period), (1, 6, 30));
+    }
+
+    #[test]
+    fn an_account_is_described_without_its_key() {
+        let of = |label: &str, query: &str| {
+            describe(&format!("otpauth://totp/{label}?secret={RFC_B32}{query}"))
+                .map(|a| (a.issuer, a.account))
+                .unwrap()
+        };
+        let s = |t: &str| Some(t.to_owned());
+        assert_eq!(
+            of("Forge%20Exemple:ada+test@exemple.fr", "&issuer=Forge"),
+            (s("Forge"), s("ada+test@exemple.fr"))
+        );
+        // `%3A` separates as `:` does.
+        assert_eq!(of("Forge%3A%20ada", ""), (s("Forge"), s("ada")));
+        assert_eq!(of("a&b", ""), (None, s("a&b")));
+        assert_eq!(of("", ""), (None, None));
+        assert_eq!(of("x%0A%E2%80%AEy", ""), (None, s("xy")));
+        assert_eq!(
+            of(&"é".repeat(300), "").1.unwrap().chars().count(),
+            MAX_NAME
+        );
+        for text in [
+            RFC_B32.to_owned(),
+            format!("otpauth://hotp/x?secret={RFC_B32}&counter=1"),
+            "otpauth://totp/x?secret=non".to_owned(),
+            "https://exemple.fr/?secret=x".to_owned(),
+        ] {
+            assert!(describe(&text).is_none(), "{text}");
+        }
     }
 
     #[test]

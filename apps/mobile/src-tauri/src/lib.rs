@@ -24,6 +24,7 @@ pub mod commands;
 pub mod folders;
 pub mod native;
 pub mod org;
+pub mod totp;
 pub mod transfer;
 // Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
 pub use hirzla_mobile_vaults::{error, i18n, link, vaults};
@@ -55,6 +56,7 @@ pub fn run() -> Result<(), tauri::Error> {
         .plugin(navigation_guard())
         .plugin(native::plugin())
         .manage(commands::AppState::default())
+        .manage(totp::qr::Received::default())
         .invoke_handler(tauri::generate_handler![
             commands::set_language,
             commands::app_status,
@@ -72,6 +74,13 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::copy_field,
             commands::open_site,
             commands::create_login,
+            totp::totp_code,
+            totp::totp_copy,
+            totp::totp_add,
+            totp::qr::totp_qr,
+            totp::qr::totp_qr_set,
+            totp::qr::totp_qr_create,
+            totp::qr::totp_qr_cancel,
             folders::folder_trees,
             folders::create_folder,
             folders::move_secret,

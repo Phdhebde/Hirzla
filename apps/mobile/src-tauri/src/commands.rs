@@ -22,6 +22,7 @@ use crate::error::MobileError;
 use crate::i18n;
 use crate::link::CoreLink;
 use crate::native::{AutofillState, AutofillTarget, Native};
+use crate::totp::qr::Received;
 use crate::vaults::{self, VaultDto, Vaults};
 use hirzla_crypto::util::{from_hex, to_hex};
 pub use hirzla_mobile_vaults::dto::FieldName;
@@ -195,7 +196,7 @@ pub struct NewLogin {
     folder: Option<String>,
 }
 
-fn status_info(
+pub(crate) fn status_info(
     state: &AppState,
     native: &Native<tauri::Wry>,
 ) -> Result<hirzla_core::proto::StatusInfo, MobileError> {
@@ -308,7 +309,12 @@ pub async fn set_language(language: String) -> Result<(), MobileError> {
 
 /// Locks every vault whose core runs.
 #[tauri::command]
-pub async fn lock_all(state: State<'_>, native: NativeState<'_>) -> Result<(), MobileError> {
+pub async fn lock_all(
+    state: State<'_>,
+    native: NativeState<'_>,
+    received: tauri::State<'_, Received>,
+) -> Result<(), MobileError> {
+    received.forget();
     guard(&state.vaults).lock_all(&*native)
 }
 
@@ -424,7 +430,12 @@ pub async fn erase_vault(
 
 /// Locks the vault.
 #[tauri::command]
-pub async fn lock(state: State<'_>, native: NativeState<'_>) -> Result<(), MobileError> {
+pub async fn lock(
+    state: State<'_>,
+    native: NativeState<'_>,
+    received: tauri::State<'_, Received>,
+) -> Result<(), MobileError> {
+    received.forget();
     state.call(&native, &Request::Lock).map(drop)
 }
 
