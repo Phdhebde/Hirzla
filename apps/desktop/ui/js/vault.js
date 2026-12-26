@@ -4,7 +4,7 @@
 import { api } from "./api.js";
 import { announce, asApiError, byId, confirmCopy, confirmDialog, h, icon, mask, textButton } from "./dom.js";
 import { FolderDialog, SEPARATOR, Trees } from "./folders.js";
-import { locale, lower, t, tp } from "./i18n.js";
+import { fold, locale, lower, t, tp } from "./i18n.js";
 import { slide, still } from "./motion.js";
 import { TransferDialog } from "./transfer.js";
 
@@ -23,11 +23,6 @@ const KIND_NAMES = ["password", "note", "ssh_key", "ssh_connection", "rdp_connec
 function typeName(kind) {
   // i18n-keys: kind.
   return t(KIND_NAMES.includes(kind) ? `kind.${kind}` : "kind.unknown");
-}
-
-/** Lower case without accents, to compare names with what is typed. @param {string} s */
-function fold(s) {
-  return lower(s).normalize("NFD").replace(/\p{M}/gu, "");
 }
 
 /**
@@ -178,7 +173,7 @@ export class VaultView {
     /** Folders of each locker (ADR 0076). */
     this.trees = new Trees();
     this.folderDialog = new FolderDialog(hooks.handles);
-    this.transferDialog = new TransferDialog({ handles: hooks.handles, onMoved: (select) => this.moved(select) });
+    this.transferDialog = new TransferDialog({ handles: hooks.handles, onMoved: (select) => this.moved(select), onFolderMoved: () => this.refresh() });
     /** @type {Row[]} */
     this.rows = [];
     this.active = -1;
@@ -1906,18 +1901,7 @@ export class VaultView {
     const ff = this.targetFolder();
     const folder = ff && this.trees.get(ff.locker, ff.folder);
     if (!ff || !folder) return;
-    this.folderDialog.open({
-      title: t("folder.moveTitle", { name: folder.name }),
-      text: t("folder.moveFolderText"),
-      submit: t("folder.move"),
-      places: this.trees.places(ff.locker, this.trees.subtree(ff.locker, ff.folder)),
-      place: folder.parent ?? "",
-      run: async (_, place) => {
-        await api.moveFolder(ff.locker, ff.folder, place);
-        announce(t("folder.moved"));
-        await this.refresh();
-      },
-    });
+    this.transferDialog.openFolder(ff.locker, folder, this.lockers, this.trees);
   }
 
   async deleteFolder() {

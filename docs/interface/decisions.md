@@ -17,6 +17,10 @@ la charte dans `brand/README.md`.
 6. **Déplacer dit qui pourra lire.** Une seule fenêtre range dans un dossier ou change de casier.
    Avant de valider, elle nomme les personnes qui gagnent ou perdent la lecture et rappelle ce
    qui ne se reprend pas (ADR 0103). Les règles viennent du noyau, l'interface n'en recopie aucune.
+   Casiers et dossiers y forment un seul arbre, replié au départ, sous un champ de recherche qui
+   regarde le chemin entier (HIR-101). Le clavier reste dans le champ. Entrée déplace, sauf si
+   quelqu'un gagne la lecture : elle mène alors au bouton « Partager et déplacer », à presser pour
+   lui-même. La liste garde sa hauteur ; si la place manque, elle cède avant l'avertissement.
 7. **Deux étapes pour commencer.** Le mot de passe maître, puis la reprise des mots de passe
    existants. Le kit de recouvrement se propose ensuite, quand il y a quelque chose à protéger ;
    l'entrée reste dans la barre latérale tant qu'il n'est pas créé.

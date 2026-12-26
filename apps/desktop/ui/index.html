@@ -1442,19 +1442,26 @@
   </dialog>
 
   <!-- Moving secrets to a folder or to another locker (ADR 0103). -->
-  <dialog id="dialogue-deplacer" class="dialogue dialogue-etroit" aria-labelledby="deplacer-titre">
+  <dialog id="dialogue-deplacer" class="dialogue dialogue-deplacer" aria-labelledby="deplacer-titre">
     <form id="form-deplacer" method="dialog" novalidate>
       <h2 id="deplacer-titre" class="titre-carte"></h2>
-      <fieldset id="deplacer-choix" class="cases">
-        <legend data-i18n="folder.destination" class="visuellement-cache">Destination</legend>
-        <div id="deplacer-destinations" class="destinations"></div>
-        <label id="deplacer-champ-dossier" class="champ" hidden>
-          <span data-i18n="move.folder" class="champ-libelle">Dossier</span>
-          <select id="deplacer-dossier" class="saisie"></select>
-        </label>
-      </fieldset>
-      <p id="deplacer-consequence" class="fiche-note" aria-live="polite" hidden></p>
-      <p id="deplacer-alerte" class="rappel" aria-live="polite" hidden></p>
+      <p id="deplacer-depuis" class="deplacer-depuis"></p>
+      <div id="deplacer-choix" class="deplacer-choix">
+        <div class="recherche">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recherche"/></svg>
+          <label data-i18n="move.search" for="deplacer-recherche" class="visuellement-cache">Chercher un casier ou un dossier</label>
+          <input data-i18n-attr="placeholder:move.search" id="deplacer-recherche" type="text" role="combobox" aria-expanded="true" aria-haspopup="tree" aria-controls="deplacer-arbre" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="Chercher un casier ou un dossier">
+        </div>
+        <div class="deplacer-lieux">
+          <ul data-i18n-attr="aria-label:folder.destination" id="deplacer-arbre" class="liste-secrets" role="tree" aria-label="Destination"></ul>
+          <p id="deplacer-aucun" class="vide" role="status" hidden></p>
+        </div>
+      </div>
+      <div id="deplacer-effet" class="deplacer-effet" aria-live="polite">
+        <p id="deplacer-vers" class="deplacer-vers"></p>
+        <p id="deplacer-consequence" class="fiche-note" hidden></p>
+        <p id="deplacer-alerte" class="rappel" hidden></p>
+      </div>
       <div id="deplacer-progres" class="deplacer-progres" role="status" hidden>
         <p id="deplacer-progres-texte"></p>
         <progress class="jauge-barre"></progress>
@@ -1526,10 +1533,6 @@
       <label id="dossier-champ-nom" class="champ">
         <span data-i18n="folder.name" class="champ-libelle">Nom du dossier</span>
         <input id="dossier-nom" class="saisie" type="text" maxlength="255" autocomplete="off" spellcheck="false">
-      </label>
-      <label id="dossier-champ-destination" class="champ">
-        <span data-i18n="folder.destination" class="champ-libelle">Destination</span>
-        <select id="dossier-destination" class="saisie"></select>
       </label>
       <div id="dossier-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>

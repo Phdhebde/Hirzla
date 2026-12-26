@@ -322,7 +322,7 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 :root { --hz-largeur-laterale: 248px; --hz-largeur-liste: 392px; --hz-hauteur-barre: 64px; }
 /* What scrolls is positioned, so that the texts for screen readers placed inside scroll with it:
    otherwise they lengthen the page, which then scrolls as a whole. The layout itself never does. */
-.nav-haut, .panneau-liste, .destinations, .a-changer { position: relative; }
+.nav-haut, .panneau-liste, .a-changer { position: relative; }
 .coffre {
   position: relative; overflow: hidden; overflow: clip;
   height: 100%; display: grid; grid-template-columns: var(--hz-largeur-laterale) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
@@ -850,13 +850,33 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .dialogue-volet form > .titre-carte:first-child { margin-inline: -40px; padding-inline: 40px; font-size: 26px; }
 .dialogue-volet form > .ligne-actions:last-child { justify-content: flex-end; flex-direction: row-reverse; margin-inline: -40px; padding-inline: 40px; }
 /* Where secrets can go: one line each, with who can read them there. */
-.destinations { display: flex; flex-direction: column; margin: 0 -10px; max-height: 320px; overflow-y: auto; scrollbar-width: thin; }
-.destination { display: flex; align-items: center; gap: 12px; flex: none; min-height: 56px; padding: 7px 10px; border-radius: var(--hz-rayon-petit); cursor: pointer; }
-.destination input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--hz-principal); }
-.destination:hover:not(.inactive) { background: var(--hz-survol); }
-.destination:has(:checked) { background: var(--hz-selection); }
-.destination .element-sous { white-space: normal; }
-.destination-nom { font-weight: 500; overflow-wrap: anywhere; }
+/* Moving: one tree of the lockers and their folders. Its height does not follow what the search
+   finds, and the effect of the choice has its room from the start: nothing moves under the pointer.
+   When the window is too small, the tree gives way, never what is said of who will read. */
+.dialogue-deplacer { width: min(520px, calc(100% - 32px)); max-height: calc(100vh - 24px); }
+.dialogue-deplacer form { max-height: calc(100vh - 26px); }
+.dialogue-deplacer form > * { flex: none; }
+.deplacer-depuis { margin: 0; color: var(--hz-texte-secondaire); font-size: 14px; overflow-wrap: anywhere; }
+.dialogue-deplacer .deplacer-choix:not([hidden]) { display: flex; flex-direction: column; gap: 8px; flex: 0 1 auto; min-height: 168px; }
+.deplacer-choix .recherche { flex: none; }
+.deplacer-lieux {
+  position: relative; flex: 0 1 336px; min-height: 0; margin: 0 -12px; overflow-y: auto; scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.deplacer-lieux .liste-secrets { padding: 0; }
+.lieu { min-height: 40px; gap: 10px; flex: none; scroll-margin: 4px 0; }
+.lieu > .icone { flex: none; color: var(--hz-texte-secondaire); }
+.lieu .element-titre { font-weight: 400; }
+.lieu[aria-level="1"] .element-titre { font-weight: 500; }
+/* The whole height of the line opens it, not only the arrow. */
+.lieu-ouvrir { display: grid; place-items: center; align-self: stretch; flex: none; width: 24px; margin: -4px -6px -4px -8px; color: var(--hz-texte-secondaire); }
+.lieu-ouvrir .icone { width: 16px; height: 16px; }
+.lieu.inactive { color: var(--hz-texte-secondaire); }
+.lieu.inactive:hover { background: transparent; }
+.lieu.inactive .element-sous { white-space: normal; }
+#deplacer-arbre[aria-disabled="true"] { opacity: 0.6; pointer-events: none; }
+.deplacer-effet:not([hidden]) { display: flex; flex-direction: column; gap: 6px; min-height: 76px; }
+.deplacer-vers { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .inactive { cursor: not-allowed; }
 .destination.inactive .destination-nom { color: var(--hz-texte-secondaire); font-weight: 400; }
 .dialogue .fiche-note { margin: 0; }

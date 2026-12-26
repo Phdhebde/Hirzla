@@ -466,8 +466,11 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await shot(p, "15d-plusieurs-secrets", theme);
   await p.click("#lot-deplacer");
   await p.waitForSelector("#dialogue-deplacer[open]");
-  await p.locator("#deplacer-destinations label:not(.inactive)").first().click();
-  await p.click("#deplacer-valider");
+  // The field finds a folder wherever it is; Enter moves there.
+  await p.keyboard.type("infra");
+  await p.waitForSelector("#deplacer-arbre [aria-selected=true]:has-text('Infrastructure')");
+  await shot(p, "15f-deplacer-chercher", theme);
+  await p.keyboard.press("Enter");
   await p.waitForSelector("#dialogue-deplacer:not([open])", { state: "attached" });
   await p.keyboard.press(keys.all);
   const live = await p.locator("#nav-tous-compte").textContent();
@@ -487,7 +490,9 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Finances");
   await p.keyboard.press("ArrowLeft");
   await p.click("#apercu-deplacer");
-  await p.waitForSelector("#dialogue-dossier[open] #dossier-destination");
+  await p.waitForSelector("#dialogue-deplacer[open]");
+  if (await p.locator("#deplacer-arbre [role=treeitem]:has-text('Finances')").count()) errors.push(`${theme}: un dossier peut aller sous lui-même`);
+  if (!(await p.isDisabled("#deplacer-valider"))) errors.push(`${theme}: rien n'est choisi et « Déplacer » est actif`);
   await shot(p, "15c-deplacer-un-dossier", theme);
   await p.keyboard.press("Escape");
 
@@ -609,7 +614,7 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   await p.fill("#casiers-filtre", "");
   await openLocker(p, 1);
   await p.waitForSelector("#liste-membres:not([hidden])");
-  await p.click("#liste-secrets [role=option]:has(.tuile)");
+  await p.click("#liste-secrets [role=option]:has(.tuile:not(.tuile-lieu))");
   await p.waitForSelector("#fiche-contenu:not([hidden])");
   await shot(p, "21-casiers-partages", theme);
 
@@ -618,17 +623,34 @@ for (const theme of only && only !== "serveur" ? [] : themes) {
   await p.click("#fiche-menu");
   await p.click("#panneau-fiche-liste [role=option]:has-text('Déplacer')");
   await p.waitForSelector("#dialogue-deplacer[open]");
-  if (!(await p.isDisabled("#deplacer-destinations label:has-text('Comptabilité') input"))) errors.push(`${theme}: un casier en lecture seule accepte un secret`);
-  await p.click("#deplacer-destinations label:has-text('Atelier')");
+  await shot(p, "21a-deplacer-les-casiers", theme);
+  await p.click("#deplacer-arbre [role=treeitem]:has-text('Comptabilité')", { force: true });
+  if (!(await p.isDisabled("#deplacer-valider"))) errors.push(`${theme}: un casier en lecture seule accepte un secret`);
+  // The keyboard alone: down to the locker, its folders, then one of them.
+  await p.fill("#deplacer-recherche", "");
+  await p.click("#deplacer-arbre [role=treeitem]:has-text('Atelier')");
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowRight");
+  await p.waitForFunction(() => document.querySelector("#deplacer-vers").textContent.includes("Boulangerie Martin"));
   await p.waitForSelector("#deplacer-consequence:not([hidden])");
   await shot(p, "21b-deplacer-vers-un-casier-partage", theme);
   // A member joins between the answer and the move: nothing moves, and the answer is asked again.
   await p.evaluate(() => { window.__HIRZLA_MOCK_SERVER__.joinsMeanwhile = "a0b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0"; });
   await p.click("#deplacer-valider");
   await p.waitForSelector("#deplacer-erreur:not([hidden])");
+  if (!(await p.textContent("#deplacer-vers")).includes("Boulangerie Martin")) errors.push(`${theme}: le dossier choisi est perdu quand les membres changent`);
   if (!(await p.textContent("#deplacer-consequence")).includes("Claire Martin")) errors.push(`${theme}: le nouveau lecteur n'est pas nommé avant la nouvelle confirmation`);
   await shot(p, "21c-deplacer-membres-changes", theme);
-  await p.click("#deplacer-valider");
+  // In the smallest window, who will read is never hidden under the buttons.
+  await p.setViewportSize({ width: 960, height: 600 });
+  if (await p.evaluate(() => document.querySelector("#deplacer-effet").getBoundingClientRect().bottom > document.querySelector("#deplacer-valider").getBoundingClientRect().top)) errors.push(`${theme}: ce que le déplacement change est caché en petite fenêtre`);
+  await p.setViewportSize({ width: 1280, height: 800 });
+  // Enter in the field does not share by itself: it goes to the button that says so.
+  await p.focus("#deplacer-recherche");
+  await p.keyboard.press("Enter");
+  if (!(await p.evaluate(() => document.activeElement?.id === "deplacer-valider" && document.querySelector("#dialogue-deplacer").open))) errors.push(`${theme}: Entrée partage sans confirmation`);
+  await p.keyboard.press("Enter");
   await p.waitForSelector("#dialogue-deplacer:not([open])", { state: "attached" });
   await p.waitForFunction(() => document.querySelector("#fiche-lieu").textContent.startsWith("Atelier"));
   await openLocker(p, 1);

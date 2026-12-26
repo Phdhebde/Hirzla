@@ -7,10 +7,12 @@ import { api } from "./api.js";
 import { announce, asApiError, byId, h, showError } from "./dom.js";
 import { SEPARATOR } from "./folders.js";
 import { locale, t, tp } from "./i18n.js";
+import { PlacePicker } from "./places.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
 /** @typedef {import("./api.js").Locker} Locker */
 /** @typedef {import("./api.js").TransferPreview} TransferPreview */
+/** @typedef {import("./places.js").Place} Place */
 /** @typedef {import("./api.js").TransferTarget} TransferTarget */
 
 /** What trying again cannot change. */
@@ -55,19 +57,10 @@ function people(members) {
 }
 
 /**
- * A place to move to: a folder of the same locker (`target` null) or another locker.
- * @typedef {object} Destination
- * @property {string} title
- * @property {string} text
- * @property {string | null} folder
- * @property {TransferTarget | null} target
- * @property {boolean} off
- */
-
-/**
  * @typedef {object} TransferHooks
  * @property {(e: import("./api.js").ApiError) => boolean} handles  Refusals that change the screen.
  * @property {(to: { locker: string, folder: string | null, id: string | null } | null) => Promise<void>} onMoved
+ * @property {() => Promise<void>} onFolderMoved
  */
 
 export class TransferDialog {
@@ -77,13 +70,15 @@ export class TransferDialog {
     this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-deplacer"));
     this.go = /** @type {HTMLButtonElement} */ (byId("deplacer-valider"));
     this.error = byId("deplacer-erreur");
-    this.folder = /** @type {HTMLSelectElement} */ (byId("deplacer-dossier"));
+    this.picker = new PlacePicker(() => this.draw());
     /** @type {Entry[]} */
     this.entries = [];
-    /** @type {Destination[]} */
-    this.places = [];
-    /** @type {Destination | null} */
-    this.chosen = null;
+    /** @type {Locker[]} */
+    this.lockers = [];
+    /** The locker they leave. */
+    this.from = "";
+    /** @type {import("./folders.js").Folder | null}  The folder moved, instead of secrets. */
+    this.folder = null;
     /** @type {TransferPreview} */
     this.preview = { targets: [], blocked: [] };
     /** @type {import("./folders.js").Trees | null} */
@@ -95,6 +90,13 @@ export class TransferDialog {
     /** The members changed: what the dialog says of them is to be read again before a new try. */
     this.stale = false;
     this.staleWhy = "";
+    // Enter chooses; when it would also share, the button that says so is pressed for itself.
+    this.picker.field.addEventListener("keydown", (e) => {
+      const place = this.picker.chosen;
+      if (e.key !== "Enter" || e.isComposing || !place || !this.targetOf(place.locker)?.gains.length) return;
+      e.preventDefault();
+      if (!e.repeat) this.go.focus();
+    });
     byId("form-deplacer").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!this.running && !this.go.disabled) void this.run();
@@ -111,18 +113,18 @@ export class TransferDialog {
   /** Forgets the names shown. */
   reset() {
     this.entries = [];
-    this.places = [];
-    this.chosen = null;
+    this.lockers = [];
+    this.from = "";
+    this.folder = null;
     this.preview = { targets: [], blocked: [] };
     this.trees = null;
     this.lockerName = "";
     this.fromPersonal = false;
     this.running = false;
     this.stale = false;
-    byId("deplacer-destinations").replaceChildren();
+    this.picker.clear();
     byId("deplacer-bilan").replaceChildren();
-    this.folder.replaceChildren();
-    for (const id of ["deplacer-titre", "deplacer-consequence", "deplacer-alerte"]) byId(id).textContent = "";
+    for (const id of ["deplacer-titre", "deplacer-depuis", "deplacer-vers", "deplacer-consequence", "deplacer-alerte"]) byId(id).textContent = "";
     showError(this.error, null);
   }
 
@@ -145,36 +147,45 @@ export class TransferDialog {
       }
     }
     this.entries = entries;
+    this.begin(from, lockers, trees, refused?.message ?? null);
+  }
+
+  /**
+   * A folder with what it holds: it stays in its locker, nobody gains nor loses anything.
+   * @param {string} from @param {import("./folders.js").Folder} folder @param {Locker[]} lockers
+   * @param {import("./folders.js").Trees} trees
+   */
+  openFolder(from, folder, lockers, trees) {
+    this.reset();
+    this.folder = folder;
+    this.begin(from, lockers.filter((l) => l.id === from), trees, null);
+  }
+
+  /** @param {string} from @param {Locker[]} lockers @param {import("./folders.js").Trees} trees @param {string | null} refused */
+  begin(from, lockers, trees, refused) {
+    this.from = from;
+    this.lockers = lockers;
     this.trees = trees;
     this.lockerName = lockers.find((l) => l.id === from)?.name ?? t("common.locker");
     this.fromPersonal = lockers.find((l) => l.id === from)?.personal ?? false;
     this.show();
-    showError(this.error, refused ? refused.message : this.places.length === 0 ? t("move.nowhere") : null);
+    showError(this.error, refused ?? (this.picker.places.every((p) => p.off) ? t("move.nowhere") : null));
     this.dialog.showModal();
-    /** @type {HTMLElement | null} */ (this.dialog.querySelector("input:not(:disabled)"))?.focus();
+    this.picker.field.focus();
   }
 
   /** The choice of a place, from the last preview. */
   show() {
     const trees = /** @type {import("./folders.js").Trees} */ (this.trees);
-    const from = this.entries[0].locker;
+    const from = this.from;
     this.title(this.entries);
-    /** Where all of them are already: not a place to go. */
-    const at = new Set(this.entries.map((e) => trees.folderOf(from, e.id) ?? ""));
-    this.places = [
-      ...(trees.hasFolders(from) ? trees.places(from) : [])
-        .filter((p) => at.size > 1 || !at.has(p.value))
-        .map((p) => ({
-          title: p.value ? `${this.lockerName}${SEPARATOR}${p.label}` : this.lockerName,
-          text: p.value ? t("move.sameLocker") : t("folder.root"),
-          folder: p.value || null,
-          target: null,
-          off: false,
-        })),
-      ...this.preview.targets.map((target) => this.destination(target)),
-    ];
-    this.drawPlaces();
-    byId("deplacer-choix").hidden = false;
+    const folders = this.folder ? [this.folder.parent ?? ""] : this.entries.map((e) => trees.folderOf(from, e.id) ?? "");
+    /** Where all of them are already: shown, not a place to go. */
+    const at = new Set(folders);
+    const here = at.size === 1 ? [...at][0] : null;
+    byId("deplacer-depuis").textContent = t("move.from", { path: [this.lockerName, here ? trees.path(from, here) : ""].filter(Boolean).join(SEPARATOR) });
+    this.picker.set(this.lockers.flatMap((l) => this.placesOf(l, here)));
+    for (const id of ["deplacer-choix", "deplacer-depuis", "deplacer-effet"]) byId(id).hidden = false;
     byId("deplacer-bilan").hidden = true;
     byId("deplacer-progres").hidden = true;
     this.draw();
@@ -186,11 +197,10 @@ export class TransferDialog {
    * @param {string} why
    */
   async askAgain(why) {
-    const locker = this.chosen?.target?.locker;
-    const folder = this.folder.value;
+    const place = this.picker.chosen;
     this.busy(true);
     try {
-      this.preview = await previewAll(this.entries[0].locker, this.entries.map((e) => e.id));
+      this.preview = await previewAll(this.from, this.entries.map((e) => e.id));
     } catch (e) {
       this.busy(false);
       const err = asApiError(e);
@@ -200,21 +210,16 @@ export class TransferDialog {
     }
     this.busy(false);
     this.stale = false;
-    this.chosen = null;
     this.show();
-    const i = this.places.findIndex((p) => p.target?.locker === locker && !p.off);
-    const radio = /** @type {HTMLInputElement | null} */ (this.dialog.querySelector(`input[name="deplacer-vers"][value="${i}"]`));
-    if (radio) {
-      radio.click();
-      if ([...this.folder.options].some((o) => o.value === folder)) this.folder.value = folder;
-      radio.focus();
-    }
+    if (place) this.picker.pick(place.locker, place.folder);
+    this.picker.field.focus();
     showError(this.error, why);
   }
 
   /** @param {Entry[]} entries */
   title(entries) {
-    byId("deplacer-titre").textContent = entries.length === 1 ? t("folder.moveTitle", { name: entries[0].title }) : tp("move.titleMany", entries.length);
+    const name = this.folder?.name ?? (entries.length === 1 ? entries[0].title : null);
+    byId("deplacer-titre").textContent = name !== null ? t("folder.moveTitle", { name }) : tp("move.titleMany", entries.length);
   }
 
   /** The secrets a locker can receive, and those that stay. @param {TransferTarget} target */
@@ -228,63 +233,65 @@ export class TransferDialog {
     return this.preview.blocked.find((b) => b.id === id)?.message ?? t("move.attachment");
   }
 
-  /** @param {TransferTarget} target @returns {Destination} */
-  destination(target) {
+  /** What to know of another locker before choosing it, and whether it can be. @param {TransferTarget} target */
+  about(target) {
     const { go } = this.split(target);
-    let text = target.personal ? t("move.private") : t("list.shared");
-    if (target.shared && this.fromPersonal && target.gains.length) text = t("move.sharedWith", { people: people(target.gains) });
-    if (target.refusal) text = target.message ?? "";
-    else if (go.length === 0) {
-      const first = this.entries[0].id;
-      text = this.why(first);
-    }
-    return { title: target.name, text, folder: null, target, off: !!target.refusal || go.length === 0 };
+    if (target.refusal) return { text: target.message ?? "", off: true };
+    if (go.length === 0) return { text: this.why(this.entries[0].id), off: true };
+    if (target.personal) return { text: t("move.private"), off: false };
+    if (target.shared && this.fromPersonal && target.gains.length) return { text: t("move.sharedWith", { people: people(target.gains) }), off: false };
+    return { text: t("list.shared"), off: false };
   }
 
-  drawPlaces() {
-    byId("deplacer-destinations").replaceChildren(
-      ...this.places.map((p, i) => {
-        const radio = /** @type {HTMLInputElement} */ (h("input", { type: "radio", name: "deplacer-vers", value: i, disabled: p.off }));
-        radio.addEventListener("change", () => {
-          this.chosen = p;
-          const folders = p.target?.folders.length ? this.foldersOf(p.target) : [];
-          this.folder.replaceChildren(...folders.map((f) => h("option", { value: f.value, text: f.label })));
-          this.draw();
-        });
-        return h("label", { class: `destination${p.off ? " inactive" : ""}` }, [
-          radio,
-          h("span", { class: "element-texte" }, [h("span", { class: "destination-nom", text: p.title }), h("span", { class: "element-sous", text: p.text })]),
-        ]);
-      }),
-    );
-  }
-
-  /** The folders of another locker, by their path. @param {TransferTarget} target */
-  foldersOf(target) {
-    const byParent = (/** @type {string | null} */ parent) => target.folders.filter((f) => f.parent === parent);
-    const out = [{ value: "", label: t("folder.root") }];
-    /** @param {string | null} parent @param {string} path @param {number} depth */
-    const walk = (parent, path, depth) => {
-      if (depth > 32) return;
-      for (const f of byParent(parent)) {
-        const label = path ? `${path}${SEPARATOR}${f.name}` : f.name;
-        out.push({ value: f.id, label });
-        walk(f.id, label, depth + 1);
+  /**
+   * A locker, then its folders, depth first.
+   * @param {Locker} locker @param {string | null} here  Where the choice is already (`""`: the root), when it is one place.
+   * @returns {Place[]}
+   */
+  placesOf(locker, here) {
+    const trees = /** @type {import("./folders.js").Trees} */ (this.trees);
+    const same = locker.id === this.from;
+    const target = this.targetOf(locker.id);
+    if (!same && !target) return [];
+    const { text, off } = target ? this.about(target) : { text: t("move.sameLocker"), off: false };
+    /** @param {string | null} folder */
+    const current = (folder) => same && here === (folder ?? "");
+    /** @type {Place[]} */
+    const out = [{ locker: locker.id, folder: null, parent: null, name: locker.name, path: [locker.name], personal: locker.personal, text: current(null) ? t("move.here") : text, off: off || current(null) }];
+    if (off) return out;
+    const all = same ? trees.all(locker.id) : (target?.folders ?? []);
+    /** A folder does not go under itself. */
+    const moving = same ? this.folder?.id : undefined;
+    /** @param {string | null} parent @param {string[]} path */
+    const walk = (parent, path) => {
+      if (path.length > 33) return;
+      for (const f of all) {
+        if (f.parent !== parent || f.id === moving) continue;
+        const at = [...path, f.name];
+        out.push({ locker: locker.id, folder: f.id, parent, name: f.name, path: at, personal: locker.personal, text: current(f.id) ? t("move.here") : "", off: current(f.id) });
+        walk(f.id, at);
       }
     };
-    walk(null, "", 0);
+    walk(null, [locker.name]);
     return out;
+  }
+
+  /** @param {string} locker @returns {TransferTarget | null}  `null`: the locker they are in. */
+  targetOf(locker) {
+    return this.preview.targets.find((x) => x.locker === locker) ?? null;
   }
 
   /** What the choice means, and the button that does it. */
   draw() {
-    const target = this.chosen?.target ?? null;
+    const place = this.picker.chosen;
+    const target = place && this.targetOf(place.locker);
     const { go, stay } = target ? this.split(target) : { go: this.entries, stay: [] };
-    byId("deplacer-champ-dossier").hidden = !target || this.folder.options.length === 0;
+    byId("deplacer-vers").textContent = place ? t("move.to", { path: place.path.join(SEPARATOR) }) : t("move.choose");
     /** @type {string[]} */
     const says = [];
     /** @type {string[]} */
     const warns = [];
+    if (this.folder) says.push(t("folder.moveFolderText"));
     if (target) {
       if (target.gains.length) says.push(tp("move.gains", go.length, { people: people(target.gains) }));
       says.push(t("move.oldVersions", { locker: this.lockerName }));
@@ -295,7 +302,7 @@ export class TransferDialog {
     byId("deplacer-consequence").hidden = says.length === 0;
     byId("deplacer-alerte").textContent = warns.join(" ");
     byId("deplacer-alerte").hidden = warns.length === 0;
-    this.go.disabled = !this.chosen;
+    this.go.disabled = !place;
     this.go.hidden = false;
     this.go.textContent = target?.gains.length ? (go.length > 1 ? tp("move.shareMany", go.length) : t("move.share")) : t("folder.move");
     byId("deplacer-fermer").textContent = t("common.cancel");
@@ -307,22 +314,22 @@ export class TransferDialog {
     byId("deplacer-progres").hidden = !on;
     this.go.disabled = on;
     /** @type {HTMLButtonElement} */ (byId("deplacer-fermer")).disabled = on;
-    /** @type {HTMLFieldSetElement} */ (byId("deplacer-choix")).disabled = on;
+    this.picker.lock(on);
   }
 
   async run() {
-    const place = this.chosen;
+    const place = this.picker.chosen;
     if (!place) return;
-    const from = this.entries[0].locker;
+    const from = this.from;
     showError(this.error, null);
-    const target = place.target;
+    const target = this.targetOf(place.locker);
     if (target && this.stale) {
       await this.askAgain(this.staleWhy);
       return;
     }
     if (target) {
       const go = this.split(target).go;
-      const folder = this.folder.value || null;
+      const folder = place.folder;
       byId("deplacer-progres-texte").textContent = t("move.running", { locker: target.name });
       this.busy(true);
       try {
@@ -356,6 +363,14 @@ export class TransferDialog {
     // Within a locker, only the folder changes: nothing is written again.
     this.busy(true);
     try {
+      if (this.folder) {
+        await api.moveFolder(from, this.folder.id, place.folder);
+        this.busy(false);
+        this.dialog.close();
+        announce(t("folder.moved"));
+        await this.hooks.onFolderMoved();
+        return;
+      }
       for (const e of this.entries) await api.moveSecret({ locker: from, id: e.id }, place.folder);
       this.busy(false);
       const one = this.entries.length === 1 ? this.entries[0].id : null;
@@ -392,7 +407,8 @@ export class TransferDialog {
     const titles = new Map(this.entries.map((e) => [e.id, e.title]));
     byId("deplacer-titre").textContent = `${tp("move.movedCount", moved.length)}, ${tp("move.leftCount", left.length)}`;
     byId("deplacer-choix").hidden = true;
-    for (const id of ["deplacer-consequence", "deplacer-alerte"]) byId(id).hidden = true;
+    byId("deplacer-effet").hidden = true;
+    byId("deplacer-depuis").hidden = true;
     const report = byId("deplacer-bilan");
     report.hidden = false;
     report.replaceChildren(
