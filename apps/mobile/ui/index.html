@@ -338,6 +338,25 @@
     </form>
   </main>
 
+  <!-- The TOTP code of a secret that has none: the key the site gives. -->
+  <main id="ecran-totp" class="ecran" hidden>
+    <form id="form-totp" class="formulaire" novalidate>
+      <div class="pile">
+        <header class="barre">
+          <button data-i18n-attr="aria-label:common.cancel" id="totp-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+        </header>
+        <h1 data-i18n="detail.addTotp" class="grand-titre">Ajouter un code TOTP</h1>
+        <p id="totp-texte" class="secondaire"></p>
+        <label class="champ"><span data-i18n="totp.key">Clé secrète ou adresse otpauth</span><input id="totp-cle" class="saisie mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4096" aria-describedby="totp-aide">
+          <small data-i18n="totp.keyHelp" id="totp-aide">Le site la donne sous son code QR, souvent sous le nom « saisie manuelle ».</small></label>
+        <p class="erreur" hidden></p>
+      </div>
+      <div class="bas">
+        <button data-i18n="totp.add" class="bouton bouton-principal" type="submit">Ajouter le code</button>
+      </div>
+    </form>
+  </main>
+
   <!-- Settings: the fingerprint, autofill and the vaults, one group each. -->
   <main id="ecran-reglages" class="ecran" hidden>
     <header class="barre">
@@ -464,6 +483,13 @@
           <div><span id="detail-secret-libelle" class="libelle"></span><span id="detail-mdp" class="valeur mono">••••••••••••</span></div>
           <button id="detail-afficher" class="bouton bouton-icone" type="button" aria-pressed="false"><svg class="icone"><use href="#i-oeil"/></svg></button>
         </div>
+        <!-- The code the core computes, and a ring that empties until it changes. -->
+        <div id="detail-ligne-totp" class="ligne-champ" hidden>
+          <div><span data-i18n="kind.totp" class="libelle">Code TOTP</span><span class="totp"><span id="detail-totp" class="valeur mono totp-code"></span>
+            <svg class="totp-anneau" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle id="detail-totp-arc" cx="12" cy="12" r="9" pathLength="1"/></svg>
+            <span id="detail-totp-reste" class="secondaire" aria-hidden="true"></span></span></div>
+          <button data-i18n-attr="aria-label:detail.copyTotp" id="detail-copier-totp" class="bouton bouton-icone" type="button" aria-label="Copier le code TOTP"><svg class="icone"><use href="#i-copier"/></svg></button>
+        </div>
         <div id="detail-ligne-site" class="ligne-champ">
           <div><span data-i18n="add.url" class="libelle">Adresse</span><span id="detail-hotes" class="valeur"></span></div>
         </div>
@@ -479,6 +505,7 @@
       </section>
       <div class="bas">
         <button id="detail-copier-mdp" class="bouton bouton-principal" type="button"><svg class="icone"><use href="#i-copier"/></svg><span id="detail-copier-texte"></span></button>
+        <button data-i18n="detail.addTotp" id="detail-ajouter-totp" class="bouton bouton-secondaire" type="button" hidden>Ajouter un code TOTP</button>
         <button data-i18n="common.move" id="detail-deplacer" class="bouton bouton-secondaire" type="button">Déplacer…</button>
       </div>
     </div>

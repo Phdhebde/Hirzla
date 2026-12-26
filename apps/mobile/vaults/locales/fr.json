@@ -19,6 +19,8 @@
   "invalid.search_too_long": "Recherche trop longue.",
   "invalid.title_required": "Le titre est obligatoire.",
   "invalid.too_long": "Valeur trop longue.",
+  "invalid.totp": "Cette clé n'est pas reconnue. Collez l'adresse « otpauth://totp/… » ou la clé secrète donnée par le site.",
+  "invalid.totp_present": "Ce secret a déjà un code TOTP. Remplacez-le depuis un poste.",
   "invalid.url_too_long": "Adresse trop longue.",
   "prompt.add_text": "Posez votre doigt pour lier le coffre à ce téléphone.",
   "prompt.add_title": "Ajouter l'empreinte",

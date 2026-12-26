@@ -25,6 +25,13 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
+### Android
+
+- **Codes TOTP** (HIR-98, ADR 0078). La fiche d'un secret montre le code à usage unique, le temps
+  qui lui reste et un bouton pour le copier. « Ajouter un code TOTP » accepte la clé ou l'adresse
+  `otpauth://` donnée par le site. Remplacer ou retirer un code se fait depuis un poste.
+- Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la
