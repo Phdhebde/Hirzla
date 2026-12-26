@@ -160,7 +160,15 @@ le premier du § 8 et complètent les § 3, § 5 et § 7.
   dans les réglages. Elle est large : macOS laisse alors Hirzla commander ces applications, pas
   seulement y écrire. Hirzla ne s'en sert que pour ce qui est décrit ici.
 - La vue web gagne une commande, `auto_type_permission`, qui fait poser la question du système
-  pour l'application trouvée. Elle ne peut pas y répondre.
+  pour l'application trouvée et ouvre la page des réglages où l'accord se donne, à une adresse
+  écrite dans le code. Elle ne peut pas y répondre.
+- **La question seule ne suffit pas** (essai du 2026-12-26, journal de macOS 27.3). macOS se tait
+  après un refus récent. Il a aussi écarté la demande limitée à une application (« notEntitled »),
+  sans doute parce que la version d'essai n'a pas de signature de développeur. L'accord vaut alors
+  pour toutes les applications, et le parcours le dit. Depuis la 27.3, la rubrique s'appelle
+  « Ignorer les protections du système et des apps », avant « Accessibilité ».
+- macOS lie l'accord à la signature. Une version d'essai, signée sans certificat, le perd donc à
+  chaque installation.
 - Sous macOS, Hirzla se met en retrait en se **masquant** : réduire sa fenêtre ne rend pas le
   clavier à l'application précédente.
 - **Un navigateur est toujours annoncé**, sur tous les systèmes, case « Ne plus m'avertir »

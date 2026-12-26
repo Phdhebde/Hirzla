@@ -509,11 +509,13 @@ pub fn auto_type_confirm<R: Runtime>(
     Ok(())
 }
 
-/// Has macOS ask the user to allow Hirzla on the application [`auto_type_prepare`] found. The
-/// answer comes later, in a window of the system.
+/// Has macOS ask the user to allow Hirzla on the application [`auto_type_prepare`] found, and
+/// opens the page of its settings where that is given. The question alone is not enough: macOS
+/// keeps quiet after a recent refusal, and does not offer one application at a time to a
+/// program without a developer signature. The answer comes later, in a window of the system.
 ///
 /// # Errors
-/// [`DesktopError::Invalid`] if no typing is pending.
+/// [`DesktopError::Invalid`] if no typing is pending, or if the settings cannot be opened.
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn auto_type_permission(state: State<'_>) -> Result<(), DesktopError> {
     let pending = guard(&state.pending_auto_type);
@@ -521,6 +523,8 @@ pub fn auto_type_permission(state: State<'_>) -> Result<(), DesktopError> {
         .as_ref()
         .ok_or(DesktopError::Invalid("autotype.nothing_pending"))?;
     let _ = auto_type_allowed(&pending.window, true);
+    #[cfg(target_os = "macos")]
+    crate::browser::open_control_settings()?;
     Ok(())
 }
 

@@ -143,7 +143,7 @@ export class AutoType {
     this.busy = true;
     try {
       if (!byId("saisie-etape-autorisation").hidden) {
-        // The system asks in a window of its own; the user starts again once it is given.
+        // The settings of the system open; the user starts again once the consent is given.
         await api.autoTypePermission();
         this.dialog.close();
       } else if (byId("saisie-etape-avertissement").hidden) {
