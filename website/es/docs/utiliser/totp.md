@@ -17,7 +17,21 @@ sellada en la bóveda: solo se muestra el código. Disponible desde la versión 
 3. Pegue la clave o la dirección en **Autenticación en dos pasos (TOTP)** y haga clic en **Guardar**.
 4. Dé al sitio el código que aparece en la ficha para terminar la activación.
 
-Hirzla no lee códigos QR: use siempre la introducción manual.
+En un ordenador, Hirzla no lee códigos QR: use la introducción manual.
+
+## Leer el código QR con un teléfono Android { #lire-le-qr-code-avec-android }
+
+Esta función llega con la versión siguiente a la 2.5.0.
+
+1. Abra la cámara del teléfono y apunte al código QR que muestra el ordenador.
+2. Toque el enlace propuesto y elija **Hirzla**. Si hay otra aplicación de autenticación
+   instalada, Android pregunta cuál abrir.
+3. Abra su bóveda y elija el inicio de sesión que recibe el código, o **Crear un secreto nuevo**.
+4. Dé al sitio el código mostrado para terminar la activación.
+
+Hirzla olvida el código QR a los dos minutos si no se ha usado. Si el inicio de sesión ya tiene un
+código, Hirzla pregunta antes de reemplazarlo. Las aprobaciones por notificación de Microsoft
+Authenticator no son códigos TOTP: Hirzla no las sustituye.
 
 ## Crear un código TOTP independiente { #creer-un-code-totp-seul }
 

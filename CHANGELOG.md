@@ -30,6 +30,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - **Codes TOTP** (HIR-98, ADR 0078). La fiche d'un secret montre le code à usage unique, le temps
   qui lui reste et un bouton pour le copier. « Ajouter un code TOTP » accepte la clé ou l'adresse
   `otpauth://` donnée par le site. Remplacer ou retirer un code se fait depuis un poste.
+- **Lire le code QR d'un site** (HIR-99, ADR 0106). Visez-le avec l'appareil photo et choisissez
+  Hirzla : il propose les identifiants proches, une recherche ou un nouveau secret, et demande
+  avant de remplacer un code. La clé n'entre pas dans l'interface web et est oubliée après deux
+  minutes. L'export de Google Authenticator n'est pas encore lu.
 - Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
 
 ## [2.5.0] — 2026-12-24

@@ -20,7 +20,22 @@ versiegelt: Nur der Code wird angezeigt. Verfügbar seit Version 1.1.0.
 4. Geben Sie der Website den in der Detailansicht angezeigten Code ein, um die Aktivierung
    abzuschließen.
 
-Hirzla liest keine QR-Codes: Verwenden Sie immer die manuelle Eingabe.
+Auf einem Computer liest Hirzla keine QR-Codes: Verwenden Sie die manuelle Eingabe.
+
+## QR-Code mit einem Android-Telefon lesen { #lire-le-qr-code-avec-android }
+
+Diese Funktion kommt mit der Version nach 2.5.0.
+
+1. Öffnen Sie die Kamera des Telefons und richten Sie sie auf den QR-Code am Computer.
+2. Tippen Sie auf den vorgeschlagenen Link und wählen Sie **Hirzla**. Ist eine andere
+   Authentifizierungs-App installiert, fragt Android, welche geöffnet werden soll.
+3. Öffnen Sie Ihren Tresor und wählen Sie die Anmeldung, die den Code erhält, oder **Neues
+   Geheimnis erstellen**.
+4. Geben Sie der Website den angezeigten Code ein, um die Aktivierung abzuschließen.
+
+Hirzla vergisst den QR-Code nach zwei Minuten, wenn er nicht verwendet wurde. Hat die Anmeldung
+bereits einen Code, fragt Hirzla vor dem Ersetzen. Die Freigaben per Benachrichtigung von Microsoft
+Authenticator sind keine TOTP-Codes: Hirzla übernimmt sie nicht.
 
 ## Eigenständigen TOTP-Code erstellen { #creer-un-code-totp-seul }
 

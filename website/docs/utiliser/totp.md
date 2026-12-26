@@ -19,7 +19,22 @@ scellée dans le coffre : seul le code s'affiche. Disponible depuis la version 1
    **Enregistrer**.
 4. Donnez au site le code affiché sur la fiche pour terminer l'activation.
 
-Hirzla ne lit pas les QR codes : utilisez toujours la saisie manuelle.
+Sur un ordinateur, Hirzla ne lit pas les QR codes : utilisez la saisie manuelle.
+
+## Lire le QR code avec un téléphone Android { #lire-le-qr-code-avec-android }
+
+Cette fonction arrive avec la version qui suit la 2.5.0.
+
+1. Ouvrez l'appareil photo du téléphone et visez le QR code affiché sur l'ordinateur.
+2. Touchez le lien proposé, puis choisissez **Hirzla**. Si une autre application
+   d'authentification est installée, Android demande laquelle ouvrir.
+3. Ouvrez votre coffre, puis choisissez l'identifiant qui reçoit le code, ou **Créer un nouveau
+   secret**.
+4. Donnez au site le code affiché pour terminer l'activation.
+
+Hirzla oublie le QR code après deux minutes s'il n'a pas servi. Si l'identifiant a déjà un code,
+Hirzla demande avant de le remplacer. Les approbations par notification de Microsoft Authenticator
+ne sont pas des codes TOTP : Hirzla ne les reprend pas.
 
 ## Créer un code TOTP seul
 
