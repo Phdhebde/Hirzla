@@ -41,6 +41,7 @@ fn list(c: &mut Core, trash: bool) -> Vec<ListEntry> {
         .handle(Request::List {
             query: None,
             include_trash: trash,
+            logins: false,
         })
         .unwrap()
     {

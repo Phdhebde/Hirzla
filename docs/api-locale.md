@@ -17,7 +17,8 @@ l'ADR 0078 ; les clés d'accès (version 14, § 23) par l'ADR 0079 ; la lecture 
 modification des adresses et des étiquettes (version 15, § 24) par l'ADR 0082 ; plusieurs
 coffres par appareil (version 16, § 25) par l'ADR 0085 (accepté) ; les liaisons d'application
 d'un secret (version 21, § 29) par l'ADR 0092 § 3 (accepté) ; le déplacement d'un secret vers un
-autre casier (version 23, § 30) par l'ADR 0103 (accepté).
+autre casier (version 23, § 30) par l'ADR 0103 (accepté) ; les autres identifiants d'un secret
+(version 24, § 31) par l'ADR 0107 (accepté).
 
 Code : `crates/hirzla-core` (`proto`, `transport`, `auth`, `service`, `daemon`, `client`,
 `registry`),
@@ -241,6 +242,7 @@ Les tampons de trame et les textes décodés sont effacés à leur libération d
 | Valeur de champ | `tstr` (≤ 1 Mio ; le coffre applique ses propres limites par champ), `bool` pour le favori |
 | Sélecteur | `{1: casier, 2: secret}` **ou** `{3: titre}` (exactement l'un des deux) |
 | Liaison d'application (v21) | `{1: plateforme uint, 2: identifiant tstr, 3: empreinte bstr(32)}` : l'`AppLink` de `format.md` § 8.3, voir § 29 |
+| Autre identifiant (v24) | `{1: valeur tstr (1 à 1 024 octets), 2?: étiquette tstr (1 à 128 octets)}` : le `Login` de `format.md` § 8.3, voir § 31 |
 | Type de secret | `uint` de `format.md` § 8.1 ; création possible en v1 : 1 mot de passe, 5 note. Les connexions (7, 8) et les clés SSH (2) se créent par la version 6 (§ 17) |
 | Origine (v2) | `tstr` (1 à 2 048 octets) : origine web sérialisée `https://hôte[:port]`, voir § 6.1 |
 
@@ -256,15 +258,15 @@ secret non purgé (corbeille comprise).
 | 2 | `Init` | absent | `{1: mot de passe maître, 2?: {1: m_kib, 2: t, 3: p}}` | — (le coffre est créé **et ouvert**) |
 | 3 | `Unlock` | verrouillé | `{1: mot de passe maître}` | — |
 | 4 | `Lock` | non | — | — |
-| 5 | `List` | ouvert | `{1?: recherche, 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier]}` |
+| 5 | `List` | ouvert | `{1?: recherche, 2?: inclure la corbeille}` ; en v24 aussi `3?: rendre les autres identifiants` (§ 31) | `{1: [entrée], 2: [casier]}` |
 | 6 | `Read` | ouvert | `{1: sélecteur, 2: champ}` | `{1: valeur}` |
 | 7 | `Create` | ouvert | `{1?: casier, 2: type, 3: {champ: valeur}, 4?: [url], 5?: [étiquette]}` | `{1: casier, 2: secret}` |
-| 8 | `Update` | ouvert | `{1: sélecteur, 2?: {champ: valeur}, 3?: [champ à effacer]}` ; en v15 aussi `4?: [url à ajouter], 5?: [url à retirer], 6?: [étiquette à ajouter], 7?: [étiquette à retirer]` (§ 24) ; en v21 aussi `8?: [liaison à ajouter], 9?: [liaison à retirer]` (§ 29) | — |
+| 8 | `Update` | ouvert | `{1: sélecteur, 2?: {champ: valeur}, 3?: [champ à effacer]}` ; en v15 aussi `4?: [url à ajouter], 5?: [url à retirer], 6?: [étiquette à ajouter], 7?: [étiquette à retirer]` (§ 24) ; en v21 aussi `8?: [liaison à ajouter], 9?: [liaison à retirer]` (§ 29) ; en v24 aussi `10?` et `11?` (§ 31) | — |
 | 9 | `Delete` | ouvert | `{1: sélecteur, 2?: purger}` | — |
 | 10 | `Generate` | non | `{1: longueur 8..128, 2: classes}` | `{1: mot de passe}` |
 | 11 | `Shutdown` | non | — | — (le noyau verrouille, répond, puis s'arrête) |
-| 12 | `Match` (v2) | ouvert | `{1: origine}` | `{1: [entrée]}` |
-| 13 | `Fill` (v2) | ouvert | `{1: casier, 2: secret, 3: origine}` | `{1?: identifiant, 2: mot de passe}` |
+| 12 | `Match` (v2) | ouvert | `{1: origine}` ; en v24 aussi `2?` (§ 31) | `{1: [entrée]}` |
+| 13 | `Fill` (v2) | ouvert | `{1: casier, 2: secret, 3: origine}` ; en v24 aussi `4?` (§ 31) | `{1?: identifiant, 2: mot de passe}` |
 | 14 | `GenerateWith` (v7) | non | réglages du générateur (§ 6.2) | `{1: valeur, 2: entropie en millibits, 3?: taille de l'ensemble}` |
 | 15 | `ReadSets` (v15) | ouvert | `{1: sélecteur}` | `{1: [url], 2: [étiquette]}` (§ 24) |
 | 16 | `VaultInfo` (v16) | présent | — | `{1: vault_id, 2?: mode, 3?: serveur}` (§ 25.4) |
@@ -274,6 +276,7 @@ secret non purgé (corbeille comprise).
 | 20 | `MatchApp` (v21) | ouvert | `{1: liaison}` | `{1: [entrée]}` (§ 29) |
 | 21 | `FillApp` (v21) | ouvert | `{1: casier, 2: secret, 3: liaison}` | `{1?: identifiant, 2: mot de passe}` (§ 29) |
 | 22 | `ReadApps` (v21) | ouvert | `{1: sélecteur}` | `{1: [liaison]}` (§ 29) |
+| 23 | `ReadLogins` (v24) | ouvert | `{1: sélecteur}` | `{1?: [autre identifiant]}` (§ 31) |
 
 Détails :
 
@@ -522,7 +525,8 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **23** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- Version actuelle : **24** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 24 ajoute `ReadLogins` (23) et les clés d'opérations existantes qui portent ou demandent les autres identifiants d'un secret (§ 31, ADR 0107). Un client n'envoie la version 24 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`, et le client garde l'identifiant principal seul.
 - La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
 - La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
 - La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
@@ -560,6 +564,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 | `get NOM \| --id ID [--champ C] [--stdout]` | `List` (résolution), `Read`, `Status` |
 | `set NOM [--identifiant U] [--url U]… [--tag T]… [--note] [--generer [N]]` | `List`, (`Generate`), `Create` ou `Update` |
 | `set NOM [--url U]… [--tag T]… [--retirer-url U]… [--retirer-tag T]…` (secret existant, v15 ; sans `--identifiant` ni `--generer`, la valeur n'est pas redemandée) | `List`, `ReadSets`, `Update` |
+| `get NOM --champ identifiants`, `set NOM [--autre-identifiant U]… [--retirer-identifiant U]…` (v24, § 31) | `List`, `ReadLogins`, `Update` |
 | `rm NOM \| --id ID [--purger]` | `List`, `Delete` |
 | `gen [TAILLE] [--mode M \| --profil P] [réglages] [--stdout]` | `GenerateWith`, `Status` |
 | `status`, `stop` | `Status` ; `Shutdown` |
@@ -3323,3 +3328,53 @@ l'appareil ; le noyau n'écrit pas encore ce journal.
 - Vers une arrivée où des membres gagnent la lecture, la commande les nomme et demande une
   confirmation ; `--oui` la donne d'avance.
 - `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List`).
+
+## 31. Autres identifiants d'un secret (version 24)
+
+Décision : ADR 0107 (accepté). Format : `format.md` § 8.3 (ensemble `logins`, `Login`, format v7)
+et § 10 (clé 13 de l'index). Ticket : HIR-106. Code : `crates/hirzla-core/src/proto.rs`,
+`service.rs`.
+
+Un secret de type mot de passe garde son **identifiant principal** (champ 10) et peut en porter
+d'autres, pour le même compte : `{1: valeur, 2?: étiquette}`. Une valeur ou une étiquette vide ou
+trop longue, une clé inconnue, une liste vide ou un doublon dans une liste sont `Malformed`.
+
+### 31.1 Opérations
+
+| Code | Nom | Ajout de la version 24 |
+| --- | --- | --- |
+| 5 | `List` | `3?: bool` : rendre les autres identifiants |
+| 8 | `Update` | `10?: [identifiant à ajouter], 11?: [identifiant à retirer]` |
+| 12 | `Match` | `2?: bool` : rendre les autres identifiants |
+| 13 | `Fill` | `4?: tstr` : l'identifiant voulu (1 à 1 024 octets) |
+| 19 | `CreateIn` | `7?: [identifiant]` |
+| 20 | `MatchApp` | `2?: bool`, comme `Match` |
+| 21 | `FillApp` | `4?: tstr`, comme `Fill` |
+| 23 | `ReadLogins` | nouvelle : `{1: sélecteur}` → `{1?: [identifiant]}`, clé absente s'il n'y en a pas |
+
+1. **Entrée de liste** — elle gagne la clé `10?: [identifiant]`, absente s'il n'y en a pas. Le noyau
+   ne la donne que si la requête la demande : un client plus ancien ne la reçoit jamais.
+2. **Ordre et doublons** — partout, les identifiants montrés selon `format.md` § 8.3 : chaque
+   valeur une fois, jamais celle du principal, dans l'ordre canonique.
+3. **Recherche** — `List` cherche aussi dans les valeurs, pas dans les étiquettes, quelle que soit
+   la version de la requête.
+4. **`Match`, `MatchApp`** — mêmes secrets qu'avant. Demander les identifiants n'élargit pas le
+   choix : l'hôte ou l'application doit toujours correspondre exactement.
+5. **`Fill`, `FillApp`** — l'identifiant voulu est comparé, octet pour octet, au principal et aux
+   autres identifiants du secret. S'il n'y est pas : `NotFound`, la même réponse que pour un secret
+   qui ne correspond pas à l'origine. La réponse porte alors cet identifiant à la place du
+   principal. Le noyau n'écrit jamais dans une page une valeur que le secret ne contient pas.
+6. **`Update`** — les clés 10 et 11 s'appliquent dans la même version du secret que les champs.
+   Changer de principal : champ 10 écrit, nouveau principal retiré des autres, ancien ajouté. Le
+   coffre refuse (`InvalidInput`) une valeur déjà présente, celle du principal, plus de 8
+   identifiants ou un autre type de secret. Un retrait demande la valeur **et** l'étiquette rendues
+   par `ReadLogins`. Un identifiant ajouté et retiré dans la même requête : `InvalidInput`.
+   Le premier identifiant écrit monte le fichier du coffre en v7 (`format.md` § 5.3).
+7. **Profils** — complet : tout. Navigateur : `Match` et `Fill` avec leurs nouvelles clés ; `CreateIn`
+   seulement sans la clé 7 ; `ReadLogins` et `Update` refusés (`Unauthorized`).
+8. **Casiers partagés** — mêmes règles, sur la copie du serveur, avec les droits habituels.
+
+### 31.2 Journal
+
+`event=request op=read_logins result=<ok|nom>`, comme les autres opérations générales : jamais un
+identifiant, une étiquette ni leur nombre.

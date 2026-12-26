@@ -657,6 +657,7 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
             for i in asked {
                 let request = Request::Match {
                     origin: origin.clone(),
+                    logins: false,
                 };
                 match vaults[i].link.call(&request) {
                     Ok(Reply::Matches(entries)) => {
@@ -702,7 +703,12 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
             Err(e) => client_error(&e),
         },
         HostRequest::Fill { origin, locker, id } => {
-            match core.call(&Request::Fill { locker, id, origin }) {
+            match core.call(&Request::Fill {
+                locker,
+                id,
+                origin,
+                login: None,
+            }) {
                 Ok(Reply::Filled { username, password }) => {
                     let mut w = Writer::with_capacity(
                         64 + encoded_len(password.len())
@@ -753,6 +759,7 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
                     fields,
                     urls,
                     tags: vec![],
+                    logins: Vec::new(),
                 },
                 None => Request::Create {
                     locker: None,

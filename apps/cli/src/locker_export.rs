@@ -30,6 +30,7 @@ fn resolve_locker(c: &mut Client, typed: &str) -> Result<Id16, String> {
         .call(&Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })
         .map_err(|e| messages::client(&e))?
     {

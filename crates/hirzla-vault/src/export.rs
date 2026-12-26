@@ -28,15 +28,18 @@ use crate::error::{ExportRefusal, VaultError};
 use crate::model::{Dot, Id16, Stamp};
 use crate::pad;
 use crate::secret::{
-    self, apply_edit, chunk_count, AttachmentRef, CustomField, Field, FieldValue, SecretEdit,
-    SecretLink, SecretType, SetKind, SetValue, CHUNK_LEN, MAX_ATTACHMENT, MAX_CUSTOM,
+    self, apply_edit, chunk_count, AttachmentRef, CustomField, Field, FieldValue, Login,
+    SecretEdit, SecretLink, SecretType, SetKind, SetValue, CHUNK_LEN, MAX_ATTACHMENT, MAX_CUSTOM,
 };
 use crate::vault::{nfc, seal_padded, unseal_padded};
 
 /// Magic text of an export file.
 pub const MAGIC: &str = "hirzla-export";
-/// Version of the export format written and read by this build.
+/// Version of an export in which no secret has several logins.
 pub const VERSION: u64 = 1;
+/// Version of an export with at least one such secret (§ 16.3, ADR 0107): an earlier build
+/// refuses the file instead of dropping them.
+pub const VERSION_LOGINS: u64 = 2;
 /// Largest export file, in bytes (256 MiB).
 pub const MAX_FILE: usize = 256 * 1024 * 1024;
 /// Largest encoded manifest, before padding (64 MiB).
@@ -126,6 +129,8 @@ pub struct ExportSecret {
     pub links: Vec<(Field, u32)>,
     /// Text sets: tags, URLs, hosts.
     pub sets: Vec<(SetKind, Vec<Zeroizing<String>>)>,
+    /// Other logins, in the order of their canonical encoding (key 6 of `sets`).
+    pub logins: Vec<Login>,
     /// Custom fields, in order.
     pub custom: Vec<CustomField>,
     /// Ranks of its attachments in [`ExportContent::attachments`].
@@ -222,11 +227,15 @@ fn export_key(
     Ok(kdf::derive_key(&s, export_id, KdfLabel::LockerExport)?)
 }
 
-fn aad_manifest(export_id: &Id16, chunks: u64) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+fn aad_manifest(
+    export_id: &Id16,
+    version: u64,
+    chunks: u64,
+) -> Result<Zeroizing<Vec<u8>>, VaultError> {
     Ok(cbor::encode(&Value::map(vec![
         (1, Value::text("hirzla/v1/locker-export")),
         (2, Value::bytes(export_id)),
-        (3, Value::Uint(VERSION)),
+        (3, Value::Uint(version)),
         (4, Value::Uint(chunks)),
     ]))?)
 }
@@ -292,11 +301,15 @@ fn secret_value(s: &ExportSecret) -> Result<Value, VaultError> {
             ),
         ));
     }
-    if !s.sets.is_empty() {
-        let mut sets = Vec::with_capacity(s.sets.len());
+    if !s.sets.is_empty() || !s.logins.is_empty() {
+        let mut sets = Vec::with_capacity(s.sets.len() + 1);
         for (k, items) in &s.sets {
             let values = cbor::sorted(items.iter().map(|t| Value::text(t)).collect())?;
             sets.push((Value::Uint(*k as u64), Value::Array(values)));
+        }
+        if !s.logins.is_empty() {
+            let values = cbor::sorted(s.logins.iter().map(Login::to_value).collect())?;
+            sets.push((Value::Uint(SetKind::Logins as u64), Value::Array(values)));
         }
         e.push((4, Value::Map(sets)));
     }
@@ -394,6 +407,7 @@ fn decode_secret(
     rank: usize,
     secrets: usize,
     attachments: usize,
+    version: u64,
 ) -> Result<ExportSecret, VaultError> {
     let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7]).map_err(malformed)?;
     let n = uint(f.req(1).map_err(malformed)?).map_err(malformed)?;
@@ -441,6 +455,7 @@ fn decode_secret(
     }
 
     let mut sets = Vec::new();
+    let mut logins = Vec::new();
     if let Some(sv) = f.opt(4) {
         let Value::Map(sm) = sv else {
             return Err(refuse(ExportRefusal::Malformed));
@@ -451,6 +466,10 @@ fn decode_secret(
         for (k, val) in sm {
             let kind = SetKind::from_u64(uint(k).map_err(malformed)?)
                 .ok_or_else(|| refuse(ExportRefusal::Malformed))?;
+            if kind == SetKind::Logins && version >= VERSION_LOGINS {
+                logins = secret::logins_from_value(val).map_err(malformed)?;
+                continue;
+            }
             let (len, max) = secret::text_set_bounds(secret_type, kind)
                 .ok_or_else(|| refuse(ExportRefusal::Malformed))?;
             let items = array_max(val, max).map_err(malformed)?;
@@ -514,6 +533,7 @@ fn decode_secret(
         fields,
         links,
         sets,
+        logins,
         custom,
         attachments: ranks,
         folder,
@@ -528,7 +548,7 @@ struct Manifest {
     attachments: Vec<AttachmentEntry>,
 }
 
-fn decode_manifest(bytes: &[u8]) -> Result<Manifest, VaultError> {
+fn decode_manifest(bytes: &[u8], version: u64) -> Result<Manifest, VaultError> {
     let v = cbor::decode(bytes).map_err(malformed)?;
     let f = Fields::new(&v, &[1, 2, 3, 4]).map_err(malformed)?;
     let created_ms = uint(f.req(1).map_err(malformed)?).map_err(malformed)?;
@@ -577,7 +597,13 @@ fn decode_manifest(bytes: &[u8]) -> Result<Manifest, VaultError> {
     let sec_items = array_max(f.req(3).map_err(malformed)?, MAX_SECRETS).map_err(malformed)?;
     let mut secrets = Vec::with_capacity(sec_items.len());
     for (rank, s) in sec_items.iter().enumerate() {
-        secrets.push(decode_secret(s, rank, sec_items.len(), attachments.len())?);
+        secrets.push(decode_secret(
+            s,
+            rank,
+            sec_items.len(),
+            attachments.len(),
+            version,
+        )?);
     }
     // Every attachment belongs to at least one secret: a writer never adds an orphan.
     let mut cited = vec![false; attachments.len()];
@@ -730,6 +756,7 @@ pub(crate) fn edit_for(
     attachments: Vec<AttachmentRef>,
 ) -> SecretEdit {
     let mut edit = SecretEdit {
+        copied: true,
         set: s.fields.clone(),
         set_custom: s.custom.iter().map(|c| (None, c.clone())).collect(),
         ..SecretEdit::default()
@@ -741,6 +768,9 @@ pub(crate) fn edit_for(
         for t in items {
             edit.add.push((*k, SetValue::Text(t.clone())));
         }
+    }
+    for l in &s.logins {
+        edit.add.push((SetKind::Logins, SetValue::Login(l.clone())));
     }
     for a in attachments {
         edit.add
@@ -755,6 +785,7 @@ pub(crate) fn edit_for(
 
 /// The clear header of an export file, read before any derivation.
 struct Header<'a> {
+    version: u64,
     export_id: Id16,
     params: PasswordParams,
     manifest: &'a [u8],
@@ -769,7 +800,8 @@ fn decode_header(v: &Value) -> Result<Header<'_>, VaultError> {
     if f.opt(1).and_then(|m| text_max(m, 64).ok()) != Some(MAGIC) {
         return Err(refuse(ExportRefusal::NotExport));
     }
-    if uint(f.req(2).map_err(malformed)?).map_err(malformed)? != VERSION {
+    let version = uint(f.req(2).map_err(malformed)?).map_err(malformed)?;
+    if !matches!(version, VERSION | VERSION_LOGINS) {
         return Err(refuse(ExportRefusal::Unsupported));
     }
     let export_id: Id16 = fixed(f.req(3).map_err(malformed)?).map_err(malformed)?;
@@ -791,6 +823,7 @@ fn decode_header(v: &Value) -> Result<Header<'_>, VaultError> {
         bytes_max(c, max_chunk_box()).map_err(malformed)?;
     }
     Ok(Header {
+        version,
         export_id,
         params,
         manifest,
@@ -817,6 +850,11 @@ pub fn seal(
     let sizes = check_content(content)?;
     let total_chunks: u64 = sizes.iter().map(|(_, c)| c).sum();
 
+    let version = if content.secrets.iter().any(|s| !s.logins.is_empty()) {
+        VERSION_LOGINS
+    } else {
+        VERSION
+    };
     let params = PasswordParams::generate(cost.m_kib, cost.t, cost.p)?;
     let export_id: Id16 = random_array()?;
     let key = export_key(password, &params, &export_id)?;
@@ -846,11 +884,12 @@ pub fn seal(
     if manifest.len() > MAX_MANIFEST {
         return Err(too_large);
     }
-    let manifest_box = seal_padded(&key, &aad_manifest(&export_id, total_chunks)?, &manifest)?;
+    let aad = aad_manifest(&export_id, version, total_chunks)?;
+    let manifest_box = seal_padded(&key, &aad, &manifest)?;
     drop(manifest);
     let file = Value::map(vec![
         (1, Value::text(MAGIC)),
-        (2, Value::Uint(VERSION)),
+        (2, Value::Uint(version)),
         (3, Value::bytes(&export_id)),
         (
             4,
@@ -893,11 +932,11 @@ pub fn open(bytes: &[u8], password: &str) -> Result<ExportContent, VaultError> {
     let chunk_total = header.chunks.len() as u64;
     let manifest_bytes = unseal_padded(
         &key,
-        &aad_manifest(&header.export_id, chunk_total)?,
+        &aad_manifest(&header.export_id, header.version, chunk_total)?,
         header.manifest,
     )
     .map_err(|_| refuse(ExportRefusal::WrongKey))?;
-    let manifest = decode_manifest(&manifest_bytes)?;
+    let manifest = decode_manifest(&manifest_bytes, header.version)?;
     drop(manifest_bytes);
     let expected: u64 = manifest.attachments.iter().map(|a| a.chunks).sum();
     if expected != chunk_total {
@@ -953,7 +992,7 @@ pub fn decode_for_fuzzing(data: &[u8]) {
     if let Ok(v) = cbor::decode(data) {
         let _ = decode_header(&v);
     }
-    if let Ok(m) = decode_manifest(data) {
+    if let Ok(m) = decode_manifest(data, VERSION_LOGINS) {
         let sizes: Vec<(u64, u64)> = m.attachments.iter().map(|a| (a.size, a.chunks)).collect();
         for s in &m.secrets {
             let _ = check_secret(s, &sizes);

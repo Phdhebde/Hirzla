@@ -156,6 +156,8 @@ pub(super) fn set(p: &Parsed) -> Result<Command, String> {
         tags: p.all("--tag"),
         remove_urls: p.all("--retirer-url"),
         remove_tags: p.all("--retirer-tag"),
+        logins: p.all("--autre-identifiant"),
+        remove_logins: p.all("--retirer-identifiant"),
         note: p.has("--note"),
         generate,
         locker: p.one("--casier")?,

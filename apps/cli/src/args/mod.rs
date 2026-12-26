@@ -350,6 +350,8 @@ pub enum Command {
         tags: Vec<String>,
         remove_urls: Vec<String>,
         remove_tags: Vec<String>,
+        logins: Vec<String>,
+        remove_logins: Vec<String>,
         note: bool,
         generate: Option<u32>,
         locker: Option<String>,

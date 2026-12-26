@@ -11,7 +11,8 @@ use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::cbor::{self, array_max, boolean, fixed, text_max, uint, uint_in, Fields, Value};
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{
-    is_valid_app_id, AppLink, AppPlatform, Field, SecretType, MAX_APP_ID, MAX_APP_LINKS,
+    is_valid_app_id, AppLink, AppPlatform, Field, Login, SecretType, MAX_APP_ID, MAX_APP_LINKS,
+    MAX_LOGIN, MAX_MERGED_LOGINS,
 };
 use zeroize::Zeroizing;
 
@@ -20,14 +21,14 @@ use crate::folders::proto::{folder_from, folder_value, WireFolder, MAX_ITEMS as 
 use crate::generator::{self, Estimate, Generated, Spec};
 
 /// Latest version of the protocol spoken by this build.
-pub const PROTOCOL_VERSION: u64 = 23;
+pub const PROTOCOL_VERSION: u64 = 24;
 /// Versions this build accepts for the general operations. Versions 3 to 6 and 9 to 14
 /// belong to families of operations with their own code ranges. Version 18 carries the
 /// organisation policy (operations 200 to 205, `crate::org`). Version 20 adds the refusal
 /// [`ErrorCode::PasswordTooShort`]. Version 21 carries the application links of a secret.
 /// Version 22 reads the whole organisation policy (operation 206). Version 23 moves secrets to
-/// another locker (operations 210 and 211).
-pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+/// another locker (operations 210 and 211). Version 24 carries the other logins of a secret.
+pub const SUPPORTED_VERSIONS: &[u64] = &[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 /// First version in which `Update` adds and removes URLs and tags (ADR 0082).
 pub const SETS_VERSION: u64 = 15;
 /// First version that knows `VaultInfo` (ADR 0085).
@@ -39,6 +40,10 @@ pub const TARGETS_VERSION: u64 = 19;
 /// First version that knows the application links of a secret: `MatchApp`, `FillApp`,
 /// `ReadApps`, and the links `Update` adds and removes (ADR 0092 § 3, § 29).
 pub const APPS_VERSION: u64 = 21;
+/// First version that knows the other logins of a secret: `ReadLogins`, those `Update` and
+/// `CreateIn` write, those `List`, `Match` and `MatchApp` give on request, and the one `Fill`
+/// and `FillApp` are asked for (ADR 0107, § 31).
+pub const LOGINS_VERSION: u64 = 24;
 /// Longest server address in a `VaultInfo` reply, in bytes (`docs/format.md` § 5.5).
 pub const MAX_SERVER_ADDRESS: usize = 2048;
 /// Largest frame accepted, in bytes (length prefix excluded).
@@ -175,6 +180,8 @@ crate::proto::wire::wire_enum! {
         FillApp = 21 => "fill_app",
         /// Application links of one secret (version 21, § 29).
         ReadApps = 22 => "read_apps",
+        /// Other logins of one secret (version 24, § 31).
+        ReadLogins = 23 => "read_logins",
         /// Ask the desktop application to bring its window to the front (version 8, ADR 0071).
         ShowApp = 130 => "show_app",
         /// The desktop application asks whether its window was called for (version 8, ADR 0071).
@@ -198,6 +205,7 @@ impl Op {
             Op::VaultErase => ERASE_VERSION,
             Op::SaveTargets | Op::CreateIn => TARGETS_VERSION,
             Op::MatchApp | Op::FillApp | Op::ReadApps => APPS_VERSION,
+            Op::ReadLogins => LOGINS_VERSION,
             _ => 1,
         }
     }
@@ -374,6 +382,8 @@ pub enum Request {
         query: Option<Zeroizing<String>>,
         /// Include secrets in the trash.
         include_trash: bool,
+        /// Give the other logins of each secret too (version 24).
+        logins: bool,
     },
     /// Read one field of one secret.
     Read {
@@ -409,6 +419,8 @@ pub enum Request {
         urls: Vec<Zeroizing<String>>,
         /// Tags.
         tags: Vec<Zeroizing<String>>,
+        /// Other logins (version 24).
+        logins: Vec<Login>,
     },
     /// Lockers a secret may be created in, with their folders (version 19).
     SaveTargets,
@@ -420,7 +432,8 @@ pub enum Request {
         set: Vec<(Field, ApiValue)>,
         /// Fields to clear.
         clear: Vec<Field>,
-        /// URLs and tags (version 15) and application links (version 21) to add or remove.
+        /// URLs and tags (version 15), application links (version 21) and other logins
+        /// (version 24) to add or remove.
         sets: SetChanges,
     },
     /// URLs and tags of one secret (version 15).
@@ -448,6 +461,8 @@ pub enum Request {
     Match {
         /// Serialised web origin, `https://host[:port]` (`docs/api-locale.md` § 6.1).
         origin: String,
+        /// Give the other logins of each secret too (version 24).
+        logins: bool,
     },
     /// User name and password of one secret, if `origin` is exactly one of its hosts (v2).
     Fill {
@@ -457,6 +472,8 @@ pub enum Request {
         id: Id16,
         /// Serialised web origin.
         origin: String,
+        /// The login wanted, among those of the secret; the main one when absent (version 24).
+        login: Option<Zeroizing<String>>,
     },
     /// Generate from full settings; needs no vault (v7).
     GenerateWith {
@@ -489,6 +506,8 @@ pub enum Request {
     MatchApp {
         /// The application that shows the form.
         app: AppLink,
+        /// Give the other logins of each secret too (version 24).
+        logins: bool,
     },
     /// User name and password of one secret, if it is linked to exactly `app` (v21).
     FillApp {
@@ -498,6 +517,13 @@ pub enum Request {
         id: Id16,
         /// The application that shows the form.
         app: AppLink,
+        /// The login wanted, among those of the secret; the main one when absent (version 24).
+        login: Option<Zeroizing<String>>,
+    },
+    /// Other logins of one secret (v24).
+    ReadLogins {
+        /// The secret.
+        selector: Selector,
     },
     /// Application links of one secret (v21).
     ReadApps {
@@ -540,8 +566,8 @@ impl Typed {
     }
 }
 
-/// URLs and tags (version 15, ADR 0082) and application links (version 21, ADR 0092) added
-/// to or removed from a secret by `Update`. Each list holds distinct elements; an element is
+/// URLs and tags (version 15, ADR 0082), application links (version 21, ADR 0092) and other
+/// logins (version 24, ADR 0107) added to or removed from a secret by `Update`. Each list holds distinct elements; an element is
 /// never both added and removed.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct SetChanges {
@@ -557,6 +583,10 @@ pub struct SetChanges {
     pub add_apps: Vec<AppLink>,
     /// Application links to remove (version 21).
     pub remove_apps: Vec<AppLink>,
+    /// Other logins to add (version 24).
+    pub add_logins: Vec<Login>,
+    /// Other logins to remove, value and label (version 24).
+    pub remove_logins: Vec<Login>,
 }
 
 impl SetChanges {
@@ -568,6 +598,13 @@ impl SetChanges {
             && self.add_tags.is_empty()
             && self.remove_tags.is_empty()
             && !self.has_apps()
+            && !self.has_logins()
+    }
+
+    /// Whether another login is added or removed: the request then needs [`LOGINS_VERSION`].
+    #[must_use]
+    pub fn has_logins(&self) -> bool {
+        !self.add_logins.is_empty() || !self.remove_logins.is_empty()
     }
 
     /// Whether an application link is added or removed: the request then needs
@@ -656,6 +693,7 @@ impl Request {
             Request::MatchApp { .. } => Op::MatchApp,
             Request::FillApp { .. } => Op::FillApp,
             Request::ReadApps { .. } => Op::ReadApps,
+            Request::ReadLogins { .. } => Op::ReadLogins,
         }
     }
 
@@ -702,6 +740,7 @@ impl Request {
             Request::List {
                 query,
                 include_trash,
+                logins,
             } => {
                 let mut m = Vec::new();
                 if let Some(q) = query {
@@ -709,6 +748,9 @@ impl Request {
                 }
                 if *include_trash {
                     m.push((2, Value::Bool(true)));
+                }
+                if *logins {
+                    m.push((3, Value::Bool(true)));
                 }
                 Some(Value::map(m))
             }
@@ -744,6 +786,7 @@ impl Request {
                 fields,
                 urls,
                 tags,
+                logins,
             } => {
                 let mut m = vec![(1, Value::bytes(locker))];
                 if let Some(f) = folder {
@@ -756,6 +799,9 @@ impl Request {
                 }
                 if !tags.is_empty() {
                     m.push((6, texts(tags)));
+                }
+                if !logins.is_empty() {
+                    m.push((7, logins_value(logins)));
                 }
                 Some(Value::map(m))
             }
@@ -793,17 +839,29 @@ impl Request {
                         ));
                     }
                 }
+                for (k, list) in [(10, &sets.add_logins), (11, &sets.remove_logins)] {
+                    if !list.is_empty() {
+                        m.push((k, logins_value(list)));
+                    }
+                }
                 Some(Value::map(m))
             }
-            Request::ReadSets { selector } | Request::ReadApps { selector } => {
-                Some(Value::map(vec![(1, selector.to_value())]))
+            Request::ReadSets { selector }
+            | Request::ReadApps { selector }
+            | Request::ReadLogins { selector } => Some(Value::map(vec![(1, selector.to_value())])),
+            Request::MatchApp { app, logins } => {
+                let mut m = vec![(1, app.to_value())];
+                if *logins {
+                    m.push((2, Value::Bool(true)));
+                }
+                Some(Value::map(m))
             }
-            Request::MatchApp { app } => Some(Value::map(vec![(1, app.to_value())])),
-            Request::FillApp { locker, id, app } => Some(Value::map(vec![
-                (1, Value::bytes(locker)),
-                (2, Value::bytes(id)),
-                (3, app.to_value()),
-            ])),
+            Request::FillApp {
+                locker,
+                id,
+                app,
+                login,
+            } => Some(fill_args(locker, id, app.to_value(), login.as_ref())),
             Request::Delete { selector, purge } => {
                 let mut m = vec![(1, selector.to_value())];
                 if *purge {
@@ -815,22 +873,36 @@ impl Request {
                 (1, Value::Uint(u64::from(*length))),
                 (2, Value::Uint(*classes)),
             ])),
-            Request::Match { origin } => Some(Value::map(vec![(1, Value::text(origin))])),
-            Request::Fill { locker, id, origin } => Some(Value::map(vec![
-                (1, Value::bytes(locker)),
-                (2, Value::bytes(id)),
-                (3, Value::text(origin)),
-            ])),
+            Request::Match { origin, logins } => {
+                let mut m = vec![(1, Value::text(origin))];
+                if *logins {
+                    m.push((2, Value::Bool(true)));
+                }
+                Some(Value::map(m))
+            }
+            Request::Fill {
+                locker,
+                id,
+                origin,
+                login,
+            } => Some(fill_args(locker, id, Value::text(origin), login.as_ref())),
             Request::GenerateWith { spec } => Some(spec_value(spec)),
         }
     }
 
-    /// The first protocol version that knows this request: [`Op::min_version`], or for an
-    /// `Update`, [`APPS_VERSION`] if it adds or removes application links, else
+    /// The first protocol version that knows this request: [`Op::min_version`],
+    /// [`LOGINS_VERSION`] if it names or asks for other logins (§ 31), or for an `Update`, [`APPS_VERSION`] if it adds or removes application links, else
     /// [`SETS_VERSION`] if it adds or removes URLs or tags.
     #[must_use]
     pub fn min_version(&self) -> u64 {
         match self {
+            Request::List { logins: true, .. }
+            | Request::Match { logins: true, .. }
+            | Request::MatchApp { logins: true, .. }
+            | Request::Fill { login: Some(_), .. }
+            | Request::FillApp { login: Some(_), .. } => LOGINS_VERSION,
+            Request::CreateIn { logins, .. } if !logins.is_empty() => LOGINS_VERSION,
+            Request::Update { sets, .. } if sets.has_logins() => LOGINS_VERSION,
             Request::Update { sets, .. } if sets.has_apps() => APPS_VERSION,
             Request::Update { sets, .. } if !sets.is_empty() => SETS_VERSION,
             _ => self.op().min_version(),
@@ -934,12 +1006,13 @@ impl Request {
                 })
             }
             Op::List => {
-                let f = fields(args()?, &[1, 2])?;
+                let f = fields(args()?, since(version, LOGINS_VERSION, &[1, 2, 3], &[1, 2]))?;
                 let query = f.opt(1).map(|q| text(q, MAX_QUERY)).transpose()?;
                 let include_trash = opt_bool(f.opt(2))?;
                 Ok(Request::List {
                     query,
                     include_trash,
+                    logins: opt_bool(f.opt(3))?,
                 })
             }
             Op::Read => {
@@ -966,7 +1039,8 @@ impl Request {
                 })
             }
             Op::CreateIn => {
-                let f = fields(args()?, &[1, 2, 3, 4, 5, 6])?;
+                let keys: &[u64] = &[1, 2, 3, 4, 5, 6, 7];
+                let f = fields(args()?, since(version, LOGINS_VERSION, keys, &keys[..6]))?;
                 let locker = id16(f.req(1).map_err(|_| ErrorCode::Malformed)?)?;
                 let folder = f.opt(2).map(id16).transpose()?;
                 let t = f.req(3).and_then(uint).map_err(|_| ErrorCode::Malformed)?;
@@ -974,6 +1048,7 @@ impl Request {
                 let fields = field_values(f.req(4).map_err(|_| ErrorCode::Malformed)?)?;
                 let urls = f.opt(5).map(text_list).transpose()?.unwrap_or_default();
                 let tags = f.opt(6).map(text_list).transpose()?.unwrap_or_default();
+                let logins = f.opt(7).map(login_list).transpose()?.unwrap_or_default();
                 Ok(Request::CreateIn {
                     locker,
                     folder,
@@ -981,10 +1056,13 @@ impl Request {
                     fields,
                     urls,
                     tags,
+                    logins,
                 })
             }
             Op::Update => {
-                let keys: &[u64] = if version >= APPS_VERSION {
+                let keys: &[u64] = if version >= LOGINS_VERSION {
+                    &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+                } else if version >= APPS_VERSION {
                     &[1, 2, 3, 4, 5, 6, 7, 8, 9]
                 } else if version >= SETS_VERSION {
                     &[1, 2, 3, 4, 5, 6, 7]
@@ -1021,6 +1099,12 @@ impl Request {
                         .transpose()
                         .map(Option::unwrap_or_default)
                 };
+                let logins = |k| {
+                    f.opt(k)
+                        .map(login_list)
+                        .transpose()
+                        .map(Option::unwrap_or_default)
+                };
                 let sets = SetChanges {
                     add_urls: list(4)?,
                     remove_urls: list(5)?,
@@ -1028,6 +1112,8 @@ impl Request {
                     remove_tags: list(7)?,
                     add_apps: apps(8)?,
                     remove_apps: apps(9)?,
+                    add_logins: logins(10)?,
+                    remove_logins: logins(11)?,
                 };
                 if set.is_empty() && clear.is_empty() && sets.is_empty() {
                     return Err(ErrorCode::InvalidInput);
@@ -1041,6 +1127,10 @@ impl Request {
                 if both(&sets.add_urls, &sets.remove_urls)
                     || both(&sets.add_tags, &sets.remove_tags)
                     || sets.add_apps.iter().any(|a| sets.remove_apps.contains(a))
+                    || sets
+                        .add_logins
+                        .iter()
+                        .any(|l| sets.remove_logins.contains(l))
                 {
                     return Err(ErrorCode::InvalidInput);
                 }
@@ -1083,33 +1173,49 @@ impl Request {
                 spec: spec_from(args()?)?,
             }),
             Op::Match => {
-                let f = fields(args()?, &[1])?;
+                let f = fields(args()?, since(version, LOGINS_VERSION, &[1, 2], &[1]))?;
                 Ok(Request::Match {
                     origin: origin(f.req(1).map_err(|_| ErrorCode::Malformed)?)?,
+                    logins: opt_bool(f.opt(2))?,
                 })
             }
             Op::Fill => {
-                let f = fields(args()?, &[1, 2, 3])?;
+                let f = fields(
+                    args()?,
+                    since(version, LOGINS_VERSION, &[1, 2, 3, 4], &[1, 2, 3]),
+                )?;
                 let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
                 Ok(Request::Fill {
                     locker: id16(req(1)?)?,
                     id: id16(req(2)?)?,
                     origin: origin(req(3)?)?,
+                    login: f.opt(4).map(login_text).transpose()?,
                 })
             }
             Op::MatchApp => {
-                let f = fields(args()?, &[1])?;
+                let f = fields(args()?, since(version, LOGINS_VERSION, &[1, 2], &[1]))?;
                 Ok(Request::MatchApp {
                     app: app_link(f.req(1).map_err(|_| ErrorCode::Malformed)?)?,
+                    logins: opt_bool(f.opt(2))?,
                 })
             }
             Op::FillApp => {
-                let f = fields(args()?, &[1, 2, 3])?;
+                let f = fields(
+                    args()?,
+                    since(version, LOGINS_VERSION, &[1, 2, 3, 4], &[1, 2, 3]),
+                )?;
                 let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
                 Ok(Request::FillApp {
                     locker: id16(req(1)?)?,
                     id: id16(req(2)?)?,
                     app: app_link(req(3)?)?,
+                    login: f.opt(4).map(login_text).transpose()?,
+                })
+            }
+            Op::ReadLogins => {
+                let f = fields(args()?, &[1])?;
+                Ok(Request::ReadLogins {
+                    selector: Selector::from_value(f.req(1).map_err(|_| ErrorCode::Malformed)?)?,
                 })
             }
             Op::ReadApps => {
@@ -1196,6 +1302,8 @@ pub struct ListEntry {
     pub favorite: bool,
     /// State: 0 active, 1 in the trash.
     pub state: u64,
+    /// Other logins (version 24): empty unless the request asked for them.
+    pub logins: Vec<Login>,
 }
 
 /// A locker in a listing.
@@ -1261,6 +1369,8 @@ pub enum Reply {
     SaveTargets(Vec<SaveTarget>),
     /// Application links of a secret (v21).
     Apps(Vec<AppLink>),
+    /// Other logins of a secret (v24).
+    Logins(Vec<Login>),
 }
 
 /// A locker a secret may be created in, with its active folders (§ 28).
@@ -1293,6 +1403,7 @@ impl std::fmt::Debug for Reply {
             Reply::VaultInfo(_) => "Reply::VaultInfo",
             Reply::SaveTargets(_) => "Reply::SaveTargets",
             Reply::Apps(_) => "Reply::Apps",
+            Reply::Logins(_) => "Reply::Logins",
         })
     }
 }
@@ -1385,11 +1496,15 @@ fn entry_value(e: &ListEntry) -> Value {
     ));
     m.push((8, Value::Bool(e.favorite)));
     m.push((9, Value::Uint(e.state)));
+    if !e.logins.is_empty() {
+        m.push((10, logins_value(&e.logins)));
+    }
     Value::map(m)
 }
 
-fn entry_from(v: &Value) -> Result<ListEntry, ErrorCode> {
-    let f = fields(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9])?;
+fn entry_from(v: &Value, version: u64) -> Result<ListEntry, ErrorCode> {
+    let keys: &[u64] = &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    let f = fields(v, since(version, LOGINS_VERSION, keys, &keys[..9]))?;
     let req = |k| f.req(k).map_err(|_| ErrorCode::Malformed);
     let hosts = array_max(req(6)?, MAX_ITEMS)
         .map_err(|_| ErrorCode::Malformed)?
@@ -1410,6 +1525,7 @@ fn entry_from(v: &Value) -> Result<ListEntry, ErrorCode> {
         tags: text_list(req(7)?)?,
         favorite: boolean(req(8)?).map_err(|_| ErrorCode::Malformed)?,
         state: uint_in(req(9)?, 0..=1).map_err(|_| ErrorCode::Malformed)?,
+        logins: f.opt(10).map(login_list).transpose()?.unwrap_or_default(),
     })
 }
 
@@ -1491,6 +1607,10 @@ impl Reply {
                 }
                 Some(Value::map(m))
             }
+            Reply::Logins(logins) => {
+                let list = (!logins.is_empty()).then(|| (1, logins_value(logins)));
+                Some(Value::map(list.into_iter().collect()))
+            }
             Reply::Apps(apps) => Some(Value::map(vec![(
                 1,
                 Value::Array(apps.iter().map(AppLink::to_value).collect()),
@@ -1520,6 +1640,12 @@ impl Reply {
     /// The first protocol version that knows this reply.
     fn min_version(&self) -> u64 {
         match self {
+            Reply::List { entries, .. } | Reply::Matches(entries)
+                if entries.iter().any(|e| !e.logins.is_empty()) =>
+            {
+                LOGINS_VERSION
+            }
+            Reply::Logins(_) => LOGINS_VERSION,
             Reply::Matches(_) | Reply::Filled { .. } => 2,
             Reply::GeneratedWith(_) => 7,
             Reply::Flag(_) => 8,
@@ -1671,7 +1797,7 @@ impl Reply {
                     let entries = array_max(req(1)?, MAX_ENTRIES)
                         .map_err(|_| ErrorCode::Malformed)?
                         .iter()
-                        .map(entry_from)
+                        .map(|e| entry_from(e, r.version))
                         .collect::<Result<_, _>>()?;
                     let lockers = array_max(req(2)?, MAX_ENTRIES)
                         .map_err(|_| ErrorCode::Malformed)?
@@ -1754,6 +1880,13 @@ impl Reply {
                         },
                     })
                 }
+                Op::ReadLogins => {
+                    let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
+                    Reply::Logins(match b.opt(1) {
+                        Some(l) => login_list(l)?,
+                        None => Vec::new(),
+                    })
+                }
                 Op::ReadApps => {
                     let b = fields(body.ok_or(ErrorCode::Malformed)?, &[1])?;
                     let items =
@@ -1772,7 +1905,7 @@ impl Reply {
                         array_max(b.req(1).map_err(|_| ErrorCode::Malformed)?, MAX_ENTRIES)
                             .map_err(|_| ErrorCode::Malformed)?
                             .iter()
-                            .map(entry_from)
+                            .map(|e| entry_from(e, r.version))
                             .collect::<Result<_, _>>()?,
                     )
                 }
@@ -2132,6 +2265,59 @@ fn app_link(v: &Value) -> Result<AppLink, ErrorCode> {
         id: id.to_owned(),
         fingerprint,
     })
+}
+
+/// `with` for a message of version `first` or later, `without` for an earlier one.
+fn since<'a>(version: u64, first: u64, with: &'a [u64], without: &'a [u64]) -> &'a [u64] {
+    if version >= first {
+        with
+    } else {
+        without
+    }
+}
+
+/// Arguments of `Fill` and `FillApp`: the target, and the login wanted (version 24).
+fn fill_args(locker: &Id16, id: &Id16, target: Value, login: Option<&Zeroizing<String>>) -> Value {
+    let mut m = vec![
+        (1, Value::bytes(locker)),
+        (2, Value::bytes(id)),
+        (3, target),
+    ];
+    if let Some(l) = login {
+        m.push((4, Value::text(l)));
+    }
+    Value::map(m)
+}
+
+fn logins_value(logins: &[Login]) -> Value {
+    Value::Array(logins.iter().map(Login::to_value).collect())
+}
+
+/// The login asked for by `Fill` and `FillApp`: 1 to 1,024 bytes.
+fn login_text(v: &Value) -> Result<Zeroizing<String>, ErrorCode> {
+    let t = text(v, MAX_LOGIN)?;
+    if t.is_empty() {
+        return Err(ErrorCode::Malformed);
+    }
+    Ok(t)
+}
+
+/// A list of other logins (version 24): 1 to [`MAX_MERGED_LOGINS`] distinct logins. The vault
+/// applies its own, smaller, limit to what is written.
+fn login_list(v: &Value) -> Result<Vec<Login>, ErrorCode> {
+    let items = array_max(v, MAX_MERGED_LOGINS).map_err(|_| ErrorCode::Malformed)?;
+    if items.is_empty() {
+        return Err(ErrorCode::Malformed);
+    }
+    let mut out: Vec<Login> = Vec::with_capacity(items.len());
+    for i in items {
+        let login = Login::from_value(i).map_err(|_| ErrorCode::Malformed)?;
+        if out.contains(&login) {
+            return Err(ErrorCode::Malformed);
+        }
+        out.push(login);
+    }
+    Ok(out)
 }
 
 /// A list of application links to add or remove (`Update`, version 21): 1 to

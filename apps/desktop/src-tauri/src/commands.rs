@@ -675,6 +675,7 @@ impl AppState {
         match self.call(&Request::List {
             query,
             include_trash: trash,
+            logins: false,
         })? {
             Reply::List { entries, lockers } => Ok(ListDto {
                 entries: entries.into_iter().map(Into::into).collect(),

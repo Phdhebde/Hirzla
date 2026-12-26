@@ -401,7 +401,9 @@ impl Replica {
             .collect()
     }
 
-    /// Reseals a secret under the current epoch (§ 8.4): same entries, same stamps.
+    /// Reseals a secret under the current epoch (§ 8.4): same entries, same stamps. A merge
+    /// that holds more logins than a reader takes cannot be copied as it is: it is written as
+    /// an ordinary version, brought back to the logins shown (`format.md` § 8.3).
     ///
     /// # Errors
     /// [`SyncError::NotFound`] or [`SyncError::NoCurrentEpoch`].
@@ -411,7 +413,7 @@ impl Replica {
         let mut parents = v.heads.clone();
         parents.sort_unstable();
         body.parents = parents;
-        body.reseal = true;
+        body.reseal = !body.bound_logins();
         let p = self.prepare()?;
         self.finish(p, None, KIND_SECRET_PUT, Some(body.to_value()?), None)
     }
