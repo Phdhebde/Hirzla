@@ -63,13 +63,24 @@ export class Sidebar {
     );
   }
 
-  /** The folders of the locker shown, each under the one that holds it. @param {string} locker @param {string | null} parent @param {number} depth @param {string | null} here @returns {HTMLElement[]} */
+  /**
+   * The folders of the locker shown, one level at a time: those of the locker, then those of each
+   * folder on the way to the one shown, itself included. The others say that they hold some.
+   *
+   * @param {string} locker @param {string | null} parent @param {number} depth @param {string | null} here
+   * @returns {HTMLElement[]}
+   */
   folders(locker, parent, depth, here) {
     if (depth > 32) return [];
-    return this.vault.trees.children(locker, parent).flatMap((f) => [
-      this.entry(null, f.name, this.vault.countIn(locker, f.id), VaultView.placeOf(locker, f.id), here, { depth: depth + 1 }),
-      ...this.folders(locker, f.id, depth + 1, here),
-    ]);
+    const { trees } = this.vault;
+    const shown = this.vault.folderFilter()?.folder;
+    const way = new Set(shown ? trees.chain(locker, shown).map((f) => f.id) : []);
+    return trees.children(locker, parent).flatMap((f) => {
+      const holds = trees.children(locker, f.id).length > 0;
+      const open = holds ? way.has(f.id) : undefined;
+      const line = this.entry(null, f.name, this.vault.countIn(locker, f.id), VaultView.placeOf(locker, f.id), here, { depth: depth + 1, open });
+      return open ? [line, ...this.folders(locker, f.id, depth + 1, here)] : [line];
+    });
   }
 
   /**
@@ -78,11 +89,12 @@ export class Sidebar {
    * @param {number} n
    * @param {string} filter
    * @param {string | null} here
-   * @param {{ said?: string, mark?: HTMLElement | null, depth?: number }} [more]
+   * @param {{ said?: string, mark?: HTMLElement | null, depth?: number, open?: boolean }} [more]  `open`: whether the folders it holds are shown; absent when it holds none.
    */
-  entry(iconName, name, n, filter, here, { said = "", mark = null, depth = 0 } = {}) {
+  entry(iconName, name, n, filter, here, { said = "", mark = null, depth = 0, open } = {}) {
     const b = h("button", { class: "nav-lieu", type: "button", title: name }, [
       iconName ? icon(iconName) : null,
+      open === undefined ? null : h("span", { class: "nav-ouvrir", "aria-hidden": "true" }, [icon(open ? "bas" : "chevron")]),
       h("span", { class: "nav-nom", text: name }),
       said ? h("span", { class: "visuellement-cache", text: said }) : null,
       mark,
@@ -90,6 +102,7 @@ export class Sidebar {
       h("span", { class: "visuellement-cache", text: tp("count.secrets", n) }),
     ]);
     if (depth) b.style.paddingLeft = `${26 + Math.min(depth, 4) * 14}px`;
+    if (open !== undefined) b.setAttribute("aria-expanded", String(open));
     b.addEventListener("click", () => this.hooks.place(filter));
     this.mark(b, here === filter);
     return h("li", {}, [b]);

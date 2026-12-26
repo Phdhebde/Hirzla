@@ -177,6 +177,9 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.waitForSelector("#vue-secrets.en-tableau #liste-secrets [aria-selected=true]");
   await p.keyboard.press("ArrowRight");
   await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Personnel");
+  // The sidebar unfolds one level: a folder of the locker, not what it holds.
+  const folded = await p.locator("#nav-casiers button[aria-expanded=false]:has-text('Finances')").count();
+  if (!folded || (await p.locator("#nav-casiers button:has-text('Comptes')").count())) errors.push(`${theme}: la barre latérale déplie plus d'un niveau`);
   // Three folders come first.
   for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowDown");
   await p.waitForSelector("#fiche-contenu:not([hidden])");
@@ -484,6 +487,13 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.waitForSelector("#apercu:not([hidden]) #apercu-renommer:not([hidden])");
   await shot(p, "15b-dossier", theme);
   await p.keyboard.press("ArrowRight");
+  await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Finances");
+  await p.waitForSelector("#nav-casiers button[aria-expanded=true][aria-current=page]:has-text('Finances')");
+  await p.click("#nav-casiers button:has-text('Comptes')");
+  await p.waitForSelector("#nav-casiers [aria-current=page]:has-text('Comptes')");
+  if (!(await p.locator("#nav-casiers button[aria-expanded=true]:has-text('Finances')").count())) errors.push(`${theme}: le dossier au-dessus se replie quand on entre dans le suivant`);
+  await shot(p, "15h-barre-laterale", theme);
+  await p.click("#nav-casiers button:has-text('Finances')");
   await p.waitForFunction(() => document.querySelector("#liste-titre").textContent === "Finances");
   await p.keyboard.press("ArrowLeft");
   await p.click("#apercu-deplacer");

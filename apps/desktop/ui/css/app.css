@@ -352,6 +352,9 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .nav-lieu:focus-visible { outline-offset: -2px; }
 .nav-lieu .icone { color: var(--hz-texte-secondaire); }
 .nav-lieu[aria-current="page"] .icone { color: var(--hz-texte); }
+/* In the indent, so that the names stay aligned. */
+.nav-ouvrir { flex: none; display: flex; width: 14px; margin: 0 -6px 0 -18px; }
+.nav-ouvrir .icone { width: 14px; height: 14px; }
 .nav-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-compte { flex: none; color: var(--hz-texte-secondaire); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .nav-alerte { color: var(--hz-alerte); }
