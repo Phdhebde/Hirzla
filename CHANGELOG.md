@@ -20,7 +20,8 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   passe. Le kit de recouvrement a sa propre page, rappelée dans la barre latérale tant qu'il n'est
   pas créé.
 - **Déplacer un secret vers un autre casier** (HIR-87, ADR 0103), un ou plusieurs à la fois. La
-  fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
+  fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider. Si les membres
+  du casier d'arrivée changent entre-temps, rien n'est déplacé et l'accord est redemandé (HIR-93).
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.

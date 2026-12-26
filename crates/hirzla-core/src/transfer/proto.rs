@@ -45,6 +45,9 @@ pub enum TransferRequest {
         to: Id16,
         /// Folder of the target locker; `None`: its root.
         folder: Option<Id16>,
+        /// Members the user was told will gain access, as the preview gave them. Anyone else
+        /// who would gain access refuses the whole request.
+        approved: Vec<ApprovedReader>,
     },
     /// `TransferPreview`.
     Preview {
@@ -83,6 +86,32 @@ pub struct Reader {
     pub fingerprint: String,
     /// Verified display name, if any.
     pub name: Option<String>,
+}
+
+/// A member the user accepted as a new reader of the secrets: the member and the key shown.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApprovedReader {
+    /// Member.
+    pub member: Id16,
+    /// Fingerprint of the member key.
+    pub fingerprint: String,
+}
+
+impl From<&Reader> for ApprovedReader {
+    fn from(r: &Reader) -> Self {
+        ApprovedReader {
+            member: r.member,
+            fingerprint: r.fingerprint.clone(),
+        }
+    }
+}
+
+impl ApprovedReader {
+    /// Whether this approval covers `reader`: same member, with the same key.
+    #[must_use]
+    pub fn covers(&self, reader: &Reader) -> bool {
+        self.member == reader.member && self.fingerprint == reader.fingerprint
+    }
 }
 
 /// A locker the secrets could go to.
@@ -165,6 +194,7 @@ impl TransferRequest {
                 secrets,
                 to,
                 folder,
+                approved,
             } => {
                 let mut e = vec![
                     (1, Value::bytes(from)),
@@ -174,6 +204,10 @@ impl TransferRequest {
                 if let Some(f) = folder {
                     e.push((4, Value::bytes(f)));
                 }
+                e.push((
+                    5,
+                    Value::Array(approved.iter().map(approved_value).collect()),
+                ));
                 Value::map(e)
             }
             TransferRequest::Preview { from, secrets } => {
@@ -211,12 +245,16 @@ impl TransferRequest {
         };
         Ok(match op {
             TransferOp::SecretTransfer => {
-                let f = m(Fields::new(args, &[1, 2, 3, 4]))?;
+                let f = m(Fields::new(args, &[1, 2, 3, 4, 5]))?;
                 TransferRequest::Transfer {
                     from: m(f.req(1).and_then(fixed::<16>))?,
                     secrets: secrets(&f)?,
                     to: m(f.req(3).and_then(fixed::<16>))?,
                     folder: m(f.opt(4).map(fixed::<16>).transpose())?,
+                    approved: m(array_max(m(f.req(5))?, MAX_LIST))?
+                        .iter()
+                        .map(|r| m(approved_from(r)))
+                        .collect::<Result<_, _>>()?,
                 }
             }
             TransferOp::TransferPreview => {
@@ -270,6 +308,21 @@ fn result_from(v: &Value) -> Result<(Id16, Outcome), ErrorCode> {
         _ => return Err(ErrorCode::Malformed),
     };
     Ok((m(f.req(1).and_then(fixed::<16>))?, outcome))
+}
+
+fn approved_value(r: &ApprovedReader) -> Value {
+    Value::map(vec![
+        (1, Value::bytes(&r.member)),
+        (2, Value::text(&r.fingerprint)),
+    ])
+}
+
+fn approved_from(v: &Value) -> Result<ApprovedReader, cbor::CborError> {
+    let f = Fields::new(v, &[1, 2])?;
+    Ok(ApprovedReader {
+        member: fixed::<16>(f.req(1)?)?,
+        fingerprint: text_max(f.req(2)?, MAX_TEXT)?.to_owned(),
+    })
 }
 
 fn reader_value(r: &Reader) -> Value {

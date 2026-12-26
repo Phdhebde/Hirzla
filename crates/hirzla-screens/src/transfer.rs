@@ -7,7 +7,7 @@ use hirzla_core::registry::id_hex as hex;
 use hirzla_core::server_mode::proto::ServerCode;
 use hirzla_core::transfer::proto as wire;
 use hirzla_vault::model::Id16;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 /// A folder of a locker the secrets could go to. No `Debug`: it holds the name.
@@ -27,6 +27,15 @@ pub struct Reader {
     fingerprint: String,
     /// Verified display name, if any.
     name: Option<String>,
+}
+
+/// A [`Reader`] the user accepted, sent back with the move.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Approved {
+    /// Member, in hexadecimal.
+    pub id: String,
+    /// Fingerprint shown in the preview.
+    pub fingerprint: String,
 }
 
 /// A locker the secrets could go to. No `Debug`: it holds names.

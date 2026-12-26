@@ -1,6 +1,6 @@
 # ADR 0103 — Déplacer un secret vers un autre casier
 
-- Statut : accepté (2026-12-25, décision du mainteneur)
+- Statut : accepté (2026-12-25, décision du mainteneur) ; § 4 amendé le 2026-12-25 (§ 4.1, HIR-93)
 - Date : 2026-12-25
 - Ticket : HIR-87
 - Prolonge : ADR 0076, § 4 (« déplacer un secret d'un casier à un autre […] reste hors de ce lot »)
@@ -94,6 +94,26 @@ Un déplacement vers un casier partagé change qui peut lire. Avant d'écrire, l
 Déplacer n'est pas révoquer (`roles.md`, « Limites à dire aux utilisateurs »). Aucun texte ne
 laisse croire le contraire.
 
+#### 4.1 L'accord porte sur ce qui a été montré (amendement du 2026-12-25, HIR-93)
+
+L'aperçu se calcule sans réseau, sur ce que le poste sait. Le déplacement, lui, synchronise
+d'abord. Un membre ajouté au casier d'arrivée entre les deux aurait donc lu le secret sans que
+l'utilisateur l'ait vu.
+
+- La demande porte la liste des membres montrés comme gagnant l'accès : identifiant et empreinte
+  de clé.
+- Après la synchronisation, avant toute copie, le noyau recalcule qui gagne l'accès. Si un membre
+  n'est pas dans la liste, ou y est avec une autre empreinte, il refuse **toute** la demande
+  (`ReadersChanged`) et n'écrit rien. Un membre en moins ne bloque pas.
+- L'interface montre alors la nouvelle liste et redemande l'accord.
+
+Le noyau contrôle, et non l'interface : une interface qui relirait l'aperçu juste avant
+d'envoyer garderait le même intervalle.
+
+**Ce qui reste.** Un membre ajouté après cette synchronisation, pendant l'envoi des copies ou
+plus tard, lit le secret, comme tout ce que contient le casier qu'il rejoint. Aucun contrôle sur
+ce poste ne peut l'empêcher.
+
 ### 5. Règle d'organisation
 
 Sortir un secret d'un casier partagé vers un casier où le poste est seul maître ressemble à un
@@ -112,7 +132,8 @@ l'ADR 0086, c'est un contrôle d'un client honnête : qui lit un secret peut le 
 Une opération nouvelle, `SecretTransfer`, dans une nouvelle version de l'API générale (23),
 profil complet seulement : ni l'extension ni l'agent n'y ont accès.
 
-- Demande : casier de départ, 1 à 100 secrets, casier d'arrivée, dossier d'arrivée optionnel.
+- Demande : casier de départ, 1 à 100 secrets, casier d'arrivée, dossier d'arrivée optionnel,
+  membres acceptés comme nouveaux lecteurs (§ 4.1).
 - Réponse, par secret : déplacé (avec son nouvel identifiant), copié mais original gardé, ou
   refusé (avec le code). Plus le nombre de liens entrants laissés tels quels.
 - Chaque secret a son propre résultat : un refus n'arrête pas les autres.

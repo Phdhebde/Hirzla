@@ -1342,8 +1342,21 @@ $("detail-deplacer").addEventListener("click", async () => {
     await deplacer(e, vers);
     return;
   }
-  const arrivee = arrivees.find((a) => a.locker === vers.locker);
-  if (arrivee && (await accepterDeplacement(e, vers, arrivee))) await changerCasier(e, vers);
+  let arrivee = arrivees.find((a) => a.locker === vers.locker);
+  let avis = "";
+  while (arrivee && (await accepterDeplacement(e, vers, arrivee, avis))) {
+    // Nothing was written: the members changed since they were shown. They are told again.
+    const change = await changerCasier(e, vers, arrivee.gains);
+    if (change === null) return;
+    avis = change;
+    try {
+      apercu = await invoke("transfer_preview", { from: e.locker, ids: [e.id] });
+    } catch (err) {
+      signaler(err);
+      return;
+    }
+    arrivee = apercu.targets.find((a) => a.locker === vers.locker);
+  }
 });
 
 /** The places of another locker; a single line that says why when it takes nothing.
@@ -1358,10 +1371,12 @@ function optionsArrivee(a) {
 const nomsLecteurs = (lecteurs) => lecteurs.map((l) => l.name ?? l.fingerprint.slice(0, 16)).join(", ");
 
 /** Who will read the secret and who already could, told before the move.
- * @param {Entree} e @param {Lieu} vers @param {Arrivee} arrivee @returns {Promise<boolean>} */
-async function accepterDeplacement(e, vers, { gains, loses }) {
+ * @param {Entree} e @param {Lieu} vers @param {Arrivee} arrivee
+ * @param {string} avis  Why it is asked again, if it is. @returns {Promise<boolean>} */
+async function accepterDeplacement(e, vers, { gains, loses }, avis) {
   if (gains.length === 0 && loses.length === 0) return true;
   const texte = [
+    avis,
     gains.length > 0 ? t("folder.moveGains", { names: nomsLecteurs(gains) }) : "",
     loses.length > 0 ? t("folder.moveLoses", { names: nomsLecteurs(loses) }) : "",
     t("folder.moveHistory", { locker: nomLieu({ locker: e.locker, folder: null }) }),
@@ -1373,16 +1388,21 @@ async function accepterDeplacement(e, vers, { gains, loses }) {
 }
 
 /** Moves a secret to another locker, where it is a new one: its sheet closes.
- * @param {Entree} e @param {Lieu} vers */
-async function changerCasier(e, vers) {
+ * @param {Entree} e @param {Lieu} vers @param {Lecteur[]} acceptes  Those told as gaining access.
+ * @returns {Promise<string | null>} Why the answer is to be asked again, if it is. */
+async function changerCasier(e, vers, acceptes) {
   const path = nomChemin(vers);
   /** @type {Deplacement} */
   let fait;
   try {
-    fait = await invoke("transfer_secrets", { from: e.locker, ids: [e.id], to: vers.locker, folder: vers.folder });
+    fait = await invoke("transfer_secrets", {
+      from: e.locker, ids: [e.id], to: vers.locker, folder: vers.folder,
+      approved: acceptes.map((l) => ({ id: l.id, fingerprint: l.fingerprint })),
+    });
   } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "readers_changed") return message(err);
     signaler(err);
-    return;
+    return null;
   }
   const { outcome, message: raison } = fait.results[0];
   if (outcome === "moved") {
@@ -1395,6 +1415,7 @@ async function changerCasier(e, vers) {
     annoncer(raison ?? "", 6000);
   }
   await chargerListe();
+  return null;
 }
 
 /** @param {Entree} e @param {Lieu} vers */

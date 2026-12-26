@@ -130,6 +130,7 @@
   "transfer.invalid_input": "No se puede mover: el secreto está en la papelera, o la carpeta de destino ya no existe.",
   "transfer.not_found": "Secreto o casillero no encontrado. Quizá se haya eliminado o movido desde otro dispositivo.",
   "transfer.policy_enforced": "La política de su organización prohíbe sacar un secreto de un casillero compartido.",
+  "transfer.readers_changed": "Los miembros del casillero de destino han cambiado: no se ha movido nada. Compruebe quién podrá leer y confirme de nuevo.",
   "transfer.unsupported": "Este secreto tiene un archivo adjunto: no puede entrar en un casillero compartido ni salir de él.",
   "usage": "Uso: hirzla-core [--socket PUNTO] [--vault ARCHIVO] [--vault-id HEX] [--provisional] [--log ARCHIVO] [--allow-exe EJECUTABLE]... [--allow-browser-exe EJECUTABLE]... [--auto-lock SEGUNDOS] [--hornn-issuer HEX --hornn-key ARCHIVO] [--client-signatures required|off] [--publisher-key ARCHIVO] [--client-manifest ARCHIVO]"
 }
