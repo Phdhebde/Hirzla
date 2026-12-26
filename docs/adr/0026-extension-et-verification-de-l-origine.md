@@ -1,7 +1,8 @@
 # ADR 0026 — Extension navigateur : geste, cadre principal et vérification de l'origine
 
 - Statut : accepté (2026-11-15, décision du mainteneur) ; § 1 amendé par l'ADR 0079 (mode
-  « Clés d'accès », désactivé par défaut)
+  « Clés d'accès ») et par l'ADR 0104 (mode « Signal dans les pages »), tous deux désactivés
+  par défaut
 - Date : 2026-11-15
 
 ## Contexte
