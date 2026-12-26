@@ -1477,7 +1477,7 @@ impl Vault {
     }
 
     /// Searches every locker's index, in memory: case-insensitive match on title, user name,
-    /// hosts and tags. Purged secrets are left out.
+    /// other logins (not their labels), hosts and tags. Purged secrets are left out.
     #[must_use]
     pub fn search(&self, query: &str) -> Vec<(Id16, IndexEntry)> {
         let q = query.to_lowercase();
@@ -1490,6 +1490,7 @@ impl Vault {
                 }
                 let matched = hit(&e.title)
                     || e.username.as_ref().is_some_and(|u| hit(u))
+                    || e.logins.iter().any(|l| hit(&l.value))
                     || e.hosts.iter().any(|h| hit(h))
                     || e.tags.iter().any(|t| hit(t));
                 if matched {
@@ -1976,5 +1977,7 @@ mod tests_bound;
 mod tests_folders;
 #[cfg(test)]
 mod tests_hardware;
+#[cfg(test)]
+mod tests_logins;
 #[cfg(test)]
 mod tests_transfer;

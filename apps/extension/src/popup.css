@@ -216,6 +216,14 @@ button.entry.chosen kbd { visibility: visible; }
 /* What a click on the row does, in the consent window. */
 .action { flex: none; padding: 4px 10px; border-radius: 6px; background: var(--hz-selection); font-size: 13px; }
 button.entry:is(:hover, :focus) .action { background: var(--hz-fond); }
+/* A secret with several logins: a small button beside its row unfolds the others. */
+li.several { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+li.several > .entry { flex: 1; width: auto; min-width: 0; }
+li.several > ul { flex: 1 0 100%; min-width: 0; margin: 0; padding-left: 20px; }
+li.several > ul .entry { min-height: 44px; }
+li.several > ul .mark { width: 26px; height: 26px; border-radius: 6px; font-size: 11px; }
+button.more { flex: none; min-width: 36px; min-height: 36px; padding: 0 6px; border-color: transparent; color: var(--hz-texte-secondaire); font-size: 13px; }
+button.more[aria-expanded="true"] { background: var(--hz-selection); color: var(--hz-texte); }
 .actions { padding-top: 6px; }
 #logins:not([hidden]) + .actions { padding-top: 10px; border-top: 1px solid var(--hz-bordure); }
 #logins .hint { padding: 6px 0; }
@@ -264,7 +272,10 @@ output { min-width: 3ch; text-align: right; font: 500 13px var(--hz-font-mono); 
 .secret code { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; user-select: all; }
 .digit { color: var(--hz-ouvert); }
 .symbol-char { color: var(--hz-scelle); }
-#passkeys p { margin: 0; }
+#passkeys p, #signal p { margin: 0; }
+/* Opened by the signal of a page: what confirms something does nothing for half a second. */
+body.held :is(.entry, #save-submit, #gen-use) { opacity: 0.5; cursor: default; }
+#offer h2 { margin: 0; font-size: 14px; color: var(--hz-texte); }
 footer {
   flex: none; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 14px;
   border-top: 1px solid var(--hz-bordure); color: var(--hz-texte-secondaire); font-size: 12px;

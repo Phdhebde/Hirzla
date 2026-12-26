@@ -4,10 +4,11 @@ Extension Firefox et Chromium (Chrome, Edge, Brave…), Manifest V3, reliée au 
 messagerie native. Elle remplit un identifiant **seulement** sur le domaine exact enregistré
 avec lui, **seulement** dans le document principal de la page, **seulement** quand vous le
 demandez. Elle ne stocke aucun secret et aucune clé. Décisions : ADR 0026 (architecture et
-vérification de l'origine) et ADR 0027 (encodage JSON de l'hôte), tous deux proposés.
+vérification de l'origine), ADR 0027 (encodage JSON de l'hôte), ADR 0079 (clés d'accès) et
+ADR 0104 (signal dans les pages).
 
 ```text
-page web ─(rien : ni script de contenu, ni message)─ extension
+page web ─(rien, tant que les deux modes facultatifs sont désactivés)─ extension
                                                      │ clic dans la fenêtre Hirzla
                                                      │ (activeTab, scripting)
 extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 (CBOR) ─ hirzla-core
@@ -16,7 +17,7 @@ extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 
 
 | Élément | Chemin | Rôle | Ce qu'il voit |
 | --- | --- | --- | --- |
-| Extension | `apps/extension/src` | Fenêtre (popup), injection dans la page à la demande | L'origine de l'onglet ; la liste des identifiants de cette origine (titre, nom d'utilisateur) ; le mot de passe choisi, le temps de le remettre à la page |
+| Extension | `apps/extension/src` | Fenêtre (popup), injection dans la page à la demande | L'origine de l'onglet ; la liste des identifiants de cette origine (titre, nom d'utilisateur, autres identifiants du même secret et leur étiquette) ; le mot de passe choisi, le temps de le remettre à la page |
 | Hôte natif | `apps/native-host` (`hirzla-native-host`) | Traduit le JSON en requêtes de l'API locale | La même chose, le temps d'une requête ; aucune clé, aucun état, aucun journal |
 | Noyau | `crates/hirzla-core` | Décide : origine `https` exacte, profil navigateur | Tout le coffre |
 
@@ -37,7 +38,9 @@ extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 
    l'enregistrer.
 6. **Clés d'accès** (`Alt+K`) : active ou désactive ce mode ; le navigateur demande alors son
    autorisation.
-7. **Verrouiller** (`Alt+L`) verrouille le coffre pour tous les clients.
+7. **Signal dans les pages** (`Alt+S`) : active ou désactive l'étiquette « Utiliser Hirzla »
+   près des champs de connexion (voir plus bas).
+8. **Verrouiller** (`Alt+L`) verrouille le coffre pour tous les clients.
 
 ## Règles de remplissage
 
@@ -46,13 +49,14 @@ fenêtre dit pourquoi.
 
 | Règle | Où elle est vérifiée |
 | --- | --- |
-| Geste de l'utilisateur : un clic dans la fenêtre de l'extension, interface du navigateur qu'aucune page ne peut dessiner ni cliquer | Extension (aucun script de contenu, aucun script d'arrière-plan : rien ne s'exécute sans ce clic) |
+| Geste de l'utilisateur : un clic dans la fenêtre de l'extension, interface du navigateur qu'aucune page ne peut dessiner ni cliquer | Extension (le signal, s'il est activé, ouvre seulement cette fenêtre : voir plus bas) |
 | La page est servie en `https` | Extension, hôte, noyau |
 | L'hôte de la page est **exactement** un hôte enregistré avec le secret (ni sous-domaine, ni domaine parent, ni « www. », ni ressemblance ; forme ASCII IDNA) | Noyau (`Match`, `Fill`, `docs/api-locale.md` § 6.1) |
 | L'origine est celle de l'onglet, lue dans le navigateur (`tabs`), jamais dans la page ; elle est relue juste avant chaque injection | Extension |
 | Injection dans le cadre principal seulement (`frameIds: [0]`) ; la page confirme être le document de premier niveau de cette origine | Extension, puis la fonction injectée |
 | Aucun cadre n'est rempli, même de la même origine | Extension (la fonction injectée ne parcourt que le document principal) |
 | Le champ de mot de passe est visible : affiché, `visibility: visible`, opacité cumulée ≥ 0,5, au moins 8 × 8 px, dans la page, non rogné (`clip`, `clip-path`), au premier plan en son centre (seule son étiquette peut le recouvrir), actif et modifiable | Fonction injectée |
+| Secret à plusieurs identifiants (ADR 0107) : à l'ouverture de la fenêtre, lecture du **type** du champ d'identifiant (mail, téléphone), sans lire sa valeur, l'écrire ni faire défiler la page. L'identifiant proposé est affiché avant le clic, et c'est lui qui est rempli, même si la page change ensuite | Fonction injectée, fenêtre |
 | Le champ d'identifiant n'est rempli que s'il est visible, dans le même formulaire, avant le mot de passe | Fonction injectée |
 
 **Pourquoi la vérification d'origine est faite à trois endroits.** Le noyau est le seul
@@ -71,31 +75,33 @@ reste la pièce la plus exposée. Donc :
 
 ## Permissions
 
-Le manifeste (`src/manifest.json`) demande trois permissions, rien d'autre.
+Le manifeste (`src/manifest.json`) demande quatre permissions, rien d'autre.
 
 | Permission | Pourquoi | Sans elle |
 | --- | --- | --- |
 | `activeTab` | Donne, **seulement après votre clic** sur l'icône ou le raccourci, l'accès à l'onglet actif : son adresse (pour en tirer l'origine) et le droit d'y injecter du code. Le droit tombe quand l'onglet change d'origine ou se ferme. | Il faudrait `tabs` et des permissions d'hôte sur tous les sites (`<all_urls>`), actives en permanence. |
 | `scripting` | Exécuter, dans le cadre principal de cet onglet, la fonction qui vérifie les champs, remplit ou lit l'identifiant saisi (`src/lib/page.js`). | Il faudrait un script de contenu injecté dans toutes les pages, en permanence. |
 | `nativeMessaging` | Parler à `hirzla-native-host`, seul chemin vers le noyau. | L'extension ne peut rien faire. |
+| `storage` | Garder **trois valeurs vrai ou faux** : signal activé, clés d'accès activées, proposition du signal déjà faite (`src/lib/modes.js`). Ni site, ni compte, ni coffre, ni date ; un test vérifie la liste. | Les deux modes, qui ont besoin de la même permission d'hôte, ne pourraient pas être activés séparément. |
 
 Une permission **optionnelle**, `https://*/*` (`optional_host_permissions`), n'est demandée que
-si vous activez les clés d'accès (ci-dessous), et rendue quand vous les désactivez.
+si vous activez les clés d'accès ou le signal (ci-dessous), et rendue quand les deux sont
+désactivés.
 
 Volontairement absents :
 
 - **Permissions d'hôte permanentes** (`host_permissions`, `<all_urls>`) et **scripts de
-  contenu déclarés** : clés d'accès désactivées, aucune page ne voit l'extension, aucune ne
+  contenu déclarés** : les deux modes désactivés, aucune page ne voit l'extension, aucune ne
   peut lui parler ni déclencher un remplissage.
 - **`tabs`** : `activeTab` suffit, et seulement pour l'onglet choisi.
-- **`storage`**, **`unlimitedStorage`** : rien n'est conservé par l'extension, pas même une
-  liste de sites.
+- **`unlimitedStorage`** : hors les trois valeurs de `storage`, rien n'est conservé par
+  l'extension, pas même une liste de sites.
 - **`clipboardWrite`** : pas de presse-papiers ; le mot de passe va directement dans le champ.
 - **`webRequest`**, **`webNavigation`**, **`cookies`**, **`history`**, **`notifications`**,
   **`contextMenus`**, **`alarms`**, **`identity`** : sans usage.
 - **État en arrière-plan** : le script d'arrière-plan (`background.js`) ne sert que les clés
-  d'accès ; clés d'accès désactivées, aucune page ne peut l'atteindre. Il ne garde rien
-  au-delà d'une demande en cours.
+  d'accès et le signal ; les deux désactivés, aucune page ne peut l'atteindre. Il ne garde
+  rien au-delà d'une demande en cours et de l'heure du dernier clic sur le signal.
 - **`externally_connectable`**, **`web_accessible_resources`** : aucun site ni autre
   extension ne peut lui envoyer de message ni charger ses fichiers (pas de détection de
   l'extension par une page).
@@ -123,13 +129,16 @@ d'un autre type : `bad_request` (ADR 0027).
 | Requête | Réponse | Requête(s) au noyau |
 | --- | --- | --- |
 | `{"type":"status"}` | `{"ok":true,"state":"absent"\|"locked"\|"unlocked"}` | `Status` |
-| `{"type":"match","origin":O}` | `{"ok":true,"entries":[{"locker","id","title","username"?}],"truncated":bool}` | `Match` |
-| `{"type":"fill","origin":O,"locker":L,"id":I}` | `{"ok":true,"username"?,"password"}` | `Fill` |
+| `{"type":"match","origin":O}` | `{"ok":true,"entries":[{"locker","id","title","username"?,"logins"?:[{"value","label"?}]}],"truncated":bool}` | `Match`, avec les autres identifiants (v24, `api-locale.md` § 31) ; sans eux si le noyau est plus ancien |
+| `{"type":"fill","origin":O,"locker":L,"id":I,"login"?}` | `{"ok":true,"username"?,"password"}` | `Fill` ; `login` nomme un des identifiants du secret, le principal sans lui ; `not_found` si le secret ne le contient pas |
 | `{"type":"save","origin":O,"password":P,"username"?,"title"?,"locker"?,"folder"?}` | `{"ok":true}` | `Create` (type mot de passe, URL = `O`, casier personnel, titre par défaut : l'hôte) ; avec `locker` (et `folder`), `CreateIn` (v19, `api-locale.md` § 28) |
 | `{"type":"targets"}` | `{"ok":true,"lockers":[{"locker","name","personal","folders":[{"folder","name","parent"?}]}]}` | `SaveTargets` (v19) : casiers où le poste écrit, et leurs dossiers |
 | `{"type":"generate","length"?:8..128,"symbols"?:bool}` | `{"ok":true,"password"}` | `Generate` (20 caractères, toutes classes par défaut) |
 | `{"type":"lock"}` | `{"ok":true}` | `Lock` |
 | `{"type":"show"}` | `{"ok":true}`, ou `no_app` si aucune application n'écoute | `ShowApp` (ADR 0071) : l'hôte ne lance aucun exécutable |
+
+`logins` prend la place qui reste dans la réponse : un secret aux identifiants trop longs est
+donné sans eux, jamais retiré de la liste.
 
 **Plusieurs coffres** (ADR 0085, `docs/api-locale.md` § 25.11). Quand le registre des
 coffres du poste est utilisé :
@@ -295,8 +304,12 @@ communes aux deux (`activeTab`, `scripting.executeScript` avec `func` et `args`,
 `runtime.sendNativeMessage`, `tabs.query`/`tabs.get`), via `browser` s'il existe, `chrome`
 sinon ; à vérifier à la main avec `about:debugging` avant la livraison. Le geste de
 l'utilisateur (clic sur l'icône, qui accorde `activeTab`) ne peut pas être simulé : les tests
-donnent à la copie de test des permissions d'hôte sur `*.test` et appellent les mêmes
+donnent à la copie de test des permissions d'hôte et appellent les mêmes
 fonctions que la fenêtre (`src/lib/actions.js`).
+
+Le signal a ses propres cas : quels champs, champs cachés, `http`, cadres, clic fabriqué par la
+page, double clic et Entrée maintenu, même étiquette avec et sans compte et coffre verrouillé.
+Ils ouvrent la vraie fenêtre de Chromium. Firefox n'est couvert par aucun test automatique.
 
 ## Limites connues
 
@@ -304,7 +317,7 @@ fonctions que la fenêtre (`src/lib/actions.js`).
 - Pas de remplissage d'un site en `http`, ni de distinction par port : l'index du coffre ne
   garde que l'hôte (`docs/api-locale.md` § 13).
 - Pas de détection automatique de la soumission d'un formulaire : l'enregistrement se propose
-  sur demande (il faudrait sinon un script de contenu sur toutes les pages).
+  sur demande.
 - Pas de mise à jour d'un mot de passe existant depuis l'extension (application ou CLI).
 - Le mot de passe rempli passe par le processus de la page, comme pour tout gestionnaire :
   une page de l'origine enregistrée peut le lire ; c'est le site auquel il appartient.
@@ -338,6 +351,30 @@ Désactivées par défaut. **Activer** dans la fenêtre Hirzla (section « Clés
 | La clé privée ne sort pas du noyau ; la page reçoit ce que la norme lui destine | Noyau, hôte natif |
 | Aucun site connu de Hirzla, coffre absent : l'authentificateur du navigateur, sans fenêtre | `background.js` |
 
-**Désactiver** retire les scripts et rend la permission. Retirer la permission dans les
-réglages du navigateur désactive aussi le mode.
+**Désactiver** retire les scripts, et rend la permission si le signal est désactivé aussi.
+Retirer la permission dans les réglages du navigateur désactive les deux modes ; la redonner
+n'en réactive aucun.
+
+## Signal dans les pages de connexion (ADR 0104)
+
+Désactivé par défaut, proposé une fois dans la fenêtre. Activé, un script (`signal.js`, monde
+isolé, cadre principal des pages `https`) affiche « Utiliser Hirzla » près du champ de
+connexion actif. Un clic ouvre la fenêtre de l'extension ; l'étiquette ne remplit rien.
+
+| Règle | Où elle est tenue |
+| --- | --- |
+| Champ de mot de passe, champ `autocomplete="username"`, ou champ de texte, d'adresse ou de téléphone placé avant un mot de passe visible du même formulaire ; toujours un champ visible | `signal.js` |
+| Même étiquette avec ou sans compte, coffre ouvert ou verrouillé ; aucun message à l'hôte natif avant le clic | `signal.js`, `background.js` |
+| Ne lit pas la valeur des champs, n'écoute ni les touches ni les messages de la page | `signal.js` |
+| Seul un clic réel (`isTrusted`) compte ; *shadow root* fermé | `signal.js` |
+| La fenêtre ne s'ouvre que pour le cadre 0 d'une page `https`, dans l'onglet actif, d'après le navigateur | `background.js` |
+| Ouverte ainsi, la fenêtre ne donne le focus à aucun compte et ne confirme rien pendant 500 ms ; une touche ou un clic commencés avant ne comptent pas. Sans réponse claire du script d'arrière-plan, ces règles s'appliquent | `popup.js`, `lib/guard.js` |
+
+À chaque apparition, `signal.js` envoie au script d'arrière-plan un message fixe, sans donnée,
+pour savoir si le mode est toujours activé et quel raccourci afficher. Une fenêtre ouverte par
+l'icône dans les 10 secondes après un clic sur le signal suit aussi la règle des 500 ms.
+
+Une page peut savoir que Hirzla est installé, cacher l'étiquette ou l'imiter. Hirzla ne demande
+jamais le mot de passe maître dans une page. Versions : Chrome, Edge et Brave 127, Firefox 149
+au moins ; avant, le mode n'est pas proposé.
 

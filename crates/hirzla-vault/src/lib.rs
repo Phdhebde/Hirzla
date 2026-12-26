@@ -41,8 +41,8 @@ pub fn reads_format_version(v: u64) -> bool {
     (u64::from(MIN_FORMAT_VERSION)..=u64::from(MAX_FORMAT_VERSION)).contains(&v)
 }
 
-/// Latest format version this build reads and writes: 6, the version of a vault that holds an
-/// attachment with the digest of its content (ADR 0100); 5 is that of an application link
+/// Latest format version this build reads and writes: 7, the version of a vault that holds a
+/// secret with several logins (ADR 0107); 6 is that of an attachment with the digest of its content (ADR 0100); 5 is that of an application link
 /// (ADR 0092), 4 that of a device-bound vault (ADR 0087). A new vault is still created in
 /// [`FORMAT_VERSION`].
-pub const MAX_FORMAT_VERSION: u16 = secret::DIGEST_FORMAT_VERSION;
+pub const MAX_FORMAT_VERSION: u16 = secret::LOGINS_FORMAT_VERSION;

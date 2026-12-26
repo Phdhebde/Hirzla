@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="popup.css" />
     <script type="module" src="popup.js"></script>
   </head>
-  <!-- `data-view` names the screen shown: home, save, generator or passkeys. -->
+  <!-- `data-view` names the screen shown: home, save, generator, passkeys or signal. -->
   <body data-view="home">
     <header id="home-bar">
       <span id="brand" class="brand-line"><span class="symbol" aria-hidden="true"></span><span class="brand">HIRZLA</span></span>
@@ -40,6 +40,17 @@
         <!-- The main action when the vault cannot be read; a plain one beside the logins. -->
         <button id="open-app" type="button" data-i18n="open_app" hidden></button>
 
+        <!-- Proposed once, above the logins (ADR 0104). -->
+        <section id="offer" class="card" aria-labelledby="offer-title" hidden>
+          <h2 id="offer-title" data-i18n="signal_offer"></h2>
+          <p class="hint" data-i18n="signal_help"></p>
+          <p class="hint" data-i18n="signal_never"></p>
+          <div class="row">
+            <button id="offer-enable" type="button" class="primary" data-i18n="passkeys_enable"></button>
+            <button id="offer-later" type="button" data-i18n="signal_later"></button>
+          </div>
+        </section>
+
         <section id="logins" data-i18n-aria-label="logins_heading" hidden>
           <ul id="entries"></ul>
           <p id="no-match" class="hint" role="status" data-i18n="search_none" hidden></p>
@@ -57,6 +68,12 @@
             <button id="open-generator" type="button" aria-keyshortcuts="Alt+G" class="choice">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" /></svg>
               <span class="label" data-i18n="generator_open"></span><kbd data-key="G" aria-hidden="true"></kbd>
+            </button>
+          </li>
+          <li id="signal-row" hidden>
+            <button id="open-signal" type="button" aria-keyshortcuts="Alt+S" class="choice">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M8 14h5M16 14h.01" /></svg>
+              <span class="label" data-i18n="signal_heading"></span><span id="signal-short" class="value"></span><kbd data-key="S" aria-hidden="true"></kbd>
             </button>
           </li>
           <li id="passkeys-row" hidden>
@@ -96,6 +113,13 @@
           <label class="inline"><input id="gen-symbols" type="checkbox" checked /> <span data-i18n="generator_symbols"></span></label>
         </div>
         <button id="gen-use" type="button" class="primary" data-i18n="generator_use" hidden></button>
+      </section>
+
+      <section id="signal" class="view" hidden>
+        <p id="signal-state" data-i18n="signal_off"></p>
+        <p id="signal-help" class="hint" data-i18n="signal_help"></p>
+        <p class="hint" data-i18n="signal_never"></p>
+        <button id="signal-toggle" type="button"></button>
       </section>
 
       <section id="passkeys" class="view" hidden>

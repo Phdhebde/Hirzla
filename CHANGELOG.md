@@ -36,6 +36,31 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   minutes. L'export de Google Authenticator n'est pas encore lu.
 - Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
 
+### Coffre et ligne de commande
+
+- **Plusieurs identifiants pour un même secret** (HIR-106, ADR 0107). Un secret de type mot de passe
+  garde son identifiant principal et peut en porter huit autres : mail, téléphone, numéro client.
+  `hirzla set NOM --autre-identifiant U` en ajoute un, `hirzla get NOM --champ identifiants` les
+  donne tous. La recherche les trouve.
+- **Mettez à jour tous vos appareils avant de vous en servir.** Le coffre passe au format v7 au
+  premier identifiant ajouté : une version plus ancienne de Hirzla n'ouvre plus ce fichier. Dans un
+  casier synchronisé, un appareil qui n'est pas à jour ne reçoit plus les changements de ce secret,
+  mot de passe compris.
+
+### Extension de navigateur
+
+- **Le bon identifiant proposé** (HIR-109, ADR 0107). Pour un secret à plusieurs identifiants,
+  l'extension propose le mail ou le téléphone si le champ le demande, sinon le principal, et l'affiche
+  avant le clic. « +2 » ou la flèche droite montre les autres. Se connecter avec un autre identifiant
+  du même secret ne propose plus de créer un doublon.
+- **Signal « Utiliser Hirzla » dans les pages de connexion** (HIR-96, ADR 0104), désactivé par
+  défaut et proposé une fois. L'étiquette, près du champ de connexion, ouvre la fenêtre de
+  l'extension. Elle ne montre ni compte ni état du coffre, et ne remplit rien. Chrome, Edge ou
+  Brave 127, Firefox 149 au moins.
+- Le signal et les clés d'accès s'activent séparément. Une extension dont les clés d'accès sont
+  activées les garde à la mise à jour.
+- Nouvelle permission `storage`, pour trois réglages (oui ou non) : ni site, ni compte.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la

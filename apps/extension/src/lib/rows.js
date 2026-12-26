@@ -38,11 +38,12 @@ function span(className, text) {
 /**
  * The list item of a login or an account: its mark, its name, the lines under it, then what
  * a click does. With `key`, the action is read by assistive technology only and the key that
- * runs it is shown on the row chosen.
- * @param {{ name: string, lines: string[], action: string, key?: string }} row
+ * runs it is shown on the row chosen. With `more`, a button beside the row unfolds other
+ * rows under it: the other logins of the same secret.
+ * @param {{ name: string, lines: string[], action: string, key?: string, more?: { label: string, items: HTMLLIElement[] } }} row
  * @param {(button: HTMLButtonElement) => void} choose
  */
-export function entryRow({ name, lines, action, key }, choose) {
+export function entryRow({ name, lines, action, key, more }, choose) {
   const li = document.createElement('li');
   const b = document.createElement('button');
   b.type = 'button';
@@ -52,6 +53,8 @@ export function entryRow({ name, lines, action, key }, choose) {
   const names = document.createElement('span');
   names.className = 'names';
   names.append(span('title', name), ...lines.map((x) => span('line', x)));
+  // A long name is cut on the row: the pointer shows all of it.
+  names.title = [name, ...lines].join('\n');
   b.append(mark, names, span(key ? 'sr-only' : 'action', action));
   if (key) {
     const k = document.createElement('kbd');
@@ -61,7 +64,42 @@ export function entryRow({ name, lines, action, key }, choose) {
   }
   b.addEventListener('click', () => choose(b));
   li.append(b);
+  if (more) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'more';
+    toggle.textContent = `+${more.items.length}`;
+    toggle.title = more.label;
+    toggle.setAttribute('aria-label', more.label);
+    const list = document.createElement('ul');
+    list.setAttribute('aria-label', more.label);
+    list.append(...more.items);
+    li.classList.add('several');
+    li.append(toggle, list);
+    unfold(li, false);
+    toggle.addEventListener('click', () => unfold(li, list.hidden));
+  }
   return li;
+}
+
+/** Shows or hides the rows under `li`. */
+function unfold(li, on) {
+  li.querySelector(':scope > ul').hidden = !on;
+  li.querySelector(':scope > .more').setAttribute('aria-expanded', String(on));
+}
+
+/**
+ * Right unfolds the other logins of the row that has the focus; Left folds them and goes back
+ * to that row.
+ * @param {KeyboardEvent} ev
+ */
+export function unfoldWithArrows(ev) {
+  if ((ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  const li = ev.target instanceof HTMLButtonElement ? ev.target.closest('li.several') : null;
+  if (!li) return;
+  ev.preventDefault();
+  unfold(li, ev.key === 'ArrowRight');
+  if (ev.key === 'ArrowLeft') li.querySelector('button').focus();
 }
 
 /** The rows that can be chosen now, in their order on screen. */

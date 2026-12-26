@@ -62,7 +62,16 @@ function route(url) {
     'https://evil.test/': pages('evil-embeds-bank.html'),
     'https://bank.test/embed': pages('bank-embeds-evil.html'),
     'https://bank.test/decoy': pages('decoy.html'),
+    'https://bank.test/signal': pages('signal.html'),
+    'http://bank.test/signal': pages('signal.html'),
+    'https://shop.test/signal': pages('signal.html'),
     'https://shop.test/signup': pages('signup.html'),
+    // The same form, whose user name field asks for something else.
+    'https://multi.test/text': login,
+    'https://multi.test/email': login.replace('type="text" autocomplete="username"', 'type="email"'),
+    'https://multi.test/tel': login.replace('autocomplete="username"', 'autocomplete="section-a TEL"'),
+    // Far below the fold: proposing a login must not scroll the page.
+    'https://multi.test/below': login.replace('type="text" autocomplete="username"', 'type="email"').replace('<form', '<div style="height:3000px"></div><form'),
     'https://forge.test/passkey': pages('passkey.html'),
     'https://login.forge.test/passkey': pages('passkey.html'),
   };
@@ -142,11 +151,12 @@ before(async () => {
   r = hirzla(['set', 'Banque', '--identifiant', 'max', '--url', 'https://bank.test/login'], SECRET);
   assert.equal(r.status, 0, r.stderr);
 
-  // Test copy of the extension, with host permissions on the test origins.
+  // Test copy of the extension: host permissions given beforehand, since nobody can answer
+  // the browser's prompt here.
   const ext = path.join(tmp, 'extension');
   fs.cpSync(path.join(extRoot, 'src'), ext, { recursive: true });
   const manifest = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
-  manifest.host_permissions = ['https://*.test/*', 'http://*.test/*', 'https://test/*'];
+  manifest.host_permissions = ['https://*/*', 'http://*.test/*'];
   fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify(manifest));
   extId = extensionId(ext);
 
@@ -188,7 +198,7 @@ after(async () => {
     const log = fs.existsSync(path.join(tmp, 'core.log')) ? fs.readFileSync(path.join(tmp, 'core.log'), 'utf8') : '';
     fs.rmSync(tmp, { recursive: true, force: true });
     // The core's log never holds the master password, the secret, or the sites visited.
-    for (const s of [MASTER, SECRET, 'bank.test', 'max']) {
+    for (const s of [MASTER, SECRET, MULTI.secret, MULTI.phone, 'bank.test', 'max']) {
       assert.ok(!log.includes(s), `${s} in the core log`);
     }
   }
@@ -332,6 +342,100 @@ test('generator: saved for its exact origin first, then filled into the page', a
   await page.close();
 });
 
+const MULTI = { main: 'max', phone: '+33 6 12 34 56 78', mail: 'max@multi.test', secret: 'Secret-Multi-58d1c2' };
+
+/** The popup itself, on the tab showing `url`: only the choice of the active tab is replaced. */
+async function popupOn(url) {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 380, height: 600 });
+  await popup.addInitScript((u) => {
+    const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = async (q) => (q.active ? (await query({})).filter((t) => t.url === u) : query(q));
+    window.close = () => {
+      document.body.dataset.closed = 'yes';
+    };
+  }, url);
+  await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup.locator('#entries button.entry').first().waitFor();
+  if (process.env.HIRZLA_SHOTS) await popup.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, `${new URL(url).pathname.slice(1)}.png`) });
+  return popup;
+}
+
+test('several logins: the one the field asks for is shown, then filled', async () => {
+  let set = hirzla(['set', 'Multi', '--identifiant', MULTI.main, '--url', 'https://multi.test/text'], MULTI.secret);
+  assert.equal(set.status, 0, set.stderr);
+  set = hirzla(['set', 'Multi', '--autre-identifiant', MULTI.phone, '--autre-identifiant', MULTI.mail]);
+  assert.equal(set.status, 0, set.stderr);
+  for (const [name, login] of [['text', MULTI.main], ['email', MULTI.mail], ['tel', MULTI.phone], ['below', MULTI.mail]]) {
+    const { page, url } = await open(`https://multi.test/${name}`);
+    const popup = await popupOn(url);
+    assert.equal(await popup.locator('#entries > li > .entry .title').textContent(), login, name);
+    // Looking at the field moved nothing and filled nothing.
+    assert.equal(await page.evaluate(() => window.scrollY), 0, name);
+    assert.deepEqual(await values(page), { user: '', pass: '' }, name);
+    await popup.locator('#entries > li > .entry').click();
+    await popup.locator('body[data-closed]').waitFor();
+    assert.deepEqual(await values(page), { user: login, pass: MULTI.secret }, name);
+    await popup.close();
+    await page.close();
+  }
+});
+
+test('several logins: another one is chosen, by click, keys or search', async () => {
+  const { page, url } = await open('https://multi.test/email');
+  let popup = await popupOn(url);
+  const more = popup.locator('#entries .more');
+  const others = popup.locator('#entries li ul .entry .title');
+  assert.match(await more.getAttribute('aria-label'), /^2 .* Multi$/);
+  assert.equal(await others.first().isVisible(), false);
+  await more.click();
+  assert.equal(await more.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(await others.allTextContents(), [MULTI.main, MULTI.phone]);
+  if (process.env.HIRZLA_SHOTS) await popup.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, 'unfolded.png') });
+  await others.nth(1).click();
+  await popup.locator('body[data-closed]').waitFor();
+  assert.deepEqual(await values(page), { user: MULTI.phone, pass: MULTI.secret });
+  await popup.close();
+
+  // Keys: Right unfolds, Down goes to the first other login, Left folds, Enter fills.
+  popup = await popupOn(url);
+  await popup.keyboard.press('ArrowRight');
+  await popup.keyboard.press('ArrowDown');
+  await popup.keyboard.press('ArrowLeft');
+  assert.equal(await popup.locator('#entries .more').getAttribute('aria-expanded'), 'false');
+  await popup.keyboard.press('ArrowRight');
+  await popup.keyboard.press('ArrowDown');
+  await popup.keyboard.press('Enter');
+  await popup.locator('body[data-closed]').waitFor();
+  assert.deepEqual(await values(page), { user: MULTI.main, pass: MULTI.secret });
+  await popup.close();
+
+  // The search finds a login that was not proposed, and shows it.
+  popup = await popupOn(url);
+  await popup.locator('#search').fill('12 34');
+  assert.equal(await popup.locator('#entries > li > .entry .title').textContent(), MULTI.phone);
+  await popup.close();
+  await page.close();
+});
+
+test('several logins: no value the secret does not hold, no duplicate saved', async () => {
+  const { page, url } = await open('https://multi.test/text');
+  const [entry] = (await action('listForTab', url)).entries;
+  for (const wanted of ['max@evil.test', 'MAX', '']) {
+    const r = await action('fillForTab', url, entry, wanted);
+    assert.deepEqual(r, { ok: false, error: wanted === '' ? 'invalid_input' : 'not_found' }, wanted);
+  }
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  for (const username of [MULTI.main, MULTI.phone, MULTI.mail]) {
+    const saved = await extPage.evaluate(
+      async (username) => (await import('./lib/actions.js')).saveLogin('https://multi.test', { username, password: 'x' }),
+      username,
+    );
+    assert.deepEqual(saved, { ok: false, error: 'exists' }, username);
+  }
+  await page.close();
+});
+
 test('destinations: a login saved into a chosen folder of the personal locker', async () => {
   let r = hirzla(['dossier', 'creer', 'Achats/Web']);
   assert.equal(r.status, 0, r.stderr);
@@ -381,15 +485,9 @@ test('calling for the application window: the host starts nothing', async () => 
 
 // ---- Passkeys (ADR 0079) -----------------------------------------------------------------
 
-/** Turns the passkey mode on, as the popup does, for the test origins only. */
+/** Turns the passkey mode on, as the popup does. */
 async function passkeyModeOn() {
-  await extPage.evaluate(async () => {
-    const { CONTENT_SCRIPTS, SCRIPT_IDS } = await import('./lib/passkey.js');
-    await chrome.scripting.unregisterContentScripts({ ids: SCRIPT_IDS }).catch(() => {});
-    await chrome.scripting.registerContentScripts(
-      CONTENT_SCRIPTS.map((s) => ({ ...s, matches: ['https://*.test/*'] })),
-    );
-  });
+  await extPage.evaluate(async () => (await import('./lib/modes.js')).enable('passkeys'));
 }
 
 /** Runs `fn` in the page and, meanwhile, answers the consent window with `click`. */
@@ -562,13 +660,13 @@ test('passkeys: "use another device" hands over to a security key, consent windo
 });
 
 test('passkeys: a tab opened before the mode is turned on gets the scripts, once', async () => {
-  await extPage.evaluate(async () => (await import('./lib/passkey-mode.js')).unregisterScripts());
+  await extPage.evaluate(async () => (await import('./lib/modes.js')).disable('passkeys'));
   const { page } = await open('https://login.forge.test/passkey');
   assert.equal(await page.evaluate(() => navigator.credentials.get.toString().includes('[native code]')), true);
   await passkeyModeOn();
   // The popup and the background script may both inject: the page is wrapped only once.
   for (let i = 0; i < 2; i += 1) {
-    await extPage.evaluate(async () => (await import('./lib/passkey-mode.js')).injectOpenTabs());
+    await extPage.evaluate(async () => (await import('./lib/modes.js')).injectOpenTabs('passkeys'));
   }
   assert.equal(await page.evaluate(() => navigator.credentials.get.toString().includes('[native code]')), false);
   let windows = 0;
@@ -590,11 +688,307 @@ test('passkeys: a tab opened before the mode is turned on gets the scripts, once
   await page.close();
 });
 
+// ---- Signal in sign-in pages (ADR 0104) ---------------------------------------------------
+
+const signalMode = (on) =>
+  extPage.evaluate(async (x) => (await import('./lib/modes.js'))[x ? 'enable' : 'disable']('signal'), on);
+
+const SIGNAL_HOST = 'div[popover]';
+
+/** What the label shows, read through the closed shadow root as only a debugger can. */
+async function signalText(page) {
+  const cdp = await context.newCDPSession(page);
+  const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+  await cdp.detach();
+  const hosts = [];
+  const find = (n) => {
+    if (n.nodeName === 'DIV' && n.attributes?.includes('popover')) hosts.push(n);
+    for (const c of [...(n.children ?? []), ...(n.shadowRoots ?? [])]) find(c);
+  };
+  find(root);
+  if (hosts.length === 0) return null;
+  assert.equal(hosts.length, 1);
+  assert.equal(hosts[0].shadowRoots[0].shadowRootType, 'closed');
+  const text = (n) => (n.nodeType === 3 ? n.nodeValue : (n.children ?? []).map(text).filter(Boolean).join('|'));
+  return hosts[0].shadowRoots[0].children.map(text).join('|');
+}
+
+/** Focuses `selector` and tells whether the label appears. */
+async function signals(page, selector) {
+  await page.bringToFront();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.locator(selector).evaluate((e) => e.focus());
+  return page
+    .locator(SIGNAL_HOST)
+    .waitFor({ timeout: 700 })
+    .then(() => true, () => false);
+}
+
+/** What the popup the browser shows now looks like; null without one. */
+const realPopup = () =>
+  extPage.evaluate(() => {
+    const w = chrome.extension.getViews({ type: 'popup' })[0];
+    if (!w) return null;
+    const { document: d } = w;
+    if (d.readyState !== 'complete') return null;
+    return {
+      entries: d.querySelectorAll('.entry').length,
+      locked: !d.querySelector('#open-app').hidden,
+      held: d.body.classList.contains('held'),
+      focus: d.activeElement === d.body,
+    };
+  });
+
+/** Clicks on the label for real, then waits for the popup of the browser to be as `ready`. */
+async function clickSignal(page, ready) {
+  const box = await page.locator(SIGNAL_HOST).boundingBox();
+  await page.mouse.click(box.x + 30, box.y + box.height / 2);
+  for (let i = 0; i < 100; i += 1) {
+    const seen = await realPopup();
+    if (seen && ready(seen)) return seen;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  return assert.fail(`the popup did not open as expected: ${JSON.stringify(await realPopup())}`);
+}
+
+/**
+ * The popup in a tab of its own, while `page` stays the active one: Playwright gives no
+ * hold on the popup of the browser, and here keys and clicks are real.
+ */
+async function popupFor(page) {
+  await extPage.evaluate(() => chrome.extension.getViews({ type: 'popup' }).forEach((w) => w.close()));
+  const popup = await context.newPage();
+  await page.bringToFront();
+  await popup.goto(`chrome-extension://${extId}/popup.html`);
+  return popup;
+}
+
+/** Opens `url` once the script of the signal is in its pages. */
+async function openSignalled(url, selector) {
+  const opened = await open(url);
+  for (let i = 0; i < 5; i += 1) {
+    if (await signals(opened.page, selector)) return opened;
+    await opened.page.reload();
+  }
+  assert.fail('no signal');
+}
+
+test('signal: off by default, nothing in the page', async () => {
+  const { page } = await open('https://bank.test/login');
+  assert.equal(await signals(page, '#pass'), false);
+  await page.close();
+});
+
+test('signal: turned on, it comes beside sign-in fields only, without the passkey scripts', async () => {
+  await extPage.evaluate(async () => (await import('./lib/modes.js')).disable('passkeys'));
+  await signalMode(true);
+  const { page } = await openSignalled('https://bank.test/signal', '#pass');
+  for (const [selector, expected] of [
+    ['#user', true],
+    ['#pass', true],
+    ['#tagged', true],
+    ['#after', false],
+    ['#search', false],
+    ['#mail', false],
+    ['#loose', false],
+  ]) {
+    assert.equal(await signals(page, selector), expected, selector);
+  }
+  assert.equal(await page.evaluate(() => navigator.credentials.get.toString().includes('[native code]')), true);
+  // In a modal dialog too, where the rest of the page can no longer be clicked.
+  await page.evaluate(() => document.querySelector('#modal').showModal());
+  assert.equal(await signals(page, '#modal-pass'), true);
+  const box = await page.locator(SIGNAL_HOST).boundingBox();
+  await page.mouse.click(box.x + box.width - 14, box.y + box.height / 2);
+  await page.locator(SIGNAL_HOST).waitFor({ state: 'detached' });
+  await page.close();
+});
+
+test('signal: never over the field, and it follows it', async () => {
+  const { page } = await openSignalled('https://bank.test/signal', '#pass');
+  for (const [width, height] of [[1200, 800], [360, 640], [240, 400]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(100);
+    const s = await page.locator(SIGNAL_HOST).boundingBox();
+    const f = await page.locator('#pass').boundingBox();
+    const apart = s.x >= f.x + f.width || s.x + s.width <= f.x || s.y >= f.y + f.height || s.y + s.height <= f.y;
+    assert.ok(apart, `${width}: ${JSON.stringify({ s, f })}`);
+    assert.ok(s.x >= 0 && s.x + s.width <= width, `${width}: ${JSON.stringify(s)}`);
+  }
+  await page.locator('#pass').evaluate((e) => e.blur());
+  await page.locator(SIGNAL_HOST).waitFor({ state: 'detached', timeout: 1000 });
+  await page.close();
+});
+
+for (const variant of ['display', 'visibility', 'opacity', 'faint', 'offscreen', 'tiny', 'clip', 'parent', 'parent-opacity', 'covered']) {
+  test(`signal: not on a hidden field (${variant})`, async () => {
+    const { page } = await open(`https://bank.test/hidden/${variant}`);
+    assert.equal(await signals(page, '#pass'), false);
+    await page.close();
+  });
+}
+
+test('signal: neither over http nor in a frame', async () => {
+  const plain = await open('http://bank.test/signal');
+  assert.equal(await signals(plain.page, '#pass'), false);
+  await plain.page.close();
+  const { page } = await open('https://evil.test/');
+  await page.bringToFront();
+  await page.frameLocator('#frame').locator('#pass').focus();
+  await page.waitForTimeout(500);
+  assert.equal(await page.frameLocator('#frame').locator(SIGNAL_HOST).count(), 0);
+  assert.equal(await page.locator(SIGNAL_HOST).count(), 0);
+  await page.close();
+});
+
+test('signal: hidden by the user until the page is loaded again', async () => {
+  const { page } = await openSignalled('https://bank.test/signal', '#pass');
+  const box = await page.locator(SIGNAL_HOST).boundingBox();
+  await page.mouse.click(box.x + box.width - 14, box.y + box.height / 2);
+  assert.equal(await signals(page, '#pass'), false);
+  assert.equal(await signals(page, '#user'), false);
+  await page.reload();
+  assert.equal(await signals(page, '#pass'), true);
+  await page.close();
+});
+
+test('signal: a click made by the page opens nothing', async () => {
+  const { page } = await openSignalled('https://bank.test/signal', '#pass');
+  let opened = 0;
+  const count = () => (opened += 1);
+  context.on('page', count);
+  await page.evaluate((sel) => {
+    const host = document.querySelector(sel);
+    const r = host.getBoundingClientRect();
+    const at = { bubbles: true, composed: true, clientX: r.x + 30, clientY: r.y + r.height / 2 };
+    host.click();
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+      host.dispatchEvent(new MouseEvent(type, at));
+      document.elementFromPoint(at.clientX, at.clientY).dispatchEvent(new MouseEvent(type, at));
+    }
+  }, SIGNAL_HOST);
+  await page.waitForTimeout(800);
+  context.off('page', count);
+  assert.equal(opened, 0);
+  assert.equal(await page.evaluate((sel) => document.querySelector(sel).shadowRoot, SIGNAL_HOST), null);
+  await page.close();
+});
+
+let signalSeen;
+
+test('signal: a click opens the popup, where nothing has the focus; the choice made later fills', async () => {
+  const { page } = await openSignalled('https://bank.test/login', '#pass');
+  signalSeen = await signalText(page);
+  const label = await extPage.evaluate(() => chrome.i18n.getMessage('signal_use'));
+  // The label, the shortcut if there is one, and nothing else.
+  assert.ok(signalSeen === label || (signalSeen.startsWith(`${label}|`) && signalSeen.split('|').length === 2), signalSeen);
+  // The same where Hirzla knows no login.
+  const elsewhere = await openSignalled('https://shop.test/signal', '#pass');
+  assert.equal(await signalText(elsewhere.page), signalSeen);
+  await elsewhere.page.close();
+  await signals(page, '#pass');
+  assert.equal((await clickSignal(page, (p) => p.entries === 1)).focus, true);
+  const popup = await popupFor(page);
+  await popup.locator('.entry').first().waitFor();
+  assert.equal(await popup.evaluate(() => document.activeElement === document.body), true);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await popup.waitForFunction(() => !document.body.classList.contains('held'));
+  await popup.locator('.entry').first().click().catch(() => {});
+  await page.waitForFunction(() => document.querySelector('#pass').value !== '');
+  assert.deepEqual(await values(page), { user: 'max', pass: SECRET });
+  await page.close();
+});
+
+test('signal: a second click, or Enter held or repeated, fills nothing', async () => {
+  const { page } = await openSignalled('https://bank.test/login', '#pass');
+  await clickSignal(page, () => true);
+  const popup = await popupFor(page);
+  // The moment the login is there: before the end of the delay.
+  const early = await popup.evaluate(async () => {
+    while (!document.querySelector('.entry')) await new Promise((r) => requestAnimationFrame(r));
+    const entry = document.querySelector('.entry');
+    const state = { held: document.body.classList.contains('held'), told: entry.getAttribute('aria-disabled') };
+    entry.click();
+    entry.click();
+    entry.focus();
+    return state;
+  });
+  assert.deepEqual(early, { held: true, told: 'true' });
+  await popup.keyboard.down('Enter');
+  await popup.waitForFunction(() => !document.body.classList.contains('held'));
+  // Playwright marks the next presses of a key already down as repetitions.
+  await popup.keyboard.down('Enter');
+  await popup.keyboard.down('Enter');
+  await popup.waitForTimeout(300);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await popup.keyboard.up('Enter');
+  await popup.keyboard.press('Enter').catch(() => {});
+  await page.waitForFunction(() => document.querySelector('#pass').value !== '');
+  await page.close();
+});
+
+test('signal: only the popup of the extension learns how it was opened', async () => {
+  // Another page of the extension gets no answer, hence no way around the rules.
+  const other = await context.newPage();
+  await other.goto(`chrome-extension://${extId}/popup.css`);
+  assert.equal(await other.evaluate(() => chrome.runtime.sendMessage({ popup: 'opened' }).catch(() => null)) ?? null, null);
+  // And a message that says "open" without coming from a page of a tab opens nothing.
+  assert.equal(await other.evaluate(async () => (await chrome.runtime.sendMessage({ signal: 'open' }).catch(() => null))?.opened === true), false);
+  await other.close();
+});
+
+test('signal: proposed once, above the logins', async () => {
+  await signalMode(false);
+  const page = await context.newPage();
+  const store = (fn) => extPage.evaluate(fn);
+  await store(() => chrome.storage.local.remove('offered'));
+  // The popup in a tab: its own page is not a site, so nothing is proposed yet.
+  await page.goto(`chrome-extension://${extId}/popup.html`);
+  await page.locator('#message:not([hidden])').waitFor();
+  assert.equal(await page.locator('#offer').isVisible(), false);
+  assert.equal((await store(() => chrome.storage.local.get())).offered, undefined);
+  await page.close();
+
+  const site = (await open('https://bank.test/login')).page;
+  const first = await popupFor(site);
+  await first.locator('#offer:not([hidden])').waitFor();
+  await first.close();
+  // Shown is enough: it does not come back, and it stays in the settings.
+  const second = await popupFor(site);
+  await second.locator('.entry').first().waitFor();
+  await second.waitForTimeout(200);
+  assert.equal(await second.locator('#offer').isVisible(), false);
+  await second.locator('#open-signal').click();
+  await second.locator('#signal-toggle').click();
+  await second.locator('#signal-help').waitFor({ state: 'hidden' });
+  assert.equal(await signals(site, '#pass'), true, 'in the tab already open');
+  assert.deepEqual(await store(() => chrome.storage.local.get()), { signal: true, passkeys: false, offered: true });
+  await second.close();
+  await site.close();
+});
+
+test('signal: turned off, a page already open shows nothing more', async () => {
+  await signalMode(true);
+  const { page } = await openSignalled('https://bank.test/login', '#pass');
+  await signalMode(false);
+  assert.equal(await signals(page, '#pass'), false);
+  await signalMode(true);
+  assert.equal(await signals(page, '#pass'), true, 'back on without loading the page again');
+  await page.close();
+});
+
 test('locking from the extension; nothing is filled while locked', async () => {
   assert.deepEqual(await ask({ type: 'lock' }), { ok: true });
   const { page, url } = await open('https://bank.test/login');
   assert.deepEqual(await action('listForTab', url), { ok: false, error: 'locked', origin: 'https://bank.test' });
   assert.deepEqual(await action('fillForTab', url, bankEntry), { ok: false, error: 'locked' });
   assert.deepEqual(await values(page), { user: '', pass: '' });
+  await page.close();
+});
+
+test('signal: the same while the vault is locked', async () => {
+  const { page } = await openSignalled('https://bank.test/login', '#pass');
+  assert.equal(await signalText(page), signalSeen);
+  assert.equal((await clickSignal(page, (p) => p.locked)).entries, 0);
   await page.close();
 });

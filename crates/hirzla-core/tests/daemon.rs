@@ -312,6 +312,7 @@ fn browser_profile_is_enforced_by_the_core() {
     let list = Request::List {
         query: None,
         include_trash: false,
+        logins: false,
     };
     assert_eq!(refused(c.call(&list)), ErrorCode::Unauthorized);
     // Which vault the core serves may be asked (§ 25.11); there is none yet.
@@ -347,6 +348,7 @@ fn browser_profile_is_enforced_by_the_core() {
     // Allowed, but there is no vault yet.
     let m = Request::Match {
         origin: "https://bank.example".into(),
+        logins: false,
     };
     assert_eq!(refused(c.call(&m)), ErrorCode::NoVault);
     assert_eq!(state(&mut c), VaultState::Absent);

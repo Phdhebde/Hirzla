@@ -79,6 +79,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Guardar las credenciales introducidas en una página | Disponible (v1.0) | Nunca sustituye unas credenciales existentes |
 | Generador de la extensión | Disponible (v1.0) | Solo longitud y símbolos |
 | Llaves de acceso (passkeys) | Disponible (v1.2) | Desactivadas por defecto; ES256 o Ed25519 |
+| Señal «Usar Hirzla» en las páginas de inicio de sesión | Próxima versión | Desactivada de forma predeterminada; un clic abre la ventana de la extensión, sin rellenar nada |
 | Credenciales y llaves de acceso de cada bóveda desbloqueada | Disponible (v2.1, notas 2.0) | |
 | Credenciales de los casilleros compartidos propuestas para el autorrelleno | Disponible (v2.2) | |
 | Elección del casillero y de la carpeta al guardar (credenciales y llave de acceso) | Disponible (v2.3) | |

@@ -41,7 +41,8 @@ hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 | `--casier` | casier | tous | Ne liste que ce casier (nom ou début de l'identifiant). Depuis 2.6.0. |
 
 Chaque ligne donne l'identifiant (8 chiffres hexadécimaux), le type, le titre et l'identifiant
-de connexion.
+de connexion. Si la recherche a trouvé un autre identifiant du secret, c'est lui qui est affiché
+(depuis 2.6.0).
 
 ```sh
 hirzla ls messagerie
@@ -66,6 +67,9 @@ hirzla get NOM | --id ID [--champ CHAMP] [--stdout]
 hirzla get Messagerie --champ identifiant
 ```
 
+Champs : `titre`, `identifiant`, `mot-de-passe`, `notes`, et `identifiants` pour tous les
+identifiants du compte, un par ligne, le principal en premier (depuis 2.6.0).
+
 ### `set`
 
 Crée le secret NOM, ou modifie le secret actif de même titre. La valeur est demandée deux fois
@@ -74,6 +78,7 @@ au terminal, ou lue sur la première ligne de l'entrée standard.
 ```text
 hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer [LONGUEUR]]
                [--casier CASIER] [--retirer-url URL]… [--retirer-tag T]…
+               [--autre-identifiant U]… [--retirer-identifiant U]…
 ```
 
 | Option | Valeur | Défaut | Effet |
@@ -86,8 +91,10 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 | `--casier` | casier | casier personnel | Casier où créer le secret. Limite aussi à ce casier la recherche d'un secret existant. |
 | `--retirer-url` | adresse, répétable | aucune | Secret existant : retire une adresse. Depuis 1.2.0. |
 | `--retirer-tag` | texte, répétable | aucune | Secret existant : retire une étiquette. Depuis 1.2.0. |
+| `--autre-identifiant` | texte, répétable | aucun | Secret existant : ajoute un identifiant du même compte (mail, téléphone…), 8 au plus. Depuis 2.6.0. |
+| `--retirer-identifiant` | texte, répétable | aucun | Secret existant : retire un de ces identifiants. Depuis 2.6.0. |
 
-Sur un secret existant, si vous ne donnez que des adresses ou des étiquettes (sans
+Sur un secret existant, si vous ne donnez que des adresses, des étiquettes ou d'autres identifiants (sans
 `--identifiant` ni `--generer`), la valeur n'est pas redemandée.
 
 Réponse : « Secret créé. », « Secret modifié. » ou « Rien à modifier. »

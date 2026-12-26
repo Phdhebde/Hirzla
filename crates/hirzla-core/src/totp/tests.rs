@@ -445,6 +445,7 @@ fn create_a_totp_secret() {
         .handle(Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })
         .unwrap()
     else {
