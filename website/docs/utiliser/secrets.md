@@ -55,7 +55,7 @@ Sous le champ du mot de passe, **Générer** propose une valeur tirée selon un 
 défaut », « Longue durée, 256 bits »…) avec son entropie : **Autre valeur** en tire une
 nouvelle, **Utiliser** la place dans le champ. Voir [Générateur](generateur.md).
 
-### Plusieurs identifiants pour un même compte
+### Plusieurs identifiants pour un même compte { #plusieurs-identifiants }
 
 Un site accepte parfois une adresse électronique, un téléphone ou un numéro client avec le même mot
 de passe. Sous **Identifiant**, cliquez sur **Ajouter un identifiant** : chacun peut porter un

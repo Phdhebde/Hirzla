@@ -56,6 +56,20 @@ Unter dem Passwortfeld schlägt **Generieren** einen Wert vor, der nach einem Pr
 („Standard“, *Standard*; „Langfristig, 256 Bit“, *Langfristig, 256 Bit* …), zusammen mit
 seiner Entropie: **Anderer Wert** erzeugt einen neuen, **Verwenden** setzt ihn in das Feld ein. Siehe [Generator](generateur.md).
 
+### Mehrere Benutzernamen für ein Konto { #plusieurs-identifiants }
+
+Manche Websites akzeptieren eine E-Mail-Adresse, eine Telefonnummer oder eine Kundennummer mit
+demselben Passwort. Klicken Sie unter **Benutzername** auf **Benutzernamen hinzufügen**: Jeder kann
+eine Bezeichnung tragen, und **Als Hauptname verwenden** tauscht ihn mit dem ersten. Ein Geheimnis
+behält acht zusätzlich zum Hauptnamen.
+
+Der Eintrag zeigt alle mit ihrer Schaltfläche **Kopieren**, und die Suche findet sie.
+
+!!! warning "Aktualisieren Sie zuerst alle Geräte"
+    Ein Gerät mit einer älteren Version von Hirzla sieht die Änderungen an einem Geheimnis mit
+    mehreren Benutzernamen, Passwort inbegriffen, erst nach der Aktualisierung wieder. Eine ältere
+    Version kann auch die Tresordatei, in der Sie es angelegt haben, nicht öffnen.
+
 Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet in diesem Ordner.
 Andernfalls kommt es in die oberste Ebene des persönlichen Schließfachs (oder des gewählten
 Schließfachs).

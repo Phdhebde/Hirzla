@@ -57,6 +57,19 @@ défaut», *Predefinito*, «Lunga durata, 256 bit», *Lunga durata, 256 bit*…)
 **Altro valore** ne estrae uno nuovo, **Usa** lo inserisce nel
 campo. Vedere [Generatore](generateur.md).
 
+### Più nomi utente per lo stesso account { #plusieurs-identifiants }
+
+A volte un sito accetta un indirizzo e-mail, un telefono o un numero cliente con la stessa password.
+Sotto **Nome utente**, faccia clic su **Aggiungi un nome utente**: ciascuno può avere un'etichetta e
+**Usa come principale** lo scambia con il primo. Un segreto ne conserva otto oltre al principale.
+
+La scheda li mostra tutti con il pulsante **Copia** e la ricerca li trova.
+
+!!! warning "Aggiorni prima tutti i Suoi dispositivi"
+    Un dispositivo con una versione precedente di Hirzla non vede più le modifiche di un segreto con
+    più nomi utente, password compresa, finché non viene aggiornato. Una versione precedente non può
+    nemmeno aprire il file della cassaforte in cui l'ha creato.
+
 Un segreto creato mentre è visualizzata una cartella viene archiviato in quella cartella.
 Altrimenti, va nella radice dell'armadietto personale (o dell'armadietto scelto).
 
