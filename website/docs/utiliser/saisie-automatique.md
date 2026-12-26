@@ -20,13 +20,27 @@ session X11**.
 | Windows | Oui |
 | Linux, session X11 | Oui, si le serveur X a l'extension XTEST |
 | Linux, session Wayland | Non, même avec XWayland : une session Wayland cache ses fenêtres aux programmes X |
-| macOS | Non |
+| macOS | Prochaine version, avec votre accord, demandé par macOS |
 
 Sur un système non pris en charge, le bouton **Saisir dans une application…** n'apparaît pas
 sur la fiche du secret.
 
-!!! warning "Pas encore disponible"
-    Spécifié (ADR 0072) mais pas encore codé : la saisie automatique sous macOS.
+!!! info "Prochaine version"
+    **macOS** : Hirzla écrit la valeur dans le champ, sans passer par le clavier. Un mot de passe
+    ne va que dans un champ de mot de passe ; s'il n'y en a pas, rien n'est saisi. La première
+    fois, macOS vous demande si Hirzla peut agir sur l'application : à partir de macOS 27.3 pour
+    elle seule, avant pour toutes. Acceptez, puis recommencez. L'accord se retire dans
+    **Réglages Système › Confidentialité et sécurité**. Un terminal ne reçoit que des touches,
+    que macOS peut refuser : copiez alors la valeur.
+
+    **Navigateurs** : l'avertissement s'affiche toujours et la case « Ne plus m'avertir » n'est
+    pas proposée, car Hirzla voit le navigateur, pas l'adresse du site. Vérifiez-la avant de
+    saisir. L'extension, elle, vérifie l'adresse : préférez-la pour un site web.
+
+    **Recherche rapide** : **Remplir** (++ctrl+enter++, ++cmd+enter++ sous macOS) saisit
+    l'identifiant et le mot de passe dans la fenêtre où vous étiez. Pour une page en deux
+    étapes, choisissez **L'identifiant** dans l'avertissement, validez vous-même, puis
+    recommencez avec **Le mot de passe**.
 
 ## Saisir dans une application
 

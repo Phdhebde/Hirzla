@@ -66,8 +66,30 @@ Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
 Il browser permette di cambiare questa scorciatoia: in Firefox, in `about:addons`, menu
 dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
+## Da un'altra applicazione { #depuis-une-autre-application }
+
+!!! info "Prossima versione"
+
+    La **ricerca rapida** apre una piccola finestra di ricerca da qualsiasi applicazione, con
+    ++alt+shift+space++ (++option+shift+space++ su macOS). ++enter++ copia la password, la
+    finestra scompare e si torna al proprio lavoro; ++escape++ la nasconde.
+
+    Sotto i risultati, dei pulsanti aprono il sito o copiano il nome utente o il codice TOTP.
+
+    **Compila** (++ctrl+enter++, ++cmd+enter++ su macOS) digita il nome utente, Tab e la password
+    nella finestra in cui si era, senza mai premere Invio. Portare prima il cursore nel campo del
+    nome utente. Vedere [Digitazione automatica](saisie-automatique.md).
+
+    Se la finestra principale di Hirzla è aperta altrove, si chiude; se vi è un inserimento in
+    corso, la scorciatoia riporta a quella finestra.
+
+    È disattivata per impostazione predefinita. Attivarla o cambiarne i tasti in **Impostazioni ›
+    Generale › Ricerca rapida con una scorciatoia di sistema**, poi premerli: «Funziona» appare
+    quando Hirzla li riceve. Hirzla deve essere in esecuzione, con la finestra aperta o chiusa.
+    Wayland non permette a un'applicazione di ascoltare una scorciatoia di questo tipo.
+
 ## Che cosa non ha una scorciatoia { #ce-qui-na-pas-de-raccourci }
 
-Nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
+Nella versione 2.3.0, nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
 usare l'icona dell'area di notifica, o **Digita in un'applicazione…** sulla scheda (vedere [Digitazione automatica](saisie-automatique.md)). Hirzla
 non aggiunge menu contestuali, tranne nei campi di testo.

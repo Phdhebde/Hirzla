@@ -93,7 +93,9 @@ Enclave du Mac existe en ligne de commande seulement (`hirzla methods bind`). Vo
 [Verrouiller et déverrouiller](../utiliser/deverrouillage.md).
 
 !!! warning "Limite"
-    La saisie automatique dans une autre application n'est pas disponible sous macOS.
+    La saisie automatique dans une autre application n'est pas disponible sous macOS dans la
+    version 2.5.0. Elle arrive avec la prochaine : voir
+    [Saisie automatique](../utiliser/saisie-automatique.md).
 
 ## Ligne de commande
 

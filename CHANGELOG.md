@@ -23,6 +23,19 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
+- **Recherche rapide** (HIR-91, ADR 0105), désactivée par défaut et proposée une fois : depuis
+  n'importe quelle application, Alt+Maj+Espace (⌥⇧Espace sous macOS) ouvre une petite fenêtre de
+  recherche. Entrée copie le secret, la fenêtre disparaît et vous revenez à votre travail. Des
+  boutons ouvrent aussi le site, ou copient l'identifiant ou le code TOTP (HIR-94). Une grande
+  fenêtre ouverte ailleurs se ferme, sauf pendant une saisie. Les touches se changent dans
+  Réglages, Général. Non disponible sous Wayland.
+- **Remplir depuis la recherche rapide** (HIR-95, ADR 0072) : ⌘ Entrée (Ctrl+Entrée) saisit
+  l'identifiant et le mot de passe dans la fenêtre où vous étiez, sans appuyer sur Entrée.
+- **Saisie automatique sous macOS** (HIR-95). Hirzla écrit dans les champs sans passer par le
+  clavier, et un mot de passe ne va que dans un champ de mot de passe. macOS vous demande votre
+  accord, application par application à partir de macOS 27.3.
+- **Un navigateur est toujours annoncé avant une saisie**, même si vous aviez coché « Ne plus
+  m'avertir » : Hirzla ne voit pas l'adresse du site.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
 ### Android

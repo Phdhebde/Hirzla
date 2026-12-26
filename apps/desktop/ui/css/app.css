@@ -17,7 +17,7 @@
   --hz-texte: var(--hz-fonte);
   --hz-texte-secondaire: var(--hz-acier);
   --hz-bordure: #E2E6E8;
-  --hz-bordure-forte: #C5CDD1;   /* outline of buttons and fields */
+  --hz-bordure-forte: #7D888F;   /* outline of buttons and fields: 3:1 on the page, so that they are seen */
   --hz-lien: var(--hz-braise-foncee);
   --hz-principal: var(--hz-fonte);
   --hz-principal-texte: var(--hz-givre);
@@ -49,7 +49,7 @@
     --hz-texte: var(--hz-givre);
     --hz-texte-secondaire: var(--hz-brume);
     --hz-bordure: #30373C;
-    --hz-bordure-forte: #4A545B;
+    --hz-bordure-forte: #7D888F;
     --hz-lien: var(--hz-braise);
     --hz-principal: var(--hz-givre);
     --hz-principal-texte: var(--hz-fonte);
@@ -73,7 +73,7 @@
   --hz-texte: var(--hz-givre);
   --hz-texte-secondaire: var(--hz-brume);
   --hz-bordure: #30373C;
-  --hz-bordure-forte: #4A545B;
+  --hz-bordure-forte: #7D888F;
   --hz-lien: var(--hz-braise);
   --hz-principal: var(--hz-givre);
   --hz-principal-texte: var(--hz-fonte);
@@ -186,7 +186,7 @@ p { margin: 0; }
 .etape .parcours-retour:hover { color: var(--hz-texte); }
 .etape > .etat { align-self: flex-start; background: transparent; padding: 0; }
 /* Headings focused by the script (for screen readers) draw no ring. */
-.titre-etape:focus, .titre-section:focus, .titre-fiche:focus { outline: none; }
+.titre-etape:focus, .titre-section:focus, .titre-fiche:focus, #rapide-offre-titre:focus { outline: none; }
 /* A criterion of the master password, in words; its colour confirms it. */
 .critere { margin-top: -10px; color: var(--hz-texte-secondaire); font-size: 14px; }
 .critere:empty { display: none; }
@@ -235,8 +235,7 @@ textarea.saisie { resize: vertical; }
 .pile > :is(ul, p):empty { display: none; }
 .pile > :is(.cible-saisie, .liste-simple) { margin-bottom: 0; }
 /* Settings forms: their fields are siblings, not grid cells. */
-#form-reglages-coffre, #form-mdp, #form-recouvrement { display: flex; flex-direction: column; gap: 16px; }
-#form-reglages-coffre .aide { margin: -10px 0 0; }
+#form-mdp, #form-recouvrement { display: flex; flex-direction: column; gap: 16px; }
 .cases { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .cases-ligne { flex-direction: row; flex-wrap: wrap; gap: 8px 20px; }
 .cases legend { margin-bottom: 8px; padding: 0; }
@@ -318,10 +317,20 @@ body.plusieurs-coffres > .ecran-centre { overflow-y: auto; }
 /* Once the vault is open, the button of the top bar and its menu take over from the tabs. */
 body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 
-/* Open vault layout: where one goes on the left, over the whole height; then the view. */
+/* Open vault layout: where one goes on the left, over the whole height; the search above
+   everything else; then the view. The widths are shared with the side panels. */
+:root { --hz-largeur-laterale: 248px; --hz-largeur-liste: 392px; --hz-hauteur-barre: 64px; }
+/* What scrolls is positioned, so that the texts for screen readers placed inside scroll with it:
+   otherwise they lengthen the page, which then scrolls as a whole. The layout itself never does. */
+.nav-haut, .panneau-liste, .destinations, .a-changer { position: relative; }
 .coffre {
-  height: 100%; display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
-  grid-template-areas: "laterale bandeau" "laterale barre" "laterale vue";
+  position: relative; overflow: hidden; overflow: clip;
+  height: 100%; display: grid; grid-template-columns: var(--hz-largeur-laterale) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "laterale haut" "laterale bandeau" "laterale barre" "laterale vue";
+}
+.barre-haute {
+  grid-area: haut; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0;
+  height: var(--hz-hauteur-barre); padding: 0 20px; border-bottom: 1px solid var(--hz-bordure);
 }
 .laterale { grid-area: laterale; display: flex; flex-direction: column; min-height: 0; padding: 12px 10px; background: var(--hz-laterale); }
 .nav { display: flex; flex-direction: column; flex: 1; min-height: 0; }
@@ -330,16 +339,17 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .nav-bas { flex: none; margin-top: 8px; }
 .nav-groupe { display: flex; align-items: center; min-height: 32px; margin: 14px 0 4px; }
 .nav-titre {
-  flex: 1; min-height: 30px; padding: 4px 10px; border: 0; border-radius: var(--hz-rayon-petit); background: transparent;
-  color: var(--hz-texte-secondaire); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  flex: 1; margin: 0; padding: 4px 10px; color: var(--hz-texte-secondaire); font: inherit; font-size: 13px; letter-spacing: 0;
 }
 .nav-lieu {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 10px; border: 0; border-radius: var(--hz-rayon-petit);
   background: transparent; color: var(--hz-texte); font: inherit; text-align: left; cursor: pointer;
 }
-.nav-lieu:hover, .nav-titre:hover { background: var(--hz-survol); }
-.nav-lieu[aria-current="page"], .nav-titre[aria-current="page"] { background: var(--hz-selection); color: var(--hz-texte); font-weight: 500; }
-.nav-lieu:focus-visible, .nav-titre:focus-visible { outline-offset: -2px; }
+.nav-lieu:hover { background: var(--hz-survol); }
+.nav-lieu[aria-current="page"], .nav-groupe > .bouton[aria-current="page"] { background: var(--hz-selection); color: var(--hz-texte); font-weight: 500; }
+.nav-groupe > .bouton { flex: none; font-size: 13px; }
+.nav-groupe > .nav-titre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-lieu:focus-visible { outline-offset: -2px; }
 .nav-lieu .icone { color: var(--hz-texte-secondaire); }
 .nav-lieu[aria-current="page"] .icone { color: var(--hz-texte); }
 .nav-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -350,23 +360,22 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .laterale-marques:not(:has(> :not([hidden]))) { display: none; }
 .laterale-marques .etat { min-height: 28px; padding: 3px 8px; }
 /* The state of the server and the button that asks again, side by side. */
-.laterale-marques #etat-serveur { flex: 1 1 110px; min-width: 0; padding: 3px 6px; border-color: transparent; font-weight: 400; overflow: hidden; }
+.laterale-marques #etat-serveur { flex: 1 1 110px; min-width: 0; padding: 3px 6px; border-color: transparent; font-weight: 400; line-height: 1.3; text-align: left; white-space: normal; }
 .laterale-etat { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.laterale-etat .etat { min-width: 0; padding: 4px 10px; background: transparent; color: var(--hz-texte-secondaire); font-weight: 400; }
-.laterale-etat .etat-ouvert .forme { color: var(--hz-braise); }
-/* The vault shown; its menu goes to the others and to every section. */
+/* The vault shown and its state, beside « Verrouiller »; the others are in its menu. */
 .selecteur {
-  display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; min-height: 44px; margin-bottom: 8px;
-  padding: 4px 8px; border: 0; border-radius: var(--hz-rayon-petit); background: transparent; color: var(--hz-texte);
-  font: inherit; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 44px; padding: 4px 10px; border: 0;
+  border-radius: var(--hz-rayon-petit); background: transparent; color: var(--hz-texte); font: inherit; text-align: left; cursor: pointer;
 }
-.selecteur:hover { background: var(--hz-survol); }
-.selecteur-nom { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.selecteur .icone { width: 15px; height: 15px; color: var(--hz-texte-secondaire); }
-.coffre-marque { display: grid; flex: none; }
-.coffre-marque .symbole { width: 24px; height: 24px; }
-.coffre-marque .tuile { width: 24px; height: 24px; }
-.coffre-marque .avatar { background: var(--hz-braise); color: var(--hz-fonte); }
+.selecteur:disabled { cursor: default; }
+.selecteur:not(:disabled):hover { background: var(--hz-survol); }
+.selecteur .forme { color: var(--hz-braise); }
+.selecteur-texte { display: grid; min-width: 0; line-height: 1.35; }
+.selecteur-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selecteur-etat { color: var(--hz-texte-secondaire); font-size: 13px; }
+#bouton-verrouiller .icone { display: none; }
+.marque-laterale { flex: none; min-height: 44px; margin: 0 0 8px; padding: 0 8px; }
+.marque-laterale .symbole { width: 24px; height: 24px; }
 /* What holds the folder shown: each step is a button that goes back to it. */
 .fil { display: flex; align-items: center; min-width: 0; margin-left: -6px; }
 .fil-lieu {
@@ -377,23 +386,25 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .fil-lieu + .fil-lieu::before, .fil-coupe::before { content: "› "; }
 .fil-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fil-coupe { flex: none; color: var(--hz-texte-secondaire); font-size: 13px; }
-.liste-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex: none; padding: 16px 16px 12px; }
-.liste-titres { min-width: 0; }
+.liste-entete { display: flex; align-items: center; gap: 4px; flex: none; min-height: 60px; padding: 12px 12px 0 20px; }
+.liste-titres { flex: 1; min-width: 0; }
 .liste-titre { overflow: hidden; font-size: 20px; line-height: 40px; text-overflow: ellipsis; white-space: nowrap; outline: none; }
 .fil:not([hidden]) + .liste-titre { line-height: 28px; }
 .recherche {
-  display: flex; align-items: center; gap: 10px; flex: none; min-height: 44px; margin: 0 16px; padding: 0 12px;
-  border-radius: var(--hz-rayon-petit); background: var(--hz-surface-2); color: var(--hz-texte-secondaire);
+  display: flex; align-items: center; gap: 12px; flex: 0 1 456px; min-width: 0; height: 40px; padding: 0 12px;
+  border: 1px solid var(--hz-bordure-forte); border-radius: var(--hz-rayon-petit); background: var(--hz-surface-2); color: var(--hz-texte-secondaire);
 }
-.recherche:focus-within { box-shadow: 0 0 0 1px var(--hz-bordure-forte); }
+.recherche > .icone { color: var(--hz-texte); }
+.recherche:focus-within { border-color: var(--hz-texte); }
+.recherche-touche { flex: none; font: inherit; font-size: 13px; }
+.recherche:has(input:not(:placeholder-shown)) .recherche-touche { display: none; }
 /* The search has the focus nearly all the time: the caret and the line chosen show it. */
-.recherche input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--hz-texte); font: inherit; }
-.recherche input::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
-#liste-selection { padding-inline: 6px; font-size: 13px; }
-.liste-ligne { display: flex; align-items: center; gap: 2px; flex: none; min-height: 44px; padding: 4px 8px 4px 16px; color: var(--hz-texte-secondaire); font-size: 13px; }
-.liste-compte { flex: 1 0 auto; font-variant-numeric: tabular-nums; }
-.liste-partage { display: block; min-height: 0; padding: 0 16px 8px; }
-.liste-partage .lien { padding: 0; }
+.recherche input { flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--hz-texte); font: inherit; }
+:is(.recherche input, .panneau-saisie, .saisie)::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
+.liste-entete > .bouton { flex: none; padding-inline: 8px; font-size: 14px; }
+.liste-ligne { display: flex; align-items: center; gap: 2px; flex: none; min-height: 36px; padding: 0 12px 4px 20px; color: var(--hz-texte-secondaire); font-size: 13px; }
+.liste-compte { flex: none; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.liste-partage { display: block; min-height: 0; padding: 0 20px 8px; }
 .filtre-type {
   flex: 0 1 auto; min-width: 0; max-width: 132px; min-height: 30px; padding: 3px 2px; border: 1px solid transparent; border-radius: var(--hz-rayon-petit);
   background: transparent; color: var(--hz-texte-secondaire); font: inherit; font-size: 13px; cursor: pointer;
@@ -410,14 +421,17 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .vue-page > * { flex: none; }
 .vue-page .titre-section { font-size: 26px; }
 /* The parts of a page: a line above each, no frame. */
-.vue-page .carte { padding: 20px 0 0; border-width: 1px 0 0; border-radius: 0; }
-.colonnes-generateur .colonne > .carte:first-child { border-top: 0; padding-top: 0; }
+.vue-page .carte, .groupe-reglages .carte { padding: 20px 0 0; border-width: 1px 0 0; border-radius: 0; }
+.colonnes-generateur .colonne > .carte:first-child, .groupe-reglages > .carte:first-child { border-top: 0; padding-top: 0; }
 
 /* A page in sections: their names on the left, the one chosen on the right. */
 .vue-rubriques { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
 .vue-versions { grid-template-columns: 290px minmax(0, 1fr); }
 .rubriques, .rubrique-contenu { position: relative; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .rubriques { display: flex; flex-direction: column; gap: 1px; padding: 8px; border-right: 1px solid var(--hz-bordure); }
+.rubriques-liste { display: flex; flex-direction: column; gap: 1px; }
+.rubriques-page { margin: 0; padding: 12px 10px 4px; font-size: 20px; }
+.rubriques-titre { margin: 0; padding: 16px 10px 4px; color: var(--hz-texte-secondaire); font-size: 13px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rubrique {
   display: flex; align-items: center; gap: 10px; flex: none; width: 100%; min-height: 38px; padding: 5px 10px; border: 0;
   border-radius: var(--hz-rayon-petit); background: transparent; color: var(--hz-texte); font: inherit; text-align: left; cursor: pointer;
@@ -494,16 +508,29 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 #organisation .org-reglages > .champ > .org-note { flex: 1 0 100%; }
 
 /* Lockers, folders and secrets on the left, what is chosen on the right. */
-.vue-secrets { display: grid; grid-template-columns: 344px minmax(0, 1fr); }
+.vue-secrets { display: grid; grid-template-columns: var(--hz-largeur-liste) minmax(0, 1fr); }
 .vue-secrets.sans-apercu { grid-template-columns: minmax(0, 1fr); }
 .vue-secrets.sans-apercu .fiche { display: none; }
 .vue-secrets.sans-apercu .colonne-liste { border-right: 0; }
+/* The lockers, one line each over the whole width: who is in them, what one may do there. */
+.vue-secrets.en-tableau { grid-template-columns: minmax(0, 1fr); }
+.vue-secrets.en-tableau .fiche, .en-tableau .filtre-type { display: none; }
+.vue-secrets.en-tableau .colonne-liste { border-right: 0; }
+.en-tableau :is(.liste-entete, .liste-ligne, .defile) { width: 100%; max-width: 960px; }
+.en-tableau .liste-entete { padding-top: 20px; }
+.casiers-outils { display: flex; gap: 8px; min-width: 0; }
+.casiers-outils .recherche { flex: 0 1 256px; }
+.casier-colonnes, .en-tableau .element { display: grid; grid-template-columns: minmax(0, 1fr) 112px 96px 152px; gap: 16px; }
+.casier-colonnes { padding: 8px 12px; border-bottom: 1px solid var(--hz-bordure); margin-bottom: 4px; color: var(--hz-texte-secondaire); font-size: 13px; }
+.casier-nom { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.casier-cellule { display: flex; align-items: center; gap: 8px; color: var(--hz-texte-secondaire); font-size: 14px; font-variant-numeric: tabular-nums; }
+.casier-cellule[data-perdu] { color: var(--hz-alerte); }
 .colonne-liste { border-right: 1px solid var(--hz-bordure); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .defile { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .liste-secrets { list-style: none; margin: 0; padding: 4px 8px 10px; display: flex; flex-direction: column; }
-.groupe { padding: 14px 10px 6px; color: var(--hz-texte-secondaire); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.groupe { padding: 12px 12px 4px; color: var(--hz-texte-secondaire); font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .element {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 10px;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 12px;
   border-radius: var(--hz-rayon-petit); cursor: pointer; scroll-margin: 32px 0 8px;
   /* A double click opens the site of the secret: it must not select the title. */
   user-select: none; -webkit-user-select: none;
@@ -544,13 +571,12 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .ton-3 { background: #A9B4BA; color: #1B2023; }
 .element[aria-selected="true"] .ton-0 { background: var(--hz-surface); }
 .avatar { font-size: 15px; }
-.coffre-marque .avatar { font-size: 12px; }
 .avatar-0 { background: var(--hz-texte); color: var(--hz-surface); }
 .avatar-1 { background: #8FB3C2; color: #1B2023; }
 .avatar-2 { background: #5C6870; color: #F5F7F8; }
 .avatar-3 { background: #C9DBE3; color: #1B2023; }
 .marque-fiche { display: grid; flex: none; }
-.marque-fiche .tuile { width: 52px; height: 52px; border-radius: 8px; font-size: 19px; }
+.marque-fiche .tuile { width: 56px; height: 56px; border-radius: 8px; font-size: 19px; }
 .marque-fiche .tuile .icone { width: 26px; height: 26px; }
 .marque-fiche > .icone { width: 32px; height: 32px; margin: 4px 0; color: var(--hz-texte-secondaire); }
 
@@ -558,26 +584,28 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .vide .ligne-actions { justify-content: center; margin-top: 16px; }
 .vide-fiche { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 
-.fiche { overflow-y: auto; scrollbar-width: thin; padding: 16px 40px 40px; min-height: 0; min-width: 0; container-type: inline-size; }
-.fiche > article { max-width: 560px; }
-.fiche-barre { display: flex; align-items: center; gap: 4px; min-height: 40px; margin: 0 -10px 24px 0; }
+.fiche { overflow-y: auto; scrollbar-width: thin; padding: 28px 36px 40px; min-height: 0; min-width: 0; container-type: inline-size; }
+.fiche > article { max-width: 720px; }
 .fiche-lieu {
-  flex: 0 1 auto; min-width: 0; margin: 0 auto 0 -6px; padding: 4px 6px; border: 0; border-radius: var(--hz-rayon-petit); background: transparent;
+  flex: 0 1 auto; min-width: 0; margin-left: -6px; padding: 2px 6px; border: 0; border-radius: var(--hz-rayon-petit); background: transparent;
   color: var(--hz-texte-secondaire); font: inherit; font-size: 14px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
 }
 .fiche-lieu:hover { background: var(--hz-survol); color: var(--hz-texte); }
-#fiche-menu .icone { stroke-width: 2.8; }
-.fiche-entete { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.fiche-sous { display: flex; align-items: center; min-width: 0; color: var(--hz-texte-secondaire); font-size: 14px; }
+#fiche-type { flex: none; }
+#fiche-type:not(:empty)::before { content: "· "; }
+.fiche-entete { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .fiche-identite { flex: 1; min-width: 0; }
-.fiche-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+.fiche-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
 .titre-fiche { font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; }
-/* The main button of the record; under it, what the clipboard holds and for how long. */
-.fiche-principale { margin-bottom: 16px; }
-.fiche-copie { position: relative; min-height: 34px; padding: 8px 0 6px; color: var(--hz-texte-secondaire); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+/* What the clipboard holds and for how long, between the actions and the first line of the
+   fields: nothing moves when it appears. */
+#fiche-contenu > .fiche-actions { margin-bottom: 0; }
+.fiche-copie { position: relative; height: 32px; padding: 8px 0 0; overflow: hidden; color: var(--hz-texte-secondaire); font-size: 13px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fiche-copie:has(> #fiche-copie-texte:empty) { height: 24px; }
 .copie-reste { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--hz-bordure); }
 .copie-reste > span { display: block; height: 100%; background: var(--hz-braise); transform-origin: left; transition: transform 1s linear; }
 .fiche-note { margin-bottom: 16px; padding: 12px 14px; border-radius: var(--hz-rayon-petit); background: var(--hz-surface-2); font-size: 14px; }
-#apercu > .fiche-entete, .lot { padding-top: 40px; }
 .lot { display: flex; flex-direction: column; gap: 16px; }
 /* What a locker or a folder holds, without opening it. */
 .apercu-contenu { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hz-bordure); }
@@ -586,17 +614,17 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 .apercu-contenu li > .icone { width: 24px; padding: 1px; }
 .apercu-contenu .tuile { width: 24px; height: 24px; border-radius: 4px; font-size: 10px; }
 .apercu-contenu .tuile .icone { width: 14px; height: 14px; }
-/* The fields of a secret, a line between two: the name above, the value under it, the
-   actions on the right, always there. */
+/* The fields of a secret, a line between two: the name, the value beside it, the actions on
+   the right, always there. */
 .champs-fiche { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--hz-bordure); }
 .champs-fiche:empty { display: none; }
 .champ-fiche {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  gap: 1px 12px; padding: 10px 0; min-height: 64px; border-bottom: 1px solid var(--hz-bordure);
+  position: relative; display: grid; grid-template-columns: 144px minmax(0, 1fr) auto; align-items: center;
+  gap: 0 16px; padding: 8px 0; min-height: 56px; border-bottom: 1px solid var(--hz-bordure);
 }
-.champ-fiche dt { grid-column: 1; font-size: 13px; color: var(--hz-texte-secondaire); }
-.champ-fiche dd { grid-column: 1; margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.champ-fiche > .actions-champ { grid-column: 2; grid-row: 1 / span 2; }
+.champ-fiche dt { grid-column: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: 14px; color: var(--hz-texte-secondaire); }
+.champ-fiche dd { grid-column: 2; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.champ-fiche > .actions-champ { grid-column: 3; }
 .champ-copiable { cursor: pointer; }
 /* Copied: the row lights up once, in the colour of a sealed state. */
 .champ-fiche.fait::after {
@@ -607,7 +635,20 @@ body:has(#ecran-coffre:not([hidden])) .coffres { display: none; }
 /* The state of a field is a quiet mark next to its value: shape and word, no pill. */
 .champ-fiche .etat { font-size: 12px; padding: 0; gap: 6px; background: transparent; }
 .champ-fiche .etat .forme { width: 7px; height: 7px; }
-/* A narrow record: the actions of a field go under its value. */
+/* A narrower record: the name goes above its value; then the actions go under it. */
+@container (max-width: 480px) {
+  .champ-fiche { grid-template-columns: minmax(0, 1fr) auto; }
+  .champ-fiche dt { font-size: 13px; }
+  .champ-fiche dd { grid-column: 1; }
+  .champ-fiche > .actions-champ { grid-column: 2; grid-row: 1 / span 2; }
+  /* The line of the site opens it too. */
+  #fiche-ouvrir { display: none; }
+  /* One line in every language: the main action gives way. */
+  #fiche-contenu > .fiche-actions { flex-wrap: nowrap; }
+  #fiche-contenu > .fiche-actions > .bouton { flex: none; padding-inline: 12px; }
+  #fiche-contenu > .fiche-actions > .bouton-principal { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fiche-contenu > .fiche-actions > [hidden] { display: none; }
+}
 @container (max-width: 340px) {
   .champ-fiche { grid-template-columns: minmax(0, 1fr); }
   .champ-fiche > .actions-champ { grid-column: 1; grid-row: auto; justify-content: flex-start; margin: 2px 0 0 -10px; }
@@ -668,8 +709,9 @@ button.lien-site { font-size: 14px; padding: 2px 0; margin-right: 14px; overflow
 .segment:hover { background: var(--hz-survol, var(--hz-fond)); }
 .segment[aria-pressed="true"], .segment[aria-selected="true"] { background: var(--hz-principal); color: var(--hz-principal-texte); }
 
-/* The essential settings: one line each, the choice on the right, saved at once. */
+/* Settings: one line each, the choice on the right, saved at once. */
 .reglages-lignes { border-top: 1px solid var(--hz-bordure); }
+#reglages-general .reglage:last-child { border-bottom: 0; padding-bottom: 0; }
 .reglage { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid var(--hz-bordure); }
 .reglage-texte { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
 .reglage-sous, .reglage .org-impose { color: var(--hz-texte-secondaire); font-size: 13px; }
@@ -677,9 +719,7 @@ button.lien-site { font-size: 14px; padding: 2px 0; margin-right: 14px; overflow
 .etapes-kit { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
 .etapes-kit li { padding-left: 4px; }
 
-/* Settings: a title with its categories, then the cards of the category shown. */
-.entete-reglages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
-.groupe-reglages { display: flex; flex-direction: column; gap: 16px; }
+.groupe-reglages { display: flex; flex-direction: column; gap: 32px; max-width: 640px; }
 /* Generator under the password field of the secret form. */
 .generateur-rapide {
   display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 14px;
@@ -800,7 +840,8 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 @starting-style { .dialogue-tiroir[open] { opacity: 1; transform: translateX(100%); } }
 /* The form of a secret and the members of a locker take the place of the record, beside the list. */
 .dialogue-volet {
-  position: fixed; inset: 0 0 0 auto; margin: 0; width: calc(100% - 576px); max-width: none; height: 100%; max-height: 100%;
+  position: fixed; inset: var(--hz-hauteur-barre) 0 0 auto; margin: 0; width: calc(100% - var(--hz-largeur-laterale) - var(--hz-largeur-liste)); max-width: none;
+  height: calc(100% - var(--hz-hauteur-barre)); max-height: none;
   border-width: 0 0 0 1px; border-radius: 0; box-shadow: none; overflow-y: auto; transition: none;
 }
 .dialogue-volet:not([open]) { opacity: 1; transform: none; }
@@ -855,7 +896,7 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .etat-neutre { background: transparent; color: var(--hz-texte-secondaire); border: 1px solid var(--hz-bordure); }
 .etat-alerte { background: var(--hz-alerte-fond); color: var(--hz-alerte); }
 .etat-gauche { align-self: flex-start; }
-.etat-bouton { font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.etat-bouton { border: 1px solid var(--hz-bordure-forte); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
 .etat-bouton:hover { border-color: var(--hz-texte-secondaire); }
 .bandeau {
   grid-area: bandeau; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
@@ -887,9 +928,9 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .ajout-membre:disabled .saisie { opacity: 0.6; }
 .grille-ajout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
 
-/* Actions panel (Ctrl+K) and vault menu: a list, and its own search. */
+/* Actions (Ctrl+K), « Plus », « Ajouter » and vaults: a list, and its own search. */
 .panneau {
-  position: fixed; inset: auto; margin: 0; padding: 0; width: 350px; max-width: calc(100% - 24px);
+  position: fixed; inset: auto; margin: 0; padding: 0; width: 350px; max-width: calc(100% - 24px); max-height: calc(100% - 24px);
   border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon-panneau); background: var(--hz-surface); color: var(--hz-texte);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.27); overflow: hidden;
   transition: opacity 140ms var(--hz-ease-out), transform 140ms var(--hz-ease-out);
@@ -898,19 +939,19 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 @starting-style { .panneau[open] { opacity: 0; transform: scale(0.97); } }
 .panneau::backdrop { background: transparent; }
 .panneau-actions { left: 50%; top: 80px; margin-left: -240px; width: 480px; max-height: min(480px, calc(100% - 120px)); transform-origin: top center; }
-.panneau-actions .panneau-saisie { order: -1; border-top: 0; border-bottom: 1px solid var(--hz-bordure); }
-/* Under its button (panel.js, place). */
-.panneau-fiche { width: 288px; transform-origin: top right; }
-.panneau-fiche .panneau-liste:focus-visible { outline: none; }
-.panneau-coffre { left: 10px; top: 60px; max-height: min(520px, calc(100% - 104px)); transform-origin: top left; }
+/* The others open at their button or at the pointer (panel.js, place). */
+.panneau-fiche { width: 328px; }
+.panneau-ajouter { width: 288px; }
+.panneau-ajouter .panneau-liste:focus-visible { outline: none; }
+.panneau-coffre { width: 360px; }
 .panneau-liste { list-style: none; margin: 0; padding: 6px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .panneau-liste .groupe { padding: 10px 9px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panneau-liste .groupe:first-child { padding-top: 4px; }
+.panneau-liste .filet { height: 1px; margin: 6px 4px; background: var(--hz-bordure); }
 .panneau-saisie {
-  flex: none; padding: 11px 14px; border: 0; border-top: 1px solid var(--hz-bordure); outline: 0; background: transparent;
+  order: -1; flex: none; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--hz-bordure); outline: 0; background: transparent;
   color: var(--hz-texte); font: inherit;
 }
-.panneau-coffre .panneau-saisie { order: -1; border-top: 0; border-bottom: 1px solid var(--hz-bordure); }
 .action { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: var(--hz-rayon-petit); cursor: pointer; scroll-margin: 28px 0 6px; }
 .action.inactive { color: var(--hz-texte-secondaire); cursor: default; }
 .action:hover { background: var(--hz-survol); }
@@ -967,15 +1008,17 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .annonce.sortie { opacity: 0; transform: translateY(4px); transition-duration: 150ms; }
 
 /* A narrower window: the three columns tighten, then the pages. */
-@media (max-width: 1000px) {
-  .coffre { grid-template-columns: 196px minmax(0, 1fr); }
-  .vue-secrets { grid-template-columns: 280px minmax(0, 1fr); }
-  .filtre-type { max-width: 104px; }
+@media (max-width: 1120px) {
+  :root { --hz-largeur-laterale: 208px; --hz-largeur-liste: 304px; }
+  .filtre-type { max-width: 124px; }
+  /* The name of the vault needs the room: the padlock says it, with its tooltip. */
+  #bouton-verrouiller .icone { display: block; }
+  #bouton-verrouiller span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .nav-lieu { font-size: 14px; }
   .liste-titre { font-size: 18px; }
   .nav-lieu { gap: 8px; padding-inline: 8px; }
   .fiche { padding-inline: 24px; }
-  .dialogue-volet { width: calc(100% - 476px); min-width: min(480px, 100%); }
+  .dialogue-volet { min-width: min(480px, 100%); }
   .dialogue-volet form, .dialogue-volet > .pile { padding-inline: 24px; }
   .dialogue-volet form > :is(.titre-carte:first-child, .ligne-actions:last-child) { margin-inline: -24px; padding-inline: 24px; }
   .vue-page { padding-inline: 24px max(24px, calc(100% - 24px - var(--largeur))); }
@@ -986,6 +1029,45 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
   .vue-versions { grid-template-columns: 230px minmax(0, 1fr); }
   .rubrique-contenu { padding-inline: 20px; }
 }
+
+/* Quick search (ADR 0105): the small format of the window, 800 × 492 without a frame. The
+   usual window is never this narrow (960 at least). Everything is there at once: no movement. */
+.petit-pied { display: none; }
+.rapide-champ { display: flex; align-items: center; gap: 16px; flex: none; height: 72px; padding: 0 20px; border-bottom: 1px solid var(--hz-bordure); }
+.rapide-champ .symbole { width: 28px; height: 28px; }
+.rapide-champ input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--hz-texte); font: inherit; font-size: 22px; }
+.rapide-champ input::placeholder { color: var(--hz-texte-secondaire); opacity: 1; }
+.rapide-corps { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.rapide .liste-secrets { padding: 8px; }
+.rapide .groupe { padding-top: 4px; }
+.rapide .alerte { margin: 12px 20px; }
+.rapide-lieu { flex: 0 1 auto; max-width: 45%; color: var(--hz-texte-secondaire); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rapide-actions:not([hidden]) { display: flex; align-items: center; gap: 4px; flex: none; min-height: 52px; padding: 8px 20px; border-top: 1px solid var(--hz-bordure); }
+.rapide-actions .bouton { gap: 8px; }
+.rapide-actions.serre .bouton-discret .touche { display: none; }
+/* The warning before typing: the application and the choice are seen at once. The full path of
+   the program stays in the tooltip of its name. */
+.petit #dialogue-saisie { width: 620px; }
+.petit #dialogue-saisie :is(#saisie-chemin, #saisie-visible) { display: none; }
+.reglage-rapide { margin-top: 16px; }
+.reglage-rapide .touche { font-size: 13px; line-height: 24px; padding: 0 8px; }
+.petit body { display: flex; flex-direction: column; overflow: hidden; }
+.petit body > .ecran { flex: 1 1 0; height: auto; min-height: 0; }
+.petit body > .ecran-centre { overflow-y: auto; padding: 16px 24px; }
+.petit .rapide:not([hidden]) { display: flex; flex-direction: column; }
+/* The vaults stay above the unlock screen, where one chooses which to open. */
+.petit body:has(#ecran-recherche:not([hidden])) .coffres { display: none; }
+.petit .ecran-centre .marque-grande { display: none; }
+.petit .ecran-centre .carte { gap: 12px; }
+.petit .ecran-centre .titre-ecran { font-size: 22px; }
+/* The recovery kit asks for files and a new password: that is for the usual window. */
+.petit #lien-recouvrement { display: none; }
+.petit .petit-pied {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none; height: 48px; padding: 0 8px 0 20px;
+  border-top: 1px solid var(--hz-bordure); color: var(--hz-texte-secondaire); font-size: 14px;
+}
+.petit-pied .bouton { font-size: 14px; }
+.petit :is(*, *::before, *::after, *::backdrop) { transition: none !important; animation: none !important; }
 /* The setting « Animations »: what the keyboard opens is there at once, unless movement is
    wanted everywhere; « aucune » stops every movement. */
 :root[data-source="clavier"]:not([data-mouvement="partout"]) :is(.dialogue, .panneau, .etape, .generateur-rapide),

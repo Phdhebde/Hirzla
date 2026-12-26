@@ -70,6 +70,7 @@ n'est compilé par aucune cible (`cargo tree -i ring` est vide) : tout passe par
 | --- | --- | --- | --- | --- |
 | `arboard` | 3.7.0 | `hirzla`, `hirzla-desktop` | Presse-papiers (copie, effacement différé, exclusion de l'historique sous Linux) | ADR 0016 ; FFI système |
 | `tauri` / `wry` / `webkit2gtk` | 2.12.5 / 0.57.2 / 2.0.2 | `hirzla-desktop` | Fenêtre et moteur web ; voit le secret affiché | Hors périmètre sauf le canal local ; CSP stricte, `connect-src` limité à l'IPC, aucune ressource distante (tests `ui_policy.rs`) |
+| `global-hotkey` | 0.11.0 | `hirzla-desktop` | Raccourci du système de la recherche rapide ; ne voit aucun secret | ADR 0105 ; appels au système en `unsafe`, version figée, sans réseau ; fonction désactivée dans la configuration évaluée, absente du graphe du noyau (test `ui_policy.rs`) |
 | `gio` | 0.18.4 | `hirzla-desktop` (Linux) | Écoute D-Bus de la veille et du verrouillage de session (ADR 0033) | Liaisons GLib |
 | `rfd` | 0.17.2 | `hirzla-desktop` | Sélecteur de fichier (AC du site, import) | — |
 | `serde`, `serde_json` | 1.0.229, 1.0.154 | `hirzla-desktop` | Échanges avec la vue web (jamais une clé, jamais un chemin) | — |

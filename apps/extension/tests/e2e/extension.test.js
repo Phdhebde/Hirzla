@@ -398,7 +398,10 @@ async function withConsent(page, fn, click) {
   const result = page.evaluate(fn);
   const win = await consent;
   await win.waitForLoadState();
-  await click(win);
+  // The answer closes the window, at times before the click is reported as done.
+  await click(win).catch((e) => {
+    if (!win.isClosed()) throw e;
+  });
   return result;
 }
 

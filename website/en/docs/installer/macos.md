@@ -91,7 +91,8 @@ warning. The vault bound to the Mac's Secure Enclave exists from the command lin
 (`hirzla methods bind`). See [Lock and unlock](../utiliser/deverrouillage.md).
 
 !!! warning "Limitation"
-    Auto-type into another application is not available on macOS.
+    Auto-type into another application is not available on macOS in version 2.5.0. It comes with
+    the next one: see [Auto-type](../utiliser/saisie-automatique.md).
 
 ## Command line { #ligne-de-commande }
 

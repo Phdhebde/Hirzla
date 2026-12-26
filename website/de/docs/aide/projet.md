@@ -89,7 +89,7 @@ Nichts wird versprochen.
 - Zustimmung eines zweiten Geräts vor jeder Entsiegelung (ADR 0084, angenommen, noch nicht implementiert).
 - Abmeldung vom Server beim Löschen eines Tresors (ADR 0091, Teil B).
 - Anzeigen und Hinzufügen von Dateianhängen in der Anwendung.
-- Auto-Type unter macOS und unter Wayland; Eingabe eines TOTP-Codes (ADR 0072).
+- Auto-Type unter Wayland; Eingabe eines TOTP-Codes (ADR 0072).
 - Entsperren über den TPM-Chip (Prototyp außerhalb der veröffentlichten Versionen, ADR 0052).
 - Köder-Zugangsdaten, die einen Diebstahl melden.
 - Auf Serverseite: Replikation auf drei Knoten (ADR 0029), Siegel per HSM oder TPM, Versand des

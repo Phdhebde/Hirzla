@@ -85,7 +85,7 @@ de date : rien n'est promis.
 - Accord d'un second appareil avant chaque descellement (ADR 0084, accepté, pas encore codé).
 - Départ du serveur à la suppression d'un coffre (ADR 0091, partie B).
 - Affichage et ajout de fichiers joints dans l'application.
-- Saisie automatique sous macOS et sous Wayland ; saisie d'un code TOTP (ADR 0072).
+- Saisie automatique sous Wayland ; saisie d'un code TOTP (ADR 0072).
 - Déverrouillage par la puce TPM (prototype hors des versions publiées, ADR 0052).
 - Identifiants leurres qui signalent un vol.
 - Côté serveur : réplication sur trois nœuds (ADR 0029), sceau par HSM ou TPM, envoi du journal
