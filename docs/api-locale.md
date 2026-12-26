@@ -965,6 +965,7 @@ casiers partagés, sans changer leurs messages :
 | 92 | `LockerFrozen` | Casier gelé : une révocation annoncée n'a pas été reçue | — |
 | 93 | `InvitationInvalid` | Lien d'invitation mal formé, altéré ou d'une version inconnue | — |
 | 94 | `DeviceRevoked` | Cet appareil a été révoqué depuis un autre appareil du membre ; sa révocation, reçue à `Auth` et vérifiée avec la clé du membre, a fait effacer ses casiers partagés et son rattachement au serveur (ADR 0089, `sync-protocol.md` § 11.3) | — |
+| 95 | `ReadersChanged` | Un membre que l'utilisateur n'a pas accepté gagnerait la lecture des secrets déplacés ; rien n'est écrit (§ 30.2) | — |
 
 **`DeviceRevoked`** (94) — rendu par toute requête qui ouvre une session (`ServerSync` en
 pratique) quand le serveur remet à l'appareil sa propre révocation. Le noyau la vérifie (même
@@ -3236,11 +3237,15 @@ Profil complet seulement. Famille propre, `v = 23`, opérations 210 à 219, erre
 
 | Code | Nom | Coffre | Arguments | Résultat |
 | --- | --- | --- | --- | --- |
-| 210 | `SecretTransfer` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)], 3: casier d'arrivée bstr(16), 4?: dossier d'arrivée bstr(16)}` | `{1: [résultat], 2: liens laissés uint}` |
+| 210 | `SecretTransfer` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)], 3: casier d'arrivée bstr(16), 4?: dossier d'arrivée bstr(16), 5: [lecteur accepté]}` | `{1: [résultat], 2: liens laissés uint}` |
 | 211 | `TransferPreview` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)]}` | `{1: [arrivée], 2: [bloqué]}` |
 
 La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
 
+- **lecteur accepté** : `{1: membre bstr(16), 2: empreinte tstr}`, un par membre que l'utilisateur
+  a accepté de voir gagner la lecture : la clé 7 de l'arrivée choisie, telle que
+  `TransferPreview` l'a rendue et que l'interface l'a montrée. La liste peut être vide, jamais
+  absente.
 - **résultat** : `{1: secret, 2: issue, 3?: nouvel identifiant, 4?: raison}`, un par secret
   demandé, dans l'ordre de la demande. Issue : `0` déplacé (3 présent, 4 absent) ; `1` copié,
   mais original gardé actif (3 présent) ; `2` refusé, rien n'est écrit pour ce secret (3 absent,
@@ -3265,6 +3270,7 @@ La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
    | Le membre n'écrit pas à l'arrivée (rôle, accès perdu, casier gelé, casier de politique) | `Forbidden` |
    | D'un casier partagé vers un casier du coffre, `export = false` (§ 27) | `PolicyEnforced`, sans détail |
    | Arrivée partagée et synchronisation impossible | l'erreur de la synchronisation |
+   | Après la synchronisation, un membre gagnerait la lecture sans être parmi les lecteurs acceptés, ou avec une autre empreinte | `ReadersChanged` (95) |
 
 2. **Refus d'un secret**, les autres continuent :
 
@@ -3282,8 +3288,8 @@ La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
 4. **Arrivée dans le coffre** : chaque secret est copié puis son original mis à la corbeille,
    l'un après l'autre. Au départ d'un casier partagé, la mise à la corbeille part à la prochaine
    synchronisation, comme toute écriture (§ 15.4) : le déplacement fonctionne hors ligne.
-5. **Arrivée partagée** : le noyau synchronise d'abord, pour juger sur des droits à jour ; un
-   échec refuse la demande. Il écrit ensuite toutes les copies, synchronise une fois, et ne met à
+5. **Arrivée partagée** : le noyau synchronise d'abord, pour juger sur des droits et des membres
+   à jour ; un échec refuse la demande. Il écrit ensuite toutes les copies, synchronise une fois, et ne met à
    la corbeille que les originaux dont la copie est appliquée **et** acceptée par le serveur. Il
    synchronise une dernière fois si un casier partagé a changé depuis ; un échec de cette dernière
    synchronisation ne change pas la réponse, l'écriture partira à la suivante.
@@ -3299,12 +3305,15 @@ La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
 ### 30.3 Règles de `TransferPreview`
 
 `TransferPreview` ne fait aucun accès réseau et n'écrit rien. Elle juge sur ce que ce poste
-sait ; `SecretTransfer` juge à nouveau.
+sait ; `SecretTransfer` juge à nouveau, sur les droits comme sur les lecteurs.
 
 1. Les arrivées sont tous les autres casiers lisibles, dans l'ordre de `SaveTargets` (§ 28),
    y compris ceux qui refusent, avec leur raison (`Forbidden` ou `PolicyEnforced`). Le casier de
    politique n'y figure pas. Casier de départ inconnu : `NotFound`.
-2. L'interface montre les clés 7 et 8 **avant** d'accepter (ADR 0103 § 4). Elle ne dit jamais
+2. L'interface montre les clés 7 et 8 **avant** d'accepter (ADR 0103 § 4), et renvoie la clé 7
+   montrée dans `SecretTransfer`. Sur `ReadersChanged`, elle relit l'aperçu, montre la nouvelle
+   liste et redemande l'accord ; elle ne renvoie jamais d'elle-même une liste que l'utilisateur
+   n'a pas vue. Elle ne dit jamais
    qu'un déplacement retire la connaissance d'un secret : ceux qui l'ont lu le connaissent, et
    l'original reste dans la corbeille du casier de départ.
 
@@ -3321,5 +3330,6 @@ l'appareil ; le noyau n'écrit pas encore ce journal.
   Sans `--casier`, `mv` garde le sens du § 20. Avec le casier où le secret se trouve déjà, `mv`
   range dans le dossier donné, comme sans l'option.
 - Vers une arrivée où des membres gagnent la lecture, la commande les nomme et demande une
-  confirmation ; `--oui` la donne d'avance.
+  confirmation ; `--oui` la donne d'avance, pour les membres nommés seulement. Si les membres ont
+  changé entre-temps, elle les nomme et demande à nouveau ; avec `--oui`, elle s'arrête en erreur.
 - `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List`).

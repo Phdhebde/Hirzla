@@ -421,8 +421,17 @@ const S = Object.assign(
         blocked: a.ids.filter((i) => entries.find((e) => e.id === i)?.trash).map((i) => ({ id: i, code: "invalid_input", message: "Ce secret est dans la corbeille." })),
       };
     },
-    transfer_secrets: (a) => ({
-      results: a.ids.map((i) => {
+    transfer_secrets: (a) => {
+      // As the core does: nobody the page did not name may gain access.
+      if (S.joinsMeanwhile && a.to !== L) {
+        roster[a.to].push({ member: S.joinsMeanwhile, role: "reader", devices: 1, proven: true });
+        S.joinsMeanwhile = null;
+      }
+      const target = handlers.transfer_preview(a).targets.find((x) => x.locker === a.to);
+      if (!target.gains.every((g) => a.approved.some((r) => r.id === g.id && r.fingerprint === g.fingerprint))) {
+        return refuse("readers_changed", "Les membres du casier d'arrivée ont changé : rien n'a été déplacé. Vérifiez qui pourra lire, puis confirmez à nouveau.");
+      }
+      return { results: a.ids.map((i) => {
         const e = entries.find((x) => x.id === i);
         const copy = { ...e, locker: a.to, id: id(entries.length + 60) };
         entries.push(copy);
@@ -430,8 +439,8 @@ const S = Object.assign(
         if (a.folder) placed[copy.id] = a.folder;
         return { id: i, outcome: "moved", new_id: copy.id, code: null, message: null };
       }),
-      links_left: 0,
-    }),
+      links_left: 0 };
+    },
     // TOTP codes (local API version 13): made-up codes, never a TOTP secret.
     totp_code: (a) => {
       if (state !== "unlocked") return refuse("locked", "Le coffre est verrouillé.");
