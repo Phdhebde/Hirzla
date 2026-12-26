@@ -196,12 +196,17 @@ const S = Object.assign(
   // The language choice survives a reload, as it does in the core's preferences file.
   const LANGUAGE_KEY = "hirzla.mock.language";
   const storedLanguage = sessionStorage.getItem(LANGUAGE_KEY);
-  /** @type {{ keep_in_tray: boolean, tray_available: boolean, language: string | null }} */
+  /** @type {{ keep_in_tray: boolean, tray_available: boolean, language: string | null, quick_search: any }} */
   let local = {
     keep_in_tray: true,
     tray_available: true,
     language: storedLanguage === null ? (cfg.language ?? null) : storedLanguage || null,
+    // Quick search (ADR 0105): offered already, unless the test asks for the offer.
+    quick_search: { available: true, combo: null, active: false, default: "Alt+Shift+Space", offered: true, ...cfg.quick },
   };
+  /** @type {{ watch: ((m: unknown) => void) | null, actions: string[], slow: number, copied?: any }} What the page asked of its window; `slow` delays the list (ms). */
+  const quick = { watch: null, actions: [], slow: 0 };
+  window.__HIRZLA_QUICK__ = quick;
   /** @type {string[]} */
   let trusted = ["C:\\Program Files\\KeePassXC\\KeePassXC.exe"];
   let settings = { auto_lock_s: 300, clipboard_clear_s: 30, lock_on_sleep: true, lock_on_session_lock: true };
@@ -301,7 +306,11 @@ const S = Object.assign(
       if (!fieldsOf(a.target.id).includes(a.field)) return refuse("not_found", "Secret ou champ introuvable.");
       return values[a.field] || "";
     },
-    copy_field: () => 30,
+    copy_field: (a) => {
+      if (!fieldsOf(a.target.id).includes(a.field) && !(cfg.vaults || []).some((x) => (x.entries || []).some((e) => e.id === a.target.id))) return refuse("not_found", "Secret ou champ introuvable.");
+      quick.copied = a;
+      return 30;
+    },
     create_secret: (a) => {
       const e = { locker: a.secret.locker || L, id: id(entries.length + 1), kind: a.secret.kind, title: a.secret.title, username: a.secret.username || null, hosts: [], tags: a.secret.tags || [], favorite: !!a.secret.favorite, trash: false };
       entries.push(e);
@@ -348,6 +357,7 @@ const S = Object.assign(
       return { urls: ["password", "totp"].includes(e.kind) ? urlsOf(e) : [], tags: [...e.tags] };
     },
     open_site: (a) => {
+      quick.opened = a;
       const e = entries.find((x) => x.id === a.target.id);
       if (!e) return refuse("not_found", "Secret ou champ introuvable.");
       const urls = ["password", "totp"].includes(e.kind) ? urlsOf(e) : [];
@@ -439,7 +449,11 @@ const S = Object.assign(
       const forge = a.target.id === id(25);
       return { code: forge ? "40917253" : "287082", seconds_left: 18, period: 30, digits: forge ? 8 : 6, algorithm: forge ? "SHA-256" : "SHA-1", issuer: forge ? "Forge" : "Proton" };
     },
-    totp_copy: (a) => (fieldsOf(a.target.id).includes("totp") ? 30 : refuse("not_found", "Secret ou champ introuvable.")),
+    totp_copy: (a) => {
+      if (!fieldsOf(a.target.id).includes("totp")) return refuse("not_found", "Secret ou champ introuvable.");
+      quick.copied = { ...a, field: "totp" };
+      return 30;
+    },
     totp_set: (a) => {
       if (!/^otpauth:\/\/totp\//i.test(a.input.trim()) && !/^[A-Za-z2-7\s=-]{16,}$/.test(a.input.trim())) {
         return refuse("invalid", "TOTP refusé : collez l'adresse otpauth://totp/… donnée par le site (souvent sous le QR code), ou sa clé secrète en base32 (au moins 16 caractères). Ni HOTP, ni code Steam.");
@@ -595,9 +609,25 @@ const S = Object.assign(
     },
     get_preferences: () => ({ ...local }),
     set_preferences: (a) => {
-      local = { ...local, keep_in_tray: a.keep_in_tray };
+      const q = { ...local.quick_search };
+      if (a.quick_search !== null) {
+        if (a.quick_search && !/^(Ctrl\+|Alt\+|Shift\+|Meta\+){2,}(Key[A-Z]|Digit\d|Space)$/.test(a.quick_search)) return refuse("invalid", "Combinaison refusée.");
+        if (cfg.quickTaken === a.quick_search) return refuse("invalid", "Le système refuse ce raccourci : une autre application l'utilise peut-être déjà.");
+        q.combo = a.quick_search || null;
+        q.active = !!a.quick_search;
+      }
+      if (a.quick_search_offered !== null) q.offered = a.quick_search_offered;
+      local = { ...local, keep_in_tray: a.keep_in_tray, quick_search: q };
       return { ...local };
     },
+    quick_watch: (a) => {
+      quick.watch = a.page.onmessage;
+      // The tests give the page the size of the format the application would say.
+      const small = matchMedia("(max-width: 800px)");
+      small.addEventListener("change", () => a.page.onmessage(small.matches ? "small" : "large"));
+      return small.matches;
+    },
+    quick_window: (a) => { quick.actions.push(a.action); },
     set_language: (a) => {
       local = { ...local, language: a.language };
       sessionStorage.setItem(LANGUAGE_KEY, a.language ?? "");
@@ -864,11 +894,13 @@ const S = Object.assign(
   };
   window.__TAURI__ = {
     core: {
+      Channel: class { constructor(onmessage) { this.onmessage = onmessage; } },
       invoke: (cmd, args = {}) => {
         const h = handlers[cmd];
         if (!h) return refuse("internal", "Commande inconnue.");
         try {
           const r = h(args);
+          if (cmd === "list_secrets" && quick.slow) return new Promise((done) => setTimeout(() => done(r), quick.slow));
           return r instanceof Promise ? r : delay(r);
         } catch (e) {
           return Promise.reject(e);

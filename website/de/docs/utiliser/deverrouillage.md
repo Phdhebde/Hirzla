@@ -196,6 +196,14 @@ Tresor entsperrt ist.
 bewirkt, deaktivieren Sie **Hirzla im Infobereich behalten** unter **Einstellungen › Allgemein › Auf diesem Computer**. Auf einem Desktop ohne Infobereich (zum Beispiel GNOME ohne Erweiterung) sperrt das
 Schließen des Fensters den Tresor und beendet Hirzla immer.
 
+!!! info "Nächste Version"
+
+    Mit der [Schnellsuche](raccourcis.md#depuis-une-autre-application) bleibt das kopierte
+    Passwort nach dem Ausblenden des kleinen Fensters bis zum Ablauf seiner Frist erhalten, damit
+    Sie es einfügen können. Das Schließen des großen Fensters löscht es weiterhin sofort. Unter
+    macOS verlässt Hirzla bei eingeschalteter Tastenkombination das Dock, wenn sein Fenster
+    geschlossen wird: Sein Symbol bleibt in der Menüleiste.
+
 ## Entsperrfenster { #fenetre-de-deverrouillage }
 
 Der Tresor wird im Hauptfenster von Hirzla entsperrt, auf dem Bildschirm „Tresor öffnen“. Bei

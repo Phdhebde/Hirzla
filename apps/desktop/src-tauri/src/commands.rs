@@ -107,6 +107,12 @@ impl AppState {
     /// generated password.
     pub(crate) fn forget(&self) {
         self.clipboard.clear_now();
+        self.forget_all_but_the_copy();
+    }
+
+    /// The same, but the clipboard keeps the copy until its delay, the next lock or the end
+    /// of this process: the small window hides so that it can be pasted (ADR 0105 § 3).
+    pub(crate) fn forget_all_but_the_copy(&self) {
         *guard(&self.pending_auto_type) = None;
         *guard(&self.generated) = None;
         *guard(&self.export_password) = None;
@@ -994,6 +1000,23 @@ mod tests {
     }
 
     const L: &str = "00112233445566778899aabbccddeeff";
+
+    /// ADR 0105 § 3: the small window hides so that the copy can be pasted; it stays until
+    /// its delay, while closing the usual window, a change of vault and a lock clear it.
+    #[test]
+    fn the_copy_outlives_the_small_window_only() {
+        let app = AppState::new(Err(DesktopError::Clipboard));
+        app.clipboard
+            .pretend_copied(Zeroizing::new("scellé".to_owned()));
+        app.forget_all_but_the_copy();
+        assert!(app.clipboard.holds_a_copy());
+        app.forget();
+        assert!(!app.clipboard.holds_a_copy());
+        app.clipboard
+            .pretend_copied(Zeroizing::new("scellé".to_owned()));
+        app.lock_all();
+        assert!(!app.clipboard.holds_a_copy());
+    }
 
     #[test]
     fn identifiers_round_trip_and_bad_ones_are_refused() {

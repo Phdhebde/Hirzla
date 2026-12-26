@@ -31,12 +31,15 @@ import { t } from "./i18n.js";
  * @typedef {{ imported: number, empty: number, refused_lines: number[], totp_skipped: number }} ImportReport
  * @typedef {{ auto_lock_s: number, clipboard_clear_s: number, lock_on_sleep: boolean,
  *   lock_on_session_lock: boolean }} VaultSettings
- * @typedef {{ keep_in_tray: boolean, tray_available: boolean, language?: string | null }} LocalPreferences
+ * @typedef {{ available: boolean, combo: string | null, active: boolean, default: string, offered: boolean }} QuickPreference
+ *   The system shortcut of the quick search (ADR 0105): `combo` null when it is off, `active`
+ *   when the system accepted it.
+ * @typedef {{ keep_in_tray: boolean, tray_available: boolean, language?: string | null, quick_search: QuickPreference }} LocalPreferences
  *   `language`: the language chosen in the settings (ADR 0096), null for the system's; absent
  *   from an older application, which counts as null.
  * @typedef {{ id: string, alias: string, default: boolean, active: boolean,
  *   state: "absent" | "locked" | "unlocked" | "unavailable", error: string | null }} VaultInfo
- * @typedef {{ vault: string, alias: string, entries: Entry[], suggested?: boolean }} VaultMatches
+ * @typedef {{ vault: string, alias: string, entries: Entry[], lockers?: Locker[], suggested?: boolean }} VaultMatches
  * @typedef {"username" | "password" | "username_password" | "notes" | "ssh_passphrase"} TypedWhat
  * @typedef {{ name: string, path: string, title: string, terminal: boolean, can_remember: boolean }} AutoTypeTarget
  * @typedef {{ version: string, wall_ms: number, state: "active" | "trash" | "purged", title: string,
@@ -104,6 +107,11 @@ function tauriInvoke() {
     throw new Error("Tauri bridge missing");
   }
   return invoke;
+}
+
+/** What the application's process sends without being asked. @param {(message: unknown) => void} listen */
+function channel(listen) {
+  return new /** @type {any} */ (window).__TAURI__.core.Channel(listen);
 }
 
 /**
@@ -285,8 +293,22 @@ export const api = {
   updateCheck: () => call("update_check"),
   /** @returns {Promise<void>} */
   updateInstall: () => call("update_install"),
-  /** @param {boolean} keepInTray @returns {Promise<LocalPreferences>} */
-  setPreferences: (keepInTray) => call("set_preferences", { keep_in_tray: keepInTray }),
+  /**
+   * @param {boolean} keepInTray
+   * @param {{ combo?: string, offered?: boolean }} [quick]  Quick search: "" turns its shortcut
+   *   off; what is absent does not change.
+   * @returns {Promise<LocalPreferences>}
+   */
+  setPreferences: (keepInTray, quick = {}) =>
+    call("set_preferences", { keep_in_tray: keepInTray, quick_search: quick.combo ?? null, quick_search_offered: quick.offered ?? null }),
+  /**
+   * Tells when the system shortcut is received while the usual window is shown (ADR 0105).
+   * @param {(event: "pressed" | "asked" | "small" | "large") => void} heard
+   * @returns {Promise<boolean>}  Whether the window has the small format now.
+   */
+  quickWatch: (heard) => call("quick_watch", { page: channel((e) => heard(/** @type {"pressed" | "asked" | "small" | "large"} */ (e))) }),
+  /** The small window hides, or takes the usual format; or the answer to « asked ». @param {"hide" | "expand" | "free" | "busy"} action @returns {Promise<void>} */
+  quickWindow: (action) => call("quick_window", { action }),
   /**
    * Stores the language chosen (null: the system's) and sets the language of the Rust messages
    * to `effective`, the one the window shows (ADR 0096).

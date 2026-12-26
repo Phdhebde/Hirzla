@@ -66,8 +66,27 @@ Escribir en la búsqueda desde otra vista muestra la lista filtrada.
 El navegador permite cambiar este atajo: en Firefox, en `about:addons`, menú de la rueda dentada;
 en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
+## Desde otra aplicación { #depuis-une-autre-application }
+
+!!! info "Próxima versión"
+
+    La **búsqueda rápida** abre una pequeña ventana de búsqueda desde cualquier aplicación, con
+    ++alt+shift+space++ (++option+shift+space++ en macOS). ++enter++ copia la contraseña, la
+    ventana desaparece y usted vuelve a su trabajo; ++escape++ la oculta. Hirzla no pega nada en
+    su lugar.
+
+    Debajo de los resultados, unos botones abren el sitio o copian el usuario o el código TOTP.
+
+    Si la ventana principal de Hirzla está abierta en otro lugar, se cierra; si está escribiendo
+    algo en ella, el atajo le lleva de vuelta.
+
+    Está desactivada de forma predeterminada. Actívela o cambie sus teclas en **Ajustes › General
+    › Búsqueda rápida con un atajo del sistema** y púlselas: «Funciona» aparece cuando Hirzla las
+    recibe. Hirzla debe estar en ejecución, con la ventana abierta o cerrada. Wayland no permite
+    que una aplicación escuche un atajo así.
+
 ## Qué no tiene atajo { #ce-qui-na-pas-de-raccourci }
 
-Ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
+En la versión 2.3.0, ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
 icono del área de notificación, o **Escribir en una aplicación…** en la ficha (consulte [Escritura automática](saisie-automatique.md)). Hirzla no añade
 menú contextual, salvo en los campos de texto.

@@ -110,6 +110,25 @@ impl SecretClipboard {
         Ok(seconds)
     }
 
+    /// Acts as if `secret` had just been copied, without touching the system clipboard.
+    #[cfg(test)]
+    pub(crate) fn pretend_copied(&self, secret: Zeroizing<String>) {
+        self.inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .current = Some(secret);
+    }
+
+    /// Whether a copy is still waiting to be cleared.
+    #[cfg(test)]
+    pub(crate) fn holds_a_copy(&self) -> bool {
+        self.inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .current
+            .is_some()
+    }
+
     /// Clears the clipboard now if it still holds the last secret copied (on lock and exit).
     pub fn clear_now(&self) {
         if let Ok(mut inner) = self.inner.lock() {
