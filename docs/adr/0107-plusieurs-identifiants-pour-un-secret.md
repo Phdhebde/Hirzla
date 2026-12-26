@@ -1,6 +1,6 @@
 # ADR 0107 — Plusieurs identifiants pour un même secret
 
-- Statut : proposé
+- Statut : accepté (2026-12-26, par le mainteneur)
 - Date : 2026-12-26
 - Ticket : HIR-103
 - Amende à l'acceptation : `format.md` § 5.3, § 8.3, § 10 et § 16.3 (format v7) ; `sync-protocol.md`
@@ -140,7 +140,7 @@ type, `Fill` avec un identifiant étranger au secret ou hors origine, export v2 
   téléphone. Une extension compromise les obtiendrait en nommant l'origine, comme le mot de passe
   aujourd'hui (limite connue de l'ADR 0026).
 - Il faut mettre à jour tous les appareils avant de se servir de la fonction.
-- Si l'ADR 0108 (profils) est accepté, son type de secret entre dans la **même** version 7 : une
+- Le type de secret de l'ADR 0108 (profils) entre dans la **même** version 7 : une
   seule montée de format et une seule mise à jour des appareils.
 
 ## Alternatives écartées
@@ -157,8 +157,8 @@ type, `Fill` avec un identifiant étranger au secret ou hors origine, export v2 
   déjà dans les cas utiles.
 - **Plusieurs mots de passe par secret** : ce sont plusieurs comptes.
 
-## À trancher
+## Tranché par le mainteneur (2026-12-26)
 
-1. Limite de 8 identifiants en plus du principal.
-2. Type mot de passe seulement. Les connexions SSH et RDP pourraient y venir par un autre ADR.
-3. Fusion des doublons dans une seconde étape.
+1. Même version de format (v7) que l'ADR 0108 : une seule mise à jour des appareils.
+2. Limite de 8 identifiants en plus du principal, type mot de passe seulement, fusion des doublons dans
+   une seconde étape : retenus tels que proposés.
