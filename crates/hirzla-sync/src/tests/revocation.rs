@@ -424,7 +424,7 @@ fn an_overfull_merge_is_resealed_as_a_readable_version() {
         .put_secret(None, SecretType::Password, password_edit("t", "v0"))
         .unwrap();
     w.sync();
-    for r in 0..2 {
+    for (r, replica) in w.replicas.iter_mut().take(2).enumerate() {
         let edit = SecretEdit {
             add: (0..40)
                 .map(|i| {
@@ -435,7 +435,7 @@ fn an_overfull_merge_is_resealed_as_a_readable_version() {
             copied: true,
             ..SecretEdit::default()
         };
-        w.replicas[r]
+        replica
             .put_secret(Some(id), SecretType::Password, edit)
             .unwrap();
     }
