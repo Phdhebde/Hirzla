@@ -36,6 +36,17 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   minutes. L'export de Google Authenticator n'est pas encore lu.
 - Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
 
+### Coffre et ligne de commande
+
+- **Plusieurs identifiants pour un même secret** (HIR-106, ADR 0107). Un secret de type mot de passe
+  garde son identifiant principal et peut en porter huit autres : mail, téléphone, numéro client.
+  `hirzla set NOM --autre-identifiant U` en ajoute un, `hirzla get NOM --champ identifiants` les
+  donne tous. La recherche les trouve.
+- **Mettez à jour tous vos appareils avant de vous en servir.** Le coffre passe au format v7 au
+  premier identifiant ajouté : une version plus ancienne de Hirzla n'ouvre plus ce fichier. Dans un
+  casier synchronisé, un appareil qui n'est pas à jour ne reçoit plus les changements de ce secret,
+  mot de passe compris.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la

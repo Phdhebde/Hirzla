@@ -71,6 +71,8 @@ const COMMANDS: &[(&str, &[Opt], Builder)] = &[
             value("--tag"),
             value("--retirer-url"),
             value("--retirer-tag"),
+            value("--autre-identifiant"),
+            value("--retirer-identifiant"),
             flag("--note"),
             Opt {
                 name: "--generer",
