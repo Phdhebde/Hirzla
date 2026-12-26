@@ -11,14 +11,14 @@ import { HOME, LOCKERS, START, VaultView } from "./vault.js";
  * @property {(filter: string) => void} place  Shows a place of the vault.
  * @property {(view: string) => void} page
  * @property {() => string} view  The view shown: `secrets` or a page.
- * @property {() => void} newLocker
- * @property {() => boolean} serverReady
  * @property {() => boolean} startHidden  « Bien démarrer » is not wanted any more.
  */
 
 /** Places and pages with an entry of their own. */
 const PLACES = /** @type {Record<string, string>} */ ({ "nav-tous": HOME, "nav-favoris": "favoris", "nav-casiers-titre": LOCKERS, "nav-demarrer": START, "nav-corbeille": "corbeille" });
 const PAGES = /** @type {Record<string, string>} */ ({ "nav-kit": "kit", "nav-generateur": "generateur", "nav-reglages": "reglages" });
+/** Pages whose way in is the settings. */
+const IN_SETTINGS = ["serveur", "organisation", "import"];
 
 export class Sidebar {
   /** @param {VaultView} vault @param {SidebarHooks} hooks */
@@ -27,14 +27,15 @@ export class Sidebar {
     this.hooks = hooks;
     for (const [id, filter] of Object.entries(PLACES)) byId(id).addEventListener("click", () => hooks.place(filter));
     for (const [id, view] of Object.entries(PAGES)) byId(id).addEventListener("click", () => hooks.page(view));
-    byId("nav-nouveau-casier").addEventListener("click", () => hooks.newLocker());
   }
 
   /** Draws the counts, the lockers and where one is. */
   render() {
     const v = this.vault;
     const page = this.hooks.view();
-    const here = page === "secrets" ? v.filter : null;
+    const place = page === "secrets" ? v.filter : null;
+    // The results of a search come from the whole vault: no place is the one shown.
+    const here = v.query.trim() ? null : place;
     /** @param {string} id @param {number} n */
     const count = (id, n) => {
       byId(`${id}-compte`).textContent = n > 0 ? String(n) : "";
@@ -46,11 +47,10 @@ export class Sidebar {
     count("nav-demarrer", steps);
     byId("nav-demarrer").hidden = this.hooks.startHidden() || steps === 0;
     byId("nav-kit").hidden = !v.steps.some((s) => s.id === "kit");
-    byId("nav-nouveau-casier").hidden = !this.hooks.serverReady();
     for (const [id, filter] of Object.entries(PLACES)) this.mark(byId(id), here === filter);
-    for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view);
+    for (const [id, view] of Object.entries(PAGES)) this.mark(byId(id), page === view || (view === "reglages" && IN_SETTINGS.includes(page)));
 
-    const locker = here === null ? null : v.lockerFilter();
+    const locker = place === null ? null : v.lockerFilter();
     byId("nav-casiers").replaceChildren(
       ...v.lockers.flatMap((l) => {
         const info = v.shared.get(l.id);
@@ -63,13 +63,24 @@ export class Sidebar {
     );
   }
 
-  /** The folders of the locker shown, each under the one that holds it. @param {string} locker @param {string | null} parent @param {number} depth @param {string | null} here @returns {HTMLElement[]} */
+  /**
+   * The folders of the locker shown, one level at a time: those of the locker, then those of each
+   * folder on the way to the one shown, itself included. The others say that they hold some.
+   *
+   * @param {string} locker @param {string | null} parent @param {number} depth @param {string | null} here
+   * @returns {HTMLElement[]}
+   */
   folders(locker, parent, depth, here) {
     if (depth > 32) return [];
-    return this.vault.trees.children(locker, parent).flatMap((f) => [
-      this.entry(null, f.name, this.vault.countIn(locker, f.id), VaultView.placeOf(locker, f.id), here, { depth: depth + 1 }),
-      ...this.folders(locker, f.id, depth + 1, here),
-    ]);
+    const { trees } = this.vault;
+    const shown = this.vault.folderFilter()?.folder;
+    const way = new Set(shown ? trees.chain(locker, shown).map((f) => f.id) : []);
+    return trees.children(locker, parent).flatMap((f) => {
+      const holds = trees.children(locker, f.id).length > 0;
+      const open = holds ? way.has(f.id) : undefined;
+      const line = this.entry(null, f.name, this.vault.countIn(locker, f.id), VaultView.placeOf(locker, f.id), here, { depth: depth + 1, open });
+      return open ? [line, ...this.folders(locker, f.id, depth + 1, here)] : [line];
+    });
   }
 
   /**
@@ -78,11 +89,12 @@ export class Sidebar {
    * @param {number} n
    * @param {string} filter
    * @param {string | null} here
-   * @param {{ said?: string, mark?: HTMLElement | null, depth?: number }} [more]
+   * @param {{ said?: string, mark?: HTMLElement | null, depth?: number, open?: boolean }} [more]  `open`: whether the folders it holds are shown; absent when it holds none.
    */
-  entry(iconName, name, n, filter, here, { said = "", mark = null, depth = 0 } = {}) {
+  entry(iconName, name, n, filter, here, { said = "", mark = null, depth = 0, open } = {}) {
     const b = h("button", { class: "nav-lieu", type: "button", title: name }, [
       iconName ? icon(iconName) : null,
+      open === undefined ? null : h("span", { class: "nav-ouvrir", "aria-hidden": "true" }, [icon(open ? "bas" : "chevron")]),
       h("span", { class: "nav-nom", text: name }),
       said ? h("span", { class: "visuellement-cache", text: said }) : null,
       mark,
@@ -90,6 +102,7 @@ export class Sidebar {
       h("span", { class: "visuellement-cache", text: tp("count.secrets", n) }),
     ]);
     if (depth) b.style.paddingLeft = `${26 + Math.min(depth, 4) * 14}px`;
+    if (open !== undefined) b.setAttribute("aria-expanded", String(open));
     b.addEventListener("click", () => this.hooks.place(filter));
     this.mark(b, here === filter);
     return h("li", {}, [b]);

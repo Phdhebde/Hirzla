@@ -142,6 +142,11 @@ n'a aucune adresse web à ouvrir. »).
 
 !!! info "Prochaine version"
 
+    Un double-clic copie le mot de passe du secret, comme ++enter++ ; **Ouvrir le site**, sur la
+    fiche, ouvre son adresse. Un clic droit sur une ligne ouvre le menu **Plus**.
+
+!!! info "Prochaine version"
+
     Dans la fiche, chaque site de la rubrique **Sites** est un lien : un clic ouvre, dans le même
     navigateur, la première adresse du secret sur ce site.
 

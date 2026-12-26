@@ -143,7 +143,7 @@ export function buildCommands(c) {
     },
     { id: "pick", group: "organise", icon: "coche", key: "Mod+Shift+A", when: () => v.canPick(), label: () => (v.picked ? t("list.pickDone") : t("list.pick")), run: () => v.pickSeveral(v.picked === null) },
     { id: "undo", group: "organise", icon: "retour", key: "Mod+Z", when: () => idle() && v.lastTrashed.length > 0, run: () => void v.undoTrash() },
-    { id: "restore", group: "organise", icon: "retour", key: "", when: () => !!shown()?.trash, run: () => void v.restoreSelected() },
+    { id: "restore", group: "organise", icon: "retour", key: "", when: () => !!shown()?.trash && !v.readOnly(shown()?.locker ?? ""), run: () => void v.restoreSelected() },
     {
       id: "remove",
       group: "organise",
@@ -160,7 +160,7 @@ export function buildCommands(c) {
     { id: "newLocker", group: "create", icon: "membres", key: "", anywhere: true, when: c.serverReady, run: () => c.newLocker() },
 
     { id: "actions", group: "app", icon: "menu", key: "Mod+K", anywhere: true, run: () => c.actions() },
-    { id: "preview", group: "app", icon: "volet", key: "Alt+V", run: () => c.preview() },
+    { id: "preview", group: "app", icon: "volet", key: "Alt+V", when: () => !v.inTable(), run: () => c.preview() },
     { id: "sync", group: "app", icon: "synchro", key: "Mod+Shift+S", anywhere: true, when: c.serverReady, run: () => c.sync() },
     { id: "theme", group: "app", icon: "theme", key: "", anywhere: true, run: () => c.theme() },
   ];
