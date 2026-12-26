@@ -227,12 +227,15 @@ const S = Object.assign(
     [id(22)]: { kind: "ssh", port: null, effective_port: 22, domain: null, host_key: "SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM", has_password: true, has_notes: false, ssh_key: keyLink, jumps: [jumpBastion] },
     [id(23)]: { kind: "rdp", port: null, effective_port: 3389, domain: "ATELIER", host_key: null, has_password: true, has_notes: false, ssh_key: null, jumps: [jumpBastion] },
   };
-  // Folders of the personal locker (ADR 0076), and the folder of some secrets.
+  // Folders of the personal locker (ADR 0076) and of a shared one, and the folder of some secrets.
   const folders = [
     { locker: L, id: id(101), name: "Finances", parent: null },
     { locker: L, id: id(102), name: "Comptes", parent: id(101) },
     { locker: L, id: id(103), name: "Maison", parent: null },
     { locker: L, id: id(104), name: "Infrastructure", parent: null },
+    { locker: W, id: id(105), name: "Clients", parent: null },
+    { locker: W, id: id(106), name: "Boulangerie Martin", parent: id(105) },
+    { locker: W, id: id(107), name: "Comptes", parent: id(106) },
   ];
   const placed = { [id(1)]: id(102), [id(4)]: id(101), [id(5)]: id(103), [id(7)]: id(103), [id(21)]: id(104), [id(22)]: id(104), [id(24)]: id(104) };
   const byName = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id);
@@ -411,7 +414,7 @@ const S = Object.assign(
       return {
         targets: lockerList().filter((l) => l.id !== a.from).map((l) => ({
           locker: l.id, name: l.name, personal: l.personal, shared: !l.personal,
-          folders: l.id === L ? folders.map((f) => ({ id: f.id, name: f.name, parent: f.parent })) : [],
+          folders: folders.filter((f) => f.locker === l.id).map((f) => ({ id: f.id, name: f.name, parent: f.parent })),
           refusal: shared.find((s) => s.id === l.id)?.role === "reader" ? "forbidden" : null,
           message: shared.find((s) => s.id === l.id)?.role === "reader" ? "Votre rôle ne permet pas d'écrire dans ce casier." : null,
           gains: names(readers(l.id).filter((m) => !here.includes(m))),
@@ -421,8 +424,17 @@ const S = Object.assign(
         blocked: a.ids.filter((i) => entries.find((e) => e.id === i)?.trash).map((i) => ({ id: i, code: "invalid_input", message: "Ce secret est dans la corbeille." })),
       };
     },
-    transfer_secrets: (a) => ({
-      results: a.ids.map((i) => {
+    transfer_secrets: (a) => {
+      // As the core does: nobody the page did not name may gain access.
+      if (S.joinsMeanwhile && a.to !== L) {
+        roster[a.to].push({ member: S.joinsMeanwhile, role: "reader", devices: 1, proven: true });
+        S.joinsMeanwhile = null;
+      }
+      const target = handlers.transfer_preview(a).targets.find((x) => x.locker === a.to);
+      if (!target.gains.every((g) => a.approved.some((r) => r.id === g.id && r.fingerprint === g.fingerprint))) {
+        return refuse("readers_changed", "Les membres du casier d'arrivée ont changé : rien n'a été déplacé. Vérifiez qui pourra lire, puis confirmez à nouveau.");
+      }
+      return { results: a.ids.map((i) => {
         const e = entries.find((x) => x.id === i);
         const copy = { ...e, locker: a.to, id: id(entries.length + 60) };
         entries.push(copy);
@@ -430,8 +442,8 @@ const S = Object.assign(
         if (a.folder) placed[copy.id] = a.folder;
         return { id: i, outcome: "moved", new_id: copy.id, code: null, message: null };
       }),
-      links_left: 0,
-    }),
+      links_left: 0 };
+    },
     // TOTP codes (local API version 13): made-up codes, never a TOTP secret.
     totp_code: (a) => {
       if (state !== "unlocked") return refuse("locked", "Le coffre est verrouillé.");

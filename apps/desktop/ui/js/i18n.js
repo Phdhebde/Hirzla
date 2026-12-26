@@ -144,6 +144,11 @@ export function lower(s) {
   return s.toLocaleLowerCase(current);
 }
 
+/** Lower case without accents, to compare names with what is typed. @param {string} s */
+export function fold(s) {
+  return lower(s).normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 /**
  * Puts the current language into the static markup under `root`:
  * - `data-i18n="key"`: the element's text;

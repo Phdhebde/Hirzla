@@ -249,8 +249,9 @@ export const api = {
   moveSecret: (target, folder) => call("move_secret", { target, folder }),
   /** Where secrets of a locker can go, and who would read them there (ADR 0103). @param {string} from @param {string[]} ids @returns {Promise<TransferPreview>} */
   transferPreview: (from, ids) => call("transfer_preview", { from, ids }),
-  /** @param {string} from @param {string[]} ids @param {string} to @param {string | null} folder @returns {Promise<TransferReport>} */
-  transferSecrets: (from, ids, to, folder) => call("transfer_secrets", { from, ids, to, folder }),
+  /** @param {string} from @param {string[]} ids @param {string} to @param {string | null} folder @param {Reader[]} approved  Those shown as gaining access. @returns {Promise<TransferReport>} */
+  transferSecrets: (from, ids, to, folder, approved) =>
+    call("transfer_secrets", { from, ids, to, folder, approved: approved.map((r) => ({ id: r.id, fingerprint: r.fingerprint })) }),
   // TOTP codes (local API version 13).
   /** @param {SecretRef} target @returns {Promise<TotpCode>} */
   totpCode: (target) => call("totp_code", { target }),

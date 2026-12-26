@@ -130,6 +130,7 @@
   "transfer.invalid_input": "Spostamento impossibile: il segreto è nel cestino, o la cartella di destinazione non esiste più.",
   "transfer.not_found": "Segreto o armadietto non trovato. Forse è stato eliminato o spostato da un altro dispositivo.",
   "transfer.policy_enforced": "La politica della Sua organizzazione vieta di portare un segreto fuori da un armadietto condiviso.",
+  "transfer.readers_changed": "I membri dell'armadietto di destinazione sono cambiati: nulla è stato spostato. Controlli chi potrà leggere, poi confermi di nuovo.",
   "transfer.unsupported": "Questo segreto ha un file allegato: non può né entrare in un armadietto condiviso né uscirne.",
   "usage": "Uso: hirzla-core [--socket PUNTO] [--vault FILE] [--vault-id HEX] [--provisional] [--log FILE] [--allow-exe ESEGUIBILE]... [--allow-browser-exe ESEGUIBILE]... [--auto-lock SECONDI] [--hornn-issuer HEX --hornn-key FILE] [--client-signatures required|off] [--publisher-key FILE] [--client-manifest FILE]"
 }

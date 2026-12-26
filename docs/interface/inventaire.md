@@ -23,16 +23,18 @@ Cmd remplace Ctrl.
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
 | Tous les secrets, favoris, corbeille | Barre latérale | Alt+T, Alt+F, Alt+B |
-| Casiers, avec leurs dossiers | Barre latérale | Alt+C |
-| Nouveau casier partagé | « + » de la rubrique Casiers (serveur relié), Ctrl+K | voir la page des raccourcis |
+| Casiers, avec leurs dossiers | Barre latérale | |
+| Tableau des casiers : personnes, secrets, accès | « Tout voir » de la rubrique Casiers | Alt+C |
+| Nouveau casier partagé | « Nouveau casier » du tableau (serveur relié), Ctrl+K | voir la page des raccourcis |
 | Bien démarrer | Barre latérale, tant qu'il reste une étape | |
+| Ajouter : mot de passe, connexion à un serveur, casier partagé, import | En haut à droite, sur toutes les pages | Ctrl+N : nouveau secret |
 | Générateur | Barre latérale | Ctrl+G |
 | Réglages | Barre latérale | Ctrl+virgule |
-| Serveur | Menu du coffre, Réglages, ligne d'état du serveur | Alt+S |
-| Organisation | Menu du coffre, Ctrl+K | Alt+O |
-| Import | Menu du coffre, Réglages | Alt+I |
-| Raccourcis clavier | Menu du coffre, Réglages | Ctrl+Maj+K |
-| Autres coffres, leur état | Menu du coffre (nom en haut à gauche) | Alt+1 à Alt+9 |
+| Serveur | Réglages, ligne d'état du serveur | Alt+S |
+| Organisation | Réglages, Ctrl+K | Alt+O |
+| Import | « Ajouter », Réglages | Alt+I |
+| Raccourcis clavier | Réglages | Ctrl+Maj+K |
+| Autres coffres, leur état | Menu du coffre, en bas à gauche (à partir de deux coffres) | Alt+1 à Alt+9 |
 | Verrouiller | Bas de la barre latérale | Ctrl+L |
 | Synchroniser | Bas de la barre latérale (serveur relié) | voir la page des raccourcis |
 | Lieu précédent, suivant | Clavier | Alt+gauche, Alt+droite |
@@ -41,50 +43,52 @@ Cmd remplace Ctrl.
 
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
-| Chercher dans le lieu affiché | Champ au-dessus de la liste, ou taper n'importe où | Ctrl+F |
+| Chercher dans tous les secrets, depuis n'importe quelle page | Champ en haut de la fenêtre, ou taper n'importe où ; dans la corbeille, il ne cherche que la corbeille | Ctrl+F |
 | Chercher dans les autres coffres ouverts (ADR 0085) | Groupe à part dans la liste | |
 | Filtrer par type | Au-dessus de la liste | |
-| Choisir plusieurs secrets | « Sélectionner » dans un casier | Ctrl+Maj+A |
-| Aperçu d'un casier ou d'un dossier | Volet de droite | |
+| Choisir plusieurs secrets | « Choisir » dans un casier | Ctrl+Maj+A |
+| Aperçu d'un dossier | Volet de droite | |
 
 ## La fiche d'un secret
 
 | Fonction | Où | Raccourci |
 | --- | --- | --- |
-| Copier le mot de passe | Bouton principal | Entrée, Ctrl+C |
+| Copier le mot de passe | Bouton principal, double clic dans la liste, « Plus » | Entrée, Ctrl+C |
+| Copier le mot de passe, sans remonter | Ligne du champ | |
 | Copier le code TOTP | Bouton principal après le mot de passe, ligne du code | Entrée, Ctrl+Maj+O |
 | Copier l'identifiant | Ligne du champ | Ctrl+I |
 | Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
-| Ouvrir le site | Ligne de l'adresse, double clic dans la liste | Ctrl+O |
-| Ouvrir une session SSH ou RDP | Bouton principal de la fiche | Entrée |
+| Ouvrir le site | Bouton de la fiche, ligne de l'adresse, « Plus » | Ctrl+O |
+| Copier ce que demande une connexion SSH ou RDP | Bouton principal de la fiche : le mot de passe, sinon l'identifiant | Entrée |
 | Modifier | Bouton de la fiche | Ctrl+E |
-| Déplacer | Menu « … » | Ctrl+Maj+M |
-| Favori | Menu « … » | Ctrl+D |
-| Historique des versions, restauration | Menu « … » | Ctrl+Maj+H |
-| Saisir dans une application (ADR 0072) | Menu « … » | |
-| Mettre à la corbeille | Menu « … » | Suppr |
+| Déplacer | Menu « Plus » | Ctrl+Maj+M |
+| Favori | Menu « Plus » | Ctrl+D |
+| Historique des versions, restauration | Menu « Plus » | Ctrl+Maj+H |
+| Saisir dans une application (ADR 0072) | Menu « Plus » | |
+| Mettre à la corbeille | Menu « Plus » | Ctrl+Retour arrière |
 | Annuler la mise à la corbeille | Message affiché après l'action | Ctrl+Z |
 | Restaurer, supprimer définitivement | Fiche d'un secret de la corbeille | |
 | Fichiers joints | Fiche | |
 | Attribuer un raccourci | « Toutes les actions » | |
-| Toutes les actions | Fin du menu « … », clic droit sur une ligne | Ctrl+K |
+| Toutes les actions | Menu « Plus » (aussi par un clic droit sur la ligne) | Ctrl+K |
 
 ## Casiers et dossiers
 
 | Fonction | Où |
 | --- | --- |
-| Nouveau dossier | Au-dessus de la liste d'un casier, Alt+D |
+| Nouveau dossier | Au-dessus de la liste d'un casier, dans la fenêtre « Déplacer », Ctrl+Maj+N ou Alt+D |
 | Renommer, déplacer, supprimer un dossier | Ctrl+K sur le dossier, Ctrl+E, Ctrl+Maj+M |
 | Ranger un ou plusieurs secrets dans un dossier | Fenêtre « Déplacer » |
 | Déplacer vers un autre casier (ADR 0103) | Fenêtre « Déplacer », nouveau |
-| Membres et rôles d'un casier partagé | Au-dessus de la liste du casier, Ctrl+K |
+| Membres et rôles d'un casier partagé | « Personnes », au-dessus de la liste du casier, Ctrl+K |
 
 ## Réglages
 
-La page s'ouvre sur l'essentiel : délai de verrouillage, effacement de la copie, thème, kit de
-recouvrement, import, serveur. « Tous les réglages » affiche les trois onglets d'avant, sans
-changement de contenu : Général, Sécurité, Données. On y trouve la langue, les animations, la zone
-de notification, les mises à jour, le mot de passe maître, les méthodes d'ouverture, le
-durcissement, l'export et la suppression du coffre.
+Une colonne de rubriques, une rubrique affichée à la fois ; un choix est enregistré aussitôt, sauf la
+source de mise à jour, le mot de passe maître et le kit, qui se valident.
 
-Les pages Serveur, Organisation, Import, Historique, Générateur et Raccourcis gardent leur contenu.
+| Groupe | Rubriques |
+| --- | --- |
+| Sur ce poste | Général (langue, thème, animations, durée d'affichage, zone de notification, applications sans avertissement), Raccourcis clavier, Mise à jour (et versions) |
+| Le coffre affiché | Sécurité (verrouillage, mot de passe maître, déverrouillage, kit de recouvrement, protection des processus), Importer et exporter, Suppression |
+| Partage | Serveur, Vos appareils et Accords (serveur relié), Organisation : pages à part, qui reviennent aux Réglages |

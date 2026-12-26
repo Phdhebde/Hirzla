@@ -889,6 +889,7 @@ fn transfers_are_refused_to_the_browser_profile() {
             secrets: vec![[8; 16]],
             to: [9; 16],
             folder: None,
+            approved: Vec::new(),
         },
     ] {
         assert_eq!(

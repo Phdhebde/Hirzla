@@ -58,7 +58,6 @@ export class ShortcutsView {
   open() {
     this.filter.value = "";
     this.render();
-    this.filter.focus();
   }
 
   wipe() {

@@ -13,10 +13,17 @@ la charte dans `brand/README.md`.
 4. **Un menu court, un menu complet.** « … » ne propose que ce qui s'applique au secret ; Ctrl+K
    garde la liste entière avec ses raccourcis. La barre de raccourcis du bas est retirée.
 5. **Annuler plutôt que confirmer.** La mise à la corbeille se fait aussitôt et s'annule. La
-   suppression définitive demande toujours une confirmation.
+   suppression définitive demande toujours une confirmation, celle d'un dossier aussi : elle dit
+   combien de secrets partent à la corbeille. Pendant une recherche, la touche qui supprime efface
+   le texte tant qu'aucun résultat n'a été désigné.
 6. **Déplacer dit qui pourra lire.** Une seule fenêtre range dans un dossier ou change de casier.
    Avant de valider, elle nomme les personnes qui gagnent ou perdent la lecture et rappelle ce
    qui ne se reprend pas (ADR 0103). Les règles viennent du noyau, l'interface n'en recopie aucune.
+   Casiers et dossiers y forment un seul arbre, replié au départ, sous un champ de recherche qui
+   regarde le chemin entier (HIR-101). Le clavier reste dans le champ. Entrée déplace, sauf si
+   quelqu'un gagne la lecture : elle mène alors au bouton « Partager et déplacer », à presser pour
+   lui-même. La liste garde sa hauteur ; si la place manque, elle cède avant l'avertissement.
+   « Nouveau dossier » crée dans le lieu désigné, nomme ce lieu, puis choisit le dossier créé.
 7. **Deux étapes pour commencer.** Le mot de passe maître, puis la reprise des mots de passe
    existants. Le kit de recouvrement se propose ensuite, quand il y a quelque chose à protéger ;
    l'entrée reste dans la barre latérale tant qu'il n'est pas créé.
@@ -28,3 +35,44 @@ la charte dans `brand/README.md`.
 10. **Une suggestion n'est pas un résultat.** Quand la recherche ne trouve rien d'exact, les
     secrets proches s'affichent sous « Vouliez-vous dire ». Aucun n'est choisi d'office : Entrée ne
     copie rien que l'utilisateur n'ait désigné (HIR-90).
+
+## Disposition classique (HIR-92)
+
+Validée sur maquette le 25 décembre 2026, avec la recherche rapide de l'ADR 0105 : les deux
+fenêtres doivent se distinguer au premier regard.
+
+11. **Une application de bureau classique.** Fenêtre de 1280 × 800 à l'ouverture, 960 × 600 au
+    minimum. Trois colonnes, et au-dessus d'elles une barre avec la recherche et « Ajouter »,
+    présente sur toutes les pages.
+12. **Le champ du haut cherche partout.** Où que l'on soit, il parcourt tous les secrets ; Échap
+    ramène au lieu quitté, y compris une page de réglages. Seule la corbeille se cherche à part.
+13. **Des lignes de 56 px**, l'identifiant sous le nom : c'est lui qui départage deux noms
+    identiques. Les nouvelles dimensions sont des multiples de 4.
+14. **Des contours qui se voient.** `--hz-bordure-forte`, le contour des boutons et des champs,
+    atteint un contraste de 3 avec la page, en clair comme en sombre.
+15. **Les actions de la fiche sur une ligne** : copier, seul bouton plein, puis ouvrir le site,
+    modifier et « Plus ». Chaque champ se copie aussi sur sa ligne.
+
+16. **« Tout voir » ouvre le tableau des casiers** : nom, personnes, secrets, votre accès, avec un
+    champ qui le réduit et « Nouveau casier ». Le volet de droite n'y a plus d'objet ; l'aperçu ne
+    reste que pour les dossiers. Un accès perdu se lit dans sa colonne.
+
+17. **« Plus » et le clic droit ouvrent le même menu**, sous le bouton ou au pointeur : copier,
+    puis ranger, puis « Toutes les actions », et la corbeille en dernier. Un champ de recherche le
+    réduit, chaque ligne montre son raccourci.
+18. **Un double clic copie**, comme Entrée. Ouvrir le site reste sur la fiche et dans « Plus ».
+19. **« Ajouter » demande quoi** : mot de passe, connexion à un serveur, casier partagé, import.
+    Ctrl+N ouvre directement le formulaire.
+20. **Le coffre est en bas à gauche**, avec son état, à côté de « Verrouiller ». Son menu ne
+    liste que les coffres ; avec un seul coffre, il n'y en a pas.
+
+21. **Les Réglages par rubriques**, rangées sous ce qu'elles touchent : ce poste, le coffre,
+    le partage. Plus de page « essentielle » qui répète les autres, plus de bouton
+    « Enregistrer » pour un choix : il s'applique aussitôt, un refus remet la valeur d'avant.
+    La recherche de mises à jour garde le sien : l'adresse et l'accord de la contacter se
+    valident ensemble.
+    Serveur, Organisation et Import s'ouvrent de là, et y reviennent.
+
+**À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
+(« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18
+change le double clic, qui ouvrait le site.
