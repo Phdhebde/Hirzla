@@ -268,6 +268,10 @@ fn update_delete_generate_and_totp() {
     let list = p.ok(&json!({"cmd": "list"}));
     assert_eq!(list[0]["title"], "Messagerie pro");
     assert_eq!(list[0]["hosts"], json!(["webmail.example"]));
+    // A site of the record gives the address of the vault; another one gives none.
+    let site = |host: &str| json!({"cmd": "web_address", "locker": locker, "id": id, "host": host});
+    assert_eq!(p.ok(&site("webmail.example")), "https://webmail.example");
+    assert_eq!(p.error(&site("mail.example")), "no_web_address");
     assert_eq!(
         p.ok(&json!({"cmd": "reveal", "locker": locker, "id": id, "field": "password"})),
         "nouveau"

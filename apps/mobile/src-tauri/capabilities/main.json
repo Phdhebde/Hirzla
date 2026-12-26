@@ -18,6 +18,7 @@
     "allow-list-secrets",
     "allow-reveal-field",
     "allow-copy-field",
+    "allow-open-site",
     "allow-create-login",
     "allow-totp-code",
     "allow-totp-copy",

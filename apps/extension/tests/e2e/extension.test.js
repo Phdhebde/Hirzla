@@ -402,6 +402,18 @@ async function withConsent(page, fn, click) {
   return result;
 }
 
+/** Clicks a button that closes the consent window. The window may be gone before Playwright
+ * has finished the click, which it then reports as an error: only that error is accepted, and
+ * the window must close. */
+async function clickAndClose(win, selector) {
+  await Promise.all([
+    win.waitForEvent('close'),
+    win.locator(selector).first().click().catch((e) => {
+      if (!/has been closed/.test(e.message)) throw e;
+    }),
+  ]);
+}
+
 const fromB64u = (s) => Buffer.from(s, 'base64url');
 
 /** Opens `url` once the registered scripts are in the page (the first navigation right
@@ -442,7 +454,7 @@ test('passkeys: a site registers one after consent, then signs in with it', asyn
       assert.equal(await win.locator('#origin').textContent(), 'https://forge.test');
       assert.equal(await win.locator('#create-name').textContent(), 'Forge de test');
       assert.equal(await win.locator('#create-user').textContent(), 'max@forge.test');
-      await win.locator('#use').click();
+      await clickAndClose(win, '#use');
     },
   );
   assert.equal(created.isCredential, true);
@@ -469,7 +481,7 @@ test('passkeys: a site registers one after consent, then signs in with it', asyn
       await win.locator('#accounts button').first().waitFor();
       assert.equal(await win.locator('#accounts button').count(), 1);
       assert.match(await win.locator('#accounts').textContent(), /max@forge\.test/);
-      await win.locator('#accounts button').first().click();
+      await clickAndClose(win, '#accounts button');
     },
   );
   assert.equal(signed.isCredential, true);
@@ -504,7 +516,7 @@ test('passkeys: the consent window puts a new key into the chosen folder', async
         'Clés',
       ]);
       await win.locator('#create-folder').selectOption({ label: 'Clés' });
-      await win.locator('#use').click();
+      await clickAndClose(win, '#use');
     },
   );
   assert.equal(created.isCredential, true);
@@ -520,7 +532,7 @@ test('passkeys: closing the consent window refuses; a subdomain is offered the k
     () => window.refused(),
     async (win) => {
       await win.locator('#accounts button').first().waitFor();
-      await win.locator('#cancel').click();
+      await clickAndClose(win, '#cancel');
     },
   );
   assert.equal(name, 'NotAllowedError');
@@ -546,7 +558,7 @@ test('passkeys: "use another device" hands over to a security key, consent windo
   const other = async (win) => {
     consent = win;
     await win.locator('#origin:not(:empty)').waitFor();
-    await win.locator('#other').click();
+    await clickAndClose(win, '#other');
   };
   const created = await withConsent(page, () => window.register(), other);
   assert.equal(created.isCredential, true);
@@ -581,7 +593,7 @@ test('passkeys: a tab opened before the mode is turned on gets the scripts, once
     () => window.refused(),
     async (win) => {
       await win.locator('#accounts button').first().waitFor();
-      await win.locator('#cancel').click();
+      await clickAndClose(win, '#cancel');
     },
   );
   context.off('page', count);

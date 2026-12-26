@@ -18,6 +18,7 @@ const COMMANDS: &[&str] = &[
     "list_secrets",
     "reveal_field",
     "copy_field",
+    "open_site",
     "create_login",
     "totp_code",
     "totp_copy",

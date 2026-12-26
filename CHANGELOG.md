@@ -25,6 +25,11 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
 
+### Android et iOS
+
+- **Les sites d'une fiche s'ouvrent dans le navigateur** (HIR-66), comme sur le poste. L'adresse
+  est lue dans le coffre, et seules les adresses `http` et `https` s'ouvrent.
+
 ### Android
 
 - **Codes TOTP** (HIR-98, ADR 0078). La fiche d'un secret montre le code à usage unique, le temps

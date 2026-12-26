@@ -349,6 +349,14 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .groupe .bouton-icone:active:not(:disabled) { background: var(--hz-appui); }
 .libelle { display: block; font-size: .8125rem; color: var(--hz-texte-secondaire); margin-bottom: 2px; }
 .valeur { display: block; overflow-wrap: anywhere; font-size: .9375rem; }
+/* A site opens in the browser: the whole line is the target of the finger. */
+.lien-site {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0;
+  border: 0; background: none; color: var(--hz-lien); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px;
+}
+.lien-site span { min-width: 0; overflow-wrap: anywhere; }
+.lien-site .icone { flex: none; color: var(--hz-texte-secondaire); }
+.lien-site:active { opacity: .7; }
 /* Under a value (an application and the start of its fingerprint), the label comes second. */
 .valeur + .libelle { margin: 2px 0 0; overflow-wrap: anywhere; }
 

@@ -72,6 +72,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::list_secrets,
             commands::reveal_field,
             commands::copy_field,
+            commands::open_site,
             commands::create_login,
             totp::totp_code,
             totp::totp_copy,

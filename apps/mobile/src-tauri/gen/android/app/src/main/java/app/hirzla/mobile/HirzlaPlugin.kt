@@ -37,6 +37,11 @@ class CopyArgs {
 }
 
 @InvokeArg
+class OpenArgs {
+  var url: String = ""
+}
+
+@InvokeArg
 class FillArgs {
   var request: Long = 0
   var username: String? = null
@@ -53,7 +58,7 @@ class StartCoreArgs {
 /**
  * The Kotlin layer of the interface (ADR 0080 § 8), called by the application's Rust code
  * only (no capability grants it to the web view): private directory, start of a core slot,
- * BiometricPrompt, sensitive clipboard and the answer to an autofill request. No key and no
+ * BiometricPrompt, sensitive clipboard, default browser and the answer to an autofill request. No key and no
  * vault access here.
  */
 @TauriPlugin
@@ -214,6 +219,30 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve()
       } catch (e: Exception) {
         invoke.reject("settings")
+      }
+    }
+  }
+
+  /**
+   * Opens a web address of the vault in the default browser, at the user's request. The Rust
+   * code hands over `http` and `https` addresses only; anything else is refused here too.
+   */
+  @Command
+  fun openAddress(invoke: Invoke) {
+    val uri = Uri.parse(invoke.parseArgs(OpenArgs::class.java).url)
+    if (uri.scheme != "https" && uri.scheme != "http") {
+      invoke.reject("address")
+      return
+    }
+    activity.runOnUiThread {
+      try {
+        activity.startActivity(
+          Intent(Intent.ACTION_VIEW, uri)
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        invoke.resolve()
+      } catch (e: Exception) {
+        invoke.reject("browser")
       }
     }
   }

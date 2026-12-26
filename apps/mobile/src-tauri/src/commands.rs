@@ -962,6 +962,22 @@ pub async fn autofill_state(native: NativeState<'_>) -> Result<AutofillState, Mo
     native.autofill_state()
 }
 
+/// Opens a site of the record in the default browser (HIR-66). The interface names the secret
+/// and a site it shows; the address is read in the vault, `http` or `https` only.
+#[tauri::command]
+pub async fn open_site(
+    state: State<'_>,
+    native: NativeState<'_>,
+    target: SecretRef,
+    host: String,
+) -> Result<(), MobileError> {
+    let selector = target.selector()?;
+    let address = state.with_link(&native, |l| l.web_address(&selector, &host))?;
+    native
+        .open_address(&address)
+        .map_err(|_| MobileError::Invalid("invalid.no_browser"))
+}
+
 /// Opens the system screen where the user chooses the autofill service.
 #[tauri::command]
 pub async fn autofill_settings(native: NativeState<'_>) -> Result<(), MobileError> {

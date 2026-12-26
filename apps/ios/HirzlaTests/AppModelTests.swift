@@ -8,12 +8,13 @@ import Testing
 @Suite struct AppModelTests {
     let transport = FakeTransport()
     let clipboard = FakeClipboard()
+    let browser = FakeBrowser()
     let clock = Clock()
 
     func model(biometry: String? = nil) -> AppModel {
         let clock = self.clock
         return AppModel(
-            core: Core(transport: transport), clipboard: clipboard,
+            core: Core(transport: transport), clipboard: clipboard, browser: browser,
             biometry: FakeBiometry(enrolled: biometry), now: { clock.now })
     }
 
@@ -100,6 +101,30 @@ import Testing
         #expect(copied)
         #expect(clipboard.copied.count == 1)
         #expect(clipboard.copied[0] == ("s3cr3t", 30))
+    }
+
+    @Test func aSiteOpensTheAddressOfTheVault() async {
+        transport.reply("status", Replies.status("unlocked"))
+        transport.reply("list", Replies.entries)
+        transport.reply("web_address", #"{"ok":"https://banque.example/connexion"}"#)
+        let m = model()
+        await m.refresh()
+        await m.openSite(m.entries[0], host: "banque.example")
+        #expect(browser.opened.map(\.absoluteString) == ["https://banque.example/connexion"])
+        #expect(m.message == nil)
+    }
+
+    @Test func aSiteWithoutAWebAddressOpensNothing() async {
+        let entry = SecretEntry(
+            locker: "aa", id: "01", title: "t", username: nil, hosts: ["banque.example"], favorite: false)
+        transport.reply("web_address", Replies.error("no_web_address", "Aucune adresse."))
+        transport.reply("web_address", #"{"ok":"file:///etc/passwd"}"#)
+        let m = model()
+        await m.openSite(entry, host: "banque.example")
+        #expect(m.message == "Aucune adresse.")
+        await m.openSite(entry, host: "banque.example")
+        #expect(m.message == "Le navigateur n'a pas pu être ouvert.")
+        #expect(browser.opened.isEmpty)
     }
 
     @Test func aLockedRefusalReturnsToTheLockScreen() async {

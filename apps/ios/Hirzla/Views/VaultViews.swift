@@ -142,7 +142,9 @@ struct SecretDetailView: View {
                     .accessibilityIdentifier("detail.addTotp")
             }
             ForEach(entry.hosts, id: \.self) { host in
-                FieldRow(label: "Site", value: host, mono: false) {
+                SiteRow(host: host) {
+                    Task { await model.openSite(entry, host: host) }
+                } copy: {
                     model.copyText(host)
                     flash("Site")
                 }
@@ -223,6 +225,30 @@ struct SecretDetailView: View {
     private func grouped(_ code: String) -> String {
         let mid = code.index(code.startIndex, offsetBy: code.count / 2)
         return "\(code[..<mid]) \(code[mid...])"
+    }
+}
+
+/// A site of the record: touching it opens the browser, « Copier » copies its name.
+private struct SiteRow: View {
+    let host: String
+    let open: () -> Void
+    let copy: () -> Void
+
+    var body: some View {
+        HStack {
+            Button(action: open) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Site").font(Theme.ui(13)).foregroundStyle(Theme.secondary)
+                    Text(host).font(Theme.ui(17)).foregroundStyle(Theme.link).underline().lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Ouvre le site dans le navigateur")
+            .accessibilityIdentifier("detail.site")
+            Button("Copier", action: copy).buttonStyle(.borderless)
+        }
     }
 }
 

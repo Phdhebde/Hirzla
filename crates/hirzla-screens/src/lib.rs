@@ -5,6 +5,7 @@
 //!   plain words, the policy locker, the accounts and the form that proposes a policy.
 //! - [`transfer`]: what the user is told before and after moving secrets to another locker
 //!   (ADR 0103, `docs/api-locale.md` § 30).
+//! - [`web`]: which web address of a secret may be opened in the browser.
 //!
 //! Holds no key and no secret: it sends requests of the local API through the connection of
 //! its caller ([`org::Caller`]), and hands back what the interface displays. Its texts are in
@@ -15,3 +16,4 @@
 mod i18n;
 pub mod org;
 pub mod transfer;
+pub mod web;

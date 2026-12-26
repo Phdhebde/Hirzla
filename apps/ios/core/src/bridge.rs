@@ -146,6 +146,15 @@ pub enum Command {
         #[serde(flatten)]
         login: Login,
     },
+    /// The address to open in the browser for a site of the record (HIR-66).
+    WebAddress {
+        /// Locker, hexadecimal.
+        locker: String,
+        /// Secret, hexadecimal.
+        id: String,
+        /// The site chosen, one of the hosts of the list.
+        host: String,
+    },
     /// Move a secret to the trash.
     Delete {
         /// Locker, hexadecimal.
@@ -573,6 +582,10 @@ impl<P: Platform> Bridge<P> {
             Command::CreateLogin(login) => self.create_login(login),
             Command::UpdateLogin { locker, id, login } => {
                 self.update_login(selector(&locker, &id)?, login)
+            }
+            Command::WebAddress { locker, id, host } => {
+                let secret = selector(&locker, &id)?;
+                ok_reply(&self.with(|l| l.web_address(&secret, &host))?)
             }
             Command::Delete { locker, id } => {
                 self.call(&Request::Delete {

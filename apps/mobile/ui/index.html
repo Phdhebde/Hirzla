@@ -18,6 +18,7 @@
        the desktop application (apps/desktop/ui/index.html). -->
   <svg class="visuellement-cache" aria-hidden="true" focusable="false">
     <symbol id="i-retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-ouvrir" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="i-bas" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-recherche" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5"/></symbol>
@@ -522,7 +523,7 @@
           <button data-i18n-attr="aria-label:detail.copyTotp" id="detail-copier-totp" class="bouton bouton-icone" type="button" aria-label="Copier le code TOTP"><svg class="icone"><use href="#i-copier"/></svg></button>
         </div>
         <div id="detail-ligne-site" class="ligne-champ">
-          <div><span data-i18n="add.url" class="libelle">Adresse</span><span id="detail-hotes" class="valeur"></span></div>
+          <div><span data-i18n="add.url" class="libelle">Adresse</span><div id="detail-hotes" class="valeur"></div></div>
         </div>
       </section>
       <p data-i18n="detail.onComputer" id="detail-poste" class="secondaire" hidden>Ce type de secret s'utilise depuis un poste.</p>
