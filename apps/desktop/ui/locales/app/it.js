@@ -448,7 +448,7 @@ export default /** @type {Record<string, string>} */ ({
   "form.otherLogins": "Altri nomi utente",
   "form.loginsShared": "In questo armadietto condiviso, i dispositivi senza questa versione di Hirzla non vedranno le modifiche a questo segreto.",
   "form.loginLabel": "Etichetta del nome utente",
-  "form.loginLabelExample": "Etichetta: telefono, numero cliente…",
+  "form.loginLabelShort": "Etichetta",
   "form.removeLogin": "Rimuovi questo nome utente",
   "form.loginMain": "Usa come principale",
   "form.loginMainDone": "{login} è ora il nome utente principale.",

@@ -60,7 +60,7 @@ seiner Entropie: **Anderer Wert** erzeugt einen neuen, **Verwenden** setzt ihn i
 
 Manche Websites akzeptieren eine E-Mail-Adresse, eine Telefonnummer oder eine Kundennummer mit
 demselben Passwort. Klicken Sie unter **Benutzername** auf **Benutzernamen hinzufügen**: Jeder kann
-eine Bezeichnung tragen, und **Als Hauptname verwenden** tauscht ihn mit dem ersten. Ein Geheimnis
+eine Bezeichnung tragen, und der Pfeil **Als Hauptname verwenden** tauscht ihn mit dem ersten. Ein Geheimnis
 behält acht zusätzlich zum Hauptnamen.
 
 Der Eintrag zeigt alle mit ihrer Schaltfläche **Kopieren**, und die Suche findet sie.

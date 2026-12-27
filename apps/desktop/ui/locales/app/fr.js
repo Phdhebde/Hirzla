@@ -448,7 +448,7 @@ export default /** @type {Record<string, string>} */ ({
   "form.otherLogins": "Autres identifiants",
   "form.loginsShared": "Dans ce casier partagé, les appareils qui n'ont pas cette version de Hirzla ne verront pas les changements de ce secret.",
   "form.loginLabel": "Libellé de l'identifiant",
-  "form.loginLabelExample": "Libellé : téléphone, numéro client…",
+  "form.loginLabelShort": "Libellé",
   "form.removeLogin": "Retirer cet identifiant",
   "form.loginMain": "Utiliser comme principal",
   "form.loginMainDone": "{login} est maintenant l'identifiant principal.",

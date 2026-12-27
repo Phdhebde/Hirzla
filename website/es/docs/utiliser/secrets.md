@@ -59,7 +59,7 @@ campo. Consulte [Generador](generateur.md).
 
 A veces un sitio acepta una dirección de correo, un teléfono o un número de cliente con la misma
 contraseña. Debajo de **Usuario**, haga clic en **Añadir un usuario**: cada uno puede llevar una
-etiqueta y **Usar como principal** lo intercambia con el primero. Un secreto guarda ocho además del
+etiqueta y la flecha **Usar como principal** lo intercambia con el primero. Un secreto guarda ocho además del
 principal.
 
 La ficha los muestra todos con su botón **Copiar** y la búsqueda los encuentra.

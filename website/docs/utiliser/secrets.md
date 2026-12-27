@@ -59,7 +59,7 @@ nouvelle, **Utiliser** la place dans le champ. Voir [Générateur](generateur.md
 
 Un site accepte parfois une adresse électronique, un téléphone ou un numéro client avec le même mot
 de passe. Sous **Identifiant**, cliquez sur **Ajouter un identifiant** : chacun peut porter un
-libellé, et **Utiliser comme principal** l'échange avec le premier. Un secret en garde huit en plus
+libellé, et la flèche **Utiliser comme principal** l'échange avec le premier. Un secret en garde huit en plus
 du principal.
 
 La fiche les montre tous avec leur bouton **Copier**, et la recherche les trouve.

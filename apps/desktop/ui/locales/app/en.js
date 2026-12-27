@@ -448,7 +448,7 @@ export default /** @type {Record<string, string>} */ ({
   "form.otherLogins": "Other usernames",
   "form.loginsShared": "In this shared locker, devices without this version of Hirzla will not see the changes to this secret.",
   "form.loginLabel": "Username label",
-  "form.loginLabelExample": "Label: phone, customer number…",
+  "form.loginLabelShort": "Label",
   "form.removeLogin": "Remove this username",
   "form.loginMain": "Use as main",
   "form.loginMainDone": "{login} is now the main username.",

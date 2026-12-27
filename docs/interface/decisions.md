@@ -67,8 +67,9 @@ fenêtres doivent se distinguer au premier regard.
     Serveur, Organisation et Import s'ouvrent de là, et y reviennent.
 
 22. **Un seul champ « Identifiant », les autres sur demande** (HIR-108, ADR 0107). « Ajouter un
-    identifiant » ouvre une ligne : la valeur, son libellé, « Utiliser comme principal » et
-    « Retirer ». Deux actions ne justifient pas un menu. Sur la fiche, chaque identifiant a sa
+    identifiant » ouvre une ligne : son libellé, la valeur, « Utiliser comme principal » (flèche vers
+    le haut) et « Retirer ». Le libellé est à côté de la valeur, au-dessus quand la place manque
+    (demandé après essai). Deux actions ne justifient pas un menu. Sur la fiche, chaque identifiant a sa
     ligne et son « Copier ». Une recherche qui a trouvé un autre identifiant le montre sous le nom.
 
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4

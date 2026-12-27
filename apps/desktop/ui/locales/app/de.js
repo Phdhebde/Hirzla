@@ -448,7 +448,7 @@ export default /** @type {Record<string, string>} */ ({
   "form.otherLogins": "Weitere Benutzernamen",
   "form.loginsShared": "In diesem geteilten Schließfach sehen Geräte ohne diese Version von Hirzla die Änderungen an diesem Geheimnis nicht.",
   "form.loginLabel": "Bezeichnung des Benutzernamens",
-  "form.loginLabelExample": "Bezeichnung: Telefon, Kundennummer …",
+  "form.loginLabelShort": "Bezeichnung",
   "form.removeLogin": "Diesen Benutzernamen entfernen",
   "form.loginMain": "Als Hauptname verwenden",
   "form.loginMainDone": "{login} ist jetzt der Hauptbenutzername.",

@@ -308,11 +308,10 @@ for (const theme of only && only !== "self" ? [] : themes) {
   if (await p.isHidden("#secret-erreur")) errors.push(`${theme} : un identifiant en double est accepté`);
   await p.keyboard.press("ControlOrMeta+KeyA");
   await p.keyboard.type("client-204518");
-  await p.keyboard.press("Tab");
-  await p.keyboard.press("Tab");
+  await p.keyboard.press("Shift+Tab");
   await p.keyboard.type("numéro client");
   await shot(p, "06k-autres-identifiants", theme);
-  await p.click("#secret-autres > li:first-child .bouton-texte");
+  await p.click("#secret-autres > li:first-child .rendre-principal");
   if ((await p.inputValue("#secret-identifiant")) !== "06 12 34 56 78") errors.push(`${theme} : le principal ne change pas`);
   await p.click("#secret-enregistrer");
   await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });

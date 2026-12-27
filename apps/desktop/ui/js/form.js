@@ -8,7 +8,7 @@
 // them goes to the core as elements to add and to remove, never as a whole new list (ADR 0082).
 
 import { api } from "./api.js";
-import { announce, asApiError, busy, byId, h, iconButton, showError, textButton } from "./dom.js";
+import { announce, asApiError, busy, byId, h, iconButton, showError } from "./dom.js";
 import { t } from "./i18n.js";
 import { still } from "./motion.js";
 import { profileName } from "./generator.js";
@@ -390,7 +390,7 @@ export class SecretForm {
   }
 
   /**
-   * A row for another login: its value, the name the user gives it, and what to do with it.
+   * A row for another login: the name the user gives it, its value, and what to do with it.
    * @param {import("./api.js").Login} [login]
    * @returns {HTMLInputElement}  The input of its value.
    */
@@ -404,12 +404,13 @@ export class SecretForm {
     };
     const value = input("saisie saisie-mono", t("record.otherLogin"), 1024, login?.value ?? "");
     const label = input("saisie", t("form.loginLabel"), 128, login?.label ?? "");
-    label.placeholder = t("form.loginLabelExample");
+    label.placeholder = t("form.loginLabelShort");
     const remove = iconButton("fermer", t("form.removeLogin"));
-    const main = textButton(t("form.loginMain"), t("form.loginMain"));
-    const row = h("li", { class: "autre-identifiant" }, [value, remove, label, main]);
+    const main = iconButton("haut", t("form.loginMain"));
+    main.classList.add("rendre-principal");
+    const row = h("li", { class: "autre-identifiant" }, [label, value, main, remove]);
     remove.addEventListener("click", () => {
-      const next = /** @type {HTMLElement | null} */ ((row.nextElementSibling ?? row.previousElementSibling)?.querySelector("input"));
+      const next = /** @type {HTMLElement | null} */ ((row.nextElementSibling ?? row.previousElementSibling)?.querySelector("input:last-of-type"));
       row.remove();
       this.syncLogins();
       (next ?? byId("secret-autre-ajouter")).focus();
@@ -452,7 +453,7 @@ export class SecretForm {
     /** @type {import("./api.js").Login[]} */
     const out = [];
     for (const row of this.logins.children) {
-      const [value, label] = /** @type {NodeListOf<HTMLInputElement>} */ (row.querySelectorAll("input"));
+      const [label, value] = /** @type {NodeListOf<HTMLInputElement>} */ (row.querySelectorAll("input"));
       if (!value.value.trim()) continue;
       if (value.value === this.username.value || out.some((l) => l.value === value.value)) {
         showError(this.error, t("form.loginTwice", { login: value.value }));

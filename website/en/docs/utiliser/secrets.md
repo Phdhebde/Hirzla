@@ -56,8 +56,8 @@ Below the password field, **Generate** offers a value drawn according to a profi
 ### Several usernames for one account { #plusieurs-identifiants }
 
 A site sometimes accepts an email address, a phone number or a customer number with the same
-password. Under **Username**, click **Add a username**: each one can have a label, and **Use as
-main** swaps it with the first one. A secret keeps eight of them besides the main one.
+password. Under **Username**, click **Add a username**: each one can have a label, and the **Use as
+main** arrow swaps it with the first one. A secret keeps eight of them besides the main one.
 
 The record shows them all with their **Copy** button, and the search finds them.
 

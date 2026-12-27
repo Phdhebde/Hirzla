@@ -61,7 +61,7 @@ campo. Vedere [Generatore](generateur.md).
 
 A volte un sito accetta un indirizzo e-mail, un telefono o un numero cliente con la stessa password.
 Sotto **Nome utente**, faccia clic su **Aggiungi un nome utente**: ciascuno può avere un'etichetta e
-**Usa come principale** lo scambia con il primo. Un segreto ne conserva otto oltre al principale.
+la freccia **Usa come principale** lo scambia con il primo. Un segreto ne conserva otto oltre al principale.
 
 La scheda li mostra tutti con il pulsante **Copia** e la ricerca li trova.
 
