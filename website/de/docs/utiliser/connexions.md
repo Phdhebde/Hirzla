@@ -13,7 +13,7 @@ Dateien seit Version 1.0.0 enthalten (die Versionshinweise kündigen es mit 1.1.
 
 ## SSH-Schlüssel ablegen { #ranger-une-cle-ssh }
 
-1. Klicken Sie auf **Neues Geheimnis**, Typ **SSH-Schlüssel**.
+1. Klicken Sie auf **Hinzufügen**, dann auf **SSH-Schlüssel**.
 2. Geben Sie einen **Titel** ein.
 3. „Datei des privaten Schlüssels“: Klicken Sie auf **Choisir…**
    (*Auswählen …*) und wählen Sie Ihren Schlüssel (OpenSSH-Format, das mit
@@ -41,7 +41,8 @@ Schaltfläche **Öffentlichen Schlüssel kopieren**, *Öffentlichen Schlüssel k
 
 ## SSH-Verbindung erstellen { #creer-une-connexion-ssh }
 
-1. Klicken Sie auf **Neues Geheimnis**, Typ **SSH-Verbindung**.
+1. Klicken Sie auf **Hinzufügen**, dann auf **SSH, SFTP oder RDP**. SFTP läuft über
+   SSH: Dieselbe Verbindung dient für beides.
 2. Füllen Sie aus:
 
     | Feld | Inhalt |
@@ -50,6 +51,7 @@ Schaltfläche **Öffentlichen Schlüssel kopieren**, *Öffentlichen Schlüssel k
     | Hôte (nom ou adresse) (*Host (Name oder Adresse)*) | Pflichtfeld: Name des Rechners oder IP-Adresse |
     | Port | Optional, von 1 bis 65535; standardmäßig 22 |
     | Benutzername | Das Konto auf dem Rechner |
+    | Verbinden mit | Passwort, SSH-Schlüssel oder beides: Nur die nötigen Felder erscheinen |
     | Passwort | Optional; **Generieren** erzeugt eines |
     | SSH-Schlüssel aus dem Tresor | Ein bereits im Tresor abgelegter SSH-Schlüssel |
     | Rebond (connexion SSH par laquelle passer) (*Sprunghost (SSH-Verbindung, über die verbunden wird)*) | Eine andere SSH-Verbindung, die als Bastion dient |
@@ -120,6 +122,10 @@ und übergibt das Passwort nicht an den RDP-Client. So verbinden Sie sich:
    une application…** im Fenster des Clients;
 2. vergleichen Sie den von Ihrem Client angezeigten Fingerabdruck mit dem in der Detailansicht;
 3. verwenden Sie für eine schlüsselbasierte Verbindung Ihre eigene Schlüsseldatei.
+
+Die Detailansicht einer SSH-Verbindung zeigt die fertigen Befehle `ssh` und `sftp`, jeweils mit
+der Schaltfläche **Kopieren**: Fügen Sie den Befehl in Ihr Terminal ein. Er enthält weder das
+Passwort noch den Schlüssel.
 
 Auf der Befehlszeile zeigt `hirzla connexion voir NOM` den passenden `ssh`-Befehl an
 (`ssh -p PORT -J REBOND identifiant@hôte`), den Sie abschreiben können.

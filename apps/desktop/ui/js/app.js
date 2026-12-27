@@ -457,6 +457,7 @@ function addItems() {
   return [
     { label: t("add.password"), icon: "secret", group: "", keys: comboText(shortcuts.of("newSecret")), run: () => newSecret() },
     { label: t("add.connection"), icon: "serveur", group: "", run: () => newSecret(undefined, "", "ssh") },
+    { label: t("common.sshKey"), icon: "cle", group: "", run: () => newSecret(undefined, "", "ssh_key") },
     ...(server.verified ? [{ label: t("add.locker"), icon: "membres", group: "", rule: true, run: () => void server.newLocker() }] : []),
     { label: t("add.import"), icon: "fichier", group: "", rule: !server.verified, keys: comboText(shortcuts.of("import")), run: () => showView("import") },
   ];

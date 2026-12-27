@@ -247,6 +247,33 @@ fn the_application_drives_a_real_core() {
     assert_eq!(list["entries"][0]["title"], "Codes de secours (banque)");
     assert_eq!(list["entries"][0]["favorite"], true);
     assert_eq!(list["entries"][0]["kind"], "note");
+    // A connection gives the commands that open it; what it cannot give is refused, before the
+    // clipboard is touched.
+    let connection = |v: serde_json::Value| {
+        state
+            .create_connection(serde_json::from_value(v).unwrap())
+            .unwrap()
+    };
+    let ssh = connection(serde_json::json!({
+        "kind": "ssh", "locker": null,
+        "fields": { "title": "Dépôt", "host": "10.0.0.7", "port": 2200, "username": "depot" }
+    }));
+    let card = serde_json::to_value(state.connection_card(&ssh).unwrap()).unwrap();
+    assert_eq!(card["ssh_command"], "ssh -p 2200 depot@10.0.0.7");
+    assert_eq!(card["sftp_command"], "sftp -P 2200 depot@10.0.0.7");
+    let rdp = connection(serde_json::json!({
+        "kind": "rdp", "locker": null, "fields": { "title": "Poste", "host": "poste-1" }
+    }));
+    let card = serde_json::to_value(state.connection_card(&rdp).unwrap()).unwrap();
+    assert!(card["ssh_command"].is_null() && card["sftp_command"].is_null());
+    for part in ["ssh", "sftp"] {
+        let part = serde_json::from_value(serde_json::json!(part)).unwrap();
+        assert_eq!(
+            state.copy_connection(&rdp, part).unwrap_err().code(),
+            "not_found"
+        );
+    }
+
     // Other logins (ADR 0107): given with the list, copied one at a time, swapped with the
     // main one in a single version.
     let changes = |v: serde_json::Value| serde_json::from_value(v).unwrap();

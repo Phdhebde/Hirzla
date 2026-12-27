@@ -251,7 +251,7 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.click("#bouton-nouveau");
   await p.waitForSelector("#panneau-ajouter[open]");
   await shot(p, "05e-ajouter", theme);
-  await p.click("#panneau-ajouter-liste [role=option]:has-text('Connexion à un serveur')");
+  await p.click("#panneau-ajouter-liste [role=option]:has-text('SFTP')");
   await p.waitForSelector("#dialogue-secret[open] #secret-hote", { state: "visible" });
   await p.keyboard.press("Escape");
   await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
@@ -356,6 +356,31 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.click("#saisie-valider");
   await p.waitForSelector("#dialogue-saisie:not([open])", { state: "attached" });
 
+  // Changing how a connection signs in says what saving takes away, and takes it away.
+  await pick(p, "00000000000000000000000000000016");
+  await p.waitForFunction(() => document.getElementById("fiche-champs")?.textContent?.includes("sftp -J marie@bastion.atelier-durand.fr:2222 sauvegarde@10.20.0.14"));
+  await p.click("#fiche-modifier");
+  await p.waitForSelector("#dialogue-secret[open]");
+  if (!(await p.isChecked("input[name='secret-auth'][value='both']"))) errors.push(`${theme} : mot de passe et clé ne sont pas « Les deux »`);
+  await p.check("input[name='secret-auth'][value='key']");
+  await p.waitForSelector("#secret-auth-avis:not([hidden])");
+  await shot(p, "06l-connexion-par-cle", theme);
+  await p.click("#secret-enregistrer");
+  await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
+  await p.waitForFunction(() => !document.getElementById("fiche-champs")?.textContent?.includes("Scellé") && document.getElementById("fiche-copier")?.textContent === "Copier la commande SSH");
+  await shot(p, "06m-connexion-sans-mot-de-passe", theme);
+
+  // From « Ajouter »: the short form of a connection.
+  await p.click("#bouton-nouveau");
+  await p.click("#panneau-ajouter [role=option]:has-text('SFTP')");
+  await p.waitForSelector("#dialogue-secret[open]");
+  if (await p.isVisible("#secret-rebond")) errors.push(`${theme} : le formulaire court montre le rebond`);
+  await shot(p, "06n-ajouter-une-connexion", theme);
+  await p.click("#secret-plus");
+  if (!(await p.isVisible("#secret-rebond"))) errors.push(`${theme} : le rebond reste caché`);
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
+
   // A new SSH connection, linked to a key of the vault and to a jump host.
   await p.keyboard.press("ControlOrMeta+KeyN");
   await p.waitForSelector("#dialogue-secret[open]");
@@ -365,6 +390,8 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.fill("#secret-titre", "Serveur web de préproduction");
   await p.fill("#secret-hote", "preprod.atelier-durand.fr");
   await p.fill("#secret-identifiant", "deploiement");
+  await p.check("input[name='secret-auth'][value='key']");
+  if (await p.isVisible("#secret-mdp")) errors.push(`${theme} : une connexion par clé demande un mot de passe`);
   await p.selectOption("#secret-cle", { index: 1 });
   await p.selectOption("#secret-rebond", { index: 1 });
   await shot(p, "06d-nouvelle-connexion-ssh", theme);

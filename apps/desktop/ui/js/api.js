@@ -155,7 +155,8 @@ function toApiError(e) {
  * @typedef {{ kind: "ssh" | "rdp", trashed: boolean, title: string | null, host: string | null,
  *   port: number | null, effective_port: number, username: string | null, domain: string | null,
  *   host_key: string | null, favorite: boolean, has_password: boolean, has_notes: boolean, tags: string[],
- *   ssh_key: ResolvedLink | null, jumps: ResolvedLink[] }} ConnectionCard
+ *   ssh_key: ResolvedLink | null, jumps: ResolvedLink[], ssh_command: string | null,
+ *   sftp_command: string | null }} ConnectionCard
  * @typedef {{ title?: string, host?: string, port?: number, username?: string, domain?: string,
  *   password?: string, ssh_key?: SecretRef, jump?: SecretRef, host_key?: string, notes?: string,
  *   favorite?: boolean }} ConnectionFields
@@ -227,6 +228,11 @@ export const api = {
   createConnection: (connection) => call("create_connection", { connection }),
   /** @param {SecretRef} target @returns {Promise<ConnectionCard>} */
   connectionCard: (target) => call("connection_card", { target }),
+  /**
+   * Copies the host or a command of a connection. The value comes from the core.
+   * @param {SecretRef} target @param {"host" | "ssh" | "sftp"} part @returns {Promise<number>} Seconds before clearing.
+   */
+  copyConnection: (target, part) => call("copy_connection", { target, part }),
   /** @param {SecretRef} target @param {ConnectionFields} set @param {ConnectionClear[]} clear @returns {Promise<void>} */
   updateConnection: (target, set, clear) => call("update_connection", { target, set, clear }),
   /** @returns {Promise<string>} Name of the chosen file. */

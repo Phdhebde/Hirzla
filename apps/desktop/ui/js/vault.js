@@ -124,7 +124,7 @@ function linkState(state) {
 
 /**
  * What `Enter` does on the line chosen; `field` when it copies one.
- * @typedef {{ label: string, run: () => void, field?: FieldName | "totp" }} Primary
+ * @typedef {{ label: string, run: () => void, field?: FieldName | "totp" | "ssh" }} Primary
  */
 
 /**
@@ -1152,7 +1152,7 @@ export class VaultView {
     if (r.type === "elsewhere") return { label: t("actions.open"), run: () => this.hooks.onOpenIn(r.vault, r.entry) };
     const e = r.entry;
     if (e.trash) return this.readOnly(e.locker) ? null : { label: t("record.restore"), run: () => void this.restoreSelected() };
-    /** @param {FieldName | "totp"} field @param {string} label @returns {Primary} */
+    /** @param {FieldName | "totp" | "ssh"} field @param {string} label @returns {Primary} */
     const copies = (field, label) => ({ label, field, run: () => this.copySelected(field) });
     // The password then the code: what a sign-in asks for, in its order.
     const next = this.copied?.id === e.id && this.copied.field === "password" && this.recordHas("totp");
@@ -1163,6 +1163,7 @@ export class VaultView {
     if (e.kind === "note") return copies("notes", t("record.copyContent"));
     // The card of a connection says which of them it holds.
     if (this.recordHas("password")) return copies("password", t("record.copyPassword"));
+    if (this.recordHas("ssh")) return copies("ssh", t("record.copyCommand"));
     if (this.recordHas("username")) return copies("username", t("record.copyUsername"));
     return null;
   }
@@ -1174,7 +1175,7 @@ export class VaultView {
 
   /**
    * Copies a field of the secret chosen, without waiting for its record to be drawn.
-   * @param {FieldName | "totp"} field
+   * @param {FieldName | "totp" | "ssh"} field
    */
   copySelected(field) {
     const e = this.selected();
@@ -1186,7 +1187,7 @@ export class VaultView {
     }
     const ref = { locker: e.locker, id: e.id };
     if (field === "totp") void this.copyTotp(ref);
-    else void this.copy(ref, field, t(COPY_LABELS[field] ?? "record.content"));
+    else if (field !== "ssh") void this.copy(ref, field, t(COPY_LABELS[field] ?? "record.content"));
   }
 
   /** Reveals or hides the main secret value of the record. */
@@ -1575,6 +1576,7 @@ export class VaultView {
             text: ` · ${custom ? t("record.port", { port: card.effective_port }) : t("record.portDefault", { port: card.effective_port })}`,
           }),
         ]),
+        ...(entry.trash ? [] : [h("dd", { class: "actions-champ" }, [this.connectionCopy(ref, "host", t("record.host"))])]),
       ]),
     );
     if (card.username) fields.append(this.plainField(t("common.username"), card.username, ref, "username"));
@@ -1593,6 +1595,20 @@ export class VaultView {
         ]),
       );
     }
+    for (const [part, label, command] of /** @type {["ssh" | "sftp", string, string | null][]} */ ([
+      ["ssh", t("record.commandSsh"), card.ssh_command],
+      ["sftp", t("record.commandSftp"), card.sftp_command],
+    ])) {
+      if (!command || entry.trash) continue;
+      const copy = this.connectionCopy(ref, part, label);
+      const row = h("div", { class: "champ-fiche" }, [
+        h("dt", { text: label }),
+        h("dd", { class: "valeur-secrete", text: command }),
+        h("dd", { class: "actions-champ" }, [copy]),
+      ]);
+      copiesOnClick(row, copy);
+      fields.append(row);
+    }
     if (card.host_key) {
       fields.append(
         h("div", { class: "champ-fiche" }, [h("dt", { text: t("record.hostKey") }), h("dd", { class: "valeur-secrete", text: card.host_key })]),
@@ -1602,6 +1618,29 @@ export class VaultView {
     if (card.has_notes) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     this.renderMain();
     this.hooks.onSelection();
+  }
+
+  /**
+   * « Copier » of the host or of a command of a connection.
+   * @param {import("./api.js").SecretRef} ref
+   * @param {"host" | "ssh" | "sftp"} part
+   * @param {string} label
+   */
+  connectionCopy(ref, part, label) {
+    const copy = textButton(t("common.copy"), t("record.copyField", { label: inline(label) }));
+    copy.addEventListener("click", async () => {
+      try {
+        const s = await api.copyConnection(ref, part);
+        confirmCopy(copy, t("common.copied"));
+        this.showCopied(ref.id, part, label, s);
+      } catch (e) {
+        const err = asApiError(e);
+        if (err.code === "not_found") announce(t("record.noValue", { label }));
+        else this.hooks.onError(err);
+      }
+    });
+    this.copies.set(part, () => copy.click());
+    return copy;
   }
 
   /**

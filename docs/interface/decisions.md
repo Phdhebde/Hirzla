@@ -54,7 +54,8 @@ fenêtres doivent se distinguer au premier regard.
     puis ranger, puis « Toutes les actions », et la corbeille en dernier. Un champ de recherche le
     réduit, chaque ligne montre son raccourci.
 18. **Un double clic copie**, comme Entrée. Ouvrir le site reste sur la fiche et dans « Plus ».
-19. **« Ajouter » demande quoi** : mot de passe, connexion à un serveur, casier partagé, import.
+19. **« Ajouter » demande quoi** : mot de passe, connexion SSH, SFTP ou RDP, clé SSH, casier
+    partagé, import.
     Ctrl+N ouvre directement le formulaire.
 20. **Le coffre est en bas à gauche**, avec son état, à côté de « Verrouiller ». Son menu ne
     liste que les coffres ; avec un seul coffre, il n'y en a pas.
@@ -71,6 +72,12 @@ fenêtres doivent se distinguer au premier regard.
     le haut) et « Retirer ». Le libellé est à côté de la valeur, au-dessus quand la place manque
     (demandé après essai). Deux actions ne justifient pas un menu. Sur la fiche, chaque identifiant a sa
     ligne et son « Copier ». Une recherche qui a trouvé un autre identifiant le montre sous le nom.
+
+23. **Une connexion dit son protocole** (HIR-110). « Connexion à un serveur » n'a pas été reconnu
+    par qui cherchait SSH ou SFTP : « Ajouter » nomme les trois. SFTP n'est pas un type à part,
+    c'est la même connexion SSH. « Se connecter avec » choisit mot de passe, clé ou les deux ;
+    changer de choix annonce ce que l'enregistrement retire. Rebond, empreinte et note
+    n'apparaissent que sur demande. Sans mot de passe, le bouton principal copie la commande.
 
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
 (« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18

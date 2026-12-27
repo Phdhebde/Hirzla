@@ -5,9 +5,11 @@
 //! The core stores a connection. It connects to no host, starts no client and computes no
 //! fingerprint.
 //!
+//! - [`command`]: the `ssh` and `sftp` command lines of a connection, to show or copy;
 //! - [`proto`]: operations 100 to 119;
 //! - [`service`]: what the core does with them, link checks and link resolution.
 
+pub mod command;
 pub mod proto;
 pub mod service;
 

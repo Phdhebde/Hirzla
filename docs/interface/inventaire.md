@@ -27,7 +27,7 @@ Cmd remplace Ctrl.
 | Tableau des casiers : personnes, secrets, accès | « Tout voir » de la rubrique Casiers | Alt+C |
 | Nouveau casier partagé | « Nouveau casier » du tableau (serveur relié), Ctrl+K | voir la page des raccourcis |
 | Bien démarrer | Barre latérale, tant qu'il reste une étape | |
-| Ajouter : mot de passe, connexion à un serveur, casier partagé, import | En haut à droite, sur toutes les pages | Ctrl+N : nouveau secret |
+| Ajouter : mot de passe, connexion SSH, SFTP ou RDP, clé SSH, casier partagé, import | En haut à droite, sur toutes les pages | Ctrl+N : nouveau secret |
 | Générateur | Barre latérale | Ctrl+G |
 | Réglages | Barre latérale | Ctrl+virgule |
 | Serveur | Réglages, ligne d'état du serveur | Alt+S |
@@ -59,7 +59,7 @@ Cmd remplace Ctrl.
 | Copier l'identifiant | Ligne du champ | Ctrl+I |
 | Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
 | Ouvrir le site | Bouton de la fiche, ligne de l'adresse, « Plus » | Ctrl+O |
-| Copier ce que demande une connexion SSH ou RDP | Bouton principal de la fiche : le mot de passe, sinon l'identifiant | Entrée |
+| Copier ce que demande une connexion SSH ou RDP | Bouton principal de la fiche : le mot de passe, sinon la commande `ssh`, sinon l'identifiant ; hôte et commandes `ssh` et `sftp` sur leur ligne | Entrée |
 | Modifier | Bouton de la fiche | Ctrl+E |
 | Déplacer | Menu « Plus » | Ctrl+Maj+M |
 | Favori | Menu « Plus » | Ctrl+D |

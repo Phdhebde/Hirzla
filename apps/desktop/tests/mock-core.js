@@ -462,8 +462,14 @@ const S = Object.assign(
     connection_card: (a) => {
       const e = entries.find((x) => x.id === a.target.id);
       if (!e || !cards[e.id]) return refuse("not_found", "Secret ou champ introuvable.");
-      return { ...cards[e.id], trashed: e.trash, title: e.title, host: e.hosts[0], username: e.username, favorite: e.favorite, tags: e.tags };
+      const c = cards[e.id];
+      const command = (name, flag) => (c.kind === "rdp" ? null
+        : [name, ...(c.effective_port === 22 ? [] : [flag, c.effective_port]),
+          ...(c.jumps.length ? ["-J", [...c.jumps].reverse().map((j) => `${j.username ? `${j.username}@` : ""}${j.host}${j.port === 22 ? "" : `:${j.port}`}`).join(",")] : []),
+          `${e.username ? `${e.username}@` : ""}${e.hosts[0]}`].join(" "));
+      return { ...c, ssh_command: command("ssh", "-p"), sftp_command: command("sftp", "-P"), trashed: e.trash, title: e.title, host: e.hosts[0], username: e.username, favorite: e.favorite, tags: e.tags };
     },
+    copy_connection: () => 30,
     create_connection: (a) => {
       const f = a.connection.fields;
       const kind = a.connection.kind;

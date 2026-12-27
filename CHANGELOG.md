@@ -25,6 +25,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   téléphone, numéro client… Chacun a son libellé et son bouton « Copier », et la recherche les
   trouve tous. Mettez à jour tous vos appareils avant d'en ajouter un : une version plus ancienne
   ne verra plus les changements de ce secret.
+- **Connexions SSH et SFTP** (HIR-110). « Ajouter » nomme SSH, SFTP et RDP, et propose « Clé SSH ».
+  Le formulaire demande avec quoi se connecter (mot de passe, clé SSH ou les deux) et ne montre que
+  l'utile. La fiche copie l'hôte et les commandes `ssh` et `sftp` toutes prêtes, sans secret dedans.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.

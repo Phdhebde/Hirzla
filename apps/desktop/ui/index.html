@@ -1328,7 +1328,7 @@
         <legend data-i18n="form.type" class="champ-libelle">Type</legend>
         <label class="case"><input type="radio" name="secret-type" value="password" checked> <span data-i18n="common.password">Mot de passe</span></label>
         <label class="case"><input type="radio" name="secret-type" value="note"> <span data-i18n="common.note">Note</span></label>
-        <label class="case"><input type="radio" name="secret-type" value="ssh"> <span data-i18n="common.sshConnection">Connexion SSH</span></label>
+        <label class="case"><input type="radio" name="secret-type" value="ssh"> <span data-i18n="form.typeSsh">Connexion SSH ou SFTP</span></label>
         <label class="case"><input type="radio" name="secret-type" value="rdp"> <span data-i18n="common.rdpConnection">Connexion RDP</span></label>
         <label class="case"><input type="radio" name="secret-type" value="ssh_key"> <span data-i18n="common.sshKey">Clé SSH</span></label>
         <label class="case"><input type="radio" name="secret-type" value="totp"> <span data-i18n="common.totpCode">Code TOTP</span></label>
@@ -1375,11 +1375,21 @@
         <button data-i18n="form.addLogin" id="secret-autre-ajouter" class="lien" type="button">Ajouter un identifiant</button>
         <p data-i18n="form.loginsShared" id="secret-autres-avis" class="aide" hidden>Dans ce casier partagé, les appareils qui n'ont pas cette version de Hirzla ne verront pas les changements de ce secret.</p>
       </div>
+      <!-- What the machine asks for: the fields below follow the choice. -->
+      <div class="champ" data-pour="ssh">
+        <fieldset class="cases cases-ligne">
+          <legend data-i18n="form.auth" class="champ-libelle">Se connecter avec</legend>
+          <label class="case"><input type="radio" name="secret-auth" value="password" checked> <span data-i18n="common.password">Mot de passe</span></label>
+          <label class="case"><input type="radio" name="secret-auth" value="key"> <span data-i18n="common.sshKey">Clé SSH</span></label>
+          <label class="case"><input type="radio" name="secret-auth" value="both"> <span data-i18n="form.authBoth">Les deux</span></label>
+        </fieldset>
+        <p id="secret-auth-avis" class="aide" aria-live="polite"></p>
+      </div>
       <label class="champ" data-pour="rdp">
         <span data-i18n="common.domain" class="champ-libelle">Domaine</span>
         <input id="secret-domaine" class="saisie saisie-mono" type="text" maxlength="255" autocomplete="off" spellcheck="false">
       </label>
-      <div class="champ" data-pour="password ssh rdp">
+      <div class="champ" id="secret-mdp-champ" data-pour="password ssh rdp">
         <label data-i18n="common.password" class="champ-libelle" for="secret-mdp">Mot de passe</label>
         <div class="saisie-groupe">
           <input id="secret-mdp" class="saisie saisie-mono" type="password" maxlength="4096" autocomplete="off" spellcheck="false">
@@ -1407,15 +1417,16 @@
         <p data-i18n="form.keepTotp" id="secret-totp-aide" class="aide" hidden>Laissez vide pour garder le TOTP actuel.</p>
         <label id="secret-totp-effacer-case" class="case" hidden><input type="checkbox" id="secret-totp-effacer"> <span data-i18n="form.removeTotp">Retirer le TOTP actuel</span></label>
       </div>
-      <label class="champ" data-pour="ssh">
+      <label class="champ" id="secret-cle-champ" data-pour="ssh">
         <span data-i18n="form.vaultKey" class="champ-libelle">Clé SSH du coffre</span>
         <select id="secret-cle" class="saisie"></select>
+        <span id="secret-cle-aide" class="aide"></span>
       </label>
-      <label class="champ" data-pour="ssh rdp">
+      <label class="champ" data-pour="ssh rdp" data-suite>
         <span data-i18n="form.jump" class="champ-libelle">Rebond (connexion SSH par laquelle passer)</span>
         <select id="secret-rebond" class="saisie"></select>
       </label>
-      <label class="champ" data-pour="ssh rdp">
+      <label class="champ" data-pour="ssh rdp" data-suite>
         <span data-i18n="form.hostKey" class="champ-libelle">Empreinte de la clé de l'hôte</span>
         <input id="secret-empreinte" class="saisie saisie-mono" type="text" maxlength="50" autocomplete="off" spellcheck="false">
         <span data-i18n="form.hostKeyHelp" class="aide">Facultative. Forme attendue : « SHA256: » suivi de 43 caractères.</span>

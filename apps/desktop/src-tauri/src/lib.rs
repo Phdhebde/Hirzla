@@ -126,6 +126,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::copy_generated,
             connections::create_connection,
             connections::connection_card,
+            connections::copy_connection,
             connections::update_connection,
             connections::choose_ssh_key_file,
             connections::create_ssh_key,

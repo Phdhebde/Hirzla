@@ -27,6 +27,7 @@
     "allow-copy-generated",
     "allow-create-connection",
     "allow-connection-card",
+    "allow-copy-connection",
     "allow-update-connection",
     "allow-choose-ssh-key-file",
     "allow-create-ssh-key",

@@ -8,6 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
+use hirzla_core::connections::command::{command, Tool};
 use hirzla_core::connections::proto::{
     ConnectionCard, ConnectionFields, ConnectionKey, ConnectionReply, ConnectionRequest, LinkState,
     ResolvedLink, MAX_PRIVATE_KEY, MAX_PUBLIC_KEY,
@@ -245,11 +246,29 @@ pub struct CardDto {
     ssh_key: Option<LinkDto>,
     /// Jump hosts, the nearest first.
     jumps: Vec<LinkDto>,
+    /// The `ssh` command, when it can be written without quoting.
+    ssh_command: Option<String>,
+    /// The `sftp` command, likewise.
+    sftp_command: Option<String>,
+}
+
+/// What the interface can copy of a connection besides its fields.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CopiedPart {
+    /// The host.
+    Host,
+    /// The `ssh` command.
+    Ssh,
+    /// The `sftp` command.
+    Sftp,
 }
 
 impl From<ConnectionCard> for CardDto {
     fn from(c: ConnectionCard) -> Self {
         CardDto {
+            ssh_command: command(&c, Tool::Ssh),
+            sftp_command: command(&c, Tool::Sftp),
             kind: if c.secret_type == SecretType::RdpConnection {
                 "rdp"
             } else {
@@ -352,11 +371,36 @@ impl AppState {
     /// # Errors
     /// [`DesktopError`].
     pub fn connection_card(&self, target: &SecretRef) -> Result<CardDto, DesktopError> {
+        self.read_card(target).map(CardDto::from)
+    }
+
+    /// Copies the host or a command of a connection; returns the clearing delay. The value
+    /// comes from the core, not from the web view.
+    ///
+    /// # Errors
+    /// [`DesktopError`]; `not_found` when the connection has no such command.
+    pub fn copy_connection(
+        &self,
+        target: &SecretRef,
+        part: CopiedPart,
+    ) -> Result<u64, DesktopError> {
+        let card = self.read_card(target)?;
+        let value = match part {
+            CopiedPart::Host => card.fields.host,
+            CopiedPart::Ssh => command(&card, Tool::Ssh).map(Zeroizing::new),
+            CopiedPart::Sftp => command(&card, Tool::Sftp).map(Zeroizing::new),
+        }
+        .ok_or_else(|| DesktopError::Refused(ErrorReply::new(ErrorCode::NotFound)))?;
+        let delay = self.with_link(|l| l.status())?.clipboard_clear_s;
+        self.clipboard.copy(value, delay)
+    }
+
+    fn read_card(&self, target: &SecretRef) -> Result<ConnectionCard, DesktopError> {
         match self.connection(&ConnectionRequest::Read {
             locker: id16(&target.locker)?,
             id: id16(&target.id)?,
         })? {
-            ConnectionReply::Card(card) => Ok(CardDto::from(*card)),
+            ConnectionReply::Card(card) => Ok(*card),
             _ => Err(DesktopError::Protocol),
         }
     }
@@ -436,6 +480,16 @@ pub fn create_connection(
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn connection_card(state: State<'_>, target: SecretRef) -> Result<CardDto, DesktopError> {
     state.connection_card(&target)
+}
+
+/// See [`AppState::copy_connection`].
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn copy_connection(
+    state: State<'_>,
+    target: SecretRef,
+    part: CopiedPart,
+) -> Result<u64, DesktopError> {
+    state.copy_connection(&target, part)
 }
 
 /// See [`AppState::update_connection`].
