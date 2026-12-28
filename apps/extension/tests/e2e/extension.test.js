@@ -1295,6 +1295,7 @@ test('offer: nothing while the vault is locked, nor once the mode is off', async
 });
 
 test('signal: the same while the vault is locked', async () => {
+  await signalMode(true);
   const { page } = await openSignalled('https://bank.test/login', '#pass');
   assert.equal(await signalText(page), signalSeen);
   assert.equal((await clickSignal(page, (p) => p.locked)).entries, 0);
