@@ -49,6 +49,14 @@ pub struct Preferences {
     /// `it` or `de`; `None` follows the system's. Any other value reads as `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// The system shortcut of the quick search (ADR 0105), as [`crate::quick::Combo`] writes
+    /// it; `None` when it is off, the default. Any other value reads as `None`. Left out of
+    /// the file until it is used: an earlier version refuses a key it does not know.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quick_search: Option<String>,
+    /// The quick search was offered once: it is not again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub quick_search_offered: bool,
 }
 
 impl Default for Preferences {
@@ -58,6 +66,8 @@ impl Default for Preferences {
             auto_type_trusted: Vec::new(),
             allow_classical_unlock: false,
             language: None,
+            quick_search: None,
+            quick_search_offered: false,
         }
     }
 }
@@ -70,7 +80,7 @@ pub fn trusted_path_is_valid(path: &str) -> bool {
 
 impl Preferences {
     /// A list that does not hold: the warning comes back for every application. A language
-    /// that is not one of the five tags: the system's. The other preferences are kept.
+    /// that is not one of the five tags: the system's. A shortcut that is not accepted: none. The other preferences are kept.
     fn checked(mut self) -> Preferences {
         if self
             .language
@@ -78,6 +88,13 @@ impl Preferences {
             .is_some_and(|l| crate::i18n::exact_tag(l).is_none())
         {
             self.language = None;
+        }
+        if self
+            .quick_search
+            .as_deref()
+            .is_some_and(|c| crate::quick::Combo::parse(c).is_none())
+        {
+            self.quick_search = None;
         }
         if self.auto_type_trusted.len() > MAX_TRUSTED
             || !self
@@ -271,6 +288,40 @@ mod tests {
         assert!(!fs::read_to_string(d.join(FILE_NAME))
             .unwrap()
             .contains("language"));
+        fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// ADR 0105: off by default, and a combination that is not accepted reads as none.
+    #[test]
+    fn the_shortcut_is_one_that_may_be_registered_or_none() {
+        let d = dir("quick");
+        fs::create_dir_all(&d).unwrap();
+        assert_eq!(Preferences::default().quick_search, None);
+        for bad in ["", "Space", "Alt+Space", "Alt+Shift+MediaPlayPause", "x"] {
+            let body = format!(r#"{{"keep_in_tray":false,"quick_search":"{bad}"}}"#);
+            fs::write(d.join(FILE_NAME), body).unwrap();
+            let p = PrefsStore::load(&d).get();
+            assert_eq!(p.quick_search, None, "{bad}");
+            assert!(!p.keep_in_tray);
+        }
+        let mut store = PrefsStore::load(&d);
+        store.set(Preferences::default()).unwrap();
+        // An earlier version still reads the file until the quick search is used.
+        assert!(!fs::read_to_string(d.join(FILE_NAME))
+            .unwrap()
+            .contains("quick"));
+        store
+            .set(Preferences {
+                quick_search: Some(crate::quick::Combo::DEFAULT.into()),
+                quick_search_offered: true,
+                ..Preferences::default()
+            })
+            .unwrap();
+        let p = PrefsStore::load(&d).get();
+        assert_eq!(p.quick_search.as_deref(), Some("Alt+Shift+Space"));
+        assert!(p.quick_search_offered);
+        fs::write(d.join(FILE_NAME), br#"{"quick_search":3}"#).unwrap();
+        assert_eq!(PrefsStore::load(&d).get(), Preferences::default());
         fs::remove_dir_all(&d).unwrap();
     }
 

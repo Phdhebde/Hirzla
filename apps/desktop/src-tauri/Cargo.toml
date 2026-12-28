@@ -57,6 +57,10 @@ ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-pro
 rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
 # ADR 0016: same clipboard crate as the command line, with history and cloud exclusion.
 arboard = { version = "3.7.0", default-features = false }
+# ADR 0105: system shortcut of the quick search. Published by the Tauri project; holds unsafe
+# for the system calls. Called from Rust only, without the Tauri plugin and its commands; the
+# core never links it (checked by tests/ui_policy.rs).
+global-hotkey = { version = "=0.11.0", default-features = false }
 
 # ADR 0033: sleep and session lock from logind and the screen saver over D-Bus. Already
 # in the graph through Tauri's GTK web view (same version); no new crate.

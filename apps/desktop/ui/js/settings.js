@@ -72,8 +72,10 @@ export class SettingsView {
    * @param {(e: import("./api.js").ApiError) => boolean} onError
    * @param {() => void} onErased  The erasure dialog closed: the active vault may be erased or locked.
    * @param {() => void} onLanguage  Another language was chosen and stored: the window is drawn again.
+   * @param {import("./quick-setting.js").QuickSetting} quick  The system shortcut, among the preferences of this workstation.
    */
-  constructor(prefs, onError, onErased, onLanguage) {
+  constructor(prefs, onError, onErased, onLanguage, quick) {
+    this.quick = quick;
     this.prefs = prefs;
     this.onError = onError;
     this.onErased = onErased;
@@ -97,17 +99,13 @@ export class SettingsView {
       // The vault the confirmation may have locked is shown as such.
       this.onErased();
     });
+    const theme = /** @type {HTMLSelectElement} */ (byId("reglage-theme"));
     this.showTheme();
-    for (const r of document.querySelectorAll('input[name="theme"]')) {
-      const radio = /** @type {HTMLInputElement} */ (r);
-      radio.addEventListener("change", () => {
-        if (!radio.checked) return;
-        prefs.theme = /** @type {Prefs["theme"]} */ (radio.value);
-        applyTheme(prefs.theme);
-        savePrefs(prefs);
-        this.showTheme();
-      });
-    }
+    theme.addEventListener("change", () => {
+      prefs.theme = /** @type {Prefs["theme"]} */ (theme.value);
+      applyTheme(prefs.theme);
+      savePrefs(prefs);
+    });
     const motion = /** @type {HTMLSelectElement} */ (byId("reglage-animations"));
     motion.value = prefs.motion;
     motion.addEventListener("change", () => {
@@ -116,17 +114,6 @@ export class SettingsView {
       savePrefs(prefs);
     });
     const reveal = /** @type {HTMLSelectElement} */ (byId("reglage-revelation"));
-    for (const [id, full] of [["essentiel-auto", "reglage-auto"], ["essentiel-pp", "reglage-pp"]]) {
-      byId(id).addEventListener("change", () => void this.saveEssential(id, full));
-    }
-    const theme = /** @type {HTMLSelectElement} */ (byId("essentiel-theme"));
-    theme.value = prefs.theme;
-    theme.addEventListener("change", () => {
-      prefs.theme = /** @type {Prefs["theme"]} */ (theme.value);
-      applyTheme(prefs.theme);
-      savePrefs(prefs);
-      this.showTheme();
-    });
     reveal.value = String(prefs.reveal_s);
     reveal.addEventListener("change", () => {
       prefs.reveal_s = Number(reveal.value);
@@ -134,12 +121,6 @@ export class SettingsView {
     });
     /** @type {import("./organisation.js").OrgOverview | null} What the organisation imposes. */
     this.policy = null;
-    /**
-     * Local settings the policy brings down: shown greyed with the value applied, and saved
-     * back untouched (docs/api-locale.md § 27.4).
-     * @type {Partial<import("./api.js").VaultSettings>}
-     */
-    this.imposed = {};
     for (const r of document.querySelectorAll('input[name="export-mode"]')) {
       r.addEventListener("change", () => {
         byId("export-choisi").hidden = !this.exportChosen();
@@ -152,10 +133,17 @@ export class SettingsView {
     byId("export-copier").addEventListener("click", () => void this.copyExportPassword());
     byId("reglage-zone").addEventListener("change", () => void this.saveTray());
     byId("reglage-saisie-tout").addEventListener("click", () => void this.forgetTrusted(null));
-    byId("form-reglages-coffre").addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.saveVaultSettings();
-    });
+    /** The settings of the vault as the core holds them. @type {import("./api.js").VaultSettings | null} */
+    this.stored = null;
+    /** The changes sent one after the other, and how many are not stored yet. @type {Promise<void>} */
+    this.saving = Promise.resolve();
+    this.unsaved = 0;
+    /** @param {string} id */
+    const checked = (id) => /** @type {HTMLInputElement} */ (byId(id)).checked;
+    byId("reglage-auto").addEventListener("change", () => this.saveVaultSetting({ auto_lock_s: this.number("reglage-auto") }));
+    byId("reglage-pp").addEventListener("change", () => this.saveVaultSetting({ clipboard_clear_s: this.number("reglage-pp") }));
+    byId("reglage-veille").addEventListener("change", () => this.saveVaultSetting({ lock_on_sleep: checked("reglage-veille") }));
+    byId("reglage-session").addEventListener("change", () => this.saveVaultSetting({ lock_on_session_lock: checked("reglage-session") }));
     byId("form-mdp").addEventListener("submit", (e) => {
       e.preventDefault();
       void this.changePassword();
@@ -196,11 +184,7 @@ export class SettingsView {
 
   /** Marks the theme in use: a shortcut may have changed it. */
   showTheme() {
-    for (const r of document.querySelectorAll('input[name="theme"]')) {
-      const radio = /** @type {HTMLInputElement} */ (r);
-      radio.checked = radio.value === this.prefs.theme;
-    }
-    /** @type {HTMLSelectElement} */ (byId("essentiel-theme")).value = this.prefs.theme;
+    /** @type {HTMLSelectElement} */ (byId("reglage-theme")).value = this.prefs.theme;
   }
 
   /** Reads the unlock methods of the vault. */
@@ -487,6 +471,7 @@ export class SettingsView {
 
   /** @param {import("./api.js").LocalPreferences} p */
   renderTray(p) {
+    this.quick.render(p);
     this.language = parseLocale(p.language) ?? "";
     /** @type {HTMLSelectElement} */ (byId("reglage-langue")).value = this.language;
     const box = /** @type {HTMLInputElement} */ (byId("reglage-zone"));
@@ -577,11 +562,9 @@ export class SettingsView {
   /** The settings of the vault, under the rules of the organisation. @param {import("./api.js").VaultSettings} s */
   renderVaultSettings(s) {
     const limits = this.policy?.limits;
-    this.imposed = {};
+    this.stored = s;
     this.renderDelay("reglage-auto", "auto_lock_s", s, limits?.auto_lock_max_s ?? null, RULE.autoLock);
     this.renderDelay("reglage-pp", "clipboard_clear_s", s, limits?.clipboard_clear_max_s ?? null, RULE.clipboard);
-    this.renderDelay("essentiel-auto", "auto_lock_s", s, limits?.auto_lock_max_s ?? null, RULE.autoLock);
-    this.renderDelay("essentiel-pp", "clipboard_clear_s", s, limits?.clipboard_clear_max_s ?? null, RULE.clipboard);
     this.renderLock("reglage-veille", "lock_on_sleep", s, !!limits?.lock_on_sleep);
     this.renderLock("reglage-session", "lock_on_session_lock", s, !!limits?.lock_on_session_lock);
   }
@@ -597,7 +580,6 @@ export class SettingsView {
     // 0 is « never » for the automatic lock: longer than any limit.
     const beyond = (/** @type {number} */ v) => max !== null && (v === 0 || v > max);
     const imposed = max !== null && (beyond(s[name]) || !!this.policy?.limits.forced.includes(rule));
-    if (imposed) this.imposed[name] = s[name];
     this.choose(id, imposed ? max : s[name]);
     select.disabled = imposed;
     for (const o of select.options) o.disabled = beyond(Number(o.value));
@@ -613,7 +595,6 @@ export class SettingsView {
    */
   renderLock(id, name, s, imposed) {
     const box = /** @type {HTMLInputElement} */ (byId(id));
-    if (imposed) this.imposed[name] = s[name];
     box.checked = imposed || s[name];
     box.disabled = imposed;
     byId(`${id}-impose`).hidden = !imposed;
@@ -702,7 +683,7 @@ export class SettingsView {
   /** Forgets what the settings view holds: called when the vault locks. */
   wipe() {
     this.policy = null;
-    this.imposed = {};
+    this.stored = null;
     for (const id of [
       "mdp-actuel",
       "mdp-nouveau",
@@ -719,7 +700,7 @@ export class SettingsView {
 
   /**
    * Selects a delay in a list of durations. A value set elsewhere (CLI, older version) that
-   * the list does not offer is added as is, so saving the form never changes it silently.
+   * the list does not offer is added as is, so saving never changes it silently.
    * @param {string} id
    * @param {number} seconds
    */
@@ -741,37 +722,26 @@ export class SettingsView {
   }
 
   /**
-   * One of the essential delays, saved at once with the settings stored: what is typed and not
-   * saved in the full form stays there.
-   * @param {string} id @param {string} full  The same setting in the full form.
+   * Saves one setting of the vault as soon as it changes, after those still being saved: each
+   * starts from what is stored, so that none undoes another, nor what the organisation
+   * imposes. Refused, the settings show what is stored.
+   * @param {Partial<import("./api.js").VaultSettings>} change
    */
-  async saveEssential(id, full) {
-    const error = byId("essentiel-erreur");
-    showError(error, null);
-    const name = id === "essentiel-auto" ? "auto_lock_s" : "clipboard_clear_s";
-    await busy({ onError: this.onError, errorBox: error }, async () => {
-      const s = { ...(await api.getSettings()), [name]: this.number(id) };
-      await api.setSettings(s);
-      this.choose(full, s[name]);
-      announce(t("settings.saved"));
-    });
-  }
-
-  async saveVaultSettings() {
-    const error = byId("reglages-coffre-erreur");
-    showError(error, null);
-    // What the organisation imposes is not written over the user's own settings.
-    const settings = {
-      auto_lock_s: this.number("reglage-auto"),
-      clipboard_clear_s: this.number("reglage-pp"),
-      lock_on_sleep: /** @type {HTMLInputElement} */ (byId("reglage-veille")).checked,
-      lock_on_session_lock: /** @type {HTMLInputElement} */ (byId("reglage-session")).checked,
-      ...this.imposed,
-    };
-    await busy({ onError: this.onError, errorBox: error }, async () => {
-      await api.setSettings(settings);
-      this.renderVaultSettings(settings);
-      announce(t("settings.saved"));
+  saveVaultSetting(change) {
+    this.unsaved += 1;
+    this.saving = this.saving.then(async () => {
+      const error = byId("reglages-coffre-erreur");
+      showError(error, null);
+      if (this.stored) {
+        const settings = { ...this.stored, ...change };
+        await busy({ onError: this.onError, errorBox: error }, async () => {
+          await api.setSettings(settings);
+          this.stored = settings;
+          announce(t("settings.saved"));
+        });
+      }
+      this.unsaved -= 1;
+      if (this.stored && this.unsaved === 0) this.renderVaultSettings(this.stored);
     });
   }
 
@@ -813,8 +783,6 @@ export class SettingsView {
     byId("recouvrement-etat").textContent = kit
       ? t("kit.inPlace", { kit: kit.kit, threshold: kit.threshold, count: kit.count })
       : t("kit.none");
-    byId("essentiel-kit-etat").textContent = kit ? t("essential.kitMade", { threshold: kit.threshold, count: kit.count }) : t("essential.kitNone");
-    byId("essentiel-kit").textContent = kit ? t("essential.manage") : t("essential.kitCreate");
     byId("recouvrement-retirer").hidden = !kit;
     byId("recouvrement-creer").textContent = kit ? t("kit.replaceMore") : t("settings.kitCreate");
   }

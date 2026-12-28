@@ -52,13 +52,22 @@ class TotpBridgeTest {
   }
 
   @Test
+  fun anExportIsKeptToo() {
+    val export = "otpauth-migration://offline?data=" + "A".repeat(5000)
+    assertTrue(TotpBridge.offer(export, 1000))
+    assertEquals(export, TotpBridge.take(1001))
+  }
+
+  @Test
   fun anythingElseIsDropped() {
     val bad = listOf(
       null,
       "",
       "otpauth://",
       "OTPAUTH://totp/x?secret=A",
-      "otpauth-migration://offline?data=AAAA",
+      "otpauth-migration://",
+      "otpauth-autre://offline?data=AAAA",
+      "otpauth-migration://" + "A".repeat(16 * 1024),
       "hirzla-invitation:AAAA",
       "https://example.com/",
       " $address",

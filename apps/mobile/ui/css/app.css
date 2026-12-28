@@ -344,6 +344,8 @@ textarea.saisie { resize: none; font-size: .875rem; line-height: 1.5; }
 .ligne-champ { display: flex; align-items: center; gap: 8px; padding: 10px 0; min-height: 64px; }
 .ligne-champ:not([hidden]) ~ .ligne-champ { border-top: 1px solid var(--hz-bordure); }
 .ligne-champ > div { flex: 1; min-width: 0; }
+#detail-profil .valeur { white-space: pre-line; }
+#detail-profil:not([hidden]) ~ .ligne-champ { border-top: 1px solid var(--hz-bordure); }
 /* On a grey group, the icon buttons take the page colour. */
 .groupe .bouton-icone { background: var(--hz-fond); }
 .groupe .bouton-icone:active:not(:disabled) { background: var(--hz-appui); }

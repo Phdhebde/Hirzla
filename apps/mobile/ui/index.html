@@ -39,6 +39,7 @@
     <symbol id="i-cle" viewBox="0 0 24 24"><path d="M21 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM14 11l-9 9M8 17l2 2M5 20l1.5 1.5"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 10l3 2.5L7 15M12.5 15H17"/></symbol>
     <symbol id="i-ecran" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></symbol>
+    <symbol id="i-profil" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></symbol>
     <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/></symbol>
     <symbol id="i-totp" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/></symbol>
@@ -389,6 +390,24 @@
     </div>
   </main>
 
+  <!-- An export of Google Authenticator (ADR 0106 § 4): its accounts, placed one by one. -->
+  <main id="ecran-totp-export" class="ecran" hidden>
+    <div class="pile">
+      <header class="barre">
+        <button data-i18n-attr="aria-label:common.cancel" id="totp-export-retour" class="bouton bouton-icone" type="button" aria-label="Annuler"><svg class="icone"><use href="#i-retour"/></svg></button>
+      </header>
+      <div class="fiche-tete">
+        <h1 data-i18n="totp.exportTitle" class="grand-titre">Reprendre vos codes</h1>
+        <p id="totp-export-compte" class="secondaire" role="status"></p>
+        <p id="totp-export-suite" class="secondaire" hidden></p>
+        <p data-i18n="totp.exportKeep" class="secondaire">Gardez l'ancienne application jusqu'à ce que chaque code ait servi une fois.</p>
+      </div>
+      <!-- Above the accounts, that may be many. -->
+      <ul id="totp-export-tout" class="liste liste-courte"></ul>
+      <ul id="totp-export-liste" class="liste liste-courte"></ul>
+    </div>
+  </main>
+
   <!-- Settings: the fingerprint, autofill and the vaults, one group each. -->
   <main id="ecran-reglages" class="ecran" hidden>
     <header class="barre">
@@ -507,6 +526,8 @@
         <div><h2 id="detail-titre"></h2><p id="detail-chemin" class="secondaire"></p></div>
       </div>
       <section class="groupe">
+        <!-- The details of a profile, one row each. -->
+        <div id="detail-profil" hidden></div>
         <div id="detail-ligne-identifiant" class="ligne-champ">
           <div><span data-i18n="common.username" class="libelle">Identifiant</span><span id="detail-identifiant" class="valeur mono"></span></div>
           <button data-i18n-attr="aria-label:detail.copyUsername" id="detail-copier-identifiant" class="bouton bouton-icone" type="button" aria-label="Copier l'identifiant"><svg class="icone"><use href="#i-copier"/></svg></button>

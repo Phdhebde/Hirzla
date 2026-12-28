@@ -4,7 +4,7 @@
 use super::Vault;
 use crate::error::VaultError;
 use crate::model::{Id16, OpId};
-use crate::secret::{Field, SecretEdit, SecretState, SetValue};
+use crate::secret::{Field, Login, SecretEdit, SecretState, SetKind, SetValue};
 
 impl Vault {
     /// Writes a new version of a secret whose fields, sets and custom fields are those of the
@@ -34,6 +34,7 @@ impl Vault {
         }
         let mut edit = SecretEdit {
             state: Some(SecretState::Active),
+            copied: true,
             ..SecretEdit::default()
         };
         // The place of the secret is not content: it keeps its current folder (ADR 0076 § 4).
@@ -54,6 +55,17 @@ impl Vault {
                 continue;
             }
             seen.push(*kind);
+            if *kind == SetKind::Logins {
+                // What each version shows: a login hidden behind the main one of today must
+                // be written again if the old version showed it (§ 8.3).
+                let (wanted, present) = (old.logins(), current.logins());
+                let element = |l: &Login| (SetKind::Logins, SetValue::Login(l.clone()));
+                let gone = present.iter().filter(|l| !wanted.contains(l));
+                edit.remove.extend(gone.map(element));
+                let back = wanted.iter().filter(|l| !present.contains(l));
+                edit.add.extend(back.map(element));
+                continue;
+            }
             let wanted: Vec<&SetValue> = old
                 .sets
                 .get(kind)

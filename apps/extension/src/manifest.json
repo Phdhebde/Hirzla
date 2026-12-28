@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_ext_name__",
   "short_name": "Hirzla",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "default_locale": "en",
   "description": "__MSG_ext_description__",
   "minimum_chrome_version": "121",
@@ -12,7 +12,7 @@
       "strict_min_version": "128.0"
     }
   },
-  "permissions": ["activeTab", "scripting", "nativeMessaging"],
+  "permissions": ["activeTab", "scripting", "nativeMessaging", "storage"],
   "optional_host_permissions": ["https://*/*"],
   "background": {
     "service_worker": "background.js",

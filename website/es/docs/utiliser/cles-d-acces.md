@@ -16,7 +16,7 @@ Necesita la extensión de Hirzla y su host nativo instalados: consulte
 ## Activar el modo Llaves de acceso { #activer-le-mode-cles-dacces }
 
 1. Abra la ventana de la extensión (icono de Hirzla o ++alt+shift+h++).
-2. En la tarjeta **Llaves de acceso**, que indica «Desactivadas: Hirzla no lee ninguna página.», haga clic en **Activer**
+2. En la tarjeta **Llaves de acceso**, que indica «Desactivadas: Hirzla no ofrece sus llaves de acceso en los sitios.», haga clic en **Activer**
    (*Activar*).
 3. El navegador le pide que autorice la extensión en todos los sitios `https`: acepte.
 4. La tarjeta indica «Activadas: Hirzla ofrece sus llaves de acceso en los sitios https.»
@@ -24,7 +24,9 @@ Necesita la extensión de Hirzla y su host nativo instalados: consulte
 
 Para ver las solicitudes de inicio de sesión de los sitios, la extensión debe colocar un pequeño
 script en cada página `https` (solo en el marco principal). Por eso el modo está desactivado de
-forma predeterminada: mientras lo esté, Hirzla no lee ninguna página. **Desactivar** retira esos scripts y devuelve el permiso al navegador.
+forma predeterminada. **Desactivar** retira esos scripts. El permiso se devuelve al navegador, salvo
+si está activada la [señal en las páginas](navigateur.md#afficher-hirzla-sur-les-pages-de-connexion),
+que necesita el mismo.
 
 Desde la versión 2.3.0, la activación se completa aunque la solicitud de permiso del navegador
 cierre la ventana de la extensión, y el modo se extiende a las pestañas `https` ya abiertas. Con

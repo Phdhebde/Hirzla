@@ -18,8 +18,9 @@ import { t } from "./i18n.js";
  * @typedef {{ state: "absent" | "locked" | "unlocked", auto_lock_s: number, clipboard_clear_s: number,
  *   core_version: string, core_hardening: Hardening, app_hardening: Hardening | null,
  *   app_version: string }} Status
+ * @typedef {{ value: string, label: string | null }} Login  Another login of a password (ADR 0107).
  * @typedef {{ locker: string, id: string, kind: string, title: string, username: string | null,
- *   hosts: string[], tags: string[], favorite: boolean, trash: boolean }} Entry
+ *   logins: Login[], hosts: string[], tags: string[], favorite: boolean, trash: boolean }} Entry
  * @typedef {{ id: string, name: string, personal: boolean }} Locker
  * @typedef {{ entries: Entry[], lockers: Locker[], suggested?: boolean }} Listing
  *   `suggested`: nothing matches what was typed, the entries only come close to it (a typing
@@ -31,14 +32,18 @@ import { t } from "./i18n.js";
  * @typedef {{ imported: number, empty: number, refused_lines: number[], totp_skipped: number }} ImportReport
  * @typedef {{ auto_lock_s: number, clipboard_clear_s: number, lock_on_sleep: boolean,
  *   lock_on_session_lock: boolean }} VaultSettings
- * @typedef {{ keep_in_tray: boolean, tray_available: boolean, language?: string | null }} LocalPreferences
+ * @typedef {{ available: boolean, combo: string | null, active: boolean, default: string, offered: boolean }} QuickPreference
+ *   The system shortcut of the quick search (ADR 0105): `combo` null when it is off, `active`
+ *   when the system accepted it.
+ * @typedef {{ keep_in_tray: boolean, tray_available: boolean, language?: string | null, quick_search: QuickPreference }} LocalPreferences
  *   `language`: the language chosen in the settings (ADR 0096), null for the system's; absent
  *   from an older application, which counts as null.
  * @typedef {{ id: string, alias: string, default: boolean, active: boolean,
  *   state: "absent" | "locked" | "unlocked" | "unavailable", error: string | null }} VaultInfo
- * @typedef {{ vault: string, alias: string, entries: Entry[], suggested?: boolean }} VaultMatches
+ * @typedef {{ vault: string, alias: string, entries: Entry[], lockers?: Locker[], suggested?: boolean }} VaultMatches
  * @typedef {"username" | "password" | "username_password" | "notes" | "ssh_passphrase"} TypedWhat
- * @typedef {{ name: string, path: string, title: string, terminal: boolean, can_remember: boolean }} AutoTypeTarget
+ * @typedef {{ name: string, path: string, title: string, terminal: boolean, browser: boolean, can_remember: boolean }} AutoTypeTarget
+ * @typedef {{ typed: boolean, allowed: boolean, target: AutoTypeTarget }} AutoTypePrepared
  * @typedef {{ version: string, wall_ms: number, state: "active" | "trash" | "purged", title: string,
  *   username: string | null, fields: string[], changed: string[], custom: number }} Version
  * @typedef {{ kit: string, threshold: number, count: number }} RecoveryKit
@@ -106,6 +111,11 @@ function tauriInvoke() {
   return invoke;
 }
 
+/** What the application's process sends without being asked. @param {(message: unknown) => void} listen */
+function channel(listen) {
+  return new /** @type {any} */ (window).__TAURI__.core.Channel(listen);
+}
+
 /**
  * Calls a command; a refusal is turned into an {@link ApiError}.
  * @param {string} cmd
@@ -154,11 +164,21 @@ function toApiError(e) {
  * @typedef {{ kind: "ssh" | "rdp", trashed: boolean, title: string | null, host: string | null,
  *   port: number | null, effective_port: number, username: string | null, domain: string | null,
  *   host_key: string | null, favorite: boolean, has_password: boolean, has_notes: boolean, tags: string[],
- *   ssh_key: ResolvedLink | null, jumps: ResolvedLink[] }} ConnectionCard
+ *   ssh_key: ResolvedLink | null, jumps: ResolvedLink[], ssh_command: string | null,
+ *   sftp_command: string | null }} ConnectionCard
  * @typedef {{ title?: string, host?: string, port?: number, username?: string, domain?: string,
  *   password?: string, ssh_key?: SecretRef, jump?: SecretRef, host_key?: string, notes?: string,
  *   favorite?: boolean }} ConnectionFields
  * @typedef {"port" | "username" | "domain" | "password" | "ssh_key" | "jump" | "host_key" | "notes"} ConnectionClear
+ */
+
+/**
+ * Profiles: contact details of a person (local API version 25, ADR 0108).
+ * @typedef {"honorific" | "given_name" | "additional_name" | "family_name" | "birth_date" | "organization" | "email"
+ *   | "phone" | "street_address" | "postal_code" | "locality" | "region" | "country"} ProfileText
+ * @typedef {{ trashed: boolean, title: string | null, favorite: boolean, has_notes: boolean, tags: string[],
+ *   birth_date_local: string | null, address: string | null } & Record<ProfileText, string | null>} ProfileCard
+ * @typedef {{ texts: Partial<Record<ProfileText | "title" | "notes", string>>, favorite?: boolean }} ProfileFields
  */
 
 /**
@@ -193,6 +213,8 @@ export const api = {
   reveal: (target, field) => call("reveal_field", { target, field }),
   /** @param {SecretRef} target @param {FieldName} field @returns {Promise<number>} */
   copyField: (target, field) => call("copy_field", { target, field }),
+  /** Copies another login of a secret. @param {SecretRef} target @param {string} login @returns {Promise<number>} */
+  copyLogin: (target, login) => call("copy_login", { target, login }),
   /** @param {Record<string, unknown>} secret @returns {Promise<SecretRef>} */
   create: (secret) => call("create_secret", { secret }),
   /** @param {SecretRef} target @param {Record<string, unknown>} changes @returns {Promise<void>} */
@@ -216,6 +238,16 @@ export const api = {
   /** @returns {Promise<ImportReport>} */
   importCsv: () => call("import_csv"),
 
+  // Profiles (local API version 25).
+  /** @param {{ locker: string | null, fields: ProfileFields, tags: string[] }} profile @returns {Promise<SecretRef>} */
+  createProfile: (profile) => call("create_profile", { profile }),
+  /** @param {SecretRef} target @returns {Promise<ProfileCard>} */
+  profileCard: (target) => call("profile_card", { target }),
+  /** @param {SecretRef} target @param {ProfileText | "address"} part @returns {Promise<number>} Seconds before clearing. */
+  copyProfile: (target, part) => call("copy_profile", { target, part }),
+  /** @param {SecretRef} target @param {ProfileFields} set @param {(ProfileText | "notes")[]} clear @returns {Promise<void>} */
+  updateProfile: (target, set, clear) => call("update_profile", { target, set, clear }),
+
   // Connections (local API version 6).
   /**
    * @param {{ kind: "ssh" | "rdp", locker: string | null, fields: ConnectionFields, tags: string[] }} connection
@@ -224,6 +256,11 @@ export const api = {
   createConnection: (connection) => call("create_connection", { connection }),
   /** @param {SecretRef} target @returns {Promise<ConnectionCard>} */
   connectionCard: (target) => call("connection_card", { target }),
+  /**
+   * Copies the host or a command of a connection. The value comes from the core.
+   * @param {SecretRef} target @param {"host" | "ssh" | "sftp"} part @returns {Promise<number>} Seconds before clearing.
+   */
+  copyConnection: (target, part) => call("copy_connection", { target, part }),
   /** @param {SecretRef} target @param {ConnectionFields} set @param {ConnectionClear[]} clear @returns {Promise<void>} */
   updateConnection: (target, set, clear) => call("update_connection", { target, set, clear }),
   /** @returns {Promise<string>} Name of the chosen file. */
@@ -249,8 +286,9 @@ export const api = {
   moveSecret: (target, folder) => call("move_secret", { target, folder }),
   /** Where secrets of a locker can go, and who would read them there (ADR 0103). @param {string} from @param {string[]} ids @returns {Promise<TransferPreview>} */
   transferPreview: (from, ids) => call("transfer_preview", { from, ids }),
-  /** @param {string} from @param {string[]} ids @param {string} to @param {string | null} folder @returns {Promise<TransferReport>} */
-  transferSecrets: (from, ids, to, folder) => call("transfer_secrets", { from, ids, to, folder }),
+  /** @param {string} from @param {string[]} ids @param {string} to @param {string | null} folder @param {Reader[]} approved  Those shown as gaining access. @returns {Promise<TransferReport>} */
+  transferSecrets: (from, ids, to, folder, approved) =>
+    call("transfer_secrets", { from, ids, to, folder, approved: approved.map((r) => ({ id: r.id, fingerprint: r.fingerprint })) }),
   // TOTP codes (local API version 13).
   /** @param {SecretRef} target @returns {Promise<TotpCode>} */
   totpCode: (target) => call("totp_code", { target }),
@@ -285,8 +323,22 @@ export const api = {
   updateCheck: () => call("update_check"),
   /** @returns {Promise<void>} */
   updateInstall: () => call("update_install"),
-  /** @param {boolean} keepInTray @returns {Promise<LocalPreferences>} */
-  setPreferences: (keepInTray) => call("set_preferences", { keep_in_tray: keepInTray }),
+  /**
+   * @param {boolean} keepInTray
+   * @param {{ combo?: string, offered?: boolean }} [quick]  Quick search: "" turns its shortcut
+   *   off; what is absent does not change.
+   * @returns {Promise<LocalPreferences>}
+   */
+  setPreferences: (keepInTray, quick = {}) =>
+    call("set_preferences", { keep_in_tray: keepInTray, quick_search: quick.combo ?? null, quick_search_offered: quick.offered ?? null }),
+  /**
+   * Tells when the system shortcut is received while the usual window is shown (ADR 0105).
+   * @param {(event: "pressed" | "asked" | "small" | "large") => void} heard
+   * @returns {Promise<boolean>}  Whether the window has the small format now.
+   */
+  quickWatch: (heard) => call("quick_watch", { page: channel((e) => heard(/** @type {"pressed" | "asked" | "small" | "large"} */ (e))) }),
+  /** The small window hides, or takes the usual format; or the answer to « asked ». @param {"hide" | "expand" | "free" | "busy"} action @returns {Promise<void>} */
+  quickWindow: (action) => call("quick_window", { action }),
   /**
    * Stores the language chosen (null: the system's) and sets the language of the Rust messages
    * to `effective`, the one the window shows (ADR 0096).
@@ -297,10 +349,12 @@ export const api = {
   // Typing into another application (ADR 0072).
   /** @returns {Promise<boolean>} */
   autoTypeAvailable: () => call("auto_type_available"),
-  /** @param {SecretRef} target @param {TypedWhat} what @returns {Promise<{ typed: boolean, target: AutoTypeTarget }>} */
+  /** @param {SecretRef} target @param {TypedWhat} what @returns {Promise<AutoTypePrepared>} */
   autoTypePrepare: (target, what) => call("auto_type_prepare", { target, what }),
-  /** @param {boolean} remember @returns {Promise<void>} */
-  autoTypeConfirm: (remember) => call("auto_type_confirm", { remember }),
+  /** macOS asks the user to allow Hirzla on the application just found. @returns {Promise<void>} */
+  autoTypePermission: () => call("auto_type_permission"),
+  /** @param {boolean} remember @param {TypedWhat} what @returns {Promise<void>} */
+  autoTypeConfirm: (remember, what) => call("auto_type_confirm", { remember, what }),
   /** @returns {Promise<void>} */
   autoTypeCancel: () => call("auto_type_cancel"),
   /** @returns {Promise<string[]>} */

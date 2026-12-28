@@ -11,7 +11,7 @@
   const C = "c4a9e2f07d1b5c3e8a6f0b2d4e6a8c0f";
   const entries = [
     { locker: L, id: id(1), kind: "password", title: "Banque Populaire", username: "m.durand", hosts: ["banquepopulaire.fr"], tags: ["finances"], favorite: true, trash: false },
-    { locker: L, id: id(2), kind: "password", title: "Messagerie Proton", username: "marie.durand@proton.me", hosts: ["account.proton.me"], tags: [], favorite: true, trash: false },
+    { locker: L, id: id(2), kind: "password", title: "Messagerie Proton", username: "marie.durand@proton.me", logins: [{ value: "06 12 34 56 78", label: "téléphone" }, { value: "m.durand", label: null }], hosts: ["account.proton.me"], tags: [], favorite: true, trash: false },
     { locker: L, id: id(3), kind: "note", title: "Codes de secours GitLab", username: null, hosts: [], tags: ["secours"], favorite: false, trash: false },
     { locker: L, id: id(4), kind: "password", title: "Impots.gouv.fr", username: "1 23 45 678 901 234", hosts: ["impots.gouv.fr"], tags: ["administration"], favorite: false, trash: false },
     { locker: L, id: id(5), kind: "password", title: "Routeur de la maison", username: "admin", hosts: ["192.168.1.1"], tags: ["réseau"], favorite: false, trash: false },
@@ -196,12 +196,17 @@ const S = Object.assign(
   // The language choice survives a reload, as it does in the core's preferences file.
   const LANGUAGE_KEY = "hirzla.mock.language";
   const storedLanguage = sessionStorage.getItem(LANGUAGE_KEY);
-  /** @type {{ keep_in_tray: boolean, tray_available: boolean, language: string | null }} */
+  /** @type {{ keep_in_tray: boolean, tray_available: boolean, language: string | null, quick_search: any }} */
   let local = {
     keep_in_tray: true,
     tray_available: true,
     language: storedLanguage === null ? (cfg.language ?? null) : storedLanguage || null,
+    // Quick search (ADR 0105): offered already, unless the test asks for the offer.
+    quick_search: { available: true, combo: null, active: false, default: "Alt+Shift+Space", offered: true, ...cfg.quick },
   };
+  /** @type {{ watch: ((m: unknown) => void) | null, actions: string[], slow: number, copied?: any }} What the page asked of its window; `slow` delays the list (ms). */
+  const quick = { watch: null, actions: [], slow: 0 };
+  window.__HIRZLA_QUICK__ = quick;
   /** @type {string[]} */
   let trusted = ["C:\\Program Files\\KeePassXC\\KeePassXC.exe"];
   let settings = { auto_lock_s: 300, clipboard_clear_s: 30, lock_on_sleep: true, lock_on_session_lock: true };
@@ -227,12 +232,17 @@ const S = Object.assign(
     [id(22)]: { kind: "ssh", port: null, effective_port: 22, domain: null, host_key: "SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM", has_password: true, has_notes: false, ssh_key: keyLink, jumps: [jumpBastion] },
     [id(23)]: { kind: "rdp", port: null, effective_port: 3389, domain: "ATELIER", host_key: null, has_password: true, has_notes: false, ssh_key: null, jumps: [jumpBastion] },
   };
-  // Folders of the personal locker (ADR 0076), and the folder of some secrets.
+  // Details of the profiles created (local API version 25).
+  const profiles = {};
+  // Folders of the personal locker (ADR 0076) and of a shared one, and the folder of some secrets.
   const folders = [
     { locker: L, id: id(101), name: "Finances", parent: null },
     { locker: L, id: id(102), name: "Comptes", parent: id(101) },
     { locker: L, id: id(103), name: "Maison", parent: null },
     { locker: L, id: id(104), name: "Infrastructure", parent: null },
+    { locker: W, id: id(105), name: "Clients", parent: null },
+    { locker: W, id: id(106), name: "Boulangerie Martin", parent: id(105) },
+    { locker: W, id: id(107), name: "Comptes", parent: id(106) },
   ];
   const placed = { [id(1)]: id(102), [id(4)]: id(101), [id(5)]: id(103), [id(7)]: id(103), [id(21)]: id(104), [id(22)]: id(104), [id(24)]: id(104) };
   const byName = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id);
@@ -286,9 +296,10 @@ const S = Object.assign(
     },
     lock: () => { state = "locked"; },
     list_secrets: (a) => {
+      for (const e of entries) e.logins ??= [];
       if (state !== "unlocked") return refuse("locked", "Le coffre est verrouillé.");
       const q = (a.query || "").toLowerCase();
-      const hit = (e) => !q || [e.title, e.username || "", ...e.hosts, ...e.tags].some((t) => t.toLowerCase().includes(q));
+      const hit = (e) => !q || [e.title, e.username || "", ...e.logins.map((l) => l.value), ...e.hosts, ...e.tags].some((t) => t.toLowerCase().includes(q));
       const lockers = lockerList();
       const shown = (e) => lockers.some((l) => l.id === e.locker);
       const found = entries.filter((e) => shown(e) && (a.trash || !e.trash) && hit(e));
@@ -301,9 +312,14 @@ const S = Object.assign(
       if (!fieldsOf(a.target.id).includes(a.field)) return refuse("not_found", "Secret ou champ introuvable.");
       return values[a.field] || "";
     },
-    copy_field: () => 30,
+    copy_field: (a) => {
+      if (!fieldsOf(a.target.id).includes(a.field) && !(cfg.vaults || []).some((x) => (x.entries || []).some((e) => e.id === a.target.id))) return refuse("not_found", "Secret ou champ introuvable.");
+      quick.copied = a;
+      return 30;
+    },
+    copy_login: () => 30,
     create_secret: (a) => {
-      const e = { locker: a.secret.locker || L, id: id(entries.length + 1), kind: a.secret.kind, title: a.secret.title, username: a.secret.username || null, hosts: [], tags: a.secret.tags || [], favorite: !!a.secret.favorite, trash: false };
+      const e = { locker: a.secret.locker || L, id: id(entries.length + 1), kind: a.secret.kind, title: a.secret.title, username: a.secret.username || null, logins: a.secret.logins || [], hosts: [], tags: a.secret.tags || [], favorite: !!a.secret.favorite, trash: false };
       entries.push(e);
       return { locker: e.locker, id: e.id };
     },
@@ -317,6 +333,9 @@ const S = Object.assign(
         for (const k of a.changes.clear || []) f.delete(k);
         changedFields.set(e.id, [...f]);
         const c = a.changes;
+        if (c.username) e.username = c.username;
+        const gone = (l) => (c.remove_logins || []).some((x) => x.value === l.value && x.label === l.label);
+        e.logins = e.logins.filter((l) => !gone(l)).concat(c.add_logins || []);
         if (c.add_urls || c.remove_urls) {
           const urls = urlsOf(e).filter((u) => !(c.remove_urls || []).includes(u)).concat(c.add_urls || []);
           urlsById.set(e.id, urls);
@@ -348,6 +367,7 @@ const S = Object.assign(
       return { urls: ["password", "totp"].includes(e.kind) ? urlsOf(e) : [], tags: [...e.tags] };
     },
     open_site: (a) => {
+      quick.opened = a;
       const e = entries.find((x) => x.id === a.target.id);
       if (!e) return refuse("not_found", "Secret ou champ introuvable.");
       const urls = ["password", "totp"].includes(e.kind) ? urlsOf(e) : [];
@@ -411,7 +431,7 @@ const S = Object.assign(
       return {
         targets: lockerList().filter((l) => l.id !== a.from).map((l) => ({
           locker: l.id, name: l.name, personal: l.personal, shared: !l.personal,
-          folders: l.id === L ? folders.map((f) => ({ id: f.id, name: f.name, parent: f.parent })) : [],
+          folders: folders.filter((f) => f.locker === l.id).map((f) => ({ id: f.id, name: f.name, parent: f.parent })),
           refusal: shared.find((s) => s.id === l.id)?.role === "reader" ? "forbidden" : null,
           message: shared.find((s) => s.id === l.id)?.role === "reader" ? "Votre rôle ne permet pas d'écrire dans ce casier." : null,
           gains: names(readers(l.id).filter((m) => !here.includes(m))),
@@ -421,8 +441,17 @@ const S = Object.assign(
         blocked: a.ids.filter((i) => entries.find((e) => e.id === i)?.trash).map((i) => ({ id: i, code: "invalid_input", message: "Ce secret est dans la corbeille." })),
       };
     },
-    transfer_secrets: (a) => ({
-      results: a.ids.map((i) => {
+    transfer_secrets: (a) => {
+      // As the core does: nobody the page did not name may gain access.
+      if (S.joinsMeanwhile && a.to !== L) {
+        roster[a.to].push({ member: S.joinsMeanwhile, role: "reader", devices: 1, proven: true });
+        S.joinsMeanwhile = null;
+      }
+      const target = handlers.transfer_preview(a).targets.find((x) => x.locker === a.to);
+      if (!target.gains.every((g) => a.approved.some((r) => r.id === g.id && r.fingerprint === g.fingerprint))) {
+        return refuse("readers_changed", "Les membres du casier d'arrivée ont changé : rien n'a été déplacé. Vérifiez qui pourra lire, puis confirmez à nouveau.");
+      }
+      return { results: a.ids.map((i) => {
         const e = entries.find((x) => x.id === i);
         const copy = { ...e, locker: a.to, id: id(entries.length + 60) };
         entries.push(copy);
@@ -430,8 +459,8 @@ const S = Object.assign(
         if (a.folder) placed[copy.id] = a.folder;
         return { id: i, outcome: "moved", new_id: copy.id, code: null, message: null };
       }),
-      links_left: 0,
-    }),
+      links_left: 0 };
+    },
     // TOTP codes (local API version 13): made-up codes, never a TOTP secret.
     totp_code: (a) => {
       if (state !== "unlocked") return refuse("locked", "Le coffre est verrouillé.");
@@ -439,7 +468,11 @@ const S = Object.assign(
       const forge = a.target.id === id(25);
       return { code: forge ? "40917253" : "287082", seconds_left: 18, period: 30, digits: forge ? 8 : 6, algorithm: forge ? "SHA-256" : "SHA-1", issuer: forge ? "Forge" : "Proton" };
     },
-    totp_copy: (a) => (fieldsOf(a.target.id).includes("totp") ? 30 : refuse("not_found", "Secret ou champ introuvable.")),
+    totp_copy: (a) => {
+      if (!fieldsOf(a.target.id).includes("totp")) return refuse("not_found", "Secret ou champ introuvable.");
+      quick.copied = { ...a, field: "totp" };
+      return 30;
+    },
     totp_set: (a) => {
       if (!/^otpauth:\/\/totp\//i.test(a.input.trim()) && !/^[A-Za-z2-7\s=-]{16,}$/.test(a.input.trim())) {
         return refuse("invalid", "TOTP refusé : collez l'adresse otpauth://totp/… donnée par le site (souvent sous le QR code), ou sa clé secrète en base32 (au moins 16 caractères). Ni HOTP, ni code Steam.");
@@ -454,11 +487,48 @@ const S = Object.assign(
       entries.push(e);
       return { locker: e.locker, id: e.id };
     },
+    profile_card: (a) => {
+      const e = entries.find((x) => x.id === a.target.id);
+      const c = e && profiles[e.id];
+      if (!e || !c) return refuse("not_found", "Secret ou champ introuvable.");
+      const get = (k) => c.texts[k] ?? null;
+      const city = [get("postal_code"), get("locality")].filter(Boolean).join(" ");
+      const address = [get("street_address"), city, get("region")].filter(Boolean).join("\n");
+      const all = ["honorific", "given_name", "additional_name", "family_name", "birth_date", "organization", "email", "phone", "street_address", "postal_code", "locality", "region", "country"];
+      return {
+        ...Object.fromEntries(all.map((k) => [k, get(k)])), trashed: e.trash, title: e.title, favorite: e.favorite, tags: e.tags,
+        has_notes: !!c.texts.notes, birth_date_local: get("birth_date")?.split("-").reverse().join("/") ?? null, address: address || null,
+      };
+    },
+    copy_profile: () => 30,
+    create_profile: (a) => {
+      const { title, ...texts } = a.profile.fields.texts;
+      const e = { locker: a.profile.locker || L, id: id(entries.length + 60), kind: "profile", title, username: null, hosts: [], tags: a.profile.tags || [], favorite: !!a.profile.fields.favorite, trash: false };
+      entries.push(e);
+      profiles[e.id] = { texts };
+      return { locker: e.locker, id: e.id };
+    },
+    update_profile: (a) => {
+      const e = entries.find((x) => x.id === a.target.id);
+      const c = e && profiles[e.id];
+      if (!e || !c) return refuse("not_found", "Secret ou champ introuvable.");
+      const { title, ...texts } = a.set.texts;
+      if (title) e.title = title;
+      Object.assign(c.texts, texts);
+      if ("favorite" in a.set) e.favorite = a.set.favorite;
+      for (const k of a.clear) delete c.texts[k];
+    },
     connection_card: (a) => {
       const e = entries.find((x) => x.id === a.target.id);
       if (!e || !cards[e.id]) return refuse("not_found", "Secret ou champ introuvable.");
-      return { ...cards[e.id], trashed: e.trash, title: e.title, host: e.hosts[0], username: e.username, favorite: e.favorite, tags: e.tags };
+      const c = cards[e.id];
+      const command = (name, flag) => (c.kind === "rdp" ? null
+        : [name, ...(c.effective_port === 22 ? [] : [flag, c.effective_port]),
+          ...(c.jumps.length ? ["-J", [...c.jumps].reverse().map((j) => `${j.username ? `${j.username}@` : ""}${j.host}${j.port === 22 ? "" : `:${j.port}`}`).join(",")] : []),
+          `${e.username ? `${e.username}@` : ""}${e.hosts[0]}`].join(" "));
+      return { ...c, ssh_command: command("ssh", "-p"), sftp_command: command("sftp", "-P"), trashed: e.trash, title: e.title, host: e.hosts[0], username: e.username, favorite: e.favorite, tags: e.tags };
     },
+    copy_connection: () => 30,
     create_connection: (a) => {
       const f = a.connection.fields;
       const kind = a.connection.kind;
@@ -540,17 +610,25 @@ const S = Object.assign(
     copy_generated_at: () => 30,
     import_csv: () => ({ imported: 42, empty: 1, refused_lines: [17], totp_skipped: 2 }),
     auto_type_available: () => true,
+    auto_type_permission: () => {
+      quick.askedSystem = true;
+    },
     auto_type_prepare: () => ({
-      typed: false,
+      typed: !!cfg.trusts && cfg.typing !== false,
+      allowed: cfg.typing !== false,
       target: {
         name: "mstsc.exe",
         path: "C:\\Windows\\System32\\mstsc.exe",
         title: "Connexion Bureau à distance",
         terminal: false,
+        browser: false,
         can_remember: true,
+        ...cfg.target,
       },
     }),
     auto_type_confirm: (a) => {
+      quick.typed = a.what;
+      if (cfg.typingFails) return refuse("invalid", "L'application au premier plan a changé. La saisie a été arrêtée.");
       if (a.remember && !trusted.includes("C:\\Windows\\System32\\mstsc.exe")) trusted.push("C:\\Windows\\System32\\mstsc.exe");
     },
     auto_type_cancel: () => {},
@@ -595,9 +673,25 @@ const S = Object.assign(
     },
     get_preferences: () => ({ ...local }),
     set_preferences: (a) => {
-      local = { ...local, keep_in_tray: a.keep_in_tray };
+      const q = { ...local.quick_search };
+      if (a.quick_search !== null) {
+        if (a.quick_search && !/^(Ctrl\+|Alt\+|Shift\+|Meta\+){2,}(Key[A-Z]|Digit\d|Space)$/.test(a.quick_search)) return refuse("invalid", "Combinaison refusée.");
+        if (cfg.quickTaken === a.quick_search) return refuse("invalid", "Le système refuse ce raccourci : une autre application l'utilise peut-être déjà.");
+        q.combo = a.quick_search || null;
+        q.active = !!a.quick_search;
+      }
+      if (a.quick_search_offered !== null) q.offered = a.quick_search_offered;
+      local = { ...local, keep_in_tray: a.keep_in_tray, quick_search: q };
       return { ...local };
     },
+    quick_watch: (a) => {
+      quick.watch = a.page.onmessage;
+      // The tests give the page the size of the format the application would say.
+      const small = matchMedia("(max-width: 800px)");
+      small.addEventListener("change", () => a.page.onmessage(small.matches ? "small" : "large"));
+      return small.matches;
+    },
+    quick_window: (a) => { quick.actions.push(a.action); },
     set_language: (a) => {
       local = { ...local, language: a.language };
       sessionStorage.setItem(LANGUAGE_KEY, a.language ?? "");
@@ -864,11 +958,13 @@ const S = Object.assign(
   };
   window.__TAURI__ = {
     core: {
+      Channel: class { constructor(onmessage) { this.onmessage = onmessage; } },
       invoke: (cmd, args = {}) => {
         const h = handlers[cmd];
         if (!h) return refuse("internal", "Commande inconnue.");
         try {
           const r = h(args);
+          if (cmd === "list_secrets" && quick.slow) return new Promise((done) => setTimeout(() => done(r), quick.slow));
           return r instanceof Promise ? r : delay(r);
         } catch (e) {
           return Promise.reject(e);

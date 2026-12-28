@@ -55,8 +55,36 @@ défaut», *Predeterminado*; «Larga duración, 256 bits», *Larga duración, 25
 entropía: **Otro valor** genera uno nuevo y **Usar** lo coloca en el
 campo. Consulte [Generador](generateur.md).
 
+### Varios usuarios para una misma cuenta { #plusieurs-identifiants }
+
+A veces un sitio acepta una dirección de correo, un teléfono o un número de cliente con la misma
+contraseña. Debajo de **Usuario**, haga clic en **Añadir un usuario**: cada uno puede llevar una
+etiqueta y la flecha **Usar como principal** lo intercambia con el primero. Un secreto guarda ocho además del
+principal.
+
+La ficha los muestra todos con su botón **Copiar** y la búsqueda los encuentra.
+
+!!! warning "Actualice antes todos sus dispositivos"
+    Un dispositivo con una versión anterior de Hirzla deja de ver los cambios de un secreto con
+    varios usuarios, contraseña incluida, hasta que se actualice. Una versión anterior tampoco puede
+    abrir el archivo de la bóveda donde lo creó.
+
 Un secreto creado mientras se muestra una carpeta se guarda en esa carpeta. Si no, va a la raíz
 del casillero personal (o del casillero elegido).
+
+### Perfiles { #profils }
+
+Un perfil guarda los datos de una persona: nombre, apellidos, correo, teléfono, dirección y, si hace
+falta, tratamiento, otros nombres, fecha de nacimiento, empresa y región. **Añadir › Perfil** crea
+uno; todo es opcional salvo el título.
+
+En la ficha, cada línea tiene su botón **Copiar**, y **Copiar la dirección postal** copia la calle,
+el código postal y la ciudad de una vez. En Android, un perfil se muestra y se copia; se crea y se
+modifica desde un ordenador. Hirzla todavía no rellena los formularios de registro con un perfil.
+
+!!! warning "Actualice primero todos sus dispositivos"
+    Una versión anterior de Hirzla no puede abrir el archivo de una caja fuerte en la que haya creado
+    un perfil.
 
 ### Direcciones web { #adresses-web }
 

@@ -206,6 +206,32 @@ fn self_mode_from_the_command_line() {
         "max\n"
     );
 
+    // Other logins of the same account (ADR 0107): the value is not asked again.
+    let logins = |champ| hirzla(&sock, &["get", "GitHub", "--champ", champ], None);
+    assert_eq!(ok(&logins("identifiants")), "max\n");
+    let add = &[
+        "set",
+        "GitHub",
+        "--autre-identifiant",
+        "max@forge.example",
+        "--autre-identifiant",
+        "0612345678",
+    ];
+    assert!(ok(&hirzla(&sock, add, None)).contains("Secret modifié."));
+    assert!(ok(&hirzla(&sock, add, None)).contains("Rien à modifier."));
+    let all = ok(&logins("identifiants"));
+    assert_eq!(all, "max\n0612345678\nmax@forge.example\n");
+    assert_eq!(ok(&logins("identifiant")), "max\n");
+    let ls = ok(&hirzla(&sock, &["ls", "345"], None));
+    assert!(ls.contains("GitHub") && ls.contains("0612345678"), "{ls}");
+    let twice = &["set", "GitHub", "--autre-identifiant", "max"];
+    fails(&hirzla(&sock, twice, None));
+    let remove = &["set", "GitHub", "--retirer-identifiant", "0612345678"];
+    ok(&hirzla(&sock, remove, None));
+    assert_eq!(ok(&logins("identifiants")), "max\nmax@forge.example\n");
+    let unknown = &["set", "Inconnu", "--autre-identifiant", "x"];
+    assert!(fails(&hirzla(&sock, unknown, None)).contains("secret existant"));
+
     // Update with a generated password; the old value is gone.
     ok(&hirzla(&sock, &["set", "GitHub", "--generer", "32"], None));
     let new = ok(&hirzla(&sock, &["get", "GitHub"], None));
@@ -1212,4 +1238,88 @@ fn totp_codes_from_the_command_line() {
     fails(&hirzla(&sock, &["totp", "Banque e2e"], None));
     let pw = ok(&hirzla(&sock, &["get", "Banque e2e"], None));
     assert_eq!(pw.trim_end(), SECRET);
+}
+
+/// Profiles (ADR 0108): stored, shown, read one detail at a time, changed; a profile is not a
+/// password, and nothing of it reaches the log.
+#[test]
+fn profiles_from_the_command_line() {
+    let dir = private_dir();
+    let sock = socket(dir.path());
+    let _core = start_core(dir.path(), &sock);
+    wait_ready(&sock);
+    let init = &["init", "--kdf-memory", "65536", "--kdf-passes", "3"];
+    ok(&hirzla(&sock, init, Some(MASTER)));
+
+    ok(&hirzla(
+        &sock,
+        &[
+            "profil",
+            "ajouter",
+            "Personnel",
+            "--prenom",
+            "Marie",
+            "--nom",
+            "Durand",
+            "--mail",
+            "marie.durand@exemple.test",
+            "--adresse",
+            "12 rue des Lilas",
+            "--adresse",
+            "Bâtiment B",
+            "--code-postal",
+            "01000",
+            "--ville",
+            "Bourg-en-Bresse",
+            "--pays",
+            "fr",
+            "--naissance",
+            "1988-02-29",
+        ],
+        None,
+    ));
+    let card = ok(&hirzla(&sock, &["profil", "voir", "personnel"], None));
+    for line in ["Marie", "Durand", "Bâtiment B", "01000", "1988-02-29", "FR"] {
+        assert!(card.contains(line), "{card}");
+    }
+    let mail = ok(&hirzla(
+        &sock,
+        &["get", "Personnel", "--champ", "mail", "--stdout"],
+        None,
+    ));
+    assert_eq!(mail.trim_end(), "marie.durand@exemple.test");
+    ok(&hirzla(
+        &sock,
+        &[
+            "profil",
+            "modifier",
+            "Personnel",
+            "--ville",
+            "Lyon",
+            "--effacer",
+            "naissance",
+        ],
+        None,
+    ));
+    let card = ok(&hirzla(&sock, &["profil", "voir", "Personnel"], None));
+    assert!(card.contains("Lyon") && !card.contains("Bourg") && !card.contains("1988"));
+    assert!(ok(&hirzla(&sock, &["ls"], None)).contains("profil"));
+
+    // Refusals: an unknown country, a day that does not exist, another type of secret.
+    for bad in [
+        &["profil", "ajouter", "x", "--pays", "ZZ"][..],
+        &["profil", "ajouter", "x", "--naissance", "1989-02-29"],
+        &["profil", "modifier", "Personnel", "--effacer", "titre"],
+        &["profil", "voir", "Absent"],
+        &["get", "Personnel", "--champ", "telephone", "--stdout"],
+    ] {
+        fails(&hirzla(&sock, bad, None));
+    }
+    ok(&hirzla(&sock, &["set", "Banque"], Some(SECRET)));
+    assert!(fails(&hirzla(&sock, &["profil", "voir", "Banque"], None)).contains("profil"));
+
+    let log = std::fs::read_to_string(dir.path().join("core.log")).unwrap_or_default();
+    for detail in ["Marie", "Durand", "exemple.test", "Lyon", "Lilas"] {
+        assert!(!log.contains(detail));
+    }
 }

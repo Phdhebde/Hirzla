@@ -175,12 +175,64 @@
       }
     }
   },
+  "signal_heading": {
+    "message": "Hinweis auf Webseiten",
+    "description": "Heading of the signal section of the popup."
+  },
+  "signal_use": {
+    "message": "Hirzla verwenden",
+    "description": "Label shown in a web page beside a sign-in field; a click opens the popup."
+  },
+  "signal_hide": {
+    "message": "Auf dieser Seite ausblenden",
+    "description": "Button (icon) of the label in a web page, label and tooltip."
+  },
+  "signal_icon": {
+    "message": "Klicken Sie auf das Hirzla-Symbol",
+    "description": "Shown in the label when the browser did not open the popup: the icon is the one in the browser toolbar."
+  },
+  "signal_offer": {
+    "message": "Hirzla auf Anmeldeseiten anzeigen",
+    "description": "Title of the proposal, shown once."
+  },
+  "signal_later": {
+    "message": "Später",
+    "description": "Button: not now."
+  },
+  "signal_on": {
+    "message": "Aktiviert: „Hirzla verwenden“ erscheint neben den Anmeldefeldern.",
+    "description": "State of the signal: on."
+  },
+  "signal_off": {
+    "message": "Deaktiviert: Auf Webseiten wird nichts angezeigt.",
+    "description": "State of the signal: off."
+  },
+  "signal_short_on": {
+    "message": "Aktiviert",
+    "description": "State of the signal, in one word, beside the action."
+  },
+  "signal_short_off": {
+    "message": "Deaktiviert",
+    "description": "State of the signal, in one word, beside the action."
+  },
+  "signal_help": {
+    "message": "„Hirzla verwenden“ erscheint neben dem Anmeldefeld und öffnet dieses Fenster. Um diese Felder zu erkennen, muss Hirzla die Seiten sehen: Der Browser fragt Sie nach dem Zugriff auf alle https-Websites.",
+    "description": "Why the signal asks for a browser permission."
+  },
+  "signal_never": {
+    "message": "Hirzla fragt Sie niemals auf einer Webseite nach Ihrem Master-Passwort.",
+    "description": "Rule against phishing, under the proposal and the setting."
+  },
+  "signal_failed": {
+    "message": "Der Hinweis konnte nicht aktiviert werden.",
+    "description": "The signal could not be turned on."
+  },
   "passkeys_heading": {
     "message": "Passkeys",
     "description": "Heading of the passkey section of the popup."
   },
   "passkeys_off": {
-    "message": "Deaktiviert: Hirzla liest keine Seite.",
+    "message": "Deaktiviert: Hirzla bietet seine Passkeys nicht auf Websites an.",
     "description": "State of the passkey mode: off."
   },
   "passkeys_on": {
@@ -436,5 +488,33 @@
   "passkey_error_generic": {
     "message": "Die Anfrage war nicht erfolgreich.",
     "description": "Passkey error with another code."
+  },
+  "other_logins_one": {
+    "message": "$count$ weiterer Benutzername für $title$",
+    "description": "Button that unfolds the other logins of one secret (one or, in French, zero): their number and the title of the secret.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      },
+      "title": {
+        "content": "$2",
+        "example": "bank.example"
+      }
+    }
+  },
+  "other_logins_other": {
+    "message": "$count$ weitere Benutzernamen für $title$",
+    "description": "Button that unfolds the other logins of one secret (several): their number and the title of the secret.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      },
+      "title": {
+        "content": "$2",
+        "example": "bank.example"
+      }
+    }
   }
 }

@@ -24,6 +24,7 @@ pub mod commands;
 pub mod folders;
 pub mod native;
 pub mod org;
+mod profiles;
 pub mod totp;
 pub mod transfer;
 // Shared with the iOS application (ADR 0090): `apps/mobile/vaults`.
@@ -74,10 +75,13 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::copy_field,
             commands::open_site,
             commands::create_login,
+            profiles::profile_card,
+            profiles::copy_profile,
             totp::totp_code,
             totp::totp_copy,
             totp::totp_add,
             totp::qr::totp_qr,
+            totp::qr::totp_export,
             totp::qr::totp_qr_set,
             totp::qr::totp_qr_create,
             totp::qr::totp_qr_cancel,

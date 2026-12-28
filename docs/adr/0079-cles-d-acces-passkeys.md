@@ -1,6 +1,7 @@
 # ADR 0079 — Clés d'accès (passkeys) : calcul dans le noyau, API locale v14 et extension
 
-- Statut : accepté (2026-11-19, décisions du mainteneur)
+- Statut : accepté (2026-11-19, décisions du mainteneur) ; § 6 amendé par l'ADR 0104 (état
+  propre à chaque mode)
 - Date : 2026-11-19
 
 ## Contexte

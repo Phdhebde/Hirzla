@@ -164,6 +164,10 @@ est aussi verrouillé quand vous quittez Hirzla, et le presse-papiers est alors 
 contient encore un secret copié. Afficher un code TOTP ne retarde pas le verrouillage
 automatique.
 
+!!! info "Prochaine version"
+
+    Chaque choix est enregistré aussitôt ; le bouton **Enregistrer les réglages** disparaît.
+
 En haut de la fenêtre, l'état « Ouvert » rappelle que le coffre est ouvert. Le bouton
 **Verrouiller**, ou ++ctrl+l++ (++cmd+l++ sous macOS), le verrouille aussitôt.
 
@@ -190,6 +194,14 @@ de secret n'y apparaît. Avec plusieurs coffres, il liste chaque coffre et son �
 décochez **Garder Hirzla dans la zone de notification** dans **Réglages › Général › Sur ce
 poste**. Sur un bureau sans zone de notification (GNOME sans extension, par exemple), fermer la
 fenêtre verrouille le coffre et arrête toujours Hirzla.
+
+!!! info "Prochaine version"
+
+    Avec la [recherche rapide](raccourcis.md#depuis-une-autre-application), masquer la petite
+    fenêtre garde le mot de passe copié jusqu'à son délai, pour que vous puissiez le coller.
+    Fermer la grande fenêtre l'efface toujours aussitôt.
+    Sous macOS, une fois ce raccourci activé, Hirzla quitte le Dock quand sa fenêtre est fermée :
+    son icône reste dans la barre des menus.
 
 ## Fenêtre de déverrouillage
 

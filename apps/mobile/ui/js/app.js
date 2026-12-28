@@ -24,11 +24,11 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} id */
 const input = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
 
-const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "totp-qr", "reglages", "organisation", "suppression"];
+const ECRANS = ["attente", "creation", "rejoindre", "ouverture", "coffres", "nouveau", "liste", "remplir", "ajout", "dossier", "totp", "totp-qr", "totp-export", "reglages", "organisation", "suppression"];
 
 /** The screens the back gesture leaves, with the button that does the same. @type {Record<string, string>} */
 const RETOURS = {
-  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour", "totp-qr": "totp-qr-retour",
+  coffres: "coffres-retour", nouveau: "nouveau-retour", ajout: "ajout-retour", dossier: "dossier-retour", totp: "totp-retour", "totp-qr": "totp-qr-retour", "totp-export": "totp-export-retour",
   reglages: "reglages-retour", organisation: "organisation-retour", suppression: "suppression-retour",
 };
 
@@ -129,8 +129,9 @@ function tuile(classe, contenu) {
 const TYPES = {
   1: ["password", "cle"], 2: ["ssh_key", "cle"], 3: ["totp", "totp"], 4: ["passkey", "cle"],
   5: ["note", "note"], 6: ["file", "fichier"], 7: ["ssh_connection", "terminal"], 8: ["rdp_connection", "ecran"],
+  9: ["profile", "profil"],
 };
-const [MOT_DE_PASSE, TOTP, NOTE, SSH, RDP] = [1, 3, 5, 7, 8];
+const [MOT_DE_PASSE, TOTP, NOTE, SSH, RDP, PROFIL] = [1, 3, 5, 7, 8, 9];
 
 /** @param {number} type */
 function nomType(type) {
@@ -1264,6 +1265,7 @@ const fiche = new Feuille($("fiche"), trace, () => {
   courant = null;
   masquer();
   arreterTotp();
+  oublierProfil();
 });
 
 // ---- One secret ----------------------------------------------------------------------
@@ -1285,6 +1287,9 @@ SCELLES[NOTE] = {
   voir: () => t("detail.showNote"), cacher: () => t("detail.hideNote"), copier: () => t("detail.copyNote"),
 };
 
+// The notes of a profile; its main button copies the postal address.
+SCELLES[PROFIL] = { ...SCELLES[NOTE], nom: () => t("profile.notes"), copier: () => t("profile.copyAddress") };
+
 /** @param {Entree} e */
 function afficherDetail(e) {
   courant = e;
@@ -1303,8 +1308,9 @@ function afficherDetail(e) {
   const code = e.secret_type === TOTP;
   $("detail-copier-mdp").hidden = !scelle && !code;
   $("detail-copier-texte").textContent = code ? t("detail.copyTotp") : (scelle?.copier() ?? "");
-  $("detail-poste").hidden = !!scelle || code;
-  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !code && !e.username && e.hosts.length === 0);
+  const profil = e.secret_type === PROFIL;
+  $("detail-poste").hidden = !!scelle || code || profil;
+  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !code && !profil && !e.username && e.hosts.length === 0);
   // Without a folder in its locker or another locker, there is nowhere to move it.
   $("detail-deplacer").hidden = arbre.tous(e.locker).length === 0 && casiers.length < 2;
   masquer();
@@ -1313,6 +1319,63 @@ function afficherDetail(e) {
   void chargerApplications(e);
   arreterTotp();
   if (code || e.secret_type === MOT_DE_PASSE) void chargerTotp(e);
+  oublierProfil();
+  if (profil) void chargerProfil(e);
+}
+
+/** A profile as the core shows it (ADR 0108).
+ * @typedef {{ rows: { detail: string, value: string }[], address: boolean, has_notes: boolean }} Profil */
+
+/** Removes the details from the page. */
+function oublierProfil() {
+  $("detail-profil").replaceChildren();
+  $("detail-profil").hidden = true;
+}
+
+/** The name of a detail, and its value: a country by its name. @param {string} detail @param {string} value */
+function ligneProfil(detail, value) {
+  // i18n-keys: profile.
+  const nom = t(`profile.${detail}`);
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-champ";
+  const texte = document.createElement("div");
+  const libelle = document.createElement("span");
+  libelle.className = "libelle";
+  libelle.textContent = nom;
+  const valeur = document.createElement("span");
+  valeur.className = "valeur";
+  valeur.textContent = detail === "country" ? (new Intl.DisplayNames([locale()], { type: "region" }).of(value) ?? value) : value;
+  texte.append(libelle, valeur);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "bouton bouton-icone";
+  b.setAttribute("aria-label", t("profile.copy", { name: nom }));
+  b.append(icone("copier"));
+  b.addEventListener("click", () => copierProfil(detail, b));
+  ligne.append(texte, b);
+  return ligne;
+}
+
+/** @param {Entree} e */
+async function chargerProfil(e) {
+  try {
+    /** @type {Profil} */
+    const p = await invoke("profile_card", { target: { locker: e.locker, id: e.id } });
+    // Closed, or another secret opened meanwhile.
+    if (courant !== e) return;
+    $("detail-profil").replaceChildren(...p.rows.map((r) => ligneProfil(r.detail, r.value)));
+    $("detail-profil").hidden = p.rows.length === 0;
+    $("detail-ligne-secret").hidden = !p.has_notes;
+    $("detail-copier-mdp").hidden = !p.address;
+    fiche.mesurer();
+  } catch (err) {
+    annoncer(message(err));
+  }
+}
+
+/** @param {string} partName @param {HTMLElement} b */
+function copierProfil(partName, b) {
+  return copierPar(b, (target) => invoke("copy_profile", { target, partName }));
 }
 
 /** A site of the record: opens in the browser. The page names the secret and the site; the
@@ -1372,8 +1435,21 @@ $("detail-deplacer").addEventListener("click", async () => {
     await deplacer(e, vers);
     return;
   }
-  const arrivee = arrivees.find((a) => a.locker === vers.locker);
-  if (arrivee && (await accepterDeplacement(e, vers, arrivee))) await changerCasier(e, vers);
+  let arrivee = arrivees.find((a) => a.locker === vers.locker);
+  let avis = "";
+  while (arrivee && (await accepterDeplacement(e, vers, arrivee, avis))) {
+    // Nothing was written: the members changed since they were shown. They are told again.
+    const change = await changerCasier(e, vers, arrivee.gains);
+    if (change === null) return;
+    avis = change;
+    try {
+      apercu = await invoke("transfer_preview", { from: e.locker, ids: [e.id] });
+    } catch (err) {
+      signaler(err);
+      return;
+    }
+    arrivee = apercu.targets.find((a) => a.locker === vers.locker);
+  }
 });
 
 /** The places of another locker; a single line that says why when it takes nothing.
@@ -1388,10 +1464,12 @@ function optionsArrivee(a) {
 const nomsLecteurs = (lecteurs) => lecteurs.map((l) => l.name ?? l.fingerprint.slice(0, 16)).join(", ");
 
 /** Who will read the secret and who already could, told before the move.
- * @param {Entree} e @param {Lieu} vers @param {Arrivee} arrivee @returns {Promise<boolean>} */
-async function accepterDeplacement(e, vers, { gains, loses }) {
+ * @param {Entree} e @param {Lieu} vers @param {Arrivee} arrivee
+ * @param {string} avis  Why it is asked again, if it is. @returns {Promise<boolean>} */
+async function accepterDeplacement(e, vers, { gains, loses }, avis) {
   if (gains.length === 0 && loses.length === 0) return true;
   const texte = [
+    avis,
     gains.length > 0 ? t("folder.moveGains", { names: nomsLecteurs(gains) }) : "",
     loses.length > 0 ? t("folder.moveLoses", { names: nomsLecteurs(loses) }) : "",
     t("folder.moveHistory", { locker: nomLieu({ locker: e.locker, folder: null }) }),
@@ -1403,16 +1481,21 @@ async function accepterDeplacement(e, vers, { gains, loses }) {
 }
 
 /** Moves a secret to another locker, where it is a new one: its sheet closes.
- * @param {Entree} e @param {Lieu} vers */
-async function changerCasier(e, vers) {
+ * @param {Entree} e @param {Lieu} vers @param {Lecteur[]} acceptes  Those told as gaining access.
+ * @returns {Promise<string | null>} Why the answer is to be asked again, if it is. */
+async function changerCasier(e, vers, acceptes) {
   const path = nomChemin(vers);
   /** @type {Deplacement} */
   let fait;
   try {
-    fait = await invoke("transfer_secrets", { from: e.locker, ids: [e.id], to: vers.locker, folder: vers.folder });
+    fait = await invoke("transfer_secrets", {
+      from: e.locker, ids: [e.id], to: vers.locker, folder: vers.folder,
+      approved: acceptes.map((l) => ({ id: l.id, fingerprint: l.fingerprint })),
+    });
   } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "readers_changed") return message(err);
     signaler(err);
-    return;
+    return null;
   }
   const { outcome, message: raison } = fait.results[0];
   if (outcome === "moved") {
@@ -1425,6 +1508,7 @@ async function changerCasier(e, vers) {
     annoncer(raison ?? "", 6000);
   }
   await chargerListe();
+  return null;
 }
 
 /** @param {Entree} e @param {Lieu} vers */
@@ -1589,22 +1673,27 @@ $("form-totp").addEventListener("submit", (ev) => {
 
 /** @typedef {{ request: number, issuer: string | null, account: string | null, seconds_left: number }} CodeLu */
 
-/** The QR code waiting for a choice. @type {CodeLu | null} */
+/** `read` codes of the export were read, of `count`.
+ * @typedef {{ request: number, issuer: string | null, account: string | null, place: "waiting" | "placed" | "refused" }} Compte
+ * @typedef {{ read: number, count: number, accounts: Compte[], seconds_left: number }} Export */
+
+/** The QR code waiting for a choice, or the account of an export being placed. @type {{ request: number, issuer: string | null, account: string | null } | null} */
 let codeLu = null;
 /** @type {number | undefined} */
 let codeLuMinuteur;
 /** @type {number | undefined} */
 let totpQrMinuteur;
 let tourTotpQr = 0;
+/** The export of Google Authenticator being placed. @type {Export | null} */
+let exportLu = null;
 
-/** @param {CodeLu} c */
+/** @param {{ issuer: string | null, account: string | null }} c */
 const nomCode = (c) => c.issuer ?? c.account ?? t("kind.totp");
 
 /** Only these carry a TOTP (docs/format.md § 8.3). @param {Entree} e */
 const porteTotp = (e) => e.secret_type === MOT_DE_PASSE || e.secret_type === TOTP;
 
 function oublierCodeLu() {
-  clearTimeout(codeLuMinuteur);
   clearTimeout(totpQrMinuteur);
   codeLu = null;
   tourTotpQr += 1;
@@ -1621,20 +1710,30 @@ async function recevoirTotp(reprise = false) {
   // Without the state of the phone, the code waits: Rust keeps it.
   if (!etat) return false;
   const avant = codeLu;
+  const [avantExport, exportAvant] = [exportLu !== null, exportLu?.read];
   /** @type {CodeLu | null} */
-  let lu;
+  let lu = null;
+  /** @type {Export | null} */
+  let ex = null;
   try {
     lu = await invoke("totp_qr");
   } catch (e) {
     signaler(e);
-    lu = null;
+  }
+  try {
+    ex = await invoke("totp_export");
+  } catch (e) {
+    signaler(e);
   }
   const dessus = !$("ecran-totp-qr").hidden;
-  if (!lu) {
-    if (!avant) return false;
+  const surExport = !$("ecran-totp-export").hidden;
+  clearTimeout(codeLuMinuteur);
+  if (!lu && !ex) {
+    if (!avant && !avantExport) return false;
     oublierCodeLu();
-    if (dessus) {
-      annoncer(t("totp.qrExpired"), 6000);
+    exportLu = null;
+    if (dessus || surExport) {
+      annoncer(avantExport ? t("totp.exportExpired") : t("totp.qrExpired"), 6000);
       await afficherListe();
     }
     return false;
@@ -1643,13 +1742,26 @@ async function recevoirTotp(reprise = false) {
   const pris = (enCours > 0 && !reprise) || ["rejoindre", "nouveau", "suppression"].some((e) => !$(`ecran-${e}`).hidden);
   if (pris || etat.state === "absent") {
     oublierCodeLu();
+    exportLu = null;
     await invoke("totp_qr_cancel").catch(() => {});
     annoncer(pris ? t("totp.qrBusy") : t("totp.qrNoVault"), 6000);
     return false;
   }
+  exportLu = ex;
+  codeLuMinuteur = setTimeout(() => void recevoirTotp(), Math.min(...[lu, ex].map((x) => x?.seconds_left ?? Infinity)) * 1000);
+  if (!lu && ex) {
+    if (etat.state === "locked") {
+      $("ouverture-totp").textContent = t("totp.exportUnlock");
+      $("ouverture-totp").hidden = false;
+      return false;
+    }
+    // An account is being placed, and no other code was read meanwhile: its screen stays.
+    if (dessus && avant && exportAvant === ex.read && ex.accounts.some((c) => c.request === avant.request && c.place === "waiting")) return true;
+    oublierCodeLu();
+    return montrerExport();
+  }
+  if (!lu) return false;
   codeLu = lu;
-  clearTimeout(codeLuMinuteur);
-  codeLuMinuteur = setTimeout(() => void recevoirTotp(), lu.seconds_left * 1000);
   if (etat.state === "locked") {
     $("ouverture-totp").textContent = t("totp.qrUnlock", { name: nomCode(lu) });
     $("ouverture-totp").hidden = false;
@@ -1660,7 +1772,122 @@ async function recevoirTotp(reprise = false) {
   return codeLu !== null;
 }
 
-/** @param {CodeLu} lu @param {boolean} nouveau  Otherwise what was searched stays. */
+/** Reads again where the accounts of the export are. */
+async function relireExport() {
+  exportLu = await invoke("totp_export");
+  if (exportLu) {
+    clearTimeout(codeLuMinuteur);
+    codeLuMinuteur = setTimeout(() => void recevoirTotp(), exportLu.seconds_left * 1000);
+  }
+}
+
+/** The accounts of the export, the ones to place first. @returns {Promise<boolean>} */
+async function montrerExport() {
+  const ex = exportLu;
+  if (!ex) return false;
+  // The names of the lockers, for what follows.
+  try {
+    const liste = await invoke("list_secrets", { query: null });
+    entrees = liste.entries;
+    casiers = liste.lockers;
+  } catch (e) {
+    demanderOuverture(e, t("totp.exportUnlock"));
+    return true;
+  }
+  const attend = ex.accounts.filter((c) => c.place === "waiting");
+  $("totp-export-compte").textContent = tp("totp.exportLeft", attend.length);
+  $("totp-export-suite").textContent = t("totp.exportNext", { read: ex.read, count: ex.count });
+  $("totp-export-suite").hidden = ex.read >= ex.count;
+  $("totp-export-tout").replaceChildren(...(attend.length > 0
+    ? [ligne(tuile("tuile-type", icone("plus")), t("totp.exportAll"), t("totp.exportAllHelp"), toutCreer)] : []));
+  const rang = { waiting: 0, refused: 1, placed: 2 };
+  $("totp-export-liste").replaceChildren(...[...ex.accounts].sort((a, b) => rang[a.place] - rang[b.place]).map((c) => {
+    const place = c.place === "placed";
+    const sous = place ? t("totp.exportPlaced") : c.place === "refused" ? t("totp.exportRefused") : (c.issuer && c.account) ?? "";
+    const li = ligne(tuile("ton-0", initiales(nomCode(c))), nomCode(c), sous, () => {
+      codeLu = c;
+      void montrerCodeLu(c, true);
+    }, place ? [icone("coche", "coche")] : c.place === "refused" ? [] : undefined);
+    /** @type {HTMLButtonElement} */ (li.firstChild).disabled = c.place !== "waiting";
+    return li;
+  }));
+  montrer("totp-export");
+  return true;
+}
+
+/** Everything is placed and read: back to the list. @param {string} fait  What was just done. */
+async function apresCompte(fait) {
+  await relireExport();
+  const ex = exportLu;
+  if (ex && (ex.read < ex.count || ex.accounts.some((c) => c.place === "waiting"))) {
+    await montrerExport();
+    annoncer(fait, 6000);
+    return;
+  }
+  const n = ex ? ex.accounts.filter((c) => c.place === "placed").length : 0;
+  await quitterExport();
+  await afficherListe();
+  annoncer(tp("totp.exportDone", n), 8000);
+}
+
+async function quitterExport() {
+  exportLu = null;
+  clearTimeout(codeLuMinuteur);
+  oublierCodeLu();
+  await invoke("totp_qr_cancel").catch(() => {});
+}
+
+/** One new secret for each account left, all in one locker. */
+function toutCreer() {
+  if (reponse || !exportLu) return;
+  const restent = exportLu.accounts.filter((c) => c.place === "waiting");
+  reponse = true;
+  void (async () => {
+    let n = 0;
+    try {
+      const locker = await choisirCasier(t("totp.exportAll"));
+      if (!locker) return;
+      for (const c of restent) {
+        await invoke("totp_qr_create", { request: c.request, title: nomCode(c), locker });
+        n += 1;
+      }
+      await apresCompte(tp("totp.exportDone", n));
+    } catch (e) {
+      // The ones already created are marked so: nothing is created twice.
+      signaler(e);
+      if (n > 0) await relireExport().then(montrerExport).catch(() => {});
+    } finally {
+      reponse = false;
+    }
+  })();
+}
+
+$("totp-export-retour").addEventListener("click", () => {
+  const n = exportLu?.accounts.filter((c) => c.place === "waiting").length ?? 0;
+  void quitterExport();
+  void afficherListe();
+  if (n > 0) annoncer(tp("totp.exportDropped", n), 6000);
+});
+
+/** Locked meanwhile: the vault is opened first, and what was read still waits.
+ * @param {unknown} e @param {string} texte */
+function demanderOuverture(e, texte) {
+  annoncer(message(e));
+  if (etat) etat.state = "locked";
+  codeLu = null;
+  montrer("ouverture");
+  $("ouverture-totp").textContent = texte;
+  $("ouverture-totp").hidden = false;
+}
+
+/** The locker of a new secret; asked only when there are several. @param {string} titre
+ * @returns {Promise<string | null>} */
+async function choisirCasier(titre) {
+  const choix = casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c.id), marque: marqueCasier(c.id) }));
+  return choix.length === 1 ? choix[0].valeur : choisirFeuille(titre, t("add.lockerHelp"), choix, "");
+}
+
+/** @param {{ request: number, issuer: string | null, account: string | null }} lu @param {boolean} nouveau  Otherwise what was searched stays. */
 async function montrerCodeLu(lu, nouveau) {
   $("ouverture-totp").hidden = true;
   $("totp-qr-titre").textContent = t("totp.qrTitle", { name: nomCode(lu) });
@@ -1675,13 +1902,7 @@ async function montrerCodeLu(lu, nouveau) {
     entrees = liste.entries;
     casiers = liste.lockers;
   } catch (e) {
-    // Locked meanwhile: the vault is opened first, and the code still waits.
-    annoncer(message(e));
-    if (etat) etat.state = "locked";
-    codeLu = null;
-    montrer("ouverture");
-    $("ouverture-totp").textContent = t("totp.qrUnlock", { name: nomCode(lu) });
-    $("ouverture-totp").hidden = false;
+    demanderOuverture(e, exportLu ? t("totp.exportUnlock") : t("totp.qrUnlock", { name: nomCode(lu) }));
     return;
   }
   const possibles = entrees.filter(porteTotp);
@@ -1730,8 +1951,13 @@ async function repondreCode(f) {
   try {
     const ou = await f();
     if (!ou) return;
+    const [nom, deLExport] = [codeLu ? nomCode(codeLu) : "", exportLu?.accounts.some((c) => c.request === codeLu?.request)];
     oublierCodeLu();
     totpPour = null;
+    if (deLExport) {
+      await apresCompte(t("totp.exportOne", { name: nom }));
+      return;
+    }
     await afficherListe();
     // The site asks for a first code to finish: it is shown at once.
     const e = entrees.find((x) => x.id === ou.id && x.locker === ou.locker);
@@ -1768,16 +1994,20 @@ function creerPourCode() {
   const lu = codeLu;
   if (!lu) return;
   void repondreCode(async () => {
-    const choix = casiers.map((c) => ({ valeur: c.id, titre: c.name, sousTitre: portee(c.id), marque: marqueCasier(c.id) }));
-    const locker = choix.length === 1 ? choix[0].valeur : await choisirFeuille(t("totp.qrCreate"), t("add.lockerHelp"), choix, "");
+    const locker = await choisirCasier(t("totp.qrCreate"));
     if (!locker) return null;
     return invoke("totp_qr_create", { request: lu.request, title: nomCode(lu), locker });
   });
 }
 
 $("totp-qr-retour").addEventListener("click", () => {
+  const deLExport = exportLu?.accounts.some((c) => c.request === codeLu?.request);
   oublierCodeLu();
   totpPour = null;
+  if (deLExport) {
+    void montrerExport();
+    return;
+  }
   void invoke("totp_qr_cancel").catch(() => {});
   void afficherListe();
 });
@@ -1823,11 +2053,15 @@ $("detail-afficher").addEventListener("click", async () => {
 const copieMinuteurs = new Map();
 
 /** @param {"username" | "password" | "notes" | "totp"} field @param {HTMLElement} b */
-async function copier(field, b) {
+function copier(field, b) {
+  return copierPar(b, (target) => (field === "totp" ? invoke("totp_copy", { target }) : invoke("copy_field", { target, field })));
+}
+
+/** Copies from the open sheet. @param {HTMLElement} b @param {(target: { locker: string, id: string }) => Promise<number>} demande */
+async function copierPar(b, demande) {
   if (!courant) return;
-  const target = { locker: courant.locker, id: courant.id };
   try {
-    const delai = await (field === "totp" ? invoke("totp_copy", { target }) : invoke("copy_field", { target, field }));
+    const delai = await demande({ locker: courant.locker, id: courant.id });
     // The button itself says it worked: a check for a moment, then the copy icon again.
     b.classList.add("copie");
     changerIcone(b, "coche");
@@ -1844,6 +2078,10 @@ async function copier(field, b) {
 
 $("detail-copier-identifiant").addEventListener("click", () => copier("username", $("detail-copier-identifiant")));
 $("detail-copier-mdp").addEventListener("click", () => {
+  if (courant?.secret_type === PROFIL) {
+    void copierProfil("address", $("detail-copier-mdp"));
+    return;
+  }
   const scelle = courant ? SCELLES[courant.secret_type] : undefined;
   if (scelle) void copier(scelle.champ, $("detail-copier-mdp"));
   else if (courant?.secret_type === TOTP) void copier("totp", $("detail-copier-mdp"));

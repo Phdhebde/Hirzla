@@ -34,7 +34,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     /// The sources that name keys: this crate and the two applications.
-    const SOURCES: [&str; 11] = [
+    const SOURCES: [&str; 12] = [
         include_str!("dto.rs"),
         include_str!("error.rs"),
         include_str!("link.rs"),
@@ -42,6 +42,7 @@ mod tests {
         include_str!("../../src-tauri/src/commands.rs"),
         include_str!("../../src-tauri/src/folders.rs"),
         include_str!("../../src-tauri/src/totp.rs"),
+        include_str!("../../src-tauri/src/totp/export.rs"),
         include_str!("../../src-tauri/src/totp/qr.rs"),
         include_str!("../../../ios/core/src/bridge.rs"),
         include_str!("../../../ios/core/src/error.rs"),

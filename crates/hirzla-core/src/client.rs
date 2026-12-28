@@ -20,6 +20,7 @@ use crate::locker_export::proto::{ExportCode, ExportReply, ExportRequest};
 use crate::methods::proto::{MethodCode, MethodReply, MethodRequest};
 use crate::org::proto::{OrgReply, OrgRequest};
 use crate::passkey::proto::{PasskeyCode, PasskeyReply, PasskeyRequest};
+use crate::profiles::proto::{ProfileReply, ProfileRequest};
 use crate::proto::{read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Reply, Request};
 use crate::selfmode::proto::{SelfCode, SelfReply, SelfRequest};
 use crate::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
@@ -253,6 +254,21 @@ impl Client {
         self.exchange(
             |id| request.encode(id),
             |frame| ConnectionReply::decode(request.op(), frame),
+        )
+    }
+
+    /// Sends one profile request (`docs/api-locale.md` § 32) and waits for its reply. The inner
+    /// result carries the core's refusal.
+    ///
+    /// # Errors
+    /// A transport or protocol error.
+    pub fn call_profile(
+        &mut self,
+        request: &ProfileRequest,
+    ) -> Result<Result<ProfileReply, ErrorCode>, ClientError> {
+        self.exchange(
+            |id| request.encode(id),
+            |frame| ProfileReply::decode(request.op(), frame),
         )
     }
 

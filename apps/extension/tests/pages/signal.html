@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Champs de connexion</title>
+  <!-- A strict policy and hostile styles: the signal must hold with both. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-adfJAtFHDf32IL8d321W8gelZBVmP9WF6BytcnoH10E='; frame-src https:">
+  <style>* { transition: all 1s; } div { display: none !important; } form { display: block; margin: 80px 40px; } iframe { width: 300px; height: 120px; }</style>
+</head>
+<body>
+  <!-- Fields that get the signal, and fields that do not. -->
+  <form id="login" action="#">
+    <input id="user" type="text">
+    <input id="pass" type="password">
+    <input id="after" type="text">
+  </form>
+  <form id="step" action="#"><input id="tagged" type="email" autocomplete="section-a username webauthn"></form>
+  <form id="other" action="#"><input id="search" type="text"><input id="mail" type="email"></form>
+  <input id="loose" type="text">
+  <dialog id="modal"><form action="#"><input id="modal-pass" type="password"></form></dialog>
+</body>
+</html>

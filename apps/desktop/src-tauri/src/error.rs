@@ -299,6 +299,7 @@ mod tests {
             ServerCode::ServerRefused(4),
             ServerCode::ServerRefused(7),
             ServerCode::DeviceRevoked,
+            ServerCode::ReadersChanged,
             ServerCode::Forbidden,
             ServerCode::UnknownMember,
             ServerCode::KeyLogRejected,

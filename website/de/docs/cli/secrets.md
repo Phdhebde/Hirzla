@@ -342,6 +342,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profile { #profils }
+
+Ein Profil bewahrt die Kontaktdaten einer Person auf. Siehe [Profile](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [Optionen zum Erstellen] [--titre T] [--effacer CHAMP]…
+```
+
+Eine mehrzeilige Adresse wiederholt `--adresse`. `--pays` erwartet einen Code aus zwei Buchstaben.
+`modifier` nimmt die Optionen zum Erstellen außer `--casier` und `--tag`; `--effacer` nimmt den Namen
+einer Option ohne Striche oder `notes`. `profil voir` zeigt die Notizen nicht. `get --champ` liefert
+eine Angabe unter demselben Namen.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Schließfächer und Ordner { #casiers-et-dossiers }
 
 Ein Geheimnis gehört zu einem Schließfach (Ihrem persönlichen Schließfach `Personnel` oder einem
