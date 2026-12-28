@@ -116,6 +116,7 @@ fenêtres doivent se distinguer au premier regard.
     bouton principal copie l'adresse postale entière, sinon le mail. Le formulaire montre d'abord ce
     que demandent la plupart des sites ; date de naissance, société et région sont sur demande.
 
-**À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
+**Accordé par les deux mainteneurs le 2026-12-28** (accord de Max transmis par Hadrien ; il vaut aussi
+pour « Remplir » sous macOS, ADR 0072 § 9) : la décision 17 remplace la 4
 (« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18
 change le double clic, qui ouvrait le site.

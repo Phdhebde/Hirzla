@@ -200,7 +200,7 @@ notification » du site.
    seulement.
 3. **La copie survit au masquage de la petite fenêtre**, jusqu'au délai habituel.
 
-## Précisions du code (HIR-91, à accorder par les deux mainteneurs)
+## Précisions du code (HIR-91, accordées par les deux mainteneurs le 2026-12-28)
 
 - **Deux commandes propres à Hirzla s'ajoutent à la capacité de la vue web.** `quick_watch` dit
   à la page que le raccourci est arrivé et quel format a la fenêtre. `quick_window` masque la

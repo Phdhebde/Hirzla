@@ -123,7 +123,7 @@ Le premier lot de code s'écarte du texte ci-dessus sur ces points, qui font foi
 
 ### 9. macOS, navigateurs et recherche rapide (HIR-95, 2026-12-25)
 
-Demandé par Hadrien le 2026-12-25, **à accorder par Max avant la fusion**. Ces points remplacent
+Demandé par Hadrien le 2026-12-25, accordé par Max le 2026-12-28. Ces points remplacent
 le premier du § 8 et complètent les § 3, § 5 et § 7.
 
 - **macOS est pris en charge, en écrivant dans les champs** par le service d'accessibilité
