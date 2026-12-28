@@ -231,6 +231,7 @@
   "main.status_stopped": "Core: stopped. Vault: locked.",
   "main.stdout_failed": "could not write to the standard output.",
   "main.stopped": "Vault locked, core stopped.",
+  "main.suggestions": "No exact match. Did you mean:",
   "main.trashed": "Secret moved to the trash.",
   "main.unknown_field": "unknown field: {name}. Fields: titre, identifiant, identifiants, mot-de-passe, notes. For a profile: civilite, prenom, autres-prenoms, nom, naissance, societe, mail, telephone, adresse, code-postal, ville, region, pays.",
   "main.unlocked": "Vault unlocked. Automatic lock after {s} s of inactivity.",

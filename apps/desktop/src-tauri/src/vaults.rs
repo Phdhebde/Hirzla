@@ -25,7 +25,7 @@ use hirzla_vault::model::Id16;
 use serde::Serialize;
 use zeroize::Zeroizing;
 
-use crate::commands::{guard, EntryDto, LockerDto, State};
+use crate::commands::{found, guard, EntryDto, LockerDto, State};
 use crate::error::DesktopError;
 use crate::link::{self, CoreLink, Hardening, LinkConfig};
 
@@ -163,6 +163,8 @@ pub struct VaultMatchesDto {
     entries: Vec<EntryDto>,
     /// The lockers of these secrets, for their names.
     lockers: Vec<LockerDto>,
+    /// The entries are near spellings: nothing matches exactly in this vault.
+    suggested: bool,
 }
 
 impl std::fmt::Debug for VaultMatchesDto {
@@ -447,7 +449,7 @@ impl Vaults {
         Ok(())
     }
 
-    /// Searches every **other open** vault (`List`, trash left out), at most
+    /// Searches every **other open** vault (`Search`, trash left out), at most
     /// [`SEARCH_ROWS`] results each. A locked vault is neither searched nor unlocked; a core
     /// that does not answer, or is busy, is left out.
     ///
@@ -474,16 +476,8 @@ impl Vaults {
             if !link.status().is_ok_and(|s| s.state == VaultState::Unlocked) {
                 continue;
             }
-            let request = Request::List {
-                query: Some(query.clone()),
-                include_trash: false,
-                logins: false,
-            };
-            if let Ok(Reply::List {
-                mut entries,
-                mut lockers,
-            }) = link.call(&request)
-            {
+            let answer = found(&query, false, |r| link.call(r));
+            if let Ok((mut entries, mut lockers, suggested)) = answer {
                 entries.truncate(SEARCH_ROWS);
                 lockers.retain(|l| entries.iter().any(|e| e.locker == l.id));
                 let entries: Vec<EntryDto> = entries.into_iter().map(Into::into).collect();
@@ -493,6 +487,7 @@ impl Vaults {
                         alias: dto.alias,
                         entries,
                         lockers: lockers.into_iter().map(Into::into).collect(),
+                        suggested,
                     });
                 }
             }

@@ -164,7 +164,7 @@ pub struct CoreLink {
 fn is_idempotent(op: Op) -> bool {
     matches!(
         op,
-        Op::Status | Op::List | Op::Read | Op::Generate | Op::Lock | Op::AppPoll
+        Op::Status | Op::List | Op::Search | Op::Read | Op::Generate | Op::Lock | Op::AppPoll
     )
 }
 
@@ -556,6 +556,7 @@ mod tests {
     fn only_harmless_requests_are_sent_again() {
         assert!(is_idempotent(Op::Status));
         assert!(is_idempotent(Op::List));
+        assert!(is_idempotent(Op::Search));
         assert!(is_idempotent(Op::Read));
         assert!(!is_idempotent(Op::Create));
         assert!(!is_idempotent(Op::Update));

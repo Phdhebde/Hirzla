@@ -8,6 +8,13 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [Non publié]
+
+- **Recherche tolérante** (HIR-90), sur ordinateur, téléphone et en ligne de commande. Les accents,
+  la casse et l'ordre des mots ne comptent plus ; le nom du casier et celui des dossiers comptent.
+  Les résultats les plus pertinents viennent en premier. Quand rien ne correspond, Hirzla propose
+  les orthographes proches, présentées comme des suggestions. Le remplissage reste exact.
+
 ## [2.6.0] — 2026-12-28
 
 ### À lire avant de mettre à jour

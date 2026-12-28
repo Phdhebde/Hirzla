@@ -2277,11 +2277,21 @@ export function avatar(name, rank) {
   return h("span", { class: `tuile avatar avatar-${Math.max(0, rank) % 4}`, "aria-hidden": "true", text: ([...name.trim()][0] ?? "·").toLocaleUpperCase(locale()) });
 }
 
-/** The other login a search found, when the main one does not match. @param {Entry} e @param {string} query */
+/** Without case nor accents, as the core compares. @param {string} text */
+const folded = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** The other login a search found: the first that holds more words of it than the main one. @param {Entry} e @param {string} query */
 function foundLogin(e, query) {
-  const q = query.toLowerCase();
-  if (!q || e.username?.toLowerCase().includes(q)) return null;
-  return e.logins.find((l) => l.value.toLowerCase().includes(q))?.value ?? null;
+  const words = folded(query).split(/\s+/).filter(Boolean);
+  /** @param {string} login */
+  const held = (login) => words.filter((w) => folded(login).includes(w)).length;
+  let most = held(e.username ?? "");
+  let best = null;
+  for (const { value } of e.logins) {
+    const n = held(value);
+    if (n > most) [most, best] = [n, value];
+  }
+  return best;
 }
 
 /** Who a secret signs in, or what it is. @param {Entry} e */

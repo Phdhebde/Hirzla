@@ -250,6 +250,11 @@ final class Core: Sendable {
         try await send("list", ["query": Self.optional(query)])
     }
 
+    /// The most relevant first, or suggestions when nothing matches exactly.
+    func search(_ query: String) async throws(CoreError) -> SearchResult {
+        try await send("search", ["query": .string(query)])
+    }
+
     func reveal(_ entry: SecretEntry, field: SecretField) async throws(CoreError) -> String {
         var fields = Self.target(entry)
         fields["field"] = .string(field.rawValue)

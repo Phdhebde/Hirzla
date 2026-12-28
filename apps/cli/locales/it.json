@@ -231,6 +231,7 @@
   "main.status_stopped": "Nucleo: arrestato. Cassaforte: bloccata.",
   "main.stdout_failed": "impossibile scrivere sull'output standard.",
   "main.stopped": "Cassaforte bloccata, nucleo arrestato.",
+  "main.suggestions": "Nessun risultato esatto. Intendeva:",
   "main.trashed": "Segreto spostato nel cestino.",
   "main.unknown_field": "campo sconosciuto: {name}. Campi: titre, identifiant, identifiants, mot-de-passe, notes. Per un profilo: civilite, prenom, autres-prenoms, nom, naissance, societe, mail, telephone, adresse, code-postal, ville, region, pays.",
   "main.unlocked": "Cassaforte sbloccata. Blocco automatico dopo {s} s di inattività.",

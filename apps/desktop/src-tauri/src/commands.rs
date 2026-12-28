@@ -429,6 +429,58 @@ impl From<LockerEntry> for LockerDto {
 pub struct ListDto {
     entries: Vec<EntryDto>,
     lockers: Vec<LockerDto>,
+    /// The entries are near spellings: nothing matches the search exactly.
+    suggested: bool,
+}
+
+/// The secrets of a vault by title, with their other logins, and its lockers. A core older than
+/// version 24 gives the main logins only.
+fn listing(
+    query: Option<&Zeroizing<String>>,
+    include_trash: bool,
+    mut call: impl FnMut(&Request) -> Result<Reply, DesktopError>,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), DesktopError> {
+    let request = |logins| Request::List {
+        query: query.cloned(),
+        include_trash,
+        logins,
+    };
+    let reply = match call(&request(true)) {
+        Err(DesktopError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
+            call(&request(false))
+        }
+        r => r,
+    };
+    match reply? {
+        Reply::List { entries, lockers } => Ok((entries, lockers)),
+        _ => Err(DesktopError::Protocol),
+    }
+}
+
+/// Searches a vault: its secrets in the order to show them, its lockers, and whether they are
+/// only suggestions (`Search`, § 33). A core older than version 26 still runs until it is
+/// started again: it answers `List`, without suggestions.
+pub(crate) fn found(
+    query: &Zeroizing<String>,
+    include_trash: bool,
+    mut call: impl FnMut(&Request) -> Result<Reply, DesktopError>,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>, bool), DesktopError> {
+    let search = Request::Search {
+        query: query.clone(),
+        include_trash,
+    };
+    match call(&search) {
+        Ok(Reply::Found {
+            entries,
+            lockers,
+            suggested,
+        }) => Ok((entries, lockers, suggested)),
+        Ok(_) => Err(DesktopError::Protocol),
+        Err(DesktopError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
+            listing(Some(query), include_trash, call).map(|(e, l)| (e, l, false))
+        }
+        Err(e) => Err(e),
+    }
 }
 
 impl std::fmt::Debug for ListDto {
@@ -757,25 +809,18 @@ impl AppState {
         if query.as_ref().is_some_and(|q| q.len() > MAX_QUERY) {
             return Err(DesktopError::Invalid("invalid.search_too_long"));
         }
-        let request = |logins| Request::List {
-            query: query.clone(),
-            include_trash: trash,
-            logins,
-        };
-        let reply = match self.call(&request(true)) {
-            // An older core gives the main logins only.
-            Err(DesktopError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
-                self.call(&request(false))?
+        let (entries, lockers, suggested) = match query {
+            Some(q) => found(&q, trash, |r| self.call(r))?,
+            None => {
+                let (entries, lockers) = listing(None, trash, |r| self.call(r))?;
+                (entries, lockers, false)
             }
-            other => other?,
         };
-        match reply {
-            Reply::List { entries, lockers } => Ok(ListDto {
-                entries: entries.into_iter().map(Into::into).collect(),
-                lockers: lockers.into_iter().map(Into::into).collect(),
-            }),
-            _ => Err(DesktopError::Protocol),
-        }
+        Ok(ListDto {
+            entries: entries.into_iter().map(Into::into).collect(),
+            lockers: lockers.into_iter().map(Into::into).collect(),
+            suggested,
+        })
     }
 
     pub(crate) fn read_text(

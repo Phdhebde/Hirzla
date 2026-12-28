@@ -48,6 +48,12 @@ struct SecretEntry: Decodable, Identifiable, Hashable, Sendable {
     var favorite: Bool
 }
 
+/// What a search found; `suggested` when nothing matches exactly.
+struct SearchResult: Decodable, Equatable, Sendable {
+    var entries: [SecretEntry]
+    var suggested: Bool
+}
+
 /// The fields the interface may read.
 enum SecretField: String, Sendable {
     case username

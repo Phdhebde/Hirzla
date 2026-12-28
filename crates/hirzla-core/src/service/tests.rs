@@ -1214,6 +1214,97 @@ fn erase_deletes_the_vault_on_a_fresh_proof_only() {
     assert!(!log.contains(&*path.to_string_lossy()));
 }
 
+/// `Search` (version 26, § 33): order, suggestions, trash. The browser profile operations keep
+/// the exact host, whatever the search forgives.
+#[test]
+fn search_is_tolerant_and_filling_is_not() {
+    let dir = tempdir();
+    let (mut c, _sink) = core(dir.path(), None);
+    let search = |c: &mut Core, q: &str, include_trash| {
+        c.handle(Request::Search {
+            query: z(q),
+            include_trash,
+        })
+    };
+    assert_eq!(code(search(&mut c, "banque", false)), ErrorCode::NoVault);
+    c.handle(Request::Init {
+        password: z(PASSWORD),
+        kdf: floor(),
+    })
+    .unwrap();
+    let login = SecretType::Password;
+    create_for(&mut c, "Ma banque", login, &["https://banque.example"]);
+    create_for(&mut c, "Impôts", login, &["https://impots.example"]);
+    let (locker, id) = create_for(&mut c, "Banque postale", login, &["https://poste.example"]);
+    let found = |c: &mut Core, q: &str, trash| match search(c, q, trash).unwrap() {
+        Reply::Found {
+            entries,
+            lockers,
+            suggested,
+        } => {
+            assert_eq!(lockers.len(), 1);
+            let titles: Vec<String> = entries.iter().map(|e| e.title.to_string()).collect();
+            (titles, suggested)
+        }
+        _ => panic!(),
+    };
+    assert_eq!(
+        found(&mut c, "banque", false),
+        (vec!["Banque postale".into(), "Ma banque".into()], false)
+    );
+    assert_eq!(
+        found(&mut c, "impot", false),
+        (vec!["Impôts".into()], false)
+    );
+    assert_eq!(found(&mut c, "impto", false), (vec!["Impôts".into()], true));
+    // The name of the locker counts.
+    assert_eq!(
+        found(&mut c, "personnel postale", false).0,
+        ["Banque postale"]
+    );
+
+    // `List` follows the same rule, by title and without suggestions.
+    let list = |c: &mut Core, q: &str| match c
+        .handle(Request::List {
+            query: Some(z(q)),
+            include_trash: false,
+            logins: false,
+        })
+        .unwrap()
+    {
+        Reply::List { entries, .. } => entries.len(),
+        _ => panic!(),
+    };
+    assert_eq!(list(&mut c, "postale BANQUE"), 1);
+    assert_eq!(list(&mut c, "impto"), 0);
+
+    // Filling: neither a near host, nor a part of it, nor a title.
+    for origin in [
+        "https://banqeu.example",
+        "https://banque.exampl",
+        "https://www.banque.example",
+    ] {
+        assert!(matches(&mut c, origin).is_empty(), "{origin}");
+        assert_eq!(
+            code(fill(&mut c, (locker, id), origin)),
+            ErrorCode::NotFound
+        );
+    }
+    assert_eq!(matches(&mut c, "https://banque.example"), ["Ma banque"]);
+
+    // An exact match in the trash hides no suggestion among the active secrets.
+    c.handle(Request::Delete {
+        selector: Selector::Id { locker, id },
+        purge: false,
+    })
+    .unwrap();
+    assert_eq!(found(&mut c, "postale", false), (vec![], false));
+    assert_eq!(
+        found(&mut c, "postale", true),
+        (vec!["Banque postale".into()], false)
+    );
+}
+
 // -----------------------------------------------------------------------------------------
 // Other logins (version 24, ADR 0107)
 // -----------------------------------------------------------------------------------------
@@ -1283,6 +1374,16 @@ fn a_secret_answers_to_each_of_its_logins() {
     assert_eq!(found.len(), 1);
     assert!(found[0].logins == [mail.clone(), phone.clone()]);
     assert!(list(&mut c, "12 34", false)[0].logins.is_empty());
+    let search = Request::Search {
+        query: z("12 34 banque"),
+        include_trash: false,
+    };
+    match c.handle(search) {
+        Ok(Reply::Found { entries, .. }) => {
+            assert!(entries.len() == 1 && entries[0].logins == [mail.clone(), phone.clone()]);
+        }
+        other => panic!("unexpected {other:?}"),
+    }
     let at = |c: &mut Core, origin: &str, logins| match c.handle(Request::Match {
         origin: origin.into(),
         logins,
@@ -1438,13 +1539,21 @@ fn replies_built_from_an_overfull_merge_are_readable() {
         (
             Op::List,
             Reply::List {
+                entries: vec![entry.clone()],
+                lockers: vec![],
+            },
+        ),
+        (
+            Op::Search,
+            Reply::Found {
                 entries: vec![entry],
                 lockers: vec![],
+                suggested: false,
             },
         ),
         (Op::ReadLogins, Reply::Logins(merged.logins())),
     ] {
-        let sent = Reply::encode_versioned(24, 3, &Ok(reply.clone())).unwrap();
+        let sent = Reply::encode_versioned(26, 3, &Ok(reply.clone())).unwrap();
         assert!(Reply::decode(op, &sent).unwrap() == (3, Ok(reply)));
     }
 }

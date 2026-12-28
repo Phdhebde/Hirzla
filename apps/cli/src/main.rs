@@ -43,6 +43,7 @@ use hirzla_core::proto::{
 use hirzla_core::registry::RegistryError;
 use hirzla_core::transport::Endpoint;
 use hirzla_keystore::platform::HardeningStatus;
+use hirzla_vault::search::login_found;
 use hirzla_vault::secret::{Field, Login, SecretType};
 use zeroize::Zeroizing;
 
@@ -239,42 +240,6 @@ fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<Lis
     listing(client, query, trash).map(|(entries, _)| entries)
 }
 
-/// The secrets found by `query`, each with the login to show: the main one, or the one that
-/// matched when only another did (version 24). An older core gives the main ones.
-fn found(
-    client: &mut Client,
-    query: Option<&str>,
-    trash: bool,
-) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), String> {
-    let Some(q) = query else {
-        return listing(client, query, trash);
-    };
-    let request = Request::List {
-        query: Some(Zeroizing::new(q.to_owned())),
-        include_trash: trash,
-        logins: true,
-    };
-    let (mut entries, lockers) = match client.call(&request) {
-        Ok(Reply::List { entries, lockers }) => (entries, lockers),
-        Ok(_) => return Err(messages::protocol()),
-        Err(ClientError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
-            return listing(client, query, trash);
-        }
-        Err(e) => return Err(messages::client(&e)),
-    };
-    let q = q.to_lowercase();
-    let hit = |s: &str| s.to_lowercase().contains(&q);
-    for e in &mut entries {
-        if e.username.as_ref().is_some_and(|u| hit(u)) {
-            continue;
-        }
-        if let Some(l) = e.logins.iter().find(|l| hit(&l.value)) {
-            e.username = Some(l.value.clone());
-        }
-    }
-    Ok((entries, lockers))
-}
-
 /// Every login of a secret, the main one first, one per line.
 fn all_logins(client: &mut Client, entry: &ListEntry) -> Result<Zeroizing<String>, String> {
     let selector = Selector::Id {
@@ -314,8 +279,49 @@ fn listing(
     }
 }
 
-fn print_entries(entries: &[ListEntry]) {
-    let mut out = std::io::stdout();
+/// What matches `query`, in the order to show it, the lockers this device holds, and whether
+/// these are only suggestions. Each secret comes with the login to show: the main one, or the
+/// one that was found. A core older than version 26 still runs until it is started again: it
+/// answers `List`, and before version 24 with the main logins only.
+fn search(
+    client: &mut Client,
+    query: &str,
+    trash: bool,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>, bool), String> {
+    let list = |logins| Request::List {
+        query: Some(Zeroizing::new(query.to_owned())),
+        include_trash: trash,
+        logins,
+    };
+    let search = Request::Search {
+        query: Zeroizing::new(query.to_owned()),
+        include_trash: trash,
+    };
+    for request in [search, list(true), list(false)] {
+        let (mut entries, lockers, suggested) = match client.call(&request) {
+            Ok(Reply::Found {
+                entries,
+                lockers,
+                suggested,
+            }) => (entries, lockers, suggested),
+            Ok(Reply::List { entries, lockers }) => (entries, lockers, false),
+            Ok(_) => return Err(messages::protocol()),
+            Err(ClientError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => continue,
+            Err(e) => return Err(messages::client(&e)),
+        };
+        for e in &mut entries {
+            let main = e.username.as_ref().map(|u| u.as_str());
+            let others = e.logins.iter().map(|l| l.value.as_str());
+            if let Some(l) = login_found(query, main, others) {
+                e.username = Some(Zeroizing::new(l.to_owned()));
+            }
+        }
+        return Ok((entries, lockers, suggested));
+    }
+    Err(messages::refused(ErrorCode::UnsupportedVersion))
+}
+
+fn print_entries(out: &mut dyn std::io::Write, entries: &[ListEntry]) {
     let width = (1..=8)
         .map(|t| type_name(t).chars().count())
         .max()
@@ -542,15 +548,26 @@ fn run(args: &Args) -> Result<(), String> {
             locker,
         } => {
             let mut c = session.connect(false)?;
-            let (mut entries, lockers) = found(&mut c, query.as_deref(), *trash)?;
+            let (mut entries, lockers, suggested) =
+                match query.as_deref().filter(|q| !q.trim().is_empty()) {
+                    Some(q) => search(&mut c, q, *trash)?,
+                    None => {
+                        let (entries, lockers) = listing(&mut c, None, *trash)?;
+                        (entries, lockers, false)
+                    }
+                };
             if locker.is_some() {
                 let only = folders::pick_locker(&lockers, locker.as_deref())?.id;
                 entries.retain(|e| e.locker == only);
             }
             if entries.is_empty() {
                 say(&tr!("main.no_secret"));
+            } else if suggested {
+                // Nothing on standard output: a script must not take a suggestion for a result.
+                eprintln!("{}", tr!("main.suggestions"));
+                print_entries(&mut std::io::stderr(), &entries);
             } else {
-                print_entries(&entries);
+                print_entries(&mut std::io::stdout(), &entries);
             }
             Ok(())
         }

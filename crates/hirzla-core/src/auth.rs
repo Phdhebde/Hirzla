@@ -121,6 +121,7 @@ impl ClientProfile {
                 Request::Init { .. }
                 | Request::Unlock { .. }
                 | Request::List { .. }
+                | Request::Search { .. }
                 | Request::Read { .. }
                 | Request::ReadSets { .. }
                 | Request::ReadLogins { .. }
@@ -448,6 +449,10 @@ mod tests {
                 query: None,
                 include_trash: false,
                 logins: false,
+            },
+            Request::Search {
+                query: z("banque"),
+                include_trash: false,
             },
             Request::Read {
                 selector: sel(),

@@ -28,6 +28,8 @@ final class AppModel {
     private(set) var phase: Phase = .starting
     private(set) var status: VaultStatus?
     private(set) var entries: [SecretEntry] = []
+    /// `entries` are near spellings of the search, not results.
+    private(set) var suggested = false
     /// The registered vaults (ADR 0085).
     private(set) var vaults: [VaultInfo] = []
     /// The enrolment in progress, if any.
@@ -449,8 +451,14 @@ final class AppModel {
 
     func search() async {
         let query = self.query
-        if let list = await run({ () async throws(CoreError) in try await core.list(query: query) }) {
-            entries = list
+        if query.allSatisfy(\.isWhitespace) {
+            if let list = await run({ () async throws(CoreError) in try await core.list(query: "") }) {
+                entries = list
+                suggested = false
+            }
+        } else if let found = await run({ () async throws(CoreError) in try await core.search(query) }) {
+            entries = found.entries
+            suggested = found.suggested
         }
     }
 

@@ -14,6 +14,7 @@ pub mod folder;
 pub mod kdbx;
 pub mod model;
 pub mod pad;
+pub mod search;
 pub mod secret;
 pub mod store;
 #[cfg(test)]

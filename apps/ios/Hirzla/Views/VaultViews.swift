@@ -15,6 +15,13 @@ struct VaultView: View {
                 if let message = model.message {
                     MessageBanner(text: message).listRowSeparator(.hidden)
                 }
+                if model.suggested && !model.entries.isEmpty {
+                    Text("Aucun résultat exact. Vouliez-vous dire :")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .listRowSeparator(.hidden)
+                        .accessibilityIdentifier("vault.suggestions")
+                }
                 ForEach(model.entries) { entry in
                     NavigationLink(value: entry) { EntryRow(entry: entry) }
                         .accessibilityIdentifier("entry.\(entry.title)")
