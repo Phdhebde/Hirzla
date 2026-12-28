@@ -142,6 +142,8 @@ Propriétés distinctives :
   Sous macOS, l'autorisation d'agir sur d'autres applications n'est pas donnée dans la configuration évaluée.
 - Le signal de l'extension dans les pages de connexion (ADR 0104) : hors des fonctions de
   sécurité évaluées, désactivé par défaut et dans la configuration évaluée.
+- La proposition d'enregistrer un mot de passe saisi (ADR 0111) : hors des fonctions de sécurité
+  évaluées, désactivée par défaut et dans la configuration évaluée.
 - La disponibilité face à un déni de service volontaire (hypothèse H4).
 - Les canaux auxiliaires physiques (hypothèse H3).
 

@@ -1,6 +1,7 @@
-// The two modes that put a script in the pages: passkeys (ADR 0079 § 6) and the sign-in
-// signal (ADR 0104 § 6). Both need the same host permission, so the permission alone says
-// nothing: each mode has its own state, and the permission is given back when both are off.
+// The modes that put a script in the pages: passkeys (ADR 0079 § 6), the sign-in signal
+// (ADR 0104 § 6) and the offer to save (ADR 0111). They need the same host permission, so the
+// permission alone says nothing: each mode has its own state, and the permission is given back
+// when all are off.
 //
 // A mode works while its state is on, the permission granted and its scripts registered.
 // Every function here is idempotent: the popup and the background script may both run them
@@ -9,8 +10,8 @@
 import { api } from './actions.js';
 import { CONTENT_SCRIPTS, ORIGINS } from './passkey.js';
 
-/** Everything the extension stores: three booleans (ADR 0104 § 6), nothing about sites. */
-export const STORED = ['signal', 'passkeys', 'offered'];
+/** Everything the extension stores: four booleans (ADR 0104 § 6, ADR 0111 § 4), nothing about sites. */
+export const STORED = ['signal', 'passkeys', 'capture', 'offered'];
 
 /** The scripts of each mode: top frame of https pages only. */
 export const MODES = {
@@ -24,10 +25,19 @@ export const MODES = {
       allFrames: false,
     },
   ],
+  capture: [
+    {
+      id: 'hirzla-capture',
+      matches: ORIGINS,
+      js: ['capture.js'],
+      runAt: 'document_idle',
+      allFrames: false,
+    },
+  ],
 };
 
 const idsOf = (mode) => MODES[mode].map((s) => s.id);
-const other = (mode) => (mode === 'signal' ? 'passkeys' : 'signal');
+const ALL_OFF = Object.fromEntries(Object.keys(MODES).map((mode) => [mode, false]));
 
 /**
  * Whether this browser lets an extension open its own popup from a click in a page: Chrome
@@ -42,10 +52,10 @@ export function signalSupported(userAgent = navigator.userAgent) {
   return chrome !== null && Number(chrome[1]) >= 127;
 }
 
-/** The three stored values; anything else than `true` is off. */
+/** The stored values; anything else than `true` is off. */
 export async function readState() {
   const s = await api.storage.local.get(STORED).catch(() => ({}));
-  return { signal: s.signal === true, passkeys: s.passkeys === true, offered: s.offered === true };
+  return Object.fromEntries(STORED.map((k) => [k, s[k] === true]));
 }
 
 /** The proposal of the signal was shown: it is not shown again. */
@@ -87,12 +97,12 @@ async function register(mode) {
 
 /**
  * Brings the registered scripts in line with the state and the permission. Without the
- * permission both modes go off, so that granting it again later turns nothing on by itself.
+ * permission every mode goes off, so that granting it again later turns nothing on by itself.
  */
 export async function reconcile() {
   const granted = await permissionGranted();
   const state = await readState();
-  if (!granted && (state.signal || state.passkeys)) await api.storage.local.set({ signal: false, passkeys: false });
+  if (!granted && Object.keys(MODES).some((mode) => state[mode])) await api.storage.local.set(ALL_OFF);
   for (const mode of Object.keys(MODES)) {
     if (granted && state[mode]) await register(mode);
     else await unregister(mode);
@@ -117,13 +127,13 @@ export async function installed(reason) {
  * click itself, without waiting for anything before: browsers only show their prompt for a
  * user gesture. The state is written first, because the prompt often closes the popup: the
  * background script then finishes (`permissions.onAdded`).
- * @param {'signal' | 'passkeys'} mode
+ * @param {'signal' | 'passkeys' | 'capture'} mode
  * @param {boolean} granted whether the permission was already granted, as last read
  * @returns {Promise<boolean>}
  */
 export function requestMode(mode, granted) {
-  // Without the permission neither mode is on: a request once refused leaves nothing behind.
-  const written = api.storage.local.set(granted ? { [mode]: true } : { [mode]: true, [other(mode)]: false });
+  // Without the permission no mode is on: a request once refused leaves nothing behind.
+  const written = api.storage.local.set(granted ? { [mode]: true } : { ...ALL_OFF, [mode]: true });
   const asked = api.permissions.request({ origins: ORIGINS }).catch(() => false);
   return Promise.all([asked, written]).then(async ([ok]) => {
     if (!ok) await api.storage.local.set({ [mode]: false });
@@ -138,11 +148,12 @@ export async function enable(mode) {
   if (await modeOn(mode)) await injectOpenTabs(mode);
 }
 
-/** Turns `mode` off, without touching the other one. */
+/** Turns `mode` off, without touching the others. */
 export async function disable(mode) {
   await api.storage.local.set({ [mode]: false });
   await unregister(mode);
-  if (!(await readState())[other(mode)]) await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
+  const state = await readState();
+  if (!Object.keys(MODES).some((m) => state[m])) await api.permissions.remove({ origins: ORIGINS }).catch(() => {});
 }
 
 /** The permission was just granted: the mode it was asked for goes on, open tabs included. */

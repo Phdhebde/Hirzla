@@ -109,8 +109,20 @@ dans le coffre par défaut s'il est ouvert, sinon dans le premier coffre ouvert.
 - Un identifiant qui existe déjà pour ce site, avec le même nom d'utilisateur, n'est jamais
   remplacé : « Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans
   l'application. ».
-- L'extension ne détecte pas l'envoi d'un formulaire : elle ne propose rien d'elle-même,
-  c'est vous qui cliquez sur **Enregistrer l'identifiant saisi**.
+- Après la version 2.6.0, l'extension peut aussi le proposer d'elle-même : voir ci-dessous.
+
+### Le proposer après une connexion
+
+**Proposer d'enregistrer** (++alt+p++) est désactivé par défaut. Une fois activé, quand vous envoyez
+un formulaire de connexion, Hirzla lit l'identifiant et le mot de passe. S'il ne les connaît pas pour
+ce site, sa fenêtre s'ouvre : cliquez sur **Enregistrer** si la connexion a réussi, sinon sur **Pas
+maintenant**.
+
+- Rien n'est enregistré sans votre clic. Le mot de passe est oublié après deux minutes au plus.
+- Une pastille « + » reste sur l'icône tant que la proposition attend.
+- Rien n'est proposé si le coffre est verrouillé, en navigation privée, ou lors d'un changement de
+  mot de passe. Certains sites ne sont pas reconnus : enregistrez alors comme ci-dessus.
+- Le navigateur demande l'accès à tous les sites en `https`.
 
 ## Générer un mot de passe
 

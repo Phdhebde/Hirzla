@@ -105,8 +105,19 @@ vault if it is unlocked, otherwise into the first unlocked vault. With a core ru
 earlier, the lists do not appear and the login goes into the personal locker, at the root.
 
 - A login that already exists for this site, with the same username, is never replaced: “A login with this username already exists for this site. Edit it in the application.”
-- The extension does not detect form submission: it offers nothing on its own; you are the one
-  who clicks **Save the login typed**.
+- After version 2.6.0, the extension can also offer it on its own: see below.
+
+### Offering it after you sign in { #le-proposer-apres-une-connexion }
+
+**Offer to save** (++alt+p++) is off by default. Once it is on, when you submit a sign-in form, Hirzla
+reads the username and the password. If it does not know them for this site, its window opens: click
+**Save** if you signed in successfully, otherwise **Not now**.
+
+- Nothing is saved without your click. The password is forgotten after two minutes at most.
+- A “+” badge stays on the icon while the offer is waiting.
+- Nothing is offered if the vault is locked, in private browsing, or when you change a password. Some
+  sites are not recognised: save the login as described above.
+- The browser asks for access to all `https` sites.
 
 ## Generating a password { #generer-un-mot-de-passe }
 

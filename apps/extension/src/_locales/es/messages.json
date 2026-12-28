@@ -524,5 +524,43 @@
         "example": "bank.example"
       }
     }
+  },
+  "save_hint_offered": {
+    "message": "La contraseña que acaba de enviar se guardará solo para $origin$. Guárdela si ha iniciado sesión correctamente.",
+    "description": "Under the save form, for a login just submitted in the page; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_not_now": {
+    "message": "Ahora no",
+    "description": "Refuses to save the login just submitted."
+  },
+  "capture_heading": {
+    "message": "Ofrecer guardar",
+    "description": "Mode that offers to save the logins typed in pages."
+  },
+  "capture_on": {
+    "message": "Activado: después de iniciar sesión, Hirzla ofrece guardar una credencial que no conoce.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_off": {
+    "message": "Desactivado: Hirzla no lee lo que usted escribe en las páginas.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_help": {
+    "message": "Cuando envía un formulario de inicio de sesión, Hirzla lee el usuario y la contraseña, y abre esta ventana si no los conoce. El navegador le pedirá acceso a todos los sitios https.",
+    "description": "Before the mode is turned on."
+  },
+  "capture_kept": {
+    "message": "Nada se guarda sin su consentimiento: la contraseña se olvida tras dos minutos como máximo.",
+    "description": "What becomes of a password read in a page."
+  },
+  "capture_failed": {
+    "message": "No se pudo activar la oferta de guardar.",
+    "description": "After a try to turn the mode on."
   }
 }
