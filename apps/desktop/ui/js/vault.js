@@ -1401,7 +1401,9 @@ export class VaultView {
    */
   async renderFields(entry, token) {
     const ref = { locker: entry.locker, id: entry.id };
-    const present = await this.presentFields(ref);
+    // The record stays readable without the applications (older core, refusal).
+    const linked = !entry.trash && (entry.kind === "password" || entry.kind === "totp");
+    const [present, apps] = await Promise.all([this.presentFields(ref), linked ? api.appLinks(ref).catch(() => []) : []]);
     if (token !== this.recordToken) return;
     /** @param {string} f  A field name of the history (`docs/api-locale.md` § 16.2). */
     const has = (f) => present === null || present.has(f);
@@ -1431,6 +1433,7 @@ export class VaultView {
       fields.append(required(t("common.password"), "password"));
       if (totp) fields.append(this.totpField(ref, token));
       fields.append(...this.siteFields(entry));
+      fields.append(...this.appFields(apps, ref));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
       if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "note") {
@@ -1441,6 +1444,7 @@ export class VaultView {
       if (entry.trash || !has("totp")) fields.append(emptyField(t("common.totpCode")));
       else fields.append(this.totpField(ref, token));
       fields.append(...this.siteFields(entry));
+      fields.append(...this.appFields(apps, ref));
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
       if (has("notes")) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     } else if (entry.kind === "ssh_key") {
@@ -1962,6 +1966,42 @@ export class VaultView {
       const open = textButton(t("actions.open"), t("record.openSiteName", { host }));
       for (const b of [link, open]) b.addEventListener("click", () => void this.openSite(entry, host));
       return h("div", { class: "champ-fiche" }, [h("dt", { text: t("record.site") }), h("dd", {}, [link]), h("dd", { class: "actions-champ" }, [open])]);
+    });
+  }
+
+  /**
+   * The applications registered in a secret (ADR 0092 § 3), one line each, with its removal
+   * where the locker can be written. They are only added on Android, which reads the
+   * certificate of the application.
+   * @param {import("./api.js").AppLink[]} apps
+   * @param {import("./api.js").SecretRef} ref
+   */
+  appFields(apps, ref) {
+    const editable = this.canEdit();
+    return apps.map((app, i) => {
+      // The start of the fingerprint tells two namesakes apart; the whole of it is compared.
+      const value = h("dd", {}, [
+        h("span", { class: "mono", text: app.package }),
+        h("span", { class: "decompte", text: t("record.appFingerprint", { start: app.fingerprint.slice(0, 16) }) }),
+      ]);
+      if (i === apps.length - 1) value.append(h("span", { class: "decompte", text: t("record.appsHelp") }));
+      const row = h("div", { class: "champ-fiche" }, [h("dt", { text: t("record.app") }), value]);
+      if (editable) {
+        const remove = textButton(t("common.remove"), t("record.removeApp", { package: app.package }));
+        remove.addEventListener("click", async () => {
+          remove.disabled = true;
+          try {
+            await api.removeAppLink(ref, app);
+            announce(t("record.appRemoved"));
+            await this.refresh();
+          } catch (e) {
+            remove.disabled = false;
+            this.hooks.onError(asApiError(e));
+          }
+        });
+        row.append(h("dd", { class: "actions-champ" }, [remove]));
+      }
+      return row;
     });
   }
 

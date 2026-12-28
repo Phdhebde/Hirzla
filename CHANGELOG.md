@@ -10,6 +10,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 ## [Non publié]
 
+### Application de bureau et ligne de commande
+
+- **Applications Android liées à un secret** (HIR-72, ADR 0092) : la fiche du poste les montre et
+  permet de les retirer. En ligne de commande : `get NOM --champ applications` et
+  `set NOM --retirer-application PAQUET`. Une application s'ajoute toujours depuis Android.
+
 ### Extension
 
 - **Deux raccourcis clavier** (HIR-116, ADR 0110) : `Alt+Maj+F` remplit la page quand un seul

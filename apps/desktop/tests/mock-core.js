@@ -28,6 +28,10 @@
     { locker: C, id: id(11), kind: "password", title: "Banque — compte professionnel", username: "ATELIER-DURAND", hosts: ["entreprises.banque.example"], tags: ["finances"], favorite: false, trash: false },
     { locker: C, id: id(12), kind: "password", title: "Logiciel de paie", username: "m.durand", hosts: ["paie.example"], tags: [], favorite: false, trash: false },
   ];
+  const appLinks = new Map([[id(2), [
+    { package: "ch.protonmail.android", fingerprint: "3f9a".repeat(16) },
+    { package: "me.proton.android.calendar", fingerprint: "b07c".repeat(16) },
+  ]]]);
   // Server mode: a joined server and its shared lockers (all made up). The captures change
   // this state through window.__HIRZLA_MOCK_SERVER__.
   /** Devices of the member (`member_devices`); `revoke_device` marks one revoked. */
@@ -365,6 +369,11 @@ const S = Object.assign(
       const e = entries.find((x) => x.id === a.target.id);
       if (!e) return refuse("not_found", "Secret ou champ introuvable.");
       return { urls: ["password", "totp"].includes(e.kind) ? urlsOf(e) : [], tags: [...e.tags] };
+    },
+    // Applications registered on Android (ADR 0092 § 3): one secret has two.
+    app_links: (a) => appLinks.get(a.target.id) ?? [],
+    remove_app_link: (a) => {
+      appLinks.set(a.target.id, (appLinks.get(a.target.id) ?? []).filter((x) => x.package !== a.app.package || x.fingerprint !== a.app.fingerprint));
     },
     open_site: (a) => {
       quick.opened = a;

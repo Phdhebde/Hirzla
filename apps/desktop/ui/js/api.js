@@ -6,6 +6,7 @@ import { t } from "./i18n.js";
 
 /**
  * Update from a configured source (ADR 0094).
+ * @typedef {{ package: string, fingerprint: string }} AppLink
  * @typedef {{ state: "eteinte" | "active" | "interdite", decided_by: "organisation" | "administrateur" | "utilisateur",
  *   conflict: boolean, source: string | null, user_enabled: boolean, user_source: string, editable: boolean,
  *   installed: string, last_check_ms: number | null, last_ok_ms: number | null, silent: boolean,
@@ -221,6 +222,10 @@ export const api = {
   update: (target, changes) => call("update_secret", { target, changes }),
   /** @param {SecretRef} target @returns {Promise<{ urls: string[], tags: string[] }>} */
   secretSets: (target) => call("secret_sets", { target }),
+  /** Applications registered in a secret (ADR 0092 § 3). @param {SecretRef} target @returns {Promise<AppLink[]>} */
+  appLinks: (target) => call("app_links", { target }),
+  /** @param {SecretRef} target @param {AppLink} app @returns {Promise<void>} */
+  removeAppLink: (target, app) => call("remove_app_link", { target, app }),
   /** @param {SecretRef} target @param {string} [host] @returns {Promise<void>} */
   openSite: (target, host) => call("open_site", host === undefined ? { target } : { target, host }),
   /** @param {SecretRef} target @param {boolean} purge @returns {Promise<void>} */

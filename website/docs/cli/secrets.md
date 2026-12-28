@@ -68,7 +68,9 @@ hirzla get Messagerie --champ identifiant
 ```
 
 Champs : `titre`, `identifiant`, `mot-de-passe`, `notes`, et `identifiants` pour tous les
-identifiants du compte, un par ligne, le principal en premier (depuis 2.6.0).
+identifiants du compte, un par ligne, le principal en premier (depuis 2.6.0). `applications` donne
+les applications Android liées au secret, une par ligne : nom de paquet, puis empreinte SHA-256 du
+certificat.
 
 ### `set`
 
@@ -79,6 +81,7 @@ au terminal, ou lue sur la première ligne de l'entrée standard.
 hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer [LONGUEUR]]
                [--casier CASIER] [--retirer-url URL]… [--retirer-tag T]…
                [--autre-identifiant U]… [--retirer-identifiant U]…
+               [--retirer-application PAQUET]…
 ```
 
 | Option | Valeur | Défaut | Effet |
@@ -93,6 +96,7 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 | `--retirer-tag` | texte, répétable | aucune | Secret existant : retire une étiquette. Depuis 1.2.0. |
 | `--autre-identifiant` | texte, répétable | aucun | Secret existant : ajoute un identifiant du même compte (mail, téléphone…), 8 au plus. Depuis 2.6.0. |
 | `--retirer-identifiant` | texte, répétable | aucun | Secret existant : retire un de ces identifiants. Depuis 2.6.0. |
+| `--retirer-application` | nom de paquet, répétable | aucun | Secret existant : retire une application Android liée. Hirzla y redemandera une confirmation avant de remplir. |
 
 Sur un secret existant, si vous ne donnez que des adresses, des étiquettes ou d'autres identifiants (sans
 `--identifiant` ni `--generer`), la valeur n'est pas redemandée.

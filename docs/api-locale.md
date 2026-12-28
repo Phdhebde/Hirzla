@@ -567,6 +567,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 | `set NOM [--identifiant U] [--url U]… [--tag T]… [--note] [--generer [N]]` | `List`, (`Generate`), `Create` ou `Update` |
 | `set NOM [--url U]… [--tag T]… [--retirer-url U]… [--retirer-tag T]…` (secret existant, v15 ; sans `--identifiant` ni `--generer`, la valeur n'est pas redemandée) | `List`, `ReadSets`, `Update` |
 | `get NOM --champ identifiants`, `set NOM [--autre-identifiant U]… [--retirer-identifiant U]…` (v24, § 31) | `List`, `ReadLogins`, `Update` |
+| `get NOM --champ applications`, `set NOM [--retirer-application PAQUET]…` (v21, § 29) | `List`, `ReadApps`, `Update` |
 | `rm NOM \| --id ID [--purger]` | `List`, `Delete` |
 | `gen [TAILLE] [--mode M \| --profil P] [réglages] [--stdout]` | `GenerateWith`, `Status` |
 | `status`, `stop` | `Status` ; `Shutdown` |
