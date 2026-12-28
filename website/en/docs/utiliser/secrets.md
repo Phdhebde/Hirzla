@@ -5,6 +5,12 @@ description: "Create, copy, reveal and find your passwords in the Hirzla passwor
 
 # Managing your secrets
 
+!!! info "Since version 2.6.0"
+
+    The desktop application has a new layout: a sidebar shows the lockers, their folders, the trash
+    and the settings, and the details have a single main button. The screenshots and some of the
+    labels and shortcuts on this page still show the previous one.
+
 A secret is an entry in the vault: password, note, TOTP code, connection, SSH key, passkey. It
 stays **sealed** (encrypted) until you reveal or copy it, and each change keeps the previous
 version. This page describes the desktop application in version 2.3.0.
@@ -160,10 +166,8 @@ Double-clicking a secret in the list opens its site in the system browser: the s
 `http` or `https` address. Without an address, the application says so (“This secret has no web
 address to open.”).
 
-!!! info "Next version"
-
-    In the details, each site under **Sites** is a link: a click opens, in the same browser, the
-    secret's first address on that site.
+In the details, each site under **Sites** is a link: a click opens, in the same browser, the
+secret's first address on that site.
 
 ### Search { #recherche }
 
@@ -238,7 +242,7 @@ export also includes them.
 
 !!! warning "Limitation"
     Neither the application nor the command line has any interface for attached files: in
-    version 2.3.0 you cannot add them, view them or save them to disk. A secret of the “Fichier”
+    version 2.6.0 you cannot add them, view them or save them to disk. A secret of the “Fichier”
     (*File*) type shows “This type of secret will be shown in a future version of the application.”
 
 ## From the command line { #en-ligne-de-commande }

@@ -52,7 +52,7 @@ Liste trop longue : « D'autres identifiants existent : utilisez l'application. 
 
 Le **signal dans les pages** affiche une étiquette « Utiliser Hirzla » près du champ de connexion où
 vous êtes. Cliquer dessus ouvre la fenêtre de l'extension, où vous choisissez le compte. Le signal
-est **désactivé par défaut** ; il arrive avec la prochaine version.
+est **désactivé par défaut** ; il existe depuis la version 2.6.0.
 
 1. À sa première ouverture, la fenêtre propose « Montrer Hirzla sur les pages de connexion ».
    Cliquez sur **Activer**. Plus tard, passez par **Signal dans les pages** (++alt+s++).

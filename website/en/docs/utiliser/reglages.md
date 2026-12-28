@@ -5,6 +5,12 @@ description: Every setting in the Hirzla password manager application, tab by ta
 
 # Settings reference
 
+!!! info "Since version 2.6.0"
+
+    The desktop application has a new layout: a sidebar shows the lockers, their folders, the trash
+    and the settings, and the details have a single main button. The screenshots and some of the
+    labels and shortcuts on this page still show the previous one.
+
 This page lists each setting of the Hirzla 2.3.0 desktop application, with its default value and
 where it is kept. Open **Settings** in the left-hand pane: three tabs, **General**, **Security** and **Data**, can be browsed with the mouse or
 with ++arrow-left++ and ++arrow-right++. Server mode settings are in the **Server**

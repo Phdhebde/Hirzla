@@ -5,6 +5,12 @@ description: "Creare, copiare, rivelare e ritrovare le password in Hirzla: tipi 
 
 # Gestire i segreti
 
+!!! info "Dalla versione 2.6.0"
+
+    L'applicazione desktop ha una nuova presentazione: una barra laterale mostra gli armadietti, le
+    loro cartelle, il cestino e le impostazioni, e la scheda ha un solo pulsante principale. Le
+    schermate e parte dei testi e delle scorciatoie di questa pagina mostrano ancora la precedente.
+
 Un segreto è una voce della cassaforte: password, nota, codice TOTP, connessione, chiave SSH,
 passkey. Resta **sigillato** (cifrato) finché non lo si rivela o non lo si copia, e ogni modifica
 conserva la versione precedente. Questa pagina descrive l'applicazione desktop nella versione
@@ -169,10 +175,8 @@ Un doppio clic su un segreto dell'elenco apre il suo sito nel browser del sistem
 indirizzo `http` o `https` del segreto. Senza indirizzo, l'applicazione lo indica («Questo
 segreto non ha alcun indirizzo web da aprire.»).
 
-!!! info "Prossima versione"
-
-    Nella scheda, ogni sito di **Siti** è un link: un clic apre, nello stesso browser, il primo
-    indirizzo del segreto su quel sito.
+Nella scheda, ogni sito di **Siti** è un link: un clic apre, nello stesso browser, il primo
+indirizzo del segreto su quel sito.
 
 ### Ricerca { #recherche }
 
@@ -253,7 +257,7 @@ resoconto dell'importazione li conta. Anche un'esportazione di armadietto li por
 
 !!! warning "Limitazione"
     L'applicazione e la riga di comando non hanno alcuna interfaccia per i file allegati: nella
-    versione 2.3.0 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
+    versione 2.6.0 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
     «File» mostra «Questo tipo di segreto verrà mostrato in una prossima versione dell'applicazione.»
 
 ## Da riga di comando { #en-ligne-de-commande }

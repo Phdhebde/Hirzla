@@ -1,6 +1,6 @@
 ---
 title: Auto-Type in Anwendungen
-description: Hirzla einen Benutzernamen oder ein Passwort unter Windows oder Linux X11 in eine andere Anwendung tippen lassen, ohne je die Eingabetaste zu drücken.
+description: Hirzla einen Benutzernamen oder ein Passwort unter Windows, macOS oder Linux X11 in eine andere Anwendung tippen lassen, ohne je die Eingabetaste zu drücken.
 ---
 
 # Auto-Type in Anwendungen
@@ -11,7 +11,7 @@ Anmeldefenster. Der Wert läuft nicht über die Zwischenablage. Hirzla nennt Ihn
 Anwendung, die ihn empfangen wird, und drückt nie die Eingabetaste.
 
 Funktion verfügbar seit Version 1.0.0 (ADR 0072), unter **Windows** und unter **Linux in einer
-X11-Sitzung**.
+X11-Sitzung** sowie unter **macOS** seit Version 2.6.0.
 
 ## Unterstützte Systeme { #systemes-pris-en-charge }
 
@@ -20,11 +20,11 @@ X11-Sitzung**.
 | Windows | Ja |
 | Linux, X11-Sitzung | Ja, wenn der X-Server die Erweiterung XTEST hat |
 | Linux, Wayland-Sitzung | Nein, auch nicht mit XWayland: Eine Wayland-Sitzung verbirgt ihre Fenster vor X-Programmen |
-| macOS | Nächste Version, mit Ihrer Zustimmung, nach der macOS fragt |
+| macOS | Ja, seit Version 2.6.0, mit Ihrer Zustimmung, nach der macOS fragt |
 
 Auf einem nicht unterstützten System erscheint die Schaltfläche **In eine Anwendung eingeben…** nicht in der Detailansicht des Geheimnisses.
 
-!!! info "Nächste Version"
+!!! info "Seit Version 2.6.0"
     **macOS**: Hirzla schreibt den Wert in das Feld, ohne den Weg über die Tastatur. Ein Passwort
     kommt nur in ein Passwortfeld; gibt es keines, wird nichts eingegeben. Beim ersten Mal fragt
     macOS, ob Hirzla auf die Anwendung zugreifen darf: ab macOS 27.3 nur für diese, davor für

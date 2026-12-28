@@ -1,6 +1,6 @@
 ---
 title: Digitazione automatica nelle applicazioni
-description: Far digitare a Hirzla un nome utente o una password in un'altra applicazione, su Windows o Linux X11, senza mai premere Invio.
+description: Far digitare a Hirzla un nome utente o una password in un'altra applicazione, su Windows, macOS o Linux X11, senza mai premere Invio.
 ---
 
 # Digitazione automatica nelle applicazioni
@@ -11,7 +11,7 @@ accesso. Il valore non passa dagli appunti. Hirzla indica prima l'applicazione c
 e non preme mai Invio.
 
 Funzione disponibile dalla versione 1.0.0 (ADR 0072), su **Windows** e su **Linux in sessione
-X11**.
+X11**, e su **macOS** dalla versione 2.6.0.
 
 ## Sistemi supportati { #systemes-pris-en-charge }
 
@@ -20,11 +20,11 @@ X11**.
 | Windows | Sì |
 | Linux, sessione X11 | Sì, se il server X ha l'estensione XTEST |
 | Linux, sessione Wayland | No, nemmeno con XWayland: una sessione Wayland nasconde le sue finestre ai programmi X |
-| macOS | Prossima versione, con il consenso dell'utente, chiesto da macOS |
+| macOS | Sì, dalla versione 2.6.0, con il consenso dell'utente, chiesto da macOS |
 
 Su un sistema non supportato, il pulsante **Digita in un'applicazione…** non compare sulla scheda del segreto.
 
-!!! info "Prossima versione"
+!!! info "Dalla versione 2.6.0"
     **macOS**: Hirzla scrive il valore nel campo, senza passare dalla tastiera. Una password va
     solo in un campo password; se non c'è, non viene digitato nulla. La prima volta macOS chiede
     se Hirzla può agire sull'applicazione: da macOS 27.3 solo per quella, prima per tutte.

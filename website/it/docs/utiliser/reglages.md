@@ -5,6 +5,12 @@ description: Tutte le impostazioni dell'applicazione Hirzla, scheda per scheda (
 
 # Riferimento delle impostazioni
 
+!!! info "Dalla versione 2.6.0"
+
+    L'applicazione desktop ha una nuova presentazione: una barra laterale mostra gli armadietti, le
+    loro cartelle, il cestino e le impostazioni, e la scheda ha un solo pulsante principale. Le
+    schermate e parte dei testi e delle scorciatoie di questa pagina mostrano ancora la precedente.
+
 Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.3.0, con il suo valore
 predefinito e il luogo in cui è conservata. Aprire **Impostazioni** nel riquadro di
 sinistra: tre schede, **Generale**, **Sicurezza** e **Dati**,

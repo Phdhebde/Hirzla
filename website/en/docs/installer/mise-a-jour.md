@@ -49,6 +49,24 @@ the workstation.
     The installers (MSI, `.pkg`, deb, rpm) do not prevent you from installing an older
     version. The core only checks that the executables are those of its own version.
 
+!!! danger "2.6.0: update all your devices"
+    The vault format moves to **version 7** when the first additional login is added to a secret, or
+    when the first profile is created. This move is **irreversible**: version 2.5.0 or earlier can
+    no longer open that vault. In a synchronised locker, it no longer receives the changes to those
+    secrets, password included. With neither, nothing changes.
+
+    Make a backup, then update the workstations, the phone and the extension before using them.
+
+!!! danger "2.5.0: update every workstation that uses a shared locker"
+    The vault format moves to **version 6** when the first attached file is imported, and to
+    version 5 when the first application is saved for a secret (Android application, not among the
+    published files). This move is **irreversible**: version 2.3.0 or earlier can no longer open
+    that vault. A vault with neither keeps its version.
+
+    In a shared locker, an older workstation does not see the changes to a secret that carries
+    such an attached file or application. Update every workstation before importing attached files
+    into it.
+
 ## Server mode: in which order? { #mode-serveur-dans-quel-ordre }
 
 1. **The server first**, when the release notes ask for it. This was the case for 2.1.0
