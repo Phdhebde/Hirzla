@@ -46,8 +46,8 @@ application does not open; the `hirzla` command line still works.
 The application starts the core, then displays the **Welcome to Hirzla** screen. Click **Create my vault** and choose your master
 password. The vault is created in `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 What comes next is described in [Getting started](../utiliser/index.md).
 

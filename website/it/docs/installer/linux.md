@@ -63,8 +63,8 @@ dell'estensione e non installa alcun servizio.
 Avvii **Hirzla** dal menu delle applicazioni, oppure `hirzla-desktop` in un terminale. Compare
 la schermata **Benvenuto in Hirzla**: faccia clic su **Crea la mia cassaforte** e segua [Primi passi](../utiliser/index.md).
 
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` se questa variabile è definita).

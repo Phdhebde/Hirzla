@@ -63,8 +63,8 @@ and installs no service.
 Launch **Hirzla** from the applications menu, or run `hirzla-desktop` in a terminal. The
 **Welcome to Hirzla** screen appears: click **Create my vault** and follow [Getting started](../utiliser/index.md).
 
-![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 The vault is created in `~/.local/share/hirzla/coffre.hirzla` (or
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` if this variable is set).

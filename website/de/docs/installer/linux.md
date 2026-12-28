@@ -64,8 +64,8 @@ Starten Sie **Hirzla** aus dem Anwendungsmenü oder `hirzla-desktop` in einem Te
 Bildschirm **Willkommen bei Hirzla** erscheint: Klicken Sie auf
 **Meinen Tresor erstellen** und folgen Sie [Erste Schritte](../utiliser/index.md).
 
-![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Der Tresor wird unter `~/.local/share/hirzla/coffre.hirzla` angelegt (oder unter
 `$XDG_DATA_HOME/hirzla/coffre.hirzla`, wenn diese Variable gesetzt ist).

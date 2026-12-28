@@ -79,8 +79,8 @@ instalar con el paquete.
 La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra.
 
-![Paso «Elija su contraseña maestra» de la creación de la bóveda, con los criterios «Al menos 12 caracteres» y «Las dos entradas coinciden»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Paso «Elija su contraseña maestra» de la creación de la bóveda, con los criterios «Al menos 12 caracteres» y «Las dos entradas coinciden»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Paso 1 de 2: pantalla «Elija su contraseña maestra»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Paso 1 de 2: pantalla «Elija su contraseña maestra»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 

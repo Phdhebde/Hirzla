@@ -1,133 +1,118 @@
 ---
 title: Getting started with Hirzla
-description: "Create your Hirzla password vault in four steps: master password, recovery kit, home screen and first entry in the password manager."
+description: "Create your Hirzla password vault in two steps, bring in your passwords, create the recovery kit and get to know the window."
 ---
 
 # Getting started
 
-!!! info "Since version 2.6.0"
-
-    The desktop application has a new layout: a sidebar shows the lockers, their folders, the trash
-    and the settings, and the details have a single main button. The screenshots and some of the
-    labels and shortcuts on this page still show the previous one.
-
-On first launch, Hirzla guides you through four steps: welcome, master password, recovery kit
-and first secrets. You end up with a local vault in Self mode, encrypted on your workstation,
-which works without a server and offline. This walkthrough describes version 2.3.0.
+On first launch, Hirzla creates your vault in two steps: choose the master password, then bring in
+your passwords. You end up with a local vault in Self mode, encrypted on your workstation, which
+works without a server and offline. This page describes the desktop application in version 2.6.0.
 
 Hirzla must first be [installed](../installer/index.md). At startup, the application shows
-“Connecting to the core…” while it launches the core, the only process
-that holds the keys. If the core does not respond, the “The core is not responding” screen offers **Try again**.
+“Connecting to the core…” while it launches the core, the only process that holds the keys. If the
+core does not respond, a screen offers **Try again**.
 
-## Step 1: Welcome { #etape-1-bienvenue }
+## Starting out { #commencer }
 
-The “Welcome to Hirzla” screen recalls the three principles of the
-vault: encrypted on this workstation, a single key (your master password), and nothing leaves
-this workstation as long as no server is configured.
+The “One password to remember” screen offers two buttons:
 
-Click **Create my vault**.
+- **Create my vault** for a new vault;
+- **I already have a vault** if your secrets are already in Hirzla on another device. Choose where
+  they come from: “It is connected to a Hirzla server” (see [Joining a server](../equipe/index.md))
+  or “I have the export file of a locker” (see [Exporting a locker](exporter-un-casier.md)). You
+  then create this workstation's vault and bring your secrets into it.
 
-![“Welcome to Hirzla” screen with the Create my vault button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Welcome to Hirzla” screen with the Create my vault button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Step 2: Choose the master password { #etape-2-choisir-le-mot-de-passe-maitre }
+## Step 1: Choose the master password { #etape-1-choisir-le-mot-de-passe-maitre }
 
-1. Type your master password in “Master password”, then again in
-   “Confirm”.
-2. The two criteria are ticked as you type: “At least 12 characters”
-   and “Both entries match”.
-3. Click **Create the vault**. The button shows “Creating the vault…”
-   (*Creating the vault…*): creation calibrates the encryption on this workstation, so allow a
-   few seconds.
+1. Type your master password in “Master password”. Hirzla says how many characters are missing,
+   then “Long enough” from 12 onwards.
+2. Type it again in “Confirm”: “Both entries match” appears.
+3. Click **Create the vault**. Creation calibrates the encryption on this workstation, which takes
+   a few seconds.
 
-The **Back** link returns to the previous screen.
-
-![“Choose your master password” screen with its two criteria](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Choose your master password” screen with its two criteria](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Step 1 of 2: “Choose your master password” screen](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Step 1 of 2: “Choose your master password” screen](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 !!! warning "The master password cannot be recovered"
     It is not stored anywhere and nobody can reset it, not even the publisher. Without it, only a
     recovery kit can reopen the vault. A phrase of several words is easier to remember and harder
     to guess: see [Choosing a master password](../guides/mot-de-passe-maitre.md).
 
-## Step 3: Create the recovery kit { #etape-3-creer-le-kit-de-recouvrement }
+## Step 2: Bring in your passwords { #etape-2-reprendre-vos-mots-de-passe }
 
-The vault is created and unlocked (“Vault created. It is unlocked.”). The “Plan for a forgotten master password” screen immediately offers you a recovery kit.
+The vault is created and unlocked. The “Bring in your passwords” screen asks where your passwords
+come from: Chrome, Firefox, Bitwarden, KeePass or KeePassXC, or another CSV file. The file is read
+on this workstation, nothing is sent. See [Importing](importer.md).
 
-1. Click **Create the recovery kit…**.
-2. Choose the folder in which to write the shares.
-3. Hirzla writes three `.hirzla-part` files and shows “Kit … created: 2 shares out of 3 unlock the vault again.”, with the list of files.
-4. Click **Continue**.
+To do it later, click **Start with an empty vault**.
 
-At this step, the kit always has 3 shares, any 2 of which are enough. Give each share to a
-different trusted person (USB stick, paper safe…), then delete them from the folder: a single
-share reveals nothing.
+![Step 2 of 2: “Bring in your passwords” screen with the list of sources](/assets/captures/parcours-reprendre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Step 2 of 2: “Bring in your passwords” screen with the list of sources](/assets/captures/parcours-reprendre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-The **Later, from the settings** link skips the step. You can
-create the kit, or choose its number of shares, in **Settings › Security › Recovery kit**: see
-[Recovery kit and master password](recouvrement.md).
+## Create the recovery kit { #creer-le-kit-de-recouvrement }
 
-![“Plan for forgetting the master password” screen before the kit is created](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Plan for forgetting the master password” screen before the kit is created](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+Until it is created, **Recovery kit** stays in the sidebar. If you forget your master password,
+only this kit reopens your vault.
 
-![Kit created: 2 shares out of 3 reopen the vault, with the list of the three files](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit created: 2 shares out of 3 reopen the vault, with the list of the three files](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+1. Open **Recovery kit** and click **Create the kit**.
+2. Choose the folder to write the shares to. Hirzla writes three `.hirzla-part` files there; two
+   are enough to reopen the vault.
+3. Give each share to a different person you trust, then delete the files from the folder. A single
+   share reveals nothing.
+4. Click **Done**.
 
-## Step 4: Add your first secrets { #etape-4-ajouter-vos-premiers-secrets }
+The **Choose another number of shares** link lets you create more or fewer. See [Recovery kit and
+master password](recouvrement.md).
 
-The “Your vault is ready” screen offers three choices:
+![Recovery kit page before the kit is created](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Recovery kit page before the kit is created](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+![Kit created: 2 shares out of 3 reopen the vault, with the list of the three files](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Kit created: 2 shares out of 3 reopen the vault, with the list of the three files](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-| Choice | Effect |
-| --- | --- |
-| **Import** | Opens **Settings › Data › Import**: Bitwarden, Chrome, Firefox, KeePass… See [Importing](importer.md). |
-| **Create a first secret** | Opens the “New secret” form. See [Managing your secrets](secrets.md). |
-| **Open my vault** | Shows the vault home screen. |
+## The Hirzla window { #la-fenetre-de-hirzla }
 
-![“Your vault is ready” screen with Import, Create a first secret and Open my vault](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Your vault is ready” screen with Import, Create a first secret and Open my vault](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+The vault opens on **All secrets**, with the cursor in the search: type a few letters, then
+++enter++ to copy the password.
 
-## The vault home screen { #laccueil-du-coffre }
+![Unlocked vault: sidebar, list of all secrets and details of the chosen secret](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Unlocked vault: sidebar, list of all secrets and details of the chosen secret](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-The vault opens on **Home**: “Hello”, or “Good evening” after 6 pm, followed by the number of secrets, lockers and favourites.
+The window has four parts:
 
-The **Getting started** block tracks your progress (“2 sur 4”, *2 of 4*) on at most
-four cards:
+- **on the left**, the sidebar: **All secrets**, **Favorites**, your lockers and their folders,
+  then **Generator**, **Trash** and **Settings**. At the bottom, the vault's name and state, and
+  **Lock**;
+- **at the top**: the “Search all secrets” search and the **Add** button;
+- **in the middle**: the list for the chosen place;
+- **on the right**: the details of the chosen secret, with a single main button.
 
-| Card | Action | When it appears |
+### Getting started list { #bien-demarrer }
+
+**Getting started**, in the sidebar, lists what is left to do:
+
+| Step | Action | When it appears |
 | --- | --- | --- |
-| Recovery kit | **Create the kit** | Always |
-| Quick unlock | **Set up** | If Windows Hello, Touch ID or a FIDO2 key is available on this workstation |
-| Your first secrets | **Import** | Always |
-| Your organization | **Join** | Always |
+| Quick unlock | **Set up** | If Windows Hello, Touch ID or a FIDO2 key is possible on this workstation |
+| Your first secrets | **Import** | If the vault is empty |
+| Your organization | **Join** | If the vault is not connected to any server |
 
-A completed card shows “Done”. The **Hide** link removes the block; this
-choice is kept on this workstation. Next come the **Favorites** block (with a
-**See all** link) and the **Lockers** block. If the vault is empty, the
-home screen shows “Your vault is empty”, with **New secret** and **Importer…**.
-
-![Home screen of the unlocked vault: Good morning, Get started block and favourites](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Home screen of the unlocked vault: Good morning, Get started block and favourites](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
-
-The window has three parts:
-
-- **at the top**: the “Filter the list” search (**Ctrl K** for the palette),
-  the **New secret** button, the vault status and **Lock**;
-- **on the left**: “Vault” (**Home**, **All secrets**,
-  **Favorites**, **Trash**), “Lockers” with their folders, and “Tools”
-  (**Generator**, **Server**, **Settings**);
-- **in the centre**: the selected view, for example the list of secrets and the details of the
-  selected secret.
+A completed step disappears from the list. **Hide “Getting started”** removes the entry; this
+choice is kept on this workstation.
 
 ## Your first entry { #votre-premiere-entree }
 
-1. Click **New secret** (or ++ctrl+n++).
-2. Keep the **Password** type, enter a **Title**, the **Identifiant**
-   (*Username*) and the **Password** (or click **Generate**).
-3. In “Web addresses (one per line)”, enter the site address:
-   the browser extension will offer this login only on that exact site.
+1. Click **Add › Password** (or ++ctrl+n++).
+2. Enter a **Title** and the **Username**. Hirzla has already generated a password; type your own
+   if the account exists.
+3. In “Web addresses (one per line)”, enter the site's address: the browser extension will only
+   offer this login on that exact site.
 4. Click **Save**.
 
-The secret appears in **All secrets**. Its details offer **Copy the password** and **Copy the username**; the clipboard is cleared after 30
+The **Copy the password** button in the details copies it; the clipboard is cleared after 30
 seconds by default. Details in [Managing your secrets](secrets.md).
 
 ## Setting up locking { #regler-le-verrouillage }

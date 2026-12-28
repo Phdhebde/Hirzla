@@ -47,8 +47,8 @@ WebView2, la aplicación no se abre; la línea de comandos `hirzla` funciona de 
 La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra. La bóveda se crea en `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pantalla «Una sola contraseña que recordar» con los botones Crear mi bóveda y Ya tengo una bóveda](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Pantalla «Una sola contraseña que recordar» con los botones Crear mi bóveda y Ya tengo una bóveda](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 

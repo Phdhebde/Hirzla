@@ -31,13 +31,13 @@ et impose un nouveau mot de passe maître. Disponible depuis la version 1.0.0 (A
 
 ## Créer le kit
 
-Le parcours de création du coffre le propose à l'étape « Prévoyez l'oubli du mot de passe
-maître », avec **Créer le kit de recouvrement…** : 3 parts, dont 2 nécessaires.
+Une fois le coffre créé, la page **Kit de recouvrement** de la barre latérale le propose, avec
+**Créer le kit** : 3 parts, dont 2 nécessaires.
 
-![Étape Prévoyez l'oubli du mot de passe maître du premier lancement](../assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Étape Prévoyez l'oubli du mot de passe maître du premier lancement](../assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Page Kit de recouvrement avant sa création](../assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Page Kit de recouvrement avant sa création](../assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Pour choisir les nombres, ou si vous avez cliqué sur « Plus tard, depuis les réglages » :
+Pour choisir les nombres, ou si vous avez cliqué sur « Plus tard » :
 
 1. Ouvrez **Réglages › Sécurité › Kit de recouvrement**.
 2. Réglez **Parts à créer** (n) et **Parts nécessaires** (t).

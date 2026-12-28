@@ -23,8 +23,8 @@ einem Server `hirzlad`, den Ihre Organisation betreibt und der nichts lesen kann
 
 </div>
 
-![Hauptfenster von Hirzla: links die Liste der Geheimnisse, rechts die Karte eines versiegelten Passworts](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Hauptfenster von Hirzla: links die Liste der Geheimnisse, rechts die Karte eines versiegelten Passworts](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Persönliches Schließfach: Seitenleiste, Ordner und Geheimnisse in der Mitte, Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Persönliches Schließfach: Seitenleiste, Ordner und Geheimnisse in der Mitte, Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla in Kürze { #hirzla-en-bref }
 

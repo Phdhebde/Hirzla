@@ -23,8 +23,8 @@ Sua organizzazione ospita e che non può leggere nulla.</p>
 
 </div>
 
-![Finestra principale di Hirzla: l'elenco dei segreti a sinistra e la scheda di una password sigillata a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Finestra principale di Hirzla: l'elenco dei segreti a sinistra e la scheda di una password sigillata a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Armadietto personale: barra laterale, cartelle e segreti al centro, scheda di una password a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Armadietto personale: barra laterale, cartelle e segreti al centro, scheda di una password a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla in breve { #hirzla-en-bref }
 

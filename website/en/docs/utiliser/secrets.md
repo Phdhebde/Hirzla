@@ -1,22 +1,16 @@
 ---
 title: Managing your secrets
-description: "Create, copy, reveal and find your passwords in the Hirzla password manager: secret types, search, Ctrl+K palette, favourites, history and trash."
+description: "Create, copy, reveal, organise and find your passwords in Hirzla: types of secret, search, Ctrl+K actions, history and trash."
 ---
 
 # Managing your secrets
 
-!!! info "Since version 2.6.0"
+A secret is an entry in the vault: password, note, TOTP code, connection, SSH key, passkey,
+profile. It stays **sealed** (encrypted) until you reveal or copy it, and each change keeps the
+previous version. This page describes the desktop application in version 2.6.0.
 
-    The desktop application has a new layout: a sidebar shows the lockers, their folders, the trash
-    and the settings, and the details have a single main button. The screenshots and some of the
-    labels and shortcuts on this page still show the previous one.
-
-A secret is an entry in the vault: password, note, TOTP code, connection, SSH key, passkey. It
-stays **sealed** (encrypted) until you reveal or copy it, and each change keeps the previous
-version. This page describes the desktop application in version 2.3.0.
-
-![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![List of secrets on the left and details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Personal locker: sidebar, folders and secrets in the middle, details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Personal locker: sidebar, folders and secrets in the middle, details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Types of secret { #les-types-de-secrets }
 
@@ -34,29 +28,44 @@ are entered in the creation or edit form.
 
 ## Creating a secret { #creer-un-secret }
 
-1. Click **New secret**, or ++ctrl+n++.
-2. Choose the **Type**: **Password**, **Note**, **SSH connection**, **RDP connection**, **SSH key** or
-   **TOTP code**. The fields adapt to the type.
-3. Fill in the fields, then click **Save**.
+Click **Add**, at the top right, then choose:
 
-![New secret form: username, password with the generator open, TOTP, web addresses and tags](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![New secret form: username, password with the generator open, TOTP, web addresses and tags](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+| Choice | What it creates |
+| --- | --- |
+| Password (++ctrl+n++) | A password. It is also the way to a note or a TOTP code on its own. |
+| SSH, SFTP or RDP connection | A connection. See [SSH and RDP](connexions.md). |
+| SSH key | An SSH key, from its file. |
+| Profile | A person's contact details. See [Profiles](#profils). |
+| Shared locker | A shared locker, if the vault is connected to a server. See [Lockers and folders](casiers-et-dossiers.md). |
+| Import (++alt+i++) | The secrets of a file. See [Importing](importer.md). |
+
+![Add menu open: password, connection, SSH key, profile, import](/assets/captures/ajouter-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Add menu open: password, connection, SSH key, profile, import](/assets/captures/ajouter-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+
+For a password, the essentials are enough: title, username, password and web addresses. Hirzla
+offers a password it has already generated (“Generated for you. Type your own to replace it.”). The
+**Add a note, an SSH key, a connection…** link shows the choice of type and the other fields.
+Finish with **Save**.
+
+![New secret form: title, username, generated password and web addresses](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![New secret form: title, username, generated password and web addresses](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 The fields of a **password**:
 
 | Field | Purpose |
 | --- | --- |
-| Title | Required. This is the name shown in the list. |
+| Title | Required. This is the name shown in the list. A web address pasted here also fills in the addresses. |
 | Locker | Appears only if you can write to several lockers. |
 | Username | The account's user name or email address. |
 | Password | **Show** displays what you type; **Generate** opens the generator below the field. |
-| Double authentification (TOTP) (*Two-factor authentication (TOTP)*) | The `otpauth://totp/…` address or the base32 key given by the site. |
-| Adresses web (une par ligne) (*Web addresses (one per line)*) | The sites where the extension will offer this login. |
-| Étiquettes (séparées par des virgules) (*Tags (comma-separated)*) | Words to classify and find the secret. |
+| Web addresses (one per line) | The sites where the extension will offer this login. |
+| Two-factor authentication (TOTP) | The `otpauth://totp/…` address or the base32 key given by the site. |
+| Tags (separated by commas) | Words to classify and find the secret. |
 | Notes | Free text, sealed like the password. |
-| Favori | Adds the secret to the favourites. |
+| Favorite | Adds the secret to the favourites. |
 
-Below the password field, **Generate** offers a value drawn according to a profile (“Default”, “Long term, 256 bits”…) with its entropy: **Another value** draws a new one, **Use** puts it in the field. See
+**Generate** offers a value drawn according to a profile (“Default”, “Long term, 256 bits”…) with
+its entropy: **Another value** draws a new one, **Use** puts it in the field. See
 [Generator](generateur.md).
 
 ### Several usernames for one account { #plusieurs-identifiants }
@@ -102,43 +111,45 @@ them into account. Addresses and tags can be edited since version 1.2.0.
 
 ## Secret details { #la-fiche-dun-secret }
 
-Click a secret in the list to open its details. At the top are the type, locker and folder, then
-the title. On the right:
+Choose a secret in the list: its details appear on the right. Below the title, the secret's
+location can be clicked, then come the buttons:
 
-- the **Add to favorites** / **Remove from favorites** star;
+- the main button copies what you came for: **Copy the password** for a password, **Copy the TOTP
+  code**, **Copy the content** for a note, **Copy the public key** for an SSH key. When a password
+  also has a TOTP code, the button offers that code right after the password has been copied;
+- **Open the website** opens the secret's first address in the system browser;
 - **Edit**;
-- the **⋯** menu (“More actions”): **Move…** (if the locker has
-  folders), **History**, **Move to trash**.
+- **More** opens the menu of other actions: copy another field, **Add to favorites**, **Move…**,
+  **Version history**, **Type into an application…** when the system allows it (see
+  [Auto-type](saisie-automatique.md)), **Move to trash**. Right-clicking the secret in the list
+  opens the same menu.
 
-Below the title are the type's most frequent actions: **Copy the password**, **Copy the username**, **Copy the TOTP code**, **Copy the content** (note) or **Copy the public key** (SSH key), and **Type into an application…** when the system
-allows it (see [Auto-type](saisie-automatique.md)).
+![More menu of a secret's details, with each action and its shortcut](/assets/captures/menu-de-la-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![More menu of a secret's details, with each action and its shortcut](/assets/captures/menu-de-la-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ### Revealing a field { #reveler-un-champ }
 
-A secret field shows dots and the status “Sealed”. The eye-shaped button (“Reveal: password”) unseals it: the status changes to “Unsealed” and a
-“Hidden in 15 s” countdown appears. The field hides itself at the end of the
-delay, which can be set in **Settings › General › Display** (5,
-10, 15 or 30 seconds). The same button (“Hide: password”) closes it
+A secret field shows dots and the status “Sealed”. Click **Reveal**: the status changes to
+“Unsealed” and a “Hidden in 15 s” countdown appears. The field hides itself at the end of the
+delay, which can be set in **Settings › General** (5, 10, 15 or 30 seconds). **Hide** closes it
 immediately.
 
-![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Details of an unsealed password, with the “Hidden in 15 s” countdown](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ### Copying, and the clipboard { #copier-et-le-presse-papiers }
 
-Each field has its own copy button (“Copy: password”). The application
-announces, for example: “Mot de passe copié. Le presse-papiers sera effacé dans 30 s.” (*Password
-copied. The clipboard will be cleared in 30 s.*).
+Each row of the details has its own **Copy** button. Double-clicking a secret in the list, or
+pressing ++enter++, does the same as the main button.
 
 - The value goes from the core to the clipboard without passing through the application page.
-- It is marked to stay out of the clipboard history and its cloud synchronisation (Windows), or
-  as concealed content (macOS).
+- It is marked to stay out of the clipboard history and its cloud synchronisation (Windows), or as
+  concealed content (macOS).
 - It is cleared after the delay, **only if** the clipboard still contains it: anything you copied
-  in the meantime is left alone. It is also cleared when the vault locks and when you quit
-  Hirzla.
+  in the meantime is left alone. It is also cleared when the vault locks and when you quit Hirzla.
 
-The delay is set in **Settings › Security › Vault**: 10, 20, 30,
-60, 120 or 300 seconds, 30 by default.
+The delay is set in **Settings › Security**: 10, 15, 20 or 30 seconds, 1, 2 or 5 minutes, 30
+seconds by default.
 
 ## Editing a secret { #modifier-un-secret }
 
@@ -147,92 +158,89 @@ addresses and tags. Sealed values (password, TOTP, notes) are not displayed agai
 
 - leave the field empty to keep the current value;
 - enter a new value to replace it;
-- tick **Clear the current password**, **Remove the current TOTP** or **Clear the current notes** to delete it.
+- tick **Clear the current password**, **Remove the current TOTP** or **Clear the current notes**
+  to delete it.
 
 SSH keys and passkeys cannot be edited: the **Edit** button does not appear.
 
 ## Finding a secret { #retrouver-un-secret }
 
-### List and filters { #liste-et-filtres }
-
-**All secrets** lists the vault's active secrets. Above the list, the chips
-filter by type: **All**, **Passwords** (TOTP codes included), **SSH keys**, **Connections**, **Notes**. Passkeys only appear under
-**All**.
-
-With the keyboard: ++arrow-up++ and ++arrow-down++ move through the list, ++home++ and ++end++ go
-to the first and last, ++enter++ moves to the details.
-
-Double-clicking a secret in the list opens its site in the system browser: the secret's first
-`http` or `https` address. Without an address, the application says so (“This secret has no web
-address to open.”).
-
-In the details, each site under **Sites** is a link: a click opens, in the same browser, the
-secret's first address on that site.
-
 ### Search { #recherche }
 
-Type in “Filter the list”, at the top of the window, or press ++ctrl+f++. The
-core searches the title, username, addresses and tags, across the whole vault, readable shared
-lockers included. The content of notes and passwords is not searched.
+Just type: wherever you are in the list, the text goes into the search at the top of the window.
+++ctrl+f++ also puts the cursor there. The core searches the title, username, addresses and tags,
+across the whole vault, readable shared lockers included. The content of notes and passwords is not
+searched.
 
-++escape++ clears the search; ++arrow-down++ moves to the list. Typing from another view shows the
-filtered list.
+Lockers and folders whose name matches appear too, as do the secrets of the other unlocked vaults.
+In the trash, the search covers the trash only. ++escape++ clears it.
 
-![Search for “routeur”: a single secret found, its details on the right](/assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Search for “routeur”: a single secret found, its details on the right](/assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Search for “routeur”: a single secret found, its details on the right](/assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Search for “routeur”: a single secret found, its details on the right](/assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-### Ctrl+K palette { #palette-ctrlk }
+### List and filters { #liste-et-filtres }
 
-The “Search for a secret or an action” palette takes you
-straight to a secret or a command:
+**All secrets** lists the vault's active secrets. A locker first shows its folders, then the
+secrets stored directly in that place. The “All types” menu above the list keeps a single type.
 
-1. Press ++ctrl+k++ (++cmd+k++ on macOS), or click the **Ctrl K** key in the search bar.
-2. Type a few letters. The results are grouped: “Favorites” (before you type
-   anything), “Secrets”, the secrets of the **other unlocked vaults** (“Vault ‘alias’”), then “Actions”.
-3. ++enter++ opens the secret; ++ctrl+enter++ copies its password; ++arrow-up++ and
-   ++arrow-down++ select; ++escape++ closes.
-
-Choosing a secret from another vault switches to that vault's tab. The actions offered: “Nouveau
-secret”, “Home”, “Import secrets”, “Password generator”, “Server”, “Settings”, “Lock the vault”.
-
-![Ctrl+K palette open with “ma” typed, showing the list of secrets](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Ctrl+K palette open with “ma” typed, showing the list of secrets](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+++arrow-up++ and ++arrow-down++ move through the list, ++arrow-right++ enters a folder,
+++arrow-left++ leaves it.
 
 ### Favourites { #favoris }
 
-Click the star on the details, or tick **Favori** in the form. Favourites are gathered under
-**Favorites**, on the left, on the home screen and at the top of the palette.
+**Add to favorites**, in the **More** menu (++ctrl+d++), marks the secret with a star. Favourites
+are gathered under **Favorites**, in the sidebar.
+
+### All actions: Ctrl+K { #toutes-les-actions-ctrlk }
+
+++ctrl+k++ shows everything you can do with the chosen secret or folder, with the shortcuts, then
+the general actions. Type to filter, ++enter++ to run. **Assign a shortcut…** gives that secret or
+folder a shortcut of its own. See [Keyboard shortcuts](raccourcis.md).
+
+## Moving a secret { #deplacer-un-secret }
+
+1. In the **More** menu, choose **Move…** (++ctrl+shift+m++).
+2. Search for a locker or a folder by name, or choose it in the list. **New folder** creates one
+   without leaving the window.
+3. Check the destination shown, then click **Move**.
+
+If the destination changes who can read the secret, the window names the people who gain or lose
+access, and the button becomes **Share and move** when other people gain access. A secret with an
+attached file cannot change locker. See [Lockers and folders](casiers-et-dossiers.md).
+
+![Move window: search for “infra”, folder found and destination shown](/assets/captures/deplacer-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Move window: search for “infra”, folder found and destination shown](/assets/captures/deplacer-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+
+To act on several secrets, open a locker and click **Select**, tick them, then **Move…** or **Move
+to trash**. **Finish** leaves this mode.
 
 ## History and restoring { #historique-et-restauration }
 
 Each change keeps the previous version.
 
-1. On the details, open the **⋯** menu, then **History**.
-2. The “History of ‘…’” dialog lists the versions, most recent first, with
-   their date and the fields changed (“Changed: password”).
-3. For each version, **Révéler** (*Reveal*) and **Copy** give access to its old values.
-4. **Restore this version** makes it the current state of the secret,
-   after confirmation.
+1. In the **More** menu, choose **Version history** (++ctrl+shift+h++).
+2. The page lists the versions on the left, most recent first, with their date. Choose one: its
+   changed fields are marked.
+3. Reveal or copy its old values with the buttons of each field.
+4. **Restore this version** makes it the current state of the secret, after confirmation.
 
-Restoring a version creates a new version: nothing is deleted, and the previous version stays in
+Restoring a version creates a new version: nothing is deleted, and the version before it stays in
 the history.
 
-![History dialog of a secret, with its versions and the Restore this version button](/assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![History dialog of a secret, with its versions and the Restore this version button](/assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![History page of a secret: versions on the left, chosen version on the right and the Restore this version button](/assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![History page of a secret: versions on the left, chosen version on the right and the Restore this version button](/assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Bin { #corbeille }
+## Trash { #corbeille }
 
-- **Move to trash**: **⋯** menu on the details. The secret leaves the list and goes to
-  **Trash**, on the left.
-- **Restore**: in the trash, open the secret and click **Restore**. It returns to the
-  list.
-- **Delete permanently**: in the trash, **⋯** menu. This action cannot
-  be undone.
+- **Move to trash**: last choice of the **More** menu, or ++ctrl+backspace++. The secret leaves the
+  list. **Undo**, in the message shown, or ++ctrl+z++ puts it back.
+- **Put back in the vault**: open **Trash** in the sidebar, choose the secret and click this button.
+- **Delete permanently**: in the trash, **More** menu. This action cannot be undone.
 
 Deleting a folder also sends the secrets it contains to the trash. The trash does not empty itself.
 
-![Bin with a secret and its Restore button](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bin with a secret and its Restore button](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Trash with a secret and its Put back in the vault button](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Trash with a secret and its Put back in the vault button](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Attached files { #fichiers-joints }
 

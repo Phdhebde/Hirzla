@@ -79,8 +79,8 @@ par le paquet.
 L'application démarre le noyau, puis affiche l'écran **Bienvenue dans Hirzla**. Cliquez sur
 **Créer mon coffre** et choisissez votre mot de passe maître.
 
-![Étape « Choisissez votre mot de passe maître » de la création du coffre, avec les critères « Au moins 12 caractères » et « Les deux saisies sont identiques »](../assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Étape « Choisissez votre mot de passe maître » de la création du coffre, avec les critères « Au moins 12 caractères » et « Les deux saisies sont identiques »](../assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Étape 1 sur 2 : écran « Choisissez votre mot de passe maître »](../assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Étape 1 sur 2 : écran « Choisissez votre mot de passe maître »](../assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 La suite est décrite dans [Premiers pas](../utiliser/index.md).
 

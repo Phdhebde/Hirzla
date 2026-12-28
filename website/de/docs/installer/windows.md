@@ -49,8 +49,8 @@ Die Anwendung startet den Kern und zeigt dann den Bildschirm **Willkommen bei Hi
 und wählen Sie Ihr Master-Passwort. Der Tresor wird unter `%APPDATA%\Hirzla\coffre.hirzla`
 angelegt.
 
-![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 

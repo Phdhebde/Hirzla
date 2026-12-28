@@ -48,8 +48,8 @@ L'application démarre le noyau, puis affiche l'écran **Bienvenue dans Hirzla**
 **Créer mon coffre** et choisissez votre mot de passe maître. Le coffre est créé dans
 `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Écran « Un seul mot de passe à retenir » avec les boutons Créer mon coffre et J'ai déjà un coffre](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Écran « Un seul mot de passe à retenir » avec les boutons Créer mon coffre et J'ai déjà un coffre](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 La suite est décrite dans [Premiers pas](../utiliser/index.md).
 
