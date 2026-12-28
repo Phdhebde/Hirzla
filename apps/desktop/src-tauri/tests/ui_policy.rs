@@ -285,3 +285,45 @@ fn the_executable_name_is_in_the_core_allow_list() {
     let exe = Path::new(env!("CARGO_BIN_EXE_hirzla-desktop"));
     assert_eq!(exe.file_stem().unwrap(), "hirzla-desktop");
 }
+
+/// ADR 0105 § 5: the system shortcut stays in this application, and its `unsafe` with it.
+/// The core, which holds the keys, never links `global-hotkey`.
+#[test]
+fn the_core_never_links_the_system_shortcut() {
+    let lock = fs::read_to_string(repo().join("Cargo.lock")).unwrap();
+    // Name of each package, and the names of what it depends on (every version together).
+    let mut graph: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+    for package in lock.split("[[package]]").skip(1) {
+        let name = quoted(package).swap_remove(0);
+        let needs = package
+            .split("dependencies = [")
+            .nth(1)
+            .map(|d| quoted(d.split(']').next().unwrap()))
+            .unwrap_or_default();
+        graph.entry(name).or_default().extend(
+            needs
+                .iter()
+                .map(|d| d.split(' ').next().unwrap().to_owned()),
+        );
+    }
+    let reached = |from: &str| {
+        let mut seen = std::collections::BTreeSet::from([from.to_owned()]);
+        let mut left = vec![from.to_owned()];
+        while let Some(next) = left.pop() {
+            for d in &graph[&next] {
+                if seen.insert(d.clone()) {
+                    left.push(d.clone());
+                }
+            }
+        }
+        seen
+    };
+    assert!(reached("hirzla-desktop").contains("global-hotkey"));
+    for crate_name in ["hirzla-core", "hirzla-cli", "hirzla-native-host"] {
+        let seen = reached(crate_name);
+        assert!(seen.len() > 20, "the parser found too few dependencies");
+        assert!(!seen.contains("global-hotkey"), "{crate_name}");
+    }
+    // Never through the Tauri plugin, whose commands the web view could call.
+    assert!(!graph.contains_key("tauri-plugin-global-shortcut"));
+}

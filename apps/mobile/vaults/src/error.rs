@@ -27,6 +27,9 @@ pub enum MobileError {
     /// A server mode request was refused.
     #[error("server mode refused")]
     Server(ServerCode),
+    /// A move to another locker was refused (`docs/api-locale.md` § 30).
+    #[error("transfer refused")]
+    Transfer(ServerCode),
     /// The enrolment of this phone was refused (`docs/api-locale.md` § 15.11).
     #[error("enrolment refused")]
     Enrolment(ServerCode),
@@ -114,7 +117,9 @@ impl MobileError {
             MobileError::CoreNotRunning => "core",
             MobileError::Refused(r) => r.code.name(),
             MobileError::Method(..) => "method",
-            MobileError::Server(c) | MobileError::Enrolment(c) => c.name(),
+            MobileError::Server(c) | MobileError::Transfer(c) | MobileError::Enrolment(c) => {
+                c.name()
+            }
             MobileError::Org(r) => r.code(),
             MobileError::NoFingerprint => "fingerprint",
             MobileError::Invalid(_)
@@ -141,6 +146,7 @@ impl MobileError {
             MobileError::Refused(r) => messages::refusal(r),
             MobileError::Method(c, wait) => messages::method(*c, *wait),
             MobileError::Server(c) => messages::server(*c),
+            MobileError::Transfer(c) => messages::transfer(Some(*c)),
             MobileError::Enrolment(c) => messages::enrolment(*c),
             MobileError::Org(r) => r.message(),
             MobileError::NoFingerprint => i18n::t("error.fingerprint"),

@@ -39,6 +39,7 @@ fn list(core: &Mutex<Core>) -> (Vec<ListEntry>, Vec<(Id16, String)>) {
     match core.lock().unwrap().handle(Request::List {
         query: None,
         include_trash: false,
+        logins: false,
     }) {
         Ok(Reply::List { entries, lockers }) => (
             entries,

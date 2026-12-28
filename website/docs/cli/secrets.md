@@ -31,16 +31,18 @@ début de son identifiant, 4 chiffres hexadécimaux au moins.
 Liste les secrets, sans leur valeur.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Option | Valeur | Défaut | Effet |
 | --- | --- | --- | --- |
 | `RECHERCHE` | texte | aucune | Ne garde que les secrets qui correspondent. |
 | `--corbeille` | aucune | absente | Inclut les secrets de la corbeille. |
+| `--casier` | casier | tous | Ne liste que ce casier (nom ou début de l'identifiant). Depuis 2.6.0. |
 
 Chaque ligne donne l'identifiant (8 chiffres hexadécimaux), le type, le titre et l'identifiant
-de connexion.
+de connexion. Si la recherche a trouvé un autre identifiant du secret, c'est lui qui est affiché
+(depuis 2.6.0).
 
 ```sh
 hirzla ls messagerie
@@ -65,6 +67,9 @@ hirzla get NOM | --id ID [--champ CHAMP] [--stdout]
 hirzla get Messagerie --champ identifiant
 ```
 
+Champs : `titre`, `identifiant`, `mot-de-passe`, `notes`, et `identifiants` pour tous les
+identifiants du compte, un par ligne, le principal en premier (depuis 2.6.0).
+
 ### `set`
 
 Crée le secret NOM, ou modifie le secret actif de même titre. La valeur est demandée deux fois
@@ -73,6 +78,7 @@ au terminal, ou lue sur la première ligne de l'entrée standard.
 ```text
 hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer [LONGUEUR]]
                [--casier CASIER] [--retirer-url URL]… [--retirer-tag T]…
+               [--autre-identifiant U]… [--retirer-identifiant U]…
 ```
 
 | Option | Valeur | Défaut | Effet |
@@ -85,8 +91,10 @@ hirzla set NOM [--identifiant U] [--url URL]… [--tag T]… [--note] [--generer
 | `--casier` | casier | casier personnel | Casier où créer le secret. Limite aussi à ce casier la recherche d'un secret existant. |
 | `--retirer-url` | adresse, répétable | aucune | Secret existant : retire une adresse. Depuis 1.2.0. |
 | `--retirer-tag` | texte, répétable | aucune | Secret existant : retire une étiquette. Depuis 1.2.0. |
+| `--autre-identifiant` | texte, répétable | aucun | Secret existant : ajoute un identifiant du même compte (mail, téléphone…), 8 au plus. Depuis 2.6.0. |
+| `--retirer-identifiant` | texte, répétable | aucun | Secret existant : retire un de ces identifiants. Depuis 2.6.0. |
 
-Sur un secret existant, si vous ne donnez que des adresses ou des étiquettes (sans
+Sur un secret existant, si vous ne donnez que des adresses, des étiquettes ou d'autres identifiants (sans
 `--identifiant` ni `--generer`), la valeur n'est pas redemandée.
 
 Réponse : « Secret créé. », « Secret modifié. » ou « Rien à modifier. »
@@ -336,6 +344,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profils { #profils }
+
+Un profil garde les coordonnées d'une personne. Voir [Profils](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [options d'ajout] [--titre T] [--effacer CHAMP]…
+```
+
+Une adresse sur plusieurs lignes répète `--adresse`. `--pays` attend un code de deux lettres. `modifier`
+accepte les options d'ajout sauf `--casier` et `--tag` ; `--effacer` prend le nom d'une option sans ses
+tirets, ou `notes`. `profil voir` n'affiche pas les notes. `get --champ` délivre une coordonnée sous ce
+même nom.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Casiers et dossiers
 
 Un secret appartient à un casier (votre casier personnel `Personnel`, ou un casier partagé en
@@ -388,6 +421,27 @@ dans « … ». »
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Avec `--casier` (depuis 2.6.0), le secret passe dans un **autre casier** du même coffre :
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Option | Valeur | Défaut | Effet |
+| --- | --- | --- | --- |
+| `DOSSIER` | chemin | racine | Dossier du casier d'arrivée. |
+| `--casier` | casier | aucun | Casier d'arrivée (nom ou début de l'identifiant). |
+| `--oui` | aucune | absente | Confirme d'avance le partage ; nécessaire hors terminal. |
+
+Vers un casier partagé, la commande nomme les membres qui pourront lire le secret et demande une
+confirmation. L'original va à la corbeille de son casier, avec ses anciennes versions. Voir
+[Déplacer un secret vers un autre casier](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importer et exporter

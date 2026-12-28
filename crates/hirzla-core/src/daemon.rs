@@ -32,6 +32,7 @@ use crate::methods::proto::{MethodCode, MethodReply, MethodRequest, METHOD_OPS};
 use crate::methods::service::{run_gesture, MethodRefusal, Prepared};
 use crate::org::proto::{OrgReply, OrgRequest, ORG_OPS};
 use crate::passkey::proto::{PasskeyCode, PasskeyReply, PasskeyRequest, PASSKEY_OPS};
+use crate::profiles::proto::{ProfileReply, ProfileRequest, PROFILE_OPS};
 use crate::proto::{
     peek_op, read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Op, Reply, Request,
 };
@@ -42,6 +43,7 @@ use crate::selfmode::service::SelfRefusal;
 use crate::server_mode::proto::{is_server_op, ServerCode, ServerReply, ServerRequest};
 use crate::service::{vault_file_refusal, Config, Core};
 use crate::totp::proto::{TotpReply, TotpRequest, TOTP_OPS};
+use crate::transfer::proto::{TransferReply, TransferRequest, TRANSFER_OPS};
 use crate::transport::{Connection, Endpoint, Listener};
 
 /// Most connections served at once.
@@ -884,6 +886,14 @@ family!(
     ErrorCode::Unauthorized
 );
 family!(
+    Profiles,
+    ProfileRequest,
+    ProfileReply,
+    ErrorCode,
+    ProfileRequest,
+    ErrorCode::Unauthorized
+);
+family!(
     Totp,
     TotpRequest,
     TotpReply,
@@ -907,6 +917,41 @@ family!(
     OrgRequest,
     ServerCode::General(ErrorCode::Unauthorized)
 );
+/// Moves to another locker (`docs/api-locale.md` § 30).
+struct Transfers;
+
+impl Family for Transfers {
+    type Request = TransferRequest;
+    type Reply = TransferReply;
+    type Refusal = ServerCode;
+
+    fn decode(frame: &[u8]) -> Decoded<Self> {
+        TransferRequest::decode(frame)
+            .map(|(id, r)| (id, 0, r))
+            .map_err(|(id, c)| (id, 0, c))
+    }
+
+    fn unauthorized(log: &Log, request: &TransferRequest) -> ServerCode {
+        let code = ServerCode::General(ErrorCode::Unauthorized);
+        log.record(Event::TransferRequest {
+            op: request.op(),
+            result: code.name(),
+            moved: 0,
+            kept: 0,
+            refused: 0,
+        });
+        code
+    }
+
+    fn encode(
+        _: u64,
+        id: u64,
+        result: &Result<TransferReply, ServerCode>,
+    ) -> Result<Zeroizing<Vec<u8>>, ErrorCode> {
+        TransferReply::encode(id, result)
+    }
+}
+
 family!(
     Folders,
     FolderRequest,
@@ -1127,6 +1172,9 @@ fn serve_families(
         o if CONNECTION_OPS.contains(&o) => {
             serve_family::<Connections>(c, log, frame, full, |r| lock().handle_connection(r))
         }
+        o if PROFILE_OPS.contains(&o) => {
+            serve_family::<Profiles>(c, log, frame, full, |r| lock().handle_profile(r))
+        }
         o if TOTP_OPS.contains(&o) => {
             serve_family::<Totp>(c, log, frame, full, |r| lock().handle_totp(r))
         }
@@ -1143,6 +1191,9 @@ fn serve_families(
         }
         o if FOLDER_OPS.contains(&o) => {
             serve_family::<Folders>(c, log, frame, full, |r| lock().handle_folder(r))
+        }
+        o if TRANSFER_OPS.contains(&o) => {
+            serve_family::<Transfers>(c, log, frame, full, |r| lock().handle_transfer(r))
         }
         o if is_server_op(o) => {
             serve_family::<Server>(c, log, frame, full, |r| lock().handle_server(r))

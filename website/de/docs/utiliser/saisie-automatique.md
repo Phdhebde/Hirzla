@@ -20,12 +20,27 @@ X11-Sitzung**.
 | Windows | Ja |
 | Linux, X11-Sitzung | Ja, wenn der X-Server die Erweiterung XTEST hat |
 | Linux, Wayland-Sitzung | Nein, auch nicht mit XWayland: Eine Wayland-Sitzung verbirgt ihre Fenster vor X-Programmen |
-| macOS | Nein |
+| macOS | Nächste Version, mit Ihrer Zustimmung, nach der macOS fragt |
 
 Auf einem nicht unterstützten System erscheint die Schaltfläche **In eine Anwendung eingeben…** nicht in der Detailansicht des Geheimnisses.
 
-!!! warning "Noch nicht verfügbar"
-    Spezifiziert (ADR 0072), aber noch nicht programmiert: Auto-Type unter macOS.
+!!! info "Nächste Version"
+    **macOS**: Hirzla schreibt den Wert in das Feld, ohne den Weg über die Tastatur. Ein Passwort
+    kommt nur in ein Passwortfeld; gibt es keines, wird nichts eingegeben. Beim ersten Mal fragt
+    macOS, ob Hirzla auf die Anwendung zugreifen darf: ab macOS 27.3 nur für diese, davor für
+    alle. Stimmen Sie zu und beginnen Sie erneut. Die Zustimmung entziehen Sie unter
+    **Systemeinstellungen › Datenschutz & Sicherheit**. Ein Terminal nimmt nur Tasten an, die
+    macOS ablehnen kann: Kopieren Sie dann den Wert.
+
+    **Browser**: Die Warnung erscheint immer, und das Kästchen „Nicht mehr warnen“ wird nicht
+    angeboten, denn Hirzla sieht den Browser, nicht die Adresse der Website. Prüfen Sie diese
+    vor der Eingabe. Die Erweiterung prüft die Adresse: Verwenden Sie für eine Website lieber
+    sie.
+
+    **Schnellsuche**: **Ausfüllen** (++ctrl+enter++, ++cmd+enter++ unter macOS) gibt den
+    Benutzernamen und das Passwort in das Fenster ein, in dem Sie waren. Wählen Sie bei
+    einer Seite in zwei Schritten in der Warnung den Benutzernamen, bestätigen Sie selbst und
+    beginnen Sie dann mit dem Passwort erneut.
 
 ## In eine Anwendung eingeben { #saisir-dans-une-application }
 

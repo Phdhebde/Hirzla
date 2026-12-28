@@ -19,7 +19,36 @@ scellée dans le coffre : seul le code s'affiche. Disponible depuis la version 1
    **Enregistrer**.
 4. Donnez au site le code affiché sur la fiche pour terminer l'activation.
 
-Hirzla ne lit pas les QR codes : utilisez toujours la saisie manuelle.
+Sur un ordinateur, Hirzla ne lit pas les QR codes : utilisez la saisie manuelle.
+
+## Lire le QR code avec un téléphone Android { #lire-le-qr-code-avec-android }
+
+Cette fonction arrive avec la version qui suit la 2.5.0.
+
+1. Ouvrez l'appareil photo du téléphone et visez le QR code affiché sur l'ordinateur.
+2. Touchez le lien proposé, puis choisissez **Hirzla**. Si une autre application
+   d'authentification est installée, Android demande laquelle ouvrir.
+3. Ouvrez votre coffre, puis choisissez l'identifiant qui reçoit le code, ou **Créer un nouveau
+   secret**.
+4. Donnez au site le code affiché pour terminer l'activation.
+
+Hirzla oublie le QR code après deux minutes s'il n'a pas servi. Si l'identifiant a déjà un code,
+Hirzla demande avant de le remplacer. Les approbations par notification de Microsoft Authenticator
+ne sont pas des codes TOTP : Hirzla ne les reprend pas.
+
+## Reprendre les codes de Google Authenticator { #reprendre-google-authenticator }
+
+Sur Android, avec la version qui suit la 2.5.0.
+
+1. Dans Google Authenticator, exportez vos comptes : l'application affiche un ou plusieurs QR codes.
+2. Lisez chaque QR code avec l'appareil photo du téléphone où se trouve Hirzla, puis choisissez
+   **Hirzla**. Un téléphone ne peut pas viser son propre écran : affichez le QR code sur un autre.
+3. Touchez chaque compte pour choisir son secret, ou **Tout créer** pour un nouveau secret par compte restant.
+
+!!! warning "Un QR d'export contient toutes vos clés"
+    Si vous en faites une capture, ne l'envoyez ni par messagerie ni vers une photothèque en ligne,
+    et effacez-la ensuite, corbeille comprise. Gardez Google Authenticator jusqu'à ce que chaque
+    code de Hirzla ait été accepté une fois.
 
 ## Créer un code TOTP seul
 

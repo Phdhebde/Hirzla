@@ -12,7 +12,7 @@ Present in the published files since version 1.0.0 (the release notes announce i
 
 ## Storing an SSH key { #ranger-une-cle-ssh }
 
-1. Click **New secret**, type **SSH key**.
+1. Click **Add**, then **SSH key**.
 2. Enter a **Title**.
 3. “Private key file”: click **Choose…** and select your
    key (OpenSSH format, which starts with `-----BEGIN OPENSSH PRIVATE KEY-----`).
@@ -35,7 +35,8 @@ The details of an SSH key show the “Public key” (**Copy the public key** but
 
 ## Creating an SSH connection { #creer-une-connexion-ssh }
 
-1. Click **New secret**, type **SSH connection**.
+1. Click **Add**, then **SSH, SFTP or RDP connection**. SFTP runs over SSH: the same connection
+   serves both.
 2. Fill in:
 
     | Field | Content |
@@ -44,6 +45,7 @@ The details of an SSH key show the “Public key” (**Copy the public key** but
     | Hôte (nom ou adresse) (*Host (name or address)*) | Required: machine name or IP address |
     | Port | Optional, from 1 to 65535; 22 by default |
     | Username | The account on the machine |
+    | Connect with | Password, SSH key or both: only the fields you need are shown |
     | Password | Optional; **Generate** draws one |
     | SSH key from the vault | An SSH key already stored in the vault |
     | Rebond (connexion SSH par laquelle passer) (*Jump host (SSH connection to go through)*) | Another SSH connection that acts as a bastion |
@@ -109,6 +111,9 @@ hand the password to the RDP client. To connect:
    the client window;
 2. compare the fingerprint shown by your client with the one on the details;
 3. for key-based connections, use your own key file.
+
+The details of an SSH connection give the `ssh` and `sftp` commands ready to use, each with its
+**Copy** button: paste it into your terminal. It contains neither the password nor the key.
 
 From the command line, `hirzla connexion voir NOM` displays the corresponding `ssh` command
 (`ssh -p PORT -J REBOND identifiant@hôte`), to be copied.

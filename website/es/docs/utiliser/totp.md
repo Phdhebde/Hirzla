@@ -17,7 +17,35 @@ sellada en la bóveda: solo se muestra el código. Disponible desde la versión 
 3. Pegue la clave o la dirección en **Autenticación en dos pasos (TOTP)** y haga clic en **Guardar**.
 4. Dé al sitio el código que aparece en la ficha para terminar la activación.
 
-Hirzla no lee códigos QR: use siempre la introducción manual.
+En un ordenador, Hirzla no lee códigos QR: use la introducción manual.
+
+## Leer el código QR con un teléfono Android { #lire-le-qr-code-avec-android }
+
+Esta función llega con la versión siguiente a la 2.5.0.
+
+1. Abra la cámara del teléfono y apunte al código QR que muestra el ordenador.
+2. Toque el enlace propuesto y elija **Hirzla**. Si hay otra aplicación de autenticación
+   instalada, Android pregunta cuál abrir.
+3. Abra su bóveda y elija el inicio de sesión que recibe el código, o **Crear un secreto nuevo**.
+4. Dé al sitio el código mostrado para terminar la activación.
+
+Hirzla olvida el código QR a los dos minutos si no se ha usado. Si el inicio de sesión ya tiene un
+código, Hirzla pregunta antes de reemplazarlo. Las aprobaciones por notificación de Microsoft
+Authenticator no son códigos TOTP: Hirzla no las sustituye.
+
+## Traer los códigos de Google Authenticator { #reprendre-google-authenticator }
+
+En Android, con la versión siguiente a la 2.5.0.
+
+1. En Google Authenticator, exporte sus cuentas: la aplicación muestra uno o varios códigos QR.
+2. Lea cada código QR con la cámara del teléfono que tiene Hirzla y elija **Hirzla**. Un teléfono
+   no puede apuntar a su propia pantalla: muestre el código QR en otra.
+3. Toque cada cuenta para elegir su secreto, o **Crear todos** para un secreto nuevo por cuenta restante.
+
+!!! warning "Un código QR de exportación contiene todas sus claves"
+    Si hace una captura, no la envíe por mensajería ni a una fototeca en línea, y bórrela después,
+    papelera incluida. Conserve Google Authenticator hasta que cada código de Hirzla haya sido
+    aceptado una vez.
 
 ## Crear un código TOTP independiente { #creer-un-code-totp-seul }
 

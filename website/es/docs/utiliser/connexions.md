@@ -13,7 +13,7 @@ versión lo anuncian con la 1.1.0).
 
 ## Guardar una clave SSH { #ranger-une-cle-ssh }
 
-1. Haga clic en **Nuevo secreto**, tipo **Clave SSH**.
+1. Haga clic en **Añadir** y luego en **Clave SSH**.
 2. Indique un **Título**.
 3. «Archivo de la clave privada»: haga clic en **Choisir…**
    (*Elegir…*) y seleccione su clave (formato OpenSSH, que empieza por
@@ -39,7 +39,8 @@ sellada.
 
 ## Crear una conexión SSH { #creer-une-connexion-ssh }
 
-1. Haga clic en **Nuevo secreto**, tipo **Conexión SSH**.
+1. Haga clic en **Añadir** y luego en **Conexión SSH, SFTP o RDP**. SFTP funciona sobre SSH: la
+   misma conexión sirve para ambos.
 2. Rellene:
 
     | Campo | Contenido |
@@ -48,6 +49,7 @@ sellada.
     | Hôte (nom ou adresse) (*Host, nombre o dirección*) | Obligatorio: nombre de la máquina o dirección IP |
     | Puerto | Opcional, de 1 a 65535; 22 de forma predeterminada |
     | Usuario | La cuenta en la máquina |
+    | Conectarse con | Contraseña, clave SSH o ambas: solo se muestran los campos necesarios |
     | Contraseña | Opcional; **Generar** crea una |
     | Clave SSH de la bóveda | Una clave SSH ya guardada en la bóveda |
     | Rebond (connexion SSH par laquelle passer) (*Host de salto, conexión SSH por la que pasar*) | Otra conexión SSH que hace de bastión |
@@ -117,6 +119,9 @@ la contraseña al cliente RDP. Para conectarse:
    ventana del cliente;
 2. compare la huella que muestra su cliente con la de la ficha;
 3. para una conexión con clave, use su propio archivo de clave.
+
+La ficha de una conexión SSH ofrece los comandos `ssh` y `sftp` listos para usar, cada uno con su
+botón **Copiar**: péguelo en su terminal. No contiene ni la contraseña ni la clave.
 
 En la línea de comandos, `hirzla connexion voir NOM` muestra el comando `ssh` correspondiente
 (`ssh -p PORT -J REBOND identifiant@hôte`), para copiarlo.

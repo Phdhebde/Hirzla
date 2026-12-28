@@ -104,6 +104,22 @@ ricollocarla.
 
 L'armadietto conta al massimo 2 048 cartelle, eliminate incluse.
 
+## Spostare un segreto in un altro armadietto { #deplacer-vers-un-autre-casier }
+
+Dalla 2.6.0. Su Android, apra il segreto, poi **Sposta…**: gli altri armadietti e le loro cartelle
+figurano sotto quelli dell'armadietto attuale. Dalla riga di comando: `hirzla mv NOM --casier CASIER`.
+
+- **Deve poter scrivere** in entrambi gli armadietti (ruolo Editor o superiore in uno condiviso).
+- **La condivisione è annunciata.** Prima di accettare, vede i membri che potranno leggere il segreto.
+- **L'originale va nel cestino** del suo armadietto, con la cronologia. I membri che l'hanno già letto
+  lo conoscono ancora: dopo aver tolto un segreto da un armadietto condiviso, lo cambi sul sito.
+- **Un file allegato** non può né entrare in un armadietto condiviso né uscirne: il segreto resta al
+  suo posto.
+- **La Sua organizzazione** può vietare di portare un segreto fuori da un armadietto condiviso (regola
+  di esportazione).
+- Verso un armadietto condiviso, il server deve essere raggiungibile. Se la copia non è confermata,
+  l'originale resta al suo posto.
+
 ## Da riga di comando { #en-ligne-de-commande }
 
 ```sh
@@ -113,6 +129,7 @@ hirzla dossier renommer Finances Banque
 hirzla dossier deplacer "Banque/Comptes" /    # / indica la radice
 hirzla dossier supprimer Banque               # chiede «oui»; --oui fuori dal terminale
 hirzla mv "Impots.gouv.fr" Banque             # archivia un segreto
+hirzla mv "Impots.gouv.fr" --casier Famille
 ```
 
 L'opzione `--casier CASIER` indica un armadietto diverso dall'armadietto personale. Vedere

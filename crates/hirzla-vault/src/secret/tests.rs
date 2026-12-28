@@ -600,9 +600,13 @@ fn concurrent_link_writes_merge_as_registers() {
 }
 
 #[test]
-fn connection_types_belong_to_format_version_2() {
+fn each_type_belongs_to_its_format_version() {
     for t in SecretType::ALL {
-        let expected = if t.is_connection() { 2 } else { 1 };
+        let expected = match t {
+            SecretType::Profile => 7,
+            t if t.is_connection() => 2,
+            _ => 1,
+        };
         assert_eq!(t.min_format_version(), expected);
     }
     assert_eq!(SecretType::SshConnection.default_port(), Some(22));
@@ -1106,6 +1110,7 @@ fn the_largest_secret_body_fits_the_item_budget_of_a_payload() {
         (SetKind::Tags, SetValue::Text(Zeroizing::new("t".into()))),
         (SetKind::Urls, SetValue::Text(Zeroizing::new("u".into()))),
         (SetKind::Apps, SetValue::App(app("a.b", 1))),
+        (SetKind::Logins, SetValue::Login(Login::new("a", Some("b")))),
         (SetKind::Attachments, attachment),
     ] {
         body.sets.insert(kind, full(value));
@@ -1127,6 +1132,740 @@ fn the_largest_secret_body_fits_the_item_budget_of_a_payload() {
     // A reader takes it: the bounds above are those of the decoder.
     assert!(SecretBody::from_value(&v).is_ok());
     let n = items(&v);
-    assert_eq!(n, 443_839);
-    assert!(n < MAX_PAYLOAD_ITEMS / 2);
+    assert_eq!(n, 550_341);
+    assert!(n < MAX_PAYLOAD_ITEMS / 3 * 2);
+}
+
+/// A value of the right form for a field, different for each field.
+fn sample(kind: Kind, f: Field) -> FieldValue {
+    let n = f as u64;
+    match kind {
+        Kind::Text(_) | Kind::Host | Kind::Login(_) => FieldValue::text(&format!("valeur-{n}")),
+        Kind::Bytes(_) => FieldValue::bytes(&[n.to_le_bytes()[0]; 16]),
+        Kind::Bool => FieldValue::Bool(true),
+        Kind::Uint | Kind::Port => FieldValue::Uint(n),
+        Kind::Alg => FieldValue::Alg(-7),
+        Kind::Totp => FieldValue::Totp(TotpConfig {
+            secret: Zeroizing::new(vec![5; 20]),
+            algorithm: 2,
+            digits: 8,
+            period: 60,
+            issuer: Some("Exemple".into()),
+        }),
+        Kind::Link => FieldValue::Link(SecretLink {
+            locker: [3; 16],
+            secret: [n.to_le_bytes()[0]; 16],
+        }),
+        Kind::HostKey => FieldValue::text(&format!("SHA256:{}", "a".repeat(43))),
+        Kind::Folder => FieldValue::Folder(Some([4; 16])),
+        Kind::Line(_) => FieldValue::text(&format!("valeur-{n}")),
+        Kind::Address(_) => FieldValue::text(&format!("ligne-{n}\nligne-2")),
+        Kind::Date => FieldValue::text("1988-02-29"),
+        Kind::Country => FieldValue::text("FR"),
+    }
+}
+
+/// A secret of type `t` with every field and every set the format allows, one tag removed
+/// and one custom field deleted.
+fn full(t: SecretType) -> SecretBody {
+    let set = Field::ALL
+        .into_iter()
+        .filter_map(|f| field_spec(t, f).map(|s| (f, sample(s.kind, f))))
+        .collect();
+    let mut add = Vec::new();
+    for k in SetKind::ALL {
+        match set_spec(t, k).map(|s| s.elem) {
+            Some(ElemKind::Text(_)) => {
+                for v in ["un", "deux", "un"] {
+                    add.push((k, SetValue::text(v)));
+                }
+            }
+            Some(ElemKind::Attachment) => add.push((
+                k,
+                SetValue::Attachment(AttachmentRef {
+                    id: [6; 16],
+                    key: Zeroizing::new([7; 32]),
+                    name: "plan.pdf".into(),
+                    media_type: "application/pdf".into(),
+                    size: 3,
+                    chunks: 1,
+                    digest: Some([8; 48]),
+                }),
+            )),
+            Some(ElemKind::App) => add.push((
+                k,
+                SetValue::App(AppLink {
+                    platform: AppPlatform::Android,
+                    id: "com.exemple.app".into(),
+                    fingerprint: [9; 32],
+                }),
+            )),
+            Some(ElemKind::Login) => {
+                for l in [
+                    Login::new("06 12 34 56 78", Some("téléphone")),
+                    Login::new("camille@exemple.org", None),
+                ] {
+                    add.push((k, SetValue::Login(l)));
+                }
+            }
+            None => {}
+        }
+    }
+    let custom = |label: &str| CustomField {
+        label: label.to_owned(),
+        value: Zeroizing::new("valeur perso".to_owned()),
+        sensitive: true,
+    };
+    let mut next = 0u8;
+    let base = apply_edit(
+        None,
+        [7; 16],
+        t,
+        Vec::new(),
+        SecretEdit {
+            set,
+            add,
+            set_custom: vec![(None, custom("gardé")), (None, custom("supprimé"))],
+            ..SecretEdit::default()
+        },
+        stamp(1),
+        dot(1),
+        || {
+            next += 1;
+            [next; 16]
+        },
+    )
+    .unwrap();
+    edited(
+        &base,
+        SecretEdit {
+            add: vec![(SetKind::Tags, SetValue::text("retirée"))],
+            remove_custom: vec![[2; 16]],
+            ..SecretEdit::default()
+        },
+        2,
+    )
+}
+
+fn edited(base: &SecretBody, edit: SecretEdit, l: u64) -> SecretBody {
+    apply_edit(
+        Some(base),
+        base.secret_id,
+        base.secret_type,
+        vec![[1; 48]],
+        edit,
+        stamp(l),
+        dot(l),
+        || [l.to_le_bytes()[0]; 16],
+    )
+    .unwrap()
+}
+
+/// ADR 0103: every field and set the format knows, of every type, is found in the copy. The
+/// lists walked are those of the format: a field added later without its copy fails here.
+#[test]
+fn a_copy_carries_every_field_and_set_but_the_folder() {
+    let mut fields = BTreeSet::new();
+    let mut kinds = BTreeSet::new();
+    for t in SecretType::ALL {
+        let removed = SecretEdit {
+            remove: vec![(SetKind::Tags, SetValue::text("retirée"))],
+            ..SecretEdit::default()
+        };
+        let source = edited(&full(t), removed, 3);
+        let mut edit = source.copy_edit();
+        for a in source.attachments() {
+            edit.add
+                .push((SetKind::Attachments, SetValue::Attachment(a.clone())));
+        }
+        assert!(edit.clear.is_empty() && edit.state.is_none());
+        let copy = apply_edit(
+            None,
+            [70; 16],
+            t,
+            Vec::new(),
+            edit,
+            stamp(9),
+            dot(9),
+            || [71; 16],
+        )
+        .unwrap();
+        assert!(roundtrip(&copy) == copy);
+        for f in Field::ALL {
+            let value = |b: &SecretBody| b.fields.get(&f).map(|e| e.value.clone());
+            assert_eq!(value(&source).is_some(), field_spec(t, f).is_some());
+            if f == Field::Folder {
+                assert!(value(&copy).is_none());
+                fields.insert(f);
+            } else {
+                assert!(value(&copy) == value(&source), "{t:?} {f:?}");
+                if value(&copy).is_some() {
+                    fields.insert(f);
+                }
+            }
+        }
+        for k in SetKind::ALL {
+            let visible = |b: &SecretBody| -> Vec<SetValue> {
+                b.sets
+                    .get(&k)
+                    .map(|s| s.visible().cloned().collect())
+                    .unwrap_or_default()
+            };
+            let (had, has) = (visible(&source), visible(&copy));
+            assert_eq!(has.is_empty(), set_spec(t, k).is_none(), "{t:?} {k:?}");
+            assert!(had.iter().all(|v| has.contains(v)));
+            assert!(has.iter().all(|v| had.contains(v)), "a removed element");
+            for (i, v) in has.iter().enumerate() {
+                assert!(!has[..i].contains(v), "twice the same element");
+                kinds.insert(k);
+            }
+        }
+        let custom: Vec<&CustomField> = copy
+            .custom
+            .values()
+            .filter_map(|e| e.value.as_ref())
+            .collect();
+        assert_eq!(copy.custom.len(), 1, "a deleted custom field is not copied");
+        assert!(custom[0].label.as_str() == "gardé" && custom[0].sensitive);
+        assert!(!copy.custom.contains_key(&[1; 16]), "a new identifier");
+    }
+    assert_eq!(fields.len(), Field::ALL.len());
+    assert_eq!(kinds.len(), SetKind::ALL.len());
+}
+
+/// The writes of a state change with any write but one of the folder, and not with a reseal.
+#[test]
+fn the_writes_of_a_state_tell_a_change() {
+    let base = full(SecretType::Password);
+    let mut resealed = base.clone();
+    resealed.reseal = true;
+    resealed.parents = vec![[5; 48]];
+    assert_eq!(base.writes(), resealed.writes());
+    let folder = SecretEdit {
+        set: vec![(Field::Folder, FieldValue::Folder(None))],
+        ..SecretEdit::default()
+    };
+    assert_eq!(base.writes(), edited(&base, folder, 5).writes());
+    for edit in [
+        SecretEdit {
+            set: vec![(Field::Password, FieldValue::text("autre"))],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            clear: vec![Field::Notes],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            add: vec![(SetKind::Tags, SetValue::text("neuve"))],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            remove: vec![(SetKind::Tags, SetValue::text("deux"))],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            remove_custom: vec![[1; 16]],
+            ..SecretEdit::default()
+        },
+        SecretEdit {
+            state: Some(SecretState::Trash),
+            ..SecretEdit::default()
+        },
+    ] {
+        assert_ne!(base.writes(), edited(&base, edit, 5).writes());
+    }
+}
+
+// -----------------------------------------------------------------------------------------
+// Other logins (§ 8.3, format version 7, ADR 0107)
+// -----------------------------------------------------------------------------------------
+
+fn login_edit(main: Option<&str>, add: &[Login], remove: &[Login]) -> SecretEdit {
+    let element = |l: &Login| (SetKind::Logins, SetValue::Login(l.clone()));
+    SecretEdit {
+        set: main
+            .map(|m| (Field::Username, FieldValue::text(m)))
+            .into_iter()
+            .collect(),
+        add: add.iter().map(element).collect(),
+        remove: remove.iter().map(element).collect(),
+        ..SecretEdit::default()
+    }
+}
+
+fn try_edit(base: &SecretBody, edit: SecretEdit, l: u64) -> Result<SecretBody, EditError> {
+    apply_edit(
+        Some(base),
+        base.secret_id,
+        base.secret_type,
+        Vec::new(),
+        edit,
+        stamp(l),
+        dot(l),
+        || [9; 16],
+    )
+}
+
+/// A password of `camille` with these other logins.
+fn account(logins: &[Login]) -> SecretBody {
+    let base = password_with(Vec::new()).unwrap();
+    try_edit(&base, login_edit(Some("camille"), logins, &[]), 2).unwrap()
+}
+
+fn phone() -> Login {
+    Login::new("+33 6 12 34 56 78", Some("téléphone"))
+}
+
+fn mail() -> Login {
+    Login::new("camille@exemple.org", None)
+}
+
+#[test]
+fn a_second_login_reads_back_and_makes_a_version_7_object() {
+    let plain = account(&[]);
+    assert_eq!(plain.min_format_version(), 1);
+    assert!(plain.logins().is_empty());
+
+    let b = account(&[mail(), phone()]);
+    assert!(roundtrip(&b) == b);
+    assert_eq!(b.min_format_version(), LOGINS_FORMAT_VERSION);
+    // Canonical order: without a label first.
+    assert!(b.logins() == [mail(), phone()]);
+    assert!(IndexEntry::of(&b, Vec::new()).logins == [mail(), phone()]);
+    // The main one does not move.
+    assert_eq!(b.main_login(), Some("camille"));
+
+    // All removed: still an object of version 7, which reads back.
+    let emptied = try_edit(&b, login_edit(None, &[], &[mail(), phone()]), 3).unwrap();
+    assert!(emptied.logins().is_empty());
+    assert_eq!(emptied.min_format_version(), LOGINS_FORMAT_VERSION);
+    assert!(roundtrip(&emptied) == emptied);
+
+    // Only a password carries some.
+    for t in SecretType::ALL {
+        assert_eq!(
+            set_spec(t, SetKind::Logins).is_some(),
+            t == SecretType::Password
+        );
+    }
+    assert!(
+        try_edit(&note("n", 1), login_edit(None, &[mail()], &[]), 2) == Err(EditError::NotAllowed)
+    );
+}
+
+#[test]
+fn logins_out_of_bounds_are_refused_on_write_and_on_read() {
+    let base = account(&[]);
+    let long = "a".repeat(MAX_LOGIN + 1);
+    let label = "a".repeat(MAX_LOGIN_LABEL + 1);
+    for bad in [
+        Login::new("", None),
+        Login::new(&long, None),
+        Login::new("x", Some("")),
+        Login::new("x", Some(&label)),
+    ] {
+        assert!(!bad.is_valid());
+        assert!(Login::from_value(&bad.to_value()).is_err());
+        assert!(try_edit(&base, login_edit(None, &[bad], &[]), 3) == Err(EditError::NotAllowed));
+    }
+    let longest = Login::new(&long[1..], Some(&label[1..]));
+    assert!(try_edit(&base, login_edit(None, &[longest], &[]), 3).is_ok());
+    for bad in [
+        Value::text("camille"),
+        Value::map(vec![(2, Value::text("téléphone"))]),
+        Value::map(vec![(1, Value::text("a")), (3, Value::Uint(1))]),
+        Value::map(vec![(1, Value::Uint(1))]),
+        Value::map(vec![(1, Value::text("a")), (2, Value::Null)]),
+    ] {
+        assert!(Login::from_value(&bad).is_err());
+    }
+}
+
+#[test]
+fn a_ninth_login_is_refused() {
+    let some = |n: usize| -> Vec<Login> {
+        (0..n)
+            .map(|i| Login::new(&format!("pseudo{i}"), None))
+            .collect()
+    };
+    let full = account(&some(MAX_LOGINS));
+    assert_eq!(full.logins().len(), MAX_LOGINS);
+    assert!(try_edit(&full, login_edit(None, &[mail()], &[]), 3) == Err(EditError::NotAllowed));
+    // Replacing one is fine.
+    let one = some(1);
+    assert!(try_edit(&full, login_edit(None, &[mail()], &one), 3).is_ok());
+}
+
+#[test]
+fn a_login_is_never_written_twice() {
+    let b = account(&[phone()]);
+    let refused = |e: SecretEdit| try_edit(&b, e, 3) == Err(EditError::NotAllowed);
+    // The same value, whatever its label; the main one; twice in one edit.
+    assert!(refused(login_edit(None, &[phone()], &[])));
+    assert!(refused(login_edit(
+        None,
+        &[Login::new(&phone().value, None)],
+        &[]
+    )));
+    assert!(refused(login_edit(
+        None,
+        &[Login::new("camille", None)],
+        &[]
+    )));
+    assert!(refused(login_edit(None, &[mail(), mail()], &[])));
+    // The main one set to another login of the secret, which stays in the set.
+    assert!(refused(login_edit(Some(&phone().value), &[], &[])));
+
+    // Changing the label, or swapping with the main one, is one edit.
+    let named = Login::new(&phone().value, Some("mobile"));
+    let relabelled = try_edit(
+        &b,
+        login_edit(None, std::slice::from_ref(&named), &[phone()]),
+        3,
+    );
+    assert!(relabelled.unwrap().logins() == [named]);
+    let camille = Login::new("camille", None);
+    let edit = login_edit(
+        Some(&phone().value),
+        std::slice::from_ref(&camille),
+        &[phone()],
+    );
+    let swapped = try_edit(&b, edit, 3).unwrap();
+    assert_eq!(swapped.main_login(), Some(phone().value.as_str()));
+    assert!(swapped.logins() == [camille]);
+}
+
+#[test]
+fn a_merge_may_repeat_a_login_which_is_shown_once_and_cleaned_by_the_next_edit() {
+    let base = account(&[]);
+    // Two devices add the same number, one with a label; one also makes it the main login.
+    let bare = Login::new(&phone().value, None);
+    let left = try_edit(&base, login_edit(None, std::slice::from_ref(&bare), &[]), 3).unwrap();
+    let right = try_edit(&base, login_edit(None, &[phone(), mail()], &[]), 4).unwrap();
+    let merged = merge(&[left.clone(), right.clone()]).unwrap();
+    assert_eq!(merged.sets[&SetKind::Logins].visible().count(), 3);
+    assert!(merged.logins() == [mail(), phone()]);
+    assert!(merged.logins() == merge(&[right.clone(), left]).unwrap().logins());
+    assert!(roundtrip(&merged).logins() == merged.logins());
+
+    // An edit elsewhere is not refused and touches nothing of it.
+    let other = SecretEdit {
+        set: vec![(Field::Password, FieldValue::text("neuf"))],
+        ..SecretEdit::default()
+    };
+    let other = try_edit(&merged, other, 5).unwrap();
+    assert_eq!(other.sets[&SetKind::Logins].visible().count(), 3);
+    // Removing what is shown removes the value: the hidden twin does not come back.
+    let removed = try_edit(&merged, login_edit(None, &[], &[phone()]), 5).unwrap();
+    assert!(removed.logins() == [mail()]);
+
+    // The main one equal to a login: hidden, and it does not come back when the main changes.
+    let main = try_edit(&base, login_edit(Some(&phone().value), &[], &[]), 5).unwrap();
+    let merged = merge(&[main, right]).unwrap();
+    assert!(merged.logins() == [mail()]);
+    let changed = try_edit(&merged, login_edit(Some("autre"), &[], &[]), 6).unwrap();
+    assert!(changed.logins() == [mail()]);
+    // The copy to another locker writes what is shown, and is not refused.
+    let copy = merged.copy_edit();
+    let logins = copy.add.iter().filter(|(k, _)| *k == SetKind::Logins);
+    assert_eq!(logins.count(), 1);
+}
+
+#[test]
+fn a_merge_past_the_limit_loses_nothing() {
+    let some = |p: &str| -> Vec<Login> {
+        (0..MAX_LOGINS)
+            .map(|i| Login::new(&format!("{p}{i}"), None))
+            .collect()
+    };
+    let base = account(&[]);
+    let left = try_edit(&base, login_edit(None, &some("a"), &[]), 3).unwrap();
+    let right = try_edit(&base, login_edit(None, &some("b"), &[]), 4).unwrap();
+    let merged = merge(&[left, right]).unwrap();
+    assert_eq!(merged.logins().len(), 2 * MAX_LOGINS);
+    // The reader takes it, a password change and a removal go through, an addition does not.
+    assert!(roundtrip(&merged) == merged);
+    let entry = IndexEntry::of(&merged, Vec::new());
+    assert!(IndexEntry::from_value(&entry.to_value().unwrap()).unwrap() == entry);
+    let password = SecretEdit {
+        set: vec![(Field::Password, FieldValue::text("neuf"))],
+        ..SecretEdit::default()
+    };
+    assert!(try_edit(&merged, password, 5).is_ok());
+    let one = Login::new("a0", None);
+    assert!(try_edit(&merged, login_edit(None, &[], &[one]), 5).is_ok());
+    assert!(try_edit(&merged, login_edit(None, &[mail()], &[]), 5) == Err(EditError::NotAllowed));
+    // Transferred whole.
+    let copy = apply_edit(
+        None,
+        [70; 16],
+        SecretType::Password,
+        Vec::new(),
+        merged.copy_edit(),
+        stamp(9),
+        dot(9),
+        || [71; 16],
+    )
+    .unwrap();
+    assert!(copy.logins() == merged.logins());
+
+    // Past the bound of the reader, refused.
+    let mut v = merged;
+    let set = v.sets.get_mut(&SetKind::Logins).unwrap();
+    for i in 0..=MAX_MERGED_LOGINS as u64 {
+        set.elems.push(OrElem {
+            value: SetValue::Login(Login::new(&format!("c{i}"), None)),
+            dot: dot(20)(i),
+        });
+    }
+    assert!(SecretBody::from_value(&v.to_value().unwrap()).is_err());
+}
+
+/// Members of a shared locker can write concurrent versions that are each readable and add up
+/// to more than a reader takes: the merge must stay listed, readable and editable.
+#[test]
+fn concurrent_versions_past_the_bound_of_the_reader_block_nothing() {
+    let base = account(&[]);
+    let head = |device: u8| {
+        let mut edit = login_edit(None, &[], &[]);
+        edit.copied = true;
+        for i in 0..MAX_MERGED_LOGINS {
+            let l = Login::new(&format!("{device}-{i:03}"), None);
+            edit.add.push((SetKind::Logins, SetValue::Login(l)));
+        }
+        let b = apply_edit(
+            Some(&base),
+            base.secret_id,
+            base.secret_type,
+            Vec::new(),
+            edit,
+            stamp(u64::from(device)),
+            dot(u64::from(device)),
+            || [9; 16],
+        )
+        .unwrap();
+        assert!(roundtrip(&b).logins() == b.logins());
+        b
+    };
+    let (a, b, c) = (head(3), head(4), head(5));
+    let merged = merge(&[a.clone(), b.clone(), c.clone()]).unwrap();
+    assert_eq!(merged.logins().len(), MAX_MERGED_LOGINS);
+    assert!(merged.logins() == merge(&[c, b, a]).unwrap().logins());
+    let entry = IndexEntry::of(&merged, Vec::new());
+    assert!(IndexEntry::from_value(&entry.to_value().unwrap()).unwrap() == entry);
+
+    // A password change goes through, and what it writes can be read by the others.
+    let password = SecretEdit {
+        set: vec![(Field::Password, FieldValue::text("neuf"))],
+        ..SecretEdit::default()
+    };
+    let removal = login_edit(None, &[], &merged.logins()[..1]);
+    for (edit, left) in [
+        (password, MAX_MERGED_LOGINS),
+        (removal, MAX_MERGED_LOGINS - 1),
+    ] {
+        let next = try_edit(&merged, edit, 9).unwrap();
+        assert_eq!(roundtrip(&next).logins().len(), left);
+    }
+}
+
+#[test]
+fn the_index_refuses_a_bad_key_13() {
+    let entry = IndexEntry::of(&account(&[phone(), mail()]), Vec::new());
+    assert!(IndexEntry::from_value(&entry.to_value().unwrap()).unwrap() == entry);
+    let plain = IndexEntry::of(&account(&[]), Vec::new())
+        .to_value()
+        .unwrap();
+    let Value::Map(m) = &plain else { panic!() };
+    assert!(m.iter().all(|(k, _)| *k != Value::Uint(13)));
+    let with = |logins: Vec<Value>| {
+        let mut v = plain.clone();
+        let Value::Map(m) = &mut v else { panic!() };
+        m.push((Value::Uint(13), Value::Array(logins)));
+        IndexEntry::from_value(&v)
+    };
+    assert!(with(vec![mail().to_value(), phone().to_value()]).is_ok());
+    assert!(with(vec![phone().to_value(), mail().to_value()]).is_err());
+    assert!(with(vec![mail().to_value(), mail().to_value()]).is_err());
+    assert!(with(Vec::new()).is_err());
+    assert!(with(vec![Value::text("camille")]).is_err());
+}
+
+#[test]
+fn a_login_is_never_in_a_debug_output() {
+    assert_eq!(format!("{:?}", phone()), "Login");
+}
+
+proptest::proptest! {
+    /// Whatever two devices add, remove or make the main login, the merge does not depend on
+    /// the order, shows each value once and never the main one, and can still be edited.
+    #[test]
+    fn merged_logins_converge(
+        left in login_edits(),
+        right in login_edits(),
+    ) {
+        let base = account(&[Login::new("v0", None), Login::new("v1", Some("un"))]);
+        let play = |edits: &[(u8, u8, bool)], device: u8| {
+            let mut b = base.clone();
+            for (i, (action, value, label)) in edits.iter().enumerate() {
+                let l = 3 + i as u64;
+                let value = format!("v{value}");
+                let shown = b.logins();
+                let edit = match action {
+                    0 => login_edit(None, &[Login::new(&value, label.then_some("x"))], &[]),
+                    1 => {
+                        let gone: Vec<Login> =
+                            shown.into_iter().filter(|s| s.value.as_str() == value).collect();
+                        login_edit(None, &[], &gone)
+                    }
+                    _ => login_edit(Some(&value), &[], &[]),
+                };
+                let author = [device; 16];
+                let r = apply_edit(
+                    Some(&b), b.secret_id, b.secret_type, Vec::new(), edit,
+                    Stamp { lamport: l, member: author, device: author },
+                    |idx| Dot { member: author, device: author, seq: l, idx },
+                    || [9; 16],
+                );
+                if let Ok(next) = r {
+                    b = next;
+                }
+            }
+            b
+        };
+        let (a, b) = (play(&left, 5), play(&right, 6));
+        let m = merge(&[a.clone(), b.clone()]).unwrap();
+        let n = merge(&[b, a]).unwrap();
+        proptest::prop_assert!(m.logins() == n.logins());
+        proptest::prop_assert!(roundtrip(&m).logins() == m.logins());
+        let shown = m.logins();
+        for (i, l) in shown.iter().enumerate() {
+            proptest::prop_assert!(m.main_login() != Some(l.value.as_str()));
+            proptest::prop_assert!(shown[..i].iter().all(|o| o.value != l.value));
+        }
+        // What is stored and not shown is only a repetition.
+        for v in m.sets[&SetKind::Logins].visible() {
+            let SetValue::Login(l) = v else { panic!() };
+            proptest::prop_assert!(
+                m.main_login() == Some(l.value.as_str())
+                    || shown.iter().any(|s| s.value == l.value)
+            );
+        }
+        let next = try_edit(&m, login_edit(Some("nouveau"), &[], &[]), 50).unwrap();
+        proptest::prop_assert!(next.logins() == shown);
+        proptest::prop_assert!(next.logins_are_distinct());
+    }
+}
+
+fn login_edits() -> impl proptest::strategy::Strategy<Value = Vec<(u8, u8, bool)>> {
+    proptest::collection::vec((0u8..3, 0u8..4, proptest::bool::ANY), 0..6)
+}
+
+/// A profile with these fields, besides its title.
+fn profile(fields: &[(Field, &str)]) -> Result<SecretBody, EditError> {
+    apply_edit(
+        None,
+        [7; 16],
+        SecretType::Profile,
+        Vec::new(),
+        SecretEdit {
+            set: [(Field::Title, "Personnel")]
+                .iter()
+                .chain(fields)
+                .map(|(f, v)| (*f, FieldValue::text(v)))
+                .collect(),
+            ..SecretEdit::default()
+        },
+        stamp(1),
+        dot(1),
+        || [9; 16],
+    )
+}
+
+/// § 8.6, ADR 0108: every detail reads back, and none enters the index.
+#[test]
+fn a_profile_reads_back_and_its_details_stay_out_of_the_index() {
+    let details = [
+        (Field::Honorific, "Mme"),
+        (Field::GivenName, "Camille"),
+        (Field::AdditionalName, "Andréa"),
+        (Field::FamilyName, "Durand"),
+        (Field::BirthDate, "2000-02-29"),
+        (Field::Organization, "Atelier Durand"),
+        (Field::Email, "camille@exemple.org"),
+        (Field::Phone, "+33 6 12 34 56 78"),
+        (Field::StreetAddress, "12 rue des Lilas\nBâtiment B"),
+        (Field::PostalCode, "01000"),
+        (Field::Locality, "Bourg-en-Bresse"),
+        (Field::Region, "Ain"),
+        (Field::Country, "FR"),
+    ];
+    assert_eq!(details.map(|(f, _)| f), Field::PROFILE);
+    let b = profile(&details).unwrap();
+    assert!(roundtrip(&b) == b);
+    assert_eq!(b.min_format_version(), PROFILE_FORMAT_VERSION);
+    for f in Field::PROFILE {
+        assert!(is_sensitive(SecretType::Profile, f), "{f:?}");
+        for t in SecretType::ALL {
+            assert_eq!(field_spec(t, f).is_some(), t == SecretType::Profile);
+        }
+    }
+    let entry = IndexEntry::of(&b, Vec::new());
+    assert!(entry.username.is_none() && entry.hosts.is_empty());
+}
+
+/// § 8.6: what is refused on write is refused on read.
+#[test]
+fn a_profile_refuses_malformed_details() {
+    let long = "a".repeat(257);
+    for (f, v) in [
+        (Field::GivenName, ""),
+        (Field::GivenName, long.as_str()),
+        (Field::GivenName, "Ca\nmille"),
+        (Field::Phone, "06\u{7}"),
+        (Field::StreetAddress, ""),
+        (Field::StreetAddress, "12 rue des Lilas\n"),
+        (Field::StreetAddress, "1\r\n2"),
+        (Field::StreetAddress, "1\n2\n3\n4\n5"),
+        (Field::BirthDate, "1900-02-29"),
+        (Field::BirthDate, "2001-04-31"),
+        (Field::BirthDate, "2001-13-01"),
+        (Field::BirthDate, "2001-00-10"),
+        (Field::BirthDate, "2001-01-00"),
+        (Field::BirthDate, "0000-01-01"),
+        (Field::BirthDate, "2001-1-1"),
+        (Field::BirthDate, "+001-01-01"),
+        (Field::BirthDate, "01/02/2001"),
+        (Field::Country, "fr"),
+        (Field::Country, "F"),
+        (Field::Country, "FRA"),
+        (Field::Country, "É"),
+        // Fields of the other types.
+        (Field::Username, "camille"),
+        (Field::Password, "x"),
+    ] {
+        assert!(
+            matches!(profile(&[(f, v)]), Err(EditError::NotAllowed)),
+            "{f:?} {v:?}"
+        );
+        assert!(
+            field_value_from_value(SecretType::Profile, f, &Value::text(v)).is_err(),
+            "{f:?} {v:?}"
+        );
+    }
+    // A country code of a later list is still read: only its form is checked.
+    assert!(profile(&[(Field::Country, "ZZ")]).is_ok());
+}
+
+#[test]
+fn the_list_of_countries_is_sorted_and_complete() {
+    let all: Vec<&str> = countries().collect();
+    assert_eq!(all.len(), 249);
+    assert!(all.windows(2).all(|w| w[0] < w[1]));
+    for c in ["FR", "BE", "CH", "DE", "ES", "IT", "GB", "US", "RE"] {
+        assert!(is_known_country(c), "{c}");
+    }
+    for c in ["ZZ", "XK", "UK", "EU", "fr", "", "FRA"] {
+        assert!(!is_known_country(c), "{c}");
+    }
 }

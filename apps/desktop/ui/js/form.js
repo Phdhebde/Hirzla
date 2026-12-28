@@ -8,13 +8,14 @@
 // them goes to the core as elements to add and to remove, never as a whole new list (ADR 0082).
 
 import { api } from "./api.js";
-import { announce, asApiError, busy, byId, h, showError } from "./dom.js";
+import { announce, asApiError, busy, byId, h, iconButton, showError } from "./dom.js";
 import { t } from "./i18n.js";
 import { still } from "./motion.js";
 import { profileName } from "./generator.js";
+import { clearProfile, fillProfile, profileChanges } from "./profile.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
-/** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp"} FormKind */
+/** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp" | "profile"} FormKind */
 
 const KINDS = /** @type {FormKind[]} */ (["password", "note", "ssh", "rdp", "ssh_key", "totp"]);
 
@@ -53,6 +54,7 @@ function kindOf(entry) {
   if (entry?.kind === "ssh_connection") return "ssh";
   if (entry?.kind === "rdp_connection") return "rdp";
   if (entry?.kind === "totp") return "totp";
+  if (entry?.kind === "profile") return "profile";
   return "password";
 }
 
@@ -64,6 +66,12 @@ function linkOf(value) {
   const [locker, id] = value.split(":");
   return locker && id ? { locker, id } : null;
 }
+
+/** Most other logins written on a secret (`docs/format.md` § 8.3). */
+const MAX_LOGINS = 8;
+
+/** @param {import("./api.js").Login} a @param {import("./api.js").Login} b */
+const sameLogin = (a, b) => a.value === b.value && a.label === b.label;
 
 /**
  * @typedef {object} FormHooks
@@ -81,6 +89,9 @@ export class SecretForm {
     this.editing = null;
     this.title = /** @type {HTMLInputElement} */ (byId("secret-titre"));
     this.username = /** @type {HTMLInputElement} */ (byId("secret-identifiant"));
+    /** The rows of the other logins (ADR 0107). */
+    this.logins = byId("secret-autres");
+    byId("secret-autre-ajouter").addEventListener("click", () => this.addLogin().focus());
     this.password = /** @type {HTMLInputElement} */ (byId("secret-mdp"));
     this.urls = /** @type {HTMLTextAreaElement} */ (byId("secret-urls"));
     this.tags = /** @type {HTMLInputElement} */ (byId("secret-etiquettes"));
@@ -103,6 +114,8 @@ export class SecretForm {
     this.clearTotp = /** @type {HTMLInputElement} */ (byId("secret-totp-effacer"));
     /** @type {import("./api.js").ConnectionCard | null} Card of the connection being changed. */
     this.card = null;
+    /** @type {import("./api.js").ProfileCard | null} The profile being changed. */
+    this.profile = null;
     /** True once a private key file was chosen for this form. */
     this.keyChosen = false;
     /**
@@ -113,15 +126,44 @@ export class SecretForm {
     this.sets = null;
     /** @type {{ id: string, name: string, personal: boolean }[]} Lockers a new secret may go to. */
     this.lockers = [];
+    this.locker.addEventListener("change", () => this.syncLogins());
     this.error = byId("secret-erreur");
     this.saving = false;
+    /** Every field is shown, not only those of a plain password. */
+    this.full = false;
+    /**
+     * What the form was opened for: a connection offers only the kinds of connection, and a
+     * profile no other type.
+     * @type {FormKind}
+     */
+    this.start = "password";
+    /** The password proposed for a new secret, until it is saved or replaced. */
+    this.suggested = "";
+    byId("secret-plus").addEventListener("click", () => {
+      this.full = true;
+      this.syncType();
+      const kind = this.kind();
+      const next = kind === "profile" ? byId("profil-civilite") : kind === "ssh" || kind === "rdp" ? this.jump : this.form.querySelector('input[name="secret-type"]:checked');
+      /** @type {HTMLElement | null} */ (next)?.focus();
+    });
+    this.password.addEventListener("input", () => {
+      byId("secret-mdp-propose").hidden = !this.suggested || this.password.value !== this.suggested;
+    });
+    // An address pasted as the name fills both.
+    this.title.addEventListener("change", () => {
+      const name = this.title.value.trim();
+      if (this.editing || this.urls.value || !/^https?:/i.test(name) || !URL.canParse(name)) return;
+      this.urls.value = name;
+      this.title.value = new URL(name).hostname;
+    });
 
     this.form.addEventListener("submit", (e) => {
       e.preventDefault();
       void this.save();
     });
     this.form.addEventListener("change", (e) => {
-      if (/** @type {HTMLElement} */ (e.target).getAttribute("name") === "secret-type") this.syncType();
+      if (/** @type {HTMLElement} */ (e.target).getAttribute("name") === "secret-type") this.changeType();
+      else if (/** @type {HTMLElement} */ (e.target).getAttribute("name") === "secret-auth") this.syncAuth();
     });
     for (const b of this.form.querySelectorAll("[data-fermer]")) {
       b.addEventListener("click", () => this.dialog.close());
@@ -168,27 +210,82 @@ export class SecretForm {
 
   /** @returns {FormKind} */
   kind() {
+    if (this.start === "profile") return "profile";
     const checked = /** @type {HTMLInputElement | null} */ (
       this.form.querySelector('input[name="secret-type"]:checked')
     );
     return KINDS.find((k) => k === checked?.value) ?? "password";
   }
 
+  /** Another type: the password proposed is for a plain password only, never saved elsewhere. */
+  changeType() {
+    const plain = this.kind() === "password";
+    if (!plain && this.password.value === this.suggested) this.password.value = "";
+    else if (plain && !this.password.value && !this.editing) this.password.value = this.suggested;
+    this.syncType();
+  }
+
   /** Shows the fields of the chosen type: `data-pour` lists the types a field belongs to. */
   syncType() {
     const kind = this.kind();
-    for (const el of this.form.querySelectorAll("[data-pour], [data-creation], [data-ensembles]")) {
+    const connection = kind === "ssh" || kind === "rdp";
+    const short = !this.full && (kind === "password" || kind === "profile" || connection);
+    for (const el of this.form.querySelectorAll("[data-pour], [data-ensembles], [data-creation], [data-suite]")) {
       const kinds = el.getAttribute("data-pour");
       const foreign = kinds !== null && !kinds.split(" ").includes(kind);
       // `data-creation`: only for a new secret; `data-ensembles`: web addresses and tags,
       // shown on a secret being changed only when the core could read them.
+      // `data-suite`: what a new password or a new connection seldom needs, shown once asked for.
+      if (el.hasAttribute("data-suite") && short) {
+        /** @type {HTMLElement} */ (el).hidden = true;
+        continue;
+      }
       const unavailable = !!this.editing
         && (el.hasAttribute("data-creation") || (el.hasAttribute("data-ensembles") && !this.sets));
       /** @type {HTMLElement} */ (el).hidden = foreign || unavailable;
     }
     // A choice of locker only when there is one to make.
     byId("secret-casier-champ").hidden = !!this.editing || this.lockers.length < 2;
+    byId("secret-plus-ligne").hidden = !short;
+    byId("secret-plus").textContent = connection ? t("form.moreConnection") : kind === "profile" ? t("profile.more") : t("form.more");
+    const among = this.start === "ssh";
+    byId("secret-type-groupe").hidden = !!this.editing || !(among || (this.full && this.start === "password"));
+    for (const r of this.form.querySelectorAll('input[name="secret-type"]')) {
+      const value = /** @type {HTMLInputElement} */ (r).value;
+      /** @type {HTMLElement} */ (r.parentElement).hidden = among && value !== "ssh" && value !== "rdp";
+    }
+    byId("secret-mdp-propose").hidden = !this.suggested || this.password.value !== this.suggested;
     this.port.placeholder = kind === "rdp" ? "3389" : "22";
+    if (kind === "ssh") this.syncAuth();
+  }
+
+  /** What an SSH connection signs in with. @returns {"password" | "key" | "both"} */
+  auth() {
+    const checked = /** @type {HTMLInputElement | null} */ (this.form.querySelector('input[name="secret-auth"]:checked'));
+    return checked?.value === "key" || checked?.value === "both" ? checked.value : "password";
+  }
+
+  /** @param {"password" | "key" | "both"} value */
+  setAuth(value) {
+    for (const r of this.form.querySelectorAll('input[name="secret-auth"]')) {
+      /** @type {HTMLInputElement} */ (r).checked = /** @type {HTMLInputElement} */ (r).value === value;
+    }
+  }
+
+  /** Shows the password, the key or both, and says what saving would take away. */
+  syncAuth() {
+    const auth = this.auth();
+    byId("secret-mdp-champ").hidden = auth === "key";
+    byId("secret-cle-champ").hidden = auth === "password";
+    byId("secret-cle-aide").textContent = this.sshKey.options.length > 1 ? t("form.keyUnused") : t("form.keyNone");
+    const drops = auth === "key" && this.card?.has_password
+      ? t("form.authDropsPassword")
+      : auth === "password" && this.card?.ssh_key
+        ? t("form.authDropsKey")
+        : "";
+    const word = byId("secret-auth-avis");
+    word.textContent = drops;
+    word.hidden = !drops;
   }
 
   /**
@@ -228,13 +325,18 @@ export class SecretForm {
   /**
    * @param {Entry | null} entry  null: a new secret.
    * @param {string | null} [locker]  Locker proposed for a new secret.
+   * @param {{ title?: string, password?: string, kind?: FormKind }} [given]  What a new secret starts with.
    */
-  async open(entry, locker = null) {
+  async open(entry, locker = null, given = {}) {
     this.clear();
+    this.full = !!entry;
+    this.start = kindOf(entry) === "profile" ? "profile" : entry ? "password" : (given.kind ?? "password");
     this.editing = entry;
-    if (entry && ["ssh", "rdp"].includes(kindOf(entry))) {
+    if (entry && ["ssh", "rdp", "profile"].includes(kindOf(entry))) {
+      const ref = { locker: entry.locker, id: entry.id };
       try {
-        this.card = await api.connectionCard({ locker: entry.locker, id: entry.id });
+        if (this.start === "profile") this.profile = await api.profileCard(ref);
+        else this.card = await api.connectionCard(ref);
       } catch (e) {
         const err = asApiError(e);
         if (!this.hooks.onError(err)) announce(err.message, 6000);
@@ -243,7 +345,9 @@ export class SecretForm {
     }
     /** @type {Set<string> | null} Fields the secret holds, as far as the core tells. */
     let present = null;
-    if (this.card) {
+    if (this.profile) {
+      present = new Set(this.profile.has_notes ? ["notes"] : []);
+    } else if (this.card) {
       present = new Set();
       if (this.card.has_password) present.add("password");
       if (this.card.has_notes) present.add("notes");
@@ -268,25 +372,28 @@ export class SecretForm {
         this.sets = null;
       }
     }
-    if (!(await this.loadLinks())) return;
+    if (this.start === "profile") fillProfile(this.profile);
+    else if (!(await this.loadLinks())) return;
     this.locker.replaceChildren(
       ...this.lockers.map((l) =>
         h("option", { value: l.id, text: l.personal ? t("form.lockerPersonal", { name: l.name }) : t("form.lockerShared", { name: l.name }) }),
       ),
     );
     if (locker && this.lockers.some((l) => l.id === locker)) this.locker.value = locker;
-    byId("dialogue-secret-titre").textContent = entry ? t("form.editTitle") : t("common.newSecret");
-    byId("secret-type-groupe").hidden = !!entry;
+    byId("dialogue-secret-titre").textContent = entry
+      ? t("form.editTitle")
+      : this.start === "ssh" ? t("form.newConnection") : this.start === "ssh_key" ? t("form.newKey") : this.start === "profile" ? t("profile.new") : t("common.newSecret");
     byId("secret-mdp-aide").hidden = !entry;
     byId("secret-notes-aide").hidden = !entry;
     byId("secret-totp-aide").hidden = !entry || !present?.has("totp");
-    const kind = kindOf(entry);
+    const kind = given.kind ?? kindOf(entry);
     for (const r of this.form.querySelectorAll('input[name="secret-type"]')) {
       /** @type {HTMLInputElement} */ (r).checked = /** @type {HTMLInputElement} */ (r).value === kind;
     }
     if (entry) {
       this.title.value = entry.title;
       this.username.value = entry.username ?? "";
+      for (const l of entry.logins) this.addLogin(l);
       this.favorite.checked = entry.favorite;
     }
     if (this.card) {
@@ -295,6 +402,11 @@ export class SecretForm {
       this.username.value = this.card.username ?? "";
       this.domain.value = this.card.domain ?? "";
       this.hostKey.value = this.card.host_key ?? "";
+      if (this.card.ssh_key) this.setAuth(this.card.has_password ? "both" : "key");
+    }
+    if (!entry) {
+      this.title.value = given.title ?? "";
+      if (kind === "password") this.password.value = given.password || (await this.suggestion());
     }
     this.syncType();
     // Clearing is offered only for a field the secret holds; the content of a note stays.
@@ -302,7 +414,7 @@ export class SecretForm {
     byId("secret-notes-effacer-case").hidden = kind === "note" || !present?.has("notes");
     byId("secret-totp-effacer-case").hidden = !present?.has("totp");
     this.dialog.showModal();
-    this.title.focus();
+    (this.title.value ? (this.start === "profile" ? byId("profil-prenom") : this.username) : this.title).focus();
   }
 
   /** Empties every input, so that no typed secret stays in the page. */
@@ -313,9 +425,15 @@ export class SecretForm {
     ]) {
       el.value = "";
     }
+    this.logins.replaceChildren();
+    this.syncLogins();
+    this.setAuth("password");
+    clearProfile();
+    this.profile = null;
     this.card = null;
     this.keyChosen = false;
     this.sets = null;
+    this.suggested = "";
     for (const box of [this.clearPassword, this.clearNotes, this.clearTotp]) box.checked = false;
     this.password.disabled = false;
     this.notes.disabled = false;
@@ -335,6 +453,94 @@ export class SecretForm {
     showError(this.error, null);
   }
 
+  /**
+   * A row for another login: the name the user gives it, its value, and what to do with it.
+   * @param {import("./api.js").Login} [login]
+   * @returns {HTMLInputElement}  The input of its value.
+   */
+  addLogin(login) {
+    const input = (/** @type {string} */ cls, /** @type {string} */ name, /** @type {number} */ max, /** @type {string} */ value) => {
+      const el = /** @type {HTMLInputElement} */ (
+        h("input", { class: cls, type: "text", maxlength: max, autocomplete: "off", spellcheck: "false", "aria-label": name })
+      );
+      el.value = value;
+      return el;
+    };
+    const value = input("saisie saisie-mono", t("record.otherLogin"), 1024, login?.value ?? "");
+    const label = input("saisie", t("form.loginLabel"), 128, login?.label ?? "");
+    label.placeholder = t("form.loginLabelShort");
+    const remove = iconButton("fermer", t("form.removeLogin"));
+    const main = iconButton("haut", t("form.loginMain"));
+    main.classList.add("rendre-principal");
+    const row = h("li", { class: "autre-identifiant" }, [label, value, main, remove]);
+    remove.addEventListener("click", () => {
+      const next = /** @type {HTMLElement | null} */ ((row.nextElementSibling ?? row.previousElementSibling)?.querySelector("input:last-of-type"));
+      row.remove();
+      this.syncLogins();
+      (next ?? byId("secret-autre-ajouter")).focus();
+    });
+    main.addEventListener("click", () => {
+      if (!value.value.trim()) {
+        value.focus();
+        return;
+      }
+      // The two values trade places; a name goes with its value, and the main one has none.
+      const former = this.username.value;
+      this.username.value = value.value;
+      value.value = former;
+      label.value = "";
+      if (!former) row.remove();
+      this.syncLogins();
+      // The form shows it; nothing is written before « Enregistrer ».
+      announce(t("form.loginMainDone", { login: this.username.value }), 4000, { quiet: true });
+      this.username.focus();
+    });
+    this.logins.append(row);
+    this.syncLogins();
+    return value;
+  }
+
+  /** What goes with the rows: no ninth login, and the word about older versions. */
+  syncLogins() {
+    const n = this.logins.childElementCount;
+    byId("secret-autre-ajouter").hidden = n >= MAX_LOGINS;
+    const id = this.editing?.locker ?? this.locker.value;
+    const shared = this.lockers.some((l) => l.id === id && !l.personal);
+    byId("secret-autres-avis").hidden = !(n > 0 && shared && !this.editing?.logins.length);
+  }
+
+  /**
+   * The other logins typed: rows left empty are no login.
+   * @returns {import("./api.js").Login[] | null}  null: one is there twice (the error is shown).
+   */
+  typedLogins() {
+    /** @type {import("./api.js").Login[]} */
+    const out = [];
+    for (const row of this.logins.children) {
+      const [label, value] = /** @type {NodeListOf<HTMLInputElement>} */ (row.querySelectorAll("input"));
+      if (!value.value.trim()) continue;
+      if (value.value === this.username.value || out.some((l) => l.value === value.value)) {
+        showError(this.error, t("form.loginTwice", { login: value.value }));
+        value.focus();
+        return null;
+      }
+      out.push({ value: value.value, label: label.value.trim() || null });
+    }
+    return out;
+  }
+
+  /** A password for a new secret, from the first profile; "" when the generator refuses. */
+  async suggestion() {
+    try {
+      this.profiles ??= await api.generatorProfiles();
+      const spec = this.profiles[0]?.spec;
+      this.suggested = spec ? ((await api.generateWith(spec, 1)).values[0] ?? "") : "";
+    } catch {
+      this.suggested = "";
+    }
+    return this.suggested;
+  }
+
   /** Opens or closes the generator under the password field. */
   async toggleGenerator() {
     const panel = byId("generateur-rapide");
@@ -350,8 +556,10 @@ export class SecretForm {
         if (!this.hooks.onError(err)) showError(this.error, err.message);
         return;
       }
+    }
+    if (!byId("generateur-rapide-profils").firstChild) {
       byId("generateur-rapide-profils").replaceChildren(
-        ...this.profiles.map((p) => {
+        ...(this.profiles ?? []).map((p) => {
           const b = h("button", { class: "pastille", type: "button", "data-profil": p.id, "aria-pressed": "false", text: profileName(p.id) });
           b.addEventListener("click", () => {
             this.chooseProfile(p.id);
@@ -361,7 +569,7 @@ export class SecretForm {
         }),
       );
     }
-    if (!this.spec && this.profiles[0]) this.chooseProfile(this.profiles[0].id);
+    if (!this.spec && this.profiles?.[0]) this.chooseProfile(this.profiles[0].id);
     panel.hidden = false;
     byId("secret-mdp-generer").setAttribute("aria-expanded", "true");
     await this.generate();
@@ -481,14 +689,53 @@ export class SecretForm {
     text("username", this.username.value.trim());
     if (kind === "rdp") text("domain", this.domain.value.trim());
     text("host_key", this.hostKey.value.trim());
-    if (kind === "ssh") link("ssh_key", this.sshKey.value, c?.ssh_key ?? null);
+    // What the choice « Se connecter avec » hides is not kept: the notice said so.
+    const auth = kind === "ssh" ? this.auth() : "password";
+    if (kind === "ssh") link("ssh_key", auth === "password" ? "" : this.sshKey.value, c?.ssh_key ?? null);
     link("jump", this.jump.value, c?.jumps[0] ?? null);
-    if (this.clearPassword.checked) clear.push("password");
+    if (auth === "key") {
+      if (c?.has_password) clear.push("password");
+    } else if (this.clearPassword.checked) clear.push("password");
     else if (this.password.value) set.password = this.password.value;
     if (this.clearNotes.checked) clear.push("notes");
     else if (this.notes.value) set.notes = this.notes.value;
     if (this.favorite.checked !== (c?.favorite ?? false)) set.favorite = this.favorite.checked;
     return { set, clear };
+  }
+
+  /**
+   * Creates the profile, or changes the one opened.
+   * @param {string} title @param {string | null} locker @param {string[]} tags
+   * @returns {Promise<import("./api.js").SecretRef | "same" | null>}  "same": nothing to write; null: an input is refused.
+   */
+  async saveProfile(title, locker, tags) {
+    const changes = profileChanges(this.profile);
+    if ("refused" in changes) {
+      showError(this.error, changes.refused);
+      changes.field.focus();
+      return null;
+    }
+    /** @type {import("./api.js").ProfileFields} */
+    const set = { texts: { ...changes.texts } };
+    /** @type {(import("./api.js").ProfileText | "notes")[]} */
+    const clear = [...changes.clear];
+    if (title !== (this.profile?.title ?? "")) set.texts.title = title;
+    if (this.clearNotes.checked) clear.push("notes");
+    else if (this.notes.value) set.texts.notes = this.notes.value;
+    if (this.favorite.checked !== (this.profile?.favorite ?? false)) set.favorite = this.favorite.checked;
+    if (!this.editing) {
+      const ref = await api.createProfile({ locker, fields: set, tags });
+      announce(t("profile.created"));
+      return ref;
+    }
+    const ref = { locker: this.editing.locker, id: this.editing.id };
+    const sets = this.setChanges();
+    const written = Object.keys(set.texts).length > 0 || set.favorite !== undefined || clear.length > 0;
+    if (!written && Object.keys(sets).length === 0) return "same";
+    if (written) await api.updateProfile(ref, set, clear);
+    if (Object.keys(sets).length) await api.update(ref, sets);
+    announce(t("profile.changed"));
+    return ref;
   }
 
   /**
@@ -533,6 +780,8 @@ export class SecretForm {
       this.totp.focus();
       return;
     }
+    const logins = kindNow === "password" ? this.typedLogins() : [];
+    if (!logins) return;
     this.saving = true;
     byId("secret-enregistrer").setAttribute("disabled", "");
     await busy({ onError: this.hooks.onError, dialog: this.dialog, errorBox: this.error }, async () => {
@@ -541,7 +790,15 @@ export class SecretForm {
       const tags = () => tagList(this.tags.value);
       const target = this.lockers.find((l) => l.id === this.locker.value);
       const locker = target && !target.personal ? target.id : null;
-      if (kind === "ssh" || kind === "rdp") {
+      if (kind === "profile") {
+        const saved = await this.saveProfile(title, locker, tags());
+        if (!saved) return;
+        if (saved === "same") {
+          this.dialog.close();
+          return;
+        }
+        ref = saved;
+      } else if (kind === "ssh" || kind === "rdp") {
         const changes = this.connectionChanges(kind, title);
         if (!changes) return;
         const e = this.editing;
@@ -612,6 +869,10 @@ export class SecretForm {
           }
         }
         if (e.kind === "password") {
+          const added = logins.filter((l) => !e.logins.some((x) => sameLogin(l, x)));
+          const removed = e.logins.filter((l) => !logins.some((x) => sameLogin(l, x)));
+          if (added.length) changes.add_logins = added;
+          if (removed.length) changes.remove_logins = removed;
           if (this.clearPassword.checked) clear.push("password");
           else if (this.password.value) changes.password = this.password.value;
         }
@@ -639,6 +900,10 @@ export class SecretForm {
         };
         if (kind === "password") {
           secret.username = this.username.value || null;
+          if (logins.length) {
+            secret.logins = logins;
+            secret.locker = target?.id ?? null;
+          }
           secret.password = this.password.value || null;
           secret.urls = urlList(this.urls.value);
         }

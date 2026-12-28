@@ -16,15 +16,16 @@ Il vous faut l'extension Hirzla et son hôte natif installés : voir
 ## Activer le mode Clés d'accès
 
 1. Ouvrez la fenêtre de l'extension (icône Hirzla ou ++alt+shift+h++).
-2. Dans la carte **Clés d'accès**, qui indique « Désactivées : Hirzla ne lit aucune page. »,
-   cliquez sur **Activer**.
+2. Dans la carte **Clés d'accès**, qui indique « Désactivées : Hirzla ne propose pas ses clés
+   d'accès sur les sites. », cliquez sur **Activer**.
 3. Le navigateur vous demande d'autoriser l'extension sur tous les sites en `https` : acceptez.
 4. La carte indique « Activées : Hirzla propose ses clés d'accès sur les sites en https. ».
 
 Pour voir les demandes de connexion des sites, l'extension doit placer un petit script dans chaque
-page `https` (cadre principal seulement). C'est pourquoi le mode est désactivé par défaut : tant
-qu'il l'est, Hirzla ne lit aucune page. **Désactiver** retire ces scripts et rend l'autorisation
-au navigateur.
+page `https` (cadre principal seulement). C'est pourquoi le mode est désactivé par défaut.
+**Désactiver** retire ces scripts. L'autorisation est rendue au navigateur, sauf si le
+[signal dans les pages](navigateur.md#afficher-hirzla-sur-les-pages-de-connexion), qui a la même,
+est activé.
 
 Depuis la version 2.3.0, l'activation aboutit même quand la demande d'autorisation du navigateur
 ferme la fenêtre de l'extension, et le mode s'étend aux onglets `https` déjà ouverts. Avec une

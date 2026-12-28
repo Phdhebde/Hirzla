@@ -11,6 +11,7 @@ import { t } from "./i18n.js";
  * @property {string} group  `move`, `go`, `vaults`, `secret`, `organise`, `create` or `app`.
  * @property {string} icon
  * @property {string} key  Default combination, "" for none.
+ * @property {string[]} [also]  Other combinations that do the same, until the user changes the first.
  * @property {string} [fixed]  Plain key that does the same in the list, always there.
  * @property {boolean} [anywhere]  Also applies on the pages (settings, server…), not only on the list.
  * @property {boolean} [danger]
@@ -58,12 +59,14 @@ export function buildCommands(c) {
     return !!e && !e.trash;
   };
   const isPassword = () => live() && v.recordHas("password");
-  const removable = () => !!shown() || v.canChangeFolder();
+  const removable = () => (v.picked ? v.picked.size > 0 : shown() ? !v.readOnly(shown()?.locker ?? "") : v.canChangeFolder());
+  // Several secrets are being chosen: what acts on one line alone waits.
+  const single = () => v.picked === null;
   return [
     { id: "next", group: "move", icon: "bas", key: "", fixed: "ArrowDown", run: () => v.move(1) },
     { id: "previous", group: "move", icon: "haut", key: "", fixed: "ArrowUp", run: () => v.move(-1) },
     { id: "enter", group: "move", icon: "dossier", key: "", fixed: "ArrowRight", when: () => !!v.selectedFolder(), run: () => v.enter() },
-    { id: "up", group: "move", icon: "retour", key: "", fixed: "ArrowLeft", when: () => v.filter !== "accueil", run: () => v.up() },
+    { id: "up", group: "move", icon: "retour", key: "", fixed: "ArrowLeft", when: () => v.filter !== "tous", run: () => v.up() },
     { id: "first", group: "move", icon: "haut", key: "Mod+ArrowUp", run: () => v.choose(0) },
     { id: "last", group: "move", icon: "bas", key: "Mod+ArrowDown", run: () => v.choose(Infinity) },
     { id: "back", group: "move", icon: "retour", key: "Alt+ArrowLeft", when: () => idle() && v.canTravel(-1), run: () => v.travel(-1) },
@@ -111,14 +114,14 @@ export function buildCommands(c) {
         if (e) void v.openSite(e);
       },
     },
-    { id: "history", group: "secret", icon: "historique", key: "Mod+Shift+H", when: () => !!shown(), run: () => v.openHistory() },
+    { id: "history", group: "secret", icon: "historique", key: "Mod+Shift+H", when: () => single() && !!shown(), run: () => v.openHistory() },
 
     {
       id: "edit",
       group: "organise",
       icon: "modifier",
       key: "Mod+E",
-      when: () => v.canEdit() || v.canChangeFolder(),
+      when: () => single() && (v.canEdit() || v.canChangeFolder()),
       label: () => (shown() ? t("common.edit") : t("command.renameFolder")),
       run: () => (shown() ? v.editSelected() : v.renameFolder()),
     },
@@ -128,35 +131,39 @@ export function buildCommands(c) {
       icon: "dossier",
       key: "Mod+Shift+M",
       when: () => v.canMove() || v.canChangeFolder(),
-      run: () => (shown() ? v.moveSelected() : v.moveFolder()),
+      run: () => (v.picked || shown() ? v.moveSelected() : v.moveFolder()),
     },
     {
       id: "favorite",
       group: "organise",
       icon: "favori",
       key: "Mod+D",
-      when: live,
+      when: () => single() && live() && !v.readOnly(shown()?.locker ?? ""),
       label: () => (shown()?.favorite ? t("record.unfavorite") : t("record.favorite")),
       run: () => void v.toggleFavorite(),
     },
-    { id: "restore", group: "organise", icon: "retour", key: "", when: () => !!shown()?.trash, run: () => void v.restoreSelected() },
+    { id: "pick", group: "organise", icon: "coche", key: "Mod+Shift+A", when: () => v.canPick(), label: () => (v.picked ? t("list.pickDone") : t("list.pick")), run: () => v.pickSeveral(v.picked === null) },
+    { id: "undo", group: "organise", icon: "retour", key: "Mod+Z", when: () => idle() && v.lastTrashed.length > 0, run: () => void v.undoTrash() },
+    { id: "restore", group: "organise", icon: "retour", key: "", when: () => !!shown()?.trash && !v.readOnly(shown()?.locker ?? ""), run: () => void v.restoreSelected() },
     {
       id: "remove",
       group: "organise",
       icon: "corbeille",
       key: "Mod+Backspace",
+      also: ["Mod+Delete"],
       danger: true,
-      when: () => idle() && removable(),
+      // During a search, they erase the text until a result is pointed at.
+      when: () => (idle() || v.pointed) && removable(),
       label: () => (!shown() ? t("command.deleteFolder") : shown()?.trash ? t("record.purge") : t("record.toTrash")),
-      run: () => void (shown() ? v.deleteSelected() : v.deleteFolder()),
+      run: () => void (v.picked || shown() ? v.deleteSelected() : v.deleteFolder()),
     },
 
     { id: "newSecret", group: "create", icon: "plus", key: "Mod+N", anywhere: true, run: () => c.newSecret() },
-    { id: "newFolder", group: "create", icon: "dossier", key: "Alt+D", when: () => v.newFolderPlace() !== null, run: () => v.newFolder() },
+    { id: "newFolder", group: "create", icon: "dossier", key: "Mod+Shift+N", also: ["Alt+D"], when: () => v.newFolderPlace() !== null, run: () => v.newFolder() },
     { id: "newLocker", group: "create", icon: "membres", key: "", anywhere: true, when: c.serverReady, run: () => c.newLocker() },
 
     { id: "actions", group: "app", icon: "menu", key: "Mod+K", anywhere: true, run: () => c.actions() },
-    { id: "preview", group: "app", icon: "volet", key: "Alt+V", run: () => c.preview() },
+    { id: "preview", group: "app", icon: "volet", key: "Alt+V", when: () => !v.inTable(), run: () => c.preview() },
     { id: "sync", group: "app", icon: "synchro", key: "Mod+Shift+S", anywhere: true, when: c.serverReady, run: () => c.sync() },
     { id: "theme", group: "app", icon: "theme", key: "", anywhere: true, run: () => c.theme() },
   ];

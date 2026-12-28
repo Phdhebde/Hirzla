@@ -440,6 +440,8 @@ fn parses_commands() {
             tags: vec![],
             remove_urls: vec![],
             remove_tags: vec![],
+            logins: vec![],
+            remove_logins: vec![],
             note: false,
             generate: Some(24),
             locker: None,
@@ -454,7 +456,11 @@ fn parses_commands() {
             "--tag",
             "t",
             "--retirer-tag",
-            "u"
+            "u",
+            "--autre-identifiant",
+            "l",
+            "--retirer-identifiant",
+            "m"
         ])
         .unwrap()
         .command,
@@ -465,6 +471,8 @@ fn parses_commands() {
             tags: vec!["t".into()],
             remove_urls: vec!["a".into()],
             remove_tags: vec!["u".into()],
+            logins: vec!["l".into()],
+            remove_logins: vec!["m".into()],
             note: false,
             generate: None,
             locker: None,
@@ -562,6 +570,76 @@ fn parses_commands() {
             kdf: Some((65536, 3, 1))
         }
     );
+}
+
+#[test]
+fn parses_profile_commands() {
+    assert_eq!(
+        p(&[
+            "profil",
+            "ajouter",
+            "Personnel",
+            "--ville",
+            "Lyon",
+            "--prenom",
+            "Marie",
+            "--adresse",
+            "12 rue des Lilas",
+            "--adresse",
+            "Bâtiment B",
+            "--casier",
+            "Maison",
+            "--tag",
+            "perso",
+        ])
+        .unwrap()
+        .command,
+        Command::Profile(ProfileCommand::Create {
+            name: "Personnel".into(),
+            details: vec![
+                ("prenom", "Marie".into()),
+                ("adresse", "12 rue des Lilas\nBâtiment B".into()),
+                ("ville", "Lyon".into()),
+            ],
+            locker: Some("Maison".into()),
+            tags: vec!["perso".into()],
+        })
+    );
+    assert_eq!(
+        p(&["profil", "voir", "--id", "00ff"]).unwrap().command,
+        Command::Profile(ProfileCommand::Show {
+            name: None,
+            id: Some("00ff".into()),
+        })
+    );
+    assert_eq!(
+        p(&["profil", "modifier", "Personnel", "--effacer", "mail"])
+            .unwrap()
+            .command,
+        Command::Profile(ProfileCommand::Update {
+            name: Some("Personnel".into()),
+            id: None,
+            details: vec![],
+            title: None,
+            clear: vec!["mail".into()],
+        })
+    );
+    for bad in [
+        &["profil"][..],
+        &["profil", "ajouter"],
+        &["profil", "ajouter", "P", "--id", "00ff"],
+        &[
+            "profil", "ajouter", "P", "--mail", "a@b.fr", "--mail", "c@d.fr",
+        ],
+        &["profil", "voir"],
+        &["profil", "voir", "P", "--id", "00ff"],
+        &["profil", "voir", "P", "--mail", "a@b.fr"],
+        &["profil", "modifier", "P"],
+        &["profil", "modifier", "P", "--casier", "C"],
+        &["profil", "supprimer", "P"],
+    ] {
+        assert!(p(bad).is_err(), "{bad:?}");
+    }
 }
 
 #[test]
@@ -1175,6 +1253,57 @@ fn parses_folder_commands() {
             destination: "/".into(),
         }
     );
+    // Another locker: the folder is optional.
+    for (args, name, id, folder, yes) in [
+        (
+            &["mv", "GitHub", "--casier", "Équipe"][..],
+            Some("GitHub"),
+            None,
+            None,
+            false,
+        ),
+        (
+            &["mv", "GitHub", "A/B", "--casier", "Équipe", "--oui"],
+            Some("GitHub"),
+            None,
+            Some("A/B"),
+            true,
+        ),
+        (
+            &["mv", "--id", "abcd", "--casier", "Équipe"],
+            None,
+            Some("abcd"),
+            None,
+            false,
+        ),
+        (
+            &["mv", "--id", "abcd", "A", "--casier", "Équipe"],
+            None,
+            Some("abcd"),
+            Some("A"),
+            false,
+        ),
+    ] {
+        assert_eq!(
+            p(args).unwrap().command,
+            Command::MvLocker {
+                name: name.map(Into::into),
+                id: id.map(Into::into),
+                locker: "Équipe".into(),
+                folder: folder.map(Into::into),
+                yes,
+            },
+            "{args:?}"
+        );
+    }
+    assert_eq!(
+        p(&["ls", "git", "--casier", "Équipe"]).unwrap().command,
+        Command::Ls {
+            query: Some("git".into()),
+            trash: false,
+            locker: Some("Équipe".into()),
+        }
+    );
     for bad in [
         &["dossier"][..],
         &["dossier", "creer"],
@@ -1184,6 +1313,10 @@ fn parses_folder_commands() {
         &["dossier", "liste", "--id", "abcd"],
         &["mv", "GitHub"],
         &["mv", "GitHub", "A", "--id", "abcd"],
+        &["mv", "GitHub", "A", "--oui"],
+        &["mv", "--id", "abcd"],
+        &["mv", "--casier", "Équipe"],
+        &["mv", "A", "B", "--id", "abcd", "--casier", "Équipe"],
     ] {
         assert!(p(bad).is_err(), "{bad:?}");
     }

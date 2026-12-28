@@ -98,6 +98,21 @@ last one moved to the root: nothing is lost, and you can put it back.
 
 A locker holds at most 2,048 folders, deleted ones included.
 
+## Moving a secret to another locker { #deplacer-vers-un-autre-casier }
+
+Since 2.6.0. On Android, open the secret, then **Move…**: the other lockers and their folders are
+listed under those of the current locker. On the command line: `hirzla mv NOM --casier CASIER`.
+
+- **You must be able to write** in both lockers (Editor role or higher in a shared locker).
+- **The sharing is announced.** Before you accept, you see the members who will be able to read the
+  secret.
+- **The original goes to the trash** of its locker, with its history. Members who already read it
+  still know it: after taking a secret out of a shared locker, change it on the site.
+- **An attached file** can neither enter nor leave a shared locker: the secret stays in place.
+- **Your organisation** can forbid taking a secret out of a shared locker (export rule).
+- To a shared locker, the server must be reachable. If the copy is not confirmed, the original stays
+  in place.
+
 ## From the command line { #en-ligne-de-commande }
 
 ```sh
@@ -107,6 +122,7 @@ hirzla dossier renommer Finances Banque
 hirzla dossier deplacer "Banque/Comptes" /    # / means the root
 hirzla dossier supprimer Banque               # asks for "oui"; --oui outside a terminal
 hirzla mv "Impots.gouv.fr" Banque             # files a secret
+hirzla mv "Impots.gouv.fr" --casier Famille
 ```
 
 The `--casier CASIER` option targets a locker other than the personal locker. See

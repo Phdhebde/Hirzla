@@ -708,6 +708,7 @@ impl<P: Platform> Bridge<P> {
         match self.call(&Request::List {
             query,
             include_trash: false,
+            logins: false,
         })? {
             Reply::List { entries, .. } => {
                 let entries: Vec<EntryDto> = entries.into_iter().map(Into::into).collect();

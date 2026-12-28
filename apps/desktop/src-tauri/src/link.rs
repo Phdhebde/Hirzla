@@ -24,11 +24,13 @@ use hirzla_core::folders::proto::{FolderReply, FolderRequest};
 use hirzla_core::locker_export::proto::{ExportCode, ExportReply, ExportRequest};
 use hirzla_core::methods::proto::{MethodCode, MethodOp, MethodReply, MethodRequest};
 use hirzla_core::org::proto::{OrgReply, OrgRequest};
+use hirzla_core::profiles::proto::{ProfileReply, ProfileRequest};
 use hirzla_core::proto::{ErrorCode, Op, Reply, Request, StatusInfo};
 use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::{SelfCode, SelfOp, SelfReply, SelfRequest};
 use hirzla_core::server_mode::proto::{ServerCode, ServerOp, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
+use hirzla_core::transfer::proto::{TransferReply, TransferRequest};
 use hirzla_core::transport::Endpoint;
 use hirzla_keystore::platform::HardeningReport;
 
@@ -208,6 +210,12 @@ fn is_idempotent_connection(request: &ConnectionRequest) -> bool {
 /// Folder requests that may be sent again: only the tree, which changes nothing.
 fn is_idempotent_folder(request: &FolderRequest) -> bool {
     matches!(request, FolderRequest::Tree { .. })
+}
+
+/// Transfer requests that may be sent again: only the preview. A move sent twice could copy
+/// a secret twice.
+fn is_idempotent_transfer(request: &TransferRequest) -> bool {
+    matches!(request, TransferRequest::Preview { .. })
 }
 
 /// TOTP requests that may be sent again: only a code, which changes nothing.
@@ -395,6 +403,20 @@ impl CoreLink {
         )
     }
 
+    /// Sends one profile request (`docs/api-locale.md` § 32, version 25). Only the read is sent
+    /// again on a new connection.
+    ///
+    /// # Errors
+    /// [`DesktopError`]; a refusal of the core through [`crate::profiles::refusal`].
+    pub fn call_profile(&mut self, request: &ProfileRequest) -> Result<ProfileReply, DesktopError> {
+        self.exchange(
+            matches!(request, ProfileRequest::Read { .. }),
+            |c| c.call_profile(request),
+            |code| *code == ErrorCode::Unauthorized,
+            crate::profiles::refusal,
+        )
+    }
+
     /// Sends one connection request (`docs/api-locale.md` § 17, version 6). Only the read is
     /// sent again on a new connection.
     ///
@@ -423,6 +445,23 @@ impl CoreLink {
             |c| c.call_folder(request),
             |code| *code == ErrorCode::Unauthorized,
             crate::folders::refusal,
+        )
+    }
+
+    /// Sends one transfer request (`docs/api-locale.md` § 30, version 23). Only the preview,
+    /// which changes nothing, is sent again on a new connection.
+    ///
+    /// # Errors
+    /// [`DesktopError`]; a refusal of the core through [`DesktopError::from_transfer`].
+    pub fn call_transfer(
+        &mut self,
+        request: &TransferRequest,
+    ) -> Result<TransferReply, DesktopError> {
+        self.exchange(
+            is_idempotent_transfer(request),
+            |c| c.call_transfer(request),
+            |code| *code == ServerCode::General(ErrorCode::Unauthorized),
+            DesktopError::from_transfer,
         )
     }
 
@@ -596,6 +635,17 @@ mod tests {
         assert!(!is_idempotent_folder(&FolderRequest::Delete {
             locker,
             folder: id
+        }));
+        assert!(is_idempotent_transfer(&TransferRequest::Preview {
+            from: locker,
+            secrets: vec![id],
+        }));
+        assert!(!is_idempotent_transfer(&TransferRequest::Transfer {
+            from: locker,
+            secrets: vec![id],
+            to: id,
+            folder: None,
+            approved: Vec::new(),
         }));
         assert!(is_idempotent_totp(&TotpRequest::Code {
             locker,

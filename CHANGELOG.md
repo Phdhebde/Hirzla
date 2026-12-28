@@ -8,6 +8,108 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [2.6.0] — 2026-12-28
+
+### À lire avant de mettre à jour
+
+- **Mettez à jour tous vos appareils** (postes, téléphone, extension) avant d'ajouter un deuxième
+  identifiant à un secret ou de créer un profil. L'un ou l'autre fait passer le coffre au format v7,
+  **sans retour** : une version 2.5.0 ou antérieure n'ouvre plus ce fichier. Dans un casier
+  synchronisé, elle ne reçoit plus les changements de ces secrets, mot de passe compris. Tant que
+  vous ne vous en servez pas, rien ne change. Faites une sauvegarde avant la mise à jour.
+- **Extension** : elle demande la permission `storage`, pour garder trois réglages (oui ou non).
+- La recherche rapide, le remplissage qui en part et le signal dans les pages sont désactivés
+  tant que vous ne les avez pas acceptés.
+
+### Application de bureau
+
+- **Nouvelle présentation** (HIR-88). Une barre latérale montre les casiers, leurs dossiers, la
+  corbeille et les réglages. La fiche a un seul bouton principal : copier le mot de passe, puis le
+  code TOTP. Le menu « … » ne garde que les actions courantes, Ctrl+K donne toujours la liste
+  complète. Tous les raccourcis existants gardent leur touche.
+- La barre latérale ne déplie que le dossier où vous êtes et ceux qu'il contient (HIR-102). Un chevron
+  signale les dossiers qui en contiennent d'autres.
+- **Premier lancement en deux étapes** : le mot de passe maître, puis la reprise de vos mots de
+  passe. Le kit de recouvrement a sa propre page, rappelée dans la barre latérale tant qu'il n'est
+  pas créé.
+- **Déplacer un secret vers un autre casier** (HIR-87, ADR 0103), un ou plusieurs à la fois. La
+  fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider. Si les membres
+  du casier d'arrivée changent entre-temps, rien n'est déplacé et l'accord est redemandé (HIR-93).
+- **Plusieurs identifiants pour un même mot de passe** (HIR-108, ADR 0107) : adresse mail,
+  téléphone, numéro client… Chacun a son libellé et son bouton « Copier », et la recherche les
+  trouve tous. Mettez à jour tous vos appareils avant d'en ajouter un : une version plus ancienne
+  ne verra plus les changements de ce secret.
+- **Connexions SSH et SFTP** (HIR-110). « Ajouter » nomme SSH, SFTP et RDP, et propose « Clé SSH ».
+  Le formulaire demande avec quoi se connecter (mot de passe, clé SSH ou les deux) et ne montre que
+  l'utile. La fiche copie l'hôte et les commandes `ssh` et `sftp` toutes prêtes, sans secret dedans.
+- **Profils** (HIR-112, ADR 0108) : nom, mail, téléphone et adresse d'une personne, à copier ligne par
+  ligne ou l'adresse postale en une fois. Le remplissage des formulaires d'inscription viendra
+  plus tard. Mettez à jour tous vos appareils avant d'en créer un.
+- **La destination se cherche** (HIR-101) : la fenêtre « Déplacer » montre tous les casiers et leurs
+  dossiers dans un seul arbre, sous un champ de recherche. Quelques lettres et Entrée suffisent pour
+  ranger. La même fenêtre déplace un dossier, et « Nouveau dossier » y crée celui qui manque.
+- Ctrl+Maj+N (Cmd+Maj+N sur macOS) crée un dossier depuis n'importe quelle liste ; Alt+D reste
+  possible. Pendant une recherche, Ctrl+Retour arrière ou Ctrl+Suppr met à la corbeille le
+  résultat désigné avec les flèches ou la souris, au lieu d'effacer le texte. Supprimer un dossier
+  demande toujours une confirmation.
+- La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
+  choisir plusieurs secrets.
+- **Recherche rapide** (HIR-91, ADR 0105), désactivée par défaut et proposée une fois : depuis
+  n'importe quelle application, Alt+Maj+Espace (⌥⇧Espace sous macOS) ouvre une petite fenêtre de
+  recherche. Entrée copie le secret, la fenêtre disparaît et vous revenez à votre travail. Des
+  boutons ouvrent aussi le site, ou copient l'identifiant ou le code TOTP (HIR-94). Une grande
+  fenêtre ouverte ailleurs se ferme, sauf pendant une saisie. Les touches se changent dans
+  Réglages, Général. Non disponible sous Wayland.
+- **Remplir depuis la recherche rapide** (HIR-95, ADR 0072) : ⌘ Entrée (Ctrl+Entrée) saisit
+  l'identifiant et le mot de passe dans la fenêtre où vous étiez, sans appuyer sur Entrée.
+- **Saisie automatique sous macOS** (HIR-95). Hirzla écrit dans les champs sans passer par le
+  clavier, et un mot de passe ne va que dans un champ de mot de passe. macOS vous demande votre
+  accord, application par application à partir de macOS 27.3.
+- **Un navigateur est toujours annoncé avant une saisie**, même si vous aviez coché « Ne plus
+  m'avertir » : Hirzla ne voit pas l'adresse du site.
+- Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
+
+### Android
+
+- **Codes TOTP** (HIR-98, ADR 0078). La fiche d'un secret montre le code à usage unique, le temps
+  qui lui reste et un bouton pour le copier. « Ajouter un code TOTP » accepte la clé ou l'adresse
+  `otpauth://` donnée par le site. Remplacer ou retirer un code se fait depuis un poste.
+- **Lire le code QR d'un site** (HIR-99, ADR 0106). Visez-le avec l'appareil photo et choisissez
+  Hirzla : il propose les identifiants proches, une recherche ou un nouveau secret, et demande
+  avant de remplacer un code. La clé n'entre pas dans l'interface web et est oubliée après deux
+  minutes.
+- **Profils** (HIR-112) : la fiche les affiche et les copie. Ils se créent depuis un poste.
+- **Reprendre Google Authenticator** (HIR-100, ADR 0106 § 4). Lisez les codes QR de son export :
+  Hirzla liste les comptes, à poser un par un ou à créer tous ensemble. Les codes à compteur
+  (HOTP) ne sont pas repris.
+- Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
+
+### Coffre et ligne de commande
+
+- **Plusieurs identifiants pour un même secret** (HIR-106, ADR 0107). Un secret de type mot de passe
+  garde son identifiant principal et peut en porter huit autres : mail, téléphone, numéro client.
+  `hirzla set NOM --autre-identifiant U` en ajoute un, `hirzla get NOM --champ identifiants` les
+  donne tous. La recherche les trouve.
+- **Profils** (HIR-112, ADR 0108), un nouveau type de secret : `hirzla profil ajouter`, `voir` et
+  `modifier`, et `hirzla get NOM --champ mail`.
+- **Mettez à jour tous vos appareils avant de vous en servir.** Le coffre passe au format v7 au
+  premier identifiant ajouté ou au premier profil : une version plus ancienne n'ouvre plus ce
+  fichier, et ne reçoit plus les changements de ce secret dans un casier synchronisé.
+
+### Extension de navigateur
+
+- **Le bon identifiant proposé** (HIR-109, ADR 0107). Pour un secret à plusieurs identifiants,
+  l'extension propose le mail ou le téléphone si le champ le demande, sinon le principal, et l'affiche
+  avant le clic. « +2 » ou la flèche droite montre les autres. Se connecter avec un autre identifiant
+  du même secret ne propose plus de créer un doublon.
+- **Signal « Utiliser Hirzla » dans les pages de connexion** (HIR-96, ADR 0104), désactivé par
+  défaut et proposé une fois. L'étiquette, près du champ de connexion, ouvre la fenêtre de
+  l'extension. Elle ne montre ni compte ni état du coffre, et ne remplit rien. Chrome, Edge ou
+  Brave 127, Firefox 149 au moins.
+- Le signal et les clés d'accès s'activent séparément. Une extension dont les clés d'accès sont
+  activées les garde à la mise à jour.
+- Nouvelle permission `storage`, pour trois réglages (oui ou non) : ni site, ni compte.
+
 ## [2.5.0] — 2026-12-24
 
 La version 2.4.0 n'a pas été publiée séparément : la 2.5.0 contient aussi tout ce que décrit la

@@ -16,14 +16,15 @@ You need the Hirzla extension and its native host installed: see
 ## Enabling Passkeys mode { #activer-le-mode-cles-dacces }
 
 1. Open the extension window (Hirzla icon or ++alt+shift+h++).
-2. In the **Passkeys** card, which shows “Off: Hirzla reads no page.”, click **Turn on**.
+2. In the **Passkeys** card, which shows “Off: Hirzla does not offer its passkeys on sites.”, click **Turn on**.
 3. The browser asks you to allow the extension on all `https` sites: accept.
 4. The card shows “On: Hirzla offers its passkeys on https sites.”
 
 To see sites' sign-in requests, the extension has to place a small script in every `https` page
-(main frame only). This is why the mode is disabled by default: as long as it is, Hirzla reads no
-page. **Turn off** removes these scripts and gives the permission back to the
-browser.
+(main frame only). This is why the mode is disabled by default. **Turn off** removes these
+scripts. The permission is given back to the browser, unless the
+[signal in pages](navigateur.md#afficher-hirzla-sur-les-pages-de-connexion), which needs the same
+one, is on.
 
 Since version 2.3.0, activation completes even when the browser's permission request closes
 the extension window, and the mode extends to `https` tabs that are already open. With a 2.2.0

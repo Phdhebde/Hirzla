@@ -31,13 +31,14 @@ comienzo de su identificador, al menos 4 dígitos hexadecimales.
 Lista los secretos, sin su valor.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Opción | Valor | Por defecto | Efecto |
 | --- | --- | --- | --- |
 | `RECHERCHE` | texto | ninguna | Conserva solo los secretos que coinciden. |
 | `--corbeille` | ninguno | ausente | Incluye los secretos de la papelera. |
+| `--casier` | casillero | todos | Lista solo ese casillero (nombre o inicio del identificador). Desde 2.6.0. |
 
 Cada línea indica el identificador (8 dígitos hexadecimales), el tipo, el título y el nombre de
 usuario.
@@ -340,6 +341,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Perfiles { #profils }
+
+Un perfil guarda los datos de una persona. Vea [Perfiles](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [opciones de creación] [--titre T] [--effacer CHAMP]…
+```
+
+Una dirección de varias líneas repite `--adresse`. `--pays` espera un código de dos letras. `modifier`
+acepta las opciones de creación salvo `--casier` y `--tag`; `--effacer` toma el nombre de una opción sin
+sus guiones, o `notes`. `profil voir` no muestra las notas. `get --champ` entrega un dato con ese mismo
+nombre.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Casilleros y carpetas { #casiers-et-dossiers }
 
 Un secreto pertenece a un casillero (su casillero personal `Personnel`, o un casillero
@@ -393,6 +419,27 @@ DESTINATION: ruta de carpeta, o `/` para la raíz del casillero. Respuesta: «Se
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Con `--casier` (desde 2.6.0), el secreto pasa a **otro casillero** de la misma bóveda:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Opción | Valor | Por defecto | Efecto |
+| --- | --- | --- | --- |
+| `DOSSIER` | ruta | raíz | Carpeta del casillero de destino. |
+| `--casier` | casillero | ninguno | Casillero de destino (nombre o inicio del identificador). |
+| `--oui` | ninguno | ausente | Confirma de antemano que se comparte; necesario fuera de un terminal. |
+
+Hacia un casillero compartido, el comando nombra a los miembros que podrán leer el secreto y pide
+confirmación. El original va a la papelera de su casillero, con sus versiones anteriores. Consulte
+[Mover un secreto a otro casillero](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importar y exportar { #importer-et-exporter }

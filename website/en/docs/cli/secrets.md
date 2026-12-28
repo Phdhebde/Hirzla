@@ -31,13 +31,14 @@ beginning of its identifier, at least 4 hexadecimal digits.
 Lists the secrets, without their values.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
 | `RECHERCHE` | text | none | Keeps only the matching secrets. |
 | `--corbeille` | none | absent | Includes secrets in the trash. |
+| `--casier` | locker | all | Lists this locker only (name or start of the identifier). Since 2.6.0. |
 
 Each line gives the identifier (8 hexadecimal digits), the type, the title and the login
 username.
@@ -336,6 +337,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profiles { #profils }
+
+A profile keeps the contact details of a person. See [Profiles](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [creation options] [--titre T] [--effacer CHAMP]…
+```
+
+An address of several lines repeats `--adresse`. `--pays` expects a two-letter code. `modifier` accepts
+the creation options except `--casier` and `--tag`; `--effacer` takes the name of an option without its
+dashes, or `notes`. `profil voir` does not show the notes. `get --champ` delivers a detail under that
+same name.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Lockers and folders { #casiers-et-dossiers }
 
 A secret belongs to a locker (your personal locker `Personnel`, or a shared locker in Server
@@ -387,6 +413,27 @@ DESTINATION: folder path, or `/` for the root of the locker. Response: “Secret
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+With `--casier` (since 2.6.0), the secret goes to **another locker** of the same vault:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Option | Value | Default | Effect |
+| --- | --- | --- | --- |
+| `DOSSIER` | path | root | Folder of the destination locker. |
+| `--casier` | locker | none | Destination locker (name or start of the identifier). |
+| `--oui` | none | absent | Confirms the sharing in advance; required outside a terminal. |
+
+To a shared locker, the command names the members who will be able to read the secret and asks for
+confirmation. The original goes to the trash of its locker, with its earlier versions. See
+[Moving a secret to another locker](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Import and export { #importer-et-exporter }

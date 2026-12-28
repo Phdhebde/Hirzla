@@ -7,14 +7,14 @@ use std::io::Write;
 
 use hirzla_core::client::Client;
 use hirzla_core::folders::proto::{FolderReply, FolderRequest, LockerTree, WireFolder};
-use hirzla_core::proto::{ErrorCode, ListEntry, LockerEntry, Reply, Request};
+use hirzla_core::proto::{ErrorCode, ListEntry, LockerEntry};
 use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use crate::args::FolderCommand;
 use crate::family;
 use crate::messages;
-use crate::{call, hex, resolve, say, server, term, Session};
+use crate::{hex, listing, resolve, say, server, term, Session};
 
 fn unexpected() -> String {
     messages::protocol()
@@ -33,23 +33,12 @@ fn call_folder(client: &mut Client, request: &FolderRequest) -> Result<FolderRep
     family(client.call_folder(request), folder_message)
 }
 
-/// The active secrets and the lockers this device holds.
-fn listing(c: &mut Client) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), String> {
-    match call(
-        c,
-        &Request::List {
-            query: None,
-            include_trash: false,
-        },
-    )? {
-        Reply::List { entries, lockers } => Ok((entries, lockers)),
-        _ => Err(unexpected()),
-    }
-}
-
 /// The locker meant by `--casier` (name, case-insensitive, or identifier prefix), or the
 /// personal locker.
-fn pick_locker(lockers: &[LockerEntry], typed: Option<&str>) -> Result<LockerEntry, String> {
+pub(crate) fn pick_locker(
+    lockers: &[LockerEntry],
+    typed: Option<&str>,
+) -> Result<LockerEntry, String> {
     let Some(typed) = typed else {
         return lockers
             .iter()
@@ -109,8 +98,8 @@ fn steps(path: &str) -> Vec<Step<'_>> {
 }
 
 /// The folders of a tree, looked up by path.
-struct Folders<'a> {
-    folders: &'a [WireFolder],
+pub(crate) struct Folders<'a> {
+    pub(crate) folders: &'a [WireFolder],
 }
 
 impl<'a> Folders<'a> {
@@ -152,7 +141,7 @@ impl<'a> Folders<'a> {
     }
 
     /// The folder a CHEMIN designates; `None`: the root (`/`).
-    fn resolve(&self, path: &str) -> Result<Option<Id16>, String> {
+    pub(crate) fn resolve(&self, path: &str) -> Result<Option<Id16>, String> {
         let mut at = None;
         for (i, s) in steps(path).iter().enumerate() {
             at = Some(
@@ -201,7 +190,7 @@ impl<'a> Folders<'a> {
     }
 
     /// `A/B/C`, for messages.
-    fn path(&self, id: Id16) -> String {
+    pub(crate) fn path(&self, id: Id16) -> String {
         let mut names = Vec::new();
         let mut at = self.get(&id);
         while let Some(f) = at {
@@ -290,7 +279,7 @@ fn z(s: &str) -> Zeroizing<String> {
 
 pub fn run(session: &Session, command: &FolderCommand) -> Result<(), String> {
     let mut c = session.connect(false)?;
-    let (entries, lockers) = listing(&mut c)?;
+    let (entries, lockers) = listing(&mut c, None, false)?;
     let typed = match command {
         FolderCommand::List { locker }
         | FolderCommand::Create { locker, .. }
@@ -414,13 +403,22 @@ pub fn move_secret(
 ) -> Result<(), String> {
     let mut c = session.connect(false)?;
     let entry = resolve(&mut c, name, id)?;
-    let t = tree(&mut c, entry.locker)?;
+    file_secret(&mut c, &entry, destination)
+}
+
+/// Puts a secret in a folder of its own locker.
+pub(crate) fn file_secret(
+    c: &mut Client,
+    entry: &ListEntry,
+    destination: &str,
+) -> Result<(), String> {
+    let t = tree(c, entry.locker)?;
     let folders = Folders {
         folders: &t.folders,
     };
     let folder = folders.resolve(destination)?;
     call_folder(
-        &mut c,
+        c,
         &FolderRequest::SecretMove {
             locker: entry.locker,
             secret: entry.id,

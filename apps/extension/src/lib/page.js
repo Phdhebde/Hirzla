@@ -7,7 +7,7 @@
 // hidden, transparent, off the page, tiny, clipped or covered by another element.
 
 /**
- * @param {'inspect' | 'fill' | 'read' | 'username' | 'new_password'} action
+ * @param {'field' | 'inspect' | 'fill' | 'read' | 'username' | 'new_password'} action
  * @param {string} expectedOrigin
  * @param {{username?: string | null, password?: string} | null} data
  */
@@ -19,6 +19,8 @@ export function pageAgent(action, expectedOrigin, data) {
 
   const MIN_SIZE = 8;
   const MIN_OPACITY = 0.5;
+  // Asked when the popup opens, before any choice: the page must not move.
+  const still = action === 'field';
 
   /** Whether the user can see and reach `el`. */
   function visible(el) {
@@ -55,6 +57,8 @@ export function pageAgent(action, expectedOrigin, data) {
     let cx = r.left + r.width / 2;
     let cy = r.top + r.height / 2;
     if (cx < 0 || cy < 0 || cx >= window.innerWidth || cy >= window.innerHeight) {
+      // Good enough to propose a login; `fill` checks the field again, in view.
+      if (still) return true;
       el.scrollIntoView({ block: 'center', inline: 'center' });
       r = el.getBoundingClientRect();
       cx = r.left + r.width / 2;
@@ -106,6 +110,13 @@ export function pageAgent(action, expectedOrigin, data) {
   const pw = shown[0];
 
   switch (action) {
+    case 'field': {
+      // What the user name field asks for, told by its type or its `autocomplete`. Neither
+      // read nor written.
+      const user = usernameFor(pw);
+      const hints = user ? [user.type, ...(user.autocomplete || '').toLowerCase().split(/\s+/)] : [];
+      return { ...base, ok: true, kind: ['email', 'tel'].find((k) => hints.includes(k)) ?? null };
+    }
     case 'inspect':
       return { ...base, ok: true };
     case 'fill': {

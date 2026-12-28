@@ -104,6 +104,21 @@ colocarla.
 
 Un casillero admite como máximo 2048 carpetas, incluidas las eliminadas.
 
+## Mover un secreto a otro casillero { #deplacer-vers-un-autre-casier }
+
+Desde 2.6.0. En Android, abra el secreto y pulse **Mover…**: los demás casilleros y sus carpetas
+figuran debajo de los del casillero actual. En la línea de comandos: `hirzla mv NOM --casier CASIER`.
+
+- **Debe poder escribir** en ambos casilleros (rol Editor o superior en un casillero compartido).
+- **Se avisa de que se comparte.** Antes de aceptar, ve a los miembros que podrán leer el secreto.
+- **El original va a la papelera** de su casillero, con su historial. Los miembros que ya lo leyeron
+  lo siguen conociendo: al sacar un secreto de un casillero compartido, cámbielo después en el sitio.
+- **Un archivo adjunto** no puede entrar en un casillero compartido ni salir de él: el secreto se
+  queda en su sitio.
+- **Su organización** puede prohibir sacar un secreto de un casillero compartido (regla de exportación).
+- Hacia un casillero compartido, el servidor debe ser accesible. Si la copia no se confirma, el
+  original se queda en su sitio.
+
 ## En la línea de comandos { #en-ligne-de-commande }
 
 ```sh
@@ -113,6 +128,7 @@ hirzla dossier renommer Finances Banque
 hirzla dossier deplacer "Banque/Comptes" /    # / designa la raíz
 hirzla dossier supprimer Banque               # pide «oui»; --oui fuera de un terminal
 hirzla mv "Impots.gouv.fr" Banque             # guarda un secreto en una carpeta
+hirzla mv "Impots.gouv.fr" --casier Famille
 ```
 
 La opción `--casier CASIER` apunta a un casillero distinto del casillero personal. Consulte

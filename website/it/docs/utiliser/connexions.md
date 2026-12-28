@@ -13,7 +13,7 @@ rilascio la annunciano con la 1.1.0).
 
 ## Archiviare una chiave SSH { #ranger-une-cle-ssh }
 
-1. Fare clic su **Nuovo segreto**, tipo **Chiave SSH**.
+1. Fare clic su **Aggiungi**, poi su **Chiave SSH**.
 2. Indicare un **Titolo**.
 3. «File della chiave privata»: fare clic su **Choisir…**
    (*Scegli…*) e selezionare la chiave (formato OpenSSH, che inizia con
@@ -40,7 +40,8 @@ publique**, *Copia la chiave pubblica*) e la «Passphrase», sigillata.
 
 ## Creare una connessione SSH { #creer-une-connexion-ssh }
 
-1. Fare clic su **Nuovo segreto**, tipo **Connessione SSH**.
+1. Fare clic su **Aggiungi**, poi su **Connessione SSH, SFTP o RDP**. SFTP passa per SSH: la
+   stessa connessione serve per entrambi.
 2. Compilare:
 
     | Campo | Contenuto |
@@ -49,6 +50,7 @@ publique**, *Copia la chiave pubblica*) e la «Passphrase», sigillata.
     | Hôte (nom ou adresse) (*Host, nome o indirizzo*) | Obbligatorio: nome della macchina o indirizzo IP |
     | Porta | Facoltativo, da 1 a 65535; 22 per impostazione predefinita |
     | Nome utente | L'account sulla macchina |
+    | Connettersi con | Password, chiave SSH o entrambe: compaiono solo i campi necessari |
     | Password | Facoltativo; **Genera** ne estrae una |
     | Chiave SSH della cassaforte | Una chiave SSH già archiviata nella cassaforte |
     | Rebond (connexion SSH par laquelle passer) (*Host di salto, connessione SSH attraverso cui passare*) | Un'altra connessione SSH che funge da bastione |
@@ -118,6 +120,9 @@ passa la password al client RDP. Per connettersi:
    nella finestra del client;
 2. confrontare l'impronta mostrata dal client con quella della scheda;
 3. per una connessione con chiave, usare il proprio file di chiave.
+
+La scheda di una connessione SSH offre i comandi `ssh` e `sftp` già pronti, ciascuno con il
+pulsante **Copia**: lo incolli nel terminale. Non contiene né la password né la chiave.
 
 Da riga di comando, `hirzla connexion voir NOM` mostra il comando `ssh` corrispondente
 (`ssh -p PORT -J REBOND identifiant@hôte`), da ricopiare.

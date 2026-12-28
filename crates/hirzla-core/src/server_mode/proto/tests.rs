@@ -35,6 +35,8 @@ fn every_operation_is_routed_here_and_only_here() {
             crate::locker_export::proto::EXPORT_OPS,
             crate::folders::proto::FOLDER_OPS,
             crate::totp::proto::TOTP_OPS,
+            crate::transfer::proto::TRANSFER_OPS,
+            crate::profiles::proto::PROFILE_OPS,
         ] {
             assert!(!other.contains(&n), "{n} belongs to another family");
         }

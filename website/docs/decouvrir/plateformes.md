@@ -45,7 +45,7 @@ installé par le paquet du système. Voir [Extension de navigateur](../installer
 | Clé de sécurité FIDO2 | Oui | Oui | Oui (paquet `libudev`) |
 | Coffre lié au poste | | Oui, en ligne de commande | |
 | Puce TPM | Non | | Non |
-| Saisie automatique dans une application | Oui | Non | Sous X11 seulement, pas sous Wayland pur |
+| Saisie automatique dans une application | Oui | Prochaine version | Sous X11 seulement, pas sous Wayland pur |
 | Zone de notification | Oui | Oui | Selon le bureau (GNOME demande une extension) |
 | Mémoire du noyau verrouillée (hors fichier d'échange) | Non | Non | Oui, si la limite `memlock` du compte le permet |
 | Verrouillage à la mise en veille | Oui | Oui | Seulement quand l'application tourne |

@@ -221,6 +221,7 @@ fn titles(vaults: &mut Vaults, station: &Station) -> Vec<String> {
     let list = |l: &mut CoreLink| match l.call(&Request::List {
         query: None,
         include_trash: false,
+        logins: false,
     })? {
         Reply::List { entries, .. } => Ok(entries
             .iter()
@@ -391,6 +392,7 @@ fn one_more_vault_is_created_in_a_free_slot_and_ends_locked() {
         let selector = match l.call(&Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })? {
             Reply::List { entries, .. } => Selector::Id {
                 locker: entries[0].locker,
@@ -425,6 +427,7 @@ fn one_more_vault_is_created_in_a_free_slot_and_ends_locked() {
             match l.call(&Request::List {
                 query: None,
                 include_trash: false,
+                logins: false,
             })? {
                 Reply::List { entries, .. } => Ok(entries.len()),
                 _ => Err(MobileError::Protocol),

@@ -99,6 +99,20 @@ rattache le dernier déplacé à la racine : rien n'est perdu, et vous pouvez le
 
 Le casier compte au plus 2 048 dossiers, supprimés compris.
 
+## Déplacer un secret vers un autre casier { #deplacer-vers-un-autre-casier }
+
+Depuis 2.6.0. Sur Android, ouvrez le secret, puis **Déplacer…** : les autres casiers et leurs
+dossiers figurent sous ceux du casier actuel. En ligne de commande : `hirzla mv NOM --casier CASIER`.
+
+- **Il faut pouvoir écrire** dans les deux casiers (rôle Éditeur ou plus dans un casier partagé).
+- **Le partage est annoncé.** Avant d'accepter, vous voyez les membres qui pourront lire le secret.
+- **L'original va à la corbeille** de son casier, avec son historique. Les membres qui l'ont déjà lu
+  le connaissent toujours : en sortant un secret d'un casier partagé, changez-le ensuite sur le site.
+- **Un fichier joint** n'entre pas dans un casier partagé et n'en sort pas : le secret reste en place.
+- **Votre organisation** peut interdire de sortir un secret d'un casier partagé (règle d'export).
+- Vers un casier partagé, le serveur doit être joignable. Si la copie n'est pas confirmée, l'original
+  reste en place.
+
 ## En ligne de commande
 
 ```sh
@@ -108,6 +122,7 @@ hirzla dossier renommer Finances Banque
 hirzla dossier deplacer "Banque/Comptes" /    # / désigne la racine
 hirzla dossier supprimer Banque               # demande « oui » ; --oui hors terminal
 hirzla mv "Impots.gouv.fr" Banque             # range un secret
+hirzla mv "Impots.gouv.fr" --casier Famille
 ```
 
 L'option `--casier CASIER` vise un autre casier que le casier personnel. Voir

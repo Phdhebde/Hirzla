@@ -33,8 +33,10 @@ fn wire_enums_round_trip() {
         crate::methods::proto::MethodOp,
         crate::org::proto::OrgOp,
         crate::passkey::proto::PasskeyOp,
+        crate::profiles::proto::ProfileOp,
         crate::selfmode::proto::SelfOp,
         crate::server_mode::proto::ServerOp,
         crate::totp::proto::TotpOp,
+        crate::transfer::proto::TransferOp,
     );
 }

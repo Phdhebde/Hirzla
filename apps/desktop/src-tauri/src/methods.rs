@@ -212,11 +212,14 @@ pub fn set_classical_unlock(state: State<'_>, allowed: bool) -> Result<bool, Des
 
 /// See [`AppState::unlock_with_method`].
 #[tauri::command(async, rename_all = "snake_case")]
-pub fn unlock_with_method(
+pub fn unlock_with_method<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
     state: State<'_>,
     rank: u8,
     pin: Option<Zeroizing<String>>,
 ) -> Result<(), DesktopError> {
+    // The gesture takes the focus: the small window must not take it for a click elsewhere.
+    let _prompt = crate::quick::Prompt::new(&app);
     state.unlock_with_method(rank, pin)
 }
 

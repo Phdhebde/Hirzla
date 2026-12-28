@@ -99,6 +99,7 @@ fn shared_lockers(c: &mut Client) -> Result<Vec<LockerEntry>, String> {
         .call(&Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         })
         .map_err(|e| messages::client(&e))?
     {

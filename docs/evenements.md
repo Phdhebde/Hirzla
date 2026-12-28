@@ -156,6 +156,7 @@ adresse IPv4, ou adresse du préfixe IPv6 /64). Sans `device` ni `ip`, l'entrée
 | 33 | `secret_used` | A | info | 2 `locker` ; 3 `secret` : `SecretId?` ; 4 `member` ; 5 `device` ; 6 `action` : `UsageAction` |
 | 34 | `locker_exported` | A | notice | 2 `locker` ; 3 `member` ; 4 `device` |
 | 35 | `decoy_triggered` | S | alerte | 2 `locker` ; 3 `secret` : `SecretId?` ; 4 `ip` : `IpAddr?` |
+| 36 | `secret_moved` | A | notice | 2 `from` : `LockerId` ; 3 `to` : `LockerId` ; 4 `member` ; 5 `device` (déplacement vers un autre casier, ADR 0103 ; sans titre ni identifiant de secret) |
 
 `secret_used.secret` est absent par défaut : voir § 9 et l'ADR 0021.
 

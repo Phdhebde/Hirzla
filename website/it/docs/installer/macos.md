@@ -94,7 +94,9 @@ autorizza dopo un avviso. La cassaforte legata alla Secure Enclave del Mac esist
 di comando (`hirzla methods bind`). Vedere [Bloccare e sbloccare](../utiliser/deverrouillage.md).
 
 !!! warning "Limitazione"
-    La digitazione automatica in un'altra applicazione non è disponibile su macOS.
+    La digitazione automatica in un'altra applicazione non è disponibile su macOS nella versione
+    2.5.0. Arriva con la prossima: vedere
+    [Digitazione automatica](../utiliser/saisie-automatique.md).
 
 ## Riga di comando { #ligne-de-commande }
 

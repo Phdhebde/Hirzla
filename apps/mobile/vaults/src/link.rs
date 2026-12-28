@@ -7,10 +7,12 @@ use hirzla_core::client::Client;
 use hirzla_core::folders::proto::{FolderReply, FolderRequest};
 use hirzla_core::methods::proto::{MethodReply, MethodRequest};
 use hirzla_core::org::proto::{OrgReply, OrgRequest};
+use hirzla_core::profiles::proto::{ProfileReply, ProfileRequest};
 use hirzla_core::proto::{ErrorCode, ErrorReply};
 use hirzla_core::proto::{Reply, Request};
 use hirzla_core::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
+use hirzla_core::transfer::proto::{TransferReply, TransferRequest};
 use hirzla_screens::org::Caller;
 
 use crate::error::MobileError;
@@ -78,6 +80,30 @@ impl CoreLink {
                 MobileError::Refused(ErrorReply::new(code))
             }
         })
+    }
+
+    /// Sends a request of the transfer family (`docs/api-locale.md` § 30, ADR 0103).
+    ///
+    /// # Errors
+    /// [`MobileError`]; a refusal of the whole request is [`MobileError::Transfer`], in words
+    /// that fit a move.
+    pub fn call_transfer(
+        &mut self,
+        request: &TransferRequest,
+    ) -> Result<TransferReply, MobileError> {
+        self.client
+            .call_transfer(request)?
+            .map_err(MobileError::Transfer)
+    }
+
+    /// Sends a request of the profile family (`docs/api-locale.md` § 32, ADR 0108).
+    ///
+    /// # Errors
+    /// [`MobileError`]; a refusal is [`MobileError::Refused`].
+    pub fn call_profile(&mut self, request: &ProfileRequest) -> Result<ProfileReply, MobileError> {
+        self.client
+            .call_profile(request)?
+            .map_err(|code| MobileError::Refused(ErrorReply::new(code)))
     }
 
     /// Sends a request of the TOTP family (`docs/api-locale.md`, ADR 0078).

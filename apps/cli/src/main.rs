@@ -18,10 +18,12 @@ mod messages;
 mod methods;
 mod org;
 mod policy_file;
+mod profiles;
 mod selfmode;
 mod server;
 mod term;
 mod totp;
+mod transfer;
 mod update;
 mod vault_new;
 mod vaults;
@@ -35,13 +37,13 @@ use std::time::Duration;
 use hirzla_core::client::router::{Route, RouteError, VaultRouter};
 use hirzla_core::client::{sibling_core, Client, ClientError};
 use hirzla_core::proto::{
-    ApiValue, ErrorCode, KdfParams, ListEntry, Reply, Request, Selector, SetChanges, StatusInfo,
-    VaultState, MAX_PASSWORD,
+    ApiValue, ErrorCode, KdfParams, ListEntry, LockerEntry, Reply, Request, Selector, SetChanges,
+    StatusInfo, VaultState, MAX_PASSWORD,
 };
 use hirzla_core::registry::RegistryError;
 use hirzla_core::transport::Endpoint;
 use hirzla_keystore::platform::HardeningStatus;
-use hirzla_vault::secret::{Field, SecretType};
+use hirzla_vault::secret::{Field, Login, SecretType};
 use zeroize::Zeroizing;
 
 use args::{Args, Command};
@@ -101,6 +103,7 @@ fn type_name(t: u64) -> String {
         6 => tr!("type.file"),
         7 => tr!("type.ssh"),
         8 => tr!("type.rdp"),
+        9 => tr!("type.profile"),
         _ => "?".into(),
     }
 }
@@ -233,14 +236,80 @@ fn status(client: &mut Client) -> Result<StatusInfo, String> {
 }
 
 fn list(client: &mut Client, query: Option<&str>, trash: bool) -> Result<Vec<ListEntry>, String> {
+    listing(client, query, trash).map(|(entries, _)| entries)
+}
+
+/// The secrets found by `query`, each with the login to show: the main one, or the one that
+/// matched when only another did (version 24). An older core gives the main ones.
+fn found(
+    client: &mut Client,
+    query: Option<&str>,
+    trash: bool,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), String> {
+    let Some(q) = query else {
+        return listing(client, query, trash);
+    };
+    let request = Request::List {
+        query: Some(Zeroizing::new(q.to_owned())),
+        include_trash: trash,
+        logins: true,
+    };
+    let (mut entries, lockers) = match client.call(&request) {
+        Ok(Reply::List { entries, lockers }) => (entries, lockers),
+        Ok(_) => return Err(messages::protocol()),
+        Err(ClientError::Refused(e)) if e.code == ErrorCode::UnsupportedVersion => {
+            return listing(client, query, trash);
+        }
+        Err(e) => return Err(messages::client(&e)),
+    };
+    let q = q.to_lowercase();
+    let hit = |s: &str| s.to_lowercase().contains(&q);
+    for e in &mut entries {
+        if e.username.as_ref().is_some_and(|u| hit(u)) {
+            continue;
+        }
+        if let Some(l) = e.logins.iter().find(|l| hit(&l.value)) {
+            e.username = Some(l.value.clone());
+        }
+    }
+    Ok((entries, lockers))
+}
+
+/// Every login of a secret, the main one first, one per line.
+fn all_logins(client: &mut Client, entry: &ListEntry) -> Result<Zeroizing<String>, String> {
+    let selector = Selector::Id {
+        locker: entry.locker,
+        id: entry.id,
+    };
+    let Reply::Logins(others) = call(client, &Request::ReadLogins { selector })? else {
+        return Err(messages::protocol());
+    };
+    let main = entry.username.iter().filter(|u| !u.is_empty());
+    let all: Vec<&str> = main
+        .map(|u| u.as_str())
+        .chain(others.iter().map(|l| l.value.as_str()))
+        .collect();
+    if all.is_empty() {
+        return Err(messages::refused(ErrorCode::NotFound));
+    }
+    Ok(Zeroizing::new(all.join("\n")))
+}
+
+/// The secrets, and the lockers this device holds.
+fn listing(
+    client: &mut Client,
+    query: Option<&str>,
+    trash: bool,
+) -> Result<(Vec<ListEntry>, Vec<LockerEntry>), String> {
     match call(
         client,
         &Request::List {
             query: query.map(|q| Zeroizing::new(q.to_owned())),
             include_trash: trash,
+            logins: false,
         },
     )? {
-        Reply::List { entries, .. } => Ok(entries),
+        Reply::List { entries, lockers } => Ok((entries, lockers)),
         _ => Err(messages::protocol()),
     }
 }
@@ -467,9 +536,17 @@ fn run(args: &Args) -> Result<(), String> {
                 Ok(())
             }
         },
-        Command::Ls { query, trash } => {
+        Command::Ls {
+            query,
+            trash,
+            locker,
+        } => {
             let mut c = session.connect(false)?;
-            let entries = list(&mut c, query.as_deref(), *trash)?;
+            let (mut entries, lockers) = found(&mut c, query.as_deref(), *trash)?;
+            if locker.is_some() {
+                let only = folders::pick_locker(&lockers, locker.as_deref())?.id;
+                entries.retain(|e| e.locker == only);
+            }
             if entries.is_empty() {
                 say(&tr!("main.no_secret"));
             } else {
@@ -485,6 +562,16 @@ fn run(args: &Args) -> Result<(), String> {
         } => {
             let mut c = session.connect(false)?;
             let entry = resolve(&mut c, name.as_deref(), id.as_deref())?;
+            if matches!(field.as_deref(), Some("identifiants" | "usernames")) {
+                let logins = all_logins(&mut c, &entry)?;
+                let clear_s = status(&mut c)?.clipboard_clear_s;
+                return deliver(&logins, *stdout, clear_s);
+            }
+            if let Some(detail) = field.as_deref().and_then(profiles::detail) {
+                let value = profiles::read_detail(&mut c, &entry, detail)?;
+                let clear_s = status(&mut c)?.clipboard_clear_s;
+                return deliver(&value, *stdout, clear_s);
+            }
             let field = match field {
                 Some(f) => field_by_name(f)?,
                 None if entry.secret_type == SecretType::Note as u64 => Field::Notes,
@@ -590,6 +677,7 @@ fn run(args: &Args) -> Result<(), String> {
         Command::Settings(change) => selfmode::settings(&session, change),
         Command::Recovery(what) => selfmode::recovery(&session, what),
         Command::Connection(command) => connections::run(&session, command),
+        Command::Profile(command) => profiles::run(&session, command),
         Command::SshKeyAdd(command) => connections::add_ssh_key(&session, command),
         Command::Folder(command) => folders::run(&session, command),
         Command::Mv {
@@ -597,6 +685,20 @@ fn run(args: &Args) -> Result<(), String> {
             id,
             destination,
         } => folders::move_secret(&session, name.as_deref(), id.as_deref(), destination),
+        Command::MvLocker {
+            name,
+            id,
+            locker,
+            folder,
+            yes,
+        } => transfer::run(
+            &session,
+            name.as_deref(),
+            id.as_deref(),
+            locker,
+            folder.as_deref(),
+            *yes,
+        ),
         Command::Totp(command) => totp::run(&session, command),
         Command::ClipboardHelper { .. }
         | Command::Update(_)
@@ -605,17 +707,37 @@ fn run(args: &Args) -> Result<(), String> {
     }
 }
 
-/// `set`: creates the secret, or updates the active one with that exact title.
-/// The URLs and tags to add to and remove from a secret, from what it holds now
-/// (`ReadSets`, version 15): elements already there are not added again, absent ones not
-/// removed.
+/// What `set` adds to and removes from an existing secret.
+struct Lists<'a> {
+    urls: &'a [String],
+    tags: &'a [String],
+    logins: &'a [String],
+    remove_urls: &'a [String],
+    remove_tags: &'a [String],
+    remove_logins: &'a [String],
+}
+
+impl Lists<'_> {
+    fn touch_logins(&self) -> bool {
+        !(self.logins.is_empty() && self.remove_logins.is_empty())
+    }
+
+    fn is_empty(&self) -> bool {
+        self.urls.is_empty()
+            && self.tags.is_empty()
+            && self.remove_urls.is_empty()
+            && self.remove_tags.is_empty()
+            && !self.touch_logins()
+    }
+}
+
+/// The URLs, tags and other logins to add to and remove from a secret, from what it holds
+/// now (`ReadSets`, version 15; `ReadLogins`, version 24): elements already there are not
+/// added again, absent ones not removed.
 fn set_changes(
     c: &mut Client,
     selector: &Selector,
-    add_urls: &[String],
-    add_tags: &[String],
-    remove_urls: &[String],
-    remove_tags: &[String],
+    lists: &Lists<'_>,
 ) -> Result<SetChanges, String> {
     let Reply::Sets { urls, tags } = call(
         c,
@@ -632,11 +754,32 @@ fn set_changes(
         out.retain(|x| !remove.iter().any(|r| r == x.as_str()));
         out
     };
-    let new_urls = next(&urls, add_urls, remove_urls);
-    let new_tags = next(&tags, add_tags, remove_tags);
-    Ok(SetChanges::between(&urls, &new_urls, &tags, &new_tags))
+    let new_urls = next(&urls, lists.urls, lists.remove_urls);
+    let new_tags = next(&tags, lists.tags, lists.remove_tags);
+    let mut changes = SetChanges::between(&urls, &new_urls, &tags, &new_tags);
+    if lists.touch_logins() {
+        let selector = selector.clone();
+        let Reply::Logins(held) = call(c, &Request::ReadLogins { selector })? else {
+            return Err(messages::protocol());
+        };
+        let named = |l: &Login, list: &[String]| list.iter().any(|x| x == l.value.as_str());
+        for l in lists.logins {
+            let new = Login::new(l, None);
+            let known = held.iter().chain(&changes.add_logins);
+            if !known.into_iter().any(|h| h.value == new.value) && !named(&new, lists.remove_logins)
+            {
+                changes.add_logins.push(new);
+            }
+        }
+        changes.remove_logins = held
+            .into_iter()
+            .filter(|h| named(h, lists.remove_logins))
+            .collect();
+    }
+    Ok(changes)
 }
 
+/// `set`: creates the secret, or updates the active one with that exact title.
 fn set(session: &Session, command: &Command) -> Result<(), String> {
     let Command::Set {
         name,
@@ -645,6 +788,8 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
         tags,
         remove_urls,
         remove_tags,
+        logins,
+        remove_logins,
         note,
         generate,
         locker,
@@ -652,8 +797,15 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
     else {
         return Ok(());
     };
-    let touches_sets =
-        !(urls.is_empty() && tags.is_empty() && remove_urls.is_empty() && remove_tags.is_empty());
+    let lists = Lists {
+        urls,
+        tags,
+        logins,
+        remove_urls,
+        remove_tags,
+        remove_logins,
+    };
+    let touches_sets = !lists.is_empty();
     let (name, username, note, generate) = (name.as_str(), username.as_deref(), *note, *generate);
     let z = |s: &str| Zeroizing::new(s.to_owned());
     let mut c = session.connect(false)?;
@@ -691,7 +843,10 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
     if existing.is_none() && !(remove_urls.is_empty() && remove_tags.is_empty()) {
         return Err(tr!("main.remove_new"));
     }
-    // Only URLs or tags to change on an existing secret: its value is not asked again.
+    if existing.is_none() && lists.touch_logins() {
+        return Err(tr!("main.logins_new"));
+    }
+    // Only URLs, tags or other logins to change on an existing secret: its value is not asked again.
     if let Some(e) = existing
         .as_ref()
         .filter(|_| touches_sets && username.is_none() && generate.is_none() && !note)
@@ -700,7 +855,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
             locker: e.locker,
             id: e.id,
         };
-        let sets = set_changes(&mut c, &selector, urls, tags, remove_urls, remove_tags)?;
+        let sets = set_changes(&mut c, &selector, &lists)?;
         if sets.is_empty() {
             say(&tr!("main.nothing_to_change"));
             return Ok(());
@@ -747,7 +902,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
                 id: e.id,
             };
             let sets = if touches_sets {
-                set_changes(&mut c, &selector, urls, tags, remove_urls, remove_tags)?
+                set_changes(&mut c, &selector, &lists)?
             } else {
                 SetChanges::default()
             };

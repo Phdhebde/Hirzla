@@ -31,13 +31,14 @@ Schließfach) oder Anfang seiner Kennung, mindestens 4 Hexadezimalziffern.
 Listet die Geheimnisse auf, ohne ihren Wert.
 
 ```text
-hirzla ls [RECHERCHE] [--corbeille]
+hirzla ls [RECHERCHE] [--corbeille] [--casier CASIER]
 ```
 
 | Option | Wert | Standard | Wirkung |
 | --- | --- | --- | --- |
 | `RECHERCHE` | Text | keiner | Behält nur die passenden Geheimnisse. |
 | `--corbeille` | keiner | nicht gesetzt | Schließt die Geheimnisse im Papierkorb ein. |
+| `--casier` | Schließfach | alle | Listet nur dieses Schließfach auf (Name oder Anfang der Kennung). Seit 2.6.0. |
 
 Jede Zeile zeigt die Kennung (8 Hexadezimalziffern), den Typ, den Titel und den Benutzernamen.
 
@@ -341,6 +342,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profile { #profils }
+
+Ein Profil bewahrt die Kontaktdaten einer Person auf. Siehe [Profile](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [Optionen zum Erstellen] [--titre T] [--effacer CHAMP]…
+```
+
+Eine mehrzeilige Adresse wiederholt `--adresse`. `--pays` erwartet einen Code aus zwei Buchstaben.
+`modifier` nimmt die Optionen zum Erstellen außer `--casier` und `--tag`; `--effacer` nimmt den Namen
+einer Option ohne Striche oder `notes`. `profil voir` zeigt die Notizen nicht. `get --champ` liefert
+eine Angabe unter demselben Namen.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Schließfächer und Ordner { #casiers-et-dossiers }
 
 Ein Geheimnis gehört zu einem Schließfach (Ihrem persönlichen Schließfach `Personnel` oder einem
@@ -393,6 +419,28 @@ DESTINATION: Ordnerpfad oder `/` für die Wurzel des Schließfachs. Antwort: „
 
 ```sh
 hirzla mv Messagerie Perso/Courriel
+```
+
+Mit `--casier` (seit 2.6.0) gelangt das Geheimnis in ein **anderes Schließfach** desselben Tresors:
+
+```text
+hirzla mv NOM [DOSSIER] --casier CASIER [--oui]
+hirzla mv --id ID [DOSSIER] --casier CASIER [--oui]
+```
+
+| Option | Wert | Standard | Wirkung |
+| --- | --- | --- | --- |
+| `DOSSIER` | Pfad | Wurzel | Ordner des Zielschließfachs. |
+| `--casier` | Schließfach | keines | Zielschließfach (Name oder Anfang der Kennung). |
+| `--oui` | keiner | nicht gesetzt | Bestätigt das Teilen im Voraus; außerhalb eines Terminals erforderlich. |
+
+Bei einem geteilten Schließfach nennt der Befehl die Mitglieder, die das Geheimnis lesen können
+werden, und verlangt eine Bestätigung. Das Original kommt mit seinen früheren Versionen in den
+Papierkorb seines Schließfachs. Siehe
+[Ein Geheimnis in ein anderes Schließfach verschieben](../utiliser/casiers-et-dossiers.md#deplacer-vers-un-autre-casier).
+
+```sh
+hirzla mv Messagerie Outils --casier "Équipe"
 ```
 
 ## Importieren und exportieren { #importer-et-exporter }

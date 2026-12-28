@@ -12,6 +12,7 @@
 //! - [`connections`]: SSH and RDP connections, import of an SSH key (local API version 6,
 //!   ADR 0067);
 //! - [`folders`]: folders inside lockers (local API version 11, ADR 0076);
+//! - [`transfer`]: moving secrets to another locker (local API version 23, ADR 0103);
 //! - [`totp`]: TOTP codes shown, copied, set and removed (local API version 13, ADR 0078);
 //! - [`generator`]: settings, profiles and strength of the generator screen (local API
 //!   version 7, ADR 0068);
@@ -27,6 +28,7 @@
 //! - [`org`]: account kind, organisation policy and its management (local API versions 18
 //!   and 22, ADR 0086);
 //! - [`prefs`]: what belongs to this workstation, in a local file (ADR 0071);
+//! - [`quick`]: quick search from a system shortcut, small format of the window (ADR 0105);
 //! - [`i18n`]: the language of the Rust messages and of the notification area (ADR 0096);
 //! - [`vaults`]: several vaults, one link per registered vault and one active vault (local
 //!   API version 16, ADR 0085);
@@ -54,10 +56,13 @@ pub mod locker_export;
 pub mod methods;
 pub mod org;
 pub mod prefs;
+pub mod profiles;
+pub mod quick;
 pub mod selfmode;
 pub mod servermode;
 pub mod software_update;
 pub mod totp;
+pub mod transfer;
 pub mod tray;
 pub mod vaults;
 
@@ -97,13 +102,21 @@ pub fn run() -> Result<(), tauri::Error> {
         .plugin(navigation_guard())
         .manage(AppState::with_vaults(vaults))
         .manage(tray::TrayState::default())
+        .manage(quick::Quick::default())
         .manage(software_update::UpdateManager::default())
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                use tauri::Manager;
-                if tray::on_close_requested(window.app_handle()) {
-                    api.prevent_close();
+            use tauri::Manager;
+            match event {
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    if tray::on_close_requested(window.app_handle()) {
+                        api.prevent_close();
+                    }
                 }
+                tauri::WindowEvent::Resized(size) => quick::on_resized(window.app_handle(), *size),
+                tauri::WindowEvent::Focused(focused) => {
+                    quick::on_focus(window.app_handle(), *focused);
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -114,6 +127,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::list_secrets,
             commands::reveal_field,
             commands::copy_field,
+            commands::copy_login,
             commands::create_secret,
             commands::update_secret,
             commands::secret_sets,
@@ -121,8 +135,13 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::delete_secret,
             commands::generate_password,
             commands::copy_generated,
+            profiles::create_profile,
+            profiles::profile_card,
+            profiles::copy_profile,
+            profiles::update_profile,
             connections::create_connection,
             connections::connection_card,
+            connections::copy_connection,
             connections::update_connection,
             connections::choose_ssh_key_file,
             connections::create_ssh_key,
@@ -132,6 +151,8 @@ pub fn run() -> Result<(), tauri::Error> {
             folders::move_folder,
             folders::delete_folder,
             folders::move_secret,
+            transfer::transfer_preview,
+            transfer::transfer_secrets,
             totp::totp_code,
             totp::totp_copy,
             totp::totp_set,
@@ -216,8 +237,11 @@ pub fn run() -> Result<(), tauri::Error> {
             tray::get_preferences,
             tray::set_preferences,
             tray::set_language,
+            quick::quick_watch,
+            quick::quick_window,
             autotype::auto_type_available,
             autotype::auto_type_prepare,
+            autotype::auto_type_permission,
             autotype::auto_type_confirm,
             autotype::auto_type_cancel,
             autotype::auto_type_trusted,
@@ -238,6 +262,7 @@ pub fn run() -> Result<(), tauri::Error> {
     app.run(|handle, event| match event {
         tauri::RunEvent::Exit => {
             use tauri::Manager;
+            quick::stop(handle);
             handle.state::<AppState>().shutdown();
         }
         // The dock icon, while the window is hidden.
