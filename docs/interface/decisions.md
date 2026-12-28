@@ -7,6 +7,8 @@ la charte dans `brand/README.md`.
 1. **Aucune fonction ne disparaît.** Ce qui quitte l'écran principal reste à un menu de distance,
    et tous les raccourcis d'avant gardent leur touche.
 2. **Les lieux sont visibles.** La barre latérale nomme les casiers, les dossiers et la corbeille.
+   Elle ne déplie que le chemin jusqu'au lieu affiché et le niveau juste en dessous (HIR-102) ; un
+   chevron signale les dossiers qui en contiennent d'autres.
    La navigation au clavier seul, introduite en 2.5.0, continue de fonctionner à l'identique.
 3. **Une action principale par écran.** Sur une fiche, c'est copier le mot de passe. Une seconde
    pression sur Entrée copie le code TOTP, dans l'ordre où un site les demande.

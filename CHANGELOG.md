@@ -16,6 +16,8 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   corbeille et les réglages. La fiche a un seul bouton principal : copier le mot de passe, puis le
   code TOTP. Le menu « … » ne garde que les actions courantes, Ctrl+K donne toujours la liste
   complète. Tous les raccourcis existants gardent leur touche.
+- La barre latérale ne déplie que le dossier où vous êtes et ceux qu'il contient (HIR-102). Un chevron
+  signale les dossiers qui en contiennent d'autres.
 - **Premier lancement en deux étapes** : le mot de passe maître, puis la reprise de vos mots de
   passe. Le kit de recouvrement a sa propre page, rappelée dans la barre latérale tant qu'il n'est
   pas créé.
