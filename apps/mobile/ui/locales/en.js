@@ -56,6 +56,7 @@ export default /** @type {Record<string, string>} */ ({
   "detail.hide": "Hide the password",
   "detail.hideNote": "Hide the note",
   "detail.onComputer": "This type of secret is used from a computer.",
+  "detail.openSite": "Open {host} in the browser",
   "detail.removeApp": "Remove {package}",
   "detail.show": "Show the password",
   "detail.showNote": "Show the note",

@@ -73,6 +73,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::list_secrets,
             commands::reveal_field,
             commands::copy_field,
+            commands::open_site,
             commands::create_login,
             profiles::profile_card,
             profiles::copy_profile,

@@ -1,6 +1,6 @@
 //! The Kotlin layer of the application (`app.hirzla.mobile.HirzlaPlugin`, ADR 0080 § 8):
 //! the private directory, the start of a core slot, `BiometricPrompt`, the sensitive
-//! clipboard and the answer to an autofill request. Registered as a mobile plugin and called from Rust only: no capability
+//! clipboard, the default browser and the answer to an autofill request. Registered as a mobile plugin and called from Rust only: no capability
 //! grants it to the web view.
 
 use serde::{Deserialize, Serialize};
@@ -61,6 +61,11 @@ struct Prompt<'a> {
 struct Copy<'a> {
     text: &'a str,
     clear_s: u64,
+}
+
+#[derive(Serialize)]
+struct Open<'a> {
+    url: &'a str,
 }
 
 /// The form an autofill request asks to fill (ADR 0080 § 6), as the Kotlin service read it.
@@ -343,6 +348,28 @@ impl<R: Runtime> Native<R> {
         }
         #[cfg(not(target_os = "android"))]
         {
+            Err(MobileError::Native)
+        }
+    }
+
+    /// Hands a web address to the system, which opens it in the default browser. This
+    /// application makes no network call (rule 7).
+    ///
+    /// # Errors
+    /// [`MobileError::Native`]: no application opens web addresses.
+    pub fn open_address(&self, address: &Zeroizing<String>) -> Result<(), MobileError> {
+        let payload = Open {
+            url: address.as_str(),
+        };
+        #[cfg(target_os = "android")]
+        {
+            self.run::<Done>("openAddress", payload)
+                .map(drop)
+                .map_err(|_| MobileError::Native)
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let _ = payload.url;
             Err(MobileError::Native)
         }
     }

@@ -47,16 +47,19 @@ final class AppModel {
 
     private let core: Core
     private let clipboard: any Clipboard
+    private let browser: any Browser
     private let biometry: any Biometry
     private var backgroundSince: Date?
     private let now: @Sendable () -> Date
 
     init(
         core: Core = Core(), clipboard: any Clipboard = SystemClipboard(),
+        browser: any Browser = SystemBrowser(),
         biometry: any Biometry = SystemBiometry(), now: @escaping @Sendable () -> Date = Date.init
     ) {
         self.core = core
         self.clipboard = clipboard
+        self.browser = browser
         self.biometry = biometry
         self.now = now
     }
@@ -467,6 +470,22 @@ final class AppModel {
 
     func copyText(_ value: String) {
         clipboard.copy(value, clearAfter: status?.clipboardClearS ?? 30)
+    }
+
+    /// Opens a site of the record in the browser: the interface names the site, the core reads
+    /// its address in the vault, `http` or `https` only (HIR-66).
+    func openSite(_ entry: SecretEntry, host: String) async {
+        guard
+            let address = await run({ () async throws(CoreError) in
+                try await core.webAddress(entry, host: host)
+            })
+        else { return }
+        guard let url = URL(string: address), ["https", "http"].contains(url.scheme ?? ""),
+            await browser.open(url)
+        else {
+            message = "Le navigateur n'a pas pu être ouvert."
+            return
+        }
     }
 
     /// Creates `draft`, or changes `editing` into it.

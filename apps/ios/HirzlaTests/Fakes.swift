@@ -62,6 +62,18 @@ final class FakeClipboard: Clipboard {
     }
 }
 
+/// Keeps what would have been opened.
+@MainActor
+final class FakeBrowser: Browser {
+    var opened: [URL] = []
+    var works = true
+
+    func open(_ address: URL) async -> Bool {
+        opened.append(address)
+        return works
+    }
+}
+
 struct FakeBiometry: Biometry {
     var enrolled: String?
     func name() -> String? { enrolled }

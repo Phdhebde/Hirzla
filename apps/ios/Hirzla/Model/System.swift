@@ -24,6 +24,21 @@ final class SystemClipboard: Clipboard {
     }
 }
 
+/// The default browser, behind a protocol for the tests.
+@MainActor
+protocol Browser: AnyObject {
+    /// Opens `address`; `false` when the system refuses.
+    func open(_ address: URL) async -> Bool
+}
+
+/// Opening a site is the browser's doing: the application makes no network call.
+@MainActor
+final class SystemBrowser: Browser {
+    func open(_ address: URL) async -> Bool {
+        await UIApplication.shared.open(address)
+    }
+}
+
 /// Which biometrics this device offers, behind a protocol for the tests.
 protocol Biometry: Sendable {
     /// « Face ID », « Touch ID » or « Optic ID » when enrolled, `nil` otherwise.

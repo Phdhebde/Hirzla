@@ -264,6 +264,13 @@ final class Core: Sendable {
         try await done("update_login", Self.login(draft).merging(Self.target(entry)) { a, _ in a })
     }
 
+    /// The address the vault holds for `host`, a site of the record: `http` or `https` only.
+    func webAddress(_ entry: SecretEntry, host: String) async throws(CoreError) -> String {
+        var fields = Self.target(entry)
+        fields["host"] = .string(host)
+        return try await send("web_address", fields)
+    }
+
     func delete(_ entry: SecretEntry) async throws(CoreError) {
         try await done("delete", Self.target(entry))
     }

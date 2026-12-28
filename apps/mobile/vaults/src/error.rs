@@ -36,6 +36,9 @@ pub enum MobileError {
     /// A request of the organisation screens was refused (`docs/api-locale.md` § 27.2).
     #[error("organisation request refused")]
     Org(Refusal),
+    /// The secret has no web address on the site chosen.
+    #[error("no web address")]
+    NoWebAddress,
     /// The fingerprint was not given (cancelled, too many tries, none enrolled).
     #[error("fingerprint not given")]
     NoFingerprint,
@@ -121,6 +124,7 @@ impl MobileError {
                 c.name()
             }
             MobileError::Org(r) => r.code(),
+            MobileError::NoWebAddress => "no_web_address",
             MobileError::NoFingerprint => "fingerprint",
             MobileError::Invalid(_)
             | MobileError::Registry(
@@ -149,6 +153,7 @@ impl MobileError {
             MobileError::Transfer(c) => messages::transfer(Some(*c)),
             MobileError::Enrolment(c) => messages::enrolment(*c),
             MobileError::Org(r) => r.message(),
+            MobileError::NoWebAddress => i18n::t("error.no_web_address"),
             MobileError::NoFingerprint => i18n::t("error.fingerprint"),
             MobileError::Invalid(key) => i18n::t(key),
             MobileError::Protocol => messages::protocol(),
