@@ -32,6 +32,13 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - **Profils** (HIR-112, ADR 0108) : nom, mail, téléphone et adresse d'une personne, à copier ligne par
   ligne ou l'adresse postale en une fois. Le remplissage des formulaires d'inscription viendra
   plus tard. Mettez à jour tous vos appareils avant d'en créer un.
+- **La destination se cherche** (HIR-101) : la fenêtre « Déplacer » montre tous les casiers et leurs
+  dossiers dans un seul arbre, sous un champ de recherche. Quelques lettres et Entrée suffisent pour
+  ranger. La même fenêtre déplace un dossier, et « Nouveau dossier » y crée celui qui manque.
+- Ctrl+Maj+N (Cmd+Maj+N sur macOS) crée un dossier depuis n'importe quelle liste ; Alt+D reste
+  possible. Pendant une recherche, Ctrl+Retour arrière ou Ctrl+Suppr met à la corbeille le
+  résultat désigné avec les flèches ou la souris, au lieu d'effacer le texte. Supprimer un dossier
+  demande toujours une confirmation.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
 - **Recherche rapide** (HIR-91, ADR 0105), désactivée par défaut et proposée une fois : depuis

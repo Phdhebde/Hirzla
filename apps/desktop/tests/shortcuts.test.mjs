@@ -96,3 +96,29 @@ test("the system shortcut is written as the application reads it", async () => {
   assert.equal(shownCombo("Ctrl+Shift+KeyK", false), "Mod+Shift+K");
   assert.equal(shownCombo("Ctrl+Shift+Meta+Digit4", true), "Mod+Ctrl+Shift+4");
 });
+
+test("a second combination works until the user changes the first, and never beats a choice", () => {
+  const make = () => new Shortcuts({ newFolder: "Mod+Shift+N", lock: "Mod+L" }, { newFolder: ["Alt+D"] });
+  let s = make();
+  assert.deepEqual(s.commandsFor("Alt+D"), ["newFolder"]);
+  // Given to something else, it leaves the first one alone.
+  s.free("Alt+D");
+  s.set("lock", "Alt+D");
+  assert.deepEqual(s.commandsFor("Alt+D"), ["lock"]);
+  assert.equal(s.of("newFolder"), "Mod+Shift+N");
+  s.restoreAll();
+  s.setPersonal({ vault: "a", locker: "l", folder: null, secret: null }, "Alt+D");
+  assert.deepEqual(s.commandsFor("Alt+D"), []);
+  stored.clear();
+  s = make();
+  s.set("newFolder", "Mod+J");
+  assert.deepEqual(s.commandsFor("Alt+D"), []);
+});
+
+test("a new default combination does not take what the user chose already", () => {
+  const target = { vault: "a", locker: "l", folder: null, secret: null };
+  new Shortcuts({ newFolder: "Alt+D" }).setPersonal(target, "Mod+Shift+N");
+  const s = new Shortcuts({ newFolder: "Mod+Shift+N" }, { newFolder: ["Alt+D"] });
+  assert.deepEqual(s.commandsFor("Mod+Shift+N"), []);
+  assert.equal(s.personalFor("Mod+Shift+N", "a")?.locker, "l");
+});

@@ -161,9 +161,13 @@ export function comboText(combo, mac = onMac()) {
  * The commands' shortcuts: the default ones, those the user changed, and the personal ones.
  */
 export class Shortcuts {
-  /** @param {Record<string, string>} defaults  Default combination of each command, "" for none. */
-  constructor(defaults) {
+  /**
+   * @param {Record<string, string>} defaults  Default combination of each command, "" for none.
+   * @param {Record<string, string[]>} [also]  Others that do the same, as long as the command keeps its default one.
+   */
+  constructor(defaults, also = {}) {
     this.defaults = defaults;
+    this.also = also;
     /** @type {Record<string, string>} Chosen by the user; "" removes the default one. */
     this.chosen = {};
     /** @type {Personal[]} */
@@ -193,6 +197,9 @@ export class Shortcuts {
       this.chosen = {};
       this.personal = [];
     }
+    // A default combination that came after the user gave it to something else does not take it back.
+    const taken = new Set([...Object.values(this.chosen), ...this.personal.map((p) => p.combo)]);
+    for (const [id, combo] of Object.entries(this.defaults)) if (combo && !(id in this.chosen) && taken.has(combo)) this.chosen[id] = "";
   }
 
   save() {
@@ -220,6 +227,13 @@ export class Shortcuts {
    * @returns {string[]}
    */
   commandsFor(combo) {
+    const own = this.ownersOf(combo);
+    if (own.length || this.personal.some((p) => p.combo === combo)) return own;
+    return Object.keys(this.also).filter((id) => !this.changed(id) && this.also[id].includes(combo));
+  }
+
+  /** The commands whose shown combination it is. @param {string} combo @returns {string[]} */
+  ownersOf(combo) {
     return Object.keys(this.defaults).filter((id) => this.of(id) === combo);
   }
 
@@ -231,7 +245,7 @@ export class Shortcuts {
 
   /** Takes a combination from everything that uses it. @param {string} combo */
   free(combo) {
-    for (const id of this.commandsFor(combo)) this.chosen[id] = "";
+    for (const id of this.ownersOf(combo)) this.chosen[id] = "";
     this.personal = this.personal.filter((p) => p.combo !== combo);
     this.save();
   }
@@ -254,7 +268,7 @@ export class Shortcuts {
   /** Every command back to its default combination, except one a personal shortcut took: those stay. */
   restoreAll() {
     this.chosen = {};
-    for (const p of this.personal) for (const id of this.commandsFor(p.combo)) this.chosen[id] = "";
+    for (const p of this.personal) for (const id of this.ownersOf(p.combo)) this.chosen[id] = "";
     this.save();
   }
 
